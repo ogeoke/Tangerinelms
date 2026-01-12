@@ -87,7 +87,8 @@ class MycertificateLmsController extends LmsController
             'dir' => $dir,
         ];
 
-        if ($search = $_REQUEST['search']) {
+        $search = $_REQUEST['search'];
+        if ($search) {
             $pagination['search'] = FormaLms\lib\Get::filter($search['value'], DOTY_ALPHANUM);
         } else {
             $pagination['search'] = null;

@@ -577,12 +577,12 @@ if ((isset($_GET['op']) && $_GET['op'] == 'Finish')) {
         && is_numeric($_GET['idscorm_resource']) && is_numeric($_GET['idscorm_item'])
         && is_numeric($_GET['idscorm_organization']) && is_numeric($_GET['idscorm_package']))) {
         exit('Malformed input scoload');
-        echo 'idReference = ' . $_GET['idReference']
-                                . ', idUser = ' . $_GET['idUser']
-                                . ', idscorm_resource = ' . $_GET['idscorm_resource']
-                                . ', idscorm_item = ' . $_GET['idscorm_item']
-                                . ', idscorm_organization = ' . $_GET['idscorm_organization']
-                                . ', idscorm_package = ' . $_GET['idscorm_package'];
+        echo 'idReference = ' . htmlspecialchars($_GET['idReference'], ENT_QUOTES, 'UTF-8')
+                                . ', idUser = ' . htmlspecialchars($_GET['idUser'], ENT_QUOTES, 'UTF-8')
+                                . ', idscorm_resource = ' . htmlspecialchars($_GET['idscorm_resource'], ENT_QUOTES, 'UTF-8')
+                                . ', idscorm_item = ' . htmlspecialchars($_GET['idscorm_item'], ENT_QUOTES, 'UTF-8')
+                                . ', idscorm_organization = ' . htmlspecialchars($_GET['idscorm_organization'], ENT_QUOTES, 'UTF-8')
+                                . ', idscorm_package = ' . htmlspecialchars($_GET['idscorm_package'], ENT_QUOTES, 'UTF-8');
     }
     $dbconn = $GLOBALS['dbConn'];
     /*
@@ -608,7 +608,7 @@ if ((isset($_GET['op']) && $_GET['op'] == 'Finish')) {
     $query = 'SELECT path, href, scormtype, scormVersion'
             . ' FROM %lms_scorm_resources, %lms_scorm_package'
             . ' WHERE %lms_scorm_resources.idscorm_package = %lms_scorm_package.idscorm_package'
-            . "   AND idscorm_resource = '" . $_GET['idscorm_resource'] . "'";
+            . "   AND idscorm_resource = '" . (int) $_GET['idscorm_resource'] . "'";
     $result = sql_query($query)
                 or exit('Error on load sco: ' . sql_error() . "[ $query ]");
 

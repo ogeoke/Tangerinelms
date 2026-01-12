@@ -31,7 +31,7 @@ require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm_items_track.
 $idscorm_organization = (int) $_GET['idscorm_organization'];
 $idReference = (int) $_GET['idReference'];
 $imagesPath = getPathImage() . 'scorm/';
-$playertemplate = (isset($_GET['template']) ? $_GET['template'] : '');
+$playertemplate = (isset($_GET['template']) ? htmlspecialchars($_GET['template'], ENT_QUOTES, 'UTF-8') : '');
 
 echo '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1 Strict//EN"';
 echo '    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">';
@@ -56,29 +56,29 @@ echo <<<_TEXTEND
 
 
 	var API = window.top.API;
-	
+
 	function FinishCallBack( param ) {
 		window.location.reload();
 	}
-	
+
 	function Initialize() {
-		if( window.top.API != null ) 
+		if( window.top.API != null )
 			FindApiScorm();
 		else
 			window.setTimeout(FindApiScorm, 500);
-		InitNav();		
+		InitNav();
 	}
-	
+
 	function InitNav() {
 		if( window.top.frames['scormtree'] == null ) {
 			window.setTimeout("InitNav()", 200);
 		}
 		if( window.top.frames['scormtree'].isLoaded )
 			window.top.frames['scormtree'].SetHeaderPrevNext();
-		else 
+		else
 			window.setTimeout("InitNav()", 200);
 	}
-	
+
 	function FindApiScorm() {
 		if( window.top.API != null ) {
 			API = window.top.API;
@@ -86,7 +86,7 @@ echo <<<_TEXTEND
 		} else
 			window.setTimeout(FindApiScorm, 500);
 	}
-		
+
 	function hideTree() {
 		window.top.hideTree();
 	}
@@ -102,28 +102,28 @@ echo <<<_TEXTEND
 			document.getElementById('showtree').style.display = 'inline';
 		}
 	}
-	
+
 	function closeScormRTE() {
 		window.top.goBack();
-	}	
+	}
 	function navPrev() {
 		var prevElem = window.document.getElementById('prevlink');
 		if( prevElem['elemLink'] != null ) {
 			prevElem.elemLink.onclick();
 		}
-	}		
+	}
 	function navNext() {
 		var nextElem = window.document.getElementById('nextlink');
 		if( nextElem['elemLink'] != null ) {
 			nextElem.elemLink.onclick();
 		}
-	}	
-	
+	}
+
 	window.setPreviousSCO = function ( obj ) {
 		var blockelem = window.document.getElementById('prevblocklink');
 		var prevElem = window.document.getElementById('prevlink');
 /*		var textElem = prevElem.firstChild;
-		if( document.all ) { // IE 
+		if( document.all ) { // IE
 			if( textElem != null && textElem.nodeType == 3 ) {
 				prevElem.removeChild(textElem);
 			}
@@ -143,12 +143,12 @@ echo <<<_TEXTEND
 		}
 		prevElem['linkObj'] = obj;
 	}
-	
+
 	window.setNextSCO = function ( obj ) {
 		var blockelem = window.document.getElementById('nextblocklink');
 		var nextElem = window.document.getElementById('nextlink');
 /*		var textElem = nextElem.firstChild;
-		if( document.all ) { // IE 
+		if( document.all ) { // IE
 			if( textElem != null && textElem.nodeType == 3 ) {
 				nextElem.removeChild(textElem);
 			}
@@ -157,7 +157,7 @@ echo <<<_TEXTEND
 				nextElem.removeChild(textElem);
 			}
 		}*/
-			
+
 		if( obj != null ) {
 			//textElem = window.document.createTextNode(obj.title);
 			//nextElem.appendChild(textElem);

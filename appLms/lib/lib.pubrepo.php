@@ -298,7 +298,7 @@ function manPubrepo($withForm = false, $withContents = true, $treeView = null, $
 
     if ($withForm) {
         echo '<form name="manPubrepo" method="post"'
-                . ' action="index.php?modname=' . $_GET['modname'] . '&op=' . $_GET['op'] . '"'
+                . ' action="index.php?modname=' . htmlspecialchars($_GET['modname'], ENT_QUOTES, 'UTF-8') . '&op=' . htmlspecialchars($_GET['op'], ENT_QUOTES, 'UTF-8') . '"'
                 . ' >' . "\n"
                 . '<input type="hidden" id="authentic_request_pr" name="authentic_request" value="' . Util::getSignature() . '" />';
     }
@@ -393,7 +393,7 @@ function loadFields(&$arrayData, &$lo)
 
     //finding category
     $reCategory = sql_query('
-	SELECT idCategory, title 
+	SELECT idCategory, title
 	FROM %lms_coursecategory
 	ORDER BY title');
 

@@ -1887,22 +1887,22 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         if ($load == 1) {
             $query_insert = '
 			UPDATE ' . $GLOBALS['prefix_lms'] . "_classroom
-			SET	name = '" . $_POST['name'] . "' ,
-				description = '" . $_POST['descr'] . "',
+			SET	name = '" . sanitizeData($_POST['name']) . "' ,
+				description = '" . sanitizeData($_POST['descr']) . "',
 				location_id = '" . (int) $_POST['location_id'] . "',
-				room = '" . $_POST['room'] . "',
-				street = '" . $_POST['street'] . "',
-				city = '" . $_POST['city'] . "',
-				state = '" . $_POST['state'] . "' ,
-				zip_code = '" . $_POST['zip_code'] . "',
-				phone = '" . $_POST['phone'] . "',
-				fax = '" . $_POST['fax'] . "',
-				capacity = '" . $_POST['capacity'] . "',
-				disposition = '" . $_POST['disposition'] . "',
-				instrument = '" . $_POST['instrument'] . "',
-				available_instrument = '" . $_POST['available_instrument'] . "',
-				note = '" . $_POST['note'] . "',
-				responsable = '" . $_POST['responsable'] . "'
+				room = '" . sanitizeData($_POST['room']) . "',
+				street = '" . sanitizeData($_POST['street']) . "',
+				city = '" . sanitizeData($_POST['city']) . "',
+				state = '" . sanitizeData($_POST['state']) . "' ,
+				zip_code = '" . sanitizeData($_POST['zip_code']) . "',
+				phone = '" . sanitizeData($_POST['phone']) . "',
+				fax = '" . sanitizeData($_POST['fax']) . "',
+				capacity = '" . sanitizeData($_POST['capacity']) . "',
+				disposition = '" . sanitizeData($_POST['disposition']) . "',
+				instrument = '" . sanitizeData($_POST['instrument']) . "',
+				available_instrument = '" . sanitizeData($_POST['available_instrument']) . "',
+				note = '" . sanitizeData($_POST['note']) . "',
+				responsable = '" . sanitizeData($_POST['responsable']) . "'
 				WHERE idClassroom = '" . $idClassroom . "'";
             if (!sql_query($query_insert)) {
                 Util::jump_to('index.php?modname=classroom&op=classroom&result=err');
@@ -1914,22 +1914,22 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_classroom
 			(name, description , location_id , room , street, city, state , zip_code,
 			phone,fax, capacity, disposition, instrument, available_instrument,note,responsable) VALUES
-			( 	'" . $_POST['name'] . "' ,
-				'" . $_POST['descr'] . "',
+			( 	'" . sanitizeData($_POST['name']) . "' ,
+				'" . sanitizeData($_POST['descr']) . "',
 				'" . (int) $_POST['location_id'] . "',
-				'" . $_POST['room'] . "',
-				'" . $_POST['street'] . "',
-				'" . $_POST['city'] . "',
-				'" . $_POST['state'] . "',
-				'" . $_POST['zip_code'] . "',
-				'" . $_POST['phone'] . "',
-				'" . $_POST['fax'] . "',
-				'" . $_POST['capacity'] . "',
-				'" . $_POST['disposition'] . "',
-				'" . $_POST['instrument'] . "',
-				'" . $_POST['available_instrument'] . "',
-				'" . $_POST['note'] . "',
-				'" . $_POST['responsable'] . "'
+				'" . sanitizeData($_POST['room']) . "',
+				'" . sanitizeData($_POST['street']) . "',
+				'" . sanitizeData($_POST['city']) . "',
+				'" . sanitizeData($_POST['state']) . "',
+				'" . sanitizeData($_POST['zip_code']) . "',
+				'" . sanitizeData($_POST['phone']) . "',
+				'" . sanitizeData($_POST['fax']) . "',
+				'" . sanitizeData($_POST['capacity']) . "',
+				'" . sanitizeData($_POST['disposition']) . "',
+				'" . sanitizeData($_POST['instrument']) . "',
+				'" . sanitizeData($_POST['available_instrument']) . "',
+				'" . sanitizeData($_POST['note']) . "',
+				'" . sanitizeData($_POST['responsable']) . "'
 				)";
             if (!sql_query($query_insert)) {
                 Util::jump_to('index.php?modname=classroom&op=classroom&result=err');

@@ -801,7 +801,7 @@ function manHomerepo_moveitem(&$treeView)
     $treeView->printState();
     $listView->printState();
     if (isset($_POST[$listView->_getIdMoveItemId()])) {
-        $itemid = $_POST[$listView->_getIdMoveItemId()];
+        $itemid = (int) $_POST[$listView->_getIdMoveItemId()];
     } else {
         $itemid = $listView->getIdMoveItem();
     }
@@ -885,7 +885,7 @@ function manHomerepo($withForm = false, $withContents = true, $treeView = null, 
 
     if ($withForm) {
         echo '<form name="manHomerepo" method="post"'
-                . ' action="index.php?modname=' . $_GET['modname'] . '&op=' . $_GET['op'] . '"'
+                . ' action="index.php?modname=' . htmlspecialchars($_GET['modname'], ENT_QUOTES, 'UTF-8') . '&op=' . htmlspecialchars($_GET['op'], ENT_QUOTES, 'UTF-8') . '"'
                 . ' >' . "\n"
                 . '<input type="hidden" id="authentic_request_hr" name="authentic_request" value="' . Util::getSignature() . '" />';
     }
@@ -1064,7 +1064,7 @@ function loadFields($arrayData, &$lo, $idLO)
         }
     } else {
         echo '<input type="hidden" name="idLO" id="idLO" value="' . $idLO . '" />';
-        $title = $_POST['title'];
+        $title = htmlspecialchars($_POST['title'], ENT_QUOTES, 'UTF-8');
     }
 
     // ==========================================================

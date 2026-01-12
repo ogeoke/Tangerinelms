@@ -46,7 +46,7 @@ function quest_edit($type_quest, $id_quest, $back_poll)
 
     require_once _lms_ . '/modules/question_poll/' . $type_file;
 
-    $quest_obj = eval("return new $type_class( $id_quest );");
+    $quest_obj = new $type_class($id_quest);
 
     $quest_obj->edit($back_poll);
 }

@@ -188,7 +188,7 @@ function play($object_poll, $id_param)
 
     while (list($idQuest, $type_quest, $type_file, $type_class) = sql_fetch_row($re_question)) {
         require_once _lms_ . '/modules/question_poll/' . $type_file;
-        $quest_obj = eval("return new $type_class( $idQuest );");
+        $quest_obj = new $type_class($idQuest);
 
         $GLOBALS['page']->add($quest_obj->play($quest_sequence_number,
                                 false,
@@ -414,7 +414,7 @@ function writePollReport($id_poll, $id_param, $back_url, $mvc = false)
 
     while (list($idQuest, $type_quest, $type_file, $type_class) = sql_fetch_row($re_question)) {
         require_once _lms_ . '/modules/question_poll/' . $type_file;
-        $quest_obj = eval("return new $type_class( $idQuest );");
+        $quest_obj = new $type_class($idQuest);
 
         if ($export) {
             $filetext .= $quest_obj->export_CSV($quest_sequence_number, $tot_tracks, $valid_track);

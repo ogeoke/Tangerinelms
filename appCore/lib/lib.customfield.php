@@ -779,12 +779,16 @@ class CustomFieldList
      **/
     public function showFieldForUser($idst_user, $id_field)
     {
-        $query = 'SELECT tft.type_file, tft.type_class'
-            . '  FROM ' . $this->getFieldTable() . ' AS ft'
-            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft'
-            . ' WHERE ft.type_field = tft.type_field'
-            . "   AND ft.id_field = '" . $id_field . "'"
-            . ' ORDER BY ft.sequence';
+        $id_field = (int)$id_field;
+
+        $query = '
+        SELECT tft.type_file, tft.type_class
+        FROM ' . $this->getFieldTable() . ' AS ft
+        JOIN ' . $this->getTypeFieldTable() . ' AS tft
+            ON ft.type_field = tft.type_field
+        WHERE ft.id_field = ' . $id_field . '
+        ORDER BY ft.sequence
+    ';
 
         $rs = sql_query($query);
 
@@ -793,7 +797,13 @@ class CustomFieldList
         }
         list($type_file, $type_class) = sql_fetch_row($rs);
         require_once _adm_ . '/modules/customfield/' . $type_file;
-        $quest_obj = eval("return new $type_class( $id_field );");
+
+        if (!class_exists($type_class)) {
+            throw new RuntimeException('Invalid field type class: ' . $type_class);
+        }
+
+        $quest_obj = new $type_class($id_field);
+
         if ($this->field_entry_table !== false) {
             $quest_obj->setFieldEntryTable($this->field_entry_table);
         }
@@ -801,10 +811,11 @@ class CustomFieldList
         $quest_obj->setMainTable($this->getFieldTable());
         if (!$this->getUseMultiLang()) {
             return $quest_obj->show($idst_user);
-        } else {
-            return $quest_obj->showInLang($idst_user, Lang::get());
         }
+
+        return $quest_obj->showInLang($idst_user, Lang::get());
     }
+
 
     /**
      * @param int   $idst_user idst to be associated to the user
@@ -822,20 +833,6 @@ class CustomFieldList
         $arr_idst[] = $tmp[0];
         $tmp = $acl_man->getGroup(false, '/ocd_0');
         $arr_idst[] = $tmp[0];
-
-        // $query = 'SELECT ft.id_field, ft.type_field, tft.type_file, tft.type_class, gft.mandatory'
-        //     . '  FROM ' . $this->getFieldTable() . ' AS ft'
-        //     . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
-        //     . '  JOIN ' . $this->getGroupFieldsTable() . ' AS gft'
-        //     . " WHERE ft.lang_code = '" . Lang::get() . "'"
-        //     . '	 AND ft.type_field = tft.type_field'
-        //     . '   AND ft.id_field = gft.id_field'
-        //     . "   AND gft.idst IN ('" . implode("','", $arr_idst) . "')"
-        //     . ($arr_field !== false && is_array($arr_field) && !empty($arr_field)
-        //         ? " AND ft.id_field IN ('" . implode("','", $arr_field) . "') "
-        //         : '')
-        //     . ' GROUP BY ft.id_field '
-        //     . ' ORDER BY ft.sequence, gft.id_field';
 
         $query = 'SELECT ft.id_field, ft.type_field, tft.type_file, tft.type_class, gft.mandatory'
         . '  FROM ' . $this->getFieldTable() . ' AS ft'
@@ -861,7 +858,12 @@ class CustomFieldList
             if (!class_exists($type_class)) {
                 require_once _adm_ . '/modules/customfield/' . $type_file;
             }
-            $quest_obj = eval("return new $type_class( $id_field );");
+
+            if (!class_exists($type_class)) {
+                throw new RuntimeException('Invalid field type class: ' . $type_class);
+            }
+            $quest_obj = new $type_class($id_field);
+
             if ($this->field_entry_table !== false) {
                 $quest_obj->setFieldEntryTable($this->field_entry_table);
             }
@@ -897,7 +899,12 @@ class CustomFieldList
         }
         list($id_field, $type_file, $type_class) = sql_fetch_row($rs);
         require_once _adm_ . '/modules/customfield/' . $type_file;
-        $quest_obj = eval("return new $type_class( $id_field );");
+
+        if (!class_exists($type_class)) {
+            throw new RuntimeException('Invalid field type class: ' . $type_class);
+        }
+        $quest_obj = new $type_class($id_field);
+
         if ($this->field_entry_table !== false) {
             $quest_obj->setFieldEntryTable($this->field_entry_table);
         }
@@ -939,7 +946,12 @@ class CustomFieldList
             if (!class_exists($type_class)) {
                 require_once _adm_ . '/modules/customfield/' . $type_file;
             }
-            $quest_obj = eval("return new $type_class( $id_field );");
+
+            if (!class_exists($type_class)) {
+                throw new RuntimeException('Invalid field type class: ' . $type_class);
+            }
+            $quest_obj = new $type_class($id_field);
+
             if ($this->field_entry_table !== false) {
                 $quest_obj->setFieldEntryTable($this->field_entry_table);
             }
@@ -1033,7 +1045,12 @@ class CustomFieldList
         }
         list($type_file, $type_class) = sql_fetch_row($rs);
         require_once _adm_ . '/modules/customfield/' . $type_file;
-        $quest_obj = eval("return new $type_class( $id_field );");
+
+        if (!class_exists($type_class)) {
+            throw new RuntimeException('Invalid field type class: ' . $type_class);
+        }
+        $quest_obj = new $type_class($id_field);
+
         if ($this->field_entry_table !== false) {
             $quest_obj->setFieldEntryTable($this->field_entry_table);
         }
@@ -1085,7 +1102,12 @@ class CustomFieldList
             if (!class_exists($type_class)) {
                 require_once _adm_ . '/modules/customfield/' . $type_file;
             }
-            $field_obj = eval("return new $type_class( $id_field );");
+
+            if (!class_exists($type_class)) {
+                throw new RuntimeException('Invalid field type class: ' . $type_class);
+            }
+            $field_obj = new $type_class($id_field);
+
             if ($this->field_entry_table !== false) {
                 $field_obj->setFieldEntryTable($this->field_entry_table);
             }
@@ -1145,7 +1167,12 @@ class CustomFieldList
             if (!class_exists($type_class)) {
                 require_once _adm_ . '/modules/customfield/' . $type_file;
             }
-            $field_obj = eval("return new $type_class( $id_field );");
+
+            if (!class_exists($type_class)) {
+                throw new RuntimeException('Invalid field type class: ' . $type_class);
+            }
+            $field_obj = new $type_class($id_field);
+
             if ($this->field_entry_table !== false) {
                 $field_obj->setFieldEntryTable($this->field_entry_table);
             }
@@ -1213,7 +1240,12 @@ class CustomFieldList
             if (!class_exists($type_class)) {
                 require_once _adm_ . '/modules/customfield/' . $type_file;
             }
-            $quest_obj = eval("return new $type_class( $id_field );");
+
+            if (!class_exists($type_class)) {
+                throw new RuntimeException('Invalid field type class: ' . $type_class);
+            }
+            $quest_obj = new $type_class($id_field);
+
             if ($this->field_entry_table !== false) {
                 $quest_obj->setFieldEntryTable($this->field_entry_table);
             }
@@ -1322,7 +1354,12 @@ class CustomFieldList
             if (!class_exists($type_class)) {
                 require_once _adm_ . '/modules/customfield/' . $type_file;
             }
-            $quest_obj = eval("return new $type_class( $id_field );");
+
+            if (!class_exists($type_class)) {
+                throw new RuntimeException('Invalid field type class: ' . $type_class);
+            }
+            $quest_obj = new $type_class($id_field);
+
             if ($this->field_entry_table !== false) {
                 $quest_obj->setFieldEntryTable($this->field_entry_table);
             }
@@ -1390,7 +1427,12 @@ class CustomFieldList
             if (!class_exists($type_class)) {
                 require_once _adm_ . '/modules/customfield/' . $type_file;
             }
-            $quest_obj = eval("return new $type_class( $id_field );");
+
+            if (!class_exists($type_class)) {
+                throw new RuntimeException('Invalid field type class: ' . $type_class);
+            }
+            $quest_obj = new $type_class($id_field);
+
             if ($this->field_entry_table !== false) {
                 $quest_obj->setFieldEntryTable($this->field_entry_table);
             }
@@ -1511,7 +1553,12 @@ class CustomFieldList
             if (!class_exists($type_class)) {
                 require_once _adm_ . '/modules/customfield/' . $type_file;
             }
-            $quest_obj = eval("return new $type_class( $id_field );");
+
+            if (!class_exists($type_class)) {
+                throw new RuntimeException('Invalid field type class: ' . $type_class);
+            }
+            $quest_obj = new $type_class($id_field);
+
             if ($this->field_entry_table !== false) {
                 $quest_obj->setFieldEntryTable($this->field_entry_table);
             }
@@ -1551,7 +1598,12 @@ class CustomFieldList
             if (!class_exists($type_class)) {
                 require_once _adm_ . '/modules/customfield/' . $type_file;
             }
-            $quest_obj = eval("return new $type_class( $id_field );");
+
+            if (!class_exists($type_class)) {
+                throw new RuntimeException('Invalid field type class: ' . $type_class);
+            }
+            $quest_obj = new $type_class($id_field);
+
             if ($this->field_entry_table !== false) {
                 $quest_obj->setFieldEntryTable($this->field_entry_table);
             }
@@ -1585,7 +1637,12 @@ class CustomFieldList
             if (!class_exists($type_class)) {
                 require_once _adm_ . '/modules/customfield/' . $type_file;
             }
-            $quest_obj = eval("return new $type_class( $id_field );");
+
+            if (!class_exists($type_class)) {
+                throw new RuntimeException('Invalid field type class: ' . $type_class);
+            }
+            $quest_obj = new $type_class($id_field);
+
             if ($this->field_entry_table !== false) {
                 $quest_obj->setFieldEntryTable($this->field_entry_table);
             }
@@ -1624,7 +1681,12 @@ class CustomFieldList
             if (!class_exists($type_class)) {
                 require_once _adm_ . '/modules/customfield/' . $type_file;
             }
-            $quest_obj = eval("return new $type_class( $id_field );");
+
+            if (!class_exists($type_class)) {
+                throw new RuntimeException('Invalid field type class: ' . $type_class);
+            }
+            $quest_obj = new $type_class($id_field);
+
             if ($this->field_entry_table !== false) {
                 $quest_obj->setFieldEntryTable($this->field_entry_table);
             }
@@ -1788,7 +1850,12 @@ class CustomFieldList
             if (!class_exists($type_class)) {
                 require_once _adm_ . '/modules/customfield/' . $type_file;
             }
-            $quest_obj = eval("return new $type_class( $id_field );");
+
+            if (!class_exists($type_class)) {
+                throw new RuntimeException('Invalid field type class: ' . $type_class);
+            }
+            $quest_obj = new $type_class($id_field);
+
             if ($this->field_entry_table !== false) {
                 $quest_obj->setFieldEntryTable($this->field_entry_table);
             }

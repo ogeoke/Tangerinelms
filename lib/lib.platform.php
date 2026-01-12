@@ -327,7 +327,14 @@ class PlatformManager
 
         require_once _adm_ . '/class/class.conf.php';
         require_once $GLOBALS['where_' . $platform] . '/class/' . $this->platform[$platform]['file_class_config'];
-        $conf = eval(' return new ' . $this->platform[$platform]['class_name_config'] . '(); ');
+
+        $className = $this->platform[$platform]['class_name_config'];
+
+        if (!class_exists($className)) {
+            throw new RuntimeException('Invalid platform config class: ' . $className);
+        }
+
+        $conf = new $className();
 
         return $conf;
     }

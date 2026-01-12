@@ -137,7 +137,7 @@ switch ($GLOBALS['op']) {
 
         require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
 
-        $quest_obj = eval("return new $type_class( $id_quest );");
+        $quest_obj = new $type_class($id_quest);
 
         $quest_obj->download($id_track);
      break;

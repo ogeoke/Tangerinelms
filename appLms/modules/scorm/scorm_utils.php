@@ -71,7 +71,7 @@ function todelete_getelementbynameattrib($node, $name, $attribname = '', $attrib
                 soap__dbgOut(' getelementbynameattrib test for attribute: ' . $attribname);
                 if ($elem->getAttribute($attribname) == $attribvalue) {
                     soap__dbgOut(' getelementbynameattrib found:' . $elem->nodeName);
-                    break;	// trovato
+                    break;    // trovato
                 }
             } else {
                 soap__dbgOut(' getelementbynameattrib found:' . $elem->nodeName);
@@ -195,7 +195,7 @@ function getElementsArrayTrackingTemplate($pathelem, $scormVersion)
                 }
 
                 return $resultArray;
-            break;
+                break;
             case '_children':
                 if (strlen($next) > 0) {
                     $resultArray[] = [$step, false]; // after _children can't be anything
@@ -206,10 +206,10 @@ function getElementsArrayTrackingTemplate($pathelem, $scormVersion)
                 }
 
                 return $resultArray;
-            break;
+                break;
             case '_version':
                 $step = 'version'; // the element name in template is 'version'
-            break;
+                break;
         }
 
         // if next step is a number the element to find is an
@@ -250,7 +250,7 @@ function getElementsArrayTrackingTemplate($pathelem, $scormVersion)
  * @param $idscorm_organization
  * @param $cpid id of the content package
  * @param $scormws web service for scorm
- * 			(e.g. "http://127.0.0.1/splearning/modules/scorm/soaplms.php" )
+ *            (e.g. "http://127.0.0.1/splearning/modules/scorm/soaplms.php" )
  * @param $scormserviceid identifier of the service (e.g. "urn:SOAPLMS")
  */
 function createSCORM_RunTimeEnvironment($idUser, $idReference, $idscorm_organization, $scormws, $scormserviceid)
@@ -454,15 +454,15 @@ function isTrackingAvailable($idscorm_package, $idProg)
 {
     if ($idscorm_package == null) {
         $query = 'SELECT st.idscorm_tracking'
-                . ' FROM %lms_scorm_tracking st,%lms_scorm_resources sr,%lms_scorm_package sp'
-                . ' WHERE sp.idProg=' . $idProg
-                . ' AND sp.idscorm_package=sr.idscorm_package'
-                . ' AND sr.idscorm_resource=st.idscorm_resource';
+            . ' FROM %lms_scorm_tracking st,%lms_scorm_resources sr,%lms_scorm_package sp'
+            . ' WHERE sp.idProg=' . $idProg
+            . ' AND sp.idscorm_package=sr.idscorm_package'
+            . ' AND sr.idscorm_resource=st.idscorm_resource';
     } else {
         $query = 'SELECT st.idscorm_tracking'
-                . ' FROM %lms_scorm_tracking st,%lms_scorm_resources sr'
-                . ' WHERE sr.idscorm_package=' . $idscorm_package
-                . ' AND sr.idscorm_resource=st.idscorm_resource';
+            . ' FROM %lms_scorm_tracking st,%lms_scorm_resources sr'
+            . ' WHERE sr.idscorm_package=' . $idscorm_package
+            . ' AND sr.idscorm_resource=st.idscorm_resource';
     }
     // debug echo "<!-- isTrackingAvailable:Query = $query -->";
     $rs = sql_query($query) or exit(sql_error());
@@ -479,49 +479,49 @@ function getScormVersion($idtype, $id)
     switch ($idtype) {
         case 'idscorm_package':
             $query = 'SELECT scormVersion '
-                    . '  FROM %lms_scorm_package'
-                    . ' WHERE idscorm_package=' . $id;
+                . '  FROM %lms_scorm_package'
+                . ' WHERE idscorm_package=' . $id;
             break;
         case 'scorm_package_path': /*slow*/
             $query = 'SELECT scormVersion '
-                    . '  FROM %lms_scorm_package'
-                    . ' WHERE path=' . $id;
+                . '  FROM %lms_scorm_package'
+                . ' WHERE path=' . $id;
             break;
         case 'idscorm_organization':
             $query = 'SELECT scormVersion '
-                    . '  FROM %lms_scorm_package as lp, '
-                              . $GLOBALS['prefix_lms'] . '_scorm_organizations as lo'
-                    . ' WHERE idscorm_organization=' . $id
-                    . '   AND lp.idscorm_package=lo.idscorm_package';
+                . '  FROM %lms_scorm_package as lp, '
+                . $GLOBALS['prefix_lms'] . '_scorm_organizations as lo'
+                . ' WHERE idscorm_organization=' . $id
+                . '   AND lp.idscorm_package=lo.idscorm_package';
             break;
         case 'idscorm_item':
             $query = 'SELECT scormVersion '
-                    . '  FROM %lms_scorm_package as lp, '
-                              . $GLOBALS['prefix_lms'] . '_scorm_organizations as lo, '
-                              . $GLOBALS['prefix_lms'] . '_scorm_items as li '
-                    . ' WHERE idscorm_item=' . $id
-                    . '   AND lo.idscorm_organization=li.idscorm_organization'
-                    . '   AND lp.idscorm_package=lo.idscorm_package';
+                . '  FROM %lms_scorm_package as lp, '
+                . $GLOBALS['prefix_lms'] . '_scorm_organizations as lo, '
+                . $GLOBALS['prefix_lms'] . '_scorm_items as li '
+                . ' WHERE idscorm_item=' . $id
+                . '   AND lo.idscorm_organization=li.idscorm_organization'
+                . '   AND lp.idscorm_package=lo.idscorm_package';
             break;
         case 'idscorm_item_track':
             $query = 'SELECT scormVersion '
-                    . '  FROM %lms_scorm_package as lp, '
-                              . $GLOBALS['prefix_lms'] . '_scorm_organizations as lo, '
-                              . $GLOBALS['prefix_lms'] . '_scorm_items_track as lit '
-                    . ' WHERE idscorm_item_track=' . $id
-                    . '   AND lo.idscorm_organization=lit.idscorm_organization'
-                    . '   AND lp.idscorm_package=lo.idscorm_package';
+                . '  FROM %lms_scorm_package as lp, '
+                . $GLOBALS['prefix_lms'] . '_scorm_organizations as lo, '
+                . $GLOBALS['prefix_lms'] . '_scorm_items_track as lit '
+                . ' WHERE idscorm_item_track=' . $id
+                . '   AND lo.idscorm_organization=lit.idscorm_organization'
+                . '   AND lp.idscorm_package=lo.idscorm_package';
             break;
         case 'idscorm_tracking':
             $query = 'SELECT scormVersion '
-                    . '  FROM %lms_scorm_package as lp, '
-                              . $GLOBALS['prefix_lms'] . '_scorm_organizations as lo, '
-                              . $GLOBALS['prefix_lms'] . '_scorm_items_track as lit, '
-                              . $GLOBALS['prefix_lms'] . '_scorm_tracking as ltr '
-                    . ' WHERE ltr.idscorm_tracking=' . $id
-                    . '   AND lit.idscorm_tracking=ltr.idscorm_tracking'
-                    . '   AND lo.idscorm_organization=lit.idscorm_organization'
-                    . '   AND lp.idscorm_package=lo.idscorm_package';
+                . '  FROM %lms_scorm_package as lp, '
+                . $GLOBALS['prefix_lms'] . '_scorm_organizations as lo, '
+                . $GLOBALS['prefix_lms'] . '_scorm_items_track as lit, '
+                . $GLOBALS['prefix_lms'] . '_scorm_tracking as ltr '
+                . ' WHERE ltr.idscorm_tracking=' . $id
+                . '   AND lit.idscorm_tracking=ltr.idscorm_tracking'
+                . '   AND lo.idscorm_organization=lit.idscorm_organization'
+                . '   AND lp.idscorm_package=lo.idscorm_package';
             break;
         default:
             return false;
@@ -538,11 +538,11 @@ function getScormVersion($idtype, $id)
 function getPackIdOrgIdFromProgId($progId, $prefix)
 {
     $query = 'SELECT so.idscorm_package, so.idscorm_organization '
-            . ' FROM ' . $prefix . '_scorm_package sp'
-            . ',' . $prefix . '_scorm_organizations so'
-            . ' WHERE sp.idProg=' . $progId
-            . ' AND sp.idscorm_package=so.idscorm_package'
-            . ' AND sp.defaultOrg=so.org_identifier';
+        . ' FROM ' . $prefix . '_scorm_package sp'
+        . ',' . $prefix . '_scorm_organizations so'
+        . ' WHERE sp.idProg=' . $progId
+        . ' AND sp.idscorm_package=so.idscorm_package'
+        . ' AND sp.defaultOrg=so.org_identifier';
     $rs = sql_query($query) or exit(sql_error());
 
     return sql_fetch_row($rs);
@@ -622,17 +622,17 @@ class SCORM12_Sequencing
         /* new implementation in version 2.0 and later */
         if ($idscorm_item === null) {
             $query = 'SELECT sit.status'
-                    . ' FROM ' . $this->prefix . '_scorm_items_track sit, ' . $this->prefix . '_scorm_items si'
-                    . ' WHERE sit.idscorm_item = si.idscorm_item'
-                    . "   AND sit.idUser = '" . (int) $this->idUser . "'"
-                    . "   AND sit.idReference = '" . (int) $this->idReference . "'"
-                    . "   AND si.item_identifier = '" . $itemid . "'";
+                . ' FROM ' . $this->prefix . '_scorm_items_track sit, ' . $this->prefix . '_scorm_items si'
+                . ' WHERE sit.idscorm_item = si.idscorm_item'
+                . "   AND sit.idUser = '" . (int)$this->idUser . "'"
+                . "   AND sit.idReference = '" . (int)$this->idReference . "'"
+                . "   AND si.item_identifier = '" . $itemid . "'";
         } else {
             $query = 'SELECT status'
-                    . ' FROM ' . $this->prefix . '_scorm_items_track'
-                    . " WHERE idUser = '" . (int) $this->idUser . "'"
-                    . "   AND idReference = '" . (int) $this->idReference . "'"
-                    . "   AND idscorm_item = '" . (int) $idscorm_item . "'";
+                . ' FROM ' . $this->prefix . '_scorm_items_track'
+                . " WHERE idUser = '" . (int)$this->idUser . "'"
+                . "   AND idReference = '" . (int)$this->idReference . "'"
+                . "   AND idscorm_item = '" . (int)$idscorm_item . "'";
         }
         $rs = sql_query($query, $this->dbconn);
         list($status) = sql_fetch_row($rs);
@@ -654,13 +654,84 @@ class SCORM12_Sequencing
 
     public function evauatePrerequisites($prerequisites)
     {
-        global $scorm_pre_replacements,$scorm_pre_patterns;
-        // debug echo "\n<!-- evauatePrerequisites $prerequisites\n";
-        // debug print_r($scorm_pre_replacements);
-        // debug print_r($scorm_pre_patterns);
-        // debug echo " -->";
-        $cmdString = 'return ' . preg_replace($scorm_pre_patterns, $scorm_pre_replacements, '(' . $prerequisites . ');');
-        //echo "<!-- command string is $cmdString -->";
-        return eval($cmdString);
+        global $scorm_pre_replacements, $scorm_pre_patterns;
+
+        $expr = preg_replace(
+            $scorm_pre_patterns,
+            $scorm_pre_replacements,
+            '(' . $prerequisites . ')'
+        );
+
+        $expr = str_ireplace(
+            ['AND', 'OR', 'NOT'],
+            ['&&', '||', '!'],
+            $expr
+        );
+
+        if (!preg_match('/^[\s\(\)!&|01truefalse]+$/i', $expr)) {
+            return false;
+        }
+
+        return $this->evaluateBooleanExpression($expr);
     }
+
+    private function evaluateBooleanExpression(string $expr): bool
+    {
+        preg_match_all('/\(|\)|\!|\&\&|\|\||true|false|1|0/i', $expr, $m);
+        $tokens = $m[0];
+
+        $values = [];
+        $ops = [];
+
+        $precedence = [
+            '!' => 3,
+            '&&' => 2,
+            '||' => 1,
+        ];
+
+        $apply = function () use (&$values, &$ops) {
+            $op = array_pop($ops);
+
+            if ($op === '!') {
+                $values[] = !array_pop($values);
+                return;
+            }
+
+            $b = array_pop($values);
+            $a = array_pop($values);
+
+            $values[] = $op === '&&' ? ($a && $b) : ($a || $b);
+        };
+
+        foreach ($tokens as $t) {
+            $t = strtolower($t);
+
+            if ($t === 'true' || $t === '1') {
+                $values[] = true;
+            } elseif ($t === 'false' || $t === '0') {
+                $values[] = false;
+            } elseif ($t === '(') {
+                $ops[] = '(';
+            } elseif ($t === ')') {
+                while (end($ops) !== '(') {
+                    $apply();
+                }
+                array_pop($ops);
+            } else {
+                while (!empty($ops) && end($ops) !== '(' &&
+                    $precedence[end($ops)] >= $precedence[$t]) {
+                    $apply();
+                }
+                $ops[] = $t;
+            }
+        }
+
+        while (!empty($ops)) {
+            $apply();
+        }
+
+        return (bool)array_pop($values);
+    }
+
+
 }

@@ -204,9 +204,18 @@ class FormaEventManager
         $arr_consumer = FormaEventManager::listConsumerFromClassId($event->getClassId());
 
         foreach ($arr_consumer as $consumer_id => $consumer_param) {
-            require_once \FormaLms\lib\Forma::inc($GLOBALS['where_framework'] . $consumer_param[1]);
+            require_once \FormaLms\lib\Forma::inc(
+                $GLOBALS['where_framework'] . $consumer_param[1]
+            );
 
-            $consumer = eval('return new ' . $consumer_param[0] . '(' . $consumer_id . ');');
+            $className = $consumer_param[0];
+            $consumerId = (int)$consumer_id;
+
+            if (!class_exists($className)) {
+                throw new RuntimeException('Invalid consumer class: ' . $className);
+            }
+
+            $consumer = new $className($consumerId);
             $consumer->actionEvent($event);
         }
     }

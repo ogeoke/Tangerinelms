@@ -703,7 +703,12 @@ class FieldList
         }
         list($type_file, $type_class) = sql_fetch_row($rs);
         require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
-        $quest_obj = eval("return new $type_class( $id_field );");
+
+        if (!class_exists($type_class)) {
+            throw new RuntimeException('Invalid field type class: ' . $type_class);
+        }
+        $quest_obj = new $type_class($id_field);
+
         if ($this->field_entry_table !== false) {
             $quest_obj->setFieldEntryTable($this->field_entry_table);
         }
@@ -775,7 +780,12 @@ class FieldList
             if (!class_exists($type_class)) {
                 require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
             }
-            $quest_obj = eval("return new $type_class( $id_common );");
+
+            if (!class_exists($type_class)) {
+                throw new RuntimeException('Invalid field type class: ' . $type_class);
+            }
+            $quest_obj = new $type_class($id_common);
+
             if ($this->field_entry_table !== false) {
                 $quest_obj->setFieldEntryTable($this->field_entry_table);
             }
@@ -811,7 +821,12 @@ class FieldList
         }
         list($id_common, $type_file, $type_class) = sql_fetch_row($rs);
         require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
-        $quest_obj = eval("return new $type_class( $id_common );");
+
+        if (!class_exists($type_class)) {
+            throw new RuntimeException('Invalid field type class: ' . $type_class);
+        }
+        $quest_obj = new $type_class($id_common);
+
         if ($this->field_entry_table !== false) {
             $quest_obj->setFieldEntryTable($this->field_entry_table);
         }
@@ -857,7 +872,12 @@ class FieldList
             if (!class_exists($type_class)) {
                 require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
             }
-            $quest_obj = eval("return new $type_class( $id_common );");
+
+            if (!class_exists($type_class)) {
+                throw new RuntimeException('Invalid field type class: ' . $type_class);
+            }
+            $quest_obj = new $type_class($id_common);
+
             if ($this->field_entry_table !== false) {
                 $quest_obj->setFieldEntryTable($this->field_entry_table);
             }
@@ -951,7 +971,12 @@ class FieldList
         }
         list($type_file, $type_class) = sql_fetch_row($rs);
         require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
-        $quest_obj = eval("return new $type_class( $id_field );");
+
+        if (!class_exists($type_class)) {
+            throw new RuntimeException('Invalid field type class: ' . $type_class);
+        }
+        $quest_obj = new $type_class($id_field);
+
         if ($this->field_entry_table !== false) {
             $quest_obj->setFieldEntryTable($this->field_entry_table);
         }
@@ -1055,7 +1080,12 @@ class FieldList
             if (!class_exists($type_class)) {
                 require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
             }
-            $field_obj = eval("return new $type_class( $id_common );");
+
+            if (!class_exists($type_class)) {
+                throw new RuntimeException('Invalid field type class: ' . $type_class);
+            }
+            $field_obj = new $type_class($id_common);
+
             if ($this->field_entry_table !== false) {
                 $field_obj->setFieldEntryTable($this->field_entry_table);
             }
@@ -1146,7 +1176,12 @@ class FieldList
             if (!class_exists($type_class)) {
                 require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
             }
-            $quest_obj = eval("return new $type_class( $id_common );");
+
+            if (!class_exists($type_class)) {
+                throw new RuntimeException('Invalid field type class: ' . $type_class);
+            }
+            $quest_obj = new $type_class($id_common);
+
             if ($this->field_entry_table !== false) {
                 $quest_obj->setFieldEntryTable($this->field_entry_table);
             }
@@ -1421,7 +1456,12 @@ class FieldList
             if (!class_exists($type_class)) {
                 require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
             }
-            $quest_obj = eval("return new $type_class( $id_common );");
+
+            if (!class_exists($type_class)) {
+                throw new RuntimeException('Invalid field type class: ' . $type_class);
+            }
+            $quest_obj = new $type_class($id_common);
+
             if ($this->field_entry_table !== false) {
                 $quest_obj->setFieldEntryTable($this->field_entry_table);
             }
@@ -1473,7 +1513,12 @@ class FieldList
             if (!class_exists($type_class)) {
                 require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
             }
-            $quest_obj = eval("return new $type_class( $id_common );");
+
+            if (!class_exists($type_class)) {
+                throw new RuntimeException('Invalid field type class: ' . $type_class);
+            }
+            $quest_obj = new $type_class($id_common);
+
             if ($this->field_entry_table !== false) {
                 $quest_obj->setFieldEntryTable($this->field_entry_table);
             }
@@ -1593,7 +1638,12 @@ class FieldList
             if (!class_exists($type_class)) {
                 require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
             }
-            $quest_obj = eval("return new $type_class( $id_common );");
+
+            if (!class_exists($type_class)) {
+                throw new RuntimeException('Invalid field type class: ' . $type_class);
+            }
+            $quest_obj = new $type_class($id_common);
+
             if ($this->field_entry_table !== false) {
                 $quest_obj->setFieldEntryTable($this->field_entry_table);
             }
@@ -1638,7 +1688,12 @@ class FieldList
             if (!class_exists($type_class)) {
                 require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
             }
-            $quest_obj = eval("return new $type_class( $id_common );");
+
+            if (!class_exists($type_class)) {
+                throw new RuntimeException('Invalid field type class: ' . $type_class);
+            }
+            $quest_obj = new $type_class($id_common);
+
             if ($this->field_entry_table !== false) {
                 $quest_obj->setFieldEntryTable($this->field_entry_table);
             }
@@ -1677,7 +1732,12 @@ class FieldList
             if (!class_exists($type_class)) {
                 require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
             }
-            $quest_obj = eval("return new $type_class( $id_common );");
+
+            if (!class_exists($type_class)) {
+                throw new RuntimeException('Invalid field type class: ' . $type_class);
+            }
+            $quest_obj = new $type_class($id_common);
+
             if ($this->field_entry_table !== false) {
                 $quest_obj->setFieldEntryTable($this->field_entry_table);
             }
@@ -1723,7 +1783,12 @@ class FieldList
             if (!class_exists($type_class)) {
                 require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
             }
-            $quest_obj = eval("return new $type_class( $id_common );");
+
+            if (!class_exists($type_class)) {
+                throw new RuntimeException('Invalid field type class: ' . $type_class);
+            }
+            $quest_obj = new $type_class($id_common);
+
             if ($this->field_entry_table !== false) {
                 $quest_obj->setFieldEntryTable($this->field_entry_table);
             }
@@ -1893,7 +1958,12 @@ class FieldList
             if (!class_exists($type_class)) {
                 require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
             }
-            $quest_obj = eval("return new $type_class( $id_common );");
+
+            if (!class_exists($type_class)) {
+                throw new RuntimeException('Invalid field type class: ' . $type_class);
+            }
+            $quest_obj = new $type_class($id_common);
+
             if ($this->field_entry_table !== false) {
                 $quest_obj->setFieldEntryTable($this->field_entry_table);
             }

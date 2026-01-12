@@ -126,7 +126,8 @@ class Learning_Poll extends Learning_Object
         while (list($id_quest, $type_quest, $type_file, $type_class) = sql_fetch_row($reQuest)) {
             require_once _lms_ . '/modules/question_poll/' . $type_file;
 
-            $quest_obj = eval("return new $type_class( $id_quest );");
+            $quest_obj = new $type_class( $id_quest );
+
             if (!$quest_obj->del()) {
                 \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE'));
 
@@ -192,7 +193,7 @@ class Learning_Poll extends Learning_Object
         //retriving quest
         while (list($id_quest, $type_quest, $type_file, $type_class) = sql_fetch_row($reQuest)) {
             require_once _lms_ . '/modules/question_poll/' . $type_file;
-            $quest_obj = eval("return new $type_class( $id_quest );");
+            $quest_obj = new $type_class( $id_quest );
             $new_id = $quest_obj->copy($id_new_poll);
             if (!$new_id) {
                 $this->del($id_new_poll);

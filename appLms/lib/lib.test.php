@@ -71,7 +71,7 @@ class GroupTestManagement
         $question_number = 0;
         while (list($idQuest, $type_quest, $type_file, $type_class) = sql_fetch_row($re_quest)) {
             require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
-            $quest_obj = eval("return new $type_class( $idQuest );");
+            $quest_obj = new $type_class($idQuest);
 
             $max_score += $quest_obj->getMaxScore();
             ++$question_number;
@@ -410,7 +410,7 @@ class GroupTestManagement
         $re_quest = sql_query($query_question);
         while (list($idQuest, $type_quest, $type_file, $type_class) = sql_fetch_row($re_quest)) {
             require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
-            $quest_obj = eval("return new $type_class( $idQuest );");
+            $quest_obj = new $type_class($idQuest);
 
             if (!$quest_obj->deleteAnswer($id_track)) {
                 return false;
@@ -670,7 +670,7 @@ class TestManagement
         $max_score = 0;
         while (list($idQuest, $type_quest, $type_file, $type_class) = sql_fetch_row($re_quest)) {
             require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
-            $quest_obj = eval("return new $type_class( $idQuest );");
+            $quest_obj = new $type_class($idQuest);
 
             $max_score += $quest_obj->getMaxScore();
         }

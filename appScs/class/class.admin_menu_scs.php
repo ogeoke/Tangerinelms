@@ -179,7 +179,7 @@ class Admin_Managment_Scs extends Admin_Managment
             while (list($id, $modname, $name, $op, $token, $class_file, $class_name) = sql_fetch_row($re_menu)) {
                 if (($class_file != '') || ($class_name != '')) {
                     require_once _lms_ . '/admin/class.module/' . $class_file;
-                    $module = eval("return new $class_name();");
+                    $module = new $class_name();
 
                     // Retriving all token for this module
                     $all_module_token = $module->getAllToken($op);
@@ -238,7 +238,7 @@ class Admin_Managment_Scs extends Admin_Managment
             while (list($id, $modname, $name, $op, $token, $class_file, $class_name) = sql_fetch_row($re_menu)) {
                 if (($class_file != '') || ($class_name != '')) {
                     require_once _lms_ . '/admin/class.module/' . $class_file;
-                    $module = eval("return new $class_name();");
+                    $module = new $class_name();
 
                     // Retriving all token for this module
                     $all_module_token = &$module->getAllToken($op);

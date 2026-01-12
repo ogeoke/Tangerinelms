@@ -156,7 +156,7 @@ function getCompilationTable($id_user, $id_test)
 
             while (list($idQuest, $type_quest, $type_file, $type_class) = sql_fetch_row($reQuest)) {
                 require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
-                $quest_obj = eval("return new $type_class( $idQuest );");
+                $quest_obj = new $type_class($idQuest);
 
                 $review = $quest_obj->displayUserResult($track_info['idTrack'],
                                                             ($type_quest != 'title' ? $quest_sequence_number++ : $quest_sequence_number),

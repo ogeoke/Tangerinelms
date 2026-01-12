@@ -512,7 +512,7 @@ function user_test_report($idUser, $idTest, $id_track)
 
             $quest_point_do = 0;
 
-            $quest_obj = eval("return new $type_class( $id_quest );");
+            $quest_obj = new $type_class($id_quest);
             $quest_point_do = $quest_obj->userScore($idTrack);
             $quest_max_score = $quest_obj->getMaxScore();
             if (($type_quest != 'title') && ($type_quest != 'break_page')) {

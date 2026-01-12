@@ -726,7 +726,7 @@ function istanceQuest($type_of_quest, $id)
     list($type_file, $type_class) = sql_fetch_row($re_quest);
 
     require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
-    $quest_obj = eval("return new $type_class ( $id );");
+    $quest_obj = new $type_class($id);
 
     return $quest_obj;
 }
@@ -1771,7 +1771,7 @@ function defpoint()
     $max_score = 0;
     while (list($idQuest, $type_quest, $type_file, $type_class, $title_quest, $difficult) = sql_fetch_row($re_quest)) {
         require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
-        $quest_obj = eval("return new $type_class( $idQuest );");
+        $quest_obj = new $type_class($idQuest);
 
         $max_score += $quest_obj->getMaxScore();
     }
@@ -1879,7 +1879,7 @@ function modassignpoint()
             WHERE idTest = '" . $idTest . "' AND idQuest = '" . (int) $idQuest . "'");
 
             require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
-            $quest_obj = eval("return new $type_class( $idQuest );");
+            $quest_obj = new $type_class($idQuest);
             $score_assign[$idQuest] = $quest_obj->setMaxScore($_REQUEST['new_score_quest'][$idQuest]);
         }
     }
@@ -1932,7 +1932,7 @@ function modassignpoint()
 
     while (list($idQuest, $type_quest, $type_file, $type_class, $title_quest, $difficult) = sql_fetch_row($re_quest)) {
         require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
-        $quest_obj = eval("return new $type_class( $idQuest );");
+        $quest_obj = new $type_class($idQuest);
 
         if (isset($_REQUEST['new_score_quest'][$idQuest])) {
             //loading new time form previous page
@@ -2307,7 +2307,7 @@ function _getTestMaxScore($idTest)
     $max_score = 0;
     while (list($idQuest, $type_quest, $type_file, $type_class, $title_quest, $difficult) = sql_fetch_row($re_quest)) {
         require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
-        $quest_obj = eval("return new $type_class( $idQuest );");
+        $quest_obj = new $type_class($idQuest);
         $max_score += $quest_obj->getMaxScore();
     }
 

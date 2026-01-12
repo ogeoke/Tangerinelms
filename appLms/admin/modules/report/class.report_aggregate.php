@@ -196,7 +196,7 @@ class Report_Aggregate extends Report
 
         if (isset($_POST['update_tempdata'])) {
             $selector->parseForState($_POST);
-            $temp = $selector->getSelection($_POST);
+            $temp = $selector->getSelection();
             $reportTempData['columns_filter']['selected_courses'] = $temp;
             $reportTempData['columns_filter']['all_courses'] = (FormaLms\lib\Get::req('all_courses', DOTY_INT, 1) == 1 ? true : false);
             $reportTempData['columns_filter']['showed_columns'] = [

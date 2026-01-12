@@ -1424,7 +1424,11 @@ class CoursereportLmsController extends LmsController
         if (isset($_POST['reset_track'])) {
             $re = $this->saveTestUpdate($id_test, $test_man);
             //$id_user = reset($_POST['reset_track']);
-            $id_user = array_key_first($_POST['reset_track']);
+            $resetTrack = $_POST['reset_track'] ?? [];
+
+            $id_user = is_array($resetTrack)
+                ? (int) array_key_first($resetTrack)
+                : 0;
 
             $user_info = $acl_man->getUser($id_user, false);
 
@@ -1830,7 +1834,9 @@ class CoursereportLmsController extends LmsController
                 . Form::getButton('go_back', 'go_back', $lang->def('_UNDO'))
             );
 
-            if ($delete == md5($id_test . '_' . $id_user . '_' . $number_time)) {
+            $expected = md5($id_test . '_' . $id_user . '_' . $number_time);
+
+            if (hash_equals($expected, $delete)) {
                 $out->add(Form::getButton('delete_track_button', $lang->def('_DELETE_TEST_TRACK'), $lang->def('_DELETE_TEST_TRACK'), 'btn btn-default', 'data-toggle="modal" data-target="#delete_test_track_modal"', false, false)
                     . Form::closeButtonSpace()
                     . Form::closeForm()
@@ -1899,7 +1905,9 @@ class CoursereportLmsController extends LmsController
         $out = &$GLOBALS['page'];
         $out->setWorkingZone('content');
 
-        if ($delete == md5($id_test . '_' . $id_user . '_' . $number_time)) {
+        $expected = md5($id_test . '_' . $id_user . '_' . $number_time);
+
+        if (hash_equals($expected, $delete)) {
             $test_man = new GroupTestManagement();
 
             $test_man->deleteReview($id_test, $id_user, $id_track, $number_time);
@@ -2331,10 +2339,13 @@ class CoursereportLmsController extends LmsController
                 $_POST['titolo'] = $lang->def('_NOTITLE');
             }
             //MODIFICHE NUOVISSIMISSIME
+            $id_source = isset($_POST['id_source']) ? (int) $_POST['id_source'] : 0;
+
             $query_report = '
-		SELECT  *
-		FROM %lms_scorm_items
-		WHERE idscorm_item=' . (int) $_POST['id_source'];
+            SELECT *
+            FROM %lms_scorm_items
+            WHERE idscorm_item = ' . $id_source;
+
             //echo $query_report;
             $risultato = sql_query($query_report);
             $titolo2 = sql_fetch_assoc($risultato);
@@ -2354,14 +2365,14 @@ class CoursereportLmsController extends LmsController
 				INSERT INTO %lms_coursereport
 				( id_course, title, max_score, required_score, weight, show_to_user, use_for_final, source_of, id_source, sequence ) VALUES (
 					'" . $this->idCourse . "',
-					'" . sanitizeData($_POST['title']) . "',
+					'" . $_POST['title'] . "',
 					'0',
 					'0',
-					'" . (int) $_POST['weight'] . "',
-					'" . sanitizeData(($_POST['show_to_user']) . "',
-					'" . sanitizeData($_POST['use_for_final']) . "',
-					'" . sanitizeData($_POST['source_of']) . "',
-					'" . sanitizeData($_POST['id_source']) . "',
+					'" . $_POST['weight'] . "',
+					'" . $_POST['show_to_user'] . "',
+					'" . $_POST['use_for_final'] . "',
+					'" . $_POST['source_of'] . "',
+					'" . $_POST['id_source'] . "',
 					'" . $numero . "'
 				)";
                     Events::trigger('core.logger.activitylog', [
@@ -2379,13 +2390,13 @@ class CoursereportLmsController extends LmsController
                 } else {
                     $query_upd_report = "
 				UPDATE %lms_coursereport
-				SET title = '" . sanitizeData($_POST['title']) . "',
-					weight = '" . (int) $_POST['weight'] . "',
+				SET title = '" . $_POST['title'] . "',
+					weight = '" . $_POST['weight'] . "',
 					max_score = '0',
 					required_score = '0',
-					use_for_final = '" . sanitizeData($_POST['use_for_final']) . "',
-					show_to_user = '" . sanitizeData($_POST['show_to_user']) . "'
-				WHERE id_course = '" . (int) $_POST['id_course'] . "' AND id_report = '" . $id_report . "'";
+					use_for_final = '" . $_POST['use_for_final'] . "',
+					show_to_user = '" . $_POST['show_to_user'] . "'
+				WHERE id_course = '" . $_POST['id_course'] . "' AND id_report = '" . $id_report . "'";
                     $re = sql_query($query_upd_report);
                     Events::trigger('core.logger.activitylog', [
                         'action' => "Grade Book Update",

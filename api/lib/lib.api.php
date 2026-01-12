@@ -111,6 +111,13 @@ class API
         }
         sql_query($query);
 
+        if(!empty($idst)) {
+            $tenantId = TenantContext::getTenantIdForUser($idst);
+            if (!empty($tenantId)) {
+                TenantContext::setTenantData($tenantId);
+            }
+        }
+
         if (!$this->needAuthentication) {
             $result = ['success' => true];
             //no authentication needed for this module
@@ -183,21 +190,27 @@ class API
      * @return array
      */
     public function checkKeys($params)
-    { // ---- new auth method (alpha) 20110610 ---- [
-        // retive the hash recived with the api call
+    {
         $result = ['success' => true];
         if (!isset($_SERVER['HTTP_X_AUTHORIZATION'])) {
             return false;
         }
 
-        // calculate the same hash locally
-        $auth = base64_decode(str_replace('FormaLMS ', '', $_SERVER['HTTP_X_AUTHORIZATION']));
+        $auth = base64_decode(str_replace('FormaLMS ', '', $_SERVER['HTTP_X_AUTHORIZATION']), true);
+        if ($auth === false) {
+            $result['success'] = false;
+            $result['message'] = 'Invalid authorization header';
+            return $result;
+        }
+
         $params_to_check = $this->getValuesFromParams($params);
+        $secret = FormaLms\lib\Get::sett('rest_auth_api_secret', '');
+        $apiKey = FormaLms\lib\Get::sett('rest_auth_api_key', '');
 
-        $hash_sha1 = sha1(implode(',', $params_to_check) . ',' . FormaLms\lib\Get::sett('rest_auth_api_secret', ''));
+        $hash_sha1 = sha1(implode(',', $params_to_check) . ',' . $secret);
+        $expected = $apiKey . ':' . $hash_sha1;
 
-        // check if the two hashes match each other
-        if (strtolower($auth) != strtolower(FormaLms\lib\Get::sett('rest_auth_api_key', '') . ':' . $hash_sha1)) {
+        if (!hash_equals($expected, $auth)) {
             $result['success'] = false;
             $result['message'] = 'Api Key or Secret not valid';
         }

@@ -218,6 +218,16 @@ function insitem()
         Util::jump_to('' . $back_url . '&create_result=0');
     }
 
+    if (!empty($_FILES['attach']['error']) && $_FILES['attach']['error'] !== UPLOAD_ERR_OK) {
+        $msg = ($_FILES['attach']['error'] === UPLOAD_ERR_INI_SIZE || $_FILES['attach']['error'] === UPLOAD_ERR_FORM_SIZE)
+            ? 'Uploaded file exceeds the maximum allowed size.'
+            : 'File upload failed. Please try again.';
+
+        \FormaLms\lib\Forma::addError($msg);
+        scorm_ajax_response($isAjax, false, $msg);
+        Util::jump_to($back_url . '&create_result=0');
+    }
+
     // Validate the SCORM package
     if (!Validator::validateScorm($_FILES['attach']['tmp_name'])) {
         $msg = 'Invalid file type specified';

@@ -140,15 +140,20 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _base_ . '/lib/lib.table.php';
         $lang = FormaLanguage::createInstance('notes', 'lms');
 
-        list($data, $title, $textof) = sql_fetch_row(sql_query('
-	SELECT data,title,textof
-	FROM ' . $GLOBALS['prefix_lms'] . "_notes
-	WHERE idNotes='" . $_GET['idNotes'] . "' AND owner ='" . getLogUserid() . "' and idCourse='" . $idCourse . "'"));
+        $idNotes = isset($_GET['idNotes']) ? (int) $_GET['idNotes'] : 0;
+
+        list($data, $title, $textof) = sql_fetch_row(sql_query("
+        SELECT data, title, textof
+        FROM {$GLOBALS['prefix_lms']}_notes
+        WHERE idNotes = {$idNotes}
+          AND owner = " . (int)getLogUserid() . "
+          AND idCourse = " . (int)$idCourse
+        ));
 
         $page_title = [
-        'index.php?modname=notes&amp;op=notes' => $lang->def('_NOTES'),
-        $title,
-    ];
+            'index.php?modname=notes&amp;op=notes' => $lang->def('_NOTES'),
+            $title,
+        ];
         $GLOBALS['page']->add(
         getTitleArea($page_title, 'notes')
         . '<div class="std_block">'
@@ -290,36 +295,56 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     {
         checkPerm('view');
         $lang = FormaLanguage::createInstance('notes', 'lms');
-        $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
-        if (isset($_GET['confirm'])) {
-            $query = '
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_notes
-		WHERE idNotes='" . $_GET['idNotes'] . "' AND owner='" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND idCourse='" . $idCourse . "'";
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+
+        $idCourse = (int)$session->get('idCourse');
+        $userId = (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $idNotes = isset($_GET['idNotes']) ? (int)$_GET['idNotes'] : 0;
+        $confirm = isset($_GET['confirm']);
+
+        if ($idNotes <= 0) {
+            Util::jump_to('index.php?modname=notes&op=notes&amp;result=err');
+        }
+
+        if ($confirm) {
+            $query = "
+            DELETE FROM {$GLOBALS['prefix_lms']}_notes
+            WHERE idNotes = {$idNotes}
+              AND owner   = {$userId}
+              AND idCourse = {$idCourse}
+        ";
+
             if (!sql_query($query)) {
                 Util::jump_to('index.php?modname=notes&op=notes&amp;result=err');
             }
             Util::jump_to('index.php?modname=notes&op=notes&amp;result=ok');
-        } else {
-            list($title) = sql_fetch_row(sql_query('
-		SELECT title
-		FROM ' . $GLOBALS['prefix_lms'] . "_notes
-		WHERE owner = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND idNotes = '" . (int) $_GET['idNotes'] . "'"));
+        }
 
-            $title_page = [
+        // Confirmation view
+        list($title) = sql_fetch_row(sql_query("
+		SELECT title
+        FROM {$GLOBALS['prefix_lms']}_notes
+        WHERE idNotes = {$idNotes}
+          AND owner   = {$userId}
+    "));
+
+        $safeTitle = htmlspecialchars($title ?? '', ENT_QUOTES, 'UTF-8');
+
+        $title_page = [
             'index.php?modname=notes&amp;op=notes' => $lang->def('_NOTES'),
             $lang->def('_DEL'),
         ];
-            $GLOBALS['page']->add(
+        $GLOBALS['page']->add(
             getTitleArea($title_page, 'notes')
             . '<div class="std_block">'
             . getDeleteUi($lang->def('_AREYOUSURE'),
-                            '<span>' . $lang->def('_TITLE') . ' : </span>' . $title,
-                            true,
-                            'index.php?modname=notes&amp;op=delnotes&amp;idNotes=' . $_GET['idNotes'] . '&amp;confirm=1',
-                            'index.php?modname=notes&amp;op=notes')
+                '<span>' . $lang->def('_TITLE') . ' : </span>' . $safeTitle,
+                true,
+                'index.php?modname=notes&amp;op=delnotes&amp;idNotes=' . $idNotes . '&amp;confirm=1',
+                'index.php?modname=notes&amp;op=notes')
             . '</div>', 'content');
-        }
     }
+
 
     function notesDispatch($op)
     {

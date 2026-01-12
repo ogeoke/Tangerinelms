@@ -119,7 +119,7 @@ class Report_Courses extends Report
 
         //filter setting done, go to next step
         if (isset($_POST['import_filter'])) {
-            $reportTempData['rows_filter']['selected_courses'] = $selector->getSelection($_POST);
+            $reportTempData['rows_filter']['selected_courses'] = $selector->getSelection();
             $this->session->set(_REPORT_SESSION, $reportTempData);
             $this->session->save();
             Util::jump_to($next_url);

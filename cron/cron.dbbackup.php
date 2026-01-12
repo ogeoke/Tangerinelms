@@ -77,9 +77,23 @@ if (!function_exists('backupWithCommand')) {
             $backupFile = $backuppath . $dbname . '_' . strtolower($dbtype) . '_' . date('Y-m-d_H-i-s') . '.sql';
 
             if ($dbtype === 'mysql' || $dbtype === 'mysqli') {
-                $command = "mysqldump --host={$dbhost} --user={$dbuser} --password={$dbpass} {$dbname} > $backupFile";
+                $command = sprintf(
+                    'mysqldump --host=%s --user=%s --password=%s %s > %s',
+                    escapeshellarg($dbhost),
+                    escapeshellarg($dbuser),
+                    escapeshellarg($dbpass),
+                    escapeshellarg($dbname),
+                    escapeshellarg($backupFile)
+                );
             } elseif ($dbtype === 'mssql') {
-                $command = "sqlcmd -S {$dbhost} -U {$dbuser} -P {$dbpass} -Q \"BACKUP DATABASE [{$dbname}] TO DISK='$backupFile'\"";
+                $command = sprintf(
+                    'sqlcmd -S %s -U %s -P %s -Q %s',
+                    escapeshellarg($dbhost),
+                    escapeshellarg($dbuser),
+                    escapeshellarg($dbpass),
+                    escapeshellarg("BACKUP DATABASE [$dbname] TO DISK='$backupFile'")
+                );
+
             }
 
             exec($command, $output, $returnVar);

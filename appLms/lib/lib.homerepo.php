@@ -800,10 +800,12 @@ function manHomerepo_moveitem(&$treeView)
     $listView = $treeView->getListView();
     $treeView->printState();
     $listView->printState();
-    if (isset($_POST[$listView->_getIdMoveItemId()])) {
-        $itemid = (int) $_POST[$listView->_getIdMoveItemId()];
+
+    $key = $listView->_getIdMoveItemId();
+    if (isset($_POST[$key]) && is_numeric($_POST[$key])) {
+        $itemid = (int) $_POST[$key];
     } else {
-        $itemid = $listView->getIdMoveItem();
+        $itemid = (int) $listView->getIdMoveItem();
     }
 
     echo '<div class="std_block">';

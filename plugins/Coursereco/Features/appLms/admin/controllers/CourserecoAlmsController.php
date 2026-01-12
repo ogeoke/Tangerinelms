@@ -152,7 +152,7 @@ class CourserecoAlmsController extends AlmsController
             $id_cat = FormaLms\lib\Get::req('id_cat', DOTY_INT, 0);
 
             if (isset($_POST['okselector'])) {
-              $_selection = $user_selector->getSelection($_POST);
+              $_selection = $user_selector->getSelection();
               $acl_man = \FormaLms\lib\Forma::getAclManager();
               $user_selected = $acl_man->getAllUsersFromSelection($_selection);
 

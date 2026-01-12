@@ -327,7 +327,7 @@ class AdminrulesAdmController extends AdmController
         }
 
         if (isset($_POST['okselector'])) {
-            $user_selected = $user_selector->getSelection($_POST);
+            $user_selected = $user_selector->getSelection();
 
             $user_alredy_subscribed = $this->model->loadUserSelectorSelection($idst);
             $user_selected = array_diff($user_selected, $user_alredy_subscribed);

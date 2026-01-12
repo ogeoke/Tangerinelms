@@ -507,17 +507,22 @@ class Field_Textfield extends Field
     {
         require_once _base_ . '/lib/lib.form.php';
 
-        if (isset($_POST['field_' . $this->getFieldType()])
-            && isset($_POST['field_' . $this->getFieldType()][$this->id_field])) {
-            $obj_entry = $_POST['field_' . $this->getFieldType()][$this->id_field];
+        $fieldKey = 'field_' . $this->getFieldType();
+
+        if (
+            isset($_POST[$fieldKey], $_POST[$fieldKey][$this->id_field]) &&
+            is_numeric($_POST[$fieldKey][$this->id_field])
+        ) {
+            $obj_entry = (int)$_POST[$fieldKey][$this->id_field];
         } else {
             list($obj_entry) = sql_fetch_row(sql_query('
-			SELECT obj_entry
-			FROM ' . $this->_getUserEntryTable() . "
-			WHERE id_obj = '" . (int) $id_obj . "'
-                        AND id_field = '" . (int) $this->id_field . "'"));
+                SELECT obj_entry
+                FROM ' . $this->_getUserEntryTable() . "
+                WHERE id_obj = " . (int)$id_obj . "
+                AND id_field = " . (int)$this->id_field
+            ));
+            $obj_entry = (int)$obj_entry;
         }
-        $obj_entry = $obj_entry;
 
         $re_field = sql_query('
 		SELECT cl.translation

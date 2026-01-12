@@ -778,10 +778,6 @@ class User_API extends API
     ): array
     {
         $fields = $this->_fileds();
-        $tenantId = TenantContext::getTenantIdForUser($userId);
-        if(!empty($tenantId)) {
-            TenantContext::setTenantData($tenantId);
-        }
 
         require_once _lms_ . '/lib/lib.catalogue.php';
         $cat_man = new Catalogue_Manager();
@@ -848,11 +844,6 @@ class User_API extends API
     ): array
     {
         $fields = $this->_fileds();
-
-        $tenantId = TenantContext::getTenantIdForUser($userId);
-        if (!empty($tenantId)) {
-            TenantContext::setTenantData($tenantId);
-        }
 
         $hiddenCategoryList = $this->_getHiddenCategoryIds();
         $hiddenCategoryFilter = empty($hiddenCategoryList)

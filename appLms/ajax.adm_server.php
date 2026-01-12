@@ -41,29 +41,34 @@ $aj_file = '';
 $mn = FormaLms\lib\Get::req('mn', DOTY_ALPHANUM, '');
 $plf = FormaLms\lib\Get::req('plf', DOTY_ALPHANUM, ($session->has('current_action_platform') && !empty($session->get('current_action_platform')) ? $session->get('current_action_platform') : FormaLms\lib\Get::cur_plat()));
 
-if (isset($_GET['r'])) {
-    $GLOBALS['req'] = preg_replace('/[^a-zA-Z0-9\-\_\/]+/', '', $_GET['r']);
+$validatedRoute = getValidatedRoute($_GET['r'] ?? null);
+
+if ($validatedRoute !== null) {
+    $GLOBALS['req'] = $validatedRoute;
 }
-    if (!empty($GLOBALS['req'])) {
-        $requesthandler = new RequestHandler($GLOBALS['req'], 'lms');
-        $requesthandler->run(true);
-    } else {
-        if ($mn == '') {
-            $fl = FormaLms\lib\Get::req('file', DOTY_ALPHANUM, '');
-            $sf = FormaLms\lib\Get::req('sf', DOTY_ALPHANUM, '');
+
+if (!empty($GLOBALS['req'])) {
+    $requesthandler = new RequestHandler($GLOBALS['req'], 'lms');
+    $requesthandler->run(true);
+} else {
+    if ($mn == '') {
+        $fl = FormaLms\lib\Get::req('file', DOTY_ALPHANUM, '');
+        $sf = FormaLms\lib\Get::req('sf', DOTY_ALPHANUM, '');
 
         $aj_file = $GLOBALS['where_' . $plf] . '/lib/' . (empty($sf) ? '' : $sf . '/') . 'ajax.' . $fl . '.php';
 
+    } else {
+        if ($plf == 'framework') {
+            $aj_file = $GLOBALS['where_' . $plf] . '/modules/' . $mn . '/ajax.' . $mn . '.php';
         } else {
-            if ($plf == 'framework') {
-                $aj_file = $GLOBALS['where_' . $plf] . '/modules/' . $mn . '/ajax.' . $mn . '.php';
-            } else {
-                $aj_file = $GLOBALS['where_' . $plf] . '/admin/modules/' . $mn . '/ajax.' . $mn . '.php';
-            }
+            $aj_file = $GLOBALS['where_' . $plf] . '/admin/modules/' . $mn . '/ajax.' . $mn . '.php';
         }
+    }
 
-    if ($aj_file && file_exists($aj_file)) {
-        include \FormaLms\lib\Forma::inc($aj_file);
+
+    $real_aj_file = realpath($aj_file);
+    if ($aj_file && $real_aj_file && file_exists($real_aj_file)) {
+        include \FormaLms\lib\Forma::inc($real_aj_file);
     }
 }
 

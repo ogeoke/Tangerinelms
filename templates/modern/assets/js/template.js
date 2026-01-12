@@ -1569,7 +1569,7 @@ function w3_close() {
 	}
 
 	document.addEventListener("DOMContentLoaded", function() {
-		loader = document.getElementById('loader');
+		loader = document.getElementById('preloader');
         if(loader) loadNow(1);
 	});
 

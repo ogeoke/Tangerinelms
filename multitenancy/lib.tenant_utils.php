@@ -445,7 +445,7 @@ if (!function_exists('getCurrentTenantId')) {
                 time() + 86400,
                 '/',
                 '',
-                false,
+                true,
                 true
             );
         };

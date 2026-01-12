@@ -122,7 +122,7 @@
       $('#confirmDialogConfirmButton').on('click', function () {
         showLoadingModal('Processing... Please wait.');
         $.get(
-                window.frontend.config.url.appLms + '/ajax.server.php',
+                '{{ Get_currentSiteUrl() }}appLms/ajax.server.php',
                 {
                   r: op,
                   id_course: id_course,
@@ -141,7 +141,7 @@
                     if (jsonResponse && jsonResponse.subscribed && jsonResponse.course_id) {
                         hideLoadingModal();
                         // Redirect to the course
-                        window.location.href = window.frontend.config.url.appLms + '/index.php?modname=course&op=aula&idCourse='+jsonResponse.course_id;
+                        window.location.href = '{{ Get_currentSiteUrl() }}appLms/index.php?modname=course&op=aula&idCourse='+jsonResponse.course_id;
                         return;
                     }
 

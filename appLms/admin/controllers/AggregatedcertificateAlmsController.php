@@ -189,7 +189,7 @@ class AggregatedcertificateAlmsController extends AlmsController
 
         if ($userCanModify) {
             $tb->addActionAdd('
-               <a 
+               <a
                     href="index.php?r=alms/' . $this->controller_name . '/metadata" title=' . Lang::t('_NEW_CERTIFICATE', 'certificate') . '"><i class= "fa fa-file-circle-plus me-5"></i>
                     <span>' . Lang::t('_NEW_CERTIFICATE', 'certificate') . '</span>
                </a>
@@ -1359,7 +1359,7 @@ class AggregatedcertificateAlmsController extends AlmsController
     public function getCourseListTask()
     {
         if (isset($_POST['node'])) {
-            echo $this->json->encode($this->aggCertLib->getCourseListFromIdCategory($_POST['node']));
+            echo $this->json->encode($this->aggCertLib->getCourseListFromIdCategory(htmlspecialchars($_POST['node'])));
         }
     }
 

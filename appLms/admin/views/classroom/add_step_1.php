@@ -14,21 +14,21 @@ if (isset($err_avail)) {
 echo Form::openForm('add_date', 'index.php?r=' . $base_link_classroom . '/addclassroom&amp;id_course=' . $model->getIdCourse())
         . Form::getHidden('step', 'step', '2')
         . Form::openElementSpace()
-        . Form::getTextfield(Lang::t('_CODE', 'course'), 'code', 'code', 255, (isset($_POST['code']) ? $_POST['code'] : $course_info['code']))
-        . Form::getTextfield(Lang::t('_NAME', 'course'), 'name', 'name', 255, (isset($_POST['name']) ? $_POST['name'] : $course_info['name']))
+        . Form::getTextfield(Lang::t('_CODE', 'course'), 'code', 'code', 255, (isset($_POST['code']) ? htmlspecialchars($_POST['code'], ENT_QUOTES, 'UTF-8') : $course_info['code']))
+        . Form::getTextfield(Lang::t('_NAME', 'course'), 'name', 'name', 255, (isset($_POST['name']) ? htmlspecialchars($_POST['name'], ENT_QUOTES, 'UTF-8') : $course_info['name']))
         . Form::getTextarea(Lang::t('_DESCRIPTION', 'course'), 'description', 'description', (isset($_POST['description']) ? stripslashes(stripslashes($_POST['description'])) : stripslashes($course_info['description'])))
-        . Form::getTextfield(Lang::t('_MEDIUM_TIME', 'course'), 'medium_time', 'medium_time', 255, (isset($_POST['medium_time']) ? $_POST['medium_time'] : $course_info['mediumTime']))
-        . Form::getTextfield(Lang::t('_MAX_NUM_SUBSCRIBE', 'course'), 'max_par', 'max_par', 255, (isset($_POST['max_par']) ? $_POST['max_par'] : ''))
-        . Form::getTextfield(Lang::t('_COURSE_PRIZE', 'course'), 'price', 'price', 255, (isset($_POST['price']) ? $_POST['price'] : ''))
-        . Form::getDropdown(Lang::t('_STATUS', 'course'), 'status', 'status', $model->getStatusForDropdown(), (isset($_POST['status']) ? $_POST['status'] : ''))
-        . Form::getDropdown(Lang::t('_FINAL_SCORE', 'course'), 'test', 'test', $model->getTestTypeForDropdown(), (isset($_POST['test']) ? $_POST['test'] : ''))
+        . Form::getTextfield(Lang::t('_MEDIUM_TIME', 'course'), 'medium_time', 'medium_time', 255, (isset($_POST['medium_time']) ? htmlspecialchars($_POST['medium_time'], ENT_QUOTES, 'UTF-8') : $course_info['mediumTime']))
+        . Form::getTextfield(Lang::t('_MAX_NUM_SUBSCRIBE', 'course'), 'max_par', 'max_par', 255, (isset($_POST['max_par']) ? htmlspecialchars($_POST['max_par'], ENT_QUOTES, 'UTF-8') : ''))
+        . Form::getTextfield(Lang::t('_COURSE_PRIZE', 'course'), 'price', 'price', 255, (isset($_POST['price']) ? htmlspecialchars($_POST['price'], ENT_QUOTES, 'UTF-8') : ''))
+        . Form::getDropdown(Lang::t('_STATUS', 'course'), 'status', 'status', $model->getStatusForDropdown(), (isset($_POST['status']) ? htmlspecialchars($_POST['status'], ENT_QUOTES, 'UTF-8') : ''))
+        . Form::getDropdown(Lang::t('_FINAL_SCORE', 'course'), 'test', 'test', $model->getTestTypeForDropdown(), (isset($_POST['test']) ? htmlspecialchars($_POST['test'], ENT_QUOTES, 'UTF-8'): ''))
         . '<div class="form_line_l">'
         . '<p><label for="overbooking" class="floating">' . Lang::t('_ALLOW_OVERBOOKING', 'course') . '</label></p>'
         . Form::getInputCheckbox('overbooking', 'overbooking', 1, (isset($_POST['overbooking']) && $_POST['overbooking'] == 1 ? true : false), false)
         . '</div>'
-        . Form::getDatefield(Lang::t('_SUBSCRIPTION_DATE_BEGIN', 'course'), 'sub_start_date', 'sub_start_date', (isset($_POST['sub_start_date']) ? ($_POST['sub_start_date'] === '00-00-0000' ? '' : $_POST['sub_start_date']) : ''))
-        . Form::getDatefield(Lang::t('_SUBSCRIPTION_DATE_END', 'course'), 'sub_end_date', 'sub_end_date', (isset($_POST['sub_end_date']) ? ($_POST['sub_end_date'] === '00-00-0000' ? '' : $_POST['sub_end_date']) : ''))
-        . Form::getDatefield(Lang::t('_UNSUBSCRIBE_DATE_LIMIT', 'course'), 'unsubscribe_date_limit', 'unsubscribe_date_limit', (isset($_POST['unsubscribe_date_limit']) ? ($_POST['unsubscribe_date_limit'] === '00-00-0000' ? '' : $_POST['unsubscribe_date_limit']) : ''))
+        . Form::getDatefield(Lang::t('_SUBSCRIPTION_DATE_BEGIN', 'course'), 'sub_start_date', 'sub_start_date', (isset($_POST['sub_start_date']) ? ($_POST['sub_start_date'] === '00-00-0000' ? '' : htmlspecialchars($_POST['sub_start_date'], ENT_QUOTES, 'UTF-8')) : ''))
+        . Form::getDatefield(Lang::t('_SUBSCRIPTION_DATE_END', 'course'), 'sub_end_date', 'sub_end_date', (isset($_POST['sub_end_date']) ? ($_POST['sub_end_date'] === '00-00-0000' ? '' : htmlspecialchars($_POST['sub_end_date'], ENT_QUOTES, 'UTF-8')) : ''))
+        . Form::getDatefield(Lang::t('_UNSUBSCRIBE_DATE_LIMIT', 'course'), 'unsubscribe_date_limit', 'unsubscribe_date_limit', (isset($_POST['unsubscribe_date_limit']) ? ($_POST['unsubscribe_date_limit'] === '00-00-0000' ? '' : htmlspecialchars($_POST['unsubscribe_date_limit'], ENT_QUOTES, 'UTF-8')) : ''))
         . '<div id="date_container">';
 echo '<br><b>' . Lang::t('_CALENDAR_CLASSROOM_EDITION', 'course') . '</b><br>';
 ?>

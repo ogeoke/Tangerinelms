@@ -237,13 +237,13 @@ class CoursestatsLmsController extends LmsController
             'sort' => $sort ?? '',
             'dir' => $dir,
         ];
-
-        if ($order = $_REQUEST['order']) {
+        $order = $_REQUEST['order'];
+        if ($order) {
             $pagination['order_column'] = $order[0]['column'];
             $pagination['order_dir'] = $order[0]['dir'];
         }
-
-        if ($search = $_REQUEST['search']) {
+        $search = $_REQUEST['search'];
+        if ($search) {
             $pagination['search'] = $search['value'];
         } else {
             $pagination['search'] = null;
@@ -388,13 +388,14 @@ class CoursestatsLmsController extends LmsController
         $pagination = [];
         $pagination['startIndex'] = FormaLms\lib\Get::req('start', DOTY_INT, 0);
         $pagination['rowsPerPage'] = FormaLms\lib\Get::req('length', DOTY_INT, 10);
-        if ($search = $_REQUEST['search']) {
+        $search = $_REQUEST['search'];
+        if ($search) {
             $pagination['search'] = $search['value'];
         } else {
             $pagination['search'] = null;
         }
-
-        if ($order = $_REQUEST['order']) {
+        $order = $_REQUEST['order'];
+        if ($order) {
             $pagination['order_column'] = $order[0]['column'];
             $pagination['order_dir'] = $order[0]['dir'];
         }
@@ -422,7 +423,7 @@ class CoursestatsLmsController extends LmsController
                 } else {
                     $last_access = $record->last_access;
                 }
-                
+
                 $history = $this->model->getUserScormHistoryTrackInfo($id_user, $record->idOrg);
                 $score = end($history)[1];
                 $row = [

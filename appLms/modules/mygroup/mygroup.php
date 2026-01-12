@@ -131,11 +131,12 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         . '<div class="std_block">', 'content');
 
         $selected = [];
-        if (isset($_POST['group_sel'])) {
-            $selected = $_POST['group_sel'];
-        } elseif (isset($_POST['group_sel_implode'])) {
-            $selected = explode(',', $_POST['group_sel_implode']);
+        if (isset($_POST['group_sel']) && is_array($_POST['group_sel'])) {
+            $selected = array_map('intval', $_POST['group_sel']);
+        } elseif (!empty($_POST['group_sel_implode'])) {
+            $selected = array_map('intval', explode(',', $_POST['group_sel_implode']));
         }
+
 
         $play_field = $extra_field->playFieldsForUser(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
                                             $selected,

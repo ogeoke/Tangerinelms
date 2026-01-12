@@ -509,10 +509,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
             Util::jump_to('index.php?modname=faq&op=modfaqgui&idCategory=' . $idCategory . '&back_url=' . $back_coded);
         } else {
-            list($idCategory, $question, $answer) = sql_fetch_row(sql_query('
-		SELECT idCategory, question, answer
-		FROM ' . $GLOBALS['prefix_lms'] . "_faq
-		WHERE idFaq = '" . (int) $_GET['idFaq'] . "'"));
+            $idFaq = isset($_GET['idFaq']) ? (int) $_GET['idFaq'] : 0;
+            $query = "
+                SELECT idCategory, question, answer
+                FROM {$GLOBALS['prefix_lms']}_faq
+                WHERE idFaq = {$idFaq}";
+
+            list($idCategory, $question, $answer) = sql_fetch_row(sql_query($query));
+
 
             $GLOBALS['page']->add(
             '<div class="std_block">'

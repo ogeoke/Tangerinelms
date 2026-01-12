@@ -15,26 +15,36 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 function loadWebPage()
 {
-    //load info
-    if (isset($_GET['idPages'])) {
-        $textQuery = '
-		SELECT title, description, publish
-		FROM ' . $GLOBALS['prefix_lms'] . "_webpages
-		WHERE idPages  = '" . (int) $_GET['idPages'] . "'";
+    $idPages = isset($_GET['idPages']) ? (int) $_GET['idPages'] : null;
+
+    if ($idPages) {
+        $textQuery = "
+        SELECT title, description, publish
+        FROM {$GLOBALS['prefix_lms']}_webpages
+        WHERE idPages = {$idPages}
+    ";
     } else {
-        $textQuery = '
-		SELECT title, description, publish
-		FROM ' . $GLOBALS['prefix_lms'] . "_webpages
-		WHERE in_home  = '1'";
+        $textQuery = "
+        SELECT title, description, publish
+        FROM {$GLOBALS['prefix_lms']}_webpages
+        WHERE in_home = 1
+    ";
     }
+
     list($title, $description, $publish) = sql_fetch_row(sql_query($textQuery));
 
-    $GLOBALS['page']->add('<li><a href="#home_page">' . Lang::t('_JUMP') . ' : ' . $title . '</a></li>', 'blind_navigation');
+    $safeTitle = htmlspecialchars($title, ENT_QUOTES, 'UTF-8');
+    $safeDescription = $description;
 
     $GLOBALS['page']->add(
-         '<div class="home_block">'
-         . '<h1 id="home_page">' . $title . '</h1>'
-         . '<div class="home_textof">' . $description . '</div>'
+        '<li><a href="#home_page">' . Lang::t('_JUMP') . ' : ' . $safeTitle . '</a></li>',
+        'blind_navigation'
+    );
+
+    $GLOBALS['page']->add(
+        '<div class="home_block">'
+        . '<h1 id="home_page">' . $safeTitle . '</h1>'
+        . '<div class="home_textof">' . $safeDescription . '</div>'
         . '</div>', 'content');
 }
 

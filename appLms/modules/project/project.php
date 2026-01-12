@@ -565,7 +565,8 @@ function show_prj()
     global $pathprj;
     require_once _base_ . '/lib/lib.table.php';
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
-    $id = $_GET['id'];
+
+    $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
     $myprj = user_projects(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
 
     if (!in_array($id, $myprj)) {
@@ -680,7 +681,7 @@ function manprjadmin()
         return 0;
     }
 
-    $id = $_GET['id'];
+    $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
     $myprj = user_projects(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
 
     $view_perm = checkPerm('view', true);
@@ -765,7 +766,7 @@ function edit_news($mode = 'edit')
     $lang = FormaLanguage::createInstance('project', 'lms');
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
-    $id = $_GET['id'];
+    $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
     $itemid = importVar('itemid');
     $myprj = user_projects(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
 
@@ -905,7 +906,7 @@ function edit_todo($mode = 'edit')
     $lang = FormaLanguage::createInstance('project', 'lms');
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
-    $id = $_GET['id'];
+    $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
     $itemid = importVar('itemid');
     $myprj = user_projects(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
 
@@ -1026,7 +1027,7 @@ function edit_tasks($mode = 'edit')
     $lang = FormaLanguage::createInstance('project', 'lms');
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
-    $id = $_GET['id'];
+    $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
     $itemid = importVar('itemid');
     $myprj = user_projects(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
 
@@ -1158,7 +1159,7 @@ function edit_files($mode = 'edit')
     $lang = FormaLanguage::createInstance('project', 'lms');
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
-    $id = $_GET['id'];
+    $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
     $itemid = importVar('itemid');
     $myprj = user_projects(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
 
@@ -1316,7 +1317,7 @@ function send_msg()
     //require_once( 'core/upload.php' );
     require_once _base_ . '/lib/lib.upload.php';
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
-    $id = $_GET['id'];
+    $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
     $myprj = user_projects(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
 }
 
@@ -1338,7 +1339,7 @@ function mod_prj()
     $lang = FormaLanguage::createInstance('project', 'lms');
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
-    $id = $_GET['id'];
+    $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
     $myprj = user_projects(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
 
     $view_perm = checkPerm('mod', true);
@@ -1495,7 +1496,7 @@ function del_prj()
     $form = new Form();
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
-    $id = $_GET['id'];
+    $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
     $myprj = user_projects(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
 
     $view_perm = checkPerm('del', true);
@@ -1701,7 +1702,7 @@ function read_item()
     $lang = FormaLanguage::createInstance('project', 'lms');
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
-    $id = $_GET['id'];
+    $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
     $myprj = user_projects(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
 
     $view_perm = checkPerm('view', true);
@@ -1762,7 +1763,7 @@ function edit_progtot()
     $lang = FormaLanguage::createInstance('project', 'lms');
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
-    $id = $_GET['id'];
+    $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
     $itemid = importVar('itemid');
     $myprj = user_projects(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
 

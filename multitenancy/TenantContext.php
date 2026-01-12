@@ -52,6 +52,8 @@ class TenantContext
             return;
         }
 
+        self::clearTenantData();
+
         $tenant = self::getTenantByOrgId($tenantId);
 
         if (!is_array($tenant) || empty($tenant['orgId'])) {
@@ -77,7 +79,7 @@ class TenantContext
                 time() - 3600,
                 '/',
                 '',
-                false,
+                true,
                 true
             );
             unset($_COOKIE['tenant_data']);
@@ -182,7 +184,7 @@ class TenantContext
             time() + 86400,
             '/',
             '',
-            false,
+            true,
             true
         );
     }

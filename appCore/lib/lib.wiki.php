@@ -897,8 +897,14 @@ class CoreWikiPublic
             $um->loadOtherModRewriteParamFromVar($_GET['mr_str']);
         }
 
-        if ((isset($_GET['page'])) && (!empty($_GET['page']))) {
-            $page_code = substr($_GET['page'], 0, 255);
+        if (!empty($_GET['page'])) {
+            $page_code = $_GET['page'];
+
+            $page_code = substr($page_code, 0, 255);
+
+            if (!preg_match('/^[a-zA-Z0-9_-]+$/', $page_code)) {
+                throw new RuntimeException('Invalid page code');
+            }
         } else {
             $page_info = $this->wikiManager->getRootPageInfo($wiki_id);
             $page_code = $page_info['page_code'];

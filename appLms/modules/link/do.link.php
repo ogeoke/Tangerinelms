@@ -112,10 +112,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         }
         $lang = FormaLanguage::createInstance('link');
 
-        $textQuery = '
-	SELECT keyword
-	FROM ' . $GLOBALS['prefix_lms'] . "_link
-	WHERE idCategory = '" . (int) $_GET['idCategory'] . "'";
+        $idCategory = isset($_GET['idCategory']) ? (int) $_GET['idCategory'] : 0;
+
+        $textQuery = "
+            SELECT keyword
+            FROM {$GLOBALS['prefix_lms']}_link
+            WHERE idCategory = {$idCategory}
+        ";
+
         $result = sql_query($textQuery);
 
         //analyze keyword

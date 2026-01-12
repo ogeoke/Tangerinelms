@@ -64,8 +64,8 @@ function additem($object_item)
     //     'import'));
     $GLOBALS['page']->add('
         <div id="scorm-upload-progress" class="progress mb-2 mt-5" style="display:none;">
-            <div id="scorm-upload-progress-bar" class="progress-bar progress-bar-primary progress-bar-striped progress-bar-animated" 
-                 role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" 
+            <div id="scorm-upload-progress-bar" class="progress-bar progress-bar-primary progress-bar-striped progress-bar-animated"
+                 role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"
                  style="width: 0%;">
                 <span class="">0%</span>
             </div>
@@ -90,36 +90,36 @@ function additem($object_item)
             var progressWrap    = document.getElementById("scorm-upload-progress");
             var progressBar     = document.getElementById("scorm-upload-progress-bar");
             var statusBox       = document.getElementById("scorm-upload-status");
-        
+
             if (!form) { return; }
-        
+
             form.addEventListener("submit", function (e) {
                 e.preventDefault();
-        
+
                 var fileInput = form.querySelector("input[name=\'attach\']");
                 if (!fileInput || !fileInput.files.length) {
                     statusBox.textContent = "Please choose a file to upload.";
                     statusBox.className = "alert alert-danger";
                     return;
                 }
-        
+
                 submitBtn.disabled = true;
                 submitBtn.style.opacity = 0.5;
                 submitBtn.style.cursor = "wait";
-    
+
                 statusBox.textContent = "Uploading... Please wait.";
                 statusBox.className = "alert alert-info";
                 progressWrap.style.display = "block";
                 progressBar.style.width = "0%";
                 progressBar.textContent = "0%";
-        
+
                 var formData = new FormData(form);
                 var xhr = new XMLHttpRequest();
-        
+
                 var action = form.getAttribute("action");
                 var separator = (action.indexOf("?") === -1) ? "?" : "&";
                 xhr.open("POST", action + separator + "ajax=1", true);
-        
+
                 xhr.upload.addEventListener("progress", function (evt) {
                     if (evt.lengthComputable) {
                         var percent = Math.round((evt.loaded / evt.total) * 100);
@@ -133,33 +133,33 @@ function additem($object_item)
                     }
                     }
                 });
-        
+
                 xhr.onreadystatechange = function () {
                     if (xhr.readyState !== 4) return;
-        
+
                     submitBtn.disabled = false;
                     submitBtn.style.opacity = 1;
                     submitBtn.style.cursor = "pointer";
-        
+
                     if (xhr.status !== 200) {
                         statusBox.textContent = "Upload failed (HTTP " + xhr.status + ").";
                         statusBox.className = "alert alert-danger";
                         return;
                     }
-        
+
                     var resp;
                     try {
                         resp = JSON.parse(xhr.responseText);
                     } catch (e) {
                         statusBox.textContent = "Unexpected server response.";
-                        statusBox.className = "alert alert-danger"; 
+                        statusBox.className = "alert alert-danger";
                         return;
                     }
-        
+
                     if (resp.success) {
                         statusBox.textContent = resp.message || "Upload completed successfully.";
                         statusBox.className = "alert alert-success";
-        
+
                         if (resp.redirect) {
                             setTimeout(function () {
                                 window.location.href = resp.redirect;
@@ -170,7 +170,7 @@ function additem($object_item)
                         statusBox.className = "alert alert-danger";
                     }
                 };
-        
+
                 xhr.send(formData);
             });
         });
@@ -203,7 +203,7 @@ function insitem()
     $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
 
     $idCourse = $session->get('idCourse');
-    $back_url = urldecode($_POST['back_url']);
+    $back_url = htmlspecialchars(urldecode($_POST['back_url']), ENT_QUOTES, 'UTF-8');
 
     // Check if it's an AJAX request
     $isAjax = (isset($_GET['ajax']) && $_GET['ajax'] == '1')
@@ -216,6 +216,16 @@ function insitem()
         \FormaLms\lib\Forma::addError($msg);
         scorm_ajax_response($isAjax, false, $msg);
         Util::jump_to('' . $back_url . '&create_result=0');
+    }
+
+    if (!empty($_FILES['attach']['error']) && $_FILES['attach']['error'] !== UPLOAD_ERR_OK) {
+        $msg = ($_FILES['attach']['error'] === UPLOAD_ERR_INI_SIZE || $_FILES['attach']['error'] === UPLOAD_ERR_FORM_SIZE)
+            ? 'Uploaded file exceeds the maximum allowed size.'
+            : 'File upload failed. Please try again.';
+
+        \FormaLms\lib\Forma::addError($msg);
+        scorm_ajax_response($isAjax, false, $msg);
+        Util::jump_to($back_url . '&create_result=0');
     }
 
     // Validate the SCORM package

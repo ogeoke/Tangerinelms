@@ -649,3 +649,36 @@ if (!function_exists('iniSizeToMb')) {
         });
     }
 }
+if(!function_exists('isPreloaderEnabled')){
+    function isPreloaderEnabled(): bool
+    {
+        return filter_var(
+            \EnvUtil::getEnv('ENABLE_PRELOADER') ?? true,
+            FILTER_VALIDATE_BOOLEAN
+        );
+    }
+}
+
+if(!function_exists('getValidatedRoute')){
+    function getValidatedRoute(?string $input): ?string
+    {
+        if ($input === null || $input === '') {
+            return null;
+        }
+
+        if (strpos($input, '..') !== false) {
+            return null;
+        }
+
+        $input = trim($input, '/');
+        $parts = explode('/', $input);
+
+        foreach ($parts as $part) {
+            if ($part === '' || !preg_match('/^[a-zA-Z0-9_-]+$/', $part)) {
+                return null;
+            }
+        }
+
+        return implode('/', $parts);
+    }
+}

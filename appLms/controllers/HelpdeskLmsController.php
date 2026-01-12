@@ -15,7 +15,7 @@ use FormaLms\lib\Domain\DomainHandler;
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
-ini_set('display_errors', 1);
+ini_set('display_errors', 0);
 
 class HelpdeskLmsController extends LmsController
 {
@@ -25,27 +25,29 @@ class HelpdeskLmsController extends LmsController
         $sender_name = DomainHandler::getInstance()->getMailerField('helper_desk_name') ?? DomainHandler::getInstance()->getMailerField('sender_name_system');
         $prefix_subj = DomainHandler::getInstance()->getMailerField('helper_desk_subject');
         $ccn = FormaLms\lib\Get::sett('send_ccn_for_system_emails');
-        $sendto = $_POST['sendto'];
-        $usermail = $_POST['email'];
-        $content = nl2br($_POST['msg']);
-        $telefono = $_POST['telefono'];
-        $username = $_POST['username'];
-        $oggetto = $_POST['oggetto'];
-        $copia = $_POST['send_cc'];
-        $priorita = $_POST['priorita'];
 
-        $help_req_resolution = $_POST['help_req_resolution'];
+        $sendto   = filter_input(INPUT_POST, 'sendto', FILTER_VALIDATE_EMAIL);
+        $usermail = filter_input(INPUT_POST, 'email', FILTER_VALIDATE_EMAIL);
+        $username = trim(strip_tags($_POST['username'] ?? ''));
+        $telefono = trim(strip_tags($_POST['telefono'] ?? ''));
+        $oggetto  = trim(str_replace(["\r", "\n"], '', $_POST['oggetto'] ?? ''));
+        $content  = nl2br(htmlspecialchars($_POST['msg'] ?? '', ENT_QUOTES, 'UTF-8'));
+        $copia    = ($_POST['send_cc'] ?? '') === 'on';
+        $priorita = ($_POST['priorita'] ?? '') === 'on';
+        $help_req_resolution = trim(strip_tags($_POST['help_req_resolution'] ?? ''));
+
 
         $subject = $prefix_subj ? '[' . $prefix_subj . '] ' . $oggetto : $oggetto;
 
-        $headers = "From: \"$sender_name\" <" . strip_tags($sendto) . ">\r\n";
+        $headers = "From: \"$sender_name\" <{$sender}>\r\n";
+
         $headers .= "MIME-Version: 1.0\r\n";
         $headers .= "Content-Type: text/html;charset=utf-8 \r\n";
-        if ($copia == 'on') {
+        if ($copia) {
             $headers .= 'Cc: ' . $usermail . "\r\n";
         }
         $headers .= 'Ccn: ' . $ccn . "\r\n";
-        if ($priorita != 'on') {
+        if (!$priorita) {
             //SET EMAIL PRIORITY
             $headers .= "X-Priority: 1 (Highest)\n";
             $headers .= "X-MSMail-Priority: High\n";

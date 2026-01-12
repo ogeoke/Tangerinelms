@@ -530,7 +530,7 @@ function assignTree()
     $selector->resetSelection($array_user_associated);
 
     if (FormaLms\lib\Get::req('okselector', DOTY_MIXED, '')) {
-        $folder_selected = $selector->getSelection($_POST);
+        $folder_selected = $selector->getSelection();
 
         if ($code_manager->insertOrgAssociation($folder_selected, $id_code_group)) {
             Util::jump_to('index.php?modname=code&amp;op=list&result=ok');

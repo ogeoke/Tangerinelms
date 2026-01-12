@@ -134,7 +134,7 @@ function deleteWiki()
     $can_mod = checkPerm('edit', true);
 
     if ((isset($_GET['wiki_id'])) && ($_GET['wiki_id'] > 0)) {
-        $wiki_id = (int) $_GET['wiki_id'];
+        $wiki_id = (int)$_GET['wiki_id'];
     } else {
         return false;
     }
@@ -179,7 +179,7 @@ function showWikiPerm()
     $can_mod = checkPerm('edit', true);
 
     if ((isset($_GET['wiki_id'])) && ($_GET['wiki_id'] > 0)) {
-        $wiki_id = (int) $_GET['wiki_id'];
+        $wiki_id = (int)$_GET['wiki_id'];
     } else {
         return false;
     }
@@ -327,7 +327,11 @@ function wikiMap()
 {
     checkPerm('edit');
 
-    if ((!isset($_GET['wiki_id'])) || ($_GET['wiki_id'] < 1)) {
+    $wiki_id = filter_input(INPUT_GET, 'wiki_id', FILTER_VALIDATE_INT, [
+        'options' => ['min_range' => 1]
+    ]);
+
+    if (!$wiki_id) {
         return false;
     }
 
@@ -337,7 +341,7 @@ function wikiMap()
     $wiki_id = $_GET['wiki_id'];
 
     if (isset($_POST['del_selected'])) {
-        Util::jump_to('index.php?mn=wiki&pi=' . $pi . '&op=map&lang=' . $lang . '&page=' . $page . '&result=' . (int) wikiPageDeleting($wiki_id));
+        Util::jump_to('index.php?mn=wiki&pi=' . $pi . '&op=map&lang=' . $lang . '&page=' . $page . '&result=' . (int)wikiPageDeleting($wiki_id));
     }
 
     $can_mod = checkPerm('edit', true);
@@ -367,8 +371,8 @@ function wikiMap()
     $res .= $cwp->wikiMap();
 
     $res .= '<br />'
-            . Form::getButton('export_pdf', 'export_pdf', $cwp->lang->def('_EXPORT_WIKI'))
-            . Form::getButton('export_all_pdf', 'export_all_pdf', $cwp->lang->def('_EXPORT_HTML'));
+        . Form::getButton('export_pdf', 'export_pdf', $cwp->lang->def('_EXPORT_WIKI'))
+        . Form::getButton('export_all_pdf', 'export_all_pdf', $cwp->lang->def('_EXPORT_HTML'));
 
     $res .= $cwp->getFooter();
 
@@ -382,8 +386,8 @@ function wikiPdfExport($wiki_id, $all)
     $cwp = &cwpSetup($wiki_id);
 
     $query = 'SELECT title'
-                . ' FROM ' . $GLOBALS['prefix_fw'] . '_wiki'
-                . " WHERE wiki_id = '" . $wiki_id . "'";
+        . ' FROM ' . $GLOBALS['prefix_fw'] . '_wiki'
+        . " WHERE wiki_id = '" . $wiki_id . "'";
 
     list($wiki_title) = sql_fetch_row(sql_query($query));
 
@@ -392,7 +396,7 @@ function wikiPdfExport($wiki_id, $all)
     $page_code_array = [];
 
     $query = 'SELECT page_code'
-                . ' FROM ' . $GLOBALS['prefix_fw'] . '_wiki_page';
+        . ' FROM ' . $GLOBALS['prefix_fw'] . '_wiki_page';
 
     if ($all) {
         $query .= " WHERE wiki_id = '" . $wiki_id . "'";
@@ -407,9 +411,9 @@ function wikiPdfExport($wiki_id, $all)
     }
 
     $query = 'SELECT p.page_id, p.page_code, i.title, r.content'
-                . ' FROM ' . $GLOBALS['prefix_fw'] . '_wiki_page as p'
-                . ' JOIN ' . $GLOBALS['prefix_fw'] . '_wiki_page_info as i ON p.page_id = i.page_id'
-                . ' JOIN ' . $GLOBALS['prefix_fw'] . '_wiki_revision as r ON p.page_id = r.page_id';
+        . ' FROM ' . $GLOBALS['prefix_fw'] . '_wiki_page as p'
+        . ' JOIN ' . $GLOBALS['prefix_fw'] . '_wiki_page_info as i ON p.page_id = i.page_id'
+        . ' JOIN ' . $GLOBALS['prefix_fw'] . '_wiki_revision as r ON p.page_id = r.page_id';
     if ($all) {
         $query .= " WHERE p.wiki_id = '" . $wiki_id . "'";
     } else {
@@ -417,9 +421,9 @@ function wikiPdfExport($wiki_id, $all)
     }
 
     $query .= ' AND i.version = r.version'
-                . " AND i.language = '" . $cwp->getWikiLanguage($wiki_id) . "'"
-                . " AND r.language = '" . $cwp->getWikiLanguage($wiki_id) . "'"
-                . ' ORDER BY p.page_path';
+        . " AND i.language = '" . $cwp->getWikiLanguage($wiki_id) . "'"
+        . " AND r.language = '" . $cwp->getWikiLanguage($wiki_id) . "'"
+        . ' ORDER BY p.page_path';
 
     $html = '';
 
@@ -429,20 +433,20 @@ function wikiPdfExport($wiki_id, $all)
         $content = str_replace('{site_base_url}', getSiteBaseUrl(), $content);
 
         $html .= '<div style="page-break-after:always">'
-                    . '<a name="' . $page_code . '"><h2>' . htmlentities($title, ENT_COMPAT, 'UTF-8') . '</h2></a>'
-                    . $cwp->parseWikiLinks($content, true, $page_code_array)
-                    . '</div>';
+            . '<a name="' . $page_code . '"><h2>' . htmlentities($title, ENT_COMPAT, 'UTF-8') . '</h2></a>'
+            . $cwp->parseWikiLinks($content, true, $page_code_array)
+            . '</div>';
     }
 
     $html = '<html><head>'
-                . '<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />'
-                . '<style>'
-                . 'body {font-family: helvetica;'
-                . 'margin: 30px 30px 30px 30px;}'
-                . '</style>'
-                . '</hedad><body>'
-                . $html
-                . '</body></html>';
+        . '<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />'
+        . '<style>'
+        . 'body {font-family: helvetica;'
+        . 'margin: 30px 30px 30px 30px;}'
+        . '</style>'
+        . '</hedad><body>'
+        . $html
+        . '</body></html>';
 
     require_once _base_ . '/lib/lib.download.php';
 
@@ -451,7 +455,7 @@ function wikiPdfExport($wiki_id, $all)
 
 function wikiPageDeleting($wiki_id)
 {
-    if ((int) $wiki_id < 1) {
+    if ((int)$wiki_id < 1) {
         return false;
     }
 
@@ -531,47 +535,47 @@ function wikiDispatch($op)
     switch ($op) {
         case 'main':
             wikiMain();
-         break;
+            break;
         case 'addwiki':
             addeditWiki();
-         break;
+            break;
         case 'editwiki':
-            addeditWiki((int) $_GET['wiki_id']);
-         break;
+            addeditWiki((int)$_GET['wiki_id']);
+            break;
         case 'savewiki':
             if (!isset($_POST['undo'])) {
                 saveWiki();
             } else {
                 wikiMain();
             }
-         break;
+            break;
         case 'delwiki':
             deleteWiki();
-         break;
+            break;
         case 'setperm':
             showWikiPerm();
-         break;
+            break;
         case 'doneperm':
             doneWikiPerm();
-         break;
+            break;
         case 'selectwiki':
             selectWiki();
-         break;
+            break;
 
         case 'show':
             showWiki();
-         break;
+            break;
         case 'edit':
             editWikiPage();
-         break;
+            break;
         case 'map':
             wikiMap();
-         break;
+            break;
         case 'history':
             wikiPageHistory();
-         break;
+            break;
         case 'search':
             wikiSearch();
-         break;
+            break;
     }
 }

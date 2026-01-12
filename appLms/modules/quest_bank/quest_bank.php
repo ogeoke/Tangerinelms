@@ -176,7 +176,16 @@ function doimportquest(&$url)
 
     $file_format = FormaLms\lib\Get::pReq('file_format', DOTY_INT, 0);
     $file_encode = FormaLms\lib\Get::pReq('file_encode', DOTY_ALPHANUM, 'utf-8');
-    $file_readed = file($_FILES['import_file']['tmp_name']);
+
+    $file_readed = [];
+    if (
+        isset($_FILES['import_file']) &&
+        is_uploaded_file($_FILES['import_file']['tmp_name']) &&
+        $_FILES['import_file']['error'] === UPLOAD_ERR_OK
+    ) {
+        $file_readed = file($_FILES['import_file']['tmp_name'], FILE_IGNORE_NEW_LINES);
+    }
+
     $quest_category = FormaLms\lib\Get::req('quest_category', DOTY_INT, 0);
 
     addCss('style_yui_docebo');

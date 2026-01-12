@@ -122,7 +122,7 @@ class UserSelector
      *
      * @return array the idsts selected
      */
-    public function getSelection($arrayData = [], $selector_id = false)
+    public function getSelection($selector_id = false)
     {
         $selector_id = (empty($selector_id) ? 'main_selector' : $selector_id);
         $userselector_input_post = FormaLms\lib\Get::pReq('userselector_input', DOTY_MIXED, []);
@@ -130,7 +130,11 @@ class UserSelector
         $userselector_input = array_merge($userselector_input_post, $userselector_input_get);
         if (is_array($userselector_input) && isset($userselector_input[$selector_id])) {
             if (!empty($userselector_input[$selector_id])) {
-                $this->selection = explode(',', $userselector_input[$selector_id]);
+            $rawSelection = explode(',', $userselector_input[$selector_id]);
+
+            $this->selection = array_values(array_filter($rawSelection, function ($value) {
+                return ctype_digit((string)$value);
+            }));
             } else {
                 $this->selection = [];
             }

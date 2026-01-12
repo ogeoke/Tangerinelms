@@ -436,7 +436,7 @@ class GamesAlmsController extends AlmsController
         if (isset($_POST['okselector'])) {
             //compute new selection
             $old_selection = $this->model->accessList($id_game);
-            $new_selection = $user_selector->getSelection($_POST);
+            $new_selection = $user_selector->getSelection();
             //save
             if ($this->model->updateAccessList($id_game, $old_selection, $new_selection)) {
                 Util::jump_to('index.php?r=alms/games/show&success=1');

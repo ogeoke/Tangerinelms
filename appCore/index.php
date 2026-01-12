@@ -78,9 +78,12 @@ if ($pg::is_plugin_active("LicenseManager")) {
 }
 
 // New MVC structure
-if (isset($_GET['r'])) {
-    $GLOBALS['req'] = preg_replace('/[^a-zA-Z0-9\-\_\/]+/', '', $_GET['r']);
+$validatedRoute = getValidatedRoute($_GET['r'] ?? null);
+
+if ($validatedRoute !== null) {
+    $GLOBALS['req'] = $validatedRoute;
 }
+
 if (!empty($GLOBALS['req'])) {
     $requesthandler = new RequestHandler($GLOBALS['req'], 'adm');
     $requesthandler->run();

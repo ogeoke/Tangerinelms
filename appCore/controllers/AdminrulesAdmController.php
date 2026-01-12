@@ -204,7 +204,11 @@ class AdminrulesAdmController extends AdmController
             $new_lang = [];
 
             if (isset($_POST['admin_lang'])) {
-                $new_lang = array_keys($_POST['admin_lang']);
+                // $new_lang = array_keys($_POST['admin_lang']);
+                $new_lang = array_map(
+                    'htmlspecialchars',
+                    array_keys($_POST['admin_lang'])
+                );
             }
 
             $new_lang = $this->json->encode($new_lang);
@@ -323,7 +327,7 @@ class AdminrulesAdmController extends AdmController
         }
 
         if (isset($_POST['okselector'])) {
-            $user_selected = $user_selector->getSelection($_POST);
+            $user_selected = $user_selector->getSelection();
 
             $user_alredy_subscribed = $this->model->loadUserSelectorSelection($idst);
             $user_selected = array_diff($user_selected, $user_alredy_subscribed);

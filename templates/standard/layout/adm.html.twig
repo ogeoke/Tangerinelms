@@ -68,7 +68,9 @@ hold-transition light-skin sidebar-mini theme-primary fixed
 
 {% block content %}
 <div class="wrapper">
-	<div id="loader"></div>
+	{% if Layout_isPreloaderEnabled() %}
+		<div id="preloader"></div>
+	{% endif %}
 
   <header class="main-header d-lg-flex justify-content-lg-between">
 	<div class="d-flex align-items-center logo-box justify-content-start">

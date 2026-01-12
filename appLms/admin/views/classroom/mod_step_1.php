@@ -14,21 +14,21 @@ if (isset($err_avail)) {
 echo Form::openForm('add_date', 'index.php?r=' . $base_link_classroom . '/updateClassroom&amp;id_course=' . $model->getIdCourse() . '&amp;id_date=' . $model->getIdDate())
         . Form::getHidden('step', 'step', '2')
         . Form::openElementSpace()
-        . Form::getTextfield(Lang::t('_CODE', 'course'), 'code', 'code', 255, (isset($date_info['code']) ? $date_info['code'] : $_POST['code']))
-        . Form::getTextfield(Lang::t('_NAME', 'course'), 'name', 'name', 255, (isset($date_info['name']) ? $date_info['name'] : $_POST['name']))
+        . Form::getTextfield(Lang::t('_CODE', 'course'), 'code', 'code', 255, (isset($date_info['code']) ? $date_info['code'] : htmlspecialchars($_POST['code'], ENT_QUOTES, 'UTF-8')))
+        . Form::getTextfield(Lang::t('_NAME', 'course'), 'name', 'name', 255, (isset($date_info['name']) ? $date_info['name'] : htmlspecialchars($_POST['name'], ENT_QUOTES, 'UTF-8')))
         . Form::getTextarea(Lang::t('_DESCRIPTION', 'course'), 'description', 'description', (isset($date_info['description']) ? stripslashes($date_info['description']) : stripslashes(stripslashes($_POST['description']))))
-        . Form::getTextfield(Lang::t('_MEDIUM_TIME', 'course'), 'medium_time', 'medium_time', 255, (isset($date_info['medium_time']) ? $date_info['medium_time'] : $_POST['medium_time']))
-        . Form::getTextfield(Lang::t('_MAX_NUM_SUBSCRIBE', 'course'), 'max_par', 'max_par', 255, (isset($date_info['max_par']) ? $date_info['max_par'] : $_POST['max_par']))
-        . Form::getTextfield(Lang::t('_COURSE_PRIZE', 'course'), 'price', 'price', 255, (isset($date_info['price']) ? $date_info['price'] : $_POST['price']))
-        . Form::getDropdown(Lang::t('_STATUS', 'course'), 'status', 'status', $model->getStatusForDropdown(), (isset($date_info['status']) ? $date_info['status'] : $_POST['status']))
-        . Form::getDropdown(Lang::t('_FINAL_SCORE', 'course'), 'test', 'test', $model->getTestTypeForDropdown(), (isset($date_info['test_type']) ? $date_info['test_type'] : $_POST['test']))
+        . Form::getTextfield(Lang::t('_MEDIUM_TIME', 'course'), 'medium_time', 'medium_time', 255, (isset($date_info['medium_time']) ? $date_info['medium_time'] : htmlspecialchars($_POST['medium_time'], ENT_QUOTES, 'UTF-8')))
+        . Form::getTextfield(Lang::t('_MAX_NUM_SUBSCRIBE', 'course'), 'max_par', 'max_par', 255, (isset($date_info['max_par']) ? $date_info['max_par'] : htmlspecialchars($_POST['max_par'], ENT_QUOTES, 'UTF-8')))
+        . Form::getTextfield(Lang::t('_COURSE_PRIZE', 'course'), 'price', 'price', 255, (isset($date_info['price']) ? $date_info['price'] : htmlspecialchars($_POST['price'], ENT_QUOTES, 'UTF-8')))
+        . Form::getDropdown(Lang::t('_STATUS', 'course'), 'status', 'status', $model->getStatusForDropdown(), (isset($date_info['status']) ? $date_info['status'] : htmlspecialchars($_POST['status'], ENT_QUOTES, 'UTF-8')))
+        . Form::getDropdown(Lang::t('_FINAL_SCORE', 'course'), 'test', 'test', $model->getTestTypeForDropdown(), (isset($date_info['test_type']) ? $date_info['test_type'] : htmlspecialchars($_POST['test_type'], ENT_QUOTES, 'UTF-8')))
         . '<div class="form_line_l">'
         . '<p><label for="overbooking" class="floating">' . Lang::t('_ALLOW_OVERBOOKING', 'course') . '</label></p>'
         . Form::getInputCheckbox('overbooking', 'overbooking', 1, ((isset($date_info['overbooking']) && $date_info['overbooking'] == 1) || (isset($_POST['overbooking']) && $_POST['overbooking'] == 1) ? true : false), false)
         . '</div>'
-        . Form::getDatefield(Lang::t('_SUBSCRIPTION_DATE_BEGIN', 'course'), 'sub_start_date', 'sub_start_date', (isset($date_info['sub_start_date']) ? (!$date_info['sub_start_date'] ? '' : Format::date($date_info['sub_start_date'], 'date')) : ($_POST['sub_start_date'] === '00-00-0000' ? '' : $_POST['sub_start_date'])))
-        . Form::getDatefield(Lang::t('_SUBSCRIPTION_DATE_END', 'course'), 'sub_end_date', 'sub_end_date', (isset($date_info['sub_end_date']) ? (!$date_info['sub_end_date'] ? '' : Format::date($date_info['sub_end_date'], 'date')) : ($_POST['sub_end_date'] === '00-00-0000' ? '' : $_POST['sub_end_date'])))
-        . Form::getDatefield(Lang::t('_UNSUBSCRIBE_DATE_LIMIT', 'course'), 'unsubscribe_date_limit', 'unsubscribe_date_limit', (isset($date_info['unsubscribe_date_limit']) ? (!$date_info['unsubscribe_date_limit'] ? '' : Format::date($date_info['unsubscribe_date_limit'], 'date')) : ($_POST['unsubscribe_date_limit'] === '00-00-0000' ? '' : $_POST['unsubscribe_date_limit'])))
+        . Form::getDatefield(Lang::t('_SUBSCRIPTION_DATE_BEGIN', 'course'), 'sub_start_date', 'sub_start_date', (isset($date_info['sub_start_date']) ? (!$date_info['sub_start_date'] ? '' : Format::date($date_info['sub_start_date'], 'date')) : ($_POST['sub_start_date'] === '00-00-0000' ? '' : htmlspecialchars($_POST['sub_start_date'], ENT_QUOTES, 'UTF-8'))))
+        . Form::getDatefield(Lang::t('_SUBSCRIPTION_DATE_END', 'course'), 'sub_end_date', 'sub_end_date', (isset($date_info['sub_end_date']) ? (!$date_info['sub_end_date'] ? '' : Format::date($date_info['sub_end_date'], 'date')) : ($_POST['sub_end_date'] === '00-00-0000' ? '' : htmlspecialchars($_POST['sub_end_date'], ENT_QUOTES, 'UTF-8'))))
+        . Form::getDatefield(Lang::t('_UNSUBSCRIBE_DATE_LIMIT', 'course'), 'unsubscribe_date_limit', 'unsubscribe_date_limit', (isset($date_info['unsubscribe_date_limit']) ? (!$date_info['unsubscribe_date_limit'] ? '' : Format::date($date_info['unsubscribe_date_limit'], 'date')) : ($_POST['unsubscribe_date_limit'] === '00-00-0000' ? '' : htmlspecialchars($_POST['unsubscribe_date_limit'], ENT_QUOTES, 'UTF-8'))))
         . '<div id="date_container">';
 
 echo '<br><b>' . Lang::t('_CALENDAR_CLASSROOM_EDITION', 'course') . '</b><br>';
@@ -42,7 +42,7 @@ $date_string = '';
 $start_mounth = '';
 
 if (isset($_POST['date_selected']) && !empty($_POST['date_selected'])) {
-    $array_day = explode(',', $_POST['date_selected']);
+    $array_day = explode(',', htmlspecialchars($_POST['date_selected'], ENT_QUOTES, 'UTF-8'));
 
     $first = true;
     if (count($array_day) > 0) {

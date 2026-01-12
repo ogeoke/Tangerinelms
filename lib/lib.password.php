@@ -87,7 +87,7 @@ class Password
             $algorithm = PASSWORD_BCRYPT;
         }
         $options = @$this->algorithm_options[$algorithm];
-        if ($algorithm == PASSWORD_MD5) {
+        if ($algorithm === PASSWORD_MD5) {
             return md5($this->password);
         } else {
             if (isset($options)) {

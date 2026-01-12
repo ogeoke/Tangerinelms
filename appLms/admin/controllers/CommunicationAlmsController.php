@@ -651,7 +651,7 @@ class CommunicationAlmsController extends AlmsController
         if (isset($_POST['okselector'])) {
             //compute new selection
             $old_selection = $this->model->accessList($id_comm); //print_r($old_selection);
-            $new_selection = $user_selector->getSelection($_POST); /*print_r($_POST);*/ //print_r($new_selection); die();
+            $new_selection = $user_selector->getSelection(); /*print_r($_POST);*/ //print_r($new_selection); die();
             //save
             if ($this->model->updateAccessList($id_comm, $old_selection, $new_selection)) {
                 Util::jump_to('index.php?r=alms/communication/show&success=1');

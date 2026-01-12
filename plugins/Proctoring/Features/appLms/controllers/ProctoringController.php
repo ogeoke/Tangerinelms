@@ -295,12 +295,44 @@ class ProctoringController extends LmsController
         return $chunkPath;
     }
 
-    private function updateSessionMetadata() {
-        $sessionToken = $_REQUEST['sessionToken'];
-        $idTrack = $_REQUEST['idTrack'];
+    private function updateSessionMetadata()
+    {
+        $sessionToken = $_REQUEST['sessionToken'] ?? '';
+        $idTrack = $_REQUEST['idTrack'] ?? '';
+        $chunkIndex = $_REQUEST['chunkIndex'] ?? '';
+        $checksum = $_REQUEST['checksum'] ?? '';
 
-        $sessionDir = $this->basePath . 'tmp/'.$idTrack. '/' . $sessionToken;
-        $metadataFile = $sessionDir . '/metadata.json';
+        $idTrack = filter_var($idTrack, FILTER_VALIDATE_INT);
+        if ($idTrack === false || $idTrack <= 0) {
+            throw new RuntimeException('Invalid track id');
+        }
+
+        if (!is_string($sessionToken) || !preg_match('/^[A-Za-z0-9_-]{16,64}$/', $sessionToken)) {
+            throw new RuntimeException('Invalid session token');
+        }
+
+        $chunkIndex = filter_var($chunkIndex, FILTER_VALIDATE_INT);
+        if ($chunkIndex === false || $chunkIndex < 0) {
+            throw new RuntimeException('Invalid chunk index');
+        }
+
+        $baseTmpDir = realpath($this->basePath . 'tmp');
+        if ($baseTmpDir === false) {
+            throw new RuntimeException('Invalid base tmp directory');
+        }
+
+        $sessionDir = $baseTmpDir . '/' . $idTrack . '/' . $sessionToken;
+
+        if (!is_dir($sessionDir) && !mkdir($sessionDir, 0755, true)) {
+            throw new RuntimeException('Unable to create session directory');
+        }
+
+        $sessionDirReal = realpath($sessionDir);
+        if ($sessionDirReal === false || !str_starts_with($sessionDirReal, $baseTmpDir)) {
+            throw new RuntimeException('Invalid session directory');
+        }
+
+        $metadataFile = $sessionDirReal . '/metadata.json';
 
         // Load existing metadata or create new
         $metadata = file_exists($metadataFile)
@@ -308,16 +340,19 @@ class ProctoringController extends LmsController
             : [];
 
         // Update metadata
-        $metadata['idTrack'] = intval($_REQUEST['idTrack']);
+        $metadata['idTrack'] = $idTrack;
         $metadata['lastUpdate'] = time();
-        $metadata['chunks'][$_REQUEST['chunkIndex']] = [
+        $metadata['chunks'][$chunkIndex] = [
             'uploaded' => time(),
-            'size' => $_FILES['chunk']['size'],
-            'checksum' => $_REQUEST['checksum']
+            'size' => $_FILES['chunk']['size'] ?? 0,
+            'checksum' => $checksum
         ];
 
-        // Save metadata
-        file_put_contents($metadataFile, json_encode($metadata, JSON_PRETTY_PRINT));
+        file_put_contents(
+            $metadataFile,
+            json_encode($metadata, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
+            LOCK_EX
+        );
     }
 
     private function respondSuccess($chunkPath) {

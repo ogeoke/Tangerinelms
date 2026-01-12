@@ -210,7 +210,8 @@ function delgroup()
         }
     } else {
         $acl_man->setContext('/lms/course/' . $idCourse . '/group');
-        $group = $acl_man->getGroup($_GET['id_group'], false);
+        $id_group = isset($_GET['id_group']) ? (int) $_GET['id_group'] : 0;
+        $group = $acl_man->getGroup($id_group, false);
 
         $form = new Form();
         $page_title = [

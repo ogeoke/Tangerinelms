@@ -245,7 +245,7 @@ class SubscriptionAlmsController extends AlmsController
     $model = new SubscriptionAlms($id_course, $id_edition, $id_date);
     $course_info = [];
     if (isset($_POST['okselector'])) {
-      $_selection = $user_selector->getSelection($_POST);
+      $_selection = $user_selector->getSelection();
       $acl_man = \FormaLms\lib\Forma::getAclManager();
       $user_selected = $acl_man->getAllUsersFromSelection($_selection); //$acl_man->getAllUsersFromIdst($_selection);
 
@@ -1478,10 +1478,10 @@ class SubscriptionAlmsController extends AlmsController
         $id_cat = FormaLms\lib\Get::req('id_cat', DOTY_INT, 0);
 
         if (isset($_POST['okselector'])) {
-          $_selection = $user_selector->getSelection($_POST);
+          $_selection = $user_selector->getSelection();
           $acl_man = \FormaLms\lib\Forma::getAclManager();
           $user_selected = $acl_man->getAllUsersFromSelection($_selection); //$acl_man->getAllUsersFromIdst($_selection);
-          //$user_selected = $user_selector->getSelection($_POST);
+          //$user_selected = $user_selector->getSelection();
 
           if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
@@ -2467,7 +2467,7 @@ class SubscriptionAlmsController extends AlmsController
       //check user selection
       $_selector = new UserSelector();
       $json = new Services_JSON();
-      $_entity_selected = $_selector->getSelection($_POST);
+      $_entity_selected = $_selector->getSelection();
       $user_selected = &$acl_man->getAllUsersFromSelection($_entity_selected);
 
       //free some memory from garbage variables
@@ -3811,53 +3811,69 @@ class SubscriptionAlmsController extends AlmsController
       if (count($group_levels) == 0 || $group_levels[1] == '') {
         $group_levels = FormaCourse::createCourseLevel($id_course);
       }
-      foreach ($_POST['waiting_user'] as $id_user => $action) {
-        if ($action == 0) {
-          // approved -----------------------------------------------
-          // add event approved
-          $data = Events::trigger('lms.course_user.approved', [
-            'id_user' => $id_user,
-            'id_course' => $id_course,
-            'approved_by' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
-          ]);
+        $waitingUsers = $_POST['waiting_user'] ?? [];
 
-          $params = [
-            'id_course' => $id_course,
-            'id_user' => $id_user,
-            'edition_id' => $edition_id
-          ];
-          $text_query = getQuery('SubscriptionAlms', 'approveusers', $params);
-
-          $result = sql_query($text_query);
-          if ($result) {
-            $approve_user[] = $id_user;
-          }
-          $re = $re && $result;
-        } elseif ($action == 1) {
-          // refused --------------------------------------------------
-          // add event refused
-          $data = Events::trigger('lms.course_user.refused', [
-            'id_user' => $id_user,
-            'id_course' => $id_course,
-            'refused_by' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
-          ]);
-
-          $level = $waiting_users['users_info'][$id_user]['level'];
-          $sub_by = $waiting_users['users_info'][$id_user]['subscribed_by'];
-          $result = $this->removeSubscription($id_course, $id_user, $group_levels[$level], $edition_id);
-          if ($sub_by != 0 && ($id_user != $sub_by)) {
-            if (isset($tot_deny[$sub_by])) {
-              ++$tot_deny[$sub_by];
-            } else {
-              $tot_deny[$sub_by] = 1;
-            }
-          }
-          if ($result) {
-            $deny_user[] = $id_user;
-          }
-          $re = $re && $result;
+        if (!is_array($waitingUsers)) {
+            $waitingUsers = [];
         }
-      }
+
+        foreach ($waitingUsers as $id_user => $action) {
+            $id_user = (int)$id_user;
+            $action = (int)$action;
+
+            if ($id_user <= 0) {
+                continue;
+            }
+
+            if ($action === 0) {
+                // approved -----------------------------------------------
+                Events::trigger('lms.course_user.approved', [
+                    'id_user' => $id_user,
+                    'id_course' => $id_course,
+                    'approved_by' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                ]);
+
+                $params = [
+                    'id_course' => (int)$id_course,
+                    'id_user' => $id_user,
+                    'edition_id' => (int)$edition_id
+                ];
+                $text_query = getQuery('SubscriptionAlms', 'approveusers', $params);
+
+                $result = sql_query($text_query);
+                if ($result) {
+                    $approve_user[] = $id_user;
+                }
+                $re = $re && $result;
+
+            } elseif ($action === 1) {
+                // refused --------------------------------------------------
+                Events::trigger('lms.course_user.refused', [
+                    'id_user' => $id_user,
+                    'id_course' => $id_course,
+                    'refused_by' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                ]);
+
+                $level = $waiting_users['users_info'][$id_user]['level'] ?? null;
+                $sub_by = $waiting_users['users_info'][$id_user]['subscribed_by'] ?? 0;
+
+                $result = $this->removeSubscription(
+                    (int)$id_course,
+                    $id_user,
+                    $group_levels[$level] ?? null,
+                    (int)$edition_id
+                );
+
+                if ($sub_by && $id_user !== $sub_by) {
+                    $tot_deny[$sub_by] = ($tot_deny[$sub_by] ?? 0) + 1;
+                }
+
+                if ($result) {
+                    $deny_user[] = $id_user;
+                }
+                $re = $re && $result;
+            }
+        }
     }
     if (!empty($tot_deny)) {
       foreach ($tot_deny as $id_user => $inc) {

@@ -605,12 +605,12 @@ if ((isset($_GET['op']) && $_GET['op'] == 'Finish')) {
      * scormVersion to map correct RET
      * idscorm_tracking to initialize fields.
      **/
+    $idscorm_resource = (int) ($_GET['idscorm_resource'] ?? 0);
     $query = 'SELECT path, href, scormtype, scormVersion'
-            . ' FROM %lms_scorm_resources, %lms_scorm_package'
-            . ' WHERE %lms_scorm_resources.idscorm_package = %lms_scorm_package.idscorm_package'
-            . "   AND idscorm_resource = '" . $_GET['idscorm_resource'] . "'";
-    $result = sql_query($query)
-                or exit('Error on load sco: ' . sql_error() . "[ $query ]");
+        . ' FROM %lms_scorm_resources, %lms_scorm_package'
+        . ' WHERE %lms_scorm_resources.idscorm_package = %lms_scorm_package.idscorm_package'
+        . "   AND idscorm_resource = $idscorm_resource";
+    $result = sql_query($query) or exit('Error on load sco: ' . sql_error() . "[ $query ]");
 
 
     list($path, $href, $scormtype, $scormVersion) = sql_fetch_array($result);

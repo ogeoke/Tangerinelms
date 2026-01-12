@@ -1923,7 +1923,7 @@ class UsermanagementAdmController extends AdmController
                 Util::jump_to($back_url);
             }
             elseif ($save) {
-                $selection = $selector->getSelection($_POST);
+                $selection = $selector->getSelection();
 
                 require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.user_profile.php');
                 require_once _adm_ . '/modules/org_chart/tree.org_chart.php';

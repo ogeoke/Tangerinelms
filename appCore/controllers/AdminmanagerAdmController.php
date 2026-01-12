@@ -201,7 +201,7 @@ class AdminmanagerAdmController extends AdmController
         }
 
         if (isset($_POST['okselector'])) {
-            $user_selected = $user_selector->getSelection($_POST);
+            $user_selected = $user_selector->getSelection();
 
             if ($this->model->saveUsersAssociation($id_user, $user_selected)) {
                 Util::jump_to('index.php?r=adm/adminmanager/show&res=ok_ins');

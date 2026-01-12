@@ -289,7 +289,7 @@ class GroupmanagementAdmController extends AdmController
             if ($cancel) {
                 Util::jump_to($back_url);
             } elseif ($save) {
-                $selection = $selector->getSelection($_POST);
+                $selection = $selector->getSelection();
                 $res = $this->model->saveGroupMembers($id, $selection);
                 // apply rules
                 $enrollrules = new EnrollrulesAlms();

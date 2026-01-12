@@ -80,7 +80,9 @@
 </head>
 
 <body class="hold-transition theme-primary">
-	<div id="loader"></div>
+    {% if Layout_isPreloaderEnabled() %}
+        <div id="preloader"></div>
+    {% endif %}
 	<div class="container-fluid">
 		<div class="row">
 			<!-- Left Side -->

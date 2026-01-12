@@ -213,7 +213,7 @@ class Report extends \ReportPlugin
 
         if (isset($_POST['update_tempdata'])) {
             $selector->parseForState($_POST);
-            $temp = $selector->getSelection($_POST);
+            $temp = $selector->getSelection();
             $ref->set('selected_courses', $temp);
             $ref->set('all_courses', FormaLms\lib\Get::req('all_courses', DOTY_INT, 1) == 1 ? true : false);
             $ref->set('showed_columns', [

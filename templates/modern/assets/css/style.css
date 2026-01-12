@@ -21241,7 +21241,7 @@ body .main-header .navbar .nav > li.search-box > a:hover, body .main-header .nav
   .app-menu .dropdown-mega-menu {
     width: 40rem; } }
 /*-----Preloader---*/
-#loader {
+#preloader {
   position: fixed;
   width: 100%;
   height: 100vh;

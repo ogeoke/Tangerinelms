@@ -251,35 +251,36 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $back_url = urldecode($_GET['back_url']);
         $back_coded = htmlentities(urlencode($back_url));
+        $idFaq = filter_input(INPUT_GET, 'idFaq', FILTER_SANITIZE_NUMBER_INT);
 
         list($idCategory, $seq) = sql_fetch_row(sql_query('
-	SELECT idCategory, sequence
-	FROM ' . $GLOBALS['prefix_lms'] . "_faq
-	WHERE idFaq = '" . (int) $_GET['idFaq'] . "'"));
+        SELECT idCategory, sequence
+        FROM ' . $GLOBALS['prefix_lms'] . "_faq
+        WHERE idFaq = {$idFaq}"));
 
         if ($direction == 'up') {
             if ($seq == 0) {
                 return;
             }
             sql_query('
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_faq
-		SET sequence = '$seq'
-		WHERE idCategory = '" . $idCategory . "' AND sequence = '" . ($seq - 1) . "'");
-            sql_query('
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_faq
-		SET sequence = sequence - 1
-		WHERE idFaq = '" . (int) $_GET['idFaq'] . "'");
+                UPDATE ' . $GLOBALS['prefix_lms'] . "_faq
+                SET sequence = '$seq'
+                WHERE idCategory = '" . $idCategory . "' AND sequence = '" . ($seq - 1) . "'");
+                    sql_query('
+                UPDATE ' . $GLOBALS['prefix_lms'] . "_faq
+                SET sequence = sequence - 1
+                WHERE idFaq = {$idFaq}");
         }
         if ($direction == 'down') {
             sql_query('
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_faq
-		SET sequence = '$seq'
-		WHERE idCategory = '" . $idCategory . "'
+            UPDATE ' . $GLOBALS['prefix_lms'] . "_faq
+            SET sequence = '$seq'
+            WHERE idCategory = '" . $idCategory . "'
 			AND sequence = '" . ($seq + 1) . "'");
             sql_query('
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_faq
-		SET sequence = '" . ($seq + 1) . "'
-		WHERE idFaq = '" . (int) $_GET['idFaq'] . "'");
+            UPDATE ' . $GLOBALS['prefix_lms'] . "_faq
+            SET sequence = '" . ($seq + 1) . "'
+            WHERE idFaq = {$idFaq}");
         }
         Util::jump_to('index.php?modname=faq&op=modfaqgui&idCategory=' . $idCategory . '&back_url=' . $back_coded);
     }
@@ -291,12 +292,13 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $back_url = urldecode($_GET['back_url']);
         $back_coded = htmlentities(urlencode($back_url));
+        $idCategory = filter_input(INPUT_GET, 'idCategory', FILTER_SANITIZE_NUMBER_INT);
 
         $reQuest = sql_query('
-	SELECT idFaq
-	FROM ' . $GLOBALS['prefix_lms'] . "_faq
-	WHERE idCategory = '" . (int) $_GET['idCategory'] . "'
-	ORDER BY sequence");
+        SELECT idFaq
+        FROM ' . $GLOBALS['prefix_lms'] . "_faq
+        WHERE idCategory = {$idCategory}
+        ORDER BY sequence");
 
         $i = 1;
         while (list($idFaq) = sql_fetch_row($reQuest)) {

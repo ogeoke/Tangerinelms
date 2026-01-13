@@ -949,7 +949,7 @@ function play($object_test, $id_param)
 
     while (list($idQuest, $type_quest, $type_file, $type_class, $time_assigned) = sql_fetch_row($re_question)) {
         require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
-        $quest_obj = eval("return new $type_class( $idQuest );");
+        $quest_obj = new $type_class($idQuest);
 
         $GLOBALS['page']->add(
             $quest_obj->play(
@@ -1763,7 +1763,7 @@ function review($object_test, $id_param)
     $quest_sequence_number = 1;
     while (list($idQuest, $type_quest, $type_file, $type_class) = sql_fetch_row($reQuest)) {
         require_once _lms_ . '/modules/question/' . $type_file;
-        $quest_obj = eval("return new $type_class( $idQuest );");
+        $quest_obj = new $type_class($idQuest);
 
         $review = $quest_obj->displayUserResult($idTrack,
                                                     ($type_quest != 'title' ? $quest_sequence_number++ : $quest_sequence_number),
@@ -1904,7 +1904,7 @@ function user_report($idUser, $idTest, $id_param = false, $id_track = false, $mv
 
         $quest_point_do = 0;
 
-        $quest_obj = eval("return new $type_class( $id_quest );");
+        $quest_obj = new $type_class($id_quest);
         $quest_point_do = $quest_obj->userScore($idTrack);
 
         $quest_max_score = $quest_obj->getMaxScore();
@@ -2111,7 +2111,7 @@ function editUserReport($id_user, $id_test, $id_track, $number_time = null, $edi
 
         $quest_point_do = 0;
 
-        $quest_obj = eval("return new $type_class( $id_quest );");
+        $quest_obj = new $type_class($id_quest);
         $quest_point_do = $quest_obj->userScore($id_track, $number_time);
         $quest_max_score = $quest_obj->getMaxScore();
         if (($type_quest != 'title') && ($type_quest != 'break_page')) {
@@ -2288,7 +2288,7 @@ function saveManualUserReport($id_user, $id_test, $id_track)
     while (list($id_quest, $type_quest, $type_file, $type_class, $id_cat) = sql_fetch_row($reQuest)) {
         // instance question class
         require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
-        $quest_obj = eval("return new $type_class( $id_quest );");
+        $quest_obj = new $type_class($id_quest);
 
         // check score
         if (($type_quest != 'title') && ($type_quest != 'break_page')) {

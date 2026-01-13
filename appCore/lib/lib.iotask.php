@@ -363,9 +363,17 @@ class FormaConnectionManager
             return false;
         }
         require_once _adm_ . '/lib/connectors/lib.connector.php';
-        require_once \FormaLms\lib\Forma::inc($GLOBALS['where_framework'] . '/lib/connectors/' . $arr_conn[CONNMGR_CONNTYPE_FILE]);
+        require_once \FormaLms\lib\Forma::inc(
+            $GLOBALS['where_framework'] . '/lib/connectors/' . $arr_conn[CONNMGR_CONNTYPE_FILE]
+        );
 
-        return eval('return new ' . $arr_conn[CONNMGR_CONNTYPE_CLASS] . '(NULL);');
+        $className = $arr_conn[CONNMGR_CONNTYPE_CLASS];
+
+        if (!class_exists($className)) {
+            throw new RuntimeException('Invalid connector class: ' . $className);
+        }
+
+        return new $className(null);
     }
 
     /**

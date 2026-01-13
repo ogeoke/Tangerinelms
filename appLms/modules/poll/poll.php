@@ -515,7 +515,7 @@ function istanceQuest($type_of_quest, $id)
     list($type_file, $type_class) = sql_fetch_row($re_quest);
 
     require_once _lms_ . '/modules/question_poll/' . $type_file;
-    $quest_obj = eval("return new $type_class ( $id );");
+    $quest_obj = new $type_class($id);
 
     return $quest_obj;
 }

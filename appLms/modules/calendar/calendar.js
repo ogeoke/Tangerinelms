@@ -1153,7 +1153,7 @@ Calendar.prototype.show = function () {
 		Calendar.removeClass(row, "rowhilite");
 		var cells = row.getElementsByTagName("td");
 		for (var j = cells.length; j > 0;) {
-			var cell = cells[--j];
+		var cell = cells[--j];
 			Calendar.removeClass(cell, "hilite");
 			Calendar.removeClass(cell, "active");
 		}
@@ -1574,19 +1574,9 @@ Date.prototype.print = function (str) {
 	s["%%"] = "%";		// a literal '%' character
 
 	var re = /%./g;
-	if (!Calendar.is_ie5 && !Calendar.is_khtml)
-		return str.replace(re, function (par) { return s[par] || par; });
-
-	var a = str.match(re);
-	for (var i = 0; i < a.length; i++) {
-		var tmp = s[a[i]];
-		if (tmp) {
-			re = new RegExp(a[i], 'g');
-			str = str.replace(re, tmp);
-		}
-	}
-
-	return str;
+  return str.replace(re, function (par) { 
+      return s[par] || par; 
+  });
 };
 
 Date.prototype.__msh_oldSetFullYear = Date.prototype.setFullYear;

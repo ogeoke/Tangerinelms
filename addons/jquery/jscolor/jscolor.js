@@ -2414,7 +2414,7 @@ var jsc = {
 				var newOpt = jsc.deprecatedOpts[option];
 				if (newOpt) {
 					// if we have a new name for this option, let's log a warning and use the new name
-					console.warn('Option \'%s\' is DEPRECATED, using \'%s\' instead.' + jsc.docsRef, oldOpt, newOpt);
+					console.warn('Option \'%s\' is DEPRECATED, using \'%s\' instead.', oldOpt, newOpt, jsc.docsRef);
 					option = newOpt;
 				} else {
 					// new name not available for the option
@@ -2448,7 +2448,7 @@ var jsc = {
 				var newOpt = jsc.deprecatedOpts[option];
 				if (newOpt) {
 					// if we have a new name for this option, let's log a warning and use the new name
-					console.warn('Option \'%s\' is DEPRECATED, using \'%s\' instead.' + jsc.docsRef, oldOpt, newOpt);
+					console.warn('Option \'%s\' is DEPRECATED, using \'%s\' instead.', oldOpt, newOpt, jsc.docsRef);
 					option = newOpt;
 				} else {
 					// new name not available for the option

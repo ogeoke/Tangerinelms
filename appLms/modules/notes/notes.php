@@ -140,15 +140,26 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _base_ . '/lib/lib.table.php';
         $lang = FormaLanguage::createInstance('notes', 'lms');
 
-        $idNotes = isset($_GET['idNotes']) ? (int) $_GET['idNotes'] : 0;
+        $idNotes = isset($_GET['idNotes']) ? (int)$_GET['idNotes'] : 0;
+        $userId = (int)getLogUserid();
+        $idCourse = (int)$idCourse;
 
-        list($data, $title, $textof) = sql_fetch_row(sql_query("
+        $query = sprintf(
+            "
         SELECT data, title, textof
-        FROM {$GLOBALS['prefix_lms']}_notes
-        WHERE idNotes = {$idNotes}
-          AND owner = " . (int)getLogUserid() . "
-          AND idCourse = " . (int)$idCourse
-        ));
+            FROM %s_notes
+            WHERE idNotes = %d
+              AND owner = %d
+              AND idCourse = %d
+            ",
+            $GLOBALS['prefix_lms'],
+            $idNotes,
+            $userId,
+            $idCourse
+        );
+
+        list($data, $title, $textof) = sql_fetch_row(sql_query($query));
+
 
         $page_title = [
             'index.php?modname=notes&amp;op=notes' => $lang->def('_NOTES'),

@@ -1885,52 +1885,80 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         }
         $lang_sel = $_POST['language'];
         if ($load == 1) {
-            $query_insert = '
-			UPDATE ' . $GLOBALS['prefix_lms'] . "_classroom
-			SET	name = '" . sanitizeData($_POST['name']) . "' ,
-				description = '" . sanitizeData($_POST['descr']) . "',
-				location_id = '" . (int) $_POST['location_id'] . "',
-				room = '" . sanitizeData($_POST['room']) . "',
-				street = '" . sanitizeData($_POST['street']) . "',
-				city = '" . sanitizeData($_POST['city']) . "',
-				state = '" . sanitizeData($_POST['state']) . "' ,
-				zip_code = '" . sanitizeData($_POST['zip_code']) . "',
-				phone = '" . sanitizeData($_POST['phone']) . "',
-				fax = '" . sanitizeData($_POST['fax']) . "',
-				capacity = '" . sanitizeData($_POST['capacity']) . "',
-				disposition = '" . sanitizeData($_POST['disposition']) . "',
-				instrument = '" . sanitizeData($_POST['instrument']) . "',
-				available_instrument = '" . sanitizeData($_POST['available_instrument']) . "',
-				note = '" . sanitizeData($_POST['note']) . "',
-				responsable = '" . sanitizeData($_POST['responsable']) . "'
-				WHERE idClassroom = '" . $idClassroom . "'";
+            $query_insert = sprintf(
+                "
+            UPDATE %s_classroom SET
+                name = '%s',
+                description = '%s',
+                location_id = %d,
+                room = '%s',
+                street = '%s',
+                city = '%s',
+                state = '%s',
+                zip_code = '%s',
+                phone = '%s',
+                fax = '%s',
+                capacity = '%s',
+                disposition = '%s',
+                instrument = '%s',
+                available_instrument = '%s',
+                note = '%s',
+                responsable = '%s'
+            WHERE idClassroom = %d
+            ",
+                $GLOBALS['prefix_lms'],
+                sanitizeData($_POST['name']),
+                sanitizeData($_POST['descr']),
+                (int) $_POST['location_id'],
+                sanitizeData($_POST['room']),
+                sanitizeData($_POST['street']),
+                sanitizeData($_POST['city']),
+                sanitizeData($_POST['state']),
+                sanitizeData($_POST['zip_code']),
+                sanitizeData($_POST['phone']),
+                sanitizeData($_POST['fax']),
+                sanitizeData($_POST['capacity']),
+                sanitizeData($_POST['disposition']),
+                sanitizeData($_POST['instrument']),
+                sanitizeData($_POST['available_instrument']),
+                sanitizeData($_POST['note']),
+                sanitizeData($_POST['responsable']),
+                (int) $idClassroom
+            );
+
             if (!sql_query($query_insert)) {
                 Util::jump_to('index.php?modname=classroom&op=classroom&result=err');
             }
             Util::jump_to('index.php?modname=reservation&op=classroom&result=ok');
             echo $query_insert;
         } else {
-            $query_insert = '
-			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_classroom
-			(name, description , location_id , room , street, city, state , zip_code,
-			phone,fax, capacity, disposition, instrument, available_instrument,note,responsable) VALUES
-			( 	'" . sanitizeData($_POST['name']) . "' ,
-				'" . sanitizeData($_POST['descr']) . "',
-				'" . (int) $_POST['location_id'] . "',
-				'" . sanitizeData($_POST['room']) . "',
-				'" . sanitizeData($_POST['street']) . "',
-				'" . sanitizeData($_POST['city']) . "',
-				'" . sanitizeData($_POST['state']) . "',
-				'" . sanitizeData($_POST['zip_code']) . "',
-				'" . sanitizeData($_POST['phone']) . "',
-				'" . sanitizeData($_POST['fax']) . "',
-				'" . sanitizeData($_POST['capacity']) . "',
-				'" . sanitizeData($_POST['disposition']) . "',
-				'" . sanitizeData($_POST['instrument']) . "',
-				'" . sanitizeData($_POST['available_instrument']) . "',
-				'" . sanitizeData($_POST['note']) . "',
-				'" . sanitizeData($_POST['responsable']) . "'
-				)";
+            $query_insert = sprintf(
+                "
+                INSERT INTO %s_classroom
+                (name, description, location_id, room, street, city, state, zip_code,
+                 phone, fax, capacity, disposition, instrument, available_instrument, note, responsable)
+                VALUES
+                ('%s','%s',%d,'%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s','%s')
+                ",
+                $GLOBALS['prefix_lms'],
+                sanitizeData($_POST['name']),
+                sanitizeData($_POST['descr']),
+                (int) $_POST['location_id'],
+                sanitizeData($_POST['room']),
+                sanitizeData($_POST['street']),
+                sanitizeData($_POST['city']),
+                sanitizeData($_POST['state']),
+                sanitizeData($_POST['zip_code']),
+                sanitizeData($_POST['phone']),
+                sanitizeData($_POST['fax']),
+                sanitizeData($_POST['capacity']),
+                sanitizeData($_POST['disposition']),
+                sanitizeData($_POST['instrument']),
+                sanitizeData($_POST['available_instrument']),
+                sanitizeData($_POST['note']),
+                sanitizeData($_POST['responsable'])
+            );
+
             if (!sql_query($query_insert)) {
                 Util::jump_to('index.php?modname=classroom&op=classroom&result=err');
             }

@@ -112,7 +112,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         }
         $lang = FormaLanguage::createInstance('link');
 
-        $idCategory = isset($_GET['idCategory']) ? (int)$_GET['idCategory'] : 0;
+        $idCategory = sanitizeInt($_GET['idCategory'] ?? 0);
 
         $textQuery = sprintf(
             "

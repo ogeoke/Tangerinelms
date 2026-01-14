@@ -450,7 +450,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $back_url = urldecode($_POST['back_url']);
         $back_coded = htmlentities(urlencode($back_url));
 
-        $idFaq = (int) ($_POST['idFaq'] ?? 0);
+        $idFaq = sanitizeInt($_POST['idFaq'] ?? null);
 
         list($idCategory) = sql_fetch_row(sql_query("
             SELECT idCategory

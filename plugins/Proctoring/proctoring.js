@@ -97,11 +97,18 @@ function stopTestandEndRecording() {
 }
 
 window.addEventListener("message", function (event) {
-  if (event.origin !== window.location.origin) {
-    console.warn("Rejected postMessage from unauthorized origin:", event.origin);
-    return;
-  }
-  const { functionName, data, data2 } = event.data;
+  window.addEventListener("message", function (event) {
+    if (event.origin !== window.location.origin) {
+      console.warn("Rejected postMessage from unauthorized origin:", event.origin);
+      return;
+    }
+
+    if (event.source !== proctoringPopup) {
+      console.warn("Rejected postMessage from unknown window");
+      return;
+    }
+
+    const { functionName, data, data2 } = event.data || {};
   var proctoringLoader = document.getElementById("proctoring_loading-overlay");
   if (functionName === "markLastChunkInDb") {
     // saveProcturingVideoData(data);

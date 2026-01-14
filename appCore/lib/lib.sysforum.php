@@ -469,12 +469,14 @@ class sys_forum
         $write_perm = $perm['can_write'];
         $upload_perm = $perm['can_upload'];
 
+        $idMessage = sanitizeInt($_GET['idMessage'] ?? null);
+
         $title_mess = $textof = '';
         if (isset($_GET['idMessage'])) {
             list($title_mess, $textof) = sql_fetch_row(sql_query('
 			SELECT title, textof
 			FROM ' . $this->prefix . "_sysforum
-			WHERE idMessage = '" . (int) $_GET['idMessage'] . "'"));
+			WHERE idMessage = $idMessage"));
 
             $textof = preg_replace('/<br />/', '><br />', $textof);
         }
@@ -581,8 +583,8 @@ class sys_forum
         $ins_mess_query = '
 		INSERT INTO ' . $this->prefix . '_sysforum
 		SET ' . get_sql_tk_str($tk, '', ', ') . ",
-			title = '" . $_POST['title'] . "',
-			textof = '" . $_POST['textof'] . "',
+			title = '" . sanitizeData($_POST['title']) . "',
+			textof = '" . sanitizeData($_POST['textof']) . "',
 			author = '" . $author . "',
 			posted = NOW(),
 			attach = '$name_file'";
@@ -617,12 +619,14 @@ class sys_forum
         $write_perm = $perm['can_write'];
         $upload_perm = $perm['can_upload'];
 
+        $idMessage = sanitizeInt($_POST['idMessage']);
+
         $title_mess = $textof = '';
         if (isset($_GET['idMessage'])) {
             list($title_mess, $textof, $author) = sql_fetch_row(sql_query('
 			SELECT title, textof, author
 			FROM ' . $this->prefix . "_sysforum
-			WHERE idMessage = '" . (int) $_GET['idMessage'] . "'"));
+			WHERE idMessage = $idMessage"));
         } else {
             return;
         }
@@ -653,7 +657,7 @@ class sys_forum
             $res .= $form->getFilefield($this->lang->def('_ATTACHMENT') . ':', 'attach', 'attach');
         }
 
-        $res .= $form->getHidden('idMessage', 'idMessage', (int) $_GET['idMessage']);
+        $res .= $form->getHidden('idMessage', 'idMessage', $idMessage);
 
         $res .= $form->closeElementSpace();
         $res .= $form->openButtonSpace();
@@ -677,10 +681,12 @@ class sys_forum
             $pbtxt = '';
         }
 
+        $idMessage = sanitizeInt($_POST['idMessage']);
+
         list($author, $old_file) = sql_fetch_row(sql_query('
 		SELECT author, attach
 		FROM ' . $this->prefix . "_sysforum
-		WHERE idMessage = '" . (int) $_POST['idMessage'] . "'"));
+		WHERE idMessage = $idMessage"));
 
         $mod_perm = $perm['can_moderate'];
         $read_perm = $perm['can_read'];

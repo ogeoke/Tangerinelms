@@ -605,7 +605,7 @@ if ((isset($_GET['op']) && $_GET['op'] == 'Finish')) {
      * scormVersion to map correct RET
      * idscorm_tracking to initialize fields.
      **/
-    $idscorm_resource = (int)($_GET['idscorm_resource'] ?? 0);
+    $idscorm_resource = sanitizeInt($_GET['idscorm_resource'] ?? 0);
 
     $query = sprintf(
         '

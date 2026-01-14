@@ -723,7 +723,7 @@ function deladvice()
             Util::jump_to('index.php?modname=advice&op=advice&result=ok');
         }
     } else {
-        $idAdvice = (int) ($_GET['idAdvice'] ?? 0);
+        $idAdvice = sanitizeInt($_REQUEST['idAdvice'] ?? null);
         $query = sprintf(
             "
             SELECT title, description

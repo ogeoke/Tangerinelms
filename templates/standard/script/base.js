@@ -312,7 +312,11 @@ $(document).ready(function () {
 
   //handle message rceived from tinymce dialogs
   window.addEventListener("message", (event) => {
+    if (event.origin !== window.location.origin) {
+        return;
+    }
     const { data } = event;
+    if (!data || !data.mceAction) return;
     switch (data.mceAction) {
       case "hideLoadingModal":
         hideLoadingModal();

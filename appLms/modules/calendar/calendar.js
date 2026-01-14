@@ -1153,7 +1153,7 @@ Calendar.prototype.show = function () {
 		Calendar.removeClass(row, "rowhilite");
 		var cells = row.getElementsByTagName("td");
 		for (var j = cells.length; j > 0;) {
-			var cell = cells[--j];
+		var cell = cells[--j];
 			Calendar.removeClass(cell, "hilite");
 			Calendar.removeClass(cell, "active");
 		}

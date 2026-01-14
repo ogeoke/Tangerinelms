@@ -231,7 +231,7 @@ class CertificateSubs_Course extends CertificateSubstitution
         $input = $user_id . '-' . $course_id . '-' . time();
 
         $hash = hash('sha256', $input);
-        $base36 = base_convert(substr($hash, 0, 15), 16, 36);
+        $base36 = base_convert(substr($hash, 0, 12), 16, 36);
         $cert_number = strtoupper($base36);
 
         return $cert_number;

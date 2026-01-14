@@ -1978,7 +1978,7 @@ class User_API extends API
         //Modification by Ebenezer on 24-01-2024 added this $_POST = $this->cleandata($_POST);
         $_POST = $this->cleandata($_POST);
         if (empty($params['idst']) && !empty($_POST['idst'])) {
-            $params['idst'] = (int)$_POST['idst'];
+            $params['idst'] = sanitizeInt($_POST['idst']);
         }
 
         switch ($name) {

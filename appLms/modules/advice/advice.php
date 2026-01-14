@@ -343,15 +343,20 @@ function insadvice()
 
     $description = sql_encodeStringForDB($_REQUEST["description"]);
 
-    $queryIns = '
-		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_advice
-		( idCourse, author, title, description, posted, important ) VALUES
-		( 	'" . (int) $session->get('idCourse') . "',
-			'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
-			'" . sanitizeData($_REQUEST['title']) . "',
-			" . $description . ",
-			'" . date('Y-m-d H:i:s') . "',
-			'" . (int) $impo . "' )";
+    $queryIns = sprintf(
+        "
+        INSERT INTO %s_advice
+        (idCourse, author, title, description, posted, important)
+        VALUES (%d, %d, '%s', $description, '%s', %d)
+        ",
+        $GLOBALS['prefix_lms'],
+        (int)$session->get('idCourse'),
+        (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+        sanitizeData($_REQUEST['title']),
+        date('Y-m-d H:i:s'),
+        (int)$impo
+    );
+
 
     if (!sql_query($queryIns)) {
         Util::jump_to('index.php?modname=advice&op=advice&result=err');
@@ -445,11 +450,18 @@ function modadvice()
     $lang = FormaLanguage::createInstance('advice');
     $form = new Form();
 
-    $query_advice = '
-		SELECT title, description, important
-		FROM ' . $GLOBALS['prefix_lms'] . "_advice
-		WHERE idAdvice='" . (int) $_GET['idAdvice'] . "'";
+    $idAdvice = (int) ($_GET['idAdvice'] ?? 0);
+    $query_advice = sprintf(
+        "
+        SELECT title, description, important
+        FROM %s_advice
+        WHERE idAdvice = %d
+        ",
+        $GLOBALS['prefix_lms'],
+        $idAdvice
+    );
     list($title, $description, $impo) = sql_fetch_row(sql_query($query_advice));
+
 
     $page_title = [
         'index.php?modname=advice&amp;op=advice' => $lang->def('_ADVICE'),
@@ -486,12 +498,20 @@ function upadvice()
 
     $description = sql_encodeStringForDB($_REQUEST["description"]);
 
-    $query_advice = "
-		UPDATE " . $GLOBALS['prefix_lms'] . "_advice
-		SET title='" . sanitizeData($_REQUEST['title']) . "',
-			description= $description,
-			important='" . (isset($_REQUEST['impo']) ? 1 : 0) . "'
-		WHERE idAdvice='" . (int) $_REQUEST['idAdvice'] . "'";
+    $query_advice = sprintf(
+        "
+        UPDATE %s_advice
+        SET title = '%s',
+            description = $description,
+            important = %d
+        WHERE idAdvice = %d
+        ",
+        $GLOBALS['prefix_lms'],
+        sanitizeData($_REQUEST['title']),
+        isset($_REQUEST['impo']) ? 1 : 0,
+        (int) $_REQUEST['idAdvice']
+    );
+
     if (!sql_query($query_advice)) {
         Util::jump_to('index.php?modname=advice&op=advice&result=err');
     }
@@ -703,10 +723,18 @@ function deladvice()
             Util::jump_to('index.php?modname=advice&op=advice&result=ok');
         }
     } else {
-        list($advice, $text) = sql_fetch_row(sql_query('
-			SELECT title, description
-			FROM ' . $GLOBALS['prefix_lms'] . "_advice
-			WHERE idAdvice = '" . (int) $_GET['idAdvice'] . "'"));
+        $idAdvice = sanitizeInt($_REQUEST['idAdvice'] ?? null);
+        $query = sprintf(
+            "
+            SELECT title, description
+            FROM %s_advice
+            WHERE idAdvice = %d
+            ",
+            $GLOBALS['prefix_lms'],
+            $idAdvice
+        );
+        list($advice, $text) = sql_fetch_row(sql_query($query));
+
 
         $form = new Form();
         $page_title = [

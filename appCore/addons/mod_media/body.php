@@ -317,7 +317,7 @@ function del_personal_media(&$out, &$lang)
     if (isset($_POST['canc_del'])) {
         Util::jump_to(getPopupBaseUrl() . '&amp;op=personal');
     } elseif (isset($_POST['conf_del'])) {
-        $id = (int) $_POST['id'];
+        $id = sanitizeInt($_POST['id']);
 
         $user_id = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
 

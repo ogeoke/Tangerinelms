@@ -610,10 +610,15 @@ function modforum()
     require_once _base_ . '/lib/lib.form.php';
     $lang = FormaLanguage::createInstance('forum');
 
-    [$title, $text, $emoticons, $maxThreads, $threadsArePrivate] = sql_fetch_row(sql_query('
-	SELECT title, description, emoticons, max_threads, threads_are_private
-	FROM ' . $GLOBALS['prefix_lms'] . "_forum
-	WHERE idForum = '" . (int)$_GET['idForum'] . "'"));
+    $idForum = sanitizeInt($_GET['idForum'] ?? 0);
+    [$title, $text, $emoticons, $maxThreads, $threadsArePrivate] = sql_fetch_row(
+        sql_query("
+        SELECT title, description, emoticons, max_threads, threads_are_private
+        FROM {$GLOBALS['prefix_lms']}_forum
+        WHERE idForum = $idForum
+    ")
+    );
+
     $text = stripslashes($text);
     $onchange = "onchange=\"if(document.images) document.images['forum_icon'].src='" . getPathImage() . 'emoticons/' . "'+this.options[this.selectedIndex].value;\"";
 
@@ -691,6 +696,8 @@ function upforum()
         Util::jump_to('index.php?modname=public_forum&op=forum');
     }
 
+    $idForum = sanitizeInt($_POST['idForum']);
+    $idCourse = sanitizeInt($idCourse);
     $ins_query = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forum
 	SET title = '" . $title . "',
@@ -698,7 +705,7 @@ function upforum()
 		emoticons = '" . $emoticons . "',
 		max_threads = " . $maxThreads . ',
 		threads_are_private = ' . $allThreadsPrivate . "
-	WHERE idForum = '" . (int) $_POST['idForum'] . "'AND idCourse = '" . (int) $idCourse . "'";
+	WHERE idForum = $idForum AND idCourse = $idCourse";
     if (!sql_query($ins_query)) {
         Util::jump_to('index.php?modname=forum&op=forum&result=err');
     }
@@ -719,32 +726,35 @@ function moveforum($idForum, $direction)
     checkPerm('mod');
     $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
 
+    $idForum = sanitizeInt($idForum);
+    $idCourse = sanitizeInt($idCourse);
+
     [$seq] = sql_fetch_row(sql_query('
 	SELECT sequence
 	FROM ' . $GLOBALS['prefix_lms'] . "_forum
-	WHERE idForum = '" . (int)$idForum . "'"));
+	WHERE idForum = $idForum "));
 
     if ($direction == 'up') {
         //move up
         sql_query('
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_forum
 		SET sequence = '$seq'
-		WHERE idCourse = '" . (int) $idCourse . "' AND sequence = '" . ($seq - 1) . "'");
+		WHERE idCourse = $idCourse AND sequence = '" . ($seq - 1) . "'");
         sql_query('
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_forum
 		SET sequence = sequence - 1
-		WHERE idCourse = '" . $idCourse . "' AND idForum = '" . (int) $idForum . "'");
+		WHERE idCourse = $idCourse AND idForum = $idForum ");
     }
     if ($direction == 'down') {
         //move down
         sql_query('
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_forum
 		SET sequence = '$seq'
-		WHERE idCourse = '" . (int) $idCourse . "' AND sequence = '" . ($seq + 1) . "'");
+		WHERE idCourse = $idCourse AND sequence = '" . ($seq + 1) . "'");
         sql_query('
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_forum
 		SET sequence = sequence + 1
-		WHERE idCourse = '" . $idCourse . "' AND idForum = '" . (int) $idForum . "'");
+		WHERE idCourse = $idCourse AND idForum = $idForum");
     }
     Util::jump_to('index.php?modname=forum&op=forum');
 }
@@ -753,9 +763,11 @@ function changestatus()
 {
     checkPerm('mod');
     $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $idCourse = sanitizeInt($idCourse);
+    $idForum = sanitizeInt($_POST['idForum'] ?? null);
     [$lock] = sql_fetch_row(sql_query("
 	SELECT locked FROM %lms_forum
-	WHERE idForum = '" . (int)$_GET['idForum'] . "'"));
+	WHERE idForum = $idForum"));
 
     if ($lock == 1) {
         $new_status = 0;
@@ -766,8 +778,8 @@ function changestatus()
     sql_query('
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forum
 	SET locked = '$new_status'
-	WHERE idCourse = '" . $idCourse . "' AND idForum = '" . (int) $_GET['idForum'] . "'");
-    Util::jump_to('index.php?modname=forum&op=thread&idForum=' . (int) $_GET['idForum']);
+	WHERE idCourse = $idCourse AND idForum = $idForum");
+    Util::jump_to("index.php?modname=forum&op=thread&idForum=$idForum");
 }
 
 //---------------------------------------------------------------------------//
@@ -783,7 +795,7 @@ function delforum()
     [$title, $text, $seq] = sql_fetch_row(sql_query('
 	SELECT title, description, sequence
 	FROM ' . $GLOBALS['prefix_lms'] . "_forum
-	WHERE idForum = '" . $id_forum . "'"));
+	WHERE idForum = $id_forum "));
 
     if (isset($_POST['undo'])) {
         Util::jump_to('index.php?modname=forum&op=forum');
@@ -792,7 +804,7 @@ function delforum()
         $re_thread = sql_query('
 		SELECT idThread
 		FROM ' . $GLOBALS['prefix_lms'] . "_forumthread
-		WHERE idForum = '" . (int) $_GET['idForum'] . "'");
+		WHERE idForum = $id_forum");
         while (list($idT) = sql_fetch_row($re_thread)) {
             if (!sql_query('
 			DELETE FROM ' . $GLOBALS['prefix_lms'] . "_forummessage
@@ -1583,7 +1595,7 @@ function insthread()
 	VALUES (
 		'" . $id_forum . "',
 		" . $idEdition . ",
-		'" . $_POST['title'] . "',
+		'" . sanitizeData($_POST['title']) . "',
 		'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		 0,
 		 0,
@@ -2514,10 +2526,11 @@ function moderatemessage()
         exit("You can't access");
     }
 
+    $idMessage = sanitizeInt($_GET['idMessage']);
     [$id_thread, $lock] = sql_fetch_row(sql_query('
 	SELECT idThread, locked
 	FROM ' . $GLOBALS['prefix_lms'] . "_forummessage
-	WHERE idMessage = '" . (int)$_GET['idMessage'] . "'"));
+	WHERE idMessage = $idMessage"));
 
     if ($lock == 1) {
         $new_status = 0;
@@ -2528,7 +2541,7 @@ function moderatemessage()
     sql_query('
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forummessage
 	SET locked = '$new_status'
-	WHERE idMessage = '" . (int) $_GET['idMessage'] . "'");
+	WHERE idMessage = $idMessage");
 
     Util::jump_to('index.php?modname=forum&op=message&idThread=' . $id_thread . '&ini=' . $_GET['ini']);
 }
@@ -4375,10 +4388,10 @@ function forumDispatch($op)
             upforum();
             break;
         case 'downforum':
-            moveforum($_GET['idForum'], 'down');
+            moveforum(sanitizeInt($_GET['idForum']), 'down');
             break;
         case 'moveupforum':
-            moveforum($_GET['idForum'], 'up');
+            moveforum(sanitizeInt($_GET['idForum']), 'up');
             break;
         case 'modstatus':
             changestatus();
@@ -4469,11 +4482,11 @@ function forumDispatch($op)
             checkPerm('view');
             require_once _base_ . '/lib/lib.download.php';
 
-            //find file
+            $id = sanitizeInt($_GET['id']);
             [$title, $attach] = sql_fetch_row(sql_query('
 			SELECT title, attach
 			FROM ' . $GLOBALS['prefix_lms'] . "_forummessage
-			WHERE idMessage='" . (int)$_GET['id'] . "'"));
+			WHERE idMessage=$id"));
             if (!$attach) {
                 $GLOBALS['page']->add(getErrorUi('Sorry, such file does not exist!'), 'content');
 

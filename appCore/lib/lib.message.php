@@ -272,6 +272,7 @@ class MessageModule implements Accessible
         $all_value = $all_value + $all_courses;
         $acl_man = \FormaLms\lib\Forma::getAclManager();
 
+
         $_filter_inbox = FormaLms\lib\Get::req('msg_course_filter_inbox', DOTY_INT, 0);
 
         $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
@@ -298,7 +299,7 @@ class MessageModule implements Accessible
                                         ' onchange="form.submit();"',
                                         '',//' '.Form::getButton( 'refresh_msg_filter', 'refresh_msg_filter', Lang::t('_REFRESH'), 'button_nowh' ),
                                         '')
-                . Form::getHidden('msg_course_filter_outbox', 'msg_course_filter_outbox', $_filter_outbox)
+                . Form::getHidden('msg_course_filter_inbox', 'msg_course_filter_inbox', $_filter_inbox)
                 . Form::getBreakRow();
         } else {
             $form_filter_inbox = Form::getHidden('msg_course_filter_inbox', 'msg_course_filter_inbox', 0);
@@ -1229,11 +1230,11 @@ class MessageModule implements Accessible
 				INSERT INTO %adm_message
 				( idCourse, sender, posted, title, textof, attach, priority ) VALUES
 				(
-					'" . $_POST['msg_course_filter'] . "',
+					'" . sanitizeData($_POST['msg_course_filter']) . "',
 					'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 					'" . date('Y-m-d H:i:s') . "',
-					'" . $_POST['message']['subject'] . "',
-					'" . $_POST['message_textof'] . "',
+					'" . sanitizeData($_POST['message']['subject']) . "',
+					'" . sanitizeData($_POST['message_textof']) . "',
 					'" . sanitizeData($attach) . "',
 					'" . $_POST['message']['priority'] . "'
 				)";
@@ -1283,7 +1284,7 @@ class MessageModule implements Accessible
                             $course_name = $GLOBALS['course_descriptor']->getValue('name');
                             $is_course = true;
                         } elseif ($_POST['msg_course_filter'] != 0 && is_numeric($_POST['msg_course_filter'])) {
-                            $idCourse = $_POST['msg_course_filter'];
+                            $idCourse = sanitizeData($_POST['msg_course_filter']);
 
                             $query_course = 'SELECT name FROM %lms_course WHERE idCourse = ' . $idCourse;
 
@@ -1543,12 +1544,13 @@ class MessageModule implements Accessible
 
         $from = importVar('out');
 
+        $idMessage = sanitizeInt($_GET['id_message']);
         if (isset($_GET['confirm'])) {
             $re = true;
             $del_query = "
 			UPDATE %adm_message_user
 			SET deleted = '" . _OPERATION_SUCCESSFUL . "'
-			WHERE idUser='" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND idMessage = '" . (int) $_GET['id_message'] . "'";
+			WHERE idUser='" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND idMessage = $idMessage";
             if (!sql_query($del_query)) {
                 if ($from === 'out') {
                     Util::jump_to('index.php?r=message/show&active_tab=outbox&result=err');
@@ -1565,7 +1567,7 @@ class MessageModule implements Accessible
                 list($attach) = $this->db->fetch_row(sql_query("
 				SELECT attach
 				FROM %adm_message
-				WHERE idMessage = '" . $_GET['id_message'] . "'"));
+				WHERE idMessage = $idMessage"));
                 if ($attach != '') {
                     if (!deleteAttach($attach)) {
                         if ($from === 'out') {
@@ -1577,7 +1579,7 @@ class MessageModule implements Accessible
                 }
                 if (!sql_query("
 				DELETE FROM %adm_message_user
-				WHERE idMessage = '" . $_GET['id_message'] . "'")) {
+				WHERE idMessage = $idMessage")) {
                     if ($from === 'out') {
                         Util::jump_to('index.php?r=message/show&active_tab=outbox&result=err');
                     }
@@ -1586,7 +1588,7 @@ class MessageModule implements Accessible
                 }
                 if (!sql_query("
 				DELETE FROM %adm_message
-				WHERE idMessage = '" . $_GET['   '] . "'")) {
+				WHERE idMessage = $idMessage")) {
                     if ($from === 'out') {
                         Util::jump_to('index.php?r=message/show&active_tab=outbox&result=err');
                     }
@@ -1611,7 +1613,7 @@ class MessageModule implements Accessible
             list($title) = $this->db->fetch_row(sql_query("
 			SELECT title
 			FROM %adm_message
-			WHERE idMessage = '" . $_GET['id_message'] . "'"));
+			WHERE idMessage = $idMessage"));
 
             $page_title = [
                 'index.php?r=message/show'.($from == 'out' ? '&active_tab=outbox' : '') => Lang::t('_MESSAGES'),
@@ -1656,11 +1658,14 @@ class MessageModule implements Accessible
         $acl_man = \FormaLms\lib\Forma::getAclManager();
         $from = importVar('out');
 
+        $idMessage = sanitizeInt($_GET['id_message']);
+        $idUser = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+
         // check the viewer rights
         $re_viewer = sql_query("
 		SELECT *
 		FROM %adm_message_user
-		WHERE idMessage = '" . $_GET['id_message'] . "' AND idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' ");
+		WHERE idMessage = $idMessage AND idUser = $idUser ");
         if (!$this->db->num_rows($re_viewer)) {
             self::message();
 
@@ -1668,7 +1673,7 @@ class MessageModule implements Accessible
         }
 
         $params = [
-            'id_message' => $_GET['id_message']
+            'id_message' => $idMessage
         ];
         $query_read = getQUery('MessageModule','readmessage',$params);
         $re_user = sql_query($query_read);
@@ -1676,7 +1681,7 @@ class MessageModule implements Accessible
         list($sender, $posted, $title, $textof, $attach, $priority) = $this->db->fetch_row(sql_query("
 		SELECT sender, posted, title, textof, attach, priority
 		FROM %adm_message
-		WHERE idMessage = '" . $_GET['id_message'] . "'"));
+		WHERE idMessage = $idMessage"));
 
         $sender_info = $acl_man->getUser($sender, false);
 
@@ -1693,8 +1698,8 @@ class MessageModule implements Accessible
         ];
 
         $download_url = $this->mvc_urls
-            ? 'index.php?r=message/download&id_message=' . $_GET['id_message']
-            : $um->getUrl('op=download&id_message=' . $_GET['id_message']);
+            ? 'index.php?r=message/download&id_message=' . $idMessage
+            : $um->getUrl('op=download&id_message=' . $idMessage);
 
         $output = '';
         $output .=
@@ -1717,8 +1722,8 @@ class MessageModule implements Accessible
         $sender_arr[$sender_info[ACL_INFO_IDST]] = $sender_info[ACL_INFO_IDST];
         if ($sender == \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) {
             $reply_url = $this->mvc_urls
-                    ? 'index.php?r=message/add&id_forward=' . $_GET['id_message'] . ''
-                    : $um->getUrl('op=addmessage&id_forward=' . $_GET['id_message'] . '');
+                    ? "index.php?r=message/add&id_forward=$idMessage"
+                    : $um->getUrl("op=addmessage&id_forward=$idMessage");
             $output .= '<p class="message_reply"><a href="' . $reply_url . '">' . Lang::t('_NEXT') . '</a></p>';
         } else {
             $reply_url = $this->mvc_urls
@@ -1738,11 +1743,12 @@ class MessageModule implements Accessible
         require_once _base_ . '/lib/lib.download.php';
 
         //find selected file
+        $idMessage = sanitizeInt($_GET['id_message']);
 
         list($filename) = $this->db->fetch_row(sql_query("
 		SELECT attach
 		FROM %adm_message
-		WHERE idMessage = '" . $_GET['id_message'] . "'"));
+		WHERE idMessage = $idMessage"));
 
         if (!$filename) {
             $output = getErrorUi('Sorry, such file does not exist!');

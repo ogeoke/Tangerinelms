@@ -5,11 +5,8 @@
   var jqversion = location.search.match(/[?&]jquery=(.*?)(?=&|$)/);
   // If a version was specified, use that version from code.jquery.com.
   if (jqversion) {
-    if (/^[0-9.]+$/.test(jqversion[1])) {
-      path = 'http://code.jquery.com/jquery-' + jqversion[1] + '.js';
-    }
+    path = 'http://code.jquery.com/jquery-' + jqversion[1] + '.js';
   }
-  var script = document.createElement('script');
-  script.src = path;
-  document.head.appendChild(script);
+  // This is the only time I'll ever use document.write, I promise!
+  document.write('<script src="' + path + '"></script>');
 }());

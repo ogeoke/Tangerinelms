@@ -322,7 +322,7 @@ $(document).ready(function () {
         hideLoadingModal();
         break;
       case "showLoadingModal":
-        showLoadingModal(String(data.content));
+        showLoadingModal(data.content);
         break;
       default:
         break;

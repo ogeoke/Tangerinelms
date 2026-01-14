@@ -596,7 +596,7 @@ if(!YAHOO.widget.Logger) {
                 oEntry.source + ": ";
 
             if (window.console) {
-                console.log('%s', output, oEntry.msg);
+                console.log(output, oEntry.msg);
             } else {
                 opera.postError(output + oEntry.msg);
             }

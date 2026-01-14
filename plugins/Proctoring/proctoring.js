@@ -97,6 +97,10 @@ function stopTestandEndRecording() {
 }
 
 window.addEventListener("message", function (event) {
+  if (event.origin !== window.location.origin) {
+    console.warn("Rejected postMessage from unauthorized origin:", event.origin);
+    return;
+  }
   const { functionName, data, data2 } = event.data;
   var proctoringLoader = document.getElementById("proctoring_loading-overlay");
   if (functionName === "markLastChunkInDb") {
@@ -271,7 +275,7 @@ function handleErrors(error, isStreamError) {
     Swal.fire({
       icon: "error",
       title: title,
-      html: message,
+      text: message,
       showCancelButton: true,
       allowOutsideClick: false,
       cancelButtonText: "Exit",
@@ -320,7 +324,7 @@ function showError(error, title = "Error") {
     Swal.fire({
       icon: "error",
       title: title,
-      html: error,
+      text: error,
       showCancelButton: false,
       allowOutsideClick: false,
       confirmButtonText: "OK",

@@ -2339,12 +2339,14 @@ class CoursereportLmsController extends LmsController
                 $_POST['titolo'] = $lang->def('_NOTITLE');
             }
             //MODIFICHE NUOVISSIMISSIME
-            $id_source = isset($_POST['id_source']) ? (int) $_POST['id_source'] : 0;
+            $id_source = isset($_POST['id_source']) ? (int)$_POST['id_source'] : 0;
 
-            $query_report = '
+            $query_report = "
             SELECT *
             FROM %lms_scorm_items
-            WHERE idscorm_item = ' . $id_source;
+            WHERE idscorm_item = {$id_source}
+            ";
+
 
             //echo $query_report;
             $risultato = sql_query($query_report);

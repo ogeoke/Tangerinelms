@@ -411,6 +411,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $user_status = 0;
         if (isset($_POST['user_status'])) {
             foreach ($_POST['user_status'] as $status => $v) {
+                $status = (int) $status;
                 $user_status |= (1 << $status);
             }
         }
@@ -423,23 +424,36 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 $show_level |= (1 << $lv);
             }
         }
+        $course_code  = sanitizeData($_POST['course_code']);
+        $course_name  = sanitizeData($_POST['course_name']);
+        $course_descr = sanitizeData($_POST['course_descr']);
+        $lang_code    = sanitizeData($array_lang[$_POST['course_lang']]);
+        $status        = (int) $_POST['course_status'];
+        $mediumTime    = (int) $_POST['course_medium_time'];
+        $course_em     = (int) $_POST['course_em'];
+        $difficult     = sanitizeData($_POST['course_difficult']);
+        $show_rules    = (int) $_POST['course_show_rules'];
+        $idCourse      = (int) $session->get('idCourse');
+
+
         $query_course = '
-	UPDATE ' . $GLOBALS['prefix_lms'] . "_course
-	SET code = '" . $_POST['course_code'] . "',
-		name = '" . $_POST['course_name'] . "',
-		description = '" . $_POST['course_descr'] . "',
-		lang_code = '" . $array_lang[$_POST['course_lang']] . "',
-		status = '" . (int) $_POST['course_status'] . "',
-		level_show_user = '" . $show_level . "',
-		mediumTime = '" . $_POST['course_medium_time'] . "',
-		permCloseLO = '" . $_POST['course_em'] . "',
-		userStatusOp = '" . $user_status . "',
-		difficult = '" . $_POST['course_difficult'] . "',
-		show_progress = '" . (isset($_POST['course_progress']) ? 1 : 0) . "',
-		show_time = '" . (isset($_POST['course_time']) ? 1 : 0) . "',
-		show_extra_info = '" . (isset($_POST['course_advanced']) ? 1 : 0) . "',
-		show_rules = '" . (int) $_POST['course_show_rules'] . "'
-	WHERE idCourse = '" . $session->get('idCourse') . "'";
+        UPDATE ' . $GLOBALS['prefix_lms'] . "_course
+        SET 
+            code = '$course_code',
+            name = '$course_name',
+            description = '$course_descr',
+            lang_code = '$lang_code',
+            status = $status,
+            level_show_user = $show_level,
+            mediumTime = $mediumTime,
+            permCloseLO = $course_em,
+            userStatusOp = $user_status,
+            difficult = '$difficult',
+            show_progress = " . (isset($_POST['course_progress']) ? 1 : 0) . ",
+            show_time = " . (isset($_POST['course_time']) ? 1 : 0) . ",
+            show_extra_info = " . (isset($_POST['course_advanced']) ? 1 : 0) . ",
+            show_rules = $show_rules
+        WHERE idCourse = $idCourse";
         if (!sql_query($query_course)) {
             $re = false;
         }
@@ -480,11 +494,16 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         require_once _base_ . '/lib/lib.download.php';
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-        //find selected file
-        list($filename) = sql_fetch_row(sql_query('
-	SELECT path
-	FROM ' . $GLOBALS['prefix_lms'] . "_course_file
-	WHERE id_course='" . $session->get('idCourse') . "' AND id_file = '" . (int) $_GET['id'] . "'"));
+
+        $idCourse = (int) $session->get('idCourse');
+        $idFile   = (int) ($_GET['id'] ?? 0);
+
+        list($filename) = sql_fetch_row(sql_query("
+            SELECT path
+            FROM {$GLOBALS['prefix_lms']}_course_file
+            WHERE id_course = $idCourse
+            AND id_file   = $idFile
+        "));
         if (!$filename) {
             $GLOBALS['page']->add(getErrorUi('Sorry, such file does not exist!'), 'content');
 
@@ -563,14 +582,15 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             }
         }
 
-        $insert_query = '
-        INSERT INTO ' . $GLOBALS['prefix_lms'] . "_course_file
-        (id_course, title, path)
-        VALUES
-        ('" . (int) $session->get('idCourse') . "',
-        '" . $_POST['title'] . "',
-        '$savefile')";
+        $idCourse = (int) $session->get('idCourse');
+        $title    = sanitizeData($_POST['title']);
 
+        $insert_query = "
+            INSERT INTO {$GLOBALS['prefix_lms']}_course_file
+            (id_course, title, path)
+            VALUES
+            ($idCourse, '$title', '$savefile')
+        ";
 
         if (!sql_query($insert_query)) {
             sl_unlink(_PATH_COURSE . $savefile);
@@ -627,13 +647,19 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         if ($_POST['title'] == '') {
             $_POST['title'] = $lang->def('_NOTITLE');
         }
+        $title = sanitizeData($_POST['title']);
 
         $savefile = '';
         if ($_FILES['attach']['name'] != '') {
-            list($old_file) = sql_fetch_row(sql_query('
-		SELECT path
-		FROM ' . $GLOBALS['prefix_lms'] . "_course_file
-		WHERE id_course='" . $session->get('idCourse') . "' AND id_file='" . (int) $_POST['id_file'] . "'"));
+            $idCourse = (int) $session->get('idCourse');
+            $idFile   = (int) ($_POST['id_file'] ?? 0);
+
+            list($old_file) = sql_fetch_row(sql_query("
+                SELECT path
+                FROM {$GLOBALS['prefix_lms']}_course_file
+                WHERE id_course = $idCourse
+                  AND id_file   = $idFile
+            "));
 
             $GLOBALS['course_descriptor']->subFileToUsedSpace(_files_ . _PATH_COURSE . $old_file);
 
@@ -662,12 +688,12 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             }
         }
 
-        $insertQuery = "UPDATE %lms_course_file SET id_course = '" . (int) $session->get('idCourse') . "',
-		title = '" . $_POST['title'] . "'";
+        $insertQuery = "UPDATE %lms_course_file SET id_course = $idCourse, title = '$title'";
+
         if ($savefile != '') {
             $insertQuery .= ", path = '" . $savefile . "'";
         }
-        $insertQuery .= " WHERE id_file = '" . (int) $_POST['id_file'] . "'";
+        $insertQuery .= " WHERE id_file = $idFile";
 
         if (!sql_query($insertQuery)) {
             $GLOBALS['page']->add(getErrorUi($lang->def('_OPERATION_FAILURE')));
@@ -686,11 +712,16 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
         require_once _base_ . '/lib/lib.upload.php';
 
+        $idCourse = (int) $session->get('idCourse');
+        $idFile   = (int) ($_POST['id_file'] ?? 0);
+
         if (isset($_GET['confirm']) && ($_GET['confirm'] == '1')) {
-            list($old_file) = sql_fetch_row(sql_query('
-		SELECT path
-		FROM ' . $GLOBALS['prefix_lms'] . "_course_file
-		WHERE id_course='" . $session->get('idCourse') . "' AND id_file='" . (int) $_GET['id_file'] . "'"));
+            list($old_file) = sql_fetch_row(sql_query("
+                SELECT path
+                FROM {$GLOBALS['prefix_lms']}_course_file
+                WHERE id_course = $idCourse
+                  AND id_file   = $idFile
+            "));
 
             $size = FormaLms\lib\Get::file_size(_files_ . _PATH_COURSE . $old_file);
             if (!sl_unlink(_PATH_COURSE . $old_file)) {
@@ -700,9 +731,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             }
             $GLOBALS['course_descriptor']->subFileToUsedSpace(false, $size);
 
-            if (!sql_query('
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_course_file
-		WHERE id_course = '" . (int) $session->get('idCourse') . "' AND id_file = '" . (int) $_GET['id_file'] . "'")) {
+            if (!sql_query("
+                DELETE FROM {$GLOBALS['prefix_lms']}_course_file
+                WHERE id_course = $idCourse AND id_file = $idFile")
+            ) {
                 $GLOBALS['page']->add(getErrorUi($lang->def('_OPERATION_FAILURE')));
 
                 return;
@@ -710,10 +742,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
             Util::jump_to('index.php?r=lms/course/infocourse');
         } else {
-            list($title, $file) = sql_fetch_row(sql_query('
-		SELECT title, path
-		FROM ' . $GLOBALS['prefix_lms'] . "_course_file
-		WHERE id_course = '" . (int) $session->get('idCourse') . "' AND id_file = '" . (int) $_GET['id_file'] . "'"));
+            list($title, $file) = sql_fetch_row(sql_query("
+                SELECT title, path
+                FROM {$GLOBALS['prefix_lms']}_course_file
+                WHERE id_course = $idCourse AND id_file = $idFile")
+                );
 
             //request erase confirm
             $GLOBALS['page']->add(

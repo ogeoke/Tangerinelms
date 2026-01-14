@@ -180,7 +180,7 @@ class CodeManager
                     . ' FROM ' . $this->_getCodeTable()
                     . " WHERE idCodeGroup = '" . $id_code_group . "'"
                     . ((isset($_POST['filter']) && $_POST['code_filter'] !== ''
-                        ? " AND code LIKE '%" . $_POST['code_filter'] . "%'"
+                        ? " AND code LIKE '%" . sanitizeData($_POST['code_filter']) . "%'"
                         : ''));
 
         [$res] = sql_fetch_row(sql_query($query));
@@ -194,7 +194,7 @@ class CodeManager
                     . ' FROM ' . $this->_getCodeTable()
                     . " WHERE idCodeGroup = '" . $id_code_group . "'"
                     . ((isset($_POST['filter']) && $_POST['code_filter'] !== ''
-                        ? " AND code LIKE '%" . $_POST['code_filter'] . "%'"
+                        ? " AND code LIKE '%" . sanitizeData($_POST['code_filter']) . "%'"
                         : ''))
                     . ($apply_limit ? ' LIMIT ' . $ini . ', 20' : '');
 

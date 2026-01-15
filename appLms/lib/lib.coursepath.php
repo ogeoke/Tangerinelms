@@ -122,9 +122,9 @@ class Selector_CoursePath
 
         $lang = FormaLanguage::createInstance('coursepath', 'lms');
         $output = '';
-
+        $coursepath_filter_name = sanitizeData($_POST['coursepath_filter_name']);
         // Filter
-        $this->filter['coursepath_name'] = (isset($_POST['coursepath_filter_name']) ? $_POST['coursepath_filter_name'] : '');
+        $this->filter['coursepath_name'] = (isset($_POST['coursepath_filter_name']) ? $coursepath_filter_name : '');
         if ($this->show_filter === true) {
             /*
                 $form = new Form();

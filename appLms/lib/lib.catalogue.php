@@ -117,9 +117,9 @@ class Selector_Catalogue
     {
         require_once _base_ . '/lib/lib.table.php';
         require_once _base_ . '/lib/lib.form.php';
-
+        $cat_filter_name = sanitizeData($_POST['cat_filter_name']);
         // Filter
-        $this->filter['catalogue_name'] = (isset($_POST['cat_filter_name']) ? $_POST['cat_filter_name'] : '');
+        $this->filter['catalogue_name'] = (isset($_POST['cat_filter_name']) ? $cat_filter_name : '');
         if ($this->show_filter === true) {
             $form = new Form();
             /*$GLOBALS['page']->add(

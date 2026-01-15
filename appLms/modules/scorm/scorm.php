@@ -456,7 +456,7 @@ function updateitem(){
 
     $idCourse = $session->get('idCourse');
     $back_url = urldecode($_POST['back_url']);
-    $idscorm_package = $_POST['idscorm_package'];
+    $idscorm_package = (int) $_POST['idscorm_package'];
 
     // there is a file?
     if ($_FILES['attach']['name'] == '') {

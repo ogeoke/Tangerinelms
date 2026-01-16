@@ -262,8 +262,8 @@ function addprj_now()
     $out->add('<div class="std_block">');
 
     $err = '';
-    $ptitle = $_POST['ptitle'];
-    $pgroup = $_POST['pgroup'];
+    $ptitle = sanitizeData($_POST['ptitle']);
+    $pgroup = sanitizeData($_POST['pgroup']);
     $psfiles = (isset($_POST['psfiles']) ? $_POST['psfiles'] : 0);
     $pstasks = (isset($_POST['pstasks']) ? $_POST['pstasks'] : 0);
     $psnews = (isset($_POST['psnews']) ? $_POST['psnews'] : 0);
@@ -375,9 +375,11 @@ function show_task($id, $row, $modimg)
     $out->add(renderProgress($progtot, 0, 100, false));
     $out->add("</td><td class=\"align_right\">$progtot%</td>\n");
 
+    $userIdst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+
     $readlink = $modlink = '';
     $dellink = '';
-    if ((is_owner(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id)) || (is_admin(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id))) {
+    if ((is_owner($userIdst, $id)) || (is_admin($userIdst, $id))) {
         $modlink = '<a href="index.php?modname=project&amp;op=editprogtot&amp;id=' . $id . '"><img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . '" /></a>';
         $dellink = '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . '" />';
     }
@@ -399,7 +401,7 @@ function show_task($id, $row, $modimg)
             $out->add('</td><td class="align_right">' . $data['tprog'] . "%</td>\n");
             $readlink = $modlink = '';
             $dellink = '';
-            if ((is_owner(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id)) || (is_admin(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id))) {
+            if ((is_owner($userIdst, $id)) || (is_admin($userIdst, $id))) {
                 $modlink = "<a href=\"index.php?modname=project&amp;op=prjedititem&amp;type=task&amp;id=$id&amp;itemid=" . $data['id'] . '"><img src="' . getPathImage() . 'standard/edit.png" alt="" /></a>';
                 $dellink = "<a href=\"index.php?modname=project&amp;op=prjdelitem&amp;type=task&amp;id=$id&amp;itemid=" . $data['id'] . '"><img src="' . getPathImage() . 'standard/delete.png" alt="" /></a>';
             }
@@ -411,7 +413,7 @@ function show_task($id, $row, $modimg)
     }
     $out->add('</table>'
             . '</div>');
-    if ((is_owner(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id)) || (is_admin(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id))) {
+    if ((is_owner($userIdst, $id)) || (is_admin($userIdst, $id))) {
         $out->add('<div class="actions">'
             . '<a href="index.php?modname=project&amp;op=prjadditem&amp;type=task&amp;id=' . $id . '">'
             . '<img src="' . getPathImage() . 'standard/add.png" alt="' . $lang->def('_NEW') . '" /> ' . $lang->def('_NEW') . '</a>'
@@ -566,7 +568,7 @@ function show_prj()
     require_once _base_ . '/lib/lib.table.php';
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
 
-    $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+    $id = isset($_GET['id']) ? sanitizeInt($_GET['id']) : 0;
     $myprj = user_projects(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
 
     if (!in_array($id, $myprj)) {
@@ -681,12 +683,13 @@ function manprjadmin()
         return 0;
     }
 
+    $userIdst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
     $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-    $myprj = user_projects(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $myprj = user_projects($userIdst);
 
     $view_perm = checkPerm('view', true);
 
-    if (($view_perm) && (in_array($id, $myprj)) && (is_owner(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id))) {
+    if (($view_perm) && (in_array($id, $myprj)) && (is_owner($userIdst, $id))) {
         $aclManager = new FormaACLManager();
         $user_select = new UserSelector();
 
@@ -768,11 +771,12 @@ function edit_news($mode = 'edit')
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
     $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
     $itemid = importVar('itemid');
-    $myprj = user_projects(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $userIdst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+    $myprj = user_projects($userIdst);
 
     $view_perm = checkPerm('view', true);
 
-    if (($view_perm) && (in_array($id, $myprj)) && ((is_owner(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id)) || (is_admin(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id)))) {
+    if (($view_perm) && (in_array($id, $myprj)) && ((is_owner($userIdst, $id)) || (is_admin($userIdst, $id)))) {
         //area title
         $out->add(getTitleArea($lang->def('_PROJECT_MANAGER'), 'project'));
         $out->add('<div class="std_block">');
@@ -786,8 +790,8 @@ function edit_news($mode = 'edit')
 
         if (isset($_POST['applychanges'])) {
             $ndate = Format::dateDb($_POST['ndate'], 'date');
-            $ntitle = $_POST['ntitle'];
-            $ntxt = $_POST['ntxt'];
+            $ntitle = sanitizeData($_POST['ntitle']);
+            $ntxt = sanitizeData($_POST['ntxt']);
 
             if ($mode == 'new') {
                 $query = sql_query('INSERT INTO ' . $GLOBALS['prefix_lms'] . "_prj_news (pid,ntitle,ntxt,ndate) VALUES('$id','$ntitle','$ntxt','$ndate');");
@@ -925,8 +929,8 @@ function edit_todo($mode = 'edit')
         }
 
         if (isset($_POST['applychanges'])) {
-            $ttitle = $_POST['ttitle'];
-            $ttxt = $_POST['ttxt'];
+            $ttitle = sanitizeData($_POST['ttitle']);
+            $ttxt = sanitizeData($_POST['ttxt']);
 
             if ($mode == 'new') {
                 $query = sql_query('INSERT INTO ' . $GLOBALS['prefix_lms'] . "_prj_todo (pid,ttitle,ttxt) VALUES('$id','$ttitle','$ttxt');");
@@ -1046,9 +1050,9 @@ function edit_tasks($mode = 'edit')
         }
 
         if (isset($_POST['applychanges'])) {
-            $tname = $_POST['tname'];
-            $tdesc = $_POST['tdesc'];
-            $tprog = (int) $_POST['tprog'];
+            $tname = sanitizeData($_POST['tname']);
+            $tdesc = sanitizeData($_POST['tdesc']);
+            $tprog = sanitizeInt($_POST['tprog']);
 
             if ($mode == 'new') {
                 $query = sql_query('INSERT INTO ' . $GLOBALS['prefix_lms'] . "_prj_tasks (pid,tname,tprog,tdesc) VALUES('$id','$tname','$tprog','$tdesc');");
@@ -1178,9 +1182,9 @@ function edit_files($mode = 'edit')
         }
 
         if (isset($_POST['applychanges'])) {
-            $ftitle = $_POST['ftitle'];
+            $ftitle = sanitizeData($_POST['ftitle']);
             $fver = $_POST['fver'];
-            $fdesc = $_POST['fdesc'];
+            $fdesc = sanitizeData($_POST['fdesc']);
 
             if ($mode == 'new') {
                 $ok = 1;
@@ -1352,7 +1356,7 @@ function mod_prj()
         if (isset($_POST['applychanges']) && ($_POST['ptitle'] != '')) {
             $err = '';
 
-            $ptitle = (isset($_POST['ptitle']) ? $_POST['ptitle'] : '');
+            $ptitle = (isset($_POST['ptitle']) ? sanitizeData($_POST['ptitle']) : '');
             $pgroup = $_POST['pgroup'];
             $old_pgroup = $_POST['old_pgroup'];
             $psfiles = (isset($_POST['psfiles']) ? $_POST['psfiles'] : 0);
@@ -1731,7 +1735,9 @@ function read_item()
 
         $out->add("<div class=\"descr_prj\">\n");
 
-        $query = sql_query('SELECT * FROM ' . $GLOBALS['prefix_lms'] . $table . " WHERE pid='$id' AND id='" . (int) $_GET['itemid'] . "' LIMIT 1;");
+        $itemId = sanitizeInt($_GET['itemid']);
+
+        $query = sql_query('SELECT * FROM ' . $GLOBALS['prefix_lms'] . $table . " WHERE pid='$id' AND id='" . $itemId . "' LIMIT 1;");
         if (($query) && (sql_num_rows($query) > 0)) {
             $row = sql_fetch_array($query);
             $out->add(nl2br($row[$field]));
@@ -1741,7 +1747,7 @@ function read_item()
 
         if ($_GET['type'] == 'file') {
             $img = '<img src="' . getPathImage() . '/standard/download.png" alt="' . $lang->def('_DOWNLOAD') . '" title="' . $lang->def('_DOWNLOAD') . '" />';
-            $url = 'index.php?modname=project&amp;op=download&amp;type=file&amp;id=' . (int) $_GET['itemid'];
+            $url = 'index.php?modname=project&amp;op=download&amp;type=file&amp;id=' . $itemId;
             $out->add('<a href="' . $url . '">' . $img . ' ' . $lang->def('_DOWNLOAD') . "</a>\n");
         }
 

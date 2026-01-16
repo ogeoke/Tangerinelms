@@ -197,10 +197,10 @@ class Choice_Question extends Question
         if (isset($_REQUEST['less_answer']) && ($num_answer > 1)) {
             --$num_answer;
         }
-        $id_category = (int) $_REQUEST['idCategory'] ;
-        $difficult = (int) $_REQUEST['difficult'] ;
-        $time_assigned = (int) $_REQUEST['time_assigned'];
-        $sequence = (int) $_REQUEST['sequence'];
+        $id_category = sanitizeInt($_REQUEST['idCategory']) ;
+        $difficult = sanitizeInt($_REQUEST['difficult']) ;
+        $time_assigned = sanitizeInt($_REQUEST['time_assigned']);
+        $sequence = sanitizeInt($_REQUEST['sequence']);
         if (isset($_REQUEST['add_question'])) {
             //insert the new question
             $ins_query = '
@@ -355,10 +355,10 @@ class Choice_Question extends Question
         if (isset($_REQUEST['less_answer']) && ($num_answer > 1)) {
             --$num_answer;
         }
-        $id_category = (int) $_REQUEST['idCategory'];
-        $difficult = (int) $_REQUEST['difficult'];
-        $time_assigned = (int) $_REQUEST['time_assigned'];
-        $sequence = (int) $_REQUEST['sequence'];
+        $id_category = sanitizeInt($_REQUEST['idCategory']);
+        $difficult = sanitizeInt($_REQUEST['difficult']);
+        $time_assigned = sanitizeInt($_REQUEST['time_assigned']);
+        $sequence = sanitizeInt($_REQUEST['sequence']);
         if (isset($_REQUEST['add_question'])) {
             //update question
             $ins_query = '
@@ -398,6 +398,8 @@ class Choice_Question extends Question
             }
 
             for ($i = 0; $i < $num_answer; ++$i) {
+                $score_correct = (float) $_REQUEST['score_correct'][$i];
+                $score_incorrect = (float) $_REQUEST['score_incorrect'][$i];
                 //scannig answer
                 if (isset($_REQUEST['answer_id'][$i])) {
                     //must update
@@ -405,14 +407,13 @@ class Choice_Question extends Question
                     if (isset($existent_answer[$idAnswer])) {
                         unset($existent_answer[$idAnswer]);
                     }
-
                     $upd_ans_query = '
 					UPDATE ' . $GLOBALS['prefix_lms'] . "_testquestanswer
 					SET is_correct = '" . ($_REQUEST['is_correct'] == $i ? 1 : 0) . "',
 						answer = '" . $db->real_escape_string($_REQUEST['answer'][$i]) . "',
 						comment = '" . $db->real_escape_string($_REQUEST['comment'][$i]) . "',
-						score_correct = '" . $this->_checkScore($_REQUEST['score_correct'][$i]) . "',
-						score_incorrect = '" . $this->_checkScore($_REQUEST['score_incorrect'][$i]) . "'
+						score_correct = '" . $this->_checkScore($score_correct) . "',
+						score_incorrect = '" . $this->_checkScore($score_incorrect) . "'
 					WHERE idAnswer = '" . $idAnswer . "'";
                     if (!sql_query($upd_ans_query)) {
                         errorCommunication($lang->def('_OPERATION_FAILURE') . getBackUi(Util::str_replace_once('&', '&amp;', $back_test), $lang->def('_BACK')));
@@ -426,8 +427,8 @@ class Choice_Question extends Question
 						'" . ($_REQUEST['is_correct'] == $i ? 1 : 0) . "',
 						'" . $db->real_escape_string($_REQUEST['answer'][$i]) . "',
 						'" . $db->real_escape_string($_REQUEST['comment'][$i]) . "',
-						'" . $this->_checkScore($_REQUEST['score_correct'][$i]) . "',
-						'" . $this->_checkScore($_REQUEST['score_incorrect'][$i]) . "') ";
+						'" . $this->_checkScore($score_correct) . "',
+						'" . $this->_checkScore($score_incorrect) . "') ";
                     if (!sql_query($ins_answer_query)) {
                         errorCommunication($lang->def('_OPERATION_FAILURE') . getBackUi(Util::str_replace_once('&', '&amp;', $back_test), $lang->def('_BACK')));
                     }

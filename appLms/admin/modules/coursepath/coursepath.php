@@ -273,6 +273,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         if (isset($_POST['id_path'])) {
             $coursePathModified = true;
             $oldCoursePathData =getCoursePathInfo($_POST['id_path']);
+            $idPath = sanitizeInt($_POST['id_path']);
             // Update existing
             $query_update = '
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_coursepath
@@ -280,7 +281,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 			path_name = '" . $path_name . "',
 			path_descr = '" . $path_descr . "',
 			subscribe_method = '" . $subscribe_method . "'
-		WHERE id_path = '" . (int) $_POST['id_path'] . "'";
+		WHERE id_path = '" . $idPath . "'";
             $re = sql_query($query_update);
         } else {
             // Create new

@@ -2913,13 +2913,13 @@ function insmessage()
 
     $textOf = sql_encodeStringForDB($_POST['textof']);
     $idUser = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
-
+    $title = sanitizeData($_POST['title']);
     $ins_mess_query = '
 	INSERT INTO ' . $GLOBALS['prefix_lms'] . "_forummessage
 	( idThread, idCourse, title, textof, author, posted, answer_tree, attach ) VALUES
 	( 	'" . $id_thread . "',
 		'" . (int) $idCourse . "',
-		'" . $_POST['title'] . "',
+		'" . $title . "',
 		" . $textOf . ",
 		'" . $idUser . "',
 		'" . $now . "',

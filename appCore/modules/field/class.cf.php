@@ -468,13 +468,19 @@ class Field_Cf extends Field
             return false;
         }
         // check unique
+        $userEntry = sanitizeData(trim($_POST['field_' . self::getFieldType()][$this->id_common]));
+
+        $id_user = (int)$id_user;
+
         $re_entry = sql_query('
-		SELECT id_user
-		FROM ' . $this->_getUserEntryTable() . "
-		WHERE user_entry = '" . trim($_POST['field_' . self::getFieldType()][$this->id_common]) . "' AND
-			id_common = '" . (int) $this->id_common . "' AND
-			id_common_son = '0'
-			AND id_user != '" . $id_user . "'");
+            SELECT id_user
+            FROM ' . $this->_getUserEntryTable() . "
+            WHERE user_entry = '" . $userEntry . "' AND
+                id_common = '" . (int)$this->id_common . "' AND
+                id_common_son = '0'
+                AND id_user != '" . $id_user . "'
+        ");
+
         if (sql_num_rows($re_entry)) {
             return $this->returnError(Lang::t('_CF_DUPLICATED', 'field'));
         }
@@ -506,13 +512,15 @@ class Field_Cf extends Field
 			id_common = '" . (int) $this->id_common . "' AND
 			id_common_son = '0'");
         $some_entry = sql_num_rows($re_entry);
+
+        $userEntry = sanitizeData($_POST['field_' . self::getFieldType()][$this->id_common]);
         if ($some_entry) {
             if ($no_overwrite) {
                 return true;
             }
             if (!sql_query('
 			UPDATE ' . $this->_getUserEntryTable() . "
-			SET user_entry = '" . $_POST['field_' . self::getFieldType()][$this->id_common] . "'
+			SET user_entry = '$userEntry'
 			WHERE id_user = '" . $id_user . "' AND
 			id_common = '" . (int) $this->id_common . "' AND
 			id_common_son = '0'")) {
@@ -525,7 +533,7 @@ class Field_Cf extends Field
 			(	'" . $id_user . "',
 				'" . (int) $this->id_common . "',
 				'0',
-				'" . $_POST['field_' . self::getFieldType()][$this->id_common] . "')")) {
+				'$userEntry')")) {
                 return false;
             }
         }

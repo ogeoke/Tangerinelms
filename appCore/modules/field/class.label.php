@@ -52,34 +52,15 @@ class Field_Textlabel extends Field
             $show_on = '';
             if (isset($_POST['show_on_platform'])) {
                 foreach ($_POST['show_on_platform']  as $code) {
-                    $show_on .= $code . ',';
+                    $show_on .= sanitizeData($code) . ',';
                 }
             }
-            //control if all is ok
-            /*if(!isset($_POST['new_textlabel']['$mand_lang'])) {
-                    $out->add(
-                            getErrorUi($lang->def('_ERR_MUST_DEF_MANADATORY_TRANSLATION'))
-                            .getBackUi($this->getUrl().'&amp;type_field='
-                                    .self::getFieldType().'&amp;back='.$back_coded, $std_lang->def('_BACK')),
-                            'content'
-                    );
-                    return;
-            }
-            if($_POST['new_textlabel'][$mand_lang] == $lang->def('_FIELD_NAME') || trim($_POST['new_textfield'][$mand_lang]) == '') {
-                    $out->add(
-                            getErrorUi($lang->def('_ERR_MUST_DEF_MANADATORY_TRANSLATION'))
-                            .getBackUi($this->getUrl().'&amp;type_field='
-                                    .self::getFieldType().'&amp;back='.$back_coded, $std_lang->def('_BACK')),
-                            'content'
-                    );
-                    return;
-            }*/
 
             // Insert mandatory field
             if (!sql_query('
                     INSERT INTO ' . $this->_getMainTable() . "
                     (type_field, lang_code, translation, show_on_platform, use_multilang) VALUES
-                    ('" . self::getFieldType() . "', '" . $mand_lang . "', '" . $_POST['new_textlabel'][$mand_lang] . "', '" . $show_on . "', '" . $use_multilang . "') ")) {
+                    ('" . self::getFieldType() . "', '" . $mand_lang . "', '" . sanitizeData($_POST['new_textlabel'][$mand_lang]) . "', '" . $show_on . "', '" . $use_multilang . "') ")) {
                 Util::jump_to($back . '&result=fail');
             }
             list($id_common) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
@@ -167,25 +148,6 @@ class Field_Textlabel extends Field
             //insert mandatory translation
             $mand_lang = Lang::get();
 
-            //control if all is ok
-            /*if(!isset($_POST['new_textlabel'][$mand_lang])) {
-                    $out->add(
-                            getErrorUi($lang->def('_ERR_MUST_DEF_MANADATORY_TRANSLATION'))
-                            .getBackUi($this->getUrl().'&amp;type_field='
-                                    .self::getFieldType().'&amp;back='.$back_coded, $std_lang->def('_BACK')),
-                            'content'
-                    );
-                    return;
-            }
-            if($_POST['new_textlabel'][$mand_lang] == $lang->def('_FIELD_NAME') || trim($_POST['new_textlabel'][$mand_lang]) == '') {
-                    $out->add(
-                            getErrorUi($lang->def('_ERR_MUST_DEF_MANADATORY_TRANSLATION'))
-                            .getBackUi($this->getUrl().'&amp;type_field='
-                                    .self::getFieldType().'&amp;back='.$back_coded, $std_lang->def('_BACK')),
-                            'content'
-                    );
-                    return;
-            }*/
 
             $existsing_translation = [];
             $re_trans = sql_query('
@@ -202,7 +164,7 @@ class Field_Textlabel extends Field
             //insert other field
             if (isset($_POST['show_on_platform'])) {
                 foreach ($_POST['show_on_platform']  as $code) {
-                    $show_on .= $code . ',';
+                    $show_on .= sanitizeData($code) . ',';
                 }
             }
             //insert other field
@@ -524,11 +486,13 @@ class Field_Textlabel extends Field
             $id_user = (int) $id_user;
         }
 
+        $id_common = sanitizeInt($this->id_common);
+
         $q = sql_query('
             SELECT user_entry, language
             FROM ' . $this->_getUserEntryTable() . "
             WHERE id_user = '" . $id_user . "' AND
-                    id_common = '" . (int) $this->id_common . "' AND
+                    id_common = '" . $id_common . "' AND
                     id_common_son = '0'");
 
         $lang_with_entry = [];
@@ -548,8 +512,8 @@ class Field_Textlabel extends Field
 
             $larr = \FormaLms\lib\Forma::langManager()->getAllLangCode();
             foreach ($larr as $lang) {
-                if (isset($_POST['field_' . self::getFieldType()][$this->id_common][$lang])) {
-                    $user_entry = $_POST['field_' . self::getFieldType()][$this->id_common][$lang];
+                if (isset($_POST['field_' . self::getFieldType()][$id_common][$lang])) {
+                    $user_entry = $_POST['field_' . self::getFieldType()][$id_common][$lang];
                 } else {
                     $user_entry = '';
                 }
@@ -558,12 +522,12 @@ class Field_Textlabel extends Field
                     $qtxt = 'UPDATE ' . $this->_getUserEntryTable() . ' ';
                     $qtxt .= "SET user_entry = '" . $user_entry . "' ";
                     $qtxt .= "WHERE id_user = '" . $id_user . "' AND ";
-                    $qtxt .= "id_common = '" . (int) $this->id_common . "' AND ";
+                    $qtxt .= "id_common = '" . $id_common . "' AND ";
                     $qtxt .= "id_common_son = '0' AND language='" . $lang . "'";
                 } else {
                     $qtxt = 'INSERT INTO ' . $this->_getUserEntryTable() . ' ';
                     $qtxt .= '(id_user, id_common, id_common_son, language, user_entry) VALUES ';
-                    $qtxt .= "(	'" . $id_user . "', '" . (int) $this->id_common . "', '0', '" . $lang . "', ";
+                    $qtxt .= "(	'" . $id_user . "', '" . $id_common . "', '0', '" . $lang . "', ";
                     $qtxt .= "'" . $user_entry . "')";
                 }
 
@@ -580,9 +544,9 @@ class Field_Textlabel extends Field
 
             $larr = \FormaLms\lib\Forma::langManager()->getAllLangCode();
             foreach ($larr as $lang) {
-                if (isset($_POST['field_' . self::getFieldType()][$this->id_common][$lang])) {
-                    $ins_line = "(	'" . $id_user . "', '" . (int) $this->id_common . "', '0', '" . $lang . "', ";
-                    $ins_line .= "'" . $_POST['field_' . self::getFieldType()][$this->id_common][$lang] . "')";
+                if (isset($_POST['field_' . self::getFieldType()][$id_common][$lang])) {
+                    $ins_line = "(	'" . $id_user . "', '" . $id_common . "', '0', '" . $lang . "', ";
+                    $ins_line .= "'" . $_POST['field_' . self::getFieldType()][$id_common][$lang] . "')";
                     $ins_arr[] = $ins_line;
                 }
             }

@@ -185,25 +185,47 @@ class InlineChoice_Question extends Question
                     . getBackUi('index.php?modname=question&amp;op=create&amp;type_quest='
                         . $this->getQuestionType() . '&amp;idTest=' . $idTest . '&amp;back_test=' . $url_encode, $lang->def('_BACK')));
             }
-            $ins_query = '
-			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquest
-			( idTest, idCategory, type_quest, title_quest, difficult, time_assigned, sequence, page, shuffle ) VALUES
-			( 	'" . (int) $idTest . "',
-				'" . (int) $_POST['idCategory'] . "',
-				'" . $this->getQuestionType() . "',
-				'" . $_POST['title_quest'] . "',
-				'" . (int) $_POST['difficult'] . "',
-				'" . (int) $_POST['time_assigned'] . "',
-				'" . (int) $this->_getNextSequence($idTest) . "',
-				'" . $this->_getPageNumber($idTest) . "',
-				'" . (isset($_POST['shuffle']) ? 1 : 0) . "' ) ";
-            if (!sql_query($ins_query)) {
-                $GLOBALS['page']->add(getErrorUi($lang->def('_OPERATION_FAILURE')
-                    . getBackUi('index.php?modname=question&amp;op=create&amp;type_quest='
-                        . $this->getQuestionType() . '&amp;idTest=' . $idTest . '&amp;back_test=' . $url_encode, $lang->def('_BACK'))), 'content');
+
+            $idTest = sanitizeInt($idTest);
+            $idCategory = sanitizeInt($_REQUEST['idCategory']);
+            $typeQuest = sanitizeData($this->getQuestionType());
+            $titleQuest = sanitizeData($_REQUEST['title_quest']);
+            $difficult = sanitizeInt($_REQUEST['difficult']);
+            $timeAssigned = sanitizeInt($_REQUEST['time_assigned']);
+            $sequence = sanitizeInt($this->_getNextSequence($idTest));
+            $page = sanitizeInt($this->_getPageNumber($idTest));
+            $shuffle = (isset($_POST['shuffle']) ? 1 : 0);
+
+            $insertQuest = "
+                INSERT INTO {$GLOBALS['prefix_lms']}_testquest
+                (idTest, idCategory, type_quest, title_quest, difficult, time_assigned, sequence, page, shuffle)
+                VALUES (
+                    {$idTest},
+                    {$idCategory},
+                    '{$typeQuest}',
+                    '{$titleQuest}',
+                    {$difficult},
+                    {$timeAssigned},
+                    {$sequence},
+                    {$page}
+                    {$shuffle}
+                )
+            ";
+            if (!sql_query($insertQuest)) {
+                $GLOBALS['page']->add(
+                    getErrorUi(
+                        $lang->def('_OPERATION_FAILURE')
+                        . getBackUi('index.php?modname=question&amp;op=create&amp;type_quest='
+                        . $typeQuest . '&amp;idTest=' . $idTest . '&amp;back_test=' . $url_encode,
+                        $lang->def('_BACK'))
+                    )
+                    , 'content'
+                );
             }
+
             //find id of auto_increment colum
             list($idQuest) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
+            $idQuest = (int)$idQuest;
             if (!$idQuest) {
                 $GLOBALS['page']->add(getErrorUi($lang->def('_OPERATION_FAILURE') . getBackUi(Util::str_replace_once('&', '&amp;', $back_test), $lang->def('_BACK'))), 'content');
             }
@@ -212,22 +234,28 @@ class InlineChoice_Question extends Question
                 $_POST['is_correct'] = -1;
             }
             for ($i = 0; $i < $num_answer; ++$i) {
+                $is_correct = ($_POST['is_correct'] == $i ? 1 : 0);
+                $answer = sanitizeData($_POST['answer'][$i]);
+                $comment = sanitizeData($_POST['comment'][$i]);
+                $score_correct = $this->_checkScore($_POST['score_correct'][$i]);
+                $score_incorrect = $this->_checkScore($_POST['score_incorrect'][$i]);
+
                 //insert answer
                 $ins_answer_query = '
 				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquestanswer
 				( idQuest, is_correct, answer, comment, score_correct, score_incorrect ) VALUES
 				( 	'" . $idQuest . "',
-					'" . ($_POST['is_correct'] == $i ? 1 : 0) . "',
-					'" . $_POST['answer'][$i] . "',
-					'" . $_POST['comment'][$i] . "',
-					'" . $this->_checkScore($_POST['score_correct'][$i]) . "',
-					'" . $this->_checkScore($_POST['score_incorrect'][$i]) . "') ";
+					'" . $is_correct . "',
+					'" . $answer . "',
+					'" . $comment . "',
+					'" . $score_correct . "',
+					'" . $score_incorrect . "') ";
                 if (!sql_query($ins_answer_query)) {
                     $GLOBALS['page']->add(getErrorUi($lang->def('_OPERATION_FAILURE') . getBackUi(Util::str_replace_once('&', '&amp;', $back_test), $lang->def('_BACK'))), 'content');
                 }
             }
             //back to question list
-            Util::jump_to('' . $back_test);
+            Util::jump_to($back_test);
         }
 
         //insert form
@@ -317,85 +345,141 @@ class InlineChoice_Question extends Question
         }
 
         if (isset($_POST['add_question'])) {
+            $idQuest      = (int) $this->id;
+            $idCategory   = (int) $_POST['idCategory'];
+            $typeQuest    = sanitizeData($this->getQuestionType());
+            $titleQuest   = sanitizeData($_POST['title_quest']);
+            $difficult    = (int) $_POST['difficult'];
+            $timeAssigned = (int) $_POST['time_assigned'];
+            $shuffle      = isset($_POST['shuffle']) ? 1 : 0;
+
             //update question
             if (substr_count($_POST['title_quest'], '[answer]') != 1) {
-                $GLOBALS['page']->add(getErrorUi($lang->def('_OPERATION_FAILURE')
-                    . getBackUi('index.php?modname=question&amp;op=create&amp;type_quest='
-                        . $this->getQuestionType() . '&amp;idQuest=' . $this->id . '&amp;back_test=' . $url_encode, $lang->def('_BACK'))), 'content');
+                $GLOBALS['page']->add(
+                    getErrorUi(
+                        $lang->def('_OPERATION_FAILURE') .
+                        getBackUi(
+                            'index.php?modname=question&amp;op=create&amp;type_quest=' .
+                            $typeQuest . '&amp;idQuest=' . $idQuest . '&amp;back_test=' . $url_encode,
+                            $lang->def('_BACK')
+                        )
+                    ),
+                    'content'
+                );
             }
-            $ins_query = '
-			UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest
-			SET idCategory = '" . $_POST['idCategory'] . "',
-				type_quest = '" . $this->getQuestionType() . "',
-				title_quest = '" . $_POST['title_quest'] . "',
-				difficult = '" . $_POST['difficult'] . "',
-				time_assigned = '" . (int) $_POST['time_assigned'] . "',
-				shuffle = '" . (isset($_POST['shuffle']) ? 1 : 0) . "'
-			WHERE idQuest = '" . (int) $this->id . "'";
-            if (!sql_query($ins_query)) {
-                $GLOBALS['page']->add(getErrorUi($lang->def('_OPERATION_FAILURE')
-                    . getBackUi('index.php?modname=question&amp;op=edit&amp;type_quest='
-                        . $this->getQuestionType() . '&amp;idQuest=' . $this->id . '&amp;back_test=' . $url_encode, $lang->def('_BACK'))), 'content');
+
+            $updateQuestion = "
+                UPDATE {$GLOBALS['prefix_lms']}_testquest
+                SET
+                    idCategory = {$idCategory},
+                    type_quest = '{$typeQuest}',
+                    title_quest = '{$titleQuest}',
+                    difficult = {$difficult},
+                    time_assigned = {$timeAssigned},
+                    shuffle = {$shuffle}
+                WHERE idQuest = {$idQuest}
+            ";
+
+            if (!sql_query($updateQuestion)) {
+                $GLOBALS['page']->add(
+                    getErrorUi(
+                        $lang->def('_OPERATION_FAILURE') .
+                        getBackUi(
+                            'index.php?modname=question&amp;op=edit&amp;type_quest=' .
+                            $typeQuest . '&amp;idQuest=' . $idQuest . '&amp;back_test=' . $url_encode,
+                            $lang->def('_BACK')
+                        )
+                    ),
+                    'content'
+                );
             }
+
             //update answer
             if (!isset($_POST['is_correct'])) {
                 $_POST['is_correct'] = -1;
             }
 
-            //find saved answer
-            $re_answer = sql_query('
-			SELECT idAnswer
-			FROM ' . $GLOBALS['prefix_lms'] . "_testquestanswer
-			WHERE idQuest = '" . (int) $this->id . "'");
+            $existent_answer = [];
+
+            $re_answer = sql_query("
+                SELECT idAnswer
+                FROM {$GLOBALS['prefix_lms']}_testquestanswer
+                WHERE idQuest = {$idQuest}
+            ");
+
             while (list($id_a) = sql_fetch_row($re_answer)) {
-                $existent_answer[$id_a] = 1;
+                $existent_answer[(int) $id_a] = 1;
             }
 
             for ($i = 0; $i < $num_answer; ++$i) {
-                //scannig answer
-                if (isset($_POST['answer_id'][$i])) {
-                    //must update
-                    $idAnswer = $_POST['answer_id'][$i];
-                    if (isset($existent_answer[$idAnswer])) {
-                        unset($existent_answer[$idAnswer]);
-                    }
 
-                    $upd_ans_query = '
-					UPDATE ' . $GLOBALS['prefix_lms'] . "_testquestanswer
-					SET is_correct = '" . ($_POST['is_correct'] == $i ? 1 : 0) . "',
-						answer = '" . $_POST['answer'][$i] . "',
-						comment = '" . $_POST['comment'][$i] . "',
-						score_correct = '" . $this->_checkScore($_POST['score_correct'][$i]) . "',
-						score_incorrect = '" . $this->_checkScore($_POST['score_incorrect'][$i]) . "'
-					WHERE idAnswer = '" . (int) $idAnswer . "'";
-                    if (!sql_query($upd_ans_query)) {
+                $isCorrect = ($_POST['is_correct'] == $i) ? 1 : 0;
+                $answerText = sanitizeData($_POST['answer'][$i]);
+                $commentText = sanitizeData($_POST['comment'][$i]);
+                $scoreCorrect = (int)$this->_checkScore($_POST['score_correct'][$i]);
+                $scoreIncorrect = (int)$this->_checkScore($_POST['score_incorrect'][$i]);
+
+                if (isset($_POST['answer_id'][$i])) {
+                    // UPDATE
+                    $idAnswer = (int)$_POST['answer_id'][$i];
+
+                    unset($existent_answer[$idAnswer]);
+
+                    $updAnswer = "
+                        UPDATE {$GLOBALS['prefix_lms']}_testquestanswer
+                        SET
+                            is_correct = {$isCorrect},
+                            answer = '{$answerText}',
+                            comment = '{$commentText}',
+                            score_correct = {$scoreCorrect},
+                            score_incorrect = {$scoreIncorrect}
+                        WHERE idAnswer = {$idAnswer}
+                    ";
+
+                    if (!sql_query($updAnswer)) {
                         $GLOBALS['page']->add(getErrorUi($lang->def('_OPERATION_FAILURE') . getBackUi(Util::str_replace_once('&', '&amp;', $back_test), $lang->def('_BACK'))), 'content');
                     }
                 } else {
-                    //insert new answer
-                    $ins_answer_query = '
-					INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquestanswer
-					( idQuest, is_correct, answer, comment, score_correct, score_incorrect ) VALUES
-					( 	'" . $this->id . "',
-						'" . ($_POST['is_correct'] == $i ? 1 : 0) . "',
-						'" . $_POST['answer'][$i] . "',
-						'" . $_POST['comment'][$i] . "',
-						'" . $this->_checkScore($_POST['score_correct'][$i]) . "',
-						'" . $this->_checkScore($_POST['score_incorrect'][$i]) . "') ";
-                    if (!sql_query($ins_answer_query)) {
+                    // INSERT
+                    $insAnswer = "
+                        INSERT INTO {$GLOBALS['prefix_lms']}_testquestanswer
+                        (idQuest, is_correct, answer, comment, score_correct, score_incorrect)
+                        VALUES (
+                            {$idQuest},
+                            {$isCorrect},
+                            '{$answerText}',
+                            '{$commentText}',
+                            {$scoreCorrect},
+                            {$scoreIncorrect}
+                        )
+                    ";
+
+                    if (!sql_query($insAnswer)) {
                         $GLOBALS['page']->add(getErrorUi($lang->def('_OPERATION_FAILURE') . getBackUi(Util::str_replace_once('&', '&amp;', $back_test), $lang->def('_BACK'))), 'content');
                     }
                 }
             }
+
             foreach ($existent_answer as $idA => $v) {
-                //i must delete these answer
-                $del_answer_query = '
-				DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testquestanswer
-				WHERE idQuest = '" . (int) $this->id . "' AND idAnswer = '" . (int) $idA . "'";
-                if (!sql_query($del_answer_query)) {
-                    $GLOBALS['page']->add(getErrorUi($lang->def('_OPERATION_FAILURE') . getBackUi(Util::str_replace_once('&', '&amp;', $back_test), $lang->def('_BACK'))), 'content');
+                $idA = (int) $idA;
+
+                $delAnswer = "
+                    DELETE FROM {$GLOBALS['prefix_lms']}_testquestanswer
+                    WHERE idQuest = {$idQuest}
+                      AND idAnswer = {$idA}
+                ";
+
+                if (!sql_query($delAnswer)) {
+                    $GLOBALS['page']->add(
+                        getErrorUi(
+                            $lang->def('_OPERATION_FAILURE') .
+                            getBackUi(Util::str_replace_once('&', '&amp;', $back_test), $lang->def('_BACK'))
+                        ),
+                        'content'
+                    );
                 }
             }
+
             //back to question list
             Util::jump_to('' . $back_test);
         }

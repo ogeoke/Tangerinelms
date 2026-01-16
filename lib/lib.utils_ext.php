@@ -682,3 +682,17 @@ if(!function_exists('getValidatedRoute')){
         return implode('/', $parts);
     }
 }
+if(!function_exists('sanitizeInt')){
+    function sanitizeInt($value, $default = 0)
+    {
+        if (is_int($value)) {
+            return $value;
+        }
+
+        if (is_numeric($value)) {
+            return (int) $value;
+        }
+
+        return $default;
+    }
+}

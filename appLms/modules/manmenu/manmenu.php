@@ -32,11 +32,12 @@ function manmenu()
     $mo_lang = FormaLanguage::createInstance('menu', 'lms');
 
     $mod_perm = checkPerm('mod', true);
+    $idCourse = sanitizeInt($idCourse);
 
     $query_voice = '
 	SELECT idMain, name, image, sequence
 	FROM ' . $GLOBALS['prefix_lms'] . "_menucourse_main
-	WHERE idCourse = '" . (int) $idCourse . "'
+	WHERE idCourse = '" . $idCourse . "'
 	ORDER BY sequence";
     $re_voice = sql_query($query_voice);
     $tot_voice = sql_num_rows($re_voice);
@@ -201,39 +202,42 @@ function savemenuvoice()
             Util::jump_to('index.php?modname=manmenu&op=manmenu');
         }
     }
+    $name = sanitizeData($_POST['name']);
+    $idMain = sanitizeInt($_POST['id_main']);
+    $idCourse = sanitizeInt($idCourse);
     if (isset($_POST['id_main'])) {
         $re = sql_query('
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_menucourse_main
-		SET name = '" . $_POST['name'] . "'
-		WHERE idMain = '" . $_POST['id_main'] . "'");
+		SET name = '" . $name . "'
+		WHERE idMain = '" . $idMain . "'");
         Events::trigger('core.logger.activitylog', [
             'action' => "Menu Item Update",
             'details' => "Menu Item Updated:<br>" .
             "Course ID:  $idCourse<br>".
-            "Menu Name: ".$_POST['name'] . "<br>",
+            "Menu Name: ".$name . "<br>",
             'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
             'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
             'other_info' => ''
         ]);
 
-        Util::jump_to('index.php?modname=manmenu&op=manmenu&id_main=' . $_POST['id_main'] . '&result=' . ($re ? 1 : 0));
+        Util::jump_to('index.php?modname=manmenu&op=manmenu&id_main=' . $idMain . '&result=' . ($re ? 1 : 0));
     } else {
         $query_seq = '
 		SELECT MAX(sequence)
 		FROM ' . $GLOBALS['prefix_lms'] . "_menucourse_main
-		WHERE idCourse = '" . (int) $idCourse . "'";
+		WHERE idCourse = '" . $idCourse . "'";
         list($seq) = sql_fetch_row(sql_query($query_seq));
         ++$seq;
 
         $re = sql_query('
 		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_menucourse_main
 		( idCourse, name, image, sequence ) VALUES
-		( '" . $idCourse . "', '" . $_POST['name'] . "', '', '" . $seq . "' )");
+		( '" . $idCourse . "', '" . $name . "', '', '" . $seq . "' )");
         Events::trigger('core.logger.activitylog', [
             'action' => "Menu Item Creation",
             'details' => "Menu Item Created:<br>" .
             "Course ID:  $idCourse<br>".
-            "Menu Name: ".$_POST['name'] . "<br>",
+            "Menu Name: ".$name . "<br>",
             'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
             'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
             'other_info' => ''
@@ -723,10 +727,12 @@ function upmodule()
     //* Saving permission setting *********************************//
     //*************************************************************//
     $re = true;
+    $my_name = sanitizeData($_POST['my_name']);
+    $idMain = sanitizeInt($_POST['id_main']);
     if (isset($_POST['load'])) {
         $re = sql_query("
 		UPDATE %lms_menucourse_under
-		SET my_name = '" . $_POST["my_name"] . "',
+		SET my_name = '" . $my_name . "',
 			idMain = '" . $new_id_main . "'
 		WHERE  	idMain = '" . $id_main . "' AND
 				idModule = '" . $id_module . "'");
@@ -734,18 +740,18 @@ function upmodule()
             'action' => "Menu Module Update",
             'details' => "Menu Module Updated:<br>" .
             "Course ID:  $idCourse<br>".
-            "Menu Name: ".$_POST['my_name'] . "<br>",
+            "Menu Name: ".$my_name . "<br>",
             'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
             'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
             'other_info' => ''
         ]);
     } else {
-        $seq = getModuleNextSeq($_POST['id_main']);
+        $seq = getModuleNextSeq($idMain);
 
-        if ($_POST['my_name'] == $lang->def('_DEFAULT_MY_NAME')) {
+        if ($my_name == $lang->def('_DEFAULT_MY_NAME')) {
             $my_name = '';
         } else {
-            $my_name = $_POST['my_name'];
+            $my_name = $my_name;
         }
 
         // Insert module in the list of this menu custom

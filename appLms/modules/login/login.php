@@ -124,10 +124,11 @@ function news()
 
 function readnews()
 {
+    $idNews = sanitizeInt($_GET['idNews']);
     $textQuery = '
 	SELECT publish_date, title, long_desc
 	FROM ' . $GLOBALS['prefix_lms'] . "_news
-	WHERE idNews = '" . $_GET['idNews'] . "'";
+	WHERE idNews = '" . $idNews . "'";
     //do query
     $result = sql_query($textQuery);
     list($publish_date, $title, $long_desc) = sql_fetch_row($result);

@@ -200,33 +200,55 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $back_url = urldecode($_POST['back_url']);
 
-        $insert_query = '
-	UPDATE ' . $GLOBALS['prefix_lms'] . "_htmlpage
-	SET title = '" . ((trim(sanitizeData($_REQUEST['title'])) == '') ? sanitizeData(Lang::t('_NOTITLE', 'htmlpage', 'lms')) : sanitizeData($_REQUEST['title'])) . "',
-		textof = '" . sanitizeData($_REQUEST['textof']) . "'
-	WHERE idPage = '" . (int) $_REQUEST['idPage'] . "'";
+        $title = trim(sanitizeData($_REQUEST['title']));
+        if ($title === '') {
+            $title = sanitizeData(Lang::t('_NOTITLE', 'htmlpage', 'lms'));
+        }
+
+        $textof = sanitizeData($_REQUEST['textof']);
+        $idPage = (int) $_REQUEST['idPage'];
+
+        $insert_query = "
+            UPDATE {$GLOBALS['prefix_lms']}_htmlpage
+            SET title = '{$title}',
+                textof = '{$textof}'
+            WHERE idPage = {$idPage}
+        ";
+
         if (!sql_query($insert_query)) {
             \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE', 'htmlpage', 'lms'));
             Util::jump_to($back_url . '&mod_result=0');
         }
 
-        if ($_FILES) {
-            $n = 0;
+        if (!empty($_FILES)) {
             foreach ($_FILES as $_FILE) {
-                ++$n;
                 $file = save_file($_FILE);
+
                 if ($file) {
-                    $insert_query = "INSERT INTO " . $GLOBALS['prefix_lms'] . "_htmlpage_attachment(" . sql_format_column('file') . ",title,idpage)VALUES('" . $file . "','" . trim($_FILE['name']) . "'," . (int) $_POST['idPage'].")";
+                    $filePath = sanitizeData($file);
+                    $title    = sanitizeData(trim($_FILE['name']));
+                    $idPage   = (int) $_POST['idPage'];
+
+                    $insert_query = "
+                INSERT INTO {$GLOBALS['prefix_lms']}_htmlpage_attachment (" . sql_format_column('file') . ", title, idpage)
+                VALUES ('{$filePath}', '{$title}', {$idPage})
+            ";
+
                     sql_query($insert_query);
                 }
             }
         }
 
-        if ($_POST['iddelattachment'] != '') {
+        if (!empty($_POST['iddelattachment'])) {
             $ids = explode(';', $_POST['iddelattachment']);
+
             foreach ($ids as $id) {
-                if ($id) {
-                    $query = 'DELETE FROM learning_htmlpage_attachment WHERE id = ' . $id;
+                $id = sanitizeInt($id);
+
+                if ($id > 0) {
+                    $query = "
+                    DELETE FROM {$GLOBALS['prefix_lms']}_htmlpage_attachment
+                    WHERE id = {$id}";
                     sql_query($query);
                 }
             }

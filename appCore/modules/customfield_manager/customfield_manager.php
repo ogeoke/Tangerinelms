@@ -96,7 +96,7 @@ function field_list()
 	LEFT JOIN %adm_customfield_lang cl on cl.id_field = c.id_field AND cl.lang_code = '" . Lang::get() . "'
 	LEFT JOIN %adm_customfield_area ca on ca.area_code = c.area_code
 		" . (isset($_POST['filter_type_field']) && $_POST['filter_type_field'] != 'all_field' ?
-            " AND c.type_field = '" . $field_av[$_POST['filter_type_field']] . "' " :
+            " AND c.type_field = '" . sanitizeData($field_av[$_POST['filter_type_field']]) . "' " :
             '') . '
 		' . (isset($_POST['filter_name_field']) && $_POST['filter_name_field'] != $lang->def('_SEARCH') ?
             " AND cl.translation LIKE '%" . $filter_name_field . "%'" :

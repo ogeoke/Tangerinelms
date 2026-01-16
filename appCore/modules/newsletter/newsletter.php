@@ -483,7 +483,7 @@ function selSendTo()
   checkPerm('view');
 
   if ((isset($_GET['id_send'])) && ($_GET['id_send'] > 0)) {
-    $id_send = $_GET['id_send'];
+    $id_send = sanitizeInt($_GET['id_send']);
   } else {
     exit('Newsletter setup error.');
   }

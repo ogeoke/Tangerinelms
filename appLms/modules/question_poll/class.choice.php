@@ -146,7 +146,7 @@ class Choice_QuestionPoll extends QuestionPoll
                 $_POST['is_correct'] = -1;
             }
             for ($i = 0; $i < $num_answer; ++$i) {
-                $answer_i = sanitizaData($_POST['answer'][$i]);
+                $answer_i = sanitizeData($_POST['answer'][$i]);
                 //insert answer
                 $ins_answer_query = '
 				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_pollquestanswer
@@ -238,7 +238,7 @@ class Choice_QuestionPoll extends QuestionPoll
         if (isset($_POST['less_answer']) && ($num_answer > 1)) {
             --$num_answer;
         }
-        $id_category = (int) $_POST['id_category'];
+        $id_category = sanitizeInt($_POST['id_category']);
         $title_quest = sanitizeData($_POST['title_quest']);
         if (isset($_POST['save_question'])) {
             //update question
@@ -268,17 +268,18 @@ class Choice_QuestionPoll extends QuestionPoll
             }
 
             for ($i = 0; $i < $num_answer; ++$i) {
+                $ans = sanitizeData($_POST['answer'][$i]);
                 //scannig answer
                 if (isset($_POST['answer_id'][$i])) {
                     //must update
-                    $id_answer = (int) $_POST['answer_id'][$i];
+                    $id_answer = sanitizeInt($_POST['answer_id'][$i]);
                     if (isset($existent_answer[$id_answer])) {
                         unset($existent_answer[$id_answer]);
                     }
 
                     $upd_ans_query = '
 					UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquestanswer
-					SET answer = '" . $_POST['answer'][$i] . "'
+					SET answer = '" . $ans . "'
 					WHERE id_answer = '" .  $id_answer . "'";
                     if (!sql_query($upd_ans_query)) {
                         getErrorUi($lang->def('_POLL_ERR_INS_ANSWER') . getBackUi(Util::str_replace_once('&', '&amp;', $back_poll), $lang->def('_BACK')));

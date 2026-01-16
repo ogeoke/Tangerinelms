@@ -242,12 +242,13 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $name = sanitizeData($_POST['name']);
         $desc = sanitizeData($_POST['description']);
         if (isset($_POST['id_cat'])) {
+            $idCatalogue = sanitizeInt($_POST['id_cat']);
             // Update entry
             $query_catalogue = '
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_catalogue
 		SET name = '" . $name . "',
 			description = '" . $desc . "'
-		WHERE idCatalogue = '" . (int) $_POST['id_cat'] . "'";
+		WHERE idCatalogue = '" . $idCatalogue . "'";
             $re = sql_query($query_catalogue);
         } else {
             // Create a new entry

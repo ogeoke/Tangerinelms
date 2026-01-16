@@ -163,7 +163,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $reDef = sql_query('
 		SELECT title, link_address, description
 		FROM ' . $GLOBALS['prefix_lms'] . "_link
-		WHERE keyword LIKE '%" . ($word) . "%' AND idCategory = '" . (int) $_GET['idCategory'] . "'
+		WHERE keyword LIKE '%" . ($word) . "%' AND idCategory = '" . $idCategory . "'
 		ORDER BY title");
             while (list($title, $link_a, $description) = sql_fetch_row($reDef)) {
                 $GLOBALS['page']->add('<div class="boxinfo_title">' . $title . '</div>'

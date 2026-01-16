@@ -224,6 +224,7 @@ class Field_Textfield extends Field
             }
             //insert other field
             foreach ($_POST['new_textfield'] as $lang_code => $translation) {
+                $translation = sanitizeData($translation);
                 if (isset($existsing_translation[$lang_code])) {
                     if (!sql_query('
 					UPDATE ' . $this->_getMainTable() . "

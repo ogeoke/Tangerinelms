@@ -327,19 +327,19 @@ function exportquest(&$url)
         }
 
         if ($new_test_step == 2) {
-            $title = trim($_POST['title']);
+            $title = sanitizeData(trim($_POST['title']));
             if ($title == '') {
                 $title = $lang->def('_NOTITLE');
             }
 
             if (is_array($quest_selection) && !empty($quest_selection)) {
                 //Insert the test
-
+                $textof = sanitizeData($_POST['textof']);
                 $ins_query = '
 				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_test
 				( author, title, description )
 					VALUES
-				( '" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . $title . "', '" . $_POST['textof'] . "' )";
+				( '" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . $title . "', '" . $textof . "' )";
                 //TODO:
                 if (!sql_query($ins_query)) {
                     \FormaLms\lib\Forma::addError($lang->def('_OPERATION_FAILURE'));

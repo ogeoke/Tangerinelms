@@ -388,11 +388,11 @@ function insadvice()
                 if (!sql_query($query_insert)) {
                     Util::jump_to('index.php?modname=advice&op=advice&result=err_user');
                 }
-
+                $idGroup = sanitizeInt($_REQUEST['idGroup']);
                 $query_insert = '
 				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_adviceuser
 				( idUser, idAdvice ) VALUES
-				( '" . $_REQUEST['idGroup'] . "', '" . $id_advice . "' )";
+				( '" . $idGroup . "', '" . $id_advice . "' )";
                 if (!sql_query($query_insert)) {
                     Util::jump_to('index.php?modname=advice&op=advice&result=err_user');
                 }
@@ -634,6 +634,7 @@ function updreader()
     $dest = [];
     if (is_array($add_reader)) {
         foreach ($add_reader as $idst) {
+            $idst = sanitizeInt($idst);
             $query_insert = '
 				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_adviceuser
 				( idUser, idAdvice ) VALUES
@@ -645,6 +646,7 @@ function updreader()
     }
     if (is_array($del_reader)) {
         foreach ($del_reader as $idst) {
+            $idst = sanitizeInt($idst);
             $query_delete = '
 				DELETE FROM ' . $GLOBALS['prefix_lms'] . "_adviceuser
 				WHERE idUser='" . $idst . "' AND idAdvice='" . $id_advice . "'";
@@ -723,7 +725,7 @@ function deladvice()
             Util::jump_to('index.php?modname=advice&op=advice&result=ok');
         }
     } else {
-        $idAdvice = (int) ($_GET['idAdvice'] ?? 0);
+        $idAdvice = sanitizeInt($_REQUEST['idAdvice'] ?? null);
         $query = sprintf(
             "
             SELECT title, description

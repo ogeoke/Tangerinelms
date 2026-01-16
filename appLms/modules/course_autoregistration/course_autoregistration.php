@@ -48,6 +48,8 @@ function subscribe()
 
     require_once _base_ . '/lib/lib.form.php';
 
+    $idUser = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+
     $form = new Form();
     if (isset($_POST['course_autoregistration_code'])) {
         require_once _lms_ . '/lib/lib.course.php';
@@ -120,12 +122,12 @@ function subscribe()
                         $query_control = 'SELECT COUNT(*)'
                                             . ' FROM %lms_courseuser'
                                             . ' WHERE idCourse = ' . $id_course
-                                            . ' AND idUser = ' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+                                            . ' AND idUser = ' . $idUser;
 
                         list($control) = sql_fetch_row(sql_query($query_control));
 
                         if ($control == 0) {
-                            $subscribe->subscribeUser(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id_course, '3');
+                            $subscribe->subscribeUser($idUser, $id_course, '3');
 
                             $course_info = Man_Course::getCourseInfo($id_course);
 
@@ -136,7 +138,7 @@ function subscribe()
                     }
 
                     if ($counter > 0) {
-                        $code_manager->setCodeUsed($code, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                        $code_manager->setCodeUsed($code, $idUser);
 
                         $courses = implode(', ', $array_course_name);
 

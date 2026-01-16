@@ -1131,18 +1131,18 @@ class CourseAlms extends Model
 
             if ($has_editions) {
                 $query_editon = 'UPDATE %lms_course_editions '
-                    . " SET code = '" . $data_params['course_code'] . "', "
-                    . " name = '" . $data_params['course_name'] . "', "
-                    . " description  = '" . $data_params['course_descr'] . "' "
+                    . " SET code = '" . sanitizeData($data_params['course_code']) . "', "
+                    . " name = '" . sanitizeData($data_params['course_name']) . "', "
+                    . " description  = '" . sanitizeData($data_params['course_descr']) . "' "
                     . " WHERE id_course = '" . $id_course . "' ";
                 sql_query($query_editon);
             }
 
             if ($has_classrooms) {
                 $query_editon = 'UPDATE %lms_course_date '
-                    . " SET code = '" . $data_params['course_code'] . "', "
-                    . " name = '" . $data_params['course_name'] . "', "
-                    . " description  = '" . $data_params['course_descr'] . "' "
+                    . " SET code = '" . sanitizeData($data_params['course_code']) . "', "
+                    . " name = '" . sanitizeData($data_params['course_name']) . "', "
+                    . " description  = '" . sanitizeData($data_params['course_descr']) . "' "
                     . " WHERE id_course = '" . $id_course . "' ";
                 sql_query($query_editon);
             }
@@ -1629,7 +1629,9 @@ class CourseAlms extends Model
         // sql_query('BEGIN TRANSACTION');
 
         // Retrieve the idst for the specified course
-        $query = "SELECT idst FROM %adm_group WHERE groupid = '/lms/course/{$idCourse}/subscribed/7'";
+        $idCourse = sanitizeInt($idCourse);
+        $groupid = "/lms/course/{$idCourse}/subscribed/7";
+        $query = "SELECT idst FROM %adm_group WHERE groupid = '$groupid'";
         $res = sql_query($query);
         $idst = sql_fetch_row($res);
 

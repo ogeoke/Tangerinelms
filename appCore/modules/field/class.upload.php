@@ -60,11 +60,11 @@ class Field_Upload extends Field
             $mand_lang = Lang::get();
             if (isset($_POST['show_on_platform'])) {
                 foreach ($_POST['show_on_platform']  as $code) {
-                    $show_on .= $code . ',';
+                    $show_on .= sanitizeData($code) . ',';
                 }
             }
             //insert mandatory translation
-            $mand_lang = Lang::get();
+            $mand_lang = sanitizeData(Lang::get());
 
             //control if all is ok
             if (!isset($_POST['new_upload'][$mand_lang])) {
@@ -88,11 +88,14 @@ class Field_Upload extends Field
                 return;
             }
 
+            $translation = sanitizeData($_POST['new_upload'][$mand_lang]);
+            $use_multilang = sanitizeInt((isset($_POST['use_multi_lang']) ? 1 : 0));
+
             //insert mandatory field
             if (!sql_query('
 			INSERT INTO ' . $this->_getMainTable() . "
 			(type_field, lang_code, translation, show_on_platform, use_multilang) VALUES
-			('" . self::getFieldType() . "', '" . $mand_lang . "', '" . $_POST['new_upload'][$mand_lang] . "', '" . $show_on . "', '" . $use_multilang . "') ")) {
+			('" . self::getFieldType() . "', '" . $mand_lang . "', '" . $translation . "', '" . $show_on . "', '" . $use_multilang . "') ")) {
                 Util::jump_to($back . '&result=fail');
             }
             list($id_common) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
@@ -106,10 +109,12 @@ class Field_Upload extends Field
             //insert other field
             foreach ($_POST['new_upload'] as $lang_code => $translation) {
                 if ($mand_lang != $lang_code && $translation != $lang->def('_FIELD_NAME') && trim($translation) != '') {
+                    $safeTranslation = sanitizeData($translation);
+                    $safe_lang_code = sanitizeData($lang_code);
                     $re_ins = sql_query('
 					INSERT INTO ' . $this->_getMainTable() . "
 					(type_field, id_common, lang_code, translation, show_on_platform, use_multilang) VALUES
-					('" . self::getFieldType() . "', '" . (int) $id_common . "', '" . $lang_code . "', '" . $translation . "', '" . $show_on . "', '" . $use_multilang . "') ");
+					('" . self::getFieldType() . "', '" . (int) $id_common . "', '" . $safe_lang_code . "', '" . $safeTranslation . "', '" . $show_on . "', '" . $use_multilang . "') ");
                     $re = $re && $re_ins;
                 }
             }
@@ -211,16 +216,18 @@ class Field_Upload extends Field
                 $existsing_translation[$l_code] = 1;
             }
 
-            $use_multilang = (isset($_POST['use_multi_lang']) ? 1 : 0);
+            $use_multilang = sanitizeInt((isset($_POST['use_multi_lang']) ? 1 : 0));
 
             $re = true;
             if (isset($_POST['show_on_platform'])) {
                 foreach ($_POST['show_on_platform']  as $code) {
-                    $show_on .= $code . ',';
+                    $show_on .= sanitizeData($code) . ',';
                 }
             }
             //insert other field
             foreach ($_POST['new_upload'] as $lang_code => $translation) {
+                $translation = sanitizeData($translation);
+                $lang_code = sanitizeData($lang_code);
                 if (isset($existsing_translation[$lang_code])) {
                     if (!sql_query('
 					UPDATE ' . $this->_getMainTable() . "

@@ -839,7 +839,7 @@ class TreeView_OrgView extends TreeView
     {
         if (isset($arrayState['editpersonsave'])) {
             $idst = $_POST['idst'];
-            $userid = $_POST['userid'];
+            $userid = sanitizeInt($_POST['userid']);
             $firstname = $_POST['firstname'];
             $lastname = $_POST['lastname'];
             $pass = $_POST['pass'];
@@ -876,11 +876,19 @@ class TreeView_OrgView extends TreeView
 
                         $reg_code = null;
                         $uma = new UsermanagementAdm();
-                        if ($nodes = $uma->getUserFolders($userid)) {
-                            $idst_oc = array_keys($nodes)[0];
+                        $nodes = $uma->getUserFolders($userid);
+                        if ($nodes) {
+                            $idst_oc = sanitizeInt(array_keys($nodes)[0]);
 
-                            if ($query = sql_query("SELECT idOrg FROM %adm_org_chart_tree WHERE idst_oc = $idst_oc LIMIT 1")) {
-                                $reg_code = sql_fetch_object($query)->idOrg;
+                            $sql = "
+                                SELECT idOrg
+                                FROM %adm_org_chart_tree
+                                WHERE idst_oc = $idst_oc
+                                LIMIT 1
+                            ";
+
+                            if ($query = sql_query($sql)) {
+                                $reg_code = sql_fetch_object($query)?->idOrg;
                             }
                         }
 
@@ -1010,11 +1018,19 @@ class TreeView_OrgView extends TreeView
 
                                     $uma = new UsermanagementAdm();
                                     $reg_code = null;
-                                    if ($nodes = $uma->getUserFolders($idst)) {
-                                        $idst_oc = array_keys($nodes)[0];
+                                    $nodes = $uma->getUserFolders($idst);
+                                    if ($nodes) {
+                                        $idst_oc = sanitizeInt(array_keys($nodes)[0]);
 
-                                        if ($query = sql_query("SELECT idOrg FROM %adm_org_chart_tree WHERE idst_oc = $idst_oc LIMIT 1")) {
-                                            $reg_code = sql_fetch_object($query)->idOrg;
+                                        $sql = "
+                                            SELECT idOrg
+                                            FROM %adm_org_chart_tree
+                                            WHERE idst_oc = $idst_oc
+                                            LIMIT 1
+                                        ";
+
+                                        if ($query = sql_query($sql)) {
+                                            $reg_code = sql_fetch_object($query)?->idOrg;
                                         }
                                     }
 

@@ -116,16 +116,17 @@ class ChoiceMultiple_QuestionPoll extends QuestionPoll
         if (isset($_POST['less_answer']) && ($num_answer > 1)) {
             --$num_answer;
         }
-
+        $id_category = (int) $_POST['id_category'];
+        $title_quest = sanitizeData($_POST['title_quest'] );
         if (isset($_POST['add_question'])) {
             //insert the new question
             $ins_query = '
 			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_pollquest
 			( id_poll, id_category, type_quest, title_quest, sequence, page ) VALUES
 			( 	'" . (int) $id_poll . "',
-				'" . (int) $_POST['id_category'] . "',
+				'" . $id_category . "',
 				'" . $this->getQuestionType() . "',
-				'" . $_POST['title_quest'] . "',
+				'" . $title_quest. "',
 				'" . $this->_getNextSequence($id_poll) . "',
 				'" . $this->_getPageNumber($id_poll) . "' ) ";
             if (!sql_query($ins_query)) {
@@ -140,12 +141,13 @@ class ChoiceMultiple_QuestionPoll extends QuestionPoll
             }
             //insert answer
             for ($i = 0; $i < $num_answer; ++$i) {
+                $ans = sanitizeData($_POST['answer'][$i] );
                 //insert answer
                 $ins_answer_query = '
 				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_pollquestanswer
 				( id_quest, answer, sequence ) VALUES
 				( 	'" . $id_quest . "',
-					'" . $_POST['answer'][$i] . "',
+					'" . $ans. "',
 					'" . $i . "') ";
                 if (!sql_query($ins_answer_query)) {
                     errorCommunication($lang->def('_POLL_ERR_INS_ANSWER') . getBackUi(Util::str_replace_once('&', '&amp;', $back_poll), $lang->def('_BACK')));
@@ -226,14 +228,15 @@ class ChoiceMultiple_QuestionPoll extends QuestionPoll
         if (isset($_POST['less_answer']) && ($num_answer > 1)) {
             --$num_answer;
         }
-
+        $id_category = (int) $_POST['id_category'];
+        $title_quest = sanitizeData($_POST['title_quest']);
         if (isset($_POST['add_question'])) {
             //update question
             $ins_query = '
 			UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquest
-			SET id_category = '" . (int) $_POST['id_category'] . "',
+			SET id_category = '" . $id_category . "',
 				type_quest = '" . $this->getQuestionType() . "',
-				title_quest = '" . $_POST['title_quest'] . "'
+				title_quest = '" . $title_quest . "'
 			WHERE id_quest = '" . (int) $this->id . "'";
             if (!sql_query($ins_query)) {
                 $GLOBALS['page']->add(getErrorUi($lang->def('_POLL_ERR_INS_QUEST')
@@ -255,18 +258,19 @@ class ChoiceMultiple_QuestionPoll extends QuestionPoll
             }
 
             for ($i = 0; $i < $num_answer; ++$i) {
+                $poll_answer = sanitizeData($_POST['answer'][$i]);
                 //scannig answer
                 if (isset($_POST['answer_id'][$i])) {
                     //must update
-                    $id_answer = $_POST['answer_id'][$i];
+                    $id_answer = (int) $_POST['answer_id'][$i];
                     if (isset($existent_answer[$id_answer])) {
                         unset($existent_answer[$id_answer]);
                     }
 
                     $upd_ans_query = '
 					UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquestanswer
-					SET answer = '" . $_POST['answer'][$i] . "'
-					WHERE id_answer = '" . (int) $id_answer . "'";
+					SET answer = '" . $poll_answer . "'
+					WHERE id_answer = '" .  $id_answer . "'";
                     if (!sql_query($upd_ans_query)) {
                         $GLOBALS['page']->add(getErrorUi($lang->def('_POLL_ERR_INS_ANSWER') . getBackUi(Util::str_replace_once('&', '&amp;', $back_poll), $lang->def('_BACK'))), 'content');
                     }
@@ -276,7 +280,7 @@ class ChoiceMultiple_QuestionPoll extends QuestionPoll
 					INSERT INTO ' . $GLOBALS['prefix_lms'] . "_pollquestanswer
 					( id_quest, answer, sequence ) VALUES
 					( '" . $this->id . "',
-						'" . $_POST['answer'][$i] . "',
+						'" . $poll_answer . "',
 						'" . $i . "') ";
                     if (!sql_query($ins_answer_query)) {
                         $GLOBALS['page']->add(getErrorUi($lang->def('_POLL_ERR_INS_ANSWER') . getBackUi(Util::str_replace_once('&', '&amp;', $back_poll), $lang->def('_BACK'))), 'content');

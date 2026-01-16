@@ -112,7 +112,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         }
         $lang = FormaLanguage::createInstance('link');
 
-        $idCategory = isset($_GET['idCategory']) ? (int)$_GET['idCategory'] : 0;
+        $idCategory = sanitizeInt($_GET['idCategory'] ?? 0);
 
         $textQuery = sprintf(
             "
@@ -158,12 +158,12 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $GLOBALS['page']->add('</ul></div>'
         . '</div>'
         . '<div class="yui-u">', 'content');
-
+        $word = sanitizeData($_GET['word']);
         if (isset($_GET['word'])) {
             $reDef = sql_query('
 		SELECT title, link_address, description
 		FROM ' . $GLOBALS['prefix_lms'] . "_link
-		WHERE keyword LIKE '%" . ($_GET['word']) . "%' AND idCategory = '" . (int) $_GET['idCategory'] . "'
+		WHERE keyword LIKE '%" . ($word) . "%' AND idCategory = '" . (int) $_GET['idCategory'] . "'
 		ORDER BY title");
             while (list($title, $link_a, $description) = sql_fetch_row($reDef)) {
                 $GLOBALS['page']->add('<div class="boxinfo_title">' . $title . '</div>'

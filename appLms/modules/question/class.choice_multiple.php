@@ -191,18 +191,21 @@ class ChoiceMultiple_Question extends Question
         if (isset($_REQUEST['less_answer']) && ($num_answer > 1)) {
             --$num_answer;
         }
-
+        $id_category = (int) $_REQUEST['idCategory'];
+        $difficult = (int) $_REQUEST['difficult'] ;
+        $time_assigned = (int) $_REQUEST['time_assigned'];
+        $title_quest = sanitizeData($_REQUEST['title_quest']);
         if (isset($_REQUEST['add_question'])) {
             //insert the new question
             $ins_query = '
 			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquest
 			( idTest, idCategory, type_quest, title_quest, difficult, time_assigned, sequence, page, shuffle ) VALUES
 			( 	'" . (int) $idTest . "',
-				'" . (int) $_REQUEST['idCategory'] . "',
+				'" . $id_category . "',
 				'" . $this->getQuestionType() . "',
-				'" . sanitizeData($_REQUEST['title_quest']) . "',
-				'" . (int) $_REQUEST['difficult'] . "',
-				'" . (int) $_REQUEST['time_assigned'] . "',
+				'" . $title_quest . "',
+				'" . $difficult. "',
+				'" . $time_assigned . "',
 				'" . $this->_getNextSequence($idTest) . "',
 				'" . $this->_getPageNumber($idTest) . "',
 				'" . (isset($_REQUEST['shuffle']) ? 1 : 0) . "' ) ";
@@ -219,15 +222,19 @@ class ChoiceMultiple_Question extends Question
             //insert answer
             for ($i = 0; $i < $num_answer; ++$i) {
                 //insert answer
+                $ans = sanitizeData($_REQUEST['answer'][$i]);
+                $comment = sanitizeData($_REQUEST['comment'][$i]);
+                $score_correct = (float) $_REQUEST['score_correct'][$i];
+                $score_incorrect = (float) $_REQUEST['score_incorrect'][$i];
                 $ins_answer_query = '
 				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquestanswer
 				( idQuest, is_correct, answer, comment, score_correct, score_incorrect ) VALUES
 				( 	'" . $idQuest . "',
 					'" . (isset($_REQUEST['is_correct'][$i]) ? 1 : 0) . "',
-					'" . sanitizeData($_REQUEST['answer'][$i]) . "',
-					'" . sanitizeData($_REQUEST['comment'][$i]) . "',
-					'" . $this->_checkScore($_REQUEST['score_correct'][$i]) . "',
-					'" . $this->_checkScore($_REQUEST['score_incorrect'][$i]) . "') ";
+					'" . $ans. "',
+					'" . $comment . "',
+					'" . $this->_checkScore($score_correct) . "',
+					'" . $this->_checkScore($score_incorrect) . "') ";
                 if (!sql_query($ins_answer_query)) {
                     errorCommunication($lang->def('_OPERATION_FAILURE') . getBackUi(Util::str_replace_once('&', '&amp;', $back_test), $lang->def('_BACK')));
                 }
@@ -333,16 +340,19 @@ class ChoiceMultiple_Question extends Question
         if (isset($_REQUEST['less_answer']) && ($num_answer > 1)) {
             --$num_answer;
         }
-
+        $id_category = (int) $_REQUEST['idCategory'];
+        $title_quest = sanitizeData($_REQUEST['title_quest']);
+        $difficult = (int) $_REQUEST['difficult'] ;
+        $time_assigned = (int) $_REQUEST['time_assigned'];
         if (isset($_REQUEST['add_question'])) {
             //update question
             $ins_query = '
 			UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest
-			SET idCategory = '" . (int) $_REQUEST['idCategory'] . "',
+			SET idCategory = '" . $id_category . "',
 				type_quest = '" . $this->getQuestionType() . "',
-				title_quest = '" . sanitizeData($_REQUEST['title_quest']) . "',
-				difficult = '" . (int) $_REQUEST['difficult'] . "',
-				time_assigned = '" . (int) $_REQUEST['time_assigned'] . "',
+				title_quest = '" . $title_quest . "',
+				difficult = '" . $difficult. "',
+				time_assigned = '" . $time_assigned . "',
 				shuffle = '" . (isset($_REQUEST['shuffle']) ? 1 : 0) . "'
 			WHERE idQuest = '" . (int) $this->id . "'";
             if (!sql_query($ins_query)) {
@@ -365,10 +375,14 @@ class ChoiceMultiple_Question extends Question
             }
 
             for ($i = 0; $i < $num_answer; ++$i) {
+                $ans = sanitizeData($_REQUEST['answer'][$i]);
+                $comment = sanitizeData($_REQUEST['comment'][$i]);
+                $score_correct = (float) $_REQUEST['score_correct'][$i];
+                $score_incorrect = (float) $_REQUEST['score_incorrect'][$i];
                 //scannig answer
                 if (isset($_REQUEST['answer_id'][$i])) {
                     //must update
-                    $idAnswer = $_REQUEST['answer_id'][$i];
+                    $idAnswer = (int) $_REQUEST['answer_id'][$i];
                     if (isset($existent_answer[$idAnswer])) {
                         unset($existent_answer[$idAnswer]);
                     }
@@ -376,11 +390,11 @@ class ChoiceMultiple_Question extends Question
                     $upd_ans_query = '
 					UPDATE ' . $GLOBALS['prefix_lms'] . "_testquestanswer
 					SET is_correct = '" . (isset($_REQUEST['is_correct'][$i]) ? 1 : 0) . "',
-						answer = '" . sanitizeData($_REQUEST['answer'][$i]) . "',
-						comment = '" . sanitizeData($_REQUEST['comment'][$i]) . "',
-						score_correct = '" . $this->_checkScore($_REQUEST['score_correct'][$i]) . "',
-						score_incorrect = '" . $this->_checkScore($_REQUEST['score_incorrect'][$i]) . "'
-					WHERE idAnswer = '" . (int) $idAnswer . "'";
+						answer = '" . $ans . "',
+						comment = '" . $comment . "',
+						score_correct = '" . $this->_checkScore($score_correct) . "',
+						score_incorrect = '" . $this->_checkScore($score_incorrect) . "'
+					WHERE idAnswer = '" . $idAnswer . "'";
                     if (!sql_query($upd_ans_query)) {
                         $GLOBALS['page']->add(getErrorUi($lang->def('_OPERATION_FAILURE') . getBackUi(Util::str_replace_once('&', '&amp;', $back_test), $lang->def('_BACK'))), 'content');
                     }
@@ -392,9 +406,9 @@ class ChoiceMultiple_Question extends Question
 						answer, comment,
 						score_correct, score_incorrect ) VALUES
 					( '" . $this->id . "', '" . (isset($_REQUEST['is_correct'][$i]) ? 1 : 0) . "',
-						'" . sanitizeData($_REQUEST['answer'][$i]) . "', '" . sanitizeData($_REQUEST['comment'][$i]) . "',
-						'" . $this->_checkScore($_REQUEST['score_correct'][$i]) . "',
-						'" . $this->_checkScore($_REQUEST['score_incorrect'][$i]) . "') ";
+						'" . $ans. "', '" . $comment . "',
+						'" . $this->_checkScore($score_correct) . "',
+						'" . $this->_checkScore($score_incorrect) . "') ";
                     if (!sql_query($ins_answer_query)) {
                         $GLOBALS['page']->add(getErrorUi($lang->def('_OPERATION_FAILURE') . getBackUi(Util::str_replace_once('&', '&amp;', $back_test), $lang->def('_BACK'))), 'content');
                     }
@@ -475,7 +489,7 @@ class ChoiceMultiple_Question extends Question
             $lang->def('_SECONDS'))
             . '<div class="nofloat"></div><br />', 'content');
 
-            $GLOBALS['page']->add($lang->def('_TEST_ANSWER') . '</caption>' . "\n" 
+            $GLOBALS['page']->add($lang->def('_TEST_ANSWER') . '</caption>' . "\n"
             . '<table class="test_answer" cellspacing="0" summary="' . $lang->def('_TEST_ANSWER') . '">' . "\n"
             . '<tr>'
             . '<th class="image">' . $lang->def('_TEST_CORRECT') . '</th>'

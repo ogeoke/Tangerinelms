@@ -164,27 +164,40 @@ class AggregatedcertificateAlms extends Model
 
   public function getDataUsersInMetaCerts($idsMetacertArr)
   {
+    $idsMetacertArr = array_map('sanitizeInt', $idsMetacertArr);
+    $idList = implode(',', $idsMetacertArr);
+
+    $filterUsername = isset($_POST['filter_username']) ? sanitizeData($_POST['filter_username']) : null;
+    $filterFirstname = isset($_POST['filter_firstname']) ? sanitizeData($_POST['filter_firstname']) : null;
+    $filterLastname = isset($_POST['filter_lastname']) ? sanitizeData($_POST['filter_lastname']) : null;
+    
     $query = 'SELECT m.idUser, u.lastname, u.firstname, u.userid'
       . ' FROM %lms_certificate_meta_course as m'
       . ' JOIN ' . $GLOBALS['prefix_fw'] . '_user as u ON u.idst = m.idUser'
-      . ' WHERE m.idMetaCertificate IN (' . implode(',', $idsMetacertArr) . ')'
-      . (isset($_POST['filter_username']) ? "AND u.userid LIKE '%" . $_POST['filter_username'] . "%'" : '')
-      . (isset($_POST['filter_firstname']) ? "AND u.firstname LIKE '%" . $_POST['filter_firstname'] . "%'" : '')
-      . (isset($_POST['filter_lastname']) ? "AND u.lastname LIKE '%" . $_POST['filter_lastname'] . "%'" : '')
-      . ' GROUP BY m.idUser, u.lastname, u.firstname, u.userid'
+      . ' WHERE m.idMetaCertificate IN (' . $idList . ')';
+
+      if ($filterUsername) {
+        $query .= " AND u.userid LIKE '%$filterUsername%'";
+      }
+      if ($filterFirstname) {
+          $query .= " AND u.firstname LIKE '%$filterFirstname%'";
+      }
+      if ($filterLastname) {
+          $query .= " AND u.lastname LIKE '%$filterLastname%'";
+      }
+      $query .= ' GROUP BY m.idUser, u.lastname, u.firstname, u.userid'
       . ' ORDER BY u.lastname, u.firstname, u.userid';
 
     $rs = sql_query($query);
 
     $usersArr = [];
-    $i = 0;
     while ($rows = sql_fetch_assoc($rs)) {
-      $usersArr[$i]['idUser'] = $rows['idUser'];
-      $usersArr[$i]['lastName'] = $rows['lastname'];
-      $usersArr[$i]['firstname'] = $rows['firstname'];
-      $usersArr[$i]['username'] = $rows['userid'];
-
-      ++$i;
+      $usersArr[] = [
+            'idUser' => $rows['idUser'],
+            'lastName' => $rows['lastname'],
+            'firstname' => $rows['firstname'],
+            'username' => $rows['userid'],
+      ];
     }
 
     return $usersArr;

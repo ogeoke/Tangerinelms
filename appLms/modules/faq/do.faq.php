@@ -186,10 +186,12 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             . '</div></div>'
             . '<div class="yui-u">', 'content');
             if (isset($_GET['word'])) {
+                $word = sql_escape_string(($_GET['word']));
+                $idCategory = sanitizeInt($_GET['idCategory']);
                 $reDef = sql_query('
 			SELECT title, answer 
 			FROM ' . $GLOBALS['prefix_lms'] . "_faq 
-			WHERE keyword LIKE '%" . ($_GET['word']) . "%' AND idCategory = '" . (int) $_GET['idCategory'] . "'
+			WHERE keyword LIKE '%" . $word . "%' AND idCategory = '" . $idCategory . "'
 			ORDER BY title");
                 while (list($title, $answer) = sql_fetch_row($reDef)) {
                     $GLOBALS['page']->add('<div class="boxinfo_title">' . $title . '</div>'

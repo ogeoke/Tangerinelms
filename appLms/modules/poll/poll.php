@@ -78,6 +78,8 @@ function inspoll()
 {
     checkPerm('view', false, 'storage');
     $lang = FormaLanguage::createInstance('poll');
+    $title = sanitizeData($_POST['title']);
+    $description = sanitizeData($_POST['textof']);
 
     if (trim($_POST['title']) == '') {
         $_POST['title'] = $lang->def('_NOTITLE');
@@ -87,7 +89,7 @@ function inspoll()
 	INSERT INTO ' . $GLOBALS['prefix_lms'] . "_poll
 	( author, title, description )
 		VALUES
-	( '" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . $_POST['title'] . "', '" . $_POST['textof'] . "' )";
+	( '" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . $title . "', '" . $description . "' )";
 
     if (!sql_query($ins_query)) {
         \FormaLms\lib\Forma::addError($lang->def('_POLL_ERR_INSERT'));
@@ -164,10 +166,13 @@ function uppoll()
     $back_url = urldecode(importVar('back_url'));
     $url_encode = htmlentities(urlencode($back_url));
 
+    $title = sanitizeData($_POST['title']);
+    $description = sanitizeData($_POST['textof']);
+
     $mod_query = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_poll
-	SET title = '" . $_POST['title'] . "',
-		description = '" . $_POST['textof'] . "'
+	SET title = '" . $title . "',
+		description = '" . $description . "'
 	WHERE id_poll = '" . $id_poll . "'";
 
     if (!sql_query($mod_query)) {

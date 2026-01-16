@@ -62,7 +62,7 @@ class CField_Icq extends Field_Contact
             $show_on = '';
             if (isset($_POST['show_on_platform'])) {
                 foreach ($_POST['show_on_platform']  as $code) {
-                    $show_on .= $code . ',';
+                    $show_on .= sanitizeData($code) . ',';
                 }
             }
             //control if all is ok
@@ -76,7 +76,10 @@ class CField_Icq extends Field_Contact
 
                 return;
             }
-            if ($_POST['new_icq'][$mand_lang] == $lang->def('_FIELD_NAME') || trim($_POST['new_icq'][$mand_lang]) == '') {
+
+            $lang_trans = sanitizeData($_POST['new_icq'][$mand_lang]);
+
+            if ($lang_trans == $lang->def('_FIELD_NAME') || trim($lang_trans) == '') {
                 $out->add(
                     getErrorUi($lang->def('_ERR_MUST_DEF_MANADATORY_TRANSLATION'))
                     . getBackUi($this->getUrl() . '&amp;type_field='
@@ -91,7 +94,7 @@ class CField_Icq extends Field_Contact
             if (!sql_query('
 			INSERT INTO ' . $this->_getMainTable() . "
 			(type_field, lang_code, translation, show_on_platform, use_multilang) VALUES
-			('" . self::getFieldType() . "', '" . $mand_lang . "', '" . $_POST['new_icq'][$mand_lang] . "', '" . $show_on . "', '" . $use_multilang . "') ")) {
+			('" . self::getFieldType() . "', '" . $mand_lang . "', '" . $lang_trans . "', '" . $show_on . "', '" . $use_multilang . "') ")) {
                 Util::jump_to($back . '&result=fail');
             }
             list($id_common) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
@@ -190,7 +193,9 @@ class CField_Icq extends Field_Contact
 
                 return;
             }
-            if ($_POST['new_icq'][$mand_lang] == $lang->def('_FIELD_NAME') || trim($_POST['new_icq'][$mand_lang]) == '') {
+            $lang_trans = sanitizeData($_POST['new_icq'][$mand_lang]);
+
+            if ($lang_trans == $lang->def('_FIELD_NAME') || trim($lang_trans) == '') {
                 $out->add(
                     getErrorUi($lang->def('_ERR_MUST_DEF_MANADATORY_TRANSLATION'))
                     . getBackUi($this->getUrl() . '&amp;type_field='
@@ -216,10 +221,11 @@ class CField_Icq extends Field_Contact
             //insert other field
             if (isset($_POST['show_on_platform'])) {
                 foreach ($_POST['show_on_platform']  as $code) {
-                    $show_on .= $code . ',';
+                    $show_on .= sanitizeData($code) . ',';
                 }
             }
             //insert other field
+            $id_common = sanitizeInt($this->id_common);
             foreach ($_POST['new_icq'] as $lang_code => $translation) {
                 if (isset($existsing_translation[$lang_code])) {
                     if (!sql_query('
@@ -227,14 +233,14 @@ class CField_Icq extends Field_Contact
 					SET translation = '" . $translation . "',
 						show_on_platform = '" . $show_on . "',
 						use_multilang = '" . $use_multilang . "'
-					WHERE id_common = '" . (int) $this->id_common . "' AND lang_code = '" . $lang_code . "'")) {
+					WHERE id_common = $id_common AND lang_code = '" . $lang_code . "'")) {
                         $re = false;
                     }
                 } else {
                     if (!sql_query('
 					INSERT INTO ' . $this->_getMainTable() . "
 					(type_field, id_common, lang_code, translation, show_on_platform, use_multilang ) VALUES
-					('" . self::getFieldType() . "', '" . (int) $this->id_common . "', '" . $lang_code . "', '" . $translation . "', '" . $show_on . "', '" . $use_multilang . "') ")) {
+					('" . self::getFieldType() . "', $id_common, '" . $lang_code . "', '" . $translation . "', '" . $show_on . "', '" . $use_multilang . "') ")) {
                         $re = false;
                     }
                 }
@@ -468,13 +474,15 @@ class CField_Icq extends Field_Contact
 			id_common = '" . (int) $this->id_common . "' AND
 			id_common_son = '0'");
         $some_entry = sql_num_rows($re_entry);
+
+        $userEntry = sanitizeData($_POST['field_' . self::getFieldType()][$this->id_common]);
         if ($some_entry) {
             if ($no_overwrite) {
                 return true;
             }
             if (!sql_query('
 			UPDATE ' . $this->_getUserEntryTable() . "
-			SET user_entry = '" . $_POST['field_' . self::getFieldType()][$this->id_common] . "'
+			SET user_entry = '" . $userEntry . "'
 			WHERE id_user = '" . (int) $id_user . "' AND
 			id_common = '" . (int) $this->id_common . "' AND
 			id_common_son = '0'")) {
@@ -487,7 +495,7 @@ class CField_Icq extends Field_Contact
 			(	'" . (int) $id_user . "',
 				'" . (int) $this->id_common . "',
 				'0',
-				'" . $_POST['field_' . self::getFieldType()][$this->id_common] . "')")) {
+				'" . $userEntry . "')")) {
                 return false;
             }
         }

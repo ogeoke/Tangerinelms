@@ -734,10 +734,10 @@ class sys_forum
 
         $ins_mess_query = '
 		UPDATE ' . $this->prefix . "_sysforum
-		SET title = '" . $_POST['title'] . "',
-			textof = '" . $_POST['textof'] . "'
+		SET title = '" . sanitizeData($_POST['title']) . "',
+			textof = '" . sanitizeData($_POST['textof']) . "'
 			" . ($name_file != '' ? ",attach = '" . sanitizeData($name_file) . "'" : '') . "
-		WHERE idMessage = '" . (int) $_POST['idMessage'] . "' AND
+		WHERE idMessage = $idMessage AND
 			author = '" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
 
         if (!sql_query($ins_mess_query)) {
@@ -759,10 +759,12 @@ class sys_forum
         $write_perm = $perm['can_write'];
         $upload_perm = $perm['can_upload'];
 
+        $idMessage = sanitizeInt($_GET['idMessage']);
+
         list($lock) = sql_fetch_row(sql_query('
 		SELECT locked
 		FROM ' . $this->prefix . "_sysforum
-		WHERE idMessage = '" . (int) $_GET['idMessage'] . "'"));
+		WHERE idMessage = $idMessage"));
 
         if ($lock == 1) {
             $new_status = 0;
@@ -773,7 +775,7 @@ class sys_forum
         sql_query('
 		UPDATE ' . $this->prefix . "_sysforum
 		SET locked = '$new_status'
-		WHERE idMessage = '" . (int) $_GET['idMessage'] . "'");
+		WHERE idMessage = $idMessage");
 
         $back = str_replace('&amp;', '&', $url);
         header("location: $back");
@@ -786,7 +788,7 @@ class sys_forum
         require_once _base_ . '/lib/lib.upload.php';
 
         if ($file['name'] != '') {
-            $savefile = rand(0, 100) . _ . time() . _ . $file['name'];
+            $savefile = rand(0, 100) . '_' . time() . '_' . $file['name'];
             if (!file_exists($path . $savefile)) {
                 sl_open_fileoperations();
                 if (!sl_upload($file['tmp_name'], $path . $savefile)) {
@@ -823,11 +825,13 @@ class sys_forum
 
         require_once _base_ . '/lib/lib.download.php';
 
+        $fileId = sanitizeInt($_GET['sf_fileid']);
+
         //find file
         list($title, $attach) = sql_fetch_row(sql_query('
 			SELECT title, attach
 			FROM ' . $this->prefix . "_sysforum
-			WHERE idMessage='" . (int) $_GET['sf_fileid'] . "'"));
+			WHERE idMessage=$fileId"));
         if (!$attach) {
             echo '<div class="errorBlock">Sorry, such file does not exist!</div>';
 

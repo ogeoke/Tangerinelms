@@ -1589,14 +1589,17 @@ function insthread()
     $now = date('Y-m-d H:i:s');
     $important = importVar('important', true, '0');
     $idEdition = !empty($idEdition) ? (int)$idEdition : "null";
+    $idUser = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+    $title = sanitizeData($_POST['title']);
+
     $ins_query = '
 	INSERT INTO ' . $GLOBALS['prefix_lms'] . "_forumthread
 	( idForum, id_edition, title, author, num_post, last_post, posted, rilevantForum, privateThread )
 	VALUES (
 		'" . $id_forum . "',
 		" . $idEdition . ",
-		'" . sanitizeData($_POST['title']) . "',
-		'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
+		'" . $title . "',
+		'" . $idUser . "',
 		 0,
 		 0,
 		 '" . $now . "',
@@ -1620,9 +1623,9 @@ function insthread()
 	VALUES (
 		'" . $id_thread . "',
 		'" . (int) $idCourse . "',
-		'" . sanitizeData($_POST['title']) . "',
+		'" . $title . "',
 		" . $textof . ",
-		'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
+		'" . $idUser . "',
 		'" . $now . "',
 		'/" . $now . "',
 		'" . sanitizeData($name_file) . "',
@@ -1795,6 +1798,7 @@ function upthread()
 	WHERE idThread = '" . $id_thread . "'"));
 
     $user_level = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+    $idUser = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
 
     if ($user_level !== ADMIN_GROUP_GODADMIN) {
         if ($locked_t || $erased_t && (!$mod_perm && !$moderate)) {
@@ -1811,6 +1815,8 @@ function upthread()
     }
 
     $now = date('Y-m-d H:i:s');
+    $textOf = sql_encodeStringForDB($_POST['textof']);
+    $title = sanitizeData($_POST['title']);
 
     //save attachment
     $name_file = $attach;
@@ -1820,10 +1826,10 @@ function upthread()
     }
     $upd_mess_query = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forummessage
-	SET title = '" . $_POST['title'] . "',
-		textof = " . sql_encodeStringForDB($_POST['textof']) . ",
+	SET title = '" . $title . "',
+		textof = " . $textOf . ",
 		attach = '" . $name_file . "',
-		modified_by = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
+		modified_by = '" . $idUser . "',
 		modified_by_on = '" . $now . "'
 	WHERE idMessage = '" . $id_message . "' AND idCourse = '" . $idCourse . "'";
     if (!sql_query($upd_mess_query)) {
@@ -1837,7 +1843,7 @@ function upthread()
     $is_rilevant = importVar('important', true, 0);
     sql_query('
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forumthread
-	SET title = '" . $_POST['title'] . "'," .
+	SET title = '" . $title . "'," .
         " rilevantForum = '" . $is_rilevant . "'
 	WHERE idThread = '" . $id_thread . "'");
     if ($_POST['search'] == 1) {
@@ -1847,7 +1853,7 @@ function upthread()
         'action' => "Forum Thread Update",
         'details' => "Forum Thread Updated:<br>" .
         "Course ID:  $idCourse <br>".
-        "Thread Name: ".$_POST['title'] . "<br>",
+        "Thread Name: ".$title . "<br>",
         'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
         'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
         'other_info' => ''
@@ -2529,8 +2535,7 @@ function moderatemessage()
     $idMessage = sanitizeInt($_GET['idMessage']);
     [$id_thread, $lock] = sql_fetch_row(sql_query('
 	SELECT idThread, locked
-	FROM ' . $GLOBALS['prefix_lms'] . "_forummessage
-	WHERE idMessage = $idMessage"));
+	FROM ' . $GLOBALS['prefix_lms'] . "_forummessage WHERE idMessage = {$idMessage}"));
 
     if ($lock == 1) {
         $new_status = 0;
@@ -4369,6 +4374,8 @@ function forumDispatch($op)
     $url_man = UrlManager::getInstance('forum');
     $url_man->setStdQuery('index.php?modname=forum&op=forum');
 
+    $idForum = sanitizeInt($_GET['idForum']);
+
     switch ($op) {
         case 'forum':
             forum();
@@ -4388,10 +4395,10 @@ function forumDispatch($op)
             upforum();
             break;
         case 'downforum':
-            moveforum(sanitizeInt($_GET['idForum']), 'down');
+            moveforum(sanitizeInt($idForum), 'down');
             break;
         case 'moveupforum':
-            moveforum(sanitizeInt($_GET['idForum']), 'up');
+            moveforum(sanitizeInt($idForum), 'up');
             break;
         case 'modstatus':
             changestatus();

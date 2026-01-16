@@ -842,32 +842,34 @@ function moveforum($idForum, $direction)
 {
     checkPerm('mod');
 
+    $idForum = sanitizeInt($idForum);
+    $idCourse = sanitizeInt(PUBLIC_FORUM_COURSE_ID);
     list($seq) = sql_fetch_row(sql_query('
 	SELECT sequence
 	FROM ' . $GLOBALS['prefix_lms'] . "_forum
-	WHERE idForum = '" . (int) $idForum . "'"));
+	WHERE idForum = '" . $idForum . "'"));
 
     if ($direction == 'up') {
         //move up
         sql_query('
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_forum
 		SET sequence = '$seq'
-		WHERE idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "' AND sequence = '" . ($seq - 1) . "'");
+		WHERE idCourse = '" . $idCourse . "' AND sequence = '" . ($seq - 1) . "'");
         sql_query('
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_forum
 		SET sequence = sequence - 1
-		WHERE idCourse = '" . PUBLIC_FORUM_COURSE_ID . "' AND idForum = '" . (int) $idForum . "'");
+		WHERE idCourse = '" . $idCourse . "' AND idForum = '" . $idForum . "'");
     }
     if ($direction == 'down') {
         //move down
         sql_query('
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_forum
 		SET sequence = '$seq'
-		WHERE idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "' AND sequence = '" . ($seq + 1) . "'");
+		WHERE idCourse = '" . $idCourse . "' AND sequence = '" . ($seq + 1) . "'");
         sql_query('
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_forum
 		SET sequence = sequence + 1
-		WHERE idCourse = '" . PUBLIC_FORUM_COURSE_ID . "' AND idForum = '" . (int) $idForum . "'");
+		WHERE idCourse = '" . $idCourse . "' AND idForum = '" . $idForum . "'");
     }
     Util::jump_to('index.php?modname=public_forum&op=forum');
 }
@@ -876,10 +878,13 @@ function changestatus()
 {
     checkPerm('mod');
 
+    $idForum = sanitizeInt($_GET['idForum']);
+    $idCourse = sanitizeInt(PUBLIC_FORUM_COURSE_ID);
+
     list($lock) = sql_fetch_row(sql_query('
 	SELECT locked
 	FROM ' . $GLOBALS['prefix_lms'] . "_forum
-	WHERE idForum = '" . (int) $_GET['idForum'] . "'"));
+	WHERE idForum = '" . $idForum . "'"));
 
     if ($lock == 1) {
         $new_status = 0;
@@ -890,8 +895,8 @@ function changestatus()
     sql_query('
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forum
 	SET locked = '$new_status'
-	WHERE idCourse = '" . PUBLIC_FORUM_COURSE_ID . "' AND idForum = '" . (int) $_GET['idForum'] . "'");
-    Util::jump_to('index.php?modname=public_forum&op=thread&idForum=' . (int) $_GET['idForum']);
+	WHERE idCourse = '" . $idCourse . "' AND idForum = '" . $idForum . "'");
+    Util::jump_to('index.php?modname=public_forum&op=thread&idForum=' . $idForum);
 }
 
 //---------------------------------------------------------------------------//
@@ -903,6 +908,7 @@ function delforum()
     require_once _base_ . '/lib/lib.form.php';
     $lang = FormaLanguage::createInstance('forum');
     $id_forum = importVar('idForum', true, 0);
+    $idForum = sanitizeInt($_GET['idForum']);
 
     list($title, $text, $seq) = sql_fetch_row(sql_query('
 	SELECT title, description, sequence
@@ -916,8 +922,9 @@ function delforum()
         $re_thread = sql_query('
 		SELECT idThread
 		FROM ' . $GLOBALS['prefix_lms'] . "_forumthread
-		WHERE idForum = '" . (int) $_GET['idForum'] . "'");
+		WHERE idForum = '" . $idForum . "'");
         while (list($idT) = sql_fetch_row($re_thread)) {
+            $idT = sanitizeInt($idT);
             if (!sql_query('
 			DELETE FROM ' . $GLOBALS['prefix_lms'] . "_forummessage
 			WHERE idThread = '$idT'")
@@ -1006,6 +1013,7 @@ function modforumaccess()
 
         if (is_array($add_reader)) {
             foreach ($add_reader as $idst) {
+                $idst = sanitizeInt($idst);
                 $query_insert = '
 				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_forum_access
 				( idForum, idMember ) VALUES
@@ -1016,6 +1024,7 @@ function modforumaccess()
         }
         if (is_array($del_reader)) {
             foreach ($del_reader as $idst) {
+                $idst = sanitizeInt($idst);
                 $query_delete = '
 				DELETE FROM ' . $GLOBALS['prefix_lms'] . "_forum_access
 				WHERE idForum = '" . $id_forum . "' AND idMember = '" . $idst . "'";
@@ -1847,6 +1856,10 @@ function insthread()
         Util::jump_to('index.php?modname=public_forum&op=thread&idForum=' . $id_forum . '&amp;result=err_lock');
     }
 
+    $title = sanitizeData($_POST['title']);
+    $id_edition = PUBLIC_FORUM_EDITION_ID;
+    $author = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+    
     if ($_POST['title'] == '') {
         if ($_POST['textof'] != '') {
             $_POST['title'] = substr(strip_tags($_POST['textof']), 0, 50) . (count($_POST['textof']) > 50 ? '...' : '');
@@ -1861,9 +1874,9 @@ function insthread()
 	( idForum, id_edition, title, author, num_post, last_post, posted, rilevantForum, privateThread )
 	VALUES (
 		'" . $id_forum . "',
-		'" . PUBLIC_FORUM_EDITION_ID . "',
-		'" . sanitizeData($_POST['title']) . "',
-		'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
+		'" . $id_edition . "',
+		'" . $title . "',
+		'" . $author . "',
 		 0,
 		 0,
 		 '" . $now . "',
@@ -2064,6 +2077,8 @@ function upthread()
         $_POST['title'] = substr(strip_tags($_POST['textof']), 0, 50) . '...';
     }
 
+    $title = sanitizeData($_POST['title']);
+    $id_course = PUBLIC_FORUM_COURSE_ID;
     $now = date('Y-m-d H:i:s');
 
     //save attachment
@@ -2074,12 +2089,12 @@ function upthread()
     }
     $upd_mess_query = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forummessage
-	SET title = '" . $_POST['title'] . "',
+	SET title = '" . $title . "',
 		textof = " . sql_encodeStringForDB($_POST['textof']) . ",
 		attach = '" . $name_file . "',
 		modified_by = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		modified_by_on = '" . $now . "'
-	WHERE idMessage = '" . $id_message . "' AND idCourse = '" . PUBLIC_FORUM_COURSE_ID . "'";
+	WHERE idMessage = '" . $id_message . "' AND idCourse = '" . $id_course . "'";
     if (!sql_query($upd_mess_query)) {
         delete_file($name_file);
         if ($_POST['search'] == 1) {
@@ -2091,7 +2106,7 @@ function upthread()
     $is_rilevant = importVar('important', true, 0);
     sql_query('
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forumthread
-	SET title = '" . $_POST['title'] . "'," .
+	SET title = '" . $title . "'," .
         " rilevantForum = '" . $is_rilevant . "'
 	WHERE idThread = '" . $id_thread . "'");
     if ($_POST['search'] == 1) {
@@ -2708,11 +2723,12 @@ function message()
 
 function moderatemessage()
 {
+    $id_message = sanitizeInt($_GET['idMessage']);
+    $id_thread = sanitizeInt($_GET['idThread']);
     list($id_thread, $lock) = sql_fetch_row(sql_query('
 	SELECT idThread, locked
 	FROM ' . $GLOBALS['prefix_lms'] . "_forummessage
-	WHERE idMessage = '" . (int) $_GET['idMessage'] . "'"));
-
+	WHERE idMessage = '" . $id_message . "'"));
     $query_id_forum = 'SELECT idForum' .
     ' FROM %lms_forumthread' .
         " WHERE idThread = '" . $id_thread . "'";
@@ -2732,7 +2748,7 @@ function moderatemessage()
     sql_query('
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forummessage
 	SET locked = '$new_status'
-	WHERE idMessage = '" . (int) $_GET['idMessage'] . "'");
+	WHERE idMessage = '" . $id_message . "'");
 
     Util::jump_to('index.php?modname=public_forum&op=message&idThread=' . $id_thread . '&ini=' . $_GET['ini']);
 }
@@ -3018,8 +3034,8 @@ function addmessage()
 
 function insmessage()
 {
-    $id_thread = importVar('idThread', true, 0);
-    $id_message = importVar('idMessage', true, 0);
+    $id_thread = sanitizeInt(importVar('idThread', true, 0));
+    $id_message = sanitizeInt(importVar('idMessage', true, 0));
     $ini = importVar('ini');
 
     $query_id_forum = 'SELECT idForum' .
@@ -3110,14 +3126,19 @@ function insmessage()
     }
     $answer_tree .= '/' . $now;
 
+    $idCourse = sanitizeInt(PUBLIC_FORUM_COURSE_ID);
+    $title = sanitizeData($_POST['title']);
+    $author = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+    $textof = sql_encodeStringForDB($_POST['textof']);
+
     $ins_mess_query = '
 	INSERT INTO ' . $GLOBALS['prefix_lms'] . "_forummessage
 	( idThread, idCourse, title, textof, author, posted, answer_tree, attach ) VALUES
 	( 	'" . $id_thread . "',
-		'" . (int) PUBLIC_FORUM_COURSE_ID . "',
-		'" . $_POST['title'] . "',
-		" . sql_encodeStringForDB($_POST['textof']) . ",
-		'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
+		'" . $idCourse . "',
+		'" . $title . "',
+		" . $textof . ",
+		'" . $author . "',
 		'" . $now . "',
 		'" . $answer_tree . "',
 		'" . $name_file . "' )";
@@ -3301,14 +3322,19 @@ function upmessage()
         delete_file($attach);
         $name_file = save_file($_FILES['attach']);
     }
+
+    $idCourse = sanitizeInt(PUBLIC_FORUM_COURSE_ID);
+    $title = sanitizeData($_POST['title']);
+    $textof = sql_encodeStringForDB($_POST['textof']);
+
     $upd_mess_query = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forummessage
-	SET title = '" . $_POST['title'] . "',
-		textof = " . sql_encodeStringForDB($_POST['textof']) . ",
+	SET title = '" . $title . "',
+		textof = " . $textof . ",
 		attach = '" . $name_file . "',
 		modified_by = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		modified_by_on = '" . $now . "'
-	WHERE idMessage = '" . $id_message . "' AND idCourse = '" . PUBLIC_FORUM_COURSE_ID . "'";
+	WHERE idMessage = '" . $id_message . "' AND idCourse = '" . $idCourse . "'";
     if (!sql_query($upd_mess_query)) {
         delete_file($name_file);
         Util::jump_to('index.php?modname=public_forum&op=message&idThread=' . $id_thread . '&amp;ini=' . $ini . '&amp;result=err_ins');
@@ -3317,7 +3343,7 @@ function upmessage()
     if ($is_generator) {
         sql_query('
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_forumthread
-		SET title = '" . $_POST['title'] . "'
+		SET title = '" . $title . "'
 		WHERE idThread = '" . $id_thread . "'");
     }
     Util::jump_to('index.php?modname=public_forum&op=message&idThread=' . $id_thread . '&amp;ini=' . $ini . '&amp;result=ok');
@@ -4101,10 +4127,13 @@ function setNotify($notify_is_a, $id_notify, $id_user)
  */
 function unsetNotify($notify_is_a, $id_notify, $id_user = false)
 {
+    $id_user = sanitizeData($id_user);
+    $id_notify = sanitizeData($id_notify);
+    $notify_is_a = ($notify_is_a == 'forum' ? 'forum' : 'thread');
     $query_notify = "
 	DELETE FROM " . $GLOBALS['prefix_lms'] . "_forum_notifier
 	WHERE id_notify = '" . $id_notify . "' AND
-		notify_is_a = '" . ($notify_is_a == 'forum' ? 'forum' : 'thread') . "' ";
+		notify_is_a = '" . $notify_is_a . "' ";
     if ($id_user !== false) {
         $query_notify .= " AND id_user = '" . $id_user . "'";
     }
@@ -4584,6 +4613,7 @@ function forumDispatch($op)
     require_once _base_ . '/lib/lib.urlmanager.php';
     $url_man = UrlManager::getInstance('forum');
     $url_man->setStdQuery('index.php?modname=public_forum&op=forum');
+    $idForum = sanitizeInt($_GET['idForum']);
 
     switch ($op) {
         case 'public_forum':
@@ -4610,12 +4640,11 @@ function forumDispatch($op)
 
             break;
         case 'downforum':
-            moveforum($_GET['idForum'], 'down');
+            moveforum($idForum, 'down');
 
             break;
         case 'moveupforum':
-            moveforum($_GET['idForum'], 'up');
-
+            moveforum($idForum, 'up');
             break;
         case 'modstatus':
             changestatus();
@@ -4724,13 +4753,14 @@ function forumDispatch($op)
             break;
         //-----------------------------------------------//
         case 'download':
+            $id_message = sanitizeInt($_GET['id']);
             $query = 'SELECT idForum' .
                 ' FROM %lms_forumthread' .
                 ' WHERE idThread = ' .
                 '(' .
                 ' SELECT idThread' .
                 ' FROM %lms_forummessage' .
-                " WHERE idMessage = '" . (int) $_GET['id'] . "'" .
+                " WHERE idMessage = '" . $id_message . "'" .
                 ')';
 
             list($id_forum) = sql_fetch_row(sql_query($query));
@@ -4743,7 +4773,7 @@ function forumDispatch($op)
             list($title, $attach) = sql_fetch_row(sql_query('
 			SELECT title, attach
 			FROM ' . $GLOBALS['prefix_lms'] . "_forummessage
-			WHERE idMessage='" . (int) $_GET['id'] . "'"));
+			WHERE idMessage='" . $id_message . "'"));
             if (!$attach) {
                 $GLOBALS['page']->add(getErrorUi('Sorry, such file does not exist!'), 'content');
 

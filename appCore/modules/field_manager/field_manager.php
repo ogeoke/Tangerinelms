@@ -87,17 +87,33 @@ function field_list()
     //display inserted field--------------------------------------------
     $tb_field = new Table(FormaLms\lib\Get::sett('visuItem'));
 
-    $query_field_display = '
+
+    $langCode = Lang::get();
+
+    $filterType = null;
+    if (isset($_POST['filter_type_field']) && $_POST['filter_type_field'] !== 'all_field') {
+        $filterKey = $_POST['filter_type_field'];
+        $filterType = isset($field_av[$filterKey])
+            ? sanitizeData($field_av[$filterKey])
+            : null;
+    }
+
+    $filterName = null;
+    if (isset($_POST['filter_name_field']) && $_POST['filter_name_field'] !== $lang->def('_SEARCH')) {
+        $filterName = sanitizeData($filter_name_field);
+    }
+
+    $query_field_display = "
 	SELECT id_common, type_field, translation
-	FROM ' . $GLOBALS['prefix_fw'] . "_field
-	WHERE lang_code = '" . Lang::get() . "'
-		" . (isset($_POST['filter_type_field']) && $_POST['filter_type_field'] != 'all_field' ?
-            " AND type_field = '" . $field_av[$_POST['filter_type_field']] . "' " :
-            '') . '
-		' . (isset($_POST['filter_name_field']) && $_POST['filter_name_field'] != $lang->def('_SEARCH') ?
-            " AND translation LIKE '%" . $filter_name_field . "%'" :
-            '') . '
-	ORDER BY sequence';
+	FROM " . $GLOBALS['prefix_fw'] . "_field
+	WHERE lang_code = '" . $langCode . "'
+		" . ($filterType !== null
+            ? " AND type_field = '" . $filterType . "' "
+            : '') . "
+		" . ($filterName !== null
+            ? " AND translation LIKE '%" . $filterName . "%'"
+            : '') . "
+	ORDER BY sequence";
     $re_field_display = sql_query($query_field_display);
     $all_fields = sql_num_rows($re_field_display);
 

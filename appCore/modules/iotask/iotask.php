@@ -873,7 +873,7 @@ function ioTask_UITemplateNew(&$module)
 
     //check if the form was submitted
     if(isset($_POST['upload_template'])){
-        $file_name = $_POST['file_name'];
+        $file_name = sanitize_filename($_POST['file_name']);
         $overwrite_file = isset($_POST['overwrite_file']) && $_POST['overwrite_file'] === 'true';
         $file_import = $_FILES['file_import'];
 
@@ -937,7 +937,7 @@ function ioTask_UITemplateDelete(&$module, $action)
     if (is_array($action)) {
         if (key($action) == '--confirm--') {
             $path = _files_ . '/common/iofiles/';
-            $template_name = $_POST['template_name'];
+            $template_name = sanitize_filename($_POST['template_name']);
             if (!empty($template_name) && file_exists($path . $template_name)) {
                 if (unlink($path . $template_name)) {
                     Util::jump_to('index.php?modname=iotask&op=display&gotab=templates&res=del_ok');

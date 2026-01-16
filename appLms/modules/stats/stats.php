@@ -1023,10 +1023,10 @@ function statoneuseroneitem()
     $out->add('<div class="std_block">'
         . getBackUi('index.php?modname=stats&amp;op=statitem&amp;idItem=' . $idItem, $lang->def('_BACK')));
     //$out->add( $form->openForm( 'orgshow', 'index.php?modname=stats&amp;op=statitem&amp;idItem='.$idItem ) );
-
+    $idOrg = sanitizeInt($_GET['idItem']);
     [$titleLO, $objectType] = sql_fetch_row(sql_query('SELECT title, objectType FROM '
         . $GLOBALS['prefix_lms'] . '_organization'
-        . " WHERE idOrg='" . (int)$_GET['idItem'] . "'"));
+        . " WHERE idOrg='" . $idOrg . "'"));
 
     $user_info = $aclManager->getUser($idst_user, false);
 
@@ -1075,10 +1075,10 @@ function statoneuseroneitemdetails()
     $out->add('<div class="std_block">'
         . getBackUi('index.php?modname=stats&amp;op=' . $backto . '&amp;idUser=' . $idst_user . '&amp;idItem=' . $idItem, $lang->def('_BACK')));
     //$out->add( $form->openForm( 'orgshow', 'index.php?modname=stats&amp;op=statitem&amp;idItem='.$idItem ) );
-
+    $idOrg = sanitizeInt($_GET['idItem']);
     [$titleLO, $objectType] = sql_fetch_row(sql_query('SELECT title, objectType FROM '
         . $GLOBALS['prefix_lms'] . '_organization'
-        . " WHERE idOrg='" . (int)$_GET['idItem'] . "'"));
+        . " WHERE idOrg='" . $idOrg . "'"));
 
     $user_info = $aclManager->getUser($idst_user, false);
 
@@ -1126,10 +1126,10 @@ function statoneuseroneitemhistory()
     $out->add('<div class="std_block">'
         . getBackUi('index.php?modname=stats&amp;op=' . $backto . '&amp;idUser=' . $idst_user . '&amp;idItem=' . $idItem, $lang->def('_BACK')));
     //$out->add( $form->openForm( 'orgshow', 'index.php?modname=stats&amp;op=statitem&amp;idItem='.$idItem ) );
-
+    $idOrg = sanitizeInt($_GET['idItem']);
     [$titleLO, $objectType] = sql_fetch_row(sql_query('SELECT title, objectType FROM '
         . $GLOBALS['prefix_lms'] . '_organization'
-        . " WHERE idOrg='" . (int)$_GET['idItem'] . "'"));
+        . " WHERE idOrg='" . $idOrg . "'"));
 
     $user_info = $aclManager->getUser($idst_user, false);
 

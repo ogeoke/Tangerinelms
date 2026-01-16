@@ -43,6 +43,7 @@ function event_manager_view($op)
         $arr_permission = $_POST['permission'];
         $arr_channel = $_POST['channel'];
         foreach ($arr_permission as $key => $permission) {
+            $permission = sanitizeData($permission);
             $result = sql_query('UPDATE ' . $GLOBALS['prefix_fw'] . '_event_manager '
                                     . "   SET permission='" . $permission . "'"
                                     . (isset($arr_channel[$key]) ?
@@ -159,6 +160,7 @@ function event_user_view($op)
                                 . "   AND idst = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'");
 
                 $channels = isset($arr_channel[$idEventMgr]) ? (implode(',', $arr_channel[$idEventMgr])) : '';
+                $channels = sanitizeData($channels);
                 if (sql_num_rows($rs_test) == 1) {
                     $query = 'UPDATE ' . $GLOBALS['prefix_fw'] . '_event_user '
                             . " SET channel='" . $channels . "'"
@@ -305,6 +307,8 @@ function event_special_view($op)
         $arr_show_level = $_POST['show_level'];
         $idClass = 0;
         foreach ($arr_platform as $key => $platform) {
+            $platform = sanitizeData($platform);
+            $recipient = sanitizeData($arr_recipients[$key]);
             if ($key == 0) {
                 if ($platform != '') {
                     $result1 = sql_query('INSERT INTO ' . $GLOBALS['prefix_fw'] . '_event_class '
@@ -318,7 +322,7 @@ function event_special_view($op)
 
                     $result1 = sql_query('INSERT INTO ' . $GLOBALS['prefix_fw'] . '_event_manager '
                                             . ' (idClass,recipients,show_level) VALUES '
-                                            . " ('" . $idClass . "','" . $arr_recipients[$key] . "','" . $arr_show_level[$key] . "') ");
+                                            . " ('" . $idClass . "','" . $recipient . "','" . $arr_show_level[$key] . "') ");
                 }
             } else {
                 $result1 = sql_query('UPDATE ' . $GLOBALS['prefix_fw'] . '_event_class '
@@ -332,6 +336,7 @@ function event_special_view($op)
             }
         }
         foreach ($arr_recipients as $key => $recipients) {
+            $recipients = sanitizeData($recipients);
             if ($key == 0) {
                 // do nothing
             } else {

@@ -889,12 +889,12 @@ class CourseAlms extends Model
 
         if (is_null($data_params)) {
             // Backward compatibility.
-            $data_params = $_POST;
+            $data_params = sanitizeData($_POST);
         }
 
         if (is_null($id_course)) {
             // Backward compatibility.
-            $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
+            $id_course = sanitizeInt(FormaLms\lib\Get::req('id_course', DOTY_INT, 0));
         }
 
         require_once _base_ . '/lib/lib.upload.php';
@@ -1129,20 +1129,24 @@ class CourseAlms extends Model
             $has_editions = $cinfo['course_edition'] > 0;
             $has_classrooms = $cinfo['course_type'] == 'classroom';
 
+            $code = sanitizeData($data_params['course_code']);
+            $name = sanitizeData($data_params['course_name']);
+            $description = sanitizeData($data_params['course_descr']);
             if ($has_editions) {
+                
                 $query_editon = 'UPDATE %lms_course_editions '
-                    . " SET code = '" . sanitizeData($data_params['course_code']) . "', "
-                    . " name = '" . sanitizeData($data_params['course_name']) . "', "
-                    . " description  = '" . sanitizeData($data_params['course_descr']) . "' "
+                    . " SET code = '" . $code . "', "
+                    . " name = '" . $name . "', "
+                    . " description  = '" . $description . "' "
                     . " WHERE id_course = '" . $id_course . "' ";
                 sql_query($query_editon);
             }
 
             if ($has_classrooms) {
                 $query_editon = 'UPDATE %lms_course_date '
-                    . " SET code = '" . sanitizeData($data_params['course_code']) . "', "
-                    . " name = '" . sanitizeData($data_params['course_name']) . "', "
-                    . " description  = '" . sanitizeData($data_params['course_descr']) . "' "
+                    . " SET code = '" . $code . "', "
+                    . " name = '" . $name . "', "
+                    . " description  = '" . $description . "' "
                     . " WHERE id_course = '" . $id_course . "' ";
                 sql_query($query_editon);
             }
@@ -1923,7 +1927,7 @@ class CourseAlms extends Model
         }
 
         if ($courseId <= 0 && isset($data_params['id_course'])) {
-            $courseId = (int)$data_params['id_course'];
+            $courseId = sanitizeInt($data_params['id_course']);
         }
 
         if ($courseId <= 0) {

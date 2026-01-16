@@ -227,6 +227,7 @@ class CField_Icq extends Field_Contact
             //insert other field
             $id_common = sanitizeInt($this->id_common);
             foreach ($_POST['new_icq'] as $lang_code => $translation) {
+                $translation = sanitizeData($translation);
                 if (isset($existsing_translation[$lang_code])) {
                     if (!sql_query('
 					UPDATE ' . $this->_getMainTable() . "

@@ -100,7 +100,7 @@ function subscribe()
                             . $form->closeButtonSpace());
             } else {
                 require_once _adm_ . '/lib/lib.code.php';
-                $code = $_POST['course_autoregistration_code'];
+                $code = sanitizeData($_POST['course_autoregistration_code']);
 
                 $code_manager = new CodeManager();
 
@@ -119,6 +119,7 @@ function subscribe()
                     $subscribe = new CourseSubscribe_Management();
 
                     foreach ($array_course as $id_course) {
+                        $id_course = sanitizeInt($id_course);
                         $query_control = 'SELECT COUNT(*)'
                                             . ' FROM %lms_courseuser'
                                             . ' WHERE idCourse = ' . $id_course

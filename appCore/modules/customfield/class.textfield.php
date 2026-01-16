@@ -70,7 +70,7 @@ class Field_Textfield extends Field
             $show_on = '';
             if (isset($_POST['show_on_platform'])) {
                 foreach ($_POST['show_on_platform']  as $code) {
-                    $show_on .= $code . ',';
+                    $show_on .= sanitizeData($code) . ',';
                 }
             }
             //control if all is ok
@@ -133,12 +133,14 @@ class Field_Textfield extends Field
             if (!sql_query('
 			INSERT INTO ' . $this->_getMainLangTable() . "
 			(id_field, lang_code, translation) VALUES
-			('" . $id_field . "', '" . $mand_lang . "', '" . $_POST['new_textfield'][$mand_lang] . "') ")) {
+			('" . $id_field . "', '" . $mand_lang . "', '" . sanitizeData($_POST['new_textfield'][$mand_lang]) . "') ")) {
                 Util::jump_to($back . '&result=fail');
             }
             $re = true;
             //insert other field
             foreach ($_POST['new_textfield'] as $lang_code => $translation) {
+                $lang_code = sanitizeData($lang_code);
+                $translation = sanitizeData($translation);
                 if ($mand_lang != $lang_code && $translation != $lang->def('_FIELD_NAME') && trim($translation) != '') {
                     $re_ins = sql_query('
 					INSERT INTO ' . $this->_getMainLangTable() . "
@@ -239,7 +241,7 @@ class Field_Textfield extends Field
             $show_on = '';
             if (isset($_POST['show_on_platform'])) {
                 foreach ($_POST['show_on_platform']  as $code) {
-                    $show_on .= $code . ',';
+                    $show_on .= sanitizeData($code) . ',';
                 }
             }
             //control if all is ok
@@ -282,6 +284,8 @@ class Field_Textfield extends Field
             $re = true;
             //insert other field
             foreach ($_POST['new_textfield'] as $lang_code => $translation) {
+                $lang_code = sanitizeData($lang_code);
+                $translation = sanitizeData($translation);
                 if (isset($existsing_translation[$lang_code])) {
                     if (!sql_query('
 					UPDATE ' . $this->_getMainTable() . "
@@ -689,10 +693,11 @@ class Field_Textfield extends Field
 		WHERE id_obj = '" . $id_obj . "' AND
 			id_field = '" . (int) $this->id_field . "'");
         $some_entry = sql_num_rows($re_entry);
+        $objectEntry = sanitizeData($_POST['field_' . $this->getFieldType()][$this->id_field]);
         if ($some_entry) {
             if (!sql_query('
 			UPDATE ' . $this->_getObjEntryTable() . "
-			SET obj_entry = '" . $_POST['field_' . $this->getFieldType()][$this->id_field] . "'
+			SET obj_entry = '$objectEntry'
 			WHERE id_obj = '" . $id_obj . "' AND
 			id_field = '" . (int) $this->id_field . "'")) {
                 return false;
@@ -703,7 +708,7 @@ class Field_Textfield extends Field
 			( id_obj, id_field, obj_entry ) VALUES
 			(	'" . $id_obj . "',
 				'" . (int) $this->id_field . "',
-				'" . $_POST['field_' . $this->getFieldType()][$this->id_field] . "')")) {
+				'$objectEntry')")) {
                 return false;
             }
         }

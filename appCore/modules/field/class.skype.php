@@ -62,7 +62,7 @@ class CField_Skype extends Field_Contact
             $show_on = '';
             if (isset($_POST['show_on_platform'])) {
                 foreach ($_POST['show_on_platform']  as $code) {
-                    $show_on .= $code . ',';
+                    $show_on .= sanitizeData($code) . ',';
                 }
             }
             //control if all is ok
@@ -88,10 +88,13 @@ class CField_Skype extends Field_Contact
             }
 
             // Insert mandatory field
+            $use_multilang = (isset($_POST['use_multi_lang']) ? 1 : 0);
+            $lang_trans = sanitizeData($_POST['new_skype'][$mand_lang]);
+
             if (!sql_query('
 			INSERT INTO ' . $this->_getMainTable() . "
 			(type_field, lang_code, translation, show_on_platform, use_multilang) VALUES
-			('" . self::getFieldType() . "', '" . $mand_lang . "', '" . $_POST['new_skype'][$mand_lang] . "', '" . $show_on . "', '" . $use_multilang . "') ")) {
+			('" . self::getFieldType() . "', '" . $mand_lang . "', '" . $lang_trans . "', '" . $show_on . "', '" . $use_multilang . "') ")) {
                 Util::jump_to($back . '&result=fail');
             }
             list($id_common) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
@@ -170,6 +173,7 @@ class CField_Skype extends Field_Contact
         $lang = FormaLanguage::createInstance('field');
         $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
         $out = &$GLOBALS['page'];
+        $id_common = sanitizeInt($this->id_common);
 
         if (isset($_POST['undo'])) {
             //undo action
@@ -216,7 +220,7 @@ class CField_Skype extends Field_Contact
             //insert other field
             if (isset($_POST['show_on_platform'])) {
                 foreach ($_POST['show_on_platform']  as $code) {
-                    $show_on .= $code . ',';
+                    $show_on .= sanitizeData($code) . ',';
                 }
             }
             //insert other field
@@ -227,14 +231,14 @@ class CField_Skype extends Field_Contact
 					SET translation = '" . $translation . "',
 						show_on_platform = '" . $show_on . "',
 						use_multilang = '" . $use_multilang . "'
-					WHERE id_common = '" . (int) $this->id_common . "' AND lang_code = '" . $lang_code . "'")) {
+					WHERE id_common = '" . $id_common . "' AND lang_code = '" . $lang_code . "'")) {
                         $re = false;
                     }
                 } else {
                     if (!sql_query('
 					INSERT INTO ' . $this->_getMainTable() . "
 					(type_field, id_common, lang_code, translation, show_on_platform, use_multilang ) VALUES
-					('" . self::getFieldType() . "', '" . (int) $this->id_common . "', '" . $lang_code . "', '" . $translation . "', '" . $show_on . "', '" . $use_multilang . "') ")) {
+					('" . self::getFieldType() . "', '" . $id_common . "', '" . $lang_code . "', '" . $translation . "', '" . $show_on . "', '" . $use_multilang . "') ")) {
                         $re = false;
                     }
                 }
@@ -305,11 +309,13 @@ class CField_Skype extends Field_Contact
      */
     public function show($id_user)
     {
+        $id_common = sanitizeInt($this->id_common);
+        $id_user = sanitizeInt($id_user);
         list($user_entry) = sql_fetch_row(sql_query('
 		SELECT user_entry
 		FROM ' . $this->_getUserEntryTable() . "
-		WHERE id_user = '" . (int) $id_user . "' AND
-			id_common = '" . (int) $this->id_common . "' AND
+		WHERE id_user = " . $id_user . " AND
+			id_common = " . $id_common  . " AND
 			id_common_son = '0'"));
 
         return $user_entry;
@@ -328,22 +334,24 @@ class CField_Skype extends Field_Contact
     {
         require_once _base_ . '/lib/lib.form.php';
 
+        $id_common = sanitizeInt($this->id_common);
+
         if (isset($_POST['field_' . self::getFieldType()])
-            && isset($_POST['field_' . self::getFieldType()][$this->id_common])) {
-            $user_entry = $_POST['field_' . self::getFieldType()][$this->id_common];
+            && isset($_POST['field_' . self::getFieldType()][$id_common])) {
+            $user_entry = $_POST['field_' . self::getFieldType()][$id_common];
         } else {
             list($user_entry) = sql_fetch_row(sql_query('
 			SELECT user_entry
 			FROM ' . $this->_getUserEntryTable() . "
 			WHERE id_user = '" . (int) $id_user . "' AND
-				id_common = '" . (int) $this->id_common . "' AND
+				id_common = '" . $id_common . "' AND
 				id_common_son = '0'"));
         }
 
         $re_field = sql_query('
 		SELECT translation
 		FROM ' . $this->_getMainTable() . "
-		WHERE lang_code = '" . Lang::get() . "' AND id_common = '" . (int) $this->id_common . "' AND type_field = '" . self::getFieldType() . "'");
+		WHERE lang_code = '" . Lang::get() . "' AND id_common = '" . $id_common . "' AND type_field = '" . self::getFieldType() . "'");
         list($translation) = sql_fetch_row($re_field);
 
         if ($value !== null) {
@@ -351,17 +359,17 @@ class CField_Skype extends Field_Contact
         }
 
         if ($registrationLayout) {
-            $error = (isset($registrationErrors) && $registrationErrors[$this->id_common]);
-            $errorMessage = $registrationErrors[$this->id_common]['msg'];
+            $error = (isset($registrationErrors) && $registrationErrors[$id_common]);
+            $errorMessage = $registrationErrors[$id_common]['msg'];
 
             $formField = '<div class="auth-page__input-container">';
 
-            $formField .= '<label for="field_' . self::getFieldType() . '_' . $this->id_common.'">'. $translation . ($mandatory ? ' <span class="mandatory">*</span>' : '').'</label>';
+            $formField .= '<label for="field_' . self::getFieldType() . '_' . $id_common.'">'. $translation . ($mandatory ? ' <span class="mandatory">*</span>' : '').'</label>';
 
             $formField .= Form::getInputTextfield(
                     'form-control ' . ($error ? 'has-error' : ''),
-                    'field_' . self::getFieldType() . '_' . $this->id_common,
-                    'field_' . self::getFieldType() . '[' . $this->id_common . ']',
+                'field_' . self::getFieldType() . '_' . $id_common,
+                'field_' . self::getFieldType() . '[' . $id_common . ']',
                     $user_entry,
                     '',
                     255,
@@ -382,8 +390,8 @@ class CField_Skype extends Field_Contact
         }
 
         return Form::getTextfield($translation . ($mandatory ? ' <span class="mandatory">*</span>' : ''),
-                                'field_' . self::getFieldType() . '_' . $this->id_common,
-                                'field_' . self::getFieldType() . '[' . $this->id_common . ']',
+                                'field_' . self::getFieldType() . '_' . $id_common,
+                                'field_' . self::getFieldType() . '[' . $id_common . ']',
                                 255,
                                 $user_entry,
                                 $translation);
@@ -461,22 +469,25 @@ class CField_Skype extends Field_Contact
         if (!isset($_POST['field_' . self::getFieldType()][$this->id_common])) {
             return true;
         }
+        $id_common = sanitizeInt($this->id_common);
+        $id_user = sanitizeInt($id_user);
         $re_entry = sql_query('
 		SELECT user_entry
 		FROM ' . $this->_getUserEntryTable() . "
-		WHERE id_user = '" . (int) $id_user . "' AND
-			id_common = '" . (int) $this->id_common . "' AND
+		WHERE id_user = '" . $id_user . "' AND
+			id_common = '" . $id_common . "' AND
 			id_common_son = '0'");
         $some_entry = sql_num_rows($re_entry);
+        $userEntry = sanitizeData($_POST['field_' . self::getFieldType()][$id_common]);
         if ($some_entry) {
             if ($no_overwrite) {
                 return true;
             }
             if (!sql_query('
 			UPDATE ' . $this->_getUserEntryTable() . "
-			SET user_entry = '" . $_POST['field_' . self::getFieldType()][$this->id_common] . "'
-			WHERE id_user = '" . (int) $id_user . "' AND
-			id_common = '" . (int) $this->id_common . "' AND
+			SET user_entry = '" . $userEntry . "'
+			WHERE id_user = '" . $id_user . "' AND
+			id_common = '" . $id_common . "' AND
 			id_common_son = '0'")) {
                 return false;
             }
@@ -484,10 +495,10 @@ class CField_Skype extends Field_Contact
             if (!sql_query('
 			INSERT INTO ' . $this->_getUserEntryTable() . "
 			( id_user, id_common, id_common_son, user_entry ) VALUES
-			(	'" . (int) $id_user . "',
-				'" . (int) $this->id_common . "',
+			(	'" . $id_user . "',
+				'" . $id_common . "',
 				'0',
-				'" . $_POST['field_' . self::getFieldType()][$this->id_common] . "')")) {
+				'" . $userEntry . "')")) {
                 return false;
             }
         }
@@ -507,11 +518,18 @@ class CField_Skype extends Field_Contact
      */
     public function storeDirect($id_user, $value, $is_id, $no_overwrite, $int_userid = true)
     {
+        if (($int_userid) || (empty($id_user))) {
+            $id_user = (int) $id_user;
+        }
+
+        $value = sanitizeData(stripslashes($value));
+        $id_common = sanitizeInt($this->id_common);
+
         $re_entry = sql_query('
 		SELECT user_entry
 		FROM ' . $this->_getUserEntryTable() . "
-		WHERE id_user = '" . (int) $id_user . "' AND
-			id_common = '" . (int) $this->id_common . "' AND
+		WHERE id_user = '" . $id_user . "' AND
+			id_common = '" . $id_common . "' AND
 			id_common_son = '0'");
         $some_entry = sql_num_rows($re_entry);
         if ($some_entry) {
@@ -521,8 +539,8 @@ class CField_Skype extends Field_Contact
             if (!sql_query('
 			UPDATE ' . $this->_getUserEntryTable() . "
 			SET user_entry = '" . $value . "'
-			WHERE id_user = '" . (int) $id_user . "' AND
-				id_common = '" . (int) $this->id_common . "' AND
+			WHERE id_user = '" . $id_user . "' AND
+				id_common = '" . $id_common . "' AND
 				id_common_son = '0'")) {
                 return false;
             }
@@ -530,8 +548,8 @@ class CField_Skype extends Field_Contact
             if (!sql_query('
 			INSERT INTO ' . $this->_getUserEntryTable() . "
 			( id_user, id_common, id_common_son, user_entry ) VALUES
-			(	'" . (int) $id_user . "',
-				'" . (int) $this->id_common . "',
+			(	'" . $id_user . "',
+				'" . $id_common . "',
 				'0',
 				'" . $value . "')")) {
                 return false;
@@ -553,12 +571,15 @@ class CField_Skype extends Field_Contact
             return true;
         }
 
+        $value = sanitizeData(stripslashes($value));
+
         $arr_existent = [];
         $arr_new = $idst_users;
+        $id_common = sanitizeInt($this->id_common);
 
         $query = 'SELECT id_user, user_entry FROM ' . $this->_getUserEntryTable() . ' '
             . ' WHERE id_user IN (' . implode(',', $idst_users) . ') '
-            . " AND id_common = '" . (int) $this->id_common . "' AND id_common_son = '0'";
+            . " AND id_common = '" . $id_common . "' AND id_common_son = '0'";
         $res = sql_query($query);
         if ($res) {
             if (sql_num_rows($res) > 0) {
@@ -574,14 +595,14 @@ class CField_Skype extends Field_Contact
                 }
                 $query = 'UPDATE ' . $this->_getUserEntryTable() . " SET user_entry = '" . $value . "' "
                     . ' WHERE id_user IN (' . implode(',', $arr_existent) . ') '
-                    . " AND id_common = '" . (int) $this->id_common . "' AND id_common_son = '0'";
+                    . " AND id_common = '" . $id_common . "' AND id_common_son = '0'";
                 $res1 = sql_query($query);
             }
 
             if (!empty($arr_new)) {
                 $insert_values = [];
                 foreach ($arr_new as $idst) {
-                    $insert_values[] = "(	'" . (int) $idst . "', '" . (int) $this->id_common . "', '0', '" . $value . "')";
+                    $insert_values[] = "(	'" . (int) $idst . "', '" . $id_common . "', '0', '" . $value . "')";
                 }
                 $query = 'INSERT INTO ' . $this->_getUserEntryTable() . ' '
                     . '( id_user, id_common, id_common_son, user_entry ) VALUES '

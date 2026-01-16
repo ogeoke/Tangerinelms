@@ -61,7 +61,7 @@ class Field_Textfield extends Field
             $show_on = '';
             if (isset($_POST['show_on_platform'])) {
                 foreach ($_POST['show_on_platform']  as $code) {
-                    $show_on .= $code . ',';
+                    $show_on .= sanitizeData($code) . ',';
                 }
             }
             //control if all is ok
@@ -87,10 +87,13 @@ class Field_Textfield extends Field
             }
 
             // Insert mandatory field
+            $lang_trans = sanitizeData($_POST['new_textfield'][$mand_lang]);
+            $use_multilang = (isset($_POST['use_multi_lang']) ? 1 : 0);
+
             if (!sql_query('
 			INSERT INTO ' . $this->_getMainTable() . "
 			(type_field, lang_code, translation, show_on_platform, use_multilang) VALUES
-			('" . self::getFieldType() . "', '" . $mand_lang . "', '" . $_POST['new_textfield'][$mand_lang] . "', '" . $show_on . "', '" . $use_multilang . "') ")) {
+			('" . self::getFieldType() . "', '" . $mand_lang . "', '" . $lang_trans . "', '" . $show_on . "', '" . $use_multilang . "') ")) {
                 Util::jump_to($back . '&result=fail');
             }
             list($id_common) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
@@ -169,6 +172,7 @@ class Field_Textfield extends Field
         $lang = FormaLanguage::createInstance('field');
         $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
         $out = &$GLOBALS['page'];
+        $id_common = sanitizeInt($this->id_common);
 
         if (isset($_POST['undo'])) {
             //undo action
@@ -215,7 +219,7 @@ class Field_Textfield extends Field
             //insert other field
             if (isset($_POST['show_on_platform'])) {
                 foreach ($_POST['show_on_platform']  as $code) {
-                    $show_on .= $code . ',';
+                    $show_on .= sanitizeData($code) . ',';
                 }
             }
             //insert other field
@@ -226,14 +230,14 @@ class Field_Textfield extends Field
 					SET translation = '" . $translation . "',
 						show_on_platform = '" . $show_on . "',
 						use_multilang = '" . $use_multilang . "'
-					WHERE id_common = '" . (int) $this->id_common . "' AND lang_code = '" . $lang_code . "'")) {
+					WHERE id_common = '" . $id_common . "' AND lang_code = '" . $lang_code . "'")) {
                         $re = false;
                     }
                 } else {
                     if (!sql_query('
 					INSERT INTO ' . $this->_getMainTable() . "
 					(type_field, id_common, lang_code, translation, show_on_platform, use_multilang ) VALUES
-					('" . self::getFieldType() . "', '" . (int) $this->id_common . "', '" . $lang_code . "', '" . $translation . "', '" . $show_on . "', '" . $use_multilang . "') ")) {
+					('" . self::getFieldType() . "', '" . $id_common . "', '" . $lang_code . "', '" . $translation . "', '" . $show_on . "', '" . $use_multilang . "') ")) {
                         $re = false;
                     }
                 }
@@ -304,11 +308,12 @@ class Field_Textfield extends Field
      */
     public function show($id_user)
     {
+        $id_common = sanitizeInt($this->id_common);
         list($user_entry) = sql_fetch_row(sql_query('
 		SELECT user_entry
 		FROM ' . $this->_getUserEntryTable() . "
 		WHERE id_user = '" . (int) $id_user . "' AND
-			id_common = '" . (int) $this->id_common . "' AND
+			id_common = '" . $id_common  . "' AND
 			id_common_son = '0'"));
 
         return $user_entry;
@@ -316,11 +321,12 @@ class Field_Textfield extends Field
 
     public function showInLang($id_user, $lang)
     {
+        $id_common = sanitizeInt($this->id_common);
         list($user_entry) = sql_fetch_row(sql_query('
 		SELECT user_entry
 		FROM ' . $this->_getUserEntryTable() . "
 		WHERE id_user = '" . (int) $id_user . "' AND
-			id_common = '" . (int) $this->id_common . "' AND
+			id_common = '" . $id_common . "' AND
 			id_common_son = '0' AND language='" . $lang . "'"));
 
         return $user_entry;
@@ -339,22 +345,24 @@ class Field_Textfield extends Field
     {
         require_once _base_ . '/lib/lib.form.php';
 
+        $id_common = sanitizeInt($this->id_common);
+
         if (isset($_POST['field_' . self::getFieldType()])
-            && isset($_POST['field_' . self::getFieldType()][$this->id_common])) {
-            $user_entry = $_POST['field_' . self::getFieldType()][$this->id_common];
+            && isset($_POST['field_' . self::getFieldType()][$id_common])) {
+            $user_entry = $_POST['field_' . self::getFieldType()][$id_common];
         } else {
             list($user_entry) = sql_fetch_row(sql_query('
 			SELECT user_entry
 			FROM ' . $this->_getUserEntryTable() . "
 			WHERE id_user = '" . (int) $id_user . "' AND
-				id_common = '" . (int) $this->id_common . "' AND
+				id_common = '" . $id_common . "' AND
 				id_common_son = '0'"));
         }
 
         $re_field = sql_query('
 		SELECT translation
 		FROM ' . $this->_getMainTable() . "
-		WHERE lang_code = '" . Lang::get() . "' AND id_common = '" . (int) $this->id_common . "' AND type_field = '" . self::getFieldType() . "'");
+		WHERE lang_code = '" . Lang::get() . "' AND id_common = '" . $id_common . "' AND type_field = '" . self::getFieldType() . "'");
         list($translation) = sql_fetch_row($re_field);
 
         if ($value !== null) {
@@ -362,17 +370,17 @@ class Field_Textfield extends Field
         }
 
         if ($registrationLayout) {
-            $error = (isset($registrationErrors) && $registrationErrors[$this->id_common]);
-            $errorMessage = $registrationErrors[$this->id_common]['msg'];
+            $error = (isset($registrationErrors) && $registrationErrors[$id_common]);
+            $errorMessage = $registrationErrors[$id_common]['msg'];
 
             $formField = '<div class="auth-page__input-container">';
 
-            $formField .= '<label for="field_' . self::getFieldType() . '_' . $this->id_common.'">'. $translation . ($mandatory ? ' <span class="mandatory">*</span>' : '').'</label>';
+            $formField .= '<label for="field_' . self::getFieldType() . '_' . $id_common.'">'. $translation . ($mandatory ? ' <span class="mandatory">*</span>' : '').'</label>';
 
             $formField .= Form::getInputTextfield(
                 'form-control ' . ($error ? 'has-error' : ''),
-                'field_' . self::getFieldType() . '_' . $this->id_common,
-                'field_' . self::getFieldType() . '[' . $this->id_common . ']',
+                'field_' . self::getFieldType() . '_' . $id_common,
+                'field_' . self::getFieldType() . '[' . $id_common . ']',
                 $user_entry,
                 '',
                 255,
@@ -392,8 +400,8 @@ class Field_Textfield extends Field
         }
 
         return Form::getTextfield($translation . ($mandatory ? ' <span class="mandatory">*</span>' : ''),
-                                'field_' . self::getFieldType() . '_' . $this->id_common,
-                                'field_' . self::getFieldType() . '[' . $this->id_common . ']',
+                                'field_' . self::getFieldType() . '_' . $id_common,
+                                'field_' . self::getFieldType() . '[' . $id_common . ']',
                                 255,
                                 $user_entry,
                                 $translation);
@@ -406,18 +414,19 @@ class Field_Textfield extends Field
 
         $found_in_post = false;
         $larr = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $id_common = sanitizeInt($this->id_common);
         foreach ($larr as $lang) {
             if (isset($_POST['field_' . self::getFieldType()]) &&
-                   isset($_POST['field_' . self::getFieldType()][$this->id_common][$lang])) {
+                   isset($_POST['field_' . self::getFieldType()][$id_common][$lang])) {
                 $found_in_post = true;
-                $user_entry[$lang] = $_POST['field_' . self::getFieldType()][$this->id_common][$lang];
+                $user_entry[$lang] = $_POST['field_' . self::getFieldType()][$id_common][$lang];
             }
         }
 
         if (!$found_in_post) {
             $qtxt = 'SELECT user_entry,language FROM ' . $this->_getUserEntryTable() . ' ';
             $qtxt .= "WHERE id_user = '" . (int) $id_user . "' AND ";
-            $qtxt .= "id_common = '" . (int) $this->id_common . "' AND ";
+            $qtxt .= "id_common = '" . $id_common . "' AND ";
             $qtxt .= "id_common_son = '0'";
 
             $q = sql_query($qtxt);
@@ -433,13 +442,13 @@ class Field_Textfield extends Field
         $re_field = sql_query('
 		SELECT translation
 		FROM ' . $this->_getMainTable() . "
-		WHERE lang_code = '" . Lang::get() . "' AND id_common = '" . (int) $this->id_common . "' AND type_field = '" . self::getFieldType() . "'");
+		WHERE lang_code = '" . Lang::get() . "' AND id_common = '" . $id_common . "' AND type_field = '" . self::getFieldType() . "'");
         list($translation) = sql_fetch_row($re_field);
 
         foreach ($larr as $lang) {
             $label = $translation . ' (' . $lang . ')' . ($mandatory ? ' <span class="mandatory">*</span>' : '');
-            $field_id = 'field_' . self::getFieldType() . '_' . $this->id_common . '_' . $lang;
-            $field_name = 'field_' . self::getFieldType() . '[' . $this->id_common . '][' . $lang . ']';
+            $field_id = 'field_' . self::getFieldType() . '_' . $id_common . '_' . $lang;
+            $field_name = 'field_' . self::getFieldType() . '[' . $id_common . '][' . $lang . ']';
             $field_val = (isset($user_entry[$lang]) ? $user_entry[$lang] : '');
             $res .= Form::getTextfield($label, $field_id, $field_name, 255, $field_val);
         }
@@ -520,14 +529,17 @@ class Field_Textfield extends Field
             $id_user = (int) $id_user;
         }
 
-        if (!isset($_POST['field_' . self::getFieldType()][$this->id_common])) {
+        $id_common = sanitizeInt($this->id_common);
+
+        if (!isset($_POST['field_' . self::getFieldType()][$id_common])) {
             return true;
         }
+        $userEntry = sanitizeData($_POST['field_' . self::getFieldType()][$id_common]);
         $re_entry = sql_query('
 		SELECT user_entry
 		FROM ' . $this->_getUserEntryTable() . "
 		WHERE id_user = '" . $id_user . "' AND
-			id_common = '" . (int) $this->id_common . "' AND
+			id_common = '" . $id_common . "' AND
 			id_common_son = '0'");
         $some_entry = sql_num_rows($re_entry);
         if ($some_entry) {
@@ -536,9 +548,9 @@ class Field_Textfield extends Field
             }
             if (!sql_query('
 			UPDATE ' . $this->_getUserEntryTable() . "
-			SET user_entry = '" . $_POST['field_' . self::getFieldType()][$this->id_common] . "'
+			SET user_entry = '" . $userEntry . "'
 			WHERE id_user = '" . $id_user . "' AND
-			id_common = '" . (int) $this->id_common . "' AND
+			id_common = '" . $id_common . "' AND
 			id_common_son = '0'")) {
                 return false;
             }
@@ -547,9 +559,9 @@ class Field_Textfield extends Field
 			INSERT INTO ' . $this->_getUserEntryTable() . "
 			( id_user, id_common, id_common_son, user_entry ) VALUES
 			(	'" . $id_user . "',
-				'" . (int) $this->id_common . "',
+				'" . $id_common . "',
 				'0',
-				'" . $_POST['field_' . self::getFieldType()][$this->id_common] . "')")) {
+				'" . $userEntry . "')")) {
                 return false;
             }
         }
@@ -565,11 +577,13 @@ class Field_Textfield extends Field
             $id_user = (int) $id_user;
         }
 
+        $id_common = sanitizeInt($this->id_common);
+
         $q = sql_query('
 		SELECT user_entry, language
 		FROM ' . $this->_getUserEntryTable() . "
 		WHERE id_user = '" . $id_user . "' AND
-			id_common = '" . (int) $this->id_common . "' AND
+			id_common = '" . $id_common . "' AND
 			id_common_son = '0'");
 
         $lang_with_entry = [];
@@ -589,8 +603,8 @@ class Field_Textfield extends Field
 
             $larr = \FormaLms\lib\Forma::langManager()->getAllLangCode();
             foreach ($larr as $lang) {
-                if (isset($_POST['field_' . self::getFieldType()][$this->id_common][$lang])) {
-                    $user_entry = $_POST['field_' . self::getFieldType()][$this->id_common][$lang];
+                if (isset($_POST['field_' . self::getFieldType()][$id_common][$lang])) {
+                    $user_entry = $_POST['field_' . self::getFieldType()][$id_common][$lang];
                 } else {
                     $user_entry = '';
                 }
@@ -599,12 +613,12 @@ class Field_Textfield extends Field
                     $qtxt = 'UPDATE ' . $this->_getUserEntryTable() . ' ';
                     $qtxt .= "SET user_entry = '" . $user_entry . "' ";
                     $qtxt .= "WHERE id_user = '" . $id_user . "' AND ";
-                    $qtxt .= "id_common = '" . (int) $this->id_common . "' AND ";
+                    $qtxt .= "id_common = '" . $id_common . "' AND ";
                     $qtxt .= "id_common_son = '0' AND language='" . $lang . "'";
                 } else {
                     $qtxt = 'INSERT INTO ' . $this->_getUserEntryTable() . ' ';
                     $qtxt .= '(id_user, id_common, id_common_son, language, user_entry) VALUES ';
-                    $qtxt .= "(	'" . $id_user . "', '" . (int) $this->id_common . "', '0', '" . $lang . "', ";
+                    $qtxt .= "(	'" . $id_user . "', '" . $id_common . "', '0', '" . $lang . "', ";
                     $qtxt .= "'" . $user_entry . "')";
                 }
 
@@ -621,9 +635,9 @@ class Field_Textfield extends Field
 
             $larr = \FormaLms\lib\Forma::langManager()->getAllLangCode();
             foreach ($larr as $lang) {
-                if (isset($_POST['field_' . self::getFieldType()][$this->id_common][$lang])) {
-                    $ins_line = "(	'" . $id_user . "', '" . (int) $this->id_common . "', '0', '" . $lang . "', ";
-                    $ins_line .= "'" . $_POST['field_' . self::getFieldType()][$this->id_common][$lang] . "')";
+                if (isset($_POST['field_' . self::getFieldType()][$id_common][$lang])) {
+                    $ins_line = "(	'" . $id_user . "', '" . $id_common . "', '0', '" . $lang . "', ";
+                    $ins_line .= "'" . sanitizeData($_POST['field_' . self::getFieldType()][$id_common][$lang]) . "')";
                     $ins_arr[] = $ins_line;
                 }
             }
@@ -655,12 +669,13 @@ class Field_Textfield extends Field
         }
 
         $value = sanitizeData(stripslashes($value));
+        $id_common = sanitizeInt($this->id_common);
 
         $re_entry = sql_query('
 		SELECT user_entry
 		FROM ' . $this->_getUserEntryTable() . "
 		WHERE id_user = '" . $id_user . "' AND
-			id_common = '" . (int) $this->id_common . "' AND
+			id_common = '" . $id_common . "' AND
 			id_common_son = '0'");
         $some_entry = sql_num_rows($re_entry);
         if ($some_entry) {
@@ -671,7 +686,7 @@ class Field_Textfield extends Field
 			UPDATE ' . $this->_getUserEntryTable() . "
 			SET user_entry = '" . $value . "'
 			WHERE id_user = '" . $id_user . "' AND
-				id_common = '" . (int) $this->id_common . "' AND
+				id_common = '" . $id_common . "' AND
 				id_common_son = '0'")) {
                 return false;
             }
@@ -680,7 +695,7 @@ class Field_Textfield extends Field
 			INSERT INTO ' . $this->_getUserEntryTable() . "
 			( id_user, id_common, id_common_son, user_entry ) VALUES
 			(	'" . $id_user . "',
-				'" . (int) $this->id_common . "',
+				'" . $id_common . "',
 				'0',
 				'" . $value . "')")) {
                 return false;
@@ -706,10 +721,11 @@ class Field_Textfield extends Field
 
         $arr_existent = [];
         $arr_new = $idst_users;
+        $id_common = sanitizeInt($this->id_common);
 
         $query = 'SELECT id_user, user_entry FROM ' . $this->_getUserEntryTable() . ' '
             . ' WHERE id_user IN (' . implode(',', $idst_users) . ') '
-            . " AND id_common = '" . (int) $this->id_common . "' AND id_common_son = '0'";
+            . " AND id_common = '" . $id_common . "' AND id_common_son = '0'";
         $res = sql_query($query);
         if ($res) {
             if (sql_num_rows($res) > 0) {
@@ -725,14 +741,14 @@ class Field_Textfield extends Field
                 }
                 $query = 'UPDATE ' . $this->_getUserEntryTable() . " SET user_entry = '" . $value . "' "
                     . ' WHERE id_user IN (' . implode(',', $arr_existent) . ') '
-                    . " AND id_common = '" . (int) $this->id_common . "' AND id_common_son = '0'";
+                    . " AND id_common = '" . $id_common . "' AND id_common_son = '0'";
                 $res1 = sql_query($query);
             }
 
             if (!empty($arr_new)) {
                 $insert_values = [];
                 foreach ($arr_new as $idst) {
-                    $insert_values[] = "(	'" . (int) $idst . "', '" . (int) $this->id_common . "', '0', '" . $value . "')";
+                    $insert_values[] = "(	'" . (int) $idst . "', '" . $id_common . "', '0', '" . $value . "')";
                 }
                 $query = 'INSERT INTO ' . $this->_getUserEntryTable() . ' '
                     . '( id_user, id_common, id_common_son, user_entry ) VALUES '
@@ -752,11 +768,13 @@ class Field_Textfield extends Field
             $id_user = (int) $id_user;
         }
 
+        $id_common = sanitizeInt($this->id_common);
+
         $q = sql_query('
 		SELECT user_entry, language
 		FROM ' . $this->_getUserEntryTable() . "
 		WHERE id_user = '" . $id_user . "' AND
-			id_common = '" . (int) $this->id_common . "' AND
+			id_common = '" . $id_common . "' AND
 			id_common_son = '0'");
 
         $lang_with_entry = [];
@@ -787,12 +805,12 @@ class Field_Textfield extends Field
                     $qtxt = 'UPDATE ' . $this->_getUserEntryTable() . ' ';
                     $qtxt .= "SET user_entry = '" . $user_entry . "' ";
                     $qtxt .= "WHERE id_user = '" . $id_user . "' AND ";
-                    $qtxt .= "id_common = '" . (int) $this->id_common . "' AND ";
+                    $qtxt .= "id_common = '" . $id_common . "' AND ";
                     $qtxt .= "id_common_son = '0' AND language='" . $lang . "'";
                 } else {
                     $qtxt = 'INSERT INTO ' . $this->_getUserEntryTable() . ' ';
                     $qtxt .= '(id_user, id_common, id_common_son, language, user_entry) VALUES ';
-                    $qtxt .= "(	'" . $id_user . "', '" . (int) $this->id_common . "', '0', '" . $lang . "', ";
+                    $qtxt .= "(	'" . $id_user . "', '" . $id_common . "', '0', '" . $lang . "', ";
                     $qtxt .= "'" . $user_entry . "')";
                 }
 
@@ -810,7 +828,7 @@ class Field_Textfield extends Field
             $larr = \FormaLms\lib\Forma::langManager()->getAllLangCode();
             foreach ($larr as $lang) {
                 if (isset($value[$lang])) {
-                    $ins_line = "(	'" . $id_user . "', '" . (int) $this->id_common . "', '0', '" . $lang . "', ";
+                    $ins_line = "(	'" . $id_user . "', '" . $id_common . "', '0', '" . $lang . "', ";
                     $ins_line .= "'" . sanitizeData(stripslashes($value[$lang])) . "')";
                     $ins_arr[] = $ins_line;
                 }

@@ -628,7 +628,7 @@ function report_category()
   $step_index = 0;
     // ====== AJAX handler for report types ======
     if (isset($_GET['ajax']) && $_GET['ajax'] === 'radios') {
-      $id_report = (int) $_GET['id'];
+      $id_report = sanitizeInt($_GET['id']);
       if ($id_report) {
         $obj_report = openreport($id_report);
         $cols = $obj_report->get_columns_categories();
@@ -1628,7 +1628,8 @@ function reportDispatch($op)
   switch ($op) {
     case 'reportlist':
       if (isset($_GET['action']) && isset($_GET['idrep']) && $_GET['action'] == 'send_email') {
-        send_email($_GET['idrep']);
+          $idRep = sanitizeInt($_GET['idrep']);
+        send_email($idRep);
       }
       reportlist();
       break;

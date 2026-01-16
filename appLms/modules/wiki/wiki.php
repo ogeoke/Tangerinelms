@@ -338,7 +338,7 @@ function wikiMap()
     $pi = FormaLms\lib\Get::req('pi', DOTY_MIXED, '');
     $lang = FormaLms\lib\Get::req('lang', DOTY_MIXED, '');
     $page = FormaLms\lib\Get::req('page', DOTY_MIXED, '');
-    $wiki_id = $_GET['wiki_id'];
+    $wiki_id = sanitizeInt($_GET['wiki_id']);
 
     if (isset($_POST['del_selected'])) {
         Util::jump_to('index.php?mn=wiki&pi=' . $pi . '&op=map&lang=' . $lang . '&page=' . $page . '&result=' . (int)wikiPageDeleting($wiki_id));

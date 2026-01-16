@@ -200,16 +200,24 @@ function savecustom()
         Util::jump_to('index.php?modname=amanmenu&op=mancustom&of_platform=lms');
     }
     if (isset($_POST['id_custom'])) {
-        $re = sql_query('
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_menucustom
-		SET title = '" . $_POST['title'] . "',
-			description = '" . $_POST['description'] . "'
-		WHERE idCustom = '" . $_POST['id_custom'] . "'");
+        $id_custom   = sanitizeInt($_POST['id_custom']);
+        $title       = sanitizeData($_POST['title'] ?? '');
+        $description = sanitizeData($_POST['description'] ?? '');
+
+        $query = '
+            UPDATE ' . $GLOBALS['prefix_lms'] . "_menucustom
+            SET title = '$title',
+                description = '$description'
+            WHERE idCustom = $id_custom
+        ";
+        $re = sql_query($query);
     } else {
+        $title = sanitizeData($_POST['title'] ?? '');
+        $description = sanitizeData($_POST['description'] ?? '');
         $re = sql_query('
 		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_menucustom
 		( title, description ) VALUES
-		( '" . $_POST['title'] . "', '" . $_POST['description'] . "' )");
+		( '" . $title . "', '" . $description . "' )");
 
         list($id_custom) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
 
@@ -222,7 +230,7 @@ function savecustom()
             $new_group_idst[$key] = $idst;
         }
         if ($_POST['from_custom'] != 0) {
-            $id_custom_from = $_POST['from_custom'];
+            $id_custom_from = sanitizeInt($_POST['from_custom']);
 
             // Copy main areas --------------------------------------
             $re_main = sql_query('
@@ -529,29 +537,37 @@ function savemenuvoice()
     if (isset($_POST['id_main'])) {
         checkPerm('mod');
 
+        $name = sanitizeData($_POST['name'] ?? '');
+        $image = basename(sanitizeData($_POST['image'] ?? ''));
+        $id_main = sanitizeInt($_POST['id_main'] ?? 0);
+
         $re = sql_query('
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_menucustom_main
-		SET name = '" . $_POST['name'] . "',
-			image = '" . $_POST['image'] . "'
-		WHERE idMain = '" . $_POST['id_main'] . "'");
+		SET name = '" . $name . "',
+			image = '" . $image . "'
+		WHERE idMain = '" . $id_main . "'");
 
         Util::jump_to('index.php?modname=amanmenu&of_platform=lms&op=manmenu&id_main=' . $_POST['id_main'] . '&result=' . ($re ? 1 : 0));
     } elseif (isset($_POST['id_custom'])) {
         checkPerm('mod');
 
+        $id_custom = sanitizeInt($_POST['id_custom'] ?? 0);
+        $name = sanitizeData($_POST['name'] ?? '');
+        $image = basename(sanitizeData($_POST['image'] ?? ''));
+
         $query_seq = '
 		SELECT MAX(sequence)
 		FROM ' . $GLOBALS['prefix_lms'] . "_menucustom_main
-		WHERE idCustom = '" . (int) $_POST['id_custom'] . "'";
+		WHERE idCustom = '" . $id_custom . "'";
         list($seq) = sql_fetch_row(sql_query($query_seq));
         ++$seq;
 
         $re = sql_query('
 		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_menucustom_main
 		( idCustom, name, image, sequence ) VALUES
-		( '" . $_POST['id_custom'] . "', '" . $_POST['name'] . "', '" . $_POST['image'] . "', '" . $seq . "' )");
+		( '" . $id_custom . "', '" . $name . "', '" . $image . "', '" . $seq . "' )");
 
-        Util::jump_to('index.php?modname=amanmenu&of_platform=lms&op=manmenu&id_custom=' . $_POST['id_custom'] . '&result=' . ($re ? 1 : 0));
+        Util::jump_to('index.php?modname=amanmenu&of_platform=lms&op=manmenu&id_custom=' . $id_custom . '&result=' . ($re ? 1 : 0));
     }
 }
 
@@ -1025,9 +1041,14 @@ function upmodule()
     if (isset($_POST['load'])) {
         checkPerm('mod');
 
+        $my_name = sanitizeData($_POST['my_name'] ?? '');
+        $id_main = sanitizeInt($id_main);
+        $new_id_main = sanitizeInt($new_id_main);
+        $id_module = sanitizeInt($id_module);
+
         $re = sql_query("
 		UPDATE " . $GLOBALS['prefix_lms'] . "_menucustom_under
-		SET my_name = '" . $_POST['my_name'] . "',
+		SET my_name = '" . $my_name . "',
 			idMain = '" . $new_id_main . "'
 		WHERE  	idMain = '" . $id_main . "' AND
 				idModule = '" . $id_module . "'");
@@ -1036,11 +1057,12 @@ function upmodule()
 
         $seq = getModuleNextSeq($_POST['id_main']);
 
-        if ($_POST['my_name'] == $lang->def('_DEFAULT_MY_NAME')) {
-            $my_name = '';
-        } else {
-            $my_name = $_POST['my_name'];
-        }
+        $my_name = ($_POST['my_name'] ?? '') === $lang->def('_DEFAULT_MY_NAME') ? '' : sanitizeData($_POST['my_name']);
+
+        $id_custom   = sanitizeInt($id_custom);
+        $new_id_main = sanitizeInt($new_id_main);
+        $id_module   = sanitizeInt($id_module);
+        $seq         = sanitizeInt($seq);
 
         // Insert module in the list of this menu custom
         $re = sql_query("

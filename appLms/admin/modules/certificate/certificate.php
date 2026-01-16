@@ -963,12 +963,22 @@ function savecertificate()
             $bgimage = '';
         }
 
+        $structure   = sanitizeData(stripslashes($_POST['structure'] ?? ''));
+        $orientation = sanitizeData($_POST['orientation'] ?? '');
+        $id_certificate = sanitizeInt($id_certificate);
+
+        $bg_sql = '';
+        if ($bgimage != '' && !isset($_POST['file_to_del']['bgimage'])) {
+            $bg_sql = " , bgimage = '" . sanitizeData($bgimage) . "'";
+        } elseif ($bgimage == '' && isset($_POST['file_to_del']['bgimage'])) {
+            $bg_sql = " , bgimage = ''";
+        }
+
         $query_insert = '
         UPDATE ' . $GLOBALS['prefix_lms'] . "_certificate
-        SET    cert_structure = '" . stripslashes($_POST['structure']) . "',
-            orientation = '" . $_POST['orientation'] . "'
-            " . ($bgimage != '' && !isset($_POST['file_to_del']['bgimage']) ? " , bgimage = '" . $bgimage . "'" : '') . '
-            ' . ($bgimage == '' && isset($_POST['file_to_del']['bgimage']) ? " , bgimage = ''" : '') . "
+        SET    cert_structure = '" . $structure . "',
+            orientation = '" . $orientation . "'
+            " . $bg_sql . "
         WHERE id_certificate = '" . $id_certificate . "'";
 
         $oldcertificate_info = $certificate->getCertificateInfo($id_certificate);
@@ -994,13 +1004,20 @@ function savecertificate()
         Util::jump_to('index.php?modname=certificate&op=certificate&result=ok');
     }
     if ($load == 1) {
+        $code = sanitizeData($_POST['code'] ?? '');
+        $name = sanitizeData($_POST['name'] ?? '');
+        $base_language = sanitizeData($_POST['base_language'] ?? '');
+        $descr = sanitizeData($_POST['descr'] ?? '');
+        $user_release = isset($_POST['user_release']) ? 1 : 0;
+        $id_certificate = sanitizeInt($id_certificate);
+        
         $query_insert = '
         UPDATE ' . $GLOBALS['prefix_lms'] . "_certificate
-        SET    code = '" . $_POST['code'] . "',
-            name = '" . $_POST['name'] . "',
-            base_language = '" . $_POST['base_language'] . "',
-            description = '" . $_POST['descr'] . "',
-            user_release = '" . (isset($_POST['user_release']) ? 1 : 0) . "'
+        SET    code = '" . $code . "',
+            name = '" . $name . "',
+            base_language = '" . $base_language . "',
+            description = '" . $descr . "',
+            user_release = '" . $user_release . "'
         WHERE id_certificate = '" . $id_certificate . "'";
 
 
@@ -1030,15 +1047,21 @@ function savecertificate()
         Util::jump_to('index.php?modname=certificate&op=certificate&result=ok');
     }
     else {
+        $code = sanitizeData($_POST['code'] ?? '');
+        $name = sanitizeData($_POST['name'] ?? '');
+        $base_language = sanitizeData($_POST['base_language'] ?? '');
+        $descr = sanitizeData($_POST['descr'] ?? '');
+        $user_release = isset($_POST['user_release']) ? 1 : 0;
+        
         $query_insert = '
         INSERT INTO ' . $GLOBALS['prefix_lms'] . "_certificate
         ( code, name, base_language, description,meta, user_release ) VALUES
-        (     '" . $_POST['code'] . "' ,
-            '" . $_POST['name'] . "' ,
-             '" . $_POST['base_language'] . "' ,
-            '" . $_POST['descr'] . "',
+        (     '" . $code . "' ,
+            '" . $name . "' ,
+             '" . $base_language . "' ,
+            '" . $descr . "',
             '0',
-            '" . (isset($_POST['user_release']) ? 1 : 0) . "'
+            '" . $user_release . "'
         )";
         if (!sql_query($query_insert)) {
             Util::jump_to('index.php?modname=certificate&op=certificate&result=err');
@@ -1054,8 +1077,8 @@ function savecertificate()
             'action' => 'Certificate Creation',
             'details' => "Certificate Created: <br>" .
                         "Certificate ID: $id_certificate <br>".
-                        "Certificate Code: ".$_POST['code']." <br>".
-                        "Certificate Name: ".$_POST['name'],
+                        "Certificate Code: $code <br>".
+                        "Certificate Name: $name",
             'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
             'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
             'other_info' => ''

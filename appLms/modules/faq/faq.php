@@ -201,9 +201,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     {
         checkPerm('view', false, 'storage');
 
-        $idCategory = (int) ($_REQUEST['idCategory'] ?? 0);
+        $idCategory = sanitizeInt($_REQUEST['idCategory'] ?? 0);
         $back_url = urldecode(importVar('back_url'));
         $back_coded = htmlentities(urlencode($back_url));
+
 
         $query_ins = "
             UPDATE {$GLOBALS['prefix_lms']}_faq_cat
@@ -215,8 +216,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             WHERE idCategory = {$idCategory}
         ";
         if (!sql_query($query_ins)) {
-            $GLOBALS['page']->add(getBackUi(def('_OPERATION_FAILURECAT', 'faq', 'lms') . getBackUi('index.php?modname=faq&op=modfaqgui&idCategory='
-                    . (int) $_REQUEST['idCategory'] . '&back_url=' . $back_coded, Lang::t('_BACK', 'faq', 'lms'))), 'content');
+            $GLOBALS['page']->add(getErrorUi(Lang::t('_OPERATION_FAILURECAT', 'faq', 'lms') . getBackUi('index.php?modname=faq&op=modfaqgui&idCategory='
+                    . $idCategory . '&back_url=' . $back_coded, Lang::t('_BACK', 'faq', 'lms'))), 'content');
 
             return;
         }

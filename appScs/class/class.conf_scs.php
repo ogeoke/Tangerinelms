@@ -231,6 +231,7 @@ class Config_Scs extends Config
                 case 'template':
                     $templ = getTemplateList();
                     $new_value = $templ[$_POST['option'][$var_name]];
+                    $new_value = sanitizeData($new_value);
                  break;
                 case 'int':
                     $new_value = (int) $_POST['option'][$var_name];

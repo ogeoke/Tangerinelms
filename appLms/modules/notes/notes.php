@@ -215,6 +215,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $lang = FormaLanguage::createInstance('notes', 'lms');
         $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+        $title = sanitizeData($_POST['title']);
+        $description = sanitizeData($_POST['description']);
         if (isset($_POST['undo'])) {
             Util::jump_to('index.php?modname=notes&op=notes');
         }
@@ -229,8 +231,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         ('" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
         '" . (int) $idCourse . "',
         '" . date('Y-m-d H:i:s') . "',
-        '" . $_POST['title'] . "',
-        '" . $_POST['description'] . "')";
+        '" . $title . "',
+        '" . $description . "')";
 
 
         if (!sql_query($query_ins)) {
@@ -243,10 +245,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     {
         checkPerm('view');
         $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+        $idNotes = isset($_GET['idNotes']) ? (int)$_GET['idNotes'] : 0;
         list($title, $textof) = sql_fetch_row(sql_query('
 	SELECT title, textof
 	FROM ' . $GLOBALS['prefix_lms'] . "_notes
-	WHERE  idNotes = '" . $_GET['idNotes'] . "'  AND owner ='" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND idCourse='" . $idCourse . "'"));
+	WHERE  idNotes = '" . $idNotes . "'  AND owner ='" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND idCourse='" . $idCourse . "'"));
 
         require_once _base_ . '/lib/lib.form.php';
         $lang = FormaLanguage::createInstance('notes', 'lms');
@@ -281,6 +284,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     {
         checkPerm('view');
         $lang = FormaLanguage::createInstance('notes', 'lms');
+        $title = sanitizeData($_POST['title']);
+        $description = sanitizeData($_POST['description']);
 
         if (isset($_POST['undo'])) {
             Util::jump_to('index.php?modname=notes&op=notes');
@@ -292,8 +297,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $query_ins = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_notes
 	SET data = '" . date('Y-m-d H:i:s') . "',
-		title = '" . $_POST['title'] . "',
-		textof = '" . $_POST['description'] . "'
+		title = '" . $title . "',
+		textof = '" . $description . "'
 	WHERE idNotes = '" . (int) $_POST['idNotes'] . "' AND owner = '" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
 
         if (!sql_query($query_ins)) {

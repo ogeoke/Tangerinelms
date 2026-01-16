@@ -1339,14 +1339,26 @@ class CoursereportLmsController extends LmsController
 
     public function saveTestUpdate($id_test, &$test_man)
     {
+        $id_test = sanitizeInt($id_test);
+        $id_course = sanitizeInt($this->idCourse);
+
+        $weight = sanitizeInt($_POST['weight']);
+        $show_to_user = sanitizeData($_POST['show_to_user']);
+        $use_for_final = sanitizeData($_POST['use_for_final']);
+
+        $max_score = null;
+        if (isset($_POST['max_score']) && $_POST['max_score'] > 0) {
+            $max_score = (float) sanitizeData($_POST['max_score']);
+        }
+
         // Save report modification
         if (isset($_POST['user_score'])) {
             $query_upd_report = "
-			UPDATE %lms_coursereport SET weight = '" . $_POST['weight'] . "',
-				show_to_user = '" . $_POST['show_to_user'] . "',
-				use_for_final = '" . $_POST['use_for_final'] . "'"
-                . (isset($_POST['max_score']) && $_POST['max_score'] > 0 ? ", max_score = '" . (float) $_POST['max_score'] . "'" : '')
-                . " WHERE  id_course = '" . $this->idCourse . "' AND id_source = '" . $id_test . "' AND source_of = '" . CoursereportLms::SOURCE_OF_TEST . "'";
+			UPDATE %lms_coursereport SET weight = '" . $weight . "',
+				show_to_user = '" . $show_to_user . "',
+				use_for_final = '" . $use_for_final . "'"
+                . ($max_score !== null ? ", max_score = '" . $max_score . "'" : '')
+                . " WHERE  id_course = '" . $id_course . "' AND id_source = '" . $id_test . "' AND source_of = '" . CoursereportLms::SOURCE_OF_TEST . "'";
             $re = sql_query($query_upd_report);
 
             // save user score modification
@@ -1354,11 +1366,11 @@ class CoursereportLmsController extends LmsController
         } else {
             $query_upd_report = "
 			UPDATE %lms_coursereport
-			SET weight = '" . $_POST['weight'] . "',
-				show_to_user = '" . $_POST['show_to_user'] . "',
-				use_for_final = '" . $_POST['use_for_final'] . "'"
-                . (isset($_POST['max_score']) && $_POST['max_score'] > 0 ? ", max_score = '" . (float) $_POST['max_score'] . "'" : '')
-                . " WHERE  id_course = '" . $this->idCourse . "' AND id_source = '" . $id_test . "' AND source_of = '" . CoursereportLms::SOURCE_OF_TEST . "'";
+			SET weight = '" . $weight . "',
+				show_to_user = '" . $show_to_user . "',
+				use_for_final = '" . $use_for_final . "'"
+                . ($max_score !== null ? ", max_score = '" . $max_score . "'" : '')
+                . " WHERE  id_course = '" . $id_course . "' AND id_source = '" . $id_test . "' AND source_of = '" . CoursereportLms::SOURCE_OF_TEST . "'";
             $re = sql_query($query_upd_report);
         }
 
@@ -1936,7 +1948,7 @@ class CoursereportLmsController extends LmsController
         require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.table.php');
 
         // XXX: Initializaing
-        $id_report = importVar('id_report', true, 0);
+        $id_report = sanitizeInt(importVar('id_report', true, 0));
         $lang = FormaLanguage::createInstance('coursereport', 'lms');
         $out = &$GLOBALS['page'];
         $out->setWorkingZone('content');
@@ -1969,14 +1981,20 @@ class CoursereportLmsController extends LmsController
         );
 
         // XXX: Save input if needed
+        $max_score = sanitizeInt($_POST['max_score']);
+        $required_score = sanitizeInt($_POST['required_score']);
+        $show_to_user = sanitizeInt($_POST['show_to_user']);
+
+        $id_course = $this->idCourse;
+
         if (isset($_POST['save'])) {
             // Save report modification
             $query_upd_report = "
 		UPDATE %lms_coursereport
-		SET max_score = '" . $_POST['max_score'] . "',
-			required_score = '" . $_POST['required_score'] . "',
-			show_to_user = '" . $_POST['show_to_user'] . "'
-		WHERE  id_course = '" . $this->idCourse . "' AND id_report = '" . $id_report . "'
+		SET max_score = '" . $max_score . "',
+			required_score = '" . $required_score . "',
+			show_to_user = '" . $show_to_user . "'
+		WHERE  id_course = '" . $id_course . "' AND id_report = '" . $id_report . "'
 			AND source_of = 'final_vote' AND id_source = '0'";
             sql_query($query_upd_report);
             // save user score modification
@@ -2339,49 +2357,56 @@ class CoursereportLmsController extends LmsController
                 $_POST['titolo'] = $lang->def('_NOTITLE');
             }
             //MODIFICHE NUOVISSIMISSIME
-            $id_source = isset($_POST['id_source']) ? (int)$_POST['id_source'] : 0;
+            $id_source = isset($_POST['id_source']) ? sanitizeInt($_POST['id_source']) : 0;
 
             $query_report = "
             SELECT *
             FROM %lms_scorm_items
-            WHERE idscorm_item = {$id_source}
+            WHERE idscorm_item = '" . $id_source . "'
             ";
 
 
             //echo $query_report;
             $risultato = sql_query($query_report);
             $titolo2 = sql_fetch_assoc($risultato);
+            $titolo = sanitizeData($_POST['titolo']);
 
             // if module title is equals to main title don't append it
-            if ($titolo2['title'] != $_POST['titolo']) {
-                $_POST['titolo'] = $_POST['titolo'] . ' - ' . sanitizeData($titolo2['title']);
+            if ($titolo2 && $titolo2['title'] != $titolo) {
+                $titolo .= ' - ' . sanitizeData($titolo2['title']);
             }
 
-            $_POST['title'] = $_POST['titolo'];
+            $_POST['title'] = $titolo;
             $re_check = $report_man->checkActivityData($_POST);
 
             if (!$re_check['error']) {
+                $weight         = sanitizeInt($_POST['weight']);
+                $show_to_user   = sanitizeInt($_POST['show_to_user']);
+                $use_for_final  = sanitizeInt($_POST['use_for_final']);
+                $source_of      = sanitizeInt($_POST['source_of']);
+                $id_course      = sanitizeInt($this->idCourse);
+
                 if ($id_report == 0) {
                     $numero = $report_man->getNextSequence();
                     $query_ins_report = "
 				INSERT INTO %lms_coursereport
 				( id_course, title, max_score, required_score, weight, show_to_user, use_for_final, source_of, id_source, sequence ) VALUES (
-					'" . $this->idCourse . "',
-					'" . $_POST['title'] . "',
+					'" . $id_course . "',
+					'" . $titolo . "',
 					'0',
 					'0',
-					'" . $_POST['weight'] . "',
-					'" . $_POST['show_to_user'] . "',
-					'" . $_POST['use_for_final'] . "',
-					'" . $_POST['source_of'] . "',
-					'" . $_POST['id_source'] . "',
+					'" . $weight . "',
+					'" . $show_to_user . "',
+					'" . $use_for_final . "',
+					'" . $source_of . "',
+					'" . $id_source . "',
 					'" . $numero . "'
 				)";
                     Events::trigger('core.logger.activitylog', [
                         'action' => "Grade Book Creation",
                         'details' => "Grade Book Created: Add Scorm Result<br>" .
-                            "Course ID:  $this->idCourse<br>".
-                            "Scorm Item: ".$_POST['title']." <br>",
+                            "Course ID:  $id_course<br>".
+                            "Scorm Item: ".$titolo." <br>",
                         'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
                         'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
                         'other_info' => ''
@@ -2392,19 +2417,19 @@ class CoursereportLmsController extends LmsController
                 } else {
                     $query_upd_report = "
 				UPDATE %lms_coursereport
-				SET title = '" . $_POST['title'] . "',
-					weight = '" . $_POST['weight'] . "',
+				SET title = '" . $titolo . "',
+					weight = '" . $weight . "',
 					max_score = '0',
 					required_score = '0',
-					use_for_final = '" . $_POST['use_for_final'] . "',
-					show_to_user = '" . $_POST['show_to_user'] . "'
-				WHERE id_course = '" . $_POST['id_course'] . "' AND id_report = '" . $id_report . "'";
+					use_for_final = '" . $use_for_final . "',
+					show_to_user = '" . $show_to_user . "'
+				WHERE id_course = '" . $id_course . "' AND id_report = '" . $id_report . "'";
                     $re = sql_query($query_upd_report);
                     Events::trigger('core.logger.activitylog', [
                         'action' => "Grade Book Update",
                         'details' => "Grade Book Updated: Update Scorm Result <br>" .
-                            "Course ID:  ".$_POST['id_course']."<br>".
-                            "Scorm Item: ".$_POST['title']." <br>",
+                            "Course ID:  ".$id_course."<br>".
+                            "Scorm Item: ".$titolo." <br>",
                         'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
                         'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
                         'other_info' => ''
@@ -2418,19 +2443,23 @@ class CoursereportLmsController extends LmsController
 
         if (isset($_POST['filtra'])) {
             if ($_POST['source_of'] === 'scoitem' && is_numeric($_POST['title'])) {
+                $id_org = sanitizeInt($_POST['title']);
                 //richiesto lo scorm item
                 $query_report = "SELECT  title FROM %lms_organization
-								WHERE objectType='scormorg' AND idResource=" . (int) $_POST['title'];
+								WHERE objectType='scormorg' AND idResource=" . $id_org;
 
                 $risultato = sql_query($query_report);
-                $titolo = sql_fetch_assoc($risultato);
-                $titolo = $titolo['title'];
+                $row = sql_fetch_assoc($risultato);
+                $titolo = $row ? sanitizeData($row['title']) : '';
 
-                $query_report = '
-			SELECT  *
-			FROM %lms_scorm_items
-			WHERE idscorm_organization=' . (int) $_POST['title'] . '
-			ORDER BY idscorm_item';
+                $array_scorm = [];
+
+                $query_report = "
+                    SELECT  *
+                    FROM %lms_scorm_items
+                    WHERE idscorm_organization= $id_org
+                    ORDER BY idscorm_item
+                ";
                 //echo $query_report;
                 $risultato = sql_query($query_report);
                 while ($scorm = sql_fetch_assoc($risultato)) {
@@ -2745,8 +2774,8 @@ class CoursereportLmsController extends LmsController
                     Events::trigger('core.logger.activitylog', [
                         'action' => "Grade Book Update",
                         'details' => "Grade Book Updated: Update Activity<br>" .
-                            "Course ID:  $this->idCourse<br>".
-                            "Activity Name: ".$_POST['title']." <br>",
+                            "Course ID:  " . sanitizeInt($this->idCourse) . "<br>".
+                            "Activity Name: " . sanitizeData($_POST['title']) . " <br>",
                         'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
                         'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
                         'other_info' => ''
@@ -3056,7 +3085,7 @@ class CoursereportLmsController extends LmsController
         $students_info = &$acl_man->getUsers($id_students);
 
         if (isset($_POST['type_filter'])) {
-            $type_filter = $_POST['type_filter'];
+            $type_filter = sanitizeData($_POST['type_filter']);
         } else {
             $type_filter = false;
         }
@@ -3067,7 +3096,7 @@ class CoursereportLmsController extends LmsController
 
         $lev = $type_filter;
 
-        $students = getSubscribedInfo((int) $this->idCourse, false, $lev, true, false, false, true);
+        $students = sanitizeData(getSubscribedInfo((int) $this->idCourse, false, $lev, true, false, false, true));
 
         //apply sub admin filters, if needed
         if (!$view_all_perm) {
@@ -3086,6 +3115,7 @@ class CoursereportLmsController extends LmsController
         $i = 0;
         $students_info = [];
         foreach ($students as $idst => $user_course_info) {
+            $idst = sanitizeInt($idst);
             $students_info[$idst] = &$acl_man->getUser($idst, false);
         }
 
@@ -3331,6 +3361,8 @@ class CoursereportLmsController extends LmsController
 
         if (!empty($students_info)) {
             foreach ($students_info as $idst_user => $user_info) {
+                $idst_user = sanitizeInt($idst_user);
+
                 $user_name = ($user_info[ACL_INFO_LASTNAME] . $user_info[ACL_INFO_FIRSTNAME]
                     ? $user_info[ACL_INFO_LASTNAME] . ' ' . $user_info[ACL_INFO_FIRSTNAME]
                     : $acl_man->relativeId($user_info[ACL_INFO_USERID]));
@@ -3415,17 +3447,19 @@ class CoursereportLmsController extends LmsController
 
                             break;
                         case CoursereportLms::SOURCE_OF_SCOITEM:
+                            $idSource = sanitizeInt($info_report->getIdSource());
+                            $idUser   = sanitizeInt($idst_user);
                                 $query_report = "
 						SELECT *
 						FROM %lms_scorm_tracking
-						WHERE idscorm_item = '" . $info_report->getIdSource() . "' AND idUser = '" . $idst_user . "'
+						WHERE idscorm_item = '" . $idSource . "' AND idUser = '" . $idUser . "'
 						";
                                 $report = sql_fetch_assoc(sql_query($query_report));
                                 if ($report['score_raw'] == null) {
                                     $report['score_raw'] = '-';
                                 }
 
-                                $id_track = (isset($report['idscorm_tracking']) ? $report['idscorm_tracking'] : 0);
+                                $id_track = (isset($report['idscorm_tracking']) ? sanitizeInt($report['idscorm_tracking']) : 0);
                                 $query_report = "
 						SELECT *
 						FROM %lms_scorm_tracking_history

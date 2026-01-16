@@ -44,28 +44,39 @@ class Upload_Question extends Question
         $url_encode = htmlentities(urlencode($back_test));
 
         if (isset($_POST['add_question'])) {
+            $idTest = sanitizeInt($idTest);
+            $idCategory = sanitizeInt($_POST['idCategory']);
+            $type_quest = $this->getQuestionType();
+            $difficult = sanitizeInt($_POST['difficult']);
+            $time_assigned = sanitizeInt($_POST['time_assigned']);
+            $sequence = $this->_getNextSequence($idTest);
+            $page = $this->_getPageNumber($idTest);
+            $title_quest = sanitizeData($_POST['title_quest']);
+
             if (!sql_query('
 			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquest
 			( idTest, idCategory, type_quest, title_quest, difficult, time_assigned, sequence, page ) VALUES
 			( 	'" . $idTest . "',
-				'" . $_POST['idCategory'] . "',
-				'" . $this->getQuestionType() . "',
-				'" . sanitizeData($_POST['title_quest']) . "',
-				'" . $_POST['difficult'] . "',
-				'" . $_POST['time_assigned'] . "',
-				'" . $this->_getNextSequence($idTest) . "',
-				'" . $this->_getPageNumber($idTest) . "' ) ")) {
+				'" . $idCategory . "',
+				'" . $type_quest . "',
+				'" . $title_quest . "',
+				'" . $difficult . "',
+				'" . $time_assigned . "',
+				'" . $sequence . "',
+				'" . $page . "' ) ")) {
                 errorCommunication($lang->def('_OPERATION_FAILURE')
                     . getBackUi('index.php?modname=question&amp;op=create&amp;type_quest='
                     . $this->getQuestionType() . '&amp;idTest=' . $idTest . '&amp;back_test=' . $url_encode, $lang->def('_BACK')));
             }
             list($id_quest) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
 
+            $max_score = $this->_checkScore($_POST['max_score']);
+            
             if (!sql_query('
 			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquestanswer
 			( idQuest, score_correct, is_correct ) VALUES
 			( 	'" . $id_quest . "',
-				'" . $this->_checkScore($_POST['max_score']) . "',
+				'" . $max_score . "',
 				'1') ")) {
                 errorCommunication($lang->def('_OPERATION_FAILURE')
                     . getBackUi('index.php?modname=question&amp;op=create&amp;type_quest='
@@ -126,22 +137,29 @@ class Upload_Question extends Question
         $url_encode = htmlentities(urlencode($back_test));
 
         if (isset($_POST['add_question'])) {
+            $idCategory = sanitizeInt($_POST['idCategory']);
+            $difficult = sanitizeInt($_POST['difficult']);
+            $time_assigned = sanitizeInt($_POST['time_assigned']);
+            $title_quest = sanitizeData($_POST['title_quest']);
+            $max_score = $this->_checkScore($_POST['max_score']);
+            $idQuest = sanitizeInt($this->id);
+
             if (!sql_query('
 			UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest
-			SET idCategory = '" . (int) $_POST['idCategory'] . "',
-				title_quest = '" . sanitizeData($_POST['title_quest']) . "',
-				difficult = '" . (int) $_POST['difficult'] . "',
-				time_assigned = '" . (int) $_POST['time_assigned'] . "'
-			WHERE idQuest = '" . $this->id . "'")) {
+			SET idCategory = '" . $idCategory . "',
+				title_quest = '" . $title_quest . "',
+				difficult = '" . $difficult . "',
+				time_assigned = '" . $time_assigned . "'
+			WHERE idQuest = '" . $idQuest . "'")) {
                 $GLOBALS['page']->add(getErrorUi($lang->def('_ERR_INS_QUEST')
                     . getBackUi('index.php?modname=question&amp;op=edit&amp;type_quest='
-                    . $this->getQuestionType() . '&amp;idQuest=' . $this->id . '&amp;back_test=' . $url_encode, $lang->def('_BACK'))), 'content');
+                    . $this->getQuestionType() . '&amp;idQuest=' . $idQuest . '&amp;back_test=' . $url_encode, $lang->def('_BACK'))), 'content');
             }
 
             if (!sql_query('
 			UPDATE ' . $GLOBALS['prefix_lms'] . "_testquestanswer
-			SET score_correct = '" . $this->_checkScore($_POST['max_score']) . "'
-			WHERE idQuest = '" . $this->id . "'")) {
+			SET score_correct = '" . $max_score . "'
+			WHERE idQuest = '" . $idQuest . "'")) {
                 $GLOBALS['page']->add(getErrorUi($lang->def('_ERR_INS_QUEST')
                     . getBackUi('index.php?modname=question&amp;op=edit&amp;type_quest='
                     . $this->getQuestionType() . '&amp;idQuest=' . $this->id . '&amp;back_test=' . $url_encode, $lang->def('_BACK'))), 'content');

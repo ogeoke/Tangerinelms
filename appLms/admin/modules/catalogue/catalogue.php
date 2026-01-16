@@ -135,7 +135,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             if ($mod_perm) {
                 $cont[] = '<a href="index.php?modname=catalogue&amp;op=modcatalogueassoc&amp;load=1&amp;id_catalogue=' . $id . '" '
                         . 'title="' . $lang->def('_ASSIGN_USERS') . ' : ' . strip_tags($name) . '"><i class="fa fa-users" title="' . $lang->def('_ASSIGN_USERS') . ' : ' . strip_tags($name) . '"></i></a>';
-                
+
 
                 //--- new: subscription action -------------------------------------------
                 $cont[] = '<a href="index.php?r=alms/subscription/cataloguesubscribeusers&amp;id_catalogue=' . $id . '" '
@@ -239,13 +239,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function savecatalogue()
     {
         checkPerm('mod',false,false,'lms');
-
+        $name = sanitizeData($_POST['name']);
+        $desc = sanitizeData($_POST['description']);
         if (isset($_POST['id_cat'])) {
             // Update entry
             $query_catalogue = '
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_catalogue
-		SET name = '" . $_POST['name'] . "',
-			description = '" . $_POST['description'] . "'
+		SET name = '" . $name . "',
+			description = '" . $desc . "'
 		WHERE idCatalogue = '" . (int) $_POST['id_cat'] . "'";
             $re = sql_query($query_catalogue);
         } else {
@@ -253,7 +254,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $query_catalogue = '
 		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_catalogue
 		( name, description ) VALUES
-		( '" . $_POST['name'] . "', '" . $_POST['description'] . "' )";
+		( '" . $name . "', '" . $desc . "' )";
             $re = sql_query($query_catalogue);
             if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
                 list($id_cat) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));

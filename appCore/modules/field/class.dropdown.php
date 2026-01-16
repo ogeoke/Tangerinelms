@@ -64,7 +64,7 @@ class Field_Dropdown extends Field
             $show_on = '';
             if (isset($_POST['show_on_platform'])) {
                 foreach ($_POST['show_on_platform']  as $code) {
-                    $show_on .= $code . ',';
+                    $show_on .= sanitizeData($code) . ',';
                 }
             }
             //control if all is ok
@@ -442,7 +442,7 @@ class Field_Dropdown extends Field
         if ($grab_from === false) {
             $grab_from = $_POST;
         }
-
+        $grab_from_data = $grab_from['field_' . self::getFieldType()][$this->id_common];
         if ((!$dropdown_val) && (isset($grab_from['field_' . self::getFieldType()][$this->id_common]))) {
             return $grab_from['field_' . self::getFieldType()][$this->id_common];
         } elseif (($dropdown_val) && (isset($grab_from['field_' . self::getFieldType()][$this->id_common]))) {
@@ -450,7 +450,7 @@ class Field_Dropdown extends Field
 			SELECT translation
 			FROM ' . $this->_getElementTable() . "
 			WHERE idField = '" . $this->id_common . "' AND lang_code = '" . Lang::get() . "'
-				AND id_common_son='" . $grab_from['field_' . self::getFieldType()][$this->id_common] . "'");
+				AND id_common_son='" . $grab_from_data . "'");
             list($translation) = sql_fetch_row($re_field);
 
             return $translation;
@@ -483,13 +483,14 @@ class Field_Dropdown extends Field
 			id_common = '" . (int) $this->id_common . "' AND
 			id_common_son = '0'");
         $some_entry = sql_num_rows($re_entry);
+        $user_entry_data = sanitizeData($_POST['field_' . self::getFieldType()][$this->id_common])
         if ($some_entry) {
             if ($no_overwrite) {
                 return true;
             }
             if (!sql_query('
 			UPDATE ' . $this->_getUserEntryTable() . "
-			SET user_entry = '" . $_POST['field_' . self::getFieldType()][$this->id_common] . "'
+			SET user_entry = '" . $user_entry_data . "'
 			WHERE id_user = '" . $id_user . "' AND
 			id_common = '" . (int) $this->id_common . "' AND
 			id_common_son = '0'")) {
@@ -502,7 +503,7 @@ class Field_Dropdown extends Field
 			(	'" . $id_user . "',
 				'" . (int) $this->id_common . "',
 				'0',
-				'" . $_POST['field_' . self::getFieldType()][$this->id_common] . "')")) {
+				'" . $user_entry_data . "')")) {
                 return false;
             }
         }
@@ -850,7 +851,7 @@ class Field_Dropdown extends Field
             $show_on = '';
             if (isset($_POST['show_on_platform'])) {
                 foreach ($_POST['show_on_platform']  as $code) {
-                    $show_on .= $code . ',';
+                    $show_on .= sanitizeData($code) . ',';
                 }
             }
             //control if all is ok
@@ -1014,12 +1015,12 @@ class Field_Dropdown extends Field
 			WHERE idField = '" . $this->id_common . "' AND lang_code = '" . Lang::get() . "'"));
 
             ++$sequence;
-
+            $translation_data = sanitizeData($_POST['new_dropdown_son'][$mand_lang]);
             //insert mandatory field
             if (!sql_query('
 			INSERT INTO ' . $this->_getElementTable() . "
 			(idField, lang_code, translation, sequence) VALUES
-			('" . $this->id_common . "', '" . $mand_lang . "', '" . $_POST['new_dropdown_son'][$mand_lang] . "', '" . $sequence . "') ")) {
+			('" . $this->id_common . "', '" . $mand_lang . "', '" . $translation_data . "', '" . $sequence . "') ")) {
                 Util::jump_to($this->getUrl() . '&id_common='
                 . $this->id_common . '&type_field=' . self::getFieldType() . '&back=' . $this->back_coded
                 . '&result=fail');
@@ -1036,6 +1037,8 @@ class Field_Dropdown extends Field
             $re = true;
             //insert other field
             foreach ($_POST['new_dropdown_son'] as $lang_code => $translation) {
+                $lang_code = sanitizeData($lang_code);
+                $translation = sanitizeData($translation);
                 if ($mand_lang != $lang_code && $translation != $lang->def('_FIELD_NAME') && trim($translation) != '') {
                     $re_ins = sql_query('
 					INSERT INTO ' . $this->_getElementTable() . "
@@ -1138,6 +1141,8 @@ class Field_Dropdown extends Field
             $re = true;
             //insert other field
             foreach ($_POST['mod_dropdown_son'] as $lang_code => $translation) {
+                $lang_code = sanitizeData($lang_code);
+                $translation = sanitizeData($translation);
                 if (isset($existsing_translation[$lang_code])) {
                     if (!sql_query('
 					UPDATE ' . $this->_getElementTable() . "

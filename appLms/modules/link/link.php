@@ -128,12 +128,13 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $lang = FormaLanguage::createInstance('link');
 
         $back_url = urldecode($_POST['back_url']);
-
+        $title = sanitizeData($_POST['title']);
+        $desc = sanitizeData($_POST['description']);
         $query_ins = "INSERT INTO ".$GLOBALS['prefix_lms'] . "_link_cat"
         ."(title,description,author) "
         . " VALUES("
-        ."'".((trim($_POST['title']) == '') ? $lang->def('_NOTITLE') : $_POST['title'])."'"
-        . ",'".$_POST['description']."'"
+        ."'".((trim($_POST['title']) == '') ? $lang->def('_NOTITLE') : $title)."'"
+        . ",'".$desc."'"
         . ",'".(int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()."')";
         if (!sql_query($query_ins)) {
             \FormaLms\lib\Forma::addError($lang->def('_OPERATION_FAILURE'));
@@ -186,11 +187,13 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $back_url = urldecode(importVar('back_url'));
         $back_coded = htmlentities(urlencode($back_url));
+        $title = sanitizeData($_POST['title']);
+        $desc = sanitizeData($_POST['description']);
 
         $query_ins = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_link_cat
-	SET title = '" . ((trim($_POST['title']) == '') ? $lang->def('_NOTITLE') : $_POST['title']) . "',
-		description = '" . $_POST['description'] . "'
+	SET title = '" . ((trim($_POST['title']) == '') ? $lang->def('_NOTITLE') : $title) . "',
+		description = '" . $desc . "'
 	WHERE idCategory = '" . (int) $_POST['idCategory'] . "'";
         if (!sql_query($query_ins)) {
             $GLOBALS['page']->add(getErrorUi($lang->def('_OPERATION_FAILURE')
@@ -213,11 +216,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $back_url = urldecode($_GET['back_url']);
         $back_coded = htmlentities(urlencode($back_url));
-
+        $id_link = (int) $_GET['idLink'];
         list($idCategory, $seq) = sql_fetch_row(sql_query('
 	SELECT idCategory, sequence
 	FROM ' . $GLOBALS['prefix_lms'] . "_link
-	WHERE idLink = '" . (int) $_GET['idLink'] . "'"));
+	WHERE idLink = $id_link"));
 
         if ($direction == 'up') {
             if ($seq == 0) {
@@ -230,7 +233,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             sql_query('
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_link
 		SET sequence = sequence - 1
-		WHERE idLink = '" . (int) $_GET['idLink'] . "'");
+		WHERE idLink = $id_link");
         }
         if ($direction == 'down') {
             sql_query('
@@ -240,7 +243,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             sql_query('
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_link
 		SET sequence = '" . ($seq + 1) . "'
-		WHERE idLink = '" . (int) $_GET['idLink'] . "'");
+		WHERE idLink = $id_link");
         }
         Util::jump_to('index.php?modname=link&op=modlinkgui&idCategory=' . $idCategory . '&back_url=' . $back_coded);
     }
@@ -252,11 +255,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $back_url = urldecode($_GET['back_url']);
         $back_coded = htmlentities(urlencode($back_url));
-
+        $id_category = (int) $_GET['idCategory'];
         $reQuest = sql_query('
 	SELECT idLink
 	FROM ' . $GLOBALS['prefix_lms'] . "_link
-	WHERE idCategory = '" . (int) $_GET['idCategory'] . "'
+	WHERE idCategory = $id_category
 	ORDER BY sequence");
 
         $i = 1;
@@ -318,16 +321,19 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 	SELECT MAX(sequence)
 	FROM ' . $GLOBALS['prefix_lms'] . "_link
 	WHERE idCategory = '" . $idCategory . "'"));
-
+    $title = sanitizeData($_POST['title']);
+    $a_link = sanitizeData($_POST['link_a']);
+    $keyword = sanitizeData( $_POST['keyword']);
+    $desc = sanitizeData($_POST['description']);
     $query_ins = '
     INSERT INTO ' . $GLOBALS['prefix_lms'] . "_link
     (idCategory, title, link_address, keyword, description, sequence)
     VALUES
     ('" . $idCategory . "',
-    '" . $_POST['title'] . "',
-    '" . $_POST['link_a'] . "',
-    '" . $_POST['keyword'] . "',
-    '" . $_POST['description'] . "',
+    '" . $title . "',
+    '" . $a_link . "',
+    '" . $keyword . "',
+    '" . $desc . "',
     '" . ($seq + 1) . "')";
 
         if (!sql_query($query_ins)) {
@@ -358,11 +364,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _base_ . '/lib/lib.form.php';
         $back_url = urldecode($_GET['back_url']);
         $back_coded = htmlentities(urlencode($back_url));
-
+        $id_link = (int) $_GET['idLink'];
         list($idCategory, $title, $link_a, $keyword, $description) = sql_fetch_row(sql_query('
 	SELECT idCategory, title, link_address, keyword, description
 	FROM ' . $GLOBALS['prefix_lms'] . "_link
-	WHERE idLink = '" . (int) $_GET['idLink'] . "'"));
+	WHERE idLink = $id_link "));
 
         $GLOBALS['page']->add(getTitleArea($lang->def('_SECT_LINK'), 'link')
         . '<div class="std_block">'
@@ -394,19 +400,24 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $back_url = urldecode($_POST['back_url']);
         $back_coded = htmlentities(urlencode($back_url));
+        $id_link = (int) $_POST['idLink'];
+        $title = sanitizeData($_POST['title']);
+        $link_address = sanitizeData($_POST['link_a']);
+        $keyword = sanitizeData($_POST['keyword']);
+        $desc = sanitizeData($_POST['description']);
 
         list($idCategory) = sql_fetch_row(sql_query('
 	SELECT idCategory
 	FROM ' . $GLOBALS['prefix_lms'] . "_link
-	WHERE idLink = '" . (int) $_POST['idLink'] . "'"));
+	WHERE idLink = $id_link"));
 
         $query_ins = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_link
-	SET title = '" . $_POST['title'] . "',
-		link_address = '" . $_POST['link_a'] . "',
-		keyword = '" . $_POST['keyword'] . "',
-		description = '" . $_POST['description'] . "'
-	WHERE idLink = '" . (int) $_POST['idLink'] . "'";
+	SET title = '" . $title . "',
+		link_address = '" . $link_address . "',
+		keyword = '" . $keyword . "',
+		description = '" . $desc . "'
+	WHERE idLink = $id_link";
         if (!sql_query($query_ins)) {
             $GLOBALS['page']->add(getErrorUi($lang->def('_OPERATION_FAILURE')
             . getBackUi('index.php?modname=link&op=modlinkgui&idCategory='
@@ -435,17 +446,18 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $back_url = urldecode($_GET['back_url']);
         $back_coded = htmlentities(urlencode($back_url));
+        $id_link = (int) $_GET['idLink'];
 
         $GLOBALS['page']->add(getTitleArea($lang->def('_SECT_LINK'), 'link'), 'content');
         if (isset($_GET['confirm'])) {
             list($idCategory, $seq) = sql_fetch_row(sql_query('
 		SELECT idCategory, sequence
 		FROM ' . $GLOBALS['prefix_lms'] . "_link
-		WHERE idLink = '" . (int) $_GET['idLink'] . "'"));
+		WHERE idLink =  $id_link"));
 
             if (!sql_query('
 		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_link
-		WHERE idLink  = '" . (int) $_GET['idLink'] . "'")) {
+		WHERE idLink  = $id_link")) {
                 $GLOBALS['page']->add(getErrorUi($lang->def('_OPERATION_FAILURELINK') . getBackUi('index.php?modname=link&op=modlinkgui&idCategory='
                 . $idCategory . '&back_url=' . $back_coded, $lang->def('_BACK'))), 'content');
 
@@ -470,7 +482,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             list($idCategory, $title, $link_a, $description) = sql_fetch_row(sql_query('
 		SELECT idCategory, title, link_address, description
 		FROM ' . $GLOBALS['prefix_lms'] . "_link
-		WHERE idLink = '" . (int) $_GET['idLink'] . "'"));
+		WHERE idLink = $id_link"));
 
             $GLOBALS['page']->add('<div class="std_block">'
             . getDeleteUi($lang->def('_AREYOUSURE'),

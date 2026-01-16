@@ -197,19 +197,22 @@ class Choice_Question extends Question
         if (isset($_REQUEST['less_answer']) && ($num_answer > 1)) {
             --$num_answer;
         }
-
+        $id_category = (int) $_REQUEST['idCategory'] ;
+        $difficult = (int) $_REQUEST['difficult'] ;
+        $time_assigned = (int) $_REQUEST['time_assigned'];
+        $sequence = (int) $_REQUEST['sequence'];
         if (isset($_REQUEST['add_question'])) {
             //insert the new question
             $ins_query = '
 			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquest
 			( idTest, idCategory, type_quest, title_quest, difficult, time_assigned, sequence, page, shuffle ) VALUES
 			( 	'" . $idTest . "',
-				'" . (int) $_REQUEST['idCategory'] . "',
+				'" . $id_category . "',
 				'" . $this->getQuestionType() . "',
 				'" . $db->real_escape_string($_REQUEST['title_quest']) . "',
-				'" . (int) $_REQUEST['difficult'] . "',
-				'" . (int) $_REQUEST['time_assigned'] . "',
-				'" . (int) $_REQUEST['sequence'] . "',
+				'" . $difficult . "',
+				'" . $time_assigned . "',
+				'" . $sequence . "',
 				'" . $this->_getPageNumber($idTest) . "',
 				'" . (isset($_REQUEST['shuffle']) ? 1 : 0) . "' ) "; //'".(int)$this->_getNextSequence($idTest)."',
             if (!sql_query($ins_query)) {
@@ -352,17 +355,20 @@ class Choice_Question extends Question
         if (isset($_REQUEST['less_answer']) && ($num_answer > 1)) {
             --$num_answer;
         }
-
+        $id_category = (int) $_REQUEST['idCategory'];
+        $difficult = (int) $_REQUEST['difficult'];
+        $time_assigned = (int) $_REQUEST['time_assigned'];
+        $sequence = (int) $_REQUEST['sequence'];
         if (isset($_REQUEST['add_question'])) {
             //update question
             $ins_query = '
 			UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest
-			SET idCategory = '" . (int) $_REQUEST['idCategory'] . "',
+			SET idCategory = '" . $id_category . "',
 				type_quest = '" . $this->getQuestionType() . "',
 				title_quest = '" . $db->real_escape_string($_REQUEST['title_quest']) . "',
-				difficult = '" . (int) $_REQUEST['difficult'] . "',
-				time_assigned = '" . (int) $_REQUEST['time_assigned'] . "',
-				sequence = '" . (int) $_REQUEST['sequence'] . "',
+				difficult = '" . $difficult . "',
+				time_assigned = '" . $time_assigned . "',
+				sequence = '" . $sequence . "',
 				shuffle = '" . (isset($_REQUEST['shuffle']) ? 1 : 0) . "'
 			WHERE idQuest = '" . (int) $this->id . "'";
             if (!sql_query($ins_query)) {
@@ -395,7 +401,7 @@ class Choice_Question extends Question
                 //scannig answer
                 if (isset($_REQUEST['answer_id'][$i])) {
                     //must update
-                    $idAnswer = $_REQUEST['answer_id'][$i];
+                    $idAnswer = sanitizeInt($_REQUEST['answer_id'][$i]);
                     if (isset($existent_answer[$idAnswer])) {
                         unset($existent_answer[$idAnswer]);
                     }
@@ -407,7 +413,7 @@ class Choice_Question extends Question
 						comment = '" . $db->real_escape_string($_REQUEST['comment'][$i]) . "',
 						score_correct = '" . $this->_checkScore($_REQUEST['score_correct'][$i]) . "',
 						score_incorrect = '" . $this->_checkScore($_REQUEST['score_incorrect'][$i]) . "'
-					WHERE idAnswer = '" . (int) $idAnswer . "'";
+					WHERE idAnswer = '" . $idAnswer . "'";
                     if (!sql_query($upd_ans_query)) {
                         errorCommunication($lang->def('_OPERATION_FAILURE') . getBackUi(Util::str_replace_once('&', '&amp;', $back_test), $lang->def('_BACK')));
                     }

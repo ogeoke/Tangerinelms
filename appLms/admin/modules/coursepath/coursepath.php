@@ -260,10 +260,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $re = true;
         $coursePathModified = false;
         $oldCoursePathData = [];
-        $coursePathId = $_POST['id_path'] ?? '';
+        $coursePathId =  sanitizeInt($_POST['id_path'] ?? '');
+        $path_code = sanitizeData($_POST['path_code']);
+        $path_descr = sanitizeData($_POST['path_descr']);
+        $subscribe_method = sanitizeInt($_POST['subscribe_method']);
 
         if(!empty($_POST['path_name'])){
             $_POST['path_name'] = sanitizeData($_POST['path_name']);
+            $path_name = $_POST['path_name'];
         }
 
         if (isset($_POST['id_path'])) {
@@ -272,10 +276,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             // Update existing
             $query_update = '
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_coursepath
-		SET path_code = '" . $_POST['path_code'] . "',
-			path_name = '" . $_POST['path_name'] . "',
-			path_descr = '" . $_POST['path_descr'] . "',
-			subscribe_method = '" . $_POST['subscribe_method'] . "'
+		SET path_code = '" . $path_code . "',
+			path_name = '" . $path_name . "',
+			path_descr = '" . $path_descr . "',
+			subscribe_method = '" . $subscribe_method . "'
 		WHERE id_path = '" . (int) $_POST['id_path'] . "'";
             $re = sql_query($query_update);
         } else {
@@ -283,10 +287,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $query_insert = '
 		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_coursepath
 		( path_code, path_name, path_descr, subscribe_method ) VALUES
-		( '" . $_POST['path_code'] . "',
-		  '" . ($_POST['path_name'] != '' ? $_POST['path_name'] : Lang::t('_EMPTY_NAME', 'coursegpath')) . "',
-		  '" . $_POST['path_descr'] . "',
-		  '" . $_POST['subscribe_method'] . "' )";
+		( '" . $path_code . "',
+		  '" . ($_POST['path_name'] != '' ? $path_name : Lang::t('_EMPTY_NAME', 'coursegpath')) . "',
+		  '" . $path_descr . "',
+		  '" . $subscribe_method . "' )";
             $re = sql_query($query_insert);
 
             list($id_path) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
@@ -957,6 +961,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             if (isset($_POST['approve_user'])) {
                 $users_subsc = [];
                 foreach ($_POST['approve_user'] as $id_user => $v) {
+                    $id_user = sanitizeInt($id_user);
                     $text_query = '
 				UPDATE ' . $GLOBALS['prefix_lms'] . "_coursepath_user
 				SET waiting = 0
@@ -974,6 +979,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             }
             if (isset($_POST['deny_user'])) {
                 foreach ($_POST['deny_user'] as $id_user => $v) {
+                    $id_user = sanitizeInt($id_user);
                     $text_query = '
 				DELETE FROM ' . $GLOBALS['prefix_lms'] . "_coursepath_user
 				WHERE id_path = '" . $id_path . "' AND idUser = '" . $id_user . "'";
@@ -1204,6 +1210,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 $assessment = $course_man->getAllCourses(false, 'assessment', $courses);
 
                 foreach ($user_selected as $id_user) {
+                    $id_user = sanitizeInt($id_user);
                     $text_query = '
 				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_coursepath_user
 				( id_path, idUser, waiting, subscribed_by ) VALUES

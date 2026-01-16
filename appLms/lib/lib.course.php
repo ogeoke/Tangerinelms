@@ -162,7 +162,7 @@ class Selector_Course
 
         $this->filter['course_flat'] = isset($_POST['c_flatview']);
         //$this->filter['course_code'] = ( isset($_POST['c_filter_code']) ? $_POST['c_filter_code'] : '' );
-        $this->filter['course_name'] = (isset($_POST['c_filter_name']) ? $_POST['c_filter_name'] : '');
+        $this->filter['course_name'] = (isset($_POST['c_filter_name']) ? sanitizeData() $_POST['c_filter_name']) : '');
         if ($this->show_filter === true) {
             $output .= '<div class="quick_search_form">'
                 . '<div class="common_options">'

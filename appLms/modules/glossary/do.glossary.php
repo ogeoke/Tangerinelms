@@ -1,4 +1,4 @@
-<?php
+ <?php
 
 /*
  * FORMA - The E-Learning Suite
@@ -141,10 +141,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         . '</div>'
         . '<div class="yui-u">', 'content');
         if (isset($_GET['idTerm'])) {
+            $id_term = (int) $_GET['idTerm'];
             list($term, $descr) = sql_fetch_row(sql_query('
 		SELECT term, description
 		FROM ' . $GLOBALS['prefix_lms'] . "_glossaryterm
-		WHERE idTerm = '" . (int) $_GET['idTerm'] . "'"));
+		WHERE idTerm = $id_term"));
 
             $GLOBALS['page']->add(
             '<div class="boxinfo_title">' . $term . '</div>'

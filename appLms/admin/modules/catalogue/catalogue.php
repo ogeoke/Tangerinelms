@@ -242,7 +242,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $name = sanitizeData($_POST['name']);
         $desc = sanitizeData($_POST['description']);
         if (isset($_POST['id_cat'])) {
-            $idCategory = sanitizeInt($_POST['id_cat']);
+            $idCatalogue = sanitizeInt($_POST['id_cat']);
             // Update entry
             $query_catalogue = '
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_catalogue

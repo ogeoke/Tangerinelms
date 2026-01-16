@@ -299,20 +299,36 @@ class Associate_Question extends Question
             }
             //insert answer of first group
             for ($i = 0; $i < $num_answer; ++$i) {
-                //insert answer
-                $elem_asso = $_POST['associate_b'][$i];
-                $comment = sanitizeData($_POST['comment'][$i]);
-                $ins_answer_query = '
-				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquestanswer
-				( idQuest, is_correct, answer, comment, score_correct, score_incorrect ) VALUES
-				( 	'" . $idQuest . "',
-					'" . $id_assigned[$elem_asso] . "',
-					'" . base64_decode($_POST['elem_a'][$i]) . "',
-					'" . $comment . "',
-					'" . $this->_checkScore($_POST['score_correct'][$i]) . "',
-					'" . $this->_checkScore($_POST['score_incorrect'][$i]) . "') ";
-                if (!sql_query($ins_answer_query)) {
-                    errorCommunication($lang->def('_OPERATION_FAILURE') . getBackUi(Util::str_replace_once('&', '&amp;', $back_test), $lang->def('_BACK')));
+
+                $elemAsso       = sanitizeInt($_POST['associate_b'][$i]);
+                $isCorrect      = sanitizeInt($id_assigned[$elemAsso]);
+                $answerText     = sanitizeData(base64_decode($_POST['elem_a'][$i]));
+                $commentText    = sanitizeData($_POST['comment'][$i]);
+                $scoreCorrect   = sanitizeInt($this->_checkScore($_POST['score_correct'][$i]));
+                $scoreIncorrect = sanitizeInt($this->_checkScore($_POST['score_incorrect'][$i]));
+                $questId        = sanitizeInt($idQuest);
+
+                $insertAnswer = "
+                    INSERT INTO {$GLOBALS['prefix_lms']}_testquestanswer
+                    (idQuest, is_correct, answer, comment, score_correct, score_incorrect)
+                    VALUES (
+                        {$questId},
+                        {$isCorrect},
+                        '{$answerText}',
+                        '{$commentText}',
+                        {$scoreCorrect},
+                        {$scoreIncorrect}
+                    )
+                ";
+
+                if (!sql_query($insertAnswer)) {
+                    errorCommunication(
+                        $lang->def('_OPERATION_FAILURE') .
+                        getBackUi(
+                            Util::str_replace_once('&', '&amp;', $back_test),
+                            $lang->def('_BACK')
+                        )
+                    );
                 }
             }
 
@@ -626,16 +642,19 @@ class Associate_Question extends Question
             $title_quest = sanitizeData($_POST['title_quest']);
             $difficulty = sanitizeInt($_POST['difficulty']);
             $time_assigned = sanitizeInt($_POST['time_assigned']);
+            $shuffle = (isset($_POST['shuffle']) ? 1 : 0);
+            $idCategory = sanitizeInt($_POST['idCategory']);
+            $id = sanitizeInt($this->id);
             //insert the new question
             $ins_query = '
 			UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest
-			SET idCategory = '" . (int) $_POST['idCategory'] . "',
+			SET idCategory = '" . $idCategory . "',
 				type_quest = '" . $this->getQuestionType() . "',
 				title_quest = '" . $title_quest . "',
 				difficult = '" . $difficulty . "',
 				time_assigned = '" . $time_assigned . "',
-				shuffle = '" . (isset($_POST['shuffle']) ? 1 : 0) . "'
-			WHERE idQuest = '" . (int) $this->id . "'";
+				shuffle = '" . $shuffle . "'
+			WHERE idQuest = '" . $id . "'";
             if (!sql_query($ins_query)) {
                 errorCommunication($lang->def('_OPERATION_FAILURE')
                     . getBackUi('index.php?modname=question&amp;op=edit&amp;type_quest='

@@ -483,7 +483,7 @@ class Field_Dropdown extends Field
 			id_common = '" . (int) $this->id_common . "' AND
 			id_common_son = '0'");
         $some_entry = sql_num_rows($re_entry);
-        $user_entry_data = sanitizeData($_POST['field_' . self::getFieldType()][$this->id_common])
+        $user_entry_data = sanitizeData($_POST['field_' . self::getFieldType()][$this->id_common]);
         if ($some_entry) {
             if ($no_overwrite) {
                 return true;

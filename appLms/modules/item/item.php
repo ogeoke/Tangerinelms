@@ -70,6 +70,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
             $totalSize = 0;
             foreach ($filesInfo as $index => $fileItem) {
+                $index = sanitizeData($index);
                 $file = $_FILES['file' . $index];
 
                 $totalSize += FormaLms\lib\Get::dir_size($file['tmp_name']);
@@ -206,7 +207,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $response = [];
         $response['status'] = true;
         $back_url = FormaLms\lib\Get::pReq('back_url', DOTY_MIXED, '');
-        $idLesson = FormaLms\lib\Get::pReq('id_comm', DOTY_INT, null);
+        $idLesson = sanitizeInt(FormaLms\lib\Get::pReq('id_comm', DOTY_INT, null));
         $title = FormaLms\lib\Get::pReq('title', DOTY_STRING, Lang::t('_NOTITLE', 'item', 'lms'));
         $description = FormaLms\lib\Get::pReq('description', DOTY_STRING, '');
         $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
@@ -298,7 +299,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                     $desc = sanitizeData($fileItem['description']);
 
                     $update_query = "UPDATE %lms_materials_lesson  SET author = '" . $idUser . "', title = '" . $title . "', description = '" . $desc . "', path = '$savefile'
-                    WHERE idLesson = '" . (int) $idLesson . "'";
+                    WHERE idLesson = '" . $idLesson . "'";
 
                     if (!sql_query($update_query)) {
                         sl_unlink($path . $savefile);

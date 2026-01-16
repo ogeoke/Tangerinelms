@@ -178,6 +178,7 @@ class ChoiceMultiple_Question extends Question
      */
     public function create($idTest, $back_test)
     {
+        $idTest = sanitizeInt($idTest)
         $lang = FormaLanguage::createInstance('test');
 
         require_once _base_ . '/lib/lib.form.php';
@@ -191,16 +192,16 @@ class ChoiceMultiple_Question extends Question
         if (isset($_REQUEST['less_answer']) && ($num_answer > 1)) {
             --$num_answer;
         }
-        $id_category = (int) $_REQUEST['idCategory'];
-        $difficult = (int) $_REQUEST['difficult'] ;
-        $time_assigned = (int) $_REQUEST['time_assigned'];
+        $id_category = sanitizeInt($_REQUEST['idCategory']);
+        $difficult = sanitizeInt($_REQUEST['difficult']) ;
+        $time_assigned = sanitizeInt($_REQUEST['time_assigned']);
         $title_quest = sanitizeData($_REQUEST['title_quest']);
         if (isset($_REQUEST['add_question'])) {
             //insert the new question
             $ins_query = '
 			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquest
 			( idTest, idCategory, type_quest, title_quest, difficult, time_assigned, sequence, page, shuffle ) VALUES
-			( 	'" . (int) $idTest . "',
+			( 	'" . $idTest . "',
 				'" . $id_category . "',
 				'" . $this->getQuestionType() . "',
 				'" . $title_quest . "',
@@ -340,10 +341,10 @@ class ChoiceMultiple_Question extends Question
         if (isset($_REQUEST['less_answer']) && ($num_answer > 1)) {
             --$num_answer;
         }
-        $id_category = (int) $_REQUEST['idCategory'];
+        $id_category = sanitizeInt($_REQUEST['idCategory']);
         $title_quest = sanitizeData($_REQUEST['title_quest']);
-        $difficult = (int) $_REQUEST['difficult'] ;
-        $time_assigned = (int) $_REQUEST['time_assigned'];
+        $difficult = sanitizeInt($_REQUEST['difficult']);
+        $time_assigned = sanitizeInt($_REQUEST['time_assigned']);
         if (isset($_REQUEST['add_question'])) {
             //update question
             $ins_query = '
@@ -382,7 +383,7 @@ class ChoiceMultiple_Question extends Question
                 //scannig answer
                 if (isset($_REQUEST['answer_id'][$i])) {
                     //must update
-                    $idAnswer = (int) $_REQUEST['answer_id'][$i];
+                    $idAnswer = sanitizeInt($_REQUEST['answer_id'][$i]);
                     if (isset($existent_answer[$idAnswer])) {
                         unset($existent_answer[$idAnswer]);
                     }

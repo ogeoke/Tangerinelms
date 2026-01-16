@@ -136,9 +136,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 	// SET title = '" . $_POST['title'] . "',
 	// 	description = '" . $_POST['description'] . "',
 	// 	author = '" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
-
+        $title = sanitizeData($_POST['title']);
+        $desc = sanitizeData($_POST['desc']);
         $queryIns = "INSERT INTO ". $GLOBALS['prefix_lms'] . "_glossary (title,description,author) VALUES(
-            '".$_POST['title']."', '".$_POST['description']."', '".(int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()."'
+            '".$title."', '".$desc."', '".(int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()."'
         )";
         if (!sql_query($queryIns)) {
             \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE', 'glossary'));
@@ -205,12 +206,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         if ($_POST['title'] == '') {
             $_POST['title'] = Lang::t('_NOTITLE', 'glossary');
         }
-
+        $title = sanitizeData($_POST['title']);
+        $desc = sanitizeData($_POST['desc']);
+        $id_glossary = (int) $_POST['idGlossary'];
         if (!sql_query('
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_glossary
-	SET title='" . $_POST['title'] . "',
-	description='" . $_POST['description'] . "'
-	WHERE idGlossary='" . (int) $_POST['idGlossary'] . "'")) {
+	SET title='" . $title . "',
+	description='" . $desc . "'
+	WHERE idGlossary='" . $id_glossary . "'")) {
             //error while inserting
             $GLOBALS['page']->add(getErrorUi(
                      Lang::t('_OPERATION_FAILURE', 'glossary')
@@ -279,14 +282,16 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         if ($_POST['term'] == '') {
             $_POST['term'] = $lang->def('_NOTITLE');
         }
-
+        $term = sanitizeData($_POST['term']);
+        $desc = sanitizeData($_POST['desc']);
+        $id_glossary = (int) $_POST['idGlossary'];
         $queryIns = "
         INSERT INTO " . $GLOBALS['prefix_lms'] . "_glossaryterm
         (idGlossary, term, description)
         VALUES
-        ('" . (int)$_POST['idGlossary'] . "',
-        '" . $_POST['term'] . "',
-        '" . $_POST['description'] . "')";
+        ('" . $id_glossary . "',
+        '" . $term . "',
+        '" . $desc . "')";
 
 
         if (!sql_query($queryIns)) {
@@ -320,11 +325,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $back_url = urldecode($_GET['back_url']);
         $back_coded = htmlentities(urlencode($back_url));
-
+        $id_term = (int) $_GET['idTerm'];
         list($idGlossary, $term, $description) = sql_fetch_row(sql_query('
 	SELECT idGlossary, term, description
 	FROM ' . $GLOBALS['prefix_lms'] . "_glossaryterm
-	WHERE idTerm = '" . (int) $_GET['idTerm'] . "'"));
+	WHERE idTerm = '" . $id_term . "'"));
 
         $GLOBALS['page']->add(getTitleArea($lang->def('_GLOSSARY'), 'glossary', $lang->def('_GLOSSARY'))
         . '<div class="std_block">'

@@ -240,11 +240,11 @@ function savepages()
     if ($_POST['title'] == '') {
         $_POST['title'] = $lang->def('_NOTITLE');
     }
-    $lang_sel = $_POST['language'];
+    $lang_sel = sanitizeData($_POST['language']);
     if (isset($_POST['in_home'])) {
         if (!sql_query("UPDATE %lms_webpages SET in_home = 0
 			WHERE in_home = 1
-				AND language = '" . $all_languages[$lang_sel] . "'")) {
+				AND language = '" . sanitizeData($all_languages[$lang_sel]) . "'")) {
             unset($_POST['in_home']);
         }
     }
@@ -257,16 +257,19 @@ function savepages()
         $popup_expires_at = date('Y-m-d H:i:s', strtotime($popup_expires_at));
     }
 
+    $title = sanitizeData($_POST["title"]);
     $description = sql_encodeStringForDB($_POST["description"]);
+    $in_home = sanitizeData((isset($_POST["in_home"]) ? 1 : 0));
+    $publish = sanitizeData((isset($_POST["publish"]) ? 1 : 0));
 
     if (isset($_POST['load'])) {
         $query_insert = "
 		UPDATE %lms_webpages
-		SET title = '" . $_POST["title"] . "',
+		SET title = '" . $title . "',
 	        description = $description,
 			language = '" . $all_languages[$lang_sel] . "',
-			in_home = '" . (isset($_POST["in_home"]) ? 1 : 0) . "',
-			publish = '" . (isset($_POST["publish"]) ? 1 : 0) . "'";
+			in_home = '" . $in_home . "',
+			publish = '" . $publish . "'";
 
         if ($show_as_popup_exist && $popup_expires_exist) {
             $query_insert .= ", show_as_popup = '" . $show_as_popup . "'";
@@ -287,11 +290,11 @@ function savepages()
         }
 
         $query_insert .= ") VALUES
-		( 	'" . $_POST["title"] . "',
+		( 	'" . $title . "',
 			" . $description . ",
 			'" . $all_languages[$lang_sel] . "',
-			'" . (isset($_POST["in_home"]) ? 1 : 0) . "',
-			'" . (isset($_POST["publish"]) ? 1 : 0) . "',
+			'" . $in_home . "',
+			'" . $publish . "',
             '" . $seq . "'";
 
         if ($show_as_popup_exist && $popup_expires_exist) {
@@ -389,6 +392,9 @@ function delpages()
 
 function publish($id_page, $publish)
 {
+    $id_page = sanitizeInt($id_page);
+    $publish = sanitizeData($publish);
+
     checkPerm('mod');
 
     if ($publish) {
@@ -412,13 +418,14 @@ function movepages($direction)
 {
     checkPerm('mod');
 
-    $id_page = importVar('id_page', true, 0);
-
+    $id_page = sanitizeInt(importVar('id_page', true, 0));
+    
     list($seq) = sql_fetch_row(sql_query('
 	SELECT sequence
 	FROM ' . $GLOBALS['prefix_lms'] . "_webpages
 	WHERE idPages = '" . $id_page . "'"));
-
+    $seq = sanitizeInt($seq);
+    
     if ($direction == 'up') {
         if ($seq == 0) {
             return;
@@ -462,10 +469,14 @@ function webpagesDispatch($op)
          break;
 
         case 'publish':
-            publish($_GET['id_page'], true);
+            if (isset($_GET['id_page'])) {
+                publish(sanitizeInt($_GET['id_page']), true);
+            }
          break;
         case 'unpublish':
-            publish($_GET['id_page'], false);
+            if (isset($_GET['id_page'])) {
+                publish(sanitizeInt($_GET['id_page']), false);
+            }
          break;
 
         case 'movedown':

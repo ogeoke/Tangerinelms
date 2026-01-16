@@ -2296,8 +2296,7 @@ class SubscriptionAlmsController extends AlmsController
           $waiting = 1;
         }
 
-        $old_id_course = $_GET['id_course'];
-        $_GET['id_course'] = $id_course;
+        $old_id_course = isset($_GET['id_course']) ? sanitizeInt($_GET['id_course']) : null;
 
 
         while (list($id_user, $level) = sql_fetch_row($result)) {
@@ -2310,11 +2309,19 @@ class SubscriptionAlmsController extends AlmsController
           }
         }
 
-        if ($move) {
+        if ($move && $old_id_course !== null) {
           $db = \FormaLms\db\DbConn::getInstance();
-          $arr_users = explode(',', $users);
-          $re = $db->query('DELETE FROM learning_courseuser
-						WHERE idUser IN ( ' . implode(',', $arr_users) . " ) AND idCourse = '" . $old_id_course . "'");
+          $arr_users = array_filter(
+              array_map('sanitizeInt', explode(',', $users))
+          );
+          if (!empty($arr_users)) {
+              $sql = "
+                  DELETE FROM learning_courseuser
+                  WHERE idUser IN (" . implode(',', $arr_users) . ")
+                  AND idCourse = $old_id_course
+              ";
+              $db->query($sql);
+          }
         }
       }
 
@@ -3770,13 +3777,13 @@ class SubscriptionAlmsController extends AlmsController
       $date_man = new DateManager();
       $date_array = $date_man->getAvailableDate($id_course);
       foreach ($date_array as $k => $v) {
-        sql_query('DELETE FROM %lms_course_date_user WHERE id_user =' . $id_user . ' AND id_date=' . $k);
+        sql_query('DELETE FROM %lms_course_date_user WHERE id_user =' . sanitizeInt($id_user) . ' AND id_date=' . sanitizeInt($k));
       }
     }
 
     return sql_query('
 		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_courseuser
-		WHERE idUser = '" . $id_user . "' AND idCourse = '" . $id_course . "'
+		WHERE idUser = '" . sanitizeInt($id_user) . "' AND idCourse = '" . sanitizeInt($id_course) . "'
 		AND edition_id='" . (int)$edition_id . "'");
   }
 
@@ -3790,6 +3797,7 @@ class SubscriptionAlmsController extends AlmsController
     require_once _base_ . '/lib/lib.preference.php';
 
     $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
+    $id_course = sanitizeInt($id_course);
     $course_info = Man_Course::getCourseInfo($id_course);
 
     $edition_id = FormaLms\lib\Get::req('id_edition', DOTY_INT, 0);

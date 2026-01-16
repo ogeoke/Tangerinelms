@@ -263,15 +263,18 @@ class Config_Lms extends Config
         $after_reload_perm = false;
         $re = true;
         while (list($var_name, $value_type, $extra_info) = sql_fetch_row($reSetting)) {
+            $var_name = sanitizeData($var_name);
+            $value_type = sanitizeData($value_type);
+            $extra_info = sanitizeData($extra_info);
             switch ($value_type) {
                 //if is int cast it
                 case 'language':
                     $lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
-                    $new_value = $lang[$_POST['option'][$var_name]];
+                    $new_value = sanitizeData($lang[$_POST['option'][$var_name]]);
                  break;
                 case 'template':
                     $templ = getTemplateList();
-                    $new_value = $templ[$_POST['option'][$var_name]];
+                    $new_value = sanitizeData($templ[$_POST['option'][$var_name]]);
                  break;
                 case 'int':
                     $new_value = (int) $_POST['option'][$var_name];
@@ -341,7 +344,7 @@ class Config_Lms extends Config
 
                 //else simple assignament
                 default:
-                    $new_value = $_POST['option'][$var_name];
+                    $new_value = sanitizeData($_POST['option'][$var_name]);
             }
 
             if (!sql_query('

@@ -134,9 +134,11 @@ function news()
         $form = new Form();
         $how_much = FormaLms\lib\Get::sett('visuNewsHomePage');
         if (isset($_POST['save_homepage'])) {
+            $how_much = abs((int) $_POST['howmuch']);
+            
             $query_how_news = '
 			UPDATE ' . $GLOBALS['prefix_lms'] . "_setting
-			SET param_value = '" . abs((int) $_POST['howmuch']) . "'
+			SET param_value = '" . $how_much . "'
 			WHERE param_name = 'visuNewsHomePage'";
             if (sql_query($query_how_news)) {
                 $how_much = abs((int) $_POST['howmuch']);
@@ -259,10 +261,13 @@ function editviewer()
     }
     if (isset($_POST['okselector'])) {
         $selected = $user_select->getSelection($_POST);
+        $selected = array_map('intval', (array) $selected);
+
+        $viewer = sql_escape_string(serialize($selected));
 
         $query_news = '
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_news_internal
-		SET viewer = '" . serialize($selected) . "'
+		SET viewer = '" . $viewer . "'
 		WHERE idNews = '" . $id_news . "'";
         $re = sql_query($query_news);
 
@@ -285,24 +290,34 @@ function savenews()
 {
     checkPerm('mod');
 
-    $id_news = importVar('id_news', true, 0);
-    $load = importVar('load', true, 0);
+    $id_news = sanitizeInt(importVar('id_news', true, 0));
+    $load = sanitizeInt(importVar('load', true, 0));
     $all_languages = \FormaLms\lib\Forma::langManager()->getAllLangCode();
     $lang = FormaLanguage::createInstance('admin_news', 'lms');
 
     if ($_POST['title'] == '') {
         $_POST['title'] = $lang->def('_NOTITLE');
     }
-    $lang_sel = $_POST['language'];
+    $lang_sel = sanitizeInt($_POST['language']);
 
+    $title =  sql_escape_string($_POST['title']);
+    $short_desc = sql_escape_string(sanitizeData($_POST['short_desc']));
+    $long_desc = sql_encodeStringForDB($_POST['long_desc']);
+    $important = isset($_POST['impo']) ? 1 : 0;
+    $language = 'all';
+    if ($lang_sel !== -1 && isset($all_languages[$lang_sel])) {
+        $language = sql_escape_string($all_languages[$lang_sel]);
+    }
+    
     if ($load == 1) {
+        
         $query_insert = '
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_news_internal
-		SET	title = '" . $_POST['title'] . "' ,
-			short_desc = '" . sanitizeData($_POST['short_desc']) . "' ,
-			long_desc = " . sql_encodeStringForDB($_POST['long_desc']) . " ,
-			important = '" . (isset($_POST['impo']) ? 1 : 0) . "' ,
-			language = '" . ($lang_sel == -1 ? 'all' : $all_languages[$lang_sel]) . "'
+		SET	title = '" . $title . "' ,
+			short_desc = '" . $short_desc . "' ,
+			long_desc = " . $long_desc . " ,
+			important = '" . $important . "' ,
+			language = '" . $language . "'
 		WHERE idNews = '" . $id_news . "'";
         if (!sql_query($query_insert)) {
             Util::jump_to('index.php?modname=internal_news&op=news&result=err');
@@ -312,12 +327,12 @@ function savenews()
         $query_insert = '
 		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_news_internal
 		( title, publish_date, short_desc,long_desc, important, language ) VALUES
-		( 	'" . $_POST['title'] . "' ,
+		( 	'" . $title . "' ,
 			'" . date('Y-m-d H:i:s') . "',
-			'" . sanitizeData($_POST['short_desc']) . "' ,
-			" . sql_encodeStringForDB($_POST['long_desc']) . " ,
-			'" . (isset($_POST['impo']) ? 1 : 0) . "' ,
-			'" . ($lang_sel == -1 ? 'all' : $all_languages[$lang_sel]) . "' )";
+			'" . $short_desc . "' ,
+			" . $long_desc . " ,
+			'" . $important . "' ,
+			'" . $language . "' )";
 
         if (!sql_query($query_insert)) {
             Util::jump_to('index.php?modname=internal_news&op=news&result=err');

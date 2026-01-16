@@ -72,7 +72,7 @@ class Field_Dropdown extends Field
             $show_on = '';
             if (isset($_POST['show_on_platform'])) {
                 foreach ($_POST['show_on_platform'] as $code) {
-                    $show_on .= $code . ',';
+                    $show_on .= sanitizeData($code) . ',';
                 }
             }
             //control if all is ok
@@ -111,10 +111,12 @@ class Field_Dropdown extends Field
 
             list($id_field) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
 
+            $mand_translation = sanitizeData($_POST['new_dropdown'][$mand_lang]);
+            
             if (!sql_query('
 			INSERT INTO ' . $this->_getMainLangTable() . "
 			(id_field, lang_code, translation) VALUES
-			('" . $id_field . "', '" . $mand_lang . "', '" . $_POST['new_dropdown'][$mand_lang] . "') ")) {
+			('" . $id_field . "', '" . $mand_lang . "', '" . $mand_translation . "') ")) {
                 Util::jump_to($back . '&result=fail');
             }
 
@@ -122,6 +124,7 @@ class Field_Dropdown extends Field
             //insert other field
             foreach ($_POST['new_dropdown'] as $lang_code => $translation) {
                 if ($mand_lang != $lang_code && $translation != $lang->def('_FIELD_NAME') && trim($translation) != '') {
+                    $translation = sanitizeData($translation);
                     $re_ins = sql_query('
 					INSERT INTO ' . $this->_getMainLangTable() . "
 					(id_field, lang_code, translation) VALUES
@@ -545,11 +548,12 @@ class Field_Dropdown extends Field
         if ((!$dropdown_val) && (isset($grab_from['field_' . $this->getFieldType()][$this->id_field]))) {
             return $grab_from['field_' . $this->getFieldType()][$this->id_field];
         } elseif (($dropdown_val) && (isset($grab_from['field_' . $this->getFieldType()][$this->id_field]))) {
+            $idFieldSon = (int)$grab_from['field_' . $this->getFieldType()][$this->id_field];
             $re_field = sql_query('
 			SELECT translation
 			FROM ' . $this->_getElementTable() . "
-			WHERE id_field = '" . $this->id_field . "' AND lang_code = '" . Lang::get() . "'
-				AND id_field_son='" . $grab_from['field_' . $this->getFieldType()][$this->id_field] . "'");
+			WHERE id_field = '" . (int)$this->id_field . "' AND lang_code = '" . sanitizeData(Lang::get()) . "'
+				AND id_field_son='" . $idFieldSon . "'");
             list($translation) = sql_fetch_row($re_field);
 
             return $translation;
@@ -573,6 +577,7 @@ class Field_Dropdown extends Field
         if (!isset($_POST['field_' . $this->getFieldType()][$this->id_field])) {
             return true;
         }
+        $objEntry = sanitizeData($_POST['field_' . $this->getFieldType()][$this->id_field]);
         $re_entry = sql_query('
 		SELECT obj_entry
 		FROM ' . $this->_getObjEntryTable() . "
@@ -582,7 +587,7 @@ class Field_Dropdown extends Field
         if ($some_entry) {
             if (!sql_query('
 			UPDATE ' . $this->_getObjEntryTable() . "
-			SET obj_entry = '" . $_POST['field_' . $this->getFieldType()][$this->id_field] . "'
+			SET obj_entry = '" . $objEntry . "'
 			WHERE id_obj = '" . $id_obj . "' AND
 			id_field = '" . (int)$this->id_field . "'")) {
                 return false;
@@ -593,7 +598,7 @@ class Field_Dropdown extends Field
 			( id_obj, id_field, obj_entry ) VALUES
 			(	'" . $id_obj . "',
 				'" . (int)$this->id_field . "',
-				'" . $_POST['field_' . $this->getFieldType()][$this->id_field] . "')")) {
+				'" . $objEntry . "')")) {
                 return false;
             }
         }
@@ -943,7 +948,7 @@ class Field_Dropdown extends Field
             $show_on = '';
             if (isset($_POST['show_on_platform'])) {
                 foreach ($_POST['show_on_platform'] as $code) {
-                    $show_on .= $code . ',';
+                    $show_on .= sanitizeData($code) . ',';
                 }
             }
             //control if all is ok
@@ -979,13 +984,18 @@ class Field_Dropdown extends Field
 
             $use_multilang = (isset($_POST['use_multi_lang']) ? 1 : 0);
 
-            $code = importVar('code', false, '');
+            $code = sanitizeData(importVar('code', false, ''));
 
-            $filter_area_field = importVar('filter_area_field', false, '');
+            $filter_area_field = sanitizeData(importVar('filter_area_field', false, ''));
 
             $re = true;
             //insert other field
             foreach ($_POST['new_textfield'] as $lang_code => $translation) {
+                $lang_code = sanitizeData($lang_code);
+                $translation = sanitizeData($translation);
+
+                $id_field = sanitizeInt($this->id_field);
+                
                 if (isset($existsing_translation[$lang_code])) {
                     if (!sql_query('
 					UPDATE ' . $this->_getMainTable() . "
@@ -993,14 +1003,14 @@ class Field_Dropdown extends Field
 						use_multilang = '" . $use_multilang . "',
                                                 area_code = '" . $filter_area_field . "',
                                                 code = '" . $code . "'
-					WHERE id_field = '" . (int)$this->id_field . "'")) {
+					WHERE id_field = '" . $id_field . "'")) {
                         $re = false;
                     }
 
                     if (!sql_query('
 					UPDATE ' . $this->_getMainLangTable() . "
 					SET translation = '" . $translation . "'
-					WHERE id_field = '" . (int)$this->id_field . "' AND lang_code = '" . $lang_code . "'")) {
+					WHERE id_field = '" . $id_field . "' AND lang_code = '" . $lang_code . "'")) {
                         $re = false;
                     }
                 } else {
@@ -1010,14 +1020,14 @@ class Field_Dropdown extends Field
 						use_multilang = '" . $use_multilang . "',
                                                 area_code = '" . $filter_area_field . "',
                                                 code = '" . $code . "'
-					WHERE id_field = '" . (int)$this->id_field . "'")) {
+					WHERE id_field = '" . $id_field . "'")) {
                         $re = false;
                     }
 
                     if (!sql_query('
 					INSERT INTO ' . $this->_getMainLangTable() . "
 					(id_field, lang_code, translation) VALUES
-					('" . (int)$this->id_field . "', '" . $lang_code . "', '" . $translation . "') ")) {
+					('" . $id_field . "', '" . $lang_code . "', '" . $translation . "') ")) {
                         $re = false;
                     }
                 }
@@ -1157,10 +1167,14 @@ class Field_Dropdown extends Field
             ++$sequence;
 
             //insert mandatory field
+            $id_field = sanitizeInt($this->id_field);
+            $sequence = sanitizeInt($sequence);
+            $code = sanitizeData($code);
+            
             if (!sql_query('
 			INSERT INTO ' . $this->_getElementTable() . "
 			(id_field, sequence, code) VALUES
-			('" . $this->id_field . "', '" . $sequence . "', '" . $code . "') ")) {
+			('" . $id_field . "', '" . $sequence . "', '" . $code . "') ")) {
                 Util::jump_to($this->getUrl() . '&id_field='
                     . $this->id_field . '&type_field=' . $this->getFieldType() . '&back=' . $this->back_coded
                     . '&result=fail');
@@ -1180,10 +1194,13 @@ class Field_Dropdown extends Field
             //insert other field
             foreach ($_POST['new_dropdown_son'] as $lang_code => $translation) {
                 if ($mand_lang != $lang_code && $translation != $lang->def('_FIELD_NAME') && trim($translation) != '') {
+                    $lang_code = sanitizeData($lang_code);
+                    $translation = sanitizeData($translation);
+
                     $re_ins = sql_query('
 					INSERT INTO ' . $this->_getElementLangTable() . "
 					(id_field_son, lang_code, translation) VALUES
-					('" . (int)$id_field_son . "', '" . $lang_code . "', '" . $translation . "')");
+					('" . (int)$id_field_son . "', '" . $lang_code . "', '" . $translation     . "')");
                     $re = $re && $re_ins;
                 }
             }
@@ -1284,11 +1301,14 @@ class Field_Dropdown extends Field
                 $existsing_translation[$l_code] = 1;
             }
 
-            $code = importVar('code', false, '');
+            $code = sanitizeData(importVar('code', false, ''));
 
             $re = true;
             //insert other field
             foreach ($_POST['mod_dropdown_son'] as $lang_code => $translation) {
+                $lang_code = sanitizeData($lang_code);
+                $translation = sanitizeData($translation);
+                
                 if (isset($existsing_translation[$lang_code])) {
                     if (!sql_query('
 					UPDATE ' . $this->_getElementLangTable() . "
@@ -1308,12 +1328,12 @@ class Field_Dropdown extends Field
                     list($tot_son) = sql_fetch_row(sql_query('
                                     SELECT COUNT(*)
                                     FROM ' . $this->_getElementTable() . "
-                                    WHERE id_field = '" . $this->id_field . "' AND id_field_son = '" . $idSon . "'"));
+                                    WHERE id_field = '" . (int)$this->id_field . "' AND id_field_son = '" . $idSon . "'"));
                     if ($tot_son == 0) {
                         if (!sql_query('
 					INSERT INTO ' . $this->_getElementTable() . "
 					(id_field, id_field_son, code) VALUES
-					('" . (int)$this->id_field . "', '" . (int)$idSon . "', $code) ")) {
+					('" . (int)$this->id_field . "', '" . (int)$idSon . "', '" . $code . "') ")) {
                             $re = false;
                         }
                     }

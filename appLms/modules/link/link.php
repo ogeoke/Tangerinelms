@@ -189,24 +189,25 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $back_coded = htmlentities(urlencode($back_url));
         $title = sanitizeData($_POST['title']);
         $desc = sanitizeData($_POST['description']);
+        $idCategory = sanitizeInt($_POST['idCategory']);
 
         $query_ins = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_link_cat
 	SET title = '" . ((trim($_POST['title']) == '') ? $lang->def('_NOTITLE') : $title) . "',
 		description = '" . $desc . "'
-	WHERE idCategory = '" . (int) $_POST['idCategory'] . "'";
+	WHERE idCategory = '" . $idCategory . "'";
         if (!sql_query($query_ins)) {
             $GLOBALS['page']->add(getErrorUi($lang->def('_OPERATION_FAILURE')
                         . getBackUi('index.php?modname=link&op=modlinkgui&idCategory='
-                        . (int) $_POST['idCategory'] . '&back_url=' . $back_coded, $lang->def('_BACK'))), 'content');
+                        . $idCategory . '&back_url=' . $back_coded, $lang->def('_BACK'))), 'content');
 
             return;
         }
 
         require_once _lms_ . '/class.module/track.object.php';
-        Track_Object::updateObjectTitle($_POST['idCategory'], 'link', $_POST['title']);
+        Track_Object::updateObjectTitle($idCategory, 'link', $_POST['title']);
 
-        Util::jump_to('index.php?modname=link&op=modlinkgui&idCategory=' . (int) $_POST['idCategory'] . '&back_url=' . $back_coded);
+        Util::jump_to('index.php?modname=link&op=modlinkgui&idCategory=' . $idCategory . '&back_url=' . $back_coded);
     }
 
     // XXX: movelink

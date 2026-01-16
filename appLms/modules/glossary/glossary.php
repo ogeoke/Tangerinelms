@@ -208,7 +208,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         }
         $title = sanitizeData($_POST['title']);
         $desc = sanitizeData($_POST['desc']);
-        $id_glossary = (int) $_POST['idGlossary'];
+        $id_glossary = sanitizeInt($_POST['idGlossary']);
         if (!sql_query('
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_glossary
 	SET title='" . $title . "',
@@ -284,7 +284,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         }
         $term = sanitizeData($_POST['term']);
         $desc = sanitizeData($_POST['desc']);
-        $id_glossary = (int) $_POST['idGlossary'];
+        $id_glossary = sanitizeInt($_POST['idGlossary']);
         $queryIns = "
         INSERT INTO " . $GLOBALS['prefix_lms'] . "_glossaryterm
         (idGlossary, term, description)

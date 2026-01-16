@@ -345,12 +345,12 @@ class InlineChoice_Question extends Question
         }
 
         if (isset($_POST['add_question'])) {
-            $idQuest      = (int) $this->id;
-            $idCategory   = (int) $_POST['idCategory'];
+            $idQuest      = sanitizeInt($this->id);
+            $idCategory   = sanitizeInt($_POST['idCategory']);
             $typeQuest    = sanitizeData($this->getQuestionType());
             $titleQuest   = sanitizeData($_POST['title_quest']);
-            $difficult    = (int) $_POST['difficult'];
-            $timeAssigned = (int) $_POST['time_assigned'];
+            $difficult    = sanitizeInt($_POST['difficult']);
+            $timeAssigned = sanitizeInt($_POST['time_assigned']);
             $shuffle      = isset($_POST['shuffle']) ? 1 : 0;
 
             //update question
@@ -416,12 +416,12 @@ class InlineChoice_Question extends Question
                 $isCorrect = ($_POST['is_correct'] == $i) ? 1 : 0;
                 $answerText = sanitizeData($_POST['answer'][$i]);
                 $commentText = sanitizeData($_POST['comment'][$i]);
-                $scoreCorrect = (int)$this->_checkScore($_POST['score_correct'][$i]);
-                $scoreIncorrect = (int)$this->_checkScore($_POST['score_incorrect'][$i]);
+                $scoreCorrect = sanitizeInt($this->_checkScore($_POST['score_correct'][$i]));
+                $scoreIncorrect = sanitizeInt($this->_checkScore($_POST['score_incorrect'][$i]));
 
                 if (isset($_POST['answer_id'][$i])) {
                     // UPDATE
-                    $idAnswer = (int)$_POST['answer_id'][$i];
+                    $idAnswer = sanitizeInt($_POST['answer_id'][$i]);
 
                     unset($existent_answer[$idAnswer]);
 

@@ -398,8 +398,8 @@ class Choice_Question extends Question
             }
 
             for ($i = 0; $i < $num_answer; ++$i) {
-                $score_correct = (float) $_REQUEST['score_correct'][$i];
-                $score_incorrect = (float) $_REQUEST['score_incorrect'][$i];
+                $score_correct = $_REQUEST['score_correct'][$i];
+                $score_incorrect = $_REQUEST['score_incorrect'][$i];
                 //scannig answer
                 if (isset($_REQUEST['answer_id'][$i])) {
                     //must update

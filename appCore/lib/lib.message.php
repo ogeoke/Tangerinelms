@@ -1223,25 +1223,32 @@ class MessageModule implements Accessible
                 // send message
                 $attach = '';
                 if ($_FILES['message']['tmp_name']['attach'] != '') {
-                    $attach = $this->saveMessageAttach($_FILES['message']);
+                    $attach = sanitizeData($this->saveMessageAttach($_FILES['message']));
                 }
 
+                $idCourse = sanitizeData($_POST['msg_course_filter']);
+                $sender = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+                $posted = date('Y-m-d H:i:s');
+                $title = sanitizeData($_POST['message']['subject']);
+                $text_of = sanitizeData($_POST['message_textof']);
+                $priority = sanitizeData($_POST['message']['priority']);
+                
                 $query_mess = "
 				INSERT INTO %adm_message
 				( idCourse, sender, posted, title, textof, attach, priority ) VALUES
 				(
-					'" . sanitizeData($_POST['msg_course_filter']) . "',
-					'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
-					'" . date('Y-m-d H:i:s') . "',
-					'" . sanitizeData($_POST['message']['subject']) . "',
-					'" . sanitizeData($_POST['message_textof']) . "',
-					'" . sanitizeData($attach) . "',
-					'" . $_POST['message']['priority'] . "'
+					'" . $idCourse . "',
+					'" . $sender . "',
+					'" . $posted . "',
+					'" . $title . "',
+					'" . $text_of . "',
+					'" . $attach . "',
+					'" . $priority . "'
 				)";
 
                 if (!sql_query($query_mess)) {
                     if ($attach) {
-                        deleteAttach($attach);
+                        $this->deleteAttach($attach);
                     }
 
                     $jump_url = $this->mvc_urls

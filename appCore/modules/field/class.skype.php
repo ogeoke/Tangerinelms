@@ -225,6 +225,7 @@ class CField_Skype extends Field_Contact
             }
             //insert other field
             foreach ($_POST['new_skype'] as $lang_code => $translation) {
+                $translation = sanitizeData($translation);
                 if (isset($existsing_translation[$lang_code])) {
                     if (!sql_query('
 					UPDATE ' . $this->_getMainTable() . "

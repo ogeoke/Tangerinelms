@@ -120,7 +120,8 @@ class DocValutation_QuestionPoll extends QuestionPoll
 
             $i = $min_value;
             $seq = 0;
-
+            $id_category = (int) $_POST['id_category'];
+            $title_quest = sanitizeData($_POST['title_quest']);
             if ($min_value >= $max_value || $step_value == 0) {
                 $GLOBALS['page']->add(getErrorUi($lang->def('_POLL_ERR_INS_ANSWER') . getBackUi(str_replace('&', '&amp;', $back_poll), $lang->def('_BACK'))), 'content');
             } else {
@@ -128,9 +129,9 @@ class DocValutation_QuestionPoll extends QuestionPoll
 				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_pollquest
 				( id_poll, id_category, type_quest, title_quest, sequence, page ) VALUES
 				( 	'" . $id_poll . "',
-					'" . (int) $_POST['id_category'] . "',
+					'" . $id_category . "',
 					'" . $this->getQuestionType() . "',
-					'" . $_POST['title_quest'] . "',
+					'" . $title_quest . "',
 					'" . (int) $this->_getNextSequence($id_poll) . "',
 					'" . $this->_getPageNumber($id_poll) . "' ) ";
                 if (!sql_query($ins_query)) {
@@ -215,12 +216,14 @@ class DocValutation_QuestionPoll extends QuestionPoll
 
         //manage number of answer
         if (isset($_POST['save_question'])) {
+            $id_category = (int) $_POST['id_category'];
+            $title_quest = sanitizeData($_POST['title_quest']);
             //update question
             $ins_query = '
 			UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquest
-			SET id_category = '" . (int) $_POST['id_category'] . "',
+			SET id_category = '" . $id_category . "',
 				type_quest = '" . $this->getQuestionType() . "',
-				title_quest = '" . $_POST['title_quest'] . "'
+				title_quest = '" . $title_quest . "'
 			WHERE id_quest = '" . (int) $this->id . "'";
             if (!sql_query($ins_query)) {
                 getErrorUi($lang->def('_POLL_ERR_INS_QUEST')

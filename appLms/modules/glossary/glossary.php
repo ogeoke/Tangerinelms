@@ -362,10 +362,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         if ($_POST['term'] == '') {
             $_POST['term'] = $lang->def('_NOTITLE');
         }
+        $id_term = (int) $_POST['idTerm'];
         list($idGlossary) = sql_fetch_row(sql_query('
 	SELECT idGlossary
 	FROM ' . $GLOBALS['prefix_lms'] . "_glossaryterm
-	WHERE idTerm = '" . (int) $_POST['idTerm'] . "'"));
+	WHERE idTerm = $id_term"));
 
         if (!sql_query('
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_glossaryterm
@@ -404,16 +405,16 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $GLOBALS['page']->add(
         getTitleArea($lang->def('_GLOSSARY'), 'glossary', $lang->def('_GLOSSARY')), 'content');
-
+        $id_term =  (int) $_GET['idTerm'];
         if (isset($_GET['confirm'])) {
             list($idGlossary) = sql_fetch_row(sql_query('
 		SELECT idGlossary
 		FROM ' . $GLOBALS['prefix_lms'] . "_glossaryterm
-		WHERE idTerm = '" . (int) $_GET['idTerm'] . "'"));
+		WHERE idTerm = $id_term"));
 
             if (!sql_query('
 		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_glossaryterm
-		WHERE idTerm='" . (int) $_GET['idTerm'] . "'")) {
+		WHERE idTerm= $id_term")) {
                 $GLOBALS['page']->add(getErrorUi(
                 $lang->def('_OPERATION_FAILURE')
                 . getBackUi('index.php?modname=glossary&op=modglossarygui&idGlossary=' . $idGlossary . '&amp;back_url=' . $back_coded,
@@ -435,7 +436,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             list($idGlossary, $term, $descr) = sql_fetch_row(sql_query('
 		SELECT idGlossary, term, description
 		FROM ' . $GLOBALS['prefix_lms'] . "_glossaryterm
-		WHERE idTerm = '" . (int) $_GET['idTerm'] . "'"));
+		WHERE idTerm = $id_term"));
 
             $GLOBALS['page']->add(
             '<div class="std_block">'

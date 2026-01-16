@@ -442,7 +442,7 @@ class Field_Dropdown extends Field
         if ($grab_from === false) {
             $grab_from = $_POST;
         }
-        $grab_from_data = $grab_from['field_' . self::getFieldType()][$this->id_common];
+        $grab_from_data = sanitizeInt($grab_from['field_' . self::getFieldType()][$this->id_common]);
         if ((!$dropdown_val) && (isset($grab_from['field_' . self::getFieldType()][$this->id_common]))) {
             return $grab_from['field_' . self::getFieldType()][$this->id_common];
         } elseif (($dropdown_val) && (isset($grab_from['field_' . self::getFieldType()][$this->id_common]))) {

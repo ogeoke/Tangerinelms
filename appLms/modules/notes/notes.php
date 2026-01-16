@@ -245,7 +245,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     {
         checkPerm('view');
         $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
-        $idNotes = isset($_GET['idNotes']) ? (int)$_GET['idNotes'] : 0;
+        $idNotes = isset($_GET['idNotes']) ? sanitizeInt($_GET['idNotes']) : 0;
         list($title, $textof) = sql_fetch_row(sql_query('
 	SELECT title, textof
 	FROM ' . $GLOBALS['prefix_lms'] . "_notes
@@ -293,13 +293,13 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         if ($_POST['title'] == '') {
             $_POST['title'] = $lang->def('_NOTITLE');
         }
-
+        $idNotes = sanitizeInt($_POST['idNotes']);
         $query_ins = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_notes
 	SET data = '" . date('Y-m-d H:i:s') . "',
 		title = '" . $title . "',
 		textof = '" . $description . "'
-	WHERE idNotes = '" . (int) $_POST['idNotes'] . "' AND owner = '" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
+	WHERE idNotes = '" . $idNotes . "' AND owner = '" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
 
         if (!sql_query($query_ins)) {
             Util::jump_to('index.php?modname=notes&op=notes&amp;result=err');

@@ -225,6 +225,8 @@ class CField_Msn extends Field_Contact
             }
             //insert other field
             foreach ($_POST['new_msn'] as $lang_code => $translation) {
+                $lang_code = sanitizeData($lang_code);
+                $translation = sanitizeData($translation);
                 if (isset($existsing_translation[$lang_code])) {
                     if (!sql_query('
 					UPDATE ' . $this->_getMainTable() . "

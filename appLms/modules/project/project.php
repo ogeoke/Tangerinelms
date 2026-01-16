@@ -1706,7 +1706,7 @@ function read_item()
     $lang = FormaLanguage::createInstance('project', 'lms');
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
-    $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+    $id = isset($_GET['id']) ? sanitizeInt($_GET['id']) : 0;
     $myprj = user_projects(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
 
     $view_perm = checkPerm('view', true);

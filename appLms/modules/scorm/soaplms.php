@@ -632,10 +632,24 @@ if ((isset($_GET['op']) && $_GET['op'] == 'Finish')) {
 
     $arrItemTrackData = sql_fetch_assoc($rs);
 
+    $idUser          = (int) $_GET['idUser'];
+    $idReference     = (int) $_GET['idReference'];
+    $idScormItem     = (int) $_GET['idscorm_item'];
+    $idScormPackage  = (int) $_GET['idscorm_package'];
+
     if ($arrItemTrackData['idscorm_tracking'] === null) {
         // The record don't exist => create a new one
 
-        $trackobj = new Scorm_Tracking($_GET['idUser'], $_GET['idReference'], $_GET['idscorm_item'], $_GET['idscorm_package'], $dbconn, true, true);
+        $trackobj = new Scorm_Tracking(
+            $idUser,
+            $idReference,
+            $idScormItem,
+            $idScormPackage,
+            $dbconn,
+            true,
+            true
+        );
+
         if ($trackobj->getErrorCode() != 0) {
             exit("record don't exist then try to create but error:" . $trackobj->getErrorText());
         }
@@ -666,7 +680,7 @@ if ((isset($_GET['op']) && $_GET['op'] == 'Finish')) {
     $scopath = str_replace('\\', '/', $GLOBALS['where_files_relative'] . '/appLms/' . FormaLms\lib\Get::sett('pathscorm'));
 
     $parameters = '';
-    $re = sql_query('SELECT parameters FROM ' . $GLOBALS['prefix_lms'] . "_scorm_items WHERE idscorm_item = '" . $_GET['idscorm_item'] . "'");
+    $re = sql_query('SELECT parameters FROM ' . $GLOBALS['prefix_lms'] . "_scorm_items WHERE idscorm_item = '" . $idScormItem . "'");
     if ($re) {
         list($parameters) = sql_fetch_row($re);
     }

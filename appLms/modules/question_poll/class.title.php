@@ -58,19 +58,40 @@ class Title_QuestionPoll extends QuestionPoll
         $url_encode = htmlentities(urlencode($back_poll));
 
         if (isset($_POST['add_question'])) {
-            if (!sql_query('
-			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_pollquest 
-			( id_poll, type_quest, title_quest, sequence, page ) VALUES 
-			( 	'" . $id_poll . "', 
-				'" . $this->getQuestionType() . "', 
-				'" . $_POST['title_quest'] . "',
-				'" . $this->_getNextSequence($id_poll) . "', 
-				'" . $this->_getPageNumber($id_poll) . "' ) ")) {
-                $GLOBALS['page']->out(getErrorUi($lang->def('_POLL_ERR_INS_QUEST')
-                    . getBackUi('index.php?modname=question_poll&amp;op=create&amp;type_quest='
-                    . $this->getQuestionType() . '&amp;id_poll=' . $id_poll . '&amp;back_poll=' . $url_encode, $lang->def('_BACK'))), 'content');
+
+            $idPoll    = (int) $id_poll;
+            $typeQuest = sanitizeData($this->getQuestionType());
+            $title     = sanitizeData($_POST['title_quest']);
+            $sequence  = (int) $this->_getNextSequence($idPoll);
+            $page      = (int) $this->_getPageNumber($idPoll);
+
+            $insertQuery = "
+                INSERT INTO {$GLOBALS['prefix_lms']}_pollquest
+                (id_poll, type_quest, title_quest, sequence, page)
+                VALUES (
+                    {$idPoll},
+                    '{$typeQuest}',
+                    '{$title}',
+                    {$sequence},
+                    {$page}
+                )
+            ";
+
+            if (!sql_query($insertQuery)) {
+                $GLOBALS['page']->out(
+                    getErrorUi(
+                        $lang->def('_POLL_ERR_INS_QUEST') .
+                        getBackUi(
+                            'index.php?modname=question_poll&amp;op=create&amp;type_quest=' .
+                            $typeQuest . '&amp;id_poll=' . $idPoll . '&amp;back_poll=' . $url_encode,
+                            $lang->def('_BACK')
+                        )
+                    ),
+                    'content'
+                );
             }
-            Util::jump_to('' . $back_poll);
+
+            Util::jump_to($back_poll);
         }
 
         $GLOBALS['page']->add(getTitleArea($lang->def('_POLL_SECTION'), 'poll')
@@ -107,16 +128,31 @@ class Title_QuestionPoll extends QuestionPoll
         $url_encode = htmlentities(urlencode($back_poll));
 
         if (isset($_POST['add_question'])) {
-            if (!sql_query('
-			UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquest 
-			SET title_quest = '" . $_POST['title_quest'] . "' 
-			WHERE id_quest = '" . $this->id . "'")) {
-                errorCommunication($lang->def('_ERR_INS_QUEST')
-                    . getBackUi('index.php?modname=question_poll&amp;op=edit&amp;type_quest='
-                    . $this->getQuestionType() . '&amp;id_quest=' . $this->id . '&amp;back_poll=' . $url_encode, $lang->def('_BACK')));
+
+            $idQuest    = (int) $this->id;
+            $typeQuest  = sanitizeData($this->getQuestionType());
+            $titleQuest = sanitizeData($_POST['title_quest']);
+
+            $updateQuery = "
+                UPDATE {$GLOBALS['prefix_lms']}_pollquest
+                SET title_quest = '{$titleQuest}'
+                WHERE id_quest = {$idQuest}
+            ";
+
+            if (!sql_query($updateQuery)) {
+                errorCommunication(
+                    $lang->def('_ERR_INS_QUEST') .
+                    getBackUi(
+                        'index.php?modname=question_poll&amp;op=edit&amp;type_quest=' .
+                        $typeQuest . '&amp;id_quest=' . $idQuest . '&amp;back_poll=' . $url_encode,
+                        $lang->def('_BACK')
+                    )
+                );
             }
-            Util::jump_to('' . $back_poll);
+
+            Util::jump_to($back_poll);
         }
+
         list($title_quest) = sql_fetch_row(sql_query('
 		SELECT title_quest 
 		FROM ' . $GLOBALS['prefix_lms'] . "_pollquest 

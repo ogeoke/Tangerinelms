@@ -2911,14 +2911,17 @@ function insmessage()
     }
     $answer_tree .= '/' . $now;
 
+    $textOf = sql_encodeStringForDB($_POST['textof']);
+    $idUser = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+
     $ins_mess_query = '
 	INSERT INTO ' . $GLOBALS['prefix_lms'] . "_forummessage
 	( idThread, idCourse, title, textof, author, posted, answer_tree, attach ) VALUES
 	( 	'" . $id_thread . "',
 		'" . (int) $idCourse . "',
 		'" . $_POST['title'] . "',
-		" . sql_encodeStringForDB($_POST['textof']) . ",
-		'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
+		" . $textOf . ",
+		'" . $idUser . "',
 		'" . $now . "',
 		'" . $answer_tree . "',
 		'" . sanitizeData($name_file) . "' )";
@@ -3102,12 +3105,15 @@ function upmessage()
         $name_file = save_file($_FILES['attach']);
     }
     $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $idUser = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+    $textof = sql_encodeStringForDB($_POST['textof']);
+    $title = sanitizeData($_POST['title']);
     $upd_mess_query = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forummessage
-	SET title = '" . $_POST['title'] . "',
-		textof = " . sql_encodeStringForDB($_POST['textof']) . ",
+	SET title = '" . $title . "',
+		textof = " . $textof . ",
 		attach = '" . $name_file . "',
-		modified_by = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
+		modified_by = '" . $idUser . "',
 		modified_by_on = '" . $now . "'
 	WHERE idMessage = '" . $id_message . "' AND idCourse = '" . $idCourse . "'";
     if (!sql_query($upd_mess_query)) {
@@ -3118,7 +3124,7 @@ function upmessage()
     if ($is_generator) {
         sql_query('
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_forumthread
-		SET title = '" . $_POST['title'] . "'
+		SET title = '" . $title . "'
 		WHERE idThread = '" . $id_thread . "'");
     }
     Events::trigger('core.logger.activitylog', [
@@ -3126,7 +3132,7 @@ function upmessage()
         'details' => "Forum Thread Updated:<br>" .
         "Course ID:  $idCourse <br>".
         "Thread ID: $id_thread  <br>".
-        "Thread Name: ".$_POST['title'] . "<br>",
+        "Thread Name: ".$title . "<br>",
         'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
         'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
         'other_info' => ''

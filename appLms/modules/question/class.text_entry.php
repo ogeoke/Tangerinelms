@@ -190,52 +190,75 @@ class TextEntry_Question extends Question
         $url_encode = htmlentities(urlencode($back_test));
 
         if (isset($_REQUEST['add_question'])) {
-            //modify question
+
+            // validation stays outside SQL
             if (substr_count($_REQUEST['title_quest'], '[answer]') != 1) {
-                errorCommunication($lang->def('_OPERATION_FAILURE')
-                    . getBackUi('index.php?modname=question&amp;op=create&amp;type_quest='
-                    . $this->getQuestionType() . '&amp;idQuest=' . $this->id . '&amp;back_test=' . $url_encode, $lang->def('_BACK')));
+                errorCommunication(
+                    $lang->def('_OPERATION_FAILURE') .
+                    getBackUi(
+                        'index.php?modname=question&amp;op=create&amp;type_quest=' .
+                        $this->getQuestionType() . '&amp;idQuest=' . $this->id . '&amp;back_test=' . $url_encode,
+                        $lang->def('_BACK')
+                    )
+                );
             }
 
-            $idCategory = sanitizeInt($_REQUEST['idCategory']);
-            $difficult = sanitizeInt($_REQUEST['difficult']);
-            $time_assigned = sanitizeInt($_REQUEST['time_assigned']);
-            $title_quest = sanitizeData($_REQUEST['title_quest']);
-            $type_quest = $this->getQuestionType();
-            $idQuest = (int) $this->id;
-            
-            $mod_query = '
-			UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest
-			SET idCategory = '" . $idCategory . "',
-				type_quest = '" . $type_quest . "',
-				title_quest = '" . $title_quest . "',
-				difficult = '" . $difficult . "',
-				time_assigned = '" . $time_assigned . "'
-			WHERE idQuest = '" . $idQuest . "'";
-            if (!sql_query($mod_query)) {
-                errorCommunication($lang->def('_TEST_ERR_MOD_QUEST')
-                    . getBackUi('index.php?modname=question&amp;op=edit&amp;type_quest='
-                    . $this->getQuestionType() . '&amp;idQuest=' . $this->id . '&amp;back_test=' . $url_encode, $lang->def('_BACK')));
-            }
-            //modify answer
-            $answer = strtolower(sanitizeData($_REQUEST['answer']));
-            $comment = sanitizeData($_REQUEST['comment']);
-            $score_correct = $this->_checkScore($_REQUEST['score_correct']);
-            $score_incorrect = $this->_checkScore($_REQUEST['score_incorrect']);
+            $idQuest      = (int) $this->id;
+            $idCategory   = (int) $_REQUEST['idCategory'];
+            $typeQuest    = sanitizeData($this->getQuestionType());
+            $titleQuest   = sanitizeData($_REQUEST['title_quest']);
+            $difficult    = (int) $_REQUEST['difficult'];
+            $timeAssigned = (int) $_REQUEST['time_assigned'];
 
-            $mod_answer_query = '
-			UPDATE ' . $GLOBALS['prefix_lms'] . "_testquestanswer
-			SET answer = '" . $answer . "',
-				comment = '" . $comment . "',
-				score_correct = '" . $score_correct . "',
-				score_incorrect = '" . $score_incorrect . "'
-			WHERE idQuest = '" . $idQuest . "'";
-            if (!sql_query($mod_answer_query)) {
-                errorCommunication($lang->def('_OPERATION_FAILURE')
-                    . getBackUi(Util::str_replace_once('&', '&amp;', $back_test), $lang->def('_BACK')));
+            $updateQuest = "
+                UPDATE {$GLOBALS['prefix_lms']}_testquest
+                SET
+                    idCategory = {$idCategory},
+                    type_quest = '{$typeQuest}',
+                    title_quest = '{$titleQuest}',
+                    difficult = {$difficult},
+                    time_assigned = {$timeAssigned}
+                WHERE idQuest = {$idQuest}
+            ";
+
+            if (!sql_query($updateQuest)) {
+                errorCommunication(
+                    $lang->def('_TEST_ERR_MOD_QUEST') .
+                    getBackUi(
+                        'index.php?modname=question&amp;op=edit&amp;type_quest=' .
+                        $typeQuest . '&amp;idQuest=' . $idQuest . '&amp;back_test=' . $url_encode,
+                        $lang->def('_BACK')
+                    )
+                );
             }
-            //back to quest list
-            Util::jump_to('' . $back_test);
+
+            // answer update
+            $answerText     = strtolower(sanitizeData($_REQUEST['answer']));
+            $commentText    = sanitizeData($_REQUEST['comment']);
+            $scoreCorrect   = (int) $this->_checkScore($_REQUEST['score_correct']);
+            $scoreIncorrect = (int) $this->_checkScore($_REQUEST['score_incorrect']);
+
+            $updateAnswer = "
+                UPDATE {$GLOBALS['prefix_lms']}_testquestanswer
+                SET
+                    answer = '{$answerText}',
+                    comment = '{$commentText}',
+                    score_correct = {$scoreCorrect},
+                    score_incorrect = {$scoreIncorrect}
+                WHERE idQuest = {$idQuest}
+            ";
+
+            if (!sql_query($updateAnswer)) {
+                errorCommunication(
+                    $lang->def('_OPERATION_FAILURE') .
+                    getBackUi(
+                        Util::str_replace_once('&', '&amp;', $back_test),
+                        $lang->def('_BACK')
+                    )
+                );
+            }
+
+            Util::jump_to($back_test);
         }
         //finding categories
         require_once _lms_ . '/lib/lib.questcategory.php';

@@ -255,7 +255,7 @@ class ProctoringController extends LmsController
             ]);
             return;
         }
-        $idTrack = $_POST['idTrack'];
+        $idTrack = sanitizeInt($_POST['idTrack']);
         $sessionToken = $this->sanitizeInput($_POST['sessionToken']);
         $filePath =  _folder_files_.'/' ._folder_files_lms_ .'/proctoring/tmp/'.$idTrack. '/'  . $sessionToken;
         $query = "INSERT INTO core_chunk_path (idTrack, session_token, file_path) VALUES ('".$idTrack ."','".  $sessionToken . "', '" .  $filePath . "')";

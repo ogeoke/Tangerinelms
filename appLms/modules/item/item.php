@@ -127,7 +127,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                     }
                 }
 
-                $insert_query = "INSERT INTO %lms_materials_lesson  (author,title,description,path)VALUES('" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "','" . $fileItem['title'] . "','" . $fileItem['description'] . "','$savefile')";
+                $idUser = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+                $title = sanitizeData($fileItem['title']);
+                $desc = sanitizeData($fileItem['description']);
+                $insert_query = "INSERT INTO %lms_materials_lesson  (author,title,description,path)VALUES('" . $idUser . "','" . $title . "','" . $desc . "','$savefile')";
 
                 if (!sql_query($insert_query)) {
                     sl_unlink($path . $savefile);
@@ -290,7 +293,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                         }
                     }
 
-                    $update_query = "UPDATE %lms_materials_lesson  SET author = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', title = '" . $fileItem['title'] . "', description = '" . $fileItem['description'] . "', path = '$savefile'
+                    $idUser = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+                    $title = sanitizeData($fileItem['title']);
+                    $desc = sanitizeData($fileItem['description']);
+
+                    $update_query = "UPDATE %lms_materials_lesson  SET author = '" . $idUser . "', title = '" . $title . "', description = '" . $desc . "', path = '$savefile'
                     WHERE idLesson = '" . (int) $idLesson . "'";
 
                     if (!sql_query($update_query)) {

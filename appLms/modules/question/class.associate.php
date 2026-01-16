@@ -281,13 +281,14 @@ class Associate_Question extends Question
             //insert second group
             $num_group = count($_POST['elem_b']);
             $id_assigned = [];
+            $idQuest = sanitizeInt($_POST['idQuest']);
             for ($j = 0; $j < $num_group; ++$j) {
                 $content = base64_decode($_POST['elem_b'][$j]);
                 if ($content != '') {
                     $ins_answer_query = '
 					INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquestanswer_associate
 					( idQuest, answer ) VALUES
-					( 	'" . $_POST['idQuest'] . "',
+					( 	'" . $idQuest . "',
 						'" . $content . "') ";
                     if (!sql_query($ins_answer_query)) {
                         errorCommunication($lang->def('_OPERATION_FAILURE') . getBackUi(Util::str_replace_once('&', '&amp;', $back_test), $lang->def('_BACK')));
@@ -300,13 +301,14 @@ class Associate_Question extends Question
             for ($i = 0; $i < $num_answer; ++$i) {
                 //insert answer
                 $elem_asso = $_POST['associate_b'][$i];
+                $comment = sanitizeData($_POST['comment'][$i]);
                 $ins_answer_query = '
 				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquestanswer
 				( idQuest, is_correct, answer, comment, score_correct, score_incorrect ) VALUES
-				( 	'" . $_POST['idQuest'] . "',
+				( 	'" . $idQuest . "',
 					'" . $id_assigned[$elem_asso] . "',
 					'" . base64_decode($_POST['elem_a'][$i]) . "',
-					'" . $_POST['comment'][$i] . "',
+					'" . $comment . "',
 					'" . $this->_checkScore($_POST['score_correct'][$i]) . "',
 					'" . $this->_checkScore($_POST['score_incorrect'][$i]) . "') ";
                 if (!sql_query($ins_answer_query)) {
@@ -319,18 +321,32 @@ class Associate_Question extends Question
         } elseif (isset($_POST['do_association'])) {
             //----------------------------------------------------------------------------------------
             //insert the new question
-            $ins_query = '
-			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquest
-			( idTest, idCategory, type_quest, title_quest, difficult, time_assigned, sequence, page, shuffle ) VALUES
-			( 	'" . $idTest . "',
-				'" . (int) $_POST['idCategory'] . "',
-				'" . $this->getQuestionType() . "',
-				'" . $_POST['title_quest'] . "',
-				'" . (int) $_POST['difficult'] . "',
-				'" . (int) $_POST['time_assigned'] . "',
-				'" . (int) $this->_getNextSequence($idTest) . "',
-				'" . $this->_getPageNumber($idTest) . "',
-				'" . (isset($_POST['shuffle']) ? 1 : 0) . "' ) ";
+            $idTest        = (int) $idTest;
+            $idCategory    = (int) $_POST['idCategory'];
+            $typeQuest     = sanitizeData($this->getQuestionType());
+            $titleQuest    = sanitizeData($_POST['title_quest']);
+            $difficult     = (int) $_POST['difficult'];
+            $timeAssigned  = (int) $_POST['time_assigned'];
+            $sequence      = (int) $this->_getNextSequence($idTest);
+            $page          = (int) $this->_getPageNumber($idTest);
+            $shuffle       = isset($_POST['shuffle']) ? 1 : 0;
+
+            $ins_query = "
+                INSERT INTO {$GLOBALS['prefix_lms']}_testquest
+                (idTest, idCategory, type_quest, title_quest, difficult, time_assigned, sequence, page, shuffle)
+                VALUES (
+                    {$idTest},
+                    {$idCategory},
+                    '{$typeQuest}',
+                    '{$titleQuest}',
+                    {$difficult},
+                    {$timeAssigned},
+                    {$sequence},
+                    {$page},
+                    {$shuffle}
+                )
+            ";
+
             if (!sql_query($ins_query)) {
                 errorCommunication($lang->def('_OPERATION_FAILURE')
                     . getBackUi('index.php?modname=question&amp;op=create&amp;type_quest='
@@ -555,6 +571,7 @@ class Associate_Question extends Question
                 //scannig answer
                 $content = base64_decode($_POST['elem_a'][$i]);
                 $elem_asso = $_POST['associate_b'][$i];
+                $comment = sanitizeData($_POST['comment'][$i]);
 
                 if ($content != '') {
                     if (isset($_POST['elem_a_id'][$i]) && ($_POST['elem_a_id'][$i] != 0)) {
@@ -568,7 +585,7 @@ class Associate_Question extends Question
 						UPDATE ' . $GLOBALS['prefix_lms'] . "_testquestanswer
 						SET is_correct = '" . $id_assigned[$elem_asso] . "',
 							answer = '" . $content . "',
-							comment = '" . $_POST['comment'][$i] . "',
+							comment = '" . $comment . "',
 							score_correct = '" . $this->_checkScore($_POST['score_correct'][$i]) . "',
 							score_incorrect = '" . $this->_checkScore($_POST['score_incorrect'][$i]) . "'
 						WHERE idAnswer = '" . (int) $idAnswer . "'";
@@ -583,7 +600,7 @@ class Associate_Question extends Question
 						( 	'" . $this->id . "',
 							'" . $id_assigned[$elem_asso] . "',
 							'" . $content . "',
-							'" . $_POST['comment'][$i] . "',
+							'" . $comment . "',
 							'" . $this->_checkScore($_POST['score_correct'][$i]) . "',
 							'" . $this->_checkScore($_POST['score_incorrect'][$i]) . "') ";
                         if (!sql_query($ins_answer_query)) {
@@ -604,16 +621,19 @@ class Associate_Question extends Question
             }
             //back to question list
             Util::jump_to('' . $back_test);
-        } elseif (isset($_POST['do_association'])) {
-            //----------------------------------------------------------------------------------------
+        }
+        elseif (isset($_POST['do_association'])) {
+            $title_quest = sanitizeData($_POST['title_quest']);
+            $difficulty = sanitizeInt($_POST['difficulty']);
+            $time_assigned = sanitizeInt($_POST['time_assigned']);
             //insert the new question
             $ins_query = '
 			UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest
 			SET idCategory = '" . (int) $_POST['idCategory'] . "',
 				type_quest = '" . $this->getQuestionType() . "',
-				title_quest = '" . $_POST['title_quest'] . "',
-				difficult = '" . (int) $_POST['difficult'] . "',
-				time_assigned = '" . (int) $_POST['time_assigned'] . "',
+				title_quest = '" . $title_quest . "',
+				difficult = '" . $difficulty . "',
+				time_assigned = '" . $time_assigned . "',
 				shuffle = '" . (isset($_POST['shuffle']) ? 1 : 0) . "'
 			WHERE idQuest = '" . (int) $this->id . "'";
             if (!sql_query($ins_query)) {

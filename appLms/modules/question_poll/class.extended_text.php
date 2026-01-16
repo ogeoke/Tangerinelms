@@ -58,33 +58,67 @@ class ExtendedText_QuestionPoll extends QuestionPoll
         $url_encode = htmlentities(urlencode($back_poll));
 
         if (isset($_POST['add_question'])) {
-            if (!sql_query('
-			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_pollquest
-			( id_poll, id_category, type_quest, title_quest, sequence, page ) VALUES
-			( 	'" . $id_poll . "',
-				'" . '' . "',
-				'" . $this->getQuestionType() . "',
-				'" . $_POST['title_quest'] . "',
-				'" . $this->_getNextSequence($id_poll) . "',
-				'" . $this->_getPageNumber($id_poll) . "') ")) {
-                errorCommunication($lang->def('_OPERATION_FAILURE')
-                    . getBackUi('index.php?modname=question_poll&amp;op=create&amp;type_quest='
-                    . $this->getQuestionType() . '&amp;id_poll=' . $id_poll . '&amp;back_poll=' . $url_encode, $lang->def('_BACK')));
-            }
-            list($id_poll) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
 
-            if (!sql_query('
-			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_pollquestanswer
-			( id_quest, score_correct, is_correct ) VALUES
-			( 	'" . $id_poll . "',
-				'" . $this->_checkScore($_POST['max_score']) . "',
-				'1') ")) {
-                errorCommunication($lang->def('_OPERATION_FAILURE')
-                    . getBackUi('index.php?modname=question_pool&amp;op=create&amp;type_quest='
-                    . $this->getQuestionType() . '&amp;id_poll=' . $id_poll . '&amp;back_poll=' . $url_encode, $lang->def('_BACK')));
+    $idPoll     = (int) $id_poll;
+    $idCategory = ''; // intentional empty value, keeping original behavior
+    $typeQuest  = sanitizeData($this->getQuestionType());
+    $titleQuest = sanitizeData($_POST['title_quest']);
+    $sequence   = (int) $this->_getNextSequence($idPoll);
+    $page       = (int) $this->_getPageNumber($idPoll);
+
+    $insertQuest = "
+        INSERT INTO {$GLOBALS['prefix_lms']}_pollquest
+        (id_poll, id_category, type_quest, title_quest, sequence, page)
+        VALUES (
+            {$idPoll},
+            '{$idCategory}',
+            '{$typeQuest}',
+            '{$titleQuest}',
+            {$sequence},
+            {$page}
+        )
+    ";
+
+    if (!sql_query($insertQuest)) {
+        errorCommunication(
+            $lang->def('_OPERATION_FAILURE') .
+            getBackUi(
+                'index.php?modname=question_poll&amp;op=create&amp;type_quest=' .
+                $typeQuest . '&amp;id_poll=' . $idPoll . '&amp;back_poll=' . $url_encode,
+                $lang->def('_BACK')
+            )
+        );
             }
-            Util::jump_to('' . $back_poll);
+
+    list($id_quest) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
+    $id_quest = (int) $id_quest;
+
+    $scoreCorrect = (int) $this->_checkScore($_POST['max_score']);
+
+    $insertAnswer = "
+        INSERT INTO {$GLOBALS['prefix_lms']}_pollquestanswer
+        (id_quest, score_correct, is_correct)
+        VALUES (
+            {$id_quest},
+            {$scoreCorrect},
+            1
+        )
+    ";
+
+    if (!sql_query($insertAnswer)) {
+        errorCommunication(
+            $lang->def('_OPERATION_FAILURE') .
+            getBackUi(
+                'index.php?modname=question_pool&amp;op=create&amp;type_quest=' .
+                $typeQuest . '&amp;id_poll=' . $idPoll . '&amp;back_poll=' . $url_encode,
+                $lang->def('_BACK')
+            )
+        );
+            }
+
+    Util::jump_to($back_poll);
         }
+
         //finding categories
         require_once _lms_ . '/lib/lib.questcategory.php';
         $categories = Questcategory::getCategory();
@@ -127,17 +161,31 @@ class ExtendedText_QuestionPoll extends QuestionPoll
         $url_encode = htmlentities(urlencode($back_poll));
 
         if (isset($_POST['add_question'])) {
-            if (!sql_query('
-			UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquest
-			SET title_quest = '" . $_POST['title_quest'] . "'
-			WHERE id_quest = '" . $this->id . "'")) {
-                errorCommunication($lang->def('_ERR_INS_QUEST')
-                    . getBackUi('index.php?modname=question_poll&amp;op=edit&amp;type_quest='
-                    . $this->getQuestionType() . '&amp;id_quest=' . $this->id . '&amp;back_poll=' . $url_encode, $lang->def('_BACK')));
+
+            $idQuest    = (int) $this->id;
+            $typeQuest  = sanitizeData($this->getQuestionType());
+            $titleQuest = sanitizeData($_POST['title_quest']);
+
+            $updateQuest = "
+                UPDATE {$GLOBALS['prefix_lms']}_pollquest
+                SET title_quest = '{$titleQuest}'
+                WHERE id_quest = {$idQuest}
+            ";
+
+            if (!sql_query($updateQuest)) {
+                errorCommunication(
+                    $lang->def('_ERR_INS_QUEST') .
+                    getBackUi(
+                        'index.php?modname=question_poll&amp;op=edit&amp;type_quest=' .
+                        $typeQuest . '&amp;id_quest=' . $idQuest . '&amp;back_poll=' . $url_encode,
+                        $lang->def('_BACK')
+                    )
+                );
             }
 
-            Util::jump_to('' . $back_poll);
+            Util::jump_to($back_poll);
         }
+
         //finding categories
         require_once _lms_ . '/lib/lib.questcategory.php';
         $categories = Questcategory::getCategory();

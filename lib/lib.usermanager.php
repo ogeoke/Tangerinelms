@@ -917,11 +917,18 @@ class UserManager
 
                     $id_common_filed_1 = $field_man->getFieldIdCommonFromTranslation('Filiale');
                     $id_common_filed_2 = $field_man->getFieldIdCommonFromTranslation('Codice Concessionario');
-                    $query = 'SELECT translation'
-                        . ' FROM core_field_son'
-                        . ' WHERE id_common_son = ' . (int)$_POST['field_dropdown'][$id_common_filed_1]
-                        . " AND lang_code = '" . Lang::get() . "'";
+                    $idCommonSon = (int) $_POST['field_dropdown'][$id_common_filed_1];
+                    $langCode    = Lang::get();
+
+                    $query = "
+                        SELECT translation
+                        FROM core_field_son
+                        WHERE id_common_son = {$idCommonSon}
+                          AND lang_code = '{$langCode}'
+                    ";
+
                     list($filed_1_translation) = sql_fetch_row(sql_query($query));
+
                     $code_part = substr($filed_1_translation, 1, 1);
                     $reg_code = strtoupper($code_part . '_' . $_POST['field_textfield'][$id_common_filed_2]);
 
@@ -1681,11 +1688,18 @@ class UserManagerRenderer
 
                     $id_common_filed_1 = $field_man->getFieldIdCommonFromTranslation('Filiale');
                     $id_common_filed_2 = $field_man->getFieldIdCommonFromTranslation('Codice Concessionario');
-                    $query = 'SELECT translation'
-                        . ' FROM core_field_son'
-                        . ' WHERE id_common_son = ' . (int)$_POST['field_dropdown'][$id_common_filed_1]
-                        . " AND lang_code = '" . Lang::get() . "'";
+                    $idCommonSon = (int) $_POST['field_dropdown'][$id_common_filed_1];
+                    $langCode    = Lang::get();
+
+                    $query = "
+                        SELECT translation
+                        FROM core_field_son
+                        WHERE id_common_son = {$idCommonSon}
+                          AND lang_code = '{$langCode}'
+                    ";
+
                     list($filed_1_translation) = sql_fetch_row(sql_query($query));
+
                     $code_part = substr($filed_1_translation, 1, 1);
                     $reg_code = strtoupper($code_part . '_' . $_POST['field_textfield'][$id_common_filed_2]);
 
@@ -1948,11 +1962,18 @@ class UserManagerRenderer
 
                     $id_common_filed_1 = $field_man->getFieldIdCommonFromTranslation('Filiale');
                     $id_common_filed_2 = $field_man->getFieldIdCommonFromTranslation('Codice Concessionario');
-                    $query = 'SELECT translation'
-                        . ' FROM core_field_son'
-                        . ' WHERE id_common_son = ' . (int)$_POST['field_dropdown'][$id_common_filed_1]
-                        . " AND lang_code = '" . Lang::get() . "'";
+                    $idCommonSon = (int) $_POST['field_dropdown'][$id_common_filed_1];
+                    $langCode    = Lang::get();
+
+                    $query = "
+                        SELECT translation
+                        FROM core_field_son
+                        WHERE id_common_son = {$idCommonSon}
+                          AND lang_code = '{$langCode}'
+                    ";
+
                     list($filed_1_translation) = sql_fetch_row(sql_query($query));
+
                     $code_part = substr($filed_1_translation, 1, 1);
                     $reg_code = strtoupper($code_part . '_' . $_POST['field_textfield'][$id_common_filed_2]);
 

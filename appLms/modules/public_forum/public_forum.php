@@ -1898,9 +1898,9 @@ function insthread()
 	VALUES (
 		'" . $id_thread . "',
 		'" . (int) PUBLIC_FORUM_COURSE_ID . "',
-		'" . $_POST['title'] . "',
+		'" . $title . "',
 		" . sql_encodeStringForDB($_POST['textof']) . ",
-		'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
+		'" . $author . "',
 		'" . $now . "',
 		'/" . $now . "',
 		'" . $name_file . "',

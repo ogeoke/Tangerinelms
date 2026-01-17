@@ -297,8 +297,8 @@ class ProctoringController extends LmsController
 
     private function updateSessionMetadata()
     {
-        $sessionToken = $_REQUEST['sessionToken'] ?? '';
-        $idTrack = $_REQUEST['idTrack'] ?? '';
+        $sessionToken = sanitizeData($_REQUEST['sessionToken']) ?? '';
+        $idTrack = sanitizeInt($_REQUEST['idTrack']);
         $chunkIndex = $_REQUEST['chunkIndex'] ?? '';
         $checksum = $_REQUEST['checksum'] ?? '';
 

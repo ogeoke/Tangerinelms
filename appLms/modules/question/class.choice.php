@@ -392,43 +392,68 @@ class Choice_Question extends Question
             $re_answer = sql_query('
 			SELECT idAnswer
 			FROM ' . $GLOBALS['prefix_lms'] . "_testquestanswer
-			WHERE idQuest = '" . (int) $this->id . "'");
+			WHERE idQuest = " . (int) $this->id);
             while (list($id_a) = sql_fetch_row($re_answer)) {
                 $existent_answer[$id_a] = 1;
             }
 
             for ($i = 0; $i < $num_answer; ++$i) {
-                $score_correct = $_REQUEST['score_correct'][$i];
-                $score_incorrect = $_REQUEST['score_incorrect'][$i];
-                //scannig answer
+
+                $idQuest = (int)$this->id;
+                $isCorrect = ($_REQUEST['is_correct'] == $i) ? 1 : 0;
+
+                $answerText = sanitizeData($_REQUEST['answer'][$i]);
+                $commentText = sanitizeData($_REQUEST['comment'][$i]);
+
+                $scoreCorrectRaw = $_REQUEST['score_correct'][$i];
+                $scoreIncorrectRaw = $_REQUEST['score_incorrect'][$i];
+
+                $scoreCorrect = is_numeric($scoreCorrectRaw)
+                    ? (float)$this->_checkScore($scoreCorrectRaw)
+                    : 0.0;
+
+                $scoreIncorrect = is_numeric($scoreIncorrectRaw)
+                    ? (float)$this->_checkScore($scoreIncorrectRaw)
+                    : 0.0;
+
+                // UPDATE existing answer
                 if (isset($_REQUEST['answer_id'][$i])) {
-                    //must update
-                    $idAnswer = sanitizeInt($_REQUEST['answer_id'][$i]);
+
+                    $idAnswer = (int)$_REQUEST['answer_id'][$i];
+
                     if (isset($existent_answer[$idAnswer])) {
                         unset($existent_answer[$idAnswer]);
                     }
-                    $upd_ans_query = '
-					UPDATE ' . $GLOBALS['prefix_lms'] . "_testquestanswer
-					SET is_correct = '" . ($_REQUEST['is_correct'] == $i ? 1 : 0) . "',
-						answer = '" . $db->real_escape_string($_REQUEST['answer'][$i]) . "',
-						comment = '" . $db->real_escape_string($_REQUEST['comment'][$i]) . "',
-						score_correct = '" . $this->_checkScore($score_correct) . "',
-						score_incorrect = '" . $this->_checkScore($score_incorrect) . "'
-					WHERE idAnswer = '" . $idAnswer . "'";
+
+                    $upd_ans_query = "
+                        UPDATE {$GLOBALS['prefix_lms']}_testquestanswer
+                        SET
+                            is_correct = {$isCorrect},
+                            answer = '{$answerText}',
+                            comment = '{$commentText}',
+                            score_correct = {$scoreCorrect},
+                            score_incorrect = {$scoreIncorrect}
+                        WHERE idAnswer = {$idAnswer}
+                    ";
+
                     if (!sql_query($upd_ans_query)) {
                         errorCommunication($lang->def('_OPERATION_FAILURE') . getBackUi(Util::str_replace_once('&', '&amp;', $back_test), $lang->def('_BACK')));
                     }
                 } else {
                     //insert new answer
-                    $ins_answer_query = '
-					INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquestanswer
-					( idQuest, is_correct, answer, comment, score_correct, score_incorrect ) VALUES
-					( 	'" . $this->id . "',
-						'" . ($_REQUEST['is_correct'] == $i ? 1 : 0) . "',
-						'" . $db->real_escape_string($_REQUEST['answer'][$i]) . "',
-						'" . $db->real_escape_string($_REQUEST['comment'][$i]) . "',
-						'" . $this->_checkScore($score_correct) . "',
-						'" . $this->_checkScore($score_incorrect) . "') ";
+                    $ins_answer_query = "
+                        INSERT INTO {$GLOBALS['prefix_lms']}_testquestanswer
+                        (idQuest, is_correct, answer, comment, score_correct, score_incorrect)
+                        VALUES (
+                            {$idQuest},
+                            {$isCorrect},
+                            '{$answerText}',
+                            '{$commentText}',
+                            {$scoreCorrect},
+                            {$scoreIncorrect}
+                        )
+                    ";
+
                     if (!sql_query($ins_answer_query)) {
                         errorCommunication($lang->def('_OPERATION_FAILURE') . getBackUi(Util::str_replace_once('&', '&amp;', $back_test), $lang->def('_BACK')));
                     }

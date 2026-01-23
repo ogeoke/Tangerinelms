@@ -885,7 +885,7 @@ class HomepageAdmController extends AdmController
 
         $response = [
             'title' => $newsContent['current']['title'],
-            'content' => $newsContent['current']['description'],
+            'content' => Layout::cleanSlashes($newsContent['current']['description']) ,
             'prev' => $newsContent['prev'],
             'next' => $newsContent['next'],
         ];

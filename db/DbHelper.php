@@ -8,10 +8,10 @@ class DbHelper
 function sql_query($query, $conn = false)
 {
     $db = \FormaLms\db\DbConn::getInstance($conn);
-    $re = $db->query($query);
 
-    return $re;
+    return $db->query($query);
 }
+
 
 function sql_limit_query($query, $from, $results, $conn = false)
 {

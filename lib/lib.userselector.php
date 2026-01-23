@@ -124,10 +124,13 @@ class UserSelector
      */
     public function getSelection($selector_id = false)
     {
-        $selector_id = (empty($selector_id) ? 'main_selector' : $selector_id);
+        if (!is_string($selector_id) || $selector_id === '') {
+            $selector_id = 'main_selector';
+        }
         $userselector_input_post = FormaLms\lib\Get::pReq('userselector_input', DOTY_MIXED, []);
         $userselector_input_get = FormaLms\lib\Get::gReq('userselector_input', DOTY_MIXED, []);
         $userselector_input = array_merge($userselector_input_post, $userselector_input_get);
+
         if (is_array($userselector_input) && isset($userselector_input[$selector_id])) {
             if (!empty($userselector_input[$selector_id])) {
             $rawSelection = explode(',', $userselector_input[$selector_id]);

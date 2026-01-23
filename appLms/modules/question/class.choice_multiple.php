@@ -178,7 +178,7 @@ class ChoiceMultiple_Question extends Question
      */
     public function create($idTest, $back_test)
     {
-        $idTest = sanitizeInt($idTest)
+        $idTest = sanitizeInt($idTest);
         $lang = FormaLanguage::createInstance('test');
 
         require_once _base_ . '/lib/lib.form.php';
@@ -378,8 +378,18 @@ class ChoiceMultiple_Question extends Question
             for ($i = 0; $i < $num_answer; ++$i) {
                 $ans = sanitizeData($_REQUEST['answer'][$i]);
                 $comment = sanitizeData($_REQUEST['comment'][$i]);
-                $score_correct = (float) $_REQUEST['score_correct'][$i];
-                $score_incorrect = (float) $_REQUEST['score_incorrect'][$i];
+
+                $scoreCorrectRaw = $_REQUEST['score_correct'][$i];
+                $scoreIncorrectRaw = $_REQUEST['score_incorrect'][$i];
+
+                $score_correct = is_numeric($scoreCorrectRaw)
+                    ? (float)$this->_checkScore($scoreCorrectRaw)
+                    : 0.0;
+
+                $score_incorrect = is_numeric($scoreIncorrectRaw)
+                    ? (float)$this->_checkScore($scoreIncorrectRaw)
+                    : 0.0;
+
                 //scannig answer
                 if (isset($_REQUEST['answer_id'][$i])) {
                     //must update
@@ -911,6 +921,7 @@ class ChoiceMultiple_Question extends Question
     public function userZeroScore($id_track, $number_time = null)
     {
         $res = 0;
+        $score = 0;
         $query = 'SELECT COUNT(tta.idAnswer)
 		FROM %lms_testtrack_answer AS tta
 		INNER JOIN ' . $GLOBALS['prefix_lms'] . "_testquestanswer tqa ON tqa.idAnswer = tta.idAnswer

@@ -4359,16 +4359,35 @@ var EventRenderer = /** @class */ (function () {
             // Then, compute the 'el' for each segment. An el might be null if the eventRender callback returned false.
             $(html).each(function (i, node) {
                 var seg = segs[i];
-                var el = $(node);
-                if (hasEventRenderHandlers) {
-                    el = _this.filterEventRenderEl(seg.footprint, el);
+
+                // Guard against extra DOM nodes (prevents seg.el crash)
+                if (!seg) {
+                    return;
                 }
+
+                var el = $(node);
+
+                if (hasEventRenderHandlers) {
+                    try {
+                        el = _this.filterEventRenderEl(seg.footprint, el);
+                    } catch (e) {
+                        return;
+                    }
+                }
+
                 if (el) {
-                    el.data('fc-seg', seg); // used by handlers
-                    seg.el = el;
+                    el.data('fc-seg', seg);
+
+                    try {
+                        seg.el = el;
+                    } catch (e) {
+                        return;
+                    }
+
                     renderedSegs.push(seg);
                 }
             });
+
         }
         return renderedSegs;
     };

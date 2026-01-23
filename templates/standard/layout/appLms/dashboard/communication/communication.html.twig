@@ -112,36 +112,39 @@
 	<link rel="stylesheet" type="text/css" href="{{ templatePath }}yui-skin/container.css?v={{ Template_getVersion() }}"/>
 	<script type="text/javascript" src=".././addons/yui/utilities/utilities.js?v={{ Template_getVersion() }}"></script>
 	<script type="text/javascript" src=".././addons/yui/container/container-min.js?v={{ Template_getVersion() }}"></script>
-	<script type="text/javascript" src=".././addons/yui/selector/selector-min.js?v={{ Template_getVersion() }}" language='javascript'>
-		$(document).ready(function () {});
+	<script type="text/javascript" src=".././addons/yui/selector/selector-min.js?v={{ Template_getVersion() }}"
+			language='javascript'></script>
+	<script>
+		$(document).ready(function () {
+		});
 
-function mark_read(id_comm) {
+		function mark_read(id_comm) {
 
-var posting = $.get('ajax.adm_server.php', {
-r: '{{ ajaxUrl }}',
-id_comm: id_comm
-});
-posting.done(function (responseText) {
+			var posting = $.get('ajax.adm_server.php', {
+				r: '{{ ajaxUrl }}',
+				id_comm: id_comm
+			});
+			posting.done(function (responseText) {
 
-ret = JSON.parse(responseText)
-const event = new Date(Date.now());
-now = String(event.toLocaleDateString(undefined) + '<br>' + event.getHours() + ':' + event.getMinutes() + ':' + event.getSeconds());
-if (ret.type_of == "none") {
-    $('#' + ret.id_comm + '_note').html(now);
-    const $icon = $('#' + ret.id_comm + '_none');
+				ret = JSON.parse(responseText)
+				const event = new Date(Date.now());
+				now = String(event.toLocaleDateString(undefined) + '<br>' + event.getHours() + ':' + event.getMinutes() + ':' + event.getSeconds());
+				if (ret.type_of == "none") {
+					$('#' + ret.id_comm + '_note').html(now);
+					const $icon = $('#' + ret.id_comm + '_none');
 
-    $icon.removeClass('fa-envelope')           // Unread icon
-         .addClass('fa-envelope-open')         // Read icon
-         .attr('title', 'Read')                // tooltip
-         .hide();
-}
+					$icon.removeClass('fa-envelope')           // Unread icon
+							.addClass('fa-envelope-open')         // Read icon
+							.attr('title', 'Read')                // tooltip
+							.hide();
+				}
 
-// if(ret.type_of=="file"){
-//      $("#" + ret.id_comm + "_comm_file_download").attr("href", "index.php?r=communication/play&id_comm=" + ret.id_comm);
-//      document.location.href="index.php?r=communication/play&id_comm=" + ret.id_comm;
-// }
-})
+				// if(ret.type_of=="file"){
+				//      $("#" + ret.id_comm + "_comm_file_download").attr("href", "index.php?r=communication/play&id_comm=" + ret.id_comm);
+				//      document.location.href="index.php?r=communication/play&id_comm=" + ret.id_comm;
+				// }
+			})
 
-}
+		}
 	</script>
 {% endblock %}

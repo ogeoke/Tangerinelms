@@ -1856,7 +1856,6 @@ function insthread()
         Util::jump_to('index.php?modname=public_forum&op=thread&idForum=' . $id_forum . '&amp;result=err_lock');
     }
 
-    $title = sanitizeData($_POST['title']);
     $id_edition = PUBLIC_FORUM_EDITION_ID;
     $author = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
     
@@ -1867,6 +1866,7 @@ function insthread()
             $_POST['title'] = $lang->def('_NOTITLE');
         }
     }
+    $title = sanitizeData($_POST['title']);
     $now = date('Y-m-d H:i:s');
     $important = importVar('important', true, '0');
     $ins_query = '
@@ -1898,9 +1898,9 @@ function insthread()
 	VALUES (
 		'" . $id_thread . "',
 		'" . (int) PUBLIC_FORUM_COURSE_ID . "',
-		'" . $_POST['title'] . "',
+		'" . $title . "',
 		" . sql_encodeStringForDB($_POST['textof']) . ",
-		'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
+		'" . $author . "',
 		'" . $now . "',
 		'/" . $now . "',
 		'" . $name_file . "',

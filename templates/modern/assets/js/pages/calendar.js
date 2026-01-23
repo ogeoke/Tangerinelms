@@ -161,7 +161,7 @@ CalendarApp.prototype.onEventClick = function (calEvent, jsEvent, view) {
         });
     }
 
-    CalendarApp.prototype.loadCalendarEvents = function(start, end, callback) {
+    CalendarApp.prototype.loadCalendarEvents = function (start, end, callback) {
         var $this = this;
         var actions = ['getElearningCalendar', 'getClassroomCalendar', 'getReservationCalendar'];
 
@@ -170,32 +170,38 @@ CalendarApp.prototype.onEventClick = function (calEvent, jsEvent, view) {
                 url: 'index.php',
                 method: 'GET',
                 dataType: 'json',
-                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                headers: {'X-Requested-With': 'XMLHttpRequest'},
                 data: {
                     r: 'lms/dashboard/ajaxAction',
                     block: 'DashboardBlockCalendarLms',
                     blockAction: action,
                     dashboardLayoutId: $this.dashboardLayoutId
                 }
-            }).catch(err => {
-                console.warn(`Failed to fetch ${action}`, err);
-                return [];
-            })
+            }).catch(() => [])
         )).then(results => {
-            const isValidDate = date => date && date !== "0000-00-00";
-            const groupedByCourse = {};
 
+            const isValidDate = d =>
+                typeof d === 'string' &&
+                d !== '' &&
+                d !== '0000-00-00' &&
+                !isNaN(Date.parse(d));
+
+            const groupedByCourse = {};
             results.flatMap(res => res.response || []).forEach(event => {
-                const { id, title } = event;
+                const {id, title} = event;
                 if (!id || !title) return;
+
                 const startDate = event.startDate || event.start;
-                const endDate   = event.endDate || event.end;
+                const endDate = event.endDate || event.end;
+
+                if (!isValidDate(startDate)) return;
+
                 const key = `${id}::${title}`;
                 const eventStart = isValidDate(startDate) ? new Date(startDate).getTime() : null;
                 const eventEnd = isValidDate(endDate) ? new Date(endDate).getTime() : null;
 
                 if (!groupedByCourse[key]) {
-                    groupedByCourse[key] = { ...event , startDate, endDate};
+                    groupedByCourse[key] = {...event, startDate, endDate};
                 } else {
                     const existing = groupedByCourse[key];
                     const existingStart = isValidDate(existing.startDate) ? new Date(existing.startDate).getTime() : null;
@@ -210,17 +216,26 @@ CalendarApp.prototype.onEventClick = function (calEvent, jsEvent, view) {
                 }
             });
 
-            const allEvents = Object.values(groupedByCourse)
-                .filter(event => isValidDate(event.startDate))
-                .map(event => ({
+            const allEvents = Object.values(groupedByCourse).map(event => {
+                const isSameDay = event.startDate === event.endDate;
+
+                const fcEvent = {
                     title: event.title || 'Untitled',
                     start: event.startDate,
-                    end: moment(event.endDate, 'YYYY-MM-DD').add(1, 'days').format('YYYY-MM-DD'),
-                    trueEndDate: event.endDate,
                     className: `bg-${event.courseStatusBadge || 'info'}`,
                     description: event.description || '',
-                    hours: event.hours
-                }));
+                    hours: event.hours,
+                    trueEndDate: event.endDate
+                };
+
+                if (!isSameDay && isValidDate(event.endDate)) {
+                    fcEvent.end = moment(event.endDate, 'YYYY-MM-DD')
+                        .add(1, 'days')
+                        .format('YYYY-MM-DD');
+                }
+
+                return fcEvent;
+            });
 
             callback(allEvents);
         });
@@ -251,8 +266,8 @@ CalendarApp.prototype.onEventClick = function (calEvent, jsEvent, view) {
                 center: 'title',
                 right: 'month,agendaWeek,agendaDay'
             },
-            editable: true,
-            droppable: true, // this allows things to be dropped onto the calendar !!!
+            editable: false,
+            droppable: false, // this allows things to be dropped onto the calendar !!!
             eventLimit: true, // allow "more" link when too many events
             selectable: true,
             displayEventTime: false,

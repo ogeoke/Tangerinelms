@@ -224,6 +224,7 @@ class CommunicationAlms extends Model implements Accessible
 
   public function save($data)
   {
+      sql_query('SET NAMES utf8mb4;');
     if (!isset($data["id_comm"]) || $data["id_comm"] == false) {
       // dd($data);
       if($data["publish_date"] == ''){
@@ -248,10 +249,11 @@ class CommunicationAlms extends Model implements Accessible
       $insertedId = $this->db->insert_id();
 
       foreach ($data["langs"] as $langCode => $lang) {
+          $description = (!empty($lang["description"]) ? sql_encodeStringForDB($lang["description"]) : '');
         $qtxt = "INSERT INTO %lms_communication_lang (title, description, lang_code, id_comm) "
           . " VALUES ("
           . "'" . (!empty($lang["title"]) ? $lang["title"] : NULL) . "', "
-          . "'" . (!empty($lang["description"]) ? sanitizeData($lang["description"]) : NULL) . "', "
+          . $description . ", "
           . "'" . $langCode . "', "
           . $insertedId . " )";
         $re = sql_query($qtxt);
@@ -291,11 +293,15 @@ class CommunicationAlms extends Model implements Accessible
       }
 
       foreach ($data["langs"] as $langCode => $lang) {
+        $description = (!empty($lang["description"]) ? sql_encodeStringForDB($lang["description"]) : '');
+
         $qtxt = "UPDATE %lms_communication_lang "
           . " SET "
           . " title = '" . $lang["title"] . "', "
-          . " description = '" . sanitizeData($lang["description"]) . "' "
+          . " description = " . $description
           . " WHERE lang_code = '" . $langCode . "' AND id_comm = " . (int) $data["id_comm"];
+
+        //logDebugData($qtxt,'',true);
         $re = sql_query($qtxt);
       }
 

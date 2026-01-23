@@ -84,7 +84,7 @@ class Mysqli extends DbConn
 
         // change charset for utf8 (or other if user config in another way)
         // connection with the server
-        $charset = \FormaLms\lib\Get::cfg('db_charset', 'utf8');
+        $charset = \FormaLms\lib\Get::cfg('db_charset', 'utf8mb4');
         $this->query("SET NAMES '" . $charset . "'", $this->conn);
         $this->query("SET CHARACTER SET '" . $charset . "'", $this->conn);
         //TODO NO_Strict_MODE: to be confirmed

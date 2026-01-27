@@ -726,7 +726,7 @@ class SettingAdm extends Model
                     case 'logo':
                         $extra_info = !empty($extra_info) ? (int)$extra_info  : 5;
                         $other_param = ($var_name == 'login_page_bg' ? 'accept=".jpg,.jpeg,.png"' : 'accept=".png"');
-                        $other_after = '<br><p style="color:red;">The allowed file extensions are: <strong>('.($var_name == 'login_page_bg' ? '*.jpg, *.jpeg, *.png' : '*.png').')</strong></p>';
+                        $other_after = '<br><p class="text-danger">The allowed file extensions are: <strong>('.($var_name == 'login_page_bg' ? '*.jpg, *.jpeg, *.png' : '*.png').')</strong></p>';
                         echo Form::getFilefield2(
                             Lang::t('_' . strtoupper($var_name), 'configuration', [], false, false, $includeDisabledPlugins),
                             $var_name,

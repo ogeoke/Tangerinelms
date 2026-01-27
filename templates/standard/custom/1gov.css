@@ -1,0 +1,189 @@
+:root {
+  --color-primary: #006D43;
+  --color-primary-hover: #1E6132;
+  --color-primary-selected: #D6ECDC;
+  --color-primary-color-light: #D6ECDC;
+
+  --color-secondary-text: #C5C7D0;
+  --color-secondary-light: #F5F6F8;
+
+  --color-positive: #258750;
+  --color-positive-hover: #007038;
+  --color-positive-selected: #BBDBC9;
+
+  --color-negative: #D83A52;
+  --color-negative-hover: #B63546;
+  --color-negative-selected: #F4C3CB;
+
+  --color-dark: #323338;
+  --color-wolf-grey: #C5C7D0;
+  --color-ui-grey: #E6E9EF;
+  --color-ui-riverstone: #F5F6F8;
+  --color-white: #FFFFFF;
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap');
+
+* {
+    font-family: "Open Sans", sans-serif;
+}
+
+body{
+    font-family: "Open Sans", sans-serif;
+}
+
+h1 {
+  font-size: 32px;
+}
+
+h2 {
+  font-size: 24px;
+}
+
+h3 {
+  font-size: 24px;
+}
+
+h4 {
+  font-size: 18px;
+}
+
+h5 {
+  font-size: 16px;
+}
+
+h6 {
+  font-size: 14px;
+}
+
+p {
+  font-size: 16px;
+}
+
+.yui-button.yui-push-button.default button {
+  color: var(--color-primary-text);
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: max-content;
+  /* padding: 0.75rem 1rem; */
+  /* font-size: 13px; */
+  padding: .375rem .75rem;
+  font-size: .925rem;
+  line-height: 1.35;
+  text-align: center;
+  outline: none;
+  border-radius: 6px;
+  transition: all 0.3s ease 0s;
+  border-radius: 3px;
+}
+
+/* .yui-skin-sam .yui-button */
+
+.yui-skin-sam .yui-button button {
+  background: transparent;
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  padding: .375rem .75rem;
+  font-size: .925rem;
+  line-height: 1.35;
+  border-radius: 3px;
+}
+
+.theme-primary .text-success{
+  color: var(--color-positive);
+}
+
+.theme-primary .text-danger {
+  color: var(--color-negative);
+}
+
+.theme-primary .alert-success {
+  background-color: var(--color-positive);
+  border-color: var(--color-positive);
+  color: var(--color-white);
+}
+
+.text-danger {
+  color: var(--color-negative);
+}
+
+.text-success {
+  color: var(--color-positive);
+}
+
+.theme-primary .alert-danger {
+  background-color: var(--color-negative);
+  border-color: var(--color-negative);
+  color: var(--color-white);
+}
+
+/* Navigation Tabs Styling */
+.nav-pills .nav-link {
+  color: var(--color-dark);
+  background-color: transparent;
+  border: none;
+  border-bottom: 2px solid var(--color-ui-grey);
+  border-radius: 0;
+  padding: 0.75rem 1rem;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.nav-pills .nav-link:hover {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+  background-color: transparent;
+}
+
+.nav-pills .nav-link.active {
+  color: var(--color-primary);
+  background-color: transparent;
+  border-bottom-color: var(--color-primary);
+  font-weight: 600;
+}
+
+/* Underline nav tabs style */
+.nav-underline > li > .nav-link {
+  background-color: transparent;
+  color: var(--color-primary);
+  border-bottom: 3px solid transparent;
+  transition: border-color 0.3s ease;
+}
+
+.nav-underline > li.active {
+  /* border-bottom: 3px solid var(--color-primary); */
+}
+
+.nav-underline > li > .nav-link {
+  padding: 8px;
+}
+
+.nav-underline > li > .nav-link:hover {
+  background-color: #f3f6f9;
+  border-bottom-color: var(--color-primary-light);
+}
+
+.nav-underline > li.active > .nav-link,
+.nav-underline > li.active > .nav-link:focus {
+  background-color: transparent;
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+}
+
+#global_conf .tab-content .tab-pane h3 {
+  /* color: var(--color-primary); */
+}
+
+/*-----Preloader---*/
+#preloader {
+  position: fixed;
+  width: 100%;
+  height: 100vh;
+  z-index: 999999;
+  overflow: visible;
+  background: #fff url("../../modern/assets/images/preloaders/1gov.gif") no-repeat center center;
+}

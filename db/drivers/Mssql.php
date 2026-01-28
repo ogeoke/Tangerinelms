@@ -39,6 +39,10 @@ class Mssql extends DbConn
                 \PDO::ATTR_ERRMODE,
                 \PDO::ERRMODE_EXCEPTION
             );
+            $this->conn->setAttribute(
+                \PDO::SQLSRV_ATTR_ENCODING,
+                \PDO::SQLSRV_ENCODING_UTF8
+            );
             $GLOBALS["dbConn"] = $this;
             $this->log("MSSQL connected to: " . $host);
             if (!$dbname) {

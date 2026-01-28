@@ -185,5 +185,46 @@ p {
   height: 100vh;
   z-index: 999999;
   overflow: visible;
-  background: #fff url("../../modern/assets/images/preloaders/1gov.gif") no-repeat center center;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#preloader::after {
+  content: '';
+
+  --size: 150px;
+  --stroke: 10px;
+  --color: #3E9027;
+  --speed: 1s;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: 
+    radial-gradient(circle closest-side, var(--color) 99%, transparent 100%) 
+      center top / var(--stroke) var(--stroke) no-repeat,
+    conic-gradient(from 0deg, var(--color) 0%, transparent 100%);
+
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - var(--stroke)),
+    black calc(100% - var(--stroke))
+  );
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - var(--stroke)),
+    black calc(100% - var(--stroke))
+  );
+  animation: spin var(--speed) linear infinite;
+  border: none; 
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }

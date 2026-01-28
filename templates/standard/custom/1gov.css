@@ -64,7 +64,15 @@ p {
   color: var(--color-positive);
 }
 
+.text-success{
+  color: var(--color-positive);
+}
+
 .theme-primary .text-danger {
+  color: var(--color-negative);
+}
+
+.text-danger {
   color: var(--color-negative);
 }
 
@@ -161,8 +169,8 @@ p {
 #preloader::after {
   content: '';
 
-  --size: 150px;
-  --stroke: 10px;
+  --size: 200px;
+  --stroke: 40px;
   --color: #3E9027;
   --speed: 1s;
   width: var(--size);

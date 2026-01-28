@@ -1,7 +1,7 @@
 <?php echo getTitleArea(Lang::t('_CONFIGURATION', 'configuration')); ?>
 <div class="std_block box">
 	<div id="global_conf" class="tabs-wrapper">
-		<ul class="nav nav-pills nav-underline"><?php
+		<ul class="<?php echo Layout::getTabClass();?>"><?php
       foreach ($regroup as $id => $canonical_name) {?>
 				<li class="<?php echo $id == $active_tab ? ' active' : ''; ?>">
 					<a data-toggle="pill" href="#tab_g_<?php echo $id; ?>" class="nav-link">

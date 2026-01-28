@@ -185,7 +185,7 @@ p {
   height: 100vh;
   z-index: 999999;
   overflow: visible;
-  background: #fff;
+  background: #fff !important;
   display: flex;
   align-items: center;
   justify-content: center;

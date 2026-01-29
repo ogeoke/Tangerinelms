@@ -203,3 +203,52 @@ p {
     transform: rotate(360deg);
   }
 }
+
+.skeleton {
+  background: #e5e7eb;
+  border-radius: 4px;
+  position: relative;
+  overflow: hidden;
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -150px;
+  width: 150px;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255,255,255,0.6),
+    transparent
+  );
+  animation: shimmer 1.2s infinite;
+}
+
+@keyframes shimmer {
+  100% { left: 100%; }
+}
+
+.skeleton-title { height: 18px; width: 40%; margin-bottom: 12px; }
+.skeleton-text { height: 14px; width: 100%; margin-bottom: 8px; }
+.skeleton-card { height: 220px; width: 100%; }
+
+.skeleton-wrap { margin-bottom: 16px; }
+
+/* Page loading skeleton overlay */
+.page-skeleton-overlay {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  background: #fff;
+  border-radius: 4px;
+  margin-bottom: 20px;
+  width: 100%;
+}
+
+.page-skeleton-overlay .skeleton {
+  animation: shimmer 1.2s infinite;
+}

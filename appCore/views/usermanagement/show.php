@@ -77,6 +77,11 @@ echo getTitleArea('User Management'); ?>
         . '<span style="padding-left:5px;">' . Lang::t('_ORG_CHART_IMPORT_USERS', 'organization_chart') . '</span>'
         . '</a>' : '');
 
+    ?>
+      <!-- TREE SKELETON CONTAINER -->
+      <div id="tree-skeleton"></div>
+
+    <?php
 
     $this->widget('tree', [
       'id' => 'usertree',
@@ -255,6 +260,11 @@ echo getTitleArea('User Management'); ?>
       $arr_fields[] = '_dyn_field_' . $i;
     }
 
+    ?>
+      <!-- TABLE SKELETON CONTAINER -->
+      <div id="table-skeleton"></div>
+    <?php
+    
     //render table
     $this->widget('table', [
       'id' => 'usertable',
@@ -338,4 +348,20 @@ echo getTitleArea('User Management'); ?>
     },
     specialUsersList: <?php echo json_encode($special_users_array); ?>
   });
+
+  // Show skeleton on page load
+  document.addEventListener('DOMContentLoaded', function() {
+    showSkeleton('tree-skeleton', 'tree');
+    showSkeleton('table-skeleton', 'table');
+  });
+
+  // hide tree skeleton once tree initializes
+  UserManagement.initEvent = function () {
+    hideSkeleton('tree-skeleton');
+  };
+
+  // hide table skeleton once table renders
+  UserManagement.postRenderEvent = function () {
+    hideSkeleton('table-skeleton');
+  };
 </script>

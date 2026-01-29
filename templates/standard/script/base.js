@@ -260,6 +260,62 @@ function hideLoadingModal() {
   }
 }
 
+// Skeleton loading functions
+function showSkeleton(elementId, skeletonType = 'default') {
+  const container = document.getElementById(elementId);
+  if (!container) return;
+
+  // Check if skeleton already exists
+  if (container.querySelector('.skeleton-wrap')) return;
+
+  const skeletonHtml = generateSkeletonHTML(skeletonType);
+  const skeletonElement = document.createElement('div');
+  skeletonElement.className = 'skeleton-wrap';
+  skeletonElement.innerHTML = skeletonHtml;
+
+  container.appendChild(skeletonElement);
+}
+
+function hideSkeleton(elementId) {
+  const container = document.getElementById(elementId);
+  if (!container) return;
+
+  const skeletonWrap = container.querySelector('.skeleton-wrap');
+  if (skeletonWrap) {
+    skeletonWrap.remove();
+  }
+}
+
+function generateSkeletonHTML(skeletonType = 'default') {
+  const skeletonTemplates = {
+    'default': `
+      <div class="skeleton skeleton-title"></div>
+      <div class="skeleton skeleton-text"></div>
+      <div class="skeleton skeleton-text"></div>
+    `,
+    'tree': `
+      <div class="skeleton skeleton-title"></div>
+      <div class="skeleton skeleton-text"></div>
+      <div class="skeleton skeleton-text"></div>
+      <div class="skeleton skeleton-text"></div>
+    `,
+    'table': `
+      <div class="skeleton skeleton-title"></div>
+      <div class="skeleton skeleton-card"></div>
+    `,
+    'card': `
+      <div class="skeleton skeleton-card"></div>
+    `,
+    'text': `
+      <div class="skeleton skeleton-text"></div>
+      <div class="skeleton skeleton-text"></div>
+      <div class="skeleton skeleton-text"></div>
+    `
+  };
+
+  return skeletonTemplates[skeletonType] || skeletonTemplates['default'];
+}
+
 $(document).ready(function () {
   // Function to allow only integers (whole numbers)
   $(".number").on("keypress paste", function (event) {

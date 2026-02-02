@@ -498,7 +498,7 @@ $(document).ready(function () {
   };
 
   // Start tracking
-  userTimeTracker.start();
+  //userTimeTracker.start();
 
   // Pause when tab is inactive, resume when active
   $(document).on('visibilitychange', function() {
@@ -634,3 +634,82 @@ function fetchNewsById(newsId) {
     },
   });
 }
+
+(function () {
+  if (window.__inactivityHeartbeatStarted) {
+    return;
+  }
+  window.__inactivityHeartbeatStarted = true;
+
+  const HEARTBEAT_INTERVAL = 30000;
+  let heartbeatTimer = null;
+  let logoutTriggered = false;
+
+  function forceLogout() {
+    if (logoutTriggered) return;
+    logoutTriggered = true;
+
+    Swal.fire({
+      title: 'Session Expired',
+      text: 'Your session has expired due to inactivity. You will be logged out.',
+      icon: 'warning',
+      allowOutsideClick: false,
+      allowEscapeKey: false,
+      confirmButtonText: 'OK',
+      customClass: {
+        confirmButton: 'forma-button'
+      },
+      buttonsStyling: false,
+      showCancelButton: false,
+    }).finally(() => {
+      window.location.href = '/index.php?logout=1';
+    });
+  }
+
+  function checkSession() {
+    fetch('index.php?r=adm/homepage/check_inactivity', {
+      method: 'GET',
+      credentials: 'same-origin',
+      cache: 'no-store'
+    })
+        .then(res => res.json())
+        .then(data => {
+          if (data.status === 'expired') {
+            forceLogout();
+            return;
+          }
+
+          if (data.status === 'guest' || data.status === 'disabled') {
+            stopHeartbeat();
+            return;
+          }
+        })
+        .catch(() => {
+          // silent fail
+        });
+  }
+
+  function startHeartbeat() {
+    if (!heartbeatTimer && !logoutTriggered) {
+      checkSession();
+      heartbeatTimer = setInterval(checkSession, HEARTBEAT_INTERVAL);
+    }
+  }
+
+  function stopHeartbeat() {
+    if (heartbeatTimer) {
+      clearInterval(heartbeatTimer);
+      heartbeatTimer = null;
+    }
+  }
+
+  window.addEventListener('load', startHeartbeat);
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      stopHeartbeat();
+    } else {
+      startHeartbeat();
+    }
+  });
+})();

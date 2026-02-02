@@ -248,6 +248,10 @@ class FormaMailer extends PHPMailer
                 $this->SMTPAuth = false;
             }
 
+            $this->Timeout = 30;
+            $this->SMTPKeepAlive = false;
+            $this->getSMTPInstance()->Timelimit = 10;
+
             $this->SMTPSecure = $this->handler->getSecure();    // secure: '' , 'ssl', 'tsl'
             $this->SMTPAutoTLS = $this->handler->isAutoTls();
             $this->SMTPDebug = $this->handler->getDebug();    // debug level 0,1,2,3,...

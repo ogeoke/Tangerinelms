@@ -52,6 +52,12 @@ class RequestHandler
                 $mvc_app = $this->mvc_app;
                 $mvc_name = $this->mvc_name;
                 $task = $this->task;
+
+                $user = \FormaLms\lib\FormaUser::getCurrentUser();
+                if ($user->isLoggedIn() && !$user->isAnonymous() && $task != 'check_inactivity') {
+                    setLastInteractionAt();
+                }
+
                 if (!$controller = PluginManager::get_feature($mvc_app, $mvc_name)) {
                     $mvc_class = ucfirst(strtolower($mvc_name)) . ucfirst(strtolower($mvc_app)) . 'Controller';
                     $controller = new $mvc_class($mvc_name);

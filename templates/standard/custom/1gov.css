@@ -235,20 +235,31 @@ p {
 .skeleton-text { height: 14px; width: 100%; margin-bottom: 8px; }
 .skeleton-card { height: 220px; width: 100%; }
 
-.skeleton-wrap { margin-bottom: 16px; }
-
-/* Page loading skeleton overlay */
-.page-skeleton-overlay {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 20px;
-  background: #fff;
+/* Overlay positioning for skeleton loaders */
+#tree-skeleton,
+#table-skeleton {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.95);
   border-radius: 4px;
-  margin-bottom: 20px;
-  width: 100%;
+  padding: 16px;
 }
 
-.page-skeleton-overlay .skeleton {
-  animation: shimmer 1.2s infinite;
+#tree-skeleton {
+  min-height: 400px;
+}
+
+#table-skeleton {
+  min-height: 500px;
+}
+
+.skeleton-wrap { 
+  margin-bottom: 16px;
+}
+
+.forma-quick-search-form.filterBar.quick_search_form.navbar.nav {
+    background-color: var(--color-primary) !important;
 }

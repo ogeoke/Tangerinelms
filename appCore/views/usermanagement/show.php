@@ -79,23 +79,26 @@ echo getTitleArea('User Management'); ?>
 
     ?>
       <!-- TREE SKELETON CONTAINER -->
-      <div id="tree-skeleton"></div>
+      <div style="position: relative;">
+        <div id="tree-skeleton"></div>
 
+        <?php
+
+        $this->widget('tree', [
+          'id' => 'usertree',
+          'ajaxUrl' => 'ajax.adm_server.php?r=' . $this->link . '/gettreedata&select_node=1',
+          'treeClass' => 'OrgFolderTree',
+          'treeFile' => FormaLms\lib\Get::rel_path('adm') . '/views/usermanagement/orgchartfoldertree.js',
+          'languages' => $languages,
+          'initialSelectedNode' => (int) $selected_orgchart,
+          'rootActions' => $root_node_actions,
+          'show' => 'tree',
+          'dragDrop' => true,
+          'rel_action' => $tree_rel_action . $_other_links,
+        ]);
+        ?>
+      </div>
     <?php
-
-    $this->widget('tree', [
-      'id' => 'usertree',
-      'ajaxUrl' => 'ajax.adm_server.php?r=' . $this->link . '/gettreedata&select_node=1',
-      'treeClass' => 'OrgFolderTree',
-      'treeFile' => FormaLms\lib\Get::rel_path('adm') . '/views/usermanagement/orgchartfoldertree.js',
-      'languages' => $languages,
-      'initialSelectedNode' => (int) $selected_orgchart,
-      'rootActions' => $root_node_actions,
-      'show' => 'tree',
-      'dragDrop' => true,
-      'rel_action' => $tree_rel_action . $_other_links,
-    ]);
-
     /*
      * Add folder dialog
      */
@@ -262,30 +265,34 @@ echo getTitleArea('User Management'); ?>
 
     ?>
       <!-- TABLE SKELETON CONTAINER -->
-      <div id="table-skeleton"></div>
-    <?php
-    
-    //render table
-    $this->widget('table', [
-      'id' => 'usertable',
-      'ajaxUrl' => 'ajax.adm_server.php?r=' . $this->link . '/gettabledata',
-      'sort' => 'userid',
-      'columns' => $columns_arr,
-      'fields' => $arr_fields,
-      'stdSelection' => true,
-      'stdSelectionField' => '_checked',
-      'selectAllAdditionalFilter' => 'UserManagement.selectAllAdditionalFilter()',
-      'rel_actions' => [$rel_action . $rel_action_over, $rel_action . $rel_action_bottom],
-      'delDisplayField' => 'userid',
-      'stdDeleteCallbackEvent' => 'UserManagement.updateDeletedUsersTotal',
-      'generateRequest' => 'UserManagement.requestBuilder',
-      'events' => [
-        'initEvent' => 'UserManagement.initEvent',
-        'beforeRenderEvent' => 'UserManagement.beforeRenderEvent',
-        'postRenderEvent' => 'UserManagement.postRenderEvent',
-      ],
-    ]);
-
+      <div style="position: relative;">
+        <div id="table-skeleton"></div>
+      
+        <?php
+        
+        //render table
+        $this->widget('table', [
+          'id' => 'usertable',
+          'ajaxUrl' => 'ajax.adm_server.php?r=' . $this->link . '/gettabledata',
+          'sort' => 'userid',
+          'columns' => $columns_arr,
+          'fields' => $arr_fields,
+          'stdSelection' => true,
+          'stdSelectionField' => '_checked',
+          'selectAllAdditionalFilter' => 'UserManagement.selectAllAdditionalFilter()',
+          'rel_actions' => [$rel_action . $rel_action_over, $rel_action . $rel_action_bottom],
+          'delDisplayField' => 'userid',
+          'stdDeleteCallbackEvent' => 'UserManagement.updateDeletedUsersTotal',
+          'generateRequest' => 'UserManagement.requestBuilder',
+          'events' => [
+            'initEvent' => 'UserManagement.initEvent',
+            'beforeRenderEvent' => 'UserManagement.beforeRenderEvent',
+            'postRenderEvent' => 'UserManagement.postRenderEvent',
+          ],
+        ]);
+        ?>
+      </div>
+  <?php
     //invisible form for export action
     echo Form::openForm('csv_form', 'index.php?r=' . $this->link . '/csvexport');
     echo Form::getHidden('csv_input', 'users', '');

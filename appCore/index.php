@@ -84,12 +84,18 @@ if ($validatedRoute !== null) {
     $GLOBALS['req'] = $validatedRoute;
 }
 
+$user = \FormaLms\lib\FormaUser::getCurrentUser();
+
 if (!empty($GLOBALS['req'])) {
     $requesthandler = new RequestHandler($GLOBALS['req'], 'adm');
     $requesthandler->run();
 } else {
     // load module body
     if (!empty($GLOBALS['modname'])) {
+        if ($user->isLoggedIn() && !$user->isAnonymous() &&  $GLOBALS["modname"] != 'check_inactivity') {
+            setLastInteractionAt();
+        }
+
         if (method_exists($module_cfg, 'loadBody')) {
             $module_cfg->loadBody();
         }

@@ -226,118 +226,209 @@ function generateSSOUrl($username)
     return "$base_url&$query";
 }
 
+if(!function_exists('trackUserTime')) {
+    function trackUserTime()
+    {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
 
-function trackUserTime(int $useridst = null)
-{
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-    $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        try {
+            if (!$currentUser->isLoggedIn() || $currentUser->isAnonymous()) {
+                throw new Exception('User not authenticated');
+            }
 
-    try {
-        if ($useridst === null && !$currentUser->isAnonymous()) {
-            $useridst = $currentUser->getIdSt();
-        }
+            $useridst = (int)$currentUser->getIdSt();
+            $today = date('Y-m-d');
+            $currentTime = time();
 
-        if (!$useridst) {
-            throw new Exception('User not authenticated');
-        }
+            // Initialize presence timestamp
+            if (!$session->has('last_presence_at')) {
+                $session->set('last_presence_at', $currentTime);
+                $session->save();
+                return ['status' => 'initialized', 'time_added' => 0];
+            }
 
-        $today = date('Y-m-d');
+            $lastPresence = (int)$session->get('last_presence_at');
+            $timeDiff = $currentTime - $lastPresence;
 
-        // Initialize last activity time if not set
-        if (!$session->has("last_activity")) {
-            $session->set("last_activity", time());
-            $session->save();
-        }
+            // Sanity guards only (presence ≠ inactivity logic)
+            if ($timeDiff < 5 || $timeDiff > 3600) {
+                $session->set('last_presence_at', $currentTime);
+                $session->save();
+                return ['status' => 'ignored', 'time_added' => 0];
+            }
 
-        $currentTime = time();
-        $timeDiff = $currentTime - $session->get("last_activity");
+            // Multi-tab / rapid request protection (15s)
+            if ($session->has('last_tracked_at')) {
+                if (($currentTime - (int)$session->get('last_tracked_at')) < 15) {
+                    return ['status' => 'skipped', 'time_added' => 0];
+                }
+            }
 
-        // Only track activity if under idle timeout (30 min)
-        if ($timeDiff < 1800 && $timeDiff > 0) {
-            $dbDriver = getDatabaseDriver(); // Should return 'mysqli' or 'mssql'
-
-            if ($dbDriver === 'mysqli') {
+            if (isMysql()) {
                 $query = "
                     INSERT INTO core_user_time_tracking (useridst, date, time_spent) 
-                    VALUES ('$useridst', '$today', '$timeDiff') 
-                    ON DUPLICATE KEY UPDATE time_spent = time_spent + VALUES(time_spent)";
-            } elseif ($dbDriver === 'mssql') {
+                VALUES ($useridst, '$today', $timeDiff)
+                ON DUPLICATE KEY UPDATE time_spent = time_spent + $timeDiff
+            ";
+            } elseif (isMssql()) {
                 $query = "
                     MERGE core_user_time_tracking AS target
-                    USING (SELECT '$useridst' AS useridst, '$today' AS date) AS source
+                USING (SELECT $useridst AS useridst, '$today' AS date) AS source
                     ON (target.useridst = source.useridst AND target.date = source.date)
                     WHEN MATCHED THEN
                         UPDATE SET time_spent = target.time_spent + $timeDiff
                     WHEN NOT MATCHED THEN
                         INSERT (useridst, date, time_spent)
-                        VALUES ('$useridst', '$today', $timeDiff);";
+                    VALUES ($useridst, '$today', $timeDiff);
+            ";
             } else {
-                throw new Exception("Unsupported DB driver: $dbDriver");
+                throw new Exception('Unsupported DB driver');
             }
 
             sql_query($query);
 
-            $result = [
+            $session->set('last_presence_at', $currentTime);
+            $session->set('last_tracked_at', $currentTime);
+            $session->save();
+
+            return [
                 'status' => 'success',
                 'time_added' => $timeDiff,
             ];
-        } else {
-            $result = [
-                'status' => 'idle',
-                'time_added' => 0,
+
+        } catch (Exception $e) {
+            return [
+                'status' => 'error',
+                'message' => $e->getMessage(),
             ];
         }
-
-        $session->set("last_activity", $currentTime);
-        $session->save();
-
-        return $result;
-
-    } catch (Exception $e) {
-        return ['status' => 'error', 'message' => $e->getMessage()];
     }
 }
 
+if(!function_exists('checkInactivityTimeout')) {
+    function checkInactivityTimeout(): bool
+    {
+        $enabled = \FormaLms\lib\Get::sett('enable_session_inactivity_timeout', 'off');
+        if ($enabled !== 'on') {
+            return false;
+        }
 
-function getTotalTimeToday(int $useridst = null): int
-{
-    $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
 
-    if ($useridst === null && !$currentUser->isAnonymous()) {
-        $useridst = $currentUser->getIdSt();
+        // Timeout in minutes (admin setting)
+        $timeoutMinutes = (int) \FormaLms\lib\Get::sett('session_inactivity_timeout', 5);
+        $idleLimit = max(1, $timeoutMinutes) * 60;
+
+        $now = time();
+
+        // Get last interaction timestamps
+        $lastUiInteraction = (int) $session->get('last_interaction_at');
+        $lastScormInteraction = (int) $session->get('scorm_last_interaction_at');
+
+        // Use the most recent real interaction
+        $lastInteraction = max($lastUiInteraction, $lastScormInteraction);
+
+        // If we have no interaction recorded yet, do not log out
+        if ($lastInteraction <= 0) {
+            return false;
+        }
+
+        // Inactivity exceeded → logout
+        if (($now - $lastInteraction) >= $idleLimit) {
+            AuthenticationManager::logout();
+            return true;
+        }
+
+        return false;
     }
 
-    if (!$useridst) return 0;
-
-    $today = date('Y-m-d');
-
-    $query = "SELECT time_spent FROM core_user_time_tracking WHERE useridst = $useridst AND date = '$today'";
-    $res = sql_query($query);
-
-    if ($res && sql_num_rows($res) > 0) {
-        $row = sql_fetch_assoc($res);
-        return (int)$row['time_spent'];
-    }
-
-    return 0;
 }
 
-function getWeeklyTimeChartData($useridst = null): array
-{
-    $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
-    if ($useridst === null && !$currentUser->isAnonymous()) {
-        $useridst = $currentUser->getIdSt();
+if(!function_exists('getInactivityRemainingSeconds')){
+    function getInactivityRemainingSeconds(): int
+    {
+        $enabled = \FormaLms\lib\Get::sett('enable_session_inactivity_timeout', 'off');
+        if ($enabled !== 'on') {
+            return -1;
+        }
+
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+
+        $timeoutMinutes = (int) \FormaLms\lib\Get::sett('session_inactivity_timeout', 5);
+        $idleLimit = max(1, $timeoutMinutes) * 60;
+
+        $lastUi = (int) $session->get('last_interaction_at');
+        $lastScorm = (int) $session->get('scorm_last_interaction_at');
+
+        $lastInteraction = max($lastUi, $lastScorm);
+        if ($lastInteraction <= 0) {
+            return -1;
+        }
+
+        $remaining = $idleLimit - (time() - $lastInteraction);
+        return max(0, $remaining);
     }
+}
 
-    if (!$useridst) return [];
+if(!function_exists('setLastInteractionAt')){
+    function setLastInteractionAt(): void
+    {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session->set('last_interaction_at', time());
+    }
+}
 
-    $monday = date('Y-m-d', strtotime('monday this week'));
-    $sunday = date('Y-m-d', strtotime('sunday this week'));
-    $dbDriver = getDatabaseDriver();
-    $query = "";
+if(!function_exists('setScormLastInteractionAt')){
+    function setScormLastInteractionAt(): void
+    {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session->set('scorm_last_interaction_at', time());
+    }
+}
 
-    if ($dbDriver === 'mysqli') {
-        $query = "
+if(!function_exists('getTotalTimeToday')) {
+    function getTotalTimeToday(int $useridst = null): int
+    {
+        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+
+        if ($useridst === null && !$currentUser->isAnonymous()) {
+            $useridst = $currentUser->getIdSt();
+        }
+
+        if (!$useridst) return 0;
+
+        $today = date('Y-m-d');
+
+        $query = "SELECT time_spent FROM core_user_time_tracking WHERE useridst = $useridst AND date = '$today'";
+        $res = sql_query($query);
+
+        if ($res && sql_num_rows($res) > 0) {
+            $row = sql_fetch_assoc($res);
+            return (int)$row['time_spent'];
+        }
+
+        return 0;
+    }
+}
+
+if(!function_exists('getWeeklyTimeChartData')) {
+    function getWeeklyTimeChartData($useridst = null): array
+    {
+        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        if ($useridst === null && !$currentUser->isAnonymous()) {
+            $useridst = $currentUser->getIdSt();
+        }
+
+        if (!$useridst) return [];
+
+        $monday = date('Y-m-d', strtotime('monday this week'));
+        $sunday = date('Y-m-d', strtotime('sunday this week'));
+        $dbDriver = getDatabaseDriver();
+        $query = "";
+
+        if ($dbDriver === 'mysqli') {
+            $query = "
             SELECT 
                 DATE(date) AS d,
                 DAYOFWEEK(date) AS day_num,
@@ -348,8 +439,8 @@ function getWeeklyTimeChartData($useridst = null): array
             GROUP BY d, day_num
             ORDER BY d
         ";
-    } elseif ($dbDriver === 'mssql') {
-        $query = "
+        } elseif ($dbDriver === 'mssql') {
+            $query = "
             SELECT 
                 CAST(date AS DATE) AS d,
                 DATEPART(WEEKDAY, date) AS day_num,
@@ -360,56 +451,59 @@ function getWeeklyTimeChartData($useridst = null): array
             GROUP BY CAST(date AS DATE), DATEPART(WEEKDAY, date)
             ORDER BY CAST(date AS DATE)
         ";
-    }
+        }
 
-    $res = $query ? sql_query($query) : false;
+        $res = $query ? sql_query($query) : false;
 
-    $dayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    $dayMap = [1 => 'Sun', 2 => 'Mon', 3 => 'Tue', 4 => 'Wed', 5 => 'Thu', 6 => 'Fri', 7 => 'Sat'];
-    $hourData = array_fill_keys($dayLabels, 0);
-    $totalSeconds = 0;
+        $dayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        $dayMap = [1 => 'Sun', 2 => 'Mon', 3 => 'Tue', 4 => 'Wed', 5 => 'Thu', 6 => 'Fri', 7 => 'Sat'];
+        $hourData = array_fill_keys($dayLabels, 0);
+        $totalSeconds = 0;
 
-    if ($res && sql_num_rows($res) > 0) {
-        while ($row = sql_fetch_assoc($res)) {
-            $dayNum = (int)$row['day_num'];
-            $label = $dayMap[$dayNum] ?? null;
-            if ($label && isset($hourData[$label])) {
-                $hours = round($row['total_seconds'] / 3600, 2);
-                $hourData[$label] = $hours;
-                $totalSeconds += $row['total_seconds'];
+        if ($res && sql_num_rows($res) > 0) {
+            while ($row = sql_fetch_assoc($res)) {
+                $dayNum = (int)$row['day_num'];
+                $label = $dayMap[$dayNum] ?? null;
+                if ($label && isset($hourData[$label])) {
+                    $hours = round($row['total_seconds'] / 3600, 2);
+                    $hourData[$label] = $hours;
+                    $totalSeconds += $row['total_seconds'];
+                }
             }
         }
+
+        $totalHours = floor($totalSeconds / 3600);
+        $totalMinutes = floor(($totalSeconds % 3600) / 60);
+        $totalTime = "{$totalHours} h {$totalMinutes} min";
+
+        return [
+            'series' => [[
+                'name' => 'Hours spent',
+                'data' => array_values($hourData)
+            ]],
+            'categories' => $dayLabels,
+            'total_seconds' => $totalSeconds,
+            'total_time' => $totalTime
+        ];
     }
-
-    $totalHours = floor($totalSeconds / 3600);
-    $totalMinutes = floor(($totalSeconds % 3600) / 60);
-    $totalTime = "{$totalHours} h {$totalMinutes} min";
-
-    return [
-        'series' => [[
-            'name' => 'Hours spent',
-            'data' => array_values($hourData)
-        ]],
-        'categories' => $dayLabels,
-        'total_seconds' => $totalSeconds,
-        'total_time' => $totalTime
-    ];
 }
 
-function computeEmailRateLimitData(int $minutes = 10): array
-{
-    $ip = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['HTTP_CLIENT_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? 'unknown';
-    $ip = trim(explode(',', $ip)[0]);
-    $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'unknown';
-    $fingerprint = hash('sha256', $userAgent . ($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? ''));
+if(!function_exists('computeEmailRateLimitData')) {
+    function computeEmailRateLimitData(int $minutes = 10): array
+    {
+        $ip = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['HTTP_CLIENT_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+        $ip = trim(explode(',', $ip)[0]);
+        $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'unknown';
+        $fingerprint = hash('sha256', $userAgent . ($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? ''));
 
-    $windowStart = date('Y-m-d H:i:s', floor(time() / ($minutes * 60)) * ($minutes * 60));
+        $windowStart = date('Y-m-d H:i:s', floor(time() / ($minutes * 60)) * ($minutes * 60));
 
-    return [
-        'ip' => $ip,
-        'fingerprint' => $fingerprint,
-        'windowStart' => $windowStart,
-    ];
+        return [
+            'ip' => $ip,
+            'fingerprint' => $fingerprint,
+            'windowStart' => $windowStart,
+        ];
+    }
 }
 
 if (!function_exists("updateUserSessionToken")) {
@@ -649,6 +743,7 @@ if (!function_exists('iniSizeToMb')) {
         });
     }
 }
+
 if(!function_exists('isPreloaderEnabled')){
     function isPreloaderEnabled(): bool
     {
@@ -682,6 +777,7 @@ if(!function_exists('getValidatedRoute')){
         return implode('/', $parts);
     }
 }
+
 if(!function_exists('sanitizeInt')){
     function sanitizeInt($value, $default = 0)
     {

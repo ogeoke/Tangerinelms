@@ -460,55 +460,6 @@ $(document).ready(function () {
     }
   });
 
-  // Track time every 5 minutes when tab is active
-  var userTimeTracker = {
-    interval: 5 * 60 * 1000, // 5 minutes
-    timer: null,
-
-    start: function() {
-      this.stop();
-      if (!document.hidden) {
-        this.trackUserTime();
-        this.timer = setInterval(this.trackUserTime, this.interval);
-      }
-    },
-
-    stop: function() {
-      if (this.timer) {
-        clearInterval(this.timer);
-        this.timer = null;
-      }
-    },
-
-    trackUserTime: function() {
-      if (document.hidden) return;
-
-      $.ajax({
-        url: "index.php?r=adm/homepage/track_time",
-        type: 'GET',
-        dataType: 'json',
-        success: function(data) {
-          if (data.status === 'success') {
-          }
-        },
-        error: function(xhr, status, error) {
-        }
-      });
-    }
-  };
-
-  // Start tracking
-  userTimeTracker.start();
-
-  // Pause when tab is inactive, resume when active
-  $(document).on('visibilitychange', function() {
-    if (document.hidden) {
-      userTimeTracker.stop();
-    } else {
-      userTimeTracker.start();
-    }
-  });
-
   $(document).on('click', '.pcontainer-feedback', function(event) {
     event.preventDefault();
     $(this).fadeOut(500);
@@ -634,3 +585,148 @@ function fetchNewsById(newsId) {
     },
   });
 }
+
+(function () {
+  if (window.__inactivityHeartbeatStarted) return;
+  window.__inactivityHeartbeatStarted = true;
+
+  const HEARTBEAT_INTERVAL = 30000;
+  let heartbeatTimer = null;
+  let logoutTriggered = false;
+  let warningTimer = null;
+  let remainingSeconds = 0;
+  let warningVisible = false;
+
+  function forceLogout() {
+    if (logoutTriggered) return;
+    logoutTriggered = true;
+
+    stopHeartbeat();
+    clearWarning();
+
+    Swal.fire({
+      title: 'Session Expired',
+      text: 'Your session has expired due to inactivity. You will be logged out.',
+      icon: 'warning',
+      allowOutsideClick: false,
+      allowEscapeKey: false,
+      confirmButtonText: 'OK',
+      customClass: {
+        confirmButton: 'forma-button'
+      },
+      buttonsStyling: false,
+      showCancelButton: false
+    }).finally(() => {
+      window.location.href = '/index.php?r=adm/homepage/logout';
+    });
+  }
+
+  function clearWarning() {
+    if (warningTimer) {
+      clearInterval(warningTimer);
+      warningTimer = null;
+    }
+    warningVisible = false;
+    Swal.close();
+  }
+
+  function showInactivityWarning(seconds) {
+    if (warningVisible || logoutTriggered) return;
+
+    stopHeartbeat();
+    warningVisible = true;
+    remainingSeconds = seconds;
+
+    Swal.fire({
+      title: 'You are about to be logged out',
+      html: `<p>You will be logged out in <b id="countdown">${remainingSeconds}</b> seconds.</p>`,
+      icon: 'warning',
+      allowOutsideClick: false,
+      allowEscapeKey: false,
+      confirmButtonText: 'Stay Logged In',
+      cancelButtonText: 'Log out',
+      showCancelButton: true,
+      customClass: {confirmButton: 'forma-button'},
+      buttonsStyling: false,
+      didOpen: () => {
+        const el = document.getElementById('countdown');
+        warningTimer = setInterval(() => {
+          remainingSeconds--;
+          if (el) el.textContent = remainingSeconds;
+          if (remainingSeconds <= 0) {
+            clearWarning();
+            forceLogout();
+          }
+        }, 1000);
+      }
+    }).then(result => {
+      clearWarning();
+
+      if (result.isConfirmed && !logoutTriggered) {
+        fetch('index.php?r=adm/homepage/keep_alive', {
+          method: 'POST',
+          credentials: 'same-origin',
+          cache: 'no-store'
+        }).finally(() => {
+          startHeartbeat();
+        });
+      } else {
+        forceLogout();
+      }
+    });
+  }
+
+  function checkSession() {
+    fetch('index.php?r=adm/homepage/check_inactivity', {
+      method: 'GET',
+      credentials: 'same-origin',
+      cache: 'no-store'
+    })
+        .then(res => res.json())
+        .then(data => {
+          if (data.status === 'expired') {
+            forceLogout();
+            return;
+          }
+
+          if (data.status === 'warning') {
+            showInactivityWarning(data.remaining);
+            return;
+          }
+
+          if (data.status === 'guest' || data.status === 'disabled') {
+            stopHeartbeat();
+            clearWarning();
+            return;
+          }
+
+          // active session → ensure warning is cleared
+          clearWarning();
+        })
+        .catch(() => {
+          // silent fail by design
+        });
+  }
+
+  function startHeartbeat() {
+    if (heartbeatTimer || logoutTriggered) return;
+    checkSession();
+    heartbeatTimer = setInterval(checkSession, HEARTBEAT_INTERVAL);
+  }
+
+  function stopHeartbeat() {
+    if (!heartbeatTimer) return;
+    clearInterval(heartbeatTimer);
+    heartbeatTimer = null;
+  }
+
+  window.addEventListener('load', startHeartbeat);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      stopHeartbeat();
+    } else {
+      startHeartbeat();
+    }
+  });
+})();

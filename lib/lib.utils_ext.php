@@ -521,7 +521,7 @@ if (!function_exists("updateUserSessionToken")) {
         $userIdst = (int)$user->getIdSt();
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
         $sessionToken = bin2hex(random_bytes(32));
-        $fingerprint = hash('sha256', $_SERVER['HTTP_USER_AGENT'] . ($_SERVER['REMOTE_ADDR'] ?? ''));
+        $fingerprint = hash('sha256', $_SERVER['HTTP_USER_AGENT']);
         sql_query("UPDATE core_user SET session_token = '".sanitizeData($sessionToken)."' WHERE idst = " . (int)$userIdst);
 
         $session->set("session_token", $sessionToken);
@@ -562,7 +562,7 @@ if (!function_exists("validateUserSession")) {
             $dbToken = $row['session_token'];
         }
 
-        $currentFingerprint = hash('sha256', $_SERVER['HTTP_USER_AGENT'] . ($_SERVER['REMOTE_ADDR'] ?? ''));
+        $currentFingerprint = hash('sha256', $_SERVER['HTTP_USER_AGENT']);
         $storedToken = $session->get("session_token");
         $storedFingerprint = $session->get("fingerprint");
 

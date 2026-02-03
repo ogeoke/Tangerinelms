@@ -278,7 +278,7 @@ abstract class DashboardBlockLms extends Model
             -2 => 'info',
             -1 => 'primary',
             0 => 'primary',
-            1 => 'dark',
+            1 => 'primary',
             2 => 'success',
             3 => 'warning',
             4 => 'danger',

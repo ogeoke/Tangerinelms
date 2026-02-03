@@ -1270,6 +1270,7 @@ class HomepageAdmController extends AdmController
 
     public function check_inactivity()
     {
+        // Feature toggle
         $enabled = \FormaLms\lib\Get::sett('enable_session_inactivity_timeout', 'off');
         if ($enabled !== 'on') {
             echo json_encode(['status' => 'disabled']);
@@ -1278,18 +1279,42 @@ class HomepageAdmController extends AdmController
 
         $user = \FormaLms\lib\FormaUser::getCurrentUser();
 
+        // Guest / anonymous users
         if (!$user->isLoggedIn() || $user->isAnonymous()) {
-            header('Content-Type: application/json');
             echo json_encode(['status' => 'guest']);
             exit;
         }
 
-        if (checkInactivityTimeout()) {
+        // Get remaining inactivity time (server-authoritative)
+        $remaining = getInactivityRemainingSeconds();
+
+        // Session already expired → force logout
+        if ($remaining === 0) {
+            AuthenticationManager::logout();
             echo json_encode(['status' => 'expired']);
             exit;
         }
 
+        // Warning window (≤ 60 seconds)
+        if ($remaining > 0 && $remaining <= 60) {
+            echo json_encode([
+                'status' => 'warning',
+                'remaining' => $remaining
+            ]);
+            exit;
+        }
+
+        // Session still active
         echo json_encode(['status' => 'active']);
+        exit;
+    }
+
+    public function keep_alive()
+    {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session->set('last_interaction_at', time());
+
+        echo json_encode(['status' => 'ok']);
         exit;
     }
 

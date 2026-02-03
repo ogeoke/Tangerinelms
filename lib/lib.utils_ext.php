@@ -345,6 +345,32 @@ if(!function_exists('checkInactivityTimeout')) {
 
 }
 
+if(!function_exists('getInactivityRemainingSeconds')){
+    function getInactivityRemainingSeconds(): int
+    {
+        $enabled = \FormaLms\lib\Get::sett('enable_session_inactivity_timeout', 'off');
+        if ($enabled !== 'on') {
+            return -1;
+        }
+
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+
+        $timeoutMinutes = (int) \FormaLms\lib\Get::sett('session_inactivity_timeout', 5);
+        $idleLimit = max(1, $timeoutMinutes) * 60;
+
+        $lastUi = (int) $session->get('last_interaction_at');
+        $lastScorm = (int) $session->get('scorm_last_interaction_at');
+
+        $lastInteraction = max($lastUi, $lastScorm);
+        if ($lastInteraction <= 0) {
+            return -1;
+        }
+
+        $remaining = $idleLimit - (time() - $lastInteraction);
+        return max(0, $remaining);
+    }
+}
+
 if(!function_exists('setLastInteractionAt')){
     function setLastInteractionAt(): void
     {

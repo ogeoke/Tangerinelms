@@ -1017,7 +1017,6 @@ $quest_text = sql_encodeStringForDB($questText);
         if (!sql_query($ins_query)) {
             return false;
         }
-echo "$ins_query <br>";
         //find id of auto_increment colum
         list($new_id_quest) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
         if (!$new_id_quest) {

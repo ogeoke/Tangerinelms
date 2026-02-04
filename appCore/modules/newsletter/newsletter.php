@@ -382,7 +382,7 @@ function init_send()
   $sel_lang = importVar('sel_lang');
   if ($sel_lang > 0) {
     $lang_selected = $lang_list[$sel_lang];
-  } elseif ($sel_lang === 0) { // Default language
+  } elseif ($sel_lang == 0) { // Default language
     $lang_selected = Lang::get();
   } else {
     $lang_selected = $sel_lang;

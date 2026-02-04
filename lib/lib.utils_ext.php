@@ -226,7 +226,7 @@ function generateSSOUrl($username)
     return "$base_url&$query";
 }
 
-if(!function_exists('trackUserTime')) {
+if (!function_exists('trackUserTime')) {
     function trackUserTime()
     {
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
@@ -306,7 +306,7 @@ if(!function_exists('trackUserTime')) {
     }
 }
 
-if(!function_exists('checkInactivityTimeout')) {
+if (!function_exists('checkInactivityTimeout')) {
     function checkInactivityTimeout(): bool
     {
         $enabled = \FormaLms\lib\Get::sett('enable_session_inactivity_timeout', 'off');
@@ -317,14 +317,14 @@ if(!function_exists('checkInactivityTimeout')) {
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
 
         // Timeout in minutes (admin setting)
-        $timeoutMinutes = (int) \FormaLms\lib\Get::sett('session_inactivity_timeout', 5);
+        $timeoutMinutes = (int)\FormaLms\lib\Get::sett('session_inactivity_timeout', 5);
         $idleLimit = max(1, $timeoutMinutes) * 60;
 
         $now = time();
 
         // Get last interaction timestamps
-        $lastUiInteraction = (int) $session->get('last_interaction_at');
-        $lastScormInteraction = (int) $session->get('scorm_last_interaction_at');
+        $lastUiInteraction = (int)$session->get('last_interaction_at');
+        $lastScormInteraction = (int)$session->get('scorm_last_interaction_at');
 
         // Use the most recent real interaction
         $lastInteraction = max($lastUiInteraction, $lastScormInteraction);
@@ -345,7 +345,7 @@ if(!function_exists('checkInactivityTimeout')) {
 
 }
 
-if(!function_exists('getInactivityRemainingSeconds')){
+if (!function_exists('getInactivityRemainingSeconds')) {
     function getInactivityRemainingSeconds(): int
     {
         $enabled = \FormaLms\lib\Get::sett('enable_session_inactivity_timeout', 'off');
@@ -355,11 +355,11 @@ if(!function_exists('getInactivityRemainingSeconds')){
 
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
 
-        $timeoutMinutes = (int) \FormaLms\lib\Get::sett('session_inactivity_timeout', 5);
+        $timeoutMinutes = (int)\FormaLms\lib\Get::sett('session_inactivity_timeout', 5);
         $idleLimit = max(1, $timeoutMinutes) * 60;
 
-        $lastUi = (int) $session->get('last_interaction_at');
-        $lastScorm = (int) $session->get('scorm_last_interaction_at');
+        $lastUi = (int)$session->get('last_interaction_at');
+        $lastScorm = (int)$session->get('scorm_last_interaction_at');
 
         $lastInteraction = max($lastUi, $lastScorm);
         if ($lastInteraction <= 0) {
@@ -371,7 +371,7 @@ if(!function_exists('getInactivityRemainingSeconds')){
     }
 }
 
-if(!function_exists('setLastInteractionAt')){
+if (!function_exists('setLastInteractionAt')) {
     function setLastInteractionAt(): void
     {
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
@@ -379,7 +379,7 @@ if(!function_exists('setLastInteractionAt')){
     }
 }
 
-if(!function_exists('setScormLastInteractionAt')){
+if (!function_exists('setScormLastInteractionAt')) {
     function setScormLastInteractionAt(): void
     {
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
@@ -387,7 +387,7 @@ if(!function_exists('setScormLastInteractionAt')){
     }
 }
 
-if(!function_exists('getTotalTimeToday')) {
+if (!function_exists('getTotalTimeToday')) {
     function getTotalTimeToday(int $useridst = null): int
     {
         $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
@@ -412,7 +412,7 @@ if(!function_exists('getTotalTimeToday')) {
     }
 }
 
-if(!function_exists('getWeeklyTimeChartData')) {
+if (!function_exists('getWeeklyTimeChartData')) {
     function getWeeklyTimeChartData($useridst = null): array
     {
         $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
@@ -488,7 +488,7 @@ if(!function_exists('getWeeklyTimeChartData')) {
     }
 }
 
-if(!function_exists('computeEmailRateLimitData')) {
+if (!function_exists('computeEmailRateLimitData')) {
     function computeEmailRateLimitData(int $minutes = 10): array
     {
         $ip = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['HTTP_CLIENT_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? 'unknown';
@@ -507,26 +507,34 @@ if(!function_exists('computeEmailRateLimitData')) {
 }
 
 if (!function_exists("updateUserSessionToken")) {
-    function updateUserSessionToken()
+    function updateUserSessionToken(int $userIdst = null)
     {
-        if(!sql_column_exists('core_user','session_token')){
+        if (!sql_column_exists('core_user', 'session_token')) {
             return true;
         }
 
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
-        if (!$user) {
+        if (!$userIdst) {
+            $user = \FormaLms\lib\FormaUser::getCurrentUser();
+            if (!$user) {
+                return false;
+            }
+
+            $userIdst = (int)$user->getIdSt();
+        }
+
+        if (!$userIdst) {
             return false;
         }
 
-        $userIdst = (int)$user->getIdSt();
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
         $sessionToken = bin2hex(random_bytes(32));
-        $fingerprint = hash('sha256', $_SERVER['HTTP_USER_AGENT']);
-        sql_query("UPDATE core_user SET session_token = '".sanitizeData($sessionToken)."' WHERE idst = " . (int)$userIdst);
+        $fingerprint = hash('sha256', $_SERVER['HTTP_USER_AGENT'] ?? '');
 
         $session->set("session_token", $sessionToken);
         $session->set("fingerprint", $fingerprint);
         $session->save();
+
+        sql_query("UPDATE core_user SET session_token = '" . sanitizeData($sessionToken) . "' WHERE idst = " . (int)$userIdst);
 
         return $sessionToken;
     }
@@ -544,33 +552,50 @@ if (!function_exists("validateUserSession")) {
         }
 
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-        if (!$session->has("session_token") || !$session->has("fingerprint")) {
-            return false;
+        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+
+        $sessionHasToken = $session->has('session_token');
+        $sessionHasFingerprint = $session->has('fingerprint');
+
+        if (!$sessionHasToken || !$sessionHasFingerprint) {
+            if ($user && (int)$user->getIdSt()) {
+                return false;
+            }
+
+            return true;
         }
 
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+
         if (!$user) {
-            return false;
+            return true;
         }
 
         $userIdst = (int)$user->getIdSt();
+        if (!$userIdst) {
+            return true;
+        }
         $res = sql_query("SELECT session_token FROM core_user WHERE idst = $userIdst");
 
-        $dbToken = null;
-        if ($res && sql_num_rows($res) > 0) {
-            $row = sql_fetch_assoc($res);
-            $dbToken = $row['session_token'];
+        if (!$res || sql_num_rows($res) === 0) {
+            return true;
         }
 
-        $currentFingerprint = hash('sha256', $_SERVER['HTTP_USER_AGENT']);
+        $row = sql_fetch_assoc($res);
+        $dbToken = $row['session_token'];
+
         $storedToken = $session->get("session_token");
         $storedFingerprint = $session->get("fingerprint");
+        $currentFingerprint = hash('sha256', $_SERVER['HTTP_USER_AGENT'] ?? '');
 
-        if (
-            !$dbToken ||
-            $dbToken !== $storedToken ||
-            $storedFingerprint !== $currentFingerprint
-        ) {
+        if (!$dbToken) {
+            return false;
+        }
+
+        if ($dbToken !== $storedToken) {
+            return false;
+        }
+
+        if ($storedFingerprint !== $currentFingerprint) {
             return false;
         }
 
@@ -618,7 +643,7 @@ if (!function_exists('decodeSSOToken')) {
     }
 }
 
-if(!function_exists('decryptBrowserAESGCM')){
+if (!function_exists('decryptBrowserAESGCM')) {
     function decryptBrowserAESGCM($base64Combined, $token)
     {
         $combined = base64_decode($base64Combined);
@@ -674,8 +699,9 @@ if (!function_exists("isMobileAppRequest")) {
     }
 }
 
-if(!function_exists('safe_download_name')){
-    function safe_download_name(string $name, string $fallback = 'download'): string {
+if (!function_exists('safe_download_name')) {
+    function safe_download_name(string $name, string $fallback = 'download'): string
+    {
         $name = str_replace(["\r", "\n"], '', $name);
 
         $name = basename($name);
@@ -690,8 +716,9 @@ if(!function_exists('safe_download_name')){
 
 }
 
-if(!function_exists('safe_request_uri')){
-    function safe_request_uri(string $uri, string $fallback = '/'): string {
+if (!function_exists('safe_request_uri')) {
+    function safe_request_uri(string $uri, string $fallback = '/'): string
+    {
         $uri = str_replace(["\r", "\n"], '', $uri);
 
         if ($uri === '' || $uri[0] !== '/') return $fallback;
@@ -703,7 +730,7 @@ if(!function_exists('safe_request_uri')){
         $parts = parse_url($uri);
         if ($parts === false) return $fallback;
 
-        $path  = $parts['path'] ?? '/';
+        $path = $parts['path'] ?? '/';
         if ($path === '' || $path[0] !== '/') $path = '/';
 
         $query = isset($parts['query']) ? ('?' . $parts['query']) : '';
@@ -715,9 +742,9 @@ if (!function_exists('getMarketPlaceConfig')) {
     function getMarketPlaceConfig(): array
     {
         return [
-            'endpoint' => \FormaLms\lib\Get::cfg('marketplace_endpoint',''),
-            'siteID'   => \FormaLms\lib\Get::cfg('marketplace_siteID',''),
-            'siteKey'  => \FormaLms\lib\Get::cfg('marketplace_siteKey',''),
+            'endpoint' => \FormaLms\lib\Get::cfg('marketplace_endpoint', ''),
+            'siteID' => \FormaLms\lib\Get::cfg('marketplace_siteID', ''),
+            'siteKey' => \FormaLms\lib\Get::cfg('marketplace_siteKey', ''),
         ];
     }
 }
@@ -733,9 +760,9 @@ if (!function_exists('iniSizeToMb')) {
         }
 
         $unit = strtolower(substr($value, -1));
-        $size = (float) $value;
+        $size = (float)$value;
 
-        return (int) ceil(match ($unit) {
+        return (int)ceil(match ($unit) {
             't' => $size * 1024 * 1024,
             'g' => $size * 1024,
             'k' => $size / 1024,
@@ -744,7 +771,7 @@ if (!function_exists('iniSizeToMb')) {
     }
 }
 
-if(!function_exists('isPreloaderEnabled')){
+if (!function_exists('isPreloaderEnabled')) {
     function isPreloaderEnabled(): bool
     {
         return filter_var(
@@ -754,7 +781,7 @@ if(!function_exists('isPreloaderEnabled')){
     }
 }
 
-if(!function_exists('getValidatedRoute')){
+if (!function_exists('getValidatedRoute')) {
     function getValidatedRoute(?string $input): ?string
     {
         if ($input === null || $input === '') {
@@ -778,7 +805,7 @@ if(!function_exists('getValidatedRoute')){
     }
 }
 
-if(!function_exists('sanitizeInt')){
+if (!function_exists('sanitizeInt')) {
     function sanitizeInt($value, $default = 0)
     {
         if (is_int($value)) {
@@ -786,7 +813,7 @@ if(!function_exists('sanitizeInt')){
         }
 
         if (is_numeric($value)) {
-            return (int) $value;
+            return (int)$value;
         }
 
         return $default;

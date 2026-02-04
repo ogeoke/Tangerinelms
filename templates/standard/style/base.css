@@ -492,6 +492,35 @@ ul.social-accounts li span {
   padding: 0 0 2px 20px;
   overflow: hidden;
 }
+
+.perm-table .ico-sprite {
+    overflow: visible;
+    width: auto;
+    padding-left: 20px;
+}
+
+.perm-table .ico-sprite span {
+    width: auto;
+    height: auto;
+    overflow: visible;
+    text-indent: 0;
+    padding-left: 0;
+    white-space: nowrap;
+}
+
+@media (max-width: 576px) {
+    .perm-table .ico-sprite {
+        width: 16px;
+        padding-left: 0;
+        overflow: hidden;
+    }
+
+    .perm-table .ico-sprite span {
+        display: none;
+    }
+}
+
+
 .lang-sprite {
   background: url(../images/ico_lang.png) 0 0 no-repeat;
 }

@@ -999,8 +999,8 @@ class Choice_Question extends Question
         if ($id_test === false) {
             $id_test = 0;
         }
-
-        $quest_text = sql_encodeStringForDB($raw_quest->quest_text);
+        $questText = stripslashes($raw_quest->quest_text);
+$quest_text = sql_encodeStringForDB($questText);
         //insert question
         $ins_query = '
 		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquest
@@ -1017,7 +1017,7 @@ class Choice_Question extends Question
         if (!sql_query($ins_query)) {
             return false;
         }
-
+echo "$ins_query <br>";
         //find id of auto_increment colum
         list($new_id_quest) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
         if (!$new_id_quest) {
@@ -1051,9 +1051,10 @@ class Choice_Question extends Question
                 $raw_answer->score_penalty = (-1) * $raw_answer->score_correct;
                 $raw_answer->score_correct = 0;
             }
-
-            $answer_text = sql_encodeStringForDB($raw_answer->text);
-            $comment = sql_encodeStringForDB($raw_answer->comment);
+            $answerTexts = stripslashes($raw_answer->text);
+            $answer_text = sql_encodeStringForDB($answerTexts);
+            $answerComments = stripslashes($raw_answer->comment);
+            $comment = sql_encodeStringForDB($answerComments);
             //insert answer
             $ins_answer_query = '
 			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquestanswer

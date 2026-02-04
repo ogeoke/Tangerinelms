@@ -31,6 +31,8 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isLoggedIn()) {
     require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm_utils.php');
     require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm_items_track.php');
 
+    setScormLastInteractionAt();
+
     $idReference = $GLOBALS['idReference'];
     $idResource = $GLOBALS['idResource'];
     $back_url = $GLOBALS['back_url'];

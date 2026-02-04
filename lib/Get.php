@@ -320,7 +320,15 @@ class Get
         $basePath = '/';
         $requestUri = '';
         try {
-            $basePath = $request->getSchemeAndHttpHost();
+            $scheme = $_SERVER['HTTP_X_FORWARDED_PROTO']
+                ?? $request->getScheme();
+
+            $host = $_SERVER['HTTP_X_FORWARDED_HOST']
+                ?? $_SERVER['HTTP_HOST']
+                ?? $request->getHost();
+
+            $basePath = $scheme . '://' . $host;
+
             $requestUri = $request->getBaseUrl();
         } catch (\Error $e) {
             // non deve mai andare qui, ma ci passa se vengono chiamate shell exec come le migrate

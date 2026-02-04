@@ -231,7 +231,7 @@ class Boot
             ($cfg["do_debug"]
                 ? "Enable (set: E_ALL) "
                 : "Disable (set: E_COMPILE_ERROR|E_ERROR|E_CORE_ERROR)") .
-                " error reporting."
+            " error reporting."
         );
         if ($cfg["do_debug"]) {
             if (!array_key_exists("debug_level", $cfg)) {
@@ -425,7 +425,7 @@ class Boot
         $dbIsEmpty = true;
         if (\FormaLms\db\DbConn::$connected) {
             try {
-                $dbIsEmpty = !(bool) sql_query("SELECT * FROM core_setting");
+                $dbIsEmpty = !(bool)sql_query("SELECT * FROM core_setting");
             } catch (\Exception $exception) {
                 die($exception);
             }
@@ -514,12 +514,6 @@ class Boot
         // load current user from session
         $session = FormaLms\lib\Session\SessionManager::getInstance()->getSession();
         self::log("Load user from session '" . $session->getName() . "'");
-
-        // User Time tracking
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->isLoggedIn() && !\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
-            trackUserTime();
-            //logError(print_r(trackUserTime(),true));
-        }
 
         // ip coerency check
         self::log("Ip coerency check.");
@@ -707,7 +701,7 @@ class Boot
     {
         list($usec, $sec) = explode(" ", microtime());
         $GLOBALS["start"] = [
-            "time" => (float) $usec + (float) $sec,
+            "time" => (float)$usec + (float)$sec,
             "memory" => function_exists("memory_get_usage")
                 ? memory_get_usage()
                 : 0,
@@ -717,7 +711,7 @@ class Boot
     public static function current_time()
     {
         list($usec, $sec) = explode(" ", microtime());
-        $now = (float) $usec + (float) $sec;
+        $now = (float)$usec + (float)$sec;
 
         return $now - $GLOBALS["start"]["time"];
     }

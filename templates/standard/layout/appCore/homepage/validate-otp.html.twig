@@ -34,7 +34,7 @@
 			<input type="hidden" name="action" value="validate"/>
 			<div class="mb-4 d-flex justify-content-between gap-3">
 				{% for i in 1..6 %}
-					<input type="text" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="form-control text-center fs-4 fw-bold otp-input otp-input-square" name="otpcode[]" required>
+					<input type="text" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="form-control text-center fs-4 fw-bold otp-input otp-input-square" name="otpcode[]" required autocomplete="off">
 				{% endfor %}
 			</div>
 
@@ -57,7 +57,7 @@
 {% endif %}
 <!-- Mobile-only copyright at bottom -->
 <div	class="text-center mt-4 d-md-none small text-muted">
-	&copy; 2025 Tangerine365. All rights reserved.
+	{{ Layout_getCopyright() }}
 </div>
 
 {% block homeFooter %}

@@ -41,7 +41,7 @@
     <!-- Footer Bottom -->
     <div class="text-center border-top border-secondary pt-3 mt-4">
       <small class="text-white">
-        &copy; {{ "now"|date("Y") }} Tangerine365. All rights reserved. |
+        {{ Layout_getCopyright() }}. |
         <a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_privacy_policy_') }}" class="text-decoration-none text-white">Privacy Policy</a> |
         <a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_terms_') }}" class="text-decoration-none text-white">Terms of Service</a>
       </small>

@@ -88,6 +88,11 @@ class LdapuserLms extends Model
                         date("Y-m-d H:i:s")
                     );
 
+                    updateUserSessionToken($userIdst);
+                    $precompileLms = new PrecompileLms();
+                    $policy_id = $precompileLms->getPrivacyPolicyId();
+                    $precompileLms->setAcceptingPolicy($userIdst, $policy_id, true);
+
                     // subscribe to base group
                     $idst_usergroup = $this->aclmanager->getGroup(
                         false,

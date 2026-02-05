@@ -48,6 +48,11 @@ $GLOBALS["modname"] = FormaLms\lib\Get::req("modname", DOTY_ALPHANUM, "");
 $GLOBALS["op"] = FormaLms\lib\Get::req("op", DOTY_ALPHANUM, "");
 $GLOBALS["req"] = FormaLms\lib\Get::req("r", DOTY_MIXED, "");
 
+$user = \FormaLms\lib\FormaUser::getCurrentUser();
+if ($user->isLoggedIn() && !$user->isAnonymous()) {
+    trackUserTime();
+}
+
 YuiLib::activateConnectLoadingBox();
 
 $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
@@ -79,6 +84,8 @@ if (!empty($GLOBALS["modname"])) {
     }
 }
 
+$user = \FormaLms\lib\FormaUser::getCurrentUser();
+
 // New MVC structure
 if (!empty($GLOBALS["req"])) {
     $requesthandler = new RequestHandler($GLOBALS["req"], "lms");
@@ -90,6 +97,9 @@ if (!empty($GLOBALS["req"])) {
 } else {
     // load module body
     if (!empty($GLOBALS["modname"])) {
+        if ($user->isLoggedIn() && !$user->isAnonymous() &&  $GLOBALS["modname"] != 'check_inactivity') {
+            setLastInteractionAt();
+        }
         if (method_exists($module_cfg, "loadBody")) {
             $module_cfg->loadBody();
         }

@@ -60,7 +60,7 @@ class HomepageAdmController extends AdmController
             self::redirect();
         }
 
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/js/form-utils.js', true, true,'text/javascript','defer');
+        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/js/form-utils.js', true, true, 'text/javascript', 'defer');
 
         $params = [];
 
@@ -78,7 +78,7 @@ class HomepageAdmController extends AdmController
         $params['block_attempts'] = false;
 
         $maxAttempt = \FormaLms\lib\Get::sett('max_log_attempt', 3);
-        $rateLimiter = new LMSRateLimiter(10,$maxAttempt);
+        $rateLimiter = new LMSRateLimiter(10, $maxAttempt);
 
         $block_attempts = $rateLimiter->check('login');//$this->model->checkBrute();
         if (!$block_attempts['allowed']) {
@@ -156,7 +156,7 @@ class HomepageAdmController extends AdmController
             }
         }
 
-        if($this->session->has('login_redirect') && !empty($this->session->get('login_redirect'))) {
+        if ($this->session->has('login_redirect') && !empty($this->session->get('login_redirect'))) {
             $redirection['req'] = $this->session->get('login_redirect');
         }
 
@@ -186,8 +186,7 @@ class HomepageAdmController extends AdmController
                         $redirection['req'] = 'index.php?r=lms/precompile/show';
                     }
                     $this->session->save();
-                }
-                else {
+                } else {
                     $params['msg'] = $this->_translateMsg($setupRes['message']);
                     $params['twofa_secret'] = $user_secret;
                     $params['qrcode_url'] = $qrcode_url;
@@ -218,8 +217,7 @@ class HomepageAdmController extends AdmController
                         $redirection['req'] = 'index.php?r=lms/precompile/show';
                     }
                     $this->session->save();
-                }
-                else {
+                } else {
                     $redirection['req'] = _otp_url_;
                     $redirection['query'] = [
                         'msg' => INVALID_OTP,
@@ -666,8 +664,8 @@ class HomepageAdmController extends AdmController
         $plugin = FormaLms\lib\Get::req('plugin', DOTY_STRING, '');
         $loginRedirect = FormaLms\lib\Get::req('login_redirect', DOTY_STRING, null);
 
-        $autoRedirectAdmin = \FormaLms\lib\Get::sett('auto_redirect_admin','off') === 'on';
-        if($autoRedirectAdmin){
+        $autoRedirectAdmin = \FormaLms\lib\Get::sett('auto_redirect_admin', 'off') === 'on';
+        if ($autoRedirectAdmin) {
             $this->session->set('auto_redirect_admin', $autoRedirectAdmin);
         }
 
@@ -885,7 +883,7 @@ class HomepageAdmController extends AdmController
 
         $response = [
             'title' => $newsContent['current']['title'],
-            'content' => Layout::cleanSlashes($newsContent['current']['description']) ,
+            'content' => Layout::cleanSlashes($newsContent['current']['description']),
             'prev' => $newsContent['prev'],
             'next' => $newsContent['next'],
         ];
@@ -1004,7 +1002,7 @@ class HomepageAdmController extends AdmController
             ]);
         }
 
-        if($user_info['valid'] == 0){
+        if ($user_info['valid'] == 0) {
             return self::redirect([
                 'req' => _homepage_,
                 'query' => ['msg' => ACCOUNT_SUSPENDED],
@@ -1270,6 +1268,56 @@ class HomepageAdmController extends AdmController
         exit;
     }
 
+    public function check_inactivity()
+    {
+        // Feature toggle
+        $enabled = \FormaLms\lib\Get::sett('enable_session_inactivity_timeout', 'off');
+        if ($enabled !== 'on') {
+            echo json_encode(['status' => 'disabled']);
+            exit;
+        }
+
+        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+
+        // Guest / anonymous users
+        if (!$user->isLoggedIn() || $user->isAnonymous()) {
+            echo json_encode(['status' => 'guest']);
+            exit;
+        }
+
+        // Get remaining inactivity time (server-authoritative)
+        $remaining = getInactivityRemainingSeconds();
+
+        // Session already expired → force logout
+        if ($remaining === 0) {
+            AuthenticationManager::logout();
+            echo json_encode(['status' => 'expired']);
+            exit;
+        }
+
+        // Warning window (≤ 60 seconds)
+        if ($remaining > 0 && $remaining <= 60) {
+            echo json_encode([
+                'status' => 'warning',
+                'remaining' => $remaining
+            ]);
+            exit;
+        }
+
+        // Session still active
+        echo json_encode(['status' => 'active']);
+        exit;
+    }
+
+    public function keep_alive()
+    {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session->set('last_interaction_at', time());
+
+        echo json_encode(['status' => 'ok']);
+        exit;
+    }
+
     public function request_demo()
     {
         header('Content-Type: application/json');
@@ -1300,7 +1348,7 @@ class HomepageAdmController extends AdmController
 
 //        $limit = $this->model->emailRateLimit($email) ?? false;
 
-        $lmsRateLimiter = new \LMSRateLimiter(10,3);
+        $lmsRateLimiter = new \LMSRateLimiter(10, 3);
         $lmsRateLimiter->createRateLimitRecord('request_demo');
 
         $limit = $lmsRateLimiter->check('request_demo');

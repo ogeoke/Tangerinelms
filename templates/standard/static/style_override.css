@@ -809,6 +809,10 @@ input:checked + .slider::before {
   color: #fff;
 }
 
+.theme-primary .bg-primary-light {
+  background-color: var(--color-primary-light) !important;
+}
+
 .yui-button.yui-push-button.default button {
   color: var(--color-primary-text);
   background: var(--color-primary);

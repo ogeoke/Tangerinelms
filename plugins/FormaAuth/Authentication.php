@@ -33,7 +33,7 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
             $orgCodeField = '
             <div class="mb-3 text-start">
                 <label for="org_code" class="form-label fw-semibold">Organization Domain / Organization ID</label>
-                <input type="text" name="org_code" id="org_code" class="form-control" placeholder="e.g. acme123" />
+                <input type="text" name="org_code" id="org_code" class="form-control" placeholder="e.g. acme123" autocomplete="off" />
                 <small class="text-muted">Optional — leave blank if you are a base user.</small>
             </div>';
         }
@@ -45,12 +45,12 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
                 . $orgCodeField . '
         <div class="auth-page__input-container mb-4">
             <label class="fs-4">' . Lang::t("_USERNAME", "login") . '</label>
-            <input type="text" id="login_userid" name="login_userid" maxlength="255" placeholder="' . Lang::t('_USERNAME', 'login') . '" required/>
+            <input type="text" id="login_userid" name="login_userid" maxlength="255" placeholder="' . Lang::t('_USERNAME', 'login') . '" required autocomplete="off"/>
           </div>
           <div class="auth-page__input-container mb-4">
             <label class="fs-4">' . Lang::t("_PASSWORD", "login") . '</label>
             <div class="auth-page__password_visibility">
-              <input type="password" id="login_pwd" name="login_pwd" maxlength="255" placeholder="' . Lang::t('_PASSWORD', 'login') . '" required/>
+              <input type="password" id="login_pwd" name="login_pwd" maxlength="255" placeholder="' . Lang::t('_PASSWORD', 'login') . '" required autocomplete="off"/>
               <i class="fa fa-eye fa-eye-slash" title="Show Password" id="togglePassword"></i>
             </div>
           </div>'

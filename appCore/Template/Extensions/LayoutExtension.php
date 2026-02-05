@@ -30,7 +30,7 @@ class LayoutExtension extends \Twig\Extension\AbstractExtension
             new TwigFunction('Layout_getResetter', [\Layout::class, 'resetter'], ['is_safe' => ['html']]),
             new TwigFunction('Layout_getAnalytics', [\Layout::class, 'analytics'], ['is_safe' => ['html']]),
             new TwigFunction('Layout_getAnalytics', [\Layout::class, 'analytics'], ['is_safe' => ['html']]),
-            new TwigFunction('Layout_getCopyright', [\Layout::class, 'copyright'], ['is_safe' => ['html']]),
+            new TwigFunction('Layout_getCopyright', [\Layout::class, 'getCopyright'], ['is_safe' => ['html']]),
             new TwigFunction('Layout_getCatalogue', [\Layout::class, 'get_catalogue'], ['is_safe' => ['html']]),
             new TwigFunction('Layout_getHighContrast', [\Layout::class, 'highContrast'], ['is_safe' => ['html']]),
             new TwigFunction('Layout_getHighContrastCss', [\Layout::class, 'highContrastCss'], ['is_safe' => ['html']]),

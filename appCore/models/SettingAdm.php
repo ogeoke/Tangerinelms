@@ -774,7 +774,11 @@ class SettingAdm extends Model
                         break;
                     default:
                             //string or int
-                            echo Form::getTextfield(
+                        if($value_type == 'int'){
+                            $i_param .= ' data-type="int" inputmode="numeric"';
+
+                        }
+                        echo Form::getTextfield(
                                 Lang::t('_' . strtoupper($var_name), 'configuration', [], false, false, $includeDisabledPlugins),
                                 $var_name,
                                 'option[' . $var_name . ']',

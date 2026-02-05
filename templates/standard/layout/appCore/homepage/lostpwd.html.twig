@@ -16,7 +16,9 @@
 	<h6 class="fw-medium mb-4 fs-4">
 		{{ lost_username.istruction }}
 	</h6>
-	{{ lost_username.form|raw }}
+	<div autocomplete="off">
+		{{ lost_username.form|raw }}
+	</div>
 
 	<h3 class="primary-color mb-2 mt-5">
 		{{ lost_pwd.title }}
@@ -25,7 +27,9 @@
 	<h6 class="fw-medium mb-4 fs-4">
 		{{ lost_pwd.istruction }}
 	</h6>
-	{{ lost_pwd.form|raw }}
+	<div autocomplete="off">
+		{{ lost_pwd.form|raw }}
+	</div>
 
 	<div class="auth-page__footer-links mw-100">
 		<div class="login__footer">

@@ -301,6 +301,34 @@ echo getTitleArea('User Management'); ?>
   ?>
 </div>
 <script type="text/javascript">
+  //wrap an existing UserManagement event without breaking Forma behaviour
+  function wrapUMHandler(name, extraFn) {
+    var original = UserManagement && UserManagement[name];
+    UserManagement[name] = function () {
+      if (typeof original === "function") {
+        original.apply(this, arguments);
+      }
+      if (typeof extraFn === "function") {
+        extraFn.apply(this, arguments);
+      }
+    };
+  }
+
+  // show skeletons as early as possible
+  document.addEventListener("DOMContentLoaded", function () {
+    showSkeleton("tree-skeleton", "tree");
+    showSkeleton("table-skeleton", "table");
+  });
+
+  // wrap BEFORE init so we don't lose Forma's own logic
+  wrapUMHandler("initEvent", function () {
+    hideSkeleton("tree-skeleton");
+  });
+
+  wrapUMHandler("postRenderEvent", function () {
+    hideSkeleton("table-skeleton");
+  });
+  
   YAHOO.util.Event.onDOMReady(function() {
     YAHOO.util.Event.addListener("usermanagement_filter_selector", "click", function(e) {
       var smp_menu = YAHOO.util.Dom.get("usermanagement_simple_filter_options");
@@ -356,19 +384,4 @@ echo getTitleArea('User Management'); ?>
     specialUsersList: <?php echo json_encode($special_users_array); ?>
   });
 
-  // Show skeleton on page load
-  document.addEventListener('DOMContentLoaded', function() {
-    showSkeleton('tree-skeleton', 'tree');
-    showSkeleton('table-skeleton', 'table');
-  });
-
-  // hide tree skeleton once tree initializes
-  UserManagement.initEvent = function () {
-    hideSkeleton('tree-skeleton');
-  };
-
-  // hide table skeleton once table renders
-  UserManagement.postRenderEvent = function () {
-    hideSkeleton('table-skeleton');
-  };
 </script>

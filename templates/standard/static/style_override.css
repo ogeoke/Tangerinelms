@@ -877,3 +877,9 @@ input:checked + .slider::before {
   border-color: transparent;
   margin: 0;
 }
+
+.theme-primary .jq-icon-info {
+  background-color: var(--color-primary) !important;
+  color: var(--color-white);
+  border-color: var(--color-primary) !important;
+}

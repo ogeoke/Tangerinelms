@@ -96,41 +96,19 @@ p {
   color: var(--color-white);
 }
 
-/* Navigation Tabs Styling */
-.nav-pills .nav-link {
-  color: var(--color-dark);
-  background-color: transparent;
-  border: none;
-  border-bottom: 2px solid var(--color-ui-grey);
-  border-radius: 0;
-  padding: 0.75rem 1rem;
-  font-size: 14px;
-  transition: all 0.3s ease;
-}
-
-.nav-pills .nav-link:hover {
-  color: var(--color-primary);
-  border-bottom-color: var(--color-primary);
-  background-color: transparent;
-}
-
-.nav-pills .nav-link.active {
-  color: var(--color-primary);
-  background-color: transparent;
-  border-bottom-color: var(--color-primary);
-  font-weight: 600;
-}
-
 /* Underline nav tabs style */
 .nav-underline > li > .nav-link {
   background-color: transparent;
   color: var(--color-primary);
-  border-bottom: 3px solid transparent;
-  transition: border-color 0.3s ease;
 }
 
 .nav-underline > li.active {
-  /* border-bottom: 3px solid var(--color-primary); */
+  color: var(--color-primary);
+  border-bottom: 2px solid var(--color-primary);
+}
+
+.nav-underline .nav-link.active {
+  color: var(--color-primary) !important;
 }
 
 .nav-underline > li > .nav-link {
@@ -147,6 +125,14 @@ p {
   background-color: transparent;
   color: var(--color-primary);
   border-bottom-color: var(--color-primary);
+  border-bottom: 1px solid var(--color-primary);
+}
+
+.nav-underline .nav-link.active {
+  background-color: transparent;
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+  border-bottom: 3px solid var(--color-primary);
 }
 
 #global_conf .tab-content .tab-pane h3 {
@@ -263,3 +249,9 @@ p {
 .forma-quick-search-form.filterBar.quick_search_form.navbar.nav {
     background-color: var(--color-primary) !important;
 }
+
+.box-title {
+  border-bottom: 1px solid var(--color-primary)
+}
+
+nav nav

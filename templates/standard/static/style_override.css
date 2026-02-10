@@ -883,3 +883,9 @@ input:checked + .slider::before {
   color: var(--color-white);
   border-color: var(--color-primary) !important;
 }
+
+#user_status_form .form_line_l {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}

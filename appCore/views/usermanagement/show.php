@@ -98,8 +98,6 @@ echo getTitleArea('User Management'); ?>
         ]);
         ?>
       </div>
-    <?php        ?>
-      </div>
     <?php
     /*
      * Add folder dialog

@@ -84,18 +84,18 @@ echo getTitleArea('User Management'); ?>
 
         <?php
 
-            $this->widget('tree', [
-              'id' => 'usertree',
-              'ajaxUrl' => 'ajax.adm_server.php?r=' . $this->link . '/gettreedata&select_node=1',
-              'treeClass' => 'OrgFolderTree',
-              'treeFile' => FormaLms\lib\Get::rel_path('adm') . '/views/usermanagement/orgchartfoldertree.js',
-              'languages' => $languages,
-              'initialSelectedNode' => (int) $selected_orgchart,
-              'rootActions' => $root_node_actions,
-              'show' => 'tree',
-              'dragDrop' => true,
-              'rel_action' => $tree_rel_action . $_other_links,
-            ]);
+        $this->widget('tree', [
+          'id' => 'usertree',
+          'ajaxUrl' => 'ajax.adm_server.php?r=' . $this->link . '/gettreedata&select_node=1',
+          'treeClass' => 'OrgFolderTree',
+          'treeFile' => FormaLms\lib\Get::rel_path('adm') . '/views/usermanagement/orgchartfoldertree.js',
+          'languages' => $languages,
+          'initialSelectedNode' => (int) $selected_orgchart,
+          'rootActions' => $root_node_actions,
+          'show' => 'tree',
+          'dragDrop' => true,
+          'rel_action' => $tree_rel_action . $_other_links,
+        ]);
         ?>
       </div>
     <?php        ?>

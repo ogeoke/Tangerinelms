@@ -260,6 +260,122 @@ function hideLoadingModal() {
   }
 }
 
+// Skeleton loading functions
+// function showSkeleton(elementId, skeletonType = 'default') {
+//   const container = document.getElementById(elementId);
+//   if (!container) return;
+
+//   // Check if skeleton already exists
+//   if (container.querySelector('.skeleton-wrap')) return;
+
+//   const skeletonHtml = generateSkeletonHTML(skeletonType);
+//   const skeletonElement = document.createElement('div');
+//   skeletonElement.className = 'skeleton-wrap';
+//   skeletonElement.innerHTML = skeletonHtml;
+
+//   container.appendChild(skeletonElement);
+// }
+
+// function hideSkeleton(elementId) {
+//   const container = document.getElementById(elementId);
+//   if (!container) return;
+
+//   const skeletonWrap = container.querySelector('.skeleton-wrap');
+//   if (skeletonWrap) {
+//     skeletonWrap.remove();
+//   }
+// }
+
+// function generateSkeletonHTML(skeletonType = 'default') {
+//   const skeletonTemplates = {
+//     'default': `
+//       <div class="skeleton skeleton-title"></div>
+//       <div class="skeleton skeleton-text"></div>
+//       <div class="skeleton skeleton-text"></div>
+//     `,
+//     'tree': `
+//       <div class="skeleton skeleton-title"></div>
+//       <div class="skeleton skeleton-text"></div>
+//       <div class="skeleton skeleton-text"></div>
+//       <div class="skeleton skeleton-text"></div>
+//     `,
+//     'table': `
+//       <div class="skeleton skeleton-title"></div>
+//       <div class="skeleton skeleton-card"></div>
+//     `,
+//     'card': `
+//       <div class="skeleton skeleton-card"></div>
+//     `,
+//     'text': `
+//       <div class="skeleton skeleton-text"></div>
+//       <div class="skeleton skeleton-text"></div>
+//       <div class="skeleton skeleton-text"></div>
+//     `
+//   };
+
+//   return skeletonTemplates[skeletonType] || skeletonTemplates['default'];
+// }
+
+// ===== Skeleton loading =====
+(function (window) {
+
+  function showSkeleton(elementId, skeletonType = 'default') {
+    const container = document.getElementById(elementId);
+    if (!container) return;
+
+    if (container.querySelector('.skeleton-wrap')) return;
+
+    const skeletonWrap = document.createElement('div');
+    skeletonWrap.className = 'skeleton-wrap';
+    skeletonWrap.innerHTML = generateSkeletonHTML(skeletonType);
+
+    container.appendChild(skeletonWrap);
+  }
+
+  function hideSkeleton(elementId) {
+    const container = document.getElementById(elementId);
+    if (!container) return;
+
+    container.remove();
+  }
+
+  function generateSkeletonHTML(type) {
+    const templates = {
+      default: `
+        <div class="skeleton skeleton-title"></div>
+        <div class="skeleton skeleton-text"></div>
+        <div class="skeleton skeleton-text"></div>
+      `,
+      tree: `
+        <div class="skeleton skeleton-title"></div>
+        <div class="skeleton skeleton-text"></div>
+        <div class="skeleton skeleton-text"></div>
+        <div class="skeleton skeleton-text"></div>
+      `,
+      table: `
+        <div class="skeleton skeleton-title"></div>
+        <div class="skeleton skeleton-card"></div>
+      `,
+      card: `
+        <div class="skeleton skeleton-card"></div>
+      `,
+      text: `
+        <div class="skeleton skeleton-text"></div>
+        <div class="skeleton skeleton-text"></div>
+        <div class="skeleton skeleton-text"></div>
+      `
+    };
+
+    return templates[type] || templates.default;
+  }
+
+  // Expose globally
+  window.showSkeleton = showSkeleton;
+  window.hideSkeleton = hideSkeleton;
+
+})(window);
+
+
 $(document).ready(function () {
   // Function to allow only integers (whole numbers)
   $(".number").on("keypress paste", function (event) {

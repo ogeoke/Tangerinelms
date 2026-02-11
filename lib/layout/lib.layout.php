@@ -1035,4 +1035,12 @@ class Layout
         }
     }
 
+    public static function getTabClass()
+    {
+        $clientName = self::getClientName();
+        $instance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
+
+        return $clientName === '1gov' || $instance === '1gov' ? 'nav nav-underline' : 'nav nav-pills';
+    }
+
 }

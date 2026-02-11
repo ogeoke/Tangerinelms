@@ -198,12 +198,12 @@
   .c-green{
   	color: #6AC977;
   }
-  .bg-theme{
+  .bg-green{
   	background-color: #6AC977;
   	color: #ffffff;
   	border-radius: 15px;
   }
-  .bg-theme-br{
+  .bg-green-br{
   	border-color: #6ac977;
   	color: #ffffff;
   	background-color: transparent;

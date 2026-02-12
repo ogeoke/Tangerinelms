@@ -986,3 +986,10 @@ input:checked + .slider::before {
 .theme-primary tr.ygtvrow:hover td{
   background-color: var(--color-primary-light) !important;
 }
+
+.theme-primary .icon-Notifications:hover,
+.theme-primary .icon-User:hover,
+.theme-primary .icon-Expand-arrows:hover,
+.theme-primary .icon-Home:hover {
+  color: var(--color-primary) !important;
+}

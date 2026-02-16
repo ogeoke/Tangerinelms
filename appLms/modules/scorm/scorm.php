@@ -813,7 +813,7 @@ function export_scorm()
 
     } catch (Throwable $e) {
         logError('[SCORM EXPORT ERROR] ' . $e->getMessage() . ' | ' . $e->getFile() . ':' . $e->getLine());
-
+        Notification::error('[SCORM EXPORT ERROR] ' . $e->getMessage());
         Util::jump_to($back_url);
     }
 }

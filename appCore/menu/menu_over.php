@@ -492,14 +492,14 @@ function getAdminProfile()
 
   $lmsHomeUrl = '
       <li class="btn-group nav-item d-lg-inline-flex">
-				<a href="' . $homeUrl . '" class="waves-effect waves-light nav-link full-screen" title="Back to LMS" ' . $target . '>
+				<a href="' . $homeUrl . '" class="waves-effect waves-light bg-theme nav-link full-screen" title="Back to LMS" ' . $target . '>
 					<i class="icon-Home"><span class="path1"></span><span class="path2"></span></i>
 			    </a>
 			</li>';
 
   return <<<HTML
           $lmsHomeUrl<li class="dropdown user user-menu">
-          <a href="#" class="waves-effect waves-light dropdown-toggle" data-bs-toggle="dropdown" title="">
+          <a href="#" class="waves-effect waves-light bg-theme dropdown-toggle" data-bs-toggle="dropdown" title="">
                 <i class="icon-User"><span class="path1"></span><span class="path2"></span></i>
           </a>
           <ul class="dropdown-menu animated flipInX">

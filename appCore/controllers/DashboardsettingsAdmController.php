@@ -113,7 +113,6 @@ class DashboardsettingsAdmController extends AdmController
             'dashboard' => $dashboard,
             'dashboardId' => $dashboardId,
         ];
-        logDebugData("Hello");
 
         //render view
         $this->render('edit', $data);

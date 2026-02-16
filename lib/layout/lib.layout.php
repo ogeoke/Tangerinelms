@@ -977,7 +977,7 @@ class Layout
 
     return <<<HTML
       <li class="dropdown notifications-menu">
-        <a href="#" class="waves-effect waves-light dropdown-toggle position-relative" data-bs-toggle="dropdown" title="Notifications">
+        <a href="#" class="waves-effect waves-light bg-theme dropdown-toggle position-relative" data-bs-toggle="dropdown" title="Notifications">
           {$notifyBadge}
           <i class="icon-Notifications"><span class="path1"></span><span class="path2"></span></i>
         </a>

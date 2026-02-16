@@ -203,7 +203,11 @@ function insitem()
     $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
 
     $idCourse = $session->get('idCourse');
-    $back_url = htmlspecialchars(urldecode($_POST['back_url']), ENT_QUOTES, 'UTF-8');
+    $back_url = html_entity_decode(
+        urldecode($_POST['back_url']),
+        ENT_QUOTES,
+        'UTF-8'
+    );
 
     // Check if it's an AJAX request
     $isAjax = (isset($_GET['ajax']) && $_GET['ajax'] == '1')
@@ -455,7 +459,11 @@ function updateitem(){
     $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
 
     $idCourse = $session->get('idCourse');
-    $back_url = urldecode($_POST['back_url']);
+    $back_url = html_entity_decode(
+        urldecode($_POST['back_url']),
+        ENT_QUOTES,
+        'UTF-8'
+    );
     $idscorm_package = sanitizeInt($_POST['idscorm_package']);
 
     // there is a file?
@@ -747,44 +755,50 @@ function modscorm($object_item)
 
 }
 
-function export_scorm() {
-    $id = FormaLms\lib\Get::req('id', DOTY_INT, false);
-    $back_url = 'index.php?r=lms/lomanager/completeAction&amp;edit_result=0';
-    $path = str_replace('\\', '/', '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathscorm'));
-    $scorm_path = '';
-    $scorm_title = '';
+function export_scorm()
+{
+    try {
 
-    if (empty($id)) {
-        Util::jump_to($back_url);
-    }
+        $id = FormaLms\lib\Get::req('id', DOTY_INT, false);
+        $back_url = 'index.php?r=lms/lomanager/completeAction&amp;edit_result=0';
+        $path = str_replace('\\', '/', '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathscorm'));
 
-    $query = "SELECT sp.path, so.title FROM %lms_scorm_organizations so INNER JOIN %lms_scorm_package sp ON so.idscorm_package = sp.idscorm_package WHERE so.idscorm_organization = " . (int)$id;
-    $res = sql_query($query);
-    if ($res) {
+        if (empty($id)) {
+            throw new Exception('Missing SCORM organization ID');
+        }
+
+        $query = "SELECT sp.path, so.title FROM %lms_scorm_organizations so INNER JOIN %lms_scorm_package sp ON so.idscorm_package = sp.idscorm_package WHERE so.idscorm_organization = " . (int)$id;
+        $res = sql_query($query);
+        if (!$res) {
+            throw new Exception('Database query failed');
+        }
+
         $row = sql_fetch_assoc($res);
+        if (!$row || empty($row['path'])) {
+            throw new Exception('SCORM path not found');
+        }
+
         $scorm_path = $row['path'];
         $scorm_title = $row['title'];
-    }
 
-    if (empty($scorm_path)) {
-        Util::jump_to($back_url);
-    }
+        $folderToZip = _files_ . $path . $scorm_path;
+        if (!is_dir($folderToZip)) {
+            throw new Exception('SCORM folder does not exist: ' . $folderToZip);
+        }
 
-    $folderToZip = _files_ . $path . $scorm_path;
-    $zipFilePath = _files_ . $path . sanitize_filename($scorm_title) . '.zip';
+        $zipFilePath = _files_ . $path . sanitize_filename($scorm_title) . '.zip';
 
-    if (file_exists($zipFilePath)) {
-       unlink($zipFilePath);
-    }
+        if (file_exists($zipFilePath) && !unlink($zipFilePath)) {
+            throw new Exception('Failed to remove existing zip file');
+        }
 
-    $archive = new PclZip($zipFilePath);
-    $result = $archive->create($folderToZip, PCLZIP_OPT_REMOVE_PATH, $folderToZip);
+        $archive = new PclZip($zipFilePath);
+        $result = $archive->create($folderToZip, PCLZIP_OPT_REMOVE_PATH, $folderToZip);
 
-    if ($result == 0) {
-        Util::jump_to($back_url);
-    }
+        if ($result == 0) {
+            throw new Exception('Zip creation failed: ' . $archive->errorInfo(true));
+        }
 
-    if (file_exists($zipFilePath)) {
         header('Content-Description: File Transfer');
         header('Content-Type: application/zip');
         header('Content-Disposition: attachment; filename="' . basename($zipFilePath) . '"');
@@ -796,7 +810,10 @@ function export_scorm() {
 
         unlink($zipFilePath);
         exit;
-    } else {
+
+    } catch (Throwable $e) {
+        logError('[SCORM EXPORT ERROR] ' . $e->getMessage() . ' | ' . $e->getFile() . ':' . $e->getLine());
+
         Util::jump_to($back_url);
     }
 }

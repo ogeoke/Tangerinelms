@@ -250,7 +250,8 @@ function insitem()
 
     // Define the path and file saving mechanism
     $path = str_replace('\\', '/', '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathscorm'));
-    $savefile = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '_' . rand(0, 100) . '_' . time() . '_' . $_FILES['attach']['name'];
+    $safeName = sanitize_filename($_FILES['attach']['name']);
+    $savefile = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '_' . rand(0, 100) . '_' . time() . '_' . $safeName;
 
     $isScorm = true;
 
@@ -483,7 +484,8 @@ function updateitem(){
 
     $path = str_replace('\\', '/', '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathscorm'));
 
-    $savefile = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '_' . rand(0, 100) . '_' . time() . '_' . $_FILES['attach']['name'];
+    $safeName = sanitize_filename($_FILES['attach']['name']);
+    $savefile = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '_' . rand(0, 100) . '_' . time() . '_' . $safeName;
     if (!file_exists(_files_ . $path . $savefile)) {
         sl_open_fileoperations();
         if (!sl_upload($_FILES['attach']['tmp_name'], $path . $savefile)) {
@@ -659,6 +661,7 @@ function updateitem(){
     Util::jump_to('' . $back_url . '&id_lo=' . $idscorm_package . '&edit_result=0');
 
 }
+
 function moditem($object_item)
 {
     checkPerm('view', false, 'storage');
@@ -778,7 +781,7 @@ function export_scorm()
             throw new Exception('SCORM path not found');
         }
 
-        $scorm_path = $row['path'];
+        $scorm_path  = preg_replace('/\s+/', ' ', trim($row['path']));
         $scorm_title = $row['title'];
 
         $folderToZip = _files_ . $path . $scorm_path;
@@ -788,23 +791,24 @@ function export_scorm()
 
         $zipFilePath = _files_ . $path . sanitize_filename($scorm_title) . '.zip';
 
-        if (file_exists($zipFilePath) && !unlink($zipFilePath)) {
-            throw new Exception('Failed to remove existing zip file');
+        if (file_exists($zipFilePath)) {
+            header('Content-Type: application/zip');
+            header('Content-Disposition: attachment; filename="' . basename($zipFilePath) . '"');
+            header('Content-Length: ' . filesize($zipFilePath));
+            readfile($zipFilePath);
+            unlink($zipFilePath);
+            exit;
         }
 
         $archive = new PclZip($zipFilePath);
-        $result = $archive->create($folderToZip, PCLZIP_OPT_REMOVE_PATH, $folderToZip);
+        $result = $archive->create([$folderToZip], PCLZIP_OPT_REMOVE_PATH, $folderToZip);
 
         if ($result == 0) {
             throw new Exception('Zip creation failed: ' . $archive->errorInfo(true));
         }
 
-        header('Content-Description: File Transfer');
         header('Content-Type: application/zip');
         header('Content-Disposition: attachment; filename="' . basename($zipFilePath) . '"');
-        header('Expires: 0');
-        header('Cache-Control: must-revalidate');
-        header('Pragma: public');
         header('Content-Length: ' . filesize($zipFilePath));
         readfile($zipFilePath);
 
@@ -812,7 +816,16 @@ function export_scorm()
         exit;
 
     } catch (Throwable $e) {
+        $debugContext = [
+            'scorm_path'   => $scorm_path   ?? null,
+            'scorm_title'  => $scorm_title  ?? null,
+            'folderToZip'  => $folderToZip  ?? null,
+            'zipFilePath'  => $zipFilePath  ?? null,
+        ];
+
+        logError('[SCORM EXPORT DEBUG] ' . json_encode($debugContext));
         logError('[SCORM EXPORT ERROR] ' . $e->getMessage() . ' | ' . $e->getFile() . ':' . $e->getLine());
+
         Notification::error('[SCORM EXPORT ERROR] ' . $e->getMessage());
         Util::jump_to($back_url);
     }

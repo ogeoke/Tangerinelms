@@ -816,16 +816,7 @@ function export_scorm()
         exit;
 
     } catch (Throwable $e) {
-        $debugContext = [
-            'scorm_path'   => $scorm_path   ?? null,
-            'scorm_title'  => $scorm_title  ?? null,
-            'folderToZip'  => $folderToZip  ?? null,
-            'zipFilePath'  => $zipFilePath  ?? null,
-        ];
-
-        logError('[SCORM EXPORT DEBUG] ' . json_encode($debugContext));
         logError('[SCORM EXPORT ERROR] ' . $e->getMessage() . ' | ' . $e->getFile() . ':' . $e->getLine());
-
         Notification::error('[SCORM EXPORT ERROR] ' . $e->getMessage());
         Util::jump_to($back_url);
     }

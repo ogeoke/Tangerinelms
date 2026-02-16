@@ -1392,4 +1392,46 @@ class HomepageAdmController extends AdmController
         }
     }
 
+    public function lmscleanup()
+    {
+        require_once _base_ . '/lib/lib.cleanuphelper.php';
+
+        if (!isSpecialUser()) {
+            http_response_code(403);
+            exit('Forbidden');
+        }
+
+        $secret = \EnvUtil::getEnv('CLEANUP_SECRET');
+        $ts = isset($_GET['ts']) ? (int)$_GET['ts'] : 0;
+        $sig = $_GET['sig'] ?? '';
+        $retain = $_GET['retain'] ?? '';
+
+        if (!$secret || !$ts || !$sig) {
+            http_response_code(403);
+            logDebugData([$secret,$ts, $sig]);
+            exit("Missing token");
+        }
+
+        if ($ts < time()) {
+            http_response_code(403);
+            exit('Token expired');
+        }
+
+        $data = "cleanup|$ts";
+        $expected = hash_hmac('sha256', $data, $secret);
+
+        if (!hash_equals($expected, $sig)) {
+            http_response_code(403);
+            exit('Invalid signature');
+        }
+
+        $ids = array_filter(
+            array_map('intval', explode(',', $retain))
+        );
+
+        CleanupHelper::run($ids);
+
+        logDebugData('cleanup complete', '', true);
+    }
+
 }

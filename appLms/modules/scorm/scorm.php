@@ -778,7 +778,7 @@ function export_scorm()
             throw new Exception('SCORM path not found');
         }
 
-        $scorm_path = $row['path'];
+        $scorm_path  = preg_replace('/\s+/', ' ', trim($row['path']));
         $scorm_title = $row['title'];
 
         $folderToZip = _files_ . $path . $scorm_path;
@@ -788,8 +788,13 @@ function export_scorm()
 
         $zipFilePath = _files_ . $path . sanitize_filename($scorm_title) . '.zip';
 
-        if (file_exists($zipFilePath) && !unlink($zipFilePath)) {
-            throw new Exception('Failed to remove existing zip file');
+        if (file_exists($zipFilePath)) {
+            header('Content-Type: application/zip');
+            header('Content-Disposition: attachment; filename="' . basename($zipFilePath) . '"');
+            header('Content-Length: ' . filesize($zipFilePath));
+            readfile($zipFilePath);
+            unlink($zipFilePath);
+            exit;
         }
 
         $archive = new PclZip($zipFilePath);
@@ -799,12 +804,8 @@ function export_scorm()
             throw new Exception('Zip creation failed: ' . $archive->errorInfo(true));
         }
 
-        header('Content-Description: File Transfer');
         header('Content-Type: application/zip');
         header('Content-Disposition: attachment; filename="' . basename($zipFilePath) . '"');
-        header('Expires: 0');
-        header('Cache-Control: must-revalidate');
-        header('Pragma: public');
         header('Content-Length: ' . filesize($zipFilePath));
         readfile($zipFilePath);
 

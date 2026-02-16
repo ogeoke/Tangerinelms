@@ -131,12 +131,12 @@ class Util
         }
     }
 
-    public static function jump_to($relative_url, $anchor = "", $folder = false, $absolute_url=false)
+    public static function jump_to($relative_url, $anchor = "", $folder = false, $absolute_url = false)
     {
         $relative_url = trim(str_replace("&amp;", "&", $relative_url));
 
-         $url =$relative_url;
-        if(!$absolute_url){
+        $url = $relative_url;
+        if (!$absolute_url) {
             $url = FormaLms\lib\Get::abs_path($folder) . $relative_url . $anchor;
         }
         header("Location: $url");
@@ -2522,14 +2522,14 @@ function isMysql()
     return $db_driver === 'mysqli';
 }
 
-function fsMethod(){
+function fsMethod()
+{
     $fsmethod = \FormaLms\lib\Get::cfg("fsmethod");
-    if($fsmethod === 'fs'){
+    if ($fsmethod === 'fs') {
         return true;
     }
     return false;
 }
-
 
 
 /**
@@ -2772,27 +2772,35 @@ function sanitize_filename_old($filename)
     return preg_replace("/[^A-Za-z0-9_\-\.]/", "", $filename);
 }
 
-function sanitize_filename($filename)
+function sanitize_filename(string $filename): string
 {
-    // Replace spaces and slashes with underscores
-    $filename = str_replace([" ", "/", "\\"], "_", $filename);
+    // Strip any path info (defense-in-depth)
+    $filename = basename($filename);
 
-    // Split filename and extension
-    $path_parts = pathinfo($filename);
-    $filename_without_extension = $path_parts["filename"];
-    $extension = isset($path_parts["extension"])
-        ? "." . $path_parts["extension"]
-        : "";
+    // Separate name and extension
+    $name = pathinfo($filename, PATHINFO_FILENAME);
+    $ext = pathinfo($filename, PATHINFO_EXTENSION);
 
-    // Remove any invalid characters except the period for the extension
-    $filename_without_extension = preg_replace(
-        "/[^A-Za-z0-9_\-]/",
-        "",
-        $filename_without_extension
-    );
+    // Normalize whitespace and separators
+    $name = preg_replace('/[\s\/\\\\]+/', '_', $name);
 
-    // Combine sanitized filename with extension
-    return $filename_without_extension . $extension;
+    // Remove everything unsafe (no commas, quotes, unicode weirdness)
+    $name = preg_replace('/[^A-Za-z0-9_-]/', '', $name);
+
+    // Collapse multiple underscores
+    $name = preg_replace('/_+/', '_', $name);
+
+    // Trim junk
+    $name = trim($name, '_-');
+
+    // Absolute fallback
+    if ($name === '') {
+        $name = 'file';
+    }
+
+    return $ext !== ''
+        ? $name . '.' . strtolower($ext)
+        : $name;
 }
 
 function isApiRequest()

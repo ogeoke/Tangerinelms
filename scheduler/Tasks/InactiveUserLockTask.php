@@ -31,15 +31,23 @@ class InactiveUserLockTask extends AbstractTask
                 ];
             }
 
-            // === DETERMINE CUTOFF ===
-            $cutoff = date('Y-m-d H:i:s', strtotime("-{$inactiveDays} days", strtotime($now)));
+            // === CUTOFF DATE ===
+            $cutoff = date(
+                'Y-m-d H:i:s',
+                strtotime("-{$inactiveDays} days")
+            );
 
-            // === FETCH USERS ===
+            /**
+             * LOGIC:
+             * - Use lastenter if available
+             * - Otherwise use register_date
+             * - Never lock users who registered recently
+             */
             $sql = "
-                SELECT idst, userid, email,firstname, lastenter
+                SELECT idst, userid, email, firstname
                 FROM core_user
                 WHERE valid = 1
-                  AND (lastenter IS NULL OR lastenter < '$cutoff')
+                  AND COALESCE(lastenter, register_date) < '$cutoff'
             ";
 
             $result = sql_query($sql);
@@ -47,7 +55,6 @@ class InactiveUserLockTask extends AbstractTask
             while ($row = sql_fetch_assoc($result)) {
                 $lockedIds[] = (int)$row['idst'];
 
-                // Email details
                 $email = trim($row['email']);
                 $firstname = trim($row['firstname']);
                 $params = ['use_recipient_aclname' => true];
@@ -57,7 +64,6 @@ class InactiveUserLockTask extends AbstractTask
                     <p>Hello <b>{$firstname}</b>,</p>
                     <p>Your LMS account has been locked after <b>{$inactiveDays}</b> days of inactivity.</p>
                     <p>Please contact your LMS administrator to reactivate your account.</p>
-                    <p>Thank you!</p>
                     <p>Best Regards,</p>
                 ";
 
@@ -66,7 +72,7 @@ class InactiveUserLockTask extends AbstractTask
                 }
             }
             // === LOCK USERS ===
-            if (!empty($lockedIds)) {
+            if ($lockedIds) {
                 $ids = implode(',', $lockedIds);
                 sql_query("
                     UPDATE core_user
@@ -75,7 +81,6 @@ class InactiveUserLockTask extends AbstractTask
                 ");
             }
 
-            // === LOG AND RETURN ===
             $this->lastRunTimestamp = time();
             $this->logLastRunTimestamp();
 

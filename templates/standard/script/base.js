@@ -1,217 +1,221 @@
 "use strict";
 
 function showAlertBox(text, parentdiv = "") {
-  var alertdiv = document.body;
-  if (parentdiv !== "") {
-    alertdiv = document.getElementById(parentdiv);
-  }
+    var alertdiv = document.body;
+    if (parentdiv !== "") {
+        alertdiv = document.getElementById(parentdiv);
+    }
 
-  if (alertdiv) {
-    window.scrollTo(0, 0);
-    // Create the feedback container
-    var feedbackContainer = document.createElement("div");
-    feedbackContainer.id = "container-feedback";
-    feedbackContainer.className = "container-feedback";
-    feedbackContainer.innerHTML =
-      '<span class="ico-sprite fd_info"><span>Details</span></span>' + text;
+    if (alertdiv) {
+        window.scrollTo(0, 0);
+        // Create the feedback container
+        var feedbackContainer = document.createElement("div");
+        feedbackContainer.id = "container-feedback";
+        feedbackContainer.className = "container-feedback";
+        feedbackContainer.innerHTML =
+            '<span class="ico-sprite fd_info"><span>Details</span></span>' + text;
 
-    // Append the feedback container to the alertdiv
-    alertdiv.appendChild(feedbackContainer);
+        // Append the feedback container to the alertdiv
+        alertdiv.appendChild(feedbackContainer);
 
-    // Add onclick event to container-feedback after creation
-    feedbackContainer.addEventListener("click", function () {
-      this.style.transition = "opacity 0.5s";
-      this.style.opacity = 0;
-      setTimeout(() => {
-        this.remove();
-      }, 500);
-    });
-  }
+        // Add onclick event to container-feedback after creation
+        feedbackContainer.addEventListener("click", function () {
+            this.style.transition = "opacity 0.5s";
+            this.style.opacity = 0;
+            setTimeout(() => {
+                this.remove();
+            }, 500);
+        });
+    }
 }
 
 function showUserPanelCareerStats() {
-  const userPanelCareerStats = document.getElementById(
-    "user-panel__career-statlist"
-  );
-  const caretIcon = document.getElementById("caret-icon");
+    const userPanelCareerStats = document.getElementById(
+        "user-panel__career-statlist"
+    );
+    const caretIcon = document.getElementById("caret-icon");
 
-  if (userPanelCareerStats.hasAttribute("hidden")) {
-    userPanelCareerStats.removeAttribute("hidden");
-    caretIcon.classList.remove("fa-caret-right");
-    caretIcon.classList.add("fa-caret-down");
-  } else {
-    userPanelCareerStats.setAttribute("hidden", true);
-    caretIcon.classList.remove("fa-caret-down");
-    caretIcon.classList.add("fa-caret-right");
-  }
+    if (userPanelCareerStats.hasAttribute("hidden")) {
+        userPanelCareerStats.removeAttribute("hidden");
+        caretIcon.classList.remove("fa-caret-right");
+        caretIcon.classList.add("fa-caret-down");
+    } else {
+        userPanelCareerStats.setAttribute("hidden", true);
+        caretIcon.classList.remove("fa-caret-down");
+        caretIcon.classList.add("fa-caret-right");
+    }
 }
 
 function setDialogLoadingMsg(dlg) {
-  var i,
-    el = document.createElement("DIV"),
-    butts = dlg.getButtons();
-  el.innerHTML =
-    '<div id="dialog_loading_msg_' +
-    dlg.id +
-    '" class="dialog_loading_msg">' +
-    "<span>Loading...</span></div>";
-  dlg.footer.appendChild(el);
-  for (i = 0; i < butts.length; i++) butts[i].set("disabled", true);
+    var i,
+        el = document.createElement("DIV"),
+        butts = dlg.getButtons();
+    el.innerHTML =
+        '<div id="dialog_loading_msg_' +
+        dlg.id +
+        '" class="dialog_loading_msg">' +
+        "<span>Loading...</span></div>";
+    dlg.footer.appendChild(el);
+    for (i = 0; i < butts.length; i++) butts[i].set("disabled", true);
 }
 
 function unsetDialogLoadingMsg(dlg) {
-  var i,
-    el = YAHOO.util.Dom.get("dialog_loading_msg_" + dlg.id),
-    butts = dlg.getButtons();
-  if (el) el.parentNode.removeChild(el);
-  if (butts) for (i = 0; i < butts.length; i++) butts[i].set("disabled", false);
+    var i,
+        el = YAHOO.util.Dom.get("dialog_loading_msg_" + dlg.id),
+        butts = dlg.getButtons();
+    if (el) el.parentNode.removeChild(el);
+    if (butts) for (i = 0; i < butts.length; i++) butts[i].set("disabled", false);
 }
 
 //  Footer News animation
 document.addEventListener("DOMContentLoaded", () => {
-  const loginFooter = document.getElementById("login_footer");
-  if (loginFooter) {
-    const externalPages = loginFooter.dataset.externalPages ?? null;
-    if (externalPages) {
-      try {
-        const newsFeed = JSON.parse(externalPages);
-        const newsDom = document.getElementById("login_news-item");
-        let currentNewsIndex = 0;
-        let iteration = 0;
+    const loginFooter = document.getElementById("login_footer");
+    if (loginFooter) {
+        const externalPages = loginFooter.dataset.externalPages ?? null;
+        if (externalPages) {
+            try {
+                const newsFeed = JSON.parse(externalPages);
+                const newsDom = document.getElementById("login_news-item");
+                let currentNewsIndex = 0;
+                let iteration = 0;
 
-        const showNextNews = async () => {
-          return new Promise((resolve) => {
-            newsDom.setAttribute("class", "flip-in");
-            newsDom.innerHTML = `
+                const showNextNews = async () => {
+                    return new Promise((resolve) => {
+                        newsDom.setAttribute("class", "flip-in");
+                        newsDom.innerHTML = `
                 ${newsFeed[currentNewsIndex].title}...<a style="color: var(--color-primary)" href="${newsFeed[currentNewsIndex].link}">Read more</a>
               `;
 
-            let timeoutms = 7000;
-            setTimeout(() => {
-              newsDom.setAttribute("class", "flip-out");
-              resolve();
-            }, timeoutms);
-          });
-        };
+                        let timeoutms = 7000;
+                        setTimeout(() => {
+                            newsDom.setAttribute("class", "flip-out");
+                            resolve();
+                        }, timeoutms);
+                    });
+                };
 
-        const runNewsLoop = async () => {
-          while (true) {
-            if (currentNewsIndex === newsFeed.length) currentNewsIndex = 0;
+                const runNewsLoop = async () => {
+                    while (true) {
+                        if (currentNewsIndex === newsFeed.length) currentNewsIndex = 0;
 
-            await showNextNews();
-            await new Promise((resolve) => setTimeout(resolve, 2000));
+                        await showNextNews();
+                        await new Promise((resolve) => setTimeout(resolve, 2000));
 
-            currentNewsIndex++;
-            iteration++;
-          }
-        };
+                        currentNewsIndex++;
+                        iteration++;
+                    }
+                };
 
-        runNewsLoop();
-      } catch (error) {
-        //console.error("Error parsing JSON:", error);
-      }
+                runNewsLoop();
+            } catch (error) {
+                //console.error("Error parsing JSON:", error);
+            }
+        }
     }
-  }
 
-  const inputs = document.querySelectorAll('.otp-input');
-  const totalInputs = inputs.length;
-  if (inputs.length>0){
-    inputs.forEach((input, idx) => {
-      // Allow only digits
-      input.addEventListener('input', () => {
-        input.value = input.value.replace(/\D/g, '');
-        if (input.value.length === 1 && idx < totalInputs - 1) {
-          inputs[idx + 1].focus();
-        }
-      });
+    const inputs = document.querySelectorAll('.otp-input');
+    const totalInputs = inputs.length;
+    if (inputs.length > 0) {
+        inputs.forEach((input, idx) => {
+            // Allow only digits
+            input.addEventListener('input', () => {
+                input.value = input.value.replace(/\D/g, '');
+                if (input.value.length === 1 && idx < totalInputs - 1) {
+                    inputs[idx + 1].focus();
+                }
+            });
 
-      // Backspace navigation
-      input.addEventListener('keydown', (e) => {
-        if (e.key === "Backspace" && !input.value && idx > 0) {
-          inputs[idx - 1].focus();
-        }
+            // Backspace navigation
+            input.addEventListener('keydown', (e) => {
+                if (e.key === "Backspace" && !input.value && idx > 0) {
+                    inputs[idx - 1].focus();
+                }
 
-        // Submit on Enter at last input
-        if (e.key === "Enter" && idx === totalInputs - 1) {
-          e.preventDefault();
-          document.querySelector('form').submit();
-        }
-      });
+                // Submit on Enter at last input
+                if (e.key === "Enter" && idx === totalInputs - 1) {
+                    e.preventDefault();
+                    document.querySelector('form').submit();
+                }
+            });
 
-      // Manual paste handling
-      input.addEventListener('paste', (e) => {
-        e.preventDefault();
-        let pasted = e.clipboardData.getData('text').replace(/\D/g, '');
-        for (let i = 0; i < totalInputs; i++) {
-          inputs[i].value = pasted[i] || '';
-        }
-        const nextEmpty = [...inputs].find(input => input.value === '');
-        (nextEmpty || inputs[totalInputs - 1]).focus();
-      });
-    });
+            // Manual paste handling
+            input.addEventListener('paste', (e) => {
+                e.preventDefault();
+                let pasted = e.clipboardData.getData('text').replace(/\D/g, '');
+                for (let i = 0; i < totalInputs; i++) {
+                    inputs[i].value = pasted[i] || '';
+                }
+                const nextEmpty = [...inputs].find(input => input.value === '');
+                (nextEmpty || inputs[totalInputs - 1]).focus();
+            });
+        });
 
-    // Autofill/extension fix: Detect multi-digit value in first input
-    window.addEventListener('DOMContentLoaded', () => {
-      inputs[0].focus();
+        // Autofill/extension fix: Detect multi-digit value in first input
+        window.addEventListener('DOMContentLoaded', () => {
+            inputs[0].focus();
 
-      const observer = new MutationObserver(() => {
-        const value = inputs[0].value;
-        if (value.length > 1) {
-          const digits = value.replace(/\D/g, '');
-          for (let i = 0; i < totalInputs; i++) {
-            inputs[i].value = digits[i] || '';
-          }
-          const nextEmpty = [...inputs].find(input => input.value === '');
-          (nextEmpty || inputs[totalInputs - 1]).focus();
-        }
-      });
+            const observer = new MutationObserver(() => {
+                const value = inputs[0].value;
+                if (value.length > 1) {
+                    const digits = value.replace(/\D/g, '');
+                    for (let i = 0; i < totalInputs; i++) {
+                        inputs[i].value = digits[i] || '';
+                    }
+                    const nextEmpty = [...inputs].find(input => input.value === '');
+                    (nextEmpty || inputs[totalInputs - 1]).focus();
+                }
+            });
 
-      observer.observe(inputs[0], { attributes: true, childList: true, subtree: true });
+            observer.observe(inputs[0], {attributes: true, childList: true, subtree: true});
 
-      // Also check value changes via polling as fallback
-      let lastVal = '';
-      setInterval(() => {
-        const val = inputs[0].value;
-        if (val !== lastVal && val.length > 1) {
-          const digits = val.replace(/\D/g, '');
-          for (let i = 0; i < totalInputs; i++) {
-            inputs[i].value = digits[i] || '';
-          }
-          const nextEmpty = [...inputs].find(input => input.value === '');
-          (nextEmpty || inputs[totalInputs - 1]).focus();
-        }
-        lastVal = val;
-      }, 200); // poll every 200ms
-    });
-  }
+            // Also check value changes via polling as fallback
+            let lastVal = '';
+            setInterval(() => {
+                const val = inputs[0].value;
+                if (val !== lastVal && val.length > 1) {
+                    const digits = val.replace(/\D/g, '');
+                    for (let i = 0; i < totalInputs; i++) {
+                        inputs[i].value = digits[i] || '';
+                    }
+                    const nextEmpty = [...inputs].find(input => input.value === '');
+                    (nextEmpty || inputs[totalInputs - 1]).focus();
+                }
+                lastVal = val;
+            }, 200); // poll every 200ms
+        });
+    }
 
-  const otpValidationFrm = document.getElementById('otp_validation');
-  const otpValidationBtn = document.getElementById('validateotp');
-  if( otpValidationFrm  && otpValidationBtn) {
-    otpValidationFrm.addEventListener("submit", function(event) {
-      otpValidationBtn.value = "Verifying...";
-      otpValidationBtn.disabled = true ;
-    });
-  }
+    const otpValidationFrm = document.getElementById('otp_validation');
+    const otpValidationBtn = document.getElementById('validateotp');
+    if (otpValidationFrm && otpValidationBtn) {
+        otpValidationFrm.addEventListener("submit", function (event) {
+            otpValidationBtn.value = "Verifying...";
+            otpValidationBtn.disabled = true;
+        });
+    }
 });
 
 // scroll to id on auth page
 function scrollToId(id) {
-  document.getElementById(id).scrollIntoView({
-    behavior: "smooth",
-  });
+    document.getElementById(id).scrollIntoView({
+        behavior: "smooth",
+    });
 }
 
-//Loading modal
+window.loadingModalInstance = window.loadingModalInstance || null;
+
 function showLoadingModal(loadingMessage = "Please wait...") {
-  loadingMessage =
-    loadingMessage.trim() !== "" ? loadingMessage : "Please wait...";
-  if (!document.querySelector("#loadingModal")) {
-    const modalHtml = `
+    loadingMessage =
+        loadingMessage.trim() !== "" ? loadingMessage : "Please wait...";
+
+    let modalEl = document.getElementById("loadingModal");
+
+    if (!modalEl) {
+        const modalHtml = `
       <div class="modal center-modal fade loadingmodal" id="loadingModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
         <div class="modal-dialog modal-md">
           <div class="modal-content rounded">
-            <div class="modal-body">
+            <div class="modal-body text-center">
               <div class="lds-spinner">
                 <div></div><div></div>
                 <div></div><div></div>
@@ -226,310 +230,310 @@ function showLoadingModal(loadingMessage = "Please wait...") {
         </div>
       </div>
     `;
-    $(document.body).append(modalHtml);
-  } else {
-    $("#loadingModal").find("#loadingmsg").text(loadingMessage);
-  }
 
-  $("#loadingModal").modal("show");
+        document.body.insertAdjacentHTML("beforeend", modalHtml);
+        modalEl = document.getElementById("loadingModal");
+    } else {
+        modalEl.querySelector("#loadingmsg").textContent = loadingMessage;
+    }
+
+    if (!window.loadingModalInstance) {
+        window.loadingModalInstance = new bootstrap.Modal(modalEl, {
+            backdrop: "static",
+            keyboard: false
+        });
+    }
+
+    window.loadingModalInstance.show();
 }
 
 function hideLoadingModal() {
-  const modal = $('#loadingModal');
-  if (modal.length) {
-    modal.off('hidden.bs.modal');
+    const modalEl = document.getElementById("loadingModal");
+    if (!modalEl || !window.loadingModalInstance) return;
 
-    // Bind new handler
-    modal.on('hidden.bs.modal', function() {
-      $(this).remove();
-      $('.modal-backdrop').remove();
-      $('body').removeClass('modal-open');
-    });
+    modalEl.addEventListener(
+        "hidden.bs.modal",
+        () => {
+            window.loadingModalInstance.dispose();
+            window.loadingModalInstance = null;
+            modalEl.remove();
+        },
+        {once: true}
+    );
 
-    // hide modal
-    modal.modal('hide');
-
-    // Fallback removal
-    setTimeout(() => {
-      if ($('#loadingModal').length) {
-        $('#loadingModal').remove();
-        $('.modal-backdrop').remove();
-        $('body').removeClass('modal-open');
-      }
-    }, 1000);
-  }
+    window.loadingModalInstance.hide();
 }
 
 $(document).ready(function () {
-  // Function to allow only integers (whole numbers)
-  $(".number").on("keypress paste", function (event) {
-    var text =
-      event.type === "keypress"
-        ? String.fromCharCode(event.which)
-        : event.originalEvent.clipboardData.getData("Text");
-    if (!/^\d*$/.test(text)) {
-      event.preventDefault();
-    }
-  });
-
-  $(".score-input").on("keypress paste input", function (event) {
-    let el = $(this);
-    let text;
-    let min = el.attr("data-min") ? parseInt(el.attr("data-min"), 10) : 0;
-    let max = el.attr("data-max") ? parseInt(el.attr("data-max"), 10) : 100;
-
-    if (event.type === "keypress") {
-        text = String.fromCharCode(event.which);
-        if (!/^\d$/.test(text)) {
+    // Function to allow only integers (whole numbers)
+    $(".number").on("keypress paste", function (event) {
+        var text =
+            event.type === "keypress"
+                ? String.fromCharCode(event.which)
+                : event.originalEvent.clipboardData.getData("Text");
+        if (!/^\d*$/.test(text)) {
             event.preventDefault();
+        }
+    });
+
+    $(".score-input").on("keypress paste input", function (event) {
+        let el = $(this);
+        let text;
+        let min = el.attr("data-min") ? parseInt(el.attr("data-min"), 10) : 0;
+        let max = el.attr("data-max") ? parseInt(el.attr("data-max"), 10) : 100;
+
+        if (event.type === "keypress") {
+            text = String.fromCharCode(event.which);
+            if (!/^\d$/.test(text)) {
+                event.preventDefault();
+                return;
+            }
+        }
+
+        if (event.type === "paste") {
+            event.preventDefault();
+            text = (event.originalEvent.clipboardData || window.clipboardData).getData("text");
+            text = text.replace(/\D/g, "");
+            el.val(text);
+        }
+
+        // clamp between 0 and 100
+        let value = el.val().replace(/\D/g, "");
+
+        if (value === "") {
+            el.val("");
             return;
         }
-    }
 
-    if (event.type === "paste") {
-        event.preventDefault();
-        text = (event.originalEvent.clipboardData || window.clipboardData).getData("text");
-        text = text.replace(/\D/g, "");
-        el.val(text);
-    }
+        let num = parseInt(value, 10);
 
-    // clamp between 0 and 100
-    let value = el.val().replace(/\D/g, "");
+        if (num < min) num = min;
+        if (num > max) num = max;
 
-    if (value === "") {
-        el.val("");
-        return;
-    }
-
-    let num = parseInt(value, 10);
-
-    if (num < min) num = min;
-    if (num > max) num = max;
-
-    el.val(num);
-  });
-
-
-  //handle message rceived from tinymce dialogs
-  window.addEventListener("message", (event) => {
-    if (event.origin !== window.location.origin) {
-        return;
-    }
-    const { data } = event;
-    if (!data || !data.mceAction) return;
-    switch (data.mceAction) {
-      case "hideLoadingModal":
-        hideLoadingModal();
-        break;
-      case "showLoadingModal":
-        showLoadingModal(data.content);
-        break;
-      default:
-        break;
-    }
-  });
-
-  const certPreviewBtn = document.getElementById("previewcert");
-  if (certPreviewBtn) {
-    certPreviewBtn.addEventListener("click", async function () {
-      const editor = tinymce.get("structure");
-      if (!editor) return;
-
-      const templateContent = editor.getContent({ format: "html" });
-      const orientation = document.querySelector(
-        'input[name="orientation"]:checked'
-      ).value;
-      const modalBody = $("#cert_preview_modal .modal-body");
-      const certId = document.getElementById("id_certificate").value;
-      const bgImageInput = document.getElementById("bgimage");
-      const oldBgImageInput = document.getElementById("old_bgimage");
-
-      if (
-        templateContent.trim() === "" ||
-        !(
-          (bgImageInput && bgImageInput.files.length > 0) ||
-          (oldBgImageInput && oldBgImageInput.value.trim() !== "")
-        )
-      ) {
-        hideLoadingModal();
-        window.scrollTo(0, 0);
-        showAlertBox(
-          "Please enter the certificate content and select the background image."
-        );
-        return;
-      }
-
-      const formData = new FormData();
-      formData.append("certId", certId);
-      formData.append("templateContent", templateContent);
-      formData.append("orientation", orientation);
-
-      if (bgImageInput && bgImageInput.files.length > 0) {
-        const bgImageFile = bgImageInput.files[0];
-        const validFileTypes = ["image/jpeg", "image/jpg", "image/png"];
-
-        if (!validFileTypes.includes(bgImageFile.type)) {
-          showAlertBox(
-            "Invalid file type. Please select a .jpeg, .jpg, or .png file."
-          );
-          return;
-        }
-
-        formData.append("newBgImage", true);
-        formData.append("bgImageFile", bgImageFile);
-      } else if (oldBgImageInput.value.trim() !== "") {
-        formData.append("newBgImage", false);
-        formData.append("oldBgImage", oldBgImageInput.value.trim());
-      }
-
-      showLoadingModal();
-      $.ajax({
-        type: "POST",
-        url: "ajax.adm_server.php?mn=certificate&op=previewcert&plf=lms",
-        data: formData,
-        processData: false,
-        contentType: false,
-        success: function (response) {
-          const jsonResponse = JSON.parse(response);
-          if (jsonResponse.success) {
-            const pdfData = atob(jsonResponse.pdf);
-            const byteArray = new Uint8Array(pdfData.length);
-            for (let i = 0; i < pdfData.length; i++) {
-              byteArray[i] = pdfData.charCodeAt(i);
-            }
-            const blob = new Blob([byteArray], { type: "application/pdf" });
-            const url = window.URL.createObjectURL(blob);
-            const iframe = `<iframe src="${url}" width="100%" height="500px"></iframe>`;
-            modalBody.html(iframe);
-            hideLoadingModal();
-            $("#cert_preview_modal").modal("show");
-          } else {
-            hideLoadingModal();
-            showAlertBox(
-              jsonResponse.message || "Failed to generate certificate preview."
-            );
-          }
-        },
-        error: function (e) {
-          hideLoadingModal();
-          showAlertBox(
-            "An error occurred while generating the certificate preview."
-          );
-        },
-      });
+        el.val(num);
     });
-  }
 
-  const targetDiv = document.querySelector('.folderView');
-  let showModalTimeout;
-  const toggleModal = () => {
-    if (!targetDiv) return;
 
-    const loNotFound = targetDiv.querySelector('#lo-not-found') !== null;
-    const liCount = targetDiv.querySelectorAll('li').length;
-    const divCount = targetDiv.querySelectorAll('div').length;
+    //handle message rceived from tinymce dialogs
+    window.addEventListener("message", (event) => {
+        if (event.origin !== window.location.origin) {
+            return;
+        }
+        const {data} = event;
+        if (!data || !data.mceAction) return;
+        switch (data.mceAction) {
+            case "hideLoadingModal":
+                hideLoadingModal();
+                break;
+            case "showLoadingModal":
+                showLoadingModal(data.content);
+                break;
+            default:
+                break;
+        }
+    });
 
-    if (loNotFound) {
-      clearTimeout(showModalTimeout);
-      hideLoadingModal();
-    } else if (liCount === 0 || divCount === 0) {
-      showModalTimeout = setTimeout(() => {
-        showLoadingModal('Processing please wait...');
-      }, 1000);
-    } else {
-      clearTimeout(showModalTimeout);
-      hideLoadingModal();
+    const certPreviewBtn = document.getElementById("previewcert");
+    if (certPreviewBtn) {
+        certPreviewBtn.addEventListener("click", async function () {
+            const editor = tinymce.get("structure");
+            if (!editor) return;
+
+            const templateContent = editor.getContent({format: "html"});
+            const orientation = document.querySelector(
+                'input[name="orientation"]:checked'
+            ).value;
+            const modalBody = $("#cert_preview_modal .modal-body");
+            const certId = document.getElementById("id_certificate").value;
+            const bgImageInput = document.getElementById("bgimage");
+            const oldBgImageInput = document.getElementById("old_bgimage");
+
+            if (
+                templateContent.trim() === "" ||
+                !(
+                    (bgImageInput && bgImageInput.files.length > 0) ||
+                    (oldBgImageInput && oldBgImageInput.value.trim() !== "")
+                )
+            ) {
+                hideLoadingModal();
+                window.scrollTo(0, 0);
+                showAlertBox(
+                    "Please enter the certificate content and select the background image."
+                );
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("certId", certId);
+            formData.append("templateContent", templateContent);
+            formData.append("orientation", orientation);
+
+            if (bgImageInput && bgImageInput.files.length > 0) {
+                const bgImageFile = bgImageInput.files[0];
+                const validFileTypes = ["image/jpeg", "image/jpg", "image/png"];
+
+                if (!validFileTypes.includes(bgImageFile.type)) {
+                    showAlertBox(
+                        "Invalid file type. Please select a .jpeg, .jpg, or .png file."
+                    );
+                    return;
+                }
+
+                formData.append("newBgImage", true);
+                formData.append("bgImageFile", bgImageFile);
+            } else if (oldBgImageInput.value.trim() !== "") {
+                formData.append("newBgImage", false);
+                formData.append("oldBgImage", oldBgImageInput.value.trim());
+            }
+
+            showLoadingModal();
+            $.ajax({
+                type: "POST",
+                url: "ajax.adm_server.php?mn=certificate&op=previewcert&plf=lms",
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    const jsonResponse = JSON.parse(response);
+                    if (jsonResponse.success) {
+                        const pdfData = atob(jsonResponse.pdf);
+                        const byteArray = new Uint8Array(pdfData.length);
+                        for (let i = 0; i < pdfData.length; i++) {
+                            byteArray[i] = pdfData.charCodeAt(i);
+                        }
+                        const blob = new Blob([byteArray], {type: "application/pdf"});
+                        const url = window.URL.createObjectURL(blob);
+                        const iframe = `<iframe src="${url}" width="100%" height="500px"></iframe>`;
+                        modalBody.html(iframe);
+                        hideLoadingModal();
+                        $("#cert_preview_modal").modal("show");
+                    } else {
+                        hideLoadingModal();
+                        showAlertBox(
+                            jsonResponse.message || "Failed to generate certificate preview."
+                        );
+                    }
+                },
+                error: function (e) {
+                    hideLoadingModal();
+                    showAlertBox(
+                        "An error occurred while generating the certificate preview."
+                    );
+                },
+            });
+        });
     }
-  };
 
-  if (targetDiv) {
-    new MutationObserver(toggleModal).observe(targetDiv, { childList: true, subtree: true });
-    toggleModal();
-  }
+    const targetDiv = document.querySelector('.folderView');
+    let showModalTimeout;
+    const toggleModal = () => {
+        if (!targetDiv) return;
 
-  $(document).on("click", ".folderView__action.fv-is-play", function (event) {
-    const urlParams = new URLSearchParams(window.location.search);
-    const route = urlParams.get('r');
-    if (route == 'lms/lomanager/show'){
-    }else{
-      event.preventDefault();
+        const loNotFound = targetDiv.querySelector('#lo-not-found') !== null;
+        const liCount = targetDiv.querySelectorAll('li').length;
+        const divCount = targetDiv.querySelectorAll('div').length;
+
+        if (loNotFound) {
+            clearTimeout(showModalTimeout);
+            hideLoadingModal();
+        } else if (liCount === 0 || divCount === 0) {
+            showModalTimeout = setTimeout(() => {
+                showLoadingModal('Processing please wait...');
+            }, 1000);
+        } else {
+            clearTimeout(showModalTimeout);
+            hideLoadingModal();
+        }
+    };
+
+    if (targetDiv) {
+        new MutationObserver(toggleModal).observe(targetDiv, {childList: true, subtree: true});
+        toggleModal();
     }
-    const li = this.closest("li");
-    if (li) {
-      li.click();
-    }
-  });
 
-  $(document).on('click', '.pcontainer-feedback', function(event) {
-    event.preventDefault();
-    $(this).fadeOut(500);
-  });
+    $(document).on("click", ".folderView__action.fv-is-play", function (event) {
+        const urlParams = new URLSearchParams(window.location.search);
+        const route = urlParams.get('r');
+        if (route == 'lms/lomanager/show') {
+        } else {
+            event.preventDefault();
+        }
+        const li = this.closest("li");
+        if (li) {
+            li.click();
+        }
+    });
+
+    $(document).on('click', '.pcontainer-feedback', function (event) {
+        event.preventDefault();
+        $(this).fadeOut(500);
+    });
 
 });
 
 function isScriptLoaded(fileName) {
-  var scripts = document.getElementsByTagName("script");
-  for (var i = 0; i < scripts.length; i++) {
-    // Extract the base part of the URL before any query parameters
-    var scriptSrc = scripts[i].src.split("?")[0];
-    if (scriptSrc.endsWith(fileName)) {
-      return true;
+    var scripts = document.getElementsByTagName("script");
+    for (var i = 0; i < scripts.length; i++) {
+        // Extract the base part of the URL before any query parameters
+        var scriptSrc = scripts[i].src.split("?")[0];
+        if (scriptSrc.endsWith(fileName)) {
+            return true;
+        }
     }
-  }
-  return false;
+    return false;
 }
 
 function isStylesheetLoaded(fileName) {
-  var links = document.getElementsByTagName("link");
-  for (var i = 0; i < links.length; i++) {
-    // Extract the base part of the URL before any query parameters
-    var linkHref = links[i].href.split("?")[0];
-    if (linkHref.endsWith(fileName) && links[i].rel === "stylesheet") {
-      return true;
+    var links = document.getElementsByTagName("link");
+    for (var i = 0; i < links.length; i++) {
+        // Extract the base part of the URL before any query parameters
+        var linkHref = links[i].href.split("?")[0];
+        if (linkHref.endsWith(fileName) && links[i].rel === "stylesheet") {
+            return true;
+        }
     }
-  }
-  return false;
+    return false;
 }
 
 function fetchNewsById(newsId) {
-  const modalEl = document.getElementById("newsModal");
-  if (!modalEl) {
-    console.warn("newsModal not found in DOM");
-    return;
-  }
+    const modalEl = document.getElementById("newsModal");
+    if (!modalEl) {
+        console.warn("newsModal not found in DOM");
+        return;
+    }
 
-  const modal = new bootstrap.Modal(modalEl);
+    const modal = new bootstrap.Modal(modalEl);
 
-  showLoadingModal();
+    showLoadingModal();
 
-  $.ajax({
-    url: "index.php?r=adm/homepage/getnewsitem",
-    type: "GET",
-    data: { id: newsId },
-    success: function (data) {
-      try {
-        const resp = JSON.parse(data);
+    $.ajax({
+        url: "index.php?r=adm/homepage/getnewsitem",
+        type: "GET",
+        data: {id: newsId},
+        success: function (data) {
+            try {
+                const resp = JSON.parse(data);
 
-        if (resp.error) {
-          alert(resp.error);
-          hideLoadingModal();
-          return;
-        }
+                if (resp.error) {
+                    alert(resp.error);
+                    hideLoadingModal();
+                    return;
+                }
 
-        modalEl.querySelector(".modal-title").textContent = resp.title;
-        modalEl.querySelector("#newsModalBody").innerHTML = resp.content;
+                modalEl.querySelector(".modal-title").textContent = resp.title;
+                modalEl.querySelector("#newsModalBody").innerHTML = resp.content;
 
-        const footer = modalEl.querySelector(".modal-footer");
-        footer.innerHTML = "";
+                const footer = modalEl.querySelector(".modal-footer");
+                footer.innerHTML = "";
 
-        const wrapper = document.createElement("div");
-        wrapper.className = "d-flex w-100 gap-3 justify-content-between";
+                const wrapper = document.createElement("div");
+                wrapper.className = "d-flex w-100 gap-3 justify-content-between";
 
-        const prevWrap = document.createElement("div");
-        prevWrap.className = "news-nav-box w-50 text-start";
+                const prevWrap = document.createElement("div");
+                prevWrap.className = "news-nav-box w-50 text-start";
 
-        if (resp.prev) {
-          prevWrap.innerHTML = `
+                if (resp.prev) {
+                    prevWrap.innerHTML = `
             <a class="text-decoration-none" href="#">
               <div class="fw-bold small text-muted mb-1">Previous Post</div>
               <div class="d-flex align-items-center justify-content-start w-100 text-start text-truncate-2 primary-color">
@@ -538,19 +542,19 @@ function fetchNewsById(newsId) {
               </div>
             </a>
           `;
-          prevWrap.querySelector("a").onclick = (e) => {
-            e.preventDefault();
-            fetchNewsById(resp.prev.idPages);
-          };
-        } else {
-          prevWrap.innerHTML = `&nbsp;`; // keep spacing without content
-        }
+                    prevWrap.querySelector("a").onclick = (e) => {
+                        e.preventDefault();
+                        fetchNewsById(resp.prev.idPages);
+                    };
+                } else {
+                    prevWrap.innerHTML = `&nbsp;`; // keep spacing without content
+                }
 
-        const nextWrap = document.createElement("div");
-        nextWrap.className = "news-nav-box w-50 text-end";
+                const nextWrap = document.createElement("div");
+                nextWrap.className = "news-nav-box w-50 text-end";
 
-        if (resp.next) {
-          nextWrap.innerHTML = `
+                if (resp.next) {
+                    nextWrap.innerHTML = `
             <a class="text-decoration-none" href="#">
               <div class="fw-bold small text-muted mb-1">Next Post</div>
               <div class="d-flex align-items-center justify-content-end w-100 text-end text-truncate-2 primary-color">
@@ -559,174 +563,174 @@ function fetchNewsById(newsId) {
               </div>
             </a>
           `;
-          nextWrap.querySelector("a").onclick = (e) => {
-            e.preventDefault();
-            fetchNewsById(resp.next.idPages);
-          };
-        } else {
-          nextWrap.innerHTML = `&nbsp;`;
-        }
+                    nextWrap.querySelector("a").onclick = (e) => {
+                        e.preventDefault();
+                        fetchNewsById(resp.next.idPages);
+                    };
+                } else {
+                    nextWrap.innerHTML = `&nbsp;`;
+                }
 
-        wrapper.appendChild(prevWrap);
-        wrapper.appendChild(nextWrap);
-        footer.appendChild(wrapper);
+                wrapper.appendChild(prevWrap);
+                wrapper.appendChild(nextWrap);
+                footer.appendChild(wrapper);
 
-        hideLoadingModal();
-        modal.show();
-      } catch (err) {
-        console.error("Parse error:", err);
-        hideLoadingModal();
-        alert("Failed to load news content.");
-      }
-    },
-    error: function () {
-      hideLoadingModal();
-      alert("Failed to fetch news.");
-    },
-  });
+                hideLoadingModal();
+                modal.show();
+            } catch (err) {
+                console.error("Parse error:", err);
+                hideLoadingModal();
+                alert("Failed to load news content.");
+            }
+        },
+        error: function () {
+            hideLoadingModal();
+            alert("Failed to fetch news.");
+        },
+    });
 }
 
 (function () {
-  if (window.__inactivityHeartbeatStarted) return;
-  window.__inactivityHeartbeatStarted = true;
+    if (window.__inactivityHeartbeatStarted) return;
+    window.__inactivityHeartbeatStarted = true;
 
-  const HEARTBEAT_INTERVAL = 30000;
-  let heartbeatTimer = null;
-  let logoutTriggered = false;
-  let warningTimer = null;
-  let remainingSeconds = 0;
-  let warningVisible = false;
+    const HEARTBEAT_INTERVAL = 30000;
+    let heartbeatTimer = null;
+    let logoutTriggered = false;
+    let warningTimer = null;
+    let remainingSeconds = 0;
+    let warningVisible = false;
 
-  function forceLogout() {
-    if (logoutTriggered) return;
-    logoutTriggered = true;
+    function forceLogout() {
+        if (logoutTriggered) return;
+        logoutTriggered = true;
 
-    stopHeartbeat();
-    clearWarning();
+        stopHeartbeat();
+        clearWarning();
 
-    Swal.fire({
-      title: 'Session Expired',
-      text: 'Your session has expired due to inactivity. You will be logged out.',
-      icon: 'warning',
-      allowOutsideClick: false,
-      allowEscapeKey: false,
-      confirmButtonText: 'OK',
-      customClass: {
-        confirmButton: 'forma-button'
-      },
-      buttonsStyling: false,
-      showCancelButton: false
-    }).finally(() => {
-      window.location.href = '/index.php?r=adm/homepage/logout';
-    });
-  }
-
-  function clearWarning() {
-    if (warningTimer) {
-      clearInterval(warningTimer);
-      warningTimer = null;
-    }
-    warningVisible = false;
-    Swal.close();
-  }
-
-  function showInactivityWarning(seconds) {
-    if (warningVisible || logoutTriggered) return;
-
-    stopHeartbeat();
-    warningVisible = true;
-    remainingSeconds = seconds;
-
-    Swal.fire({
-      title: 'You are about to be logged out',
-      html: `<p>You will be logged out in <b id="countdown">${remainingSeconds}</b> seconds.</p>`,
-      icon: 'warning',
-      allowOutsideClick: false,
-      allowEscapeKey: false,
-      confirmButtonText: 'Stay Logged In',
-      cancelButtonText: 'Log out',
-      showCancelButton: true,
-      customClass: {confirmButton: 'forma-button'},
-      buttonsStyling: false,
-      didOpen: () => {
-        const el = document.getElementById('countdown');
-        warningTimer = setInterval(() => {
-          remainingSeconds--;
-          if (el) el.textContent = remainingSeconds;
-          if (remainingSeconds <= 0) {
-            clearWarning();
-            forceLogout();
-          }
-        }, 1000);
-      }
-    }).then(result => {
-      clearWarning();
-
-      if (result.isConfirmed && !logoutTriggered) {
-        fetch('index.php?r=adm/homepage/keep_alive', {
-          method: 'POST',
-          credentials: 'same-origin',
-          cache: 'no-store'
+        Swal.fire({
+            title: 'Session Expired',
+            text: 'Your session has expired due to inactivity. You will be logged out.',
+            icon: 'warning',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            confirmButtonText: 'OK',
+            customClass: {
+                confirmButton: 'forma-button'
+            },
+            buttonsStyling: false,
+            showCancelButton: false
         }).finally(() => {
-          startHeartbeat();
+            window.location.href = '/index.php?r=adm/homepage/logout';
         });
-      } else {
-        forceLogout();
-      }
-    });
-  }
-
-  function checkSession() {
-    fetch('index.php?r=adm/homepage/check_inactivity', {
-      method: 'GET',
-      credentials: 'same-origin',
-      cache: 'no-store'
-    })
-        .then(res => res.json())
-        .then(data => {
-          if (data.status === 'expired') {
-            forceLogout();
-            return;
-          }
-
-          if (data.status === 'warning') {
-            showInactivityWarning(data.remaining);
-            return;
-          }
-
-          if (data.status === 'guest' || data.status === 'disabled') {
-            stopHeartbeat();
-            clearWarning();
-            return;
-          }
-
-          // active session → ensure warning is cleared
-          clearWarning();
-        })
-        .catch(() => {
-          // silent fail by design
-        });
-  }
-
-  function startHeartbeat() {
-    if (heartbeatTimer || logoutTriggered) return;
-    checkSession();
-    heartbeatTimer = setInterval(checkSession, HEARTBEAT_INTERVAL);
-  }
-
-  function stopHeartbeat() {
-    if (!heartbeatTimer) return;
-    clearInterval(heartbeatTimer);
-    heartbeatTimer = null;
-  }
-
-  window.addEventListener('load', startHeartbeat);
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      stopHeartbeat();
-    } else {
-      startHeartbeat();
     }
-  });
+
+    function clearWarning() {
+        if (warningTimer) {
+            clearInterval(warningTimer);
+            warningTimer = null;
+        }
+        warningVisible = false;
+        Swal.close();
+    }
+
+    function showInactivityWarning(seconds) {
+        if (warningVisible || logoutTriggered) return;
+
+        stopHeartbeat();
+        warningVisible = true;
+        remainingSeconds = seconds;
+
+        Swal.fire({
+            title: 'You are about to be logged out',
+            html: `<p>You will be logged out in <b id="countdown">${remainingSeconds}</b> seconds.</p>`,
+            icon: 'warning',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            confirmButtonText: 'Stay Logged In',
+            cancelButtonText: 'Log out',
+            showCancelButton: true,
+            customClass: {confirmButton: 'forma-button'},
+            buttonsStyling: false,
+            didOpen: () => {
+                const el = document.getElementById('countdown');
+                warningTimer = setInterval(() => {
+                    remainingSeconds--;
+                    if (el) el.textContent = remainingSeconds;
+                    if (remainingSeconds <= 0) {
+                        clearWarning();
+                        forceLogout();
+                    }
+                }, 1000);
+            }
+        }).then(result => {
+            clearWarning();
+
+            if (result.isConfirmed && !logoutTriggered) {
+                fetch('index.php?r=adm/homepage/keep_alive', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    cache: 'no-store'
+                }).finally(() => {
+                    startHeartbeat();
+                });
+            } else {
+                forceLogout();
+            }
+        });
+    }
+
+    function checkSession() {
+        fetch('index.php?r=adm/homepage/check_inactivity', {
+            method: 'GET',
+            credentials: 'same-origin',
+            cache: 'no-store'
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'expired') {
+                    forceLogout();
+                    return;
+                }
+
+                if (data.status === 'warning') {
+                    showInactivityWarning(data.remaining);
+                    return;
+                }
+
+                if (data.status === 'guest' || data.status === 'disabled') {
+                    stopHeartbeat();
+                    clearWarning();
+                    return;
+                }
+
+                // active session → ensure warning is cleared
+                clearWarning();
+            })
+            .catch(() => {
+                // silent fail by design
+            });
+    }
+
+    function startHeartbeat() {
+        if (heartbeatTimer || logoutTriggered) return;
+        checkSession();
+        heartbeatTimer = setInterval(checkSession, HEARTBEAT_INTERVAL);
+    }
+
+    function stopHeartbeat() {
+        if (!heartbeatTimer) return;
+        clearInterval(heartbeatTimer);
+        heartbeatTimer = null;
+    }
+
+    window.addEventListener('load', startHeartbeat);
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            stopHeartbeat();
+        } else {
+            startHeartbeat();
+        }
+    });
 })();

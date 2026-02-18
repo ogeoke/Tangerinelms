@@ -1,0 +1,63 @@
+<?xml version="1.0"?>
+<LANGUAGES>
+    <DATE>20260218</DATE>
+
+    <LANG id="english">
+        <lang_code>english</lang_code>
+        <lang_description>English</lang_description>
+        <lang_charset>utf-8</lang_charset>
+        <lang_browsercode>en</lang_browsercode>
+        <lang_direction>ltr</lang_direction>
+        <platform id="all">
+
+            <!-- MENU -->
+            <module id="menu">
+                <key id="aichatbot&amp;_AI_CHATBOT" attributes="" save_date="2026-02-18 08:00:00">
+                    <![CDATA[AI Chatbot]]>
+                </key>
+            </module>
+
+            <!-- CONFIGURATION -->
+            <module id="configuration">
+
+                <key id="aichatbot&amp;_AICHATBOT" attributes="" save_date="2026-02-18 08:00:00">
+                    <![CDATA[AI Chatbot Settings]]>
+                </key>
+
+                <key id="aichatbot&amp;_AICHATBOT_SETTINGS" attributes="" save_date="2026-02-18 08:00:00">
+                    <![CDATA[AI Chatbot Settings]]>
+                </key>
+
+                <key id="aichatbot&amp;_AICHATBOT_API_KEY" attributes="" save_date="2026-02-18 08:00:00">
+                    <![CDATA[AI API Key]]>
+                </key>
+
+                <key id="aichatbot&amp;_AICHATBOT_API_KEY_DESC" attributes="" save_date="2026-02-18 08:00:00">
+                    <![CDATA[Enter your AI provider API key. Keep this value secure.]]>
+                </key>
+
+                <key id="aichatbot&amp;_AICHATBOT_API_ENDPOINT" attributes="" save_date="2026-02-18 08:00:00">
+                    <![CDATA[AI API Endpoint]]>
+                </key>
+
+                <key id="aichatbot&amp;_AICHATBOT_API_ENDPOINT_DESC" attributes="" save_date="2026-02-18 08:00:00">
+                    <![CDATA[The full API endpoint URL (e.g., https://api.openai.com/v1/chat/completions).]]>
+                </key>
+
+                <key id="aichatbot&amp;_AICHATBOT_MODEL" attributes="" save_date="2026-02-18 08:00:00">
+                    <![CDATA[AI Model]]>
+                </key>
+
+                <key id="aichatbot&amp;_AICHATBOT_MODEL_DESC" attributes="" save_date="2026-02-18 08:00:00">
+                    <![CDATA[Specify the model name to use for AI responses (e.g., gpt-4o-mini or mistralai/Mistral-7B-Instruct-v0.2).]]>
+                </key>
+            </module>
+
+            <module id="standard">
+                <key id="aichatbot&amp;_AICHATBOT" attributes="" save_date="2026-02-18 08:00:00">
+                    <![CDATA[AI Chatbot]]>
+                </key>
+            </module>
+        </platform>
+    </LANG>
+</LANGUAGES>

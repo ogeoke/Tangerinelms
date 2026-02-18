@@ -2983,3 +2983,11 @@ if (!function_exists('getAdminUrl')) {
         return strtolower(\EnvUtil::getEnv('BACKEND_URL') ?: '');
     }
 }
+
+if (!function_exists('env')) {
+    function env($key, $default = null)
+    {
+        $value = \EnvUtil::getEnv($key);
+        return $value !== null ? $value : $default;
+    }
+}

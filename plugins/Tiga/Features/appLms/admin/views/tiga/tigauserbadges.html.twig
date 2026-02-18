@@ -34,6 +34,9 @@
                                                 <div class="text-center">
                                                     <h4 class="mb-1">{{ badge.title }}</h4>
                                                     <h6 class="user-info mt-0 mb-10 text-fade">({{ badge.description }})</h6>
+                                                    {% if badge.user_has_badge%}
+                                                        <a href="{{ badge.badgepath }}" download="{{ badge.title }}.png" class="">Download</a>
+                                                    {% endif %}                                                    
                                                 </div>
                                             </div>
                                         </div>

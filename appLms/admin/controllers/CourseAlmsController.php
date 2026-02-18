@@ -628,14 +628,14 @@ class CourseAlmsController extends AlmsController
 
             $perm_assign = checkPerm('assign', true, 'certificate', 'lms');
             $perm_release = checkPerm('release', true, 'certificate', 'lms');
-
+            $hasCert = isset($course_with_cert[$row['idCourse']]);
             if ($perm_assign) {
                 $list[$row['idCourse']]['certificate'] = '<a href="index.php?r=' . $this->base_link_course . '/certificate&amp;id_course=' . $row['idCourse'] . '">' .
-                    '<i class="fa fa-file-pdf" title="' . Lang::t('_CERTIFICATE_ASSIGN_STATUS', 'course') . '"></i></a>';
+                    '<i class="fa fa-file-pdf' . ($hasCert ? '' : ' text-muted opacity-50') . '" title="' . Lang::t('_CERTIFICATE_ASSIGN_STATUS', 'course') . '"></i></a>';
             }
 
             if ($perm_release) {
-                $hasCert = isset($course_with_cert[$row['idCourse']]);
+                
                 $list[$row['idCourse']]['certreleased'] = '<a href="index.php?r=alms/course/list_certificate&amp;id_course=' . $row['idCourse'] . '&amp;from=courselist">
               <i class="fa fa-print' . ($hasCert ? '' : ' text-muted opacity-50') . '"
                 title="' . Lang::t('_CERTIFICATE_RELEASE', 'course') . '"></i>

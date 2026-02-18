@@ -1,12 +1,43 @@
+{% set hasRecommendations =
+    (recentlyViewedCourses is not empty)
+    or (recommended_based_on_enrollment is not empty and recommended_based_on_enrollment.courselist is not empty)
+    or (recommended_based_on_completed is not empty and recommended_based_on_completed.courselist is not empty)
+    or (recommended_based_on_subscribed_users is not empty and recommended_based_on_subscribed_users.courselist is not empty)
+    or (recommended_by_supervisors is not empty and recommended_by_supervisors.courselist is not empty)
+%}
+{% if not hasRecommendations %}
+    <div class="d-flex align-items-center justify-content-center" style="min-height: 70vh;">
+        <div class="text-center col-md-6 col-lg-5">
+
+            <div class="mb-4">
+                <i class="fas fa-lightbulb fa-5x text-muted"></i>
+            </div>
+
+            <h4 class="fw-semibold mb-2">
+                No course recommendations yet
+            </h4>
+
+            <p class="text-muted mb-4">
+                Recommendations are generated based on your learning activity.
+                Start a course or explore the catalogue to unlock personalized suggestions.
+            </p>
+
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <a href="index.php?r=lms/mycourses/show&sop=unregistercourse" class="forma-button px-4">
+                    My Courses
+                </a>
+
+                <a href="index.php?r=lms/catalog/show&sop=unregistercourse" class="forma-button forma-button-v1 px-4">
+                    Course Catalogue
+                </a>
+            </div>
+
+        </div>
+    </div>
+{% endif %}
+
 <div class="row">
     <div class="col-md-12">
-        <!--
-        <h4 class="page-header col-xs-12"><strong>{{ title }}</strong></h4>
-        <div class="clearfix row">
-            {{ content|raw }}
-        </div>
-        --!>
-
         {# Recently Viewed Courses #}
         {% if recentlyViewedCourses is not empty %}
             <h4 class="page-header course__last-visited col-xs-12">

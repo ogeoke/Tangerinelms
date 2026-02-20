@@ -3,6 +3,7 @@
 defined('IN_FORMA') or exit('Direct access is forbidden');
 
 require_once _plugins_ . '/aichatbot/Features/lib/AichatbotAiService.php';
+require_once _plugins_ . '/aichatbot/Features/lib/AichatbotDocumentProcessor.php';
 
 class AichatbotAlmsController extends \AlmsController
 {
@@ -12,6 +13,7 @@ class AichatbotAlmsController extends \AlmsController
 
     public function init()
     {
+        AichatbotAiService::debug();
         $this->model = new AichatbotAlms();
     }
 
@@ -27,132 +29,103 @@ class AichatbotAlmsController extends \AlmsController
 
         $config = AichatbotAiService::getConfig();
 
-        $ai_model = $config['model'];
-        $ai_endpoint = $config['endpoint'];
-
         $ai_connected = false;
-
-        if ($ai_model && $ai_endpoint) {
+        if ($config['model'] && $config['endpoint']) {
             $ai_connected = AichatbotAiService::testConnection();
         }
 
         $this->render('dashboard', [
             'stats' => $stats,
             'recent' => $recent,
-            'ai_model' => $ai_model,
-            'ai_endpoint' => $ai_endpoint,
+            'ai_model' => $config['model'],
+            'ai_endpoint' => $config['endpoint'],
             'ai_connected' => $ai_connected
         ]);
     }
 
+
+    public function settings()
+    {
+        $config = AichatbotAiService::getConfig();
+
+        $this->render('settings', [
+            'api_key'  => $config['api_key'] ?? '',
+            'endpoint' => $config['endpoint'] ?? '',
+            'model'    => $config['model'] ?? ''
+        ]);
+    }
+
+    public function savesettings()
+    {
+        $endpoint = trim($_POST['option']['aichatbot_api_endpoint'] ?? '');
+        $modelName = trim($_POST['option']['aichatbot_model'] ?? '');
+        
+        if (!$endpoint || !$modelName) {
+            Notification::warning('Endpoint and model are required.', 'Validation Error');
+            \Util::jump_to('index.php?r=alms/aichatbot/settings');
+        }
+
+        $row = sql_fetch_assoc(sql_query("
+            SELECT regroup 
+            FROM core_setting 
+            WHERE pack = 'aichatbot' LIMIT 1
+        "));
+
+        if (!$row || empty($row['regroup'])) {
+            Notification::error('Settings configuration not found.', 'System Error');
+            \Util::jump_to('index.php?r=alms/aichatbot/settings');
+        }
+
+        $regroup = $row['regroup'];
+
+        $settingAdm = new SettingAdm();
+        $result = $settingAdm->saveElement($regroup);
+
+        if (!$result) {
+            Notification::error('Failed to save settings.', 'Save Error');
+            \Util::jump_to('index.php?r=alms/aichatbot/settings');
+        }
+
+        Notification::success('AI settings saved successfully.', 'Success');
+        \Util::jump_to('index.php?r=alms/aichatbot/settings');
+    }
+
+    public function testconnection()
+    {
+        try {
+            $connected = AichatbotAiService::testConnection();
+
+            if ($connected) {
+                Notification::success('Connection successful.', 'AI Connected');
+            } else {
+                Notification::error('Connection failed.', 'AI Error');
+            }
+
+        } catch (Exception $e) {
+            Notification::error($e->getMessage(), 'Connection Error');
+        }
+
+        \Util::jump_to('index.php?r=alms/aichatbot/settings');
+    }
+
     public function documents()
     {
-        $documents = $this->model->getDocuments();
-
         $this->render('documents', [
-            'documents' => $documents
+            'documents' => $this->model->getDocuments()
         ]);
     }
 
     public function upload()
     {
-        if (empty($_FILES['document']['name'])) {
-            Notification::warning(
-                'Please select a document to upload.',
-                'No File Selected'
-            );
-
-            \Util::jump_to('index.php?r=alms/aichatbot/documents');
-        }
-
-        $title = trim($_POST['title'] ?? '');
-        $file = $_FILES['document'];
-
-        if (empty($title)) {
-            Notification::warning(
-                'Document title is required.',
-                'Missing Title'
-            );
-            \Util::jump_to('index.php?r=alms/aichatbot/documents');
-        }
-
-        $extension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-
-        $allowed = ['pdf', 'doc', 'docx', 'txt', 'html', 'ppt', 'pptx', 'scorm'];
-
-        if (!in_array($extension, $allowed)) {
-            Notification::error(
-                'Unsupported file type.',
-                'Invalid File Type'
-            );
-            \Util::jump_to('index.php?r=alms/aichatbot/documents');
-        }
-
-        $uploadDir = _base_ . '/files/aichatbot/';
-
-        if (!is_dir($uploadDir)) {
-            mkdir($uploadDir, 0777, true);
-        }
-
-        $filename = time() . '_' . basename($file['name']);
-        $path = $uploadDir . $filename;
-
-        if (!move_uploaded_file($file['tmp_name'], $path)) {
-
-            Notification::error(
-                'File upload failed. Please check folder permissions.',
-                'Upload Failed'
-            );
-
-            \Util::jump_to('index.php?r=alms/aichatbot/documents');
-        }
-
-        $insert = sql_query("
-        INSERT INTO ai_documents (title, file_path, type, status)
-        VALUES (
-            '" . sanitizeData($title) . "',
-            '" . sanitizeData($filename) . "',
-            '" . sanitizeData($extension) . "',
-            'processing'
-        )
-    ");
-
-        if (!$insert) {
-            Notification::error(
-                'Document uploaded but database insert failed.',
-                'Database Error'
-            );
-
-            \Util::jump_to('index.php?r=alms/aichatbot/documents');
-        }
-
-        $documentId = sql_insert_id();
-
-        /* ============================
-           AUTO TRIGGER CHUNKING
-        ============================ */
-
-        require_once _plugins_ . '/aichatbot/Features/lib/AichatbotDocumentProcessor.php';
-
         try {
-            AichatbotDocumentProcessor::process($documentId);
 
-            Notification::success(
-                'Document uploaded and indexed successfully.',
-                'Upload Complete'
-            );
+            $documentId = $this->model->uploadDocument($_POST, $_FILES);
+
+            Notification::success('Document uploaded and indexed successfully.', 'Success');
+
         } catch (Exception $e) {
 
-            sql_query("
-            UPDATE ai_documents 
-            SET status = 'failed'
-            WHERE id = $documentId
-        ");
-
-            Notification::error(
-                'Document uploaded but indexing failed.',
-                'Indexing Error'
-            );
+            Notification::error($e->getMessage(), 'Upload Error');
         }
 
         \Util::jump_to('index.php?r=alms/aichatbot/documents');
@@ -163,51 +136,204 @@ class AichatbotAlmsController extends \AlmsController
         $id = (int)($_GET['id'] ?? 0);
 
         if (!$id) {
-            Notification::error('Invalid document ID.', 'Delete Failed');
+            Notification::warning('Invalid document.', 'Warning');
             \Util::jump_to('index.php?r=alms/aichatbot/documents');
         }
 
-        // Fetch document
-        $doc = sql_fetch_assoc(sql_query("
-        SELECT file_path 
-        FROM ai_documents 
-        WHERE id = $id
-        LIMIT 1
-    "));
+        $this->model->deleteDocument($id);
 
-        if (!$doc) {
-            Notification::error('Document not found.', 'Delete Failed');
+        Notification::success('Document deleted successfully.', 'Success');
+        \Util::jump_to('index.php?r=alms/aichatbot/documents');
+    }
+
+    public function reindex()
+    {
+        $documentId = (int)($_GET['id'] ?? 0);
+
+        if (!$documentId) {
+            Notification::warning('Invalid document ID.', 'Warning');
             \Util::jump_to('index.php?r=alms/aichatbot/documents');
         }
 
-        $filePath = _base_ . '/files/aichatbot/' . $doc['file_path'];
-
-        // Delete physical file
-        if (file_exists($filePath)) {
-            if (!unlink($filePath)) {
-                Notification::warning(
-                    'Document removed from database but file could not be deleted.',
-                    'Partial Delete'
-                );
-            }
+        try {
+            AichatbotDocumentProcessor::process($documentId);
+            Notification::success('Document reindexed successfully.', 'Success');
+        } catch (Exception $e) {
+            Notification::error('Reindex failed: ' . $e->getMessage(), 'Error');
         }
-
-        // Delete chunks first (avoid orphaned embeddings)
-        sql_query("DELETE FROM ai_chunks WHERE document_id = $id");
-
-        // Delete document record
-        sql_query("DELETE FROM ai_documents WHERE id = $id");
-
-        Notification::success(
-            'Document and all associated chunks deleted successfully.',
-            'Delete Successful'
-        );
 
         \Util::jump_to('index.php?r=alms/aichatbot/documents');
     }
 
-    public function settings()
+
+    public function faqs()
     {
-        $this->render('settings', []);
+        $page = max(1, (int)($_GET['page'] ?? 1));
+        $limit = 25;
+        $offset = ($page - 1) * $limit;
+
+        $q = trim($_GET['q'] ?? '');
+        $status = trim($_GET['status'] ?? '');
+
+        $data = $this->model->getFaqsPaginated($limit, $offset, $q, $status);
+
+        $this->render('faqs', [
+            'faqs' => $data['rows'],
+            'total' => $data['total'],
+            'page' => $page,
+            'limit' => $limit,
+            'totalPages' => ceil($data['total'] / $limit),
+            'q' => $q,
+            'status' => $status
+        ]);
     }
+
+    public function faqcreate()
+    {
+        $this->render('faq_form', ['faq' => null]);
+    }
+
+    public function faqedit()
+    {
+        $id = (int)($_GET['id'] ?? 0);
+
+        if (!$id) {
+            Notification::warning('Invalid FAQ.', 'Warning');
+            \Util::jump_to('index.php?r=alms/aichatbot/faqs');
+        }
+
+        $faq = $this->model->getFaqById($id);
+
+        if (!$faq) {
+            Notification::error('FAQ not found.', 'Error');
+            \Util::jump_to('index.php?r=alms/aichatbot/faqs');
+        }
+
+        $this->render('faq_form', [
+            'faq' => $faq
+        ]);
+    }
+
+    public function faqsavesubmit()
+    {
+        $id = (int)($_POST['id'] ?? 0);
+        $question = trim($_POST['question'] ?? '');
+        $answer = trim($_POST['answer'] ?? '');
+        $status = $_POST['status'] ?? 'draft';
+
+        if (!$question || !$answer) {
+            Notification::warning('Question and Answer are required.', 'Validation Error');
+            \Util::jump_to('index.php?r=alms/aichatbot/faqs');
+        }
+
+        if ($id) {
+            $this->model->updateFaq($id, $question, $answer, $status);
+            Notification::success('FAQ updated successfully.', 'Success');
+        } else {
+            $id = $this->model->createFaq($question, $answer, $status);
+            Notification::success('FAQ created successfully.', 'Success');
+        }
+
+        if ($status === 'published') {
+            $this->model->indexFaq($id);
+        } else {
+            $this->model->deleteChunks('faq', $id);
+        }
+
+        \Util::jump_to('index.php?r=alms/aichatbot/faqs');
+    }
+
+    public function faqtoggle()
+    {
+        $id = (int)($_GET['id'] ?? 0);
+
+        if (!$id) {
+            Notification::warning('Invalid FAQ.', 'Warning');
+            \Util::jump_to('index.php?r=alms/aichatbot/faqs');
+        }
+
+        $newStatus = $this->model->toggleFaqStatus($id);
+
+        if ($newStatus === 'published') {
+            $this->model->indexFaq($id);
+            Notification::success('FAQ published and indexed.', 'Success');
+        } else {
+            $this->model->deleteChunks('faq', $id);
+            sql_query("UPDATE ai_faqs SET index_status = 'not_indexed'WHERE id = $id");
+            Notification::success('FAQ moved to draft.', 'Success');
+        }
+
+        \Util::jump_to('index.php?r=alms/aichatbot/faqs');
+    }
+
+
+    public function faqdelete()
+    {
+        $id = (int)($_GET['id'] ?? 0);
+
+        if (!$id) {
+            Notification::warning('Invalid FAQ.', 'Warning');
+            \Util::jump_to('index.php?r=alms/aichatbot/faqs');
+        }
+
+        $this->model->deleteFaq($id);
+        $this->model->deleteChunks('faq', $id);
+
+        Notification::success('FAQ deleted successfully.', 'Success');
+        \Util::jump_to('index.php?r=alms/aichatbot/faqs');
+    }
+
+    public function faqbulk()
+    {
+        $action = $_POST['bulk_action'] ?? '';
+        $ids = $_POST['ids'] ?? [];
+
+        if (empty($action) || empty($ids) || !is_array($ids)) {
+            Notification::warning('No FAQs selected.', 'Warning');
+            \Util::jump_to('index.php?r=alms/aichatbot/faqs');
+        }
+
+        foreach ($ids as $id) {
+            $id = (int)$id;
+
+            if (!$id) continue;
+
+            switch ($action) {
+
+                case 'publish':
+                    $this->model->updateFaqStatus($id, 'published');
+                    $this->model->reindexFaq($id);
+                    break;
+
+                case 'draft':
+                    $this->model->updateFaqStatus($id, 'draft');
+                    $this->model->deleteChunks('faq', $id);
+                    break;
+
+                case 'delete':
+                    $this->model->deleteFaq($id);
+                    $this->model->deleteChunks('faq', $id);
+                    break;
+            }
+        }
+
+        Notification::success('Bulk action applied successfully.', 'Success');
+        \Util::jump_to('index.php?r=alms/aichatbot/faqs');
+    }
+
+    public function faqreindex()
+    {
+        $id = (int)($_GET['id'] ?? 0);
+
+        if (!$id) {
+            Notification::warning('Invalid FAQ.', 'Warning');
+            \Util::jump_to('index.php?r=alms/aichatbot/faqs');
+        }
+
+        $this->model->reindexFaq($id);
+
+        Notification::success('FAQ reindexed successfully.', 'Success');
+        \Util::jump_to('index.php?r=alms/aichatbot/faqs');
+    }
+
 }

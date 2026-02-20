@@ -8,27 +8,18 @@ class AichatbotLmsController extends \LmsController
 {
     protected $model;
 
-    protected $debug = false;
-
     protected $aclManager;
 
     public function init()
     {
-        if ($this->debug) {
-            ini_set('display_errors', 1);
-            ini_set('display_startup_errors', 1);
-            error_reporting(E_ALL);
-        }
+        AichatbotAiService::debug();
         $this->model = new AichatbotLms();
         $this->aclManager = \FormaLms\lib\Forma::getAclManager();
     }
+
     public function viewPath()
     {
         return _plugins_ . '/aichatbot/Features/appLms/views';
-    }
-    public function chat()
-    {
-        $this->render('chat',[]);
     }
 
     public function getwidget()
@@ -60,30 +51,40 @@ class AichatbotLmsController extends \LmsController
         exit();
     }
 
+    public function newchat()
+    {
+        $userId = (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+
+        $this->model->createNewConversation($userId);
+
+        echo json_encode(['status' => 'ok']);
+        exit;
+    }
+
+    /* =========================================
+       HISTORY
+    ========================================= */
+
     public function loadhistory()
     {
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
-        $userId = (int)$user->getIdSt();
+        $userId = (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
 
-        $conversationId = $this->getOrCreateConversationId($userId);
+        $conversationId = $this->model->getOrCreateActiveConversation($userId);
 
-        $messages = [];
-
-        $res = sql_query("SELECT sender, message FROM ai_messages WHERE conversation_id = $conversationId ORDER BY id ASC LIMIT 20");
-
-        while ($row = sql_fetch_assoc($res)) {
-            $messages[] = $row;
-        }
+        $messages = $this->model->getConversationMessages($conversationId);
 
         echo json_encode($messages);
         exit;
     }
 
+
+    /* =========================================
+       SEND MESSAGE
+    ========================================= */
+
     public function send()
     {
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
-        $userId = (int)$user->getIdSt();
-
+        $userId = (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
         $message = trim($_POST['message'] ?? '');
 
         if (!$message) {
@@ -91,190 +92,214 @@ class AichatbotLmsController extends \LmsController
             exit;
         }
 
-        $conversationId = $this->getOrCreateConversationId($userId);
+        $conversationId = $this->model->getOrCreateActiveConversation($userId);
 
-        // Save user message
-        sql_query("INSERT INTO ai_messages (conversation_id, sender, message) VALUES ($conversationId, 'user', '" . sanitizeData($message) . "')");
+        $this->model->saveUserMessage($conversationId, $message);
 
-        // 🔥 Generate title if needed
-        $this->ensureConversationHasTitle($conversationId, $message);
+        if (!$this->model->getConversationTitle($conversationId)) {
+            $this->generateTitle($conversationId, $message);
+        }
 
-        // Placeholder AI reply
-        $aiReply = "AI processing not yet connected.";
+        $chunks = AichatbotAiService::searchSimilarChunks($message, 5);
 
-        sql_query("INSERT INTO ai_messages (conversation_id, sender, message) VALUES ($conversationId, 'bot', '" . sanitizeData($aiReply) . "')");
+        if (empty($chunks)) {
+            $fallback = '<p>I could not find this information in the knowledge repository.</p>';
+            $id = $this->model->saveBotMessage($conversationId, $fallback);
+            echo json_encode([
+                'status' => 'ok',
+                'message' => $fallback,
+                'message_id' => $id,
+                'message_type' => 'ai'
+            ]);
+            exit;
+        }
+
+        $context = '';
+
+        foreach ($chunks as $chunk) {
+            $context .= $chunk['content'] . "\n\n";
+        }
+
+        $systemPrompt = '
+            You are an LMS AI assistant.
+            You answer using only internal knowledge provided in the context.
+            You must NEVER use external knowledge.
+            If the answer is not found in the knowledge, respond exactly with:
+            "I could not find this information in the knowledge repository."
+            
+            Response format rules:
+            1. Start with a short <p> summary introduction (1–2 sentences).
+            2. Then provide a structured bullet summary using <ul> and <li>.
+            3. Highlight important keywords using <strong>.
+            4. Keep responses concise and professional.
+            5. Do NOT add explanations outside this structure.
+            
+            HTML rules:
+            - Use only <p>, <ul>, <li>, <strong>.
+            - Do NOT use markdown.
+            - Do NOT use backticks.
+            - Do NOT wrap with <html> or <body>.
+            - Do NOT use any other HTML tags.
+            ';
+
+        $prompt = "Knowledge:\n$context\n\nUser Question:\n$message";
+
+        $aiReply = AichatbotAiService::call($prompt, $systemPrompt, 300, 0.2);
+
+        $aiReply = $this->appendSources($aiReply, $chunks);
+
+        $messageId = $this->model->saveBotMessage($conversationId, $aiReply);
+
+        $this->model->logQuery($userId, $conversationId, $messageId, $message, $aiReply, $chunks);
 
         echo json_encode([
             'status' => 'ok',
-            'message' => $aiReply
+            'message' => $aiReply,
+            'message_id' => $messageId
         ]);
-
         exit;
     }
 
-    private function getOrCreateConversationId(int $userId): int
-    {
-        $conv = sql_fetch_row(sql_query("SELECT id FROM ai_conversations WHERE user_id = $userId AND status = 'active' ORDER BY id DESC LIMIT 1"));
-
-        if (!$conv) {
-            sql_query("INSERT INTO ai_conversations (user_id) VALUES ($userId)");
-
-            $conversationId = sql_insert_id();
-
-            $initialMessage = "Ask me anything from the knowledge repository.";
-
-            sql_query("INSERT INTO ai_messages (conversation_id, sender, message) VALUES ($conversationId, 'bot', '" . sanitizeData($initialMessage) . "')");
-
-            return (int)$conversationId;
-        }
-
-        return (int)$conv[0];
-    }
-
-    public function newchat()
-    {
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
-        $userId = (int)$user->getIdSt();
-
-        sql_query("UPDATE ai_conversations SET status = 'archived' WHERE user_id = $userId AND status = 'active'");
-
-        sql_query("INSERT INTO ai_conversations (user_id) VALUES ($userId)");
-
-        $conversationId = sql_insert_id();
-
-        $initialMessage = "Ask me anything from the knowledge repository.";
-
-        sql_query("
-            INSERT INTO ai_messages (conversation_id, sender, message)
-            VALUES ($conversationId, 'bot', '" . sanitizeData($initialMessage) . "')
-        ");
-
-        echo json_encode(['status' => 'ok']);
-        exit;
-    }
+    /* =========================================
+       CONVERSATIONS
+    ========================================= */
 
     public function listconversations()
     {
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
-        $userId = (int)$user->getIdSt();
-
-        $res = sql_query("
-            SELECT id, title, created_at FROM ai_conversations WHERE user_id = $userId ORDER BY id DESC LIMIT 20");
-
-        $list = [];
-
-        while ($row = sql_fetch_assoc($res)) {
-            $list[] = [
-                'id' => $row['id'],
-                'title' => $row['title'] ?: 'Untitled Chat'
-            ];
-        }
-
-        echo json_encode($list);
+        $userId = (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        echo json_encode($this->model->getUserConversations($userId));
         exit;
     }
 
     public function loadconversation()
     {
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
-        $userId = (int)$user->getIdSt();
-
-        $conversationId = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+        $userId = (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $conversationId = (int)($_GET['id'] ?? 0);
 
         if (!$conversationId) {
             echo json_encode([]);
             exit;
         }
 
-        // Security check
-        $check = sql_fetch_row(sql_query("
-        SELECT id
-        FROM ai_conversations
-        WHERE id = $conversationId
-        AND user_id = $userId
-        LIMIT 1
-    "));
-
-        if (!$check) {
+        if (!$this->model->userOwnsConversation($userId, $conversationId)) {
             echo json_encode([]);
             exit;
         }
 
-        $messages = [];
-
-        $res = sql_query("
-        SELECT sender, message
-        FROM ai_messages
-        WHERE conversation_id = $conversationId
-        ORDER BY id ASC
-    ");
-
-        while ($row = sql_fetch_assoc($res)) {
-            $messages[] = $row;
-        }
+        $messages = $this->model->getConversationMessages($conversationId);
 
         echo json_encode($messages);
         exit;
     }
 
-    /* =========================================================
-       TITLE GENERATION LOGIC
-    ========================================================= */
-
-    private function ensureConversationHasTitle(int $conversationId, string $message): void
+    public function activateconversation()
     {
-        $titleCheck = sql_fetch_row(sql_query("
-            SELECT title
-            FROM ai_conversations
-            WHERE id = $conversationId
-            LIMIT 1
-        "));
+        $userId = (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $conversationId = (int)($_POST['id'] ?? 0);
 
-        if (!empty($titleCheck[0])) {
-            return;
+        if (!$this->model->setActiveConversation($userId, $conversationId)) {
+            echo json_encode(['status' => 'error']);
+            exit;
         }
 
-        // Choose your strategy:
-        //$generatedTitle = $this->generateSimpleTitle($message);
-        $generatedTitle = $this->generateAiTitle($message);
+        echo json_encode([
+            'status' => 'ok',
+            'messages' => $this->model->getConversationMessages($conversationId)
+        ]);
 
-        sql_query("
-            UPDATE ai_conversations
-            SET title = '" . sanitizeData($generatedTitle) . "'
-            WHERE id = $conversationId
-        ");
+        exit;
     }
 
-    private function generateSimpleTitle(string $message): string
+    public function clearhistory()
     {
-        $clean = strip_tags($message);
-        $clean = trim($clean);
+        $userId = (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $this->model->archiveAllUserConversations($userId);
+        echo json_encode(['status' => 'ok']);
+        exit;
+    }
 
-        if (strlen($clean) > 50) {
-            $clean = substr($clean, 0, 50) . '...';
+    /* =========================================
+       RATING
+    ========================================= */
+
+    public function rate()
+    {
+        $id = (int)($_POST['id'] ?? 0);
+        $rating = (int)($_POST['rating'] ?? -1);
+
+        if ($id && ($rating === 0 || $rating === 1)) {
+            $this->model->updateRating($id, $rating);
         }
 
-        return ucfirst($clean);
+        echo json_encode(['status' => 'ok']);
+        exit;
     }
 
-    private function generateAiTitle(string $message): string
+    /* =========================================
+       HELPERS
+    ========================================= */
+
+    private function appendSources(string $reply, array $chunks): string
     {
-        $prompt = "
-    Generate a short 4-6 word professional title for this conversation.
-    Return only the title.
+        $fallback = 'I could not find this information in the knowledge repository';
+        if (stripos($reply, $fallback) !== false) {
+            return $reply;
+        }
 
-    Message:
-    \"$message\"
-    ";
+        $sources = [];
 
-        $response = AichatbotAiService::call(
+        foreach ($chunks as $chunk) {
+            $meta = $chunk['metadata'] ?? [];
+            if (!empty($meta['title'])) {
+
+                $sources[] = [
+                    'title' => $meta['title'],
+                    'section' => $meta['section'] ?? null
+                ];
+            }
+        }
+
+        $sources = array_unique($sources, SORT_REGULAR);
+        if (!empty($sources)) {
+            $reply .= '<p><strong>Sources:</strong></p><ul>';
+            foreach ($sources as $source) {
+                $reply .= '<li>';
+                $reply .= '<strong>' . htmlspecialchars($source['title']) . '</strong>';
+                if (!empty($source['section'])) {
+                    $reply .= ' — ' . htmlspecialchars($source['section']);
+                }
+                $reply .= '</li>';
+            }
+            $reply .= '</ul>';
+        }
+
+        return $reply;
+    }
+
+    private function generateTitle(int $conversationId, string $message): void
+    {
+        $prompt = "Generate a short 4-6 word professional title.\n\n$message";
+
+        $title = AichatbotAiService::call(
             $prompt,
             'You generate short professional conversation titles.',
             20,
             0.3
         );
 
-
-        return trim($response);
+        $this->model->setConversationTitle($conversationId, trim($title));
     }
+
+    public function knowledgesources()
+    {
+        $sources = $this->model->getIndexedDocuments();
+
+        echo json_encode([
+            'status' => 'ok',
+            'sources' => $sources
+        ]);
+        exit;
+    }
+
+
 }

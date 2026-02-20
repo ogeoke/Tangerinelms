@@ -27,7 +27,7 @@
         <h3 class="box-title border-0 primary-color fw-bold">Upload New Document</h3>
     </div>
     <div class="box-body">
-        <?php echo Form::openForm('create_ticket_form', 'index.php?r=alms/aichatbot/upload', false, false, "multipart/form-data") ?>
+        <?php echo Form::openForm('doc_upload_form', 'index.php?r=alms/aichatbot/upload', false, false, "multipart/form-data") ?>
             <div class="row">
                 <div class="col-md-4">
                     <input type="text"
@@ -69,7 +69,7 @@
             <table class="table table-striped">
                 <thead>
                 <tr>
-                    <th>ID</th>
+                    <th>S/N</th>
                     <th>Title</th>
                     <th>Type</th>
                     <th>Status</th>
@@ -80,9 +80,9 @@
 
                 <tbody>
                 <?php if (!empty($documents)): ?>
-                    <?php foreach ($documents as $doc): ?>
+                    <?php foreach ($documents as $index => $doc): ?>
                         <tr>
-                            <td><?php echo $doc['id']; ?></td>
+                            <td><?php echo $index+1; ?></td>
                             <td><?php echo htmlspecialchars($doc['title']); ?></td>
                             <td><?php echo strtoupper($doc['type']); ?></td>
                             <td>
@@ -96,12 +96,25 @@
                             </td>
                             <td><?php echo $doc['created_at']; ?></td>
                             <td>
+
+                                <!-- Reindex Button -->
+                                <?php if ($doc['status'] === 'failed' || $doc['status'] === 'processing' || $doc['status'] === 'indexed'): ?>
+                                    <a href="javascript:void(0);"
+                                       class="text-primary reindex-document me-2"
+                                       data-id="<?php echo $doc['id']; ?>">
+                                        <i class="fa fa-sync"></i>
+                                    </a>
+                                <?php endif; ?>
+
+                                <!-- Delete Button -->
                                 <a href="javascript:void(0);"
                                    class="text-danger delete-document"
                                    data-id="<?php echo $doc['id']; ?>">
                                     <i class="fa fa-trash"></i>
                                 </a>
+
                             </td>
+
                         </tr>
                     <?php endforeach; ?>
                 <?php else: ?>
@@ -151,6 +164,38 @@
             });
 
         });
+
+        document.querySelectorAll('.reindex-document').forEach(btn => {
+
+            btn.addEventListener('click', function () {
+
+                const id = this.getAttribute('data-id');
+
+                Swal.fire({
+                    title: 'Re-index Document?',
+                    text: "This will regenerate chunks and embeddings.",
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, Reindex',
+                    cancelButtonText: 'Cancel',
+                    customClass: {
+                        confirmButton: 'forma-button me-2',
+                        cancelButton: 'forma-button forma-button-v1'
+                    },
+                    buttonsStyling: false
+                }).then((result) => {
+
+                    if (result.isConfirmed) {
+                        window.location.href =
+                            'index.php?r=alms/aichatbot/reindex&id=' + id;
+                    }
+
+                });
+
+            });
+
+        });
+
 
     });
 </script>

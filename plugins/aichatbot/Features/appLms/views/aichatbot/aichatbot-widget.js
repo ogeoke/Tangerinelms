@@ -29,6 +29,87 @@
         }
 
         /* ===============================
+           FEEDBACK (INTEGER BASED)
+        =============================== */
+
+        const feedbackBtn = e.target.closest('.ai-feedback-btn');
+        if (feedbackBtn) {
+
+            const messageId = feedbackBtn.dataset.id;
+            const rating = parseInt(feedbackBtn.dataset.rating, 10);
+
+            const container = feedbackBtn.closest('.ai-feedback');
+
+            if (!messageId || isNaN(rating)) return;
+
+            container.querySelectorAll('.ai-feedback-btn')
+                .forEach(b => b.classList.remove('active'));
+
+            feedbackBtn.classList.add('active');
+            container.classList.add('rated');
+
+            fetch('ajax.server.php?r=lms/aichatbot/rate', {
+                method: 'POST',
+                body: new URLSearchParams({
+                    id: messageId,
+                    rating: rating
+                })
+            });
+
+            return;
+        }
+
+        if (e.target.closest('#ai-view-sources')) {
+
+            fetch('ajax.server.php?r=lms/aichatbot/knowledgesources')
+                .then(res => res.json())
+                .then(data => {
+
+                    if (!data || data.status !== 'ok') return;
+
+                    const list = data.sources
+                        .map(doc => `<li><strong>${doc.title}</strong></li>`)
+                        .join('');
+
+                    const chatBody = document.getElementById('ai-chat-body');
+
+                    appendMessage(`
+                <p><strong>Available Knowledge Sources:</strong></p>
+                <ul>${list}</ul>
+            `, 'bot', chatBody);
+
+                    toggleDrawer(false);
+                });
+
+            return;
+        }
+
+        if (e.target.closest('#ai-clear-history')) {
+
+            if (!confirm('Clear all chat history?')) return;
+
+            fetch('ajax.server.php?r=lms/aichatbot/clearhistory')
+                .then(res => res.json())
+                .then(() => {
+
+                    const chatBody = document.getElementById('ai-chat-body');
+                    chatBody.innerHTML = '';
+
+                    appendMessage(
+                        '<p>Your chat history has been cleared.</p>',
+                        'bot',
+                        chatBody
+                    );
+
+                    loadConversationList();
+                    toggleDrawer(false);
+                });
+
+            return;
+        }
+
+
+        /* ===============================
            DRAWER TOGGLE
         =============================== */
 
@@ -168,7 +249,14 @@
             .then(res => res.json())
             .then(data => {
                 removeTyping();
-                appendMessage(data.message, 'bot', chatBody);
+                appendMessage(
+                    data.message,
+                    'bot',
+                    chatBody,
+                    data.message_id,
+                    null,
+                    data.message_type
+                );
             })
             .catch(() => {
                 removeTyping();
@@ -203,7 +291,14 @@
                 }
 
                 messages.forEach(msg => {
-                    appendMessage(msg.message, msg.sender, chatBody);
+                    appendMessage(
+                        msg.message,
+                        msg.sender,
+                        chatBody,
+                        msg.id || null,
+                        msg.rating ?? null,
+                        msg.message_type || null
+                    );
                 });
 
                 chatBody.scrollTop = chatBody.scrollHeight;
@@ -245,9 +340,12 @@
                     item.className = 'ai-conversation-item';
                     item.innerText = conv.title || 'Conversation #' + conv.id;
 
+                    if (conv.active) {
+                        item.classList.add('active');
+                    }
+
                     item.addEventListener('click', function () {
                         loadSpecificConversation(conv.id);
-                        toggleDrawer(false);
                     });
 
                     container.appendChild(item);
@@ -262,20 +360,36 @@
 
     function loadSpecificConversation(conversationId) {
 
-        fetch('ajax.server.php?r=lms/aichatbot/loadconversation&id=' + conversationId)
+        fetch('ajax.server.php?r=lms/aichatbot/activateconversation', {
+            method: 'POST',
+            body: new URLSearchParams({id: conversationId})
+        })
             .then(res => res.json())
-            .then(messages => {
+            .then(data => {
+
+                if (!data || data.status !== 'ok') return;
 
                 const chatBody = document.getElementById('ai-chat-body');
                 if (!chatBody) return;
 
                 chatBody.innerHTML = '';
 
-                messages.forEach(msg => {
-                    appendMessage(msg.message, msg.sender, chatBody);
+                data.messages.forEach(msg => {
+                    appendMessage(
+                        msg.message,
+                        msg.sender,
+                        chatBody,
+                        msg.id || null,
+                        msg.rating ?? null,
+                        msg.message_type || null
+                    );
                 });
 
                 chatBody.scrollTop = chatBody.scrollHeight;
+
+                toggleDrawer(false);
+
+                loadConversationList();
             });
     }
 
@@ -284,10 +398,43 @@
        MESSAGE HELPERS
     =============================== */
 
-    function appendMessage(text, type, chatBody) {
-        const div = document.createElement('div');
+    function appendMessage(text, type, chatBody, messageId = null, rating = null, messageType = null){
+
+    const div = document.createElement('div');
         div.className = 'ai-message ' + type;
         div.innerHTML = text;
+
+        if (type === 'bot' && messageId && messageType === 'ai'){
+            const feedback = document.createElement('div');
+            feedback.className = 'ai-feedback';
+
+            feedback.innerHTML = `
+                <button class="ai-feedback-btn" data-rating="1" data-id="${messageId}">
+                    <i class="fa fa-thumbs-up"></i>
+                    <span>Helpful</span>
+                </button>
+    
+                <button class="ai-feedback-btn" data-rating="0" data-id="${messageId}">
+                    <i class="fa fa-thumbs-down"></i>
+                    <span>Not Helpful</span>
+                </button>
+            `;
+
+            div.appendChild(feedback);
+
+            if (rating == 1 || rating == 0) {
+
+                const btn = feedback.querySelector(
+                    `.ai-feedback-btn[data-rating="${rating}"]`
+                );
+
+                if (btn) {
+                    btn.classList.add('active');
+                    feedback.classList.add('rated');
+                }
+            }
+        }
+
         chatBody.appendChild(div);
         chatBody.scrollTop = chatBody.scrollHeight;
     }
@@ -296,7 +443,7 @@
         const typing = document.createElement('div');
         typing.className = 'ai-typing';
         typing.id = 'ai-typing';
-        typing.innerText = 'AI is typing...';
+        typing.innerText = 'Bot is typing...';
         chatBody.appendChild(typing);
         chatBody.scrollTop = chatBody.scrollHeight;
     }

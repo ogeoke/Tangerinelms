@@ -2,6 +2,9 @@
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
+require_once _plugins_ . '/aichatbot/Features/lib/AichatbotAiService.php';
+require_once _plugins_ . '/aichatbot/Features/lib/AichatbotDocumentProcessor.php';
+
 class AichatbotAlms extends Model
 {
     public function __construct()
@@ -19,11 +22,80 @@ class AichatbotAlms extends Model
         ];
     }
 
+    public function uploadDocument(array $post, array $files): int
+    {
+        if (empty($files['document']['name'])) {
+            throw new Exception('Please select a document.');
+        }
+
+        $title = trim($post['title'] ?? '');
+
+        if (!$title) {
+            throw new Exception('Document title required.');
+        }
+
+        $file = $files['document'];
+        $extension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+
+        $allowed = ['pdf', 'doc', 'docx', 'txt', 'html', 'ppt', 'pptx', 'scorm'];
+
+        if (!in_array($extension, $allowed)) {
+            throw new Exception('Unsupported file type.');
+        }
+
+        $uploadDir = _base_ . '/files/aichatbot/';
+
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0777, true);
+        }
+
+        $filename = time() . '_' . basename($file['name']);
+        $path = $uploadDir . $filename;
+
+        if (!move_uploaded_file($file['tmp_name'], $path)) {
+            throw new Exception('File upload failed.');
+        }
+
+        $insert = sql_query("
+            INSERT INTO ai_documents (title, file_path, type, status)
+            VALUES (
+                '" . sanitizeData($title) . "',
+                '" . sanitizeData($filename) . "',
+                '" . sanitizeData($extension) . "',
+                'processing'
+            )
+        ");
+
+        if (!$insert) {
+            throw new Exception('Database insert failed.');
+        }
+
+        $documentId = sql_insert_id();
+
+        try {
+
+            AichatbotDocumentProcessor::process($documentId);
+
+        } catch (Exception $e) {
+
+            sql_query("
+                UPDATE ai_documents 
+                SET status = 'failed'
+                WHERE id = $documentId
+            ");
+
+            throw new Exception('Document uploaded but indexing failed.');
+        }
+
+        return $documentId;
+    }
+
     public function getDocuments(): array
     {
         $res = sql_query("
         SELECT id, title, type, status, created_at
             FROM ai_documents
+        WHERE (type IS NULL OR type != 'system')
             ORDER BY id DESC
         ");
 
@@ -56,6 +128,10 @@ class AichatbotAlms extends Model
             sql_query("SELECT COUNT(*) FROM ai_conversations WHERE status = 'active'")
         )[0];
 
+        $stats['faqs'] = (int)sql_fetch_row(
+            sql_query("SELECT COUNT(*) FROM ai_faqs WHERE status = 'published'")
+        )[0];
+
         return $stats;
     }
 
@@ -79,8 +155,8 @@ class AichatbotAlms extends Model
 
         while ($row = sql_fetch_assoc($res)) {
             $userid = $row['user_id'];
-            $user = $aclManager->getUser($userid,false,true);
-            if($user){
+            $user = $aclManager->getUser($userid, false, true);
+            if ($user) {
                 $username = $aclManager->relativeId($user['userid']);
                 $row['username'] = $username;
             }
@@ -89,4 +165,208 @@ class AichatbotAlms extends Model
 
         return $list;
     }
+
+    public function getFaqs(): array
+    {
+        $res = sql_query("
+        SELECT id, question, status, created_at
+        FROM ai_faqs
+        ORDER BY id DESC
+    ");
+
+        $list = [];
+
+        while ($row = sql_fetch_assoc($res)) {
+            $list[] = $row;
+        }
+
+        return $list;
+    }
+
+    public function getFaqsPaginated(int $limit, int $offset, string $q = '', string $status = ''): array
+    {
+        $where = "WHERE 1=1";
+
+        if ($q !== '') {
+            $qSafe = sanitizeData($q);
+            $where .= " AND question LIKE '%$qSafe%'";
+        }
+
+        if ($status !== '') {
+            $statusSafe = sanitizeData($status);
+            $where .= " AND status = '$statusSafe'";
+        }
+
+        // Total count
+        $totalRow = sql_fetch_row(sql_query("SELECT COUNT(*) FROM ai_faqs $where"));
+        $total = (int)$totalRow[0];
+
+        $res = sql_query("
+            SELECT id, question, status, index_status, created_at
+            FROM ai_faqs $where
+            ORDER BY id DESC " . sql_get_limit($limit, $offset, true)
+        );
+
+        $rows = [];
+
+        while ($row = sql_fetch_assoc($res)) {
+            $rows[] = $row;
+        }
+
+        return [
+            'rows' => $rows,
+            'total' => $total
+        ];
+    }
+
+    public function deleteDocument(int $id): void
+    {
+        $doc = sql_fetch_assoc(sql_query("
+            SELECT file_path FROM ai_documents WHERE id = $id
+        "));
+
+        if ($doc) {
+            $filePath = _base_ . '/files/aichatbot/' . $doc['file_path'];
+            if (file_exists($filePath)) unlink($filePath);
+        }
+
+        $this->deleteChunks('document', $id);
+
+        sql_query("DELETE FROM ai_documents WHERE id=$id");
+    }
+
+    public function indexFaq(int $faqId): void
+    {
+        $faq = $this->getFaqById($faqId);
+        if (!$faq || $faq['status'] !== 'published') return;
+
+        $this->deleteChunks('faq', $faqId);
+
+        $content = $faq['question'] . "\n\n" . $faq['answer'];
+
+        $embedding = AichatbotAiService::generateEmbedding($content);
+
+        sql_query("
+            INSERT INTO ai_chunks (source_type,source_id,content,embedding,metadata)
+            VALUES (
+                'faq',
+                $faqId,
+                '" . sanitizeData($content) . "',
+                '" . sanitizeData(json_encode($embedding)) . "',
+                '" . sanitizeData(json_encode([
+                'title' => 'FAQ',
+                'section' => $faq['question'],
+                'type' => 'faq',
+                'created_at' => date('Y-m-d H:i:s')
+            ])) . "'
+            )
+        ");
+    }
+
+    public function deleteChunks(string $type, int $id): void
+    {
+        sql_query("
+        DELETE FROM ai_chunks
+        WHERE source_type = '" . sanitizeData($type) . "'
+        AND source_id = $id
+    ");
+    }
+
+    private function splitIntoChunks(string $text, int $size = 1000): array
+    {
+        $chunks = [];
+        $length = strlen($text);
+
+        for ($i = 0; $i < $length; $i += $size) {
+            $chunks[] = substr($text, $i, $size);
+        }
+
+        return $chunks;
+    }
+
+    public function getFaqById(int $id): ?array
+    {
+        return sql_fetch_assoc(sql_query("
+            SELECT * FROM ai_faqs WHERE id = $id
+        ")) ?: null;
+    }
+
+    public function createFaq(string $question, string $answer, string $status): int
+    {
+        sql_query("
+        INSERT INTO ai_faqs (question, answer, status)
+        VALUES (
+            '" . sanitizeData($question) . "',
+            '" . sanitizeData($answer) . "',
+            '" . sanitizeData($status) . "'
+        )
+    ");
+
+        return sql_insert_id();
+    }
+
+    public function updateFaq(int $id, string $question, string $answer, string $status): void
+    {
+        $currentDate = date('Y-m-d H:i:s');
+        sql_query("
+        UPDATE ai_faqs
+        SET question = '" . sanitizeData($question) . "',
+            answer   = '" . sanitizeData($answer) . "',
+            status   = '" . sanitizeData($status) . "',
+            updated_at = '$currentDate'
+        WHERE id = $id
+    ");
+    }
+
+    public function toggleFaqStatus(int $id): string
+    {
+        $currentDate = date('Y-m-d H:i:s');
+        $row = sql_fetch_row(sql_query("SELECT status FROM ai_faqs WHERE id = $id"));
+
+        if (!$row) return 'draft';
+
+        $newStatus = ($row[0] === 'published') ? 'draft' : 'published';
+
+        sql_query("
+            UPDATE ai_faqs SET status = '$newStatus', updated_at = '$currentDate' WHERE id = $id
+        ");
+
+        return $newStatus;
+    }
+
+    public function deleteFaq(int $id): void
+    {
+        $this->deleteChunks('faq', $id);
+        sql_query("DELETE FROM ai_faqs WHERE id=$id");
+    }
+
+    public function reindexFaq(int $faqId): void
+    {
+        $faq = $this->getFaqById($faqId);
+        if (!$faq || $faq['status'] !== 'published') return;
+
+        $this->deleteChunks('faq', $faqId);
+
+        $content = $faq['question'] . "\n\n" . $faq['answer'];
+
+        $embedding = AichatbotAiService::generateEmbedding($content);
+
+        sql_query("
+        INSERT INTO ai_chunks (source_type,source_id,content,embedding,metadata)
+        VALUES (
+            'faq',
+            $faqId,
+            '" . sanitizeData($content) . "',
+            '" . sanitizeData(json_encode($embedding)) . "',
+            '" . sanitizeData(json_encode([
+                'title' => 'FAQ',
+                'section' => $faq['question'],
+                'type' => 'faq',
+                'created_at' => date('Y-m-d H:i:s')
+            ])) . "'
+        )
+    ");
+    }
+
+
 }

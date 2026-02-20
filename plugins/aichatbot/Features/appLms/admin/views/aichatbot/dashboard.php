@@ -15,6 +15,12 @@
                 Manage Knowledge Repository
             </a>
 
+            <a href="index.php?r=alms/aichatbot/faqs"
+               class="forma-button">
+                <i class="fa fa-question-circle"></i>
+                Manage FAQs
+            </a>
+
             <a href="index.php?r=alms/aichatbot/settings"
                class="forma-button forma-button-v1">
                 <i class="fa fa-cog"></i>
@@ -50,7 +56,7 @@
 <div class="row">
 
     <!-- Documents -->
-    <div class="col-12 col-md-3">
+    <div class="col-12 col-md-2">
         <a class="box box-link-pop text-center" href="index.php?r=alms/aichatbot/documents">
             <div class="box-body py-25">
                 <p class="fs-40 text-primary">
@@ -65,7 +71,7 @@
     </div>
 
     <!-- Chunks -->
-    <div class="col-12 col-md-3">
+    <div class="col-12 col-md-2">
         <a class="box box-link-pop text-center" href="javascript:void(0)">
             <div class="box-body py-25">
                 <p class="fs-40 text-info">
@@ -80,7 +86,7 @@
     </div>
 
     <!-- Conversations -->
-    <div class="col-12 col-md-3">
+    <div class="col-12 col-md-2">
         <a class="box box-link-pop text-center" href="javascript:void(0)">
             <div class="box-body py-25">
                 <p class="fs-40 text-success">
@@ -95,7 +101,7 @@
     </div>
 
     <!-- Active Chats -->
-    <div class="col-12 col-md-3">
+    <div class="col-12 col-md-2">
         <a class="box box-link-pop text-center" href="javascript:void(0)">
             <div class="box-body py-25">
                 <p class="fs-40 text-warning">
@@ -104,6 +110,21 @@
                 <p class="fw-600">
                     <i class="fa fa-circle me-5 text-warning"></i>
                     Active Chats
+                </p>
+            </div>
+        </a>
+    </div>
+
+    <!-- FAQs -->
+    <div class="col-12 col-md-2">
+        <a class="box box-link-pop text-center" href="index.php?r=alms/aichatbot/faqs">
+            <div class="box-body py-25">
+                <p class="fs-40 text-danger">
+                    <strong><?php echo $stats['faqs']; ?></strong>
+                </p>
+                <p class="fw-600">
+                    <i class="fa fa-question-circle me-5 text-danger"></i>
+                    FAQs
                 </p>
             </div>
         </a>

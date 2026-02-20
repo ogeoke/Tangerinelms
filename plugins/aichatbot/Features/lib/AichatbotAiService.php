@@ -4,18 +4,16 @@ use FormaLms\lib\Get;
 
 defined('IN_FORMA') or exit('Direct access is forbidden');
 
-define('AI_API_KEY', env('AI_API_KEY',''));
-define('AI_MODEL', env('AI_MODEL','gpt-4o-mini'));
-define('AI_ENDPOINT', env('AI_ENDPOINT',''));
-
 class AichatbotAiService
 {
+    protected static $debug = false;
+
     public static function getConfig(): array
     {
         return [
-            'api_key'  => Get::sett('aichatbot_api_key', defined('AI_API_KEY') ? AI_API_KEY : ''),
-            'endpoint' => Get::sett('aichatbot_api_endpoint', defined('AI_ENDPOINT') ? AI_ENDPOINT : ''),
-            'model'    => Get::sett('aichatbot_model', defined('AI_MODEL') ? AI_MODEL : ''),
+            'api_key' => Get::sett('aichatbot_api_key', env('AI_API_KEY')),
+            'endpoint' => Get::sett('aichatbot_api_endpoint', env('AI_ENDPOINT')),
+            'model' => Get::sett('aichatbot_model', env('AI_MODEL')),
         ];
     }
 
@@ -23,9 +21,9 @@ class AichatbotAiService
     {
         $config = self::getConfig();
 
-        $apiKey   = $config['api_key'];
+        $apiKey = $config['api_key'];
         $endpoint = $config['endpoint'];
-        $model    = $config['model'];
+        $model = $config['model'];
 
         if (!$apiKey || !$endpoint || !$model) {
             self::logError('AI configuration incomplete', $config);
@@ -45,10 +43,11 @@ class AichatbotAiService
                 ]
             ],
             'temperature' => $temperature,
-            'max_tokens'  => $maxTokens
+            'max_tokens' => $maxTokens
         ];
 
-        $ch = curl_init($endpoint);
+        $chatUrl = self::getChatUrl();
+        $ch = curl_init($chatUrl);
 
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
@@ -62,9 +61,14 @@ class AichatbotAiService
         ]);
 
         $response = curl_exec($ch);
-
         $curlError = curl_error($ch);
-        $httpCode  = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+        // 🔍 Always log raw response
+        self::logError('RAW AI RESPONSE', [
+            'http_code' => $httpCode,
+            'response' => $response
+        ]);
 
         if ($curlError) {
             self::logError('cURL Error: ' . $curlError);
@@ -112,8 +116,8 @@ class AichatbotAiService
 
         $entry = [
             'timestamp' => date('Y-m-d H:i:s'),
-            'message'   => $message,
-            'context'   => $context
+            'message' => $message,
+            'context' => $context
         ];
 
         file_put_contents(
@@ -133,6 +137,188 @@ class AichatbotAiService
         );
 
         return trim(strtoupper($response)) === 'OK';
+    }
+
+    public static function generateEmbedding(string $text): ?array
+    {
+        $config = self::getConfig();
+
+        $apiKey = $config['api_key'];
+        $endpoint = rtrim($config['endpoint'], '/');
+        $model = 'text-embedding-ada-002';
+
+        if (!$apiKey || !$endpoint) {
+            self::logError('Embedding configuration incomplete');
+            return null;
+        }
+
+        $payload = [
+            'model' => $model,
+            'input' => $text
+        ];
+
+        $ch = curl_init(self::getEmbeddingUrl());
+
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST => true,
+            CURLOPT_HTTPHEADER => [
+                'Content-Type: application/json',
+                'Authorization: Bearer ' . $apiKey
+            ],
+            CURLOPT_POSTFIELDS => json_encode($payload),
+            CURLOPT_TIMEOUT => 30
+        ]);
+
+        $response = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+        if (curl_errno($ch) || $httpCode !== 200) {
+            self::logError('Embedding API error', $response);
+            curl_close($ch);
+            return null;
+        }
+
+        curl_close($ch);
+
+        $decoded = json_decode($response, true);
+
+        if (!isset($decoded['data'][0]['embedding'])) {
+            self::logError('Embedding structure invalid', $decoded);
+            return null;
+        }
+
+        $embedding = $decoded['data'][0]['embedding'];
+
+        // 🔒 Dimension enforcement
+        if (!is_array($embedding) || count($embedding) !== 1536) {
+            self::logError('Embedding dimension mismatch', [
+                'expected' => 1536,
+                'actual' => is_array($embedding) ? count($embedding) : 'invalid'
+            ]);
+            return null;
+        }
+
+        return $embedding;
+    }
+
+
+    private static function getBaseUrl(): string
+    {
+        return rtrim(self::getConfig()['endpoint'], '/');
+    }
+
+    private static function getChatUrl(): string
+    {
+        return self::getBaseUrl() . '/chat/completions';
+    }
+
+    private static function getEmbeddingUrl(): string
+    {
+        return self::getBaseUrl() . '/embeddings';
+    }
+
+    public static function searchSimilarChunks(string $query, int $topK = 5): array
+    {
+        $queryEmbedding = self::generateEmbedding($query);
+
+        // 🔁 FALLBACK IF EMBEDDING FAILS
+        if (!$queryEmbedding) {
+            self::logError('Embedding failed — using keyword fallback');
+
+            return self::keywordSearch($query, $topK);
+        }
+
+        $results = [];
+
+        $res = sql_query("
+        SELECT id, content, embedding, metadata
+        FROM ai_chunks
+        WHERE embedding IS NOT NULL
+    ");
+
+        while ($row = sql_fetch_assoc($res)) {
+
+            $chunkEmbedding = json_decode($row['embedding'], true);
+
+            if (!$chunkEmbedding || count($chunkEmbedding) !== 1536) {
+                continue;
+            }
+
+            $score = self::cosineSimilarity($queryEmbedding, $chunkEmbedding);
+
+            $results[] = [
+                'id' => $row['id'],
+                'content' => $row['content'],
+                'metadata' => json_decode($row['metadata'], true),
+                'score' => $score
+            ];
+        }
+
+        usort($results, fn($a, $b) => $b['score'] <=> $a['score']);
+
+        if (empty($results)) {
+            self::logError('No semantic results — using keyword fallback');
+            return self::keywordSearch($query, $topK);
+        }
+
+        return array_slice($results, 0, $topK);
+    }
+
+    private static function keywordSearch(string $query, int $topK): array
+    {
+        $safeQuery = sanitizeData($query);
+
+        $res = sql_query("
+        SELECT id, content, metadata
+        FROM ai_chunks
+        WHERE content LIKE '%$safeQuery%'
+        LIMIT $topK
+    ");
+
+        $results = [];
+
+        while ($row = sql_fetch_assoc($res)) {
+            $results[] = [
+                'id' => $row['id'],
+                'content' => $row['content'],
+                'metadata' => json_decode($row['metadata'], true),
+                'score' => 0.5
+            ];
+        }
+
+        return $results;
+    }
+
+    private static function cosineSimilarity(array $a, array $b): float
+    {
+        $dotProduct = 0.0;
+        $normA = 0.0;
+        $normB = 0.0;
+
+        $length = min(count($a), count($b));
+
+        for ($i = 0; $i < $length; $i++) {
+            $dotProduct += $a[$i] * $b[$i];
+            $normA += $a[$i] * $a[$i];
+            $normB += $b[$i] * $b[$i];
+        }
+
+        if ($normA == 0 || $normB == 0) {
+            return 0;
+        }
+
+        return $dotProduct / (sqrt($normA) * sqrt($normB));
+    }
+
+
+    public static function debug()
+    {
+        if (self::$debug) {
+            ini_set('display_errors', 1);
+            ini_set('display_startup_errors', 1);
+            error_reporting(E_ALL);
+        }
     }
 
 }

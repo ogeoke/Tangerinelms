@@ -693,6 +693,7 @@ function report_category()
         Form::openForm('repcat_form', 'index.php?modname=report&op=report_rows_filter') .
         Form::getHidden('set_category', 'set_category', 1) .
         Form::getTextField('Report Name', 'report_name', 'report_name', '200') .
+        Form::getTextField('Recipient Email', 'recipient_email', 'recipient_email', '200') .
         Form::getDropDown($lang->def('_SELECT_REPORT_CATEGORY'), 'id_report', 'id_report', $temp) .
 
         // Placeholder div for dynamic report type dropdown
@@ -757,6 +758,7 @@ function report_rows_filter()
     }
     $reportTempData['id_report'] = FormaLms\lib\Get::req('id_report', DOTY_ALPHANUM, false);
     $reportTempData['report_name'] = FormaLms\lib\Get::req('report_name', DOTY_STRING, false);
+    $reportTempData['recipient_email'] = FormaLms\lib\Get::req('recipient_email', DOTY_STRING, false);
     $session->set(_REPORT_SESSION, $reportTempData);
     $session->save();
   }

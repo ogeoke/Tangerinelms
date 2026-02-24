@@ -1045,9 +1045,14 @@ class CourseAlms extends Model
 
         $date_begin = !empty($data_params['course_date_begin']) ? "'" . Format::pickerToDb($data_params['course_date_begin'], 'date') . "'" : "null";
         $date_end = !empty($data_params['course_date_end']) ? "'" . Format::pickerToDb($data_params['course_date_end'], 'date') . "'" : "null";
+        $date_query = 'SELECT date_begin , date_end FROM %lms_course WHERE idCourse=' . (int)$id_course;
+        $date_res = sql_query($date_query);
+        list($old_date_begin , $old_date_end ) = sql_fetch_row($date_res);
 
+        $new_date_begin = ($date_begin !== "null") ? str_replace("'", "", $date_begin) : null;
+        $new_date_end   = ($date_end !== "null")   ? str_replace("'", "", $date_end)   : null;
+        $date_changed =  (($old_date_begin ?: null) !== $new_date_begin || ($old_date_end ?: null) !== $new_date_end);
         // $date_end = Format::self::pickerToDb($data_params['course_date_end'], 'date');
-
         if ($data_params['can_subscribe'] == '2') {
             $sub_start_date = Format::pickerToDb($data_params['sub_start_date'], 'date');
             $sub_end_date = Format::pickerToDb($data_params['sub_end_date'], 'date');
@@ -1182,7 +1187,7 @@ class CourseAlms extends Model
 
         // Course Creation
         $oldCourseInfo = $course_man->getAllInfo();
-        $newCourseInfo = $new_course->getAllInfo();
+        $newCourseInfo = $new_course->getAllInfo();        
         // Course Info Edit
         Events::trigger('core.logger.activitylog', [
             'action' => 'Course Info Edit',
@@ -1194,8 +1199,32 @@ class CourseAlms extends Model
             'other_info' => ''
         ]);
 
-
+    if($date_changed){
+        $this->sendmail($id_course, $data_params['course_name'], $old_date_begin, $old_date_end, $new_date_begin, $new_date_end);
+    }
         return $res;
+    }
+
+    public function sendmail($id_course, $course_name, $old_date_begin, $old_date_end, $new_date_begin, $new_date_end){
+        require_once _base_ . '/lib/lib.eventmanager.php';
+        $array_subst = [
+            '[course]' => $course_name,
+            '[old_date_begin]' => $old_date_begin,
+            '[old_date_end]' => $old_date_end,
+            '[new_date_begin]' => $new_date_begin,
+            '[new_date_end]' => $new_date_end
+        ];
+
+        $msg_composer = new EventMessageComposer();
+        $msg_composer->setSubjectLangText('email', '_COURSE_SCHEDULE_UPDATE_SUBJECT', $array_subst);
+        $msg_composer->setBodyLangText('email', '_COURSE_SCHEDULE_UPDATE_TEXT', $array_subst);
+        
+        $sql = "SELECT idUser FROM %lms_courseuser WHERE idCourse = $id_course";
+        $result = sql_query($sql);
+        while ($row = sql_fetch_object($result)) {
+            $recipients[] = $row->idUser;
+        }
+        createNewAlert('CourseScheduleUpdate', 'schedule', 'edit', '1', 'Course ' . $$course_name . ' schedule was modified', $recipients, $msg_composer);
     }
 
     public function manageCourseFile($new_file_id, $old_file, $path, $quota_available, $delete_old, $is_image = false, $width = 300, $height = 300)

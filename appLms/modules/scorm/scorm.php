@@ -193,6 +193,12 @@ function scorm_ajax_response($isAjax, $success, $message, $redirect = '')
 
 function insitem()
 {
+    register_shutdown_function(function () {
+        $e = error_get_last();
+        if ($e) {
+            logError('SCORM FATAL: ' . print_r($e, true));
+        }
+    });
     // check permissions (if needed)
     //checkPerm( 'view', FALSE, 'storage' );
 
@@ -258,6 +264,7 @@ function insitem()
     // Upload the file
     if (fsMethod()) {
         $uploadResponse = api_sl_upload($_FILES['attach']['tmp_name'], $path . $savefile, '', $isScorm);
+        logError($uploadResponse);
         if (!$uploadResponse['success'] || empty($uploadResponse['data']['file']['path'])) {
             $msg = 'Upload failed';
             \FormaLms\lib\Forma::addError($msg);

@@ -542,3 +542,30 @@ function sql_rollback()
     $db = \FormaLms\db\DbConn::getInstance();
     $db->rollback();
 }
+
+function sql_json_value(string $column, string $jsonPath): string
+{
+    $dbDriver = getDatabaseDriver();
+
+    switch ($dbDriver) {
+        case 'mssql':
+            return "JSON_VALUE($column, '$jsonPath')";
+        case 'mysqli':
+        default:
+            return "JSON_UNQUOTE(JSON_EXTRACT($column, '$jsonPath'))";
+    }
+}
+
+function sql_json_equals(string $column, string $jsonPath, string $value): string
+{
+    $dbDriver = getDatabaseDriver();
+    $value = sanitizeData($value);
+
+    switch ($dbDriver) {
+        case 'mssql':
+            return "JSON_VALUE($column, '$jsonPath') = '$value'";
+        case 'mysqli':
+        default:
+            return "JSON_UNQUOTE(JSON_EXTRACT($column, '$jsonPath')) = '$value'";
+    }
+}

@@ -12,8 +12,8 @@
  */
 use FormaLms\lib\Session\SessionManager;
 
-ini_set('session.cookie_secure', '1');
-ini_set('session.cookie_httponly', '1');
+//ini_set('session.cookie_secure', '1');
+//ini_set('session.cookie_httponly', '1');
 date_default_timezone_set('Africa/Lagos');
 
 const LMS = true;
@@ -118,6 +118,8 @@ if($session->has('badge_notify')){
     $session->remove('badge_notify');
     $session->save();
 }
+
+Events::trigger('core.ai.widget');
 
 //Events::trigger('core.tiga.badgeNotify', ['badgeId' => 4, 'userIdst' => 11840]);
 $excludedPaths = ['lms/lo/show', 'lomanagerorganization','lomanager','coursereport','coursestats','adm/userselector'];

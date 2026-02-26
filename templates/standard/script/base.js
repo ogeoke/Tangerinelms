@@ -202,66 +202,38 @@ function scrollToId(id) {
     });
 }
 
-window.loadingModalInstance = window.loadingModalInstance || null;
+window.loadingOverlay = window.loadingOverlay || null;
 
-function showLoadingModal(loadingMessage = "Please wait...") {
-    loadingMessage =
-        loadingMessage.trim() !== "" ? loadingMessage : "Please wait...";
+function showLoadingModal(message = "Please wait...") {
+    message = message.trim() !== "" ? message : "Please wait...";
 
-    let modalEl = document.getElementById("loadingModal");
-
-    if (!modalEl) {
-        const modalHtml = `
-      <div class="modal center-modal fade loadingmodal" id="loadingModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
-        <div class="modal-dialog modal-md">
-          <div class="modal-content rounded">
-            <div class="modal-body text-center">
-              <div class="lds-spinner">
-                <div></div><div></div>
-                <div></div><div></div>
-                <div></div><div></div>
-                <div></div><div></div>
-                <div></div><div></div>
-                <div></div><div></div>
-              </div>
-              <p id="loadingmsg">${loadingMessage}</p>
+    if (!window.loadingOverlay) {
+        const overlay = document.createElement("div");
+        overlay.id = "loadingOverlay";
+        overlay.innerHTML = `
+            <div class="loading-box">
+                <div class="lds-spinner">
+                    ${"<div></div>".repeat(12)}
+                </div>
+                <p id="loadingmsg">${message}</p>
             </div>
-          </div>
-        </div>
-      </div>
-    `;
+        `;
 
-        document.body.insertAdjacentHTML("beforeend", modalHtml);
-        modalEl = document.getElementById("loadingModal");
+        document.body.appendChild(overlay);
+        window.loadingOverlay = overlay;
     } else {
-        modalEl.querySelector("#loadingmsg").textContent = loadingMessage;
+        window.loadingOverlay.querySelector("#loadingmsg").textContent = message;
     }
 
-    if (!window.loadingModalInstance) {
-        window.loadingModalInstance = new bootstrap.Modal(modalEl, {
-            backdrop: "static",
-            keyboard: false
-        });
-    }
-
-    window.loadingModalInstance.show();
+    document.body.classList.add("loading-active");
 }
 
 function hideLoadingModal() {
-    const modalEl = document.getElementById("loadingModal");
-    if (!modalEl || !window.loadingModalInstance) return;
+    if (!window.loadingOverlay) return;
 
-    modalEl.addEventListener(
-        "hidden.bs.modal",
-        () => {
-            window.loadingModalInstance.dispose();
-            window.loadingModalInstance = null;
-            modalEl.remove();
-        },
-        {once: true}
-    );
-
-    window.loadingModalInstance.hide();
+    window.loadingOverlay.remove();
+    window.loadingOverlay = null;
+    document.body.classList.remove("loading-active");
 }
 
 $(document).ready(function () {

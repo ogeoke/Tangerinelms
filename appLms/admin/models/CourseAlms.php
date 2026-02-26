@@ -709,9 +709,16 @@ class CourseAlms extends Model
 
         $is_default_course_qry = '';
         $is_default_course_val = '';
+        $enable_recommendation_qry = '';
+        $enable_recommendation_val = '';
         if (sql_column_exists('%lms_course', 'is_default_course')) {
             $is_default_course_qry = ', is_default_course';
             $is_default_course_val = ',' . (int)$data_params['is_default_course'] ?: 0;
+        }
+
+        if (sql_column_exists('%lms_course', 'enable_recommendation')) {
+            $enable_recommendation_qry = ', enable_recommendation';
+            $enable_recommendation_val = ',' . (int)$data_params['enable_recommendation'] ?: 0;
         }
 
         $description = sql_encodeStringForDB($data_params['course_descr']);
@@ -719,7 +726,7 @@ class CourseAlms extends Model
 
         $query_course = "
         INSERT INTO %lms_course
-        (idCategory,code,name,description,box_description,lang_code,STATUS,level_show_user,subscribe_method,credits,create_date,linkSponsor,imgSponsor ,img_course ,img_material ,img_othermaterial ,course_demo,mediumTime ,sendCalendar ,calendarId ,permCloseLO,userStatusOp ,difficult,show_progress,show_time,show_who_online,show_extra_info,show_rules ,direct_play,date_begin ,date_end ,hour_begin ,hour_end ,valid_time ,min_num_subscribe ,max_num_subscribe ,selling,prize ,course_type,course_edition ,course_quota ,used_space ,allow_overbooking ,can_subscribe,sub_start_date ,sub_end_date ,advance,show_result,use_logo_in_courselist,auto_unsubscribe,unsubscribe_date_limit,autoregistration_code $is_default_course_qry)
+        (idCategory,code,name,description,box_description,lang_code,STATUS,level_show_user,subscribe_method,credits,create_date,linkSponsor,imgSponsor ,img_course ,img_material ,img_othermaterial ,course_demo,mediumTime ,sendCalendar ,calendarId ,permCloseLO,userStatusOp ,difficult,show_progress,show_time,show_who_online,show_extra_info,show_rules ,direct_play,date_begin ,date_end ,hour_begin ,hour_end ,valid_time ,min_num_subscribe ,max_num_subscribe ,selling,prize ,course_type,course_edition ,course_quota ,used_space ,allow_overbooking ,can_subscribe,sub_start_date ,sub_end_date ,advance,show_result,use_logo_in_courselist,auto_unsubscribe,unsubscribe_date_limit,autoregistration_code $is_default_course_qry $enable_recommendation_qry)
         VALUES(
             '" . (isset($data_params['idCategory']) ? $data_params['idCategory'] : 0) . "',
             '" . $data_params['course_code'] . "',
@@ -772,7 +779,7 @@ class CourseAlms extends Model
             '" . (isset($data_params['use_logo_in_courselist']) ? '1' : '0') . "',
             '" . (int)$data_params['auto_unsubscribe'] . "',
             " . (isset($data_params['use_unsubscribe_date_limit']) && $data_params['use_unsubscribe_date_limit'] > 0 ? "'" . Format::pickerToDb($data_params['unsubscribe_date_limit'], 'date') . "'" : 'NULL') . ",
-            '" . $autoregistration_code_qry . "' $is_default_course_val
+            '" . $autoregistration_code_qry . "' $is_default_course_val . $enable_recommendation_val
         )";
 
         if (!sql_query($query_course)) {

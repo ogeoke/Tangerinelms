@@ -345,7 +345,7 @@ class ElearningLms extends Model
         ];
     }
 
-    public function getCourseList($conditions=[], $limit= ''): array
+    public function getCourseList($conditions=[], $limit= '', $enable_recommendation=false): array
     {
         $db = \FormaLms\db\DbConn::getInstance();
         $top = !empty($limit) ? " TOP $limit " : "";
@@ -375,6 +375,13 @@ class ElearningLms extends Model
             }
         }
 
+        $enable_recommendation_clause = "";
+        if($enable_recommendation){
+            if(sql_column_exists('%lms_course','enable_recommendation')){
+                $enable_recommendation_clause = " AND enable_recommendation = 1 ";
+            }
+        }
+
         $query = "SELECT $top *"
             . " FROM %lms_course"
             . " WHERE status NOT IN (" . CST_PREPARATION . ", " . CST_CONCLUDED . ", " . CST_CANCELLED . ")"
@@ -384,11 +391,9 @@ class ElearningLms extends Model
                          (sub_start_date IS NULL OR '" . date('Y-m-d') . "' >= sub_start_date)) OR
                         (can_subscribe=1) AND subscribe_method=2
 					) "
-            . $user_catalog_query . $whereClause;
-
+            . $user_catalog_query . $enable_recommendation_clause . $whereClause;
         $query = preg_replace('/\s+AND\s*\(\s*\)\s*$/i', '', trim($query));
         $query .= " ORDER BY name";
-
         $res = $db->query($query);
 
         $courses = [];

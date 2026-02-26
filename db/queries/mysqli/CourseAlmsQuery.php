@@ -121,6 +121,9 @@ class CourseAlmsQuery
         if(sql_column_exists('%lms_course','is_default_course')){
             $query_course .= ", is_default_course = " . (int)$data_params['is_default_course'] ?:0;
         }
+        if(sql_column_exists('%lms_course','enable_recommendation')){
+            $query_course .= ", enable_recommendation = " . (int)$data_params['enable_recommendation'] ?:0;
+        }
 
         $query_course .= " WHERE idCourse = '" . $id_course . "'";
 

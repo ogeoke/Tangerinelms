@@ -25,7 +25,7 @@ class HomeLmsController extends LmsController
         $title = 'Home';
 
         $elearningController = new ElearningLmsController();
-        $recentlyViewedCourses = $elearningController->getRecentlyViewedCourses();
+        $recentlyViewedCourses = $elearningController->getRecentlyViewedCourses(null, true);
         $recommended_based_on_enrollment = $elearningController->getRecommendedCourses();
         $recommended_based_on_completed = $elearningController->getRecommendedCourses('completed');
         $recommended_based_on_subscribed_users = [];

@@ -1661,6 +1661,9 @@ class Validator
 
     public static function isExecutableOrWebAppFile($filePath)
     {
+        if(empty($filePath)){
+            return false;
+        }
         // List of executable MIME types and file extensions
         $executableMimeTypes = [
             "application/x-msdownload", // .exe files
@@ -2981,5 +2984,13 @@ if (!function_exists('getAdminUrl')) {
     function getAdminUrl()
     {
         return strtolower(\EnvUtil::getEnv('BACKEND_URL') ?: '');
+    }
+}
+
+if (!function_exists('env')) {
+    function env($key, $default = null)
+    {
+        $value = \EnvUtil::getEnv($key);
+        return $value !== null ? $value : $default;
     }
 }

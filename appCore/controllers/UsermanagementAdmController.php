@@ -67,13 +67,13 @@ class UsermanagementAdmController extends AdmController
         }
 
         // Check if the client license has reached the max number of users it can create
-        if(!isSpecialUser()){
+        if (!isSpecialUser()) {
             $pg = new PluginManager('licmgr');
             if ($pg::is_plugin_active("LicenseManager")) {
                 $exceedMaxUser = $pg->run('hasExceededMaxAllowedUsers')['LicenseManager'];
-                if($exceedMaxUser){
-                   $this->permissions['add_user'] = false;
-                   $this->reached_max_user_created = true;
+                if ($exceedMaxUser) {
+                    $this->permissions['add_user'] = false;
+                    $this->reached_max_user_created = true;
                 }
 
             }
@@ -284,12 +284,12 @@ class UsermanagementAdmController extends AdmController
 
         if (stristr($sort, '_dyn_field_') !== false) {
             $index = str_replace('_dyn_field_', '', $sort);
-            $sort = $var_fields[(int) $index];
+            $sort = $var_fields[(int)$index];
         }
 
-        if(FormaLms\lib\Get::req('select_node', DOTY_INT, 0)) {
+        if (FormaLms\lib\Get::req('select_node', DOTY_INT, 0)) {
             $this->_setSessionValue('selected_node', $idOrg);
-         }
+        }
 
         $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
 
@@ -335,7 +335,7 @@ class UsermanagementAdmController extends AdmController
             foreach ($list as $idst => $record) {
                 $userId = $acl_man->relativeId($record['userid']);
                 $record_row = [
-                    'id' => (int) $record['idst'],
+                    'id' => (int)$record['idst'],
                     'userid' => Layout::highlight($acl_man->relativeId($record['userid']), $filter_text),
                     'firstname' => Layout::highlight($record['firstname'], $filter_text),
                     'lastname' => Layout::highlight($record['lastname'], $filter_text),
@@ -343,10 +343,10 @@ class UsermanagementAdmController extends AdmController
                     'register_date' => Format::date($record['register_date'], 'datetime'),
                     'lastenter' => Format::date($record['lastenter'], 'datetime'),
                     'unassoc' => $idOrg > 0 ? (!empty($record['is_descendant']) ? 0 : 1) : -1,
-                    'valid' => (int) $record['valid'] > 0 ? 1 : 0,
-                    'mod' => (!isSpecialUser($userId)) ? 'ajax.adm_server.php?r=' . $this->link . '/moduser&id=' . (int) $idst : (isSpecialUser($userId) &&isSpecialUser() ? 'ajax.adm_server.php?r=' . $this->link . '/moduser&id=' . (int) $idst : false),
-                    'del' => ($idst != $current_user && !isSpecialUser($userId)) ? 'ajax.adm_server.php?r=' . $this->link . '/deluser&id=' . (int) $idst : false,
-                    'is_ldap' => Layout::highlight((int) $record['is_ldap'] > 0 ? 'LDAP' : 'Manual', $filter_text)
+                    'valid' => (int)$record['valid'] > 0 ? 1 : 0,
+                    'mod' => (!isSpecialUser($userId)) ? 'ajax.adm_server.php?r=' . $this->link . '/moduser&id=' . (int)$idst : (isSpecialUser($userId) && isSpecialUser() ? 'ajax.adm_server.php?r=' . $this->link . '/moduser&id=' . (int)$idst : false),
+                    'del' => ($idst != $current_user && !isSpecialUser($userId)) ? 'ajax.adm_server.php?r=' . $this->link . '/deluser&id=' . (int)$idst : false,
+                    'is_ldap' => Layout::highlight((int)$record['is_ldap'] > 0 ? 'LDAP' : 'Manual', $filter_text)
                 ];
 
                 foreach ($var_fields as $i => $value) {
@@ -371,7 +371,7 @@ class UsermanagementAdmController extends AdmController
                         $content = Format::date(substr($content, 0, 10), 'date');
                     }
                     if ($name == '_custom_' . $value) {
-                        $content = $user_entry_data[(int) $record['idst']][$value];
+                        $content = $user_entry_data[(int)$record['idst']][$value];
                     }
                     $record_row['_dyn_field_' . $i] = $content;
                 }
@@ -534,62 +534,60 @@ class UsermanagementAdmController extends AdmController
         require_once _base_ . '/lib/lib.eventmanager.php';
         $acl_man = \FormaLms\lib\Forma::getAclManager();
 
-        //check permissions
+        // Permission check
         if (!$this->permissions['add_user']) {
-            $output = ['success' => false, 'message' => $this->_getErrorMessage('no permission')];
-            echo $this->echoResult($output);
-
+            echo $this->echoResult([
+                'success' => false,
+                'message' => $this->_getErrorMessage('no permission')
+            ]);
             return;
         }
 
-        $userid = FormaLms\lib\Get::req('username', DOTY_STRING, '');
-        $password = FormaLms\lib\Get::Req('password', DOTY_STRING, '');
+        $rawUserId = trim(FormaLms\lib\Get::req('username', DOTY_STRING, ''));
+        $password = FormaLms\lib\Get::req('password', DOTY_STRING, '');
         $password_confirm = FormaLms\lib\Get::req('password_confirm', DOTY_STRING, '');
 
-        $output = [];
-
-        if ($userid == '') {
-            $output['success'] = false;
-            $output['message'] = Lang::t('_ERR_INVALID_USER', 'register');
-            echo $this->echoResult($output);
-
+        if ($rawUserId === '') {
+            echo $this->echoResult([
+                'success' => false,
+                'message' => Lang::t('_ERR_INVALID_USER', 'register')
+            ]);
             return;
         }
 
-        if(!isSuperAdmin() && isUsernameBlacklisted($userid)){
-            $output['success'] = false;
-            $output['message'] = "This username is not allowed. Please choose a different one.";
-            echo $this->echoResult($output);
-
+        if (!isSuperAdmin() && isUsernameBlacklisted($rawUserId)) {
+            echo $this->echoResult([
+                'success' => false,
+                'message' => 'This username is not allowed. Please choose a different one.'
+            ]);
             return;
         }
 
-        $username = $userid;
+        if ($password !== $password_confirm) {
+            echo $this->echoResult([
+                'success' => false,
+                'message' => Lang::t('_ERR_PASSWORD_NO_MATCH', 'register')
+            ]);
+            return;
+        }
 
-        //handle user id by tenant admin
+        $userid = $rawUserId;
         $userOrgId = null;
-        if(isCloudInstance()) {
+        if (isCloudInstance()) {
             $selectedOrgId = null;
             $selectedArray = FormaLms\lib\Get::req('sel', DOTY_MIXED, []);
             if (!empty($selectedArray)) {
                 $selectedOrgId = key($selectedArray);
             }
-            $userid = TenantContext::formatUserId($userid, $selectedOrgId);
 
-            if(isSuperAdmin()){
-                $userOrgId = $selectedOrgId ?? null;
-            }else{
+            $userid = TenantContext::formatUserId($rawUserId, $selectedOrgId);
+
+            if (isSuperAdmin()) {
+                $userOrgId = $selectedOrgId;
+            } else {
                 $tenantData = $this->session->get('tenant', null);
                 $userOrgId = $tenantData['orgId'] ?? null;
             }
-        }
-
-        if ($password != $password_confirm) {
-            $output['success'] = false;
-            $output['message'] = Lang::t('_ERR_PASSWORD_NO_MATCH', 'register');
-            echo $this->echoResult($output);
-
-            return;
         }
 
         $userdata = new stdClass();
@@ -598,78 +596,80 @@ class UsermanagementAdmController extends AdmController
         $userdata->lastname = trim(FormaLms\lib\Get::req('lastname', DOTY_STRING, ''));
         $userdata->email = trim(FormaLms\lib\Get::req('email', DOTY_STRING, ''));
         $userdata->password = $password;
-        $userdata->force_change = trim(FormaLms\lib\Get::Req('force_changepwd', DOTY_INT, 0));
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN) {
+        $userdata->force_change = (int)FormaLms\lib\Get::req('force_changepwd', DOTY_INT, 0);
+        $userdata->email_verified = 1;
+        $userdata->tenant_id = $userOrgId;
+
+        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() === ADMIN_GROUP_GODADMIN) {
             $userdata->level = FormaLms\lib\Get::req('level', DOTY_STRING, ADMIN_GROUP_USER);
         } else {
             $userdata->level = ADMIN_GROUP_USER;
         }
-        $userdata->email_verified = 1;
-        $userdata->tenant_id = $userOrgId;
-
-
         $validationRules = [
-            'userid'    => ['label' => 'Username',   'limit' => 35, 'pattern' => '/^[a-zA-Z0-9._-]+$/'],
+            'userid' => [
+                'label' => 'Username',
+                'limit' => 35,
+                'pattern' => '/^[a-zA-Z0-9._-]+(\/[a-zA-Z0-9._-]+)?$/'
+            ],
             'firstname' => ['label' => 'First Name', 'limit' => 30, 'pattern' => '/^[a-zA-Z0-9._-]+$/'],
-            'lastname'  => ['label' => 'Last Name',  'limit' => 30, 'pattern' => '/^[a-zA-Z0-9._-]+$/']
+            'lastname' => ['label' => 'Last Name', 'limit' => 30, 'pattern' => '/^[a-zA-Z0-9._-]+$/']
         ];
 
         foreach ($validationRules as $field => $rule) {
             $value = trim($userdata->$field ?? '');
-            // Check empty or invalid characters
-            if (empty($value) || !preg_match($rule['pattern'], $value)) {
-                $output = [
+
+            if ($value === '' || !preg_match($rule['pattern'], $value)) {
+                echo $this->echoResult([
                     'success' => false,
-                    'message' => "Invalid characters not allowed in {$rule['label']}: only letters, numbers, dots, underscores, and hyphens are allowed."
-                ];
-                echo $this->echoResult($output);
+                    'message' => "Invalid characters in {$rule['label']}."
+                ]);
                 return;
             }
 
             // Check length limit
             if (strlen($value) > $rule['limit']) {
-                $output = [
+                echo $this->echoResult([
                     'success' => false,
                     'message' => "{$rule['label']} must not exceed {$rule['limit']} characters."
-                ];
-                echo $this->echoResult($output);
+                ]);
                 return;
             }
         }
 
 
         if (!filter_var($userdata->email, FILTER_VALIDATE_EMAIL)) {
-            $output['success'] = false;
-            $output['message'] = 'Please enter a valid email address.';
-            echo $this->echoResult($output);
+            echo $this->echoResult([
+                'success' => false,
+                'message' => 'Please enter a valid email address.'
+            ]);
             return;
         }
 
         if (!$this->model->checkUserid($userdata->userid)) {
-            $output['success'] = false;
-            $output['message'] = Lang::t('_USERID_DUPLICATE', 'organization_chart');
-            echo $this->echoResult($output);
-
+            echo $this->echoResult([
+                'success' => false,
+                'message' => Lang::t('_USERID_DUPLICATE', 'organization_chart')
+            ]);
             return;
         }
 
-        if($acl_man->getUserByEmail($userdata->email)){
-            $output['success'] = false;
-            $output['message'] = 'User email already exists.';
-            echo $this->echoResult($output);
-
+        if ($acl_man->getUserByEmail($userdata->email)) {
+            echo $this->echoResult([
+                'success' => false,
+                'message' => 'User email already exists.'
+            ]);
             return;
         }
 
         if (!$this->_canUseLevel($userdata->level)) {
-            $output['success'] = false;
-            $output['message'] = Lang::t('_OPERATION_FAILURE', 'standard');
-            echo $this->echoResult($output);
-
+            echo $this->echoResult([
+                'success' => false,
+                'message' => Lang::t('_OPERATION_FAILURE', 'standard')
+            ]);
             return;
         }
 
-        if (FormaLms\lib\Get::sett('pass_change_first_login', 'off') == 'on') {
+        if (FormaLms\lib\Get::sett('pass_change_first_login', 'off') === 'on') {
             $userdata->force_change = 1;
         }
 
@@ -678,65 +678,67 @@ class UsermanagementAdmController extends AdmController
         $folders = FormaLms\lib\Get::req('sel', DOTY_MIXED, false);
 
         $idst = $this->model->createUser($userdata, $folders);
-        if (is_numeric($idst) && $idst > 0) {
-            $output['success'] = true;
-            $output['idst'] = $idst;
-            $output['total_users'] = $this->model->getUsersCount();
-            $output['message'] = Lang::t('_OPERATION_SUCCESSFUL', 'standard') . ': ' . $username;
 
-            // Send alert:
-
-            $array_subst = [
-                '[url]' => getCurrentSiteUrl(),
-                '[userid]' => $username,
-                '[dynamic_link]' => getCurrentSiteUrl(),
-                '[password]' => $password,
-            ];
-
-            $e_msg = new EventMessageComposer();
-
-            $e_msg->setSubjectLangText('email', '_REGISTERED_USER_SBJ', false);
-            $e_msg->setBodyLangText('email', '_REGISTERED_USER_TEXT', $array_subst);
-
-            $e_msg->setBodyLangText('sms', '_REGISTERED_USER_TEXT_SMS', $array_subst);
-
-            $recipients = [$idst];
-
-            if (!empty($recipients)) {
-                createNewAlert(
-                    'UserNew',
-                    'directory',
-                    'edit',
-                    '1',
-                    'New user created',
-                    $recipients,
-                    $e_msg
-                );
-                ob_clean();
-            }
-
-            // Increment the counter for users created by this admin:
-            if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
-                $admin_pref = new AdminPreference();
-                $pref = $admin_pref->getAdminRules(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-                if ($pref['admin_rules.limit_user_insert'] == 'on') {
-                    $user_pref = new UserPreferences(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-                    $user_created_count = (int) $user_pref->getPreference('user_created_count');
-                    ++$user_created_count;
-                    $user_pref->setPreference('user_created_count', $user_created_count);
-                    if ($user_created_count >= $pref['admin_rules.max_user_insert']) {
-                        $output['force_page_refresh'] = true;
-                        $output['message'] = Lang::t('_USER_CREATED_MAX_REACHED', 'admin_directory');
-                    }
-                }
-            }
-        } else {
-        $output['success'] = false;
-            $output['message'] = $idst;
+        if (!is_numeric($idst) || $idst <= 0) {
+            echo $this->echoResult([
+                'success' => false,
+                'message' => $idst
+            ]);
+            return;
         }
 
-        $this->echoResult($output);
+        $array_subst = [
+            '[url]' => getCurrentSiteUrl(),
+            '[userid]' => $rawUserId,
+            '[dynamic_link]' => getCurrentSiteUrl(),
+            '[password]' => $password,
+        ];
 
+        $e_msg = new EventMessageComposer();
+
+        $e_msg->setSubjectLangText('email', '_REGISTERED_USER_SBJ', false);
+        $e_msg->setBodyLangText('email', '_REGISTERED_USER_TEXT', $array_subst);
+
+        $e_msg->setBodyLangText('sms', '_REGISTERED_USER_TEXT_SMS', $array_subst);
+
+        createNewAlert(
+            'UserNew',
+            'directory',
+            'edit',
+            '1',
+            'New user created',
+            [$idst],
+            $e_msg
+        );
+        ob_clean();
+
+        // Increment the counter for users created by this admin:
+        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() !== ADMIN_GROUP_GODADMIN) {
+            $admin_pref = new AdminPreference();
+            $pref = $admin_pref->getAdminRules(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+            if ($pref['admin_rules.limit_user_insert'] === 'on') {
+                $user_pref = new UserPreferences(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                $created_user_count = (int)$user_pref->getPreference('user_created_count');
+                $user_pref->setPreference('user_created_count', ++$created_user_count);
+
+                if ($created_user_count >= $pref['admin_rules.max_user_insert']) {
+                    echo $this->echoResult([
+                        'success' => true,
+                        'force_page_refresh' => true,
+                        'message' => Lang::t('_USER_CREATED_MAX_REACHED', 'admin_directory')
+                    ]);
+                    return;
+                }
+            }
+        }
+
+
+        echo $this->echoResult([
+            'success' => true,
+            'idst' => $idst,
+            'total_users' => $this->model->getUsersCount(),
+            'message' => Lang::t('_OPERATION_SUCCESSFUL', 'standard') . ': ' . $rawUserId
+        ]);
     }
 
     public function moduser()
@@ -787,7 +789,7 @@ class UsermanagementAdmController extends AdmController
         $new_password_confirm = FormaLms\lib\Get::req('new_password_confirm', DOTY_STRING, '');
 
         //handle user id by tenant admin
-        if(isCloudInstance()) {
+        if (isCloudInstance()) {
             $selectedOrgId = null;
             $selectedArray = FormaLms\lib\Get::req('sel', DOTY_MIXED, []);
             if (!empty($selectedArray)) {
@@ -829,7 +831,7 @@ class UsermanagementAdmController extends AdmController
 
         $userdata->preferences = &$_POST; //FormaLms\lib\Get::req('user_preferences', DOTY_MIXED, array());
 
-        foreach ([ 'userid' => 35 ,'firstname' => 30, 'lastname' => 30] as $field => $limit) {
+        foreach (['userid' => 35, 'firstname' => 30, 'lastname' => 30] as $field => $limit) {
             if (strlen($userdata->$field) > $limit) {
                 $output = [
                     'success' => false,
@@ -951,7 +953,7 @@ class UsermanagementAdmController extends AdmController
                     $pref = $admin_pref->getAdminRules(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
                     if ($pref['admin_rules.limit_user_insert'] == 'on') {
                         $user_pref = new UserPreferences(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-                        $user_created_count = (int) $user_pref->getPreference('user_created_count');
+                        $user_created_count = (int)$user_pref->getPreference('user_created_count');
                         $user_created_count = $user_created_count - 1;
                         $user_pref->setPreference('user_created_count', $user_created_count);
                     }
@@ -1037,7 +1039,7 @@ class UsermanagementAdmController extends AdmController
                     $pref = $admin_pref->getAdminRules(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
                     if ($pref['admin_rules.limit_user_insert'] == 'on') {
                         $user_pref = new UserPreferences(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-                        $user_created_count = (int) $user_pref->getPreference('user_created_count');
+                        $user_created_count = (int)$user_pref->getPreference('user_created_count');
                         $user_created_count = $user_created_count - $count_users;
                         $user_pref->setPreference('user_created_count', $user_created_count);
                     }
@@ -1118,22 +1120,21 @@ class UsermanagementAdmController extends AdmController
                 Events::trigger('core.logger.activitylog', [
                     'action' => 'User Suspension',
                     'details' => "User Suspended: <br>" .
-                                "Userid: $idst <br>".
-                                "Username: $userid<br>",
+                        "Userid: $idst <br>" .
+                        "Username: $userid<br>",
                     'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
                     'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
                     'other_info' => ''
                 ]);
 
 
-            // SET SUSPAND USER EVENT
+                // SET SUSPAND USER EVENT
                 //TODO: EVT_OBJECT (§)
                 //$event = new \appCore\Events\Core\User\UsersManagementSuspendEvent();
                 //$event->setUser($user);
                 //TODO: EVT_LAUNCH (&)
                 //\appCore\Events\DispatcherManager::dispatch(\appCore\Events\Core\User\UsersManagementSuspendEvent::EVENT_NAME, $event);
-            }
-            else {
+            } else {
                 $output['success'] = $this->model->unsuspendUsers($idst);
                 $output['message'] = UIFeedback::pinfo(Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
 
@@ -1150,8 +1151,8 @@ class UsermanagementAdmController extends AdmController
                 Events::trigger('core.logger.activitylog', [
                     'action' => 'User Reactivation',
                     'details' => "User Reactivated: <br>" .
-                                "Userid: $idst <br>".
-                                "Username: $userid<br>",
+                        "Userid: $idst <br>" .
+                        "Username: $userid<br>",
                     'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
                     'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
                     'other_info' => ''
@@ -1255,10 +1256,10 @@ class UsermanagementAdmController extends AdmController
             // User Suspension/Reactivation (Multiple Users)
             Events::trigger('core.logger.activitylog', [
                 'action' => ($action == 0 ? 'Users Suspension' : 'Users Reactivation'),
-                'details' => ($action == 0 ? 'Users Suspended: <br>' : 'Users Reactivated: <br>').
-                            implode("<br>", array_map(function($u_idst, $u_userid) {
-                                return "Userid: $u_idst, Username: $u_userid";
-                            }, $userIdsts, $userIds)),
+                'details' => ($action == 0 ? 'Users Suspended: <br>' : 'Users Reactivated: <br>') .
+                    implode("<br>", array_map(function ($u_idst, $u_userid) {
+                        return "Userid: $u_idst, Username: $u_userid";
+                    }, $userIdsts, $userIds)),
                 'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
                 'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
                 'other_info' => ''
@@ -1551,7 +1552,7 @@ class UsermanagementAdmController extends AdmController
                 'id' => $nodedata->idOrg,
                 'label' => $model->getFolderTranslation($nodedata->idOrg, Lang::get()),
                 'is_leaf' => (($nodedata->iRight - $nodedata->iLeft) == 1),
-                'count_content' => (int) (($nodedata->iRight - $nodedata->iLeft - 1) / 2),
+                'count_content' => (int)(($nodedata->iRight - $nodedata->iLeft - 1) / 2),
             ];
         }
         if (!is_array($node)) {
@@ -1651,9 +1652,8 @@ class UsermanagementAdmController extends AdmController
         }
 
         $template = getDefaultTemplate();
-        $template_array = getTemplateList(true,true);
-        $template_id = array_search($template,$template_array);
-
+        $template_array = getTemplateList(true, true);
+        $template_id = array_search($template, $template_array);
 
 
         $this->render('add_folder', [
@@ -1665,10 +1665,11 @@ class UsermanagementAdmController extends AdmController
         ]);
     }
 
-    public function ifNodeExists($id_parent, $langs, $code, $node_id = null){
+    public function ifNodeExists($id_parent, $langs, $code, $node_id = null)
+    {
         $if_node_exists = $this->model->ifNodeExists($id_parent, $langs, $code, $node_id);
-        if($if_node_exists){
-            $output = ['success' => false, 'message' =>"A node with the same name or code ('{$code}') already exists."];
+        if ($if_node_exists) {
+            $output = ['success' => false, 'message' => "A node with the same name or code ('{$code}') already exists."];
             echo $this->json->encode($output);
             return true;
         }
@@ -1692,11 +1693,10 @@ class UsermanagementAdmController extends AdmController
         if ($langs == false) {
             $output['success'] = false;
             $output['message'] = Lang::t('_INVALID_INPUT');
-        }
-        else {
+        } else {
 
-            foreach($langs as $lang => $translation){
-                if(!empty($translation['name'])){
+            foreach ($langs as $lang => $translation) {
+                if (!empty($translation['name'])) {
                     $langs[$lang]['name'] = sanitizeData($translation['name']);
                 }
             }
@@ -1704,7 +1704,7 @@ class UsermanagementAdmController extends AdmController
             if ($id_parent < 0) {
                 $id_parent = 0;
             }
-            if($this->ifNodeExists($id_parent, $langs, $code)){
+            if ($this->ifNodeExists($id_parent, $langs, $code)) {
                 return;
             }
             $id = $this->model->addFolder($id_parent, $langs, $code, $template_id);
@@ -1733,9 +1733,9 @@ class UsermanagementAdmController extends AdmController
                 Events::trigger('core.logger.activitylog', [
                     'action' => 'Node Creation',
                     'details' => "New Node Created: <br>" .
-                                "Node ID: $id <br>".
-                                "Node Code: $code <br>".
-                                "Node Name: $node_name",
+                        "Node ID: $id <br>" .
+                        "Node Code: $code <br>" .
+                        "Node Name: $node_name",
                     'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
                     'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
                     'other_info' => ''
@@ -1749,7 +1749,7 @@ class UsermanagementAdmController extends AdmController
                     $id_field = $key;
                     $res = $this->model->addCustomFieldValue($id, $id_field, $org_chart);
                 }
-            }else {
+            } else {
                 $output['success'] = false;
                 $output['message'] = Lang::t('_CONNECTION_ERROR');
             }
@@ -1785,11 +1785,11 @@ class UsermanagementAdmController extends AdmController
             Events::trigger('core.logger.activitylog', [
                 'action' => 'Node Deletion',
                 'details' => "Node Deleted: <br>" .
-                            "Node ID: $id <br>".
-                            "Node Name: $nodeName",
+                    "Node ID: $id <br>" .
+                    "Node Name: $nodeName",
                 'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-            'other_info' => ''
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'other_info' => ''
             ]);
         }
         echo $this->json->encode($output);
@@ -1801,7 +1801,7 @@ class UsermanagementAdmController extends AdmController
             return '';
         }
 
-        return '<span id="orgchart_code_' . (int) $id . '">[' . $code . ']&nbsp;</span>';
+        return '<span id="orgchart_code_' . (int)$id . '">[' . $code . ']&nbsp;</span>';
     }
 
     public function modfolder()
@@ -1831,10 +1831,10 @@ class UsermanagementAdmController extends AdmController
         $new_node->langs = $langs;
 
         Events::trigger('core.orgchart.editing', ['node' => $new_node, 'old_node' => $old_node]);
-        if($this->ifNodeExists(null, $langs, $code, $id)){
+        if ($this->ifNodeExists(null, $langs, $code, $id)) {
             return;
         }
-        $res = $this->model->modFolderCodeAndTemplate($id, $code, array_key_exists($template_id,$template_arr) ? $template_arr[$template_id] : '');
+        $res = $this->model->modFolderCodeAndTemplate($id, $code, array_key_exists($template_id, $template_arr) ? $template_arr[$template_id] : '');
         $res = $this->model->renameFolder($id, $langs);
         // update custom field for org LRZ
         // cicle for each custom for ORG_CHARRT
@@ -1856,9 +1856,9 @@ class UsermanagementAdmController extends AdmController
             Events::trigger('core.logger.activitylog', [
                 'action' => 'Node Info Edit',
                 'details' => "Node Info Edited: <br>" .
-                            "Node ID: $id <br>".
-                            "Old Node Name: $old_name <br>".
-                            "New Node Name: " . $langs [Lang::get()],
+                    "Node ID: $id <br>" .
+                    "Old Node Name: $old_name <br>" .
+                    "New Node Name: " . $langs [Lang::get()],
                 'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
                 'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
                 'other_info' => ''
@@ -1921,8 +1921,7 @@ class UsermanagementAdmController extends AdmController
 
             if ($cancel) {
                 Util::jump_to($back_url);
-            }
-            elseif ($save) {
+            } elseif ($save) {
                 $selection = $selector->getSelection();
 
                 require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.user_profile.php');
@@ -1965,7 +1964,7 @@ class UsermanagementAdmController extends AdmController
 
                 $recipients = $acl_manager->getGroupAllUser($permission_godadmin);
                 $recipients = array_merge($recipients, $acl_manager->getGroupAllUser($permission_admin));
-                $userIdsts=$userIds=[];
+                $userIdsts = $userIds = [];
                 foreach ($selection as $idst) {
                     $user_org = $this->model->getUserFolders($idst);
                     $folder_id = $treedborgdb->getFoldersIdFromIdst(array_keys($user_org));
@@ -1982,7 +1981,7 @@ class UsermanagementAdmController extends AdmController
                             '[username]' => $uinfo[ACL_INFO_USERID],
                         ];
                         $userIdsts[] = $idst;
-                        $userIds[]= $uinfo[ACL_INFO_USERID];
+                        $userIds[] = $uinfo[ACL_INFO_USERID];
 
                         // message to user that is odified
                         $msg_composer = new EventMessageComposer();
@@ -2012,15 +2011,15 @@ class UsermanagementAdmController extends AdmController
                     Events::trigger('core.logger.activitylog', [
                         'action' => 'User Assignment to Node ',
                         'details' => "User Assigned to Node : <br>" .
-                                    "Node Id: $id <br>" .
-                                    "Users assigned to Node: <br>".
-                                    implode("<br>", array_map(function($u_idst, $u_userid) {
-                                        return "Userid: $u_idst, Username: $u_userid";
-                                    }, $userIdsts, $userIds))  . "<br>".
-                                    "Assigned By: Userid:". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ", Username: " . \FormaLms\lib\FormaUser::getCurrentUser()->getUserId(),
+                            "Node Id: $id <br>" .
+                            "Users assigned to Node: <br>" .
+                            implode("<br>", array_map(function ($u_idst, $u_userid) {
+                                return "Userid: $u_idst, Username: $u_userid";
+                            }, $userIdsts, $userIds)) . "<br>" .
+                            "Assigned By: Userid:" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ", Username: " . \FormaLms\lib\FormaUser::getCurrentUser()->getUserId(),
                         'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
                         'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-                    'other_info' => ''
+                        'other_info' => ''
                     ]);
                 }
 
@@ -2258,7 +2257,7 @@ class UsermanagementAdmController extends AdmController
             $lang_code = ($lang_code ?: Lang::getDefault());
 
             $enrollrules = new EnrollrulesAlms();
-            $enrollrules->applyRules('_USER_ASSIGNED_TO_TREE',[$id_user], $lang_code, $id_org);
+            $enrollrules->applyRules('_USER_ASSIGNED_TO_TREE', [$id_user], $lang_code, $id_org);
             $enrollrules->applyRulesMultiLang('_USER_ASSIGNED_TO_TREE', [$id_user], $id_org);
         }
         $output = ['success' => $success];
@@ -2621,11 +2620,9 @@ class UsermanagementAdmController extends AdmController
                 // ----------- file upload -----------------------------------------
                 if ($_FILES['file_import']['name'] == '') {
                     Util::jump_to($base_url . '&res=no_file');
-                }
-                elseif(!Validator::validateCSV($_FILES['file_import']['tmp_name'])){
+                } elseif (!Validator::validateCSV($_FILES['file_import']['tmp_name'])) {
                     Util::jump_to($base_url . '&res=invalid_file_type');
-                }
-                else {
+                } else {
                     $first_row_header = (FormaLms\lib\Get::req('import_first_row_header', DOTY_STRING, 'false') == 'true');
                     if (($handle = fopen($_FILES['file_import']['tmp_name'], 'r')) !== false) {
 
@@ -2777,12 +2774,12 @@ class UsermanagementAdmController extends AdmController
                     $model = new UsermanagementAdm();
                     $acl_man = \FormaLms\lib\Forma::getAclManager();
                     $arr_users = [];
-                    $userIdsts=$userIds=[];
+                    $userIdsts = $userIds = [];
                     foreach ($users as $idst) {
                         $userData = $model->getProfileData($idst);
-                        $arr_users[] =$userData;
-                        $userIdsts[]=$userData->idst;
-                        $userIds[]=$acl_man->relativeId($userData->userid);
+                        $arr_users[] = $userData;
+                        $userIdsts[] = $userData->idst;
+                        $userIds[] = $acl_man->relativeId($userData->userid);
                     }
 
                     //TODO: EVT_OBJECT (§)
@@ -2797,12 +2794,12 @@ class UsermanagementAdmController extends AdmController
                     // Import Users
                     Events::trigger('core.logger.activitylog', [
                         'action' => 'User Imports',
-                        'details' => 'Imported Users into the system'.
-                                    implode("<br>", array_map(function($u_idst, $u_userid) {
-                                        return "Userid: $u_idst, Username: $u_userid";
-                                    }, $userIdsts, $userIds)),
+                        'details' => 'Imported Users into the system' .
+                            implode("<br>", array_map(function ($u_idst, $u_userid) {
+                                return "Userid: $u_idst, Username: $u_userid";
+                            }, $userIdsts, $userIds)),
                         'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                                        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
                         'other_info' => ''
                     ]);
                 }
@@ -2856,7 +2853,8 @@ class UsermanagementAdmController extends AdmController
         $this->render('importusers', $params);
     }
 
-    public function downloadsamplecsv() {
+    public function downloadsamplecsv()
+    {
         header('Content-Type: text/csv');
         header('Content-Disposition: attachment; filename="users_import.csv"');
         header('Pragma: no-cache');
@@ -2914,7 +2912,7 @@ class UsermanagementAdmController extends AdmController
             $arr_users = explode(',', $users);
             $arr_users = array_map(
                 function ($value) {
-                    return (int) $value;
+                    return (int)$value;
                 },
                 $arr_users
             );
@@ -2982,7 +2980,7 @@ class UsermanagementAdmController extends AdmController
         }
 
         $profile = new UserProfile($id_user);
-        $profile->init('profile', 'framework', 'r=' . $this->link . '/editprofile&id_user=' . (int) $id_user, 'ap');
+        $profile->init('profile', 'framework', 'r=' . $this->link . '/editprofile&id_user=' . (int)$id_user, 'ap');
         $admin_can_mod = ($this->permissions['mod_user'] && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_ADMIN);
         if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN || $admin_can_mod) {
             $profile->enableGodMode();
@@ -3021,7 +3019,7 @@ class UsermanagementAdmController extends AdmController
         $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, -1);
         if ($id_user > 0) {
             $profile = new UserProfile($id_user);
-            $profile->init('profile', 'framework', 'r=' . $this->link . '/editprofile&id_user=' . (int) $id_user, 'ap');
+            $profile->init('profile', 'framework', 'r=' . $this->link . '/editprofile&id_user=' . (int)$id_user, 'ap');
             if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN) {
                 $profile->enableGodMode();
             }
@@ -3131,7 +3129,7 @@ class UsermanagementAdmController extends AdmController
             foreach ($list as $record) {
                 $_userid = $acl_man->relativeId($record->userid);
                 $records[] = [
-                    'id' => (int) $record->idst,
+                    'id' => (int)$record->idst,
                     'userid' => Layout::highlight($_userid, $filter),
                     'firstname' => Layout::highlight($record->firstname, $filter),
                     'lastname' => Layout::highlight($record->lastname, $filter),
@@ -3207,7 +3205,7 @@ class UsermanagementAdmController extends AdmController
                 $_userid = $acl_man->relativeId($record->userid);
                 $_inserted_by = $record->inserted_by != '' ? $acl_man->relativeId($record->inserted_by) : '';
                 $records[] = [
-                    'id' => (int) $record->idst,
+                    'id' => (int)$record->idst,
                     'userid' => Layout::highlight($_userid, $filter),
                     'firstname' => Layout::highlight($record->firstname, $filter),
                     'lastname' => Layout::highlight($record->lastname, $filter),
@@ -3215,7 +3213,7 @@ class UsermanagementAdmController extends AdmController
                     'confirmed' => Layout::highlight($record->confirmed, $filter),
                     'insert_date' => Format::date($record->insert_date, 'datetime'),
                     'inserted_by' => $_inserted_by,
-                    'del' => 'ajax.adm_server.php?r=' . $this->link . '/delete_waiting&id_user=' . (int) $record->idst,
+                    'del' => 'ajax.adm_server.php?r=' . $this->link . '/delete_waiting&id_user=' . (int)$record->idst,
                 ];
             }
         }
@@ -3379,6 +3377,8 @@ class UsermanagementAdmController extends AdmController
 
     public function multimod_actionTask()
     {
+        $acl_man = \FormaLms\lib\Forma::getAclManager();
+
         if (!$this->permissions['mod_user']) {
             $output = ['success' => false, 'message' => $this->_getErrorMessage('no permission')];
             echo $this->json->encode($output);
@@ -3497,7 +3497,7 @@ class UsermanagementAdmController extends AdmController
             $adminRecipients = $acl_manager->getGroupAllUser($permission_godadmin);
             $adminRecipients = array_merge($adminRecipients, $acl_manager->getGroupAllUser($permission_admin));
 
-            foreach ($users as $user){
+            foreach ($users as $user) {
                 $reg_code = null;
                 if ($nodes = $uma->getUserFolders($user)) {
                     $idst_oc = array_keys($nodes)[0];
@@ -3556,7 +3556,7 @@ class UsermanagementAdmController extends AdmController
         if (isset($sel_properties['link_reset_password'])) {
             require_once _base_ . '/appCore/models/HomepageAdm.php';
             $homepageAdmModel = new HomepageAdm();
-            foreach ($users as $user){
+            foreach ($users as $user) {
                 $res = $homepageAdmModel->sendLostPwd($acl_man->getUserid($user));
             }
         }
@@ -3652,6 +3652,7 @@ class UsermanagementAdmController extends AdmController
 
         return false;
     }
+
     public function show_incompleteprofilesTask()
     {
         Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
@@ -3662,6 +3663,7 @@ class UsermanagementAdmController extends AdmController
             'filter_text' => '',
         ]);
     }
+
     public function getincompleteprofileuserstabledataTask()
     {
         $op = FormaLms\lib\Get::req('op', DOTY_STRING, '');
@@ -3704,14 +3706,14 @@ class UsermanagementAdmController extends AdmController
             foreach ($list as $record) {
                 $_userid = $acl_man->relativeId($record->userid);
                 $records[] = [
-                    'id' => (int) $record->idst,
+                    'id' => (int)$record->idst,
                     'userid' => Layout::highlight($_userid, $filter),
                     'firstname' => Layout::highlight($record->firstname, $filter),
                     'lastname' => Layout::highlight($record->lastname, $filter),
                     'email' => Layout::highlight($record->email, $filter),
                     'profile_completion' => Layout::highlight($record->profile_completion, $filter),
                     'register_date' => Format::date($record->register_date, 'date'),
-                    'is_ldap' => Layout::highlight((int) $record->is_ldap > 0 ? 'LDAP' : 'Manual', $filter),
+                    'is_ldap' => Layout::highlight((int)$record->is_ldap > 0 ? 'LDAP' : 'Manual', $filter),
                 ];
             }
         }
@@ -3798,13 +3800,13 @@ class UsermanagementAdmController extends AdmController
         echo $this->json->encode($output);
     }
 
-    public function reset_ldap_passwords(){
-        if(isSuperAdmin()){
+    public function reset_ldap_passwords()
+    {
+        if (isSuperAdmin()) {
             $sql = "UPDATE core_user SET password = 'ldap' WHERE is_ldap = 1 AND password <> 'ldap'";
             $query = sql_query($sql);
             Notification::success('LDAP users password reset successfully');
-        }
-        else{
+        } else {
             Notification::error('Unauthorized access');
         }
         Util::jump_to('index.php?r=' . $this->link . '/show');

@@ -1,17 +1,8 @@
 (function () {
-
-    /* ===============================
-       GLOBAL CLICK HANDLER
-    =============================== */
-
     document.addEventListener('click', function (e) {
 
         const drawer = document.getElementById('ai-drawer');
         const overlay = document.getElementById('ai-drawer-overlay');
-
-        /* ===============================
-           WIDGET OPEN / CLOSE
-        =============================== */
 
         if (e.target.closest('#ai-widget-button')) {
             toggleWidget(true);
@@ -27,10 +18,6 @@
             sendAI();
             return;
         }
-
-        /* ===============================
-           FEEDBACK (INTEGER BASED)
-        =============================== */
 
         const feedbackBtn = e.target.closest('.ai-feedback-btn');
         if (feedbackBtn) {
@@ -108,11 +95,6 @@
             return;
         }
 
-
-        /* ===============================
-           DRAWER TOGGLE
-        =============================== */
-
         if (e.target.closest('.ai-menu-btn')) {
             toggleDrawer(true);
             return;
@@ -122,10 +104,6 @@
             toggleDrawer(false);
             return;
         }
-
-        /* ===============================
-           NEW CHAT
-        =============================== */
 
         if (e.target.closest('#ai-new-chat-btn')) {
 
@@ -140,10 +118,6 @@
             return;
         }
 
-        /* ===============================
-           CLOSE DRAWER IF CLICK OUTSIDE
-        =============================== */
-
         if (drawer && drawer.classList.contains('open')) {
 
             if (!e.target.closest('#ai-drawer') &&
@@ -156,20 +130,12 @@
     });
 
 
-    /* ===============================
-       ESC KEY CLOSE DRAWER
-    =============================== */
-
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
             toggleDrawer(false);
         }
     });
 
-
-    /* ===============================
-       ENTER KEY SEND
-    =============================== */
 
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' && e.target.id === 'ai-input') {
@@ -178,10 +144,6 @@
         }
     });
 
-
-    /* ===============================
-       TOGGLE WIDGET
-    =============================== */
 
     function toggleWidget(open) {
 
@@ -202,10 +164,6 @@
     }
 
 
-    /* ===============================
-       TOGGLE DRAWER
-    =============================== */
-
     function toggleDrawer(open) {
         const drawer = document.getElementById('ai-drawer');
         const overlay = document.getElementById('ai-drawer-overlay');
@@ -222,10 +180,6 @@
         }
     }
 
-
-    /* ===============================
-       SEND MESSAGE
-    =============================== */
 
     function sendAI() {
 
@@ -264,10 +218,6 @@
             });
     }
 
-
-    /* ===============================
-       LOAD CHAT HISTORY
-    =============================== */
 
     function loadHistory() {
 
@@ -319,10 +269,6 @@
     }
 
 
-    /* ===============================
-       LOAD CONVERSATION LIST
-    =============================== */
-
     function loadConversationList() {
 
         fetch('ajax.server.php?r=lms/aichatbot/listconversations')
@@ -353,10 +299,6 @@
             });
     }
 
-
-    /* ===============================
-       LOAD SPECIFIC CONVERSATION
-    =============================== */
 
     function loadSpecificConversation(conversationId) {
 
@@ -393,10 +335,6 @@
             });
     }
 
-
-    /* ===============================
-       MESSAGE HELPERS
-    =============================== */
 
     function appendMessage(text, type, chatBody, messageId = null, rating = null, messageType = null){
 

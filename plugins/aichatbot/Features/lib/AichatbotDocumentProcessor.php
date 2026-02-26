@@ -103,10 +103,6 @@ class AichatbotDocumentProcessor
         ");
     }
 
-    /* ============================
-       PDF EXTRACTION
-    ============================ */
-
     private static function extractPdfText(string $filePath): string
     {
         try {
@@ -117,10 +113,6 @@ class AichatbotDocumentProcessor
             throw new Exception('PDF extraction failed: ' . $e->getMessage());
         }
     }
-
-    /* ============================
-       DOCX EXTRACTION
-    ============================ */
 
     private static function extractDocxText(string $filePath): string
     {
@@ -174,10 +166,6 @@ class AichatbotDocumentProcessor
         return '';
     }
 
-
-    /* ============================
-       SMART CHUNKING
-    ============================ */
 
     private static function chunkText(string $text, int $chunkSize = 800): array
     {

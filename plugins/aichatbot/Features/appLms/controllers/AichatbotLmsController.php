@@ -61,10 +61,6 @@ class AichatbotLmsController extends \LmsController
         exit;
     }
 
-    /* =========================================
-       HISTORY
-    ========================================= */
-
     public function loadhistory()
     {
         $userId = (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
@@ -77,10 +73,6 @@ class AichatbotLmsController extends \LmsController
         exit;
     }
 
-
-    /* =========================================
-       SEND MESSAGE
-    ========================================= */
 
     public function send()
     {
@@ -155,14 +147,12 @@ class AichatbotLmsController extends \LmsController
         echo json_encode([
             'status' => 'ok',
             'message' => $aiReply,
-            'message_id' => $messageId
+            'message_id' => $messageId,
+            'message_type' => 'ai'
         ]);
         exit;
     }
 
-    /* =========================================
-       CONVERSATIONS
-    ========================================= */
 
     public function listconversations()
     {
@@ -218,9 +208,6 @@ class AichatbotLmsController extends \LmsController
         exit;
     }
 
-    /* =========================================
-       RATING
-    ========================================= */
 
     public function rate()
     {
@@ -235,11 +222,39 @@ class AichatbotLmsController extends \LmsController
         exit;
     }
 
-    /* =========================================
-       HELPERS
-    ========================================= */
-
     private function appendSources(string $reply, array $chunks): string
+    {
+        $fallback = 'I could not find this information in the knowledge repository';
+        if (stripos($reply, $fallback) !== false) {
+            return $reply;
+        }
+
+        $sources = [];
+
+        foreach ($chunks as $chunk) {
+            $meta = $chunk['metadata'] ?? [];
+
+            if (!empty($meta['title'])) {
+                $title = trim($meta['title']);
+
+                // Use title as unique key to avoid duplicates
+                $sources[$title] = $title;
+            }
+        }
+
+        if (!empty($sources)) {
+            $reply .= '<p><strong>Sources:</strong></p><ul>';
+
+            foreach ($sources as $title) {
+                $reply .= '<li><strong>' . htmlspecialchars($title) . '</strong></li>';
+            }
+
+            $reply .= '</ul>';
+        }
+
+        return $reply;
+    }
+    private function appendSources_old(string $reply, array $chunks): string
     {
         $fallback = 'I could not find this information in the knowledge repository';
         if (stripos($reply, $fallback) !== false) {

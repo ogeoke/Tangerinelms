@@ -1,7 +1,7 @@
 <div class="content-header">
     <div class="row align-items-center mb-3">
         <div class="col-md-6">
-            <h2 class="mb-0">
+            <h2 class="mb-0 header-title">
                 <i class="fa fa-question-circle"></i>
                 <?php echo isset($faq) ? 'Edit FAQ' : 'Create FAQ'; ?>
             </h2>

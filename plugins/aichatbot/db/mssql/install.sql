@@ -55,7 +55,8 @@ BEGIN
       title NVARCHAR(255) NULL,
       status NVARCHAR(20) DEFAULT 'active',
       created_at DATETIME2 DEFAULT GETDATE(),
-      updated_at DATETIME2 DEFAULT GETDATE()
+      updated_at DATETIME2 DEFAULT GETDATE(),
+      deleted_at DATETIME2 NULL
     )
 END;
 
@@ -111,4 +112,14 @@ END;
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_ai_faq_index_status')
 BEGIN
     CREATE INDEX IX_ai_faq_index_status ON ai_faqs(index_status)
+END;
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_ai_conversations_user_id')
+BEGIN
+    CREATE INDEX IX_ai_conversations_user_id ON ai_conversations(user_id)
+END;
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_ai_conversations_deleted_at')
+BEGIN
+    CREATE INDEX IX_ai_conversations_deleted_at ON ai_conversations(deleted_at)
 END;

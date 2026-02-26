@@ -1661,6 +1661,9 @@ class Validator
 
     public static function isExecutableOrWebAppFile($filePath)
     {
+        if(empty($filePath)){
+            return false;
+        }
         // List of executable MIME types and file extensions
         $executableMimeTypes = [
             "application/x-msdownload", // .exe files

@@ -1,18 +1,24 @@
 <div class="content-header">
     <div class="row align-items-center" style="margin-bottom:20px;">
 
-        <div class="col-md-6">
-            <h2 class="mb-0">
+        <div class="col-md-4">
+            <h2 class="mb-0 header-title">
                 <i class="fa fa-robot"></i>
                 <?php echo Lang::t('_AICHATBOT', 'standard'); ?>
             </h2>
         </div>
 
-        <div class="col-md-6 text-right">
+        <div class="col-md-8 d-flex justify-content-end align-items-center flex-wrap gap-2">
             <a href="index.php?r=alms/aichatbot/documents"
                class="forma-button">
                 <i class="fa fa-database"></i>
                 Manage Knowledge Repository
+            </a>
+
+            <a href="index.php?r=alms/aichatbot/querylogs"
+               class="forma-button forma-button-v2">
+                <i class="fa fa-chart-line"></i>
+                AI Analytics
             </a>
 
             <a href="index.php?r=alms/aichatbot/faqs"
@@ -154,27 +160,23 @@
                         </tr>
                         </thead>
                         <tbody>
-                        <?php if (!empty($recent)): ?>
-                            <?php foreach ($recent as $msg): ?>
-                                <tr>
-                                    <td>
-                                        <?php if ($msg['sender'] === 'user'): ?>
+                            <?php if (!empty($recent)): ?>
+                                <?php foreach ($recent as $log): ?>
+                                    <tr>
+                                        <td>
                                             <span class="badge bg-primary">
-                                                 User (<?php echo $msg['username']; ?>)
+                                                <?php echo htmlspecialchars($log['username'] ?? 'Unknown'); ?>
                                             </span>
-                                        <?php else: ?>
-                                            <span class="badge bg-success">AI</span>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td>
-                                        <?php echo htmlspecialchars(substr($msg['message'], 0, 80)); ?>
-                                    </td>
-                                    <td>
-                                        <?php echo date('M d, Y H:i', strtotime($msg['created_at'])); ?>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        <?php else: ?>
+                                        </td>
+                                        <td>
+                                            <?php echo htmlspecialchars(substr($log['query'], 0, 80)); ?>
+                                        </td>
+                                        <td>
+                                            <?php echo date('M d, Y H:i', strtotime($log['created_at'])); ?>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php else: ?>
                             <tr>
                                 <td colspan="3" class="text-center py-4">
                                     <i class="fa fa-comments fs-30 text-muted d-block mb-2"></i>

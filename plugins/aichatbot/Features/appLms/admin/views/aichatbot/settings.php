@@ -1,7 +1,7 @@
 <div class="content-header">
     <div class="row align-items-center mb-3">
         <div class="col-md-6">
-            <h2 class="mb-0">
+            <h2 class="mb-0 header-title">
                 <i class="fa fa-cog"></i>
                 AI Settings
             </h2>
@@ -71,7 +71,7 @@
                 </button>
 
                 <a href="index.php?r=alms/aichatbot/testconnection"
-                   class="btn btn-success">
+                   class="forma-button forma-button-v1">
                     <i class="fa fa-plug"></i> Test Connection
                 </a>
             </div>

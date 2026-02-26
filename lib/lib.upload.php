@@ -223,7 +223,7 @@ function api_delete($path)
     $headers = [
         'Accept: application/json',
         'Content-Type: application/json',
-        'TANGERINE-LMS-TOKEN: c11fca2e106236cc4bcb0bbb5a4c2b058564862e5c4844278ce17fa1f29691e5',
+        'TANGERINE-LMS-TOKEN: '. FormaLms\lib\Get::cfg('fstoken'),
     ];
 
     $postData = json_encode([

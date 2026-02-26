@@ -40,7 +40,9 @@ CREATE TABLE IF NOT EXISTS ai_conversations (
     status VARCHAR(20) DEFAULT 'active',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    INDEX(user_id)
+    deleted_at DATETIME NULL,
+    INDEX(user_id),
+    INDEX(deleted_at)
 );
 
 CREATE TABLE IF NOT EXISTS ai_messages (

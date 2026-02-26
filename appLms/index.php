@@ -12,8 +12,8 @@
  */
 use FormaLms\lib\Session\SessionManager;
 
-ini_set('session.cookie_secure', '1');
-ini_set('session.cookie_httponly', '1');
+//ini_set('session.cookie_secure', '1');
+//ini_set('session.cookie_httponly', '1');
 date_default_timezone_set('Africa/Lagos');
 
 const LMS = true;

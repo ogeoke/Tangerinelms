@@ -10,8 +10,8 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-ini_set('session.cookie_secure', '1');
-ini_set('session.cookie_httponly', '1');
+//ini_set('session.cookie_secure', '1');
+//ini_set('session.cookie_httponly', '1');
 date_default_timezone_set('Africa/Lagos');
 
 // header('Strict-Transport-Security: max-age=31536000; includeSubDomains; preload');

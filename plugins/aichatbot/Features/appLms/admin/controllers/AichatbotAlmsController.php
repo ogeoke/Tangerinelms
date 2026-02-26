@@ -25,7 +25,8 @@ class AichatbotAlmsController extends \AlmsController
     public function show()
     {
         $stats = $this->model->getStats();
-        $recent = $this->model->getRecentMessages();
+        //$recent = $this->model->getRecentMessages();
+        $recent = $this->model->getRecentQueryLogs(20);
 
         $config = AichatbotAiService::getConfig();
 
@@ -334,6 +335,26 @@ class AichatbotAlmsController extends \AlmsController
 
         Notification::success('FAQ reindexed successfully.', 'Success');
         \Util::jump_to('index.php?r=alms/aichatbot/faqs');
+    }
+
+    public function querylogs()
+    {
+        $page  = max(1, (int)($_GET['page'] ?? 1));
+        $limit = 25;
+        $offset = ($page - 1) * $limit;
+
+        $data = $this->model->getQueryLogsPaginated($limit, $offset);
+        $stats = $this->model->getQueryAnalytics();
+
+        //logDebugData($data,'',true);
+        $this->render('query_logs', [
+            'logs'       => $data['rows'],
+            'total'      => $data['total'],
+            'page'       => $page,
+            'limit'      => $limit,
+            'totalPages' => ceil($data['total'] / $limit),
+            'stats'      => $stats
+        ]);
     }
 
 }

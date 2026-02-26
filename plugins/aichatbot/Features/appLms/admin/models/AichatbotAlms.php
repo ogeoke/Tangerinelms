@@ -7,9 +7,12 @@ require_once _plugins_ . '/aichatbot/Features/lib/AichatbotDocumentProcessor.php
 
 class AichatbotAlms extends Model
 {
+    private $aclManager;
+
     public function __construct()
     {
         parent::__construct();
+        $this->aclManager = \FormaLms\lib\Forma::getAclManager();
     }
 
     public function getPerm()
@@ -113,7 +116,7 @@ class AichatbotAlms extends Model
         $stats = [];
 
         $stats['documents'] = (int)sql_fetch_row(
-            sql_query("SELECT COUNT(*) FROM ai_documents")
+            sql_query("SELECT COUNT(*) FROM ai_documents WHERE type !='system' ")
         )[0];
 
         $stats['chunks'] = (int)sql_fetch_row(
@@ -135,10 +138,12 @@ class AichatbotAlms extends Model
         return $stats;
     }
 
+
+
+
     public function getRecentMessages(): array
     {
         $list = [];
-        $aclManager = \FormaLms\lib\Forma::getAclManager();
 
         $res = sql_query("
         SELECT 
@@ -155,9 +160,9 @@ class AichatbotAlms extends Model
 
         while ($row = sql_fetch_assoc($res)) {
             $userid = $row['user_id'];
-            $user = $aclManager->getUser($userid, false, true);
+            $user = $this->aclManager->getUser($userid, false, true);
             if ($user) {
-                $username = $aclManager->relativeId($user['userid']);
+                $username = $this->aclManager->relativeId($user['userid']);
                 $row['username'] = $username;
             }
             $list[] = $row;
@@ -368,5 +373,113 @@ class AichatbotAlms extends Model
     ");
     }
 
+    public function getQueryLogs(int $limit = 100): array
+    {
+
+        $res = sql_query("
+        SELECT q.*,
+               u.userid AS username
+        FROM ai_query_logs q
+        LEFT JOIN core_user u ON u.idst = q.user_id
+        ORDER BY q.id DESC
+        LIMIT " . (int)$limit
+        );
+
+        $rows = [];
+
+        while ($row = sql_fetch_assoc($res)) {
+            $row['username'] = $this->aclManager->relativeId($row['username']);
+            $rows[] = $row;
+        }
+
+        return $rows;
+    }
+
+    public function getRecentQueryLogs(int $limit = 20): array
+    {
+        $res = sql_query("
+        SELECT q.id,
+               q.query,
+               q.rating,
+               q.created_at,
+               u.userid AS username
+        FROM ai_query_logs q
+        LEFT JOIN core_user u ON u.idst = q.user_id
+        ORDER BY q.id DESC
+        LIMIT " . (int)$limit
+        );
+
+        $rows = [];
+
+        while ($row = sql_fetch_assoc($res)) {
+            $row['username'] = $this->aclManager->relativeId($row['username']);
+            $rows[] = $row;
+        }
+
+        return $rows;
+    }
+
+    public function getQueryLogsPaginated(int $limit, int $offset): array
+    {
+        $total = sql_fetch_assoc(sql_query("SELECT COUNT(*) as total FROM ai_query_logs"))['total'];
+
+        $res = sql_query("
+            SELECT 
+                q.*,
+                m.rating,
+                u.userid AS username
+            FROM ai_query_logs q
+            LEFT JOIN ai_messages m ON m.id = q.message_id
+            LEFT JOIN core_user u ON u.idst = q.user_id
+            ORDER BY q.id DESC
+            LIMIT " . (int)$limit . "
+            OFFSET " . (int)$offset
+        );
+
+        $rows = [];
+
+        while ($row = sql_fetch_assoc($res)) {
+
+            if (!empty($row['username'])) {
+                $row['username'] = $this->aclManager->relativeId($row['username']);
+            }
+
+            $rows[] = $row;
+        }
+
+        return [
+            'rows' => $rows,
+            'total' => (int)$total
+        ];
+    }
+
+    public function getQueryAnalytics(): array
+    {
+        $total = sql_fetch_assoc(sql_query("SELECT COUNT(*) AS total FROM ai_query_logs"))['total'];
+
+        $today = sql_fetch_assoc(sql_query("SELECT COUNT(*) AS total FROM ai_query_logs WHERE DATE(created_at) = CURDATE()"))['total'];
+
+        $helpful = sql_fetch_assoc(sql_query("SELECT COUNT(*) AS total FROM ai_query_logs WHERE rating = 1"))['total'];
+
+        $notHelpful = sql_fetch_assoc(sql_query("SELECT COUNT(*) AS total FROM ai_query_logs WHERE rating = 0"))['total'];
+
+        $fallbacks = sql_fetch_assoc(sql_query("SELECT COUNT(*) AS total FROM ai_query_logs WHERE response LIKE '%I could not find this information%'"))['total'];
+
+        $topUsersRes = sql_query("SELECT u.userid, COUNT(*) AS total FROM ai_query_logs q LEFT JOIN core_user u ON u.idst = q.user_id GROUP BY q.user_id ORDER BY total DESC LIMIT 5");
+
+        $topUsers = [];
+        while ($row = sql_fetch_assoc($topUsersRes)) {
+            $topUsers[] = $row;
+        }
+
+        return [
+            'total_queries' => $total,
+            'today_queries' => $today,
+            'helpful' => $helpful,
+            'not_helpful' => $notHelpful,
+            'fallbacks' => $fallbacks,
+            'top_users' => $topUsers
+        ];
+    }
 
 }

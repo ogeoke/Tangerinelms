@@ -30,6 +30,16 @@ BEGIN
     DROP INDEX IX_ai_faq_index_status ON ai_faqs
 END;
 
+IF EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_ai_conversations_user_id')
+BEGIN
+    DROP INDEX IX_ai_conversations_user_id ON ai_faqs
+END;
+
+IF EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_ai_conversations_deleted_at')
+BEGIN
+    DROP INDEX IX_ai_conversations_deleted_at ON ai_faqs
+END;
+
 
 IF EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'ai_messages')
 BEGIN

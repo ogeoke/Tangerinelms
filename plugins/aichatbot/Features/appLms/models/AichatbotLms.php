@@ -4,16 +4,13 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 class AichatbotLms extends Model
 {
-    /* =========================================
-       CONVERSATIONS
-    ========================================= */
-
     public function getOrCreateActiveConversation(int $userId): int
     {
         $conv = sql_fetch_row(sql_query("
             SELECT id 
             FROM ai_conversations 
             WHERE user_id = $userId AND status = 'active' 
+            AND deleted_at IS NULL
             ORDER BY id DESC 
             LIMIT 1
         "));
@@ -71,6 +68,7 @@ class AichatbotLms extends Model
             SELECT id, title, status, created_at
             FROM ai_conversations 
             WHERE user_id = $userId 
+            AND deleted_at IS NULL
             ORDER BY id DESC 
             LIMIT 20
         ");
@@ -88,18 +86,18 @@ class AichatbotLms extends Model
         return $list;
     }
 
+
     public function archiveAllUserConversations(int $userId): void
     {
+        $currentDate = date('Y-m-d h:i:s');
         sql_query("
             UPDATE ai_conversations
-            SET status = 'archived'
+            SET status = 'archived',
+                deleted_at = '$currentDate'
             WHERE user_id = $userId
+            AND deleted_at IS NULL
         ");
     }
-
-    /* =========================================
-       MESSAGES
-    ========================================= */
 
     public function getConversationMessages(int $conversationId): array
     {
@@ -153,10 +151,6 @@ class AichatbotLms extends Model
         ");
     }
 
-    /* =========================================
-       TITLES
-    ========================================= */
-
     public function getConversationTitle(int $conversationId): ?string
     {
         $row = sql_fetch_row(sql_query("
@@ -178,10 +172,6 @@ class AichatbotLms extends Model
         ");
     }
 
-    /* =========================================
-       KNOWLEDGE SOURCES
-    ========================================= */
-
     public function getIndexedDocuments(): array
     {
         $res = sql_query("
@@ -199,10 +189,6 @@ class AichatbotLms extends Model
 
         return $sources;
     }
-
-    /* =========================================
-   CREATE NEW CHAT
-========================================= */
 
     public function createNewConversation(int $userId): int
     {
@@ -223,10 +209,6 @@ class AichatbotLms extends Model
         return $conversationId;
     }
 
-    /* =========================================
-       SECURITY CHECK
-    ========================================= */
-
     public function userOwnsConversation(int $userId, int $conversationId): bool
     {
         $check = sql_fetch_row(sql_query("
@@ -234,6 +216,7 @@ class AichatbotLms extends Model
             FROM ai_conversations
             WHERE id = $conversationId
             AND user_id = $userId
+            AND deleted_at IS NULL
             LIMIT 1
         "));
 

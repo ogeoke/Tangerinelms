@@ -1,15 +1,11 @@
-<!-- Floating Button -->
 <div id="ai-widget-button" class="ai-float-pill">
     <i class="fa fa-robot"></i>
     <span>KR AI</span>
 </div>
 
-<!-- Chat Container -->
 <div id="ai-widget-container">
-    <!-- DRAWER OVERLAY -->
     <div class="ai-drawer-overlay" id="ai-drawer-overlay"></div>
 
-    <!-- SLIDE DRAWER -->
     <div class="ai-drawer" id="ai-drawer">
 
         <div class="ai-drawer-header">
@@ -41,7 +37,6 @@
 
     </div>
 
-    <!-- HERO HEADER -->
     <div class="ai-header-hero">
 
         <button class="ai-menu-btn" aria-label="Menu">
@@ -80,20 +75,10 @@
             <p class="ai-subtitle">
                 I’m your <strong>Knowledge Repository AI</strong>.
             </p>
-
-            <p class="ai-subtitle-small">
-                I answer strictly from approved internal policies, SOPs, manuals and course materials.
-            </p>
-
-            <div class="ai-trust-badge">
-                🔒 Internal Knowledge Only
-            </div>
-
         </div>
 
     </div>
 
-    <!-- CHAT BODY -->
     <div class="ai-body" id="ai-chat-body">
         <div class="ai-message bot">
             <p>
@@ -105,14 +90,13 @@
         </div>
     </div>
 
-    <!-- FOOTER -->
     <div class="ai-footer">
         <input type="text" id="ai-input" placeholder="Type your question..." />
         <button id="ai-send-btn">➜</button>
     </div>
 
     <div class="ai-powered-note">
-        Powered by internal knowledge repository • No external internet responses
+        Internal knowledge only • No external internet responses
     </div>
 
 </div>

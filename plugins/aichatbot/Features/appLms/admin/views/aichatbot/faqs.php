@@ -1,7 +1,7 @@
 <div class="content-header">
     <div class="row align-items-center mb-3">
         <div class="col-md-6">
-            <h2 class="mb-0">
+            <h2 class="mb-0 header-title">
                 <i class="fa fa-question-circle"></i>
                 Manage FAQs
             </h2>
@@ -65,119 +65,109 @@
 
         <!-- BULK FORM -->
         <?php echo Form::openForm('faq_bulkaction_form', 'index.php?r=alms/aichatbot/faqbulk', false, false) ?>
-            <div class="mb-3 mt-3">
-                <div class="d-flex align-items-center">
+        <div class="mb-3 mt-3">
+            <div class="d-flex align-items-center">
 
-                    <select name="bulk_action" class="form-control w-auto me-2" required>
-                        <option value="">Bulk Action</option>
-                        <option value="publish">Publish</option>
-                        <option value="draft">Move to Draft</option>
-                        <option value="delete">Delete</option>
-                    </select>
+                <select name="bulk_action" class="form-select w-auto me-2" required>
+                    <option value="">Bulk Action</option>
+                    <option value="publish">Publish</option>
+                    <option value="draft">Move to Draft</option>
+                    <option value="delete">Delete</option>
+                </select>
 
-                    <button type="submit"
-                            class="btn btn-danger bulk-apply">
-                        <i class="fa fa-check"></i> Apply
-                    </button>
+                <button type="submit"
+                        class="btn btn-danger bulk-apply">
+                    <i class="fa fa-check"></i> Apply
+                </button>
 
-                </div>
             </div>
+        </div>
 
-            <div class="table-responsive">
-                <table class="table table-striped mb-0">
-                    <thead>
-                    <tr>
-                        <th width="40">
-                            <input type="checkbox" id="selectAll">
-                        </th>
-                        <th>Question</th>
-                        <th>Status</th>
-                        <th>Index Status</th>
-                        <th>Created</th>
-                        <th width="180">Actions</th>
-                    </tr>
-                    </thead>
-                    <tbody>
+        <div class="table-responsive">
+            <table class="table table-striped mb-0">
+                <thead>
+                <tr>
+                    <th width="40">
+                        <input type="checkbox" id="selectAll">
+                    </th>
+                    <th>Question</th>
+                    <th>Status</th>
+                    <th>Index Status</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
 
-                    <?php if (!empty($faqs)): ?>
-                        <?php foreach ($faqs as $faq): ?>
-                            <tr>
-                                <td>
-                                    <input type="checkbox"
-                                           name="ids[]"
-                                           value="<?php echo $faq['id']; ?>">
-                                </td>
+                <?php if (!empty($faqs)): ?>
+                    <?php foreach ($faqs as $faq): ?>
+                        <tr>
+                            <td>
+                                <input type="checkbox"
+                                       name="ids[]"
+                                       value="<?php echo $faq['id']; ?>">
+                            </td>
 
-                                <td>
-                                    <strong><?php echo htmlspecialchars($faq['question']); ?></strong>
-                                </td>
+                            <td>
+                                <strong><?php echo htmlspecialchars($faq['question']); ?></strong>
+                            </td>
 
-                                <td>
-                                    <?php if ($faq['status'] === 'published'): ?>
-                                        <span class="badge bg-success">Published</span>
-                                    <?php else: ?>
-                                        <span class="badge bg-secondary">Draft</span>
-                                    <?php endif; ?>
-                                </td>
+                            <td>
+                                <?php if ($faq['status'] === 'published'): ?>
+                                    <span class="badge bg-success">Published</span>
+                                <?php else: ?>
+                                    <span class="badge bg-secondary">Draft</span>
+                                <?php endif; ?>
+                            </td>
 
-                                <td>
-                                    <?php switch ($faq['index_status'] ?? 'not_indexed'):
-                                        case 'indexed': ?>
-                                            <span class="badge bg-success">Indexed</span>
-                                            <?php break; ?>
+                            <td>
+                                <?php switch ($faq['index_status'] ?? 'not_indexed'):
+                                    case 'indexed': ?>
+                                        <span class="badge bg-success">Indexed</span>
+                                        <?php break; ?>
 
-                                        <?php case 'processing': ?>
-                                            <span class="badge bg-warning text-dark">
+                                    <?php case 'processing': ?>
+                                        <span class="badge bg-warning text-dark">
                                                 <i class="fa fa-spinner fa-spin"></i> Processing
                                             </span>
-                                            <?php break; ?>
+                                        <?php break; ?>
 
-                                        <?php case 'failed': ?>
-                                            <span class="badge bg-danger">Failed</span>
-                                            <?php break; ?>
+                                    <?php case 'failed': ?>
+                                        <span class="badge bg-danger">Failed</span>
+                                        <?php break; ?>
 
-                                        <?php default: ?>
-                                            <span class="badge bg-secondary">Not Indexed</span>
-                                        <?php endswitch; ?>
-                                </td>
+                                    <?php default: ?>
+                                        <span class="badge bg-secondary">Not Indexed</span>
+                                    <?php endswitch; ?>
+                            </td>
 
-                                <td>
-                                    <?php echo date('M d, Y', strtotime($faq['created_at'])); ?>
-                                </td>
+                            <td>
+                                <?php echo date('M d, Y', strtotime($faq['created_at'])); ?>
+                            </td>
 
-                                <td>
+                            <td>
+                                <div class="d-flex align-items-center gap-1 flex-nowrap">
 
-                                    <!-- Edit -->
                                     <a href="index.php?r=alms/aichatbot/faqedit&id=<?php echo $faq['id']; ?>"
                                        class="btn forma-button btn-sm"
                                        title="Edit FAQ">
                                         <i class="fa fa-edit"></i>
                                     </a>
 
-                                    <!-- Reindex -->
                                     <a href="index.php?r=alms/aichatbot/faqreindex&id=<?php echo $faq['id']; ?>"
-                                       class="btn btn-sm btn-info"
+                                       class="btn forma-button forma-button-v1 btn-sm"
                                        title="Re-index FAQ">
                                         <i class="fa fa-sync"></i>
                                     </a>
 
-                                    <!-- Publish / Draft Toggle -->
                                     <button type="button"
                                             class="btn btn-sm faq-toggle
-                                            <?php echo $faq['status'] === 'published' ? 'btn-danger' : 'btn-success'; ?>"
+                                            <?php echo $faq['status'] === 'published' ? 'btn-secondary' : 'btn-success'; ?>"
                                             data-id="<?php echo $faq['id']; ?>"
-                                            data-status="<?php echo $faq['status']; ?>"
-                                            title="<?php echo $faq['status'] === 'published' ? 'Move to Draft' : 'Publish FAQ'; ?>">
-
-                                        <?php if ($faq['status'] === 'published'): ?>
-                                            <i class="fa fa-eye-slash"></i>
-                                        <?php else: ?>
-                                            <i class="fa fa-check"></i>
-                                        <?php endif; ?>
-
+                                            data-status="<?php echo $faq['status']; ?>">
+                                        <i class="fa <?php echo $faq['status'] === 'published' ? 'fa-eye-slash' : 'fa-check'; ?>"></i>
                                     </button>
 
-                                    <!-- Delete -->
                                     <button type="button"
                                             class="btn btn-sm btn-danger faq-delete"
                                             data-id="<?php echo $faq['id']; ?>"
@@ -185,21 +175,23 @@
                                         <i class="fa fa-trash"></i>
                                     </button>
 
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    <?php else: ?>
-                        <tr>
-                            <td colspan="5" class="text-center py-4">
-                                <i class="fa fa-question-circle fs-30 text-muted d-block mb-2"></i>
-                                <span class="text-muted">No FAQs found.</span>
+                                </div>
                             </td>
-                        </tr>
-                    <?php endif; ?>
 
-                    </tbody>
-                </table>
-            </div>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <tr>
+                        <td colspan="5" class="text-center py-4">
+                            <i class="fa fa-question-circle fs-30 text-muted d-block mb-2"></i>
+                            <span class="text-muted">No FAQs found.</span>
+                        </td>
+                    </tr>
+                <?php endif; ?>
+
+                </tbody>
+            </table>
+        </div>
         <?php echo Form::closeForm(); ?>
 
 
@@ -253,10 +245,6 @@
         checkboxes.forEach(cb => cb.checked = this.checked);
     });
 
-    /* =============================
-   STATUS TOGGLE (AJAX + SWEETALERT)
-============================= */
-
     document.querySelectorAll('.faq-toggle').forEach(btn => {
         btn.addEventListener('click', function () {
 
@@ -288,10 +276,6 @@
         });
     });
 
-    /* =============================
-    SINGLE DELETE
-    ============================= */
-
     document.querySelectorAll('.faq-delete').forEach(btn => {
         btn.addEventListener('click', function () {
 
@@ -320,11 +304,6 @@
         });
     });
 
-
-    /* =============================
-    BULK ACTION CONFIRM
-    ============================= */
-
     document.querySelector('.bulk-apply').addEventListener('click', function (e) {
 
         e.preventDefault();
@@ -333,9 +312,9 @@
 
         if (selected.length === 0) {
             Swal.fire({
-                title:'No Selection',
-                text:'Select at least one FAQ.',
-                icon:'warning',
+                title: 'No Selection',
+                text: 'Select at least one FAQ.',
+                icon: 'warning',
                 customClass: {
                     confirmButton: 'forma-button me-2'
                 },

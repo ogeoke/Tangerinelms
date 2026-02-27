@@ -80,9 +80,13 @@ $sso =
 $instance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
 $clientName = strtolower(\EnvUtil::getEnv('CLIENT_NAME') ?: '');
 
-$defaultUrl = (isCloudInstance() && empty(TenantContext::getSubdomain()) && $instance !== 'humanmanager')
-    ? _landingpage_
-    : _homepage_;
+$excludedInstances = [
+    'humanmanager',
+    '1gov'
+];
+
+$defaultUrl = (isCloudInstance() && empty(TenantContext::getSubdomain())
+    && !in_array($instance, $excludedInstances, true)) ? _landingpage_ : _homepage_;
 
 $req = FormaLms\lib\Get::req(
     "r",

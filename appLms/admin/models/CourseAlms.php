@@ -779,7 +779,7 @@ class CourseAlms extends Model
             '" . (isset($data_params['use_logo_in_courselist']) ? '1' : '0') . "',
             '" . (int)$data_params['auto_unsubscribe'] . "',
             " . (isset($data_params['use_unsubscribe_date_limit']) && $data_params['use_unsubscribe_date_limit'] > 0 ? "'" . Format::pickerToDb($data_params['unsubscribe_date_limit'], 'date') . "'" : 'NULL') . ",
-            '" . $autoregistration_code_qry . "' $is_default_course_val . $enable_recommendation_val
+            '" . $autoregistration_code_qry . "' $is_default_course_val $enable_recommendation_val
         )";
 
         if (!sql_query($query_course)) {

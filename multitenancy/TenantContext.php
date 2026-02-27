@@ -203,25 +203,28 @@ class TenantContext
     public static function getSubdomain(): ?string
     {
         $host = explode(':', $_SERVER['HTTP_HOST'] ?? '')[0];
+        $host = strtolower(trim($host));
 
-        $baseDomainsEnv = trim(\EnvUtil::getEnv('BASE_DOMAINS') ?? '');
+        if ($host === '' || filter_var($host, FILTER_VALIDATE_IP)) {
+            return null;
+        }
 
         $appEnv = trim(\EnvUtil::getEnv('APP_ENV') ?? '');
 
-        $extraExcluded = $baseDomainsEnv === ''
-            ? []
-            : array_map('trim', explode(',', $baseDomainsEnv));
-
-        $excludedHosts = array_merge([
+        $excludedHosts = [
             'localhost',
             '127.0.0.1',
             '::1',
             'tangerine365.com',
             'elearn.humanmanager.net'
-        ], $extraExcluded);
+        ];
 
-        if (filter_var($host, FILTER_VALIDATE_IP)) {
-            return null;
+        $baseDomainsEnv = trim(\EnvUtil::getEnv('BASE_DOMAINS') ?? '');
+        if ($baseDomainsEnv !== '') {
+            $excludedHosts = array_merge(
+                $excludedHosts,
+                array_map('trim', explode(',', $baseDomainsEnv))
+            );
         }
 
         if (in_array($host, $excludedHosts, true)) {
@@ -230,10 +233,17 @@ class TenantContext
 
         $parts = explode('.', $host);
 
-        if (count($parts) < 3) {
-            if(in_array($appEnv, ['dev', 'local'])) {
+
+        if (in_array($appEnv, ['local', 'dev'], true)) {
+
+            if (count($parts) === 2 && $parts[1] === 'localhost') {
                 return $parts[0];
             }
+
+            return null;
+        }
+
+        if (count($parts) < 3) {
             return null;
         }
 

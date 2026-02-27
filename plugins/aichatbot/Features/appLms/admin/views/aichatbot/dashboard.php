@@ -1,61 +1,52 @@
-<div class="content-header">
-    <div class="row align-items-center" style="margin-bottom:20px;">
+<?php
+    echo getContentHeader('Dashboard');
+?>
 
-        <div class="col-md-4">
-            <h2 class="mb-0 header-title">
-                <i class="fa fa-robot"></i>
-                <?php echo Lang::t('_AICHATBOT', 'standard'); ?>
-            </h2>
-        </div>
+<div class="d-flex justify-content-between align-items-center">
+    <div class="d-flex justify-content-end align-items-center flex-wrap gap-2">
+        <a href="index.php?r=alms/aichatbot/documents"
+           class="forma-button">
+            <i class="fa fa-database"></i>
+            Manage Knowledge Repository
+        </a>
 
-        <div class="col-md-8 d-flex justify-content-end align-items-center flex-wrap gap-2">
-            <a href="index.php?r=alms/aichatbot/documents"
-               class="forma-button">
-                <i class="fa fa-database"></i>
-                Manage Knowledge Repository
-            </a>
+        <a href="index.php?r=alms/aichatbot/querylogs"
+           class="forma-button forma-button-v2">
+            <i class="fa fa-chart-line"></i>
+            AI Analytics
+        </a>
 
-            <a href="index.php?r=alms/aichatbot/querylogs"
-               class="forma-button forma-button-v2">
-                <i class="fa fa-chart-line"></i>
-                AI Analytics
-            </a>
+        <a href="index.php?r=alms/aichatbot/faqs"
+           class="forma-button">
+            <i class="fa fa-question-circle"></i>
+            Manage FAQs
+        </a>
 
-            <a href="index.php?r=alms/aichatbot/faqs"
-               class="forma-button">
-                <i class="fa fa-question-circle"></i>
-                Manage FAQs
-            </a>
-
-            <a href="index.php?r=alms/aichatbot/settings"
-               class="forma-button forma-button-v1">
-                <i class="fa fa-cog"></i>
-                AI Settings
-            </a>
-        </div>
-
+        <a href="index.php?r=alms/aichatbot/settings"
+           class="forma-button forma-button-v1">
+            <i class="fa fa-cog"></i>
+            AI Settings
+        </a>
     </div>
-</div>
-<hr>
-
-<div class="alert alert-light d-flex justify-content-between align-items-center">
-    <div>
-        <strong>AI Provider:</strong>
-        <?php if ($ai_connected): ?>
-            <span class="badge bg-success ms-2">
+    <div class="alert alert-light d-flex justify-content-between align-items-center">
+        <div>
+            <strong>AI Provider:</strong>
+            <?php if ($ai_connected): ?>
+                <span class="badge bg-success ms-2">
                     <i class="fa fa-check"></i> Connected
                 </span>
-        <?php else: ?>
-            <span class="badge bg-danger ms-2">
+            <?php else: ?>
+                <span class="badge bg-danger ms-2">
                     <i class="fa fa-times"></i> Disconnected
                 </span>
-        <?php endif; ?>
-        <small class="text-muted ms-2">
-            Model: <strong><?php echo htmlspecialchars($ai_model ?? 'Not Configured'); ?></strong>
-        </small>
-        <small class="text-muted ms-2">
-            Endpoint: <strong><?php echo htmlspecialchars($ai_endpoint ?? 'Not configured'); ?></strong>
-        </small>
+            <?php endif; ?>
+            <small class="text-muted ms-2">
+                Model: <strong><?php echo htmlspecialchars($ai_model ?? 'Not Configured'); ?></strong>
+            </small>
+            <small class="text-muted ms-2">
+                Endpoint: <strong><?php echo htmlspecialchars($ai_endpoint ?? 'Not configured'); ?></strong>
+            </small>
+        </div>
     </div>
 </div>
 

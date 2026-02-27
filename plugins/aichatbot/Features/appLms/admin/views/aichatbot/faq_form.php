@@ -1,26 +1,23 @@
-<div class="content-header">
-    <div class="row align-items-center mb-3">
-        <div class="col-md-6">
-            <h2 class="mb-0 header-title">
-                <i class="fa fa-question-circle"></i>
-                <?php echo isset($faq) ? 'Edit FAQ' : 'Create FAQ'; ?>
-            </h2>
-        </div>
-        <div class="col-md-6 text-right">
-            <a href="index.php?r=alms/aichatbot/faqs"
-               class="forma-button forma-button-v1">
-                <i class="fa fa-arrow-left"></i>
-                Back to FAQs
-            </a>
+<?php defined('IN_FORMA') or exit('Direct access is forbidden'); ?>
+
+<?php
+    $pageTitle = isset($faq) ? 'Edit FAQ' : 'Create FAQ';
+    echo getContentHeader($pageTitle,
+    [
+        ['label' => 'AI Chatbot', 'url' => 'index.php?r=alms/aichatbot/show'],
+        ['label' => 'Manage FAQs', 'url' => 'index.php?r=alms/aichatbot/faqs'],
+        ['label' =>  $pageTitle],
+    ]);
+?>
+<div class="box">
+
+    <div class="box-header with-border">
+        <div class="d-flex justify-content-between align-items-center mb-0">
+            <h4 class="box-title border-0"><?php echo $pageTitle; ?></h4>
         </div>
     </div>
-</div>
 
-<hr>
-
-<div class="box">
     <div class="box-body">
-
         <?php echo Form::openForm('faq_create_form', 'index.php?r=alms/aichatbot/faqsavesubmit', false, false, "multipart/form-data") ?>
 
             <?php if (!empty($faq['id'])): ?>

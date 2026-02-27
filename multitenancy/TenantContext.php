@@ -206,6 +206,8 @@ class TenantContext
 
         $baseDomainsEnv = trim(\EnvUtil::getEnv('BASE_DOMAINS') ?? '');
 
+        $appEnv = trim(\EnvUtil::getEnv('APP_ENV') ?? '');
+
         $extraExcluded = $baseDomainsEnv === ''
             ? []
             : array_map('trim', explode(',', $baseDomainsEnv));
@@ -229,6 +231,9 @@ class TenantContext
         $parts = explode('.', $host);
 
         if (count($parts) < 3) {
+            if(in_array($appEnv, ['dev', 'local'])) {
+                return $parts[0];
+            }
             return null;
         }
 

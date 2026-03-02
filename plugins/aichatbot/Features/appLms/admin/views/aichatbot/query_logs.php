@@ -1,27 +1,12 @@
 <?php defined('IN_FORMA') or exit('Direct access is forbidden'); ?>
 
-<div class="content-header">
-    <div class="row align-items-center mb-3">
-
-        <div class="col-md-6">
-            <h2 class="mb-0 header-title">
-                <i class="fa fa-chart-line"></i>
-                AI Query Logs & Analytics
-            </h2>
-        </div>
-
-        <div class="col-md-6 text-right">
-            <a href="index.php?r=alms/aichatbot/show"
-               class="forma-button forma-button-v1">
-                <i class="fa fa-arrow-left"></i>
-                Back to Dashboard
-            </a>
-        </div>
-
-    </div>
-</div>
-
-<hr>
+<?php
+    echo getContentHeader('AI Query Logs & Analytics',
+    [
+        ['label' => 'AI Chatbot', 'url' => 'index.php?r=alms/aichatbot/show'],
+        ['label' => 'AI Query Logs & Analytics'],
+    ]);
+?>
 
 <div class="row">
 

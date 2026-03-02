@@ -1,24 +1,10 @@
-<div class="content-header">
-    <div class="row align-items-center mb-3">
-        <div class="col-md-6">
-            <h2 class="mb-0 header-title">
-                <i class="fa fa-cog"></i>
-                AI Settings
-            </h2>
-        </div>
-
-        <div class="col-md-6 text-right">
-            <a href="index.php?r=alms/aichatbot/show"
-               class="forma-button forma-button-v1">
-                <i class="fa fa-arrow-left"></i>
-                Back to Dashboard
-            </a>
-        </div>
-    </div>
-</div>
-
-<hr>
-
+<?php
+    echo getContentHeader('AI Chatbot Settings',
+    [
+        ['label' => 'AI Chatbot', 'url' => 'index.php?r=alms/aichatbot/show'],
+        ['label' => 'AI Chatbot Settings'],
+    ]);
+?>
 <div class="box">
     <div class="box-body">
 

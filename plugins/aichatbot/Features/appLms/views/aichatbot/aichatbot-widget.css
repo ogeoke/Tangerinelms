@@ -344,7 +344,7 @@
     cursor: pointer;
     box-shadow: 0 8px 22px rgba(0,0,0,0.2);
     transition: 0.25s ease;
-    z-index: 99999999;
+    z-index: 9999998;
 }
 
 .ai-float-pill i {

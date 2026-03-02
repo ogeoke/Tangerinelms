@@ -10,8 +10,16 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-//ini_set('session.cookie_secure', '1');
-//ini_set('session.cookie_httponly', '1');
+if (
+    empty($_SERVER['HTTPS']) &&
+    isset($_SERVER['HTTP_X_FORWARDED_PROTO']) &&
+    strtolower($_SERVER['HTTP_X_FORWARDED_PROTO']) === 'https'
+) {
+    $_SERVER['HTTPS'] = 'on';
+}
+ini_set('session.cookie_secure', '1');
+ini_set('session.cookie_httponly', '1');
+
 date_default_timezone_set('Africa/Lagos');
 const CORE = true;
 const IN_FORMA = true;

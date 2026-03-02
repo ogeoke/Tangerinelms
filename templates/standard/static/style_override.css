@@ -422,6 +422,7 @@ td.course_type {
 
 .content-header{
   margin-bottom: 15px;
+  padding: 10px 10px 0px;
 }
 
 .content-wrapper .container-full .content{
@@ -831,4 +832,29 @@ input:checked + .slider::before {
 .theme-primary .bg-success {
   background-color: #41652f !important;
   color: #ffffff;
+}
+
+.content-header .page-title {
+  margin: 0 15px 0 0;
+  display: block;
+  padding: 7px 25px 7px 0;
+  color: var(--color-primary);
+}
+
+.page-title {
+  font-weight: 400;
+  font-size: 32px;
+}
+
+.content-header .breadcrumb-item + .breadcrumb-item::before {
+  content: ">";
+}
+
+.breadcrumb-item + .breadcrumb-item::before {
+  color: var(--color-primary);
+}
+
+.scorm-modal,
+.modal.scorm-modal{
+  z-index: 999999999 !important;
 }

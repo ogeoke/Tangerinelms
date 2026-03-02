@@ -853,3 +853,8 @@ input:checked + .slider::before {
 .breadcrumb-item + .breadcrumb-item::before {
   color: var(--color-primary);
 }
+
+.scorm-modal,
+.modal.scorm-modal{
+  z-index: 999999999 !important;
+}

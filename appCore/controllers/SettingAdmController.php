@@ -525,4 +525,128 @@ class SettingAdmController extends AdmController
 
     }
 
+    public function ldaptest()
+    {
+        $steps = [];
+
+        $respond = function (bool $success, array $steps) {
+            echo $this->json->encode([
+                'success' => $success,
+                'steps' => $steps
+            ]);
+            exit;
+        };
+
+        $ldap_host = trim(FormaLms\lib\Get::req('ldap_host', DOTY_STRING));
+        $ldap_port = (int)FormaLms\lib\Get::req('ldap_port', DOTY_INT);
+        $base_dn = trim(FormaLms\lib\Get::req('base_dn', DOTY_STRING));
+        $bind_dn = trim(FormaLms\lib\Get::req('bind_dn', DOTY_STRING));
+        $bind_password = FormaLms\lib\Get::req('bind_password', DOTY_STRING);
+        $ldap_uid = trim(FormaLms\lib\Get::req('ldap_uid', DOTY_STRING));
+        $test_user = trim(FormaLms\lib\Get::req('test_user', DOTY_STRING));
+
+        if ($ldap_host === '') {
+            $respond(false, [
+                ['ok' => false, 'label' => 'LDAP host is empty']
+            ]);
+        }
+
+        if (!str_starts_with($ldap_host, 'ldap://') && !str_starts_with($ldap_host, 'ldaps://')) {
+            $ldap_host = 'ldap://' . $ldap_host;
+        }
+
+        // 1. Connect
+        $ldap_conn = @ldap_connect($ldap_host, $ldap_port ?: 389);
+        if (!$ldap_conn) {
+            $respond(false, [
+                ['ok' => false, 'label' => 'LDAP connect failed']
+            ]);
+        }
+        ldap_set_option($ldap_conn, LDAP_OPT_PROTOCOL_VERSION, 3);
+        ldap_set_option($ldap_conn, LDAP_OPT_REFERRALS, 0);
+        ldap_set_option($ldap_conn, LDAP_OPT_NETWORK_TIMEOUT, 5);
+
+        $steps[] = ['ok' => true, 'label' => 'Connected to LDAP server'];
+
+        // 2. Bind (service account)
+        if (!@ldap_bind($ldap_conn, $bind_dn, $bind_password)) {
+            $steps[] = [
+                'ok' => false,
+                'label' => 'Bind failed: ' . ldap_error($ldap_conn)
+            ];
+            ldap_unbind($ldap_conn);
+            $respond(false, $steps);
+        }
+
+        $steps[] = ['ok' => true, 'label' => 'Service bind successful'];
+
+        // 3. Build search filter
+        if ($test_user !== '') {
+            $filter = sprintf(
+                '(%s=%s)',
+                $ldap_uid,
+                ldap_escape($test_user, '', LDAP_ESCAPE_FILTER)
+            );
+
+            $steps[] = ['ok' => true, 'label' => 'Using test user filter'];
+        } else {
+            $filter = '(objectClass=person)';
+            $steps[] = ['ok' => true, 'label' => 'Using base DN sanity search'];
+        }
+
+        // 4. Search
+        $attrs = ['dn', 'cn', 'mail', $ldap_uid];
+
+        $search = @ldap_search(
+            $ldap_conn,
+            $base_dn,
+            $filter,
+            $attrs
+        );
+
+        if ($search === false) {
+            $steps[] = [
+                'ok' => false,
+                'label' => 'Search failed: ' . ldap_error($ldap_conn)
+            ];
+            ldap_unbind($ldap_conn);
+            $respond(false, $steps);
+        }
+
+        $count = ldap_count_entries($ldap_conn, $search);
+
+        $userPreview = null;
+
+        if ($count > 0) {
+            $entries = ldap_get_entries($ldap_conn, $search);
+
+            if ($entries['count'] > 0) {
+                $entry = $entries[0];
+
+                $userPreview = [
+                    'dn' => $entry['dn'] ?? null,
+                    'uid' => $entry[strtolower($ldap_uid)][0] ?? null,
+                    'cn' => $entry['cn'][0] ?? null,
+                    'mail' => $entry['mail'][0] ?? null,
+                ];
+            }
+        }
+
+        if ($count === 0) {
+            $steps[] = [
+                'ok' => false,
+                'label' => 'Search returned 0 entries'
+            ];
+        } else {
+            $steps[] = [
+                'ok' => true,
+                'label' => 'Search OK (' . $count . ' user(s) found)',
+                'data' => $userPreview
+            ];
+        }
+
+        ldap_unbind($ldap_conn);
+
+        $respond(true, $steps);
+    }
 }

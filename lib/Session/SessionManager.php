@@ -54,13 +54,6 @@ class SessionManager
 
     public function initSession(array $sessionConfig)
     {
-        if (
-            empty($_SERVER['HTTPS']) &&
-            isset($_SERVER['HTTP_X_FORWARDED_PROTO']) &&
-            strtolower($_SERVER['HTTP_X_FORWARDED_PROTO']) === 'https'
-        ) {
-            $_SERVER['HTTPS'] = 'on';
-        }
         if (!$this->session) {
             try {
                 $config = FormaSerializer::getInstance()->denormalize($sessionConfig, SessionConfig::class);
@@ -102,15 +95,7 @@ class SessionManager
                     break;
             }
 
-            $cookieParams = [
-                'cookie_secure'   => filter_var(env('SESSION_COOKIE_SECURE') ?: '0', FILTER_VALIDATE_BOOL),
-                'cookie_httponly' => filter_var(env('SESSION_COOKIE_HTTPONLY') ?: '0', FILTER_VALIDATE_BOOL),
-                'cookie_samesite' => env('SESSION_COOKIE_SAMESITE') ?: 'Lax',
-                'cookie_path'     => env('SESSION_COOKIE_PATH') ?: '/',
-                'cookie_domain'   => env('SESSION_COOKIE_DOMAIN') ?: '',
-            ];
-
-            $sessionStorage = new NativeSessionStorage($cookieParams, $this->sessionHandler);
+            $sessionStorage = new NativeSessionStorage([], $this->sessionHandler);
             $this->session = new Session($sessionStorage);
             if (!$this->session->isStarted()) {
                 $this->session->start();

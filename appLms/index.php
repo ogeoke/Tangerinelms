@@ -12,8 +12,16 @@
  */
 use FormaLms\lib\Session\SessionManager;
 
-//ini_set('session.cookie_secure', '1');
-//ini_set('session.cookie_httponly', '1');
+if (
+    empty($_SERVER['HTTPS']) &&
+    isset($_SERVER['HTTP_X_FORWARDED_PROTO']) &&
+    strtolower($_SERVER['HTTP_X_FORWARDED_PROTO']) === 'https'
+) {
+    $_SERVER['HTTPS'] = 'on';
+}
+ini_set('session.cookie_secure', '1');
+ini_set('session.cookie_httponly', '1');
+
 date_default_timezone_set('Africa/Lagos');
 
 const LMS = true;
@@ -27,10 +35,6 @@ LMSTemplateController::init();
 // initialize
 require _base_ . "/lib/lib.bootstrap.php";
 Boot::init(CHECK_SYSTEM_STATUS);
-
-if(!isCloudInstance()){
-    ini_set('session.cookie_samesite', 'Strict');
-}
 
 // connect to the database
 $db = \FormaLms\db\DbConn::getInstance();

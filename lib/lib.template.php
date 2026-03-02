@@ -709,3 +709,52 @@ function getPageName()
 
   return Lang::t(strtoupper('_' . $pageRef), 'page_title');
 }
+
+function getContentHeader(string $title, array $breadcrumbs = []): string
+{
+    $breadcrumbHtml = '';
+    if(!empty($breadcrumbs)){
+        $breadcrumbHtml .= '
+            <div class="d-inline-block align-items-center">
+                    <nav>
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item">
+                                <a href="index.php">Dashboard</a>
+                            </li>';
+
+        foreach ($breadcrumbs as $index => $crumb) {
+            $label = htmlspecialchars($crumb['label']);
+            $url   = $crumb['url'] ?? null;
+
+            $isLast = ($index === array_key_last($breadcrumbs));
+
+            if ($url && !$isLast) {
+                $breadcrumbHtml .= "
+                <li class=\"breadcrumb-item\">
+                    <a href=\"{$url}\">{$label}</a>
+                </li>
+            ";
+            } else {
+                $breadcrumbHtml .= "
+                <li class=\"breadcrumb-item active\" aria-current=\"page\">
+                    {$label}
+                </li>
+            ";
+            }
+        }
+        $breadcrumbHtml .='</ol></nav></div>';
+    }
+
+
+
+    return <<<HTML
+    <div class="content-header">
+        <div class="d-flex align-items-center">
+            <div class="me-auto">
+                <h3 class="page-title">{$title}</h3>
+                {$breadcrumbHtml}
+            </div>
+        </div>
+    </div>
+    HTML;
+}

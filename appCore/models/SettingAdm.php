@@ -864,8 +864,10 @@ class SettingAdm extends Model
                                         res.steps.forEach(function (s) {
                                         out += (s.ok ? "✅ " : "❌ ") + s.label;
             
-                                        if (s.data) {
-                                            out += "<pre>" + JSON.stringify(s.data, null, 2) + "</pre>";
+                                        if (s.data && s.data.attributes) {
+                                            out += "<details><summary>View LDAP attributes</summary><pre>"
+                                                + JSON.stringify(s.data.attributes, null, 2)
+                                                + "</pre></details>";
                                         }
             
                                         out += "<br>";

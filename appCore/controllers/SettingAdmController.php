@@ -580,7 +580,7 @@ class SettingAdmController extends AdmController
 
         $steps[] = ['ok' => true, 'label' => 'Service bind successful'];
 
-        // 3. Build search filter
+        // 3. Filter
         if ($test_user !== '') {
             $filter = sprintf(
                 '(%s=%s)',
@@ -595,13 +595,11 @@ class SettingAdmController extends AdmController
         }
 
         // 4. Search
-        $attrs = ['dn', 'cn', 'mail', $ldap_uid];
-
         $search = @ldap_search(
             $ldap_conn,
             $base_dn,
             $filter,
-            $attrs
+            []
         );
 
         if ($search === false) {
@@ -615,36 +613,46 @@ class SettingAdmController extends AdmController
 
         $count = ldap_count_entries($ldap_conn, $search);
 
-        $userPreview = null;
-
-        if ($count > 0) {
-            $entries = ldap_get_entries($ldap_conn, $search);
-
-            if ($entries['count'] > 0) {
-                $entry = $entries[0];
-
-                $userPreview = [
-                    'dn' => $entry['dn'] ?? null,
-                    'uid' => $entry[strtolower($ldap_uid)][0] ?? null,
-                    'cn' => $entry['cn'][0] ?? null,
-                    'mail' => $entry['mail'][0] ?? null,
-                ];
-            }
-        }
-
         if ($count === 0) {
             $steps[] = [
                 'ok' => false,
                 'label' => 'Search returned 0 entries'
             ];
-        } else {
-            $steps[] = [
-                'ok' => true,
-                'label' => 'Search OK (' . $count . ' user(s) found)',
-                'data' => $userPreview
-            ];
+            ldap_unbind($ldap_conn);
+            $respond(true, $steps);
         }
 
+        // 5. Normalize full attributes
+        $entries = ldap_get_entries($ldap_conn, $search);
+        $entry = $entries[0];
+
+        $fullAttrs = [];
+
+        foreach ($entry as $attr => $values) {
+            // skip numeric indexes and metadata
+            if (is_int($attr) || $attr === 'count') {
+                continue;
+            }
+
+            // normalize values
+            $cleanValues = [];
+            for ($i = 0; $i < ($values['count'] ?? 0); $i++) {
+                if (is_string($values[$i])) {
+                    $cleanValues[] = $values[$i];
+                }
+            }
+
+            $fullAttrs[$attr] = $cleanValues;
+        }
+
+        $steps[] = [
+            'ok' => true,
+            'label' => 'Search OK (' . $count . ' user(s) found)',
+            'data' => [
+                'dn' => $entry['dn'] ?? null,
+                'attributes' => $fullAttrs
+            ]
+        ];
         ldap_unbind($ldap_conn);
 
         $respond(true, $steps);

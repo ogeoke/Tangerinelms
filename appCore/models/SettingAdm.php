@@ -865,7 +865,7 @@ class SettingAdm extends Model
                                         out += (s.ok ? "✅ " : "❌ ") + s.label;
             
                                         if (s.data && s.data.attributes) {
-                                            out += "<details><summary>View LDAP attributes</summary><pre>"
+                                            out += "<details><summary>View User Directory Details</summary><pre>"
                                                 + JSON.stringify(s.data.attributes, null, 2)
                                                 + "</pre></details>";
                                         }

@@ -626,23 +626,43 @@ class SettingAdmController extends AdmController
         $entries = ldap_get_entries($ldap_conn, $search);
         $entry = $entries[0];
 
-        $fullAttrs = [];
+        $ATTR_WHITELIST = [
+            'dn',
+            'cn',
+            'givenname',
+            'sn',
+            'displayname',
+            'samaccountname',
+            'userprincipalname',
+            'mail',
+            'useraccountcontrol',
+            'accountexpires',
+            'description',
+            'whencreated',
+            'whenchanged',
+            'lastlogontimestamp',
+            'memberof',
+        ];
 
-        foreach ($entry as $attr => $values) {
-            // skip numeric indexes and metadata
-            if (is_int($attr) || $attr === 'count') {
+        $filteredAttrs = [];
+
+        foreach ($ATTR_WHITELIST as $attr) {
+            $key = strtolower($attr);
+
+            if (!isset($entry[$key])) {
                 continue;
             }
 
-            // normalize values
-            $cleanValues = [];
-            for ($i = 0; $i < ($values['count'] ?? 0); $i++) {
-                if (is_string($values[$i])) {
-                    $cleanValues[] = $values[$i];
+            $values = [];
+            for ($i = 0; $i < ($entry[$key]['count'] ?? 0); $i++) {
+                if (is_string($entry[$key][$i])) {
+                    $values[] = $entry[$key][$i];
                 }
             }
 
-            $fullAttrs[$attr] = $cleanValues;
+            if (!empty($values)) {
+                $filteredAttrs[$attr] = $values;
+            }
         }
 
         $steps[] = [
@@ -650,7 +670,7 @@ class SettingAdmController extends AdmController
             'label' => 'Search OK (' . $count . ' user(s) found)',
             'data' => [
                 'dn' => $entry['dn'] ?? null,
-                'attributes' => $fullAttrs
+                'attributes' => $filteredAttrs
             ]
         ];
         ldap_unbind($ldap_conn);

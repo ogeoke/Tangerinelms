@@ -365,7 +365,7 @@ class ElearningLmsController extends LmsController
         Util::jump_to($jump_url);
     }
 
-    public function getRecentlyViewedCourses($userId = null, $enable_recommendation=false){
+    public function getRecentlyViewedCourses($userId = null){
         $model = new ElearningLms();
         $conditions = [
             'cu.iduser = :id_user',
@@ -381,11 +381,6 @@ class ElearningLmsController extends LmsController
             WHERE dt.id_course = c.idCourse AND status IN (1,2) AND du.id_user = ' . $params[':id_user'] . '
         ) ';
         $conditions[] = ' (cu.status <> 2) AND (cu.status = 1) ';// NO completed courses Only in-progress courses
-        if($enable_recommendation){
-            if(sql_column_exists('%lms_course','enable_recommendation')){
-                $conditions[] = " enable_recommendation = 1 ";//if course should be recommended
-            }
-        }
         $orderBy = ' cu.date_first_access DESC, cu.date_inscr DESC ';
         $limit = sql_get_limit('2');
 
@@ -433,7 +428,6 @@ class ElearningLmsController extends LmsController
             'recommended_course_ids' => []
         ];
 
-
         // Check if there are recommended courses in the session
         $recommended_course_ids = [];
         $selected_course_name = '';
@@ -464,11 +458,15 @@ class ElearningLmsController extends LmsController
 
         // If $recommended_course_ids is not empty then use it to fetch the recommendation
         $allcourselist = [];
-        $enable_recommendation = true;
         if (!empty($recommended_course_ids)) {
             $conditions[] = "idCourse IN (" . implode(", ", $recommended_course_ids) . ")";
-            $allcourselist = $model->getCourseList($conditions, $courselimit, $enable_recommendation);
+            $allcourselist = $model->getCourseList($conditions, $courselimit);
         } else {
+            //exclude courses that recommendation are disabled for elearning and classroom courses in elearning
+            if(sql_column_exists('%lms_course','enable_recommendation')){
+                $conditions[] = "enable_recommendation = 1";
+            }
+
             // Select a random course from the last 5 enrolled or completed courses
             switch( $basedOn ) {
                 case 'enrollment':
@@ -508,9 +506,9 @@ class ElearningLmsController extends LmsController
 
             // Fetch recommendations based on keywords, category, and course type
             $allcourselist = array_merge(
-                $model->getCourseList($keyword_conditions, $courselimit, $enable_recommendation),
-                $model->getCourseList($category_condition, $courselimit, $enable_recommendation),
-                $model->getCourseList($coursetype_condition, $courselimit, $enable_recommendation)
+                $model->getCourseList($keyword_conditions, $courselimit),
+                $model->getCourseList($category_condition, $courselimit),
+                $model->getCourseList($coursetype_condition, $courselimit)
             );
         }
 

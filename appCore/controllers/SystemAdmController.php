@@ -31,7 +31,9 @@ class SystemAdmController extends AdmController
 
     public function install()
     {
-
+        if (!\FormaLms\lib\FormaUser::getCurrentUser()->isLoggedIn() || !isSpecialUser()) {
+            Util::jump_to('index.php?r=adm/system/error&code=403');
+        }
         $params = $this->installModel->getData($this->request);
 
         $params['steps'] = $this->installModel->getSteps();
@@ -39,8 +41,6 @@ class SystemAdmController extends AdmController
         $params['languagesToInstall'] = Lang::getFileSystemCoreLanguages('language');
         $params['setLang'] = Lang::getSelLang();
 
-
-      
 
         $this->render('install', $params);
 
@@ -156,6 +156,56 @@ class SystemAdmController extends AdmController
 
     }
 
- 
+
+    public function error()
+    {
+        $code = FormaLms\lib\Get::req('code', DOTY_MIXED, 500);
+
+        http_response_code($code);
+
+        $params = [
+            'code' => $code,
+            'message' => $this->getErrorMessage($code)
+        ];
+
+        $this->render('error', $params);
+
+    }
+
+    private function getErrorMessage($code)
+    {
+        switch ($code) {
+            case 400:
+                return 'Bad request. The server could not understand the request.';
+            case 401:
+                return 'Unauthorized. Please login to continue.';
+            case 403:
+                return 'Forbidden. You do not have permission to access this resource.';
+            case 404:
+                return 'Page not found.';
+            case 405:
+                return 'Method not allowed for this endpoint.';
+            case 408:
+                return 'Request timeout. Please try again.';
+            case 409:
+                return 'Conflict. The request could not be completed due to a conflict.';
+            case 410:
+                return 'This resource is no longer available.';
+            case 422:
+                return 'Unprocessable request. Some data provided is invalid.';
+            case 429:
+                return 'Too many requests. Please slow down.';
+            case 500:
+                return 'Internal server error. Please contact the administrator.';
+            case 502:
+                return 'Bad gateway. Invalid response from upstream server.';
+            case 503:
+                return 'Service unavailable. The server is temporarily overloaded.';
+            case 504:
+                return 'Gateway timeout. The upstream server took too long to respond.';
+            default:
+                return 'An unexpected error occurred.';
+        }
+    }
 
 }

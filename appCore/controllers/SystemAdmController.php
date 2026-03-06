@@ -157,9 +157,19 @@ class SystemAdmController extends AdmController
     }
 
 
+    public function show()
+    {
+        $this->renderError();
+    }
+
     public function error()
     {
-        $code = FormaLms\lib\Get::req('code', DOTY_MIXED, 500);
+        $this->renderError();
+    }
+
+    private function renderError()
+    {
+        $code = (int)FormaLms\lib\Get::req('code', DOTY_INT, 403);
 
         http_response_code($code);
 

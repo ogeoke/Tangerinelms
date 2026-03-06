@@ -22,7 +22,23 @@ class AichatbotLms extends Model
         sql_query("INSERT INTO ai_conversations (user_id) VALUES ($userId)");
         $conversationId = sql_insert_id();
 
-        $initialMessage = "Ask me anything from the knowledge repository.";
+//        $initialMessage = "Ask me anything from the knowledge repository.";
+        $initialMessage = '
+            <p><strong>System Notice – Internal Knowledge Assistant</strong></p>
+            
+            <p>This assistant operates strictly within the organization\'s approved internal knowledge repository.</p>
+            
+            <p>You may ask questions related to:</p>
+            <ul>
+                <li>Policies</li>
+                <li>Standard Operating Procedures (SOPs)</li>
+                <li>Compliance requirements</li>
+                <li>Internal procedures</li>
+                <li>Frequently Asked Questions (FAQs)</li>
+            </ul>
+            
+            <p>The assistant cannot access external websites, the internet, or non-indexed sources.</p>
+            ';
 
         sql_query("
             INSERT INTO ai_messages (conversation_id, sender, message, message_type)
@@ -192,21 +208,11 @@ class AichatbotLms extends Model
 
     public function createNewConversation(int $userId): int
     {
-        // Archive existing active
+        // Archive existing active conversation
         $this->archiveActiveConversation($userId);
 
-        // Create new
-        sql_query("INSERT INTO ai_conversations (user_id) VALUES ($userId)");
-        $conversationId = sql_insert_id();
-
-        $initialMessage = "Ask me anything from the knowledge repository.";
-
-        sql_query("
-            INSERT INTO ai_messages (conversation_id, sender, message, message_type)
-            VALUES ($conversationId, 'bot', '" . sanitizeData($initialMessage) . "', 'system')
-        ");
-
-        return $conversationId;
+        // Create and return new active conversation using shared logic
+        return $this->getOrCreateActiveConversation($userId);
     }
 
     public function userOwnsConversation(int $userId, int $conversationId): bool

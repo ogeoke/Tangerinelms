@@ -14,7 +14,7 @@ final class Version20260218000001 extends AbstractMigration
 {
     public function getDescription(): string
     {
-        return 'set max password character and special character for user';
+        return 'add course schedule update';
     }
 
     public function up(Schema $schema): void

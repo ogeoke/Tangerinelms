@@ -1132,10 +1132,17 @@ ul.style_none li {
   padding: 2px 0 2px 0;
   vertical-align: middle;
 }
-.form_line_l .form-control {
+/* .form_line_l .form-control {
+  display: inline-block;
+  vertical-align: middle;
+} */
+
+.form_line_l .form-control,
+.form_line_l .form-select {
   display: inline-block;
   vertical-align: middle;
 }
+
 .form_line_l p span,
 .form-line p span,
 .form_line_l p label,

@@ -80,14 +80,7 @@
     </div>
 
     <div class="ai-body" id="ai-chat-body">
-        <div class="ai-message bot">
-            <p>
-                You can ask about <strong>policies, SOPs, compliance, procedures, or course content</strong>.
-            </p>
-            <p>
-                I respond using approved internal knowledge sources only.
-            </p>
-        </div>
+
     </div>
 
     <div class="ai-footer">

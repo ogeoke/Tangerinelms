@@ -114,19 +114,19 @@ class TenantHelper
         self::validateRequiredFields($data);
         self::validateUsername($data['username']);
 
-        $company_name = trim($data['company_name']);
+        $company_name = self::sanitizeCompanyName(trim($data['company_name'])); // Ensure unwanted characters are removed
         $domain = nameToDomain(trim($data['domain']));
         $orgCode = self::getNextOrgCode();
 
         try {
             // Prevent duplicate node
-            $res = sql_query("SELECT 1 FROM core_domain_configs WHERE domain = '" . sanitizeData($domain) . "' OR title='" . sanitizeData($company_name) . "' LIMIT 1");
+            $res = sql_query("SELECT 1 FROM core_domain_configs WHERE domain = '" . self::removeUnwantedCharacters($domain) . "' OR title='" . self::removeUnwantedCharacters($company_name) . "' LIMIT 1");
             if (sql_num_rows($res) > 0) {
                 throw new Exception("Domain name or Company name is already taken.");
             }
 
             // 1. Create the organization node
-            $orgId = self::createNode($company_name, $orgCode);
+            $orgId = self::createNode(sanitizeData($company_name), $orgCode);
             if (!$orgId) {
                 throw new Exception("Failed to create organization node.");
             }
@@ -628,6 +628,8 @@ class TenantHelper
             ];
         }
 
+        // Sanitize organization name to remove unwanted characters
+        $orgName = preg_replace('/[^a-zA-Z0-9\s]/', '', $orgName);
         $orgName = htmlspecialchars($orgName, ENT_QUOTES, 'UTF-8');
         $orgId = (int)$orgId;
         $catalogName = $orgName . "[" . $orgId . "] Catalogue";
@@ -1146,5 +1148,16 @@ class TenantHelper
         return $idOrgs;
     }
 
-}
+    private static function sanitizeCompanyName(string $companyName): string
+    {
+        // Remove unwanted characters and special characters
+        return preg_replace('/[^a-zA-Z0-9\s]/', '', $companyName);
+    }
 
+    private static function removeUnwantedCharacters(string $input): string
+    {
+        // Remove unwanted characters and special characters
+        return preg_replace('/[^a-zA-Z0-9_\-]/', '', $input);
+    }
+
+}

@@ -86,7 +86,7 @@ $clientName = strtolower(\EnvUtil::getEnv('CLIENT_NAME') ?: '');
 
 $excludedInstances = [
     'humanmanager',
-    '1gov'
+    '1Gov'
 ];
 
 $defaultUrl = (isCloudInstance() && empty(TenantContext::getSubdomain())

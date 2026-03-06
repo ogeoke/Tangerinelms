@@ -17,14 +17,14 @@ class SessionConfig
 {
     private array $config;
 
-    private string $handler = SessionManager::FILESYSTEM;
+    private string $handler = SessionManager::PDO;
     private ?string $url = '';
     private ?string $host = null;
     private ?int $port = null;
     private float $timeout = 2.5;
     private int $lifetime = 3600;
-    private string $prefix = 'forma.';
-    private string $name = 'forma_session';
+    private string $prefix = 'tangerine365.';
+    private string $name = 'tangerine365_session';
     private bool $authentication = false;
     private ?string $user = null;
     private ?string $password = null;

@@ -791,6 +791,18 @@ class LangAdm extends Model
         $text_attributes,
         $idPlugin = 0
     ) {
+        $checkQuery = "SELECT id_text 
+               FROM %adm_lang_text
+               WHERE text_key = '".$text_key."'
+               AND text_module = '".$text_module."'
+               AND plugin_id = ".(int)$idPlugin;
+
+        $rs = sql_query($checkQuery);
+        if ($this->db->num_rows($rs) > 0) {
+            list($id) = $this->db->fetch_row($rs);
+            return $id;
+        }
+
         $query =
             "INSERT INTO %adm_lang_text " .
             " ( text_key, text_module, text_attributes, plugin_id )

@@ -63,6 +63,7 @@ if ($numparams < _REST_MINIMUM_PARAMS) {
 }
 $last_index = $numparams - 1;
 
+
 // check if this is a valid call
 if ($rest_params[0] != '' || $rest_params[1] != _REST_VALIDATOR_PARAM) {
     rest_cout(RestAPI::HandleError('Error: Invalid request.', $GLOBALS['REST_API_ACCEPT']));
@@ -116,7 +117,7 @@ header('Content-type:' . $content_type . '; charset=utf-8');
 
 $rest_obj = false;
 $rest_module = $rest_params[_REST_APINAME_INDEX]; //the module specification
-$rest_function = $rest_params[_REST_APIMETHOD_INDEX]; //the name of module's method to call
+$rest_function = isset($rest_params[_REST_APIMETHOD_INDEX]) ? $rest_params[_REST_APIMETHOD_INDEX] : 'index'; //the name of module's method to call
 
 // extract additional parameters from GET string, void and outputtype parameter should be already avoided
 $i = _REST_APIMETHOD_INDEX + 1;
@@ -128,10 +129,14 @@ while ($i < count($rest_params)) {//$numparams) {
 
 try {
     $res = API::Execute($auth_code, $idst, $userid, $rest_module, $rest_function, $rest_subparams);
-
     if (!$res['success']) {
-        $err_msg = !empty($res['message']) ? $res['message'] : 'An unexpected error occurred. Please try again later.';
-        rest_cout(RestAPI::HandleError($err_msg, $GLOBALS['REST_API_ACCEPT']));
+        if (!isset($res['error'])) {
+            $res['error'] = !empty($res['message'])
+                ? $res['message']
+                : 'An unexpected error occurred. Please try again later.';
+        }
+
+        rest_cout(RestAPI::HandleError($res, $GLOBALS['REST_API_ACCEPT']));
     } else {
         rest_cout(RestAPI::HandleOutput($res, $GLOBALS['REST_API_ACCEPT']));
     }

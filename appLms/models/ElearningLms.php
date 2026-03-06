@@ -385,10 +385,8 @@ class ElearningLms extends Model
                         (can_subscribe=1) AND subscribe_method=2
 					) "
             . $user_catalog_query . $whereClause;
-
         $query = preg_replace('/\s+AND\s*\(\s*\)\s*$/i', '', trim($query));
         $query .= " ORDER BY name";
-
         $res = $db->query($query);
 
         $courses = [];

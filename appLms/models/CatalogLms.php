@@ -251,7 +251,7 @@ class CatalogLms extends Model
 						(can_subscribe=2 AND (sub_end_date IS NULL OR sub_end_date >= '" . date('Y-m-d') . "') AND
                          (sub_start_date IS NULL OR '" . date('Y-m-d') . "' >= sub_start_date)) OR
                         (can_subscribe=1)
-					) AND subscribe_method != 0"
+					) "
             . $filter
             . $categoryFilter
             . $catalogCourseListFilter

@@ -17,7 +17,7 @@ class SessionConfig
 {
     private array $config;
 
-    private string $handler = SessionManager::PDO;
+    private string $handler = SessionManager::FILESYSTEM;
     private ?string $url = '';
     private ?string $host = null;
     private ?int $port = null;

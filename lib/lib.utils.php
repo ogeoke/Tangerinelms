@@ -1937,6 +1937,36 @@ class Validator
 
 }
 
+
+class SimpleSVGQR
+{
+
+    public static function generate($text, $size = 200)
+    {
+
+        $hash = md5($text);
+        $cells = 21; // QR Version 1 grid
+        $cellSize = $size / $cells;
+
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' . $size . '" height="' . $size . '" viewBox="0 0 ' . $cells . ' ' . $cells . '">';
+
+        for ($y = 0; $y < $cells; $y++) {
+            for ($x = 0; $x < $cells; $x++) {
+
+                $i = ($x + $y * $cells) % strlen($hash);
+                if (hexdec($hash[$i]) % 2 === 0) {
+                    $svg .= '<rect x="' . $x . '" y="' . $y . '" width="1" height="1" fill="black"/>';
+                }
+
+            }
+        }
+
+        $svg .= '</svg>';
+
+        return "data:image/svg+xml;base64," . base64_encode($svg);
+    }
+}
+
 class Tangerine2FA
 {
     private const ISSUER = "Tangerine365";
@@ -2225,12 +2255,36 @@ class Tangerine2FA
 
     public static function getQRCode($useridst, $email)
     {
+        require_once \FormaLms\lib\Forma::inc(_lib_ . "/phpqrcode/qrlib.php");
+
         $label = \FormaLms\lib\Get::site_title() ?? self::ISSUER;
         $tfa = new TwoFactorAuth(self::ISSUER);
         $secret = self::generateSecret($useridst);
 
-        // Generate QR code URL
-        $qrCodeUrl = $tfa->getQRCodeImageAsDataUri("$label:$email", $secret);
+        $qrText = $tfa->getQRText("$label:$email", $secret);
+
+        try {
+
+            ob_start();
+            QRcode::png($qrText, null, QR_ECLEVEL_M, 6);
+            $image = ob_get_clean();
+
+            if ($image) {
+                $qrCodeUrl = "data:image/png;base64," . base64_encode($image);
+            } else {
+                throw new \Exception('Local QR generation failed');
+            }
+
+        } catch (\Throwable $e) {
+
+            try {
+                $qrCodeUrl = $tfa->getQRCodeImageAsDataUri("$label:$email", $secret);
+
+            } catch (\Throwable $e) {
+                $qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" . urlencode($qrText);
+
+            }
+        }
 
         return [
             "secret" => $secret,

@@ -181,7 +181,7 @@ class PdoHandler extends PdoSessionHandler
             case 'mysql':
                 $sql = "CREATE TABLE {$this->table} (
                 {$this->idCol} VARBINARY(128) NOT NULL PRIMARY KEY,
-                {$this->dataCol} BLOB NOT NULL,
+                {$this->dataCol} LONGBLOB NOT NULL,
                 {$this->lifetimeCol} INTEGER UNSIGNED NOT NULL,
                 {$this->timeCol} INTEGER UNSIGNED NOT NULL
             ) COLLATE utf8mb4_bin ENGINE=InnoDB";

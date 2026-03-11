@@ -95,10 +95,6 @@ class SessionManager
                     break;
             }
 
-            if (session_status() === PHP_SESSION_ACTIVE) {
-                session_write_close();
-            }
-
             $sessionStorage = new NativeSessionStorage([], $this->sessionHandler);
             $this->session = new Session($sessionStorage);
             if (!$this->session->isStarted()) {

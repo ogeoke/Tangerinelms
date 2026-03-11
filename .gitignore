@@ -34,3 +34,4 @@ db/install
 docker-compose.yml
 Dockerfile
 composer.lock
+mcp.json

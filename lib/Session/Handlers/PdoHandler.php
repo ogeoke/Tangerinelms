@@ -52,8 +52,6 @@ class PdoHandler extends PdoSessionHandler
                     $server .= ',' . $config->getPort();
                 }
 
-                logError($server);
-
                 $dsn = sprintf(
                     'sqlsrv:Server=%s;Database=%s;TrustServerCertificate=true',
                     $server,

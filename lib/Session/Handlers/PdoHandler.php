@@ -41,59 +41,60 @@ class PdoHandler extends PdoSessionHandler
         $this->timeCol = $options['db_time_col'] ?? $this->timeCol;
 
         try {
-            $driver = $options['driver'] ?? 'mysql';
+            $driver = $this->normalizeDriver($options['driver'] ?? 'mysql');
+            $pdoOptions = [
+                \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
+            ];
 
             if ($driver === 'sqlsrv') {
+                $server = $config->getHost();
+                if ($config->getPort()) {
+                    $server .= ',' . $config->getPort();
+                }
+
+                logError($server);
 
                 $dsn = sprintf(
-                    'sqlsrv:server=%s;Database=%s;TrustServerCertificate=yes',
-                    $config->getHost(),
+                    'sqlsrv:Server=%s;Database=%s;TrustServerCertificate=true',
+                    $server,
                     $config->getName()
                 );
 
-                $pdo = new \PDO(
-                    $dsn,
-                    $config->getUser(),
-                    $config->getPassword(),
-                    [
-                        \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION
-                    ]
-                );
-
-                parent::__construct($pdo, $options);
-
-                return;
-            }
-
-            if (empty($config->getUrl())) {
-
-                if ($config->isAuthentication()) {
-                    $url = sprintf(
-                        '%s://%s:%s@%s:%u/%s',
-                        $driver,
-                        $config->getUser(),
-                        $config->getPassword(),
-                        $config->getHost(),
-                        $config->getPort(),
-                        $config->getName()
-                    );
-                } else {
-                    $url = sprintf(
-                        '%s://%s:%u/%s',
-                        $driver,
-                        $config->getHost(),
-                        $config->getPort(),
-                        $config->getName()
-                    );
+                if (\defined('\PDO::SQLSRV_ATTR_ENCODING') && \defined('\PDO::SQLSRV_ENCODING_UTF8')) {
+                    $pdoOptions[\PDO::SQLSRV_ATTR_ENCODING] = \PDO::SQLSRV_ENCODING_UTF8;
                 }
-                $config->setUrl($url);
+            } else {
+                $charset = $options['charset'] ?? 'utf8mb4';
+                $dsn = sprintf(
+                    'mysql:host=%s;%sdbname=%s;charset=%s',
+                    $config->getHost(),
+                    $config->getPort() ? sprintf('port=%u;', $config->getPort()) : '',
+                    $config->getName(),
+                    $charset
+                );
             }
 
-            parent::__construct($config->getUrl(), $options);
+            $pdo = new \PDO(
+                $dsn,
+                $config->getUser(),
+                $config->getPassword(),
+                $pdoOptions
+            );
 
-        } catch (\Exception $exception) {
-            exit($exception->getMessage());
+            parent::__construct($pdo, $options);
+
+        } catch (\Throwable $exception) {
+            throw $exception;
         }
+    }
+
+    private function normalizeDriver(string $driver): string
+    {
+        return match (strtolower($driver)) {
+            'mysql', 'mysqli', 'pdo_mysql' => 'mysql',
+            'mssql', 'sqlsrv', 'pdo_sqlsrv' => 'sqlsrv',
+            default => strtolower($driver),
+        };
     }
 
     protected function doWrite(string $sessionId, string $data)

@@ -762,13 +762,13 @@ class UserProfile
       }
     }
     // user info in general ( name, surname, custom fields, ... )
-    return $this->_up_viewer->getUserInfo()
+        return $this->_up_viewer->getUserInfo()
 
-      // Other user info
-      . $this->_up_viewer->getOtherUserInfo()
+      // // Other user info
+      // . $this->_up_viewer->getOtherUserInfo()
 
-      // user info abput the community (stats, friend list, ...)
-      . $this->_up_viewer->getCommunityInfo()
+      // // user info abput the community (stats, friend list, ...)
+      // . $this->_up_viewer->getCommunityInfo()
 
       // teacher profile, if the user is a teacher
       . $this->getUserTeacherProfile();
@@ -1432,7 +1432,7 @@ class UserProfileViewer
       'button/assets/skins/sam' => 'button.css',
     ]);
 
-    //$pre = ( $reduced === true ? 'l_' : '' );
+    $pre = ( $reduced === true ? 'l_' : '' );
 
     $is_friend = $this->_up_data_man->isFriend($viewer, $this->_id_user, true);
     $is_online = $this->_up_data_man->isOnline($this->_id_user);
@@ -1487,306 +1487,525 @@ class UserProfileViewer
   public function getUserInfo()
   {
     $viewer = $this->getViewer();
-    $stato_admin = '';
     $this->loadUserData($viewer);
-    $user_field = $this->loadUserField();
-    $user_contacts = $this->loadUserContact();
-
-    $max_quota = $this->_up_data_man->getQuotaLimit($this->_user_profile->getIdUser());
-    $actual_size = $this->_up_data_man->getUsedQuota($this->_user_profile->getIdUser());
-
-    $lastenter = $viewer == $this->_id_user
-          ? getLastEnter()
-          : $this->user_info[ACL_INFO_LASTENTER];
-
-    $lastenter = date('F j, Y g:i A', strtotime($lastenter));
-
-    $edit_mode = $this->_user_profile->editMode();
-
-    $class_picture = 'image_limit_medium';
-    $this->max_dim_avatar = '150';
-
-    // main container ---------------------------------------------------------------------
-    $html = '<div>';
-    $html .= '<div id="up_user_info" class="up_user_info">';
-
-    $html .= '<div class="user_info_top">';
-    // user standard info -----------------------------------------------------------------
-    $html .= '<div style="flex: 1; display: flex; flex-direction: column; justify-content: space-around;">';
-    $html .= '<h2>User Profile</h2>';
-
-    $html .= '<table class="up_user_field" style="font-size: 90%;" summary="' . $this->_lang->def('_USERPROFILE_SUMMARY') . '">';
-
-    $html .= $this->getUIRowCode($this->_lang->def('_USERNAME'), $this->acl_man->relativeId($this->user_info[ACL_INFO_USERID]))
-
-      . $this->getUIRowCode($this->_lang->def('_LASTNAME'), ($this->user_info[ACL_INFO_LASTNAME] !== false
-        ? $this->user_info[ACL_INFO_LASTNAME]
-        : $this->_lang->def('_HIDDEN')))
-
-      . $this->getUIRowCode($this->_lang->def('_FIRSTNAME'), ($this->user_info[ACL_INFO_FIRSTNAME] !== false
-        ? $this->user_info[ACL_INFO_FIRSTNAME]
-        : $this->_lang->def('_HIDDEN')))
-        . $this->getUIRowCode('<span class="primary-color" style="margin-left: -10px">Last Login</span>', $lastenter !== false ? '<span class="primary-color">'.$lastenter.'</span>' : '');
-
-
-    // user extra field ------------------------------------------------------------------
-
-    if (!empty($user_field)) {
-      foreach ($user_field as $value) {
-        $html .= $this->getUIRowCode($value['name'], $value['value']);
+    
+    return $this->getNewProfileView();
+  }
+  
+  private function getNewProfileView()
+  {
+      $username = $this->resolveUsername();
+      $profile_label = $this->_lang->def('_PROFILE') ?? 'User Profile';
+  
+      $header = $this->renderProfileHeader($username);
+      $stats = $this->renderStats();
+      $tabs = $this->renderTabs($profile_label);
+  
+      return <<<HTML
+      <div class="box shadow-xl">
+  
+          {$header}
+  
+          {$stats}
+  
+          {$tabs}
+  
+      </div>
+      HTML;
+  }
+  
+  private function renderProfileHeader($username)
+  {
+      $avatar = $this->renderAvatar();
+      $actions = $this->renderProfileActions();
+  
+      return <<<HTML
+      <div class="box-header profile-header-section">
+  
+          <div class="profile-avatar-container">
+              {$avatar}
+          </div>
+  
+          <div class="profile-name-section">
+              <h2 class="profile-name">{$username}</h2>
+              {$actions}
+          </div>
+  
+      </div>
+      HTML;
+  }
+  
+  private function renderAvatar()
+  {
+      $edit_mode = $this->_user_profile->editMode();
+  
+      if (!$this->_user_profile->useAvatar()) {
+          return '';
       }
-    }
-    $html .= '</table>';
-    $html .= '</div>';
-
-    // AVATAR & EDIT LINKS
-    $html .= '<div style="display: flex; flex-direction:column; position: relative;">';
-    $html .= $this->getUserRelatedAction('profile');
-
-    // Avatar ------------------------------------------------------------------------
-    if ($this->_user_profile->useAvatar()) {
-      $html .= '<div class="up_img_container" style="align-self: center">';
-
-      if ($this->_user_profile->useAvatar()) {
-        $html .= ($edit_mode ? '<a href="' . $this->_url_man->getUrl($this->_varname_action . '=uploadavatar') . '" title="' . $this->_lang->def('_MOD') . '">' : '')
-          . (($this->user_info[ACL_INFO_AVATAR] != '')
-            ? $this->getPASrc(
-              $this->user_info[ACL_INFO_AVATAR],
-              $this->_lang->def('_AVATAR'),
-              $class_picture
-            )
-            : '<img src="' . getPathImage() . 'standard/default-avatar.png" alt="' . $this->_lang->def('_NOAVATAR') . '"/>')
-          . $this->_lang->def('_AVATAR')
-
-          . ($edit_mode ? '</a>' : '');
+  
+      $avatar_img =  '<img src="'.getUserProfilePicture($this->_id_user).'" alt="'.$this->_lang->def('_AVATAR').'" class="profile-avatar-image">';
+  
+      if ($edit_mode) {
+          $avatar_img =
+              '<a href="'.$this->_url_man->getUrl($this->_varname_action.'=uploadavatar').'">'
+              .$avatar_img.
+              '</a>';
       }
-      $html .= '</div><br>';
-    }
-
-    // Edit Links
-    if ($edit_mode) {
-      $html .= '<ul class="up_profile_action" style="align-self:center">';
+      
+      $related_actions = $this->getUserRelatedAction('profile');
+  
+      return <<<HTML
+      <div class="profile-avatar-wrapper">
+          {$avatar_img}
+          {$related_actions}
+      </div>
+      HTML;
+  }
+  
+  private function renderProfileActions()
+  {
+      if (!$this->_user_profile->editMode()) {
+          return '';
+      }
+  
+      $html = '<div class="profile-actions mt-2">';
+  
       if ($this->_user_profile->policyMode()) {
-        $html .= '<li id="up_modify_policy">'
-          . '<a class="forma-button forma-button-v1" data-hover-effect="none" href="' . $this->_url_man->getUrl($this->_varname_action . '=mod_policy') . '" title="' . $this->_lang->def('_VIEW_PERMISSION') . '">'
-          . $this->_lang->def('_CHANGEPOLICY') . '</a>'
-          . '</li>';
+          $html .= '
+          <a class="forma-button forma-button-v1 btn-sm me-5"
+              href="'.$this->_url_man->getUrl($this->_varname_action.'=mod_policy').'">
+              '.$this->_lang->def('_CHANGEPOLICY').'
+          </a>';
       }
+  
       if (!$this->_user_profile->godMode() && !isLdapUser($this->_user_profile->getIdUser())) {
-        $html .= '<li id="up_modify_pwd">'
-          . '<a class="forma-button forma-button-v1" data-hover-effect="none" href="' . $this->_url_man->getUrl($this->_varname_action . '=mod_password') . '" title="' . $this->_lang->def('_CHANGEPASSWORD') . '">'
-          . $this->_lang->def('_CHANGEPASSWORD') . '</a>'
-          . '</li>';
+          $html .= '
+          <a class="forma-button forma-button-v1 btn-sm"
+              href="'.$this->_url_man->getUrl($this->_varname_action.'=mod_password').'">
+              '.$this->_lang->def('_CHANGEPASSWORD').'
+          </a>';
       }
-      $html .= '<li id="up_modify_profile">'
-        // standard / edit . png
-        . '<a class="forma-button forma-button-v1" data-hover-effect="none" href="' . $this->_url_man->getUrl($this->_varname_action . '=mod_profile') . '" title="' . $this->_lang->def('_MOD') . '">'
-        . $this->_lang->def('_MOD') . '</a>'
-        . '</li>'
-        . '</ul>';
-    }
-    $html .= '</div>';
-    $html .= '</div>';
-
-    $lv_lang = FormaLanguage::createInstance('admin_directory', 'framework');
-    if ($this->_user_profile->godMode()) {
-      // show user level
-      $acl_man = \FormaLms\lib\Forma::getAclManager();
-      switch ($acl_man->getUserLevelId($this->_user_profile->getIdUser())) {
-        case ADMIN_GROUP_GODADMIN:
-          $user_level_string = $lv_lang->def('_DIRECTORY_' . ADMIN_GROUP_GODADMIN);
-          break;
-        case ADMIN_GROUP_ADMIN:
-          $user_level_string = $lv_lang->def('_DIRECTORY_' . ADMIN_GROUP_ADMIN);
-          break;
-        case ADMIN_GROUP_USER:
-          $user_level_string = $lv_lang->def('_DIRECTORY_' . ADMIN_GROUP_USER);
-          break;
-        default:
-          $user_level_string = $acl_man->getUserLevelId($this->_user_profile->getIdUser());
+  
+      $html .= '
+          <a class="forma-button forma-button-v1 btn-sm"
+              href="'.$this->_url_man->getUrl($this->_varname_action.'=mod_profile').'">
+              '.$this->_lang->def('_MOD').'
+          </a>';
+  
+      $html .= '</div>';
+  
+      return $html;
+  }
+  
+  private function renderStats()
+  {
+      $total_courses = 9;
+      $in_progress = 1;
+      $not_started = 6;
+      $certificates = 5;
+  
+      return <<<HTML
+      <div class="profile-stats-section">
+  
+          <div class="stat-card">
+              <div class="stat-number">{$total_courses}</div>
+              <div class="stat-label">Total Courses</div>
+          </div>
+  
+          <div class="stat-card">
+              <div class="stat-number">{$in_progress}</div>
+              <div class="stat-label">In Progress Courses</div>
+          </div>
+  
+          <div class="stat-card">
+              <div class="stat-number">{$not_started}</div>
+              <div class="stat-label">Not Started Courses</div>
+          </div>
+  
+          <div class="stat-card">
+              <div class="stat-number">{$certificates}</div>
+              <div class="stat-label">Certificates Received</div>
+          </div>
+  
+      </div>
+      HTML;
+  }
+  
+  private function renderTabs($profile_label)
+  {
+      $profile_tab = $this->renderProfileTab();
+      $badges_tab = $this->renderBadgesTab();
+      $courses_tab = $this->renderCoursesTab();
+  
+      return <<<HTML
+      <div class="tabs-wrapper">
+  
+          {$this->renderTabsNav($profile_label)}
+  
+          <div class="profile-tab-content tab-content">
+  
+              {$profile_tab}
+  
+              {$badges_tab}
+  
+              {$courses_tab}
+  
+          </div>
+  
+      </div>
+      HTML;
+  }
+  
+  private function renderTabsNav($profile_label)
+  {
+      return <<<HTML
+      <div class="profile-tabs-container">
+          <ul class="nav nav-pills" role="tablist">
+  
+              <li class="nav-item">
+                  <a class="nav-link active"
+                     data-bs-toggle="pill"
+                     href="#profile-content">
+                     {$profile_label}
+                  </a>
+              </li>
+  
+              <li class="nav-item">
+                  <a class="nav-link"
+                     data-bs-toggle="pill"
+                     href="#badges-content">
+                     Badges
+                  </a>
+              </li>
+  
+              <li class="nav-item">
+                  <a class="nav-link"
+                     data-bs-toggle="pill"
+                     href="#courses-content">
+                     Courses
+                  </a>
+              </li>
+  
+          </ul>
+      </div>
+      HTML;
+  }
+  
+  private function renderBadgesTab()
+  {
+      return <<<HTML
+      <div class="tab-pane fade" id="badges-content">
+          <div class="profile-content-inner">
+              Badges content
+          </div>
+      </div>
+      HTML;
+  }
+  
+  private function renderCoursesTab()
+  {
+      return <<<HTML
+      <div class="tab-pane fade" id="courses-content">
+          <div class="profile-content-inner">
+              Courses content
+          </div>
+      </div>
+      HTML;
+  }
+  
+  private function renderPersonalInfo()
+  {
+      $lastenter = date(
+          'F j, Y g:i A',
+          strtotime($this->user_info[ACL_INFO_LASTENTER])
+      );
+  
+      return '
+      <div class="box-body">
+  
+          <div class="row mb-2">
+              <div class="col-5 text-muted">First Name</div>
+              <div class="col-7">'.$this->user_info[ACL_INFO_FIRSTNAME].'</div>
+          </div>
+  
+          <div class="row mb-2">
+              <div class="col-5 text-muted">Last Name</div>
+              <div class="col-7">'.$this->user_info[ACL_INFO_LASTNAME].'</div>
+          </div>
+  
+          <div class="row mb-2">
+              <div class="col-5 text-muted">Username</div>
+              <div class="col-7">'.$this->acl_man->relativeId($this->user_info[ACL_INFO_USERID]).'</div>
+          </div>
+  
+          <div class="row mb-2">
+              <div class="col-5 text-muted">Email</div>
+              <div class="col-7">'.$this->user_info[ACL_INFO_EMAIL].'</div>
+          </div>
+  
+          <div class="row mb-2">
+              <div class="col-5 primary-color">Last Login</div>
+              <div class="col-7 primary-color">'.$lastenter.'</div>
+          </div>
+  
+      </div>';
+  }
+  
+  private function renderContacts()
+  {
+      $user_contacts = $this->loadUserContact();
+      $contacts_html = '';
+  
+      if (!empty($user_contacts)) {
+  
+          foreach ($user_contacts as $value) {
+  
+              $prefix = '';
+              $suffix = '';
+  
+              if ($value['image']) {
+                  $prefix = '<img class="up_'.$value['field_type'].'"
+                              src="'.$value['image'].'"
+                              alt="" /> ';
+              }
+  
+              if ($value['href']) {
+                  $prefix = '<a href="'.$value['href'].'">'.$prefix.'</a>';
+              }
+  
+              $contacts_html .= '
+              <div class="row mb-2">
+                  <div class="col-5 text-muted">
+                      '.$prefix.$value['name'].$suffix.'
+                  </div>
+                  <div class="col-7">
+                      '.$value['value'].'
+                  </div>
+              </div>';
+          }
       }
-
-      //# GRIFO - LRZ - add admin profile name
-      $stato_admin = $acl_man->getUserLevelId($this->_user_profile->getIdUser());
-      $str_admin = ' ';
-      $name_admin_profile = '';
-      if (
-        $stato_admin == ADMIN_GROUP_GODADMIN ||
-        $stato_admin == ADMIN_GROUP_ADMIN
-      ) {
-        $name_admin_profile = $this->getRoleAdmin($this->_user_profile->getIdUser());
-        if ($name_admin_profile != '') {
-          $str_admin = '&nbsp; (' . $this->_lang->def('_TYPE', 'standard') . ': ' . $name_admin_profile . ')';
-        }
-      }
-
-      $html .= $this->getUIRowCode($this->_lang->def('_LEVEL'), ": " . $user_level_string . $str_admin);
-    }
-
-    // Grifo: ticket #19467
-    // view only admin profile CR: #19813
-    $level_current_user = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
-    if (
-      $level_current_user == ADMIN_GROUP_GODADMIN ||
-      $level_current_user == ADMIN_GROUP_ADMIN
-    ) {
-      $html .= '<div id="up_type2">Handled by:</div>';
-
-      $html .= '<table class="up_user_field" summary="' . $this->_lang->def('_USERPROFILE_SUMMARY') . '">';
+  
+      return $contacts_html;
+  }
+  
+  private function renderHandledBy()
+  {
       $str_manage_org_by = $this->getManagerOrgBy($this->_user_profile->getIdUser());
       $str_manage_group_by = $this->getManagerGroupBy($this->_user_profile->getIdUser());
       $str_manage_role_by = $this->getMaganerRoleBy($this->_user_profile->getIdUser());
-      $str_manage_user = $this->getManageUser($this->_user_profile->getIdUser());
-
-      $no_admin = true;
+  
+      $html = '';
+  
       if ($str_manage_org_by['cont'] > 0) {
-        $html .= $this->getUIRowCode($lv_lang->def('_ORGCHART'), substr($str_manage_org_by['content'], 0, -3));
-        $no_admin = false;
+          $html .= '
+          <div class="row mb-2">
+              <div class="col-5 text-muted">Org Chart</div>
+              <div class="col-7">'.substr($str_manage_org_by['content'],0,-3).'</div>
+          </div>';
       }
+  
       if ($str_manage_role_by['cont'] > 0) {
-        $html .= $this->getUIRowCode($lv_lang->def('_FUNCTIONAL_ROLE'), substr($str_manage_role_by['content'], 0, -3));
-        $no_admin = false;
+          $html .= '
+          <div class="row mb-2">
+              <div class="col-5 text-muted">Role</div>
+              <div class="col-7">'.substr($str_manage_role_by['content'],0,-3).'</div>
+          </div>';
       }
+  
       if ($str_manage_group_by['cont'] > 0) {
-        $html .= $this->getUIRowCode($lv_lang->def('_GROUPS'), substr($str_manage_group_by['content'], 0, -3));
-        $no_admin = false;
+          $html .= '
+          <div class="row mb-2">
+              <div class="col-5 text-muted">Groups</div>
+              <div class="col-7">'.substr($str_manage_group_by['content'],0,-3).'</div>
+          </div>';
       }
-      if ($str_manage_user['cont'] > 0) {
-        $html .= $this->getUIRowCode('Directly from', substr($str_manage_user['content'], 0, -3));
-        $no_admin = false;
-      }
+  
+      return $html;
+  }
+  
+  private function renderQuota()
+  {
+    $viewer = $this->getViewer();
 
-      if ($no_admin == true) {
-        $html .= $this->getUIRowCode('No Administrator', '');
-      }
-
-      $html .= '<tr><td ></td></tr>';// . $stato_admin;
+    if ($viewer != $this->_id_user) {
+        return '';
     }
+  
+    $max_quota = $this->_up_data_man->getQuotaLimit($this->_user_profile->getIdUser());
+    $actual_size = $this->_up_data_man->getUsedQuota($this->_user_profile->getIdUser());
 
-    if ($viewer == $this->_id_user) {
-      // convert from bytes in mbytes
-      $actual_size = number_format(($actual_size / (1024 * 1024)), '2');
-      $percent = ($actual_size != 0 ? number_format((($actual_size / $max_quota) * 100), '2') : '0');
-      $html .= '<tr><th scope="row" id="up_quota">' . $this->_lang->def('_USER_QUOTA') . '</th>'
-        . '<td>'
-        . '' . $actual_size . ' / ' . $max_quota . ' MB '
-        . ($max_quota == USER_QUOTA_UNLIMIT
-          ? ' ' . $actual_size . ' MB / ' . $this->_lang->def('_UNLIMITED_QUOTA') . ' '
-          : Util::draw_progress_bar($percent, true, 'progress_bar up_quota_bar', false, false)
-        )
-        . '</td></tr>';
+    // convert bytes -> MB
+    $actual_size = number_format(($actual_size / (1024 * 1024)), '2');
+    
+    $percent = ($actual_size != 0 
+        ? number_format((($actual_size / $max_quota) * 100), '2') 
+        : '0'
+    );
+        
+    if ($max_quota == USER_QUOTA_UNLIMIT) {
+
+        $quota_bar = $actual_size . ' MB / ' . $this->_lang->def('_UNLIMITED_QUOTA');
+
+    } else {
+
+        $quota_bar = Util::draw_progress_bar(
+            $percent,
+            true,
+            'progress_bar up_quota_bar',
+            false,
+            false
+        );
     }
-
-    $html .= '</table>';
-    $html .= '<div id="up_type2">' . $this->_lang->def('_CONTACTS') . '</div>';
-
-    // end extra field -------------------------------------------------------------------
-
-    $html .= '<table class="up_user_field" summary="' . $this->_lang->def('_USERPROFILE_SUMMARY') . '">';
-    if (!empty($user_contacts)) {
-      foreach ($user_contacts as $value) {
-        if ($value['head']) {
-          $GLOBALS['page']->add($value['head'], 'page_head');
-        }
-        $prefix = '';
-        $suffix = '';
-        if ($value['image']) {
-          // attach as prefix the image
-          $prefix = '<img class="up_' . $value['field_type'] . '"
-								src="' . $value['image'] . '"
-								alt="' . $this->_lang->def('_ALT_' . strtoupper($value['field_type'])) . '" /> ';
-        }
-        if ($value['href']) {
-          //attach link
-          $prefix = '<a href="' . $value['href'] . '">' . $prefix;
-          if ($prefix != '') {
-            $prefix .= '</a>';
-          } else {
-            $suffix .= '</a>';
-          }
-        }
-        $html .= $this->getUIRowCode($prefix . $value['name'] . $suffix, $value['value']);
-      }
-    }
-    $html .= '<tr><th scope="row">' . $this->_lang->def('_EMAIL') . '</th>'
-      . '<td>'
-      . ($this->user_info[ACL_INFO_EMAIL] !== false
-        ? '<a href="mailto:' . $this->user_info[ACL_INFO_EMAIL] . '">' . $this->user_info[ACL_INFO_EMAIL] . '</a>'
-        : $this->_lang->def('_HIDDEN'))
-      . '</td></tr>';
-
-    //signature --------------------------------------------------------------------------
-    $html .= '<tr><th scope="row">' . $this->_lang->def('_SIGNATURE') . '</th>'
-      . '<td id="up_signature">' . $this->user_info[ACL_INFO_SIGNATURE] . '</td></tr>';
-
-    // end print contacts ----------------------------------------------------------------
-    $html .= '</table>';
-
-    // close the floating of the photo and avatar ----------------------------------------
-    // $html .= '<div class="nofloat"></div>';
-    $html .= '</div> </div>';
-    return $html;
+  
+    return '
+    <div class="row mb-2">
+        <div class="col-5 text-muted">'.$this->_lang->def('_USER_QUOTA').'</div>
+        <div class="col-7 d-flex align-items-center g-5 mt-0">'.$actual_size.' / '.$max_quota.' MB '.$quota_bar.'</div>
+    </div>';
+  }
+  
+  private function renderProfileTab()
+  {
+      $personal = $this->renderPersonalInfo();
+      $contacts = $this->renderContacts();
+      $other = $this->getOtherUserInfo();
+      $admin = $this->renderAdminPanel();
+      $community = $this->getCommunityInfo();
+  
+      return <<<HTML
+      <div class="tab-pane fade show active" id="profile-content">
+  
+          <div class="profile-content-inner">
+              <div class="row g-3">
+  
+                  <div class="col-lg-6">
+                      {$personal}
+                      {$contacts}
+                      {$other}
+                  </div>
+  
+                  <div class="col-lg-6">
+                      {$admin}
+                      {$community}
+                  </div>
+  
+              </div>
+          </div>
+  
+      </div>
+      HTML;
+  }
+  
+  private function renderAdminPanel()
+  {
+      $handled = $this->renderHandledBy();
+      $quota = $this->renderQuota();
+  
+      return <<<HTML
+      <div>
+  
+          <div class="box-header fw-semibold">
+              Handled by:
+          </div>
+  
+          <div class="box-body">
+              {$handled}
+              {$quota}
+          </div>
+  
+      </div>
+      HTML;
   }
 
   public function getOtherUserInfo()
   {
-    $viewer = $this->getViewer();
-    $this->loadUserData($viewer);
-
-    $edit_mode = $this->_user_profile->editMode();
-
-    // main container ---------------------------------------------------------------------
-    $html = '<div id="up_type2">Other Profile Detail</div>';
-    $html .= '<div id="up_user_info" class="up_user_info">';
-
-    // user standard info -----------------------------------------------------------------
-    $html .= '<table class="up_user_field other_field_detail">';
-
-    $department         =   $this->user_profiledetail['department'] ?? '';
-    $education_level    =   $this->user_profiledetail['education_level'] ?? '';
-    $discipline         =   $this->user_profiledetail['discipline'] ?? '';
-    $professional_cert  =   $this->user_profiledetail['professional_cert'] ?? '';
-    $learning_interest  =   $this->user_profiledetail['learning_interest'] ?? '';
-    $hobby              =   $this->user_profiledetail['hobby'] ?? '';
-    $organization_grade =   $this->user_profiledetail['organization_grade'] ?? '';
-    $years_in_org       =   $this->user_profiledetail['years_in_org'] ?? '';
-    $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \Format::date($this->user_profiledetail['date_of_birth'], 'date') : '';
-    $marital_status     =   $this->user_profiledetail['marital_status'] ?? '';
-
-    $html .= $this->getUIRowCode('Date Of Birth', ($viewer == $this->_id_user || $this->_user_profile->godMode() ? $date_of_birth : 'Hidden'))
-
-      . $this->getUIRowCode('Marital Status', ($viewer == $this->_id_user || $this->_user_profile->godMode() ? $marital_status : 'Hidden'))
-
-      . $this->getUIRowCode('Group', HelperTool::getItemDesc($department, 'dept'))
-
-      . $this->getUIRowCode($this->_lang->def('_HIGHEST_LEVEL_OF_EDUCATION'), HelperTool::getItemDesc($education_level, 'edulevel'))
-
-      . $this->getUIRowCode($this->_lang->def('_DISCIPLINE'), HelperTool::getItemDesc($discipline, 'discipline'))
-
-      . $this->getUIRowCode($this->_lang->def('_PROFESSIONAL_CERTIFICATION'), HelperTool::getItemDesc($professional_cert, 'profcert'))
-
-      . $this->getUIRowCode($this->_lang->def('_LEARNING_INTEREST'), $learning_interest)
-
-      . $this->getUIRowCode($this->_lang->def('_HOBBY'), $hobby)
-
-      . $this->getUIRowCode($this->_lang->def('_ORGANIZATION_GRADE'), HelperTool::getItemDesc($organization_grade, 'orggrade'))
-
-      . $this->getUIRowCode($this->_lang->def('_YEARS_IN_ORGANIZATION'), $years_in_org);
-
-    // link to modify
-    $html .= '</table>';
-    $html .= '</div>';
-
-    if ($edit_mode) {
-      $html .= '<ul class="up_profile_action" style="display:flex; justify-content: flex-end; padding: 0 20px">';
-      $html .= '<li id="up_modify_profile">'
-        . '<a href="' . $this->_url_man->getUrl($this->_varname_action . '=mod_profiledetail') . '" title="' . $this->_lang->def('_MOD') . '">'
-        . $this->_lang->def('_MOD') . '</a>'
-        . '</li>'
-        . '</ul>';
-    }
-
-    return $html;
+      $viewer = $this->getViewer();
+      // $this->loadUserData($viewer);
+  
+      $department         = $this->user_profiledetail['department'] ?? '';
+      $education_level    = $this->user_profiledetail['education_level'] ?? '';
+      $discipline         = $this->user_profiledetail['discipline'] ?? '';
+      $professional_cert  = $this->user_profiledetail['professional_cert'] ?? '';
+      $learning_interest  = $this->user_profiledetail['learning_interest'] ?? '';
+      $hobby              = $this->user_profiledetail['hobby'] ?? '';
+      $organization_grade = $this->user_profiledetail['organization_grade'] ?? '';
+      $years_in_org       = $this->user_profiledetail['years_in_org'] ?? '';
+  
+      $date_of_birth = isset($this->user_profiledetail['date_of_birth'])
+          ? \Format::date($this->user_profiledetail['date_of_birth'], 'date')
+          : '';
+  
+      $marital_status = $this->user_profiledetail['marital_status'] ?? '';
+  
+      $dob_value = ($viewer == $this->_id_user || $this->_user_profile->godMode())
+          ? $date_of_birth
+          : 'Hidden';
+  
+      $marital_value = ($viewer == $this->_id_user || $this->_user_profile->godMode())
+          ? $marital_status
+          : 'Hidden';
+  
+      $department = HelperTool::getItemDesc($department, 'dept');
+      $education_level = HelperTool::getItemDesc($education_level, 'edulevel');
+      $discipline = HelperTool::getItemDesc($discipline, 'discipline');
+      $professional_cert = HelperTool::getItemDesc($professional_cert, 'profcert');
+      $organization_grade = HelperTool::getItemDesc($organization_grade, 'orggrade');
+  
+      $html = '
+      <div class="box-body">
+          <div class="row mb-2">
+              <div class="col-5 text-muted">Department</div>
+              <div class="col-7">'.$department.'</div>
+          </div>
+  
+          <div class="row mb-2">
+              <div class="col-5 text-muted">Education Level</div>
+              <div class="col-7">'.$education_level.'</div>
+          </div>
+  
+          <div class="row mb-2">
+              <div class="col-5 text-muted">Discipline</div>
+              <div class="col-7">'.$discipline.'</div>
+          </div>
+  
+          <div class="row mb-2">
+              <div class="col-5 text-muted">Professional Cert</div>
+              <div class="col-7">'.$professional_cert.'</div>
+          </div>
+  
+          <div class="row mb-2">
+              <div class="col-5 text-muted">Learning Interest</div>
+              <div class="col-7">'.$learning_interest.'</div>
+          </div>
+  
+          <div class="row mb-2">
+              <div class="col-5 text-muted">Hobby</div>
+              <div class="col-7">'.$hobby.'</div>
+          </div>
+  
+          <div class="row mb-2">
+              <div class="col-5 text-muted">Organization Grade</div>
+              <div class="col-7">'.$organization_grade.'</div>
+          </div>
+  
+          <div class="row mb-2">
+              <div class="col-5 text-muted">Years In Org</div>
+              <div class="col-7">'.$years_in_org.'</div>
+          </div>
+  
+          <div class="row mb-2">
+              <div class="col-5 text-muted">Date Of Birth</div>
+              <div class="col-7">'.$dob_value.'</div>
+          </div>
+  
+          <div class="row mb-2">
+              <div class="col-5 text-muted">Marital Status</div>
+              <div class="col-7">'.$marital_value.'</div>
+          </div>
+    </div>
+      ';
+  
+      return $html;
   }
 
   // calcola gli amministratori diretti dell'utente
@@ -3286,65 +3505,95 @@ class UserProfileViewer
 
     $acl_man = \FormaLms\lib\Forma::getAclManager();
 
-    $html = '<div>';
-    $html .= '<div id="up_type2">Community</div>';
+    $html = '<div class="h-p100">';
+    $html .= '<div class="box-header fw-semibold">Community</div>';
 
     // some usefull statistic ---------------------------------------
-    $html .= '<table class="up_user_field">';
-    $html .= $this->getUIRowCode($this->_lang->def('_FORUM_MESSAGE'), $user_stat['forum_post']);
-    $html .= $this->getUIRowCode($this->_lang->def('_LOADED_FILE'), $user_stat['loaded_file']);
-    $html .= $this->getUIRowCode($this->_lang->def('_REGISTER_DATE'), Format::date($this->user_info[ACL_INFO_REGISTER_DATE], 'date'));
-    $html .= '</table>';
+    $html .= '
+    <div class="box-body">
+        <div class="row mb-2">
+            <div class="col-5 text-muted">'.$this->_lang->def('_FORUM_MESSAGE').'</div>
+            <div class="col-7">'.$user_stat['forum_post'].'</div>
+        </div>
+
+        <div class="row mb-2">
+            <div class="col-5 text-muted">'.$this->_lang->def('_LOADED_FILE').'</div>
+            <div class="col-7">'.$user_stat['loaded_file'].'</div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-5 text-muted">'.$this->_lang->def('_REGISTER_DATE').'</div>
+            <div class="col-7">'.Format::date($this->user_info[ACL_INFO_REGISTER_DATE], 'date').'</div>
+        </div>
+    </div>
+    ';
 
     if (!empty($friend_list) && is_array($friend_list)) {
-      $html .= '<div class="up_right_block">'
-        . '<h3>' . str_replace('[firstname]', $this->resolveUsername(true), $this->_lang->def('_FRIENDS_OF')) . '</h3>';
-      $html .= '<ul>';
-      $i = 0;
-      foreach ($friend_list as $id => $info) {
-        if ($i = 7) {
-          break;
-        }
-        $friend_username = $acl_man->getConvertedUserName($info);
-        $html .= '<li>'
-          . '<a href="' . $this->_url_man->getUrl($this->_varname_action . '=goprofile&id_user=' . $id) . '"'
-          . ' title="' . str_replace('[firstname]', $friend_username, $this->_lang->def('_GO_TO_PROFILE')) . '">'
-          . ($info[ACL_INFO_AVATAR] != ''
-            ? $this->getPASrc(
-              $info[ACL_INFO_AVATAR],
-              $this->_lang->def('_AVATAR'),
-              'image_limit_small'
-            )
-            : '<img class="image_limit_small" src="' . getPathImage() . 'standard/default-avatar.png" alt="' . $this->_lang->def('_NOAVATAR') . '" />')
-          . $friend_username
-          . '</a></li>';
-        ++$i;
-      }
-      $html .= '</ul>';
-      $html .= '</div>';
+    
+        $html .= '<div class="mb-3">';
+        $html .= '<div class="fw-semibold mb-2">'
+            . str_replace('[firstname]', $this->resolveUsername(true), $this->_lang->def('_FRIENDS_OF'))
+            . '</div>';
 
-      reset($friend_list);
+        $html .= '<ul class="list-unstyled">';
+
+        $i = 0;
+        foreach ($friend_list as $id => $info) {
+
+            if ($i >= 7) break;
+
+            $friend_username = $acl_man->getConvertedUserName($info);
+
+            $avatar = ($info[ACL_INFO_AVATAR] != '')
+                ? $this->getPASrc(
+                    $info[ACL_INFO_AVATAR],
+                    $this->_lang->def('_AVATAR'),
+                    'image_limit_small'
+                )
+                : '<img class="image_limit_small" src="' . getPathImage() . 'standard/default-avatar.png" alt="' . $this->_lang->def('_NOAVATAR') . '" />';
+
+            $html .= '
+                <li class="mb-1">
+                    <a href="' . $this->_url_man->getUrl($this->_varname_action . '=goprofile&id_user=' . $id) . '"
+                        title="' . str_replace('[firstname]', $friend_username, $this->_lang->def('_GO_TO_PROFILE')) . '"
+                        class="d-flex align-items-center gap-2">
+                        '.$avatar.'
+                        '.$friend_username.'
+                    </a>
+                </li>';
+
+            ++$i;
+        }
+
+        $html .= '</ul>';
+        $html .= '</div>';
+
+        reset($friend_list);
     }
     // else $html .= '<i>' . $this->_lang->def('_NO_FRIENDS') . '</i>';
 
     // some specific action ---------------------------------------
     if (!empty($friend_list) && is_array($friend_list)) {
-      $html .= '<p class="up_middle_other_action">'
-        . '<a id="up_goblog" href="' . $this->_url_man->getUrl($this->_varname_action . '=goblog') . '" '
-        . 'title="' . $this->_lang->def('_GOTO_BLOG_TITLE') . '">'
-        . str_replace('[firstname]', $this->resolveUsername(true), $this->_lang->def('_GOTO_BLOG'))
-        . '</a> '
-        . '<a id="up_gofriend" href="' . $this->_url_man->getUrl($this->_varname_action . '=goblog') . '" title="'
-        . $this->_lang->def('_OTHER_FRIENDS_TITLE') . '">'
-        . str_replace('[firstname]', $this->resolveUsername(true), $this->_lang->def('_OTHER_FRIENDS'))
-        . ' (' . (empty($friend_list) || !is_array($friend_list) ? 0 : count($friend_list)) . ')'
-        . '</a> '
-        . '</p>';
+      $html .= '
+        <div class="mb-3">
+            <a class="forma-button forma-button-v1 btn-sm me-2"
+                href="' . $this->_url_man->getUrl($this->_varname_action . '=goblog') . '"
+                title="' . $this->_lang->def('_GOTO_BLOG_TITLE') . '">'
+                . str_replace('[firstname]', $this->resolveUsername(true), $this->_lang->def('_GOTO_BLOG')) . '
+            </a>
+        
+            <a class="forma-button forma-button-v1 btn-sm"
+                href="' . $this->_url_man->getUrl($this->_varname_action . '=goblog') . '"
+                title="' . $this->_lang->def('_OTHER_FRIENDS_TITLE') . '">'
+                . str_replace('[firstname]', $this->resolveUsername(true), $this->_lang->def('_OTHER_FRIENDS')) . '
+                (' . count($friend_list) . ')
+            </a>
+        </div>';
     }
 
     // last profile view -----------------------------------------
-    $html .= '<p class="up_last_view">'
-      . '<span>' . $this->_lang->def('_LAST_PROFILE_VIEW') . ':</span> ';
+    $html .= '<div class="box-body mt-2 d-flex align-items-center">';
+    $html .= '<div class="text-muted me-5">'.$this->_lang->def('_LAST_PROFILE_VIEW').'</div>';
 
     if (!empty($last_view)) {
       $first = true;
@@ -3362,9 +3611,11 @@ class UserProfileViewer
           . '</i></a>';
       }
     } else {
-      $html .= '<i>' . $this->_lang->def('_NO_PROFILE_VIEW') . '</i>';
+      $html .= '<i class="text-muted">' . $this->_lang->def('_NO_PROFILE_VIEW') . '</i>';
     }
-    $html .= '</p>';
+    $html .= '</div>';
+    
+    $html .= '</div>';
     $html .= '</div>';
 
     return $html;
@@ -4421,6 +4672,7 @@ class UserProfileData
   public function getUserStats($id_user)
   {
     require_once _lms_ . '/lib/lib.forum.php';
+     require_once _adm_ . '/lib/lib.myfiles.php';
 
     $u_info = $this->getUserDataNoRestriction($id_user);
 
@@ -4431,7 +4683,7 @@ class UserProfileData
         */
     $forum_lms = new Man_Forum();
     $forum_post = $forum_lms->getUserForumPostLms($id_user);
-
+        
     $my_file = new MyFile($id_user);
     $stats = [
       'forum_post' => $forum_post,

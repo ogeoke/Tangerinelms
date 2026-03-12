@@ -25,11 +25,11 @@
 @import url('https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap');
 
 * {
-    font-family: "Open Sans", sans-serif;
+  font-family: "Open Sans", sans-serif;
 }
 
 body{
-    font-family: "Open Sans", sans-serif;
+  font-family: "Open Sans", sans-serif;
 }
 
 h1 {
@@ -60,44 +60,19 @@ p {
   font-size: 16px;
 }
 
-.yui-button.yui-push-button.default button {
-  color: var(--color-primary-text);
-  background: var(--color-primary);
-  border: 1px solid var(--color-primary);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  width: max-content;
-  /* padding: 0.75rem 1rem; */
-  /* font-size: 13px; */
-  padding: .375rem .75rem;
-  font-size: .925rem;
-  line-height: 1.35;
-  text-align: center;
-  outline: none;
-  border-radius: 6px;
-  transition: all 0.3s ease 0s;
-  border-radius: 3px;
-}
-
-/* .yui-skin-sam .yui-button */
-
-.yui-skin-sam .yui-button button {
-  background: transparent;
-  color: var(--color-primary);
-  border: 1px solid var(--color-primary);
-  padding: .375rem .75rem;
-  font-size: .925rem;
-  line-height: 1.35;
-  border-radius: 3px;
-}
-
 .theme-primary .text-success{
   color: var(--color-positive);
 }
 
+.text-success{
+  color: var(--color-positive);
+}
+
 .theme-primary .text-danger {
+  color: var(--color-negative);
+}
+
+.text-danger {
   color: var(--color-negative);
 }
 
@@ -121,41 +96,19 @@ p {
   color: var(--color-white);
 }
 
-/* Navigation Tabs Styling */
-.nav-pills .nav-link {
-  color: var(--color-dark);
-  background-color: transparent;
-  border: none;
-  border-bottom: 2px solid var(--color-ui-grey);
-  border-radius: 0;
-  padding: 0.75rem 1rem;
-  font-size: 14px;
-  transition: all 0.3s ease;
-}
-
-.nav-pills .nav-link:hover {
-  color: var(--color-primary);
-  border-bottom-color: var(--color-primary);
-  background-color: transparent;
-}
-
-.nav-pills .nav-link.active {
-  color: var(--color-primary);
-  background-color: transparent;
-  border-bottom-color: var(--color-primary);
-  font-weight: 600;
-}
-
 /* Underline nav tabs style */
 .nav-underline > li > .nav-link {
   background-color: transparent;
   color: var(--color-primary);
-  border-bottom: 3px solid transparent;
-  transition: border-color 0.3s ease;
 }
 
 .nav-underline > li.active {
-  /* border-bottom: 3px solid var(--color-primary); */
+  color: var(--color-primary);
+  border-bottom: 2px solid var(--color-primary);
+}
+
+.nav-underline .nav-link.active {
+  color: var(--color-primary) !important;
 }
 
 .nav-underline > li > .nav-link {
@@ -172,6 +125,14 @@ p {
   background-color: transparent;
   color: var(--color-primary);
   border-bottom-color: var(--color-primary);
+  border-bottom: 1px solid var(--color-primary);
+}
+
+.nav-underline .nav-link.active {
+  background-color: transparent;
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+  border-bottom: 3px solid var(--color-primary);
 }
 
 #global_conf .tab-content .tab-pane h3 {
@@ -194,8 +155,8 @@ p {
 #preloader::after {
   content: '';
 
-  --size: 150px;
-  --stroke: 10px;
+  --size: 200px;
+  --stroke: 40px;
   --color: #3E9027;
   --speed: 1s;
   width: var(--size);
@@ -227,4 +188,74 @@ p {
   100% {
     transform: rotate(360deg);
   }
+}
+
+.skeleton {
+  background: #e5e7eb;
+  border-radius: 4px;
+  position: relative;
+  overflow: hidden;
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -150px;
+  width: 150px;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255,255,255,0.6),
+    transparent
+  );
+  animation: shimmer 1.2s infinite;
+}
+
+@keyframes shimmer {
+  100% { left: 100%; }
+}
+
+.skeleton-title { height: 18px; width: 40%; margin-bottom: 12px; }
+.skeleton-text { height: 14px; width: 100%; margin-bottom: 8px; }
+.skeleton-card { height: 220px; width: 100%; }
+
+/* Overlay positioning for skeleton loaders */
+#tree-skeleton,
+#table-skeleton {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 4px;
+  padding: 16px;
+}
+
+#tree-skeleton {
+  min-height: 400px;
+}
+
+#table-skeleton {
+  min-height: 500px;
+}
+
+.skeleton-wrap { 
+  margin-bottom: 16px;
+}
+
+.forma-quick-search-form.filterBar.quick_search_form.navbar.nav {
+    background-color: var(--color-primary) !important;
+}
+
+.box-title {
+  border-bottom: 1px solid var(--color-primary)
+}
+
+.theme-primary .jq-icon-info {
+  background-color: var(--color-primary) !important;
+  color: var(--color-white);
+  border-color: var(--color-primary) !important;
 }

@@ -260,7 +260,8 @@ class API
     public static function Execute($auth_code, $idst, $userid, $module, $function, $params)
     {
         $result = ['success' => true, 'message' => ''];
-        $class_name = $module . '_API';
+        // Normalize hyphens to underscores for class name
+        $class_name = str_replace('-', '_', $module) . '_API';
         $file_name = \FormaLms\lib\Forma::inc(_base_ . '/api/lib/api.' . $module . '.php');
 
         if (!file_exists($file_name)) {

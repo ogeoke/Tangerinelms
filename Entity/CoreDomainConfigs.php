@@ -67,5 +67,14 @@ class CoreDomainConfigs
      */
     private $mailconfigid;
 
+    /**
+     * @var string|null
+     *
+     * @ORM\Column(name="metadata", type="text", nullable=true)
+     */
+    private $metadata;
 
+    // ... existing getters and setters ...
 }
+
+

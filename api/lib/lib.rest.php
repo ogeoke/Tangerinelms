@@ -31,7 +31,7 @@ class RestAPI
     /**
      * Error handling.
      *
-     * @param string $error error message to print
+     * @param <type> $error error message to print
      * @param <type> $type error output type
      *
      * @return <type>
@@ -39,17 +39,28 @@ class RestAPI
     public static function HandleError($error = _REST_STANDARD_ERROR, $type = _REST_OUTPUT_XML)
     {
         $output = '';
-        $temp = ['error' => $error];
+
+        // Allow structured errors
+        if (is_array($error)) {
+            $temp = array_merge(['status' => 'error'], $error);
+        } else {
+            $temp = [
+                'status' => 'error',
+                'error' => $error
+            ];
+        }
+
         switch ($type) {
-            case _REST_OUTPUT_XML:  	$output .= API::getXML($temp); break;
+            case _REST_OUTPUT_XML:
+                $output .= API::getXML($temp);
+                break;
             case _REST_OUTPUT_JSON:
                 $json = new Services_JSON();
                 $output .= $json->encode($temp);
-             break;
+                break;
             default:
-                // handler doesn't know how to format the output, so send raw string
-                $output .= $error;
-             break;
+                $output .= is_string($error) ? $error : json_encode($error);
+                break;
         }
 
         return $output;
@@ -91,6 +102,7 @@ class RestAPI
     public static function HandleOutput(&$arr, $type = _REST_OUTPUT_XML)
     {
         $output = '';
+        $arr = array_merge(['status' => 'success'], $arr);
         switch ($type) {
             case _REST_OUTPUT_XML:
                 $output .= API::getXML($arr);

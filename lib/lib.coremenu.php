@@ -127,7 +127,7 @@ SQL;
             ]
         ];
 
-        $query_menu = "SELECT obj_index FROM %lms_middlearea WHERE obj_index IN ('" . implode("','", array_keys($dynamicTabs)) . "') ORDER BY sequence";
+        $query_menu = "SELECT obj_index FROM %lms_middlearea WHERE obj_index IN ('" . implode("','", array_keys($dynamicTabs)) . "') AND disabled !='1' ORDER BY sequence";
         $re_tablist = sql_query($query_menu);
 
         while ($row = sql_fetch_row($re_tablist)) {

@@ -12,8 +12,16 @@
  */
 use FormaLms\lib\Session\SessionManager;
 
+if (
+    empty($_SERVER['HTTPS']) &&
+    isset($_SERVER['HTTP_X_FORWARDED_PROTO']) &&
+    strtolower($_SERVER['HTTP_X_FORWARDED_PROTO']) === 'https'
+) {
+    $_SERVER['HTTPS'] = 'on';
+}
 ini_set('session.cookie_secure', '1');
 ini_set('session.cookie_httponly', '1');
+
 date_default_timezone_set('Africa/Lagos');
 
 const LMS = true;
@@ -27,10 +35,6 @@ LMSTemplateController::init();
 // initialize
 require _base_ . "/lib/lib.bootstrap.php";
 Boot::init(CHECK_SYSTEM_STATUS);
-
-if(!isCloudInstance()){
-    ini_set('session.cookie_samesite', 'Strict');
-}
 
 // connect to the database
 $db = \FormaLms\db\DbConn::getInstance();
@@ -47,6 +51,11 @@ $module_cfg = false;
 $GLOBALS["modname"] = FormaLms\lib\Get::req("modname", DOTY_ALPHANUM, "");
 $GLOBALS["op"] = FormaLms\lib\Get::req("op", DOTY_ALPHANUM, "");
 $GLOBALS["req"] = FormaLms\lib\Get::req("r", DOTY_MIXED, "");
+
+$user = \FormaLms\lib\FormaUser::getCurrentUser();
+if ($user->isLoggedIn() && !$user->isAnonymous()) {
+    trackUserTime();
+}
 
 YuiLib::activateConnectLoadingBox();
 
@@ -79,6 +88,8 @@ if (!empty($GLOBALS["modname"])) {
     }
 }
 
+$user = \FormaLms\lib\FormaUser::getCurrentUser();
+
 // New MVC structure
 if (!empty($GLOBALS["req"])) {
     $requesthandler = new RequestHandler($GLOBALS["req"], "lms");
@@ -90,6 +101,9 @@ if (!empty($GLOBALS["req"])) {
 } else {
     // load module body
     if (!empty($GLOBALS["modname"])) {
+        if ($user->isLoggedIn() && !$user->isAnonymous() &&  $GLOBALS["modname"] != 'check_inactivity') {
+            setLastInteractionAt();
+        }
         if (method_exists($module_cfg, "loadBody")) {
             $module_cfg->loadBody();
         }
@@ -108,6 +122,8 @@ if($session->has('badge_notify')){
     $session->remove('badge_notify');
     $session->save();
 }
+
+Events::trigger('core.ai.widget');
 
 //Events::trigger('core.tiga.badgeNotify', ['badgeId' => 4, 'userIdst' => 11840]);
 $excludedPaths = ['lms/lo/show', 'lomanagerorganization','lomanager','coursereport','coursestats','adm/userselector'];

@@ -39,7 +39,7 @@ class DashboardsettingsAdmController extends AdmController
         $this->json = new Services_JSON();
         $this->model = new DashboardsettingsAdm();
 
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/tiny_mce/tinymce.min.js', true, true);
+//        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/tiny_mce/tinymce.min.js', true, true);
         Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js', true, true);
 
         $this->permissions = [

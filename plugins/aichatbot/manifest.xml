@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin_manifest>
+    <title>AI Knowledge Chatbot</title>
+    <author>Zercom Systems</author>
+    <name>aichatbot</name>
+    <version>1.0</version>
+    <category>features</category>
+    <description>Internal Knowledge Repository AI Chatbot</description>
+</plugin_manifest>

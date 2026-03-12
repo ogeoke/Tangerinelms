@@ -10,8 +10,16 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
+if (
+    empty($_SERVER['HTTPS']) &&
+    isset($_SERVER['HTTP_X_FORWARDED_PROTO']) &&
+    strtolower($_SERVER['HTTP_X_FORWARDED_PROTO']) === 'https'
+) {
+    $_SERVER['HTTPS'] = 'on';
+}
 ini_set('session.cookie_secure', '1');
 ini_set('session.cookie_httponly', '1');
+
 date_default_timezone_set('Africa/Lagos');
 const CORE = true;
 const IN_FORMA = true;
@@ -84,12 +92,18 @@ if ($validatedRoute !== null) {
     $GLOBALS['req'] = $validatedRoute;
 }
 
+$user = \FormaLms\lib\FormaUser::getCurrentUser();
+
 if (!empty($GLOBALS['req'])) {
     $requesthandler = new RequestHandler($GLOBALS['req'], 'adm');
     $requesthandler->run();
 } else {
     // load module body
     if (!empty($GLOBALS['modname'])) {
+        if ($user->isLoggedIn() && !$user->isAnonymous() &&  $GLOBALS["modname"] != 'check_inactivity') {
+            setLastInteractionAt();
+        }
+
         if (method_exists($module_cfg, 'loadBody')) {
             $module_cfg->loadBody();
         }

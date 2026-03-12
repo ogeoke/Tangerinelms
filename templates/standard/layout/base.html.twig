@@ -259,23 +259,36 @@
         applySavedLanguage();
     </script>
 
-    <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
-
     <script>
-        // Listen for changes after widget loads
-        document.addEventListener('DOMContentLoaded', function () {
-            // Delegated because widget builds its own <select>
-            document.body.addEventListener('change', function (e) {
-                if (e.target && e.target.className.indexOf('goog-te-combo') !== -1) {
-                    var selectedLang = e.target.value;
-                    if (selectedLang) {
-                        setCookie('user_lang', selectedLang, 365);
-                        // also set Googtrans immediately for next reload
-                        setCookie("googtrans", "/en/" + selectedLang, 365);
-                    }
+        (function () {
+            function loadGoogleTranslate() {
+                if (!document.getElementById('google_translate_element')) {
+                    return;
                 }
-            }, true);
-        });
+
+                if (window.__googleTranslateLoaded) return;
+                window.__googleTranslateLoaded = true;
+
+                var s = document.createElement('script');
+                s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+                s.async = true;
+                s.defer = true;
+                document.body.appendChild(s);
+            }
+
+            // Load only after full page load
+            window.addEventListener('load', loadGoogleTranslate);
+        })();
+
+        document.addEventListener('change', function (e) {
+            if (e.target && e.target.classList.contains('goog-te-combo')) {
+                var lang = e.target.value;
+                if (lang) {
+                    setCookie('user_lang', lang, 365);
+                    setCookie('googtrans', '/en/' + lang, 365);
+                }
+            }
+        }, true);
     </script>
 
 </body>

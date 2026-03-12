@@ -709,9 +709,16 @@ class CourseAlms extends Model
 
         $is_default_course_qry = '';
         $is_default_course_val = '';
+        $enable_recommendation_qry = '';
+        $enable_recommendation_val = '';
         if (sql_column_exists('%lms_course', 'is_default_course')) {
             $is_default_course_qry = ', is_default_course';
             $is_default_course_val = ',' . (int)$data_params['is_default_course'] ?: 0;
+        }
+
+        if (sql_column_exists('%lms_course', 'enable_recommendation')) {
+            $enable_recommendation_qry = ', enable_recommendation';
+            $enable_recommendation_val = ',' . (int)$data_params['enable_recommendation'] ?: 0;
         }
 
         $description = sql_encodeStringForDB($data_params['course_descr']);
@@ -719,7 +726,7 @@ class CourseAlms extends Model
 
         $query_course = "
         INSERT INTO %lms_course
-        (idCategory,code,name,description,box_description,lang_code,STATUS,level_show_user,subscribe_method,credits,create_date,linkSponsor,imgSponsor ,img_course ,img_material ,img_othermaterial ,course_demo,mediumTime ,sendCalendar ,calendarId ,permCloseLO,userStatusOp ,difficult,show_progress,show_time,show_who_online,show_extra_info,show_rules ,direct_play,date_begin ,date_end ,hour_begin ,hour_end ,valid_time ,min_num_subscribe ,max_num_subscribe ,selling,prize ,course_type,course_edition ,course_quota ,used_space ,allow_overbooking ,can_subscribe,sub_start_date ,sub_end_date ,advance,show_result,use_logo_in_courselist,auto_unsubscribe,unsubscribe_date_limit,autoregistration_code $is_default_course_qry)
+        (idCategory,code,name,description,box_description,lang_code,STATUS,level_show_user,subscribe_method,credits,create_date,linkSponsor,imgSponsor ,img_course ,img_material ,img_othermaterial ,course_demo,mediumTime ,sendCalendar ,calendarId ,permCloseLO,userStatusOp ,difficult,show_progress,show_time,show_who_online,show_extra_info,show_rules ,direct_play,date_begin ,date_end ,hour_begin ,hour_end ,valid_time ,min_num_subscribe ,max_num_subscribe ,selling,prize ,course_type,course_edition ,course_quota ,used_space ,allow_overbooking ,can_subscribe,sub_start_date ,sub_end_date ,advance,show_result,use_logo_in_courselist,auto_unsubscribe,unsubscribe_date_limit,autoregistration_code $is_default_course_qry $enable_recommendation_qry)
         VALUES(
             '" . (isset($data_params['idCategory']) ? $data_params['idCategory'] : 0) . "',
             '" . $data_params['course_code'] . "',
@@ -772,7 +779,7 @@ class CourseAlms extends Model
             '" . (isset($data_params['use_logo_in_courselist']) ? '1' : '0') . "',
             '" . (int)$data_params['auto_unsubscribe'] . "',
             " . (isset($data_params['use_unsubscribe_date_limit']) && $data_params['use_unsubscribe_date_limit'] > 0 ? "'" . Format::pickerToDb($data_params['unsubscribe_date_limit'], 'date') . "'" : 'NULL') . ",
-            '" . $autoregistration_code_qry . "' $is_default_course_val
+            '" . $autoregistration_code_qry . "' $is_default_course_val $enable_recommendation_val
         )";
 
         if (!sql_query($query_course)) {
@@ -1045,9 +1052,14 @@ class CourseAlms extends Model
 
         $date_begin = !empty($data_params['course_date_begin']) ? "'" . Format::pickerToDb($data_params['course_date_begin'], 'date') . "'" : "null";
         $date_end = !empty($data_params['course_date_end']) ? "'" . Format::pickerToDb($data_params['course_date_end'], 'date') . "'" : "null";
+        $date_query = 'SELECT date_begin , date_end FROM %lms_course WHERE idCourse=' . (int)$id_course;
+        $date_res = sql_query($date_query);
+        list($old_date_begin , $old_date_end ) = sql_fetch_row($date_res);
 
+        $new_date_begin = ($date_begin !== "null") ? str_replace("'", "", $date_begin) : null;
+        $new_date_end   = ($date_end !== "null")   ? str_replace("'", "", $date_end)   : null;
+        $date_changed =  (($old_date_begin ?: null) !== $new_date_begin || ($old_date_end ?: null) !== $new_date_end);
         // $date_end = Format::self::pickerToDb($data_params['course_date_end'], 'date');
-
         if ($data_params['can_subscribe'] == '2') {
             $sub_start_date = Format::pickerToDb($data_params['sub_start_date'], 'date');
             $sub_end_date = Format::pickerToDb($data_params['sub_end_date'], 'date');
@@ -1182,7 +1194,7 @@ class CourseAlms extends Model
 
         // Course Creation
         $oldCourseInfo = $course_man->getAllInfo();
-        $newCourseInfo = $new_course->getAllInfo();
+        $newCourseInfo = $new_course->getAllInfo();        
         // Course Info Edit
         Events::trigger('core.logger.activitylog', [
             'action' => 'Course Info Edit',
@@ -1194,8 +1206,32 @@ class CourseAlms extends Model
             'other_info' => ''
         ]);
 
-
+    if($date_changed){
+        $this->sendmail($id_course, $data_params['course_name'], $old_date_begin, $old_date_end, $new_date_begin, $new_date_end);
+    }
         return $res;
+    }
+
+    public function sendmail($id_course, $course_name, $old_date_begin, $old_date_end, $new_date_begin, $new_date_end){
+        require_once _base_ . '/lib/lib.eventmanager.php';
+        $array_subst = [
+            '[course]' => $course_name,
+            '[old_date_begin]' => $old_date_begin,
+            '[old_date_end]' => $old_date_end,
+            '[new_date_begin]' => $new_date_begin,
+            '[new_date_end]' => $new_date_end
+        ];
+
+        $msg_composer = new EventMessageComposer();
+        $msg_composer->setSubjectLangText('email', '_COURSE_SCHEDULE_UPDATE_SUBJECT', $array_subst);
+        $msg_composer->setBodyLangText('email', '_COURSE_SCHEDULE_UPDATE_TEXT', $array_subst);
+        
+        $sql = "SELECT idUser FROM %lms_courseuser WHERE idCourse = $id_course";
+        $result = sql_query($sql);
+        while ($row = sql_fetch_object($result)) {
+            $recipients[] = $row->idUser;
+        }
+        createNewAlert('CourseScheduleUpdate', 'schedule', 'edit', '1', 'Course ' . $$course_name . ' schedule was modified', $recipients, $msg_composer);
     }
 
     public function manageCourseFile($new_file_id, $old_file, $path, $quota_available, $delete_old, $is_image = false, $width = 300, $height = 300)

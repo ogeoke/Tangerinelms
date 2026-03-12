@@ -190,8 +190,8 @@ class MailtemplateAdm extends Model
     }
 
     public function insert($params)
-    {
-        $query = getQuery('MailtemplateAlms','insert',$params);
+    { 
+        $query = getQuery('MailtemplateAdm','insert',$params);
         $queryResult = sql_query($query);
 
         if($queryResult){

@@ -115,6 +115,15 @@ var UserManagement = {
                             });
                         });
 
+                        E.onAvailable("create_user_main_container", function () {
+                            var form = D.get("create_user_main_container").querySelector("form");
+                            if (form) form.setAttribute("autocomplete", "off");
+                            var inputs = D.get("create_user_main_container").querySelectorAll("input");
+                            inputs.forEach(function (input) {
+                                input.setAttribute("autocomplete", "off");
+                            });
+                        });
+
                         E.onAvailable("username", function () {
                             D.get("username").focus();
                         });
@@ -512,6 +521,14 @@ var UserManagement = {
                             var el = D.get("multimod_users");
                             if (el) el.value = oDs.toString();
                         });
+                        E.onAvailable("usertable_multimodDialog", function () {
+                            var form = D.get("usertable_multimodDialog").querySelector("form");
+                            if (form) form.setAttribute("autocomplete", "off");
+                            var inputs = D.get("usertable_multimodDialog").querySelectorAll("input");
+                            inputs.forEach(function (input) {
+                                input.setAttribute("autocomplete", "off");
+                            });
+                        });
                     };
                     oConfig.callback = function (o) {
                         this.destroy();
@@ -886,6 +903,14 @@ var UserManagement = {
                 hideaftersubmit: false,
                 isDynamic: true,
                 ajaxUrl: this.href,
+                renderEvent: function () {
+                    var form = D.get("usertable_mod_dialog")?.querySelector("form");
+                    if (form) form.setAttribute("autocomplete", "off");
+                    var inputs = document.querySelectorAll("#usertable_mod_dialog input");
+                    inputs.forEach(function (input) {
+                        input.setAttribute("autocomplete", "off");
+                    });
+                },
                 beforeSubmitEvent: function () {
                     var D = YAHOO.util.Dom;
                     var valid = true;

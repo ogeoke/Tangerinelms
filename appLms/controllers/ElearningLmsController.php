@@ -428,7 +428,6 @@ class ElearningLmsController extends LmsController
             'recommended_course_ids' => []
         ];
 
-
         // Check if there are recommended courses in the session
         $recommended_course_ids = [];
         $selected_course_name = '';
@@ -463,6 +462,11 @@ class ElearningLmsController extends LmsController
             $conditions[] = "idCourse IN (" . implode(", ", $recommended_course_ids) . ")";
             $allcourselist = $model->getCourseList($conditions, $courselimit);
         } else {
+            //exclude courses that recommendation are disabled for elearning and classroom courses in elearning
+            if(sql_column_exists('%lms_course','enable_recommendation')){
+                $conditions[] = "enable_recommendation = 1";
+            }
+
             // Select a random course from the last 5 enrolled or completed courses
             switch( $basedOn ) {
                 case 'enrollment':

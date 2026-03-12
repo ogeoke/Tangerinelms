@@ -200,7 +200,7 @@ function updateReportStatus($reportQueueId, $status)
 function notifyReportCreator($reportId) {
     $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
 
-    $query = "SELECT u.email, u.firstname , r.filter_name AS report_name, rq.file_path FROM core_user u INNER JOIN learning_report_filter r ON u.idst = r.author JOIN learning_report_queue rq ON rq.report_id = r.id_filter WHERE r.id_filter = $reportId";
+    $query = "SELECT u.email, u.firstname , r.filter_name AS report_name, rq.file_path, r.filter_data FROM core_user u INNER JOIN learning_report_filter r ON u.idst = r.author JOIN learning_report_queue rq ON rq.report_id = r.id_filter WHERE r.id_filter = $reportId";
 
     $result = sql_query($query);
     $row = sql_fetch_assoc($result);
@@ -209,6 +209,12 @@ function notifyReportCreator($reportId) {
         $creatorName = $row['firstname'];
         $reportName = $row['report_name'];
         $file_path = $row['file_path'];
+        $filterData = unserialize($row['filter_data']);
+        $recipients = [$creatorEmail];
+
+        if (!empty($filterData['recipient_email'])) {
+            $recipients[] = $filterData['recipient_email'];
+        }
 
         $filePaths = unserialize($file_path);
         $attachment = [];
@@ -228,7 +234,7 @@ function notifyReportCreator($reportId) {
         $params['use_recipient_aclname'] = true;
         $subject = "Report Ready:: ". strtoupper($reportName);
 
-        $mailer->SendMail([$creatorEmail], $subject, $emailBody, null, $attachment, $params);
+        $mailer->SendMail($recipients, $subject, $emailBody, null, $attachment, $params);
     }
 }
 

@@ -131,12 +131,12 @@ class Util
         }
     }
 
-    public static function jump_to($relative_url, $anchor = "", $folder = false, $absolute_url=false)
+    public static function jump_to($relative_url, $anchor = "", $folder = false, $absolute_url = false)
     {
         $relative_url = trim(str_replace("&amp;", "&", $relative_url));
 
-         $url =$relative_url;
-        if(!$absolute_url){
+        $url = $relative_url;
+        if (!$absolute_url) {
             $url = FormaLms\lib\Get::abs_path($folder) . $relative_url . $anchor;
         }
         header("Location: $url");
@@ -1661,6 +1661,9 @@ class Validator
 
     public static function isExecutableOrWebAppFile($filePath)
     {
+        if(empty($filePath)){
+            return false;
+        }
         // List of executable MIME types and file extensions
         $executableMimeTypes = [
             "application/x-msdownload", // .exe files
@@ -1932,6 +1935,36 @@ class Validator
         }
     }
 
+}
+
+
+class SimpleSVGQR
+{
+
+    public static function generate($text, $size = 200)
+    {
+
+        $hash = md5($text);
+        $cells = 21; // QR Version 1 grid
+        $cellSize = $size / $cells;
+
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' . $size . '" height="' . $size . '" viewBox="0 0 ' . $cells . ' ' . $cells . '">';
+
+        for ($y = 0; $y < $cells; $y++) {
+            for ($x = 0; $x < $cells; $x++) {
+
+                $i = ($x + $y * $cells) % strlen($hash);
+                if (hexdec($hash[$i]) % 2 === 0) {
+                    $svg .= '<rect x="' . $x . '" y="' . $y . '" width="1" height="1" fill="black"/>';
+                }
+
+            }
+        }
+
+        $svg .= '</svg>';
+
+        return "data:image/svg+xml;base64," . base64_encode($svg);
+    }
 }
 
 class Tangerine2FA
@@ -2222,12 +2255,36 @@ class Tangerine2FA
 
     public static function getQRCode($useridst, $email)
     {
+        require_once \FormaLms\lib\Forma::inc(_lib_ . "/phpqrcode/qrlib.php");
+
         $label = \FormaLms\lib\Get::site_title() ?? self::ISSUER;
         $tfa = new TwoFactorAuth(self::ISSUER);
         $secret = self::generateSecret($useridst);
 
-        // Generate QR code URL
-        $qrCodeUrl = $tfa->getQRCodeImageAsDataUri("$label:$email", $secret);
+        $qrText = $tfa->getQRText("$label:$email", $secret);
+
+        try {
+
+            ob_start();
+            QRcode::png($qrText, null, QR_ECLEVEL_M, 6);
+            $image = ob_get_clean();
+
+            if ($image) {
+                $qrCodeUrl = "data:image/png;base64," . base64_encode($image);
+            } else {
+                throw new \Exception('Local QR generation failed');
+            }
+
+        } catch (\Throwable $e) {
+
+            try {
+                $qrCodeUrl = $tfa->getQRCodeImageAsDataUri("$label:$email", $secret);
+
+            } catch (\Throwable $e) {
+                $qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" . urlencode($qrText);
+
+            }
+        }
 
         return [
             "secret" => $secret,
@@ -2522,14 +2579,14 @@ function isMysql()
     return $db_driver === 'mysqli';
 }
 
-function fsMethod(){
+function fsMethod()
+{
     $fsmethod = \FormaLms\lib\Get::cfg("fsmethod");
-    if($fsmethod === 'fs'){
+    if ($fsmethod === 'fs') {
         return true;
     }
     return false;
 }
-
 
 
 /**
@@ -2772,27 +2829,35 @@ function sanitize_filename_old($filename)
     return preg_replace("/[^A-Za-z0-9_\-\.]/", "", $filename);
 }
 
-function sanitize_filename($filename)
+function sanitize_filename(string $filename): string
 {
-    // Replace spaces and slashes with underscores
-    $filename = str_replace([" ", "/", "\\"], "_", $filename);
+    // Strip any path info (defense-in-depth)
+    $filename = basename($filename);
 
-    // Split filename and extension
-    $path_parts = pathinfo($filename);
-    $filename_without_extension = $path_parts["filename"];
-    $extension = isset($path_parts["extension"])
-        ? "." . $path_parts["extension"]
-        : "";
+    // Separate name and extension
+    $name = pathinfo($filename, PATHINFO_FILENAME);
+    $ext = pathinfo($filename, PATHINFO_EXTENSION);
 
-    // Remove any invalid characters except the period for the extension
-    $filename_without_extension = preg_replace(
-        "/[^A-Za-z0-9_\-]/",
-        "",
-        $filename_without_extension
-    );
+    // Normalize whitespace and separators
+    $name = preg_replace('/[\s\/\\\\]+/', '_', $name);
 
-    // Combine sanitized filename with extension
-    return $filename_without_extension . $extension;
+    // Remove everything unsafe (no commas, quotes, unicode weirdness)
+    $name = preg_replace('/[^A-Za-z0-9_-]/', '', $name);
+
+    // Collapse multiple underscores
+    $name = preg_replace('/_+/', '_', $name);
+
+    // Trim junk
+    $name = trim($name, '_-');
+
+    // Absolute fallback
+    if ($name === '') {
+        $name = 'file';
+    }
+
+    return $ext !== ''
+        ? $name . '.' . strtolower($ext)
+        : $name;
 }
 
 function isApiRequest()
@@ -2973,5 +3038,13 @@ if (!function_exists('getAdminUrl')) {
     function getAdminUrl()
     {
         return strtolower(\EnvUtil::getEnv('BACKEND_URL') ?: '');
+    }
+}
+
+if (!function_exists('env')) {
+    function env($key, $default = null)
+    {
+        $value = \EnvUtil::getEnv($key);
+        return $value !== null ? $value : $default;
     }
 }

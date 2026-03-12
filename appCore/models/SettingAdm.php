@@ -249,7 +249,7 @@ class SettingAdm extends Model
     public function printPageWithElement($regroup, $includeDisabledPlugins = false)
     {
         $i_after = null;
-        $i_before= '';
+        $i_before = '';
         $i_param = '';
         $maxlenght = null;
         require_once _base_ . '/lib/lib.form.php';
@@ -287,42 +287,42 @@ class SettingAdm extends Model
                 $max_size = $row['max_size'];
                 $extra_info = $row['extra_info'];
                 $i_param = ($var_name === 'client_id' && !isSpecialUser()) ? ' readonly = "readonly" ' : '';
-                if($var_name == 'client_id' && !isSpecialUser()){
+                if ($var_name == 'client_id' && !isSpecialUser()) {
                     continue;
                 }
 
                 //while (list($pack, $var_name, $var_value, $value_type, $max_size) = sql_fetch_row($reSetting)) {
                 switch ($value_type) {
                     case 'register_type':
-                            $layout = [
-                                'self' => Lang::t('_REGISTER_TYPE_SELF','configuration'),
-                                'self_optin' => Lang::t('_REGISTER_TYPE_SELF_OPTIN','configuration'),
-                                'moderate' => Lang::t('_REGISTER_TYPE_MODERATE','configuration'),
-                                'admin' => Lang::t('_REGISTER_TYPE_ADMIN','configuration'),
-                            ];
-                            echo Form::getDropdown(
-                                Lang::t('_' . strtoupper($var_name), 'configuration'),
-                                $var_name,
-                                'option[' . $var_name . ']',
-                                $layout,
-                                $var_value
-                            );
+                        $layout = [
+                            'self' => Lang::t('_REGISTER_TYPE_SELF', 'configuration'),
+                            'self_optin' => Lang::t('_REGISTER_TYPE_SELF_OPTIN', 'configuration'),
+                            'moderate' => Lang::t('_REGISTER_TYPE_MODERATE', 'configuration'),
+                            'admin' => Lang::t('_REGISTER_TYPE_ADMIN', 'configuration'),
+                        ];
+                        echo Form::getDropdown(
+                            Lang::t('_' . strtoupper($var_name), 'configuration'),
+                            $var_name,
+                            'option[' . $var_name . ']',
+                            $layout,
+                            $var_value
+                        );
                         break;
                     case 'registration_code_type':
-                            $layout = [
-                                '0' => Lang::t('_NONE'),
-                                'tree_man' => Lang::t('_ASK_FOR_MANUAL_TREE_CODE', 'configuration'),
-                                'tree_drop' => Lang::t('_ASK_FOR_DROPDOWN_TREE_CODE', 'configuration'),
-                                // "tree_course" => Lang::t('_ASK_FOR_TREE_COURSE_CODE'),
-                                'code_module' => Lang::t('_ASK_FOR_CODE_MODULE', 'configuration'),
-                            ];
-                            echo Form::getDropdown(
-                                Lang::t('_' . strtoupper($var_name), 'configuration'),
-                                $var_name,
-                                'option[' . $var_name . ']',
-                                $layout,
-                                $var_value
-                            );
+                        $layout = [
+                            '0' => Lang::t('_NONE'),
+                            'tree_man' => Lang::t('_ASK_FOR_MANUAL_TREE_CODE', 'configuration'),
+                            'tree_drop' => Lang::t('_ASK_FOR_DROPDOWN_TREE_CODE', 'configuration'),
+                            // "tree_course" => Lang::t('_ASK_FOR_TREE_COURSE_CODE'),
+                            'code_module' => Lang::t('_ASK_FOR_CODE_MODULE', 'configuration'),
+                        ];
+                        echo Form::getDropdown(
+                            Lang::t('_' . strtoupper($var_name), 'configuration'),
+                            $var_name,
+                            'option[' . $var_name . ']',
+                            $layout,
+                            $var_value
+                        );
                         break;
                     case 'save_log_attempt':
                             //on off
@@ -1278,12 +1278,12 @@ class SettingAdm extends Model
     {
         $oldBannerData = $this->getBannerById($id);
         $oldBannerFile = $oldBannerData['image_path'] ?? '';
-        $path = _files_ .  '/common/banners/';
+        $path = _files_ . '/common/banners/';
 
         $query = "DELETE FROM core_footer_banners WHERE id = $id";
         $res = sql_query($query);
 
-        if($res && !empty($oldBannerFile)){
+        if ($res && !empty($oldBannerFile)) {
             if (is_file("$path$oldBannerFile")) {
                 unlink("$path$oldBannerFile");
             }

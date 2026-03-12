@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXIST learning_course_recommendations (
+CREATE TABLE IF NOT EXISTS learning_course_recommendations (
     id INT PRIMARY KEY AUTO_INCREMENT,
     recommeder_id INT NOT NULL,
     user_id INT NOT NULL,

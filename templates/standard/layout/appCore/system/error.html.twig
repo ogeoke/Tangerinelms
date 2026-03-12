@@ -1,0 +1,67 @@
+{% block stylesheets %}
+    <style>
+        body{
+            margin:0;
+            font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+            background:linear-gradient(135deg,#eef2f7,#dfe6ef);
+            height:100vh;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            color:#2c3e50;
+        }
+
+        .error-container{
+            text-align:center;
+            background:#ffffff;
+            padding:60px 70px;
+            border-radius:14px;
+            box-shadow:0 20px 45px rgba(0,0,0,0.08);
+            max-width:520px;
+            width:92%;
+        }
+
+        .error-code{
+            font-size:110px;
+            font-weight:900;
+            color:#e74c3c;
+            letter-spacing:4px;
+            line-height:1;
+            margin-bottom:15px;
+        }
+
+        .error-title{
+            font-size:24px;
+            font-weight:600;
+            margin-bottom:10px;
+        }
+
+        .error-message{
+            font-size:15px;
+            color:#6c757d;
+            margin-bottom:35px;
+            line-height:1.6;
+        }
+    </style>
+{% endblock %}
+
+
+<div class="error-container">
+
+    <div class="error-code">
+        {{ code }}
+    </div>
+
+    <div class="error-title">
+        Access Error
+    </div>
+
+    <div class="error-message">
+        {{ message|default('Something went wrong. Please contact the administrator if the problem persists.') }}
+    </div>
+
+    <a href="index.php" class="forma-button forma-button-v1 btn-lg">
+        Return to Home
+    </a>
+
+</div>

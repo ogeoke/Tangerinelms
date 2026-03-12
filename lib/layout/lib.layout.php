@@ -646,6 +646,11 @@ class Layout
     return $html;
   }
 
+    public static function getCopyright(){
+        $content = "&copy;" . DATE('Y') . " " . trim(FormaLms\lib\Get::sett('title_organigram_chart', 'Tangerine365')) . ". All rights reserved.";
+       return $content;
+  }
+
   /**
    * function highlight
    *    Highlight parts of text strings with HTML tags.
@@ -843,7 +848,7 @@ class Layout
   public static function getFooter()
   {
     return '<footer class="main-footer">
-	  &copy; ' . DATE('Y') . ' <a href="https://tangerine365.com/" target="_blank">' . trim(FormaLms\lib\Get::sett('owned_by', 'Tangerine365')) . '</a>. All Rights Reserved.
+	  &copy; ' . DATE('Y') . ' <a href="https://tangerine365.com/" target="_blank">' . trim(FormaLms\lib\Get::sett('title_organigram_chart', 'Tangerine365')) . '</a>. All Rights Reserved.
   </footer>';
   }
 

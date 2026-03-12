@@ -26,7 +26,7 @@
 		{
 			YAHOO.util.Event.preventDefault(e);
 
-			var confirm = function() { this.submit(); };
+			var confirm = function() { setDialogLoadingMsg(this); this.submit(); };
 			var undo = function() { this.destroy(); };
 
 			var buttons = [], body = '';
@@ -57,14 +57,16 @@
 				{
 					var o = YAHOO.lang.JSON.parse(oResponse.responseText);
 					if (o.success) {
+						 unsetDialogLoadingMsg(this);
 						this.destroy();
 						refreshTable();
 					} else {
+						unsetDialogLoadingMsg(this);
 						var msg =o.message ? o.message : "<?php echo Lang::t('_OPERATION_FAILURE', 'standard'); ?>";
 						showAlertBox(msg);
 					}
 				},
-				failure: function() { showAlertBox("<?php echo Lang::t('_CONNECTION_ERROR', 'standard'); ?>"); },
+				failure: function() {  unsetDialogLoadingMsg(this); showAlertBox("<?php echo Lang::t('_CONNECTION_ERROR', 'standard'); ?>"); },
 				scope: addDialog
 			};
 

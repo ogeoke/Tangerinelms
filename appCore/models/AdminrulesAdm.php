@@ -364,7 +364,7 @@ class AdminrulesAdm extends Model
         if (!empty($total_perm)) {
             foreach ($total_perm as $perm => $img) {
                 $classname = (isset($array_image[$perm]) ? $array_image[$perm] : 'ico-sprite');
-                $th[] = '<span class="' . $classname . '" title="' . Lang::t('_' . strtoupper($perm), 'menu') . '"><span>' . Lang::t('_' . strtoupper($perm), 'menu') . '</span></span>';
+                $th[] = '<span class="perm-table"><span class="' . $classname . '" title="' . Lang::t('_' . strtoupper($perm), 'menu') . '"><span>' . Lang::t('_' . strtoupper($perm), 'menu') . '</span></span></span>';
                 $ts[] = 'image';
             }
 

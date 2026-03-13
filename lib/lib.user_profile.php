@@ -1495,18 +1495,20 @@ class UserProfileViewer
   private function getNewProfileView()
   {
       $username = $this->resolveUsername();
-      $profile_label = $this->_lang->def('_PROFILE') ?? 'User Profile';
+      // $profile_label = $this->_lang->def('_PROFILE') ?? 'User Profile';
   
       $header = $this->renderProfileHeader($username);
       $stats = $this->renderStats();
-      $tabs = $this->renderTabs($profile_label);
+      $tabs = $this->renderTabs();
+      $contentHeader = getContentHeader('User Profile');
   
       return <<<HTML
+        {$contentHeader}
       <div class="box shadow-xl">
   
           {$header}
   
-          {$stats}
+          <!--{$stats}-->
   
           {$tabs}
   
@@ -1631,96 +1633,196 @@ class UserProfileViewer
       HTML;
   }
   
-  private function renderTabs($profile_label)
+  private function renderTabs()
   {
-      $profile_tab = $this->renderProfileTab();
-      $badges_tab = $this->renderBadgesTab();
-      $courses_tab = $this->renderCoursesTab();
+    $tabs = [
+        'profile' => [
+            'label' => 'User Profile',
+            'content' => $this->renderProfileTab()
+        ],
+        'badges' => [
+            'label' => 'Badges',
+            'content' => $this->renderBadgesTab()
+        ],
+        // 'courses' => [
+        //     'label' => 'Courses',
+        //     'content' => $this->renderCoursesTab()
+        // ]
+    ];
+  
+    $isFirst = true;
+    $nav = '';
+    $tabContents = '';
+    
+    foreach($tabs as $key => $tab) {
+
+        $active = $isFirst ? 'active' : '';
+        // $navActive = $isFirst ? 'active' : '';
+        $paneActive = $isFirst ? 'show active' : '';
+        
+        // Nav
+        $nav .= '
+            <li class="nav-item"
+            >
+                <a href="#'.$key.'-content" 
+                    class="nav-link '.$active.'"
+                    data-bs-toggle="pill" 
+                    data-bs-target="#'.$key.'-content" 
+                    id="'.$key.'-tab" 
+                    role="tab"
+                >
+                    '.$tab['label'].'
+                </a>
+            </li>
+        ';
+
+        // Content
+        $tabContents .= '
+        <div class="tab-pane fade '.$paneActive.'" id="'.$key.'-content" role="tabpanel">
+            '.$tab['content'].'
+        </div>';
+
+        $isFirst = false;
+    }
   
       return <<<HTML
-      <div class="tabs-wrapper">
-  
-          {$this->renderTabsNav($profile_label)}
-  
-          <div class="profile-tab-content tab-content">
-  
-              {$profile_tab}
-  
-              {$badges_tab}
-  
-              {$courses_tab}
-  
-          </div>
-  
-      </div>
+        <div class="box-body">
+        
+            <ul class="nav nav-pills mb-3" role="tablist">
+                {$nav}
+            </ul>
+    
+            <div class="tab-content">
+                {$tabContents}
+            </div>
+    
+        </div>
       HTML;
   }
   
-  private function renderTabsNav($profile_label)
+  private function renderTabsContent($tabs)
   {
-      return <<<HTML
-      <div class="profile-tabs-container">
-          <ul class="nav nav-pills" role="tablist">
+      $html = '';
   
-              <li class="nav-item">
-                  <a class="nav-link active"
-                     data-bs-toggle="pill"
-                     href="#profile-content">
-                     {$profile_label}
-                  </a>
-              </li>
+      $first = true;
   
-              <li class="nav-item">
-                  <a class="nav-link"
-                     data-bs-toggle="pill"
-                     href="#badges-content">
-                     Badges
-                  </a>
-              </li>
+      foreach ($tabs as $key => $tab) {
   
-              <li class="nav-item">
-                  <a class="nav-link"
-                     data-bs-toggle="pill"
-                     href="#courses-content">
-                     Courses
-                  </a>
-              </li>
+          $class = $first ? 'tab-pane fade active show' : 'tab-pane fade';
   
-          </ul>
-      </div>
-      HTML;
+          $html .= '
+          <div
+              class="'.$class.'"
+              id="'.$key.'-content"
+              role="tabpanel"
+              aria-labelledby="' . $key . '-tab"
+          >
+                  '.$tab['content'].'
+          </div>';
+  
+          $first = false;
+      }
+  
+      return $html;
   }
   
   private function renderBadgesTab()
   {
-      return <<<HTML
-      <div class="tab-pane fade" id="badges-content">
-          <div class="profile-content-inner">
-              Badges content
-          </div>
-      </div>
-      HTML;
+      $tigaModel = new TigaAlms();
+      $badges = $tigaModel->getUserBadge($this->_id_user);
+  
+      $html = '<div class=col-12">
+                  <div class="row">
+                      <div class="col-12">
+                          <div>
+                              <div class="box-header with-border py-3">
+                                  <h3>My Badge Collection</h3>
+                              </div>
+                              <div class="box-body">';
+  
+      // Loop through badge types 
+      foreach ($badges as $type => $typeBadges) {
+          $typeLabel = strtoupper($type) . ' BADGES';
+          $html .= '<div class="badge-type-header my-2 fw-bold">' . $typeLabel . '</div>
+                    <div class="row gx-3 gy-3">';
+  
+          foreach ($typeBadges as $badge) {
+              $earnedClass = $badge['user_has_badge'] ? '' : 'g-grayed-badge-image';
+              // $earnedText = $badge['user_has_badge'] ? $badge['description'] : '(Not yet earned)';
+              $earnedText = htmlspecialchars($badge['description']);
+                if (!$badge['user_has_badge']) {
+                    $earnedText .= '<br><span class="text-fade">(Not yet earned)</span>';
+                }
+  
+              $html .= '<div class="col-6 col-md-4 col-lg-3">
+                          <div class="box h-p100 d-flex flex-column justify-content-center align-items-center">
+                              <div class="no-border d-flex flex-column justify-content-center align-items-center" style="min-height:120px;">
+                                  <img id="badge-img" class="img-fluid w-100 h-p50 ' . $earnedClass . '" src="' . $badge['badgepath'] . '" alt="' . htmlspecialchars($badge['title']) . '">
+                              </div>
+                              <div class="d-flex align-items-center justify-content-center">
+                                  <div class="text-center">
+                                      <h4 class="mb-1">' . htmlspecialchars($badge['title']) . '</h4>
+                                      <h6 class="user-info mt-0 mb-10 text-fade">' . $earnedText . '</h6>';
+  
+              if ($badge['user_has_badge']) {
+                  $html .= '<a href="' . $badge['badgepath'] . '" download="' . htmlspecialchars($badge['title']) . '.png">Download</a>';
+              }
+  
+              $html .= '      </div>
+                              </div>
+                          </div>
+                        </div>';
+          }
+  
+          $html .= '</div>'; 
+      }
+  
+      $html .= '      </div>
+                    </div>
+                  </div>
+                </div> 
+              </div>';
+  
+      return $html;
   }
   
   private function renderCoursesTab()
   {
-      return <<<HTML
-      <div class="tab-pane fade" id="courses-content">
-          <div class="profile-content-inner">
-              Courses content
-          </div>
-      </div>
-      HTML;
+      // return <<<HTML
+      // <div class="" id="courses-content">
+      //     <div class="profile-content-inner">
+      //         Courses content
+      //     </div>
+      // </div>
+      // HTML;
+      return '<div class="p-3"><h4>Your Courses</h4><p>Courses content goes here...</p></div>';
   }
   
   private function renderPersonalInfo()
   {
+      $viewer = $this->getViewer();
+      $edit_mode = $this->_user_profile->editMode();
       $lastenter = date(
           'F j, Y g:i A',
           strtotime($this->user_info[ACL_INFO_LASTENTER])
       );
+      
+    $edit_html = '';
+    if ($edit_mode) {
+        $edit_html = '<a href="' . $this->_url_man->getUrl($this->_varname_action . '=mod_profiledetail') . '" 
+                        class="forma-button forma-button-v1 btn-sm float-end" 
+                        title="'.$this->_lang->def('_MOD').'">
+                        '.$this->_lang->def('_MOD').'
+                    </a>';
+    }
   
       return '
+      
+      <div class="box-header with-border py-2 d-flex align-items-center justify-content-between">
+          <h3>Personal Information</h3>
+          '.$edit_html.'
+      </div>    
+      
       <div class="box-body">
   
           <div class="row mb-2">
@@ -1873,23 +1975,17 @@ class UserProfileViewer
       $community = $this->getCommunityInfo();
   
       return <<<HTML
-      <div class="tab-pane fade show active" id="profile-content">
+      <div class="row g-3">
   
-          <div class="profile-content-inner">
-              <div class="row g-3">
+          <div class="col-lg-6">
+              {$personal}
+              {$contacts}
+              {$other}
+          </div>
   
-                  <div class="col-lg-6">
-                      {$personal}
-                      {$contacts}
-                      {$other}
-                  </div>
-  
-                  <div class="col-lg-6">
-                      {$admin}
-                      {$community}
-                  </div>
-  
-              </div>
+          <div class="col-lg-6">
+              {$admin}
+              {$community}
           </div>
   
       </div>
@@ -3374,11 +3470,11 @@ class UserProfileViewer
     $user_field = $this->loadUserField();
     $user_contacts = $this->loadUserContact();
 
-    $html = '<div class="up_user_info">';
+    $html = '<div class="up_user_info box p-10">';
     // user standard info -----------------------------------------------------------------
     $html .= Form::openForm('mod_policy', $this->_url_man->getUrl($this->_varname_action . '=save_policy'));
 
-    $html .= '<table class="mod_policy_table" summary="' . $this->_lang->def('_USERPROFILE_SUMMARY') . '">'
+    $html .= '<table class="mod_policy_table w-p100" summary="' . $this->_lang->def('_USERPROFILE_SUMMARY') . '">'
       . '<caption class="up_name">' . $this->resolveUsername(false, $this->_id_user) . '</caption>';
 
     $html .= '<thead><tr>'
@@ -3528,6 +3624,7 @@ class UserProfileViewer
     </div>
     ';
 
+        $html .= '<div class="box-body">';
     if (!empty($friend_list) && is_array($friend_list)) {
     
         $html .= '<div class="mb-3">';
@@ -3590,6 +3687,8 @@ class UserProfileViewer
             </a>
         </div>';
     }
+    
+    $html .= '</div>';
 
     // last profile view -----------------------------------------
     $html .= '<div class="box-body mt-2 d-flex align-items-center">';
@@ -3615,7 +3714,6 @@ class UserProfileViewer
     }
     $html .= '</div>';
     
-    $html .= '</div>';
     $html .= '</div>';
 
     return $html;

@@ -129,7 +129,7 @@ class FunctionalrolesAdm extends Model implements Accessible
 
         //validate language for name and description
         $_language = (!empty($filter) && isset($filter['language']) ? $filter['language'] : Lang::get());
-
+        $tenant_query = getTenantQuery($this->_getRolesLangTable(), "fl");
         //mount query
         $query = "SELECT g.idst as id_fncrole, f.id_group, fl.name, fl.description, fgl.name as group_name "
             . " FROM %adm_group as g LEFT JOIN " . $this->_getRolesTable() . " as f ON g.idst = f.id_fncrole "
@@ -137,7 +137,7 @@ class FunctionalrolesAdm extends Model implements Accessible
             . " ON g.idst = fl.id_fncrole AND fl.lang_code = '" . $_language . "' "
             . " LEFT JOIN " . $this->_getGroupsLangTable() . " as fgl "
             . " ON f.id_group = fgl.id_group AND fgl.lang_code = '" . $_language . "'"
-            . " WHERE g.groupid LIKE '/fncroles/%' ";
+            . " WHERE g.groupid LIKE '/fncroles/%' $tenant_query";
 
         if($_filter != '') {
             $query .= $_filter;
@@ -383,13 +383,16 @@ class FunctionalrolesAdm extends Model implements Accessible
 
         //validate language for name and description
         $_language = (!empty($filter) && isset($filter['language']) ? $filter['language'] : Lang::get());
+        $tenant_query = getTenantQuery($this->_getGroupsLangTable(), "fgl");
+        $_filter = ($_filter == '') ? ' WHERE 1 ' : $_filter;
+        $_filter .= $tenant_query;
 
         //mount query
         $query = 'SELECT fg.id_group, fgl.name, fgl.description '
             . ' FROM ' . $this->_getGroupsTable() . ' as fg '
             . ' LEFT JOIN ' . $this->_getGroupsLangTable() . ' as fgl '
             . " ON (fg.id_group = fgl.id_group AND fgl.lang_code = '" . $_language . "') "
-            . ($_filter != '' ? $_filter : '')
+            . $_filter
             . ' ORDER BY ' . $_sort . ' ' . $_dir . ' '
             . ' LIMIT ' . (int) $_startIndex . ', ' . (int) $_results;
         $res = sql_query($query);
@@ -419,13 +422,16 @@ class FunctionalrolesAdm extends Model implements Accessible
 
         //validate language for name and description
         $_language = (!empty($filter) && isset($filter['language']) ? $filter['language'] : Lang::get());
+        $tenant_query = getTenantQuery($this->_getGroupsLangTable(), "fgl");
+        $_filter = ($_filter == '') ? ' WHERE 1 ' : $_filter;
+        $_filter .= $tenant_query;
 
         //mount query
         $query = 'SELECT COUNT(*) '
             . ' FROM ' . $this->_getGroupsTable() . ' as fg '
             . ' LEFT JOIN ' . $this->_getGroupsLangTable() . ' as fgl '
             . " ON (fg.id_group = fgl.id_group AND fgl.lang_code = '" . $_language . "') "
-            . ($_filter != '' ? $_filter : '');
+            . $_filter;
         $res = sql_query($query);
 
         //extract total value database
@@ -554,10 +560,11 @@ class FunctionalrolesAdm extends Model implements Accessible
 
         //initialize output
         $output = ['0' => Lang::t('_NONE', 'fncroles')];
-
+        $tenant_query = getTenantQuery($this->_getGroupsLangTable(), "fgl");
         //extract groups names
         $query = 'SELECT fg.id_group, fgl.name FROM ' . $this->_getGroupsTable() . ' as fg '
             . ' LEFT JOIN ' . $this->_getGroupsLangTable() . ' as fgl ON (fg.id_group = fgl.id_group) '
+            . 'WHERE 1 ' . $tenant_query
             . ' ORDER BY fgl.name';
         $res = sql_query($query);
         if ($res) {
@@ -615,6 +622,9 @@ class FunctionalrolesAdm extends Model implements Accessible
                     . ' (id_fncrole, lang_code, name, description) '
                     . ' VALUES ' . implode(',', $conditions);
                 $res = sql_query($query);
+                if($res){
+                    updateTenantIdAfterInsert($this->_getRolesLangTable(), null);
+                }
                 $output = ($res ? $idst : false);
 
                 Events::trigger('core.role.created', ['idst' => $idst, 'id_group' => $id_group, 'langs' => $langs]);
@@ -659,6 +669,9 @@ class FunctionalrolesAdm extends Model implements Accessible
                     . ' (id_group, lang_code, name, description) '
                     . ' VALUES ' . implode(',', $conditions);
                 $res = sql_query($query);
+                if($res){
+                    updateTenantIdAfterInsert($this->_getGroupsLangTable(), null);
+                }
                 $output = ($res ? $id : false);
 
                 return $output;

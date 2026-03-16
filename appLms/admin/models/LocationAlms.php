@@ -46,9 +46,10 @@ class LocationAlms extends Model
 
     public function getLocationList($startIndex = false, $results = false, $sort = false, $dir = false, $filter = false)
     {
+        $tenant_query = getTenantQuery('%lms_class_location');
         $query = 'SELECT location_id AS id_location, location '
             . ' FROM  %lms_class_location '
-            . ' WHERE 1 ';
+            . ' WHERE 1 ' . $tenant_query;
         if ($filter != '') {
             $query .= " AND location LIKE '%" . $filter . "%'";
         }
@@ -70,9 +71,10 @@ class LocationAlms extends Model
 
     public function getLocationTotal($filter = false)
     {
+        $tenant_query = getTenantQuery('%lms_class_location');
         $query = 'SELECT COUNT(*) '
             . ' FROM %lms_class_location '
-            . ' WHERE 1 ';
+            . ' WHERE 1 ' . $tenant_query;
         if ($filter != '') {
             $query .= " AND location LIKE '%" . $filter . "%'";
         }
@@ -108,14 +110,15 @@ class LocationAlms extends Model
         if (!$res = sql_query($query)) {
             return false;
         }
+        $id_entry = sql_insert_id();
+        updateTenantIdAfterInsert("%lms_class_location", $id_entry, 'location_id');
 
         if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
-            $id_entry = sql_insert_id();
 
             $re = sql_query('
 				INSERT INTO ' . $GLOBALS['prefix_fw'] . "_admin_course
 				( id_entry, type_of_entry, idst_user ) VALUES
-				( '" . $id_entry . "', 'classlocation', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "') ");
+				( '" . $id_entry . "', 'classlocation', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "') ");                
         }
 
         return true;
@@ -123,7 +126,8 @@ class LocationAlms extends Model
 
     public function delLocation($location)
     {
-        $query = "DELETE FROM %lms_class_location WHERE location_id = '" . $location . "' ";
+        $tenant_query = getTenantQuery('%lms_class_location');
+        $query = "DELETE FROM %lms_class_location WHERE location_id = '" . $location . "' $tenant_query ";
         if (!sql_query($query)) {
             return false;
         }
@@ -143,9 +147,10 @@ class LocationAlms extends Model
 
     public function updateLocation($location_id, $location_new)
     {
+        $tenant_query = getTenantQuery('%lms_classroom');
         $query = ' update %lms_class_location ';
         $query .= " set location = '" . $location_new . "' ";
-        $query .= ' WHERE location_id = ' . (int) $location_id . ' ';
+        $query .= ' WHERE location_id = ' . (int) $location_id . ' ' . $tenant_query;
 
         if (!sql_query($query)) {
             return false;
@@ -156,10 +161,11 @@ class LocationAlms extends Model
 
     public function getClassroomList($id_location, $startIndex, $results, $sort = false, $dir = false, $filter = false)
     {
+        $tenant_query = getTenantQuery('%lms_classroom', 'lc');
         $query = 'SELECT lc.name, lc.idClassroom as id_classroom ';
         $query .= ' FROM %lms_classroom lc JOIN %lms_class_location lcl ';
         $query .= ' ON lc.location_id = lcl.location_id ';
-        $query .= ' AND lc.location_id = ' . (int) $id_location . '';
+        $query .= ' AND lc.location_id = ' . (int) $id_location . '' . $tenant_query;
         if ($sort && $dir) {
             $query .= " ORDER BY $sort $dir ";
         } else {
@@ -221,7 +227,8 @@ class LocationAlms extends Model
 
     public function delClassroom($classroom_id)
     {
-        $query = "DELETE FROM %lms_classroom WHERE idClassroom = '" . $classroom_id . "' ";
+        $tenant_query = getTenantQuery('%lms_classroom');
+        $query = "DELETE FROM %lms_classroom WHERE idClassroom = '" . $classroom_id . "' $tenant_query ";
         if (!sql_query($query)) {
             return false;
         }
@@ -247,6 +254,7 @@ class LocationAlms extends Model
 
     public function UpdateClassroomMod($name, $description, $id_location, $room, $street, $city, $state, $zip_code, $phone, $fax, $capacity, $disposition, $instrument, $available_instrument, $note, $responsable, $idClassroom)
     {
+        $tenant_query = getTenantQuery('%lms_classroom');
         $query_update = "
 		UPDATE %lms_classroom
 		SET	name = '" . $name . "' ,
@@ -265,7 +273,7 @@ class LocationAlms extends Model
 			available_instrument = '" . $available_instrument . "' ,
 			note = '" . $note . "' ,
 			responsable = '" . $responsable . "'
-			WHERE idClassroom = " . $idClassroom . '';
+			WHERE idClassroom = " . $idClassroom . '' . $tenant_query;
 
         if (!sql_query($query_update)) {
             return false;
@@ -299,6 +307,7 @@ class LocationAlms extends Model
         if (!sql_query($query_insert)) {
             return false;
         }
+        updateTenantIdAfterInsert("%lms_classroom", null, "idClassroom");
         Util::jump_to('index.php?r=alms/location/show_classroom&amp;id_location=' . $id_location . '');
     }
 

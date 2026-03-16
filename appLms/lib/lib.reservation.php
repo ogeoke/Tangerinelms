@@ -180,11 +180,13 @@ class Man_Reservation
     public function getCategory($id_course = false)
     {
         $lang = FormaLanguage::createInstance('reservation');
-
+        $tenant_query = getTenantQuery($this->getTableCategory());
         $query = 'SELECT idCategory, name' .
                 ' FROM ' . $this->getTableCategory() . '';
         if ($id_course) {
-            $query .= " WHERE idCourse = '" . $id_course . "'";
+            $query .= " WHERE idCourse = '" . $id_course . "'" . $tenant_query;
+        }else {
+            $query .= " WHERE 1 " . $tenant_query;
         }
 
         $result = sql_query($query);
@@ -221,9 +223,9 @@ class Man_Reservation
     public function getLaboratories()
     {
         $lang = FormaLanguage::createInstance('reservation');
-
+        $tenant_query = getTenantQuery($this->getTableClassroom());
         $query = 'SELECT idClassroom, name' .
-                ' FROM ' . $this->getTableClassroom() . '';
+                ' FROM ' . $this->getTableClassroom() . ' WHERE 1 ' . $tenant_query;
 
         $result = sql_query($query);
         $num_rows = sql_num_rows($result);
@@ -693,8 +695,11 @@ class Man_Reservation
         $query = 'INSERT INTO ' . $this->getTableEvents() . '' .
                 ' (idCourse, idLaboratory, idCategory, title, description, date, maxUser, deadLine, fromTime, toTime)' .
                 " VALUES ('" . $id_course . "', '" . $id_laboratory . "', '" . $id_category . "', '" . $title . "', '" . $description . "', '" . $date . "', '" . $max_user . "', '" . $deadline . "', '" . $from_time . "', '" . $to_time . "')";
-
-        return $result = sql_query($query);
+        $result = sql_query($query);
+        if($result){
+            updateTenantIdAfterInsert($this->getTableEvents(), null, 'idEvent');    
+        }
+        return $result;
     }
 
     /**
@@ -774,13 +779,14 @@ class Man_Reservation
     public function viewEvents($id_course = false, $order_by = false)
     {
         $lang = FormaLanguage::createInstance('reservation');
+        $tenant_query = getTenantQuery($this->getTableEvents(), 'e');
 
         if ($id_course) {
             $query = 'SELECT e.idEvent, e.idCourse, e.idLaboratory, e.idCategory, e.title, e.description, e.date, e.maxUser, e.deadLine, e.fromTime, e.toTime, c.name, l.name' .
                     ' FROM ' . $this->getTableEvents() . ' as e LEFT JOIN ' . $this->getTableCategory() . ' as c  ON ( e.idCategory = c.idCategory ) ' .
                     ' LEFT JOIN ' . $this->getTableClassroom() . ' as l ON l.idClassroom = e.idLaboratory' .
                     " WHERE e.idCourse = '" . $id_course . "'" .
-                    " AND e.deadLine >= '" . date('Y-m-d') . "'";
+                    " AND e.deadLine >= '" . date('Y-m-d') . "'" . $tenant_query;
             if ($order_by) {
                 $query .= 'ORDER BY ' . $order_by;
             } else {
@@ -791,6 +797,7 @@ class Man_Reservation
                     ' FROM ' . $this->getTableEvents() . ' as e LEFT JOIN ' . $this->getTableCategory() . ' as c  ON ( e.idCategory = c.idCategory ) ' .
                     ' LEFT JOIN ' . $this->getTableClassroom() . ' as l ON l.idClassroom = e.idLaboratory' .
                     ' WHERE 1 ' .
+                    $tenant_query .
                     ' ORDER BY e.date DESC, e.deadLine DESC, e.title';
         }
 
@@ -846,12 +853,12 @@ class Man_Reservation
     public function viewEventsForSubscribedTab($id_course = false, $order_by = false)
     {
         $lang = FormaLanguage::createInstance('reservation');
-
+        $tenant_query = getTenantQuery($this->getTableEvents(), 'e');
         if ($id_course) {
             $query = 'SELECT e.idEvent, e.idCourse, e.idLaboratory, e.idCategory, e.title, e.description, e.date, e.maxUser, e.deadLine, e.fromTime, e.toTime, c.name, l.name' .
                     ' FROM ' . $this->getTableEvents() . ' as e LEFT JOIN ' . $this->getTableCategory() . ' as c ON ( e.idCategory = c.idCategory ) ' .
                     ' LEFT JOIN ' . $this->getTableClassroom() . ' as l ON l.idClassroom = e.idLaboratory' .
-                    " WHERE e.idCourse = '" . $id_course . "'";
+                    " WHERE e.idCourse = '" . $id_course . "'" . $tenant_query;
             if ($order_by) {
                 $query .= 'ORDER BY ' . $order_by;
             } else {
@@ -861,7 +868,7 @@ class Man_Reservation
             $query = 'SELECT e.idEvent, e.idCourse, e.idLaboratory, e.idCategory, e.title, e.description, e.date, e.maxUser, e.deadLine, e.fromTime, e.toTime, c.name, l.name' .
                     ' FROM ' . $this->getTableEvents() . ' as e LEFT JOIN ' . $this->getTableCategory() . ' as c ON ( e.idCategory = c.idCategory ) ' .
                     ' LEFT JOIN ' . $this->getTableClassroom() . ' as l ON l.idClassroom = e.idLaboratory' .
-                    ' WHERE 1 ' .
+                    ' WHERE 1 ' . $tenant_query .
                     ' ORDER BY c.name, e.date DESC, e.deadLine DESC';
         }
 
@@ -917,7 +924,7 @@ class Man_Reservation
     public function viewPastEvents($id_course = false, $id_user, $order_by = false)
     {
         $lang = FormaLanguage::createInstance('reservation');
-
+        $tenant_query = getTenantQuery($this->getTableEvents(), 'e');
         if ($id_course) {
             $query = 'SELECT e.idEvent, e.idCourse, e.idLaboratory, e.idCategory, e.title, e.description, e.date, e.maxUser, e.deadLine, e.fromTime, e.toTime, c.name' .
                     ' FROM ' . $this->getTableEvents() . ' as e LEFT JOIN  ' . $this->getTableCategory() . ' as c ON e.idCategory = c.idCategory' .
@@ -926,7 +933,7 @@ class Man_Reservation
                     " WHERE e.idCourse = '" . $id_course . "'" .
                     " AND e.date < '" . date('Y-m-d') . "'" .
                     ' AND s.idEvent = e.idEvent' .
-                    " AND s.idstUser = '" . $id_user . "' ";
+                    " AND s.idstUser = '" . $id_user . "' " . $tenant_query;
             if ($order_by) {
                 $query .= 'ORDER BY ' . $order_by;
             } else {
@@ -939,7 +946,7 @@ class Man_Reservation
                     ' LEFT JOIN ' . $this->getTableClassroom() . ' as l ON l.idClassroom = e.idLaboratory' .
                     " WHERE e.date < '" . date('Y-m-d') . "'" .
                     ' s.idEvent = e.idEvent' .
-                    " AND s.idstUser = '" . $id_user . "' " .
+                    " AND s.idstUser = '" . $id_user . "' " . $tenant_query .
                     ' ORDER BY c.name, e.date, e.deadLine';
         }
 
@@ -1156,15 +1163,16 @@ class Man_Reservation
     public function viewCategory($id_course = false)
     {
         $lang = FormaLanguage::createInstance('reservation');
-
+        $tenant_query = getTenantQuery($this->getTableCategory());
         $query = 'SELECT idCategory, name, idCourse, maxSubscription' .
                 ' FROM ' . $this->getTableCategory() . '';
 
         if ($id_course) {
-            $query .= " WHERE idCourse = '" . $id_course . "'" .
-                        " OR idCourse = '0'";
+            $query .= " WHERE (idCourse = '" . $id_course . "'" .
+                        " OR idCourse = '0')" . $tenant_query;
+        }else {
+            $query .= " WHERE 1 " . $tenant_query;
         }
-
         $result = sql_query($query);
         $num_rows = sql_num_rows($result);
 
@@ -1217,8 +1225,11 @@ class Man_Reservation
                     ' (name, maxSubscription)' .
                     " VALUES ('" . $name . "', '" . $max_subscription . "')";
         }
-
-        return $result = sql_query($query);
+        $result = sql_query($query);
+        if($result){
+            updateTenantIdAfterInsert($this->getTableCategory(), null, 'idCategory');   
+        } 
+        return $result;
     }
 
     /**

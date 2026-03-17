@@ -9,7 +9,7 @@
         <?php echo isset($action) && $action == 'edit' ? '<input type="hidden" name="pollid" id="pollid" value="' . $polldata['id'] . '"/>' : ''; ?>
         <div class="form-group row">
             <label for="question" class="col-sm-2 col-form-label">Question</label>
-            <div class="col-sm-8 col-md-6 col-lg-5">
+            <div class="col-12">
                 <input type="text" name="question" class="form-control" id="question"
                        placeholder="What would you like to ask? "
                        value="<?php echo isset($polldata['question']) ? $polldata['question'] : ''; ?>" required>
@@ -17,20 +17,20 @@
         </div>
         <div class="form-group row">
             <label for="startdate" class="col-sm-2 col-form-label">Start Date</label>
-            <div class="col-sm-8 col-md-6 col-lg-5">
+            <div class="col-12">
                 <input type="datetime-local" class="form-control" id="startdate" name="startdate"
                        value="<?php echo isset($polldata['startdate']) ? $polldata['startdate'] : ''; ?>" required>
             </div>
         </div>
         <div class="form-group row">
             <label for="enddate" class="col-sm-2 col-form-label">End Date</label>
-            <div class="col-sm-8 col-md-6 col-lg-5">
+            <div class="col-12">
                 <input type="datetime-local" class="form-control" id="enddate" name="enddate"
                        value="<?php echo isset($polldata['enddate']) ? $polldata['enddate'] : ''; ?>" required>
             </div>
         </div>
         <div class="form-group row">
-            <div class="col-sm-10 col-md-8 col-lg-7">
+            <div class="col-12">
                 <div class="accordion" id="optionsAccordion">
                     <div class="accordion-item">
                         <h2 class="accordion-header mt-0" id="headingOptions">
@@ -84,7 +84,7 @@
 
         <div class="form-group row" style="margin-top: 10px;">
             <label for="status" class="col-sm-2 col-form-label">Status</label>
-            <div class="col-sm-8 col-md-6 col-lg-5">
+            <div class="col-12">
                 <select id="status" name="status" class="form-control form-select">
                     <option value="0" <?php echo isset($polldata['status']) && $polldata['status'] == 0 ? ' selected ' : ''; ?>>
                         Pending

@@ -84,7 +84,7 @@
       if ($permissions['view_user']) {
         $this->widget('dialog', [
           'id' => 'status_user_dialog',
-          'width' => '700px',
+          'width' => '900px',
           'dynamicContent' => true,
           'ajaxUrl' => 'this.href',
           'dynamicAjaxUrl' => true,

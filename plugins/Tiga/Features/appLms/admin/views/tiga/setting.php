@@ -111,7 +111,7 @@
             <!-- /.box-header -->
             <div class="box-body">
                 <!-- Nav tabs -->
-                <ul class="nav nav-tabs">
+                <ul class="nav nav-pills">
                     <li class="<?php echo $active_tab == 'points' ? 'active' : '' ?>">
                         <a data-toggle="tab" href="#tab_g_points" class="nav-link">
                             Points

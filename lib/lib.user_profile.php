@@ -1823,7 +1823,7 @@ class UserProfileViewer
           '.$edit_html.'
       </div>    
       
-      <div class="box-body">
+      <div class="box-body pb-0">
   
           <div class="row mb-2">
               <div class="col-5 text-muted">First Name</div>
@@ -2048,7 +2048,7 @@ class UserProfileViewer
       $organization_grade = HelperTool::getItemDesc($organization_grade, 'orggrade');
   
       $html = '
-      <div class="box-body">
+      <div class="box-body pt-0">
           <div class="row mb-2">
               <div class="col-5 text-muted">Department</div>
               <div class="col-7">'.$department.'</div>

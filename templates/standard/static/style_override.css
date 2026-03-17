@@ -967,10 +967,10 @@ input:checked + .slider::before {
     display:flex;
     gap:6px;
     justify-content:center;
-    margin-top:6px;
+    margin-top:0px;
     padding:0; 
-    top: -10px;
-    right: -65px;
+    top: 0px;
+    right: -80px;
 }
 
 .profile-avatar-wrapper .list_user_actions li{

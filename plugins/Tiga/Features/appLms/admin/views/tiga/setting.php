@@ -102,7 +102,7 @@
 </style>
 
 <?php
-    echo getContentHeader('Gamification',
+    echo getContentHeader('Gamification Configuration',
     [
       ['label' => 'Gamification Configuration'],
     ]);

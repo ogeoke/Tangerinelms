@@ -30,6 +30,7 @@ final class Version20260306000001 extends AbstractMigration
             $this->addSql("ALTER TABLE  core_privacypolicy ADD tenant_id INT NULL");
             $this->addSql("ALTER TABLE  core_fncrole_lang ADD tenant_id INT NULL");
             $this->addSql("ALTER TABLE  core_fncrole_group_lang ADD tenant_id INT NULL");
+            $this->addSql("ALTER TABLE  core_auditlogs ADD tenant_id INT NULL");
         } else {
             $this->addSql("ALTER TABLE learning_reservation_events ADD COLUMN tenant_id INT UNSIGNED NULL");
             $this->addSql("ALTER TABLE learning_reservation_category ADD COLUMN tenant_id INT UNSIGNED NULL");
@@ -40,6 +41,7 @@ final class Version20260306000001 extends AbstractMigration
             $this->addSql("ALTER TABLE  core_privacypolicy ADD COLUMN tenant_id INT UNSIGNED NULL");
             $this->addSql("ALTER TABLE  core_fncrole_lang ADD COLUMN tenant_id INT UNSIGNED NULL");
             $this->addSql("ALTER TABLE  core_fncrole_group_lang ADD COLUMN tenant_id INT UNSIGNED NULL");
+            $this->addSql("ALTER TABLE  core_auditlogs ADD COLUMN tenant_id INT UNSIGNED NULL");
         }
     }
 

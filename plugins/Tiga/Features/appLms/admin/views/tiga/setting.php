@@ -101,9 +101,12 @@
 
 </style>
 
-<div class="content-header">
-    <h2>Gamification Configuration</h2>
-</div>
+<?php
+    echo getContentHeader('Gamification',
+    [
+      ['label' => 'Gamification Configuration'],
+    ]);
+?>
 <div class="row">
 
     <div class="col-12">

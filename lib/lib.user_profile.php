@@ -1486,6 +1486,8 @@ class UserProfileViewer
    */
   public function getUserInfo()
   {
+    Util::get_css(FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css?v=' . time(), true, true);
+
     $viewer = $this->getViewer();
     $this->loadUserData($viewer);
     
@@ -1500,7 +1502,10 @@ class UserProfileViewer
       $header = $this->renderProfileHeader($username);
       $stats = $this->renderStats();
       $tabs = $this->renderTabs();
-      $contentHeader = getContentHeader('User Profile');
+      $contentHeader = getContentHeader('User Profile',
+      [
+        ['label' => 'User Profile'],
+      ]);;
   
       return <<<HTML
         {$contentHeader}
@@ -2894,7 +2899,13 @@ class UserProfileViewer
 
     $preference = new UserPreferences($this->_user_profile->getIdUser());
 
-    $html = '<div class="up_user_info">'
+    $getContentHeader= getContentHeader('Edit Profile', [
+      ['label' => 'User Profile', 'url' => 'index.php?r=lms/profile/show'],
+      ['label' => 'Edit Profile'],
+    ]);
+
+    $html = $getContentHeader . '<div class="box">
+    <div class="up_user_info box-body">'
       . '<div class="up_name">' . $this->resolveUsername(false, $this->_user_profile->getIdUser()) . '</div>';
     // user standard info -----------------------------------------------------------------
     $html .= Form::openForm('mod_up', $this->_url_man->getUrl($this->_varname_action . '=saveinfo'), false, false, 'multipart/form-data');
@@ -3022,6 +3033,11 @@ class UserProfileViewer
 
     $this->loadUserData($this->_user_profile->getIdUser());
 
+    $getContentHeader = getContentHeader('Edit Personal Information', [
+      ['label' => 'User Profile', 'url' => 'index.php?r=lms/profile/show'],
+      ['label' => 'Edit Personal Information'],
+    ]);
+
     $dateofbirth        =   isset($this->user_profiledetail['date_of_birth']) ? \Format::date($this->user_profiledetail['date_of_birth'], 'date') : '';
     $marital_status     =   $this->user_profiledetail['marital_status'] ?? '';
     $department         =   $this->user_profiledetail['department'] ?? '';
@@ -3033,7 +3049,8 @@ class UserProfileViewer
     $organization_grade =   $this->user_profiledetail['organization_grade'] ?? '';
     $years_in_org       =   $this->user_profiledetail['years_in_org'] ?? '';
 
-    $html = '<div class="up_user_info">'
+    $html = $getContentHeader . '<div class="box">
+    <div class="up_user_info box-body">'
       . '<div class="up_name">' . $this->resolveUsername(false, $this->_user_profile->getIdUser()) . '</div>';
     // user standard info -----------------------------------------------------------------
     $html .= Form::openForm('profiledetform', $this->_url_man->getUrl($this->_varname_action . '=save_profiledetail'), false, false, 'multipart/form-data', 'style="padding:20px;"');
@@ -3234,7 +3251,14 @@ class UserProfileViewer
     require_once _base_ . '/lib/lib.form.php';
     require_once _base_ . '/lib/lib.password.php';
 
-    $html = '<div class="up_user_info">'
+    echo getContentHeader('Change Password',
+    [
+      ['label' => 'User Profile', 'url' => 'index.php?r=lms/profile/show'],
+      ['label' => 'Change Password'],
+    ]);
+
+    $html = '<div class="up_user_info box">'
+        . '<div class="box-body">'
       . '<div class="up_name mb-5">' . $this->resolveUsername(false, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) . '</div>';
     // user standard info -----------------------------------------------------------------
     $html .= Form::openForm('mod_pwd', $this->_url_man->getUrl($this->_varname_action . '=savepwd'));
@@ -3453,7 +3477,15 @@ class UserProfileViewer
     $user_field = $this->loadUserField();
     $user_contacts = $this->loadUserContact();
 
-    $html = '<div class="up_user_info box p-10">';
+    echo getContentHeader('Fields Visibility',
+    [
+      ['label' => 'User Profile', 'url' => 'index.php?r=lms/profile/show'],
+      ['label' => 'Fields Visibility'],
+    ]);
+
+    $html = '<div class="up_user_info box p-10">
+    <div class="box-body">
+    ';
     // user standard info -----------------------------------------------------------------
     $html .= Form::openForm('mod_policy', $this->_url_man->getUrl($this->_varname_action . '=save_policy'));
 
@@ -3557,6 +3589,7 @@ class UserProfileViewer
       . Form::closeButtonSpace();
 
     $html .= Form::closeForm()
+      
       . '</div>';
 
     return $html;

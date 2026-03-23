@@ -1504,15 +1504,11 @@ class UserProfileViewer
   
       return <<<HTML
         {$contentHeader}
-      <div class="box shadow-xl">
-  
-          {$header}
-  
-          <!--{$stats}-->
-  
-          {$tabs}
-  
-      </div>
+        <div class="box shadow-xl">
+        {$header}
+        <!--{$stats}-->
+        {$tabs}
+        </div>
       HTML;
   }
   
@@ -1522,18 +1518,15 @@ class UserProfileViewer
       $actions = $this->renderProfileActions();
   
       return <<<HTML
-      <div class="box-header profile-header-section">
-  
-          <div class="profile-avatar-container">
-              {$avatar}
-          </div>
-  
-          <div class="profile-name-section">
-              <h2 class="profile-name">{$username}</h2>
-              {$actions}
-          </div>
-  
-      </div>
+        <div class="box-header profile-header-section">
+            <div class="profile-avatar-container">
+                {$avatar}
+            </div>
+            <div class="profile-name-section">
+                <h2 class="profile-name">{$username}</h2>
+                {$actions}
+            </div>
+        </div>
       HTML;
   }
   
@@ -1607,29 +1600,24 @@ class UserProfileViewer
       $certificates = 5;
   
       return <<<HTML
-      <div class="profile-stats-section">
-  
-          <div class="stat-card">
-              <div class="stat-number">{$total_courses}</div>
-              <div class="stat-label">Total Courses</div>
-          </div>
-  
-          <div class="stat-card">
-              <div class="stat-number">{$in_progress}</div>
-              <div class="stat-label">In Progress Courses</div>
-          </div>
-  
-          <div class="stat-card">
-              <div class="stat-number">{$not_started}</div>
-              <div class="stat-label">Not Started Courses</div>
-          </div>
-  
-          <div class="stat-card">
-              <div class="stat-number">{$certificates}</div>
-              <div class="stat-label">Certificates Received</div>
-          </div>
-  
-      </div>
+        <div class="profile-stats-section">
+            <div class="stat-card">
+                <div class="stat-number">{$total_courses}</div>
+                <div class="stat-label">Total Courses</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{$in_progress}</div>
+                <div class="stat-label">In Progress Courses</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{$not_started}</div>
+                <div class="stat-label">Not Started Courses</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{$certificates}</div>
+                <div class="stat-label">Certificates Received</div>
+            </div>
+        </div>
       HTML;
   }
   
@@ -1640,15 +1628,19 @@ class UserProfileViewer
             'label' => 'User Profile',
             'content' => $this->renderProfileTab()
         ],
-        'badges' => [
-            'label' => 'Badges',
-            'content' => $this->renderBadgesTab()
-        ],
         // 'courses' => [
         //     'label' => 'Courses',
         //     'content' => $this->renderCoursesTab()
         // ]
     ];
+
+      $pg = new PluginManager('Tiga');
+      if ($pg::is_plugin_active("Tiga")) {
+          $tabs['badges'] = [
+              'label' => 'Badges',
+              'content' => $this->renderBadgesTab()
+          ];
+      }
   
     $isFirst = true;
     $nav = '';
@@ -1687,15 +1679,12 @@ class UserProfileViewer
   
       return <<<HTML
         <div class="box-body">
-        
             <ul class="nav nav-pills mb-3" role="tablist">
                 {$nav}
             </ul>
-    
             <div class="tab-content">
                 {$tabContents}
             </div>
-    
         </div>
       HTML;
   }
@@ -1975,20 +1964,17 @@ class UserProfileViewer
       $community = $this->getCommunityInfo();
   
       return <<<HTML
-      <div class="row g-3">
-  
-          <div class="col-lg-6">
-              {$personal}
-              {$contacts}
-              {$other}
-          </div>
-  
-          <div class="col-lg-6">
-              {$admin}
-              {$community}
-          </div>
-  
-      </div>
+        <div class="row g-3">
+            <div class="col-lg-6">
+                {$personal}
+                {$contacts}
+                {$other}
+            </div>
+            <div class="col-lg-6">
+                {$admin}
+                {$community}
+            </div>
+        </div>
       HTML;
   }
   
@@ -1998,18 +1984,15 @@ class UserProfileViewer
       $quota = $this->renderQuota();
   
       return <<<HTML
-      <div>
-  
-          <div class="box-header fw-semibold">
-              Handled by:
-          </div>
-  
-          <div class="box-body">
-              {$handled}
-              {$quota}
-          </div>
-  
-      </div>
+        <div>
+            <div class="box-header fw-semibold">
+            Handled by:
+            </div>
+            <div class="box-body">
+            {$handled}
+            {$quota}
+            </div>
+        </div>
       HTML;
   }
 

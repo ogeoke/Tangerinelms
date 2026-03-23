@@ -947,7 +947,7 @@ input:checked + .slider::before {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 0.5px solid var(--color-secondary);
+    border: 0.5px solid #ccc;
 }
 
 .profile-avatar-wrapper img,
@@ -975,4 +975,9 @@ input:checked + .slider::before {
 
 .profile-avatar-wrapper .list_user_actions li{
     list-style:none;
+}
+
+#usertable_profiledialog_dialog_message .page-title,
+#user_status_viewport .page-title{
+  display:none;
 }

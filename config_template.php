@@ -33,6 +33,12 @@ $cfg['db_charset'] = 'utf8';
 $cfg['marketplace_endpoint'] = "";
 $cfg['marketplace_siteID'] = "";
 $cfg['marketplace_siteKey'] = "";
+
+//Email config
+$cfg['mail_driver'] = 'smtp'; // smtp | api | mail
+$cfg['mail_api_url'] = 'https://email-sender-api.1gov.ng/send/withAttachment';
+$cfg['mail_api_sender'] = '1govng';
+
 /*
  * Tables prefix
  * -------------------------------------------------------------------------

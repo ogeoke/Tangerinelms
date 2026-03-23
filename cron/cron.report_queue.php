@@ -211,10 +211,17 @@ function notifyReportCreator($reportId) {
         $file_path = $row['file_path'];
         $filterData = unserialize($row['filter_data']);
         $recipients = [$creatorEmail];
-
-        if (!empty($filterData['recipient_email'])) {
-            $recipients[] = $filterData['recipient_email'];
+        if (!empty($filterData['recipient_emails'])) {
+            $emails = explode(',', $filterData['recipient_emails']);
+            $emails = array_map('trim', $emails);
+            foreach ($emails as $email) {
+                $email = strtolower($email);
+                if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                    $recipients[] = $email;
+                }
+            }
         }
+        $recipients = array_unique($recipients);
 
         $filePaths = unserialize($file_path);
         $attachment = [];
@@ -237,5 +244,3 @@ function notifyReportCreator($reportId) {
         $mailer->SendMail($recipients, $subject, $emailBody, null, $attachment, $params);
     }
 }
-
-

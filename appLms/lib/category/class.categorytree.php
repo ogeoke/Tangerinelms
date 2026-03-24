@@ -178,6 +178,7 @@ class CategoryTree extends TreeDb_CatDb
         . $this->_getOtherValues()
         . ')';
         $id = $this->_executeInsert($query) or $this->_printSQLError('_addFolder: ' . $query);
+        updateTenantIdAfterInsert($this->table, null, 'idCategory');    
 
         return $id;
     }
@@ -314,7 +315,7 @@ class CategoryTree extends TreeDb_CatDb
              unset($fieldlistArr2[$i_index]);
              $fieldlistArr2 = array_values($fieldlistArr2);
          }
-
+        $tenant_query = getTenantQuery($this->table, $this->table);
         $params = [
             'distinct' => $this->_getDISTINCT(),
             'fieldlist' => $this->_listFields($this->table),
@@ -324,7 +325,8 @@ class CategoryTree extends TreeDb_CatDb
             'table_filter' => $this->_getFilter($this->table),
             'orderby' => $this->_getOrderBy($this->table),
             'fieldlistArr' => $fieldlistArr,
-            'fieldlistArr2' => $fieldlistArr2
+            'fieldlistArr2' => $fieldlistArr2,
+            'tenantClause' => $tenant_query,
         ];
         $query = getQuery('CategoryTree', 'getJoinedChildrensById',$params);
 
@@ -494,6 +496,7 @@ class CategoryTree extends TreeDb_CatDb
     public function categoryNameExists($path, $idParent, $idCategory)
     {
         $exclude = '';
+        $tenant_query = getTenantQuery($this->table);
         if($idCategory){
            $parent_id = $this->getCategoryIdParent($idCategory);
            if ($parent_id === false || $parent_id === null) {
@@ -502,7 +505,7 @@ class CategoryTree extends TreeDb_CatDb
             $idParent = $parent_id;
             $exclude = " AND idCategory <> " . (int)$idCategory;
         }
-        $where_clause = "path like '%/" . sanitizeData($path) . "' AND idParent = " . (int)$idParent . $exclude;
+        $where_clause = "path like '%/" . sanitizeData($path) . "' AND idParent = " . (int)$idParent . $exclude . $tenant_query;
         return sql_value_exists($this->table, $where_clause);
     }
 

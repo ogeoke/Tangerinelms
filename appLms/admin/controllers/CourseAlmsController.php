@@ -46,7 +46,7 @@ class CourseAlmsController extends AlmsController
         $this->base_link_competence = 'adm/competences';
 
         $this->lo_types_cache = false;
-
+        $isAdmin = isAdmin();
         $this->permissions = [
             'view' => checkPerm('view', true, 'course', 'lms'),
             'add' => checkPerm('add', true, 'course', 'lms'),
@@ -54,9 +54,9 @@ class CourseAlmsController extends AlmsController
             'del' => checkPerm('del', true, 'course', 'lms'),
             'moderate' => checkPerm('moderate', true, 'course', 'lms'),
             'subscribe' => checkPerm('subscribe', true, 'course', 'lms'),
-            'add_category' => checkPerm('add', true, 'coursecategory', 'lms'),
-            'mod_category' => checkPerm('mod', true, 'coursecategory', 'lms'),
-            'del_category' => checkPerm('del', true, 'coursecategory', 'lms'),
+            'add_category' =>  $isAdmin || checkPerm('add', true, 'coursecategory', 'lms'),
+            'mod_category' =>  $isAdmin || checkPerm('mod', true, 'coursecategory', 'lms'),
+            'del_category' => $isAdmin || checkPerm('del', true, 'coursecategory', 'lms'),
             'view_cert' => checkPerm('view', true, 'certificate', 'lms'),
             'mod_cert' => checkPerm('mod', true, 'certificate', 'lms'),
         ];
@@ -172,7 +172,7 @@ class CourseAlmsController extends AlmsController
         $params['filter'] = $filter;
         $params['root_name'] = Lang::t('_CATEGORY', 'admin_course_managment');
         $params['permissions'] = $this->permissions;
-
+        
         $params['base_link_course'] = $this->base_link_course;
         $params['base_link_classroom'] = $this->base_link_classroom;
         $params['base_link_edition'] = $this->base_link_edition;

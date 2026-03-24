@@ -432,13 +432,6 @@ if (!function_exists('getCurrentTenantId')) {
                 $session->set('tenant', $tenantData);
             }
 
-            if (!$session) {
-                logError([
-                    'message' => 'Persisting tenant via cookie because session is missing',
-                    'tenant' => $tenantData
-                ]);
-            }
-
             setcookie(
                 'tenant_data',
                 json_encode($tenantData),

@@ -24,14 +24,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
     function viewEvent()
     {
-        checkPerm('view');
+        checkPerm('view', false, false, 'lms');
 
         require_once _base_ . '/lib/lib.navbar.php';
         require_once _base_ . '/lib/lib.table.php';
 
         $lang = FormaLanguage::createInstance('reservation');
 
-        $mod_perm = checkPerm('mod', true);
+        $mod_perm = checkPerm('mod', true, false, 'lms');
 
         $out = $GLOBALS['page'];
         $out->setWorkingZone('content');
@@ -139,7 +139,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
     function addEvent()
     {
-        checkPerm('view');
+        checkPerm('view', false, false, 'lms');
 
         require_once _base_ . '/lib/lib.form.php';
         require_once _lms_ . '/lib/lib.course.php';
@@ -248,7 +248,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
     function modEvent()
     {
-        checkPerm('view');
+        checkPerm('view', false, false, 'lms');
 
         require_once _base_ . '/lib/lib.form.php';
 
@@ -364,7 +364,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
     function delEvent()
     {
-        checkPerm('view');
+        checkPerm('view', false, false, 'lms');
 
         require_once _base_ . '/lib/lib.form.php';
 
@@ -405,14 +405,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
     function viewCategoy()
     {
-        checkPerm('view');
+        checkPerm('view', false, false, 'lms');
 
         require_once _base_ . '/lib/lib.form.php';
         require_once _base_ . '/lib/lib.table.php';
 
         $lang = FormaLanguage::createInstance('reservation');
 
-        $mod_perm = checkPerm('mod', true);
+        $mod_perm = checkPerm('mod', true, false, 'lms');
 
         $out = $GLOBALS['page'];
         $out->setWorkingZone('content');
@@ -495,7 +495,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
     function addCategoy()
     {
-        checkPerm('view');
+        checkPerm('view', false, false, 'lms');
 
         require_once _base_ . '/lib/lib.form.php';
 
@@ -562,7 +562,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
     function modCategoy()
     {
-        checkPerm('view');
+        checkPerm('view', false, false, 'lms');
 
         require_once _base_ . '/lib/lib.form.php';
 
@@ -629,7 +629,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
     function delCategoy()
     {
-        checkPerm('view');
+        checkPerm('view', false, false, 'lms');
 
         require_once _base_ . '/lib/lib.form.php';
 
@@ -670,14 +670,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
     function viewRegistration()
     {
-        checkPerm('view');
+        checkPerm('view', false, false, 'lms');
 
         require_once _base_ . '/lib/lib.navbar.php';
         require_once _base_ . '/lib/lib.table.php';
 
         $lang = FormaLanguage::createInstance('reservation');
 
-        $mod_perm = checkPerm('mod', true);
+        $mod_perm = checkPerm('mod', true, false, 'lms');
 
         $out = $GLOBALS['page'];
         $out->setWorkingZone('content');
@@ -775,7 +775,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
     function viewUserEvent()
     {
-        checkPerm('view');
+        checkPerm('view', false, false, 'lms');
 
         require_once _base_ . '/lib/lib.navbar.php';
         require_once _base_ . '/lib/lib.table.php';
@@ -784,7 +784,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $id_event = importVar('id_event', true, 0);
 
-        $mod_perm = checkPerm('mod', true);
+        $mod_perm = checkPerm('mod', true, false, 'lms');
 
         $out = $GLOBALS['page'];
         $out->setWorkingZone('content');
@@ -931,7 +931,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
     function addRegistration()
     {
-        checkperm('mod');
+        checkperm('mod', false, false, 'lms');
 
         require_once _lms_ . '/lib/lib.course.php';
         require_once _base_ . '/lib/lib.form.php';
@@ -975,7 +975,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
     function sendRegistration()
     {
-        checkPerm('view');
+        checkPerm('view', false, false, 'lms');
 
         require_once _base_ . '/lib/lib.userselector.php';
 
@@ -1031,7 +1031,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
     function delRegistration()
     {
-        checkPerm('view');
+        checkPerm('view', false, false, 'lms');
 
         require_once _base_ . '/lib/lib.form.php';
 
@@ -1073,7 +1073,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
 function setRoomViewPerm()
 {
-    checkPerm('view');
+    checkPerm('view', false, false, 'lms');
 
     $id_event = importVar('id_event', true, 0);
 

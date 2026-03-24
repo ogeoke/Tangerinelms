@@ -139,10 +139,11 @@ class CompetencesAdm extends Model implements Accessible
     public function getCategories($id_parent, $language = false)
     {
         $lang_code = ($language == false ? Lang::get() : $language);
+        $tenant_query = getTenantQuery($this->_getCategoriesTable(), 't1');
         $query = 'SELECT	t1.id_category, t2.name, t1.level, t1.iLeft, t1.iRight '
             . ' FROM ' . $this->_getCategoriesTable() . ' AS t1 LEFT JOIN ' . $this->_getCategoriesLangTable() . ' AS t2 '
             . " ON (t1.id_category = t2.id_category AND t2.lang_code = '" . $lang_code . "' ) "
-            . " WHERE t1.id_parent = '" . (int) $id_parent . "' ORDER BY t2.name";
+            . " WHERE t1.id_parent = '" . (int) $id_parent . "' " . $tenant_query . " ORDER BY t2.name";
         $res = sql_query($query);
         if (!$res) {
             return false;
@@ -184,9 +185,10 @@ class CompetencesAdm extends Model implements Accessible
         if ($node_id <= 0) {
             return $folders;
         }
+        $tenant_query = getTenantQuery($this->_getCategoriesTable());
         list($ileft, $iright) = $this->getCategoryLimits($node_id);
         $query = 'SELECT id_category FROM ' . $this->_getCategoriesTable() . ' '
-            . ' WHERE iLeft<=' . $ileft . ' AND iRight>=' . $iright . ' AND id_category>0 ORDER BY iLeft';
+            . ' WHERE iLeft<=' . $ileft . ' AND iRight>=' . $iright . ' AND id_category>0 '. $tenant_query .' ORDER BY iLeft';
         $res = sql_query($query);
         if ($res) {
             while (list($id_org) = $this->db->fetch_row($res)) {
@@ -259,7 +261,8 @@ class CompetencesAdm extends Model implements Accessible
     public function getCategoryCompetencesCount()
     {
         $output = [];
-        $query = 'SELECT id_category, COUNT(*) FROM ' . $this->_getCompetencesTable() . ' GROUP BY id_category';
+        $tenant_query = getTenantQuery($this->_getCompetencesTable());
+        $query = 'SELECT id_category, COUNT(*) FROM ' . $this->_getCompetencesTable() . ' WHERE 1 ' . $tenant_query . ' GROUP BY id_category';
         $res = sql_query($query);
         while (list($id_category, $count) = $this->db->fetch_row($res)) {
             $output[$id_category] = (int) $count;
@@ -400,14 +403,14 @@ class CompetencesAdm extends Model implements Accessible
 
         //validate language for name and description
         $_language = (!empty($filter) && isset($filter['language']) ? $filter['language'] : Lang::get());
-
+        $tenant_query = getTenantQuery($this->_getCompetencesTable(), 't1');
         //mount query
         $query = 'SELECT t1.id_competence, t1.id_category, t1.typology, t1.type, '
             . ' t2.name, t2.description '
             . ' FROM ' . $this->_getCompetencesTable() . ' as t1 '
             . ' LEFT JOIN ' . $this->_getCompetencesLangTable() . ' as t2 '
             . " ON (t1.id_competence = t2.id_competence AND t2.lang_code = '" . $_language . "') "
-            . ' WHERE id_category IN (' . implode(',', $categories) . ') ' . $_filter
+            . ' WHERE id_category IN (' . implode(',', $categories) . ') ' . $_filter . $tenant_query
             . ' ORDER BY ' . $_sort . ' ' . $_dir . ' '
             . ' LIMIT ' . (int) $_startIndex . ', ' . (int) $_results;
         $res = sql_query($query);
@@ -472,13 +475,13 @@ class CompetencesAdm extends Model implements Accessible
 
         //validate language for name and description
         $_language = (!empty($filter) && isset($filter['language']) ? $filter['language'] : Lang::get());
-
+        $tenant_query = getTenantQuery($this->_getCompetencesTable(), 't1');
         //mount query
         $query = 'SELECT COUNT(*) '
             . ' FROM ' . $this->_getCompetencesTable() . ' as t1 '
             . ' LEFT JOIN ' . $this->_getCompetencesLangTable() . ' as t2 '
             . " ON (t1.id_competence = t2.id_competence AND t2.lang_code = '" . $_language . "') "
-            . ' WHERE id_category IN (' . implode(',', $categories) . ') ' . $_filter;
+            . ' WHERE id_category IN (' . implode(',', $categories) . ') ' . $_filter . $tenant_query;
         $res = sql_query($query);
 
         //extract total value database
@@ -495,10 +498,12 @@ class CompetencesAdm extends Model implements Accessible
     {
         $output = [];
         $_language = (!$language ? Lang::get() : $language);
+        $tenant_query = getTenantQuery($this->_getCategoriesTable(), 'c');
         $query = 'SELECT c.id_category, c.id_parent, c.level, c.iLeft, c.iRight, cl.name, cl.description, cl.lang_code '
             . ' FROM ' . $this->_getCategoriesTable() . ' as c '
             . ' LEFT JOIN ' . $this->_getCategoriesLangTable() . ' as cl '
             . " ON (c.id_category = cl.id_category AND lang_code='" . $_language . "') "
+            . " WHERE 1 $tenant_query"
             . ' ORDER BY c.iLeft';
         $res = sql_query($query);
         if ($res) {
@@ -577,8 +582,9 @@ class CompetencesAdm extends Model implements Accessible
     public function getCategoryIdParent($id_category)
     {
         $output = false;
+        $tenant_query = getTenantQuery($this->_getCategoriesTable());
         $query = 'SELECT id_parent FROM ' . $this->_getCategoriesTable() . ' '
-            . ' WHERE id_category = ' . (int) $id_category;
+            . ' WHERE id_category = ' . (int) $id_category . $tenant_query;
         $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             list($id_parent) = $this->db->fetch_row($res);
@@ -727,10 +733,10 @@ class CompetencesAdm extends Model implements Accessible
             $exclude = "";
         }
         $tables = $this->_getCategoriesLangTable() . " AS cl INNER JOIN " . $this->_getCategoriesTable() . " AS c ON cl.id_category = c.id_category";
-
+        $tenant_query = getTenantQuery($this->_getCategoriesTable(), 'c');
         foreach ($langs as $translation) {
             $name = sanitizeData($translation['name']);
-            $where_clause = "cl.name = '" . $name . "' AND c.id_parent = " . (int)$id_parent . $exclude;
+            $where_clause = "cl.name = '" . $name . "' AND c.id_parent = " . (int)$id_parent . $exclude . $tenant_query;
            return sql_value_exists($tables, $where_clause);
         }
     }
@@ -767,7 +773,7 @@ class CompetencesAdm extends Model implements Accessible
             //if node has been correctly inserted then ...
             if ($res) {
                 $id = $this->db->insert_id();
-
+                updateTenantIdAfterInsert($this->_getCategoriesTable(), $id, 'id_category');
                 //insert languages in database
                 $conditions = [];
                 foreach ($langs as $lang_code => $translation) { //TO DO: check if lang_code exists ...
@@ -864,7 +870,8 @@ class CompetencesAdm extends Model implements Accessible
         */
 
         //delete node and then update tree iLefts and iRights
-        $query = 'DELETE FROM ' . $this->_getCategoriesTable() . ' WHERE id_category=' . (int) $id_category;
+        $tenant_query = getTenantQuery($this->_getCategoriesTable());
+        $query = 'DELETE FROM ' . $this->_getCategoriesTable() . ' WHERE id_category=' . (int) $id_category . $tenant_query;
         $res = sql_query($query);
         if ($res) {
             //update indexes
@@ -886,8 +893,9 @@ class CompetencesAdm extends Model implements Accessible
 
     public function ifCompetenceExists($name, $id_category, $exclude_id = null)
     {
+        $tenant_query = getTenantQuery($this->_getCompetencesTable(), 'c');
         $tables = $this->_getCompetencesLangTable() . " AS cl INNER JOIN " . $this->_getCompetencesTable() . " AS c ON cl.id_competence = c.id_competence";
-        $where_clause = "c.id_category = " . (int)$id_category . " AND cl.name = '" . sanitizeData(trim($name)) . "'";
+        $where_clause = "c.id_category = " . (int)$id_category . " AND cl.name = '" . sanitizeData(trim($name)) . "'" . $tenant_query;
         if (!empty($exclude_id)) {
             $where_clause .= " AND c.id_competence <> " . (int)$exclude_id;
         }
@@ -929,7 +937,7 @@ class CompetencesAdm extends Model implements Accessible
         if ($res) {
             if (property_exists($params, 'langs')) {
                 $id = $this->db->insert_id();
-
+                updateTenantIdAfterInsert($this->_getCompetencesTable(), $id, 'id_competence');
                 //insert languages in database
                 $conditions = [];
                 foreach ($params->langs as $lang_code => $translation) { //TO DO: check if lang_code exists ...
@@ -986,9 +994,10 @@ class CompetencesAdm extends Model implements Accessible
         //if (property_exists($params, 'expiration')) $conditions[] = " expiration = '".$params->expiration."' ";
 
         $output = true;
+        $tenant_query = getTenantQuery($this->_getCompetencesTable());
         if (count($conditions) > 0) {
             $query = 'UPDATE ' . $this->_getCompetencesTable() . ' SET '
-                . implode(', ', $conditions) . ' WHERE id_competence = ' . (int) $id_competence;
+                . implode(', ', $conditions) . ' WHERE id_competence = ' . (int) $id_competence . $tenant_query;
             $res = sql_query($query);
             $output = $res ? true : false;
         }

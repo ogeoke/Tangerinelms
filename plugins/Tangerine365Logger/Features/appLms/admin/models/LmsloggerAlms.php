@@ -85,9 +85,9 @@ class LmsloggerAlms extends Model
         if (empty($logtype) || !in_array($logtype, $validLogtypes)) {
             $logtype = null;
         }
-
+        $tenant_query = getTenantQuery('core_auditlogs', '','tenant_id', false);
         $output = [];
-        $query = "SELECT * FROM core_auditlogs WHERE 1=1 ";
+        $query = "SELECT * FROM core_auditlogs WHERE 1=1 $tenant_query";
 
         $filterQuery = "";
         //log type filters
@@ -143,9 +143,9 @@ class LmsloggerAlms extends Model
                 }
             }
         }
-
+        $tenant_query = getTenantQuery('core_auditlogs', '','tenant_id', false);
         //pagination metadata
-        $metaQuery = "SELECT COUNT(*) as total FROM core_auditlogs WHERE 1=1 ";
+        $metaQuery = "SELECT COUNT(*) as total FROM core_auditlogs WHERE 1=1 $tenant_query";
         $metaQuery .= $filterQuery;
 
         $totalRes = sql_query($metaQuery);
@@ -190,13 +190,16 @@ class LmsloggerAlms extends Model
         $sql = "INSERT INTO core_auditlogs (userid, ip, osplatform, browser, action, detail, url, originatingfile, debuginfo, logtype)
         VALUES ('$userid', '$ip', '$osplatform', '$browser', '$action', '$detail', '$url', '$originatingfile', '$debuginfo', '$logtype')";
         $res = sql_query($sql);
-
+        if($res){
+            updateTenantIdAfterInsert('core_auditlogs', null);
+        }
         return $res;
     }
 
     public function getLogActions($logTypeId){
         $result = [];
-        $query = "SELECT DISTINCT(action) FROM core_auditlogs WHERE logtype=$logTypeId AND action !=''";
+        $tenant_query = getTenantQuery('core_auditlogs', '','tenant_id', false);
+        $query = "SELECT DISTINCT(action) FROM core_auditlogs WHERE logtype=$logTypeId AND action !='' $tenant_query";
         $res = sql_query($query);
         if ($res && sql_num_rows($res) > 0) {
             while($row = sql_fetch_assoc($res)){
@@ -211,7 +214,8 @@ class LmsloggerAlms extends Model
         if(empty($logtype)){
             return false;
         }
-        $query = "DELETE FROM core_auditlogs WHERE logtype=$logtype";
+        $tenant_query = getTenantQuery('core_auditlogs', '','tenant_id', false);
+        $query = "DELETE FROM core_auditlogs WHERE logtype=$logtype $tenant_query";
         $res = sql_query($query);
         return $res;
     }

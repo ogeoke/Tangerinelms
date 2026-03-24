@@ -38,18 +38,18 @@ function webpages()
     $tb = new Table(0, $lang->def('_WEBPAGES_CAPTION'));
     $nav_bar = new NavBar('ini', FormaLms\lib\Get::sett('visuItem'), 0, 'button');
     $ini = $nav_bar->getSelectedElement();
+    $tenant_query = " WHERE 1 " . getTenantQuery('%lms_webpages');
 
     //search query
     $query_pages = '
 	SELECT idPages, title, publish, in_home, sequence
-	FROM %lms_webpages
+	FROM %lms_webpages ' . $tenant_query . '
 	ORDER BY sequence
 	LIMIT ' . $ini . ',' . FormaLms\lib\Get::sett('visuItem');
 
     $num_query_pages = '
 	SELECT COUNT(*)
-	FROM %lms_webpages ';
-
+	FROM %lms_webpages ' . $tenant_query;
     //do query
     $re_pages = sql_query($query_pages);
     list($tot_pages) = sql_fetch_row(sql_query($num_query_pages));
@@ -263,6 +263,8 @@ function savepages()
     $publish = sanitizeData((isset($_POST["publish"]) ? 1 : 0));
 
     if (isset($_POST['load'])) {
+        $tenant_query = getTenantQuery('%lms_webpages');
+
         $query_insert = "
 		UPDATE %lms_webpages
 		SET title = '" . $title . "',
@@ -275,7 +277,7 @@ function savepages()
             $query_insert .= ", show_as_popup = '" . $show_as_popup . "'";
             $query_insert .= ", popup_expires_at = " . ($popup_expires_at ? "'" . $popup_expires_at . "'" : "NULL");
         }
-        $query_insert .= " WHERE idPages = '" . $id_page . "'";
+        $query_insert .= " WHERE idPages = '" . $id_page . "'" . $tenant_query;
     } else {
         list($seq) = sql_fetch_row(sql_query('
 		SELECT MAX(sequence) + 1
@@ -304,9 +306,11 @@ function savepages()
 
         $query_insert .= ")";
     }
-
     if (!sql_query($query_insert)) {
         Util::jump_to('index.php?modname=webpages&op=webpages&result=err');
+    }
+    if (!isset($_POST['load'])) {
+        updateTenantIdAfterInsert('%lms_webpages', null, 'idPages');
     }
     if (isset($_POST['load'])) {
         //web page modification
@@ -338,16 +342,17 @@ function delpages()
 
     $lang = FormaLanguage::createInstance('admin_webpages', 'lms');
     $id_page = importVar('id_page', true, 0);
+    $tenant_query = getTenantQuery($GLOBALS['prefix_lms'] . "_webpages");
 
     list($title, $seq) = sql_fetch_row(sql_query('
 	SELECT title, sequence
 	FROM ' . $GLOBALS['prefix_lms'] . "_webpages
-	WHERE idPages = '" . $id_page . "'"));
+	WHERE idPages = '" . $id_page . "'" . $tenant_query));
 
     if (FormaLms\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
         $query_delete = '
 		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_webpages
-		WHERE idPages = '" . $id_page . "'";
+		WHERE idPages = '" . $id_page . "'" . $tenant_query;
 
         if (!sql_query($query_delete)) {
             Util::jump_to('index.php?modname=webpages&op=webpages&result=err');
@@ -396,17 +401,18 @@ function publish($id_page, $publish)
     $publish = sanitizeData($publish);
 
     checkPerm('mod');
+    $tenant_query = getTenantQuery($GLOBALS['prefix_lms'] . "_webpages");
 
     if ($publish) {
         $query_publish = '
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_webpages
 		SET publish = 1
-		WHERE idPages = '" . $id_page . "'";
+		WHERE idPages = '" . $id_page . "'" . $tenant_query;
     } else {
         $query_publish = '
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_webpages
 		SET publish = 0
-		WHERE idPages = '" . $id_page . "'";
+		WHERE idPages = '" . $id_page . "'" . $tenant_query;
     }
     if (!sql_query($query_publish)) {
         Util::jump_to('index.php?modname=webpages&op=webpages&result=err');

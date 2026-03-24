@@ -78,6 +78,7 @@ class HomepageAdmController extends AdmController
         $params['block_attempts'] = false;
 
         $maxAttempt = \FormaLms\lib\Get::sett('max_log_attempt', 3);
+        $params['login_hint'] = \FormaLms\lib\Get::sett('login_hint');
         $rateLimiter = new LMSRateLimiter(10, $maxAttempt);
 
         $block_attempts = $rateLimiter->check('login');//$this->model->checkBrute();
@@ -128,7 +129,8 @@ class HomepageAdmController extends AdmController
         if (isset($_REQUEST['notuse_template'])) {
             $params['notuse_template'] = true;
         }
-
+        
+        syncLoginHintSettings();
         isSubdomainVerified();
         $this->showSupportModal();
         $this->render('show', $params);

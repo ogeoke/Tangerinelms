@@ -67,10 +67,11 @@ class EnrollrulesAlms extends Model implements Accessible
         if (!isset($this->sortable[$sort])) {
             $sort = 'title';
         }
-
+        $tenant_query = getTenantQuery("%adm_rules");
         $query = 'SELECT id_rule, title, lang_code, rule_type, creation_date, rule_active'
             . ' FROM %adm_rules'
-            . " WHERE rule_type <> 'base' OR (rule_type = 'base' AND lang_code = 'all' ) "
+            . " WHERE (rule_type <> 'base' OR (rule_type = 'base' AND lang_code = 'all' )) "
+            . $tenant_query
             . ' ORDER BY ' . $sort . ' ' . $dir
             . ' LIMIT ' . $start_index . ', ' . $results;
         $result = sql_query($query);
@@ -93,9 +94,10 @@ class EnrollrulesAlms extends Model implements Accessible
 
     public function getTotalRulesCount()
     {
+        $tenant_query = getTenantQuery("%adm_rules");
         $query = 'SELECT COUNT(*)'
             . ' FROM %adm_rules'
-            . " WHERE rule_type <> 'base' OR (rule_type = 'base' AND lang_code = 'all' )";
+            . " WHERE (rule_type <> 'base' OR (rule_type = 'base' AND lang_code = 'all' )) $tenant_query";
         $result = sql_query($query);
         list($tot_rule) = $this->db->fetch_row($result);
 
@@ -130,8 +132,11 @@ class EnrollrulesAlms extends Model implements Accessible
         $query = 'INSERT INTO %adm_rules ( title, lang_code, rule_type, creation_date, rule_active )'
             . ' VALUES '
             . " ( '" . $data['title'] . "', '" . $languages[$data['lang_code']] . "', '" . $data['rule_type'] . "', '" . date('Y-m-d H:i:s') . "', 1 ) ";
-
-        return sql_query($query);
+        $res =  sql_query($query);
+        if($res){
+            updateTenantIdAfterInsert("%adm_rules", null, "id_rule");
+        }
+        return $res;
     }
 
     public function updateRule($data)
@@ -589,10 +594,11 @@ class EnrollrulesAlms extends Model implements Accessible
     {
         $sort = $this->clean_sort($sort, ['log_time']);
         $dir = $this->clean_dir($dir);
-
+        $tenant_query = getTenantQuery("%adm_rules_log");
         $query = 'SELECT id_log, log_action, log_time, applied '
             . 'FROM %adm_rules_log '
             . 'WHERE 1 '
+            . $tenant_query
             . 'ORDER BY ' . $sort . ' ' . $dir . ' '
             . 'LIMIT ' . $start_index . ', ' . $results;
         $result = sql_query($query);
@@ -607,9 +613,11 @@ class EnrollrulesAlms extends Model implements Accessible
 
     public function getTotalLogs()
     {
+        $tenant_query = getTenantQuery("%adm_rules_log");
         $query = 'SELECT COUNT(*) '
             . ' FROM %adm_rules_log '
-            . ' WHERE 1';
+            . ' WHERE 1'
+            . $tenant_query;
         $result = sql_query($query);
         list($tot_logs) = $this->db->fetch_row($result);
 
@@ -636,6 +644,7 @@ class EnrollrulesAlms extends Model implements Accessible
         if (!sql_query($query)) {
             return false;
         }
+        updateTenantIdAfterInsert("%adm_rules_log", null, 'id_log');
 
         return $this->db->insert_id();
     }

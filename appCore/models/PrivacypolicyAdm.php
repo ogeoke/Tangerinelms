@@ -61,11 +61,11 @@ class PrivacypolicyAdm extends Model
                 default: $dir = 'ASC';
             }
         }
-
+        $tenant_query = getTenantQuery("%adm_privacypolicy");
         $query = 'SELECT id_policy, name '
-            . ' FROM %adm_privacypolicy ' . $filter;
+            . ' FROM %adm_privacypolicy WHERE 1 '. $tenant_query . $filter;
         if ($filter) {
-            $query .= " WHERE name LIKE '%" . $filter . "%' ";
+            $query .= " AND name LIKE '%" . $filter . "%' ";
         }
 
         $query .= ' ORDER BY ' . $sort . ' ' . $dir . ' ';
@@ -105,10 +105,11 @@ class PrivacypolicyAdm extends Model
 
     public function getPoliciesTotal($filter = false)
     {
+        $tenant_query = getTenantQuery("%adm_privacypolicy");
         $query = 'SELECT COUNT(*) '
-            . ' FROM %adm_privacypolicy ';
+            . ' FROM %adm_privacypolicy WHERE 1 ' . $tenant_query;
         if ($filter) {
-            $query .= " WHERE name LIKE '%" . $filter . "%' ";
+            $query .= " AND name LIKE '%" . $filter . "%' ";
         }
 
         $res = sql_query($query);
@@ -150,6 +151,7 @@ class PrivacypolicyAdm extends Model
         $res = sql_query($query);
         if ($res) {
             $id_policy = $this->db->insert_id();
+            updateTenantIdAfterInsert("%adm_privacypolicy", $id_policy, "id_policy");
             if ($id_policy) {
                 $query_translations = [];
                 foreach ($lang_codes as $lang_code) {

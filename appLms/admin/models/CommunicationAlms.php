@@ -41,6 +41,7 @@ class CommunicationAlms extends Model implements Accessible
     $sortable = ["title", "description", "type_of", "publish_date"];
     $sortable = array_flip($sortable);
     $lang_code = ($language == false ? Lang::get() : $language);
+    $tenant_query = getTenantQuery('%lms_communication', 'c');
 
     $records = [];
     $qtxt = "SELECT c.id_comm, coalesce(cl.title, c.title) as title, coalesce(cs.name,'--') as courseName, coalesce(cl.description, c.description) as description, publish_date, type_of, id_resource, COUNT(ca.id_comm) as access_entity, coalesce(ccl.translation,'') as categoryTitle "
@@ -52,7 +53,8 @@ class CommunicationAlms extends Model implements Accessible
       . " LEFT JOIN %lms_course AS cs ON (c.id_course = cs.idCourse)"
       . " WHERE 1 "
       . (!empty($filter["text"]) ? ' AND ( title LIKE "%' . $filter["text"] . '%" OR description LIKE "%' . $filter["text"] . '%" ) ' : "")
-      . (!empty($filter["viewer"]) ? " AND ca.idst IN ( " . implode(",", $filter["viewer"]) . " ) " : "");
+      . (!empty($filter["viewer"]) ? " AND ca.idst IN ( " . implode(",", $filter["viewer"]) . " ) " : "")
+      . $tenant_query;
     $qtxt .= ($id_category > 0) ? " AND c.id_category = " . $id_category : "";
 
     $qtxt .= " GROUP BY c.id_comm, c.title, cl.title, cs.name, c.description, cl.description, cs.description, c.publish_date, c.type_of, c.id_resource, ccl.translation"
@@ -232,7 +234,7 @@ class CommunicationAlms extends Model implements Accessible
       }else{
         $publish_date = "'".$data["publish_date"] ."'";
       }
-
+  
       $qtxt = "INSERT INTO %lms_communication (publish_date, type_of, id_resource, id_category, id_course) "
         . " VALUES ("
         . $publish_date . ", "
@@ -247,7 +249,7 @@ class CommunicationAlms extends Model implements Accessible
       }
 
       $insertedId = $this->db->insert_id();
-
+      updateTenantIdAfterInsert('%lms_communication', $insertedId, 'id_comm'); 
       foreach ($data["langs"] as $langCode => $lang) {
           $description = (!empty($lang["description"]) ? sql_encodeStringForDB($lang["description"]) : '');
         $qtxt = "INSERT INTO %lms_communication_lang (title, description, lang_code, id_comm) "
@@ -261,6 +263,7 @@ class CommunicationAlms extends Model implements Accessible
 
       return $insertedId;
     } else {
+      $tenant_query = getTenantQuery('%lms_communication');
       //update one// insert new
       $qtxt = "UPDATE %lms_communication "
         . ' SET ';
@@ -286,7 +289,7 @@ class CommunicationAlms extends Model implements Accessible
         $qtxt .= " id_course = '" . $data['id_course'] . "',";
       }
       $qtxt = substr($qtxt, 0, -1);
-      $qtxt .= " WHERE id_comm = " . (int) $data["id_comm"] . " ";
+      $qtxt .= " WHERE id_comm = " . (int) $data["id_comm"] . " " . $tenant_query;
       $re = sql_query($qtxt);
       if (!$re) {
         return false;
@@ -504,10 +507,10 @@ class CommunicationAlms extends Model implements Accessible
       $objOut->text = Lang::t("_NO_OPTION", "commnication");
       $output[] = $objOut;
     }
-
+    $tenant_query = getTenantQuery('%lms_communication_category', 't1');
     $query = "SELECT t1.id_category as id, t2.translation as label, id_parent "
       . " FROM %lms_communication_category AS t1
-            LEFT JOIN %lms_communication_category_lang AS t2  ON (t1.id_category = t2.id_category AND t2.lang_code = '" . $lang_code . "' )
+            LEFT JOIN %lms_communication_category_lang AS t2  ON (t1.id_category = t2.id_category AND t2.lang_code = '" . $lang_code . "' ) WHERE 1 " . $tenant_query . "
             ORDER BY id_parent ASC";
 
     $categories = sql_query($query);

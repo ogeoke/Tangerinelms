@@ -819,3 +819,58 @@ if (!function_exists('sanitizeInt')) {
         return $default;
     }
 }
+
+if(!function_exists('normalizeManifestFile')){
+    function normalizeManifestFile($file)
+    {
+        if (!file_exists($file)) {
+            return false;
+        }
+
+        $dom = new DOMDocument();
+        $dom->load($file, LIBXML_NOERROR | LIBXML_NOWARNING);
+
+        $xpath = new DOMXPath($dom);
+
+        $normalize = function ($value) {
+            $value = html_entity_decode($value, ENT_QUOTES | ENT_XML1, 'UTF-8');
+            $value = preg_replace('/[^a-zA-Z0-9_\-]/', '_', $value);
+            return preg_replace('/_+/', '_', $value);
+        };
+
+        // 🔥 organizations
+        foreach ($xpath->query('//*[local-name()="organization"]') as $node) {
+            if ($node->hasAttribute('identifier')) {
+                $node->setAttribute('identifier', $normalize($node->getAttribute('identifier')));
+            }
+        }
+
+        // 🔥 items
+        foreach ($xpath->query('//*[local-name()="item"]') as $node) {
+            if ($node->hasAttribute('identifier')) {
+                $node->setAttribute('identifier', $normalize($node->getAttribute('identifier')));
+            }
+            if ($node->hasAttribute('identifierref')) {
+                $node->setAttribute('identifierref', $normalize($node->getAttribute('identifierref')));
+            }
+        }
+
+        // 🔥 resources
+        foreach ($xpath->query('//*[local-name()="resource"]') as $node) {
+            if ($node->hasAttribute('identifier')) {
+                $node->setAttribute('identifier', $normalize($node->getAttribute('identifier')));
+            }
+        }
+
+        // 🔥 default organization
+        foreach ($xpath->query('//*[local-name()="organizations"]') as $node) {
+            if ($node->hasAttribute('default')) {
+                $node->setAttribute('default', $normalize($node->getAttribute('default')));
+            }
+        }
+
+        $dom->save($file);
+
+        return true;
+    }
+}

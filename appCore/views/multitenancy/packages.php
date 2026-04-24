@@ -138,6 +138,7 @@
                                 ucfirst($package['support_level']) . ' support</li>';
 
                             $chunks = array_chunk($featureItems, ceil(count($featureItems) / 2));
+                            $tenantDisabledPlugins = $tenantDisabledPlugins ?? [];
                             ?>
 
                             <div class="plan_change_info package_<?php echo $package['id']; ?>" <?php if (!$isCurrent): ?>style="display: none;"<?php endif; ?>>
@@ -172,6 +173,7 @@
         </span>
                                         </div>
                                     </div>
+
                                 <?php elseif (!$isTrial && !$package['hide_price']): ?>
                                     <div class="payment-frequency">
                                         <h5>Payment Frequency</h5>
@@ -191,11 +193,11 @@
                                             </label>
 
                                             <input type="radio" class="btn-check frequency-radio" name="frequency_<?php echo $package['id']; ?>"
-                                                   id="annual_<?php echo $package['id']; ?>" autocomplete="off"
+                                                   id="yearly_<?php echo $package['id']; ?>" autocomplete="off"
                                                    data-monthly="<?= htmlspecialchars($monthlyPrice) ?>"
                                                    data-price="<?= htmlspecialchars($annualPrice) ?>">
-                                            <label class="btn btn-outline-primary" for="annual_<?php echo $package['id']; ?>">
-                                                Annual – <?= htmlspecialchars($currencyIcon) . number_format($annualPrice, 2) ?>
+                                            <label class="btn btn-outline-primary" for="yearly_<?php echo $package['id']; ?>">
+                                                Yearly – <?= htmlspecialchars($currencyIcon) . number_format($annualPrice, 2) ?>
                                                 <?php if ($discount > 0): ?>
                                                     (Save <?= rtrim(rtrim(number_format($discount, 2), '0'), '.') ?>%)
                                                 <?php endif; ?>
@@ -293,7 +295,7 @@
             let discountedAmount = parseFloat(amount);
             let originalAmount = discountedAmount;
 
-            if (frequency === 'annual') {
+            if (frequency === 'yearly') {
                 let monthly = parseFloat(frequencyInput.data('monthly'));
                 originalAmount = monthly * 12;
             }
@@ -365,7 +367,7 @@
             let discountedAmount = parseFloat(amount);
             let originalAmount = discountedAmount;
 
-            if (frequency === 'annual') {
+            if (frequency === 'yearly') {
                 let monthly = parseFloat(frequencyInput.data('monthly'));
                 originalAmount = monthly * 12;
             }

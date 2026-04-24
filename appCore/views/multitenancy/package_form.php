@@ -201,7 +201,8 @@
                                 <div class="row">
                                 <?php
                                 $plugins = isset($package['plugins']) ? (array)$package['plugins'] : [];
-                                foreach ($model::PLUGINS as $key => $label):?>
+                                $availablePlugins = $availablePlugins ?? $model->getAvailablePlugins($plugins);
+                                foreach ($availablePlugins as $key => $label):?>
                                         <div class="col-md-6 mb-3">
                                             <div class="form-check d-flex align-items-center">
                                             <input type="checkbox" class="check filled-in" id="plugin_<?= $key ?>"

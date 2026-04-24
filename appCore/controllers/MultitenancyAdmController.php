@@ -8,6 +8,21 @@ class MultitenancyAdmController extends AdmController
     protected $queryString;
     protected $requestObj;
 
+    private function jsonError($message, $statusCode = 400)
+    {
+        http_response_code((int)$statusCode);
+        die($this->json->encode([
+            'success' => false,
+            'message' => (string)$message,
+        ]));
+    }
+
+    private function jsonSuccess(array $payload = [])
+    {
+        $base = ['success' => true];
+        die($this->json->encode(array_merge($base, $payload)));
+    }
+
     public function init()
     {
         $this->model = new MultitenancyAdm();
@@ -50,6 +65,34 @@ class MultitenancyAdmController extends AdmController
         ]);
     }
 
+    public function tenant_plugins()
+    {
+        switch ($res = FormaLms\lib\Get::req('result', DOTY_STRING, '')) {
+            case 'ok':
+                Notification::success(Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
+                break;
+            case 'err':
+                Notification::error(Lang::t('_OPERATION_FAILURE', 'standard'));
+                break;
+            default:
+        }
+
+        $tenantId = getCurrentTenantId();
+        $activePackage = $this->model->getActiveSubscription($tenantId);
+        $package = !empty($activePackage['package_id']) ? $this->model->getPackageById((int)$activePackage['package_id']) : [];
+        $tenantDisabledPlugins = getTenantDisabledPlugins($tenantId);
+        $availablePlugins = !empty($package) ? $this->model->getAvailablePlugins((array)($package['plugins'] ?? [])) : [];
+
+        $this->render('tenant_plugins', [
+            'model' => $this->model,
+            'currentTenant' => getCurrentTenantData(),
+            'activePackage' => $activePackage,
+            'package' => $package,
+            'availablePlugins' => $availablePlugins,
+            'tenantDisabledPlugins' => $tenantDisabledPlugins,
+        ]);
+    }
+
     public function create_package()
     {
         $this->checkUserAccess();
@@ -66,6 +109,7 @@ class MultitenancyAdmController extends AdmController
 
         $this->render('package_form', [
             'model' => $this->model,
+            'availablePlugins' => $this->model->getAvailablePlugins(),
             'settings' => $this->model->getPaymentSettings()
         ]);
     }
@@ -119,6 +163,7 @@ class MultitenancyAdmController extends AdmController
         $this->render('package_form', [
             'model' => $this->model,
             'package' => $package,
+            'availablePlugins' => $this->model->getAvailablePlugins((array)($package['plugins'] ?? [])),
             'settings' => $this->model->getPaymentSettings()
         ]);
 
@@ -184,6 +229,45 @@ class MultitenancyAdmController extends AdmController
         Util::jump_to('index.php?r=adm/multitenancy/settings');
     }
 
+    public function save_tenant_plugins()
+    {
+        $tenantId = getCurrentTenantId();
+        if (empty($tenantId)) {
+            Notification::error('Tenant context not found');
+            Util::jump_to('index.php?r=adm/multitenancy/packages');
+        }
+
+        $activeSubscription = $this->model->getActiveSubscription($tenantId);
+        if (!$activeSubscription || empty($activeSubscription['package_id'])) {
+            Notification::error('No active subscription found for this tenant');
+            Util::jump_to('index.php?r=adm/multitenancy/packages');
+        }
+
+        $package = $this->model->getPackageById((int)$activeSubscription['package_id']);
+        if (empty($package)) {
+            Notification::error('Subscription package not found');
+            Util::jump_to('index.php?r=adm/multitenancy/packages');
+        }
+
+        $requestedPackageId = FormaLms\lib\Get::req('package_id', DOTY_INT, 0);
+        if ($requestedPackageId > 0 && (int)$requestedPackageId !== (int)$package['id']) {
+            Notification::error('The selected package does not match the active tenant subscription');
+            Util::jump_to('index.php?r=adm/multitenancy/packages');
+        }
+
+        $packagePlugins = array_values((array)($package['plugins'] ?? []));
+        $requestedDisabledPlugins = (array)FormaLms\lib\Get::req('disabled_plugins', DOTY_MIXED, []);
+        $disabledPlugins = array_values(array_unique(array_intersect($requestedDisabledPlugins, $packagePlugins)));
+
+        if ($this->model->saveTenantDisabledPlugins($tenantId, $disabledPlugins)) {
+            Notification::success('Tenant plugin preferences saved successfully');
+        } else {
+            Notification::error('Failed to save tenant plugin preferences');
+        }
+
+        Util::jump_to('index.php?r=adm/multitenancy/tenant_plugins');
+    }
+
     public function subscriptions()
     {
         $this->checkUserAccess();
@@ -231,26 +315,25 @@ class MultitenancyAdmController extends AdmController
 
     public function update_subscription_status()
     {
+        $this->checkUserAccess(null, true);
+
         $subscriptionId = FormaLms\lib\Get::req('id', DOTY_INT, 0);
         $newStatus = FormaLms\lib\Get::req('status', DOTY_STRING, '');
 
         if ($subscriptionId <= 0) {
-            http_response_code(400);
-            die($this->json->encode(['success' => false, 'message' => 'Invalid subscription ID']));
+            $this->jsonError('Invalid subscription ID', 400);
         }
 
         $validStatuses = ['active', 'suspended', 'canceled', 'pending', 'expired'];
         if (!in_array($newStatus, $validStatuses)) {
-            http_response_code(400);
-            die($this->json->encode(['success' => false, 'message' => 'Invalid status']));
+            $this->jsonError('Invalid status', 400);
         }
 
         try {
             $currentSubscription = $this->model->getSubscriptionById($subscriptionId);
 
             if (!$currentSubscription) {
-                http_response_code(404);
-                die($this->json->encode(['success' => false, 'message' => 'Subscription not found']));
+                $this->jsonError('Subscription not found', 404);
             }
 
             $allowedTransitions = [
@@ -261,8 +344,7 @@ class MultitenancyAdmController extends AdmController
 
             if (isset($allowedTransitions[$currentSubscription['status']]) &&
                 !in_array($newStatus, $allowedTransitions[$currentSubscription['status']])) {
-                http_response_code(400);
-                die($this->json->encode(['success' => false, 'message' => "Cannot change status from {$currentSubscription['status']} to {$newStatus}"]));
+                $this->jsonError("Cannot change status from {$currentSubscription['status']} to {$newStatus}", 400);
             }
 
             $result = $this->model->updateSubscriptionStatus($subscriptionId, $newStatus);
@@ -272,33 +354,36 @@ class MultitenancyAdmController extends AdmController
             }
 
             $output = [
-                'success' => true,
                 'message' => 'Subscription status updated successfully',
                 'newStatus' => $newStatus,
                 'newStatusLabel' => ucfirst($newStatus)
             ];
-            die($this->json->encode($output));
+            $this->jsonSuccess($output);
 
         } catch (Exception $e) {
-            http_response_code(500);
-            die($this->json->encode(['success' => false, 'Error updating subscription: ' . $e->getMessage()]));
+            $this->jsonError('Error updating subscription: ' . $e->getMessage(), 500);
         }
     }
 
     public function apply_subscription()
     {
+        $this->checkUserAccess(null, true);
+
         try {
             $packageId = FormaLms\lib\Get::req('package_id', DOTY_INT, 0);
-            $tenantId = FormaLms\lib\Get::req('tenant_id', DOTY_INT, '');
+            $tenantId = FormaLms\lib\Get::req('tenant_id', DOTY_INT, 0);
             $billingCycle = FormaLms\lib\Get::req('billing_cycle', DOTY_STRING, 'monthly');
             $startDate = FormaLms\lib\Get::req('start_date', DOTY_MIXED, date('Y-m-d H:i:s'));
+
+            if ($tenantId <= 0) {
+                $this->jsonError('Invalid tenant ID', 400);
+            }
 
             //check if package exist
             $subscription = $this->model->getPackageById($packageId);
 
             if (!$subscription) {
-                http_response_code(404);
-                die($this->json->encode(['success' => false, 'message' => 'Subscription Package not found']));
+                $this->jsonError('Subscription Package not found', 404);
             }
 
             $subscriptionId = null;
@@ -309,13 +394,15 @@ class MultitenancyAdmController extends AdmController
             }
 
             if ($subscriptionId > 0) {
-                die($this->json->encode(['success' => true, 'message' => 'Subscription applied successfully', 'subscriptionId' => $subscriptionId]));
+                $this->jsonSuccess([
+                    'message' => 'Subscription applied successfully',
+                    'subscriptionId' => $subscriptionId,
+                ]);
             } else {
-                die($this->json->encode(['success' => false, 'message' => 'Unable to apply subscription']));
+                $this->jsonError('Unable to apply subscription', 400);
             }
         } catch (Exception $e) {
-            http_response_code(400);
-            die($this->json->encode(['success' => false, 'Error applying subscription: ' . $e->getMessage()]));
+            $this->jsonError('Error applying subscription: ' . $e->getMessage(), 400);
         }
     }
 

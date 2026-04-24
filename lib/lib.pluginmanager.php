@@ -103,7 +103,7 @@ class PluginManager
             $plugin_list = self::get_all_plugins(true);
             $this->load_lib();
             foreach ($plugin_list as $class_name) {
-                if (array_key_exists('name', $class_name) && self::include_plugin_file($class_name['name'], 'Plugin.php')) {
+                if (array_key_exists('name', $class_name) && self::is_plugin_active($class_name['name']) && self::include_plugin_file($class_name['name'], 'Plugin.php')) {
                     if (self::include_plugin_file($class_name['name'], $category . '.php')) {
                         $namespace_class = 'Plugin\\' . $class_name['name'] . '\\' . $category;
                         if (method_exists($namespace_class, $method)) {
@@ -154,8 +154,16 @@ class PluginManager
 
     public static function is_plugin_active($plugin)
     {
+        return in_array($plugin, array_keys(self::get_all_plugins(true))) && !self::is_plugin_disabled_for_current_tenant($plugin);
+    }
 
-        return in_array($plugin, array_keys(self::get_all_plugins(true)));
+    private static function is_plugin_disabled_for_current_tenant($plugin)
+    {
+        if (!function_exists('getTenantDisabledPlugins')) {
+            return false;
+        }
+
+        return in_array((string)$plugin, getTenantDisabledPlugins(), true);
     }
 
     private static function include_plugin_file($plugin, $file)
@@ -205,6 +213,10 @@ class PluginManager
             return false;
         }
 
+        if (!self::is_plugin_active($plugin)) {
+            return false;
+        }
+
         if (!self::include_plugin_file($plugin, 'Plugin.php')) {
             return false;
         }
@@ -239,7 +251,7 @@ class PluginManager
     {
         $plugin_list = self::get_all_plugins();
         foreach ($plugin_list as $plugin) {
-            if(array_key_exists('name',$plugin)) {
+            if(array_key_exists('name',$plugin) && self::is_plugin_active($plugin['name'])) {
                 self::include_plugin_file($plugin['name'], 'Event.php');
             }
         }
@@ -249,7 +261,7 @@ class PluginManager
     {
         $plugin_list = self::get_all_plugins();
         foreach ($plugin_list as $plugin) {
-            if(array_key_exists('name',$plugin)) {
+            if(array_key_exists('name',$plugin) && self::is_plugin_active($plugin['name'])) {
                 self::include_plugin_file($plugin['name'], $plugin['name'] . '.php');
             }
 

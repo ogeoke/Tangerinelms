@@ -17,26 +17,66 @@ class MultitenancyAdm extends Model
         'success_manager' => 'Success manager',
     ];
 
-    const PLUGINS = [
-        'Jitsimeet' => 'Jitsimeet Video Conference',
-        'Tiga' => 'Gamification',
-        'Proctoring' => 'Test Proctoring',
-        'Contentapproval' => 'Content Approval',
-        'Marketplace' => 'Marketplace',
-        'SupportDesk' => 'Support Desk',
-        'Failmailslogger' => 'Fail Emails Logger',
-        'EmailQueue' => 'Email Queue',
-        'Tangerine365Logger' => 'Audit Logger',
-        'Emaillogger' => 'Email Logger',
-        'Coursereminder' => 'Course Reminder',
-        'Coursereco' => 'Course Recommendation'
-    ];
-
-
     public function __construct()
     {
         $this->db = \FormaLms\db\DbConn::getInstance();
         parent::__construct();
+    }
+
+    private function validateBillingCycle($billingCycle)
+    {
+        $billingCycle = strtolower(trim((string)$billingCycle));
+        if (!in_array($billingCycle, ['monthly', 'yearly'], true)) {
+            throw new \InvalidArgumentException("Invalid billing cycle. Must be 'monthly' or 'yearly'");
+        }
+
+        return $billingCycle;
+    }
+
+    private function normalizeLimitValue($value)
+    {
+        $value = (int)$value;
+        return $value === 0 ? -1 : $value;
+    }
+
+    private function normalizePackageLimits(array $package)
+    {
+        foreach (['active_users_limit', 'admin_accounts_limit', 'course_limit'] as $field) {
+            if (isset($package[$field])) {
+                $package[$field] = $this->normalizeLimitValue($package[$field]);
+            }
+        }
+
+        return $package;
+    }
+
+    public function getAvailablePlugins(array $selectedPlugins = [])
+    {
+        $plugins = [];
+        $query = "SELECT name, title FROM core_plugin WHERE active = 1 ORDER BY priority ASC, title ASC";
+        $res = sql_query($query);
+
+        if ($res) {
+            while ($row = sql_fetch_assoc($res)) {
+                $name = (string)($row['name'] ?? '');
+                if ($name === '') {
+                    continue;
+                }
+
+                $title = trim((string)($row['title'] ?? ''));
+                $plugins[$name] = $title !== '' ? $title : $name;
+            }
+        }
+
+        // Keep legacy/disabled saved plugins selectable when editing a package.
+        foreach ($selectedPlugins as $name) {
+            $name = (string)$name;
+            if ($name !== '' && !isset($plugins[$name])) {
+                $plugins[$name] = $name;
+            }
+        }
+
+        return $plugins;
     }
 
 
@@ -50,9 +90,9 @@ class MultitenancyAdm extends Model
         $hide_price = $post['hide_price'] ? 1 : 0;
         $monthly_price = !empty($post['monthly_price']) ? floatval($post['monthly_price']) : 'NULL';
         $annual_discount = !empty($post['annual_discount']) ? floatval($post['annual_discount']) : 'NULL';
-        $active_users_limit = isset($post['unlimited_active_users']) ? 0 : intval($post['active_users_limit']);
-        $admin_accounts_limit = isset($post['unlimited_admin_accounts']) ? 0 : intval($post['admin_accounts_limit']);
-        $course_limit = isset($post['unlimited_courses']) ? 0 : intval($post['course_limit']);
+        $active_users_limit = isset($post['unlimited_active_users']) ? -1 : intval($post['active_users_limit']);
+        $admin_accounts_limit = isset($post['unlimited_admin_accounts']) ? -1 : intval($post['admin_accounts_limit']);
+        $course_limit = isset($post['unlimited_courses']) ? -1 : intval($post['course_limit']);
         $support_level = isset($post['support_level']) ? sanitizeData($post['support_level']) : 'basic';
         $call_to_action = isset($post['call_to_action']) ? sanitizeData($post['call_to_action']) : 'free_trial';
         $is_active = isset($post['is_active']) ? intval($post['is_active']) : 1;
@@ -116,9 +156,9 @@ class MultitenancyAdm extends Model
         $hide_price = $post['hide_price'] ? 1 : 0;
         $monthly_price = !empty($post['monthly_price']) ? floatval($post['monthly_price']) : 'NULL';
         $annual_discount = !empty($post['annual_discount']) ? floatval($post['annual_discount']) : 'NULL';
-        $active_users_limit = isset($post['unlimited_active_users']) ? 0 : intval($post['active_users_limit']);
-        $admin_accounts_limit = isset($post['unlimited_admin_accounts']) ? 0 : intval($post['admin_accounts_limit']);
-        $course_limit = isset($post['unlimited_courses']) ? 0 : intval($post['course_limit']);
+        $active_users_limit = isset($post['unlimited_active_users']) ? -1 : intval($post['active_users_limit']);
+        $admin_accounts_limit = isset($post['unlimited_admin_accounts']) ? -1 : intval($post['admin_accounts_limit']);
+        $course_limit = isset($post['unlimited_courses']) ? -1 : intval($post['course_limit']);
         $support_level = isset($post['support_level']) ? sanitizeData($post['support_level']) : 'basic';
         $call_to_action = isset($post['call_to_action']) ? sanitizeData($post['call_to_action']) : 'free_trial';
         $is_active = isset($post['is_active']) ? intval($post['is_active']) : 1;
@@ -183,6 +223,7 @@ class MultitenancyAdm extends Model
         while ($row = sql_fetch_array($result)) {
             $row['features'] = json_decode($row['features'], true);
             $row['plugins'] = json_decode($row['plugins'], true);
+            $row = $this->normalizePackageLimits($row);
             $packages[] = $row;
         }
 
@@ -202,6 +243,7 @@ class MultitenancyAdm extends Model
             $package = sql_fetch_assoc($result);
             $package['features'] = json_decode($package['features'], true);
             $package['plugins'] = json_decode($package['plugins'], true);
+            $package = $this->normalizePackageLimits($package);
         }
 
         return $package;
@@ -354,6 +396,8 @@ class MultitenancyAdm extends Model
 
     public function installDefaultPackage($clean = true)
     {
+        $defaultPlugins = array_keys($this->getAvailablePlugins());
+
         $packages = [
             [
                 'name' => '14 days Trial',
@@ -377,9 +421,7 @@ class MultitenancyAdm extends Model
                     'custom_homepage' => true,
                     'success_manager' => false
                 ],
-                'plugins' => [
-                    'Jitsimeet', 'Tiga', 'Proctoring', 'Contentapproval', 'Marketplace', 'SupportDesk', 'Failmailslogger', 'EmailQueue', 'Tangerine365Logger', 'Emaillogger', 'Coursereminder', 'Coursereco'
-                ],
+                'plugins' => $defaultPlugins,
                 'is_active' => 1,
                 'is_trial' => 1,
                 'trial_days' => 14
@@ -406,9 +448,7 @@ class MultitenancyAdm extends Model
                     'custom_homepage' => false,
                     'success_manager' => false
                 ],
-                'plugins' => [
-                    'Jitsimeet', 'Tiga', 'Proctoring', 'Contentapproval', 'Marketplace', 'SupportDesk', 'Failmailslogger', 'EmailQueue', 'Tangerine365Logger', 'Emaillogger', 'Coursereminder', 'Coursereco'
-                ],
+                'plugins' => $defaultPlugins,
                 'is_active' => 1,
                 'is_trial' => 0,
                 'trial_days' => null
@@ -435,9 +475,7 @@ class MultitenancyAdm extends Model
                     'custom_homepage' => true,
                     'success_manager' => false
                 ],
-                'plugins' => [
-                    'Jitsimeet', 'Tiga', 'Proctoring', 'Contentapproval', 'Marketplace', 'SupportDesk', 'Failmailslogger', 'EmailQueue', 'Tangerine365Logger', 'Emaillogger', 'Coursereminder', 'Coursereco'
-                ],
+                'plugins' => $defaultPlugins,
                 'is_active' => 1,
                 'is_trial' => 0,
                 'trial_days' => null
@@ -464,9 +502,7 @@ class MultitenancyAdm extends Model
                     'custom_homepage' => true,
                     'success_manager' => true
                 ],
-                'plugins' => [
-                    'Jitsimeet', 'Tiga', 'Proctoring', 'Contentapproval', 'Marketplace', 'SupportDesk', 'Failmailslogger', 'EmailQueue', 'Tangerine365Logger', 'Emaillogger', 'Coursereminder', 'Coursereco'
-                ],
+                'plugins' => $defaultPlugins,
                 'is_active' => 1,
                 'is_trial' => 0,
                 'trial_days' => null
@@ -493,9 +529,7 @@ class MultitenancyAdm extends Model
                     'custom_homepage' => true,
                     'success_manager' => true
                 ],
-                'plugins' => [
-                    'Jitsimeet', 'Tiga', 'Proctoring', 'Contentapproval', 'Marketplace', 'SupportDesk', 'Failmailslogger', 'EmailQueue', 'Tangerine365Logger', 'Emaillogger', 'Coursereminder', 'Coursereco'
-                ],
+                'plugins' => $defaultPlugins,
                 'is_active' => 1,
                 'is_trial' => 0,
                 'trial_days' => null
@@ -564,7 +598,7 @@ class MultitenancyAdm extends Model
 
         $tenantId = (int)$data['tenant_id'];
         $packageId = (int)$data['package_id'];
-        $billingCycle = $data['billing_cycle'];
+        $billingCycle = $this->validateBillingCycle($data['billing_cycle']);
         $price = (float)$data['price_per_cycle'];
         $startDate = $data['start_date'];
         $endDate = !empty($data['end_date']) ? "'" . $data['end_date'] . "'" : 'NULL';
@@ -637,10 +671,7 @@ class MultitenancyAdm extends Model
             throw new \InvalidArgumentException("Invalid tenant ID or subscription ID");
         }
 
-        $validCycles = ['monthly', 'annual'];
-        if (!in_array($billingCycle, $validCycles)) {
-            throw new \InvalidArgumentException("Invalid billing cycle. Must be 'monthly' or 'annual'");
-        }
+        $billingCycle = $this->validateBillingCycle($billingCycle);
 
         $subscription = $this->getPackageById($packageId);
         if (!$subscription) {
@@ -654,7 +685,7 @@ class MultitenancyAdm extends Model
 
         $annualDiscount = $subscription['annual_discount'] ?? 0;
 
-        $price = ($billingCycle === 'annual')
+        $price = ($billingCycle === 'yearly')
             ? $subscription['monthly_price'] * 12 * (1 - ($annualDiscount / 100))
             : $subscription['monthly_price'];
 
@@ -687,8 +718,9 @@ class MultitenancyAdm extends Model
 
     public function calculateRenewalDate($startDate, $billingCycle)
     {
+        $billingCycle = $this->validateBillingCycle($billingCycle);
         $date = new \DateTime($startDate);
-        $interval = ($billingCycle === 'annual') ? 'P1Y' : 'P1M';
+        $interval = ($billingCycle === 'yearly') ? 'P1Y' : 'P1M';
         $date->add(new \DateInterval($interval));
         return $date->format('Y-m-d H:i:s');
     }
@@ -709,12 +741,13 @@ class MultitenancyAdm extends Model
     private function logSubscriptionActivation($tenantId, $packageId, $billingCycle)
     {
         $currentDate = date('Y-m-d H:i:s');
+        $storageBillingCycle = $this->validateBillingCycle($billingCycle);
 
         $query = "INSERT INTO core_subscription_activation_logs
               (tenant_id, subscription_id, billing_cycle, activation_date)
               VALUES
               (" . (int)$tenantId . ", " . (int)$packageId . ",
-               '" . $billingCycle . "', '$currentDate')";
+               '" . $storageBillingCycle . "', '$currentDate')";
         sql_query($query);
     }
 
@@ -766,7 +799,6 @@ class MultitenancyAdm extends Model
         while ($row = sql_fetch_assoc($result)) {
             $row['package_features'] = json_decode($row['package_features'], true);
             $row['package_plugins'] = json_decode($row['package_plugins'], true);
-
             if ($row['is_trial']) {
                 $now = time();
                 $trialEnd = strtotime($row['trial_ends_at']);

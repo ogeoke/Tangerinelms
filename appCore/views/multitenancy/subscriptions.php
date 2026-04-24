@@ -61,10 +61,10 @@
                                         <?php endif; ?>
                                     </td>
                                     <td>
-                                    <span class="badge bg-<?php echo $subscription['billing_cycle'] == 'annual' ? 'info' : 'primary'; ?>">
+                                    <span class="badge bg-<?php echo $subscription['billing_cycle'] == 'yearly' ? 'info' : 'primary'; ?>">
                                         <?php echo ucfirst($subscription['billing_cycle']); ?>
                                     </span>
-                                        <?php if ($subscription['billing_cycle'] == 'annual'): ?>
+                                        <?php if ($subscription['billing_cycle'] == 'yearly'): ?>
                                             <small class="text-muted d-block"><?php echo (float)$subscription['package_annual_discount']; ?>% discount</small>
                                         <?php endif; ?>
                                     </td>
@@ -173,7 +173,7 @@
                                 <label for="billingCycle" class="form-label">Billing Cycle</label>
                                 <select class="form-select" id="billingCycle" name="billing_cycle" required>
                                     <option value="monthly">Monthly</option>
-                                    <option value="annual">Annual (with discount)</option>
+                                    <option value="yearly">Yearly (with discount)</option>
                                 </select>
                             </div>
                         </div>

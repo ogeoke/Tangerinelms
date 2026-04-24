@@ -144,7 +144,9 @@
                             <div class="col-md-6">
                                 <h4 class="box-title mt-40">Plugins</h4>
                                 <div class="row">
-                                    <?php foreach ($model::PLUGINS as $key => $label):?>
+                                    <?php
+                                    $availablePlugins = $availablePlugins ?? $model->getAvailablePlugins();
+                                    foreach ($availablePlugins as $key => $label):?>
                                         <div class="col-md-6 mb-3">
                                             <div class="form-check">
                                                 <input type="checkbox" class="form-check-input" id="plugin_<?= $key ?>" name="plugins[]" value="<?= $key ?>">

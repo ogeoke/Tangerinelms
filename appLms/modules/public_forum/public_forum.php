@@ -91,10 +91,10 @@ function forum()
     require_once _base_ . '/lib/lib.table.php';
     require_once _base_ . '/lib/lib.form.php';
     $lang = FormaLanguage::CreateInstance('forum');
-
-    $mod_perm = checkPerm('mod', true);
-    $moderate = checkPerm('moderate', true);
-    $add_perm = checkPerm('add', true);
+    $isAdmin = isAdmin();
+    $mod_perm = $isAdmin || checkPerm('mod', true);
+    $moderate = $isAdmin || checkPerm('moderate', true);
+    $add_perm = $isAdmin ||checkPerm('add', true);
     $base_link = 'index.php?modname=public_forum&amp;op=forum';
     $acl_man = \FormaLms\lib\Forma::getAclManager();
 
@@ -106,19 +106,20 @@ function forum()
     $tb->setLink($base_link);
 
     $ini = $tb->getSelectedElement();
+    $tenant_query = getTenantQuery($GLOBALS['prefix_lms'] . "_forum","f");
 
     // Construct query for forum display
     if ($mod_perm) {
         $query_view_forum = '
 		SELECT f.idForum, f.title, f.description, f.num_thread, f.num_post, f.locked, f.emoticons
 		FROM ' . $GLOBALS['prefix_lms'] . "_forum AS f
-		WHERE f.idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "'
+		WHERE f.idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "' $tenant_query
 		ORDER BY f.sequence
 		LIMIT $ini, " . FormaLms\lib\Get::sett('visuItem');
 
         $query_num_view = '
 		SELECT COUNT(*) FROM ' . $GLOBALS['prefix_lms'] . "_forum AS f
-		WHERE f.idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "'";
+		WHERE f.idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "' $tenant_query";
     } else {
         $acl = \FormaLms\lib\Forma::getAcl();;
         $all_user_idst = $acl->getSTGroupsST(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
@@ -127,7 +128,7 @@ function forum()
         $query_view_forum = '
 		SELECT DISTINCT f.idForum, f.title, f.description, f.num_thread, f.num_post, f.locked, f.emoticons,f.sequence
 		FROM ' . $GLOBALS['prefix_lms'] . "_forum AS f
-		WHERE f.idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "'
+		WHERE f.idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "' $tenant_query
 		ORDER BY f.sequence ";
 
         $query_view_forum = '
@@ -135,13 +136,13 @@ function forum()
 		FROM %lms_forum AS f
 			LEFT JOIN ' . $GLOBALS['prefix_lms'] . "_forum_access AS fa ON ( f.idForum = fa.idForum )
 		WHERE f.idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "' AND
-			( fa.idMember IS NULL OR fa.idMember IN (" . implode(',', $all_user_idst) . ' )  )
+			( fa.idMember IS NULL OR fa.idMember IN (" . implode(',', $all_user_idst) . ' )  ) '. $tenant_query .'
 		ORDER BY f.sequence ';
 
         $query_num_view = '
 		SELECT COUNT( DISTINCT f.idForum )
 		FROM ' . $GLOBALS['prefix_lms'] . "_forum AS f
-		WHERE f.idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "'";
+		WHERE f.idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "' $tenant_query";
     }
 
     $re_forum = sql_query($query_view_forum);
@@ -151,7 +152,7 @@ function forum()
 	SELECT f.idForum, m.idThread, m.posted, m.title, m.author
 	FROM %lms_forum AS f LEFT JOIN
 		' . $GLOBALS['prefix_lms'] . "_forummessage AS m ON ( f.last_post = m.idMessage )
-	WHERE f.idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "'");
+	WHERE f.idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "' $tenant_query");
     while (list($idF_p, $idT_p, $posted, $title_p, $id_a) = sql_fetch_row($re_last_post)) {
         if ($posted !== null) {
             $last_post[$idF_p]['info'] = Format::date($posted) . '<br />' . substr(strip_tags($title_p), 0, 15) . ' ...';
@@ -570,7 +571,8 @@ function forum()
 
 function addforum()
 {
-    checkPerm('add');
+    $isAdmin = isAdmin();
+    $isAdmin || checkPerm('add');
 
     require_once _base_ . '/lib/lib.form.php';
 
@@ -636,7 +638,8 @@ function addforum()
 
 function insforum()
 {
-    checkPerm('add');
+    $isAdmin = isAdmin();
+    $isAdmin || checkPerm('add');
 
     $undo = FormaLms\lib\Get::pReq('undo', DOTY_MIXED, false);
     $title = FormaLms\lib\Get::pReq('title', DOTY_STRING, Lang::t('_NOTITLE'));
@@ -671,7 +674,7 @@ function insforum()
         Util::jump_to('index.php?modname=public_forum&op=forum&result=err');
     }
     list($idForum) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
-
+    updateTenantIdAfterInsert( $GLOBALS['prefix_lms'] . "_forum", null, "idForum");
     if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
         $id_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
         $perm = [];
@@ -741,7 +744,8 @@ function insforum()
 
 function modforum()
 {
-    checkPerm('mod');
+    $isAdmin = isAdmin();
+    $isAdmin || checkPerm('mod');
 
     require_once _base_ . '/lib/lib.form.php';
 
@@ -810,7 +814,8 @@ function modforum()
 
 function upforum()
 {
-    checkPerm('mod');
+    $isAdmin = isAdmin();
+    $isAdmin ||checkPerm('mod');
 
     $idForum = FormaLms\lib\Get::pReq('idForum', DOTY_INT, 0);
     $undo = FormaLms\lib\Get::pReq('undo', DOTY_MIXED, false);
@@ -840,7 +845,8 @@ function upforum()
 
 function moveforum($idForum, $direction)
 {
-    checkPerm('mod');
+    $isAdmin = isAdmin();
+    $isAdmin ||checkPerm('mod');
 
     $idForum = sanitizeInt($idForum);
     $idCourse = sanitizeInt(PUBLIC_FORUM_COURSE_ID);
@@ -876,7 +882,8 @@ function moveforum($idForum, $direction)
 
 function changestatus()
 {
-    checkPerm('mod');
+    $isAdmin = isAdmin();
+    $isAdmin ||checkPerm('mod');
 
     $idForum = sanitizeInt($_GET['idForum']);
     $idCourse = sanitizeInt(PUBLIC_FORUM_COURSE_ID);
@@ -903,7 +910,8 @@ function changestatus()
 
 function delforum()
 {
-    checkPerm('mod');
+    $isAdmin = isAdmin();
+    $isAdmin ||checkPerm('mod');
 
     require_once _base_ . '/lib/lib.form.php';
     $lang = FormaLanguage::createInstance('forum');
@@ -977,7 +985,8 @@ function delforum()
 
 function modforumaccess()
 {
-    checkPerm('mod');
+    $isAdmin = isAdmin();
+    $isAdmin ||checkPerm('mod');
 
     require_once _base_ . '/lib/lib.userselector.php';
     $lang = FormaLanguage::createInstance('forum', 'lms');
@@ -1220,7 +1229,7 @@ function saveForumPerm($idForum, $selected_items, $database_items)
     }
 
     include_once $GLOBALS['where_cms'] . '/lib/lib.reloadperm.php';
-    setCmsReloadPerm();
+    // setCmsReloadPerm();
 }
 
 function getForumPermList()

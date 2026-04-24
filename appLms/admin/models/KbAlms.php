@@ -60,7 +60,7 @@ class KbAlms extends Model
     public function getResources($folder_id, $start = false, $limit = false, $sort = false, $dir = false, $where = false, $search = false, $count = false, $all_if_root = false, $show_what = true)
     {
         $res = ['data' => [], 'id_arr' => [], 'count' => -1];
-
+        $tenant_query = getTenantQuery("%lms_kb_res", "kr");
         $fields = '*';
         $qtxt = 'SELECT ' . $fields . ' FROM %lms_kb_res as kr ';
 
@@ -71,7 +71,9 @@ class KbAlms extends Model
         }
 
         if (!empty($where)) {
-            $where = ' WHERE ' . $where;
+            $where = ' WHERE ' . $where . $tenant_query;
+        }else{
+             $where = ' WHERE 1' . $tenant_query;
         }
 
         $_where = '';
@@ -179,9 +181,13 @@ class KbAlms extends Model
     public function count($where)
     {
         $res = 0;
+        $tenant_query = getTenantQuery("%lms_kb_res");
+
         $qtxt = 'SELECT COUNT(*) as tot FROM %lms_kb_res';
         if (!empty($where)) {
-            $qtxt .= ' WHERE ' . $where;
+            $qtxt .= ' WHERE ' . $where . $tenant_query;
+        }else{
+            $qtxt .= ' WHERE 1 ' . $tenant_query;
         }
 
         $q = sql_query($qtxt);

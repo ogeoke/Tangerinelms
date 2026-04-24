@@ -25,13 +25,13 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
 function news()
 {
-    checkPerm('view');
+    checkPerm('view', false, false, 'lms');
 
     require_once _base_ . '/lib/lib.form.php';
     require_once _base_ . '/lib/lib.table.php';
     require_once _base_ . '/lib/lib.navbar.php';
 
-    $mod_perm = checkPerm('mod', true);
+    $mod_perm = checkPerm('mod', true, false, 'lms');
     $lang = FormaLanguage::createInstance('admin_news', 'lms');
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
@@ -40,11 +40,11 @@ function news()
     $nav_bar = new NavBar('ini', FormaLms\lib\Get::sett('visuItem'), 0, 'link');
 
     $ini = $nav_bar->getSelectedElement();
-
+    $tenant_query = getTenantQuery($GLOBALS['prefix_lms'] . "_news_internal");
     //search query
     $query_news = '
 	SELECT idNews, publish_date, title, short_desc, important
-	FROM ' . $GLOBALS['prefix_lms'] . "_news_internal
+	FROM ' . $GLOBALS['prefix_lms'] . "_news_internal WHERE 1 ". $tenant_query ."
 	ORDER BY important DESC, publish_date DESC
 	LIMIT $ini," . FormaLms\lib\Get::sett('visuItem');
 
@@ -152,7 +152,7 @@ function news()
 
 function editnews($load = false)
 {
-    checkPerm('mod');
+    checkPerm('mod', false, false, 'lms');
 
     require_once _base_ . '/lib/lib.form.php';
 
@@ -164,12 +164,12 @@ function editnews($load = false)
     $id_news = importVar('id_news', true, 0);
     $all_languages = ['-1' => Lang::t('_ALL', 'standard')];
     $all_languages += \FormaLms\lib\Forma::langManager()->getAllLangCode();
-
+    $tenant_query = getTenantQuery($GLOBALS['prefix_lms'] . "_news_internal");
     if ($load) {
         $query_news = '
 		SELECT title, short_desc, long_desc, important, language
 		FROM ' . $GLOBALS['prefix_lms'] . "_news_internal
-		WHERE idNews = '" . $id_news . "'";
+		WHERE idNews = '" . $id_news . "'" . $tenant_query;
         list($title, $short_desc, $long_desc, $impo, $lang_sel) = sql_fetch_row(sql_query($query_news));
         $title = !empty($title) ? Layout::cleanSlashes($title) : '';
         $short_desc = !empty($short_desc) ? Layout::cleanSlashes($short_desc) : '';
@@ -217,7 +217,7 @@ function editnews($load = false)
 
 function editviewer()
 {
-    checkPerm('mod');
+    checkPerm('mod', false, false, 'lms');
 
     require_once _base_ . '/lib/lib.userselector.php';
     require_once _base_ . '/lib/lib.form.php';
@@ -308,7 +308,7 @@ function savenews()
     if ($lang_sel !== -1 && isset($all_languages[$lang_sel])) {
         $language = sql_escape_string($all_languages[$lang_sel]);
     }
-    
+    $tenant_query = getTenantQuery($GLOBALS['prefix_lms'] . "_news_internal");
     if ($load == 1) {
         
         $query_insert = '
@@ -318,7 +318,7 @@ function savenews()
 			long_desc = " . $long_desc . " ,
 			important = '" . $important . "' ,
 			language = '" . $language . "'
-		WHERE idNews = '" . $id_news . "'";
+		WHERE idNews = '" . $id_news . "'" . $tenant_query;
         if (!sql_query($query_insert)) {
             Util::jump_to('index.php?modname=internal_news&op=news&result=err');
         }
@@ -337,23 +337,24 @@ function savenews()
         if (!sql_query($query_insert)) {
             Util::jump_to('index.php?modname=internal_news&op=news&result=err');
         }
+        updateTenantIdAfterInsert($GLOBALS['prefix_lms'] . "_news_internal", null, 'idNews');
         Util::jump_to('index.php?modname=internal_news&op=news&result=ok');
     }
 }
 
 function delnews()
 {
-    checkPerm('mod');
+    checkPerm('mod', false, false, 'lms');
 
     require_once _base_ . '/lib/lib.form.php';
 
     $id_news = FormaLms\lib\Get::req('id_news', DOTY_INT, 0);
     $lang = FormaLanguage::createInstance('admin_news', 'lms');
-
+    $tenant_query = getTenantQuery($GLOBALS['prefix_lms'] . "_news_internal");
     if (FormaLms\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
         $query_news = '
 		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_news_internal
-		WHERE idNews = '" . $id_news . "'";
+		WHERE idNews = '" . $id_news . "'" . $tenant_query;
         if (!sql_query($query_news)) {
             Util::jump_to('index.php?modname=internal_news&op=news&result=err_del');
         } else {

@@ -17,6 +17,11 @@ class MultitenancyAdm extends Model
         'success_manager' => 'Success manager',
     ];
 
+    const REQUIRED_PACKAGE_PLUGINS = [
+        'FormaAuth',
+        'SupportDesk'
+    ];
+
     public function __construct()
     {
         $this->db = \FormaLms\db\DbConn::getInstance();
@@ -50,10 +55,49 @@ class MultitenancyAdm extends Model
         return $package;
     }
 
-    public function getAvailablePlugins(array $selectedPlugins = [])
+    public function getRequiredPackagePlugins()
+    {
+        return self::REQUIRED_PACKAGE_PLUGINS;
+    }
+
+    private function normalizePackagePlugins($plugins)
+    {
+        if (!is_array($plugins)) {
+            $plugins = [];
+        }
+
+        $plugins = array_merge($plugins, self::REQUIRED_PACKAGE_PLUGINS);
+
+        return array_values(array_unique(array_filter(array_map('strval', $plugins), static function ($plugin) {
+            return trim($plugin) !== '';
+        })));
+    }
+
+    public function getAvailablePlugins(array $selectedPlugins = [], $installedOnly = false)
     {
         $plugins = [];
+        $limitToSelectedPlugins = function_exists('isCloudInstance')
+            && isCloudInstance()
+            && function_exists('isTenantInstance')
+            && isTenantInstance();
+
         $query = "SELECT name, title FROM core_plugin WHERE active = 1 ORDER BY priority ASC, title ASC";
+        if ($limitToSelectedPlugins) {
+            $selectedPlugins = array_values(array_unique(array_filter(array_map('strval', $selectedPlugins), static function ($name) {
+                return trim($name) !== '';
+            })));
+
+            if (empty($selectedPlugins)) {
+                return [];
+            }
+
+            $quotedPlugins = array_map(static function ($name) {
+                return "'" . sanitizeData($name) . "'";
+            }, $selectedPlugins);
+
+            $query = "SELECT name, title FROM core_plugin WHERE active = 1 AND name IN (" . implode(',', $quotedPlugins) . ") ORDER BY priority ASC, title ASC";
+        }
+
         $res = sql_query($query);
 
         if ($res) {
@@ -68,11 +112,13 @@ class MultitenancyAdm extends Model
             }
         }
 
-        // Keep legacy/disabled saved plugins selectable when editing a package.
-        foreach ($selectedPlugins as $name) {
-            $name = (string)$name;
-            if ($name !== '' && !isset($plugins[$name])) {
-                $plugins[$name] = $name;
+        if (!$installedOnly) {
+            // Keep legacy/disabled saved plugins selectable when editing a package.
+            foreach ($selectedPlugins as $name) {
+                $name = (string)$name;
+                if ($name !== '' && !isset($plugins[$name])) {
+                    $plugins[$name] = $name;
+                }
             }
         }
 
@@ -106,7 +152,7 @@ class MultitenancyAdm extends Model
         }
         $features_json = sanitizeData(json_encode($features));
 
-        $plugins = isset($post['plugins']) ? (array)$post['plugins'] : [];
+        $plugins = $this->normalizePackagePlugins($post['plugins'] ?? []);
         $plugins_json = sanitizeData(json_encode($plugins));
 
         try {
@@ -172,7 +218,7 @@ class MultitenancyAdm extends Model
         }
         $features_json = sanitizeData(json_encode($features));
 
-        $plugins = isset($post['plugins']) ? (array)$post['plugins'] : [];
+        $plugins = $this->normalizePackagePlugins($post['plugins'] ?? []);
         $plugins_json = sanitizeData(json_encode($plugins));
 
         try {
@@ -222,7 +268,7 @@ class MultitenancyAdm extends Model
 
         while ($row = sql_fetch_array($result)) {
             $row['features'] = json_decode($row['features'], true);
-            $row['plugins'] = json_decode($row['plugins'], true);
+            $row['plugins'] = $this->normalizePackagePlugins(json_decode($row['plugins'], true));
             $row = $this->normalizePackageLimits($row);
             $packages[] = $row;
         }
@@ -242,7 +288,7 @@ class MultitenancyAdm extends Model
         if ($result && sql_num_rows($result) > 0) {
             $package = sql_fetch_assoc($result);
             $package['features'] = json_decode($package['features'], true);
-            $package['plugins'] = json_decode($package['plugins'], true);
+            $package['plugins'] = $this->normalizePackagePlugins(json_decode($package['plugins'], true));
             $package = $this->normalizePackageLimits($package);
         }
 
@@ -308,7 +354,7 @@ class MultitenancyAdm extends Model
 
         if ($package) {
             $package['features'] = json_decode($package['features'], true);
-            $package['plugins'] = json_decode($package['plugins'], true);
+            $package['plugins'] = $this->normalizePackagePlugins(json_decode($package['plugins'], true));
         }
 
         return $package;
@@ -396,7 +442,7 @@ class MultitenancyAdm extends Model
 
     public function installDefaultPackage($clean = true)
     {
-        $defaultPlugins = array_keys($this->getAvailablePlugins());
+        $defaultPlugins = $this->normalizePackagePlugins(array_keys($this->getAvailablePlugins()));
 
         $packages = [
             [
@@ -565,7 +611,7 @@ class MultitenancyAdm extends Model
                     '" . sanitizeData($package['support_level']) . "',
                     '" . sanitizeData($package['call_to_action']) . "',
                     '" . sanitizeData(json_encode($package['features'])) . "',
-                    '" . sanitizeData(json_encode($package['plugins'])) . "',
+                    '" . sanitizeData(json_encode($this->normalizePackagePlugins($package['plugins']))) . "',
                     '" . (int)$package['is_active'] . "',
                     '" . (int)$package['is_trial'] . "',
                     $trial_days,
@@ -798,7 +844,7 @@ class MultitenancyAdm extends Model
         $subscriptions = [];
         while ($row = sql_fetch_assoc($result)) {
             $row['package_features'] = json_decode($row['package_features'], true);
-            $row['package_plugins'] = json_decode($row['package_plugins'], true);
+            $row['package_plugins'] = $this->normalizePackagePlugins(json_decode($row['package_plugins'], true));
             if ($row['is_trial']) {
                 $now = time();
                 $trialEnd = strtotime($row['trial_ends_at']);

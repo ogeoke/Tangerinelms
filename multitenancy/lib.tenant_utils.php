@@ -526,6 +526,13 @@ if (!function_exists('getTenantDisabledPlugins')) {
             return [];
         }
 
+        $appInstance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
+        $instancesWithoutTenantDisabledPlugins = ['humanmanager'];
+
+        if (in_array($appInstance, $instancesWithoutTenantDisabledPlugins, true)) {
+            return [];
+        }
+
         $tenantId = $tenantId ?? getCurrentTenantId();
         $tenantId = (int)$tenantId;
 
@@ -803,4 +810,3 @@ if (!function_exists('getAdminSubscriptionBanner')) {
         ];
     }
 }
-

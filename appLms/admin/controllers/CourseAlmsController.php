@@ -1740,4 +1740,25 @@ class CourseAlmsController extends AlmsController
 
         echo $this->json->encode($res);
     }
+
+    public function ai_course_builder()
+    {
+        $idst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $token = bin2hex(random_bytes(32));
+
+        $expiresAt = date('Y-m-d H:i:s', strtotime('+10 minutes'));
+
+        sql_query("DELETE FROM core_sso_tokens WHERE user_id = $idst");
+
+        sql_query("
+            INSERT INTO core_sso_tokens (user_id, token, expires_at)
+            VALUES ($idst, '$token', '$expiresAt')
+        ");
+
+        $redirectUrl = strtolower(\EnvUtil::getEnv('AI_COURSE_BUILDER_URL'));
+        $redirectUrl .= "/sso-login?token=" . urlencode($token);
+
+        header("Location: $redirectUrl");
+        exit;
+    }
 }

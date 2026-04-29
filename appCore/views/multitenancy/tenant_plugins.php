@@ -74,7 +74,9 @@
                                 <input type="hidden" name="package_id" value="<?php echo (int)$package['id']; ?>">
 
                                 <div class="row">
+                                    <?php $requiredPlugins = method_exists($model, 'getRequiredPackagePlugins') ? $model->getRequiredPackagePlugins() : []; ?>
                                     <?php foreach ($availablePlugins as $pluginKey => $pluginLabel): ?>
+                                        <?php if (in_array($pluginKey, $requiredPlugins, true)) { continue; } ?>
                                         <div class="col-md-6 col-lg-4 mb-3">
                                             <div class="form-check d-flex align-items-center p-2 border rounded bg-light">
                                                 <input type="checkbox"
@@ -138,4 +140,3 @@
         justify-content: space-between;
     }
 </style>
-

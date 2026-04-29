@@ -81,7 +81,7 @@ class MultitenancyAdmController extends AdmController
         $activePackage = $this->model->getActiveSubscription($tenantId);
         $package = !empty($activePackage['package_id']) ? $this->model->getPackageById((int)$activePackage['package_id']) : [];
         $tenantDisabledPlugins = getTenantDisabledPlugins($tenantId);
-        $availablePlugins = !empty($package) ? $this->model->getAvailablePlugins((array)($package['plugins'] ?? [])) : [];
+        $availablePlugins = !empty($package) ? $this->model->getAvailablePlugins((array)($package['plugins'] ?? []),true) : [];
 
         $this->render('tenant_plugins', [
             'model' => $this->model,
@@ -109,6 +109,9 @@ class MultitenancyAdmController extends AdmController
 
         $this->render('package_form', [
             'model' => $this->model,
+            'package' => [
+                'plugins' => $this->model->getRequiredPackagePlugins(),
+            ],
             'availablePlugins' => $this->model->getAvailablePlugins(),
             'settings' => $this->model->getPaymentSettings()
         ]);
@@ -257,7 +260,8 @@ class MultitenancyAdmController extends AdmController
 
         $packagePlugins = array_values((array)($package['plugins'] ?? []));
         $requestedDisabledPlugins = (array)FormaLms\lib\Get::req('disabled_plugins', DOTY_MIXED, []);
-        $disabledPlugins = array_values(array_unique(array_intersect($requestedDisabledPlugins, $packagePlugins)));
+        $requiredPlugins = method_exists($this->model, 'getRequiredPackagePlugins') ? $this->model->getRequiredPackagePlugins() : [];
+        $disabledPlugins = array_values(array_diff(array_unique(array_intersect($requestedDisabledPlugins, $packagePlugins)), $requiredPlugins));
 
         if ($this->model->saveTenantDisabledPlugins($tenantId, $disabledPlugins)) {
             Notification::success('Tenant plugin preferences saved successfully');

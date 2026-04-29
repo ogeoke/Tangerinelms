@@ -81,7 +81,8 @@ class MultitenancyAdmController extends AdmController
         $activePackage = $this->model->getActiveSubscription($tenantId);
         $package = !empty($activePackage['package_id']) ? $this->model->getPackageById((int)$activePackage['package_id']) : [];
         $tenantDisabledPlugins = getTenantDisabledPlugins($tenantId);
-        $availablePlugins = !empty($package) ? $this->model->getAvailablePlugins((array)($package['plugins'] ?? []),true) : [];
+        $tenantPlugins = !empty($package) ? $this->model->getTenantEntitledPlugins($tenantId) : [];
+        $availablePlugins = !empty($tenantPlugins) ? $this->model->getAvailablePlugins($tenantPlugins, true) : [];
 
         $this->render('tenant_plugins', [
             'model' => $this->model,
@@ -89,6 +90,7 @@ class MultitenancyAdmController extends AdmController
             'activePackage' => $activePackage,
             'package' => $package,
             'availablePlugins' => $availablePlugins,
+            'tenantPlugins' => $tenantPlugins,
             'tenantDisabledPlugins' => $tenantDisabledPlugins,
         ]);
     }
@@ -258,10 +260,10 @@ class MultitenancyAdmController extends AdmController
             Util::jump_to('index.php?r=adm/multitenancy/packages');
         }
 
-        $packagePlugins = array_values((array)($package['plugins'] ?? []));
+        $tenantPlugins = $this->model->getTenantEntitledPlugins($tenantId);
         $requestedDisabledPlugins = (array)FormaLms\lib\Get::req('disabled_plugins', DOTY_MIXED, []);
         $requiredPlugins = method_exists($this->model, 'getRequiredPackagePlugins') ? $this->model->getRequiredPackagePlugins() : [];
-        $disabledPlugins = array_values(array_diff(array_unique(array_intersect($requestedDisabledPlugins, $packagePlugins)), $requiredPlugins));
+        $disabledPlugins = array_values(array_diff(array_unique(array_intersect($requestedDisabledPlugins, $tenantPlugins)), $requiredPlugins));
 
         if ($this->model->saveTenantDisabledPlugins($tenantId, $disabledPlugins)) {
             Notification::success('Tenant plugin preferences saved successfully');
@@ -604,8 +606,42 @@ class MultitenancyAdmController extends AdmController
         }
 
         $this->render('tenant_details', [
-            'tenant' => $tenantDetails
+            'tenant' => $tenantDetails,
+            'availablePlugins' => $this->model->getAvailablePlugins([], false, false),
+            'tenantPackagePlugins' => $this->model->getTenantPackagePlugins($orgId),
+            'tenantExtraPlugins' => $this->model->getTenantExtraPlugins($orgId),
+            'requiredPlugins' => $this->model->getRequiredPackagePlugins(),
         ]);
+    }
+
+    public function save_tenant_extra_plugins()
+    {
+        $this->checkUserAccess(null);
+
+        $orgId = FormaLms\lib\Get::req('orgId', DOTY_INT, 0);
+        if (!$orgId) {
+            Notification::error('Invalid Tenant ID');
+            Util::jump_to('index.php?r=adm/multitenancy/tenants');
+        }
+
+        $tenantDetails = $this->model->getTenantDetails($orgId);
+        if (empty($tenantDetails)) {
+            Notification::error('Tenant details not found. Please try again.');
+            Util::jump_to('index.php?r=adm/multitenancy/tenants');
+        }
+
+        $requestedPlugins = (array)FormaLms\lib\Get::req('extra_plugins', DOTY_MIXED, []);
+        $packagePlugins = $this->model->getTenantPackagePlugins($orgId);
+        $requiredPlugins = $this->model->getRequiredPackagePlugins();
+        $extraPlugins = array_values(array_diff(array_unique($requestedPlugins), $packagePlugins, $requiredPlugins));
+
+        if ($this->model->saveTenantExtraPlugins($orgId, $extraPlugins)) {
+            Notification::success('Tenant plugin access saved successfully');
+        } else {
+            Notification::error('Failed to save tenant plugin access');
+        }
+
+        Util::jump_to('index.php?r=adm/multitenancy/details&orgId=' . (int)$orgId);
     }
 
     public function delete_tenant()

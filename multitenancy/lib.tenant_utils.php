@@ -573,6 +573,55 @@ if (!function_exists('getTenantDisabledPlugins')) {
     }
 }
 
+if (!function_exists('getTenantExtraPlugins')) {
+    function getTenantExtraPlugins(?int $tenantId = null): array
+    {
+        static $cache = [];
+
+        if (!isCloudInstance()) {
+            return [];
+        }
+
+        $tenantId = $tenantId ?? getCurrentTenantId();
+        $tenantId = (int)$tenantId;
+
+        if ($tenantId <= 0) {
+            return [];
+        }
+
+        if (array_key_exists($tenantId, $cache)) {
+            return $cache[$tenantId];
+        }
+
+        $extraPlugins = [];
+        $query = "SELECT param_value FROM core_setting WHERE tenant_id = " . $tenantId . " AND param_name = 'tenant_extra_plugins' LIMIT 1";
+        $res = sql_query($query);
+
+        if ($res && sql_num_rows($res) > 0) {
+            $row = sql_fetch_assoc($res);
+            $value = (string)($row['param_value'] ?? '');
+
+            if ($value !== '') {
+                $decoded = json_decode($value, true);
+                if (is_array($decoded)) {
+                    $extraPlugins = array_values(array_unique(array_filter(array_map('strval', $decoded), static function ($plugin) {
+                        return trim($plugin) !== '';
+                    })));
+                } else {
+                    $legacy = array_map('trim', explode(',', $value));
+                    $extraPlugins = array_values(array_unique(array_filter($legacy, static function ($plugin) {
+                        return $plugin !== '';
+                    })));
+                }
+            }
+        }
+
+        $cache[$tenantId] = $extraPlugins;
+
+        return $extraPlugins;
+    }
+}
+
 if (!function_exists('getTenantSettingsQuery')) {
     function getTenantSettingsQuery($tableName): string
     {

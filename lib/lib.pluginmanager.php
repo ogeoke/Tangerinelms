@@ -220,6 +220,10 @@ class PluginManager
             $plugins = [];
         }
 
+        if (function_exists('getTenantExtraPlugins')) {
+            $plugins = array_merge($plugins, getTenantExtraPlugins($tenantId));
+        }
+
         $plugins = array_merge($plugins, self::REQUIRED_PACKAGE_PLUGINS);
 
         $cache[$tenantId] = array_values(array_unique(array_filter(array_map('strval', $plugins), static function ($plugin) {

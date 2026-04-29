@@ -73,10 +73,128 @@ class MultitenancyAdm extends Model
         })));
     }
 
-    public function getAvailablePlugins(array $selectedPlugins = [], $installedOnly = false)
+    private function normalizePluginList($plugins)
+    {
+        if (!is_array($plugins)) {
+            $plugins = [];
+        }
+
+        return array_values(array_unique(array_filter(array_map('strval', $plugins), static function ($plugin) {
+            return trim($plugin) !== '';
+        })));
+    }
+
+    private function getTenantPluginSetting($tenantId, $paramName)
+    {
+        $tenantId = (int)$tenantId;
+        $paramName = sanitizeData($paramName);
+
+        if ($tenantId <= 0 || $paramName === '') {
+            return [];
+        }
+
+        $query = "SELECT param_value FROM core_setting WHERE tenant_id = " . $tenantId . " AND param_name = '" . $paramName . "' LIMIT 1";
+        $res = sql_query($query);
+
+        if (!$res || sql_num_rows($res) <= 0) {
+            return [];
+        }
+
+        $row = sql_fetch_assoc($res);
+        $value = (string)($row['param_value'] ?? '');
+        if ($value === '') {
+            return [];
+        }
+
+        $decoded = json_decode($value, true);
+        if (is_array($decoded)) {
+            return $this->normalizePluginList($decoded);
+        }
+
+        return $this->normalizePluginList(array_map('trim', explode(',', $value)));
+    }
+
+    private function saveTenantPluginSetting($tenantId, $paramName, array $plugins)
+    {
+        $tenantId = (int)$tenantId;
+        $paramName = sanitizeData($paramName);
+
+        if ($tenantId <= 0 || $paramName === '') {
+            return false;
+        }
+
+        $plugins = $this->normalizePluginList($plugins);
+        $value = sanitizeData(json_encode($plugins));
+        $now = date('Y-m-d H:i:s');
+
+        $existing = sql_query("SELECT id FROM core_setting WHERE tenant_id = " . $tenantId . " AND param_name = '" . $paramName . "' LIMIT 1");
+        if ($existing && sql_num_rows($existing) > 0) {
+            $row = sql_fetch_assoc($existing);
+            $id = (int)($row['id'] ?? 0);
+
+            return (bool)sql_query("UPDATE core_setting SET param_value = '" . $value . "', updated_at = '" . $now . "' WHERE id = " . $id);
+        }
+
+        return (bool)sql_query("INSERT INTO core_setting (
+            param_name, param_value, value_type, max_size, pack, regroup, sequence, param_load, hide_in_modify, extra_info, tenant_id, created_at, updated_at
+        ) VALUES (
+            '" . $paramName . "', '" . $value . "', 'string', 65535, 'tenant_plugins', 0, 0, 1, 1, '', " . $tenantId . ", '" . $now . "', '" . $now . "'
+        )");
+    }
+
+    public function getTenantExtraPlugins($tenantId)
+    {
+        return $this->getTenantPluginSetting($tenantId, 'tenant_extra_plugins');
+    }
+
+    public function saveTenantExtraPlugins($tenantId, array $plugins)
+    {
+        $availablePlugins = array_keys($this->getAvailablePlugins([], false, false));
+        $plugins = array_intersect($this->normalizePluginList($plugins), $availablePlugins);
+
+        return $this->saveTenantPluginSetting($tenantId, 'tenant_extra_plugins', $plugins);
+    }
+
+    public function getTenantDisabledPlugins($tenantId)
+    {
+        return $this->getTenantPluginSetting($tenantId, 'tenant_disabled_plugins');
+    }
+
+    public function saveTenantDisabledPlugins($tenantId, array $plugins)
+    {
+        $plugins = array_diff($this->normalizePluginList($plugins), self::REQUIRED_PACKAGE_PLUGINS);
+
+        return $this->saveTenantPluginSetting($tenantId, 'tenant_disabled_plugins', $plugins);
+    }
+
+    public function getTenantPackagePlugins($tenantId)
+    {
+        $activeSubscription = $this->getActiveSubscription($tenantId);
+        if (!$activeSubscription || empty($activeSubscription['package_id'])) {
+            return [];
+        }
+
+        $package = $this->getPackageById((int)$activeSubscription['package_id']);
+        if (empty($package)) {
+            return [];
+        }
+
+        return $this->normalizePackagePlugins($package['plugins'] ?? []);
+    }
+
+    public function getTenantEntitledPlugins($tenantId)
+    {
+        return $this->normalizePackagePlugins(array_merge(
+            $this->getTenantPackagePlugins($tenantId),
+            $this->getTenantExtraPlugins($tenantId)
+        ));
+    }
+
+    public function getAvailablePlugins(array $selectedPlugins = [], $installedOnly = false, $limitForCurrentTenant = true)
     {
         $plugins = [];
-        $limitToSelectedPlugins = function_exists('isCloudInstance')
+        $limitToSelectedPlugins = $limitForCurrentTenant
+            && function_exists('isCloudInstance')
             && isCloudInstance()
             && function_exists('isTenantInstance')
             && isTenantInstance();

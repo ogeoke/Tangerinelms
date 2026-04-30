@@ -352,13 +352,13 @@ class KbAlms extends Model
         $results = [];
 
         $is_subadmin = false;
-        if ($userFilter) {
-            $userlevelid = 0; //$this->getUserLevel();
-            if ($userlevelid != ADMIN_GROUP_GODADMIN) {
-                $orgTree = $this->_getAdminOrgTree();
-                $is_subadmin = true;
-            }
-        }
+        // if ($userFilter) {
+        //     $userlevelid = 0; //$this->getUserLevel();
+        //     if ($userlevelid != ADMIN_GROUP_GODADMIN) {
+        //         $orgTree = $this->_getAdminOrgTree();
+        //         $is_subadmin = true;
+        //     }
+        // }
 
         $folders = $this->getOpenedFolders($node_id);
         if ($folders === false) {
@@ -515,11 +515,13 @@ class KbAlms extends Model
             }
         }
 
+        $tenant_query = getTenantQuery("%lms_kb_res", "t1");
+
         $lang_code = ($language == false ? Lang::get() : $language);
         $search_query = "SELECT	t1.node_id, t1.parent_id, t1.lev, t1.iLeft, t1.iRight, t2.node_title
 			FROM %lms_kb_tree AS t1 LEFT JOIN	%lms_kb_tree_info AS t2
 			ON (t1.node_id = t2.id_dir AND t2.lang_code = '" . $lang_code . "' )
-			WHERE t1.parent_id = '" . (int) $node_id . "' " . $query_filter . ' ORDER BY t2.node_title';
+			WHERE t1.parent_id = '" . (int) $node_id . "' " . $query_filter . $tenant_query . ' ORDER BY t2.node_title';
         $re = sql_query($search_query);
 
         $output = [];
@@ -658,7 +660,7 @@ class KbAlms extends Model
                 . "('" . (int) $id_parent . "', '" . (int) $level . "', " . (int) $new_limits['iLeft'] . ', ' . ((int) $new_limits['iRight'] + 1) . ')';
             $res = sql_query($query);
             $id = $this->db->insert_id();
-
+            updateTenantIdAfterInsert('%lms_kb_tree', $id, 'node_id');
             //if node has been correctly inserted then ...
             if ($id) {
                 //insert translations in database

@@ -42,9 +42,11 @@ class LabelAlms extends Model
 
     public function getLabels($start_index, $results, $sort, $dir)
     {
+        $tenant_query = getTenantQuery("%lms_label");
         $query = 'SELECT id_common_label, lang_code, title, description, file_name, sequence'
                     . ' FROM %lms_label'
                     . " WHERE lang_code = '" . Lang::get() . "'"
+                    . $tenant_query
                     . ' ORDER BY sequence ';
         $result = sql_query($query);
 
@@ -63,9 +65,10 @@ class LabelAlms extends Model
 
     public function getTotalLabelsCount()
     {
+        $tenant_query = getTenantQuery("%lms_label");
         $query = 'SELECT DISTINCT(id_common_label)'
                     . ' FROM %lms_label'
-                    . " WHERE lang_code = '" . Lang::get() . "'";
+                    . " WHERE lang_code = '" . Lang::get() . "'" . $tenant_query;
 
         $res = sql_num_rows(sql_query($query));
 
@@ -95,7 +98,11 @@ class LabelAlms extends Model
                     . ' (id_common_label, lang_code, title, description, file_name)'
                     . ' VALUES (' . $id_common_label . ", '" . $lang_code . "', '" . $title . "', '" . $description . "', '" . $file_name . "')";
 
-        return sql_query($query);
+        $res = sql_query($query);
+        if($res) {
+            updateTenantIdAfterInsert("%lms_label");
+        }
+        return $res;
     }
 
     public function move_up($id_common_label)
@@ -223,9 +230,11 @@ class LabelAlms extends Model
 
     public function getLabelFromDropdown($mod_course = false)
     {
+        $tenant_query = getTenantQuery("%lms_label");
         $query = 'SELECT id_common_label, title'
                     . ' FROM %lms_label'
                     . " WHERE lang_code = '" . Lang::get() . "'"
+                    . $tenant_query
                     . ' ORDER BY title';
 
         $result = sql_query($query);
@@ -318,11 +327,13 @@ class LabelAlms extends Model
 
     public function getDropdownLabelForUser($id_user)
     {
+        $tenant_query = getTenantQuery("%lms_label", "l");
         $query = 'SELECT l.id_common_label, l.title'
                     . ' FROM %lms_label AS l'
                     . ' JOIN %lms_label_course AS lc ON lc.id_common_label = l.id_common_label'
                     . ' JOIN %lms_courseuser AS cu ON cu.idCourse = lc.id_course'
                     . ' WHERE cu.idUser = ' . (int) $id_user . " AND l.lang_code = '" . Lang::get() . "' "
+                    . $tenant_query
                     . ' GROUP BY l.id_common_label'
                     . ' ORDER BY l.title';
 

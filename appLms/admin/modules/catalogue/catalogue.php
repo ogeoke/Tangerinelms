@@ -52,22 +52,22 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
             if ($all_courses) {
                 $query_catalogue = '
-			SELECT idCatalogue, name, description
-			FROM %lms_catalogue
-			WHERE 1
-			ORDER BY name';
+                SELECT idCatalogue, name, description
+                FROM %lms_catalogue
+                WHERE 1
+			    ORDER BY name';
             } elseif (empty($admin_courses['catalogue'])) {
                 $query_catalogue = '
-			SELECT idCatalogue, name, description
-			FROM %lms_catalogue
-			WHERE 0
-			ORDER BY name';
+                SELECT idCatalogue, name, description
+                FROM %lms_catalogue
+                WHERE 0
+                ORDER BY name';
             } else {
                 $query_catalogue = '
-			SELECT idCatalogue, name, description
-			FROM %lms_catalogue
-			WHERE idCatalogue IN (' . implode(',', $admin_courses['catalogue']) . ')
-			ORDER BY name';
+                SELECT idCatalogue, name, description
+                FROM %lms_catalogue
+                WHERE idCatalogue IN (' . implode(',', $admin_courses['catalogue']) . ')
+                ORDER BY name';
             }
         } else {
             $query_catalogue = '
@@ -257,11 +257,15 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 		( name, description ) VALUES
 		( '" . $name . "', '" . $desc . "' )";
             $re = sql_query($query_catalogue);
+            if($re){
+                updateTenantIdAfterInsert($GLOBALS['prefix_lms'] . "_catalogue", null, 'idCatalogue');
+            }
             if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
                 list($id_cat) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
                 require_once _base_ . '/lib/lib.preference.php';
                 $adminManager = new AdminPreference();
                 $adminManager->addAdminCatalogue($id_cat, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                assignCatalogueToTenant($id_cat);
             }
         }
         Util::jump_to('index.php?modname=catalogue&op=catlist&result=' . ($re ? 'ok' : 'err'));

@@ -817,7 +817,7 @@ class DashboardAdm extends Model
         $where_cond = '';
         $user_idst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
         $user_level = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
-
+        $tenant_query = getTenantQuery('%lms_report_filter');
         if ($user_level != ADMIN_GROUP_GODADMIN) {
             $where_cond .= "AND (author='" . $user_idst . "' OR is_public>0)";
         }
@@ -825,6 +825,7 @@ class DashboardAdm extends Model
         $query = 'SELECT id_filter, filter_name, author, creation_date, is_public '
             . ' FROM %lms_report_filter '
             . ' WHERE (author>0 OR is_public>0) ' . $where_cond
+            . $tenant_query
             . ' ORDER BY filter_name ASC ';
 
         $r = sql_query($query);

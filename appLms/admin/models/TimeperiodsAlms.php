@@ -61,7 +61,8 @@ class TimeperiodsAlms extends Model
         }
 
         //build query
-        $query = 'SELECT * FROM ' . $this->_getPeriodsTable();
+        $tenant_query = getTenantQuery($this->_getPeriodsTable());
+        $query = 'SELECT * FROM ' . $this->_getPeriodsTable() . ' WHERE 1 ' . $tenant_query;
         if (is_array($filter)) {
             if (isset($filter['text']) && $filter['text'] != '') {
                 $query .= " WHERE title LIKE '%" . $filter['text'] . "%' ";
@@ -91,7 +92,8 @@ class TimeperiodsAlms extends Model
     public function getTimePeriodsTotal($filter = false)
     {
         $output = false;
-        $query = 'SELECT COUNT(*) FROM ' . $this->_getPeriodsTable();
+        $tenant_query = getTenantQuery($this->_getPeriodsTable());
+        $query = 'SELECT COUNT(*) FROM ' . $this->_getPeriodsTable() . ' WHERE 1 ' . $tenant_query;
         if (is_array($filter)) {
             if (isset($filter['text']) && $filter['text'] != '') {
                 $query .= " WHERE title LIKE '%" . $filter['text'] . "%' ";
@@ -125,7 +127,9 @@ class TimeperiodsAlms extends Model
         $query = 'INSERT INTO ' . $this->_getPeriodsTable() . ' (title, start_date, end_date) VALUES '
             . " ('" . $data->title . "', '" . $data->start_date . "', '" . $data->end_date . "')";
         $res = sql_query($query);
-
+        if($res) {
+            updateTenantIdAfterInsert($this->_getPeriodsTable(), null, 'id_period');
+        }
         return $res ? true : false;
     }
 

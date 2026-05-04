@@ -25,7 +25,7 @@ class CategoryTreeQuery
                 OR " . $table . ".tenant_id = " . $tId . "
             )";
             
-            // Relax the tenantClause to allow global categories if they contain tenant courses
+            // Allow the tenant clause to include global categories if they contain tenant courses
             $tenantClause = " AND (" . $table . ".tenant_id = " . $tId . " OR " . $table . ".tenant_id IS NULL OR " . $table . ".tenant_id = 0)";
             
             // Ensure course counts only include this tenant's courses

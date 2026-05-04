@@ -129,7 +129,7 @@ class HomepageAdmController extends AdmController
         if (isset($_REQUEST['notuse_template'])) {
             $params['notuse_template'] = true;
         }
-        
+
         isSubdomainVerified();
         $this->showSupportModal();
         $this->render('show', $params);

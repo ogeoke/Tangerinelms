@@ -83,10 +83,12 @@ $info_course =
 echo $info_course;
 //***********************
 
-echo '<div class="tenant_filter_wrap mb-20">
-        <label for="tenant_id" class="fw-bold mb-5 d-block">Filter by Tenant</label>'
-        . Form::getInputDropdown('',"tenant_id", "tenant_id", $tenants, $filter["tenant_id"], "style='width:100%'") .
-     '</div>';
+if ($isSuperAdmin && $isCloudInstance) {
+    echo '<div class="tenant_filter_wrap mb-20">
+            <label for="tenant_id" class="fw-bold mb-5 d-block">Filter by Tenant</label>'
+            . Form::getInputDropdown('',"tenant_id", "tenant_id", $tenants, $filter["tenant_id"], "style='width:100%'") .
+         '</div>';
+}
 
 $_tree_params = [
     "id" => "category_tree",

@@ -130,7 +130,6 @@ class HomepageAdmController extends AdmController
             $params['notuse_template'] = true;
         }
         
-        syncLoginHintSettings();
         isSubdomainVerified();
         $this->showSupportModal();
         $this->render('show', $params);

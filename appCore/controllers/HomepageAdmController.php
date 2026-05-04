@@ -78,7 +78,6 @@ class HomepageAdmController extends AdmController
         $params['block_attempts'] = false;
 
         $maxAttempt = \FormaLms\lib\Get::sett('max_log_attempt', 3);
-        $params['login_hint'] = \FormaLms\lib\Get::sett('login_hint');
         $rateLimiter = new LMSRateLimiter(10, $maxAttempt);
 
         $block_attempts = $rateLimiter->check('login');//$this->model->checkBrute();

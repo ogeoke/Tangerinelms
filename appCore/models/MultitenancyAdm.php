@@ -926,7 +926,7 @@ class MultitenancyAdm extends Model
                  MAX(u.lastenter) as last_activity
                  FROM core_domain_configs d
                  LEFT JOIN core_user u ON u.tenant_id = d.orgId
-                 GROUP BY d.orgId
+                 GROUP BY d.orgId, d.title, d.domain, d.orgCode, d.created_at
                  ORDER BY d.created_at DESC";
 
         $res = sql_query($query);

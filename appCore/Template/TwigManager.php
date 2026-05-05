@@ -91,7 +91,24 @@ class TwigManager
         $filePath = _templates_ . "/standard/script/clientconfig.js";
         $content = "window.frontend = {};\n";
         $content .= "window.frontend.config = JSON.parse('" . $config . "');\n";
-        file_put_contents($filePath, $content);
+        
+        $tempFile = $filePath . '.' . uniqid(mt_rand(), true) . getmypid() . '.tmp';
+
+        $result = file_put_contents($tempFile, $content, LOCK_EX);
+
+        if ($result !== false) {
+            clearstatcache(true, $filePath);
+
+            if (!@rename($tempFile, $filePath)) {
+                if (@unlink($filePath)) {
+                    @rename($tempFile, $filePath);
+                }
+            }
+
+            if (file_exists($tempFile)) {
+                @unlink($tempFile);
+            }
+        }
 
         $this->twig->addGlobal("clientConfig", $config);
 

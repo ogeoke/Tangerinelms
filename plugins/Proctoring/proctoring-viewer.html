@@ -280,112 +280,145 @@
       function updateCameraPreview() {
         if (opener) {
           if (pCameraStream) {
+            var openerDoc = window.opener.document;
+
+            // Inject pulse animation once in the opener document.
+            if (!openerDoc.getElementById("proctoring-widget-style")) {
+              var widgetStyle = openerDoc.createElement("style");
+              widgetStyle.id = "proctoring-widget-style";
+              widgetStyle.textContent = `
+                @keyframes proctoringPulse {
+                  0% { transform: scale(1); opacity: 0.95; }
+                  70% { transform: scale(1.35); opacity: 0.45; }
+                  100% { transform: scale(1); opacity: 0.95; }
+                }
+              `;
+              openerDoc.head.appendChild(widgetStyle);
+            }
+
             // Check if the div container already exists
-            var cameraDiv = window.opener.document.getElementById("cameraDiv");
+            var cameraDiv = openerDoc.getElementById("cameraDiv");
             if (!cameraDiv) {
-              // Create the div container
-              cameraDiv = window.opener.document.createElement("div");
+              cameraDiv = openerDoc.createElement("div");
               cameraDiv.id = "cameraDiv";
               cameraDiv.style.cssText = `
                 position: fixed;
-                top: 90px;
-                right: 10px;
-                width: 272px;
-                /*height: 250px;*/
+                top: 98px;
+                right: 220px;
+                width: 360px;
+                min-height: 122px;
+                padding: 10px 14px;
                 border: 1px solid var(--color-primary);
                 z-index: 99999;
                 border-radius: 16px;
-                background: var(--color-white);
+                background: var(--color-primary);
+                box-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
                 display: flex;
-                flex-direction: column;
+                align-items: center;
+                cursor: move;
               `;
-              window.opener.document.body.appendChild(cameraDiv);
+              openerDoc.body.appendChild(cameraDiv);
 
-              // Create the header
-              var cheader = window.opener.document.createElement("div");
+              var cheader = openerDoc.createElement("div");
               cheader.id = "cameradiv-header";
               cheader.style.cssText = `
                 display: flex;
                 justify-content: flex-start;
                 align-items: center;
-                margin: 10px;
-                border-top-left-radius: inherit;
-                border-top-right-radius: inherit;
-                height: 20px;
-                cursor:move;
+                gap: 14px;
+                width: 100%;
               `;
               cameraDiv.appendChild(cheader);
 
-              // Add SVG to the header
-              var csvg = window.opener.document.createElementNS("http://www.w3.org/2000/svg", "svg");
-              csvg.setAttribute("width", "20");
-              csvg.setAttribute("height", "24");
-              csvg.setAttribute("viewBox", "0 0 20 24");
-              csvg.setAttribute("fill", "none");
-              csvg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-              csvg.innerHTML = `
-                <mask id="mask0_243_215" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="24">
-                  <rect width="20" height="23.4783" fill="#D9D9D9"/>
-                </mask>
-                <g mask="url(#mask0_243_215)">
-                  <path d="M9.99739 16.9908C11.1502 16.9908 12.1328 16.5813 12.9453 15.7624C13.7578 14.9434 14.1641 13.953 14.1641 12.791C14.1641 11.6291 13.7578 10.6386 12.9453 9.81967C12.1328 9.00071 11.1502 8.59123 9.99739 8.59123C8.84462 8.59123 7.86198 9.00071 7.04948 9.81967C6.23698 10.6386 5.83073 11.6291 5.83073 12.791C5.83073 13.953 6.23698 14.9434 7.04948 15.7624C7.86198 16.5813 8.84462 16.9908 9.99739 16.9908ZM9.99739 21.1906C8.84462 21.1906 7.76128 20.9701 6.74739 20.5291C5.73351 20.0881 4.85156 19.4897 4.10156 18.7337C3.35156 17.9777 2.75781 17.0888 2.32031 16.0668C1.88281 15.0449 1.66406 13.953 1.66406 12.791C1.66406 11.6291 1.88281 10.5371 2.32031 9.51518C2.75781 8.49324 3.35156 7.60428 4.10156 6.84832C4.85156 6.09236 5.73351 5.49389 6.74739 5.05291C7.76128 4.61194 8.84462 4.39145 9.99739 4.39145C11.1502 4.39145 12.2335 4.61194 13.2474 5.05291C14.2613 5.49389 15.1432 6.09236 15.8932 6.84832C16.6432 7.60428 17.237 8.49324 17.6745 9.51518C18.112 10.5371 18.3307 11.6291 18.3307 12.791C18.3307 13.953 18.112 15.0449 17.6745 16.0668C17.237 17.0888 16.6432 17.9777 15.8932 18.7337C15.1432 19.4897 14.2613 20.0881 13.2474 20.5291C12.2335 20.9701 11.1502 21.1906 9.99739 21.1906ZM9.99739 19.5107C11.8585 19.5107 13.4349 18.8597 14.7266 17.5578C16.0182 16.2558 16.6641 14.6669 16.6641 12.791C16.6641 10.9151 16.0182 9.32619 14.7266 8.02426C13.4349 6.72233 11.8585 6.07136 9.99739 6.07136C8.13628 6.07136 6.5599 6.72233 5.26823 8.02426C3.97656 9.32619 3.33073 10.9151 3.33073 12.791C3.33073 14.6669 3.97656 16.2558 5.26823 17.5578C6.5599 18.8597 8.13628 19.5107 9.99739 19.5107Z" fill="#D41304"/>
-                </g>
-              `;
-              cheader.appendChild(csvg);
-
-              var statusText = window.opener.document.createElement("p");
-              statusText.id = "status-text";
-              statusText.style.cssText = `
-                margin: 0 10px;
-                color: var(--color-delete-text);
-                font-style: italic;
-                font-weight: 600;
-              `;
-              statusText.innerText = "Recording in Progress";
-              cheader.appendChild(statusText);
-
-              // Create the video element
-              var cameraPreview = window.opener.document.createElement("video");
+              var cameraPreview = openerDoc.createElement("video");
               cameraPreview.id = "cameraPreview";
               cameraPreview.style.cssText = `
-                width: 100%;
-                height: 100%;
-                background: var(--color-grey);
+                width: 100px;
+                height: 100px;
+                border-radius: 50%;
+                object-fit: cover;
+                background: rgba(0, 0, 0, 0.2);
+                border: 2px solid rgba(255, 255, 255, 0.35);
+                flex-shrink: 0;
               `;
-              cameraDiv.appendChild(cameraPreview);
+              cheader.appendChild(cameraPreview);
 
-              // Create the footer
-              var cfooter = window.opener.document.createElement("div");
-              cfooter.id = "cameradiv-footer";
-              cfooter.style.cssText = `
+              var metaWrapper = openerDoc.createElement("div");
+              metaWrapper.style.cssText = `
                 display: flex;
+                flex-direction: column;
                 justify-content: center;
-                align-items: center;
-                margin: 10px;
-                border-bottom-left-radius: inherit;
-                border-bottom-right-radius: inherit;
-                height: 20px;
+                gap: 6px;
+                min-width: 0;
               `;
-              cameraDiv.appendChild(cfooter);
+              cheader.appendChild(metaWrapper);
 
-              var proctorUser = window.opener.document.createElement("p");
+              var studentLabel = openerDoc.createElement("p");
+              studentLabel.style.cssText = `
+                margin: 0;
+                color: rgba(255, 255, 255, 0.95);
+                font-size: 13px;
+                line-height: 1.2;
+              `;
+              studentLabel.innerText = "Student Name:";
+              metaWrapper.appendChild(studentLabel);
+
+              var proctorUser = openerDoc.createElement("p");
               proctorUser.id = "proctor-user";
               proctorUser.style.cssText = `
+                margin: 0;
+                color: var(--color-white);
                 font-size: 16px;
-                font-weight: 600;
-                color: var(--color-primary);
+                font-weight: 700;
+                line-height: 1;
+                max-width: 210px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
               `;
-              proctorUser.innerText = (window.opener.proctorUserName !== null && window.opener.proctorUserName !== '') ? window.opener.proctorUserName : '';
-              cfooter.appendChild(proctorUser);
+              proctorUser.innerText = (window.opener.proctorUserName !== null && window.opener.proctorUserName !== "") ? window.opener.proctorUserName : "";
+              metaWrapper.appendChild(proctorUser);
+
+              var statusRow = openerDoc.createElement("div");
+              statusRow.style.cssText = `
+                display: flex;
+                align-items: center;
+                gap: 6px;
+              `;
+              metaWrapper.appendChild(statusRow);
+
+              var pulseDot = openerDoc.createElement("span");
+              pulseDot.style.cssText = `
+                width: 9px;
+                height: 9px;
+                border-radius: 50%;
+                background: #ff3d3d;
+                display: inline-block;
+                animation: proctoringPulse 1.2s infinite;
+              `;
+              statusRow.appendChild(pulseDot);
+
+              var statusText = openerDoc.createElement("p");
+              statusText.id = "status-text";
+              statusText.style.cssText = `
+                margin: 0;
+                color: rgba(255, 255, 255, 0.95);
+                font-style: italic;
+                font-weight: 600;
+                font-size: 12px;
+                line-height: 1.2;
+              `;
+              statusText.innerText = "Recording in Progress";
+              statusRow.appendChild(statusText);
             }
 
             // Attach draggable functionality to the header
-            var cameraDivHeader = window.opener.document.getElementById("cameradiv-header");
-            window.opener.document.getElementById("proctor-user").innerText = (window.opener.proctorUserName !== null && window.opener.proctorUserName !== '') ? window.opener.proctorUserName : '';
-            makeElementDraggable(cameraDiv, cameraDivHeader);
+            var cameraDivHeader = openerDoc.getElementById("cameradiv-header");
+            openerDoc.getElementById("proctor-user").innerText = (window.opener.proctorUserName !== null && window.opener.proctorUserName !== "") ? window.opener.proctorUserName : "";
+            makeElementDraggable(cameraDiv, cameraDivHeader || cameraDiv);
 
             // Set up the video element
-            var cameraPreviewEl = window.opener.document.getElementById("cameraPreview");
+            var cameraPreviewEl = openerDoc.getElementById("cameraPreview");
             cameraPreviewEl.muted = true;
             cameraPreviewEl.srcObject = pCameraStream;
             cameraPreviewEl.autoplay = true;
@@ -457,7 +490,7 @@
           var cameraPreview =
             window.opener.document.getElementById("cameraDiv");
           if (cameraPreview) {
-            window.opener.document.body.removeChild(cameraDiv);
+            window.opener.document.body.removeChild(cameraPreview);
           }
         } catch (error) {
           console.log("Error removing camera preview:", error);

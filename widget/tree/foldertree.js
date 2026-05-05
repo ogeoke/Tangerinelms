@@ -562,6 +562,12 @@ FolderTree.prototype = {
 		} catch(e) { alert(e); }
 	},
 
+	reload: function() {
+		this._initialRequest = true;
+		this._tree.removeChildren(this._rootNode);
+		this._rootNode.expand();
+	},
+
 	//insert new folder
 	createFolder: function(data) {
 		var postdata = 'command=create', otherdata = '', oScope = this;

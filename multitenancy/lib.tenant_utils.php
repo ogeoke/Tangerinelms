@@ -432,13 +432,6 @@ if (!function_exists('getCurrentTenantId')) {
                 $session->set('tenant', $tenantData);
             }
 
-            if (!$session) {
-                logError([
-                    'message' => 'Persisting tenant via cookie because session is missing',
-                    'tenant' => $tenantData
-                ]);
-            }
-
             setcookie(
                 'tenant_data',
                 json_encode($tenantData),
@@ -681,8 +674,20 @@ if (!function_exists('getTenantSettingsQuery')) {
 }
 
 if (!function_exists('getTenantQuery')) {
-    function getTenantQuery($tableName, $tablePrefix = '', $tenantIdField = 'tenant_id', bool $excludeTenantRecordsOnMain = true): string
+    function getTenantQuery($tableName, $tablePrefix = '', $tenantIdField = 'tenant_id', bool $excludeTenantRecordsOnMain = true, $tenantIdOverride = null): string
     {
+        // Use override if provided
+        if ($tenantIdOverride !== null) {
+            if ($tenantIdOverride === 'all') {
+                return '';
+            }
+            $prefix = $tablePrefix ? rtrim($tablePrefix, '.') . '.' : '';
+            if ($tenantIdOverride === 0 || $tenantIdOverride === '0' || $tenantIdOverride === '') {
+                return " AND {$prefix}{$tenantIdField} IS NULL ";
+            }
+            return " AND {$prefix}{$tenantIdField} = " . intval($tenantIdOverride) . " ";
+        }
+
         // Not multi-tenant or no subdomain → maybe exclude tenant rows
         if (!isCloudInstance() || !isTenantInstance()) {
             if ($excludeTenantRecordsOnMain && sql_column_exists($tableName, $tenantIdField)) {

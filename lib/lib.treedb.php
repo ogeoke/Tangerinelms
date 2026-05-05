@@ -443,6 +443,7 @@ class TreeDb
 
     public function getFoldersCollection(&$arrayId)
     {
+        $tenant_query = getTenantQuery($this->table, 't1');
         $query = 'SELECT * FROM (SELECT ' . $this->_getDISTINCT() . $this->_getBaseFields('t1') . ', count(t2.' . $this->fields['id'] . ') AS count_idOrg'
                 . $this->_getOtherSelectFields('t1')
                 . $this->_getOtherFields('t1')
@@ -463,6 +464,7 @@ class TreeDb
                     . $this->_getFilter('t1');
         }
         $query .= ') ' . ' AND t1.' . $this->fields['id'] . '<>0 '
+                . $tenant_query
                 . 'GROUP BY ' . $this->_getBaseFields('t1')
                 . $this->_getOtherFields('t1')
                 . ') AS SubQuery '

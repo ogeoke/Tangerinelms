@@ -1289,8 +1289,7 @@ class MultitenancyAdm extends Model
 
             sql_query("DELETE FROM core_setting WHERE tenant_id = " . (int)$orgId);
 
-            $currentDate = date('Y-m-d H:i:s');
-            sql_query("UPDATE core_tenant_subscriptions SET status='expired', end_date='" . $currentDate . "', updated_at='" . $currentDate . "' WHERE tenant_id = " . (int)$orgId . " AND status IN('active','pending')");
+            sql_query("UPDATE core_tenant_subscriptions SET status='expired' WHERE tenant_id = " . (int)$orgId . " AND status IN('active','pending')");
 
             sql_query("DELETE FROM core_domain_configs WHERE orgId = " . (int)$orgId);
 

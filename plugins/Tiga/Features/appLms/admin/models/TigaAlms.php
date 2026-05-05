@@ -584,7 +584,7 @@ class TigaAlms extends Model
                        COALESCE(tp.discussion_points, 0) +
                        COALESCE(tp.competence_points, 0) +
                        COALESCE(tp.other_points, 0))";
-
+        $tenant_query = getTenantQuery("core_user", 'cu');
         // Fetch Top 10
         $queryTop10 = "SELECT cu.idst, cu.userid, COALESCE(cu.avatar, '') AS avatar,
                   CONCAT(cu.firstname, ' ', cu.lastname) AS fullname,
@@ -593,7 +593,7 @@ class TigaAlms extends Model
               JOIN learning_tiga_points tp ON cu.idst=tp.user_idst
               WHERE tp.year_received = '$currentYear'
                 AND cu.userid != ''
-                AND cu.userid NOT IN('/Anonymous')
+                AND cu.userid NOT IN('/Anonymous') $tenant_query
               ORDER BY userpoints DESC
               " . sql_get_limit(10, 0, true);
 
@@ -653,13 +653,14 @@ class TigaAlms extends Model
         $currentYear = (int)date('Y');
 
         $output = [];
+        $tenant_query = getTenantQuery("core_user", 'cu');
         $query = "SELECT cu.idst,cu.userid,COALESCE(cu.avatar,'') AS avatar, CONCAT(cu.firstname, ' ',cu.lastname) AS fullname,
                 COALESCE(tl.user_level,1) as userlevel
                 FROM core_user cu
                 LEFT JOIN learning_tiga_levels tl ON cu.idst=tl.user_idst
                 WHERE tl.year_received = '$currentYear'
                 AND cu.userid !=''
-                AND cu.userid NOT IN('/Anonymous')
+                AND cu.userid NOT IN('/Anonymous') $tenant_query
                 ORDER BY userlevel DESC
                 " . sql_get_limit(10, 0, true);
 
@@ -686,11 +687,11 @@ class TigaAlms extends Model
     public function getBadgeLeadersBoard()
     {
         $currentYear = (int)date('Y');
-
+        $tenant_query = getTenantQuery("core_user", 'cu');
         $output = [];
         $query = "SELECT cu.idst, cu.userid, COALESCE(cu.avatar,'') AS avatar, CONCAT(cu.firstname, ' ', cu.lastname) AS fullname,
                 (SELECT COUNT(tub.badge_id) FROM learning_tiga_userbadges tub WHERE tub.year_received = '$currentYear' AND tub.user_idst = cu.idst) AS total_badges
-                FROM core_user cu WHERE cu.userid != '' AND cu.userid NOT IN ('/Anonymous')
+                FROM core_user cu WHERE cu.userid != '' AND cu.userid NOT IN ('/Anonymous')  $tenant_query
                 AND (SELECT COUNT(tub.badge_id) FROM learning_tiga_userbadges tub WHERE tub.user_idst = cu.idst) > 0
                 ORDER BY total_badges DESC " . sql_get_limit(10, 0, true);
 

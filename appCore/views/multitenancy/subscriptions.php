@@ -19,6 +19,50 @@
                 </div>
             </div>
             <div class="box-body">
+                <!-- Search and Filter Section -->
+                <div class="card mb-3" style="border: 1px solid #e0e0e0; background-color: #f9f9f9;">
+                    <div class="card-body p-3">
+                        <div class="row gy-3">
+                            <div class="col-md-4">
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                                    <input type="text" class="form-control" id="searchInput" placeholder="Search tenant or package...">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <select class="form-select" id="statusFilter">
+                                    <option value="">All Statuses</option>
+                                    <option value="active">Active</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="suspended">Suspended</option>
+                                    <option value="canceled">Canceled</option>
+                                    <option value="expired">Expired</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <select class="form-select" id="billingCycleFilter">
+                                    <option value="">All Billing Cycles</option>
+                                    <option value="monthly">Monthly</option>
+                                    <option value="yearly">Yearly</option>
+                                    <option value="annual">Annual</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <button type="button" class="forma-button forma-button-v1" id="clearFiltersBtn">
+                                    <i class="fas fa-times"></i> Clear Filters
+                                </button>
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-12">
+                                <small class="text-muted">
+                                    Showing <span id="filteredCount">0</span> of <span id="totalCount">0</span> subscriptions
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="table-responsive">
                     <table class="table table-striped m-0" id="subscriptionsTable">
                     <thead>
@@ -196,6 +240,62 @@
 </div>
 
 <script>
+    // Search and Filter Functionality
+    function applyFilters() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const statusFilter = document.getElementById('statusFilter').value.toLowerCase();
+        const billingCycleFilter = document.getElementById('billingCycleFilter').value.toLowerCase();
+
+        const tableBody = document.querySelector('#subscriptionsTable tbody');
+        const rows = tableBody.querySelectorAll('tr');
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            // Skip the "no subscriptions" message row
+            if (row.querySelector('.d-flex.flex-column')) {
+                return;
+            }
+
+            // Extract row data
+            const tenantName = row.querySelector('td:nth-child(1)')?.textContent || '';
+            const packageName = row.querySelector('td:nth-child(2)')?.textContent || '';
+            const billingCycle = row.querySelector('td:nth-child(3)')?.textContent.toLowerCase() || '';
+            const status = row.querySelector('td:nth-child(7)')?.textContent.toLowerCase() || '';
+
+            // Apply search filter
+            const matchesSearch = !searchTerm ||
+                tenantName.toLowerCase().includes(searchTerm) ||
+                packageName.toLowerCase().includes(searchTerm);
+
+            // Apply status filter
+            const matchesStatus = !statusFilter || status.includes(statusFilter.trim());
+
+            // Apply billing cycle filter
+            const matchesBillingCycle = !billingCycleFilter ||
+                billingCycle.includes(billingCycleFilter.trim());
+
+            // Show or hide row
+            const isVisible = matchesSearch && matchesStatus && matchesBillingCycle;
+            row.style.display = isVisible ? '' : 'none';
+
+            if (isVisible) {
+                visibleCount++;
+            }
+        });
+
+        // Update counter
+        const totalCount = rows.length;
+        document.getElementById('filteredCount').textContent = visibleCount;
+        document.getElementById('totalCount').textContent = totalCount;
+    }
+
+    function clearFilters() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('statusFilter').value = '';
+        document.getElementById('billingCycleFilter').value = '';
+        applyFilters();
+    }
+
     function changeSubscriptionStatus(subscriptionId, newStatus) {
         if (confirm('Are you sure you want to ' + newStatus + ' this subscription?')) {
             showLoadingModal('Processing please wait...');
@@ -237,6 +337,15 @@
     }
 
     $(document).ready(function () {
+        // Initialize filter counter
+        applyFilters();
+
+        // Add filter event listeners
+        document.getElementById('searchInput').addEventListener('keyup', applyFilters);
+        document.getElementById('statusFilter').addEventListener('change', applyFilters);
+        document.getElementById('billingCycleFilter').addEventListener('change', applyFilters);
+        document.getElementById('clearFiltersBtn').addEventListener('click', clearFilters);
+
         $('#saveSubscriptionBtn').click(function () {
             const formData = $('#addSubscriptionForm').serialize() + '&authentic_request=' + encodeURIComponent($("#subscription_authentic_request").val());
 
@@ -252,7 +361,12 @@
                     if (response.success) {
                         $('#addSubscriptionModal').modal('hide');
                         LMSNotification.success('Subscription created successfully');
-                        setTimeout(() => location.reload(), 1000);
+                        // Reinitialize filters after reload
+                        setTimeout(() => {
+                            clearFilters();
+                            applyFilters();
+                            location.reload();
+                        }, 1000);
                     } else {
                         LMSNotification.error(response.message || 'Error creating subscription');
                     }

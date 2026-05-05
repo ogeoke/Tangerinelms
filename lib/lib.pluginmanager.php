@@ -194,6 +194,17 @@ class PluginManager
             return null;
         }
 
+        if (function_exists('isTenantUnmanaged') && isTenantUnmanaged($tenantId)) {
+            $all = self::get_all_plugins();
+            if (is_array($all)) {
+                $pluginNames = array_keys($all);
+                $cache[$tenantId] = array_values(array_unique(array_filter(array_map('strval', $pluginNames), static function ($plugin) {
+                    return trim($plugin) !== '';
+                })));
+                return $cache[$tenantId];
+            }
+        }
+
         if (array_key_exists($tenantId, $cache)) {
             return $cache[$tenantId];
         }

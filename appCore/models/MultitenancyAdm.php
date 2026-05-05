@@ -31,8 +31,12 @@ class MultitenancyAdm extends Model
     private function validateBillingCycle($billingCycle)
     {
         $billingCycle = strtolower(trim((string)$billingCycle));
-        if (!in_array($billingCycle, ['monthly', 'yearly'], true)) {
-            throw new \InvalidArgumentException("Invalid billing cycle. Must be 'monthly' or 'yearly'");
+        if ($billingCycle === 'yearly') {
+            $billingCycle = 'annual';
+        }
+
+        if (!in_array($billingCycle, ['monthly', 'annual'], true)) {
+            throw new \InvalidArgumentException("Invalid billing cycle. Must be 'monthly' or 'annual'");
         }
 
         return $billingCycle;
@@ -884,7 +888,7 @@ class MultitenancyAdm extends Model
     {
         $billingCycle = $this->validateBillingCycle($billingCycle);
         $date = new \DateTime($startDate);
-        $interval = ($billingCycle === 'yearly') ? 'P1Y' : 'P1M';
+        $interval = ($billingCycle === 'annual') ? 'P1Y' : 'P1M';
         $date->add(new \DateInterval($interval));
         return $date->format('Y-m-d H:i:s');
     }
@@ -1117,13 +1121,35 @@ class MultitenancyAdm extends Model
     {
         $tenants = [];
 
+        $currentDate = date('Y-m-d H:i:s');
         $query = "SELECT d.orgId, d.title, d.domain, d.orgCode, d.created_at,
-                 COUNT(u.idst) as user_count,
-                 MAX(u.lastenter) as last_activity
-                 FROM core_domain_configs d
-                 LEFT JOIN core_user u ON u.tenant_id = d.orgId
-                 GROUP BY d.orgId
-                 ORDER BY d.created_at DESC";
+                  COUNT(u.idst) as user_count,
+                  MAX(u.lastenter) as last_activity,
+                  p.name as package_name,
+                  CASE WHEN EXISTS (
+                      SELECT 1 FROM core_setting cs
+                      WHERE cs.tenant_id = d.orgId
+                        AND cs.param_name = 'tenant_unmanaged'
+                        AND LOWER(COALESCE(cs.param_value, '')) IN ('1', 'true', 'yes')
+                  ) THEN 1 ELSE 0 END as is_unmanaged
+                  FROM core_domain_configs d
+                  LEFT JOIN core_user u ON u.tenant_id = d.orgId
+                  LEFT JOIN (
+                      SELECT s1.tenant_id, s1.package_id
+                      FROM core_tenant_subscriptions s1
+                      INNER JOIN (
+                          SELECT tenant_id, MAX(start_date) AS max_start_date
+                          FROM core_tenant_subscriptions
+                          WHERE status = 'active'
+                            AND (end_date IS NULL OR end_date > '" . $currentDate . "')
+                          GROUP BY tenant_id
+                      ) latest ON latest.tenant_id = s1.tenant_id AND latest.max_start_date = s1.start_date
+                      WHERE s1.status = 'active'
+                        AND (s1.end_date IS NULL OR s1.end_date > '" . $currentDate . "')
+                  ) s ON s.tenant_id = d.orgId
+                  LEFT JOIN core_subscription_packages p ON p.id = s.package_id
+                  GROUP BY d.orgId, d.title, d.domain, d.orgCode, d.created_at, p.name
+                  ORDER BY d.created_at DESC";
 
         $res = sql_query($query);
 
@@ -1263,7 +1289,8 @@ class MultitenancyAdm extends Model
 
             sql_query("DELETE FROM core_setting WHERE tenant_id = " . (int)$orgId);
 
-            sql_query("UPDATE core_tenant_subscriptions SET status='expired' WHERE tenant_id = " . (int)$orgId . " AND status IN('active','pending')");
+            $currentDate = date('Y-m-d H:i:s');
+            sql_query("UPDATE core_tenant_subscriptions SET status='expired', end_date='" . $currentDate . "', updated_at='" . $currentDate . "' WHERE tenant_id = " . (int)$orgId . " AND status IN('active','pending')");
 
             sql_query("DELETE FROM core_domain_configs WHERE orgId = " . (int)$orgId);
 

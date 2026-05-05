@@ -622,6 +622,43 @@ if (!function_exists('getTenantExtraPlugins')) {
     }
 }
 
+if (!function_exists('isTenantUnmanaged')) {
+    /**
+     * Returns true when a tenant is marked as unmanaged (full access / bypass package restrictions)
+     * Checks core_setting param 'tenant_unmanaged' for the current tenant or supplied tenant id.
+     */
+    function isTenantUnmanaged(?int $tenantId = null): bool
+    {
+        static $cache = [];
+
+        if (!isCloudInstance()) {
+            return false;
+        }
+
+        $tenantId = $tenantId ?? getCurrentTenantId();
+        $tenantId = (int)$tenantId;
+        if ($tenantId <= 0) {
+            return false;
+        }
+
+        if (array_key_exists($tenantId, $cache)) {
+            return $cache[$tenantId];
+        }
+
+        $query = "SELECT param_value FROM core_setting WHERE tenant_id = " . $tenantId . " AND param_name = 'tenant_unmanaged' LIMIT 1";
+        $res = sql_query($query);
+        if ($res && sql_num_rows($res) > 0) {
+            $row = sql_fetch_assoc($res);
+            $value = strtolower(trim((string)($row['param_value'] ?? '')));
+            $cache[$tenantId] = in_array($value, ['1', 'true', 'yes'], true);
+            return $cache[$tenantId];
+        }
+
+        $cache[$tenantId] = false;
+        return false;
+    }
+}
+
 if (!function_exists('getTenantSettingsQuery')) {
     function getTenantSettingsQuery($tableName): string
     {

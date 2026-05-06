@@ -102,6 +102,7 @@ function field_list()
     if (isset($_POST['filter_name_field']) && $_POST['filter_name_field'] !== $lang->def('_SEARCH')) {
         $filterName = sanitizeData($filter_name_field);
     }
+    $tenant_query = getTenantQuery($GLOBALS['prefix_fw'] . "_field");
 
     $query_field_display = "
 	SELECT id_common, type_field, translation
@@ -112,7 +113,8 @@ function field_list()
             : '') . "
 		" . ($filterName !== null
             ? " AND translation LIKE '%" . $filterName . "%'"
-            : '') . "
+            : '') . 
+            $tenant_query . "
 	ORDER BY sequence";
     $re_field_display = sql_query($query_field_display);
     $all_fields = sql_num_rows($re_field_display);

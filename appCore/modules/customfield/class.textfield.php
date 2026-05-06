@@ -136,6 +136,7 @@ class Field_Textfield extends Field
 			('" . $id_field . "', '" . $mand_lang . "', '" . sanitizeData($_POST['new_textfield'][$mand_lang]) . "') ")) {
                 Util::jump_to($back . '&result=fail');
             }
+            updateTenantIdAfterInsert($this->_getMainTable(), $id_field, "id_field");
             $re = true;
             //insert other field
             foreach ($_POST['new_textfield'] as $lang_code => $translation) {

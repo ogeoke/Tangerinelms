@@ -2603,6 +2603,7 @@ class UsermanagementAdm extends Model implements Accessible
             $limit = FormaLms\lib\Get::sett('visuItem', 25);
         }
         $output = [];
+        $tenant_query = getTenantQuery('%lms_report_filter');
 
         $_qfilter = '';
         if ($filter) {
@@ -2617,7 +2618,7 @@ class UsermanagementAdm extends Model implements Accessible
         }
 
         $query = 'SELECT idst, userid, firstname, lastname, email FROM %adm_user '
-            . " WHERE userid LIKE '%" . $query . "%' " . $_qfilter . ' ORDER BY userid '
+            . " WHERE userid LIKE '%" . $query . "%' " . $_qfilter . $tenant_query . ' ORDER BY userid '
             . ((int)$limit > 0 ? ' LIMIT 0, ' . (int)$limit : '');
         $res = sql_query($query);
         if ($res) {

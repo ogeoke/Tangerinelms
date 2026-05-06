@@ -239,7 +239,7 @@ function ioTask_UIConnectionsList(&$module)
         $options .= '<option value="' . $conn_type[CONNMGR_CONNTYPE_TYPE] . '">' . $conn_type[CONNMGR_CONNTYPE_TYPE] . '</option>';
         $conn_type = $connMgr->get_next_connector();
     }
-    $tb_connections->hide_over = true;
+    $tb_connections->hide_over = false;
     $tb_connections->addActionAdd(
         '<label for="type_connection" style="margin-left:15px;">'
         . '<img class="valing-middle" src="' . getPathImage() . 'standard/add.png" alt="' . $lang->def('_ADD') . '" />'

@@ -760,3 +760,40 @@ if (!function_exists('getAdminSubscriptionBanner')) {
     }
 }
 
+
+if(!function_exists('assignCatalogueToTenant')) {
+    function assignCatalogueToTenant(int $catalogueId): bool
+    {
+         if (!isCloudInstance() || isSuperAdmin()) {
+            return true;
+        }
+
+        $tenantId = getCurrentTenantId();
+        $catalogueId = (int)$catalogueId;
+
+        if ($tenantId <= 0 || $catalogueId <= 0) {
+            return false;
+        }
+
+         // Fetch org chart node
+        $queryOrgChart = "SELECT idst_oc FROM core_org_chart_tree WHERE idOrg = $tenantId LIMIT 1";
+        $idstRes = sql_query($queryOrgChart);
+        if (!$idstRes || sql_num_rows($idstRes) <= 0) {
+           return false;
+        }
+
+        $idstOc = sql_fetch_assoc($idstRes)['idst_oc'] ?? null;
+        if (empty($idstOc)) {
+          return false;
+        }
+
+        // Assign catalogue to node
+        $queryAssignCatalogue = "INSERT INTO learning_catalogue_member (idCatalogue, idst_member) VALUES ($catalogueId, $idstOc)";
+        $assignRes = sql_query($queryAssignCatalogue);
+        if (!$assignRes) {
+           return false;
+        }
+
+        return true;
+    }
+}

@@ -90,7 +90,8 @@ class FormaConnectionManager
      **/
     public function get_first_connection()
     {
-        $query = 'SELECT name, description, type FROM ' . $GLOBALS['prefix_fw'] . '_connection ';
+        $tenant_query = " WHERE 1 ". getTenantQuery($GLOBALS['prefix_fw'] . '_connection ');
+        $query = 'SELECT name, description, type FROM ' . $GLOBALS['prefix_fw'] . '_connection ' . $tenant_query;
         $this->rs_connection = sql_query($query);
         if ($this->rs_connection === false) {
             return false;
@@ -123,7 +124,8 @@ class FormaConnectionManager
      **/
     public function get_all_connections_name()
     {
-        $query = 'SELECT name FROM ' . $GLOBALS['prefix_fw'] . '_connection';
+        $tenant_query = " WHERE 1 ". getTenantQuery($GLOBALS['prefix_fw'] . '_connection ');
+        $query = 'SELECT name FROM ' . $GLOBALS['prefix_fw'] . '_connection' . $tenant_query;
         $rs_connection = sql_query($query);
         if ($rs_connection === false) {
             return false;
@@ -146,8 +148,10 @@ class FormaConnectionManager
      */
     public function get_connection_byname($name)
     {
+        $tenant_query = getTenantQuery($GLOBALS['prefix_fw'] . '_connection ');
         $query = 'SELECT name, description, type, params FROM ' . $GLOBALS['prefix_fw'] . '_connection'
             . " WHERE name = '" . $name . "'"
+            . $tenant_query
             . ' ORDER BY name ';
         $rs_connection = sql_query($query);
         if ($rs_connection === false) {
@@ -223,6 +227,9 @@ class FormaConnectionManager
         }
         //echo $query; die();
         if (sql_query($query)) {
+            if($old_name === ''){
+                updateTenantIdAfterInsert($GLOBALS['prefix_fw'] . '_connection');
+            }
             return true;
         } else {
             $this->last_error = sql_error();
@@ -238,7 +245,8 @@ class FormaConnectionManager
      **/
     public function get_first_connector()
     {
-        $query = 'SELECT type, ' . sql_format_column('file') . ', ' . sql_format_column('class') . ' FROM ' . $GLOBALS['prefix_fw'] . '_connector';
+        $tenant_query = " WHERE 1 ". getTenantQuery($GLOBALS['prefix_fw'] . '_connector ');
+        $query = 'SELECT type, ' . sql_format_column('file') . ', ' . sql_format_column('class') . ' FROM ' . $GLOBALS['prefix_fw'] . '_connector' . $tenant_query;
         $this->rs_connector = sql_query($query);
         if ($this->rs_connector === false) {
             return [];
@@ -271,8 +279,9 @@ class FormaConnectionManager
      **/
     public function get_connector_byfile($file)
     {
+        $tenant_query = getTenantQuery($GLOBALS['prefix_fw'] . '_connector ');
         $query = "SELECT ".sql_format_column('type').", ".sql_format_column('file').", class FROM " . $GLOBALS['prefix_fw'] . "_connector"
-            . " WHERE ".sql_format_column('file')." = '" . $file . "'";
+            . " WHERE ".sql_format_column('file')." = '" . $file . "'" . $tenant_query;
         $rs_connector = sql_query($query);
         if (!$rs_connector) {
             return [];
@@ -291,8 +300,9 @@ class FormaConnectionManager
      **/
     public function get_connector_bytype($type)
     {
+        $tenant_query = getTenantQuery($GLOBALS['prefix_fw'] . '_connector ');
         $query = "SELECT ".sql_format_column('type').", ".sql_format_column('file').", class FROM " . $GLOBALS['prefix_fw'] . "_connector"
-            . " WHERE type = '" . $type . "'";
+            . " WHERE type = '" . $type . "'" . $tenant_query;
         $rs_connector = sql_query($query);
         if (!$rs_connector) {
             return [];
@@ -300,7 +310,7 @@ class FormaConnectionManager
         if (sql_num_rows($rs_connector) == 0) {
             return [];
         }
-
+        
         return sql_fetch_row($rs_connector);
     }
 
@@ -327,7 +337,8 @@ class FormaConnectionManager
         $connector = $func_factory();
 
         $old_connector = $this->get_connector_bytype($connector->get_type_name());
-        if ($old_connector !== false) {
+        if (!empty($old_connector)) {
+        // if ($old_connector !== false) {
             $this->last_error = 'connector type already registered';
 
             return false;
@@ -341,6 +352,7 @@ class FormaConnectionManager
             . "'" . $file . "', "
             . "'" . get_class($connector) . "') ";
         if (sql_query($query)) {
+            updateTenantIdAfterInsert($GLOBALS['prefix_fw'] . '_connector');
             return true;
         } else {
             $this->last_error = sql_error();
@@ -383,8 +395,9 @@ class FormaConnectionManager
      **/
     public function get_first_task()
     {
+        $tenant_query = " WHERE 1 ". getTenantQuery($GLOBALS['prefix_fw'] . '_task ');
         $query = 'SELECT name, description, conn_source, conn_destination, schedule_type, schedule, import_type, map, last_execution, sequence
-		FROM ' . $GLOBALS['prefix_fw'] . '_task
+		FROM ' . $GLOBALS['prefix_fw'] . '_task ' .  $tenant_query . '
 		ORDER BY sequence ';
         $this->rs_task = sql_query($query);
         if ($this->rs_task === false) {
@@ -605,6 +618,9 @@ class FormaConnectionManager
                 . " WHERE name = '" . $old_name . "'";
         }
         if (sql_query($query)) {
+            if($old_name === '') {
+                updateTenantIdAfterInsert($GLOBALS['prefix_fw'] . '_task', null, 'sequence');
+            }
             return true;
         } else {
             $this->last_error = sql_error();

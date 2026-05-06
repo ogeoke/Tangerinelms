@@ -172,19 +172,6 @@ class FormaConnectorCourseExport extends FormaConnector
 
         $query = getQuery('FormaConnectorCourseExport', 'connect');
 
-        $tenant_query = getTenantQuery('%lms_course');
-
-        if (stripos($query, 'ORDER BY') !== false) {
-            $query = preg_replace(
-                '/\sORDER\s+BY\s/i',
-                ' WHERE 1 ' . $tenant_query . ' ORDER BY ',
-                $query,
-                1
-            );
-        } else {
-            $query .= ' WHERE 1 ' . $tenant_query;
-        }
-
         $result = sql_query($query);
 
         $data = [];

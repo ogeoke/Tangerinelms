@@ -576,6 +576,10 @@ if (!function_exists('updateTenantIdAfterInsert')) {
         if (!isCloudInstance() || isSuperAdmin()) {
             return true;
         }
+        //check if column exists
+        if (!sql_column_exists($table, $tenantIdColumn)) {
+            return true;
+        }
         // Get last insert ID
         if ($lastId === null) {
             list($lastId) = sql_fetch_row(sql_query(sql_get_last_id()));

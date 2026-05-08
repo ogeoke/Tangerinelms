@@ -36,9 +36,11 @@
             </tr>
           </thead>
           <tbody>
-          {% for setting in settings %}
-              {% include 'row.html.twig' %}
-          {% endfor %}
+            {% set sno = 0 %}
+            {% for setting in settings %}
+                {% set sno = sno + 1 %} 
+                {% include 'row.html.twig' %}
+            {% endfor %}
           </tbody>
         </table>
       </div>

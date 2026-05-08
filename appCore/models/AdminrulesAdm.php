@@ -32,7 +32,10 @@ class AdminrulesAdm extends Model
 
     public function getPerm()
     {
-        return [];
+        return [
+            'view' => 'standard/view.png',
+            'mod' => 'standard/edit.png',
+        ];
     }
 
     public function totalGroup()
@@ -296,7 +299,12 @@ class AdminrulesAdm extends Model
                             }//array(Lang::t($default_name, 'menu'));
                         }
 
+                        $roleId = $perm_path . $perm_name;
                         list($perm_idst) = sql_fetch_row(sql_query("SELECT idst FROM %adm_role WHERE roleid = '" . $perm_path . $perm_name . "'"));
+                        if(!$perm_idst){
+                            $am = \FormaLms\lib\Forma::getAclManager();
+                            $perm_idst = $am->registerRole($roleId, '');
+                        }
 
                         $module_perm[$mvc_name][$perm_name] = $perm_idst;
                     }
@@ -350,8 +358,15 @@ class AdminrulesAdm extends Model
                         }//array(Lang::t($default_name, 'menu'));
                     }
 
+                
+                    $roleId = $perm_path . $perm_name;
                     list($perm_idst) = sql_fetch_row(sql_query("SELECT idst FROM %adm_role WHERE roleid = '" . $perm_path . $perm_name . "'"));
+                    if(!$perm_idst){
+                        $am = \FormaLms\lib\Forma::getAclManager();
+                        $perm_idst = $am->registerRole($roleId, '');
+                    }
                     $module_perm[$class_name][$perm_name] = $perm_idst;
+
                 }
             }
         }

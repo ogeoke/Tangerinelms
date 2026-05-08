@@ -83,6 +83,13 @@ $info_course =
 echo $info_course;
 //***********************
 
+if ($isSuperAdmin && $isCloudInstance) {
+    echo '<div class="tenant_filter_wrap mb-20">
+            <label for="tenant_id" class="fw-bold mb-5 d-block">Filter by Tenant</label>'
+            . Form::getInputDropdown('',"tenant_id", "tenant_id", $tenants, $filter["tenant_id"], "style='width:100%'") .
+         '</div>';
+}
+
 $_tree_params = [
     "id" => "category_tree",
     "ajaxUrl" => "ajax.adm_server.php?r=" . $base_link_course . "/gettreedata",
@@ -392,6 +399,7 @@ YAHOO.util.Event.onDOMReady(function() {
     var classroom = YAHOO.util.Dom.get('classroom');
     var descendants = YAHOO.util.Dom.get('descendants');
     var waiting = YAHOO.util.Dom.get('waiting');
+    var tenant_id = YAHOO.util.Dom.get('tenant_id');
     var button_sub = YAHOO.util.Dom.get('c_filter_set');
     var button_res = YAHOO.util.Dom.get('c_filter_reset');
     var form = YAHOO.util.Dom.get('course_filters');
@@ -399,6 +407,7 @@ YAHOO.util.Event.onDOMReady(function() {
     YAHOO.util.Event.addListener(classroom, 'change', filterEvent);
     YAHOO.util.Event.addListener(descendants, 'change', filterEvent);
     YAHOO.util.Event.addListener(waiting, 'change', filterEvent);
+    if (tenant_id) YAHOO.util.Event.addListener(tenant_id, 'change', filterEvent);
     YAHOO.util.Event.addListener(button_sub, 'click', filterEvent);
     YAHOO.util.Event.addListener(button_res, 'click', resetEvent);
     YAHOO.util.Event.addListener(form, 'submit', filterEvent);
@@ -410,18 +419,21 @@ function filterEvent(e) {
     var classroom = YAHOO.util.Dom.get('classroom');
     var descendants = YAHOO.util.Dom.get('descendants');
     var waiting = YAHOO.util.Dom.get('waiting');
+    var tenant_id = YAHOO.util.Dom.get('tenant_id');
     var text = YAHOO.util.Dom.get('text');
 
     var postdata = 'waiting=' + waiting.checked +
         '&descendants=' + descendants.checked +
         '&classroom=' + classroom.checked;
 
+    if (tenant_id) postdata += '&tenant_id=' + tenant_id.value;
     if (text.value !== '')
         postdata += '&text=' + text.value;
 
     YAHOO.util.Connect.asyncRequest("POST", "ajax.adm_server.php?r=<?php echo $base_link_course; ?>/filterevent&", {
         success: function(o) {
             DataTable_course_table.refresh();
+            if (typeof TreeView_category_tree !== 'undefined') TreeView_category_tree.reload();
         },
         failure: function() {
             DataTable_course_table.refresh();
@@ -433,16 +445,19 @@ function resetEvent(e) {
     var classroom = YAHOO.util.Dom.get('classroom');
     var descendants = YAHOO.util.Dom.get('descendants');
     var waiting = YAHOO.util.Dom.get('waiting');
+    var tenant_id = YAHOO.util.Dom.get('tenant_id');
     var text = YAHOO.util.Dom.get('text');
 
     text.value = '';
     waiting.checked = false;
     descendants.checked = false;
     classroom.checked = false;
+    if (tenant_id) tenant_id.selectedIndex = 0;
 
     YAHOO.util.Connect.asyncRequest("POST", "ajax.adm_server.php?r=<?php echo $base_link_course; ?>/resetevent&", {
         success: function(o) {
             DataTable_course_table.refresh();
+            if (typeof TreeView_category_tree !== 'undefined') TreeView_category_tree.reload();
         },
         failure: function() {
             DataTable_course_table.refresh();

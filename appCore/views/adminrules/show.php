@@ -191,7 +191,11 @@ var AdminProfile = {
 	}
 }
 </script>
-<?php echo getTitleArea(Lang::t('_ADMIN_RULES', 'adminrules')); ?>
+<?php
+echo getContentHeader(Lang::t('_ADMIN_RULES', 'adminrules'), [
+    ['label' => Lang::t('_ADMIN_RULES', 'adminrules')]
+]);
+?>
 <div class="std_block">
 <?php
 

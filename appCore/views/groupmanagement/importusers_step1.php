@@ -11,7 +11,10 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-        echo getTitleArea(Lang::t('_ORG_CHART_IMPORT_USERS', 'organization_chart'), 'directory_group');
+        echo getContentHeader(Lang::t('_ORG_CHART_IMPORT_USERS', 'organization_chart'), [
+            ['label' => Lang::t('_GROUPS', 'admin_directory'), 'url' => 'index.php?r=adm/groupmanagement/show'],
+            ['label' => Lang::t('_ORG_CHART_IMPORT_USERS', 'organization_chart')]
+        ]);
         echo '<div class="std_block">';
 
         echo Form::getFormHeader(Lang::t('_ASSIGN_USERS', 'admin_directory'));

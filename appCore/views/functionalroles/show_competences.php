@@ -1,4 +1,7 @@
-<?php echo getTitleArea($title_arr); ?>
+<?php echo getContentHeader(Lang::t('_FUNCTIONAL_ROLE', 'fncroles'), [
+    ['label' => Lang::t('_FUNCTIONAL_ROLE', 'fncroles'), 'url' => 'index.php?r=adm/functionalroles/show'],
+    ['label' => Lang::t('_COMPETENCES', 'competences'), 'url' => 'index.php?r=adm/competences/show']
+]); ?>
 <script type="text/javascript">
 var Competences = {
 	filterText: "",

@@ -1,9 +1,11 @@
 <?php
-FormaLms\lib\Get::title([
-    'index.php?r=' . $base_link_course . '/show' => Lang::t('_COURSE', 'course'),
-    ($id_course === false
-        ? Lang::t('_NEW_COURSE', 'course')
-        : Lang::t('_MOD', 'course') . ': ' . ($course['code'] !== '' ? '[' . $course['code'] . '] ' : '') . $course['name']),
+$title = ($id_course === false
+    ? Lang::t('_NEW_COURSE', 'course')
+    : Lang::t('_MOD', 'course') . ': ' . ($course['code'] !== '' ? '[' . $course['code'] . '] ' : '') . $course['name']);
+
+echo getContentHeader($title, [
+    ['label' => Lang::t('_COURSE', 'course'), 'url' => 'index.php?r=' . $base_link_course . '/show'],
+    ['label' => $title]
 ]);
 
 //TODO: EVT_OBJECT (§)

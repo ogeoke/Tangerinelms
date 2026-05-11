@@ -1,6 +1,6 @@
-<?php echo getTitleArea([
-    'index.php?r=' . $base_link_course . '/show' => Lang::t('_COURSE', 'course'),
-    Lang::t('_ASSIGN_MENU', 'course') . ' : ' . $course_name,
+<?php echo getContentHeader(Lang::t('_ASSIGN_MENU', 'course') . ' : ' . $course_name, [
+    ['label' => Lang::t('_COURSE', 'course'), 'url' => 'index.php?r=' . $base_link_course . '/show'],
+    ['label' => Lang::t('_ASSIGN_MENU', 'course') . ' : ' . $course_name]
 ]); ?>
 <div class="std_block">
 <?php

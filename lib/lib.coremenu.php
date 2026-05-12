@@ -84,9 +84,18 @@ SQL;
 
         $url = FormaLms\lib\Get::abs_path('lms') . "index.php?r=";
 
-        $plmgr = new PluginManager('Jitsimeet');
-        $conference_route = $plmgr::is_plugin_active("Jitsimeet") ? 'lms/jitsimeet/show' : 'lms/videoconference/show';
-        $conference_url = $url . $conference_route;
+        $conferenceMenu = [];
+
+        if (PluginManager::is_plugin_active("Tangerinelive") ) {
+            $conferenceMenu[] = (object)[
+                'id' => 'tb_videoconference',
+                'name' => Lang::t('_VIDEOCONFERENCE', 'middlearea'),
+                'mvc_path' => 'lms/tangerinelive/show',
+                'url' => $url . 'lms/tangerinelive/show',
+                'module_name' => 'tangerinelive',
+                'image' => '<i class="icon-Video-camera"><span class="path1"></span><span class="path2"></span></i>'
+            ];
+        }
 
         // Static tabs always shown
         $menu_items = [
@@ -98,14 +107,9 @@ SQL;
                 'module_name' => 'coursepath',
                 'image' => '<i class="icon-Book"><span class="path1"></span><span class="path2"></span></i>'
             ],
-            (object)[
-                'id' => 'tb_videoconference',
-                'name' => Lang::t('_VIDEOCONFERENCE', 'middlearea'),
-                'mvc_path' => $conference_route,
-                'url' => $conference_url,
-                'module_name' => 'videoconference',
-                'image' => '<i class="icon-Video-camera"><span class="path1"></span><span class="path2"></span></i>'
-            ],
+
+            ...$conferenceMenu,
+
             (object)[
                 'id' => 'tb_communication',
                 'name' => Lang::t('_COMMUNICATIONS', 'middlearea'),

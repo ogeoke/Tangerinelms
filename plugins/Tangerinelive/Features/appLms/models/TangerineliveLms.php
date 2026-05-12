@@ -1,0 +1,970 @@
+<?php
+
+/*
+ * Proctoring
+ *
+ * Copyright (c) 2024 (Zercom Systems)
+ * https://zercomsystems.com/
+ * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+ */
+
+defined('IN_FORMA') or exit('Direct access is forbidden.');
+
+require_once _plugins_ . '/Tangerinelive/Features/lib/ProviderFactory.php';
+
+use FormaLms\lib\Get;
+use FormaLms\lib\Helpers\HelperTool;
+use FormaLms\lib\Interfaces\Accessible;
+use FormaLms\lib\Mailer\Handlers\MailTemplateHandler;
+use Plugin\Tangerinelive\Features\Lib\ProviderFactory;
+
+class TangerineliveLms extends Model implements Accessible
+{
+    public const PROVIDER_JITSI = 'jitsimeet';
+    public const PROVIDER_ZOOM = 'zoom';
+    public const PROVIDER_MSTEAMS = 'msteams';
+
+    protected $acl_man;
+    protected $db;
+    protected $mailer;
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+        $this->mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
+    }
+
+    public function getProvidersCatalog(bool $onlyEnabled = false, ?string $includeProvider = null)
+    {
+        $providers = [
+            self::PROVIDER_JITSI => 'Jitsi Meet',
+            self::PROVIDER_ZOOM => 'Zoom',
+            self::PROVIDER_MSTEAMS => 'Microsoft Teams',
+        ];
+
+        if (!$onlyEnabled) {
+            return $providers;
+        }
+
+        $enabledProviders = [];
+        foreach ($providers as $providerKey => $providerLabel) {
+            if ($this->isProviderEnabled($providerKey)) {
+                $enabledProviders[$providerKey] = $providerLabel;
+            }
+        }
+
+        $includeProvider = strtolower(trim((string) $includeProvider));
+        if ($includeProvider !== '' && isset($providers[$includeProvider]) && !isset($enabledProviders[$includeProvider])) {
+            $enabledProviders[$includeProvider] = $providers[$includeProvider] . ' (disabled)';
+        }
+
+        return $enabledProviders;
+    }
+
+    public function getDefaultProvider(): string
+    {
+        $defaultProvider = strtolower(trim((string) Get::sett('tangerinelive_default_provider', self::PROVIDER_JITSI)));
+        $enabledProviders = $this->getProvidersCatalog(true);
+
+        if (isset($enabledProviders[$defaultProvider])) {
+            return $defaultProvider;
+        }
+
+        if (!empty($enabledProviders)) {
+            $providerKeys = array_keys($enabledProviders);
+            return (string) $providerKeys[0];
+        }
+
+        return self::PROVIDER_JITSI;
+    }
+
+    protected function isProviderEnabled(string $provider): bool
+    {
+        $provider = strtolower(trim($provider));
+
+        switch ($provider) {
+            case self::PROVIDER_ZOOM:
+                return $this->isSettingEnabled('tangerinelive_zoom_enabled', 'on');
+            case self::PROVIDER_MSTEAMS:
+                return $this->isSettingEnabled('tangerinelive_msteams_enabled', 'off');
+            case self::PROVIDER_JITSI:
+            default:
+                return $this->isSettingEnabled('tangerinelive_jitsimeet_enabled', 'on');
+        }
+    }
+
+    protected function isSettingEnabled(string $settingName, string $defaultValue = 'off'): bool
+    {
+        $rawValue = strtolower(trim((string) Get::sett($settingName, $defaultValue)));
+        return in_array($rawValue, ['1', 'on', 'true', 'yes'], true);
+    }
+
+    public function getStatusClasses()
+    {
+        return [
+            'Scheduled' => 'warning',
+            'Live' => 'success',
+            'Ended' => 'secondary',
+            'Cancelled' => 'danger',
+        ];
+    }
+
+    public function getStatusCatalog()
+    {
+        return [
+            'scheduled' => 'Scheduled',
+            'live' => 'Live',
+            'ended' => 'Ended',
+            'cancelled' => 'Cancelled',
+        ];
+    }
+
+    public function getMeetingTypesCatalog()
+    {
+        return [
+            'general' => 'General',
+            'course' => 'Course',
+        ];
+    }
+
+    public function getAccessModesCatalog()
+    {
+        return [
+            'organization' => 'Organization',
+            'course_enrollment' => 'Course Enrollment',
+            'restricted_participants' => 'Restricted Participants',
+        ];
+    }
+
+    public function getTimezonesCatalog()
+    {
+        $timezones = [];
+        foreach (\DateTimeZone::listIdentifiers() as $timezone) {
+            $timezones[$timezone] = $timezone;
+        }
+
+        return $timezones;
+    }
+
+    public function getManageableCoursesCatalog()
+    {
+        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        if (!$user) {
+            return [];
+        }
+
+        $query = 'SELECT c.idCourse, c.code, c.name FROM %lms_course AS c WHERE 1';
+
+        if ($user->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+            $allowedCourses = $this->resolveAdminCourses((int) $user->getIdST());
+            if (empty($allowedCourses)) {
+                return [];
+            }
+            $query .= ' AND c.idCourse IN (' . implode(',', $allowedCourses) . ')';
+        }
+
+        $query .= ' ORDER BY c.name ASC';
+        $result = sql_query($query);
+        if (!$result) {
+            return [];
+        }
+
+        $courses = [];
+        while ($row = sql_fetch_assoc($result)) {
+            $id = (int) $row['idCourse'];
+            $code = isset($row['code']) ? trim((string) $row['code']) : '';
+            $name = isset($row['name']) ? trim((string) $row['name']) : '';
+            $label = $code !== '' ? ($code . ' - ' . $name) : $name;
+            $courses[$id] = $label;
+        }
+
+        return $courses;
+    }
+
+    public function getMeetingById($meetingId)
+    {
+        $meetingId = (int) $meetingId;
+        if ($meetingId <= 0) {
+            return null;
+        }
+
+        $query = 'SELECT * FROM %lms_tangerinelive_meeting WHERE id = ' . $meetingId;
+        $result = sql_query($query);
+        if (!$result) {
+            return null;
+        }
+
+        $row = sql_fetch_assoc($result);
+        if (!$row) {
+            return null;
+        }
+
+        return $this->formatMeetingRow($row);
+    }
+
+    public function getMeetingByProviderMeetingId($providerMeetingId)
+    {
+        $providerMeetingId = trim((string) $providerMeetingId);
+        if ($providerMeetingId === '') {
+            return null;
+        }
+
+        $query = 'SELECT * FROM %lms_tangerinelive_meeting WHERE provider_meeting_id = ' . $this->sqlValue($providerMeetingId);
+        $result = sql_query($query);
+        if (!$result) {
+            return null;
+        }
+
+        $row = sql_fetch_assoc($result);
+        if (!$row) {
+            return null;
+        }
+
+        return $this->formatMeetingRow($row);
+    }
+
+    protected function formatMeetingRow(array $row)
+    {
+        return [
+            'id' => (int) $row['id'],
+            'creator_id' => isset($row['creator_id']) ? (int) $row['creator_id'] : 0,
+            'title' => isset($row['title']) ? (string) $row['title'] : '',
+            'description' => isset($row['description']) ? (string) $row['description'] : '',
+            'provider' => isset($row['provider']) ? (string) $row['provider'] : self::PROVIDER_JITSI,
+            'provider_meeting_id' => isset($row['provider_meeting_id']) ? (string) $row['provider_meeting_id'] : '',
+            'provider_uuid' => isset($row['provider_uuid']) ? (string) $row['provider_uuid'] : '',
+            'course_id' => isset($row['course_id']) ? (int) $row['course_id'] : 0,
+            'meeting_type' => isset($row['meeting_type']) ? (string) $row['meeting_type'] : 'general',
+            'access_mode' => isset($row['access_mode']) ? (string) $row['access_mode'] : 'organization',
+            'status' => isset($row['status']) ? (string) $row['status'] : 'scheduled',
+            'timezone' => isset($row['timezone']) ? (string) $row['timezone'] : 'UTC',
+            'start_time' => isset($row['start_time']) ? (string) $row['start_time'] : '',
+            'end_time' => isset($row['end_time']) ? (string) $row['end_time'] : '',
+            'provider_meeting_url' => isset($row['provider_meeting_url']) ? (string) $row['provider_meeting_url'] : '',
+            'meeting_password' => isset($row['meeting_password']) ? (string) $row['meeting_password'] : '',
+            'settings_json' => isset($row['settings_json']) ? (string) $row['settings_json'] : '',
+            'provider_payload_json' => isset($row['provider_payload_json']) ? (string) $row['provider_payload_json'] : '',
+            'scheduled_duration_minutes' => isset($row['scheduled_duration_minutes']) ? (int) $row['scheduled_duration_minutes'] : 0,
+        ];
+    }
+
+    public function saveMeeting(array $data): array
+    {
+        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        if (!$currentUser) {
+            return [
+                'success' => false,
+                'message' => 'Unable to resolve the current user.',
+            ];
+        }
+
+        $meetingId = isset($data['id']) ? (int) $data['id'] : 0;
+        $existingMeeting = null;
+        if ($meetingId > 0) {
+            $existingMeeting = $this->getMeetingById($meetingId);
+            if (empty($existingMeeting)) {
+                return [
+                    'success' => false,
+                    'message' => 'Meeting not found.',
+                ];
+            }
+        }
+
+        $normalized = $this->normalizeMeetingData($data, $existingMeeting);
+        if ($normalized['title'] === '') {
+            return [
+                'success' => false,
+                'message' => 'Meeting title is required.',
+            ];
+        }
+
+        if ($normalized['start_time'] === '') {
+            return [
+                'success' => false,
+                'message' => 'Start time is required.',
+            ];
+        }
+
+        $providerResponse = $this->syncProviderMeeting($normalized, $existingMeeting);
+        if (empty($providerResponse['provider_meeting_id'])) {
+            return [
+                'success' => false,
+                'message' => 'Unable to generate provider meeting data.',
+            ];
+        }
+
+        $record = [
+            'provider' => $normalized['provider'],
+            'provider_meeting_id' => $providerResponse['provider_meeting_id'],
+            'provider_uuid' => $providerResponse['provider_uuid'],
+            'course_id' => $normalized['course_id'] > 0 ? $normalized['course_id'] : null,
+            'creator_id' => $existingMeeting ? (int) $existingMeeting['creator_id'] : (int) $currentUser->getIdST(),
+            'title' => $normalized['title'],
+            'description' => $normalized['description'] !== '' ? $normalized['description'] : null,
+            'meeting_type' => $normalized['meeting_type'],
+            'access_mode' => $normalized['access_mode'],
+            'status' => $normalized['status'],
+            'timezone' => $normalized['timezone'],
+            'start_time' => $normalized['start_time'],
+            'end_time' => $normalized['end_time'] !== '' ? $normalized['end_time'] : null,
+            'scheduled_duration_minutes' => $normalized['scheduled_duration_minutes'] > 0 ? $normalized['scheduled_duration_minutes'] : null,
+            'provider_meeting_url' => $providerResponse['join_url'] !== '' ? $providerResponse['join_url'] : null,
+            'meeting_password' => $providerResponse['password'] !== '' ? $providerResponse['password'] : null,
+            'settings_json' => json_encode($normalized, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            'provider_payload_json' => json_encode($providerResponse['payload'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        ];
+
+        if ($existingMeeting) {
+            $updated = $this->updateMeetingRow($meetingId, $record);
+            if (!$updated) {
+                return [
+                    'success' => false,
+                    'message' => 'Unable to update meeting.',
+                ];
+            }
+
+            return [
+                'success' => true,
+                'message' => 'Meeting updated.',
+                'meeting_id' => $meetingId,
+                'meeting' => $this->getMeetingById($meetingId),
+            ];
+        }
+
+        $newMeetingId = $this->insertMeetingRow($record);
+        if ($newMeetingId <= 0) {
+            return [
+                'success' => false,
+                'message' => 'Unable to create meeting.',
+            ];
+        }
+
+
+        return [
+            'success' => true,
+            'message' => 'Meeting created.',
+            'meeting_id' => $newMeetingId,
+            'meeting' => $this->getMeetingById($newMeetingId),
+        ];
+    }
+
+    protected function normalizeMeetingData(array $data, ?array $existingMeeting = null): array
+    {
+        $providers = $this->getProvidersCatalog(true, isset($existingMeeting['provider']) ? (string) $existingMeeting['provider'] : null);
+        $meetingTypes = $this->getMeetingTypesCatalog();
+        $statusCatalog = $this->getStatusCatalog();
+        $timezones = $this->getTimezonesCatalog();
+
+        $provider = strtolower(trim((string) ($data['provider'] ?? $this->getDefaultProvider())));
+        if (!isset($providers[$provider])) {
+            if (!empty($existingMeeting['provider']) && isset($providers[(string) $existingMeeting['provider']])) {
+                $provider = (string) $existingMeeting['provider'];
+            } else {
+                $provider = $this->getDefaultProvider();
+            }
+        }
+
+        $meetingType = strtolower(trim((string) ($data['meeting_type'] ?? 'general')));
+        if (!isset($meetingTypes[$meetingType])) {
+            $meetingType = 'general';
+        }
+
+        $status = strtolower(trim((string) ($data['status'] ?? 'scheduled')));
+        if (!isset($statusCatalog[$status])) {
+            $status = 'scheduled';
+        }
+
+        $timezone = trim((string) ($data['timezone'] ?? 'UTC'));
+        if ($timezone === '' || !isset($timezones[$timezone])) {
+            $timezone = 'UTC';
+        }
+
+        $start = $this->normalizeDateTimeValue(isset($data['start_time']) ? (string) $data['start_time'] : '', $timezone);
+        $end = $this->normalizeDateTimeValue(isset($data['end_time']) ? (string) $data['end_time'] : '', $timezone);
+
+        $duration = 0;
+        if ($start !== '' && $end !== '') {
+            $ts = strtotime($start);
+            $te = strtotime($end);
+            if ($ts !== false && $te !== false && $te > $ts) {
+                $duration = (int) floor(($te - $ts) / 60);
+            }
+        }
+
+        return [
+            'title' => trim((string) ($data['title'] ?? '')),
+            'description' => trim((string) ($data['description'] ?? '')),
+            'provider' => $provider,
+            'course_id' => isset($data['course_id']) ? (int) $data['course_id'] : 0,
+            'meeting_type' => $meetingType,
+            'access_mode' => trim((string) ($data['access_mode'] ?? 'organization')) ?: 'organization',
+            'status' => $status,
+            'timezone' => $timezone,
+            'start_time' => $start,
+            'end_time' => $end,
+            'scheduled_duration_minutes' => $duration,
+        ];
+    }
+
+    protected function normalizeDateTimeValue($value, string $timezone = 'UTC'): string
+    {
+        $value = trim((string) $value);
+        if ($value === '') {
+            return '';
+        }
+
+        $formats = [
+            'Y-m-d\TH:i',
+            'Y-m-d\TH:i:s',
+            'Y-m-d H:i:s',
+            'Y-m-d H:i',
+        ];
+
+        foreach ($formats as $format) {
+            $dateTime = \DateTime::createFromFormat($format, $value, new \DateTimeZone($timezone));
+            if ($dateTime instanceof \DateTimeInterface) {
+                $dateTime->setTimezone(new \DateTimeZone('UTC'));
+                return $dateTime->format('Y-m-d H:i:s');
+            }
+        }
+
+        try {
+            $tz = new \DateTimeZone($timezone);
+            $dt = new \DateTime($value, $tz);
+            $dt->setTimezone(new \DateTimeZone('UTC'));
+            return $dt->format('Y-m-d H:i:s');
+        } catch (\Throwable $e) {
+            // fallback to strtotime
+        }
+
+        $timestamp = strtotime($value);
+        if ($timestamp !== false) {
+            $dt = new \DateTime('@' . $timestamp, new \DateTimeZone('UTC'));
+            return $dt->format('Y-m-d H:i:s');
+        }
+
+        return '';
+    }
+
+    protected function syncProviderMeeting(array $normalized, ?array $existingMeeting = null): array
+    {
+        $provider = ProviderFactory::make($normalized['provider']);
+
+        if (!empty($existingMeeting) && isset($existingMeeting['provider']) && $existingMeeting['provider'] !== $normalized['provider']) {
+            $previousProvider = ProviderFactory::make((string) $existingMeeting['provider']);
+            if (!empty($existingMeeting['provider_meeting_id'])) {
+                $previousProvider->deleteMeeting((string) $existingMeeting['provider_meeting_id']);
+            }
+
+            return $provider->createMeeting(array_merge($existingMeeting, $normalized));
+        }
+
+        if (!empty($existingMeeting) && !empty($existingMeeting['provider_meeting_id'])) {
+            return $provider->updateMeeting((string) $existingMeeting['provider_meeting_id'], array_merge($existingMeeting, $normalized));
+        }
+
+        return $provider->createMeeting($normalized);
+    }
+
+    protected function insertMeetingRow(array $record)
+    {
+        $query = 'INSERT INTO %lms_tangerinelive_meeting ('
+            . 'provider, provider_meeting_id, provider_uuid, course_id, creator_id, title, description, meeting_type, access_mode, status, timezone, start_time, end_time, scheduled_duration_minutes, provider_meeting_url, meeting_password, settings_json, provider_payload_json'
+            . ') VALUES ('
+            . $this->sqlValue($record['provider']) . ', '
+            . $this->sqlValue($record['provider_meeting_id']) . ', '
+            . $this->sqlValue($record['provider_uuid']) . ', '
+            . $this->sqlValue($record['course_id']) . ', '
+            . $this->sqlValue($record['creator_id']) . ', '
+            . $this->sqlValue($record['title']) . ', '
+            . $this->sqlValue($record['description']) . ', '
+            . $this->sqlValue($record['meeting_type']) . ', '
+            . $this->sqlValue($record['access_mode']) . ', '
+            . $this->sqlValue($record['status']) . ', '
+            . $this->sqlValue($record['timezone']) . ', '
+            . $this->sqlValue($record['start_time']) . ', '
+            . $this->sqlValue($record['end_time']) . ', '
+            . $this->sqlValue($record['scheduled_duration_minutes']) . ', '
+            . $this->sqlValue($record['provider_meeting_url']) . ', '
+            . $this->sqlValue($record['meeting_password']) . ', '
+            . $this->sqlValue($record['settings_json']) . ', '
+            . $this->sqlValue($record['provider_payload_json'])
+            . ')';
+
+        $result = sql_query($query);
+        if (!$result) {
+            return 0;
+        }
+
+        return (int) sql_insert_id();
+    }
+
+    protected function updateMeetingRow($meetingId, array $record)
+    {
+        $meetingId = (int) $meetingId;
+        if ($meetingId <= 0) {
+            return false;
+        }
+
+        $query = 'UPDATE %lms_tangerinelive_meeting SET '
+            . 'provider = ' . $this->sqlValue($record['provider']) . ', '
+            . 'provider_meeting_id = ' . $this->sqlValue($record['provider_meeting_id']) . ', '
+            . 'provider_uuid = ' . $this->sqlValue($record['provider_uuid']) . ', '
+            . 'course_id = ' . $this->sqlValue($record['course_id']) . ', '
+            . 'title = ' . $this->sqlValue($record['title']) . ', '
+            . 'description = ' . $this->sqlValue($record['description']) . ', '
+            . 'meeting_type = ' . $this->sqlValue($record['meeting_type']) . ', '
+            . 'access_mode = ' . $this->sqlValue($record['access_mode']) . ', '
+            . 'status = ' . $this->sqlValue($record['status']) . ', '
+            . 'timezone = ' . $this->sqlValue($record['timezone']) . ', '
+            . 'start_time = ' . $this->sqlValue($record['start_time']) . ', '
+            . 'end_time = ' . $this->sqlValue($record['end_time']) . ', '
+            . 'scheduled_duration_minutes = ' . $this->sqlValue($record['scheduled_duration_minutes']) . ', '
+            . 'provider_meeting_url = ' . $this->sqlValue($record['provider_meeting_url']) . ', '
+            . 'meeting_password = ' . $this->sqlValue($record['meeting_password']) . ', '
+            . 'settings_json = ' . $this->sqlValue($record['settings_json']) . ', '
+            . 'provider_payload_json = ' . $this->sqlValue($record['provider_payload_json'])
+            . ' WHERE id = ' . $meetingId;
+
+        return (bool) sql_query($query);
+    }
+
+    public function generateMeetingJoinUrl(string $providerMeetingId): string
+    {
+        $providerMeetingId = trim((string) $providerMeetingId);
+        if ($providerMeetingId === '') {
+            return '';
+        }
+
+        return \FormaLms\lib\Get::site_url() . 'appLms/index.php?r=lms/tangerinelive/join&m=' . urlencode($providerMeetingId);
+    }
+
+
+    protected function sqlValue($value)
+    {
+        if ($value === null) {
+            return 'NULL';
+        }
+
+        if (is_bool($value)) {
+            return $value ? '1' : '0';
+        }
+
+        if (is_int($value) || is_float($value)) {
+            return (string) $value;
+        }
+
+        $value = trim((string) $value);
+        if ($value === '') {
+            return 'NULL';
+        }
+
+        return "'" . sanitizeData($value) . "'";
+    }
+
+    protected function resolveAdminCourses($idst)
+    {
+        $idst = (int) $idst;
+        if ($idst <= 0) {
+            return [];
+        }
+
+        require_once _base_ . '/lib/lib.preference.php';
+        $adminManager = new AdminPreference();
+        $adminCourses = $adminManager->getAdminCourse($idst);
+
+        if (isset($adminCourses['course'][0])) {
+            return [];
+        }
+
+        if (isset($adminCourses['course'][-1])) {
+            require_once _lms_ . '/lib/lib.catalogue.php';
+            $catMan = new Catalogue_Manager();
+            $userCatalogue = $catMan->getUserAllCatalogueId($idst);
+
+            if (count($userCatalogue) > 0) {
+                $courses = [0];
+                foreach ($userCatalogue as $idCat) {
+                    $catalogueCourse = &$catMan->getCatalogueCourse($idCat, true);
+                    $courses = array_merge($courses, $catalogueCourse);
+                }
+
+                foreach ($courses as $idCourse) {
+                    if ((int) $idCourse !== 0) {
+                        $adminCourses['course'][(int) $idCourse] = (int) $idCourse;
+                    }
+                }
+            } elseif (FormaLms\lib\Get::sett('on_catalogue_empty', 'off') === 'on') {
+                return [];
+            }
+        } else {
+            $courseList = array_values($adminCourses['course']);
+
+            if (!empty($adminCourses['coursepath'])) {
+                require_once _lms_ . '/lib/lib.coursepath.php';
+                $pathMan = new CoursePath_Manager();
+                $coursePathCourse = &$pathMan->getAllCourses($adminCourses['coursepath']);
+                $courseList = array_merge($courseList, $coursePathCourse);
+            }
+
+            if (!empty($adminCourses['catalogue'])) {
+                require_once _lms_ . '/lib/lib.catalogue.php';
+                $catMan = new Catalogue_Manager();
+                foreach ($adminCourses['catalogue'] as $idCat) {
+                    $catalogueCourse = &$catMan->getCatalogueCourse($idCat, true);
+                    $courseList = array_merge($courseList, $catalogueCourse);
+                }
+            }
+
+            foreach ($courseList as $idCourse) {
+                $adminCourses['course'][(int) $idCourse] = (int) $idCourse;
+            }
+        }
+
+        return array_values(array_unique(array_map('intval', array_values($adminCourses['course']))));
+    }
+
+    /**
+     * Get meetings list with optional filters and pagination.
+     * Filters support: q (search in title), provider, status, page, per_page
+     * Returns array with keys: items (array) and pagination (array)
+     */
+    public function getMeetingsList(array $filters = [])
+    {
+        $q = isset($filters['q']) ? trim((string)$filters['q']) : '';
+        $provider = isset($filters['provider']) ? trim((string)$filters['provider']) : '';
+        $status = isset($filters['status']) ? trim((string)$filters['status']) : '';
+        $page = isset($filters['page']) ? max(1, (int)$filters['page']) : 1;
+        $perPage = isset($filters['per_page']) ? max(1, (int)$filters['per_page']) : 10;
+
+        $where = [];
+        if ($q !== '') {
+            $escaped = sanitizeData('%' . $q . '%');
+            $where[] = "m.title LIKE '" . $escaped . "'";
+        }
+
+        if ($provider !== '') {
+            $where[] = 'm.provider = ' . $this->sqlValue($provider);
+        }
+
+        if ($status !== '') {
+            // status in DB stored in lowercase in many places; allow case-insensitive match
+            $where[] = 'LOWER(m.status) = ' . $this->sqlValue(strtolower($status));
+        }
+
+        $whereSql = '';
+        if (!empty($where)) {
+            $whereSql = ' WHERE ' . implode(' AND ', $where);
+        }
+
+        $items = [];
+
+        // Count total
+        $countQuery = 'SELECT COUNT(DISTINCT m.id) AS cnt FROM %lms_tangerinelive_meeting AS m' . $whereSql;
+        $totals = sql_query($countQuery);
+        $total = 0;
+        if ($totals && ($row = sql_fetch_assoc($totals))) {
+            $total = (int) $row['cnt'];
+        }
+
+        $offset = ($page - 1) * $perPage;
+
+        // Main query with attendees count
+        $query = 'SELECT m.*, COUNT(a.id) AS attendees
+            FROM %lms_tangerinelive_meeting AS m
+            LEFT JOIN %lms_tangerinelive_meeting_attendance AS a ON a.meeting_id = m.id'
+            . $whereSql
+            . ' GROUP BY m.id'
+            . ' ORDER BY m.start_time DESC'
+            . ' LIMIT ' . (int)$offset . ', ' . (int)$perPage;
+
+        $result = sql_query($query);
+        if (!$result) {
+            return ['items' => $items, 'pagination' => ['total' => $total, 'per_page' => $perPage, 'current_page' => $page, 'total_pages' => $total > 0 ? (int) ceil($total / $perPage) : 0]];
+        }
+
+        $providers = $this->getProvidersCatalog();
+        while ($row = sql_fetch_assoc($result)) {
+            $providerKey = isset($row['provider']) ? (string) $row['provider'] : '';
+            $statusLabel = isset($row['status']) ? ucfirst((string) $row['status']) : 'Scheduled';
+            $meetingType = isset($row['meeting_type']) ? ucfirst((string) $row['meeting_type']) : 'General';
+            $meetingTimezone = isset($row['timezone']) ? (string) $row['timezone'] : 'UTC';
+            $providerMeetingId = isset($row['provider_meeting_id']) ? (string) $row['provider_meeting_id'] : '';
+
+            $accessMode = isset($row['access_mode']) ? (string) $row['access_mode'] : 'organization';
+            $accessLabelMap = [
+                'course_enrollment' => 'Course Enrollment',
+                'restricted_participants' => 'Restricted Participants',
+                'organization' => 'Organization',
+            ];
+
+            $items[] = [
+                'id' => (int) $row['id'],
+                'title' => isset($row['title']) ? (string) $row['title'] : '',
+                'provider' => isset($providers[$providerKey]) ? $providers[$providerKey] : ucfirst($providerKey),
+                'type' => $meetingType,
+                'status' => $statusLabel,
+                'start' => $this->formatMeetingDate(isset($row['start_time']) ? $row['start_time'] : null, $meetingTimezone),
+                'access' => isset($accessLabelMap[$accessMode]) ? $accessLabelMap[$accessMode] : ucfirst(str_replace('_', ' ', $accessMode)),
+                'join_url' => $this->generateMeetingJoinUrl($providerMeetingId),
+                'attendees' => (int) $row['attendees'],
+            ];
+        }
+
+        $pagination = [
+            'total' => $total,
+            'per_page' => $perPage,
+            'current_page' => $page,
+            'total_pages' => $total > 0 ? (int) ceil($total / $perPage) : 0,
+        ];
+
+        return ['items' => $items, 'pagination' => $pagination];
+    }
+
+    /**
+     * Return meeting access list (participants) as array of user data
+     */
+    public function getMeetingAccessList($meetingId): array
+    {
+        $meetingId = (int) $meetingId;
+        if ($meetingId <= 0) {
+            return [];
+        }
+
+        $query = 'SELECT access_idst, created_by, created_at FROM %lms_tangerinelive_meeting_access WHERE meeting_id = ' . $meetingId . ' ORDER BY created_at DESC';
+        $result = sql_query($query);
+        if (!$result) {
+            return [];
+        }
+
+        $records = [];
+        while ($row = sql_fetch_assoc($result)) {
+            $idst = isset($row['access_idst']) ? (int) $row['access_idst'] : 0;
+            $user = null;
+            try {
+                $user = $this->acl_man->getUser($idst, null);
+            } catch (\Throwable $e) {
+                $user = null;
+            }
+
+            $label = $user ? ($user['firstname'] . ' ' . $user['lastname']) : ('#' . $idst);
+
+            $records[] = [
+                'user_id' => $idst,
+                'label' => $label,
+                'created_by' => isset($row['created_by']) ? (int) $row['created_by'] : 0,
+                'created_at' => isset($row['created_at']) ? $row['created_at'] : '',
+            ];
+        }
+
+        return $records;
+    }
+
+    public function addMeetingAccess($meetingId, $userId, $createdBy = 0): bool
+    {
+        $meetingId = (int) $meetingId;
+        $userId = (int) $userId;
+        $createdBy = (int) $createdBy;
+        if ($meetingId <= 0 || $userId <= 0) {
+            return false;
+        }
+
+        $query = 'INSERT INTO %lms_tangerinelive_meeting_access (meeting_id, access_idst, created_by) VALUES ('
+            . $meetingId . ', ' . $userId . ', ' . $createdBy . ')';
+
+        return (bool) sql_query($query);
+    }
+
+    public function removeMeetingAccess($meetingId, $userId): bool
+    {
+        $meetingId = (int) $meetingId;
+        $userId = (int) $userId;
+        if ($meetingId <= 0 || $userId <= 0) {
+            return false;
+        }
+
+        $query = 'DELETE FROM %lms_tangerinelive_meeting_access WHERE meeting_id = ' . $meetingId . ' AND access_idst = ' . $userId;
+        return (bool) sql_query($query);
+    }
+
+    /**
+     * Return attendance rows for a meeting (with user labels when possible)
+     */
+    public function getMeetingAttendance($meetingId): array
+    {
+        $meetingId = (int) $meetingId;
+        if ($meetingId <= 0) {
+            return [];
+        }
+
+        $query = 'SELECT user_id, provider_participant_id, role, attendance_status, joined_at, left_at, total_duration_minutes, created_at FROM %lms_tangerinelive_meeting_attendance WHERE meeting_id = ' . $meetingId . ' ORDER BY joined_at DESC';
+        $result = sql_query($query);
+        if (!$result) {
+            return [];
+        }
+
+        $rows = [];
+        while ($row = sql_fetch_assoc($result)) {
+            $uid = isset($row['user_id']) ? (int) $row['user_id'] : 0;
+            $user = null;
+            try {
+                $user = $this->acl_man->getUser($uid, null);
+            } catch (\Throwable $e) {
+                $user = null;
+            }
+
+            $label = $user ? ($user['firstname'] . ' ' . $user['lastname']) : ('#' . $uid);
+
+            $rows[] = [
+                'user_id' => $uid,
+                'user_label' => $label,
+                'provider_participant_id' => $row['provider_participant_id'] ?? '',
+                'role' => $row['role'] ?? '',
+                'attendance_status' => $row['attendance_status'] ?? '',
+                'joined_at' => $row['joined_at'] ?? '',
+                'left_at' => $row['left_at'] ?? '',
+                'total_duration_minutes' => isset($row['total_duration_minutes']) ? (int)$row['total_duration_minutes'] : 0,
+                'created_at' => $row['created_at'] ?? '',
+            ];
+        }
+
+        return $rows;
+    }
+
+    public function getMeetingsSummary()
+    {
+        $summary = [
+            'totalMeetings' => 0,
+            'liveSessions' => 0,
+            'upcoming' => 0,
+            'participants' => 0,
+        ];
+
+        $totals = sql_query('SELECT COUNT(*) AS cnt FROM %lms_tangerinelive_meeting');
+        if ($totals && ($row = sql_fetch_assoc($totals))) {
+            $summary['totalMeetings'] = (int) $row['cnt'];
+        }
+
+        $live = sql_query("SELECT COUNT(*) AS cnt FROM %lms_tangerinelive_meeting WHERE status = 'live'");
+        if ($live && ($row = sql_fetch_assoc($live))) {
+            $summary['liveSessions'] = (int) $row['cnt'];
+        }
+
+        $upcoming = sql_query("SELECT COUNT(*) AS cnt FROM %lms_tangerinelive_meeting WHERE status = 'scheduled'");
+        if ($upcoming && ($row = sql_fetch_assoc($upcoming))) {
+            $summary['upcoming'] = (int) $row['cnt'];
+        }
+
+        $participants = sql_query('SELECT COUNT(DISTINCT user_id) AS cnt FROM %lms_tangerinelive_meeting_attendance');
+        if ($participants && ($row = sql_fetch_assoc($participants))) {
+            $summary['participants'] = (int) $row['cnt'];
+        }
+
+        return $summary;
+    }
+
+    protected function formatMeetingDate($dateTime, string $displayTimezone = 'UTC')
+    {
+        if (empty($dateTime)) {
+            return '-';
+        }
+
+        try {
+            $dt = new \DateTime((string) $dateTime, new \DateTimeZone('UTC'));
+            $dt->setTimezone(new \DateTimeZone($displayTimezone));
+            return $dt->format('d M Y • g:i A');
+        } catch (\Throwable $e) {
+            // fallback
+        }
+
+        $timestamp = strtotime((string) $dateTime);
+        if ($timestamp === false || $timestamp < 0) {
+            return (string) $dateTime;
+        }
+
+        return date('d M Y • g:i A', $timestamp);
+    }
+
+    public function accessList($meeting_id)
+    {
+        $records = [];
+
+        return $records;
+    }
+
+    public function updateAccessList($meeting_id, $old_selection, $new_selection)
+    {
+        $add_users = array_diff($new_selection, $old_selection);
+        $del_users = array_diff($old_selection, $new_selection);
+
+        $re = true;
+        if (is_array($add_users)) {
+            foreach ($add_users as $idst) {
+                $query_insert = "INSERT INTO learning_jitsimeet_participants ( meeting_id, user_id ) VALUES ("
+                    . "'" . $meeting_id . "', "
+                    . " " . (int)$idst . " "
+                    . ") ";
+                $re = sql_query($query_insert);
+
+                if ($re) {
+                    $user = $this->acl_man->getUser($idst, null);
+                    if (!empty($user)) {
+                        $templateCode = "VIDEO_CONFERENCE_ASSIGN";
+                        $mailTemplateHandler = new MailTemplateHandler();
+                        $templateDet = $mailTemplateHandler->getTemplate($templateCode);
+                        $tmpbody = '';
+                        $subject = 'Invitation to Video Conferencing Meeting';
+                        $sender = null;
+
+                        if (!empty($templateDet)) {
+                            $tmpbody = $templateDet['body'];
+                            $subject = $templateDet['subject'];
+                        }
+                        $meetingInfo = $this->getMeetings($meeting_id);
+                        $body = $tmpbody;
+                        $recipients = [];
+
+                        $bodyElArray = [
+                            'userid' => $this->acl_man->relativeId($user['userid']),
+                            'firstname' => $user['firstname'],
+                            'lastname' => $user['lastname'],
+                            'date' => $meetingInfo['meeting_date'],
+                            'time' => $meetingInfo['meeting_time'],
+                            'meeting_id' => $meetingInfo['meeting_id'],
+                            'meeting_link' => $meetingInfo['meeting_link'],
+                        ];
+                        $body = HelperTool::shortCodeReplacer($body, $bodyElArray);
+                        $recipients[$idst] = $user['email'];
+                        $result = $this->mailer->SendMail($recipients, $subject, $body, $sender);
+                    }
+                }
+
+            }
+        }
+        if (is_array($del_users)) {
+            foreach ($del_users as $idst) {
+                $query_delete = "
+                    DELETE FROM learning_jitsimeet_participants
+                    WHERE user_id = " . (int)$idst . " AND meeting_id = '" . $meeting_id . "'";
+                $re = sql_query($query_delete);
+            }
+        }
+
+        return $re;
+    }
+
+    public function getAccessList($resourceId): array
+    {
+        return $this->accessList($resourceId);
+    }
+
+    public function setAccessList($resourceId, array $selection): bool
+    {
+        $oldSelection = $this->getAccessList($resourceId);
+        $result = $this->updateAccessList($resourceId, $oldSelection, $selection);
+        return $result == true;
+    }
+
+}

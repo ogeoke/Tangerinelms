@@ -1,0 +1,29 @@
+/* Tangerinelive Admin Settings Styles */
+
+.form-check-label {
+    margin-left: 0.25rem;
+    user-select: none;
+}
+
+.form-text {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.875em;
+}
+
+textarea.form-control {
+    font-family: monospace;
+    font-size: 0.875rem;
+}
+
+.fw-bold.fs-5 {
+    margin-top: 1.5rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid #e5e5e5;
+    padding-bottom: 0.5rem;
+}
+
+.fw-bold.fs-5:first-of-type {
+    margin-top: 0;
+}
+

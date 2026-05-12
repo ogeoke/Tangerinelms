@@ -1,0 +1,71 @@
+-- Install
+
+-- Creating the learning_tangerinelive_meeting table
+CREATE TABLE IF NOT EXISTS learning_tangerinelive_meeting (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    provider VARCHAR(50) NOT NULL DEFAULT 'jitsimeet',
+    provider_meeting_id VARCHAR(255) NOT NULL,
+    provider_uuid VARCHAR(255) NULL,
+    course_id BIGINT UNSIGNED NULL,
+    creator_id BIGINT UNSIGNED NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    description TEXT NULL,
+    meeting_type ENUM('general','course') NOT NULL DEFAULT 'general',
+    access_mode ENUM('course_enrollment','restricted_participants','organization') NOT NULL DEFAULT 'organization',
+    status ENUM('scheduled','live','ended','cancelled') NOT NULL DEFAULT 'scheduled',
+    timezone VARCHAR(100) NOT NULL DEFAULT 'UTC',
+    start_time DATETIME NOT NULL,
+    end_time DATETIME NULL,
+    started_at DATETIME NULL,
+    ended_at DATETIME NULL,
+    cancelled_at DATETIME NULL,
+    scheduled_duration_minutes INT NULL,
+    provider_meeting_url TEXT NULL,
+    meeting_password VARCHAR(255) NULL,
+    settings_json JSON NULL,
+    provider_payload_json JSON NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    INDEX idx_provider (provider),
+    INDEX idx_course (course_id),
+    INDEX idx_creator (creator_id),
+    INDEX idx_status (status),
+    INDEX idx_start_time (start_time)
+);
+
+-- Creating the learning_tangerinelive_meeting_access table
+CREATE TABLE IF NOT EXISTS learning_tangerinelive_meeting_access (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    meeting_id BIGINT UNSIGNED NOT NULL,
+    access_idst BIGINT UNSIGNED NOT NULL,
+    created_by BIGINT UNSIGNED NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    INDEX idx_meeting (meeting_id),
+    INDEX idx_access_idst (access_idst),
+    UNIQUE KEY uniq_meeting_access (
+        meeting_id,
+        access_idst
+    )
+);
+
+-- Creating the learning_tangerinelive_meeting_attendance table
+CREATE TABLE IF NOT EXISTS learning_tangerinelive_meeting_attendance (
+     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+     meeting_id BIGINT UNSIGNED NOT NULL,
+     user_id BIGINT UNSIGNED NOT NULL,
+     provider_participant_id VARCHAR(255) NULL,
+    role ENUM('host','co_host','participant') NOT NULL DEFAULT 'participant',
+    attendance_status ENUM('present','late','partial','absent') NOT NULL DEFAULT 'present',
+    joined_at DATETIME NULL,
+    left_at DATETIME NULL,
+    total_duration_minutes INT NOT NULL DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uniq_meeting_user (meeting_id,user_id),
+    INDEX idx_meeting (meeting_id),
+    INDEX idx_user (user_id),
+    INDEX idx_attendance_status (attendance_status)
+);

@@ -1,0 +1,116 @@
+-- =========================================================
+-- INSTALL SCRIPT (MSSQL)
+-- =========================================================
+
+-- =========================================================
+-- learning_tangerinelive_meeting
+-- =========================================================
+
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[learning_tangerinelive_meeting]') AND type = N'U')
+BEGIN
+
+    CREATE TABLE learning_tangerinelive_meeting (
+        id BIGINT IDENTITY(1,1) PRIMARY KEY,
+        provider NVARCHAR(50) NOT NULL DEFAULT 'jitsimeet',
+        provider_meeting_id NVARCHAR(255) NOT NULL,
+        provider_uuid NVARCHAR(255) NULL,
+        course_id BIGINT NULL,
+        creator_id BIGINT NOT NULL,
+        title NVARCHAR(255) NOT NULL,
+        description NVARCHAR(MAX) NULL,
+        meeting_type NVARCHAR(20) NOT NULL DEFAULT 'general' CHECK (meeting_type IN ('general', 'course')),
+        access_mode NVARCHAR(50) NOT NULL DEFAULT 'organization' CHECK (access_mode IN ('course_enrollment','restricted_participants','organization')),
+        status NVARCHAR(20) NOT NULL DEFAULT 'scheduled' CHECK (status IN ('scheduled','live','ended','cancelled')),
+        timezone NVARCHAR(100) NOT NULL DEFAULT 'UTC',
+        start_time DATETIME NOT NULL,
+        end_time DATETIME NULL,
+        started_at DATETIME NULL,
+        ended_at DATETIME NULL,
+        cancelled_at DATETIME NULL,
+        scheduled_duration_minutes INT NULL,
+        provider_meeting_url NVARCHAR(MAX) NULL,
+        meeting_password NVARCHAR(255) NULL,
+        settings_json NVARCHAR(MAX) NULL,
+        provider_payload_json NVARCHAR(MAX) NULL,
+        created_at DATETIME NOT NULL DEFAULT GETDATE(),
+        updated_at DATETIME NOT NULL DEFAULT GETDATE()
+    )
+
+    CREATE INDEX idx_tangerinelive_meeting_provider
+        ON learning_tangerinelive_meeting(provider)
+
+    CREATE INDEX idx_tangerinelive_meeting_course
+        ON learning_tangerinelive_meeting(course_id)
+
+    CREATE INDEX idx_tangerinelive_meeting_creator
+        ON learning_tangerinelive_meeting(creator_id)
+
+    CREATE INDEX idx_tangerinelive_meeting_status
+        ON learning_tangerinelive_meeting(status)
+
+    CREATE INDEX idx_tangerinelive_meeting_start_time
+        ON learning_tangerinelive_meeting(start_time)
+
+END;
+
+
+
+-- =========================================================
+-- learning_tangerinelive_meeting_access
+-- =========================================================
+
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[learning_tangerinelive_meeting_access]') AND type = N'U')
+BEGIN
+    CREATE TABLE learning_tangerinelive_meeting_access (
+           id BIGINT IDENTITY(1,1) PRIMARY KEY,
+           meeting_id BIGINT NOT NULL,
+           access_idst BIGINT NOT NULL,
+           created_by BIGINT NOT NULL,
+           created_at DATETIME NOT NULL DEFAULT GETDATE()
+    )
+
+    CREATE INDEX idx_tangerinelive_access_meeting
+        ON learning_tangerinelive_meeting_access(meeting_id)
+
+    CREATE INDEX idx_tangerinelive_access_idst
+        ON learning_tangerinelive_meeting_access(access_idst)
+
+    CREATE UNIQUE INDEX uniq_tangerinelive_meeting_access
+        ON learning_tangerinelive_meeting_access(meeting_id,access_idst)
+END;
+
+
+
+-- =========================================================
+-- learning_tangerinelive_meeting_attendance
+-- =========================================================
+
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[learning_tangerinelive_meeting_attendance]') AND type = N'U')
+BEGIN
+    CREATE TABLE learning_tangerinelive_meeting_attendance (
+        id BIGINT IDENTITY(1,1) PRIMARY KEY,
+        meeting_id BIGINT NOT NULL,
+        user_id BIGINT NOT NULL,
+        provider_participant_id NVARCHAR(255) NULL,
+        role NVARCHAR(20) NOT NULL DEFAULT 'participant' CHECK (role IN ('host','co_host','participant')),
+        attendance_status NVARCHAR(20) NOT NULL DEFAULT 'present' CHECK (attendance_status IN ('present','late','partial','absent')),
+        joined_at DATETIME NULL,
+        left_at DATETIME NULL,
+        total_duration_minutes INT NOT NULL DEFAULT 0,
+        created_at DATETIME NOT NULL DEFAULT GETDATE(),
+        updated_at DATETIME NOT NULL DEFAULT GETDATE()
+    )
+
+    CREATE UNIQUE INDEX uniq_tangerinelive_meeting_user
+        ON learning_tangerinelive_meeting_attendance(meeting_id,user_id)
+
+    CREATE INDEX idx_tangerinelive_attendance_meeting
+        ON learning_tangerinelive_meeting_attendance(meeting_id)
+
+    CREATE INDEX idx_tangerinelive_attendance_user
+        ON learning_tangerinelive_meeting_attendance(user_id)
+
+    CREATE INDEX idx_tangerinelive_attendance_status
+        ON learning_tangerinelive_meeting_attendance(attendance_status)
+
+END;

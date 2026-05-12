@@ -118,7 +118,8 @@ class Plugin extends \FormaPlugin
             $active = (int) $template['active'];
 
             // Check if the mail template exists
-            $query = "SELECT * FROM core_mail_templates WHERE emailCode = '$emailCode'";
+            $tenant_query = getTenantQuery("core_mail_templates");
+            $query = "SELECT * FROM core_mail_templates WHERE emailCode = '$emailCode'" . $tenant_query;
             $qres = sql_query($query);
 
             if (!$qres || sql_num_rows($qres) <= 0) {
@@ -132,6 +133,7 @@ class Plugin extends \FormaPlugin
     }
 
     private static function removeMailTemplate(){
-        sql_query("DELETE FROM core_mail_templates WHERE emailCode IN ('CONTENT_APPROVAL_MAIL', 'CONTENT_APPROVAL_USER_MAIL','CONTENT_APPROVAL_USER_MAIL_MULTIPLE')");
+        $tenant_query = getTenantQuery("core_mail_templates");
+        sql_query("DELETE FROM core_mail_templates WHERE emailCode IN ('CONTENT_APPROVAL_MAIL', 'CONTENT_APPROVAL_USER_MAIL','CONTENT_APPROVAL_USER_MAIL_MULTIPLE')" . $tenant_query);
     }
 }

@@ -77,10 +77,10 @@ class MailconfigAdm extends Model
     public function get($params = [])
     {
         $output = [];
+        $tenant_query = getTenantQuery("%adm_mail_configs", "mc");
         $query = "SELECT mc.id, mc.system, mcf.value as active, mc.title FROM %adm_mail_configs_fields mcf
-                RIGHT JOIN %adm_mail_configs mc ON mc.id = mcf.mailConfigId AND mcf.type = 'active'";
+                RIGHT JOIN %adm_mail_configs mc ON mc.id = mcf.mailConfigId AND mcf.type = 'active' WHERE 1 " . $tenant_query;
         $queryResult = sql_query($query);
-
         foreach ($queryResult as $result) {
             $output[] = $result;
         }
@@ -207,6 +207,10 @@ class MailconfigAdm extends Model
         $queryResult = sql_query($query);
 
         $insertId = $this->db->insert_id();
+        
+        if($queryResult){
+            updateTenantIdAfterInsert("%adm_mail_configs", $insertId);
+        }
 
         $query = 'SELECT id FROM %adm_mail_configs';
 
@@ -248,10 +252,10 @@ class MailconfigAdm extends Model
     public function getConfigItem($id)
     {
 
-
+        $tenant_query = getTenantQuery("%adm_mail_configs", "mc");
         $query = "SELECT mcf.*, mc.title FROM %adm_mail_configs_fields mcf
                         JOIN %adm_mail_configs mc ON mc.id = mcf.mailConfigId
-                        WHERE mcf.mailConfigId = '" . $id . "'";
+                        WHERE mcf.mailConfigId = '" . $id . "'" . $tenant_query;
         $queryResult = sql_query($query);
 
         foreach ($queryResult as $result) {
@@ -271,11 +275,11 @@ class MailconfigAdm extends Model
 
     public function toggleSystem($id)
     {
-
-        $query = "UPDATE %adm_mail_configs SET ".sql_format_column('system')." = '0'";
+        $tenant_query = getTenantQuery("%adm_mail_configs");
+        $query = "UPDATE %adm_mail_configs SET ".sql_format_column('system')." = '0' WHERE 1 " . $tenant_query;
         $queryResult = sql_query($query);
         if ($queryResult) {
-            $query = "UPDATE %adm_mail_configs SET ".sql_format_column('system')." = '1' WHERE id = '" . $id . "'";
+            $query = "UPDATE %adm_mail_configs SET ".sql_format_column('system')." = '1' WHERE id = '" . $id . "'" . $tenant_query;
             $queryResult = sql_query($query);
         }
 

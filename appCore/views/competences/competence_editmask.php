@@ -6,9 +6,9 @@ if (isset($id_competence)) {
     $_text = Lang::t('_ADD_COMPETENCE', 'competences');
 }
 
-echo getTitleArea([
-    'index.php?r=adm/competences/show' => Lang::t('_COMPETENCES', 'competences'),
-    $_text,
+echo getContentHeader($_text, [
+    ['label' => Lang::t('_COMPETENCES', 'competences'), 'url' => 'index.php?r=adm/competences/show'],
+    ['label' => $_text]
 ]);
 
 ?>

@@ -1,4 +1,11 @@
-<?php echo getTitleArea($title_arr); ?>
+<?php
+$title = end($title_arr);
+$breadcrumbs = [];
+foreach ($title_arr as $url => $label) {
+    $breadcrumbs[] = is_int($url) ? ['label' => $label] : ['label' => $label, 'url' => $url];
+}
+echo getContentHeader($title, $breadcrumbs);
+?>
 <script type="text/javascript">
 var CourseCompetences = {
 	filterText: "",

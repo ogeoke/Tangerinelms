@@ -63,7 +63,9 @@ class HomepageAdmController extends AdmController
         Util::get_js(FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/js/form-utils.js', true, true, 'text/javascript', 'defer');
 
         $params = [];
-
+        if(!isCloudInstance() || !isTenantInstance()){
+            $params['login_hint'] = \FormaLms\lib\Get::sett('login_hint');
+        }
         $done = FormaLms\lib\Get::req('done', DOTY_MIXED, null);
         $params['done'] = $this->_translateDone($done);
 

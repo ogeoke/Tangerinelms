@@ -33,16 +33,16 @@ class TigaAlms extends Model
     public function getSettings($tab_name = null, $field_name = null)
     {
         // Build the SQL query based on parameters
-        $sql = "SELECT id,tab_name,field_name,field_value FROM learning_tiga_settings";
-
+        $tenant_query = getTenantQuery('learning_tiga_settings');
+        $sql = "SELECT id,tab_name,field_name,field_value FROM learning_tiga_settings WHERE 1 $tenant_query";
         $params = array();
         if (!empty($tab_name)) {
-            $sql .= " WHERE tab_name = '$tab_name'";
+            $sql .= " AND tab_name = '$tab_name'";
             if (!empty($field_name)) {
                 $sql .= " AND field_name = '$field_name'";
             }
         }
-
+        
         $res = sql_query($sql);
         // Fetch the results into an associative array
         $settings = null;
@@ -91,14 +91,18 @@ class TigaAlms extends Model
     }
     private function updateSetting($tab_name, $field_name, $field_value)
     {
-        $sql = "UPDATE learning_tiga_settings SET field_value = '$field_value' WHERE tab_name = '$tab_name' AND field_name = '$field_name'";
+        $tenant_query = getTenantQuery('learning_tiga_settings');
+        $sql = "UPDATE learning_tiga_settings SET field_value = '$field_value' WHERE tab_name = '$tab_name' AND field_name = '$field_name' $tenant_query";
         return sql_query($sql);
     }
 
     private function insertSetting($tab_name, $field_name, $field_value)
     {
         $sql = "INSERT INTO learning_tiga_settings (tab_name, field_name, field_value) VALUES ('$tab_name', '$field_name', '$field_value')";
-        return sql_query($sql);
+        $res = sql_query($sql);
+        if($res){
+            updateTenantIdAfterInsert('learning_tiga_settings');
+        }
     }
 
     public function isEnabled($field)

@@ -532,8 +532,20 @@ if (!function_exists('getTenantSettingsQuery')) {
 }
 
 if (!function_exists('getTenantQuery')) {
-    function getTenantQuery($tableName, $tablePrefix = '', $tenantIdField = 'tenant_id', bool $excludeTenantRecordsOnMain = true): string
+    function getTenantQuery($tableName, $tablePrefix = '', $tenantIdField = 'tenant_id', bool $excludeTenantRecordsOnMain = true, $tenantIdOverride = null): string
     {
+        // Use override if provided
+        if ($tenantIdOverride !== null) {
+            if ($tenantIdOverride === 'all') {
+                return '';
+            }
+            $prefix = $tablePrefix ? rtrim($tablePrefix, '.') . '.' : '';
+            if ($tenantIdOverride === 0 || $tenantIdOverride === '0' || $tenantIdOverride === '') {
+                return " AND {$prefix}{$tenantIdField} IS NULL ";
+            }
+            return " AND {$prefix}{$tenantIdField} = " . intval($tenantIdOverride) . " ";
+        }
+
         // Not multi-tenant or no subdomain → maybe exclude tenant rows
         if (!isCloudInstance() || !isTenantInstance()) {
             if ($excludeTenantRecordsOnMain && sql_column_exists($tableName, $tenantIdField)) {
@@ -574,6 +586,10 @@ if (!function_exists('updateTenantIdAfterInsert')) {
     function updateTenantIdAfterInsert($table, $lastId = null, $primaryKey = 'id', $tenantId = null, $tenantIdColumn = 'tenant_id'): bool
     {
         if (!isCloudInstance() || isSuperAdmin()) {
+            return true;
+        }
+        //check if column exists
+        if (!sql_column_exists($table, $tenantIdColumn)) {
             return true;
         }
         // Get last insert ID
@@ -748,3 +764,40 @@ if (!function_exists('getAdminSubscriptionBanner')) {
     }
 }
 
+
+if(!function_exists('assignCatalogueToTenant')) {
+    function assignCatalogueToTenant(int $catalogueId): bool
+    {
+         if (!isCloudInstance() || isSuperAdmin()) {
+            return true;
+        }
+
+        $tenantId = getCurrentTenantId();
+        $catalogueId = (int)$catalogueId;
+
+        if ($tenantId <= 0 || $catalogueId <= 0) {
+            return false;
+        }
+
+         // Fetch org chart node
+        $queryOrgChart = "SELECT idst_oc FROM core_org_chart_tree WHERE idOrg = $tenantId LIMIT 1";
+        $idstRes = sql_query($queryOrgChart);
+        if (!$idstRes || sql_num_rows($idstRes) <= 0) {
+           return false;
+        }
+
+        $idstOc = sql_fetch_assoc($idstRes)['idst_oc'] ?? null;
+        if (empty($idstOc)) {
+          return false;
+        }
+
+        // Assign catalogue to node
+        $queryAssignCatalogue = "INSERT INTO learning_catalogue_member (idCatalogue, idst_member) VALUES ($catalogueId, $idstOc)";
+        $assignRes = sql_query($queryAssignCatalogue);
+        if (!$assignRes) {
+           return false;
+        }
+
+        return true;
+    }
+}

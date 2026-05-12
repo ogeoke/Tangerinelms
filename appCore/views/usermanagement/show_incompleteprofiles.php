@@ -15,9 +15,10 @@ ProfileManagement.init({
 });
 </script>
 <?php
-echo getTitleArea([
-    'index.php?r=' . $this->link . '/show' => Lang::t('_ORGCHART', 'directory'),
-    'Incomplete Profile Users',
+$title = 'Incomplete Profile Users';
+echo getContentHeader($title, [
+    ['label' => 'User Management', 'url' => 'index.php?r=' . $this->link . '/show'],    
+    ['label' => $title]
 ]);
 ?>
 <div class="std_block">

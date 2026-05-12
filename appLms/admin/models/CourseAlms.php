@@ -257,7 +257,8 @@ class CourseAlms extends Model
             }
         }
 
-        $query .= getTenantQuery('learning_course');
+        $tenantIdOverride = isset($filter['tenant_id']) ? $filter['tenant_id'] : null;
+        $query .= getTenantQuery('learning_course', '', 'tenant_id', true, $tenantIdOverride);
         list($res) = sql_fetch_row(sql_query($query));
 
         return $res;
@@ -413,7 +414,8 @@ class CourseAlms extends Model
             }
         }
 
-        $query .= getTenantQuery('learning_course', 'c', 'tenant_id', true);
+        $tenantIdOverride = isset($filter['tenant_id']) ? $filter['tenant_id'] : null;
+        $query .= getTenantQuery('learning_course', 'c', 'tenant_id', true, $tenantIdOverride);
         $query .= " ORDER BY " . $sort . " " . $dir;
 
         if ((int)$results > 0) {

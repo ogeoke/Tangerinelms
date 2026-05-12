@@ -399,10 +399,11 @@ class Man_Course
     public function getAllCourses($id_category = false, $type_of = false, $arr_courses = false, $no_status = false)
     {
         $courses = [];
+        $tenant_query = getTenantQuery("%lms_course");
         $query_course = '
 		SELECT idCourse, code, name, description
 		FROM %lms_course
-		WHERE 1 ';
+		WHERE 1 ' . $tenant_query;
         if ($no_status) {
             $query_course .= " AND status <> '" . CST_PREPARATION . "' ";
         }

@@ -1,7 +1,9 @@
-<?php FormaLms\lib\Get::title([
-    'index.php?r=adm/groupmanagement/show' => Lang::t('_GROUPS', 'admin_directory'),
-    Lang::t('_ASSIGN_USERS', 'admin_directory') . ': ' . $groupid,
-]); ?>
+<?php
+echo getContentHeader(Lang::t('_ASSIGN_USERS', 'admin_directory') . ': ' . $groupid, [
+    ['label' => Lang::t('_GROUPS', 'admin_directory'), 'url' => 'index.php?r=adm/groupmanagement/show'],
+    ['label' => Lang::t('_ASSIGN_USERS', 'admin_directory') . ': ' . $groupid]
+]);
+?>
 <div class="std_block">
 <?php
 

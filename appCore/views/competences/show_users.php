@@ -1,7 +1,7 @@
 <?php
-echo getTitleArea([
-    'index.php?r=adm/competences/show' => Lang::t('_COMPETENCES', 'competences'),
-    Lang::t('_USERS', 'competences'),
+echo getContentHeader('Competences', [
+    ['label' => 'Competences', 'url' => 'index.php?r=adm/competences/show'],
+    ['label' => 'Users']
 ]);
 ?>
 <script type="text/javascript">

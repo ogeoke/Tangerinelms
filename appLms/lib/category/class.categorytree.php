@@ -294,7 +294,7 @@ class CategoryTree extends TreeDb_CatDb
         return $rs;
     }
 
-    public function getJoinedChildrensById($idFolder)
+    public function getJoinedChildrensById($idFolder, $tenantId = null)
     {
         $fields = $this->_getArrBaseFields($this->table);
         $fieldlist = $this->_listFields($this->table);
@@ -315,7 +315,7 @@ class CategoryTree extends TreeDb_CatDb
              unset($fieldlistArr2[$i_index]);
              $fieldlistArr2 = array_values($fieldlistArr2);
          }
-        $tenant_query = getTenantQuery($this->table, $this->table);
+        $tenant_query = getTenantQuery($this->table, $this->table, 'tenant_id', true, $tenantId);
         $params = [
             'distinct' => $this->_getDISTINCT(),
             'fieldlist' => $this->_listFields($this->table),

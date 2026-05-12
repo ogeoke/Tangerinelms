@@ -176,7 +176,7 @@ class TenantHelper
             }
 
             // 4. Replicate settings
-            $settRes = self::replicateSettingsForNewTenant($orgId);
+            $settRes = self::replicateSettingsForNewTenant($orgId, $company_name);
             if (!$settRes['success']) {
                 $errorMessage = "Error replicating settings: " . implode("\n", $settRes['errors']);
                 throw new Exception($errorMessage);
@@ -227,6 +227,26 @@ class TenantHelper
             TenantRollback::addRollbackAction(function () use ($userIdst) {
                 $m = new AdminmanagerAdm();
                 $m->removeAdminAssociation($userIdst);
+            });
+
+            $defaultMailSettingsResult = self::createDefaultMailSettingsForNewTenant((int)$orgId);
+            if (!$defaultMailSettingsResult['success']) {
+                throw new Exception("Error creating default mail settings: " . implode("\n", $defaultMailSettingsResult['errors']));
+            }
+
+            // Rollback default mail settings
+            TenantRollback::addRollbackAction(function () use ($orgId) {
+                self::rollbackDefaultMailSettingsForTenant((int)$orgId);
+            });
+            
+            $defaultMailTemplatesResult = self::createDefaultMailTemplatesForNewTenant((int)$orgId);
+            if (!$defaultMailTemplatesResult['success']) {
+                throw new Exception("Error creating default mail templates: " . implode("\n", $defaultMailTemplatesResult['errors']));
+            }
+
+            // Rollback default mail templates
+            TenantRollback::addRollbackAction(function () use ($orgId) {
+                sql_query("DELETE FROM core_mail_templates WHERE tenant_id = " . (int)$orgId);
             });
 
             if (!$isApiRequest) {
@@ -965,7 +985,7 @@ class TenantHelper
         return $mailer->SendMail([$adminUser['email']], $subject, $message);
     }
 
-    public static function replicateSettingsForNewTenant(int $tenantId)
+    public static function replicateSettingsForNewTenant(int $tenantId, string $company_name)
     {
         $result = [
             'success' => true,
@@ -995,6 +1015,9 @@ class TenantHelper
 
             while ($setting = sql_fetch_assoc($res)) {
                 unset($setting['id'], $setting['created_at'], $setting['updated_at'], $setting['tenant_id']);
+                if (in_array(($setting['param_name'] ?? ''), ['page_title', 'title_organigram_chart'])) {
+                    $setting['param_value'] = $company_name;
+                }
                 try {
                     $columns = array_keys($setting);
                     $values = array_values($setting);
@@ -1160,4 +1183,145 @@ class TenantHelper
         return preg_replace('/[^a-zA-Z0-9_\-]/', '', $input);
     }
 
+    public static function createDefaultMailSettingsForNewTenant(int $tenantId)
+    {
+        $result = [
+            'success' => true,
+            'errors' => []
+        ];
+
+        try {
+            if ($tenantId <= 0) {
+                throw new InvalidArgumentException("Invalid tenant ID.");
+            }
+
+            sql_start_transaction();
+
+            $insertConfig = "INSERT INTO %adm_mail_configs (`title`, `system`, `tenant_id`)
+                                VALUES ('DEFAULT', 1, " . (int)$tenantId . ")";
+
+            if (!sql_query($insertConfig)) {
+                throw new Exception("Failed to create default mail config.");
+            }
+
+            $mailConfigId = sql_insert_id();
+
+            $defaultFields = [
+                'useSmtpDatabase'        => 'on',
+                'useSmtp'                => '',
+                'smtpHost'               => 'localhost',
+                'smtpPort'               => '',
+                'smtpSecure'             => '',
+                'smtpAutoTls'            => '',
+                'smtpUser'               => '',
+                'smtpPwd'                => '',
+                'smtpDebug'              => '',
+                'senderMailNotification' => '',
+                'senderNameNotification' => '',
+                'senderMailSystem'       => '',
+                'senderNameSystem'       => '',
+                'senderCcMails'          => '',
+                'senderCcnMails'         => '',
+                'helperDeskMail'         => '',
+                'helperDeskSubject'      => '',
+                'helperDeskName'         => '',
+                'replytoName'            => '',
+                'replytoMail'            => ''
+            ];
+
+            foreach ($defaultFields as $type => $value) {
+                $insertField = "INSERT INTO %adm_mail_configs_fields (mailConfigId, type, value)
+                                    VALUES (
+                                        " . (int)$mailConfigId . ",
+                                        '" . sanitizeData($type) . "',
+                                        '" . sanitizeData($value) . "'
+                                    )";
+
+                if (!sql_query($insertField)) {
+                    throw new Exception("Failed to create mail setting field: " . $type);
+                }
+            }
+
+            sql_commit();
+        } catch (Exception $e) {
+            sql_rollBack();
+            $result['success'] = false;
+            $result['errors'][] = $e->getMessage();
+        }
+
+        return $result;
+    }
+
+    public static function createDefaultMailTemplatesForNewTenant(int $tenantId): array
+    {
+        $result = [
+            'success' => true,
+            'errors' => []
+        ];
+
+        try {
+            if ($tenantId <= 0) {
+                throw new InvalidArgumentException("Invalid tenant ID.");
+            }
+
+            $currentDateFunction = isMssql() ? 'GETDATE()' : 'NOW()';
+
+            sql_start_transaction();
+
+            $sql = "
+                INSERT INTO core_mail_templates (
+                    title,
+                    emailCode,
+                    subject,
+                    body,
+                    status,
+                    tenant_id,
+                    created_at,
+                    updated_at
+                )
+                SELECT
+                    mt.title,
+                    mt.emailCode,
+                    mt.subject,
+                    mt.body,
+                    mt.status,
+                    " . (int)$tenantId . ",
+                    {$currentDateFunction},
+                    {$currentDateFunction}
+                FROM core_mail_templates mt
+                WHERE mt.tenant_id IS NULL
+                AND NOT EXISTS (
+                    SELECT 1
+                    FROM core_mail_templates existing
+                    WHERE existing.tenant_id = " . (int)$tenantId . "
+                        AND existing.emailCode = mt.emailCode
+                )
+            ";
+
+            if (!sql_query($sql)) {
+                throw new Exception("Failed to create default mail templates.");
+            }
+
+            sql_commit();
+
+        } catch (Exception $e) {
+            sql_rollBack();
+
+            $result['success'] = false;
+            $result['errors'][] = $e->getMessage();
+        }
+
+        return $result;
+    }
+
+    public static function rollbackDefaultMailSettingsForTenant(int $tenantId): void
+    {
+        $res = sql_query("SELECT id FROM %adm_mail_configs WHERE tenant_id = " . (int)$tenantId);
+
+        while ($row = sql_fetch_assoc($res)) {
+            sql_query("DELETE FROM %adm_mail_configs_fields WHERE mailConfigId = " . (int)$row['id']);
+        }
+
+        sql_query("DELETE FROM %adm_mail_configs WHERE tenant_id = " . (int)$tenantId);
+    }
 }

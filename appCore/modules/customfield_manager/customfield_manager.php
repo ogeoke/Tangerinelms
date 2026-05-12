@@ -89,6 +89,7 @@ function field_list()
     //display inserted field--------------------------------------------
     $tb_field = new Table(FormaLms\lib\Get::sett('visuItem'));
 
+    $tenant_query = " WHERE 1 ". getTenantQuery("%adm_customfield", "c");
     $query_field_display = "
 	SELECT c.id_field, c.type_field, COALESCE(cl.translation, CONCAT('".Lang::t('_NOT_TRANSLATED_FIELD','field')."',' ',c.id_field)) as translation, ca.area_name, c.code
 	FROM
@@ -100,7 +101,8 @@ function field_list()
             '') . '
 		' . (isset($_POST['filter_name_field']) && $_POST['filter_name_field'] != $lang->def('_SEARCH') ?
             " AND cl.translation LIKE '%" . $filter_name_field . "%'" :
-            '') . '
+            '') . 
+    $tenant_query . '
 	ORDER BY c.sequence';
 
     $re_field_display = sql_query($query_field_display);

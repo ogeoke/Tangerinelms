@@ -233,11 +233,21 @@ class TenantHelper
             if (!$defaultMailSettingsResult['success']) {
                 throw new Exception("Error creating default mail settings: " . implode("\n", $defaultMailSettingsResult['errors']));
             }
+
+            // Rollback default mail settings
+            TenantRollback::addRollbackAction(function () use ($orgId) {
+                self::rollbackDefaultMailSettingsForTenant((int)$orgId);
+            });
             
             $defaultMailTemplatesResult = self::createDefaultMailTemplatesForNewTenant((int)$orgId);
             if (!$defaultMailTemplatesResult['success']) {
                 throw new Exception("Error creating default mail templates: " . implode("\n", $defaultMailTemplatesResult['errors']));
             }
+
+            // Rollback default mail templates
+            TenantRollback::addRollbackAction(function () use ($orgId) {
+                sql_query("DELETE FROM core_mail_templates WHERE tenant_id = " . (int)$orgId);
+            });
 
             if (!$isApiRequest) {
                 // 8. Apply trial subscription if not an API request
@@ -1304,4 +1314,14 @@ class TenantHelper
         return $result;
     }
 
+    public static function rollbackDefaultMailSettingsForTenant(int $tenantId): void
+    {
+        $res = sql_query("SELECT id FROM %adm_mail_configs WHERE tenant_id = " . (int)$tenantId);
+
+        while ($row = sql_fetch_assoc($res)) {
+            sql_query("DELETE FROM %adm_mail_configs_fields WHERE mailConfigId = " . (int)$row['id']);
+        }
+
+        sql_query("DELETE FROM %adm_mail_configs WHERE tenant_id = " . (int)$tenantId);
+    }
 }

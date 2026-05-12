@@ -43,9 +43,12 @@ class Module_Event_Manager extends Module
     public static function getAllToken($op)
     {
         return [
-            'view' => ['code' => 'view_event_manager',
+            'view_event_manager' => ['code' => 'view_event_manager',
                                 'name' => '_VIEW',
                                 'image' => 'standard/view.png', ],
+            'mod' => ['code' => 'mod',
+                                'name' => '_MOD',
+                                'image' => 'standard/edit.png', ],
         ];
         $op = $op;
     }

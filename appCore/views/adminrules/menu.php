@@ -1,8 +1,9 @@
 <?php
-    $array_title = ['index.php?r=adm/adminrules/show' => Lang::t('_ADMIN_RULES', 'adminrules'),
-                            Lang::t('_ADMIN_MENU', 'adminrules') . ' - ' . $model->getGroupName($idst), ];
-
-    echo getTitleArea($array_title);
+    $title =  $model->getGroupName($idst);
+    echo getContentHeader($title, [
+        ['label' => Lang::t('_ADMIN_RULES', 'adminrules'), 'url' => 'index.php?r=adm/adminrules/show'],
+        ['label' => ucfirst(Lang::t('_EDIT', 'standard'))]
+    ]);
 ?>
 
 <div class="std_block">

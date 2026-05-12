@@ -30,9 +30,9 @@ cout('<script type="text/javascript">' . $vars . '</script>', 'page_head');
 
 $back_label = Lang::t('_CERTIFICATE_ASSIGN_STATUS', 'course');
 
-echo getTitleArea([
-    'index.php?r=alms/course/show' => $back_label,
-    $course_name,
+echo getContentHeader($course_name, [
+    ['label' => Lang::t('_COURSE', 'course'), 'url' => 'index.php?r=alms/course/show'],
+    ['label' => $back_label]
 ]);
 
 $print_button = '<div>'

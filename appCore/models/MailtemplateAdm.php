@@ -63,7 +63,8 @@ class MailtemplateAdm extends Model
     public function get($params = [])
     {
         $output = [];
-        $query = 'SELECT * FROM %adm_mail_templates';
+        $tenant_query = getTenantQuery("%adm_mail_templates");
+        $query = 'SELECT * FROM %adm_mail_templates WHERE 1 ' . $tenant_query;
         $queryResult = sql_query($query);
         if($queryResult){
             foreach ($queryResult as $result) {
@@ -79,9 +80,9 @@ class MailtemplateAdm extends Model
         if(empty($templateCode)){
             return [];
         }
-
+        $tenant_query = getTenantQuery("%adm_mail_templates");
         $output = [];
-        $query = "SELECT * FROM %adm_mail_templates WHERE emailCode='".$templateCode."' OR id='".$templateCode."'";
+        $query = "SELECT * FROM %adm_mail_templates WHERE emailCode='".$templateCode."' OR id='".$templateCode."'" . $tenant_query;
         $queryResult = sql_query($query);
         if($queryResult){
             $output = $this->db->fetch_assoc($queryResult);
@@ -260,7 +261,8 @@ class MailtemplateAdm extends Model
 
     public function getConfigItem($id)
     {
-        $query = "SELECT * FROM %adm_mail_templates WHERE id = '" . $id . "'";
+        $tenant_query = getTenantQuery("%adm_mail_templates");
+        $query = "SELECT * FROM %adm_mail_templates WHERE id = '" . $id . "'" . $tenant_query;
         $queryResult = sql_query($query);
 
         foreach ($queryResult as $result) {
@@ -287,7 +289,8 @@ class MailtemplateAdm extends Model
 
     public function isEmailCodeExist($emailCode){
         $output = false;
-        $query = "SELECT * FROM %adm_mail_templates WHERE emailCode='".$emailCode."'";
+        $tenant_query = getTenantQuery("%adm_mail_templates");
+        $query = "SELECT * FROM %adm_mail_templates WHERE emailCode='".$emailCode."'" . $tenant_query;
         $queryResult = sql_query($query);
 
         if($queryResult ){

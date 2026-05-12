@@ -1,8 +1,8 @@
 <?php
 
-echo getTitleArea([
-    'index.php?r=' . $base_link_course . '/show' => Lang::t('_COURSE', 'course'),
-    Lang::t('_CERTIFICATE_ASSIGN_STATUS', 'course') . ' : ' . $course_name,
+echo getContentHeader(Lang::t('_CERTIFICATE_ASSIGN_STATUS', 'course') . ' : ' . $course_name, [
+    ['label' => Lang::t('_COURSE', 'course'), 'url' => 'index.php?r=' . $base_link_course . '/show'],
+    ['label' => Lang::t('_CERTIFICATE_ASSIGN_STATUS', 'course') . ' : ' . $course_name]
 ]);
 
 ?>

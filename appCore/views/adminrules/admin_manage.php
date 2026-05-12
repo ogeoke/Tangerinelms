@@ -1,11 +1,15 @@
 <br />
 
 <?php
-    $array_title = ['index.php?r=adm/adminrules/show' => Lang::t('_ADMIN_RULES', 'adminrules'),
-                            Lang::t('_ADMIN_MANAGMENT', 'adminrules') . ' - ' . $model->getGroupName($idst), ];
+    $title =  $model->getGroupName($idst);
+    echo getContentHeader($title, [
+        ['label' => Lang::t('_ADMIN_RULES', 'adminrules'), 'url' => 'index.php?r=adm/adminrules/show'],
+        ['label' => ucfirst(Lang::t('_EDIT', 'standard'))]
+    ]);
 
-    echo getTitleArea($array_title)
-            . '<div class="std_block">';
+?>
+<div class="std_block">
+<?php
 
     $add_url = 'index.php?r=adm/adminrules/add_admin&amp;idst=' . $idst . '&amp;load=1';
 

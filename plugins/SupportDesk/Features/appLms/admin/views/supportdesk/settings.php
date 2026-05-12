@@ -1,6 +1,6 @@
-<div class="std_block app-card_shadow">
-    <div class="d-flex justify-content-between align-items-center">
-            <h3 class="mt-3 mb-4 fw-bold primary-color">Manage Support Emails</h3>
+<div class="box">
+    <div class="box-header">
+        <h3 class="mt-3 mb-4 fw-bold primary-color">Manage Support Emails</h3>
             <div class="float-end ms-auto">
                 <button type="button" class="forma-button ms-auto" data-bs-toggle="modal" data-bs-target="#supportEmailModal" data-id="" data-email="" data-title="Add New Support Email"><i class="fa fa-plus me-2 fs-14"></i>Create new</button>
             </div>

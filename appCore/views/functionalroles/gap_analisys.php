@@ -1,5 +1,8 @@
 <?php
-echo getTitleArea($title_arr);
+echo getContentHeader(Lang::t('_GAP_ANALYSIS', 'fncroles'), [
+    ['label' => Lang::t('_FUNCTIONAL_ROLE', 'fncroles'), 'url' => 'index.php?r=adm/functionalroles/show'],
+    ['label' => Lang::t('_GAP_ANALYSIS', 'fncroles')],
+]);
 ?>
 <script type="text/javascript">
 var GapAnalisys = {

@@ -24,15 +24,17 @@ class CoursereminderAlms extends Model
         $message = sanitizeData($message);
         $reminderType = sanitizeData($reminderType);
         $subject = sanitizeData($subject);
-
-        if ($this->reminderExists($reminderType)) {
-            $query = "UPDATE learning_course_reminders SET message = '$message', subject='$subject', is_active = $isActive, updated_at = ". sql_get_current_date() . " WHERE reminder_type = '$reminderType' ";
+        $reminder_exists = $this->reminderExists($reminderType);
+        $tenant_query = getTenantQuery('learning_course_reminders');
+        if ($reminder_exists) {
+            $query = "UPDATE learning_course_reminders SET message = '$message', subject='$subject', is_active = $isActive, updated_at = ". sql_get_current_date() . " WHERE reminder_type = '$reminderType' $tenant_query";
         } else {
             $query = "INSERT INTO learning_course_reminders (reminder_type, message, subject, is_active) VALUES ('$reminderType', '$message', '$subject', $isActive)";
         }
-
         $res = sql_query($query);
-
+        if(!$reminder_exists && $res){
+            updateTenantIdAfterInsert("learning_course_reminders", null);
+        }
         return $res ? true : false;
     }
 
@@ -40,8 +42,8 @@ class CoursereminderAlms extends Model
         if(empty($reminderType)){
             return false;
         }
-
-        $query = "SELECT id FROM learning_course_reminders WHERE reminder_type = '$reminderType'";
+        $tenant_query = getTenantQuery('learning_course_reminders');
+        $query = "SELECT id FROM learning_course_reminders WHERE reminder_type = '$reminderType' $tenant_query";
 
         $res = sql_query($query);
 
@@ -56,10 +58,11 @@ class CoursereminderAlms extends Model
     public function getReminders($reminderType=null, $onlyActive=false)
     {
         $reminders = [];
+        $tenant_query = getTenantQuery('learning_course_reminders');
         $query = "SELECT id, reminder_type, message, subject, is_active FROM learning_course_reminders ";
 
         if(!empty($reminderType)){
-            $query .= " WHERE reminder_type = '$reminderType' ";
+            $query .= " WHERE reminder_type = '$reminderType' $tenant_query";
         }
 
         if($onlyActive){
@@ -88,18 +91,20 @@ class CoursereminderAlms extends Model
 
     public function saveReminderInterval($reminderType, $intervalId, $days, $hours, $mins)
     {
+        $interval_exists = $this->reminderIntervalExists($reminderType, $intervalId);
+        $tenant_query = getTenantQuery('learning_course_reminders_interval');
         if (empty($intervalId)) {
             $intervalId = $this->getReminderIntervalId($reminderType, $days, $hours, $mins);
         }
 
-        if ($this->reminderIntervalExists($reminderType, $intervalId)) {
-            $query = "UPDATE learning_course_reminders_interval SET days = $days, hours = $hours, mins = $mins, updated_at = ". sql_get_current_date() . " WHERE reminder_type = '$reminderType' AND id = $intervalId";
+        if ($interval_exists) {
+            $query = "UPDATE learning_course_reminders_interval SET days = $days, hours = $hours, mins = $mins, updated_at = ". sql_get_current_date() . " WHERE reminder_type = '$reminderType' AND id = $intervalId $tenant_query";
         } else {
             $query = "INSERT INTO learning_course_reminders_interval (reminder_type, days, hours, mins) VALUES ('$reminderType', $days, $hours, $mins)";
         }
-
         $res = sql_query($query);
-
+        if($res && !$interval_exists)
+            updateTenantIdAfterInsert("learning_course_reminders_interval", null);
         return $res ? true : false;
     }
 
@@ -107,8 +112,8 @@ class CoursereminderAlms extends Model
         if (empty($reminderType) || empty($intervalId)) {
             return false;
         }
-
-        $query = "SELECT id FROM learning_course_reminders_interval WHERE reminder_type = '$reminderType' AND id = $intervalId";
+        $tenant_query = getTenantQuery('learning_course_reminders_interval');
+        $query = "SELECT id FROM learning_course_reminders_interval WHERE reminder_type = '$reminderType' AND id = $intervalId $tenant_query";
         $res = sql_query($query);
 
         if ($res && sql_num_rows($res) > 0) {
@@ -119,7 +124,8 @@ class CoursereminderAlms extends Model
     }
 
     private function getReminderIntervalId($reminderType, $days, $hours, $mins) {
-        $query = "SELECT id FROM learning_course_reminders_interval WHERE reminder_type = '$reminderType' AND days = $days AND hours = $hours AND mins = $mins";
+        $tenant_query = getTenantQuery('learning_course_reminders_interval');
+        $query = "SELECT id FROM learning_course_reminders_interval WHERE reminder_type = '$reminderType' AND days = $days AND hours = $hours AND mins = $mins $tenant_query";
         $res = sql_query($query);
 
         if ($res && sql_num_rows($res) > 0) {
@@ -133,9 +139,8 @@ class CoursereminderAlms extends Model
     public function getReminderInterval($reminderType)
     {
         $intervals = [];
-
-        $query = "SELECT id, reminder_type, days, hours, mins, created_at, updated_at FROM learning_course_reminders_interval WHERE reminder_type = '$reminderType' ORDER BY days ASC, hours ASC, mins ASC";
-
+        $tenant_query = getTenantQuery('learning_course_reminders_interval');
+        $query = "SELECT id, reminder_type, days, hours, mins, created_at, updated_at FROM learning_course_reminders_interval WHERE reminder_type = '$reminderType' $tenant_query ORDER BY days ASC, hours ASC, mins ASC";
         $res = sql_query($query);
         if($res && sql_num_rows($res) > 0){
             while($row = sql_fetch_assoc($res)){
@@ -150,8 +155,8 @@ class CoursereminderAlms extends Model
         if (empty($intervalId)) {
             return false;
         }
-
-        $query = "DELETE FROM learning_course_reminders_interval WHERE id = $intervalId";
+        $tenant_query = getTenantQuery('learning_course_reminders_interval');
+        $query = "DELETE FROM learning_course_reminders_interval WHERE id = $intervalId $tenant_query";
 
         $res = sql_query($query);
 

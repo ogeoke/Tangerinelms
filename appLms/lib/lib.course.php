@@ -2133,18 +2133,19 @@ class Man_CourseUser
         $subscriber = new CourseSubscribe_Management();
 
         $acl_man = \FormaLms\lib\Forma::getAclManager();
-
+        $tenant_query = getTenantQuery("%lms_course");
         $query_course = 'SELECT idCourse' .
             ' FROM %lms_course' .
             " WHERE autoregistration_code = '" . $code . "'"
-            . " AND autoregistration_code <> ''";
+            . " AND autoregistration_code <> ''" . $tenant_query;
 
         $result_course = sql_query($query_course);
-        $result_course_count = $result_course ? sql_num_rows($result_course) : 0;
-
+        $result_course_count = $result_course ? sql_num_rows($result_course) : 0;        
+        
         $query_course_active = 'SELECT idCourse' .
             ' FROM %lms_course' .
             " WHERE autoregistration_code = '" . $code . "'"
+            . $tenant_query
             . " AND autoregistration_code <> ''"
             . " AND (
                             (can_subscribe=2 AND (sub_end_date IS NULL OR sub_end_date >= '" . date('Y-m-d') . "') AND (sub_start_date IS NULL OR '" . date('Y-m-d') . "' >= sub_start_date)) OR

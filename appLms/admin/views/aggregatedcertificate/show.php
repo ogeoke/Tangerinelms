@@ -11,7 +11,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-cout(getTitleArea(Lang::t('_TITLE_META_CERTIFICATE', 'certificate') . '<div class="std_block">'));
+cout(getContentHeader(Lang::t('_TITLE_META_CERTIFICATE', 'certificate'), [
+    ['label' => Lang::t('_TITLE_META_CERTIFICATE', 'certificate')]
+]) . '<div class="std_block">');
 
 $form = new Form();
 

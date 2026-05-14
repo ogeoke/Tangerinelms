@@ -3,9 +3,9 @@
 $_back_url = 'index.php?r=alms/location/show';
 $_add_url = 'index.php?r=alms/location/addclassroom&amp;id_location=' . (int) $id_location;
 
-FormaLms\lib\Get::title([
-    $_back_url => Lang::t('_LOCATION', 'classroom'),
-    Lang::t('_CLASSROOM', 'classroom'),
+echo getContentHeader(Lang::t('_CLASSROOM', 'classroom'), [
+    ['label' => Lang::t('_LOCATION', 'classroom'), 'url' => $_back_url],
+    ['label' => Lang::t('_CLASSROOM', 'classroom')]
 ]);
 
 ?>

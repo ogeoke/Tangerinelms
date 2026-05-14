@@ -859,20 +859,20 @@ class Get
     public static function user_is_bot()
     {
         $to_test = [
-            'googlebot',        // Google
-            'scooter',            // Altavista
-            'altavista',        // Altavista UK
-            'webcrawler',        // AllTheWeb
-            'architextspider',    // Excite
-            'slurp',            // Inktomi
-            'iltrovatore',        // Il Trovatore
-            'ultraseek',        // Infoseek
-            'lookbot',            // look.com
-            'mantraagent',        // looksmart.com
-            'lycos_spider',        // Lycos
-            'msnbot',            // Msn Search (the hated)
-            'shinyseek',        // ShinySeek
-            'robozilla',            // dmoz.org
+            'googlebot',		// Google
+            'scooter',			// Altavista
+            'altavista',		// Altavista UK
+            'webcrawler',		// AllTheWeb
+            'architextspider',	// Excite
+            'slurp',			// Inktomi
+            'iltrovatore',		// Il Trovatore
+            'ultraseek',		// Infoseek
+            'lookbot',			// look.com
+            'mantraagent',		// looksmart.com
+            'lycos_spider',		// Lycos
+            'msnbot',			// Msn Search (the hated)
+            'shinyseek',		// ShinySeek
+            'robozilla',			// dmoz.org
         ];
         $agent = strtolower($_SERVER['HTTP_USER_AGENT']);
         foreach ($to_test as $botname) {

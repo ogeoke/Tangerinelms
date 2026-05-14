@@ -253,6 +253,16 @@ class API
     {
         $params = $this->fillParamsFrom($params, $_POST);
         $params = $this->checkExternalUser($params, $_POST);
+        $params = $this->normalizeUsernameToUserid($params);
+
+        return $params;
+    }
+
+    protected function normalizeUsernameToUserid($params)
+    {
+        if (is_array($params) && isset($params['username']) && !isset($params['userid'])) {
+            $params['userid'] = $params['username'];
+        }
 
         return $params;
     }

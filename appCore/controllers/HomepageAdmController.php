@@ -919,36 +919,61 @@ class HomepageAdmController extends AdmController
     public function sso()
     {
         $ssoConfig = FormaLms\lib\Get::getSSOConfig();
-        $secret = $ssoConfig['sso_secret'];
-        $tokenEnabled = $ssoConfig['sso_token'];
+        $tokenEnabled = $ssoConfig['sso_enabled'];
 
         $token = \FormaLms\lib\Get::req('token', DOTY_MIXED, false);
 
-        $tokenData = decodeSSOToken($token);
-
-        if (!$tokenData) {
+        if (!$tokenEnabled) {
             return self::redirect([
                 'req' => _homepage_,
                 'query' => ['msg' => ACCESS_FAILURE],
             ]);
         }
 
-        $login_user = isset($tokenData['login_user']) ? stripslashes($tokenData['login_user']) : false;
-        $login_idst = isset($tokenData['use_user_idst']) ? stripslashes($tokenData['use_user_idst']) : false;
-        $time = $tokenData['time'] ?? false;
-        $tokenHash = $tokenData['token'] ?? false;
-        $id_course = isset($tokenData['id_course']) ? (int)$tokenData['id_course'] : 0;
-        $tenant_id = isset($tokenData['tenant_id']) ? (int)$tokenData['tenant_id'] : 0;
+        /**
+         * Validate and decrypt SSO token
+         */
+        try {
+
+            $validatedToken = validateSSOToken($token);
+
+            if (
+                empty($validatedToken['success']) ||
+                empty($validatedToken['payload'])
+            ) {
+                throw new Exception('Invalid SSO token');
+            }
+
+            $tokenData = $validatedToken['payload'];
+
+        } catch (\Throwable $e) {
+
+            logError('[SSO VALIDATION ERROR] ' . $e->getMessage());
+
+            return self::redirect([
+                'req' => _homepage_,
+                'query' => ['msg' => ACCESS_FAILURE],
+            ]);
+        }
+
+        $login_user = isset($tokenData['login_user'])
+            ? stripslashes($tokenData['login_user'])
+            : false;
+
+        $login_idst = isset($tokenData['use_user_idst'])
+            ? stripslashes($tokenData['use_user_idst'])
+            : false;
+
+        if (!$login_user) {
+            return self::redirect([
+                'req' => _homepage_,
+                'query' => ['msg' => ACCESS_FAILURE],
+            ]);
+        }
+        $tenant_id = isset($tokenData['tenant_id']) ? (int)$tokenData['tenant_id'] : false;
 
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
         $redirection = [];
-
-        if (empty($secret) || $tokenEnabled !== 'on' || !$login_user) {
-            return self::redirect([
-                'req' => _homepage_,
-                'query' => ['msg' => ACCESS_FAILURE],
-            ]);
-        }
 
         if ($tenant_id && isCloudInstance()) {
             $tenantData = TenantContext::getTenantByOrgId($tenant_id);
@@ -965,6 +990,9 @@ class HomepageAdmController extends AdmController
             $session->save();
         }
 
+        /**
+         * Handle already logged in users
+         */
         if (\FormaLms\lib\FormaUser::getCurrentUser()->isLoggedIn()) {
             $currentId = \FormaLms\lib\Forma::getAclManager()->relativeId(
                 \FormaLms\lib\FormaUser::getCurrentUser()->getUserId()
@@ -977,18 +1005,11 @@ class HomepageAdmController extends AdmController
             }
         }
 
-        $recalc_token = strtoupper(md5("$login_user,$time,$secret"));
-        $lifetime = FormaLms\lib\Get::sett('rest_auth_lifetime', 1) * 60;
-
-        if ($recalc_token !== $tokenHash || ($time + $lifetime) < time()) {
-            return self::redirect([
-                'req' => _homepage_,
-                'query' => ['msg' => ACCESS_FAILURE],
-            ]);
-        }
-
         $user_manager = \FormaLms\lib\Forma::getAclManager();
 
+        /**
+         * Load user
+         */
         if (!$login_idst) {
             $username = '/' . $login_user;
             $user_info = $user_manager->getUser(false, $username);
@@ -997,6 +1018,9 @@ class HomepageAdmController extends AdmController
             $username = !empty($user_info) ? $user_info[ACL_INFO_USERID] : null;
         }
 
+        /**
+         * User not found
+         */
         if (empty($user_info)) {
             return self::redirect([
                 'req' => _homepage_,
@@ -1004,13 +1028,20 @@ class HomepageAdmController extends AdmController
             ]);
         }
 
-        if ($user_info['valid'] == 0) {
+        /**
+         * Suspended account
+         */
+        if (($user_info['valid'] ?? 0) == 0) {
+
             return self::redirect([
                 'req' => _homepage_,
                 'query' => ['msg' => ACCOUNT_SUSPENDED],
             ]);
         }
 
+        /**
+         * Authenticate user session
+         */
         $user = new \FormaLms\lib\FormaUser($username, 'public_area');
         Lang::set($user->getUserPreference()->getLanguage());
 
@@ -1029,6 +1060,10 @@ class HomepageAdmController extends AdmController
                 break;
         }
 
+        /**
+         * Optional course login
+         */
+        $id_course = isset($tokenData['id_course']) ? (int)$tokenData['id_course'] : 0;
         $next_action = FormaLms\lib\Get::req('act', DOTY_STRING, 'none');
         $module = FormaLms\lib\Get::req('module', DOTY_STRING, 'none');
         $id_item = FormaLms\lib\Get::req('id_item', DOTY_INT, '');
@@ -1043,11 +1078,16 @@ class HomepageAdmController extends AdmController
 
             $url = str_replace(['act=', 'module=', 'chapter='], ['op=', 'modname=', 'start_from_chapter='], $_SERVER['REQUEST_URI']);
             $url_components = parse_url($url);
-            parse_str($url_components['query'], $params);
 
-            $loginRedirect = trim(dirname($_SERVER['SCRIPT_NAME']), DIRECTORY_SEPARATOR)
-                . '/' . _folder_lms_ . '/index.php?' . http_build_query($params, '', '&');
+            parse_str(
+                $url_components['query'] ?? '',
+                $params
+            );
 
+            $loginRedirect =
+                trim(dirname($_SERVER['SCRIPT_NAME']), DIRECTORY_SEPARATOR)
+                . '/'
+                . _folder_lms_ . '/index.php?' . http_build_query($params, '', '&');
             $session->set('login_redirect', $loginRedirect);
 
             if ($next_action === 'custom_playitem') {

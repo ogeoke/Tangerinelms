@@ -114,7 +114,9 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         }
 
         $out->setWorkingZone('content');
-        $out->add(getTitleArea($lang->def('_COURSEPATH'), 'coursepath')
+        $out->add(getContentHeader($lang->def('_COURSEPATH'), [
+            ['label' => $lang->def('_COURSEPATH')]
+        ])
         . '<div class="std_block">');
         if (isset($_GET['result'])) {
             switch ($_GET['result']) {
@@ -219,14 +221,13 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 list($path_code, $path_name, $path_descr, $subscribe_method) = sql_fetch_row(sql_query($query_pathlist));
         }
 
-        $title_area = ['index.php?modname=coursepath&amp;op=pathlist&amp;of_platform=lms' => $lang->def('_COURSEPATH')];
-        if ($load_id === false) {
-            $title_area[] = $lang->def('_ADD');
-        } else {
-            $title_area[] = $path_name;
-        }
-        $out->add(
-        getTitleArea($title_area, 'coursepath')
+        $title = ($load_id === false ? $lang->def('_ADD') : $path_name);
+        $breadcrumb_label = ($load_id === false ? $lang->def('_ADD') : ucfirst(Lang::t('_EDIT', 'standard')));
+
+        $out->add(getContentHeader($title, [
+            ['label' => $lang->def('_COURSEPATH'), 'url' => 'index.php?modname=coursepath&amp;op=pathlist&amp;of_platform=lms'],
+            ['label' => $breadcrumb_label]
+        ])
         . '<div class="std_block">'
         . Form::openForm('mancoursepath', 'index.php?modname=coursepath&amp;op=savecoursepath&of_platform=lms')
         . Form::openElementSpace()
@@ -463,7 +464,12 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $area_title = ['index.php?modname=coursepath&amp;op=pathlist&of_platform=lms' => $lang->def('_COURSEPATH'),
         $path['path_name'], ];
 
-        $GLOBALS['page']->add(getTitleArea($area_title, 'coursepath')
+        $title_label = is_array($area_title) ? end($area_title) : $area_title;
+        $breadcrumbs = [];
+        foreach ($area_title as $url => $label) {
+            $breadcrumbs[] = is_int($url) ? ['label' => $label] : ['label' => $label, 'url' => $url];
+        }
+        $GLOBALS['page']->add(getContentHeader($title_label, $breadcrumbs)
         . '<div class="std_block">'
         . getBackUi('index.php?modname=coursepath&amp;op=pathlist&of_platform=lms', $lang->def('_BACK')), 'content');
         if (isset($_GET['result'])) {
@@ -739,7 +745,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $lang->def('_IMPORT_COURSE'),
     ];
         $out->add(
-        getTitleArea($page_title, 'coursepath')
+        (function() use ($page_title) {
+            $title_label = is_array($page_title) ? end($page_title) : $page_title;
+            $breadcrumbs = [];
+            foreach ($page_title as $url => $label) {
+                $breadcrumbs[] = is_int($url) ? ['label' => $label] : ['label' => $label, 'url' => $url];
+            }
+            return getContentHeader($title_label, $breadcrumbs);
+        })()
         . '<div class="std_block">'
         . Form::openForm('mancoursepath', 'index.php?modname=coursepath&amp;op=importcourse&of_platform=lms')
         . Form::getHidden('id_path', 'id_path', $id_path)

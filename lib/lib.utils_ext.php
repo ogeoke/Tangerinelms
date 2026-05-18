@@ -603,46 +603,6 @@ if (!function_exists("validateUserSession")) {
     }
 }
 
-if (!function_exists('decodeSSOToken')) {
-    function decodeSSOToken(string $token = null): ?array
-    {
-        if (empty($token)) {
-            return null;
-        }
-
-        $decoded = base64_decode(urldecode($token), true);
-        if (empty($decoded)) {
-            return null;
-        }
-
-        $ssoConfig = \FormaLms\lib\Get::getSSOConfig();
-        $secret = $ssoConfig['sso_secret'] ?? '';
-        $tokenData = null;
-
-        if (!empty($secret)) {
-            $cipher = "AES-256-CBC";
-            $encryptionKey = hash('sha256', $secret, true);
-            $ivLength = openssl_cipher_iv_length($cipher);
-
-            $iv = substr($decoded, 0, $ivLength);
-            $encryptedData = substr($decoded, $ivLength);
-
-            $decryptedJson = openssl_decrypt($encryptedData, $cipher, $encryptionKey, 0, $iv);
-            $tokenData = json_decode($decryptedJson, true);
-        }
-
-        if (!$tokenData) {
-            $tokenData = json_decode($decoded, true);
-        }
-
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            return null;
-        }
-
-        return $tokenData;
-    }
-}
-
 if (!function_exists('decryptBrowserAESGCM')) {
     function decryptBrowserAESGCM($base64Combined, $token)
     {
@@ -892,7 +852,7 @@ if(!function_exists('addRole')) {
 
                 $qtxt = "INSERT INTO core_role (idst, roleid) VALUES (LAST_INSERT_ID() , '" . $role . "')";
                 $q = sql_query($qtxt);
-               
+
                 if (!empty($group_id)) {
                     $qtxt = "INSERT INTO core_role_members (idst, idstMember) VALUES ( LAST_INSERT_ID(), '" . $group_id . "')";
                     $q = sql_query($qtxt);
@@ -911,5 +871,299 @@ if(!function_exists('addRole')) {
                 }
             }
         }
+    }
+}
+
+if (!function_exists('decodeSSOToken')) {
+    function decodeSSOToken(string $token = null): ?array
+    {
+        if (empty($token)) {
+            return null;
+        }
+
+        $decoded = base64_decode(urldecode($token), true);
+        if (empty($decoded)) {
+            return null;
+        }
+
+        $ssoConfig = \FormaLms\lib\Get::getSSOConfig();
+        $secret = $ssoConfig['sso_secret'] ?? '';
+        $tokenData = null;
+
+        if (!empty($secret)) {
+            $cipher = "AES-256-CBC";
+            $encryptionKey = hash('sha256', $secret, true);
+            $ivLength = openssl_cipher_iv_length($cipher);
+
+            $iv = substr($decoded, 0, $ivLength);
+            $encryptedData = substr($decoded, $ivLength);
+
+            $decryptedJson = openssl_decrypt($encryptedData, $cipher, $encryptionKey, 0, $iv);
+            $tokenData = json_decode($decryptedJson, true);
+        }
+
+        if (!$tokenData) {
+            $tokenData = json_decode($decoded, true);
+        }
+
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            return null;
+        }
+
+        return $tokenData;
+    }
+}
+
+if (!function_exists('generateSSO')) {
+    function generateSSO($params)
+    {
+        $output = [
+            'success' => false,
+            'message' => 'An error occurred'
+        ];
+
+
+        try {
+
+            $ssoConfig = \FormaLms\lib\Get::getSSOConfig();
+
+            $secret = $ssoConfig['sso_secret'] ?? null;
+            $ssoEnabled = $ssoConfig['sso_enabled'] ?? false;
+
+            if (empty($secret)) {
+                throw new \Exception('SSO secret is not configured');
+            }
+
+            if (!$ssoEnabled) {
+                throw new \Exception('SSO is disabled');
+            }
+
+            $id_course = isset($params['id_course'])
+                ? (int)$params['id_course']
+                : null;
+
+            $tenant_id = isset($params['tenant_id']) ? (int)$params['tenant_id'] : null;
+
+            $username = $params['username']
+                ?? $params['userid']
+                ?? null;
+
+            if (empty($username)) {
+                throw new \Exception('Username is required');
+            }
+
+            $userManager = new \FormaACLManager();
+
+            $username = TenantContext::formatUserId($username, $tenant_id);
+            $tenantData = !empty($tenant_id) ? TenantContext::getTenantByOrgId($tenant_id) : [];
+
+            $user = $userManager->getUser(false, $username);
+
+            if (empty($user)) {
+                throw new \Exception('User not found');
+            }
+
+            $timestamp = time();
+            $tokenHash = hash_hmac(
+                'sha256',
+                "{$username},{$timestamp}",
+                $secret
+            );
+
+            $payload = [
+                'login_user' => $username,
+                'time' => $timestamp,
+                'token' => $tokenHash,
+            ];
+
+
+            if (!empty($tenant_id)) {
+                $payload['tenant_id'] = $tenant_id;
+            }
+
+            if (!empty($id_course)) {
+                $payload['id_course'] = $id_course;
+            }
+
+            $jsonData = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            if ($jsonData === false) {
+                throw new \Exception('Failed to encode SSO payload');
+            }
+
+            $cipher = 'AES-256-CBC';
+            $encryptionKey = hash('sha256', $secret, true);
+            $ivLength = openssl_cipher_iv_length($cipher);
+            if ($ivLength === false) {
+                throw new \Exception('Unable to determine IV length');
+            }
+
+            $iv = random_bytes($ivLength);
+
+            $encrypted = openssl_encrypt(
+                $jsonData,
+                $cipher,
+                $encryptionKey,
+                OPENSSL_RAW_DATA,
+                $iv
+            );
+
+            if ($encrypted === false) {
+                throw new \Exception('Encryption failed');
+            }
+
+            $hmac = hash_hmac(
+                'sha256',
+                $iv . $encrypted,
+                $secret,
+                true
+            );
+
+            /**
+             * Final token format:
+             * [IV][HMAC][ENCRYPTED_DATA]
+             */
+            $encoded = base64_encode(
+                $iv . $hmac . $encrypted
+            );
+
+            $siteUrl = rtrim(getCurrentSiteUrl($tenant_id), '/') . '/';
+            $ssoUrl = $siteUrl
+                . 'index.php?r=adm/homepage/sso&token='
+                . urlencode($encoded);
+
+            return [
+                'success' => true,
+                'message' => 'success',
+                'userid' => $username,
+                'sso_url' => $ssoUrl,
+                'timestamp' => $timestamp
+            ];
+
+        } catch (\Throwable $e) {
+            $output['message'] = $e->getMessage();
+            logError('[SSO ERROR] ' . $e->getMessage());
+        }
+
+        return $output;
+    }
+}
+
+if(!function_exists('validateSSOToken')){
+    function validateSSOToken($encodedToken)
+    {
+        $ssoConfig = \FormaLms\lib\Get::getSSOConfig();
+        $secret = $ssoConfig['sso_secret'] ?? null;
+        $tokenLifetime = FormaLms\lib\Get::sett('rest_auth_lifetime', 1) * 60;
+
+        if (empty($secret)) {
+            throw new Exception('SSO secret missing');
+        }
+
+        $cipher = 'AES-256-CBC';
+        $encryptionKey = hash('sha256', $secret, true);
+
+        /**
+         * Decode token
+         */
+        $decoded = base64_decode($encodedToken, true);
+
+        if ($decoded === false) {
+            throw new Exception('Invalid token encoding');
+        }
+
+        /**
+         * Extract IV
+         */
+        $ivLength = openssl_cipher_iv_length($cipher);
+        $iv = substr($decoded, 0, $ivLength);
+
+        /**
+         * Extract HMAC
+         * sha256 binary output = 32 bytes
+         */
+        $hmac = substr($decoded, $ivLength, 32);
+
+        /**
+         * Extract encrypted payload
+         */
+        $encrypted = substr($decoded, $ivLength + 32);
+
+        if (empty($encrypted)) {
+            throw new Exception('Invalid encrypted payload');
+        }
+
+        /**
+         * Validate HMAC
+         */
+        $calculatedHmac = hash_hmac(
+            'sha256',
+            $iv . $encrypted,
+            $secret,
+            true
+        );
+
+        if (!hash_equals($hmac, $calculatedHmac)) {
+            throw new Exception('Token integrity validation failed');
+        }
+
+        /**
+         * Decrypt payload
+         */
+        $jsonData = openssl_decrypt(
+            $encrypted,
+            $cipher,
+            $encryptionKey,
+            OPENSSL_RAW_DATA,
+            $iv
+        );
+
+        if ($jsonData === false) {
+            throw new Exception('Decryption failed');
+        }
+
+        /**
+         * Decode JSON
+         */
+        $payload = json_decode($jsonData, true);
+
+        if (!is_array($payload)) {
+            throw new Exception('Invalid payload format');
+        }
+
+        /**
+         * Required fields
+         */
+        $username = $payload['login_user'] ?? null;
+        $timestamp = $payload['time'] ?? null;
+        $token = $payload['token'] ?? null;
+
+        if (!$username || !$timestamp || !$token) {
+            throw new Exception('Missing payload fields');
+        }
+
+        if ((time() - $timestamp) > $tokenLifetime) {
+            throw new Exception('SSO token expired');
+        }
+
+        /**
+         * Validate internal token hash
+         */
+        $expectedToken = hash_hmac(
+            'sha256',
+            "{$username},{$timestamp}",
+            $secret
+        );
+
+        if (!hash_equals($expectedToken, $token)) {
+            throw new Exception('Invalid token signature');
+        }
+
+        /**
+         * SUCCESS
+         */
+        return [
+            'success' => true,
+            'payload' => $payload
+        ];
     }
 }

@@ -2505,11 +2505,11 @@ class SubscriptionAlmsController extends AlmsController
       //check if the catalogue has editions; if any, than set the editions selector
       if (count($editions_list) > 0 || count($classrooms_list) > 0) {
         //set title
-        $page_title_arr = [
-          $back_url => Lang::t('_SUBSCRIBE', 'subscribe'),
-          $name,
-          Lang::t('_SUBSCRIBE', 'subscribe'),
-        ];
+        $page_title_arr = getContentHeader($name, [
+          ['label' => Lang::t('_SUBSCRIBE', 'subscribe'), 'url' => $back_url],
+          ['label' => $name],
+          ['label' => Lang::t('_SUBSCRIBE', 'subscribe')]
+        ]);
 
         if (count($editions_list) > 0) {
           //instantiate a new table for editions selection
@@ -2667,18 +2667,19 @@ class SubscriptionAlmsController extends AlmsController
         $user_select->resetSelection(/* ... */);
       }
 
-      $page_title_arr = [
-        $back_url => Lang::t('_SUBSCRIBE', 'subscribe'),
-        $name,
-        Lang::t('_SUBSCRIBE', 'subscribe'),
-      ];
+      $page_title_arr = getContentHeader($name, [
+        ['label' => Lang::t('_SUBSCRIBE', 'subscribe'), 'url' => $back_url],
+        ['label' => $name],
+      ]);
+      cout($page_title_arr . '<div class="std_block">', 'content');
+
       $user_select->addFormInfo(
         Form::getHidden('is_updating', 'is_updating', 1) .
         Form::getHidden('id_catalogue', 'id_catalogue', $id_catalogue)
       );
       $user_select->loadSelector(
         Util::str_replace_once('&', '&amp;', $jump_url),
-        $page_title_arr,
+        false,
         false,
         true
       );

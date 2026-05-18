@@ -1180,9 +1180,9 @@ function report_certificate()
         $course_info = [];
 
         $out->add(
-            getTitleArea([
-                'index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms' => $lang->def('_TITLE_CERTIFICATE'),
-                $lang->def('_COURSES'),
+            getContentHeader($lang->def('_TITLE_CERTIFICATE'), [
+                ['label' => $lang->def('_TITLE_CERTIFICATE'), 'url' => 'index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms'],
+                ['label' => $lang->def('_COURSES')]
             ])
             . '<div class="std_block">'
             . getBackUi('index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms', $lang->def('_BACK'))

@@ -1,9 +1,11 @@
 <?php
-    $array_title = ['index.php?r=adm/adminmanager/show' => Lang::t('_ADMIN_MANAGER', 'menu'),
-                            Lang::t('_COURSES', 'adminmanager') . ' : ' . $model->getAdminFullname($id_user), ];
+    $title = $model->getAdminFullname($id_user);
+    echo getContentHeader($title, [
+        ['label' => Lang::t('_ADMIN_MANAGER', 'menu'), 'url' => 'index.php?r=adm/adminmanager/show'],
+        ['label' => Lang::t('_COURSES', 'adminmanager')]
+    ]);
 
-    echo getTitleArea($array_title)
-            . '<div class="std_block">'
+    echo '<div class="std_block">'
             . Form::openForm('courses_association_form', 'index.php?r=adm/adminmanager/courses&id_user=' . $id_user)
             . Form::openElementSpace()
             . '<div>'

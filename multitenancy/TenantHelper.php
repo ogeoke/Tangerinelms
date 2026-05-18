@@ -187,7 +187,35 @@ class TenantHelper
                 sql_query("DELETE FROM core_setting WHERE tenant_id = " . (int)$orgId);
             });
 
-            // 5. Create admin profile
+            // 5. Clone global custom menus into tenant scope
+            $menuCloneResult = self::cloneMenuCustomForTenant((int)$orgId);
+            if (!$menuCloneResult['success']) {
+                throw new Exception("Error cloning menu custom data: " . implode("\n", $menuCloneResult['errors']));
+            }
+
+            if (!empty($menuCloneResult['cloned_menu_ids'])) {
+                $clonedMenuIds = array_map('intval', $menuCloneResult['cloned_menu_ids']);
+                TenantRollback::addRollbackAction(function () use ($clonedMenuIds) {
+                    $aclMan = \FormaLms\lib\Forma::getAclManager();
+                    $levels = CourseLevel::getTranslatedLevels();
+
+                    foreach ($clonedMenuIds as $clonedMenuId) {
+                        foreach ($levels as $level => $levelName) {
+                            $groupInfo = $aclMan->getGroup(false, '/lms/custom/' . $clonedMenuId . '/' . $level);
+                            if ($groupInfo !== false && isset($groupInfo[ACL_INFO_IDST])) {
+                                $aclMan->deleteGroup((int)$groupInfo[ACL_INFO_IDST]);
+                            }
+                        }
+                    }
+
+                    $ids = implode(',', $clonedMenuIds);
+                    sql_query("DELETE FROM learning_menucustom_under WHERE idCustom IN ($ids)");
+                    sql_query("DELETE FROM learning_menucustom_main WHERE idCustom IN ($ids)");
+                    sql_query("DELETE FROM learning_menucustom WHERE idCustom IN ($ids)");
+                });
+            }
+
+            // 6. Create admin profile
             $data['userid'] = $orgCode . '/' . $data['username'];
             $adminData = array_merge($data, [
                 'role' => 'admin',
@@ -212,12 +240,12 @@ class TenantHelper
                 $aclManager->deleteUser($userIdst);
             });
 
-            // 6. Update tenant verification status - skip if API request
+            // 7. Update tenant verification status - skip if API request
             $verificationStatus = $isApiRequest ? 1 : 0;
             sql_query("UPDATE core_domain_configs SET is_verified = $verificationStatus WHERE orgId = '" . intval($orgId) . "'");
             sql_query("UPDATE core_user SET email_verified = $verificationStatus, tenant_id ='" . intval($orgId) . "' WHERE idst='" . intval($userIdst) . "'");
 
-            // 7. Assign admin profile
+            // 8. Assign admin profile
             $assignResult = self::assignAdminProfile($adminData['userid'], $adminData['email'], $orgId);
             if (!$assignResult['success']) {
                 throw new Exception("Admin profile assignment failed: " . ($assignResult['message'] ?? ''));
@@ -259,7 +287,7 @@ class TenantHelper
             });
 
             if (!$isApiRequest) {
-                // 8. Apply trial subscription if not an API request
+                // 9. Apply trial subscription if not an API request
                 $subscriptionService = new MultitenancyAdm();
                 $trialPackage = $subscriptionService->getTrialPackage();
 
@@ -271,7 +299,7 @@ class TenantHelper
                     });
                 }
 
-                // 9. Send verification email - skip if API request
+                // 10. Send verification email - skip if API request
                 self::sendVerificationEmail(
                     $userIdst,
                     $adminData['email'],
@@ -834,6 +862,112 @@ class TenantHelper
 
             throw $e;
         }
+    }
+
+    public static function cloneMenuCustomForTenant(int $tenantId): array
+    {
+        $result = [
+            'success' => true,
+            'cloned' => 0,
+            'cloned_menu_ids' => [],
+            'errors' => []
+        ];
+
+        $tenantId = (int)$tenantId;
+        if ($tenantId <= 0) {
+            return [
+                'success' => false,
+                'cloned' => 0,
+                'cloned_menu_ids' => [],
+                'errors' => ['Invalid tenant ID.']
+            ];
+        }
+
+        try {
+            require_once _lms_ . '/lib/lib.manmenu.php';
+
+            // Clone only the default base custom menu.
+            $sourceMenus = sql_query("SELECT idCustom, title, description FROM learning_menucustom WHERE tenant_id IS NULL AND idCustom = 1");
+            if (!$sourceMenus || sql_num_rows($sourceMenus) <= 0) {
+                return $result;
+            }
+
+            $aclMan = \FormaLms\lib\Forma::getAclManager();
+            $levels = CourseLevel::getTranslatedLevels();
+
+            while ($menu = sql_fetch_assoc($sourceMenus)) {
+                $sourceMenuId = (int)$menu['idCustom'];
+                $title = sanitizeData($menu['title']);
+                $description = sanitizeData($menu['description'] ?? '');
+
+                $exists = sql_query("SELECT idCustom FROM learning_menucustom WHERE tenant_id = $tenantId AND title = '$title' LIMIT 1");
+                if ($exists && sql_num_rows($exists) > 0) {
+                    continue;
+                }
+
+                $insertMenu = sql_query("INSERT INTO learning_menucustom (title, description, tenant_id) VALUES ('$title', '$description', $tenantId)");
+                if (!$insertMenu) {
+                    $result['success'] = false;
+                    $result['errors'][] = "Failed to clone custom menu: " . ($menu['title'] ?? $sourceMenuId);
+                    continue;
+                }
+
+                $newMenuId = (int)sql_insert_id();
+                $result['cloned_menu_ids'][] = $newMenuId;
+
+                $mainMap = [];
+                $mainRows = sql_query("SELECT idMain, sequence, name, image FROM learning_menucustom_main WHERE idCustom = $sourceMenuId ORDER BY sequence ASC");
+                while ($main = sql_fetch_assoc($mainRows)) {
+                    $seq = (int)$main['sequence'];
+                    $name = sanitizeData($main['name']);
+                    $image = sanitizeData($main['image']);
+
+                    $insertMain = sql_query("INSERT INTO learning_menucustom_main (idCustom, sequence, name, image, tenant_id) VALUES ($newMenuId, $seq, '$name', '$image', $tenantId)");
+                    if (!$insertMain) {
+                        continue;
+                    }
+                    $mainMap[(int)$main['idMain']] = (int)sql_insert_id();
+                }
+
+                $underRows = sql_query("SELECT idModule, idMain, sequence, my_name FROM learning_menucustom_under WHERE idCustom = $sourceMenuId ORDER BY sequence ASC");
+                while ($under = sql_fetch_assoc($underRows)) {
+                    $oldMainId = (int)$under['idMain'];
+                    if (!isset($mainMap[$oldMainId])) {
+                        continue;
+                    }
+
+                    $idModule = (int)$under['idModule'];
+                    $newMainId = (int)$mainMap[$oldMainId];
+                    $seq = (int)$under['sequence'];
+                    $myName = sanitizeData($under['my_name']);
+
+                    sql_query("INSERT INTO learning_menucustom_under (idCustom, idModule, idMain, sequence, my_name, tenant_id) VALUES ($newMenuId, $idModule, $newMainId, $seq, '$myName', $tenantId)");
+                }
+
+                $sourceGroups = getCustomLevelSt($sourceMenuId);
+                $newGroupIdst = [];
+                foreach ($levels as $level => $levelName) {
+                    $newGroupIdst[$level] = $aclMan->registerGroup('/lms/custom/' . $newMenuId . '/' . $level, 'for custom lms menu', true);
+                }
+
+                $permForm = getAllModulesPermissionSt($sourceGroups);
+                foreach ($levels as $level => $levelName) {
+                    if (empty($permForm[$level]) || empty($newGroupIdst[$level])) {
+                        continue;
+                    }
+                    foreach ($permForm[$level] as $idRole => $value) {
+                        $aclMan->addToRole($idRole, $newGroupIdst[$level]);
+                    }
+                }
+
+                $result['cloned']++;
+            }
+        } catch (Exception $e) {
+            $result['success'] = false;
+            $result['errors'][] = $e->getMessage();
+        }
+
+        return $result;
     }
 
     public static function sendVerificationEmail($userIdst, $email, $userName, $orgId)

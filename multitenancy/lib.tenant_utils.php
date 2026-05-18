@@ -71,10 +71,19 @@ if (!function_exists('getSiteUrl')) {
 }
 
 if (!function_exists('getCurrentSiteUrl')) {
-    function getCurrentSiteUrl(): string
+    function getCurrentSiteUrl(?int $tenantId = null): string
     {
+
         if (useSingleDomain() || !isCloudInstance()) {
             return getSiteUrl();
+        }
+
+        // If tenant_id is provided, use it to look up the tenant URL
+        if ($tenantId !== null) {
+            $tenantData = TenantContext::getTenantByOrgId($tenantId);
+            if (!empty($tenantData) && !empty($tenantData['tenant_url'])) {
+                return rtrim($tenantData['tenant_url'], '/') . '/';
+            }
         }
 
         $subdomain = TenantContext::getSubdomain();

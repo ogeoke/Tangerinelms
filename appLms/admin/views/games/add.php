@@ -1,7 +1,7 @@
 <?php
-echo getTitleArea([
-    'index.php?r=alms/games/show' => Lang::t('_CONTEST', 'games'),
-    Lang::t('_ADD', 'games'),
+echo getContentHeader(Lang::t('_CONTEST', 'games'), [
+    ['label' => Lang::t('_CONTEST', 'games'), 'url' => 'index.php?r=alms/games/show'],
+    ['label' => Lang::t('_ADD', 'games')]
 ]);
 ?>
 <div class="std_block">

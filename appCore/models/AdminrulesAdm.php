@@ -200,25 +200,24 @@ class AdminrulesAdm extends Model
 
                 $result_under = sql_query($query);
 
-                while (list($id_menu, $name, $collapse, $module_name, $default_name, $class_file, $class_name, $mvc_path, $of_platform) = sql_fetch_row($result_under)) {
-                        if(in_array($name, getSpecialUsersMenu()) && !isSpecialUser()){
+                echo '<div class="perm-main-category"><h3>' . Lang::t($name, 'menu') . '</h3></div>';
+
+                while (list($id_menu_u, $name_u, $collapse_u, $module_name_u, $default_name_u, $class_file_u, $class_name_u, $mvc_path_u, $of_platform_u) = sql_fetch_row($result_under)) {
+                        if(in_array($name_u, getSpecialUsersMenu()) && !isSpecialUser()){
                         continue;
                     }
-                    if(in_array($name, getHiddenMenuItems())){
+                    if(in_array($name_u, getHiddenMenuItems())){
                         continue;
                     }
-                    $tb = new Table(null);
-                    $th = [Lang::t($name, 'menu')];
-                    $ts = [''];
 
                     $total_perm = [];
                     $module_perm = [];
 
                     // CREAZIONE ARRAY PERMESSI
-                    list($total_perm, $module_perm) = $this->createPerm($id_menu, $name, $collapse, $module_name, $default_name, $class_file, $class_name, $mvc_path, $of_platform);
+                    list($total_perm, $module_perm) = $this->createPerm($id_menu_u, $name_u, $collapse_u, $module_name_u, $default_name_u, $class_file_u, $class_name_u, $mvc_path_u, $of_platform_u);
 
-                    // INIZIO STAMPA ARRAY
-                    $this->printTable($total_perm, $module_perm, $adm_old_perm, $tb, $th, $ts, $array_image, $id_menu, $name, $collapse, $module_name, $default_name, $class_file, $class_name, $mvc_path, $of_platform);
+                    // INIZIO STAMPA GRID
+                    $this->printPermissionGrid($total_perm, $module_perm, $adm_old_perm, $id_menu_u, $name_u, $default_name_u, $class_name_u, $mvc_path_u);
                 }
             } else {
                 // SE MENU
@@ -229,10 +228,6 @@ class AdminrulesAdm extends Model
                 if(in_array($name, getHiddenMenuItems())){
                     continue;
                 }
-                $tb = new Table(null);
-
-                $th = [Lang::t($name, 'menu')];
-                $ts = [''];
 
                 $total_perm = [];
                 $module_perm = [];
@@ -240,10 +235,52 @@ class AdminrulesAdm extends Model
                 // CREAZIONE ARRAY PERMESSI
                 list($total_perm, $module_perm) = $this->createPerm($id_menu, $name, $collapse, $module_name, $default_name, $class_file, $class_name, $mvc_path, $of_platform);
 
-                // INIZIO STAMPA ARRAY
-                $this->printTable($total_perm, $module_perm, $adm_old_perm, $tb, $th, $ts, $array_image, $id_menu, $name, $collapse, $module_name, $default_name, $class_file, $class_name, $mvc_path, $of_platform);
+                // INIZIO STAMPA GRID
+                $this->printPermissionGrid($total_perm, $module_perm, $adm_old_perm, $id_menu, $name, $default_name, $class_name, $mvc_path);
             }
         }
+    }
+
+    public function printPermissionGrid($total_perm, $module_perm, $adm_old_perm, $id_menu, $name, $default_name, $class_name, $mvc_path = '')
+    {
+        if (empty($total_perm)) {
+            return;
+        }
+
+        $mvc_name = '';
+        if ($mvc_path !== '') {
+            $tmp = explode('/', $mvc_path);
+            $mvc_name = ucwords($tmp[1]);
+        }
+
+        echo '<div class="perm-section mb-20">';
+        echo '  <h5 class="perm-section-title">' . Lang::t($name, 'menu') . '</h5>';
+        echo '  <div class="row">';
+
+        foreach ($total_perm as $perm => $img) {
+            $perm_idst = false;
+
+            if ($mvc_name !== '' && isset($module_perm[$mvc_name][$perm])) {
+                $perm_idst = $module_perm[$mvc_name][$perm];
+            } elseif ($class_name !== '' && isset($module_perm[$class_name][$perm])) {
+                $perm_idst = $module_perm[$class_name][$perm];
+            }
+
+            if ($perm_idst !== false) {
+                $is_checked = isset($adm_old_perm[$perm_idst]);
+                $checked_attr = $is_checked ? ' checked="checked"' : '';
+
+                echo '<div class="col-xl-3 col-lg-4 col-md-6 col-12">';
+                echo '  <div class="form-check">';
+                echo '    <input type="checkbox" class="form-check-input" id="adm_perm_' . $perm_idst . '" name="adm_perm[' . $perm_idst . ']" value="1"' . $checked_attr . '>';
+                echo '    <label class="form-check-label" for="adm_perm_' . $perm_idst . '">' . Lang::t('_' . strtoupper($perm), 'menu') . '</label>';
+                echo '  </div>';
+                echo '</div>';
+            }
+        }
+
+        echo '  </div>';
+        echo '</div>';
     }
 
     public function createPerm($id_menu, $name, $collapse, $module_name, $default_name, $class_file, $class_name, $mvc_path, $of_platform)
@@ -374,62 +411,6 @@ class AdminrulesAdm extends Model
         return [$total_perm, $module_perm ?? []];
     }
 
-    public function printTable($total_perm, $module_perm, $adm_old_perm, $tb, $th, $ts, $array_image, $id_menu, $name, $collapse, $module_name, $default_name, $class_file, $class_name, $mvc_path, $of_platform)
-    {
-        if (!empty($total_perm)) {
-            foreach ($total_perm as $perm => $img) {
-                $classname = (isset($array_image[$perm]) ? $array_image[$perm] : 'ico-sprite');
-                $th[] = '<span class="perm-table"><span class="' . $classname . '" title="' . Lang::t('_' . strtoupper($perm), 'menu') . '"><span>' . Lang::t('_' . strtoupper($perm), 'menu') . '</span></span></span>';
-                $ts[] = 'image';
-            }
-
-            $tb->addHead($th);
-            $tb->setColsStyle($ts);
-
-            if ($module_name && ($mvc_path !== '')) {
-                $tmp = explode('/', $mvc_path);
-                $mvc_name = ucwords($tmp[1]);
-
-                $print_content = false;
-
-                $content = [Lang::t($default_name, 'menu')];
-
-                foreach ($total_perm as $perm => $img) {
-                    if (isset($module_perm[$mvc_name][$perm])) {
-                        $content[] = Form::getInputCheckbox('adm_perm_' . $module_perm[$mvc_name][$perm], 'adm_perm[' . $module_perm[$mvc_name][$perm] . ']', '1', (isset($adm_old_perm[$module_perm[$mvc_name][$perm]])), '');
-                        $print_content = true;
-                    } else {
-                        $content[] = '';
-                    }
-                }
-                reset($total_perm);
-                if ($print_content == true) {
-                    $tb->addBody($content);
-                }
-            } elseif ($module_name) {
-                $print_content = false;
-
-                $content = [Lang::t($default_name, 'menu')];
-
-                foreach ($total_perm as $perm => $img) {
-                    if (isset($module_perm[$class_name][$perm])) {
-                        $content[] = Form::getInputCheckbox('adm_perm_' . $module_perm[$class_name][$perm], 'adm_perm[' . $module_perm[$class_name][$perm] . ']', '1', (isset($adm_old_perm[$module_perm[$class_name][$perm]])), '');
-                        $print_content = true;
-                    } else {
-                        $content[] = '';
-                    }
-                }
-                reset($total_perm);
-
-                if ($print_content == true) {
-                    $tb->addBody($content);
-                }
-            }
-
-            echo $tb->getTable()
-                    . '<br/><br/>';
-        }
-    }
 
     public function saveAdminPerm($idst, $adm_perm)
     {

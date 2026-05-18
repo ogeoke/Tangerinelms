@@ -45,7 +45,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $events = $man_res->viewEvents();
 
-        $out->add(getTitleArea($lang->def('_RESERVATION')) . '<div class="std_block">', 'content');
+        $out->add(getContentHeader($lang->def('_RESERVATION'), [['label' => $lang->def('_RESERVATION')]]) . '<div class="std_block">', 'content');
 
         $error = importVar('error', false, '');
 
@@ -193,7 +193,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         }
 
         $out->add(
-            getTitleArea($lang->def('_NEW_EVENT'), '', $lang->def('_EVENT'))
+            getContentHeader($lang->def('_RESERVATION'), [
+                ['label' => $lang->def('_RESERVATION'), 'url' => 'index.php?modname=reservation&amp;op=view_event'],
+                ['label' => $lang->def('_NEW_EVENT')]
+            ])
             . '<div class="std_block">'
         );
 
@@ -303,7 +306,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         }
 
         $out->add(
-            getTitleArea($lang->def('_SAVE'), '', $lang->def('_EVENT'))
+            getContentHeader($lang->def('_RESERVATION'), [
+                ['label' => $lang->def('_RESERVATION'), 'url' => 'index.php?modname=reservation&amp;op=view_event'],
+                ['label' => ucfirst(Lang::t('_EDIT', 'standard'))]
+            ])
             . '<div class="std_block">'
         );
 
@@ -391,7 +397,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         }
 
         $GLOBALS['page']->add(
-            getTitleArea($lang->def('_DEL'), '', $lang->def('_EVENT'))
+            getContentHeader($lang->def('_RESERVATION'), [
+                ['label' => $lang->def('_RESERVATION'), 'url' => 'index.php?modname=reservation&amp;op=view_event'],
+                ['label' => $lang->def('_DEL')]
+            ])
             . '<div class="std_block">'
             . getDeleteUi($lang->def('_AREYOUSURE'),
                             $lang->def('_EVENT'),
@@ -422,7 +431,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $category = [];
         $category = $man_res->viewCategory();
 
-        $out->add(getTitleArea($lang->def('_CATEGORY')) . '<div class="std_block">', 'content');
+        $out->add(getContentHeader($lang->def('_CATEGORY'), [['label' => $lang->def('_CATEGORY')]]) . '<div class="std_block">', 'content');
 
         $error = importVar('error', false, '');
 
@@ -526,7 +535,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         }
 
         $out->add(
-            getTitleArea($lang->def('_NEW_CATEGORY'), '', $lang->def('_NEW_CATEGORY'))
+            getContentHeader($lang->def('_CATEGORY'), [
+                ['label' => $lang->def('_CATEGORY'), 'url' => 'index.php?modname=reservation&amp;op=view_category'],
+                ['label' => $lang->def('_NEW_CATEGORY')]
+            ])
             . '<div class="std_block">'
         );
 
@@ -595,7 +607,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         }
 
         $out->add(
-            getTitleArea($lang->def('_MOD'), '', $lang->def('_NEW_CATEGORY'))
+            getContentHeader($lang->def('_CATEGORY'), [
+                ['label' => $lang->def('_CATEGORY'), 'url' => 'index.php?modname=reservation&amp;op=view_category'],
+                ['label' => ucfirst(Lang::t('_EDIT', 'standard'))]
+            ])
             . '<div class="std_block">'
         );
 
@@ -656,7 +671,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         }
 
         $GLOBALS['page']->add(
-            getTitleArea($lang->def('_DEL_CATEGORY_TITLE'), '', $lang->def('_NEW_CATEGORY'))
+            getContentHeader($lang->def('_CATEGORY'), [
+                ['label' => $lang->def('_CATEGORY'), 'url' => 'index.php?modname=reservation&amp;op=view_category'],
+                ['label' => $lang->def('_DEL_CATEGORY_TITLE')]
+            ])
             . '<div class="std_block">'
             . getDeleteUi($lang->def('_AREYOUSURE'),
                             $lang->def('_DEL_CATEGORY_INFO'),
@@ -691,7 +709,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $events = $man_res->viewEventsForSubscribedTab();
 
-        $out->add(getTitleArea($lang->def('_RESERVATION')) . '<div class="std_block">', 'content');
+        $out->add(getContentHeader($lang->def('_RESERVATION'), [['label' => $lang->def('_RESERVATION')]]) . '<div class="std_block">', 'content');
 
         $error = importVar('error', false, '');
 
@@ -806,7 +824,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $user_info = &$acl_man->getUsers($user_sunscribed);
 
         $out->add(
-            getTitleArea($lang->def('_VIEW_EVENT_USER'), '', $lang->def('_EVENT'))
+            getContentHeader($lang->def('_RESERVATION'), [
+                ['label' => $lang->def('_RESERVATION'), 'url' => 'index.php?modname=reservation&amp;op=view_registration'],
+                ['label' => $lang->def('_VIEW_EVENT_USER')]
+            ])
             . '<div class="std_block">'
         );
 
@@ -967,8 +988,13 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $acl_man = \FormaLms\lib\Forma::getAclManager();
         $user_select->setUserFilter('exclude', [$acl_man->getAnonymousId()]);
 
+        cout(getContentHeader($lang->def('_RESERVATION'), [
+            ['label' => $lang->def('_RESERVATION'), 'url' => 'index.php?modname=reservation&amp;op=view_registration'],
+            ['label' => $lang->def('_SUBSCRIBE_EVENT')]
+        ]) . '<div class="std_block">', 'content');
+
         $user_select->loadSelector('index.php?modname=reservation&amp;op=add_registration&amp;id_course=' . $id_course . '&amp;id_event=' . $id_event,
-                $lang->def('_SUBSCRIBE_EVENT'),
+                false,
                 $lang->def('_CHOOSE_SUBSCRIBE'),
                 true);
     }
@@ -1058,7 +1084,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         }
 
         $GLOBALS['page']->add(
-            getTitleArea($lang->def('_DEL_SUBSCRIPTION_TITLE'), '', $lang->def('_EVENT'))
+            getContentHeader($lang->def('_RESERVATION'), [
+                ['label' => $lang->def('_RESERVATION'), 'url' => 'index.php?modname=reservation&amp;op=view_registration'],
+                ['label' => $lang->def('_VIEW_EVENT_USER'), 'url' => 'index.php?modname=reservation&amp;op=view_user_event&amp;id_event=' . $id_event],
+                ['label' => $lang->def('_DEL_SUBSCRIPTION_TITLE')]
+            ])
             . '<div class="std_block">'
             . getDeleteUi($lang->def('_AREYOUSURE_DEL_SUBSCRIPTION'),
                             $lang->def('_DEL_SUBSCRIPTION_INFO'),

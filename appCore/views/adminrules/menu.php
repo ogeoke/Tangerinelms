@@ -14,21 +14,24 @@
     ?>
 
 	<div id="" class="">
-		<ul class="nav nav-tabs">
+		<ul class="nav nav-pills">
+            <?php
+            foreach ($menu as $id => $menu_item) { ?>
+                
+                <li class="<?php echo $id == $active_tab ? 'active' : ''; ?>">
+                    
+                    <a
+                        href="#tab_g_<?php echo $id; ?>"
+                        data-toggle="pill"
+                        class="nav-link <?php echo $id == $active_tab ? 'active' : ''; ?>"
+                    >
+                        <em><?php echo Lang::t($menu_item->name, 'menu'); ?></em>
+                    </a>
 
-		<?php
+                </li>
 
-            foreach ($menu as $id => $menu_item) {
-                echo '<li' . ($id == $active_tab ? ' class="active"' : '') . '>'
-                    . '<a href="#tab_g_' . $id . '" data-toggle="tab">'
-                    . '<em>' . Lang::t($menu_item->name, 'menu') . '</em>'
-                    . '</a>'
-                    . '</li>';
-            }
-
-        ?>
-
-		</ul>
+            <?php } ?>
+        </ul>
 		<div class="tab-content">
 			<?php
                 foreach ($menu as $id => $menu_item) {

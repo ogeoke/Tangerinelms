@@ -70,7 +70,7 @@ class SettingAdmController extends AdmController
         $model = new SettingAdm();
         $regroup = $model->getSystemVariablesGroup();
 
-        $active_tab = FormaLms\lib\Get::req('active_tab', DOTY_MIXED, 1);
+        $active_tab = FormaLms\lib\Get::req('active_tab', DOTY_MIXED, !empty($regroup) ? array_key_first($regroup) : 1);
         $this->render('systemvariables', [
                 'model' => $model,
                 'regroup' => $regroup,

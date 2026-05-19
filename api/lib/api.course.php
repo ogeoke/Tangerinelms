@@ -2321,7 +2321,7 @@ class Course_API extends API
                     'id_course' => $row['idCourse'],
                     'visibile' => $row['visible'],
                     'type' => $row['objectType'],
-                    'src' => 'appLms/index.php?modname=organization&op=custom_playitem&id_item=' . $row['idOrg'],
+                    'src' => '/appLms/index.php?modname=organization&op=custom_playitem&id_item=' . $row['idOrg'],
                     'lo_status' => $loTrackInfo,
                     'proctoring_enabled' => $proctoringEnabled
                 ];

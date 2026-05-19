@@ -162,9 +162,9 @@ class FormaConnectorCourseExport extends FormaConnector
         $course_man = new Man_Course();
 
         // perform the query for data retriving
-
+        $tenant_query = getTenantQuery("%lms_course");
         $query = 'SELECT COUNT(*)'
-                    . ' FROM %lms_course';
+                    . ' FROM %lms_course WHERE 1 ' . $tenant_query;
 
         list($number_of_course) = sql_fetch_row(sql_query($query));
 

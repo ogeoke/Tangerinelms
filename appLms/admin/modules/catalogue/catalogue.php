@@ -31,7 +31,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $out = &$GLOBALS['page'];
 
         $mod_perm = checkPerm('mod',true,false,'lms');
-        $title_area = [$lang->def('_CATALOGUE')];
+        $title_area = $lang->def('_CATALOGUE');
 
         // Retriving data
         if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
@@ -52,22 +52,22 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
             if ($all_courses) {
                 $query_catalogue = '
-			SELECT idCatalogue, name, description
-			FROM %lms_catalogue
-			WHERE 1
-			ORDER BY name';
+                SELECT idCatalogue, name, description
+                FROM %lms_catalogue
+                WHERE 1
+			    ORDER BY name';
             } elseif (empty($admin_courses['catalogue'])) {
                 $query_catalogue = '
-			SELECT idCatalogue, name, description
-			FROM %lms_catalogue
-			WHERE 0
-			ORDER BY name';
+                SELECT idCatalogue, name, description
+                FROM %lms_catalogue
+                WHERE 0
+                ORDER BY name';
             } else {
                 $query_catalogue = '
-			SELECT idCatalogue, name, description
-			FROM %lms_catalogue
-			WHERE idCatalogue IN (' . implode(',', $admin_courses['catalogue']) . ')
-			ORDER BY name';
+                SELECT idCatalogue, name, description
+                FROM %lms_catalogue
+                WHERE idCatalogue IN (' . implode(',', $admin_courses['catalogue']) . ')
+                ORDER BY name';
             }
         } else {
             $query_catalogue = '
@@ -163,8 +163,9 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             '<a href="index.php?modname=catalogue&amp;op=newcatalogue" title="' . $lang->def('_NEW_CATALOGUE') . '"><i class="fa fa-file-circle-plus me-5" title="' . $lang->def('_NEW_CATALOGUE') . '"></i>'
             . $lang->def('_NEW_CATALOGUE') . '</a>');
         }
-        $out->add(
-        getTitleArea($title_area, 'catalogue')
+        $out->add(getContentHeader($title_area, [
+            ['label' => $title_area]
+        ])
         . '<div class="std_block">', 'content');
 
         /*if(isset($_POST['result']))
@@ -202,15 +203,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $lang = FormaLanguage::createInstance('catalogue', 'lms');
         $out = &$GLOBALS['page'];
 
-        $title_area = [
-        'index.php?modname=catalogue&amp;op=catlist' => $lang->def('_CATALOGUE'), ];
-
         if ($load_id === false) {
-            $title_area[] = $lang->def('_NEW_CATALOGUE');
             $name = '';
             $description = '';
         } else {
-            $title_area[] = $lang->def('_MOD');
             // Retriving data
             $query_catalogue = '
 		SELECT name, description
@@ -219,8 +215,13 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             list($name, $description) = sql_fetch_row(sql_query($query_catalogue));
         }
 
-        $out->add(
-        getTitleArea($title_area, 'catalogue')
+        $title = ($load_id === false ? $lang->def('_NEW_CATALOGUE') : $name);
+        $breadcrumb_label = ($load_id === false ? $lang->def('_NEW_CATALOGUE') : ucfirst(Lang::t('_EDIT', 'standard')));
+
+        $out->add(getContentHeader($title, [
+            ['label' => $lang->def('_CATALOGUE'), 'url' => 'index.php?modname=catalogue&amp;op=catlist'],
+            ['label' => $breadcrumb_label]
+        ])
         . '<div class="std_block">'
         . Form::openForm('mancatalogue', 'index.php?modname=catalogue&amp;op=savecatalogue&of_platform=lms')
         . ($load_id === false ? '' : Form::getHidden('id_cat', 'id_cat', $load_id))
@@ -257,11 +258,15 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 		( name, description ) VALUES
 		( '" . $name . "', '" . $desc . "' )";
             $re = sql_query($query_catalogue);
+            if($re){
+                updateTenantIdAfterInsert($GLOBALS['prefix_lms'] . "_catalogue", null, 'idCatalogue');
+            }
             if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
                 list($id_cat) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
                 require_once _base_ . '/lib/lib.preference.php';
                 $adminManager = new AdminPreference();
                 $adminManager->addAdminCatalogue($id_cat, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                assignCatalogueToTenant($id_cat);
             }
         }
         Util::jump_to('index.php?modname=catalogue&op=catlist&result=' . ($re ? 'ok' : 'err'));
@@ -485,8 +490,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         case 'err':  UIFeedback::error(Lang::t('_OPERATION_ERROR', 'standard')); break;
     }
 
-        $out->add(
-        getTitleArea($title_area, 'catalogue')
+        $title = $cat_name;
+        $out->add(getContentHeader($title, [
+            ['label' => $lang->def('_CATALOGUE'), 'url' => 'index.php?modname=catalogue&amp;op=catlist'],
+            ['label' => $title]
+        ])
         . '<div class="std_block">'
         . getBackUi('index.php?modname=catalogue&amp;op=catlist', $lang->def('_BACK'))
         . $tb_entry->getTable()
@@ -565,13 +573,13 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
             Util::jump_to('index.php?modname=catalogue&amp;op=entrylist&amp;id=' . $id_cat . '&amp;result=' . ($re ? 'ok' : 'err'));
         }
-        $title_area = [
-        'index.php?modname=catalogue&amp;op=catlist' => $lang->def('_CATALOGUE'),
-        'index.php?modname=catalogue&amp;op=entrylist&amp;id=' . $id_cat => getCatalogueName($id_cat),
-        $lang->def('_IMPORT_NEW_ENTRY') . ' ' . $lang->def('_COURSE'),
-    ];
-        $out->add(
-        getTitleArea($title_area, 'catalogue')
+        $cat_name = getCatalogueName($id_cat);
+        $title = $lang->def('_IMPORT_NEW_ENTRY') . ' ' . $lang->def('_COURSE');
+        $out->add(getContentHeader($title, [
+            ['label' => $lang->def('_CATALOGUE'), 'url' => 'index.php?modname=catalogue&amp;op=catlist'],
+            ['label' => $cat_name, 'url' => 'index.php?modname=catalogue&amp;op=entrylist&amp;id=' . $id_cat],
+            ['label' => $title]
+        ])
         . '<div class="std_block">'
         . Form::openForm('mancoursepath', 'index.php?modname=catalogue&amp;op=import')
         . Form::getHidden('id_cat', 'id_cat', $id_cat)
@@ -719,12 +727,15 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             }
             $user_select->resetSelection($members);
         }
-        $title_area = getTitleArea(
-        ['index.php?modname=catalogue&amp;op=catlist' => $lang->def('_CATALOGUE'), getCatalogueName($id_catalogue)],
-        'catalogue');
-        $user_select->setPageTitle($title_area);
+        $cat_name = getCatalogueName($id_catalogue);
+        $title_area = getContentHeader($cat_name, [
+            ['label' => $lang->def('_CATALOGUE'), 'url' => 'index.php?modname=catalogue&amp;op=catlist'],
+            ['label' => $cat_name]
+        ]);
+        cout($title_area . '<div class="std_block">', 'content');
+
         $user_select->loadSelector('index.php?modname=catalogue&amp;op=modcatalogueassoc&amp;id_catalogue=' . $id_catalogue,
-            $lang->def('_CATALOGUE'),
+            false,
             $lang->def('_ASSIGN_USERS'),
             true);
     }

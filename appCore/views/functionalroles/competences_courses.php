@@ -8,7 +8,16 @@
  *  - $json = Serci
  */
 
-echo getTitleArea($title);
+$title_label = is_array($title) ? end($title) : $title;
+$breadcrumbs = [];
+if (is_array($title)) {
+    foreach ($title as $url => $label) {
+        $breadcrumbs[] = is_int($url) ? ['label' => $label] : ['label' => $label, 'url' => $url];
+    }
+} else {
+    $breadcrumbs[] = ['label' => $title];
+}
+echo getContentHeader($title_label, $breadcrumbs);
 ?>
 <div class="std_block">
 <?php

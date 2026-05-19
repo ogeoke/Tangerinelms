@@ -176,7 +176,7 @@ class TenantHelper
             }
 
             // 4. Replicate settings
-            $settRes = self::replicateSettingsForNewTenant($orgId);
+            $settRes = self::replicateSettingsForNewTenant($orgId, $company_name);
             if (!$settRes['success']) {
                 $errorMessage = "Error replicating settings: " . implode("\n", $settRes['errors']);
                 throw new Exception($errorMessage);
@@ -187,7 +187,35 @@ class TenantHelper
                 sql_query("DELETE FROM core_setting WHERE tenant_id = " . (int)$orgId);
             });
 
-            // 5. Create admin profile
+            // 5. Clone global custom menus into tenant scope
+            $menuCloneResult = self::cloneMenuCustomForTenant((int)$orgId);
+            if (!$menuCloneResult['success']) {
+                throw new Exception("Error cloning menu custom data: " . implode("\n", $menuCloneResult['errors']));
+            }
+
+            if (!empty($menuCloneResult['cloned_menu_ids'])) {
+                $clonedMenuIds = array_map('intval', $menuCloneResult['cloned_menu_ids']);
+                TenantRollback::addRollbackAction(function () use ($clonedMenuIds) {
+                    $aclMan = \FormaLms\lib\Forma::getAclManager();
+                    $levels = CourseLevel::getTranslatedLevels();
+
+                    foreach ($clonedMenuIds as $clonedMenuId) {
+                        foreach ($levels as $level => $levelName) {
+                            $groupInfo = $aclMan->getGroup(false, '/lms/custom/' . $clonedMenuId . '/' . $level);
+                            if ($groupInfo !== false && isset($groupInfo[ACL_INFO_IDST])) {
+                                $aclMan->deleteGroup((int)$groupInfo[ACL_INFO_IDST]);
+                            }
+                        }
+                    }
+
+                    $ids = implode(',', $clonedMenuIds);
+                    sql_query("DELETE FROM learning_menucustom_under WHERE idCustom IN ($ids)");
+                    sql_query("DELETE FROM learning_menucustom_main WHERE idCustom IN ($ids)");
+                    sql_query("DELETE FROM learning_menucustom WHERE idCustom IN ($ids)");
+                });
+            }
+
+            // 6. Create admin profile
             $data['userid'] = $orgCode . '/' . $data['username'];
             $adminData = array_merge($data, [
                 'role' => 'admin',
@@ -212,12 +240,12 @@ class TenantHelper
                 $aclManager->deleteUser($userIdst);
             });
 
-            // 6. Update tenant verification status - skip if API request
+            // 7. Update tenant verification status - skip if API request
             $verificationStatus = $isApiRequest ? 1 : 0;
             sql_query("UPDATE core_domain_configs SET is_verified = $verificationStatus WHERE orgId = '" . intval($orgId) . "'");
             sql_query("UPDATE core_user SET email_verified = $verificationStatus, tenant_id ='" . intval($orgId) . "' WHERE idst='" . intval($userIdst) . "'");
 
-            // 7. Assign admin profile
+            // 8. Assign admin profile
             $assignResult = self::assignAdminProfile($adminData['userid'], $adminData['email'], $orgId);
             if (!$assignResult['success']) {
                 throw new Exception("Admin profile assignment failed: " . ($assignResult['message'] ?? ''));
@@ -229,8 +257,28 @@ class TenantHelper
                 $m->removeAdminAssociation($userIdst);
             });
 
+            $defaultMailSettingsResult = self::createDefaultMailSettingsForNewTenant((int)$orgId);
+            if (!$defaultMailSettingsResult['success']) {
+                throw new Exception("Error creating default mail settings: " . implode("\n", $defaultMailSettingsResult['errors']));
+            }
+
+            // Rollback default mail settings
+            TenantRollback::addRollbackAction(function () use ($orgId) {
+                self::rollbackDefaultMailSettingsForTenant((int)$orgId);
+            });
+            
+            $defaultMailTemplatesResult = self::createDefaultMailTemplatesForNewTenant((int)$orgId);
+            if (!$defaultMailTemplatesResult['success']) {
+                throw new Exception("Error creating default mail templates: " . implode("\n", $defaultMailTemplatesResult['errors']));
+            }
+
+            // Rollback default mail templates
+            TenantRollback::addRollbackAction(function () use ($orgId) {
+                sql_query("DELETE FROM core_mail_templates WHERE tenant_id = " . (int)$orgId);
+            });
+
             if (!$isApiRequest) {
-                // 8. Apply trial subscription if not an API request
+                // 9. Apply trial subscription if not an API request
                 $subscriptionService = new MultitenancyAdm();
                 $trialPackage = $subscriptionService->getTrialPackage();
 
@@ -242,7 +290,7 @@ class TenantHelper
                     });
                 }
 
-                // 9. Send verification email - skip if API request
+                // 10. Send verification email - skip if API request
                 self::sendVerificationEmail(
                     $userIdst,
                     $adminData['email'],
@@ -807,6 +855,112 @@ class TenantHelper
         }
     }
 
+    public static function cloneMenuCustomForTenant(int $tenantId): array
+    {
+        $result = [
+            'success' => true,
+            'cloned' => 0,
+            'cloned_menu_ids' => [],
+            'errors' => []
+        ];
+
+        $tenantId = (int)$tenantId;
+        if ($tenantId <= 0) {
+            return [
+                'success' => false,
+                'cloned' => 0,
+                'cloned_menu_ids' => [],
+                'errors' => ['Invalid tenant ID.']
+            ];
+        }
+
+        try {
+            require_once _lms_ . '/lib/lib.manmenu.php';
+
+            // Clone only the default base custom menu.
+            $sourceMenus = sql_query("SELECT idCustom, title, description FROM learning_menucustom WHERE tenant_id IS NULL AND idCustom = 1");
+            if (!$sourceMenus || sql_num_rows($sourceMenus) <= 0) {
+                return $result;
+            }
+
+            $aclMan = \FormaLms\lib\Forma::getAclManager();
+            $levels = CourseLevel::getTranslatedLevels();
+
+            while ($menu = sql_fetch_assoc($sourceMenus)) {
+                $sourceMenuId = (int)$menu['idCustom'];
+                $title = sanitizeData($menu['title']);
+                $description = sanitizeData($menu['description'] ?? '');
+
+                $exists = sql_query("SELECT idCustom FROM learning_menucustom WHERE tenant_id = $tenantId AND title = '$title' LIMIT 1");
+                if ($exists && sql_num_rows($exists) > 0) {
+                    continue;
+                }
+
+                $insertMenu = sql_query("INSERT INTO learning_menucustom (title, description, tenant_id) VALUES ('$title', '$description', $tenantId)");
+                if (!$insertMenu) {
+                    $result['success'] = false;
+                    $result['errors'][] = "Failed to clone custom menu: " . ($menu['title'] ?? $sourceMenuId);
+                    continue;
+                }
+
+                $newMenuId = (int)sql_insert_id();
+                $result['cloned_menu_ids'][] = $newMenuId;
+
+                $mainMap = [];
+                $mainRows = sql_query("SELECT idMain, sequence, name, image FROM learning_menucustom_main WHERE idCustom = $sourceMenuId ORDER BY sequence ASC");
+                while ($main = sql_fetch_assoc($mainRows)) {
+                    $seq = (int)$main['sequence'];
+                    $name = sanitizeData($main['name']);
+                    $image = sanitizeData($main['image']);
+
+                    $insertMain = sql_query("INSERT INTO learning_menucustom_main (idCustom, sequence, name, image, tenant_id) VALUES ($newMenuId, $seq, '$name', '$image', $tenantId)");
+                    if (!$insertMain) {
+                        continue;
+                    }
+                    $mainMap[(int)$main['idMain']] = (int)sql_insert_id();
+                }
+
+                $underRows = sql_query("SELECT idModule, idMain, sequence, my_name FROM learning_menucustom_under WHERE idCustom = $sourceMenuId ORDER BY sequence ASC");
+                while ($under = sql_fetch_assoc($underRows)) {
+                    $oldMainId = (int)$under['idMain'];
+                    if (!isset($mainMap[$oldMainId])) {
+                        continue;
+                    }
+
+                    $idModule = (int)$under['idModule'];
+                    $newMainId = (int)$mainMap[$oldMainId];
+                    $seq = (int)$under['sequence'];
+                    $myName = sanitizeData($under['my_name']);
+
+                    sql_query("INSERT INTO learning_menucustom_under (idCustom, idModule, idMain, sequence, my_name, tenant_id) VALUES ($newMenuId, $idModule, $newMainId, $seq, '$myName', $tenantId)");
+                }
+
+                $sourceGroups = getCustomLevelSt($sourceMenuId);
+                $newGroupIdst = [];
+                foreach ($levels as $level => $levelName) {
+                    $newGroupIdst[$level] = $aclMan->registerGroup('/lms/custom/' . $newMenuId . '/' . $level, 'for custom lms menu', true);
+                }
+
+                $permForm = getAllModulesPermissionSt($sourceGroups);
+                foreach ($levels as $level => $levelName) {
+                    if (empty($permForm[$level]) || empty($newGroupIdst[$level])) {
+                        continue;
+                    }
+                    foreach ($permForm[$level] as $idRole => $value) {
+                        $aclMan->addToRole($idRole, $newGroupIdst[$level]);
+                    }
+                }
+
+                $result['cloned']++;
+            }
+        } catch (Exception $e) {
+            $result['success'] = false;
+            $result['errors'][] = $e->getMessage();
+        }
+
+        return $result;
+    }
+
     public static function sendVerificationEmail($userIdst, $email, $userName, $orgId)
     {
         $mailer = \FormaLms\lib\Mailer\FormaMailer::getInstance();
@@ -965,7 +1119,7 @@ class TenantHelper
         return $mailer->SendMail([$adminUser['email']], $subject, $message);
     }
 
-    public static function replicateSettingsForNewTenant(int $tenantId)
+    public static function replicateSettingsForNewTenant(int $tenantId, string $company_name)
     {
         $result = [
             'success' => true,
@@ -995,6 +1149,9 @@ class TenantHelper
 
             while ($setting = sql_fetch_assoc($res)) {
                 unset($setting['id'], $setting['created_at'], $setting['updated_at'], $setting['tenant_id']);
+                if (in_array(($setting['param_name'] ?? ''), ['page_title', 'title_organigram_chart'])) {
+                    $setting['param_value'] = $company_name;
+                }
                 try {
                     $columns = array_keys($setting);
                     $values = array_values($setting);
@@ -1160,4 +1317,145 @@ class TenantHelper
         return preg_replace('/[^a-zA-Z0-9_\-]/', '', $input);
     }
 
+    public static function createDefaultMailSettingsForNewTenant(int $tenantId)
+    {
+        $result = [
+            'success' => true,
+            'errors' => []
+        ];
+
+        try {
+            if ($tenantId <= 0) {
+                throw new InvalidArgumentException("Invalid tenant ID.");
+            }
+
+            sql_start_transaction();
+
+            $insertConfig = "INSERT INTO %adm_mail_configs (`title`, `system`, `tenant_id`)
+                                VALUES ('DEFAULT', 1, " . (int)$tenantId . ")";
+
+            if (!sql_query($insertConfig)) {
+                throw new Exception("Failed to create default mail config.");
+            }
+
+            $mailConfigId = sql_insert_id();
+
+            $defaultFields = [
+                'useSmtpDatabase'        => 'on',
+                'useSmtp'                => '',
+                'smtpHost'               => 'localhost',
+                'smtpPort'               => '',
+                'smtpSecure'             => '',
+                'smtpAutoTls'            => '',
+                'smtpUser'               => '',
+                'smtpPwd'                => '',
+                'smtpDebug'              => '',
+                'senderMailNotification' => '',
+                'senderNameNotification' => '',
+                'senderMailSystem'       => '',
+                'senderNameSystem'       => '',
+                'senderCcMails'          => '',
+                'senderCcnMails'         => '',
+                'helperDeskMail'         => '',
+                'helperDeskSubject'      => '',
+                'helperDeskName'         => '',
+                'replytoName'            => '',
+                'replytoMail'            => ''
+            ];
+
+            foreach ($defaultFields as $type => $value) {
+                $insertField = "INSERT INTO %adm_mail_configs_fields (mailConfigId, type, value)
+                                    VALUES (
+                                        " . (int)$mailConfigId . ",
+                                        '" . sanitizeData($type) . "',
+                                        '" . sanitizeData($value) . "'
+                                    )";
+
+                if (!sql_query($insertField)) {
+                    throw new Exception("Failed to create mail setting field: " . $type);
+                }
+            }
+
+            sql_commit();
+        } catch (Exception $e) {
+            sql_rollBack();
+            $result['success'] = false;
+            $result['errors'][] = $e->getMessage();
+        }
+
+        return $result;
+    }
+
+    public static function createDefaultMailTemplatesForNewTenant(int $tenantId): array
+    {
+        $result = [
+            'success' => true,
+            'errors' => []
+        ];
+
+        try {
+            if ($tenantId <= 0) {
+                throw new InvalidArgumentException("Invalid tenant ID.");
+            }
+
+            $currentDateFunction = isMssql() ? 'GETDATE()' : 'NOW()';
+
+            sql_start_transaction();
+
+            $sql = "
+                INSERT INTO core_mail_templates (
+                    title,
+                    emailCode,
+                    subject,
+                    body,
+                    status,
+                    tenant_id,
+                    created_at,
+                    updated_at
+                )
+                SELECT
+                    mt.title,
+                    mt.emailCode,
+                    mt.subject,
+                    mt.body,
+                    mt.status,
+                    " . (int)$tenantId . ",
+                    {$currentDateFunction},
+                    {$currentDateFunction}
+                FROM core_mail_templates mt
+                WHERE mt.tenant_id IS NULL
+                AND NOT EXISTS (
+                    SELECT 1
+                    FROM core_mail_templates existing
+                    WHERE existing.tenant_id = " . (int)$tenantId . "
+                        AND existing.emailCode = mt.emailCode
+                )
+            ";
+
+            if (!sql_query($sql)) {
+                throw new Exception("Failed to create default mail templates.");
+            }
+
+            sql_commit();
+
+        } catch (Exception $e) {
+            sql_rollBack();
+
+            $result['success'] = false;
+            $result['errors'][] = $e->getMessage();
+        }
+
+        return $result;
+    }
+
+    public static function rollbackDefaultMailSettingsForTenant(int $tenantId): void
+    {
+        $res = sql_query("SELECT id FROM %adm_mail_configs WHERE tenant_id = " . (int)$tenantId);
+
+        while ($row = sql_fetch_assoc($res)) {
+            sql_query("DELETE FROM %adm_mail_configs_fields WHERE mailConfigId = " . (int)$row['id']);
+        }
+
+        sql_query("DELETE FROM %adm_mail_configs WHERE tenant_id = " . (int)$tenantId);
+    }
 }

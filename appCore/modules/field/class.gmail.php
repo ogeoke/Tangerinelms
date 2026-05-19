@@ -95,6 +95,7 @@ class CField_Gmail extends Field_Contact
                 Util::jump_to($back . '&result=fail');
             }
             list($id_common) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
+            updateTenantIdAfterInsert($this->_getMainTable(), null, "idField");
             if (!sql_query('
 			UPDATE ' . $this->_getMainTable() . "
 			SET id_common = '" . (int) $id_common . "'

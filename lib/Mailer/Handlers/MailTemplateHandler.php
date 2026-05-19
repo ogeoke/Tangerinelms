@@ -28,7 +28,8 @@ class MailTemplateHandler
         }
 
         $templateData = [];
-        $query = "SELECT * FROM %adm_mail_templates WHERE emailCode = '" . $templateCode . "'";
+        $tenant_query = getTenantQuery("%adm_mail_templates");
+        $query = "SELECT * FROM %adm_mail_templates WHERE emailCode = '" . $templateCode . "'" . $tenant_query;
 
         $result = sql_query($query);
 

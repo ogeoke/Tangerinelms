@@ -390,7 +390,7 @@ class User_API extends API
 
         $res = $this->aclManager->updateUser(
             $id_user,
-            (isset($userdata['Userid']) ? $userdata['Userid'] : false),
+            (isset($userdata['userid']) ? $userdata['userid'] : false),
             (isset($userdata['firstname']) ? $userdata['firstname'] : false),
             (isset($userdata['lastname']) ? $userdata['lastname'] : false),
             (isset($userdata['password']) ? $userdata['password'] : false),
@@ -701,7 +701,7 @@ class User_API extends API
                 'course_image' => $course_image,
                 'course_description' => str_replace('&', '&amp;', $course_info['box_description']),
                 'course_full_description' => str_replace('&', '&amp;', $course_info['description']),
-                'course_link' => FormaLms\lib\Get::site_url() . _folder_lms_ . '/index.php?modname=course&amp;op=aula&amp;idCourse=' . $course_info['idCourse'],
+                'course_link' => $this->buildCourseLink($course_info['idCourse']),
                 'user_status' => $course_info['user_status'],
                 'waiting' => $course_info['waiting'],
                 'enrolled' => $course_info['enrolled'],
@@ -734,6 +734,71 @@ class User_API extends API
             return $stats;
         }
         return [];
+    }
+
+    private function buildCourseLink($courseId): string
+    {
+        try {
+            $ssoLink = $this->generateCourseSSOLink($courseId);
+            if (!empty($ssoLink)) {
+                return $ssoLink;
+            }
+        } catch (\Throwable $e) {
+        }
+
+        $courseLink = FormaLms\lib\Get::site_url() . _folder_lms_ . '/index.php?modname=course&amp;op=aula&amp;idCourse=' . $courseId;
+        $token = (string)$this->request->get('auth');
+
+        if (!empty($token)) {
+            $courseLink .= '&amp;auth=' . rawurlencode($token);
+        }
+
+        return $courseLink;
+    }
+
+    private function generateCourseSSOLink($courseId): ?string
+    {
+        try {
+            $auth = (string)$this->request->get('auth');
+            if (empty($auth)) {
+                return null;
+            }
+
+            $id_user = \RestAPI::getUserIdByToken($auth);
+            if (!$id_user) {
+                return null;
+            }
+
+            $userManager = new \FormaACLManager();
+            $user_info = $userManager->getUser($id_user, false);
+
+            if (!$user_info) {
+                return null;
+            }
+
+            $username = $user_info[ACL_INFO_USERID];
+            $tenant_id = isset($user_info['tenant_id']) ? $user_info['tenant_id'] : '';
+
+            $generateParams = [
+                'userid' => $userManager->relativeId($username),
+                'id_course' => (int)$courseId
+            ];
+
+            if (!empty($tenant_id)) {
+                $generateParams['tenant_id'] = $tenant_id;
+            }
+
+            $ssoResponse = generateSSO($generateParams);
+
+            if (is_array($ssoResponse) && !empty($ssoResponse['success']) && !empty($ssoResponse['sso_url'])) {
+                return $ssoResponse['sso_url'];
+            }
+
+            return null;
+        } catch (\Throwable $e) {
+            logError('[COURSE SSO ERROR] ' . $e->getMessage());
+            return null;
+        }
     }
 
     public function userCourseList($idst, $params = [])
@@ -882,14 +947,15 @@ class User_API extends API
         return $courses;
     }
 
-    private function _getHiddenCategoryIds() {
-        $query = getQuery('CatalogLms','getHiddenCategoryIds');
+    private function _getHiddenCategoryIds()
+    {
+        $query = getQuery('CatalogLms', 'getHiddenCategoryIds');
 
         $res = [];
 
         $records = sql_query($query);
 
-        if (!empty($records) &&  $records !== false) {
+        if (!empty($records) && $records !== false) {
             foreach ($records as $row) {
                 $res[] = $row['idCategory'];
             }
@@ -1478,10 +1544,10 @@ class User_API extends API
                         $output = ['success' => true, 'message' => $op . ' user success'];
                     }
                 } else {
-                    $output = ['success' => fails, 'message' => $op . ' user has not an admin profile'];
+                    $output = ['success' => false, 'message' => $op . ' user has not an admin profile'];
                 }
             } else {
-                $output = ['success' => fails, 'message' => $op . ' user is not an admin'];
+                $output = ['success' => false, 'message' => $op . ' user is not an admin'];
             }
         }
 
@@ -1539,12 +1605,12 @@ class User_API extends API
             $m = new AdminmanagerAdm();
             $r = $m->saveCoursesAssociation($admin, '', $coursepath, $catalogue);
             if ($r) {
-                $output = ['success' => true, 'message' => $op . ' courses associated to admin'];
+                $output = ['success' => true, 'message' => 'courses associated to admin'];
             } else {
-                $output = ['success' => fails, 'message' => $op . ' courses not associated to admin'];
+                $output = ['success' => false, 'message' => 'courses not associated to admin'];
             }
         } else {
-            $output = ['success' => fails, 'message' => $op . ' user is not an admin or has not ad admin profile'];
+            $output = ['success' => false, 'message' => 'user is not an admin or has not ad admin profile'];
         }
 
         return $output;
@@ -1660,7 +1726,7 @@ class User_API extends API
                     $output['success'] = true;
                 } else {
                     $output['id_user'] = $id_user;
-                    $output['orgchart'] = $id_org;
+                    $output['orgchart'] = $idOrg;
                     $output['success'] = false;
                 }
             }
@@ -1788,10 +1854,22 @@ class User_API extends API
 
     public function downloadCertificate()
     {
-        $downloadString = end(explode('/', $this->request->get('q')));
+        $downloadParts = explode('/', (string)$this->request->get('q'));
+        $downloadString = end($downloadParts);
+
+        if (empty($downloadString)) {
+            http_response_code(400);
+            exit();
+        }
+
         $fileName = SSLEncryption::decryptDownloadUrl($downloadString);
         $baseUrl = $_SERVER['DOCUMENT_ROOT'] . '/files/appLms/certificate/';
         $fileUrl = $baseUrl . $fileName;
+
+        if (empty($fileName) || !is_file($fileUrl)) {
+            http_response_code(404);
+            exit();
+        }
 
         header('Content-Type: application/octet-stream');
         header('Content-Transfer-Encoding: Binary');
@@ -1808,27 +1886,61 @@ class User_API extends API
         ];
 
         try {
-            $username = $params['username'] ?? null;
-            $tenant_id = $params['tenant_id'] ?? null;
-            $id_course = $params['id_course'] ?? null;
+            $id_user = \RestAPI::getUserIdByToken($params['auth']);
 
-            if (empty($username)) {
-                throw new \Exception('Username is required');
+            if (!$id_user) {
+                throw new \Exception('Invalid authentication token');
             }
 
-            $secret = \FormaLms\lib\Get::sett('sso_secret', '');
-            $allowSSO = \FormaLms\lib\Get::sett('sso_token', 'off') === 'on';
-            $userid = TenantContext::formatUserId($username, $tenant_id);
-            $tenantData = !empty($tenant_id) ? TenantContext::getTenantByOrgId($tenant_id) : [];
+            $userManager = new \FormaACLManager();
+            $user_info = $userManager->getUser($id_user, false);
+
+            if (!$user_info) {
+                throw new \Exception('Authenticated user not found');
+            }
+
+            $username = $user_info[ACL_INFO_USERID];
+            $currentUser = new \FormaLms\lib\FormaUser($username);
+
+            $currentUserid = $currentUser->getUserId();
+            $isAdmin = $currentUser->isAdmin();
+
+            $relativeCurrentUserid = $userManager->relativeId($currentUserid);
+
+            $id_course = isset($params['id_course']) ? (int)$params['id_course'] : null;
+            $tenant_id = isset($params['tenant_id']) ? (int)$params['tenant_id'] : null;
+            $userid = isset($params['userid']) ? $params['userid'] : $relativeCurrentUserid;
+            $userid = TenantContext::formatUserId($userid, $tenant_id);
+
+            if (!$isAdmin && $userid !== $relativeCurrentUserid) {
+                http_response_code(403);
+                throw new \Exception('Forbidden: you can only generate SSO for your own account.');
+            }
+
+            $ssoConfig = \FormaLms\lib\Get::getSSOConfig();
+            $secret = $ssoConfig['sso_secret'] ?? null;
+            $ssoEnabled = $ssoConfig['sso_enabled'] ?? false;
 
             $user = $this->aclManager->getUser(false, $userid);
 
-            if (empty($secret) || !$allowSSO || !$user) {
-                throw new \Exception('Invalid SSO configuration or user not found');
+            if (empty($secret)) {
+                throw new \Exception('SSO secret is not configured');
+            }
+
+            if (!$ssoEnabled) {
+                throw new \Exception('SSO is disabled');
+            }
+
+            if (!$user) {
+                throw new \Exception('User not found');
             }
 
             $timestamp = time();
-            $tokenHash = strtoupper(md5("$userid,$timestamp,$secret"));
+            $tokenHash = hash_hmac(
+                'sha256',
+                "{$userid},{$timestamp}",
+                $secret
+            );
 
             $payload = [
                 'login_user' => $userid,
@@ -1838,7 +1950,7 @@ class User_API extends API
             ];
 
             if (!empty($id_course)) {
-                $payload['id_course'] = (int)$id_course;
+                $payload['id_course'] = $id_course;
             }
 
             $jsonData = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
@@ -1846,44 +1958,61 @@ class User_API extends API
                 throw new \Exception('Failed to encode SSO payload');
             }
 
-            $cipher = "AES-256-CBC";
+            $cipher = 'AES-256-CBC';
             $encryptionKey = hash('sha256', $secret, true);
             $ivLength = openssl_cipher_iv_length($cipher);
-            $iv = openssl_random_pseudo_bytes($ivLength);
-
-            if ($iv === false) {
-                throw new \Exception('Failed to generate IV');
+            if ($ivLength === false) {
+                throw new \Exception('Unable to determine IV length');
             }
 
-            $encrypted = openssl_encrypt($jsonData, $cipher, $encryptionKey, 0, $iv);
+            $iv = random_bytes($ivLength);
+
+            $encrypted = openssl_encrypt(
+                $jsonData,
+                $cipher,
+                $encryptionKey,
+                OPENSSL_RAW_DATA,
+                $iv
+            );
+
             if ($encrypted === false) {
                 throw new \Exception('Encryption failed');
             }
 
-            $encoded = base64_encode($iv . $encrypted);
-            $urlEncoded = urlencode($encoded);
+            $hmac = hash_hmac(
+                'sha256',
+                $iv . $encrypted,
+                $secret,
+                true
+            );
 
-            $siteUrl = rtrim(getSiteUrl(), '/') . '/';
+            /**
+             * Final token format:
+             * [IV][HMAC][ENCRYPTED_DATA]
+             */
+            $encoded = base64_encode(
+                $iv . $hmac . $encrypted
+            );
 
-            $ssoUrl = $siteUrl . 'index.php?r=adm/homepage/sso&token=' . $urlEncoded;
+            $siteUrl = rtrim(getCurrentSiteUrl($tenant_id), '/') . '/';
+            $ssoUrl = $siteUrl
+                . 'index.php?r=adm/homepage/sso&token='
+                . urlencode($encoded);
 
-            logError([
-                'success' => true,
-                'message' => 'success',
-                'sso_url' => $ssoUrl,
-                'userid' => $userid,
-                'tenant_id' => $tenant_id
-            ]);
             return [
                 'success' => true,
                 'message' => 'success',
-                'sso_url' => $ssoUrl,
                 'userid' => $userid,
-                'tenant_id' => $tenant_id
+                'tenant_id' => $tenant_id,
+                'sso_url' => $ssoUrl,
+                'timestamp' => $timestamp
             ];
 
         } catch (\Throwable $e) {
+            http_response_code(500);
+
             $output['message'] = $e->getMessage();
+            logError('[SSO ERROR] ' . $e->getMessage());
         }
 
         return $output;
@@ -1979,6 +2108,25 @@ class User_API extends API
         $_POST = $this->cleandata($_POST);
         if (empty($params['idst']) && !empty($_POST['idst'])) {
             $params['idst'] = sanitizeInt($_POST['idst']);
+        }
+
+        // Restrict certain actions to admin users only.
+        // If the requested action is in the admin-only list, verify the caller is an admin.
+        $adminOnlyActions = [
+            'assignprofile', 'assignprofile',
+            'admin_assignusers', 'admin_revokeusers', 'admin_assigncourses',
+            'neworg', 'moveorg', 'moveorguser', 'removeuserfromorg', 'renameorg', 'removeorg',
+            'suspenduser', 'suspendusers', 'unsuspenduser', 'unsuspendusers',
+            'delete', 'deleteuser'
+        ];
+
+        $actionLower = strtolower($name);
+        if (in_array($actionLower, $adminOnlyActions, true)) {
+
+            if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAdmin()) {
+                http_response_code(403);
+                return ['success' => false, 'message' => 'Forbidden: admin privileges required for this action.'];
+            }
         }
 
         switch ($name) {
@@ -2234,15 +2382,15 @@ class User_API extends API
                 $this->downloadCertificate();
                 break;
             case 'generate-sso':
-                $output = $this->generateSSO($_POST);
+                $output = $this->generateSSO($params);
                 break;
             case 'suspenduser':
             case 'suspendusers':
-                $output = $this->suspendUsers($_POST);
+                $output = $this->suspendUsers($params);
                 break;
             case 'unsuspenduser':
             case 'unsuspendusers':
-                $output = $this->unsuspendUsers($_POST);
+                $output = $this->unsuspendUsers($params);
                 break;
             default:
                 $output = parent::call($name, $_POST);

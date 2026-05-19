@@ -184,10 +184,7 @@ class Auth_API extends API
             //error: no login data provided
             http_response_code(400);
             return ['success' => false, 'message' => 'Error: invalid login data provided.'];
-        }else if($this->isAdmin($username) && !isCloudInstance()){
-            http_response_code(400);
-            return ['success' => false, 'message' => 'Error: invalid credentials'];
-        } else {
+        }else {
 //            \FormaLms\lib\FormaUser::createFormaUserFromLogin($username, $password, 'public_area');
             $res = $this->generateToken($username, $password, $third_party);
             if ($res['success']) {
@@ -231,7 +228,9 @@ class Auth_API extends API
 
     public function lostPassword($params)
     {
-        if(!isset($params["username"]) || empty($userid = $params['username'])){
+        // Support both 'username' and 'userid' keys (normalized in populateParams)
+        $userid = $params["userid"] ?? $params["username"] ?? null;
+        if(!isset($userid) || empty($userid)){
             http_response_code(400);
             return ["success" => false, "message" => "Username not given"];
         }
@@ -261,11 +260,18 @@ class Auth_API extends API
     }
 
     public function sendSupport($params){
+        // Support both 'username' and 'userid' keys (normalized in populateParams)
+        $username = $params["userid"] ?? $params["username"] ?? null;
+
         $requiredFields = [
-            "username" => "username field cannot be empty",
             "useremail" => "useremail field cannot be empty",
             "content" => "content field cannot be empty"
         ];
+
+        if (empty($username)) {
+            http_response_code(400);
+            return ["success" => false, "message" => "username field cannot be empty"];
+        }
 
         foreach ($requiredFields as $field => $errorMessage) {
             if (empty($params[$field])) {
@@ -275,7 +281,7 @@ class Auth_API extends API
         }
 
 
-        $sanitizedUsername = Validator::sanitizeInput($params["username"]);
+        $sanitizedUsername = Validator::sanitizeInput($username);
         $sanitizedContent = Validator::sanitizeInput($params["content"]);
         $sanitizedEmail = Validator::sanitizeInput($params["useremail"]);
 
@@ -298,7 +304,8 @@ class Auth_API extends API
 
         $homepage = new HomepageAdmController();
         try{
-            $homepage->sendsupport($params['username'], $params['useremail'], $params['content']);
+            $homepage->sendsupport($sanitizedUsername, $params['useremail'], $params['content']);
+            return ["success" => true, "message" => "Support request sent successfully"];
         } catch (\Exception $e) {
             http_response_code(500);
             return ["success" => false, "message" => $e->getMessage()];

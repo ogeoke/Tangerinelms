@@ -11,12 +11,23 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-     cout(
-                getTitleArea($page_title)
-                . '<div class="std_block">'
-                . getBackUi('index.php?r=alms/' . $controller_name . '/show', Lang::t('_BACK'))
-                . $form->openForm('metadataForm', 'index.php?r=alms/' . $controller_name . '/saveMetaData')
-                . $form->openElementSpace());
+    $title_label = is_array($page_title) ? end($page_title) : $page_title;
+    $title_label = str_replace('&nbsp;', ' ', $title_label);
+    $breadcrumbs = [];
+    if (is_array($page_title)) {
+        foreach ($page_title as $url => $label) {
+            $label = str_replace('&nbsp;', ' ', $label);
+            $breadcrumbs[] = is_int($url) ? ['label' => $label] : ['label' => $label, 'url' => $url];
+        }
+    } else {
+        $breadcrumbs[] = ['label' => $title_label];
+    }
+    cout(
+        getContentHeader($title_label, $breadcrumbs)
+        . '<div class="std_block">'
+        . getBackUi('index.php?r=alms/' . $controller_name . '/show', Lang::t('_BACK'))
+        . $form->openForm('metadataForm', 'index.php?r=alms/' . $controller_name . '/saveMetaData')
+        . $form->openElementSpace());
      if (isset($id_certificate)) {
          cout($form->getHidden('id_certificate', 'id_certificate', $id_certificate));
      }

@@ -1,6 +1,8 @@
-<div class="std_block app-card_shadow">
-    <h3 class="mt-3 mb-4 fw-bold primary-color">All Tickets</h3>
-    <div class="card-body border-bottom py-3 bg-white">
+<div class="box">
+    <div class="box-header">
+        <h3 class="mt-3 mb-4 fw-bold primary-color">All Tickets</h3>
+    </div>
+    <div class="box-body">
         <div class="row gx-0 gy-3 align-items-center">
             <div class="col-xl-12 col-md-12">
                 <?php
@@ -116,7 +118,7 @@
         ?>
 
         <!-- Pagination -->
-        <div class="row d-flex align-items-center">
+        <div class="px-10 row d-flex align-items-center">
             <div class="col-md-5">
                 <div class="dataTables_info">
                     Showing <?php echo $totalRecords > 0 ? ($currentPage - 1) * $limit + 1 : 0; ?> to

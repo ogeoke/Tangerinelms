@@ -6,7 +6,11 @@ YAHOO.util.Event.onDOMReady(function(e) {
     GroupManagement.init(langs);
 });
 </script>
-<?php echo getTitleArea(Lang::t('_GROUPS', 'admin_directory')); ?>
+<?php
+    echo getContentHeader(Lang::t('_GROUPS', 'admin_directory'), [
+        ['label' => Lang::t('_GROUPS', 'admin_directory'), 'url' => 'index.php?r=adm/groupmanagement/show']
+    ]);
+?>
 <div class="box p-10 std_block">
     <?php if (isset($result_message)) {
     echo $result_message;

@@ -38,12 +38,14 @@ class GamesAlms extends Model
     {
         $sortable = ['title', 'description', 'type_of', 'start_date', 'end_date'];
         $sortable = array_flip($sortable);
+        $tenant_query = getTenantQuery('%lms_games', 'c');
 
         $records = [];
         $qtxt = 'SELECT c.id_game, title, description, start_date, end_date, type_of, id_resource, COUNT(ca.id_game) as access_entity '
             . ' FROM %lms_games AS c '
             . ' LEFT JOIN %lms_games_access AS ca ON (c.id_game = ca.id_game)'
             . ' WHERE 1 '
+            . $tenant_query
             . (!empty($filter['text']) ? " AND ( title LIKE '%" . $filter['text'] . "%' OR description LIKE '%" . $filter['text'] . "%' ) " : '')
             . (!empty($filter['viewer']) ? ' AND ca.idst IN ( ' . implode(',', $filter['viewer']) . ' ) ' : '')
             . ' GROUP BY c.id_game, title, description, start_date, end_date, type_of, id_resource'
@@ -152,11 +154,12 @@ class GamesAlms extends Model
     {
         $sortable = ['title', 'description'];
         $sortable = array_flip($sortable);
-
+        $tenant_query = getTenantQuery('%lms_games');
         $results = [];
         $qtxt = 'SELECT COUNT(*) '
             . ' FROM %lms_games '
             . ' WHERE 1 '
+            . $tenant_query
             . ($filter ? " AND ( title LIKE '%" . $filter . "%' OR description LIKE '%" . $filter . "%' ) " : '');
         $re = sql_query($qtxt);
         if (!$re) {
@@ -185,8 +188,10 @@ class GamesAlms extends Model
             if (!$re) {
                 return false;
             }
+            $last_id = $this->db->insert_id();
+            updateTenantIdAfterInsert('%lms_games', $last_id, 'id_game');
 
-            return $this->db->insert_id();
+            return $last_id;
         } else {
             //update one// insert new
             $qtxt = 'UPDATE %lms_games '

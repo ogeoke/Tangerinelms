@@ -41,10 +41,12 @@ function mancustom()
 
     $mod_perm = checkPerm('mod', true);
 
-    $query = '
+    $tenantQuery = " WHERE 1 ".getTenantQuery('%lms_menucustom');
+
+    $query = "
 	SELECT idCustom, title, description
-	FROM %lms_menucustom
-	ORDER BY title';
+	FROM %lms_menucustom $tenantQuery
+	ORDER BY title";
     $re_custom = sql_query($query);
 
     $out->setWorkingZone('content');
@@ -359,16 +361,20 @@ function manmenu()
     }
     $mod_perm = checkPerm('mod', true);
 
+    $tenantQuery = getTenantQuery($GLOBALS['prefix_lms'] . "_menucustom");
+
     $query = '
 	SELECT title
 	FROM ' . $GLOBALS['prefix_lms'] . "_menucustom
-	WHERE idCustom = '" . (int) $id_custom . "'";
+	WHERE idCustom = '" . (int) $id_custom . "'" . $tenantQuery;
     list($title_custom) = sql_fetch_row(sql_query($query));
+
+    $tenantQuery2 = getTenantQuery($GLOBALS['prefix_lms'] . "_menucustom_main");
 
     $query_voice = '
 	SELECT idMain, name, image
 	FROM ' . $GLOBALS['prefix_lms'] . "_menucustom_main
-	WHERE idCustom = '" . (int) $id_custom . "'
+	WHERE idCustom = '" . (int) $id_custom . "' $tenantQuery2
 	ORDER BY sequence";
     $re_voice = sql_query($query_voice);
     $tot_voice = sql_num_rows($re_voice);
@@ -687,27 +693,33 @@ function manmodule()
     $mod_perm = checkPerm('mod', true);
 
     // Find main voice info
+    $tenantQuery = getTenantQuery($GLOBALS['prefix_lms'] . "_menucustom_main");
+
     $id_main = importVar('id_main', true, 0);
     $query_custom = '
 	SELECT idCustom, name
 	FROM ' . $GLOBALS['prefix_lms'] . "_menucustom_main
-	WHERE idMain = '" . (int) $id_main . "'";
+	WHERE idMain = '" . (int) $id_main . "'" . $tenantQuery;
     list($id_custom, $title_main) = sql_fetch_row(sql_query($query_custom));
 
     // Find menu custom info
+    $tenantQuery2 = getTenantQuery($GLOBALS['prefix_lms'] . "_menucustom");
+
     $query = '
 	SELECT title
 	FROM ' . $GLOBALS['prefix_lms'] . "_menucustom
-	WHERE idCustom = '" . (int) $id_custom . "'";
+	WHERE idCustom = '" . (int) $id_custom . "'" . $tenantQuery2;
     list($title_custom) = sql_fetch_row(sql_query($query));
 
     // Find all modules in this voice
+    $tenantQuery3 = getTenantQuery($GLOBALS['prefix_lms'] . "_menucustom_under",'menu');
+
     $query_module = "
 	SELECT module.idModule, module.default_name, menu.my_name
 	FROM %lms_menucustom_under AS menu JOIN
 		" . $GLOBALS['prefix_lms'] . "_module AS module
         ON module.idModule = menu.idModule
-	WHERE menu.idMain = '" . (int) $id_main . "'
+	WHERE menu.idMain = '" . (int) $id_main . "' $tenantQuery3
 	ORDER BY menu.sequence";
     $re_module = sql_query($query_module);
     $tot_module = sql_num_rows($re_module);

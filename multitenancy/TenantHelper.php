@@ -286,6 +286,16 @@ class TenantHelper
                 sql_query("DELETE FROM core_appsettings WHERE tenant_id = " . (int)$orgId);
             });
 
+            $clonedSystemVariablesResult = self::cloneSystemVariablesForTenant((int)$orgId);
+            if (!$clonedSystemVariablesResult['success']) {
+                throw new Exception("Error cloning system variables: " . implode("\n", $clonedSystemVariablesResult['errors']));
+            }
+
+            //rollback for cloned system variables
+            TenantRollback::addRollbackAction(function () use ($orgId) {
+                sql_query("DELETE FROM core_system_variables WHERE tenant_id = " . (int)$orgId);
+            });
+
             if (!$isApiRequest) {
                 // 9. Apply trial subscription if not an API request
                 $subscriptionService = new MultitenancyAdm();
@@ -1521,6 +1531,79 @@ class TenantHelper
         } catch (Exception $e) {
             sql_rollBack();
 
+            $result['success'] = false;
+            $result['errors'][] = $e->getMessage();
+        }
+
+        return $result;
+    }
+
+    public static function cloneSystemVariablesForTenant(int $tenantId): array
+    {
+        $result = [
+            'success' => true,
+            'cloned' => 0,
+            'errors' => []
+        ];
+
+        $tenantId = (int)$tenantId;
+
+        if ($tenantId <= 0) {
+            return [
+                'success' => false,
+                'cloned' => 0,
+                'errors' => ['Invalid tenant ID']
+            ];
+        }
+
+        try {
+            $parentMap = [];
+            $parentRows = sql_query("SELECT * FROM core_system_variables WHERE parent_id = 0 AND tenant_id IS NULL ");
+            if (!$parentRows || sql_num_rows($parentRows) <= 0) {
+                return $result;
+            }
+            while ($parent = sql_fetch_assoc($parentRows)) {
+
+                $code = sanitizeData($parent['code']);
+                $description = sanitizeData($parent['description'] ?? '');
+
+                $insertParent = sql_query("INSERT INTO core_system_variables (parent_id, code, description, tenant_id) VALUES (0, '$code', '$description',  $tenantId)");
+
+                if (!$insertParent) {
+                    $result['success'] = false;
+                    $result['errors'][] = "Failed to clone this system variable: " . $code;
+                    continue;
+                }
+
+                $newParentId = (int)sql_insert_id();
+                $parentMap[(int)$parent['id']] = $newParentId;
+
+                $result['cloned']++;
+            }
+
+            $childRows = sql_query("SELECT * FROM core_system_variables WHERE parent_id != 0 AND tenant_id IS NULL");
+
+            while ($child = sql_fetch_assoc($childRows)) {
+
+                $oldParentId = (int)$child['parent_id'];
+
+                if (!isset($parentMap[$oldParentId])) {
+                    continue;
+                }
+
+                $newParentId = (int)$parentMap[$oldParentId];
+
+                $code = sanitizeData($child['code']);
+                $description = sanitizeData($child['description'] ?? '');
+
+                sql_query("
+                    INSERT INTO core_system_variables (
+                        parent_id, code, description, tenant_id) VALUES ($newParentId, '$code', '$description', $tenantId)");
+
+                $result['cloned']++;
+            }
+
+        } catch (Exception $e) {
             $result['success'] = false;
             $result['errors'][] = $e->getMessage();
         }

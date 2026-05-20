@@ -1128,7 +1128,8 @@ class SettingAdm extends Model
 
     public function getSystemVariablesGroup()
     {
-        $sysvargroup = sql_query("SELECT * FROM core_system_variables WHERE parent_id = '0' ORDER BY id ");
+        $tenant_query = getTenantQuery("core_system_variables");
+        $sysvargroup = sql_query("SELECT * FROM core_system_variables WHERE parent_id = '0' $tenant_query ORDER BY id ");
 
         $group = [];
         foreach ($sysvargroup as $row) {
@@ -1140,7 +1141,8 @@ class SettingAdm extends Model
 
     public function printSysVariableTable($regroup)
     {
-        $query = "SELECT * FROM core_system_variables WHERE parent_id = '$regroup' ORDER BY id";
+        $tenant_query = getTenantQuery("core_system_variables");
+        $query = "SELECT * FROM core_system_variables WHERE parent_id = '$regroup' $tenant_query ORDER BY id";
         $parentElement = $this->getSystemVariable($regroup);
         $parentDesc = (!empty($parentElement)) ? $parentElement['description'] : "";
         $newButton = '<div class="col mb-3">
@@ -1197,7 +1199,8 @@ class SettingAdm extends Model
     {
         $records = [];
         $itemIdQuery = (!empty($itemid)) ? "AND (id='$itemid') " : "";
-        $query = "SELECT * FROM core_system_variables WHERE (1=1) $itemIdQuery ORDER BY id";
+        $tenant_query = getTenantQuery("core_system_variables");
+        $query = "SELECT * FROM core_system_variables WHERE (1=1) $itemIdQuery $tenant_query ORDER BY id";
         $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             $records = $this->db->fetch_assoc($res);
@@ -1223,7 +1226,7 @@ class SettingAdm extends Model
         $parent_id = $requestData['parent_id'];
         $code = $requestData['code'];
         $description = sanitizeData($requestData['description']);
-
+        $tenant_query = getTenantQuery("core_system_variables");
         try {
             if (!empty($id)) {
                 //Update query
@@ -1231,11 +1234,11 @@ class SettingAdm extends Model
                 if (!empty($code)) {
                     $query .= ",code='$code' ";
                 }
-                $query .= "WHERE id='$id'";
+                $query .= "WHERE id='$id' "  . $tenant_query;
 
                 // Check if the code has changed and already exists in another record
                 if (!empty($code)) {
-                    $codeQuery = "SELECT 1 FROM core_system_variables WHERE parent_id='$parent_id' AND id != '$id' AND code='$code' LIMIT 1";
+                    $codeQuery = "SELECT 1 FROM core_system_variables WHERE parent_id='$parent_id' AND id != '$id' AND code='$code' $tenant_query LIMIT 1";
                     $codeResp = sql_query($codeQuery);
                     if ($codeResp && $this->db->num_rows($codeResp) > 0) {
                         $response['message'] = 'Sorry, Short Code already in use by another record';
@@ -1257,7 +1260,7 @@ class SettingAdm extends Model
 
             // Check if code already exists
             if (empty($id)) {
-                $existQuery = "SELECT 1 FROM core_system_variables WHERE parent_id='$parent_id' AND code='$code' LIMIT 1";
+                $existQuery = "SELECT 1 FROM core_system_variables WHERE parent_id='$parent_id' AND code='$code' $tenant_query LIMIT 1";
                 $resp = sql_query($existQuery);
                 if ($resp && $this->db->num_rows($resp) > 0) {
                     $response['message'] = 'Sorry, Short Code already exists';
@@ -1266,6 +1269,9 @@ class SettingAdm extends Model
             }
 
             $queryResult = sql_query($query);
+            if($queryResult && empty($id)) {
+                updateTenantIdAfterInsert("core_system_variables");
+            }
 
             if ($queryResult) {
                 $response = [
@@ -1292,7 +1298,8 @@ class SettingAdm extends Model
 
     public function deleteSysVariables($id)
     {
-        $query = "DELETE FROM core_system_variables WHERE id = '" . $id . "'";
+        $tenant_query = getTenantQuery("core_system_variables");
+        $query = "DELETE FROM core_system_variables WHERE id = '" . $id . "'" . $tenant_query;
         $queryResult = sql_query($query);
         return $queryResult;
     }

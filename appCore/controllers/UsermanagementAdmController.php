@@ -2719,8 +2719,8 @@ class UsermanagementAdmController extends AdmController
                 //}
 
                 $filename = FormaLms\lib\Get::req('filename', DOTY_STRING, '');
-                if ($filename == '') {
-                    return false;
+                if ($filename == '' || !file_exists($filename)) {
+                    Util::jump_to($base_url);
                 }
                 $separator = FormaLms\lib\Get::req('import_separator', DOTY_STRING, ',');
                 $first_row_header = FormaLms\lib\Get::req('import_first_row_header', DOTY_STRING, 'false') == 'true';

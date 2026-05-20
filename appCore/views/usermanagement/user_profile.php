@@ -36,24 +36,53 @@ $tabs = '<div id="profile_dialog_tabview" class="yui-navset">'
 */
 $active_tab = FormaLms\lib\Get::req('active_tab', DOTY_STRING, 'profile_tab1');
 
-if ($active_tab != 'profile_tab1' && $active_tab != 'profile_tab2' && $active_tab != 'profile_tab3' && $active_tab != 'profile_tab4' && $active_tab != 'profile_tab5') {
+$tabs_config = [
+  'profile_tab1' => [
+    'label' => Lang::t('_PROFILE', 'profile'),
+    'content' => $body
+  ],
+  'profile_tab2' => [
+    'label' => Lang::t('_USERCOURSE_STATS_TITLE', 'profile'),
+    'content' => $profile->getUserLmsStat($id_user)
+  ],
+  'profile_tab3' => [
+    'label' => Lang::t('_USERCOMPETENCES_CAPTION', 'profile'),
+    'content' => $profile->getUserCompetencesList($id_user)
+  ],
+  'profile_tab4' => [
+    'label' => Lang::t('_FUNCTIONAL_ROLE', 'menu'),
+    'content' => $profile->getUserFunctionalRolesList($id_user)
+  ],
+  'profile_tab5' => [
+    'label' => Lang::t('_GROUPS', 'admin_directory'),
+    'content' => $profile->getUserGroupsList($id_user)
+  ],
+];
+
+if (!isset($tabs_config[$active_tab])) {
   $active_tab = 'profile_tab1';
 }
-$tabs = '<div id="tab_message">'
-  . '<ul class="nav nav-tabs">'
-  . '<li' . ($active_tab == 'profile_tab1' ? ' class="active"' : '') . '><a data-toggle="tab" href="#profile_tab1"><p>' . Lang::t('_PROFILE', 'profile') . '</p></a></li>'
-  . '<li' . ($active_tab == 'profile_tab2' ? ' class="active"' : '') . '><a data-toggle="tab" href="#profile_tab2"><p>' . Lang::t('_USERCOURSE_STATS_TITLE', 'profile') . '</p></a></li>'
-  . '<li' . ($active_tab == 'profile_tab3' ? ' class="active"' : '') . '><a data-toggle="tab" href="#profile_tab3"><p>' . Lang::t('_USERCOMPETENCES_CAPTION', 'profile') . '</p></a></li>'
-  . '<li' . ($active_tab == 'profile_tab4' ? ' class="active"' : '') . '><a data-toggle="tab" href="#profile_tab4"><p>' . Lang::t('_FUNCTIONAL_ROLE', 'menu') . '</p></a></li>'
-  . '<li' . ($active_tab == 'profile_tab5' ? ' class="active"' : '') . '><a data-toggle="tab" href="#profile_tab5"><p>' . Lang::t('_GROUPS', 'admin_directory') . '</p></a></li>'
-  . '</ul>'
-  . '<div class="tab-content">'
-  . '<div class="tab-pane' . ($active_tab == 'profile_tab1' ? ' active' : '') . '" id="profile_tab1">' . $body . '</div>'
-  . '<div class="tab-pane' . ($active_tab == 'profile_tab2' ? ' active' : '') . '" id="profile_tab2">' . $profile->getUserLmsStat($id_user) . '</div>'
-  . '<div class="tab-pane' . ($active_tab == 'profile_tab3' ? ' active' : '') . '" id="profile_tab3">' . $profile->getUserCompetencesList($id_user) . '</div>'
-  . '<div class="tab-pane' . ($active_tab == 'profile_tab4' ? ' active' : '') . '" id="profile_tab4">' . $profile->getUserFunctionalRolesList($id_user) . '</div>'
-  . '<div class="tab-pane' . ($active_tab == 'profile_tab5' ? ' active' : '') . '" id="profile_tab5">' . $profile->getUserGroupsList($id_user) . '</div>'
-  . '</div>'
+
+$tabs = '<div id="tab_message" class="tabs-wrapper">'
+  . '<ul class="nav nav-pills">';
+
+foreach ($tabs_config as $tab_id => $tab_data) {
+  $tabs .= '<li class="' . ($active_tab == $tab_id ? ' active' : '') . '">'
+    . '<a data-toggle="pill" href="#' . $tab_id . '" class="nav-link">'
+    . '<em>' . $tab_data['label'] . '</em>'
+    . '</a></li>';
+}
+
+$tabs .= '</ul>'
+  . '<div class="tab-content app-card_shadow">';
+
+foreach ($tabs_config as $tab_id => $tab_data) {
+  $tabs .= '<div class="tab-pane' . ($active_tab == $tab_id ? ' active' : '') . '" id="' . $tab_id . '">'
+    . $tab_data['content']
+    . '</div>';
+}
+
+$tabs .= '</div>'
   . '</div>';
 
 if (isset($json)) {

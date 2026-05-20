@@ -1,4 +1,6 @@
-<?php echo getTitleArea(Lang::t("_COURSE", "course")); ?>
+<?php echo getContentHeader(Lang::t("_COURSE", "course"),[
+    ['label' => Lang::t("_COURSE", "course"), 'url' => 'index.php?r=adm/course/show']
+]); ?>
 <div class="std_block">
     <?php
 //Categories tree

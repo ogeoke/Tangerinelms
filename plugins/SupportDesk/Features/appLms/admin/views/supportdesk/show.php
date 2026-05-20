@@ -1,18 +1,31 @@
-<div class="title_block">
-    <h1>Support Desk</h1>
-</div>
-<hr>
+<?php
+$breadcrumbs = [['label' => 'Support Desk', 'url' => 'index.php?r=alms/supportdesk/show']];
+if (!empty($activeTab) && $activeTab !== 'show') {
+    $tabLabels = [
+        'createticket' => 'Create New Ticket',
+        'categories' => 'Categories',
+        'settings' => 'Settings'
+    ];
+    if (isset($tabLabels[$activeTab])) {
+        $breadcrumbs[] = ['label' => $tabLabels[$activeTab]];
+    }
+} else {
+    // For the main 'show' tab, just show Support Desk in breadcrumbs (last item)
+    $breadcrumbs = [['label' => 'Support Desk']];
+}
+echo getContentHeader('Support Desk', $breadcrumbs);
+?>
 <?php
 if (empty($activeTab) || (!in_array($activeTab, ['show', 'createticket', 'categories','settings']))) {
     $activeTab = 'show';
 }
 ?>
-<div class="std_block">
+<div class="">
     <div class="row mb-5">
         <div class="col-lg-4 col-12">
             <div class="row">
                 <div class="col-6">
-                    <a class="card shadow text-center" href="javascript:void(0)">
+                    <a class="box shadow text-center" href="javascript:void(0)">
                         <div class="box-body">
                             <div class="fs-24 fw-bold text-primary"><?php echo $analytics['totalTickets']; ?></div>
                             <span>Total Tickets</span>
@@ -24,7 +37,7 @@ if (empty($activeTab) || (!in_array($activeTab, ['show', 'createticket', 'catego
                         </div>
                     </a>
 
-                    <a class="card shadow text-center" href="javascript:void(0)">
+                    <a class="box shadow text-center" href="javascript:void(0)">
                         <div class="box-body">
                             <div class="fs-24 fw-bold text-primary"><?php echo $analytics['resolvedTickets']; ?></div>
                             <span>Resolved Tickets</span>
@@ -37,7 +50,7 @@ if (empty($activeTab) || (!in_array($activeTab, ['show', 'createticket', 'catego
                     </a>
                 </div>
                 <div class="col-6">
-                    <a class="card shadow text-center" href="javascript:void(0)">
+                    <a class="box shadow text-center" href="javascript:void(0)">
                         <div class="box-body">
                             <div class="fs-24 fw-bold text-primary"><?php echo $analytics['activeTickets']; ?></div>
                             <span>Active Tickets</span>
@@ -49,7 +62,7 @@ if (empty($activeTab) || (!in_array($activeTab, ['show', 'createticket', 'catego
                         </div>
                     </a>
 
-                    <a class="card shadow text-center" href="javascript:void(0)">
+                    <a class="box shadow text-center" href="javascript:void(0)">
                         <div class="box-body">
                             <div class="fs-24 fw-bold text-primary"><?php echo $analytics['closedTickets']; ?></div>
                             <span>Closed Tickets</span>
@@ -65,13 +78,13 @@ if (empty($activeTab) || (!in_array($activeTab, ['show', 'createticket', 'catego
         </div>
 
         <div class="col-lg-4 col-12">
-            <div class="card shadow">
+            <div class="box shadow">
                 <div class="box-header with-border">
                     <h5>Ticket Statistics</h5>
                     <div class="box-tools pull-right">
-                        <ul class="card-controls">
+                        <ul class="box-controls">
                             <li>
-                                <a href="" class="link card-btn-reload" data-bs-toggle="tooltip" title=""
+                                <a href="" class="link box-btn-reload" data-bs-toggle="tooltip" title=""
                                     data-bs-original-title="Refresh"><i class="fa fa-refresh"></i></a>
                             </li>
                         </ul>
@@ -123,13 +136,13 @@ if (empty($activeTab) || (!in_array($activeTab, ['show', 'createticket', 'catego
             ];
         ?>
         <div class="col-lg-4 col-12">
-            <div class="card shadow">
+            <div class="box shadow">
                 <div class="box-header with-border">
                     <h5>Tickets by Priority</h5>
 
                     <div class="box-tools pull-right">
-                        <ul class="card-controls">
-                            <li><a href="" class="link card-btn-reload" data-bs-toggle="tooltip" title=""
+                        <ul class="box-controls">
+                            <li><a href="" class="link box-btn-reload" data-bs-toggle="tooltip" title=""
                                     data-bs-original-title="Refresh"><i class="fa fa-refresh"></i></a></li>
                         </ul>
                     </div>

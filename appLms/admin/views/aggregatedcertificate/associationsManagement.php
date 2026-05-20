@@ -11,8 +11,11 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-    cout(getTitleArea($cert_name . ':&nbsp;' . Lang::t('_CERTIFICATE_AGGREGATE_ASSOCIATION', 'certificate'))
-                . '<div class="std_block">');
+    $title = str_replace('&nbsp;', ' ', $cert_name . ': ' . Lang::t('_CERTIFICATE_AGGREGATE_ASSOCIATION', 'certificate'));
+    cout(getContentHeader($title, [
+        ['label' => Lang::t('_TITLE_META_CERTIFICATE', 'certificate'), 'url' => 'index.php?r=alms/' . $controller_name . '/show'],
+        ['label' => $title]
+    ]) . '<div class="std_block">');
 
     cout($tb->getTable()
                 . $tb->getNavBar($ini, $countAssociations)

@@ -982,3 +982,54 @@ input:checked + .slider::before {
   display:none;
 }
 
+.perm-main-category {
+    margin-top: 30px;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #eee;
+}
+
+.perm-main-category h3 {
+    color: var(--color-primary);
+    font-weight: 700;
+    margin: 0;
+    text-transform: uppercase;
+    font-size: 1.2rem;
+}
+
+.perm-section {
+    background: #fdfdfd;
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid #f0f0f0;
+    margin-bottom: 20px;
+}
+
+.perm-section-title {
+    color: #444;
+    font-weight: 600;
+    margin-bottom: 15px;
+    font-size: 1rem;
+    border-left: 4px solid var(--color-primary);
+    padding-left: 10px;
+}
+
+.perm-section .form-check {
+    margin-bottom: 10px;
+}
+
+.perm-section .form-check-label {
+    cursor: pointer;
+    font-weight: 500;
+    color: #555;
+    padding-left: 5px;
+}
+
+.perm-section .form-check-input:checked + .form-check-label {
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
+.mb-20 {
+    margin-bottom: 20px !important;
+}

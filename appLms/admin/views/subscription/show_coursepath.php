@@ -1,7 +1,8 @@
 <?php
-echo getTitleArea([
-    'index.php?modname=coursepath&amp;op=pathlist&amp;of_platform=lms' => Lang::t('_COURSEPATH', 'coursepath'),
-    Lang::t('_SUBSCRIBE', 'subscribe') . ' : ' . $path_name,
+$path_title = $path_name;
+echo getContentHeader($path_title, [
+    ['label' => Lang::t('_COURSEPATH', 'coursepath'), 'url' => 'index.php?modname=coursepath&amp;op=pathlist&amp;of_platform=lms'],
+    ['label' => Lang::t('_SUBSCRIBE', 'subscribe')],
 ]);
 ?>
 <div class="std_block">

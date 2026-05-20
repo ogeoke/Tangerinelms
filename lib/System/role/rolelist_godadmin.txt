@@ -43,6 +43,8 @@
 /framework/admin/privacypolicy/view
 /framework/admin/privacypolicy/mod
 /framework/admin/privacypolicy/del
+/framework/admin/mailconfig/view
+/framework/admin/mailtemplate/view
 /lms/admin/amanmenu/mod
 /lms/admin/amanmenu/view
 /lms/admin/catalogue/mod

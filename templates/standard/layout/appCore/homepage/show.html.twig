@@ -9,6 +9,12 @@
         {% endif %}
     </div>
     {% if not under_maintenence %}
+        {% if login_hint is defined and login_hint is not empty %}
+            <div class="p-3 mb-2 mt-3 rounded bg-light border-start border-4 border-primary shadow-sm">
+                <i class="fas fa-info-circle text-primary me-2"></i>
+                <span class="fw-medium">{{ login_hint|raw }}</span>
+            </div>
+        {% endif %}
         <h3 class="text-dark mb-2">
             Welcome Back!
             <span class="border-bottom border-3 primary-border d-block mt-1" style="width: 3.5rem;"></span>

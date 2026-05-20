@@ -15,8 +15,20 @@
    require_once _base_ . '/lib/lib.table.php';
 
     $form = new Form();
+    $title_label = is_array($page_title) ? end($page_title) : $page_title;
+    $title_label = str_replace('&nbsp;', ' ', $title_label);
+    $breadcrumbs = [];
+    if (is_array($page_title)) {
+        foreach ($page_title as $url => $label) {
+            $label = str_replace('&nbsp;', ' ', $label);
+            $breadcrumbs[] = is_int($url) ? ['label' => $label] : ['label' => $label, 'url' => $url];
+        }
+    } else {
+        $breadcrumbs[] = ['label' => $title_label];
+    }
+
     cout(
-        getTitleArea($page_title, 'certificate')
+        getContentHeader($title_label, $breadcrumbs)
         . '<div class="std_block">'
         . getBackUi('index.php?r=alms/' . $controller_name . '/' . $this->op['home'], Lang::t('_BACK'))
     );

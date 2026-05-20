@@ -926,7 +926,6 @@ class FormaUser
         if (\Tangerine2FA::require2FAIfAllowed($login, $du->getUserLevelId())) {
             $du = $du->setRequired2FA(true);
         }
-
         if(in_array($du->getUserLevelId(),[ADMIN_GROUP_GODADMIN,ADMIN_GROUP_ADMIN]) || isSpecialUser($login)){
             $currentIp = $_SERVER['REMOTE_ADDR'];
             $lastLoginIp = $du->getLastLoginIp();

@@ -1,6 +1,6 @@
-<div class="std_block app-card_shadow">
-    <div class="d-flex justify-content-between align-items-center">
-            <h3 class="mt-3 mb-4 fw-bold primary-color">Manage Categories</h3>
+<div class="box">
+    <div class="box-header">
+        <h3 class="mt-3 mb-4 fw-bold primary-color">Manage Categories</h3>
             <div class="float-end ms-auto">
                 <button type="button" class="forma-button ms-auto" data-bs-toggle="modal" data-bs-target="#categoryModal" data-catid="" data-catname="" data-sla="" data-priority="" data-title="Add New Category"><i class="fa fa-plus me-2 fs-14"></i>Create new</button>
             </div>

@@ -1,9 +1,13 @@
-<div class="std_block app-card_shadow">
-    <div class="row">
-        <div class="col-lg-7">
-            <?php echo Form::openForm('create_ticket_form', 'index.php?r=alms/supportdesk/saveticket', false, false, "multipart/form-data") ?>
-            <h3 class="mt-3 mb-4 fw-bold primary-color">New Ticket</h3>
-            <div class="form-group d-flex flex-column">
+<div class="box">
+    <div class="box-header">
+        <h3 class="mt-3 mb-4 fw-bold primary-color">New Ticket</h3>
+    </div>
+    <div class="box-body">
+        <div class="row">
+            <div class="col-lg-12">
+                <?php echo Form::openForm('create_ticket_form', 'index.php?r=alms/supportdesk/saveticket', false, false, "multipart/form-data") ?>
+                <h3 class="mt-3 mb-4 fw-bold primary-color">New Ticket</h3>
+                <div class="form-group d-flex flex-column">
                 <label for="category_id">Category <span class="text-danger fs-12">*</span></label>
                 <select class="form-select" name="category_id" id="category_id" required>
                     <option value="">Select Category</option>

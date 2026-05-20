@@ -26,7 +26,9 @@ function event_manager_view($op)
 {
     checkPerm('view_event_manager');
     //FormaEventManager::registerEventConsumer(array('UserNew','UserMod'), 'FormaUserNotifier', $GLOBALS['where_framework'].'/lib/lib.usernotifier.php');
-
+    if (isCloudInstance() && isTenantInstance() && !isSpecialUser()) {
+        Util::jump_to('index.php?r=adm/mailtemplate/show');
+    }
     require_once _base_ . '/lib/lib.table.php';
     //require_once(_i18n_.'/lib.lang.php');
     require_once _base_ . '/lib/lib.form.php';

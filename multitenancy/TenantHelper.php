@@ -277,6 +277,15 @@ class TenantHelper
                 sql_query("DELETE FROM core_mail_templates WHERE tenant_id = " . (int)$orgId);
             });
 
+            $defaultMobileAppSettingsResult = self::createDefaultMobileAppSettingsForNewTenant((int)$orgId, $company_name);
+             if (!$defaultMobileAppSettingsResult['success']) {
+                throw new Exception("Error creating default mobile app settings: " . implode("\n", $defaultMobileAppSettingsResult['errors']));
+            }
+            //rollback for default mobile app settings
+            TenantRollback::addRollbackAction(function () use ($orgId) {
+                sql_query("DELETE FROM core_appsettings WHERE tenant_id = " . (int)$orgId);
+            });
+
             if (!$isApiRequest) {
                 // 9. Apply trial subscription if not an API request
                 $subscriptionService = new MultitenancyAdm();
@@ -1457,5 +1466,65 @@ class TenantHelper
         }
 
         sql_query("DELETE FROM %adm_mail_configs WHERE tenant_id = " . (int)$tenantId);
+    }
+
+    public static function createDefaultMobileAppSettingsForNewTenant(int $tenantId, string $company_name): array
+    {
+        $result = [
+            'success' => true,
+            'errors' => []
+        ];
+
+        try {
+            if ($tenantId <= 0) {
+                throw new InvalidArgumentException("Invalid tenant ID.");
+            }
+            $company_name = addslashes(trim($company_name));
+            $currentDateFunction = isMssql() ? 'GETDATE()' : 'NOW()';
+
+            sql_start_transaction();
+
+            $sql = "
+                INSERT INTO core_appsettings (
+                    param_name,
+                    param_value,
+                    created_at,
+                    updated_at,
+                    tenant_id
+                )
+                SELECT
+                    a.param_name,
+                    CASE
+                        WHEN a.param_name = 'app_name'
+                        THEN '{$company_name}'
+                        ELSE a.param_value
+                    END AS param_value,
+                    {$currentDateFunction},
+                    {$currentDateFunction},
+                    " . (int)$tenantId . "
+                FROM core_appsettings a
+                WHERE a.tenant_id IS NULL
+                AND NOT EXISTS (
+                    SELECT 1
+                    FROM core_appsettings existing
+                    WHERE existing.tenant_id = " . (int)$tenantId . "
+                    AND existing.param_name = a.param_name
+                )
+            ";
+
+            if (!sql_query($sql)) {
+                throw new Exception("Failed to create default app settings.");
+            }
+
+            sql_commit();
+
+        } catch (Exception $e) {
+            sql_rollBack();
+
+            $result['success'] = false;
+            $result['errors'][] = $e->getMessage();
+        }
+
+        return $result;
     }
 }

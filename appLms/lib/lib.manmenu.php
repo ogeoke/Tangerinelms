@@ -78,10 +78,11 @@ function createCourseMenuFromCustom($id_custom, $id_course, $group_idst)
 
 function getAllCustom()
 {
-    $query = '
+    $tenantQuery = " WHERE 1 ".getTenantQuery($GLOBALS['prefix_lms'] . "_menucustom");
+    $query = "
 	SELECT idCustom, title
-	FROM %lms_menucustom
-	ORDER BY title';
+	FROM %lms_menucustom $tenantQuery
+	ORDER BY title";
     $re_custom = sql_query($query);
 
     $customs = [];

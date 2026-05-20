@@ -277,6 +277,25 @@ class TenantHelper
                 sql_query("DELETE FROM core_mail_templates WHERE tenant_id = " . (int)$orgId);
             });
 
+            $defaultMobileAppSettingsResult = self::createDefaultMobileAppSettingsForNewTenant((int)$orgId, $company_name);
+             if (!$defaultMobileAppSettingsResult['success']) {
+                throw new Exception("Error creating default mobile app settings: " . implode("\n", $defaultMobileAppSettingsResult['errors']));
+            }
+            //rollback for default mobile app settings
+            TenantRollback::addRollbackAction(function () use ($orgId) {
+                sql_query("DELETE FROM core_appsettings WHERE tenant_id = " . (int)$orgId);
+            });
+
+            $clonedSystemVariablesResult = self::cloneSystemVariablesForTenant((int)$orgId);
+            if (!$clonedSystemVariablesResult['success']) {
+                throw new Exception("Error cloning system variables: " . implode("\n", $clonedSystemVariablesResult['errors']));
+            }
+
+            //rollback for cloned system variables
+            TenantRollback::addRollbackAction(function () use ($orgId) {
+                sql_query("DELETE FROM core_system_variables WHERE tenant_id = " . (int)$orgId);
+            });
+
             if (!$isApiRequest) {
                 // 9. Apply trial subscription if not an API request
                 $subscriptionService = new MultitenancyAdm();
@@ -1457,5 +1476,138 @@ class TenantHelper
         }
 
         sql_query("DELETE FROM %adm_mail_configs WHERE tenant_id = " . (int)$tenantId);
+    }
+
+    public static function createDefaultMobileAppSettingsForNewTenant(int $tenantId, string $company_name): array
+    {
+        $result = [
+            'success' => true,
+            'errors' => []
+        ];
+
+        try {
+            if ($tenantId <= 0) {
+                throw new InvalidArgumentException("Invalid tenant ID.");
+            }
+            $company_name = addslashes(trim($company_name));
+            $currentDateFunction = isMssql() ? 'GETDATE()' : 'NOW()';
+
+            sql_start_transaction();
+
+            $sql = "
+                INSERT INTO core_appsettings (
+                    param_name,
+                    param_value,
+                    created_at,
+                    updated_at,
+                    tenant_id
+                )
+                SELECT
+                    a.param_name,
+                    CASE
+                        WHEN a.param_name = 'app_name'
+                        THEN '{$company_name}'
+                        ELSE a.param_value
+                    END AS param_value,
+                    {$currentDateFunction},
+                    {$currentDateFunction},
+                    " . (int)$tenantId . "
+                FROM core_appsettings a
+                WHERE a.tenant_id IS NULL
+                AND NOT EXISTS (
+                    SELECT 1
+                    FROM core_appsettings existing
+                    WHERE existing.tenant_id = " . (int)$tenantId . "
+                    AND existing.param_name = a.param_name
+                )
+            ";
+
+            if (!sql_query($sql)) {
+                throw new Exception("Failed to create default app settings.");
+            }
+
+            sql_commit();
+
+        } catch (Exception $e) {
+            sql_rollBack();
+
+            $result['success'] = false;
+            $result['errors'][] = $e->getMessage();
+        }
+
+        return $result;
+    }
+
+    public static function cloneSystemVariablesForTenant(int $tenantId): array
+    {
+        $result = [
+            'success' => true,
+            'cloned' => 0,
+            'errors' => []
+        ];
+
+        $tenantId = (int)$tenantId;
+
+        if ($tenantId <= 0) {
+            return [
+                'success' => false,
+                'cloned' => 0,
+                'errors' => ['Invalid tenant ID']
+            ];
+        }
+
+        try {
+            $parentMap = [];
+            $parentRows = sql_query("SELECT * FROM core_system_variables WHERE parent_id = 0 AND tenant_id IS NULL ");
+            if (!$parentRows || sql_num_rows($parentRows) <= 0) {
+                return $result;
+            }
+            while ($parent = sql_fetch_assoc($parentRows)) {
+
+                $code = sanitizeData($parent['code']);
+                $description = sanitizeData($parent['description'] ?? '');
+
+                $insertParent = sql_query("INSERT INTO core_system_variables (parent_id, code, description, tenant_id) VALUES (0, '$code', '$description',  $tenantId)");
+
+                if (!$insertParent) {
+                    $result['success'] = false;
+                    $result['errors'][] = "Failed to clone this system variable: " . $code;
+                    continue;
+                }
+
+                $newParentId = (int)sql_insert_id();
+                $parentMap[(int)$parent['id']] = $newParentId;
+
+                $result['cloned']++;
+            }
+
+            $childRows = sql_query("SELECT * FROM core_system_variables WHERE parent_id != 0 AND tenant_id IS NULL");
+
+            while ($child = sql_fetch_assoc($childRows)) {
+
+                $oldParentId = (int)$child['parent_id'];
+
+                if (!isset($parentMap[$oldParentId])) {
+                    continue;
+                }
+
+                $newParentId = (int)$parentMap[$oldParentId];
+
+                $code = sanitizeData($child['code']);
+                $description = sanitizeData($child['description'] ?? '');
+
+                sql_query("
+                    INSERT INTO core_system_variables (
+                        parent_id, code, description, tenant_id) VALUES ($newParentId, '$code', '$description', $tenantId)");
+
+                $result['cloned']++;
+            }
+
+        } catch (Exception $e) {
+            $result['success'] = false;
+            $result['errors'][] = $e->getMessage();
+        }
+
+        return $result;
     }
 }

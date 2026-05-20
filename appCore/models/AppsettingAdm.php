@@ -25,10 +25,10 @@ class AppsettingAdm extends Model
     }
 
     public function getSettings($param_name = null) {
+        $tenant_query = getTenantQuery("core_appsettings");
         if ($param_name !== null) {
             $param_name = $this->db->real_escape_string($param_name);
-
-            $res = sql_query("SELECT param_value FROM core_appsettings WHERE param_name = '$param_name'");
+            $res = sql_query("SELECT param_value FROM core_appsettings WHERE param_name = '$param_name' " . $tenant_query);
             if ($res && $this->db->num_rows($res) > 0) {
                 $row = $this->db->fetch_assoc($res);
                 if (isset($row['param_value'])) {
@@ -43,7 +43,7 @@ class AppsettingAdm extends Model
             return ($param_name === 'enable_banner' || $param_name === 'maintenance_mode') ? 'false' : '';
         } else {
             $settings = [];
-            $res = sql_query("SELECT param_name, param_value FROM core_appsettings");
+            $res = sql_query("SELECT param_name, param_value FROM core_appsettings WHERE 1 " . $tenant_query);
             if ($res && $this->db->num_rows($res) > 0) {
                 while ($row = $this->db->fetch_assoc($res)) {
                     if ($row['param_name'] === 'enable_banner' || $row['param_name'] === 'maintenance_mode') {
@@ -73,9 +73,9 @@ class AppsettingAdm extends Model
     public function updateSetting($param_name, $param_value) {
         $param_name = $this->db->real_escape_string($param_name);
         $param_value = $this->db->real_escape_string($param_value);
-
+        $tenant_query = getTenantQuery("core_appsettings");
         //check if the param_name exists in the database
-        $sql_check = "SELECT 1 FROM core_appsettings WHERE param_name = '$param_name'";
+        $sql_check = "SELECT 1 FROM core_appsettings WHERE param_name = '$param_name' " . $tenant_query;
         $param_exists = sql_query($sql_check);
 
         // Get the current date function based on the database driver
@@ -87,8 +87,7 @@ class AppsettingAdm extends Model
             $query = "
                 UPDATE core_appsettings
                 SET param_value = '$param_value', updated_at = $currentDate
-                WHERE param_name = '$param_name'
-            ";
+                WHERE param_name = '$param_name' " . $tenant_query;
         } else {
             // Record does not exist, perform an INSERT
             $query = "
@@ -98,7 +97,9 @@ class AppsettingAdm extends Model
         }
 
         $res = sql_query($query);
-
+        if(empty($param_exists) || ($param_exists && $this->db->num_rows($param_exists) == 0)){
+            updateTenantIdAfterInsert("core_appsettings");
+        }
         return $res ? true : false;
     }
 
@@ -130,7 +131,9 @@ class AppsettingAdm extends Model
 
         // Execute the query
         $res = sql_query($sql);
-
+        if(empty($bannerid) && $res){
+            updateTenantIdAfterInsert("core_appbanners");
+        }
         return $res ? true : false;
     }
 
@@ -140,12 +143,12 @@ class AppsettingAdm extends Model
         $siteUrl = FormaLms\lib\Get::site_url();
         $path = _files_ . '/common/banners/';
         $bannerBaseUrl = $siteUrl . _folder_files_ . '/common/banners/';
-
-        $query = "SELECT id, title, image_path, link, ". sql_format_column('status') .", created_at, updated_at FROM core_appbanners";
+        $tenant_query = getTenantQuery("core_appbanners");
+        $query = "SELECT id, title, image_path, link, ". sql_format_column('status') .", created_at, updated_at FROM core_appbanners WHERE 1 " . $tenant_query;
 
         if ($status !== null) {
             $status = $this->db->real_escape_string($status);
-            $query .= " WHERE status = '$status'";
+            $query .= " AND status = '$status'";
         }
 
         $res = sql_query($query);
@@ -176,7 +179,8 @@ class AppsettingAdm extends Model
     //Fetch banner by ID
     public function getBannerById($id) {
         $banner = [];
-        $query = "SELECT id, title, image_path, link, ". sql_format_column('status') .", created_at, updated_at FROM core_appbanners WHERE id = $id";
+        $tenant_query = getTenantQuery("core_appbanners");
+        $query = "SELECT id, title, image_path, link, ". sql_format_column('status') .", created_at, updated_at FROM core_appbanners WHERE id = $id " . $tenant_query;
         $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             $banner = $this->db->fetch_assoc($res);
@@ -192,7 +196,8 @@ class AppsettingAdm extends Model
         $path = _files_ .  '/common/banners/';
         $banner_url = strstr($oldBannerFile, '/files/');
         $banner_url = ltrim(str_replace('/files/', '', $banner_url), '/');
-        $query = "DELETE FROM core_appbanners WHERE id = $id";
+        $tenant_query = getTenantQuery("core_appbanners");
+        $query = "DELETE FROM core_appbanners WHERE id = $id " . $tenant_query;
         $res = sql_query($query);
         if($res ){
             if(fsMethod()){

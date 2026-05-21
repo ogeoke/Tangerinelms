@@ -2720,6 +2720,7 @@ class UsermanagementAdmController extends AdmController
 
                 $filename = FormaLms\lib\Get::req('filename', DOTY_STRING, '');
                 if ($filename == '' || !file_exists($filename)) {
+                    Notification::error(Lang::t('_IMPORT_FILE_NOT_FOUND', 'usermanagement', [], false, 'Import file not found or already processed.'));
                     Util::jump_to($base_url);
                 }
                 $separator = FormaLms\lib\Get::req('import_separator', DOTY_STRING, ',');

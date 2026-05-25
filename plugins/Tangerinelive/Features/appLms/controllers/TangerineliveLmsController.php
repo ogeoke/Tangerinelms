@@ -90,6 +90,7 @@ class TangerineliveLmsController extends LmsController
             'currentUserId' => $currentUserId,
             'isSuperAdmin' => $isSuperAdmin,
             'summary' => $summary,
+            'model' => $this->model,
         ]);
 
     }

@@ -760,6 +760,78 @@ class TangerineliveLms extends Model implements Accessible
         return $records;
     }
 
+    public function canAccessMeeting(int $meetingId, ?int $userId = null, bool $allowCreator = true, bool $allowSuperAdmin = true): bool
+    {
+        $meeting = $this->getMeetingById($meetingId);
+        if (empty($meeting)) {
+            return false;
+        }
+
+        $currentUser = null;
+
+        if ($userId === null) {
+            $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+            $userId = $currentUser ? (int)$currentUser->getIdST() : 0;
+            $arrst = $currentUser ? $currentUser->getArrSt() : [];
+        } else {
+            $userId = (int)$userId;
+            $user = $this->acl_man->getUser($userId, null);
+            if (empty($user) || empty($user['userid'])) {
+                return false;
+            }
+            $currentUser = new \FormaLms\lib\FormaUser($user['userid']);
+            $arrst = $currentUser->getArrSt();
+        }
+
+        if ($userId <= 0) {
+            return false;
+        }
+
+        if ($allowCreator && $userId === (int)$meeting['creator_id']) {
+            return true;
+        }
+
+        if ($allowSuperAdmin && $currentUser && $currentUser->isSuperAdmin()) {
+            return true;
+        }
+
+        $accessList = $this->getAccessList((int)$meeting['id']);
+        if (!empty($accessList)) {
+            $arrst = array_map('strval', $arrst);
+            $accessList = array_map('strval', $accessList);
+
+            return !empty(array_intersect($arrst, $accessList));
+        }
+
+        $accessMode = strtolower(trim((string)($meeting['access_mode'] ?? 'organization')));
+        switch ($accessMode) {
+            case 'course_enrollment':
+                $courseId = (int)($meeting['course_id'] ?? 0);
+                return $courseId > 0 && $this->userIsEnrolledInCourse($userId, $courseId);
+
+            case 'restricted_participants':
+                return false;
+
+            case 'organization':
+            default:
+                return true;
+        }
+    }
+
+
+    protected function userIsEnrolledInCourse(int $userId, int $courseId): bool
+    {
+        if ($userId <= 0 || $courseId <= 0) {
+            return false;
+        }
+
+        require_once _lms_ . '/lib/lib.course_managment.php';
+        $courseMan = new Man_Course();
+        $userCourses = $courseMan->getUserCourses($userId);
+
+        return is_array($userCourses) && isset($userCourses[$courseId]);
+    }
+
     public function addMeetingAccess($meetingId, $userId, $createdBy = 0, $accessType = 'user'): bool
     {
         $meetingId = (int)$meetingId;

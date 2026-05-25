@@ -80,12 +80,6 @@ class TangerineliveLms extends Model implements Accessible
         return self::PROVIDER_JITSI;
     }
 
-    /**
-     * Get the formatted provider name for a given provider key
-     *
-     * @param string $provider The provider key (e.g., 'jitsimeet', 'zoom', 'msteams')
-     * @return string The formatted provider name (e.g., 'Jitsi Meet', 'Zoom', 'Microsoft Teams')
-     */
     public function getFormattedProviderName(string $provider): string
     {
         $provider = strtolower(trim($provider));
@@ -559,7 +553,6 @@ class TangerineliveLms extends Model implements Accessible
         return \FormaLms\lib\Get::site_url() . 'appLms/index.php?r=lms/tangerinelive/join&m=' . urlencode($providerMeetingId);
     }
 
-
     protected function sqlValue($value)
     {
         if ($value === null) {
@@ -644,11 +637,6 @@ class TangerineliveLms extends Model implements Accessible
         return array_values(array_unique(array_map('intval', array_values($adminCourses['course']))));
     }
 
-    /**
-     * Get meetings list with optional filters and pagination.
-     * Filters support: q (search in title), provider, status, page, per_page
-     * Returns array with keys: items (array) and pagination (array)
-     */
     public function getMeetingsList(array $filters = [])
     {
         $q = isset($filters['q']) ? trim((string)$filters['q']) : '';
@@ -741,9 +729,6 @@ class TangerineliveLms extends Model implements Accessible
         return ['items' => $items, 'pagination' => $pagination];
     }
 
-    /**
-     * Return meeting access list (participants) as array of user data
-     */
     public function getMeetingAccessList($meetingId): array
     {
         $meetingId = (int)$meetingId;
@@ -804,13 +789,6 @@ class TangerineliveLms extends Model implements Accessible
         return (bool)sql_query($query);
     }
 
-    /**
-     * Remove multiple participants from a meeting
-     *
-     * @param int $meetingId The meeting ID
-     * @param array $participantIds Array of participant IDs to remove
-     * @return array Result array with 'success', 'message', and 'removed_count' keys
-     */
     public function removeBulkParticipants($meetingId, array $participantIds): array
     {
         $meetingId = (int)$meetingId;
@@ -873,9 +851,6 @@ class TangerineliveLms extends Model implements Accessible
         ];
     }
 
-    /**
-     * Return attendance rows for a meeting (with user labels when possible)
-     */
     public function getMeetingAttendance($meetingId): array
     {
         $meetingId = (int)$meetingId;
@@ -971,25 +946,11 @@ class TangerineliveLms extends Model implements Accessible
         return date('d M Y • g:i A', $timestamp);
     }
 
-    /**
-     * Format meeting datetime to AM/PM format with date
-     *
-     * @param string $dateTime The datetime string
-     * @param string $displayTimezone The timezone to display in
-     * @return string Formatted datetime (e.g., "25 May 2026 • 2:30 PM")
-     */
     public function formatMeetingDateTime(string $dateTime, string $displayTimezone = 'UTC'): string
     {
         return $this->formatMeetingDate($dateTime, $displayTimezone);
     }
 
-    /**
-     * Format meeting time to AM/PM format (time only)
-     *
-     * @param string $dateTime The datetime string
-     * @param string $displayTimezone The timezone to display in
-     * @return string Formatted time (e.g., "2:30 PM")
-     */
     public function formatMeetingTime(string $dateTime, string $displayTimezone = 'UTC'): string
     {
         if (empty($dateTime)) {
@@ -1012,12 +973,6 @@ class TangerineliveLms extends Model implements Accessible
         return date('g:i A', $timestamp);
     }
 
-    /**
-     * Format duration in minutes to human-readable format
-     *
-     * @param int $minutes Duration in minutes
-     * @return string Human-readable duration (e.g., "1 hour 30 minutes", "45 minutes", "2 hours")
-     */
     public function formatDurationAsHumanReadable(int $minutes): string
     {
         $minutes = (int)$minutes;
@@ -1231,7 +1186,6 @@ class TangerineliveLms extends Model implements Accessible
         return '#' . $idst;
     }
 
-
     public function accessList($meeting_id)
     {
         $meetingId = (int)$meeting_id;
@@ -1384,7 +1338,6 @@ class TangerineliveLms extends Model implements Accessible
             'meeting_link' => $meetingLink,
         ];
     }
-
 
     public function updateAccessList($meetingId, $newSelection)
     {

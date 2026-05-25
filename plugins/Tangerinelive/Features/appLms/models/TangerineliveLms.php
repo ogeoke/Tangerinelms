@@ -621,13 +621,23 @@ class TangerineliveLms extends Model implements Accessible
             ];
         }
 
-        // Delete from provider first
+        // Delete from provider first and stop if cleanup fails.
         if (!empty($meeting['provider_meeting_id'])) {
             try {
                 $provider = ProviderFactory::make((string) $meeting['provider']);
-                $provider->deleteMeeting((string) $meeting['provider_meeting_id']);
+                $providerDeleted = $provider->deleteMeeting((string) $meeting['provider_meeting_id']);
+
+                if (!$providerDeleted) {
+                    return [
+                        'success' => false,
+                        'message' => 'Unable to delete meeting from provider.',
+                    ];
+                }
             } catch (\Throwable $e) {
-                // Log but continue - provider deletion may fail, but we still want to delete from DB
+                return [
+                    'success' => false,
+                    'message' => 'Unable to delete meeting from provider.',
+                ];
             }
         }
 

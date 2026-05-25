@@ -787,6 +787,75 @@ class TangerineliveLms extends Model implements Accessible
     }
 
     /**
+     * Remove multiple participants from a meeting
+     *
+     * @param int $meetingId The meeting ID
+     * @param array $participantIds Array of participant IDs to remove
+     * @return array Result array with 'success', 'message', and 'removed_count' keys
+     */
+    public function removeBulkParticipants($meetingId, array $participantIds): array
+    {
+        $meetingId = (int)$meetingId;
+        if ($meetingId <= 0) {
+            return [
+                'success' => false,
+                'message' => 'Invalid meeting ID.',
+                'removed_count' => 0,
+            ];
+        }
+
+        if (empty($participantIds)) {
+            return [
+                'success' => false,
+                'message' => 'No participants provided.',
+                'removed_count' => 0,
+            ];
+        }
+
+        // Filter and validate participant IDs
+        $validIds = [];
+        foreach ($participantIds as $id) {
+            $id = (int)$id;
+            if ($id > 0) {
+                $validIds[] = $id;
+            }
+        }
+
+        if (empty($validIds)) {
+            return [
+                'success' => false,
+                'message' => 'No valid participant IDs provided.',
+                'removed_count' => 0,
+            ];
+        }
+
+        // Remove duplicates and maintain array values
+        $validIds = array_values(array_unique($validIds));
+
+        // Build the DELETE query
+        $idList = implode(',', $validIds);
+        $query = 'DELETE FROM %lms_tangerinelive_meeting_access WHERE meeting_id = ' . $meetingId . ' AND access_idst IN (' . $idList . ')';
+
+        $result = sql_query($query);
+        if (!$result) {
+            return [
+                'success' => false,
+                'message' => 'Failed to remove participants from the meeting.',
+                'removed_count' => 0,
+            ];
+        }
+
+        // Get the number of affected rows
+        $affectedRows = sql_affected_rows();
+
+        return [
+            'success' => true,
+            'message' => 'Participants removed successfully.',
+            'removed_count' => (int)$affectedRows,
+        ];
+    }
+
+    /**
      * Return attendance rows for a meeting (with user labels when possible)
      */
     public function getMeetingAttendance($meetingId): array

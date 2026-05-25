@@ -311,4 +311,70 @@ class TangerineliveLmsController extends LmsController
             ]);
         }
     }
+
+    /**
+     * Remove participant(s) from a meeting
+     * Supports both single and bulk deletion
+     */
+    public function removeparticipant()
+    {
+        $meetingId = isset($this->requestObj['meeting_id']) ? (int)$this->requestObj['meeting_id'] : 0;
+        $action = isset($this->requestObj['action']) ? trim((string)$this->requestObj['action']) : 'single';
+
+        if ($meetingId <= 0) {
+            Notification::error('Meeting not found.');
+            Util::jump_to('index.php?r=lms/tangerinelive/show');
+            return null;
+        }
+
+        $meeting = $this->model->getMeetingById($meetingId);
+        if (empty($meeting)) {
+            Notification::error('Meeting not found.');
+            Util::jump_to('index.php?r=lms/tangerinelive/show');
+            return null;
+        }
+
+        if ($action === 'bulk') {
+            // Bulk delete
+            $participantIds = isset($this->requestObj['participants']) && is_array($this->requestObj['participants'])
+                ? $this->requestObj['participants']
+                : [];
+
+            if (empty($participantIds)) {
+                Notification::warning('No participants selected.');
+                Util::jump_to('index.php?r=lms/tangerinelive/manage&id=' . $meetingId);
+                return null;
+            }
+
+            $result = $this->model->removeBulkParticipants($meetingId, $participantIds);
+
+            if (!empty($result['success'])) {
+                $count = isset($result['removed_count']) ? (int)$result['removed_count'] : count($participantIds);
+                Notification::success('Removed ' . $count . ' participant(s) from the meeting.');
+            } else {
+                Notification::error(isset($result['message']) ? $result['message'] : 'Unable to remove participants.');
+            }
+        } else {
+            // Single delete
+            $userId = isset($this->requestObj['user_id']) ? (int)$this->requestObj['user_id'] : 0;
+            $accessType = isset($this->requestObj['access_type']) ? trim((string)$this->requestObj['access_type']) : 'user';
+
+            if ($userId <= 0) {
+                Notification::error('Invalid participant.');
+                Util::jump_to('index.php?r=lms/tangerinelive/manage&id=' . $meetingId);
+                return null;
+            }
+
+            $result = $this->model->removeMeetingAccess($meetingId, $userId, $accessType);
+
+            if ($result) {
+                Notification::success('Participant removed from the meeting.');
+            } else {
+                Notification::error('Unable to remove participant.');
+            }
+        }
+
+        Util::jump_to('index.php?r=lms/tangerinelive/manage&id=' . $meetingId);
+        return null;
+    }
 }

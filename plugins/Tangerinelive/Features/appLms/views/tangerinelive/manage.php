@@ -44,48 +44,58 @@ echo getContentHeader(
             <!-- Participants Tab -->
             <div id="participants" class="tab-pane active">
                 <h5 class="py-5">Participants</h5>
-                <a href="index.php?r=lms/tangerinelive/addparticipants&id=<?= (int)$meeting['id'] ?>" class="forma-button">
-                    <i class="fa fa-plus"></i> Add Participant
-                </a>
+                <div class="mb-3">
+                    <a href="index.php?r=lms/tangerinelive/addparticipants&id=<?= (int)$meeting['id'] ?>" class="forma-button">
+                        <i class="fa fa-plus"></i> Add Participant
+                    </a>
+                    <button type="button" id="bulk-delete-btn" class="btn btn-danger" style="display: none;">
+                        <i class="fa fa-trash"></i> Delete Selected
+                    </button>
+                </div>
 
-                <table class="table">
-                    <thead>
-                    <tr>
-                        <th>User</th>
-                        <th>Type</th>
-                        <th>Added At</th>
-                        <th>Actions</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <?php if (!empty($participants)): ?>
-                        <?php foreach ($participants as $p): ?>
-                            <tr>
-                                <td><?= htmlspecialchars($p['label']) ?></td>
-                                <td><?= htmlspecialchars($p['access_type_label'] ?? ucfirst(str_replace('_', ' ', $p['access_type'] ?? 'user'))) ?></td>
-                                <td><?= htmlspecialchars($p['created_at']) ?></td>
-                                <td>
-                                    <?php echo Form::openForm('participant_del_form', "index.php?r=lms/tangerinelive/manage&id=".(int)$meeting['id']); ?>
-                                        <input type="hidden" name="action" value="remove_participant">
-                                        <input type="hidden" name="user_id" value="<?= (int)$p['user_id'] ?>">
-                                        <input type="hidden" name="access_type" value="<?= htmlspecialchars($p['access_type'] ?? 'user') ?>">
-                                        <button type="submit" class="btn btn-sm btn-danger">
+                <?php echo Form::openForm('participants_form', "index.php?r=lms/tangerinelive/removeparticipant"); ?>
+                    <input type="hidden" name="meeting_id" value="<?= (int)$meeting['id'] ?>">
+                    <input type="hidden" name="action" value="bulk">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th style="width: 40px;">
+                                <input type="checkbox" id="select-all-participants" title="Select all">
+                            </th>
+                            <th>User</th>
+                            <th>Type</th>
+                            <th>Added At</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <?php if (!empty($participants)): ?>
+                            <?php foreach ($participants as $p): ?>
+                                <tr>
+                                    <td>
+                                        <input type="checkbox" class="participant-checkbox" name="participants[]" value="<?= (int)$p['user_id'] ?>" data-access-type="<?= htmlspecialchars($p['access_type'] ?? 'user') ?>">
+                                    </td>
+                                    <td><?= htmlspecialchars($p['label']) ?></td>
+                                    <td><?= htmlspecialchars($p['access_type_label'] ?? ucfirst(str_replace('_', ' ', $p['access_type'] ?? 'user'))) ?></td>
+                                    <td><?= htmlspecialchars($p['created_at']) ?></td>
+                                    <td>
+                                        <button type="button" class="btn btn-sm btn-danger delete-participant-btn" data-user-id="<?= (int)$p['user_id'] ?>" data-access-type="<?= htmlspecialchars($p['access_type'] ?? 'user') ?>">
                                             <i class="fa fa-trash"></i> Remove
                                         </button>
-                                    <?php echo Form::closeForm(); ?>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <tr>
+                                <td colspan="5" class="text-center text-muted">
+                                    <i class="fa fa-users fa-5x" aria-hidden="true"></i><br>
+                                    No participants added yet.
                                 </td>
                             </tr>
-                        <?php endforeach; ?>
-                    <?php else: ?>
-                        <tr>
-                            <td colspan="4" class="text-center text-muted">
-                                <i class="fa fa-users fa-5x" aria-hidden="true"></i><br>
-                                No participants added yet.
-                            </td>
-                        </tr>
-                    <?php endif; ?>
-                    </tbody>
-                </table>
+                        <?php endif; ?>
+                        </tbody>
+                    </table>
+                <?php echo Form::closeForm(); ?>
             </div>
 
             <!-- Attendance Tab -->
@@ -129,4 +139,99 @@ echo getContentHeader(
 
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle individual delete button clicks
+    document.querySelectorAll('.delete-participant-btn').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const userId = this.getAttribute('data-user-id');
+            const accessType = this.getAttribute('data-access-type');
+            const userName = this.closest('tr').querySelector('td:nth-child(2)').textContent.trim();
+
+            // Show confirmation dialog
+            if (confirm('Are you sure you want to remove "' + userName + '" from this meeting?')) {
+                // Submit individual delete form
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = 'index.php?r=lms/tangerinelive/removeparticipant';
+
+                const authEl = document.querySelector('input[name="authentic_request"]');
+                const authToken = authEl ? authEl.value : '';
+
+                form.innerHTML = `
+                    <input type="hidden" name="meeting_id" value="<?= (int)$meeting['id'] ?>">
+                    <input type="hidden" name="action" value="single">
+                    <input type="hidden" name="user_id" value="${userId}">
+                    <input type="hidden" name="access_type" value="${accessType}">
+                    ` + (authToken ? `<input type="hidden" name="authentic_request" value="${authToken}">` : '') + `
+                `;
+                document.body.appendChild(form);
+                form.submit();
+            }
+        });
+    });
+
+    // Handle select all checkbox
+    const selectAllCheckbox = document.getElementById('select-all-participants');
+    const participantCheckboxes = document.querySelectorAll('.participant-checkbox');
+
+    if (selectAllCheckbox) {
+        selectAllCheckbox.addEventListener('change', function() {
+            participantCheckboxes.forEach(function(checkbox) {
+                checkbox.checked = selectAllCheckbox.checked;
+            });
+            updateBulkDeleteButton();
+        });
+    }
+
+    // Handle individual checkbox changes
+    participantCheckboxes.forEach(function(checkbox) {
+        checkbox.addEventListener('change', updateBulkDeleteButton);
+    });
+
+    // Update bulk delete button visibility
+    function updateBulkDeleteButton() {
+        const selectedCount = document.querySelectorAll('.participant-checkbox:checked').length;
+        const bulkDeleteBtn = document.getElementById('bulk-delete-btn');
+
+        if (selectedCount > 0) {
+            bulkDeleteBtn.style.display = 'inline-block';
+            bulkDeleteBtn.textContent = '';
+            bulkDeleteBtn.innerHTML = '<i class="fa fa-trash"></i> Delete Selected (' + selectedCount + ')';
+        } else {
+            bulkDeleteBtn.style.display = 'none';
+        }
+    }
+
+    // Handle bulk delete button click
+    const bulkDeleteBtn = document.getElementById('bulk-delete-btn');
+    if (bulkDeleteBtn) {
+        bulkDeleteBtn.addEventListener('click', function() {
+            const selectedCount = document.querySelectorAll('.participant-checkbox:checked').length;
+
+            if (confirm('Are you sure you want to remove ' + selectedCount + ' participant(s) from this meeting? This action cannot be undone.')) {
+                // Ensure authentic_request is present on the bulk form before submitting
+                const bulkForm = document.getElementById('participants_form');
+                if (bulkForm) {
+                    const existingAuth = bulkForm.querySelector('input[name="authentic_request"]');
+                    if (!existingAuth) {
+                        const authEl = document.querySelector('input[name="authentic_request"]');
+                        const authToken = authEl ? authEl.value : '';
+                        if (authToken) {
+                            const hidden = document.createElement('input');
+                            hidden.type = 'hidden';
+                            hidden.name = 'authentic_request';
+                            hidden.value = authToken;
+                            bulkForm.appendChild(hidden);
+                        }
+                    }
+                    bulkForm.submit();
+                }
+            }
+        });
+    }
+});
+</script>
 

@@ -164,7 +164,7 @@ echo getContentHeader(
                         <select class="form-select w-auto" name="status">
                             <option value="">All Status</option>
                             <?php
-                            $statusOptions = [ 'scheduled' => 'Scheduled', 'live' => 'Live', 'ended' => 'Ended', 'cancelled' => 'Cancelled' ];
+                            $statusOptions = ['scheduled' => 'Scheduled', 'live' => 'Live', 'ended' => 'Ended', 'cancelled' => 'Cancelled'];
                             foreach ($statusOptions as $sVal => $sLabel) {
                                 $sel = (isset($filters['status']) && strtolower($filters['status']) === $sVal) ? 'selected' : '';
                                 echo '<option value="' . htmlspecialchars($sVal) . '" ' . $sel . '>' . htmlspecialchars($sLabel) . '</option>';
@@ -259,7 +259,7 @@ echo getContentHeader(
 
                         <td>
                                 <span class="badge bg-<?= isset($statusClasses[$meeting['status']]) ? $statusClasses[$meeting['status']] : 'secondary' ?>">
-                                    <?= htmlspecialchars($meeting['status']) ?>
+                                    <?= ucfirst(htmlspecialchars($meeting['status'])) ?>
                                 </span>
                         </td>
 
@@ -298,7 +298,7 @@ echo getContentHeader(
                                 <?php if ($currentUserRole !== 'student'): ?>
 
                                     <a
-                                            href="index.php?r=lms/tangerinelive/manage&id=<?= (int) $meeting['id'] ?>"
+                                            href="index.php?r=lms/tangerinelive/manage&id=<?= (int)$meeting['id'] ?>"
                                             class="btn-sm forma-button"
                                     >
                                         Manage
@@ -306,21 +306,43 @@ echo getContentHeader(
 
                                 <?php endif; ?>
 
-                                <?php 
-                                    // Check if user can delete: super admin or meeting creator, and status is scheduled or cancelled
-                                    $canDelete = false;
-                                    if ($isSuperAdmin || ($currentUserId > 0 && $currentUserId === (int)$meeting['creator_id'])) {
-                                        $status = strtolower(trim((string)$meeting['status']));
-                                        if (in_array($status, ['scheduled', 'cancelled'], true)) {
-                                            $canDelete = true;
-                                        }
+                                <?php
+                                // Check if user can delete: super admin or meeting creator, and status is scheduled or cancelled
+                                $canDelete = false;
+                                if ($isSuperAdmin || ($currentUserId > 0 && $currentUserId === (int)$meeting['creator_id'])) {
+                                    $status = strtolower(trim((string)$meeting['status']));
+                                    if (in_array($status, ['scheduled', 'cancelled'], true)) {
+                                        $canDelete = true;
                                     }
+                                }
                                 ?>
+
+                                <?php
+                                // Check if user can edit: super admin or meeting creator, and status is scheduled
+                                $canEdit = false;
+                                if ($isSuperAdmin || ($currentUserId > 0 && $currentUserId === (int)$meeting['creator_id'])) {
+                                    $status = strtolower(trim((string)$meeting['status']));
+                                    if ($status === 'scheduled') {
+                                        $canEdit = true;
+                                    }
+                                }
+                                ?>
+
+                                <?php if ($canEdit): ?>
+
+                                    <a
+                                            href="index.php?r=lms/tangerinelive/edit&id=<?= (int)$meeting['id'] ?>"
+                                            class="btn-sm forma-button"
+                                    >
+                                        <i class="fa fa-pencil"></i> Edit
+                                    </a>
+
+                                <?php endif; ?>
 
                                 <?php if ($canDelete): ?>
 
                                     <a
-                                            href="index.php?r=lms/tangerinelive/delete&id=<?= (int) $meeting['id'] ?>"
+                                            href="index.php?r=lms/tangerinelive/delete&id=<?= (int)$meeting['id'] ?>"
                                             class="btn-sm forma-button btn-danger"
                                             onclick="return confirm('Are you sure you want to delete this meeting?');"
                                     >
@@ -369,9 +391,11 @@ echo getContentHeader(
                 $nextParams = array_merge($baseParams, ['r' => 'lms/tangerinelive/show', 'page' => $nextPage]);
                 ?>
 
-                <a href="index.php?<?= htmlspecialchars(http_build_query($prevParams)) ?>" class="btn btn-light border <?= $currentPage <= 1 ? 'disabled' : '' ?>">Previous</a>
+                <a href="index.php?<?= htmlspecialchars(http_build_query($prevParams)) ?>"
+                   class="btn btn-light border <?= $currentPage <= 1 ? 'disabled' : '' ?>">Previous</a>
                 <span class="text-muted">Page <?= $currentPage ?> / <?= max(1, $totalPages) ?></span>
-                <a href="index.php?<?= htmlspecialchars(http_build_query($nextParams)) ?>" class="btn btn-light border <?= $currentPage >= $totalPages ? 'disabled' : '' ?>">Next</a>
+                <a href="index.php?<?= htmlspecialchars(http_build_query($nextParams)) ?>"
+                   class="btn btn-light border <?= $currentPage >= $totalPages ? 'disabled' : '' ?>">Next</a>
             </div>
 
         </div>
@@ -388,7 +412,8 @@ echo getContentHeader(
                         <!-- Filled by JS -->
                     </div>
                     <div class="modal-footer">
-                        <a href="#" target="_blank" rel="noopener noreferrer" id="meetingModalJoin" class="btn btn-success" style="display:none;">Join</a>
+                        <a href="#" target="_blank" rel="noopener noreferrer" id="meetingModalJoin"
+                           class="btn btn-success" style="display:none;">Join</a>
                         <button type="button" class="btn btn-secondary" id="meetingModalClose2">Close</button>
                     </div>
                 </div>

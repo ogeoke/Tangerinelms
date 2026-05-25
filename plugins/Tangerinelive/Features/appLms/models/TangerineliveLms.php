@@ -122,10 +122,10 @@ class TangerineliveLms extends Model implements Accessible
     public function getStatusClasses()
     {
         return [
-            'Scheduled' => 'warning',
-            'Live' => 'success',
-            'Ended' => 'secondary',
-            'Cancelled' => 'danger',
+            'scheduled' => 'warning',
+            'live' => 'success',
+            'ended' => 'secondary',
+            'cancelled' => 'danger',
         ];
     }
 
@@ -706,7 +706,7 @@ class TangerineliveLms extends Model implements Accessible
         $providers = $this->getProvidersCatalog();
         while ($row = sql_fetch_assoc($result)) {
             $providerKey = isset($row['provider']) ? (string)$row['provider'] : '';
-            $statusLabel = isset($row['status']) ? ucfirst((string)$row['status']) : 'Scheduled';
+            $statusLabel = isset($row['status']) ? (string)$row['status'] : 'scheduled';
             $meetingType = isset($row['meeting_type']) ? ucfirst((string)$row['meeting_type']) : 'General';
             $meetingTimezone = isset($row['timezone']) ? (string)$row['timezone'] : 'UTC';
             $providerMeetingId = isset($row['provider_meeting_id']) ? (string)$row['provider_meeting_id'] : '';

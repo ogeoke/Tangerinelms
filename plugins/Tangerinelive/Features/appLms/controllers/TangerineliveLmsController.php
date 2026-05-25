@@ -128,6 +128,8 @@ class TangerineliveLmsController extends LmsController
         $formattedEndTime = $this->model->formatMeetingTime($meeting['end_time'] ?? '', $meetingTimezone);
         $formattedDuration = $this->model->formatDurationAsHumanReadable((int)($meeting['scheduled_duration_minutes'] ?? 0));
 
+        $statusClasses = $this->model->getStatusClasses();
+
         return $this->render('manage', [
             'meeting' => $meeting,
             'participants' => $participants,
@@ -136,6 +138,7 @@ class TangerineliveLmsController extends LmsController
             'formattedStartTime' => $formattedStartTime,
             'formattedEndTime' => $formattedEndTime,
             'formattedDuration' => $formattedDuration,
+            'statusClasses' => $statusClasses,
         ]);
     }
 

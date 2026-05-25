@@ -3,18 +3,39 @@ $meeting = isset($meeting) && is_array($meeting) ? $meeting : [];
 $participants = isset($participants) && is_array($participants) ? $participants : [];
 $attendance = isset($attendance) && is_array($attendance) ? $attendance : [];
 
+// Determine if edit button should be shown
+$currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+$currentUserId = $currentUser ? (int) $currentUser->getIdST() : 0;
+$isSuperAdmin = isSuperAdmin();
+$isCreator = ($currentUserId === (int) $meeting['creator_id']);
+$meetingStatus = trim((string) $meeting['status']);
+$canEditMeeting = ($isSuperAdmin || $isCreator) && strtolower($meetingStatus) === 'scheduled';
+
+// Build header buttons
+$headerButtons = [
+        [
+                'label' => 'Back to Meetings',
+                'url' => 'index.php?r=lms/tangerinelive/show',
+                'class' => 'btn-sm forma-button forma-button-v1',
+                'icon' => '<i class="fa fa-arrow-left"></i>',
+        ],
+];
+
+// Add edit button if meeting is scheduled
+if ($canEditMeeting) {
+        $headerButtons[] = [
+                'label' => 'Edit Meeting',
+                'url' => 'index.php?r=lms/tangerinelive/edit&id=' . (int)$meeting['id'],
+                'class' => 'btn-sm forma-button',
+                'icon' => '<i class="fa fa-pencil"></i>',
+        ];
+}
+
 echo getContentHeader(
         'Manage Meeting',
         [],
         'Manage participants and view attendance for this meeting.',
-        [
-                [
-                        'label' => 'Back to Meetings',
-                        'url' => 'index.php?r=lms/tangerinelive/show',
-                        'class' => 'btn-sm forma-button forma-button-v1',
-                        'icon' => '<i class="fa fa-arrow-left"></i>',
-                ],
-        ]
+        $headerButtons
 );
 ?>
 
@@ -25,7 +46,11 @@ echo getContentHeader(
         <div class="row mt-3">
             <div class="col-md-6">
                 <p><strong>Provider:</strong> <?= htmlspecialchars($formattedProvider ?? htmlspecialchars($meeting['provider'] ?? '')) ?></p>
-                <p><strong>Status:</strong> <span class="badge badge-info"><?= htmlspecialchars(ucfirst($meeting['status'] ?? 'scheduled')) ?></span></p>
+                <p><strong>Status:</strong>
+                    <span class="badge bg-<?= $statusClasses[$meetingStatus] ?>">
+                        <?= ucfirst($meetingStatus) ?>
+                    </span>
+                </p>
                 <p><strong>Meeting Type:</strong> <?= htmlspecialchars(ucfirst(str_replace('_', ' ', $meeting['meeting_type'] ?? 'general'))) ?></p>
                 <p><strong>Access Mode:</strong> <?= htmlspecialchars(ucfirst(str_replace('_', ' ', $meeting['access_mode'] ?? 'organization'))) ?></p>
             </div>

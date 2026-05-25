@@ -81,7 +81,11 @@ class AggregatedcertificateAlmsController extends AlmsController
     {
         $params = [];
 
-        checkPerm('view');
+        checkPerm('view', true);
+        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/fabric.min.js', true, true,'text/javascript','defer');
+        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/jspdf.umd.min.js', true, true,'text/javascript','defer');
+        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/views/aggregatedcertificate/aggcert-list.js', true, true, 'text/javascript', 'defer');
+
 
         $tb = new Table(FormaLms\lib\Get::sett('visuItem'), Lang::t('_META_CERTIFICATE_SUMMARY', 'certificate'), Lang::t('_META_CERTIFICATE_SUMMARY', 'certificate'));
         $tb->initNavBar('ini', 'link');
@@ -110,7 +114,7 @@ class AggregatedcertificateAlmsController extends AlmsController
             Lang::t('_DESCRIPTION'),
         ];
 
-        $userCanModify = checkPerm('mod', true);
+        $userCanModify = checkPerm('mod', true, 'aggregatedcertificate', 'lms');
 
         if ($userCanModify) {
             $cont_h[] = Lang::t('_TEMPLATE', 'certificate');
@@ -132,7 +136,7 @@ class AggregatedcertificateAlmsController extends AlmsController
             $type_h[] = 'image';
         }
 
-
+        // $out->add('<input type="hidden" id="authenticRequestInput" value="' . Util::getSignature() . '">');
         $tb->setColsStyle($type_h);
         $tb->addHead($cont_h);
 
@@ -156,10 +160,15 @@ class AggregatedcertificateAlmsController extends AlmsController
                     . Lang::t('_TEMPLATE', 'certificate') . '</a>';
             }
 
-            $cont[] = '<a href="index.php?r=alms/' . $this->controller_name . '/release_cert&amp;id_certificate=' . $aggregate_cert['id_certificate'] . '" title="' . Lang::t('_PREVIEW') . ' : ' . $title . '">
+            // $cont[] = '<a href="index.php?r=alms/' . $this->controller_name . '/release_cert&amp;id_certificate=' . $aggregate_cert['id_certificate'] . '" title="' . Lang::t('_PREVIEW') . ' : ' . $title . '">
+            //     <i class="fa fa-eye"></i>
+            // </a>';
+            $cont[] = '<a href="javascript:void(0);"
+                class="aggcert-preview-btn"
+                data-certificate-id="' . (int)$aggregate_cert['id_certificate'] . '"
+                title="' . Lang::t('_PREVIEW') . ' : ' . $title . '">
                 <i class="fa fa-eye"></i>
             </a>';
-
 
             if ($userCanModify) {
                 $cont[] = '<a href="index.php?r=alms/' . $this->controller_name . '/associationsManagement&amp;id_certificate=' . $aggregate_cert['id_certificate'] . '" title="' . Lang::t('_CERTIFICATE_AGGREGATE_ASSOCIATION', 'certificate') . ' : ' . $title . '">
@@ -211,9 +220,10 @@ class AggregatedcertificateAlmsController extends AlmsController
     /**
      * OK.
      */
-    public function metadata()
+    public function metadataOld()
     {
-        checkPerm('mod');
+        // checkPerm('mod');
+        checkPerm('mod', true, 'aggregatedcertificate', 'lms');
 
         $all_languages = \FormaLms\lib\Forma::langManager()->getAllLanguages();
         $languages = [];
@@ -247,13 +257,358 @@ class AggregatedcertificateAlmsController extends AlmsController
 
         $this->render('metadata', $params);
     }
+    function metadata($load = false){
+        checkPerm('mod', true);
 
+        require_once _base_ . '/lib/lib.form.php';
+        Util::get_css(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/certbuilder.css', true, true);
+        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/fabric.min.js', true, true,'text/javascript','defer');
+        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/jspdf.umd.min.js', true, true,'text/javascript','defer');
+        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/views/aggregatedcertificate/metacertbuilder.js', true, true);
+
+        $lang = FormaLanguage::createInstance('certificate', 'lms');
+        $form = new Form();
+        $out = &$GLOBALS['page'];
+        $out->setWorkingZone('content');
+        $id_certificate = importVar('id_certificate', true, 0);
+        $load = ($id_certificate > 0);
+        if ($load) {
+            $query_certificate = '
+            SELECT code, name, description, cert_structure, orientation, user_release
+            FROM ' . $GLOBALS['prefix_lms'] . "_certificate
+            WHERE id_certificate = '" . $id_certificate . "'";
+
+            $result = sql_query($query_certificate);
+            if($result && sql_num_rows($result) > 0) {
+                $row_certificate = sql_fetch_assoc($result);
+                $code = $row_certificate['code'];
+                $name = $row_certificate['name'];
+                $description = $row_certificate['description'];
+                $cert_structure = $row_certificate['cert_structure'];
+                $orientation = $row_certificate['orientation'];
+                $user_release = $row_certificate['user_release'];
+            }
+        } else {
+            $code = '';
+            $name = '';
+            $description = '';
+            $cert_structure = null;
+            $orientation = 'L';
+            $user_release = 1;
+        }
+        $layout = ($orientation === 'P') ? 'portrait' : 'landscape';
+
+        $horizontalaxisimage = \FormaLms\lib\Get::path_image() . 'short-axis-horizontal.svg';
+        $verticalaxisimage = \FormaLms\lib\Get::path_image() . 'short-axis-vertical.svg';
+        $noImagePreview = \FormaLms\lib\Get::path_image() . 'noImagePreview.jpg';
+
+        $formElement = $form->openForm('certificate-properties-form', 'index.php?r=alms/aggregatedcertificate/saveMetaDataNew');
+        $formCLosing = $form->closeForm();
+
+        $out->add(
+            '<div class="tangerine-certificate-header">
+                <div class="tangerine-certificate-header__back">
+                    <a href="index.php?r=alms/aggregatedcertificate/show" class="tangerine-back-link" id="backBtn" title="Back"><i class="fa  fa-arrow-left"></i> </a>
+                </div>
+                <span class="tangerine-certificate-header__title">Certificate Builder</span>
+                <div class="masterstudy-certificate-header__actions">
+                    <button class="forma-button forma-button-v1 me-1" id="preview-certificate-btn">
+                        <i class="fa fa-eye me-1"></i>Preview
+                    </button>
+                    <button class="forma-button" id="save-certificate-btn">
+                        <i class="fa fa-save me-1"></i>Save Certificate
+                    </button>
+                </div>
+            </div>
+            <div class="tangerine-certificate-builder">
+                <div class="tangerine-certificate__axis-vertical-wrapper"></div>
+                <div class="tangerine-certificate-wrapper">
+                    <div class="tangerine-certificate__axis-horizontal-wrapper"><img src="'.$horizontalaxisimage.'" class="tangerine-certificate__axis-horizontal landscape-axis"></div>   
+                    <div class="tangerine-certificate-canvas__wrapper landscape">
+                        <div class="tangerine-certificate-canvas-wrap">
+                            <img src="'.$verticalaxisimage.'" class="tangerine-certificate__axis-vertical landscape-axis">
+                            <div class="canvas-wrap landscape">
+                                <span class="tangerine-certificate__dash tangerine-certificate__dash_top"></span>
+                                <span class="tangerine-certificate__dash tangerine-certificate__dash_bottom"></span>
+                                <span class="tangerine-certificate__dash tangerine-certificate__dash_left"></span>
+                                <span class="tangerine-certificate__dash tangerine-certificate__dash_right"></span>
+                                <div class="tangerine-certificate-canvas-zone">
+                                    <canvas id="certificate-canvas"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>     
+                </div>
+                <div class="tangerine-certificate_controls__toggler" data-toggle="control-sidebar">
+                    <i class="fa fa-bars fs-5 me-2"></i>
+                    <span>
+                        Elements &amp; Backgrounds
+                    </span>
+                </div>
+                <aside class="control-sidebar tangerine-certificate-controls-sidebar">
+                    <div class="rpanel-title">
+                        <h5 class="primary-color fw-bold p-0 m-0">CONTROL PANEL</h5>
+                        <button class="pull-right btn btn-circle btn-danger" data-toggle="control-sidebar">
+                            <i class="ion ion-close text-white"></i>
+                        </button>
+                    </div>
+                    <div class="tangerine-certificate-controls__header">                
+                        <ul class="nav nav-pills certificate-sidebar-tabs">
+                            <li class="nav-item">
+                                <a href="#control-sidebar-element-tab" data-bs-toggle="tab" class="active">
+                                    Elements
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#control-sidebar-properties-tab" data-bs-toggle="tab">
+                                    Properties
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="tab-content tangerine-certificate-controls__content">
+                        <div class="tab-pane tangerine-certificate-controls__content-elements active" id="control-sidebar-element-tab">
+                            <div class="tangerine-certificate-section_title">certificate</div>
+                            <div class="tangerine-certificate-controls__item" data-tag="[text]">
+                                <span class="tangerine-certificate-controls__item-icon mdi mdi-textbox"></span> 
+                                <span class="tangerine-certificate-controls__item-title">Text</span>
+                                <button class="tangerine-certificate-controls__item-add ">Add</button>
+                            </div>
+
+                            <div class="tangerine-certificate-controls__item" data-tag="[image]">
+                                <span class="tangerine-certificate-controls__item-icon mdi mdi-image"></span> 
+                                <span class="tangerine-certificate-controls__item-title">Image</span>
+                                <button class="tangerine-certificate-controls__item-add ">Add</button>
+                            </div>
+
+                            <div class="tangerine-certificate-controls__item" data-tag="[shape]">
+                                <span class="tangerine-certificate-controls__item-icon mdi mdi-shape-plus"></span> 
+                                <span class="tangerine-certificate-controls__item-title">Shape</span>
+                                <button class="tangerine-certificate-controls__item-add ">Add</button>
+                            </div>
+
+                            <div class="tangerine-certificate-controls__item" data-tag="[cert_number]">
+                                <span class="tangerine-certificate-controls__item-icon mdi mdi-numeric"></span> 
+                                <span class="tangerine-certificate-controls__item-title">Certificate Number</span>
+                                <button class="tangerine-certificate-controls__item-add ">Add</button>
+                            </div>
+
+                            <div class="tangerine-certificate-controls__item" data-tag="[qrcode]">
+                                <span class="tangerine-certificate-controls__item-icon mdi mdi-qrcode"></span> 
+                                <span class="tangerine-certificate-controls__item-title">QR Code</span>
+                                <button class="tangerine-certificate-controls__item-add ">Add</button>
+                            </div>
+
+                            <div class="tangerine-certificate-controls__item" data-tag="[today]">
+                                <span class="tangerine-certificate-controls__item-icon mdi mdi-calendar-today"></span> 
+                                <span class="tangerine-certificate-controls__item-title">Current Date</span>
+                                <button class="tangerine-certificate-controls__item-add ">Add</button>
+                            </div>
+                            <div class="tangerine-certificate-section_title">student</div>
+                                                    <div class="tangerine-certificate-controls__item" data-tag="[display_name]">
+                                <span class="tangerine-certificate-controls__item-icon mdi mdi-account"></span> 
+                                <span class="tangerine-certificate-controls__item-title">Student Name</span>
+                                <button class="tangerine-certificate-controls__item-add ">Add</button>
+                            </div>
+
+                            <div class="tangerine-certificate-controls__item" data-tag="[username]">
+                                <span class="tangerine-certificate-controls__item-icon mdi mdi-account-edit"></span> 
+                                <span class="tangerine-certificate-controls__item-title">Username</span>
+                                <button class="tangerine-certificate-controls__item-add ">Add</button>
+                            </div>
+
+                            <div class="tangerine-certificate-controls__item" data-tag="[user_level]">
+                                <span class="tangerine-certificate-controls__item-icon mdi mdi-account-network"></span> 
+                                <span class="tangerine-certificate-controls__item-title">Level</span>
+                                <button class="tangerine-certificate-controls__item-add ">Add</button>
+                            </div>
+                            <div class="tangerine-certificate-section_title">course</div>
+                                                    <div class="tangerine-certificate-controls__item" data-tag="[course_name]">
+                                <span class="tangerine-certificate-controls__item-icon mdi mdi-format-font"></span> 
+                                <span class="tangerine-certificate-controls__item-title">Course Name</span>
+                                <button class="tangerine-certificate-controls__item-add ">Add</button>
+                            </div>
+
+                            <div class="tangerine-certificate-controls__item" data-tag="[course_code]">
+                                <span class="tangerine-certificate-controls__item-icon mdi mdi-numeric"></span>
+                                <span class="tangerine-certificate-controls__item-title">Course Code</span>
+                                <button class="tangerine-certificate-controls__item-add ">Add</button>
+                            </div>
+
+                            <div class="tangerine-certificate-controls__item" data-tag="[course_description]">
+                                <span class="tangerine-certificate-controls__item-icon mdi mdi-format-list-bulleted"></span> 
+                                <span class="tangerine-certificate-controls__item-title">Course Description</span>
+                                <button class="tangerine-certificate-controls__item-add ">Add</button>
+                            </div>
+
+                            <div class="tangerine-certificate-controls__item" data-tag="[date_begin]">
+                                <span class="tangerine-certificate-controls__item-icon mdi mdi-calendar-clock"></span> 
+                                <span class="tangerine-certificate-controls__item-title">Start Date</span>
+                                <button class="tangerine-certificate-controls__item-add ">Add</button>
+                            </div>
+
+                            <div class="tangerine-certificate-controls__item" data-tag="[date_end]">
+                                <span class="tangerine-certificate-controls__item-icon mdi mdi-calendar-check"></span> 
+                                <span class="tangerine-certificate-controls__item-title">End Date</span>
+                                <button class="tangerine-certificate-controls__item-add ">Add</button>
+                            </div>
+                            <div class="tangerine-certificate-section_title">instructor</div>
+                            <div class="tangerine-certificate-controls__item" data-tag="[teacher_list]">
+                                <span class="tangerine-certificate-controls__item-icon mdi mdi-school"></span>
+                                <span class="tangerine-certificate-controls__item-title">Teacher list</span>
+                                <button class="tangerine-certificate-controls__item-add">Add</button>
+                            </div>
+                            
+                            <div class="tangerine-certificate-controls__item" data-tag="[teacher_list_inverse]">
+                                <span class="tangerine-certificate-controls__item-icon mdi mdi-format-list-bulleted"></span>
+                                <span class="tangerine-certificate-controls__item-title">Teacher list inverse</span>
+                                <button class="tangerine-certificate-controls__item-add">Add</button>
+                            </div>
+                            <div class="tangerine-certificate-section_title">Others</div>
+                            <div class="tangerine-certificate-controls__item">
+                                <select id="other-placeholder-select" class="form-select">
+                                    <option disabled selected>Select placeholder...</option>
+                                    <option value="[medium_time]">Medium time</option>
+                                    <option value="[ed_date_begin]">Ed date begin</option>
+                                    <option value="[ed_classroom]">Ed classroom</option>
+                                    <option value="[cl_date_begin]">Cl date begin</option>
+                                    <option value="[cl_date_end]">Cl date end</option>
+                                    <option value="[cl_classroom]">Cl classroom</option>
+                                    <option value="[ed_dates_subscribed]">Ed dates subscribed</option>
+                                    <option value="[course_credits]">Course credits</option>
+                                    <option value="[date_enroll]">Enrollment date</option>
+                                    <option value="[date_first_access]">First access date</option>
+                                    <option value="[date_complete]">Completion date</option>
+                                    <option value="[date_complete_year]">Completion year</option>
+                                    <option value="[total_time]">Total time</option>
+                                    <option value="[total_time_hour]">Total time (hours)</option>
+                                    <option value="[total_time_minute]">Total time (minutes)</option>
+                                    <option value="[total_time_second]">Total time (seconds)</option>
+                                    <option value="[test_score_start]">Initial score</option>
+                                    <option value="[test_score_start_max]">Initial score max</option>
+                                    <option value="[test_score_final]">Final score</option>
+                                    <option value="[test_score_final_max]">Final final max</option>
+                                    <option value="[course_score_final]">Course score final</option>
+                                    <option value="[course_score_final_max]">Course score max</option>
+                                    <option value="[course_scorm_items]">SCORM items</option>
+                                    <option value="[meta_assoc]">Meta assoc</option>
+                                </select>
+                                <button id="other-add-btn" class="tangerine-certificate-controls__item-add">
+                                    Add
+                                </button>
+                            </div>
+                        </div>
+                        <div class="tab-pane tangerine-certificate-controls__content-backgrounds" id="control-sidebar-properties-tab">
+                            <div class="tangerine-certificate-section_title">Certificate Properties</div>
+                            '.$formElement.'
+                                <input type="hidden" id="certificate-layout" name="layout" value="'.$layout.'" />
+                                <input type="hidden" id="certificate-load" name="load" value="'.($load ? 1 : 0).'" />
+                                <input type="hidden" id="certificate-id" name="id_certificate" value="'.(int)$id_certificate.'" />
+
+                                <div class="mb-3">
+                                    <label for="certificate-code" class="form-label">Code</label>
+                                    <input type="text" class="form-control" id="certificate-code" name="code" required value="'.$code.'">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="certificate-name" class="form-label">Name</label>
+                                    <input type="text" class="form-control" id="certificate-name" name="name" required value="'.$name.'">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="certificate-user_release" class="form-label">User Release</label>
+                                    <input type="checkbox" class="form-check-input" id="certificate-user_release" name="user_release" value="1" '.($user_release ? 'checked' : '').'>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="certificate-description" class="form-label">Description</label>
+                                    <textarea class="form-control" id="certificate-description" name="description">'.$description.'</textarea>
+                                    <textarea id="certificate-structure" style="display:none;">'.$cert_structure.'</textarea>
+                                </div>
+                            '.$formCLosing.'
+                            <div class="tangerine-certificate-section_title">Background Image</div>
+                            <div class="tangerine-certificate-controls__background-image">
+                                <input type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" id="backgroundImageInput" style="display:none;">
+                                <div class="tangerine-certificate-controls__background-image-thumbnail">
+                                    <img src="'.$noImagePreview.'" 
+                                        class="tangerine-certificate-controls__background-image-preview" 
+                                        alt="Background preview">
+                                    <button type="button" class="tangerine-certificate-controls__background-image-delete">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </div>
+                                <small class="text-muted d-block mt-2">
+                                    <i class="fa fa-info-circle me-1"></i>
+                                    Use A4 ratio image (<b>Landscape</b> or <b>Portrait</b>), 
+                                    <b>300dpi</b> for best quality. Max size: <b>2MB</b>, JPG only.<br>
+                                    We recommend using images with the following sizes for optimal quality:<br>
+                                    <b>Landscape:</b> 1600 x 1050 px or higher<br>
+                                    <b>Portrait:</b> 1050 x 1600 px or higher
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+                <div class="control-sidebar-bg tangerine-certificate-controls-sidebar-bg"></div>
+            </div>'
+        );
+
+        if (!$load) {
+            $out->add('
+                <div class="modal fade modal-fill" id="layoutModal" tabindex="-1" aria-labelledby="layoutModalLabel" data-bs-backdrop="static" data-bs-keyboard="false">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header primary-bg">
+                                <h5 class="modal-title text-white" id="layoutModalLabel">Tangerine365 Certificate Builder</h5>
+                            </div>
+                            <div class="modal-body">
+                                <p>Choose the layout for the certificate:</p>
+        
+                                <div class="d-flex justify-content-around mb-1">
+                                    <label class="card p-3 w-150 d-flex flex-column align-items-center layout-selector">
+                                        <input type="radio" name="layout" class="d-none" id="layout-horizontal" value="landscape">
+                                        <i class="stmlms-cert-horizontal certificate-icon mb-2"></i>
+                                        <span>Landscape</span>
+                                    </label>
+                                    <label class="card p-3 w-150 d-flex flex-column align-items-center layout-selector">
+                                        <input type="radio" name="layout" class="d-none" id="layout-vertical" value="portrait">
+                                        <i class="stmlms-cert-vertical certificate-icon mb-2"></i>
+                                        <span>Portrait</span>
+                                    </label>
+                                </div>
+        
+                                <div id="layout-properties-form">
+                                    <div class="mb-3">
+                                        <label for="layout-code" class="form-label">Code</label>
+                                        <input type="text" class="form-control" id="layout-code" value="" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="layout-name" class="form-label">Name</label>
+                                        <input type="text" class="form-control" id="layout-name" value="" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="layout-user_release" class="form-label">User Release</label>
+                                        <input type="checkbox" class="form-check-input" id="layout-user_release" value="1" checked>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="layout-description" class="form-label">Description</label>
+                                        <textarea class="form-control" id="layout-description"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="forma-button forma-button-v1" id="cancel-button">Cancel</button>
+                                <button type="button" class="forma-button" id="confirm-button">Confirm</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>'
+            );
+        }
+    }
     /**
      *  OK.
      */
     public function saveMetaData()
     {
-        checkPerm('mod');
+        checkPerm('mod', true, 'aggregatedcertificate', 'lms');
 
         if (isset($_POST['undo'])) {
             Util::jump_to('index.php?r=alms/' . $this->controller_name . '/show');
@@ -287,13 +642,108 @@ class AggregatedcertificateAlmsController extends AlmsController
         }
     }
 
+    function saveMetaDataNew()
+    {
+         checkPerm('mod', true, 'aggregatedcertificate', 'lms');
+        try {
+            $id_certificate = importVar('id_certificate', true, 0);
+            $load = importVar('load', true, 0);
+
+            $code = FormaLms\lib\Get::pReq('code', DOTY_STRING);
+            $name = FormaLms\lib\Get::pReq('name', DOTY_MIXED);
+            $layout = FormaLms\lib\Get::pReq('layout', DOTY_STRING);
+            $user_release = FormaLms\lib\Get::pReq('user_release', DOTY_INT) ? 1 : 0;
+            $description = FormaLms\lib\Get::pReq('description', DOTY_MIXED);
+            $templateRaw = FormaLms\lib\Get::pReq('template', DOTY_MIXED);
+            $of_platform = FormaLms\lib\Get::pReq('of_platform', DOTY_STRING);
+            // Validate required fields
+            if (empty($code) || empty($name) || empty($layout)) {
+                throw new Exception('Code, Name, and Layout are required fields.');
+            }
+            logError("is it here");
+            // Check if certificate code already exists (only on create)
+            if ($id_certificate == 0 && $this->aggCertLib->metaCertificateCodeExists($code)) {
+                throw new Exception('Certificate code already exists. Please use a unique code.');
+            }
+
+            // Decode and validate the template data
+            $templateJson = urldecode($templateRaw);
+            $template_data = json_decode($templateJson, true);
+
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                throw new Exception('Invalid certificate template data: ' . json_last_error_msg());
+            }
+
+            $cert_structure = $templateJson;
+            $currentDate = date('Y-m-d H:i:s');
+            $orientation = strtolower($layout) === 'portrait' ? 'P' : 'L';
+            $base_language = 'english';
+            $meta = 1;
+            $tenant_id = getCurrentTenantId();
+            $tenantId = !empty($tenant_id) ? "'" . sanitizeData($tenant_id) . "'" : 'NULL';
+
+            // Decide between insert and update
+            $certInfo = $this->aggCertLib->getMetadata($id_certificate);
+
+            if ($load == 1 && !empty($certInfo)) {
+                // UPDATE existing certificate
+                $sql = "UPDATE %lms_certificate 
+                SET code = '" . sanitizeData($code) . "',
+                    name = '" . sanitizeData($name) . "',
+                    description = '" . sanitizeData($description) . "',
+                    cert_structure = '" . sanitizeData($cert_structure) . "',
+                    user_release = '" . (int)$user_release . "',
+                    updated_at = '" . $currentDate . "'
+                WHERE id_certificate = " . (int)$id_certificate . " AND meta = 1";
+            } else {
+                // INSERT new certificate
+                $sql = "INSERT INTO %lms_certificate (code, name, description, base_language, cert_structure, orientation, meta, user_release, created_at, updated_at, tenant_id) 
+                VALUES ('" . sanitizeData($code) . "', 
+                        '" . sanitizeData($name) . "', 
+                        '" . sanitizeData($description) . "', 
+                        '" . $base_language . "', 
+                        '" . sanitizeData($cert_structure) . "', 
+                        '" . $orientation . "', 
+                        '" . (int)$meta . "',
+                        '" . (int)$user_release . "', 
+                        '" . $currentDate . "', 
+                        '" . $currentDate . "',
+                        $tenantId)";
+            }
+
+
+            // Save to database
+            $result = sql_query($sql);
+
+            if (!$result) {
+                throw new Exception('Failed to save certificate to database.');
+            }
+
+            $metaCertificateId = $id_certificate ?: sql_insert_id();
+
+            echo json_encode([
+                'success' => true,
+                'message' => 'Certificate saved successfully!',
+                'certificate_id' => $metaCertificateId,
+                'redirect_url' => 'index.php?r=alms/aggregatedcertificate/show'
+            ]);
+
+        } catch (Exception $e) {
+            echo json_encode([
+                'success' => false,
+                'message' => $e->getMessage()
+            ]);
+        }
+
+        exit();
+    }
     /**
      *  New Certificate Layout
      * ok.
      */
     public function layout()
     {
-        checkPerm('view');
+        checkPerm('view', true);
         checkPerm('mod', true);
 
         // If the user want to edit layout, then in the page will be loaded the datas from the db
@@ -330,7 +780,7 @@ class AggregatedcertificateAlmsController extends AlmsController
      */
     public function saveLayout()
     {
-        checkPerm('mod');
+        checkPerm('mod', true, 'aggregatedcertificate', 'lms');
 
         if (isset($_POST['undo'])) {
             Util::jump_to('index.php?r=alms/' . $this->controller_name . '/show');
@@ -379,7 +829,7 @@ class AggregatedcertificateAlmsController extends AlmsController
      */
     public function associationsManagement()
     {
-        checkPerm('mod');
+        checkPerm('mod', true);
         require_once _base_ . '/lib/lib.table.php';
 
         // Creating table...
@@ -509,7 +959,7 @@ class AggregatedcertificateAlmsController extends AlmsController
 
     public function modAssocDesc()
     {
-        checkPerm('mod');
+        checkPerm('mod', true);
 
         $association = [
             'idCertificate' => $this->id_certificate,
@@ -1098,7 +1548,7 @@ class AggregatedcertificateAlmsController extends AlmsController
 
     public function delAssociations()
     {
-        checkPerm('mod');
+        checkPerm('mod', true);
         $type_assoc = FormaLms\lib\Get::req('type_assoc', DOTY_INT, -1);
         if (FormaLms\lib\Get::req('confirm', DOTY_INT, 0) === 1 && ($this->id_association !== 0)) {
             Util::jump_to($this->back_url . '&res=' . ($this->aggCertLib->deleteAssociations($this->id_association, $type_assoc) ? 'ok' : 'err'));
@@ -1116,7 +1566,7 @@ class AggregatedcertificateAlmsController extends AlmsController
      */
     public function assignmentManagement()
     {
-        checkPerm('mod');
+        checkPerm('mod', true);
         if ($this->id_certificate == 0) {
             cout(getErrorUi());
         }
@@ -1193,7 +1643,7 @@ class AggregatedcertificateAlmsController extends AlmsController
      */
     public function release_cert()
     {
-        checkPerm('view');
+        checkPerm('view', true);
 
         require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
 
@@ -1212,7 +1662,7 @@ class AggregatedcertificateAlmsController extends AlmsController
      */
     public function delReleased()
     {
-        checkPerm('mod');
+        checkPerm('mod', true);
 
         require_once _base_ . '/lib/lib.form.php';
         require_once _base_ . '/lib/lib.upload.php';
@@ -1250,7 +1700,7 @@ class AggregatedcertificateAlmsController extends AlmsController
      */
     public function delcertificate()
     {
-        checkPerm('mod');
+        checkPerm('mod', true);
 
         if (FormaLms\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
             if ($this->aggCertLib->deleteCert($this->id_certificate)) {

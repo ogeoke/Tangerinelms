@@ -20,6 +20,15 @@ class AggregatedcertificateAlms extends Model
     $this->db = \FormaLms\db\DbConn::getInstance();
     parent::__construct();
   }
+  public function getPerm()
+    {
+        return [
+            'view' => 'standard/view.png',
+            'mod' => 'standard/edit.png',
+            'assign' => 'standard/assign.png',
+            'release' => 'standard/release.png',
+        ];
+    }
 
   /**
    * Query for counting all metacertificates in platform.

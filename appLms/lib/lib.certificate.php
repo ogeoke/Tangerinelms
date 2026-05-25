@@ -1205,7 +1205,8 @@ class Certificate
 
     public function certificateCodeExists($code)
     {
-        $query = "SELECT id_certificate FROM %lms_certificate WHERE code = '" . $code . "'";
+        $tenant_query = getTenantQuery('%lms_certificate');
+        $query = "SELECT id_certificate FROM %lms_certificate WHERE code = '" . $code . "'" . $tenant_query;
         $result = sql_query($query);
         return sql_num_rows($result) > 0;
     }

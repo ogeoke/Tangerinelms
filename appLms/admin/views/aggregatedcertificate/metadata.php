@@ -26,7 +26,7 @@
         getContentHeader($title_label, $breadcrumbs)
         . '<div class="std_block">'
         . getBackUi('index.php?r=alms/' . $controller_name . '/show', Lang::t('_BACK'))
-        . $form->openForm('metadataForm', 'index.php?r=alms/' . $controller_name . '/saveMetaData')
+        . $form->openForm('metadataForm', 'index.php?r=alms/' . $controller_name . '/saveMetaDataNew')
         . $form->openElementSpace());
      if (isset($id_certificate)) {
          cout($form->getHidden('id_certificate', 'id_certificate', $id_certificate));

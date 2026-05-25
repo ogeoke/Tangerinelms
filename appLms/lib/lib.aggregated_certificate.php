@@ -83,9 +83,10 @@ class AggregatedCertificate implements Accessible
      */
     public function getAllAggregatedCerts($ini = 0, $count = false, $filter = [])
     {
+        $tenant_query = getTenantQuery($this->table_cert);
         //search query of certificates
         $query_certificate = 'SELECT id_certificate, code, name, description
-                            FROM ' . $this->table_cert . ' WHERE meta = 1';
+                            FROM ' . $this->table_cert . ' WHERE meta = 1 ' . $tenant_query;
 
         if (!empty($filter)) { // Generalize with a filter variable
             if (isset($filter['filter_text'])) {
@@ -122,6 +123,7 @@ class AggregatedCertificate implements Accessible
      */
     public function getMetadata($id_cert)
     {
+        $tenant_query = getTenantQuery($this->table_cert);
         $query = 'SELECT '
             . 'id_certificate, '
             . 'code, '
@@ -130,11 +132,19 @@ class AggregatedCertificate implements Accessible
             . 'description, '
             . 'user_release '
             . 'FROM ' . $this->table_cert
-            . ' WHERE id_certificate ' . (is_array($id_cert) ? 'IN (' . implode(', ', $id_cert) . ') ' : ' = ' . $id_cert);
+            . ' WHERE id_certificate ' . (is_array($id_cert) ? 'IN (' . implode(', ', $id_cert) . ') ' : ' = ' . $id_cert) . $tenant_query;
 
         $rs = sql_query($query);
 
         return sql_fetch_assoc($rs);
+    }
+    //check if code exist
+    public function metaCertificateCodeExists($code)
+    {
+        $tenant_query = getTenantQuery($this->table_cert);
+        $query = "SELECT id_certificate FROM $this->table_cert WHERE meta = 1 AND code = '" . $code . "'" . $tenant_query;
+        $result = sql_query($query);
+        return sql_num_rows($result) > 0;
     }
 
     /**
@@ -647,7 +657,9 @@ class AggregatedCertificate implements Accessible
         }
 
         $rs = sql_query($query);
-
+        if($rs) {
+            updateTenantIdAfterInsert($this->table_cert, null, 'id_certificate');
+        }
         return $rs;
     }
 

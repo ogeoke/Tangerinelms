@@ -3,11 +3,13 @@ $meetings = isset($meetings) && is_array($meetings) ? $meetings : [];
 $summary = isset($summary) && is_array($summary) ? $summary : [];
 $statusClasses = isset($statusClasses) && is_array($statusClasses) ? $statusClasses : [];
 $currentUserRole = isset($currentUserRole) ? $currentUserRole : 'student';
+$currentUserId = isset($currentUserId) ? (int)$currentUserId : 0;
+$isSuperAdmin = isset($isSuperAdmin) ? (bool)$isSuperAdmin : false;
 $filters = isset($filters) && is_array($filters) ? $filters : ['q' => '', 'provider' => '', 'status' => '', 'page' => 1, 'per_page' => 10];
 $pagination = isset($pagination) && is_array($pagination) ? $pagination : ['total' => count($meetings), 'per_page' => (int)$filters['per_page'], 'current_page' => (int)$filters['page'], 'total_pages' => 1];
 
 echo getContentHeader(
-        'Meetings',
+        'Video Conference',
         [],
         'Manage live classes, webinars, and virtual sessions.',
         $currentUserRole !== 'student'
@@ -300,6 +302,29 @@ echo getContentHeader(
                                             class="btn-sm forma-button"
                                     >
                                         Manage
+                                    </a>
+
+                                <?php endif; ?>
+
+                                <?php 
+                                    // Check if user can delete: super admin or meeting creator, and status is scheduled or cancelled
+                                    $canDelete = false;
+                                    if ($isSuperAdmin || ($currentUserId > 0 && $currentUserId === (int)$meeting['creator_id'])) {
+                                        $status = strtolower(trim((string)$meeting['status']));
+                                        if (in_array($status, ['scheduled', 'cancelled'], true)) {
+                                            $canDelete = true;
+                                        }
+                                    }
+                                ?>
+
+                                <?php if ($canDelete): ?>
+
+                                    <a
+                                            href="index.php?r=lms/tangerinelive/delete&id=<?= (int) $meeting['id'] ?>"
+                                            class="btn-sm forma-button btn-danger"
+                                            onclick="return confirm('Are you sure you want to delete this meeting?');"
+                                    >
+                                        <i class="fa fa-trash"></i> Delete
                                     </a>
 
                                 <?php endif; ?>

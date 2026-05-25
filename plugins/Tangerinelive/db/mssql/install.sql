@@ -30,8 +30,6 @@ BEGIN
         scheduled_duration_minutes INT NULL,
         provider_meeting_url NVARCHAR(MAX) NULL,
         meeting_password NVARCHAR(255) NULL,
-        settings_json NVARCHAR(MAX) NULL,
-        provider_payload_json NVARCHAR(MAX) NULL,
         created_at DATETIME NOT NULL DEFAULT GETDATE(),
         updated_at DATETIME NOT NULL DEFAULT GETDATE()
     )
@@ -65,6 +63,7 @@ BEGIN
            id BIGINT IDENTITY(1,1) PRIMARY KEY,
            meeting_id BIGINT NOT NULL,
            access_idst BIGINT NOT NULL,
+           access_type NVARCHAR(20) NOT NULL DEFAULT 'user' CHECK (access_type IN ('user','group','orgchart','fncrole')),
            created_by BIGINT NOT NULL,
            created_at DATETIME NOT NULL DEFAULT GETDATE()
     )
@@ -75,10 +74,12 @@ BEGIN
     CREATE INDEX idx_tangerinelive_access_idst
         ON learning_tangerinelive_meeting_access(access_idst)
 
-    CREATE UNIQUE INDEX uniq_tangerinelive_meeting_access
-        ON learning_tangerinelive_meeting_access(meeting_id,access_idst)
-END;
+    CREATE INDEX idx_tangerinelive_access_type
+        ON learning_tangerinelive_meeting_access(access_type)
 
+    CREATE UNIQUE INDEX uniq_tangerinelive_meeting_access
+        ON learning_tangerinelive_meeting_access(meeting_id,access_type,access_idst)
+END;
 
 
 -- =========================================================

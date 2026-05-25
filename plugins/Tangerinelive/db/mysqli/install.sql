@@ -22,8 +22,6 @@ CREATE TABLE IF NOT EXISTS learning_tangerinelive_meeting (
     scheduled_duration_minutes INT NULL,
     provider_meeting_url TEXT NULL,
     meeting_password VARCHAR(255) NULL,
-    settings_json JSON NULL,
-    provider_payload_json JSON NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 
@@ -39,15 +37,14 @@ CREATE TABLE IF NOT EXISTS learning_tangerinelive_meeting_access (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     meeting_id BIGINT UNSIGNED NOT NULL,
     access_idst BIGINT UNSIGNED NOT NULL,
+    access_type ENUM('user','group','orgchart','fncrole') NOT NULL,
     created_by BIGINT UNSIGNED NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     INDEX idx_meeting (meeting_id),
     INDEX idx_access_idst (access_idst),
-    UNIQUE KEY uniq_meeting_access (
-        meeting_id,
-        access_idst
-    )
+    INDEX idx_access_type (access_type),
+    UNIQUE KEY uniq_meeting_access (meeting_id,access_type,access_idst)
 );
 
 -- Creating the learning_tangerinelive_meeting_attendance table

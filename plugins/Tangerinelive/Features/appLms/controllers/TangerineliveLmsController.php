@@ -22,12 +22,14 @@ class TangerineliveLmsController extends LmsController
     protected $json;
     protected $cssPath;
     protected $jsPath;
+    public $acl_man;
 
 
     public function init()
     {
         YuiLib::load('base,tabview');
         $this->model = new TangerineliveLms();
+        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
 
         $this->requestObj = $this->request->request->all();
 
@@ -74,6 +76,10 @@ class TangerineliveLmsController extends LmsController
             $currentUserRole = 'admin';
         }
 
+        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $currentUserId = $currentUser ? (int) $currentUser->getIdST() : 0;
+        $isSuperAdmin = isSuperAdmin();
+
         return $this->render('show', [
             'providers' => $providers,
             'statusClasses' => $statusClasses,
@@ -81,6 +87,8 @@ class TangerineliveLmsController extends LmsController
             'pagination' => $pagination,
             'filters' => $filters,
             'currentUserRole' => $currentUserRole,
+            'currentUserId' => $currentUserId,
+            'isSuperAdmin' => $isSuperAdmin,
             'summary' => $summary,
         ]);
 
@@ -102,39 +110,6 @@ class TangerineliveLmsController extends LmsController
             return null;
         }
 
-        // Handle simple POST actions to add/remove participants
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $action = isset($this->requestObj['action']) ? (string)$this->requestObj['action'] : '';
-            if ($action === 'add_participant' && isset($this->requestObj['user_id'])) {
-                $userId = (int)$this->requestObj['user_id'];
-                if ($userId > 0) {
-                    $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
-                    $creatorId = $currentUser ? (int)$currentUser->getIdST() : 0;
-                    $added = $this->model->addMeetingAccess($meetingId, $userId, $creatorId);
-                    if ($added) {
-                        Notification::success('Participant added.');
-                    } else {
-                        Notification::error('Unable to add participant.');
-                    }
-                }
-            }
-
-            if ($action === 'remove_participant' && isset($this->requestObj['user_id'])) {
-                $userId = (int)$this->requestObj['user_id'];
-                if ($userId > 0) {
-                    $removed = $this->model->removeMeetingAccess($meetingId, $userId);
-                    if ($removed) {
-                        Notification::success('Participant removed.');
-                    } else {
-                        Notification::error('Unable to remove participant.');
-                    }
-                }
-            }
-
-            Util::jump_to('index.php?r=lms/tangerinelive/manage&id=' . $meetingId);
-            return null;
-        }
-
         $meeting = $this->model->getMeetingById($meetingId);
         if (empty($meeting)) {
             Notification::error('Meeting not found.');
@@ -143,6 +118,7 @@ class TangerineliveLmsController extends LmsController
         }
 
         $participants = $this->model->getMeetingAccessList($meetingId);
+        //logDebugData($participants,'Participants for meeting ' . $meetingId);
         $attendance = $this->model->getMeetingAttendance($meetingId);
 
         return $this->render('manage', [
@@ -232,4 +208,107 @@ class TangerineliveLmsController extends LmsController
         return null;
     }
 
+    public function delete()
+    {
+        $meetingId = isset($this->queryString['id']) ? (int) $this->queryString['id'] : 0;
+
+        if ($meetingId <= 0) {
+            Notification::error('Meeting not found.');
+            Util::jump_to('index.php?r=lms/tangerinelive/show');
+            return null;
+        }
+
+        $meeting = $this->model->getMeetingById($meetingId);
+        if (empty($meeting)) {
+            Notification::error('Meeting not found.');
+            Util::jump_to('index.php?r=lms/tangerinelive/show');
+            return null;
+        }
+
+        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $currentUserId = $currentUser ? (int) $currentUser->getIdST() : 0;
+        $isSuperAdmin = isSuperAdmin();
+        $isCreator = ($currentUserId === (int) $meeting['creator_id']);
+
+        // Check permissions: only super admin or meeting creator can delete
+        if (!$isSuperAdmin && !$isCreator) {
+            Notification::error('You do not have permission to delete this meeting.');
+            Util::jump_to('index.php?r=lms/tangerinelive/show');
+            return null;
+        }
+
+        // Check status: only allow deletion if scheduled or cancelled
+        $status = strtolower(trim((string) $meeting['status']));
+        if (!in_array($status, ['scheduled', 'cancelled'], true)) {
+            Notification::error('You can only delete meetings with status "Scheduled" or "Cancelled".');
+            Util::jump_to('index.php?r=lms/tangerinelive/show');
+            return null;
+        }
+
+        $result = $this->model->deleteMeeting($meetingId);
+        if (!empty($result['success'])) {
+            Notification::success(isset($result['message']) ? $result['message'] : 'Meeting deleted.');
+        } else {
+            Notification::error(isset($result['message']) ? $result['message'] : 'Unable to delete meeting.');
+        }
+
+        Util::jump_to('index.php?r=lms/tangerinelive/show');
+        return null;
+    }
+
+
+    public function addparticipants()
+    {
+        $meetingId = FormaLms\lib\Get::req('id', DOTY_INT, 0);
+
+        require_once _base_ . '/lib/lib.form.php';
+        require_once _base_ . '/lib/lib.userselector.php';
+
+        $user_selector = new UserSelector();
+
+        if (isset($_POST['cancelselector'])) {
+            Util::jump_to('index.php?r=lms/tangerinelive/manage&id=' . $meetingId);
+        }
+
+        if (isset($_POST['okselector'])) {
+            $user_selected = $user_selector->getSelection();
+
+//            $user_already_selected = $this->model->getAccessList($meetingId);
+//            $user_selected = array_diff($user_selected, $user_already_selected);
+
+            $us_util = new UserSelectorUtil();
+            $grouped_selection = $us_util->getInitialSelFromIdst($user_selected);
+
+
+            if (count($user_selected) == 0) {
+                Util::jump_to('index.php?r=lms/tangerinelive/manage&id=' . $meetingId);
+            }
+
+            if ($this->model->setAccessList($meetingId, $grouped_selection)) {
+                Notification::success('Participants added.');
+                Util::jump_to('index.php?r=lms/tangerinelive/manage&id=' . $meetingId);
+            }
+
+            Notification::error('Unable to save participant selection.');
+            Util::jump_to('index.php?r=lms/tangerinelive/manage&id=' . $meetingId);
+        }
+        else {
+            $user_selector->show_user_selector = true;
+            $user_selector->show_group_selector = true;
+            $user_selector->show_orgchart_selector = true;
+
+            $user_selector->requested_tab = PEOPLEVIEW_TAB;
+            $current_selections = $this->model->getAccessList($meetingId);
+            $user_selector->resetSelection($current_selections);
+
+            $user_selector->setUserFilter('exclude', [$this->acl_man->getAnonymousId()]);
+            $arr_idst = $this->acl_man->getGroupsIdstFromBasePath('/framework/level/admin');
+            $user_selector->setUserFilter('group', $arr_idst);
+
+            $this->render('add_participants', ['meetingId' => $meetingId,
+                'user_selector' => $user_selector,
+                'model' => $this->model,
+            ]);
+        }
+    }
 }

@@ -4,17 +4,17 @@ $participants = isset($participants) && is_array($participants) ? $participants 
 $attendance = isset($attendance) && is_array($attendance) ? $attendance : [];
 
 echo getContentHeader(
-    'Manage Meeting',
-    [],
-    'Manage participants and view attendance for this meeting.',
-    [
+        'Manage Meeting',
+        [],
+        'Manage participants and view attendance for this meeting.',
         [
-            'label' => 'Back to Meetings',
-            'url' => 'index.php?r=lms/tangerinelive/show',
-            'class' => 'btn-sm forma-button forma-button-v1',
-            'icon' => '<i class="fa fa-arrow-left"></i>',
-        ],
-    ]
+                [
+                        'label' => 'Back to Meetings',
+                        'url' => 'index.php?r=lms/tangerinelive/show',
+                        'class' => 'btn-sm forma-button forma-button-v1',
+                        'icon' => '<i class="fa fa-arrow-left"></i>',
+                ],
+        ]
 );
 ?>
 
@@ -26,64 +26,107 @@ echo getContentHeader(
 
         <hr>
 
-        <h5>Participants</h5>
+        <ul class="nav nav-pills" id="meeting-tabs">
+            <li class="active">
+                <a data-toggle="pill" href="#participants" class="nav-link" data-bs-toggle="pill">
+                    <i class="fa fa-users"></i> Meeting Participants
+                </a>
+            </li>
+            <li class="">
+                <a data-toggle="pill" href="#attendance" class="nav-link" data-bs-toggle="pill">
+                    <i class="fa fa-clipboard"></i> Meeting Attendance
+                </a>
+            </li>
 
-        <table class="table">
-            <thead>
-            <tr><th>User</th><th>Added At</th><th>Actions</th></tr>
-            </thead>
-            <tbody>
-            <?php foreach ($participants as $p): ?>
-                <tr>
-                    <td><?= htmlspecialchars($p['label']) ?></td>
-                    <td><?= htmlspecialchars($p['created_at']) ?></td>
-                    <td>
-                        <form method="post" action="index.php?r=lms/tangerinelive/manage&id=<?= (int)$meeting['id'] ?>" style="display:inline-block;">
-                            <input type="hidden" name="action" value="remove_participant">
-                            <input type="hidden" name="user_id" value="<?= (int)$p['user_id'] ?>">
-                            <button type="submit" class="btn btn-sm btn-danger">Remove</button>
-                        </form>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-            </tbody>
-        </table>
+        </ul>
 
-        <form method="post" action="index.php?r=lms/tangerinelive/manage&id=<?= (int)$meeting['id'] ?>" class="mb-4">
-            <input type="hidden" name="action" value="add_participant">
-            <div class="d-flex gap-2 align-items-center">
-                <input type="number" name="user_id" class="form-control w-auto" placeholder="User ID to add" required>
-                <button type="submit" class="forma-button">Add Participant</button>
-            </div>
-        </form>
+        <div class="tab-content">
+            <!-- Participants Tab -->
+            <div id="participants" class="tab-pane active">
+                <h5 class="py-5">Participants</h5>
+                <a href="index.php?r=lms/tangerinelive/addparticipants&id=<?= (int)$meeting['id'] ?>" class="forma-button">
+                    <i class="fa fa-plus"></i> Add Participant
+                </a>
 
-        <hr>
-
-        <h5>Attendance</h5>
-        <div class="table-responsive">
-            <table class="table table-hover">
-                <thead>
-                <tr>
-                    <th>User</th>
-                    <th>Status</th>
-                    <th>Joined At</th>
-                    <th>Left At</th>
-                    <th>Duration (min)</th>
-                </tr>
-                </thead>
-                <tbody>
-                <?php foreach ($attendance as $a): ?>
+                <table class="table">
+                    <thead>
                     <tr>
-                        <td><?= htmlspecialchars($a['user_label']) ?></td>
-                        <td><?= htmlspecialchars(ucfirst($a['attendance_status'])) ?></td>
-                        <td><?= htmlspecialchars($a['joined_at']) ?></td>
-                        <td><?= htmlspecialchars($a['left_at']) ?></td>
-                        <td><?= (int)$a['total_duration_minutes'] ?></td>
+                        <th>User</th>
+                        <th>Type</th>
+                        <th>Added At</th>
+                        <th>Actions</th>
                     </tr>
-                <?php endforeach; ?>
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                    <?php if (!empty($participants)): ?>
+                        <?php foreach ($participants as $p): ?>
+                            <tr>
+                                <td><?= htmlspecialchars($p['label']) ?></td>
+                                <td><?= htmlspecialchars($p['access_type_label'] ?? ucfirst(str_replace('_', ' ', $p['access_type'] ?? 'user'))) ?></td>
+                                <td><?= htmlspecialchars($p['created_at']) ?></td>
+                                <td>
+                                    <?php echo Form::openForm('participant_del_form', "index.php?r=lms/tangerinelive/manage&id=".(int)$meeting['id']); ?>
+                                        <input type="hidden" name="action" value="remove_participant">
+                                        <input type="hidden" name="user_id" value="<?= (int)$p['user_id'] ?>">
+                                        <input type="hidden" name="access_type" value="<?= htmlspecialchars($p['access_type'] ?? 'user') ?>">
+                                        <button type="submit" class="btn btn-sm btn-danger">
+                                            <i class="fa fa-trash"></i> Remove
+                                        </button>
+                                    <?php echo Form::closeForm(); ?>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">
+                                <i class="fa fa-users fa-5x" aria-hidden="true"></i><br>
+                                No participants added yet.
+                            </td>
+                        </tr>
+                    <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Attendance Tab -->
+            <div id="attendance" class="tab-pane">
+                <h5>Attendance</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Status</th>
+                            <th>Joined At</th>
+                            <th>Left At</th>
+                            <th>Duration (min)</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <?php if (!empty($attendance)): ?>
+                            <?php foreach ($attendance as $a): ?>
+                                <tr>
+                                    <td><?= htmlspecialchars($a['user_label']) ?></td>
+                                    <td><?= htmlspecialchars(ucfirst($a['attendance_status'])) ?></td>
+                                    <td><?= htmlspecialchars($a['joined_at']) ?></td>
+                                    <td><?= htmlspecialchars($a['left_at']) ?></td>
+                                    <td><?= (int)$a['total_duration_minutes'] ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <tr>
+                                <td colspan="5" class="text-center text-muted">
+                                    <i class="fa fa-clipboard fa-5x" aria-hidden="true"></i><br>
+                                    No attendance records available yet.
+                                </td>
+                            </tr>
+                        <?php endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
+
     </div>
 </div>
 

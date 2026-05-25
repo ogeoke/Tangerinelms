@@ -222,8 +222,7 @@ class AggregatedcertificateAlmsController extends AlmsController
      */
     public function metadataOld()
     {
-        // checkPerm('mod');
-        checkPerm('mod', true, 'aggregatedcertificate', 'lms');
+        checkPerm('mod');
 
         $all_languages = \FormaLms\lib\Forma::langManager()->getAllLanguages();
         $languages = [];
@@ -608,7 +607,7 @@ class AggregatedcertificateAlmsController extends AlmsController
      */
     public function saveMetaData()
     {
-        checkPerm('mod', true, 'aggregatedcertificate', 'lms');
+        checkPerm('mod');
 
         if (isset($_POST['undo'])) {
             Util::jump_to('index.php?r=alms/' . $this->controller_name . '/show');
@@ -655,12 +654,11 @@ class AggregatedcertificateAlmsController extends AlmsController
             $user_release = FormaLms\lib\Get::pReq('user_release', DOTY_INT) ? 1 : 0;
             $description = FormaLms\lib\Get::pReq('description', DOTY_MIXED);
             $templateRaw = FormaLms\lib\Get::pReq('template', DOTY_MIXED);
-            $of_platform = FormaLms\lib\Get::pReq('of_platform', DOTY_STRING);
             // Validate required fields
             if (empty($code) || empty($name) || empty($layout)) {
                 throw new Exception('Code, Name, and Layout are required fields.');
             }
-            logError("is it here");
+            
             // Check if certificate code already exists (only on create)
             if ($id_certificate == 0 && $this->aggCertLib->metaCertificateCodeExists($code)) {
                 throw new Exception('Certificate code already exists. Please use a unique code.');
@@ -674,52 +672,30 @@ class AggregatedcertificateAlmsController extends AlmsController
                 throw new Exception('Invalid certificate template data: ' . json_last_error_msg());
             }
 
-            $cert_structure = $templateJson;
-            $currentDate = date('Y-m-d H:i:s');
-            $orientation = strtolower($layout) === 'portrait' ? 'P' : 'L';
-            $base_language = 'english';
-            $meta = 1;
-            $tenant_id = getCurrentTenantId();
-            $tenantId = !empty($tenant_id) ? "'" . sanitizeData($tenant_id) . "'" : 'NULL';
+            
 
             // Decide between insert and update
             $certInfo = $this->aggCertLib->getMetadata($id_certificate);
+            $isUpdate   = ($load == 1 && !empty($certInfo));
+            $targetId   = $isUpdate ? $id_certificate : 0;
+            $tenant_id  = getCurrentTenantId();
 
-            if ($load == 1 && !empty($certInfo)) {
-                // UPDATE existing certificate
-                $sql = "UPDATE %lms_certificate 
-                SET code = '" . sanitizeData($code) . "',
-                    name = '" . sanitizeData($name) . "',
-                    description = '" . sanitizeData($description) . "',
-                    cert_structure = '" . sanitizeData($cert_structure) . "',
-                    user_release = '" . (int)$user_release . "',
-                    updated_at = '" . $currentDate . "'
-                WHERE id_certificate = " . (int)$id_certificate . " AND meta = 1";
-            } else {
-                // INSERT new certificate
-                $sql = "INSERT INTO %lms_certificate (code, name, description, base_language, cert_structure, orientation, meta, user_release, created_at, updated_at, tenant_id) 
-                VALUES ('" . sanitizeData($code) . "', 
-                        '" . sanitizeData($name) . "', 
-                        '" . sanitizeData($description) . "', 
-                        '" . $base_language . "', 
-                        '" . sanitizeData($cert_structure) . "', 
-                        '" . $orientation . "', 
-                        '" . (int)$meta . "',
-                        '" . (int)$user_release . "', 
-                        '" . $currentDate . "', 
-                        '" . $currentDate . "',
-                        $tenantId)";
+            $data = [
+                'code'          => $code,
+                'name'          => $name,
+                'description'   => $description,
+                'cert_structure' => $templateJson,
+                'user_release'  => $user_release,
+                'orientation'   => strtolower($layout) === 'portrait' ? 'P' : 'L',
+                'base_language' => 'english',
+                'meta'          => 1,
+                'tenant_id'     => $tenant_id,
+            ];
+
+            $metaCertificateId = $this->aggCertLib->saveMetadata($data, $targetId);
+            if ($metaCertificateId === false) {
+                throw new Exception('Failed to save meta certificate to database.');
             }
-
-
-            // Save to database
-            $result = sql_query($sql);
-
-            if (!$result) {
-                throw new Exception('Failed to save certificate to database.');
-            }
-
-            $metaCertificateId = $id_certificate ?: sql_insert_id();
 
             echo json_encode([
                 'success' => true,

@@ -138,6 +138,50 @@ class AggregatedCertificate implements Accessible
 
         return sql_fetch_assoc($rs);
     }
+
+    public function saveMetadata(array $data, int $id_certificate = 0)
+    {
+        $currentDate = date('Y-m-d H:i:s');
+
+        if ($id_certificate > 0) {
+            // UPDATE
+            $sql = "UPDATE %lms_certificate
+                    SET code          = '" . sanitizeData($data['code']) . "',
+                        name          = '" . sanitizeData($data['name']) . "',
+                        description   = '" . sanitizeData($data['description']) . "',
+                        cert_structure= '" . sanitizeData($data['cert_structure']) . "',
+                        user_release  = '" . (int)$data['user_release'] . "',
+                        updated_at    = '" . $currentDate . "'
+                    WHERE id_certificate = " . (int)$id_certificate . "
+                    AND meta = 1";
+
+            $result = sql_query($sql);
+            return $result ? $id_certificate : false;
+
+        } else {
+            // INSERT
+            $tenantId = !empty($data['tenant_id']) ? "'" . sanitizeData($data['tenant_id']) . "'" : 'NULL';
+
+            $sql = "INSERT INTO %lms_certificate
+                        (code, name, description, base_language, cert_structure,
+                        orientation, meta, user_release, created_at, updated_at, tenant_id)
+                    VALUES
+                        ('" . sanitizeData($data['code']) . "',
+                        '" . sanitizeData($data['name']) . "',
+                        '" . sanitizeData($data['description']) . "',
+                        '" . sanitizeData($data['base_language']) . "',
+                        '" . sanitizeData($data['cert_structure']) . "',
+                        '" . sanitizeData($data['orientation']) . "',
+                        '" . (int)$data['meta'] . "',
+                        '" . (int)$data['user_release'] . "',
+                        '" . $currentDate . "',
+                        '" . $currentDate . "',
+                        $tenantId)";
+
+            $result = sql_query($sql);
+            return $result ? sql_insert_id() : false;
+        }
+    }
     //check if code exist
     public function metaCertificateCodeExists($code)
     {

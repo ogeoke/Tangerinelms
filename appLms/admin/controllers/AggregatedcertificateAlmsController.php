@@ -84,8 +84,7 @@ class AggregatedcertificateAlmsController extends AlmsController
         checkPerm('view', true);
         Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/fabric.min.js', true, true,'text/javascript','defer');
         Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/jspdf.umd.min.js', true, true,'text/javascript','defer');
-        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/views/aggregatedcertificate/aggcert-list.js', true, true, 'text/javascript', 'defer');
-
+        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/certificate-list.js', true, true, 'text/javascript', 'defer');
 
         $tb = new Table(FormaLms\lib\Get::sett('visuItem'), Lang::t('_META_CERTIFICATE_SUMMARY', 'certificate'), Lang::t('_META_CERTIFICATE_SUMMARY', 'certificate'));
         $tb->initNavBar('ini', 'link');
@@ -164,8 +163,9 @@ class AggregatedcertificateAlmsController extends AlmsController
             //     <i class="fa fa-eye"></i>
             // </a>';
             $cont[] = '<a href="javascript:void(0);"
-                class="aggcert-preview-btn"
+                class="certificate-preview-btn"
                 data-certificate-id="' . (int)$aggregate_cert['id_certificate'] . '"
+                data-meta="1"
                 title="' . Lang::t('_PREVIEW') . ' : ' . $title . '">
                 <i class="fa fa-eye"></i>
             </a>';

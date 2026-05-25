@@ -213,6 +213,7 @@ echo getContentHeader(
                     <?php endif; ?>
 
                     <th>Start Time</th>
+                    <th>Duration</th>
                     <th>Status</th>
 
                     <?php if ($currentUserRole !== 'student'): ?>
@@ -229,7 +230,6 @@ echo getContentHeader(
                 <tbody>
 
                 <?php foreach ($meetings as $meeting): ?>
-
                     <tr>
 
                         <td>
@@ -255,6 +255,10 @@ echo getContentHeader(
 
                         <td class="text-nowrap">
                             <?= htmlspecialchars($meeting['start']) ?>
+                        </td>
+
+                        <td class="text-nowrap">
+                            <?= isset($meeting['duration']) ? htmlspecialchars($meeting['duration']) : '-' ?>
                         </td>
 
                         <td>

@@ -239,6 +239,8 @@ class TangerineliveLms extends Model implements Accessible
 
     protected function formatMeetingRow(array $row)
     {
+        $row = $this->syncMeetingStatusOnLoad($row);
+
         return [
             'id' => (int)$row['id'],
             'creator_id' => isset($row['creator_id']) ? (int)$row['creator_id'] : 0,
@@ -256,10 +258,74 @@ class TangerineliveLms extends Model implements Accessible
             'end_time' => isset($row['end_time']) ? (string)$row['end_time'] : '',
             'provider_meeting_url' => isset($row['provider_meeting_url']) ? (string)$row['provider_meeting_url'] : '',
             'meeting_password' => isset($row['meeting_password']) ? (string)$row['meeting_password'] : '',
-            'settings_json' => isset($row['settings_json']) ? (string)$row['settings_json'] : '',
-            'provider_payload_json' => isset($row['provider_payload_json']) ? (string)$row['provider_payload_json'] : '',
             'scheduled_duration_minutes' => isset($row['scheduled_duration_minutes']) ? (int)$row['scheduled_duration_minutes'] : 0,
         ];
+    }
+
+    protected function syncMeetingStatusOnLoad(array $row): array
+    {
+        $meetingId = isset($row['id']) ? (int) $row['id'] : 0;
+        if ($meetingId <= 0) {
+            return $row;
+        }
+
+        $currentStatus = strtolower(trim((string) ($row['status'] ?? 'scheduled')));
+        if ($currentStatus === 'cancelled') {
+            return $row;
+        }
+
+        $startTimeRaw = trim((string) ($row['start_time'] ?? ''));
+        if ($startTimeRaw === '') {
+            return $row;
+        }
+
+        try {
+            $utc = new \DateTimeZone('UTC');
+            $now = new \DateTime('now', $utc);
+            $meetingStart = new \DateTime($startTimeRaw, $utc);
+
+            $meetingEnd = null;
+            $endTimeRaw = trim((string) ($row['end_time'] ?? ''));
+            if ($endTimeRaw !== '') {
+                $meetingEnd = new \DateTime($endTimeRaw, $utc);
+            } else {
+                $duration = isset($row['scheduled_duration_minutes']) ? (int) $row['scheduled_duration_minutes'] : 0;
+                if ($duration > 0) {
+                    $meetingEnd = (clone $meetingStart)->modify('+' . $duration . ' minutes');
+                }
+            }
+
+            if ($now < $meetingStart) {
+                $newStatus = 'scheduled';
+            } elseif ($meetingEnd instanceof \DateTime && $now >= $meetingEnd) {
+                $newStatus = 'ended';
+            } else {
+                $newStatus = 'live';
+            }
+        } catch (\Throwable $e) {
+            return $row;
+        }
+
+        if ($newStatus !== $currentStatus) {
+            if ($this->updateMeetingStatus($meetingId, $newStatus)) {
+                $row['status'] = $newStatus;
+            }
+        }
+
+        return $row;
+    }
+
+    protected function updateMeetingStatus(int $meetingId, string $status): bool
+    {
+        $meetingId = (int) $meetingId;
+        $status = strtolower(trim($status));
+
+        if ($meetingId <= 0 || $status === '') {
+            return false;
+        }
+
+        $query = 'UPDATE %lms_tangerinelive_meeting SET status = ' . $this->sqlValue($status) . ' WHERE id = ' . $meetingId;
+        return (bool) sql_query($query);
     }
 
     public function saveMeeting(array $data): array
@@ -324,8 +390,6 @@ class TangerineliveLms extends Model implements Accessible
             'scheduled_duration_minutes' => $normalized['scheduled_duration_minutes'] > 0 ? $normalized['scheduled_duration_minutes'] : null,
             'provider_meeting_url' => $providerResponse['join_url'] !== '' ? $providerResponse['join_url'] : null,
             'meeting_password' => $providerResponse['password'] !== '' ? $providerResponse['password'] : null,
-            'settings_json' => json_encode($normalized, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-            'provider_payload_json' => json_encode($providerResponse['payload'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
         ];
 
         if ($existingMeeting) {
@@ -483,7 +547,7 @@ class TangerineliveLms extends Model implements Accessible
     protected function insertMeetingRow(array $record)
     {
         $query = 'INSERT INTO %lms_tangerinelive_meeting ('
-            . 'provider, provider_meeting_id, provider_uuid, course_id, creator_id, title, description, meeting_type, access_mode, status, timezone, start_time, end_time, scheduled_duration_minutes, provider_meeting_url, meeting_password, settings_json, provider_payload_json'
+            . 'provider, provider_meeting_id, provider_uuid, course_id, creator_id, title, description, meeting_type, access_mode, status, timezone, start_time, end_time, scheduled_duration_minutes, provider_meeting_url, meeting_password'
             . ') VALUES ('
             . $this->sqlValue($record['provider']) . ', '
             . $this->sqlValue($record['provider_meeting_id']) . ', '
@@ -500,9 +564,7 @@ class TangerineliveLms extends Model implements Accessible
             . $this->sqlValue($record['end_time']) . ', '
             . $this->sqlValue($record['scheduled_duration_minutes']) . ', '
             . $this->sqlValue($record['provider_meeting_url']) . ', '
-            . $this->sqlValue($record['meeting_password']) . ', '
-            . $this->sqlValue($record['settings_json']) . ', '
-            . $this->sqlValue($record['provider_payload_json'])
+            . $this->sqlValue($record['meeting_password'])
             . ')';
 
         $result = sql_query($query);
@@ -535,12 +597,63 @@ class TangerineliveLms extends Model implements Accessible
             . 'end_time = ' . $this->sqlValue($record['end_time']) . ', '
             . 'scheduled_duration_minutes = ' . $this->sqlValue($record['scheduled_duration_minutes']) . ', '
             . 'provider_meeting_url = ' . $this->sqlValue($record['provider_meeting_url']) . ', '
-            . 'meeting_password = ' . $this->sqlValue($record['meeting_password']) . ', '
-            . 'settings_json = ' . $this->sqlValue($record['settings_json']) . ', '
-            . 'provider_payload_json = ' . $this->sqlValue($record['provider_payload_json'])
+            . 'meeting_password = ' . $this->sqlValue($record['meeting_password'])
             . ' WHERE id = ' . $meetingId;
 
         return (bool)sql_query($query);
+    }
+
+    public function deleteMeeting(int $meetingId): array
+    {
+        $meetingId = (int) $meetingId;
+        if ($meetingId <= 0) {
+            return [
+                'success' => false,
+                'message' => 'Invalid meeting ID.',
+            ];
+        }
+
+        $meeting = $this->getMeetingById($meetingId);
+        if (empty($meeting)) {
+            return [
+                'success' => false,
+                'message' => 'Meeting not found.',
+            ];
+        }
+
+        // Delete from provider first
+        if (!empty($meeting['provider_meeting_id'])) {
+            try {
+                $provider = ProviderFactory::make((string) $meeting['provider']);
+                $provider->deleteMeeting((string) $meeting['provider_meeting_id']);
+            } catch (\Throwable $e) {
+                // Log but continue - provider deletion may fail, but we still want to delete from DB
+            }
+        }
+
+        // Delete meeting attendance records
+        $attendanceQuery = 'DELETE FROM %lms_tangerinelive_meeting_attendance WHERE meeting_id = ' . $meetingId;
+        sql_query($attendanceQuery);
+
+        // Delete meeting access records
+        $accessQuery = 'DELETE FROM %lms_tangerinelive_meeting_access WHERE meeting_id = ' . $meetingId;
+        sql_query($accessQuery);
+
+        // Delete meeting record
+        $meetingQuery = 'DELETE FROM %lms_tangerinelive_meeting WHERE id = ' . $meetingId;
+        $result = (bool) sql_query($meetingQuery);
+
+        if (!$result) {
+            return [
+                'success' => false,
+                'message' => 'Unable to delete meeting from database.',
+            ];
+        }
+
+        return [
+            'success' => true,
+            'message' => 'Meeting deleted successfully.',
+        ];
     }
 
     public function generateMeetingJoinUrl(string $providerMeetingId): string
@@ -641,6 +754,7 @@ class TangerineliveLms extends Model implements Accessible
     {
         $q = isset($filters['q']) ? trim((string)$filters['q']) : '';
         $provider = isset($filters['provider']) ? trim((string)$filters['provider']) : '';
+        $courseIdFilter = isset($filters['course_id']) ? (int)$filters['course_id'] : 0;
         $status = isset($filters['status']) ? trim((string)$filters['status']) : '';
         $page = isset($filters['page']) ? max(1, (int)$filters['page']) : 1;
         $perPage = isset($filters['per_page']) ? max(1, (int)$filters['per_page']) : 10;
@@ -655,6 +769,11 @@ class TangerineliveLms extends Model implements Accessible
             $where[] = 'm.provider = ' . $this->sqlValue($provider);
         }
 
+        // Optional filter for meetings related to a specific course
+        if ($courseIdFilter > 0) {
+            $where[] = 'm.course_id = ' . $this->sqlValue($courseIdFilter);
+        }
+
         if ($status !== '') {
             // status in DB stored in lowercase in many places; allow case-insensitive match
             $where[] = 'LOWER(m.status) = ' . $this->sqlValue(strtolower($status));
@@ -667,31 +786,70 @@ class TangerineliveLms extends Model implements Accessible
 
         $items = [];
 
-        // Count total
-        $countQuery = 'SELECT COUNT(DISTINCT m.id) AS cnt FROM %lms_tangerinelive_meeting AS m' . $whereSql;
-        $totals = sql_query($countQuery);
-        $total = 0;
-        if ($totals && ($row = sql_fetch_assoc($totals))) {
-            $total = (int)$row['cnt'];
+        // Determine which user to check access for. Allow override via filters['user_id'].
+        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $currentUserId = isset($filters['user_id']) && (int)$filters['user_id'] > 0
+            ? (int)$filters['user_id']
+            : ($currentUser ? (int)$currentUser->getIdST() : 0);
+
+        // Fetch all meeting ids that match basic filters so we can apply access checks in PHP
+        $idsQuery = 'SELECT m.id FROM %lms_tangerinelive_meeting AS m' . $whereSql . ' ORDER BY m.start_time DESC';
+        $idsRes = sql_query($idsQuery);
+        $filteredIds = [];
+        if ($idsRes) {
+            while ($idRow = sql_fetch_assoc($idsRes)) {
+                $mid = isset($idRow['id']) ? (int)$idRow['id'] : 0;
+                if ($mid <= 0) {
+                    continue;
+                }
+
+                // keep only meetings accessible to current user
+                if ($this->canAccessMeeting($mid, $currentUserId)) {
+                    $filteredIds[] = $mid;
+                }
+            }
         }
+
+        $total = count($filteredIds);
 
         $offset = ($page - 1) * $perPage;
 
-        // Main query with attendees count
-        $query = 'SELECT m.*, COUNT(a.id) AS attendees
-            FROM %lms_tangerinelive_meeting AS m
-            LEFT JOIN %lms_tangerinelive_meeting_attendance AS a ON a.meeting_id = m.id'
-            . $whereSql
-            . ' GROUP BY m.id'
-            . ' ORDER BY m.start_time DESC'
-            . ' LIMIT ' . (int)$offset . ', ' . (int)$perPage;
+        // If there are no accessible meetings, return empty result early
+        if ($total === 0) {
+            $pagination = [
+                'total' => 0,
+                'per_page' => $perPage,
+                'current_page' => $page,
+                'total_pages' => 0,
+            ];
 
-        $result = sql_query($query);
-        if (!$result) {
-            return ['items' => $items, 'pagination' => ['total' => $total, 'per_page' => $perPage, 'current_page' => $page, 'total_pages' => $total > 0 ? (int)ceil($total / $perPage) : 0]];
+            return ['items' => [], 'pagination' => $pagination];
         }
 
+        // Slice the IDs for the requested page
+        $pageIds = array_slice($filteredIds, $offset, $perPage);
+
+        // Build query to fetch meeting rows for page ids
         $providers = $this->getProvidersCatalog();
+        $itemsQuery = 'SELECT m.*, COUNT(a.id) AS attendees
+            FROM %lms_tangerinelive_meeting AS m
+            LEFT JOIN %lms_tangerinelive_meeting_attendance AS a ON a.meeting_id = m.id'
+            . ' WHERE m.id IN (' . implode(',', array_map('intval', $pageIds)) . ')'
+            . ' GROUP BY m.id'
+            . ' ORDER BY m.start_time DESC';
+
+        $result = sql_query($itemsQuery);
+        if (!$result) {
+            $pagination = [
+                'total' => $total,
+                'per_page' => $perPage,
+                'current_page' => $page,
+                'total_pages' => $total > 0 ? (int)ceil($total / $perPage) : 0,
+            ];
+
+            return ['items' => [], 'pagination' => $pagination];
+        }
+
         while ($row = sql_fetch_assoc($result)) {
             $providerKey = isset($row['provider']) ? (string)$row['provider'] : '';
             $statusLabel = isset($row['status']) ? (string)$row['status'] : 'scheduled';
@@ -713,6 +871,7 @@ class TangerineliveLms extends Model implements Accessible
                 'type' => $meetingType,
                 'status' => $statusLabel,
                 'start' => $this->formatMeetingDate(isset($row['start_time']) ? $row['start_time'] : null, $meetingTimezone),
+                'duration' => $this->formatDurationAsHumanReadable(isset($row['scheduled_duration_minutes']) ? (int)$row['scheduled_duration_minutes'] : 0),
                 'access' => isset($accessLabelMap[$accessMode]) ? $accessLabelMap[$accessMode] : ucfirst(str_replace('_', ' ', $accessMode)),
                 'join_url' => $this->generateMeetingJoinUrl($providerMeetingId),
                 'attendees' => (int)$row['attendees'],

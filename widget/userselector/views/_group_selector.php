@@ -26,12 +26,14 @@ function _groupSelectorInitEvent() {
 } ?>
 <div class="quick_search_form">
 	<div>
-		<div class="simple_search_box" id="groupselector_simple_filter_options">
+		<div class="simple_search_box" id="groupselector_simple_filter_options" style="display: inline;">
 			<?php
-                echo Form::getInputTextfield('search_t', 'group_filter_text_' . $id, 'filter_text', $filter_text, '', 255, '');
-                echo Form::getButton('group_filter_set_' . $id, 'filter_set', Lang::t('_SEARCH', 'standard'), 'search_b');
-                echo Form::getButton('group_filter_reset_' . $id, 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b');
-                echo '<div id="group_filter_text_' . $id . '_container"></div>';
+            echo Form::getInputGroup(
+                Form::getInputTextfield('search_t', 'group_filter_text_' . $id, 'filter_text', $filter_text, '', 255, 'placeholder="Search groups" ') .
+                Form::getButton('group_filter_set_' . $id, 'filter_set', Lang::t('_SEARCH', 'standard'), 'search_b'),
+                Form::getButton('group_filter_reset_' . $id, 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b')
+            );
+            echo '<div id="group_filter_text_' . $id . '_container"></div>';
             ?>
 		</div>
 	</div>

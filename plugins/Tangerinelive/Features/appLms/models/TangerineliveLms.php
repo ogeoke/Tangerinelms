@@ -80,6 +80,24 @@ class TangerineliveLms extends Model implements Accessible
         return self::PROVIDER_JITSI;
     }
 
+    /**
+     * Get the formatted provider name for a given provider key
+     *
+     * @param string $provider The provider key (e.g., 'jitsimeet', 'zoom', 'msteams')
+     * @return string The formatted provider name (e.g., 'Jitsi Meet', 'Zoom', 'Microsoft Teams')
+     */
+    public function getFormattedProviderName(string $provider): string
+    {
+        $provider = strtolower(trim($provider));
+        $providers = [
+            self::PROVIDER_JITSI => 'Jitsi Meet',
+            self::PROVIDER_ZOOM => 'Zoom',
+            self::PROVIDER_MSTEAMS => 'Microsoft Teams',
+        ];
+
+        return isset($providers[$provider]) ? $providers[$provider] : ucfirst($provider);
+    }
+
     protected function isProviderEnabled(string $provider): bool
     {
         $provider = strtolower(trim($provider));
@@ -951,6 +969,75 @@ class TangerineliveLms extends Model implements Accessible
         }
 
         return date('d M Y • g:i A', $timestamp);
+    }
+
+    /**
+     * Format meeting datetime to AM/PM format with date
+     *
+     * @param string $dateTime The datetime string
+     * @param string $displayTimezone The timezone to display in
+     * @return string Formatted datetime (e.g., "25 May 2026 • 2:30 PM")
+     */
+    public function formatMeetingDateTime(string $dateTime, string $displayTimezone = 'UTC'): string
+    {
+        return $this->formatMeetingDate($dateTime, $displayTimezone);
+    }
+
+    /**
+     * Format meeting time to AM/PM format (time only)
+     *
+     * @param string $dateTime The datetime string
+     * @param string $displayTimezone The timezone to display in
+     * @return string Formatted time (e.g., "2:30 PM")
+     */
+    public function formatMeetingTime(string $dateTime, string $displayTimezone = 'UTC'): string
+    {
+        if (empty($dateTime)) {
+            return '-';
+        }
+
+        try {
+            $dt = new \DateTime((string)$dateTime, new \DateTimeZone('UTC'));
+            $dt->setTimezone(new \DateTimeZone($displayTimezone));
+            return $dt->format('g:i A');
+        } catch (\Throwable $e) {
+            // fallback
+        }
+
+        $timestamp = strtotime((string)$dateTime);
+        if ($timestamp === false || $timestamp < 0) {
+            return (string)$dateTime;
+        }
+
+        return date('g:i A', $timestamp);
+    }
+
+    /**
+     * Format duration in minutes to human-readable format
+     *
+     * @param int $minutes Duration in minutes
+     * @return string Human-readable duration (e.g., "1 hour 30 minutes", "45 minutes", "2 hours")
+     */
+    public function formatDurationAsHumanReadable(int $minutes): string
+    {
+        $minutes = (int)$minutes;
+        if ($minutes <= 0) {
+            return '0 minutes';
+        }
+
+        $hours = (int)floor($minutes / 60);
+        $mins = $minutes % 60;
+
+        $parts = [];
+        if ($hours > 0) {
+            $parts[] = $hours . ' ' . ($hours === 1 ? 'hour' : 'hours');
+        }
+
+        if ($mins > 0) {
+            $parts[] = $mins . ' ' . ($mins === 1 ? 'minute' : 'minutes');
+        }
+
+        return implode(' ', $parts);
     }
 
     protected function normalizeAccessType(string $accessType): string

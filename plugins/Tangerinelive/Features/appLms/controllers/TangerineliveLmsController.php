@@ -120,11 +120,22 @@ class TangerineliveLmsController extends LmsController
         $participants = $this->model->getMeetingAccessList($meetingId);
         //logDebugData($participants,'Participants for meeting ' . $meetingId);
         $attendance = $this->model->getMeetingAttendance($meetingId);
+        $formattedProvider = $this->model->getFormattedProviderName($meeting['provider'] ?? '');
+
+        // Format meeting times and duration
+        $meetingTimezone = $meeting['timezone'] ?? 'UTC';
+        $formattedStartTime = $this->model->formatMeetingTime($meeting['start_time'] ?? '', $meetingTimezone);
+        $formattedEndTime = $this->model->formatMeetingTime($meeting['end_time'] ?? '', $meetingTimezone);
+        $formattedDuration = $this->model->formatDurationAsHumanReadable((int)($meeting['scheduled_duration_minutes'] ?? 0));
 
         return $this->render('manage', [
             'meeting' => $meeting,
             'participants' => $participants,
             'attendance' => $attendance,
+            'formattedProvider' => $formattedProvider,
+            'formattedStartTime' => $formattedStartTime,
+            'formattedEndTime' => $formattedEndTime,
+            'formattedDuration' => $formattedDuration,
         ]);
     }
 

@@ -19,13 +19,32 @@ echo getContentHeader(
 ?>
 
 <div class="box">
-    <div class="box-body">
+    <div class="box-header">
         <h4><?= htmlspecialchars($meeting['title'] ?? '') ?></h4>
-        <p><strong>Provider:</strong> <?= htmlspecialchars($meeting['provider'] ?? '') ?></p>
-        <p><strong>Start:</strong> <?= htmlspecialchars($meeting['start'] ?? '') ?></p>
 
-        <hr>
+        <div class="row mt-3">
+            <div class="col-md-6">
+                <p><strong>Provider:</strong> <?= htmlspecialchars($formattedProvider ?? htmlspecialchars($meeting['provider'] ?? '')) ?></p>
+                <p><strong>Status:</strong> <span class="badge badge-info"><?= htmlspecialchars(ucfirst($meeting['status'] ?? 'scheduled')) ?></span></p>
+                <p><strong>Meeting Type:</strong> <?= htmlspecialchars(ucfirst(str_replace('_', ' ', $meeting['meeting_type'] ?? 'general'))) ?></p>
+                <p><strong>Access Mode:</strong> <?= htmlspecialchars(ucfirst(str_replace('_', ' ', $meeting['access_mode'] ?? 'organization'))) ?></p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>Start Time:</strong> <?= htmlspecialchars($formattedStartTime ?? '') ?></p>
+                <p><strong>End Time:</strong> <?= htmlspecialchars($formattedEndTime ?? '') ?></p>
+                <p><strong>Duration:</strong> <?= htmlspecialchars($formattedDuration ?? '0 minutes') ?></p>
+                <p><strong>Timezone:</strong> <?= htmlspecialchars($meeting['timezone'] ?? 'UTC') ?></p>
+            </div>
+        </div>
 
+        <?php if (!empty($meeting['description'])): ?>
+        <div class="mt-3">
+            <p><strong>Description:</strong></p>
+            <p><?= htmlspecialchars($meeting['description'] ?? '') ?></p>
+        </div>
+        <?php endif; ?>
+    </div>
+    <div class="box-body">
         <ul class="nav nav-pills" id="meeting-tabs">
             <li class="active">
                 <a data-toggle="pill" href="#participants" class="nav-link" data-bs-toggle="pill">

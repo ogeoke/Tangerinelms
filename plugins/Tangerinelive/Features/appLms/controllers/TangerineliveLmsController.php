@@ -398,4 +398,111 @@ class TangerineliveLmsController extends LmsController
         Util::jump_to('index.php?r=lms/tangerinelive/manage&id=' . $meetingId);
         return null;
     }
+
+    /**
+     * Join a meeting - provides the interface for users to join a conference
+     */
+    public function join()
+    {
+        Util::get_css($this->cssPath, true, true);
+        Util::get_js($this->jsPath, true, true);
+
+        $providerMeetingId = isset($this->queryString['m']) ? trim((string)$this->queryString['m']) : '';
+
+        if ($providerMeetingId === '') {
+            Notification::error('Meeting not found.');
+            Util::jump_to('index.php?r=lms/tangerinelive/show');
+            return null;
+        }
+
+        $meeting = $this->model->getMeetingByProviderMeetingId($providerMeetingId);
+        if (empty($meeting)) {
+            Notification::error('Meeting not found.');
+            Util::jump_to('index.php?r=lms/tangerinelive/show');
+            return null;
+        }
+
+        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $currentUserId = $currentUser ? (int) $currentUser->getIdST() : 0;
+
+        if (!$this->model->canAccessMeeting((int) $meeting['id'], $currentUserId)) {
+            Notification::error('You do not have permission to join this meeting.');
+            Util::jump_to('index.php?r=lms/tangerinelive/show');
+            return null;
+        }
+
+        $status = strtolower(trim((string) ($meeting['status'] ?? 'scheduled')));
+        if ($status === 'cancelled') {
+            Notification::error('This meeting has been cancelled.');
+            Util::jump_to('index.php?r=lms/tangerinelive/show');
+            return null;
+        }
+
+        $meetingTimezone = $meeting['timezone'] ?? 'UTC';
+        $formattedStartTime = $this->model->formatMeetingTime($meeting['start_time'] ?? '', $meetingTimezone);
+        $formattedEndTime = $this->model->formatMeetingTime($meeting['end_time'] ?? '', $meetingTimezone);
+        $formattedDuration = $this->model->formatDurationAsHumanReadable((int) ($meeting['scheduled_duration_minutes'] ?? 0));
+        $formattedProvider = $this->model->getFormattedProviderName($meeting['provider'] ?? '');
+
+        $currentUserName = '';
+        $currentUserEmail = '';
+        if ($currentUser) {
+            $firstName = (string) ($currentUser->getFirstname() ?? '');
+            $lastName = (string) ($currentUser->getLastname() ?? '');
+            $currentUserName = trim($firstName . ' ' . $lastName);
+            if ($currentUserName === '') {
+                $currentUserName = (string) $currentUser->getUserName();
+            }
+            $currentUserEmail = (string) ($currentUser->getEmail() ?? '');
+        }
+
+        $joinUrl = trim((string) ($meeting['provider_meeting_url'] ?? ''));
+        $providerKey = strtolower(trim((string) ($meeting['provider'] ?? '')));
+        $joinMode = 'external';
+        $jitsiScriptUrl = '';
+        $jitsiHost = '';
+        $jitsiRoomName = '';
+
+        if ($providerKey === TangerineliveLms::PROVIDER_JITSI && $joinUrl !== '') {
+            $joinMode = 'jitsi';
+            $parsedJoinUrl = parse_url($joinUrl);
+            if (!empty($parsedJoinUrl['host'])) {
+                $jitsiHost = $parsedJoinUrl['host'];
+                if (!empty($parsedJoinUrl['port'])) {
+                    $jitsiHost .= ':' . $parsedJoinUrl['port'];
+                }
+            }
+            if (!empty($parsedJoinUrl['scheme']) && !empty($parsedJoinUrl['host'])) {
+                $jitsiScriptUrl = $parsedJoinUrl['scheme'] . '://' . $parsedJoinUrl['host'];
+                if (!empty($parsedJoinUrl['port'])) {
+                    $jitsiScriptUrl .= ':' . $parsedJoinUrl['port'];
+                }
+                $jitsiScriptUrl = rtrim($jitsiScriptUrl, '/') . '/external_api.js';
+            }
+            if (!empty($parsedJoinUrl['path'])) {
+                $jitsiRoomName = rawurldecode(trim((string) basename($parsedJoinUrl['path'])));
+            }
+            if ($jitsiRoomName === '') {
+                $jitsiRoomName = $providerMeetingId;
+            }
+        }
+
+        return $this->render('join', [
+            'meeting' => $meeting,
+            'providerMeetingId' => $providerMeetingId,
+            'formattedProvider' => $formattedProvider,
+            'formattedStartTime' => $formattedStartTime,
+            'formattedEndTime' => $formattedEndTime,
+            'formattedDuration' => $formattedDuration,
+            'currentUserId' => $currentUserId,
+            'currentUserName' => $currentUserName,
+            'currentUserEmail' => $currentUserEmail,
+            'joinUrl' => $joinUrl,
+            'providerKey' => $providerKey,
+            'joinMode' => $joinMode,
+            'jitsiScriptUrl' => $jitsiScriptUrl,
+            'jitsiHost' => $jitsiHost,
+            'jitsiRoomName' => $jitsiRoomName,
+        ]);
+    }
 }

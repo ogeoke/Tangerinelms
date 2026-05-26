@@ -468,8 +468,91 @@ class TangerineliveLmsController extends LmsController
         ]);
     }
 
+    /**
+     * Update meeting attendance via AJAX
+     * Handles user joined/left events from Jitsi Meet
+     */
+    public function updateattendance()
+    {
+        try {
+            // Parse JSON body when Content-Type: application/json
+            $req = $this->requestObj;
+            if (empty($req)) {
+                $raw = file_get_contents('php://input');
+                $json = json_decode($raw, true);
+                if (is_array($json)) {
+                    $req = $json;
+                }
+            }
+
+            // Get the action and validate it
+            $action = isset($req['action']) ? trim((string)$req['action']) : '';
+            if ($action !== 'updateAttendance') {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'message' => 'Invalid action.']);
+                exit;
+            }
+
+            // Extract request parameters
+            $userId = isset($req['userId']) ? (int)$req['userId'] : 0;
+            $participantId = isset($req['participantId']) ? trim((string)$req['participantId']) : '';
+            $meetingId = isset($req['meetingId']) ? (int)$req['meetingId'] : 0;
+            $status = isset($req['status']) ? trim((string)$req['status']) : '';
+            $timestamp = isset($req['timestamp']) ? trim((string)$req['timestamp']) : '';
+            $attendanceStatus = isset($req['attendanceStatus']) ? trim((string)$req['attendanceStatus']) : '';
+
+            // Validate required fields
+            if ($userId <= 0 || $meetingId <= 0 || empty($status)) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'message' => 'Missing required parameters.']);
+                exit;
+            }
+
+            // Verify the current user matches the user being updated (security check)
+            $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+            $currentUserId = $currentUser ? (int)$currentUser->getIdST() : 0;
+
+            if ($currentUserId !== $userId) {
+                http_response_code(403);
+                echo json_encode(['success' => false, 'message' => 'Unauthorized.']);
+                exit;
+            }
+
+            // Verify user has access to the meeting
+            if (!$this->model->canAccessMeeting($meetingId, $userId)) {
+                http_response_code(403);
+                echo json_encode(['success' => false, 'message' => 'You do not have access to this meeting.']);
+                exit;
+            }
+
+            // Handle attendance update based on status
+            if ($status === 'joined') {
+                $result = $this->model->recordUserJoined($meetingId, $userId, $timestamp, $participantId, $attendanceStatus ?: 'present');
+            } elseif ($status === 'left') {
+                $result = $this->model->recordUserLeft($meetingId, $userId, $timestamp, $participantId, $attendanceStatus ?: 'present');
+            } else {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'message' => 'Invalid status value.']);
+                exit;
+            }
+
+            if ($result) {
+                http_response_code(200);
+                echo json_encode(['success' => true, 'message' => 'Attendance updated successfully.']);
+            } else {
+                http_response_code(500);
+                echo json_encode(['success' => false, 'message' => 'Failed to update attendance.']);
+            }
+        } catch (Exception $e) {
+            http_response_code(500);
+            echo json_encode(['success' => false, 'message' => 'An error occurred: ' . $e->getMessage()]);
+        }
+
+        exit;
+    }
+
     public function meetingRoom(){
-        Util::get_css($this->cssPath, true, true);
+         Util::get_css($this->cssPath, true, true);
         Util::get_js($this->jsPath, true, true);
 
         $providerMeetingId = isset($this->queryString['id']) ? trim((string)$this->queryString['id']) : '';

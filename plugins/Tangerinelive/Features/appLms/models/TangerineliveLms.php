@@ -1214,7 +1214,7 @@ class TangerineliveLms extends Model implements Accessible
             return [];
         }
 
-        $rows = [];
+        $attendance = [];
         while ($row = sql_fetch_assoc($result)) {
             $uid = isset($row['user_id']) ? (int)$row['user_id'] : 0;
             $user = null;
@@ -1226,7 +1226,7 @@ class TangerineliveLms extends Model implements Accessible
 
             $label = $user ? ($user['firstname'] . ' ' . $user['lastname']) : ('#' . $uid);
 
-            $rows[] = [
+            $attendance[] = [
                 'user_id' => $uid,
                 'user_label' => $label,
                 'provider_participant_id' => $row['provider_participant_id'] ?? '',
@@ -1239,7 +1239,7 @@ class TangerineliveLms extends Model implements Accessible
             ];
         }
 
-        return $rows;
+        return $attendance;
     }
 
     public function getMeetingsSummary()
@@ -1841,6 +1841,162 @@ class TangerineliveLms extends Model implements Accessible
     {
         $result = $this->updateAccessList($resourceId, $selection);
         return $result == true;
+    }
+
+    /**
+     * Record when a user joins the meeting
+     *
+     * @param int $meetingId
+     * @param int $userId
+     * @param string $timestamp ISO 8601 timestamp
+     * @return bool
+     */
+    public function recordUserJoined(int $meetingId, int $userId, string $timestamp = '', string $participantId = '', string $attendanceStatus = 'present'): bool
+    {
+        if ($meetingId <= 0 || $userId <= 0) {
+            return false;
+        }
+
+        // Parse the timestamp - use provided timestamp or current time
+        $joinedAt = !empty($timestamp) ? $timestamp : date('Y-m-d H:i:s');
+
+        // Check if attendance record already exists
+        $checkQuery = 'SELECT id FROM %lms_tangerinelive_meeting_attendance 
+                       WHERE meeting_id = ' . (int)$meetingId . ' AND user_id = ' . (int)$userId;
+        $checkRes = sql_query($checkQuery);
+        $attendanceId = 0;
+
+        if ($checkRes && $row = sql_fetch_assoc($checkRes)) {
+            $attendanceId = (int)$row['id'];
+        }
+
+        if ($attendanceId > 0) {
+            // Update existing record
+            $updateQuery = 'UPDATE %lms_tangerinelive_meeting_attendance 
+                            SET joined_at = ' . $this->sqlValue($joinedAt) . ', 
+                                attendance_status = ' . $this->sqlValue($attendanceStatus) . ',
+                                provider_participant_id = ' . $this->sqlValue($participantId) . ',
+                                updated_at = GETDATE()
+                            WHERE id = ' . $attendanceId;
+            return (bool)sql_query($updateQuery);
+        } else {
+            // Create new attendance record
+            $insertQuery = 'INSERT INTO %lms_tangerinelive_meeting_attendance 
+                            (meeting_id, user_id, provider_participant_id, joined_at, attendance_status, created_at, updated_at)
+                            VALUES (' . (int)$meetingId . ', ' . (int)$userId . ', ' . $this->sqlValue($participantId) . ', 
+                                    ' . $this->sqlValue($joinedAt) . ', ' . $this->sqlValue($attendanceStatus) . ',
+                                    GETDATE(), GETDATE())';
+            return (bool)sql_query($insertQuery);
+        }
+    }
+
+    /**
+     * Record when a user leaves the meeting
+     *
+     * @param int $meetingId
+     * @param int $userId
+     * @param string $timestamp ISO 8601 timestamp
+     * @return bool
+     */
+    public function recordUserLeft(int $meetingId, int $userId, string $timestamp = '', string $participantId = '', string $attendanceStatus = ''): bool
+    {
+        if ($meetingId <= 0 || $userId <= 0) {
+            return false;
+        }
+
+        // Parse the timestamp - use provided timestamp or current time
+        $leftAt = !empty($timestamp) ? $timestamp : date('Y-m-d H:i:s');
+
+        // Get the attendance record to calculate duration
+        $query = 'SELECT id, joined_at FROM %lms_tangerinelive_meeting_attendance 
+                  WHERE meeting_id = ' . (int)$meetingId . ' AND user_id = ' . (int)$userId;
+        $res = sql_query($query);
+
+        if (!$res) {
+            // If no record exists, create one with left status
+            $insertQuery = 'INSERT INTO %lms_tangerinelive_meeting_attendance 
+                            (meeting_id, user_id, provider_participant_id, left_at, attendance_status, created_at, updated_at)
+                            VALUES (' . (int)$meetingId . ', ' . (int)$userId . ', ' . $this->sqlValue($participantId) . ', 
+                                    ' . $this->sqlValue($leftAt) . ', ' . $this->sqlValue(!empty($attendanceStatus) ? $attendanceStatus : 'absent') . ',
+                                    GETDATE(), GETDATE())';
+            return (bool)sql_query($insertQuery);
+        }
+
+        $row = sql_fetch_assoc($res);
+        $attendanceId = (int)($row['id'] ?? 0);
+
+        if ($attendanceId <= 0) {
+            // If no record exists, create one with left status
+            $insertQuery = 'INSERT INTO %lms_tangerinelive_meeting_attendance 
+                            (meeting_id, user_id, provider_participant_id, left_at, attendance_status, created_at, updated_at)
+                            VALUES (' . (int)$meetingId . ', ' . (int)$userId . ', ' . $this->sqlValue($participantId) . ', 
+                                    ' . $this->sqlValue($leftAt) . ', ' . $this->sqlValue(!empty($attendanceStatus) ? $attendanceStatus : 'absent') . ',
+                                    GETDATE(), GETDATE())';
+            return (bool)sql_query($insertQuery);
+        }
+
+        // Calculate duration in minutes
+        $joinedAt = $row['joined_at'] ?? null;
+        $durationMinutes = 0;
+
+        if (!empty($joinedAt)) {
+            $joinedTime = strtotime($joinedAt);
+            $leftTime = strtotime($leftAt);
+
+            if ($joinedTime && $leftTime && $leftTime >= $joinedTime) {
+                $durationMinutes = (int)(($leftTime - $joinedTime) / 60);
+            }
+        }
+
+        // Update the attendance record with left_at, duration and optionally participant id / attendance status
+        $updateQuery = 'UPDATE %lms_tangerinelive_meeting_attendance 
+                        SET left_at = ' . $this->sqlValue($leftAt) . ', 
+                            total_duration_minutes = ' . (int)$durationMinutes . ',
+                            provider_participant_id = ' . $this->sqlValue($participantId) . ',
+                            attendance_status = ' . $this->sqlValue(!empty($attendanceStatus) ? $attendanceStatus : 'present') . ',
+                            updated_at = GETDATE()
+                        WHERE id = ' . $attendanceId;
+
+        return (bool)sql_query($updateQuery);
+    }
+
+    /**
+     * Get attendance records for a meeting
+     *
+     * @param int $meetingId
+     * @return array
+     */
+    public function getMeetingAttendance1(int $meetingId): array
+    {
+        if ($meetingId <= 0) {
+            return [];
+        }
+
+        $query = 'SELECT 
+                    a.id,
+                    a.meeting_id,
+                    a.user_id,
+                    a.joined_at,
+                    a.left_at,
+                    a.total_duration_minutes,
+                    a.attendance_status,
+                    a.role,
+                    a.created_at,
+                    a.updated_at
+                  FROM %lms_tangerinelive_meeting_attendance a
+                  WHERE a.meeting_id = ' . (int)$meetingId . '
+                  ORDER BY a.joined_at ASC';
+
+        $res = sql_query($query);
+        $attendance = [];
+
+        if ($res) {
+            while ($row = sql_fetch_assoc($res)) {
+                $attendance[] = $row;
+            }
+        }
+
+        return $attendance;
     }
 
 }

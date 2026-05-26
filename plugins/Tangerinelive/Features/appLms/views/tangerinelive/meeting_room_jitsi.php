@@ -26,6 +26,8 @@ $appDomain = trim((string)Get::sett('tangerinelive_jitsimeet_domain', ''));
 
 $jwt = $model->generateJitsiMeetJwtToken($isModerator, $providerMeetingId);
 
+$authentic_request = Util::getSignature();
+
 ?>
 <style>
     .main-header,
@@ -143,9 +145,137 @@ if (!empty($appId)) {
     window.onload = () => {
         initIframeAPI();
 
+        const decodeRoomName = (roomName) => {
+            return decodeURIComponent(roomName);
+        };
+
         if (window.api) {
             api.executeCommand('localSubject', <?php echo json_encode($meetingTitle); ?>);
             api.executeCommand('subject', <?php echo json_encode($meetingTitle); ?>);
+
+            // Meeting metadata for attendance computation
+            const meetingStart = <?php echo json_encode($meeting['start_time'] ?? ''); ?>; // server datetime string
+            const scheduledDurationMinutes = <?php echo json_encode((int)($meeting['scheduled_duration_minutes'] ?? 0)); ?>;
+            const lateThresholdMinutes = 5; // consider users late after 5 minutes
+
+            // Store current user's participant id and join timestamp
+            window._tangerine_current_participant_id = null;
+            window._tangerine_joined_ts = null;
+
+            const computeAttendanceStatusOnJoin = (joinedTs) => {
+                if (!meetingStart) return 'present';
+                try {
+                    const joinDate = new Date(joinedTs);
+                    const startDate = new Date(meetingStart);
+                    const diffMin = (joinDate - startDate) / 60000;
+                    return diffMin > lateThresholdMinutes ? 'late' : 'present';
+                } catch (e) {
+                    return 'present';
+                }
+            };
+
+            const computeAttendanceStatusOnLeft = (joinedTs, leftTs) => {
+                if (!joinedTs) return 'absent';
+                try {
+                    const j = new Date(joinedTs);
+                    const l = new Date(leftTs);
+                    const durationMin = Math.max(0, (l - j) / 60000);
+                    if (scheduledDurationMinutes > 0) {
+                        const ratio = durationMin / scheduledDurationMinutes;
+                        if (ratio >= 0.9) return 'present';
+                        if (ratio >= 0.5) return 'partial';
+                        return 'partial';
+                    }
+                    return durationMin > 0 ? 'present' : 'absent';
+                } catch (e) {
+                    return 'present';
+                }
+            };
+
+            // Add event listener for when current user joined
+            api.addEventListener('videoConferenceJoined', async (event) => {
+                try {
+                    const participantId = event?.id ? String(event.id) : null;
+                    const ts = new Date().toISOString();
+                    window._tangerine_current_participant_id = participantId;
+                    window._tangerine_joined_ts = ts;
+
+                    const attendanceStatus = computeAttendanceStatusOnJoin(ts);
+
+                    const formData = new FormData();
+                    formData.append('action', 'updateAttendance');
+                    formData.append('userId', <?php echo json_encode($currentUserId); ?>);
+                    formData.append('meetingId', <?php echo json_encode($meeting['id'] ?? null); ?>);
+                    formData.append('participantId', participantId);
+                    formData.append('status', 'joined');
+                    formData.append('attendanceStatus', attendanceStatus);
+                    formData.append('timestamp', ts);
+                    formData.append('authentic_request', <?php echo json_encode($authentic_request); ?>);
+                    console.log('Current user joined the conference', {participantId, attendanceStatus});
+
+                    const response = await fetch(
+                        'ajax.server.php?r=lms/tangerinelive/updateattendance',
+                        {
+                            method: 'POST',
+                            body: formData,
+                            cache: 'no-cache',
+                            credentials: 'same-origin'
+                        }
+                    );
+
+                    const data = await response.json();
+
+                    console.log('Attendance updated:', data);
+
+                } catch (e) {
+                    console.error('Error handling videoConferenceJoined event', e);
+                }
+            });
+
+            // Add event listener for when current user left/closed
+            api.addEventListener('videoConferenceLeft', async () => {
+                try {
+                    const participantId = window._tangerine_current_participant_id ?? null;
+                    const joinedTs = window._tangerine_joined_ts ?? null;
+                    const leftTs = new Date().toISOString();
+                    const attendanceStatus = computeAttendanceStatusOnLeft(joinedTs, leftTs);
+
+                    console.log('Current user left the conference', {participantId, attendanceStatus});
+
+                    const formData = new FormData();
+                    formData.append('action', 'updateAttendance');
+                    formData.append('userId', <?php echo json_encode($currentUserId); ?>);
+                    formData.append('participantId', participantId);
+                    formData.append('meetingId', <?php echo json_encode($meeting['id'] ?? null); ?>);
+                    formData.append('status', 'left');
+                    formData.append('attendanceStatus', attendanceStatus);
+                    formData.append('timestamp', leftTs);
+                    formData.append('authentic_request', <?php echo json_encode($authentic_request); ?>);
+
+                    await fetch(
+                        'ajax.server.php?r=lms/tangerinelive/updateattendance',
+                        {
+                            method: 'POST',
+                            body: formData,
+                            cache: 'no-cache',
+                            credentials: 'same-origin'
+                        }
+                    );
+
+                } catch (e) {
+                    console.error(
+                        'Error handling videoConferenceLeft',
+                        e
+                    );
+                }
+            });
+
+            // Add event listener for when conference is ready to close
+            api.addEventListener('readyToClose', () => {
+                console.log('Conference is ready to close');
+                // Handle ready to close event
+                // You can add custom logic here (e.g., confirmation dialog, cleanup, navigation)
+            });
         }
     };
 </script>

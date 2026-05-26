@@ -186,12 +186,26 @@ final class ZoomProvider implements ProviderInterface
         }
 
         $url = 'https://api.zoom.us/v2/meetings/' . rawurlencode($providerMeetingId);
-        $resp = $this->httpRequest('DELETE', $url, [
+        // Use a request helper that returns HTTP status so we can treat 404 (not found)
+        // as a successful delete (meeting already removed on provider side).
+        $resp = $this->httpRequestWithCode('DELETE', $url, [
             'Authorization: Bearer ' . $token,
         ]);
 
-        // Zoom returns 204 No Content on success; httpRequest returns null on non-200/204
-        return $resp !== null;
+        if ($resp === null) {
+            // network / curl error
+            return false;
+        }
+
+        $code = isset($resp['code']) ? (int)$resp['code'] : 0;
+
+        // If meeting does not exist on Zoom anymore, allow local deletion
+        if ($code === 404) {
+            return true;
+        }
+
+        // Success codes (200-299) -> deletion succeeded
+        return $code >= 200 && $code < 300;
     }
 
     public function getAttendance(string $providerMeetingId): array
@@ -319,6 +333,43 @@ final class ZoomProvider implements ProviderInterface
         }
 
         return null;
+    }
+
+    /**
+     * Variant of httpRequest that returns both response body and HTTP code so
+     * callers can distinguish 404 (not found) from other error codes.
+     * Returns array: ['body' => string|null, 'code' => int] or null on catastrophic failure.
+     */
+    private function httpRequestWithCode(string $method, string $url, array $headers = [], $body = null): ?array
+    {
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_CUSTOMREQUEST, strtoupper($method));
+        if (!empty($headers)) {
+            curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+        }
+        if ($body !== null) {
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
+        }
+
+        curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+
+        $resp = curl_exec($ch);
+
+        $curlError = curl_error($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        // If curl_exec returned false and no HTTP code available, treat as failure
+        if ($resp === false && ($httpCode === 0 || $httpCode === null)) {
+            return null;
+        }
+
+        return [
+            'body' => $resp === false ? null : $resp,
+            'code' => (int)$httpCode,
+        ];
     }
 
     private function response(string $providerMeetingId, string $providerUuid, string $joinUrl, string $password, array $data, string $action): array

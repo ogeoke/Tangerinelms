@@ -160,6 +160,8 @@ class TangerineliveLmsController extends LmsController
             'timezone' => 'Africa/Lagos',
             'start_time' => '',
             'end_time' => '',
+            'start_time_input' => '',
+            'end_time_input' => '',
             'join_url' => '',
             'meeting_password' => '',
             'scheduled_duration_minutes' => 0,
@@ -189,6 +191,10 @@ class TangerineliveLmsController extends LmsController
             Util::jump_to('index.php?r=lms/tangerinelive/show');
             return null;
         }
+
+        $meetingTimezone = isset($meeting['timezone']) && $meeting['timezone'] !== '' ? (string) $meeting['timezone'] : 'UTC';
+        $meeting['start_time_input'] = $this->model->formatMeetingDateTimeForInput((string) ($meeting['start_time'] ?? ''), $meetingTimezone);
+        $meeting['end_time_input'] = $this->model->formatMeetingDateTimeForInput((string) ($meeting['end_time'] ?? ''), $meetingTimezone);
 
         return $this->render('_form', [
             'providers' => $this->model->getProvidersCatalog(true, isset($meeting['provider']) ? (string) $meeting['provider'] : null),

@@ -491,6 +491,16 @@ class TangerineliveLms extends Model implements Accessible
             return '';
         }
 
+        if ($this->hasExplicitTimezoneOffset($value)) {
+            try {
+                $dateTime = new \DateTime($value);
+                $dateTime->setTimezone(new \DateTimeZone('UTC'));
+                return $dateTime->format('Y-m-d H:i:s');
+            } catch (\Throwable $e) {
+                // fall through to format-based parsing
+            }
+        }
+
         $formats = [
             'Y-m-d\TH:i',
             'Y-m-d\TH:i:s',
@@ -522,6 +532,34 @@ class TangerineliveLms extends Model implements Accessible
         }
 
         return '';
+    }
+
+    public function formatMeetingDateTimeForInput(string $dateTime, string $displayTimezone = 'UTC'): string
+    {
+        $dateTime = trim($dateTime);
+        if ($dateTime === '') {
+            return '';
+        }
+
+        try {
+            $dt = new \DateTime($dateTime, new \DateTimeZone('UTC'));
+            $dt->setTimezone(new \DateTimeZone($displayTimezone));
+            return $dt->format('Y-m-d\TH:i');
+        } catch (\Throwable $e) {
+            // fallback
+        }
+
+        $timestamp = strtotime($dateTime);
+        if ($timestamp === false || $timestamp < 0) {
+            return $dateTime;
+        }
+
+        return gmdate('Y-m-d\TH:i', $timestamp);
+    }
+
+    protected function hasExplicitTimezoneOffset(string $value): bool
+    {
+        return (bool) preg_match('/(?:Z|[+-]\d{2}:?\d{2})$/', trim($value));
     }
 
     protected function syncProviderMeeting(array $normalized, ?array $existingMeeting = null): array

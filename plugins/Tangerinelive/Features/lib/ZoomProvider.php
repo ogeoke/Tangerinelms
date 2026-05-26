@@ -49,6 +49,7 @@ final class ZoomProvider implements ProviderInterface
             ],
         ];
 
+        //logDebugData($payload,'zoom payload',true);
         $userId = $this->getZoomUserId();
         $url = 'https://api.zoom.us/v2/users/' . rawurlencode($userId) . '/meetings';
 
@@ -58,7 +59,7 @@ final class ZoomProvider implements ProviderInterface
         ], json_encode($payload));
 
         if ($response === null) {
-            logError('Zoom meeting creation failed. Check logs.');
+            //logError('Zoom meeting creation failed. Check logs.');
             throw new \Exception(
                 'Zoom meeting creation failed. Check logs.'
             );
@@ -303,15 +304,15 @@ final class ZoomProvider implements ProviderInterface
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
 
-        logError(
-            "ZOOM DEBUG\n" .
-            "METHOD: {$method}\n" .
-            "URL: {$url}\n" .
-            "BODY: " . print_r($body, true) . "\n" .
-            "HTTP: {$httpCode}\n" .
-            "CURL ERROR: {$curlError}\n" .
-            "RESPONSE: {$resp}"
-        );
+//        logError(
+//            "ZOOM DEBUG\n" .
+//            "METHOD: {$method}\n" .
+//            "URL: {$url}\n" .
+//            "BODY: " . print_r($body, true) . "\n" .
+//            "HTTP: {$httpCode}\n" .
+//            "CURL ERROR: {$curlError}\n" .
+//            "RESPONSE: {$resp}"
+//        );
 
         if ($httpCode >= 200 && $httpCode < 300) {
             return $resp === false ? '' : $resp;

@@ -11,7 +11,7 @@ $currentUserEmail = isset($currentUserEmail) ? (string)$currentUserEmail : '';
 $meetingTitle = isset($meeting['title']) ? (string)$meeting['title'] : 'Video Conference';
 $meetingDescription = isset($meeting['description']) ? (string)$meeting['description'] : '';
 $meetingStatus = isset($meeting['status']) ? (string)$meeting['status'] : 'scheduled';
-$joinUrl = isset($meeting['provider_meeting_url']) ? (string)$meeting['provider_meeting_url'] : '';
+$joinUrl = 'index.php?r=lms/tangerinelive/meetingRoom&id='. urlencode($providerMeetingId);
 $meetingPassword = isset($meeting['meeting_password']) ? (string)$meeting['meeting_password'] : '';
 
 echo getContentHeader(
@@ -178,8 +178,6 @@ echo getContentHeader(
 
                     <?php if ($joinUrl !== ''): ?>
                         <a href="<?= htmlspecialchars($joinUrl) ?>"
-                           target="_blank"
-                           rel="noopener noreferrer"
                            class="forma-button btn-lg w-p100 mb-3">
                             <i class="fa fa-play-circle me-2"></i>
                             Join Meeting Now

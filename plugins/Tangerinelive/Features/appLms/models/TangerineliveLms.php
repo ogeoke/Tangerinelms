@@ -714,6 +714,77 @@ class TangerineliveLms extends Model implements Accessible
         return \FormaLms\lib\Get::site_url() . 'appLms/index.php?r=lms/tangerinelive/join&m=' . urlencode($providerMeetingId);
     }
 
+    public function generateJitsiMeetJwtToken($isModerator = false, $room = '*', array $userInfo = []): string
+    {
+        $appId = trim((string)Get::sett('tangerinelive_jitsimeet_app_id', ''));
+        $keyId = trim((string)Get::sett('tangerinelive_jitsimeet_api_key_id', ''));
+        $privateKey = trim((string)Get::sett('tangerinelive_jitsimeet_app_secret', ''));
+        $recording_enabled = true;
+        $live_streaming_enabled = true;
+        $transcription_enabled = false;
+        $outbound_enabled = false;
+
+        if ($appId === '' || $keyId === '' || $privateKey === '') {
+            return '';
+        }
+
+        if (empty($userInfo)) {
+            $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+            if (!$currentUser) {
+                return '';
+            }
+
+            $fullName = trim((string)$currentUser->getFullName());
+            $defaultAvatar = \FormaLms\lib\Get::abs_path('base') . "templates/standard/images/standard/default-avatar.png";
+            $userInfo = [
+                'id' => (string)$currentUser->getIdST(),
+                'name' => $fullName !== '' ? $fullName : (string)$this->acl_man->relativeId($currentUser->getUserId()),
+                'avatar' => $currentUser->hasAvatar() ? (string)$currentUser->getAvatar() : $defaultAvatar,
+                'email' => (string)$currentUser->getEmail(),
+            ];
+        }
+
+        $room = trim((string)$room);
+        if ($room === '') {
+            $room = '*';
+        }
+
+        $currentTime = time();
+        $payload = [
+            'iss' => 'chat',
+            'aud' => 'jitsi',
+            'iat' => $currentTime,
+            'exp' => $currentTime + 3600,
+            'nbf' => $currentTime,
+            'room' => $room,
+            'sub' => $appId,
+            'context' => [
+                'user' => [
+                    'id' => isset($userInfo['id']) ? (string)$userInfo['id'] : '',
+                    'name' => isset($userInfo['name']) ? (string)$userInfo['name'] : '',
+                    'avatar' => isset($userInfo['avatar']) ? (string)$userInfo['avatar'] : '',
+                    'email' => isset($userInfo['email']) ? (string)$userInfo['email'] : '',
+                    'moderator' => (bool)$isModerator,
+                ],
+                'features' => [
+                    'recording' => $recording_enabled ? "true" : "false",
+                    'livestreaming' => $live_streaming_enabled ? "true" : "false",
+                    'transcription' => $transcription_enabled ? "true" : "false",
+                    'outbound-call' => $outbound_enabled ? "true" : "false"
+                ],
+                'room' => [
+                    'regex' => false,
+                ],
+            ],
+        ];
+
+        try {
+            return \Firebase\JWT\JWT::encode($payload, $privateKey, 'RS256', $keyId);
+        } catch (\Throwable $e) {
+            return '';
+        }
+    }
+
     protected function sqlValue($value)
     {
         if ($value === null) {

@@ -417,8 +417,8 @@ echo getContentHeader(
                     </div>
                     <div class="modal-footer">
                         <a href="#" target="_blank" rel="noopener noreferrer" id="meetingModalJoin"
-                           class="btn btn-success" style="display:none;">Join</a>
-                        <button type="button" class="btn btn-secondary" id="meetingModalClose2">Close</button>
+                           class="forma-button" style="display:none;">Join</a>
+                        <button type="button" class="forma-button forma-button-v1" id="meetingModalClose2">Close</button>
                     </div>
                 </div>
             </div>

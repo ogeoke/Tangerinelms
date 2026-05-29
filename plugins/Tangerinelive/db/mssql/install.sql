@@ -94,7 +94,6 @@ BEGIN
         user_id BIGINT NOT NULL,
         provider_participant_id NVARCHAR(255) NULL,
         role NVARCHAR(20) NOT NULL DEFAULT 'participant' CHECK (role IN ('host','co_host','participant')),
-        attendance_status NVARCHAR(20) NOT NULL DEFAULT 'present' CHECK (attendance_status IN ('present','late','partial','absent')),
         joined_at DATETIME NULL,
         left_at DATETIME NULL,
         total_duration_minutes INT NOT NULL DEFAULT 0,
@@ -111,7 +110,39 @@ BEGIN
     CREATE INDEX idx_tangerinelive_attendance_user
         ON learning_tangerinelive_meeting_attendance(user_id)
 
-    CREATE INDEX idx_tangerinelive_attendance_status
-        ON learning_tangerinelive_meeting_attendance(attendance_status)
+
+END;
+
+
+-- =========================================================
+-- learning_tangerinelive_meeting_sessions
+-- =========================================================
+
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[learning_tangerinelive_meeting_sessions]') AND type = N'U')
+BEGIN
+    CREATE TABLE learning_tangerinelive_meeting_sessions (
+        id BIGINT IDENTITY(1,1) PRIMARY KEY,
+        meeting_id BIGINT NOT NULL,
+        user_id BIGINT NOT NULL,
+        session_number INT NOT NULL DEFAULT 1,
+        provider_participant_id NVARCHAR(255) NULL,
+        joined_at DATETIME NOT NULL,
+        left_at DATETIME NULL,
+        duration_minutes INT NOT NULL DEFAULT 0,
+        created_at DATETIME NOT NULL DEFAULT GETDATE(),
+        updated_at DATETIME NOT NULL DEFAULT GETDATE()
+    )
+
+    CREATE INDEX idx_tangerinelive_session_meeting_user
+        ON learning_tangerinelive_meeting_sessions(meeting_id, user_id)
+
+    CREATE INDEX idx_tangerinelive_session_meeting
+        ON learning_tangerinelive_meeting_sessions(meeting_id)
+
+    CREATE INDEX idx_tangerinelive_session_user
+        ON learning_tangerinelive_meeting_sessions(user_id)
+
+    CREATE INDEX idx_tangerinelive_session_number
+        ON learning_tangerinelive_meeting_sessions(meeting_id, user_id, session_number)
 
 END;

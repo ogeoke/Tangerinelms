@@ -499,7 +499,6 @@ class TangerineliveLmsController extends LmsController
             $meetingId = isset($req['meetingId']) ? (int)$req['meetingId'] : 0;
             $status = isset($req['status']) ? trim((string)$req['status']) : '';
             $timestamp = isset($req['timestamp']) ? trim((string)$req['timestamp']) : '';
-            $attendanceStatus = isset($req['attendanceStatus']) ? trim((string)$req['attendanceStatus']) : '';
 
             // Validate required fields
             if ($userId <= 0 || $meetingId <= 0 || empty($status)) {
@@ -527,9 +526,9 @@ class TangerineliveLmsController extends LmsController
 
             // Handle attendance update based on status
             if ($status === 'joined') {
-                $result = $this->model->recordUserJoined($meetingId, $userId, $timestamp, $participantId, $attendanceStatus ?: 'present');
+                $result = $this->model->recordUserJoined($meetingId, $userId, $timestamp, $participantId);
             } elseif ($status === 'left') {
-                $result = $this->model->recordUserLeft($meetingId, $userId, $timestamp, $participantId, $attendanceStatus ?: 'present');
+                $result = $this->model->recordUserLeft($meetingId, $userId, $timestamp, $participantId);
             } else {
                 http_response_code(400);
                 echo json_encode(['success' => false, 'message' => 'Invalid status value.']);

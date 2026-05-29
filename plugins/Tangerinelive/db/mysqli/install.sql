@@ -54,7 +54,6 @@ CREATE TABLE IF NOT EXISTS learning_tangerinelive_meeting_attendance (
      user_id BIGINT UNSIGNED NOT NULL,
      provider_participant_id VARCHAR(255) NULL,
     role ENUM('host','co_host','participant') NOT NULL DEFAULT 'participant',
-    attendance_status ENUM('present','late','partial','absent') NOT NULL DEFAULT 'present',
     joined_at DATETIME NULL,
     left_at DATETIME NULL,
     total_duration_minutes INT NOT NULL DEFAULT 0,
@@ -63,6 +62,25 @@ CREATE TABLE IF NOT EXISTS learning_tangerinelive_meeting_attendance (
     ON UPDATE CURRENT_TIMESTAMP,
     UNIQUE KEY uniq_meeting_user (meeting_id,user_id),
     INDEX idx_meeting (meeting_id),
-    INDEX idx_user (user_id),
-    INDEX idx_attendance_status (attendance_status)
+    INDEX idx_user (user_id)
 );
+
+-- Creating the learning_tangerinelive_meeting_sessions table for tracking join/leave sessions
+CREATE TABLE IF NOT EXISTS learning_tangerinelive_meeting_sessions (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    meeting_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
+    session_number INT NOT NULL DEFAULT 1,
+    provider_participant_id VARCHAR(255) NULL,
+    joined_at DATETIME NOT NULL,
+    left_at DATETIME NULL,
+    duration_minutes INT NOT NULL DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    INDEX idx_session_meeting_user (meeting_id, user_id),
+    INDEX idx_session_meeting (meeting_id),
+    INDEX idx_session_user (user_id),
+    INDEX idx_session_number (meeting_id, user_id, session_number)
+);
+

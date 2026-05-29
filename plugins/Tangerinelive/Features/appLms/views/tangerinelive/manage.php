@@ -150,7 +150,6 @@ echo getContentHeader(
                         <thead>
                         <tr>
                             <th>User</th>
-                            <th>Status</th>
                             <th>Joined At</th>
                             <th>Left At</th>
                             <th>Duration (min)</th>
@@ -161,7 +160,6 @@ echo getContentHeader(
                             <?php foreach ($attendance as $a): ?>
                                 <tr>
                                     <td><?= htmlspecialchars($a['user_label']) ?></td>
-                                    <td><?= htmlspecialchars(ucfirst($a['attendance_status'])) ?></td>
                                     <td><?= htmlspecialchars($a['joined_at']) ?></td>
                                     <td><?= htmlspecialchars($a['left_at']) ?></td>
                                     <td><?= (int)$a['total_duration_minutes'] ?></td>
@@ -169,7 +167,7 @@ echo getContentHeader(
                             <?php endforeach; ?>
                         <?php else: ?>
                             <tr>
-                                <td colspan="5" class="text-center text-muted">
+                                <td colspan="4" class="text-center text-muted">
                                     <i class="fa fa-clipboard fa-5x" aria-hidden="true"></i><br>
                                     No attendance records available yet.
                                 </td>

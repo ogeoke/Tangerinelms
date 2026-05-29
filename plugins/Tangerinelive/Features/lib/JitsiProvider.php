@@ -11,9 +11,17 @@ final class JitsiProvider implements ProviderInterface
         $providerMeetingId = $this->buildMeetingId($title);
         $providerUuid = $this->generateUuid();
         $password = $this->generatePassword();
-        $domain = \FormaLms\lib\Get::sett('tangerinelive_jitsimeet_domain');
 
-        $joinUrl = rtrim($domain, '/') . '/' . rawurlencode($providerMeetingId);
+        $domain = rtrim((string)\FormaLms\lib\Get::sett('tangerinelive_jitsimeet_domain'), '/');
+        $appId = trim((string)\FormaLms\lib\Get::sett('tangerinelive_jitsimeet_app_id', ''));
+
+        $isJaas = str_contains($domain, '8x8.vc');
+
+        if ($isJaas) {
+            $joinUrl = $domain . '/' . rawurlencode($appId) . '/' . rawurlencode($providerMeetingId);
+        } else {
+            $joinUrl = $domain . '/' . rawurlencode($providerMeetingId);
+        }
 
         return $this->response($providerMeetingId, $providerUuid, $joinUrl, $password, $data, 'create');
     }
@@ -27,8 +35,17 @@ final class JitsiProvider implements ProviderInterface
 
         $providerUuid = trim((string) ($data['provider_uuid'] ?? '')) ?: $this->generateUuid();
         $password = trim((string) ($data['meeting_password'] ?? $data['password'] ?? '')) ?: $this->generatePassword();
-        $domain = \FormaLms\lib\Get::sett('tangerinelive_jitsimeet_domain');
-        $joinUrl = trim((string) ($data['join_url'] ?? '')) ?: rtrim($domain, '/') . '/' . rawurlencode($providerMeetingId);
+
+        $domain = rtrim((string)\FormaLms\lib\Get::sett('tangerinelive_jitsimeet_domain'), '/');
+        $appId = trim((string)\FormaLms\lib\Get::sett('tangerinelive_jitsimeet_app_id', ''));
+
+        $isJaas = str_contains($domain, '8x8.vc');
+
+        if ($isJaas) {
+            $joinUrl = $domain . '/' . rawurlencode($appId) . '/' . rawurlencode($providerMeetingId);
+        } else {
+            $joinUrl = $domain . '/' . rawurlencode($providerMeetingId);
+        }
 
         return $this->response($providerMeetingId, $providerUuid, $joinUrl, $password, $data, 'update');
     }

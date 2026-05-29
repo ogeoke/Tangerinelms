@@ -35,8 +35,25 @@ if ($exitUrl === '') {
     $exitUrl = \FormaLms\lib\Get::site_url() . 'appLms/index.php?r=lms/tangerinelive/show';
 }
 
+$appLogoUrl = '';
+if (class_exists('Layout') && method_exists('Layout', 'getAppLogo')) {
+    $appLogoUrl = (string) \Layout::getAppLogo();
+}
+if ($appLogoUrl === '') {
+    $appLogoUrl = \FormaLms\lib\Get::site_url() . 'files/common/brands/main_logo.png';
+}
+
+$meetingTitleSafe = htmlspecialchars($meetingTitle, ENT_QUOTES, 'UTF-8');
+$formattedProviderSafe = htmlspecialchars($formattedProvider, ENT_QUOTES, 'UTF-8');
+$formattedDurationSafe = htmlspecialchars($formattedDuration, ENT_QUOTES, 'UTF-8');
+$appLogoUrlSafe = htmlspecialchars($appLogoUrl, ENT_QUOTES, 'UTF-8');
+
 ?>
 <style>
+    :root {
+        --topbar-height: 88px;
+    }
+
     .main-header,
     .theme-primary.fixed .main-header,
     .fixed .main-header,
@@ -62,42 +79,124 @@ if ($exitUrl === '') {
     }
 
     .topbar {
-        background: #fff;
-        padding: 15px 25px;
-        border-bottom: 1px solid #ddd;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: saturate(180%) blur(8px);
+        padding: 14px 22px;
+        border-bottom: 1px solid #e7ebf1;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
         display: flex;
         justify-content: space-between;
         align-items: center;
+        gap: 18px;
         width: 100%;
-        height: 80px;
+        min-height: var(--topbar-height);
+        position: relative;
+        z-index: 3;
     }
 
-    .topbar-left h2 {
+    .topbar-brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 0;
+    }
+
+    .topbar-logo {
+        max-height: 42px;
+        width: auto;
+        max-width: 160px;
+        object-fit: contain;
+    }
+
+    .topbar-center {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .topbar-left h2,
+    .topbar-center h2 {
         margin: 0;
-        font-size: 22px;
+        font-size: 20px;
+        font-weight: 600;
+        color: #0f172a;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
-    .topbar small {
-        color: #777;
+    .topbar-meta {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-top: 4px;
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .topbar-meta span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .topbar-btn {
+        border: 1px solid #d0d8e5;
+        background: #fff;
+        color: #334155;
+        border-radius: 10px;
+        height: 40px;
+        padding: 0 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all .15s ease;
+    }
+
+    .topbar-btn:hover {
+        border-color: #b8c5db;
+        background: #f8fafc;
+    }
+
+    .topbar-btn.topbar-btn-leave {
+        border-color: #f4c7cd;
+        color: #b42318;
+        background: #fff6f7;
+    }
+
+    .topbar-btn.topbar-btn-leave:hover {
+        border-color: #eea4af;
+        background: #ffecef;
     }
 
     .status {
-        background: #28a745;
+        background: #16a34a;
         color: #fff;
         padding: 6px 12px;
-        border-radius: 20px;
+        border-radius: 999px;
         font-size: 13px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
     }
 
     #jitsi-container {
         width: 100%;
-        height: calc(100vh - 80px);
+        height: calc(100vh - var(--topbar-height));
         overflow: hidden;
     }
 
     #meeting-overlay {
         position: fixed;
-        inset: 80px 0 0 0;
+        inset: var(--topbar-height) 0 0 0;
         background: #fff;
         z-index: 99999;
         display: flex;
@@ -129,19 +228,52 @@ if ($exitUrl === '') {
 .meeting-overlay-content p{
     color:#666;
 }
+
+    @media (max-width: 920px) {
+        :root {
+            --topbar-height: 132px;
+        }
+
+        .topbar {
+            flex-wrap: wrap;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .topbar-actions {
+            width: 100%;
+            justify-content: flex-end;
+        }
+
+        .topbar-center h2 {
+            white-space: normal;
+            line-height: 1.25;
+        }
+    }
 </style>
 
 <div class="topbar">
-    <img class="main_logo" src="http://localhost:8090/files/common/brands/main_logo.png" alt="logo">
-    <div class="topbar-left">
-        <h2><?= $meetingTitle ?></h2>
+    <div class="topbar-brand">
+        <img class="topbar-logo" src="<?= $appLogoUrlSafe ?>" alt="Company logo">
     </div>
 
-    <div>
+    <div class="topbar-center topbar-left">
+        <h2><?= $meetingTitleSafe ?></h2>
+        <div class="topbar-meta">
+            <span><i class="fa fa-video-camera"></i><?= $formattedProviderSafe ?></span>
+            <span><i class="fa fa-clock-o"></i><?= $formattedDurationSafe ?></span>
+        </div>
+    </div>
+
+    <div class="topbar-actions">
         <span class="status">
             <i class="fa fa-circle"></i>
             Live
         </span>
+        <button id="topbar-leave-btn" type="button" class="topbar-btn topbar-btn-leave" title="Leave meeting">
+            <i class="fa fa-sign-out"></i>
+            Leave Meeting
+        </button>
     </div>
 </div>
 <div id="jitsi-container"></div>
@@ -311,6 +443,7 @@ if (!empty($appId)) {
             }
 
             const exitUrl = <?php echo json_encode($exitUrl); ?>;
+            const topbarLeaveBtn = document.getElementById('topbar-leave-btn');
 
             const buildLeaveFormData = (status) => {
                 const formData = new FormData();
@@ -391,6 +524,23 @@ if (!empty($appId)) {
                     redirectToExit(1000);
                 }
             };
+
+            const leaveMeetingFromTopbar = async (event) => {
+                if (event) {
+                    event.preventDefault();
+                }
+
+                if (topbarLeaveBtn) {
+                    topbarLeaveBtn.disabled = true;
+                }
+
+                await handleMeetingExit('left');
+            };
+
+
+            if (topbarLeaveBtn) {
+                topbarLeaveBtn.addEventListener('click', leaveMeetingFromTopbar);
+            }
 
             // Store current user's participant id and join timestamp
             window._tangerine_current_participant_id = null;

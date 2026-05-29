@@ -285,10 +285,12 @@ class AggregatedcertificateAlms extends Model
 
   public function getPathsFromIdParent($idParent)
   {
+    $tenant_query = getTenantQuery('%lms_category');
     $q = 'SELECT path,idCategory,lev, iLeft, iRight FROM %lms_category'
-      . ' WHERE idParent = ' . $idParent . '';
+      . ' WHERE idParent = ' . $idParent . '' . $tenant_query;
 
     $rs = sql_query($q);
+    $nodesArr = [];
     $i = 0;
     while ($rows = sql_fetch_array($rs)) {
       $nodesArr[$i]['text'] = $rows['path'];

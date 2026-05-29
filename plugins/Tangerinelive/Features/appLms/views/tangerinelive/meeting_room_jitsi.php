@@ -90,8 +90,6 @@ if ($exitUrl === '') {
     }
 
     #jitsi-container {
-        border: 1px solid red;
-        height: 100%;
         width: 100%;
         height: calc(100vh - 80px);
         overflow: hidden;
@@ -148,13 +146,6 @@ if ($exitUrl === '') {
 </div>
 <div id="jitsi-container"></div>
 
-<div id="meeting-exit-overlay" style="display:none;">
-    <div class="exit-content">
-        <i class="fa fa-spinner fa-spin"></i>
-        <h3>Leaving meeting...</h3>
-        <p>Please wait while we save your attendance.</p>
-    </div>
-</div>
 <div id="meeting-overlay">
     <div class="meeting-overlay-content">
         <i class="fa fa-spinner fa-spin"></i>
@@ -181,6 +172,7 @@ if (!empty($appId)) {
     window._tangerine_exit_sync_started = false;
     window._tangerine_exit_redirected = false;
     window._tangerine_leave_sync = null;
+    window._tangerine_overlay_hide_timeout = null;
 
     const initIframeAPI = () => {
         const domain = <?php echo json_encode($appDomain ?: '8x8.vc'); ?>;
@@ -259,6 +251,14 @@ if (!empty($appId)) {
 
         if (!overlay) return;
 
+        if (window._tangerine_overlay_hide_timeout) {
+            clearTimeout(window._tangerine_overlay_hide_timeout);
+            window._tangerine_overlay_hide_timeout = null;
+        }
+
+        // hideOverlay sets display:none after the fade-out; restore it before re-showing.
+        overlay.style.display = 'flex';
+
         document.getElementById(
             'meeting-overlay-title'
         ).innerText = title;
@@ -286,8 +286,9 @@ if (!empty($appId)) {
             'hidden'
         );
 
-        setTimeout(() => {
+        window._tangerine_overlay_hide_timeout = setTimeout(() => {
             overlay.style.display='none';
+            window._tangerine_overlay_hide_timeout = null;
         },300);
 
     };
@@ -341,13 +342,20 @@ if (!empty($appId)) {
                 return window._tangerine_leave_sync;
             };
 
-            const redirectToExit = () => {
+            const redirectToExit = (delay = 1000) => {
                 if (window._tangerine_exit_redirected) {
                     return;
                 }
 
                 window._tangerine_exit_redirected = true;
-                window.location.replace(exitUrl);
+
+                if (delay > 0) {
+                    setTimeout(() => {
+                        window.location.replace(exitUrl);
+                    }, delay);
+                } else {
+                    window.location.replace(exitUrl);
+                }
             };
 
             const handleMeetingExit = async (status = 'left') => {
@@ -367,11 +375,20 @@ if (!empty($appId)) {
                 }
 
                 try {
-                    await syncLeaveAttendance(status);
+                    // Give up to 8 seconds for sync, then proceed with redirect
+                    const syncTimeout = new Promise((_, reject) =>
+                        setTimeout(() => reject(new Error('Sync timeout')), 8000)
+                    );
+                    await Promise.race([
+                        syncLeaveAttendance(status),
+                        syncTimeout
+                    ]);
+                    console.log('Attendance synced successfully');
                 } catch (e) {
-                    console.error('Error while syncing leave attendance', e);
+                    console.warn('Attendance sync timeout or error:', e.message);
                 } finally {
-                    redirectToExit();
+                    // Redirect after 1 second to ensure user sees the "Leaving meeting" message
+                    redirectToExit(1000);
                 }
             };
 

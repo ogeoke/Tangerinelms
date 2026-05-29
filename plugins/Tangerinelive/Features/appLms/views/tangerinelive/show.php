@@ -416,7 +416,7 @@ echo getContentHeader(
                         <!-- Filled by JS -->
                     </div>
                     <div class="modal-footer">
-                        <a href="#" target="_blank" rel="noopener noreferrer" id="meetingModalJoin"
+                        <a href="#" rel="noopener noreferrer" id="meetingModalJoin"
                            class="forma-button" style="display:none;">Join</a>
                         <button type="button" class="forma-button forma-button-v1" id="meetingModalClose2">Close</button>
                     </div>

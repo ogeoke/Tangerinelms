@@ -1,1 +1,306 @@
 <?php
+
+use FormaLms\lib\Get;
+
+$meeting = isset($meeting) && is_array($meeting) ? $meeting : [];
+$providerMeetingId = isset($providerMeetingId) ? (string)$providerMeetingId : '';
+$formattedProvider = isset($formattedProvider) ? (string)$formattedProvider : 'Unknown Provider';
+$formattedDuration = isset($formattedDuration) ? (string)$formattedDuration : '-';
+$currentUserName = isset($currentUserName) ? (string)$currentUserName : 'Guest';
+$currentUserEmail = isset($currentUserEmail) ? (string)$currentUserEmail : '';
+
+$meetingTitle = isset($meeting['title']) ? (string)$meeting['title'] : 'Video Conference';
+$meetingPassword = isset($meeting['meeting_password']) ? (string)$meeting['meeting_password'] : '';
+
+$currentUserId = isset($currentUserId) ? (int)$currentUserId : 0;
+$isSuperAdmin = isset($isSuperAdmin) ? (bool)$isSuperAdmin : false;
+$isModerator = ($isSuperAdmin || ($currentUserId > 0 && $currentUserId === (int)$meeting['creator_id']));
+
+$zoomSdkKey = 'H_I4wvOzTDyWuhI1jYf49g'; //trim((string)Get::sett('tangerinelive_zoom_client_id', ''));
+$zoomSdkSecret = 'OfOrbe7VJF2qQKh0nvD7P1J3SWwRnXiq'; //trim((string)Get::sett('tangerinelive_zoom_client_secret', ''));
+$zoomRole = $isModerator ? 1 : 0;
+$zoomSignature = '';
+$providerMeetingUrl = isset($meeting['provider_meeting_url']) ? trim((string)$meeting['provider_meeting_url']) : '';
+
+if ($zoomSdkKey !== '' && $zoomSdkSecret !== '' && ctype_digit($providerMeetingId)) {
+    $issuedAt = time() - 30;
+    $expiresAt = $issuedAt + (2 * 60 * 60);
+    $signaturePayload = [
+            'sdkKey' => $zoomSdkKey,
+            'appKey' => $zoomSdkKey,
+            'mn' => (string)$providerMeetingId,
+            'role' => (int)$zoomRole,
+            'iat' => $issuedAt,
+            'exp' => $expiresAt,
+            'tokenExp' => $expiresAt,
+            'video_webrtc_mode' => 1
+    ];
+
+    $header = ['alg' => 'HS256', 'typ' => 'JWT'];
+    $base64UrlEncode = static function ($data) {
+        return rtrim(strtr(base64_encode($data), '+/', '-_'), '=');
+    };
+
+    $encodedHeader = $base64UrlEncode(json_encode($header));
+    $encodedPayload = $base64UrlEncode(json_encode($signaturePayload, JSON_UNESCAPED_SLASHES));
+    $toSign = $encodedHeader . '.' . $encodedPayload;
+    $signature = hash_hmac('sha256', $toSign, $zoomSdkSecret, true);
+    $zoomSignature = $toSign . '.' . $base64UrlEncode($signature);
+}
+
+$exitUrl = isset($exitUrl) ? trim((string)$exitUrl) : '';
+if ($exitUrl === '') {
+    $exitUrl = \FormaLms\lib\Get::site_url() . 'appLms/index.php?r=lms/tangerinelive/show';
+}
+
+$appLogoUrl = '';
+if (class_exists('Layout') && method_exists('Layout', 'getAppLogo')) {
+    $appLogoUrl = (string)\Layout::getAppLogo();
+}
+if ($appLogoUrl === '') {
+    $appLogoUrl = \FormaLms\lib\Get::site_url() . 'files/common/brands/main_logo.png';
+}
+
+$meetingTitleSafe = htmlspecialchars($meetingTitle, ENT_QUOTES, 'UTF-8');
+$formattedProviderSafe = htmlspecialchars($formattedProvider, ENT_QUOTES, 'UTF-8');
+$formattedDurationSafe = htmlspecialchars($formattedDuration, ENT_QUOTES, 'UTF-8');
+$appLogoUrlSafe = htmlspecialchars($appLogoUrl, ENT_QUOTES, 'UTF-8');
+
+?>
+
+<style>
+    html,
+    body {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        overflow: hidden !important;
+    }
+
+    #zmmtg-root {
+        inset: 0 !important;
+    }
+
+    .main-header,
+    .theme-primary.fixed .main-header,
+    .fixed .main-header,
+    .main-sidebar,
+    .light-skin .main-sidebar,
+    .fixed .main-sidebar {
+        display: none !important;
+    }
+
+    .fixed .content-wrapper,
+    .content-wrapper {
+        padding-top: 0 !important;
+        margin-left: 0 !important;
+    }
+
+    .main-footer {
+        display: none !important;
+    }
+
+    .content-wrapper .container-full .content {
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    #meeting-overlay {
+        position: fixed;
+        inset: 0;
+        background: #fff;
+        z-index: 99999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        transition: opacity .25s ease;
+    }
+
+    #meeting-overlay.hidden {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .meeting-overlay-content {
+        text-align: center;
+        max-width: 420px;
+        padding: 20px;
+    }
+
+    .meeting-overlay-content i {
+        font-size: 42px;
+        margin-bottom: 15px;
+    }
+
+    .meeting-overlay-content h3 {
+        margin-bottom: 8px;
+    }
+
+    .meeting-overlay-content p {
+        color: #666;
+    }
+
+
+    #zmmtg-root,
+    #zmmtg-root .meeting-client,
+    #zmmtg-root .meeting-client-inner {
+        width: 100% !important;
+        height: 100% !important;
+        max-height: none !important;
+    }
+
+    #zmmtg-root .footer,
+    #zmmtg-root .meeting-footer,
+    #zmmtg-root .wc-footer,
+    #wc-footer {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        bottom: 0 !important;
+        margin-left: 0 !important;
+        z-index: 200 !important;
+    }
+
+    #zmmtg-root .footer {
+        height: auto !important;
+    }
+
+    .ai-float-pill {
+        display: none !important;
+    }
+</style>
+
+<div id="meeting-overlay">
+    <div class="meeting-overlay-content">
+        <i class="fa fa-spinner fa-spin"></i>
+        <h3 id="meeting-overlay-title">Joining meeting...</h3>
+        <p id="meeting-overlay-message">Please wait while we prepare your video conference.</p>
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://source.zoom.us/6.0.2/css/bootstrap.css">
+<link rel="stylesheet" href="https://source.zoom.us/6.0.2/css/react-select.css">
+
+<script type="text/javascript">
+    (function () {
+        const zoomConfig = {
+            sdkKey: <?= json_encode($zoomSdkKey, JSON_UNESCAPED_SLASHES) ?>,
+            signature: <?= json_encode($zoomSignature, JSON_UNESCAPED_SLASHES) ?>,
+            meetingNumber: <?= json_encode($providerMeetingId, JSON_UNESCAPED_SLASHES) ?>,
+            password: <?= json_encode($meetingPassword, JSON_UNESCAPED_SLASHES) ?>,
+            userName: <?= json_encode($currentUserName, JSON_UNESCAPED_SLASHES) ?>,
+            userEmail: <?= json_encode($currentUserEmail, JSON_UNESCAPED_SLASHES) ?>,
+            leaveUrl: <?= json_encode($exitUrl, JSON_UNESCAPED_SLASHES) ?>,
+            fallbackJoinUrl: <?= json_encode($providerMeetingUrl, JSON_UNESCAPED_SLASHES) ?>
+        };
+
+        const overlay = document.getElementById('meeting-overlay');
+        const overlayTitle = document.getElementById('meeting-overlay-title');
+        const overlayMessage = document.getElementById('meeting-overlay-message');
+        const leaveButton = document.getElementById('topbar-leave-btn');
+
+        function setOverlay(title, message, isError) {
+            if (!overlay || !overlayTitle || !overlayMessage) return;
+            overlayTitle.textContent = title;
+            overlayMessage.textContent = message;
+            overlay.classList.remove('hidden');
+            if (isError) overlay.style.background = '#fff7f7';
+        }
+
+        function hideOverlay() {
+            if (overlay) overlay.classList.add('hidden');
+        }
+
+        function redirectToFallback() {
+            if (zoomConfig.fallbackJoinUrl) {
+                window.location.href = zoomConfig.fallbackJoinUrl;
+                return;
+            }
+            window.location.href = zoomConfig.leaveUrl;
+        }
+
+        function loadScript(src) {
+            return new Promise(function (resolve, reject) {
+                const script = document.createElement('script');
+                script.src = src;
+                script.async = true;
+                script.onload = resolve;
+                script.onerror = reject;
+                document.head.appendChild(script);
+            });
+        }
+
+        function leaveMeeting() {
+            if (window.ZoomMtg && typeof window.ZoomMtg.leaveMeeting === 'function') {
+                window.ZoomMtg.leaveMeeting({});
+            }
+            window.location.href = zoomConfig.leaveUrl;
+        }
+
+        if (!zoomConfig.sdkKey || !zoomConfig.signature || !zoomConfig.meetingNumber) {
+            setOverlay('Unable to start Zoom meeting', 'Meeting SDK credentials or meeting number are missing. Redirecting to external join link.', true);
+            window.setTimeout(redirectToFallback, 1800);
+            return;
+        }
+
+        Promise.all([
+            loadScript('https://source.zoom.us/6.0.2/lib/vendor/react.min.js'),
+            loadScript('https://source.zoom.us/6.0.2/lib/vendor/react-dom.min.js'),
+            loadScript('https://source.zoom.us/6.0.2/lib/vendor/redux.min.js'),
+            loadScript('https://source.zoom.us/6.0.2/lib/vendor/redux-thunk.min.js'),
+            loadScript('https://source.zoom.us/6.0.2/lib/vendor/lodash.min.js')
+        ])
+            .then(function () {
+                return loadScript('https://source.zoom.us/6.0.2/zoom-meeting-6.0.2.min.js');
+            })
+            .then(function () {
+                if (!window.ZoomMtg) {
+                    throw new Error('Zoom SDK failed to load');
+                }
+
+                document.body.classList.add('zoom-webclient-active');
+
+                window.ZoomMtg.setZoomJSLib('https://source.zoom.us/6.0.2/lib', '/av');
+
+                // Start loading SDK assets immediately
+                window.ZoomMtg.preLoadWasm();
+                window.ZoomMtg.prepareWebSDK();
+                window.ZoomMtg.i18n.load('en-US');
+                window.ZoomMtg.i18n.reload('en-US');
+
+                return new Promise(function (resolve, reject) {
+                    window.ZoomMtg.init({
+                        leaveUrl: zoomConfig.leaveUrl,
+                        disablePreview: true,
+                        isLockBottom: true,
+                        patchJsMedia: true,
+                        disableCORP: true,
+                        success: resolve,
+                        error: reject
+                    });
+                });
+            })
+            .then(function () {
+                return new Promise(function (resolve, reject) {
+                    window.ZoomMtg.join({
+                        signature: zoomConfig.signature,
+                        meetingNumber: zoomConfig.meetingNumber,
+                        passWord: zoomConfig.password,
+                        userName: zoomConfig.userName,
+                        userEmail: zoomConfig.userEmail,
+                        success: resolve,
+                        error: reject
+                    });
+                });
+            })
+            .then(function () {
+                hideOverlay();
+            })
+            .catch(function (error) {
+                console.error('Zoom Web Client join error:', error);
+                setOverlay('Could not join Zoom meeting', 'The Web Client session failed to start. Redirecting to the Zoom join link.', true);
+                window.setTimeout(redirectToFallback, 2200);
+            });
+    })();
+</script>

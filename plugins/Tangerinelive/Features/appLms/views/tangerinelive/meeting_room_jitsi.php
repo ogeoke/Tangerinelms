@@ -26,7 +26,7 @@ $appDomain = trim((string)Get::sett('tangerinelive_jitsimeet_domain', ''));
 
 $jwt = '';
 if (isset($model) && is_object($model) && method_exists($model, 'generateJitsiMeetJwtToken')) {
-    $jwt = (string) $model->generateJitsiMeetJwtToken($isModerator, $providerMeetingId);
+    $jwt = (string)$model->generateJitsiMeetJwtToken($isModerator, $providerMeetingId);
 }
 
 $authentic_request = Util::getSignature();
@@ -37,7 +37,7 @@ if ($exitUrl === '') {
 
 $appLogoUrl = '';
 if (class_exists('Layout') && method_exists('Layout', 'getAppLogo')) {
-    $appLogoUrl = (string) \Layout::getAppLogo();
+    $appLogoUrl = (string)\Layout::getAppLogo();
 }
 if ($appLogoUrl === '') {
     $appLogoUrl = \FormaLms\lib\Get::site_url() . 'files/common/brands/main_logo.png';
@@ -225,9 +225,9 @@ $appLogoUrlSafe = htmlspecialchars($appLogoUrl, ENT_QUOTES, 'UTF-8');
         margin-bottom: 8px;
     }
 
-.meeting-overlay-content p{
-    color:#666;
-}
+    .meeting-overlay-content p {
+        color: #666;
+    }
 
     @media (max-width: 920px) {
         :root {
@@ -327,39 +327,39 @@ if (!empty($appId)) {
                 hiddenPremeetingButtons: ['invite'],
                 disableInviteFunctions: true,
                 toolbarButtons: [
-                   'camera',
-                   'chat',
-                   'closedcaptions',
-                   'desktop',
-                   'download',
-                   'embedmeeting',
-                   'etherpad',
-                   'feedback',
-                   'filmstrip',
-                   'fullscreen',
-                   'hangup',
-                   'help',
-                   'highlight',
-                   // 'invite',
-                   'linktosalesforce',
-                   'livestreaming',
-                   'microphone',
-                   'noisesuppression',
-                   'participants-pane',
-                   'profile',
-                   'raisehand',
-                   'recording',
-                   'security',
-                   'select-background',
-                   'settings',
-                   'shareaudio',
-                   'sharedvideo',
-                   'shortcuts',
-                   'stats',
-                   'tileview',
-                   'toggle-camera',
-                   'videoquality',
-                   'whiteboard',
+                    'camera',
+                    'chat',
+                    'closedcaptions',
+                    'desktop',
+                    'download',
+                    'embedmeeting',
+                    'etherpad',
+                    'feedback',
+                    'filmstrip',
+                    'fullscreen',
+                    'hangup',
+                    'help',
+                    'highlight',
+                    // 'invite',
+                    'linktosalesforce',
+                    'livestreaming',
+                    'microphone',
+                    'noisesuppression',
+                    'participants-pane',
+                    'profile',
+                    'raisehand',
+                    'recording',
+                    'security',
+                    'select-background',
+                    'settings',
+                    'shareaudio',
+                    'sharedvideo',
+                    'shortcuts',
+                    'stats',
+                    'tileview',
+                    'toggle-camera',
+                    'videoquality',
+                    'whiteboard',
                 ],
             },
             interfaceConfigOverwrite: {
@@ -419,9 +419,9 @@ if (!empty($appId)) {
         );
 
         window._tangerine_overlay_hide_timeout = setTimeout(() => {
-            overlay.style.display='none';
+            overlay.style.display = 'none';
             window._tangerine_overlay_hide_timeout = null;
-        },300);
+        }, 300);
 
     };
 
@@ -438,7 +438,7 @@ if (!empty($appId)) {
                 iframe.addEventListener('load', () => {
                         hideOverlay();
                     },
-                    { once:true }
+                    {once: true}
                 );
             }
 

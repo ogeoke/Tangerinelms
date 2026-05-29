@@ -2,13 +2,13 @@
     echo '<input type="hidden" id="userselector_input_' . $id . '" name="userselector_input[' . $id . ']" value="" />';
 } ?>
 <div id="<?php echo $id; ?>_tabview">
-	<ul class="nav nav-tabs">
+	<ul class="nav nav-pills">
 		<?php
         if ($show_user_selector) { ?>
 			<li<?php if ($selected_tab == 'user') {
             echo ' class="active"';
         } ?>>
-			<a href="#<?php echo $id . '_user_tab'; ?>" data-toggle="tab"><em><?php echo Lang::t('_USERS', 'admin_user_management'); ?></em></a>
+			<a href="#<?php echo $id . '_user_tab'; ?>" data-toggle="pill" class="nav-link"><em><?php echo Lang::t('_USERS', 'admin_user_management'); ?></em></a>
 		</li>
 		<?php
         }
@@ -16,7 +16,7 @@
 			<li<?php if ($selected_tab == 'group') {
             echo ' class="active"';
         } ?>>
-			<a href="#<?php echo $id . '_group_tab'; ?>" data-toggle="tab"><em><?php echo Lang::t('_GROUPS', 'admin_user_management'); ?></em></a>
+			<a href="#<?php echo $id . '_group_tab'; ?>" data-toggle="pill" class="nav-link"><em><?php echo Lang::t('_GROUPS', 'admin_user_management'); ?></em></a>
 		</li>
 		<?php
         }
@@ -24,7 +24,7 @@
 			<li<?php if ($selected_tab == 'orgchart') {
             echo ' class="active"';
         } ?>>
-			<a href="#<?php echo $id . '_orgchart_tab'; ?>" data-toggle="tab"><em><?php echo Lang::t('_ORGCHART', 'admin_user_management'); ?></em></a>
+			<a href="#<?php echo $id . '_orgchart_tab'; ?>" data-toggle="pill" class="nav-link"><em><?php echo Lang::t('_ORGCHART', 'admin_user_management'); ?></em></a>
 		</li>
 		<?php
         }
@@ -32,7 +32,7 @@
 			<li<?php if ($selected_tab == 'fncrole') {
             echo ' class="active"';
         } ?>>
-			<a href="#<?php echo $id . '_fncrole_tab'; ?>" data-toggle="tab"><em><?php echo Lang::t('_FUNCTIONAL_ROLE', 'fncroles'); ?></em></a>
+			<a href="#<?php echo $id . '_fncrole_tab'; ?>" data-toggle="pill" class="nav-link"><em><?php echo Lang::t('_FUNCTIONAL_ROLE', 'fncroles'); ?></em></a>
 		</li>
 		<?php
         } ?>

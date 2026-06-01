@@ -277,16 +277,6 @@ class TenantHelper
                 $m->removeAdminAssociation($userIdst);
             });
 
-            $defaultMailSettingsResult = self::createDefaultMailSettingsForNewTenant((int)$orgId);
-            if (!$defaultMailSettingsResult['success']) {
-                throw new Exception("Error creating default mail settings: " . implode("\n", $defaultMailSettingsResult['errors']));
-            }
-
-            // Rollback default mail settings
-            TenantRollback::addRollbackAction(function () use ($orgId) {
-                self::rollbackDefaultMailSettingsForTenant((int)$orgId);
-            });
-
             $defaultMailTemplatesResult = self::createDefaultMailTemplatesForNewTenant((int)$orgId);
             if (!$defaultMailTemplatesResult['success']) {
                 throw new Exception("Error creating default mail templates: " . implode("\n", $defaultMailTemplatesResult['errors']));
@@ -1356,75 +1346,6 @@ class TenantHelper
         return preg_replace('/[^a-zA-Z0-9_\-]/', '', $input);
     }
 
-    public static function createDefaultMailSettingsForNewTenant(int $tenantId)
-    {
-        $result = [
-            'success' => true,
-            'errors' => []
-        ];
-
-        try {
-            if ($tenantId <= 0) {
-                throw new InvalidArgumentException("Invalid tenant ID.");
-            }
-
-            sql_start_transaction();
-
-            $insertConfig = "INSERT INTO %adm_mail_configs (`title`, `system`, `tenant_id`)
-                                VALUES ('DEFAULT', 1, " . (int)$tenantId . ")";
-
-            if (!sql_query($insertConfig)) {
-                throw new Exception("Failed to create default mail config.");
-            }
-
-            $mailConfigId = sql_insert_id();
-
-            $defaultFields = [
-                'useSmtpDatabase'        => 'on',
-                'useSmtp'                => '',
-                'smtpHost'               => 'localhost',
-                'smtpPort'               => '',
-                'smtpSecure'             => '',
-                'smtpAutoTls'            => '',
-                'smtpUser'               => '',
-                'smtpPwd'                => '',
-                'smtpDebug'              => '',
-                'senderMailNotification' => '',
-                'senderNameNotification' => '',
-                'senderMailSystem'       => '',
-                'senderNameSystem'       => '',
-                'senderCcMails'          => '',
-                'senderCcnMails'         => '',
-                'helperDeskMail'         => '',
-                'helperDeskSubject'      => '',
-                'helperDeskName'         => '',
-                'replytoName'            => '',
-                'replytoMail'            => ''
-            ];
-
-            foreach ($defaultFields as $type => $value) {
-                $insertField = "INSERT INTO %adm_mail_configs_fields (mailConfigId, type, value)
-                                    VALUES (
-                                        " . (int)$mailConfigId . ",
-                                        '" . sanitizeData($type) . "',
-                                        '" . sanitizeData($value) . "'
-                                    )";
-
-                if (!sql_query($insertField)) {
-                    throw new Exception("Failed to create mail setting field: " . $type);
-                }
-            }
-
-            sql_commit();
-        } catch (Exception $e) {
-            sql_rollBack();
-            $result['success'] = false;
-            $result['errors'][] = $e->getMessage();
-        }
-
-        return $result;
-    }
-
     public static function createDefaultMailTemplatesForNewTenant(int $tenantId): array
     {
         $result = [
@@ -1485,17 +1406,6 @@ class TenantHelper
         }
 
         return $result;
-    }
-
-    public static function rollbackDefaultMailSettingsForTenant(int $tenantId): void
-    {
-        $res = sql_query("SELECT id FROM %adm_mail_configs WHERE tenant_id = " . (int)$tenantId);
-
-        while ($row = sql_fetch_assoc($res)) {
-            sql_query("DELETE FROM %adm_mail_configs_fields WHERE mailConfigId = " . (int)$row['id']);
-        }
-
-        sql_query("DELETE FROM %adm_mail_configs WHERE tenant_id = " . (int)$tenantId);
     }
 
     public static function createDefaultMobileAppSettingsForNewTenant(int $tenantId, string $company_name): array

@@ -305,91 +305,119 @@ if (!function_exists('isSubdomainVerified')) {
 
         $tenantId = $domainData['tenant_id'];
         $authentic_request = \Util::getSignature();
+        $redirectUrlJson = json_encode($redirectUrl);
+        $authenticRequestJson = json_encode($authentic_request);
 
         $GLOBALS['page']->add(
             "<script>
-document.addEventListener('DOMContentLoaded', function () {
-    Swal.fire({
-        icon: 'warning',
-        title: 'Domain Not Verified',
-        html: `
-            <div class='text-left'>
-                <p>This tenant domain is not yet verified.</p>
-                <p>Please verify your email or contact your administrator.</p>
-            </div>
-        `,
-        showCancelButton: true,
-        confirmButtonText: 'Back Home',
-        cancelButtonText: 'Resend Verification',
-        customClass: {
-            confirmButton: 'forma-button forma-button-v1',
-            cancelButton: 'forma-button ms-3'
-        },
-        buttonsStyling: false,
-        allowOutsideClick: false,
-        showLoaderOnConfirm: true,
-        preConfirm: (login) => {
-            return new Promise((resolve) => {
-                resolve();
-            });
-        }
-    }).then((result) => {
-        if (result.isConfirmed) {
-            window.location.href = '" . $redirectUrl . "';
-        } else if (result.dismiss === Swal.DismissReason.cancel) {
-            Swal.fire({
-                title: 'Sending Verification Email',
-                html: 'Please wait...',
-                allowOutsideClick: false,
-                didOpen: () => {
-                    Swal.showLoading();
-                    const formData = new FormData();
-                    formData.append('orgId', " . $tenantId . ");
-                    formData.append('is_ajax', 1);
-                    formData.append('authentic_request', '" . $authentic_request . "');
-                    
-                    fetch('index.php?r=adm/homepage/resend_verification', {
-                        method: 'POST',
-                        body: formData
-                    })
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.success) {
-                            Swal.fire({
-                                icon: 'success',
-                                title: 'Email Sent!',
-                                text: 'Verification email has been resent successfully.',
-                                confirmButtonText: 'OK',
-                                customClass: {confirmButton: 'forma-button'},
-                                buttonsStyling: false
-                            });
-                        } else {
-                            Swal.fire({
-                                icon: 'error',
-                                title: 'Error',
-                                text: data.message || 'Failed to resend verification email',
-                                confirmButtonText: 'OK',
-                                customClass: {confirmButton: 'forma-button'},
-                                buttonsStyling: false
-                            });
-                        }
-                    })
-                    .catch(error => {
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Error',
-                            text: 'An error occurred while sending the verification email',
-                            confirmButtonText: 'OK',
-                            customClass: {confirmButton: 'forma-button'},
-                            buttonsStyling: false
+                document.addEventListener('DOMContentLoaded', function () {
+                    setTimeout(function () {
+                        var redirectUrl = " . $redirectUrlJson . ";
+                        var tenantId = " . $tenantId . ";
+                        var authenticRequest = " . $authenticRequestJson . ";
+
+                        var overlay = document.createElement('div');
+                        overlay.id = 'tenant-domain-verification-overlay';
+                        overlay.innerHTML = `
+                            <div class='tenant-modal' role='dialog' aria-modal='true' aria-labelledby='tenant-modal-title'>
+                                <button type='button' id='tenant-close' class='tenant-close' aria-label='Back Home' title='Back Home'>&times;</button>
+                                <h2 id='tenant-modal-title'>Domain Not Verified</h2>
+                                <p>This tenant domain is not yet verified.</p>
+                                <p>Please verify your email or contact your administrator.</p>
+                                <div class='tenant-status' id='tenant-verification-status'></div>
+                                <div class='tenant-actions'>
+                                    <button type='button' id='tenant-back-home' class='forma-button forma-button-v1'>Back Home</button>
+                                    <button type='button' id='tenant-resend' class='forma-button ms-3'>Resend Verification</button>
+                                    <button type='button' id='tenant-ok' class='forma-button' style='display:none;'>OK</button>
+                                </div>
+                            </div>
+                        `;
+
+                        document.body.appendChild(overlay);
+
+                        var previousOverflow = document.body.style.overflow;
+                        document.body.style.overflow = 'hidden';
+
+                        var backButton = document.getElementById('tenant-back-home');
+                        var closeButton = document.getElementById('tenant-close');
+                        var resendButton = document.getElementById('tenant-resend');
+                        var okButton = document.getElementById('tenant-ok');
+                        var statusNode = document.getElementById('tenant-verification-status');
+
+                        var setBusy = function (busy) {
+                            backButton.disabled = busy;
+                            resendButton.disabled = busy;
+                        };
+
+                        var showResult = function (message, isError) {
+                            statusNode.textContent = message;
+                            statusNode.style.color = isError ? '#d32f2f' : '#2e7d32';
+                            backButton.style.display = 'none';
+                            resendButton.style.display = 'none';
+                            okButton.style.display = 'inline-block';
+                            // Change OK behaviour: if there was an error, make OK act as Back Home
+                            if (isError) {
+                                okButton.textContent = 'Back Home';
+                                okButton.onclick = function () {
+                                    window.location.href = redirectUrl;
+                                };
+                            } else {
+                                okButton.textContent = 'OK';
+                                okButton.onclick = function () {
+                                    closeOverlay();
+                                };
+                            }
+                            okButton.focus();
+                        };
+
+                        var closeOverlay = function () {
+                            document.body.style.overflow = previousOverflow;
+                            overlay.remove();
+                        };
+
+                        backButton.addEventListener('click', function () {
+                            window.location.href = redirectUrl;
                         });
-                    });
-                }
-            });
-        }
-    });
-});
-</script>",
+
+                        closeButton.addEventListener('click', function () {
+                            window.location.href = redirectUrl;
+                        });
+
+                        resendButton.addEventListener('click', function () {
+                            setBusy(true);
+                            statusNode.textContent = 'Sending verification email...';
+                            statusNode.style.color = '#333';
+
+                            var formData = new FormData();
+                            formData.append('orgId', tenantId);
+                            formData.append('is_ajax', 1);
+                            formData.append('authentic_request', authenticRequest);
+
+                            fetch('index.php?r=adm/homepage/resend_verification', {
+                                method: 'POST',
+                                body: formData
+                            })
+                            .then(function (response) { return response.json(); })
+                            .then(function (data) {
+                                if (data && data.success) {
+                                    showResult('Verification email has been resent successfully.', false);
+                                } else {
+                                    var errorMessage = (data && data.message) ? data.message : 'Failed to resend verification email';
+                                    showResult(errorMessage, true);
+                                }
+                            })
+                            .catch(function () {
+                                showResult('An error occurred while sending the verification email', true);
+                            })
+                            .finally(function () {
+                                setBusy(false);
+                            });
+                        });
+
+                        // okButton handler is assigned dynamically in showResult()
+                    }, 600);
+                });
+            </script>",
             "content"
         );
     }

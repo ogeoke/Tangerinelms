@@ -14,20 +14,20 @@
     </div>
   {% endif %}
 
-  <div id="multiuserselector_tab" style='margin-top:5%;'>
-    <ul class="nav nav-tabs">
+  <div id="multiuserselector_tab" class="tabs-wrapper" style='margin-top:5%;'>
+    <ul class="nav nav-pills">
       {% for tabValue,tab in tabs %}
         {% if tab %}
           {% set tabname = '_' ~ tabValue|upper ~ '_TAB' %}
           {% set tabtrans =  Lang_translate(tabname, 'standard') %}
           <li {% if selection == tabValue %} class='active' {% endif %}>
-            <a data-toggle="tab" href="#multiuser_tab_{{ tabValue }}" rel="{{ tabValue }}"><em>{{ tabtrans }}</em></a>
+            <a data-toggle="pill" href="#multiuser_tab_{{ tabValue }}" class="nav-link" rel="{{ tabValue }}"><em>{{ tabtrans }}</em></a>
           </li>
         {% endif %}
       {% endfor %}
     </ul>
 
-    <div class="tab-content">
+    <div class="tab-content app-card_shadow">
       {% for tabValue,tab in tabs %}
         {% if tab %}
           <div class="tab-pane {% if selection == tabValue %} active {% endif %}" id="multiuser_tab_{{ tabValue }}">
@@ -265,7 +265,7 @@
             e.stopPropagation();
         });
 
-        $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+        $('a[data-toggle="pill"]').on('shown.bs.tab', function (e) {
             var rel = $(this).attr('rel');
             if (rel != 'org') {
                 DTable[rel].DataTable.columns.adjust();

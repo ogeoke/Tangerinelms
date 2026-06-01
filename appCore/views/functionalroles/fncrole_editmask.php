@@ -33,7 +33,7 @@ if (isset($id_fncrole)) {
 //edit name and description in all languages (in a TabView widget)
 $content .= '<div id="fncrole_langs_tab">';
 
-$_tabview_titles = '<ul class="nav nav-tabs">';
+$_tabview_titles = '<ul class="nav nav-pills">';
 $_tabview_contents = '<div class="tab-content">';
 
 //edit name and description in all languages
@@ -43,7 +43,7 @@ foreach ($_langs as $_lang_code => $_lang_data) {
     $_desc = isset($fncrole_langs[$_lang_code]) ? $fncrole_langs[$_lang_code]['description'] : '';
 
     $_tabview_titles .= '<li' . ($_lang_code == Lang::get() ? ' class="active"' : '') . '>'
-        . '<a data-toggle="tab" href="#langs_tab_' . $_lang_code . '"><em>' . $_lang_code //$_lang_data['description']
+        . '<a data-toggle="pill" class="nav-link" href="#langs_tab_' . $_lang_code . '"><em>' . $_lang_code //$_lang_data['description']
         . ($_name == '' && isset($id_group) ? ' (*)' : '')
         . '</em></a></li>';
 

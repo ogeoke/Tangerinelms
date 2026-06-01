@@ -1,4 +1,4 @@
-<?php echo getTitleArea(Lang::t('_CONFIGURATION', 'configuration')); ?>
+<?php echo getContentHeader(Lang::t('_CONFIGURATION', 'configuration'), [['label' => Lang::t('_CONFIGURATION', 'configuration')]]); ?>
 <div class="std_block box">
 	<div id="global_conf" class="tabs-wrapper">
 		<ul class="nav nav-pills"><?php

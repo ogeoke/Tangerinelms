@@ -20,22 +20,9 @@ class ClientInfo
 	public static function ipInfo()
 	{
         $ip = self::getRealIP();
-        if($ip == '127.0.0.1'){
-            $ip = '';
-        }
 
-        $xmlData = @simplexml_load_file("http://www.geoplugin.net/xml.gp?ip=" . $ip);
-
-        $data['country'] = (string)@$xmlData->geoplugin_countryName;
-        $data['countryCode'] = (string)@$xmlData->geoplugin_countryCode;
-        $data['city'] = (string)@$xmlData->geoplugin_city;
-        $data['longitude'] = (string)@$xmlData->geoplugin_longitude;
-        $data['latitude'] = (string)@$xmlData->geoplugin_latitude;
-        $data['ip'] = !empty($ip) ? $ip : (string)@$xmlData->geoplugin_request;
+        $data['ip'] = $ip;
         $data['time'] = date('Y-m-d h:i:s A');
-        if(empty($data['ip'])){
-            $data['ip'] = self::getRealIP();
-        }
 
         return $data;
     }

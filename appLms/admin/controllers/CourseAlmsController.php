@@ -195,7 +195,7 @@ class CourseAlmsController extends AlmsController
         if ($isSuperAdmin && $isCloudInstance) {
             $multitenancy = new MultitenancyAdm();
             $allTenants = $multitenancy->getAllTenants();
-            $tenantsArray = ['all' => 'All'] + array_column($allTenants, 'title', 'orgId');
+            $tenantsArray = ['default'=>'Default', 'all' => 'All'] + array_column($allTenants, 'title', 'orgId');
             $params['tenants'] = $tenantsArray;
         }
 

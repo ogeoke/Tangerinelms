@@ -395,10 +395,10 @@ if ($permissions["subscribe"]) {
 }
 
     $aiCourseBuilderUrl = strtolower(\EnvUtil::getEnv('AI_COURSE_BUILDER_URL'));
-if(!empty($aiCourseBuilderUrl)) {
-    $_table_params["rel_actions"] .= '<a href="index.php?r=alms/course/ai_course_builder" target="_blank">
-            Create AI Course</a>';
-}
+    if(!empty($aiCourseBuilderUrl)) {
+        $_table_params["rel_actions"] .= '<a href="index.php?r=alms/course/ai_course_builder" target="_blank">
+                Create AI Course</a>';
+    }
 
 $this->widget("table", $_table_params);
 ?>

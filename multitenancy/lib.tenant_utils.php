@@ -685,6 +685,9 @@ if (!function_exists('getTenantSettingsQuery')) {
 if (!function_exists('getTenantQuery')) {
     function getTenantQuery($tableName, $tablePrefix = '', $tenantIdField = 'tenant_id', bool $excludeTenantRecordsOnMain = true, $tenantIdOverride = null): string
     {
+        if($tenantIdOverride === 'default') {
+            $tenantIdOverride = null;
+        }
         // Use override if provided
         if ($tenantIdOverride !== null) {
             if ($tenantIdOverride === 'all') {

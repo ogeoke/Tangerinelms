@@ -355,18 +355,10 @@ if (!function_exists('isSubdomainVerified')) {
                             backButton.style.display = 'none';
                             resendButton.style.display = 'none';
                             okButton.style.display = 'inline-block';
-                            // Change OK behaviour: if there was an error, make OK act as Back Home
-                            if (isError) {
-                                okButton.textContent = 'Back Home';
+                            okButton.textContent = 'Back Home';
                                 okButton.onclick = function () {
                                     window.location.href = redirectUrl;
                                 };
-                            } else {
-                                okButton.textContent = 'OK';
-                                okButton.onclick = function () {
-                                    closeOverlay();
-                                };
-                            }
                             okButton.focus();
                         };
 

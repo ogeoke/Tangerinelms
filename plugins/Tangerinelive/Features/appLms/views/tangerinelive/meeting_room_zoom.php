@@ -21,6 +21,7 @@ $zoomSdkSecret = 'OfOrbe7VJF2qQKh0nvD7P1J3SWwRnXiq'; //trim((string)Get::sett('t
 $zoomRole = $isModerator ? 1 : 0;
 $zoomSignature = '';
 $providerMeetingUrl = isset($meeting['provider_meeting_url']) ? trim((string)$meeting['provider_meeting_url']) : '';
+$authentic_request = Util::getSignature();
 
 if ($zoomSdkKey !== '' && $zoomSdkSecret !== '' && ctype_digit($providerMeetingId)) {
     $issuedAt = time() - 30;
@@ -184,6 +185,10 @@ $appLogoUrlSafe = htmlspecialchars($appLogoUrl, ENT_QUOTES, 'UTF-8');
 
 <script type="text/javascript">
     (function () {
+        window._tangerine_exit_sync_started = false;
+        window._tangerine_leave_sync = null;
+        window._tangerine_zoom_participant_id = null;
+
         const zoomConfig = {
             sdkKey: <?= json_encode($zoomSdkKey, JSON_UNESCAPED_SLASHES) ?>,
             signature: <?= json_encode($zoomSignature, JSON_UNESCAPED_SLASHES) ?>,
@@ -192,14 +197,15 @@ $appLogoUrlSafe = htmlspecialchars($appLogoUrl, ENT_QUOTES, 'UTF-8');
             userName: <?= json_encode($currentUserName, JSON_UNESCAPED_SLASHES) ?>,
             userEmail: <?= json_encode($currentUserEmail, JSON_UNESCAPED_SLASHES) ?>,
             leaveUrl: <?= json_encode($exitUrl, JSON_UNESCAPED_SLASHES) ?>,
-            fallbackJoinUrl: <?= json_encode($providerMeetingUrl, JSON_UNESCAPED_SLASHES) ?>
+            fallbackJoinUrl: <?= json_encode($providerMeetingUrl, JSON_UNESCAPED_SLASHES) ?>,
+            authenticRequest: <?= json_encode($authentic_request, JSON_UNESCAPED_SLASHES) ?>,
+            userId: <?= json_encode($currentUserId) ?>,
+            meetingId: <?= json_encode($meeting['id'] ?? null) ?>
         };
 
         const overlay = document.getElementById('meeting-overlay');
         const overlayTitle = document.getElementById('meeting-overlay-title');
         const overlayMessage = document.getElementById('meeting-overlay-message');
-        const leaveButton = document.getElementById('topbar-leave-btn');
-
         function setOverlay(title, message, isError) {
             if (!overlay || !overlayTitle || !overlayMessage) return;
             overlayTitle.textContent = title;
@@ -236,6 +242,56 @@ $appLogoUrlSafe = htmlspecialchars($appLogoUrl, ENT_QUOTES, 'UTF-8');
                 window.ZoomMtg.leaveMeeting({});
             }
             window.location.href = zoomConfig.leaveUrl;
+        }
+
+        function buildAttendanceFormData(status, participantId, timestamp) {
+            const formData = new FormData();
+            formData.append('action', 'updateAttendance');
+            formData.append('userId', String(zoomConfig.userId || ''));
+            formData.append('meetingId', String(zoomConfig.meetingId || ''));
+            formData.append('participantId', participantId || '');
+            formData.append('status', status);
+            formData.append('timestamp', timestamp || new Date().toISOString());
+            formData.append('authentic_request', zoomConfig.authenticRequest || '');
+            return formData;
+        }
+
+        async function syncJoinAttendance() {
+            try {
+                const participantId = (window.ZoomMtg && typeof window.ZoomMtg.getCurrentUser === 'function')
+                    ? String(window.ZoomMtg.getCurrentUser()?.userId || '')
+                    : '';
+                window._tangerine_zoom_participant_id = participantId;
+
+                const response = await fetch('ajax.server.php?r=lms/tangerinelive/updateattendance', {
+                    method: 'POST',
+                    body: buildAttendanceFormData('joined', participantId),
+                    cache: 'no-cache',
+                    credentials: 'same-origin'
+                });
+                await response.json();
+            } catch (e) {
+                console.error('Error syncing Zoom join attendance', e);
+            }
+        }
+
+        function syncLeaveAttendance(status) {
+            if (window._tangerine_exit_sync_started) {
+                return window._tangerine_leave_sync;
+            }
+
+            window._tangerine_exit_sync_started = true;
+            window._tangerine_leave_sync = fetch('ajax.server.php?r=lms/tangerinelive/updateattendance', {
+                method: 'POST',
+                body: buildAttendanceFormData(status || 'left', window._tangerine_zoom_participant_id || ''),
+                cache: 'no-cache',
+                credentials: 'same-origin',
+                keepalive: true
+            }).catch(function (e) {
+                console.error('Error syncing Zoom leave attendance', e);
+            });
+
+            return window._tangerine_leave_sync;
         }
 
         if (!zoomConfig.sdkKey || !zoomConfig.signature || !zoomConfig.meetingNumber) {
@@ -296,11 +352,98 @@ $appLogoUrlSafe = htmlspecialchars($appLogoUrl, ENT_QUOTES, 'UTF-8');
             })
             .then(function () {
                 hideOverlay();
+
+                // Attempt to synchronize join attendance. The Zoom Web SDK exposes
+                // several listeners; use them when available to get a reliable
+                // participant id for the current user. We also keep the existing
+                // syncJoinAttendance() fallback which tries common getters.
+                try {
+                    // Helper to extract participant id from various possible payloads
+                    const extractParticipantId = (payload) => {
+                        if (!payload) return '';
+                        // payload might be an array, an object or have nested user fields
+                        if (Array.isArray(payload) && payload.length > 0) {
+                            payload = payload[0];
+                        }
+                        return String(payload.userId || payload.userIdStr || payload.id || (payload.user && (payload.user.userId || payload.userId)) || '');
+                    };
+
+                    // Listen for user join events and capture the current user's participant id
+                    if (window.ZoomMtg && typeof window.ZoomMtg.inMeetingServiceListener === 'function') {
+                        try {
+                            window.ZoomMtg.inMeetingServiceListener('onUserJoin', function (data) {
+                                try {
+                                    const pid = extractParticipantId(data);
+                                    if (pid) {
+                                        window._tangerine_zoom_participant_id = pid;
+                                    }
+                                    // If this join event appears to be for the current user, sync immediately
+                                    // Match by email or userName when available inside payload
+                                    const displayName = (data && (data.userName || (data.user && data.user.displayName))) || '';
+                                    const email = (data && (data.userEmail || (data.user && data.user.email))) || '';
+                                    if (String(displayName) === String(zoomConfig.userName) || String(email) === String(zoomConfig.userEmail)) {
+                                        // send joined event
+                                        (async function () {
+                                            try {
+                                                await fetch('ajax.server.php?r=lms/tangerinelive/updateattendance', {
+                                                    method: 'POST',
+                                                    body: buildAttendanceFormData('joined', pid),
+                                                    cache: 'no-cache',
+                                                    credentials: 'same-origin'
+                                                });
+                                            } catch (e) {
+                                                console.error('Error syncing Zoom join attendance from listener', e);
+                                            }
+                                        })();
+                                    }
+                                } catch (e) {
+                                    console.warn('onUserJoin handler error', e);
+                                }
+                            });
+
+                            // Listen for user leave events; if the leaving user matches current participant id
+                            // then send a leave sync.
+                            window.ZoomMtg.inMeetingServiceListener('onUserLeave', function (data) {
+                                try {
+                                    const pid = extractParticipantId(data);
+                                    if (pid && window._tangerine_zoom_participant_id && pid === window._tangerine_zoom_participant_id) {
+                                        syncLeaveAttendance('left');
+                                    }
+                                } catch (e) {
+                                    console.warn('onUserLeave handler error', e);
+                                }
+                            });
+                        } catch (e) {
+                            // Some SDK builds may not support these listeners; ignore gracefully
+                            console.warn('Zoom inMeetingServiceListener registration failed', e);
+                        }
+                    }
+                } catch (e) {
+                    console.warn('Error while attaching Zoom event listeners for attendance', e);
+                }
+
+                // Fallback: try to sync join using available getters
+                syncJoinAttendance();
             })
             .catch(function (error) {
                 console.error('Zoom Web Client join error:', error);
                 setOverlay('Could not join Zoom meeting', 'The Web Client session failed to start. Redirecting to the Zoom join link.', true);
                 window.setTimeout(redirectToFallback, 2200);
             });
+
+        window.addEventListener('beforeunload', function () {
+            syncLeaveAttendance('left');
+        });
+
+        window.addEventListener('pagehide', function () {
+            syncLeaveAttendance('left');
+        });
+
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState !== 'hidden') {
+                return;
+            }
+            syncLeaveAttendance('left');
+        });
     })();
 </script>

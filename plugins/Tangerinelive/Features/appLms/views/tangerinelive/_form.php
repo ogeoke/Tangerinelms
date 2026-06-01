@@ -140,7 +140,7 @@ $formAction = 'index.php?r=lms/tangerinelive/save';
     <div class="box-footer">
         <div class="d-flex align-items-center justify-content-end gap-2">
             <a href="<?= htmlspecialchars($backUrl) ?>" class="forma-button forma-button-v1">Cancel</a>
-            <button type="submit" class="forma-button"><?= $isEdit ? 'Update Meeting' : 'Create Meeting' ?></button>
+            <button type="submit" id="save_meeting_button" class="forma-button"><?= $isEdit ? 'Update Meeting' : 'Create Meeting' ?></button>
         </div>
     </div>
     <?php echo Form::closeForm(); ?>
@@ -148,17 +148,31 @@ $formAction = 'index.php?r=lms/tangerinelive/save';
 
 <script>
     (function () {
+        var form = document.getElementById('tangerinelive_form');
+        var saveButton = document.getElementById('save_meeting_button');
         var meetingType = document.getElementById('meeting_type');
         var courseContainer = document.getElementById('course_selector_container');
-        if (!meetingType || !courseContainer) {
-            return;
+        var isSubmitting = false;
+
+        if (meetingType && courseContainer) {
+            var toggleCourseField = function () {
+                courseContainer.style.display = meetingType.value === 'course' ? '' : 'none';
+            };
+
+            toggleCourseField();
+            meetingType.addEventListener('change', toggleCourseField);
         }
 
-        var toggleCourseField = function () {
-            courseContainer.style.display = meetingType.value === 'course' ? '' : 'none';
-        };
+        if (form && saveButton) {
+            form.addEventListener('submit', function (event) {
+                if (isSubmitting) {
+                    event.preventDefault();
+                    return;
+                }
 
-        toggleCourseField();
-        meetingType.addEventListener('change', toggleCourseField);
+                isSubmitting = true;
+                saveButton.disabled = true;
+            });
+        }
     })();
 </script>

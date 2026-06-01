@@ -151,6 +151,47 @@
                     </div>
                 </div>
 
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <h4>Tenant Plugin Access</h4>
+                        <form method="post" action="index.php?r=adm/multitenancy/save_tenant_extra_plugins">
+                            <input type="hidden" name="orgId" value="<?php echo (int)$tenant['orgId']; ?>">
+                            <input type="hidden" name="authentic_request" value="<?php echo \Util::getSignature(); ?>">
+
+                            <div class="row">
+                                <?php foreach (($availablePlugins ?? []) as $pluginKey => $pluginLabel): ?>
+                                    <?php
+                                    $isPackagePlugin = in_array($pluginKey, $tenantPackagePlugins ?? [], true);
+                                    $isRequiredPlugin = in_array($pluginKey, $requiredPlugins ?? [], true);
+                                    $isExtraPlugin = in_array($pluginKey, $tenantExtraPlugins ?? [], true);
+                                    ?>
+                                    <div class="col-md-6 col-lg-4 mb-3">
+                                        <div class="form-check d-flex align-items-center p-2 border rounded bg-light">
+                                            <input type="checkbox"
+                                                   class="form-check-input filled-in"
+                                                   id="extra_plugin_<?php echo htmlspecialchars($pluginKey, ENT_QUOTES); ?>"
+                                                   name="extra_plugins[]"
+                                                   value="<?php echo htmlspecialchars($pluginKey, ENT_QUOTES); ?>"
+                                                <?php echo ($isExtraPlugin || $isPackagePlugin || $isRequiredPlugin) ? 'checked' : ''; ?>
+                                                <?php echo ($isPackagePlugin || $isRequiredPlugin) ? 'disabled' : ''; ?>>
+                                            <label class="form-check-label ms-2 mb-0 flex-grow-1" for="extra_plugin_<?php echo htmlspecialchars($pluginKey, ENT_QUOTES); ?>">
+                                                <span class="d-block fw-500"><?php echo htmlspecialchars($pluginLabel); ?></span>
+                                                <small class="text-muted d-block">
+                                                    <?php echo ($isPackagePlugin || $isRequiredPlugin) ? 'Included in package' : 'Add directly to this tenant'; ?>
+                                                </small>
+                                            </label>
+                                        </div>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+
+                            <button type="submit" class="forma-button forma-button-v1">
+                                <i class="fa fa-save"></i> Save Plugin Access
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
                 <div class="mt-4">
                     <form id="deleteTenantForm" method="post" action="index.php?r=adm/multitenancy/delete_tenant">
                         <input type="hidden" name="orgId" value="<?php echo $tenant['orgId']; ?>">

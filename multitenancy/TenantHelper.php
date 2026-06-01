@@ -57,6 +57,7 @@ class TenantHelper
         'company_name',
         'domain',
     ];
+
     protected static $lo_types_cache = false;
 
     public static function validateRequiredFields(array $data)
@@ -187,6 +188,25 @@ class TenantHelper
                 sql_query("DELETE FROM core_setting WHERE tenant_id = " . (int)$orgId);
             });
 
+            // Optionally mark tenant as unmanaged (bypass package enforcement / full access)
+            if (!empty($data['unmanaged'])) {
+                // Only super-admins (or callers with isSuperAdmin privileges) may create unmanaged tenants
+                if (!function_exists('isSuperAdmin') || !isSuperAdmin()) {
+                    throw new Exception("Unauthorized to create unmanaged tenant.");
+                }
+
+                $now = date('Y-m-d H:i:s');
+                $insertQuery = "INSERT INTO core_setting (param_name, param_value, value_type, max_size, pack, regroup, sequence, param_load, hide_in_modify, extra_info, tenant_id, created_at, updated_at) VALUES ('tenant_unmanaged', '1', 'string', 1, 'tenant_settings', 0, 0, 1, 1, '', " . (int)$orgId . ", '" . $now . "', '" . $now . "')";
+                $ins = sql_query($insertQuery);
+                if (!$ins) {
+                    throw new Exception("Failed to set unmanaged flag for tenant.");
+                }
+
+                TenantRollback::addRollbackAction(function () use ($orgId) {
+                    sql_query("DELETE FROM core_setting WHERE tenant_id = " . (int)$orgId . " AND param_name = 'tenant_unmanaged'");
+                });
+            }
+
             // 5. Clone global custom menus into tenant scope
             $menuCloneResult = self::cloneMenuCustomForTenant((int)$orgId);
             if (!$menuCloneResult['success']) {
@@ -266,7 +286,7 @@ class TenantHelper
             TenantRollback::addRollbackAction(function () use ($orgId) {
                 self::rollbackDefaultMailSettingsForTenant((int)$orgId);
             });
-            
+
             $defaultMailTemplatesResult = self::createDefaultMailTemplatesForNewTenant((int)$orgId);
             if (!$defaultMailTemplatesResult['success']) {
                 throw new Exception("Error creating default mail templates: " . implode("\n", $defaultMailTemplatesResult['errors']));

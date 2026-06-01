@@ -1,6 +1,7 @@
 <div class="content-header">
     <input type="hidden" id="tenants_authentic_request" value="<?php echo \Util::getSignature(); ?>" />
 </div>
+<?php if (!isset($tenants) || !is_array($tenants)) { $tenants = []; } ?>
 <div class="row">
     <div class="col-12">
         <div class="box">
@@ -22,6 +23,7 @@
                             <th>Company</th>
                             <th>Domain</th>
                             <th>Organization Code</th>
+                            <th>Package</th>
                             <th>Total Users</th>
                             <th>Created</th>
                             <th>Last Activity</th>
@@ -29,7 +31,7 @@
                         </tr>
                         </thead>
                         <tbody>
-                        <?php foreach ($tenants as $tenant): ?>
+                        <?php foreach (($tenants ?? []) as $tenant): ?>
                                 <tr id="tenant-row-<?php echo $tenant['orgId']; ?>">
                                 <td><?php echo $tenant['orgId']; ?></td>
                                 <td><?php echo htmlentities($tenant['title']); ?></td>
@@ -39,6 +41,15 @@
                                     </a>
                                 </td>
                                 <td><?php echo $tenant['orgCode']; ?></td>
+                                <td>
+                                    <?php
+                                        if (!empty($tenant['is_unmanaged'])) {
+                                            echo '<span class="badge bg-success">Unmanaged</span>';
+                                        } else {
+                                            echo !empty($tenant['package_name']) ? htmlentities($tenant['package_name']) : 'No active subscription';
+                                        }
+                                    ?>
+                                </td>
                                 <td><?php echo $tenant['user_count']; ?></td>
                                 <td><?php echo Format::date($tenant['created_at'], 'datetime'); ?></td>
                                 <td>

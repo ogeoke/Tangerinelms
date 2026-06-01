@@ -33,6 +33,10 @@ class Kernel {
         $now = new DateTime();
 
         foreach ($this->tasks as $task) {
+            if (!$task->isEnabled()) {
+                continue;
+            }
+
             $filename= "Task {$task->getName()}";
             $retries = 0;
             try {

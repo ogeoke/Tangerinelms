@@ -1,0 +1,71 @@
+<?xml version="1.0"?>
+<LANGUAGES>
+    <DATE>20260507</DATE>
+    <LANG id="english">
+        <lang_code>english</lang_code>
+        <lang_description>English</lang_description>
+        <lang_charset>utf-8</lang_charset>
+        <lang_browsercode>en</lang_browsercode>
+        <lang_direction>ltr</lang_direction>
+        <platform id="all">
+            <!-- This will create new keys with a new module -->
+             <module id="configuration">
+                <key id="tangerinelive&amp;_TANGERINELIVE_DEFAULT_PROVIDER" attributes="" save_date="2026-05-06 10:32:39">
+                    <![CDATA[Default video conference provider]]>
+                </key>
+                <key id="tangerinelive&amp;_TANGERINELIVE_JITSIMEET_ENABLED" attributes="" save_date="2026-05-06 10:32:39">
+                    <![CDATA[Enable Jitsi Meet]]>
+                </key>
+                <key id="tangerinelive&amp;_TANGERINELIVE_ZOOM_ENABLED" attributes="" save_date="2026-05-06 10:32:39">
+                    <![CDATA[Enable Zoom]]>
+                </key>
+                <key id="tangerinelive&amp;_TANGERINELIVE_MSTEAMS_ENABLED" attributes="" save_date="2026-05-06 10:32:39">
+                    <![CDATA[Enable Microsoft Teams]]>
+                </key>
+
+                 <key id="tangerinelive&amp;_TANGERINELIVE_JITSIMEET_DOMAIN" attributes="" save_date="2024-06-05 10:32:39">
+                     <![CDATA[Jitsimeet Server Url]]>
+                 </key>
+                 <key id="tangerinelive&amp;_TANGERINELIVE_JITSIMEET_APP_ID" attributes="" save_date="2024-06-05 10:32:39">
+                     <![CDATA[Jitsimeet App ID]]>
+                 </key>
+                 <key id="tangerinelive&amp;_TANGERINELIVE_JITSIMEET_API_KEY_ID" attributes="" save_date="2024-06-05 10:32:39">
+                     <![CDATA[Jitsimeet Key ID]]>
+                 </key>
+                 <key id="tangerinelive&amp;_TANGERINELIVE_JITSIMEET_APP_SECRET" attributes="" save_date="2024-06-05 10:32:39">
+                     <![CDATA[Jitsimeet API Private Key]]>
+                 </key>
+
+                <key id="tangerinelive&amp;_TANGERINELIVE_ZOOM_ACCOUNT_ID" attributes="" save_date="2026-05-06 10:32:39">
+                    <![CDATA[Zoom Account ID]]>
+                </key>
+                <key id="tangerinelive&amp;_TANGERINELIVE_ZOOM_CLIENT_ID" attributes="" save_date="2026-05-06 10:32:39">
+                    <![CDATA[Zoom Client ID]]>
+                </key>
+                <key id="tangerinelive&amp;_TANGERINELIVE_ZOOM_CLIENT_SECRET" attributes="" save_date="2026-05-06 10:32:39">
+                    <![CDATA[Zoom Client Secret]]>
+                </key>
+
+                <key id="tangerinelive&amp;_TANGERINELIVE_MSTEAMS_TENANT_ID" attributes="" save_date="2026-05-06 10:32:39">
+                    <![CDATA[Microsoft Teams Tenant ID]]>
+                </key>
+                <key id="tangerinelive&amp;_TANGERINELIVE_MSTEAMS_CLIENT_ID" attributes="" save_date="2026-05-06 10:32:39">
+                    <![CDATA[Microsoft Teams Client ID]]>
+                </key>
+                 <key id="tangerinelive&amp;_TANGERINELIVE_MSTEAMS_CLIENT_SECRET" attributes="" save_date="2026-05-06 10:32:39">
+                     <![CDATA[Microsoft Teams Client Secret]]>
+                 </key>
+            </module>
+            <module id="menu_course">
+                <key id="tangerinelive&amp;_TANGERINELIVE" attributes="" save_date="2026-05-07 12:40:00">
+                    <![CDATA[Tangerine Live]]>
+                </key>
+            </module>
+            <module id="standard">
+                <key id="tangerinelive&amp;_TANGERINELIVE" attributes="" save_date="2026-05-07 12:40:00">
+                    <![CDATA[Tangerine Live]]>
+                </key>
+            </module>
+        </platform>
+    </LANG>
+</LANGUAGES>

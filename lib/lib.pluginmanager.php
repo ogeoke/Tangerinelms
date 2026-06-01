@@ -15,6 +15,11 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 class PluginManager
 {
+    private const REQUIRED_PACKAGE_PLUGINS = [
+        'FormaAuth',
+        'SupportDesk'
+    ];
+
     protected static $plugin_list = [];
     public $category;
 
@@ -103,7 +108,7 @@ class PluginManager
             $plugin_list = self::get_all_plugins(true);
             $this->load_lib();
             foreach ($plugin_list as $class_name) {
-                if (array_key_exists('name', $class_name) && self::include_plugin_file($class_name['name'], 'Plugin.php')) {
+                if (array_key_exists('name', $class_name) && self::is_plugin_active($class_name['name']) && self::include_plugin_file($class_name['name'], 'Plugin.php')) {
                     if (self::include_plugin_file($class_name['name'], $category . '.php')) {
                         $namespace_class = 'Plugin\\' . $class_name['name'] . '\\' . $category;
                         if (method_exists($namespace_class, $method)) {
@@ -154,8 +159,89 @@ class PluginManager
 
     public static function is_plugin_active($plugin)
     {
+        return in_array($plugin, array_keys(self::get_all_plugins(true))) && !self::is_plugin_disabled_for_current_tenant($plugin);
+    }
 
-        return in_array($plugin, array_keys(self::get_all_plugins(true)));
+    private static function is_plugin_disabled_for_current_tenant($plugin)
+    {
+        $plugin = (string)$plugin;
+
+        if (in_array($plugin, self::REQUIRED_PACKAGE_PLUGINS, true)) {
+            return false;
+        }
+
+        if (function_exists('getTenantDisabledPlugins') && in_array($plugin, getTenantDisabledPlugins(), true)) {
+            return true;
+        }
+
+        $packagePlugins = self::get_current_tenant_package_plugins();
+
+        return is_array($packagePlugins) && !in_array($plugin, $packagePlugins, true);
+    }
+
+    private static function get_current_tenant_package_plugins()
+    {
+        static $cache = [];
+
+        if (!function_exists('isCloudInstance') || !isCloudInstance()
+            || !function_exists('isTenantInstance') || !isTenantInstance()
+            || !function_exists('getCurrentTenantId')) {
+            return null;
+        }
+
+        $tenantId = (int)getCurrentTenantId();
+        if ($tenantId <= 0) {
+            return null;
+        }
+
+        if (function_exists('isTenantUnmanaged') && isTenantUnmanaged($tenantId)) {
+            $all = self::get_all_plugins();
+            if (is_array($all)) {
+                $pluginNames = array_keys($all);
+                $cache[$tenantId] = array_values(array_unique(array_filter(array_map('strval', $pluginNames), static function ($plugin) {
+                    return trim($plugin) !== '';
+                })));
+                return $cache[$tenantId];
+            }
+        }
+
+        if (array_key_exists($tenantId, $cache)) {
+            return $cache[$tenantId];
+        }
+
+        $currentDate = date('Y-m-d H:i:s');
+        $query = "SELECT p.plugins
+            FROM core_tenant_subscriptions s
+            INNER JOIN core_subscription_packages p ON s.package_id = p.id
+            WHERE s.tenant_id = " . $tenantId . "
+            AND s.status = 'active'
+            AND (s.end_date IS NULL OR s.end_date > '" . $currentDate . "')";
+
+        $res = sql_query($query);
+        if (!$res || sql_num_rows($res) <= 0) {
+            $cache[$tenantId] = null;
+
+            return $cache[$tenantId];
+        }
+
+        $row = sql_fetch_assoc($res);
+        $plugins = json_decode((string)($row['plugins'] ?? ''), true);
+
+        if (!is_array($plugins)) {
+            $plugins = [];
+        }
+
+        if (function_exists('getTenantExtraPlugins')) {
+            $plugins = array_merge($plugins, getTenantExtraPlugins($tenantId));
+        }
+
+        $plugins = array_merge($plugins, self::REQUIRED_PACKAGE_PLUGINS);
+
+        $cache[$tenantId] = array_values(array_unique(array_filter(array_map('strval', $plugins), static function ($plugin) {
+            return trim($plugin) !== '';
+        })));
+
+        return $cache[$tenantId];
     }
 
     private static function include_plugin_file($plugin, $file)
@@ -205,6 +291,10 @@ class PluginManager
             return false;
         }
 
+        if (!self::is_plugin_active($plugin)) {
+            return false;
+        }
+
         if (!self::include_plugin_file($plugin, 'Plugin.php')) {
             return false;
         }
@@ -239,7 +329,7 @@ class PluginManager
     {
         $plugin_list = self::get_all_plugins();
         foreach ($plugin_list as $plugin) {
-            if(array_key_exists('name',$plugin)) {
+            if(array_key_exists('name',$plugin) && self::is_plugin_active($plugin['name'])) {
                 self::include_plugin_file($plugin['name'], 'Event.php');
             }
         }
@@ -249,7 +339,7 @@ class PluginManager
     {
         $plugin_list = self::get_all_plugins();
         foreach ($plugin_list as $plugin) {
-            if(array_key_exists('name',$plugin)) {
+            if(array_key_exists('name',$plugin) && self::is_plugin_active($plugin['name'])) {
                 self::include_plugin_file($plugin['name'], $plugin['name'] . '.php');
             }
 

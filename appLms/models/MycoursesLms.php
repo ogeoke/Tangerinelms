@@ -48,7 +48,10 @@ class MycoursesLms extends Model
             case 'tb_videoconference':
                 if (PluginManager::is_plugin_active("Tangerinelive")) {
                     $req = 'lms/tangerinelive/show';
-                } else {
+                } else if(PluginManager::is_plugin_active("Jitsimeet")){
+                    $req = 'lms/jitsimeet/show';
+                }
+                else {
                     $req = null;
                 }
                 break;

@@ -109,6 +109,9 @@ if (!empty($GLOBALS['req'])) {
         }
     }
 }
+
+Events::trigger('core.ai.widget');
+
 // -----------------------------------------------------------------------------
 
 //// finalize TEST_COMPATIBILITA_PHP54

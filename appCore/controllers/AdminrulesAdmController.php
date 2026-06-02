@@ -347,11 +347,11 @@ class AdminrulesAdmController extends AdmController
                 Events::trigger('core.logger.activitylog', [
                     'action' => 'Added Users to admin profile',
                     'details' => "Users added to admin profile: <br>" .
-                                "Profile Name: $profileName<br>".
-                                "Users List: <br>".
-                                    implode("<br>", array_map(function($u_idst, $u_userid) {
-                                        return "Userid: $u_idst, Username: $u_userid";
-                                    }, $userIdsts, $userIds))  . "<br>",
+                        "Profile Name: $profileName<br>" .
+                        "Users List: <br>" .
+                        implode("<br>", array_map(function ($u_idst, $u_userid) {
+                            return "Userid: $u_idst, Username: $u_userid";
+                        }, $userIdsts, $userIds)) . "<br>",
                     'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
                     'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3)
                 ]);
@@ -376,8 +376,8 @@ class AdminrulesAdmController extends AdmController
             $user_selector->setUserFilter('group', $arr_idst);
 
             $this->render('add_admin', ['idst' => $idst,
-                                                'user_selector' => $user_selector,
-                                                'model' => $this->model, ]);
+                'user_selector' => $user_selector,
+                'model' => $this->model,]);
         }
     }
 

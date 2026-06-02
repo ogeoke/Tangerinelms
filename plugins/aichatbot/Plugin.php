@@ -65,9 +65,6 @@ class Plugin extends \FormaPlugin
 
     public static function activate()
     {
-        ini_set('display_errors', 1);
-        ini_set('display_startup_errors', 1);
-        error_reporting(E_ALL);
         parent::addRequest("lms", "aichatbot", "AichatbotLmsController", "AichatbotLms");
         parent::addRequest("alms", "aichatbot", "AichatbotAlmsController", "AichatbotAlms");
 

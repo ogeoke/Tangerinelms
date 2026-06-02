@@ -6,9 +6,48 @@ abstract class AbstractTask implements TaskInterface {
     protected int $retryAttempts = 0;
     protected int $maxRetries = 3;
     protected int $retryInterval = 5;
+    protected bool $enabled = true;
+    protected ?int $customIntervalMinutes = null;
 
      public function __construct() {
         $this->loadLastRunTimestamp();
+        $this->loadTaskConfiguration();
+    }
+
+    /**
+     * Load task configuration from database (enabled status and custom interval)
+     */
+    protected function loadTaskConfiguration(): void {
+        $taskName = $this->getName();
+        $sql = "SELECT enabled, interval_minutes FROM core_scheduler_tasks WHERE task_name = '" . $taskName . "' LIMIT 1";
+
+        $res = sql_query($sql);
+
+        if($res && sql_num_rows($res) > 0) {
+            $row = sql_fetch_assoc($res);
+            $enabledValue = $row['enabled'];
+            $this->enabled = ($enabledValue == 1 || $enabledValue === true || $enabledValue === '1');
+            $this->customIntervalMinutes = !empty($row['interval_minutes']) ? (int)$row['interval_minutes'] : null;
+        }
+        else{
+            $this->enabled = false;
+            $this->customIntervalMinutes = null;
+        }
+
+    }
+
+    /**
+     * Check if this task is enabled
+     */
+    public function isEnabled(): bool {
+        return $this->enabled;
+    }
+
+    /**
+     * Get the effective interval minutes (custom if set, otherwise default)
+     */
+    public function getEffectiveIntervalMinutes(): int {
+        return $this->customIntervalMinutes ?? $this->intervalMinutes;
     }
 
     public function shouldRetry(): bool {
@@ -38,7 +77,7 @@ abstract class AbstractTask implements TaskInterface {
     }
 
     public function isDue(DateTime $now): bool {
-       return ($now->getTimestamp() - $this->lastRunTimestamp) >= ($this->intervalMinutes * 60);
+       return ($now->getTimestamp() - $this->lastRunTimestamp) >= ($this->getEffectiveIntervalMinutes() * 60);
     }
 
 }

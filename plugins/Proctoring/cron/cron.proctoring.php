@@ -18,7 +18,7 @@ function mergeChunks(): array {
 
     if (!$chunks || sql_num_rows($chunks) == 0) {
         return [
-            'success' => false,
+            'success' => true,
             'message' => 'No pending chunk records found',
         ];
     }

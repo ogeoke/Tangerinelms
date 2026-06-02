@@ -1444,4 +1444,12 @@ class FormaUser
         }
         return true;
     }
+
+    public function isSuperAdmin(){
+        $userLevel = $this->getUserLevelId();
+        if (empty($userLevel) || !in_array($userLevel, [ADMIN_GROUP_GODADMIN], true)) {
+            return false;
+        }
+        return true;
+    }
 }

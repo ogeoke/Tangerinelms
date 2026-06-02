@@ -1557,3 +1557,63 @@ input:checked + .slider::before {
   }
 }
 
+#tenant-domain-verification-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+#tenant-domain-verification-overlay .tenant-modal {
+  width: 100%;
+  max-width: 560px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+  padding: 24px;
+  font-family: inherit;
+  position: relative;
+  text-align: center;
+}
+#tenant-domain-verification-overlay .tenant-modal h2 {
+  margin: 0 0 12px;
+  font-size: 24px;
+}
+#tenant-domain-verification-overlay .tenant-modal p {
+  margin: 0 0 8px;
+}
+#tenant-domain-verification-overlay .tenant-modal .tenant-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  border: 0;
+  background: transparent;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  color: #333;
+  padding: 4px;
+}
+#tenant-domain-verification-overlay .tenant-modal .tenant-close:focus {
+  outline: 2px solid #4f7d3a;
+  outline-offset: 2px;
+}
+#tenant-domain-verification-overlay .tenant-modal .tenant-status {
+  min-height: 22px;
+  margin: 12px 0 18px;
+  color: #333;
+  text-align: center;
+}
+#tenant-domain-verification-overlay .tenant-modal .tenant-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+#tenant-domain-verification-overlay .tenant-modal button[disabled] {
+  opacity: 0.7;
+  cursor: not-allowed;
+}

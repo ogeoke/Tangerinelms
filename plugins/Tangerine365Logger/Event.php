@@ -25,6 +25,18 @@ Events::listen('core.logger.systemlog', function ($event) {
         'parsed_query' => isset($event['parsed_query']) ? $event['parsed_query'] : ''
     ];
     $loggerEvent->run('createLog', [$logInfo]);
+    // also write structured filesystem error log (best-effort)
+    try {
+        require_once _base_ . '/lib/logging/ApplicationLogger.php';
+        ApplicationLogger::logError($logInfo['action'] ?? 'system', [
+            'details' => $logInfo['details'] ?? '',
+            'page_url' => $logInfo['page_url'] ?? '',
+            'debuginfo' => $logInfo['debuginfo'] ?? '',
+            'exception' => $logInfo['exception'] ?? null,
+        ]);
+    } catch (\Throwable $_) {
+        // ignore
+    }
 });
 
 Events::listen('core.logger.activitylog', function ($event) {

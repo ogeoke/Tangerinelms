@@ -880,7 +880,13 @@ class Mssql extends DbConn
 
     public function start_transaction()
     {
-        $this->conn->beginTransaction();
+        try {
+            $this->conn->beginTransaction();
+            return true;
+        } catch (\PDOException $e) {
+            $this->log("MSSQL start transaction error: " . $e->getMessage());
+            throw $e;
+        }
     }
 
     /**
@@ -888,7 +894,19 @@ class Mssql extends DbConn
      */
     public function commit()
     {
-        $this->conn->commit();
+        try {
+            $this->conn->commit();
+            return true;
+        } catch (\PDOException $e) {
+            $this->log("MSSQL commit error: " . $e->getMessage());
+            // Attempt rollback on commit failure
+            try {
+                $this->conn->rollBack();
+            } catch (\Exception $rollbackError) {
+                $this->log("MSSQL rollback after commit failure error: " . $rollbackError->getMessage());
+            }
+            throw $e;
+        }
     }
 
     /**
@@ -896,7 +914,13 @@ class Mssql extends DbConn
      */
     public function rollback()
     {
-        $this->conn->rollBack();
+        try {
+            $this->conn->rollBack();
+            return true;
+        } catch (\PDOException $e) {
+            $this->log("MSSQL rollback error: " . $e->getMessage());
+            throw $e;
+        }
     }
 
     public function close()

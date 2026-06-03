@@ -1191,7 +1191,6 @@ input:checked + .slider::before {
   height: 100%;
 }
 
-/* Card form layout overrides */
 .user-import-wrap .form-group-card .form_line_l {
   display: flex !important;
   flex-wrap: wrap !important;
@@ -1203,7 +1202,6 @@ input:checked + .slider::before {
   padding: 0 !important;
 }
 
-/* Default label-first fields (dropdowns, text inputs, radio sets) */
 .user-import-wrap .form-group-card .form_line_l > p:first-child {
   display: block !important;
   width: 100% !important;
@@ -1228,7 +1226,6 @@ input:checked + .slider::before {
   letter-spacing: 0.5px !important;
 }
 
-/* If the label is empty, completely hide it so it doesn't take up any space */
 .user-import-wrap .form-group-card .form_line_l > p:first-child:has(span:empty),
 .user-import-wrap .form-group-card .form_line_l > p:first-child:has(label:empty),
 .user-import-wrap .form-group-card .form_line_l > p:first-child > span:empty,
@@ -1239,7 +1236,6 @@ input:checked + .slider::before {
   height: 0 !important;
 }
 
-/* Control containers (groupings, selects, inputs) */
 .user-import-wrap .form-group-card .form_line_l > .grouping,
 .user-import-wrap .form-group-card .form_line_l > select,
 .user-import-wrap .form-group-card .form_line_l > input:not([type="checkbox"]) {

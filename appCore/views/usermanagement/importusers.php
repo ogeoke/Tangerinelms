@@ -323,16 +323,21 @@ switch ($step) {
             $imported_count = 0;
         }
 
+        echo '<div class="metrics-grid">';
+
+        // Success Card
         echo '
-        <div class="summary-metric-card ' . ($has_errors ? 'has-errors' : '') . '">
+        <div class="summary-metric-card success-card">
             <span class="summary-metric-icon">
-                <i class="fa ' . ($has_errors ? 'fa-exclamation-triangle' : 'fa-check-circle') . '"></i>
+                <i class="fa fa-check-circle"></i>
             </span>
             <div>
                 <div class="summary-metric-value">' . $imported_count . '</div>
                 <div class="summary-metric-label">Users Successfully Processed</div>
             </div>
         </div>';
+
+        echo '</div>';
 
         if ($has_errors) {
             echo '

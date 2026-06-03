@@ -6,11 +6,20 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  *
  * Writes NDJSON structured logs to filesystem under files/logs/{errors,requests}
  * - daily files: YYYY-MM-DD.log
- * - provides helpers to clear logs (used by admin UI)
+ * - rotation, compression, retention and periodic cleanup to avoid unbounded growth
  */
 class ApplicationLogger
 {
     private const BASE_DIR = _base_ . '/files/logs';
+
+    // Rotation / retention configuration (tune as needed)
+    private const MAX_FILE_BYTES = 20 * 1024 * 1024; // 20 MB per daily file before rotate
+    private const MAX_DIR_BYTES = 200 * 1024 * 1024; // 200 MB total per subdir
+    private const RETENTION_DAYS = 30;                // keep logs <= 30 days
+    private const COMPRESS_ROTATED = true;            // gzip rotated files
+
+    // Run cleanup at most once every CLEANUP_INTERVAL_SECONDS per subdir
+    private const CLEANUP_INTERVAL_SECONDS = 86400; // 24 hours
 
     private static function ensureDir(string $path): void
     {
@@ -20,26 +29,130 @@ class ApplicationLogger
         }
     }
 
-    private static function write(string $subdir, array $record): bool
+    /**
+     * Rotate a file if it is larger than MAX_FILE_BYTES. Renames the file to
+     * include a timestamp, and optionally compresses it.
+     */
+    private static function rotateIfNeeded(string $filename): void
     {
-        try {
-            $dir = self::BASE_DIR . '/' . $subdir;
-            self::ensureDir($dir);
-            $filename = $dir . '/' . date('Y-m-d') . '.log';
-            $jsonLine = json_encode($record, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        if (!file_exists($filename)) {
+            return;
+        }
+        clearstatcache(true, $filename);
+        $size = @filesize($filename);
+        if ($size === false || $size < self::MAX_FILE_BYTES) {
+            return;
+        }
 
-            // If the file already exists and is not empty, prepend a blank line to
-            // separate the new entry from the previous one. This makes logs
-            // easier to read while keeping each record on its own line.
-            if (file_exists($filename) && filesize($filename) > 0) {
-                $line = PHP_EOL . $jsonLine . PHP_EOL;
-            } else {
-                $line = $jsonLine . PHP_EOL;
+        $rotated = $filename . '.' . date('Ymd-His') . '.log';
+        @rename($filename, $rotated);
+
+        if (self::COMPRESS_ROTATED) {
+            self::compressFile($rotated);
+        }
+    }
+
+    private static function compressFile(string $filePath): void
+    {
+        if (!is_file($filePath) || !is_readable($filePath)) {
+            return;
+        }
+        $gzPath = $filePath . '.gz';
+
+        $in = @fopen($filePath, 'rb');
+        if ($in === false) {
+            return;
+        }
+        $out = @gzopen($gzPath, 'wb9');
+        if ($out === false) {
+            @fclose($in);
+            return;
+        }
+
+        while (!feof($in)) {
+            $data = fread($in, 1024 * 512);
+            if ($data === false) {
+                break;
             }
+            gzwrite($out, $data);
+        }
+        gzclose($out);
+        fclose($in);
 
-            return (bool) @file_put_contents($filename, $line, FILE_APPEND | LOCK_EX);
-        } catch (\Throwable $_) {
-            return false;
+        // If compression succeeded, remove the original
+        if (file_exists($gzPath) && filesize($gzPath) > 0) {
+            @unlink($filePath);
+        }
+    }
+
+    /**
+     * Cleanup old/oversized logs in a directory.
+     * - Remove files older than RETENTION_DAYS.
+     * - If total dir size exceeds MAX_DIR_BYTES, delete oldest files until under threshold.
+     */
+    private static function cleanupDir(string $dir): void
+    {
+        if (!is_dir($dir)) {
+            return;
+        }
+
+        $now = time();
+        $files = glob($dir . '/*.{log,log.gz,log.*,gz}', GLOB_BRACE);
+        if ($files === false) {
+            return;
+        }
+
+        // Remove files older than retention
+        $cutoff = $now - (self::RETENTION_DAYS * 86400);
+        foreach ($files as $f) {
+            if (!is_file($f)) {
+                continue;
+            }
+            $mtime = @filemtime($f);
+            if ($mtime === false) {
+                continue;
+            }
+            if ($mtime < $cutoff) {
+                @unlink($f);
+            }
+        }
+
+        // Rebuild file list and sizes
+        $files = glob($dir . '/*.{log,log.gz,log.*,gz}', GLOB_BRACE);
+        if ($files === false) {
+            return;
+        }
+
+        $fileInfos = [];
+        $total = 0;
+        foreach ($files as $f) {
+            if (!is_file($f)) {
+                continue;
+            }
+            $sz = @filesize($f);
+            if ($sz === false) {
+                $sz = 0;
+            }
+            $mtime = @filemtime($f) ?: 0;
+            $fileInfos[] = ['path' => $f, 'size' => $sz, 'mtime' => $mtime];
+            $total += $sz;
+        }
+
+        if ($total <= self::MAX_DIR_BYTES) {
+            return;
+        }
+
+        usort($fileInfos, function ($a, $b) {
+            return $a['mtime'] <=> $b['mtime'];
+        });
+
+        // Delete oldest files until under threshold
+        foreach ($fileInfos as $info) {
+            if ($total <= self::MAX_DIR_BYTES) {
+                break;
+            }
+            @unlink($info['path']);
+            $total -= $info['size'];
         }
     }
 
@@ -143,7 +256,7 @@ class ApplicationLogger
             if ($type === 'all' || $type === 'errors') {
                 $errDir = self::BASE_DIR . '/errors';
                 if (is_dir($errDir)) {
-                    $files = glob($errDir . '/*.log');
+                    $files = glob($errDir . '/*');
                     foreach ($files as $f) {
                         @unlink($f);
                     }
@@ -152,13 +265,51 @@ class ApplicationLogger
             if ($type === 'all' || $type === 'requests') {
                 $reqDir = self::BASE_DIR . '/requests';
                 if (is_dir($reqDir)) {
-                    $files = glob($reqDir . '/*.log');
+                    $files = glob($reqDir . '/*');
                     foreach ($files as $f) {
                         @unlink($f);
                     }
                 }
             }
             return true;
+        } catch (\Throwable $_) {
+            return false;
+        }
+    }
+
+    /**
+     * Perform write with rotation + occasional cleanup.
+     */
+    private static function write(string $subdir, array $record): bool
+    {
+        try {
+            $dir = self::BASE_DIR . '/' . $subdir;
+            self::ensureDir($dir);
+            $filename = $dir . '/' . date('Y-m-d') . '.log';
+
+            // rotate before writing if file is already too large
+            self::rotateIfNeeded($filename);
+
+            $jsonLine = json_encode($record, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            $line = $jsonLine . PHP_EOL; // keep exactly one line per record
+
+            $ok = (bool) @file_put_contents($filename, $line, FILE_APPEND | LOCK_EX);
+
+            // Run cleanup only occasionally: no more than once every CLEANUP_INTERVAL_SECONDS
+            $marker = $dir . '/.last_cleanup';
+            $doCleanup = true;
+            if (file_exists($marker)) {
+                $last = @file_get_contents($marker);
+                if ($last !== false && is_numeric($last) && (time() - (int)$last) < self::CLEANUP_INTERVAL_SECONDS) {
+                    $doCleanup = false;
+                }
+            }
+            if ($doCleanup) {
+                @file_put_contents($marker, (string)time(), LOCK_EX);
+                self::cleanupDir($dir);
+            }
+
+            return $ok;
         } catch (\Throwable $_) {
             return false;
         }
@@ -172,4 +323,3 @@ if (!function_exists('ApplicationLog')) {
         return new ApplicationLogger();
     }
 }
-

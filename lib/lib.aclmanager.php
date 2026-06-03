@@ -1492,15 +1492,16 @@ class FormaACLManager
          ***/
         $lastLoginIpQuery = sql_column_exists('core_user', 'last_login_ip') ? ', last_login_ip' : '';
         $tenantIdQuery = sql_column_exists('core_user', 'tenant_id') ? ', tenant_id' : '';
+        $tenant_query = getTenantQuery($this->_getTableUser());
         $query = 'SELECT idst, userid, firstname, lastname, pass, email, avatar, signature,'
             . ' level, lastenter, valid, pwd_expire_at, register_date '
             . ', force_change, facebook_id, twitter_id, linkedin_id, google_id, privacy_policy '
             . $lastLoginIpQuery . $tenantIdQuery . ' FROM ' . $this->_getTableUser();
 
         if ($idst !== false) {
-            $query .= " WHERE idst = '" . $idst . "'";
+            $query .= " WHERE idst = '" . $idst . "'" . $tenant_query;
         } elseif ($userid !== false) {
-            $query .= " WHERE userid = '" . $this->absoluteId($userid) . "'";
+            $query .= " WHERE userid = '" . $this->absoluteId($userid) . "'" . $tenant_query;
         } else {
             return false;
         }
@@ -1572,10 +1573,11 @@ class FormaACLManager
      */
     public function getUserByEmail($email)
     {
+        $tenant_query = getTenantQuery($this->_getTableUser());
         $query = 'SELECT idst, userid, firstname, lastname, pass, email, avatar, signature,'
             . ' level, lastenter, valid, pwd_expire_at, register_date'
             . ' FROM ' . $this->_getTableUser()
-            . " WHERE email = '" . $email . "'";
+            . " WHERE email = '" . $email . "'" . $tenant_query;
 
         $rs = $this->_executeQuery($query);
         if (sql_num_rows($rs) > 0) {

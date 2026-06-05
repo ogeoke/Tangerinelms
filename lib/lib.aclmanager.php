@@ -860,16 +860,24 @@ class FormaACLManager
      */
     public function registerGroup($groupid, $description, $hidden = false, $type = 'free', $show_on_platform = '')
     {
+        // Ensure we operate on an absolute id
+        $absGroupId = $this->absoluteId($groupid);
+
+        // If a group with the same id already exists return its idst instead of trying to insert a duplicate
+        $existing = $this->getGroupST($absGroupId);
+        if ($existing !== false && $existing !== 0) {
+            return $existing;
+        }
+
         $idst = $this->_createST();
 
-        if ($idst === false) {
+        if ($idst === false || $idst === 0) {
             return false;
         }
 
-        $groupid = $this->absoluteId($groupid);
         $query = 'INSERT INTO ' . $this->_getTableGroup()
             . ' (idst, groupid, description, hidden, type, show_on_platform ) '
-            . "VALUES ( '" . $idst . "', '" . $groupid . "', '" . $description . "' "
+            . "VALUES ( '" . $idst . "', '" . $absGroupId . "', '" . $description . "' "
             . ",'" . (($hidden) ? 'true' : 'false') . "' "
             . ", '" . $type . "', '" . $show_on_platform . "' )";
         $rs = $this->_executeQuery($query);

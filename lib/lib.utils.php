@@ -1390,6 +1390,17 @@ function logError($parsed_query, $exception = null)
     $log_file = _base_ . "/sql-error.log";
 
     file_put_contents($log_file, $error_message, FILE_APPEND);
+    // Also write structured error log (best-effort)
+    try {
+        require_once _base_ . '/lib/logging/ApplicationLogger.php';
+        ApplicationLogger::logError(trim($parsed_query), [
+            'file' => $file,
+            'line' => $line,
+            'exception' => $exception,
+        ]);
+    } catch (\Throwable $_) {
+        // ignore
+    }
 }
 
 function filterAssociativeRecords($resultSet)

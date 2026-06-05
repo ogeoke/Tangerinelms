@@ -1,11 +1,21 @@
 <?php echo getContentHeader(Lang::t('_CONFIGURATION', 'configuration'), [['label' => Lang::t('_CONFIGURATION', 'configuration')]]); ?>
+<?php
+
+// Fallback to a human-readable label when a translation is missing.
+$labelFallback = static function (string $canonicalName): string {
+    $translated = Lang::t('_' . strtoupper($canonicalName), 'configuration');
+
+    return $translated !== '' ? ucwords($translated) : ucwords(str_replace('_', ' ', strtolower($canonicalName)));
+};
+
+?>
 <div class="std_block box">
 	<div id="global_conf" class="tabs-wrapper">
 		<ul class="nav nav-pills"><?php
       foreach ($regroup as $id => $canonical_name) {?>
 				<li class="<?php echo $id == $active_tab ? ' active' : ''; ?>">
 					<a data-toggle="pill" href="#tab_g_<?php echo $id; ?>" class="nav-link">
-						<em><?php echo Lang::t('_' . strtoupper($canonical_name), 'configuration'); ?></em>
+						<em><?php echo $labelFallback($canonical_name); ?></em>
 					</a>
 				</li><?php
             }
@@ -13,17 +23,44 @@
 		</ul>
 		<div class="tab-content app-card_shadow"><?php
       foreach ($regroup as $id => $canonical_name) {
-          // print the tab content
+          $tabLabel = $labelFallback($canonical_name);
+
           echo '<div class="tab-pane' . ($id == $active_tab ? ' active' : '') . '" id="tab_g_' . $id . '">'
                     . '<div class="box-body d-flex flex-column">'
                     . '<div class="d-flex justify-content-between align-items-center mb-2">'
-                    . '<h4 class="card-title mb-0">' . Lang::t('_' . strtoupper($canonical_name), 'configuration') . '</h4>'
-                    . '</div>'
+                    . '<h4 class="card-title mb-0">' . htmlspecialchars($tabLabel, ENT_QUOTES) . '</h4>'
+                    . '</div>';
 
-                    . Form::openForm('conf_option_' . $id, 'index.php?r=adm/setting/save',false,false,'multipart/form-data')
+          if ((int) $id === MANUAL_UTILS_GROUP) {
+              $twigCacheUrl = htmlspecialchars('index.php?r=adm/setting/clearTwigCache&active_tab=' . $id, ENT_QUOTES);
+              $logsUrl = htmlspecialchars('index.php?r=adm/setting/clearApplicationLogs&active_tab=' . $id, ENT_QUOTES);
+
+              echo '<div class="row g-3">'
+                    . '<div class="col-md-6">'
+                    . '<div class="border rounded p-3 h-100">'
+                    . '<h5 class="mb-2">Clear Twig Cache</h5>'
+                    . '<p class="text-muted mb-3">Remove compiled Twig templates so they are rebuilt on the next request.</p>'
+                    . '<a class="forma-button btn-sm" role="button" href="' . $twigCacheUrl . '" onclick="return confirm(\'Are you sure you want to clear the Twig cache?\');">'
+                    . 'Clear Twig Cache'
+                    . '</a>'
+                    . '</div>'
+                    . '</div>'
+                    . '<div class="col-md-6">'
+                    . '<div class="border rounded p-3 h-100">'
+                    . '<h5 class="mb-2">Clear Application Logs</h5>'
+                    . '<p class="text-muted mb-3">Clear structured request and error logs, plus the legacy SQL error log.</p>'
+                    . '<a class="forma-button btn-sm" role="button" href="' . $logsUrl . '" onclick="return confirm(\'Are you sure you want to clear the application logs?\');">'
+                    . 'Clear Application Logs'
+                    . '</a>'
+                    . '</div>'
+                    . '</div>'
+                    . '</div>';
+          } else {
+              echo Form::openForm('conf_option_' . $id, 'index.php?r=adm/setting/save', false, false, 'multipart/form-data')
                     . Form::openElementSpace()
                     . Form::getHidden('active_tab_' . $id, 'active_tab', $id);
-          switch ($id) {
+
+              switch ($id) {
                     case SMS_GROUP :
                         $this->render('sms_group', []);
 
@@ -31,16 +68,18 @@
                     default: echo '<br />';
                 }
 
-          $model->printPageWithElement($id);
+              $model->printPageWithElement($id);
 
-          echo Form::closeElementSpace()
+              echo Form::closeElementSpace()
                     . Form::openButtonSpace()
                     . Form::getButton('save_config_' . $id, 'save_config', Lang::t('_SAVE', 'configuration'))
                     . Form::getButton('undo_' . $id, 'undo', Lang::t('_UNDO', 'configuration'), 'forma-button forma-button-v1')
                     . Form::closeButtonSpace()
                     . Form::CloseForm()
-                    . '<br />'
-                    . '</div>'
+                    . '<br />';
+          }
+
+          echo '</div>'
                     . '</div>';
       }?>
 		</div>

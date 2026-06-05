@@ -29,6 +29,22 @@ $GLOBALS['UNFILTERED_POST'] = $_POST;
 require _base_ . '/lib/lib.bootstrap.php';
 Boot::init(BOOT_HOOKS);
 
+// Structured request logging for API calls (best-effort)
+try {
+    require_once _base_ . '/lib/logging/ApplicationLogger.php';
+    ApplicationLogger::logRequest([
+        'method' => $_SERVER['REQUEST_METHOD'] ?? 'GET',
+        'uri' => $_SERVER['REQUEST_URI'] ?? '',
+        'query' => $_GET ?? [],
+        'ip' => $_SERVER['REMOTE_ADDR'] ?? '',
+        'user_id' => \FormaLms\lib\Get::req('userid', DOTY_STRING, false) ?: null,
+        'content_type' => $_SERVER['CONTENT_TYPE'] ?? '',
+        'content_length' => $_SERVER['CONTENT_LENGTH'] ?? 0,
+    ]);
+} catch (\Throwable $_) {
+    // ignore logging failures
+}
+
 $GLOBALS['output'] = '';
 function rest_cout($string)
 {

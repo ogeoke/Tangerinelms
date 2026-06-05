@@ -306,6 +306,11 @@ class Boot
         self::log("Include log file.");
         require_once _base_ . "/lib/loggers/lib.logger.php";
 
+        // Initialize transaction manager and error handler for rollback support
+        self::log("Initialize transaction manager and error handler.");
+        require_once _base_ . "/lib/lib.transaction_manager.php";
+        GlobalErrorHandler::initialize();
+
         // config manager
         self::log("Include configuration file.");
         require_once _base_ . "/lib/lib.utils.php";

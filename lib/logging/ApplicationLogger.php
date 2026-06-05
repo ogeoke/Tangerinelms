@@ -11,11 +11,12 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
 class ApplicationLogger
 {
     private const BASE_DIR = _base_ . '/files/logs';
+    private const RETENTION_DAYS_ENV = 'LOG_RETENTION_DAYS';
+    private const DEFAULT_RETENTION_DAYS = 14;
 
     // Rotation / retention configuration (tune as needed)
     private const MAX_FILE_BYTES = 20 * 1024 * 1024; // 20 MB per daily file before rotate
     private const MAX_DIR_BYTES = 200 * 1024 * 1024; // 200 MB total per subdir
-    private const RETENTION_DAYS = 30;                // keep logs <= 30 days
     private const COMPRESS_ROTATED = true;            // gzip rotated files
 
     // Run cleanup at most once every CLEANUP_INTERVAL_SECONDS per subdir
@@ -27,6 +28,19 @@ class ApplicationLogger
             @mkdir($path, 0777, true);
             @chmod($path, 0777);
         }
+    }
+
+    private static function retentionDays(): int
+    {
+        $value = \EnvUtil::getEnv(self::RETENTION_DAYS_ENV);
+        if (is_numeric($value)) {
+            $days = (int) $value;
+            if ($days > 0) {
+                return $days;
+            }
+        }
+
+        return self::DEFAULT_RETENTION_DAYS;
     }
 
     /**
@@ -87,7 +101,7 @@ class ApplicationLogger
 
     /**
      * Cleanup old/oversized logs in a directory.
-     * - Remove files older than RETENTION_DAYS.
+     * - Remove files older than the configured retention window.
      * - If total dir size exceeds MAX_DIR_BYTES, delete oldest files until under threshold.
      */
     private static function cleanupDir(string $dir): void
@@ -103,7 +117,7 @@ class ApplicationLogger
         }
 
         // Remove files older than retention
-        $cutoff = $now - (self::RETENTION_DAYS * 86400);
+        $cutoff = $now - (self::retentionDays() * 86400);
         foreach ($files as $f) {
             if (!is_file($f)) {
                 continue;

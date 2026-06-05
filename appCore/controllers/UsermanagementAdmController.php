@@ -2602,7 +2602,10 @@ class UsermanagementAdmController extends AdmController
         }
         $step = FormaLms\lib\Get::req('step', DOTY_INT, 1);
         $params = ['id_org' => $idOrg, 'step' => $step];
-
+        $tenant_id = TenantContext::getTenantIdFromOrgTree($idOrg);
+        if (empty(TenantContext::getTenantByOrgId($tenant_id))) {
+            $tenant_id = null;
+        }
         $undo = FormaLms\lib\Get::req('import_groupcancel', DOTY_MIXED, false);
         if ($undo) {
             Util::jump_to($base_url);
@@ -2695,6 +2698,7 @@ class UsermanagementAdmController extends AdmController
                     'manual_password' => null,
                     'send_alert' => 0,
                     'action_on_users' => 'create_and_update',
+                    'tenant_id' => $tenant_id,
                 ]);
 
                 $src->connect();
@@ -2745,6 +2749,7 @@ class UsermanagementAdmController extends AdmController
                     'manual_password' => FormaLms\lib\Get::req('password_to_insert', DOTY_STRING, 'automatic_password') == 'use_manual_password' ? FormaLms\lib\Get::req('manual_password', DOTY_STRING, null) : null,
                     'send_alert' => FormaLms\lib\Get::pReq('send_alert', DOTY_INT, 0),
                     'action_on_users' => FormaLms\lib\Get::pReq('action_on_users', DOTY_STRING, 'create_and_update'),
+                    'tenant_id' => $tenant_id,
                 ]);
                 $src->connect();
                 $dst->connect();

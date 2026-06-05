@@ -531,7 +531,7 @@ class FormaACLManager
             return $isAPI ? ['success' => false, 'message' => 'Username already exists.'] : false;
         }
 
-        if ($this->getUserByEmail($email)) {
+        if ($this->getUserByEmail($email, $tenant_id)) {
             return $isAPI ? ['success' => false, 'message' => 'User email already exists.'] : false;
         }
 
@@ -614,7 +614,7 @@ class FormaACLManager
         $query = "INSERT INTO " . $this->_getTableUser()
             . " (" . implode(',', $columns) . ") VALUES (" . implode(',', $values) . ")";
 
-        if ($this->_executeQuery($query)) {
+            if ($this->_executeQuery($query)) {
             // Store password history
             $hashedPass = $alredy_encripted ? $pass : $this->encrypt($pass);
             $query_h = "INSERT INTO " . $GLOBALS['prefix_fw'] . "_password_history (idst_user, pwd_date, passw, changed_by) "
@@ -1492,16 +1492,15 @@ class FormaACLManager
          ***/
         $lastLoginIpQuery = sql_column_exists('core_user', 'last_login_ip') ? ', last_login_ip' : '';
         $tenantIdQuery = sql_column_exists('core_user', 'tenant_id') ? ', tenant_id' : '';
-        $tenant_query = getTenantQuery($this->_getTableUser());
         $query = 'SELECT idst, userid, firstname, lastname, pass, email, avatar, signature,'
             . ' level, lastenter, valid, pwd_expire_at, register_date '
             . ', force_change, facebook_id, twitter_id, linkedin_id, google_id, privacy_policy '
             . $lastLoginIpQuery . $tenantIdQuery . ' FROM ' . $this->_getTableUser();
 
         if ($idst !== false) {
-            $query .= " WHERE idst = '" . $idst . "'" . $tenant_query;
+            $query .= " WHERE idst = '" . $idst . "'";
         } elseif ($userid !== false) {
-            $query .= " WHERE userid = '" . $this->absoluteId($userid) . "'" . $tenant_query;
+            $query .= " WHERE userid = '" . $this->absoluteId($userid) . "'";
         } else {
             return false;
         }
@@ -1571,13 +1570,20 @@ class FormaACLManager
      *               - idst, userid, firstname, lastname, pass, email, avatar, signature
      *               - FALSE if user is not found
      */
-    public function getUserByEmail($email)
+    public function getUserByEmail($email, $tenant_id = null)
     {
-        $tenant_query = getTenantQuery($this->_getTableUser());
         $query = 'SELECT idst, userid, firstname, lastname, pass, email, avatar, signature,'
             . ' level, lastenter, valid, pwd_expire_at, register_date'
             . ' FROM ' . $this->_getTableUser()
-            . " WHERE email = '" . $email . "'" . $tenant_query;
+            . " WHERE email = '" . $email . "'";
+
+        if(isCloudInstance()){
+            if ($tenant_id === null) {
+                $query .= ' AND tenant_id IS NULL';
+            } else {
+                $query .= ' AND tenant_id = ' . (int)$tenant_id;
+            }
+        }
 
         $rs = $this->_executeQuery($query);
         if (sql_num_rows($rs) > 0) {

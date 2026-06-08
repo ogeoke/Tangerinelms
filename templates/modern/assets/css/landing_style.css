@@ -205,3 +205,22 @@ h2.accordion-header{
     color: #FFF;
     text-decoration: none;
 }
+
+.uni_box.ovr_top .owl-carousel .owl-stage {
+  display: flex !important;
+  align-items: center !important;
+}
+
+.uni_box.ovr_top .owl-carousel .owl-item {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.uni_box.ovr_top .owl-carousel .owl-item .item {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+}

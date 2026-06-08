@@ -122,8 +122,6 @@ $appId=$jitsiConfig['appId'];
             window.location.href = exitUrl;
         });
 
-
-
     };
 </script>
 

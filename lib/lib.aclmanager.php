@@ -1580,6 +1580,7 @@ class FormaACLManager
      */
     public function getUserByEmail($email, $tenant_id = null)
     {
+        $tenantId = getTenantQuery($this->_getTableUser());
         $query = 'SELECT idst, userid, firstname, lastname, pass, email, avatar, signature,'
             . ' level, lastenter, valid, pwd_expire_at, register_date'
             . ' FROM ' . $this->_getTableUser()
@@ -1587,7 +1588,7 @@ class FormaACLManager
 
         if(isCloudInstance()){
             if ($tenant_id === null) {
-                $query .= ' AND tenant_id IS NULL';
+                $query .=  $tenantId;
             } else {
                 $query .= ' AND tenant_id = ' . (int)$tenant_id;
             }

@@ -2602,10 +2602,14 @@ class UsermanagementAdmController extends AdmController
         }
         $step = FormaLms\lib\Get::req('step', DOTY_INT, 1);
         $params = ['id_org' => $idOrg, 'step' => $step];
-        $tenant_id = TenantContext::getTenantIdFromOrgTree($idOrg);
-        if (empty(TenantContext::getTenantByOrgId($tenant_id))) {
-            $tenant_id = null;
+        $tenant_id = null;
+        if(iscloudinstance()){
+            $tenant_id = TenantContext::getTenantIdFromOrgTree($idOrg);
+            if (empty(TenantContext::getTenantByOrgId($tenant_id))) {
+                $tenant_id = null;
+            }
         }
+        
         $undo = FormaLms\lib\Get::req('import_groupcancel', DOTY_MIXED, false);
         if ($undo) {
             Util::jump_to($base_url);

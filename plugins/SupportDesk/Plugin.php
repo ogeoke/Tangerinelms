@@ -119,13 +119,11 @@ class Plugin extends \FormaPlugin
     
     private static function addColumnIfNotExists() {
        $query = null;
-        if(isMssql()){
-            if(!sql_column_exists('core_tickets', 'last_updated_by')) {
+       if(!sql_column_exists('core_tickets', 'last_updated_by')) {
+            if(isMssql()){
                 $query = "ALTER TABLE core_tickets ADD last_updated_by NVARCHAR(255) NULL";
             }
-        }
-        else{
-            if(!sql_column_exists('core_tickets', 'last_updated_by')) {
+            else{
                 $query = "ALTER TABLE core_tickets ADD COLUMN last_updated_by VARCHAR(255) NULL";
             }
         }

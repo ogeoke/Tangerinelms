@@ -334,6 +334,7 @@ class SmtpHandler
 
     private function fetchData(?int $mailConfigId)
     {
+        $useBaseSMTP = false;
         if (self::isEnabledDatabase()) {
             if ($mailConfigId) {
                 $query_res = sql_query(
@@ -342,16 +343,64 @@ class SmtpHandler
                         "'"
                 );
             } else {
-                $query = getQuery("SmtpHandler", "fetchData");
+                $query = getQuery("SmtpHandler", "fetchData",
+                [
+                    'useBaseSMTP' => $useBaseSMTP,
+                ]);
 
                 $query_res = sql_query($query);
             }
 
-            $results = $query_res ?: [];
-            foreach ($results as $row) {
-                $property = HelperTool::snakeToCamelCase($row["type"]);
+           if(!$query_res || sql_num_rows($query_res) <= 0) {
+               $useBaseSMTP = true;
+               $query = getQuery("SmtpHandler", "fetchData",
+                   [
+                       'useBaseSMTP' => $useBaseSMTP,
+                   ]);
 
-                $this->$property = $row["value"];
+               $query_res = sql_query($query);
+           }
+            $results = $query_res ?: [];
+           while($row  = sql_fetch_assoc($query_res)) {
+               $property = HelperTool::snakeToCamelCase($row["type"]);
+
+               $this->$property = $row["value"];
+           }
+
+            if (!$useBaseSMTP) {
+                try {
+                    $isTenant = (bool) (\TenantContext::isTenantInstance() ?? false);
+                } catch (\Throwable $e) {
+                    $isTenant = false;
+                }
+
+                $secureVal = strtolower(trim((string) ($this->secure ?? '')));
+                $noAuth = in_array($secureVal, ['off', 'false', 'none', '0', ''], true);
+                $smtpEnabled = $this->isUseSmtp();
+
+                if ($noAuth) {
+                    $needsFallback = $isTenant && (
+                        empty($this->host) || empty($this->port) || !$smtpEnabled
+                    );
+                } else {
+                    $needsFallback = $isTenant && (
+                        empty($this->host) || empty($this->user) || empty($this->password)
+                    );
+                }
+
+                if ($needsFallback) {
+                    $useBaseSMTP = true;
+                    $query = getQuery("SmtpHandler", "fetchData",
+                        [
+                            'useBaseSMTP' => $useBaseSMTP,
+                        ]);
+
+                    $query_res = sql_query($query);
+                    while ($row = sql_fetch_assoc($query_res)) {
+                        $property = HelperTool::snakeToCamelCase($row["type"]);
+                        $this->$property = $row["value"];
+                    }
+                }
             }
         } else {
             $this->useSmtp = \FormaLms\lib\Get::cfg("use_smtp");

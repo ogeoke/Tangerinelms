@@ -1,0 +1,209 @@
+<?php
+
+/*
+ * FORMA - The E-Learning Suite
+ *
+ * Copyright (c) 2013-2023 (Forma)
+ * https://www.formalms.org
+ * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+ */
+
+defined('IN_FORMA') or exit('Direct access is forbidden.');
+
+class SchedulerAdmController extends AdmController
+{
+    public SchedulerAdm $model;
+
+    public function init()
+    {
+        $this->model = new SchedulerAdm();
+    }
+
+    /**
+     * Show all scheduler tasks
+     */
+    public function showTask()
+    {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
+
+        $tasks = $this->model->getAllTasks();
+        $stats = $this->model->getTaskStats();
+        $msg = FormaLms\lib\Get::req('msg', DOTY_STRING, '');
+
+        $message = '';
+        $messageType = 'info';
+
+        if (!empty($msg)) {
+            switch ($msg) {
+                case 'task_updated':
+                    $message = Lang::t('_OPERATION_SUCCESSFUL', 'standard');
+                    $messageType = 'success';
+                    break;
+                case 'task_reset':
+                    $message = Lang::t('_OPERATION_SUCCESSFUL', 'standard') . ' - ' . Lang::t('_TASKS_RESET', 'standard');
+                    $messageType = 'success';
+                    break;
+                case 'invalid_data':
+                    $message = Lang::t('_INVALID_DATA', 'standard');
+                    $messageType = 'error';
+                    break;
+                case 'error':
+                    $message = Lang::t('_OPERATION_FAILURE', 'standard');
+                    $messageType = 'error';
+                    break;
+            }
+        }
+
+        $this->render('show', [
+            'tasks' => $tasks,
+            'stats' => $stats,
+            'message' => $message,
+            'messageType' => $messageType,
+            'schedulerAdm'=> $this->model
+        ]);
+    }
+
+    /**
+     * Edit a single task
+     */
+    public function editTask()
+    {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
+
+        $taskId = FormaLms\lib\Get::req('taskId', DOTY_INT);
+
+        if (empty($taskId)) {
+            Util::jump_to('index.php?r=adm/scheduler/show&msg=invalid_data');
+        }
+
+        $task = $this->model->getTaskById($taskId);
+
+        if (!$task) {
+            Util::jump_to('index.php?r=adm/scheduler/show&msg=invalid_data');
+        }
+
+        $this->render('edit', [
+            'task' => $task,
+            'schedulerAdm'=> $this->model
+        ]);
+    }
+
+    /**
+     * Save task configuration
+     */
+    public function saveTask()
+    {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
+
+        $taskId = FormaLms\lib\Get::req('taskId', DOTY_INT);
+        $enabled = FormaLms\lib\Get::req('enabled', DOTY_INT, 0);
+        $intervalMinutes = FormaLms\lib\Get::req('interval_minutes', DOTY_STRING, '');
+
+        // If the client didn't post interval_minutes (e.g. JS disabled), support value+unit fallback
+        if (empty($intervalMinutes)) {
+            $intervalValue = FormaLms\lib\Get::req('interval_value', DOTY_INT, 0);
+            $intervalUnit = FormaLms\lib\Get::req('interval_unit', DOTY_STRING, 'minutes');
+            if (!empty($intervalValue) && is_numeric($intervalValue) && (int)$intervalValue > 0) {
+                $v = (int)$intervalValue;
+                switch ($intervalUnit) {
+                    case 'monthly':
+                        $intervalMinutes = $v * 43200; // 30 days
+                        break;
+                    case 'weekly':
+                        $intervalMinutes = $v * 10080;
+                        break;
+                    case 'daily':
+                        $intervalMinutes = $v * 1440;
+                        break;
+                    case 'custom':
+                    case 'minutes':
+                    default:
+                        $intervalMinutes = $v;
+                        break;
+                }
+            }
+        }
+
+        if (empty($taskId)) {
+            Util::jump_to('index.php?r=adm/scheduler/show&msg=invalid_data');
+        }
+
+        // Validate interval minutes
+        if (!empty($intervalMinutes)) {
+            $intervalMinutes = (int)$intervalMinutes;
+            if ($intervalMinutes < 1) {
+                Util::jump_to('index.php?r=adm/scheduler/show&msg=invalid_data');
+            }
+        }
+
+        if ($this->model->updateTask($taskId, $enabled, $intervalMinutes)) {
+            Util::jump_to('index.php?r=adm/scheduler/show&msg=task_updated');
+        } else {
+            Util::jump_to('index.php?r=adm/scheduler/show&msg=error');
+        }
+    }
+
+    /**
+     * Toggle task status via AJAX
+     */
+    public function toggleTask()
+    {
+        if (!isAdmin()) {
+            die(json_encode(['success' => false, 'message' => 'Access denied']));
+        }
+
+        $taskId = FormaLms\lib\Get::req('taskId', DOTY_INT);
+
+        if (empty($taskId)) {
+            die(json_encode(['success' => false, 'message' => 'Invalid task ID']));
+        }
+
+        if ($this->model->toggleTask($taskId)) {
+            $task = $this->model->getTaskById($taskId);
+            die(json_encode([
+                'success' => true,
+                'enabled' => (bool)$task['enabled'],
+                'message' => $task['enabled'] ? 'Task enabled' : 'Task disabled'
+            ]));
+        } else {
+            die(json_encode(['success' => false, 'message' => 'Failed to toggle task']));
+        }
+    }
+
+    /**
+     * Reset all tasks to default configuration
+     */
+    public function resetAll()
+    {
+        if (!isAdmin()) {
+            Util::jump_to('index.php?r=adm/scheduler/show&msg=error');
+        }
+
+        // Verify CSRF token or get confirmation
+        $confirm = FormaLms\lib\Get::req('confirm', DOTY_INT, 0);
+
+        if (!$confirm) {
+            $this->render('confirm_reset');
+            return;
+        }
+
+        if ($this->model->resetAllTasks()) {
+            Util::jump_to('index.php?r=adm/scheduler/show&msg=task_reset');
+        } else {
+            Util::jump_to('index.php?r=adm/scheduler/show&msg=error');
+        }
+    }
+}
+

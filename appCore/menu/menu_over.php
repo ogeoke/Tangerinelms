@@ -282,6 +282,7 @@ function multitenancyMenu()
     } else {
         $subscriptionUrls = [
             'adm/multitenancy/packages' => 'Subscription Packages',
+            'adm/multitenancy/tenant_plugins' => 'Plugin Controls',
             'adm/multitenancy/transactions' => 'Transactions',
         ];
     }
@@ -319,6 +320,7 @@ function multitenancyMenu()
     $treeClass = ($isMenuActive ||
         str_contains($currentUrl, 'adm/multitenancy/create_package') ||
         str_contains($currentUrl, 'adm/multitenancy/edit_package') ||
+        str_contains($currentUrl, 'adm/multitenancy/tenant_plugins') ||
         str_contains($currentUrl, 'adm/multitenancy/settings'))
         ? ' active menu-open' : '';
 

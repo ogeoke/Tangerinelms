@@ -1,0 +1,21 @@
+.stats-icon-box{
+    width: 48px;
+    height: 48px;
+    border-radius: 0.75rem;
+    background: #f4f4f5;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+}
+
+.stats-icon-box i{
+    font-size: 1.25rem;
+    color: #6b7280;
+}
+
+.stats-icon-box .text-success{
+    color: #16a34a !important;
+}

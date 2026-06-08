@@ -35,6 +35,11 @@ class TenantRollback
     }
 }
 
+// Ensure TransactionManager is available
+if (!class_exists('TransactionManager')) {
+    require_once dirname(__DIR__, 1) . '/lib/lib.transaction_manager.php';
+}
+
 class TenantHelper
 {
     const DEFAULT_ADMIN_PROFILE = 'administrator'; //'sub-admin';
@@ -57,6 +62,7 @@ class TenantHelper
         'company_name',
         'domain',
     ];
+
     protected static $lo_types_cache = false;
 
     public static function validateRequiredFields(array $data)
@@ -118,6 +124,12 @@ class TenantHelper
         $domain = nameToDomain(trim($data['domain']));
         $orgCode = self::getNextOrgCode();
 
+        // start transaction for tenant creation
+        $txnId = 'create_tenant_' . uniqid();
+        if (!TransactionManager::beginTransaction($txnId)) {
+            throw new Exception("Failed to start transaction for tenant creation.");
+        }
+
         try {
             // Prevent duplicate node
             $res = sql_query("SELECT 1 FROM core_domain_configs WHERE domain = '" . self::removeUnwantedCharacters($domain) . "' OR title='" . self::removeUnwantedCharacters($company_name) . "' LIMIT 1");
@@ -132,7 +144,7 @@ class TenantHelper
             }
 
             // Add rollback for node creation
-            TenantRollback::addRollbackAction(function () use ($orgId) {
+            TransactionManager::addRollbackCallback($txnId, function () use ($orgId) {
                 if ($orgId) {
                     require_once _adm_ . '/models/UsermanagementAdm.php';
                     $adm = new UsermanagementAdm();
@@ -156,7 +168,7 @@ class TenantHelper
             }
 
             // Add rollback for domain config
-            TenantRollback::addRollbackAction(function () use ($orgId) {
+            TransactionManager::addRollbackCallback($txnId, function () use ($orgId) {
                 sql_query("DELETE FROM core_domain_configs WHERE orgId = " . (int)$orgId);
             });
 
@@ -168,7 +180,7 @@ class TenantHelper
 
             // Add rollback for catalogue
             if (isset($catalogueResult['catalogue'])) {
-                TenantRollback::addRollbackAction(function () use ($catalogueResult) {
+                TransactionManager::addRollbackCallback($txnId, function () use ($catalogueResult) {
                     sql_query("DELETE FROM learning_catalogue_entry WHERE idCatalogue = " . (int)$catalogueResult['catalogue']);
                     sql_query("DELETE FROM learning_catalogue_member WHERE idCatalogue = " . (int)$catalogueResult['catalogue']);
                     sql_query("DELETE FROM learning_catalogue WHERE idCatalogue = " . (int)$catalogueResult['catalogue']);
@@ -183,9 +195,28 @@ class TenantHelper
             }
 
             // Add rollback for settings
-            TenantRollback::addRollbackAction(function () use ($orgId) {
+            TransactionManager::addRollbackCallback($txnId, function () use ($orgId) {
                 sql_query("DELETE FROM core_setting WHERE tenant_id = " . (int)$orgId);
             });
+
+            // Optionally mark tenant as unmanaged (bypass package enforcement / full access)
+            if (!empty($data['unmanaged'])) {
+                // Only super-admins (or callers with isSuperAdmin privileges) may create unmanaged tenants
+                if (!function_exists('isSuperAdmin') || !isSuperAdmin()) {
+                    throw new Exception("Unauthorized to create unmanaged tenant.");
+                }
+
+                $now = date('Y-m-d H:i:s');
+                $insertQuery = "INSERT INTO core_setting (param_name, param_value, value_type, max_size, pack, regroup, sequence, param_load, hide_in_modify, extra_info, tenant_id, created_at, updated_at) VALUES ('tenant_unmanaged', '1', 'string', 1, 'tenant_settings', 0, 0, 1, 1, '', " . (int)$orgId . ", '" . $now . "', '" . $now . "')";
+                $ins = sql_query($insertQuery);
+                if (!$ins) {
+                    throw new Exception("Failed to set unmanaged flag for tenant.");
+                }
+
+                TransactionManager::addRollbackCallback($txnId, function () use ($orgId) {
+                    sql_query("DELETE FROM core_setting WHERE tenant_id = " . (int)$orgId . " AND param_name = 'tenant_unmanaged'");
+                });
+            }
 
             // 5. Clone global custom menus into tenant scope
             $menuCloneResult = self::cloneMenuCustomForTenant((int)$orgId);
@@ -195,7 +226,7 @@ class TenantHelper
 
             if (!empty($menuCloneResult['cloned_menu_ids'])) {
                 $clonedMenuIds = array_map('intval', $menuCloneResult['cloned_menu_ids']);
-                TenantRollback::addRollbackAction(function () use ($clonedMenuIds) {
+                TransactionManager::addRollbackCallback($txnId, function () use ($clonedMenuIds) {
                     $aclMan = \FormaLms\lib\Forma::getAclManager();
                     $levels = CourseLevel::getTranslatedLevels();
 
@@ -235,7 +266,7 @@ class TenantHelper
             sql_query("UPDATE core_domain_configs SET admin_idst=$userIdst, is_active=1 WHERE orgId = '" . intval($orgId) . "'");
 
             // Add rollback for user creation
-            TenantRollback::addRollbackAction(function () use ($userIdst) {
+            TransactionManager::addRollbackCallback($txnId, function () use ($userIdst) {
                 $aclManager = new \FormaACLManager();
                 $aclManager->deleteUser($userIdst);
             });
@@ -252,29 +283,38 @@ class TenantHelper
             }
 
             // Add rollback for admin profile assignment
-            TenantRollback::addRollbackAction(function () use ($userIdst) {
+            TransactionManager::addRollbackCallback($txnId, function () use ($userIdst) {
                 $m = new AdminmanagerAdm();
                 $m->removeAdminAssociation($userIdst);
             });
 
-            $defaultMailSettingsResult = self::createDefaultMailSettingsForNewTenant((int)$orgId);
-            if (!$defaultMailSettingsResult['success']) {
-                throw new Exception("Error creating default mail settings: " . implode("\n", $defaultMailSettingsResult['errors']));
-            }
-
-            // Rollback default mail settings
-            TenantRollback::addRollbackAction(function () use ($orgId) {
-                self::rollbackDefaultMailSettingsForTenant((int)$orgId);
-            });
-            
             $defaultMailTemplatesResult = self::createDefaultMailTemplatesForNewTenant((int)$orgId);
             if (!$defaultMailTemplatesResult['success']) {
                 throw new Exception("Error creating default mail templates: " . implode("\n", $defaultMailTemplatesResult['errors']));
             }
 
             // Rollback default mail templates
-            TenantRollback::addRollbackAction(function () use ($orgId) {
+            TransactionManager::addRollbackCallback($txnId, function () use ($orgId) {
                 sql_query("DELETE FROM core_mail_templates WHERE tenant_id = " . (int)$orgId);
+            });
+
+            $defaultMobileAppSettingsResult = self::createDefaultMobileAppSettingsForNewTenant((int)$orgId, $company_name);
+             if (!$defaultMobileAppSettingsResult['success']) {
+                throw new Exception("Error creating default mobile app settings: " . implode("\n", $defaultMobileAppSettingsResult['errors']));
+            }
+            //rollback for default mobile app settings
+            TransactionManager::addRollbackCallback($txnId, function () use ($orgId) {
+                sql_query("DELETE FROM core_appsettings WHERE tenant_id = " . (int)$orgId);
+            });
+
+            $clonedSystemVariablesResult = self::cloneSystemVariablesForTenant((int)$orgId);
+            if (!$clonedSystemVariablesResult['success']) {
+                throw new Exception("Error cloning system variables: " . implode("\n", $clonedSystemVariablesResult['errors']));
+            }
+
+            //rollback for cloned system variables
+            TransactionManager::addRollbackCallback($txnId, function () use ($orgId) {
+                sql_query("DELETE FROM core_system_variables WHERE tenant_id = " . (int)$orgId);
             });
 
             if (!$isApiRequest) {
@@ -285,7 +325,7 @@ class TenantHelper
                 if ($trialPackage) {
                     $subscriptionService->applyTrial($orgId);
 
-                    TenantRollback::addRollbackAction(function () use ($orgId) {
+                    TransactionManager::addRollbackCallback($txnId, function () use ($orgId) {
                         sql_query("DELETE FROM core_tenant_subscriptions WHERE tenant_id = " . (int)$orgId);
                     });
                 }
@@ -299,16 +339,16 @@ class TenantHelper
                 );
             }
 
-            // Clear rollback actions since everything succeeded
-            TenantRollback::clearRollbackActions();
+            // Commit transaction since everything succeeded
+            TransactionManager::commit($txnId);
 
             return [
                 'orgId' => $orgId,
                 'domain' => $domain
             ];
         } catch (Exception $e) {
-            // Roll back all operations
-            TenantRollback::executeRollback();
+            // Roll back all operations for this transaction
+            TransactionManager::rollback($txnId);
             throw $e;
         }
     }
@@ -1317,75 +1357,6 @@ class TenantHelper
         return preg_replace('/[^a-zA-Z0-9_\-]/', '', $input);
     }
 
-    public static function createDefaultMailSettingsForNewTenant(int $tenantId)
-    {
-        $result = [
-            'success' => true,
-            'errors' => []
-        ];
-
-        try {
-            if ($tenantId <= 0) {
-                throw new InvalidArgumentException("Invalid tenant ID.");
-            }
-
-            sql_start_transaction();
-
-            $insertConfig = "INSERT INTO %adm_mail_configs (`title`, `system`, `tenant_id`)
-                                VALUES ('DEFAULT', 1, " . (int)$tenantId . ")";
-
-            if (!sql_query($insertConfig)) {
-                throw new Exception("Failed to create default mail config.");
-            }
-
-            $mailConfigId = sql_insert_id();
-
-            $defaultFields = [
-                'useSmtpDatabase'        => 'on',
-                'useSmtp'                => '',
-                'smtpHost'               => 'localhost',
-                'smtpPort'               => '',
-                'smtpSecure'             => '',
-                'smtpAutoTls'            => '',
-                'smtpUser'               => '',
-                'smtpPwd'                => '',
-                'smtpDebug'              => '',
-                'senderMailNotification' => '',
-                'senderNameNotification' => '',
-                'senderMailSystem'       => '',
-                'senderNameSystem'       => '',
-                'senderCcMails'          => '',
-                'senderCcnMails'         => '',
-                'helperDeskMail'         => '',
-                'helperDeskSubject'      => '',
-                'helperDeskName'         => '',
-                'replytoName'            => '',
-                'replytoMail'            => ''
-            ];
-
-            foreach ($defaultFields as $type => $value) {
-                $insertField = "INSERT INTO %adm_mail_configs_fields (mailConfigId, type, value)
-                                    VALUES (
-                                        " . (int)$mailConfigId . ",
-                                        '" . sanitizeData($type) . "',
-                                        '" . sanitizeData($value) . "'
-                                    )";
-
-                if (!sql_query($insertField)) {
-                    throw new Exception("Failed to create mail setting field: " . $type);
-                }
-            }
-
-            sql_commit();
-        } catch (Exception $e) {
-            sql_rollBack();
-            $result['success'] = false;
-            $result['errors'][] = $e->getMessage();
-        }
-
-        return $result;
-    }
-
     public static function createDefaultMailTemplatesForNewTenant(int $tenantId): array
     {
         $result = [
@@ -1448,14 +1419,136 @@ class TenantHelper
         return $result;
     }
 
-    public static function rollbackDefaultMailSettingsForTenant(int $tenantId): void
+    public static function createDefaultMobileAppSettingsForNewTenant(int $tenantId, string $company_name): array
     {
-        $res = sql_query("SELECT id FROM %adm_mail_configs WHERE tenant_id = " . (int)$tenantId);
+        $result = [
+            'success' => true,
+            'errors' => []
+        ];
 
-        while ($row = sql_fetch_assoc($res)) {
-            sql_query("DELETE FROM %adm_mail_configs_fields WHERE mailConfigId = " . (int)$row['id']);
+        try {
+            if ($tenantId <= 0) {
+                throw new InvalidArgumentException("Invalid tenant ID.");
+            }
+            $company_name = addslashes(trim($company_name));
+            $currentDateFunction = isMssql() ? 'GETDATE()' : 'NOW()';
+
+            sql_start_transaction();
+
+            $sql = "
+                INSERT INTO core_appsettings (
+                    param_name,
+                    param_value,
+                    created_at,
+                    updated_at,
+                    tenant_id
+                )
+                SELECT
+                    a.param_name,
+                    CASE
+                        WHEN a.param_name = 'app_name'
+                        THEN '{$company_name}'
+                        ELSE a.param_value
+                    END AS param_value,
+                    {$currentDateFunction},
+                    {$currentDateFunction},
+                    " . (int)$tenantId . "
+                FROM core_appsettings a
+                WHERE a.tenant_id IS NULL
+                AND NOT EXISTS (
+                    SELECT 1
+                    FROM core_appsettings existing
+                    WHERE existing.tenant_id = " . (int)$tenantId . "
+                    AND existing.param_name = a.param_name
+                )
+            ";
+
+            if (!sql_query($sql)) {
+                throw new Exception("Failed to create default app settings.");
+            }
+
+            sql_commit();
+
+        } catch (Exception $e) {
+            sql_rollBack();
+
+            $result['success'] = false;
+            $result['errors'][] = $e->getMessage();
         }
 
-        sql_query("DELETE FROM %adm_mail_configs WHERE tenant_id = " . (int)$tenantId);
+        return $result;
+    }
+
+    public static function cloneSystemVariablesForTenant(int $tenantId): array
+    {
+        $result = [
+            'success' => true,
+            'cloned' => 0,
+            'errors' => []
+        ];
+
+        $tenantId = (int)$tenantId;
+
+        if ($tenantId <= 0) {
+            return [
+                'success' => false,
+                'cloned' => 0,
+                'errors' => ['Invalid tenant ID']
+            ];
+        }
+
+        try {
+            $parentMap = [];
+            $parentRows = sql_query("SELECT * FROM core_system_variables WHERE parent_id = 0 AND tenant_id IS NULL ");
+            if (!$parentRows || sql_num_rows($parentRows) <= 0) {
+                return $result;
+            }
+            while ($parent = sql_fetch_assoc($parentRows)) {
+
+                $code = sanitizeData($parent['code']);
+                $description = sanitizeData($parent['description'] ?? '');
+
+                $insertParent = sql_query("INSERT INTO core_system_variables (parent_id, code, description, tenant_id) VALUES (0, '$code', '$description',  $tenantId)");
+
+                if (!$insertParent) {
+                    $result['success'] = false;
+                    $result['errors'][] = "Failed to clone this system variable: " . $code;
+                    continue;
+                }
+
+                $newParentId = (int)sql_insert_id();
+                $parentMap[(int)$parent['id']] = $newParentId;
+
+                $result['cloned']++;
+            }
+
+            $childRows = sql_query("SELECT * FROM core_system_variables WHERE parent_id != 0 AND tenant_id IS NULL");
+
+            while ($child = sql_fetch_assoc($childRows)) {
+
+                $oldParentId = (int)$child['parent_id'];
+
+                if (!isset($parentMap[$oldParentId])) {
+                    continue;
+                }
+
+                $newParentId = (int)$parentMap[$oldParentId];
+
+                $code = sanitizeData($child['code']);
+                $description = sanitizeData($child['description'] ?? '');
+
+                sql_query("
+                    INSERT INTO core_system_variables (
+                        parent_id, code, description, tenant_id) VALUES ($newParentId, '$code', '$description', $tenantId)");
+
+                $result['cloned']++;
+            }
+
+        } catch (Exception $e) {
+            $result['success'] = false;
+            $result['errors'][] = $e->getMessage();
+        }
+
+        return $result;
     }
 }

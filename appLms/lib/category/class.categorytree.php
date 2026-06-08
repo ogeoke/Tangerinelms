@@ -296,6 +296,7 @@ class CategoryTree extends TreeDb_CatDb
 
     public function getJoinedChildrensById($idFolder, $tenantId = null)
     {
+
         $fields = $this->_getArrBaseFields($this->table);
         $fieldlist = $this->_listFields($this->table);
         $fieldlistArr = explode(',',$fieldlist);

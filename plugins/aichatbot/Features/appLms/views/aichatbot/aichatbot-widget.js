@@ -1,4 +1,10 @@
 (function () {
+    function getAiChatbotUrl(action) {
+        const ajaxServer = window.aiChatbotAjaxServer || 'ajax.server.php';
+
+        return ajaxServer + '?r=lms/aichatbot/' + action;
+    }
+
     document.addEventListener('click', function (e) {
 
         const drawer = document.getElementById('ai-drawer');
@@ -35,7 +41,7 @@
             feedbackBtn.classList.add('active');
             container.classList.add('rated');
 
-            fetch('ajax.server.php?r=lms/aichatbot/rate', {
+            fetch(getAiChatbotUrl('rate'), {
                 method: 'POST',
                 body: new URLSearchParams({
                     id: messageId,
@@ -48,7 +54,7 @@
 
         if (e.target.closest('#ai-view-sources')) {
 
-            fetch('ajax.server.php?r=lms/aichatbot/knowledgesources')
+            fetch(getAiChatbotUrl('knowledgesources'))
                 .then(res => res.json())
                 .then(data => {
 
@@ -75,7 +81,7 @@
 
             if (!confirm('Clear all chat history?')) return;
 
-            fetch('ajax.server.php?r=lms/aichatbot/clearhistory')
+            fetch(getAiChatbotUrl('clearhistory'))
                 .then(res => res.json())
                 .then(() => {
 
@@ -107,7 +113,7 @@
 
         if (e.target.closest('#ai-new-chat-btn')) {
 
-            fetch('ajax.server.php?r=lms/aichatbot/newchat')
+            fetch(getAiChatbotUrl('newchat'))
                 .then(res => res.json())
                 .then(() => {
                     toggleDrawer(false);
@@ -196,7 +202,7 @@
 
         showTyping(chatBody);
 
-        fetch('ajax.server.php?r=lms/aichatbot/send', {
+        fetch(getAiChatbotUrl('send'), {
             method: 'POST',
             body: new URLSearchParams({message})
         })
@@ -221,7 +227,7 @@
 
     function loadHistory() {
 
-        fetch('ajax.server.php?r=lms/aichatbot/loadhistory')
+        fetch(getAiChatbotUrl('loadhistory'))
             .then(res => res.json())
             .then(messages => {
 
@@ -271,7 +277,7 @@
 
     function loadConversationList() {
 
-        fetch('ajax.server.php?r=lms/aichatbot/listconversations')
+        fetch(getAiChatbotUrl('listconversations'))
             .then(res => res.json())
             .then(list => {
 
@@ -302,7 +308,7 @@
 
     function loadSpecificConversation(conversationId) {
 
-        fetch('ajax.server.php?r=lms/aichatbot/activateconversation', {
+        fetch(getAiChatbotUrl('activateconversation'), {
             method: 'POST',
             body: new URLSearchParams({id: conversationId})
         })

@@ -70,7 +70,7 @@ class SettingAdmController extends AdmController
         $model = new SettingAdm();
         $regroup = $model->getSystemVariablesGroup();
 
-        $active_tab = FormaLms\lib\Get::req('active_tab', DOTY_MIXED, 1);
+        $active_tab = FormaLms\lib\Get::req('active_tab', DOTY_MIXED, !empty($regroup) ? array_key_first($regroup) : 1);
         $this->render('systemvariables', [
                 'model' => $model,
                 'regroup' => $regroup,
@@ -161,12 +161,76 @@ class SettingAdmController extends AdmController
 
         $this->rrmdir($twigCacheDir);
 
-        Util::jump_to('index.php?r=adm/setting/show&result=ok');
+        $this->redirectToSettingsShow(true);
     }
 
     public function rrmdir($dir)
     {
-        return recursiveRmdir($dir);
+        recursiveRmdir($dir);
+    }
+
+    public function clearApplicationLogs()
+    {
+        $success = true;
+
+        try {
+            require_once _base_ . '/lib/logging/ApplicationLogger.php';
+            $success = ApplicationLogger::clearLogs('all');
+            $success = $this->clearLegacyLogFiles([
+                _base_ . '/sql-error.log',
+                _base_ . '/mssql-error.log',
+            ]) && $success;
+        } catch (\Throwable $exception) {
+            $success = false;
+        }
+
+        $this->redirectToSettingsShow($success);
+    }
+
+    private function clearLegacyLogFiles(array $files): bool
+    {
+        $success = true;
+
+        foreach ($files as $file) {
+            if (empty($file) || !is_string($file)) {
+                continue;
+            }
+
+            if (!file_exists($file)) {
+                continue;
+            }
+
+            $written = @file_put_contents($file, '');
+            if ($written === false) {
+                $success = false;
+            }
+        }
+
+        return $success;
+    }
+
+    private function resolveSettingsActiveTab(int $default = 1): int
+    {
+        $activeTab = (int) FormaLms\lib\Get::req('active_tab', DOTY_INT, 0);
+
+        if ($activeTab > 0) {
+            return $activeTab;
+        }
+
+        $referer = $_SERVER['HTTP_REFERER'] ?? '';
+        if (!empty($referer) && preg_match('/[?&]active_tab=(\d+)/', $referer, $matches)) {
+            return (int) $matches[1];
+        }
+
+        return $default;
+    }
+
+    private function redirectToSettingsShow(bool $success): void
+    {
+        $activeTab = $this->resolveSettingsActiveTab(MANUAL_UTILS_GROUP);
+        $result = $success ? 'ok' : 'err';
+
+        Util::jump_to('index.php?r=adm/setting/show&active_tab=' . $activeTab . '&result=' . $result);
     }
 
     public function bulkimport()

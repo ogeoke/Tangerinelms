@@ -84,9 +84,27 @@ SQL;
 
         $url = FormaLms\lib\Get::abs_path('lms') . "index.php?r=";
 
-        $plmgr = new PluginManager('Jitsimeet');
-        $conference_route = $plmgr::is_plugin_active("Jitsimeet") ? 'lms/jitsimeet/show' : 'lms/videoconference/show';
-        $conference_url = $url . $conference_route;
+        $conferenceMenu = [];
+
+        if (PluginManager::is_plugin_active("Jitsimeet")) {
+            $conferenceMenu[] = (object)[
+                'id' => 'tb_videoconference',
+                'name' => Lang::t('_VIDEOCONFERENCE', 'middlearea'),
+                'mvc_path' => 'lms/jitsimeet/show',
+                'url' => $url . 'lms/jitsimeet/show',
+                'module_name' => 'jitsimeet',
+                'image' => '<i class="icon-Video-camera"><span class="path1"></span><span class="path2"></span></i>'
+            ];
+        } elseif (PluginManager::is_plugin_active("Tangerinelive")) {
+            $conferenceMenu[] = (object)[
+                'id' => 'tb_videoconference',
+                'name' => Lang::t('_VIDEOCONFERENCE', 'middlearea'),
+                'mvc_path' => 'lms/tangerinelive/show',
+                'url' => $url . 'lms/tangerinelive/show',
+                'module_name' => 'tangerinelive',
+                'image' => '<i class="icon-Video-camera"><span class="path1"></span><span class="path2"></span></i>'
+            ];
+        }
 
         // Static tabs always shown
         $menu_items = [
@@ -98,14 +116,9 @@ SQL;
                 'module_name' => 'coursepath',
                 'image' => '<i class="icon-Book"><span class="path1"></span><span class="path2"></span></i>'
             ],
-            (object)[
-                'id' => 'tb_videoconference',
-                'name' => Lang::t('_VIDEOCONFERENCE', 'middlearea'),
-                'mvc_path' => $conference_route,
-                'url' => $conference_url,
-                'module_name' => 'videoconference',
-                'image' => '<i class="icon-Video-camera"><span class="path1"></span><span class="path2"></span></i>'
-            ],
+
+            ...$conferenceMenu,
+
             (object)[
                 'id' => 'tb_communication',
                 'name' => Lang::t('_COMMUNICATIONS', 'middlearea'),
@@ -550,27 +563,26 @@ SQL;
 
         $intersect = array_intersect($user_Idsts, $menuMembers);
 
-        if(count($menuMembers) == 1 && $menuMembers[0] == 1){
+        if (count($menuMembers) == 1 && $menuMembers[0] == 1) {
             return true;
-        }
-        elseif($group_exist){
+        } elseif ($group_exist) {
             return !empty($user_group_intersect);
-        }
-        else{
+        } else {
             return !empty($intersect) || empty($menuMembers);
         }
 
     }
 
-    public static function getUserGroupsIdsts($all_user_groups){
+    public static function getUserGroupsIdsts($all_user_groups)
+    {
         $user_groups = [];
-        if(!empty($all_user_groups)){
-            $user_group_array = implode(',',$all_user_groups);
-            if(!empty($user_group_array)){
-                $query = "select idst_oc from core_org_chart_tree where idst_oc IN(".$user_group_array.")";
+        if (!empty($all_user_groups)) {
+            $user_group_array = implode(',', $all_user_groups);
+            if (!empty($user_group_array)) {
+                $query = "select idst_oc from core_org_chart_tree where idst_oc IN(" . $user_group_array . ")";
                 $res = sql_query($query);
-                if($res){
-                    while($row = sql_fetch_assoc($res)){
+                if ($res) {
+                    while ($row = sql_fetch_assoc($res)) {
                         $user_groups[] = $row['idst_oc'];
                     }
                 }

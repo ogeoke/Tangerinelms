@@ -1,4 +1,8 @@
-<?php echo getTitleArea(Lang::t('_COMPETENCES', 'competences')); ?>
+<?php
+echo getContentHeader('Competences', [
+    ['label' => 'Competences']
+]);
+?>
 <script type="text/javascript">
 <?php if (isset($result_message)) {
     echo $result_message;

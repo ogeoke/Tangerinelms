@@ -1,10 +1,12 @@
 <?php
     $uploadDir = FormaLms\lib\Get::abs_path('') . str_replace('\\', '/', _folder_files_ . '/' . _folder_files_app_ . '/tickets/' . $ticket['ticket_id'] . '/');
 ?>
-<div class="title_block">
-    <h2><a href="index.php?r=alms/supportdesk/show" class="primary-color">Support Desk - Ticket View</a></h2>
-</div>
-<hr/>
+<?php
+echo getContentHeader('Ticket View', [
+    ['label' => 'Support Desk', 'url' => 'index.php?r=alms/supportdesk/show'],
+    ['label' => 'Ticket View (#' . $ticket['ticket_id'] . ')']
+]);
+?>
 
 <div class="std_block">
     <div class="app-card_shadow">

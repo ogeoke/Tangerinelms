@@ -1,8 +1,13 @@
-<?php FormaLms\lib\Get::title([
-    'index.php?r=alms/location/show' => Lang::t('_LOCATION', 'classroom'),
-    'index.php?r=alms/location/show_classroom&amp;id_location=' . ($_is_editing ? $info->location_id : $id_location) => Lang::t('_CLASSROOM', 'classroom'),
-    Lang::t($_is_editing ? '_MOD' : '_ADD', 'standard'),
-]); ?>
+<?php
+$title = ($_is_editing ? $info->name : Lang::t('_ADD', 'standard'));
+$breadcrumb_label = ($_is_editing ? ucfirst(Lang::t('_EDIT', 'standard')) : Lang::t('_ADD', 'standard'));
+
+echo getContentHeader($title, [
+    ['label' => Lang::t('_LOCATION', 'classroom'), 'url' => 'index.php?r=alms/location/show'],
+    ['label' => Lang::t('_CLASSROOM', 'classroom'), 'url' => 'index.php?r=alms/location/show_classroom&amp;id_location=' . ($_is_editing ? $info->location_id : $id_location)],
+    ['label' => $breadcrumb_label]
+]);
+?>
 <div class="std_block">
 <?php
     echo getBackUi('index.php?r=alms/location/show_classroom&amp;id_location=' . ($_is_editing ? $info->location_id : $id_location), Lang::t('_BACK'));

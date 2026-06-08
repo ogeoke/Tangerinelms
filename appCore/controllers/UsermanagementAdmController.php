@@ -2963,6 +2963,7 @@ class UsermanagementAdmController extends AdmController
         if ($id_user <= 0) {
             //no luck with idst? then try with userid
             $userid = FormaLms\lib\Get::req('userid', DOTY_STRING, '');
+            $userid = TenantContext::formatUserId($userid);
             if ($userid != '') {
                 $acl_man = \FormaLms\lib\Forma::getAclManager();;
                 $id_user = $acl_man->getUserST($userid);

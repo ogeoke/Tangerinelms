@@ -1,4 +1,8 @@
-<?php echo getTitleArea(Lang::t('_ADMIN_MANAGER', 'menu')); ?>
+<?php
+echo getContentHeader(Lang::t('_ADMIN_MANAGER', 'menu'), [
+    ['label' => Lang::t('_ADMIN_MANAGER', 'menu')]
+]);
+?>
 <div class="std_block">
 <?php
 

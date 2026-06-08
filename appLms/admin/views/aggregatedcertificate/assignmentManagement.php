@@ -12,7 +12,10 @@
  */
 
       cout(
-        getTitleArea(Lang::t('_TITLE_META_CERTIFICATE_CREATE', 'certificate'), 'certificate')
+        getContentHeader(Lang::t('_TITLE_META_CERTIFICATE_CREATE', 'certificate'), [
+          ['label' => Lang::t('_TITLE_META_CERTIFICATE', 'certificate'), 'url' => 'index.php?r=alms/' . $controller_name . '/show'],
+          ['label' => Lang::t('_TITLE_META_CERTIFICATE_CREATE', 'certificate')]
+        ])
         . '<div class="std_block">'
         . getBackUi('index.php?r=alms/' . $controller_name . '/' . $opsArr['home'], Lang::t('_BACK'))
         . $tb->getTable()

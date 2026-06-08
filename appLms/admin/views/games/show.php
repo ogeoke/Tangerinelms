@@ -1,5 +1,7 @@
 <?php
-echo getTitleArea([Lang::t('_CONTEST', 'games')]);
+echo getContentHeader(Lang::t('_CONTEST', 'games'), [
+    ['label' => Lang::t('_CONTEST', 'games')]
+]);
 ?>
 <div class="std_block">
 <?php

@@ -1,8 +1,9 @@
 <?php
 
-echo getTitleArea([
-    'index.php?r=adm/adminmanager/show' => Lang::t('_ADMIN_MANAGER', 'menu'),
-    Lang::t('_LOCATION', 'adminmanager') . ' : ' . $model->getAdminFullname($id_user),
+$title = $model->getAdminFullname($id_user);
+echo getContentHeader($title, [
+    ['label' => Lang::t('_ADMIN_MANAGER', 'menu'), 'url' => 'index.php?r=adm/adminmanager/show'],
+    ['label' => Lang::t('_LOCATION', 'adminmanager')]
 ]);
 
 ?>

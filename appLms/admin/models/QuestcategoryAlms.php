@@ -35,6 +35,7 @@ class QuestcategoryAlms extends Model
 
     public function getQuestCategoriesList($pagination, $filter)
     {
+        $tenant_query = getTenantQuery("%lms_quest_category");
         //validate pagination data
         if (!is_array($pagination)) {
             $pagination = [];
@@ -60,10 +61,10 @@ class QuestcategoryAlms extends Model
         }
 
         //validate filter data and create query conditions if any
-        $_filter = '';
+        $_filter = ' WHERE 1 ' . $tenant_query;
         if (is_array($filter)) {
             if (isset($filter['text']) && $filter['text'] != '') {
-                $_filter .= " WHERE (name LIKE '%" . $filter['text'] . "%' "
+                $_filter .= " AND (name LIKE '%" . $filter['text'] . "%' "
                     . " OR textof LIKE '%" . $filter['text'] . "%') ";
             }
         }
@@ -88,11 +89,12 @@ class QuestcategoryAlms extends Model
 
     public function getQuestCategoriesTotal($filter)
     {
+        $tenant_query = getTenantQuery("%lms_quest_category");
         //validate filter data and abjust query
-        $_filter = '';
+        $_filter = ' WHERE 1 ' . $tenant_query;
         if (is_array($filter)) {
             if (isset($filter['text']) && $filter['text'] != '') {
-                $_filter .= " WHERE (name LIKE '%" . $filter['text'] . "%' "
+                $_filter .= " AND (name LIKE '%" . $filter['text'] . "%' "
                     . " OR textof LIKE '%" . $filter['text'] . "%') ";
             }
         }
@@ -226,6 +228,7 @@ class QuestcategoryAlms extends Model
         $res = sql_query($query);
         if ($res) {
             $output = $this->db->insert_id();
+            updateTenantIdAfterInsert("%lms_quest_category", $output, "idCategory");
         }
 
         return $output;

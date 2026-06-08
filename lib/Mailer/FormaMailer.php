@@ -204,6 +204,7 @@ class FormaMailer extends PHPMailer
     public function SendMail(array $recipients, string $subject, string $body, ?string $sender = null, array $attachments = [], array $params = [], bool $queue = true)
     {
         $output = [];
+        $driver = $this->getMailDriver();
 
         $pg = new \PluginManager('email');
         if ($queue && $pg::is_plugin_active("EmailQueue")) {
@@ -230,8 +231,16 @@ class FormaMailer extends PHPMailer
 
         $params = array_merge($this->config, $params);
 
-        //check each time because global configuration may have changed since last call
+        // Auto switch to BCC if multiple recipients and SMTP driver
+        if (
+            count($recipients) > 1 &&
+            $params[MAIL_MULTIMODE] === MAIL_SINGLE &&
+            $driver !== 'api'
+        ) {
+            $params[MAIL_MULTIMODE] = MAIL_BCC;
+        }
 
+        //check each time because global configuration may have changed since last call
         if ($this->handler->isActive()) {
             $this->IsSMTP();
             $this->Hostname = $this->handler->getHost();
@@ -252,9 +261,10 @@ class FormaMailer extends PHPMailer
             $this->SMTPKeepAlive = false;
             $this->getSMTPInstance()->Timelimit = 10;
 
-            $this->SMTPSecure = $this->handler->getSecure();    // secure: '' , 'ssl', 'tsl'
+            $this->SMTPSecure = $this->handler->getSecure();    // secure: '' , 'ssl', 'tls'
             $this->SMTPAutoTLS = $this->handler->isAutoTls();
             $this->SMTPDebug = $this->handler->getDebug();    // debug level 0,1,2,3,...
+
             // Add To in mail header SMTP
             $this->SMTPOptions = [
                 'ssl' => [
@@ -429,89 +439,147 @@ class FormaMailer extends PHPMailer
         }
         //----------------------------------------------------------------------------
 
-        foreach ($recipients as $recipient) {
-            if ($params[MAIL_RECIPIENT_ACLNAME]) {
-                $temp = $this->aclManager->getUserByEmail($recipient);
-                $name = $temp[ACL_INFO_FIRSTNAME] . ' ' . $temp[ACL_INFO_LASTNAME];
-            } else {
-                $name = $recipient;
+        $isBulkBcc = ($driver !== 'api' && $params[MAIL_MULTIMODE] == MAIL_BCC);
+
+        if ($isBulkBcc) {
+
+            // Add all BCC recipients
+            foreach ($recipients as $recipient) {
+                if ($params[MAIL_RECIPIENT_ACLNAME]) {
+                    $temp = $this->aclManager->getUserByEmail($recipient);
+                    $name = $temp[ACL_INFO_FIRSTNAME] . ' ' . $temp[ACL_INFO_LASTNAME];
+                } else {
+                    $name = $recipient;
+                }
+
+                $this->addBCC($recipient, $name);
             }
 
-            $sent = false;
-
-            $emailData = [
-                'recipient' => $recipient,
-                'sender' => $sender ?: $this->handler->getSenderMailSystem(),
-                'subject' => $subject,
-                'body' => $body,
-                'extra' => ['attachments' => $attachments, 'params' => $params],
-                'sent_at' => date('Y-m-d H:i:s'),
-                'status' => 'success',
-                'error_message' => ''
-            ];
-
             try {
-                switch ($params[MAIL_MULTIMODE]) {
-                    case MAIL_CC:
-                        $this->addCC($recipient, $name);
-                        break;
-                    case MAIL_BCC:
-                        $this->addBCC($recipient, $name);
-                        break;
-                    case MAIL_SINGLE:
-                    default:
-                        $this->addAddress($recipient, $name);
-                        break;
-                }
-
                 $sent = $this->send();
-
-                if (!$sent) {
-                    throw new \PHPMailer\PHPMailer\Exception($this->ErrorInfo);
-                }
-
-                // Trigger the event
-                $emailData['status'] = 'success';
-                $emailData['error_message'] = '';
-                \Events::trigger('core.emaillogger.log', $emailData);
             } catch (\PHPMailer\PHPMailer\Exception $e) {
-                // Log error details
+                $sent = false;
+                $errorMessage = $e->getMessage();
+
+                // System log only once
                 \Events::trigger('core.logger.systemlog', [
                     'action' => 'MAILER ERROR',
-                    'details' => "An error occurred while sending email to: $recipient<br>" .
+                    'details' => "Bulk email sending failed<br>" .
                         "Subject: " . $this->Subject . "<br>" .
                         "From: " . $this->From . "<br>" .
-                        "Error: " . $e->getMessage() . "<br>",
-                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                        "Error: " . $errorMessage . "<br>",
+                    'page_url' => $_SERVER['HTTP_REFERER'] ?? '',
                     'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
                     'exception' => $e
                 ]);
-
-                //log fail mail
-                $mailData = json_encode([
-                    'recipient' => (array)$recipient,
-                    'subject' => $subject,
-                    'body' => $body,
-                    'sender' => $sender,
-                    'attachments' => $attachments,
-                    'params' => $params
-                ]);
-
-                \Events::trigger('core.failmailslogger.log', [
-                    'mail_data' => $mailData,
-                    'failure_reason' => $e->getMessage()
-                ]);
-
-                // Trigger the event
-                $emailData['status'] = 'failed';
-                $emailData['error_message'] = $e->getMessage();
-                \Events::trigger('core.emaillogger.log', $emailData);
-
-                $sent = false;
             }
 
-            $output[$recipient] = $sent;
-            $this->ClearAddresses();
+            // Log per recipient
+            foreach ($recipients as $recipient) {
+
+                $emailData = [
+                    'recipient' => $recipient,
+                    'sender' => $this->From,
+                    'subject' => $subject,
+                    'body' => $body,
+                    'extra' => ['attachments' => $attachments, 'params' => $params],
+                    'sent_at' => date('Y-m-d H:i:s'),
+                    'status' => $sent ? 'success' : 'failed',
+                    'error_message' => $sent ? '' : ($errorMessage ?? 'Bulk send failed')
+                ];
+
+                \Events::trigger('core.emaillogger.log', $emailData);
+
+                if (!$sent) {
+                    \Events::trigger('core.failmailslogger.log', [
+                        'mail_data' => json_encode($emailData),
+                        'failure_reason' => $emailData['error_message']
+                    ]);
+                }
+
+                $output[$recipient] = $sent;
+            }
+
+        }
+        else {
+
+            // SINGLE / CC / API LOOP
+            foreach ($recipients as $recipient) {
+                if ($params[MAIL_RECIPIENT_ACLNAME]) {
+                    $temp = $this->aclManager->getUserByEmail($recipient);
+                    $name = $temp[ACL_INFO_FIRSTNAME] . ' ' . $temp[ACL_INFO_LASTNAME];
+                } else {
+                    $name = $recipient;
+                }
+
+                $sent = false;
+                $errorMessage = '';
+
+                try {
+
+                    switch ($params[MAIL_MULTIMODE]) {
+                        case MAIL_CC:
+                            $this->addCC($recipient, $name);
+                            break;
+                        case MAIL_BCC:
+                            $this->addBCC($recipient, $name);
+                            break;
+                        default:
+                            $this->addAddress($recipient, $name);
+                            break;
+                    }
+
+                    if ($driver === 'api') {
+                        $sent = $this->sendViaApi($recipient, $subject, $body, $sender, $attachments);
+                    } else {
+                        $sent = $this->send();
+                    }
+
+                    if (!$sent) {
+                        throw new \PHPMailer\PHPMailer\Exception($this->ErrorInfo);
+                    }
+
+                } catch (\PHPMailer\PHPMailer\Exception $e) {
+
+                    $sent = false;
+                    $errorMessage = $e->getMessage();
+
+                    \Events::trigger('core.logger.systemlog', [
+                        'action' => 'MAILER ERROR',
+                        'details' => "An error occurred while sending email to: $recipient<br>" .
+                            "Subject: " . $this->Subject . "<br>" .
+                            "From: " . $this->From . "<br>" .
+                            "Error: " . $errorMessage . "<br>",
+                        'page_url' => $_SERVER['HTTP_REFERER'] ?? '',
+                        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                        'exception' => $e
+                    ]);
+                }
+
+                // Email log
+                $emailData = [
+                    'recipient' => $recipient,
+                    'sender' => $this->From,
+                    'subject' => $subject,
+                    'body' => $body,
+                    'extra' => ['attachments' => $attachments, 'params' => $params],
+                    'sent_at' => date('Y-m-d H:i:s'),
+                    'status' => $sent ? 'success' : 'failed',
+                    'error_message' => $errorMessage
+                ];
+
+                \Events::trigger('core.emaillogger.log', $emailData);
+
+                if (!$sent) {
+                    \Events::trigger('core.failmailslogger.log', [
+                        'mail_data' => json_encode($emailData),
+                        'failure_reason' => $errorMessage
+                    ]);
+                }
+
+                $output[$recipient] = $sent;
+                $this->ClearAddresses();
+            }
         }
 
         //reset the class
@@ -548,6 +616,50 @@ class FormaMailer extends PHPMailer
         }
 
         return $emailsArray ?: [];
+    }
+
+    private function getMailDriver()
+    {
+        return \FormaLms\lib\Get::cfg("mail_driver",'smtp') ?? 'smtp';
+    }
+
+    private function sendViaApi($recipient, $subject, $body, $sender = null, $attachments = [])
+    {
+        global $cfg;
+
+        $url = \FormaLms\lib\Get::cfg("mail_api_url",'');
+        $sender = \FormaLms\lib\Get::cfg("mail_api_sender",$sender);
+
+        $postFields = [
+            "sender" => $sender,
+            "recipient" => $recipient,
+            "subject" => $subject,
+            "body" => $body
+        ];
+
+        foreach ($attachments as $i => $file) {
+            if (file_exists($file)) {
+                $postFields["attachment[$i]"] = new \CURLFile($file);
+            }
+        }
+
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => $postFields,
+            CURLOPT_TIMEOUT => 30
+        ]);
+
+        $response = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($httpCode == 200) {
+            return true;
+        }
+
+        return false;
     }
 }
 

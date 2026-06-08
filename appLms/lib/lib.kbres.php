@@ -108,7 +108,9 @@ class KbRes
     public function getAllTagsForResources($res_id_arr)
     {
         $res = false;
-
+        if (empty($res_id_arr)) {
+            return $res;
+        }
         $fields = 'rel.res_id, tag.tag_name';
         $qtxt = 'SELECT ' . $fields . ' FROM %lms_kb_rel as rel
 			JOIN %lms_kb_tag as tag ON (rel.parent_id = tag.tag_id) WHERE
@@ -176,6 +178,8 @@ class KbRes
 
         if ($res == 'last_id') {
             $res = $this->db->insert_id();
+            updateTenantIdAfterInsert("%lms_kb_res", null, "res_id");
+
         }
 
         if ($res > 0 && !empty($json_tags)) {
@@ -227,6 +231,7 @@ class KbRes
                 echo $qtxt;
                 exit();
             }
+            updateTenantIdAfterInsert("%lms_kb_res", null, "res_id");
             $res = (!$q ? false : true);
 
             //}
@@ -265,6 +270,9 @@ class KbRes
             $qtxt .= implode(',', $ins_arr);
 
             $res = sql_query($qtxt);
+            if($res){
+                updateTenantIdAfterInsert("%lms_kb_res", null, "res_id");
+            }
         }
 
         return $res;

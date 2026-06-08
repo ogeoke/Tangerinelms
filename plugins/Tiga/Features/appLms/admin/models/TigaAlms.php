@@ -33,16 +33,16 @@ class TigaAlms extends Model
     public function getSettings($tab_name = null, $field_name = null)
     {
         // Build the SQL query based on parameters
-        $sql = "SELECT id,tab_name,field_name,field_value FROM learning_tiga_settings";
-
+        $tenant_query = getTenantQuery('learning_tiga_settings');
+        $sql = "SELECT id,tab_name,field_name,field_value FROM learning_tiga_settings WHERE 1 $tenant_query";
         $params = array();
         if (!empty($tab_name)) {
-            $sql .= " WHERE tab_name = '$tab_name'";
+            $sql .= " AND tab_name = '$tab_name'";
             if (!empty($field_name)) {
                 $sql .= " AND field_name = '$field_name'";
             }
         }
-
+        
         $res = sql_query($sql);
         // Fetch the results into an associative array
         $settings = null;
@@ -91,14 +91,18 @@ class TigaAlms extends Model
     }
     private function updateSetting($tab_name, $field_name, $field_value)
     {
-        $sql = "UPDATE learning_tiga_settings SET field_value = '$field_value' WHERE tab_name = '$tab_name' AND field_name = '$field_name'";
+        $tenant_query = getTenantQuery('learning_tiga_settings');
+        $sql = "UPDATE learning_tiga_settings SET field_value = '$field_value' WHERE tab_name = '$tab_name' AND field_name = '$field_name' $tenant_query";
         return sql_query($sql);
     }
 
     private function insertSetting($tab_name, $field_name, $field_value)
     {
         $sql = "INSERT INTO learning_tiga_settings (tab_name, field_name, field_value) VALUES ('$tab_name', '$field_name', '$field_value')";
-        return sql_query($sql);
+        $res = sql_query($sql);
+        if($res){
+            updateTenantIdAfterInsert('learning_tiga_settings');
+        }
     }
 
     public function isEnabled($field)
@@ -584,7 +588,7 @@ class TigaAlms extends Model
                        COALESCE(tp.discussion_points, 0) +
                        COALESCE(tp.competence_points, 0) +
                        COALESCE(tp.other_points, 0))";
-
+        $tenant_query = getTenantQuery("core_user", 'cu');
         // Fetch Top 10
         $queryTop10 = "SELECT cu.idst, cu.userid, COALESCE(cu.avatar, '') AS avatar,
                   CONCAT(cu.firstname, ' ', cu.lastname) AS fullname,
@@ -593,7 +597,7 @@ class TigaAlms extends Model
               JOIN learning_tiga_points tp ON cu.idst=tp.user_idst
               WHERE tp.year_received = '$currentYear'
                 AND cu.userid != ''
-                AND cu.userid NOT IN('/Anonymous')
+                AND cu.userid NOT IN('/Anonymous') $tenant_query
               ORDER BY userpoints DESC
               " . sql_get_limit(10, 0, true);
 
@@ -653,13 +657,14 @@ class TigaAlms extends Model
         $currentYear = (int)date('Y');
 
         $output = [];
+        $tenant_query = getTenantQuery("core_user", 'cu');
         $query = "SELECT cu.idst,cu.userid,COALESCE(cu.avatar,'') AS avatar, CONCAT(cu.firstname, ' ',cu.lastname) AS fullname,
                 COALESCE(tl.user_level,1) as userlevel
                 FROM core_user cu
                 LEFT JOIN learning_tiga_levels tl ON cu.idst=tl.user_idst
                 WHERE tl.year_received = '$currentYear'
                 AND cu.userid !=''
-                AND cu.userid NOT IN('/Anonymous')
+                AND cu.userid NOT IN('/Anonymous') $tenant_query
                 ORDER BY userlevel DESC
                 " . sql_get_limit(10, 0, true);
 
@@ -686,11 +691,11 @@ class TigaAlms extends Model
     public function getBadgeLeadersBoard()
     {
         $currentYear = (int)date('Y');
-
+        $tenant_query = getTenantQuery("core_user", 'cu');
         $output = [];
         $query = "SELECT cu.idst, cu.userid, COALESCE(cu.avatar,'') AS avatar, CONCAT(cu.firstname, ' ', cu.lastname) AS fullname,
                 (SELECT COUNT(tub.badge_id) FROM learning_tiga_userbadges tub WHERE tub.year_received = '$currentYear' AND tub.user_idst = cu.idst) AS total_badges
-                FROM core_user cu WHERE cu.userid != '' AND cu.userid NOT IN ('/Anonymous')
+                FROM core_user cu WHERE cu.userid != '' AND cu.userid NOT IN ('/Anonymous')  $tenant_query
                 AND (SELECT COUNT(tub.badge_id) FROM learning_tiga_userbadges tub WHERE tub.user_idst = cu.idst) > 0
                 ORDER BY total_badges DESC " . sql_get_limit(10, 0, true);
 

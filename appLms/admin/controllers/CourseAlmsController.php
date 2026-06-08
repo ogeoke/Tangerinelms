@@ -46,7 +46,7 @@ class CourseAlmsController extends AlmsController
         $this->base_link_competence = 'adm/competences';
 
         $this->lo_types_cache = false;
-
+        $isAdmin = isAdmin();
         $this->permissions = [
             'view' => checkPerm('view', true, 'course', 'lms'),
             'add' => checkPerm('add', true, 'course', 'lms'),
@@ -54,9 +54,9 @@ class CourseAlmsController extends AlmsController
             'del' => checkPerm('del', true, 'course', 'lms'),
             'moderate' => checkPerm('moderate', true, 'course', 'lms'),
             'subscribe' => checkPerm('subscribe', true, 'course', 'lms'),
-            'add_category' => checkPerm('add', true, 'coursecategory', 'lms'),
-            'mod_category' => checkPerm('mod', true, 'coursecategory', 'lms'),
-            'del_category' => checkPerm('del', true, 'coursecategory', 'lms'),
+            'add_category' =>  $isAdmin || checkPerm('add', true, 'coursecategory', 'lms'),
+            'mod_category' =>  $isAdmin || checkPerm('mod', true, 'coursecategory', 'lms'),
+            'del_category' => $isAdmin || checkPerm('del', true, 'coursecategory', 'lms'),
             'view_cert' => checkPerm('view', true, 'certificate', 'lms'),
             'mod_cert' => checkPerm('mod', true, 'certificate', 'lms'),
         ];
@@ -129,6 +129,7 @@ class CourseAlmsController extends AlmsController
             $courseFilter['classroom'] = false;
             $courseFilter['descendants'] = false;
             $courseFilter['waiting'] = false;
+            $courseFilter['tenant_id'] = null;
             $this->session->set('course_filter', $courseFilter);
             $this->session->save();
         }
@@ -138,11 +139,13 @@ class CourseAlmsController extends AlmsController
             $descendants = (bool)FormaLms\lib\Get::req('descendants', DOTY_INT, false);
             $waiting = (bool)FormaLms\lib\Get::req('waiting', DOTY_INT, false);
             $filter_text = FormaLms\lib\Get::req('text', DOTY_STRING, '');
+            $tenant_id = FormaLms\lib\Get::req('tenant_id', DOTY_MIXED, null);
         } else {
             $classroom = $this->session->get('course_filter')['classroom'];
             $descendants = $this->session->get('course_filter')['descendants'];
             $waiting = $this->session->get('course_filter')['waiting'];
             $filter_text = $this->session->get('course_filter')['text'];
+            $tenant_id = $this->session->get('course_filter')['tenant_id'];
         }
 
         $filter_open = false;
@@ -158,6 +161,7 @@ class CourseAlmsController extends AlmsController
             'text' => $filter_text,
             'open' => $filter_open,
             'id_category' => $this->_getSessionTreeData('id_category', 0),
+            'tenant_id' => $tenant_id,
         ];
 
         $courseFilter = $this->session->get('course_filter');
@@ -165,6 +169,7 @@ class CourseAlmsController extends AlmsController
         $courseFilter['classroom'] = $classroom;
         $courseFilter['descendants'] = $descendants;
         $courseFilter['waiting'] = $waiting;
+        $courseFilter['tenant_id'] = $tenant_id;
         $this->session->set('course_filter', $courseFilter);
         $this->session->save();
 
@@ -172,7 +177,7 @@ class CourseAlmsController extends AlmsController
         $params['filter'] = $filter;
         $params['root_name'] = Lang::t('_CATEGORY', 'admin_course_managment');
         $params['permissions'] = $this->permissions;
-
+        
         $params['base_link_course'] = $this->base_link_course;
         $params['base_link_classroom'] = $this->base_link_classroom;
         $params['base_link_edition'] = $this->base_link_edition;
@@ -182,7 +187,18 @@ class CourseAlmsController extends AlmsController
         $smodel = new SubscriptionAlms();
         $params['unsubscribe_requests'] = $smodel->countPendingUnsubscribeRequests();
 
-        // var_dump($params);
+        $isSuperAdmin = isSuperAdmin();
+        $isCloudInstance = isCloudInstance();
+        $params['isSuperAdmin'] = $isSuperAdmin;
+        $params['isCloudInstance'] = $isCloudInstance;
+
+        if ($isSuperAdmin && $isCloudInstance) {
+            $multitenancy = new MultitenancyAdm();
+            $allTenants = $multitenancy->getAllTenants();
+            $tenantsArray = ['all' => 'All'] + array_column($allTenants, 'title', 'orgId');
+            $params['tenants'] = $tenantsArray;
+        }
+
         $this->render('show', $params);
     }
 
@@ -218,6 +234,7 @@ class CourseAlmsController extends AlmsController
         $courseFilter['descendants'] = FormaLms\lib\Get::req('descendants', DOTY_MIXED, false);
         $courseFilter['waiting'] = FormaLms\lib\Get::req('waiting', DOTY_MIXED, false);
         $courseFilter['text'] = FormaLms\lib\Get::req('text', DOTY_STRING, '');
+        $courseFilter['tenant_id'] = FormaLms\lib\Get::req('tenant_id', DOTY_MIXED, null);
 
         if ($courseFilter['classroom'] === 'false') {
             $courseFilter['classroom'] = false;
@@ -299,6 +316,7 @@ class CourseAlmsController extends AlmsController
                 $result = [];
                 if ($initial == 1) {
                     $treestatus = $this->_getSessionTreeData('id_category', 0);
+                    $tenant_id = $this->session->get('course_filter')['tenant_id'];
                     $folders = $treecat->getOpenedFolders($treestatus);
                     $result = [];
 
@@ -315,7 +333,7 @@ class CourseAlmsController extends AlmsController
                             }
                         }
 
-                        $childrens = $treecat->getJoinedChildrensById($folder);
+                        $childrens = $treecat->getJoinedChildrensById($folder, $tenant_id);
                         while (list($id_category, $idParent, $path, $lev, $left, $right, $associated_courses, $cat_status) = $db->fetch_row($childrens)) {
                             $is_leaf = ($right - $left) == 1;
                             $node_options = $this->_getNodeActions($id_category, $is_leaf, $associated_courses);
@@ -333,7 +351,8 @@ class CourseAlmsController extends AlmsController
                         }
                     }
                 } else { //not initial selection, just an opened folder
-                    $re = $treecat->getJoinedChildrensById($node_id);
+                    $tenant_id = $this->session->get('course_filter')['tenant_id'];
+                    $re = $treecat->getJoinedChildrensById($node_id, $tenant_id);
                     while (list($id_category, $idParent, $path, $lev, $left, $right, $associated_courses, $cat_status) = $db->fetch_row($re)) {
                         $is_leaf = ($right - $left) == 1;
 
@@ -544,6 +563,7 @@ class CourseAlmsController extends AlmsController
         $classroom = $this->session->get('course_filter')['classroom'];
         $descendants = $this->session->get('course_filter')['descendants'];
         $waiting = $this->session->get('course_filter')['waiting'];
+        $tenant_id = $this->session->get('course_filter')['tenant_id'];
 
         $filter_open = false;
 
@@ -559,6 +579,7 @@ class CourseAlmsController extends AlmsController
             'text' => $filter_text,
             'open' => $filter_open,
             'idCourse' => $idCourse,
+            'tenant_id' => $tenant_id,
         ];
 
         $total_course = (int)$this->model->getCourseNumber($filter);

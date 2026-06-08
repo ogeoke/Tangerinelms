@@ -1,4 +1,8 @@
-<?php echo getTitleArea(Lang::t('_FUNCTIONAL_ROLE', 'fncroles')); ?>
+<?php
+echo getContentHeader(Lang::t('_FUNCTIONAL_ROLE', 'fncroles'), [
+    ['label' => Lang::t('_FUNCTIONAL_ROLE', 'fncroles'), 'url' => 'index.php?r=adm/functionalroles/show']
+]);
+?>
 <div class="std_block">
 <?php
 

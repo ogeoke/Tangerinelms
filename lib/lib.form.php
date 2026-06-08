@@ -918,7 +918,7 @@ class Form
    */
   public static function getInputDropdown($css_dropdown, $id, $name, $all_value, $selected, $other_param = '', $withPlaceholder = false)
   {
-    $html_code = '<select class="form-select ' . $css_dropdown . '" '
+    $html_code = '<select class="form-control form-select ' . $css_dropdown . '" '
       . "\n\t" . 'id="' . $id . '" '
       . "\n\t" . 'name="' . $name . '"  ' . $other_param . '>' . "\n";
     $i = 0;

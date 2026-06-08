@@ -101,9 +101,12 @@
 
 </style>
 
-<div class="content-header">
-    <h2>Gamification Configuration</h2>
-</div>
+<?php
+    echo getContentHeader('Gamification Configuration',
+    [
+      ['label' => 'Gamification Configuration'],
+    ]);
+?>
 <div class="row">
 
     <div class="col-12">
@@ -111,7 +114,7 @@
             <!-- /.box-header -->
             <div class="box-body">
                 <!-- Nav tabs -->
-                <ul class="<?php echo Layout::getTabClass();?>">
+                <ul class="nav nav-pills">
                     <li class="<?php echo $active_tab == 'points' ? 'active' : '' ?>">
                         <a data-toggle="tab" href="#tab_g_points" class="nav-link">
                             Points

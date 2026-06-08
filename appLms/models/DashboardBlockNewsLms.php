@@ -70,11 +70,12 @@ class DashboardBlockNewsLms extends DashboardBlockLms
 
         if ($ma->currentCanAccessObj('news')) {
             $user_assigned = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt();
+            $tenant_query = getTenantQuery('%lms_news_internal');
             $query_news = "
             SELECT idNews, publish_date, title, short_desc,long_desc, important, viewer
             FROM %lms_news_internal
-            WHERE language = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getLanguage() . "'
-            OR language = 'all'
+            WHERE (language = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getLanguage() . "'
+            OR language = 'all') $tenant_query
             ORDER BY important DESC, publish_date DESC ";
             $re_news = sql_query($query_news);
 

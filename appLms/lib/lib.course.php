@@ -399,10 +399,11 @@ class Man_Course
     public function getAllCourses($id_category = false, $type_of = false, $arr_courses = false, $no_status = false)
     {
         $courses = [];
+        $tenant_query = getTenantQuery("%lms_course");
         $query_course = '
 		SELECT idCourse, code, name, description
 		FROM %lms_course
-		WHERE 1 ';
+		WHERE 1 ' . $tenant_query;
         if ($no_status) {
             $query_course .= " AND status <> '" . CST_PREPARATION . "' ";
         }
@@ -519,9 +520,9 @@ class Man_Course
 		SELECT idCourse, idCategory, code, name, description, box_description, lang_code, status, course_type,
 			subscribe_method, mediumTime, show_rules, selling, prize, course_demo, create_date, course_edition,
 			can_subscribe, sub_start_date, sub_end_date, date_begin, date_end, img_course, auto_unsubscribe
-		FROM %lms_course ';
+		FROM %lms_course WHERE 1 ';
         if ($id_category !== false) {
-            $query_course .= " WHERE idCategory = '" . $id_category . "' ";
+            $query_course .= " AND idCategory = '" . $id_category . "' ";
         }
 
         $query_course .= getTenantQuery('learning_course');
@@ -2132,18 +2133,19 @@ class Man_CourseUser
         $subscriber = new CourseSubscribe_Management();
 
         $acl_man = \FormaLms\lib\Forma::getAclManager();
-
+        $tenant_query = getTenantQuery("%lms_course");
         $query_course = 'SELECT idCourse' .
             ' FROM %lms_course' .
             " WHERE autoregistration_code = '" . $code . "'"
-            . " AND autoregistration_code <> ''";
+            . " AND autoregistration_code <> ''" . $tenant_query;
 
         $result_course = sql_query($query_course);
-        $result_course_count = $result_course ? sql_num_rows($result_course) : 0;
-
+        $result_course_count = $result_course ? sql_num_rows($result_course) : 0;        
+        
         $query_course_active = 'SELECT idCourse' .
             ' FROM %lms_course' .
             " WHERE autoregistration_code = '" . $code . "'"
+            . $tenant_query
             . " AND autoregistration_code <> ''"
             . " AND (
                             (can_subscribe=2 AND (sub_end_date IS NULL OR sub_end_date >= '" . date('Y-m-d') . "') AND (sub_start_date IS NULL OR '" . date('Y-m-d') . "' >= sub_start_date)) OR

@@ -47,12 +47,13 @@ function certificate()
     if (isset($_POST['filter_reset'])) {
         unset($_POST['filter_text']);
     }
+    $tenant_query = getTenantQuery('%lms_certificate');
 
     //search query of certificates
     $query_certificate = '
     SELECT id_certificate, code, name, description
     FROM %lms_certificate'
-        . ' WHERE meta = 0';
+        . ' WHERE meta = 0' . $tenant_query;
     if (isset($_POST['filter_text'])) {
         $query_certificate .= " AND (name LIKE '%" . $_POST['filter_text'] . "%'" .
             " OR code LIKE '%" . $_POST['filter_text'] . "%')";
@@ -62,7 +63,7 @@ function certificate()
 
     $query_certificate_tot = '
     SELECT COUNT(*)
-    FROM %lms_certificate';
+    FROM %lms_certificate WHERE 1 ' . $tenant_query;
 
     $re_certificate = sql_query($query_certificate);
     list($tot_certificate) = sql_fetch_row(sql_query($query_certificate_tot));
@@ -1179,9 +1180,9 @@ function report_certificate()
         $course_info = [];
 
         $out->add(
-            getTitleArea([
-                'index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms' => $lang->def('_TITLE_CERTIFICATE'),
-                $lang->def('_COURSES'),
+            getContentHeader($lang->def('_TITLE_CERTIFICATE'), [
+                ['label' => $lang->def('_TITLE_CERTIFICATE'), 'url' => 'index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms'],
+                ['label' => $lang->def('_COURSES')]
             ])
             . '<div class="std_block">'
             . getBackUi('index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms', $lang->def('_BACK'))

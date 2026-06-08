@@ -1,6 +1,8 @@
 <?php
-// echo getTitleArea(Lang::t('_ORG_CHART', 'organization_chart'));
-echo getTitleArea('User Management'); ?>
+echo getContentHeader('User Management', [
+    ['label' => 'User Management']
+]);
+?>
 <div class="std_block">
   <?php if (isset($result_message)) {
     echo $result_message;

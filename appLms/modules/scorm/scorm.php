@@ -325,6 +325,8 @@ function insitem()
 
         // Extract zip file
         $zip->extract(PCLZIP_OPT_PATH, _files_ . $filepath);
+        $manifestPath = _files_ . $filepath . '/imsmanifest.xml';
+        normalizeManifestFile($manifestPath);
 
         // Replace backslashes with slashes in filenames
         $finder = new Symfony\Component\Finder\Finder();

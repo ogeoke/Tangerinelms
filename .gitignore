@@ -35,3 +35,4 @@ docker-compose.yml
 Dockerfile
 composer.lock
 mcp.json
+AGENTS.md

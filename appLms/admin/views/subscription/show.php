@@ -1,20 +1,21 @@
 <?php
+$title = Lang::t('_SUBSCRIBE', 'subscribe') . ' : ' . $course_name;
 if (!$id_date && !$id_edition) {
-    FormaLms\lib\Get::title([
-        'index.php?r=' . $this->link_course . '/show' => Lang::t('_COURSES', 'course'),
-        Lang::t('_SUBSCRIBE', 'subscribe') . ' : ' . $course_name,
+    echo getContentHeader($title, [
+        ['label' => Lang::t('_COURSES', 'course'), 'url' => 'index.php?r=' . $this->link_course . '/show'],
+        ['label' => $title]
     ]);
 } elseif ($id_edition && !$id_date) {
-    FormaLms\lib\Get::title([
-        'index.php?r=' . $this->link_course . '/show' => Lang::t('_COURSE', 'course'),
-        'index.php?r=' . $this->link_edition . '/show&amp;id_course=' . $id_course . '' => Lang::t('_EDITIONS', 'course'),
-        Lang::t('_SUBSCRIBE', 'subscribe') . ' : ' . $course_name,
+    echo getContentHeader($title, [
+        ['label' => Lang::t('_COURSE', 'course'), 'url' => 'index.php?r=' . $this->link_course . '/show'],
+        ['label' => Lang::t('_EDITIONS', 'course'), 'url' => 'index.php?r=' . $this->link_edition . '/show&id_course=' . $id_course],
+        ['label' => $title]
     ]);
 } else {
-    FormaLms\lib\Get::title([
-        'index.php?r=' . $this->link_course . '/show' => Lang::t('_COURSE', 'course'),
-        'index.php?r=' . $this->link_classroom . '/classroom&amp;id_course=' . $id_course . '' => Lang::t('_CLASSROOM', 'course'),
-        Lang::t('_SUBSCRIBE', 'subscribe') . ' : ' . $course_name,
+    echo getContentHeader($title, [
+        ['label' => Lang::t('_COURSE', 'course'), 'url' => 'index.php?r=' . $this->link_course . '/show'],
+        ['label' => Lang::t('_CLASSROOM', 'course'), 'url' => 'index.php?r=' . $this->link_classroom . '/classroom&id_course=' . $id_course],
+        ['label' => $title]
     ]);
 }
 ?>

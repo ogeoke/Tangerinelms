@@ -40,6 +40,7 @@ class Plugin extends \FormaPlugin
 
     public static function activate(){
         self::migrateSupportEmails();
+        self::addColumnIfNotExists();
     }
 
     public static function deactivate(){
@@ -114,6 +115,21 @@ class Plugin extends \FormaPlugin
             $insertQuery .= implode(', ', $values);
             sql_query($insertQuery);
         }
+    }
+    
+    private static function addColumnIfNotExists() {
+       $query = null;
+        if(isMssql()){
+            if(!sql_column_exists('core_tickets', 'last_updated_by')) {
+                $query = "ALTER TABLE core_tickets ADD last_updated_by NVARCHAR(255) NULL";
+            }
+        }
+        else{
+            if(!sql_column_exists('core_tickets', 'last_updated_by')) {
+                $query = "ALTER TABLE core_tickets ADD COLUMN last_updated_by VARCHAR(255) NULL";
+            }
+        }
+        sql_query($query);
     }
 
 }

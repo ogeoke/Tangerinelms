@@ -1580,16 +1580,17 @@ class FormaACLManager
      */
     public function getUserByEmail($email, $tenant_id = null)
     {
+        $tenant_id = $tenant_id ?: TenantContext::id();
         $query = 'SELECT idst, userid, firstname, lastname, pass, email, avatar, signature,'
             . ' level, lastenter, valid, pwd_expire_at, register_date'
             . ' FROM ' . $this->_getTableUser()
             . " WHERE email = '" . $email . "'";
 
-        if (isCloudInstance()) {
-            if ($tenant_id !== null) {
-                $query .= ' AND tenant_id = ' . (int)$tenant_id;
-            } elseif (TenantContext::id() !== null) {
-                $query .= ' AND tenant_id = ' . (int)TenantContext::id();
+        if(isCloudInstance()){
+            if (!empty($tenant_id)) {
+                $query .=  ' AND tenant_id = ' . $tenant_id ;
+            } else {
+                $query .= ' AND tenant_id IS NULL';
             }
         }
 

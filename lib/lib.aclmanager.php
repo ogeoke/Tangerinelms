@@ -531,7 +531,7 @@ class FormaACLManager
             return $isAPI ? ['success' => false, 'message' => 'Username already exists.'] : false;
         }
 
-        if ($this->getUserByEmail($email)) {
+        if ($this->getUserByEmail($email, $tenant_id)) {
             return $isAPI ? ['success' => false, 'message' => 'User email already exists.'] : false;
         }
 
@@ -614,7 +614,7 @@ class FormaACLManager
         $query = "INSERT INTO " . $this->_getTableUser()
             . " (" . implode(',', $columns) . ") VALUES (" . implode(',', $values) . ")";
 
-        if ($this->_executeQuery($query)) {
+            if ($this->_executeQuery($query)) {
             // Store password history
             $hashedPass = $alredy_encripted ? $pass : $this->encrypt($pass);
             $query_h = "INSERT INTO " . $GLOBALS['prefix_fw'] . "_password_history (idst_user, pwd_date, passw, changed_by) "
@@ -1578,12 +1578,21 @@ class FormaACLManager
      *               - idst, userid, firstname, lastname, pass, email, avatar, signature
      *               - FALSE if user is not found
      */
-    public function getUserByEmail($email)
+    public function getUserByEmail($email, $tenant_id = null)
     {
+        $tenant_id = $tenant_id ?: TenantContext::id();
         $query = 'SELECT idst, userid, firstname, lastname, pass, email, avatar, signature,'
             . ' level, lastenter, valid, pwd_expire_at, register_date'
             . ' FROM ' . $this->_getTableUser()
             . " WHERE email = '" . $email . "'";
+
+        if(isCloudInstance()){
+            if (!empty($tenant_id)) {
+                $query .=  ' AND tenant_id = ' . $tenant_id ;
+            } else {
+                $query .= ' AND tenant_id IS NULL';
+            }
+        }
 
         $rs = $this->_executeQuery($query);
         if (sql_num_rows($rs) > 0) {

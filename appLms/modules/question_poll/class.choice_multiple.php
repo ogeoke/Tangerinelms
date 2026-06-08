@@ -616,6 +616,7 @@ class ChoiceMultiple_QuestionPoll extends QuestionPoll
 		SELECT id_quest, title_quest
 		FROM ' . $GLOBALS['prefix_lms'] . "_pollquest
 		WHERE id_quest = '" . $this->id . "'"));
+        $title_quest = html_entity_decode(strip_tags($title_quest), ENT_QUOTES, 'UTF-8');
 
         $query_answer = '
 		SELECT id_answer, answer
@@ -642,13 +643,15 @@ class ChoiceMultiple_QuestionPoll extends QuestionPoll
             }
             $num_answer[$id_a] = $num;
         }
-        $content = '"' . $num_quest . '";"' . str_replace('"', '""', $title_quest) . '";"' . $lang->def('_QUEST_CHOICE_MULTIPLE') . '"' . "\r\n";
+        $content = $this->csvRow([$num_quest, $title_quest, $lang->def('_QUEST_CHOICE_MULTIPLE')]);
 
         while (list($id_answer, $answer) = sql_fetch_row($re_answer)) {
+            $answer = html_entity_decode(strip_tags($answer), ENT_QUOTES, 'UTF-8');
+
             if (isset($num_answer[$id_answer]) && $max != 0) {
-                $content .= ';"' . str_replace('"', '""', $answer) . '";' . $num_answer[$id_answer] . "\r\n"; //.round(($num_answer[$id_answer] / $max) * 100, 2).',"'.'%"'
+                $content .= $this->csvRow(['', $answer, $num_answer[$id_answer]]); //.round(($num_answer[$id_answer] / $max) * 100, 2).',"'.'%'"
             } else {
-                $content .= ';"' . str_replace('"', '""', $answer) . '";0' . "\r\n";
+                $content .= $this->csvRow(['', $answer, 0]);
             }
         }
 

@@ -53,7 +53,7 @@ class ChoiceMultiple_QuestionPoll extends QuestionPoll
     public function _lineAnswer($i)
     {
         $lang = FormaLanguage::createInstance('poll');
-        $GLOBALS['page']->add('<tr class="line_answer">'
+        $template = '<tr class="line_answer">'
             . '<td class="image">'
             //answer
             . '<label class="access-only" for="answer_' . $i . '">' . $lang->def('_ANSWER') . '</label>'
@@ -61,7 +61,13 @@ class ChoiceMultiple_QuestionPoll extends QuestionPoll
             . (isset($_POST['answer'][$i]) ? stripslashes($_POST['answer'][$i]) : '')
             . '</textarea>'
             . '</td>'
-            . '</tr>' . "\n", 'content');
+            . '</tr>' . "\n";
+
+        $GLOBALS['page']->add($template, 'content');
+        if ($i === 0) {
+            $jsTemplate = '<template id="answerTemplate">' . $template . '</template>';
+            $GLOBALS['page']->add($jsTemplate, 'content');
+        }
     }
 
     /**
@@ -76,19 +82,32 @@ class ChoiceMultiple_QuestionPoll extends QuestionPoll
     public function _lineModAnswer($i)
     {
         $lang = FormaLanguage::createInstance('poll');
-        $GLOBALS['page']->add('<tr class="line_answer">'
-            . '<td class="image">', 'content');
+        $template = '<tr class="line_answer">'
+            . '<td class="image">';
         if (isset($_POST['answer_id'][$i])) {
-            $GLOBALS['page']->add('<input type="hidden" id="answer_id_' . $i . '" name="answer_id[' . $i . ']" value="' . $_POST['answer_id'][$i] . '" />', 'content');
+            $template .= '<input type="hidden" id="answer_id_' . $i . '" name="answer_id[' . $i . ']" value="' . $_POST['answer_id'][$i] . '" />';
         }
         //answer
-        $GLOBALS['page']->add(
-            '<label class="access-only" for="answer_' . $i . '">' . $lang->def('_ANSWER') . '</label>'
+        $template .= '<label class="access-only" for="answer_' . $i . '">' . $lang->def('_ANSWER') . '</label>'
             . '<textarea class="test_area_answer" id="answer_' . $i . '" name="answer[' . $i . ']" cols="25" rows="3">'
                 . (isset($_POST['answer'][$i]) ? stripslashes($_POST['answer'][$i]) : '')
             . '</textarea>'
             . '</td>'
-            . '</tr>' . "\n", 'content');
+            . '</tr>' . "\n";
+
+        $GLOBALS['page']->add($template, 'content');
+        if ($i === 0) {
+            $jsTemplate = '<template id="answerTemplate">'
+                . '<tr class="line_answer">'
+                . '<td class="image">'
+                . '<label class="access-only" for="answer_' . $i . '">' . $lang->def('_ANSWER') . '</label>'
+                . '<textarea class="test_area_answer" id="answer_' . $i . '" name="answer[' . $i . ']" cols="25" rows="3">'
+                . '</textarea>'
+                . '</td>'
+                . '</tr>' . "\n"
+                . '</template>';
+            $GLOBALS['page']->add($jsTemplate, 'content');
+        }
     }
 
     /**
@@ -190,9 +209,9 @@ class ChoiceMultiple_QuestionPoll extends QuestionPoll
             $this->_lineAnswer($i);
         }
         $GLOBALS['page']->add('</table>'
-            . Form::getButton('more_answer', 'more_answer', $lang->def('_POLL_ADD_ONE_ANSWER'), 'button_nowh'), 'content');
+            . Form::getButton('addAnswer', 'addAnswer', $lang->def('_POLL_ADD_ONE_ANSWER'), 'forma-button me-2', '', true, false), 'content');
         if ($num_answer > 1) {
-            $GLOBALS['page']->add(Form::getButton('less_answer', 'less_answer', $lang->def('_POLL_SUB_ONE_ANSWER'), 'button_nowh'), 'content');
+            $GLOBALS['page']->add(Form::getButton('removeAnswer', 'removeAnswer', $lang->def('_POLL_SUB_ONE_ANSWER'), 'forma-button forma-button-v1 me-2', '', true, false), 'content');
         }
         $GLOBALS['page']->add(
             Form::closeElementSpace()
@@ -353,9 +372,9 @@ class ChoiceMultiple_QuestionPoll extends QuestionPoll
             $this->_lineModAnswer($i);
         }
         $GLOBALS['page']->add('</table>'
-            . Form::getButton('more_answer', 'more_answer', $lang->def('_POLL_ADD_ONE_ANSWER'), 'button_nowh'), 'content');
+            . Form::getButton('addAnswer', 'addAnswer', $lang->def('_POLL_ADD_ONE_ANSWER'), 'forma-button me-2', '', true, false), 'content');
         if ($num_answer > 1) {
-            $GLOBALS['page']->add(Form::getButton('less_answer', 'less_answer', $lang->def('_POLL_SUB_ONE_ANSWER'), 'button_nowh'), 'content');
+            $GLOBALS['page']->add(Form::getButton('removeAnswer', 'removeAnswer', $lang->def('_POLL_SUB_ONE_ANSWER'), 'forma-button forma-button-v1 me-2', '', true, false), 'content');
         }
         $GLOBALS['page']->add(
             Form::closeElementSpace()

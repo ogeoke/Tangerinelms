@@ -1191,7 +1191,6 @@ input:checked + .slider::before {
   height: 100%;
 }
 
-/* Card form layout overrides */
 .user-import-wrap .form-group-card .form_line_l {
   display: flex !important;
   flex-wrap: wrap !important;
@@ -1203,7 +1202,6 @@ input:checked + .slider::before {
   padding: 0 !important;
 }
 
-/* Default label-first fields (dropdowns, text inputs, radio sets) */
 .user-import-wrap .form-group-card .form_line_l > p:first-child {
   display: block !important;
   width: 100% !important;
@@ -1228,7 +1226,6 @@ input:checked + .slider::before {
   letter-spacing: 0.5px !important;
 }
 
-/* If the label is empty, completely hide it so it doesn't take up any space */
 .user-import-wrap .form-group-card .form_line_l > p:first-child:has(span:empty),
 .user-import-wrap .form-group-card .form_line_l > p:first-child:has(label:empty),
 .user-import-wrap .form-group-card .form_line_l > p:first-child > span:empty,
@@ -1239,7 +1236,6 @@ input:checked + .slider::before {
   height: 0 !important;
 }
 
-/* Control containers (groupings, selects, inputs) */
 .user-import-wrap .form-group-card .form_line_l > .grouping,
 .user-import-wrap .form-group-card .form_line_l > select,
 .user-import-wrap .form-group-card .form_line_l > input:not([type="checkbox"]) {
@@ -1249,7 +1245,6 @@ input:checked + .slider::before {
   flex: 0 0 100% !important;
 }
 
-/* Style select dropdowns to be premium and modern */
 .user-import-wrap .form-group-card .form_line_l select {
   background-color: #ffffff !important;
   border: 1px solid #ced4da !important;
@@ -1263,7 +1258,6 @@ input:checked + .slider::before {
   box-sizing: border-box !important;
 }
 
-/* Checkbox-first fields (like Send login credentials) */
 .user-import-wrap .form-group-card .form_line_l > input[type="checkbox"]:first-child {
   margin: 0 0.5rem 0 0 !important;
   flex: 0 0 auto !important;
@@ -1291,7 +1285,6 @@ input:checked + .slider::before {
   cursor: pointer !important;
 }
 
-/* Radio button formatting inside cards */
 .user-import-wrap .form-group-card .grouping input[type="radio"] {
   display: inline-block !important;
   margin: 0 0.5rem 0 0 !important;
@@ -1380,22 +1373,49 @@ input:checked + .slider::before {
   outline: none !important;
 }
 
+.user-import-wrap .metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
 .user-import-wrap .summary-metric-card {
   display: flex;
   align-items: center;
   gap: 1.5rem;
-  background: #f8fafc;
-  padding: 2rem;
+  padding: 1.5rem 2rem;
   border-radius: 12px;
-  color: var(--color-primary);
-  margin-bottom: 2rem;
-  border: 1px solid #e9ecef;
-  /* border-left: 5px solid var(--color-primary); */
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.user-import-wrap .summary-metric-card.has-errors {
-  background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
-  color: #b71c1c;
+.user-import-wrap .summary-metric-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.user-import-wrap .summary-metric-card.success-card {
+  background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%) !important;
+  color: #2e7d32 !important;
+  border: 1px solid #a5d6a7 !important;
+}
+
+.user-import-wrap .summary-metric-card.success-card .summary-metric-icon,
+.user-import-wrap .summary-metric-card.success-card .summary-metric-value,
+.user-import-wrap .summary-metric-card.success-card .summary-metric-label {
+  color: #2e7d32 !important;
+}
+
+.user-import-wrap .summary-metric-card.error-card {
+  background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%) !important;
+  color: #c62828 !important;
+  border: 1px solid #ef9a9a !important;
+}
+
+.user-import-wrap .summary-metric-card.error-card .summary-metric-icon,
+.user-import-wrap .summary-metric-card.error-card .summary-metric-value,
+.user-import-wrap .summary-metric-card.error-card .summary-metric-label {
+  color: #c62828 !important;
 }
 
 .user-import-wrap .summary-metric-icon {
@@ -1411,7 +1431,7 @@ input:checked + .slider::before {
 
 .user-import-wrap .summary-metric-label {
   font-weight: 600;
-  font-size: 1rem;
+  font-size: 0.95rem;
 }
 
 .user-import-wrap .error-log-card {
@@ -1616,4 +1636,40 @@ input:checked + .slider::before {
 #tenant-domain-verification-overlay .tenant-modal button[disabled] {
   opacity: 0.7;
   cursor: not-allowed;
+}
+
+@media (max-width: 767.98px) {
+  .theme-primary .row > .vh-100 {
+    height: auto !important;
+    min-height: 100vh;
+  }
+
+  .theme-primary .row > .vh-100 .flex-grow-1.justify-content-center,
+  .theme-primary .card-body .flex-grow-1.justify-content-center {
+    height: auto !important;
+    min-height: auto !important;
+    justify-content: flex-start !important;
+    padding-top: 1.5rem !important;
+    padding-bottom: 2rem !important;
+  }
+}
+
+.theme-primary .form-check {
+  display: flex !important;
+  align-items: center !important;
+  padding-left: 0 !important;
+  gap: 10px !important;
+}
+
+.theme-primary .form-check .form-check-input {
+  margin: 0 !important;
+  float: none !important;
+  width: 1.2rem;
+  height: 1.2rem;
+  flex-shrink: 0;
+}
+
+.theme-primary .form-check .form-check-label {
+  margin-bottom: 0 !important;
+  padding-left: 0 !important;
 }

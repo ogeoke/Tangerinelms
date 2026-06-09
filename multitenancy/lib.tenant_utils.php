@@ -151,15 +151,52 @@ if (!function_exists('getTenantIdColumnQuery')) {
             'learning_webpages',
             'learning_test',
         ];
+
+        $dbDriver = getDatabaseDriver();
+        $dbName = \FormaLms\lib\Get::cfg('db_name');
+
+        // Single query to get all tables that already have tenant_id
+        switch ($dbDriver) {
+            case 'mssql':
+                $query = "
+                    SELECT TABLE_NAME
+                    FROM INFORMATION_SCHEMA.COLUMNS
+                    WHERE TABLE_CATALOG = '{$dbName}'
+                    AND COLUMN_NAME = 'tenant_id'
+                ";
+                break;
+
+            case 'mysqli':
+            default:
+                $query = "
+                    SELECT TABLE_NAME
+                    FROM INFORMATION_SCHEMA.COLUMNS
+                    WHERE TABLE_SCHEMA = '{$dbName}'
+                    AND COLUMN_NAME = 'tenant_id'
+                ";
+                break;
+        }
+
+        $existingTables = [];
+
+        $res = sql_query($query);
+        while ($row = sql_fetch_assoc($res)) {
+            $existingTables[$row['TABLE_NAME']] = true;
+        }
+
         $output = [];
         foreach ($dbTables as $table) {
-            $dbDriver = getDatabaseDriver();
-            if ($dbDriver == 'mssql') {
-                $sql = "ALTER TABLE [$table] ADD tenant_id INT NULL";
-            } else if ($dbDriver == 'mysqli') {
-                $sql = "ALTER TABLE $table ADD COLUMN tenant_id INT UNSIGNED NULL";
+
+            // Skip tables that already have tenant_id
+            if (isset($existingTables[$table])) {
+                continue;
             }
-            $output[] = $sql;
+
+            if ($dbDriver === 'mssql') {
+                $output[] = "ALTER TABLE [$table] ADD tenant_id INT NULL";
+            } else {
+                $output[] = "ALTER TABLE `$table` ADD COLUMN tenant_id INT UNSIGNED NULL";
+            }
         }
 
         return $output;

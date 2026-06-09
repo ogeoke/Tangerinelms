@@ -35,6 +35,11 @@ class TenantRollback
     }
 }
 
+// Ensure TransactionManager is available
+if (!class_exists('TransactionManager')) {
+    require_once dirname(__DIR__, 1) . '/lib/lib.transaction_manager.php';
+}
+
 class TenantHelper
 {
     const DEFAULT_ADMIN_PROFILE = 'administrator'; //'sub-admin';
@@ -119,6 +124,12 @@ class TenantHelper
         $domain = nameToDomain(trim($data['domain']));
         $orgCode = self::getNextOrgCode();
 
+        // start transaction for tenant creation
+        $txnId = 'create_tenant_' . uniqid();
+        if (!TransactionManager::beginTransaction($txnId)) {
+            throw new Exception("Failed to start transaction for tenant creation.");
+        }
+
         try {
             // Prevent duplicate node
             $res = sql_query("SELECT 1 FROM core_domain_configs WHERE domain = '" . self::removeUnwantedCharacters($domain) . "' OR title='" . self::removeUnwantedCharacters($company_name) . "' LIMIT 1");
@@ -133,7 +144,7 @@ class TenantHelper
             }
 
             // Add rollback for node creation
-            TenantRollback::addRollbackAction(function () use ($orgId) {
+            TransactionManager::addRollbackCallback($txnId, function () use ($orgId) {
                 if ($orgId) {
                     require_once _adm_ . '/models/UsermanagementAdm.php';
                     $adm = new UsermanagementAdm();
@@ -157,7 +168,7 @@ class TenantHelper
             }
 
             // Add rollback for domain config
-            TenantRollback::addRollbackAction(function () use ($orgId) {
+            TransactionManager::addRollbackCallback($txnId, function () use ($orgId) {
                 sql_query("DELETE FROM core_domain_configs WHERE orgId = " . (int)$orgId);
             });
 
@@ -169,7 +180,7 @@ class TenantHelper
 
             // Add rollback for catalogue
             if (isset($catalogueResult['catalogue'])) {
-                TenantRollback::addRollbackAction(function () use ($catalogueResult) {
+                TransactionManager::addRollbackCallback($txnId, function () use ($catalogueResult) {
                     sql_query("DELETE FROM learning_catalogue_entry WHERE idCatalogue = " . (int)$catalogueResult['catalogue']);
                     sql_query("DELETE FROM learning_catalogue_member WHERE idCatalogue = " . (int)$catalogueResult['catalogue']);
                     sql_query("DELETE FROM learning_catalogue WHERE idCatalogue = " . (int)$catalogueResult['catalogue']);
@@ -184,7 +195,7 @@ class TenantHelper
             }
 
             // Add rollback for settings
-            TenantRollback::addRollbackAction(function () use ($orgId) {
+            TransactionManager::addRollbackCallback($txnId, function () use ($orgId) {
                 sql_query("DELETE FROM core_setting WHERE tenant_id = " . (int)$orgId);
             });
 
@@ -202,7 +213,7 @@ class TenantHelper
                     throw new Exception("Failed to set unmanaged flag for tenant.");
                 }
 
-                TenantRollback::addRollbackAction(function () use ($orgId) {
+                TransactionManager::addRollbackCallback($txnId, function () use ($orgId) {
                     sql_query("DELETE FROM core_setting WHERE tenant_id = " . (int)$orgId . " AND param_name = 'tenant_unmanaged'");
                 });
             }
@@ -215,7 +226,7 @@ class TenantHelper
 
             if (!empty($menuCloneResult['cloned_menu_ids'])) {
                 $clonedMenuIds = array_map('intval', $menuCloneResult['cloned_menu_ids']);
-                TenantRollback::addRollbackAction(function () use ($clonedMenuIds) {
+                TransactionManager::addRollbackCallback($txnId, function () use ($clonedMenuIds) {
                     $aclMan = \FormaLms\lib\Forma::getAclManager();
                     $levels = CourseLevel::getTranslatedLevels();
 
@@ -255,7 +266,7 @@ class TenantHelper
             sql_query("UPDATE core_domain_configs SET admin_idst=$userIdst, is_active=1 WHERE orgId = '" . intval($orgId) . "'");
 
             // Add rollback for user creation
-            TenantRollback::addRollbackAction(function () use ($userIdst) {
+            TransactionManager::addRollbackCallback($txnId, function () use ($userIdst) {
                 $aclManager = new \FormaACLManager();
                 $aclManager->deleteUser($userIdst);
             });
@@ -272,7 +283,7 @@ class TenantHelper
             }
 
             // Add rollback for admin profile assignment
-            TenantRollback::addRollbackAction(function () use ($userIdst) {
+            TransactionManager::addRollbackCallback($txnId, function () use ($userIdst) {
                 $m = new AdminmanagerAdm();
                 $m->removeAdminAssociation($userIdst);
             });
@@ -283,7 +294,7 @@ class TenantHelper
             }
 
             // Rollback default mail templates
-            TenantRollback::addRollbackAction(function () use ($orgId) {
+            TransactionManager::addRollbackCallback($txnId, function () use ($orgId) {
                 sql_query("DELETE FROM core_mail_templates WHERE tenant_id = " . (int)$orgId);
             });
 
@@ -292,7 +303,7 @@ class TenantHelper
                 throw new Exception("Error creating default mobile app settings: " . implode("\n", $defaultMobileAppSettingsResult['errors']));
             }
             //rollback for default mobile app settings
-            TenantRollback::addRollbackAction(function () use ($orgId) {
+            TransactionManager::addRollbackCallback($txnId, function () use ($orgId) {
                 sql_query("DELETE FROM core_appsettings WHERE tenant_id = " . (int)$orgId);
             });
 
@@ -302,7 +313,7 @@ class TenantHelper
             }
 
             //rollback for cloned system variables
-            TenantRollback::addRollbackAction(function () use ($orgId) {
+            TransactionManager::addRollbackCallback($txnId, function () use ($orgId) {
                 sql_query("DELETE FROM core_system_variables WHERE tenant_id = " . (int)$orgId);
             });
 
@@ -314,7 +325,7 @@ class TenantHelper
                 if ($trialPackage) {
                     $subscriptionService->applyTrial($orgId);
 
-                    TenantRollback::addRollbackAction(function () use ($orgId) {
+                    TransactionManager::addRollbackCallback($txnId, function () use ($orgId) {
                         sql_query("DELETE FROM core_tenant_subscriptions WHERE tenant_id = " . (int)$orgId);
                     });
                 }
@@ -328,16 +339,16 @@ class TenantHelper
                 );
             }
 
-            // Clear rollback actions since everything succeeded
-            TenantRollback::clearRollbackActions();
+            // Commit transaction since everything succeeded
+            TransactionManager::commit($txnId);
 
             return [
                 'orgId' => $orgId,
                 'domain' => $domain
             ];
         } catch (Exception $e) {
-            // Roll back all operations
-            TenantRollback::executeRollback();
+            // Roll back all operations for this transaction
+            TransactionManager::rollback($txnId);
             throw $e;
         }
     }

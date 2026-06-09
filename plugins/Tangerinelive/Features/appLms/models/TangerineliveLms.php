@@ -1860,7 +1860,6 @@ class TangerineliveLms extends Model implements Accessible
 
         $joinedAt = $this->normalizeAttendanceTimestampForMeeting($meetingId, $timestamp);
         $nowInMeetingTimezone = $this->normalizeAttendanceTimestampForMeeting($meetingId);
-
         // Check if attendance record already exists
         $checkQuery = 'SELECT id, joined_at, left_at FROM %lms_tangerinelive_meeting_attendance 
                        WHERE meeting_id = ' . (int)$meetingId . ' AND user_id = ' . (int)$userId;

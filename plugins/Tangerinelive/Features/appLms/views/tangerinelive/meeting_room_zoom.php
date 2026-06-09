@@ -256,23 +256,23 @@ $appLogoUrlSafe = htmlspecialchars($appLogoUrl, ENT_QUOTES, 'UTF-8');
             return formData;
         }
 
-        async function syncJoinAttendance() {
+        async function syncAttendance(status, participantId, timestamp) {
             try {
-                const participantId = (window.ZoomMtg && typeof window.ZoomMtg.getCurrentUser === 'function')
-                    ? String(window.ZoomMtg.getCurrentUser()?.userId || '')
-                    : '';
-                window._tangerine_zoom_participant_id = participantId;
-
                 const response = await fetch('ajax.server.php?r=lms/tangerinelive/updateattendance', {
                     method: 'POST',
-                    body: buildAttendanceFormData('joined', participantId),
+                    body: buildAttendanceFormData(status, participantId, timestamp),
                     cache: 'no-cache',
                     credentials: 'same-origin'
                 });
-                await response.json();
+                return await response.json();
             } catch (e) {
-                console.error('Error syncing Zoom join attendance', e);
+                console.error('Error syncing Zoom attendance', e);
+                return null;
             }
+        }
+
+        function syncJoinAttendance() {
+            return syncAttendance('joined', window._tangerine_zoom_participant_id || '');
         }
 
         function syncLeaveAttendance(status) {
@@ -352,77 +352,6 @@ $appLogoUrlSafe = htmlspecialchars($appLogoUrl, ENT_QUOTES, 'UTF-8');
             })
             .then(function () {
                 hideOverlay();
-
-                // Attempt to synchronize join attendance. The Zoom Web SDK exposes
-                // several listeners; use them when available to get a reliable
-                // participant id for the current user. We also keep the existing
-                // syncJoinAttendance() fallback which tries common getters.
-                try {
-                    // Helper to extract participant id from various possible payloads
-                    const extractParticipantId = (payload) => {
-                        if (!payload) return '';
-                        // payload might be an array, an object or have nested user fields
-                        if (Array.isArray(payload) && payload.length > 0) {
-                            payload = payload[0];
-                        }
-                        return String(payload.userId || payload.userIdStr || payload.id || (payload.user && (payload.user.userId || payload.userId)) || '');
-                    };
-
-                    // Listen for user join events and capture the current user's participant id
-                    if (window.ZoomMtg && typeof window.ZoomMtg.inMeetingServiceListener === 'function') {
-                        try {
-                            window.ZoomMtg.inMeetingServiceListener('onUserJoin', function (data) {
-                                try {
-                                    const pid = extractParticipantId(data);
-                                    if (pid) {
-                                        window._tangerine_zoom_participant_id = pid;
-                                    }
-                                    // If this join event appears to be for the current user, sync immediately
-                                    // Match by email or userName when available inside payload
-                                    const displayName = (data && (data.userName || (data.user && data.user.displayName))) || '';
-                                    const email = (data && (data.userEmail || (data.user && data.user.email))) || '';
-                                    if (String(displayName) === String(zoomConfig.userName) || String(email) === String(zoomConfig.userEmail)) {
-                                        // send joined event
-                                        (async function () {
-                                            try {
-                                                await fetch('ajax.server.php?r=lms/tangerinelive/updateattendance', {
-                                                    method: 'POST',
-                                                    body: buildAttendanceFormData('joined', pid),
-                                                    cache: 'no-cache',
-                                                    credentials: 'same-origin'
-                                                });
-                                            } catch (e) {
-                                                console.error('Error syncing Zoom join attendance from listener', e);
-                                            }
-                                        })();
-                                    }
-                                } catch (e) {
-                                    console.warn('onUserJoin handler error', e);
-                                }
-                            });
-
-                            // Listen for user leave events; if the leaving user matches current participant id
-                            // then send a leave sync.
-                            window.ZoomMtg.inMeetingServiceListener('onUserLeave', function (data) {
-                                try {
-                                    const pid = extractParticipantId(data);
-                                    if (pid && window._tangerine_zoom_participant_id && pid === window._tangerine_zoom_participant_id) {
-                                        syncLeaveAttendance('left');
-                                    }
-                                } catch (e) {
-                                    console.warn('onUserLeave handler error', e);
-                                }
-                            });
-                        } catch (e) {
-                            // Some SDK builds may not support these listeners; ignore gracefully
-                            console.warn('Zoom inMeetingServiceListener registration failed', e);
-                        }
-                    }
-                } catch (e) {
-                    console.warn('Error while attaching Zoom event listeners for attendance', e);
-                }
-
-                // Fallback: try to sync join using available getters
                 syncJoinAttendance();
             })
             .catch(function (error) {

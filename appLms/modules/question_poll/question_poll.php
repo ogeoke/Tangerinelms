@@ -67,7 +67,7 @@ function quest_create($type_quest, $id_poll, $back_poll)
                     if (!tbody) return;
 
                     const rows = tbody.querySelectorAll(".line_answer");
-                    if (rows.length > 2){
+                    if (rows.length > 1){
                         rows[rows.length - 1].remove();
 
                         const numField = document.querySelector("[name=\'num_answer\']");
@@ -139,7 +139,7 @@ function quest_edit($type_quest, $id_quest, $back_poll)
                     if (!tbody) return;
 
                     const rows = tbody.querySelectorAll(".line_answer");
-                    if (rows.length > 2){
+                    if (rows.length > 1){
                         rows[rows.length - 1].remove();
 
                         const numField = document.querySelector("[name=\'num_answer\']");

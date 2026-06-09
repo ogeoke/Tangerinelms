@@ -512,8 +512,9 @@ class ExtendedText_QuestionPoll extends QuestionPoll
         /*$lang->def('_ANSWER')*/
 
         list($id_quest, $title_quest) = sql_fetch_row($result_quest);
+        $title_quest = html_entity_decode(strip_tags($title_quest), ENT_QUOTES, 'UTF-8');
 
-        $csv .= '"' . $num_quest . '";"' . str_replace('"', '""', $title_quest) . '";"' . $lang->def('_QUEST_EXTENDED_TEXT') . '"' . "\r\n";
+        $csv .= $this->csvRow([$num_quest, $title_quest, $lang->def('_QUEST_EXTENDED_TEXT')]);
 
         $query_answer = 'SELECT more_info' .
                                         ' FROM %lms_polltrack_answer' .
@@ -530,7 +531,7 @@ class ExtendedText_QuestionPoll extends QuestionPoll
         $result_answer = sql_query($query_answer);
 
         while (list($answer) = sql_fetch_row($result_answer)) {
-            $csv .= ';"' . str_replace('"', '""', $answer) . '";' . "\r\n";
+            $csv .= $this->csvRow(['', html_entity_decode(strip_tags($answer), ENT_QUOTES, 'UTF-8'), '']);
         }
 
         return $csv;

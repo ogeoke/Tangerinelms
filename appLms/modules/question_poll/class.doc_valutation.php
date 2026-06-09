@@ -642,13 +642,13 @@ class DocValutation_QuestionPoll extends QuestionPoll
             $num_answer[$id_a] = $num;
             $not_answer -= $num;
         }
-        $content = '"' . $num_quest . '";"' . str_replace('"', '""', $title_quest) . '";"' . $lang->def('_QUEST_DOC_VALUTATION') . '"' . "\r\n";
+        $content = $this->csvRow([$num_quest, $title_quest, $lang->def('_QUEST_DOC_VALUTATION')]);
 
         for ($i = $answer_info[0]; $i <= $answer_info[1]; $i += $answer_info[2]) {
             if (isset($num_answer[(string) $i]) && $max != 0) {
-                $content .= ';"' . str_replace('"', '""', $i) . '";' . $num_answer[(string) $i] . "\r\n";
+                $content .= $this->csvRow(['', (string) $i, $num_answer[(string) $i]]);
             } else {
-                $content .= ';"' . str_replace('"', '""', $i) . '";0' . "\r\n";
+                $content .= $this->csvRow(['', (string) $i, 0]);
             }
         }
 

@@ -887,9 +887,14 @@ class CoursestatsLmsController extends LmsController
 
     protected function _formatCsvValue($value, $delimiter)
     {
-        $formatted_value = str_replace($delimiter, '\\' . $delimiter, $value);
+        if ($value === null) {
+            $value = '';
+        }
 
-        return $delimiter . $formatted_value . $delimiter;
+        $value = (string) $value;
+        $value = str_replace($delimiter, $delimiter . $delimiter, $value);
+
+        return $delimiter . $value . $delimiter;
     }
 
 
@@ -924,7 +929,8 @@ class CoursestatsLmsController extends LmsController
         $delimiter = '"';
         $line_end = "\r\n";
 
-        $output = '';
+        // Add UTF-8 BOM for proper Excel rendering
+        $output = "\xEF\xBB\xBF" . 'sep=,' . $line_end;
         $lo_list = $this->model->getCourseLOs($this->idCourse);
         $lo_total = count($lo_list);
 
@@ -1035,7 +1041,9 @@ class CoursestatsLmsController extends LmsController
         $delimiter = '"';
         $line_end = "\r\n";
         $pagination = false;
-        $output = '';
+
+        // Add UTF-8 BOM for proper Excel rendering
+        $output = "\xEF\xBB\xBF";
         $lo_list = $this->model->getCourseLOs($this->idCourse);
         $lo_total = count($lo_list);
 
@@ -1341,7 +1349,8 @@ class CoursestatsLmsController extends LmsController
         $delimiter = "'";
         $line_end = "\r\n";
         $pagination = false;
-        $output = '';
+        // Add UTF-8 BOM for proper Excel rendering
+        $output = "\xEF\xBB\xBF";
         $lo_list = $this->model->getCourseLOs($this->idCourse);
         $lo_total = count($lo_list);
 
@@ -1491,7 +1500,8 @@ class CoursestatsLmsController extends LmsController
         $this->idCourse = FormaLms\lib\Get::req('id_course', DOTY_INT, $this->idCourse);
         $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, 0);
 
-        $output = '';
+        // Add UTF-8 BOM for proper Excel rendering
+        $output = "\xEF\xBB\xBF";
 
         $head = [];
         $head[] = $this->_formatCsvValue(Lang::t('_NAME', 'standard'), $delimiter);
@@ -1619,6 +1629,7 @@ class CoursestatsLmsController extends LmsController
         $delimiter = '"';
         $lineEnd = "\r\n";
         $head = [];
+        $output = 'sep=,' . $lineEnd;
         $head[] = $this->_formatCsvValue(Lang::t('_USERNAME', 'standard'), $delimiter);
         $head[] = $this->_formatCsvValue(Lang::t('_LASTNAME', 'standard'), $delimiter);
         $head[] = $this->_formatCsvValue(Lang::t('_FIRSTNAME', 'standard'), $delimiter);

@@ -29,6 +29,26 @@ class ReportTablePrinter
     public $rowCounter;
     public $overflow;
 
+    protected function formatCsvValue($value)
+    {
+        if ($value === null) {
+            $value = '';
+        }
+
+        if (is_bool($value)) {
+            $value = $value ? '1' : '0';
+        }
+
+        if (is_array($value)) {
+            $value = isset($value['value']) ? $value['value'] : '';
+        }
+
+        $value = (string) $value;
+        $value = str_replace('"', '""', $value);
+
+        return '"' . $value . '"';
+    }
+
     public function __construct($type = _HTML, $overflow = false)
     {
         $this->type = $type;

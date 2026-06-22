@@ -22,6 +22,41 @@
         color: var(--color-primary);
         border-color: var(--color-primary);
     }
+
+    .package-list .form-check label.form-check-label {
+        padding-left: 20px !important;
+        padding-right: 20px !important;
+        padding-top: 15px !important;
+        padding-bottom: 15px !important;
+        width: 100% !important;
+        min-height: auto !important;
+        display: block !important;
+        box-shadow: none !important;
+        border: 1px solid var(--bs-border-color);
+        border-radius: var(--bs-border-radius);
+        white-space: normal !important;
+        word-break: break-word !important;
+    }
+
+    .package-list .form-check label.form-check-label * {
+        white-space: normal !important;
+    }
+
+    .package-list .form-check {
+        padding: 0 !important;
+        margin-bottom: 12px;
+        display: block !important;
+    }
+
+    .package-list .form-check-input {
+        display: none !important;
+    }
+
+    /* Prevent text from overflowing buttons on small screens */
+    .btn, .payment-btn, .forma-button {
+        white-space: normal !important;
+        word-break: break-word !important;
+    }
 </style>
 
 <div class="content-header">
@@ -40,7 +75,7 @@
             </div>
             <div class="box-body">
                 <div class="row">
-                    <div class="col-sm-4">
+                    <div class="col-12 col-md-5 col-lg-4 mb-4 mb-md-0">
                         <div class="package-list">
                             <?php foreach ($packages as $index => $package): ?>
                                 <?php
@@ -56,19 +91,19 @@
                                 <div class="form-check p-0">
                                     <input type="radio"
                                            name="subscription_plan"
-                                           class="form-check-input form-control input-primary plan_change"
+                                           class="form-check-input input-primary plan_change"
                                            id="package_<?php echo $package['id']; ?>"
                                         <?php echo $isCurrent ? 'checked' : ''; ?>/>
-                                    <label class="form-check-label form-control d-block" for="package_<?php echo $package['id']; ?>">
-                                        <span class="d-flex align-items-center">
-                                            <span class="flex-grow-1 me-3">
-                                                <span class="h5 d-block"><?php echo htmlspecialchars($package['name']); ?></span>
+                                    <label class="form-check-label d-block" for="package_<?php echo $package['id']; ?>">
+                                        <span class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                            <span class="d-flex flex-column align-items-start gap-1 flex-grow-1">
+                                                <span class="h5 mb-0 fw-semibold d-block"><?php echo htmlspecialchars($package['name']); ?></span>
                                                 <span class="badge <?php echo $isCurrent ? 'current-plan-badge' : ''; ?>">
                                                     <?php echo $isCurrent ? 'Current Plan' : 'Click to Select'; ?>
                                                 </span>
                                             </span>
                                             <span class="flex-shrink-0">
-                                                <span class="h4 mb-0">
+                                                <span class="h4 mb-0 fw-bold">
                                                     <?php if ($isTrial): ?>
                                                         0.00/ <span class="text-sm"><?= $package['trial_days'] ?> Days</span>
                                                     <?php elseif ($package['hide_price']): ?>
@@ -99,9 +134,9 @@
                         </div>
                     </div>
 
-                    <div class="col-sm-6">
-                        <div class="d-flex justify-content-center">
-                            <img src="<?php echo Layout::path(); ?>images/img-bulb.svg" alt="images" class="img-fluid w-100">
+                    <div class="col-12 col-md-7 col-lg-8">
+                        <div class="d-none d-lg-flex justify-content-center mb-3">
+                            <img src="<?php echo Layout::path(); ?>images/img-bulb.svg" alt="images" class="img-fluid" style="max-height: 220px;">
                         </div>
 
                         <?php foreach ($packages as $index => $package): ?>
@@ -144,8 +179,8 @@
                             <div class="plan_change_info package_<?php echo $package['id']; ?>" <?php if (!$isCurrent): ?>style="display: none;"<?php endif; ?>>
                                 <div class="row mb-4 mt-3">
                                     <?php foreach ($chunks as $chunk): ?>
-                                        <div class="col-6 d-flex justify-content-center">
-                                            <ul class="list-unstyled">
+                                        <div class="col-12 col-sm-6 d-flex justify-content-start justify-content-sm-center mb-2 mb-sm-0">
+                                            <ul class="list-unstyled mb-0">
                                                 <?= implode('', $chunk) ?>
                                             </ul>
                                         </div>
@@ -176,8 +211,8 @@
 
                                 <?php elseif (!$isTrial && !$package['hide_price']): ?>
                                     <div class="payment-frequency">
-                                        <h5>Payment Frequency</h5>
-                                        <div class="btn-group w-p100 border rounded overflow-hidden" role="group">
+                                        <h5 class="mb-3">Payment Frequency</h5>
+                                        <div class="d-flex flex-column flex-xxl-row gap-2 w-p100" role="group">
                                             <?php
                                             $monthlyPrice = $package['monthly_price'];
                                             $discount = $package['annual_discount'] ?? 0;
@@ -188,7 +223,7 @@
                                                    id="monthly_<?php echo $package['id']; ?>" autocomplete="off" checked
                                                    data-monthly="<?= htmlspecialchars($monthlyPrice) ?>"
                                                    data-price="<?= htmlspecialchars($monthlyPrice) ?>">
-                                            <label class="btn btn-outline-primary" for="monthly_<?php echo $package['id']; ?>">
+                                            <label class="btn btn-outline-primary rounded w-p100 py-2 px-3 m-0" for="monthly_<?php echo $package['id']; ?>">
                                                 Monthly – <?= htmlspecialchars($currencyIcon) . number_format($monthlyPrice, 2) ?>
                                             </label>
 
@@ -196,7 +231,7 @@
                                                    id="yearly_<?php echo $package['id']; ?>" autocomplete="off"
                                                    data-monthly="<?= htmlspecialchars($monthlyPrice) ?>"
                                                    data-price="<?= htmlspecialchars($annualPrice) ?>">
-                                            <label class="btn btn-outline-primary" for="yearly_<?php echo $package['id']; ?>">
+                                            <label class="btn btn-outline-primary rounded w-p100 py-2 px-3 m-0" for="yearly_<?php echo $package['id']; ?>">
                                                 Yearly – <?= htmlspecialchars($currencyIcon) . number_format($annualPrice, 2) ?>
                                                 <?php if ($discount > 0): ?>
                                                     (Save <?= rtrim(rtrim(number_format($discount, 2), '0'), '.') ?>%)
@@ -213,9 +248,9 @@
                                     ?>
 
                                     <?php if ($hasPaystack || $hasFlutterwave): ?>
-                                        <div class="payment-methods">
+                                        <div class="payment-methods d-flex flex-column flex-sm-row gap-2 mt-3">
                                             <?php if ($hasPaystack): ?>
-                                                <button class="payment-btn paystack-btn"
+                                                <button class="payment-btn paystack-btn m-0 w-p100"
                                                         data-package-id="<?= $package['id'] ?>"
                                                         data-payment-method="paystack">
                                                     <img src="<?php echo Layout::path(); ?>images/paystack.svg" alt="images" class="img-fluid w-20 me-2">Pay with Paystack
@@ -223,7 +258,7 @@
                                             <?php endif; ?>
 
                                             <?php if ($hasFlutterwave): ?>
-                                                <button class="payment-btn flutterwave-btn"
+                                                <button class="payment-btn flutterwave-btn m-0 w-p100"
                                                         data-package-id="<?= $package['id'] ?>"
                                                         data-payment-method="flutterwave">
                                                     <img src="<?php echo Layout::path(); ?>images/flutterwave.svg" alt="images" class="img-fluid w-20 me-2">Pay with Flutterwave

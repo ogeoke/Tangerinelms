@@ -1240,6 +1240,7 @@ function exportTxt()
     sendStrAsFile($txt, $filename);
 }
 
+
 switch ($GLOBALS['op']) {  // ---------------------------------------------------------------------
     case 'statuser':
         statuserfilter();

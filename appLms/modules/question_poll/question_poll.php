@@ -27,9 +27,61 @@ function quest_create($type_quest, $id_poll, $back_poll)
 
     require_once _lms_ . '/modules/question_poll/' . $type_file;
 
-    
     $quest_obj = new $type_class( 0 );
     $quest_obj->create($id_poll, $back_poll);
+
+    $GLOBALS['page']->add('
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            document.addEventListener("click", (e) => {
+                if (e.target.matches("#addAnswer")) {
+                    const tpl = document.getElementById("answerTemplate");
+                    if (!tpl) return;
+            
+                    const tbody = document.querySelector(".test_answer tbody");
+                    if (!tbody) return;
+
+                    const template = tpl.content.cloneNode(true);
+
+                    const rows = tbody.querySelectorAll(".line_answer");
+                    const newIndex = rows.length;
+
+                    template.querySelectorAll("label").forEach(label => {
+                        label.textContent = label.textContent.replace(/\d+$/, newIndex + 1);
+                    });
+
+                    template.querySelectorAll("textarea").forEach((ta, idx) => {
+                        ta.id = ta.id.replace(/\d+$/, newIndex);
+                        ta.name = ta.name.replace(/\d+/, newIndex);
+                        ta.value = "";
+                    });
+                    
+                    tbody.appendChild(template);
+                    
+                    const numField = document.querySelector("[name=\'num_answer\']");
+                    if (numField) numField.value = newIndex + 1;
+                }
+
+                if (e.target.matches("#removeAnswer")){
+                    const tbody = document.querySelector(".test_answer tbody");
+                    if (!tbody) return;
+
+                    const rows = tbody.querySelectorAll(".line_answer");
+                    if (rows.length > 1){
+                        rows[rows.length - 1].remove();
+
+                        const numField = document.querySelector("[name=\'num_answer\']");
+                        if (numField) {
+                            let count = parseInt(numField.value || 1);
+                            if (count > 1) numField.value = count - 1;
+                        }
+                    }else {
+                        LMSNotification.error("You must have at least one answer!");
+                    }
+                }
+            });
+        });
+    </script>','scripts');
 }
 
 // XXX: quest_edit
@@ -49,6 +101,59 @@ function quest_edit($type_quest, $id_quest, $back_poll)
     $quest_obj = new $type_class($id_quest);
 
     $quest_obj->edit($back_poll);
+
+    $GLOBALS['page']->add('
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            document.addEventListener("click", (e) => {
+                if (e.target.matches("#addAnswer")) {
+                    const tpl = document.getElementById("answerTemplate");
+                    if (!tpl) return;
+            
+                    const tbody = document.querySelector(".test_answer tbody");
+                    if (!tbody) return;
+
+                    const template = tpl.content.cloneNode(true);
+
+                    const rows = tbody.querySelectorAll(".line_answer");
+                    const newIndex = rows.length;
+
+                    template.querySelectorAll("label").forEach(label => {
+                        label.textContent = label.textContent.replace(/\d+$/, newIndex + 1);
+                    });
+
+                    template.querySelectorAll("textarea").forEach((ta, idx) => {
+                        ta.id = ta.id.replace(/\d+$/, newIndex);
+                        ta.name = ta.name.replace(/\d+/, newIndex);
+                        ta.value = "";
+                    });
+                    
+                    tbody.appendChild(template);
+                    
+                    const numField = document.querySelector("[name=\'num_answer\']");
+                    if (numField) numField.value = newIndex + 1;
+                }
+
+                if (e.target.matches("#removeAnswer")){
+                    const tbody = document.querySelector(".test_answer tbody");
+                    if (!tbody) return;
+
+                    const rows = tbody.querySelectorAll(".line_answer");
+                    if (rows.length > 1){
+                        rows[rows.length - 1].remove();
+
+                        const numField = document.querySelector("[name=\'num_answer\']");
+                        if (numField) {
+                            let count = parseInt(numField.value || 1);
+                            if (count > 1) numField.value = count - 1;
+                        }
+                    }else {
+                        LMSNotification.error("You must have at least one answer!");
+                    }
+                }
+            });
+        });
+    </script>','scripts');
 }
 
 // XXX: switch

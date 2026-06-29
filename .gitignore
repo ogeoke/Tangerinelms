@@ -36,3 +36,4 @@ Dockerfile
 composer.lock
 mcp.json
 AGENTS.md
+*.patch

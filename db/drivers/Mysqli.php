@@ -406,7 +406,12 @@ class Mysqli extends DbConn
 
     public function start_transaction()
     {
-        return $this->query('START TRANSACTION');
+        try {
+            return $this->query('START TRANSACTION');
+        } catch (\Exception $e) {
+            logError("Failed to start transaction: " . $e->getMessage(), $e);
+            throw $e;
+        }
     }
 
     /**
@@ -414,7 +419,18 @@ class Mysqli extends DbConn
      */
     public function commit()
     {
-        return $this->query('COMMIT');
+        try {
+            return $this->query('COMMIT');
+        } catch (\Exception $e) {
+            logError("Failed to commit transaction: " . $e->getMessage(), $e);
+            // Attempt rollback on commit failure
+            try {
+                $this->query('ROLLBACK');
+            } catch (\Exception $rollbackError) {
+                logError("Failed to rollback after commit failure: " . $rollbackError->getMessage(), $rollbackError);
+            }
+            throw $e;
+        }
     }
 
     /**
@@ -422,7 +438,12 @@ class Mysqli extends DbConn
      */
     public function rollback()
     {
-        return $this->query('ROLLBACK');
+        try {
+            return $this->query('ROLLBACK');
+        } catch (\Exception $e) {
+            logError("Failed to rollback transaction: " . $e->getMessage(), $e);
+            throw $e;
+        }
     }
 
     public function close()

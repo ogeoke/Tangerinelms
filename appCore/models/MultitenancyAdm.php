@@ -17,26 +17,234 @@ class MultitenancyAdm extends Model
         'success_manager' => 'Success manager',
     ];
 
-    const PLUGINS = [
-        'Jitsimeet' => 'Jitsimeet Video Conference',
-        'Tiga' => 'Gamification',
-        'Proctoring' => 'Test Proctoring',
-        'Contentapproval' => 'Content Approval',
-        'Marketplace' => 'Marketplace',
-        'SupportDesk' => 'Support Desk',
-        'Failmailslogger' => 'Fail Emails Logger',
-        'EmailQueue' => 'Email Queue',
-        'Tangerine365Logger' => 'Audit Logger',
-        'Emaillogger' => 'Email Logger',
-        'Coursereminder' => 'Course Reminder',
-        'Coursereco' => 'Course Recommendation'
+    const REQUIRED_PACKAGE_PLUGINS = [
+        'FormaAuth',
+        'SupportDesk'
     ];
-
 
     public function __construct()
     {
         $this->db = \FormaLms\db\DbConn::getInstance();
         parent::__construct();
+    }
+
+    private function validateBillingCycle($billingCycle)
+    {
+        $billingCycle = strtolower(trim((string)$billingCycle));
+        if ($billingCycle === 'yearly') {
+            $billingCycle = 'annual';
+        }
+
+        if (!in_array($billingCycle, ['monthly', 'annual'], true)) {
+            throw new \InvalidArgumentException("Invalid billing cycle. Must be 'monthly' or 'annual'");
+        }
+
+        return $billingCycle;
+    }
+
+    private function normalizeLimitValue($value)
+    {
+        $value = (int)$value;
+        return $value === 0 ? -1 : $value;
+    }
+
+    private function normalizePackageLimits(array $package)
+    {
+        foreach (['active_users_limit', 'admin_accounts_limit', 'course_limit'] as $field) {
+            if (isset($package[$field])) {
+                $package[$field] = $this->normalizeLimitValue($package[$field]);
+            }
+        }
+
+        return $package;
+    }
+
+    public function getRequiredPackagePlugins()
+    {
+        return self::REQUIRED_PACKAGE_PLUGINS;
+    }
+
+    private function normalizePackagePlugins($plugins)
+    {
+        if (!is_array($plugins)) {
+            $plugins = [];
+        }
+
+        $plugins = array_merge($plugins, self::REQUIRED_PACKAGE_PLUGINS);
+
+        return array_values(array_unique(array_filter(array_map('strval', $plugins), static function ($plugin) {
+            return trim($plugin) !== '';
+        })));
+    }
+
+    private function normalizePluginList($plugins)
+    {
+        if (!is_array($plugins)) {
+            $plugins = [];
+        }
+
+        return array_values(array_unique(array_filter(array_map('strval', $plugins), static function ($plugin) {
+            return trim($plugin) !== '';
+        })));
+    }
+
+    private function getTenantPluginSetting($tenantId, $paramName)
+    {
+        $tenantId = (int)$tenantId;
+        $paramName = sanitizeData($paramName);
+
+        if ($tenantId <= 0 || $paramName === '') {
+            return [];
+        }
+
+        $query = "SELECT param_value FROM core_setting WHERE tenant_id = " . $tenantId . " AND param_name = '" . $paramName . "' LIMIT 1";
+        $res = sql_query($query);
+
+        if (!$res || sql_num_rows($res) <= 0) {
+            return [];
+        }
+
+        $row = sql_fetch_assoc($res);
+        $value = (string)($row['param_value'] ?? '');
+        if ($value === '') {
+            return [];
+        }
+
+        $decoded = json_decode($value, true);
+        if (is_array($decoded)) {
+            return $this->normalizePluginList($decoded);
+        }
+
+        return $this->normalizePluginList(array_map('trim', explode(',', $value)));
+    }
+
+    private function saveTenantPluginSetting($tenantId, $paramName, array $plugins)
+    {
+        $tenantId = (int)$tenantId;
+        $paramName = sanitizeData($paramName);
+
+        if ($tenantId <= 0 || $paramName === '') {
+            return false;
+        }
+
+        $plugins = $this->normalizePluginList($plugins);
+        $value = sanitizeData(json_encode($plugins));
+        $now = date('Y-m-d H:i:s');
+
+        $existing = sql_query("SELECT id FROM core_setting WHERE tenant_id = " . $tenantId . " AND param_name = '" . $paramName . "' LIMIT 1");
+        if ($existing && sql_num_rows($existing) > 0) {
+            $row = sql_fetch_assoc($existing);
+            $id = (int)($row['id'] ?? 0);
+
+            return (bool)sql_query("UPDATE core_setting SET param_value = '" . $value . "', updated_at = '" . $now . "' WHERE id = " . $id);
+        }
+
+        return (bool)sql_query("INSERT INTO core_setting (
+            param_name, param_value, value_type, max_size, pack, regroup, sequence, param_load, hide_in_modify, extra_info, tenant_id, created_at, updated_at
+        ) VALUES (
+            '" . $paramName . "', '" . $value . "', 'string', 65535, 'tenant_plugins', 0, 0, 1, 1, '', " . $tenantId . ", '" . $now . "', '" . $now . "'
+        )");
+    }
+
+    public function getTenantExtraPlugins($tenantId)
+    {
+        return $this->getTenantPluginSetting($tenantId, 'tenant_extra_plugins');
+    }
+
+    public function saveTenantExtraPlugins($tenantId, array $plugins)
+    {
+        $availablePlugins = array_keys($this->getAvailablePlugins([], false, false));
+        $plugins = array_intersect($this->normalizePluginList($plugins), $availablePlugins);
+
+        return $this->saveTenantPluginSetting($tenantId, 'tenant_extra_plugins', $plugins);
+    }
+
+    public function getTenantDisabledPlugins($tenantId)
+    {
+        return $this->getTenantPluginSetting($tenantId, 'tenant_disabled_plugins');
+    }
+
+    public function saveTenantDisabledPlugins($tenantId, array $plugins)
+    {
+        $plugins = array_diff($this->normalizePluginList($plugins), self::REQUIRED_PACKAGE_PLUGINS);
+
+        return $this->saveTenantPluginSetting($tenantId, 'tenant_disabled_plugins', $plugins);
+    }
+
+    public function getTenantPackagePlugins($tenantId)
+    {
+        $activeSubscription = $this->getActiveSubscription($tenantId);
+        if (!$activeSubscription || empty($activeSubscription['package_id'])) {
+            return [];
+        }
+
+        $package = $this->getPackageById((int)$activeSubscription['package_id']);
+        if (empty($package)) {
+            return [];
+        }
+
+        return $this->normalizePackagePlugins($package['plugins'] ?? []);
+    }
+
+    public function getTenantEntitledPlugins($tenantId)
+    {
+        return $this->normalizePackagePlugins(array_merge(
+            $this->getTenantPackagePlugins($tenantId),
+            $this->getTenantExtraPlugins($tenantId)
+        ));
+    }
+
+    public function getAvailablePlugins(array $selectedPlugins = [], $installedOnly = false, $limitForCurrentTenant = true)
+    {
+        $plugins = [];
+        $limitToSelectedPlugins = $limitForCurrentTenant
+            && function_exists('isCloudInstance')
+            && isCloudInstance()
+            && function_exists('isTenantInstance')
+            && isTenantInstance();
+
+        $query = "SELECT name, title FROM core_plugin WHERE active = 1 ORDER BY priority ASC, title ASC";
+        if ($limitToSelectedPlugins) {
+            $selectedPlugins = array_values(array_unique(array_filter(array_map('strval', $selectedPlugins), static function ($name) {
+                return trim($name) !== '';
+            })));
+
+            if (empty($selectedPlugins)) {
+                return [];
+            }
+
+            $quotedPlugins = array_map(static function ($name) {
+                return "'" . sanitizeData($name) . "'";
+            }, $selectedPlugins);
+
+            $query = "SELECT name, title FROM core_plugin WHERE active = 1 AND name IN (" . implode(',', $quotedPlugins) . ") ORDER BY priority ASC, title ASC";
+        }
+
+        $res = sql_query($query);
+
+        if ($res) {
+            while ($row = sql_fetch_assoc($res)) {
+                $name = (string)($row['name'] ?? '');
+                if ($name === '') {
+                    continue;
+                }
+
+                $title = trim((string)($row['title'] ?? ''));
+                $plugins[$name] = $title !== '' ? $title : $name;
+            }
+        }
+
+        if (!$installedOnly) {
+            // Keep legacy/disabled saved plugins selectable when editing a package.
+            foreach ($selectedPlugins as $name) {
+                $name = (string)$name;
+                if ($name !== '' && !isset($plugins[$name])) {
+                    $plugins[$name] = $name;
+                }
+            }
+        }
+
+        return $plugins;
     }
 
 
@@ -50,9 +258,9 @@ class MultitenancyAdm extends Model
         $hide_price = $post['hide_price'] ? 1 : 0;
         $monthly_price = !empty($post['monthly_price']) ? floatval($post['monthly_price']) : 'NULL';
         $annual_discount = !empty($post['annual_discount']) ? floatval($post['annual_discount']) : 'NULL';
-        $active_users_limit = isset($post['unlimited_active_users']) ? 0 : intval($post['active_users_limit']);
-        $admin_accounts_limit = isset($post['unlimited_admin_accounts']) ? 0 : intval($post['admin_accounts_limit']);
-        $course_limit = isset($post['unlimited_courses']) ? 0 : intval($post['course_limit']);
+        $active_users_limit = isset($post['unlimited_active_users']) ? -1 : intval($post['active_users_limit']);
+        $admin_accounts_limit = isset($post['unlimited_admin_accounts']) ? -1 : intval($post['admin_accounts_limit']);
+        $course_limit = isset($post['unlimited_courses']) ? -1 : intval($post['course_limit']);
         $support_level = isset($post['support_level']) ? sanitizeData($post['support_level']) : 'basic';
         $call_to_action = isset($post['call_to_action']) ? sanitizeData($post['call_to_action']) : 'free_trial';
         $is_active = isset($post['is_active']) ? intval($post['is_active']) : 1;
@@ -66,7 +274,7 @@ class MultitenancyAdm extends Model
         }
         $features_json = sanitizeData(json_encode($features));
 
-        $plugins = isset($post['plugins']) ? (array)$post['plugins'] : [];
+        $plugins = $this->normalizePackagePlugins($post['plugins'] ?? []);
         $plugins_json = sanitizeData(json_encode($plugins));
 
         try {
@@ -116,9 +324,9 @@ class MultitenancyAdm extends Model
         $hide_price = $post['hide_price'] ? 1 : 0;
         $monthly_price = !empty($post['monthly_price']) ? floatval($post['monthly_price']) : 'NULL';
         $annual_discount = !empty($post['annual_discount']) ? floatval($post['annual_discount']) : 'NULL';
-        $active_users_limit = isset($post['unlimited_active_users']) ? 0 : intval($post['active_users_limit']);
-        $admin_accounts_limit = isset($post['unlimited_admin_accounts']) ? 0 : intval($post['admin_accounts_limit']);
-        $course_limit = isset($post['unlimited_courses']) ? 0 : intval($post['course_limit']);
+        $active_users_limit = isset($post['unlimited_active_users']) ? -1 : intval($post['active_users_limit']);
+        $admin_accounts_limit = isset($post['unlimited_admin_accounts']) ? -1 : intval($post['admin_accounts_limit']);
+        $course_limit = isset($post['unlimited_courses']) ? -1 : intval($post['course_limit']);
         $support_level = isset($post['support_level']) ? sanitizeData($post['support_level']) : 'basic';
         $call_to_action = isset($post['call_to_action']) ? sanitizeData($post['call_to_action']) : 'free_trial';
         $is_active = isset($post['is_active']) ? intval($post['is_active']) : 1;
@@ -132,7 +340,7 @@ class MultitenancyAdm extends Model
         }
         $features_json = sanitizeData(json_encode($features));
 
-        $plugins = isset($post['plugins']) ? (array)$post['plugins'] : [];
+        $plugins = $this->normalizePackagePlugins($post['plugins'] ?? []);
         $plugins_json = sanitizeData(json_encode($plugins));
 
         try {
@@ -182,7 +390,8 @@ class MultitenancyAdm extends Model
 
         while ($row = sql_fetch_array($result)) {
             $row['features'] = json_decode($row['features'], true);
-            $row['plugins'] = json_decode($row['plugins'], true);
+            $row['plugins'] = $this->normalizePackagePlugins(json_decode($row['plugins'], true));
+            $row = $this->normalizePackageLimits($row);
             $packages[] = $row;
         }
 
@@ -201,7 +410,8 @@ class MultitenancyAdm extends Model
         if ($result && sql_num_rows($result) > 0) {
             $package = sql_fetch_assoc($result);
             $package['features'] = json_decode($package['features'], true);
-            $package['plugins'] = json_decode($package['plugins'], true);
+            $package['plugins'] = $this->normalizePackagePlugins(json_decode($package['plugins'], true));
+            $package = $this->normalizePackageLimits($package);
         }
 
         return $package;
@@ -266,7 +476,7 @@ class MultitenancyAdm extends Model
 
         if ($package) {
             $package['features'] = json_decode($package['features'], true);
-            $package['plugins'] = json_decode($package['plugins'], true);
+            $package['plugins'] = $this->normalizePackagePlugins(json_decode($package['plugins'], true));
         }
 
         return $package;
@@ -354,6 +564,8 @@ class MultitenancyAdm extends Model
 
     public function installDefaultPackage($clean = true)
     {
+        $defaultPlugins = $this->normalizePackagePlugins(array_keys($this->getAvailablePlugins()));
+
         $packages = [
             [
                 'name' => '14 days Trial',
@@ -377,9 +589,7 @@ class MultitenancyAdm extends Model
                     'custom_homepage' => true,
                     'success_manager' => false
                 ],
-                'plugins' => [
-                    'Jitsimeet', 'Tiga', 'Proctoring', 'Contentapproval', 'Marketplace', 'SupportDesk', 'Failmailslogger', 'EmailQueue', 'Tangerine365Logger', 'Emaillogger', 'Coursereminder', 'Coursereco'
-                ],
+                'plugins' => $defaultPlugins,
                 'is_active' => 1,
                 'is_trial' => 1,
                 'trial_days' => 14
@@ -406,9 +616,7 @@ class MultitenancyAdm extends Model
                     'custom_homepage' => false,
                     'success_manager' => false
                 ],
-                'plugins' => [
-                    'Jitsimeet', 'Tiga', 'Proctoring', 'Contentapproval', 'Marketplace', 'SupportDesk', 'Failmailslogger', 'EmailQueue', 'Tangerine365Logger', 'Emaillogger', 'Coursereminder', 'Coursereco'
-                ],
+                'plugins' => $defaultPlugins,
                 'is_active' => 1,
                 'is_trial' => 0,
                 'trial_days' => null
@@ -435,9 +643,7 @@ class MultitenancyAdm extends Model
                     'custom_homepage' => true,
                     'success_manager' => false
                 ],
-                'plugins' => [
-                    'Jitsimeet', 'Tiga', 'Proctoring', 'Contentapproval', 'Marketplace', 'SupportDesk', 'Failmailslogger', 'EmailQueue', 'Tangerine365Logger', 'Emaillogger', 'Coursereminder', 'Coursereco'
-                ],
+                'plugins' => $defaultPlugins,
                 'is_active' => 1,
                 'is_trial' => 0,
                 'trial_days' => null
@@ -464,9 +670,7 @@ class MultitenancyAdm extends Model
                     'custom_homepage' => true,
                     'success_manager' => true
                 ],
-                'plugins' => [
-                    'Jitsimeet', 'Tiga', 'Proctoring', 'Contentapproval', 'Marketplace', 'SupportDesk', 'Failmailslogger', 'EmailQueue', 'Tangerine365Logger', 'Emaillogger', 'Coursereminder', 'Coursereco'
-                ],
+                'plugins' => $defaultPlugins,
                 'is_active' => 1,
                 'is_trial' => 0,
                 'trial_days' => null
@@ -493,9 +697,7 @@ class MultitenancyAdm extends Model
                     'custom_homepage' => true,
                     'success_manager' => true
                 ],
-                'plugins' => [
-                    'Jitsimeet', 'Tiga', 'Proctoring', 'Contentapproval', 'Marketplace', 'SupportDesk', 'Failmailslogger', 'EmailQueue', 'Tangerine365Logger', 'Emaillogger', 'Coursereminder', 'Coursereco'
-                ],
+                'plugins' => $defaultPlugins,
                 'is_active' => 1,
                 'is_trial' => 0,
                 'trial_days' => null
@@ -531,7 +733,7 @@ class MultitenancyAdm extends Model
                     '" . sanitizeData($package['support_level']) . "',
                     '" . sanitizeData($package['call_to_action']) . "',
                     '" . sanitizeData(json_encode($package['features'])) . "',
-                    '" . sanitizeData(json_encode($package['plugins'])) . "',
+                    '" . sanitizeData(json_encode($this->normalizePackagePlugins($package['plugins']))) . "',
                     '" . (int)$package['is_active'] . "',
                     '" . (int)$package['is_trial'] . "',
                     $trial_days,
@@ -564,7 +766,7 @@ class MultitenancyAdm extends Model
 
         $tenantId = (int)$data['tenant_id'];
         $packageId = (int)$data['package_id'];
-        $billingCycle = $data['billing_cycle'];
+        $billingCycle = $this->validateBillingCycle($data['billing_cycle']);
         $price = (float)$data['price_per_cycle'];
         $startDate = $data['start_date'];
         $endDate = !empty($data['end_date']) ? "'" . $data['end_date'] . "'" : 'NULL';
@@ -637,10 +839,7 @@ class MultitenancyAdm extends Model
             throw new \InvalidArgumentException("Invalid tenant ID or subscription ID");
         }
 
-        $validCycles = ['monthly', 'annual'];
-        if (!in_array($billingCycle, $validCycles)) {
-            throw new \InvalidArgumentException("Invalid billing cycle. Must be 'monthly' or 'annual'");
-        }
+        $billingCycle = $this->validateBillingCycle($billingCycle);
 
         $subscription = $this->getPackageById($packageId);
         if (!$subscription) {
@@ -654,7 +853,7 @@ class MultitenancyAdm extends Model
 
         $annualDiscount = $subscription['annual_discount'] ?? 0;
 
-        $price = ($billingCycle === 'annual')
+        $price = ($billingCycle === 'yearly')
             ? $subscription['monthly_price'] * 12 * (1 - ($annualDiscount / 100))
             : $subscription['monthly_price'];
 
@@ -687,6 +886,7 @@ class MultitenancyAdm extends Model
 
     public function calculateRenewalDate($startDate, $billingCycle)
     {
+        $billingCycle = $this->validateBillingCycle($billingCycle);
         $date = new \DateTime($startDate);
         $interval = ($billingCycle === 'annual') ? 'P1Y' : 'P1M';
         $date->add(new \DateInterval($interval));
@@ -709,12 +909,13 @@ class MultitenancyAdm extends Model
     private function logSubscriptionActivation($tenantId, $packageId, $billingCycle)
     {
         $currentDate = date('Y-m-d H:i:s');
+        $storageBillingCycle = $this->validateBillingCycle($billingCycle);
 
         $query = "INSERT INTO core_subscription_activation_logs
               (tenant_id, subscription_id, billing_cycle, activation_date)
               VALUES
               (" . (int)$tenantId . ", " . (int)$packageId . ",
-               '" . $billingCycle . "', '$currentDate')";
+               '" . $storageBillingCycle . "', '$currentDate')";
         sql_query($query);
     }
 
@@ -765,8 +966,7 @@ class MultitenancyAdm extends Model
         $subscriptions = [];
         while ($row = sql_fetch_assoc($result)) {
             $row['package_features'] = json_decode($row['package_features'], true);
-            $row['package_plugins'] = json_decode($row['package_plugins'], true);
-
+            $row['package_plugins'] = $this->normalizePackagePlugins(json_decode($row['package_plugins'], true));
             if ($row['is_trial']) {
                 $now = time();
                 $trialEnd = strtotime($row['trial_ends_at']);
@@ -921,13 +1121,35 @@ class MultitenancyAdm extends Model
     {
         $tenants = [];
 
+        $currentDate = date('Y-m-d H:i:s');
         $query = "SELECT d.orgId, d.title, d.domain, d.orgCode, d.created_at,
-                 COUNT(u.idst) as user_count,
-                 MAX(u.lastenter) as last_activity
-                 FROM core_domain_configs d
-                 LEFT JOIN core_user u ON u.tenant_id = d.orgId
-                 GROUP BY d.orgId, d.title, d.domain, d.orgCode, d.created_at
-                 ORDER BY d.created_at DESC";
+                  COUNT(u.idst) as user_count,
+                  MAX(u.lastenter) as last_activity,
+                  p.name as package_name,
+                  CASE WHEN EXISTS (
+                      SELECT 1 FROM core_setting cs
+                      WHERE cs.tenant_id = d.orgId
+                        AND cs.param_name = 'tenant_unmanaged'
+                        AND LOWER(COALESCE(cs.param_value, '')) IN ('1', 'true', 'yes')
+                  ) THEN 1 ELSE 0 END as is_unmanaged
+                  FROM core_domain_configs d
+                  LEFT JOIN core_user u ON u.tenant_id = d.orgId
+                  LEFT JOIN (
+                      SELECT s1.tenant_id, s1.package_id
+                      FROM core_tenant_subscriptions s1
+                      INNER JOIN (
+                          SELECT tenant_id, MAX(start_date) AS max_start_date
+                          FROM core_tenant_subscriptions
+                          WHERE status = 'active'
+                            AND (end_date IS NULL OR end_date > '" . $currentDate . "')
+                          GROUP BY tenant_id
+                      ) latest ON latest.tenant_id = s1.tenant_id AND latest.max_start_date = s1.start_date
+                      WHERE s1.status = 'active'
+                        AND (s1.end_date IS NULL OR s1.end_date > '" . $currentDate . "')
+                  ) s ON s.tenant_id = d.orgId
+                  LEFT JOIN core_subscription_packages p ON p.id = s.package_id
+                  GROUP BY d.orgId, d.title, d.domain, d.orgCode, d.created_at, p.name
+                  ORDER BY d.created_at DESC";
 
         $res = sql_query($query);
 

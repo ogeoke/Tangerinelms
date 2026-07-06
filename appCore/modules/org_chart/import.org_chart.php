@@ -38,6 +38,7 @@ class ImportUser extends FormaImport_Destination
     public $cols_descriptor = null;
     public $dbconn = null;
     public $tree = 0;
+    public $tenant_id = null;
     public $charset = '';
 
     public $idst_imported = [];
@@ -76,6 +77,7 @@ class ImportUser extends FormaImport_Destination
     {
         $this->dbconn = $params['dbconn'];
         $this->tree = (int) $params['tree'];
+        $this->tenant_id = $params['tenant_id'];
         if (isset($params['pwd_force_change_policy'])) {
             switch (strtolower($params['pwd_force_change_policy'])) {
                 case 'true':
@@ -244,6 +246,9 @@ class ImportUser extends FormaImport_Destination
         }
 
         $userid = strtolower(sanitizeData($this->_convert_char($row['userid'])));
+        if (isCloudInstance() && !empty($this->tenant_id)) {
+            $userid = TenantContext::formatUserId($userid, $this->tenant_id);
+        }
         $firstname = (FormaLms\lib\Get::sett('import_ucfirst', 'off') == 'on' ? ucfirst(strtolower(sanitizeData($this->_convert_char($row['firstname'])))) : sanitizeData($this->_convert_char($row['firstname'])));
         $lastname = (FormaLms\lib\Get::sett('import_ucfirst', 'off') == 'on' ? ucfirst(strtolower(sanitizeData($this->_convert_char($row['lastname'])))) : sanitizeData($this->_convert_char($row['lastname'])));
         $pass = sanitizeData($this->_convert_char($row['pass']));
@@ -256,6 +261,9 @@ class ImportUser extends FormaImport_Destination
 
         if (isset($tocompare['userid'])) {
             $tocompare['userid'] = '/' . trim(strtolower(sanitizeData($this->_convert_char($tocompare['userid']))));
+            if (isCloudInstance() && !empty($this->tenant_id)) {
+                $tocompare['userid'] = TenantContext::formatUserId(ltrim($tocompare['userid'], '/'), $this->tenant_id);
+            }
         }
         if (isset($tocompare['firstname'])) {
             $tocompare['firstname'] = ucfirst(strtolower(sanitizeData($this->_convert_char($tocompare['firstname']))));
@@ -369,7 +377,8 @@ class ImportUser extends FormaImport_Destination
                         false,
                         false,
                         false,
-                        false
+                        false,
+                        $this->tenant_id
                     );
 
                     if ($idst === false) {
@@ -425,7 +434,8 @@ class ImportUser extends FormaImport_Destination
                         false,
                         false,
                         false,
-                        false
+                        false,
+                        $this->tenant_id
                     );
 
                     if ($idst === false) {
@@ -459,7 +469,8 @@ class ImportUser extends FormaImport_Destination
                     false,
                     false,
                     false,
-                    false
+                    false,
+                    $this->tenant_id
                 );
 
                 if ($idst === false) {
@@ -485,7 +496,8 @@ class ImportUser extends FormaImport_Destination
                         false,
                         false,
                         false,
-                        false
+                        false,
+                        $this->tenant_id
                     );
 
                     if ($idst === false) {
@@ -522,7 +534,8 @@ class ImportUser extends FormaImport_Destination
                         false,
                         false,
                         false,
-                        false
+                        false,
+                        $this->tenant_id
                     );
 
                     if ($idst === false) {

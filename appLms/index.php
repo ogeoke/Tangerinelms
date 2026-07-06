@@ -39,6 +39,23 @@ Boot::init(CHECK_SYSTEM_STATUS);
 // connect to the database
 $db = \FormaLms\db\DbConn::getInstance();
 
+// Log incoming request (structured) - best-effort, do not break app on failure
+try {
+    require_once _base_ . '/lib/logging/ApplicationLogger.php';
+    $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId() ?? null;
+    ApplicationLogger::logRequest([
+        'method' => $_SERVER['REQUEST_METHOD'] ?? 'GET',
+        'uri' => $_SERVER['REQUEST_URI'] ?? '',
+        'query' => $_GET ?? [],
+        'ip' => $_SERVER['REMOTE_ADDR'] ?? '',
+        'user_id' => $userId,
+        'content_type' => $_SERVER['CONTENT_TYPE'] ?? '',
+        'content_length' => $_SERVER['CONTENT_LENGTH'] ?? 0,
+    ]);
+} catch (\Throwable $_) {
+    // ignore logging failures
+}
+
 // some specific lib to load
 require_once _lms_ . "/lib/lib.istance.php";
 require_once _lms_ . "/lib/lib.permission.php";

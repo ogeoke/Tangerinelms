@@ -88,8 +88,10 @@ class CodeManager
 
     public function getCodeGroupsList($ini = '0')
     {
+        $tenant_query = getTenantQuery($this->_getCodeGroupsTable());
         $query = 'SELECT idCodeGroup, title, description'
                     . ' FROM ' . $this->_getCodeGroupsTable()
+                    . ' WHERE 1 ' . $tenant_query
                     . ' LIMIT ' . $ini . ', 20';
 
         $result = sql_query($query);
@@ -113,8 +115,11 @@ class CodeManager
         $query = 'INSERT INTO ' . $this->_getCodeGroupsTable()
                     . ' (title, description)'
                     . " VALUES ('" . $title . "', '" . $description . "')";
-
-        return sql_query($query);
+        $res = sql_query($query);
+        if($res){
+            updateTenantIdAfterInsert($this->_getCodeGroupsTable(), null, 'idCodeGroup');
+        }
+        return $res;
     }
 
     public function getCodeGroupInfo($id_code_group)

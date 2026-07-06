@@ -201,12 +201,19 @@
                                 <div class="row">
                                 <?php
                                 $plugins = isset($package['plugins']) ? (array)$package['plugins'] : [];
-                                foreach ($model::PLUGINS as $key => $label):?>
+                                $requiredPlugins = method_exists($model, 'getRequiredPackagePlugins') ? $model->getRequiredPackagePlugins() : [];
+                                $availablePlugins = $availablePlugins ?? $model->getAvailablePlugins($plugins);
+                                foreach ($availablePlugins as $key => $label):?>
+                                        <?php $isRequiredPlugin = in_array($key, $requiredPlugins, true); ?>
                                         <div class="col-md-6 mb-3">
                                             <div class="form-check d-flex align-items-center">
+                                            <?php if ($isRequiredPlugin): ?>
+                                                <input type="hidden" name="plugins[]" value="<?= $key ?>">
+                                            <?php endif; ?>
                                             <input type="checkbox" class="check filled-in" id="plugin_<?= $key ?>"
                                                    name="plugins[]" value="<?= $key ?>"
-                                                <?php echo in_array($key, $plugins) ? 'checked' : ''; ?>>
+                                                <?php echo (in_array($key, $plugins) || $isRequiredPlugin) ? 'checked' : ''; ?>
+                                                <?php echo $isRequiredPlugin ? 'disabled' : ''; ?>>
                                                 <label class="form-check-label ms-2 mb-0" for="plugin_<?= $key ?>"><?= $label ?> </label>
                                             </div>
                                         </div>

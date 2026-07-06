@@ -289,7 +289,6 @@ class PluginmanagerAdm extends Model
                 $tmpDependencies = [];
                 $manifest = self::readPluginManifest($file);
                 //accept only plugins where manifest name is the folder name
-
                 if ($manifest && $manifest['name'] == $file) {
                     $info = $this->getPluginFromDB($file, 'name');
                     //if plugin is installed

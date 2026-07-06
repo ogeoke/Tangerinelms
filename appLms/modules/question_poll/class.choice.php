@@ -54,7 +54,7 @@ class Choice_QuestionPoll extends QuestionPoll
     {
         $lang = FormaLanguage::createInstance('poll');
 
-        $GLOBALS['page']->add('<tr class="line_answer">'
+        $template = '<tr class="line_answer">'
             . '<td class="image">'
             //answer
             . '<label class="access-only" for="answer_' . $i . '">' . $lang->def('_ANSWER') . '</label>'
@@ -62,7 +62,13 @@ class Choice_QuestionPoll extends QuestionPoll
             . (isset($_POST['answer'][$i]) ? stripslashes($_POST['answer'][$i]) : $lang->def('_QUEST_ANSWER'))
             . '</textarea>'
             . '</td>'
-            . '</tr>' . "\n", 'content');
+            . '</tr>' . "\n";
+
+        $GLOBALS['page']->add($template, 'content');
+        if ($i === 0) {
+            $jsTemplate = '<template id="answerTemplate">' . $template . '</template>';
+            $GLOBALS['page']->add($jsTemplate, 'content');
+        }
     }
 
     /**
@@ -90,6 +96,19 @@ class Choice_QuestionPoll extends QuestionPoll
             . '</textarea>'
             . '</td>'
             . '</tr>' . "\n", 'content');
+
+        if ($i === 0) {
+            $jsTemplate = '<template id="answerTemplate">'
+                . '<tr class="line_answer">'
+                . '<td class="image">'
+                . '<label class="access-only" for="answer_' . $i . '">' . $lang->def('_ANSWER') . '</label>'
+                . '<textarea class="poll_area_answer" id="answer_' . $i . '" name="answer[' . $i . ']" cols="50" rows="3">'
+                . '</textarea>'
+                . '</td>'
+                . '</tr>' . "\n"
+                . '</template>';
+            $GLOBALS['page']->add($jsTemplate, 'content');
+        }
     }
 
     /**
@@ -199,9 +218,9 @@ class Choice_QuestionPoll extends QuestionPoll
             $this->_lineAnswer($i);
         }
         $GLOBALS['page']->add('</table>'
-            . Form::getButton('more_answer', 'more_answer', $lang->def('_POLL_ADD_ONE_ANSWER'), 'button_nowh'), 'content');
+            . Form::getButton('addAnswer', 'addAnswer', $lang->def('_POLL_ADD_ONE_ANSWER'), 'forma-button me-2', '', true, false), 'content');
         if ($num_answer > 1) {
-            $GLOBALS['page']->add(Form::getButton('less_answer', 'less_answer', $lang->def('_POLL_SUB_ONE_ANSWER'), 'button_nowh'), 'content');
+            $GLOBALS['page']->add(Form::getButton('removeAnswer', 'removeAnswer', $lang->def('_POLL_SUB_ONE_ANSWER'), 'forma-button forma-button-v1 me-2', '', true, false), 'content');
         }
         $GLOBALS['page']->add(
             Form::closeElementSpace()
@@ -370,9 +389,9 @@ class Choice_QuestionPoll extends QuestionPoll
         }
         $GLOBALS['page']->add(
             '</table>'
-            . Form::getButton('more_answer', 'more_answer', $lang->def('_POLL_ADD_ONE_ANSWER'), 'button_nowh'), 'content');
+            . Form::getButton('addAnswer', 'addAnswer', $lang->def('_POLL_ADD_ONE_ANSWER'), 'forma-button me-2', '', true, false), 'content');
         if ($num_answer > 1) {
-            $GLOBALS['page']->add(Form::getButton('less_answer', 'less_answer', $lang->def('_POLL_SUB_ONE_ANSWER'), 'button_nowh'), 'content');
+            $GLOBALS['page']->add(Form::getButton('removeAnswer', 'removeAnswer', $lang->def('_POLL_SUB_ONE_ANSWER'), 'forma-button forma-button-v1 me-2', '', true, false), 'content');
         }
         $GLOBALS['page']->add(
             Form::closeElementSpace()
@@ -677,6 +696,7 @@ class Choice_QuestionPoll extends QuestionPoll
 		SELECT id_quest, title_quest
 		FROM ' . $GLOBALS['prefix_lms'] . "_pollquest
 		WHERE id_quest = '" . $this->id . "'"));
+        $title_quest = html_entity_decode(strip_tags($title_quest), ENT_QUOTES, 'UTF-8');
 
         $query_answer = '
 		SELECT id_answer, answer
@@ -706,22 +726,20 @@ class Choice_QuestionPoll extends QuestionPoll
             $num_answer[$id_a] = $num;
             $not_answer -= $num;
         }
-        $content = '"' . $num_quest . '";"' . str_replace('"', '""', $title_quest) . '";"' . $lang->def('_QUEST_CHOICE') . '"' . "\r\n";
+        $content = $this->csvRow([$num_quest, $title_quest, $lang->def('_QUEST_CHOICE')]);
 
         while (list($id_answer, $answer) = sql_fetch_row($re_answer)) {
+            $answer = html_entity_decode(strip_tags($answer), ENT_QUOTES, 'UTF-8');
+
             if (isset($num_answer[$id_answer]) && $max != 0) {
-                $content .= ';"' . str_replace('"', '""', $answer) . '";' . $num_answer[$id_answer] . "\r\n"; //.',"'.round(($num_answer[$id_answer] / $max) * 100, 2).'%"'
+                $content .= $this->csvRow(['', $answer, $num_answer[$id_answer]]); //.',"'.round(($num_answer[$id_answer] / $max) * 100, 2).'%'"
             } else {
-                $content .= ';"' . str_replace('"', '""', $answer) . '";0' . "\r\n";
+                $content .= $this->csvRow(['', $answer, 0]);
             }
         }
 
         if (FormaLms\lib\Get::sett('no_answer_in_test') == 'on') {
-            $content .= ';"' . $lang->def('_NO_ANSWER') . '";' . ($not_answer != 0 ? $not_answer : '') . ''
-                /*.( $max != 0
-                    ? '"'.round(($not_answer / $max) * 100, 2).'%"'
-                    : '' )*/
-                . "\r\n";
+            $content .= $this->csvRow(['', $lang->def('_NO_ANSWER'), $not_answer != 0 ? $not_answer : '']);
         }
 
         return $content;

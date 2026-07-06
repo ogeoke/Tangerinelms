@@ -4,6 +4,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 define('SMS_GROUP', 11);
 define('TWIG_GROUP', 13);
+define('MANUAL_UTILS_GROUP', 14);
 
 class SettingAdm extends Model
 {
@@ -24,6 +25,7 @@ class SettingAdm extends Model
         11 => 'Sms',
         12 => 'Social',
         13 => 'Twig',
+        14 => 'Utilities',
     ];
 
     public const EXCLUDE_PACKS_FOR_TENANTS = [
@@ -38,7 +40,8 @@ class SettingAdm extends Model
         'Google' => [],
         'Sms' => [],
         'Social' => [],
-        'Twig' => []
+        'Twig' => [],
+        'Manual_Utils' => []
     ];
 
     public function __construct()
@@ -77,12 +80,22 @@ class SettingAdm extends Model
         $eventNames = Events::trigger('core.config.get_group_units', ['names' => $names]);
         $names = $eventNames['names'];
 
+        if (!isset($names[MANUAL_UTILS_GROUP])) {
+            $names[MANUAL_UTILS_GROUP] = 'Utilities';
+        }
+
         $group = [];
         foreach ($re_regroup as $row) {
             if (array_key_exists($row['regroup'], $names)) {
                 $group[$row['regroup']] = $names[$row['regroup']];
             }
         }
+
+        if (array_key_exists(MANUAL_UTILS_GROUP, $names)) {
+            $group[MANUAL_UTILS_GROUP] = $names[MANUAL_UTILS_GROUP];
+            ksort($group, SORT_NUMERIC);
+        }
+
 
         //$group['suite_man'] = 'suite_man';
 
@@ -913,6 +926,10 @@ class SettingAdm extends Model
     {
         if ($regroup == 'suiteman') {
             return $this->_saveSuiteManager();
+        }
+
+        if ((int) $regroup === MANUAL_UTILS_GROUP) {
+            return true;
         }
 
         $tenantConditions = getTenantSettingsQuery('core_setting');

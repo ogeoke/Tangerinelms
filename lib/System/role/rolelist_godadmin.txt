@@ -32,6 +32,7 @@
 /framework/admin/lang/view
 /framework/admin/newsletter/view
 /framework/admin/setting/view
+/framework/admin/scheduler/view
 /framework/admin/usermanagement/add
 /framework/admin/usermanagement/approve_waiting_user
 /framework/admin/usermanagement/associate_user

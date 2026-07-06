@@ -166,19 +166,28 @@ function sendFileFromFS($path, $filename, $ext, $sendname)
 
 function sendStrAsFile($string, $filename, $charset = false)
 {
-    // UTF-8
-    $bom = "\xEF\xBB\xBF";
-    $meta = '<meta http-equiv="content-type" content="application/xhtml+xml; charset=UTF-8" />';
+    $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+    $contentType = 'application/octet-stream';
 
-    switch (pathinfo($filename, PATHINFO_EXTENSION)) {
-            case 'csv':
+    switch ($extension) {
+        case 'csv':
+            $bom = "\xEF\xBB\xBF";
+            $string = preg_replace("/\r\n|\r|\n/", "\r\n", $string);
+
+            if (strncmp($string, $bom, 3) !== 0) {
                 $string = $bom . $string;
-                break;
-            case 'xls':
-                $string = $meta . $string;
-                break;
-            default: break;
-        }
+            }
+
+            $contentType = 'text/csv';
+            break;
+        case 'xls':
+            $meta = '<meta http-equiv="content-type" content="application/xhtml+xml; charset=UTF-8" />';
+            $string = $meta . $string;
+            $contentType = 'application/vnd.ms-excel';
+            break;
+        default:
+            break;
+    }
 
     //empty and close buffer
     Events::trigger('core.logger.activitylog', [
@@ -198,7 +207,7 @@ function sendStrAsFile($string, $filename, $charset = false)
     //send file length info
     header('Content-Length:' . strlen($string));
     //content type forcing dowlad
-    header('Content-type: application/download' . ($charset ? "; charset=$charset" : '; charset=utf-8') . "\n");
+    header('Content-type: ' . $contentType . ($charset ? "; charset=$charset" : '; charset=utf-8'));
     //cache control
     header('Cache-control: private');
     //sending creation time
@@ -207,7 +216,6 @@ function sendStrAsFile($string, $filename, $charset = false)
     if (FormaLms\lib\Get::scheme() === 'https') {
         header('Pragma: private');
     }
-    header('Content-Encoding: UTF-8');
     header('Content-Disposition: attachment; filename="' . $filename . '"');
 
     echo $string;

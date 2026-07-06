@@ -4,10 +4,10 @@
 
 <div class="std_block">
     <div class="tabs-wrapper">
-        <ul class="nav nav-tabs">
+        <ul class="nav nav-pills">
             {% for tab in tabs %}
                 <li role="presentation" class="tab-link {{ tab.active ? 'active' : '' }}" data-type="{{ tab.type }}" data-controller="{{ tab.controller }}" data-scorm_player_enabled="{{ tab.scormPlayerEnabled|raw }}">
-                    <a href="#{{ tab.type }}">{{ tab.title }}</a>
+                    <a href="#{{ tab.type }}" class="nav-link">{{ tab.title }}</a>
                 </li>
             {% endfor %}
         </ul>

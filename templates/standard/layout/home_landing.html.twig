@@ -8,6 +8,7 @@
 		{{ Layout_getTitle() }}
 	</title>
 	{{ Layout_getZone('meta') }}
+	<meta name="robots" content="{{ robots_meta|default('noindex,follow') }}">
 	<link rel="shortcut icon" href="{{ Layout_getAppLogo('favicon') }}" />
 	<!-- reset and font stylesheet -->
 	{{ Layout_getResetter() }}

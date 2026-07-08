@@ -1390,6 +1390,17 @@ function logError($parsed_query, $exception = null)
     $log_file = _base_ . "/sql-error.log";
 
     file_put_contents($log_file, $error_message, FILE_APPEND);
+    // Also write structured error log (best-effort)
+    try {
+        require_once _base_ . '/lib/logging/ApplicationLogger.php';
+        ApplicationLogger::logError(trim($parsed_query), [
+            'file' => $file,
+            'line' => $line,
+            'exception' => $exception,
+        ]);
+    } catch (\Throwable $_) {
+        // ignore
+    }
 }
 
 function filterAssociativeRecords($resultSet)
@@ -2348,15 +2359,15 @@ class Tangerine2FA
         ];
     }
 
-    public static function require2FAIfAllowed($login, $userLevelId): bool
+    public static function require2FAIfAllowed($userid, $userLevelId): bool
     {
         $twoFADisabled = filter_var(\EnvUtil::getEnv('DISABLE_2FA') ?? false, FILTER_VALIDATE_BOOLEAN);
 
         return
             !$twoFADisabled
             && (
-                (self::is2FAEnabled($login) && self::isTwoFactorAppliedTo($userLevelId))
-                || isSpecialUser($login)
+                (self::is2FAEnabled($userid) && self::isTwoFactorAppliedTo($userLevelId))
+                || isSpecialUser($userid)
             );
     }
 

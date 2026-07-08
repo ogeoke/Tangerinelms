@@ -364,11 +364,13 @@ class CoursestatsLms extends Model
     // by marco come la precedente ma adattata all'esportazione csv
     public function getCourseUserStatsList2csv($pagination, $id_course, $id_user)
     {
+        $dir = 'ASC';
+        $sort = 'o.title';
+
         if (is_array($pagination)) {
             $startIndex = (isset($pagination['startIndex']) ? $pagination['startIndex'] : 0);
             $results = (isset($pagination['results']) ? $pagination['results'] : FormaLms\lib\Get::sett('visuItem', 10));
 
-            $dir = 'ASC';
             if (isset($pagination['dir'])) {
                 switch (strtolower($pagination['dir'])) {
                     case 'yui-dt-asc':
@@ -388,7 +390,6 @@ class CoursestatsLms extends Model
                 }
             }
 
-            $sort = 'o.title';
             if (isset($pagination['sort'])) {
                 switch ($pagination['sort']) {
                     case 'LO_name':
@@ -414,6 +415,8 @@ class CoursestatsLms extends Model
         if (is_array($pagination)) {
             $query .= ' ORDER BY ' . $sort . ' ' . $dir . ' ';
             $query .= 'LIMIT ' . $startIndex . ', ' . $results;
+        } else {
+            $query .= ' ORDER BY ' . $sort . ' ' . $dir . ' ';
         }
 
         $output = [];

@@ -107,7 +107,7 @@ final class Version20250729000001 extends AbstractMigration
                     id int NOT NULL AUTO_INCREMENT PRIMARY KEY,
                     tenant_id int NOT NULL,
                     subscription_id int NOT NULL,
-                    billing_cycle enum('monthly','annual') NOT NULL,
+                    billing_cycle enum('monthly','yearly') NOT NULL,
                     activation_date datetime NOT NULL
                 )
             ");

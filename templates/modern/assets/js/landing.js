@@ -53,6 +53,12 @@ window.addEventListener('load', setActiveLink);
 
 document.addEventListener('DOMContentLoaded', () => {
     const toggleButtons = document.querySelectorAll('#billingToggle button');
+    function formatPrice(amount) {
+        return amount.toLocaleString(undefined, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
 
     toggleButtons.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -74,16 +80,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 const currencyIcon = card.dataset.currency;
 
                 if (billing === 'monthly') {
-                    priceAmountEl.textContent = `${currencyIcon}${monthlyPrice.toFixed(2)}`;
-                    annualEl.textContent = `${currencyIcon}${(monthlyPrice * 12).toFixed(2)}/yr`;
+                    priceAmountEl.textContent = `${currencyIcon}${formatPrice(monthlyPrice)}`;
+                    annualEl.textContent = `${currencyIcon}${formatPrice(monthlyPrice * 12)}/yr`;
                     priceTypeEl.textContent = '/month';
                     billingPeriod.textContent = 'Billed monthly';
                 } else {
                     const annualPrice = monthlyPrice * 12 * (1 - (annualDiscount / 100));
                     const monthlyEquivalent = annualPrice / 12;
 
-                    priceAmountEl.textContent = `${currencyIcon}${monthlyEquivalent.toFixed(2)}`;
-                    annualEl.textContent = `${currencyIcon}${annualPrice.toFixed(2)}/yr`;
+                    priceAmountEl.textContent = `${currencyIcon}${formatPrice(monthlyEquivalent)}`;
+                    annualEl.textContent = `${currencyIcon}${formatPrice(annualPrice)}/yr`;
                     priceTypeEl.textContent = '/month';
                     billingPeriod.textContent = 'Billed yearly';
                 }

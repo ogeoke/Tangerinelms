@@ -710,10 +710,15 @@ function getPageName()
   return Lang::t(strtoupper('_' . $pageRef), 'page_title');
 }
 
-function getContentHeader(string $title, array $breadcrumbs = []): string
+function getContentHeader(
+    string  $title,
+    array   $breadcrumbs = [],
+    ?string $subtitle = null,
+    array   $actions = []
+): string
 {
     $breadcrumbHtml = '';
-    if(!empty($breadcrumbs)){
+    if (!empty($breadcrumbs)) {
         $breadcrumbHtml .= '
             <div class="d-inline-block align-items-center">
                     <nav>
@@ -724,7 +729,7 @@ function getContentHeader(string $title, array $breadcrumbs = []): string
 
         foreach ($breadcrumbs as $index => $crumb) {
             $label = htmlspecialchars($crumb['label']);
-            $url   = $crumb['url'] ?? null;
+            $url = $crumb['url'] ?? null;
 
             $isLast = ($index === array_key_last($breadcrumbs));
 
@@ -742,18 +747,54 @@ function getContentHeader(string $title, array $breadcrumbs = []): string
             ";
             }
         }
-        $breadcrumbHtml .='</ol></nav></div>';
+        $breadcrumbHtml .= '</ol></nav></div>';
     }
 
+    $subtitleHtml = '';
 
+    if (!empty($subtitle)) {
+        $subtitle = htmlspecialchars($subtitle);
+
+        $subtitleHtml = "
+            <p class=\"text-muted mb-0\">{$subtitle}</p>
+        ";
+    }
+
+    $actionsHtml = '';
+
+    if (!empty($actions)) {
+
+        $actionsHtml .= '<div class="d-flex align-items-center gap-2">';
+
+        foreach ($actions as $action) {
+
+            $label = htmlspecialchars($action['label']);
+            $url = $action['url'] ?? '#';
+            $class = $action['class'] ?? 'btn btn-primary';
+            $icon = $action['icon'] ?? '';
+
+            $actionsHtml .= "
+                <a href=\"{$url}\" class=\"{$class}\">
+                    {$icon} {$label}
+                </a>
+            ";
+        }
+
+        $actionsHtml .= '</div>';
+    }
 
     return <<<HTML
     <div class="content-header">
-        <div class="d-flex align-items-center">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+
             <div class="me-auto">
                 <h3 class="page-title">{$title}</h3>
+                {$subtitleHtml}
                 {$breadcrumbHtml}
             </div>
+
+            {$actionsHtml}
+
         </div>
     </div>
     HTML;

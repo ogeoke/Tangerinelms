@@ -151,15 +151,52 @@ if (!function_exists('getTenantIdColumnQuery')) {
             'learning_webpages',
             'learning_test',
         ];
+
+        $dbDriver = getDatabaseDriver();
+        $dbName = \FormaLms\lib\Get::cfg('db_name');
+
+        // Single query to get all tables that already have tenant_id
+        switch ($dbDriver) {
+            case 'mssql':
+                $query = "
+                    SELECT TABLE_NAME
+                    FROM INFORMATION_SCHEMA.COLUMNS
+                    WHERE TABLE_CATALOG = '{$dbName}'
+                    AND COLUMN_NAME = 'tenant_id'
+                ";
+                break;
+
+            case 'mysqli':
+            default:
+                $query = "
+                    SELECT TABLE_NAME
+                    FROM INFORMATION_SCHEMA.COLUMNS
+                    WHERE TABLE_SCHEMA = '{$dbName}'
+                    AND COLUMN_NAME = 'tenant_id'
+                ";
+                break;
+        }
+
+        $existingTables = [];
+
+        $res = sql_query($query);
+        while ($row = sql_fetch_assoc($res)) {
+            $existingTables[$row['TABLE_NAME']] = true;
+        }
+
         $output = [];
         foreach ($dbTables as $table) {
-            $dbDriver = getDatabaseDriver();
-            if ($dbDriver == 'mssql') {
-                $sql = "ALTER TABLE [$table] ADD tenant_id INT NULL";
-            } else if ($dbDriver == 'mysqli') {
-                $sql = "ALTER TABLE $table ADD COLUMN tenant_id INT UNSIGNED NULL";
+
+            // Skip tables that already have tenant_id
+            if (isset($existingTables[$table])) {
+                continue;
             }
-            $output[] = $sql;
+
+            if ($dbDriver === 'mssql') {
+                $output[] = "ALTER TABLE [$table] ADD tenant_id INT NULL";
+            } else {
+                $output[] = "ALTER TABLE `$table` ADD COLUMN tenant_id INT UNSIGNED NULL";
+            }
         }
 
         return $output;
@@ -305,91 +342,111 @@ if (!function_exists('isSubdomainVerified')) {
 
         $tenantId = $domainData['tenant_id'];
         $authentic_request = \Util::getSignature();
+        $redirectUrlJson = json_encode($redirectUrl);
+        $authenticRequestJson = json_encode($authentic_request);
 
         $GLOBALS['page']->add(
             "<script>
-document.addEventListener('DOMContentLoaded', function () {
-    Swal.fire({
-        icon: 'warning',
-        title: 'Domain Not Verified',
-        html: `
-            <div class='text-left'>
-                <p>This tenant domain is not yet verified.</p>
-                <p>Please verify your email or contact your administrator.</p>
-            </div>
-        `,
-        showCancelButton: true,
-        confirmButtonText: 'Back Home',
-        cancelButtonText: 'Resend Verification',
-        customClass: {
-            confirmButton: 'forma-button forma-button-v1',
-            cancelButton: 'forma-button ms-3'
-        },
-        buttonsStyling: false,
-        allowOutsideClick: false,
-        showLoaderOnConfirm: true,
-        preConfirm: (login) => {
-            return new Promise((resolve) => {
-                resolve();
-            });
-        }
-    }).then((result) => {
-        if (result.isConfirmed) {
-            window.location.href = '" . $redirectUrl . "';
-        } else if (result.dismiss === Swal.DismissReason.cancel) {
-            Swal.fire({
-                title: 'Sending Verification Email',
-                html: 'Please wait...',
-                allowOutsideClick: false,
-                didOpen: () => {
-                    Swal.showLoading();
-                    const formData = new FormData();
-                    formData.append('orgId', " . $tenantId . ");
-                    formData.append('is_ajax', 1);
-                    formData.append('authentic_request', '" . $authentic_request . "');
-                    
-                    fetch('index.php?r=adm/homepage/resend_verification', {
-                        method: 'POST',
-                        body: formData
-                    })
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.success) {
-                            Swal.fire({
-                                icon: 'success',
-                                title: 'Email Sent!',
-                                text: 'Verification email has been resent successfully.',
-                                confirmButtonText: 'OK',
-                                customClass: {confirmButton: 'forma-button'},
-                                buttonsStyling: false
-                            });
-                        } else {
-                            Swal.fire({
-                                icon: 'error',
-                                title: 'Error',
-                                text: data.message || 'Failed to resend verification email',
-                                confirmButtonText: 'OK',
-                                customClass: {confirmButton: 'forma-button'},
-                                buttonsStyling: false
-                            });
-                        }
-                    })
-                    .catch(error => {
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Error',
-                            text: 'An error occurred while sending the verification email',
-                            confirmButtonText: 'OK',
-                            customClass: {confirmButton: 'forma-button'},
-                            buttonsStyling: false
+                document.addEventListener('DOMContentLoaded', function () {
+                    setTimeout(function () {
+                        var redirectUrl = " . $redirectUrlJson . ";
+                        var tenantId = " . $tenantId . ";
+                        var authenticRequest = " . $authenticRequestJson . ";
+
+                        var overlay = document.createElement('div');
+                        overlay.id = 'tenant-domain-verification-overlay';
+                        overlay.innerHTML = `
+                            <div class='tenant-modal' role='dialog' aria-modal='true' aria-labelledby='tenant-modal-title'>
+                                <button type='button' id='tenant-close' class='tenant-close' aria-label='Back Home' title='Back Home'>&times;</button>
+                                <h2 id='tenant-modal-title'>Domain Not Verified</h2>
+                                <p>This tenant domain is not yet verified.</p>
+                                <p>Please verify your email or contact your administrator.</p>
+                                <div class='tenant-status' id='tenant-verification-status'></div>
+                                <div class='tenant-actions'>
+                                    <button type='button' id='tenant-back-home' class='forma-button forma-button-v1'>Back Home</button>
+                                    <button type='button' id='tenant-resend' class='forma-button ms-3'>Resend Verification</button>
+                                    <button type='button' id='tenant-ok' class='forma-button' style='display:none;'>OK</button>
+                                </div>
+                            </div>
+                        `;
+
+                        document.body.appendChild(overlay);
+
+                        var previousOverflow = document.body.style.overflow;
+                        document.body.style.overflow = 'hidden';
+
+                        var backButton = document.getElementById('tenant-back-home');
+                        var closeButton = document.getElementById('tenant-close');
+                        var resendButton = document.getElementById('tenant-resend');
+                        var okButton = document.getElementById('tenant-ok');
+                        var statusNode = document.getElementById('tenant-verification-status');
+
+                        var setBusy = function (busy) {
+                            backButton.disabled = busy;
+                            resendButton.disabled = busy;
+                        };
+
+                        var showResult = function (message, isError) {
+                            statusNode.textContent = message;
+                            statusNode.style.color = isError ? '#d32f2f' : '#2e7d32';
+                            backButton.style.display = 'none';
+                            resendButton.style.display = 'none';
+                            okButton.style.display = 'inline-block';
+                            okButton.textContent = 'Back Home';
+                                okButton.onclick = function () {
+                                    window.location.href = redirectUrl;
+                                };
+                            okButton.focus();
+                        };
+
+                        var closeOverlay = function () {
+                            document.body.style.overflow = previousOverflow;
+                            overlay.remove();
+                        };
+
+                        backButton.addEventListener('click', function () {
+                            window.location.href = redirectUrl;
                         });
-                    });
-                }
-            });
-        }
-    });
-});
-</script>",
+
+                        closeButton.addEventListener('click', function () {
+                            window.location.href = redirectUrl;
+                        });
+
+                        resendButton.addEventListener('click', function () {
+                            setBusy(true);
+                            statusNode.textContent = 'Sending verification email...';
+                            statusNode.style.color = '#333';
+
+                            var formData = new FormData();
+                            formData.append('orgId', tenantId);
+                            formData.append('is_ajax', 1);
+                            formData.append('authentic_request', authenticRequest);
+
+                            fetch('index.php?r=adm/homepage/resend_verification', {
+                                method: 'POST',
+                                body: formData
+                            })
+                            .then(function (response) { return response.json(); })
+                            .then(function (data) {
+                                if (data && data.success) {
+                                    showResult('Verification email has been resent successfully.', false);
+                                } else {
+                                    var errorMessage = (data && data.message) ? data.message : 'Failed to resend verification email';
+                                    showResult(errorMessage, true);
+                                }
+                            })
+                            .catch(function () {
+                                showResult('An error occurred while sending the verification email', true);
+                            })
+                            .finally(function () {
+                                setBusy(false);
+                            });
+                        });
+
+                        // okButton handler is assigned dynamically in showResult()
+                    }, 600);
+                });
+            </script>",
             "content"
         );
     }
@@ -519,6 +576,148 @@ if (!function_exists('getCurrentTenantData')) {
     }
 }
 
+if (!function_exists('getTenantDisabledPlugins')) {
+    function getTenantDisabledPlugins(?int $tenantId = null): array
+    {
+        static $cache = [];
+
+        if (!isCloudInstance()) {
+            return [];
+        }
+
+        $appInstance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
+        $instancesWithoutTenantDisabledPlugins = ['humanmanager'];
+
+        if (in_array($appInstance, $instancesWithoutTenantDisabledPlugins, true)) {
+            return [];
+        }
+
+        $tenantId = $tenantId ?? getCurrentTenantId();
+        $tenantId = (int)$tenantId;
+
+        if ($tenantId <= 0) {
+            return [];
+        }
+
+        if (array_key_exists($tenantId, $cache)) {
+            return $cache[$tenantId];
+        }
+
+        $disabledPlugins = [];
+        $query = "SELECT param_value FROM core_setting WHERE tenant_id = " . $tenantId . " AND param_name = 'tenant_disabled_plugins' LIMIT 1";
+        $res = sql_query($query);
+
+        if ($res && sql_num_rows($res) > 0) {
+            $row = sql_fetch_assoc($res);
+            $value = (string)($row['param_value'] ?? '');
+
+            if ($value !== '') {
+                $decoded = json_decode($value, true);
+                if (is_array($decoded)) {
+                    $disabledPlugins = array_values(array_unique(array_filter(array_map('strval', $decoded), static function ($plugin) {
+                        return trim($plugin) !== '';
+                    })));
+                } else {
+                    $legacy = array_map('trim', explode(',', $value));
+                    $disabledPlugins = array_values(array_unique(array_filter($legacy, static function ($plugin) {
+                        return $plugin !== '';
+                    })));
+                }
+            }
+        }
+
+        $cache[$tenantId] = $disabledPlugins;
+
+        return $disabledPlugins;
+    }
+}
+
+if (!function_exists('getTenantExtraPlugins')) {
+    function getTenantExtraPlugins(?int $tenantId = null): array
+    {
+        static $cache = [];
+
+        if (!isCloudInstance()) {
+            return [];
+        }
+
+        $tenantId = $tenantId ?? getCurrentTenantId();
+        $tenantId = (int)$tenantId;
+
+        if ($tenantId <= 0) {
+            return [];
+        }
+
+        if (array_key_exists($tenantId, $cache)) {
+            return $cache[$tenantId];
+        }
+
+        $extraPlugins = [];
+        $query = "SELECT param_value FROM core_setting WHERE tenant_id = " . $tenantId . " AND param_name = 'tenant_extra_plugins' LIMIT 1";
+        $res = sql_query($query);
+
+        if ($res && sql_num_rows($res) > 0) {
+            $row = sql_fetch_assoc($res);
+            $value = (string)($row['param_value'] ?? '');
+
+            if ($value !== '') {
+                $decoded = json_decode($value, true);
+                if (is_array($decoded)) {
+                    $extraPlugins = array_values(array_unique(array_filter(array_map('strval', $decoded), static function ($plugin) {
+                        return trim($plugin) !== '';
+                    })));
+                } else {
+                    $legacy = array_map('trim', explode(',', $value));
+                    $extraPlugins = array_values(array_unique(array_filter($legacy, static function ($plugin) {
+                        return $plugin !== '';
+                    })));
+                }
+            }
+        }
+
+        $cache[$tenantId] = $extraPlugins;
+
+        return $extraPlugins;
+    }
+}
+
+if (!function_exists('isTenantUnmanaged')) {
+    /**
+     * Returns true when a tenant is marked as unmanaged (full access / bypass package restrictions)
+     * Checks core_setting param 'tenant_unmanaged' for the current tenant or supplied tenant id.
+     */
+    function isTenantUnmanaged(?int $tenantId = null): bool
+    {
+        static $cache = [];
+
+        if (!isCloudInstance()) {
+            return false;
+        }
+
+        $tenantId = $tenantId ?? getCurrentTenantId();
+        $tenantId = (int)$tenantId;
+        if ($tenantId <= 0) {
+            return false;
+        }
+
+        if (array_key_exists($tenantId, $cache)) {
+            return $cache[$tenantId];
+        }
+
+        $query = "SELECT param_value FROM core_setting WHERE tenant_id = " . $tenantId . " AND param_name = 'tenant_unmanaged' LIMIT 1";
+        $res = sql_query($query);
+        if ($res && sql_num_rows($res) > 0) {
+            $row = sql_fetch_assoc($res);
+            $value = strtolower(trim((string)($row['param_value'] ?? '')));
+            $cache[$tenantId] = in_array($value, ['1', 'true', 'yes'], true);
+            return $cache[$tenantId];
+        }
+
+        $cache[$tenantId] = false;
+        return false;
+    }
+}
+
 if (!function_exists('getTenantSettingsQuery')) {
     function getTenantSettingsQuery($tableName): string
     {
@@ -543,6 +742,9 @@ if (!function_exists('getTenantSettingsQuery')) {
 if (!function_exists('getTenantQuery')) {
     function getTenantQuery($tableName, $tablePrefix = '', $tenantIdField = 'tenant_id', bool $excludeTenantRecordsOnMain = true, $tenantIdOverride = null): string
     {
+        if($tenantIdOverride === 'default') {
+            $tenantIdOverride = null;
+        }
         // Use override if provided
         if ($tenantIdOverride !== null) {
             if ($tenantIdOverride === 'all') {

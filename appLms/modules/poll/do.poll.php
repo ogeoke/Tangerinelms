@@ -19,9 +19,12 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
 function retriveTrack($id_reference, $id_poll, $id_user)
 {
-    if (isset($_POST['id_track']) || isset($_GET['id_track'])) {
-        return importVar('id_track', true, 0);
+    $id_track = importVar('id_track', true, 0);
+
+    if ($id_track > 0) {
+        return $id_track;
     }
+
 
     if ($id_reference !== false) {
         require_once _lms_ . '/class.module/track.poll.php';

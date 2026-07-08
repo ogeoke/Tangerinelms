@@ -392,7 +392,7 @@ class DeceboImport_SourceCSV extends FormaImport_Source
         $this->cols_descriptor = null;
         $this->filehandle = @fopen($this->filename, 'r');
         if ($this->filehandle === false) {
-            echo 'file not opened: ' . $this->filename;
+            $this->filehandle = null;
 
             return false;
         }
@@ -407,13 +407,9 @@ class DeceboImport_SourceCSV extends FormaImport_Source
         }
         $this->separator = $separator; //assign detected separator
         if (!is_array($row)) {
-            echo 'no rows found on ' . $this->filename;
-
             return false;
         }
         if (count($row) == 0) {
-            echo 'no rows found on ' . $this->filename;
-
             return false;
         }
         $this->cols_descriptor = [];
@@ -505,6 +501,10 @@ class DeceboImport_SourceCSV extends FormaImport_Source
 
     public function is_eof()
     {
+        if ($this->filehandle === null) {
+            return true;
+        }
+
         return feof($this->filehandle);
     }
 

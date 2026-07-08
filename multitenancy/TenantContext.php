@@ -366,4 +366,28 @@ class TenantContext
 
         return in_array($instance, $cloudInstances, true);
     }
+
+
+    public static function getTenantIdFromOrgTree(int $orgId): ?int
+    {
+        $query = "
+            SELECT tenant.idOrg
+            FROM core_org_chart_tree node
+            JOIN core_org_chart_tree tenant
+                ON tenant.lev = 1
+                AND tenant.iLeft <= node.iLeft
+                AND tenant.iRight >= node.iRight
+            WHERE node.idOrg = " . (int)$orgId . "
+            LIMIT 1
+        ";
+
+        $result = sql_query($query);
+
+        if ($result && ($row = sql_fetch_assoc($result))) {
+            return (int)$row['idOrg'];
+        }
+
+        return null;
+    }
+
 }

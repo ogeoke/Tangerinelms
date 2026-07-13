@@ -436,6 +436,33 @@ $(document).ready(function () {
         }
     });
 
+    // Toggle folder view actions menu open/close on click of the toggle buttons
+    document.addEventListener("click", function (event) {
+        var target = event.target;
+        var openBtn = target.closest(".js-fv-open-actions");
+        var closeBtn = target.closest(".js-fv-close-actions");
+
+        if (openBtn || closeBtn) {
+            var li = target.closest(".folderView__li");
+            if (li) {
+                event.stopPropagation();
+                event.preventDefault();
+
+                if (li.classList.contains("fv-is-selected")) {
+                    li.classList.remove("fv-is-selected");
+                } else {
+                    var container = li.closest(".folderView__ul") || li.closest(".folderView");
+                    if (container) {
+                        container.querySelectorAll(".fv-is-selected").forEach(function (el) {
+                            el.classList.remove("fv-is-selected");
+                        });
+                    }
+                    li.classList.add("fv-is-selected");
+                }
+            }
+        }
+    }, true);
+
     $(document).on('click', '.pcontainer-feedback', function (event) {
         event.preventDefault();
         $(this).fadeOut(500);

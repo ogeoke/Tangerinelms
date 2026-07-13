@@ -1831,9 +1831,18 @@ h1.section-coourse__title {
   }
 }
 
-.section-coourse__dropdown-btn.has-icon.icon--coourse-menu, .has-icon.icon--coourse-menu:not(.forma-dropdown__selected.forma-button) {
-  /* color: #ffffff !important; */
+#corse_menu_button .section-coourse__dropdown-btn.has-icon.icon--coourse-menu {
+  color: #ffffff !important;
 }
+
+.section-coourse__dropdown-wrapper .dropdown-menu .dropdown-item {
+    color: #000;
+}
+
+.section-coourse__dropdown-wrapper .section-coourse__dropdown-btn {
+    color: #fff;
+}
+
 
 .section-coourse__dropdown-btn.has-icon.icon--coourse-menu:before {
   background: #ffffff !important;

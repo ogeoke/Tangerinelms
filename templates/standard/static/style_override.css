@@ -1831,8 +1831,8 @@ h1.section-coourse__title {
   }
 }
 
-.section-coourse__dropdown-btn.has-icon.icon--coourse-menu {
-  color: #ffffff !important;
+.section-coourse__dropdown-btn.has-icon.icon--coourse-menu, .has-icon.icon--coourse-menu:not(.forma-dropdown__selected.forma-button) {
+  /* color: #ffffff !important; */
 }
 
 .section-coourse__dropdown-btn.has-icon.icon--coourse-menu:before {
@@ -2158,6 +2158,7 @@ h1.section-coourse__title {
 /* Main List Learning Object Cards */
 .fv-is-teacher-area .folderView .folderView__li,
 .fv-is-student-area .folderView .folderView__li {
+  position: relative !important;
   background: #ffffff !important;
   border-radius: 10px !important;
   border: 1px solid #eef2f5 !important;
@@ -2237,6 +2238,13 @@ h1.section-coourse__title {
 
 .folderView__button:hover:after {
     background-color: var(--color-primary);
+}
+
+.fv-is-teacher-area .folderView .folderView__buttons,
+.fv-is-student-area .folderView .folderView__buttons {
+  right: 16px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
 }
 
 /* "+ Create New" Dropdown Styles */
@@ -2476,6 +2484,10 @@ h1.section-coourse__title {
   overflow: visible !important;
   display: flex !important;
   align-items: center !important;
+}
+
+.fv-is-student-area .actions-wrapper + .actions-wrapper {
+  display: none !important;
 }
 
 .fv-is-student-area .folderView__visibleActions {

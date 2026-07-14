@@ -2359,15 +2359,15 @@ class Tangerine2FA
         ];
     }
 
-    public static function require2FAIfAllowed($login, $userLevelId): bool
+    public static function require2FAIfAllowed($userid, $userLevelId): bool
     {
         $twoFADisabled = filter_var(\EnvUtil::getEnv('DISABLE_2FA') ?? false, FILTER_VALIDATE_BOOLEAN);
 
         return
             !$twoFADisabled
             && (
-                (self::is2FAEnabled($login) && self::isTwoFactorAppliedTo($userLevelId))
-                || isSpecialUser($login)
+                (self::is2FAEnabled($userid) && self::isTwoFactorAppliedTo($userLevelId))
+                || isSpecialUser($userid)
             );
     }
 

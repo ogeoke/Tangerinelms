@@ -2292,7 +2292,7 @@ h1.section-coourse__title {
 /* Collapsible Dropdown Options Menu */
 .fv-is-teacher-area .folderTree__actions .dropdown-menu,
 .fv-is-student-area .folderTree__actions .dropdown-menu {
-  position: static !important;
+  /* position: static !important; */
   float: none !important;
   display: none; /* hidden when not open */
   flex-direction: column !important;

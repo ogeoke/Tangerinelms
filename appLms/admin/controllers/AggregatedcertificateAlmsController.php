@@ -115,9 +115,9 @@ class AggregatedcertificateAlmsController extends AlmsController
 
         $userCanModify = checkPerm('mod', true, 'aggregatedcertificate', 'lms');
 
-        if ($userCanModify) {
-            $cont_h[] = Lang::t('_TEMPLATE', 'certificate');
-        }
+        // if ($userCanModify) {
+        //     $cont_h[] = Lang::t('_TEMPLATE', 'certificate');
+        // }
 
         $cont_h[] = '<i class="fas fa-eye" title="' . Lang::t('_PREVIEW') . '"></i>';
 
@@ -135,7 +135,6 @@ class AggregatedcertificateAlmsController extends AlmsController
             $type_h[] = 'image';
         }
 
-        // $out->add('<input type="hidden" id="authenticRequestInput" value="' . Util::getSignature() . '">');
         $tb->setColsStyle($type_h);
         $tb->addHead($cont_h);
 
@@ -153,11 +152,11 @@ class AggregatedcertificateAlmsController extends AlmsController
                 Util::cut($aggregate_cert['description']),
             ];
 
-            if ($userCanModify) {
-                $cont[] = '<a href="index.php?r=alms/' . $this->controller_name . '/layout&amp;id_certificate=' . $aggregate_cert['id_certificate'] . '&amp;edit=1" '
-                    . 'title="' . Lang::t('_TEMPLATE', 'certificate') . '">'
-                    . Lang::t('_TEMPLATE', 'certificate') . '</a>';
-            }
+            // if ($userCanModify) {
+            //     $cont[] = '<a href="index.php?r=alms/' . $this->controller_name . '/layout&amp;id_certificate=' . $aggregate_cert['id_certificate'] . '&amp;edit=1" '
+            //         . 'title="' . Lang::t('_TEMPLATE', 'certificate') . '">'
+            //         . Lang::t('_TEMPLATE', 'certificate') . '</a>';
+            // }
 
             // $cont[] = '<a href="index.php?r=alms/' . $this->controller_name . '/release_cert&amp;id_certificate=' . $aggregate_cert['id_certificate'] . '" title="' . Lang::t('_PREVIEW') . ' : ' . $title . '">
             //     <i class="fa fa-eye"></i>
@@ -367,44 +366,21 @@ class AggregatedcertificateAlmsController extends AlmsController
                     </div>
                     <div class="tab-content tangerine-certificate-controls__content">
                         <div class="tab-pane tangerine-certificate-controls__content-elements active" id="control-sidebar-element-tab">
-                            <div class="tangerine-certificate-section_title">certificate</div>
-                            <div class="tangerine-certificate-controls__item" data-tag="[text]">
-                                <span class="tangerine-certificate-controls__item-icon mdi mdi-textbox"></span> 
-                                <span class="tangerine-certificate-controls__item-title">Text</span>
-                                <button class="tangerine-certificate-controls__item-add ">Add</button>
-                            </div>
-
-                            <div class="tangerine-certificate-controls__item" data-tag="[image]">
-                                <span class="tangerine-certificate-controls__item-icon mdi mdi-image"></span> 
-                                <span class="tangerine-certificate-controls__item-title">Image</span>
-                                <button class="tangerine-certificate-controls__item-add ">Add</button>
-                            </div>
-
-                            <div class="tangerine-certificate-controls__item" data-tag="[shape]">
-                                <span class="tangerine-certificate-controls__item-icon mdi mdi-shape-plus"></span> 
-                                <span class="tangerine-certificate-controls__item-title">Shape</span>
-                                <button class="tangerine-certificate-controls__item-add ">Add</button>
-                            </div>
-
-                            <div class="tangerine-certificate-controls__item" data-tag="[cert_number]">
-                                <span class="tangerine-certificate-controls__item-icon mdi mdi-numeric"></span> 
-                                <span class="tangerine-certificate-controls__item-title">Certificate Number</span>
-                                <button class="tangerine-certificate-controls__item-add ">Add</button>
-                            </div>
-
-                            <div class="tangerine-certificate-controls__item" data-tag="[qrcode]">
-                                <span class="tangerine-certificate-controls__item-icon mdi mdi-qrcode"></span> 
-                                <span class="tangerine-certificate-controls__item-title">QR Code</span>
-                                <button class="tangerine-certificate-controls__item-add ">Add</button>
-                            </div>
-
+                            <div class="tangerine-certificate-section_title">Date</div>
                             <div class="tangerine-certificate-controls__item" data-tag="[today]">
-                                <span class="tangerine-certificate-controls__item-icon mdi mdi-calendar-today"></span> 
-                                <span class="tangerine-certificate-controls__item-title">Current Date</span>
+                                <span class="tangerine-certificate-controls__item-icon mdi mdi-calendar-clock"></span> 
+                                <span class="tangerine-certificate-controls__item-title">Certificate date</span>
                                 <button class="tangerine-certificate-controls__item-add ">Add</button>
                             </div>
+
+                            <div class="tangerine-certificate-controls__item" data-tag="[year]">
+                                <span class="tangerine-certificate-controls__item-icon mdi mdi-calendar-clock"></span> 
+                                <span class="tangerine-certificate-controls__item-title">Certificate year</span>
+                                <button class="tangerine-certificate-controls__item-add ">Add</button>
+                            </div>
+
                             <div class="tangerine-certificate-section_title">student</div>
-                                                    <div class="tangerine-certificate-controls__item" data-tag="[display_name]">
+                            <div class="tangerine-certificate-controls__item" data-tag="[display_name]">
                                 <span class="tangerine-certificate-controls__item-icon mdi mdi-account"></span> 
                                 <span class="tangerine-certificate-controls__item-title">Student Name</span>
                                 <button class="tangerine-certificate-controls__item-add ">Add</button>
@@ -416,86 +392,56 @@ class AggregatedcertificateAlmsController extends AlmsController
                                 <button class="tangerine-certificate-controls__item-add ">Add</button>
                             </div>
 
-                            <div class="tangerine-certificate-controls__item" data-tag="[user_level]">
-                                <span class="tangerine-certificate-controls__item-icon mdi mdi-account-network"></span> 
-                                <span class="tangerine-certificate-controls__item-title">Level</span>
-                                <button class="tangerine-certificate-controls__item-add ">Add</button>
-                            </div>
-                            <div class="tangerine-certificate-section_title">course</div>
-                                                    <div class="tangerine-certificate-controls__item" data-tag="[course_name]">
-                                <span class="tangerine-certificate-controls__item-icon mdi mdi-format-font"></span> 
-                                <span class="tangerine-certificate-controls__item-title">Course Name</span>
-                                <button class="tangerine-certificate-controls__item-add ">Add</button>
+                            <div class="tangerine-certificate-controls__item" data-tag="[firstname]">
+                                <span class="tangerine-certificate-controls__item-icon mdi mdi-account-circle"></span>
+                                <span class="tangerine-certificate-controls__item-title">First name</span>
+                                <button class="tangerine-certificate-controls__item-add">Add</button>
                             </div>
 
-                            <div class="tangerine-certificate-controls__item" data-tag="[course_code]">
-                                <span class="tangerine-certificate-controls__item-icon mdi mdi-numeric"></span>
-                                <span class="tangerine-certificate-controls__item-title">Course Code</span>
-                                <button class="tangerine-certificate-controls__item-add ">Add</button>
+                            <div class="tangerine-certificate-controls__item" data-tag="[lastname]">
+                                <span class="tangerine-certificate-controls__item-icon mdi mdi-account-circle"></span>
+                                <span class="tangerine-certificate-controls__item-title">Last name</span>
+                                <button class="tangerine-certificate-controls__item-add">Add</button>
+                            </div>                       
+
+                            
+                            <div class="tangerine-certificate-section_title">Meta Certificate</div>
+                            <div class="tangerine-certificate-controls__item" data-tag="[meta_assoc]">
+                                <span class="tangerine-certificate-controls__item-icon mdi mdi-link-variant"></span>
+                                <span class="tangerine-certificate-controls__item-title">Meta assoc</span>
+                                <button class="tangerine-certificate-controls__item-add">Add</button>
                             </div>
 
-                            <div class="tangerine-certificate-controls__item" data-tag="[course_description]">
-                                <span class="tangerine-certificate-controls__item-icon mdi mdi-format-list-bulleted"></span> 
-                                <span class="tangerine-certificate-controls__item-title">Course Description</span>
-                                <button class="tangerine-certificate-controls__item-add ">Add</button>
+                            <div class="tangerine-certificate-controls__item" data-tag="[meta_complete]">
+                                <span class="tangerine-certificate-controls__item-icon mdi mdi-check-circle-outline"></span>
+                                <span class="tangerine-certificate-controls__item-title">Meta complete</span>
+                                <button class="tangerine-certificate-controls__item-add">Add</button>
                             </div>
 
-                            <div class="tangerine-certificate-controls__item" data-tag="[date_begin]">
-                                <span class="tangerine-certificate-controls__item-icon mdi mdi-calendar-clock"></span> 
-                                <span class="tangerine-certificate-controls__item-title">Start Date</span>
-                                <button class="tangerine-certificate-controls__item-add ">Add</button>
+                            <div class="tangerine-certificate-controls__item" data-tag="[meta_inscr]">
+                                <span class="tangerine-certificate-controls__item-icon mdi mdi-clipboard-account-outline"></span>
+                                <span class="tangerine-certificate-controls__item-title">Meta inscr</span>
+                                <button class="tangerine-certificate-controls__item-add">Add</button>
                             </div>
 
-                            <div class="tangerine-certificate-controls__item" data-tag="[date_end]">
-                                <span class="tangerine-certificate-controls__item-icon mdi mdi-calendar-check"></span> 
-                                <span class="tangerine-certificate-controls__item-title">End Date</span>
-                                <button class="tangerine-certificate-controls__item-add ">Add</button>
+                            <div class="tangerine-certificate-controls__item" data-tag="[meta_access]">
+                                <span class="tangerine-certificate-controls__item-icon mdi mdi-login-variant"></span>
+                                <span class="tangerine-certificate-controls__item-title">Meta access</span>
+                                <button class="tangerine-certificate-controls__item-add">Add</button>
                             </div>
-                            <div class="tangerine-certificate-section_title">instructor</div>
-                            <div class="tangerine-certificate-controls__item" data-tag="[teacher_list]">
-                                <span class="tangerine-certificate-controls__item-icon mdi mdi-school"></span>
-                                <span class="tangerine-certificate-controls__item-title">Teacher list</span>
+
+                            <div class="tangerine-certificate-controls__item" data-tag="[table_blended]">
+                                <span class="tangerine-certificate-controls__item-icon mdi mdi-table"></span>
+                                <span class="tangerine-certificate-controls__item-title">Table blended</span>
+                                <button class="tangerine-certificate-controls__item-add">Add</button>
+                            </div>
+
+                            <div class="tangerine-certificate-controls__item" data-tag="[table_course]">
+                                <span class="tangerine-certificate-controls__item-icon mdi mdi-table-large"></span>
+                                <span class="tangerine-certificate-controls__item-title">Table of courses completed</span>
                                 <button class="tangerine-certificate-controls__item-add">Add</button>
                             </div>
                             
-                            <div class="tangerine-certificate-controls__item" data-tag="[teacher_list_inverse]">
-                                <span class="tangerine-certificate-controls__item-icon mdi mdi-format-list-bulleted"></span>
-                                <span class="tangerine-certificate-controls__item-title">Teacher list inverse</span>
-                                <button class="tangerine-certificate-controls__item-add">Add</button>
-                            </div>
-                            <div class="tangerine-certificate-section_title">Others</div>
-                            <div class="tangerine-certificate-controls__item">
-                                <select id="other-placeholder-select" class="form-select">
-                                    <option disabled selected>Select placeholder...</option>
-                                    <option value="[medium_time]">Medium time</option>
-                                    <option value="[ed_date_begin]">Ed date begin</option>
-                                    <option value="[ed_classroom]">Ed classroom</option>
-                                    <option value="[cl_date_begin]">Cl date begin</option>
-                                    <option value="[cl_date_end]">Cl date end</option>
-                                    <option value="[cl_classroom]">Cl classroom</option>
-                                    <option value="[ed_dates_subscribed]">Ed dates subscribed</option>
-                                    <option value="[course_credits]">Course credits</option>
-                                    <option value="[date_enroll]">Enrollment date</option>
-                                    <option value="[date_first_access]">First access date</option>
-                                    <option value="[date_complete]">Completion date</option>
-                                    <option value="[date_complete_year]">Completion year</option>
-                                    <option value="[total_time]">Total time</option>
-                                    <option value="[total_time_hour]">Total time (hours)</option>
-                                    <option value="[total_time_minute]">Total time (minutes)</option>
-                                    <option value="[total_time_second]">Total time (seconds)</option>
-                                    <option value="[test_score_start]">Initial score</option>
-                                    <option value="[test_score_start_max]">Initial score max</option>
-                                    <option value="[test_score_final]">Final score</option>
-                                    <option value="[test_score_final_max]">Final final max</option>
-                                    <option value="[course_score_final]">Course score final</option>
-                                    <option value="[course_score_final_max]">Course score max</option>
-                                    <option value="[course_scorm_items]">SCORM items</option>
-                                    <option value="[meta_assoc]">Meta assoc</option>
-                                </select>
-                                <button id="other-add-btn" class="tangerine-certificate-controls__item-add">
-                                    Add
-                                </button>
-                            </div>
                         </div>
                         <div class="tab-pane tangerine-certificate-controls__content-backgrounds" id="control-sidebar-properties-tab">
                             <div class="tangerine-certificate-section_title">Certificate Properties</div>
@@ -1543,6 +1489,11 @@ class AggregatedcertificateAlmsController extends AlmsController
     public function assignmentManagement()
     {
         checkPerm('mod', true);
+        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/fabric.min.js', true, true,'text/javascript','defer');
+        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/jspdf.umd.min.js', true, true,'text/javascript','defer');
+        Util::get_js('../appLms/admin/modules/certificate/certificate.js', true, true);
+
+
         if ($this->id_certificate == 0) {
             cout(getErrorUi());
         }
@@ -1570,14 +1521,47 @@ class AggregatedcertificateAlmsController extends AlmsController
             $cell[$i][] = $the_cert['lastname'] . ' ' . $the_cert['firstname'];
             $cell[$i][] = $the_cert['userid'];
             $cell[$i][] = $the_cert['title'];
-            $cell[$i][] = '<a href="index.php?r=alms/' . $this->controller_name . '/release_cert'
-                . '&amp;id_certificate=' . $this->id_certificate
-                . '&amp;id_user=' . $the_cert['idst']
-                . '&amp;id_association=' . $the_cert['idAssociation']
-                . '&amp;aggCert=1'
-                . '">'
-                . FormaLms\lib\Get::img('course/certificate.png', Lang::t('_TAKE_A_COPY', 'certificate')) . '</a>';
-            if ($the_cert['released'] > 0) {
+            logError('certificate ' . print_r($the_cert, true));
+            if ($the_cert['on_date']) {
+                $cell[$i][] =
+                    '<div class="btn-group">
+                        <button type="button"
+                            class="waves-effect waves-light btn forma-button"
+                            onclick="download_meta_certificate('
+                                . $the_cert['idst'] . ','
+                                . '0,'
+                                . $this->id_certificate . ','
+                                . '\'pdf\','
+                                . $the_cert['idAssociation'] .
+                            ')">
+                            <i class="fas fa-file-pdf"></i> PDF
+                        </button>
+
+                        <button type="button"
+                            class="waves-effect waves-light btn forma-button"
+                            onclick="download_meta_certificate('
+                                . $the_cert['idst'] . ','
+                                . '0,'
+                                . $this->id_certificate . ','
+                                . '\'png\','
+                                . $the_cert['idAssociation'] .
+                            ')">
+                            <i class="fas fa-file-image"></i> PNG
+                        </button>
+                    </div>';
+
+            } else {
+
+                $cell[$i][] = '<a class="forma-button" href="index.php?r=alms/' . $this->controller_name . '/generateMetaCert'
+                    . '&amp;id_certificate=' . $this->id_certificate
+                        . '&amp;id_user=' . $the_cert['idst']
+                    . '&amp;id_association=' . $the_cert['idAssociation']
+                    . '&amp;aggCert=1">
+                    <i class="fas fa-file-pdf"></i> '
+                    . Lang::t('_GENERATE', 'certificate') .
+                '</a>';
+            }
+            if ($the_cert['on_date']) {
                 $cell[$i][] = '<a href="index.php?r=alms/' . $this->controller_name . '/' . $this->op['del_released']
                     . '&amp;id_certificate=' . $this->id_certificate
                     . '&amp;id_user=' . $the_cert['idst']
@@ -1631,6 +1615,20 @@ class AggregatedcertificateAlmsController extends AlmsController
         // the next nstruction is not called because of previous cert download; this functin need to be called trough Ajax Call, as soon as the main
         // cert table is build trough jquery datatable instead of the actuala table widget
         Util::jump_to($this->back_url);
+    }
+    public function generateMetaCert()
+    {
+        checkPerm('view', true);
+
+        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
+
+        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, 0);
+        $cert = new Certificate();
+        $subs = $cert->getSubstitutionArray($id_user, $id_course, $this->id_association);
+        $res = $cert->generate_certificate($this->id_certificate, $id_user, 0, $subs, false, $this->id_association);
+
+        $back = 'index.php?r=alms/' . $this->controller_name . '/assignmentManagement&id_certificate=' . $this->id_certificate;
+        Util::jump_to($back . '&result=' . ($res ? 'ok' : 'err'));
     }
 
     /**

@@ -100,12 +100,21 @@ $(function() {
        { data: 'path_name', title: '<?php echo Lang::t('_COURSEPATH'); ?>', sortable: true, visible: true, searchable: true, render: function(data){return data.split("|").join("<br>");} },
        { data: 'cert_file', title: '<?php echo Lang::t('_TAKE_A_COPY', 'certificate'); ?>',
                 sortable: false, visible: true, searchable: false, render: function(data, type, row){
-            title = (data!=''?"<?php echo LANG::t('_DOWNLOAD', 'certificate'); ?>":"<?php echo LANG::t('_GENERATE', 'certificate'); ?>");
-            return  '<a id="pdf_download" class="ico-wt-sprite subs_pdf" href="?r=mycertificate/downloadMetaCert'
-                    +'&id_certificate='+row.id_certificate
-                    +'&aggCert=1'
-                    +'&id_association='+row.idAssociation + '" title="'+title+'">'
-                    +title+'</a>'
+                    if(row.on_date){
+                        return  `<div class="btn-group mb-5">
+                                    <button type="button" class="waves-effect waves-light btn forma-button" onclick="download_certificate( <?php echo $this->id_user; ?>, 0, ${row.id_certificate}, 'pdf',  ${row.idAssociation} );">
+                                        <i class="fas fa-file-pdf"></i> PDF
+                                    </button>
+                                    <button type="button" class="waves-effect waves-light btn forma-button" onclick="download_certificate( <?php echo $this->id_user; ?>, 0, ${row.id_certificate}, 'png',  ${row.idAssociation} );">
+                                        <i class="fas fa-file-image"></i> PNG
+                                    </button>
+                                </div>`;
+                    }else{
+                        return `<a class="forma-button" id="pdf_download" title="<?php echo LANG::t('_GENERATE','certificate'); ?>"
+                                    href="?r=mycertificate/generateMetaCert&id_certificate=${row.id_certificate}&id_association=${row.idAssociation}&aggCert=1">
+                                    <i class="fas fa-file-pdf"></i> <?php echo LANG::t('_GENERATE','certificate'); ?>
+                                </a>`;
+                    }
        }}
        ],
        language:languageObj
@@ -115,7 +124,7 @@ $(function() {
 
 
 });
-function download_certificate(id_user, id_course, id_certificate, type) {
+function download_certificate(id_user, id_course, id_certificate, type, id_association = 0) {
     const authenticReq = '<?php echo Util::getSignature(); ?>';
 
     if (!window.jspdf || !window.fabric) {
@@ -144,11 +153,18 @@ function download_certificate(id_user, id_course, id_certificate, type) {
         }
     });
 
-    const url = `ajax.adm_server.php?mn=certificate&plf=lms&op=downloadcert`
+    const op = id_association > 0 ? 'downloadmetacert' : 'downloadcert';
+
+    let url = `ajax.adm_server.php?mn=certificate&plf=lms&op=${op}`
         + `&certificate_id=${encodeURIComponent(id_certificate)}`
         + `&user_id=${encodeURIComponent(id_user)}`
-        + `&course_id=${encodeURIComponent(id_course)}`
         + `&authentic_request=${encodeURIComponent(authenticReq)}`;
+
+    if (id_association > 0) {
+        url += `&id_association=${encodeURIComponent(id_association)}`;
+    } else {
+        url += `&course_id=${encodeURIComponent(id_course)}`;
+    }
 
     fetch(url, {
         method: 'GET',

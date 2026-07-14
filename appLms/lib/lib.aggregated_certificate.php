@@ -929,7 +929,7 @@ class AggregatedCertificate implements Accessible
     public function deleteReleasedCert($id_user, $id_cert, $id_assoc)
     {
         $query = 'UPDATE ' . $this->table_assign_agg_cert
-            . " SET on_date = '', cert_file = ''
+            . " SET on_date = null, cert_file = '', cert_template = ''
                       WHERE idUser = " . intval($id_user)
             . ' AND idCertificate = ' . intval($id_cert)
             . ' AND idAssociation = ' . intval($id_assoc);
@@ -1118,6 +1118,7 @@ class AggregatedCertificate implements Accessible
     public function getIssuedCertificates($certificate)
     {
         $q = 'SELECT ' . $this->table_assign_agg_cert . '.idCertificate,'
+            .$this->table_assign_agg_cert . ".on_date, "
             . $this->table_assign_agg_cert . ".idAssociation, (CASE WHEN cert_file = '' then false else true END) as released,
                 idst, firstname, lastname, TRIM(LEADING '/' FROM userid ) as userid, title FROM  %adm_user," . $this->table_assign_agg_cert . ',' . $this->table_cert_meta_association
             . ' WHERE ' . $this->table_assign_agg_cert . '.idCertificate=' . intval($certificate)
@@ -1325,5 +1326,236 @@ class AggregatedCertificate implements Accessible
         //handeld by session
         return true;
 
+    }
+
+    public function getInfoForMetaCertificate($id_certificate, $id_association, $id_user = false)
+    {
+        $userInfo = '';
+        if ($id_user) {
+            // Get User info
+            $query = 'SELECT lastname, firstname
+                FROM ' . $GLOBALS['prefix_fw'] . '_user
+                WHERE idst = ' . intval($id_user);
+
+            $result = sql_query($query);
+
+            while ($row = sql_fetch_row($result)) {
+                $arrUserInfo[] = $row;
+            }
+
+            $userInfo = $arrUserInfo[0][0] . $arrUserInfo[0][1];
+
+            // Remove spaces and special characters
+            $pattern = "/['\"\s&\/]/i";
+            $userInfo = preg_replace($pattern, '', $userInfo);
+        }
+
+        $info = [];
+
+        $query = 'SELECT *
+            FROM ' . $this->table_assign_agg_cert . '
+            WHERE idCertificate = ' . intval($id_certificate) . '
+            AND idAssociation = ' . intval($id_association);
+
+        if ($id_user) {
+            $query .= ' AND idUser = ' . intval($id_user);
+        }
+
+        $result = sql_query($query);
+
+        while ($row = sql_fetch_assoc($result)) {
+            $dateInfo = date('YmdHis', strtotime($row['on_date']));
+
+            if ($id_user) {
+                $row['cert_send_name'] = $userInfo . '_MetaCertificate_' . $dateInfo . '.pdf';
+            } else {
+                $row['cert_send_name'] = 'MetaCertificate_' . $dateInfo . '.pdf';
+            }
+
+            $info[] = $row;
+        }
+
+        return $info;
+    }
+
+    private function getTableColumnWidths(DOMElement $table, float $tableWidth): array
+    {
+        $firstRow = $table->getElementsByTagName('tr')->item(0);
+        $widths = [$tableWidth / 2, $tableWidth / 2];
+
+        if (!$firstRow) {
+            return $widths;
+        }
+
+        $cells = [];
+
+        foreach ($firstRow->childNodes as $cell) {
+            if ($cell->nodeType === XML_ELEMENT_NODE) {
+                $cells[] = $cell;
+            }
+        }
+
+        if (count($cells) < 2) {
+            return $widths;
+        }
+
+        $percentages = [];
+
+        foreach ($cells as $cell) {
+            $percentages[] = (float) rtrim($cell->getAttribute('width'), '%');
+        }
+
+        $total = array_sum($percentages);
+
+        if ($total <= 0) {
+            return $widths;
+        }
+
+        foreach ($percentages as $percentage) {
+            $widths[] = ($percentage / $total) * $tableWidth;
+        }
+
+        return array_slice($widths, 2);
+    }
+
+    private function createLine(float $left, float $top, float $width, string $version): array {
+        return [
+            'type' => 'line',
+            'version' => $version,
+            'left' => $left,
+            'top' => $top,
+            'x1' => 0,
+            'y1' => 0,
+            'x2' => $width,
+            'y2' => 0,
+            'stroke' => '#C8C8C8',
+            'strokeWidth' => 1,
+        ];
+    }
+
+    private function createTextbox(array $textbox, string $text, float $left, float $top, float $width, float $height, string $textAlign = 'left', bool $bold = false): array {
+        // Remove properties that shouldn't be copied
+        unset(
+            $textbox['styles'],
+            $textbox['path'],
+            $textbox['clipPath']
+        );
+
+        $textbox['text'] = $text;
+        $textbox['left'] = $left;
+        $textbox['top'] = $top;
+        $textbox['width'] = $width;
+        $textbox['height'] = $height;
+        $textbox['textAlign'] = $textAlign;
+        if ($bold) {
+            $textbox['fontWeight'] = 'bold';
+        }
+
+        return $textbox;
+    }
+
+    public function convertHtmlTableToFabricObjects(array $textbox): array
+    {
+        $html = html_entity_decode($textbox['text'], ENT_QUOTES | ENT_HTML5);
+
+        libxml_use_internal_errors(true);
+
+        $dom = new DOMDocument();
+
+        $dom->loadHTML(
+            '<?xml encoding="utf-8"?><body>'.$html.'</body>',
+            LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD
+        );
+
+        libxml_clear_errors();
+
+        $table = $dom->getElementsByTagName('table')->item(0);
+
+        if (!$table) {
+            return [$textbox];
+        }
+
+        $rows = [];
+
+        foreach ($table->getElementsByTagName('tr') as $tr) {
+
+            $row = [];
+
+            foreach ($tr->childNodes as $cell) {
+
+                if ($cell->nodeType !== XML_ELEMENT_NODE) {
+                    continue;
+                }
+
+                $row[] = trim(preg_replace('/\s+/', ' ', html_entity_decode($cell->textContent)));
+            }
+
+            if ($row) {
+                $rows[] = $row;
+            }
+        }
+
+        if (!$rows) {
+            return [$textbox];
+        }
+
+        $objects = [];
+
+        $left = $textbox['left'];
+        $top = $textbox['top'];
+
+        $body = $dom->getElementsByTagName('body')->item(0);
+
+        $beforeText = '';
+
+        foreach ($body->childNodes as $node) {
+
+            if ($node->nodeName === 'table') {
+                break;
+            }
+
+            $beforeText .= trim(strip_tags($dom->saveHTML($node)));
+        }
+
+        if ($beforeText !== '') {
+
+            $title = $textbox;
+            $title['text'] = $beforeText;
+            $title['top'] = $top;
+
+            $objects[] = $title;
+
+            $top += ($textbox['fontSize'] ?? 20) + 18;
+        }
+
+        [$courseWidth, $timeWidth] = $this->getTableColumnWidths($table, $textbox['width']);
+
+        $rowHeight = ($textbox['fontSize'] ?? 20) + 16;
+
+        $totalRows = count($rows);
+
+        foreach ($rows as $index => $row) {
+
+            $bold = ($index === 0 || $index === $totalRows - 1);
+            if ($index === $totalRows - 1 && $totalRows > 1) {
+                $objects[] = $this->createLine($left, $top - 5, $textbox['width'], $textbox['version'] ?? '5.3.0'
+                );
+            }
+
+            $objects[] = $this->createTextbox($textbox, $row[0] ?? '', $left, $top, $courseWidth, $rowHeight, 'left', $bold
+            );
+
+            $objects[] = $this->createTextbox($textbox, $row[1] ?? '', $left + $courseWidth, $top, $timeWidth - 8, $rowHeight, 'right', $bold
+            );
+
+            if ($index === 0) {
+                $objects[] = $this->createLine($left, $top + $rowHeight - 5, $textbox['width'], $textbox['version'] ?? '5.3.0'
+                );
+            }
+
+            $top += $rowHeight;
+        }
+
+        return $objects;
     }
 }

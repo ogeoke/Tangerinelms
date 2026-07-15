@@ -148,7 +148,7 @@ class MycertificateLmsController extends LmsController
         Util::jump_to('index.php?r=lms/mycertificate/show');
     }
 
-    public function downloadMetaCert()
+    public function downloadMetaCertold()
     {
         $id_certificate = importVar('id_certificate', true, 0);
         $id_association = importVar('id_association', true, 0);
@@ -156,5 +156,17 @@ class MycertificateLmsController extends LmsController
 
         $subs = $this->certificate->getSubstitutionArray($id_user, $id_course, $id_association);
         $rs = $this->certificate->send_certificate($id_certificate, $id_user, 0, $subs, true, false, $id_association);
+    }
+    public function generateMetaCert()
+    {
+        $id_certificate = importVar('id_certificate', true, 0);
+        $id_association = importVar('id_association', true, 0);
+        $id_user = $this->id_user;
+
+        $subs = $this->certificate->getSubstitutionArray($this->id_user, 0, $id_association);
+        $this->certificate->generate_certificate($id_certificate, $id_user, 0, $subs, false, $id_association);
+
+        Notification::success('Meta Certificate generated successfully');
+        Util::jump_to('index.php?r=lms/mycertificate/show');
     }
 }

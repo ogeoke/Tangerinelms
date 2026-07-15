@@ -81,7 +81,10 @@ class AggregatedcertificateAlmsController extends AlmsController
     {
         $params = [];
 
-        checkPerm('view');
+        checkPerm('view', true);
+        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/fabric.min.js', true, true,'text/javascript','defer');
+        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/jspdf.umd.min.js', true, true,'text/javascript','defer');
+        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/certificate-list.js', true, true, 'text/javascript', 'defer');
 
         $tb = new Table(FormaLms\lib\Get::sett('visuItem'), Lang::t('_META_CERTIFICATE_SUMMARY', 'certificate'), Lang::t('_META_CERTIFICATE_SUMMARY', 'certificate'));
         $tb->initNavBar('ini', 'link');
@@ -110,11 +113,7 @@ class AggregatedcertificateAlmsController extends AlmsController
             Lang::t('_DESCRIPTION'),
         ];
 
-        $userCanModify = checkPerm('mod', true);
-
-        if ($userCanModify) {
-            $cont_h[] = Lang::t('_TEMPLATE', 'certificate');
-        }
+        $userCanModify = checkPerm('mod', true, 'aggregatedcertificate', 'lms');
 
         $cont_h[] = '<i class="fas fa-eye" title="' . Lang::t('_PREVIEW') . '"></i>';
 
@@ -131,7 +130,6 @@ class AggregatedcertificateAlmsController extends AlmsController
             $cont_h[] = '<i class="fas fa-trash-alt" title="' . Lang::t('_DEL') . '"></i>';
             $type_h[] = 'image';
         }
-
 
         $tb->setColsStyle($type_h);
         $tb->addHead($cont_h);
@@ -150,16 +148,13 @@ class AggregatedcertificateAlmsController extends AlmsController
                 Util::cut($aggregate_cert['description']),
             ];
 
-            if ($userCanModify) {
-                $cont[] = '<a href="index.php?r=alms/' . $this->controller_name . '/layout&amp;id_certificate=' . $aggregate_cert['id_certificate'] . '&amp;edit=1" '
-                    . 'title="' . Lang::t('_TEMPLATE', 'certificate') . '">'
-                    . Lang::t('_TEMPLATE', 'certificate') . '</a>';
-            }
-
-            $cont[] = '<a href="index.php?r=alms/' . $this->controller_name . '/release_cert&amp;id_certificate=' . $aggregate_cert['id_certificate'] . '" title="' . Lang::t('_PREVIEW') . ' : ' . $title . '">
+            $cont[] = '<a href="javascript:void(0);"
+                class="certificate-preview-btn"
+                data-certificate-id="' . (int)$aggregate_cert['id_certificate'] . '"
+                data-meta="1"
+                title="' . Lang::t('_PREVIEW') . ' : ' . $title . '">
                 <i class="fa fa-eye"></i>
             </a>';
-
 
             if ($userCanModify) {
                 $cont[] = '<a href="index.php?r=alms/' . $this->controller_name . '/associationsManagement&amp;id_certificate=' . $aggregate_cert['id_certificate'] . '" title="' . Lang::t('_CERTIFICATE_AGGREGATE_ASSOCIATION', 'certificate') . ' : ' . $title . '">
@@ -211,7 +206,7 @@ class AggregatedcertificateAlmsController extends AlmsController
     /**
      * OK.
      */
-    public function metadata()
+    public function metadataOld()
     {
         checkPerm('mod');
 
@@ -244,6 +239,49 @@ class AggregatedcertificateAlmsController extends AlmsController
         $params['controller_name'] = $this->controller_name;
         $params['languages'] = $languages;
         $params['form'] = $form;
+
+        $this->render('metadata', $params);
+    }
+
+    public function metadata()
+    {
+        checkPerm('mod', true);
+
+        require_once _base_ . '/lib/lib.form.php';
+        Util::get_css(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/certbuilder.css', true, true);
+        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/fabric.min.js', true, true,'text/javascript','defer');
+        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/jspdf.umd.min.js', true, true,'text/javascript','defer');
+        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/views/aggregatedcertificate/metacertbuilder.js', true, true);
+
+        $form = new Form();
+
+        $id_certificate = FormaLms\lib\Get::req('id_certificate', DOTY_INT, 0);
+        $load = ($id_certificate > 0);
+
+        if ($load) {
+            $metacert = $this->aggCertLib->getMetadata($id_certificate);
+        } else {
+            $metacert = [
+                'code' => '',
+                'name' => '',
+                'description' => '',
+                'cert_structure' => '',
+                'orientation' => 'L',
+                'user_release' => 1,
+            ];
+        }
+    
+        $params = [
+            'form' => $form,
+            'load' => $load,
+            'id_certificate' => $id_certificate,
+            'metacert' => $metacert,
+            'layout' => $metacert['orientation'] === 'P' ? 'portrait' : 'landscape',
+            'horizontalaxisimage' => \FormaLms\lib\Get::path_image() . 'short-axis-horizontal.svg',
+            'verticalaxisimage' => \FormaLms\lib\Get::path_image() . 'short-axis-vertical.svg',
+            'noImagePreview' => \FormaLms\lib\Get::path_image() . 'noImagePreview.jpg',
+            'controller_name' => $this->controller_name,
+        ];
 
         $this->render('metadata', $params);
     }
@@ -287,13 +325,85 @@ class AggregatedcertificateAlmsController extends AlmsController
         }
     }
 
+    function saveMetaDataNew()
+    {
+         checkPerm('mod', true, 'aggregatedcertificate', 'lms');
+        try {
+            $id_certificate = importVar('id_certificate', true, 0);
+            $load = importVar('load', true, 0);
+
+            $code = FormaLms\lib\Get::pReq('code', DOTY_STRING);
+            $name = FormaLms\lib\Get::pReq('name', DOTY_MIXED);
+            $layout = FormaLms\lib\Get::pReq('layout', DOTY_STRING);
+            $user_release = FormaLms\lib\Get::pReq('user_release', DOTY_INT) ? 1 : 0;
+            $description = FormaLms\lib\Get::pReq('description', DOTY_MIXED);
+            $templateRaw = FormaLms\lib\Get::pReq('template', DOTY_MIXED);
+            // Validate required fields
+            if (empty($code) || empty($name) || empty($layout)) {
+                throw new Exception('Code, Name, and Layout are required fields.');
+            }
+            
+            // Check if certificate code already exists (only on create)
+            if ($id_certificate == 0 && $this->aggCertLib->metaCertificateCodeExists($code)) {
+                throw new Exception('Certificate code already exists. Please use a unique code.');
+            }
+
+            // Decode and validate the template data
+            $templateJson = urldecode($templateRaw);
+            $template_data = json_decode($templateJson, true);
+
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                throw new Exception('Invalid certificate template data: ' . json_last_error_msg());
+            }
+
+            
+
+            // Decide between insert and update
+            $certInfo = $this->aggCertLib->getMetadata($id_certificate);
+            $isUpdate   = ($load == 1 && !empty($certInfo));
+            $targetId   = $isUpdate ? $id_certificate : 0;
+            $tenant_id  = getCurrentTenantId();
+
+            $data = [
+                'code'          => $code,
+                'name'          => $name,
+                'description'   => $description,
+                'cert_structure' => $templateJson,
+                'user_release'  => $user_release,
+                'orientation'   => strtolower($layout) === 'portrait' ? 'P' : 'L',
+                'base_language' => 'english',
+                'meta'          => 1,
+                'tenant_id'     => $tenant_id,
+            ];
+
+            $metaCertificateId = $this->aggCertLib->saveMetadata($data, $targetId);
+            if ($metaCertificateId === false) {
+                throw new Exception('Failed to save meta certificate to database.');
+            }
+
+            echo json_encode([
+                'success' => true,
+                'message' => 'Certificate saved successfully!',
+                'certificate_id' => $metaCertificateId,
+                'redirect_url' => 'index.php?r=alms/aggregatedcertificate/show'
+            ]);
+
+        } catch (Exception $e) {
+            echo json_encode([
+                'success' => false,
+                'message' => $e->getMessage()
+            ]);
+        }
+
+        exit();
+    }
     /**
      *  New Certificate Layout
      * ok.
      */
     public function layout()
     {
-        checkPerm('view');
+        checkPerm('view', true);
         checkPerm('mod', true);
 
         // If the user want to edit layout, then in the page will be loaded the datas from the db
@@ -330,7 +440,7 @@ class AggregatedcertificateAlmsController extends AlmsController
      */
     public function saveLayout()
     {
-        checkPerm('mod');
+        checkPerm('mod', true, 'aggregatedcertificate', 'lms');
 
         if (isset($_POST['undo'])) {
             Util::jump_to('index.php?r=alms/' . $this->controller_name . '/show');
@@ -379,7 +489,7 @@ class AggregatedcertificateAlmsController extends AlmsController
      */
     public function associationsManagement()
     {
-        checkPerm('mod');
+        checkPerm('mod', true);
         require_once _base_ . '/lib/lib.table.php';
 
         // Creating table...
@@ -509,7 +619,7 @@ class AggregatedcertificateAlmsController extends AlmsController
 
     public function modAssocDesc()
     {
-        checkPerm('mod');
+        checkPerm('mod', true);
 
         $association = [
             'idCertificate' => $this->id_certificate,
@@ -1098,7 +1208,7 @@ class AggregatedcertificateAlmsController extends AlmsController
 
     public function delAssociations()
     {
-        checkPerm('mod');
+        checkPerm('mod', true);
         $type_assoc = FormaLms\lib\Get::req('type_assoc', DOTY_INT, -1);
         if (FormaLms\lib\Get::req('confirm', DOTY_INT, 0) === 1 && ($this->id_association !== 0)) {
             Util::jump_to($this->back_url . '&res=' . ($this->aggCertLib->deleteAssociations($this->id_association, $type_assoc) ? 'ok' : 'err'));
@@ -1116,7 +1226,12 @@ class AggregatedcertificateAlmsController extends AlmsController
      */
     public function assignmentManagement()
     {
-        checkPerm('mod');
+        checkPerm('mod', true);
+        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/fabric.min.js', true, true,'text/javascript','defer');
+        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/jspdf.umd.min.js', true, true,'text/javascript','defer');
+        Util::get_js('../appLms/admin/modules/certificate/certificate.js', true, true);
+
+
         if ($this->id_certificate == 0) {
             cout(getErrorUi());
         }
@@ -1144,14 +1259,46 @@ class AggregatedcertificateAlmsController extends AlmsController
             $cell[$i][] = $the_cert['lastname'] . ' ' . $the_cert['firstname'];
             $cell[$i][] = $the_cert['userid'];
             $cell[$i][] = $the_cert['title'];
-            $cell[$i][] = '<a href="index.php?r=alms/' . $this->controller_name . '/release_cert'
-                . '&amp;id_certificate=' . $this->id_certificate
-                . '&amp;id_user=' . $the_cert['idst']
-                . '&amp;id_association=' . $the_cert['idAssociation']
-                . '&amp;aggCert=1'
-                . '">'
-                . FormaLms\lib\Get::img('course/certificate.png', Lang::t('_TAKE_A_COPY', 'certificate')) . '</a>';
-            if ($the_cert['released'] > 0) {
+            if ($the_cert['on_date']) {
+                $cell[$i][] =
+                    '<div class="btn-group">
+                        <button type="button"
+                            class="waves-effect waves-light btn forma-button"
+                            onclick="download_meta_certificate('
+                                . $the_cert['idst'] . ','
+                                . '0,'
+                                . $this->id_certificate . ','
+                                . '\'pdf\','
+                                . $the_cert['idAssociation'] .
+                            ')">
+                            <i class="fas fa-file-pdf"></i> PDF
+                        </button>
+
+                        <button type="button"
+                            class="waves-effect waves-light btn forma-button"
+                            onclick="download_meta_certificate('
+                                . $the_cert['idst'] . ','
+                                . '0,'
+                                . $this->id_certificate . ','
+                                . '\'png\','
+                                . $the_cert['idAssociation'] .
+                            ')">
+                            <i class="fas fa-file-image"></i> PNG
+                        </button>
+                    </div>';
+
+            } else {
+
+                $cell[$i][] = '<a class="forma-button" href="index.php?r=alms/' . $this->controller_name . '/generateMetaCert'
+                    . '&amp;id_certificate=' . $this->id_certificate
+                        . '&amp;id_user=' . $the_cert['idst']
+                    . '&amp;id_association=' . $the_cert['idAssociation']
+                    . '&amp;aggCert=1">
+                    <i class="fas fa-file-pdf"></i> '
+                    . Lang::t('_GENERATE', 'certificate') .
+                '</a>';
+            }
+            if ($the_cert['on_date']) {
                 $cell[$i][] = '<a href="index.php?r=alms/' . $this->controller_name . '/' . $this->op['del_released']
                     . '&amp;id_certificate=' . $this->id_certificate
                     . '&amp;id_user=' . $the_cert['idst']
@@ -1193,7 +1340,7 @@ class AggregatedcertificateAlmsController extends AlmsController
      */
     public function release_cert()
     {
-        checkPerm('view');
+        checkPerm('view', true);
 
         require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
 
@@ -1206,13 +1353,27 @@ class AggregatedcertificateAlmsController extends AlmsController
         // cert table is build trough jquery datatable instead of the actuala table widget
         Util::jump_to($this->back_url);
     }
+    public function generateMetaCert()
+    {
+        checkPerm('view', true);
+
+        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
+
+        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, 0);
+        $cert = new Certificate();
+        $subs = $cert->getSubstitutionArray($id_user, $id_course, $this->id_association);
+        $res = $cert->generate_certificate($this->id_certificate, $id_user, 0, $subs, false, $this->id_association);
+
+        $back = 'index.php?r=alms/' . $this->controller_name . '/assignmentManagement&id_certificate=' . $this->id_certificate;
+        Util::jump_to($back . '&result=' . ($res ? 'ok' : 'err'));
+    }
 
     /**
      * ok.
      */
     public function delReleased()
     {
-        checkPerm('mod');
+        checkPerm('mod', true);
 
         require_once _base_ . '/lib/lib.form.php';
         require_once _base_ . '/lib/lib.upload.php';
@@ -1250,7 +1411,7 @@ class AggregatedcertificateAlmsController extends AlmsController
      */
     public function delcertificate()
     {
-        checkPerm('mod');
+        checkPerm('mod', true);
 
         if (FormaLms\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
             if ($this->aggCertLib->deleteCert($this->id_certificate)) {

@@ -130,7 +130,9 @@ class AggregatedCertificate implements Accessible
             . 'name, '
             . 'base_language, '
             . 'description, '
-            . 'user_release '
+            . 'user_release, '
+            . 'cert_structure, '
+            . 'orientation '
             . 'FROM ' . $this->table_cert
             . ' WHERE id_certificate ' . (is_array($id_cert) ? 'IN (' . implode(', ', $id_cert) . ') ' : ' = ' . $id_cert) . $tenant_query;
 

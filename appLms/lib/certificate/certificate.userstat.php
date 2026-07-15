@@ -105,7 +105,7 @@ class CertificateSubs_UserStat extends CertificateSubstitution
 
                             $rep_man = new CourseReportManager();
 
-                            $score_course = $rep_man->getUserFinalScore([$this->id_user], [$this->id_course]);
+                            $score_course = $rep_man->getUserFinalScore([$this->id_user], [$id_course]);
                             $courses_path_time += $course_info['mediumTime'];
                             $course_time += $course_info['mediumTime'];
                         }
@@ -150,7 +150,7 @@ class CertificateSubs_UserStat extends CertificateSubstitution
 
                         $rep_man = new CourseReportManager();
 
-                        $score_course = $rep_man->getUserFinalScore([$this->id_user], [$this->id_course]);
+                        $score_course = $rep_man->getUserFinalScore([$this->id_user], [$id_course]);
                         $table_course .= '<tr>'
                             . '<td style="font-size: 12px;">' . $course_info['name'] . '</td>'
                             . '<td style="font-size: 12px;" align="right">' . $course_info['mediumTime'] . '</td>'

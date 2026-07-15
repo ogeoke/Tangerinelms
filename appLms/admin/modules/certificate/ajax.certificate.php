@@ -191,5 +191,105 @@ switch ($op) {
 
         aout($json->encode($output));
         break;
+
+        case 'downloadmetacert':
+            require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.aggregated_certificate.php');
+            require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.download.php');
+
+            $id_certificate = importVar('certificate_id', true, 0);
+            $id_association = importVar('id_association', true, 0);
+            $id_user = importVar('user_id', true, 0);
+
+            $aggCertificate = new AggregatedCertificate();
+            $output = ['success' => false];
+
+            try {
+
+                $report_info = $aggCertificate->getInfoForMetaCertificate(
+                    $id_certificate,
+                    $id_association,
+                    $id_user
+                );
+
+                $info_report = current($report_info);
+
+                if (!$info_report) {
+                    throw new Exception('Meta certificate not found.');
+                }
+
+                $cert_download_name = substr($info_report['cert_send_name'], 0, -4);
+
+                $template = json_decode($info_report['cert_template'], true);
+
+                if (json_last_error() !== JSON_ERROR_NONE) {
+                    throw new Exception('Invalid meta certificate template data.');
+                }
+
+                if (!empty($template['objects']) && is_array($template['objects'])) {
+
+                    $newObjects = [];
+
+                    foreach ($template['objects'] as $object) {
+
+                        if (
+                            isset($object['type']) &&
+                            $object['type'] === 'textbox' &&
+                            !empty($object['text']) &&
+                            stripos($object['text'], '<table') !== false
+                        ) {
+
+                            // Replace HTML table with Fabric objects
+                            $newObjects = array_merge(
+                                $newObjects,
+                                $aggCertificate->convertHtmlTableToFabricObjects($object)
+                            );
+
+                        } else {
+                            // Normal HTML cleanup
+                            if (
+                                isset($object['type']) &&
+                                $object['type'] === 'textbox' &&
+                                !empty($object['text']) &&
+                                strpos($object['text'], '<') !== false
+                            ) {
+
+                                $text = html_entity_decode($object['text'], ENT_QUOTES | ENT_HTML5);
+
+                                $text = preg_replace('/<br\s*\/?>/i', "\n", $text);
+
+                                $text = strip_tags($text);
+
+                                $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5);
+
+                                $text = preg_replace("/[ \t]+/", " ", $text);
+
+                                $text = preg_replace("/\n{2,}/", "\n", $text);
+
+                                $object['text'] = trim($text);
+                            }
+
+                            $newObjects[] = $object;
+                        }
+                    }
+
+                    $template['objects'] = array_values($newObjects);
+                }
+
+                $output = [
+                    'success' => true,
+                    'template' => $template,
+                    'cert_download_name' => $cert_download_name,
+                ];
+
+            } catch (Exception $e) {
+
+                $output = [
+                    'success' => false,
+                    'error' => $e->getMessage(),
+                ];
+            }
+
+            aout($json->encode($output));
+            break;
     default:
 }

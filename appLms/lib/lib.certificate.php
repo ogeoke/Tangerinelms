@@ -948,6 +948,22 @@ class Certificate
         list($name, $cert_structure, $base_language, $orientation, $bgimage) = sql_fetch_row(sql_query($query_template));
 
         if ($array_substituton !== false) {
+            $isFabric = false;
+            if ($isAggregatedCert) {
+                json_decode($cert_structure);
+
+                if (json_last_error() === JSON_ERROR_NONE) {
+                    $decoded = json_decode($cert_structure, true);
+
+                    $isFabric = isset($decoded['version'], $decoded['objects']);
+                }
+            }
+            if ($isFabric) {
+                foreach ($array_substituton as &$value) {
+                    $value = substr(json_encode($value, JSON_UNESCAPED_UNICODE), 1, -1);
+                }
+                unset($value);
+            }
             $cert_structure = str_replace(array_keys($array_substituton), $array_substituton, $cert_structure);
         }
 
@@ -1205,7 +1221,8 @@ class Certificate
 
     public function certificateCodeExists($code)
     {
-        $query = "SELECT id_certificate FROM %lms_certificate WHERE code = '" . $code . "'";
+        $tenant_query = getTenantQuery('%lms_certificate');
+        $query = "SELECT id_certificate FROM %lms_certificate WHERE code = '" . $code . "'" . $tenant_query;
         $result = sql_query($query);
         return sql_num_rows($result) > 0;
     }

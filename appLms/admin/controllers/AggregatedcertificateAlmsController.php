@@ -115,10 +115,6 @@ class AggregatedcertificateAlmsController extends AlmsController
 
         $userCanModify = checkPerm('mod', true, 'aggregatedcertificate', 'lms');
 
-        // if ($userCanModify) {
-        //     $cont_h[] = Lang::t('_TEMPLATE', 'certificate');
-        // }
-
         $cont_h[] = '<i class="fas fa-eye" title="' . Lang::t('_PREVIEW') . '"></i>';
 
         if ($userCanModify) {
@@ -152,15 +148,6 @@ class AggregatedcertificateAlmsController extends AlmsController
                 Util::cut($aggregate_cert['description']),
             ];
 
-            // if ($userCanModify) {
-            //     $cont[] = '<a href="index.php?r=alms/' . $this->controller_name . '/layout&amp;id_certificate=' . $aggregate_cert['id_certificate'] . '&amp;edit=1" '
-            //         . 'title="' . Lang::t('_TEMPLATE', 'certificate') . '">'
-            //         . Lang::t('_TEMPLATE', 'certificate') . '</a>';
-            // }
-
-            // $cont[] = '<a href="index.php?r=alms/' . $this->controller_name . '/release_cert&amp;id_certificate=' . $aggregate_cert['id_certificate'] . '" title="' . Lang::t('_PREVIEW') . ' : ' . $title . '">
-            //     <i class="fa fa-eye"></i>
-            // </a>';
             $cont[] = '<a href="javascript:void(0);"
                 class="certificate-preview-btn"
                 data-certificate-id="' . (int)$aggregate_cert['id_certificate'] . '"
@@ -1521,7 +1508,6 @@ class AggregatedcertificateAlmsController extends AlmsController
             $cell[$i][] = $the_cert['lastname'] . ' ' . $the_cert['firstname'];
             $cell[$i][] = $the_cert['userid'];
             $cell[$i][] = $the_cert['title'];
-            logError('certificate ' . print_r($the_cert, true));
             if ($the_cert['on_date']) {
                 $cell[$i][] =
                     '<div class="btn-group">

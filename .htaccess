@@ -25,12 +25,6 @@ DirectoryIndex index.php index.html index.htm
   RewriteCond %{HTTP_HOST} ^api\.convergenceondemand\.com$ [NC]
   RewriteRule ^lms/?(.*)$ /api/$1 [L,QSA]
 
-  # 2. Route 1Gov Frontend Requests (testgov.convergenceondemand.com/lms/* -> /lms/* or root)
-  # If your code expects the /lms path removed for the frontend, use the rule below.
-  # Otherwise, if it naturally handles /lms, this rule ensures it safely stops rewriting here.
-  RewriteCond %{HTTP_HOST} ^testgov\.convergenceondemand\.com$ [NC]
-  RewriteRule ^lms/?(.*)$ /$1 [L,QSA]
-
   # ==========================================
   # Existing Tenant & Domain Rules
   # ==========================================

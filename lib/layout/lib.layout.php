@@ -98,6 +98,78 @@ class Layout
       . "\t\t" . '<link rel="Author" href="http://www.tangerine365.com/about" title="About" />' . "\n";
   }
 
+  protected static function getIndexableSeoRoutes(): array
+  {
+    return [
+      '/',
+      '/index.php?r=adm/homepage/show',
+    ];
+  }
+
+  protected static function normalizeRequestSeoRoute(?string $requestUri = null, ?string $scriptName = null): string
+  {
+    $requestUri = $requestUri ?? ($_SERVER['REQUEST_URI'] ?? '/');
+    $scriptName = $scriptName ?? ($_SERVER['SCRIPT_NAME'] ?? '');
+
+    $path = parse_url($requestUri, PHP_URL_PATH) ?: '/';
+    $query = parse_url($requestUri, PHP_URL_QUERY) ?: '';
+    $basePath = rtrim(str_replace('\\', '/', dirname($scriptName)), '/');
+
+    if ($basePath !== '' && $basePath !== '.' && $basePath !== '/' && strpos($path, $basePath) === 0) {
+      $path = substr($path, strlen($basePath));
+      if ($path === '') {
+        $path = '/';
+      }
+    }
+
+    $path = '/' . ltrim($path, '/');
+
+    return $query !== '' ? $path . '?' . $query : $path;
+  }
+
+  public static function isIndexableSeoRoute(?string $requestUri = null, ?string $scriptName = null): bool
+  {
+    return in_array(self::normalizeRequestSeoRoute($requestUri, $scriptName), self::getIndexableSeoRoutes(), true);
+  }
+
+  public static function getRobotsMeta(?string $requestUri = null, ?string $scriptName = null): string
+  {
+    return self::isIndexableSeoRoute($requestUri, $scriptName) ? 'index,follow' : 'noindex,follow';
+  }
+
+  public static function getCanonicalUrl(?string $requestUri = null, ?string $scriptName = null): string
+  {
+    // Determine scheme
+    $https = $_SERVER['HTTPS'] ?? null;
+    $xfp = $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? null;
+    $scheme = 'http';
+    if (!empty($https) && strtolower($https) !== 'off') {
+      $scheme = 'https';
+    } elseif (!empty($xfp) && strtolower($xfp) === 'https') {
+      $scheme = 'https';
+    } elseif (!empty($_SERVER['REQUEST_SCHEME'])) {
+      $scheme = $_SERVER['REQUEST_SCHEME'];
+    }
+
+    $host = $_SERVER['HTTP_HOST'] ?? ($_SERVER['SERVER_NAME'] ?? 'localhost');
+
+    // Compute base path from script name
+    $script = $scriptName ?? ($_SERVER['SCRIPT_NAME'] ?? '');
+    $basePath = rtrim(str_replace('\\', '/', dirname($script)), '/');
+    $basePath = ($basePath === '' || $basePath === '.') ? '' : $basePath;
+
+    $url = $scheme . '://' . $host;
+    if ($basePath !== '') {
+      $url .= $basePath;
+    }
+    // Ensure trailing slash
+    if (substr($url, -1) !== '/') {
+      $url .= '/';
+    }
+
+    return $url;
+  }
+
   public static function resetter()
   {
     echo '<link rel="stylesheet" type="text/css" href="' . Layout::path() . 'style/reset-fonts-grids.css" />';
@@ -382,6 +454,8 @@ class Layout
     $minimized = ($debug ? '' : '.min');
     $retArray = [
       'debug' => $debug,
+      'robots_meta' => self::getRobotsMeta(),
+      'canonical_url' => self::getCanonicalUrl(),
     ];
     // base.html.twig
     $retArray['jqueryLib'] = JQueryLib::loadJQuery($minimized);

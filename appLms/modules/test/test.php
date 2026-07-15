@@ -2680,18 +2680,14 @@ function downloadCSV()
     $back_coded = htmlentities(urlencode($back_url));
     $file = FormaLms\lib\Get::rel_path('files_lms') . "/templates/test_question_template.csv";
     if (file_exists($file)) {
-        header('Content-Description: File Transfer');
-        header('Content-Type: text/csv');
-        header('Content-Disposition: attachment; filename="' . basename($file) . '"');
-        header('Expires: 0');
-        header('Cache-Control: must-revalidate');
-        header('Pragma: public');
-        header('Content-Length: ' . filesize($file));
-        readfile($file);
-        exit;
-    } else {
-        Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded);
+        require_once _base_ . '/lib/lib.download.php';
+        $csv = file_get_contents($file);
+        if ($csv !== false) {
+            sendStrAsFile($csv, basename($file), 'UTF-8');
+        }
     }
+
+    Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded);
 }
 
 // XXX: switch

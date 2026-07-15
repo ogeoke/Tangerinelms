@@ -54,37 +54,30 @@ class Track_Poll extends Track_Object
      *
      * create a new row in the _testtrack table for tracking purpose
      *
-     * @param int $idUser      the id of the user that display the object
-     * @param int $idTest      the id of the test that is displayed
+     * @param int $idUser the id of the user that display the object
+     * @param int $idTest the id of the test that is displayed
      * @param int $idReference the idReference from the table of the lesson
      *
      * @return int idTrack if the row is created correctly otherwise false
      **/
     public function createNewTrack($id_user, $id_resource, $idReference)
     {
-        if ($this->session->get('levelCourse') < 6) {
-            $query = '
+        $query = '
             INSERT INTO ' . $GLOBALS['prefix_lms'] . "_polltrack
             (id_user, id_poll, id_reference, date_attempt)
             VALUES
-            ('" . (int) $id_user . "',
-            '" . (int) $id_resource . "',
-            '" . (int) $idReference . "',
+            ('" . (int)$id_user . "',
+            '" . (int)$id_resource . "',
+            '" . (int)$idReference . "',
             '" . date('Y-m-d H:i:s') . "')";
 
-            if (!sql_query($query)) {
-                return false;
-            }
-
-            list($idTrack) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
-            if (!$idTrack) {
-                return false;
-            } else {
-                return $idTrack;
-            }
+        if (!sql_query($query)) {
+            return false;
         }
 
-        return 0;
+        list($idTrack) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
+
+        return $idTrack ?: false;
     }
 
     /**
@@ -95,9 +88,9 @@ class Track_Poll extends Track_Object
         $query = '
 		SELECT id_track
 		FROM ' . $GLOBALS['prefix_lms'] . "_polltrack
-		WHERE id_reference='" . (int) $id_reference . "' AND id_poll='" . (int) $id_resource . "' AND id_user='" . (int) $id_user . "'";
+		WHERE id_reference='" . (int)$id_reference . "' AND id_poll='" . (int)$id_resource . "' AND id_user='" . (int)$id_user . "'";
         $rs = sql_query($query)
-            or errorCommunication('Learning_Poll.existTrack');
+        or errorCommunication('Learning_Poll.existTrack');
 
         if (sql_num_rows($rs) > 0) {
             list($id_track) = sql_fetch_row($rs);
@@ -131,9 +124,9 @@ class Track_Poll extends Track_Object
         INSERT INTO ' . $GLOBALS['prefix_lms'] . "_polltrack
         (id_poll, id_reference, id_user, data_attempt)
         VALUES
-        ('" . (int) $id_resource . "',
-        '" . (int) $id_reference . "',
-        '" . (int) $id_user . "',
+        ('" . (int)$id_resource . "',
+        '" . (int)$id_reference . "',
+        '" . (int)$id_user . "',
         '" . date('Y-m-d H:i:s') . "')";
 
         if (!sql_query($query)) {
@@ -153,7 +146,7 @@ class Track_Poll extends Track_Object
      *
      * create a new row in the _testtrack table for tracking purpose
      *
-     * @param int   $idTrack  the track of the object
+     * @param int $idTrack the track of the object
      * @param array $new_info an array with the new information
      *
      * @return bool true if success false otherwise
@@ -173,7 +166,7 @@ class Track_Poll extends Track_Object
                 $first = false;
             }
         }
-        $query .= " WHERE id_track = '" . (int) $idTrack . "'";
+        $query .= " WHERE id_track = '" . (int)$idTrack . "'";
         if (!sql_query($query)) {
             return false;
         } else {

@@ -607,6 +607,7 @@ class CourseValutation_QuestionPoll extends QuestionPoll
 		SELECT id_quest, title_quest
 		FROM ' . $GLOBALS['prefix_lms'] . "_pollquest
 		WHERE id_quest = '" . $this->id . "'"));
+        $title_quest = html_entity_decode(strip_tags($title_quest), ENT_QUOTES, 'UTF-8');
 
         $query_answer = '
 		SELECT answer
@@ -642,13 +643,13 @@ class CourseValutation_QuestionPoll extends QuestionPoll
             $num_answer[$id_a] = $num;
             $not_answer -= $num;
         }
-        $content = '"' . $num_quest . '";"' . str_replace('"', '""', $title_quest) . '";"' . $lang->def('_QUEST_COURSE_VALUTATION') . '"' . "\r\n";
+        $content = $this->csvRow([$num_quest, $title_quest, $lang->def('_QUEST_COURSE_VALUTATION')]);
 
         for ($i = $answer_info[0]; $i <= $answer_info[1]; $i += $answer_info[2]) {
             if (isset($num_answer[(string) $i]) && $max != 0) {
-                $content .= ';"' . str_replace('"', '""', $i) . '";' . $num_answer[(string) $i] . "\r\n";
+                $content .= $this->csvRow(['', (string) $i, $num_answer[(string) $i]]);
             } else {
-                $content .= ';"' . str_replace('"', '""', $i) . '";0' . "\r\n";
+                $content .= $this->csvRow(['', (string) $i, 0]);
             }
         }
 

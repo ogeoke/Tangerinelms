@@ -413,4 +413,22 @@ class QuestionPoll
     {
         return '';
     }
+
+    /**
+     * Build a CSV row using RFC-style quoting and a comma separator.
+     *
+     * @param array $fields
+     *
+     * @return string
+     */
+    protected function csvRow(array $fields)
+    {
+        $handle = fopen('php://temp', 'r+');
+        fputcsv($handle, $fields, ',', '"', '');
+        rewind($handle);
+        $row = stream_get_contents($handle);
+        fclose($handle);
+
+        return $row;
+    }
 }

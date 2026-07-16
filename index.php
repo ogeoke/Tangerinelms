@@ -104,7 +104,7 @@ if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
         if ($ssResult) {
             // SSO succeeded — redirect to appropriate destination
             $redirectUrl = $oneGovAuth->getPostLoginRedirect();
-            Util::jump_to(FormaLms\lib\Get::rel_path('base') . '/' . $redirectUrl);
+            Util::jump_to('index.php?r='.$redirectUrl);
             exit;
         }
         // SSO failed — fall through to normal flow (user will see login page)

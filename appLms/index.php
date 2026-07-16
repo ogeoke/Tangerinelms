@@ -49,7 +49,7 @@ if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
 
         if ($ssResult) {
             $redirectUrl = $oneGovAuth->getPostLoginRedirect();
-            Util::jump_to(FormaLms\lib\Get::rel_path('lms') . '/' . $redirectUrl);
+            Util::jump_to('index.php?r='.$redirectUrl);
             exit;
         }
     }

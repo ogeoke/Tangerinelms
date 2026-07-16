@@ -832,7 +832,7 @@ class OneGovAuthService
         // Default: LMS homepage for regular users, admin for admins
         $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
         if ($currentUser->isLoggedIn() && $currentUser->isAdmin()) {
-            return 'adm/dashboard/show';
+            return _homepage_;
         }
 
         return _homepage_;

@@ -1171,7 +1171,7 @@ if(!function_exists('validateSSOToken')){
 if(!function_exists('is1Gov')){
     function is1Gov(): bool
     {
-        $clientName = strtolower(self::getClientName() ?: '');
+        $clientName = strtolower(getClientName() ?: '');
         $instance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
 
         return $clientName === '1gov' || $instance === '1gov';

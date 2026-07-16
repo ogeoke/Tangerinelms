@@ -91,6 +91,27 @@ if ($maintenance === "on") {
     }
 }
 
+// --- 1Gov SSO Integration ---
+// Automatically authenticate users arriving from the 1Gov parent application.
+// Requires: ONEGOV_USER_API in .env, onegov_id column in core_user (migration).
+if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
+    require_once _base_ . '/lib/OneGov/OneGovAuthService.php';
+
+    if (\FormaLms\lib\OneGov\OneGovAuthService::shouldAuthenticate()) {
+        $oneGovAuth = \FormaLms\lib\OneGov\OneGovAuthService::getInstance();
+        $ssResult = $oneGovAuth->authenticate();
+
+        if ($ssResult) {
+            // SSO succeeded — redirect to appropriate destination
+            $redirectUrl = $oneGovAuth->getPostLoginRedirect();
+            Util::jump_to(FormaLms\lib\Get::rel_path('base') . '/' . $redirectUrl);
+            exit;
+        }
+        // SSO failed — fall through to normal flow (user will see login page)
+    }
+}
+// --- End 1Gov SSO Integration ---
+
 // old SSO-URL backward compatibility
 $sso =
     FormaLms\lib\Get::req("login_user", DOTY_MIXED, false) &&

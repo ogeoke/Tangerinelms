@@ -39,6 +39,23 @@ Boot::init(CHECK_SYSTEM_STATUS);
 // connect to the database
 $db = \FormaLms\db\DbConn::getInstance();
 
+// --- 1Gov SSO Integration ---
+if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
+    require_once _base_ . '/lib/OneGov/OneGovAuthService.php';
+
+    if (\FormaLms\lib\OneGov\OneGovAuthService::shouldAuthenticate()) {
+        $oneGovAuth = \FormaLms\lib\OneGov\OneGovAuthService::getInstance();
+        $ssResult = $oneGovAuth->authenticate();
+
+        if ($ssResult) {
+            $redirectUrl = $oneGovAuth->getPostLoginRedirect();
+            Util::jump_to(FormaLms\lib\Get::rel_path('lms') . '/' . $redirectUrl);
+            exit;
+        }
+    }
+}
+// --- End 1Gov SSO Integration ---
+
 // Log incoming request (structured) - best-effort, do not break app on failure
 try {
     require_once _base_ . '/lib/logging/ApplicationLogger.php';

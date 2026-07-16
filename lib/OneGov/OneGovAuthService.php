@@ -360,7 +360,8 @@ class OneGovAuthService
         $email = strtolower(trim($userData['email'] ?? ''));
         $firstName = $userData['firstname'] ?? '';
         $lastName = $userData['lastname'] ?? '';
-        $username = $this->generateUsername($email, $onegovId);
+        $tenantId = $userData['tenantId'] ?? '';
+        $username = $this->generateUsername($onegovId, $tenantId);
 
         // Determine the internal permission level from the 1Gov permissions string
         $level = $this->mapPermissionLevel($userData['permissions'] ?? '');
@@ -432,16 +433,26 @@ class OneGovAuthService
     }
 
     /**
-     * Generate a username from email or onegov_id when not provided by the API.
+     * Generate a username using the cicodNumber and orgCode.
+     *
+     * Username format: {orgCode}/{cicodNumber}
+     * Using cicodNumber avoids name clashes across tenants.
+     *
+     * @param string $onegovId The 1Gov cicodNumber
+     * @param string $tenantId The 1Gov tenant ID (e.g. "govlmssandbox")
      */
-    private function generateUsername(string $email, string $onegovId): string
+    private function generateUsername(string $onegovId, string $tenantId = ''): string
     {
-        if (!empty($email)) {
-            $parts = explode('@', $email);
-            return $parts[0];
+        $base = preg_replace('/[^a-zA-Z0-9]/', '', $onegovId);
+
+        if (!empty($tenantId)) {
+            $orgCode = $this->getOrgCodeByTenantId($tenantId);
+            if ($orgCode) {
+                return $orgCode . '/' . $base;
+            }
         }
 
-        return 'onegov_' . preg_replace('/[^a-zA-Z0-9]/', '', $onegovId);
+        return $base;
     }
 
     /**
@@ -559,6 +570,28 @@ class OneGovAuthService
         if ($res && sql_num_rows($res) > 0) {
             $row = sql_fetch_assoc($res);
             return (int) $row['orgId'];
+        }
+
+        return false;
+    }
+
+    /**
+     * Resolve a 1Gov tenantId string to the orgCode from core_domain_configs.
+     *
+     * @param string $tenantId The 1Gov tenant ID string
+     * @return string|false    The orgCode string on success, false if not found
+     */
+    private function getOrgCodeByTenantId(string $tenantId)
+    {
+        $tenantId = sql_escape_string(trim($tenantId));
+
+        $res = sql_query(
+            "SELECT orgCode FROM core_domain_configs WHERE domain = '{$tenantId}' LIMIT 1"
+        );
+
+        if ($res && sql_num_rows($res) > 0) {
+            $row = sql_fetch_assoc($res);
+            return $row['orgCode'] ?: false;
         }
 
         return false;

@@ -221,13 +221,39 @@ class ApplicationLogger
     {
         $headers = $data['headers'] ?? (function_exists('getallheaders') ? getallheaders() : []);
 
+        $query = $data['query'] ?? ($_GET ?? []);
+        $path = $data['path'] ?? ($data['uri'] ?? ($_SERVER['REQUEST_URI'] ?? ''));
+
+        $ignoredQueries = [
+            'adm/homepage/check_inactivity',
+        ];
+
+        $ignoredPaths = [
+            // '/some/path/to/ignore',
+        ];
+
+        // Ignore specific Forma routes
+        if (
+            isset($query['r']) &&
+            in_array($query['r'], $ignoredQueries, true)
+        ) {
+            return true;
+        }
+
+        // Ignore specific paths
+        foreach ($ignoredPaths as $ignoredPath) {
+            if (strpos($path, $ignoredPath) !== false) {
+                return true;
+            }
+        }
+
         $record = [
             'timestamp' => date('c'),
             'type' => 'request',
             'method' => $data['method'] ?? ($_SERVER['REQUEST_METHOD'] ?? 'UNKNOWN'),
             'uri' => $data['uri'] ?? ($_SERVER['REQUEST_URI'] ?? ''),
-            'path' => $data['path'] ?? ($data['uri'] ?? ($_SERVER['REQUEST_URI'] ?? '')),
-            'query' => $data['query'] ?? ($_GET ?? []),
+            'path' => $path,
+            'query' => $query,
             'ip' => $data['ip'] ?? ($_SERVER['REMOTE_ADDR'] ?? ''),
             'user_id' => $data['user_id'] ?? null,
             'tenant' => $data['tenant'] ?? null,
@@ -304,8 +330,11 @@ class ApplicationLogger
             // rotate before writing if file is already too large
             self::rotateIfNeeded($filename);
 
-            $jsonLine = json_encode($record, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-            $line = $jsonLine . PHP_EOL; // keep exactly one line per record
+            $jsonLine = json_encode(
+                $record,
+                JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+            );
+            $line = $jsonLine . PHP_EOL . PHP_EOL;
 
             $ok = (bool) @file_put_contents($filename, $line, FILE_APPEND | LOCK_EX);
 

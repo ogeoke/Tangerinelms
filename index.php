@@ -93,7 +93,7 @@ if ($maintenance === "on") {
 
 // --- 1Gov SSO Integration ---
 // Automatically authenticate users arriving from the 1Gov parent application.
-// Requires: ONEGOV_USER_API in .env, onegov_id column in core_user (migration).
+// Requires: ONEGOV_BASE_URL + ONEGOV_VALIDATE_USER_URL in .env, onegov_id column in core_user (migration).
 if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
     require_once _base_ . '/lib/OneGov/OneGovAuthService.php';
 

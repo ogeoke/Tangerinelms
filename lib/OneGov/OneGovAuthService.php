@@ -37,6 +37,20 @@ class OneGovAuthService
     private $validatedUserData;
 
     /**
+     * Permission string to internal level mapping
+     */
+    private const PERMISSION_MAP = [
+        'Super Administrator' => 'godadmin',
+        'Administrator'      => 'admin',
+        'User'                => 'user',
+    ];
+
+    /**
+     * Default language for imported users
+     */
+    private const DEFAULT_LANGUAGE = 'eng';
+
+    /**
      * Get singleton instance
      */
     public static function getInstance(): self
@@ -146,20 +160,35 @@ class OneGovAuthService
             return null;
         }
 
-        $apiUrl = $this->getApiUrl();
+        $apiUrl = $this->getValidateUserUrl();
         if (empty($apiUrl)) {
-            self::logSsoError('ONEGOV_USER_API environment variable is not configured');
+            self::logSsoError('ONEGOV_BASE_URL or ONEGOV_VALIDATE_USER_URL environment variable is not configured');
 
             return null;
         }
 
-        $userData = $this->callOneGovApi($apiUrl, $token);
-        if ($userData === null) {
+        $rawResponse = $this->callOneGovApi($apiUrl, $token);
+        if ($rawResponse === null) {
+            return null;
+        }
+
+        if (($rawResponse['status'] ?? '') !== 'SUCCESS') {
+            self::logSsoError('1Gov API returned non-SUCCESS status', [
+                'status' => $rawResponse['status'] ?? 'unknown',
+            ]);
+
+            return null;
+        }
+
+        $userData = $rawResponse['user'] ?? null;
+        if (!is_array($userData)) {
+            self::logSsoError('1Gov API response missing user object');
+
             return null;
         }
 
         // Validate required fields
-        $requiredFields = ['user_id', 'email'];
+        $requiredFields = ['email'];
         foreach ($requiredFields as $field) {
             if (empty($userData[$field])) {
                 self::logSsoError('API response missing required field: ' . $field);
@@ -174,11 +203,16 @@ class OneGovAuthService
     }
 
     /**
-     * Get the 1Gov API URL from environment configuration.
+     * Build the full validate-user URL from environment configuration.
+     *
+     * Uses ONEGOV_BASE_URL + ONEGOV_VALIDATE_USER_URL.
      */
-    private function getApiUrl(): string
+    private function getValidateUserUrl(): string
     {
-        return \EnvUtil::getEnv('ONEGOV_USER_API') ?: '';
+        $baseUrl = rtrim(\EnvUtil::getEnv('ONEGOV_BASE_URL') ?: '', '/');
+        $validatePath = \EnvUtil::getEnv('ONEGOV_VALIDATE_USER_URL') ?: '';
+
+        return $baseUrl . '/' . ltrim($validatePath, '/');
     }
 
     /**
@@ -258,21 +292,21 @@ class OneGovAuthService
      * Find an existing Forma LMS user matching the 1Gov user data.
      *
      * Lookup order:
-     * 1. by onegov_id (stable external identifier)
+     * 1. by onegov_id (cicodNumber — stable external identifier)
      * 2. by email (fallback for existing/migrated users)
      *
      * If matched by email, associates the onegov_id with the existing account.
      *
-     * @param array $userData Validated user data from 1Gov API
+     * @param array $userData Validated user data from 1Gov API (the `user` object)
      * @return array|null     User info array (numeric keys) or null if not found
      */
     public function findUser(array $userData): ?array
     {
         $aclManager = $this->getAclManager();
-        $onegovId = $userData['user_id'] ?? '';
+        $onegovId = $userData['cicodNumber'] ?? '';
         $email = $userData['email'] ?? '';
 
-        // 1. Lookup by onegov_id
+        // 1. Lookup by onegov_id (cicodNumber)
         if (!empty($onegovId) && sql_column_exists('core_user', 'onegov_id')) {
             $userInfo = $aclManager->getUserInfoByField('onegov_id', $onegovId);
             if ($userInfo !== false) {
@@ -298,7 +332,7 @@ class OneGovAuthService
      * Associate a 1Gov external ID with an existing Forma LMS user.
      *
      * @param int    $idst     The user's idst
-     * @param string $onegovId The 1Gov external user ID
+     * @param string $onegovId The 1Gov external user ID (cicodNumber)
      */
     private function associateOneGovId(int $idst, string $onegovId): void
     {
@@ -315,21 +349,24 @@ class OneGovAuthService
      *
      * Follows the pattern established by registerLdapUser() in lib.aclmanager.php.
      *
-     * @param array $userData Validated user data from 1Gov API
+     * @param array $userData Validated user data from 1Gov API (the `user` object)
      * @return int|false      The new user's idst on success, false on failure
      */
     public function importUser(array $userData)
     {
         $aclManager = $this->getAclManager();
 
-        $onegovId = $userData['user_id'] ?? '';
+        $onegovId = $userData['cicodNumber'] ?? '';
         $email = strtolower(trim($userData['email'] ?? ''));
-        $firstName = $userData['first_name'] ?? '';
-        $lastName = $userData['last_name'] ?? '';
-        $username = $userData['username'] ?? $this->generateUsername($email, $onegovId);
+        $firstName = $userData['firstname'] ?? '';
+        $lastName = $userData['lastname'] ?? '';
+        $username = $this->generateUsername($email, $onegovId);
+
+        // Determine the internal permission level from the 1Gov permissions string
+        $level = $this->mapPermissionLevel($userData['permissions'] ?? '');
 
         // Generate an unusable random password (SSO-only accounts)
-        $password = md5(uniqid((string) rand(), true));
+        $password = '1Gov';
         $alreadyEncrypted = true;
 
         // Ensure username is unique
@@ -364,7 +401,7 @@ class OneGovAuthService
             return false;
         }
 
-        // Store onegov_id
+        // Store onegov_id (cicodNumber)
         $this->associateOneGovId($idst, $onegovId);
 
         // Set lastenter (following registerLdapUser pattern)
@@ -374,13 +411,24 @@ class OneGovAuthService
             date('Y-m-d H:i:s')
         );
 
-        // Subscribe to base groups (following registerLdapUser pattern)
-        $this->addToBaseGroups($idst);
+        // Subscribe to groups based on permission level and tenant org chart
+        $this->addToGroups($idst, $level, $userData);
 
         // Accept privacy policy if configured
         $this->acceptPrivacyPolicy($idst);
 
         return $idst;
+    }
+
+    /**
+     * Map the 1Gov permission string to an internal permission level.
+     *
+     * @param string $permission The permission string from the 1Gov API
+     * @return string            One of: 'godadmin', 'admin', 'user'
+     */
+    private function mapPermissionLevel(string $permission): string
+    {
+        return self::PERMISSION_MAP[$permission] ?? 'user';
     }
 
     /**
@@ -414,30 +462,106 @@ class OneGovAuthService
     }
 
     /**
-     * Add user to the standard base groups.
-     * Follows the pattern from registerLdapUser().
+     * Add user to groups based on their permission level and tenant org chart.
+     *
+     * Permission mapping:
+     *  - "Super Administrator" = godadmin
+     *  - "Administrator"       = admin
+     *  - "User"                 = user
+     *
+     * Tenant org chart:
+     *  - Looks up the tenant by tenantId (1Gov) via core_domain_configs.domain
+     *  - Adds user to /oc_{orgId} and /ocd_{orgId}
+     *  - Applies enrollment rules for the new user
+     *
+     * @param int    $idst     The user's idst
+     * @param string $level    The internal permission level (godadmin, admin, user)
+     * @param array  $userData The full 1Gov user data (for tenant lookup)
      */
-    private function addToBaseGroups(int $idst): void
+    private function addToGroups(int $idst, string $level, array $userData): void
     {
         $aclManager = $this->getAclManager();
 
-        // USER level group
-        $userGroup = $aclManager->getGroup(false, ADMIN_GROUP_USER);
-        if (!empty($userGroup[ACL_INFO_IDST])) {
-            $aclManager->addToGroup($userGroup[ACL_INFO_IDST], $idst);
+        // Determine the level group path
+        switch ($level) {
+            case 'godadmin':
+                $levelPath = ADMIN_GROUP_GODADMIN;
+                break;
+            case 'admin':
+                $levelPath = ADMIN_GROUP_ADMIN;
+                break;
+            default:
+                $levelPath = ADMIN_GROUP_USER;
+                break;
         }
 
-        // Root orgchart group
-        $ocGroup = $aclManager->getGroup(false, '/oc_0');
-        if (!empty($ocGroup[ACL_INFO_IDST])) {
-            $aclManager->addToGroup($ocGroup[ACL_INFO_IDST], $idst);
+        // Subscribe to level group
+        $group = $aclManager->getGroupST($levelPath);
+        $aclManager->addToGroup($group, $idst);
+
+        // Subscribe to root orgchart group
+        $group = $aclManager->getGroupST('/oc_0');
+        $aclManager->addToGroup($group, $idst);
+
+        // Subscribe to root orgchart detail group
+        $group = $aclManager->getGroupST('/ocd_0');
+        $aclManager->addToGroup($group, $idst);
+
+        // Resolve tenant and add to the correct org chart node
+        $tenantId = $userData['tenantId'] ?? '';
+        $entities = [];
+
+        if (!empty($tenantId)) {
+            $idOrg = $this->getOrgIdByTenantId($tenantId);
+
+            if ($idOrg !== false) {
+                $oc = $aclManager->getGroupST('/oc_' . $idOrg);
+                $ocd = $aclManager->getGroupST('/ocd_' . $idOrg);
+                $aclManager->addToGroup($oc, $idst);
+                $aclManager->addToGroup($ocd, $idst);
+                $entities[$oc] = $oc;
+                $entities[$ocd] = $ocd;
+            } else {
+                self::logSsoError('1Gov tenantId not found in LMS domain configs', [
+                    'tenantId' => $tenantId,
+                ]);
+            }
         }
 
-        // Root orgchart detail group
-        $ocdGroup = $aclManager->getGroup(false, '/ocd_0');
-        if (!empty($ocdGroup[ACL_INFO_IDST])) {
-            $aclManager->addToGroup($ocdGroup[ACL_INFO_IDST], $idst);
+        // Apply enrollment rules
+        $enrollrules = new \EnrollrulesAlms();
+        $enrollrules->newRules(
+            '_NEW_USER',
+            [$idst],
+            self::DEFAULT_LANGUAGE,
+            0, // idOrg
+            !empty($entities) ? $entities : false
+        );
+    }
+
+    /**
+     * Resolve a 1Gov tenantId string to the internal LMS orgId.
+     *
+     * The 1Gov tenantId (e.g. "govlmssandbox") maps to the domain column
+     * in core_domain_configs, which stores the subdomain/tenant identifier.
+     *
+     * @param string $tenantId The 1Gov tenant ID string
+     * @return int|false       The orgId integer on success, false if not found
+     */
+    private function getOrgIdByTenantId(string $tenantId)
+    {
+        $tenantId = sql_escape_string(trim($tenantId));
+
+        $res = sql_query(
+            "SELECT orgId FROM core_domain_configs WHERE domain = '{$tenantId}' LIMIT 1"
+        );
+
+        if ($res && sql_num_rows($res) > 0) {
+            $row = sql_fetch_assoc($res);
+            return (int) $row['orgId'];
         }
+
+        return false;
     }
 
     /**
@@ -533,6 +657,12 @@ class OneGovAuthService
 
                 return false;
             }
+        } else {
+            // User exists — update permission level if it changed
+            $this->syncPermissionLevel($userInfo, $userData);
+
+            // Ensure user is in the correct tenant org chart
+            $this->syncTenantOrgGroup($userInfo, $userData);
         }
 
         // Check user is not suspended
@@ -567,6 +697,101 @@ class OneGovAuthService
         ]);
 
         return false;
+    }
+
+    /**
+     * Sync the user's permission level on each login.
+     *
+     * If the permission from 1Gov differs from the current level,
+     * move the user to the correct group.
+     *
+     * @param array $userInfo The existing Forma LMS user info
+     * @param array $userData The 1Gov API user data
+     */
+    private function syncPermissionLevel(array $userInfo, array $userData): void
+    {
+        $idst = $userInfo[ACL_INFO_IDST] ?? 0;
+        if (empty($idst)) {
+            return;
+        }
+
+        $newLevel = $this->mapPermissionLevel($userData['permissions'] ?? '');
+
+        // Determine the current level from the user info
+        $currentLevel = $userInfo['level'] ?? '';
+        $currentPermissionKey = '';
+        foreach (self::PERMISSION_MAP as $apiPerm => $internalPerm) {
+            if ($currentLevel === constant($internalPerm === 'godadmin' ? 'ADMIN_GROUP_GODADMIN' : ($internalPerm === 'admin' ? 'ADMIN_GROUP_ADMIN' : 'ADMIN_GROUP_USER'))) {
+                $currentPermissionKey = $internalPerm;
+                break;
+            }
+        }
+
+        // If level hasn't changed, nothing to do
+        if ($currentPermissionKey === $newLevel) {
+            return;
+        }
+
+        // Remove from old level group, add to new
+        $aclManager = $this->getAclManager();
+
+        $oldGroupPath = $currentPermissionKey === 'godadmin' ? ADMIN_GROUP_GODADMIN
+            : ($currentPermissionKey === 'admin' ? ADMIN_GROUP_ADMIN : ADMIN_GROUP_USER);
+
+        $newGroupPath = $newLevel === 'godadmin' ? ADMIN_GROUP_GODADMIN
+            : ($newLevel === 'admin' ? ADMIN_GROUP_ADMIN : ADMIN_GROUP_USER);
+
+        $oldGroup = $aclManager->getGroupST($oldGroupPath);
+        if (!empty($oldGroup)) {
+            $aclManager->removeFromGroup($oldGroup, $idst);
+        }
+
+        $newGroup = $aclManager->getGroupST($newGroupPath);
+        if (!empty($newGroup)) {
+            $aclManager->addToGroup($newGroup, $idst);
+        }
+    }
+
+    /**
+     * Ensure the user is in the correct tenant org chart group.
+     *
+     * If the user's tenant has changed (e.g. moved to a different org),
+     * add them to the new org chart groups.
+     *
+     * @param array $userInfo The existing Forma LMS user info
+     * @param array $userData The 1Gov API user data
+     */
+    private function syncTenantOrgGroup(array $userInfo, array $userData): void
+    {
+        $idst = $userInfo[ACL_INFO_IDST] ?? 0;
+        if (empty($idst)) {
+            return;
+        }
+
+        $tenantId = $userData['tenantId'] ?? '';
+        if (empty($tenantId)) {
+            return;
+        }
+
+        $idOrg = $this->getOrgIdByTenantId($tenantId);
+        if ($idOrg === false) {
+            return;
+        }
+
+        $aclManager = $this->getAclManager();
+
+        // Check if user is already in this org's groups
+        $ocGroup = $aclManager->getGroupST('/oc_' . $idOrg);
+        $members = $aclManager->getGroupMembers($ocGroup);
+
+        if (in_array($idst, $members)) {
+            return; // Already in the correct org
+        }
+
+        // Add to the new org chart groups
+        $ocdGroup = $aclManager->getGroupST('/ocd_' . $idOrg);
+        $aclManager->addToGroup($ocGroup, $idst);
+        $aclManager->addToGroup($ocdGroup, $idst);
     }
 
     // =========================================================================

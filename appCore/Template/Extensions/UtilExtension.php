@@ -53,6 +53,9 @@ class UtilExtension extends \Twig\Extension\AbstractExtension
             new TwigFunction('Util_isMultiTier', function () {
                 return isMultiTier();
             }),
+            new TwigFunction('Util_is1Gov', function () {
+                return is1Gov();
+            }),
         ];
     }
 }

@@ -293,7 +293,7 @@ class OneGovAuthService
      *
      * Lookup order:
      * 1. by onegov_id (cicodNumber — stable external identifier)
-     * 2. by email (fallback for existing/migrated users)
+     * 2. by email restricted to tenant (fallback for existing/migrated users)
      *
      * If matched by email, associates the onegov_id with the existing account.
      *
@@ -305,6 +305,7 @@ class OneGovAuthService
         $aclManager = $this->getAclManager();
         $onegovId = $userData['cicodNumber'] ?? '';
         $email = $userData['email'] ?? '';
+        $tenantId = $userData['tenantId'] ?? '';
 
         // 1. Lookup by onegov_id (cicodNumber)
         if (!empty($onegovId) && sql_column_exists('core_user', 'onegov_id')) {
@@ -314,9 +315,10 @@ class OneGovAuthService
             }
         }
 
-        // 2. Fallback: lookup by email (case-insensitive)
+        // 2. Fallback: lookup by email restricted to tenant
         if (!empty($email)) {
-            $userInfo = $aclManager->getUserByEmail(strtolower(trim($email)));
+            $orgId = !empty($tenantId) ? $this->getOrgIdByTenantId($tenantId) : null;
+            $userInfo = $aclManager->getUserByEmail(strtolower(trim($email)), $orgId);
             if ($userInfo !== false) {
                 // Associate onegov_id with this existing account
                 $this->associateOneGovId($userInfo[ACL_INFO_IDST], $onegovId);
@@ -342,6 +344,21 @@ class OneGovAuthService
 
         $escapedId = sql_escape_string($onegovId);
         sql_query("UPDATE core_user SET onegov_id = '{$escapedId}' WHERE idst = " . (int) $idst);
+    }
+
+    /**
+     * Set the tenant_id (orgId) for a user in core_user.
+     *
+     * @param int $idst  The user's idst
+     * @param int $orgId The orgId from core_domain_configs
+     */
+    private function setTenantId(int $idst, int $orgId): void
+    {
+        if (!sql_column_exists('core_user', 'tenant_id')) {
+            return;
+        }
+
+        sql_query("UPDATE core_user SET tenant_id = " . (int) $orgId . " WHERE idst = " . (int) $idst);
     }
 
     /**
@@ -404,6 +421,14 @@ class OneGovAuthService
 
         // Store onegov_id (cicodNumber)
         $this->associateOneGovId($idst, $onegovId);
+
+        // Set tenant_id to the orgId from core_domain_configs
+        if (!empty($tenantId)) {
+            $orgId = $this->getOrgIdByTenantId($tenantId);
+            if ($orgId !== false) {
+                $this->setTenantId($idst, $orgId);
+            }
+        }
 
         // Set lastenter (following registerLdapUser pattern)
         $aclManager->updateUser(

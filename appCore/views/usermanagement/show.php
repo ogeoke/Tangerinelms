@@ -1,7 +1,23 @@
 <?php
-echo getContentHeader('User Management', [
-    ['label' => 'User Management']
-]);
+  if (!empty($dashboardType)) {
+      $titles = [
+          'all' => Lang::t('_USERS', 'standard'),
+          'online' => Lang::t('_ONLINE_USER', 'dashboard'),
+          'inactive' => 'Inactive Users',
+          'suspended' => Lang::t('_SUSPENDED_USER', 'dashboard'),
+          'new' => Lang::t('_NEW_USER', 'dashboard') . 's',
+          'waiting' => Lang::t('_WAITING_USERS', 'admin_directory'),
+      ];
+
+      echo getContentHeader($titles[$dashboardType], [
+        ['label' => 'User Management']
+      ]);
+  } else {
+      echo getContentHeader('User Management', [
+        ['label' => 'User Management']
+      ]);
+  }
+
 ?>
 <div class="std_block">
   <?php if (isset($result_message)) {
@@ -9,7 +25,6 @@ echo getContentHeader('User Management', [
   } ?>
   <div id="ui_feedback_box"></div>
   <?php
-
   $_other_links = '';
   if ($permissions['approve_waiting_user'] && $num_waiting_users > 0) {
     $_other_links .= '<a class="  me-20" href="index.php?r=' . $this->link . '/show_waiting" '
@@ -260,7 +275,7 @@ echo getContentHeader('User Management', [
     //render table
     $this->widget('table', [
       'id' => 'usertable',
-      'ajaxUrl' => 'ajax.adm_server.php?r=' . $this->link . '/gettabledata',
+      'ajaxUrl' => 'ajax.adm_server.php?r=' . $this->link . '/gettabledata'  . (!empty($dashboardType) ? '&type=' . $dashboardType : ''),
       'sort' => 'userid',
       'columns' => $columns_arr,
       'fields' => $arr_fields,

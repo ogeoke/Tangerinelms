@@ -131,6 +131,7 @@ class UsermanagementAdmController extends AdmController
     {
         require_once _adm_ . '/lib/lib.field.php';
 
+        $dashboardType  = FormaLms\lib\Get::req('type', DOTY_STRING, '');
         $fman = new FieldList();
         $fields = $fman->getFlatAllFields(['framework', 'lms']);
 
@@ -234,6 +235,7 @@ class UsermanagementAdmController extends AdmController
             'num_waiting_users' => $this->model->getWaitingUsersTotal(),
             'num_deleted_users' => $this->model->getDeletedUsersTotal(),
             'num_incompleteprofile_users' => $this->model->getIncompleteProfileUsersTotal(),
+            'dashboardType' => $dashboardType ,
         ]);
     }
 
@@ -292,7 +294,7 @@ class UsermanagementAdmController extends AdmController
         }
 
         $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
-
+        $dashboardType = FormaLms\lib\Get::req('type', DOTY_STRING, '');
         $searchFilter = [
             'text' => $filter_text,
             'suspended' => (FormaLms\lib\Get::req('suspended', DOTY_INT, 1) > 0 ? true : false),
@@ -303,7 +305,7 @@ class UsermanagementAdmController extends AdmController
             $searchFilter['dyn_filter'] = $dyn_filter;
         }
 
-        $total = $this->model->getTotalUsers($idOrg, $descendants, $searchFilter, true);
+        $total = $this->model->getTotalUsers($idOrg, $descendants, $searchFilter, true, 'none', [] , $dashboardType);
         if ($startIndex >= $total) {
             if ($total < $results) {
                 $startIndex = 0;
@@ -319,7 +321,7 @@ class UsermanagementAdmController extends AdmController
             'dir' => $dir,
         ];
 
-        $list = $this->model->getUsersList($idOrg, $descendants, $pagination, $searchFilter, true);
+        $list = $this->model->getUsersList($idOrg, $descendants, $pagination, $searchFilter, true, 'none', [] , $dashboardType);
 
         //prepare the data for sending
         $acl_man = \FormaLms\lib\Forma::getAclManager();
@@ -3054,8 +3056,12 @@ class UsermanagementAdmController extends AdmController
 
         Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
         Util::get_js(FormaLms\lib\Get::rel_path('adm') . '/views/usermanagement/waiting_users.js', true, true);
+
+        $dashboardType  = FormaLms\lib\Get::req('type', DOTY_STRING, '');
+
         $this->render('show_waiting', [
             'filter_text' => '',
+            'dashboardType' => $dashboardType ,
         ]);
     }
 
@@ -3189,8 +3195,9 @@ class UsermanagementAdmController extends AdmController
         $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
         $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
         $filter = FormaLms\lib\Get::req('filter', DOTY_STRING, '');
+        $dashboardType  = FormaLms\lib\Get::req('type', DOTY_STRING, '');
 
-        $total = $this->model->getWaitingUsersTotal($filter);
+        $total = $this->model->getWaitingUsersTotal($filter, $dashboardType);
         if ($startIndex >= $total) {
             if ($total < $results) {
                 $startIndex = 0;
@@ -3206,7 +3213,7 @@ class UsermanagementAdmController extends AdmController
             'dir' => $dir,
         ];
 
-        $list = $this->model->getWaitingUsersList($pagination, $filter);
+        $list = $this->model->getWaitingUsersList($pagination, $filter, $dashboardType);
 
         //format models' data
         $records = [];

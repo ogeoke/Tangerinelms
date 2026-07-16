@@ -177,13 +177,14 @@ class UsermanagementAdm extends Model implements Accessible
         return $output;
     }
 
-    public function getUsersList($idOrg, $descendants = false, $pagination = [], $filter = false, $usersFilter = false, $learning_filter = 'none', $columnsFilter = [])
+    public function getUsersList($idOrg, $descendants = false, $pagination = [], $filter = false, $usersFilter = false, $learning_filter = 'none', $columnsFilter = [], $dashboardType = 'all')
     {
         require_once _adm_ . '/lib/lib.field.php';
 
         $acl_man = \FormaLms\lib\Forma::getAclManager();
         $acl_man->include_suspended = true;
-
+        $dashboardFilter = $this->getDashboardUsersFilter($dashboardType);
+        
         //retrieve custom fields definitions data
         $fman = new FieldList();
         $fields = $fman->getAllFields();
@@ -396,6 +397,8 @@ class UsermanagementAdm extends Model implements Accessible
                     . $queryUserFilter_1
                     . ($useSuspended ? '' : ' AND u.valid = 1 ') . ' '
                     . ($useAnonymous ? '' : " AND u.userid <> '/Anonymous' ") . ' ';
+                
+                $query .= $this->getDashboardUsersFilter($dashboardType);
 
                 if ($searchFilter) {
                     if(strtolower($searchFilter) === 'ldap'){
@@ -746,12 +749,13 @@ class UsermanagementAdm extends Model implements Accessible
         return $users_rows;
     }
 
-    public function getTotalUsers($idOrg, $descendants = false, $filter = false, $usersFilter = false, $learning_filter = 'none', $columnsFilter = [])
+    public function getTotalUsers($idOrg, $descendants = false, $filter = false, $usersFilter = false, $learning_filter = 'none', $columnsFilter = [], $dashboardType = 'all')
     {
         $useAnonymous = false;
         $searchFilter = isset($filter['text']) ? $filter['text'] : false;
         $useSuspended = isset($filter['suspended']) ? (bool)$filter['suspended'] : true;
         $dynFilter = isset($filter['dyn_filter']) ? $filter['dyn_filter'] : false;
+        $dashboardFilter = $this->getDashboardUsersFilter($dashboardType);
 
         $acl_man = \FormaLms\lib\Forma::getAclManager();
         $acl_man->include_suspended = true;
@@ -881,6 +885,7 @@ class UsermanagementAdm extends Model implements Accessible
             }
         }
         $filtered_query .= getTenantQuery('%adm_user','u','tenant_id',false);
+        $filtered_query .= $dashboardFilter;
         $res = sql_query($filtered_query) ?? [];
         $row = $this->db->fetch_row($res);
 
@@ -2829,11 +2834,18 @@ class UsermanagementAdm extends Model implements Accessible
         return $output;
     }
 
-    public function getWaitingUsersTotal($filter = false)
+    public function getWaitingUsersTotal($filter = false, $dashboardType = 'all')
     {
+        $dashboardFilter = $this->getDashboardUsersFilter($dashboardType);
         $query = 'SELECT COUNT(*) '
             . ' FROM %adm_user_temp as w LEFT JOIN %adm_user as u ON (w.create_by_admin = u.idst)'
-            . ' WHERE (w.confirmed > 0 OR  w.confirmed = 0)';
+            . ' WHERE 1 ';
+        
+        if($dashboardType){
+            $query .= $dashboardFilter;
+        }else{
+            $query .= " AND (w.confirmed > 0 OR  w.confirmed = 0)";
+        }
 
         if ($filter) {
             $query .= " AND (w.userid LIKE '%" . $filter . "%' "
@@ -2853,7 +2865,7 @@ class UsermanagementAdm extends Model implements Accessible
         return $output;
     }
 
-    public function getWaitingUsersList($pagination = [], $filter = false)
+    public function getWaitingUsersList($pagination = [], $filter = false, $dashboardType = 'all')
     {
         if (!is_array($pagination)) {
             $pagination = [];
@@ -2861,7 +2873,7 @@ class UsermanagementAdm extends Model implements Accessible
 
         $startIndex = (isset($pagination['startIndex']) ? $pagination['startIndex'] : 0);
         $results = (isset($pagination['results']) ? $pagination['results'] : FormaLms\lib\Get::sett('visuItem', 25));
-
+        $dashboardFilter = $this->getDashboardUsersFilter($dashboardType);
         $dir = 'ASC';
         if (isset($pagination['dir'])) {
             $_pdir = str_replace('yui-dt-', '', strtolower($pagination['dir']));
@@ -2902,7 +2914,12 @@ class UsermanagementAdm extends Model implements Accessible
 
         $query = 'SELECT w.idst, w.userid, w.firstname, w.lastname, w.email, w.confirmed, w.request_on as insert_date, u.userid as inserted_by '
             . ' FROM %adm_user_temp as w LEFT JOIN %adm_user as u ON (w.create_by_admin = u.idst) '
-            . ' WHERE (w.confirmed > 0 OR  w.confirmed = 0)';
+            . ' WHERE 1 ';
+        if($dashboardType){
+            $query .= $dashboardFilter;
+        }else{
+            $query .= " AND (w.confirmed > 0 OR  w.confirmed = 0)";
+        }
 
         if ($filter) {
             $query .= " AND (w.userid LIKE '%" . $filter . "%' "
@@ -4052,5 +4069,37 @@ class UsermanagementAdm extends Model implements Accessible
         }
 
         return count($restored) > 0;
+    }
+    private function getDashboardUsersFilter($dashboardType)
+    {
+        switch ($dashboardType) {
+            case 'online':
+                return sprintf(
+                    " AND u.lastenter > '%s' ",
+                    date('Y-m-d H:i:s', time() - REFRESH_LAST_ENTER)
+                );
+
+            case 'inactive':
+                return sprintf(
+                    " AND u.lastenter < '%s' ",
+                    date('Y-m-d', time() - (30 * 86400)) . ' 00:00:00'
+                ) . " AND u.userid <> '/Anonymous' ";
+
+            case 'suspended':
+                return " AND u.valid = 0 AND u.userid <> '/Anonymous' ";
+
+            case 'waiting':
+                return " AND w.confirmed = 1 ";
+
+            case 'new':
+                return sprintf(
+                    " AND u.register_date > '%s' ",
+                    date('Y-m-d', time() - (7 * 86400)) . ' 00:00:00'
+                );
+
+            case 'all':
+            default:
+                return '';
+        }
     }
 }

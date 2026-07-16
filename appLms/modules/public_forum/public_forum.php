@@ -2532,9 +2532,8 @@ function message()
             }
 
             $msgtext .= '<div class="forum_post_title">' . $lang->def('_SUBJECT') . ' : ' . $message_info['title'] . '</div>';
-            $msgtext .= '<div class="">'
-                . str_replace('[quote]', '<blockquote class="forum_quote">', str_replace('[/quote]', '</blockquote>', $message_info['textof']))
-                . '</div>';
+
+            $msgtext .= '<div class="">' . formatForumMessage($message_info['textof']) . '</div>';
 
             if ($message_info['modified_by'] != 0) {
                 $modify_by = $message_info['modified_by'];
@@ -2594,7 +2593,6 @@ function message()
         }
         $tb->addBodyExpanded('<ul class="link_list_inline align-right">' . $action . '</ul>', 'forum_action');
 
-
         $output .='
         <div class="card mb-4 p-3" style="background-color: #fff;">
             <div class="d-flex align-items-center justify-content-center gap-4 flex-column flex-sm-row">
@@ -2621,7 +2619,7 @@ function message()
                     <div class="forum_post_title">' . $message_info['title'] . '</div>
                     <p class="text-muted"><em></em></p>
 
-                    <div class="">'. str_replace('[quote]', '<blockquote class="forum_quote">', str_replace('[/quote]', '</blockquote>', $message_info['textof'])). '</div>
+                    <div class="">' . formatForumMessage($message_info['textof']) . '</div>
 
 
                     <div class="mt-3 text-end">
@@ -2918,9 +2916,7 @@ function showMessageForAdd($id_thread, $how_much)
         } else {
             $msgtext .= '<div class="forum_post_title">' . $lang->def('_SUBJECT') . ' : ' . $message_info['title'] . '</div>';
 
-            $msgtext .= '<div class="forum_post_text">'
-                . str_replace('[quote]', '<blockquote class="forum_quote">', str_replace('[/quote]', '</blockquote>', $message_info['textof']))
-                . '</div>';
+            $msgtext .= '<div class="forum_post_text">' . formatForumMessage($message_info['textof']) . '</div>';
 
             if ($message_info['modified_by'] != 0) {
                 $modify_by = $message_info['modified_by'];
@@ -3961,7 +3957,7 @@ function forumsearchmessage()
                     . '</div>';
             }
 
-            $textof = str_replace('[quote]', '<blockquote class="forum_quote">', str_replace('[/quote]', '</blockquote>', $message_info['textof']));
+            $textof = formatForumMessage($message_info['textof']);
             $msgtext .= '<div class="forum_post_title">' . $lang->def('_SUBJECT') . ' : '
                 . ($search_arg !== ''
                     ? preg_replace($search_arg, '<span class="filter_evidence">' . $search_arg . '</span>', $message_info['title'])
@@ -4808,4 +4804,34 @@ function forumDispatch($op)
             break;
         //-----------------------------------------------//
     }
+}
+
+function formatForumMessage($text)
+{
+    // Convert literal \n into actual newlines
+    $text = str_replace(['\\n', '\n'], "\n", $text);
+
+    // Fix escaped apostrophes: let\'s, let\\'s, etc.
+    $text = preg_replace("/\\\\+'/", "'", $text);
+
+    // Remove TinyMCE clipboard markers
+    $text = str_replace(
+        [
+            '<!--StartFragment -->',
+            '<!--StartFragment-->',
+            '<!--EndFragment -->',
+            '<!--EndFragment-->'
+        ],
+        '',
+        $text
+    );
+
+    // Convert forum quote tags
+    $text = str_replace(
+        ['[quote]', '[/quote]'],
+        ['<blockquote class="forum_quote">', '</blockquote>'],
+        $text
+    );
+
+    return $text;
 }

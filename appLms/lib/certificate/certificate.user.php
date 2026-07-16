@@ -46,7 +46,7 @@ class CertificateSubs_User extends CertificateSubstitution
         $user = $aclman->getUser($this->id_user, false);
 
         if ($this->id_meta) {
-            $sql = 'SELECT title, description FROM %lms_certificate_meta WHERE idMetaCertificate = ' . $this->id_meta;
+            $sql = 'SELECT title, description FROM %lms_aggregated_cert_metadata WHERE idCertificate = ' . $this->id_meta;
             $query = sql_query($sql);
             list($title_meta, $description_meta) = sql_fetch_row($query);
 

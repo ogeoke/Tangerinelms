@@ -227,13 +227,13 @@ table.dataTable.display tbody > tr > .selected {
   cursor: pointer;
 }
 
-.custom-scroll-container {
+/* .custom-scroll-container {
   scrollbar-color: #fff var(--color-primary);
   scrollbar-width: thin;
 	overflow-x: auto;
 	white-space: nowrap;
 	scroll-behavior: smooth;
-}
+} */
 
 
 div.calendar {
@@ -1672,6 +1672,892 @@ input:checked + .slider::before {
 .theme-primary .form-check .form-check-label {
   margin-bottom: 0 !important;
   padding-left: 0 !important;
+}
+
+/* Modernized Course Header and Navigation overrides */
+
+/* Reset old styles */
+.section-coourse {
+  border: none !important;
+  background: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin-top: 15px !important;
+  margin-bottom: 25px !important;
+}
+
+.section-coourse__header {
+  border: none !important;
+  background: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.section-coourse__menu {
+  border: none !important;
+  background: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+/* Course Header Card */
+.section-coourse__header-card {
+  display: flex;
+  align-items: center;
+  background-color: #ffffff;
+  border-radius: 20px;
+  padding: 24px 30px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+  gap: 24px;
+}
+
+/* Course Logo Image */
+img.section-coourse__img {
+  width: 320px !important;
+  height: 120px !important;
+  border-radius: 10px !important;
+  object-fit: cover !important;
+  flex-shrink: 0 !important;
+  margin: 0 !important;
+  display: block !important;
+}
+
+/* Details and title */
+.section-coourse__header-details {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex-grow: 1;
+}
+
+h1.section-coourse__title {
+  font-family: 'Outfit', 'Inter', 'Segoe UI', sans-serif;
+  font-size: 28px !important;
+  font-weight: 700 !important;
+  color: #2E5A27 !important; /* Dark forest green */
+  margin: 0 0 12px 0 !important;
+  padding: 0 !important;
+  line-height: 1.2 !important;
+  border: none !important;
+}
+
+/* Progress bar wrapper */
+.section-coourse__progress-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.section-coourse__progress-bar-container {
+  width: 250px;
+  height: 8px;
+  background-color: #f1f3f5;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+
+.section-coourse__progress-bar {
+  height: 100%;
+  background-color: #2E5A27; /* Theme color */
+  border-radius: 10px;
+  transition: width 0.6s ease;
+}
+
+.section-coourse__progress-text {
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  color: #555555;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.section-coourse__stats-icon {
+  cursor: pointer;
+  color: #2E5A27;
+  font-size: 16px;
+  margin-left: 5px;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.section-coourse__stats-icon:hover {
+  transform: scale(1.15);
+  color: #456838;
+}
+
+/* Pill Navigation Bar */
+.section-coourse__nav-bar {
+  display: flex;
+  align-items: center;
+  background-color: #2E5A27; /* Forest green */
+  border-radius: 10px;
+  padding: 8px 16px;
+  gap: 20px;
+  width: 100%;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  min-height: 52px;
+}
+
+/* Dropdown styling */
+.section-coourse__dropdown-container {
+  flex-shrink: 0;
+}
+
+.section-coourse__dropdown-btn {
+  background-color: #456838 !important; /* Lighter forest green */
+  color: #ffffff !important;
+  border: none !important;
+  padding: 8px 20px !important;
+  font-family: 'Inter', sans-serif;
+  font-weight: 600 !important;
+  font-size: 14px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px;
+  box-shadow: none !important;
+  transition: background-color 0.2s ease, transform 0.15s ease !important;
+  position: relative !important;
+}
+
+.section-coourse__dropdown-btn.has-icon {
+  padding-left: 30px !important;
+}
+
+@media (min-width: 1024px) {
+  .section-coourse__dropdown-btn.has-icon {
+    padding-left: 48px !important;
+  }
+}
+
+#corse_menu_button .section-coourse__dropdown-btn.has-icon.icon--coourse-menu {
+  color: #ffffff !important;
+}
+
+.section-coourse__dropdown-wrapper .dropdown-menu .dropdown-item {
+    color: #000;
+}
+
+.section-coourse__dropdown-wrapper .section-coourse__dropdown-btn {
+    color: #fff;
+}
+
+
+.section-coourse__dropdown-btn.has-icon.icon--coourse-menu:before {
+  background: #ffffff !important;
+}
+
+.section-coourse__dropdown-btn:hover,
+.section-coourse__dropdown-btn:focus,
+.section-coourse__dropdown-btn:active {
+  background-color: #517942 !important;
+  outline: none !important;
+}
+
+.section-coourse__dropdown-btn .caret-arrow {
+  font-size: 10px;
+  margin-left: 4px;
+}
+
+/* Dropdown Menu Override */
+.section-coourse__dropdown-wrapper .dropdown-menu {
+  border-radius: 12px !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  padding: 6px 0 !important;
+  margin-top: 8px !important;
+}
+
+.section-coourse__dropdown-wrapper .dropdown-menu li a {
+  padding: 10px 20px 10px 48px !important;
+  font-weight: 500 !important;
+  color: #333333 !important;
+  font-size: 14px !important;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  position: relative !important;
+  display: block !important;
+}
+
+.section-coourse__dropdown-wrapper .dropdown-menu li a:hover {
+  background-color: #f1f3f5 !important;
+  color: #2E5A27 !important;
+}
+
+/* Sub-navigation links */
+.section-coourse__menu-horizontal {
+  display: flex;
+  align-items: center;
+  flex-grow: 1;
+  overflow: hidden;
+}
+
+.section-coourse__menu-horizontal .custom-scroll-container {
+  overflow-x: auto;
+  white-space: nowrap;
+  width: 100%;
+  /* scrollbar-width: none; */ /* Hide standard firefox scrollbar */
+}
+
+.section-coourse__menu-horizontal .custom-scroll-container::-webkit-scrollbar {
+  /* display: none; */ /* Hide webkit scrollbar */
+}
+
+.section-coourse__menu-horizontal ul.slider-menu-static {
+  display: flex !important;
+  align-items: center !important;
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex-wrap: nowrap !important;
+}
+
+.slider-menu__item {
+  display: inline-flex !important;
+  align-items: center !important;
+  font-size: 14px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  position: static !important;
+  float: none !important;
+  background: none !important;
+  border: none !important;
+  white-space: nowrap !important;
+}
+
+.slider-menu__item:not(:last-child)::after,
+.slick-slide:not(:last-child) .slider-menu__item::after {
+  content: "›" !important;
+  position: static !important;
+  display: inline-block !important;
+  margin: 0 14px !important;
+  color: rgba(255, 255, 255, 0.4) !important;
+  font-size: 16px !important;
+  pointer-events: none !important;
+  float: none !important;
+}
+
+.slider-menu__item a {
+  display: inline-block !important;
+  float: none !important;
+  color: rgba(255, 255, 255, 0.7) !important;
+  text-decoration: none !important;
+  font-weight: 500 !important;
+  font-family: 'Inter', sans-serif;
+  transition: color 0.2s ease, text-shadow 0.2s ease !important;
+  padding: 4px 0 !important;
+  border: none !important;
+  background: none !important;
+  margin: 0 !important;
+}
+
+.slider-menu__item a:hover {
+  color: #ffffff !important;
+  text-shadow: 0 0 1px rgba(255, 255, 255, 0.5);
+}
+
+.slider-menu__item.is-selected a {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+/* Responsive adjustments */
+@media (max-width: 767px) {
+  .section-coourse__header-card {
+    flex-direction: column !important;
+    align-items: center !important;
+    padding: 20px !important;
+    gap: 16px !important;
+    text-align: center;
+  }
+  img.section-coourse__img {
+    border-radius: 16px !important;
+  }
+
+  .section-coourse__header-details {
+    align-items: center !important;
+    width: 100%;
+  }
+
+  h1.section-coourse__title {
+    font-size: 22px !important;
+    text-align: center !important;
+    margin-bottom: 8px !important;
+  }
+
+  .section-coourse__progress-wrapper {
+    display: grid !important;
+    grid-template-columns: auto auto !important;
+    justify-content: center !important;
+    gap: 8px 12px !important;
+  }
+
+  .section-coourse__progress-bar-container {
+    grid-column: 1 / span 2 !important;
+    justify-self: center !important;
+    width: 100% !important;
+    max-width: 280px !important;
+  }
+
+  .section-coourse__progress-text {
+    grid-column: 1 !important;
+    justify-self: end !important;
+  }
+
+  .section-coourse__stats-icon {
+    grid-column: 2 !important;
+    justify-self: start !important;
+    align-self: center !important;
+    margin-left: 0 !important;
+  }
+
+  .section-coourse__nav-bar {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    border-radius: 20px !important;
+    padding: 12px 16px !important;
+    gap: 14px !important;
+  }
+
+  .section-coourse__menu-horizontal {
+    width: 100% !important;
+  }
+
+  .section-coourse__menu-horizontal ul.slider-menu-static {
+    flex-wrap: wrap !important;
+    gap: 6px 0 !important;
+  }
+
+  .slider-menu__item:not(:last-child)::after {
+    margin: 0 10px !important;
+  }
+}
+
+/* Teacher Area Tabs Styling */
+.tabs-wrapper {
+  margin-bottom: 24px !important;
+}
+
+.tabs-wrapper ul.nav-pills {
+  display: flex !important;
+  gap: 12px !important;
+  padding: 0 !important;
+  margin: 0 0 24px 0 !important;
+  border-bottom: none !important;
+}
+
+.tabs-wrapper ul.nav-pills li.tab-link {
+  float: none !important;
+  margin: 0 !important;
+}
+
+.tabs-wrapper ul.nav-pills li.tab-link a {
+  display: inline-block !important;
+  background-color: #ffffff !important;
+  color: #555555 !important;
+  border: 1px solid #e0e0e0 !important;
+  padding: 8px 22px !important;
+  font-family: 'Outfit', 'Inter', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease-in-out !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02) !important;
+}
+
+.tabs-wrapper ul.nav-pills li.tab-link a:hover {
+  background-color: #f7f9fa !important;
+  color: #2E5A27 !important;
+  border-color: #d0d4d7 !important;
+}
+
+.tabs-wrapper ul.nav-pills li.tab-link.active a {
+  background-color: #2E5A27 !important;
+  color: #ffffff !important;
+  border-color: #2E5A27 !important;
+  box-shadow: 0 4px 8px rgba(46, 90, 39, 0.2) !important;
+}
+
+/* Layout columns for Teacher / Student Area */
+.fv-is-teacher-area.tab-content,
+.fv-is-student-area .tab-pane {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+.fv-is-teacher-area .folderTreeView,
+.fv-is-student-area .folderTreeView {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  gap: 24px !important;
+  background: transparent !important;
+  padding: 0 !important;
+  min-height: auto !important;
+}
+
+.fv-is-teacher-area .folderTreeContent--one-third,
+.fv-is-student-area .folderTreeContent--one-third {
+  flex: 0 0 240px !important;
+  width: 240px !important;
+  max-width: 240px !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+.fv-is-teacher-area .folderViewContent--two-third,
+.fv-is-student-area .folderViewContent--two-third {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  max-width: none !important;
+  display: flex !important;
+  flex-direction: row-reverse !important;
+  gap: 24px !important;
+  align-items: flex-start !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+.fv-is-teacher-area .folderView,
+.fv-is-student-area .folderView {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+}
+
+.fv-is-teacher-area .folderTree__actions,
+.fv-is-student-area .folderTree__actions {
+  flex: 0 0 220px !important;
+  width: 220px !important;
+  max-width: 220px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Sidebar Folder Cards */
+.fv-is-teacher-area .folderTree__link,
+.fv-is-student-area .folderTree__link {
+  background: #ffffff !important;
+  border-radius: 10px !important;
+  border: 1px solid #eef2f5 !important;
+  border-left: 5px solid #2E5A27 !important; /* Thick dark green border on the left */
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.04) !important;
+  padding: 12px 16px 12px 48px !important;
+  display: flex !important;
+  align-items: center !important;
+  color: #333333 !important;
+  font-weight: bold !important;
+  font-size: 14px !important;
+  width: 100% !important;
+  text-align: left !important;
+  background-position: 16px center !important;
+  background-size: 18px !important;
+  background-repeat: no-repeat !important;
+  transition: all 0.2s ease-in-out !important;
+  position: relative !important;
+  box-sizing: border-box !important;
+  height: auto !important;
+  margin-bottom: 8px !important;
+}
+
+.fv-is-teacher-area .folderTree__link:hover,
+.fv-is-student-area .folderTree__link:hover {
+  background-color: #f7f9fa !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.06) !important;
+}
+
+.fv-is-teacher-area .folderTree__link span,
+.fv-is-student-area .folderTree__link span {
+  font-family: 'Outfit', 'Inter', sans-serif !important;
+  color: #333333 !important;
+}
+
+/* Main List Learning Object Cards */
+.fv-is-teacher-area .folderView .folderView__li,
+.fv-is-student-area .folderView .folderView__li {
+  position: relative !important;
+  background: #ffffff !important;
+  border-radius: 10px !important;
+  border: 1px solid #eef2f5 !important;
+  border-left: 5px solid #2E5A27 !important; /* Thick dark green border on the left */
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.04) !important;
+  margin: 0 0 16px 0 !important;
+  padding: 0 16px 0 0 !important; /* Pad right for the action button */
+  width: 100% !important;
+  height: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  transition: all 0.2s ease-in-out !important;
+  box-sizing: border-box !important;
+}
+
+.fv-is-teacher-area .folderView .folderView__li:hover,
+.fv-is-student-area .folderView .folderView__li:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.06) !important;
+}
+
+.fv-is-teacher-area .folderView .folderView__el,
+.fv-is-student-area .folderView .folderView__el {
+  display: flex !important;
+  align-items: center !important;
+  padding: 16px 20px 16px 56px !important;
+  background-position: 20px center !important;
+  background-size: 24px !important;
+  background-repeat: no-repeat !important;
+  height: auto !important;
+  min-height: 64px !important;
+  flex-grow: 1 !important;
+  position: relative !important;
+}
+
+.fv-is-teacher-area .folderView .folderView__label,
+.fv-is-student-area .folderView .folderView__label {
+  color: #333333 !important;
+  font-family: 'Outfit', 'Inter', sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  text-decoration: none !important;
+  pointer-events: none !important;
+}
+
+/* Action button for each card (Three dots) */
+.fv-is-teacher-area .folderView .folderView__button,
+.fv-is-student-area .folderView .folderView__button {
+  border-radius: 50% !important;
+  width: 36px !important;
+  height: 36px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 1px solid #e0e0e0 !important;
+  background-color: #ffffff !important;
+  color: #777777 !important;
+  transition: all 0.2s ease-in-out !important;
+  flex-shrink: 0 !important;
+  cursor: pointer !important;
+  outline: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 14px !important;
+  line-height: 1 !important;
+}
+
+.fv-is-teacher-area .folderView .folderView__button:hover,
+.fv-is-student-area .folderView .folderView__button:hover {
+  background-color: #f7f9fa !important;
+  border-color: var(--color-primary) !important;
+  color: var(--color-primary) !important;
+}
+
+.folderView__button:hover:after {
+    background-color: var(--color-primary);
+}
+
+.fv-is-teacher-area .folderView .folderView__buttons,
+.fv-is-student-area .folderView .folderView__buttons {
+  right: 16px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+}
+
+/* "+ Create New" Dropdown Styles */
+.fv-is-teacher-area .folderTree__actions .dropdown,
+.fv-is-student-area .folderTree__actions .dropdown {
+  width: 100% !important;
+  position: relative !important;
+}
+
+/* Big Orange/Red Create Button */
+.fv-is-teacher-area .folderTree__actions button.create-object-button,
+.fv-is-student-area .folderTree__actions button.create-object-button {
+  width: 100% !important;
+  background-color: #D14524 !important; /* Red-Orange */
+  color: #ffffff !important;
+  border-radius: 10px !important;
+  padding: 12px 20px !important;
+  font-family: 'Outfit', 'Inter', sans-serif !important;
+  font-size: 15px !important;
+  font-weight: bold !important;
+  border: none !important;
+  box-shadow: 0 4px 10px rgba(209, 69, 36, 0.2) !important;
+  text-align: center !important;
+  display: block !important;
+  transition: all 0.2s ease-in-out !important;
+  outline: none !important;
+}
+
+.fv-is-teacher-area .folderTree__actions button.create-object-button:hover,
+.fv-is-student-area .folderTree__actions button.create-object-button:hover {
+  background-color: #b5381a !important;
+  box-shadow: 0 6px 15px rgba(209, 69, 36, 0.3) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* Collapsible Dropdown Options Menu */
+.fv-is-teacher-area .folderTree__actions .dropdown-menu,
+.fv-is-student-area .folderTree__actions .dropdown-menu {
+  /* position: static !important; */
+  float: none !important;
+  display: none; /* hidden when not open */
+  flex-direction: column !important;
+  gap: 10px !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 12px 0 0 0 !important;
+  width: 100% !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+/* Show the menu inline when open */
+.fv-is-teacher-area .folderTree__actions .dropdown-menu.show,
+.fv-is-teacher-area .folderTree__actions .open > .dropdown-menu,
+.fv-is-student-area .folderTree__actions .dropdown-menu.show,
+.fv-is-student-area .folderTree__actions .open > .dropdown-menu {
+  display: flex !important;
+}
+
+/* Individual Option Cards */
+.fv-is-teacher-area .folderTree__actions li.itemType,
+.fv-is-student-area .folderTree__actions li.itemType {
+  background: #ffffff !important;
+  border-radius: 10px !important;
+  border: 1px solid #eef2f5 !important;
+  border-left: none !important; /* No left border/stripe on options */
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.04) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transition: all 0.2s ease-in-out !important;
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+}
+
+.fv-is-teacher-area .folderTree__actions li.itemType:hover,
+.fv-is-student-area .folderTree__actions li.itemType:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.06) !important;
+  border-color: #2E5A27 !important;
+}
+
+.fv-is-teacher-area .folderTree__actions .folderView__el,
+.fv-is-student-area .folderTree__actions .folderView__el {
+  display: flex !important;
+  align-items: center !important;
+  padding: 12px 16px 12px 48px !important;
+  background-position: 16px center !important;
+  background-size: 20px !important;
+  background-repeat: no-repeat !important;
+  height: auto !important;
+  min-height: 48px !important;
+}
+
+.fv-is-teacher-area .folderTree__actions .folderView__label,
+.fv-is-student-area .folderTree__actions .folderView__label {
+  color: #555555 !important;
+  font-family: 'Outfit', 'Inter', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  text-decoration: none !important;
+}
+
+/* Folder Creation Form Styling */
+.fv-is-teacher-area .createFolderForm,
+.fv-is-student-area .createFolderForm {
+  background: #ffffff !important;
+  border-radius: 10px !important;
+  border: 1px solid #eef2f5 !important;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05) !important;
+  padding: 16px !important;
+  margin: 12px 0 0 0 !important;
+  box-sizing: border-box !important;
+}
+
+.fv-is-teacher-area .createFolderForm .inputBtnContainer,
+.fv-is-student-area .createFolderForm .inputBtnContainer {
+  padding: 0 !important;
+}
+
+.fv-is-teacher-area .createFolder__link,
+.fv-is-student-area .createFolder__link {
+  display: flex !important;
+  align-items: center !important;
+  padding-left: 36px !important;
+  background-position: left center !important;
+  background-size: 20px !important;
+  background-repeat: no-repeat !important;
+  margin-bottom: 12px !important;
+}
+
+.fv-is-teacher-area .createFolder__input,
+.fv-is-student-area .createFolder__input {
+  width: 100% !important;
+  border: 1px solid #e0e0e0 !important;
+  border-radius: 6px !important;
+  padding: 8px 12px !important;
+  font-size: 14px !important;
+  outline: none !important;
+  transition: border-color 0.2s !important;
+}
+
+.fv-is-teacher-area .createFolder__input:focus,
+.fv-is-student-area .createFolder__input:focus {
+  border-color: #2E5A27 !important;
+}
+
+.fv-is-teacher-area .btnContainer,
+.fv-is-student-area .btnContainer {
+  display: flex !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+}
+
+.fv-is-teacher-area .btnContainer button,
+.fv-is-student-area .btnContainer button {
+  padding: 6px 16px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  border-radius: 6px !important;
+  cursor: pointer !important;
+  border: none !important;
+}
+
+.fv-is-teacher-area .cancelCreateFolder__btn,
+.fv-is-student-area .cancelCreateFolder__btn {
+  background-color: #f5f5f5 !important;
+  color: #666666 !important;
+  border: 1px solid #e0e0e0 !important;
+}
+
+.fv-is-teacher-area .cancelCreateFolder__btn:hover,
+.fv-is-student-area .cancelCreateFolder__btn:hover {
+  background-color: #e8e8e8 !important;
+}
+
+.fv-is-teacher-area .createFolder__btn,
+.fv-is-student-area .createFolder__btn {
+  background-color: #2E5A27 !important;
+  color: #ffffff !important;
+  border: 1px solid #2E5A27 !important;
+}
+
+.fv-is-teacher-area .createFolder__btn:hover,
+.fv-is-student-area .createFolder__btn:hover {
+  background-color: #24471f !important;
+}
+
+/* Responsive overrides for Teacher / Student Area */
+@media (max-width: 767px) {
+  .fv-is-teacher-area .folderTreeView,
+  .fv-is-student-area .folderTreeView {
+    flex-direction: column !important;
+    gap: 16px !important;
+  }
+  
+  .fv-is-teacher-area .folderTreeContent--one-third,
+  .fv-is-student-area .folderTreeContent--one-third {
+    flex: none !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+  
+  .fv-is-teacher-area .folderViewContent--two-third,
+  .fv-is-student-area .folderViewContent--two-third {
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: none !important;
+    gap: 16px !important;
+    align-items: stretch !important;
+  }
+  
+  .fv-is-teacher-area .folderTree__actions,
+  .fv-is-student-area .folderTree__actions {
+    flex: none !important;
+    width: 100% !important;
+    max-width: none !important;
+    display: flex !important;
+    justify-content: center !important;
+  }
+
+  .fv-is-teacher-area .folderTree__actions .dropdown,
+  .fv-is-student-area .folderTree__actions .dropdown {
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  .tabs-wrapper ul.nav-pills {
+    display: flex !important;
+    width: 100% !important;
+    gap: 8px !important;
+  }
+
+  .tabs-wrapper ul.nav-pills li.tab-link {
+    flex: 1 !important;
+    text-align: center !important;
+  }
+
+  .tabs-wrapper ul.nav-pills li.tab-link a {
+    display: block !important;
+    width: 100% !important;
+    text-align: center !important;
+    padding: 8px 4px !important;
+  }
+}
+
+/* Student Area Card Layout Styling */
+.fv-is-student-area .actions-wrapper {
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  overflow: visible !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.fv-is-student-area .actions-wrapper + .actions-wrapper {
+  display: none !important;
+}
+
+.fv-is-student-area .folderView__visibleActions {
+  position: relative !important;
+  top: auto !important;
+  right: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 16px !important;
+  margin-right: 24px !important;
+  flex-shrink: 0 !important;
+}
+
+@media (max-width: 767px) {
+  .fv-is-student-area .folderView .folderView__li {
+    flex-direction: row !important;
+    align-items: center !important;
+    padding: 8px 16px 8px 0 !important;
+  }
+
+  .fv-is-student-area .folderView .folderView__el {
+    padding: 8px 8px 8px 40px !important;
+    background-position: 8px center !important;
+    min-height: auto !important;
+    width: auto !important;
+    max-width: none !important;
+    flex-grow: 1 !important;
+  }
 }
 
 /* ==========================================

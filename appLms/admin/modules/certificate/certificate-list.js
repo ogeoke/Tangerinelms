@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', function () {
         e.preventDefault();
 
         const id = link.getAttribute('data-certificate-id');
+        const meta = link.getAttribute('data-meta') || '0'; // read meta from button
         if (!id) return;
 
         const authenticReq = document.getElementById('authenticRequestInput')?.value || '';
@@ -39,6 +40,7 @@ document.addEventListener('DOMContentLoaded', function () {
         try {
             const url = 'ajax.adm_server.php?mn=certificate&plf=lms&op=ajax_preview'
                 + '&id_certificate=' + encodeURIComponent(id)
+                + '&meta=' + encodeURIComponent(meta)
                 + '&authentic_request=' + encodeURIComponent(authenticReq);
 
             const response = await fetch(url, {

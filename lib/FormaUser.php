@@ -1111,6 +1111,9 @@ class FormaUser
      **/
     public function matchUserRole($roleid)
     {
+        if($this->user_level != ADMIN_GROUP_GODADMIN && $roleid == "/lms/admin/aggregated_certificate/view"){
+            $roleid = "/lms/admin/aggregatedcertificate/view";
+        }
         if (!isset($GLOBALS["user_roles"])) {
             $this->load_user_role();
         }

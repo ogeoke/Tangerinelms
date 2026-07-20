@@ -2488,7 +2488,7 @@ h1.section-coourse__title {
 /* Collapsible Dropdown Options Menu */
 .fv-is-teacher-area .folderTree__actions .dropdown-menu,
 .fv-is-student-area .folderTree__actions .dropdown-menu {
-  /* position: static !important; */
+  position: static !important;
   float: none !important;
   display: none; /* hidden when not open */
   flex-direction: column !important;
@@ -2496,11 +2496,11 @@ h1.section-coourse__title {
   background-color: transparent !important;
   box-shadow: none !important;
   border: none !important;
-  padding: 0 !important;
-  margin: 12px 0 0 0 !important;
+  padding: 4px !important;
   width: 100% !important;
-  max-height: none !important;
-  overflow: visible !important;
+  max-height: 250px !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
 }
 
 /* Show the menu inline when open */

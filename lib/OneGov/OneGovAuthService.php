@@ -108,37 +108,42 @@ class OneGovAuthService
         $redirectUrl = self::getRedirectUrl();
         $escapedMessage = htmlspecialchars($message, ENT_QUOTES, 'UTF-8');
         $escapedRedirect = htmlspecialchars($redirectUrl, ENT_QUOTES, 'UTF-8');
-        ?>
-        <!DOCTYPE html>
-        <html lang="en">
-        <head>
-            <meta charset="UTF-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>Authentication Error - 1Gov LMS</title>
-        </head>
-        <body>
-        <div class="onegov-error-container">
-            <div class="onegov-error-card">
-                <div class="onegov-error-icon-box">
-                    <i class="fa fa-exclamation-circle"></i>
-                </div>
-                <h3 class="onegov-error-title">Authentication Error</h3>
-                <p class="onegov-error-text">Direct access to the LMS via URL is not permitted. Please sign in through the official 1Gov portal to access your courses.</p>
-                
-                <div class="onegov-error-details">
-                    <div class="onegov-error-details-label">Error Details</div>
-                    <p class="onegov-error-details-msg"><?= $escapedMessage ?></p>
-                </div>
+        $basePath = \FormaLms\lib\Get::rel_path('base');
+    ?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentication Error - 1Gov LMS</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap">
+    <link rel="stylesheet" href="<?= $basePath ?>/templates/standard/static/main.min.css">
+    <link rel="stylesheet" href="<?= $basePath ?>/templates/standard/static/style_override.css">
+    <link rel="stylesheet" href="<?= $basePath ?>/templates/standard/custom/1gov.css">
 
-                <a href="<?= $escapedRedirect ?: '#' ?>" class="onegov-error-btn">
-                    Go to 1Gov Portal
-                    <i class="fa fa-arrow-right" style="margin-left: 8px;"></i>
-                </a>
-                
+</head>
+<body>
+    <div class="onegov-error-container">
+        <div class="onegov-error-card">
+            <div class="onegov-error-icon-box">
+                <i class="fa fa-exclamation-circle"></i>
             </div>
+            <h3 class="onegov-error-title">Authentication Error</h3>
+            <p class="onegov-error-text">Direct access to the LMS via URL is not permitted. Please sign in through the official 1Gov portal to access your courses.</p>
+
+            <div class="onegov-error-details">
+                <div class="onegov-error-details-label">Error Details</div>
+                <p class="onegov-error-details-msg"><?= $escapedMessage ?></p>
+            </div>
+
+            <a href="<?= $escapedRedirect ?: '#' ?>" class="onegov-error-btn">
+                Go to 1Gov Portal
+                <i class="fa fa-arrow-right" style="margin-left: 8px;"></i>
+            </a>
         </div>
-        </body>
-        </html>
+    </div>
+</body>
+</html>
         <?php
         exit;
     }

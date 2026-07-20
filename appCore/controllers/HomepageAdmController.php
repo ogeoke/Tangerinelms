@@ -738,7 +738,6 @@ class HomepageAdmController extends AdmController
                 $oneGovAuth = \FormaLms\lib\OneGov\OneGovAuthService::getInstance();
                 $returnUrl = $oneGovAuth->callLogoutApi();
                 $oneGovAuth->clearTokenFromSession();
-                logDebugData("Logout: 1Gov API called, return URL: $returnUrl",'oneGov',true);
             }
         }
 
@@ -746,11 +745,8 @@ class HomepageAdmController extends AdmController
 
         // 1Gov SSO: redirect to the returnUrl from the 1Gov API
         if ($returnUrl !== null) {
-            Util::jump_to($returnUrl);
+            Util::jump_to($returnUrl,'',false,true);
             exit;
-        }
-        else{
-            logError("Logout: No return URL from 1Gov API, redirecting to homepage.");
         }
 
         $redirection = [];

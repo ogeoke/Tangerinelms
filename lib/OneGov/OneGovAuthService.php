@@ -350,9 +350,61 @@ class OneGovAuthService
             }
         }
 
+        // Store toggleDetails in session
+        $toggleDetails = $rawResponse['toggleDetails'] ?? null;
+        if ($toggleDetails) {
+            $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+            $session->set('onegov_toggle_details', $toggleDetails);
+            $session->save();
+        }
+
         $this->validatedUserData = $userData;
 
         return $userData;
+    }
+
+    /**
+     * Get the app switcher details from the session, with a default fallback structure.
+     *
+     * @return array|null The app switcher toggle details
+     */
+    public static function getToggleDetails(): ?array
+    {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        if ($session->has('onegov_toggle_details')) {
+            $toggles = $session->get('onegov_toggle_details');
+            if (is_array($toggles)) {
+                return $toggles;
+            }
+        }
+
+        // Fallback default structure matching what was provided
+        return [
+            'appsToggle' => [
+                [
+                    'name' => 'Gov ECMS',
+                    'app' => 'wfm',
+                    'logo' => 'https://www.convergenceondemand.com/static/img/1Gov/ECMS.svg',
+                    'url' => 'https://govlmssandbox.convergenceondemand.com/wfm/'
+                ],
+                [
+                    'name' => 'Gov InMail',
+                    'app' => 'govmail',
+                    'logo' => 'https://www.convergenceondemand.com/static/img/1Gov/Email.png',
+                    'url' => 'https://govlmssandbox.convergenceondemand.com/govmail/'
+                ],
+                [
+                    'name' => 'Gov Drive',
+                    'app' => 'cde',
+                    'logo' => 'https://www.convergenceondemand.com/static/img/1Gov/GovDrive3.svg',
+                    'url' => 'https://govlmssandbox.convergenceondemand.com/cde/'
+                ]
+            ],
+            'adminUI' => [
+                'name' => '1Gov Admin',
+                'url' => 'https://govlmssandbox.convergenceondemand.com/admin/tenant'
+            ]
+        ];
     }
 
     /**

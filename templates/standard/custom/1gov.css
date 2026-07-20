@@ -296,7 +296,7 @@ p {
 
 .onegov-error-card {
   background: var(--color-white);
-  border-radius: 16px;
+  border-radius: 8px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
   border: 1px solid rgba(230, 233, 239, 0.8);
   width: 100%;
@@ -389,7 +389,7 @@ p {
   font-size: 15px;
   font-weight: 600;
   padding: 14px 28px;
-  border-radius: 30px;
+  border-radius: 8px;
   text-decoration: none;
   transition: all 0.2s ease-in-out;
   border: none;
@@ -416,25 +416,6 @@ p {
 
 .onegov-error-btn:hover i {
   transform: translateX(4px);
-}
-
-/* Close preview button for test overlays */
-.onegov-error-close-preview {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  background: transparent;
-  border: none;
-  color: var(--color-wolf-grey);
-  font-size: 20px;
-  cursor: pointer;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 0.2s, color 0.2s;
 }
 
 .onegov-error-close-preview:hover {

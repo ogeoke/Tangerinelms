@@ -720,7 +720,24 @@ class HomepageAdmController extends AdmController
             self::redirect();
         }
 
+        // 1Gov SSO: call logout API before session invalidation
+        $returnUrl = null;
+        if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
+            require_once _base_ . '/lib/OneGov/OneGovAuthService.php';
+            if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov()) {
+                $oneGovAuth = \FormaLms\lib\OneGov\OneGovAuthService::getInstance();
+                $returnUrl = $oneGovAuth->callLogoutApi();
+                $oneGovAuth->clearTokenFromSession();
+            }
+        }
+
         AuthenticationManager::logout();
+
+        // 1Gov SSO: redirect to the returnUrl from the 1Gov API
+        if ($returnUrl !== null) {
+            Util::jump_to($returnUrl);
+            exit;
+        }
 
         $redirection = [];
 
@@ -1332,6 +1349,14 @@ class HomepageAdmController extends AdmController
 
         // Session already expired → force logout
         if ($remaining === 0) {
+            if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
+                require_once _base_ . '/lib/OneGov/OneGovAuthService.php';
+                if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov()) {
+                    $oneGovAuth = \FormaLms\lib\OneGov\OneGovAuthService::getInstance();
+                    $oneGovAuth->callLogoutApi();
+                    $oneGovAuth->clearTokenFromSession();
+                }
+            }
             AuthenticationManager::logout();
             echo json_encode(['status' => 'expired']);
             exit;

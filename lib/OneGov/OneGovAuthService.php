@@ -51,6 +51,11 @@ class OneGovAuthService
     private const DEFAULT_LANGUAGE = 'eng';
 
     /**
+     * Session key used to persist the 1Gov token after successful login
+     */
+    private const SESSION_KEY_ONEGOV_TOKEN = 'onegov_token';
+
+    /**
      * Get singleton instance
      */
     public static function getInstance(): self
@@ -96,17 +101,24 @@ class OneGovAuthService
     }
 
     /**
-     * Extract the token from the cookie.
+     * Extract the token from the cookie, falling back to the session.
+     *
+     * Priority: cookie > session (cookie is set on initial redirect from 1Gov).
      *
      * @return string|null The raw token value, or null if absent
      */
     public static function getToken(): ?string
     {
-        if (!self::hasToken()) {
-            return null;
+        if (self::hasToken()) {
+            return trim((string) $_COOKIE['token']);
         }
 
-        return trim((string) $_COOKIE['token']);
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        if ($session->has(self::SESSION_KEY_ONEGOV_TOKEN)) {
+            return $session->get(self::SESSION_KEY_ONEGOV_TOKEN);
+        }
+
+        return null;
     }
 
 
@@ -140,6 +152,91 @@ class OneGovAuthService
         }
 
         return true;
+    }
+
+    /**
+     * Call the 1Gov SSO logout endpoint to invalidate the token server-side.
+     *
+     * @return string|null The returnUrl to redirect to on success, null on failure
+     */
+    public function callLogoutApi(): ?string
+    {
+        $token = self::getToken();
+        if ($token === null) {
+            self::logSsoError('Logout API: no token available');
+
+            return null;
+        }
+
+        $baseUrl = rtrim(\EnvUtil::getEnv('ONEGOV_BASE_URL') ?: '', '/');
+        if (empty($baseUrl)) {
+            self::logSsoError('Logout API: ONEGOV_BASE_URL not configured');
+
+            return null;
+        }
+
+        $logoutUrl = $baseUrl . '/sso/auth/logout';
+
+        $ch = curl_init();
+        curl_setopt_array($ch, [
+            CURLOPT_URL => $logoutUrl,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 15,
+            CURLOPT_CONNECTTIMEOUT => 10,
+            CURLOPT_HTTPHEADER => [
+                'Authorization: Bearer ' . $token,
+                'Accept: application/json',
+            ],
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
+            CURLOPT_FOLLOWLOCATION => false,
+        ]);
+
+        $response = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlError = curl_error($ch);
+        $curlErrno = curl_errno($ch);
+        curl_close($ch);
+
+        if ($curlError) {
+            self::logSsoError('Logout API: cURL error', [
+                'curl_errno' => $curlErrno,
+                'curl_error' => $curlError,
+            ]);
+
+            return null;
+        }
+
+        if ($httpCode < 200 || $httpCode >= 300) {
+            self::logSsoError('Logout API: non-success HTTP status', [
+                'http_status' => $httpCode,
+            ]);
+
+            return null;
+        }
+
+        $decoded = json_decode($response, true);
+        if (!is_array($decoded) || ($decoded['status'] ?? '') !== 'SUCCESS') {
+            self::logSsoError('Logout API: non-SUCCESS response', [
+                'status' => $decoded['status'] ?? 'unknown',
+            ]);
+
+            return null;
+        }
+
+        return $decoded['returnUrl'] ?? null;
+    }
+
+    /**
+     * Clear the persisted token from the session.
+     */
+    public function clearTokenFromSession(): void
+    {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        if ($session->has(self::SESSION_KEY_ONEGOV_TOKEN)) {
+            $session->remove(self::SESSION_KEY_ONEGOV_TOKEN);
+            $session->save();
+        }
     }
 
     // =========================================================================
@@ -669,6 +766,26 @@ class OneGovAuthService
         return $result;
     }
 
+    /**
+     * Persist the 1Gov token into the session for reuse across requests.
+     *
+     * After a successful SSO login the cookie may not be forwarded on every
+     * subsequent call (e.g. AJAX, iframe, or cross-origin requests). Storing
+     * the token in the session ensures it is available via getToken() even
+     * when the cookie is absent.
+     */
+    private function persistTokenToSession(): void
+    {
+        $token = self::getToken();
+        if ($token === null) {
+            return;
+        }
+
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session->set(self::SESSION_KEY_ONEGOV_TOKEN, $token);
+        $session->save();
+    }
+
     // =========================================================================
     // Main SSO Entry Point
     // =========================================================================
@@ -736,7 +853,7 @@ class OneGovAuthService
         $result = $this->loginUser($userInfo);
 
         if ($result === USER_SAVED) {
-            // Log successful SSO authentication
+            $this->persistTokenToSession();
             $this->logSsoSuccess($userInfo);
 
             return true;
@@ -745,6 +862,7 @@ class OneGovAuthService
         // Handle specific result codes that should still count as "logged in"
         // (PWD_ELAPSED, MANDATORY_FIELDS — user is authenticated but needs to complete a step)
         if (in_array($result, [PWD_ELAPSED, MANDATORY_FIELDS], true)) {
+            $this->persistTokenToSession();
             $this->logSsoSuccess($userInfo);
 
             return true;

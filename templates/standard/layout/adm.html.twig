@@ -145,6 +145,9 @@ hold-transition light-skin sidebar-mini theme-primary fixed
 
 
 	      <!-- User Account-->
+		{% if TenantUtil_is1Gov() %}
+			{% include 'partials/onegov_app_switcher.html.twig' %}
+		{% endif %}
 		{{ Layout_getZone('profile_over') }}
 
         </ul>

@@ -841,7 +841,7 @@ class OneGovAuthService
         }
 
         // Check user is not suspended
-        if (($userInfo['valid'] ?? 0) == 0) {
+        if (($userInfo[ACL_INFO_VALID] ?? 0) == 0) {
             self::logSsoError('1Gov SSO: user account is suspended', [
                 'idst' => $userInfo[ACL_INFO_IDST] ?? 0,
             ]);

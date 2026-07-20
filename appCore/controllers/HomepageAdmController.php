@@ -738,6 +738,7 @@ class HomepageAdmController extends AdmController
                 $oneGovAuth = \FormaLms\lib\OneGov\OneGovAuthService::getInstance();
                 $returnUrl = $oneGovAuth->callLogoutApi();
                 $oneGovAuth->clearTokenFromSession();
+                logDebugData("Logout: 1Gov API called, return URL: $returnUrl",'oneGov',true);
             }
         }
 
@@ -747,6 +748,9 @@ class HomepageAdmController extends AdmController
         if ($returnUrl !== null) {
             Util::jump_to($returnUrl);
             exit;
+        }
+        else{
+            logError("Logout: No return URL from 1Gov API, redirecting to homepage.");
         }
 
         $redirection = [];
@@ -1058,8 +1062,7 @@ class HomepageAdmController extends AdmController
         /**
          * Suspended account
          */
-        if (($user_info['valid'] ?? 0) == 0) {
-
+        if (($user_info[ACL_INFO_VALID] ?? 0) == 0) {
             return self::redirect([
                 'req' => _homepage_,
                 'query' => ['msg' => ACCOUNT_SUSPENDED],

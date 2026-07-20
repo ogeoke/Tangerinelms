@@ -275,8 +275,7 @@ p {
   overflow: hidden;
 }
 
-/* For when it is loaded as a test preview overlay */
-.onegov-error-container.preview-overlay {
+/* .onegov-error-container.preview-overlay {
   position: fixed;
   top: 0;
   left: 0;
@@ -287,7 +286,7 @@ p {
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   animation: onegovFadeIn 0.3s ease-out forwards;
-}
+} */
 
 @keyframes onegovFadeIn {
   from { opacity: 0; }

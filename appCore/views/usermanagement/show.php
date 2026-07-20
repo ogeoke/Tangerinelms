@@ -79,20 +79,28 @@ echo getContentHeader('User Management', [
         . '<span style="padding-left:5px;">' . Lang::t('_ORG_CHART_IMPORT_USERS', 'organization_chart') . '</span>'
         . '</a>' : '');
 
+    ?>
+      <!-- TREE SKELETON CONTAINER -->
+      <div style="position: relative;">
+        <div id="tree-skeleton"></div>
 
-    $this->widget('tree', [
-      'id' => 'usertree',
-      'ajaxUrl' => 'ajax.adm_server.php?r=' . $this->link . '/gettreedata&select_node=1',
-      'treeClass' => 'OrgFolderTree',
-      'treeFile' => FormaLms\lib\Get::rel_path('adm') . '/views/usermanagement/orgchartfoldertree.js',
-      'languages' => $languages,
-      'initialSelectedNode' => (int) $selected_orgchart,
-      'rootActions' => $root_node_actions,
-      'show' => 'tree',
-      'dragDrop' => true,
-      'rel_action' => $tree_rel_action . $_other_links,
-    ]);
+        <?php
 
+        $this->widget('tree', [
+          'id' => 'usertree',
+          'ajaxUrl' => 'ajax.adm_server.php?r=' . $this->link . '/gettreedata&select_node=1',
+          'treeClass' => 'OrgFolderTree',
+          'treeFile' => FormaLms\lib\Get::rel_path('adm') . '/views/usermanagement/orgchartfoldertree.js',
+          'languages' => $languages,
+          'initialSelectedNode' => (int) $selected_orgchart,
+          'rootActions' => $root_node_actions,
+          'show' => 'tree',
+          'dragDrop' => true,
+          'rel_action' => $tree_rel_action . $_other_links,
+        ]);
+        ?>
+      </div>
+    <?php
     /*
      * Add folder dialog
      */
@@ -257,27 +265,36 @@ echo getContentHeader('User Management', [
       $arr_fields[] = '_dyn_field_' . $i;
     }
 
-    //render table
-    $this->widget('table', [
-      'id' => 'usertable',
-      'ajaxUrl' => 'ajax.adm_server.php?r=' . $this->link . '/gettabledata',
-      'sort' => 'userid',
-      'columns' => $columns_arr,
-      'fields' => $arr_fields,
-      'stdSelection' => true,
-      'stdSelectionField' => '_checked',
-      'selectAllAdditionalFilter' => 'UserManagement.selectAllAdditionalFilter()',
-      'rel_actions' => [$rel_action . $rel_action_over, $rel_action . $rel_action_bottom],
-      'delDisplayField' => 'userid',
-      'stdDeleteCallbackEvent' => 'UserManagement.updateDeletedUsersTotal',
-      'generateRequest' => 'UserManagement.requestBuilder',
-      'events' => [
-        'initEvent' => 'UserManagement.initEvent',
-        'beforeRenderEvent' => 'UserManagement.beforeRenderEvent',
-        'postRenderEvent' => 'UserManagement.postRenderEvent',
-      ],
-    ]);
-
+    ?>
+      <!-- TABLE SKELETON CONTAINER -->
+      <div style="position: relative;">
+        <div id="table-skeleton"></div>
+      
+        <?php
+        
+        //render table
+        $this->widget('table', [
+          'id' => 'usertable',
+          'ajaxUrl' => 'ajax.adm_server.php?r=' . $this->link . '/gettabledata',
+          'sort' => 'userid',
+          'columns' => $columns_arr,
+          'fields' => $arr_fields,
+          'stdSelection' => true,
+          'stdSelectionField' => '_checked',
+          'selectAllAdditionalFilter' => 'UserManagement.selectAllAdditionalFilter()',
+          'rel_actions' => [$rel_action . $rel_action_over, $rel_action . $rel_action_bottom],
+          'delDisplayField' => 'userid',
+          'stdDeleteCallbackEvent' => 'UserManagement.updateDeletedUsersTotal',
+          'generateRequest' => 'UserManagement.requestBuilder',
+          'events' => [
+            'initEvent' => 'UserManagement.initEvent',
+            'beforeRenderEvent' => 'UserManagement.beforeRenderEvent',
+            'postRenderEvent' => 'UserManagement.postRenderEvent',
+          ],
+        ]);
+        ?>
+      </div>
+  <?php
     //invisible form for export action
     echo Form::openForm('csv_form', 'index.php?r=' . $this->link . '/csvexport');
     echo Form::getHidden('csv_input', 'users', '');
@@ -286,6 +303,34 @@ echo getContentHeader('User Management', [
   ?>
 </div>
 <script type="text/javascript">
+  //wrap an existing UserManagement event without breaking Forma behaviour
+  function wrapUMHandler(name, extraFn) {
+    var original = UserManagement && UserManagement[name];
+    UserManagement[name] = function () {
+      if (typeof original === "function") {
+        original.apply(this, arguments);
+      }
+      if (typeof extraFn === "function") {
+        extraFn.apply(this, arguments);
+      }
+    };
+  }
+
+  // show skeletons as early as possible
+  document.addEventListener("DOMContentLoaded", function () {
+    showSkeleton("tree-skeleton", "tree");
+    showSkeleton("table-skeleton", "table");
+  });
+
+  // wrap BEFORE init so we don't lose Forma's own logic
+  wrapUMHandler("initEvent", function () {
+    hideSkeleton("tree-skeleton");
+  });
+
+  wrapUMHandler("postRenderEvent", function () {
+    hideSkeleton("table-skeleton");
+  });
+  
   YAHOO.util.Event.onDOMReady(function() {
     YAHOO.util.Event.addListener("usermanagement_filter_selector", "click", function(e) {
       var smp_menu = YAHOO.util.Dom.get("usermanagement_simple_filter_options");
@@ -340,4 +385,5 @@ echo getContentHeader('User Management', [
     },
     specialUsersList: <?php echo json_encode($special_users_array); ?>
   });
+
 </script>

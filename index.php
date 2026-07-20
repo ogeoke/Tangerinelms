@@ -91,6 +91,41 @@ if ($maintenance === "on") {
     }
 }
 
+// --- 1Gov SSO Integration ---
+// Automatically authenticate users arriving from the 1Gov parent application.
+// Requires: ONEGOV_BASE_URL + ONEGOV_VALIDATE_USER_URL in .env, onegov_id column in core_user (migration).
+if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
+    require_once _base_ . '/lib/OneGov/OneGovAuthService.php';
+
+    if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov()) {
+        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+
+        if (!$currentUser->isLoggedIn()) {
+            // Not logged in on a 1Gov instance — attempt SSO or redirect back
+            if (\FormaLms\lib\OneGov\OneGovAuthService::shouldAuthenticate()) {
+                $oneGovAuth = \FormaLms\lib\OneGov\OneGovAuthService::getInstance();
+                $ssResult = $oneGovAuth->authenticate();
+
+                if ($ssResult) {
+                    $redirectUrl = $oneGovAuth->getPostLoginRedirect();
+                    Util::jump_to('index.php?r='.$redirectUrl);
+                    exit;
+                }
+
+                \FormaLms\lib\OneGov\OneGovAuthService::renderErrorAndRedirect(
+                    'Single sign-on authentication failed. Please try again from 1Gov.'
+                );
+            }
+
+            // No token present — redirect back to 1Gov
+            \FormaLms\lib\OneGov\OneGovAuthService::renderErrorAndRedirect(
+                'No authentication token found. Please log in through 1Gov.'
+            );
+        }
+    }
+}
+// --- End 1Gov SSO Integration ---
+
 // old SSO-URL backward compatibility
 $sso =
     FormaLms\lib\Get::req("login_user", DOTY_MIXED, false) &&
@@ -103,7 +138,7 @@ $clientName = strtolower(\EnvUtil::getEnv('CLIENT_NAME') ?: '');
 
 $excludedInstances = [
     'humanmanager',
-    '1Gov'
+    '1gov'
 ];
 
 $defaultUrl = (isCloudInstance() && empty(TenantContext::getSubdomain())

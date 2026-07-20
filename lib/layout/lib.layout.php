@@ -422,7 +422,7 @@ class Layout
     }
 
     //check custom layout
-    $clientName = getClientName();
+    $clientName = strtolower(getClientName());
     $layoutFile = $layout;
     $layoutPath = _templates_ . '/' . getTemplate() . '/layout/';
     $custmoLayoutPath = _templates_ . '/' . getTemplate() . '/layout/custom/';
@@ -885,7 +885,7 @@ class Layout
 
   public static function getClientScript()
   {
-    $clientName = getClientName();
+    $clientName = strtolower(getClientName());
     if (!empty($clientName)) {
       $clientScriptPath = self::path() . 'custom/' . $clientName . '.js';
       if (file_exists($clientScriptPath)) {
@@ -898,7 +898,7 @@ class Layout
 
   public static function getClientStyle()
   {
-    $clientName = getClientName();
+    $clientName = strtolower(getClientName());
     if (!empty($clientName)) {
       $clientScriptPath = self::path() . 'custom/' . $clientName . '.css';
       if (file_exists($clientScriptPath)) {
@@ -1051,7 +1051,7 @@ class Layout
 
     return <<<HTML
       <li class="dropdown notifications-menu">
-        <a href="#" class="waves-effect waves-light dropdown-toggle position-relative" data-bs-toggle="dropdown" title="Notifications">
+        <a href="#" class="waves-effect waves-light bg-theme dropdown-toggle position-relative" data-bs-toggle="dropdown" title="Notifications">
           {$notifyBadge}
           <i class="icon-Notifications"><span class="path1"></span><span class="path2"></span></i>
         </a>
@@ -1107,6 +1107,14 @@ class Layout
             default:
                 return "home_{$layoutType}";
         }
+    }
+
+    public static function getTabClass()
+    {
+        $clientName = self::getClientName();
+        $instance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
+
+        return strtolower($clientName) === '1gov' || $instance === '1gov' ? 'nav nav-underline' : 'nav nav-pills';
     }
 
 }

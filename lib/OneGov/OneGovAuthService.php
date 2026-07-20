@@ -99,7 +99,7 @@ class OneGovAuthService
     }
 
     /**
-     * Render a 1Gov SSO error page with SweetAlert2 and redirect back to the parent app.
+     * Render a 1Gov SSO error page with the custom branded layout and redirect option.
      *
      * @param string $message The error message to display
      */
@@ -114,25 +114,29 @@ class OneGovAuthService
         <head>
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>Authentication Error</title>
-            <script src="<?= \FormaLms\lib\Get::rel_path('base') ?>/addons/jquery/sweetalert2/sweetalert2.min.js"></script>
-            <style>
-                body { margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #f5f5f5; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-            </style>
+            <title>Authentication Error - 1Gov LMS</title>
         </head>
         <body>
-        <script>
-        Swal.fire({
-            icon: 'error',
-            title: 'Authentication Error',
-            text: '<?= $escapedMessage ?>',
-            confirmButtonText: 'Return to 1Gov',
-            allowOutsideClick: false,
-            allowEscapeKey: false
-        }).then(function(result) {
-            window.location.href = '<?= $escapedRedirect ?>';
-        });
-        </script>
+        <div class="onegov-error-container">
+            <div class="onegov-error-card">
+                <div class="onegov-error-icon-box">
+                    <i class="fa fa-exclamation-circle"></i>
+                </div>
+                <h3 class="onegov-error-title">Authentication Error</h3>
+                <p class="onegov-error-text">Direct access to the LMS via URL is not permitted. Please sign in through the official 1Gov portal to access your courses.</p>
+                
+                <div class="onegov-error-details">
+                    <div class="onegov-error-details-label">Error Details</div>
+                    <p class="onegov-error-details-msg"><?= $escapedMessage ?></p>
+                </div>
+
+                <a href="<?= $escapedRedirect ?: '#' ?>" class="onegov-error-btn">
+                    Go to 1Gov Portal
+                    <i class="fa fa-arrow-right" style="margin-left: 8px;"></i>
+                </a>
+                
+            </div>
+        </div>
         </body>
         </html>
         <?php

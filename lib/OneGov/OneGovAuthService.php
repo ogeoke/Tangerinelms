@@ -88,6 +88,57 @@ class OneGovAuthService
         return $clientName === '1gov' || $instance === '1gov';
     }
 
+    /**
+     * Get the 1Gov parent application URL to redirect back to on auth failure or logout.
+     *
+     * @return string The base URL of the 1Gov parent app, or empty string if not configured
+     */
+    public static function getRedirectUrl(): string
+    {
+        return rtrim(\EnvUtil::getEnv('ONEGOV_BASE_URL') ?: '', '/');
+    }
+
+    /**
+     * Render a 1Gov SSO error page with SweetAlert2 and redirect back to the parent app.
+     *
+     * @param string $message The error message to display
+     */
+    public static function renderErrorAndRedirect(string $message): void
+    {
+        $redirectUrl = self::getRedirectUrl();
+        $escapedMessage = htmlspecialchars($message, ENT_QUOTES, 'UTF-8');
+        $escapedRedirect = htmlspecialchars($redirectUrl, ENT_QUOTES, 'UTF-8');
+        ?>
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Authentication Error</title>
+            <script src="<?= \FormaLms\lib\Get::rel_path('base') ?>/addons/jquery/sweetalert2/sweetalert2.min.js"></script>
+            <style>
+                body { margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #f5f5f5; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+            </style>
+        </head>
+        <body>
+        <script>
+        Swal.fire({
+            icon: 'error',
+            title: 'Authentication Error',
+            text: '<?= $escapedMessage ?>',
+            confirmButtonText: 'Return to 1Gov',
+            allowOutsideClick: false,
+            allowEscapeKey: false
+        }).then(function(result) {
+            window.location.href = '<?= $escapedRedirect ?>';
+        });
+        </script>
+        </body>
+        </html>
+        <?php
+        exit;
+    }
+
     // =========================================================================
     // Token Handling
     // =========================================================================

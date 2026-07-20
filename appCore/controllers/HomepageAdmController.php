@@ -60,6 +60,16 @@ class HomepageAdmController extends AdmController
             self::redirect();
         }
 
+        // 1Gov instances: never show the login form — redirect back to 1Gov
+        if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
+            require_once _base_ . '/lib/OneGov/OneGovAuthService.php';
+            if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov()) {
+                \FormaLms\lib\OneGov\OneGovAuthService::renderErrorAndRedirect(
+                    'Please log in through the 1Gov portal.'
+                );
+            }
+        }
+
         Util::get_js(FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/js/form-utils.js', true, true, 'text/javascript', 'defer');
 
         $params = [];

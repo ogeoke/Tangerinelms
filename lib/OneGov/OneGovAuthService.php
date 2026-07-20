@@ -56,6 +56,16 @@ class OneGovAuthService
     private const SESSION_KEY_ONEGOV_TOKEN = 'onegov_token';
 
     /**
+     * Session key indicating the user logged in via 1Gov SSO
+     */
+    private const SESSION_KEY_ONEGOV_LOGIN = 'onegov_login';
+
+    /**
+     * Session key storing the 1Gov tenant ID (e.g. "govlmssandbox")
+     */
+    private const SESSION_KEY_ONEGOV_TENANT_ID = 'onegov_tenant_id';
+
+    /**
      * Get singleton instance
      */
     public static function getInstance(): self
@@ -89,13 +99,70 @@ class OneGovAuthService
     }
 
     /**
-     * Get the 1Gov parent application URL to redirect back to on auth failure or logout.
+     * Get the redirect URL back to the 1Gov admin portal.
      *
-     * @return string The base URL of the 1Gov parent app, or empty string if not configured
+     * Returns the adminUI.url from the toggle details stored in the session
+     * (populated from the 1Gov validate user API response).
+     *
+     * @return string The admin UI URL, or empty string if not available
      */
     public static function getRedirectUrl(): string
     {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $toggles = $session->get('onegov_toggle_details');
+
+        if (is_array($toggles) && !empty($toggles['adminUI']['url'])) {
+            return rtrim($toggles['adminUI']['url'], '/');
+        }
+
         return rtrim(\EnvUtil::getEnv('ONEGOV_BASE_URL') ?: '', '/');
+    }
+
+    /**
+     * Check whether the current user logged in via 1Gov SSO.
+     *
+     * @return bool True if the session was established through 1Gov authentication
+     */
+    public static function is1GovLogin(): bool
+    {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+
+        return (bool) $session->get(self::SESSION_KEY_ONEGOV_LOGIN, false);
+    }
+
+    /**
+     * Build the tenant-specific site URL for a 1Gov SSO login.
+     *
+     * Format: https://{tenantId}.{baseDomain}/{app}
+     * e.g.   https://govlmssandbox.convergenceondemand.com/lms
+     *
+     * @param string $app The app identifier (e.g. "lms", "adm")
+     * @return string|null The tenant URL, or null if not a 1Gov login
+     */
+    public static function getOneGovSiteUrl(string $app = 'lms'): ?string
+    {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $tenantId = $session->get(self::SESSION_KEY_ONEGOV_TENANT_ID, '');
+
+        if (empty($tenantId)) {
+            return null;
+        }
+
+        $baseUrl = rtrim(\EnvUtil::getEnv('ONEGOV_BASE_URL') ?: '', '/');
+        if (empty($baseUrl)) {
+            return null;
+        }
+
+        // Extract scheme and host from ONEGOV_BASE_URL
+        $parsed = parse_url($baseUrl);
+        if (!$parsed || empty($parsed['scheme']) || empty($parsed['host'])) {
+            return null;
+        }
+
+        $scheme = $parsed['scheme'];
+        $host = $parsed['host'];
+
+        return $scheme . '://' . $tenantId . '.' . $host . '/' . ltrim($app, '/');
     }
 
     /**
@@ -289,13 +356,21 @@ class OneGovAuthService
     }
 
     /**
-     * Clear the persisted token from the session.
+     * Clear all persisted 1Gov session data (token, login flag, tenant ID).
      */
     public function clearTokenFromSession(): void
     {
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-        if ($session->has(self::SESSION_KEY_ONEGOV_TOKEN)) {
-            $session->remove(self::SESSION_KEY_ONEGOV_TOKEN);
+        $dirty = false;
+
+        foreach ([self::SESSION_KEY_ONEGOV_TOKEN, self::SESSION_KEY_ONEGOV_LOGIN, self::SESSION_KEY_ONEGOV_TENANT_ID] as $key) {
+            if ($session->has($key)) {
+                $session->remove($key);
+                $dirty = true;
+            }
+        }
+
+        if ($dirty) {
             $session->save();
         }
     }
@@ -857,14 +932,16 @@ class OneGovAuthService
     }
 
     /**
-     * Persist the 1Gov token into the session for reuse across requests.
+     * Persist the 1Gov token and tenant context into the session for reuse across requests.
      *
      * After a successful SSO login the cookie may not be forwarded on every
      * subsequent call (e.g. AJAX, iframe, or cross-origin requests). Storing
      * the token in the session ensures it is available via getToken() even
      * when the cookie is absent.
+     *
+     * Also stores the tenant ID so site_url() can build the tenant-specific URL.
      */
-    private function persistTokenToSession(): void
+    private function persistTokenToSession(array $userData): void
     {
         $token = self::getToken();
         if ($token === null) {
@@ -873,6 +950,8 @@ class OneGovAuthService
 
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
         $session->set(self::SESSION_KEY_ONEGOV_TOKEN, $token);
+        $session->set(self::SESSION_KEY_ONEGOV_LOGIN, true);
+        $session->set(self::SESSION_KEY_ONEGOV_TENANT_ID, $userData['tenantId'] ?? '');
         $session->save();
     }
 
@@ -943,7 +1022,7 @@ class OneGovAuthService
         $result = $this->loginUser($userInfo);
 
         if ($result === USER_SAVED) {
-            $this->persistTokenToSession();
+            $this->persistTokenToSession($userData);
             $this->logSsoSuccess($userInfo);
 
             return true;
@@ -952,7 +1031,7 @@ class OneGovAuthService
         // Handle specific result codes that should still count as "logged in"
         // (PWD_ELAPSED, MANDATORY_FIELDS — user is authenticated but needs to complete a step)
         if (in_array($result, [PWD_ELAPSED, MANDATORY_FIELDS], true)) {
-            $this->persistTokenToSession();
+            $this->persistTokenToSession($userData);
             $this->logSsoSuccess($userInfo);
 
             return true;

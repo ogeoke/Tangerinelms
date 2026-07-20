@@ -369,9 +369,12 @@ class OneGovAuthService
     }
 
     /**
-     * Get the app switcher details from the session, with a default fallback structure.
+     * Get the app switcher details from the session.
      *
-     * @return array|null The app switcher toggle details
+     * The toggle data is populated from the 1Gov validate user API response
+     * during SSO authentication and stored in the session.
+     *
+     * @return array|null The app switcher toggle details, or null if not available
      */
     public static function getToggleDetails(): ?array
     {
@@ -383,33 +386,7 @@ class OneGovAuthService
             }
         }
 
-        // Fallback default structure matching what was provided
-        return [
-            'appsToggle' => [
-                [
-                    'name' => 'Gov ECMS',
-                    'app' => 'wfm',
-                    'logo' => 'https://www.convergenceondemand.com/static/img/1Gov/ECMS.svg',
-                    'url' => 'https://govlmssandbox.convergenceondemand.com/wfm/'
-                ],
-                [
-                    'name' => 'Gov InMail',
-                    'app' => 'govmail',
-                    'logo' => 'https://www.convergenceondemand.com/static/img/1Gov/Email.png',
-                    'url' => 'https://govlmssandbox.convergenceondemand.com/govmail/'
-                ],
-                [
-                    'name' => 'Gov Drive',
-                    'app' => 'cde',
-                    'logo' => 'https://www.convergenceondemand.com/static/img/1Gov/GovDrive3.svg',
-                    'url' => 'https://govlmssandbox.convergenceondemand.com/cde/'
-                ]
-            ],
-            'adminUI' => [
-                'name' => '1Gov Admin',
-                'url' => 'https://govlmssandbox.convergenceondemand.com/admin/tenant'
-            ]
-        ];
+        return null;
     }
 
     /**

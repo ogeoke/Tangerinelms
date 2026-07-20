@@ -219,14 +219,15 @@ class OneGovAuthService
             return null;
         }
 
-        $baseUrl = rtrim(\EnvUtil::getEnv('ONEGOV_BASE_URL') ?: '', '/');
-        if (empty($baseUrl)) {
-            self::logSsoError('Logout API: ONEGOV_BASE_URL not configured');
+        $apiUrl = rtrim(\EnvUtil::getEnv('ONEGOV_API_URL') ?: '', '/');
+        $logoutPath = \EnvUtil::getEnv('ONEGOV_LOGOUT_URL') ?: '/sso/auth/logout';
+        if (empty($apiUrl)) {
+            self::logSsoError('Logout API: ONEGOV_API_URL not configured');
 
             return null;
         }
 
-        $logoutUrl = $baseUrl . '/sso/auth/logout';
+        $logoutUrl = $apiUrl . '/' . ltrim($logoutPath, '/');
 
         $ch = curl_init();
         curl_setopt_array($ch, [
@@ -310,7 +311,7 @@ class OneGovAuthService
 
         $apiUrl = $this->getValidateUserUrl();
         if (empty($apiUrl)) {
-            self::logSsoError('ONEGOV_BASE_URL or ONEGOV_VALIDATE_USER_URL environment variable is not configured');
+            self::logSsoError('ONEGOV_API_URL or ONEGOV_VALIDATE_USER_URL environment variable is not configured');
 
             return null;
         }
@@ -353,14 +354,14 @@ class OneGovAuthService
     /**
      * Build the full validate-user URL from environment configuration.
      *
-     * Uses ONEGOV_BASE_URL + ONEGOV_VALIDATE_USER_URL.
+     * Uses ONEGOV_API_URL + ONEGOV_VALIDATE_USER_URL.
      */
     private function getValidateUserUrl(): string
     {
-        $baseUrl = rtrim(\EnvUtil::getEnv('ONEGOV_BASE_URL') ?: '', '/');
+        $apiUrl = rtrim(\EnvUtil::getEnv('ONEGOV_API_URL') ?: '', '/');
         $validatePath = \EnvUtil::getEnv('ONEGOV_VALIDATE_USER_URL') ?: '';
 
-        return $baseUrl . '/' . ltrim($validatePath, '/');
+        return $apiUrl . '/' . ltrim($validatePath, '/');
     }
 
     /**

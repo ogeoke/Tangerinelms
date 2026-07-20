@@ -427,3 +427,124 @@ p {
   font-size: 12px;
   color: var(--color-wolf-grey);
 }
+
+/*----- 1Gov App Switcher Dropdown Styles -----*/
+.onegov-app-switcher {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.onegov-app-switcher > a {
+  padding: 0 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.onegov-app-switcher > a::after {
+  display: none !important; /* Hide default bootstrap caret */
+}
+
+.onegov-switcher-icon {
+  color: var(--color-wolf-grey);
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.onegov-app-switcher:hover .onegov-switcher-icon,
+.onegov-app-switcher.show .onegov-switcher-icon {
+  color: var(--color-primary);
+  transform: scale(1.05);
+}
+
+.onegov-app-switcher-menu {
+  width: 280px;
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--color-white);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12) !important;
+  border: 1px solid rgba(230, 233, 239, 0.8) !important;
+  transform-origin: top right;
+  left: auto !important;
+  right: 0 !important;
+  margin-top: 8px !important;
+}
+
+.onegov-apps-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.onegov-app-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  text-decoration: none !important;
+  color: var(--color-dark) !important;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+  padding: 12px 8px;
+  border-radius: 8px;
+}
+
+.onegov-app-item:hover {
+  transform: translateY(-2px);
+  background-color: var(--color-ui-riverstone);
+}
+
+.onegov-app-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  margin-bottom: 8px;
+  object-fit: contain;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  background-color: var(--color-white);
+  padding: 4px;
+  border: 1px solid rgba(230, 233, 239, 0.5);
+}
+
+.onegov-app-name {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-dark);
+}
+
+.onegov-app-switcher-divider {
+  height: 1px;
+  background-color: var(--color-ui-grey);
+  margin: 16px 0;
+}
+
+.onegov-admin-btn-wrapper {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.onegov-admin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--color-primary);
+  color: var(--color-primary) !important;
+  background-color: var(--color-white);
+  padding: 8px 20px;
+  border-radius: 24px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none !important;
+  transition: all 0.2s ease;
+  width: 100%;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.onegov-admin-btn:hover {
+  background-color: var(--color-primary);
+  color: var(--color-white) !important;
+  box-shadow: 0 4px 12px rgba(0, 109, 67, 0.15);
+}

@@ -471,6 +471,10 @@ p {
   margin-top: 8px !important;
 }
 
+.dropdown-menu.onegov-app-switcher-menu {
+  padding: 1rem !important;
+}
+
 .onegov-apps-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

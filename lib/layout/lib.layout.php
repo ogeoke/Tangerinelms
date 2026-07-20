@@ -422,7 +422,7 @@ class Layout
     }
 
     //check custom layout
-    $clientName = getClientName();
+    $clientName = strtolower(getClientName());
     $layoutFile = $layout;
     $layoutPath = _templates_ . '/' . getTemplate() . '/layout/';
     $custmoLayoutPath = _templates_ . '/' . getTemplate() . '/layout/custom/';
@@ -885,7 +885,7 @@ class Layout
 
   public static function getClientScript()
   {
-    $clientName = getClientName();
+    $clientName = strtolower(getClientName());
     if (!empty($clientName)) {
       $clientScriptPath = self::path() . 'custom/' . $clientName . '.js';
       if (file_exists($clientScriptPath)) {
@@ -898,7 +898,7 @@ class Layout
 
   public static function getClientStyle()
   {
-    $clientName = getClientName();
+    $clientName = strtolower(getClientName());
     if (!empty($clientName)) {
       $clientScriptPath = self::path() . 'custom/' . $clientName . '.css';
       if (file_exists($clientScriptPath)) {
@@ -1114,7 +1114,7 @@ class Layout
         $clientName = self::getClientName();
         $instance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
 
-        return $clientName === '1gov' || $instance === '1gov' ? 'nav nav-underline' : 'nav nav-pills';
+        return strtolower($clientName) === '1gov' || $instance === '1gov' ? 'nav nav-underline' : 'nav nav-pills';
     }
 
 }

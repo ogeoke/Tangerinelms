@@ -9,7 +9,7 @@
 				{% if onegov_toggles.appsToggle is not empty %}
 					<div class="onegov-apps-grid">
 						{% for app in onegov_toggles.appsToggle %}
-							<a href="{{ app.url }}" class="onegov-app-item" target="_blank" rel="noopener noreferrer">
+							<a href="{{ app.url }}" class="onegov-app-item" rel="noopener noreferrer">
 								<img src="{{ app.logo }}" alt="{{ app.name }}" class="onegov-app-logo">
 								<span class="onegov-app-name">{{ app.name }}</span>
 							</a>

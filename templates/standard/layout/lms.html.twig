@@ -102,7 +102,7 @@ hold-transition light-skin sidebar-mini theme-primary fixed
 		  <!-- Notifications -->
 		  {{ Layout_getUserNotifications()|raw }}
 
-			{% if TenantUtil_is1Gov() %}
+			{% if Util_is1Gov() %}
 				{% include 'partials/onegov_app_switcher.html.twig' %}
 			{% endif %}
 

@@ -110,7 +110,7 @@ $(this).fadeOut(500);
                         <!-- Notifications -->
                         {{ Layout_getUserNotifications()|raw }}
 
-                        {% if TenantUtil_is1Gov() %}
+                        {% if Util_is1Gov() %}
 							{% include 'partials/onegov_app_switcher.html.twig' %}
 						{% endif %}
 

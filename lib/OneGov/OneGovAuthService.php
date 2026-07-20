@@ -431,7 +431,7 @@ class OneGovAuthService
         }
 
         // Store toggleDetails in session
-        $toggleDetails = $rawResponse['toggleDetails'] ?? null;
+        $toggleDetails = $userData['toggleDetails'] ?? null;
         if ($toggleDetails) {
             $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
             $session->set('onegov_toggle_details', $toggleDetails);

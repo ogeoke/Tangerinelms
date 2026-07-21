@@ -116,22 +116,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
     currencyButtons.forEach(btn => {
         btn.addEventListener('click', () => {
-            currencyButtons.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
+            currencyButtons.forEach(b =>
+                b.classList.remove('active', 'text-white', 'bg-white')
+            );
+            btn.classList.add('active', 'text-white', 'bg-white');
             currentCurrency = btn.dataset.currency;
             updatePrices();
         });
-
     });
 
     toggleButtons.forEach(btn => {
         btn.addEventListener('click', () => {
-            toggleButtons.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
+            toggleButtons.forEach(b =>
+                b.classList.remove('active', 'text-white', 'bg-white')
+            );
+            btn.classList.add('active', 'text-white', 'bg-white');
             currentBilling = btn.dataset.billing;
             updatePrices();
         });
-
     });
     updatePrices();
 

@@ -2741,3 +2741,7 @@ h1.section-coourse__title {
     flex-grow: 1 !important;
   }
 }
+
+.enjoyhint {
+  z-index: 99999 !important;
+}

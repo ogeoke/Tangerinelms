@@ -53,50 +53,88 @@ window.addEventListener('load', setActiveLink);
 
 document.addEventListener('DOMContentLoaded', () => {
     const toggleButtons = document.querySelectorAll('#billingToggle button');
-    function formatPrice(amount) {
-        return amount.toLocaleString(undefined, {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
+    const currencyButtons = document.querySelectorAll('#currencyToggle button');
+    const pricingCards = document.querySelectorAll('.pricing-card');
+
+    let currentBilling = 'monthly';
+    let currentCurrency = 'USD';
+    const exchangeRate = Number(window.exchangeRate) || 1;
+
+    function formatPrice(amount, currency) {
+        return new Intl.NumberFormat(
+            currency === 'NGN' ? 'en-NG' : 'en-US',
+            {
+                style: 'currency',
+                currency: currency,
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }
+        ).format(Math.round(amount));
+    }
+
+
+    function updatePrices() {
+        const rate = currentCurrency === 'NGN' ? exchangeRate : 1;
+
+        pricingCards.forEach(card => {
+            if (card.classList.contains('enterprise-card') || card.classList.contains('hidden-price')) {
+                return;
+            }
+
+            const monthly = parseFloat(card.dataset.monthly);
+            const discount = parseFloat(card.dataset.discount || 0);
+            const priceAmountEl = card.querySelector('.price-amount');
+            const annualEl = card.querySelector('.price-annual');
+            const priceTypeEl = card.querySelector('.price-type');
+            const billingPeriod = card.querySelector('.billing-period');
+
+            let displayedMonthly;
+            let annualPrice;
+
+            if (currentBilling === 'monthly') {
+                displayedMonthly = monthly;
+                annualPrice = monthly * 12;
+                billingPeriod.textContent = 'Billed monthly';
+            } else {
+                annualPrice = monthly * 12 * (1 - discount / 100);
+                displayedMonthly = annualPrice / 12;
+                billingPeriod.textContent = 'Billed yearly';
+            }
+
+            displayedMonthly *= rate;
+            annualPrice *= rate;
+
+            priceAmountEl.textContent =
+                formatPrice(displayedMonthly, currentCurrency);
+
+            annualEl.textContent =
+                formatPrice(annualPrice, currentCurrency) + '/yr';
+
+            priceTypeEl.textContent = '/month';
         });
     }
 
+    currencyButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            currencyButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentCurrency = btn.dataset.currency;
+            updatePrices();
+        });
+
+    });
+
     toggleButtons.forEach(btn => {
         btn.addEventListener('click', () => {
-            const billing = btn.dataset.billing;
-
-            // Update toggle button states
-            toggleButtons.forEach(b => b.classList.remove('active', 'text-white', 'bg-white'));
-            btn.classList.add('active', 'text-white', 'bg-white');
-
-            document.querySelectorAll('.pricing-card').forEach(card => {
-                if (card.classList.contains('enterprise-card') || card.classList.contains('hidden-price')) return;
-
-                const priceAmountEl = card.querySelector('.price-amount');
-                const priceTypeEl = card.querySelector('.price-type');
-                const annualEl = card.querySelector('.price-annual');
-                const billingPeriod = card.querySelector('.billing-period');
-                const monthlyPrice = parseFloat(card.dataset.monthly);
-                const annualDiscount = parseFloat(card.dataset.discount || 0);
-                const currencyIcon = card.dataset.currency;
-
-                if (billing === 'monthly') {
-                    priceAmountEl.textContent = `${currencyIcon}${formatPrice(monthlyPrice)}`;
-                    annualEl.textContent = `${currencyIcon}${formatPrice(monthlyPrice * 12)}/yr`;
-                    priceTypeEl.textContent = '/month';
-                    billingPeriod.textContent = 'Billed monthly';
-                } else {
-                    const annualPrice = monthlyPrice * 12 * (1 - (annualDiscount / 100));
-                    const monthlyEquivalent = annualPrice / 12;
-
-                    priceAmountEl.textContent = `${currencyIcon}${formatPrice(monthlyEquivalent)}`;
-                    annualEl.textContent = `${currencyIcon}${formatPrice(annualPrice)}/yr`;
-                    priceTypeEl.textContent = '/month';
-                    billingPeriod.textContent = 'Billed yearly';
-                }
-            });
-
+            toggleButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentBilling = btn.dataset.billing;
+            updatePrices();
         });
+
     });
+    updatePrices();
+
 });
 
 const scrollBtn = document.getElementById("scrollToTopBtn");

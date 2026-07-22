@@ -1,5 +1,5 @@
 <?php
-  if (!empty($dashboardType)) {
+  if (!empty($userStatus)) {
       $titles = [
           'all' => Lang::t('_USERS', 'standard'),
           'online' => Lang::t('_ONLINE_USER', 'dashboard'),
@@ -9,7 +9,7 @@
           'waiting' => Lang::t('_WAITING_USERS', 'admin_directory'),
       ];
 
-      echo getContentHeader($titles[$dashboardType], [
+      echo getContentHeader($titles[$userStatus], [
         ['label' => 'User Management']
       ]);
   } else {
@@ -275,7 +275,7 @@
     //render table
     $this->widget('table', [
       'id' => 'usertable',
-      'ajaxUrl' => 'ajax.adm_server.php?r=' . $this->link . '/gettabledata'  . (!empty($dashboardType) ? '&type=' . $dashboardType : ''),
+      'ajaxUrl' => 'ajax.adm_server.php?r=' . $this->link . '/gettabledata'  . (!empty($userStatus) ? '&view=' . $userStatus : ''),
       'sort' => 'userid',
       'columns' => $columns_arr,
       'fields' => $arr_fields,

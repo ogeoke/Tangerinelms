@@ -267,7 +267,7 @@
                 </div>
               </div>
             </a>
-            <a href="index.php?r=adm/usermanagement/show&type=new" class="text-decoration-none">
+            <a href="index.php?r=adm/usermanagement/show&view=new" class="text-decoration-none">
               <div class="box p-15 pull-up bg-success-light">
                 <div class="text-center">
                   <h1 class="countnm fs-50 m-0 text-success"><?php echo $user_stats['register_7d'] ?></h1>
@@ -275,7 +275,7 @@
                 </div>
               </div>
             </a>
-            <a href="index.php?r=adm/usermanagement/show&type=online" class="text-decoration-none">
+            <a href="index.php?r=adm/usermanagement/show&view=online" class="text-decoration-none">
               <div class="box p-15 pull-up bg-info-light">
                 <div class="text-center">
                   <h1 class="countnm fs-50 m-0 text-info"
@@ -287,7 +287,7 @@
           </div>
 
           <div class="col-6">
-            <a href="index.php?r=adm/usermanagement/show&type=suspended" class="text-decoration-none">
+            <a href="index.php?r=adm/usermanagement/show&view=suspended" class="text-decoration-none">
               <div class="box p-15 pull-up bg-danger-light">
                 <div class="text-center">
                   <h1 class="countnm fs-50 m-0 text-danger"
@@ -296,7 +296,7 @@
                 </div>
               </div>
             </a>
-            <a href="index.php?r=adm/usermanagement/show&type=inactive" class="text-decoration-none">
+            <a href="index.php?r=adm/usermanagement/show&view=inactive" class="text-decoration-none">
               <div class="box p-15 pull-up bg-warning-light">
                 <div class="text-center">
                   <h1 class="countnm fs-50 m-0 text-warning"
@@ -305,7 +305,7 @@
                 </div>
               </div>
             </a>
-            <a href="index.php?r=adm/usermanagement/show_waiting&type=waiting" class="text-decoration-none">
+            <a href="index.php?r=adm/usermanagement/show_waiting&view=waiting" class="text-decoration-none">
               <div class="box p-15 pull-up bg-secondary-light">
                 <div class="text-center">
                   <h1 class="countnm fs-50 m-0 text-secondary"

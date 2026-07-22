@@ -488,6 +488,10 @@ function getAdminProfile()
   $appUrl = \FormaLms\lib\Get::site_url();
   $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
   $currentUserId = $currentUser->getUserId();
+  $firstName = $currentUser->getFirstName();
+  $headerDisplayName = trim($firstName) !== '' ? $firstName : $currentUser->getUserName();
+  $headerTitle = htmlspecialchars($headerDisplayName, ENT_QUOTES, 'UTF-8');
+  $firstLetter = htmlspecialchars(mb_strtoupper(mb_substr($headerDisplayName, 0, 1, 'UTF-8')), ENT_QUOTES, 'UTF-8');
   $ssoLink = generateSSO(['username'=>$currentUserId,'url'=>getAppUrl()]);
   $ssoUrl = $ssoLink['sso_url'] ?? '';
   $homeUrl = isMultiTier() && !empty($ssoUrl) ? $ssoUrl : $lmsUrl;
@@ -501,7 +505,7 @@ function getAdminProfile()
 
   return <<<HTML
           $lmsHomeUrl<li class="dropdown user user-menu">
-          <a href="#" class="waves-effect waves-light bg-theme dropdown-toggle" data-bs-toggle="dropdown" title="">
+          <a href="#" class="waves-effect waves-light bg-theme dropdown-toggle" data-bs-toggle="dropdown" title="{$headerTitle}" data-initial="{$firstLetter}">
                 <i class="icon-User"><span class="path1"></span><span class="path2"></span></i>
           </a>
           <ul class="dropdown-menu animated flipInX">

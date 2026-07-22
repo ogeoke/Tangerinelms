@@ -4,9 +4,9 @@
             <div class="multinav-scroll" style="height: 100%;">
                 <ul class="sidebar-menu" data-widget="tree">
 
-                    <li class="header bold">Main Menu</li>
+                    <li class="header">Main Menu</li>
                         {% if Get_getSetting('home_page_option') == 'welcome' %}
-                            <li class="{% if currentPage.isMVC and (currentPage.MVC == 'home/welcome' or currentPage.MVC == 'lms/home/welcome') %}active {% endif %}"><a href="index.php?r=lms/home/welcome"><i class="icon-Home"><span class="path1"></span><span class="path2"></span></i>Welcome</a></li>
+                            <li class="{% if currentPage.isMVC and (currentPage.MVC == 'home/welcome' or currentPage.MVC == 'lms/home/welcome') %}active {% endif %}"><a href="index.php?r=lms/home/welcome"><i class="icon-Home"><span class="path1"></span><span class="path2"></span></i><span>Welcome</span></a></li>
                         {% endif %}
 
                         {% for item in menu %}

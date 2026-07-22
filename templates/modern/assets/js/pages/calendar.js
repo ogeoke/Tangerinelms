@@ -163,7 +163,7 @@ CalendarApp.prototype.onEventClick = function (calEvent, jsEvent, view) {
 
     CalendarApp.prototype.loadCalendarEvents = function (start, end, callback) {
         var $this = this;
-        var actions = ['getElearningCalendar', 'getClassroomCalendar', 'getReservationCalendar'];
+        var actions = ['getElearningCalendar', 'getClassroomCalendar', 'getReservationCalendar', 'getCourseCalendar'];
 
         Promise.all(actions.map(action =>
             $.ajax({

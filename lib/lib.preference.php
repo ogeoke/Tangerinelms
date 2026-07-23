@@ -1210,9 +1210,10 @@ class AdminPreference
         return sql_query($query);
     }
 
-    public function getAdminUsers($id_admin)
+    public function getAdminUsers($id_admin, $includeSuspended = false)
     {
         $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man->include_suspended = $includeSuspended;
         $admin_tree = $this->getAdminTree($id_admin);
         // separate the users and the groups
         $admin_users = $acl_man->getUsersFromMixedIdst($admin_tree);

@@ -36,10 +36,52 @@ class HomepageAdmController extends AdmController
         $params = [
             'packages' => $packages,
             'currencyIcon' => $currencyIcon,
-            'multitenancyModel' => $multitenancyModel
+            'multitenancyModel' => $multitenancyModel,
+            'exchangeRate' => $this->fetchExchangeRate()
         ];
 
         $this->render('landing', $params);
+    }
+
+    private function fetchExchangeRate(): float
+    {
+        $url = 'https://open.er-api.com/v6/latest/USD';
+
+        $ch = curl_init($url);
+
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 5,
+            CURLOPT_CONNECTTIMEOUT => 3,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_HTTPHEADER => [
+                'Accept: application/json'
+            ]
+        ]);
+
+        $response = curl_exec($ch);
+
+        if ($response === false) {
+            curl_close($ch);
+            return 1;
+        }
+
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+        curl_close($ch);
+
+        if ($httpCode !== 200) {
+            return 1;
+        }
+
+        $data = json_decode($response, true);
+
+        if (!isset($data['rates']['NGN'])) {
+            return 1;
+        }
+
+        return (float) $data['rates']['NGN'];
     }
 
     public function privacy_policy()

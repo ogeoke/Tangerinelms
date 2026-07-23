@@ -258,50 +258,62 @@
       <div class="box-body">
         <div class="row">
           <div class="col-6">
-            <div class="box p-15 pull-up bg-primary-light">
-              <div class="text-center">
-                <h1 class="countnm fs-50 m-0 text-primary"
-                  id="total_users_count"><?php echo $user_stats['all'] - 1; ?></h1>
-                <div class="text-uppercase text-primary"><?php echo Lang::t('_TOTAL_USER', 'dashboard'); ?></div>
+            <a href="index.php?r=adm/usermanagement/show" class="text-decoration-none">
+              <div class="box p-15 pull-up bg-primary-light">
+                <div class="text-center">
+                  <h1 class="countnm fs-50 m-0 text-primary"
+                    id="total_users_count"><?php echo $user_stats['all'] - 1; ?></h1>
+                  <div class="text-uppercase text-primary"><?php echo Lang::t('_TOTAL_USER', 'dashboard'); ?></div>
+                </div>
               </div>
-            </div>
-            <div class="box p-15 pull-up bg-success-light">
-              <div class="text-center">
-                <h1 class="countnm fs-50 m-0 text-success"><?php echo $user_stats['register_7d'] ?></h1>
-                <div class="text-uppercase text-success">Newly Registered Users</div>
+            </a>
+            <a href="index.php?r=adm/usermanagement/show&view=new" class="text-decoration-none">
+              <div class="box p-15 pull-up bg-success-light">
+                <div class="text-center">
+                  <h1 class="countnm fs-50 m-0 text-success"><?php echo $user_stats['register_7d'] ?></h1>
+                  <div class="text-uppercase text-success">Newly Registered Users</div>
+                </div>
               </div>
-            </div>
-            <div class="box p-15 pull-up bg-info-light">
-              <div class="text-center">
-                <h1 class="countnm fs-50 m-0 text-info"
-                  id="total_online_count"><?php echo $user_stats['now_online'] ?></h1>
-                <div class="text-uppercase text-info"><?php echo Lang::t('_ONLINE_USER', 'dashboard') ?></div>
+            </a>
+            <a href="index.php?r=adm/usermanagement/show&view=online" class="text-decoration-none">
+              <div class="box p-15 pull-up bg-info-light">
+                <div class="text-center">
+                  <h1 class="countnm fs-50 m-0 text-info"
+                    id="total_online_count"><?php echo $user_stats['now_online'] ?></h1>
+                  <div class="text-uppercase text-info"><?php echo Lang::t('_ONLINE_USER', 'dashboard') ?></div>
               </div>
+            </a>
             </div>
           </div>
 
           <div class="col-6">
-            <div class="box p-15 pull-up bg-danger-light">
-              <div class="text-center">
-                <h1 class="countnm fs-50 m-0 text-danger"
-                  id="total_suspended_count"><?php echo $user_stats['suspended']; ?></h1>
-                <div class="text-uppercase text-danger"><?php echo Lang::t('_SUSPENDED', 'dashboard'); ?></div>
+            <a href="index.php?r=adm/usermanagement/show&view=suspended" class="text-decoration-none">
+              <div class="box p-15 pull-up bg-danger-light">
+                <div class="text-center">
+                  <h1 class="countnm fs-50 m-0 text-danger"
+                    id="total_suspended_count"><?php echo $user_stats['suspended']; ?></h1>
+                  <div class="text-uppercase text-danger"><?php echo Lang::t('_SUSPENDED', 'dashboard'); ?></div>
+                </div>
               </div>
-            </div>
-            <div class="box p-15 pull-up bg-warning-light">
-              <div class="text-center">
-                <h1 class="countnm fs-50 m-0 text-warning"
-                  id="total_inactive_count"><?php echo $user_stats['inactive_30d'] ?></h1>
-                <div class="text-uppercase text-warning">Inactive Users (30days+)</div>
+            </a>
+            <a href="index.php?r=adm/usermanagement/show&view=inactive" class="text-decoration-none">
+              <div class="box p-15 pull-up bg-warning-light">
+                <div class="text-center">
+                  <h1 class="countnm fs-50 m-0 text-warning"
+                    id="total_inactive_count"><?php echo $user_stats['inactive_30d'] ?></h1>
+                  <div class="text-uppercase text-warning">Inactive Users (30days+)</div>
+                </div>
               </div>
-            </div>
-            <div class="box p-15 pull-up bg-secondary-light">
-              <div class="text-center">
-                <h1 class="countnm fs-50 m-0 text-secondary"
-                  id="total_waiting_count"><?php echo $user_stats['waiting']; ?></h1>
-                <div class="text-uppercase text-secondary"><?php echo Lang::t('_WAITING_USERS', 'dashboard'); ?></div>
+            </a>
+            <a href="index.php?r=adm/usermanagement/show_waiting&view=waiting" class="text-decoration-none">
+              <div class="box p-15 pull-up bg-secondary-light">
+                <div class="text-center">
+                  <h1 class="countnm fs-50 m-0 text-secondary"
+                    id="total_waiting_count"><?php echo $user_stats['waiting']; ?></h1>
+                  <div class="text-uppercase text-secondary"><?php echo Lang::t('_WAITING_USERS', 'dashboard'); ?></div>
+                </div>
               </div>
-            </div>
+            </a>
           </div>
         </div>
 

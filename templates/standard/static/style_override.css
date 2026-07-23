@@ -2277,11 +2277,10 @@ h1.section-coourse__title {
   position: relative !important;
 }
 
-/* Big Orange/Red Create Button */
 .fv-is-teacher-area .folderTree__actions button.create-object-button,
 .fv-is-student-area .folderTree__actions button.create-object-button {
   width: 100% !important;
-  background-color: #D14524 !important; /* Red-Orange */
+  background-color: var(--color-secondary) !important; 
   color: #ffffff !important;
   border-radius: 10px !important;
   padding: 12px 20px !important;
@@ -2558,4 +2557,352 @@ h1.section-coourse__title {
     max-width: none !important;
     flex-grow: 1 !important;
   }
+}
+
+/* Modernized Course Catalog Styling */
+
+/* Header Banner */
+.catalog-header-bar {
+  background-color: var(--color-primary) !important;
+  color: #ffffff !important;
+  padding: 10px !important;
+  border-radius: 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 15px !important;
+  margin-bottom: 25px !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05) !important;
+}
+
+.catalog-header-icon {
+  background-color: rgba(255, 255, 255, 0.15) !important;
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 8px !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  color: #ffffff !important;
+  font-size: 18px !important;
+}
+
+.catalog-header-title {
+  font-weight: 700 !important;
+  font-size: 19px !important;
+  letter-spacing: 0.5px !important;
+  text-transform: uppercase !important;
+}
+
+/* Hide legacy nav-tabs inside the catalog page to match mockups */
+.tabs-wrapper:has(#catalog_nav) {
+  display: none !important;
+}
+
+/* Subnav: Course Type & Search */
+.tab_subnav {
+  /* background-color: transparent !important; */
+}
+
+.tab_subnav .row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+.tab_subnav .form-group {
+  margin-bottom: 0 !important;
+}
+
+.tab_subnav .search-bx {
+  background-color: #ffffff !important;
+  padding: 0 15px !important;
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  max-width: 320px !important;
+}
+
+.tab_subnav .search-bx .input-group {
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  flex-direction: row-reverse !important;
+}
+
+.tab_subnav .search-bx .form-control {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  height: 100% !important;
+  padding: 5px 10px !important;
+  font-size: 14px !important;
+  color: #333 !important;
+}
+
+.tab_subnav .search-bx button.btn {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  font-size: 16px !important;
+  cursor: pointer !important;
+  outline: none !important;
+}
+
+body .col-sm-3:not(.hidden) #treeview1 {
+  background: #ffffff !important;
+  border-radius: 15px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) !important;
+  padding: 15px !important;
+  border: none !important;
+  height: auto !important;
+  max-height: none !important;
+}
+
+body #treeview1 .list-group-item {
+  border: none !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+  font-size: 14px !important;
+  color: #555555 !important;
+  background-color: transparent !important;
+}
+
+body #treeview1 .list-group-item:last-child {
+  border-bottom: none !important;
+}
+
+/* Course Grid Cards styling */
+body .mycourses-list.catalog_courselist {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)) !important;
+  gap: 25px !important;
+}
+
+body .mycourses-list ._course-box {
+  background: #ffffff !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05) !important;
+  border: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+  margin: 0 !important;
+  transition: transform 0.3s ease, box-shadow 0.3s ease !important;
+}
+
+body .mycourses-list ._course-box:hover {
+  transform: translateY(-5px) !important;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Course Card Image Cover and Cycling Background Colors */
+body .mycourses-list ._course-box__cover,
+body .course-box__cover {
+  height: 160px !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  position: relative !important;
+  background-size: initial !important;
+  background-position: center !important;
+  background-color: transparent !important;
+  overflow: visible !important;
+}
+
+body .mycourses-list .course-box__cover-img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+  border-top-left-radius: 8px !important;
+  border-top-right-radius: 8px !important;
+}
+
+/* Options Button & Dropdown Overlay */
+body .mycourses-list ._course-box__overlay,
+body .course-box__overlay {
+  position: absolute !important;
+  top: 0 !important;
+  right: 0 !important;
+  left: 0 !important;
+  bottom: 0 !important;
+  padding: 10px !important;
+  pointer-events: none !important;
+  z-index: 10 !important;
+}
+
+/* Hide options overlay entirely if there are no list items inside the dropdown */
+body .mycourses-list ._course-box__overlay:not(:has(.dropdown-menu li)),
+body .course-box__overlay:not(:has(.dropdown-menu li)) {
+  display: none !important;
+}
+
+body .mycourses-list ._course-box__overlay i#courseBoxOptions,
+body .course-box__overlay i#courseBoxOptions {
+  pointer-events: auto !important;
+  position: absolute !important;
+  top: 15px !important;
+  right: 15px !important;
+  width: 32px !important;
+  height: 32px !important;
+  background: rgba(255, 255, 255, 0.3) !important;
+  /* border-radius: 50% !important; */
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  color: #ffffff !important;
+  cursor: pointer !important;
+  font-size: 14px !important;
+  transition: background 0.3s !important;
+  z-index: 100 !important;
+}
+
+body .mycourses-list ._course-box__overlay i#courseBoxOptions:hover,
+body .course-box__overlay i#courseBoxOptions:hover {
+  background: rgba(255, 255, 255, 0.45) !important;
+}
+
+body .mycourses-list ._course-box__overlay .dropdown-menu,
+body .course-box__overlay .dropdown-menu {
+  pointer-events: auto !important;
+  display: none;
+  position: absolute !important;
+  top: 50px !important;
+  right: 15px !important;
+  left: auto !important;
+  z-index: 1050 !important;
+  background-color: #ffffff !important;
+  border: 1px solid #eef2f5 !important;
+  /* border-radius: 10px !important; */
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
+  padding: 8px 0 !important;
+  min-width: 160px !important;
+}
+
+body .mycourses-list ._course-box__overlay.open .dropdown-menu,
+body .mycourses-list ._course-box__overlay.show .dropdown-menu,
+body .course-box__overlay.open .dropdown-menu,
+body .course-box__overlay.show .dropdown-menu,
+body .open > .dropdown-menu,
+body .show > .dropdown-menu {
+  display: block !important;
+}
+
+body .mycourses-list ._course-box__overlay .dropdown-menu li a,
+body .course-box__overlay .dropdown-menu li a {
+  display: block !important;
+  padding: 8px 16px !important;
+  color: #333333 !important;
+  font-family: 'Outfit', 'Inter', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  text-decoration: none !important;
+  transition: background-color 0.2s, color 0.2s !important;
+}
+
+body .mycourses-list ._course-box__overlay .dropdown-menu li a:hover,
+body .course-box__overlay .dropdown-menu li a:hover {
+  background-color: #f7f9fa !important;
+  color: var(--color-primary) !important;
+}
+
+/* Title & Description */
+body .mycourses-list ._course-box__title {
+  padding: 18px 18px 0 18px !important;
+  font-weight: 700 !important;
+  font-size: 16px !important;
+  color: #111111 !important;
+  margin: 0 !important;
+  border: none !important;
+  line-height: 1.3 !important;
+  height: auto !important;
+}
+
+body .mycourses-list ._course-box hr {
+  display: none !important;
+}
+
+body .mycourses-list #desc_cta {
+  padding: 0 18px 18px 18px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  flex-grow: 1 !important;
+}
+
+body .mycourses-list ._course-box__description {
+  font-size: 13px !important;
+  color: #777777 !important;
+  margin-bottom: 15px !important;
+  line-height: 1.4 !important;
+  flex-grow: 1 !important;
+}
+
+/* CTA and Closing Date Layout */
+body .mycourses-list ._course-box__cta {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: flex-end !important;
+  margin-top: auto !important;
+  padding: 0 !important;
+}
+
+body .mycourses-list ._course-box__closingdate {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+body .mycourses-list ._course-box__closingdate__text {
+  color: var(--color-secondary) !important;
+  font-weight: 700 !important;
+  font-size: 10px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+}
+
+body .mycourses-list ._course-box__closingdate__value {
+  color: #888888 !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+}
+
+/* Buttons style */
+body .mycourses-list ._course-box__cta a.forma-button {
+  /* border-radius: 20px !important; */
+  padding: 8px 18px !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+  border: none !important;
+  box-shadow: none !important;
+  text-transform: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #ffffff !important;
+  width: auto !important;
+  min-width: 90px !important;
+  margin: 0 !important;
+}
+
+/* CTA arrow addition */
+body .mycourses-list ._course-box__cta a.forma-button .forma-button__label::after {
+  content: '→' !important;
+  font-weight: 700 !important;
+  margin-left: 2px;
+}
+
+/* CTA Color mappings */
+body .mycourses-list ._course-box__cta a.forma-button[href*="op=aula"] {
+  background-color: var(--color-primary) !important; /* Enter button */
+}
+
+body .mycourses-list ._course-box__cta a.forma-button[onclick*="subscribeToCourse"] {
+  background-color: var(--color-secondary) !important; /* Subscribe button */
+}
+
+body .mycourses-list ._course-box__cta a.forma-button:not([href*="op=aula"]):not([onclick*="subscribeToCourse"]) {
+  background-color: #A0A0A0 !important; /* Admin only/disabled */
 }

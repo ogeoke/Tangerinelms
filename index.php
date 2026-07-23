@@ -117,10 +117,7 @@ if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
                 );
             }
 
-            // No token present — redirect back to 1Gov
-            \FormaLms\lib\OneGov\OneGovAuthService::renderErrorAndRedirect(
-                'No authentication token found. Please log in through 1Gov.'
-            );
+            // No token cookie — allow the normal login page to display
         }
     }
 }

@@ -60,10 +60,11 @@ class HomepageAdmController extends AdmController
             self::redirect();
         }
 
-        // 1Gov instances: never show the login form — redirect back to 1Gov
+        // 1Gov instances with a token cookie: redirect back to 1Gov (SSO expected)
+        // No token cookie: allow the normal login page to display
         if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
             require_once _base_ . '/lib/OneGov/OneGovAuthService.php';
-            if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov()) {
+            if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov() && \FormaLms\lib\OneGov\OneGovAuthService::hasToken()) {
                 \FormaLms\lib\OneGov\OneGovAuthService::renderErrorAndRedirect(
                     'Please log in through the 1Gov portal.'
                 );

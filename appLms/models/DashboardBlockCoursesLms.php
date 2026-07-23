@@ -119,10 +119,10 @@ class DashboardBlockCoursesLms extends DashboardBlockLms
       case self::COURSE_TYPE_ALL:
       default:
         $conditions['COUSE_TYPE'] = "(c.course_type = '" . self::COURSE_TYPE_ELEARNING . "')";
-        $queries[] = $this->getElearningQuery($conditions, $limit);
+        $queries[] = $this->getElearningQuery($conditions);
 
         $conditions['COUSE_TYPE'] = "(c.course_type = '" . self::COURSE_TYPE_CLASSROOM . "')";
-        $queries[] = $this->geClassroomQuery($conditions, $limit);
+        $queries[] = $this->geClassroomQuery($conditions);
         break;
     }
 

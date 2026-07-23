@@ -626,6 +626,27 @@ body.theme-primary.light-skin.fixed .wrapper {
   color: var(--color-primary) !important;
 }
 
+.theme-primary.light-skin .main-header .push-btn i,
+.theme-primary.light-skin .main-header .push-btn i.text-white,
+.theme-primary.light-skin .main-header .push-btn span,
+.theme-primary.light-skin .main-header .push-btn span.icon-Align-left,
+.theme-primary.light-skin .main-header .push-btn span.icon-Align-left span {
+  color: var(--color-wolf-grey) !important;
+}
+
+.theme-primary.light-skin .main-header .push-btn:hover i,
+.theme-primary.light-skin .main-header .push-btn:hover i.text-white,
+.theme-primary.light-skin .main-header .push-btn:hover span,
+.theme-primary.light-skin .main-header .push-btn:hover span.icon-Align-left,
+.theme-primary.light-skin .main-header .push-btn:hover span.icon-Align-left span,
+.theme-primary.light-skin .main-header .push-btn:focus i,
+.theme-primary.light-skin .main-header .push-btn:focus i.text-white,
+.theme-primary.light-skin .main-header .push-btn:focus span,
+.theme-primary.light-skin .main-header .push-btn:focus span.icon-Align-left,
+.theme-primary.light-skin .main-header .push-btn:focus span.icon-Align-left span {
+  color: var(--color-primary) !important;
+}
+
 .theme-primary.light-skin .main-header .bg-theme {
   background: transparent !important;
 }
@@ -802,6 +823,11 @@ body.theme-primary.light-skin.fixed .wrapper {
   .theme-primary.light-skin .main-header .nav-link.d-md-none,
   .theme-primary.light-skin .main-header .push-btn.d-md-none {
     display: none !important;
+  }
+  .theme-primary.light-skin .main-header .d-md-inline-block,
+  .theme-primary.light-skin .main-header .nav-link.d-md-inline-block,
+  .theme-primary.light-skin .main-header .push-btn.d-md-inline-block {
+    display: inline-block !important;
   }
 }
 @media (max-width: 991px) {
@@ -1151,6 +1177,15 @@ body.sidebar-collapse.theme-primary.light-skin .sidebar-menu > li.active > a::af
   }
 }
 
+@keyframes fadeInOverlay {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @media (max-width: 991px) {
   .theme-primary.light-skin .main-header .logo-box {
     width: auto !important;
@@ -1166,6 +1201,107 @@ body.sidebar-collapse.theme-primary.light-skin .sidebar-menu > li.active > a::af
     justify-content: space-between !important;
     align-items: center !important;
     padding-inline: 12px !important;
+  }
+
+  /* Sidebar Drawer Overlay for Mobile & Tablet */
+  .theme-primary.light-skin .main-sidebar,
+  body.sidebar-collapse.theme-primary.light-skin .main-sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    height: 100vh !important;
+    width: var(--onegov-sidebar-width) !important;
+    z-index: 1050 !important;
+    transform: translateX(-100%) !important;
+    transition: transform 0.3s ease !important;
+    box-shadow: 5px 0 15px rgba(0, 0, 0, 0.15) !important;
+    padding: 0 !important;
+    margin-top: 0 !important;
+    background: var(--color-white) !important;
+  }
+
+  /* Sidebar Header for Mobile & Tablet */
+  .theme-primary.light-skin .main-sidebar .sidebar-header {
+    background-color: var(--color-white) !important;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+    height: 70px !important;
+    padding-inline: 20px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+
+  .theme-primary.light-skin .main-sidebar .sidebar-header .sidebar-close-btn {
+    background: transparent !important;
+    border: none !important;
+    color: var(--color-wolf-grey) !important;
+    font-size: 20px !important;
+    cursor: pointer !important;
+    padding: 5px !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: color 0.15s ease !important;
+  }
+
+  .theme-primary.light-skin .main-sidebar .sidebar-header .sidebar-close-btn:hover {
+    color: var(--color-primary) !important;
+  }
+
+  .theme-primary.light-skin .main-sidebar .sidebar {
+    height: calc(100% - 70px) !important;
+    min-height: calc(100% - 70px) !important;
+    padding: 10px !important;
+  }
+}
+
+/* Open State & Overlay for Tablet (768px - 991px) */
+@media (min-width: 768px) and (max-width: 991px) {
+  body:not(.sidebar-collapse).theme-primary.light-skin .main-sidebar {
+    transform: translateX(0) !important;
+  }
+
+  body:not(.sidebar-collapse).theme-primary.light-skin::before {
+    content: "" !important;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    background: rgba(0, 0, 0, 0.4) !important;
+    z-index: 1040 !important;
+    display: block !important;
+    animation: fadeInOverlay 0.3s ease !important;
+  }
+
+  body:not(.sidebar-collapse).theme-primary.light-skin {
+    overflow: hidden !important;
+  }
+}
+
+/* Open State & Overlay for Mobile (< 768px) */
+@media (max-width: 767px) {
+  body.sidebar-open.theme-primary.light-skin .main-sidebar {
+    transform: translateX(0) !important;
+  }
+
+  body.sidebar-open.theme-primary.light-skin::before {
+    content: "" !important;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    background: rgba(0, 0, 0, 0.4) !important;
+    z-index: 1040 !important;
+    display: block !important;
+    animation: fadeInOverlay 0.3s ease !important;
+  }
+
+  body.sidebar-open.theme-primary.light-skin {
+    overflow: hidden !important;
   }
 }
 
@@ -1265,11 +1401,12 @@ body.sidebar-collapse.theme-primary.light-skin .sidebar-menu > li.active > a::af
   }
 
   .theme-primary.light-skin .main-sidebar {
-    padding: 18px;
+    padding: 0 !important;
   }
 
   .theme-primary.light-skin .main-sidebar .sidebar {
-    min-height: calc(100vh - var(--onegov-header-height) - 36px);
+    height: calc(100% - 70px) !important;
+    min-height: calc(100% - 70px) !important;
   }
 
   .theme-primary.light-skin .content-wrapper,

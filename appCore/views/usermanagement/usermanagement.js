@@ -5,6 +5,7 @@ var UserManagement = {
     showDescendants: false,
     showSuspended: true,
     filterText: "",
+    userFilter: "",
     useAdvancedFilter: false,
 
     dynSelection: {},
@@ -23,6 +24,7 @@ var UserManagement = {
         if (o.showDescendants) this.showDescendants = o.showDescendants;
         if (o.showSuspended) this.showSuspended = o.showSuspended;
         if (o.filterText) this.filterText = o.filterText;
+        if (o.userFilter) this.userFilter = o.userFilter;
         if (o.useAdvancedFilter) this.useAdvancedFilter = o.useAdvancedFilter;
         if (o.dynSelection) this.dynSelection = o.dynSelection;
         if (o.numVarFields) this.numVarFields = o.numVarFields;
@@ -751,7 +753,7 @@ var UserManagement = {
         for (i = 0; i < UserManagement.numVarFields; i++) {
             output += "&_dyn_field[" + i + "]=" + YAHOO.util.Dom.get("_dyn_field_selector_" + i).value
         }
-
+        output += "&view=" + encodeURIComponent(UserManagement.userFilter);
         return output;
     },
 

@@ -162,10 +162,10 @@ h2.accordion-header{
   border-radius: 0.8rem;
 }
 
-#billingToggle .btn {
+.billingToggle .btn {
   transition: all 0.2s ease;
 }
-#billingToggle .btn.active {
+.billingToggle .btn.active {
   background-color: var(--color-primary) !important;
   color: white !important;
 }

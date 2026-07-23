@@ -568,7 +568,7 @@ body.theme-primary.light-skin.fixed .wrapper {
 }
 
 .theme-primary.light-skin .main_logo {
-  max-width: 190px !important;
+  max-width: 160px !important;
   max-height: 48px !important;
   object-fit: contain;
 }

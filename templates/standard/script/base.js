@@ -733,3 +733,43 @@ function fetchNewsById(newsId) {
         }
     });
 })();
+
+// Intercept bootstrap-treeview using MutationObserver to change span icon elements to <i> tags
+(function () {
+    function setupTreeviewObserver() {
+        var target = document.getElementById('treeview1');
+        if (!target) return false;
+
+        function replaceSpans() {
+            var spans = target.querySelectorAll('span.icon');
+            spans.forEach(function (span) {
+                var i = document.createElement('i');
+                i.className = span.className;
+                for (var j = 0; j < span.attributes.length; j++) {
+                    var attr = span.attributes[j];
+                    if (attr.name !== 'class') {
+                        i.setAttribute(attr.name, attr.value);
+                    }
+                }
+                i.innerHTML = span.innerHTML;
+                span.parentNode.replaceChild(i, span);
+            });
+        }
+
+        var observer = new MutationObserver(function (mutations) {
+            observer.disconnect();
+            replaceSpans();
+            observer.observe(target, { childList: true, subtree: true });
+        });
+
+        observer.observe(target, { childList: true, subtree: true });
+        
+        // Run once initially in case the treeview is already rendered
+        replaceSpans();
+        return true;
+    }
+
+    if (!setupTreeviewObserver()) {
+        $(document).ready(setupTreeviewObserver);
+    }
+})();

@@ -739,11 +739,14 @@ input:checked + .slider::before {
 #treeview1 .list-group-item {
   border: none !important;
   border-bottom: 1px solid #e5e5e5 !important;
-  padding: 10px 25px !important;
+  padding: 10px 15px !important;
   font-size: 15px;
   white-space: normal !important;
   word-break: break-word;
   line-height: 1.4;
+  display: flex !important;
+  align-items: center !important;
+  text-align: left !important;
 }
 
 /* Remove last bottom border */
@@ -2664,6 +2667,9 @@ body #treeview1 .list-group-item {
   font-size: 14px !important;
   color: #555555 !important;
   background-color: transparent !important;
+  display: flex !important;
+  align-items: center !important;
+  text-align: left !important;
 }
 
 body #treeview1 .list-group-item:last-child {
@@ -2912,4 +2918,31 @@ body .mycourses-list ._course-box__cta a.forma-button[onclick*="subscribeToCours
 
 body .mycourses-list ._course-box__cta a.forma-button:not([href*="op=aula"]):not([onclick*="subscribeToCourse"]) {
   background-color: #A0A0A0 !important; /* Admin only/disabled */
+}
+
+/* Override expand/collapse icons to use Font Awesome instead of background images */
+.aside .icon.expand-icon.fa:before {
+  background: none !important;
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  display: inline-block !important;
+  font-family: "FontAwesome" !important;
+}
+
+.aside .icon.expand-icon.fa-chevron-right:before {
+  content: "\f054" !important; /* chevron-right */
+}
+
+.aside .icon.expand-icon.fa-chevron-down:before {
+  content: "\f078" !important; /* chevron-down */
+}
+
+/* Adjust size and spacing for Font Awesome icons in treeview */
+#treeview1.aside .icon.expand-icon.fa {
+  width: auto !important;
+  height: auto !important;
+  display: inline-block !important;
+  position: static !important;
+  margin-right: 8px !important;
 }

@@ -136,31 +136,31 @@
               document.body.classList.add('sidebar-collapse');
             }
 
-            // Close sidebar when clicking on the overlay or outside the sidebar
+            // Close sidebar when clicking outside the sidebar on mobile/tablet
             document.addEventListener('click', function (e) {
               if (window.innerWidth < 992) {
                 const body = document.body;
-                const isSidebarOpen = body.classList.contains('sidebar-open') || !body.classList.contains('sidebar-collapse');
+                // Mobile (< 768px) uses sidebar-open class; tablet (768-991px) uses absence of sidebar-collapse
+                const isMobile = window.innerWidth < 768;
+                const isSidebarOpen = isMobile
+                  ? body.classList.contains('sidebar-open')
+                  : !body.classList.contains('sidebar-collapse');
+
                 if (isSidebarOpen) {
                   const sidebar = document.querySelector('.main-sidebar');
                   const toggles = document.querySelectorAll('[data-toggle="push-menu"]');
-                  
+
                   // Check if the click was outside the sidebar and not on any toggle buttons
                   let clickedToggle = false;
                   toggles.forEach(t => {
                     if (t.contains(e.target) || t === e.target) clickedToggle = true;
                   });
-                  
+
                   if (sidebar && !sidebar.contains(e.target) && !clickedToggle) {
-                    const visibleToggle = Array.from(toggles).find(el => el.offsetWidth > 0 || el.offsetHeight > 0);
-                    if (visibleToggle) {
-                      visibleToggle.click();
+                    if (isMobile) {
+                      body.classList.remove('sidebar-open');
                     } else {
-                      if (window.innerWidth < 768) {
-                        body.classList.remove('sidebar-open');
-                      } else {
-                        body.classList.add('sidebar-collapse');
-                      }
+                      body.classList.add('sidebar-collapse');
                     }
                   }
                 }

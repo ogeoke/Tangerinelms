@@ -153,7 +153,7 @@
 
 						{% block entercourse %}
 							<a class="course-box__cta__button forma-button" title="{{ course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }} {% else %}javascript:void(0);{% endif %} " rel={{ course.rel }}>
-								<span class="forma-button__label">Continue</span>
+								<span class="forma-button__label">Continue <i class="fa fa-arrow-right" style="margin-left: 5px;"></i></span>
 							</a>
 						{% endblock %}
 					{% endif %}

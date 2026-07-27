@@ -2900,13 +2900,6 @@ body .mycourses-list ._course-box__cta a.forma-button {
   margin: 0 !important;
 }
 
-/* CTA arrow addition */
-body .mycourses-list ._course-box__cta a.forma-button .forma-button__label::after {
-  content: '→' !important;
-  font-weight: 700 !important;
-  margin-left: 2px;
-}
-
 /* CTA Color mappings */
 body .mycourses-list ._course-box__cta a.forma-button[href*="op=aula"] {
   background-color: var(--color-primary) !important; /* Enter button */
@@ -2921,28 +2914,78 @@ body .mycourses-list ._course-box__cta a.forma-button:not([href*="op=aula"]):not
 }
 
 /* Override expand/collapse icons to use Font Awesome instead of background images */
-.aside .icon.expand-icon.fa:before {
+.aside i.icon.expand-icon {
   background: none !important;
   position: static !important;
   width: auto !important;
   height: auto !important;
   display: inline-block !important;
-  font-family: "FontAwesome" !important;
 }
 
-.aside .icon.expand-icon.fa-chevron-right:before {
+.aside i.icon.expand-icon::before {
+  position: static !important;
+}
+
+.aside i.icon.expand-icon.fa-chevron-right::before {
   content: "\f054" !important; /* chevron-right */
 }
 
-.aside .icon.expand-icon.fa-chevron-down:before {
+.aside i.icon.expand-icon.fa-chevron-down::before {
   content: "\f078" !important; /* chevron-down */
 }
 
 /* Adjust size and spacing for Font Awesome icons in treeview */
-#treeview1.aside .icon.expand-icon.fa {
+#treeview1.aside i.icon.expand-icon {
   width: auto !important;
   height: auto !important;
   display: inline-block !important;
   position: static !important;
   margin-right: 8px !important;
+}
+
+.treeview span.indent {
+  display: none !important;
+}
+
+.treeview i.treeview-indent {
+  margin-right: 6px !important;
+  color: #a0a0a0 !important;
+  font-size: 10px !important;
+  vertical-align: middle !important;
+  display: inline-block !important;
+}
+
+/* Disable CSS-injected pseudo-element arrows on course box buttons to avoid duplicate icons */
+._course-box__cta .forma-button .forma-button__label::after,
+.course-box__cta .forma-button .forma-button__label::after,
+.course-box__cta__button .forma-button__label::after {
+  content: none !important;
+}
+
+/* Hero section mobile background positioning */
+@media (max-width: 991px) {
+  #hero {
+    background-position: -150px !important;
+    position: relative !important;
+  }
+
+  #hero::before {
+    content: "" !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    background: rgba(255, 255, 255, 0.75) !important;
+    z-index: 1 !important;
+  }
+
+  #hero > div.container {
+    position: relative !important;
+    z-index: 2 !important;
+  }
+
+  .hero-paragraph {
+    color: #212529 !important;
+  }
 }

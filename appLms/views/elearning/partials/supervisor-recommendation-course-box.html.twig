@@ -15,7 +15,7 @@
 {% block courseBoxCta %}
     <div class="_course-box__cta">
         <a class="forma-button course-box__cta__button" style="border-radius: 0" title="{{ course.name }}" href="index.php?r=alms/coursereco/accept&id={{course.recomendation_id}}" onclick="return confirm('Are you sure you want to accept this recommendation?');">
-        <span class="forma-button__label">Accept</span>
+        <span class="forma-button__label">Accept <i class="fa fa-arrow-right" style="margin-left: 5px;"></i></span>
         </a>
         <a class="course-box__cta__button course-box__cta__button_reject forma-button__action forma-delete" style="border-radius: 0" title="{{ course.name }}" href="index.php?r=alms/coursereco/reject&id={{course.recomendation_id}}" onclick="return confirm('Are you sure you want to reject this recommendation?');">
         <span class="forma-button__label">Reject</span>

@@ -1399,8 +1399,10 @@ body.sidebar-collapse.theme-primary.light-skin .sidebar-menu > li.active > a::af
     /* padding: 0 16px !important; */
   }
 
-  .theme-primary.light-skin .main-header .logo {
-    display: inline-flex !important;
+  .theme-primary.light-skin .main-header .logo,
+  .theme-primary.light-skin .main-header .logo-box a.logo,
+  .theme-primary.light-skin .main-header .logo-box .logo {
+    display: none !important;
   }
 
   .theme-primary.light-skin .main_logo {

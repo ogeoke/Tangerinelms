@@ -1083,13 +1083,13 @@ body.sidebar-collapse.theme-primary.light-skin .main-sidebar .multinav {
 
 .theme-primary.light-skin .content-wrapper .container-full .content {
   margin-top: 0 !important;
-  padding: 24px 24px 32px !important;
+  /* padding: 24px 24px 32px !important; */
 }
 
 .theme-primary.light-skin .main-footer {
-  margin-left: var(--onegov-sidebar-width) !important;
-  background: var(--color-white) !important;
-  border-top: 1px solid var(--color-ui-grey);
+  /* margin-left: var(--onegov-sidebar-width) !important; */
+  /* background: var(--color-white) !important; */
+  /* border-top: 1px solid var(--color-ui-grey); */
   color: var(--color-wolf-grey);
 }
 
@@ -1524,4 +1524,10 @@ body.sidebar-collapse.theme-primary.light-skin .sidebar-menu > li.active > a::af
 
 .row.course-box__last-visited-container {
   background-color: unset;
+}
+
+.mycourses-list.catalog_courselist {
+  background: var(--color-white);
+  padding: 10px;
+  border-radius: 8px;
 }

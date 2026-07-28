@@ -1528,6 +1528,6 @@ body.sidebar-collapse.theme-primary.light-skin .sidebar-menu > li.active > a::af
 
 .mycourses-list.catalog_courselist {
   background: var(--color-white);
-  padding: 10px;
+  padding: 20px 10px;
   border-radius: 8px;
 }

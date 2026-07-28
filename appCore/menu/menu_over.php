@@ -157,6 +157,14 @@ function getAdminSidebar()
 
   $sidebar = '
   <aside class="main-sidebar">
+    <div class="sidebar-header d-lg-none d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center">
+            <span class="light-logo"><img class="main_logo" src="' . \Layout::getAppLogo() . '" alt="logo" style="max-height: 40px;"></span>
+        </div>
+        <button type="button" class="sidebar-close-btn" data-toggle="push-menu">
+            <i class="fa fa-times"></i>
+        </button>
+    </div>
     <section class="sidebar position-relative">
 	  	<div class="multinav">
 		  <div class="multinav-scroll" style="height: 100%;">

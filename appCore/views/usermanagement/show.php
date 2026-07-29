@@ -285,28 +285,6 @@ $titles = [
       $arr_fields[] = '_dyn_field_' . $i;
     }
 
-    //render table
-    $this->widget('table', [
-      'id' => 'usertable',
-      'ajaxUrl' => 'ajax.adm_server.php?r=' . $this->link . '/gettabledata'  . (!empty($userStatus) ? '&view=' . $userStatus : ''),
-      'sort' => 'userid',
-      'columns' => $columns_arr,
-      'fields' => $arr_fields,
-      'stdSelection' => true,
-      'stdSelectionField' => '_checked',
-      'selectAllAdditionalFilter' => 'UserManagement.selectAllAdditionalFilter()',
-      'rel_actions' => [$rel_action . $rel_action_over, $rel_action . $rel_action_bottom],
-      'delDisplayField' => 'userid',
-      'stdDeleteCallbackEvent' => 'UserManagement.updateDeletedUsersTotal',
-      'generateRequest' => 'UserManagement.requestBuilder',
-      'events' => [
-        'initEvent' => 'UserManagement.initEvent',
-        'beforeRenderEvent' => 'UserManagement.beforeRenderEvent',
-        'postRenderEvent' => 'UserManagement.postRenderEvent',
-      ],
-    ]);
-
-
     ?>
       <!-- TABLE SKELETON CONTAINER -->
       <div style="position: relative;">
@@ -317,7 +295,7 @@ $titles = [
         //render table
         $this->widget('table', [
           'id' => 'usertable',
-          'ajaxUrl' => 'ajax.adm_server.php?r=' . $this->link . '/gettabledata',
+          'ajaxUrl' => 'ajax.adm_server.php?r=' . $this->link . '/gettabledata'  . (!empty($userStatus) ? '&view=' . $userStatus : ''),
           'sort' => 'userid',
           'columns' => $columns_arr,
           'fields' => $arr_fields,
@@ -425,6 +403,23 @@ $titles = [
       _USERS: "<?php echo Lang::t('_USERS', 'standard'); ?>",
       _RESET_PASSWORD: "<?php echo Lang::t('_RESET_PASSWORD', 'standard'); ?>"
     },
-    specialUsersList: <?php echo json_encode($special_users_array); ?>
+    specialUsersList: <?php echo json_encode($special_users_array); ?>,
+    userFilter: "<?php echo $userStatus; ?>",
   });
+
+  YAHOO.util.Event.onDOMReady(function () {
+      YAHOO.util.Event.addListener("user_filter", "change", function () {
+          switch (this.value) {
+              case "waiting":
+                  window.location.href = "index.php?r=adm/usermanagement/show_waiting&view=waiting";
+                  break;
+
+              default:
+                  UserManagement.userFilter = this.value;
+                  DataTable_usertable.refresh();
+                  break;
+          }
+      });
+  });
+
 </script>

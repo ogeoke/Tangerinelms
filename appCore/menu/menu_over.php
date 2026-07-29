@@ -505,7 +505,7 @@ function getAdminProfile()
   $homeUrl = isMultiTier() && !empty($ssoUrl) ? $ssoUrl : $lmsUrl;
 
   $lmsHomeUrl = '
-      <li class="btn-group nav-item d-lg-inline-flex">
+      <li class="btn-group nav-item d-inline-flex">
 				<a href="' . $homeUrl . '" class="waves-effect waves-light bg-theme nav-link full-screen" title="Back to LMS" ' . $target . '>
 					<i class="icon-Home"><span class="path1"></span><span class="path2"></span></i>
 			    </a>

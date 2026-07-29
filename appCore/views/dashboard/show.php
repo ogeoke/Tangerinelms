@@ -338,64 +338,72 @@
         <h4 class="box-title border-0 fw-bold">Course Overview</h4>
       </div>
       <div class="box-body">
-        <div class="mb-25 pb-25 bb-1">
-          <div class="d-flex align-items-center justify-content-between">
-            <div>
-              <h5 class="mb-0"><?php echo Lang::t('_TOTAL_COURSE', 'dashboard') ?></h5>
-            </div>
+        <a href="index.php?r=alms/course/show&view=all" class="text-reset">
+          <div class="mb-25 pb-25 bb-1">
             <div class="d-flex align-items-center justify-content-between">
-              <h5 class="mb-0 fw-bold"><?php echo $course_stats['total']; ?></h5>
+              <div>
+                <h5 class="mb-0"><?php echo Lang::t('_TOTAL_COURSE', 'dashboard') ?></h5>
+              </div>
+              <div class="d-flex align-items-center justify-content-between">
+                <h5 class="mb-0 fw-bold"><?php echo $course_stats['total']; ?></h5>
+              </div>
             </div>
           </div>
-        </div>
-
-        <div class="mb-25 pb-25 bb-1">
-          <div class="d-flex align-items-center justify-content-between">
-            <div>
-              <h5 class="mb-0"><?php echo Lang::t('_ACTIVE_COURSE', 'dashboard') ?></h5>
-            </div>
+        </a>
+        <a href="index.php?r=alms/course/show&view=active" class="text-reset">
+          <div class="mb-25 pb-25 bb-1">
             <div class="d-flex align-items-center justify-content-between">
-              <h5 class="mb-0 fw-bold"><?php echo $course_stats['active'] ?></h5>
+              <div>
+                <h5 class="mb-0"><?php echo Lang::t('_ACTIVE_COURSE', 'dashboard') ?></h5>
+              </div>
+              <div class="d-flex align-items-center justify-content-between">
+                <h5 class="mb-0 fw-bold"><?php echo $course_stats['active'] ?></h5>
+              </div>
             </div>
           </div>
-        </div>
-
-        <div class="mb-25 pb-25 bb-1">
-          <div class="d-flex align-items-center justify-content-between">
-            <div>
-              <h5 class="mb-0"><?php echo Lang::t('_TOTAL_SUBSCRIPTION', 'dashboard') ?></h5>
-            </div>
+        </a>
+        <a href="index.php?r=alms/course/show&view=subscribed" class="text-reset">
+          <div class="mb-25 pb-25 bb-1">
             <div class="d-flex align-items-center justify-content-between">
-              <h5 class="mb-0 fw-bold"><?php echo $course_stats['user_subscription'] ?></h5>
+              <div>
+                <h5 class="mb-0"><?php echo Lang::t('_TOTAL_SUBSCRIPTION', 'dashboard') ?></h5>
+              </div>
+              <div class="d-flex align-items-center justify-content-between">
+                <h5 class="mb-0 fw-bold"><?php echo $course_stats['user_subscription'] ?></h5>
+              </div>
             </div>
           </div>
-        </div>
-        <div class="mb-25 pb-25 bb-1">
-          <div class="d-flex align-items-center justify-content-between">
-            <div>
-              <h5 class="mb-0"><?php echo Lang::t('_WAITING_SUBSCRIPTION', 'dashboard'); ?></h5>
-            </div>
+        </a>
+        <a href="index.php?r=alms/course/show&view=awaiting_subs" class="text-reset">
+          <div class="mb-25 pb-25 bb-1">
             <div class="d-flex align-items-center justify-content-between">
-              <h5 class="mb-0 fw-bold"><?php echo $course_stats['user_waiting']; ?></h5>
+              <div>
+                <h5 class="mb-0"><?php echo Lang::t('_WAITING_SUBSCRIPTION', 'dashboard'); ?></h5>
+              </div>
+              <div class="d-flex align-items-center justify-content-between">
+                <h5 class="mb-0 fw-bold"><?php echo $course_stats['user_waiting']; ?></h5>
+              </div>
             </div>
           </div>
-        </div>
+        </a>
         <?php
         $month_1 = (int)date('m');
         $month_2 = (($month_1 + 12 - 2) % 12) + 1;
         $month_3 = (($month_1 + 12 - 3) % 12) + 1;
         ?>
-        <div class="mb-10">
-          <div class="d-flex align-items-center justify-content-between">
-            <div>
-              <h5
-                class="mb-0"><?php echo Lang::t('_SUBSCRIPTION', 'course') . '&nbsp;(' . Lang::t('_MONTH_' . ((int)$month_1 < 10 ? '0' : '') . (int)$month_1) . ')' ?></h5>
-            </div>
+        <a href="index.php?r=alms/course/show&view=monthly_subs" class="text-reset">
+          <div class="mb-10">
             <div class="d-flex align-items-center justify-content-between">
-              <h5 class="mb-0 fw-bold"><?php echo $course_months_stats['month_subs_1'] ?></h5>
+              <div>
+                <h5
+                  class="mb-0"><?php echo Lang::t('_SUBSCRIPTION', 'course') . '&nbsp;(' . Lang::t('_MONTH_' . ((int)$month_1 < 10 ? '0' : '') . (int)$month_1) . ')' ?></h5>
+              </div>
+              <div class="d-flex align-items-center justify-content-between">
+                <h5 class="mb-0 fw-bold"><?php echo $course_months_stats['month_subs_1'] ?></h5>
+              </div>
             </div>
           </div>
-        </div>
+        </a>
 
       </div>
     </div>

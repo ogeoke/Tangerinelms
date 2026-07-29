@@ -375,11 +375,11 @@ $_table_params = [
 
 
 
-$filter_dropdown = '
-    <div class="d-inline-flex align-items-center flex-wrap ms-3 form_line_l">
-        <p class="me-2 mb-0"><b>Filter By:</b></p>
-        ' . Form::getInputDropdown('course_status_filter', 'course_status_filter', 'course_status_filter', $titles, $courseStatus, 'style="min-width: 150px; max-width: 180px;"') . '
-    </div>';
+// $filter_dropdown = '
+//     <div class="d-inline-flex align-items-center flex-wrap ms-3 form_line_l">
+//         <p class="me-2 mb-0"><b>Filter By:</b></p>
+//         ' . Form::getInputDropdown('course_status_filter', 'course_status_filter', 'course_status_filter', $titles, $courseStatus, 'style="min-width: 150px; max-width: 180px;"') . '
+//     </div>';
 
 $_table_params["rel_actions"] = "";
 
@@ -408,7 +408,7 @@ if ($permissions["subscribe"]) {
                 ")</span></a>"
             : "");
 }
-$_table_params["rel_actions"] .= $filter_dropdown;
+// $_table_params["rel_actions"] .= $filter_dropdown;
     $aiCourseBuilderUrl = strtolower(\EnvUtil::getEnv('AI_COURSE_BUILDER_URL'));
     if(!empty($aiCourseBuilderUrl)) {
         $_table_params["rel_actions"] .= '<a href="index.php?r=alms/course/ai_course_builder" target="_blank">

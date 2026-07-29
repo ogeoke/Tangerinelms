@@ -849,3 +849,52 @@ function fetchNewsById(newsId) {
         }
     });
 })();
+
+// Intercept bootstrap-treeview using MutationObserver to modify icons/indents dynamically
+(function () {
+    function setupTreeviewObserver() {
+        var target = document.getElementById('treeview1');
+        if (!target) return false;
+
+        function transformElements() {
+            // Replace span.icon with i.icon
+            var spans = target.querySelectorAll('span.icon');
+            spans.forEach(function (span) {
+                var i = document.createElement('i');
+                i.className = span.className;
+                for (var j = 0; j < span.attributes.length; j++) {
+                    var attr = span.attributes[j];
+                    if (attr.name !== 'class') {
+                        i.setAttribute(attr.name, attr.value);
+                    }
+                }
+                i.innerHTML = span.innerHTML;
+                span.parentNode.replaceChild(i, span);
+            });
+
+            // Replace span.indent with i.fa.fa-minus.treeview-indent
+            var indents = target.querySelectorAll('span.indent');
+            indents.forEach(function (span) {
+                var i = document.createElement('i');
+                i.className = 'fa fa-minus treeview-indent';
+                span.parentNode.replaceChild(i, span);
+            });
+        }
+
+        var observer = new MutationObserver(function (mutations) {
+            observer.disconnect();
+            transformElements();
+            observer.observe(target, { childList: true, subtree: true });
+        });
+
+        observer.observe(target, { childList: true, subtree: true });
+        
+        // Run once initially
+        transformElements();
+        return true;
+    }
+
+    if (!setupTreeviewObserver()) {
+        $(document).ready(setupTreeviewObserver);
+    }
+})();

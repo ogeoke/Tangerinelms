@@ -583,7 +583,7 @@ body.theme-primary.light-skin.fixed .wrapper {
 }
 
 .theme-primary.light-skin .main_logo {
-  max-height: 48px !important;
+  max-height: 30px !important;
   width: auto !important;
   object-fit: contain !important;
 }
@@ -638,8 +638,8 @@ body.theme-primary.light-skin.fixed .wrapper {
 .theme-primary.light-skin .nav-link.show,
 .theme-primary.light-skin .main-header .navbar-nav > li.show > a,
 .theme-primary.light-skin .main-header .navbar-nav > li.open > a {
-  color: var(--color-primary) !important;
-  background: var(--color-primary-selected) !important;
+  color: var(--color-white) !important;
+  background: var(--color-primary) !important;
   border-color: rgba(0, 109, 67, 0.15) !important;
 }
 
@@ -777,6 +777,7 @@ body.theme-primary.light-skin.fixed .wrapper {
   font-size: 14px !important;
   font-weight: 800 !important;
   order: 1 !important;
+  border: 1px solid var(--color-white);
 }
 
 .theme-primary.light-skin .user-menu > a.dropdown-toggle::after,
@@ -816,6 +817,7 @@ body.theme-primary.light-skin.fixed .wrapper {
 .theme-primary.light-skin .user-menu > a.dropdown-toggle:hover > i.dropdown-arrow,
 .theme-primary.light-skin .user-menu > a.dropdown-toggle:focus > i.dropdown-arrow,
 .theme-primary.light-skin .user-menu > a.dropdown-toggle:active > i.dropdown-arrow {
+  font-size: 14px;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -1498,7 +1500,7 @@ html body .sidebar-menu > li.active > a span {
   }
 
   .theme-primary.light-skin .main_logo {
-    max-height: 38px !important;
+    max-height: 30px !important;
   }
 
   .theme-primary.light-skin .main-header .navbar {

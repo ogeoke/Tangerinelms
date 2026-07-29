@@ -35,7 +35,7 @@ class DashboardAdm extends Model
             require_once _base_ . '/lib/lib.preference.php';
 
             $adminManager = new AdminPreference();
-            $this->users_filter = $adminManager->getAdminUsers(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $this->users_filter = $adminManager->getAdminUsers(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST(), true);
 
             $all_courses = false;
             $array_courses = [];

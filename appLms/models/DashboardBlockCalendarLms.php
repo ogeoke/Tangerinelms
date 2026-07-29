@@ -63,6 +63,7 @@ class DashboardBlockCalendarLms extends DashboardBlockLms
             'getElearningCalendar',
             'getClassroomCalendar',
             'getReservationCalendar',
+            'getCourseCalendar'
         ];
     }
 
@@ -111,6 +112,13 @@ class DashboardBlockCalendarLms extends DashboardBlockLms
         }
 
         return $this->findReservations($dates['startDate'], $dates['endDate']);
+    }
+
+    public function getCourseCalendar()
+    {
+        $dates = $this->getStartAndEndDatesFromRequest();
+
+        return $this->findCourseCalendarEvents($dates['startDate'], $dates['endDate']);
     }
 
     private function findCourses($startDate = null, $endDate = null, $courseType, $showCourseWithoutDates = false)
@@ -324,5 +332,47 @@ class DashboardBlockCalendarLms extends DashboardBlockLms
         $courseData['status'] = $status;
 
         return $courseData;
+    }
+
+    private function findCourseCalendarEvents($startDate = null, $endDate = null)
+    {
+        $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getId();
+        $userStId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+
+        $query = "SELECT a.id, a.title, a.description, a.start_date, a.end_date, a.category, a.type, 
+                    a.private, a._owner, c.idCourse, c.name AS course_name, c.status AS course_status 
+                    FROM {$GLOBALS['prefix_fw']}_calendar AS a INNER JOIN {$GLOBALS['prefix_lms']}_calendar AS b ON a.id = b.id 
+                    INNER JOIN {$GLOBALS['prefix_lms']}_course AS c ON b.idCourse = c.idCourse 
+                    INNER JOIN {$GLOBALS['prefix_lms']}_courseuser AS cu ON c.idCourse = cu.idCourse 
+                    WHERE cu.idUser = {$userId} ";
+        $query .= " AND (a.private <> 'on' OR (a.private = 'on' AND a._owner = {$userStId}))";
+
+        if (!empty($startDate) && !empty($endDate)) {
+            $query .= " AND a.start_date >= '{$startDate} 00:00:00' AND a.start_date <= '{$endDate} 23:59:59' ";}
+
+        $query .= " ORDER BY a.start_date";
+
+        $rs = sql_query($query);
+
+        $result = [];
+
+        while ($row = sql_fetch_assoc($rs)) {
+            $result[] = [
+                'id' => $row['id'],
+                'title' => '[' . $row['course_name'] . '] ' . $row['title'],
+                'description' => $row['description'],
+                'startDate' => substr($row['start_date'], 0, 10),
+                'endDate' => substr($row['end_date'], 0, 10),
+                'hours' =>
+                    substr($row['start_date'], 11, 5)
+                    . ' - ' .
+                    substr($row['end_date'], 11, 5),
+                'courseId' => $row['idCourse'],
+                'courseName' => $row['course_name'],
+                'courseStatusBadge' => 'primary',
+            ];
+        }
+
+        return $result;
     }
 }

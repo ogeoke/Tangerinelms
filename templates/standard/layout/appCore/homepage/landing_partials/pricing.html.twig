@@ -10,11 +10,15 @@
             </p>
 
             <!-- Toggle Switch -->
-            <div class="d-inline-flex bg-light rounded-pill p-3 mb-4" id="billingToggle">
+            <div class="d-inline-flex bg-light rounded-pill p-3 mb-4 billingToggle" id="billingToggle">
                 <button class="btn btn-md fw-medium px-3 rounded-pill active" data-billing="monthly">Monthly</button>
                 <button class="btn btn-md fw-medium px-3 rounded-pill" data-billing="annual">
                     Annual <span class="text-success fw-normal discount-percent">(Discounted)</span>
                 </button>
+            </div>
+             <div class="d-inline-flex bg-light rounded-pill p-3 billingToggle" id="currencyToggle">
+                <button class="btn btn-md fw-medium px-3 rounded-pill active" data-currency="USD"> USD </button>
+                <button class="btn btn-md fw-medium px-3 rounded-pill" data-currency="NGN"> NGN </button>
             </div>
         </div>
         <!-- Pricing Cards -->
@@ -22,7 +26,7 @@
             <div class="col-12">
                 <div class="pricing-card-group">
                     {% for package in packages %}
-                        <div class="card h-100 border pricing-card {% if package.hide_price %}hidden-price{% endif %}" {% if package.label in ['Popular', 'Most Popular'] %}style="border-color: var(--color-secondary) !important;"{% endif %} data-monthly="{{ package.monthly_price }}" data-discount="{{ package.annual_discount|default(0) }}" data-currency="{{ currencyIcon }}">
+                        <div class="card h-100 border pricing-card {% if package.hide_price %}hidden-price{% endif %}" {% if package.label in ['Popular', 'Most Popular'] %}style="border-color: var(--color-secondary) !important;"{% endif %} data-monthly="{{ package.monthly_price }}" data-discount="{{ package.annual_discount|default(0) }}">
                             {# Popular badge for specific packages #}
                             {% set labelClass = {
                                 'Most Popular': 'secondary-bg',
@@ -137,3 +141,6 @@
         </div>
     </div>
 </section>
+<script>
+    window.exchangeRate = {{ exchangeRate }};
+</script>

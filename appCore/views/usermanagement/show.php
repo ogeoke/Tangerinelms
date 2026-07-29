@@ -1,7 +1,22 @@
 <?php
-echo getContentHeader('User Management', [
-    ['label' => 'User Management']
-]);
+$titles = [
+    'all' => 'All '.Lang::t('_USERS', 'standard'),
+    'online' => Lang::t('_ONLINE_USER', 'dashboard'),
+    'inactive' => "Inactive Users",
+    'suspended' => Lang::t('_SUSPENDED_USER', 'dashboard'),
+    'waiting' => Lang::t('_WAITING_USERS', 'admin_directory'),
+    'new' => Lang::t('_NEW_USER', 'dashboard') . 's',
+];
+  if (!empty($userStatus)) {
+      echo getContentHeader($titles[$userStatus], [
+        ['label' => 'User Management']
+      ]);
+  } else {
+      echo getContentHeader('User Management', [
+        ['label' => 'User Management']
+      ]);
+  }
+
 ?>
 <div class="std_block">
   <?php if (isset($result_message)) {
@@ -9,7 +24,6 @@ echo getContentHeader('User Management', [
   } ?>
   <div id="ui_feedback_box"></div>
   <?php
-
   $_other_links = '';
   if ($permissions['approve_waiting_user'] && $num_waiting_users > 0) {
     $_other_links .= '<a class="  me-20" href="index.php?r=' . $this->link . '/show_waiting" '
@@ -247,12 +261,18 @@ echo getContentHeader('User Management', [
       . '</a>' : '');
 
     $_show_more = ($permissions['mod_user'] || ($permissions['del_user'] && !FormaLms\lib\Get::cfg('demo_mode')) || $permissions['associate_user']);
+    
+    $filter_dropdown = '
+        <div class="d-inline-flex align-items-center flex-wrap ms-3 form_line_l">
+            <p class="me-2 mb-0"><b>Filter By:</b></p>
+            ' . Form::getInputDropdown('user_filter', 'user_filter', 'user_filter', $titles, $userStatus, 'style="min-width: 150px; max-width: 180px;"') . '
+        </div>';
 
     $rel_action_over = ' '
       . '<div id="moreActionsContainerTop" class="d-inline-block"></div>'
       . '<span class=" ma_selected_users">'
       . '<b class="" id="num_users_selected_top">' . (int) (isset($num_users_selected) ? $num_users_selected : '0') . '</b> ' . Lang::t('_SELECTED', 'admin_directory')
-      . '</span>';
+      . '</span>' . $filter_dropdown;
 
     $rel_action_bottom = ' '
       . '<div id="moreActionsContainerBottom" class="d-inline-block"></div>'
@@ -275,7 +295,7 @@ echo getContentHeader('User Management', [
         //render table
         $this->widget('table', [
           'id' => 'usertable',
-          'ajaxUrl' => 'ajax.adm_server.php?r=' . $this->link . '/gettabledata',
+          'ajaxUrl' => 'ajax.adm_server.php?r=' . $this->link . '/gettabledata'  . (!empty($userStatus) ? '&view=' . $userStatus : ''),
           'sort' => 'userid',
           'columns' => $columns_arr,
           'fields' => $arr_fields,
@@ -383,7 +403,23 @@ echo getContentHeader('User Management', [
       _USERS: "<?php echo Lang::t('_USERS', 'standard'); ?>",
       _RESET_PASSWORD: "<?php echo Lang::t('_RESET_PASSWORD', 'standard'); ?>"
     },
-    specialUsersList: <?php echo json_encode($special_users_array); ?>
+    specialUsersList: <?php echo json_encode($special_users_array); ?>,
+    userFilter: "<?php echo $userStatus; ?>",
+  });
+
+  YAHOO.util.Event.onDOMReady(function () {
+      YAHOO.util.Event.addListener("user_filter", "change", function () {
+          switch (this.value) {
+              case "waiting":
+                  window.location.href = "index.php?r=adm/usermanagement/show_waiting&view=waiting";
+                  break;
+
+              default:
+                  UserManagement.userFilter = this.value;
+                  DataTable_usertable.refresh();
+                  break;
+          }
+      });
   });
 
 </script>

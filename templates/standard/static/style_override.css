@@ -2743,41 +2743,49 @@ h1.section-coourse__title {
 
 /* Modernized Course Catalog Styling */
 
-/* Header Banner */
+/* Catalog nav-pills wrapper */
 .catalog-header-bar {
-  background-color: var(--color-primary) !important;
-  color: #ffffff !important;
-  padding: 10px !important;
+  background: #ffffff !important;
   border-radius: 8px !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 15px !important;
-  margin-bottom: 25px !important;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05) !important;
+  padding: 16px 20px 4px !important;
+  margin-bottom: 0 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
 }
 
-.catalog-header-icon {
-  background-color: rgba(255, 255, 255, 0.15) !important;
-  width: 38px !important;
-  height: 38px !important;
-  border-radius: 8px !important;
-  display: flex !important;
-  justify-content: center !important;
-  align-items: center !important;
+/* Nav-pills */
+#catalog_nav.nav-pills {
+  gap: 4px !important;
+  flex-wrap: wrap !important;
+  border-bottom: 0 !important;
+}
+
+#catalog_nav.nav-pills .nav-item {
+  margin: 0 !important;
+}
+
+#catalog_nav.nav-pills .nav-link {
+  border-radius: 20px !important;
+  padding: 6px 18px !important;
+  font-weight: 500 !important;
+  color: var(--color-dark) !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+}
+
+#catalog_nav.nav-pills .nav-link:hover {
+  background: var(--color-primary-selected, rgba(0,109,67,0.08)) !important;
+  color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+}
+
+#catalog_nav.nav-pills .nav-link.active {
+  background: var(--color-primary) !important;
   color: #ffffff !important;
-  font-size: 18px !important;
-}
-
-.catalog-header-title {
-  font-weight: 700 !important;
-  font-size: 19px !important;
-  letter-spacing: 0.5px !important;
-  text-transform: uppercase !important;
-}
-
-/* Hide legacy nav-tabs inside the catalog page to match mockups */
-.tabs-wrapper:has(#catalog_nav) {
-  display: none !important;
+  border-color: var(--color-primary) !important;
+  font-weight: 600 !important;
 }
 
 /* Subnav: Course Type & Search */

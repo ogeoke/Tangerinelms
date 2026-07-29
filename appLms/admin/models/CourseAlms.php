@@ -195,6 +195,9 @@ class CourseAlms extends Model
             if (isset($filter['idCourse']) && $filter['idCourse']) {
                 $query .= ' AND idCourse = ' . $filter['idCourse'];
             }
+            if (!empty($filter['courseStatus'])) {
+                $query .= $this->getCourseStatusFilter($filter['courseStatus'], true);
+            }
         }
 
         if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
@@ -354,6 +357,9 @@ class CourseAlms extends Model
 
             if (isset($filter['idCourse']) && $filter['idCourse']) {
                 $query .= ' AND c.idCourse = ' . (int)$filter['idCourse'];
+            }
+            if (!empty($filter['courseStatus'])) {
+                $query .= $this->getCourseStatusFilter($filter['courseStatus']);
             }
         }
 
@@ -2022,5 +2028,53 @@ class CourseAlms extends Model
         }
 
         return $tenants;
+    }
+
+    private function getCourseStatusFilter($courseStatus, $isCountQuery = false)
+    {
+        switch ($courseStatus) {
+            case 'active':
+                return " AND status IN ('1', '2') ";
+
+            case 'subscribed':
+                return $isCountQuery
+                    ? " AND idCourse IN (
+                            SELECT DISTINCT idCourse
+                            FROM %lms_courseuser
+                            WHERE waiting = 0
+                        ) "
+                    : " AND COALESCE(cu.subscriptions, 0) > 0 ";
+
+            case 'awaiting_subs':
+                return $isCountQuery
+                    ? " AND idCourse IN (
+                            SELECT DISTINCT idCourse
+                            FROM %lms_courseuser
+                            WHERE waiting = 1
+                        ) "
+                    : " AND COALESCE(cu.pending, 0) > 0 ";
+
+            case 'monthly_subs':
+                $startDate = date('Y-m-01');
+                $endDate = date('Y-m-t') . ' 23:59:59';
+
+                return $isCountQuery
+                    ? " AND idCourse IN (
+                            SELECT DISTINCT idCourse
+                            FROM %lms_courseuser
+                            WHERE date_inscr >= '{$startDate}'
+                            AND date_inscr <= '{$endDate}'
+                    ) "
+                    : " AND c.idCourse IN (
+                            SELECT DISTINCT idCourse
+                            FROM %lms_courseuser
+                            WHERE date_inscr >= '{$startDate}'
+                            AND date_inscr <= '{$endDate}'
+                    ) ";
+
+            case 'all':
+            default:
+                return '';
+        }
     }
 }

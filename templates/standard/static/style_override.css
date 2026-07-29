@@ -2997,3 +2997,30 @@ body .mycourses-list ._course-box__cta a.forma-button:not([href*="op=aula"]):not
     color: #212529 !important;
   }
 }
+
+#div_course {
+  padding: 0;
+}
+
+#div_course > #container {
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.mycourses-list.e-learning_courselist {
+  background: var(--color-white);
+  padding: 20px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.mycourses-list.catalog_courselist {
+  background: var(--color-white);
+  padding: 20px 10px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.row.course-box__last-visited-container {
+  background-color: unset;
+}

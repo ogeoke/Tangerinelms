@@ -122,6 +122,16 @@ class CourseAlmsController extends AlmsController
             UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard'));
         }
         $params = [];
+        $courseStatus  = FormaLms\lib\Get::req('view', DOTY_STRING, '');
+        if ($courseStatus !== '') {
+            $descendants = true;
+
+            $courseFilter = $this->session->get('course_filter');
+            $courseFilter['descendants'] = true;
+
+            $this->session->set('course_filter', $courseFilter);
+            $this->session->save();
+        }
 
         if (!$this->session->has('course_filter')) {
             $courseFilter = [];
@@ -191,7 +201,7 @@ class CourseAlmsController extends AlmsController
         $isCloudInstance = isCloudInstance();
         $params['isSuperAdmin'] = $isSuperAdmin;
         $params['isCloudInstance'] = $isCloudInstance;
-
+        $params['courseStatus'] = $courseStatus;
         if ($isSuperAdmin && $isCloudInstance) {
             $multitenancy = new MultitenancyAdm();
             $allTenants = $multitenancy->getAllTenants();
@@ -564,6 +574,7 @@ class CourseAlmsController extends AlmsController
         $descendants = $this->session->get('course_filter')['descendants'];
         $waiting = $this->session->get('course_filter')['waiting'];
         $tenant_id = $this->session->get('course_filter')['tenant_id'];
+        $courseStatus = FormaLms\lib\Get::req('view', DOTY_STRING, '');
 
         $filter_open = false;
 
@@ -580,6 +591,7 @@ class CourseAlmsController extends AlmsController
             'open' => $filter_open,
             'idCourse' => $idCourse,
             'tenant_id' => $tenant_id,
+            'courseStatus' => $courseStatus,
         ];
 
         $total_course = (int)$this->model->getCourseNumber($filter);

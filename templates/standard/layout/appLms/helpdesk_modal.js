@@ -4,9 +4,13 @@ $(document).ready(function() {
     const sendButton = $('#send_request');
     const modal = $('#modal_helpdesk');
 
-    // Clear errors when modal is closed
+    let selectedFiles = [];
+
+    // Clear errors and attachments when modal is closed
     modal.on('hidden.bs.modal', function() {
         clearError();
+        selectedFiles = [];
+        updateFileInputAndPreview();
     });
 
     function validateEmail(email) {
@@ -24,7 +28,9 @@ $(document).ready(function() {
                 msgDiv.removeClass('alert-danger').addClass('alert-success');
             } else {
                 msgDiv.removeClass('alert-success').addClass('alert-danger');
-                LMSNotification.error(message);
+                if (typeof LMSNotification !== 'undefined') {
+                    LMSNotification.error(message);
+                }
             }
             msgSpan.text(message);
         }
@@ -74,6 +80,67 @@ $(document).ready(function() {
         }
     });
 
+    // Screenshots input changed
+    $('#screenshots').on('change', function(e) {
+        const files = Array.from(e.target.files);
+        
+        files.forEach(file => {
+            if (file.type.startsWith('image/')) {
+                // Avoid duplicates by name & size check
+                const isDuplicate = selectedFiles.some(f => f.name === file.name && f.size === file.size);
+                if (!isDuplicate) {
+                    selectedFiles.push(file);
+                }
+            }
+        });
+        
+        updateFileInputAndPreview();
+    });
+
+    function updateFileInputAndPreview() {
+        const dt = new DataTransfer();
+        const previewContainer = $('#screenshots-preview');
+        const countSpan = $('#screenshots-count');
+        
+        previewContainer.empty();
+        
+        selectedFiles.forEach((file, index) => {
+            dt.items.add(file);
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const previewItem = $(`
+                    <div class="position-relative" style="width: 80px; height: 80px; border: 1px solid #ddd; border-radius: 4px; overflow: hidden; background: #f8f9fa; display: inline-block;">
+                        <img src="${e.target.result}" style="width: 100%; height: 100%; object-fit: cover;" alt="Preview">
+                        <button type="button" class="btn btn-danger btn-sm rounded-circle position-absolute" style="top: 2px; right: 2px; width: 18px; height: 18px; padding: 0; font-size: 10px; line-height: 1; display: flex; align-items: center; justify-content: center; opacity: 0.8; z-index: 10; border: none;" data-index="${index}">&times;</button>
+                    </div>
+                `);
+                
+                previewItem.find('button').on('click', function() {
+                    const idxToRemove = parseInt($(this).data('index'), 10);
+                    selectedFiles.splice(idxToRemove, 1);
+                    updateFileInputAndPreview();
+                });
+                
+                previewContainer.append(previewItem);
+            };
+            reader.readAsDataURL(file);
+        });
+        
+        const fileInput = document.getElementById('screenshots');
+        if (fileInput) {
+            fileInput.files = dt.files;
+        }
+        
+        if (selectedFiles.length === 0) {
+            countSpan.text('No images selected');
+        } else if (selectedFiles.length === 1) {
+            countSpan.text('1 image selected');
+        } else {
+            countSpan.text(`${selectedFiles.length} images selected`);
+        }
+    }
+
     // Form submission
     form.on('submit', function(e) {
         e.preventDefault();
@@ -97,14 +164,13 @@ $(document).ready(function() {
         }
 
         const msg = $('#modal_helpdesk #msg').val().trim();
-        console.log(document.getElementById('msgAlert'));
         if (!msg) {
             showError('Write a message for your request');
-            $('#msgAlert').focus();
+            $('#msg').focus();
             return;
         } else if (msg.length < 10) {
             showError('Message must be at least 10 characters long');
-            $('#msgAlert').focus();
+            $('#msg').focus();
             return;
         }
 
@@ -116,69 +182,59 @@ $(document).ready(function() {
             return;
         }
 
-        // If all validations pass
-        if (isOggettoValid && isEmailValid && isMsgValid && isDisclaimerChecked) {
-            let isValid = true;
+        // Show loading state
+        loadingDiv.removeClass('hidden');
+        sendButton.prop('disabled', true);
 
-          // Validate Subject
-          if (!validateField('oggetto')) {
-              isValid = false;
-          } 
-          // Validate Email only if previous passed
-          else if (!validateField('email')) {
-              isValid = false;
-          } 
-          // Validate Message only if previous passed
-          else if (!validateField('msgAlert')) {
-              isValid = false;
-          }
+        const formData = new FormData(this);
+        if (window.screen) {
+            formData.append('help_req_resolution', `${window.screen.width}x${window.screen.height}`);
+        }
 
-          // Check disclaimer (only if all above are valid)
-          else if (!$('#disclaimer').is(':checked')) {
-              showError('You must accept the disclaimer to continue');
-              isValid = false;
-          }
-
-          if (isValid) {
-              // Show loading state
-              loadingDiv.removeClass('hidden');
-              sendButton.prop('disabled', true);
-
-              const formData = new FormData(this);
-              if (window.screen) {
-                  formData.append('help_req_resolution', `${window.screen.width}x${window.screen.height}`);
-              }
-
-              $.ajax({
-                  url: 'index.php?r=lms/helpdesk/send',
-                  type: 'POST',
-                  data: formData,
-                  processData: false,
-                  contentType: false,
-                  success: function(response) {
-                      try {
-                          const result = JSON.parse(response);
-                          if (result.success) {
-                              showError('Help request sent successfully', true);
-                              LMSNotification.success('Help request sent successfully');
-                              setTimeout(() => $('#modal_helpdesk').modal('hide'), 1500);
-                          } else {
-                              showError(result.message || 'Failed to send help request');
-                          }
-                      } catch (e) {
-                          showError('An error occurred while processing the response');
-                      }
-                  },
-                  error: function() {
-                      showError('Failed to send help request. Please try again.');
-                  },
-                  complete: function() {
-                      loadingDiv.addClass('hidden');
-                      sendButton.prop('disabled', false);
-                  }
-              });
-          }
-
-        } 
+        $.ajax({
+            url: 'ajax.server.php?r=helpdesk/show',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function(response) {
+                try {
+                    const trimmed = response.trim();
+                    if (trimmed === 'true') {
+                        showError('Help request sent successfully', true);
+                        if (typeof LMSNotification !== 'undefined') {
+                            LMSNotification.success('Help request sent successfully');
+                        }
+                        selectedFiles = [];
+                        updateFileInputAndPreview();
+                        setTimeout(() => $('#modal_helpdesk').modal('hide'), 1500);
+                    } else {
+                        try {
+                            const result = JSON.parse(trimmed);
+                            if (result && (result.success || result === true)) {
+                                showError('Help request sent successfully', true);
+                                if (typeof LMSNotification !== 'undefined') {
+                                    LMSNotification.success('Help request sent successfully');
+                                }
+                                selectedFiles = [];
+                                updateFileInputAndPreview();
+                                setTimeout(() => $('#modal_helpdesk').modal('hide'), 1500);
+                                return;
+                            }
+                        } catch (jsonErr) {}
+                        showError(trimmed || 'Failed to send help request');
+                    }
+                } catch (e) {
+                    showError('An error occurred while processing the response');
+                }
+            },
+            error: function() {
+                showError('Failed to send help request. Please try again.');
+            },
+            complete: function() {
+                loadingDiv.addClass('hidden');
+                sendButton.prop('disabled', false);
+            }
+        });
     });
 });

@@ -1,6 +1,6 @@
 <div class="modal fade" tabindex="-1" role="dialog" id="modal_helpdesk">
 	<div class="modal-dialog modal-lg" role="document">
-		<form id="contact" name="contact" action="#" method="post" tabindex="0" novalidate>
+		<form id="contact" name="contact" action="#" method="post" enctype="multipart/form-data" tabindex="0" novalidate>
 			<fieldset>
 				<legend class="screenreader">{{ Lang_translate('_CUSTOMER_HELP', 'customer_help') }}</legend>
 				<div class="modal-content">
@@ -89,6 +89,22 @@
 										</div>
 									</div>
 
+									<div class="row mb-3">
+										<div class="col-md-4">
+											<label for="screenshots">Attach Screenshots</label>
+										</div>
+										<div class="col-md-8">
+											<div class="d-flex align-items-center">
+												<label for="screenshots" class="btn btn-outline-secondary me-2 mb-0" style="cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
+													<i class="fa-solid fa-paperclip"></i> Choose Images
+												</label>
+												<input type="file" id="screenshots" name="screenshots[]" accept="image/*" multiple style="display: none;">
+												<span id="screenshots-count" class="text-muted">No images selected</span>
+											</div>
+											<div id="screenshots-preview" class="d-flex flex-wrap gap-2 mt-2" style="gap: 10px;"></div>
+										</div>
+									</div>
+
 									<div class="row">
 										<div class="col-md-4">
 											<label for="send_cc">Put in CC</label>
@@ -142,4 +158,4 @@
 	</div>
 </div>
 {#<link rel="stylesheet" href="{{ Layout_getPath() }}layout/appLms/helpdesk_modal.css?v={{ Template_getVersion() }}">#}
-<script src="{{ Layout_getPath() }}layout/appLms/helpdesk_modal.js?v={{ Template_getVersion() }}"></script>
+<script src="{{ Layout_getPath() }}layout/appLms/helpdesk_modal.js?v={{ Template_getVersion() }}&t={{ "now"|date("U") }}"></script>

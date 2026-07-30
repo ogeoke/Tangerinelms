@@ -3024,3 +3024,12 @@ body .mycourses-list ._course-box__cta a.forma-button:not([href*="op=aula"]):not
 .row.course-box__last-visited-container {
   background-color: unset;
 }
+
+body .course-box__last-visited .course-box__cover {
+  height: 100% !important;
+  background-size: cover !important;
+  border-top-left-radius: 8px !important;
+  border-bottom-left-radius: 8px !important;
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}

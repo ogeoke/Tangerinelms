@@ -1625,13 +1625,13 @@ class UserProfileViewer
         </div>
       HTML;
   }
-  
+
   private function renderTabs()
   {
     $tabs = [
-        'profile' => [
+        'user_profile' => [
             'label' => 'User Profile',
-            'content' => $this->renderProfileTab()
+            'content' => $this->renderProfileTab(),
         ],
         // 'courses' => [
         //     'label' => 'Courses',
@@ -1640,32 +1640,33 @@ class UserProfileViewer
     ];
 
       $pg = new PluginManager('Tiga');
-      if ($pg::is_plugin_active("Tiga")) {
-          $tabs['badges'] = [
+
+    if ($pg::is_plugin_active('Tiga')) {
+        $tabs['user_badges'] = [
               'label' => 'Badges',
-              'content' => $this->renderBadgesTab()
+            'content' => $this->renderBadgesTab(),
           ];
       }
-  
-    $isFirst = true;
+
     $nav = '';
     $tabContents = '';
-    
-    foreach($tabs as $key => $tab) {
+    $isFirst = true;
 
-        $active = $isFirst ? 'active' : '';
-        // $navActive = $isFirst ? 'active' : '';
-        $paneActive = $isFirst ? 'show active' : '';
+    foreach($tabs as $key => $tab) {
+        $tabId = 'profile_inner_' . $key;
+        $navId = $tabId . '_tab';
+
+        $navActive = $isFirst ? ' active' : '';
+        $paneActive = $isFirst ? ' active' : '';
         
-        // Nav
+        /*
+         * Navigation
+         */
         $nav .= '
-            <li class="nav-item"
-            >
-                <a href="#'.$key.'-content" 
-                    class="nav-link '.$active.'"
-                    data-bs-toggle="pill" 
-                    data-bs-target="#'.$key.'-content" 
-                    id="'.$key.'-tab" 
+            <li class="nav-item">
+                <a href="#'.$tabId .'" 
+                    class="nav-link'.$navActive.'"
+                    data-bs-toggle="tab" 
                     role="tab"
                 >
                     '.$tab['label'].'
@@ -1673,9 +1674,15 @@ class UserProfileViewer
             </li>
         ';
 
-        // Content
+        /*
+         * Tab content
+         */
         $tabContents .= '
-        <div class="tab-pane fade '.$paneActive.'" id="'.$key.'-content" role="tabpanel">
+            <div
+                class="tab-pane' . $paneActive . '"
+                id="' . $tabId . '"
+                role="tabpanel"
+            >
             '.$tab['content'].'
         </div>';
 
@@ -1684,7 +1691,7 @@ class UserProfileViewer
   
       return <<<HTML
         <div class="box-body">
-            <ul class="nav nav-pills mb-3" role="tablist">
+            <ul class="nav nav-pills" role="tablist">
                 {$nav}
             </ul>
             <div class="tab-content">
@@ -1724,8 +1731,8 @@ class UserProfileViewer
   {
       $tigaModel = new TigaAlms();
       $badges = $tigaModel->getUserBadge($this->_id_user);
-  
-      $html = '<div class=col-12">
+
+      $html = '<div class="col-12">
                   <div class="row">
                       <div class="col-12">
                           <div>
@@ -1751,7 +1758,7 @@ class UserProfileViewer
               $html .= '<div class="col-6 col-md-4 col-lg-3">
                           <div class="box h-p100 d-flex flex-column justify-content-center align-items-center">
                               <div class="no-border d-flex flex-column justify-content-center align-items-center" style="min-height:120px;">
-                                  <img id="badge-img" class="img-fluid w-100 h-p50 ' . $earnedClass . '" src="' . $badge['badgepath'] . '" alt="' . htmlspecialchars($badge['title']) . '">
+                              <img class="badge-img img-fluid w-100 h-p50 ' . $earnedClass . '" src="' . $badge['badgepath'] . '" alt="' . htmlspecialchars($badge['title']) . '">
                               </div>
                               <div class="d-flex align-items-center justify-content-center">
                                   <div class="text-center">
@@ -1896,7 +1903,7 @@ class UserProfileViewer
           $html .= '
           <div class="row mb-2">
               <div class="col-5 text-muted">Org Chart</div>
-              <div class="col-7">'.substr($str_manage_org_by['content'],0,-3).'</div>
+            <div class="col-7">' . $str_manage_org_by['content'] . '</div>
           </div>';
       }
   
@@ -1904,7 +1911,7 @@ class UserProfileViewer
           $html .= '
           <div class="row mb-2">
               <div class="col-5 text-muted">Role</div>
-              <div class="col-7">'.substr($str_manage_role_by['content'],0,-3).'</div>
+            <div class="col-7">' . $str_manage_role_by['content'] . '</div>
           </div>';
       }
   
@@ -1912,7 +1919,7 @@ class UserProfileViewer
           $html .= '
           <div class="row mb-2">
               <div class="col-5 text-muted">Groups</div>
-              <div class="col-7">'.substr($str_manage_group_by['content'],0,-3).'</div>
+            <div class="col-7">' . $str_manage_group_by['content'] . '</div>
           </div>';
       }
   
@@ -1991,11 +1998,11 @@ class UserProfileViewer
       return <<<HTML
         <div>
             <div class="box-header fw-semibold">
-            Handled by:
+                Handled by:
             </div>
             <div class="box-body">
-            {$handled}
-            {$quota}
+                {$handled}
+                {$quota}
             </div>
         </div>
       HTML;

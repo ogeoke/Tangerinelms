@@ -3058,7 +3058,7 @@ class UserProfileViewer
         <div class="form-group row">
             <label for="date_of_birth" class="col-sm-2 col-form-label">Date of Birth</label>
             <div class="col-sm-8 col-md-6 col-lg-5">
-            ' . Form::getInputDatefield('', 'date_of_birth', 'date_of_birth', $dateofbirth) . '
+             ' . Form::getInputDatefield('', 'date_of_birth', 'date_of_birth', $dateofbirth, false, false, '', 'data-date-orientation="bottom" data-date-container="#profiledetform"') . '
             </div>
         </div>
         <div class="form-group row">
@@ -3165,13 +3165,32 @@ class UserProfileViewer
             </div>
             <script>
                 $(function () {
-                    //Initialize Select2 Elements
-                    $(".select2").select2()
+                    //Initialize Select2 Elements by iterating and setting dropdownParent to its wrapper column
+                    $(".select2").each(function() {
+                        var $this = $(this);
+                        var $parent = $this.parent();
+                        $parent.css("position", "relative");
+                        $this.select2({
+                            dropdownParent: $parent
+                        });
+                    });
 
-                    //Initialize Select2 Elements
-                    $(".select2bs4").select2({
-                    theme: "bootstrap4"
-                    })
+                    $(".select2bs4").each(function() {
+                        var $this = $(this);
+                        var $parent = $this.parent();
+                        $parent.css("position", "relative");
+                        $this.select2({
+                            theme: "bootstrap4",
+                            dropdownParent: $parent
+                        });
+                    });
+
+                    //Initialize Date of Birth datepicker to orient bottom
+                    $("#date_of_birth").datepicker({
+                        autoclose: true,
+                        orientation: "bottom",
+                        container: "#profiledetform"
+                    });
                 })
             </script>';
 

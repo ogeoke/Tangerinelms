@@ -3078,3 +3078,24 @@ body .course-box__last-visited .course-box__cover {
 .password-feedback-msg i {
   margin-right: 5px;
 }
+
+/* User Profile Form & Select2 Overrides */
+#profiledetform {
+  position: relative !important;
+}
+
+/* Ensure Select2 dropdown positions relative to form container and does not stutter page scrolling */
+.select2-container--open .select2-dropdown {
+  z-index: 10050 !important;
+}
+
+/* Datepicker Overrides */
+/* Override display: none set on .datepicker > div by bootstrap-editable.css to allow inline toggles */
+.datepicker > div {
+  display: block;
+}
+
+/* Fix dropdown datepicker z-index */
+.datepicker.dropdown-menu {
+  z-index: 10050 !important;
+}

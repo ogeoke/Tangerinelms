@@ -40,7 +40,7 @@ $labelFallback = static function (string $canonicalName): string {
                     . '<div class="border rounded p-3 h-100">'
                     . '<h5 class="mb-2">Clear Twig Cache</h5>'
                     . '<p class="text-muted mb-3">Remove compiled Twig templates so they are rebuilt on the next request.</p>'
-                    . '<a class="forma-button btn-sm" role="button" href="' . $twigCacheUrl . '" onclick="return confirm(\'Are you sure you want to clear the Twig cache?\');">'
+                    . '<a class="forma-button btn-sm clear-action-btn" role="button" href="' . $twigCacheUrl . '" data-confirm-message="Are you sure you want to clear the Twig cache?">'
                     . 'Clear Twig Cache'
                     . '</a>'
                     . '</div>'
@@ -49,7 +49,7 @@ $labelFallback = static function (string $canonicalName): string {
                     . '<div class="border rounded p-3 h-100">'
                     . '<h5 class="mb-2">Clear Application Logs</h5>'
                     . '<p class="text-muted mb-3">Clear structured request and error logs, plus the legacy SQL error log.</p>'
-                    . '<a class="forma-button btn-sm" role="button" href="' . $logsUrl . '" onclick="return confirm(\'Are you sure you want to clear the application logs?\');">'
+                    . '<a class="forma-button btn-sm clear-action-btn" role="button" href="' . $logsUrl . '" data-confirm-message="Are you sure you want to clear the application logs?">'
                     . 'Clear Application Logs'
                     . '</a>'
                     . '</div>'
@@ -124,6 +124,29 @@ $(function(){
         } else {
             $("#layout-preview-img").attr('src',card_layout );
         }
+    });
+
+    $('.clear-action-btn').on('click', function(e) {
+        e.preventDefault();
+        var href = $(this).attr('href');
+        var message = $(this).data('confirm-message');
+        Swal.fire({
+            title: 'Are you sure?',
+            text: message,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Confirm',
+            cancelButtonText: 'Cancel',
+            customClass: {
+                confirmButton: 'forma-button btn-sm me-2',
+                cancelButton: 'forma-button forma-button-v1 btn-sm'
+            },
+            buttonsStyling: false
+        }).then(function(result) {
+            if (result.isConfirmed) {
+                window.location.href = href;
+            }
+        });
     });
 })
 

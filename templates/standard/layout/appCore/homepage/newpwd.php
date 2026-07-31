@@ -26,3 +26,166 @@
     . Form::closeForm();
   ?>
 </div>
+
+
+<script>
+$(document).ready(function() {
+  var passMinChar = <?php echo isset($pass_min_char) ? (int)$pass_min_char : 0; ?>;
+  var passAlfanumeric = <?php echo isset($pass_alfanumeric) && $pass_alfanumeric === 'on' ? 'true' : 'false'; ?>;
+  var resetCode = <?php echo json_encode($code); ?>;
+  
+  var $newPwd = $('input[name="new_password"]');
+  var $retypePwd = $('input[name="retype_new_password"]');
+  var $form = $('form[name="new_password"]');
+  
+  // Create message containers
+  var $newPwdMsg = $('<div class="password-feedback-msg" id="new-password-feedback"></div>');
+  var $retypePwdMsg = $('<div class="password-feedback-msg" id="retype-password-feedback"></div>');
+  
+  // Wrap and add eye icon
+  [$newPwd, $retypePwd].forEach(function($input) {
+    $input.wrap('<div class="password-wrapper"></div>');
+    var $toggle = $('<i class="fa fa-eye password-toggle-icon"></i>');
+    $input.after($toggle);
+    
+    $toggle.on('click', function() {
+      if ($input.attr('type') === 'password') {
+        $input.attr('type', 'text');
+        $toggle.removeClass('fa-eye').addClass('fa-eye-slash');
+      } else {
+        $input.attr('type', 'password');
+        $toggle.removeClass('fa-eye-slash').addClass('fa-eye');
+      }
+    });
+  });
+  
+  // Append message containers to form wrappers
+  $newPwd.closest('.password-wrapper').after($newPwdMsg);
+  $retypePwd.closest('.password-wrapper').after($retypePwdMsg);
+  
+  var validationState = {
+    validLength: false,
+    validAlphaNum: false,
+    isDifferentFromOld: false,
+    matchesRetype: false
+  };
+  
+  var checkTimeout = null;
+  
+  function validateNewPassword() {
+    var val = $newPwd.val();
+    
+    if (val.length === 0) {
+      $newPwdMsg.empty();
+      validationState.validLength = false;
+      validationState.validAlphaNum = false;
+      validationState.isDifferentFromOld = false;
+      return;
+    }
+    
+    // Length check
+    if (passMinChar > 0 && val.length < passMinChar) {
+      $newPwdMsg.html('<span class="text-danger"><i class="fa fa-times-circle"></i> Password must be at least ' + passMinChar + ' characters long.</span>');
+      validationState.validLength = false;
+    } else {
+      validationState.validLength = true;
+    }
+    
+    // Alphanumeric check
+    if (validationState.validLength && passAlfanumeric) {
+      var hasLetter = /[a-zA-Z]/.test(val);
+      var hasDigit = /[0-9]/.test(val);
+      if (!hasLetter || !hasDigit) {
+        $newPwdMsg.html('<span class="text-danger"><i class="fa fa-times-circle"></i> Password must contain both letters and numbers.</span>');
+        validationState.validAlphaNum = false;
+      } else {
+        validationState.validAlphaNum = true;
+      }
+    } else {
+      validationState.validAlphaNum = !passAlfanumeric;
+    }
+    if (validationState.validLength && validationState.validAlphaNum) {
+      $newPwdMsg.html('<span class="text-success"><i class="fa fa-check-circle"></i> Password meets strength requirements.</span>');
+    }
+  }
+  
+  function validateRetypePassword() {
+    var val1 = $newPwd.val();
+    var val2 = $retypePwd.val();
+    
+    if (val2.length === 0) {
+      $retypePwdMsg.empty();
+      validationState.matchesRetype = false;
+      return;
+    }
+    
+    if (val1 !== val2) {
+      $retypePwdMsg.html('<span class="text-danger"><i class="fa fa-times-circle"></i> Retyped password does not match.</span>');
+      validationState.matchesRetype = false;
+    } else {
+      $retypePwdMsg.html('<span class="text-success"><i class="fa fa-check-circle"></i> Passwords match.</span>');
+      validationState.matchesRetype = true;
+    }
+  }
+  
+  $newPwd.on('input', function() {
+    validateNewPassword();
+    if ($retypePwd.val().length > 0) {
+      validateRetypePassword();
+    }
+  });
+  
+  $retypePwd.on('input', function() {
+    validateRetypePassword();
+  });
+  
+  $form.on('submit', function(e) {
+    var val1 = $newPwd.val();
+    var val2 = $retypePwd.val();
+    
+    if (val1.length === 0 || val2.length === 0) {
+      e.preventDefault();
+      Swal.fire({
+        icon: 'error',
+        title: 'Validation Error',
+        text: 'Please fill in all password fields.'
+      });
+      return false;
+    }
+    
+    if (passMinChar > 0 && val1.length < passMinChar) {
+      e.preventDefault();
+      Swal.fire({
+        icon: 'error',
+        title: 'Validation Error',
+        text: 'Password must be at least ' + passMinChar + ' characters long.'
+      });
+      return false;
+    }
+    
+    if (passAlfanumeric) {
+      var hasLetter = /[a-zA-Z]/.test(val1);
+      var hasDigit = /[0-9]/.test(val1);
+      if (!hasLetter || !hasDigit) {
+        e.preventDefault();
+        Swal.fire({
+          icon: 'error',
+          title: 'Validation Error',
+          text: 'Password must contain both letters and numbers.'
+        });
+        return false;
+      }
+    }
+    
+    if (val1 !== val2) {
+      e.preventDefault();
+      Swal.fire({
+        icon: 'error',
+        title: 'Validation Error',
+        text: 'Retyped password does not match.'
+      });
+      return false;
+    }
+  });
+});
+</script>

@@ -1654,3 +1654,7 @@ html body.theme-violet.light-skin.sidebar-mini.sidebar-collapse .sidebar-menu > 
     padding: 8px 6px !important;
   }
 }
+
+.enjoyhint {
+  z-index: 99999 !important;
+}

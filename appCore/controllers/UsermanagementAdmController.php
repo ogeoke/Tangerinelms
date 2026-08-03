@@ -2607,7 +2607,7 @@ class UsermanagementAdmController extends AdmController
         $tenant_id = null;
         if(iscloudinstance()){
             $tenant_id = TenantContext::getTenantIdFromOrgTree($idOrg);
-            if (empty(TenantContext::getTenantByOrgId($tenant_id))) {
+            if (empty($tenant_id) || empty(TenantContext::getTenantByOrgId($tenant_id))) {
                 $tenant_id = null;
             }
         }

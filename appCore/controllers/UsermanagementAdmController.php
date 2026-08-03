@@ -3662,10 +3662,17 @@ class UsermanagementAdmController extends AdmController
         if ($my_level == ADMIN_GROUP_USER) {
             return false;
         }
+
         if ($my_level == ADMIN_GROUP_ADMIN) {
-            if ($level_to_check == ADMIN_GROUP_USER) {
-                return true;
+            if (isCloudInstance()) {
+                return in_array(
+                    $level_to_check,
+                    [ADMIN_GROUP_ADMIN, ADMIN_GROUP_USER],
+                    true
+                );
             }
+
+            return $level_to_check == ADMIN_GROUP_USER;
         }
 
         return false;

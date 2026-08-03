@@ -137,11 +137,23 @@ $(document).ready(function() {
                         if (typeof LMSNotification !== 'undefined') {
                             LMSNotification.success("Message Sent Successfully");
                         } else {
-                            alert("Message Sent Successfully");
-                        }
-                        selectedFiles = [];
+                            Swal.fire({
+                            title: 'Success!',
+                            text: 'Message Sent Successfully',
+                            icon: 'success',
+                            confirmButtonText: 'OK',
+                            customClass: {
+                                confirmButton: 'forma-button'
+                            },
+                            buttonsStyling: false
+                        }).then(function() {
+                            $('#modal_helpdesk').modal('hide');
+                            });
+                    } else {
+                            selectedFiles = [];
                         updateFileInputAndPreview();
                         $('#modal_helpdesk').modal('hide');
+                    }
                     } else {
                         alert(trimmed || "An error occurred when processing your request");
                     }
@@ -149,7 +161,16 @@ $(document).ready(function() {
                 error: function(error) {
                     loadingDiv.addClass('hidden');
                     $("#send_request").show();
-                    alert("An error occurred when processing your request");
+                    Swal.fire({
+                        title: 'Error!',
+                        text: 'An error occurrred when processing your request',
+                        icon: 'error',
+                        confirmButtonText: 'OK',
+                        customClass: {
+                            confirmButton: 'forma-button'
+                        },
+                        buttonsStyling: false
+                    });
                 }
             });
         }

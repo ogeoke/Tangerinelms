@@ -1,3 +1,5 @@
+window.helpdeskModalActive = true;
+
 $(document).ready(function() {
     const form = $('#contact');
     const loadingDiv = $('#loading_div');
@@ -6,9 +8,17 @@ $(document).ready(function() {
 
     let selectedFiles = [];
 
-    // Clear errors and attachments when modal is closed
+    // Reset disclaimer and hide send button when modal is shown
+    modal.on('show.bs.modal', function() {
+        sendButton.hide();
+        $("#disclaimer").prop("checked", false);
+    });
+
+    // Clear errors, inputs, and attachments when modal is closed
     modal.on('hidden.bs.modal', function() {
         clearError();
+        $('#oggetto').val('');
+        $('#msg').val('');
         selectedFiles = [];
         updateFileInputAndPreview();
     });
@@ -77,6 +87,9 @@ $(document).ready(function() {
     $('#disclaimer').on('change', function() {
         if ($(this).is(':checked')) {
             clearError();
+            sendButton.show();
+        } else {
+            sendButton.hide();
         }
     });
 
@@ -198,27 +211,38 @@ $(document).ready(function() {
             processData: false,
             contentType: false,
             success: function(response) {
+                function handleSuccess() {
+                    selectedFiles = [];
+                    updateFileInputAndPreview();
+                    $('#modal_helpdesk').modal('hide');
+
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            title: 'Success!',
+                            text: 'Message Sent Successfully',
+                            icon: 'success',
+                            confirmButtonText: 'OK',
+                            customClass: {
+                                confirmButton: 'forma-button'
+                            },
+                            buttonsStyling: false
+                        });
+                    } else if (typeof LMSNotification !== 'undefined') {
+                        LMSNotification.success('Help request sent successfully');
+                    } else {
+                        showError('Help request sent successfully', true);
+                    }
+                }
+
                 try {
                     const trimmed = response.trim();
                     if (trimmed === 'true') {
-                        showError('Help request sent successfully', true);
-                        if (typeof LMSNotification !== 'undefined') {
-                            LMSNotification.success('Help request sent successfully');
-                        }
-                        selectedFiles = [];
-                        updateFileInputAndPreview();
-                        setTimeout(() => $('#modal_helpdesk').modal('hide'), 1500);
+                        handleSuccess();
                     } else {
                         try {
                             const result = JSON.parse(trimmed);
                             if (result && (result.success || result === true)) {
-                                showError('Help request sent successfully', true);
-                                if (typeof LMSNotification !== 'undefined') {
-                                    LMSNotification.success('Help request sent successfully');
-                                }
-                                selectedFiles = [];
-                                updateFileInputAndPreview();
-                                setTimeout(() => $('#modal_helpdesk').modal('hide'), 1500);
+                                handleSuccess();
                                 return;
                             }
                         } catch (jsonErr) {}

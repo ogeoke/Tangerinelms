@@ -1,5 +1,6 @@
 $(document).ready(function() {
     let selectedFiles = [];
+    let updatingFiles = false;
 
     $('#_HELPDESK').click(function() {
         $('#_HELPDESK').attr('href', '#');
@@ -7,6 +8,10 @@ $(document).ready(function() {
         $("#disclaimer").prop("checked", false);
         $('#modal_helpdesk').modal('show');
     });
+
+    if (window.helpdeskModalActive) {
+        return;
+    }
 
     $('#modal_helpdesk').on('hide.bs.modal', function () {
         clearForm();
@@ -26,6 +31,7 @@ $(document).ready(function() {
 
     // Screenshots input changed
     $('#screenshots').on('change', function(e) {
+        if (updatingFiles) return;
         const files = Array.from(e.target.files);
         
         files.forEach(file => {
@@ -73,7 +79,9 @@ $(document).ready(function() {
         
         const fileInput = document.getElementById('screenshots');
         if (fileInput) {
+            updatingFiles = true;
             fileInput.files = dt.files;
+            updatingFiles = false;
         }
         
         if (countSpan.length > 0) {
@@ -136,24 +144,25 @@ $(document).ready(function() {
                     if (trimmed == "true") {
                         if (typeof LMSNotification !== 'undefined') {
                             LMSNotification.success("Message Sent Successfully");
+                            selectedFiles = [];
+                            updateFileInputAndPreview();
+                            $('#modal_helpdesk').modal('hide');
                         } else {
                             Swal.fire({
-                            title: 'Success!',
-                            text: 'Message Sent Successfully',
-                            icon: 'success',
-                            confirmButtonText: 'OK',
-                            customClass: {
-                                confirmButton: 'forma-button'
-                            },
-                            buttonsStyling: false
-                        }).then(function() {
-                            $('#modal_helpdesk').modal('hide');
+                                title: 'Success!',
+                                text: 'Message Sent Successfully',
+                                icon: 'success',
+                                confirmButtonText: 'OK',
+                                customClass: {
+                                    confirmButton: 'forma-button'
+                                },
+                                buttonsStyling: false
+                            }).then(function() {
+                                selectedFiles = [];
+                                updateFileInputAndPreview();
+                                $('#modal_helpdesk').modal('hide');
                             });
-                    } else {
-                            selectedFiles = [];
-                        updateFileInputAndPreview();
-                        $('#modal_helpdesk').modal('hide');
-                    }
+                        }
                     } else {
                         alert(trimmed || "An error occurred when processing your request");
                     }

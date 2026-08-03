@@ -1,6 +1,10 @@
 window.helpdeskModalActive = true;
 
 $(document).ready(function() {
+    if (typeof window.unbindLegacyHelpdesk === 'function') {
+        window.unbindLegacyHelpdesk();
+    }
+
     const form = $('#contact');
     const loadingDiv = $('#loading_div');
     const sendButton = $('#send_request');

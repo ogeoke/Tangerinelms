@@ -647,10 +647,46 @@ class HomepageAdmController extends AdmController
         $redirection = ['req' => _homepage_];
 
         if (!$user_info = $this->model->checkCode($code)) {
+            if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
+                echo json_encode(['error' => true, 'message' => 'Invalid reset code']);
+                exit;
+            }
             $redirection['query'] = [
                 'msg' => INVALID_CODE,
             ];
             self::redirect($redirection);
+        }
+
+        if (FormaLms\lib\Get::req('ajax_check', DOTY_BOOL, false)) {
+            $newpwd = FormaLms\lib\Get::req('new_password', DOTY_STRING, '');
+            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $encrypted = $acl_man->encrypt($newpwd);
+            
+            $is_same = false;
+            // Check current password
+            if ($user_info[ACL_INFO_PASS] == $encrypted) {
+                $is_same = true;
+            } else {
+                // Check password history if length is configured
+                $history_length = (int)FormaLms\lib\Get::sett('user_pwd_history_length', 0);
+                if ($history_length > 0) {
+                    $re_pwd = sql_query('SELECT passw '
+                        . ' FROM ' . $GLOBALS['prefix_fw'] . '_password_history'
+                        . ' WHERE idst_user = ' . (int)$user_info[ACL_INFO_IDST]
+                        . ' ORDER BY pwd_date DESC');
+                    for ($i = 0; $i < $history_length; ++$i) {
+                        $row = sql_fetch_row($re_pwd);
+                        if (!$row) break;
+                        if ($row[0] == $encrypted) {
+                            $is_same = true;
+                            break;
+                        }
+                    }
+                }
+            }
+            
+            echo json_encode(['is_same' => $is_same]);
+            exit;
         }
 
         if (FormaLms\lib\Get::req('send', DOTY_BOOL, false)) {
@@ -668,13 +704,45 @@ class HomepageAdmController extends AdmController
                     $params['msg'] = Lang::t('_ERR_PASSWORD_MUSTBE_ALPHA', 'register');
                     break;
                 default:
-                    if ($this->model->setNewPwd($newpwd, $user_info[ACL_INFO_IDST], $code)) {
-                        $redirection['query'] = [
-                            'done' => NEW_PWD,
-                        ];
-                        self::redirect($redirection);
+                    // Check if same as old password or in password history
+                    $acl_man = \FormaLms\lib\Forma::getAclManager();
+                    $encrypted = $acl_man->encrypt($newpwd);
+                    $is_same = false;
+                    
+                    if ($user_info[ACL_INFO_PASS] == $encrypted) {
+                        $is_same = true;
                     } else {
-                        $params['msg'] = Lang::t('_OPERATION_FAILURE', 'register');
+                        $history_length = (int)FormaLms\lib\Get::sett('user_pwd_history_length', 0);
+                        if ($history_length > 0) {
+                            $re_pwd = sql_query('SELECT passw '
+                                . ' FROM ' . $GLOBALS['prefix_fw'] . '_password_history'
+                                . ' WHERE idst_user = ' . (int)$user_info[ACL_INFO_IDST]
+                                . ' ORDER BY pwd_date DESC');
+                            for ($i = 0; $i < $history_length; ++$i) {
+                                $row = sql_fetch_row($re_pwd);
+                                if (!$row) break;
+                                if ($row[0] == $encrypted) {
+                                    $is_same = true;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+
+                    if ($is_same) {
+                        $params['msg'] = Lang::t('_REG_PASS_MUST_DIFF', 'register');
+                        if (empty($params['msg']) || $params['msg'] == '_REG_PASS_MUST_DIFF') {
+                            $params['msg'] = "The new password must be different from previous passwords.";
+                        }
+                    } else {
+                        if ($this->model->setNewPwd($newpwd, $user_info[ACL_INFO_IDST], $code)) {
+                            $redirection['query'] = [
+                                'done' => NEW_PWD,
+                            ];
+                            self::redirect($redirection);
+                        } else {
+                            $params['msg'] = Lang::t('_OPERATION_FAILURE', 'register');
+                        }
                     }
                     break;
             }

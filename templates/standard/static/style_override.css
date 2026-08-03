@@ -3024,3 +3024,78 @@ body .mycourses-list ._course-box__cta a.forma-button:not([href*="op=aula"]):not
 .row.course-box__last-visited-container {
   background-color: unset;
 }
+
+body .course-box__last-visited .course-box__cover {
+  height: 100% !important;
+  background-size: cover !important;
+  border-top-left-radius: 8px !important;
+  border-bottom-left-radius: 8px !important;
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+
+/* Override fixed positioning of auth card in split-screen layout */
+.auth-page__login-container > .auth-page__container {
+  position: static !important;
+  top: unset !important;
+  right: unset !important;
+  transform: none !important;
+  width: 100% !important;
+}
+
+/* Password Reset Eye Toggle and Feedbacks */
+.password-wrapper {
+  position: relative;
+  display: inline-block;
+}
+.password-wrapper input {
+  padding-right: 40px !important;
+}
+.password-toggle-icon {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  color: #777;
+  z-index: 10;
+  font-size: 16px;
+}
+.password-toggle-icon:hover {
+  color: var(--color-primary, #007bff);
+}
+.password-feedback-msg {
+  font-size: 13px;
+  margin-top: 5px;
+  min-height: 20px;
+}
+.password-feedback-msg.error {
+  color: #d9534f;
+}
+.password-feedback-msg.success {
+  color: #5cb85c;
+}
+.password-feedback-msg i {
+  margin-right: 5px;
+}
+
+/* User Profile Form & Select2 Overrides */
+#profiledetform {
+  position: relative !important;
+}
+
+/* Ensure Select2 dropdown positions relative to form container and does not stutter page scrolling */
+.select2-container--open .select2-dropdown {
+  z-index: 10050 !important;
+}
+
+/* Datepicker Overrides */
+/* Override display: none set on .datepicker > div by bootstrap-editable.css to allow inline toggles */
+.datepicker > div {
+  display: block;
+}
+
+/* Fix dropdown datepicker z-index */
+.datepicker.dropdown-menu {
+  z-index: 10050 !important;
+}

@@ -258,21 +258,21 @@ function correctTenantCoursesMenu($tenantId, $dryRun = false)
 
         $result['standardMenuId'] = $standardMenuId;
 
-        // Step 2: Find all courses in this tenant that have incorrect menu assignments
-        // Query courses where:
-        // - id_menucustom is NULL (using default menu), OR
-        // - id_menucustom points to a menu that doesn't belong to this tenant
+        // Step 2: Find all courses in this tenant that have incorrect menu assignments.
+        // Check the attached menu directly rather than relying on the current tenant
+        // context: this utility is normally run from the main/admin domain.
+        // A non-NULL id_menucustom still needs correcting when its menu is missing
+        // or belongs to another tenant.
         $query = "
             SELECT c.idCourse, c.id_menucustom
             FROM %lms_course c
-            WHERE 1 " . getTenantQuery($GLOBALS['prefix_lms'] . "_course", 'c') . "
+            LEFT JOIN %lms_menucustom mc ON mc.idCustom = c.id_menucustom
+            WHERE c.tenant_id = " . (int) $tenantId . "
             AND (
                 c.id_menucustom IS NULL
-                OR c.id_menucustom NOT IN (
-                    SELECT idCustom 
-                    FROM %lms_menucustom mc
-                    WHERE 1 " . getTenantQuery($GLOBALS['prefix_lms'] . "_menucustom", 'mc') . "
-                )
+                OR mc.idCustom IS NULL
+                OR mc.tenant_id IS NULL
+                OR mc.tenant_id <> " . (int) $tenantId . "
             )
             ORDER BY c.idCourse";
 

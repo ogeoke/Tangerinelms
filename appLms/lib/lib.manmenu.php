@@ -210,6 +210,132 @@ function getModuleNextSeq($id_main)
 }
 
 /**
+ * Determine whether a course's generated menu still matches a custom menu.
+ *
+ * Course menu main IDs are generated independently, so comparison is based on
+ * each main-menu item's properties and on its child module entries rather than
+ * on the IDs themselves.
+ *
+ * @param int $idCustom Custom menu ID
+ * @param int $idCourse Course ID
+ * @return bool True when the course menu is a complete copy of the custom menu
+ */
+function courseMenuMatchesCustom($idCustom, $idCourse)
+{
+    $idCustom = (int) $idCustom;
+    $idCourse = (int) $idCourse;
+
+    $customMainResult = sql_query("\n        SELECT idMain, sequence, name, image\n        FROM %lms_menucustom_main\n        WHERE idCustom = {$idCustom}");
+    $courseMainResult = sql_query("\n        SELECT idMain, sequence, name, image\n        FROM %lms_menucourse_main\n        WHERE idCourse = {$idCourse}");
+
+    if (!$customMainResult || !$courseMainResult) {
+        return false;
+    }
+
+    $customMain = [];
+    $courseMain = [];
+    $customMainCounts = [];
+    $courseMainCounts = [];
+
+    while ($row = sql_fetch_assoc($customMainResult)) {
+        $key = json_encode([(string) $row['sequence'], (string) $row['name'], (string) $row['image']]);
+        $customMain[(int) $row['idMain']] = $key;
+        $customMainCounts[$key] = ($customMainCounts[$key] ?? 0) + 1;
+    }
+    while ($row = sql_fetch_assoc($courseMainResult)) {
+        $key = json_encode([(string) $row['sequence'], (string) $row['name'], (string) $row['image']]);
+        $courseMain[(int) $row['idMain']] = $key;
+        $courseMainCounts[$key] = ($courseMainCounts[$key] ?? 0) + 1;
+    }
+
+    if ($customMainCounts !== $courseMainCounts) {
+        return false;
+    }
+
+    $customUnderResult = sql_query("\n        SELECT idMain, idModule, sequence, my_name\n        FROM %lms_menucustom_under\n        WHERE idCustom = {$idCustom}");
+    $courseUnderResult = sql_query("\n        SELECT idMain, idModule, sequence, my_name\n        FROM %lms_menucourse_under\n        WHERE idCourse = {$idCourse}");
+
+    if (!$customUnderResult || !$courseUnderResult) {
+        return false;
+    }
+
+    $customUnderCounts = [];
+    $courseUnderCounts = [];
+
+    while ($row = sql_fetch_assoc($customUnderResult)) {
+        $mainKey = $customMain[(int) $row['idMain']] ?? null;
+        if ($mainKey === null) {
+            return false;
+        }
+        $key = json_encode([$mainKey, (string) $row['idModule'], (string) $row['sequence'], (string) $row['my_name']]);
+        $customUnderCounts[$key] = ($customUnderCounts[$key] ?? 0) + 1;
+    }
+    while ($row = sql_fetch_assoc($courseUnderResult)) {
+        $mainKey = $courseMain[(int) $row['idMain']] ?? null;
+        if ($mainKey === null) {
+            return false;
+        }
+        $key = json_encode([$mainKey, (string) $row['idModule'], (string) $row['sequence'], (string) $row['my_name']]);
+        $courseUnderCounts[$key] = ($courseUnderCounts[$key] ?? 0) + 1;
+    }
+
+    return $customUnderCounts === $courseUnderCounts;
+}
+
+/**
+ * Determine whether the course-level groups have the permissions copied from a
+ * custom menu. This also detects the permissions omitted by the former
+ * id_menucustom-only correction.
+ *
+ * @param int $idCustom Custom menu ID
+ * @param int $idCourse Course ID
+ * @return bool True when each course level has the expected course roles
+ */
+function courseMenuPermissionsMatchCustom($idCustom, $idCourse)
+{
+    $aclManager = \FormaLms\lib\Forma::getAclManager();
+    $levels = CourseLevel::getTranslatedLevels();
+    $roleBasePath = '/lms/course/private/';
+
+    foreach ($levels as $level => $levelName) {
+        $customGroup = $aclManager->getGroup(false, '/lms/custom/' . (int) $idCustom . '/' . $level);
+        $courseGroup = $aclManager->getGroup(false, '/lms/course/' . (int) $idCourse . '/subscribed/' . $level);
+
+        if (!is_array($customGroup) || !isset($customGroup[ACL_INFO_IDST])
+            || !is_array($courseGroup) || !isset($courseGroup[ACL_INFO_IDST])) {
+            return false;
+        }
+
+        $customRoles = [];
+        foreach ($aclManager->getRolesContainer($customGroup[ACL_INFO_IDST], true) as $roleId => $value) {
+            $roleInfo = $aclManager->getRole($roleId, false);
+            $rolePath = $roleInfo[ACL_INFO_ROLEID] ?? '';
+            if (strpos($rolePath, $roleBasePath) === 0) {
+                $customRoles[] = substr($rolePath, strlen($roleBasePath));
+            }
+        }
+
+        $courseRoles = [];
+        foreach ($aclManager->getRolesContainer($courseGroup[ACL_INFO_IDST], true) as $roleId => $value) {
+            $roleInfo = $aclManager->getRole($roleId, false);
+            $rolePath = $roleInfo[ACL_INFO_ROLEID] ?? '';
+            $courseRolePath = '/lms/course/private/' . (int) $idCourse . '/';
+            if (strpos($rolePath, $courseRolePath) === 0) {
+                $courseRoles[] = substr($rolePath, strlen($courseRolePath));
+            }
+        }
+
+        sort($customRoles);
+        sort($courseRoles);
+        if ($customRoles !== $courseRoles) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+/**
  * Correct courses in a tenant that are using default/admin menu instead of tenant-scoped Standard menu.
  *
  * This function identifies courses in a tenant that:
@@ -261,7 +387,9 @@ function correctTenantCoursesMenu($tenantId, $dryRun = false)
 
         $result['standardMenuId'] = $standardMenuId;
 
-        // Step 2: Find all courses in this tenant that have incorrect menu assignments.
+        // Step 2: Find courses with an incorrect assignment, plus courses already
+        // assigned to the target menu. The latter are checked below because an
+        // earlier ID-only correction may have left their generated menu unchanged.
         // Check the attached menu directly rather than relying on the current tenant
         // context: this utility is normally run from the main/admin domain.
         // A non-NULL id_menucustom still needs correcting when its menu is missing
@@ -276,6 +404,7 @@ function correctTenantCoursesMenu($tenantId, $dryRun = false)
                 OR mc.idCustom IS NULL
                 OR mc.tenant_id IS NULL
                 OR mc.tenant_id <> " . (int) $tenantId . "
+                OR c.id_menucustom = " . (int) $standardMenuId . "
             )
             ORDER BY c.idCourse";
 
@@ -283,7 +412,13 @@ function correctTenantCoursesMenu($tenantId, $dryRun = false)
         $coursesToFix = [];
 
         while ($row = sql_fetch_assoc($coursesResult)) {
-            $coursesToFix[] = $row;
+            // A course already assigned to the target menu only needs repair when
+            // its course-specific menu or copied role permissions are incomplete.
+            if ((int) $row['id_menucustom'] !== (int) $standardMenuId
+                || !courseMenuMatchesCustom($standardMenuId, (int) $row['idCourse'])
+                || !courseMenuPermissionsMatchCustom($standardMenuId, (int) $row['idCourse'])) {
+                $coursesToFix[] = $row;
+            }
         }
 
         // Step 3: Rebuild each course menu from the tenant's Standard menu.

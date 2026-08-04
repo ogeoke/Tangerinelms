@@ -216,7 +216,8 @@ function getModuleNextSeq($id_main)
  * - Have NULL id_menucustom (using default menu)
  * - Have id_menucustom pointing to a menu not owned by the tenant
  *
- * Then reassigns them to the tenant's Standard menu so tenant users can access them.
+ * Then rebuilds their course menu and permissions from the tenant's Standard menu,
+ * just as createCourseMenuFromCustom() does for a newly assigned course menu.
  *
  * @param int $tenantId The tenant ID to correct courses for
  * @param bool $dryRun If true, only report what would be changed without making changes
@@ -242,6 +243,8 @@ function correctTenantCoursesMenu($tenantId, $dryRun = false)
     ];
 
     try {
+        require_once _lms_ . '/lib/lib.course.php';
+
         // Step 1: Get the tenant's Standard menu
         $standardMenuId = getCustomMenuIdByName('Standard', $tenantId);
         
@@ -283,24 +286,34 @@ function correctTenantCoursesMenu($tenantId, $dryRun = false)
             $coursesToFix[] = $row;
         }
 
-        // Step 3: Update courses to use the tenant's Standard menu
+        // Step 3: Rebuild each course menu from the tenant's Standard menu.
+        // Updating id_menucustom alone leaves the course's main/under menu tables
+        // and its menu permissions unchanged. Use the same replacement sequence as
+        // the course menu assignment screen to keep all of that data in sync.
         if (!empty($coursesToFix)) {
+            $courseMan = new Man_Course();
+
             foreach ($coursesToFix as $course) {
+                $courseId = (int) $course['idCourse'];
+
                 if (!$dryRun) {
-                    $updateQuery = "
-                        UPDATE %lms_course 
-                        SET id_menucustom = " . (int)$standardMenuId . "
-                        WHERE idCourse = " . (int)$course['idCourse'];
-                    
-                    if (sql_query($updateQuery)) {
-                        $result['courseIds'][] = (int)$course['idCourse'];
+                    $courseLevels = $courseMan->getCourseIdstGroupLevel($courseId);
+                    if (empty($courseLevels) || implode('', $courseLevels) === '') {
+                        $courseLevels = FormaCourse::createCourseLevel($courseId);
+                    }
+
+                    $courseMan->removeCourseRole($courseId);
+                    $courseMan->removeCourseMenu($courseId);
+
+                    if (createCourseMenuFromCustom($standardMenuId, $courseId, $courseLevels)) {
+                        $result['courseIds'][] = $courseId;
                         $result['coursesFixed']++;
                     } else {
-                        $result['errors'][] = "Failed to update course {$course['idCourse']}";
+                        $result['errors'][] = "Failed to rebuild menu for course {$courseId}";
                     }
                 } else {
-                    // Dry run mode - just count what would be fixed
-                    $result['courseIds'][] = (int)$course['idCourse'];
+                    // Dry run mode - just count menus that would be rebuilt.
+                    $result['courseIds'][] = $courseId;
                     $result['coursesFixed']++;
                 }
             }

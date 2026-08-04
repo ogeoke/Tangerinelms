@@ -88,7 +88,7 @@ $labelFallback = static function (string $canonicalName): string {
                       . '</div>'
                       . '</div>'
                       . '</div>'
-                    . '</div>';
+                    . '</div><br><br><br>';
           } else {
               echo Form::openForm('conf_option_' . $id, 'index.php?r=adm/setting/save', false, false, 'multipart/form-data')
                     . Form::openElementSpace()

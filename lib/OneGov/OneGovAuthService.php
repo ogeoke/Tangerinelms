@@ -980,6 +980,7 @@ class OneGovAuthService
 
        // Set tenant context for multi-tenant functionality
        $tenantId = $userData['tenantId'] ?? '';
+
        if (!empty($tenantId)) {
            $orgId = $this->getOrgIdByTenantId($tenantId);
            if ($orgId !== false) {

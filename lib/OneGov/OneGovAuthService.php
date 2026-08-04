@@ -962,20 +962,30 @@ class OneGovAuthService
      * the token in the session ensures it is available via getToken() even
      * when the cookie is absent.
      *
-     * Also stores the tenant ID so site_url() can build the tenant-specific URL.
-     */
+    * Also stores the tenant ID so site_url() can build the tenant-specific URL
+    * and sets up the TenantContext for multi-tenant functionality.
+    */
     private function persistTokenToSession(array $userData): void
     {
-        $token = self::getToken();
-        if ($token === null) {
-            return;
-        }
+       $token = self::getToken();
+       if ($token === null) {
+           return;
+       }
 
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-        $session->set(self::SESSION_KEY_ONEGOV_TOKEN, $token);
-        $session->set(self::SESSION_KEY_ONEGOV_LOGIN, true);
-        $session->set(self::SESSION_KEY_ONEGOV_TENANT_ID, $userData['tenantId'] ?? '');
-        $session->save();
+       $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+       $session->set(self::SESSION_KEY_ONEGOV_TOKEN, $token);
+       $session->set(self::SESSION_KEY_ONEGOV_LOGIN, true);
+       $session->set(self::SESSION_KEY_ONEGOV_TENANT_ID, $userData['tenantId'] ?? '');
+       $session->save();
+
+       // Set tenant context for multi-tenant functionality
+       $tenantId = $userData['tenantId'] ?? '';
+       if (!empty($tenantId)) {
+           $orgId = $this->getOrgIdByTenantId($tenantId);
+           if ($orgId !== false) {
+               \TenantContext::setTenantData((int) $orgId);
+           }
+       }
     }
 
     // =========================================================================

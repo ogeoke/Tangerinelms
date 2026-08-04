@@ -583,7 +583,7 @@ body.theme-primary.light-skin.fixed .wrapper {
 }
 
 .theme-primary.light-skin .main_logo {
-  max-height: 30px !important;
+  max-height: 50px !important;
   width: auto !important;
   object-fit: contain !important;
 }

@@ -554,7 +554,7 @@ class OneGovAuthService
      * Find an existing Forma LMS user matching the 1Gov user data.
      *
      * Lookup order:
-     * 1. by onegov_id (cicodNumber — stable external identifier)
+     * 1. by onegov_id (token — stable external identifier from 1Gov)
      * 2. by email restricted to tenant (fallback for existing/migrated users)
      *
      * If matched by email, associates the onegov_id with the existing account.
@@ -565,11 +565,11 @@ class OneGovAuthService
     public function findUser(array $userData): ?array
     {
         $aclManager = $this->getAclManager();
-        $onegovId = $userData['cicodNumber'] ?? '';
+        $onegovId = $userData['token'] ?? '';
         $email = $userData['email'] ?? '';
         $tenantId = $userData['tenantId'] ?? '';
 
-        // 1. Lookup by onegov_id (cicodNumber)
+        // 1. Lookup by onegov_id (token from 1Gov API)
         if (!empty($onegovId) && sql_column_exists('core_user', 'onegov_id')) {
             $userInfo = $aclManager->getUserInfoByField('onegov_id', $onegovId);
             if ($userInfo !== false) {
@@ -596,7 +596,7 @@ class OneGovAuthService
      * Associate a 1Gov external ID with an existing Forma LMS user.
      *
      * @param int    $idst     The user's idst
-     * @param string $onegovId The 1Gov external user ID (cicodNumber)
+     * @param string $onegovId The 1Gov external user ID (token from 1Gov API)
      */
     private function associateOneGovId(int $idst, string $onegovId): void
     {
@@ -635,12 +635,12 @@ class OneGovAuthService
     {
         $aclManager = $this->getAclManager();
 
-        $onegovId = $userData['cicodNumber'] ?? '';
+        $onegovId = $userData['token'] ?? '';
         $email = strtolower(trim($userData['email'] ?? ''));
         $firstName = $userData['firstname'] ?? '';
         $lastName = $userData['lastname'] ?? '';
         $tenantId = $userData['tenantId'] ?? '';
-        $username = $this->generateUsername($onegovId, $tenantId);
+        $username = $this->generateUsername($email, $firstName, $lastName, $tenantId);
 
         // Determine the internal permission level from the 1Gov permissions string
         $level = $this->mapPermissionLevel($userData['permissions'] ?? '');
@@ -681,7 +681,7 @@ class OneGovAuthService
             return false;
         }
 
-        // Store onegov_id (cicodNumber)
+        // Store onegov_id (token from 1Gov API)
         $this->associateOneGovId($idst, $onegovId);
 
         // Set tenant_id to the orgId from core_domain_configs
@@ -720,18 +720,41 @@ class OneGovAuthService
     }
 
     /**
-     * Generate a username using the cicodNumber and orgCode.
+     * Generate a username from email or name components.
      *
-     * Username format: {orgCode}/{cicodNumber}
-     * Using cicodNumber avoids name clashes across tenants.
+     * Priority:
+     * 1. Email local part (before @) - most stable and user-friendly
+     * 2. Firstname + Lastname combination
+     * 3. Optionally prepend orgCode for multi-tenant uniqueness
      *
-     * @param string $onegovId The 1Gov cicodNumber
+     * @param string $email    The user's email from 1Gov API
+     * @param string $firstName The user's first name
+     * @param string $lastName The user's last name
      * @param string $tenantId The 1Gov tenant ID (e.g. "govlmssandbox")
+     * @return string The generated username
      */
-    private function generateUsername(string $onegovId, string $tenantId = ''): string
+    private function generateUsername(string $email, string $firstName = '', string $lastName = '', string $tenantId = ''): string
     {
-        $base = preg_replace('/[^a-zA-Z0-9]/', '', $onegovId);
+        // Extract email local part (part before @) as base username
+        $base = '';
+        if (!empty($email) && strpos($email, '@') !== false) {
+            $base = explode('@', $email)[0];
+        }
 
+        // Fallback to firstname.lastname if email is not available
+        if (empty($base)) {
+            if (!empty($firstName)) {
+                $base = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $firstName));
+                if (!empty($lastName)) {
+                   $base .= '.' . strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $lastName));
+               }
+           }
+       }
+
+        // Sanitize: keep only alphanumeric and dot/hyphen
+        $base = preg_replace('/[^a-zA-Z0-9._-]/', '', strtolower($base));
+
+        // Add orgCode prefix if tenant ID is provided
         if (!empty($tenantId)) {
             $orgCode = $this->getOrgCodeByTenantId($tenantId);
             if ($orgCode) {

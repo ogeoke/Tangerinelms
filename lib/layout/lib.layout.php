@@ -760,7 +760,16 @@ class Layout
     $secondaryColor = FormaLms\lib\Get::sett('color_secondary', '') ?: \EnvUtil::getEnv('COLOR_SECONDARY');
     $secondaryTextColor = FormaLms\lib\Get::sett('color_secondary_text', '') ?: \EnvUtil::getEnv('COLOR_SECONDARY_TEXT');
     $footerBgColor = FormaLms\lib\Get::sett('color_footer_bg', '') ?: \EnvUtil::getEnv('COLOR_FOOTER_BG');
-    $mainLogo = FormaLms\lib\Get::sett('main_logo', '');
+    
+    // Check if this is a 1Gov instance
+    $is1Gov = \FormaLms\lib\OneGov\OneGovAuthService::is1Gov();
+    
+    // Default to 1Gov logo if applicable, otherwise use custom logo setting
+    if ($is1Gov) {
+      $mainLogo = 'onegov_logo.png';
+    } else {
+      $mainLogo = FormaLms\lib\Get::sett('main_logo', '');
+    }
     $loginBgImage = FormaLms\lib\Get::sett('login_page_bg', '');
 
 
@@ -840,22 +849,27 @@ class Layout
       $path = substr($path, 3);
     }
 
+    // Default 1Gov logos and favicon if this is a 1Gov instance
+    $is1Gov = \FormaLms\lib\OneGov\OneGovAuthService::is1Gov();
+    
     $logo = [
-      'main' => $path . 'images/company_logo.png',
+      'main' => $path . ($is1Gov ? 'images/onegov_logo.png' : 'images/company_logo.png'),
       'secondary' => $path . 'images/company_logo-white.png',
-      'favicon' => $path . 'images/favicon.png',
+      'favicon' => $path . ($is1Gov ? 'images/onegov_favicon.png' : 'images/favicon.png'),
     ];
 
-    // Custom logo settings
-    $mainLogo = FormaLms\lib\Get::sett('main_logo', '');
-    $secondaryLogo = FormaLms\lib\Get::sett('secondary_logo', '');
-    $favicon = FormaLms\lib\Get::sett('favicon', '');
-    $logoPath = (fsMethod()) ? '/common/brands/' : _folder_files_ . '/common/brands/';
+    // Custom logo settings (unless 1Gov, where we use defaults)
+    if (!$is1Gov) {
+      $mainLogo = FormaLms\lib\Get::sett('main_logo', '');
+      $secondaryLogo = FormaLms\lib\Get::sett('secondary_logo', '');
+      $favicon = FormaLms\lib\Get::sett('favicon', '');
+      $logoPath = (fsMethod()) ? '/common/brands/' : _folder_files_ . '/common/brands/';
 
-    // Update logo paths if custom logos exist
-    self::updateLogoPath($logo, 'main', $mainLogo, $logoPath);
-    self::updateLogoPath($logo, 'secondary', $secondaryLogo, $logoPath);
-    self::updateLogoPath($logo, 'favicon', $favicon, $logoPath);
+      // Update logo paths if custom logos exist
+      self::updateLogoPath($logo, 'main', $mainLogo, $logoPath);
+      self::updateLogoPath($logo, 'secondary', $secondaryLogo, $logoPath);
+      self::updateLogoPath($logo, 'favicon', $favicon, $logoPath);
+    }
 
     if (isset($logo[$logotype])) {
       if(fsMethod()){

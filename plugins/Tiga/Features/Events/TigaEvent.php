@@ -125,7 +125,7 @@ class TigaEvent
     public function incompleteProfile()
     {
         // Skip incomplete profile notification for 1Gov instances
-        if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov()) {
+        if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov() || is1GovSource()) {
             return;
         }
         

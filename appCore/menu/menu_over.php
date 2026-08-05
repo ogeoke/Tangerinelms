@@ -263,7 +263,7 @@ function getAdminSidebar()
 
   $sidebar .= $menu_html;
 
-      if (isCloudInstance() && !is1Gov()) {
+      if (isCloudInstance() && !is1Gov() && !isSuperAdmin()) {
           $sidebar .= multitenancyMenu();
       }
 

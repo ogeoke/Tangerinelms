@@ -891,7 +891,7 @@ body.theme-primary.light-skin.fixed .wrapper {
 }
 
 .theme-primary.light-skin .main-sidebar .multinav {
-  width: calc(var(--onegov-sidebar-width) - 40px) !important;
+  width: calc(var(--onegov-sidebar-width) - 10px) !important;
   position: relative !important;
 }
 

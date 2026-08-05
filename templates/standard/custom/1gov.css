@@ -670,7 +670,7 @@ body.theme-primary.light-skin.fixed .wrapper {
 .theme-primary.light-skin .main-header .push-btn:focus span,
 .theme-primary.light-skin .main-header .push-btn:focus span.icon-Align-left,
 .theme-primary.light-skin .main-header .push-btn:focus span.icon-Align-left span {
-  color: var(--color-primary) !important;
+  color: var(--color-white) !important;
 }
 
 .theme-primary.light-skin .main-header .bg-theme {

@@ -995,7 +995,7 @@ input:checked + .slider::before {
 .theme-primary .icon-User:hover,
 .theme-primary .icon-Expand-arrows:hover,
 .theme-primary .icon-Home:hover {
-  color: var(--color-primary) !important;
+  /* color: var(--color-primary) !important; */
 }
 
 

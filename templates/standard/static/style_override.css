@@ -3300,5 +3300,6 @@ body.fixed .content-wrapper {
   overflow: visible !important;
 }
 
-
-
+body .swal2-actions .forma-button {
+  margin: 0.3125em !important;
+}

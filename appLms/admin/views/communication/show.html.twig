@@ -13,22 +13,22 @@
 <table class="table table-bordered display" style="width:100%" id="communicationlist"></table>
 <br>
 
-{% include 'partials/modal_confirm.html.twig' %}
-
-
 <script>
 
     let permissions = {{ permissions | json_encode(constant('JSON_HEX_APOS')) | raw }};
  
     let t = null;
     var delFunc = function(id, element) {
-
-            var selector = "#confirmModal";
-            var message = "{{ Lang_translate('_AREYOUSURE', 'standard') }}";
-
             let $element = $(element);
             let url = $element.attr('href');
-            var deleteFunction = function() {
+
+            confirmAction({
+                type: 'warning',
+                title: '{{ Lang_translate('_AREYOUSURE', 'standard') }}',
+                confirmText: '{{ Lang_translate('_YES', 'standard') }}',
+                cancelText: '{{ Lang_translate('_NO', 'standard') }}',
+                confirmColor: '#dc3545',
+                onConfirm: function() {
                     $.ajax({
                         type: 'POST',
                         url: url,
@@ -38,31 +38,13 @@
                             if(result.success == true) {
                                 t._datatable.row($element.parents('tr')).remove().draw();
                             } else {
-                               alert("{{ Lang_translate('_ERROR', 'communication') }}");
+                                alert("{{ Lang_translate('_ERROR', 'communication') }}");
                             }
                         }
                     });
-            };
-        
-            confirmDialog(selector , message, deleteFunction);
+                }
+            });
         };
-
-          var confirmDialog = function (modalSelector, message, onConfirm) {
-            var fClose = function() {
-                modal.modal("hide");
-            };
-            var modal = $(modalSelector);
-            modal.modal("show");
-            modal.find("*[data-val=body]").empty().append(message);
-            if(onConfirm !== null) {
-                modal.find("*[data-val=yes]").show();
-                modal.find("*[data-val=yes]").unbind().one('click', onConfirm).one('click', fClose);
-            } else {
-                modal.find("*[data-val=yes]").hide();
-            }
-            
-            modal.find("*[data-val=no]").unbind().one("click", fClose);
-        }
     $(function () {
       
         var body = {{ communicationList | json_encode(constant('JSON_HEX_APOS')) | raw }};

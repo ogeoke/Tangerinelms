@@ -29,6 +29,53 @@ function showAlertBox(text, parentdiv = "") {
     }
 }
 
+function confirmAction(options = {}) {
+    var isConfirmation = options.showCancelButton !== undefined ? options.showCancelButton : (typeof options.onConfirm === 'function');
+
+    var defaultTitle = 'Are you sure?';
+    var defaultText = '';
+    if (isConfirmation) {
+        defaultText = 'This action cannot be reversed.';
+    } else {
+        var iconType = options.type || options.icon || 'warning';
+        if (iconType === 'error') {
+            defaultTitle = 'Error';
+        } else if (iconType === 'success') {
+            defaultTitle = 'Success';
+        } else if (iconType === 'info') {
+            defaultTitle = 'Information';
+        } else {
+            defaultTitle = 'Notice';
+        }
+    }
+
+    var swalOptions = {
+        icon: options.type || options.icon || 'warning',
+        title: options.title || defaultTitle,
+        text: options.message || options.text || defaultText,
+        showCancelButton: isConfirmation,
+        confirmButtonText: options.confirmText || options.confirmButtonText || (isConfirmation ? 'Yes, continue' : 'OK'),
+        cancelButtonText: options.cancelText || options.cancelButtonText || 'Cancel',
+        buttonsStyling: false,
+        customClass: {
+            confirmButton: 'forma-button',
+            cancelButton: 'forma-button forma-button-v1'
+        },
+        reverseButtons: options.reverseButtons !== undefined ? options.reverseButtons : false
+    };
+
+    if (options.swalOverrides) {
+        Object.assign(swalOptions, options.swalOverrides);
+    }
+
+    return Swal.fire(swalOptions).then((result) => {
+        if (result.isConfirmed && typeof options.onConfirm === 'function') {
+            options.onConfirm();
+        }
+        return result;
+    });
+}
+
 function showUserPanelCareerStats() {
     const userPanelCareerStats = document.getElementById(
         "user-panel__career-statlist"

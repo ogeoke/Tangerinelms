@@ -97,7 +97,7 @@ if ($maintenance === "on") {
 if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
     require_once _base_ . '/lib/OneGov/OneGovAuthService.php';
 
-    if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov()) {
+    if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov() || is1GovSource()) {
         $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
 
         if (!$currentUser->isLoggedIn()) {

@@ -17,7 +17,7 @@ class TigaEventListeners {
 
     public static function incompleteProfile($event) {
         // Skip incomplete profile notification for 1Gov instances
-        if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov()) {
+        if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov() || is1GovSource()) {
             return;
         }
         

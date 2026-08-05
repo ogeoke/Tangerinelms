@@ -845,7 +845,7 @@ class HomepageAdmController extends AdmController
         $returnUrl = null;
         if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
             require_once _base_ . '/lib/OneGov/OneGovAuthService.php';
-            if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov()) {
+            if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov() || is1GovSource()) {
                 $oneGovAuth = \FormaLms\lib\OneGov\OneGovAuthService::getInstance();
                 $returnUrl = $oneGovAuth->callLogoutApi();
                 $oneGovAuth->clearTokenFromSession();
@@ -1471,7 +1471,7 @@ class HomepageAdmController extends AdmController
         if ($remaining === 0) {
             if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
                 require_once _base_ . '/lib/OneGov/OneGovAuthService.php';
-                if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov()) {
+                if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov() || is1GovSource()) {
                     $oneGovAuth = \FormaLms\lib\OneGov\OneGovAuthService::getInstance();
                     $oneGovAuth->callLogoutApi();
                     $oneGovAuth->clearTokenFromSession();

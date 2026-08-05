@@ -945,3 +945,15 @@ function fetchNewsById(newsId) {
         $(document).ready(setupTreeviewObserver);
     }
 })();
+
+// Resolve conflicts with legacy helpdesk addon by unbinding its event listeners
+window.unbindLegacyHelpdesk = function () {
+    if ($('#modal_helpdesk').length) {
+        $('#modal_helpdesk').off('hide.bs.modal');
+        $('#disclaimer').off('change');
+        $('#send_request').off('click');
+        $('#contact').off('submit');
+    }
+};
+
+

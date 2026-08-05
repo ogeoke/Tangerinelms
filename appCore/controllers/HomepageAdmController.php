@@ -1287,7 +1287,7 @@ class HomepageAdmController extends AdmController
 
     public function create_instance()
     {
-        if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() || !isCloudInstance()) {
+        if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() || !isCloudInstance() || is1Gov()) {
             self::redirect();
         }
         $dataView = [];
@@ -1297,8 +1297,8 @@ class HomepageAdmController extends AdmController
 
     public function store_instance()
     {
-        if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() || !isCloudInstance()) {
-            http_response_code(405);
+        if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() || !isCloudInstance() || is1Gov()) {
+            http_response_code(403);
             echo json_encode(['success' => false, 'message' => 'Invalid request']);
             exit;
         }

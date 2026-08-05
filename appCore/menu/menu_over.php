@@ -263,9 +263,9 @@ function getAdminSidebar()
 
   $sidebar .= $menu_html;
 
-      if (isCloudInstance() && !is1Gov() && !isSuperAdmin()) {
-          $sidebar .= multitenancyMenu();
-      }
+    if (isCloudInstance() && (!is1Gov() || isSuperAdmin())) {
+        $sidebar .= multitenancyMenu();
+    }
 
     $sidebar .= '
           </ul>
@@ -399,9 +399,11 @@ function getAdminProfile()
 			    </a>
 			</li>';
 
+  $carreticon = is1Gov() ? '<i class="fa fa-caret-down dropdown-arrow"></i>' : '';
   return <<<HTML
           $lmsHomeUrl<li class="dropdown user user-menu">
           <a href="#" class="waves-effect waves-light bg-theme dropdown-toggle" data-bs-toggle="dropdown" title="{$headerTitle}" data-initial="{$firstLetter}">
+                {$carreticon}
                 <i class="icon-User"><span class="path1"></span><span class="path2"></span></i>
           </a>
           <ul class="dropdown-menu animated flipInX">

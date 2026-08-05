@@ -1359,7 +1359,7 @@ class SettingAdm extends Model
         return $res ? true : false;
     }
 
-    // Fetch banners
+   // Fetch banners
     public function getBanners($status = null)
     {
         $banners = [];

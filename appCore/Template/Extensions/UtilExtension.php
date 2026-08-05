@@ -53,6 +53,16 @@ class UtilExtension extends \Twig\Extension\AbstractExtension
             new TwigFunction('Util_isMultiTier', function () {
                 return isMultiTier();
             }),
+            new TwigFunction('Util_is1Gov', function () {
+                return is1Gov();
+            }),
+            new TwigFunction('Util_get1GovToggles', function () {
+                if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
+                    require_once _base_ . '/lib/OneGov/OneGovAuthService.php';
+                    return \FormaLms\lib\OneGov\OneGovAuthService::getToggleDetails();
+                }
+                return null;
+            }),
         ];
     }
 }

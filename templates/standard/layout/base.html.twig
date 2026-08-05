@@ -127,6 +127,49 @@
           document.querySelectorAll('[data-dismiss]').forEach(el => {
             el.setAttribute('data-bs-dismiss', el.getAttribute('data-dismiss'));
           });
+
+          // Check if this is the 1Gov instance (1gov.css is loaded)
+          const is1Gov = !!document.querySelector('link[href*="1gov.css"]');
+          if (is1Gov) {
+            // Collapse sidebar on mobile/tablet viewports on load
+            if (window.innerWidth < 992) {
+              document.body.classList.add('sidebar-collapse');
+            }
+
+            // Close sidebar when clicking outside or on close button on mobile/tablet
+            document.addEventListener('click', function (e) {
+              if (window.innerWidth < 992) {
+                const body = document.body;
+                const closeBtn = e.target.closest('.sidebar-close-btn');
+
+                if (closeBtn) {
+                  body.classList.remove('sidebar-open');
+                  body.classList.add('sidebar-collapse');
+                  return;
+                }
+
+                const isMobile = window.innerWidth < 768;
+                const isSidebarOpen = isMobile
+                  ? body.classList.contains('sidebar-open')
+                  : (!body.classList.contains('sidebar-collapse') || body.classList.contains('sidebar-open'));
+
+                if (isSidebarOpen) {
+                  const sidebar = document.querySelector('.main-sidebar');
+                  const toggles = document.querySelectorAll('[data-toggle="push-menu"]');
+
+                  let clickedToggle = false;
+                  toggles.forEach(t => {
+                    if (t.contains(e.target) || t === e.target) clickedToggle = true;
+                  });
+
+                  if (sidebar && !sidebar.contains(e.target) && !clickedToggle) {
+                    body.classList.remove('sidebar-open');
+                    body.classList.add('sidebar-collapse');
+                  }
+                }
+              }
+            });
+          }
         });
 
         $(document).ready(function() {

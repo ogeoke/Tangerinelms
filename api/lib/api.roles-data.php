@@ -46,7 +46,6 @@ class Roles_data_API extends API
     private function getRoles(): array
     {
         return [
-            'Super Administrator',
             'Administrator',
             'User'
         ];

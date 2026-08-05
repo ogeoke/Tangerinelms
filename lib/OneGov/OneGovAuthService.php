@@ -1,0 +1,1257 @@
+<?php
+
+/*
+ * 1Gov SSO Integration for Forma LMS
+ *
+ * Handles SSO authentication between the 1Gov parent application
+ * and this Forma LMS instance. Users authenticated in 1Gov are
+ * seamlessly logged into the LMS without re-entering credentials.
+ */
+
+namespace FormaLms\lib\OneGov;
+
+defined('IN_FORMA') or exit('Direct access is forbidden.');
+
+/**
+ * 1Gov SSO Authentication Service
+ *
+ * Detects 1Gov instances, validates tokens via the 1Gov API,
+ * finds or creates Forma LMS users, and establishes sessions.
+ */
+class OneGovAuthService
+{
+    /**
+     * @var self|null Singleton instance
+     */
+    private static ?self $instance = null;
+
+    /**
+     * @var \FormaACLManager|null
+     */
+    private $aclManager;
+
+    /**
+     * Cached API response from validateToken()
+     * @var array|null
+     */
+    private $validatedUserData;
+
+    /**
+     * Permission string to internal level mapping
+     */
+    private const PERMISSION_MAP = [
+        'Super Administrator' => 'godadmin',
+        'Administrator'      => 'admin',
+        'User'                => 'user',
+    ];
+
+    /**
+     * Default language for imported users
+     */
+    private const DEFAULT_LANGUAGE = 'eng';
+
+    /**
+     * Session key used to persist the 1Gov token after successful login
+     */
+    private const SESSION_KEY_ONEGOV_TOKEN = 'onegov_token';
+
+    /**
+     * Session key indicating the user logged in via 1Gov SSO
+     */
+    private const SESSION_KEY_ONEGOV_LOGIN = 'onegov_login';
+
+    /**
+     * Session key storing the 1Gov tenant ID (e.g. "govlmssandbox")
+     */
+    private const SESSION_KEY_ONEGOV_TENANT_ID = 'onegov_tenant_id';
+
+    /**
+     * Get singleton instance
+     */
+    public static function getInstance(): self
+    {
+        if (self::$instance === null) {
+            self::$instance = new self();
+        }
+
+        return self::$instance;
+    }
+
+    private function __construct()
+    {
+    }
+
+    // =========================================================================
+    // Detection
+    // =========================================================================
+
+    /**
+     * Determine whether this installation is a 1Gov instance.
+     *
+     * Checks CLIENT_NAME and APP_INSTANCE environment variables.
+     */
+    public static function is1Gov(): bool
+    {
+        $clientName = strtolower(getClientName() ?: '');
+        $instance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
+
+        return $clientName === '1gov' || $instance === '1gov';
+    }
+
+    /**
+     * Get the redirect URL back to the 1Gov admin portal.
+     *
+     * Returns the adminUI.url from the toggle details stored in the session
+     * (populated from the 1Gov validate user API response).
+     *
+     * @return string The admin UI URL, or empty string if not available
+     */
+    public static function getRedirectUrl(): string
+    {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $toggles = $session->get('onegov_toggle_details');
+
+        if (is_array($toggles) && !empty($toggles['adminUI']['url'])) {
+            return rtrim($toggles['adminUI']['url'], '/');
+        }
+
+        return rtrim(\EnvUtil::getEnv('ONEGOV_BASE_URL') ?: '', '/');
+    }
+
+    /**
+     * Check whether the current user logged in via 1Gov SSO.
+     *
+     * @return bool True if the session was established through 1Gov authentication
+     */
+    public static function is1GovLogin(): bool
+    {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+
+        return (bool) $session->get(self::SESSION_KEY_ONEGOV_LOGIN, false);
+    }
+
+    /**
+     * Build the tenant-specific site URL for a 1Gov SSO login.
+     *
+     * Format: https://{tenantId}.{baseDomain}/{app}
+     * e.g.   https://govlmssandbox.convergenceondemand.com/lms
+     *
+     * @param string $app The app identifier (e.g. "lms", "adm")
+     * @return string|null The tenant URL, or null if not a 1Gov login
+     */
+    public static function getOneGovSiteUrl(string $app = 'lms'): ?string
+    {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $tenantId = $session->get(self::SESSION_KEY_ONEGOV_TENANT_ID, '');
+
+        if (empty($tenantId)) {
+            return null;
+        }
+
+        $baseUrl = rtrim(\EnvUtil::getEnv('ONEGOV_BASE_URL') ?: '', '/');
+        if (empty($baseUrl)) {
+            return null;
+        }
+
+        // Extract scheme and host from ONEGOV_BASE_URL
+        $parsed = parse_url($baseUrl);
+        if (!$parsed || empty($parsed['scheme']) || empty($parsed['host'])) {
+            return null;
+        }
+
+        $scheme = $parsed['scheme'];
+        $host = $parsed['host'];
+
+        return $scheme . '://' . $tenantId . '.' . $host . '/' . ltrim($app, '/');
+    }
+
+    /**
+     * Render a 1Gov SSO error page with the custom branded layout and redirect option.
+     *
+     * @param string $message The error message to display
+     */
+    public static function renderErrorAndRedirect(string $message): void
+    {
+        $redirectUrl = self::getRedirectUrl();
+        $escapedMessage = htmlspecialchars($message, ENT_QUOTES, 'UTF-8');
+        $escapedRedirect = htmlspecialchars($redirectUrl, ENT_QUOTES, 'UTF-8');
+        $basePath = \FormaLms\lib\Get::rel_path('base');
+    ?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentication Error - 1Gov LMS</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap">
+    <link rel="stylesheet" href="<?= $basePath ?>/templates/standard/static/main.min.css">
+    <link rel="stylesheet" href="<?= $basePath ?>/templates/standard/static/style_override.css">
+    <link rel="stylesheet" href="<?= $basePath ?>/templates/standard/custom/1gov.css">
+
+</head>
+<body>
+    <div class="onegov-error-container">
+        <div class="onegov-error-card">
+            <div class="onegov-error-icon-box">
+                <i class="fa fa-exclamation-circle"></i>
+            </div>
+            <h3 class="onegov-error-title">Authentication Error</h3>
+            <p class="onegov-error-text">Direct access to the LMS via URL is not permitted. Please sign in through the official 1Gov portal to access your courses.</p>
+
+            <div class="onegov-error-details">
+                <div class="onegov-error-details-label">Error Details</div>
+                <p class="onegov-error-details-msg"><?= $escapedMessage ?></p>
+            </div>
+
+            <a href="<?= $escapedRedirect ?: '#' ?>" class="onegov-error-btn">
+                Go to 1Gov Portal
+                <i class="fa fa-arrow-right" style="margin-left: 8px;"></i>
+            </a>
+        </div>
+    </div>
+</body>
+</html>
+        <?php
+        exit;
+    }
+
+    // =========================================================================
+    // Token Handling
+    // =========================================================================
+
+    /**
+     * Check whether a 1Gov token cookie is present.
+     */
+    public static function hasToken(): bool
+    {
+        return !empty($_COOKIE['token']);
+    }
+
+    /**
+     * Extract the token from the cookie, falling back to the session.
+     *
+     * Priority: cookie > session (cookie is set on initial redirect from 1Gov).
+     *
+     * @return string|null The raw token value, or null if absent
+     */
+    public static function getToken(): ?string
+    {
+        if (self::hasToken()) {
+            return trim((string) $_COOKIE['token']);
+        }
+
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        if ($session->has(self::SESSION_KEY_ONEGOV_TOKEN)) {
+            return $session->get(self::SESSION_KEY_ONEGOV_TOKEN);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Determine whether automatic SSO authentication should be attempted.
+     *
+     * Returns true only when:
+     * - This is a 1Gov instance
+     * - The user is not already authenticated
+     * - A token cookie is present
+     */
+    public static function shouldAuthenticate(): bool
+    {
+        if (!self::is1Gov()) {
+            return false;
+        }
+
+        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        if ($currentUser->isLoggedIn()) {
+            return false;
+        }
+
+        if (!self::hasToken()) {
+            return false;
+        }
+
+        // Do not trigger SSO for AJAX/background polling routes
+        $requestUri = $_SERVER['REQUEST_URI'] ?? '';
+        if (strpos($requestUri, 'check_inactivity') !== false) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Call the 1Gov SSO logout endpoint to invalidate the token server-side.
+     *
+     * @return string|null The returnUrl to redirect to on success, null on failure
+     */
+    public function callLogoutApi(): ?string
+    {
+        $token = self::getToken();
+        if ($token === null) {
+            self::logSsoError('Logout API: no token available');
+
+            return null;
+        }
+
+        $apiUrl = rtrim(\EnvUtil::getEnv('ONEGOV_API_URL') ?: '', '/');
+        $logoutPath = \EnvUtil::getEnv('ONEGOV_LOGOUT_URL') ?: '/sso/auth/logout';
+        if (empty($apiUrl)) {
+            self::logSsoError('Logout API: ONEGOV_API_URL not configured');
+
+            return null;
+        }
+
+        $logoutUrl = $apiUrl . '/' . ltrim($logoutPath, '/');
+
+        $ch = curl_init();
+        curl_setopt_array($ch, [
+            CURLOPT_URL => $logoutUrl,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 15,
+            CURLOPT_CONNECTTIMEOUT => 10,
+            CURLOPT_HTTPHEADER => [
+                'Authorization: Bearer ' . $token,
+                'Accept: application/json',
+            ],
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
+            CURLOPT_FOLLOWLOCATION => false,
+        ]);
+
+        $response = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlError = curl_error($ch);
+        $curlErrno = curl_errno($ch);
+        curl_close($ch);
+
+        if ($curlError) {
+            self::logSsoError('Logout API: cURL error', [
+                'curl_errno' => $curlErrno,
+                'curl_error' => $curlError,
+            ]);
+
+            return null;
+        }
+
+        if ($httpCode < 200 || $httpCode >= 300) {
+            self::logSsoError('Logout API: non-success HTTP status', [
+                'http_status' => $httpCode,
+            ]);
+
+            return null;
+        }
+
+        $decoded = json_decode($response, true);
+        if (!is_array($decoded) || ($decoded['status'] ?? '') !== 'SUCCESS') {
+            self::logSsoError('Logout API: non-SUCCESS response', [
+                'status' => $decoded['status'] ?? 'unknown',
+            ]);
+
+            return null;
+        }
+
+        return $decoded['returnUrl'] ?? null;
+    }
+
+    /**
+     * Clear all persisted 1Gov session data (token, login flag, tenant ID).
+     */
+    public function clearTokenFromSession(): void
+    {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $dirty = false;
+
+        foreach ([self::SESSION_KEY_ONEGOV_TOKEN, self::SESSION_KEY_ONEGOV_LOGIN, self::SESSION_KEY_ONEGOV_TENANT_ID] as $key) {
+            if ($session->has($key)) {
+                $session->remove($key);
+                $dirty = true;
+            }
+        }
+
+        if ($dirty) {
+            $session->save();
+        }
+    }
+
+    // =========================================================================
+    // Token Validation (1Gov API)
+    // =========================================================================
+
+    /**
+     * Validate the token against the 1Gov API and retrieve user data.
+     *
+     * @return array|null User data array on success, null on failure
+     */
+    public function validateToken(): ?array
+    {
+        $token = self::getToken();
+        if ($token === null) {
+            self::logSsoError('Token is null or empty');
+
+            return null;
+        }
+
+        $apiUrl = $this->getValidateUserUrl();
+        if (empty($apiUrl)) {
+            self::logSsoError('ONEGOV_API_URL or ONEGOV_VALIDATE_USER_URL environment variable is not configured');
+
+            return null;
+        }
+
+        $rawResponse = $this->callOneGovApi($apiUrl, $token);
+        if ($rawResponse === null) {
+            return null;
+        }
+
+        if (($rawResponse['status'] ?? '') !== 'SUCCESS') {
+            self::logSsoError('1Gov API returned non-SUCCESS status', [
+                'status' => $rawResponse['status'] ?? 'unknown',
+            ]);
+
+            return null;
+        }
+
+        $userData = $rawResponse['user'] ?? null;
+        if (!is_array($userData)) {
+            self::logSsoError('1Gov API response missing user object');
+
+            return null;
+        }
+
+        // Validate required fields
+        $requiredFields = ['email'];
+        foreach ($requiredFields as $field) {
+            if (empty($userData[$field])) {
+                self::logSsoError('API response missing required field: ' . $field);
+
+                return null;
+            }
+        }
+
+        // Store toggleDetails in session
+        $toggleDetails = $userData['toggleDetails'] ?? null;
+        if ($toggleDetails) {
+            $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+            $session->set('onegov_toggle_details', $toggleDetails);
+            $session->save();
+        }
+
+        $this->validatedUserData = $userData;
+
+        return $userData;
+    }
+
+    /**
+     * Get the app switcher details from the session.
+     *
+     * The toggle data is populated from the 1Gov validate user API response
+     * during SSO authentication and stored in the session.
+     *
+     * @return array|null The app switcher toggle details, or null if not available
+     */
+    public static function getToggleDetails(): ?array
+    {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        if ($session->has('onegov_toggle_details')) {
+            $toggles = $session->get('onegov_toggle_details');
+            if (is_array($toggles)) {
+                return $toggles;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Build the full validate-user URL from environment configuration.
+     *
+     * Uses ONEGOV_API_URL + ONEGOV_VALIDATE_USER_URL.
+     */
+    private function getValidateUserUrl(): string
+    {
+        $apiUrl = rtrim(\EnvUtil::getEnv('ONEGOV_API_URL') ?: '', '/');
+        $validatePath = \EnvUtil::getEnv('ONEGOV_VALIDATE_USER_URL') ?: '';
+
+        return $apiUrl . '/' . ltrim($validatePath, '/');
+    }
+
+    /**
+     * Call the 1Gov API to validate the token and retrieve user details.
+     *
+     * @param string $apiUrl  The API endpoint URL
+     * @param string $token   The bearer token (never logged)
+     * @return array|null     Decoded JSON response on success, null on failure
+     */
+    private function callOneGovApi(string $apiUrl, string $token): ?array
+    {
+        $connectTimeout = 10;
+        $requestTimeout = 30;
+
+        $ch = curl_init();
+
+        curl_setopt_array($ch, [
+            CURLOPT_URL => $apiUrl,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => $requestTimeout,
+            CURLOPT_CONNECTTIMEOUT => $connectTimeout,
+            CURLOPT_HTTPHEADER => [
+                'Authorization: Bearer ' . $token,
+                'Accept: application/json',
+            ],
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
+            CURLOPT_FOLLOWLOCATION => false,
+        ]);
+
+        $response = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlError = curl_error($ch);
+        $curlErrno = curl_errno($ch);
+        curl_close($ch);
+
+        if ($curlError) {
+            self::logSsoError('cURL error calling 1Gov API', [
+                'curl_errno' => $curlErrno,
+                'curl_error' => $curlError,
+            ]);
+
+            return null;
+        }
+
+        if ($httpCode < 200 || $httpCode >= 300) {
+            self::logSsoError('1Gov API returned non-success HTTP status', [
+                'http_status' => $httpCode,
+            ]);
+
+            return null;
+        }
+
+        $decoded = json_decode($response, true);
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            self::logSsoError('1Gov API response is not valid JSON', [
+                'json_error' => json_last_error_msg(),
+            ]);
+
+            return null;
+        }
+
+        if (!is_array($decoded)) {
+            self::logSsoError('1Gov API response is not an array');
+
+            return null;
+        }
+
+        return $decoded;
+    }
+
+    // =========================================================================
+    // User Management
+    // =========================================================================
+
+    /**
+     * Find an existing Forma LMS user matching the 1Gov user data.
+     *
+     * Lookup order:
+     * 1. by onegov_id (token — stable external identifier from 1Gov)
+     * 2. by email restricted to tenant (fallback for existing/migrated users)
+     *
+     * If matched by email, associates the onegov_id with the existing account.
+     *
+     * @param array $userData Validated user data from 1Gov API (the `user` object)
+     * @return array|null     User info array (numeric keys) or null if not found
+     */
+    public function findUser(array $userData): ?array
+    {
+        $aclManager = $this->getAclManager();
+        $onegovId = $userData['token'] ?? '';
+        $email = $userData['email'] ?? '';
+        $tenantId = $userData['tenantId'] ?? '';
+
+        // 1. Lookup by onegov_id (token from 1Gov API)
+        if (!empty($onegovId) && sql_column_exists('core_user', 'onegov_id')) {
+            $userInfo = $aclManager->getUserInfoByField('onegov_id', $onegovId);
+            if ($userInfo !== false) {
+                return $userInfo;
+            }
+        }
+
+        // 2. Fallback: lookup by email restricted to tenant
+        if (!empty($email)) {
+            $orgId = !empty($tenantId) ? $this->getOrgIdByTenantId($tenantId) : null;
+            $userInfo = $aclManager->getUserByEmail(strtolower(trim($email)), $orgId);
+            if ($userInfo !== false) {
+                // Associate onegov_id with this existing account
+                $this->associateOneGovId($userInfo[ACL_INFO_IDST], $onegovId);
+
+                return $userInfo;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Associate a 1Gov external ID with an existing Forma LMS user.
+     *
+     * @param int    $idst     The user's idst
+     * @param string $onegovId The 1Gov external user ID (token from 1Gov API)
+     */
+    private function associateOneGovId(int $idst, string $onegovId): void
+    {
+        if (empty($onegovId) || !sql_column_exists('core_user', 'onegov_id')) {
+            return;
+        }
+
+        $escapedId = sql_escape_string($onegovId);
+        sql_query("UPDATE core_user SET onegov_id = '{$escapedId}' WHERE idst = " . (int) $idst);
+    }
+
+    /**
+     * Set the tenant_id (orgId) for a user in core_user.
+     *
+     * @param int $idst  The user's idst
+     * @param int $orgId The orgId from core_domain_configs
+     */
+    private function setTenantId(int $idst, int $orgId): void
+    {
+        if (!sql_column_exists('core_user', 'tenant_id')) {
+            return;
+        }
+
+        sql_query("UPDATE core_user SET tenant_id = " . (int) $orgId . " WHERE idst = " . (int) $idst);
+    }
+
+    /**
+     * Create/import a new user from 1Gov API data.
+     *
+     * Follows the pattern established by registerLdapUser() in lib.aclmanager.php.
+     *
+     * @param array $userData Validated user data from 1Gov API (the `user` object)
+     * @return int|false      The new user's idst on success, false on failure
+     */
+    public function importUser(array $userData)
+    {
+        $aclManager = $this->getAclManager();
+
+        $onegovId = $userData['token'] ?? '';
+        $email = strtolower(trim($userData['email'] ?? ''));
+        $firstName = $userData['firstname'] ?? '';
+        $lastName = $userData['lastname'] ?? '';
+        $tenantId = $userData['tenantId'] ?? '';
+        $username = $this->generateUsername($email, $firstName, $lastName, $tenantId);
+
+        // Determine the internal permission level from the 1Gov permissions string
+        $level = $this->mapPermissionLevel($userData['permissions'] ?? '');
+
+        // Generate an unusable random password (SSO-only accounts)
+        $password = '1Gov';
+        $alreadyEncrypted = true;
+
+        // Ensure username is unique
+        $username = $this->ensureUniqueUsername($username);
+
+        $idst = $aclManager->registerUser(
+            $username,
+            $firstName,
+            $lastName,
+            $password,
+            $email,
+            '',   // avatar
+            '',   // signature
+            $alreadyEncrypted,
+            false, // idst
+            '',    // pwd_expire_at
+            '',    // force_change
+            false, // facebook_id
+            false, // twitter_id
+            false, // linkedin_id
+            false, // google_id
+            null,  // tenant_id
+            1      // email_verified
+        );
+
+        if (!$idst) {
+            self::logSsoError('Failed to register user via registerUser()', [
+                'username' => $username,
+                'email' => $email,
+            ]);
+
+            return false;
+        }
+
+        // Store onegov_id (token from 1Gov API)
+        $this->associateOneGovId($idst, $onegovId);
+
+        // Set tenant_id to the orgId from core_domain_configs
+        if (!empty($tenantId)) {
+            $orgId = $this->getOrgIdByTenantId($tenantId);
+            if ($orgId !== false) {
+                $this->setTenantId($idst, $orgId);
+            }
+        }
+
+        // Set lastenter (following registerLdapUser pattern)
+        $aclManager->updateUser(
+            $idst,
+            false, false, false, false, false, false, false,
+            date('Y-m-d H:i:s')
+        );
+
+        // Subscribe to groups based on permission level and tenant org chart
+        $this->addToGroups($idst, $level, $userData);
+
+        // Accept privacy policy if configured
+        $this->acceptPrivacyPolicy($idst);
+
+        return $idst;
+    }
+
+    /**
+     * Map the 1Gov permission string to an internal permission level.
+     *
+     * @param string $permission The permission string from the 1Gov API
+     * @return string            One of: 'godadmin', 'admin', 'user'
+     */
+    private function mapPermissionLevel(string $permission): string
+    {
+        return self::PERMISSION_MAP[$permission] ?? 'user';
+    }
+
+    /**
+     * Generate a username from email or name components.
+     *
+     * Priority:
+     * 1. Email local part (before @) - most stable and user-friendly
+     * 2. Firstname + Lastname combination
+     * 3. Optionally prepend orgCode for multi-tenant uniqueness
+     *
+     * @param string $email    The user's email from 1Gov API
+     * @param string $firstName The user's first name
+     * @param string $lastName The user's last name
+     * @param string $tenantId The 1Gov tenant ID (e.g. "govlmssandbox")
+     * @return string The generated username
+     */
+    private function generateUsername(string $email, string $firstName = '', string $lastName = '', string $tenantId = ''): string
+    {
+        // Extract email local part (part before @) as base username
+        $base = '';
+        if (!empty($email) && strpos($email, '@') !== false) {
+            $base = explode('@', $email)[0];
+        }
+
+        // Fallback to firstname.lastname if email is not available
+        if (empty($base)) {
+            if (!empty($firstName)) {
+                $base = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $firstName));
+                if (!empty($lastName)) {
+                   $base .= '.' . strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $lastName));
+               }
+           }
+       }
+
+        // Sanitize: keep only alphanumeric and dot/hyphen
+        $base = preg_replace('/[^a-zA-Z0-9._-]/', '', strtolower($base));
+
+        // Add orgCode prefix if tenant ID is provided
+        if (!empty($tenantId)) {
+            $orgCode = $this->getOrgCodeByTenantId($tenantId);
+            if ($orgCode) {
+                return $orgCode . '/' . $base;
+            }
+        }
+
+        return $base;
+    }
+
+    /**
+     * Ensure the username is unique by appending a numeric suffix if needed.
+     */
+    private function ensureUniqueUsername(string $username): string
+    {
+        $aclManager = $this->getAclManager();
+        $original = $username;
+        $counter = 1;
+
+        while ($aclManager->getUser(false, '/' . $username)) {
+            $username = $original . '_' . $counter;
+            $counter++;
+        }
+
+        return $username;
+    }
+
+    /**
+     * Add user to groups based on their permission level and tenant org chart.
+     *
+     * Permission mapping:
+     *  - "Super Administrator" = godadmin
+     *  - "Administrator"       = admin
+     *  - "User"                 = user
+     *
+     * Tenant org chart:
+     *  - Looks up the tenant by tenantId (1Gov) via core_domain_configs.domain
+     *  - Adds user to /oc_{orgId} and /ocd_{orgId}
+     *  - Applies enrollment rules for the new user
+     *
+     * @param int    $idst     The user's idst
+     * @param string $level    The internal permission level (godadmin, admin, user)
+     * @param array  $userData The full 1Gov user data (for tenant lookup)
+     */
+    private function addToGroups(int $idst, string $level, array $userData): void
+    {
+        $aclManager = $this->getAclManager();
+
+        // Determine the level group path
+        switch ($level) {
+            case 'godadmin':
+                $levelPath = ADMIN_GROUP_GODADMIN;
+                break;
+            case 'admin':
+                $levelPath = ADMIN_GROUP_ADMIN;
+                break;
+            default:
+                $levelPath = ADMIN_GROUP_USER;
+                break;
+        }
+
+        // Subscribe to level group
+        $group = $aclManager->getGroupST($levelPath);
+        $aclManager->addToGroup($group, $idst);
+
+        // Subscribe to root orgchart group
+        $group = $aclManager->getGroupST('/oc_0');
+        $aclManager->addToGroup($group, $idst);
+
+        // Subscribe to root orgchart detail group
+        $group = $aclManager->getGroupST('/ocd_0');
+        $aclManager->addToGroup($group, $idst);
+
+        // Resolve tenant and add to the correct org chart node
+        $tenantId = $userData['tenantId'] ?? '';
+        $entities = [];
+
+        if (!empty($tenantId)) {
+            $idOrg = $this->getOrgIdByTenantId($tenantId);
+
+            if ($idOrg !== false) {
+                $oc = $aclManager->getGroupST('/oc_' . $idOrg);
+                $ocd = $aclManager->getGroupST('/ocd_' . $idOrg);
+                $aclManager->addToGroup($oc, $idst);
+                $aclManager->addToGroup($ocd, $idst);
+                $entities[$oc] = $oc;
+                $entities[$ocd] = $ocd;
+            } else {
+                self::logSsoError('1Gov tenantId not found in LMS domain configs', [
+                    'tenantId' => $tenantId,
+                ]);
+            }
+        }
+
+        // Apply enrollment rules
+        $enrollrules = new \EnrollrulesAlms();
+        $enrollrules->newRules(
+            '_NEW_USER',
+            [$idst],
+            self::DEFAULT_LANGUAGE,
+            0, // idOrg
+            !empty($entities) ? $entities : false
+        );
+    }
+
+    /**
+     * Resolve a 1Gov tenantId string to the internal LMS orgId.
+     *
+     * The 1Gov tenantId (e.g. "govlmssandbox") maps to the domain column
+     * in core_domain_configs, which stores the subdomain/tenant identifier.
+     *
+     * @param string $tenantId The 1Gov tenant ID string
+     * @return int|false       The orgId integer on success, false if not found
+     */
+    private function getOrgIdByTenantId(string $tenantId)
+    {
+        $tenantId = sql_escape_string(trim($tenantId));
+
+        $res = sql_query(
+            "SELECT orgId FROM core_domain_configs WHERE domain = '{$tenantId}' LIMIT 1"
+        );
+
+        if ($res && sql_num_rows($res) > 0) {
+            $row = sql_fetch_assoc($res);
+            return (int) $row['orgId'];
+        }
+
+        return false;
+    }
+
+    /**
+     * Resolve a 1Gov tenantId string to the orgCode from core_domain_configs.
+     *
+     * @param string $tenantId The 1Gov tenant ID string
+     * @return string|false    The orgCode string on success, false if not found
+     */
+    private function getOrgCodeByTenantId(string $tenantId)
+    {
+        $tenantId = sql_escape_string(trim($tenantId));
+
+        $res = sql_query(
+            "SELECT orgCode FROM core_domain_configs WHERE domain = '{$tenantId}' LIMIT 1"
+        );
+
+        if ($res && sql_num_rows($res) > 0) {
+            $row = sql_fetch_assoc($res);
+            return $row['orgCode'] ?: false;
+        }
+
+        return false;
+    }
+
+    /**
+     * Accept privacy policy for newly created users.
+     */
+    private function acceptPrivacyPolicy(int $idst): void
+    {
+        try {
+            $precompileLms = new \PrecompileLms();
+            $policyId = $precompileLms->getPrivacyPolicyId();
+            if ($policyId) {
+                $precompileLms->setAcceptingPolicy($idst, $policyId, true);
+            }
+        } catch (\Throwable $e) {
+            // Privacy policy acceptance is non-critical
+        }
+    }
+
+    // =========================================================================
+    // Session / Login
+    // =========================================================================
+
+    /**
+     * Establish a Forma LMS session for the authenticated user.
+     *
+     * This replicates the exact session establishment pattern used by
+     * HomepageAdmController::sso() in appCore/controllers/HomepageAdmController.php:1045-1061.
+     *
+     * Steps:
+     * 1. Create FormaUser instance from the username
+     * 2. Set language preference
+     * 3. Call AuthenticationManager::saveUser() to establish the session
+     *
+     * @param array $userInfo User info array (numeric keys, as returned by getUser/getUserByEmail)
+     * @return int            Result code from AuthenticationManager::saveUser()
+     */
+    public function loginUser(array $userInfo): int
+    {
+        $username = $userInfo[ACL_INFO_USERID];
+
+        $user = new \FormaLms\lib\FormaUser($username, 'public_area');
+        \Lang::set($user->getUserPreference()->getLanguage());
+
+        $authManager = new \AuthenticationManager();
+        $result = $authManager->saveUser($user);
+
+        return $result;
+    }
+
+    /**
+     * Persist the 1Gov token and tenant context into the session for reuse across requests.
+     *
+     * After a successful SSO login the cookie may not be forwarded on every
+     * subsequent call (e.g. AJAX, iframe, or cross-origin requests). Storing
+     * the token in the session ensures it is available via getToken() even
+     * when the cookie is absent.
+     *
+    * Also stores the tenant ID so site_url() can build the tenant-specific URL
+    * and sets up the TenantContext for multi-tenant functionality.
+    */
+    private function persistTokenToSession(array $userData): void
+    {
+       $token = self::getToken();
+       if ($token === null) {
+           return;
+       }
+
+       $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+       $session->set(self::SESSION_KEY_ONEGOV_TOKEN, $token);
+       $session->set(self::SESSION_KEY_ONEGOV_LOGIN, true);
+       $session->set(self::SESSION_KEY_ONEGOV_TENANT_ID, $userData['tenantId'] ?? '');
+       $session->save();
+
+       // Set tenant context for multi-tenant functionality
+       $tenantId = $userData['tenantId'] ?? '';
+
+       if (!empty($tenantId)) {
+           $orgId = $this->getOrgIdByTenantId($tenantId);
+           if ($orgId !== false) {
+               \TenantContext::setTenantData((int) $orgId);
+           }
+       }
+    }
+
+    // =========================================================================
+    // Main SSO Entry Point
+    // =========================================================================
+
+    /**
+     * Perform the complete 1Gov SSO flow.
+     *
+     * This is the main method called from the application entry points.
+     * It orchestrates: detection → token validation → user lookup/creation → session → redirect.
+     *
+     * @return bool True if authentication succeeded and user was logged in
+     */
+    public function authenticate(): bool
+    {
+        if (!self::shouldAuthenticate()) {
+            return false;
+        }
+
+        // Validate token with 1Gov API
+        $userData = $this->validateToken();
+        if ($userData === null) {
+            return false;
+        }
+
+        // Find or create the user
+        $userInfo = $this->findUser($userData);
+
+        if ($userInfo === null) {
+            // User does not exist — import
+            $idst = $this->importUser($userData);
+            if (!$idst) {
+                self::logSsoError('Failed to import 1Gov user', [
+                    'email' => $userData['email'] ?? '',
+                ]);
+
+                return false;
+            }
+
+            // Reload user info after creation
+            $aclManager = $this->getAclManager();
+            $userInfo = $aclManager->getUser($idst, false);
+            if (empty($userInfo)) {
+                self::logSsoError('Failed to load newly created user', ['idst' => $idst]);
+
+                return false;
+            }
+        } else {
+            // User exists — update permission level if it changed
+            $this->syncPermissionLevel($userInfo, $userData);
+
+            // Ensure user is in the correct tenant org chart
+            $this->syncTenantOrgGroup($userInfo, $userData);
+        }
+
+        // Check user is not suspended
+        if (($userInfo[ACL_INFO_VALID] ?? 0) == 0) {
+            self::logSsoError('1Gov SSO: user account is suspended', [
+                'idst' => $userInfo[ACL_INFO_IDST] ?? 0,
+            ]);
+
+            return false;
+        }
+
+        // Establish Forma LMS session
+        $result = $this->loginUser($userInfo);
+
+        if ($result === USER_SAVED) {
+            $this->persistTokenToSession($userData);
+            $this->logSsoSuccess($userInfo);
+
+            return true;
+        }
+
+        // Handle specific result codes that should still count as "logged in"
+        // (PWD_ELAPSED, MANDATORY_FIELDS — user is authenticated but needs to complete a step)
+        if (in_array($result, [PWD_ELAPSED, MANDATORY_FIELDS], true)) {
+            $this->persistTokenToSession($userData);
+            $this->logSsoSuccess($userInfo);
+
+            return true;
+        }
+
+        self::logSsoError('AuthenticationManager::saveUser() returned unexpected code', [
+            'result_code' => $result,
+        ]);
+
+        return false;
+    }
+
+    /**
+     * Sync the user's permission level on each login.
+     *
+     * If the permission from 1Gov differs from the current level,
+     * move the user to the correct group.
+     *
+     * @param array $userInfo The existing Forma LMS user info
+     * @param array $userData The 1Gov API user data
+     */
+    private function syncPermissionLevel(array $userInfo, array $userData): void
+    {
+        $idst = $userInfo[ACL_INFO_IDST] ?? 0;
+        if (empty($idst)) {
+            return;
+        }
+
+        $newLevel = $this->mapPermissionLevel($userData['permissions'] ?? '');
+
+        // Determine the current level from the user info
+        $currentLevel = $userInfo['level'] ?? '';
+        $currentPermissionKey = '';
+        foreach (self::PERMISSION_MAP as $apiPerm => $internalPerm) {
+            if ($currentLevel === constant($internalPerm === 'godadmin' ? 'ADMIN_GROUP_GODADMIN' : ($internalPerm === 'admin' ? 'ADMIN_GROUP_ADMIN' : 'ADMIN_GROUP_USER'))) {
+                $currentPermissionKey = $internalPerm;
+                break;
+            }
+        }
+
+        // If level hasn't changed, nothing to do
+        if ($currentPermissionKey === $newLevel) {
+            return;
+        }
+
+        // Remove from old level group, add to new
+        $aclManager = $this->getAclManager();
+
+        $oldGroupPath = $currentPermissionKey === 'godadmin' ? ADMIN_GROUP_GODADMIN
+            : ($currentPermissionKey === 'admin' ? ADMIN_GROUP_ADMIN : ADMIN_GROUP_USER);
+
+        $newGroupPath = $newLevel === 'godadmin' ? ADMIN_GROUP_GODADMIN
+            : ($newLevel === 'admin' ? ADMIN_GROUP_ADMIN : ADMIN_GROUP_USER);
+
+        $oldGroup = $aclManager->getGroupST($oldGroupPath);
+        if (!empty($oldGroup)) {
+            $aclManager->removeFromGroup($oldGroup, $idst);
+        }
+
+        $newGroup = $aclManager->getGroupST($newGroupPath);
+        if (!empty($newGroup)) {
+            $aclManager->addToGroup($newGroup, $idst);
+        }
+    }
+
+    /**
+     * Ensure the user is in the correct tenant org chart group.
+     *
+     * If the user's tenant has changed (e.g. moved to a different org),
+     * add them to the new org chart groups.
+     *
+     * @param array $userInfo The existing Forma LMS user info
+     * @param array $userData The 1Gov API user data
+     */
+    private function syncTenantOrgGroup(array $userInfo, array $userData): void
+    {
+        $idst = $userInfo[ACL_INFO_IDST] ?? 0;
+        if (empty($idst)) {
+            return;
+        }
+
+        $tenantId = $userData['tenantId'] ?? '';
+        if (empty($tenantId)) {
+            return;
+        }
+
+        $idOrg = $this->getOrgIdByTenantId($tenantId);
+        if ($idOrg === false) {
+            return;
+        }
+
+        $aclManager = $this->getAclManager();
+
+        // Check if user is already in this org's groups
+        $ocGroup = $aclManager->getGroupST('/oc_' . $idOrg);
+        $members = $aclManager->getGroupMembers($ocGroup);
+
+        if (in_array($idst, $members)) {
+            return; // Already in the correct org
+        }
+
+        // Add to the new org chart groups
+        $ocdGroup = $aclManager->getGroupST('/ocd_' . $idOrg);
+        $aclManager->addToGroup($ocGroup, $idst);
+        $aclManager->addToGroup($ocdGroup, $idst);
+    }
+
+    // =========================================================================
+    // Helpers
+    // =========================================================================
+
+    /**
+     * Get the ACL manager instance.
+     */
+    private function getAclManager(): \FormaACLManager
+    {
+        if ($this->aclManager === null) {
+            $this->aclManager = \FormaLms\lib\Forma::getAclManager();
+        }
+
+        return $this->aclManager;
+    }
+
+    /**
+     * Get the redirect URL after successful SSO authentication.
+     *
+     * @return string URL path to redirect to
+     */
+    public function getPostLoginRedirect(): string
+    {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+
+        // Check for forced password renewal
+        if ($session->has('must_renew_pwd')) {
+            return 'lms/profile/renewalpwd';
+        }
+
+        // Check for mandatory fields compilation
+        if ($session->has('request_mandatory_fields_compilation')) {
+            return 'lms/precompile/show';
+        }
+
+        // Default: LMS homepage for regular users, admin for admins
+        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        if ($currentUser->isLoggedIn() && $currentUser->isAdmin()) {
+            return _homepage_;
+        }
+
+        return _homepage_;
+    }
+
+    // =========================================================================
+    // Logging
+    // =========================================================================
+
+    /**
+     * Log a 1Gov SSO error. Never logs the raw token or Authorization header.
+     */
+    private static function logSsoError(string $message, array $extra = []): void
+    {
+        $context = array_merge([
+            'stage' => '1gov_sso',
+            'uri' => $_SERVER['REQUEST_URI'] ?? '',
+        ], $extra);
+
+        if (function_exists('logError')) {
+            logError('[1GOV SSO] ' . $message);
+        }
+
+        if (class_exists('ApplicationLogger')) {
+            \ApplicationLogger::logError('[1GOV SSO] ' . $message, $context);
+        }
+    }
+
+    /**
+     * Log a successful 1Gov SSO authentication.
+     */
+    private function logSsoSuccess(array $userInfo): void
+    {
+        $userIdst = $userInfo[ACL_INFO_IDST] ?? 0;
+        $userId = $userInfo[ACL_INFO_USERID] ?? '';
+        $email = $userInfo[ACL_INFO_EMAIL] ?? '';
+        $relativeUserId = $this->getAclManager()->relativeId($userId);
+
+        if (function_exists('logError')) {
+            logError('[1GOV SSO] Authentication successful for user: ' . $relativeUserId . ' (ID: ' . $userIdst . ')');
+        }
+    }
+}

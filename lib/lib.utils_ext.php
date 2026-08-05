@@ -336,6 +336,14 @@ if (!function_exists('checkInactivityTimeout')) {
 
         // Inactivity exceeded → logout
         if (($now - $lastInteraction) >= $idleLimit) {
+            if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
+                require_once _base_ . '/lib/OneGov/OneGovAuthService.php';
+                if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov()) {
+                    $oneGovAuth = \FormaLms\lib\OneGov\OneGovAuthService::getInstance();
+                    $oneGovAuth->callLogoutApi();
+                    $oneGovAuth->clearTokenFromSession();
+                }
+            }
             AuthenticationManager::logout();
             return true;
         }
@@ -1165,5 +1173,15 @@ if(!function_exists('validateSSOToken')){
             'success' => true,
             'payload' => $payload
         ];
+    }
+}
+
+if(!function_exists('is1Gov')){
+    function is1Gov(): bool
+    {
+        $clientName = strtolower(getClientName() ?: '');
+        $instance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
+
+        return $clientName === '1gov' || $instance === '1gov';
     }
 }

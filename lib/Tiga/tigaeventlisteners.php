@@ -16,6 +16,11 @@ class TigaEventListeners {
     }
 
     public static function incompleteProfile($event) {
+        // Skip incomplete profile notification for 1Gov instances
+        if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov()) {
+            return;
+        }
+        
         $data = $event->getArguments();
         $eventName = "tiga_incomplete_profile";
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();

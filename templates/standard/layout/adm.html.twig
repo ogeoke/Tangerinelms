@@ -74,7 +74,7 @@ hold-transition light-skin sidebar-mini theme-primary fixed
 
   <header class="main-header d-lg-flex justify-content-lg-between">
 	<div class="d-flex align-items-center logo-box justify-content-start">
-		<a href="#" class="waves-effect waves-light nav-link d-none d-md-inline-block mx-10 push-btn bg-transparent" data-toggle="push-menu" role="button">
+		<a href="#" class="waves-effect waves-light nav-link mx-10 push-btn bg-transparent" data-toggle="push-menu" role="button">
 			<span class="icon-Align-left"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>
 		</a>
 		<!-- Logo -->
@@ -91,7 +91,7 @@ hold-transition light-skin sidebar-mini theme-primary fixed
       <!-- Sidebar toggle button-->
 	  <div class="app-menu">
 		<ul class="header-megamenu nav">
-			<li class="btn-group nav-item d-md-none">
+			<li class="btn-group nav-item d-none">
 				<a href="#" class="waves-effect waves-light nav-link push-btn" data-toggle="push-menu" role="button">
 					<span class="icon-Align-left"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>
 			    </a>
@@ -102,18 +102,18 @@ hold-transition light-skin sidebar-mini theme-primary fixed
       <div class="navbar-custom-menu r-side">
         <ul class="nav navbar-nav">
 			<!-- Add the translate widget here -->
-			<li class="nav-item d-lg-inline-flex align-items-center gtel">
+			<li class="nav-item d-inline-flex align-items-center gtel">
 				<div id="google_translate_element"></div>
 			</li>
 
 			<li class="btn-group nav-item d-lg-inline-flex d-none">
-				<a href="#" data-provide="fullscreen" class="waves-effect waves-light nav-link full-screen" title="Full Screen">
+				<a href="#" data-provide="fullscreen" class="waves-effect waves-light bg-theme nav-link full-screen" title="Full Screen">
 					<i class="icon-Expand-arrows"><span class="path1"></span><span class="path2"></span></i>
 			    </a>
 			</li>
 		  <!-- Notifications -->
 		  <li class="dropdown notifications-menu">
-			<a href="#" class="waves-effect waves-light dropdown-toggle" data-bs-toggle="dropdown" title="Notifications">
+			<a href="#" class="waves-effect waves-light bg-theme dropdown-toggle" data-bs-toggle="dropdown" title="Notifications">
 			  <i class="icon-Notifications"><span class="path1"></span><span class="path2"></span></i>
 			</a>
 			<ul class="dropdown-menu animated bounceIn">
@@ -145,6 +145,9 @@ hold-transition light-skin sidebar-mini theme-primary fixed
 
 
 	      <!-- User Account-->
+		{% if Util_is1Gov() %}
+			{% include 'partials/onegov_app_switcher.html.twig' %}
+		{% endif %}
 		{{ Layout_getZone('profile_over') }}
 
         </ul>

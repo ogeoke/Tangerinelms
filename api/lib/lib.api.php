@@ -271,8 +271,8 @@ class API
     {
         $result = ['success' => true, 'message' => ''];
         // Normalize hyphens to underscores for class name
-        $class_name = str_replace('-', '_', $module) . '_API';
-        $file_name = \FormaLms\lib\Forma::inc(_base_ . '/api/lib/api.' . $module . '.php');
+        $class_name = str_replace('-', '_', ucfirst(strtolower($module))) . '_API';
+        $file_name = \FormaLms\lib\Forma::inc(_base_ . '/api/lib/api.' . strtolower($module) . '.php');
 
         if (!file_exists($file_name)) {
             $result['success'] = false;

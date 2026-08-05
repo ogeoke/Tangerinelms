@@ -3282,3 +3282,23 @@ body .course-box__last-visited .course-box__cover {
   z-index: 10050 !important;
 }
 
+/* Fix premature scroll locking during page load / preloader phase on fixed layout pages */
+html,
+body.fixed,
+body.fixed .wrapper,
+body.fixed .content-wrapper {
+  height: auto !important;
+  min-height: 100% !important;
+}
+
+body.fixed,
+body.fixed .wrapper {
+  overflow-y: auto !important;
+}
+
+body.fixed .content-wrapper {
+  overflow: visible !important;
+}
+
+
+

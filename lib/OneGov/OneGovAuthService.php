@@ -125,7 +125,17 @@ class OneGovAuthService
      */
     public static function is1GovLogin(): bool
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $manager = \FormaLms\lib\Session\SessionManager::getInstance();
+
+        if (!$manager) {
+            return false;
+        }
+
+        $session = $manager->getSession();
+
+        if (!$session) {
+            return false;
+        }
 
         return (bool) $session->get(self::SESSION_KEY_ONEGOV_LOGIN, false);
     }

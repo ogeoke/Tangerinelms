@@ -533,7 +533,7 @@ body.theme-primary.light-skin.fixed .wrapper {
   border-bottom: 1px solid var(--color-ui-grey);
   box-shadow: 0 2px 12px rgba(31, 41, 55, 0.06);
   z-index: 1040;
-  display: flex !important;
+  display: flex;
   align-items: center !important;
   justify-content: space-between !important;
 }
@@ -891,7 +891,7 @@ body.theme-primary.light-skin.fixed .wrapper {
 }
 
 .theme-primary.light-skin .main-sidebar .multinav {
-  width: calc(var(--onegov-sidebar-width) - 40px) !important;
+  width: calc(var(--onegov-sidebar-width) - 10px) !important;
   position: relative !important;
 }
 

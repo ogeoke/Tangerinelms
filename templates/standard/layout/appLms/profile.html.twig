@@ -2,7 +2,7 @@
     {% set headerDisplayName = user.getFirstName()|default(user.getUserName(), true) %}
     <a href="#" class="waves-effect waves-light bg-theme dropdown-toggle" data-bs-toggle="dropdown"
        title="{{ headerDisplayName }}" data-initial="{{ headerDisplayName|first|upper }}">
-        <i class="fa fa-caret-down dropdown-arrow"></i>
+        {% if Util_is1Gov() %}<i class="fa fa-caret-down dropdown-arrow"></i>{% endif %}
         <i class="icon-User"><span class="path1"></span><span class="path2"></span></i>
     </a>
     <ul class="dropdown-menu animated flipInX">

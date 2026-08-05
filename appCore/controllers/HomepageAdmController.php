@@ -845,7 +845,7 @@ class HomepageAdmController extends AdmController
         $returnUrl = null;
         if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
             require_once _base_ . '/lib/OneGov/OneGovAuthService.php';
-            if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov()) {
+            if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov() || is1GovSource()) {
                 $oneGovAuth = \FormaLms\lib\OneGov\OneGovAuthService::getInstance();
                 $returnUrl = $oneGovAuth->callLogoutApi();
                 $oneGovAuth->clearTokenFromSession();
@@ -1287,7 +1287,7 @@ class HomepageAdmController extends AdmController
 
     public function create_instance()
     {
-        if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() || !isCloudInstance()) {
+        if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() || !isCloudInstance() || is1Gov()) {
             self::redirect();
         }
         $dataView = [];
@@ -1297,8 +1297,8 @@ class HomepageAdmController extends AdmController
 
     public function store_instance()
     {
-        if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() || !isCloudInstance()) {
-            http_response_code(405);
+        if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() || !isCloudInstance() || is1Gov()) {
+            http_response_code(403);
             echo json_encode(['success' => false, 'message' => 'Invalid request']);
             exit;
         }
@@ -1471,7 +1471,7 @@ class HomepageAdmController extends AdmController
         if ($remaining === 0) {
             if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
                 require_once _base_ . '/lib/OneGov/OneGovAuthService.php';
-                if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov()) {
+                if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov() || is1GovSource()) {
                     $oneGovAuth = \FormaLms\lib\OneGov\OneGovAuthService::getInstance();
                     $oneGovAuth->callLogoutApi();
                     $oneGovAuth->clearTokenFromSession();

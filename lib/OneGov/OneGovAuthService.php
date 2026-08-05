@@ -183,6 +183,11 @@ class OneGovAuthService
     public static function renderErrorAndRedirect(string $message): void
     {
         $redirectUrl = self::getRedirectUrl();
+
+        if (function_exists('is1GovSource') && is1GovSource() && $redirectUrl !== '') {
+            \Util::jump_to($redirectUrl, '', false, true);
+        }
+
         $escapedMessage = htmlspecialchars($message, ENT_QUOTES, 'UTF-8');
         $escapedRedirect = htmlspecialchars($redirectUrl, ENT_QUOTES, 'UTF-8');
         $basePath = \FormaLms\lib\Get::rel_path('base');

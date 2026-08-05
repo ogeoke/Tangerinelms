@@ -104,11 +104,9 @@ if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
             // Not logged in on a 1Gov instance — attempt SSO or redirect back
             if (\FormaLms\lib\OneGov\OneGovAuthService::shouldAuthenticate()) {
                 $oneGovAuth = \FormaLms\lib\OneGov\OneGovAuthService::getInstance();
-                $ssResult = $oneGovAuth->authenticate();
 
-                if ($ssResult) {
-                    $redirectUrl = $oneGovAuth->getPostLoginRedirect();
-                    Util::jump_to('index.php?r='.$redirectUrl);
+                if ($oneGovAuth->authenticate()) {
+                    Util::jump_to('index.php?r=' . $oneGovAuth->getPostLoginRedirect());
                     exit;
                 }
 
@@ -117,7 +115,14 @@ if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
                 );
             }
 
-            // No token cookie — allow the normal login page to display
+            // Requests originating from 1Gov must never fall back to local login
+            if (is1GovSource()) {
+                $redirectUrl = \FormaLms\lib\OneGov\OneGovAuthService::getRedirectUrl();
+                \Util::jump_to($redirectUrl, '', false, true);
+                exit;
+            }
+
+            // Otherwise, continue to the normal Forma login page.
         }
     }
 }

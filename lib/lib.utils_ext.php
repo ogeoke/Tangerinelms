@@ -338,7 +338,7 @@ if (!function_exists('checkInactivityTimeout')) {
         if (($now - $lastInteraction) >= $idleLimit) {
             if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
                 require_once _base_ . '/lib/OneGov/OneGovAuthService.php';
-                if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov()) {
+                if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov() || is1GovSource()) {
                     $oneGovAuth = \FormaLms\lib\OneGov\OneGovAuthService::getInstance();
                     $oneGovAuth->callLogoutApi();
                     $oneGovAuth->clearTokenFromSession();
@@ -1183,5 +1183,17 @@ if(!function_exists('is1Gov')){
         $instance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
 
         return $clientName === '1gov' || $instance === '1gov';
+    }
+}
+
+if (!function_exists('is1GovSource')) {
+    /**
+     * Determine whether the current request was sent by the 1Gov source system.
+     */
+    function is1GovSource(): bool
+    {
+        $sourceSystem = $_SERVER['HTTP_X_SOURCE_SYSTEM'] ?? '';
+
+        return is_string($sourceSystem) && strcasecmp(trim($sourceSystem), '1Gov') === 0;
     }
 }

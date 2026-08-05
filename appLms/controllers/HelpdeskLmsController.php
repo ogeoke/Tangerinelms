@@ -79,10 +79,50 @@ class HelpdeskLmsController extends LmsController
         $msg .= 'RESOLUTION: ' . $help_req_resolution . $br_char;
 
 
+        $attachments = [];
+        $temp_files = [];
+
+        if (isset($_FILES['screenshots']) && is_array($_FILES['screenshots']['name'])) {
+            $num_files = count($_FILES['screenshots']['name']);
+            for ($i = 0; $i < $num_files; $i++) {
+                if ($_FILES['screenshots']['error'][$i] === UPLOAD_ERR_OK) {
+                    $tmp_name = $_FILES['screenshots']['tmp_name'][$i];
+                    $original_name = basename($_FILES['screenshots']['name'][$i]);
+                    
+                    $ext = strtolower(pathinfo($original_name, PATHINFO_EXTENSION));
+                    $allowed_exts = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+                    
+                    if (in_array($ext, $allowed_exts) && strpos($_FILES['screenshots']['type'][$i], 'image/') === 0) {
+                        $sanitized_name = preg_replace('/[^a-zA-Z0-9_\-\.]/', '', $original_name);
+                        $temp_dir = _files_ . '/tmp';
+                        if (!is_dir($temp_dir)) {
+                            @mkdir($temp_dir, 0777, true);
+                        }
+                        
+                        $temp_path = $temp_dir . '/' . uniqid('helpdesk_', true) . '_' . $sanitized_name;
+                        
+                        if (@move_uploaded_file($tmp_name, $temp_path)) {
+                            $attachments[] = $temp_path;
+                            $temp_files[] = $temp_path;
+                        }
+                    }
+                }
+            }
+        }
+
         $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
         $mailer->addReplyTo(strip_tags($usermail));
 
-        if ($mailer->SendMail([$sendto], $subject, $msg, $sender, [], [MAIL_HEADERS => $headers])) {
+        $mail_success = $mailer->SendMail([$sendto], $subject, $msg, $sender, $attachments, [MAIL_HEADERS => $headers]);
+
+        // Clean up temporary files
+        foreach ($temp_files as $file) {
+            if (is_file($file)) {
+                @unlink($file);
+            }
+        }
+
+        if ($mail_success) {
             // Auto-reply to the user
             $auto_reply_subject = "Support Request Received";
             $auto_reply_message = "<p>Dear $username,</p>";

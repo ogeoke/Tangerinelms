@@ -974,6 +974,11 @@ body.theme-primary.light-skin.fixed .wrapper {
   transition: background-color 0.18s ease, color 0.18s ease;
 }
 
+.theme-primary .alert.alert-info.bg-theme {
+  background-color: var(--color-primary) !important;
+  color: var(--color-white) !important;
+}
+
 .theme-primary.light-skin .treeview-menu > li > a {
   min-height: 42px;
   color: var(--color-dark) !important;

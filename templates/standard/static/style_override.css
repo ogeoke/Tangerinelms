@@ -966,7 +966,7 @@ input:checked + .slider::before {
 
 .theme-primary .alert.alert-info.bg-theme{
   background-color: var(--color-primary) !important;
-  color: var(--color-primary-light) !important;
+  color: var(--color-white) !important;
 }
 
 .main-header .push-btn:hover:hover {

@@ -42,7 +42,7 @@ class TigaAlms extends Model
                 $sql .= " AND field_name = '$field_name'";
             }
         }
-        
+
         $res = sql_query($sql);
         // Fetch the results into an associative array
         $settings = null;
@@ -103,6 +103,7 @@ class TigaAlms extends Model
         if($res){
             updateTenantIdAfterInsert('learning_tiga_settings');
         }
+        return $res;
     }
 
     public function isEnabled($field)

@@ -42,7 +42,13 @@
                                 if(result.success == true) {
                                     t._datatable.row($element.parents('tr')).remove().draw();
                                 } else {
-                                   alert(result.message);
+                                   confirmAction({
+                                       type: 'error',
+                                       title: 'Error',
+                                       message: result.message,
+                                       showCancelButton: false,
+                                       confirmText: 'OK'
+                                   });
                                 }
                             }
                         });

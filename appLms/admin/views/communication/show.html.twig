@@ -38,7 +38,13 @@
                             if(result.success == true) {
                                 t._datatable.row($element.parents('tr')).remove().draw();
                             } else {
-                                alert("{{ Lang_translate('_ERROR', 'communication') }}");
+                                confirmAction({
+                                    type: 'error',
+                                    title: 'Error',
+                                    message: '{{ Lang_translate('_ERROR', 'communication') }}',
+                                    showCancelButton: false,
+                                    confirmText: 'OK'
+                                });
                             }
                         }
                     });

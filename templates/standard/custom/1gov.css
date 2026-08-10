@@ -2072,3 +2072,8 @@ body.sidebar-collapse {
 .theme-primary.light-skin .modal-container .content-wrapper{
     margin-left: 0 !important;
 }
+
+html, body.fixed, body.fixed .wrapper, body.fixed .content-wrapper {
+     height: 100% !important;
+    min-height: 100% !important;
+}

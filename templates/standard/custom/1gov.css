@@ -2078,6 +2078,6 @@ body.sidebar-collapse {
 }
 
 html, body.fixed, body.fixed .wrapper, body.fixed .content-wrapper {
-     height: 100% !important;
+    height: auto !important;
     min-height: 100% !important;
 }

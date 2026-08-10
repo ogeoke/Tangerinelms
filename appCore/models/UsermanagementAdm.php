@@ -177,7 +177,7 @@ class UsermanagementAdm extends Model implements Accessible
         return $output;
     }
 
-    public function getUsersList($idOrg, $descendants = false, $pagination = [], $filter = false, $usersFilter = false, $learning_filter = 'none', $columnsFilter = [], $userStatus = 'all', $includeTenantName = false,)
+    public function getUsersList($idOrg, $descendants = false, $pagination = [], $filter = false, $usersFilter = false, $learning_filter = 'none', $columnsFilter = [], $userStatus = 'all', $includeTenantName = false)
     {
         require_once _adm_ . '/lib/lib.field.php';
 

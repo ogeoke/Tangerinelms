@@ -21,7 +21,7 @@
   --color-ui-riverstone: #F5F6F8;
   --color-white: #FFFFFF;
   --onegov-header-height: 100px;
-  --onegov-sidebar-width: 294px;
+  --onegov-sidebar-width: 270px;
 }
 
 @import url('https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap');
@@ -865,82 +865,6 @@ body.theme-primary.light-skin.fixed .wrapper {
   }
 }
 
-.theme-primary.light-skin .main-sidebar {
-  width: var(--onegov-sidebar-width) !important;
-  padding: 10px;
-  padding-right: 0px;
-  background: var(--color-ui-riverstone) !important;
-  box-shadow: none !important;
-  top: var(--onegov-header-height) !important;
-}
-
-.theme-primary.light-skin .main-sidebar .sidebar {
-  height: calc(100vh - var(--onegov-header-height) - 20px) !important;
-  min-height: auto !important;
-  padding: 0 !important;
-  overflow: hidden;
-  background: var(--color-white) !important;
-  border-radius: 4px;
-  box-shadow: none;
-}
-
-.theme-primary.light-skin .main-sidebar .multinav,
-.theme-primary.light-skin .main-sidebar .multinav-scroll {
-  height: 100% !important;
-  background: transparent !important;
-}
-
-.theme-primary.light-skin .main-sidebar .multinav {
-  width: calc(var(--onegov-sidebar-width) - 10px) !important;
-  position: relative !important;
-}
-
-@media (min-width: 992px) {
-  body.sidebar-collapse.theme-primary.light-skin .main-sidebar .multinav {
-    width: 56px !important;
-  }
-}
-
-.theme-primary.light-skin .main-sidebar .multinav-scroll {
-  overflow-y: auto !important;
-  scrollbar-width: thin !important;
-  scrollbar-color: rgba(255, 255, 255, 0.38) transparent !important;
-}
-
-.theme-primary.light-skin .main-sidebar .multinav-scroll::-webkit-scrollbar {
-  width: 6px !important;
-  display: block !important;
-}
-
-.theme-primary.light-skin .main-sidebar .multinav-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.28) !important;
-  border-radius: 3px !important;
-}
-
-.theme-primary.light-skin .main-sidebar .multinav-scroll::-webkit-scrollbar-track {
-  background: transparent !important;
-}
-
-.theme-primary.light-skin .main-sidebar .ps__rail-y {
-  width: 6px !important;
-  background-color: transparent !important;
-  opacity: 1 !important;
-  display: block !important;
-}
-
-.theme-primary.light-skin .main-sidebar .ps__thumb-y {
-  width: 6px !important;
-  background-color: rgba(255, 255, 255, 0.28) !important;
-  border-radius: 3px !important;
-  opacity: 1 !important;
-  display: block !important;
-}
-
-.theme-primary.light-skin .main-sidebar .sidebar-menu {
-  padding: 18px 0 24px !important;
-  background: transparent !important;
-}
-
 .theme-primary.light-skin .sidebar-menu li.header {
   min-height: auto;
   margin: 0 !important;
@@ -1662,4 +1586,16 @@ html body.theme-violet.light-skin.sidebar-mini.sidebar-collapse .sidebar-menu > 
 
 .enjoyhint {
   z-index: 99999 !important;
+}
+.main-sidebar{
+    padding-top: 0 !important;
+    border-radius: 0 !important;
+}
+
+.fixed .main-header {
+    position: fixed;
+    z-index: 999;
+    top: 0;
+    right: 0;
+    left: var(--onegov-sidebar-width) !important;
 }

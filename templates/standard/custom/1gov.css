@@ -2069,6 +2069,6 @@ body.sidebar-collapse {
 .modal-container .content-wrapper{
     margin-left: 0 !important;
 }
-.modal.scorm-modal .modal-container{
+.theme-primary.light-skin .content-wrapper{
     margin-left: 0 !important;
 }

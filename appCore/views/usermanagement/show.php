@@ -213,6 +213,9 @@ $titles = [
     $columns_arr[] = ['key' => 'lastname', 'label' => Lang::t('_LASTNAME'), 'sortable' => true, 'formatter' => 'UserManagement.labelFormatter'];
     $columns_arr[] = ['key' => 'firstname', 'label' => Lang::t('_FIRSTNAME'), 'sortable' => true, 'formatter' => 'UserManagement.labelFormatter'];
     $columns_arr[] = ['key' => 'is_ldap', 'label' => 'User Type', 'sortable' => true, 'formatter' => 'UserManagement.labelFormatter'];
+    if (isCloudInstance() && isSuperAdmin()) {
+        $columns_arr[] = ['key' => 'tenant_name', 'label' => 'Organization', 'sortable' => true, 'formatter' => 'UserManagement.labelFormatter'];
+    }
     for ($i = 0; $i < $num_var_fields; ++$i) {
       $columns_arr[] = ['key' => '_dyn_field_' . $i, 'label' => $dyn_labels[$i]];
     }
@@ -281,6 +284,9 @@ $titles = [
       . '</span>';
 
     $arr_fields = ['id', 'userid', 'firstname', 'lastname','is_ldap', 'profile', 'unassoc', 'valid', 'mod', 'del'];
+    if (isCloudInstance() && isSuperAdmin()) {
+        $arr_fields[] = 'tenant_name';
+    }
     for ($i = 0; $i < $num_var_fields; ++$i) {
       $arr_fields[] = '_dyn_field_' . $i;
     }

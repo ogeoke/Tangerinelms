@@ -836,7 +836,7 @@ body.theme-primary.light-skin.fixed .wrapper {
 
 .theme-primary.light-skin .sidebar-menu > li > a,
 .theme-primary.light-skin .treeview-menu > li > a {
-  min-height: 58px;
+  min-height: 38px;
   padding: 0 5px !important;
   display: flex !important;
   align-items: center;

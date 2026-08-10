@@ -1605,3 +1605,54 @@ html body.theme-violet.light-skin.sidebar-mini.sidebar-collapse .sidebar-menu > 
     right: 0;
     left: var(--onegov-sidebar-width) !important;
 }
+
+/* NETWORK STATUS */
+.navbar-custom-menu .navbar-nav > li > a.dropdown-toggle {
+    line-height: 20px !important;
+}
+
+@media (max-width: 1024px) {
+    .navbar-custom-menu .navbar-nav li > a.dropdown-toggle {
+        line-height: 20px !important;
+    }
+}
+.connection-card {
+    width: 270px;
+    background: #fff;
+    border-radius: 14px;
+    font-family: Arial, sans-serif;
+}
+
+.connection-card hr {
+    margin: 0 0 22px;
+    border-color: #d6d6d6;
+    opacity: 1;
+}
+
+.status-title {
+    font-size: .875rem;
+    line-height: 1.1;
+    color: #171717;
+    font-weight: bold;
+}
+
+.status-strength {
+    font-size: .75rem;
+    color: #777;
+    margin-top: 4px;
+}
+
+
+/* Details */
+.detail-label {
+    font-size: 13px;
+    line-height: 1.2;
+    color: #737373;
+}
+
+.detail-value {
+    font-size: 13px;
+    line-height: 1.2;
+    color: #171717;
+    font-weight: 600;
+}

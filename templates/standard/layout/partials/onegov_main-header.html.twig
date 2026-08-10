@@ -1,0 +1,47 @@
+<header class="main-header onegov-main-header d-lg-flex justify-content-lg-between">
+    <!-- Header Navbar -->
+    <nav class="navbar navbar-static-top">
+        <!-- Sidebar toggle button for mobile/tablet -->
+        <div class="app-menu d-lg-none">
+            <ul class="header-megamenu nav">
+                <li class="btn-group nav-item">
+                    <a href="#" class="waves-effect waves-light nav-link push-btn" data-toggle="push-menu"
+                       role="button">
+                                <span class="icon-Align-left"><span class="path1"></span><span
+                                        class="path2"></span><span class="path3"></span></span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="navbar-custom-menu r-side">
+            <ul class="nav navbar-nav">
+                <!-- Add the translate widget here -->
+                <li class="nav-item d-inline-flex align-items-center gtel">
+                    <div id="google_translate_element"></div>
+                </li>
+
+                <!-- Full Screen -->
+                <li class="btn-group nav-item d-lg-inline-flex d-none">
+                    <a href="#" data-provide="fullscreen" class="waves-effect waves-light bg-theme nav-link full-screen"
+                       title="Full Screen">
+                        <i class="icon-Expand-arrows"><span class="path1"></span><span class="path2"></span></i>
+                    </a>
+                </li>
+                <!-- Notifications -->
+                {{ Layout_getUserNotifications()|raw }}
+
+                {% if Util_is1Gov() %}
+                {% include 'partials/onegov_app_switcher.html.twig' %}
+                {% endif %}
+
+                {% include 'partials/network-status.html.twig' %}
+
+                <!-- User Account-->
+                {{ Layout_getZone('profile') }}
+                {{ Layout_getZone('profile_over') }}
+
+            </ul>
+        </div>
+    </nav>
+</header>

@@ -153,7 +153,7 @@ if (!empty($GLOBALS['req'])) {
 } else {
     // load module body
     if (!empty($GLOBALS['modname'])) {
-        if ($user->isLoggedIn() && !$user->isAnonymous() && $GLOBALS["modname"] != 'check_inactivity') {
+        if ($user->isLoggedIn() && !$user->isAnonymous() && !in_array($GLOBALS["modname"], ['check_inactivity', 'network_status'])) {
             setLastInteractionAt();
         }
 

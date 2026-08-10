@@ -294,7 +294,7 @@ class OneGovAuthService
 
         // Do not trigger SSO for AJAX/background polling routes
         $requestUri = $_SERVER['REQUEST_URI'] ?? '';
-        if (strpos($requestUri, 'check_inactivity') !== false) {
+        if (strpos($requestUri, 'check_inactivity') !== false || strpos($requestUri, 'network_status') !== false) {
             return false;
         }
 

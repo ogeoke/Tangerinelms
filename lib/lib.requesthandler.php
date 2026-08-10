@@ -54,7 +54,7 @@ class RequestHandler
                 $task = $this->task;
 
                 $user = \FormaLms\lib\FormaUser::getCurrentUser();
-                if ($user->isLoggedIn() && !$user->isAnonymous() && $task != 'check_inactivity') {
+                if ($user->isLoggedIn() && !$user->isAnonymous() && !in_array($task, ['check_inactivity', 'network_status'])) {
                     setLastInteractionAt();
                 }
 

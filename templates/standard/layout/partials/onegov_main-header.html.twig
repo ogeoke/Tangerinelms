@@ -1,28 +1,10 @@
 <header class="main-header onegov-main-header d-lg-flex justify-content-lg-between">
-    <div class="d-flex align-items-center logo-box justify-content-start">
-        <a href="#"
-           class="waves-effect waves-light nav-link mx-10 push-btn bg-transparent"
-           data-toggle="push-menu" role="button">
-                    <span class="icon-Align-left"><span class="path1"></span><span class="path2"></span><span
-                            class="path3"></span></span>
-        </a>
-        <!-- Logo -->
-        <a href="{{ Get_homePage() }}" class="logo px-0">
-            <!-- logo-->
-            <div class="logo-lg px-0">
-                        <span class="light-logo"><img class="main_logo" src="{{ Layout_getAppLogo() }}"
-                                                      alt="logo"></span>
-                <span class="dark-logo"><img class="main_logo" src="{{ Layout_getAppLogo('secondary') }}"
-                                             alt="logo"></span>
-            </div>
-        </a>
-    </div>
     <!-- Header Navbar -->
     <nav class="navbar navbar-static-top">
-        <!-- Sidebar toggle button-->
-        <div class="app-menu">
+        <!-- Sidebar toggle button for mobile/tablet -->
+        <div class="app-menu d-lg-none">
             <ul class="header-megamenu nav">
-                <li class="btn-group nav-item d-none">
+                <li class="btn-group nav-item">
                     <a href="#" class="waves-effect waves-light nav-link push-btn" data-toggle="push-menu"
                        role="button">
                                 <span class="icon-Align-left"><span class="path1"></span><span
@@ -55,6 +37,7 @@
 
                 <!-- User Account-->
                 {{ Layout_getZone('profile') }}
+                {{ Layout_getZone('profile_over') }}
 
             </ul>
         </div>

@@ -670,7 +670,7 @@ body.theme-primary.light-skin.fixed .wrapper {
 .theme-primary.light-skin .main-header .push-btn:focus span,
 .theme-primary.light-skin .main-header .push-btn:focus span.icon-Align-left,
 .theme-primary.light-skin .main-header .push-btn:focus span.icon-Align-left span {
-  color: var(--color-primary) !important;
+  color: var(--color-white) !important;
 }
 
 .theme-primary.light-skin .main-header .bg-theme {
@@ -972,6 +972,11 @@ body.theme-primary.light-skin.fixed .wrapper {
   line-height: 1.35;
   white-space: normal;
   transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.theme-primary .alert.alert-info.bg-theme {
+  background-color: var(--color-primary) !important;
+  color: var(--color-white) !important;
 }
 
 .theme-primary.light-skin .treeview-menu > li > a {

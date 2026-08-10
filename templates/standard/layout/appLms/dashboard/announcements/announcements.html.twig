@@ -14,28 +14,24 @@
 				</h4>
 			</div>
 		</div>
-		<div class="box">
-			<div class="box-body">
-
-
-				{% if block.courseAdvices and block.courseAdvices|length > 0 %}
-					{% for advise in block.courseAdvices %}
-						<div class="d-advise__item">
-							<div class="d-advise__date">
-								{{ advise.date }}
-							</div>
-							<div class="d-advise__title">
-								<a href="index.php?modname=course&amp;op=aula&amp;idCourse={{ advise.idCourse }}">{{ advise.title }}</a>
-							</div>
-							<div class="d-advise__desc">
-								{{ advise.description }}
-							</div>
+		{% if block.courseAdvices and block.courseAdvices|length > 0 %}
+			{% for advise in block.courseAdvices %}
+				<div class="box mb-15">
+					<div class="box-body">
+						<div class="d-flex flex-column fw-500">
+							<small class="text-fade mb-5">{{ advise.date }}</small>
+							<a href="index.php?modname=course&amp;op=aula&amp;idCourse={{ advise.idCourse }}" class="text-dark hover-primary mb-5 fs-16"><strong>{{ advise.title }}</strong></a>
+							<span class="text-fade fs-14">{{ advise.description }}</span>
 						</div>
-					{% endfor %}
-				{% else %}
-					<div class="alert alert-info text-center">{{ Lang_translate('_NO_ANNOUNCEMENTS', 'dashboard') }}</div>
-				{% endif %}
+					</div>
+				</div>
+			{% endfor %}
+		{% else %}
+			<div class="box">
+				<div class="box-body">
+					<div class="alert alert-info bg-theme text-center m-10">{{ Lang_translate('_NO_ANNOUNCEMENTS', 'dashboard') }}</div>
+				</div>
 			</div>
-		</div>
+		{% endif %}
 	</div>
 {% endblock %}

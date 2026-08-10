@@ -1845,12 +1845,14 @@ body.sidebar-collapse {
   display: none;
 }
 
-body.sidebar-collapse .onegov-lms-menu-sidebar {
-  width: 0 !important;
-  min-width: 0 !important;
-  opacity: 0;
-  pointer-events: none;
-  overflow: hidden;
+@media (min-width: 992px) {
+  body.sidebar-collapse .onegov-lms-menu-sidebar {
+    width: 0 !important;
+    min-width: 0 !important;
+    opacity: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
 }
 
 .sidebar-menu {
@@ -1951,6 +1953,7 @@ body.sidebar-collapse .onegov-lms-menu-sidebar {
     overflow: auto !important;
   }
 
+  .theme-primary.light-skin .onegov-lms-menu-sidebar .main-sidebar,
   .onegov-lms-menu-sidebar .main-sidebar,
   body.sidebar-collapse.theme-primary.light-skin .onegov-lms-menu-sidebar .main-sidebar {
     position: static !important;
@@ -2018,4 +2021,43 @@ body.sidebar-collapse .onegov-lms-menu-sidebar {
     line-height: 1.2;
     color: #171717;
     font-weight: 600;
+}
+
+/* Header Logo Styling & Responsiveness */
+.onegov-header-logo-box {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.onegov-header-logo-box .logo-lg-text {
+  display: flex;
+  align-items: center;
+}
+
+.onegov-header-logo-box .main_logo {
+  max-height: 40px !important;
+  width: auto !important;
+  object-fit: contain !important;
+}
+
+/* Header Logo visibility on Desktop */
+@media (min-width: 992px) {
+  .onegov-header-logo-box {
+    display: none !important;
+  }
+
+  body.sidebar-collapse .onegov-header-logo-box {
+    display: flex !important;
+  }
+}
+
+/* Header Logo and Sidebar Logo visibility on Mobile & Tablet */
+@media (max-width: 991px) {
+  .onegov-header-logo-box {
+    display: none !important;
+  }
+  .onegov-sidebar-logo-box {
+    display: none !important;
+  }
 }

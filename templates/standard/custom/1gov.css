@@ -22,6 +22,8 @@
   --color-white: #FFFFFF;
   --onegov-header-height: 100px;
   --onegov-sidebar-width: 270px;
+
+    --onegov-border-color: #E5E7EB;
 }
 
 @import url('https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap');
@@ -531,7 +533,8 @@ body.theme-primary.light-skin.fixed .wrapper {
   height: var(--onegov-header-height);
   background: var(--color-white) !important;
   border-bottom: 1px solid var(--color-ui-grey);
-  box-shadow: 0 2px 12px rgba(31, 41, 55, 0.06);
+  border-right: 1px solid var(--color-ui-grey);
+  /*box-shadow: 0 2px 12px rgba(31, 41, 55, 0.06);*/
   z-index: 1040;
   display: flex;
   align-items: center !important;
@@ -1590,6 +1593,9 @@ html body.theme-violet.light-skin.sidebar-mini.sidebar-collapse .sidebar-menu > 
 .main-sidebar{
     padding-top: 0 !important;
     border-radius: 0 !important;
+}
+.light-skin .main-sidebar{
+    border-right: 1px solid var(--onegov-border-color) !important;
 }
 
 .fixed .main-header {

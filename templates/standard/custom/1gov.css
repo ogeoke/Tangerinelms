@@ -851,8 +851,9 @@ body.theme-primary.light-skin.fixed .wrapper {
 }
 
 .theme-primary .alert.alert-info.bg-theme {
-  background-color: var(--color-primary) !important;
-  color: var(--color-white) !important;
+  background-color: var(--color-primary-color-light) !important;
+  color: var(--color-dark) !important;
+  border-color: var(--color-primary-color-light) !important;
 }
 
 .theme-primary.light-skin .treeview-menu > li > a {

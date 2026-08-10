@@ -63,7 +63,11 @@ $(this).fadeOut(500);
             {% include 'partials/main-header.html.twig' %}
         {% endif %}
 
-        {{ Layout_getZone('main-menu') }}
+        {% if Util_is1Gov() %}
+            {% include 'partials/onegov_sidebar.html.twig' %}
+        {% else %}
+            {{ Layout_getZone('main-menu') }}
+        {% endif %}
 
         <!-- Content Wrapper. Contains page content -->
 

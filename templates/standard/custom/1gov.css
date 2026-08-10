@@ -2064,3 +2064,11 @@ body.sidebar-collapse {
     display: none !important;
   }
 }
+
+#google_translate_element{
+    display: none !important;
+}
+
+.modal-container .content-wrapper{
+    margin-left: 0 !important;
+}

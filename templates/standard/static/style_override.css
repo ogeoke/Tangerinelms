@@ -3303,3 +3303,93 @@ body.fixed .content-wrapper {
 body .swal2-actions .forma-button {
   margin: 0.3125em !important;
 }
+
+/* Custom Language Picker Styling */
+.custom-language-picker .nav-link {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 0 8px !important;
+  border-radius: 4px;
+  height: 44px !important;
+  width: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  color: var(--color-dark, #333333) !important;
+  transition: all 0.3s ease;
+}
+
+.custom-language-picker .nav-link i.fa-language {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.custom-language-picker .dropdown-toggle::after {
+  display: none !important;
+}
+
+.custom-language-picker .current-lang-flag {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.custom-language-picker .current-lang-text {
+  margin-left: 6px;
+  font-size: 13px;
+  color: inherit;
+}
+
+/* Dropdown styling */
+.custom-language-picker .dropdown-menu {
+  border: none;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.15) !important;
+  border-radius: 8px !important;
+  padding: 8px 0 !important;
+  min-width: 160px !important;
+}
+
+.custom-language-picker .dropdown-item {
+  font-size: 13.5px !important;
+  padding: 10px 16px !important;
+  font-weight: 400 !important;
+  color: #333333 !important;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.custom-language-picker .dropdown-item:hover,
+.custom-language-picker .dropdown-item.active {
+  background-color: rgba(46, 90, 39, 0.08) !important; /* using the app's green theme color */
+  color: #2E5A27 !important;
+  font-weight: 500 !important;
+}
+
+.custom-language-picker .lang-flag {
+  font-size: 16px;
+  margin-right: 10px;
+  line-height: 1;
+}
+
+/* Completely hide default Google Translate widget, banners, frames and tooltips */
+#google_translate_element,
+.goog-te-gadget,
+.goog-te-banner-frame,
+#goog-gt-tt,
+.goog-tooltip,
+.goog-tooltip:hover {
+  display: none !important;
+}
+
+body {
+  top: 0 !important;
+}
+
+.goog-text-highlight {
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+

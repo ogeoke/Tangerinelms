@@ -638,8 +638,8 @@ body.theme-primary.light-skin.fixed .wrapper {
 .theme-primary.light-skin .nav-link.show,
 .theme-primary.light-skin .main-header .navbar-nav > li.show > a,
 .theme-primary.light-skin .main-header .navbar-nav > li.open > a {
-  color: var(--color-white) !important;
-  background: var(--color-primary) !important;
+  color: var(--color-dark) !important;
+  background: var(--color-primary-color-light) !important;
   border-color: rgba(0, 109, 67, 0.15) !important;
 }
 

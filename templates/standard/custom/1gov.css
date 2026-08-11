@@ -646,6 +646,12 @@ body.theme-primary.light-skin.fixed .wrapper {
 .theme-primary.light-skin .main-header .full-screen:hover,
 .theme-primary.light-skin .main-header .full-screen:focus,
 .theme-primary.light-skin .main-header .full-screen:active,
+.theme-primary.light-skin .network-menu > a,
+.theme-primary.light-skin .network-menu.show > a,
+.theme-primary.light-skin .network-menu.open > a,
+.theme-primary.light-skin .network-menu > a:hover,
+.theme-primary.light-skin .network-menu > a:focus,
+.theme-primary.light-skin .network-menu > a:active,
 .theme-primary.light-skin .main-header .btn-group > a,
 .theme-primary.light-skin .main-header .btn-group.show > a,
 .theme-primary.light-skin .main-header .btn-group.open > a,
@@ -673,12 +679,28 @@ body.theme-primary.light-skin.fixed .wrapper {
 .theme-primary.light-skin .onegov-app-switcher.open > a,
 .theme-primary.light-skin .main-header .full-screen:hover,
 .theme-primary.light-skin .main-header .full-screen.show,
+.theme-primary.light-skin .network-menu > a:hover,
+.theme-primary.light-skin .network-menu.show > a,
+.theme-primary.light-skin .network-menu.open > a,
 .theme-primary.light-skin .main-header .btn-group > a:hover,
 .theme-primary.light-skin .main-header .btn-group.show > a,
 .theme-primary.light-skin .main-header .btn-group.open > a {
   border-color: rgba(0, 109, 67, 0.25) !important;
   background: rgba(0, 0, 0, 0.02) !important;
 }
+
+.theme-primary.light-skin .network-menu > a > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-primary.light-skin .network-menu > a:hover svg,
+.theme-primary.light-skin .network-menu.show > a svg,
+.theme-primary.light-skin .network-menu.open > a svg {
+  color: var(--color-dark) !important;
+}
+
 
 .theme-primary.light-skin .onegov-app-switcher > a i {
   order: 1;
@@ -894,11 +916,25 @@ html body .sidebar-menu > li > a:hover {
   background: rgba(0, 0, 0, 0.04) !important;
 }
 
-html body .treeview-menu > li > a:hover,
-html body .treeview-menu > li.active > a {
+html body .treeview-menu > li > a:hover {
   background: transparent !important;
   color: var(--color-primary) !important;
   opacity: 1 !important;
+}
+
+.theme-primary.light-skin .treeview-menu > li.active:not(.treeview) > a {
+  background-color: var(--color-primary-color-light) !important;
+  color: var(--color-primary) !important;
+  border-radius: 8px !important;
+  opacity: 1 !important;
+  font-weight: 600 !important;
+}
+
+/* Ensure all active submenu elements (including nested parents) have green text */
+.theme-primary.light-skin .treeview-menu li.active > a,
+.theme-primary.light-skin .treeview-menu li.active > a i,
+.theme-primary.light-skin .treeview-menu li.active > a span {
+  color: var(--color-primary) !important;
 }
 
 html body .sidebar-menu > li.active > a,
@@ -1881,11 +1917,22 @@ body.sidebar-collapse {
 }
 
 /* Sidebar menu item active state override */
-.theme-primary.light-skin .sidebar-menu > li.active {
+.theme-primary.light-skin .sidebar-menu > li.active:not(.treeview) {
   background-color: var(--color-primary-color-light) !important;
   color: var(--color-primary) !important;
   border-left: none !important;
   border-radius: 8px;
+}
+
+.theme-primary.light-skin .sidebar-menu li.active {
+  border-left: none !important;
+}
+
+.theme-primary.light-skin .sidebar-menu li.active.treeview,
+.theme-primary.light-skin .sidebar-menu li.active.treeview > a,
+.theme-primary.light-skin .treeview-menu li.active.treeview > a {
+  background-color: transparent !important;
+  background: transparent !important;
 }
 
 .theme-primary.light-skin .sidebar-menu > li.active > a {

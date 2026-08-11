@@ -143,8 +143,8 @@ p {
 
 #preloader::after {
   content: '';
-  --size: 200px;
-  --stroke: 40px;
+  --size: 100px;
+  --stroke: 15px;
   --color: var(--color-primary);
   --speed: 1s;
   width: var(--size);

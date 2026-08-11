@@ -61,7 +61,7 @@ if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
                 }
 
                 \FormaLms\lib\OneGov\OneGovAuthService::renderErrorAndRedirect(
-                    'Single sign-on authentication failed. Please try again from 1Gov.'
+                    $oneGovAuth->getLastAuthenticationError()
                 );
             }
 
@@ -153,7 +153,7 @@ if (!empty($GLOBALS['req'])) {
 } else {
     // load module body
     if (!empty($GLOBALS['modname'])) {
-        if ($user->isLoggedIn() && !$user->isAnonymous() && $GLOBALS["modname"] != 'check_inactivity') {
+        if ($user->isLoggedIn() && !$user->isAnonymous() && !in_array($GLOBALS["modname"], ['check_inactivity', 'network_status'])) {
             setLastInteractionAt();
         }
 

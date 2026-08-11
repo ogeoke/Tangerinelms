@@ -111,7 +111,7 @@ if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
                 }
 
                 \FormaLms\lib\OneGov\OneGovAuthService::renderErrorAndRedirect(
-                    'Single sign-on authentication failed. Please try again from 1Gov.'
+                    $oneGovAuth->getLastAuthenticationError()
                 );
             }
 

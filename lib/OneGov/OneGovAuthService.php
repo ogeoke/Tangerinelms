@@ -37,6 +37,11 @@ class OneGovAuthService
     private $validatedUserData;
 
     /**
+     * The most recent authentication failure message, safe to display to users.
+     */
+    private ?string $lastAuthenticationError = null;
+
+    /**
      * Permission string to internal level mapping
      */
     private const PERMISSION_MAP = [
@@ -289,7 +294,7 @@ class OneGovAuthService
 
         // Do not trigger SSO for AJAX/background polling routes
         $requestUri = $_SERVER['REQUEST_URI'] ?? '';
-        if (strpos($requestUri, 'check_inactivity') !== false) {
+        if (strpos($requestUri, 'check_inactivity') !== false || strpos($requestUri, 'network_status') !== false) {
             return false;
         }
 
@@ -655,6 +660,21 @@ class OneGovAuthService
         $firstName = $userData['firstname'] ?? '';
         $lastName = $userData['lastname'] ?? '';
         $tenantId = $userData['tenantId'] ?? '';
+
+        // A 1Gov user must belong to an organization already configured in LMS.
+        // Validate this before registering anything so an invalid tenant cannot
+        // leave behind an unassigned user account.
+        $orgId = !empty($tenantId) ? $this->getOrgIdByTenantId($tenantId) : false;
+        if ($orgId === false) {
+            $this->lastAuthenticationError = 'Your organization is not configured in the LMS. Please contact your administrator.';
+            self::logSsoError('Cannot import 1Gov user: organization not found', [
+                'tenantId' => $tenantId,
+                'email' => $email,
+            ]);
+
+            return false;
+        }
+
         $username = $this->generateUsername($email, $firstName, $lastName, $tenantId);
 
         // Determine the internal permission level from the 1Gov permissions string
@@ -700,12 +720,7 @@ class OneGovAuthService
         $this->associateOneGovId($idst, $onegovId);
 
         // Set tenant_id to the orgId from core_domain_configs
-        if (!empty($tenantId)) {
-            $orgId = $this->getOrgIdByTenantId($tenantId);
-            if ($orgId !== false) {
-                $this->setTenantId($idst, $orgId);
-            }
-        }
+        $this->setTenantId($idst, $orgId);
 
         // Set lastenter (following registerLdapUser pattern)
         $aclManager->updateUser(
@@ -1018,6 +1033,8 @@ class OneGovAuthService
      */
     public function authenticate(): bool
     {
+        $this->lastAuthenticationError = null;
+
         if (!self::shouldAuthenticate()) {
             return false;
         }
@@ -1091,6 +1108,15 @@ class OneGovAuthService
         ]);
 
         return false;
+    }
+
+    /**
+     * Return the safe, user-facing reason for the latest authentication failure.
+     */
+    public function getLastAuthenticationError(): string
+    {
+        return $this->lastAuthenticationError
+            ?? 'Single sign-on authentication failed. Please try again from 1Gov.';
     }
 
     /**

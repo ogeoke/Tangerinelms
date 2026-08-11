@@ -26,7 +26,7 @@ let lastSyncTimer = null;
 function initializeNetworkTooltip() {
 
     const networkMenu =
-        document.querySelector('.network-menu > a');
+        document.querySelector('.network-menu');
 
     if (
         !networkMenu ||
@@ -50,7 +50,7 @@ function initializeNetworkTooltip() {
 function updateNetworkTooltip(label, strength, connectionType) {
 
     const networkMenu =
-        document.querySelector('.network-menu > a');
+        document.querySelector('.network-menu');
 
     if (!networkMenu) {
         return;
@@ -757,7 +757,9 @@ function setupNetworkSyncButton() {
 
     button.addEventListener(
         'click',
-        function () {
+        function (event) {
+
+            event.stopPropagation();
 
             if (
                 button.dataset.syncing === 'true'

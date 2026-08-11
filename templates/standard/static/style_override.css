@@ -3305,7 +3305,7 @@ body .swal2-actions .forma-button {
 }
 
 /* Custom Language Picker Styling */
-.custom-language-picker .nav-link {
+.custom-language-picker .nav-link:not(.onegov-header-toggle) {
   cursor: pointer;
   font-size: 14px;
   font-weight: 500;

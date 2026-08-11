@@ -138,11 +138,17 @@ class MycertificateLmsController extends LmsController
         $id_certificate = importVar('id_certificate', true, 0);
         $id_course = importVar('id_course', true, 0);
         $idAssociation = importVar('idAssociation', true, 0);
+        $redirect_to_dashboard = importVar('redirect_to_dashboard', false, false);
 
         if ($this->certificate->certificateAvailableForUser($id_certificate, $id_course, $this->id_user)) {
             $subs = $this->certificate->getSubstitutionArray($this->id_user, $id_course, $idAssociation);
             $this->certificate->generate_certificate($id_certificate, $this->id_user, $id_course, $subs);
         }
+        if ($redirect_to_dashboard) {
+            Notification::success('Certificate generated successfully');
+            Util::jump_to('index.php?r=lms/dashboard/show');
+        }
+
 
         Notification::success('Certificate generated successfully');
         Util::jump_to('index.php?r=lms/mycertificate/show');

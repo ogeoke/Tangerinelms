@@ -243,6 +243,8 @@ class Certificate
             }
         }
 
+        $query .= ' ORDER BY ca.on_date DESC';
+
         $assigned = [];
         $res = sql_query($query);
         while ($row = sql_fetch_assoc($res)) {

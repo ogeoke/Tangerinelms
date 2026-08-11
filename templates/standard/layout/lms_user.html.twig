@@ -6,9 +6,6 @@
           href="{{ Layout_getPath() }}style/lms-to-review.css?v={{ Template_getVersion() }}"/>
     <link rel="stylesheet" type="text/css"
           href="{{ Layout_getPath() }}style/lms-menu.css?v={{ Template_getVersion() }}"/>
-    {% if Layout_getClientStyle() is not empty %}
-        <link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}">
-    {% endif %}
 {% endblock %}
 
 {% block layout_stylesheet %}
@@ -18,8 +15,11 @@
     <!-- Style-->
     <link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/templates/modern/assets/css/style.css">
     <link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/templates/modern/assets/css/skin_color.css">
-    <link rel="stylesheet" type="text/css"
-          href="{{ Layout_getPath() }}static/style_override.css?v={{ Template_getVersion() }}"/>
+    <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/style_override.css?v={{ Template_getVersion() }}"/>
+
+    {% if Layout_getClientStyle() is not empty %}
+        <link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}">
+    {% endif %}
 {% endblock %}
 
 {% block javascript %}
@@ -59,75 +59,22 @@ $(this).fadeOut(500);
             <div id="preloader"></div>
         {% endif %}
 
-        <header class="main-header d-lg-flex justify-content-lg-between">
-            <div class="d-flex align-items-center logo-box justify-content-start">
-                <a href="#"
-                   class="waves-effect waves-light nav-link mx-10 push-btn bg-transparent"
-                   data-toggle="push-menu" role="button">
-                    <span class="icon-Align-left"><span class="path1"></span><span class="path2"></span><span
-                                class="path3"></span></span>
-                </a>
-                <!-- Logo -->
-                <a href="{{ Get_homePage() }}" class="logo px-0">
-                    <!-- logo-->
-                    <div class="logo-lg px-0">
-                        <span class="light-logo"><img class="main_logo" src="{{ Layout_getAppLogo() }}"
-                                                      alt="logo"></span>
-                        <span class="dark-logo"><img class="main_logo" src="{{ Layout_getAppLogo('secondary') }}"
-                                                     alt="logo"></span>
-                    </div>
-                </a>
-            </div>
-            <!-- Header Navbar -->
-            <nav class="navbar navbar-static-top">
-                <!-- Sidebar toggle button-->
-                <div class="app-menu">
-                    <ul class="header-megamenu nav">
-                        <li class="btn-group nav-item d-none">
-                            <a href="#" class="waves-effect waves-light nav-link push-btn" data-toggle="push-menu"
-                               role="button">
-                                <span class="icon-Align-left"><span class="path1"></span><span
-                                            class="path2"></span><span class="path3"></span></span>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
+        {% if not Util_is1Gov() %}
+            {% include 'partials/main-header.html.twig' %}
+        {% endif %}
 
-                <div class="navbar-custom-menu r-side">
-                    <ul class="nav navbar-nav">
-                        <!-- Add the translate widget here -->
-                        <li class="nav-item d-inline-flex align-items-center gtel">
-                            <div id="google_translate_element"></div>
-                        </li>
-
-                        <!-- Full Screen -->
-                        <li class="btn-group nav-item d-lg-inline-flex d-none">
-                            <a href="#" data-provide="fullscreen" class="waves-effect waves-light bg-theme nav-link full-screen"
-                               title="Full Screen">
-                                <i class="icon-Expand-arrows"><span class="path1"></span><span class="path2"></span></i>
-                            </a>
-                        </li>
-                        <!-- Notifications -->
-                        {{ Layout_getUserNotifications()|raw }}
-
-                        {% if Util_is1Gov() %}
-							{% include 'partials/onegov_app_switcher.html.twig' %}
-						{% endif %}
-
-                        <!-- User Account-->
-                        {{ Layout_getZone('profile') }}
-
-                    </ul>
-                </div>
-            </nav>
-        </header>
-
-
-        {{ Layout_getZone('main-menu') }}
+        {% if Util_is1Gov() %}
+            {% include 'partials/onegov_sidebar.html.twig' %}
+        {% else %}
+            {{ Layout_getZone('main-menu') }}
+        {% endif %}
 
         <!-- Content Wrapper. Contains page content -->
 
         <div class="content-wrapper" id="content-container">
+            {% if Util_is1Gov() %}
+                {% include 'partials/onegov_main-header.html.twig' %}
+            {% endif %}
             <div class="container-full">
                 {# Temporary solution before helpdesk refactoring. #}
                 {{ Layout_getZone('helpdesk') }}

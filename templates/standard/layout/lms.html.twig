@@ -6,9 +6,6 @@
 	<link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}style/lms-to-review.css?v={{ Template_getVersion() }}"/>
 	<link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}style/lms-menu.css?v={{ Template_getVersion() }}"/>
 	<link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}style/table-responsive.css?v={{ Template_getVersion() }}"/>
-	{% if Layout_getClientStyle() is not empty %}
-        <link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}">
-    {% endif %}
 {% endblock %}
 
 {% block layout_stylesheet %}
@@ -19,6 +16,9 @@
 	<link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/templates/modern/assets/css/style.css">
 	<link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/templates/modern/assets/css/skin_color.css">
 	<link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/style_override.css?v={{ Template_getVersion() }}"/>
+    {% if Layout_getClientStyle() is not empty %}
+        <link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}">
+    {% endif %}
 {% endblock %}
 
 {% block javascript %}
@@ -61,6 +61,7 @@ hold-transition light-skin sidebar-mini theme-primary fixed
 		<div id="preloader"></div>
 	{% endif %}
 
+  {% if not Util_is1Gov() %}
   <header class="main-header d-lg-flex justify-content-lg-between">
 	<div class="d-flex align-items-center logo-box justify-content-start">
 		<a href="#" class="waves-effect waves-light nav-link mx-10 push-btn bg-transparent" data-toggle="push-menu" role="button">
@@ -113,11 +114,20 @@ hold-transition light-skin sidebar-mini theme-primary fixed
       </div>
     </nav>
   </header>
+  {% endif %}
 
-	{{ Layout_getZone('main-menu') }}
+	{% if Util_is1Gov() %}
+		{% include 'partials/onegov_sidebar.html.twig' %}
+	{% else %}
+		{{ Layout_getZone('main-menu') }}
+	{% endif %}
+
   <!-- Content Wrapper. Contains page content -->
 
   <div class="content-wrapper" id="content-container">
+	{% if Util_is1Gov() %}
+		{% include 'partials/onegov_main-header.html.twig' %}
+	{% endif %}
 	<div class="container-full">
 		{# Temporary solution before helpdesk refactoring. #}
 		{{ Layout_getZone('helpdesk') }}

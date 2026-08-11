@@ -44,12 +44,30 @@
 											{% endif %}
 										</span>
 										<div>
-											{% if certificate.cert_file %}
-												<a class="forma-button" alt="{{ certificate.cert_file }}" href="?r=mycertificate/downloadCert&amp;id_certificate={{ certificate.id_certificate }}&amp;id_course={{ certificate.id_course }}" title="{{ Lang_translate('_DOWNLOAD', 'certificate') }}">
-													{{ Lang_translate('_DOWNLOAD', 'certificate') }}
-												</a>
+					
+											{% if certificate.on_date %}
+												<div class="btn-group mb-5">
+													<button
+														type="button"
+														class="waves-effect waves-light btn forma-button"
+														onclick="download_certificate({{ user.getIdSt() }}, {{ certificate.id_course }}, {{ certificate.id_certificate }}, 'pdf');">
+														<i class="fas fa-file-pdf"></i> PDF
+													</button>
+
+													<button
+														type="button"
+														class="waves-effect waves-light btn forma-button"
+														onclick="download_certificate({{ user.getIdSt() }}, {{ certificate.id_course }}, {{ certificate.id_certificate }}, 'png');">
+														<i class="fas fa-file-image"></i> PNG
+													</button>
+												</div>
 											{% else %}
-												<a class="forma-button" alt="{{ Lang_translate('_GENERATE', 'certificate') }}" href="#" onclick="genCertificate({{ certificate.id_course }}, {{ certificate.id_certificate }})" title="{{ Lang_translate('_GENERATE', 'certificate') }}">
+												<a
+													class="forma-button"
+													id="pdf_download"
+													href="?r=mycertificate/generateCert&id_certificate={{ certificate.id_certificate }}&id_course={{ certificate.id_course }}&redirect_to_dashboard=1"
+													title="{{ Lang_translate('_GENERATE', 'certificate') }}">
+													<i class="fas fa-file-pdf"></i>
 													{{ Lang_translate('_GENERATE', 'certificate') }}
 												</a>
 											{% endif %}

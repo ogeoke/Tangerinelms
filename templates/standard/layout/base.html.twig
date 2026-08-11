@@ -89,9 +89,6 @@
 
     <!-- Restyling -->
     <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/main.{{ Layout_getHighContrastCss() }}min.css?v={{ Template_getVersion() }}">
-    {% if Layout_getClientStyle() is not empty %}
-        <link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}">
-    {% endif %}
     <!--
     To use or edit the not minified css uncomment this portion of code
     <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/main.css">
@@ -102,6 +99,12 @@
     {{ Layout_getCssVariables() }}
     {% if custom_css_path is defined %}
     <link rel="stylesheet" type="text/css" href="{{ custom_css_path }}?v={{ Template_getVersion() }}" />
+    {% endif %}
+
+    <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/style_override.css?v={{ Template_getVersion() }}"/>
+
+    {% if Layout_getClientStyle() is not empty %}
+        <link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}">
     {% endif %}
 
 </head>
@@ -117,7 +120,7 @@
     {% endblock %}
     <script src="{{ Get_relPath('base') }}/templates/modern/assets/vendor_components/sweetalert/sweetalert.min.js"></script>
     <script src="{{ Layout_getPath() }}script/lms-notifications.js"></script>
-{#    <script src="{{ Layout_getPath() }}script/network-status.js"></script>#}
+    <script src="{{ Layout_getPath() }}script/network-status.js"></script>
     <script>
       userId = "{{ Util_getCurrentUserIdSt()|e('js') }}";
         document.addEventListener('DOMContentLoaded', function () {

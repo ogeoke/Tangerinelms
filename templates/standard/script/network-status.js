@@ -7,7 +7,7 @@ const NETWORK_COLORS = {
 };
 
 const NETWORK_CONFIG = {
-    endpoint: '/ajax/network-status.php',
+    endpoint: 'index.php?r=adm/homepage/network_status',
     interval: 30000,
     timeout: 10000
 };
@@ -657,7 +657,7 @@ function checkNetworkStatus() {
     xhr.open(
         'GET',
         NETWORK_CONFIG.endpoint +
-        '?_=' +
+        '&_=' +
         Date.now(),
         true
     );

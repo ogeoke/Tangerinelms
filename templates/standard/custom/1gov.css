@@ -646,6 +646,12 @@ body.theme-primary.light-skin.fixed .wrapper {
 .theme-primary.light-skin .main-header .full-screen:hover,
 .theme-primary.light-skin .main-header .full-screen:focus,
 .theme-primary.light-skin .main-header .full-screen:active,
+.theme-primary.light-skin .network-menu > a,
+.theme-primary.light-skin .network-menu.show > a,
+.theme-primary.light-skin .network-menu.open > a,
+.theme-primary.light-skin .network-menu > a:hover,
+.theme-primary.light-skin .network-menu > a:focus,
+.theme-primary.light-skin .network-menu > a:active,
 .theme-primary.light-skin .main-header .btn-group > a,
 .theme-primary.light-skin .main-header .btn-group.show > a,
 .theme-primary.light-skin .main-header .btn-group.open > a,
@@ -673,12 +679,28 @@ body.theme-primary.light-skin.fixed .wrapper {
 .theme-primary.light-skin .onegov-app-switcher.open > a,
 .theme-primary.light-skin .main-header .full-screen:hover,
 .theme-primary.light-skin .main-header .full-screen.show,
+.theme-primary.light-skin .network-menu > a:hover,
+.theme-primary.light-skin .network-menu.show > a,
+.theme-primary.light-skin .network-menu.open > a,
 .theme-primary.light-skin .main-header .btn-group > a:hover,
 .theme-primary.light-skin .main-header .btn-group.show > a,
 .theme-primary.light-skin .main-header .btn-group.open > a {
   border-color: rgba(0, 109, 67, 0.25) !important;
   background: rgba(0, 0, 0, 0.02) !important;
 }
+
+.theme-primary.light-skin .network-menu > a > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-primary.light-skin .network-menu > a:hover svg,
+.theme-primary.light-skin .network-menu.show > a svg,
+.theme-primary.light-skin .network-menu.open > a svg {
+  color: var(--color-dark) !important;
+}
+
 
 .theme-primary.light-skin .onegov-app-switcher > a i {
   order: 1;

@@ -208,7 +208,7 @@ function reload() {
     }
 }
 
-function download_meta_certificate(id_user, id_course, id_certificate, type, id_association = 0) {
+function download_certificate(id_user, id_course, id_certificate, type, id_association = 0) {
     const authenticReq = '<?php echo Util::getSignature(); ?>';
 
     if (!window.jspdf || !window.fabric) {

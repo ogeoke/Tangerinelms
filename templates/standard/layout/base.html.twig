@@ -425,7 +425,6 @@
                 var lang = e.target.value;
                 if (lang) {
                     setCookie('user_lang', lang, 365);
-                    setCookie('googtrans', '/en/' + lang, 365);
                     setCookie('googtrans', '/en/' + lang, 365, window.location.hostname);
                     updateLanguageUI(lang);
                 }

@@ -894,11 +894,25 @@ html body .sidebar-menu > li > a:hover {
   background: rgba(0, 0, 0, 0.04) !important;
 }
 
-html body .treeview-menu > li > a:hover,
-html body .treeview-menu > li.active > a {
+html body .treeview-menu > li > a:hover {
   background: transparent !important;
   color: var(--color-primary) !important;
   opacity: 1 !important;
+}
+
+.theme-primary.light-skin .treeview-menu > li.active:not(.treeview) > a {
+  background-color: var(--color-primary-color-light) !important;
+  color: var(--color-primary) !important;
+  border-radius: 8px !important;
+  opacity: 1 !important;
+  font-weight: 600 !important;
+}
+
+/* Ensure all active submenu elements (including nested parents) have green text */
+.theme-primary.light-skin .treeview-menu li.active > a,
+.theme-primary.light-skin .treeview-menu li.active > a i,
+.theme-primary.light-skin .treeview-menu li.active > a span {
+  color: var(--color-primary) !important;
 }
 
 html body .sidebar-menu > li.active > a,
@@ -1881,11 +1895,22 @@ body.sidebar-collapse {
 }
 
 /* Sidebar menu item active state override */
-.theme-primary.light-skin .sidebar-menu > li.active {
+.theme-primary.light-skin .sidebar-menu > li.active:not(.treeview) {
   background-color: var(--color-primary-color-light) !important;
   color: var(--color-primary) !important;
   border-left: none !important;
   border-radius: 8px;
+}
+
+.theme-primary.light-skin .sidebar-menu li.active {
+  border-left: none !important;
+}
+
+.theme-primary.light-skin .sidebar-menu li.active.treeview,
+.theme-primary.light-skin .sidebar-menu li.active.treeview > a,
+.theme-primary.light-skin .treeview-menu li.active.treeview > a {
+  background-color: transparent !important;
+  background: transparent !important;
 }
 
 .theme-primary.light-skin .sidebar-menu > li.active > a {

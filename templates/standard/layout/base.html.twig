@@ -101,6 +101,9 @@
     <link rel="stylesheet" type="text/css" href="{{ custom_css_path }}?v={{ Template_getVersion() }}" />
     {% endif %}
 
+    <!-- Flag Icons CSS (local) -->
+    <link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/addons/flag-icon/css/flag-icons.min.css?v={{ Template_getVersion() }}"/>
+
     <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/style_override.css?v={{ Template_getVersion() }}"/>
 
     {% if Layout_getClientStyle() is not empty %}
@@ -109,6 +112,8 @@
 
 </head>
 <body class="yui-skin-docebo yui-skin-sam {% block body_class %}{% endblock %}">
+    <!-- Hidden Google Translate widget target -->
+    <div id="google_translate_element" style="display: none !important;"></div>
 
     {#<div class="container-fluid">      #}
     {% block content %}
@@ -305,6 +310,71 @@
 
         // Call before loading Google script
         applySavedLanguage();
+
+        // Custom UI language translation handler
+        function changeLanguage(langCode) {
+            if (langCode === 'en') {
+                // Delete googtrans cookie or set it to empty
+                document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+                document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=" + window.location.hostname;
+                setCookie("user_lang", "en", 365);
+            } else {
+                setCookie("user_lang", langCode, 365);
+                setCookie("googtrans", "/en/" + langCode, 365);
+                setCookie("googtrans", "/en/" + langCode, 365, window.location.hostname);
+            }
+
+            var select = document.querySelector('.goog-te-combo');
+            if (select) {
+                select.value = langCode;
+                select.dispatchEvent(new Event('change'));
+            } else {
+                // Fallback: If Google Translate combo box hasn't loaded yet, reload to apply cookie translation on startup
+                window.location.reload();
+            }
+            updateLanguageUI(langCode);
+        }
+
+        // Update premium dropdown UI flags and label text
+        function updateLanguageUI(langCode) {
+            var langData = {
+                'en': { flag: '🇺🇸', label: 'English', country: 'us' },
+                'fr': { flag: '🇫🇷', label: 'Français', country: 'fr' },
+                'es': { flag: '🇪🇸', label: 'Español', country: 'es' },
+                'de': { flag: '🇩🇪', label: 'Deutsch', country: 'de' },
+                'ar': { flag: '🇸🇦', label: 'العربية', country: 'sa' },
+                'nl': { flag: '🇳🇱', label: 'Nederlands', country: 'nl' },
+                'hi': { flag: '🇮🇳', label: 'हिन्दी', country: 'in' }
+            };
+
+            var selected = langData[langCode] || langData['en'];
+
+            // Update the toggle flag icon (CSS class swap)
+            var toggleFlag = document.getElementById('currentLangFlag');
+            if (toggleFlag) {
+                // Remove any existing fi-xx class and add the new one
+                toggleFlag.className.split(' ').forEach(function(cls) {
+                    if (cls.match(/^fi-[a-z]{2}$/)) toggleFlag.classList.remove(cls);
+                });
+                toggleFlag.classList.add('fi-' + selected.country);
+            }
+
+            document.querySelectorAll('.current-lang-flag').forEach(function(el) {
+                el.textContent = selected.flag;
+            });
+            document.querySelectorAll('.current-lang-text').forEach(function(el) {
+                el.textContent = selected.label;
+            });
+
+            // Mark active class on the dropdown items
+            document.querySelectorAll('.lang-select-btn').forEach(function(el) {
+                if (el.getAttribute('data-lang-code') === langCode) {
+                    el.classList.add('active');
+                } else {
+                    el.classList.remove('active');
+                }
+            });
+        }
     </script>
 
     <script>
@@ -328,12 +398,48 @@
             window.addEventListener('load', loadGoogleTranslate);
         })();
 
+        // Sync and click event handlers on DOM ready
+        document.addEventListener('DOMContentLoaded', function () {
+            var savedLang = getCookie("user_lang") || "en";
+            updateLanguageUI(savedLang);
+
+            // Handle dropdown selection clicks via event delegation
+            document.addEventListener('click', function (e) {
+                var btn = e.target.closest('.lang-select-btn');
+                if (btn) {
+                    e.preventDefault();
+                    var langCode = btn.getAttribute('data-lang-code');
+                    changeLanguage(langCode);
+                }
+            });
+
+            // Keep Google Translate select elements in sync with the cookie once initialized
+            var syncInterval = setInterval(function () {
+                var select = document.querySelector('.goog-te-combo');
+                if (select) {
+                    var currentSavedLang = getCookie("user_lang") || "en";
+                    if (select.value !== currentSavedLang) {
+                        select.value = currentSavedLang;
+                        select.dispatchEvent(new Event('change'));
+                    }
+                    clearInterval(syncInterval);
+                }
+            }, 100);
+
+            // Timeout to clear sync interval if Google Translate fails to load
+            setTimeout(function () {
+                clearInterval(syncInterval);
+            }, 15000);
+        });
+
+        // Sync any manual native changes (just in case)
         document.addEventListener('change', function (e) {
             if (e.target && e.target.classList.contains('goog-te-combo')) {
                 var lang = e.target.value;
                 if (lang) {
                     setCookie('user_lang', lang, 365);
-                    setCookie('googtrans', '/en/' + lang, 365);
+                    setCookie('googtrans', '/en/' + lang, 365, window.location.hostname);
+                    updateLanguageUI(lang);
                 }
             }
         }, true);

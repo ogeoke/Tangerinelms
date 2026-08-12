@@ -111,9 +111,7 @@ $(function () {
                     <div class="navbar-custom-menu r-side">
                         <ul class="nav navbar-nav">
                             <!-- Add the translate widget here -->
-                            <li class="nav-item d-inline-flex align-items-center gtel">
-                                <div id="google_translate_element"></div>
-                            </li>
+                            {% include 'partials/language_switcher.html.twig' %}
 
                             <li class="btn-group nav-item d-lg-inline-flex d-none">
                                 <a href="#" data-provide="fullscreen"

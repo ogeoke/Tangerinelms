@@ -32,7 +32,7 @@
             <div class="modal-header" style="background: var(--color-primary); color: var(--color-secondary-text);">
             <h3 class="modal-title text-center" id="systemVariableModalTitle">Create New</h3>
             <button type="button" class="close" data-bs-dismiss="modal"  style="color: var(--primary-color);">
-                <span aria-hidden="true" style="font-size: 4rem;">&times;</span>
+                <span aria-hidden="true" style="font-size: 2rem;">&times;</span>
             </button>
             </div>
             <?php echo Form::openForm('sysvariableForm', 'ajax.adm_server.php?r=adm/setting/savesysvariables')
@@ -68,8 +68,115 @@
     </div>
 </div>
 
+<div class="modal fade" id="systemVariableImportModal" tabindex="-1" role="dialog" aria-labelledby="systemVariableImportModalTitle" aria-hidden="true" style="background: hsla(0, 0%, 90%, 0.584);">
+    <div class="modal-dialog modal-dialog-centered modal-lg p-5" role="document">
+        <div class="modal-content">
+            <div class="modal-header" style="background: var(--color-primary); color: var(--color-secondary-text);">
+            <h3 class="modal-title text-center" id="systemVariableImportModalTitle">CSV Import</h3>
+            <button type="button" class="close" data-bs-dismiss="modal"  style="color: var(--primary-color);">
+                <span aria-hidden="true" style="font-size: 2rem;">&times;</span>
+            </button>
+            </div>
+            <?php echo Form::openForm('sysvariableImportForm', 'ajax.adm_server.php?r=adm/setting/importsysvariables', false, 'post', 'multipart/form-data')
+                    . Form::openElementSpace(); ?>
+            <div class="modal-body">
+                <p class="pcontainer-feedback hidden" id="importAlertDiv">
+                    <span class="ico-sprite fd_info">
+                        <span>Details</span>
+                    </span>
+                    <span id="importMsgDiv">successfully completed</span>
+                </p>
+                <div class="form-group">
+                    <label for="csv_file">CSV File</label>
+                    <input type="file" class="form-control" id="csv_file" name="csv_file" accept=".csv" required>
+                    <small class="text-muted">File format: each row must contain <strong>Short Code</strong> and <strong>Description</strong> separated by a comma (e.g. <code>FIN,Finance</code>). An optional header row is skipped automatically.</small>
+                    <a href="index.php?r=adm/setting/downloadsysvariablestemplate" class="forma-button btn-sm mt-2"><i class="fa fa-download mr-1"></i> Download sample template</a>
+                </div>
+                <div id="importResultDiv" class="hidden"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="importButton" class="forma-button">Upload & Import</button>
+                <button type="button" class="forma-button forma-button-v1" data-bs-dismiss="modal">Close</button>
+                <div id="importLoadingDiv" class="dialog_loading_msg hidden"><span style="float:left;">Processing please wait ...</span></div>
+            </div>
+            <?php  echo Form::closeElementSpace() . Form::CloseForm(); ?>
+        </div>
+    </div>
+</div>
+
 <script type="text/javascript">
 $(function(){
+    $('#systemVariableImportModal').on('show.bs.modal', function (event) {
+        var button = $(event.relatedTarget)
+        var title = button.data('modal-title')
+        var action = button.data('href')
+        var modal = $(this)
+        modal.find('.modal-title').text(title)
+        modal.find('.modal-content #sysvariableImportForm').attr('action', action)
+        modal.find('#importAlertDiv').addClass('hidden')
+        modal.find('#importResultDiv').addClass('hidden').empty()
+        modal.find('#csv_file').val('')
+    });
+
+    $('#systemVariableImportModal').on('hidden.bs.modal', function (event) {
+        window.location.reload();
+    });
+
+    $('#importButton').on('click', function(e) {
+        e.preventDefault();
+        var alertDiv = $("#importAlertDiv")
+        var msgDiv = $("#importMsgDiv")
+        var loadingDiv = $("#importLoadingDiv")
+        var resultDiv = $("#importResultDiv")
+        var form = $('#sysvariableImportForm');
+        var file = $('#csv_file')[0].files[0];
+
+        alertDiv.addClass('hidden')
+        resultDiv.addClass('hidden').empty()
+
+        if (!file) {
+            msgDiv.html('Please select a CSV file to import.')
+            alertDiv.removeClass('hidden')
+            return
+        }
+
+        var formData = new FormData(form[0]);
+        loadingDiv.removeClass('hidden')
+        $.ajax({
+            'url': form.attr('action'),
+            'type': 'POST',
+            'data': formData,
+            'processData': false,
+            'contentType': false,
+            'success': function(data) {
+                try {
+                    var response = JSON.parse(data);
+                    msgDiv.html(response.message)
+                    alertDiv.removeClass('hidden')
+                    if (response.errors && response.errors.length > 0) {
+                        var html = '<table class="table table-sm"><thead><tr><th>Line</th><th>Short Code</th><th>Error</th></tr></thead><tbody>';
+                        response.errors.forEach(function(err) {
+                            html += '<tr><td>' + err.line + '</td><td>' + (err.code || '-') + '</td><td>' + err.message + '</td></tr>';
+                        });
+                        html += '</tbody></table>';
+                        resultDiv.html(html).removeClass('hidden')
+                    }
+                } catch (e) {
+                    msgDiv.html(e)
+                    alertDiv.removeClass('hidden')
+                    console.log(e);
+                }
+                loadingDiv.addClass('hidden')
+            },
+            'error': function(request, error) {
+                loadingDiv.addClass('hidden')
+                msgDiv.html(error)
+                alertDiv.removeClass('hidden')
+                console.log(error);
+            }
+        });
+    });
+
     $('#systemVariableModal').on('show.bs.modal', function (event) {
         var button = $(event.relatedTarget)
         var title = button.data('modal-title')

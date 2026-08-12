@@ -101,6 +101,9 @@
     <link rel="stylesheet" type="text/css" href="{{ custom_css_path }}?v={{ Template_getVersion() }}" />
     {% endif %}
 
+    <!-- Flag Icons CSS (local) -->
+    <link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/addons/flag-icon/css/flag-icons.min.css?v={{ Template_getVersion() }}"/>
+
     <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/style_override.css?v={{ Template_getVersion() }}"/>
 
     {% if Layout_getClientStyle() is not empty %}
@@ -335,16 +338,26 @@
         // Update premium dropdown UI flags and label text
         function updateLanguageUI(langCode) {
             var langData = {
-                'en': { flag: '🇺🇸', label: 'English' },
-                'fr': { flag: '🇫🇷', label: 'Français' },
-                'es': { flag: '🇪🇸', label: 'Español' },
-                'de': { flag: '🇩🇪', label: 'Deutsch' },
-                'ar': { flag: '🇸🇦', label: 'العربية' },
-                'nl': { flag: '🇳🇱', label: 'Nederlands' },
-                'hi': { flag: '🇮🇳', label: 'हिन्दी' }
+                'en': { flag: '🇺🇸', label: 'English', country: 'us' },
+                'fr': { flag: '🇫🇷', label: 'Français', country: 'fr' },
+                'es': { flag: '🇪🇸', label: 'Español', country: 'es' },
+                'de': { flag: '🇩🇪', label: 'Deutsch', country: 'de' },
+                'ar': { flag: '🇸🇦', label: 'العربية', country: 'sa' },
+                'nl': { flag: '🇳🇱', label: 'Nederlands', country: 'nl' },
+                'hi': { flag: '🇮🇳', label: 'हिन्दी', country: 'in' }
             };
 
             var selected = langData[langCode] || langData['en'];
+
+            // Update the toggle flag icon (CSS class swap)
+            var toggleFlag = document.getElementById('currentLangFlag');
+            if (toggleFlag) {
+                // Remove any existing fi-xx class and add the new one
+                toggleFlag.className.split(' ').forEach(function(cls) {
+                    if (cls.match(/^fi-[a-z]{2}$/)) toggleFlag.classList.remove(cls);
+                });
+                toggleFlag.classList.add('fi-' + selected.country);
+            }
 
             document.querySelectorAll('.current-lang-flag').forEach(function(el) {
                 el.textContent = selected.flag;

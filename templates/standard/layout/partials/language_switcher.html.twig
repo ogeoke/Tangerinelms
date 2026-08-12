@@ -1,14 +1,15 @@
 <li class="dropdown custom-language-picker nav-item">
-    <a href="#" class="waves-effect waves-light bg-theme nav-link dropdown-toggle d-flex align-items-center onegov-header-toggle" data-bs-toggle="dropdown" title="Change Language" id="langPickerDropdown">
-        <i class="fa-solid fa-language"></i>
+    <a href="#" class="waves-effect waves-light bg-theme nav-link dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown" title="Change Language" id="langPickerDropdown">
+        <span class="fi fi-us lang-toggle-flag" id="currentLangFlag"></span>
+        <i class="fa fa-caret-down dropdown-arrow"></i>
     </a>
     <ul class="dropdown-menu animated bounceIn dropdown-menu-end" aria-labelledby="langPickerDropdown">
-        <li><a class="dropdown-item d-flex align-items-center lang-select-btn" href="#" data-lang-code="en"><img src="{{ Layout_getPath() }}static/images/flags/us.svg" width="16" alt="US" class="me-2" style="border-radius: 2px; box-shadow: 0 0 1px rgba(0,0,0,0.2);"> English</a></li>
-        <li><a class="dropdown-item d-flex align-items-center lang-select-btn" href="#" data-lang-code="fr"><img src="{{ Layout_getPath() }}static/images/flags/fr.svg" width="16" alt="FR" class="me-2" style="border-radius: 2px; box-shadow: 0 0 1px rgba(0,0,0,0.2);"> Français</a></li>
-        <li><a class="dropdown-item d-flex align-items-center lang-select-btn" href="#" data-lang-code="es"><img src="{{ Layout_getPath() }}static/images/flags/es.svg" width="16" alt="ES" class="me-2" style="border-radius: 2px; box-shadow: 0 0 1px rgba(0,0,0,0.2);"> Español</a></li>
-        <li><a class="dropdown-item d-flex align-items-center lang-select-btn" href="#" data-lang-code="de"><img src="{{ Layout_getPath() }}static/images/flags/de.svg" width="16" alt="DE" class="me-2" style="border-radius: 2px; box-shadow: 0 0 1px rgba(0,0,0,0.2);"> Deutsch</a></li>
-        <li><a class="dropdown-item d-flex align-items-center lang-select-btn" href="#" data-lang-code="ar"><img src="{{ Layout_getPath() }}static/images/flags/sa.svg" width="16" alt="SA" class="me-2" style="border-radius: 2px; box-shadow: 0 0 1px rgba(0,0,0,0.2);"> العربية</a></li>
-        <li><a class="dropdown-item d-flex align-items-center lang-select-btn" href="#" data-lang-code="nl"><img src="{{ Layout_getPath() }}static/images/flags/nl.svg" width="16" alt="NL" class="me-2" style="border-radius: 2px; box-shadow: 0 0 1px rgba(0,0,0,0.2);"> Nederlands</a></li>
-        <li><a class="dropdown-item d-flex align-items-center lang-select-btn" href="#" data-lang-code="hi"><img src="{{ Layout_getPath() }}static/images/flags/in.svg" width="16" alt="IN" class="me-2" style="border-radius: 2px; box-shadow: 0 0 1px rgba(0,0,0,0.2);"> हिन्दी</a></li>
+        <li><a class="dropdown-item d-flex align-items-center lang-select-btn" href="#" data-lang-code="en"><span class="fi fi-us me-2 lang-flag-icon"></span> English</a></li>
+        <li><a class="dropdown-item d-flex align-items-center lang-select-btn" href="#" data-lang-code="fr"><span class="fi fi-fr me-2 lang-flag-icon"></span> Français</a></li>
+        <li><a class="dropdown-item d-flex align-items-center lang-select-btn" href="#" data-lang-code="es"><span class="fi fi-es me-2 lang-flag-icon"></span> Español</a></li>
+        <li><a class="dropdown-item d-flex align-items-center lang-select-btn" href="#" data-lang-code="de"><span class="fi fi-de me-2 lang-flag-icon"></span> Deutsch</a></li>
+        <li><a class="dropdown-item d-flex align-items-center lang-select-btn" href="#" data-lang-code="ar"><span class="fi fi-sa me-2 lang-flag-icon"></span> العربية</a></li>
+        <li><a class="dropdown-item d-flex align-items-center lang-select-btn" href="#" data-lang-code="nl"><span class="fi fi-nl me-2 lang-flag-icon"></span> Nederlands</a></li>
+        <li><a class="dropdown-item d-flex align-items-center lang-select-btn" href="#" data-lang-code="hi"><span class="fi fi-in me-2 lang-flag-icon"></span> हिन्दी</a></li>
     </ul>
 </li>

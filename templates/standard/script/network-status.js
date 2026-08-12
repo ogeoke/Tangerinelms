@@ -7,7 +7,7 @@ const NETWORK_COLORS = {
 };
 
 const NETWORK_CONFIG = {
-    endpoint: 'index.php?r=adm/homepage/network_status',
+    endpoint: '/favicon.ico',
     interval: 30000,
     timeout: 10000
 };
@@ -24,9 +24,7 @@ let lastSyncTimer = null;
 */
 
 function initializeNetworkTooltip() {
-
-    const networkMenu =
-        document.querySelector('.network-menu');
+    const networkMenu = document.querySelector('.network-menu');
 
     if (
         !networkMenu ||
@@ -48,9 +46,7 @@ function initializeNetworkTooltip() {
 }
 
 function updateNetworkTooltip(label, strength, connectionType) {
-
-    const networkMenu =
-        document.querySelector('.network-menu');
+    const networkMenu = document.querySelector('.network-menu');
 
     if (!networkMenu) {
         return;
@@ -59,14 +55,11 @@ function updateNetworkTooltip(label, strength, connectionType) {
     let tooltipText;
 
     if (label === 'No Connection') {
-
         tooltipText =
             'No Connection';
 
     } else {
-
-        tooltipText =
-            `${label.replace(' Connection', '')} · ${strength}% · ${connectionType}`;
+        tooltipText = `${label.replace(' Connection', '')} · ${strength}% · ${connectionType}`;
     }
 
 
@@ -136,7 +129,6 @@ function colorElement(element, color) {
 */
 
 function setNetworkStatus(status) {
-
     const inner = document.getElementById('networkInner');
     const middle = document.getElementById('networkMiddle');
     const outer = document.getElementById('networkOuter');
@@ -158,28 +150,20 @@ function setNetworkStatus(status) {
             colorElement(outer, NETWORK_COLORS.strong);
             colorElement(dot, NETWORK_COLORS.strong);
             break;
-
-
         case 'good':
             colorElement(inner, NETWORK_COLORS.good);
             colorElement(middle, NETWORK_COLORS.good);
             colorElement(dot, NETWORK_COLORS.good);
             break;
-
-
         case 'weak':
             colorElement(inner, NETWORK_COLORS.weak);
             colorElement(dot, NETWORK_COLORS.weak);
             break;
-
-
         case 'poor':
-
             colorElement(
                 dot,
                 NETWORK_COLORS.poor
             );
-
             break;
     }
 }
@@ -219,9 +203,7 @@ function setHeaderNetworkStatus(status) {
 
 
     switch (status) {
-
         case 'strong':
-
             colorElement(
                 inner,
                 NETWORK_COLORS.strong
@@ -241,11 +223,8 @@ function setHeaderNetworkStatus(status) {
                 dot,
                 NETWORK_COLORS.strong
             );
-
             break;
-
         case 'good':
-
             colorElement(
                 inner,
                 NETWORK_COLORS.good
@@ -260,11 +239,8 @@ function setHeaderNetworkStatus(status) {
                 dot,
                 NETWORK_COLORS.good
             );
-
             break;
-
         case 'weak':
-
             colorElement(
                 inner,
                 NETWORK_COLORS.weak
@@ -274,16 +250,12 @@ function setHeaderNetworkStatus(status) {
                 dot,
                 NETWORK_COLORS.weak
             );
-
             break;
-
         case 'poor':
-
             colorElement(
                 dot,
                 NETWORK_COLORS.poor
             );
-
             break;
     }
 }
@@ -296,7 +268,6 @@ function setHeaderNetworkStatus(status) {
 */
 
 function getNetworkState(latency) {
-
     if (latency <= 150) {
         return {
             status: 'strong',
@@ -304,7 +275,6 @@ function getNetworkState(latency) {
             strength: 100
         };
     }
-
 
     if (latency <= 400) {
         return {
@@ -314,7 +284,6 @@ function getNetworkState(latency) {
         };
     }
 
-
     if (latency <= 600) {
         return {
             status: 'weak',
@@ -322,7 +291,6 @@ function getNetworkState(latency) {
             strength: 45
         };
     }
-
 
     return {
         status: 'poor',
@@ -339,7 +307,6 @@ function getNetworkState(latency) {
 */
 
 function setOfflineVisual(isOffline) {
-
     const onlineIcon =
         document.getElementById(
             'networkOnlineIcon'
@@ -362,7 +329,6 @@ function setOfflineVisual(isOffline) {
 
 
     if (isOffline) {
-
         if (onlineIcon) {
             onlineIcon.style.display = 'none';
         }
@@ -482,7 +448,7 @@ function updateLastSync() {
     if (!lastSyncTimer) {
         lastSyncTimer = setInterval(
             updateLastSyncDisplay,
-            5000
+            1000
         );
     }
 }
@@ -637,35 +603,23 @@ function handleOffline() {
 */
 
 function checkNetworkStatus() {
-
     if (!navigator.onLine) {
-
         handleOffline();
-
         return;
     }
 
-
-    const xhr =
-        new XMLHttpRequest();
-
-
-    const startTime =
-        performance.now();
-
+    const xhr = new XMLHttpRequest();
+    const startTime = performance.now();
 
     xhr.open(
         'GET',
         NETWORK_CONFIG.endpoint +
-        '&_=' +
+        '?_=' +
         Date.now(),
         true
     );
 
-
-    xhr.timeout =
-        NETWORK_CONFIG.timeout;
-
+    xhr.timeout = NETWORK_CONFIG.timeout;
 
     xhr.setRequestHeader(
         'X-Requested-With',
@@ -674,31 +628,14 @@ function checkNetworkStatus() {
 
 
     xhr.onload = function () {
-
         const latency =
             Math.round(
                 performance.now() -
                 startTime
             );
 
-
-        if (
-            xhr.status >= 200 &&
-            xhr.status < 300
+        if (xhr.status >= 200 && xhr.status < 300
         ) {
-
-            try {
-
-                const response =
-                    JSON.parse(
-                        xhr.responseText
-                    );
-
-
-                if (
-                    response.success === true
-                ) {
-
                     handleOnline(
                         latency
                     );
@@ -706,31 +643,16 @@ function checkNetworkStatus() {
                     return;
                 }
 
-            } catch (error) {
-
-                console.error(
-                    'Invalid network status response:',
-                    error
-                );
-            }
-        }
-
-
         handleOffline();
     };
-
 
     xhr.onerror = function () {
-
         handleOffline();
     };
-
 
     xhr.ontimeout = function () {
-
         handleOffline();
     };
-
 
     xhr.send();
 }
@@ -743,22 +665,16 @@ function checkNetworkStatus() {
 */
 
 function setupNetworkSyncButton() {
-
     const button =
         document.getElementById(
             'networkSyncButton'
         );
 
-
     if (!button) {
         return;
     }
 
-
-    button.addEventListener(
-        'click',
-        function (event) {
-
+    button.addEventListener('click', function (event) {
             event.stopPropagation();
 
             if (
@@ -767,31 +683,17 @@ function setupNetworkSyncButton() {
                 return;
             }
 
-
-            button.dataset.syncing =
-                'true';
-
-
-            const originalText =
-                button.textContent;
-
-
-            button.textContent =
-                'Checking...';
-
+            button.dataset.syncing = 'true';
+            const originalText = button.textContent;
+            button.textContent = 'Checking...';
 
             checkNetworkStatus();
 
 
             setTimeout(
                 function () {
-
-                    button.dataset.syncing =
-                        'false';
-
-                    button.textContent =
-                        originalText;
-
+                    button.dataset.syncing = 'false';
+                    button.textContent = originalText;
                 },
                 1000
             );
@@ -806,10 +708,13 @@ function setupNetworkSyncButton() {
 */
 
 function initializeNetworkStatus() {
-
     initializeNetworkTooltip();
-    checkNetworkStatus();
     setupNetworkSyncButton();
+
+    setTimeout(function () {
+        checkNetworkStatus();
+    }, 1000);
+
     setInterval(
         checkNetworkStatus,
         NETWORK_CONFIG.interval
@@ -817,10 +722,9 @@ function initializeNetworkStatus() {
 }
 
 
-document.addEventListener(
-    'DOMContentLoaded',
-    initializeNetworkStatus
-);
+window.addEventListener('load', function () {
+    initializeNetworkStatus();
+});
 
 
 /*

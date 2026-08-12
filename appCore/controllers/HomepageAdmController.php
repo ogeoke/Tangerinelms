@@ -1505,15 +1505,6 @@ class HomepageAdmController extends AdmController
         exit;
     }
 
-    public function network_status()
-    {
-        echo json_encode([
-            'success' => true,
-            'timestamp' => time()
-        ]);
-        exit;
-    }
-
     public function request_demo()
     {
         header('Content-Type: application/json');

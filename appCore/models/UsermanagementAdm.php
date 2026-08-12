@@ -177,13 +177,21 @@ class UsermanagementAdm extends Model implements Accessible
         return $output;
     }
 
-    public function getUsersList($idOrg, $descendants = false, $pagination = [], $filter = false, $usersFilter = false, $learning_filter = 'none', $columnsFilter = [], $userStatus = 'all')
+    public function getUsersList($idOrg, $descendants = false, $pagination = [], $filter = false, $usersFilter = false, $learning_filter = 'none', $columnsFilter = [], $userStatus = 'all', $includeTenantName = false)
     {
         require_once _adm_ . '/lib/lib.field.php';
 
         $acl_man = \FormaLms\lib\Forma::getAclManager();
         $acl_man->include_suspended = true;
         $userStatusFilter  = $this->getuserStatusFilter($userStatus);
+    
+        $tenantJoin = '';
+        $tenantSelect = '';
+        
+        if ($includeTenantName) {
+            $tenantJoin = ' LEFT JOIN core_domain_configs AS d ON d.orgId = u.tenant_id ';
+            $tenantSelect = ', d.title AS tenant_name ';
+        }
         
         //retrieve custom fields definitions data
         $fman = new FieldList();
@@ -234,6 +242,11 @@ class UsermanagementAdm extends Model implements Accessible
                         break;
                     case 'is_ldap':
                         $sort = 'u.is_ldap';
+                        break;
+                    case 'tenant_name':
+                        if ($includeTenantName) {
+                            $sort = 'd.title';
+                        }
                         break;
 
                     //dynamic other fields
@@ -386,7 +399,8 @@ class UsermanagementAdm extends Model implements Accessible
             //query with sorting on standard %adm_user field
             case 'standard':
                 $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid, u.is_ldap '
-                    . ' FROM %adm_user as u ';
+                    . $tenantSelect 
+                    . ' FROM %adm_user as u ' . $tenantJoin;
                 if ($idOrg || $is_subadmin) {
                     $query .= ' JOIN (SELECT idstMember FROM %adm_group_members AS gm WHERE gm.idst IN ( ' . implode(',', $id_groups) . ' ))'
                         . ' AS uit ON uit.idstMember = u.idst';

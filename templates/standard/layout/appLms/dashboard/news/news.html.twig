@@ -23,31 +23,23 @@
         </div>
 
                 {% if block.news is empty %}
-                <div class="box">
-                    <div class="box-body">
-                        <div class="alert alert-info text-center">{{ Lang_translate('_THERE_IS_NO_NEWS', 'standard') }}</div>
+                    <div class="box">
+                        <div class="box-body">
+                            <div class="alert alert-info bg-theme text-center m-10">{{ Lang_translate('_THERE_IS_NO_NEWS', 'standard') }}</div>
+                        </div>
                     </div>
-                </div>
                 {% else %}
-
-                        {% for n in block.news|slice(0, 4) %}
-                            <div class="box mb-10">
-                                <div class="box-body py-2">
-                                    <div class="d-flex align-items-center justify-content-between">
-                                        <div class="d-flex align-items-center mt-10 mb-10">
-                                            <div class="d-flex flex-column fw-500">
-                                                <small class="text-fade">{{ n.date|date("d") }}/{{ n.date|date("m") }}/{{ n.date|date("Y") }} {% if n.important == 1%} <i class="fa fa-exclamation-circle" style="color: red; margin-left: 10px" title="Important" alt="Important"></i> {% endif %}</small>
-                                                <a href="{{ n.url}}" class="text-dark hover-primary mb-1 fs-16">{{ n.title | raw }}</a>
-                                                <medium class="text-fade">{{ Util_cut(n.shortDescriptions|striptags,78) }}</medium>
-                                            </div>
-                                        </div>
-                                        <a href="{{ n.url }}">
-                                            <span class="icon-Arrow-right fs-24"><span class="path1"></span><span class="path2"></span></span>
-                                        </a>
-                                    </div>
+                    {% for n in block.news|slice(0, 4) %}
+                        <div class="box mb-15">
+                            <div class="box-body">
+                                <div class="d-flex flex-column fw-500">
+                                    <small class="text-fade mb-5">{{ n.date|date("d/m/Y") }} {% if n.important == 1%} <i class="fa fa-exclamation-circle" style="color: red; margin-left: 10px" title="Important" alt="Important"></i> {% endif %}</small>
+                                    <a href="{{ n.url }}" class="text-dark hover-primary mb-5 fs-16"><strong>{{ n.title | raw }}</strong></a>
+                                    <span class="text-fade fs-14">{{ Util_cut(n.shortDescriptions|striptags,78) }}</span>
                                 </div>
                             </div>
-                        {% endfor %}
+                        </div>
+                    {% endfor %}
 
                     {% if block.data.show_button %}
                         <a class="forma-button d-button--cert text-center" title="" href="{{ block.link }}">
@@ -55,7 +47,6 @@
                         </a>
                     {% endif %}
                 {% endif %}
-
     </div>
 
 {% endblock %}

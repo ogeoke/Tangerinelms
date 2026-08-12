@@ -91,6 +91,43 @@ if ($maintenance === "on") {
     }
 }
 
+// --- 1Gov SSO Integration ---
+// Automatically authenticate users arriving from the 1Gov parent application.
+// Requires: ONEGOV_BASE_URL, ONEGOV_API_URL, ONEGOV_VALIDATE_USER_URL, ONEGOV_LOGOUT_URL in .env, onegov_id column in core_user (migration).
+if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
+    require_once _base_ . '/lib/OneGov/OneGovAuthService.php';
+
+    if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov()) {
+        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+
+        if (!$currentUser->isLoggedIn()) {
+            // Not logged in on a 1Gov instance — attempt SSO or redirect back
+            if (\FormaLms\lib\OneGov\OneGovAuthService::shouldAuthenticate()) {
+                $oneGovAuth = \FormaLms\lib\OneGov\OneGovAuthService::getInstance();
+
+                if ($oneGovAuth->authenticate()) {
+                    Util::jump_to('index.php?r=' . $oneGovAuth->getPostLoginRedirect());
+                    exit;
+                }
+
+                \FormaLms\lib\OneGov\OneGovAuthService::renderErrorAndRedirect(
+                    $oneGovAuth->getLastAuthenticationError()
+                );
+            }
+
+            // Requests originating from 1Gov must never fall back to local login
+            if (is1GovSource()) {
+                $redirectUrl = \FormaLms\lib\OneGov\OneGovAuthService::getRedirectUrl();
+                \Util::jump_to($redirectUrl, '', false, true);
+                exit;
+            }
+
+            // Otherwise, continue to the normal Forma login page.
+        }
+    }
+}
+// --- End 1Gov SSO Integration ---
+
 // old SSO-URL backward compatibility
 $sso =
     FormaLms\lib\Get::req("login_user", DOTY_MIXED, false) &&
@@ -103,7 +140,7 @@ $clientName = strtolower(\EnvUtil::getEnv('CLIENT_NAME') ?: '');
 
 $excludedInstances = [
     'humanmanager',
-    '1Gov'
+    '1gov'
 ];
 
 $defaultUrl = (isCloudInstance() && empty(TenantContext::getSubdomain())

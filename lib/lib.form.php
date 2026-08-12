@@ -1412,7 +1412,7 @@ class Form
     return '<textarea class="form-control ' . $css_text . '" id="' . $id . '" name="' . $name . '" rows="' . $rows . '" cols="' . $cols . '" maxlength="' . $maxlength . '" ' . $other_param . '>' . $value . '</textarea>';
   }
 
-  public static function getSimpleTextarea($label_name, $id, $name, $value = '', $css_line = false, $css_label = false, $css_text = false, $rows = 5, $cols = 22, $afterlabel = '', $maxlength = null)
+  public static function getSimpleTextarea($label_name, $id, $name, $value = '', $css_line = false, $css_label = false, $css_text = false, $rows = 5, $cols = 22, $afterlabel = '', $maxlength = null,  $other_param = '')
   {
     if ($css_line === false) {
       $css_line = 'form_line_l';
@@ -1442,7 +1442,7 @@ class Form
 
     return '<div class="' . $css_line . '">'
       . '<p><label class="' . $css_label . '" for="' . $id . '">' . $label_name . ' ' . $maxlength_info . '</label></p>'
-      . Form::getInputTextarea($id, $name, $value, $css_text, $rows, $cols, $maxlength)
+      . Form::getInputTextarea($id, $name, $value, $css_text, $rows, $cols, $maxlength, $other_param)
       . '' . $afterlabel . '</div>' . $script;
   }
 

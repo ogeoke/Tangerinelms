@@ -83,7 +83,7 @@ class SupportdeskAlms extends Model
 
         //check if the current user is a special user
         $userFilterQuery = " AND t.user_id = " . $this->curUserIdst;
-        if (isSpecialUser()) {
+        if (isSuperAdmin()) {
             $userFilterQuery = '';
         }
 

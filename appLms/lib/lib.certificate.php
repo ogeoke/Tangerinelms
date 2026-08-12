@@ -243,6 +243,8 @@ class Certificate
             }
         }
 
+        $query .= ' ORDER BY ca.on_date DESC';
+
         $assigned = [];
         $res = sql_query($query);
         while ($row = sql_fetch_assoc($res)) {
@@ -933,8 +935,8 @@ class Certificate
         AND idAssociation = ' . $id_association;
 
         $result = sql_query($query_certificate);
-
-        if (sql_num_rows($result) > 0) {
+        $certificate_exists = sql_num_rows($result) > 0;
+        if ($certificate_exists) {
             $row = sql_fetch_assoc($result);
             $cert_template = $row['cert_template'];
 
@@ -972,10 +974,18 @@ class Certificate
 
         $the_date = date('Y-m-d H:i:s');
         if (!$isAggregatedCert) {
-            $query = 'INSERT INTO ' . $GLOBALS['prefix_lms'] . "_certificate_assign "
-                . " (id_certificate, id_course, id_user, on_date, cert_template) "
-                . " VALUES "
-                . " ('" . $id_certificate . "', '" . $id_course . "', '" . $id_user . "', '" . $the_date . "', '" . sanitizeData($cert_structure) . "') ";
+            if ($certificate_exists) { 
+                $query = 'UPDATE ' . $GLOBALS['prefix_lms'] . "_certificate_assign " 
+                    . " SET cert_template = '" . sanitizeData($cert_structure) . "', " 
+                    . " on_date = '" . $the_date . "' " . " 
+                    WHERE id_certificate = '" . $id_certificate . "' " . " AND id_course = '" . $id_course . "' " . " 
+                    AND id_user = '" . $id_user . "' ";
+            } else {
+                $query = 'INSERT INTO ' . $GLOBALS['prefix_lms'] . "_certificate_assign "
+                    . " (id_certificate, id_course, id_user, on_date, cert_template) "
+                    . " VALUES "
+                    . " ('" . $id_certificate . "', '" . $id_course . "', '" . $id_user . "', '" . $the_date . "', '" . sanitizeData($cert_structure) . "') ";
+            }
         } else {
             $query = 'UPDATE ' . $aggCertLib->table_assign_agg_cert
                 . " SET cert_template = '" . sanitizeData($cert_structure) . "', on_date = '" . $the_date . "' "

@@ -362,7 +362,7 @@ class TenantContext
     public static function isCloudInstance(): bool
     {
         $instance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
-        $cloudInstances = ['cloud', 'humanmanager'];
+        $cloudInstances = ['cloud', 'humanmanager','1gov'];
 
         return in_array($instance, $cloudInstances, true);
     }

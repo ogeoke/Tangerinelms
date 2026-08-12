@@ -2079,6 +2079,8 @@ function importquest()
 
     unset($supported_format[-1]);
 
+    $expectedExtensions = [0 => 'gift', 1 => 'csv',];
+
     $title = ['index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded => $lang->def('_TEST_SECTION'), $lang->def('_IMPORT')];
     cout(
         getTitleArea($title, 'quest_bank')
@@ -2102,7 +2104,67 @@ function importquest()
             . $form->closeButtonSpace()
             . $form->closeForm()
 
-            . '</div>',
+            . '</div>
+            <script>
+                document.addEventListener("DOMContentLoaded", function () {
+
+                    var form = document.getElementById("import_form");
+                    var fileInput = document.getElementById("import_file");
+
+                    if (!form || !fileInput) {
+                        return;
+                    }
+
+                    var expectedExtensions = ' . json_encode($expectedExtensions) . ';
+
+                    form.addEventListener("submit", function (e) {
+
+                        if (!fileInput.files.length) {
+                            return;
+                        }
+
+                        var selectedFormat = document.querySelector("input[name=\'file_format\']:checked");
+
+                        if (!selectedFormat) {
+                            return;
+                        }
+
+                        var expectedExtension = expectedExtensions[selectedFormat.value];
+
+                        if (!expectedExtension) {
+                            return;
+                        }
+
+                        var fileName = fileInput.files[0].name.toLowerCase();
+                        var parts = fileName.split(".");
+
+                        if (parts.length < 2) {
+                            e.preventDefault();
+                            Swal.fire({
+                                icon: "error",
+                                title: "Invalid File",
+                                text: "Please select a valid file with an extension."
+                            }); 
+                           fileInput.value = "";
+                            return;
+                        }
+
+                        var extension = parts.pop();
+
+                        if (extension !== expectedExtension) {
+                            e.preventDefault();
+                        Swal.fire({
+                            icon: "error",
+                            title: "Invalid File Type",
+                            html: "You selected the <b>" + expectedExtension.toUpperCase() + "</b> format but uploaded a <code>." + extension + "</code> file.<br><br>Please upload a <b>." + expectedExtension + "</b> file.",
+                            confirmButtonText: "Try Again"
+                        });                           
+                        fileInput.value = "";
+                        }
+                    });
+
+                });
+                </script>',
         'content'
     );
 }
@@ -2135,6 +2197,25 @@ function doimportquest()
             . '<div class="std_block yui-skin-docebo">'
             . getBackUi('index.php?modname=test&amp;op=defpoint&amp;idTest=' . $idTest . '&amp;back_url=' . $back_coded, $lang->def('_BACK'))
     );
+    $expectedExtensions = [0 => 'gift',1 => 'csv'];
+
+    if (!isset($expectedExtensions[$file_format])) {
+        \FormaLms\lib\Forma::addError('Invalid format selected.');
+        Util::jump_to($back_url);
+    }
+
+    if (!isset($_FILES['import_file']) || $_FILES['import_file']['error'] !== UPLOAD_ERR_OK) {
+        \FormaLms\lib\Forma::addError('Please select a valid file to upload.');
+        Util::jump_to($back_url);
+    }
+
+    $expectedExt = $expectedExtensions[$file_format];
+    $extension   = strtolower(pathinfo($_FILES['import_file']['name'], PATHINFO_EXTENSION));
+
+    if ($extension !== $expectedExt) {
+        \FormaLms\lib\Forma::addError('The uploaded file must be a .' . $expectedExt . ' file.');
+       Util::jump_to($back_url);
+    }
 
     $import_result = $qb_man->import_quest($import_file, $file_format, $idTest, null, $autocreate_categories);
 

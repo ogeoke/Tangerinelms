@@ -281,6 +281,7 @@ class UsermanagementAdmController extends AdmController
         $rowsPerPage = FormaLms\lib\Get::req('rowsPerPage', DOTY_INT, $results);
         $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
         $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $includeTenantName = isCloudInstance() && isSuperAdmin();
 
         $var_fields = FormaLms\lib\Get::req('_dyn_field', DOTY_MIXED, []);
 
@@ -321,7 +322,7 @@ class UsermanagementAdmController extends AdmController
             'dir' => $dir,
         ];
 
-        $list = $this->model->getUsersList($idOrg, $descendants, $pagination, $searchFilter, true, 'none', [] , $userStatus);
+        $list = $this->model->getUsersList($idOrg, $descendants, $pagination, $searchFilter, true, 'none', [] , $userStatus, $includeTenantName);
 
         //prepare the data for sending
         $acl_man = \FormaLms\lib\Forma::getAclManager();
@@ -351,6 +352,9 @@ class UsermanagementAdmController extends AdmController
                     'is_ldap' => Layout::highlight((int)$record['is_ldap'] > 0 ? 'LDAP' : 'Manual', $filter_text)
                 ];
 
+                if ($includeTenantName) {
+                    $record_row['tenant_name'] = Layout::highlight($record['tenant_name'] ?: FormaLms\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', 'organization_chart')), $filter_text);
+                }
                 foreach ($var_fields as $i => $value) {
                     if (is_numeric($value)) {
                         $name = '_custom_' . $value;
@@ -2607,7 +2611,7 @@ class UsermanagementAdmController extends AdmController
         $tenant_id = null;
         if(iscloudinstance()){
             $tenant_id = TenantContext::getTenantIdFromOrgTree($idOrg);
-            if (empty(TenantContext::getTenantByOrgId($tenant_id))) {
+            if (empty($tenant_id) || empty(TenantContext::getTenantByOrgId($tenant_id))) {
                 $tenant_id = null;
             }
         }

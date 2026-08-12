@@ -187,6 +187,50 @@ class SettingAdmController extends AdmController
         $this->redirectToSettingsShow($success);
     }
 
+    public function correctTenantCourseMenus()
+    {
+        require_once _lms_ . '/lib/lib.manmenu.php';
+
+        $tenantId = (int) FormaLms\lib\Get::req('tenant_id', DOTY_INT, 0);
+        $dryRun = (bool) FormaLms\lib\Get::req('dry_run', DOTY_INT, 0);
+
+        if ($tenantId <= 0) {
+            UIFeedback::error('A valid tenant ID is required.');
+            $this->redirectToSettingsShow(false);
+            return;
+        }
+
+        $result = correctTenantCoursesMenu($tenantId, $dryRun);
+        $message = $result['message'] ?? 'Course menu correction completed.';
+
+        if (!empty($result['success'])) {
+            UIFeedback::info($message);
+            $this->redirectToSettingsShow(true);
+            return;
+        }
+
+        UIFeedback::error($message);
+        $this->redirectToSettingsShow(false);
+    }
+
+    public function correctAllTenantCourseMenus()
+    {
+        require_once _lms_ . '/lib/lib.manmenu.php';
+
+        $dryRun = (bool) FormaLms\lib\Get::req('dry_run', DOTY_INT, 0);
+        $result = correctAllTenantCoursesMenu($dryRun, true);
+        $message = $result['summary'] ?? 'Batch course menu correction completed.';
+
+        if (!empty($result['success'])) {
+            UIFeedback::info($message);
+            $this->redirectToSettingsShow(true);
+            return;
+        }
+
+        UIFeedback::error($message);
+        $this->redirectToSettingsShow(false);
+    }
+
     private function clearLegacyLogFiles(array $files): bool
     {
         $success = true;

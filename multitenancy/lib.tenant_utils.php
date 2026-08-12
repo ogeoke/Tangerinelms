@@ -4,7 +4,7 @@ if (!function_exists('isCloudInstance')) {
     function isCloudInstance(): bool
     {
         $instance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
-        $cloudInstances = ['cloud', 'humanmanager'];
+        $cloudInstances = ['cloud', 'humanmanager','1gov'];
 
         return in_array($instance, $cloudInstances, true);
     }
@@ -796,7 +796,7 @@ if (!function_exists('isTenantInstance')) {
 if (!function_exists('updateTenantIdAfterInsert')) {
     function updateTenantIdAfterInsert($table, $lastId = null, $primaryKey = 'id', $tenantId = null, $tenantIdColumn = 'tenant_id'): bool
     {
-        if (!isCloudInstance() || isSuperAdmin()) {
+        if (!isCloudInstance() || (isSuperAdmin() && !\FormaLms\lib\FormaUser::getCurrentUser()->isTenantUser())) {
             return true;
         }
         //check if column exists
@@ -873,7 +873,7 @@ if (!function_exists('verifyTransaction')) {
 if (!function_exists('addCourseToTenantCatalogue')) {
     function addCourseToTenantCatalogue(int $courseId, int $tenantId = null): bool
     {
-        if (!isCloudInstance() || isSuperAdmin()) {
+        if (!isCloudInstance() || (isSuperAdmin() && !\FormaLms\lib\FormaUser::getCurrentUser()->isTenantUser())) {
             return true;
         }
 
@@ -979,7 +979,7 @@ if (!function_exists('getAdminSubscriptionBanner')) {
 if(!function_exists('assignCatalogueToTenant')) {
     function assignCatalogueToTenant(int $catalogueId): bool
     {
-         if (!isCloudInstance() || isSuperAdmin()) {
+         if (!isCloudInstance() || (isSuperAdmin() && !\FormaLms\lib\FormaUser::getCurrentUser()->isTenantUser())) {
             return true;
         }
 

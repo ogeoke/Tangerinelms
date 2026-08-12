@@ -36,8 +36,8 @@
     </div>
 {% endif %}
 
-<div class="row">
-    <div class="col-md-12">
+<div class="row box">
+    <div class="col-md-12 my-20">
         {# Recently Viewed Courses #}
         {% if recentlyViewedCourses is not empty %}
             <h4 class="page-header course__last-visited col-xs-12">
@@ -124,45 +124,25 @@
 
 <script type="text/javascript">
     function confirmDialog(dialog_title, dialog_body, op, id_course, overbooking) {
-      var modalHtml = `
-        <div class="modal fade" id="confirmDialogModal" tabindex="-1" role="dialog" aria-labelledby="confirmDialogModalLabel" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="confirmDialogModalLabel">${dialog_title}</h5>
-                        <button type="button" class="close" data-bs-dismiss="modal" data-bs-dismiss="modal" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-                    <div class="modal-body">
-                        <div>Do you wish subscribe to <b>${dialog_body}?</b></div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="forma-button__action forma-delete" data-bs-dismiss="modal">{{ Lang_translate('_UNDO','standard') }}</button>
-                        <button type="button" class="forma-button" id="confirmDialogConfirmButton">{{ Lang_translate('_CONFIRM','standard') }}</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    `;
-
-      $('body').append(modalHtml);
-
-      $('#confirmDialogModal').modal('show');
-
-      $('#confirmDialogConfirmButton').on('click', function () {
-        showLoadingModal('Processing... Please wait.');
-        $.get(
-                '{{ Get_currentSiteUrl() }}appLms/ajax.server.php',
-                {
-                  r: op,
-                  id_course: id_course,
-                  overbooking: overbooking,
-                  type_course: $("#typeCourse").val(),
-                }
-        )
+        confirmAction({
+            type: 'question',
+            title: dialog_title,
+            message: 'Do you wish to subscribe to ' + dialog_body + '?',
+            confirmText: '{{ Lang_translate('_CONFIRM','standard') }}',
+            cancelText: '{{ Lang_translate('_UNDO','standard') }}',
+            onConfirm: function () {
+                showLoadingModal('Processing... Please wait.');
+                $.get(
+                    '{{ Get_currentSiteUrl() }}appLms/ajax.server.php',
+                    {
+                      r: op,
+                      id_course: id_course,
+                      overbooking: overbooking,
+                      type_course: $("#typeCourse").val(),
+                    }
+                )
                 .done(function (responseText) {
-                  let jsonResponse;
+                    let jsonResponse;
                     try {
                         jsonResponse = JSON.parse(responseText);
                     } catch (error) {
@@ -171,30 +151,24 @@
 
                     if (jsonResponse && jsonResponse.subscribed && jsonResponse.course_id) {
                         hideLoadingModal();
-                        // Redirect to the course
                         window.location.href = '{{ Get_currentSiteUrl() }}appLms/index.php?modname=course&op=aula&idCourse='+jsonResponse.course_id;
                         return;
                     }
 
-                  if ('lms/' + op == '{{ data.endpoint }}/addToCart') {
-                    $('#menu_over').load(document.URL + '  #menu_over');
-                    if ($('#cart_element').parent('li').hasClass('hidden')) {
-                      $('#cart_element').parent('li').removeClass('hidden');
+                    if ('lms/' + op == '{{ data.endpoint }}/addToCart') {
+                        $('#menu_over').load(document.URL + '  #menu_over');
+                        if ($('#cart_element').parent('li').hasClass('hidden')) {
+                            $('#cart_element').parent('li').removeClass('hidden');
+                        }
                     }
-                  }
-                  $("#div_course").html(responseText);
-                  hideLoadingModal();
+                    $("#div_course").html(responseText);
+                    hideLoadingModal();
                 })
                 .fail(function () {
-                  hideLoadingModal();
-                  alert('unsubscribe failed');
+                    hideLoadingModal();
+                    alert('unsubscribe failed');
                 });
-
-        $('#confirmDialogModal').modal('hide');
-      });
-
-      $('#confirmDialogModal').on('hidden.bs.modal', function (e) {
-        $(this).remove();
-      });
+            }
+        });
     }
 </script>

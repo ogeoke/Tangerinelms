@@ -813,9 +813,191 @@ input:checked + .slider::before {
   color: #fff;
 }
 
+.yui-button.yui-push-button.default button {
+  color: var(--color-primary-text);
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: max-content;
+  /* padding: 0.75rem 1rem; */
+  /* font-size: 13px; */
+  padding: .375rem .75rem;
+  font-size: .925rem;
+  line-height: 1.35;
+  text-align: center;
+  outline: none;
+  border-radius: 6px;
+  transition: all 0.3s ease 0s;
+}
+
+.yui-skin-sam .yui-button button {
+  background: transparent;
+  color: var(--color-primary) !important;
+  border: 1px solid var(--color-primary);
+  border-radius: 6px;
+  padding: .375rem .75rem;
+  font-size: .925rem;
+  line-height: 1.35;
+}
+
+.yui-skin-sam .yui-panel, .yui-skin-sam .yui-dialog .ft {
+  position: relative;
+  margin-bottom: 1.5rem;
+  width: 100%;
+  background-color: #ffffff;
+  border-radius: 10px;
+  padding-inline: 10px;
+  -webkit-transition: .5s;
+  transition: .5s;
+  display: -ms-flexbox;
+  display: flex;
+  -ms-flex-direction: column;
+  flex-direction: column;
+  -webkit-box-shadow: 0 0 30px 0 rgba(82, 63, 105, 0.05);
+  box-shadow: 0 0 30px 0 rgba(82, 63, 105, 0.05);
+}
+
+.yui-skin-sam .yui-button {
+  background: transparent;
+  border-width: 0;
+  border-style: none;
+  border-color: transparent;
+}
+
+.yui-skin-sam .yui-dialog .ft span.default .first-child{
+  border-radius: 6px;
+}
+
+.yui-skin-sam .yui-button .first-child, .yui-button .first-child {
+  border-width: 0;
+  border-style: none;
+  border-color: transparent;
+  margin: 0;
+}
+
 .theme-primary .bg-primary-light {
   background-color: var(--color-primary-light) !important;
 }
+
+.yui-button.yui-push-button.default button {
+  color: var(--color-primary-text);
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: max-content;
+  /* padding: 0.75rem 1rem; */
+  /* font-size: 13px; */
+  padding: .375rem .75rem;
+  font-size: .925rem;
+  line-height: 1.35;
+  text-align: center;
+  outline: none;
+  border-radius: 6px;
+  transition: all 0.3s ease 0s;
+}
+
+.yui-skin-sam .yui-button button {
+  background: transparent;
+  color: var(--color-primary) !important;
+  border: 1px solid var(--color-primary);
+  border-radius: 6px;
+  padding: .375rem .75rem;
+  font-size: .925rem;
+  line-height: 1.35;
+}
+
+.yui-skin-sam .yui-panel, .yui-skin-sam .yui-dialog .ft {
+  position: relative;
+  margin-bottom: 1.5rem;
+  width: 100%;
+  background-color: #ffffff;
+  border-radius: 10px;
+  padding-inline: 10px;
+  -webkit-transition: .5s;
+  transition: .5s;
+  display: -ms-flexbox;
+  display: flex;
+  -ms-flex-direction: column;
+  flex-direction: column;
+  -webkit-box-shadow: 0 0 30px 0 rgba(82, 63, 105, 0.05);
+  box-shadow: 0 0 30px 0 rgba(82, 63, 105, 0.05);
+}
+
+.yui-skin-sam .yui-button {
+  background: transparent;
+  border-width: 0;
+  border-style: none;
+  border-color: transparent;
+}
+
+.yui-skin-sam .yui-dialog .ft span.default .first-child{
+  border-radius: 6px;
+}
+
+.yui-skin-sam .yui-button .first-child, .yui-button .first-child {
+  border-width: 0;
+  border-style: none;
+  border-color: transparent;
+  margin: 0;
+}
+
+.theme-primary .jq-icon-info {
+  background-color: var(--color-primary) !important;
+  color: var(--color-white);
+  border-color: var(--color-primary) !important;
+}
+
+#user_status_form .form_line_l {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.theme-primary .waves-effect.waves-light.bg-theme:hover{
+  transition: all ease 0.3ms;
+  background-color: var(--color-primary-light) !important;
+}
+
+.theme-primary .alert.alert-info.bg-theme{
+  /* background-color: var(--color-primary) !important; */
+  /* color: var(--color-white) !important; */
+}
+
+.main-header .push-btn:hover:hover {
+  color: var(--color-primary-hover) !important;
+}
+
+.theme-primary .table-primary.bg-theme.odd{
+  --bs-table-bg: var(--color-primary-light) !important;
+}
+.theme-primary .bg-primary-light.pull-up.bg-theme{
+  background-color: var(--color-primary-light) !important;
+}
+.theme-primary .table-primary.bg-theme{
+  --bs-table-hover-bg: var(--color-primary-ligher) !important;
+}
+
+.form-control{
+  border-color: rgb(183 183 183) !important;
+}
+
+.theme-primary tr.ygtvrow:hover td{
+  background-color: var(--color-primary-light) !important;
+}
+
+.theme-primary .icon-Notifications:hover,
+.theme-primary .icon-User:hover,
+.theme-primary .icon-Expand-arrows:hover,
+.theme-primary .icon-Home:hover {
+  /* color: var(--color-primary) !important; */
+}
+
 
 .btn.forma-button:hover{
   color: var(--color-primary-text);
@@ -3099,3 +3281,115 @@ body .course-box__last-visited .course-box__cover {
 .datepicker.dropdown-menu {
   z-index: 10050 !important;
 }
+
+/* Fix premature scroll locking during page load / preloader phase on fixed layout pages */
+html,
+body.fixed,
+body.fixed .wrapper,
+body.fixed .content-wrapper {
+  height: 100% !important;
+  min-height: 100% !important;
+}
+
+body.fixed,
+body.fixed .wrapper {
+  overflow-y: auto !important;
+}
+
+body.fixed .content-wrapper {
+  overflow: visible !important;
+}
+
+body .swal2-actions .forma-button {
+  margin: 0.3125em !important;
+}
+
+/* Custom Language Picker Styling */
+.custom-language-picker .nav-link:not(.onegov-header-toggle) {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 0 8px !important;
+  border-radius: 4px;
+  height: 44px !important;
+  width: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  color: var(--color-dark, #333333) !important;
+  transition: all 0.3s ease;
+}
+
+.custom-language-picker .nav-link i.fa-language {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.custom-language-picker .dropdown-toggle::after {
+  display: none !important;
+}
+
+.custom-language-picker .current-lang-flag {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.custom-language-picker .current-lang-text {
+  margin-left: 6px;
+  font-size: 13px;
+  color: inherit;
+}
+
+/* Dropdown styling */
+.custom-language-picker .dropdown-menu {
+  border: none;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.15) !important;
+  border-radius: 8px !important;
+  padding: 8px 0 !important;
+  min-width: 160px !important;
+}
+
+.custom-language-picker .dropdown-item {
+  font-size: 13.5px !important;
+  padding: 10px 16px !important;
+  font-weight: 400 !important;
+  color: #333333 !important;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.custom-language-picker .dropdown-item:hover,
+.custom-language-picker .dropdown-item.active {
+  background-color: rgba(46, 90, 39, 0.08) !important; /* using the app's green theme color */
+  color: #2E5A27 !important;
+  font-weight: 500 !important;
+}
+
+.custom-language-picker .lang-flag {
+  font-size: 16px;
+  margin-right: 10px;
+  line-height: 1;
+}
+
+/* Completely hide default Google Translate widget, banners, frames and tooltips */
+#google_translate_element,
+.goog-te-gadget,
+.goog-te-banner-frame,
+#goog-gt-tt,
+.goog-tooltip,
+.goog-tooltip:hover {
+  display: none !important;
+}
+
+body {
+  top: 0 !important;
+}
+
+.goog-text-highlight {
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+

@@ -1,12 +1,23 @@
 <aside class="main-sidebar" id="lms-menu">
+    {% if Util_is1Gov() %}
+        <div class="onegov-sidebar-container">
+    {% endif %}
+    <div class="sidebar-header d-lg-none d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center">
+            <span class="light-logo"><img class="main_logo" src="{{ Layout_getAppLogo() }}" alt="logo" style="max-height: 40px;"></span>
+        </div>
+        <button type="button" class="sidebar-close-btn" data-toggle="push-menu">
+            <i class="fa fa-times"></i>
+        </button>
+    </div>
     <section class="sidebar position-relative">
         <div class="multinav">
             <div class="multinav-scroll" style="height: 100%;">
                 <ul class="sidebar-menu" data-widget="tree">
 
-                    <li class="header bold">Main Menu</li>
+                    <li class="header">Main Menu</li>
                         {% if Get_getSetting('home_page_option') == 'welcome' %}
-                            <li class="{% if currentPage.isMVC and (currentPage.MVC == 'home/welcome' or currentPage.MVC == 'lms/home/welcome') %}active {% endif %}"><a href="index.php?r=lms/home/welcome"><i class="icon-Home"><span class="path1"></span><span class="path2"></span></i>Welcome</a></li>
+                            <li class="{% if currentPage.isMVC and (currentPage.MVC == 'home/welcome' or currentPage.MVC == 'lms/home/welcome') %}active {% endif %}"><a href="index.php?r=lms/home/welcome"><i class="icon-Home"><span class="path1"></span><span class="path2"></span></i><span>Welcome</span></a></li>
                         {% endif %}
 
                         {% for item in menu %}
@@ -89,4 +100,7 @@
             </div>
         </div>
     </section>
+    {% if Util_is1Gov() %}
+        </div>
+    {% endif %}
 </aside>

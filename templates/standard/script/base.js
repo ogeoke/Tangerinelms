@@ -29,6 +29,53 @@ function showAlertBox(text, parentdiv = "") {
     }
 }
 
+function confirmAction(options = {}) {
+    var isConfirmation = options.showCancelButton !== undefined ? options.showCancelButton : (typeof options.onConfirm === 'function');
+
+    var defaultTitle = 'Are you sure?';
+    var defaultText = '';
+    if (isConfirmation) {
+        defaultText = 'This action cannot be reversed.';
+    } else {
+        var iconType = options.type || options.icon || 'warning';
+        if (iconType === 'error') {
+            defaultTitle = 'Error';
+        } else if (iconType === 'success') {
+            defaultTitle = 'Success';
+        } else if (iconType === 'info') {
+            defaultTitle = 'Information';
+        } else {
+            defaultTitle = 'Notice';
+        }
+    }
+
+    var swalOptions = {
+        icon: options.type || options.icon || 'warning',
+        title: options.title || defaultTitle,
+        text: options.message || options.text || defaultText,
+        showCancelButton: isConfirmation,
+        confirmButtonText: options.confirmText || options.confirmButtonText || (isConfirmation ? 'Yes, continue' : 'OK'),
+        cancelButtonText: options.cancelText || options.cancelButtonText || 'Cancel',
+        buttonsStyling: false,
+        customClass: {
+            confirmButton: 'forma-button',
+            cancelButton: 'forma-button forma-button-v1'
+        },
+        reverseButtons: options.reverseButtons !== undefined ? options.reverseButtons : false
+    };
+
+    if (options.swalOverrides) {
+        Object.assign(swalOptions, options.swalOverrides);
+    }
+
+    return Swal.fire(swalOptions).then((result) => {
+        if (result.isConfirmed && typeof options.onConfirm === 'function') {
+            options.onConfirm();
+        }
+        return result;
+    });
+}
+
 function showUserPanelCareerStats() {
     const userPanelCareerStats = document.getElementById(
         "user-panel__career-statlist"
@@ -235,6 +282,122 @@ function hideLoadingModal() {
     window.loadingOverlay = null;
     document.body.classList.remove("loading-active");
 }
+
+// Skeleton loading functions
+// function showSkeleton(elementId, skeletonType = 'default') {
+//   const container = document.getElementById(elementId);
+//   if (!container) return;
+
+//   // Check if skeleton already exists
+//   if (container.querySelector('.skeleton-wrap')) return;
+
+//   const skeletonHtml = generateSkeletonHTML(skeletonType);
+//   const skeletonElement = document.createElement('div');
+//   skeletonElement.className = 'skeleton-wrap';
+//   skeletonElement.innerHTML = skeletonHtml;
+
+//   container.appendChild(skeletonElement);
+// }
+
+// function hideSkeleton(elementId) {
+//   const container = document.getElementById(elementId);
+//   if (!container) return;
+
+//   const skeletonWrap = container.querySelector('.skeleton-wrap');
+//   if (skeletonWrap) {
+//     skeletonWrap.remove();
+//   }
+// }
+
+// function generateSkeletonHTML(skeletonType = 'default') {
+//   const skeletonTemplates = {
+//     'default': `
+//       <div class="skeleton skeleton-title"></div>
+//       <div class="skeleton skeleton-text"></div>
+//       <div class="skeleton skeleton-text"></div>
+//     `,
+//     'tree': `
+//       <div class="skeleton skeleton-title"></div>
+//       <div class="skeleton skeleton-text"></div>
+//       <div class="skeleton skeleton-text"></div>
+//       <div class="skeleton skeleton-text"></div>
+//     `,
+//     'table': `
+//       <div class="skeleton skeleton-title"></div>
+//       <div class="skeleton skeleton-card"></div>
+//     `,
+//     'card': `
+//       <div class="skeleton skeleton-card"></div>
+//     `,
+//     'text': `
+//       <div class="skeleton skeleton-text"></div>
+//       <div class="skeleton skeleton-text"></div>
+//       <div class="skeleton skeleton-text"></div>
+//     `
+//   };
+
+//   return skeletonTemplates[skeletonType] || skeletonTemplates['default'];
+// }
+
+// ===== Skeleton loading =====
+(function (window) {
+
+  function showSkeleton(elementId, skeletonType = 'default') {
+    const container = document.getElementById(elementId);
+    if (!container) return;
+
+    if (container.querySelector('.skeleton-wrap')) return;
+
+    const skeletonWrap = document.createElement('div');
+    skeletonWrap.className = 'skeleton-wrap';
+    skeletonWrap.innerHTML = generateSkeletonHTML(skeletonType);
+
+    container.appendChild(skeletonWrap);
+  }
+
+  function hideSkeleton(elementId) {
+    const container = document.getElementById(elementId);
+    if (!container) return;
+
+    container.remove();
+  }
+
+  function generateSkeletonHTML(type) {
+    const templates = {
+      default: `
+        <div class="skeleton skeleton-title"></div>
+        <div class="skeleton skeleton-text"></div>
+        <div class="skeleton skeleton-text"></div>
+      `,
+      tree: `
+        <div class="skeleton skeleton-title"></div>
+        <div class="skeleton skeleton-text"></div>
+        <div class="skeleton skeleton-text"></div>
+        <div class="skeleton skeleton-text"></div>
+      `,
+      table: `
+        <div class="skeleton skeleton-title"></div>
+        <div class="skeleton skeleton-card"></div>
+      `,
+      card: `
+        <div class="skeleton skeleton-card"></div>
+      `,
+      text: `
+        <div class="skeleton skeleton-text"></div>
+        <div class="skeleton skeleton-text"></div>
+        <div class="skeleton skeleton-text"></div>
+      `
+    };
+
+    return templates[type] || templates.default;
+  }
+
+  // Expose globally
+  window.showSkeleton = showSkeleton;
+  window.hideSkeleton = hideSkeleton;
+
+})(window);
+
 
 $(document).ready(function () {
     // Function to allow only integers (whole numbers)
@@ -782,3 +945,15 @@ function fetchNewsById(newsId) {
         $(document).ready(setupTreeviewObserver);
     }
 })();
+
+// Resolve conflicts with legacy helpdesk addon by unbinding its event listeners
+window.unbindLegacyHelpdesk = function () {
+    if ($('#modal_helpdesk').length) {
+        $('#modal_helpdesk').off('hide.bs.modal');
+        $('#disclaimer').off('change');
+        $('#send_request').off('click');
+        $('#contact').off('submit');
+    }
+};
+
+

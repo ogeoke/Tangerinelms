@@ -547,6 +547,14 @@ class Get
      */
     public static function site_url($disableUrlSetting = false)
     {
+        // 1Gov SSO: use tenant-specific URL when logged in via 1Gov
+        if (\FormaLms\lib\OneGov\OneGovAuthService::is1GovLogin()) {
+            $tenantUrl = \FormaLms\lib\OneGov\OneGovAuthService::getOneGovSiteUrl('lms');
+            if ($tenantUrl !== null) {
+                return rtrim($tenantUrl, '/') . '/';
+            }
+        }
+
         if (!($url = self::sett('url')) || $disableUrlSetting) {
             $url = Get::getBaseUrl();
         }

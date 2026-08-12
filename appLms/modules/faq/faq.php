@@ -339,12 +339,12 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         . Form::getHidden('idCategory', 'idCategory', $idCategory)
         . Form::getHidden('back_url', 'back_url', $back_coded)
 
-        . Form::getTextfield($lang->def('_QUESTION'), 'question', 'question', 255, $lang->def('_QUESTION'))
-        . Form::getTextfield($lang->def('_TITLE'), 'title', 'title', 255, $lang->def('_TITLE'))
+        . Form::getTextfield($lang->def('_QUESTION'), 'question', 'question', 255, '', '', '', '', 'placeholder="' . $lang->def('_QUESTION') . '"')
+        . Form::getTextfield($lang->def('_TITLE'), 'title', 'title', 255, '', '', '', '', 'placeholder="' . $lang->def('_TITLE') . '"')
 
-        . Form::getSimpleTextarea($lang->def('_KEYWORD'), 'keyword', 'keyword', $lang->def('_KEYWORD'))
+        . Form::getSimpleTextarea($lang->def('_KEYWORD'), 'keyword', 'keyword', '', false, false, false, 5, 22, '', null, 'placeholder="' . $lang->def('_KEYWORD') . '"' )
 
-        . Form::getTextarea($lang->def('_ANSWER'), 'answer', 'answer', $lang->def('_ANSWER'))
+        . Form::getTextarea($lang->def('_ANSWER'), 'answer', 'answer')
 
         . Form::closeElementSpace()
         . Form::openButtonSpace()

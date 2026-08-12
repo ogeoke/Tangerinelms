@@ -1270,7 +1270,7 @@ function errorCommunication($text)
 
 function logDebugData($data, $title = "", $die = false, $userid = null)
 {
-    $currentUserId = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
+    $currentUserId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
 
     if (!empty($userid) && $userid != $currentUserId) {
         return false;

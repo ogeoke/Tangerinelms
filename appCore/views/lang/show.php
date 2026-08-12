@@ -35,21 +35,6 @@
 	</div>
 </div>
 
-<!-- Modal confirm -->
-<div class="modal" id="confirmModal" style="display: none; z-index: 9999;">
-	<div class="modal-dialog">
-		<div class="modal-content">
-			<div class="modal-body" data-val="body">
-			</div>
-			<div class="modal-footer">
-				<div class="alert alert-danger text-center" style="display: none;" data-val="message"></div>
-				<button type="button" id="yes" class="btn btn-primary" data-val="yes"><?php echo Lang::t('_YES', 'standard'); ?></button>
-				<button type="button" class="btn btn-default" data-val="no"><?php echo Lang::t('_NO', 'standard'); ?></button>
-			</div>
-		</div>
-	</div>
-</div>
-
 <script type="text/javascript">
 	var openAddFunc = function() {
 		var modalSelector = '#addModal';
@@ -136,29 +121,25 @@
 		});
 	};
 
-	var confirmDialog = function(modalSelector, message, onConfirm) {
-		var modal = $(modalSelector);
-		var fClose = function() {
-			modal.modal("hide");
-		};
-		modal.modal("show");
-		modal.find("*[data-val=body]").empty().append(message);
-		modal.find("*[data-val=yes]").unbind().one('click', onConfirm).one('click', fClose);
-		modal.find("*[data-val=no]").unbind().one("click", fClose);
-	};
-
 	var delFunc = function(id) {
-		confirmDialog("#confirmModal", "<?php echo Lang::t('_AREYOUSURE', 'standard'); ?>", function() {
-			$.ajax({
-				type: 'POST',
-				url: 'ajax.adm_server.php?r=adm/lang/del',
-				data: {
-					lang_code: id
-				},
-				success: function(data) {
-					location.reload();
-				}
-			});
+		confirmAction({
+			type: 'warning',
+			title: "<?php echo Lang::t('_AREYOUSURE', 'standard'); ?>",
+			confirmText: "<?php echo Lang::t('_YES', 'standard'); ?>",
+			cancelText: "<?php echo Lang::t('_NO', 'standard'); ?>",
+			confirmColor: '#dc3545',
+			onConfirm: function() {
+				$.ajax({
+					type: 'POST',
+					url: 'ajax.adm_server.php?r=adm/lang/del',
+					data: {
+						lang_code: id
+					},
+					success: function(data) {
+						location.reload();
+					}
+				});
+			}
 		});
 	};
 

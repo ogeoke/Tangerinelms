@@ -238,6 +238,12 @@
                     <div class="sd-card__header">
                         <div class="sd-card__header-icon"><i class="bi bi-file-text"></i></div>
                         <h3 class="sd-card__title">Description</h3>
+                        <?php if ($ticket['status'] != 'Closed') { ?>
+                            <button type="button" class="sd-btn sd-btn--primary sd-btn--sm sd-reply-open"
+                                    data-bs-toggle="modal" data-bs-target="#replyTicketModal">
+                                <i class="bi bi-reply me-1"></i> Reply Ticket
+                            </button>
+                        <?php } ?>
                     </div>
                     <div class="sd-card__body">
                         <div class="sd-description-scroll">
@@ -309,64 +315,6 @@
                         </button>
                     </div>
                     <?php echo Form::closeForm(); ?>
-                <?php } else { ?>
-                    <div class="sd-card sd-card--reply">
-                        <button type="button" class="sd-collapsible__toggle" data-target="#reply-ticket"
-                                aria-expanded="false" aria-controls="reply-ticket">
-                            <span class="sd-collapsible__title"><i class="bi bi-reply"></i> Reply Ticket</span>
-                            <span class="sd-collapsible__icon"><i class="bi bi-plus-lg"></i></span>
-                        </button>
-                        <div class="sd-collapsible__panel" id="reply-ticket">
-                            <div class="sd-card__body">
-                                <?php echo Form::openForm('reply_ticket_form', 'index.php?r=alms/supportdesk/replyticket&id=' . $ticket['ticket_id'], false, false, "multipart/form-data") ?>
-                                <input type="hidden" name="ticket_id" value="<?php echo $ticket['ticket_id']; ?>"/>
-                                <div class="form-group d-flex flex-column mb-3">
-                                    <?php
-                                    echo Form::getTextarea('Description', 'description', 'description', '', false, '', '');
-                                    ?>
-                                </div>
-                                <div class="row g-3 mb-3">
-                                    <div class="col-md-4">
-                                        <label for="status" class="sd-field-label">Status <span class="required">*</span></label>
-                                        <select class="sd-control sd-select" name="status" id="status" required>
-                                            <?php
-                                            $statuses = ['In Progress', 'Resolved', 'Closed'];
-                                            foreach ($statuses as $status) {
-                                                $selected = ($ticket['status'] == $status ? 'selected' : '');
-                                                echo "<option value=\"{$status}\" {$selected}>{$status}</option>";
-                                            }
-                                            ?>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="form-group d-flex flex-column">
-                                    <div id="file-upload-container" class="sd-attachments">
-                                        <div class="sd-dropzone" id="sd-dropzone" role="button" tabindex="0"
-                                             aria-label="Upload attachments. Drag and drop files here or click to browse.">
-                                            <input type="file" class="ticket-attachment" id="attachment"
-                                                   name="attachment[]" accept=".jpeg,.jpg,.png,.pdf" multiple/>
-                                            <span class="sd-dropzone__icon"><i class="bi bi-cloud-upload"></i></span>
-                                            <p class="sd-dropzone__title"><strong>Drag and drop files here or click to browse</strong></p>
-                                            <p class="sd-dropzone__meta">Allowed: JPG, JPEG, PNG and PDF &nbsp;&middot;&nbsp; Maximum size: 5MB each</p>
-                                        </div>
-                                        <div id="sd-selected-files" class="sd-selected-files"></div>
-                                        <div class="sd-attach-actions">
-                                            <span id="sd-file-counter" class="sd-file-counter">0 / 5 files</span>
-                                            <button type="button" class="sd-btn sd-btn--outline sd-btn--sm" id="add-attachment-btn">
-                                                <i class="bi bi-paperclip"></i> Add More Files
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="mt-4 d-flex justify-content-end">
-                                    <?php
-                                    echo Form::getButton('save', 'save', 'Reply Ticket', 'sd-btn sd-btn--primary');
-                                    ?>
-                                </div>
-                                <?php echo Form::closeForm(); ?>
-                            </div>
-                        </div>
-                    </div>
                 <?php } ?>
             </div>
         </div>
@@ -500,6 +448,64 @@
                         <p>No activity recorded yet.</p>
                     </div>
                 <?php } ?>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== REPLY MODAL ==================== -->
+    <div class="modal fade" id="replyTicketModal" tabindex="-1" role="dialog" aria-labelledby="replyTicketModalTitle" aria-hidden="true" style="background: hsla(0, 0%, 90%, 0.584);">
+        <div class="modal-dialog modal-dialog-centered modal-lg p-5" role="document">
+            <div class="modal-content">
+                <div class="modal-header primary-bg secondary-text">
+                    <h3 class="modal-title" id="replyTicketModalTitle">Reply Ticket</h3>
+                    <button type="button" class="btn-close sd-modal-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <?php echo Form::openForm('reply_ticket_form', 'index.php?r=alms/supportdesk/replyticket&id=' . $ticket['ticket_id'], false, false, "multipart/form-data")
+                    . Form::openElementSpace(); ?>
+                    <div class="modal-body">
+                        <input type="hidden" name="ticket_id" value="<?php echo $ticket['ticket_id']; ?>"/>
+                        <div class="sd-reply-field">
+                            <?php
+                            echo Form::getTextarea('Description', 'description', 'description', '', false, '', '');
+                            ?>
+                        </div>
+                        <div class="sd-reply-field">
+                            <label for="status" class="sd-field-label">Status <span class="required">*</span></label>
+                            <select class="sd-control sd-select" name="status" id="status" required>
+                                <?php
+                                $statuses = ['In Progress', 'Resolved', 'Closed'];
+                                foreach ($statuses as $status) {
+                                    $selected = ($ticket['status'] == $status ? 'selected' : '');
+                                    echo "<option value=\"{$status}\" {$selected}>{$status}</option>";
+                                }
+                                ?>
+                            </select>
+                        </div>
+                        <div class="sd-reply-field">
+                            <div id="file-upload-container" class="sd-attachments">
+                                <div class="sd-dropzone" id="sd-dropzone" role="button" tabindex="0"
+                                     aria-label="Upload attachments. Drag and drop files here or click to browse.">
+                                    <input type="file" class="ticket-attachment" id="attachment"
+                                           name="attachment[]" accept=".jpeg,.jpg,.png,.pdf" multiple/>
+                                    <span class="sd-dropzone__icon"><i class="bi bi-cloud-upload"></i></span>
+                                    <p class="sd-dropzone__title"><strong>Drag and drop files here or click to browse</strong></p>
+                                    <p class="sd-dropzone__meta">Allowed: JPG, JPEG, PNG and PDF &nbsp;&middot;&nbsp; Maximum size: 5MB each</p>
+                                </div>
+                                <div id="sd-selected-files" class="sd-selected-files"></div>
+                                <div class="sd-attach-actions">
+                                    <span id="sd-file-counter" class="sd-file-counter">0 / 5 files</span>
+                                    <button type="button" class="sd-btn sd-btn--outline sd-btn--sm" id="add-attachment-btn">
+                                        <i class="bi bi-paperclip"></i> Add More Files
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="sd-btn sd-btn--primary">Reply Ticket</button>
+                        <button type="button" class="sd-btn sd-btn--ghost" data-bs-dismiss="modal">Cancel</button>
+                    </div>
+                <?php echo Form::closeElementSpace() . Form::CloseForm(); ?>
             </div>
         </div>
     </div>

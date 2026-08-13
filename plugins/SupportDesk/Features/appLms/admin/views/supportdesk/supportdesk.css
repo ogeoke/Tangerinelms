@@ -2010,53 +2010,74 @@ a.filter {
     font-size: 13px;
 }
 
-/* ---- Reply / collapsible ---- */
-.sd-card--reply .sd-collapsible__toggle {
+/* ---- Reply (description header action) ---- */
+.sd-description-card .sd-card__header {
+    justify-content: space-between;
+}
+
+.sd-reply-open {
     align-items: center;
-    background: transparent;
-    border: 0;
-    cursor: pointer;
+    white-space: nowrap;
+}
+
+/* ---- Reply modal ---- */
+.sd-ticket-view .modal-content {
+    border: 1px solid var(--sd-border);
+    border-radius: 18px;
+    box-shadow: 0 20px 60px rgba(16, 24, 40, .18);
+    overflow: hidden;
+}
+
+.sd-ticket-view .modal-header {
+    align-items: center;
     display: flex;
     justify-content: space-between;
-    padding: 16px 20px;
-    width: 100%;
 }
 
-.sd-card--reply .sd-collapsible__title {
-    align-items: center;
-    color: var(--sd-green-dark);
-    display: inline-flex;
-    font-size: 15px;
-    font-weight: 700;
-    gap: 10px;
-}
-
-.sd-collapsible__icon {
-    align-items: center;
-    border: 1px solid var(--sd-border);
-    border-radius: 50%;
-    color: var(--sd-muted);
-    display: inline-flex;
+.sd-ticket-view .modal-title {
     font-size: 16px;
-    height: 30px;
-    justify-content: center;
-    transition: transform .25s ease, background-color .2s ease, color .2s ease;
-    width: 30px;
+    font-weight: 700;
 }
 
-.sd-collapsible__toggle[aria-expanded="true"] .sd-collapsible__icon {
-    background: var(--sd-green-light);
-    color: var(--sd-green-dark);
-    transform: rotate(45deg);
+.sd-ticket-view .modal-header .btn-close {
+    filter: brightness(0) invert(1);
+    opacity: .9;
 }
 
-.sd-collapsible__panel {
+.sd-ticket-view .modal-body {
+    padding: 32px;
+}
+
+.sd-ticket-view .modal-footer {
     border-top: 1px solid var(--sd-border);
-    display: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+    padding: 20px 32px;
 }
 
-.sd-collapsible__panel.is-open {
-    display: block;
+.sd-ticket-view #replyTicketModal .tox-tinymce {
+    min-height: 220px;
+}
+
+/* ---- Reply modal form layout ---- */
+.sd-ticket-view #replyTicketModal .sd-reply-field {
+    display: flex;
+    flex-direction: column;
+}
+
+.sd-ticket-view #replyTicketModal .sd-reply-field + .sd-reply-field {
+    margin-top: 24px;
+}
+
+.sd-ticket-view #replyTicketModal .sd-reply-field .sd-field-label {
+    margin-bottom: 16px;
+}
+
+.sd-ticket-view #replyTicketModal .sd-select {
+    border-radius: 8px;
+    width: 100%;
 }
 
 .sd-field-label {
@@ -2438,6 +2459,28 @@ a.filter {
     .sd-msgcard__head--audit .sd-msgcard__time {
         margin-left: 0;
         width: 100%;
+    }
+
+    .sd-description-card .sd-card__header {
+        flex-wrap: wrap;
+    }
+
+    .sd-description-card .sd-reply-open {
+        flex: 1 1 100%;
+        justify-content: center;
+        margin-left: 0;
+    }
+
+    .sd-ticket-view .modal-dialog {
+        padding: 16px;
+    }
+
+    .sd-ticket-view .modal-body {
+        padding: 20px;
+    }
+
+    .sd-ticket-view .modal-footer .sd-btn {
+        flex: 1 1 100%;
     }
 }
 

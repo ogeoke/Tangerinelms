@@ -308,20 +308,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    /* ---------- Ticket view: collapsible reply card ---------- */
-    document.querySelectorAll('.sd-collapsible__toggle').forEach((toggle) => {
-        toggle.addEventListener('click', () => {
-            const target = document.querySelector(toggle.getAttribute('data-target'));
-            if (!target) {
-                return;
-            }
-
-            const expanded = toggle.getAttribute('aria-expanded') === 'true';
-            toggle.setAttribute('aria-expanded', String(!expanded));
-            target.classList.toggle('is-open', !expanded);
-        });
-    });
-
     /* ---------- Ticket view: scrollable description fade ---------- */
     document.querySelectorAll('.sd-description-scroll').forEach((el) => {
         const body = el.closest('.sd-card__body');

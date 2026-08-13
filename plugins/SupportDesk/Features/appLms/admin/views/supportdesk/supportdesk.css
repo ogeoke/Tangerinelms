@@ -662,12 +662,11 @@ a.filter {
     white-space: nowrap;
 }
 
-.supportdesk-dashboard .support-table th:nth-child(1) { width: 4%; }
-.supportdesk-dashboard .support-table th:nth-child(2) { width: 14%; }
-.supportdesk-dashboard .support-table th:nth-child(3) { width: 34%; }
-.supportdesk-dashboard .support-table th:nth-child(4) { width: 20%; }
-.supportdesk-dashboard .support-table th:nth-child(5) { width: 16%; }
-.supportdesk-dashboard .support-table th:nth-child(6) { width: 12%; }
+.supportdesk-dashboard .support-table th:nth-child(1) { width: 16%; }
+.supportdesk-dashboard .support-table th:nth-child(2) { width: 34%; }
+.supportdesk-dashboard .support-table th:nth-child(3) { width: 20%; }
+.supportdesk-dashboard .support-table th:nth-child(4) { width: 16%; }
+.supportdesk-dashboard .support-table th:nth-child(5) { width: 14%; }
 
 .supportdesk-dashboard .support-table tbody td {
     background: #fff;
@@ -701,17 +700,10 @@ a.filter {
     z-index: 1;
 }
 
-/* ---- # column ---- */
-.sd-rt-cell--num {
-    color: #aab3bd;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-/* ---- Ticket column (id + priority) ---- */
+/* ---- Ticket column (id + priority + status) ---- */
 .sd-rt-cell--ticket,
 .sd-rt-cell--people,
-.sd-rt-cell--status {
+.sd-rt-cell--actions {
     white-space: nowrap;
 }
 
@@ -836,12 +828,8 @@ a.filter {
     width: 14px;
 }
 
-/* ---- Status column (badge + view) ---- */
-.sd-rt-cell--status {
-    align-items: flex-start;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+.sd-rt-cell--ticket .sd-rt-status {
+    margin-top: 5px;
 }
 
 .sd-rt-status {
@@ -859,6 +847,11 @@ a.filter {
 .sd-rt-status--in-progress { background: #FFF4E0; color: #B45309; }
 .sd-rt-status--resolved { background: #E9FBF3; color: #0D9E6C; }
 .sd-rt-status--closed { background: #EEF0F3; color: #6B7280; }
+
+/* ---- Actions column ---- */
+.sd-rt-cell--actions {
+    text-align: center;
+}
 
 .sd-rt-view {
     align-items: center;
@@ -946,10 +939,6 @@ a.filter {
         background: transparent;
     }
 
-    .sd-rt-cell--num {
-        display: none;
-    }
-
     .sd-rt-cell--ticket {
         align-items: center;
         display: flex;
@@ -965,19 +954,23 @@ a.filter {
         order: 2;
     }
 
-    .sd-rt-cell--status {
-        align-items: center;
-        flex-direction: row;
-        justify-content: space-between;
+    .sd-rt-cell--people {
         order: 3;
     }
 
-    .sd-rt-cell--people {
+    .sd-rt-cell--activity {
         order: 4;
     }
 
-    .sd-rt-cell--activity {
+    .sd-rt-cell--actions {
         order: 5;
+        text-align: left;
+    }
+
+    .sd-rt-cell--actions .sd-rt-view {
+        border-radius: 999px;
+        margin: 4px 0 0;
+        width: 100%;
     }
 
     .sd-rt-person {
@@ -988,10 +981,6 @@ a.filter {
 
     .sd-rt-person + .sd-rt-person {
         margin-top: 2px;
-    }
-
-    .sd-rt-cell--status .sd-rt-view {
-        margin: 0;
     }
 }
 

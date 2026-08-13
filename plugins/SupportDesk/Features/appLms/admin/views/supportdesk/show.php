@@ -166,12 +166,11 @@ foreach ($priorityChartData['priorityData'] as $priorityRow) {
             <table class="table support-table" id="support-table" width="100%">
                 <thead>
                     <tr>
-                        <th>#</th>
                         <th>Ticket</th>
                         <th>Subject &amp; Category</th>
                         <th>People</th>
                         <th>Activity</th>
-                        <th>Status</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -197,10 +196,10 @@ foreach ($priorityChartData['priorityData'] as $priorityRow) {
                         $statusClass = strtolower(str_replace(' ', '-', $ticket['status']));
                         ?>
                         <tr>
-                            <td class="sd-rt-cell sd-rt-cell--num"><?php echo ($currentPage - 1) * $limit + $index + 1; ?></td>
                             <td class="sd-rt-cell sd-rt-cell--ticket">
                                 <a href="<?php echo $ticketUrl; ?>" class="sd-rt-id">#<?php echo htmlspecialchars($ticket['ticket_id']); ?></a>
                                 <span class="sd-rt-priority sd-rt-priority--<?php echo $priorityClass; ?>"><?php echo htmlspecialchars(ucfirst($ticket['priority'])); ?></span>
+                                <span class="sd-rt-status sd-rt-status--<?php echo $statusClass; ?>"><?php echo htmlspecialchars($ticket['status']); ?></span>
                             </td>
                             <td class="sd-rt-cell sd-rt-cell--subject">
                                 <a href="<?php echo $ticketUrl; ?>" class="sd-rt-subject"><?php echo htmlspecialchars($ticket['subject']); ?></a>
@@ -222,8 +221,7 @@ foreach ($priorityChartData['priorityData'] as $priorityRow) {
                                 <span class="sd-rt-activity"><i class="fa fa-calendar-o" aria-hidden="true"></i> <?php echo $createdAt; ?></span>
                                 <span class="sd-rt-activity"><i class="fa fa-clock-o" aria-hidden="true"></i> <?php echo htmlspecialchars($timeago); ?></span>
                             </td>
-                            <td class="sd-rt-cell sd-rt-cell--status">
-                                <span class="sd-rt-status sd-rt-status--<?php echo $statusClass; ?>"><?php echo htmlspecialchars($ticket['status']); ?></span>
+                            <td class="sd-rt-cell sd-rt-cell--actions">
                                 <a href="<?php echo $ticketUrl; ?>" class="sd-rt-view" aria-label="View ticket <?php echo htmlspecialchars($ticket['ticket_id'], ENT_QUOTES, 'UTF-8'); ?>"><i class="fa fa-eye" aria-hidden="true"></i></a>
                             </td>
                         </tr>

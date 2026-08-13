@@ -707,6 +707,12 @@ a.filter {
     white-space: nowrap;
 }
 
+.sd-rt-cell--ticket {
+    align-items: flex-start;
+    display: flex;
+    flex-direction: column;
+}
+
 .sd-rt-id {
     color: var(--supportdesk-green);
     display: block;
@@ -726,7 +732,7 @@ a.filter {
     font-weight: 600;
     gap: 6px;
     line-height: 1.4;
-    margin-top: 3px;
+    margin-top: 16px;
     white-space: nowrap;
 }
 
@@ -829,7 +835,7 @@ a.filter {
 }
 
 .sd-rt-cell--ticket .sd-rt-status {
-    margin-top: 5px;
+    margin-top: 8px;
 }
 
 .sd-rt-status {
@@ -940,9 +946,9 @@ a.filter {
     }
 
     .sd-rt-cell--ticket {
-        align-items: center;
+        align-items: flex-start;
         display: flex;
-        justify-content: space-between;
+        flex-direction: column;
         order: 1;
     }
 

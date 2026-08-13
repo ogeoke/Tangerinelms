@@ -224,9 +224,6 @@
                                 . Form::closeForm();
                         }
                         ?>
-                        <a href="index.php?r=alms/supportdesk/createticket" class="sd-btn sd-btn--ghost sd-btn--block">
-                            <i class="bi bi-plus-circle me-2"></i>Create Ticket
-                        </a>
                     </div>
                 </div>
             </div>

@@ -324,8 +324,6 @@ class SupportdeskAlmsController extends AlmsController
         }
         $categories = $this->model->getCategories();
 
-        TicketAuditLogger::log($ticketId, TicketAuditLogger::VIEWED, 'Viewed the ticket');
-
         $params = [
             'ticket' => $ticket,
             'categories' => $categories

@@ -2015,8 +2015,16 @@ a.filter {
     justify-content: space-between;
 }
 
+.sd-card__head-left {
+    align-items: center;
+    display: flex;
+    gap: 12px;
+    min-width: 0;
+}
+
 .sd-reply-open {
     align-items: center;
+    flex-shrink: 0;
     white-space: nowrap;
 }
 
@@ -2076,7 +2084,9 @@ a.filter {
 }
 
 .sd-ticket-view #replyTicketModal .sd-select {
-    border-radius: 8px;
+    border-radius: 6px;
+    flex: none;
+    height: 45px;
     width: 100%;
 }
 

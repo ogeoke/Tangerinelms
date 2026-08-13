@@ -236,8 +236,10 @@
                 <!-- Description -->
                 <div class="sd-card sd-card--stack sd-description-card">
                     <div class="sd-card__header">
-                        <div class="sd-card__header-icon"><i class="bi bi-file-text"></i></div>
-                        <h3 class="sd-card__title">Description</h3>
+                        <div class="sd-card__head-left">
+                            <div class="sd-card__header-icon"><i class="bi bi-file-text"></i></div>
+                            <h3 class="sd-card__title">Description</h3>
+                        </div>
                         <?php if ($ticket['status'] != 'Closed') { ?>
                             <button type="button" class="sd-btn sd-btn--primary sd-btn--sm sd-reply-open"
                                     data-bs-toggle="modal" data-bs-target="#replyTicketModal">

@@ -754,6 +754,525 @@ a.filter {
     }
 }
 
+/* =====================================================
+   Create Ticket page (enterprise helpdesk style)
+   ===================================================== */
+.sd-create-page {
+    --sd-green: var(--color-primary);
+    --sd-green-dark: color-mix(in srgb, var(--color-primary) 82%, black);
+    --sd-green-light: color-mix(in srgb, var(--color-primary) 10%, white);
+    --sd-green-soft: color-mix(in srgb, var(--color-primary) 6%, white);
+    --sd-green-border: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    --sd-green-ring: color-mix(in srgb, var(--color-primary) 12%, transparent);
+
+    --sd-bg: #F8F9FA;
+    --sd-border: #E5E7EB;
+    --sd-text: #1F2937;
+    --sd-muted: #6B7280;
+    --sd-radius: 16px;
+    color: var(--sd-text);
+    padding-bottom: 40px;
+}
+
+.sd-create-page a {
+    text-decoration: none;
+}
+
+.sd-create-page .col-lg-8 > form {
+    margin: 0;
+}
+
+/* ---- Page header ---- */
+.sd-create-header {
+    margin-bottom: 28px;
+}
+
+.sd-create-title {
+    color: var(--sd-text);
+    font-size: 42px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    line-height: 1.15;
+    margin: 0 0 10px;
+}
+
+.sd-create-breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.sd-create-breadcrumb li {
+    color: var(--sd-muted);
+    font-size: 14px;
+}
+
+.sd-create-breadcrumb li + li::before {
+    color: #B8C0C8;
+    content: "\203A";
+    margin: 0 8px;
+}
+
+.sd-create-breadcrumb li a {
+    color: var(--sd-muted);
+    transition: color .2s ease;
+}
+
+.sd-create-breadcrumb li a:hover {
+    color: var(--sd-green);
+}
+
+.sd-create-breadcrumb li.active {
+    color: var(--sd-green);
+    font-weight: 600;
+}
+
+/* ---- Cards ---- */
+.box-header__icon{
+    font-size:20px;
+    color: var(--sd-green-dark);
+    margin-top:2px;
+}
+
+.box-header__icon--tilted{
+    transform:rotate(-35deg);
+}
+
+.box-header__content{
+    display:flex;
+    flex-direction:column;
+}
+
+.box-header__title{
+    margin:0;
+    font-size:18px;
+    font-weight:700;
+    color: var(--sd-green-dark);
+    line-height:1.2;
+}
+
+.box-header__subtitle{
+    margin:4px 0 0;
+    font-size:13px;
+    color:#6B7280;
+    line-height:1.5;
+}
+
+/* ---- Fields ---- */
+.sd-field {
+    margin-bottom: 0;
+}
+
+.sd-label{
+    margin-bottom:8px;
+    font-size:14px !important;
+    font-weight:600 !important;
+}
+
+.required{
+    color:#EF4444;
+}
+
+.sd-input-group{
+    display:flex;
+    align-items:center;
+    height:45px;
+    background:#fff;
+    border:1px solid #D9E1E7;
+    border-radius:6px;
+    overflow:hidden;
+    transition:.2s ease;
+}
+
+.sd-input-group:focus-within,
+.sd-control:focus {
+    border-color: var(--sd-green);
+    box-shadow: 0 0 0 3px var(--sd-green-ring);
+}
+
+.sd-input-icon{
+    width:50px;
+    height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#F2FAF2;
+    border-right:1px solid #E5E7EB;
+    color: var(--sd-green-dark);
+    font-size:22px;
+    flex-shrink:0;
+}
+
+.sd-control{
+    width:100%;
+    height:45px;
+    padding:0 16px;
+    border:1px solid #D9E1E7 !important;
+    border-radius:6px;
+    background:#fff;
+    font-size:14px;
+    color:#374151;
+    transition:border-color .2s ease, box-shadow .2s ease;
+}
+
+.sd-control::placeholder{
+    color:#9CA3AF;
+}
+
+.sd-control:focus{
+    outline:none;
+    border-color: var(--sd-green-dark);
+    box-shadow:0 0 0 3px rgba(46,125,50,.12);
+}
+
+
+.sd-select{
+    flex:1;
+    height:100%;
+    border:none;
+    outline:none;
+    padding:0 16px;
+    font-size:14px;
+    color:#4B5563;
+    background:#fff;
+    appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%236B7280' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M3.646 5.646a.5.5 0 0 1 .708 0L8 9.293l3.646-3.647a.5.5 0 0 1 .708.708l-4 4a.5.5 0 0 1-.708 0l-4-4a.5.5 0 0 1 0-.708'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right 16px center;
+    padding-right:42px;
+}
+
+
+.sd-field__help {
+    color: var(--sd-muted);
+    display: block;
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 8px;
+}
+
+/* ---- Description editor ---- */
+.sd-description .tox-tinymce {
+    border: 1px solid var(--sd-border) !important;
+    border-radius: 6px !important;
+    min-height: 300px;
+}
+
+/* ---- Attachments ---- */
+.sd-attachments .sd-field__label {
+    margin-bottom: 12px;
+}
+
+.sd-dropzone {
+    align-items: center;
+    background: var(--sd-bg);
+    border: 2px dashed #B9C6BD;
+    border-radius: var(--sd-radius);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 36px 24px;
+    text-align: center;
+    transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+
+.sd-dropzone:hover,
+.sd-dropzone:focus-visible,
+.sd-dropzone.is-dragover {
+    background: var(--sd-green-light);
+    border-color: var(--sd-green);
+    box-shadow: 0 0 0 4px var(--sd-green-border);
+    outline: none;
+}
+
+.sd-dropzone .ticket-attachment {
+    height: 1px;
+    left: 0;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+    position: absolute;
+    width: 1px;
+}
+
+.sd-dropzone__icon {
+    align-items: center;
+    background: var(--sd-green-light);
+    border-radius: 50%;
+    color: var(--sd-green);
+    display: inline-flex;
+    font-size: 34px;
+    height: 72px;
+    justify-content: center;
+    margin-bottom: 8px;
+    width: 72px;
+}
+
+.sd-dropzone__title {
+    color: var(--sd-text);
+    font-size: 15px;
+    margin: 0;
+}
+
+.sd-dropzone__meta {
+    color: var(--sd-muted);
+    font-size: 12px;
+    margin: 0;
+}
+
+.sd-selected-files,
+.sd-file-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.sd-file-chip {
+    align-items: center;
+    background: var(--sd-green-light);
+    border: 1px solid #CFE3D2;
+    border-radius: 999px;
+    color: var(--sd-green-dark);
+    display: inline-flex;
+    font-size: 12px;
+    gap: 8px;
+    max-width: 100%;
+    padding: 7px 12px;
+}
+
+.sd-file-chip > i {
+    font-size: 16px;
+}
+
+.sd-file-chip__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sd-file-chip__size {
+    color: var(--sd-muted);
+}
+
+.sd-file-chip__remove {
+    color: #9CA3AF;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    transition: color .15s ease;
+}
+
+.sd-file-chip__remove:hover {
+    color: #DC2626;
+}
+
+.sd-file-list .d-flex {
+    background: #fff;
+    border: 1px solid var(--sd-border);
+    border-radius: 12px;
+    padding: 8px 10px;
+    width: 100%;
+}
+
+.sd-file-list .fileupload.form-control {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    font-size: 13px;
+    height: 40px;
+    padding-left: 0;
+}
+
+.sd-file-list .forma-button__action {
+    background: transparent;
+    border: 1px solid #F2B8BB;
+    border-radius: 8px;
+    color: #EF3035;
+    font-size: 12px;
+    line-height: 1;
+    padding: 9px 12px;
+}
+
+.sd-file-list .forma-button__action:hover {
+    background: #FFF4F4;
+}
+
+/* ---- Buttons ---- */
+.sd-form-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+}
+
+.sd-btn {
+    align-items: center;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    display: inline-flex;
+    font-size: 14px;
+    font-weight: 600;
+    gap: 8px;
+    height: 48px;
+    justify-content: center;
+    padding: 0 24px;
+    transition: all .2s ease;
+    white-space: nowrap;
+}
+
+.sd-btn i {
+    font-size: 16px;
+}
+
+.sd-btn--primary {
+    background: var(--sd-green);
+    color: #fff;
+    box-shadow: 0 6px 14px rgba(46, 125, 50, 0.28);
+}
+
+.sd-btn--primary:hover {
+    background: var(--sd-green-dark);
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(27, 94, 32, 0.30);
+}
+
+.sd-btn--ghost {
+    background: #fff;
+    border-color: var(--sd-border);
+    color: var(--sd-text);
+}
+
+.sd-btn--ghost:hover {
+    background: var(--sd-bg);
+    border-color: #CBD5E1;
+    color: var(--sd-text);
+}
+
+.sd-btn--outline {
+    background: #fff;
+    border: 1px solid var(--sd-green);
+    color: var(--sd-green);
+}
+
+.sd-btn--outline:hover {
+    background: var(--sd-green-light);
+    color: var(--sd-green-dark);
+}
+
+.sd-btn--block {
+    width: 100%;
+}
+
+/* ---- Sidebar / tips ---- */
+.sd-tips{
+    background:#fff;
+    border:1px solid #E8ECEF;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 6px 20px rgba(16,24,40,.05);
+}
+
+.sd-tips__header{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:18px 20px;
+    background: var(--sd-green-soft);
+    border-bottom:1px solid #EEF2EE;
+}
+
+.sd-tips__icon{
+    font-size:28px;
+    color: var(--sd-green-dark);
+    transform:none;
+}
+
+.sd-tips__title{
+    margin:0;
+    font-size:17px;
+    font-weight:700;
+    color: var(--sd-green-dark);
+}
+
+.sd-tips__body{
+    padding:18px 20px;
+}
+
+.sd-tips__intro{
+    margin:0 0 16px;
+    font-size:14px;
+    line-height:1.8;
+    color:#5F6B7A;
+}
+
+.sd-tips__list{
+    list-style:none;
+    margin:0;
+    padding:0;
+}
+
+.sd-tips__list li{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:16px 0;
+    font-size:14px;
+    color:#374151;
+}
+
+.sd-tips__list li:not(:last-child){
+    border-bottom:1px dashed #EDF1F3;
+}
+
+.sd-tips__check{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    flex:0 0 26px;
+    width:26px;
+    height:26px;
+    color: var(--sd-green-dark);
+    font-size:22px;
+}
+
+.sd-tips__check i{
+    line-height:1;
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 991.98px) {
+    .sd-sidebar {
+        position: static;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .sd-create-title {
+        font-size: 32px;
+    }
+
+    .sd-card {
+        padding: 22px;
+    }
+
+    .sd-form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .sd-form-actions .sd-btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 575px) {
+    .sd-create-title {
+        font-size: 28px;
+    }
+}
+
 @media (max-width: 575px) {
     .supportdesk-kpi-card {
         min-height: 132px;

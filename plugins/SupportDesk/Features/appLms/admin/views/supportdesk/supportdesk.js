@@ -122,6 +122,129 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
+document.addEventListener('DOMContentLoaded', () => {
+    'use strict';
+
+    /* ---------- Attachments dropzone ---------- */
+    const dropzone = document.getElementById('sd-dropzone');
+    const fileInput = document.getElementById('attachment');
+    const chipsWrap = document.getElementById('sd-selected-files');
+
+    function formatSize(bytes) {
+        if (bytes < 1024) {
+            return bytes + ' B';
+        }
+        if (bytes < 1048576) {
+            return (bytes / 1024).toFixed(1) + ' KB';
+        }
+        return (bytes / 1048576).toFixed(1) + ' MB';
+    }
+
+    function fileIcon(name) {
+        const ext = (name.split('.').pop() || '').toUpperCase();
+        if (ext === 'PDF') {
+            return 'bi-file-earmark-pdf';
+        }
+        if (ext === 'PNG' || ext === 'JPG' || ext === 'JPEG') {
+            return 'bi-file-earmark-image';
+        }
+        return 'bi-file-earmark';
+    }
+
+    function renderChips() {
+        if (!chipsWrap || !fileInput) {
+            return;
+        }
+        chipsWrap.innerHTML = '';
+        const files = fileInput.files || [];
+
+        Array.prototype.forEach.call(files, (file, index) => {
+            const chip = document.createElement('span');
+            chip.className = 'sd-file-chip';
+            chip.setAttribute('title', file.name);
+
+            const icon = document.createElement('i');
+            icon.className = 'bi ' + fileIcon(file.name);
+
+            const name = document.createElement('span');
+            name.className = 'sd-file-chip__name';
+            name.textContent = file.name;
+
+            const size = document.createElement('span');
+            size.className = 'sd-file-chip__size';
+            size.textContent = formatSize(file.size);
+
+            const remove = document.createElement('span');
+            remove.className = 'sd-file-chip__remove';
+            remove.setAttribute('aria-label', 'Remove ' + file.name);
+            remove.innerHTML = '<i class="bi bi-x-circle"></i>';
+            remove.addEventListener('click', () => {
+                const dt = new DataTransfer();
+                Array.prototype.forEach.call(fileInput.files, (f, idx) => {
+                    if (idx !== index) {
+                        dt.items.add(f);
+                    }
+                });
+                fileInput.files = dt.files;
+                renderChips();
+            });
+
+            chip.appendChild(icon);
+            chip.appendChild(name);
+            chip.appendChild(size);
+            chip.appendChild(remove);
+            chipsWrap.appendChild(chip);
+        });
+    }
+
+    if (dropzone && fileInput) {
+        dropzone.addEventListener('click', (event) => {
+            if (event.target === fileInput) {
+                return;
+            }
+            fileInput.click();
+        });
+
+        dropzone.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                fileInput.click();
+            }
+        });
+
+        ['dragenter', 'dragover'].forEach((evt) => {
+            dropzone.addEventListener(evt, (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                dropzone.classList.add('is-dragover');
+            });
+        });
+
+        ['dragleave', 'dragend', 'drop'].forEach((evt) => {
+            dropzone.addEventListener(evt, (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                dropzone.classList.remove('is-dragover');
+            });
+        });
+
+        dropzone.addEventListener('drop', (event) => {
+            const files = event.dataTransfer && event.dataTransfer.files;
+            if (!files || !files.length) {
+                return;
+            }
+            const dt = new DataTransfer();
+            Array.prototype.forEach.call(files, (file) => {
+                dt.items.add(file);
+            });
+            fileInput.files = dt.files;
+            fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+
+        fileInput.addEventListener('change', renderChips);
+    }
+});
+
 function deleteCategory(element) {
     if (confirm('Are you sure you want to delete this category?')) {
         var form = $(element).closest('form');

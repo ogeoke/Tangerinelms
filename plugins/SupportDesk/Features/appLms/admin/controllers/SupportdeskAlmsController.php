@@ -34,6 +34,7 @@ class SupportdeskAlmsController extends AlmsController
         $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/SupportDesk/Features/appLms/admin/views/supportdesk/supportdesk.css?v=' . time();
         $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/SupportDesk/Features/appLms/admin/views/supportdesk/supportdesk.js?v=' . time();
 
+        Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/vendor_components/bootstrap-icons/font/bootstrap-icons.min.css', true, true);
         Util::get_js(\FormaLms\lib\Get::rel_path('base') . '/plugins/SupportDesk/Features/appLms/admin/views/supportdesk/showmore.js?v=' . time(), true, true);
         Util::get_css($this->cssPath, true, true);
         Util::get_js($this->jsPath, true, true);

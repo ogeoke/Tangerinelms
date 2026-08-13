@@ -278,3 +278,47 @@ function deleteEmail(element) {
         form.submit();
     }
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+    'use strict';
+
+    /* ---------- Ticket view: tabs ---------- */
+    const tabs = document.querySelectorAll('.sd-tab');
+    if (tabs.length) {
+        const panels = document.querySelectorAll('.sd-tabpanel');
+
+        tabs.forEach((tab) => {
+            tab.addEventListener('click', () => {
+                const targetId = tab.getAttribute('data-tab-target');
+                const panel = document.getElementById(targetId);
+                if (!panel) {
+                    return;
+                }
+
+                tabs.forEach((t) => {
+                    t.classList.remove('is-active');
+                    t.setAttribute('aria-selected', 'false');
+                });
+                panels.forEach((p) => p.classList.remove('is-active'));
+
+                tab.classList.add('is-active');
+                tab.setAttribute('aria-selected', 'true');
+                panel.classList.add('is-active');
+            });
+        });
+    }
+
+    /* ---------- Ticket view: collapsible reply card ---------- */
+    document.querySelectorAll('.sd-collapsible__toggle').forEach((toggle) => {
+        toggle.addEventListener('click', () => {
+            const target = document.querySelector(toggle.getAttribute('data-target'));
+            if (!target) {
+                return;
+            }
+
+            const expanded = toggle.getAttribute('aria-expanded') === 'true';
+            toggle.setAttribute('aria-expanded', String(!expanded));
+            target.classList.toggle('is-open', !expanded);
+        });
+    });
+});

@@ -43,3 +43,17 @@ CREATE TABLE IF NOT EXISTS core_ticket_attachments (
     file_name VARCHAR(255) NOT NULL,
     uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS core_ticket_audit_logs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    ticket_id VARCHAR(50) NOT NULL,
+    user_id INT NOT NULL,
+    user_role VARCHAR(20) NULL,
+    action VARCHAR(60) NOT NULL,
+    old_value TEXT NULL,
+    new_value TEXT NULL,
+    description TEXT NULL,
+    ip_address VARCHAR(45) NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_audit_ticket (ticket_id)
+);

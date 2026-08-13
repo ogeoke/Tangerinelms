@@ -10,6 +10,8 @@
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
+require_once dirname(__FILE__) . '/../../../../lib/TicketAuditLogger.php';
+
 class SupportdeskAlms extends Model
 {
 
@@ -68,6 +70,9 @@ class SupportdeskAlms extends Model
         if ($includeResponse) {
             $ticket['responses'] = $this->getTicketResponses($ticketId);
         }
+
+        //fetch the audit log entries
+        $ticket['audit_logs'] = $this->getTicketAuditLogs($ticketId);
 
         return $ticket;
     }
@@ -200,6 +205,20 @@ class SupportdeskAlms extends Model
         return $attachments;
     }
 
+    public function getTicketAuditLogs($ticketId)
+    {
+        return TicketAuditLogger::getLogs($ticketId);
+    }
+
+    /**
+     * Convenience wrapper so the controller and other features can log audit
+     * entries without having to load the logger themselves.
+     */
+    public function logAudit($ticketId, $action, $description = '', $oldValue = null, $newValue = null, $userId = null)
+    {
+        return TicketAuditLogger::log($ticketId, $action, $description, $oldValue, $newValue, $userId);
+    }
+
     public function getCategories()
     {
         $query = "SELECT * FROM core_ticket_categories";
@@ -328,6 +347,19 @@ class SupportdeskAlms extends Model
                 $this->handleFileUploads($ticketId, $attachments);
             }
 
+            TicketAuditLogger::log(
+                $ticketId,
+                TicketAuditLogger::CREATED,
+                'Created the ticket',
+                null,
+                [
+                    'subject' => $subject,
+                    'priority' => $priority,
+                    'category_id' => $categoryId,
+                    'requested_by' => $requestedBy,
+                ]
+            );
+
             $this->notifyAdminOnTicketCreation($ticketId);
             $this->notifyRequestedByOnTicketCreation($ticketId);
             return true;
@@ -374,6 +406,13 @@ class SupportdeskAlms extends Model
 
         $responseId = null;
 
+        $oldStatus = '';
+        $oldStatusRes = sql_query("SELECT status FROM core_tickets WHERE ticket_id = '$ticketId'");
+        if ($oldStatusRes && sql_num_rows($oldStatusRes) > 0) {
+            $oldStatusRow = sql_fetch_assoc($oldStatusRes);
+            $oldStatus = $oldStatusRow['status'] ?? '';
+        }
+
         if (!empty($response)) {
             $query = "INSERT INTO core_ticket_responses (ticket_id, user_id, user_type, response, created_at)
                       VALUES ('$ticketId', '$userId', '$userType', '$response', '$currentTime')";
@@ -382,6 +421,14 @@ class SupportdeskAlms extends Model
 
             if ($res && sql_affected_rows() > 0) {
                 $responseId = sql_insert_id();
+
+                TicketAuditLogger::log(
+                    $ticketId,
+                    TicketAuditLogger::REPLY_ADDED,
+                    'Added a reply',
+                    null,
+                    ['response' => $response]
+                );
 
                 if ($attachments && $attachments['error'][0] !== UPLOAD_ERR_NO_FILE) {
                     $this->handleFileUploads($ticketId, $attachments, $responseId);
@@ -403,6 +450,26 @@ class SupportdeskAlms extends Model
                 'response' => $response,
             ];
             $this->notifyUserOnTicketUpdate($ticketId, $actionDetails);
+
+            // Record status transitions triggered from the reply form
+            if ($oldStatus !== $status) {
+                switch ($status) {
+                    case 'Resolved':
+                        $auditAction = TicketAuditLogger::RESOLVED;
+                        $description = 'Resolved the ticket';
+                        break;
+                    case 'Closed':
+                        $auditAction = TicketAuditLogger::CLOSED;
+                        $description = 'Closed the ticket';
+                        break;
+                    default:
+                        $auditAction = TicketAuditLogger::STATUS_CHANGED;
+                        $description = 'Changed status';
+                        break;
+                }
+
+                TicketAuditLogger::log($ticketId, $auditAction, $description, $oldStatus, $status);
+            }
 
             return true;
         }
@@ -443,6 +510,14 @@ class SupportdeskAlms extends Model
                             $query = "INSERT INTO core_ticket_attachments (ticket_id, file_name, uploaded_at) VALUES ('$ticketId', '$newFileName', '$currentTime')";
                         }
                         sql_query($query);
+
+                        TicketAuditLogger::log(
+                            $ticketId,
+                            TicketAuditLogger::ATTACHMENT_UPLOADED,
+                            'Uploaded an attachment',
+                            null,
+                            ['file_name' => $newFileName]
+                        );
                     }
                 }
             }
@@ -487,6 +562,8 @@ class SupportdeskAlms extends Model
         $currentDate = Date('Y-m-d H:i:s');
         $userId = $this->curUserIdst;
 
+        $oldTicket = $this->getTicket($ticketId, false);
+
         $updateFields = [];
         foreach ($fields as $column => $value) {
             $updateFields[] = "$column = '" . sanitizeData($value) . "'";
@@ -506,6 +583,9 @@ class SupportdeskAlms extends Model
                             'type' => 'status_change',
                             'status' => $value
                         ]);
+
+                        $oldStatus = $oldTicket['status'] ?? '';
+                        $this->auditStatusChange($ticketId, $oldStatus, $value);
                         break;
 
                     case 'priority':
@@ -513,6 +593,14 @@ class SupportdeskAlms extends Model
                             'type' => 'priority_change',
                             'priority' => $value
                         ]);
+
+                        TicketAuditLogger::log(
+                            $ticketId,
+                            TicketAuditLogger::PRIORITY_CHANGED,
+                            'Changed priority',
+                            $oldTicket['priority'] ?? null,
+                            $value
+                        );
                         break;
 
                     case 'category_id':
@@ -522,6 +610,14 @@ class SupportdeskAlms extends Model
                                 'type' => 'category_change',
                                 'category' => $category_name
                             ]);
+
+                            TicketAuditLogger::log(
+                                $ticketId,
+                                TicketAuditLogger::CATEGORY_CHANGED,
+                                'Changed category',
+                                $oldTicket['category_name'] ?? null,
+                                $category_name
+                            );
                         }
                         break;
 
@@ -530,12 +626,52 @@ class SupportdeskAlms extends Model
                             'type' => 'due_date_change',
                             'due_date' => $value
                         ]);
+
+                        TicketAuditLogger::log(
+                            $ticketId,
+                            TicketAuditLogger::DUE_DATE_CHANGED,
+                            'Changed due date',
+                            $oldTicket['due_date'] ?? null,
+                            $value
+                        );
                         break;
                 }
             }
         }
 
         return $result;
+    }
+
+    /**
+     * Map a status transition to a specific audit action (reopen/close/resolve)
+     * and record it with the old -> new values.
+     */
+    private function auditStatusChange($ticketId, $oldStatus, $newStatus)
+    {
+        if (empty($oldStatus) || $oldStatus === $newStatus) {
+            return;
+        }
+
+        switch ($newStatus) {
+            case 'Open':
+                $action = TicketAuditLogger::REOPENED;
+                $description = 'Reopened the ticket';
+                break;
+            case 'Closed':
+                $action = TicketAuditLogger::CLOSED;
+                $description = 'Closed the ticket';
+                break;
+            case 'Resolved':
+                $action = TicketAuditLogger::RESOLVED;
+                $description = 'Resolved the ticket';
+                break;
+            default:
+                $action = TicketAuditLogger::STATUS_CHANGED;
+                $description = 'Changed status';
+                break;
+        }
+
+        TicketAuditLogger::log($ticketId, $action, $description, $oldStatus, $newStatus);
     }
 
     public function deleteTicket($ticketId)
@@ -545,6 +681,8 @@ class SupportdeskAlms extends Model
         }
 
         $ticketId = sanitizeData($ticketId);
+
+        TicketAuditLogger::log($ticketId, TicketAuditLogger::DELETED, 'Deleted the ticket');
 
         $query = "DELETE FROM core_ticket_responses WHERE ticket_id = '$ticketId'";
         sql_query($query);

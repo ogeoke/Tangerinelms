@@ -42,6 +42,7 @@ class Plugin extends \FormaPlugin
         self::migrateSupportEmails();
         self::addColumnIfNotExists();
         self::addRequestedByColumnIfNotExists();
+        self::addAuditLogTable();
     }
 
     public static function deactivate(){
@@ -141,6 +142,46 @@ class Plugin extends \FormaPlugin
         $query = isMssql()
             ? 'ALTER TABLE core_tickets ADD requested_by INT NULL'
             : 'ALTER TABLE core_tickets ADD COLUMN requested_by INT NULL';
+
+        sql_query($query);
+    }
+
+    private static function addAuditLogTable() {
+        if (sql_column_exists('core_ticket_audit_logs', 'id')) {
+            return;
+        }
+
+        $query = isMssql()
+            ? "IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'core_ticket_audit_logs')
+               BEGIN
+                   CREATE TABLE core_ticket_audit_logs (
+                       id INT IDENTITY(1,1) PRIMARY KEY,
+                       ticket_id VARCHAR(50) NOT NULL,
+                       user_id INT NOT NULL,
+                       user_role NVARCHAR(20) NULL,
+                       action NVARCHAR(60) NOT NULL,
+                       old_value NVARCHAR(MAX) NULL,
+                       new_value NVARCHAR(MAX) NULL,
+                       description NVARCHAR(MAX) NULL,
+                       ip_address VARCHAR(45) NULL,
+                       created_at DATETIME DEFAULT GETDATE()
+                   );
+
+                   CREATE INDEX idx_audit_ticket ON core_ticket_audit_logs (ticket_id);
+               END"
+            : "CREATE TABLE IF NOT EXISTS core_ticket_audit_logs (
+                   id INT AUTO_INCREMENT PRIMARY KEY,
+                   ticket_id VARCHAR(50) NOT NULL,
+                   user_id INT NOT NULL,
+                   user_role VARCHAR(20) NULL,
+                   action VARCHAR(60) NOT NULL,
+                   old_value TEXT NULL,
+                   new_value TEXT NULL,
+                   description TEXT NULL,
+                   ip_address VARCHAR(45) NULL,
+                   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                   KEY idx_audit_ticket (ticket_id)
+               )";
 
         sql_query($query);
     }

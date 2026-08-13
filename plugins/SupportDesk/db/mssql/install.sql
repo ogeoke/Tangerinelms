@@ -56,3 +56,22 @@ BEGIN
         uploaded_at DATETIME DEFAULT GETDATE()
     )
 END
+
+-- Create core_ticket_audit_logs table
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'core_ticket_audit_logs')
+BEGIN
+    CREATE TABLE core_ticket_audit_logs (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        ticket_id VARCHAR(50) NOT NULL,
+        user_id INT NOT NULL,
+        user_role NVARCHAR(20) NULL,
+        action NVARCHAR(60) NOT NULL,
+        old_value NVARCHAR(MAX) NULL,
+        new_value NVARCHAR(MAX) NULL,
+        description NVARCHAR(MAX) NULL,
+        ip_address VARCHAR(45) NULL,
+        created_at DATETIME DEFAULT GETDATE()
+    )
+
+    CREATE INDEX idx_audit_ticket ON core_ticket_audit_logs (ticket_id);
+END

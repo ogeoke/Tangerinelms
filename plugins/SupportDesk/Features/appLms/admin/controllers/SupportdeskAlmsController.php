@@ -13,6 +13,7 @@
 
 defined('IN_FORMA') or exit('Direct access is forbidden');
 
+require_once dirname(__FILE__) . '/../../../../lib/TicketAuditLogger.php';
 
 class SupportdeskAlmsController extends AlmsController
 {
@@ -322,6 +323,8 @@ class SupportdeskAlmsController extends AlmsController
             return;
         }
         $categories = $this->model->getCategories();
+
+        TicketAuditLogger::log($ticketId, TicketAuditLogger::VIEWED, 'Viewed the ticket');
 
         $params = [
             'ticket' => $ticket,

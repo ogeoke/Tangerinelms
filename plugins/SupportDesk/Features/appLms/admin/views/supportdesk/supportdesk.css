@@ -633,7 +633,6 @@ a.filter {
 .supportdesk-table-wrap {
     background: #fff;
     border: 1px solid #e8ecf0;
-    border-radius: 12px;
     overflow-x: auto;
 }
 
@@ -2742,4 +2741,207 @@ a.filter {
 .sd-timeline--conv::-webkit-scrollbar-thumb:hover,
 .sd-timeline--audit::-webkit-scrollbar-thumb:hover {
     background: var(--sd-green);
+}
+
+/* =====================================================
+   Categories page (enterprise helpdesk style)
+   ===================================================== */
+.supportdesk-categories {
+    --sd-green: var(--color-primary);
+    --sd-green-dark: color-mix(in srgb, var(--color-primary) 82%, black);
+    --sd-green-light: color-mix(in srgb, var(--color-primary) 10%, white);
+    --sd-green-soft: color-mix(in srgb, var(--color-primary) 6%, white);
+    --sd-green-border: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    --sd-green-ring: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    --sd-bg: #F8F9FB;
+    --sd-border: #E8ECEF;
+    --sd-text: #1F2937;
+    --sd-muted: #6B7280;
+}
+
+.supportdesk-categories__header {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    justify-content: space-between;
+}
+
+.supportdesk-categories .support-table th:nth-child(1) { width: 38%; }
+.supportdesk-categories .support-table th:nth-child(2) { width: 18%; }
+.supportdesk-categories .support-table th:nth-child(3) { width: 22%; }
+.supportdesk-categories .support-table th:nth-child(4) { width: 22%; }
+
+.supportdesk-categories .sd-rt-priority {
+    margin-top: 0;
+}
+
+.sd-rt-actions {
+    align-items: center;
+    display: flex;
+    gap: 6px;
+}
+
+.sd-rt-action {
+    align-items: center;
+    background: #f2f5f7;
+    border: 1px solid #e4e9ee;
+    border-radius: 50%;
+    color: #64707d;
+    display: inline-flex;
+    height: 34px;
+    justify-content: center;
+    transition: all .15s ease;
+    width: 34px;
+}
+
+.sd-rt-action:hover {
+    box-shadow: 0 4px 10px rgba(16, 42, 67, .18);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.sd-rt-action--edit:hover {
+    background: var(--sd-green);
+    border-color: var(--sd-green);
+}
+
+.sd-rt-action--delete:hover {
+    background: #DC2626;
+    border-color: #DC2626;
+}
+
+/* ---- Category modal ---- */
+.supportdesk-categories .modal-content {
+    border: 1px solid var(--sd-border);
+    border-radius: 18px;
+    box-shadow: 0 20px 60px rgba(16, 24, 40, .18);
+    overflow: hidden;
+}
+
+.supportdesk-categories .modal-header {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+}
+
+.supportdesk-categories .modal-title {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.supportdesk-categories .modal-header .btn-close {
+    filter: brightness(0) invert(1);
+    opacity: .9;
+}
+
+.supportdesk-categories .modal-body {
+    padding: 28px 32px;
+}
+
+.supportdesk-categories .modal-body > .row {
+    margin-top: 22px;
+}
+
+.supportdesk-categories .sd-cat-field {
+    display: flex;
+    flex-direction: column;
+}
+
+.supportdesk-categories #categoryModal .sd-select {
+    border-radius: 6px;
+    flex: none;
+    height: 45px;
+    width: 100%;
+}
+
+.supportdesk-categories .modal-footer {
+    border-top: 1px solid var(--sd-border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+    padding: 18px 32px;
+}
+
+/* ---- DataTables chrome ---- */
+.supportdesk-categories .dataTables_wrapper .dataTables_length {
+    padding: 14px 20px 0;
+}
+
+.supportdesk-categories .dataTables_wrapper .dataTables_length select {
+    border-color: #dfe3e8;
+    border-radius: 6px;
+    font-size: 12px;
+    height: 32px;
+}
+
+.supportdesk-categories .dataTables_wrapper .dataTables_filter {
+    padding: 14px 20px 0;
+}
+
+.supportdesk-categories .dataTables_wrapper .dataTables_filter input {
+    border-color: #dfe3e8;
+    border-radius: 6px;
+    font-size: 12px;
+    height: 34px;
+    margin-left: 8px;
+}
+
+.supportdesk-categories .dataTables_wrapper .dataTables_info {
+    color: #6B7280;
+    font-size: 12px;
+    padding: 6px 20px 16px;
+}
+
+.supportdesk-categories .dataTables_wrapper .dataTables_paginate {
+    padding: 0 20px 16px;
+}
+
+.supportdesk-categories .dataTables_wrapper .dataTables_paginate .paginate_button a,
+.supportdesk-categories .dataTables_wrapper .dataTables_paginate .paginate_button span {
+    border: 1px solid #dfe3e8;
+    border-radius: 6px;
+    color: #6e7580;
+    display: inline-block;
+    margin-left: 4px;
+    padding: 6px 11px;
+}
+
+.supportdesk-categories .dataTables_wrapper .dataTables_paginate .paginate_button.active a,
+.supportdesk-categories .dataTables_wrapper .dataTables_paginate .paginate_button.active span {
+    background: var(--sd-green);
+    border-color: var(--sd-green);
+    color: #fff;
+}
+
+.supportdesk-categories .dataTables_wrapper .dataTables_paginate .paginate_button.disabled {
+    opacity: .5;
+    pointer-events: none;
+}
+
+/* ---- Categories: mobile card ordering ---- */
+@media (max-width: 767.98px) {
+    .supportdesk-categories .sd-rt-cell--subject {
+        order: 1;
+    }
+
+    .supportdesk-categories .sd-rt-cell--ticket {
+        order: 2;
+    }
+
+    .supportdesk-categories .sd-rt-cell--activity {
+        order: 3;
+    }
+
+    .supportdesk-categories .sd-rt-cell--actions {
+        order: 4;
+    }
+
+    .supportdesk-categories .dataTables_wrapper .dataTables_length,
+    .supportdesk-categories .dataTables_wrapper .dataTables_filter {
+        float: none;
+        padding-left: 20px;
+        padding-right: 20px;
+    }
 }

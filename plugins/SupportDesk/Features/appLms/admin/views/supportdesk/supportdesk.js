@@ -1,6 +1,6 @@
 $(function () {
     'use strict'
-    $('.support-table').dataTable({
+    $('.support-table:not(.support-categories-table)').dataTable({
         "sort": false,
         "responsive": false,
         "lengthChange": false,

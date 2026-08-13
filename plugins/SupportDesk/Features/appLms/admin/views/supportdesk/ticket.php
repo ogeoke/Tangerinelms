@@ -39,25 +39,25 @@
 ?>
 <div class="sd-ticket-view">
 
-    <!-- ==================== PAGE HEADER ==================== -->
-    <div class="sd-tv-header">
-        <div class="sd-tv-header__left">
-            <h1 class="sd-tv-title">Ticket View</h1>
-            <nav class="sd-tv-breadcrumb" aria-label="breadcrumb">
-                <ol>
-                    <li><a href="index.php">Dashboard</a></li>
-                    <li><a href="index.php?r=alms/supportdesk/show">Support Desk</a></li>
-                    <li>Ticket View</li>
-                    <li class="is-active">#<?php echo $ticket['ticket_id']; ?></li>
-                </ol>
-            </nav>
-        </div>
-        <div class="sd-tv-header__right">
-            <a href="index.php?r=alms/supportdesk/show" class="sd-btn sd-btn--outline sd-btn--sm">
-                <i class="bi bi-arrow-left"></i> Back to List
-            </a>
-        </div>
-    </div>
+    <?php
+    $breadcrumbs = [
+        ['label' => 'Support Desk', 'url' => 'index.php?r=alms/supportdesk/show'],
+        ['label' => 'Ticket View']
+    ];
+    echo getContentHeader(
+        'Support Desk',
+        $breadcrumbs,
+        'Ticket #' . $ticket['ticket_id'],
+        [
+            [
+                'label' => 'Back to List',
+                'url' => 'index.php?r=alms/supportdesk/show',
+                'icon' => '<i class="bi bi-arrow-left"></i>',
+                'class' => 'forma-button forma-button-v1 btn-sm',
+            ],
+        ]
+    );
+    ?>
 
     <!-- ==================== HERO CARD ==================== -->
     <div class="sd-card sd-tv-hero">

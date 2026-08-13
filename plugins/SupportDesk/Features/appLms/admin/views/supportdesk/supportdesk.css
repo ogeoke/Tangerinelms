@@ -2744,9 +2744,10 @@ a.filter {
 }
 
 /* =====================================================
-   Categories page (enterprise helpdesk style)
+   Categories & Settings pages (enterprise helpdesk style)
    ===================================================== */
-.supportdesk-categories {
+.supportdesk-categories,
+.supportdesk-settings {
     --sd-green: var(--color-primary);
     --sd-green-dark: color-mix(in srgb, var(--color-primary) 82%, black);
     --sd-green-light: color-mix(in srgb, var(--color-primary) 10%, white);
@@ -2759,7 +2760,8 @@ a.filter {
     --sd-muted: #6B7280;
 }
 
-.supportdesk-categories__header {
+.supportdesk-categories__header,
+.supportdesk-settings__header {
     align-items: center;
     display: flex;
     flex-wrap: wrap;
@@ -2772,7 +2774,11 @@ a.filter {
 .supportdesk-categories .support-table th:nth-child(3) { width: 22%; }
 .supportdesk-categories .support-table th:nth-child(4) { width: 22%; }
 
-.supportdesk-categories .sd-rt-priority {
+.supportdesk-settings .support-table th:nth-child(1) { width: 80%; }
+.supportdesk-settings .support-table th:nth-child(2) { width: 20%; }
+
+.supportdesk-categories .sd-rt-priority,
+.supportdesk-settings .sd-rt-priority {
     margin-top: 0;
 }
 
@@ -2811,39 +2817,46 @@ a.filter {
     border-color: #DC2626;
 }
 
-/* ---- Category modal ---- */
-.supportdesk-categories .modal-content {
+/* ---- Category / email modal ---- */
+.supportdesk-categories .modal-content,
+.supportdesk-settings .modal-content {
     border: 1px solid var(--sd-border);
     border-radius: 18px;
     box-shadow: 0 20px 60px rgba(16, 24, 40, .18);
     overflow: hidden;
 }
 
-.supportdesk-categories .modal-header {
+.supportdesk-categories .modal-header,
+.supportdesk-settings .modal-header {
     align-items: center;
     display: flex;
     justify-content: space-between;
 }
 
-.supportdesk-categories .modal-title {
+.supportdesk-categories .modal-title,
+.supportdesk-settings .modal-title {
     font-size: 16px;
     font-weight: 700;
 }
 
-.supportdesk-categories .modal-header .btn-close {
+.supportdesk-categories .modal-header .btn-close,
+.supportdesk-settings .modal-header .btn-close {
     filter: brightness(0) invert(1);
     opacity: .9;
 }
 
-.supportdesk-categories .modal-body {
+.supportdesk-categories .modal-body,
+.supportdesk-settings .modal-body {
     padding: 28px 32px;
 }
 
-.supportdesk-categories .modal-body > .row {
+.supportdesk-categories .modal-body > .row,
+.supportdesk-settings .modal-body > .row {
     margin-top: 22px;
 }
 
-.supportdesk-categories .sd-cat-field {
+.supportdesk-categories .sd-cat-field,
+.supportdesk-settings .sd-cat-field {
     display: flex;
     flex-direction: column;
 }
@@ -2855,7 +2868,8 @@ a.filter {
     width: 100%;
 }
 
-.supportdesk-categories .modal-footer {
+.supportdesk-categories .modal-footer,
+.supportdesk-settings .modal-footer {
     border-top: 1px solid var(--sd-border);
     display: flex;
     flex-wrap: wrap;
@@ -2865,22 +2879,26 @@ a.filter {
 }
 
 /* ---- DataTables chrome ---- */
-.supportdesk-categories .dataTables_wrapper .dataTables_length {
+.supportdesk-categories .dataTables_wrapper .dataTables_length,
+.supportdesk-settings .dataTables_wrapper .dataTables_length {
     padding: 14px 20px 0;
 }
 
-.supportdesk-categories .dataTables_wrapper .dataTables_length select {
+.supportdesk-categories .dataTables_wrapper .dataTables_length select,
+.supportdesk-settings .dataTables_wrapper .dataTables_length select {
     border-color: #dfe3e8;
     border-radius: 6px;
     font-size: 12px;
     height: 32px;
 }
 
-.supportdesk-categories .dataTables_wrapper .dataTables_filter {
+.supportdesk-categories .dataTables_wrapper .dataTables_filter,
+.supportdesk-settings .dataTables_wrapper .dataTables_filter {
     padding: 14px 20px 0;
 }
 
-.supportdesk-categories .dataTables_wrapper .dataTables_filter input {
+.supportdesk-categories .dataTables_wrapper .dataTables_filter input,
+.supportdesk-settings .dataTables_wrapper .dataTables_filter input {
     border-color: #dfe3e8;
     border-radius: 6px;
     font-size: 12px;
@@ -2888,18 +2906,22 @@ a.filter {
     margin-left: 8px;
 }
 
-.supportdesk-categories .dataTables_wrapper .dataTables_info {
+.supportdesk-categories .dataTables_wrapper .dataTables_info,
+.supportdesk-settings .dataTables_wrapper .dataTables_info {
     color: #6B7280;
     font-size: 12px;
     padding: 6px 20px 16px;
 }
 
-.supportdesk-categories .dataTables_wrapper .dataTables_paginate {
+.supportdesk-categories .dataTables_wrapper .dataTables_paginate,
+.supportdesk-settings .dataTables_wrapper .dataTables_paginate {
     padding: 0 20px 16px;
 }
 
 .supportdesk-categories .dataTables_wrapper .dataTables_paginate .paginate_button a,
-.supportdesk-categories .dataTables_wrapper .dataTables_paginate .paginate_button span {
+.supportdesk-categories .dataTables_wrapper .dataTables_paginate .paginate_button span,
+.supportdesk-settings .dataTables_wrapper .dataTables_paginate .paginate_button a,
+.supportdesk-settings .dataTables_wrapper .dataTables_paginate .paginate_button span {
     border: 1px solid #dfe3e8;
     border-radius: 6px;
     color: #6e7580;
@@ -2909,18 +2931,21 @@ a.filter {
 }
 
 .supportdesk-categories .dataTables_wrapper .dataTables_paginate .paginate_button.active a,
-.supportdesk-categories .dataTables_wrapper .dataTables_paginate .paginate_button.active span {
+.supportdesk-categories .dataTables_wrapper .dataTables_paginate .paginate_button.active span,
+.supportdesk-settings .dataTables_wrapper .dataTables_paginate .paginate_button.active a,
+.supportdesk-settings .dataTables_wrapper .dataTables_paginate .paginate_button.active span {
     background: var(--sd-green);
     border-color: var(--sd-green);
     color: #fff;
 }
 
-.supportdesk-categories .dataTables_wrapper .dataTables_paginate .paginate_button.disabled {
+.supportdesk-categories .dataTables_wrapper .dataTables_paginate .paginate_button.disabled,
+.supportdesk-settings .dataTables_wrapper .dataTables_paginate .paginate_button.disabled {
     opacity: .5;
     pointer-events: none;
 }
 
-/* ---- Categories: mobile card ordering ---- */
+/* ---- Categories & Settings: mobile card ordering ---- */
 @media (max-width: 767.98px) {
     .supportdesk-categories .sd-rt-cell--subject {
         order: 1;
@@ -2934,12 +2959,19 @@ a.filter {
         order: 3;
     }
 
-    .supportdesk-categories .sd-rt-cell--actions {
+    .supportdesk-categories .sd-rt-cell--actions,
+    .supportdesk-settings .sd-rt-cell--actions {
         order: 4;
     }
 
+    .supportdesk-settings .sd-rt-cell--subject {
+        order: 1;
+    }
+
     .supportdesk-categories .dataTables_wrapper .dataTables_length,
-    .supportdesk-categories .dataTables_wrapper .dataTables_filter {
+    .supportdesk-categories .dataTables_wrapper .dataTables_filter,
+    .supportdesk-settings .dataTables_wrapper .dataTables_length,
+    .supportdesk-settings .dataTables_wrapper .dataTables_filter {
         float: none;
         padding-left: 20px;
         padding-right: 20px;

@@ -80,6 +80,9 @@ class SupportdeskAlmsController extends AlmsController
             case 'file_too_large':
                 \UIFeedback::error('The file size of one of the files attached exceeds the maximum limit of 5MB.');
                 break;
+            case 'max_files':
+                \UIFeedback::error('You can attach a maximum of 5 files.');
+                break;
         }
     }
 
@@ -210,6 +213,10 @@ class SupportdeskAlmsController extends AlmsController
 
         // Validate attachments
         if (!empty($attachments['name'][0])) {
+            if (count($attachments['name']) > 5) {
+                $error = 'MAX_FILES';
+                $hasError = true;
+            }
             for ($i = 0; $i < count($attachments['name']); $i++) {
                 $fileName = $attachments['name'][$i];
                 $fileSize = $attachments['size'][$i];
@@ -265,6 +272,10 @@ class SupportdeskAlmsController extends AlmsController
         $error = 'err';
         // Validate attachments
         if (!empty($attachments['name'][0])) {
+            if (count($attachments['name']) > 5) {
+                $error = 'MAX_FILES';
+                $hasError = true;
+            }
             for ($i = 0; $i < count($attachments['name']); $i++) {
                 $fileName = $attachments['name'][$i];
                 $fileSize = $attachments['size'][$i];

@@ -63,6 +63,13 @@ $(function () {
 });
 
 document.addEventListener('DOMContentLoaded', () => {
+    // The create ticket page uses its own dropzone logic (see below), so the
+    // legacy "add more" behaviour is only needed on pages without a dropzone
+    // (e.g. the ticket reply page).
+    if (document.getElementById('sd-dropzone')) {
+        return;
+    }
+
     const fileList = document.getElementById('file-list');
     const addFileBtn = document.getElementById('add-attachment-btn');
     if (addFileBtn) {
@@ -125,10 +132,22 @@ document.addEventListener('DOMContentLoaded', () => {
 document.addEventListener('DOMContentLoaded', () => {
     'use strict';
 
-    /* ---------- Attachments dropzone ---------- */
+    /* ---------- Create ticket: attachments dropzone ---------- */
     const dropzone = document.getElementById('sd-dropzone');
     const fileInput = document.getElementById('attachment');
     const chipsWrap = document.getElementById('sd-selected-files');
+    const fileCounter = document.getElementById('sd-file-counter');
+    const addMoreBtn = document.getElementById('add-attachment-btn');
+
+    if (!dropzone || !fileInput) {
+        return;
+    }
+
+    const MAX_FILES = 5;
+    const MAX_FILE_SIZE = 5 * 1024 * 1024;
+    const ALLOWED_EXTS = ['jpeg', 'jpg', 'png', 'pdf'];
+
+    let selectedFiles = [];
 
     function formatSize(bytes) {
         if (bytes < 1024) {
@@ -151,14 +170,69 @@ document.addEventListener('DOMContentLoaded', () => {
         return 'bi-file-earmark';
     }
 
-    function renderChips() {
-        if (!chipsWrap || !fileInput) {
+    function notify(message) {
+        if (typeof alert === 'function') {
+            alert(message);
+        }
+    }
+
+    function addFiles(files) {
+        if (!files || !files.length) {
             return;
         }
-        chipsWrap.innerHTML = '';
-        const files = fileInput.files || [];
 
-        Array.prototype.forEach.call(files, (file, index) => {
+        const remaining = MAX_FILES - selectedFiles.length;
+        if (remaining <= 0) {
+            notify('You can attach a maximum of 5 files.');
+            return;
+        }
+
+        const accepted = [];
+        Array.prototype.forEach.call(files, (file) => {
+            const ext = (file.name.split('.').pop() || '').toLowerCase();
+            if (!ALLOWED_EXTS.includes(ext)) {
+                notify('Invalid file type: ' + file.name + '. Allowed types: JPEG, JPG, PNG, PDF.');
+                return;
+            }
+            if (file.size > MAX_FILE_SIZE) {
+                notify('File too large: ' + file.name + '. Maximum size is 5MB.');
+                return;
+            }
+            const isDuplicate = selectedFiles.some((f) => f.name === file.name && f.size === file.size);
+            if (isDuplicate) {
+                notify('Duplicate file: ' + file.name + ' is already attached.');
+                return;
+            }
+            accepted.push(file);
+        });
+
+        if (!accepted.length) {
+            return;
+        }
+
+        if (accepted.length > remaining) {
+            notify('You can attach a maximum of 5 files. Only the first ' + remaining + ' were added.');
+        }
+
+        selectedFiles = selectedFiles.concat(accepted.slice(0, remaining));
+        syncFileInput();
+        renderChips();
+    }
+
+    function syncFileInput() {
+        const dt = new DataTransfer();
+        selectedFiles.forEach((file) => dt.items.add(file));
+        fileInput.files = dt.files;
+    }
+
+    function renderChips() {
+        if (!chipsWrap) {
+            return;
+        }
+
+        chipsWrap.innerHTML = '';
+
+        selectedFiles.forEach((file, index) => {
             const chip = document.createElement('span');
             chip.className = 'sd-file-chip';
             chip.setAttribute('title', file.name);
@@ -179,13 +253,8 @@ document.addEventListener('DOMContentLoaded', () => {
             remove.setAttribute('aria-label', 'Remove ' + file.name);
             remove.innerHTML = '<i class="bi bi-x-circle"></i>';
             remove.addEventListener('click', () => {
-                const dt = new DataTransfer();
-                Array.prototype.forEach.call(fileInput.files, (f, idx) => {
-                    if (idx !== index) {
-                        dt.items.add(f);
-                    }
-                });
-                fileInput.files = dt.files;
+                selectedFiles.splice(index, 1);
+                syncFileInput();
                 renderChips();
             });
 
@@ -195,54 +264,72 @@ document.addEventListener('DOMContentLoaded', () => {
             chip.appendChild(remove);
             chipsWrap.appendChild(chip);
         });
+
+        if (fileCounter) {
+            const label = selectedFiles.length === 1 ? 'file' : 'files';
+            fileCounter.textContent = selectedFiles.length + ' / ' + MAX_FILES + ' ' + label;
+        }
     }
 
-    if (dropzone && fileInput) {
-        dropzone.addEventListener('click', (event) => {
-            if (event.target === fileInput) {
-                return;
-            }
-            fileInput.click();
-        });
-
-        dropzone.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                fileInput.click();
-            }
-        });
-
-        ['dragenter', 'dragover'].forEach((evt) => {
-            dropzone.addEventListener(evt, (event) => {
-                event.preventDefault();
-                event.stopPropagation();
-                dropzone.classList.add('is-dragover');
-            });
-        });
-
-        ['dragleave', 'dragend', 'drop'].forEach((evt) => {
-            dropzone.addEventListener(evt, (event) => {
-                event.preventDefault();
-                event.stopPropagation();
-                dropzone.classList.remove('is-dragover');
-            });
-        });
-
-        dropzone.addEventListener('drop', (event) => {
-            const files = event.dataTransfer && event.dataTransfer.files;
-            if (!files || !files.length) {
-                return;
-            }
-            const dt = new DataTransfer();
-            Array.prototype.forEach.call(files, (file) => {
-                dt.items.add(file);
-            });
-            fileInput.files = dt.files;
-            fileInput.dispatchEvent(new Event('change', { bubbles: true }));
-        });
-
-        fileInput.addEventListener('change', renderChips);
+    function openFilePicker() {
+        if (selectedFiles.length >= MAX_FILES) {
+            notify('You can attach a maximum of 5 files.');
+            return;
+        }
+        fileInput.click();
     }
+
+    dropzone.addEventListener('click', (event) => {
+        if (event.target === fileInput) {
+            return;
+        }
+        openFilePicker();
+    });
+
+    dropzone.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            openFilePicker();
+        }
+    });
+
+    ['dragenter', 'dragover'].forEach((evt) => {
+        dropzone.addEventListener(evt, (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            dropzone.classList.add('is-dragover');
+        });
+    });
+
+    ['dragleave', 'dragend', 'drop'].forEach((evt) => {
+        dropzone.addEventListener(evt, (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            dropzone.classList.remove('is-dragover');
+        });
+    });
+
+    dropzone.addEventListener('drop', (event) => {
+        const files = event.dataTransfer && event.dataTransfer.files;
+        if (files && files.length) {
+            addFiles(files);
+        }
+    });
+
+    fileInput.addEventListener('change', (event) => {
+        addFiles(event.target.files);
+        fileInput.value = '';
+        syncFileInput();
+    });
+
+    if (addMoreBtn) {
+        addMoreBtn.addEventListener('click', (event) => {
+            event.preventDefault();
+            openFilePicker();
+        });
+    }
+
+    renderChips();
 });
 
 function deleteCategory(element) {

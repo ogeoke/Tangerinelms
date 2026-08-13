@@ -142,17 +142,19 @@ echo getContentHeader('Support Desk', $breadcrumbs);
                                 size: 5MB each</p>
                         </div>
                         <div id="sd-selected-files" class="sd-selected-files"></div>
-                        <div id="file-list" class="sd-file-list"></div>
-                        <button type="button" class="sd-btn sd-btn--outline sd-btn--block mt-3" id="add-attachment-btn">
-                            <i class="bi bi-paperclip"></i> Add More Attachment
-                        </button>
+                        <div class="sd-attach-actions">
+                            <span id="sd-file-counter" class="sd-file-counter">0 / 5 files</span>
+                            <button type="button" class="forma-button forma-button-v1" id="add-attachment-btn">
+                                <i class="bi bi-paperclip"></i> Add More Files
+                            </button>
+                        </div>
                     </div>
                 </div>
                 <div class="box-footer">
                     <div class="sd-form-actions">
-                        <a href="index.php?r=alms/supportdesk/show" class="sd-btn sd-btn--ghost"><i class="bi bi-x-lg"></i>
+                        <a href="index.php?r=alms/supportdesk/show" class="forma-button forma-button-v1"><i class="bi bi-x-lg"></i>
                             Cancel</a>
-                        <button type="submit" class="sd-btn sd-btn--primary" id="save" name="save" value="Create Ticket"><i
+                        <button type="submit" class="forma-button" id="save" name="save" value="Create Ticket"><i
                                     class="bi bi-send"></i> Create Ticket
                         </button>
                     </div>

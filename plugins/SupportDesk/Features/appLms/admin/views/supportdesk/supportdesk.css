@@ -769,7 +769,7 @@ a.filter {
     --sd-border: #E5E7EB;
     --sd-text: #1F2937;
     --sd-muted: #6B7280;
-    --sd-radius: 16px;
+    --sd-radius: 12px;
     color: var(--sd-text);
     padding-bottom: 40px;
 }
@@ -1031,11 +1031,32 @@ a.filter {
     margin-top: 14px;
 }
 
+.sd-attach-actions {
+    align-items: center;
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    margin-top: 14px;
+}
+
+.sd-file-counter {
+    color: var(--sd-muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+@media (max-width: 575px) {
+    .sd-attach-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+}
+
 .sd-file-chip {
     align-items: center;
     background: var(--sd-green-light);
     border: 1px solid #CFE3D2;
-    border-radius: 999px;
+    border-radius: 10px;
     color: var(--sd-green-dark);
     display: inline-flex;
     font-size: 12px;
@@ -1106,64 +1127,6 @@ a.filter {
     display: flex;
     gap: 12px;
     justify-content: flex-end;
-}
-
-.sd-btn {
-    align-items: center;
-    border-radius: 12px;
-    border: 1px solid transparent;
-    display: inline-flex;
-    font-size: 14px;
-    font-weight: 600;
-    gap: 8px;
-    height: 48px;
-    justify-content: center;
-    padding: 0 24px;
-    transition: all .2s ease;
-    white-space: nowrap;
-}
-
-.sd-btn i {
-    font-size: 16px;
-}
-
-.sd-btn--primary {
-    background: var(--sd-green);
-    color: #fff;
-    box-shadow: 0 6px 14px rgba(46, 125, 50, 0.28);
-}
-
-.sd-btn--primary:hover {
-    background: var(--sd-green-dark);
-    color: #fff;
-    box-shadow: 0 8px 18px rgba(27, 94, 32, 0.30);
-}
-
-.sd-btn--ghost {
-    background: #fff;
-    border-color: var(--sd-border);
-    color: var(--sd-text);
-}
-
-.sd-btn--ghost:hover {
-    background: var(--sd-bg);
-    border-color: #CBD5E1;
-    color: var(--sd-text);
-}
-
-.sd-btn--outline {
-    background: #fff;
-    border: 1px solid var(--sd-green);
-    color: var(--sd-green);
-}
-
-.sd-btn--outline:hover {
-    background: var(--sd-green-light);
-    color: var(--sd-green-dark);
-}
-
-.sd-btn--block {
-    width: 100%;
 }
 
 /* ---- Sidebar / tips ---- */
@@ -1260,10 +1223,6 @@ a.filter {
 
     .sd-form-actions {
         flex-direction: column-reverse;
-    }
-
-    .sd-form-actions .sd-btn {
-        width: 100%;
     }
 }
 

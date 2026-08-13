@@ -270,20 +270,29 @@ echo getContentHeader('Ticket View', [
                                 ?>
                             </select>
                         </div>
-                        <div class="form-group d-flex flex-column" id="file-upload-container">
+                        <div class="form-group d-flex flex-column">
                             <label for="attachment">Attachments <small class="text-danger">(only jpeg, jpg, png and pdf files are allowed)</small></label>
-                            <div class="d-flex align-items-center mb-2">
-                                <input type="file" class="form-control" id="attachment" name="attachment[]" accept=".jpeg,.jpg,.png,.pdf">
+                            <div id="file-upload-container" class="sd-attachments">
+                                <div class="sd-dropzone" id="sd-dropzone" role="button" tabindex="0"
+                                     aria-label="Upload attachments. Drag and drop files here or click to browse.">
+                                    <input type="file" class="ticket-attachment" id="attachment"
+                                           name="attachment[]" accept=".jpeg,.jpg,.png,.pdf" multiple/>
+                                    <span class="sd-dropzone__icon"><i class="bi bi-cloud-upload"></i></span>
+                                    <p class="sd-dropzone__title"><strong>Drag and drop files here or click to browse</strong></p>
+                                    <p class="sd-dropzone__meta">Allowed: JPG, JPEG, PNG and PDF &nbsp;&middot;&nbsp; Maximum size: 5MB each</p>
+                                </div>
+                                <div id="sd-selected-files" class="sd-selected-files"></div>
+                                <div class="sd-attach-actions">
+                                    <span id="sd-file-counter" class="sd-file-counter">0 / 5 files</span>
+                                    <button type="button" class="forma-button forma-button-v1" id="add-attachment-btn">
+                                        <i class="bi bi-paperclip"></i> Add More Files
+                                    </button>
+                                </div>
                             </div>
-                            <div id="file-list" class="mt-2"></div>
-                            <button type="button" class="forma-button forma-button-v1 mt-2 w-100"
-                                    id="add-attachment-btn">Add More
-                                Attachment
-                            </button>
                         </div>
                         <div class="form-group mt-2">
                             <?php
-                            echo Form::getButton('save', 'save', 'Reply Ticket', 'forma-button px-5 py-3');
+                            echo Form::getButton('save', 'save', 'Reply Ticket', 'forma-button');
                             ?>
                         </div>
                         <?php echo Form::closeForm(); ?>

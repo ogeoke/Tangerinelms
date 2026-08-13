@@ -631,6 +631,9 @@ a.filter {
 }
 
 .supportdesk-table-wrap {
+    background: #fff;
+    border: 1px solid #e8ecf0;
+    border-radius: 12px;
     overflow-x: auto;
 }
 
@@ -638,7 +641,9 @@ a.filter {
     border-collapse: separate;
     border-spacing: 0;
     margin: 0;
-    min-width: 1080px;
+    min-width: 980px;
+    table-layout: fixed;
+    width: 100%;
 }
 
 .supportdesk-dashboard .support-table thead th {
@@ -650,64 +655,344 @@ a.filter {
     border: 0;
     color: #fff;
     font-size: 11px;
-    font-weight: 600;
-    padding: 10px 12px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    padding: 13px 16px;
+    text-transform: uppercase;
     white-space: nowrap;
 }
 
+.supportdesk-dashboard .support-table th:nth-child(1) { width: 4%; }
+.supportdesk-dashboard .support-table th:nth-child(2) { width: 14%; }
+.supportdesk-dashboard .support-table th:nth-child(3) { width: 34%; }
+.supportdesk-dashboard .support-table th:nth-child(4) { width: 20%; }
+.supportdesk-dashboard .support-table th:nth-child(5) { width: 16%; }
+.supportdesk-dashboard .support-table th:nth-child(6) { width: 12%; }
+
 .supportdesk-dashboard .support-table tbody td {
-    border-color: #edf0f2;
+    background: #fff;
+    border-bottom: 1px solid #edf0f2;
     color: #4e5661;
-    font-size: 12px;
-    padding: 12px;
+    font-size: 13px;
+    padding: 15px 16px;
+    transition: background .15s ease;
     vertical-align: middle;
 }
 
+.supportdesk-dashboard .support-table tbody tr:nth-child(even) td {
+    background: #fafbfc;
+}
+
+.supportdesk-dashboard .support-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.supportdesk-dashboard .support-table tbody tr {
+    transition: box-shadow .15s ease;
+}
+
+.supportdesk-dashboard .support-table tbody tr:hover td {
+    background: #fff;
+}
+
 .supportdesk-dashboard .support-table tbody tr:hover {
-    background: #fafdf9;
+    box-shadow: 0 6px 16px -6px rgba(15, 46, 74, .18);
+    position: relative;
+    z-index: 1;
 }
 
-.supportdesk-ticket-id {
-    color: var(--supportdesk-green);
-    font-weight: 700;
-}
-
-.supportdesk-ticket-subject {
-    color: var(--supportdesk-green-dark) !important;
+/* ---- # column ---- */
+.sd-rt-cell--num {
+    color: #aab3bd;
+    font-size: 12px;
     font-weight: 600;
 }
 
-.supportdesk-ticket-category,
-.supportdesk-ticket-meta {
-    color: #737c87 !important;
+/* ---- Ticket column (id + priority) ---- */
+.sd-rt-cell--ticket,
+.sd-rt-cell--people,
+.sd-rt-cell--status {
     white-space: nowrap;
 }
 
-.supportdesk-ticket-category .fa,
-.supportdesk-ticket-meta .fa {
-    margin-right: 4px;
-}
-
-.supportdesk-dashboard .priority {
-    display: inline-block;
-    font-size: 12px;
-    padding-left: 18px;
-}
-
-.supportdesk-dashboard .priority::before {
-    height: 9px;
-    left: 1px;
-    top: 4px;
-    width: 9px;
-}
-
-.supportdesk-ticket-action {
+.sd-rt-id {
     color: var(--supportdesk-green);
-    font-size: 16px;
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
 }
 
-.supportdesk-ticket-action:hover {
+.sd-rt-id:hover {
     color: var(--supportdesk-green-dark);
+}
+
+.sd-rt-priority {
+    align-items: center;
+    display: inline-flex;
+    font-size: 11px;
+    font-weight: 600;
+    gap: 6px;
+    line-height: 1.4;
+    margin-top: 3px;
+    white-space: nowrap;
+}
+
+.sd-rt-priority::before {
+    border-radius: 50%;
+    content: "";
+    flex: 0 0 auto;
+    height: 8px;
+    width: 8px;
+}
+
+.sd-rt-priority--low { color: #0D9E6C; }
+.sd-rt-priority--low::before { background: #0D9E6C; }
+.sd-rt-priority--medium { color: #B45309; }
+.sd-rt-priority--medium::before { background: #B45309; }
+.sd-rt-priority--high { color: #BE3B9A; }
+.sd-rt-priority--high::before { background: #BE3B9A; }
+.sd-rt-priority--urgent { color: #DC2626; }
+.sd-rt-priority--urgent::before { background: #DC2626; }
+
+/* ---- Subject & Category column ---- */
+.sd-rt-subject {
+    color: var(--supportdesk-green-dark);
+    display: -webkit-box;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.45;
+    overflow: hidden;
+    word-break: break-word;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.sd-rt-subject:hover {
+    color: var(--supportdesk-green);
+}
+
+.sd-rt-category {
+    align-items: center;
+    color: #8a94a0;
+    display: flex;
+    font-size: 11px;
+    font-weight: 500;
+    gap: 5px;
+    line-height: 1.4;
+    margin-top: 4px;
+}
+
+.sd-rt-category .fa {
+    font-size: 12px;
+}
+
+/* ---- People column ---- */
+.sd-rt-person {
+    display: block;
+}
+
+.sd-rt-person + .sd-rt-person {
+    margin-top: 7px;
+}
+
+.sd-rt-person__name {
+    color: #3b434d;
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.sd-rt-person__label {
+    color: #98a1ac;
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.35;
+    margin-top: 1px;
+}
+
+/* ---- Activity column ---- */
+.sd-rt-activity {
+    align-items: center;
+    color: #8a94a0;
+    display: flex;
+    font-size: 12px;
+    font-weight: 500;
+    gap: 7px;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+.sd-rt-activity + .sd-rt-activity {
+    margin-top: 4px;
+}
+
+.sd-rt-activity .fa {
+    color: #aab3bd;
+    font-size: 12px;
+    text-align: center;
+    width: 14px;
+}
+
+/* ---- Status column (badge + view) ---- */
+.sd-rt-cell--status {
+    align-items: flex-start;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sd-rt-status {
+    align-items: center;
+    border-radius: 999px;
+    display: inline-flex;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+    padding: 5px 14px;
+    white-space: nowrap;
+}
+
+.sd-rt-status--open { background: #E8F1FF; color: #1D6FE0; }
+.sd-rt-status--in-progress { background: #FFF4E0; color: #B45309; }
+.sd-rt-status--resolved { background: #E9FBF3; color: #0D9E6C; }
+.sd-rt-status--closed { background: #EEF0F3; color: #6B7280; }
+
+.sd-rt-view {
+    align-items: center;
+    background: #f2f5f7;
+    border: 1px solid #e4e9ee;
+    border-radius: 50%;
+    color: #64707d;
+    display: inline-flex;
+    height: 34px;
+    justify-content: center;
+    transition: all .15s ease;
+    width: 34px;
+}
+
+.sd-rt-view:hover {
+    background: var(--supportdesk-green);
+    border-color: var(--supportdesk-green);
+    box-shadow: 0 4px 10px rgba(16, 42, 67, .18);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+/* ---- Tablet: keep merged columns, tighter spacing ---- */
+@media (max-width: 1199.98px) {
+    .supportdesk-dashboard .support-table {
+        min-width: 920px;
+    }
+
+    .supportdesk-dashboard .support-table thead th {
+        padding: 11px 12px;
+    }
+
+    .supportdesk-dashboard .support-table tbody td {
+        padding: 13px 12px;
+    }
+}
+
+/* ---- Mobile: rows become ticket cards ---- */
+@media (max-width: 767.98px) {
+    .supportdesk-table-wrap {
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        overflow: visible;
+    }
+
+    .supportdesk-dashboard .support-table {
+        min-width: 0;
+    }
+
+    .supportdesk-dashboard .support-table thead {
+        display: none;
+    }
+
+    .supportdesk-dashboard .support-table,
+    .supportdesk-dashboard .support-table tbody,
+    .supportdesk-dashboard .support-table tr,
+    .supportdesk-dashboard .support-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .supportdesk-dashboard .support-table tbody tr {
+        background: #fff;
+        border: 1px solid #e8ecf0;
+        border-radius: 14px;
+        box-shadow: 0 1px 3px rgba(16, 42, 67, .05);
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        margin-bottom: 14px;
+        padding: 16px;
+    }
+
+    .supportdesk-dashboard .support-table tbody tr:hover {
+        box-shadow: 0 6px 16px -6px rgba(15, 46, 74, .18);
+    }
+
+    .supportdesk-dashboard .support-table tbody td {
+        border: 0;
+        padding: 4px 0;
+    }
+
+    .supportdesk-dashboard .support-table tbody tr:nth-child(even) td {
+        background: transparent;
+    }
+
+    .sd-rt-cell--num {
+        display: none;
+    }
+
+    .sd-rt-cell--ticket {
+        align-items: center;
+        display: flex;
+        justify-content: space-between;
+        order: 1;
+    }
+
+    .sd-rt-cell--ticket .sd-rt-id {
+        margin: 0;
+    }
+
+    .sd-rt-cell--subject {
+        order: 2;
+    }
+
+    .sd-rt-cell--status {
+        align-items: center;
+        flex-direction: row;
+        justify-content: space-between;
+        order: 3;
+    }
+
+    .sd-rt-cell--people {
+        order: 4;
+    }
+
+    .sd-rt-cell--activity {
+        order: 5;
+    }
+
+    .sd-rt-person {
+        align-items: baseline;
+        display: flex;
+        gap: 6px;
+    }
+
+    .sd-rt-person + .sd-rt-person {
+        margin-top: 2px;
+    }
+
+    .sd-rt-cell--status .sd-rt-view {
+        margin: 0;
+    }
 }
 
 .supportdesk-pagination {

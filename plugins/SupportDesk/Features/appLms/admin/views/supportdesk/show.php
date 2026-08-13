@@ -166,7 +166,12 @@ foreach ($priorityChartData['priorityData'] as $priorityRow) {
             <table class="table support-table" id="support-table" width="100%">
                 <thead>
                     <tr>
-                        <th>S/No</th><th>Ticket ID</th><th>Opened By</th><th>Requested By</th><th>Subject</th><th>Category</th><th>Priority</th><th>Date Created</th><th>Last Replied</th><th>Status</th><th>Actions</th>
+                        <th>#</th>
+                        <th>Ticket</th>
+                        <th>Subject &amp; Category</th>
+                        <th>People</th>
+                        <th>Activity</th>
+                        <th>Status</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -184,19 +189,45 @@ foreach ($priorityChartData['priorityData'] as $priorityRow) {
                     foreach ($tickets as $index => $ticket) {
                         $createdAt = date('d M, Y', strtotime($ticket['created_at']));
                         $timeago = !empty($ticket['last_reply']) ? timeAgo($ticket['last_reply']) : timeAgo($ticket['created_at']);
-                        echo '<tr>'
-                            . '<td>' . (($currentPage - 1) * $limit + $index + 1) . '</td>'
-                            . '<td><a href="index.php?r=alms/supportdesk/ticket&id=' . $ticket['ticket_id'] . '" class="supportdesk-ticket-id">#' . htmlspecialchars($ticket['ticket_id']) . '</a></td>'
-                            . '<td>' . htmlspecialchars(ucwords($ticket['ticket_owner'])) . '</td>'
-                            . '<td>' . htmlspecialchars(ucwords(!empty($ticket['requested_by_name']) ? $ticket['requested_by_name'] : $ticket['ticket_owner'])) . '</td>'
-                            . '<td class="supportdesk-ticket-subject">' . htmlspecialchars($ticket['subject']) . '</td>'
-                            . '<td class="supportdesk-ticket-category"><i class="fa fa-th-large" aria-hidden="true"></i> ' . htmlspecialchars($ticket['category_name']) . '</td>'
-                            . '<td><span class="priority priority-' . strtolower($ticket['priority']) . '">' . htmlspecialchars(ucfirst($ticket['priority'])) . '</span></td>'
-                            . '<td class="supportdesk-ticket-meta"><i class="fa fa-calendar" aria-hidden="true"></i> ' . $createdAt . '</td>'
-                            . '<td class="supportdesk-ticket-meta"><i class="fa fa-clock-o" aria-hidden="true"></i> ' . htmlspecialchars($timeago) . '</td>'
-                            . '<td>' . $model->getTicketStatusLabel($ticket['status']) . '</td>'
-                            . '<td><a href="index.php?r=alms/supportdesk/ticket&id=' . $ticket['ticket_id'] . '" class="supportdesk-ticket-action" aria-label="View ticket ' . htmlspecialchars($ticket['ticket_id'], ENT_QUOTES, 'UTF-8') . '"><i class="fa fa-eye" aria-hidden="true"></i></a></td>'
-                            . '</tr>';
+                        $ticketUrl = 'index.php?r=alms/supportdesk/ticket&id=' . $ticket['ticket_id'];
+                        $openedBy = htmlspecialchars(ucwords($ticket['ticket_owner']));
+                        $requestedBy = htmlspecialchars(ucwords(!empty($ticket['requested_by_name']) ? $ticket['requested_by_name'] : $ticket['ticket_owner']));
+                        $samePerson = strtolower($openedBy) === strtolower($requestedBy);
+                        $priorityClass = strtolower($ticket['priority']);
+                        $statusClass = strtolower(str_replace(' ', '-', $ticket['status']));
+                        ?>
+                        <tr>
+                            <td class="sd-rt-cell sd-rt-cell--num"><?php echo ($currentPage - 1) * $limit + $index + 1; ?></td>
+                            <td class="sd-rt-cell sd-rt-cell--ticket">
+                                <a href="<?php echo $ticketUrl; ?>" class="sd-rt-id">#<?php echo htmlspecialchars($ticket['ticket_id']); ?></a>
+                                <span class="sd-rt-priority sd-rt-priority--<?php echo $priorityClass; ?>"><?php echo htmlspecialchars(ucfirst($ticket['priority'])); ?></span>
+                            </td>
+                            <td class="sd-rt-cell sd-rt-cell--subject">
+                                <a href="<?php echo $ticketUrl; ?>" class="sd-rt-subject"><?php echo htmlspecialchars($ticket['subject']); ?></a>
+                                <span class="sd-rt-category"><i class="fa fa-folder-o" aria-hidden="true"></i> <?php echo htmlspecialchars($ticket['category_name']); ?></span>
+                            </td>
+                            <td class="sd-rt-cell sd-rt-cell--people">
+                                <span class="sd-rt-person">
+                                    <span class="sd-rt-person__name"><?php echo $openedBy; ?></span>
+                                    <span class="sd-rt-person__label"><?php echo $samePerson ? 'Opened &amp; Requested by' : 'Opened by'; ?></span>
+                                </span>
+                                <?php if (!$samePerson): ?>
+                                <span class="sd-rt-person">
+                                    <span class="sd-rt-person__name"><?php echo $requestedBy; ?></span>
+                                    <span class="sd-rt-person__label">Requested by</span>
+                                </span>
+                                <?php endif; ?>
+                            </td>
+                            <td class="sd-rt-cell sd-rt-cell--activity">
+                                <span class="sd-rt-activity"><i class="fa fa-calendar-o" aria-hidden="true"></i> <?php echo $createdAt; ?></span>
+                                <span class="sd-rt-activity"><i class="fa fa-clock-o" aria-hidden="true"></i> <?php echo htmlspecialchars($timeago); ?></span>
+                            </td>
+                            <td class="sd-rt-cell sd-rt-cell--status">
+                                <span class="sd-rt-status sd-rt-status--<?php echo $statusClass; ?>"><?php echo htmlspecialchars($ticket['status']); ?></span>
+                                <a href="<?php echo $ticketUrl; ?>" class="sd-rt-view" aria-label="View ticket <?php echo htmlspecialchars($ticket['ticket_id'], ENT_QUOTES, 'UTF-8'); ?>"><i class="fa fa-eye" aria-hidden="true"></i></a>
+                            </td>
+                        </tr>
+                        <?php
                     }
                 }
                 ?>

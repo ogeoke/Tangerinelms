@@ -234,7 +234,7 @@
             <!-- ============ RIGHT COLUMN ============ -->
             <div class="col-lg-8 col-md-7">
                 <!-- Description -->
-                <div class="sd-card sd-card--stack sd-description-card">
+                <div class="sd-card sd-card--stack sd-description-card sd-card--action-header">
                     <div class="sd-card__header">
                         <div class="sd-card__head-left">
                             <div class="sd-card__header-icon"><i class="bi bi-file-text"></i></div>
@@ -324,10 +324,18 @@
 
     <!-- ==================== CONVERSATIONS TAB ==================== -->
     <div class="sd-tabpanel" id="sd-tab-conversations">
-        <div class="sd-card sd-card--stack">
+        <div class="sd-card sd-card--stack sd-card--action-header">
             <div class="sd-card__header">
-                <div class="sd-card__header-icon"><i class="bi bi-chat-left-text"></i></div>
-                <h3 class="sd-card__title">Conversations</h3>
+                <div class="sd-card__head-left">
+                    <div class="sd-card__header-icon"><i class="bi bi-chat-left-text"></i></div>
+                    <h3 class="sd-card__title">Conversations</h3>
+                </div>
+                <?php if ($ticket['status'] != 'Closed') { ?>
+                    <button type="button" class="sd-btn sd-btn--primary sd-btn--sm sd-reply-open"
+                            data-bs-toggle="modal" data-bs-target="#replyTicketModal">
+                        <i class="bi bi-reply me-1"></i> Reply Ticket
+                    </button>
+                <?php } ?>
             </div>
             <div class="sd-card__body">
                 <?php if (!empty($ticket['responses'])) { ?>

@@ -2010,8 +2010,8 @@ a.filter {
     font-size: 13px;
 }
 
-/* ---- Reply (description header action) ---- */
-.sd-description-card .sd-card__header {
+/* ---- Reply (card header action) ---- */
+.sd-card--action-header .sd-card__header {
     justify-content: space-between;
 }
 
@@ -2471,11 +2471,11 @@ a.filter {
         width: 100%;
     }
 
-    .sd-description-card .sd-card__header {
+    .sd-card--action-header .sd-card__header {
         flex-wrap: wrap;
     }
 
-    .sd-description-card .sd-reply-open {
+    .sd-card--action-header .sd-reply-open {
         flex: 1 1 100%;
         justify-content: center;
         margin-left: 0;

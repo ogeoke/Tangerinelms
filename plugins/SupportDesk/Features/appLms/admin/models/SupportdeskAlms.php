@@ -92,7 +92,9 @@ class SupportdeskAlms extends Model
 
         $filterQuery = "";
         if (!empty($status)) {
-            $filterQuery .= " AND t.status = '$status' ";
+            $statuses = array_map('trim', explode(',', $status));
+            $statuses = array_map('sql_escape_string', $statuses);
+            $filterQuery .= " AND t.status IN ('" . implode("','", $statuses) . "') ";
         }
 
          if (!empty($categoryId)) {

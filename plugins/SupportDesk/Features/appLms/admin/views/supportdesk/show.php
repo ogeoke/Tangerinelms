@@ -4,10 +4,10 @@ echo getContentHeader('Support Desk', $breadcrumbs);
 
 $priorityChartData = $model->getPriorityData();
 $statCards = [
-    ['label' => 'Total Tickets', 'value' => $analytics['totalTickets'], 'icon' => 'mdi mdi-ticket-confirmation', 'tone' => 'blue'],
-    ['label' => 'Active Tickets', 'value' => $analytics['activeTickets'], 'icon' => 'mdi mdi-message-reply-text', 'tone' => 'orange'],
-    ['label' => 'Resolved Tickets', 'value' => $analytics['resolvedTickets'], 'icon' => 'mdi mdi-thumb-up-outline', 'tone' => 'green'],
-    ['label' => 'Closed Tickets', 'value' => $analytics['closedTickets'], 'icon' => 'mdi mdi-ticket', 'tone' => 'red'],
+    ['label' => 'Total Tickets', 'value' => $analytics['totalTickets'], 'icon' => 'mdi mdi-ticket-confirmation', 'tone' => 'blue', 'url' => 'index.php?r=alms/supportdesk/show'],
+    ['label' => 'Active Tickets', 'value' => $analytics['activeTickets'], 'icon' => 'mdi mdi-message-reply-text', 'tone' => 'orange', 'url' => 'index.php?r=alms/supportdesk/show&status=' . urlencode('Open,In Progress')],
+    ['label' => 'Resolved Tickets', 'value' => $analytics['resolvedTickets'], 'icon' => 'mdi mdi-thumb-up-outline', 'tone' => 'green', 'url' => 'index.php?r=alms/supportdesk/show&status=' . urlencode('Resolved')],
+    ['label' => 'Closed Tickets', 'value' => $analytics['closedTickets'], 'icon' => 'mdi mdi-ticket', 'tone' => 'red', 'url' => 'index.php?r=alms/supportdesk/show&status=' . urlencode('Closed')],
 ];
 $totalTickets = (int) $analytics['totalTickets'];
 $statusMetrics = [
@@ -35,7 +35,7 @@ foreach ($priorityChartData['priorityData'] as $priorityRow) {
             <?php foreach ($statCards as $statCard): ?>
                 <div class="col-xl-3 col-md-6 mb-4">
                     <a class="supportdesk-kpi-card supportdesk-kpi-card--<?= $statCard['tone']; ?>"
-                       href="index.php?r=alms/supportdesk/show">
+                       href="<?= $statCard['url']; ?>">
                         <span class="supportdesk-kpi-icon" aria-hidden="true"><i class="<?= $statCard['icon']; ?>"></i></span>
                         <span class="supportdesk-kpi-content">
                             <strong><?= $statCard['value']; ?></strong>

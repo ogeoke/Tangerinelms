@@ -321,4 +321,23 @@ document.addEventListener('DOMContentLoaded', () => {
             target.classList.toggle('is-open', !expanded);
         });
     });
+
+    /* ---------- Ticket view: scrollable description fade ---------- */
+    document.querySelectorAll('.sd-description-scroll').forEach((el) => {
+        const body = el.closest('.sd-card__body');
+        if (!body) {
+            return;
+        }
+
+        const update = () => {
+            const overflow = el.scrollHeight > el.clientHeight + 1;
+            const atBottom = overflow && el.scrollTop + el.clientHeight >= el.scrollHeight - 4;
+            body.classList.toggle('has-overflow', overflow);
+            body.classList.toggle('is-scrolled-end', atBottom);
+        };
+
+        update();
+        el.addEventListener('scroll', update, { passive: true });
+        window.addEventListener('resize', update);
+    });
 });

@@ -234,14 +234,14 @@
             <!-- ============ RIGHT COLUMN ============ -->
             <div class="col-lg-8 col-md-7">
                 <!-- Description -->
-                <div class="sd-card sd-card--stack">
+                <div class="sd-card sd-card--stack sd-description-card">
                     <div class="sd-card__header">
                         <div class="sd-card__header-icon"><i class="bi bi-file-text"></i></div>
                         <h3 class="sd-card__title">Description</h3>
                     </div>
                     <div class="sd-card__body">
-                        <div class="sd-readmore readmores">
-                            <div><?php echo $ticket['description']; ?></div>
+                        <div class="sd-description-scroll">
+                            <div class="sd-description-scroll__content"><?php echo $ticket['description']; ?></div>
                         </div>
                     </div>
                 </div>
@@ -466,10 +466,10 @@
                                 </div>
                             <?php } ?>
                             <div class="sd-timeline__item sd-timeline__item--audit">
-                                <span class="sd-audit-dot sd-audit-dot--<?php echo $auditColor; ?>"><i class="bi <?php echo $auditIcon; ?>"></i></span>
                                 <div class="sd-msgcard sd-msgcard--audit">
-                                    <div class="sd-msgcard__head">
-                                        <img class="sd-avatar" src="<?php echo getUserProfilePicture($log['user_id']); ?>" alt="">
+                                    <div class="sd-msgcard__head sd-msgcard__head--audit">
+                                        <span class="sd-audit-dot sd-audit-dot--<?php echo $auditColor; ?>"><i class="bi <?php echo $auditIcon; ?>"></i></span>
+                                        <img class="sd-avatar sd-avatar--sm" src="<?php echo getUserProfilePicture($log['user_id']); ?>" alt="">
                                         <div class="sd-msgcard__meta">
                                             <span class="sd-msgcard__name"><?php echo htmlspecialchars($actorName); ?></span>
                                             <span class="sd-badge sd-badge--role sd-badge--<?php echo strtolower($actorRole); ?>"><?php echo htmlspecialchars($actorRole); ?></span>

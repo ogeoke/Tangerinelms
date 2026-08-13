@@ -1784,13 +1784,14 @@ a.filter {
     background: linear-gradient(to top, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0));
     bottom: 20px;
     content: '';
-    height: 40px;
+    height: 48px;
     left: 20px;
     opacity: 0;
     pointer-events: none;
     position: absolute;
     right: 20px;
     transition: opacity .2s ease;
+    z-index: 1;
 }
 
 .sd-description-card .sd-card__body.has-overflow::after {
@@ -1799,6 +1800,68 @@ a.filter {
 
 .sd-description-card .sd-card__body.is-scrolled-end::after {
     opacity: 0;
+}
+
+.sd-description-card .sd-card__body::before {
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0));
+    content: '';
+    height: 24px;
+    left: 20px;
+    opacity: 0;
+    pointer-events: none;
+    position: absolute;
+    right: 20px;
+    top: 16px;
+    transition: opacity .2s ease;
+    z-index: 1;
+}
+
+.sd-description-card .sd-card__body.has-scrolled-top::before {
+    opacity: 1;
+}
+
+/* ---- Scroll hint ---- */
+.sd-description-scroll__hint {
+    align-items: center;
+    background: #fff;
+    border: 1px solid var(--sd-green-border);
+    border-radius: 999px;
+    bottom: 22px;
+    box-shadow: 0 6px 16px rgba(16, 24, 40, .14);
+    color: var(--sd-green-dark);
+    display: inline-flex;
+    font-size: 12px;
+    font-weight: 600;
+    gap: 6px;
+    left: 50%;
+    opacity: 0;
+    padding: 6px 14px;
+    pointer-events: none;
+    position: absolute;
+    transform: translateX(-50%) translateY(6px);
+    transition: opacity .25s ease, transform .25s ease;
+    white-space: nowrap;
+    z-index: 2;
+}
+
+.sd-description-card .sd-card__body.has-overflow:not(.is-scrolled-end) .sd-description-scroll__hint {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+.sd-description-scroll__hint i {
+    animation: sd-scroll-hint-bounce 1.6s ease-in-out infinite;
+    font-size: 13px;
+    line-height: 1;
+}
+
+@keyframes sd-scroll-hint-bounce {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(3px);
+    }
 }
 
 .sd-description-scroll {

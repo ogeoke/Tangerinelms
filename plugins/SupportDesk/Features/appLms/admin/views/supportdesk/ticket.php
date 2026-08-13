@@ -243,6 +243,7 @@
                         <div class="sd-description-scroll">
                             <div class="sd-description-scroll__content"><?php echo $ticket['description']; ?></div>
                         </div>
+                        <span class="sd-description-scroll__hint"><i class="bi bi-arrow-down"></i> Scroll for more</span>
                     </div>
                 </div>
 

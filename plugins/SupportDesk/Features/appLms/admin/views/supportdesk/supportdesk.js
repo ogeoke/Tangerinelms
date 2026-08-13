@@ -332,8 +332,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const update = () => {
             const overflow = el.scrollHeight > el.clientHeight + 1;
             const atBottom = overflow && el.scrollTop + el.clientHeight >= el.scrollHeight - 4;
+            const atTop = el.scrollTop <= 4;
             body.classList.toggle('has-overflow', overflow);
             body.classList.toggle('is-scrolled-end', atBottom);
+            body.classList.toggle('has-scrolled-top', overflow && !atTop);
         };
 
         update();

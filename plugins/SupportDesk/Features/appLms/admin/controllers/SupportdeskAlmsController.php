@@ -129,7 +129,7 @@ class SupportdeskAlmsController extends AlmsController
             'model' => $this->model
         ];
 
-        $this->render('show', $params);
+        $this->render('createticket', $params);
     }
 
     public function categories()
@@ -146,7 +146,7 @@ class SupportdeskAlmsController extends AlmsController
             'model' => $this->model
         ];
 
-        $this->render('show', $params);
+        $this->render('categories', $params);
     }
 
     public function savecategory(){
@@ -403,7 +403,7 @@ class SupportdeskAlmsController extends AlmsController
             'model' => $this->model
         ];
 
-        $this->render('show', $params);
+        $this->render('settings', $params);
     }
 
     public function savesupportemail(){

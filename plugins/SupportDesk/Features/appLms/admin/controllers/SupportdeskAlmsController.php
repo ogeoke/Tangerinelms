@@ -13,6 +13,7 @@
 
 defined('IN_FORMA') or exit('Direct access is forbidden');
 
+require_once dirname(__FILE__) . '/../../../../lib/TicketAuditLogger.php';
 
 class SupportdeskAlmsController extends AlmsController
 {
@@ -34,7 +35,7 @@ class SupportdeskAlmsController extends AlmsController
         $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/SupportDesk/Features/appLms/admin/views/supportdesk/supportdesk.css?v=' . time();
         $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/SupportDesk/Features/appLms/admin/views/supportdesk/supportdesk.js?v=' . time();
 
-        Util::get_js(\FormaLms\lib\Get::rel_path('base') . '/plugins/SupportDesk/Features/appLms/admin/views/supportdesk/showmore.js?v=' . time(), true, true);
+        Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/vendor_components/bootstrap-icons/font/bootstrap-icons.min.css', true, true);
         Util::get_css($this->cssPath, true, true);
         Util::get_js($this->jsPath, true, true);
         Util::get_js(\FormaLms\lib\Get::rel_path('base').'/templates/modern/assets/vendor_components/jquery.peity/jquery.peity.js', true, true);
@@ -73,13 +74,32 @@ class SupportdeskAlmsController extends AlmsController
             case 'invalid_requester':
                 \UIFeedback::error('The selected requested-by user is invalid.');
                 break;
+            case 'res_required':
+                \UIFeedback::error('A resolution summary is required before marking a ticket as Resolved.');
+                break;
             case 'invalid_file_type':
                 \UIFeedback::error('The file type of one of the files attached is not allowed. Only JPEG, JPG, PNG, and PDF files are accepted.');
                 break;
             case 'file_too_large':
                 \UIFeedback::error('The file size of one of the files attached exceeds the maximum limit of 5MB.');
                 break;
+            case 'max_files':
+                \UIFeedback::error('You can attach a maximum of 5 files.');
+                break;
         }
+    }
+
+    /**
+     * True for users allowed to manage categories, settings and delete tickets.
+     */
+    private function isStaff(): bool
+    {
+        return isAdmin() || isSpecialUser();
+    }
+
+    private function denyAccess(): void
+    {
+        Util::jump_to('index.php?r=alms/supportdesk/show&res=err');
     }
 
 
@@ -129,11 +149,16 @@ class SupportdeskAlmsController extends AlmsController
             'model' => $this->model
         ];
 
-        $this->render('show', $params);
+        $this->render('createticket', $params);
     }
 
     public function categories()
     {
+        if (!$this->isStaff()) {
+            $this->denyAccess();
+            return;
+        }
+
         $this->handleMessages();
         $categories = $this->model->getCategories();
         $analytics = $this->model->getTicketAnalytics();
@@ -146,14 +171,19 @@ class SupportdeskAlmsController extends AlmsController
             'model' => $this->model
         ];
 
-        $this->render('show', $params);
+        $this->render('categories', $params);
     }
 
     public function savecategory(){
+        if (!$this->isStaff()) {
+            $this->denyAccess();
+            return;
+        }
+
         $categoryId = !empty($this->requestObj['category_id']) ? $this->requestObj['category_id'] : null;
-        $categoryName = !empty($this->requestObj['category_name']) ? sanitizeData(trim($this->requestObj['category_name'])) : '';
+        $categoryName = !empty($this->requestObj['category_name']) ? trim($this->requestObj['category_name']) : '';
         $sla = !empty($this->requestObj['sla']) ? $this->requestObj['sla'] : 'null';
-        $priority = !empty($this->requestObj['priority']) ? sanitizeData(trim($this->requestObj['priority'])) : 'Low';
+        $priority = !empty($this->requestObj['priority']) ? trim($this->requestObj['priority']) : 'Low';
 
         $res = $this->model->saveCategory($categoryId, $categoryName, $sla, $priority);
 
@@ -165,6 +195,11 @@ class SupportdeskAlmsController extends AlmsController
     }
 
     public function delcategory(){
+        if (!$this->isStaff()) {
+            $this->denyAccess();
+            return;
+        }
+
         $categoryId = !empty($this->requestObj['category_id']) ? $this->requestObj['category_id'] : null;
 
         if(empty($categoryId)){
@@ -183,7 +218,7 @@ class SupportdeskAlmsController extends AlmsController
     public function saveticket()
     {
         $categoryId = $this->requestObj['category_id'] ?? null;
-        $subject = $this->requestObj['subject'] ?? '';
+        $subject = trim((string) ($this->requestObj['subject'] ?? ''));
         $description = $this->requestObj['description'] ?? '';
         $priority = $this->requestObj['priority'] ?? 'Low';
         $requestedBy = $this->requestObj['requested_by'] ?? null;
@@ -198,17 +233,21 @@ class SupportdeskAlmsController extends AlmsController
             $error = 'NO_CAT';
             $hasError = true;
         }
-        if (empty($subject)) {
+        if ($subject === '' || mb_strlen($subject) > 255) {
             $error = 'NO_SUBJ';
             $hasError = true;
         }
-        if (empty($description)) {
+        if (empty($description) || SupportdeskHelper::isEmptyRichText($description)) {
             $error = 'NO_DESC';
             $hasError = true;
         }
 
         // Validate attachments
         if (!empty($attachments['name'][0])) {
+            if (count($attachments['name']) > 5) {
+                $error = 'MAX_FILES';
+                $hasError = true;
+            }
             for ($i = 0; $i < count($attachments['name']); $i++) {
                 $fileName = $attachments['name'][$i];
                 $fileSize = $attachments['size'][$i];
@@ -224,6 +263,14 @@ class SupportdeskAlmsController extends AlmsController
                 // Check file size
                 if ($fileSize > $maxFileSize) {
                     $error = 'FILE_TOO_LARGE';
+                    $hasError = true;
+                    break;
+                }
+
+                // Check file MIME type so a renamed file can't bypass the filter
+                $mime = @mime_content_type($attachments['tmp_name'][$i]);
+                if (!in_array($mime, ['image/jpeg', 'image/png', 'application/pdf'])) {
+                    $error = 'INVALID_FILE_TYPE';
                     $hasError = true;
                     break;
                 }
@@ -249,21 +296,43 @@ class SupportdeskAlmsController extends AlmsController
     public function replyticket()
     {
         $ticketId = $this->requestObj['ticket_id'] ?? $this->queryString['id'];
+
+        if (empty($ticketId) || !$this->model->canAccessTicket($ticketId)) {
+            Util::jump_to('index.php?r=alms/supportdesk/show&res=err');
+            return;
+        }
+
         $description = $this->requestObj['description'] ?? '';
         $status = $this->requestObj['status'] ?? 'In Progress';
+        $isInternal = !empty($this->requestObj['is_internal']);
+        $resolutionSummary = $this->requestObj['resolution_summary'] ?? '';
         $attachments = $_FILES['attachment'] ?? [];
         $allowedExtensions = ['jpeg', 'jpg', 'png', 'pdf'];
         $maxFileSize = 5 * 1024 * 1024; // 5MB max file size
 
-        if (empty($ticketId)) {
-            $error = 'err';
-            Util::jump_to('index.php?r=alms/supportdesk/show&res=err');
+        // Only staff may post internal (staff-only) notes or resolution summaries.
+        if ($isInternal && !$this->isStaff()) {
+            $this->denyAccess();
+            return;
+        }
+        $resolutionSummary = $this->isStaff() ? trim((string) $resolutionSummary) : '';
+
+        // A reply must contain a message, an attachment or a status change.
+        $hasFiles = !empty($attachments['name'][0]);
+        $currentStatus = $this->model->getTicket($ticketId, false)['status'] ?? '';
+        if (SupportdeskHelper::isEmptyRichText($description) && !$hasFiles && $status === $currentStatus) {
+            Util::jump_to('index.php?r=alms/supportdesk/ticket&id=' . $ticketId . '&res=no_desc');
+            return;
         }
 
         $hasError = false;
         $error = 'err';
         // Validate attachments
         if (!empty($attachments['name'][0])) {
+            if (count($attachments['name']) > 5) {
+                $error = 'MAX_FILES';
+                $hasError = true;
+            }
             for ($i = 0; $i < count($attachments['name']); $i++) {
                 $fileName = $attachments['name'][$i];
                 $fileSize = $attachments['size'][$i];
@@ -282,12 +351,22 @@ class SupportdeskAlmsController extends AlmsController
                     $hasError = true;
                     break;
                 }
+
+                // Check file MIME type so a renamed file can't bypass the filter
+                $mime = @mime_content_type($attachments['tmp_name'][$i]);
+                if (!in_array($mime, ['image/jpeg', 'image/png', 'application/pdf'])) {
+                    $error = 'INVALID_FILE_TYPE';
+                    $hasError = true;
+                    break;
+                }
             }
         }
 
-        $res = $this->model->saveTicketReply($ticketId, $description, $status, $attachments);
+        $res = $this->model->saveTicketReply($ticketId, $description, $status, $attachments, $isInternal, $resolutionSummary);
 
-        if ($res) {
+        if ($res === 'resolution_required') {
+            Util::jump_to('index.php?r=alms/supportdesk/ticket&id=' . $ticketId . '&res=res_required');
+        } elseif ($res) {
             Util::jump_to('index.php?r=alms/supportdesk/ticket&id=' . $ticketId . '&res=ok');
         } else {
             Util::jump_to('index.php?r=alms/supportdesk/ticket&id=' . $ticketId . '&res=err');
@@ -309,11 +388,13 @@ class SupportdeskAlmsController extends AlmsController
             Util::jump_to('index.php?r=alms/supportdesk/show&res=err');
             return;
         }
+        $this->model->logFirstView($ticketId);
         $categories = $this->model->getCategories();
 
         $params = [
             'ticket' => $ticket,
-            'categories' => $categories
+            'categories' => $categories,
+            'model' => $this->model
         ];
 
         $this->render('ticket', $params);
@@ -329,7 +410,12 @@ class SupportdeskAlmsController extends AlmsController
             return;
         }
 
-        $ticketId = sanitizeData($ticketId);
+        if (!$this->model->canAccessTicket($ticketId)) {
+            $this->denyAccess();
+            return;
+        }
+
+        $ticketId = $this->requestObj['ticket_id'] ?? null;
         $fields = [];
 
         switch ($action) {
@@ -340,15 +426,23 @@ class SupportdeskAlmsController extends AlmsController
                 $fields['status'] = 'Closed';
                 break;
             case 'change_category':
+                if (!$this->isStaff()) {
+                    $this->denyAccess();
+                    return;
+                }
                 $categoryId = $this->requestObj['category_id'] ?? null;
                 if (!empty($categoryId)) {
-                    $fields['category_id'] = sanitizeData($categoryId);
+                    $fields['category_id'] = (int) $categoryId;
                 }
                 break;
             case 'change_priority':
+                if (!$this->isStaff()) {
+                    $this->denyAccess();
+                    return;
+                }
                 $priority = $this->requestObj['priority'] ?? null;
                 if (!empty($priority)) {
-                    $fields['priority'] = sanitizeData($priority);
+                    $fields['priority'] = $priority;
                 }
                 break;
             default:
@@ -363,7 +457,9 @@ class SupportdeskAlmsController extends AlmsController
 
         $res = $this->model->updateTicket($ticketId, $fields);
 
-        if ($res) {
+        if ($res === 'resolution_required') {
+            Util::jump_to('index.php?r=alms/supportdesk/ticket&id=' . $ticketId . '&res=res_required');
+        } elseif ($res) {
             Util::jump_to('index.php?r=alms/supportdesk/ticket&id=' . $ticketId . '&res=ok');
         } else {
             Util::jump_to('index.php?r=alms/supportdesk/ticket&id=' . $ticketId . '&res=err');
@@ -372,6 +468,11 @@ class SupportdeskAlmsController extends AlmsController
 
     public function deleteticketTask()
     {
+        if (!$this->isStaff()) {
+            $this->denyAccess();
+            return;
+        }
+
         $ticketId = $this->requestObj['ticket_id'] ?? null;
 
         if (empty($ticketId)) {
@@ -391,6 +492,11 @@ class SupportdeskAlmsController extends AlmsController
 
     public function settings()
     {
+        if (!$this->isStaff()) {
+            $this->denyAccess();
+            return;
+        }
+
         $this->handleMessages();
         $supportEmails = $this->model->getSupportEmails();
         $analytics = $this->model->getTicketAnalytics();
@@ -399,16 +505,51 @@ class SupportdeskAlmsController extends AlmsController
             'activeTab' => 'settings',
             'viewPath' => $this->viewPath(),
             'supportEmails' => $supportEmails,
+            'supportCC' => \FormaLms\lib\Get::sett('supportdesk_supportcc', ''),
             'analytics' => $analytics,
             'model' => $this->model
         ];
 
-        $this->render('show', $params);
+        $this->render('settings', $params);
+    }
+
+    public function savesupportsettings()
+    {
+        if (!$this->isStaff()) {
+            $this->denyAccess();
+            return;
+        }
+
+        $raw = trim((string) ($this->requestObj['supportcc'] ?? ''));
+        $emails = array_filter(array_map('trim', explode(',', $raw)), 'strlen');
+
+        $valid = [];
+        foreach ($emails as $email) {
+            if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $valid[] = $email;
+            }
+        }
+
+        if (count($valid) !== count($emails)) {
+            Util::jump_to('index.php?r=alms/supportdesk/settings&res=err');
+            return;
+        }
+
+        $cc = implode(', ', $valid);
+        $query = "UPDATE %adm_setting SET param_value = '" . sql_escape_string($cc) . "' WHERE param_name = 'supportdesk_supportcc'";
+        sql_query($query);
+
+        Util::jump_to('index.php?r=alms/supportdesk/settings&res=ok');
     }
 
     public function savesupportemail(){
+        if (!$this->isStaff()) {
+            $this->denyAccess();
+            return;
+        }
+
         $emailId = !empty($this->requestObj['email_id']) ? $this->requestObj['email_id'] : null;
-        $email = !empty($this->requestObj['email']) ? sanitizeData(trim($this->requestObj['email'])) : '';
+        $email = !empty($this->requestObj['email']) ? trim($this->requestObj['email']) : '';
 
         $res = $this->model->saveSupportEmail($emailId, $email);
 
@@ -420,6 +561,11 @@ class SupportdeskAlmsController extends AlmsController
     }
 
     public function delemail(){
+        if (!$this->isStaff()) {
+            $this->denyAccess();
+            return;
+        }
+
         $emailId = !empty($this->requestObj['email_id']) ? $this->requestObj['email_id'] : null;
 
         if(empty($emailId)){

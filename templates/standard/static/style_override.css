@@ -1660,7 +1660,7 @@ input:checked + .slider::before {
 .user-import-wrap .error-table-container td {
   padding: 0.75rem 1.25rem !important;
   border-bottom: 1px solid #f1f3f5 !important;
-  color: #6c757d;
+  color: #E6E9EF;
 }
 
 .user-import-wrap .error-badge {
@@ -3305,7 +3305,7 @@ body .swal2-actions .forma-button {
 }
 
 /* Custom Language Picker Styling */
-.custom-language-picker .nav-link:not(.onegov-header-toggle) {
+.custom-language-picker .nav-link:not(.main-header-toggle) {
   cursor: pointer;
   font-size: 14px;
   font-weight: 500;
@@ -3393,3 +3393,332 @@ body {
   border: none !important;
 }
 
+/* Custom Language Picker Styling */
+.custom-language-picker .nav-link:not(.main-header-toggle) {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 0 8px !important;
+  border-radius: 4px;
+  height: 44px !important;
+  width: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  color: var(--color-dark, #333333) !important;
+  transition: all 0.3s ease;
+}
+
+.custom-language-picker .nav-link i.fa-language {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.custom-language-picker .dropdown-toggle::after {
+  display: none !important;
+}
+
+.custom-language-picker .current-lang-flag {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.custom-language-picker .current-lang-text {
+  margin-left: 6px;
+  font-size: 13px;
+  color: inherit;
+}
+
+/* Dropdown styling */
+.custom-language-picker .dropdown-menu {
+  border: none;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.15) !important;
+  border-radius: 8px !important;
+  padding: 8px 0 !important;
+  min-width: 160px !important;
+}
+
+.custom-language-picker .dropdown-item {
+  font-size: 13.5px !important;
+  padding: 10px 16px !important;
+  font-weight: 400 !important;
+  color: #333333 !important;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.custom-language-picker .dropdown-item:hover,
+.custom-language-picker .dropdown-item.active {
+  background-color: rgba(46, 90, 39, 0.08) !important; /* using the app's green theme color */
+  color: #2E5A27 !important;
+  font-weight: 500 !important;
+}
+
+.custom-language-picker .lang-flag {
+  font-size: 16px;
+  margin-right: 10px;
+  line-height: 1;
+}
+
+/* Completely hide default Google Translate widget, banners, frames and tooltips */
+#google_translate_element,
+.goog-te-gadget,
+.goog-te-banner-frame,
+#goog-gt-tt,
+.goog-tooltip,
+.goog-tooltip:hover {
+  display: none !important;
+}
+
+body {
+  top: 0 !important;
+}
+
+.goog-text-highlight {
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+/* Main Header Toggle (mirrors 1gov design system) Applied to: full-screen, notifications, translate, user-profile */
+
+/* Base state */
+.theme-primary.light-skin .main-header-toggle,
+.theme-primary.light-skin .main-header-toggle:hover,
+.theme-primary.light-skin .main-header-toggle:focus,
+.theme-primary.light-skin .main-header-toggle:active,
+.theme-primary.light-skin .notifications-menu > a,
+.theme-primary.light-skin .notifications-menu.show > a,
+.theme-primary.light-skin .notifications-menu.open > a,
+.theme-primary.light-skin .notifications-menu > a:hover,
+.theme-primary.light-skin .notifications-menu > a:focus,
+.theme-primary.light-skin .notifications-menu > a:active,
+.theme-primary.light-skin .main-header .full-screen,
+.theme-primary.light-skin .main-header .full-screen:hover,
+.theme-primary.light-skin .main-header .full-screen:focus,
+.theme-primary.light-skin .main-header .full-screen:active,
+.theme-primary.light-skin .main-header .btn-group > a,
+.theme-primary.light-skin .main-header .btn-group.show > a,
+.theme-primary.light-skin .main-header .btn-group.open > a,
+.theme-primary.light-skin .main-header .btn-group > a:hover,
+.theme-primary.light-skin .main-header .btn-group > a:focus,
+.theme-primary.light-skin .main-header .btn-group > a:active {
+  width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  border-radius: 8px !important;
+  border: 1px solid #E6E9EF !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.2s ease-in-out;
+}
+
+/* --- Hover / Show / Open state --- */
+.theme-primary.light-skin .main-header-toggle:hover,
+.theme-primary.light-skin .main-header-toggle.show,
+.theme-primary.light-skin .main-header-toggle.open,
+.theme-primary.light-skin .notifications-menu > a:hover,
+.theme-primary.light-skin .notifications-menu.show > a,
+.theme-primary.light-skin .notifications-menu.open > a,
+.theme-primary.light-skin .main-header .full-screen:hover,
+.theme-primary.light-skin .main-header .full-screen.show,
+.theme-primary.light-skin .main-header .btn-group > a:hover,
+.theme-primary.light-skin .main-header .btn-group.show > a,
+.theme-primary.light-skin .main-header .btn-group.open > a {
+  border-color: rgba(0, 109, 67, 0.25) !important;
+  background: rgba(0, 0, 0, 0.02) !important;
+}
+
+/* --- Icon colours --- */
+.theme-primary.light-skin .main-header-toggle i,
+.theme-primary.light-skin .notifications-menu > a i,
+.theme-primary.light-skin .main-header .full-screen i,
+.theme-primary.light-skin .main-header .btn-group > a i {
+  color: #212529 !important;
+  transition: color 0.2s ease-in-out;
+}
+
+.theme-primary.light-skin .main-header-toggle:hover i,
+.theme-primary.light-skin .main-header-toggle.show i,
+.theme-primary.light-skin .main-header-toggle.open i,
+.theme-primary.light-skin .notifications-menu > a:hover i,
+.theme-primary.light-skin .notifications-menu.show > a i,
+.theme-primary.light-skin .notifications-menu.open > a i,
+.theme-primary.light-skin .main-header .full-screen:hover i,
+.theme-primary.light-skin .main-header .full-screen.show i,
+.theme-primary.light-skin .main-header .btn-group > a:hover i,
+.theme-primary.light-skin .main-header .btn-group.show > a i,
+.theme-primary.light-skin .main-header .btn-group.open > a i {
+  color: #212529 !important;
+}
+
+/* --- Badge on notifications --- */
+.theme-primary.light-skin .main-header .badge,
+.theme-primary.light-skin .main-header .badge-dot {
+  top: 13px !important;
+  right: 9px !important;
+  min-width: 9px !important;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--color-white);
+  border-radius: 50%;
+}
+
+/* User Menu - initials circle with caret dropdown */
+.theme-primary.light-skin .user-menu > a.dropdown-toggle,
+.theme-primary.light-skin .user-menu.show > a.dropdown-toggle,
+.theme-primary.light-skin .user-menu.open > a.dropdown-toggle,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:hover,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:focus,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:active {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 260px !important;
+  height: 36px !important;
+  padding: 0 4px !important;
+  border-radius: 8px !important;
+  border: 1px solid #E6E9EF !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease-in-out;
+}
+
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:hover,
+.theme-primary.light-skin .user-menu.show > a.dropdown-toggle,
+.theme-primary.light-skin .user-menu.open > a.dropdown-toggle {
+  border-color: rgba(0, 109, 67, 0.25) !important;
+  background: rgba(0, 0, 0, 0.02) !important;
+}
+
+/* Initials circle via data-initial attribute */
+.theme-primary.light-skin .user-menu > a.dropdown-toggle::before,
+.theme-primary.light-skin .user-menu.show > a.dropdown-toggle::before,
+.theme-primary.light-skin .user-menu.open > a.dropdown-toggle::before,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:hover::before,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:focus::before,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:active::before {
+  content: attr(data-initial) !important;
+  flex: 0 0 28px !important;
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 50% !important;
+  margin-right: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: var(--color-primary) !important;
+  color: var(--color-white) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  order: 1 !important;
+  border: 1px solid var(--color-white);
+}
+
+/* Hide the default Bootstrap caret */
+.theme-primary.light-skin .user-menu > a.dropdown-toggle::after,
+.theme-primary.light-skin .user-menu.show > a.dropdown-toggle::after,
+.theme-primary.light-skin .user-menu.open > a.dropdown-toggle::after,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:hover::after,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:focus::after,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:active::after {
+  display: none !important;
+}
+
+/* Hide the user icon (replaced by initials circle) */
+.theme-primary.light-skin .user-menu > a.dropdown-toggle > i:not(.dropdown-arrow),
+.theme-primary.light-skin .user-menu.show > a.dropdown-toggle > i:not(.dropdown-arrow),
+.theme-primary.light-skin .user-menu.open > a.dropdown-toggle > i:not(.dropdown-arrow),
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:hover > i:not(.dropdown-arrow),
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:focus > i:not(.dropdown-arrow),
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:active > i:not(.dropdown-arrow) {
+  display: none !important;
+}
+
+/* Show the caret dropdown arrow */
+.theme-primary.light-skin .user-menu > a.dropdown-toggle > i.dropdown-arrow,
+.theme-primary.light-skin .user-menu.show > a.dropdown-toggle > i.dropdown-arrow,
+.theme-primary.light-skin .user-menu.open > a.dropdown-toggle > i.dropdown-arrow,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:hover > i.dropdown-arrow,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:focus > i.dropdown-arrow,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:active > i.dropdown-arrow {
+  font-size: 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  order: 2 !important;
+  margin-left: 0 !important;
+  color: #000 !important;
+}
+
+/*  Language Picker Toggle - caret dropdown arrow */
+.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle,
+.theme-primary.light-skin .custom-language-picker.show > a.dropdown-toggle,
+.theme-primary.light-skin .custom-language-picker.open > a.dropdown-toggle,
+.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle:hover,
+.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle:focus,
+.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle:active {
+  width: auto !important;
+  min-width: 0 !important;
+  height: 36px !important;
+  padding: 0 8px !important;
+  border-radius: 8px !important;
+  border: 1px solid #E6E9EF !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease-in-out;
+}
+
+.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle:hover,
+.theme-primary.light-skin .custom-language-picker.show > a.dropdown-toggle,
+.theme-primary.light-skin .custom-language-picker.open > a.dropdown-toggle {
+  border-color: rgba(0, 109, 67, 0.25) !important;
+  background: rgba(0, 0, 0, 0.02) !important;
+}
+
+.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle::after {
+  display: none !important;
+}
+
+.theme-primary.light-skin .custom-language-picker .lang-toggle-flag {
+  flex: 0 0 auto !important;
+  width: 1.33333em !important;
+  font-size: 15px !important;
+  border-radius: 2px !important;
+  overflow: hidden !important;
+  box-shadow: 0 0 1px rgba(0, 0, 0, 0.15);
+  order: 1 !important;
+}
+
+.theme-primary.light-skin .custom-language-picker .lang-flag-icon {
+  font-size: 14px !important;
+  border-radius: 2px !important;
+  overflow: hidden !important;
+  box-shadow: 0 0 1px rgba(0, 0, 0, 0.2);
+}
+
+.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle > i.dropdown-arrow {
+  font-size: 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  order: 2 !important;
+  margin-left: 0 !important;
+  color: #000 !important;
+}

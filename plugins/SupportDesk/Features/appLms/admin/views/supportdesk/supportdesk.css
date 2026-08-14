@@ -422,6 +422,7 @@
 }
 
 .supportdesk-ticket-list {
+    margin-top:20px;
     overflow: hidden;
 }
 
@@ -2654,6 +2655,61 @@
 
 .supportdesk-settings .support-table th:nth-child(1) { width: 80%; }
 .supportdesk-settings .support-table th:nth-child(2) { width: 20%; }
+
+/* ---- Settings: Notification Recipients card ---- */
+.supportdesk-settings .supportdesk-settings-card {
+    border-color: #E5E7EB;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+}
+
+.supportdesk-settings-card .supportdesk-settings__body {
+    padding: 24px 24px 20px;
+}
+
+.supportdesk-settings-card .sd-field-label {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 16px;
+}
+
+.supportdesk-settings-card .sd-control {
+    border: 1px solid #D1D5DB !important;
+    border-radius: 8px;
+    height: 46px;
+    padding: 0 18px;
+}
+
+.supportdesk-settings-card .sd-control:focus {
+    border-color: var(--sd-green) !important;
+    box-shadow: 0 0 0 4px var(--sd-green-ring);
+    outline: none;
+}
+
+.supportdesk-settings-card .sd-field__help {
+    color: var(--sd-muted);
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 16px;
+    margin-bottom: 0;
+}
+
+.supportdesk-settings-card .sd-form-actions--footer {
+    border-top: 1px solid #F0F1F3;
+    justify-content: flex-end;
+    padding: 16px 24px;
+}
+
+@media (max-width: 767.98px) {
+    .supportdesk-settings-card .sd-form-actions--footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .supportdesk-settings-card .sd-form-actions--footer .sd-btn {
+        width: 100%;
+    }
+}
 
 .supportdesk-categories .sd-rt-priority,
 .supportdesk-settings .sd-rt-priority {

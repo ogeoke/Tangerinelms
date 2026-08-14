@@ -75,12 +75,12 @@ echo getContentHeader('Support Desk', $breadcrumbs);
         </div>
     </section>
 
-    <section class="supportdesk-ticket-list" aria-labelledby="notifications-heading">
+    <section class="supportdesk-ticket-list supportdesk-settings-card" aria-labelledby="notifications-heading">
         <header class="supportdesk-ticket-list__header supportdesk-settings__header">
             <h2 id="notifications-heading"><i class="fa fa-bell-o" aria-hidden="true"></i> Notification Recipients</h2>
         </header>
+        <?php echo Form::openForm('notification_settings_form', 'index.php?r=alms/supportdesk/savesupportsettings', 'form-horizontal', false, 'multipart/form-data'); ?>
         <div class="supportdesk-settings__body">
-            <?php echo Form::openForm('notification_settings_form', 'index.php?r=alms/supportdesk/savesupportsettings', 'form-horizontal', false, 'multipart/form-data'); ?>
             <div class="sd-cat-field">
                 <label for="supportcc" class="sd-field-label">Additional CC Recipients</label>
                 <input type="text" class="sd-control" name="supportcc" id="supportcc"
@@ -89,11 +89,11 @@ echo getContentHeader('Support Desk', $breadcrumbs);
                 <small class="sd-field__help">Comma-separated email addresses that receive copies of ticket
                     notifications, in addition to the Support Emails above.</small>
             </div>
-            <div class="sd-form-actions">
-                <button type="submit" class="sd-btn sd-btn--primary"><i class="bi bi-save"></i> Save Settings</button>
-            </div>
-            <?php echo Form::closeForm(); ?>
         </div>
+        <div class="sd-form-actions sd-form-actions--footer">
+            <button type="submit" class="sd-btn sd-btn--primary"><i class="bi bi-save"></i> Save Settings</button>
+        </div>
+        <?php echo Form::closeForm(); ?>
     </section>
 
     <!-- ==================== SUPPORT EMAIL MODAL ==================== -->

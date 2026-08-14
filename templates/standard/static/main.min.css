@@ -1,4 +1,4 @@
-﻿@import url("https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap");
 
 :root {
@@ -21599,15 +21599,71 @@ ul.dropdown-menu.inner li span {
   object-fit: contain;
 }
 
-.pricing-card-body{
-  height: 350px;
-  overflow-y: auto;
-}
-.pricing-card-header{
-  height:155px;
-  overflow:hidden;
+.pricing-card-body {
+    flex: 1 1 auto;
 }
 
+/* .pricing-card-header{
+  height:155px;
+  overflow:hidden;
+} */
+
+.pricing-card-group {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+}
+
+.pricing-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.pricing-card-header {
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+}
+
+.card-footer {
+    margin-top: auto;
+}
+
+/* Subgrid Alignment (Modern CSS approach, no JS required) */
+@supports (grid-template-rows: subgrid) {
+    .pricing-card {
+        grid-row: span 3;
+        display: grid;
+        grid-template-rows: subgrid;
+    }
+    
+    .pricing-card-header {
+        min-height: auto;
+    }
+}
+
+/* Tablet */
+@media (max-width: 992px) {
+    .pricing-card-group {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .pricing-card-header {
+        min-height: auto;
+    }
+
+    .price-annual {
+        white-space: normal;
+    }
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+    .pricing-card-group {
+        grid-template-columns: 1fr;
+    }
+}
 .gtel{
   margin: 5px;
 }

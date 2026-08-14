@@ -1,6 +1,16 @@
-<?php echo getContentHeader(Lang::t("_COURSE", "course"),[
-    ['label' => Lang::t("_COURSE", "course"), 'url' => 'index.php?r=adm/course/show']
-]); ?>
+<?php 
+    $titles = [
+        'all' => 'All '.Lang::t("_COURSE", "course"),
+        'active' => Lang::t('_ACTIVE_COURSE', 'dashboard'),
+        'subscribed' => Lang::t('_USER_STATUS_SUBS', 'standard'). " Courses",
+        'awaiting_subs' => Lang::t('_WAITING_SUBSCRIPTION', 'dashboard'),
+        'monthly_subs' => "Monthly " .Lang::t('_SUBSCRIPTION', 'course'),
+    ];
+   
+    echo getContentHeader(Lang::t("_COURSE", "course"),[
+            ['label' => Lang::t("_COURSE", "course"), 'url' => 'index.php?r=adm/course/show']
+        ]);
+?>
 <div class="std_block">
     <?php
 //Categories tree
@@ -346,7 +356,7 @@ $event = Events::trigger("core.course.columns.listing", [
 $_table_params = [
     "id" => "course_table",
     "ajaxUrl" =>
-        "ajax.adm_server.php?r=" . $base_link_course . "/getcourselist",
+        "ajax.adm_server.php?r=" . $base_link_course . "/getcourselist" .  (!empty($courseStatus) ? '&view=' . $courseStatus : ''),
     "rowsPerPage" => FormaLms\lib\Get::sett("visuItem", 25),
     "startIndex" => 0,
     "results" => FormaLms\lib\Get::sett("visuItem", 25),
@@ -365,6 +375,11 @@ $_table_params = [
 
 
 
+// $filter_dropdown = '
+//     <div class="d-inline-flex align-items-center flex-wrap ms-3 form_line_l">
+//         <p class="me-2 mb-0"><b>Filter By:</b></p>
+//         ' . Form::getInputDropdown('course_status_filter', 'course_status_filter', 'course_status_filter', $titles, $courseStatus, 'style="min-width: 150px; max-width: 180px;"') . '
+//     </div>';
 
 $_table_params["rel_actions"] = "";
 
@@ -393,7 +408,7 @@ if ($permissions["subscribe"]) {
                 ")</span></a>"
             : "");
 }
-
+// $_table_params["rel_actions"] .= $filter_dropdown;
     $aiCourseBuilderUrl = strtolower(\EnvUtil::getEnv('AI_COURSE_BUILDER_URL'));
     if(!empty($aiCourseBuilderUrl)) {
         $_table_params["rel_actions"] .= '<a href="index.php?r=alms/course/ai_course_builder" target="_blank">
@@ -409,6 +424,7 @@ YAHOO.util.Event.onDOMReady(function() {
     var descendants = YAHOO.util.Dom.get('descendants');
     var waiting = YAHOO.util.Dom.get('waiting');
     var tenant_id = YAHOO.util.Dom.get('tenant_id');
+    var courseStatus = YAHOO.util.Dom.get('course_status_filter');
     var button_sub = YAHOO.util.Dom.get('c_filter_set');
     var button_res = YAHOO.util.Dom.get('c_filter_reset');
     var form = YAHOO.util.Dom.get('course_filters');
@@ -417,6 +433,12 @@ YAHOO.util.Event.onDOMReady(function() {
     YAHOO.util.Event.addListener(descendants, 'change', filterEvent);
     YAHOO.util.Event.addListener(waiting, 'change', filterEvent);
     if (tenant_id) YAHOO.util.Event.addListener(tenant_id, 'change', filterEvent);
+    if (courseStatus) {
+        YAHOO.util.Event.addListener(courseStatus, 'change', function (e) {
+            YAHOO.util.Event.preventDefault(e);
+            DataTable_course_table.refresh();
+        });
+    }
     YAHOO.util.Event.addListener(button_sub, 'click', filterEvent);
     YAHOO.util.Event.addListener(button_res, 'click', resetEvent);
     YAHOO.util.Event.addListener(form, 'submit', filterEvent);
@@ -489,6 +511,7 @@ var Courses = {
         results = (oState.pagination) ? oState.pagination.rowsPerPage : null;
         sort = (oState.sortedBy) ? oState.sortedBy.key : oSelf.getColumnSet().keys[0].getKey();
         dir = (oState.sortedBy && oState.sortedBy.dir === YAHOO.widget.DataTable.CLASS_DESC) ? "desc" : "asc";
+        var courseStatus = YAHOO.util.Dom.get('course_status_filter');
         var output = "&results=" + results +
             "&startIndex=" + startIndex +
             "&sort=" + sort +
@@ -497,6 +520,9 @@ var Courses = {
 
         if (Courses.selectedCourse > 0) {
             output += "&idCourse=" + Courses.selectedCourse
+        }
+        if (courseStatus) {
+            output += "&view=" + courseStatus.value;
         }
         return output;
     },

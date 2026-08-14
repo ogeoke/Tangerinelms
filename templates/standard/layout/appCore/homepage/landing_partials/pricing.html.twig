@@ -10,55 +10,62 @@
             </p>
 
             <!-- Toggle Switch -->
-            <div class="d-inline-flex bg-light rounded-pill p-3 mb-4" id="billingToggle">
+            <div class="d-inline-flex bg-light rounded-pill p-3 mb-4 billingToggle" id="billingToggle">
                 <button class="btn btn-md fw-medium px-3 rounded-pill active" data-billing="monthly">Monthly</button>
                 <button class="btn btn-md fw-medium px-3 rounded-pill" data-billing="annual">
                     Annual <span class="text-success fw-normal discount-percent">(Discounted)</span>
                 </button>
             </div>
+             <div class="d-inline-flex bg-light rounded-pill p-3 billingToggle" id="currencyToggle">
+                <button class="btn btn-md fw-medium px-3 rounded-pill active" data-currency="USD"> USD </button>
+                <button class="btn btn-md fw-medium px-3 rounded-pill" data-currency="NGN"> NGN </button>
+            </div>
         </div>
         <!-- Pricing Cards -->
         <div class="row">
             <div class="col-12">
-                <div class="card-group">
+                <div class="pricing-card-group">
                     {% for package in packages %}
-                        <div class="card h-100 border pricing-card {% if package.hide_price %}hidden-price{% endif %}" {% if package.label in ['Popular', 'Most Popular'] %}style="border-color: var(--color-secondary) !important;"{% endif %} data-monthly="{{ package.monthly_price }}" data-discount="{{ package.annual_discount|default(0) }}" data-currency="{{ currencyIcon }}">
+                        <div class="card h-100 border pricing-card {% if package.hide_price %}hidden-price{% endif %}" {% if package.label in ['Popular', 'Most Popular'] %}style="border-color: var(--color-secondary) !important;"{% endif %} data-monthly="{{ package.monthly_price }}" data-discount="{{ package.annual_discount|default(0) }}">
                             {# Popular badge for specific packages #}
                             {% set labelClass = {
                                 'Most Popular': 'secondary-bg',
                                 'Popular': 'secondary-bg',
                             }[package.label]|default('bg-warning') %}
 
-                            {% if package.label %}
-                                <div class="badge {{ labelClass }} text-white fw-semibold position-absolute translate-middle-y" style="right: 10px; top: 20px; transform: rotate(45deg);">{{ package.label }}</div>
-                            {% endif %}
+                            <div class="card-body pricing-card-header border-bottom d-flex flex-column position-relative pt-5" style="padding-top: 3.5rem !important;">
+                                {% if package.label %}
+                                    <span class="badge {{ labelClass }} text-white fw-bold position-absolute" style="top: 0.8rem; right: 0.8rem; z-index: 10;">
+                                        {{ package.label }}
+                                    </span>
+                                {% endif %}
 
-                            <div class="card-body pricing-card-header border-bottom">
-                                <h5 class="card-title fw-bold">{{ package.name|escape }}</h5>
-                                <div class="d-flex justify-content-between align-items-baseline flex-wrap mb-1">
-                                    <div class="d-flex align-items-end">
-                                <span class="fs-1 fw-bold text-primary me-1 price-amount">
-                                    {% if package.hide_price %}
-                                        Contact Sales
-                                    {% else %}
-                                        {{ currencyIcon }}{{ package.monthly_price|number_format(2) }}
-                                    {% endif %}
-                                </span>
+                                <h5 class="card-title fw-bold mb-2">{{ package.name|escape }}</h5>
+                                <div class="price-container mb-2">
+                                    <div class="d-flex align-items-baseline">
+                                        <span class="fs-2 fw-bold text-primary price-amount">
+                                            {% if package.hide_price %}
+                                                Contact Sales
+                                            {% else %}
+                                                {{ currencyIcon }}{{ package.monthly_price|number_format(2) }}
+                                            {% endif %}
+                                        </span>
                                         {% if not package.hide_price %}
-                                            <span class="text-muted mb-1 price-type">/month</span>
+                                            <span class="text-muted ms-1 price-type">/month</span>
                                         {% endif %}
                                     </div>
                                     {% if not package.hide_price %}
-                                        <small class="text-muted price-annual">
+                                        <div class="text-muted small price-annual">
                                             {{ currencyIcon }}{{ (package.monthly_price * 12 * (1 - (package.annual_discount|default(0) / 100))) | number_format(2) }}/yr
-                                        </small>
+                                        </div>
                                     {% endif %}
-
                                 </div>
                                 {% if not package.hide_price %}
-                                    <span class="badge bg-light text-muted rounded-pill px-3 py-1 mb-3 billing-period">Billed monthly</span>
+                                    <div class="mb-3">
+                                        <span class="badge bg-light text-muted rounded-pill px-3 py-1 billing-period">Billed monthly</span>
+                                    </div>
                                 {% endif %}
-                                <p class="text-muted">{{ package.description|escape }}</p>
+                                <p class="text-muted mb-0 small">{{ package.description|escape }}</p>
                             </div>
                             <div class="card-body pricing-card-body">
                                 <ul class="list-unstyled mb-4">
@@ -134,3 +141,6 @@
         </div>
     </div>
 </section>
+<script>
+    window.exchangeRate = {{ exchangeRate }};
+</script>

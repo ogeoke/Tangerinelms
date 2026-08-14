@@ -8,6 +8,10 @@
 		{{ Layout_getTitle() }}
 	</title>
 	{{ Layout_getZone('meta') }}
+		<meta name="robots" content="{{ robots_meta|default('noindex,follow') }}">
+		{% if robots_meta|default('noindex,follow') == 'index,follow' %}
+			<link rel="canonical" href="{{ canonical_url|default('/') }}">
+		{% endif %}
 	<link rel="shortcut icon" href="{{ Layout_getAppLogo('favicon') }}" />
 	<!-- reset and font stylesheet -->
 	{{ Layout_getResetter() }}

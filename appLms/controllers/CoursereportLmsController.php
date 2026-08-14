@@ -3070,9 +3070,19 @@ class CoursereportLmsController extends LmsController
         $out = $GLOBALS['page'];
         $out->setWorkingZone('content');
         $included_test = [];
+        $included_test_report_id = [];
+        $reports = [];
+        $reports_id = [];
         $mod_perm = checkPerm('mod', true);
         $view_all_perm = checkPerm('view_all', true, $this->_mvc_name);
-        $csv = '';
+        $csv = 'sep=;' . "\n";
+        $appendCsvRow = function (array $row) use (&$csv) {
+            $stream = fopen('php://temp', 'r+');
+            fputcsv($stream, $row, ';', '"', '\\');
+            rewind($stream);
+            $csv .= stream_get_contents($stream);
+            fclose($stream);
+        };
 
         $acl_man = \FormaLms\lib\Forma::getAclManager();
         $test_man = new GroupTestManagement();
@@ -3096,7 +3106,7 @@ class CoursereportLmsController extends LmsController
 
         $lev = $type_filter;
 
-        $students = sanitizeData(getSubscribedInfo((int) $this->idCourse, false, $lev, true, false, false, true));
+        $students = getSubscribedInfo((int) $this->idCourse, false, $lev, true, false, false, true);
 
         //apply sub admin filters, if needed
         if (!$view_all_perm) {
@@ -3155,8 +3165,7 @@ class CoursereportLmsController extends LmsController
 
         $img_mod = '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . '" />';
 
-        $cont_h[] = $lang->def('_DETAILS');
-        $csv .= '"' . $lang->def('_DETAILS') . '"';
+        $cont_h = [$lang->def('_DETAILS')];
 
         $a_line_1 = [''];
         $a_line_2 = [''];
@@ -3196,7 +3205,6 @@ class CoursereportLmsController extends LmsController
             $top = $title;
 
             $cont_h[] = $top;
-            $csv .= ';"' . $top . '"';
 
             //set info colums
             $colums['max_score'][] = $info_report->getMaxScore();
@@ -3210,73 +3218,15 @@ class CoursereportLmsController extends LmsController
             }
         }
 
-        $csv .= "\n";
-        $first = true;
-        foreach ($colums['max_score'] as $content) {
-            if ($first) {
-                $first = false;
-                $csv .= '"' . $content . '"';
-            } else {
-                $csv .= ';"' . $content . '"';
-            }
-        }
+        $appendCsvRow($cont_h);
+        $appendCsvRow($colums['max_score']);
+        $appendCsvRow($colums['required_score']);
+        $appendCsvRow($colums['weight']);
+        $appendCsvRow($colums['show_to_user']);
+        $appendCsvRow($colums['use_for_final']);
 
-        $csv .= "\n";
-        $first = true;
-        foreach ($colums['required_score'] as $content) {
-            if ($first) {
-                $first = false;
-                $csv .= '"' . $content . '"';
-            } else {
-                $csv .= ';"' . $content . '"';
-            }
-        }
-
-        $csv .= "\n";
-        $first = true;
-        foreach ($colums['weight'] as $content) {
-            if ($first) {
-                $first = false;
-                $csv .= '"' . $content . '"';
-            } else {
-                $csv .= ';"' . $content . '"';
-            }
-        }
-
-        $csv .= "\n";
-        $first = true;
-        foreach ($colums['show_to_user'] as $content) {
-            if ($first) {
-                $first = false;
-                $csv .= '"' . $content . '"';
-            } else {
-                $csv .= ';"' . $content . '"';
-            }
-        }
-
-        $csv .= "\n";
-        $first = true;
-        foreach ($colums['use_for_final'] as $content) {
-            if ($first) {
-                $first = false;
-                $csv .= '"' . $content . '"';
-            } else {
-                $csv .= ';"' . $content . '"';
-            }
-        }
-
-        $csv .= "\n\n\n";
-        $first = true;
-        foreach ($cont_h as $content) {
-            if ($first) {
-                $first = false;
-                $csv .= '"' . $content . '"';
-            } else {
-                $csv .= ';"' . $content . '"';
-            }
-        }
-
-        $csv .= "\n";
+        $csv .= "\n\n";
+        $appendCsvRow($cont_h);
 
         $tests_score = &$test_man->getTestsScores($included_test, array_keys($students));
 
@@ -3366,7 +3316,7 @@ class CoursereportLmsController extends LmsController
                 $user_name = ($user_info[ACL_INFO_LASTNAME] . $user_info[ACL_INFO_FIRSTNAME]
                     ? $user_info[ACL_INFO_LASTNAME] . ' ' . $user_info[ACL_INFO_FIRSTNAME]
                     : $acl_man->relativeId($user_info[ACL_INFO_USERID]));
-                $csv .= '"' . $user_name . '"';
+                $row = [$user_name];
 
                 foreach ($this->model->getCourseReports() as $info_report) {
                     switch ($info_report->getSourceOf()) {
@@ -3375,10 +3325,10 @@ class CoursereportLmsController extends LmsController
                                 if (isset($tests_score[$id_test][$idst_user])) {
                                     switch ($tests_score[$id_test][$idst_user]['score_status']) {
                                         case CoursereportLms::TEST_STATUS_NOT_COMPLETED:
-                                            $csv .= ';"-"';
+                                            $row[] = '-';
                                             break;
                                         case CoursereportLms::TEST_STATUS_NOT_CHECKED:
-                                                $csv .= ';"' . $lang->def('_NOT_CHECKED') . '"';
+                                                $row[] = $lang->def('_NOT_CHECKED');
 
                                                 if (!isset($test_details[$id_test]['not_checked'])) {
                                                     $test_details[$id_test]['not_checked'] = 1;
@@ -3388,7 +3338,7 @@ class CoursereportLmsController extends LmsController
 
                                             break;
                                         case CoursereportLms::TEST_STATUS_PASSED:
-                                                $csv .= ';"' . $lang->def('_PASSED') . '"';
+                                                $row[] = $lang->def('_PASSED');
                                                 if (!isset($test_details[$id_test]['passed'])) {
                                                     $test_details[$id_test]['passed'] = 1;
                                                 } else {
@@ -3397,7 +3347,7 @@ class CoursereportLmsController extends LmsController
 
                                             break;
                                         case CoursereportLms::TEST_STATUS_NOT_PASSED:
-                                                $csv .= ';"' . $lang->def('_NOT_PASSED') . '"';
+                                                $row[] = $lang->def('_NOT_PASSED');
                                                 if (!isset($test_details[$id_test]['not_passed'])) {
                                                     $test_details[$id_test]['not_passed'] = 1;
                                                 } else {
@@ -3409,11 +3359,7 @@ class CoursereportLmsController extends LmsController
                                                 $score = $tests_score[$id_test][$idst_user]['score'];
 
                                                 if ($score >= $info_report->getRequiredScore()) {
-                                                    if ($score == $test_details[$id_test]['max_score']) {
-                                                        $csv .= ';"' . $score . ' ' . $tt . '"';
-                                                    } else {
-                                                        $csv .= ';"' . $score . ' ' . $tt . '"';
-                                                    }
+                                                    $row[] = $score;
 
                                                     if (!isset($test_details[$id_test]['passed'])) {
                                                         $test_details[$id_test]['passed'] = 1;
@@ -3421,11 +3367,7 @@ class CoursereportLmsController extends LmsController
                                                         ++$test_details[$id_test]['passed'];
                                                     }
                                                 } else {
-                                                    if ($score == $test_details[$id_test]['max_score']) {
-                                                        $csv .= ';"' . $score . ' ' . $tt . '"';
-                                                    } else {
-                                                        $csv .= ';"' . $score . ' ' . $tt . '"';
-                                                    }
+                                                    $row[] = $score;
 
                                                     if (!isset($test_details[$id_test]['not_passed'])) {
                                                         $test_details[$id_test]['not_passed'] = 1;
@@ -3441,8 +3383,10 @@ class CoursereportLmsController extends LmsController
 
                                             break;
                                         default:
-                                            $csv .= ';"-"';
+                                            $row[] = '-';
                                     }
+                                } else {
+                                    $row[] = '-';
                                 }
 
                             break;
@@ -3468,7 +3412,7 @@ class CoursereportLmsController extends LmsController
 
                                 $query = sql_query($query_report);
                                 $num = sql_num_rows($query);
-                                $csv .= ';"' . $report['score_raw'] . '"';
+                                $row[] = $report['score_raw'];
 
                             break;
                         case CoursereportLms::SOURCE_OF_ACTIVITY:
@@ -3476,15 +3420,11 @@ class CoursereportLmsController extends LmsController
                                 if (isset($reports_score[$info_report->getIdReport()][$idst_user])) {
                                     switch ($reports_score[$info_report->getIdReport()][$idst_user]['score_status']) {
                                         case CoursereportLms::TEST_STATUS_NOT_COMPLETED:
-                                            $csv .= ';"-"';
+                                            $row[] = '-';
                                             break;
                                         case CoursereportLms::TEST_STATUS_VALID:
                                                 if ($reports_score[$info_report->getIdReport()][$idst_user]['score'] >= $info_report->getRequiredScore()) {
-                                                    if ($reports_score[$info_report->getIdReport()][$idst_user]['score'] == $info_report->getMaxScore()) {
-                                                        $csv .= ';"' . $reports_score[$info_report->getIdReport()][$idst_user]['score'] . '"';
-                                                    } else {
-                                                        $csv .= ';"' . $reports_score[$info_report->getIdReport()][$idst_user]['score'] . '"';
-                                                    }
+                                                    $row[] = $reports_score[$info_report->getIdReport()][$idst_user]['score'];
 
                                                     // Count passed
                                                     if (!isset($report_details[$info_report->getIdReport()]['passed'])) {
@@ -3493,7 +3433,7 @@ class CoursereportLmsController extends LmsController
                                                         ++$report_details[$info_report->getIdReport()]['passed'];
                                                     }
                                                 } else {
-                                                    $csv .= ';"' . $reports_score[$info_report->getIdReport()][$idst_user]['score'] . '"';
+                                                    $row[] = $reports_score[$info_report->getIdReport()][$idst_user]['score'];
 
                                                     // Count not passed
                                                     if (!isset($report_details[$info_report->getIdReport()]['not_passed'])) {
@@ -3509,15 +3449,17 @@ class CoursereportLmsController extends LmsController
                                                 }
 
                                             break;
+                                        default:
+                                            $row[] = '-';
                                     }
                                 } else {
-                                    $csv .= ';"-"';
+                                    $row[] = '-';
                                 }
 
                             break;
                     }
                 }
-                $csv .= "\n";
+                $appendCsvRow($row);
             }
         }
 

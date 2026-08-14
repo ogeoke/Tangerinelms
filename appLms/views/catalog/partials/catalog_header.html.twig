@@ -168,33 +168,38 @@
 </script>
 
 <div class="middlearea_container middlearea_container--margintop-small">
-<div class="tabs-wrapper">
-    <ul id="catalog_nav" class="nav nav-tabs hidden-xs">
 
-        {% if data.show_general_catalogue_tab %}
-            <li class="active"><a href="index.php?r={{ data.endpoint }}/show&amp;id_catalogue=0"> {{ Lang_translate('_CATALOGUE') }}</a></li>
-       {% endif %}
+    <!-- Course Catalogue tabs -->
+    <div class="catalog-header-bar">
+        <ul id="catalog_nav" class="nav nav-pills mb-3" role="tablist">
 
-       {% if data.show_empty_catalogue_tab %}
-            <li class="active"><a href="#">{{ Lang_translate('_CATALOGUE') }}</a></li>
-        {% endif %}
+            {% if data.show_general_catalogue_tab %}
+                <li class="nav-item">
+                    <a class="nav-link active" href="index.php?r={{ data.endpoint }}/show&amp;id_catalogue=0">{{ Lang_translate('_CATALOGUE') }}</a>
+                </li>
+            {% endif %}
 
-        {% if data.show_user_catalogue_tab %}
+            {% if data.show_empty_catalogue_tab %}
+                <li class="nav-item">
+                    <a class="nav-link active" href="#">{{ Lang_translate('_CATALOGUE') }}</a>
+                </li>
+            {% endif %}
 
-            {% for catalogue, catalogueInfo in data.user_catalogue %}
-
-                {% if ((data.id_catalogue == 0 or data.id_catalogue == catalogue) and not(tab_actived)) %}
-                    {% set active = 'active' %}
-                    {% set tab_actived = true %}
-                {% else %}
-                    {% set active = '' %}
-                {% endif %}
-                <li class="{{ active }}"><a href="index.php?r={{ data.endpoint }}/show&amp;id_catalogue={{ catalogue }}"> {{ catalogueInfo.name }} </a></li>
-            {% endfor %}
-        {% endif %}
-    </ul>
-
-</div>
+            {% if data.show_user_catalogue_tab %}
+                {% for catalogue, catalogueInfo in data.user_catalogue %}
+                    {% if ((data.id_catalogue == 0 or data.id_catalogue == catalogue) and not(tab_actived)) %}
+                        {% set active = 'active' %}
+                        {% set tab_actived = true %}
+                    {% else %}
+                        {% set active = '' %}
+                    {% endif %}
+                    <li class="nav-item">
+                        <a class="nav-link {{ active }}" href="index.php?r={{ data.endpoint }}/show&amp;id_catalogue={{ catalogue }}">{{ catalogueInfo.name }}</a>
+                    </li>
+                {% endfor %}
+            {% endif %}
+        </ul>
+    </div>
 <div class="tab_subnav">
     <div class="row">
         <div class="col-12 col-md-3">

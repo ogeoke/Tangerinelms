@@ -11,6 +11,7 @@
     <title>{{ Layout_getTitle() }}</title>
     <!-- zone  -->
     {{ Layout_getZone('meta') }}
+    <meta name="robots" content="{{ robots_meta|default('noindex,follow') }}">
     <!-- meta  -->
     {{ Layout_getMeta() }}
     <link rel="shortcut icon" href="{{ Layout_getAppLogo('favicon') }}" type="image/png"/>

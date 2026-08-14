@@ -7,17 +7,39 @@
     </div>
 {% endblock %}
 
-{% block unsubscribe %}
-    <li>
-        <a href="javascript:confirmDialog( '{{ Lang_translate('_SELF_UNSUBSCRIBE', 'course') }}',
-                                            '{{ course.escaped_name }}',
-                                            'catalog/self_unsubscribe',
-                                            {{ course.idCourse }})">
-            {{ Lang_translate('_SELF_UNSUBSCRIBE', 'course') }}
-        </a>
+{% block courseBoxCover %}
+    <div class="_course-box__cover">
+        {% if course.img_course %}
+            <img class="course-box__cover-img" src="{{ course.img_course }}" alt="{{ course.name }}" />
+        {% endif %}
+        <div class="_course-box__overlay">
+            <i class="glyphicon glyphicon-option-horizontal" id="courseBoxOptions" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true"></i>
 
-    </li>
-
+            {# Dropdown #}
+            <ul class="dropdown-menu" aria-labelledby="courseBoxOptions">
+                {% if course.userCanUnsubscribe and course.is_enrolled %}
+                    {% block unsubscribe %}
+                        <li>
+                            <a href="javascript:confirmDialog( '{{ Lang_translate('_SELF_UNSUBSCRIBE', 'course') }}',
+                                                                '{{ course.escaped_name }}',
+                                                                'catalog/self_unsubscribe',
+                                                                {{ course.idCourse }})">
+                                {{ Lang_translate('_SELF_UNSUBSCRIBE', 'course') }}
+                            </a>
+                        </li>
+                    {% endblock %}
+                {% endif %}
+                {% if course.course_demo %}
+                    {% block demo %}
+                        <li>
+                            <a href="index.php?r=catalog/downloadDemoMaterial&amp;course_id={{ course.idCourse }}">
+                                {{ Lang_translate('_COURSE_DEMO', 'course') }}</a>
+                        </li>
+                    {% endblock %}
+                {% endif %}
+            </ul>
+        </div>
+    </div>
 {% endblock %}
 
 {% set courseBoxClasses = [] %}

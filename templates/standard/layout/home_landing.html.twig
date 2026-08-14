@@ -8,6 +8,7 @@
 		{{ Layout_getTitle() }}
 	</title>
 	{{ Layout_getZone('meta') }}
+	<meta name="robots" content="{{ robots_meta|default('noindex,follow') }}">
 	<link rel="shortcut icon" href="{{ Layout_getAppLogo('favicon') }}" />
 	<!-- reset and font stylesheet -->
 	{{ Layout_getResetter() }}
@@ -56,6 +57,7 @@
 	<!-- Restyling -->
 	<link rel="stylesheet" type="text/css"
 		href="{{ Layout_getPath() }}static/main.{{ Layout_getHighContrastCss() }}min.css?v={{ Template_getVersion() }}" />
+	<link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/style_override.css?v={{ Template_getVersion() }}"/>
 	{{ Layout_getCssVariables() }}
 	{% if Layout_getClientStyle() is not empty %}
 	<link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}">

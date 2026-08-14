@@ -442,7 +442,7 @@ function editcertificate($load = false)
 }
 
 function showCertificateForm($load = false){
-    checkPerm('mod');
+    checkPerm('mod', true);
 
     require_once _base_ . '/lib/lib.form.php';
     Util::get_css(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/certbuilder.css', true, true);

@@ -75,14 +75,35 @@ $(document).ready(function() {
                     loadingDiv.addClass('hidden');
                     $("#send_request").show();
                     if(data == "true"){
-                        alert("Message Sent Successfully");
+                        Swal.fire({
+                            title: 'Success!',
+                            text: 'Message Sent Successfully',
+                            icon: 'success',
+                            confirmButtonText: 'OK',
+                            customClass: {
+                                confirmButton: 'forma-button'
+                            },
+                            buttonsStyling: false
+                        }).then(function() {
+                            $('#modal_helpdesk').modal('hide');
+                        });
+                    } else {
+                        $('#modal_helpdesk').modal('hide');
                     }
-                    $('#modal_helpdesk').modal('hide');
                 },
                 error: function(error) {
                     loadingDiv.addClass('hidden');
                     $("#send_request").show();
-                    alert("An error occured when processing your request");
+                    Swal.fire({
+                        title: 'Error!',
+                        text: 'An error occurred when processing your request',
+                        icon: 'error',
+                        confirmButtonText: 'OK',
+                        customClass: {
+                            confirmButton: 'forma-button'
+                        },
+                        buttonsStyling: false
+                    });
                 }
             });
 

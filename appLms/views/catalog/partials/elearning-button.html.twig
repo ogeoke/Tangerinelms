@@ -12,7 +12,7 @@
                 <a class="forma-button course-box__cta__button" style="border-radius: 0" title="{{ course.name }}"
                    href="{{ config.url.appLms }}/index.php?modname=course&op=aula&idCourse={{ course.idCourse }}"
                    rel="{{ course.rel }}">
-                    <span class="forma-button__label">{{ Lang_translate('_USER_STATUS_ENTER', 'catalogue') }}</span>
+                    <span class="forma-button__label">{{ Lang_translate('_USER_STATUS_ENTER', 'catalogue') }} <i class="fa fa-arrow-right" style="margin-left: 5px;"></i></span>
                 </a>
             {% else %}
                 <a class="forma-button forma-button--disabled inherit-border" rel="{{ course.rel }}" href="javascript:void(0);">
@@ -33,7 +33,7 @@
                 <a class="forma-button course-box__cta__button" style="border-radius: 0" title="{{ course.name }}"
                    onclick="confirmDialog('{{ Lang_translate('_SUBSCRIBE', 'catalogue') }}','{{ course.escaped_name }}','catalog/subscribeToCourse','{{ course.idCourse }}', '1')"
                    rel="{{ course.rel }}">
-                    <span class="forma-button__label">{{ Lang_translate('_USER_STATUS_OVERBOOKING', 'subscribe') }}</span>
+                    <span class="forma-button__label">{{ Lang_translate('_USER_STATUS_OVERBOOKING', 'subscribe') }} <i class="fa fa-arrow-right" style="margin-left: 5px;"></i></span>
                 </a>
             {% endif %}
         {% else %}
@@ -44,9 +44,9 @@
                         onclick="confirmDialog('{{ Lang_translate('_SUBSCRIBE', 'catalogue') }}','{{ course.escaped_name }}','catalog/subscribeToCourse','{{ course.idCourse }}', '0')"
                         rel="{{ course.rel }}">
                             {% if course.subscribe_method == 2 %}
-                                <span class="forma-button__label">{{ Lang_translate('_SUBSCRIBE', 'catalogue') }}</span>
+                                <span class="forma-button__label">{{ Lang_translate('_SUBSCRIBE', 'catalogue') }} <i class="fa fa-arrow-right" style="margin-left: 5px;"></i></span>
                             {% else %}
-                                <span class="forma-button__label">{{ Lang_translate('_COURSE_S_MODERATE', 'catalogue') }}</span>
+                                <span class="forma-button__label">{{ Lang_translate('_COURSE_S_MODERATE', 'catalogue') }} <i class="fa fa-arrow-right" style="margin-left: 5px;"></i></span>
                             {% endif %}
                         </a>
                     {% endif %}
@@ -66,7 +66,7 @@
                     <a class="forma-button course-box__cta__button" style="border-radius: 0" title="{{ course.name }}"
                        onclick="confirmDialog('{{ Lang_translate('_CONFIRM_ADD_TO_CART', 'catalogue') }}','{{ course.escaped_name }} <br><br> {{ Get_getSetting('currency_symbol', '&euro;') }} {{ course.prize }}','catalog/addToCart','{{ course.idCourse }}', '0')"
                        rel="{{ course.rel }}">
-                            <span class="forma-button__label">{{ Lang_translate('_ADD_TO_CART', 'catalogue') }}</span>
+                            <span class="forma-button__label">{{ Lang_translate('_ADD_TO_CART', 'catalogue') }} <i class="fa fa-arrow-right" style="margin-left: 5px;"></i></span>
                     </a>
                 {% endif %}
             {% endif %}

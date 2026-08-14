@@ -76,7 +76,7 @@ $(function () {
         {% endif %}
 
         {% if not Util_is1Gov() %}
-            <header class="main-header d-lg-flex justify-content-lg-between">
+            <header class="main-header d-flex justify-content-between">
                 <div class="d-flex align-items-center logo-box justify-content-start">
                     <a href="#" class="waves-effect waves-light nav-link mx-10 push-btn bg-transparent"
                        data-toggle="push-menu" role="button">
@@ -157,6 +157,9 @@ $(function () {
                             {% if Util_is1Gov() %}
                                 {% include 'partials/onegov_app_switcher.html.twig' %}
                             {% endif %}
+
+                            {% include 'partials/network-status.html.twig' %}
+
                             {{ Layout_getZone('profile_over') }}
 
                         </ul>

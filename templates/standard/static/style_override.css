@@ -684,7 +684,7 @@ td.course_type {
 .theme-primary.light-skin .sidebar-menu > li > a,
 .theme-primary.light-skin .treeview-menu > li > a {
   min-height: 38px !important;
-  padding: 0 10px !important;
+  padding: 0 5px !important;
   display: flex !important;
   align-items: center !important;
   gap: 10px !important;
@@ -3588,6 +3588,12 @@ body {
 
 /* Main Header Toggle (mirrors 1gov design system) Applied to: full-screen, notifications, translate, user-profile */
 
+.theme-primary.fixed .main-header {
+  background: #fafbfd;
+  border-bottom: 1px solid #E6E9EF;
+  height: 80px;
+}
+
 /* Base state */
 .theme-primary.light-skin .main-header-toggle,
 .theme-primary.light-skin .main-header-toggle:hover,
@@ -3599,6 +3605,12 @@ body {
 .theme-primary.light-skin .notifications-menu > a:hover,
 .theme-primary.light-skin .notifications-menu > a:focus,
 .theme-primary.light-skin .notifications-menu > a:active,
+.theme-primary.light-skin .network-menu > a,
+.theme-primary.light-skin .network-menu.show > a,
+.theme-primary.light-skin .network-menu.open > a,
+.theme-primary.light-skin .network-menu > a:hover,
+.theme-primary.light-skin .network-menu > a:focus,
+.theme-primary.light-skin .network-menu > a:active,
 .theme-primary.light-skin .main-header .full-screen,
 .theme-primary.light-skin .main-header .full-screen:hover,
 .theme-primary.light-skin .main-header .full-screen:focus,
@@ -3629,6 +3641,9 @@ body {
 .theme-primary.light-skin .notifications-menu > a:hover,
 .theme-primary.light-skin .notifications-menu.show > a,
 .theme-primary.light-skin .notifications-menu.open > a,
+.theme-primary.light-skin .network-menu > a:hover,
+.theme-primary.light-skin .network-menu.show > a,
+.theme-primary.light-skin .network-menu.open > a,
 .theme-primary.light-skin .main-header .full-screen:hover,
 .theme-primary.light-skin .main-header .full-screen.show,
 .theme-primary.light-skin .main-header .btn-group > a:hover,
@@ -3641,6 +3656,7 @@ body {
 /* --- Icon colours --- */
 .theme-primary.light-skin .main-header-toggle i,
 .theme-primary.light-skin .notifications-menu > a i,
+.theme-primary.light-skin .network-menu > a svg,
 .theme-primary.light-skin .main-header .full-screen i,
 .theme-primary.light-skin .main-header .btn-group > a i {
   color: #212529 !important;
@@ -3653,12 +3669,21 @@ body {
 .theme-primary.light-skin .notifications-menu > a:hover i,
 .theme-primary.light-skin .notifications-menu.show > a i,
 .theme-primary.light-skin .notifications-menu.open > a i,
+.theme-primary.light-skin .network-menu > a:hover svg,
+.theme-primary.light-skin .network-menu.show > a svg,
+.theme-primary.light-skin .network-menu.open > a svg,
 .theme-primary.light-skin .main-header .full-screen:hover i,
 .theme-primary.light-skin .main-header .full-screen.show i,
 .theme-primary.light-skin .main-header .btn-group > a:hover i,
 .theme-primary.light-skin .main-header .btn-group.show > a i,
 .theme-primary.light-skin .main-header .btn-group.open > a i {
   color: #212529 !important;
+}
+
+/* Network status SVG sizing */
+.theme-primary.light-skin .network-menu > a svg {
+  width: 20px !important;
+  height: 20px !important;
 }
 
 /* --- Badge on notifications --- */
@@ -3825,4 +3850,153 @@ body {
   order: 2 !important;
   margin-left: 0 !important;
   color: #000 !important;
+}
+
+/* Ensure only light logo is shown, dark logo is hidden under light skin */
+.light-skin .logo-lg .dark-logo,
+.light-skin .logo-mini .dark-logo,
+.light-skin .logo-lg-text .dark-logo,
+.light-skin .sidebar-header .dark-logo,
+.light-skin .onegov-sidebar-logo-box .dark-logo,
+.light-skin .onegov-header-logo-box .dark-logo {
+  display: none !important;
+}
+
+.light-skin .logo-lg .light-logo,
+.light-skin .logo-mini .light-logo,
+.light-skin .logo-lg-text .light-logo,
+.light-skin .sidebar-header .light-logo,
+.light-skin .onegov-sidebar-logo-box .light-logo,
+.light-skin .onegov-header-logo-box .light-logo {
+  display: block !important;
+}
+
+/* Center alignment for the network signal icon wrapper */
+#networkMenuOnlineIcon,
+#networkMenuOfflineIcon {
+  display: inline-flex;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Responsiveness overrides for the main header at tablet/mobile viewport */
+@media (max-width: 991px) {
+  .main-header {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    height: 80px !important;
+    min-height: 80px !important;
+    padding-inline: 12px !important;
+  }
+  
+  .main-header div.logo-box {
+    width: auto !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    flex-shrink: 1 !important;
+  }
+  
+  .main-header .logo {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: auto !important;
+    padding: 0 !important;
+  }
+
+  .main_logo {
+    max-width: 100px !important;
+    max-height: 40px !important;
+  }
+
+  nav.navbar {
+    width: auto !important;
+    flex-grow: 1 !important;
+    display: flex !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+    margin-left: 0 !important;
+    padding: 0 !important;
+    border-bottom: none !important;
+  }
+
+  .navbar-custom-menu {
+    width: auto !important;
+    float: none !important;
+  }
+
+  .navbar-nav {
+    width: auto !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+
+  /* Ensure sidebar is full length (viewport height) and positioned at the top on mobile and tablet views */
+  .main-sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    height: 100vh !important;
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    z-index: 1050 !important;
+    border-top-right-radius: 0 !important;
+  }
+  
+  /* Make sure the sidebar container is properly styled as full length and handles overflow */
+  .main-sidebar .sidebar {
+    height: calc(100vh - 70px) !important;
+    min-height: calc(100vh - 70px) !important;
+    overflow-y: auto !important;
+  }
+
+  .main-sidebar .multinav,
+  .main-sidebar .multinav-scroll {
+    position: relative !important;
+    height: auto !important;
+    min-height: auto !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    overflow: visible !important;
+  }
+
+  /* Style the sidebar header layout on mobile/tablet */
+  .main-sidebar .sidebar-header {
+    height: 70px !important;
+    padding: 0 15px !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+
+  .main-sidebar .sidebar-header .sidebar-close-btn {
+    background: transparent !important;
+    border: none !important;
+    color: #212529 !important;
+    font-size: 20px !important;
+    cursor: pointer !important;
+  }
+
+  /* Hide sidebar header when sidebar is collapsed/minimized on tablet views */
+  .sidebar-collapse .main-sidebar .sidebar-header {
+    display: none !important;
+  }
+
+  /* When the sidebar is collapsed/minimized on tablet views, start it below the header */
+  .sidebar-collapse .main-sidebar {
+    top: 80px !important;
+    height: calc(100vh - 80px) !important;
+    z-index: 810 !important;
+  }
+  
+  .sidebar-collapse .main-sidebar .sidebar {
+    height: 100% !important;
+    min-height: 100% !important;
+  }
 }

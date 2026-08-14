@@ -202,7 +202,8 @@ table.dataTable.display tbody > tr > .selected {
 
 .light-skin .sidebar a,
 .sidebar-menu > li > a > i{
-  color:black;
+  color: #212529;
+  transition: color 0.18s ease;
 }
 
 .main_logo{
@@ -653,18 +654,121 @@ td.course_type {
   display:none;
 }
 
+/* Sidebar – right border */
+.main-sidebar {
+  border-right: 1px solid var(--color-ui-grey, #e5e7eb) !important;
+}
+
+/* Header logo-box – right border matching sidebar */
+.main-header .logo-box {
+  border-right: 1px solid var(--color-ui-grey, #e5e7eb) !important;
+}
+
+/* Sidebar items – hover & active states (mirrors 1gov) */
+
+/* --- Inactive items --- */
 .theme-primary.light-skin .sidebar-menu > li:not(.header) {
-  opacity: 0.5;
+  margin: 2px 12px !important;
+  padding: 0 !important;
 }
 
-.theme-primary.light-skin .sidebar-menu > li.active{
-  opacity: 1;
+.theme-primary.light-skin .sidebar-menu > li:hover, .theme-primary.light-skin .sidebar-menu > li:active, .theme-primary.light-skin .sidebar-menu > li.active {
+  border: unset;
 }
 
+.sidebar-menu > li {
+  border-left: unset;
+}
+
+/* --- Base link reset --- */
+.theme-primary.light-skin .sidebar-menu > li > a,
+.theme-primary.light-skin .treeview-menu > li > a {
+  min-height: 38px !important;
+  padding: 0 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  background: transparent;
+  border: 0 !important;
+  border-radius: 6px !important;
+  line-height: 1.35 !important;
+  white-space: normal;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+/* --- Hover: all sidebar items --- */
+.theme-primary.light-skin .sidebar-menu > li:not(.header):hover > a,
+.theme-primary.light-skin .treeview-menu > li > a:hover {
+  background: rgba(0, 0, 0, 0.04) !important;
+}
+
+/* --- Active: top-level item --- */
+.theme-primary.light-skin .sidebar-menu > li.active:not(.treeview) > a {
+  background-color: rgba(0, 109, 67, 0.08) !important;
+  color: var(--color-primary) !important;
+}
+
+.theme-primary.light-skin .sidebar-menu > li.active:not(.treeview) > a > i,
+.theme-primary.light-skin .sidebar-menu > li.active:not(.treeview) > a > span {
+  color: var(--color-primary) !important;
+}
+
+/* Green right indicator bar on active item */
+.theme-primary.light-skin .sidebar-menu > li.active:not(.treeview) > a::after {
+  content: '';
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  bottom: 8px;
+  width: 4px;
+  background-color: var(--color-primary);
+  border-radius: 4px;
+}
+
+/* Remove the default triangle from skin_color.css */
+.theme-primary.light-skin .sidebar-menu > li.active > a:after {
+  border-style: solid !important;
+  border-width: 0 !important;
+  display: none !important;
+}
+
+/* --- Active: treeview submenu item --- */
+.theme-primary.light-skin .treeview-menu > li.active > a {
+  background-color: rgba(0, 109, 67, 0.08) !important;
+  color: var(--color-primary) !important;
+  font-weight: 600 !important;
+}
+
+.theme-primary.light-skin .treeview-menu li.active > a,
+.theme-primary.light-skin .treeview-menu li.active > a i,
+.theme-primary.light-skin .treeview-menu li.active > a span {
+  color: var(--color-primary) !important;
+}
+
+/* --- Active: parent treeview (open dropdown) --- */
+.theme-primary.light-skin .sidebar-menu li.active.treeview,
+.theme-primary.light-skin .sidebar-menu li.active.treeview > a {
+  background: transparent !important;
+}
+
+/* --- Treeview menu container --- */
+.theme-primary.light-skin .treeview-menu {
+  margin: 0 !important;
+  background: transparent !important;
+}
+
+/* --- Section headers --- */
 .sidebar-menu li.header {
-  opacity: 1;
-  font-weight: 900;
-  color: black;
+  min-height: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  background: transparent !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px;
+  opacity: 1 !important;
+  font-weight: 700;
+  color: #666 !important;
+  font-size: 11px !important;
 }
 
 .box .fx-element-overlay .fx-card-item .fx-overlay{

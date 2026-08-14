@@ -10,8 +10,9 @@ BEGIN
         subject VARCHAR(255) NOT NULL,
         description TEXT NOT NULL,
         priority VARCHAR(10) NOT NULL CHECK (priority IN ('Low', 'Medium', 'High', 'Urgent')),
-        status VARCHAR(20) NOT NULL CHECK (status IN ('Open', 'In Progress', 'Resolved', 'Closed')),
+        status VARCHAR(20) NOT NULL CHECK (status IN ('Open', 'In Progress', 'Waiting for Customer', 'Resolved', 'Closed')),
         due_date DATE NULL,
+        resolution_summary NVARCHAR(MAX) NULL,
         last_reply DATETIME NULL,
         last_updated_by INT NULL,
         created_at DATETIME DEFAULT GETDATE(),
@@ -39,6 +40,7 @@ BEGIN
         ticket_id VARCHAR(50) NOT NULL,
         user_id INT NOT NULL,
         user_type VARCHAR(10) NOT NULL CHECK (user_type IN ('User', 'Agent')),
+        is_internal BIT DEFAULT 0,
         response TEXT NULL,
         created_at DATETIME DEFAULT GETDATE(),
         updated_at DATETIME DEFAULT GETDATE()

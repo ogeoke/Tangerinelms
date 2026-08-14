@@ -69,7 +69,7 @@ echo getContentHeader('Support Desk', $breadcrumbs);
 
     <!-- ==================== CATEGORY MODAL ==================== -->
     <div class="modal fade" id="categoryModal" tabindex="-1" role="dialog" aria-labelledby="categoryModalTitle"
-         aria-hidden="false" style="background: hsla(0, 0%, 90%, 0.584);">
+         aria-hidden="true" style="background: hsla(0, 0%, 90%, 0.584);">
         <div class="modal-dialog modal-dialog-centered modal-md p-5" role="document">
             <div class="modal-content">
                 <div class="modal-header primary-bg secondary-text">

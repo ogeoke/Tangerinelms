@@ -58,7 +58,7 @@ echo getContentHeader('Support Desk', $breadcrumbs);
                                         <i class="bi bi-flag"></i>
                                     </div>
 
-                                    <select class="sd-select" name="priority" id="priority">
+                                    <select class="sd-select" name="priority" id="priority" required>
                                         <option value="">Select Priority</option>
                                         <?php
                                         $priorities = ['Low', 'Medium', 'High', 'Urgent'];
@@ -75,7 +75,7 @@ echo getContentHeader('Support Desk', $breadcrumbs);
                             <div class="sd-field">
                                 <label for="subject" class="sd-label">Subject <span class="required">*</span></label>
                                 <input type="text" id="subject" name="subject" class="sd-control"
-                                       placeholder="Briefly describe the issue you're experiencing" required/>
+                                       placeholder="Briefly describe the issue you're experiencing" maxlength="255" required/>
                             </div>
                         </div>
                         <?php if (!empty($canRequestForOthers)): ?>

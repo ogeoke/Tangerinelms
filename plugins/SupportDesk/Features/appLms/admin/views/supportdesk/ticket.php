@@ -21,6 +21,7 @@
 
     $priorityClass = 'p-' . strtolower($ticket['priority']);
     $statusClass = 's-' . strtolower(str_replace(' ', '-', $ticket['status']));
+    $sla = SupportdeskHelper::slaStatus($ticket['due_date'] ?? null, $ticket['status']);
 
     $auditIcons = [
         'created' => ['bi-clipboard-check', 'green'],
@@ -155,6 +156,14 @@
                             </span>
                         </div>
 
+                        <?php if (!empty($ticket['resolution_summary'])) { ?>
+                            <div class="sd-info__row">
+                                <span class="sd-info__icon"><i class="bi bi-clipboard2-check"></i></span>
+                                <span class="sd-info__label">Resolution</span>
+                                <span class="sd-info__value"><?php echo SupportdeskHelper::sanitizeRichText($ticket['resolution_summary']); ?></span>
+                            </div>
+                        <?php } ?>
+
                         <div class="sd-info__row">
                             <span class="sd-info__icon"><i class="bi bi-calendar3"></i></span>
                             <span class="sd-info__label">Opened Date</span>
@@ -165,7 +174,12 @@
                             <div class="sd-info__row">
                                 <span class="sd-info__icon"><i class="bi bi-calendar-event"></i></span>
                                 <span class="sd-info__label">Due Date</span>
-                                <span class="sd-info__value"><?php echo date('d M, Y h:i A', strtotime($ticket['due_date'])); ?></span>
+                                <span class="sd-info__value">
+                                    <?php echo date('d M, Y h:i A', strtotime($ticket['due_date'])); ?>
+                                    <?php if (!empty($sla['label'])) { ?>
+                                        <span class="sd-sla <?php echo $sla['class']; ?>"><?php echo $sla['label']; ?></span>
+                                    <?php } ?>
+                                </span>
                             </div>
                         <?php } ?>
 
@@ -246,7 +260,7 @@
                     </div>
                     <div class="sd-card__body">
                         <div class="sd-description-scroll">
-                            <div class="sd-description-scroll__content"><?php echo $ticket['description']; ?></div>
+                            <div class="sd-description-scroll__content"><?php echo SupportdeskHelper::sanitizeRichText($ticket['description']); ?></div>
                         </div>
                         <span class="sd-description-scroll__hint"><i class="bi bi-arrow-down"></i> Scroll for more</span>
                     </div>
@@ -347,14 +361,18 @@
                                         <img class="sd-avatar" src="<?php echo getUserProfilePicture($response['user_id']); ?>" alt="">
                                         <div class="sd-msgcard__meta">
                                             <span class="sd-msgcard__name"><?php echo $response['responder_name']; ?></span>
+                                            <?php if (!empty($response['is_internal'])) { ?>
+                                                <span class="sd-badge sd-badge--internal">
+                                                    <i class="bi bi-incognito me-1"></i>Internal note
+                                                </span>
+                                            <?php } ?>
                                             <span class="sd-badge sd-badge--role sd-badge--<?php echo $roleIsUser ? 'requester' : 'agent'; ?>">
                                                 <?php echo $roleIsUser ? 'Requester' : 'Agent'; ?>
                                             </span>
                                         </div>
                                         <span class="sd-msgcard__time"><?php echo date('d M Y, h:i A', strtotime($response['created_at'])); ?></span>
-                                        <button type="button" class="sd-msgcard__menu" aria-label="More options"><i class="bi bi-three-dots"></i></button>
                                     </div>
-                                    <div class="sd-msgcard__body"><?php echo $response['response']; ?></div>
+                                    <div class="sd-msgcard__body"><?php echo SupportdeskHelper::sanitizeRichText($response['response']); ?></div>
                                     <?php if (!empty($response['attachments'])) { ?>
                                         <div class="sd-msgcard__files">
                                             <?php foreach ($response['attachments'] as $indx => $attachment) {
@@ -473,21 +491,36 @@
                         <input type="hidden" name="ticket_id" value="<?php echo $ticket['ticket_id']; ?>"/>
                         <div class="sd-reply-field">
                             <?php
-                            echo Form::getTextarea('Description', 'description', 'description', '', false, '', '');
+                            echo Form::getTextarea('Response', 'description', 'description', '', false, '', '');
                             ?>
                         </div>
                         <div class="sd-reply-field">
                             <label for="status" class="sd-field-label">Status <span class="required">*</span></label>
                             <select class="sd-control sd-select" name="status" id="status" required>
                                 <?php
-                                $statuses = ['In Progress', 'Resolved', 'Closed'];
-                                foreach ($statuses as $status) {
+                                $replyStatuses = isSpecialUser()
+                                    ? ['In Progress', 'Waiting for Customer', 'Resolved', 'Closed']
+                                    : ['In Progress', 'Resolved', 'Closed'];
+                                foreach ($replyStatuses as $status) {
                                     $selected = ($ticket['status'] == $status ? 'selected' : '');
                                     echo "<option value=\"{$status}\" {$selected}>{$status}</option>";
                                 }
                                 ?>
                             </select>
                         </div>
+                        <?php if (isSpecialUser()) { ?>
+                            <div class="sd-reply-field sd-resolution-field" id="resolutionSummaryField" style="display: none;">
+                                <label for="resolution_summary" class="sd-field-label">Resolution Summary <span class="required">*</span></label>
+                                <?php echo Form::getTextarea('', 'resolution_summary', 'resolution_summary', '', false, '', ''); ?>
+                                <small class="sd-field__help">Required when marking the ticket as Resolved. This summary is visible to the requester.</small>
+                            </div>
+                            <div class="sd-reply-field sd-internal-field">
+                                <label class="sd-checkbox">
+                                    <input type="checkbox" name="is_internal" value="1" id="is_internal"/>
+                                    <span>Internal note (visible to staff only, no email sent to requester)</span>
+                                </label>
+                            </div>
+                        <?php } ?>
                         <div class="sd-reply-field">
                             <div id="file-upload-container" class="sd-attachments">
                                 <div class="sd-dropzone" id="sd-dropzone" role="button" tabindex="0"
@@ -520,7 +553,7 @@
 </div>
 
 <?php if (isSpecialUser()) { ?>
-<div class="modal fade" id="changeCategoryModal" tabindex="-1" role="dialog" aria-labelledby="changeCategoryModalTitle" aria-hidden="false" style="background: hsla(0, 0%, 90%, 0.584);">
+<div class="modal fade" id="changeCategoryModal" tabindex="-1" role="dialog" aria-labelledby="changeCategoryModalTitle" aria-hidden="true" style="background: hsla(0, 0%, 90%, 0.584);">
     <div class="modal-dialog modal-dialog-centered modal-md p-5" role="document">
         <div class="modal-content">
             <div class="modal-header primary-bg secondary-text">
@@ -555,7 +588,7 @@
     </div>
 </div>
 
-<div class="modal fade" id="changePriorityModal" tabindex="-1" role="dialog" aria-labelledby="changePriorityModalTitle" aria-hidden="false" style="background: hsla(0, 0%, 90%, 0.584);">
+<div class="modal fade" id="changePriorityModal" tabindex="-1" role="dialog" aria-labelledby="changePriorityModalTitle" aria-hidden="true" style="background: hsla(0, 0%, 90%, 0.584);">
     <div class="modal-dialog modal-dialog-centered modal-md p-5" role="document">
         <div class="modal-content">
             <div class="modal-header primary-bg secondary-text">

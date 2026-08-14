@@ -5,7 +5,7 @@ echo getContentHeader('Support Desk', $breadcrumbs);
 $priorityChartData = $model->getPriorityData();
 $statCards = [
     ['label' => 'Total Tickets', 'value' => $analytics['totalTickets'], 'icon' => 'mdi mdi-ticket-confirmation', 'tone' => 'blue', 'url' => 'index.php?r=alms/supportdesk/show'],
-    ['label' => 'Active Tickets', 'value' => $analytics['activeTickets'], 'icon' => 'mdi mdi-message-reply-text', 'tone' => 'orange', 'url' => 'index.php?r=alms/supportdesk/show&status=' . urlencode('Open,In Progress')],
+    ['label' => 'Active Tickets', 'value' => $analytics['activeTickets'], 'icon' => 'mdi mdi-message-reply-text', 'tone' => 'orange', 'url' => 'index.php?r=alms/supportdesk/show&status=' . urlencode('Open,In Progress,Waiting for Customer')],
     ['label' => 'Resolved Tickets', 'value' => $analytics['resolvedTickets'], 'icon' => 'mdi mdi-thumb-up-outline', 'tone' => 'green', 'url' => 'index.php?r=alms/supportdesk/show&status=' . urlencode('Resolved')],
     ['label' => 'Closed Tickets', 'value' => $analytics['closedTickets'], 'icon' => 'mdi mdi-ticket', 'tone' => 'red', 'url' => 'index.php?r=alms/supportdesk/show&status=' . urlencode('Closed')],
 ];
@@ -14,6 +14,7 @@ $statusMetrics = [
     ['label' => 'Active', 'value' => (int) $analytics['activeTickets'], 'tone' => 'active'],
     ['label' => 'Resolved', 'value' => (int) $analytics['resolvedTickets'], 'tone' => 'resolved'],
     ['label' => 'Closed', 'value' => (int) $analytics['closedTickets'], 'tone' => 'closed'],
+    ['label' => 'Overdue', 'value' => (int) $analytics['overdueTickets'], 'tone' => 'overdue'],
 ];
 
 foreach ($statusMetrics as &$metric) {
@@ -47,6 +48,17 @@ foreach ($priorityChartData['priorityData'] as $priorityRow) {
             <?php endforeach; ?>
         </div>
     </section>
+
+    <?php if ((int) $analytics['overdueTickets'] > 0): ?>
+        <section class="supportdesk-sla-banner" aria-label="Overdue tickets alert">
+            <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+            <span>
+                <strong><?= (int) $analytics['overdueTickets']; ?></strong>
+                active ticket<?= (int) $analytics['overdueTickets'] === 1 ? '' : 's'; ?> past the SLA due date.
+            </span>
+            <a href="index.php?r=alms/supportdesk/show&status=overdue">Review overdue tickets <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+        </section>
+    <?php endif; ?>
 
     <section class="row supportdesk-analytics" aria-label="Ticket analytics">
         <div class="col-xl-6 mb-4">
@@ -147,7 +159,7 @@ foreach ($priorityChartData['priorityData'] as $priorityRow) {
                 <?php endif; ?>
                 <select class="form-select" name="status" id="status" aria-label="Filter by status">
                     <option value="">Select Status</option>
-                    <?php foreach (['Open', 'In Progress', 'Resolved', 'Closed'] as $status): ?>
+                    <?php foreach (SupportdeskHelper::statuses() as $status): ?>
                         <option value="<?= $status; ?>" <?= $statusFilter === $status ? 'selected' : ''; ?>><?= $status; ?></option>
                     <?php endforeach; ?>
                 </select>
@@ -194,6 +206,7 @@ foreach ($priorityChartData['priorityData'] as $priorityRow) {
                         $samePerson = strtolower($openedBy) === strtolower($requestedBy);
                         $priorityClass = strtolower($ticket['priority']);
                         $statusClass = strtolower(str_replace(' ', '-', $ticket['status']));
+                        $sla = SupportdeskHelper::slaStatus($ticket['due_date'] ?? null, $ticket['status']);
                         ?>
                         <tr>
                             <td class="sd-rt-cell sd-rt-cell--ticket">
@@ -219,7 +232,17 @@ foreach ($priorityChartData['priorityData'] as $priorityRow) {
                             </td>
                             <td class="sd-rt-cell sd-rt-cell--activity">
                                 <span class="sd-rt-activity"><i class="fa fa-calendar-o" aria-hidden="true"></i> <?php echo $createdAt; ?></span>
-                                <span class="sd-rt-activity"><i class="fa fa-clock-o" aria-hidden="true"></i> <?php echo htmlspecialchars($timeago); ?></span>
+                                <?php if (!empty($timeago) && $timeago !== '0'): ?>
+                                    <span class="sd-rt-activity">
+                                        <i class="fa fa-clock-o" aria-hidden="true"></i>
+                                        <?php echo htmlspecialchars($timeago); ?>
+                                    </span>
+                                <?php endif; ?>
+                                <?php if ($sla['overdue']): ?>
+                                    <span class="sd-rt-overdue" title="<?= htmlspecialchars($sla['label'], ENT_QUOTES, 'UTF-8'); ?>">
+                                        <i class="fa fa-exclamation-circle" aria-hidden="true"></i> Overdue
+                                    </span>
+                                <?php endif; ?>
                             </td>
                             <td class="sd-rt-cell sd-rt-cell--actions">
                                 <a href="<?php echo $ticketUrl; ?>" class="sd-rt-view" aria-label="View ticket <?php echo htmlspecialchars($ticket['ticket_id'], ENT_QUOTES, 'UTF-8'); ?>"><i class="fa fa-eye" aria-hidden="true"></i></a>

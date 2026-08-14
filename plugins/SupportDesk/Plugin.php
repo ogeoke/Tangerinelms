@@ -13,6 +13,8 @@ namespace Plugin\SupportDesk;
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
+require_once dirname(__FILE__) . '/lib/TicketAuditLogger.php';
+
 class Plugin extends \FormaPlugin
 {
     public static function install(){
@@ -20,6 +22,7 @@ class Plugin extends \FormaPlugin
 
         parent::addSetting('supportdesk_supportmail', 'string', 255, 'info@tangerine365.com');
         parent::addSetting('supportdesk_supportaltmail', 'string', 255, 'info@zercomsystems.com');
+        parent::addSetting('supportdesk_supportcc', 'string', 255, '');
 
         $permission_admin = [$acl_manager->getGroupST(ADMIN_GROUP_ADMIN)];
         $permission_godadmin = [$acl_manager->getGroupST(ADMIN_GROUP_GODADMIN)];
@@ -35,7 +38,21 @@ class Plugin extends \FormaPlugin
     }
 
     public static function uninstall(){
+        $tables = [
+            'core_ticket_audit_logs',
+            'core_ticket_attachments',
+            'core_ticket_responses',
+            'core_ticket_categories',
+            'core_tickets',
+            'core_tickets_support_emails',
+        ];
 
+        foreach ($tables as $table) {
+            $stmt = isMssql()
+                ? "IF OBJECT_ID('$table', 'U') IS NOT NULL DROP TABLE [$table];"
+                : "DROP TABLE IF EXISTS `$table`;";
+            sql_query($stmt);
+        }
     }
 
     public static function activate(){
@@ -43,6 +60,11 @@ class Plugin extends \FormaPlugin
         self::addColumnIfNotExists();
         self::addRequestedByColumnIfNotExists();
         self::addAuditLogTable();
+        self::addResolutionSummaryColumnIfNotExists();
+        self::addIsInternalColumnIfNotExists();
+        self::ensureStatusValues();
+        self::ensureDueDateTime();
+        self::ensureIndexes();
     }
 
     public static function deactivate(){
@@ -94,24 +116,28 @@ class Plugin extends \FormaPlugin
     private static function migrateSupportEmails() {
         $supportEmails = ['info@zercomsystems.com','info@tangerine365.com'];
 
-        $query = "SELECT email FROM core_tickets_support_emails";
-        $res = sql_query($query);
+        $res = sql_query("SELECT email FROM core_tickets_support_emails");
 
         $existingEmails = [];
         if ($res && sql_num_rows($res) > 0) {
             while ($row = sql_fetch_assoc($res)) {
-                $existingEmails[] = $row['category_name'];
+                $existingEmails[] = strtolower(trim((string) ($row['email'] ?? '')));
             }
         }
 
-        $emailsToInsert = array_diff_key($supportEmails, $existingEmails);
+        $emailsToInsert = [];
+        foreach ($supportEmails as $email) {
+            if (!in_array(strtolower(trim($email)), $existingEmails, true)) {
+                $emailsToInsert[] = $email;
+            }
+        }
 
         if (!empty($emailsToInsert)) {
             $insertQuery = "INSERT INTO core_tickets_support_emails (email) VALUES ";
             $values = [];
 
             foreach ($emailsToInsert as $email) {
-                $values[] = "('" . sanitizeData($email) . "')";
+                $values[] = "('" . sql_escape_string($email) . "')";
             }
 
             $insertQuery .= implode(', ', $values);
@@ -123,10 +149,10 @@ class Plugin extends \FormaPlugin
        $query = null;
        if(!sql_column_exists('core_tickets', 'last_updated_by')) {
             if(isMssql()){
-                $query = "ALTER TABLE core_tickets ADD last_updated_by NVARCHAR(255) NULL";
+                $query = "ALTER TABLE core_tickets ADD last_updated_by INT NULL";
             }
             else{
-                $query = "ALTER TABLE core_tickets ADD COLUMN last_updated_by VARCHAR(255) NULL";
+                $query = "ALTER TABLE core_tickets ADD COLUMN last_updated_by INT NULL";
             }
         }
         if ($query !== null) {
@@ -146,44 +172,123 @@ class Plugin extends \FormaPlugin
         sql_query($query);
     }
 
-    private static function addAuditLogTable() {
-        if (sql_column_exists('core_ticket_audit_logs', 'id')) {
+    private static function addResolutionSummaryColumnIfNotExists() {
+        if (sql_column_exists('core_tickets', 'resolution_summary')) {
             return;
         }
 
         $query = isMssql()
-            ? "IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'core_ticket_audit_logs')
-               BEGIN
-                   CREATE TABLE core_ticket_audit_logs (
-                       id INT IDENTITY(1,1) PRIMARY KEY,
-                       ticket_id VARCHAR(50) NOT NULL,
-                       user_id INT NOT NULL,
-                       user_role NVARCHAR(20) NULL,
-                       action NVARCHAR(60) NOT NULL,
-                       old_value NVARCHAR(MAX) NULL,
-                       new_value NVARCHAR(MAX) NULL,
-                       description NVARCHAR(MAX) NULL,
-                       ip_address VARCHAR(45) NULL,
-                       created_at DATETIME DEFAULT GETDATE()
-                   );
-
-                   CREATE INDEX idx_audit_ticket ON core_ticket_audit_logs (ticket_id);
-               END"
-            : "CREATE TABLE IF NOT EXISTS core_ticket_audit_logs (
-                   id INT AUTO_INCREMENT PRIMARY KEY,
-                   ticket_id VARCHAR(50) NOT NULL,
-                   user_id INT NOT NULL,
-                   user_role VARCHAR(20) NULL,
-                   action VARCHAR(60) NOT NULL,
-                   old_value TEXT NULL,
-                   new_value TEXT NULL,
-                   description TEXT NULL,
-                   ip_address VARCHAR(45) NULL,
-                   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                   KEY idx_audit_ticket (ticket_id)
-               )";
+            ? 'ALTER TABLE core_tickets ADD resolution_summary NVARCHAR(MAX) NULL'
+            : 'ALTER TABLE core_tickets ADD COLUMN resolution_summary TEXT NULL';
 
         sql_query($query);
+    }
+
+    private static function addIsInternalColumnIfNotExists() {
+        if (sql_column_exists('core_ticket_responses', 'is_internal')) {
+            return;
+        }
+
+        $query = isMssql()
+            ? 'ALTER TABLE core_ticket_responses ADD is_internal BIT DEFAULT 0'
+            : 'ALTER TABLE core_ticket_responses ADD COLUMN is_internal TINYINT(1) DEFAULT 0';
+
+        sql_query($query);
+    }
+
+    /**
+     * due_date must be a full DATETIME (not a DATE) so SLA countdowns keep
+     * hour/minute precision. Older schemas defined it as DATE.
+     */
+    private static function ensureDueDateTime() {
+        $res = sql_query("SELECT DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS
+                          WHERE TABLE_NAME = 'core_tickets' AND COLUMN_NAME = 'due_date'");
+        $row = $res ? sql_fetch_assoc($res) : null;
+        $dataType = strtolower((string) ($row['DATA_TYPE'] ?? ''));
+
+        if ($dataType === 'date') {
+            $query = isMssql()
+                ? 'ALTER TABLE core_tickets ALTER COLUMN due_date DATETIME NULL'
+                : 'ALTER TABLE core_tickets MODIFY due_date DATETIME NULL';
+            sql_query($query);
+        }
+    }
+
+    /**
+     * Add the 'Waiting for Customer' status value to the status column on
+     * databases created before that status existed. MySQL uses an ENUM column
+     * and MSSQL uses a CHECK constraint, so the fix is driver-specific.
+     * Idempotent: no-op once the value is present.
+     */
+    private static function ensureStatusValues() {
+        if (isMssql()) {
+            $res = sql_query("SELECT c.name AS constraint_name
+                              FROM sys.check_constraints c
+                              WHERE c.parent_object_id = OBJECT_ID('core_tickets')
+                                AND c.definition LIKE '%status%'
+                                AND c.definition NOT LIKE '%Waiting%'");
+            if ($res && sql_num_rows($res) > 0) {
+                $row = sql_fetch_assoc($res);
+                $constraintName = preg_replace('/[^A-Za-z0-9_]/', '', $row['constraint_name'] ?? '');
+                if ($constraintName !== '') {
+                    sql_query("ALTER TABLE core_tickets DROP CONSTRAINT [$constraintName]");
+                    sql_query("ALTER TABLE core_tickets ADD CONSTRAINT CK_core_tickets_status CHECK (status IN ('Open', 'In Progress', 'Waiting for Customer', 'Resolved', 'Closed'))");
+                }
+            }
+            return;
+        }
+
+        $res = sql_query("SELECT COLUMN_TYPE FROM INFORMATION_SCHEMA.COLUMNS
+                          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'core_tickets' AND COLUMN_NAME = 'status'");
+        $row = $res ? sql_fetch_assoc($res) : null;
+        $columnType = $row['COLUMN_TYPE'] ?? '';
+
+        if ($columnType !== '' && strpos($columnType, 'Waiting for Customer') === false) {
+            sql_query("ALTER TABLE core_tickets MODIFY status ENUM('Open', 'In Progress', 'Waiting for Customer', 'Resolved', 'Closed') DEFAULT 'Open'");
+        }
+    }
+
+    private static function addAuditLogTable() {
+        // Single source of truth for the audit log DDL.
+        \TicketAuditLogger::ensureTable();
+    }
+
+    /**
+     * Create the performance indexes used by the most common ticket queries.
+     * Idempotent: an index is only created when it does not already exist.
+     */
+    private static function ensureIndexes() {
+        $indexes = [
+            ['core_tickets', 'idx_sd_tickets_status', 'status'],
+            ['core_tickets', 'idx_sd_tickets_user', 'user_id'],
+            ['core_tickets', 'idx_sd_tickets_requested_by', 'requested_by'],
+            ['core_tickets', 'idx_sd_tickets_created_at', 'created_at'],
+            ['core_ticket_responses', 'idx_sd_responses_ticket', 'ticket_id'],
+            ['core_ticket_attachments', 'idx_sd_attachments_ticket', 'ticket_id'],
+            ['core_ticket_categories', 'idx_sd_categories_name', 'category_name'],
+        ];
+
+        foreach ($indexes as [$table, $indexName, $column]) {
+            if (self::indexExists($table, $indexName)) {
+                continue;
+            }
+
+            $query = isMssql()
+                ? "CREATE INDEX $indexName ON $table ($column)"
+                : "CREATE INDEX $indexName ON `$table` (`$column`)";
+
+            sql_query($query);
+        }
+    }
+
+    private static function indexExists($table, $indexName) {
+        if (isMssql()) {
+            $res = sql_query("SELECT 1 FROM sys.indexes WHERE name = '" . $indexName . "' AND object_id = OBJECT_ID('" . $table . "')");
+        } else {
+            $res = sql_query("SHOW INDEX FROM `" . $table . "` WHERE Key_name = '" . $indexName . "'");
+        }
+
+        return $res && sql_num_rows($res) > 0;
     }
 
 }

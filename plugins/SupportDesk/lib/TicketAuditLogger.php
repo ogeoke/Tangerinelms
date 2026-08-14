@@ -126,6 +126,8 @@ class TicketAuditLogger
                               ip_address VARCHAR(45) NULL,
                               created_at DATETIME DEFAULT GETDATE()
                           );
+
+                          CREATE INDEX idx_audit_ticket ON core_ticket_audit_logs (ticket_id);
                       END";
         } else {
             $query = "CREATE TABLE IF NOT EXISTS core_ticket_audit_logs (

@@ -13,23 +13,6 @@ $(function () {
 
     $(".select2").select2();
 
-    let readMore = document.querySelectorAll('.readmores')
-    readMore.forEach((element, index) => {
-        if (element.clientHeight <= 200) {
-            element.children[0].classList.add('end')
-        } else {
-            element.children[0].classList.add('readMore')
-        }
-    })
-
-    $(`.readMore`).showMore({
-        minheight: 160,
-        buttontxtmore: 'Read More',
-        buttontxtless: 'Read Less',
-        buttoncss: 'showmore-button forma-button forma-button-v1 mt-3',
-        animationSpeed: 0.5
-    });
-
     $('#categoryModal').on('show.bs.modal', function (event) {
         var button = $(event.relatedTarget);
         var category_id = button.data('catid');
@@ -289,23 +272,52 @@ document.addEventListener('DOMContentLoaded', () => {
 
         tabs.forEach((tab) => {
             tab.addEventListener('click', () => {
-                const targetId = tab.getAttribute('data-tab-target');
-                const panel = document.getElementById(targetId);
-                if (!panel) {
+                activateTab(tab);
+            });
+
+            tab.addEventListener('keydown', (event) => {
+                const keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
+                if (keys.indexOf(event.key) === -1) {
                     return;
                 }
 
-                tabs.forEach((t) => {
-                    t.classList.remove('is-active');
-                    t.setAttribute('aria-selected', 'false');
-                });
-                panels.forEach((p) => p.classList.remove('is-active'));
+                event.preventDefault();
+                const currentIndex = Array.prototype.indexOf.call(tabs, tab);
+                let nextIndex = currentIndex;
 
-                tab.classList.add('is-active');
-                tab.setAttribute('aria-selected', 'true');
-                panel.classList.add('is-active');
+                if (event.key === 'ArrowRight') {
+                    nextIndex = (currentIndex + 1) % tabs.length;
+                } else if (event.key === 'ArrowLeft') {
+                    nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+                } else if (event.key === 'Home') {
+                    nextIndex = 0;
+                } else if (event.key === 'End') {
+                    nextIndex = tabs.length - 1;
+                }
+
+                const nextTab = tabs[nextIndex];
+                activateTab(nextTab);
+                nextTab.focus();
             });
         });
+
+        const activateTab = (tab) => {
+            const targetId = tab.getAttribute('data-tab-target');
+            const panel = document.getElementById(targetId);
+            if (!panel) {
+                return;
+            }
+
+            tabs.forEach((t) => {
+                t.classList.remove('is-active');
+                t.setAttribute('aria-selected', 'false');
+            });
+            panels.forEach((p) => p.classList.remove('is-active'));
+
+            tab.classList.add('is-active');
+            tab.setAttribute('aria-selected', 'true');
+            panel.classList.add('is-active');
+        };
     }
 
     /* ---------- Ticket view: scrollable description fade ---------- */
@@ -328,4 +340,26 @@ document.addEventListener('DOMContentLoaded', () => {
         el.addEventListener('scroll', update, { passive: true });
         window.addEventListener('resize', update);
     });
+
+    /* ---------- Ticket view: reply modal resolution summary ---------- */
+    const replyStatus = document.querySelector('#replyTicketModal select[name="status"]');
+    const resolutionField = document.getElementById('resolutionSummaryField');
+    if (replyStatus && resolutionField) {
+        const resolutionInput = resolutionField.querySelector('textarea[name="resolution_summary"]');
+
+        const toggleResolution = () => {
+            const show = replyStatus.value === 'Resolved';
+            resolutionField.style.display = show ? '' : 'none';
+            if (resolutionInput) {
+                if (show) {
+                    resolutionInput.setAttribute('required', 'required');
+                } else {
+                    resolutionInput.removeAttribute('required');
+                }
+            }
+        };
+
+        replyStatus.addEventListener('change', toggleResolution);
+        toggleResolution();
+    }
 });

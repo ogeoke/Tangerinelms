@@ -56,6 +56,7 @@ class Plugin extends \FormaPlugin
     }
 
     public static function activate(){
+        parent::addSetting('supportdesk_supportcc', 'string', 255, '');
         self::migrateSupportEmails();
         self::addColumnIfNotExists();
         self::addRequestedByColumnIfNotExists();

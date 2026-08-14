@@ -244,6 +244,32 @@ class SupportdeskAlms extends Model
         return TicketAuditLogger::log($ticketId, $action, $description, $oldValue, $newValue, $userId);
     }
 
+    /**
+     * Log the first time the current user views a ticket after it was created.
+     * A 'viewed' entry is recorded once per user per ticket, so the Activity
+     * Log timeline is not flooded on every page load.
+     */
+    public function logFirstView($ticketId)
+    {
+        if (empty($ticketId)) {
+            return;
+        }
+
+        $ticketId = sanitizeData($ticketId);
+        $userId = (int) $this->curUserIdst;
+
+        $res = sql_query("SELECT 1 FROM core_ticket_audit_logs
+                          WHERE ticket_id = '" . $ticketId . "'
+                            AND action = '" . TicketAuditLogger::VIEWED . "'
+                            AND user_id = $userId");
+
+        if ($res && sql_num_rows($res) > 0) {
+            return;
+        }
+
+        TicketAuditLogger::log($ticketId, TicketAuditLogger::VIEWED, 'Ticket viewed for the first time', null, null, $userId);
+    }
+
     public function getCategories()
     {
         $query = "SELECT * FROM core_ticket_categories";

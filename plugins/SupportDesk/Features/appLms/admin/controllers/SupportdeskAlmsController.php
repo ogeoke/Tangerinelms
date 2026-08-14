@@ -388,6 +388,7 @@ class SupportdeskAlmsController extends AlmsController
             Util::jump_to('index.php?r=alms/supportdesk/show&res=err');
             return;
         }
+        $this->model->logFirstView($ticketId);
         $categories = $this->model->getCategories();
 
         $params = [

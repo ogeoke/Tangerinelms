@@ -35,7 +35,18 @@ class SupportdeskAlms extends Model
 
         $ticket = [];
 
-        $query = "SELECT t.*, c.category_name, " . sql_concatedata(["u.firstname", "' '", "u.lastname"]) . " AS ticket_owner FROM core_tickets AS t JOIN core_ticket_categories c ON t.category_id = c.id JOIN core_user AS u ON t.user_id = u.idst WHERE t.ticket_id = '$ticketId' ";
+        $query = "SELECT t.*, c.category_name, "
+            . sql_concatedata(["u.firstname", "' '", "u.lastname"]) . " AS ticket_owner, "
+            . sql_concatedata(["requested_user.firstname", "' '", "requested_user.lastname"]) . " AS requested_by_name "
+            . "FROM core_tickets AS t "
+            . "JOIN core_ticket_categories c ON t.category_id = c.id "
+            . "JOIN core_user AS u ON t.user_id = u.idst "
+            . "LEFT JOIN core_user AS requested_user ON t.requested_by = requested_user.idst "
+            . "WHERE t.ticket_id = '$ticketId' ";
+
+        if (!isAdmin() && !isSpecialUser()) {
+            $query .= " AND (t.user_id = {$this->curUserIdst} OR t.requested_by = {$this->curUserIdst})";
+        }
 
         $res = sql_query($query);
 
@@ -66,7 +77,13 @@ class SupportdeskAlms extends Model
     {
         $output = [];
 
-        $query = "SELECT t.*, c.category_name, " . sql_concatedata(["u.firstname", "' '", "u.lastname"]) . " AS ticket_owner FROM core_tickets AS t JOIN core_ticket_categories c ON t.category_id = c.id JOIN core_user AS u ON t.user_id = u.idst WHERE 1=1 ";
+        $query = "SELECT t.*, c.category_name, "
+            . sql_concatedata(["u.firstname", "' '", "u.lastname"]) . " AS ticket_owner, "
+            . sql_concatedata(["requested_user.firstname", "' '", "requested_user.lastname"]) . " AS requested_by_name "
+            . "FROM core_tickets AS t "
+            . "JOIN core_ticket_categories c ON t.category_id = c.id "
+            . "JOIN core_user AS u ON t.user_id = u.idst "
+            . "LEFT JOIN core_user AS requested_user ON t.requested_by = requested_user.idst WHERE 1=1 ";
 
         $filterQuery = "";
         if (!empty($status)) {
@@ -82,8 +99,8 @@ class SupportdeskAlms extends Model
         }
 
         //check if the current user is a special user
-        $userFilterQuery = " AND t.user_id = " . $this->curUserIdst;
-        if (isSpecialUser()) {
+        $userFilterQuery = " AND (t.user_id = " . $this->curUserIdst . " OR t.requested_by = " . $this->curUserIdst . ')';
+        if (isAdmin() || isSpecialUser()) {
             $userFilterQuery = '';
         }
 
@@ -257,8 +274,8 @@ class SupportdeskAlms extends Model
         $analytics = [];
 
         //check if the current user is a special user
-        $userFilterQuery = " AND user_id = " . $this->curUserIdst;
-        if (isSpecialUser()) {
+        $userFilterQuery = " AND (user_id = " . $this->curUserIdst . " OR requested_by = " . $this->curUserIdst . ')';
+        if (isAdmin() || isSpecialUser()) {
             $userFilterQuery = '';
         }
 
@@ -286,7 +303,7 @@ class SupportdeskAlms extends Model
         return $analytics;
     }
 
-    public function saveTicket($categoryId, $subject, $description, $priority = 'Low', $attachments = [])
+    public function saveTicket($categoryId, $subject, $description, $priority = 'Low', $attachments = [], $requestedBy = null)
     {
         $categoryId = sanitizeData($categoryId);
         $subject = sanitizeData($subject);
@@ -294,10 +311,15 @@ class SupportdeskAlms extends Model
         $priority = !empty($priority) ? sanitizeData($priority) : 'Low';
         $ticketId = $this->generateTicketId();
         $userId = $this->curUserIdst;
+        $requestedBy = (isAdmin() || isSpecialUser()) && !empty($requestedBy) ? (int) $requestedBy : $userId;
+
+        if (!$this->userExists($requestedBy)) {
+            return 'invalid_requester';
+        }
         $current_date = DATE('Y-m-d H:i:s');
 
-        $query = "INSERT INTO core_tickets (ticket_id, user_id, category_id, subject, description, priority, status, created_at, updated_at)
-                VALUES ('$ticketId', '$userId', '$categoryId', '$subject', '$description', '$priority', 'Open','$current_date','$current_date')";
+        $query = "INSERT INTO core_tickets (ticket_id, user_id, requested_by, category_id, subject, description, priority, status, created_at, updated_at)
+                VALUES ('$ticketId', '$userId', '$requestedBy', '$categoryId', '$subject', '$description', '$priority', 'Open','$current_date','$current_date')";
 
         $res = sql_query($query);
 
@@ -307,10 +329,38 @@ class SupportdeskAlms extends Model
             }
 
             $this->notifyAdminOnTicketCreation($ticketId);
+            $this->notifyRequestedByOnTicketCreation($ticketId);
             return true;
         }
 
         return false;
+    }
+
+    public function getRequestableUsers()
+    {
+        $users = [];
+        $query = "SELECT idst, userid, firstname, lastname FROM core_user WHERE userid NOT IN ('/Anonymous') AND userid != '' ORDER BY firstname, lastname, idst";
+        $res = sql_query($query);
+
+        if ($res && sql_num_rows($res) > 0) {
+            while ($user = sql_fetch_assoc($res)) {
+                $user['userid'] = $this->acl_man->relativeId($user['userid']);
+                $users[] = $user;
+            }
+        }
+
+        return $users;
+    }
+
+    private function userExists($userId)
+    {
+        $userId = (int) $userId;
+        if ($userId <= 0) {
+            return false;
+        }
+
+        $res = sql_query("SELECT idst FROM core_user WHERE idst = $userId");
+        return $res && sql_num_rows($res) > 0;
     }
 
     public function saveTicketReply($ticketId, $response, $status, $attachments = [])
@@ -510,29 +560,40 @@ class SupportdeskAlms extends Model
     {
         $currentUserId = $this->curUserIdst;
 
-        $query = "SELECT user_id FROM core_tickets WHERE ticket_id = '$ticketId'";
+        $query = "SELECT user_id, requested_by FROM core_tickets WHERE ticket_id = '$ticketId'";
         $res = sql_query($query);
-        $ticketCreatorId = ($res && sql_num_rows($res) > 0) ? sql_fetch_assoc($res)['user_id'] : null;
+        $ticket = ($res && sql_num_rows($res) > 0) ? sql_fetch_assoc($res) : null;
+        $ticketCreatorId = $ticket['user_id'] ?? null;
+        $requestedById = $ticket['requested_by'] ?? null;
 
         if (!$ticketCreatorId) {
-            return null;
+            return [];
         }
 
-        if ($currentUserId == $ticketCreatorId) {
-            $participants = [];
-            $query = "SELECT DISTINCT user_id, created_at FROM core_ticket_responses WHERE ticket_id = '$ticketId' AND user_id != '$currentUserId' ORDER BY created_at DESC";
-            $res = sql_query($query);
+        return array_values(array_unique(array_filter([$ticketCreatorId, $requestedById], function ($userId) use ($currentUserId) {
+            return !empty($userId) && (int) $userId !== (int) $currentUserId;
+        })));
+    }
 
-            if ($res && sql_num_rows($res) > 0) {
-                while ($row = sql_fetch_assoc($res)) {
-                    $participants[] = $row['user_id'];
-                }
-            }
-
-            return count($participants) > 0 ? $participants[0] : null;
+    private function notifyRequestedByOnTicketCreation($ticketId)
+    {
+        $ticket = $this->getTicket($ticketId, false);
+        if (empty($ticket['requested_by']) || (int) $ticket['requested_by'] === (int) $ticket['user_id']) {
+            return;
         }
 
-        return $ticketCreatorId;
+        $res = sql_query("SELECT email FROM core_user WHERE idst = " . (int) $ticket['requested_by']);
+        $recipientEmail = ($res && sql_num_rows($res) > 0) ? sql_fetch_assoc($res)['email'] : null;
+        if (empty($recipientEmail)) {
+            return;
+        }
+
+        $subject = "A Support Ticket Was Raised for You: {$ticket['subject']} ({$ticketId})";
+        $message = "<p>A support ticket has been raised on your behalf.</p>"
+            . "<p><strong>Ticket ID:</strong> {$ticketId}</p>"
+            . "<p><strong>Subject:</strong> {$ticket['subject']}</p>"
+            . "<p>Please log in to view the ticket and any future updates.</p>";
+        $this->mailer->SendMail([$recipientEmail], $subject, $message, null);
     }
 
     public function notifyAdminOnTicketCreation($ticketId)
@@ -580,12 +641,22 @@ class SupportdeskAlms extends Model
         $ticketDetails = $this->getTicket($ticketId);
         $subject = "Update on Your Ticket: {$ticketDetails['subject']} {$ticketId}";
 
-        $recipientId = $this->getNotificationRecipient($ticketId);
-        $query = "SELECT email FROM core_user WHERE idst = '$recipientId'";
+        $recipientIds = $this->getNotificationRecipient($ticketId);
+        if (empty($recipientIds)) {
+            return false;
+        }
+        $query = 'SELECT email FROM core_user WHERE idst IN (' . implode(',', array_map('intval', $recipientIds)) . ')';
         $res = sql_query($query);
-        $recipientEmail = ($res && sql_num_rows($res) > 0) ? sql_fetch_assoc($res)['email'] : null;
+        $recipientEmails = [];
+        if ($res && sql_num_rows($res) > 0) {
+            while ($recipient = sql_fetch_assoc($res)) {
+                if (!empty($recipient['email'])) {
+                    $recipientEmails[] = $recipient['email'];
+                }
+            }
+        }
 
-        if (!$recipientEmail) {
+        if (empty($recipientEmails)) {
             return false;
         }
 
@@ -647,7 +718,7 @@ class SupportdeskAlms extends Model
         $ccTo = !empty($supportEmails) ? $supportEmails : $supportCCEmail;
         $params['recipientscc'] = $supportCCEmail . !empty($ccTo) ? implode(' ',$ccTo) : '';
 
-        $this->mailer->SendMail([$recipientEmail], $subject, $message, $sender,[],$params);
+        $this->mailer->SendMail($recipientEmails, $subject, $message, $sender,[],$params);
     }
 
     public function getSupportEmails(){

@@ -56,6 +56,7 @@
                 <th>S/No</th>
                 <th>Ticket ID</th>
                 <th>Opened By</th>
+                <th>Requested By</th>
                 <th>Subject</th>
                 <th>Category</th>
                 <th>Priority</th>
@@ -84,6 +85,7 @@
                         <td>' . ($currentPage - 1) * $limit + $index + 1 . '</td>
                         <td><a href="index.php?r=alms/supportdesk/ticket&id=' . $ticket['ticket_id'] . '" class="fs-14 d-block fw-bold">#' . $ticket['ticket_id'] . '</a></td>
                         <td>' . ucwords($ticket['ticket_owner']) . '</td>
+                        <td>' . (!empty($ticket['requested_by_name']) ? ucwords($ticket['requested_by_name']) : ucwords($ticket['ticket_owner'])) . '</td>
                         <td class="fs-14 fw-bold primary-color">' . $ticket['subject'] . '</td>
                         <td class="px-2 text-muted" title="Category"><i class="fa fa-th-large me-1 fs-14"></i>' . $ticket['category_name'] . '</td>
                         <td>

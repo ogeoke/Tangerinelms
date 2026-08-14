@@ -41,6 +41,20 @@
                     ?>
                 </select>
             </div>
+            <?php if (!empty($canRequestForOthers)): ?>
+                <div class="form-group d-flex flex-column">
+                    <label for="requested_by">Requested By</label>
+                    <select class="form-select" name="requested_by" id="requested_by">
+                        <option value="">Myself</option>
+                        <?php foreach ($requestedByUsers as $user): ?>
+                            <option value="<?php echo (int) $user['idst']; ?>">
+                                <?php echo htmlspecialchars(trim($user['firstname'] . ' ' . $user['lastname']) . ' (' . $user['userid'] . ')', ENT_QUOTES, 'UTF-8'); ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                    <small class="text-muted">Choose the person the ticket is being raised for.</small>
+                </div>
+            <?php endif; ?>
             <div class="form-group d-flex flex-column" id="file-upload-container">
                 <label for="attachment">Attachments <small class="text-danger">(only jpeg, jpg, png and pdf files are allowed)</small></label>
                 <div class="d-flex align-items-center mb-2">

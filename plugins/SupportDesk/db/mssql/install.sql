@@ -5,6 +5,7 @@ BEGIN
         id INT IDENTITY(1,1) PRIMARY KEY,
         ticket_id VARCHAR(50) NOT NULL UNIQUE,
         user_id INT NOT NULL,
+        requested_by INT NULL,
         category_id INT NOT NULL,
         subject VARCHAR(255) NOT NULL,
         description TEXT NOT NULL,

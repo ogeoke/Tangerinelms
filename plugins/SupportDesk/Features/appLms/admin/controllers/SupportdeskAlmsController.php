@@ -70,6 +70,9 @@ class SupportdeskAlmsController extends AlmsController
             case 'no_desc':
                 \UIFeedback::error('Ticket description is required');
                 break;
+            case 'invalid_requester':
+                \UIFeedback::error('The selected requested-by user is invalid.');
+                break;
             case 'invalid_file_type':
                 \UIFeedback::error('The file type of one of the files attached is not allowed. Only JPEG, JPG, PNG, and PDF files are accepted.');
                 break;
@@ -121,6 +124,8 @@ class SupportdeskAlmsController extends AlmsController
             'viewPath' => $this->viewPath(),
             'categories' => $categories,
             'analytics' => $analytics,
+            'requestedByUsers' => (isAdmin() || isSpecialUser()) ? $this->model->getRequestableUsers() : [],
+            'canRequestForOthers' => isAdmin() || isSpecialUser(),
             'model' => $this->model
         ];
 
@@ -181,6 +186,7 @@ class SupportdeskAlmsController extends AlmsController
         $subject = $this->requestObj['subject'] ?? '';
         $description = $this->requestObj['description'] ?? '';
         $priority = $this->requestObj['priority'] ?? 'Low';
+        $requestedBy = $this->requestObj['requested_by'] ?? null;
         $attachments = $_FILES['attachment'] ?? [];
         $allowedExtensions = ['jpeg', 'jpg', 'png', 'pdf'];
         $maxFileSize = 5 * 1024 * 1024; // 5MB max file size
@@ -229,9 +235,11 @@ class SupportdeskAlmsController extends AlmsController
             return;
         }
 
-        $res = $this->model->saveTicket($categoryId, $subject, $description, $priority, $attachments);
+        $res = $this->model->saveTicket($categoryId, $subject, $description, $priority, $attachments, $requestedBy);
 
-        if ($res) {
+        if ($res === 'invalid_requester') {
+            Util::jump_to('index.php?r=alms/supportdesk/createticket&res=invalid_requester');
+        } elseif ($res) {
             Util::jump_to('index.php?r=alms/supportdesk/show&res=ok');
         } else {
             Util::jump_to('index.php?r=alms/supportdesk/show&res=err');
@@ -297,6 +305,10 @@ class SupportdeskAlmsController extends AlmsController
         }
 
         $ticket = $this->model->getTicket($ticketId);
+        if (empty($ticket)) {
+            Util::jump_to('index.php?r=alms/supportdesk/show&res=err');
+            return;
+        }
         $categories = $this->model->getCategories();
 
         $params = [

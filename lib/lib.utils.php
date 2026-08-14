@@ -2209,7 +2209,7 @@ class Tangerine2FA
         $userTwofaMethod = "";
 
         $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
-        $useridst = $currentUser->getIdSt();
+        $useridst = $userid ? (int)$userid : $currentUser->getIdSt();
 
         $hasSecret = sql_column_exists('core_user', 'twofa_secret');
         $hasMethod = sql_column_exists('core_user', 'twofa_method');

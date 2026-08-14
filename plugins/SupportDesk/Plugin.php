@@ -41,6 +41,7 @@ class Plugin extends \FormaPlugin
     public static function activate(){
         self::migrateSupportEmails();
         self::addColumnIfNotExists();
+        self::addRequestedByColumnIfNotExists();
     }
 
     public static function deactivate(){
@@ -127,6 +128,20 @@ class Plugin extends \FormaPlugin
                 $query = "ALTER TABLE core_tickets ADD COLUMN last_updated_by VARCHAR(255) NULL";
             }
         }
+        if ($query !== null) {
+            sql_query($query);
+        }
+    }
+
+    private static function addRequestedByColumnIfNotExists() {
+        if (sql_column_exists('core_tickets', 'requested_by')) {
+            return;
+        }
+
+        $query = isMssql()
+            ? 'ALTER TABLE core_tickets ADD requested_by INT NULL'
+            : 'ALTER TABLE core_tickets ADD COLUMN requested_by INT NULL';
+
         sql_query($query);
     }
 

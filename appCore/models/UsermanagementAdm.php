@@ -3340,6 +3340,12 @@ class UsermanagementAdm extends Model implements Accessible
             ];
         }
 
+        $query_department = 'SELECT user_idst, department FROM core_user_profiledetail WHERE user_idst IN (' . implode(',', $users) . ')';
+        $res_department = sql_query($query_department);
+        while ($drow = $this->db->fetch_obj($res_department)) {
+            $output[$drow->user_idst]['department'] = !empty($drow->department) ? HelperTool::getItemDesc($drow->department, 'dept') : '';
+        }
+
         //user levels
         $levels_idst = \FormaLms\lib\Forma::getAclManager()->getAdminLevels();
         $levels_flip = array_flip($levels_idst);

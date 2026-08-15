@@ -422,7 +422,7 @@ class Layout
     }
 
     //check custom layout
-    $clientName = getClientName();
+    $clientName = strtolower(getClientName());
     $layoutFile = $layout;
     $layoutPath = _templates_ . '/' . getTemplate() . '/layout/';
     $custmoLayoutPath = _templates_ . '/' . getTemplate() . '/layout/custom/';
@@ -760,7 +760,16 @@ class Layout
     $secondaryColor = FormaLms\lib\Get::sett('color_secondary', '') ?: \EnvUtil::getEnv('COLOR_SECONDARY');
     $secondaryTextColor = FormaLms\lib\Get::sett('color_secondary_text', '') ?: \EnvUtil::getEnv('COLOR_SECONDARY_TEXT');
     $footerBgColor = FormaLms\lib\Get::sett('color_footer_bg', '') ?: \EnvUtil::getEnv('COLOR_FOOTER_BG');
-    $mainLogo = FormaLms\lib\Get::sett('main_logo', '');
+    
+    // Check if this is a 1Gov instance
+    $is1Gov = \FormaLms\lib\OneGov\OneGovAuthService::is1Gov();
+    
+    // Default to 1Gov logo if applicable, otherwise use custom logo setting
+    if ($is1Gov) {
+      $mainLogo = 'onegov_logo.png';
+    } else {
+      $mainLogo = FormaLms\lib\Get::sett('main_logo', '');
+    }
     $loginBgImage = FormaLms\lib\Get::sett('login_page_bg', '');
 
 
@@ -840,22 +849,27 @@ class Layout
       $path = substr($path, 3);
     }
 
+    // Default 1Gov logos and favicon if this is a 1Gov instance
+    $is1Gov = \FormaLms\lib\OneGov\OneGovAuthService::is1Gov();
+    
     $logo = [
-      'main' => $path . 'images/company_logo.png',
+      'main' => $path . ($is1Gov ? 'images/onegov_logo.png' : 'images/company_logo.png'),
       'secondary' => $path . 'images/company_logo-white.png',
-      'favicon' => $path . 'images/favicon.png',
+      'favicon' => $path . ($is1Gov ? 'images/onegov_favicon.png' : 'images/favicon.png'),
     ];
 
-    // Custom logo settings
-    $mainLogo = FormaLms\lib\Get::sett('main_logo', '');
-    $secondaryLogo = FormaLms\lib\Get::sett('secondary_logo', '');
-    $favicon = FormaLms\lib\Get::sett('favicon', '');
-    $logoPath = (fsMethod()) ? '/common/brands/' : _folder_files_ . '/common/brands/';
+    // Custom logo settings (unless 1Gov, where we use defaults)
+    if (!$is1Gov) {
+      $mainLogo = FormaLms\lib\Get::sett('main_logo', '');
+      $secondaryLogo = FormaLms\lib\Get::sett('secondary_logo', '');
+      $favicon = FormaLms\lib\Get::sett('favicon', '');
+      $logoPath = (fsMethod()) ? '/common/brands/' : _folder_files_ . '/common/brands/';
 
-    // Update logo paths if custom logos exist
-    self::updateLogoPath($logo, 'main', $mainLogo, $logoPath);
-    self::updateLogoPath($logo, 'secondary', $secondaryLogo, $logoPath);
-    self::updateLogoPath($logo, 'favicon', $favicon, $logoPath);
+      // Update logo paths if custom logos exist
+      self::updateLogoPath($logo, 'main', $mainLogo, $logoPath);
+      self::updateLogoPath($logo, 'secondary', $secondaryLogo, $logoPath);
+      self::updateLogoPath($logo, 'favicon', $favicon, $logoPath);
+    }
 
     if (isset($logo[$logotype])) {
       if(fsMethod()){
@@ -885,7 +899,7 @@ class Layout
 
   public static function getClientScript()
   {
-    $clientName = getClientName();
+    $clientName = strtolower(getClientName());
     if (!empty($clientName)) {
       $clientScriptPath = self::path() . 'custom/' . $clientName . '.js';
       if (file_exists($clientScriptPath)) {
@@ -898,7 +912,7 @@ class Layout
 
   public static function getClientStyle()
   {
-    $clientName = getClientName();
+    $clientName = strtolower(getClientName());
     if (!empty($clientName)) {
       $clientScriptPath = self::path() . 'custom/' . $clientName . '.css';
       if (file_exists($clientScriptPath)) {
@@ -1051,7 +1065,7 @@ class Layout
 
     return <<<HTML
       <li class="dropdown notifications-menu">
-        <a href="#" class="waves-effect waves-light dropdown-toggle position-relative" data-bs-toggle="dropdown" title="Notifications">
+        <a href="#" class="waves-effect waves-light bg-theme dropdown-toggle position-relative onegov-header-toggle main-header-toggle" data-bs-toggle="dropdown" title="Notifications">
           {$notifyBadge}
           <i class="icon-Notifications"><span class="path1"></span><span class="path2"></span></i>
         </a>
@@ -1107,6 +1121,14 @@ class Layout
             default:
                 return "home_{$layoutType}";
         }
+    }
+
+    public static function getTabClass()
+    {
+        $clientName = self::getClientName();
+        $instance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
+
+        return strtolower($clientName) === '1gov' || $instance === '1gov' ? 'nav nav-underline' : 'nav nav-pills';
     }
 
 }

@@ -5,12 +5,14 @@ BEGIN
         id INT IDENTITY(1,1) PRIMARY KEY,
         ticket_id VARCHAR(50) NOT NULL UNIQUE,
         user_id INT NOT NULL,
+        requested_by INT NULL,
         category_id INT NOT NULL,
         subject VARCHAR(255) NOT NULL,
         description TEXT NOT NULL,
         priority VARCHAR(10) NOT NULL CHECK (priority IN ('Low', 'Medium', 'High', 'Urgent')),
-        status VARCHAR(20) NOT NULL CHECK (status IN ('Open', 'In Progress', 'Resolved', 'Closed')),
+        status VARCHAR(20) NOT NULL CHECK (status IN ('Open', 'In Progress', 'Waiting for Customer', 'Resolved', 'Closed')),
         due_date DATE NULL,
+        resolution_summary NVARCHAR(MAX) NULL,
         last_reply DATETIME NULL,
         last_updated_by INT NULL,
         created_at DATETIME DEFAULT GETDATE(),
@@ -38,6 +40,7 @@ BEGIN
         ticket_id VARCHAR(50) NOT NULL,
         user_id INT NOT NULL,
         user_type VARCHAR(10) NOT NULL CHECK (user_type IN ('User', 'Agent')),
+        is_internal BIT DEFAULT 0,
         response TEXT NULL,
         created_at DATETIME DEFAULT GETDATE(),
         updated_at DATETIME DEFAULT GETDATE()
@@ -54,4 +57,23 @@ BEGIN
         file_name VARCHAR(255) NOT NULL,
         uploaded_at DATETIME DEFAULT GETDATE()
     )
+END
+
+-- Create core_ticket_audit_logs table
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'core_ticket_audit_logs')
+BEGIN
+    CREATE TABLE core_ticket_audit_logs (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        ticket_id VARCHAR(50) NOT NULL,
+        user_id INT NOT NULL,
+        user_role NVARCHAR(20) NULL,
+        action NVARCHAR(60) NOT NULL,
+        old_value NVARCHAR(MAX) NULL,
+        new_value NVARCHAR(MAX) NULL,
+        description NVARCHAR(MAX) NULL,
+        ip_address VARCHAR(45) NULL,
+        created_at DATETIME DEFAULT GETDATE()
+    )
+
+    CREATE INDEX idx_audit_ticket ON core_ticket_audit_logs (ticket_id);
 END

@@ -8,36 +8,20 @@
 <a id="addlang_bottom" href="ajax.adm_server.php?r=adm/lang/addmask" class="ico-wt-sprite subs_add" title="{{ Lang_translate('_ADD', 'standard') }}"><span>{{ Lang_translate('_ADD', 'standard') }}</span></a>
 <a href="index.php?r=adm/lang/import" class="ico-wt-sprite subs_import" title="{{ Lang_translate('_IMPORT', 'standard') }}"><span>{{ Lang_translate('_IMPORT', 'standard') }}</span></a>
 
-<!-- Modal confirm -->
-<div class="modal" id="confirmModal" style="display: none; z-index: 9999;">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-body" data-val="body">
-            </div>
-            <div class="modal-footer">
-                <button type="button" id="yes" class="btn btn-primary" data-val="yes">{{ Lang_translate('_YES', 'standard') }}</button>
-                <button type="button" class="btn btn-default" data-val="no">{{ Lang_translate('_NO', 'standard') }}</button>
-            </div>
-        </div>
-    </div>
-</div>
-
 <script>
     $(function () {
-        var confirmDialog = function (modalSelector, message, onConfirm) {
-            var fClose = function() {
-                modal.modal("hide");
-            };
-            var modal = $(modalSelector);
-            modal.modal("show");
-            modal.find("*[data-val=body]").empty().append(message);
-            modal.find("*[data-val=yes]").unbind().one('click', onConfirm).one('click', fClose);
-            modal.find("*[data-val=no]").unbind().one("click", fClose);
-        }
-
-        var delFunc = function(id) {
-            confirmDialog("#confirmModal", {{ Lang_translate('_AREYOUSURE', 'standard') }}, function() {
-                alert("SIIII!")
+        var delFunc = function(element) {
+            let $element = $(element);
+            let url = $element.attr('href');
+            confirmAction({
+                type: 'warning',
+                title: '{{ Lang_translate('_AREYOUSURE', 'standard') }}',
+                confirmText: '{{ Lang_translate('_YES', 'standard') }}',
+                cancelText: '{{ Lang_translate('_NO', 'standard') }}',
+                confirmColor: '#dc3545',
+                onConfirm: function() {
+                    window.location.href = url;
+                }
             });
         };
         
@@ -66,7 +50,7 @@
             item.lang_export = link;
             link = '<a id="'+item.id+'" href="'+item.lang_mod+'" class="ico-sprite subs_mod" title="{{ Lang_translate("_MOD", "admin_lang") }}"><span></span></a>'
             item.lang_mod = link;
-            link = '<a id="'+item.id+'" href="'+item.lang_del+'" class="ico-sprite subs_del" title="{{ Lang_translate("_DEL", "admin_lang") }}"><span></span></a>'
+            link = '<a id="'+item.id+'" onclick="event.preventDefault();delFunc(this);" href="'+item.lang_del+'" class="ico-sprite subs_del" title="{{ Lang_translate("_DEL", "admin_lang") }}"><span></span></a>'
             item.lang_del = link;
 
             rows.push(Object.assign({}, item));

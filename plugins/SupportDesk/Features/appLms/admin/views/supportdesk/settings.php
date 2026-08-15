@@ -1,71 +1,127 @@
-<div class="box">
-    <div class="box-header">
-        <h3 class="mt-3 mb-4 fw-bold primary-color">Manage Support Emails</h3>
-            <div class="float-end ms-auto">
-                <button type="button" class="forma-button ms-auto" data-bs-toggle="modal" data-bs-target="#supportEmailModal" data-id="" data-email="" data-title="Add New Support Email"><i class="fa fa-plus me-2 fs-14"></i>Create new</button>
-            </div>
-        </div>
-    <div class="dtable-responsive">
-        <table class="table table-hover display support-categories-table" id="support-categories-table" width="100%">
-            <thead>
+<?php
+$breadcrumbs = [
+        ['label' => 'Support Desk', 'url' => 'index.php?r=alms/supportdesk/show'],
+        ['label' => 'Settings']
+];
+echo getContentHeader('Support Desk', $breadcrumbs);
+?>
+<div class="supportdesk-dashboard supportdesk-settings">
+    <?php
+    $tabs = [
+        'show' => ['url' => 'index.php?r=alms/supportdesk/show', 'label' => 'Tickets', 'icon' => 'fa fa-ticket', 'adminOnly' => false],
+        'createticket' => ['url' => 'index.php?r=alms/supportdesk/createticket', 'label' => 'Create New Ticket', 'icon' => 'fa fa-plus-circle', 'adminOnly' => false],
+        'categories' => ['url' => 'index.php?r=alms/supportdesk/categories', 'label' => 'Categories', 'icon' => 'fa fa-th-large', 'adminOnly' => true],
+        'settings' => ['url' => 'index.php?r=alms/supportdesk/settings', 'label' => 'Settings', 'icon' => 'fa fa-cog', 'adminOnly' => true],
+    ];
+    ?>
+    <nav class="supportdesk-actions" aria-label="Support Desk actions">
+        <?php foreach ($tabs as $key => $tab): ?>
+            <?php if ($tab['adminOnly'] && !isSpecialUser()) { continue; } ?>
+            <a href="<?= $tab['url']; ?>" class="<?= $activeTab === $key ? 'is-active' : ''; ?>">
+                <i class="<?= $tab['icon']; ?>" aria-hidden="true"></i><?= htmlspecialchars($tab['label']); ?>
+            </a>
+        <?php endforeach; ?>
+    </nav>
+
+    <section class="supportdesk-ticket-list" aria-labelledby="support-emails-heading">
+        <header class="supportdesk-ticket-list__header supportdesk-settings__header">
+            <h2 id="support-emails-heading"><i class="fa fa-envelope-o" aria-hidden="true"></i> Manage Support Emails</h2>
+            <button type="button" class="sd-btn sd-btn--primary sd-btn--sm" data-bs-toggle="modal"
+                    data-bs-target="#supportEmailModal" data-id="" data-email=""
+                    data-title="Add New Support Email"><i class="bi bi-plus-lg"></i> Add New Support Email
+            </button>
+        </header>
+        <div class="supportdesk-table-wrap">
+            <table class="table support-table support-categories-table" id="support-categories-table" width="100%">
+                <thead>
                 <tr>
-                    <th>S/No</th>
                     <th>Email</th>
                     <th>Actions</th>
                 </tr>
-            </thead>
-            <tbody>
-            <?php
-                foreach ($supportEmails as $indx => $supportEmail) {
-                    $rowData= '<tr>
-                            <td>' . $indx + 1 . '</td>
-                            <td>' . $supportEmail['email'] . '</td>
-                            <td>
-                               <div class="d-flex">';
-                                    if($supportEmail['email'] !== 'info@zercomsystems.com'){
-                                        $rowData .= '<a href="#" class="action-btns1 edit-category" data-bs-toggle="modal" data-bs-target="#supportEmailModal" data-id="' . $supportEmail['id'] . '" data-email="' . $supportEmail['email'] . '" data-title="Edit Support Email">
-                                                        <i class="fa fa-edit primary-color" title="Edit" aria-label="Edit"></i>
-                                                    </a>'
-                                         . Form::openForm('delete_email_form', 'index.php?r=alms/supportdesk/delemail', false, false, "multipart/form-data", 'style="display: inline-block;"')
-                                                . '<input type="hidden" name="email_id" value="' . $supportEmail['id'] . '"/>
-                                                    <a href="javascript:void(0)" class="action-btns1 delete-category" onclick="deleteEmail(this);">
-                                                        <i class="fa fa-trash text-danger" title="Delete" aria-label="Delete"></i>
-                                                    </a>'
-                                        . Form::closeForm();
-                                    }
-                                $rowData .= '</div>
-                            </td>
-                            </tr>';
-
-                    echo $rowData;
+                </thead>
+                <tbody>
+                <?php
+                foreach ($supportEmails as $supportEmail) {
+                    $email = htmlspecialchars($supportEmail['email'], ENT_QUOTES, 'UTF-8');
+                    ?>
+                    <tr>
+                        <td class="sd-rt-cell sd-rt-cell--subject">
+                            <span class="sd-rt-subject"><?php echo $email; ?></span>
+                        </td>
+                        <td class="sd-rt-cell sd-rt-cell--actions">
+                            <div class="sd-rt-actions">
+                                <?php if ($supportEmail['email'] !== 'info@zercomsystems.com') { ?>
+                                    <a href="#" class="sd-rt-action sd-rt-action--edit edit-category" data-bs-toggle="modal"
+                                       data-bs-target="#supportEmailModal"
+                                       data-id="<?php echo (int)$supportEmail['id']; ?>" data-email="<?php echo $email; ?>"
+                                       data-title="Edit Support Email">
+                                        <i class="fa fa-edit" title="Edit" aria-label="Edit"></i>
+                                    </a>
+                                    <?php echo Form::openForm('delete_email_form', 'index.php?r=alms/supportdesk/delemail', false, false, "multipart/form-data"); ?>
+                                        <input type="hidden" name="email_id" value="<?php echo (int)$supportEmail['id']; ?>"/>
+                                        <a href="javascript:void(0)" class="sd-rt-action sd-rt-action--delete delete-category" onclick="deleteEmail(this);">
+                                            <i class="fa fa-trash" title="Delete" aria-label="Delete"></i>
+                                        </a>
+                                    <?php echo Form::closeForm(); ?>
+                                <?php } ?>
+                            </div>
+                        </td>
+                    </tr>
+                    <?php
                 }
-            ?>
-            </tbody>
-        </table>
-    </div>
-</div>
+                ?>
+                </tbody>
+            </table>
+        </div>
+    </section>
 
-<div class="modal fade" id="supportEmailModal" tabindex="-1" role="dialog" aria-labelledby="supportEmailModalTitle" aria-hidden="false" style="background: hsla(0, 0%, 90%, 0.584);">
-    <div class="modal-dialog modal-dialog-centered modal-md p-5" role="document">
-        <div class="modal-content">
-            <div class="modal-header primary-bg secondary-text">
-            <h3 class="modal-title text-center" id="supportEmailModalTitle">Add New Support Email</h3>
+    <section class="supportdesk-ticket-list supportdesk-settings-card" aria-labelledby="notifications-heading">
+        <header class="supportdesk-ticket-list__header supportdesk-settings__header">
+            <h2 id="notifications-heading"><i class="fa fa-bell-o" aria-hidden="true"></i> Notification Recipients</h2>
+        </header>
+        <?php echo Form::openForm('notification_settings_form', 'index.php?r=alms/supportdesk/savesupportsettings', 'form-horizontal', false, 'multipart/form-data'); ?>
+        <div class="supportdesk-settings__body">
+            <div class="sd-cat-field">
+                <label for="supportcc" class="sd-field-label">Additional CC Recipients</label>
+                <input type="text" class="sd-control" name="supportcc" id="supportcc"
+                       value="<?php echo htmlspecialchars($supportCC ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                       placeholder="support1@example.com, support2@example.com">
+                <small class="sd-field__help">Comma-separated email addresses that receive copies of ticket
+                    notifications, in addition to the Support Emails above.</small>
             </div>
-            <?php echo Form::openForm('create_support_email_form', 'index.php?r=alms/supportdesk/savesupportemail')
-                . Form::openElementSpace(); ?>
+        </div>
+        <div class="sd-form-actions sd-form-actions--footer">
+            <button type="submit" class="sd-btn sd-btn--primary"><i class="bi bi-save"></i> Save Settings</button>
+        </div>
+        <?php echo Form::closeForm(); ?>
+    </section>
+
+    <!-- ==================== SUPPORT EMAIL MODAL ==================== -->
+    <div class="modal fade" id="supportEmailModal" tabindex="-1" role="dialog"
+         aria-labelledby="supportEmailModalTitle" aria-hidden="true" style="background: hsla(0, 0%, 90%, 0.584);">
+        <div class="modal-dialog modal-dialog-centered modal-md p-5" role="document">
+            <div class="modal-content">
+                <div class="modal-header primary-bg secondary-text">
+                    <h3 class="modal-title" id="supportEmailModalTitle">Add New Support Email</h3>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <?php echo Form::openForm('create_support_email_form', 'index.php?r=alms/supportdesk/savesupportemail')
+                        . Form::openElementSpace(); ?>
                 <div class="modal-body">
                     <input type="hidden" name="email_id" id="iemail_id" value=""/>
-                    <div class="form-group">
-                        <label for="email">Email</label>
-                        <input type="text" class="form-control" name="email" id="iemail" value="" required>
+                    <div class="sd-cat-field">
+                        <label for="email" class="sd-field-label">Email <span class="required">*</span></label>
+                        <input type="text" class="sd-control" name="email" id="iemail" value="" required>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="submit" id="saveButton" class="forma-button">Save changes</button>
-                    <button type="button" class="forma-button forma-button-v1" data-bs-dismiss="modal">Close</button>
-                    <div id="loading_div" class="dialog_loading_msg hidden"><span style="float:left;">Processing please wait ...</span></div>
+                    <button type="submit" id="saveButton" class="sd-btn sd-btn--primary">Save changes</button>
+                    <button type="button" class="sd-btn sd-btn--ghost" data-bs-dismiss="modal">Close</button>
+                    <div id="loading_div" class="dialog_loading_msg hidden"><span style="float:left;">Processing please wait ...</span>
+                    </div>
                 </div>
-            <?php  echo Form::closeElementSpace() . Form::CloseForm(); ?>
+                <?php echo Form::closeElementSpace() . Form::CloseForm(); ?>
+            </div>
         </div>
     </div>
 </div>

@@ -75,10 +75,12 @@ class Auth_API extends API
                 $level = $this->aclManager->getUserLevelId($row->idst);
                 $token = md5(uniqid(rand(), true) . $username);
 
-                // Determine whether the globally configured 2FA applies to this user.
+                // Determine whether the globally configured 2FA applies to this user,
+                // but only enforce it on the mobile API login when the ENABLE_API_2FA
+                // env gate is turned on (rollout gate for clients on the old mobile app).
                 // If so, the token is flagged as pending 2FA verification and gated
                 // by API::checkAuthentication until verify2fa succeeds.
-                $requires2fa = Tangerine2FA::require2FAIfAllowed($row->userid, $level);
+                $requires2fa = Tangerine2FA::isApi2FAEnabled() && Tangerine2FA::require2FAIfAllowed($row->userid, $level);
                 $twofaVerified = $requires2fa ? 0 : 1;
 
                 $lifetime = FormaLms\lib\Get::sett('rest_auth_lifetime', 60) * 60;

@@ -2403,6 +2403,18 @@ class Tangerine2FA
             );
     }
 
+    /**
+     * Gate that controls whether 2FA is enforced on the mobile REST API login flow.
+     *
+     * Read from the ENABLE_API_2FA env var (default false). Keep it off for clients
+     * still running the old mobile app; flip it to true on a client only after the
+     * updated mobile app (which handles the inline 2FA challenge) has been deployed.
+     */
+    public static function isApi2FAEnabled(): bool
+    {
+        return filter_var(\EnvUtil::getEnv('ENABLE_API_2FA') ?? false, FILTER_VALIDATE_BOOLEAN);
+    }
+
 }
 
 // Function to tokenize words with a minimum character length and handle empty strings

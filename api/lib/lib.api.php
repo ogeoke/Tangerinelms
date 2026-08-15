@@ -158,8 +158,11 @@ class API
 
                     // Hard-gate 2FA: a token still pending 2FA verification may only be used
                     // by the auth/twofa modules until the user completes the 2FA challenge.
+                    // The gate only applies while the ENABLE_API_2FA env flag is on, so
+                    // clients still on the old mobile app are not locked out.
                     $twofaVerified = $data['twofa_verified'] ?? null;
-                    if ($twofaVerified !== null && (int)$twofaVerified === 0 && !in_array($module, ['auth', 'twofa'], true)) {
+                    $twofaGateActive = Tangerine2FA::isApi2FAEnabled() && $twofaVerified !== null && (int)$twofaVerified === 0;
+                    if ($twofaGateActive && !in_array($module, ['auth', 'twofa'], true)) {
                         $result['success'] = false;
                         $result['message'] = '2FA verification required';
                         $result['requires_2fa'] = true;

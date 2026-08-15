@@ -98,7 +98,7 @@ class API
     /*
      * Check user authentication
      */
-    public function checkAuthentication($code, $idst, $userid)
+    public function checkAuthentication($code, $idst, $userid, $module = '')
     {
         $result = ['success' => false];
         //eliminates old token
@@ -155,6 +155,18 @@ class API
                         http_response_code(403);
                         return $result;
                     }
+
+                    // Hard-gate 2FA: a token still pending 2FA verification may only be used
+                    // by the auth/twofa modules until the user completes the 2FA challenge.
+                    $twofaVerified = $data['twofa_verified'] ?? null;
+                    if ($twofaVerified !== null && (int)$twofaVerified === 0 && !in_array($module, ['auth', 'twofa'], true)) {
+                        $result['success'] = false;
+                        $result['message'] = '2FA verification required';
+                        $result['requires_2fa'] = true;
+                        http_response_code(401);
+                        return $result;
+                    }
+
                     $now = time();
 //                        $result = true;
                     $query = "UPDATE %adm_rest_authentication SET last_enter_date='" . date('Y-m-d H:i:s', $now) . "' ";
@@ -218,6 +230,30 @@ class API
         return $result;
     }
 
+    /**
+     * Normalize a web-relative or absolute URL for API responses:
+     * strips leading dot segments (../, ./), collapses duplicate slashes,
+     * converts backslashes, and prefixes the configured base URL when relative.
+     */
+    protected function normalizeWebUrl($url)
+    {
+        if (empty($url)) {
+            return $url;
+        }
+
+        $url = str_replace('\\', '/', trim((string)$url));
+        $url = preg_replace('#\.\./|\./#', '/', $url);
+        $url = preg_replace('#(?<!:)//+#', '/', $url);
+
+        if (preg_match('#^https?://#i', $url)) {
+            return rtrim($url, '/');
+        }
+
+        $baseUrl = rtrim((string)\FormaLms\lib\Get::sett('url'), '/');
+
+        return $baseUrl . '/' . ltrim($url, '/');
+    }
+
     private function getValuesFromParams($params)
     {
         $params_to_check = [];
@@ -239,7 +275,16 @@ class API
     {
         $params = $this->populateParams($params);
 
+        // Normalize hyphens to underscores for function name
+        $name = str_replace('-', '_', $name);
+
         if (empty($name) || !method_exists($this, $name)) {
+            // REST convention: /api/<module>/<id> routes a numeric segment to index()
+            if ($name !== '' && ctype_digit($name)) {
+                array_unshift($params, (int)$name);
+                return $this->index($params);
+            }
+
             return [
                 'success'  => false,
                 'message' => 'The requested API method is not available.'
@@ -289,7 +334,7 @@ class API
                 /** @var API $api_obj */
                 $api_obj = new $class_name();
 
-                $result = $api_obj->checkAuthentication($auth_code, $idst, $userid);
+                $result = $api_obj->checkAuthentication($auth_code, $idst, $userid, $module);
 
                 if ($result['success']) {
                     $params = $api_obj->populateParams($params);

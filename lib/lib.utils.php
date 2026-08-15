@@ -1270,7 +1270,7 @@ function errorCommunication($text)
 
 function logDebugData($data, $title = "", $die = false, $userid = null)
 {
-    $currentUserId = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
+    $currentUserId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
 
     if (!empty($userid) && $userid != $currentUserId) {
         return false;
@@ -1349,6 +1349,9 @@ function isSpecialUser($userid = null)
     if (!empty($userid)) {
         $cur_userid = $userid;
     }
+
+    $aclman = \FormaLms\lib\Forma::getAclManager();
+    $cur_userid = $aclman->relativeId($cur_userid);
     return in_array($cur_userid, $special_users_array);
 }
 
@@ -1994,14 +1997,23 @@ class Tangerine2FA
     public static function generateOtp($useridst, $email)
     {
         $db = \FormaLms\db\DbConn::getInstance();
-        $otp = rand(100000, 999999);
         if (empty($useridst) || empty($email)) {
             return [
                 "success" => false,
                 "message" => "User ID and email are required",
             ];
         }
-        self::deleteOTP($useridst, $email);
+
+        // Secure random OTP
+        $otp = (string)random_int(100000, 999999);
+
+        // Clean up expired OTPs only, so recent requests remain for rate limiting and
+        // reuse prevention. created_at is stored in UTC by the DB, so compute the
+        // boundary in UTC too (matches Tangerine2FA::validateOtp).
+        $expiredBefore = gmdate('Y-m-d H:i:s', time() - (int)self::get2FAExpiryTime());
+        $query = "DELETE FROM core_auth_tokens WHERE useridst = '$useridst' AND created_at < '$expiredBefore'";
+        $db->query($query);
+
         $query = "INSERT INTO core_auth_tokens (useridst, email, otp) VALUES ('$useridst','$email','$otp')";
         $res = $db->query($query);
 
@@ -2017,6 +2029,23 @@ class Tangerine2FA
             "success" => false,
             "message" => "Failed to generate OTP, please try again",
         ];
+    }
+
+    /**
+     * Check whether the given user/email has exceeded the OTP request rate limit
+     * within the given time window (created_at is stored in UTC).
+     */
+    public static function hasOtpRateLimitExceeded($useridst, $email, $windowSeconds = 600, $maxAttempts = 5)
+    {
+        $db = \FormaLms\db\DbConn::getInstance();
+        $since = gmdate('Y-m-d H:i:s', time() - $windowSeconds);
+        $useridst = (int)$useridst;
+        $query = "SELECT COUNT(*) AS cnt FROM core_auth_tokens "
+            . "WHERE created_at >= '$since' AND (useridst = '$useridst' OR email = '" . addslashes($email) . "')";
+        $res = sql_query($query);
+        $row = $res ? sql_fetch_assoc($res) : [];
+
+        return ((int)($row['cnt'] ?? 0)) >= $maxAttempts;
     }
 
     public static function deleteOtp($useridst, $email)
@@ -2099,6 +2128,12 @@ class Tangerine2FA
             return [
                 "success" => false,
                 "message" => "User email or username not found",
+            ];
+        }
+        if (self::hasOtpRateLimitExceeded($useridst, $email)) {
+            return [
+                "success" => false,
+                "message" => "Too many OTP requests. Please try again in a few minutes.",
             ];
         }
         $res = self::generateOtp($useridst, $email);
@@ -2209,7 +2244,7 @@ class Tangerine2FA
         $userTwofaMethod = "";
 
         $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
-        $useridst = $currentUser->getIdSt();
+        $useridst = $userid ? (int)$userid : $currentUser->getIdSt();
 
         $hasSecret = sql_column_exists('core_user', 'twofa_secret');
         $hasMethod = sql_column_exists('core_user', 'twofa_method');
@@ -2369,6 +2404,18 @@ class Tangerine2FA
                 (self::is2FAEnabled($userid) && self::isTwoFactorAppliedTo($userLevelId))
                 || isSpecialUser($userid)
             );
+    }
+
+    /**
+     * Gate that controls whether 2FA is enforced on the mobile REST API login flow.
+     *
+     * Read from the ENABLE_API_2FA env var (default false). Keep it off for clients
+     * still running the old mobile app; flip it to true on a client only after the
+     * updated mobile app (which handles the inline 2FA challenge) has been deployed.
+     */
+    public static function isApi2FAEnabled(): bool
+    {
+        return filter_var(\EnvUtil::getEnv('ENABLE_API_2FA') ?? false, FILTER_VALIDATE_BOOLEAN);
     }
 
 }

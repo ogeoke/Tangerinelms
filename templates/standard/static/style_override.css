@@ -202,7 +202,8 @@ table.dataTable.display tbody > tr > .selected {
 
 .light-skin .sidebar a,
 .sidebar-menu > li > a > i{
-  color:black;
+  color: #212529;
+  transition: color 0.18s ease;
 }
 
 .main_logo{
@@ -653,18 +654,121 @@ td.course_type {
   display:none;
 }
 
+/* Sidebar – right border */
+.main-sidebar {
+  border-right: 1px solid var(--color-ui-grey, #e5e7eb) !important;
+}
+
+/* Header logo-box – right border matching sidebar */
+.main-header .logo-box {
+  border-right: 1px solid var(--color-ui-grey, #e5e7eb) !important;
+}
+
+/* Sidebar items – hover & active states (mirrors 1gov) */
+
+/* --- Inactive items --- */
 .theme-primary.light-skin .sidebar-menu > li:not(.header) {
-  opacity: 0.5;
+  margin: 2px 12px !important;
+  padding: 0 !important;
 }
 
-.theme-primary.light-skin .sidebar-menu > li.active{
-  opacity: 1;
+.theme-primary.light-skin .sidebar-menu > li:hover, .theme-primary.light-skin .sidebar-menu > li:active, .theme-primary.light-skin .sidebar-menu > li.active {
+  border: unset;
 }
 
+.sidebar-menu > li {
+  border-left: unset;
+}
+
+/* --- Base link reset --- */
+.theme-primary.light-skin .sidebar-menu > li > a,
+.theme-primary.light-skin .treeview-menu > li > a {
+  min-height: 38px !important;
+  padding: 0 5px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  background: transparent;
+  border: 0 !important;
+  border-radius: 6px !important;
+  line-height: 1.35 !important;
+  white-space: normal;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+/* --- Hover: all sidebar items --- */
+.theme-primary.light-skin .sidebar-menu > li:not(.header):hover > a,
+.theme-primary.light-skin .treeview-menu > li > a:hover {
+  background: rgba(0, 0, 0, 0.04) !important;
+}
+
+/* --- Active: top-level item --- */
+.theme-primary.light-skin .sidebar-menu > li.active:not(.treeview) > a {
+  background-color: rgba(0, 109, 67, 0.08) !important;
+  color: var(--color-primary) !important;
+}
+
+.theme-primary.light-skin .sidebar-menu > li.active:not(.treeview) > a > i,
+.theme-primary.light-skin .sidebar-menu > li.active:not(.treeview) > a > span {
+  color: var(--color-primary) !important;
+}
+
+/* Green right indicator bar on active item */
+.theme-primary.light-skin .sidebar-menu > li.active:not(.treeview) > a::after {
+  content: '';
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  bottom: 8px;
+  width: 4px;
+  background-color: var(--color-primary);
+  border-radius: 4px;
+}
+
+/* Remove the default triangle from skin_color.css */
+.theme-primary.light-skin .sidebar-menu > li.active > a:after {
+  border-style: solid !important;
+  border-width: 0 !important;
+  display: none !important;
+}
+
+/* --- Active: treeview submenu item --- */
+.theme-primary.light-skin .treeview-menu > li.active > a {
+  background-color: rgba(0, 109, 67, 0.08) !important;
+  color: var(--color-primary) !important;
+  font-weight: 600 !important;
+}
+
+.theme-primary.light-skin .treeview-menu li.active > a,
+.theme-primary.light-skin .treeview-menu li.active > a i,
+.theme-primary.light-skin .treeview-menu li.active > a span {
+  color: var(--color-primary) !important;
+}
+
+/* --- Active: parent treeview (open dropdown) --- */
+.theme-primary.light-skin .sidebar-menu li.active.treeview,
+.theme-primary.light-skin .sidebar-menu li.active.treeview > a {
+  background: transparent !important;
+}
+
+/* --- Treeview menu container --- */
+.theme-primary.light-skin .treeview-menu {
+  margin: 0 !important;
+  background: transparent !important;
+}
+
+/* --- Section headers --- */
 .sidebar-menu li.header {
-  opacity: 1;
-  font-weight: 900;
-  color: black;
+  min-height: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  background: transparent !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px;
+  opacity: 1 !important;
+  font-weight: 700;
+  color: #666 !important;
+  font-size: 11px !important;
 }
 
 .box .fx-element-overlay .fx-card-item .fx-overlay{
@@ -813,9 +917,191 @@ input:checked + .slider::before {
   color: #fff;
 }
 
+.yui-button.yui-push-button.default button {
+  color: var(--color-primary-text);
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: max-content;
+  /* padding: 0.75rem 1rem; */
+  /* font-size: 13px; */
+  padding: .375rem .75rem;
+  font-size: .925rem;
+  line-height: 1.35;
+  text-align: center;
+  outline: none;
+  border-radius: 6px;
+  transition: all 0.3s ease 0s;
+}
+
+.yui-skin-sam .yui-button button {
+  background: transparent;
+  color: var(--color-primary) !important;
+  border: 1px solid var(--color-primary);
+  border-radius: 6px;
+  padding: .375rem .75rem;
+  font-size: .925rem;
+  line-height: 1.35;
+}
+
+.yui-skin-sam .yui-panel, .yui-skin-sam .yui-dialog .ft {
+  position: relative;
+  margin-bottom: 1.5rem;
+  width: 100%;
+  background-color: #ffffff;
+  border-radius: 10px;
+  padding-inline: 10px;
+  -webkit-transition: .5s;
+  transition: .5s;
+  display: -ms-flexbox;
+  display: flex;
+  -ms-flex-direction: column;
+  flex-direction: column;
+  -webkit-box-shadow: 0 0 30px 0 rgba(82, 63, 105, 0.05);
+  box-shadow: 0 0 30px 0 rgba(82, 63, 105, 0.05);
+}
+
+.yui-skin-sam .yui-button {
+  background: transparent;
+  border-width: 0;
+  border-style: none;
+  border-color: transparent;
+}
+
+.yui-skin-sam .yui-dialog .ft span.default .first-child{
+  border-radius: 6px;
+}
+
+.yui-skin-sam .yui-button .first-child, .yui-button .first-child {
+  border-width: 0;
+  border-style: none;
+  border-color: transparent;
+  margin: 0;
+}
+
 .theme-primary .bg-primary-light {
   background-color: var(--color-primary-light) !important;
 }
+
+.yui-button.yui-push-button.default button {
+  color: var(--color-primary-text);
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: max-content;
+  /* padding: 0.75rem 1rem; */
+  /* font-size: 13px; */
+  padding: .375rem .75rem;
+  font-size: .925rem;
+  line-height: 1.35;
+  text-align: center;
+  outline: none;
+  border-radius: 6px;
+  transition: all 0.3s ease 0s;
+}
+
+.yui-skin-sam .yui-button button {
+  background: transparent;
+  color: var(--color-primary) !important;
+  border: 1px solid var(--color-primary);
+  border-radius: 6px;
+  padding: .375rem .75rem;
+  font-size: .925rem;
+  line-height: 1.35;
+}
+
+.yui-skin-sam .yui-panel, .yui-skin-sam .yui-dialog .ft {
+  position: relative;
+  margin-bottom: 1.5rem;
+  width: 100%;
+  background-color: #ffffff;
+  border-radius: 10px;
+  padding-inline: 10px;
+  -webkit-transition: .5s;
+  transition: .5s;
+  display: -ms-flexbox;
+  display: flex;
+  -ms-flex-direction: column;
+  flex-direction: column;
+  -webkit-box-shadow: 0 0 30px 0 rgba(82, 63, 105, 0.05);
+  box-shadow: 0 0 30px 0 rgba(82, 63, 105, 0.05);
+}
+
+.yui-skin-sam .yui-button {
+  background: transparent;
+  border-width: 0;
+  border-style: none;
+  border-color: transparent;
+}
+
+.yui-skin-sam .yui-dialog .ft span.default .first-child{
+  border-radius: 6px;
+}
+
+.yui-skin-sam .yui-button .first-child, .yui-button .first-child {
+  border-width: 0;
+  border-style: none;
+  border-color: transparent;
+  margin: 0;
+}
+
+.theme-primary .jq-icon-info {
+  background-color: var(--color-primary) !important;
+  color: var(--color-white);
+  border-color: var(--color-primary) !important;
+}
+
+#user_status_form .form_line_l {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.theme-primary .waves-effect.waves-light.bg-theme:hover{
+  transition: all ease 0.3ms;
+  background-color: var(--color-primary-light) !important;
+}
+
+.theme-primary .alert.alert-info.bg-theme{
+  /* background-color: var(--color-primary) !important; */
+  /* color: var(--color-white) !important; */
+}
+
+.main-header .push-btn:hover:hover {
+  color: var(--color-primary-hover) !important;
+}
+
+.theme-primary .table-primary.bg-theme.odd{
+  --bs-table-bg: var(--color-primary-light) !important;
+}
+.theme-primary .bg-primary-light.pull-up.bg-theme{
+  background-color: var(--color-primary-light) !important;
+}
+.theme-primary .table-primary.bg-theme{
+  --bs-table-hover-bg: var(--color-primary-ligher) !important;
+}
+
+.form-control{
+  border-color: rgb(183 183 183) !important;
+}
+
+.theme-primary tr.ygtvrow:hover td{
+  background-color: var(--color-primary-light) !important;
+}
+
+.theme-primary .icon-Notifications:hover,
+.theme-primary .icon-User:hover,
+.theme-primary .icon-Expand-arrows:hover,
+.theme-primary .icon-Home:hover {
+  /* color: var(--color-primary) !important; */
+}
+
 
 .btn.forma-button:hover{
   color: var(--color-primary-text);
@@ -1478,7 +1764,7 @@ input:checked + .slider::before {
 .user-import-wrap .error-table-container td {
   padding: 0.75rem 1.25rem !important;
   border-bottom: 1px solid #f1f3f5 !important;
-  color: #6c757d;
+  color: #E6E9EF;
 }
 
 .user-import-wrap .error-badge {
@@ -3098,4 +3384,619 @@ body .course-box__last-visited .course-box__cover {
 /* Fix dropdown datepicker z-index */
 .datepicker.dropdown-menu {
   z-index: 10050 !important;
+}
+
+/* Fix premature scroll locking during page load / preloader phase on fixed layout pages */
+html,
+body.fixed,
+body.fixed .wrapper,
+body.fixed .content-wrapper {
+  /*height: 100% !important;*/
+  min-height: 100% !important;
+}
+
+body.fixed,
+body.fixed .wrapper {
+  overflow-y: auto !important;
+}
+
+body.fixed .content-wrapper {
+  overflow: visible !important;
+}
+
+body .swal2-actions .forma-button {
+  margin: 0.3125em !important;
+}
+
+/* Custom Language Picker Styling */
+.custom-language-picker .nav-link:not(.main-header-toggle) {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 0 8px !important;
+  border-radius: 4px;
+  height: 44px !important;
+  width: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  color: var(--color-dark, #333333) !important;
+  transition: all 0.3s ease;
+}
+
+.custom-language-picker .nav-link i.fa-language {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.custom-language-picker .dropdown-toggle::after {
+  display: none !important;
+}
+
+.custom-language-picker .current-lang-flag {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.custom-language-picker .current-lang-text {
+  margin-left: 6px;
+  font-size: 13px;
+  color: inherit;
+}
+
+/* Dropdown styling */
+.custom-language-picker .dropdown-menu {
+  border: none;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.15) !important;
+  border-radius: 8px !important;
+  padding: 8px 0 !important;
+  min-width: 160px !important;
+}
+
+.custom-language-picker .dropdown-item {
+  font-size: 13.5px !important;
+  padding: 10px 16px !important;
+  font-weight: 400 !important;
+  color: #333333 !important;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.custom-language-picker .dropdown-item:hover,
+.custom-language-picker .dropdown-item.active {
+  background-color: rgba(46, 90, 39, 0.08) !important; /* using the app's green theme color */
+  color: #2E5A27 !important;
+  font-weight: 500 !important;
+}
+
+.custom-language-picker .lang-flag {
+  font-size: 16px;
+  margin-right: 10px;
+  line-height: 1;
+}
+
+/* Completely hide default Google Translate widget, banners, frames and tooltips */
+#google_translate_element,
+.goog-te-gadget,
+.goog-te-banner-frame,
+#goog-gt-tt,
+.goog-tooltip,
+.goog-tooltip:hover {
+  display: none !important;
+}
+
+body {
+  top: 0 !important;
+}
+
+.goog-text-highlight {
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+/* Custom Language Picker Styling */
+.custom-language-picker .nav-link:not(.main-header-toggle) {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 0 8px !important;
+  border-radius: 4px;
+  height: 44px !important;
+  width: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  color: var(--color-dark, #333333) !important;
+  transition: all 0.3s ease;
+}
+
+.custom-language-picker .nav-link i.fa-language {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.custom-language-picker .dropdown-toggle::after {
+  display: none !important;
+}
+
+.custom-language-picker .current-lang-flag {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.custom-language-picker .current-lang-text {
+  margin-left: 6px;
+  font-size: 13px;
+  color: inherit;
+}
+
+/* Dropdown styling */
+.custom-language-picker .dropdown-menu {
+  border: none;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.15) !important;
+  border-radius: 8px !important;
+  padding: 8px 0 !important;
+  min-width: 160px !important;
+}
+
+.custom-language-picker .dropdown-item {
+  font-size: 13.5px !important;
+  padding: 10px 16px !important;
+  font-weight: 400 !important;
+  color: #333333 !important;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.custom-language-picker .dropdown-item:hover,
+.custom-language-picker .dropdown-item.active {
+  background-color: rgba(46, 90, 39, 0.08) !important; /* using the app's green theme color */
+  color: #2E5A27 !important;
+  font-weight: 500 !important;
+}
+
+.custom-language-picker .lang-flag {
+  font-size: 16px;
+  margin-right: 10px;
+  line-height: 1;
+}
+
+/* Completely hide default Google Translate widget, banners, frames and tooltips */
+#google_translate_element,
+.goog-te-gadget,
+.goog-te-banner-frame,
+#goog-gt-tt,
+.goog-tooltip,
+.goog-tooltip:hover {
+  display: none !important;
+}
+
+body {
+  top: 0 !important;
+}
+
+.goog-text-highlight {
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+/* Main Header Toggle (mirrors 1gov design system) Applied to: full-screen, notifications, translate, user-profile */
+
+.theme-primary.fixed .main-header {
+  background: #fafbfd;
+  border-bottom: 1px solid #E6E9EF;
+  height: 80px;
+}
+
+/* Base state */
+.theme-primary.light-skin .main-header-toggle,
+.theme-primary.light-skin .main-header-toggle:hover,
+.theme-primary.light-skin .main-header-toggle:focus,
+.theme-primary.light-skin .main-header-toggle:active,
+.theme-primary.light-skin .notifications-menu > a,
+.theme-primary.light-skin .notifications-menu.show > a,
+.theme-primary.light-skin .notifications-menu.open > a,
+.theme-primary.light-skin .notifications-menu > a:hover,
+.theme-primary.light-skin .notifications-menu > a:focus,
+.theme-primary.light-skin .notifications-menu > a:active,
+.theme-primary.light-skin .network-menu > a,
+.theme-primary.light-skin .network-menu.show > a,
+.theme-primary.light-skin .network-menu.open > a,
+.theme-primary.light-skin .network-menu > a:hover,
+.theme-primary.light-skin .network-menu > a:focus,
+.theme-primary.light-skin .network-menu > a:active,
+.theme-primary.light-skin .main-header .full-screen,
+.theme-primary.light-skin .main-header .full-screen:hover,
+.theme-primary.light-skin .main-header .full-screen:focus,
+.theme-primary.light-skin .main-header .full-screen:active,
+.theme-primary.light-skin .main-header .btn-group > a,
+.theme-primary.light-skin .main-header .btn-group.show > a,
+.theme-primary.light-skin .main-header .btn-group.open > a,
+.theme-primary.light-skin .main-header .btn-group > a:hover,
+.theme-primary.light-skin .main-header .btn-group > a:focus,
+.theme-primary.light-skin .main-header .btn-group > a:active {
+  width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  border-radius: 8px !important;
+  border: 1px solid #E6E9EF !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.2s ease-in-out;
+}
+
+/* --- Hover / Show / Open state --- */
+.theme-primary.light-skin .main-header-toggle:hover,
+.theme-primary.light-skin .main-header-toggle.show,
+.theme-primary.light-skin .main-header-toggle.open,
+.theme-primary.light-skin .notifications-menu > a:hover,
+.theme-primary.light-skin .notifications-menu.show > a,
+.theme-primary.light-skin .notifications-menu.open > a,
+.theme-primary.light-skin .network-menu > a:hover,
+.theme-primary.light-skin .network-menu.show > a,
+.theme-primary.light-skin .network-menu.open > a,
+.theme-primary.light-skin .main-header .full-screen:hover,
+.theme-primary.light-skin .main-header .full-screen.show,
+.theme-primary.light-skin .main-header .btn-group > a:hover,
+.theme-primary.light-skin .main-header .btn-group.show > a,
+.theme-primary.light-skin .main-header .btn-group.open > a {
+  border-color: rgba(0, 109, 67, 0.25) !important;
+  background: rgba(0, 0, 0, 0.02) !important;
+}
+
+/* --- Icon colours --- */
+.theme-primary.light-skin .main-header-toggle i,
+.theme-primary.light-skin .notifications-menu > a i,
+.theme-primary.light-skin .network-menu > a svg,
+.theme-primary.light-skin .main-header .full-screen i,
+.theme-primary.light-skin .main-header .btn-group > a i {
+  color: #212529 !important;
+  transition: color 0.2s ease-in-out;
+}
+
+.theme-primary.light-skin .main-header-toggle:hover i,
+.theme-primary.light-skin .main-header-toggle.show i,
+.theme-primary.light-skin .main-header-toggle.open i,
+.theme-primary.light-skin .notifications-menu > a:hover i,
+.theme-primary.light-skin .notifications-menu.show > a i,
+.theme-primary.light-skin .notifications-menu.open > a i,
+.theme-primary.light-skin .network-menu > a:hover svg,
+.theme-primary.light-skin .network-menu.show > a svg,
+.theme-primary.light-skin .network-menu.open > a svg,
+.theme-primary.light-skin .main-header .full-screen:hover i,
+.theme-primary.light-skin .main-header .full-screen.show i,
+.theme-primary.light-skin .main-header .btn-group > a:hover i,
+.theme-primary.light-skin .main-header .btn-group.show > a i,
+.theme-primary.light-skin .main-header .btn-group.open > a i {
+  color: #212529 !important;
+}
+
+/* Network status SVG sizing */
+.theme-primary.light-skin .network-menu > a svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+/* --- Badge on notifications --- */
+.theme-primary.light-skin .main-header .badge,
+.theme-primary.light-skin .main-header .badge-dot {
+  top: 13px !important;
+  right: 9px !important;
+  min-width: 9px !important;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--color-white);
+  border-radius: 50%;
+}
+
+/* User Menu - initials circle with caret dropdown */
+.theme-primary.light-skin .user-menu > a.dropdown-toggle,
+.theme-primary.light-skin .user-menu.show > a.dropdown-toggle,
+.theme-primary.light-skin .user-menu.open > a.dropdown-toggle,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:hover,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:focus,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:active {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 260px !important;
+  height: 36px !important;
+  padding: 0 4px !important;
+  border-radius: 8px !important;
+  border: 1px solid #E6E9EF !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease-in-out;
+}
+
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:hover,
+.theme-primary.light-skin .user-menu.show > a.dropdown-toggle,
+.theme-primary.light-skin .user-menu.open > a.dropdown-toggle {
+  border-color: rgba(0, 109, 67, 0.25) !important;
+  background: rgba(0, 0, 0, 0.02) !important;
+}
+
+/* Initials circle via data-initial attribute */
+.theme-primary.light-skin .user-menu > a.dropdown-toggle::before,
+.theme-primary.light-skin .user-menu.show > a.dropdown-toggle::before,
+.theme-primary.light-skin .user-menu.open > a.dropdown-toggle::before,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:hover::before,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:focus::before,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:active::before {
+  content: attr(data-initial) !important;
+  flex: 0 0 28px !important;
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 50% !important;
+  margin-right: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: var(--color-primary) !important;
+  color: var(--color-white) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  order: 1 !important;
+  border: 1px solid var(--color-white);
+}
+
+/* Hide the default Bootstrap caret */
+.theme-primary.light-skin .user-menu > a.dropdown-toggle::after,
+.theme-primary.light-skin .user-menu.show > a.dropdown-toggle::after,
+.theme-primary.light-skin .user-menu.open > a.dropdown-toggle::after,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:hover::after,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:focus::after,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:active::after {
+  display: none !important;
+}
+
+/* Hide the user icon (replaced by initials circle) */
+.theme-primary.light-skin .user-menu > a.dropdown-toggle > i:not(.dropdown-arrow),
+.theme-primary.light-skin .user-menu.show > a.dropdown-toggle > i:not(.dropdown-arrow),
+.theme-primary.light-skin .user-menu.open > a.dropdown-toggle > i:not(.dropdown-arrow),
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:hover > i:not(.dropdown-arrow),
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:focus > i:not(.dropdown-arrow),
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:active > i:not(.dropdown-arrow) {
+  display: none !important;
+}
+
+/* Show the caret dropdown arrow */
+.theme-primary.light-skin .user-menu > a.dropdown-toggle > i.dropdown-arrow,
+.theme-primary.light-skin .user-menu.show > a.dropdown-toggle > i.dropdown-arrow,
+.theme-primary.light-skin .user-menu.open > a.dropdown-toggle > i.dropdown-arrow,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:hover > i.dropdown-arrow,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:focus > i.dropdown-arrow,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:active > i.dropdown-arrow {
+  font-size: 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  order: 2 !important;
+  margin-left: 0 !important;
+  color: #000 !important;
+}
+
+/*  Language Picker Toggle - caret dropdown arrow */
+.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle,
+.theme-primary.light-skin .custom-language-picker.show > a.dropdown-toggle,
+.theme-primary.light-skin .custom-language-picker.open > a.dropdown-toggle,
+.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle:hover,
+.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle:focus,
+.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle:active {
+  width: auto !important;
+  min-width: 0 !important;
+  height: 36px !important;
+  padding: 0 8px !important;
+  border-radius: 8px !important;
+  border: 1px solid #E6E9EF !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease-in-out;
+}
+
+.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle:hover,
+.theme-primary.light-skin .custom-language-picker.show > a.dropdown-toggle,
+.theme-primary.light-skin .custom-language-picker.open > a.dropdown-toggle {
+  border-color: rgba(0, 109, 67, 0.25) !important;
+  background: rgba(0, 0, 0, 0.02) !important;
+}
+
+.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle::after {
+  display: none !important;
+}
+
+.theme-primary.light-skin .custom-language-picker .lang-toggle-flag {
+  flex: 0 0 auto !important;
+  width: 1.33333em !important;
+  font-size: 15px !important;
+  border-radius: 2px !important;
+  overflow: hidden !important;
+  box-shadow: 0 0 1px rgba(0, 0, 0, 0.15);
+  order: 1 !important;
+}
+
+.theme-primary.light-skin .custom-language-picker .lang-flag-icon {
+  font-size: 14px !important;
+  border-radius: 2px !important;
+  overflow: hidden !important;
+  box-shadow: 0 0 1px rgba(0, 0, 0, 0.2);
+}
+
+.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle > i.dropdown-arrow {
+  font-size: 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  order: 2 !important;
+  margin-left: 0 !important;
+  color: #000 !important;
+}
+
+/* Ensure only light logo is shown, dark logo is hidden under light skin */
+.light-skin .logo-lg .dark-logo,
+.light-skin .logo-mini .dark-logo,
+.light-skin .logo-lg-text .dark-logo,
+.light-skin .sidebar-header .dark-logo,
+.light-skin .onegov-sidebar-logo-box .dark-logo,
+.light-skin .onegov-header-logo-box .dark-logo {
+  display: none !important;
+}
+
+.light-skin .logo-lg .light-logo,
+.light-skin .logo-mini .light-logo,
+.light-skin .logo-lg-text .light-logo,
+.light-skin .sidebar-header .light-logo,
+.light-skin .onegov-sidebar-logo-box .light-logo,
+.light-skin .onegov-header-logo-box .light-logo {
+  display: block !important;
+}
+
+/* Center alignment for the network signal icon wrapper */
+#networkMenuOnlineIcon,
+#networkMenuOfflineIcon {
+  display: inline-flex;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Responsiveness overrides for the main header at tablet/mobile viewport */
+@media (max-width: 991px) {
+  .main-header {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    height: 80px !important;
+    min-height: 80px !important;
+    padding-inline: 12px !important;
+  }
+  
+  .main-header div.logo-box {
+    width: auto !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    flex-shrink: 1 !important;
+  }
+  
+  .main-header .logo {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: auto !important;
+    padding: 0 !important;
+  }
+
+  .main_logo {
+    max-width: 100px !important;
+    max-height: 40px !important;
+  }
+
+  nav.navbar {
+    width: auto !important;
+    flex-grow: 1 !important;
+    display: flex !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+    margin-left: 0 !important;
+    padding: 0 !important;
+    border-bottom: none !important;
+  }
+
+  .navbar-custom-menu {
+    width: auto !important;
+    float: none !important;
+  }
+
+  .navbar-nav {
+    width: auto !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+
+  /* Ensure sidebar is full length (viewport height) and positioned at the top on mobile and tablet views */
+  .main-sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    height: 100vh !important;
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    z-index: 1050 !important;
+    border-top-right-radius: 0 !important;
+  }
+  
+  /* Make sure the sidebar container is properly styled as full length and handles overflow */
+  .main-sidebar .sidebar {
+    height: calc(100vh - 70px) !important;
+    min-height: calc(100vh - 70px) !important;
+    overflow-y: auto !important;
+  }
+
+  .main-sidebar .multinav,
+  .main-sidebar .multinav-scroll {
+    position: relative !important;
+    height: auto !important;
+    min-height: auto !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    overflow: visible !important;
+  }
+
+  /* Style the sidebar header layout on mobile/tablet */
+  .main-sidebar .sidebar-header {
+    height: 70px !important;
+    padding: 0 15px !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+
+  .main-sidebar .sidebar-header .sidebar-close-btn {
+    background: transparent !important;
+    border: none !important;
+    color: #212529 !important;
+    font-size: 20px !important;
+    cursor: pointer !important;
+  }
+
+  /* Hide sidebar header when sidebar is collapsed/minimized on tablet views */
+  .sidebar-collapse .main-sidebar .sidebar-header {
+    display: none !important;
+  }
+
+  /* When the sidebar is collapsed/minimized on tablet views, start it below the header */
+  .sidebar-collapse .main-sidebar {
+    top: 80px !important;
+    height: calc(100vh - 80px) !important;
+    z-index: 810 !important;
+  }
+  
+  .sidebar-collapse .main-sidebar .sidebar {
+    height: 100% !important;
+    min-height: 100% !important;
+  }
 }

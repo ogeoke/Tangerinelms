@@ -27,32 +27,36 @@
 					  	</div>
 
 	  					<div class="box">
-	  						<div class="box-body p-0"  style="min-height: 300px;">
-	  						  <div class="media-list media-list-hover">
-	  						  	{% if not block.perm %}
-									<p>{{ block.data.alternative_text }}</p>
-								{% else %}
-									{% if block.messages and block.messages|length > 0 %}
-										{% for message in block.messages %}
-										<div class="media bar-0">
-				  							  <span class="avatar avatar-lg bg-primary-light border-0 rounded"><i class="icon-Mail fs-24"></i></span>
-				  							  <div class="media-body fw-500">
-				  								<p class="d-flex align-items-center justify-content-between">
-				  								  <a class="hover-success" href="#"><strong>{{ message.sender }}</strong></a>
-				  								  <span class="text-fade fw-500 fs-12">{{ message.posted | date("d-m-Y H:i") }}</span>
-				  								</p>
-				  								<p class="text-fade"><a href="index.php?r=message/read&amp;from=out&amp;id_message={{ message.idMessage }}">{{ message.title }}</a></p>
-				  							  </div>
-				  							</div>
-										{% endfor %}
-
+							{% if block.messages and block.messages|length > 0 %}
+								<div class="box-body p-0" style="min-height: 300px;">
+								  <div class="media-list media-list-hover">
+									{% if not block.perm %}
+										<p class="m-10">{{ block.data.alternative_text }}</p>
 									{% else %}
-										<div class="alert alert-info text-center m-10">{{ Lang_translate('_DASHBOARD_BLOCKMESSAGES_NO_RECORDS', 'dashboard') }}</div>
+										{% for message in block.messages %}
+											<div class="media bar-0">
+											  <span class="avatar avatar-lg bg-primary-light border-0 rounded"><i class="icon-Mail fs-24"></i></span>
+											  <div class="media-body fw-500">
+												<p class="d-flex align-items-center justify-content-between">
+												  <a class="hover-success" href="#"><strong>{{ message.sender }}</strong></a>
+												  <span class="text-fade fw-500 fs-12">{{ message.posted | date("d-m-Y H:i") }}</span>
+												</p>
+												<p class="text-fade"><a href="index.php?r=message/read&amp;from=out&amp;id_message={{ message.idMessage }}">{{ message.title }}</a></p>
+											  </div>
+											</div>
+										{% endfor %}
 									{% endif %}
-								{% endif %}
-
-	  						  </div>
-	  						</div>
+								  </div>
+								</div>
+							{% else %}
+								<div class="box-body">
+									{% if not block.perm %}
+										<div class="alert alert-info bg-theme text-center m-10">{{ block.data.alternative_text }}</div>
+									{% else %}
+										<div class="alert alert-info bg-theme text-center m-10">{{ Lang_translate('_DASHBOARD_BLOCKMESSAGES_NO_RECORDS', 'dashboard') }}</div>
+									{% endif %}
+								</div>
+							{% endif %}
 	  					</div>
 	  				  </div>
 {% endblock %}

@@ -10,6 +10,9 @@
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
+require_once dirname(__FILE__) . '/../../../../lib/TicketAuditLogger.php';
+require_once dirname(__FILE__) . '/../../../../lib/SupportdeskHelper.php';
+
 class SupportdeskAlms extends Model
 {
 
@@ -35,7 +38,20 @@ class SupportdeskAlms extends Model
 
         $ticket = [];
 
-        $query = "SELECT t.*, c.category_name, " . sql_concatedata(["u.firstname", "' '", "u.lastname"]) . " AS ticket_owner FROM core_tickets AS t JOIN core_ticket_categories c ON t.category_id = c.id JOIN core_user AS u ON t.user_id = u.idst WHERE t.ticket_id = '$ticketId' ";
+        $query = "SELECT t.*, c.category_name, "
+            . sql_concatedata(["u.firstname", "' '", "u.lastname"]) . " AS ticket_owner, "
+            . sql_concatedata(["requested_user.firstname", "' '", "requested_user.lastname"]) . " AS requested_by_name, "
+            . sql_concatedata(["lub.firstname", "' '", "lub.lastname"]) . " AS last_updated_by_name "
+            . "FROM core_tickets AS t "
+            . "JOIN core_ticket_categories c ON t.category_id = c.id "
+            . "JOIN core_user AS u ON t.user_id = u.idst "
+            . "LEFT JOIN core_user AS requested_user ON t.requested_by = requested_user.idst "
+            . "LEFT JOIN core_user AS lub ON t.last_updated_by = lub.idst "
+            . "WHERE t.ticket_id = '" . sql_escape_string($ticketId) . "' ";
+
+        if (!isAdmin() && !isSpecialUser()) {
+            $query .= " AND (t.user_id = " . (int) $this->curUserIdst . " OR t.requested_by = " . (int) $this->curUserIdst . ")";
+        }
 
         $res = sql_query($query);
 
@@ -43,12 +59,8 @@ class SupportdeskAlms extends Model
             $ticket = sql_fetch_assoc($res);
             $ticket['statusLabel'] = $this->getTicketStatusLabel($ticket['status']);
             $ticket['priorityLabel'] = $this->getTicketPriorityLabel($ticket['priority']);
-            $ticket['last_updated_by_name'] = '';
-            if(!empty($ticket['last_updated_by'])){
-                $userInfo = $this->acl_man->getUser($ticket['last_updated_by'], false);
-                if(!empty($userInfo)){
-                    $ticket['last_updated_by_name'] = ucwords($userInfo['firstname'] . ' ' . $userInfo['lastname']);
-                }
+            if (empty($ticket['last_updated_by_name'])) {
+                $ticket['last_updated_by_name'] = '';
             }
         }
 
@@ -58,6 +70,9 @@ class SupportdeskAlms extends Model
             $ticket['responses'] = $this->getTicketResponses($ticketId);
         }
 
+        //fetch the audit log entries
+        $ticket['audit_logs'] = $this->getTicketAuditLogs($ticketId);
+
         return $ticket;
     }
 
@@ -66,24 +81,38 @@ class SupportdeskAlms extends Model
     {
         $output = [];
 
-        $query = "SELECT t.*, c.category_name, " . sql_concatedata(["u.firstname", "' '", "u.lastname"]) . " AS ticket_owner FROM core_tickets AS t JOIN core_ticket_categories c ON t.category_id = c.id JOIN core_user AS u ON t.user_id = u.idst WHERE 1=1 ";
+        $query = "SELECT t.*, c.category_name, "
+            . sql_concatedata(["u.firstname", "' '", "u.lastname"]) . " AS ticket_owner, "
+            . sql_concatedata(["requested_user.firstname", "' '", "requested_user.lastname"]) . " AS requested_by_name, "
+            . sql_concatedata(["lub.firstname", "' '", "lub.lastname"]) . " AS last_updated_by_name "
+            . "FROM core_tickets AS t "
+            . "JOIN core_ticket_categories c ON t.category_id = c.id "
+            . "JOIN core_user AS u ON t.user_id = u.idst "
+            . "LEFT JOIN core_user AS requested_user ON t.requested_by = requested_user.idst "
+            . "LEFT JOIN core_user AS lub ON t.last_updated_by = lub.idst WHERE 1=1 ";
 
         $filterQuery = "";
-        if (!empty($status)) {
-            $filterQuery .= " AND t.status = '$status' ";
+        if (strtolower((string) $status) === 'overdue') {
+            $currentDate = sql_get_current_date();
+            $filterQuery .= " AND t.due_date IS NOT NULL AND t.due_date < $currentDate AND t.status NOT IN ('Resolved', 'Closed') ";
+        } elseif (!empty($status)) {
+            $statuses = array_map('trim', explode(',', $status));
+            $statuses = array_map('sql_escape_string', $statuses);
+            $filterQuery .= " AND t.status IN ('" . implode("','", $statuses) . "') ";
         }
 
          if (!empty($categoryId)) {
-             $filterQuery .= " AND t.category_id = '$categoryId' ";
+             $filterQuery .= " AND t.category_id = " . (int) $categoryId . " ";
          }
 
         if (!empty($search)) {
-            $filterQuery .= " AND (t.ticket_id LIKE '%$search%' OR t.subject LIKE '%$search%' OR t.description LIKE '%$search%' OR t.priority LIKE '%$search%' OR t.status LIKE '%$search%') ";
+            $search = sql_escape_string($search);
+            $filterQuery .= " AND (t.ticket_id LIKE '%" . $search . "%' OR t.subject LIKE '%" . $search . "%' OR t.description LIKE '%" . $search . "%' OR t.priority LIKE '%" . $search . "%' OR t.status LIKE '%" . $search . "%') ";
         }
 
         //check if the current user is a special user
-        $userFilterQuery = " AND t.user_id = " . $this->curUserIdst;
-        if (isSpecialUser()) {
+        $userFilterQuery = " AND (t.user_id = " . (int) $this->curUserIdst . " OR t.requested_by = " . (int) $this->curUserIdst . ')';
+        if (isAdmin() || isSpecialUser()) {
             $userFilterQuery = '';
         }
 
@@ -102,12 +131,8 @@ class SupportdeskAlms extends Model
 
         if ($res && sql_num_rows($res) > 0) {
             while ($row = sql_fetch_assoc($res)) {
-                $row['last_updated_by_name'] = '';
-                if(!empty($row['last_updated_by'])){
-                    $userInfo = $this->acl_man->getUser($row['last_updated_by'], false);
-                    if(!empty($userInfo)){
-                        $row['last_updated_by_name'] = ucwords($userInfo['firstname'] . ' ' . $userInfo['lastname']);
-                    }
+                if (empty($row['last_updated_by_name'])) {
+                    $row['last_updated_by_name'] = '';
                 }
                 $output[] = $row;
             }
@@ -136,7 +161,7 @@ class SupportdeskAlms extends Model
     public function getTicketAttachments($ticketId)
     {
         $attachments = [];
-        $query = "SELECT file_name FROM core_ticket_attachments WHERE ticket_id = '$ticketId' AND (response_id IS NULL OR response_id = '')";
+        $query = "SELECT file_name FROM core_ticket_attachments WHERE ticket_id = '" . sql_escape_string($ticketId) . "' AND (response_id IS NULL OR response_id = '')";
         $res = sql_query($query);
 
         if ($res && sql_num_rows($res) > 0) {
@@ -151,27 +176,49 @@ class SupportdeskAlms extends Model
     public function getTicketResponses($ticketId)
     {
         $responses = [];
+        $isStaff = isAdmin() || isSpecialUser();
+
         $query = "SELECT r.*, CONCAT(u.firstname,' ',u.lastname) AS responder_name
                   FROM core_ticket_responses AS r
                   JOIN core_user AS u ON r.user_id = u.idst
-                  WHERE r.ticket_id = '$ticketId'
-                  ORDER BY r.created_at DESC";
+                  WHERE r.ticket_id = '" . sql_escape_string($ticketId) . "'";
+        if (!$isStaff) {
+            $query .= " AND (r.is_internal IS NULL OR r.is_internal = 0)";
+        }
+        $query .= " ORDER BY r.created_at DESC";
         $res = sql_query($query);
 
         if ($res && sql_num_rows($res) > 0) {
             while ($response = sql_fetch_assoc($res)) {
-                $response['attachments'] = $this->getResponseAttachments($ticketId, $response['id']);
-                $responses[] = $response;
+                $response['is_internal'] = (int) ($response['is_internal'] ?? 0) > 0;
+                $responses[$response['id']] = $response;
             }
         }
 
-        return $responses;
+        // Load the attachments for all responses in a single query.
+        if (!empty($responses)) {
+            $attQuery = "SELECT response_id, file_name FROM core_ticket_attachments
+                         WHERE ticket_id = '" . sql_escape_string($ticketId) . "'
+                           AND response_id IS NOT NULL AND response_id != ''
+                         ORDER BY uploaded_at ASC";
+            $attRes = sql_query($attQuery);
+            if ($attRes && sql_num_rows($attRes) > 0) {
+                while ($att = sql_fetch_assoc($attRes)) {
+                    $responseId = $att['response_id'];
+                    if (isset($responses[$responseId])) {
+                        $responses[$responseId]['attachments'][] = $att['file_name'];
+                    }
+                }
+            }
+        }
+
+        return array_values($responses);
     }
 
     public function getResponseAttachments($ticketId, $responseId)
     {
         $attachments = [];
-        $query = "SELECT file_name FROM core_ticket_attachments WHERE ticket_id = '$ticketId' AND response_id = '$responseId'";
+        $query = "SELECT file_name FROM core_ticket_attachments WHERE ticket_id = '" . sql_escape_string($ticketId) . "' AND response_id = '" . sql_escape_string($responseId) . "'";
         $res = sql_query($query);
 
         if ($res && sql_num_rows($res) > 0) {
@@ -181,6 +228,46 @@ class SupportdeskAlms extends Model
         }
 
         return $attachments;
+    }
+
+    public function getTicketAuditLogs($ticketId)
+    {
+        return TicketAuditLogger::getLogs($ticketId);
+    }
+
+    /**
+     * Convenience wrapper so the controller and other features can log audit
+     * entries without having to load the logger themselves.
+     */
+    public function logAudit($ticketId, $action, $description = '', $oldValue = null, $newValue = null, $userId = null)
+    {
+        return TicketAuditLogger::log($ticketId, $action, $description, $oldValue, $newValue, $userId);
+    }
+
+    /**
+     * Log the first time the current user views a ticket after it was created.
+     * A 'viewed' entry is recorded once per user per ticket, so the Activity
+     * Log timeline is not flooded on every page load.
+     */
+    public function logFirstView($ticketId)
+    {
+        if (empty($ticketId)) {
+            return;
+        }
+
+        $ticketId = sanitizeData($ticketId);
+        $userId = (int) $this->curUserIdst;
+
+        $res = sql_query("SELECT 1 FROM core_ticket_audit_logs
+                          WHERE ticket_id = '" . $ticketId . "'
+                            AND action = '" . TicketAuditLogger::VIEWED . "'
+                            AND user_id = $userId");
+
+        if ($res && sql_num_rows($res) > 0) {
+            return;
+        }
+
+        TicketAuditLogger::log($ticketId, TicketAuditLogger::VIEWED, 'Ticket viewed for the first time', null, null, $userId);
     }
 
     public function getCategories()
@@ -201,7 +288,7 @@ class SupportdeskAlms extends Model
 
     public function getCategory($category_id)
     {
-        $query = "SELECT * FROM core_ticket_categories WHERE id = '$category_id'";
+        $query = "SELECT * FROM core_ticket_categories WHERE id = " . (int) $category_id;
         $output = [];
 
         $res = sql_query($query);
@@ -221,31 +308,34 @@ class SupportdeskAlms extends Model
             return false;
         }
 
+        if (!SupportdeskHelper::isPriority($priority)) {
+            $priority = SupportdeskHelper::PRIORITY_LOW;
+        }
+
+        $categoryName = sql_escape_string($categoryName);
+        $priority = sql_escape_string($priority);
+        $sla = max(0, (int) $sla);
+
         if ($categoryId) {
+            $categoryId = (int) $categoryId;
             $query = "UPDATE core_ticket_categories
                       SET category_name = '$categoryName', sla = $sla, priority = '$priority', updated_at = $currentDate
                       WHERE id = $categoryId";
             $result = sql_query($query);
 
-            if ($result) {
-                return true;
-            }
-            return false;
-        } else {
-            $query = "INSERT INTO core_ticket_categories (category_name, sla, priority)
-                      VALUES ('$categoryName', $sla, '$priority')";
-            $result = sql_query($query);
-
-            if ($result) {
-                return true;
-            }
-            return false;
+            return (bool) $result;
         }
+
+        $query = "INSERT INTO core_ticket_categories (category_name, sla, priority)
+                  VALUES ('$categoryName', $sla, '$priority')";
+        $result = sql_query($query);
+
+        return (bool) $result;
     }
 
     public function deleteCategory($categoryId)
     {
-        $query = "DELETE FROM core_ticket_categories WHERE id = $categoryId";
+        $query = "DELETE FROM core_ticket_categories WHERE id = " . (int) $categoryId;
 
         $res = sql_query($query);
 
@@ -257,47 +347,63 @@ class SupportdeskAlms extends Model
         $analytics = [];
 
         //check if the current user is a special user
-        $userFilterQuery = " AND user_id = " . $this->curUserIdst;
-        if (isSpecialUser()) {
+        $userFilterQuery = " AND (user_id = " . (int) $this->curUserIdst . " OR requested_by = " . (int) $this->curUserIdst . ')';
+        if (isAdmin() || isSpecialUser()) {
             $userFilterQuery = '';
         }
 
-        //Query for total tickets
-        $queryTotal = "SELECT COUNT(*) as total FROM core_tickets WHERE 1 = 1 $userFilterQuery";
-        $resultTotal = sql_query($queryTotal);
-        $analytics['totalTickets'] = sql_fetch_assoc($resultTotal)['total'] ?? 0;
+        // Single aggregate query instead of four separate COUNT queries.
+        $currentDate = sql_get_current_date();
+        $query = "SELECT
+                    COUNT(*) AS total_tickets,
+                    SUM(CASE WHEN status IN ('Open', 'In Progress', 'Waiting for Customer') THEN 1 ELSE 0 END) AS active_tickets,
+                    SUM(CASE WHEN status = 'Resolved' THEN 1 ELSE 0 END) AS resolved_tickets,
+                    SUM(CASE WHEN status = 'Closed' THEN 1 ELSE 0 END) AS closed_tickets,
+                    SUM(CASE WHEN status NOT IN ('Resolved', 'Closed') AND due_date IS NOT NULL AND due_date < $currentDate THEN 1 ELSE 0 END) AS overdue_tickets
+                  FROM core_tickets WHERE 1 = 1 $userFilterQuery";
 
-        //Query for active tickets (Open and In Progress)
-        $queryActive = "SELECT COUNT(*) as total FROM core_tickets WHERE status IN ('Open', 'In Progress') $userFilterQuery";
-        $resultActive = sql_query($queryActive);
-        $analytics['activeTickets'] = sql_fetch_assoc($resultActive)['total'] ?? 0;
+        $result = sql_query($query);
+        $row = $result ? sql_fetch_assoc($result) : [];
 
-        //Query for resolved tickets
-        $queryResolved = "SELECT COUNT(*) as total FROM core_tickets WHERE status IN ('Resolved', 'Closed') $userFilterQuery";
-
-        $resultResolved = sql_query($queryResolved);
-        $analytics['resolvedTickets'] = sql_fetch_assoc($resultResolved)['total'] ?? 0;
-
-        //Query for closed tickets
-        $queryClosed = "SELECT COUNT(*) as total FROM core_tickets WHERE status = 'Closed' $userFilterQuery";
-        $resultClosed = sql_query($queryClosed);
-        $analytics['closedTickets'] = sql_fetch_assoc($resultClosed)['total'] ?? 0;
+        $analytics['totalTickets'] = (int) ($row['total_tickets'] ?? 0);
+        $analytics['activeTickets'] = (int) ($row['active_tickets'] ?? 0);
+        $analytics['resolvedTickets'] = (int) ($row['resolved_tickets'] ?? 0);
+        $analytics['closedTickets'] = (int) ($row['closed_tickets'] ?? 0);
+        $analytics['overdueTickets'] = (int) ($row['overdue_tickets'] ?? 0);
 
         return $analytics;
     }
 
-    public function saveTicket($categoryId, $subject, $description, $priority = 'Low', $attachments = [])
+    public function saveTicket($categoryId, $subject, $description, $priority = 'Low', $attachments = [], $requestedBy = null)
     {
-        $categoryId = sanitizeData($categoryId);
-        $subject = sanitizeData($subject);
-        $description = sanitizeData($description);
-        $priority = !empty($priority) ? sanitizeData($priority) : 'Low';
+        $categoryId = (int) $categoryId;
+        $subject = trim((string) $subject);
+        $description = SupportdeskHelper::sanitizeRichText($description);
+        $priority = !empty($priority) ? $priority : 'Low';
+
+        if (!SupportdeskHelper::isPriority($priority)) {
+            return false;
+        }
+        if ($categoryId <= 0 || !$this->categoryExists($categoryId)) {
+            return false;
+        }
+
         $ticketId = $this->generateTicketId();
-        $userId = $this->curUserIdst;
+        $userId = (int) $this->curUserIdst;
+        $requestedBy = (isAdmin() || isSpecialUser()) && !empty($requestedBy) ? (int) $requestedBy : $userId;
+
+        if (!$this->userExists($requestedBy)) {
+            return 'invalid_requester';
+        }
         $current_date = DATE('Y-m-d H:i:s');
 
-        $query = "INSERT INTO core_tickets (ticket_id, user_id, category_id, subject, description, priority, status, created_at, updated_at)
-                VALUES ('$ticketId', '$userId', '$categoryId', '$subject', '$description', '$priority', 'Open','$current_date','$current_date')";
+        $category = $this->getCategory($categoryId);
+        $slaHours = (int) ($category['sla'] ?? 0);
+        $dueDate = SupportdeskHelper::calculateDueDate($current_date, $slaHours);
+        $dueDateSql = $dueDate !== null ? "'" . sql_escape_string($dueDate) . "'" : 'NULL';
+
+        $query = "INSERT INTO core_tickets (ticket_id, user_id, requested_by, category_id, subject, description, priority, status, due_date, created_at, updated_at)
+                VALUES ('" . sql_escape_string($ticketId) . "', $userId, $requestedBy, $categoryId, '" . sql_escape_string($subject) . "', '" . sql_escape_string($description) . "', '" . sql_escape_string($priority) . "', 'Open', $dueDateSql, '$current_date', '$current_date')";
 
         $res = sql_query($query);
 
@@ -306,34 +412,130 @@ class SupportdeskAlms extends Model
                 $this->handleFileUploads($ticketId, $attachments);
             }
 
+            TicketAuditLogger::log(
+                $ticketId,
+                TicketAuditLogger::CREATED,
+                'Created the ticket',
+                null,
+                [
+                    'subject' => $subject,
+                    'priority' => $priority,
+                    'category_id' => $categoryId,
+                    'requested_by' => $requestedBy,
+                    'due_date' => $dueDate,
+                ]
+            );
+
             $this->notifyAdminOnTicketCreation($ticketId);
+            $this->notifyRequestedByOnTicketCreation($ticketId);
             return true;
         }
 
         return false;
     }
 
-    public function saveTicketReply($ticketId, $response, $status, $attachments = [])
+    public function getRequestableUsers()
     {
-        $ticketId = sanitizeData($ticketId);
-        $response = sanitizeData($response);
-        $status = sanitizeData($status);
-        $userId = $this->curUserIdst;
+        $users = [];
+        $query = "SELECT idst, userid, firstname, lastname FROM core_user WHERE userid NOT IN ('/Anonymous') AND userid != '' ORDER BY firstname, lastname, idst";
+        $res = sql_query($query);
+
+        if ($res && sql_num_rows($res) > 0) {
+            while ($user = sql_fetch_assoc($res)) {
+                $user['userid'] = $this->acl_man->relativeId($user['userid']);
+                $users[] = $user;
+            }
+        }
+
+        return $users;
+    }
+
+    private function userExists($userId)
+    {
+        $userId = (int) $userId;
+        if ($userId <= 0) {
+            return false;
+        }
+
+        $res = sql_query("SELECT idst FROM core_user WHERE idst = $userId");
+        return $res && sql_num_rows($res) > 0;
+    }
+
+    private function categoryExists($categoryId)
+    {
+        $categoryId = (int) $categoryId;
+        if ($categoryId <= 0) {
+            return false;
+        }
+
+        $res = sql_query("SELECT id FROM core_ticket_categories WHERE id = $categoryId");
+        return $res && sql_num_rows($res) > 0;
+    }
+
+    public function saveTicketReply($ticketId, $response, $status, $attachments = [], $isInternal = false, $resolutionSummary = null)
+    {
+        $ticketId = sql_escape_string($ticketId);
+        $response = SupportdeskHelper::sanitizeRichText($response);
+        $resolutionSummary = SupportdeskHelper::sanitizeRichText($resolutionSummary);
+        $userId = (int) $this->curUserIdst;
         $userType = isSpecialUser() ? 'Agent' : 'User';
         $currentTime = date('Y-m-d H:i:s');
 
-        $responseId = null;
+        // Only staff may post internal (staff-only) notes.
+        if (!isAdmin() && !isSpecialUser()) {
+            $isInternal = false;
+            $resolutionSummary = null;
+        }
+        $isInternal = $isInternal ? 1 : 0;
 
-        if (!empty($response)) {
-            $query = "INSERT INTO core_ticket_responses (ticket_id, user_id, user_type, response, created_at)
-                      VALUES ('$ticketId', '$userId', '$userType', '$response', '$currentTime')";
+        $responseId = null;
+        $responseIsEmpty = SupportdeskHelper::isEmptyRichText($response);
+        $hasFiles = !empty($attachments) && !empty($attachments['name'][0]) && $attachments['error'][0] !== UPLOAD_ERR_NO_FILE;
+
+        $oldStatus = '';
+        $oldStatusRes = sql_query("SELECT status FROM core_tickets WHERE ticket_id = '$ticketId'");
+        if ($oldStatusRes && sql_num_rows($oldStatusRes) > 0) {
+            $oldStatusRow = sql_fetch_assoc($oldStatusRes);
+            $oldStatus = $oldStatusRow['status'] ?? '';
+        }
+
+        if (!SupportdeskHelper::isStatus($status) || !SupportdeskHelper::canTransition($oldStatus, $status)) {
+            return false;
+        }
+
+        // Resolving a ticket requires a resolution summary (staff only).
+        if ($status === SupportdeskHelper::STATUS_RESOLVED && $oldStatus !== SupportdeskHelper::STATUS_RESOLVED && empty($resolutionSummary)) {
+            return 'resolution_required';
+        }
+
+        // Internal notes must contain a message.
+        if ($isInternal && $responseIsEmpty) {
+            return false;
+        }
+
+        // A reply must contain a message, an attachment or a status change.
+        if ($responseIsEmpty && !$hasFiles && $oldStatus === $status) {
+            return false;
+        }
+
+        if (!$responseIsEmpty || $hasFiles) {
+            $query = "INSERT INTO core_ticket_responses (ticket_id, user_id, user_type, is_internal, response, created_at)
+                      VALUES ('$ticketId', $userId, '" . sql_escape_string($userType) . "', $isInternal, '" . sql_escape_string($response) . "', '$currentTime')";
 
             $res = sql_query($query);
 
             if ($res && sql_affected_rows() > 0) {
                 $responseId = sql_insert_id();
 
-                if ($attachments && $attachments['error'][0] !== UPLOAD_ERR_NO_FILE) {
+                TicketAuditLogger::log(
+                    $ticketId,
+                    TicketAuditLogger::REPLY_ADDED,
+                    $isInternal ? 'Added an internal note' : 'Added a reply',
+                    null,
+                    ['response' => $response]
+                );
+
+                if ($hasFiles) {
                     $this->handleFileUploads($ticketId, $attachments, $responseId);
                 }
             } else {
@@ -341,18 +543,56 @@ class SupportdeskAlms extends Model
             }
         }
 
-        // Update ticket status and last_reply
+        // Update ticket status, last_reply and (when provided) resolution summary
+        $resolutionSet = '';
+        if (!empty($resolutionSummary)) {
+            $resolutionSet = "resolution_summary = '" . sql_escape_string($resolutionSummary) . "', ";
+        }
         $updateQuery = "UPDATE core_tickets
-                        SET status = '$status', last_reply = '$currentTime', last_updated_by = '$userId', updated_at = '$currentTime'
+                        SET $resolutionSet status = '" . sql_escape_string($status) . "', last_reply = '$currentTime', last_updated_by = $userId, updated_at = '$currentTime'
                         WHERE ticket_id = '$ticketId'";
         $updateRes = sql_query($updateQuery);
 
         if ($updateRes) {
-            $actionDetails = [
-                'type' => !empty($response) ? 'response' : 'update',
-                'response' => $response,
-            ];
-            $this->notifyUserOnTicketUpdate($ticketId, $actionDetails);
+            // Pure internal notes are invisible to the requester, so no email is sent.
+            if (!($isInternal && $oldStatus === $status)) {
+                $actionDetails = [
+                    'type' => $oldStatus !== $status ? 'status_change' : (!$responseIsEmpty ? 'response' : 'update'),
+                    'response' => $response,
+                    'status' => $status,
+                ];
+                $this->notifyUserOnTicketUpdate($ticketId, $actionDetails);
+            }
+
+            // Record status transitions triggered from the reply form
+            if ($oldStatus !== $status) {
+                switch ($status) {
+                    case 'Resolved':
+                        $auditAction = TicketAuditLogger::RESOLVED;
+                        $description = 'Resolved the ticket';
+                        break;
+                    case 'Closed':
+                        $auditAction = TicketAuditLogger::CLOSED;
+                        $description = 'Closed the ticket';
+                        break;
+                    default:
+                        $auditAction = TicketAuditLogger::STATUS_CHANGED;
+                        $description = 'Changed status';
+                        break;
+                }
+
+                TicketAuditLogger::log($ticketId, $auditAction, $description, $oldStatus, $status);
+            }
+
+            if (!empty($resolutionSummary)) {
+                TicketAuditLogger::log(
+                    $ticketId,
+                    TicketAuditLogger::RESOLVED,
+                    'Added a resolution summary',
+                    null,
+                    ['resolution_summary' => $resolutionSummary]
+                );
+            }
 
             return true;
         }
@@ -370,33 +610,123 @@ class SupportdeskAlms extends Model
     {
         $allowedTypes = ['image/jpeg', 'image/png', 'application/pdf'];
         $maxFileSize = 5 * 1024 * 1024; // 5MB
+        $result = ['saved' => 0, 'rejected' => 0];
+
+        if (empty($attachments) || empty($attachments['name'])) {
+            return $result;
+        }
 
         $uploadDir = str_replace('\\', '/', _files_app_ . '/tickets/' . $ticketId);
 
-        if (!is_dir($uploadDir) && !mkdir($uploadDir, 0777, true)) {
-            return false;
+        if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true)) {
+            return $result;
         }
-
 
         $currentTime = date('Y-m-d H:i:s');
         foreach ($attachments['name'] as $index => $fileName) {
-            if ($attachments['error'][$index] === UPLOAD_ERR_OK) {
-                $tmpName = $attachments['tmp_name'][$index];
-                $newFileName = uniqid() . '-' . sanitize_filename(basename($fileName));
-                $filePath = $uploadDir . '/' . $newFileName;
+            if ($attachments['error'][$index] !== UPLOAD_ERR_OK) {
+                continue;
+            }
 
-                if (in_array(mime_content_type($tmpName), $allowedTypes) && filesize($tmpName) <= $maxFileSize) {
-                    if (move_uploaded_file($tmpName, $filePath)) {
-                        if (!empty($responseId)) {
-                            $query = "INSERT INTO core_ticket_attachments (ticket_id, response_id, file_name, uploaded_at) VALUES ('$ticketId', $responseId, '$newFileName', '$currentTime')";
-                        } else {
-                            $query = "INSERT INTO core_ticket_attachments (ticket_id, file_name, uploaded_at) VALUES ('$ticketId', '$newFileName', '$currentTime')";
-                        }
-                        sql_query($query);
-                    }
+            $tmpName = $attachments['tmp_name'][$index];
+            if (!is_uploaded_file($tmpName)) {
+                $result['rejected']++;
+                continue;
+            }
+
+            $ext = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+            $mime = mime_content_type($tmpName);
+
+            $extToMime = [
+                'jpeg' => 'image/jpeg',
+                'jpg' => 'image/jpeg',
+                'png' => 'image/png',
+                'pdf' => 'application/pdf',
+            ];
+
+            if (!isset($extToMime[$ext]) || !in_array($mime, $allowedTypes, true) || (int) $attachments['size'][$index] <= 0 || (int) $attachments['size'][$index] > $maxFileSize) {
+                $result['rejected']++;
+                continue;
+            }
+
+            $newFileName = uniqid() . '-' . sanitize_filename(basename($fileName));
+            $filePath = $uploadDir . '/' . $newFileName;
+
+            if (move_uploaded_file($tmpName, $filePath)) {
+                $escapedTicketId = sql_escape_string($ticketId);
+                $escapedFileName = sql_escape_string($newFileName);
+
+                if (!empty($responseId)) {
+                    $query = "INSERT INTO core_ticket_attachments (ticket_id, response_id, file_name, uploaded_at) VALUES ('$escapedTicketId', " . (int) $responseId . ", '$escapedFileName', '$currentTime')";
+                } else {
+                    $query = "INSERT INTO core_ticket_attachments (ticket_id, file_name, uploaded_at) VALUES ('$escapedTicketId', '$escapedFileName', '$currentTime')";
+                }
+                sql_query($query);
+
+                TicketAuditLogger::log(
+                    $ticketId,
+                    TicketAuditLogger::ATTACHMENT_UPLOADED,
+                    'Uploaded an attachment',
+                    null,
+                    ['file_name' => $newFileName]
+                );
+
+                $result['saved']++;
+            } else {
+                $result['rejected']++;
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Remove the physical files (and directory) stored for a ticket.
+     */
+    public function deleteTicketFiles($ticketId)
+    {
+        $dir = str_replace('\\', '/', _files_app_ . '/tickets/' . $ticketId);
+        if (!is_dir($dir)) {
+            return;
+        }
+
+        $files = glob($dir . '/*');
+        if (is_array($files)) {
+            foreach ($files as $file) {
+                if (is_file($file)) {
+                    @unlink($file);
                 }
             }
         }
+
+        @rmdir($dir);
+    }
+
+    /**
+     * Whether the current user is allowed to interact with the given ticket.
+     * Staff may act on any ticket; regular users only on their own tickets
+     * (owner or requested-by).
+     *
+     * @param mixed $ticketId
+     *
+     * @return bool
+     */
+    public function canAccessTicket($ticketId)
+    {
+        if (empty($ticketId)) {
+            return false;
+        }
+
+        if (isAdmin() || isSpecialUser()) {
+            return true;
+        }
+
+        $ticketId = sql_escape_string($ticketId);
+        $res = sql_query("SELECT ticket_id FROM core_tickets
+                          WHERE ticket_id = '$ticketId'
+                            AND (user_id = " . (int) $this->curUserIdst . " OR requested_by = " . (int) $this->curUserIdst . ')');
+
+        return $res && sql_num_rows($res) > 0;
     }
 
     public function getTicketStatusLabel($status)
@@ -404,13 +734,14 @@ class SupportdeskAlms extends Model
         $statusClasses = [
             'Open' => 'label label-primary',
             'In Progress' => 'label label-warning',
+            'Waiting for Customer' => 'label label-info',
             'Resolved' => 'label label-success',
             'Closed' => 'label label-danger',
         ];
 
         $labelClass = $statusClasses[$status] ?? 'label label-default';
 
-        return "<span class=\"$labelClass rounded-pill px-3\">$status</span>";
+        return "<span class=\"$labelClass rounded-pill px-3\">" . htmlspecialchars($status, ENT_QUOTES, 'UTF-8') . "</span>";
     }
 
     public function getTicketPriorityLabel($priority)
@@ -424,7 +755,7 @@ class SupportdeskAlms extends Model
 
         $labelClass = $priorityClasses[$priority] ?? 'label label-default';
 
-        return "<span class=\"$labelClass rounded-pill px-3\">$priority</span>";
+        return "<span class=\"$labelClass rounded-pill px-3\">" . htmlspecialchars($priority, ENT_QUOTES, 'UTF-8') . "</span>";
     }
 
     public function updateTicket($ticketId, array $fields)
@@ -433,17 +764,61 @@ class SupportdeskAlms extends Model
             return false;
         }
 
-        $ticketId = sanitizeData($ticketId);
+        $ticketId = sql_escape_string($ticketId);
         $currentDate = Date('Y-m-d H:i:s');
-        $userId = $this->curUserIdst;
+        $userId = (int) $this->curUserIdst;
 
+        $oldTicket = $this->getTicket($ticketId, false);
+
+        // Resolving a ticket requires a resolution summary (staff only).
+        $requestedStatus = $fields['status'] ?? '';
+        $oldStatus = $oldTicket['status'] ?? '';
+        if ($requestedStatus === SupportdeskHelper::STATUS_RESOLVED
+            && $oldStatus !== SupportdeskHelper::STATUS_RESOLVED
+            && empty(trim((string) ($fields['resolution_summary'] ?? '')))) {
+            return 'resolution_required';
+        }
+
+        $allowedColumns = ['status', 'priority', 'category_id', 'due_date', 'resolution_summary'];
         $updateFields = [];
         foreach ($fields as $column => $value) {
-            $updateFields[] = "$column = '" . sanitizeData($value) . "'";
+            if (!in_array($column, $allowedColumns, true)) {
+                continue;
+            }
+
+            switch ($column) {
+                case 'status':
+                    if (!SupportdeskHelper::isStatus($value)) {
+                        continue 2;
+                    }
+                    $value = sql_escape_string($value);
+                    break;
+                case 'priority':
+                    if (!SupportdeskHelper::isPriority($value)) {
+                        continue 2;
+                    }
+                    $value = sql_escape_string($value);
+                    break;
+                case 'category_id':
+                    $value = (int) $value;
+                    if ($value <= 0) {
+                        continue 2;
+                    }
+                    break;
+                default:
+                    $value = sql_escape_string($value);
+                    break;
+            }
+
+            $updateFields[] = "$column = '$value'";
+        }
+
+        if (empty($updateFields)) {
+            return false;
         }
 
         $setClause = implode(', ', $updateFields);
-        $query = "UPDATE core_tickets SET $setClause,  last_updated_by = '$userId', updated_at = '$currentDate' WHERE ticket_id = '$ticketId'";
+        $query = "UPDATE core_tickets SET $setClause, last_updated_by = $userId, updated_at = '$currentDate' WHERE ticket_id = '$ticketId'";
         $res = sql_query($query);
 
         $result = $res && sql_affected_rows() > 0;
@@ -456,6 +831,9 @@ class SupportdeskAlms extends Model
                             'type' => 'status_change',
                             'status' => $value
                         ]);
+
+                        $oldStatus = $oldTicket['status'] ?? '';
+                        $this->auditStatusChange($ticketId, $oldStatus, $value);
                         break;
 
                     case 'priority':
@@ -463,6 +841,14 @@ class SupportdeskAlms extends Model
                             'type' => 'priority_change',
                             'priority' => $value
                         ]);
+
+                        TicketAuditLogger::log(
+                            $ticketId,
+                            TicketAuditLogger::PRIORITY_CHANGED,
+                            'Changed priority',
+                            $oldTicket['priority'] ?? null,
+                            $value
+                        );
                         break;
 
                     case 'category_id':
@@ -472,6 +858,14 @@ class SupportdeskAlms extends Model
                                 'type' => 'category_change',
                                 'category' => $category_name
                             ]);
+
+                            TicketAuditLogger::log(
+                                $ticketId,
+                                TicketAuditLogger::CATEGORY_CHANGED,
+                                'Changed category',
+                                $oldTicket['category_name'] ?? null,
+                                $category_name
+                            );
                         }
                         break;
 
@@ -480,6 +874,14 @@ class SupportdeskAlms extends Model
                             'type' => 'due_date_change',
                             'due_date' => $value
                         ]);
+
+                        TicketAuditLogger::log(
+                            $ticketId,
+                            TicketAuditLogger::DUE_DATE_CHANGED,
+                            'Changed due date',
+                            $oldTicket['due_date'] ?? null,
+                            $value
+                        );
                         break;
                 }
             }
@@ -488,19 +890,61 @@ class SupportdeskAlms extends Model
         return $result;
     }
 
+    /**
+     * Map a status transition to a specific audit action (reopen/close/resolve)
+     * and record it with the old -> new values.
+     */
+    private function auditStatusChange($ticketId, $oldStatus, $newStatus)
+    {
+        if (empty($oldStatus) || $oldStatus === $newStatus) {
+            return;
+        }
+
+        switch ($newStatus) {
+            case 'Open':
+                $action = TicketAuditLogger::REOPENED;
+                $description = 'Reopened the ticket';
+                break;
+            case 'Closed':
+                $action = TicketAuditLogger::CLOSED;
+                $description = 'Closed the ticket';
+                break;
+            case 'Resolved':
+                $action = TicketAuditLogger::RESOLVED;
+                $description = 'Resolved the ticket';
+                break;
+            default:
+                $action = TicketAuditLogger::STATUS_CHANGED;
+                $description = 'Changed status';
+                break;
+        }
+
+        TicketAuditLogger::log($ticketId, $action, $description, $oldStatus, $newStatus);
+    }
+
     public function deleteTicket($ticketId)
     {
         if (empty($ticketId)) {
             return false;
         }
 
-        $ticketId = sanitizeData($ticketId);
+        $ticketId = sql_escape_string($ticketId);
+
+        TicketAuditLogger::log($ticketId, TicketAuditLogger::DELETED, 'Deleted the ticket');
+
+        $this->deleteTicketFiles($ticketId);
 
         $query = "DELETE FROM core_ticket_responses WHERE ticket_id = '$ticketId'";
         sql_query($query);
 
-        $query1 = "DELETE FROM core_tickets WHERE ticket_id = '$ticketId'";
-        $res = sql_query($query1);
+        $query = "DELETE FROM core_ticket_attachments WHERE ticket_id = '$ticketId'";
+        sql_query($query);
+
+        $query = "DELETE FROM core_ticket_audit_logs WHERE ticket_id = '$ticketId'";
+        sql_query($query);
+
+        $query = "DELETE FROM core_tickets WHERE ticket_id = '$ticketId'";
+        $res = sql_query($query);
 
         return $res && sql_affected_rows() > 0;
     }
@@ -510,29 +954,40 @@ class SupportdeskAlms extends Model
     {
         $currentUserId = $this->curUserIdst;
 
-        $query = "SELECT user_id FROM core_tickets WHERE ticket_id = '$ticketId'";
+        $query = "SELECT user_id, requested_by FROM core_tickets WHERE ticket_id = '" . sql_escape_string($ticketId) . "'";
         $res = sql_query($query);
-        $ticketCreatorId = ($res && sql_num_rows($res) > 0) ? sql_fetch_assoc($res)['user_id'] : null;
+        $ticket = ($res && sql_num_rows($res) > 0) ? sql_fetch_assoc($res) : null;
+        $ticketCreatorId = $ticket['user_id'] ?? null;
+        $requestedById = $ticket['requested_by'] ?? null;
 
         if (!$ticketCreatorId) {
-            return null;
+            return [];
         }
 
-        if ($currentUserId == $ticketCreatorId) {
-            $participants = [];
-            $query = "SELECT DISTINCT user_id, created_at FROM core_ticket_responses WHERE ticket_id = '$ticketId' AND user_id != '$currentUserId' ORDER BY created_at DESC";
-            $res = sql_query($query);
+        return array_values(array_unique(array_filter([$ticketCreatorId, $requestedById], function ($userId) use ($currentUserId) {
+            return !empty($userId) && (int) $userId !== (int) $currentUserId;
+        })));
+    }
 
-            if ($res && sql_num_rows($res) > 0) {
-                while ($row = sql_fetch_assoc($res)) {
-                    $participants[] = $row['user_id'];
-                }
-            }
-
-            return count($participants) > 0 ? $participants[0] : null;
+    private function notifyRequestedByOnTicketCreation($ticketId)
+    {
+        $ticket = $this->getTicket($ticketId, false);
+        if (empty($ticket['requested_by']) || (int) $ticket['requested_by'] === (int) $ticket['user_id']) {
+            return;
         }
 
-        return $ticketCreatorId;
+        $res = sql_query("SELECT email FROM core_user WHERE idst = " . (int) $ticket['requested_by']);
+        $recipientEmail = ($res && sql_num_rows($res) > 0) ? sql_fetch_assoc($res)['email'] : null;
+        if (empty($recipientEmail)) {
+            return;
+        }
+
+        $subject = "A Support Ticket Was Raised for You: {$ticket['subject']} ({$ticketId})";
+        $message = "<p>A support ticket has been raised on your behalf.</p>"
+            . "<p><strong>Ticket ID:</strong> {$ticketId}</p>"
+            . "<p><strong>Subject:</strong> {$ticket['subject']}</p>"
+            . "<p>Please log in to view the ticket and any future updates.</p>";
+        $this->mailer->SendMail([$recipientEmail], $subject, $message, null);
     }
 
     public function notifyAdminOnTicketCreation($ticketId)
@@ -543,8 +998,7 @@ class SupportdeskAlms extends Model
 
         $ticketDetails = $this->getTicket($ticketId, false);
         $supportEmail = \FormaLms\lib\Get::sett('supportdesk_supportmail', 'info@tangerine365.com');
-        $supportCCEmail = 'semeton@zercomsystems.com ebenezer@zercomsystems.com ogechi@zercomsystems.com priscilla@zercomsystems.com';
-        $supportCCEmail .= \FormaLms\lib\Get::sett('supportdesk_supportaltmail', 'info@zercomsystems.com');
+        $supportCCEmail = \FormaLms\lib\Get::sett('supportdesk_supportcc', '');
 
         $supportEmails = $this->getSupportMails();
         $sendTo = !empty($supportEmails) ? $supportEmails : [$supportEmail];
@@ -564,9 +1018,10 @@ class SupportdeskAlms extends Model
             <p>Please log in to the admin panel to view more details.</p>
         ";
 
-
-        $params['recipientscc'] = !empty($supportCCEmail) ? trim($supportCCEmail) : '';
-        $params['use_recipient_aclname'] = true;
+        $params = [];
+        if (!empty($supportCCEmail)) {
+            $params['recipientscc'] = trim($supportCCEmail);
+        }
 
         $this->mailer->SendMail($sendTo, $subject, $message, $sender, [], $params);
     }
@@ -577,15 +1032,25 @@ class SupportdeskAlms extends Model
         $actionType = $actionDetails['type'];
 
         $sender = null;
-        $ticketDetails = $this->getTicket($ticketId);
+        $ticketDetails = $this->getTicket($ticketId, false);
         $subject = "Update on Your Ticket: {$ticketDetails['subject']} {$ticketId}";
 
-        $recipientId = $this->getNotificationRecipient($ticketId);
-        $query = "SELECT email FROM core_user WHERE idst = '$recipientId'";
+        $recipientIds = $this->getNotificationRecipient($ticketId);
+        if (empty($recipientIds)) {
+            return false;
+        }
+        $query = 'SELECT email FROM core_user WHERE idst IN (' . implode(',', array_map('intval', $recipientIds)) . ')';
         $res = sql_query($query);
-        $recipientEmail = ($res && sql_num_rows($res) > 0) ? sql_fetch_assoc($res)['email'] : null;
+        $recipientEmails = [];
+        if ($res && sql_num_rows($res) > 0) {
+            while ($recipient = sql_fetch_assoc($res)) {
+                if (!empty($recipient['email'])) {
+                    $recipientEmails[] = $recipient['email'];
+                }
+            }
+        }
 
-        if (!$recipientEmail) {
+        if (empty($recipientEmails)) {
             return false;
         }
 
@@ -641,13 +1106,13 @@ class SupportdeskAlms extends Model
                 break;
         }
 
-        $supportCCEmail = 'semeton@zercomsystems.com ebenezer@zercomsystems.com ogechi@zercomsystems.com priscilla@zercomsystems.com';
-        $supportCCEmail .= \FormaLms\lib\Get::sett('supportdesk_supportaltmail', 'info@zercomsystems.com');
-        $supportEmails = $this->getSupportMails();
-        $ccTo = !empty($supportEmails) ? $supportEmails : $supportCCEmail;
-        $params['recipientscc'] = $supportCCEmail . !empty($ccTo) ? implode(' ',$ccTo) : '';
+        $supportCCEmail = \FormaLms\lib\Get::sett('supportdesk_supportcc', '');
+        $params = [];
+        if (!empty($supportCCEmail)) {
+            $params['recipientscc'] = trim($supportCCEmail);
+        }
 
-        $this->mailer->SendMail([$recipientEmail], $subject, $message, $sender,[],$params);
+        $this->mailer->SendMail($recipientEmails, $subject, $message, $sender, [], $params);
     }
 
     public function getSupportEmails(){
@@ -684,35 +1149,32 @@ class SupportdeskAlms extends Model
     {
         $currentDate = sql_get_current_date();
 
-        if (empty($email)) {
+        $email = trim((string) $email);
+        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             return false;
         }
+        $email = sql_escape_string($email);
 
         if ($emailId) {
+            $emailId = (int) $emailId;
             $query = "UPDATE core_tickets_support_emails
                       SET email = '$email', updated_at = $currentDate
                       WHERE id = $emailId";
             $result = sql_query($query);
 
-            if ($result) {
-                return true;
-            }
-            return false;
-        } else {
-            $query = "INSERT INTO core_tickets_support_emails (email)
-                      VALUES ('$email')";
-            $result = sql_query($query);
-
-            if ($result) {
-                return true;
-            }
-            return false;
+            return (bool) $result;
         }
+
+        $query = "INSERT INTO core_tickets_support_emails (email)
+                  VALUES ('$email')";
+        $result = sql_query($query);
+
+        return (bool) $result;
     }
 
     public function deleteSupportEmail($emailId)
     {
-        $query = "DELETE FROM core_tickets_support_emails WHERE id = $emailId";
+        $query = "DELETE FROM core_tickets_support_emails WHERE id = " . (int) $emailId;
 
         $res = sql_query($query);
 
@@ -721,6 +1183,11 @@ class SupportdeskAlms extends Model
 
     public function getPriorityData()
     {
+        $userFilterQuery = " AND (t.user_id = " . (int) $this->curUserIdst . " OR t.requested_by = " . (int) $this->curUserIdst . ')';
+        if (isAdmin() || isSpecialUser()) {
+            $userFilterQuery = '';
+        }
+
         $query = "
         SELECT p.priority, COUNT(t.id) AS total
         FROM (
@@ -730,6 +1197,7 @@ class SupportdeskAlms extends Model
             UNION ALL SELECT 'Low'
         ) AS p
         LEFT JOIN core_tickets t ON t.priority = p.priority
+        $userFilterQuery
         GROUP BY p.priority
         ORDER BY
             CASE

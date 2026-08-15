@@ -75,6 +75,14 @@ class Auth_API extends API
                 $level = $this->aclManager->getUserLevelId($row->idst);
                 $token = md5(uniqid(rand(), true) . $username);
 
+                // Determine whether the globally configured 2FA applies to this user,
+                // but only enforce it on the mobile API login when the ENABLE_API_2FA
+                // env gate is turned on (rollout gate for clients on the old mobile app).
+                // If so, the token is flagged as pending 2FA verification and gated
+                // by API::checkAuthentication until verify2fa succeeds.
+                $requires2fa = Tangerine2FA::isApi2FAEnabled() && Tangerine2FA::require2FAIfAllowed($row->userid, $level);
+                $twofaVerified = $requires2fa ? 0 : 1;
+
                 $lifetime = FormaLms\lib\Get::sett('rest_auth_lifetime', 60) * 60;
                 $expire = date('Y-m-d H:i:s', $timenow + $lifetime);
 
@@ -84,17 +92,24 @@ class Auth_API extends API
                 if ($this->db->num_rows($res) > 0) {
                     // update log table, if so, than re-authenticate it
                     $query = 'UPDATE %adm_rest_authentication ' .
-                        " SET token='$token', generation_date='" . $now . "', last_enter_date=NULL, expiry_date='" . $expire . "' " .
+                        " SET token='$token', generation_date='" . $now . "', last_enter_date=NULL, expiry_date='" . $expire . "', twofa_verified=" . $twofaVerified . ' ' .
                         ' WHERE id_user=' . $row->idst;
                     $res = sql_query($query);
                 } else {
                     // set authentication in DB
                     $query = 'INSERT INTO %adm_rest_authentication ' .
-                        '(id_user,user_level, token, generation_date, last_enter_date, expiry_date) VALUES ' .
-                        "('" . $row->idst . "', '" . $level . "', '" . $token . "', '" . $now . "', NULL, '" . $expire . "')";
+                        '(id_user,user_level, token, generation_date, last_enter_date, expiry_date, twofa_verified) VALUES ' .
+                        "('" . $row->idst . "', '" . $level . "', '" . $token . "', '" . $now . "', NULL, '" . $expire . "', " . $twofaVerified . ')';
                     $res = sql_query($query);
                 }
-                $result = ['success' => true, 'token' => $token, 'expire_at' => $expire];
+                $result = [
+                    'success' => true,
+                    'token' => $token,
+                    'expire_at' => $expire,
+                    'requires_2fa' => (bool)$requires2fa,
+                    'idst' => (int)$row->idst,
+                    'userid' => $row->userid,
+                ];
             } else {
                 http_response_code(400);
                 $result = ['success' => false, 'message' => 'Error: invalid credentials'];
@@ -195,6 +210,18 @@ class Auth_API extends API
                     'token' => $res['token'],
                     'expire_at' => $res['expire_at'],
                 ];
+
+                // If the globally configured 2FA applies to this user, initialize the
+                // challenge (email OTP / authenticator) right from the authenticate call.
+                // The token stays hard-gated until verify2fa succeeds.
+                if (!empty($res['requires_2fa'])) {
+                    $output['requires_2fa'] = true;
+                    $twofaInit = $this->initialize2faForUser((int)$res['idst']);
+                    $initMessage = $twofaInit['message'] ?? '2FA verification required';
+                    unset($twofaInit['success']);
+                    $output = array_merge($output, $twofaInit);
+                    $output['message'] = 'You are authenticated. ' . $initMessage;
+                }
             } else {
                 http_response_code(400);
                 $output = ['success' => false, 'message' => 'Error: invalid credentials'];
@@ -309,6 +336,95 @@ class Auth_API extends API
         } catch (\Exception $e) {
             http_response_code(500);
             return ["success" => false, "message" => $e->getMessage()];
+        }
+    }
+
+    /**
+     * Initialize the globally configured 2FA challenge for a freshly authenticated user.
+     *
+     * Mirrors Twofa_API::init2fa but works with the idst resolved during
+     * password login (no session/FormaUser context is available yet in the API).
+     *
+     * @param int $idst user idst
+     * @return array 2FA challenge payload (method, OTP/QR info, message)
+     */
+    private function initialize2faForUser($idst)
+    {
+        $useremail = '';
+        $userInfo = $this->aclManager->getUser($idst, null);
+        if ($userInfo) {
+            $useremail = $userInfo[ACL_INFO_EMAIL];
+        }
+
+        Tangerine2FA::init();
+        $config = Tangerine2FA::get2FAConfig($idst);
+
+        if (empty($config['twofa_enabled'])) {
+            return ['requires_2fa' => false];
+        }
+
+        $method = $config['twofa_method'];
+
+        switch ($method) {
+            case 'email':
+                $otpResult = Tangerine2FA::generateAndSendOtp($idst);
+                return [
+                    'method' => 'email',
+                    'twofa_expiry_time' => $config['twofa_expiry_time'],
+                    'message' => $otpResult['success']
+                        ? 'OTP has been sent to your email'
+                        : 'Failed to send OTP: ' . $otpResult['message'],
+                ];
+
+            case 'authenticator':
+                if (empty($config['twofa_secret'])) {
+                    $authDetails = Tangerine2FA::getQRCode($idst, $useremail);
+                    return [
+                        'method' => 'authenticator',
+                        'requires_setup' => true,
+                        'message' => 'Authenticator app setup required.',
+                        'secret' => $authDetails['secret'],
+                        'qr_code' => $authDetails['qrCode'],
+                        'manual_entry_key' => $authDetails['secret'],
+                    ];
+                }
+                return [
+                    'method' => 'authenticator',
+                    'message' => 'Please enter the 6-digit code from your authenticator app',
+                ];
+
+            case 'both':
+                $setupNeeded = empty($config['twofa_secret']);
+                $otpResult = Tangerine2FA::generateAndSendOtp($idst);
+                if ($otpResult['success']) {
+                    $response = [
+                        'method' => 'both',
+                        'available_methods' => ['email'],
+                        'twofa_expiry_time' => $config['twofa_expiry_time'],
+                        'message' => 'OTP has been sent to your email. ',
+                    ];
+                    if ($setupNeeded) {
+                        $authDetails = Tangerine2FA::getQRCode($idst, $useremail);
+                        $response['available_methods'][] = 'authenticator';
+                        $response['authenticator_setup_required'] = true;
+                        $response['message'] .= 'You can also use your authenticator app if you set it up first.';
+                        $response['secret'] = $authDetails['secret'];
+                        $response['manual_entry_key'] = $authDetails['secret'];
+                        $response['qr_code'] = $authDetails['qrCode'];
+                    } else {
+                        $response['available_methods'][] = 'authenticator';
+                        $response['message'] .= 'You can also use your authenticator app.';
+                    }
+
+                    return $response;
+                }
+                return [
+                    'method' => 'both',
+                    'message' => 'Failed to send OTP: ' . $otpResult['message'],
+                ];
+
+            default:
+                return ['message' => 'Invalid 2FA configuration'];
         }
     }
 }

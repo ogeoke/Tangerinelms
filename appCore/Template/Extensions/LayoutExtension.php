@@ -48,7 +48,8 @@ class LayoutExtension extends \Twig\Extension\AbstractExtension
             new TwigFunction('Layout_getNewsMarque', [\Layout::class, 'getNewsMarque'], ['is_safe' => ['html']]),
             new TwigFunction('Layout_getUserNotifications', [\Layout::class, 'getUserNotifications'], ['is_safe' => ['html']]),
             new TwigFunction('Layout_getLmsNotifications', [\Layout::class, 'getLmsNotifications']),
-            new TwigFunction('Layout_isPreloaderEnabled', fn () => isPreloaderEnabled())
+            new TwigFunction('Layout_isPreloaderEnabled', fn () => isPreloaderEnabled()),
+            new TwigFunction('Layout_getTabClass', [\Layout::class, 'getTabClass']),
         ];
     }
 }

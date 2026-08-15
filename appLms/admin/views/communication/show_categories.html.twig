@@ -8,57 +8,54 @@
 {% if permissions.add_category == true %}
     <a id="addcategory_bottom"  onclick="event.preventDefault();openModal();" href="#" title="{{ Lang_translate('_ADD', 'standard') }}"><i class="fa fa-file-circle-plus me-5" alt="{{ Lang_translate('_ADD', 'standard') }}"></i><span>{{ Lang_translate('_ADD', 'standard') }}</span></a>
 {% endif %}
-{% include 'partials/modal_confirm.html.twig' %}
 {% include 'partials/modal_category.html.twig' %}
 
 <script>
     let permissions = {{ permissions | json_encode(constant('JSON_HEX_APOS')) | raw }};
     let t = null;
     var delFunc = function(id, count, element) {
-
-            var selector = "#confirmModal";
-            var message = "{{ Lang_translate('_AREYOUSURE', 'standard') }}";
-
             let $element = $(element);
             let url = $element.attr('href');
-            var deleteFunction = function() {
-                    $.ajax({
-                        type: 'POST',
-                        url: url,
-                        data: { idCategory: id },
-                        success: function(response) {
-                           var result = JSON.parse(response);
-                            if(result.success == true) {
-                                t._datatable.row($element.parents('tr')).remove().draw();
-                            } else {
-                               alert(result.message);
-                            }
-                        }
-                    });
-            };
-            if(count > 0) {
-                message = '{{ Lang_translate('_CATEGORY_WITH_POSTS', 'communication') }}';
-                deleteFunction = null;
-            }
-            confirmDialog(selector , message, deleteFunction);
-        };
 
-          var confirmDialog = function (modalSelector, message, onConfirm) {
-            var fClose = function() {
-                modal.modal("hide");
-            };
-            var modal = $(modalSelector);
-            modal.modal("show");
-            modal.find("*[data-val=body]").empty().append(message);
-            if(onConfirm !== null) {
-                modal.find("*[data-val=yes]").show();
-                modal.find("*[data-val=yes]").unbind().one('click', onConfirm).one('click', fClose);
+            if (count > 0) {
+                confirmAction({
+                    type: 'error',
+                    title: 'Error',
+                    message: '{{ Lang_translate('_CATEGORY_WITH_POSTS', 'communication') }}',
+                    showCancelButton: false,
+                    confirmText: 'OK'
+                });
             } else {
-                modal.find("*[data-val=yes]").hide();
+                confirmAction({
+                    type: 'warning',
+                    title: '{{ Lang_translate('_AREYOUSURE', 'standard') }}',
+                    confirmText: '{{ Lang_translate('_YES', 'standard') }}',
+                    cancelText: '{{ Lang_translate('_NO', 'standard') }}',
+                    confirmColor: '#dc3545',
+                    onConfirm: function() {
+                        $.ajax({
+                            type: 'POST',
+                            url: url,
+                            data: { idCategory: id },
+                            success: function(response) {
+                               var result = JSON.parse(response);
+                                if(result.success == true) {
+                                    t._datatable.row($element.parents('tr')).remove().draw();
+                                } else {
+                                   confirmAction({
+                                       type: 'error',
+                                       title: 'Error',
+                                       message: result.message,
+                                       showCancelButton: false,
+                                       confirmText: 'OK'
+                                   });
+                                }
+                            }
+                        });
+                    }
+                });
             }
-            
-            modal.find("*[data-val=no]").unbind().one("click", fClose);
-        }
+        };
     $(function () {
       
         var body = {{ categoriesList | json_encode(constant('JSON_HEX_APOS')) | raw }};

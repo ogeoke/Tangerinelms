@@ -5,6 +5,11 @@ YAHOO.util.Event.onDOMReady(function(e) {
     };
     GroupManagement.init(langs);
 });
+
+// Hide table skeleton once table renders
+GroupManagement.postRenderEvent = function () {
+    hideSkeleton('table-skeleton');
+};
 </script>
 <?php
     echo getContentHeader(Lang::t('_GROUPS', 'admin_directory'), [
@@ -70,6 +75,9 @@ $params = [
     'fields' => ['id', 'groupid', 'description', 'usercount', 'membercount', 'mod', 'del'],
     'generateRequest' => 'GroupManagement.requestBuilder',
     'delDisplayField' => 'groupid',
+    'events' => [
+        'postRenderEvent' => 'GroupManagement.postRenderEvent',
+    ],
 ];
 
 if ($permissions['add']) {
@@ -81,7 +89,26 @@ if ($permissions['add']) {
     $params['rel_actions'] = [$add_link_1, $add_link_2];
 }
 
-$this->widget('table', $params);
+?>
+<!-- TABLE SKELETON CONTAINER -->
+<div style="position: relative;">
+    <div id="table-skeleton"></div>
+
+    <?php
+    
+    $this->widget('table', $params);
+    
+    ?>
+</div>
+<script type="text/javascript">
+    // Show skeleton on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        showSkeleton('table-skeleton', 'table');
+    });
+
+    
+</script>
+<?php
 
 ?>
 </div>

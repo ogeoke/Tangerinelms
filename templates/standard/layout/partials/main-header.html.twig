@@ -1,0 +1,62 @@
+<header class="main-header d-flex justify-content-between">
+    <div class="d-flex align-items-center logo-box justify-content-start">
+        <a href="#"
+           class="waves-effect waves-light nav-link mx-10 push-btn bg-transparent"
+           data-toggle="push-menu" role="button">
+                    <span class="icon-Align-left"><span class="path1"></span><span class="path2"></span><span
+                            class="path3"></span></span>
+        </a>
+        <!-- Logo -->
+        <a href="{{ Get_homePage() }}" class="logo px-0">
+            <!-- logo-->
+            <div class="logo-lg px-0">
+                        <span class="light-logo"><img class="main_logo" src="{{ Layout_getAppLogo() }}"
+                                                      alt="logo"></span>
+                <span class="dark-logo"><img class="main_logo" src="{{ Layout_getAppLogo('secondary') }}"
+                                             alt="logo"></span>
+            </div>
+        </a>
+    </div>
+    <!-- Header Navbar -->
+    <nav class="navbar navbar-static-top">
+        <!-- Sidebar toggle button-->
+        <div class="app-menu">
+            <ul class="header-megamenu nav">
+                <li class="btn-group nav-item d-none">
+                    <a href="#" class="waves-effect waves-light nav-link push-btn" data-toggle="push-menu"
+                       role="button">
+                                <span class="icon-Align-left"><span class="path1"></span><span
+                                        class="path2"></span><span class="path3"></span></span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="navbar-custom-menu r-side">
+            <ul class="nav navbar-nav">
+                <!-- Add the translate widget here -->
+                {% include 'partials/language_switcher.html.twig' %}
+
+                <!-- Full Screen -->
+                <li class="btn-group nav-item d-lg-inline-flex d-none">
+                    <a href="#" data-provide="fullscreen" class="waves-effect waves-light bg-theme nav-link full-screen main-header-toggle"
+                       title="Full Screen">
+                        <i class="icon-Expand-arrows"><span class="path1"></span><span class="path2"></span></i>
+                    </a>
+                </li>
+                <!-- Notifications -->
+                {{ Layout_getUserNotifications()|raw }}
+
+                {% if Util_is1Gov() %}
+                {% include 'partials/onegov_app_switcher.html.twig' %}
+                {% endif %}
+
+                {% include 'partials/network-status.html.twig' %}
+
+                <!-- User Account-->
+                {{ Layout_getZone('profile') }}
+
+            </ul>
+        </div>
+    </nav>
+</header>

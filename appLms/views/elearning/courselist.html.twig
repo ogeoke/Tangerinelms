@@ -1,49 +1,37 @@
 <script language="javascript">
 	function confirmDialog(title, id_course, id_date) {
-closeAllDatesPopup(id_course);
-$('<div></div>').appendTo('body').html("<div><h6>     {{ Lang_translate('_SELF_UNSUBSCRIBE', 'course') }}</h6></div>").dialog({
-modal: true,
-title: title,
-autoOpen: true,
-width: '200',
-height: '150',
-resizable: false,
-buttons: {
-{{ Lang_translate('_CONFIRM', 'standard') }}: function () {
-var posting = $.get('ajax.server.php', {
-r: 'elearning/self_unsubscribe',
-id_course: id_course,
-id_date: id_date
-});
-posting.done(function (responseText) {
-var ft = $("#course_search_filter_text").val();
-var ctype = $("#course_search_filter_type").selectpicker().val();
-var category = $('#course_search_filter_cat').selectpicker().val();
-var cyear = $("#course_search_filter_year").selectpicker().val();
-var json_status = $('.js-label-menu-filter.selected').attr('data-value');
-$("#div_course").html("<br><p alt='loading' role='alert' align='center'><img src='     {{ Layout_getPath() }}images/standard/loadbar.gif'></p>");
-var posting = $.get('ajax.server.php?r=elearning/all&rnd=     {{ date().timestamp }}&filter_text=' + ft + '&filter_type=' + ctype + '&filter_cat=' + category + '&filter_status=' + json_status + '&filter_year=' + cyear, {});
-posting.done(function (responseText) {
-$("#div_course").html(responseText);
-});
-});
-posting.fail(function () {
-alert('unsubscribe failed')
-})
-$(this).dialog("close");
-},
-{{ Lang_translate('_UNDO', 'standard') }}: function () {
-$(this).dialog("close");
-}
-},
-open: function (event, ui) {
-$(".ui-dialog-titlebar-close", ui.dialog | ui).hide();
-},
-close: function (event, ui) {
-$(this).remove();
-}
-});
-}
+        closeAllDatesPopup(id_course);
+        confirmAction({
+            type: 'warning',
+            title: title,
+            message: '{{ Lang_translate('_SELF_UNSUBSCRIBE', 'course') }}',
+            confirmText: '{{ Lang_translate('_CONFIRM', 'standard') }}',
+            cancelText: '{{ Lang_translate('_UNDO', 'standard') }}',
+            confirmColor: '#dc3545',
+            onConfirm: function() {
+                var posting = $.get('ajax.server.php', {
+                    r: 'elearning/self_unsubscribe',
+                    id_course: id_course,
+                    id_date: id_date
+                });
+                posting.done(function (responseText) {
+                    var ft = $("#course_search_filter_text").val();
+                    var ctype = $("#course_search_filter_type").selectpicker().val();
+                    var category = $('#course_search_filter_cat').selectpicker().val();
+                    var cyear = $("#course_search_filter_year").selectpicker().val();
+                    var json_status = $('.js-label-menu-filter.selected').attr('data-value');
+                    $("#div_course").html("<br><p alt='loading' role='alert' align='center'><img src='{{ Layout_getPath() }}images/standard/loadbar.gif'></p>");
+                    var posting = $.get('ajax.server.php?r=elearning/all&rnd={{ date().timestamp }}&filter_text=' + ft + '&filter_type=' + ctype + '&filter_cat=' + category + '&filter_status=' + json_status + '&filter_year=' + cyear, {});
+                    posting.done(function (responseText) {
+                        $("#div_course").html(responseText);
+                    });
+                });
+                posting.fail(function () {
+                    alert('unsubscribe failed');
+                });
+            }
+        });
+	}
 
 
 {# function openAllDatesPopup($id) {

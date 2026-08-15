@@ -461,11 +461,12 @@ class CommunicationAlms extends Model implements Accessible
   {
     $lang_code = ($language == false ? Lang::get() : $language);
     $sort = ($sort == false ? "t2.translation" : $sort);
+    $tenant_query = getTenantQuery('%lms_communication_category', 't1');
     $query = "SELECT t1.id_category as id, t2.translation as label, COALESCE(t3.translation, '--') as parentLabel "
       . " FROM %lms_communication_category AS t1
             LEFT JOIN %lms_communication_category_lang AS t2  ON (t1.id_category = t2.id_category AND t2.lang_code = '" . $lang_code . "' )
             LEFT JOIN %lms_communication_category_lang AS t3  ON (t1.id_parent = t3.id_category AND t3.lang_code = '" . $lang_code . "' ) ";
-
+     $query .= " WHERE 1 " . $tenant_query;
     if ($sort && $dir) {
       $query .= " ORDER BY $sort $dir ";
     }
@@ -619,7 +620,8 @@ class CommunicationAlms extends Model implements Accessible
   public function getCategoryCommunicationsCount()
   {
     $output = [];
-    $query = "SELECT id_category, COUNT(*) FROM %lms_communication GROUP BY id_category";
+    $tenant_query = getTenantQuery('%lms_communication');
+    $query = "SELECT id_category, COUNT(*) FROM %lms_communication WHERE 1 " . $tenant_query . " GROUP BY id_category";
     $res = sql_query($query);
     while (list($id_category, $count) = $this->db->fetch_row($res)) {
       $output[$id_category] = (int) $count;

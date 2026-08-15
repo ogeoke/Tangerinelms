@@ -1162,13 +1162,14 @@ class SettingAdm extends Model
         $query = "SELECT * FROM core_system_variables WHERE parent_id = '$regroup' $tenant_query ORDER BY id";
         $parentElement = $this->getSystemVariable($regroup);
         $parentDesc = (!empty($parentElement)) ? $parentElement['description'] : "";
-        $newButton = '<div class="col mb-3">
-                        <div class="row nav nav-pills">
+        $newButton = '<div class="gap-3">
                             <button type="button" class="forma-button" data-modal-title="Create New ' . $parentDesc . '" data-bs-toggle="modal" data-bs-target="#systemVariableModal" data-href="ajax.adm_server.php?r=adm/setting/savesysvariables&parent_id=' . $regroup . '">
                                 Create New
                             </button>
-                        </div>
-                    </div><br><br>';
+                            <button type="button" class="forma-button forma-button-v1 ms-2" data-modal-title="CSV Import - ' . $parentDesc . '" data-bs-toggle="modal" data-bs-target="#systemVariableImportModal" data-href="ajax.adm_server.php?r=adm/setting/importsysvariables&parent_id=' . $regroup . '">
+                                <i class="fa fa-upload"></i> CSV Import
+                            </button>
+                        </div><br><br>';
 
         $res = sql_query($query);
         $tableData = '
@@ -1313,6 +1314,74 @@ class SettingAdm extends Model
         return $response;
     }
 
+    public function importSysVariables($parentId, $rows)
+    {
+        $result = [
+            'success' => true,
+            'imported' => 0,
+            'skipped' => 0,
+            'errors' => [],
+        ];
+
+        $lineNo = 0;
+        $firstRow = true;
+        foreach ($rows as $row) {
+            $lineNo++;
+
+            if ($firstRow) {
+                $firstRow = false;
+
+                if (isset($row[0])) {
+                    $row[0] = preg_replace('/^\xEF\xBB\xBF/', '', $row[0]);
+                }
+
+                $firstCell = strtolower(trim($row[0] ?? ''));
+                if (strpos($firstCell, 'code') !== false || strpos($firstCell, 'short') !== false) {
+                    continue;
+                }
+            }
+
+            $code = trim($row[0] ?? '');
+            $description = trim($row[1] ?? '');
+
+            if ($code === '') {
+                $result['skipped']++;
+                $result['errors'][] = ['line' => $lineNo, 'code' => '', 'message' => 'Short Code is empty'];
+                continue;
+            }
+
+            if ($description === '') {
+                $result['skipped']++;
+                $result['errors'][] = ['line' => $lineNo, 'code' => $code, 'message' => 'Description is empty'];
+                continue;
+            }
+
+            $code = sanitizeData($code);
+            $response = $this->saveSysVariables([
+                'parent_id' => $parentId,
+                'code' => $code,
+                'description' => $description,
+            ]);
+
+            if (!empty($response['success'])) {
+                $result['imported']++;
+            } else {
+                $result['skipped']++;
+                $result['errors'][] = [
+                    'line' => $lineNo,
+                    'code' => $code,
+                    'message' => $response['message'] ?? 'Failed to import record',
+                ];
+            }
+        }
+
+        if ($result['imported'] === 0 && !empty($result['errors'])) {
+            $result['success'] = false;
+        }
+
+        return $result;
+    }
+
     public function deleteSysVariables($id)
     {
         $tenant_query = getTenantQuery("core_system_variables");
@@ -1359,7 +1428,7 @@ class SettingAdm extends Model
         return $res ? true : false;
     }
 
-    // Fetch banners
+   // Fetch banners
     public function getBanners($status = null)
     {
         $banners = [];

@@ -142,6 +142,7 @@ class AichatbotAiService
             0
         );
 
+
         return trim(strtoupper($response)) === 'OK';
     }
 
@@ -427,12 +428,15 @@ class AichatbotAiService
 
         file_put_contents(
             $logDir . '/aichatbot.log',
-            json_encode([
-                'timestamp' => date('Y-m-d H:i:s'),
-                'message' => $message,
-                'context' => $context
-            ]) . PHP_EOL,
-            FILE_APPEND
+            json_encode(
+                [
+                    'timestamp' => date('Y-m-d H:i:s'),
+                    'message'   => $message,
+                    'context'   => $context,
+                ],
+                JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+            ) . PHP_EOL . PHP_EOL,
+            FILE_APPEND | LOCK_EX
         );
     }
 

@@ -1349,6 +1349,9 @@ function isSpecialUser($userid = null)
     if (!empty($userid)) {
         $cur_userid = $userid;
     }
+
+    $aclman = \FormaLms\lib\Forma::getAclManager();
+    $cur_userid = $aclman->relativeId($cur_userid);
     return in_array($cur_userid, $special_users_array);
 }
 

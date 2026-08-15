@@ -10,7 +10,7 @@
     {% if initials is empty %}
         {% set initials = user.getUserName()|first|upper %}
     {% endif %}
-    <a href="#" class="waves-effect waves-light bg-theme dropdown-toggle" data-bs-toggle="dropdown"
+    <a href="#" class="waves-effect waves-light bg-theme dropdown-toggle main-header-toggle" data-bs-toggle="dropdown"
        title="{{ fullName }}" data-initial="{{ initials }}">
         <i class="fa fa-caret-down dropdown-arrow"></i>
         <i class="icon-User"><span class="path1"></span><span class="path2"></span></i>

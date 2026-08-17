@@ -761,8 +761,8 @@ class Layout
     $secondaryTextColor = FormaLms\lib\Get::sett('color_secondary_text', '') ?: \EnvUtil::getEnv('COLOR_SECONDARY_TEXT');
     $footerBgColor = FormaLms\lib\Get::sett('color_footer_bg', '') ?: \EnvUtil::getEnv('COLOR_FOOTER_BG');
     
-    // Check if this is a 1Gov instance
-    $is1Gov = \FormaLms\lib\OneGov\OneGovAuthService::is1Gov();
+    // Check if this is a 1Gov instance with 1Gov source (not direct base domain access)
+    $is1Gov = self::use1GovBranding();
     
     // Default to 1Gov logo if applicable, otherwise use custom logo setting
     if ($is1Gov) {
@@ -849,8 +849,8 @@ class Layout
       $path = substr($path, 3);
     }
 
-    // Default 1Gov logos and favicon if this is a 1Gov instance
-    $is1Gov = \FormaLms\lib\OneGov\OneGovAuthService::is1Gov();
+    // Default 1Gov logos and favicon if this is a 1Gov instance accessed via 1Gov source
+    $is1Gov = self::use1GovBranding();
     
     $logo = [
       'main' => $path . ($is1Gov ? 'images/onegov_logo.png' : 'images/company_logo.png'),
@@ -1129,6 +1129,16 @@ class Layout
         $instance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
 
         return strtolower($clientName) === '1gov' || $instance === '1gov' ? 'nav nav-underline' : 'nav nav-pills';
+    }
+
+    /**
+     * Whether to apply 1Gov branding (logo, favicon, colors).
+     * Returns true only when the instance is 1Gov AND the request
+     * originates from the 1Gov portal (not direct access from the base domain).
+     */
+    private static function use1GovBranding(): bool
+    {
+        return \FormaLms\lib\OneGov\OneGovAuthService::is1Gov() && is1GovSource();
     }
 
 }

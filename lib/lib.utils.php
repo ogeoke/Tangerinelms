@@ -2293,8 +2293,6 @@ class Tangerine2FA
 
         // Generate new secret
         $secret = $tfa->createSecret();
-        //        $updateQuery = "UPDATE core_user SET twofa_secret='$secret' WHERE idst='$useridst'";
-        //        sql_query($updateQuery);
 
         return $secret;
     }
@@ -2375,7 +2373,7 @@ class Tangerine2FA
         $user = $aclman->getUser($useridst, null);
         $username = $user ? $aclman->relativeId($user[ACL_INFO_USERID]) : "";
 
-        $twofaConfig = self::get2FAConfig($username);
+        $twofaConfig = self::get2FAConfig($useridst);
         $twofaMethod = $twofaConfig["twofa_method"];
 
         if ($twofaMethod === "both" || isSpecialUser($username)) {

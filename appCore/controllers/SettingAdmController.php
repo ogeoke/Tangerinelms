@@ -119,6 +119,77 @@ class SettingAdmController extends AdmController
         echo json_encode($response);
     }
 
+    public function downloadsysvariablestemplate()
+    {
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="system_variables_import_template.csv"');
+        header('Pragma: no-cache');
+        header('Expires: 0');
+
+        $output = fopen('php://output', 'w');
+        fputcsv($output, ['Short Code', 'Description']);
+        fputcsv($output, ['FIN', 'Finance']);
+        fputcsv($output, ['HR', 'Human Resources']);
+        fclose($output);
+        exit;
+    }
+
+    public function importsysvariables()
+    {
+        $response = [
+            'success' => false,
+            'message' => 'Sorry an error occured',
+        ];
+
+        $parentId = isset($this->queryString['parent_id']) ? $this->queryString['parent_id'] : '0';
+
+        if (empty($_FILES['csv_file']['tmp_name'])) {
+            $response['message'] = 'No file uploaded. Please select a CSV file.';
+            echo json_encode($response);
+            return;
+        }
+
+        if (!Validator::validateCSV($_FILES['csv_file']['tmp_name'])) {
+            $response['message'] = 'Invalid file type. Only .csv files are allowed.';
+            echo json_encode($response);
+            return;
+        }
+
+        $handle = fopen($_FILES['csv_file']['tmp_name'], 'r');
+        if ($handle === false) {
+            $response['message'] = 'Unable to read the uploaded file.';
+            echo json_encode($response);
+            return;
+        }
+
+        $rows = [];
+        while (($row = fgetcsv($handle, 10000, ',')) !== false) {
+            $rows[] = $row;
+        }
+        fclose($handle);
+
+        if (empty($rows)) {
+            $response['message'] = 'No valid rows found in the CSV file.';
+            echo json_encode($response);
+            return;
+        }
+
+        $result = $this->model->importSysVariables($parentId, $rows);
+
+        $message = 'Import completed: ' . $result['imported'] . ' imported, ' . $result['skipped'] . ' skipped.';
+        if (!empty($result['errors'])) {
+            $message .= ' Check the file for errors and retry.';
+        }
+
+        echo json_encode([
+            'success' => !empty($result['success']),
+            'imported' => $result['imported'],
+            'skipped' => $result['skipped'],
+            'errors' => $result['errors'],
+            'message' => $message,
+        ]);
+    }
+
     public function saveTask()
     {
         $model = new SettingAdm();
@@ -185,6 +256,50 @@ class SettingAdmController extends AdmController
         }
 
         $this->redirectToSettingsShow($success);
+    }
+
+    public function correctTenantCourseMenus()
+    {
+        require_once _lms_ . '/lib/lib.manmenu.php';
+
+        $tenantId = (int) FormaLms\lib\Get::req('tenant_id', DOTY_INT, 0);
+        $dryRun = (bool) FormaLms\lib\Get::req('dry_run', DOTY_INT, 0);
+
+        if ($tenantId <= 0) {
+            UIFeedback::error('A valid tenant ID is required.');
+            $this->redirectToSettingsShow(false);
+            return;
+        }
+
+        $result = correctTenantCoursesMenu($tenantId, $dryRun);
+        $message = $result['message'] ?? 'Course menu correction completed.';
+
+        if (!empty($result['success'])) {
+            UIFeedback::info($message);
+            $this->redirectToSettingsShow(true);
+            return;
+        }
+
+        UIFeedback::error($message);
+        $this->redirectToSettingsShow(false);
+    }
+
+    public function correctAllTenantCourseMenus()
+    {
+        require_once _lms_ . '/lib/lib.manmenu.php';
+
+        $dryRun = (bool) FormaLms\lib\Get::req('dry_run', DOTY_INT, 0);
+        $result = correctAllTenantCoursesMenu($dryRun, true);
+        $message = $result['summary'] ?? 'Batch course menu correction completed.';
+
+        if (!empty($result['success'])) {
+            UIFeedback::info($message);
+            $this->redirectToSettingsShow(true);
+            return;
+        }
+
+        UIFeedback::error($message);
+        $this->redirectToSettingsShow(false);
     }
 
     private function clearLegacyLogFiles(array $files): bool

@@ -157,6 +157,14 @@ function getAdminSidebar()
 
   $sidebar = '
   <aside class="main-sidebar">
+    <div class="sidebar-header d-lg-none d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center">
+            <span class="light-logo"><img class="main_logo" src="' . \Layout::getAppLogo() . '" alt="logo" style="max-height: 40px;"></span>
+        </div>
+        <button type="button" class="sidebar-close-btn" data-toggle="push-menu">
+            <i class="fa fa-times"></i>
+        </button>
+    </div>
     <section class="sidebar position-relative">
 	  	<div class="multinav">
 		  <div class="multinav-scroll" style="height: 100%;">
@@ -255,9 +263,9 @@ function getAdminSidebar()
 
   $sidebar .= $menu_html;
 
-      if(isCloudInstance()) {
-          $sidebar .= multitenancyMenu();
-      }
+    if (isCloudInstance() && (!is1Gov() || isSuperAdmin())) {
+        $sidebar .= multitenancyMenu();
+    }
 
     $sidebar .= '
           </ul>
@@ -337,118 +345,6 @@ function multitenancyMenu()
     return $sidebar;
 }
 
-function multitenancyMenu_old() {
-    $currentUrl = $_SERVER['REQUEST_URI'] ?: '';
-
-    // Initialize menu items
-    $subscriptionUrls = [];
-    $tenantManagementUrls = [];
-
-    if (isSuperAdmin()) {
-        // Subscription items for super admin
-        $subscriptionUrls = [
-            'adm/multitenancy/packages' => 'Subscription Packages',
-            'adm/multitenancy/subscriptions' => 'Tenant Subscriptions',
-            'adm/multitenancy/transactions' => 'Subscription Payments',
-            'adm/multitenancy/settings' => 'Payment Settings'
-        ];
-
-        // Tenant Management items (only for super admin)
-
-    } else {
-        // Regular admin items
-        $subscriptionUrls = [
-            'adm/multitenancy/packages' => 'Subscription Packages',
-            'adm/multitenancy/transactions' => 'Transactions',
-        ];
-    }
-
-    // Generate subscription menu HTML
-    $isSubscriptionActive = false;
-    $subscriptionMenuHtml = '';
-
-    foreach ($subscriptionUrls as $url => $label) {
-        $isActive = strpos($currentUrl, $url) !== false;
-        if ($isActive) $isSubscriptionActive = true;
-
-        $activeClass = $isActive ? ' class="active"' : '';
-
-        $subscriptionMenuHtml .= '
-      <li' . $activeClass . '>
-        <a href="index.php?r=' . $url . '">
-          <i class="icon-Commit"><span class="path1"></span><span class="path2"></span></i>
-          <span>' . $label . '</span>
-        </a>
-      </li>';
-    }
-
-    // Generate tenant management menu HTML (only if super admin)
-    $isTenantManagementActive = false;
-    $tenantManagementHtml = '';
-
-    if (isSuperAdmin()) {
-        foreach ($tenantManagementUrls as $url => $label) {
-            $isActive = strpos($currentUrl, $url) !== false;
-            if ($isActive) $isTenantManagementActive = true;
-
-            $activeClass = $isActive ? ' class="active"' : '';
-
-            $tenantManagementHtml .= '
-          <li' . $activeClass . '>
-            <a href="index.php?r=' . $url . '">
-              <i class="icon-Office"><span class="path1"></span><span class="path2"></span></i>
-              <span>' . $label . '</span>
-            </a>
-          </li>';
-        }
-    }
-
-    // Determine if menu should be open
-    $isMenuActive = $isSubscriptionActive || $isTenantManagementActive ||
-        str_contains($currentUrl, 'adm/multitenancy/create_package') ||
-        str_contains($currentUrl, 'adm/multitenancy/edit_package') ||
-        str_contains($currentUrl, 'adm/multitenancy/settings') ||
-        str_contains($currentUrl, 'adm/tenantmanagement');
-
-    $treeClass = $isMenuActive ? ' active menu-open' : '';
-
-    // Build the complete menu
-    $sidebar = '
-  <li class="treeview treeviewmenu' . $treeClass . '">
-    <a href="#">
-      <i class="icon-Box2"><span class="path1"></span><span class="path2"></span></i>
-      <span>Multi-tenancy</span>
-      <span class="pull-right-container"><i class="fa fa-angle-right pull-right"></i></span>
-    </a>
-    <ul class="treeview-menu">
-      <li class="treeview-submenu' . ($isSubscriptionActive ? ' active' : '') . '">
-        <a href="#">
-          <i class="icon-Commit"><span class="path1"></span><span class="path2"></span></i>
-          <span>Subscriptions</span>
-          <span class="pull-right-container"><i class="fa fa-angle-right pull-right"></i></span>
-        </a>
-        <ul class="treeview-menu">' . $subscriptionMenuHtml . '</ul>
-      </li>';
-
-    if (isSuperAdmin()) {
-        $sidebar .= '
-      <li class="treeview-submenu' . ($isTenantManagementActive ? ' active' : '') . '">
-        <a href="#">
-          <i class="icon-Office"><span class="path1"></span><span class="path2"></span></i>
-          <span>Tenant Management</span>
-          <span class="pull-right-container"><i class="fa fa-angle-right pull-right"></i></span>
-        </a>
-        <ul class="treeview-menu">' . $tenantManagementHtml . '</ul>
-      </li>';
-    }
-
-    $sidebar .= '
-    </ul>
-  </li>';
-
-    return $sidebar;
-}
-
 function isHiddenMenu($menu)
 {
   if (empty($menu) || !isset($menu->name)) {
@@ -488,20 +384,44 @@ function getAdminProfile()
   $appUrl = \FormaLms\lib\Get::site_url();
   $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
   $currentUserId = $currentUser->getUserId();
+  $fullName = trim($currentUser->getFullName());
+  if (empty($fullName)) {
+      $fullName = trim($currentUser->getFirstName() . ' ' . $currentUser->getLastName());
+  }
+  if (empty($fullName)) {
+      $fullName = $currentUser->getUserName();
+  }
+
+  $names = explode(' ', $fullName);
+  $initials = '';
+  foreach ($names as $name) {
+      $name = trim($name);
+      if ($name !== '') {
+          $initials .= mb_strtoupper(mb_substr($name, 0, 1, 'UTF-8'));
+      }
+  }
+  if (empty($initials)) {
+      $initials = mb_strtoupper(mb_substr($currentUser->getUserName(), 0, 1, 'UTF-8'));
+  }
+
+  $headerTitle = htmlspecialchars($fullName, ENT_QUOTES, 'UTF-8');
+  $firstLetter = htmlspecialchars($initials, ENT_QUOTES, 'UTF-8');
   $ssoLink = generateSSO(['username'=>$currentUserId,'url'=>getAppUrl()]);
   $ssoUrl = $ssoLink['sso_url'] ?? '';
   $homeUrl = isMultiTier() && !empty($ssoUrl) ? $ssoUrl : $lmsUrl;
 
   $lmsHomeUrl = '
-      <li class="btn-group nav-item d-lg-inline-flex">
-				<a href="' . $homeUrl . '" class="waves-effect waves-light nav-link full-screen" title="Back to LMS" ' . $target . '>
+      <li class="btn-group nav-item d-inline-flex">
+				<a href="' . $homeUrl . '" class="waves-effect waves-light bg-theme nav-link full-screen" title="Back to LMS" ' . $target . '>
 					<i class="icon-Home"><span class="path1"></span><span class="path2"></span></i>
 			    </a>
 			</li>';
 
+  $carreticon = '<i class="fa fa-caret-down dropdown-arrow"></i>';
   return <<<HTML
           $lmsHomeUrl<li class="dropdown user user-menu">
-          <a href="#" class="waves-effect waves-light dropdown-toggle" data-bs-toggle="dropdown" title="">
+          <a href="#" class="waves-effect waves-light bg-theme dropdown-toggle" data-bs-toggle="dropdown" title="{$headerTitle}" data-initial="{$firstLetter}">
+                {$carreticon}
                 <i class="icon-User"><span class="path1"></span><span class="path2"></span></i>
           </a>
           <ul class="dropdown-menu animated flipInX">

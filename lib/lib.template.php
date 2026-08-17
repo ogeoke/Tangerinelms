@@ -385,55 +385,25 @@ function getPathRestylingImage($platform = false)
  */
 function getTitleArea($text, $image = '', $alt_image = '', $ignore_glob = false)
 {
-  $is_first = true;
   if (!is_array($text)) {
     $text = [$text];
   }
 
-  // $html = '<div class="title_block">'."\n";
-  $html = '<div class="page-header">' . "\n";
-  foreach ($text as $link => $title) {
-    if ($is_first) {
-      $is_first = false;
-      // Retrive, if exists, name customized by the user for the module
-      /*if(!$ignore_glob && isset($GLOBALS['module_assigned_name'][$GLOBALS['modname']]) && $GLOBALS['module_assigned_name'][$GLOBALS['modname']] != '') {
-                $title = $GLOBALS['module_assigned_name'][$GLOBALS['modname']];
-            }*/
-      // Area title
-      $html .= '<h1>'
-        . (!is_int($link) ? '<a href="' . $link . '">' : '')
-        . $title
-        // . 'Users Management'
-        . (!is_int($link) ? '</a>' : '')
-        . '</h1>' . "\n";
+  $last_key = array_key_last($text);
+  $title = $text[$last_key] ?? '';
 
-      $GLOBALS['page']->add('<li><a href="#main_area_title">' . Lang::t('_JUMP_TO', 'standard') . ' ' . $title . '</a></li>', 'blind_navigation');
-
-      // Init navigation
-      if (count($text) > 1) {
-        // $html .= '<ul class="navigation">';
-        $html .= '<ul class="breadcrumb">';
-        //	if(!is_int($link)) {
-        //		$html .= '<li><a href="'.$link.'">'. Lang::t('_START_PAGE', 'standard').' '.strtolower($title).'</a></li>';
-        //	} else $html .= '<li>'. Lang::t('_START_PAGE', 'standard').' '.strtolower($title).'</li>';
-      }
-    } else {
-      // if(is_int($link)) $html .= '<li> &rsaquo; '.$title.'</li>';
-      // else $html .= ' <li> &rsaquo; <a href="'.$link.'">'.$title.'</a></li>';
-
-      if (is_int($link)) {
-        $html .= '<li>' . $title . '</li>';
-      } else {
-        $html .= ' <li><a href="' . $link . '">' . $title . '</a></li>';
-      }
+  $breadcrumbs = [];
+  foreach ($text as $link => $label) {
+    if ($link === $last_key) {
+      continue;
     }
+    $breadcrumbs[] = [
+      'label' => $label,
+      'url' => is_int($link) ? null : $link
+    ];
   }
-  if (count($text) > 1) {
-    $html .= '</ul>' . "\n";
-  }
-  $html .= '</div>' . "\n";
 
-  return $html;
+  return getContentHeader($title, $breadcrumbs);
 }
 
 /**

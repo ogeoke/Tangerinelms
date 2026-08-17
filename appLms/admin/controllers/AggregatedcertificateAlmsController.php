@@ -1264,7 +1264,7 @@ class AggregatedcertificateAlmsController extends AlmsController
                     '<div class="btn-group">
                         <button type="button"
                             class="waves-effect waves-light btn forma-button"
-                            onclick="download_meta_certificate('
+                            onclick="download_certificate('
                                 . $the_cert['idst'] . ','
                                 . '0,'
                                 . $this->id_certificate . ','
@@ -1276,7 +1276,7 @@ class AggregatedcertificateAlmsController extends AlmsController
 
                         <button type="button"
                             class="waves-effect waves-light btn forma-button"
-                            onclick="download_meta_certificate('
+                            onclick="download_certificate('
                                 . $the_cert['idst'] . ','
                                 . '0,'
                                 . $this->id_certificate . ','

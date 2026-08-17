@@ -2,9 +2,9 @@
 <html lang="{{ Layout_getLangCode() }}">
 
 <head>
-     {% block compatibility %}
-    		<meta http-equiv="X-UA-Compatible" content="IE=edge">
-     {% endblock %}
+    {% block compatibility %}
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    {% endblock %}
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -25,7 +25,8 @@
         {{ jqueryLib|raw }}
     {% endblock %}
 
-    <script type="text/javascript" src="{{ Layout_getPath() }}script/clientconfig.js?v={{ Template_getVersion() }}"></script>
+    <script type="text/javascript"
+            src="{{ Layout_getPath() }}script/clientconfig.js?v={{ Template_getVersion() }}"></script>
     <script type="text/javascript" src="{{ Layout_getPath() }}script/base.js?v={{ Template_getVersion() }}"></script>
     {% if Layout_getClientScript() is not empty %}
         <script type="text/javascript" src="{{ Layout_getClientScript() }}?v={{ Template_getVersion() }}"></script>
@@ -33,40 +34,41 @@
 
 
     {% block bootstrap %}
-    {{ boostrap|raw }}
+        {{ boostrap|raw }}
     {% endblock %}
 
     {% block mainstyle %}
         {{ main_style|raw }}
-    <script>$.fn.bootstrapBtn = $.fn.button.noConflict();</script>
+        <script>$.fn.bootstrapBtn = $.fn.button.noConflict();</script>
     {% endblock %}
 
 
     {% block jsAddons %}
-    <!-- addons: js -->
-    {{ jsAddons|raw }}
+        <!-- addons: js -->
+        {{ jsAddons|raw }}
     {% endblock %}
 
     {% block css_addons %}
-    <!-- addons: css -->
-    {{ cssAddons|raw }}
+        <!-- addons: css -->
+        {{ cssAddons|raw }}
     {% endblock %}
 
     {% block locale_calendar %}
-    <!-- locale data format -->
-    {{ locale_calendar|raw }}
+        <!-- locale data format -->
+        {{ locale_calendar|raw }}
     {% endblock %}
-
 
 
     <!-- specific stylesheet -->
     <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}style/base.css?v={{ Template_getVersion() }}"/>
-    <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}style/responsive.css?v={{ Template_getVersion() }}"/>
+    <link rel="stylesheet" type="text/css"
+          href="{{ Layout_getPath() }}style/responsive.css?v={{ Template_getVersion() }}"/>
 
     <!-- to be eliminated -->
     {{ Yui_load() }}
     <!-- printer stylesheet-->
-    <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}style/print.css?v={{ Template_getVersion() }}" media="print"/>
+    <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}style/print.css?v={{ Template_getVersion() }}"
+          media="print"/>
     <!-- Page Head area -->
     {{ Layout_getZone('page_head') }}
     {{ Layout_getRtl() }}
@@ -88,10 +90,8 @@
 
 
     <!-- Restyling -->
-    <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/main.{{ Layout_getHighContrastCss() }}min.css?v={{ Template_getVersion() }}">
-    {% if Layout_getClientStyle() is not empty %}
-        <link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}">
-    {% endif %}
+    <link rel="stylesheet" type="text/css"
+          href="{{ Layout_getPath() }}static/main.{{ Layout_getHighContrastCss() }}min.css?v={{ Template_getVersion() }}">
     <!--
     To use or edit the not minified css uncomment this portion of code
     <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/main.css">
@@ -101,196 +101,404 @@
 
     {{ Layout_getCssVariables() }}
     {% if custom_css_path is defined %}
-    <link rel="stylesheet" type="text/css" href="{{ custom_css_path }}?v={{ Template_getVersion() }}" />
+        <link rel="stylesheet" type="text/css" href="{{ custom_css_path }}?v={{ Template_getVersion() }}"/>
+    {% endif %}
+
+    <!-- Flag Icons CSS (local) -->
+    <link rel="stylesheet" type="text/css"
+          href="{{ Get_relPath('base') }}/addons/flag-icon/css/flag-icons.min.css?v={{ Template_getVersion() }}"/>
+
+    <link rel="stylesheet" type="text/css"
+          href="{{ Layout_getPath() }}static/style_override.css?v={{ Template_getVersion() }}"/>
+
+    {% if Layout_getClientStyle() is not empty %}
+        <link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}">
     {% endif %}
 
 </head>
 <body class="yui-skin-docebo yui-skin-sam {% block body_class %}{% endblock %}">
+<!-- Hidden Google Translate widget target -->
+<div id="google_translate_element" style="display: none !important;"></div>
 
-    {#<div class="container-fluid">      #}
-    {% block content %}
-    {% endblock %}
-        {{ Layout_getAnalytics() }}
-    {#</div>#}
+{# <div class="container-fluid">      #}
+{% block content %}
+{% endblock %}
+{{ Layout_getAnalytics() }}
+{# </div> #}
 
-    {% block layout_scripts %}
-    {% endblock %}
-    <script src="{{ Get_relPath('base') }}/templates/modern/assets/vendor_components/sweetalert/sweetalert.min.js"></script>
-    <script src="{{ Layout_getPath() }}script/lms-notifications.js"></script>
-    <script>
-      userId = "{{ Util_getCurrentUserIdSt()|e('js') }}";
-        document.addEventListener('DOMContentLoaded', function () {
-          document.querySelectorAll('[data-toggle]').forEach(el => {
+{% block layout_scripts %}
+{% endblock %}
+<script src="{{ Get_relPath('base') }}/templates/modern/assets/vendor_components/sweetalert/sweetalert.min.js"></script>
+<script src="{{ Layout_getPath() }}script/lms-notifications.js"></script>
+<script src="{{ Layout_getPath() }}script/network-status.js"></script>
+<script>
+    userId = "{{ Util_getCurrentUserIdSt()|e('js') }}";
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('[data-toggle]').forEach(el => {
             el.setAttribute('data-bs-toggle', el.getAttribute('data-toggle'));
-          });
+        });
 
-          document.querySelectorAll('[data-dismiss]').forEach(el => {
+        document.querySelectorAll('[data-dismiss]').forEach(el => {
             el.setAttribute('data-bs-dismiss', el.getAttribute('data-dismiss'));
-          });
         });
 
-        $(document).ready(function() {
-            {% for notification in Layout_getLmsNotifications() %}
-            $.toast({
-                heading: '{{ notification.title|e('js') }}',
-                text: '{{ notification.message|e('js') }}',
-                position: '{{ notification.options.position|default('top-right') }}',
-                loaderBg: '{{ notification.options.loaderBg|default('#ff6849') }}',
-                icon: '{{ notification.type }}',
-                hideAfter: {{ notification.options.hideAfter|default(8000) }},
-                stack: {{ notification.options.stack|default(6) }}
+        // Check if this is the 1Gov instance (1gov.css is loaded)
+        const is1Gov = !!document.querySelector('link[href*="1gov.css"]');
+        if (is1Gov) {
+            // Collapse sidebar on mobile/tablet viewports on load
+            if (window.innerWidth < 992) {
+                document.body.classList.add('sidebar-collapse');
+            }
+
+            // Close sidebar when clicking outside or on close button on mobile/tablet
+            document.addEventListener('click', function (e) {
+                if (window.innerWidth < 992) {
+                    const body = document.body;
+                    const closeBtn = e.target.closest('.sidebar-close-btn');
+
+                    if (closeBtn) {
+                        body.classList.remove('sidebar-open');
+                        body.classList.add('sidebar-collapse');
+                        return;
+                    }
+
+                    const isMobile = window.innerWidth < 768;
+                    const isSidebarOpen = isMobile
+                        ? body.classList.contains('sidebar-open')
+                        : (!body.classList.contains('sidebar-collapse') || body.classList.contains('sidebar-open'));
+
+                    if (isSidebarOpen) {
+                        const sidebar = document.querySelector('.main-sidebar');
+                        const toggles = document.querySelectorAll('[data-toggle="push-menu"]');
+
+                        let clickedToggle = false;
+                        toggles.forEach(t => {
+                            if (t.contains(e.target) || t === e.target) clickedToggle = true;
+                        });
+
+                        if (sidebar && !sidebar.contains(e.target) && !clickedToggle) {
+                            body.classList.remove('sidebar-open');
+                            body.classList.add('sidebar-collapse');
+                        }
+                    }
+                }
             });
-            {% endfor %}
+        }
+    });
+
+    $(document).ready(function () {
+        {% for notification in Layout_getLmsNotifications() %}
+        $.toast({
+            heading: '{{ notification.title|e('js') }}',
+            text: '{{ notification.message|e('js') }}',
+            position: '{{ notification.options.position|default('top-right') }}',
+            loaderBg: '{{ notification.options.loaderBg|default('#ff6849') }}',
+            icon: '{{ notification.type }}',
+            hideAfter: {{ notification.options.hideAfter|default(8000) }},
+            stack: {{ notification.options.stack|default(6) }}
+        });
+        {% endfor %}
+    });
+
+
+    // ===== Sidebar Tour Function =====
+    window.runSidebarHint = function () {
+        const lmsMenu = document.getElementById('lms-menu');
+        if (!lmsMenu) return;
+
+        const enjoyhint_instance = new EnjoyHint({});
+
+        const sidebarHintSteps = [
+            {
+                'next .navbar-custom-menu': 'This is your navigatiion menu!<br>Click "Next" to continue.',
+            },
+            {
+                'next .full-screen': 'Click here to toggle fullscreen mode for a distraction-free experience.<br>Click "Next" to continue.',
+                'shape': 'circle',
+            },
+            {
+                'next .notifications-menu': 'Click here to view your notification alerts.<br>Click "Next" to continue.',
+                'shape': 'circle',
+            },
+            {
+                'next .user-menu': 'Access your profile, log out and other options from this user menu.<br>Click "Next" to continue.',
+                'shape': 'circle',
+            },
+            {
+                'next .content': 'This is<br>your Dashboard<br>area<br>Click "Next"<br>to continue.',
+            },
+            {
+                'next .sidebar-menu li:first-child a': 'This is your menu bar!<br>Click "Next" to continue.',
+            },
+            {
+                'next a[href*="mycourses/show"]': 'Here you can find your Courses.<br>Click "Next" to continue.',
+            },
+            {
+                'next a[href*="catalog/show"]': 'Browse the Course Catalogue here.',
+            },
+            {
+                'next a[href*="index.php?modname=helpdesk&op=popup&sop=unregistercourse&of_platform=lms"]': 'Click here to request help from the admin.',
+            },
+            {
+                'next a[href="index.php?r=lms/home/show"]': 'Here you can find your Course Recommendations.',
+            },
+            {
+                'next a[href*="mycertificate/show"]': 'View your Certificates here.',
+            },
+            {
+                'next a[href*="modname=mycompetences"]': 'Track your Competences here.',
+            },
+            {
+                'next a[href*="message/show"]': 'Check your Messages here.',
+            },
+            {
+                'click a[href*="mycourses/show"]': 'Click here to view your Courses.',
+            }
+        ];
+
+        enjoyhint_instance.set(sidebarHintSteps);
+        enjoyhint_instance.run();
+    };
+
+    // ===== Run Tour Once Per User =====
+    const sidebarHintKey = `sidebarHintSeen_${userId}`;
+    if (userId && !localStorage.getItem(sidebarHintKey)) {
+        runSidebarHint();
+        localStorage.setItem(sidebarHintKey, 'true');
+    }
+
+</script>
+
+
+<script type="text/javascript">
+    // Available languages
+    const LANG_DATA = {
+        en: {flag: "🇺🇸", label: "English", country: "us"},
+        fr: {flag: "🇫🇷", label: "Français", country: "fr"},
+        es: {flag: "🇪🇸", label: "Español", country: "es"},
+        de: {flag: "🇩🇪", label: "Deutsch", country: "de"},
+        ar: {flag: "🇸🇦", label: "العربية", country: "sa"},
+        nl: {flag: "🇳🇱", label: "Nederlands", country: "nl"},
+        hi: {flag: "🇮🇳", label: "हिन्दी", country: "in"}
+    };
+
+    window.googleTranslateReady = false;
+
+    // ----------------------------
+    // Google Translate Init
+    // ----------------------------
+    function googleTranslateElementInit() {
+        new google.translate.TranslateElement({
+            pageLanguage: "en",
+            includedLanguages: Object.keys(LANG_DATA).join(","),
+            autoDisplay: false
+        }, "google_translate_element");
+
+        window.googleTranslateReady = true;
+
+        const savedLang = getCookie("user_lang") || "en";
+        updateLanguageUI(savedLang);
+        waitForGoogle(savedLang);
+    }
+
+    // ----------------------------
+    // Cookie Helpers
+    // ----------------------------
+    function setCookie(name, value, days, domain = "") {
+        let expires = "";
+        if (days) {
+            const date = new Date();
+            date.setTime(date.getTime() + days * 86400000);
+            expires = "; expires=" + date.toUTCString();
+        }
+
+        let cookie = `${name}=${encodeURIComponent(value)}${expires}; path=/; SameSite=Lax`;
+
+        if (location.protocol === "https:") {
+            cookie += "; Secure";
+        }
+
+        if (domain) {
+            cookie += `; domain=${domain}`;
+        }
+
+        document.cookie = cookie;
+    }
+
+    function getCookie(name) {
+        const value = `; ${document.cookie}`;
+        const parts = value.split(`; ${name}=`);
+        return parts.length === 2
+            ? decodeURIComponent(parts.pop().split(";").shift())
+            : null;
+    }
+
+    function clearCookie(name) {
+        ["", location.hostname, "." + location.hostname].forEach(domain => {
+            document.cookie =
+                `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/` +
+                (domain ? `; domain=${domain}` : "");
+        });
+    }
+
+    // ----------------------------
+    // Restore saved language
+    // ----------------------------
+    function applySavedLanguage() {
+        const lang = getCookie("user_lang");
+        if (lang && lang !== "en") {
+            setCookie("googtrans", `/en/${lang}`, 365);
+            setCookie("googtrans", `/en/${lang}`, 365, location.hostname);
+        }
+    }
+
+    applySavedLanguage();
+
+    // ----------------------------
+    // Wait for hidden Google select
+    // ----------------------------
+    function waitForGoogle(lang, timeout = 10000) {
+        const start = Date.now();
+
+        const timer = setInterval(() => {
+            const select = document.querySelector(".goog-te-combo");
+
+            if (select) {
+                if (select.value !== lang) {
+                    select.value = lang;
+                    select.dispatchEvent(new Event("change"));
+                }
+                clearInterval(timer);
+            }
+
+            if (Date.now() - start > timeout) {
+                clearInterval(timer);
+            }
+        }, 300);
+    }
+
+    // ----------------------------
+    // Language switch
+    // ----------------------------
+    function changeLanguage(langCode) {
+
+        if (langCode === "en") {
+            clearCookie("googtrans");
+            setCookie("user_lang", "en", 365);
+        } else {
+            setCookie("user_lang", langCode, 365);
+            setCookie("googtrans", `/en/${langCode}`, 365);
+            setCookie("googtrans", `/en/${langCode}`, 365, location.hostname);
+        }
+
+        updateLanguageUI(langCode);
+
+        if (window.googleTranslateReady) {
+            waitForGoogle(langCode);
+        }
+    }
+
+    // ----------------------------
+    // Update Custom UI
+    // ----------------------------
+    function updateLanguageUI(langCode) {
+
+        const selected = LANG_DATA[langCode] || LANG_DATA.en;
+
+        const toggleFlag = document.getElementById("currentLangFlag");
+
+        if (toggleFlag) {
+            toggleFlag.className =
+                toggleFlag.className
+                    .replace(/\bfi-[a-z]{2}\b/g, "")
+                    .trim();
+
+            toggleFlag.classList.add(`fi-${selected.country}`);
+        }
+
+        document.querySelectorAll(".current-lang-flag")
+            .forEach(el => el.textContent = selected.flag);
+
+        document.querySelectorAll(".current-lang-text")
+            .forEach(el => el.textContent = selected.label);
+
+        document.querySelectorAll(".lang-select-btn")
+            .forEach(el => {
+                el.classList.toggle(
+                    "active",
+                    el.dataset.langCode === langCode
+                );
+            });
+    }
+
+    // ----------------------------
+    // Lazy-load Google Translate
+    // ----------------------------
+    (function () {
+        function loadGoogleTranslate() {
+
+            if (!document.getElementById("google_translate_element")) return;
+            if (window.__googleTranslateLoaded) return;
+            window.__googleTranslateLoaded = true;
+
+            const script = document.createElement("script");
+
+            script.src =
+                "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+
+            script.async = true;
+            script.defer = true;
+
+            document.body.appendChild(script);
+        }
+
+        window.addEventListener("load", loadGoogleTranslate);
+
+    })();
+
+    // ----------------------------
+    // DOM Ready
+    // ----------------------------
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const savedLang = getCookie("user_lang") || "en";
+        updateLanguageUI(savedLang);
+
+        document.addEventListener("click", function (e) {
+
+            const btn = e.target.closest(".lang-select-btn");
+
+            if (!btn) return;
+
+            e.preventDefault();
+            changeLanguage(btn.dataset.langCode);
+
         });
 
+    });
 
+    // ----------------------------
+    // Sync manual Google changes
+    // ----------------------------
+    document.addEventListener("change", function (e) {
 
-        // ===== Sidebar Tour Function =====
-        window.runSidebarHint = function () {
-          const lmsMenu = document.getElementById('lms-menu');
-          if (!lmsMenu) return;
+        if (!e.target.classList.contains("goog-te-combo")) return;
 
-          const enjoyhint_instance = new EnjoyHint({});
+        const lang = e.target.value || "en";
 
-          const sidebarHintSteps = [
-            {
-              'next .navbar-custom-menu': 'This is your navigatiion menu!<br>Click "Next" to continue.',
-            },
-            {
-              'next .full-screen': 'Click here to toggle fullscreen mode for a distraction-free experience.<br>Click "Next" to continue.',
-              'shape': 'circle',
-            },
-            {
-              'next .notifications-menu': 'Click here to view your notification alerts.<br>Click "Next" to continue.',
-              'shape': 'circle',
-            },
-            {
-              'next .user-menu': 'Access your profile, log out and other options from this user menu.<br>Click "Next" to continue.',
-              'shape': 'circle',
-            },
-            {
-              'next .content': 'This is<br>your Dashboard<br>area<br>Click "Next"<br>to continue.',
-            },
-            {
-              'next .sidebar-menu li:first-child a': 'This is your menu bar!<br>Click "Next" to continue.',
-            },
-            {
-              'next a[href*="mycourses/show"]': 'Here you can find your Courses.<br>Click "Next" to continue.',
-            },
-            {
-              'next a[href*="catalog/show"]': 'Browse the Course Catalogue here.',
-            },
-            {
-              'next a[href*="index.php?modname=helpdesk&op=popup&sop=unregistercourse&of_platform=lms"]': 'Click here to request help from the admin.',
-            },
-            {
-              'next a[href="index.php?r=lms/home/show"]': 'Here you can find your Course Recommendations.',
-            },
-            {
-              'next a[href*="mycertificate/show"]': 'View your Certificates here.',
-            },
-            {
-              'next a[href*="modname=mycompetences"]': 'Track your Competences here.',
-            },
-            {
-              'next a[href*="message/show"]': 'Check your Messages here.',
-            },
-            {
-              'click a[href*="mycourses/show"]': 'Click here to view your Courses.',
-            }
-          ];
+        setCookie("user_lang", lang, 365);
 
-          enjoyhint_instance.set(sidebarHintSteps);
-          enjoyhint_instance.run();
-        };
-
-        // ===== Run Tour Once Per User =====
-        const sidebarHintKey = `sidebarHintSeen_${userId}`;
-        if (userId && !localStorage.getItem(sidebarHintKey)) {
-          runSidebarHint();
-          localStorage.setItem(sidebarHintKey, 'true');
+        if (lang === "en") {
+            clearCookie("googtrans");
+        } else {
+            setCookie("googtrans", `/en/${lang}`, 365);
+            setCookie("googtrans", `/en/${lang}`, 365, location.hostname);
         }
 
-      </script>
+        updateLanguageUI(lang);
 
-
-    <script type="text/javascript">
-        // Init translate element
-        function googleTranslateElementInit() {
-            new google.translate.TranslateElement({
-                pageLanguage: 'en',
-                includedLanguages: 'en,fr,es,de,ar,nl,hi',
-                layout: google.translate.TranslateElement.InlineLayout.SIMPLE
-            }, 'google_translate_element');
-        }
-
-        // Cookie helpers
-        function setCookie(name, value, days) {
-            var expires = "";
-            if (days) {
-                var date = new Date();
-                date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
-                expires = "; expires=" + date.toUTCString();
-            }
-            document.cookie = name + "=" + (value || "") + expires + "; path=/";
-        }
-
-        function getCookie(name) {
-            var nameEQ = name + "=";
-            var ca = document.cookie.split(';');
-            for (var i = 0; i < ca.length; i++) {
-                var c = ca[i];
-                while (c.charAt(0) === ' ') c = c.substring(1, c.length);
-                if (c.indexOf(nameEQ) === 0) return c.substring(nameEQ.length, c.length);
-            }
-            return null;
-        }
-
-        // Apply saved language cookie to Google Translate
-        function applySavedLanguage() {
-            var lang = getCookie("user_lang");
-            if (lang && lang !== "") {
-                // Google uses cookie "googtrans" with format "/source/target"
-                setCookie("googtrans", "/en/" + lang, 365);
-                setCookie("googtrans", "/en/" + lang, 365, window.location.hostname);
-            }
-        }
-
-        // Call before loading Google script
-        applySavedLanguage();
-    </script>
-
-    <script>
-        (function () {
-            function loadGoogleTranslate() {
-                if (!document.getElementById('google_translate_element')) {
-                    return;
-                }
-
-                if (window.__googleTranslateLoaded) return;
-                window.__googleTranslateLoaded = true;
-
-                var s = document.createElement('script');
-                s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
-                s.async = true;
-                s.defer = true;
-                document.body.appendChild(s);
-            }
-
-            // Load only after full page load
-            window.addEventListener('load', loadGoogleTranslate);
-        })();
-
-        document.addEventListener('change', function (e) {
-            if (e.target && e.target.classList.contains('goog-te-combo')) {
-                var lang = e.target.value;
-                if (lang) {
-                    setCookie('user_lang', lang, 365);
-                    setCookie('googtrans', '/en/' + lang, 365);
-                }
-            }
-        }, true);
-    </script>
+    }, true);
+</script>
 
 </body>
 </html>

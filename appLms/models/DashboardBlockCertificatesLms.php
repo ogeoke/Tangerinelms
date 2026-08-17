@@ -55,6 +55,12 @@ class DashboardBlockCertificatesLms extends DashboardBlockLms
 
     public function getViewData()
     {
+        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/fabric.min.js', true, true,'text/javascript','defer');
+        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/jspdf.umd.min.js', true, true,'text/javascript','defer');
+        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/jszip.min.js', true, true,'text/javascript','defer');
+        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/FileSaver.min.js', true, true,'text/javascript','defer');
+        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/certificate.js', true, true,'text/javascript','defer');
+
         $data = $this->getCommonViewData();
         $data['certificates'] = $this->getCertificates();
 

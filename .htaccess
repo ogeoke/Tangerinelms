@@ -17,12 +17,24 @@ DirectoryIndex index.php index.html index.htm
   # block .idea and .vscode directories
   RewriteRule "(^|/)(\.idea|\.vscode)(/|$)" - [F]
 
+  # ==========================================
+  # 1Gov LMS Routing Rules
+  # ==========================================
+
+  # 1. Route 1Gov Backend API Requests (api.convergenceondemand.com/lms/* -> /api/*)
+  RewriteCond %{HTTP_HOST} ^api\.convergenceondemand\.com$ [NC]
+  RewriteRule ^lms/?(.*)$ /api/$1 [L,QSA]
+
+  # ==========================================
+  # Existing Tenant & Domain Rules
+  # ==========================================
+
   # Redirect to the www version of the site
   #RewriteCond %{HTTP_HOST} !^www\. [NC]
   #RewriteRule ^ http://www.%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
   # Redirect to custom tangerine365 enterprise instances
-    RewriteCond %{HTTP_HOST} ^(demo|fbn|uat|learningzone|mssql-qa|mysql-qa|smescaleup|suntrust|uploads)\.tangerine365\.com$ [NC]
+    RewriteCond %{HTTP_HOST} ^(demo|fbn|uat|learningzone|mssql-qa|mysql-qa|smescaleup|suntrust|signaturebankng|uploads)\.tangerine365\.com$ [NC]
     RewriteRule ^(.*)$ /tenants/%1/$1 [L]
 
 </IfModule>

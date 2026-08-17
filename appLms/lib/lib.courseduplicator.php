@@ -179,41 +179,62 @@ class CourseDuplicator
             sl_close_fileoperations();
         }
 
-        //--- copy menu data -----------------------------------------------------
+        //--- copy menu data via Standard menu template --------------------------------
 
-        // copy the old course menu into the new one
-        $menuSequence = [];
-        $query = "SELECT * FROM %lms_menucourse_main WHERE idCourse = '" . $idCourseToDuplicate . "' ";
-        $menuResult = sql_query($query);
-        while ($courseDatamen = sql_fetch_assoc($menuResult)) {
-            $query = 'INSERT INTO %lms_menucourse_main ' .
-                ' (idCourse, sequence, name, image) ' .
-                ' VALUES ' .
-                " ( '" . $newCourseId . "', '" . $courseDatamen['sequence'] . "', '" . $courseDatamen['name'] . "', '" . $courseDatamen['image'] . "' )";
-            $result = sql_query($query);
-            $menuSequence[$courseDatamen['idMain']] = sql_insert_id();
-        }
-
-        $insertQueryList = [];
-        $query = "SELECT * FROM %lms_menucourse_under WHERE idCourse = '" . $idCourseToDuplicate . "' ";
-        $menuUnderResult = sql_query($query);
-        while ($menuUnderRow = sql_fetch_assoc($menuUnderResult)) {
-            $idMain = $menuSequence[$menuUnderRow['idMain']];
-            $insertQueryList[] = "('" . $idMain . "', '" . $newCourseId . "', '" . $menuUnderRow['sequence'] . "', '" . $menuUnderRow['idModule'] . "', '" . $menuUnderRow['my_name'] . "')";
-        }
-        $menuDuplicated = true;
-        if (!empty($insertQueryList)) {
-            $query = 'INSERT INTO %lms_menucourse_under
-					(idMain, idCourse, sequence, idModule, my_name)
-					VALUES ' . implode(',', $insertQueryList);
-            $menuDuplicated = sql_query($query);
-        }
-
-        //--- end menu -----------------------------------------------------------
-
+        // Require the menu management library
         require_once _lms_ . '/lib/lib.course.php';
         require_once _lms_ . '/lib/lib.manmenu.php';
         require_once _lms_ . '/lib/lib.subscribe.php';
+
+        // Get the Standard menu template for the tenant
+        // This ensures the menu belongs to the current tenant and is tenant-scoped
+        $standardMenuId = getCustomMenuIdByName('Standard menu', $tenantId);
+        
+        if (empty($standardMenuId)) {
+            // Fallback 1: If no Standard menu exists, try to get the first available menu for this tenant
+            $standardMenuId = getFirstCustomMenuIdByTenant($tenantId);
+        }
+        
+        if (!empty($standardMenuId)) {
+            // Use the custom menu template for this tenant
+            $course_idst = FormaCourse::createCourseLevel($newCourseId);
+            if (!createCourseMenuFromCustom($standardMenuId, $newCourseId, $course_idst)) {
+                // Log warning but don't fail - course can work without custom menu assignment
+                error_log("Warning: Failed to assign menu to course {$newCourseId} for tenant {$tenantId}");
+            }
+            $menuDuplicated = true;
+        } else {
+            // Fallback 2: If no tenant-scoped menu exists, use direct course menu copy
+            // (for backward compatibility with non-tenant instances or when no templates exist)
+            $menuSequence = [];
+            $query = "SELECT * FROM %lms_menucourse_main WHERE idCourse = '" . $idCourseToDuplicate . "' ";
+            $menuResult = sql_query($query);
+            while ($courseDatamen = sql_fetch_assoc($menuResult)) {
+                $query = 'INSERT INTO %lms_menucourse_main ' .
+                    ' (idCourse, sequence, name, image) ' .
+                    ' VALUES ' .
+                    " ( '" . $newCourseId . "', '" . $courseDatamen['sequence'] . "', '" . $courseDatamen['name'] . "', '" . $courseDatamen['image'] . "' )";
+                $result = sql_query($query);
+                $menuSequence[$courseDatamen['idMain']] = sql_insert_id();
+            }
+
+            $insertQueryList = [];
+            $query = "SELECT * FROM %lms_menucourse_under WHERE idCourse = '" . $idCourseToDuplicate . "' ";
+            $menuUnderResult = sql_query($query);
+            while ($menuUnderRow = sql_fetch_assoc($menuUnderResult)) {
+                $idMain = $menuSequence[$menuUnderRow['idMain']];
+                $insertQueryList[] = "('" . $idMain . "', '" . $newCourseId . "', '" . $menuUnderRow['sequence'] . "', '" . $menuUnderRow['idModule'] . "', '" . $menuUnderRow['my_name'] . "')";
+            }
+            $menuDuplicated = true;
+            if (!empty($insertQueryList)) {
+                $query = 'INSERT INTO %lms_menucourse_under
+                        (idMain, idCourse, sequence, idModule, my_name)
+                        VALUES ' . implode(',', $insertQueryList);
+                $menuDuplicated = sql_query($query);
+            }
+        }
+
+        //--- end menu -----------------------------------------------------------
 
         $formaCourse = new FormaCourse($idCourseToDuplicate);
         $subscribeManager = new CourseSubscribe_Manager();

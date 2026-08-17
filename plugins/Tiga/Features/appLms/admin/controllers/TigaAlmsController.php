@@ -146,16 +146,16 @@ class TigaAlmsController extends AlmsController
                 $requestData['global'] = ['enable_badges' => $enable_badges];
                 break;
             case 'levels':
-                $login_level = FormaLms\lib\Get::req('login_level', DOTY_STRING, 1);
-                $enable_login_level = FormaLms\lib\Get::req('enable_login_level', DOTY_STRING, 'false');
+                $point_level = FormaLms\lib\Get::req('point_level', DOTY_STRING, 1);
+                $enable_point_level = FormaLms\lib\Get::req('enable_point_level', DOTY_STRING, 'false');
                 $course_level = FormaLms\lib\Get::req('course_level', DOTY_STRING, 1);
                 $enable_course_level = FormaLms\lib\Get::req('enable_course_level', DOTY_STRING, 'false');
                 $badge_level = FormaLms\lib\Get::req('badge_level', DOTY_STRING, 1);
                 $enable_badge_level = FormaLms\lib\Get::req('enable_badge_level', DOTY_STRING, 'false');
                 $enable_levels = FormaLms\lib\Get::req('enable_levels', DOTY_STRING, 'false');
                 $requestData[$tab_name] = [
-                    'login_level' => $login_level,
-                    'enable_login_level' => $enable_login_level,
+                    'point_level' => $point_level,
+                    'enable_point_level' => $enable_point_level,
                     'course_level' => $course_level,
                     'enable_course_level' => $enable_course_level,
                     'badge_level' => $badge_level,

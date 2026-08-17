@@ -30,6 +30,13 @@ class HomepageAdmController extends AdmController
 
     public function landing()
     {
+        $instance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
+        $excludedInstances = ['humanmanager', '1gov'];
+
+        if (in_array($instance, $excludedInstances, true)) {
+            self::redirect();
+        }
+
         $multitenancyModel = new MultitenancyAdm();
         $packages = $multitenancyModel->getAllPackages(true, true);
         $currencyIcon = $multitenancyModel->getCurrencyIcon();

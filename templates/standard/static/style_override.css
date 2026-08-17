@@ -208,7 +208,7 @@ table.dataTable.display tbody > tr > .selected {
 
 .main_logo{
   max-width: 180px !important;
-  max-height: 85px !important;
+  max-height: 70px !important;
 }
 .main-header .logo{
   height: 100px;
@@ -3589,7 +3589,7 @@ body {
 /* Main Header Toggle (mirrors 1gov design system) Applied to: full-screen, notifications, translate, user-profile */
 
 .theme-primary.fixed .main-header {
-  background: #fafbfd;
+  background: #ffffff;
   border-bottom: 1px solid #E6E9EF;
   height: 80px;
 }

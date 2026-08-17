@@ -630,6 +630,10 @@ body.theme-primary.light-skin.fixed .wrapper {
   background: transparent !important;
 }
 
+.theme-primary.light-skin .onegov-header-toggle,
+.theme-primary.light-skin .onegov-header-toggle:hover,
+.theme-primary.light-skin .onegov-header-toggle:focus,
+.theme-primary.light-skin .onegov-header-toggle:active,
 .theme-primary.light-skin .notifications-menu > a,
 .theme-primary.light-skin .notifications-menu.show > a,
 .theme-primary.light-skin .notifications-menu.open > a,
@@ -652,6 +656,7 @@ body.theme-primary.light-skin.fixed .wrapper {
 .theme-primary.light-skin .network-menu > a:hover,
 .theme-primary.light-skin .network-menu > a:focus,
 .theme-primary.light-skin .network-menu > a:active,
+
 .theme-primary.light-skin .main-header .btn-group > a,
 .theme-primary.light-skin .main-header .btn-group.show > a,
 .theme-primary.light-skin .main-header .btn-group.open > a,
@@ -671,6 +676,9 @@ body.theme-primary.light-skin.fixed .wrapper {
   transition: all 0.2s ease-in-out;
 }
 
+.theme-primary.light-skin .onegov-header-toggle:hover,
+.theme-primary.light-skin .onegov-header-toggle.show,
+.theme-primary.light-skin .onegov-header-toggle.open,
 .theme-primary.light-skin .notifications-menu > a:hover,
 .theme-primary.light-skin .notifications-menu.show > a,
 .theme-primary.light-skin .notifications-menu.open > a,
@@ -682,6 +690,7 @@ body.theme-primary.light-skin.fixed .wrapper {
 .theme-primary.light-skin .network-menu > a:hover,
 .theme-primary.light-skin .network-menu.show > a,
 .theme-primary.light-skin .network-menu.open > a,
+
 .theme-primary.light-skin .main-header .btn-group > a:hover,
 .theme-primary.light-skin .main-header .btn-group.show > a,
 .theme-primary.light-skin .main-header .btn-group.open > a {
@@ -689,16 +698,26 @@ body.theme-primary.light-skin.fixed .wrapper {
   background: rgba(0, 0, 0, 0.02) !important;
 }
 
+.theme-primary.light-skin .onegov-header-toggle i,
+.theme-primary.light-skin .onegov-header-toggle svg:not(.network-menu svg) {
+  color: #212529 !important;
+  transition: color 0.2s ease-in-out;
+}
+
+.theme-primary.light-skin .onegov-header-toggle:hover i,
+.theme-primary.light-skin .onegov-header-toggle:hover svg:not(.network-menu svg),
+.theme-primary.light-skin .onegov-header-toggle.show i,
+.theme-primary.light-skin .onegov-header-toggle.show svg:not(.network-menu svg),
+.theme-primary.light-skin .onegov-header-toggle.open i,
+.theme-primary.light-skin .onegov-header-toggle.open svg:not(.network-menu svg) {
+  color: #212529 !important;
+}
+
+
 .theme-primary.light-skin .network-menu > a > span {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-}
-
-.theme-primary.light-skin .network-menu > a:hover svg,
-.theme-primary.light-skin .network-menu.show > a svg,
-.theme-primary.light-skin .network-menu.open > a svg {
-  color: var(--color-dark) !important;
 }
 
 
@@ -795,6 +814,69 @@ body.theme-primary.light-skin.fixed .wrapper {
 .theme-primary.light-skin .user-menu > a.dropdown-toggle:hover > i.dropdown-arrow,
 .theme-primary.light-skin .user-menu > a.dropdown-toggle:focus > i.dropdown-arrow,
 .theme-primary.light-skin .user-menu > a.dropdown-toggle:active > i.dropdown-arrow {
+  font-size: 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  order: 2 !important;
+  margin-left: 0 !important;
+  color: var(--color-wolf-grey) !important;
+}
+
+/*----- Language Picker Toggle (mirrors user-menu style) -----*/
+.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle,
+.theme-primary.light-skin .custom-language-picker.show > a.dropdown-toggle,
+.theme-primary.light-skin .custom-language-picker.open > a.dropdown-toggle,
+.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle:hover,
+.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle:focus,
+.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle:active {
+  width: auto !important;
+  min-width: 0 !important;
+  height: 36px !important;
+  padding: 0 8px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--color-ui-grey) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease-in-out;
+}
+
+.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle:hover,
+.theme-primary.light-skin .custom-language-picker.show > a.dropdown-toggle,
+.theme-primary.light-skin .custom-language-picker.open > a.dropdown-toggle {
+  border-color: rgba(0, 109, 67, 0.25) !important;
+  background: rgba(0, 0, 0, 0.02) !important;
+}
+
+.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle::after {
+  display: none !important;
+}
+
+.theme-primary.light-skin .custom-language-picker .lang-toggle-flag {
+  flex: 0 0 auto !important;
+  width: 1.33333em !important;
+  font-size: 15px !important;
+  border-radius: 2px !important;
+  overflow: hidden !important;
+  box-shadow: 0 0 1px rgba(0, 0, 0, 0.15);
+  order: 1 !important;
+}
+
+/* Dropdown flag icons sizing */
+.theme-primary.light-skin .custom-language-picker .lang-flag-icon {
+  font-size: 14px !important;
+  border-radius: 2px !important;
+  overflow: hidden !important;
+  box-shadow: 0 0 1px rgba(0, 0, 0, 0.2);
+}
+
+.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle > i.dropdown-arrow {
   font-size: 12px !important;
   display: inline-flex !important;
   align-items: center !important;

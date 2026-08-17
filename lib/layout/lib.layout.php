@@ -71,7 +71,7 @@ class Layout
       $pageName = getPageName();
     }
 
-    return FormaLms\lib\Get::sett('page_title', 'No title') . ' > ' . $pageName;
+    return FormaLms\lib\Get::sett('page_title', 'No title') . ' | ' . ucwords($pageName);
   }
 
   public static function description()

@@ -207,7 +207,7 @@ table.dataTable.display tbody > tr > .selected {
 }
 
 .main_logo{
-  max-width: 200px !important;
+  max-width: 180px !important;
   max-height: 85px !important;
 }
 .main-header .logo{
@@ -218,7 +218,7 @@ table.dataTable.display tbody > tr > .selected {
 }
 @media (max-width: 767px) {
   .main_logo{
-    max-width: 200px !important;
+    max-width: 180px !important;
     max-height: 60px !important;
   }
 }
@@ -3907,11 +3907,6 @@ body {
     justify-content: center !important;
     height: auto !important;
     padding: 0 !important;
-  }
-
-  .main_logo {
-    max-width: 100px !important;
-    max-height: 40px !important;
   }
 
   nav.navbar {

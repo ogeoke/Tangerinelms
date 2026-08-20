@@ -221,6 +221,37 @@ table.dataTable.display tbody > tr > .selected {
     max-width: 180px !important;
     max-height: 60px !important;
   }
+  /* Hide logo on mobile - only show sidebar toggle and nav items */
+  .main-header .logo {
+    display: none !important;
+  }
+
+  .main-header .logo-box .push-btn {
+    margin-left: -8px !important;
+    overflow: visible !important;
+  }
+}
+
+/* Header nav icons vertical alignment */
+.main-header .navbar-custom-menu .navbar-nav > li {
+  display: flex !important;
+  align-items: center !important;
+}
+.main-header .navbar-custom-menu .navbar-nav > li > a {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 5px !important;
+}
+
+/* Fix sidebar toggle being cropped on mobile */
+.main-header .logo-box {
+  overflow: visible !important;
+  min-width: fit-content !important;
+}
+
+.main-header {
+  overflow: visible !important;
 }
 
 .pcontainer-feedback,
@@ -661,7 +692,7 @@ td.course_type {
 
 /* Header logo-box – right border matching sidebar */
 .main-header .logo-box {
-  border-right: 1px solid var(--color-ui-grey, #e5e7eb) !important;
+  /* border-right: 1px solid var(--color-ui-grey, #e5e7eb) !important; */
 }
 
 /* Sidebar items – hover & active states (mirrors 1gov) */
@@ -3930,7 +3961,7 @@ body {
     flex-direction: row !important;
     flex-wrap: nowrap !important;
     align-items: center !important;
-    gap: 8px !important;
+    /* gap: 8px !important; */
   }
 
   /* Ensure sidebar is full length (viewport height) and positioned at the top on mobile and tablet views */
@@ -3957,7 +3988,7 @@ body {
     position: relative !important;
     height: auto !important;
     min-height: auto !important;
-    top: 0 !important;
+    top: 10px !important;
     bottom: 0 !important;
     overflow: visible !important;
   }
@@ -3995,3 +4026,18 @@ body {
     min-height: 100% !important;
   }
 }
+
+@media (max-width: 767px) {
+    /* Hide logo on mobile - only show sidebar toggle and nav items */
+  .main-header > div .logo {
+    display: none !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .sidebar-collapse .ps {
+    margin-top: 20px;
+  }
+}
+
+

@@ -3597,26 +3597,6 @@ body {
   line-height: 1;
 }
 
-/* Completely hide default Google Translate widget, banners, frames and tooltips */
-#google_translate_element,
-.goog-te-gadget,
-.goog-te-banner-frame,
-#goog-gt-tt,
-.goog-tooltip,
-.goog-tooltip:hover {
-  display: none !important;
-}
-
-body {
-  top: 0 !important;
-}
-
-.goog-text-highlight {
-  background-color: transparent !important;
-  box-shadow: none !important;
-  border: none !important;
-}
-
 /* Main Header Toggle (mirrors 1gov design system) Applied to: full-screen, notifications, translate, user-profile */
 
 .theme-primary.fixed .main-header {

@@ -94,10 +94,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 displayedMonthly = monthly;
                 annualPrice = monthly * 12;
                 billingPeriod.textContent = 'Billed monthly';
+
+                priceAmountEl.className = 'fs-2 fw-bold text-primary price-amount';
+                annualEl.className = 'text-muted small price-annual';
             } else {
                 annualPrice = monthly * 12 * (1 - discount / 100);
                 displayedMonthly = annualPrice / 12;
                 billingPeriod.textContent = 'Billed yearly';
+
+                priceAmountEl.className = 'text-muted small price-amount';
+                annualEl.className = 'fs-2 fw-bold text-primary price-annual';
             }
 
             displayedMonthly *= rate;

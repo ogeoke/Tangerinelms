@@ -1197,3 +1197,28 @@ if (!function_exists('is1GovSource')) {
         return is_string($sourceSystem) && strcasecmp(trim($sourceSystem), '1Gov') === 0;
     }
 }
+
+function getCoursesWithPendingApprovalRequests()
+{
+     $query = "SELECT cu.idCourse, c.name, COUNT(*) AS waiting_count
+                    FROM learning_courseuser AS cu
+                    INNER JOIN learning_course AS c
+                        ON c.idCourse = cu.idCourse
+                    WHERE cu.waiting = 1
+                    GROUP BY cu.idCourse, c.name
+                    ORDER BY waiting_count DESC, c.name ASC LIMIT 3";
+
+    $result = sql_query($query);
+
+    if (!$result) {
+        return [];
+    }
+
+    $courses = [];
+
+    while ($row = sql_fetch_assoc($result)) {
+        $courses[] = $row;
+    }
+
+    return $courses;
+}

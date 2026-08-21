@@ -83,8 +83,8 @@ $(function () {
                         <span class="icon-Align-left"><span class="path1"></span><span class="path2"></span><span
                                     class="path3"></span></span>
                     </a>
-                    <!-- Logo -->
-                    <a href="index.php?r=adm/dashboard/show" class="logo px-0">
+                    <!-- Logo (hidden on mobile, visible on desktop) -->
+                    <a href="index.php?r=adm/dashboard/show" class="logo px-0 d-none d-lg-block">
                         <!-- logo-->
                         <div class="logo-lg px-0">
                             <span class="light-logo"><img class="main_logo" src="{{ Layout_getAppLogo() }}" alt="logo"></span>
@@ -120,37 +120,7 @@ $(function () {
                                 </a>
                             </li>
                             <!-- Notifications -->
-                            <li class="dropdown notifications-menu">
-                                <a href="#" class="waves-effect waves-light bg-theme dropdown-toggle"
-                                   data-bs-toggle="dropdown" title="Notifications">
-                                    <i class="icon-Notifications"><span class="path1"></span><span class="path2"></span></i>
-                                </a>
-                                <ul class="dropdown-menu animated bounceIn">
-
-                                    <li class="header">
-                                        <div class="p-20">
-                                            <div class="flexbox">
-                                                <div>
-                                                    <h4 class="mb-0 mt-0">Notifications</h4>
-                                                </div>
-                                                <div>
-                                                    <a href="#" class="text-danger">Clear All</a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </li>
-
-                                    <li>
-                                        <!-- inner menu: contains the actual data -->
-                                        <ul class="menu sm-scrol">
-
-                                        </ul>
-                                    </li>
-                                    <li class="footer">
-                                        <a href="#">View all</a>
-                                    </li>
-                                </ul>
-                            </li>
+                                {{ Layout_getUserNotifications(false) }}
 
 
                             <!-- User Account-->

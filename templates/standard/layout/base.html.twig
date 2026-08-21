@@ -117,9 +117,6 @@
 
 </head>
 <body class="yui-skin-docebo yui-skin-sam {% block body_class %}{% endblock %}">
-<!-- Hidden Google Translate widget target -->
-<div id="google_translate_element" style="display: none !important;"></div>
-
 {# <div class="container-fluid">      #}
 {% block content %}
 {% endblock %}
@@ -334,11 +331,17 @@
     }
 
     function clearCookie(name) {
-        ["", location.hostname, "." + location.hostname].forEach(domain => {
-            document.cookie =
-                `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/` +
-                (domain ? `; domain=${domain}` : "");
-        });
+        // Clear cookie without specifying domain (defaults to current hostname)
+        document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
+
+        // Clear cookie across all parent domains, with and without a leading dot
+        const hostParts = location.hostname.split('.');
+        while (hostParts.length > 0) {
+            const domain = hostParts.join('.');
+            document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=${domain}`;
+            document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=.${domain}`;
+            hostParts.shift();
+        }
     }
 
     // ----------------------------
@@ -349,6 +352,8 @@
         if (lang && lang !== "en") {
             setCookie("googtrans", `/en/${lang}`, 365);
             setCookie("googtrans", `/en/${lang}`, 365, location.hostname);
+        } else if (lang === "en") {
+            clearCookie("googtrans");
         }
     }
 
@@ -360,21 +365,34 @@
     function waitForGoogle(lang, timeout = 10000) {
         const start = Date.now();
 
-        const timer = setInterval(() => {
+        const check = () => {
             const select = document.querySelector(".goog-te-combo");
-
             if (select) {
-                if (select.value !== lang) {
-                    select.value = lang;
+                let targetValue = lang;
+                if (lang === "en") {
+                    const hasEnOption = Array.from(select.options).some(opt => opt.value === "en");
+                    if (!hasEnOption) {
+                        targetValue = "";
+                    }
+                }
+                if (select.value !== targetValue) {
+                    select.value = targetValue;
                     select.dispatchEvent(new Event("change"));
                 }
-                clearInterval(timer);
+                return true;
             }
+            return false;
+        };
 
-            if (Date.now() - start > timeout) {
+        if (check()) return;
+
+        const timer = setInterval(() => {
+            if (check()) {
+                clearInterval(timer);
+            } else if (Date.now() - start > timeout) {
                 clearInterval(timer);
             }
-        }, 300);
+        }, 100);
     }
 
     // ----------------------------
@@ -392,10 +410,7 @@
         }
 
         updateLanguageUI(langCode);
-
-        if (window.googleTranslateReady) {
-            waitForGoogle(langCode);
-        }
+        waitForGoogle(langCode);
     }
 
     // ----------------------------
@@ -452,7 +467,8 @@
             document.body.appendChild(script);
         }
 
-        window.addEventListener("load", loadGoogleTranslate);
+        // Load immediately since the element is already in the DOM at this point in the footer
+        loadGoogleTranslate();
 
     })();
 

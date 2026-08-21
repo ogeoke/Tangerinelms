@@ -1,10 +1,10 @@
 <?php echo getTitleArea(Lang::t('_CONFIGURATION', 'configuration')); ?>
 <div class="std_block">
 	<div id="global_conf" class="tabs-wrapper">
-		<ul class="nav nav-tabs"><?php
+		<ul class="<?php echo Layout::getTabClass();?>"><?php
       foreach ($regroup as $id => $desc) {?>
 				<li class="<?php echo $id == $active_tab ? ' active' : ''; ?>">
-					<a data-bs-toggle="tab" href="#tab_g_<?php echo $id; ?>" class="nav-link">
+					<a data-toggle="pill" href="#tab_g_<?php echo $id; ?>" class="nav-link">
 						<em><?php echo $desc; ?></em>
 					</a>
 				</li><?php

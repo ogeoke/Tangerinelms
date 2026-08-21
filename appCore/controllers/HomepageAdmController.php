@@ -1516,6 +1516,18 @@ class HomepageAdmController extends AdmController
     {
         header('Content-Type: application/json');
 
+        $hcaptchaSecret = \EnvUtil::getEnv('HCAPTCHA_SECRET_KEY');
+        if (!empty($hcaptchaSecret)) {
+            $hcaptchaToken = (string)FormaLms\lib\Get::req('h-captcha-response', DOTY_MIXED, '');
+            if (!$this->verifyHcaptcha($hcaptchaToken, $hcaptchaSecret)) {
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Captcha verification failed. Please complete the captcha and try again.'
+                ]);
+                exit;
+            }
+        }
+
         $name = FormaLms\lib\Get::req('name', DOTY_MIXED, null);
         $email = FormaLms\lib\Get::req('email', DOTY_MIXED, null);
         $phone = FormaLms\lib\Get::req('phone', DOTY_MIXED, null);
@@ -1584,6 +1596,40 @@ class HomepageAdmController extends AdmController
             ]);
             exit;
         }
+    }
+
+    private function verifyHcaptcha(string $token, string $secret): bool
+    {
+        if ($token === '') {
+            return false;
+        }
+
+        $ch = curl_init('https://api.hcaptcha.com/siteverify');
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => http_build_query([
+                'secret' => $secret,
+                'response' => $token,
+            ]),
+            CURLOPT_TIMEOUT => 10,
+            CURLOPT_CONNECTTIMEOUT => 5,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
+            CURLOPT_FOLLOWLOCATION => false,
+        ]);
+
+        $response = curl_exec($ch);
+        $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($response === false || $httpCode !== 200) {
+            return false;
+        }
+
+        $data = json_decode($response, true);
+
+        return is_array($data) && !empty($data['success']);
     }
 
     public function lmscleanup()

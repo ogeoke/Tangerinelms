@@ -177,6 +177,8 @@ function editpages($load = false)
             $show_as_popup = 0;
             $popup_expires_at = null;
         }
+        $title = !empty($title) ? Layout::cleanSlashes($title) : '';
+        $description = !empty($description) ? Layout::cleanSlashes($description) : '';
 
     } else {
         $title = '';

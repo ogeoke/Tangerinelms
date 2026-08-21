@@ -38,57 +38,75 @@ $labelFallback = static function (string $canonicalName): string {
               $allTenantMenuFixUrl = htmlspecialchars('index.php?r=adm/setting/correctAllTenantCourseMenus&active_tab=' . $id, ENT_QUOTES);
               $allTenantMenuFixDryRunUrl = htmlspecialchars('index.php?r=adm/setting/correctAllTenantCourseMenus&dry_run=1&active_tab=' . $id, ENT_QUOTES);
 
-              echo '<div class="row g-3">'
-                    . '<div class="col-md-6">'
-                    . '<div class="border rounded p-3 h-p100">'
-                    . '<h5 class="mb-2">Clear Twig Cache</h5>'
-                    . '<p class="text-muted mb-3">Remove compiled Twig templates so they are rebuilt on the next request.</p>'
-                    . '<a class="forma-button btn-sm clear-action-btn" role="button" href="' . $twigCacheUrl . '" data-confirm-message="Are you sure you want to clear the Twig cache?">'
-                    . 'Clear Twig Cache'
-                    . '</a>'
-                    . '</div>'
-                    . '</div>'
-                    . '<div class="col-md-6">'
-                    . '<div class="border rounded p-3 h-p100">'
-                    . '<h5 class="mb-2">Clear Application Logs</h5>'
-                    . '<p class="text-muted mb-3">Clear structured request and error logs, plus the legacy SQL error log.</p>'
-                    . '<a class="forma-button btn-sm clear-action-btn" role="button" href="' . $logsUrl . '" data-confirm-message="Are you sure you want to clear the application logs?">'
-                    . 'Clear Application Logs'
-                    . '</a>'
-                    . '</div>'
-                    . '</div>'
-                      . '<div class="col-12">'
-                      . '<div class="border rounded p-3 h-p100">'
-                      . '<h5 class="mb-2">Correct Tenant Course Menus</h5>'
-                      . '<p class="text-muted mb-3">Fix tenant courses that currently use a base/admin menu by assigning the tenant menu template.</p>'
-                      . '<form method="get" action="index.php" class="row g-2 align-items-end mb-3">'
-                      . '<input type="hidden" name="r" value="adm/setting/correctTenantCourseMenus">'
-                      . '<input type="hidden" name="active_tab" value="' . (int) $id . '">'
-                      . '<div class="col-md-3">'
-                      . '<label class="form-label mb-1" for="tenant_menu_fix_id">Tenant ID</label>'
-                      . '<input id="tenant_menu_fix_id" class="form-control" type="number" name="tenant_id" min="1" required>'
-                      . '</div>'
-                      . '<div class="col-md-3">'
-                      . '<div class="form-check mt-4">'
-                      . '<input class="form-check-input" id="tenant_menu_fix_dry_run" type="checkbox" name="dry_run" value="1">'
-                      . '<label class="form-check-label" for="tenant_menu_fix_dry_run">Dry run only</label>'
-                      . '</div>'
-                      . '</div>'
-                      . '<div class="col-md-6">'
-                      . '<button class="forma-button btn-sm" type="submit">Run for Tenant</button>'
-                      . '</div>'
-                      . '</form>'
-                      . '<div class="d-flex flex-wrap gap-2">'
-                      . '<a class="forma-button forma-button-v1 btn-sm clear-action-btn" role="button" href="' . $allTenantMenuFixDryRunUrl . '" data-confirm-message="Run a dry run for all tenants?">'
-                      . 'Dry Run All Tenants'
-                      . '</a>'
-                      . '<a class="forma-button btn-sm clear-action-btn" role="button" href="' . $allTenantMenuFixUrl . '" data-confirm-message="Run menu correction for all tenants?">'
-                      . 'Run for All Tenants'
-                      . '</a>'
-                      . '</div>'
-                      . '</div>'
-                      . '</div>'
-                    . '</div><br><br><br>';
+              $clearTwigCacheCard = '
+                <div class="col-md-6">
+                    <div class="border rounded p-3 h-p100">
+                        <h5 class="mb-2">Clear Twig Cache</h5>
+                        <p class="text-muted mb-3">Remove compiled Twig templates so they are rebuilt on the next request.</p>
+                        <a class="forma-button btn-sm clear-action-btn" role="button" href="' . $twigCacheUrl . '" data-confirm-message="Are you sure you want to clear the Twig cache?">
+                            Clear Twig Cache
+                        </a>
+                    </div>
+                </div>';
+
+              $clearLogsCard = '
+                <div class="col-md-6">
+                    <div class="border rounded p-3 h-p100">
+                        <h5 class="mb-2">Clear Application Logs</h5>
+                        <p class="text-muted mb-3">Clear structured request and error logs, plus the legacy SQL error log.</p>
+                        <a class="forma-button btn-sm clear-action-btn" role="button" href="' . $logsUrl . '" data-confirm-message="Are you sure you want to clear the application logs?">
+                            Clear Application Logs
+                        </a>
+                    </div>
+                </div>';
+
+              $correctTenantMenusCard = '
+                <div class="col-12">
+                    <div class="border rounded p-3 h-p100">
+                        <h5 class="mb-2">Correct Tenant Course Menus</h5>
+                        <p class="text-muted mb-3">Fix tenant courses that currently use a base/admin menu by assigning the tenant menu template.</p>
+                
+                        <form method="get" action="index.php" class="row g-2 align-items-end mb-3">
+                            <input type="hidden" name="r" value="adm/setting/correctTenantCourseMenus">
+                            <input type="hidden" name="active_tab" value="' . (int) $id . '">
+                
+                            <div class="col-md-3">
+                                <label class="form-label mb-1" for="tenant_menu_fix_id">Tenant ID</label>
+                                <input id="tenant_menu_fix_id" class="form-control" type="number" name="tenant_id" min="1" required>
+                            </div>
+                
+                            <div class="col-md-3">
+                                <div class="form-check mt-4">
+                                    <input class="form-check-input" id="tenant_menu_fix_dry_run" type="checkbox" name="dry_run" value="1">
+                                    <label class="form-check-label" for="tenant_menu_fix_dry_run">Dry run only</label>
+                                </div>
+                            </div>
+                
+                            <div class="col-md-6">
+                                <button class="forma-button btn-sm" type="submit">Run for Tenant</button>
+                            </div>
+                        </form>
+                
+                        <div class="d-flex flex-wrap gap-2">
+                            <a class="forma-button forma-button-v1 btn-sm clear-action-btn" role="button" href="' . $allTenantMenuFixDryRunUrl . '" data-confirm-message="Run a dry run for all tenants?">
+                                Dry Run All Tenants
+                            </a>
+                
+                            <a class="forma-button btn-sm clear-action-btn" role="button" href="' . $allTenantMenuFixUrl . '" data-confirm-message="Run menu correction for all tenants?">
+                                Run for All Tenants
+                            </a>
+                        </div>
+                    </div>
+                </div>';
+
+              $cards = $clearTwigCacheCard . $clearLogsCard;
+
+              if (isCloudInstance()) {
+                  $cards .= $correctTenantMenusCard;
+              }
+
+              echo '<div class="row g-3">' . $cards . '</div><br><br><br>';
+
           } else {
               echo Form::openForm('conf_option_' . $id, 'index.php?r=adm/setting/save', false, false, 'multipart/form-data')
                     . Form::openElementSpace()

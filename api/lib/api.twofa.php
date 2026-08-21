@@ -33,6 +33,19 @@ class Twofa_API extends API
     }
 
     /**
+     * Mark the current auth token as 2FA-verified, unlocking all API endpoints.
+     */
+    private function markTwofaVerified()
+    {
+        $token = FormaLms\lib\Get::req('auth', DOTY_STRING, false);
+        if (empty($token)) {
+            return;
+        }
+        $query = "UPDATE %adm_rest_authentication SET twofa_verified = 1 WHERE token = '" . addslashes($token) . "'";
+        sql_query($query);
+    }
+
+    /**
      * Initialize 2FA verification
      *
      * Checks the authenticated user's 2FA configuration and returns
@@ -292,6 +305,8 @@ class Twofa_API extends API
                 if ($result['success']) {
                     // Clean up the OTP after successful verification
                     Tangerine2FA::deleteOtp($useridst, $useremail);
+                    // Unlock the token for all other endpoints
+                    $this->markTwofaVerified();
                     return [
                         'success' => true,
                         'message' => '2FA verification successful',
@@ -324,6 +339,8 @@ class Twofa_API extends API
 
                 $result = Tangerine2FA::verifyAuthenticatorOTP($code, $useridst);
                 if ($result['success']) {
+                    // Unlock the token for all other endpoints
+                    $this->markTwofaVerified();
                     return [
                         'success' => true,
                         'message' => '2FA verification successful',
@@ -533,6 +550,8 @@ class Twofa_API extends API
             $result = Tangerine2FA::verifyFirstTime2FA($useridst, $code, $secret);
 
             if ($result['success']) {
+                // First-time authenticator setup counts as verification: unlock the token
+                $this->markTwofaVerified();
                 return [
                     'success' => true,
                     'message' => 'Authenticator setup verified successfully',

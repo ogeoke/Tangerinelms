@@ -1395,8 +1395,7 @@ class Form
     $simple = false
   ) {
     $html_code = '<div class="' . $css_line . '">'
-      . '<p><label class="' . $css_label . '" for="' . $id . '">' . $label_name . '</label></p><br />'
-      . '<div class="nofloat"></div>'
+      . '<p><label class="' . $css_label . '" for="' . $id . '">' . $label_name . '</label></p>'
       . loadHtmlEditor($id_form, $id, $name, $value, $css_text, $extra_param_for, $simple)
       . '</div>';
 

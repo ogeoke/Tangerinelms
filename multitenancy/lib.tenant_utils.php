@@ -215,7 +215,7 @@ if (!function_exists('getPrivacyPolicyText')) {
           <div class="modal-header primary-bg text-white">
             <h3 class="modal-title text-center text-white" id="privacyPolicyModalTitle">Privacy Policy</h3>
             <button type="button" class="close" data-dismiss="modal"  style="color: var(--primary-color);">
-              <span aria-hidden="true" style="font-size: 4rem;">&times;</span>
+              <span aria-hidden="true" style="font-size: 2rem;">&times;</span>
             </button>
           </div>
 

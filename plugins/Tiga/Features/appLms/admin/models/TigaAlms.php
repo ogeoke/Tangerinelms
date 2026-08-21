@@ -645,7 +645,7 @@ class TigaAlms extends Model
                 'fullname' => $row['fullname'],
                 'userpoints' => $row['userpoints'],
                 'userimage' => getUserProfilePicture($row['idst']),
-                'position' => $row['rank'],
+                'position' => $row['user_rank'],
             ];
         }
 

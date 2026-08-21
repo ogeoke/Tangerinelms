@@ -1,4 +1,4 @@
-<header class="main-header d-lg-flex justify-content-lg-between">
+<header class="main-header d-flex justify-content-between">
     <div class="d-flex align-items-center logo-box justify-content-start">
         <a href="#"
            class="waves-effect waves-light nav-link mx-10 push-btn bg-transparent"
@@ -6,8 +6,8 @@
                     <span class="icon-Align-left"><span class="path1"></span><span class="path2"></span><span
                             class="path3"></span></span>
         </a>
-        <!-- Logo -->
-        <a href="{{ Get_homePage() }}" class="logo px-0">
+        <!-- Logo (hidden on mobile, visible on desktop) -->
+        <a href="{{ Get_homePage() }}" class="logo px-0 d-none d-lg-block">
             <!-- logo-->
             <div class="logo-lg px-0">
                         <span class="light-logo"><img class="main_logo" src="{{ Layout_getAppLogo() }}"
@@ -39,7 +39,7 @@
 
                 <!-- Full Screen -->
                 <li class="btn-group nav-item d-lg-inline-flex d-none">
-                    <a href="#" data-provide="fullscreen" class="waves-effect waves-light bg-theme nav-link full-screen"
+                    <a href="#" data-provide="fullscreen" class="waves-effect waves-light bg-theme nav-link full-screen main-header-toggle"
                        title="Full Screen">
                         <i class="icon-Expand-arrows"><span class="path1"></span><span class="path2"></span></i>
                     </a>
@@ -50,6 +50,8 @@
                 {% if Util_use1GovBranding() %}
                 {% include 'partials/onegov_app_switcher.html.twig' %}
                 {% endif %}
+
+                {% include 'partials/network-status.html.twig' %}
 
                 <!-- User Account-->
                 {{ Layout_getZone('profile') }}

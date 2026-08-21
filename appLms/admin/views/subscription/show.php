@@ -170,6 +170,9 @@ if (!$id_date && !$id_edition) {
     $columns[] = ['key' => 'level', 'label' => Lang::t('_LEVEL', 'subscribe'), 'sortable' => true,
         'formatter' => 'Subscription.levelFormatter',
         'editor' => 'new YAHOO.widget.DropdownCellEditor({dropdownOptions:' . $level_list_js . '})', ];
+        
+    $columns[] = ['key' => 'department', 'label' => Lang::t('_DEPARTMENT', 'profile'), 'sortable' => true,];
+    
     $columns[] = ['key' => 'status', 'label' => Lang::t('_STATUS', 'subscribe'), 'sortable' => true,
         'formatter' => 'Subscription.statusFormatter',
         'editor' => 'new YAHOO.widget.DropdownCellEditor({dropdownOptions:' . $status_list_js . '})', ];
@@ -182,7 +185,7 @@ if (!$id_date && !$id_edition) {
 
     $columns[] = ['key' => 'del', 'label' => FormaLms\lib\Get::img('standard/delete.png', Lang::t('_DEL', 'subscribe')), 'formatter' => 'doceboDelete', 'className' => 'img-cell'];
 
-    $tfields = ['id', 'userid', 'fullname', 'level', 'status', 'date_begin', 'date_expire', 'date_begin_timestamp', 'date_expire_timestamp', 'del', 'overbooking'];
+    $tfields = ['id', 'userid', 'fullname', 'level', 'department', 'status', 'date_begin', 'date_expire', 'date_begin_timestamp', 'date_expire_timestamp', 'del', 'overbooking'];
     for ($i = 0; $i < $num_var_fields; ++$i) {
         $tfields[] = '_dyn_field_' . $i;
     }

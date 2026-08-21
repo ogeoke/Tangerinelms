@@ -34,7 +34,7 @@ const COURSE_QUOTA_UNLIMIT = 0;
 
 const _SHOW_COUNT = 1;
 const _SHOW_INSTMSG = 2;
-
+use FormaLms\lib\Helpers\HelperTool;
 class Selector_Course
 {
     public $treeview = null;
@@ -654,7 +654,7 @@ class Man_Course
             $query .= (($userlevelid != ADMIN_GROUP_GODADMIN)
                 ? (!empty($admin_users) ? (' AND cu.idUser IN (' . implode(',', $admin_users) . ')') : ' AND cu.idUser IN (0)')
                 : '');
-
+            $query .= ' ORDER BY cu.date_inscr DESC, cu.idUser DESC';
             $res = sql_query($query);
             while ($obj = sql_fetch_object($res)) {
                 $users['users_info'][$obj->idUser] = [
@@ -666,6 +666,7 @@ class Man_Course
                     'id_date' => $obj->id_date,
                     'code' => $obj->code,
                     'name' => $obj->name,
+                    'department' => '',
                 ];
 
                 $users['all_users_id'][$obj->idUser] = $obj->idUser;
@@ -687,10 +688,27 @@ class Man_Course
                     'level' => $lv,
                     'subscribed_by' => $subscribed_by,
                     'status' => $status,
+                    'department' => '',
                 ];
 
                 $users['all_users_id'][$id_user] = $id_user;
                 $users['all_users_id'][$subscribed_by] = $subscribed_by;
+            }
+        }
+
+         $waiting_user_ids = array_keys($users['users_info']);
+
+        if (!empty($waiting_user_ids)) {
+            $query_department = 'SELECT user_idst, department '
+                . 'FROM core_user_profiledetail '
+                . 'WHERE user_idst IN (' . implode(',', array_map('intval', $waiting_user_ids)) . ')';
+
+            $res_department = sql_query($query_department);
+
+            while ($obj = sql_fetch_object($res_department)) {
+                $users['users_info'][$obj->user_idst]['department'] = !empty($obj->department)
+                    ? HelperTool::getItemDesc($obj->department, 'dept')
+                    : '';
             }
         }
 

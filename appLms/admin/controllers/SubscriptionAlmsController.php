@@ -694,6 +694,7 @@ class SubscriptionAlmsController extends AlmsController
     $field_data = $umodel->getCustomFieldValues($arr_idst);
     foreach ($arr_idst as $idst) {
       $field_data[$idst]['date_complete'] = $date_complete[$idst];
+      $list[$idst]['department'] = $field_data[$idst]['department'] ?? '';
       foreach ($dyn_fields as $dindex => $dvalue) {
         $content = '' . (isset($field_data[$idst][$dvalue]) ? $field_data[$idst][$dvalue] : '');
         if ($dvalue == 'level' && $content != '') {
@@ -3657,6 +3658,7 @@ class SubscriptionAlmsController extends AlmsController
     $content_h[] = $lang->def('_USERNAME');
     $content_h[] = $lang->def('_FULLNAME');
     $content_h[] = $lang->def('_LEVEL');
+    $content_h[] = $lang->def('_DEPARTMENT', 'profile');
     if ($is_classroom) {
       $content_h[] = $lang->def('_CLASSROOM');
     }
@@ -3691,6 +3693,7 @@ class SubscriptionAlmsController extends AlmsController
         $content[] = $more . $acl_man->relativeId($users_name[$id_user][ACL_INFO_USERID]);
         $content[] = $users_name[$id_user][ACL_INFO_LASTNAME] . ' ' . $users_name[$id_user][ACL_INFO_FIRSTNAME];
         $content[] = $levels[$info['level']];
+        $content[] = $info['department'];
         if ($is_classroom) {
           $content[] = ($info['code'] != '' ? '[' . $info['code'] . '] ' : '') . $info['name'];
         }

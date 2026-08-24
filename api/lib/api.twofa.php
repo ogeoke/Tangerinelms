@@ -149,47 +149,34 @@ class Twofa_API extends API
                     }
 
                 case 'both':
-                    // Both methods available - check if authenticator is set up
+                    // Both methods are enabled: let the user choose before generating
+                    // any verification code. No OTP is generated/sent here - once the
+                    // user picks email, resend2fa sends it and verify2fa completes the
+                    // flow. If the authenticator app is not configured yet, the setup
+                    // details are included right away so the user can scan them while
+                    // deciding.
                     $setupNeeded = empty($twoFAConfig['twofa_secret']);
-                    
-                    // Generate and send OTP
-                    $otpResult = Tangerine2FA::generateAndSendOtp($useridst);
-                    if ($otpResult['success']) {
-                        $response = [
-                            'success' => true,
-                            'requires_2fa' => true,
-                            'method' => 'both',
-                            'available_methods' => ['email'],
-                            'message' => 'OTP has been sent to your email. ',
-                        ];
 
-                        // If authenticator not set up, inform user
-                        if ($setupNeeded) {
-                            $authDetails = Tangerine2FA::getQRCode($useridst, $useremail);
-                            $response['available_methods'][] = 'authenticator';
-                            $response['authenticator_setup_required'] = true;
-                            $response['message'] .= 'You can also use your authenticator app if you set it up first.';
-                            $response['authenticator_setup_info'] = [
-                                'message' => 'Authenticator app is not yet configured',
-                                'browser_setup' => 'Complete setup on the browser version',
-                                'mobile_setup' => 'Or use this setup key to manually configure it from the app',
-                                'secret' => $authDetails['secret'],
-                                'manual_entry_key' => $authDetails['secret'],
-                                'qr_code' => $authDetails['qrCode'],
-                            ];
-                        } else {
-                            $response['available_methods'][] = 'authenticator';
-                            $response['message'] .= 'You can also use your authenticator app.';
-                        }
+                    $response = [
+                        'success' => true,
+                        'requires_2fa' => true,
+                        'method' => 'both',
+                        'method_selection_required' => true,
+                        'available_methods' => ['email', 'authenticator'],
+                        'authenticator_setup_required' => $setupNeeded,
+                        'twofa_expiry_time' => $twoFAConfig['twofa_expiry_time'],
+                        'message' => 'Multiple 2FA methods are available. '
+                            . 'Please choose whether you want to receive a code by email or use your authenticator app.',
+                    ];
 
-                        return $response;
-                    } else {
-                        http_response_code(500);
-                        return [
-                            'success' => false,
-                            'message' => 'Failed to send OTP: ' . $otpResult['message'],
-                        ];
+                    if ($setupNeeded) {
+                        $authDetails = Tangerine2FA::getQRCode($useridst, $useremail);
+                        $response['secret'] = $authDetails['secret'];
+                        $response['qr_code'] = $authDetails['qrCode'];
+                        $response['manual_entry_key'] = $authDetails['secret'];
                     }
+
+                    return $response;
 
                 default:
                     http_response_code(400);

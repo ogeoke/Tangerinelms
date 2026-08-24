@@ -44,6 +44,10 @@
 
             <!-- Contact Form -->
             <div class="col-lg-6">
+                {% set hcaptchaSiteKey = Util_getenv('HCAPTCHA_SITE_KEY') %}
+                {% if hcaptchaSiteKey %}
+                    <script src="https://js.hcaptcha.com/1/api.js" async defer></script>
+                {% endif %}
                 <div class="card shadow border-0 p-4 rounded-4">
                     <h3 class="fw-bold text-dark mb-4">Request a Demo</h3>
                     {{ Form_openForm('demoform', 'index.php?r=adm/homepage/request_demo', false, 'post', '') }}
@@ -79,6 +83,12 @@
                             <textarea id="message" name="message" class="form-control" rows="4"
                                       placeholder="Tell us about your learning needs..." required></textarea>
                         </div>
+
+                        {% if hcaptchaSiteKey %}
+                            <div class="mt-4">
+                                <div class="h-captcha" data-sitekey="{{ hcaptchaSiteKey }}"></div>
+                            </div>
+                        {% endif %}
 
                         <div class="mt-4">
                             <input type="submit" class="forma-button w-100 text-white fw-semibold" value="Request Demo" />

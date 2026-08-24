@@ -37,3 +37,6 @@ composer.lock
 mcp.json
 AGENTS.md
 *.patch
+logs/
+tenants/
+CHANGELOG.md

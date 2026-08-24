@@ -39,3 +39,4 @@ AGENTS.md
 *.patch
 logs/
 tenants/
+CHANGELOG.md

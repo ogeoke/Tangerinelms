@@ -88,6 +88,14 @@ class KnowledgerepoAdmController extends AdmController
         $rows = $list['rows'];
         $total = (int)$list['total'];
 
+        // Batch-load tags for the page of items (avoids N+1)
+        $itemIds = array_column($rows, 'id');
+        $tagsMap = $this->model->getTagsForItems($itemIds);
+        foreach ($rows as &$row) {
+            $row['tags'] = $tagsMap[(int)$row['id']] ?? [];
+        }
+        unset($row);
+
         $queryBase = 'index.php?r=adm/knowledgerepo/show'
             . '&filter_text=' . urlencode($filters['search'])
             . '&filter_type=' . urlencode($filters['type'])
@@ -102,6 +110,15 @@ class KnowledgerepoAdmController extends AdmController
             $tagsOptions[$tag['id']] = $tag['name'];
         }
 
+        $rawStats = $this->model->getStats();
+        $stats = [
+            'total_items' => (int)$rawStats['total'],
+            'published' => (int)($rawStats['by_status']['published'] ?? 0),
+            'draft' => (int)($rawStats['by_status']['draft'] ?? 0),
+            'expired' => (int)$rawStats['expired'],
+            'views_30d' => (int)$rawStats['views_30d'],
+        ];
+
         require_once _base_ . '/lib/lib.navbar.php';
         $navBar = new NavBar('first', $results, $total, 'link');
         $navBar->setLink($queryBase);
@@ -109,7 +126,7 @@ class KnowledgerepoAdmController extends AdmController
 
         $this->render('show', [
             'permissions' => $this->permissions,
-            'stats' => $this->model->getStats(),
+            'stats' => $stats,
             'items' => $rows,
             'total' => $total,
             'startIndex' => $startIndex,
@@ -175,6 +192,7 @@ class KnowledgerepoAdmController extends AdmController
             'statusOptions' => $this->statusOptions(false),
             'categoryOptions' => $this->categoryOptionsWithNone(),
             'relatedOptions' => $this->model->getRelatedItemsForSelect($id),
+            'krRelatedItems' => $this->buildRelatedItemsJson($item['related'] ?? []),
             'tagsString' => implode(', ', array_column($item['tags'] ?? [], 'name')),
             'blocksHtml' => $blocks,
             'itemAttachments' => $attachmentsGrouped['item'],
@@ -187,6 +205,7 @@ class KnowledgerepoAdmController extends AdmController
                 'confirmDeleteItem' => Lang::t('_KNR_CONFIRM_DELETE', 'knowledgerepo'),
                 'confirmDeleteBlock' => Lang::t('_DEL', 'standard') . '?',
                 'uploadError' => Lang::t('_KNR_ERR_UPLOAD', 'knowledgerepo'),
+                'noBlocks' => Lang::t('_KNR_NO_BLOCKS', 'knowledgerepo'),
             ],
         ]);
     }
@@ -238,8 +257,9 @@ class KnowledgerepoAdmController extends AdmController
         })));
         $this->model->syncItemTags($itemId, $tags);
 
-        $related = (array)\FormaLms\lib\Get::pReq('related', DOTY_MIXED, []);
-        $relationResult = $this->model->syncRelations($itemId, array_map('intval', $related));
+        $relatedRaw = (string)\FormaLms\lib\Get::pReq('related', DOTY_STRING, '');
+        $related = array_filter(array_map('intval', explode(',', $relatedRaw)));
+        $relationResult = $this->model->syncRelations($itemId, $related);
         foreach ($relationResult['errors'] as $errorKey) {
             UIFeedback::error(Lang::t($errorKey, 'knowledgerepo'));
         }
@@ -550,6 +570,48 @@ class KnowledgerepoAdmController extends AdmController
     }
 
     // -------------------------------------------------------------------------
+    // AJAX search: tags
+    // -------------------------------------------------------------------------
+
+    public function searchtag()
+    {
+        $q = trim((string)\FormaLms\lib\Get::req('q', DOTY_STRING, ''));
+        $tags = $this->model->searchTags($q, 15);
+
+        $this->jsonOut(['success' => true, 'tags' => $tags]);
+    }
+
+    // -------------------------------------------------------------------------
+    // AJAX search: knowledge items (for related selector)
+    // -------------------------------------------------------------------------
+
+    public function searchitem()
+    {
+        $q = trim((string)\FormaLms\lib\Get::req('q', DOTY_STRING, ''));
+        $excludeId = (int)\FormaLms\lib\Get::req('exclude', DOTY_INT, 0);
+        $items = $this->model->searchItems($q, $excludeId, 15);
+
+        $this->jsonOut(['success' => true, 'items' => $items]);
+    }
+
+    // -------------------------------------------------------------------------
+    // AJAX: reorder content blocks
+    // -------------------------------------------------------------------------
+
+    public function reorderblocks()
+    {
+        if (!$this->canModify()) {
+            return $this->jsonOut(['success' => false]);
+        }
+
+        $ids = (array)\FormaLms\lib\Get::req('ids', DOTY_MIXED, []);
+        $ids = array_values(array_map('intval', array_filter($ids)));
+        $ok = $this->model->reorderContents($ids);
+
+        $this->jsonOut(['success' => $ok]);
+    }
+
+    // -------------------------------------------------------------------------
     // Read-only preview
     // -------------------------------------------------------------------------
 
@@ -583,6 +645,9 @@ class KnowledgerepoAdmController extends AdmController
             'embeds' => array_filter($embeds),
             'backUrl' => 'index.php?r=adm/knowledgerepo/edit&id=' . (int)$item['id'],
             'downloadUrl' => 'index.php?r=adm/knowledgerepo/downloadattachment&id=',
+            'ajaxUrl' => 'ajax.adm_server.php?r=adm/knowledgerepo',
+            'authenticRequest' => Util::getSignature(),
+            'permissions' => $this->permissions,
         ]);
     }
 
@@ -639,6 +704,7 @@ class KnowledgerepoAdmController extends AdmController
             'draft' => Lang::t('_KNR_DRAFT', 'knowledgerepo'),
             'published' => Lang::t('_KNR_PUBLISHED', 'knowledgerepo'),
             'archived' => Lang::t('_KNR_ARCHIVED', 'knowledgerepo'),
+            'expired' => Lang::t('_KNR_EXPIRED', 'knowledgerepo'),
         ];
 
         return $options;
@@ -694,5 +760,22 @@ class KnowledgerepoAdmController extends AdmController
     private function jsonOut(array $output): void
     {
         echo $this->json->encode($output);
+    }
+
+    /**
+     * Build a JSON-safe array of related items for initial JS rendering.
+     */
+    private function buildRelatedItemsJson(array $related): string
+    {
+        $items = [];
+        foreach ($related as $r) {
+            $items[] = [
+                'id' => (int)$r['id'],
+                'title' => $r['title'] ?? '',
+                'type' => $r['type'] ?? '',
+            ];
+        }
+
+        return json_encode($items);
     }
 }

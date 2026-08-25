@@ -27,6 +27,9 @@ class TemplateExtension extends \Twig\Extension\AbstractExtension
             new TwigFunction('Template_getTitleArea', function ($text, $image = '', $alt_image = '', $ignore_glob = false) {
                 return getTitleArea($text, $image, $alt_image, $ignore_glob);
             }),
+            new TwigFunction('Template_getContentHeader', function (string $title, array $breadcrumbs = []) {
+                return getContentHeader($title, $breadcrumbs);
+            }, ['is_safe' => ['html']]),
         ];
     }
 }

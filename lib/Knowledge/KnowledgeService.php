@@ -111,7 +111,12 @@ class KnowledgeService
             $where[] = 'ki.type = ' . $this->q($filters['type']);
         }
         if (!empty($filters['status'])) {
-            $where[] = 'ki.status = ' . $this->q($filters['status']);
+            if ($filters['status'] === 'expired') {
+                // "expired" is not a stored status — match items with past expiry_date
+                $where[] = "ki.expiry_date IS NOT NULL AND ki.expiry_date != '0000-00-00 00:00:00' AND ki.expiry_date != '0000-00-00' AND ki.expiry_date < NOW()";
+            } else {
+                $where[] = 'ki.status = ' . $this->q($filters['status']);
+            }
         }
         if (!empty($filters['public_only'])) {
             $where[] = $this->publicCondition();
@@ -146,7 +151,7 @@ class KnowledgeService
             . ' LEFT JOIN knowledge_categories c ON c.id = ki.category_id '
             . ' WHERE ' . implode(' AND ', $where);
 
-        $countRes = sql_query('SELECT COUNT(DISTINCT ki.id)' . $baseFrom);
+        $countRes = sql_query('SELECT COUNT(DISTINCT ki.id) AS total' . $baseFrom);
         $total = 0;
         if ($countRes && $row = sql_fetch_assoc($countRes)) {
             $total = (int)$row['total'];
@@ -445,7 +450,9 @@ class KnowledgeService
             'total' => 0,
             'by_status' => [self::STATUS_DRAFT => 0, self::STATUS_PUBLISHED => 0, self::STATUS_ARCHIVED => 0],
             'by_type' => [],
+            'expired' => 0,
             'views_total' => 0,
+            'views_30d' => 0,
         ];
 
         $res = sql_query('SELECT status, COUNT(*) AS total FROM knowledge_items GROUP BY status');
@@ -458,6 +465,12 @@ class KnowledgeService
                 }
                 $stats['total'] += $count;
             }
+        }
+
+        // Expired: items whose expiry_date is in the past (regardless of status)
+        $res = sql_query("SELECT COUNT(*) AS total FROM knowledge_items WHERE expiry_date IS NOT NULL AND expiry_date != '0000-00-00 00:00:00' AND expiry_date != '0000-00-00' AND expiry_date < NOW()");
+        if ($res && $row = sql_fetch_assoc($res)) {
+            $stats['expired'] = (int)$row['total'];
         }
 
         foreach ($this->getTypes() as $type) {
@@ -477,6 +490,12 @@ class KnowledgeService
         $res = sql_query("SELECT COUNT(*) AS total FROM knowledge_views WHERE action = 'view'");
         if ($res && $row = sql_fetch_assoc($res)) {
             $stats['views_total'] = (int)$row['total'];
+        }
+
+        // Views in last 30 days
+        $res = sql_query("SELECT COUNT(*) AS total FROM knowledge_views WHERE action = 'view' AND viewed_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)");
+        if ($res && $row = sql_fetch_assoc($res)) {
+            $stats['views_30d'] = (int)$row['total'];
         }
 
         return $stats;
@@ -682,6 +701,12 @@ class KnowledgeService
 
     private function normalizeItemRow(array $row): array
     {
+        $expiryDate = $row['expiry_date'] ?? null;
+        $isExpired = false;
+        if ($expiryDate !== null && $expiryDate !== '' && $expiryDate !== '0000-00-00 00:00:00' && $expiryDate !== '0000-00-00') {
+            $isExpired = strtotime($expiryDate) < time();
+        }
+
         return [
             'id' => (int)$row['id'],
             'title' => (string)$row['title'],
@@ -692,11 +717,12 @@ class KnowledgeService
             'category_id' => $row['category_id'] !== null ? (int)$row['category_id'] : null,
             'category_name' => $row['category_name'] ?? '',
             'is_featured' => (int)$row['is_featured'] ? 1 : 0,
+            'is_expired' => $isExpired ? 1 : 0,
             'created_by' => $row['created_by'] !== null ? (int)$row['created_by'] : null,
             'updated_by' => $row['updated_by'] !== null ? (int)$row['updated_by'] : null,
             'published_at' => $row['published_at'] ?? null,
             'review_date' => $row['review_date'] ?? null,
-            'expiry_date' => $row['expiry_date'] ?? null,
+            'expiry_date' => $expiryDate,
             'created_at' => $row['created_at'] ?? null,
             'updated_at' => $row['updated_at'] ?? null,
         ];
@@ -1138,6 +1164,43 @@ class KnowledgeService
         }
 
         return $rows;
+    }
+
+    /**
+     * Batch-load tags for multiple items. Returns [item_id => [tag, ...]].
+     */
+    public function getTagsForItems(array $itemIds): array
+    {
+        if (empty($itemIds)) {
+            return [];
+        }
+
+        $map = [];
+        foreach ($itemIds as $id) {
+            $map[(int)$id] = [];
+        }
+
+        $ids = array_keys($map);
+        $csv = implode(',', array_map('intval', $ids));
+        $res = sql_query('SELECT kit.knowledge_item_id, t.id, t.name, t.slug '
+            . 'FROM knowledge_item_tag kit '
+            . 'JOIN knowledge_tags t ON t.id = kit.tag_id '
+            . 'WHERE kit.knowledge_item_id IN (' . $csv . ') '
+            . 'ORDER BY t.name ASC');
+        if ($res) {
+            while ($row = sql_fetch_assoc($res)) {
+                $itemId = (int)$row['knowledge_item_id'];
+                if (isset($map[$itemId])) {
+                    $map[$itemId][] = [
+                        'id' => (int)$row['id'],
+                        'name' => (string)$row['name'],
+                        'slug' => (string)$row['slug'],
+                    ];
+                }
+            }
+        }
+
+        return $map;
     }
 
     public function renameTag(int $id, string $newName): bool
@@ -1620,6 +1683,95 @@ class KnowledgeService
         }
 
         return null;
+    }
+
+    // -------------------------------------------------------------------------
+    // AJAX search helpers
+    // -------------------------------------------------------------------------
+
+    /**
+     * Search tags by name prefix for the autocomplete dropdown.
+     */
+    public function searchTags(string $q, int $limit = 15): array
+    {
+        $db = \DbConn::getInstance()->getDbConnect();
+
+        $like = $this->like($q);
+        $lim = $this->i($limit);
+
+        $sql = "SELECT t.id, t.name, t.slug,
+                       COUNT(kt.knowledge_item_id) AS usage_count
+                FROM knowledge_tags t
+                LEFT JOIN knowledge_item_tag kt ON kt.tag_id = t.id
+                WHERE t.name LIKE $like
+                GROUP BY t.id, t.name, t.slug
+                ORDER BY usage_count DESC, t.name ASC
+                LIMIT $lim";
+
+        $rows = [];
+        $res = \sql_query($sql);
+        while ($row = \sql_fetch_assoc($res)) {
+            $rows[] = [
+                'id' => (int)$row['id'],
+                'name' => $row['name'],
+                'slug' => $row['slug'],
+                'count' => (int)$row['usage_count'],
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Search knowledge items by title for the related-items selector.
+     */
+    public function searchItems(string $q, int $excludeId = 0, int $limit = 15): array
+    {
+        $db = \DbConn::getInstance()->getDbConnect();
+
+        $like = $this->like($q);
+        $lim = $this->i($limit);
+
+        $sql = "SELECT i.id, i.title, i.type, i.status,
+                       COALESCE(c.name, '') AS category
+                FROM knowledge_items i
+                LEFT JOIN knowledge_categories c ON c.id = i.category_id
+                WHERE i.title LIKE $like
+                  AND i.status IN ('published','draft')
+                  AND i.id != " . $this->i($excludeId) . "
+                ORDER BY i.title ASC
+                LIMIT $lim";
+
+        $rows = [];
+        $res = \sql_query($sql);
+        while ($row = \sql_fetch_assoc($res)) {
+            $rows[] = [
+                'id' => (int)$row['id'],
+                'title' => $row['title'],
+                'type' => $row['type'],
+                'category' => $row['category'],
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Reorder content blocks by updating sort_order.
+     */
+    public function reorderContents(array $ids): bool
+    {
+        if (empty($ids)) {
+            return true;
+        }
+
+        foreach ($ids as $position => $id) {
+            $sql = "UPDATE knowledge_contents SET sort_order = " . $this->i($position)
+                 . " WHERE id = " . $this->i($id);
+            \sql_query($sql);
+        }
+
+        return true;
     }
 
     private function todaySql(): string

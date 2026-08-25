@@ -1,42 +1,102 @@
-{{ Get_title({
-    'index.php?r=adm/knowledgerepo/show': Lang_translate('_KNOWLEDGE_REPO', 'menu_over'),
-    '': Lang_translate('_KNR_TAGS', 'knowledgerepo')
-}, false) }}
+{{ Template_getContentHeader(
+    Lang_translate('_KNR_TAGS', 'knowledgerepo'),
+    [{'label': Lang_translate('_KNOWLEDGE_REPO', 'menu_over'), 'url': 'index.php?r=adm/knowledgerepo/show'}]
+) }}
+<div class="row">
+<div class="col-12">
 
-<div class="kr-wrap">
-<form method="get" action="index.php" class="kr-filters form-inline">
-    <input type="hidden" name="r" value="adm/knowledgerepo/tags" />
-    <input type="text" name="filter_text" value="{{ filterText }}" placeholder="{{ Lang_translate('_SEARCH', 'standard') }}" />
-    <button type="submit" class="forma-button">{{ Lang_translate('_SEARCH', 'standard') }}</button>
-</form>
+    <div class="box mb-4">
+        <div class="box-header">
+            <div class="row align-items-center g-2">
+                <div class="col">
+                    <h3 class="box-title border-0 primary-color fw-bold"><i class="fas fa-tags me-1"></i> {{ Lang_translate('_KNR_TAGS', 'knowledgerepo') }}</h3>
+                    <h6 class="box-subtitle text-muted">{{ Lang_translate('_KNR_TAGS_HELP_PAGE', 'knowledgerepo') }}</h6>
+                </div>
+                <div class="col-auto">
+                    <a class="forma-button forma-button-v1 btn-sm" href="{{ backUrl }}">
+                        <i class="fas fa-arrow-left"></i> {{ Lang_translate('_BACK', 'standard') }}
+                    </a>
+                </div>
+            </div>
+        </div>
 
-<table class="kr-table table table-hover">
-    <thead>
-        <tr>
-            <th>{{ Lang_translate('_KNR_NAME', 'knowledgerepo') }}</th>
-            <th>{{ Lang_translate('_KNR_ITEMS', 'knowledgerepo') }}</th>
-            {% if permissions.manage_tags %}<th></th>{% endif %}
-        </tr>
-    </thead>
-    <tbody>
-        {% for tag in tags %}
-        <tr data-id="{{ tag.id }}">
-            <td><span class="kr-tag-chip">{{ tag.name }}</span></td>
-            <td>{{ tag.usage_count }}</td>
-            {% if permissions.manage_tags %}
-            <td class="kr-actions">
-                <button type="button" class="kr-btn-icon kr-tag-edit" data-id="{{ tag.id }}" data-name="{{ tag.name|e('html_attr') }}" title="{{ Lang_translate('_MOD', 'standard') }}">&#9998;</button>
-                <button type="button" class="kr-btn-icon kr-tag-delete" data-id="{{ tag.id }}" title="{{ Lang_translate('_DEL', 'standard') }}">&#10005;</button>
-            </td>
-            {% endif %}
-        </tr>
-        {% else %}
-        <tr><td colspan="3" class="kr-empty">{{ Lang_translate('_KNR_NO_TAGS', 'knowledgerepo') }}</td></tr>
-        {% endfor %}
-    </tbody>
-</table>
+        <div class="box-body">
+            {# ── SEARCH FILTER ─────────────────────────────── #}
+            <form method="get" action="index.php" class="mb-4">
+                <input type="hidden" name="r" value="adm/knowledgerepo/tags" />
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-search"></i></span>
+                            <input type="text" name="filter_text" class="form-control" value="{{ filterText|e('html_attr') }}" placeholder="{{ Lang_translate('_SEARCH', 'standard') }}..." />
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="forma-button btn-sm w-100">
+                            <i class="fas fa-filter"></i> {{ Lang_translate('_SEARCH', 'standard') }}
+                        </button>
+                    </div>
+                    {% if filterText %}
+                    <div class="col-md-2">
+                        <a href="index.php?r=adm/knowledgerepo/tags" class="forma-button forma-button-v1 btn-sm w-100">
+                            <i class="fas fa-times"></i> {{ Lang_translate('_RESET', 'standard') }}
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </form>
 
-{{ Template_getBackUi(backUrl, Lang_translate('_BACK', 'standard')) }}
+            {# ── TAG TABLE ─────────────────────────────────── #}
+            <div class="table-responsive">
+                <table class="table table-hover table-striped m-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>{{ Lang_translate('_KNR_NAME', 'knowledgerepo') }}</th>
+                            <th style="text-align:center">{{ Lang_translate('_KNR_ITEMS', 'knowledgerepo') }}</th>
+                            {% if permissions.manage_tags %}
+                            <th style="width:120px;text-align:right">{{ Lang_translate('_ACTIONS', 'standard') }}</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tag in tags %}
+                        <tr data-id="{{ tag.id }}">
+                            <td>
+                                <span class="kr-tag-chip" style="font-size:12px">{{ tag.name }}</span>
+                            </td>
+                            <td style="text-align:center">
+                                <span class="badge bg-light text-dark">{{ tag.usage_count }}</span>
+                            </td>
+                            {% if permissions.manage_tags %}
+                            <td style="text-align:right">
+                                <div class="btn-group btn-group-sm">
+                                    <button type="button" class="btn btn-outline-primary kr-tag-edit" data-id="{{ tag.id }}" data-name="{{ tag.name|e('html_attr') }}" title="{{ Lang_translate('_MOD', 'standard') }}">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-danger kr-tag-delete" data-id="{{ tag.id }}" title="{{ Lang_translate('_DEL', 'standard') }}">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3">
+                                <div class="kr-empty-state">
+                                    <i class="fas fa-tags"></i>
+                                    <p class="mb-0 fw-bold">{{ Lang_translate('_KNR_NO_TAGS', 'knowledgerepo') }}</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
 </div>
 
 <script>

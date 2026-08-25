@@ -142,6 +142,11 @@ class KnowledgerepoAdm
         $this->service->syncItemTags((int)$itemId, $tags);
     }
 
+    public function getTagsForItems(array $itemIds): array
+    {
+        return $this->service->getTagsForItems($itemIds);
+    }
+
     // ---- Related -----------------------------------------------------------
 
     public function syncRelations($itemId, array $relatedIds)
@@ -196,5 +201,22 @@ class KnowledgerepoAdm
     public function getMostDownloaded($limit = 5)
     {
         return $this->service->getMostDownloaded((int)$limit);
+    }
+
+    // ---- AJAX Search --------------------------------------------------------
+
+    public function searchTags($q, $limit = 15)
+    {
+        return $this->service->searchTags((string)$q, (int)$limit);
+    }
+
+    public function searchItems($q, $excludeId = 0, $limit = 15)
+    {
+        return $this->service->searchItems((string)$q, (int)$excludeId, (int)$limit);
+    }
+
+    public function reorderContents(array $ids)
+    {
+        return $this->service->reorderContents($ids);
     }
 }

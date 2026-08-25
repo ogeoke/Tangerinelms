@@ -1,5 +1,5 @@
 /**
- * Knowledge Repository - admin behaviours.
+ * Knowledge Repository – admin behaviours (redesigned).
  * Loaded by show / edit / categories / tags admin views.
  * Requires global krConfig = {ajaxUrl, authenticRequest, itemId, lang}.
  */
@@ -7,146 +7,249 @@
 (function ($) {
     'use strict';
 
-    if (typeof krConfig === 'undefined') {
-        return;
-    }
+    if (typeof krConfig === 'undefined') { return; }
+
+    // ------------------------------------------------------------------ helpers
 
     function post(task, data) {
         var fd = data instanceof FormData ? data : new FormData();
         if (!(data instanceof FormData)) {
             Object.keys(data).forEach(function (k) {
-                fd.append(k, data[k]);
+                if (Array.isArray(data[k])) {
+                    data[k].forEach(function (v) { fd.append(k + '[]', v); });
+                } else {
+                    fd.append(k, data[k]);
+                }
             });
         }
         fd.append('authentic_request', krConfig.authenticRequest);
-
         return fetch(krConfig.ajaxUrl + '/' + task, {
-            method: 'POST',
-            body: fd,
-            credentials: 'same-origin'
-        }).then(function (res) {
-            return res.json();
-        });
+            method: 'POST', body: fd, credentials: 'same-origin'
+        }).then(function (r) { return r.json(); });
     }
 
-    function flash(node, message) {
-        var msg = node.querySelector('.kr-block__msg');
-        if (!msg) {
-            return;
-        }
-        msg.textContent = message || '';
-        if (message) {
-            window.setTimeout(function () {
-                msg.textContent = '';
-            }, 2500);
-        }
+    function escHtml(s) {
+        var d = document.createElement('div');
+        d.textContent = s;
+        return d.innerHTML;
     }
 
-    function collectBlockData(block) {
-        var id = block.getAttribute('data-id');
-        var type = block.getAttribute('data-type');
-        var data = {
-            id: id,
-            knowledge_item_id: krConfig.itemId,
-            content_type: type,
-            title: ''
+    function debounce(fn, ms) {
+        var t;
+        return function () {
+            clearTimeout(t);
+            t = setTimeout(fn, ms);
         };
-
-        if (tinymce && tinymce.triggerSave) {
-            tinymce.triggerSave();
-        }
-
-        var titleEl = block.querySelector('[name="kr_title_' + id + '"]');
-        if (titleEl) {
-            data.title = titleEl.value;
-        }
-
-        var contentEl = block.querySelector('[name="kr_content_' + id + '"]');
-        var questionEl = block.querySelector('[name="kr_question_' + id + '"]');
-        var answerEl = block.querySelector('[name="kr_answer_' + id + '"]');
-
-        if (type === 'faq') {
-            data.question = questionEl ? questionEl.value : '';
-            data.answer = answerEl ? answerEl.value : '';
-        } else if (type !== 'file') {
-            data.content = contentEl ? contentEl.value : '';
-        }
-
-        return data;
     }
 
-    // ------------------------------------------------------------------ blocks
+    // ================================================================== SHOW PAGE
 
-    $(document).on('click', '.kr-add-block', function () {
+    $(document).on('click', '.kr-delete', function () {
+        var id = this.getAttribute('data-id');
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: krConfig.lang.confirmDeleteItem,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: krConfig.lang.confirmDeleteItem,
+                buttonsStyling: false,
+                customClass: { confirmButton: 'forma-button btn-sm me-2', cancelButton: 'forma-button forma-button-v1 btn-sm' }
+            }).then(function (result) {
+                if (result.isConfirmed) {
+                    post('delete', { id: id }).then(function () { window.location.reload(); });
+                }
+            });
+        } else if (window.confirm(krConfig.lang.confirmDeleteItem)) {
+            post('delete', { id: id }).then(function () { window.location.reload(); });
+        }
+    });
+
+    $(document).on('click', '.kr-publish, .kr-archive', function () {
         var btn = this;
-        post('addblock', {
-            knowledge_item_id: krConfig.itemId,
-            content_type: $(btn).data('type')
-        }).then(function (json) {
-            if (!json.success) {
-                window.alert(krConfig.lang.uploadError);
-                return;
-            }
-            var wrap = document.getElementById('kr_blocks');
-            var tmp = document.createElement('div');
-            tmp.innerHTML = json.html;
-            var node = tmp.firstElementChild;
-            wrap.appendChild(node);
-            var empty = document.getElementById('kr_blocks_empty');
-            if (empty) {
-                empty.parentNode.removeChild(empty);
-            }
-            if (typeof initTinyMCEAll === 'function') {
-                initTinyMCEAll();
-            }
-            node.scrollIntoView({behavior: 'smooth'});
-        });
+        post('setstatus', {
+            id: btn.getAttribute('data-id'),
+            status: btn.classList.contains('kr-publish') ? 'published' : 'archived'
+        }).then(function () { window.location.reload(); });
     });
 
-    $(document).on('click', '.kr-save-block', function () {
-        var block = this.closest('.kr-block');
-        post('saveblock', collectBlockData(block)).then(function (json) {
-            flash(block, json.success ? '\u2713' : krConfig.lang.uploadError);
-        });
+    // ============================================================= EDIT – SAVE BUTTONS
+
+    $(document).on('click', '.kr-save-btn', function () {
+        var status = this.getAttribute('data-status');
+        var hidden = document.getElementById('kr_status_hidden');
+        if (hidden) { hidden.value = status; }
+        var form = document.getElementById('kr_edit_form');
+        if (form) { form.submit(); }
     });
 
-    $(document).on('click', '.kr-move-up, .kr-move-down', function () {
-        var block = this.closest('.kr-block');
-        var up = this.classList.contains('kr-move-up');
-        post('moveblock', {id: block.getAttribute('data-id'), direction: up ? 'up' : 'down'})
+    // ============================================================= EDIT – BLOCKS
+
+    $(document).on('click', '.kr-add-block-btn', function () {
+        var type = this.getAttribute('data-type');
+        post('addblock', { knowledge_item_id: krConfig.itemId, content_type: type })
             .then(function (json) {
-                if (!json.success) {
-                    return;
-                }
-                if (up && block.previousElementSibling) {
-                    block.parentNode.insertBefore(block, block.previousElementSibling);
-                } else if (!up && block.nextElementSibling) {
-                    block.parentNode.insertBefore(block.nextElementSibling, block);
-                }
+                if (!json.success) { window.alert(krConfig.lang.saveError); return; }
+                var wrap = document.getElementById('kr_blocks');
+                var empty = document.getElementById('kr_blocks_empty');
+                if (empty) { empty.parentNode.removeChild(empty); }
+                var tmp = document.createElement('div');
+                tmp.innerHTML = json.html;
+                var node = tmp.firstElementChild;
+                wrap.appendChild(node);
+                if (typeof initTinyMCEAll === 'function') { initTinyMCEAll(); }
+                node.scrollIntoView({ behavior: 'smooth', block: 'center' });
             });
     });
 
-    $(document).on('click', '.kr-del-block', function () {
+    $(document).on('click', '[data-action="toggle-block"]', function () {
         var block = this.closest('.kr-block');
-        if (!window.confirm(krConfig.lang.confirmDeleteBlock)) {
-            return;
-        }
-        post('delblock', {id: block.getAttribute('data-id')}).then(function (json) {
-            if (json.success) {
-                block.parentNode.removeChild(block);
-            } else {
-                window.alert(krConfig.lang.uploadError);
-            }
-        });
+        var icon = this.querySelector('i');
+        block.classList.toggle('collapsed-block');
+        icon.className = block.classList.contains('collapsed-block')
+            ? 'fas fa-chevron-right' : 'fas fa-chevron-down';
     });
 
-    // ------------------------------------------------------------- attachments
+    $(document).on('click', '[data-action="move-up"]', function () {
+        var block = this.closest('.kr-block');
+        if (block.previousElementSibling) {
+            post('moveblock', { id: block.getAttribute('data-id'), direction: 'up' })
+                .then(function (json) {
+                    if (json.success) { block.parentNode.insertBefore(block, block.previousElementSibling); }
+                });
+        }
+    });
+
+    $(document).on('click', '[data-action="move-down"]', function () {
+        var block = this.closest('.kr-block');
+        if (block.nextElementSibling) {
+            post('moveblock', { id: block.getAttribute('data-id'), direction: 'down' })
+                .then(function (json) {
+                    if (json.success) { block.parentNode.insertBefore(block.nextElementSibling, block); }
+                });
+        }
+    });
+
+    $(document).on('click', '[data-action="delete-block"]', function () {
+        var block = this.closest('.kr-block');
+        var doDelete = function () {
+            post('delblock', { id: block.getAttribute('data-id') }).then(function (json) {
+                if (json.success) {
+                    block.style.opacity = '0';
+                    block.style.transform = 'translateX(20px)';
+                    block.style.transition = 'all .2s ease';
+                    setTimeout(function () {
+                        block.parentNode.removeChild(block);
+                        var wrap = document.getElementById('kr_blocks');
+                        if (wrap && !wrap.querySelector('.kr-block')) {
+                            wrap.innerHTML = '<div class="kr-empty-state" id="kr_blocks_empty"><i class="fas fa-puzzle-piece"></i><p class="mb-1 fw-bold">' + krConfig.lang.noBlocks + '</p></div>';
+                        }
+                    }, 200);
+                } else {
+                    window.alert(krConfig.lang.saveError);
+                }
+            });
+        };
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: krConfig.lang.confirmDeleteBlock,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: krConfig.lang.confirmDeleteBlock,
+                buttonsStyling: false,
+                customClass: { confirmButton: 'forma-button btn-sm me-2', cancelButton: 'forma-button forma-button-v1 btn-sm' }
+            }).then(function (r) { if (r.isConfirmed) { doDelete(); } });
+        } else if (window.confirm(krConfig.lang.confirmDeleteBlock)) {
+            doDelete();
+        }
+    });
+
+    // ============================================================= EDIT – DRAG AND DROP SORT
+
+    (function () {
+        var dragSrc = null;
+
+        $(document).on('dragstart', '.kr-block-drag', function (e) {
+            var block = this.closest('.kr-block');
+            dragSrc = block;
+            block.style.opacity = '0.4';
+            e.originalEvent.dataTransfer.effectAllowed = 'move';
+        });
+
+        $(document).on('dragend', '.kr-block-drag', function () {
+            this.closest('.kr-block').style.opacity = '1';
+            $('.kr-block').removeClass('kr-drag-over');
+        });
+
+        $(document).on('dragover', '.kr-block', function (e) {
+            e.preventDefault();
+            e.originalEvent.dataTransfer.dropEffect = 'move';
+            $(this).addClass('kr-drag-over');
+        });
+
+        $(document).on('dragleave', '.kr-block', function () {
+            $(this).removeClass('kr-drag-over');
+        });
+
+        $(document).on('drop', '.kr-block', function (e) {
+            e.preventDefault();
+            $(this).removeClass('kr-drag-over');
+            if (dragSrc === this) { return; }
+            var wrapper = this.parentNode;
+            var allBlocks = Array.from(wrapper.querySelectorAll('.kr-block'));
+            var srcIdx = allBlocks.indexOf(dragSrc);
+            var destIdx = allBlocks.indexOf(this);
+            if (srcIdx < destIdx) {
+                wrapper.insertBefore(dragSrc, this.nextSibling);
+            } else {
+                wrapper.insertBefore(dragSrc, this);
+            }
+            // persist new order
+            var order = Array.from(wrapper.querySelectorAll('.kr-block')).map(function (b) {
+                return b.getAttribute('data-id');
+            });
+            post('reorderblocks', { ids: order });
+        });
+    })();
+
+    // ============================================================= EDIT – FILE UPLOAD (DRAG & DROP)
+
+    function initDropzone(dropzone) {
+        if (!dropzone || dropzone.dataset.init) { return; }
+        dropzone.dataset.init = '1';
+        var contentId = dropzone.getAttribute('data-content-id');
+        var fileInput = dropzone.parentNode.querySelector('.kr-file-input[data-content-id="' + contentId + '"]');
+        if (!fileInput && contentId === '0') {
+            fileInput = document.getElementById('kr_item_file_input');
+        }
+
+        dropzone.addEventListener('click', function () {
+            if (fileInput) { fileInput.click(); }
+        });
+
+        dropzone.addEventListener('dragover', function (e) {
+            e.preventDefault();
+            dropzone.classList.add('dragover');
+        });
+        dropzone.addEventListener('dragleave', function () {
+            dropzone.classList.remove('dragover');
+        });
+        dropzone.addEventListener('drop', function (e) {
+            e.preventDefault();
+            dropzone.classList.remove('dragover');
+            if (e.dataTransfer.files.length && fileInput) {
+                fileInput.files = e.dataTransfer.files;
+                fileInput.dispatchEvent(new Event('change'));
+            }
+        });
+    }
+
+    document.querySelectorAll('.kr-file-dropzone').forEach(initDropzone);
+
+    // ============================================================= EDIT – ATTACHMENTS
 
     $(document).on('change', '.kr-file-input', function () {
         var input = this;
-        if (!input.files || !input.files.length) {
-            return;
-        }
+        if (!input.files || !input.files.length) { return; }
         var fd = new FormData();
         fd.append('file', input.files[0]);
         fd.append('knowledge_item_id', krConfig.itemId);
@@ -155,118 +258,328 @@
         post('uploadattachment', fd).then(function (json) {
             input.value = '';
             if (!json.success) {
-                window.alert(json.message || krConfig.lang.uploadError);
+                window.alert(json.message || krConfig.lang.saveError);
                 return;
             }
-            var listId = json.attachment.content_id > 0
-                ? 'kr_block_' + json.attachment.content_id
-                : 'kr_item_attachments';
-            /* attachment rows live in .kr-attachments inside the block card */
-            var host = document.getElementById(listId);
-            var list = host ? host.querySelector('.kr-attachments') : null;
-            if (!list) {
-                list = document.getElementById('kr_item_attachments');
+            var contentId = json.attachment.content_id;
+            var host;
+            if (contentId > 0) {
+                host = document.getElementById('kr_block_' + contentId);
             }
+            var list = host
+                ? host.querySelector('.kr-attachments')
+                : document.getElementById('kr_item_attachments');
+            if (!list) { list = document.getElementById('kr_item_attachments'); }
+
             var row = document.createElement('div');
-            row.className = 'kr-attachment';
+            row.className = 'kr-file-item';
             row.setAttribute('data-id', json.attachment.id);
-            var a = document.createElement('a');
-            a.href = json.attachment.download_url;
-            a.textContent = json.attachment.original_filename;
-            var del = document.createElement('button');
-            del.type = 'button';
-            del.className = 'kr-btn-icon kr-del-attachment';
-            del.setAttribute('data-id', json.attachment.id);
-            del.textContent = '\u2715';
-            row.appendChild(a);
-            row.appendChild(del);
+            row.innerHTML =
+                '<div class="kr-file-icon"><i class="fas fa-file"></i></div>' +
+                '<div class="kr-file-info">' +
+                    '<div class="kr-file-name">' + escHtml(json.attachment.original_filename) + '</div>' +
+                    '<div class="kr-file-meta">' + (json.attachment.file_size || '') + '</div>' +
+                '</div>' +
+                '<div class="kr-file-actions">' +
+                    '<a href="' + json.attachment.download_url + '" class="btn btn-sm btn-outline-secondary" title="Download"><i class="fas fa-download"></i></a>' +
+                    '<button type="button" class="btn btn-sm btn-outline-danger kr-del-attachment" data-id="' + json.attachment.id + '" title="Delete"><i class="fas fa-times"></i></button>' +
+                '</div>';
             list.appendChild(row);
         });
     });
 
     $(document).on('click', '.kr-del-attachment', function () {
-        var row = this.closest('.kr-attachment');
-        post('delattachment', {id: this.getAttribute('data-id')}).then(function (json) {
-            if (json.success) {
-                row.parentNode.removeChild(row);
-            } else {
-                window.alert(krConfig.lang.uploadError);
+        var row = this.closest('.kr-file-item');
+        post('delattachment', { id: this.getAttribute('data-id') }).then(function (json) {
+            if (json.success && row) { row.remove(); }
+        });
+    });
+
+    // ============================================================= EDIT – TAG INPUT
+
+    (function () {
+        var wrap = document.getElementById('kr_tag_input_wrap');
+        var input = document.getElementById('kr_tag_input');
+        var suggestions = document.getElementById('kr_tag_suggestions');
+        var hidden = document.getElementById('kr_tags_hidden');
+        if (!wrap || !input || !hidden) { return; }
+
+        var tags = [];
+
+        function syncHidden() {
+            hidden.value = tags.join(', ');
+        }
+
+        function renderPills() {
+            wrap.querySelectorAll('.kr-tag-pill').forEach(function (p) { p.remove(); });
+            tags.forEach(function (name) {
+                var pill = document.createElement('span');
+                pill.className = 'kr-tag-pill';
+                pill.innerHTML = escHtml(name) + ' <button type="button" class="kr-tag-remove" title="Remove">&times;</button>';
+                pill.querySelector('.kr-tag-remove').addEventListener('click', function () {
+                    tags = tags.filter(function (t) { return t !== name; });
+                    syncHidden();
+                    pill.remove();
+                });
+                wrap.insertBefore(pill, input);
+            });
+        }
+
+        // load existing tags
+        var existing = hidden.value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+        existing.forEach(function (t) {
+            if (tags.indexOf(t) === -1) { tags.push(t); }
+        });
+        renderPills();
+
+        input.addEventListener('keydown', function (e) {
+            var val = input.value.trim();
+            if ((e.key === 'Enter' || e.key === ',') && val) {
+                e.preventDefault();
+                val = val.replace(/,/g, '').trim();
+                if (val && tags.indexOf(val) === -1) {
+                    tags.push(val);
+                    syncHidden();
+                    renderPills();
+                }
+                input.value = '';
+                suggestions.style.display = 'none';
+            }
+            if (e.key === 'Backspace' && !input.value && tags.length) {
+                tags.pop();
+                syncHidden();
+                renderPills();
             }
         });
-    });
 
-    // ---------------------------------------------------------------- show page
+        input.addEventListener('input', debounce(function () {
+            var q = input.value.trim();
+            if (q.length < 1) { suggestions.style.display = 'none'; return; }
+            post('searchtag', { q: q }).then(function (json) {
+                if (!json.success || !json.tags || !json.tags.length) {
+                    suggestions.innerHTML = '';
+                    suggestions.style.display = 'none';
+                    return;
+                }
+                var html = '';
+                json.tags.forEach(function (t) {
+                    if (tags.indexOf(t.name) === -1) {
+                        html += '<div class="kr-suggestion" data-name="' + escHtml(t.name) + '">' + escHtml(t.name) + ' <small class="text-muted">(' + t.count + ')</small></div>';
+                    }
+                });
+                if (tags.indexOf(q) === -1) {
+                    html += '<div class="kr-suggestion kr-suggestion-create" data-name="' + escHtml(q) + '">+ ' + escHtml(q) + '</div>';
+                }
+                suggestions.innerHTML = html;
+                suggestions.style.display = html ? 'block' : 'none';
+            });
+        }, 250));
 
-    $(document).on('click', '.kr-delete', function () {
-        if (!window.confirm(krConfig.lang.confirmDeleteItem)) {
-            return;
+        suggestions.addEventListener('click', function (e) {
+            var el = e.target.closest('.kr-suggestion');
+            if (!el) { return; }
+            var name = el.getAttribute('data-name');
+            if (name && tags.indexOf(name) === -1) {
+                tags.push(name);
+                syncHidden();
+                renderPills();
+            }
+            input.value = '';
+            suggestions.style.display = 'none';
+        });
+
+        input.addEventListener('blur', function () {
+            setTimeout(function () { suggestions.style.display = 'none'; }, 200);
+        });
+
+        wrap.addEventListener('click', function () { input.focus(); });
+    })();
+
+    // ============================================================= EDIT – RELATED ITEMS
+
+    (function () {
+        var input = document.getElementById('kr_related_input');
+        var results = document.getElementById('kr_related_results');
+        var selected = document.getElementById('kr_related_selected');
+        var hidden = document.getElementById('kr_related_hidden');
+        if (!input || !hidden) { return; }
+
+        var selectedIds = [];
+        var selectedItems = {};
+
+        // load existing
+        if (hidden.value) {
+            hidden.value.split(',').forEach(function (id) {
+                id = parseInt(id, 10);
+                if (id > 0 && selectedIds.indexOf(id) === -1) {
+                    selectedIds.push(id);
+                }
+            });
         }
-        post('delete', {id: this.getAttribute('data-id')}).then(function () {
-            window.location.reload();
-        });
-    });
 
-    $(document).on('click', '.kr-publish, .kr-archive', function () {
-        post('setstatus', {
-            id: this.getAttribute('data-id'),
-            status: this.classList.contains('kr-publish') ? 'published' : 'archived'
-        }).then(function () {
-            window.location.reload();
-        });
-    });
+        function syncHidden() {
+            hidden.value = selectedIds.join(',');
+        }
 
-    // ---------------------------------------------------------- categories page
+        function renderChips() {
+            selected.innerHTML = '';
+            selectedIds.forEach(function (id) {
+                var item = selectedItems[id];
+                var chip = document.createElement('span');
+                chip.className = 'kr-related-chip';
+                var typeLabel = item ? item.type : '';
+                chip.innerHTML = (item ? escHtml(item.title) : 'Item #' + id) +
+                    (typeLabel ? ' <span class="kr-chip-type">' + escHtml(typeLabel) + '</span>' : '') +
+                    ' <button type="button" class="kr-chip-remove" data-id="' + id + '">&times;</button>';
+                selected.appendChild(chip);
+            });
+        }
+
+        // try to populate labels from relatedOptions passed to template
+        if (typeof krRelatedItems !== 'undefined') {
+            krRelatedItems.forEach(function (item) {
+                if (selectedIds.indexOf(item.id) !== -1) {
+                    selectedItems[item.id] = item;
+                }
+            });
+            renderChips();
+        }
+
+        selected.addEventListener('click', function (e) {
+            var btn = e.target.closest('.kr-chip-remove');
+            if (!btn) { return; }
+            var id = parseInt(btn.getAttribute('data-id'), 10);
+            selectedIds = selectedIds.filter(function (i) { return i !== id; });
+            delete selectedItems[id];
+            syncHidden();
+            renderChips();
+        });
+
+        input.addEventListener('input', debounce(function () {
+            var q = input.value.trim();
+            if (q.length < 2) { results.style.display = 'none'; return; }
+            post('searchitem', { q: q, exclude: krConfig.itemId }).then(function (json) {
+                if (!json.success || !json.items || !json.items.length) {
+                    results.innerHTML = '';
+                    results.style.display = 'none';
+                    return;
+                }
+                var html = '';
+                json.items.forEach(function (item) {
+                    if (selectedIds.indexOf(item.id) === -1) {
+                        html += '<div class="kr-result-item" data-id="' + item.id + '" data-title="' + escHtml(item.title) + '" data-type="' + escHtml(item.type) + '">' +
+                            '<span>' + escHtml(item.title) + '</span>' +
+                            '<span class="kr-result-meta">' + escHtml(item.type) + (item.category ? ' / ' + escHtml(item.category) : '') + '</span>' +
+                        '</div>';
+                    }
+                });
+                results.innerHTML = html;
+                results.style.display = html ? 'block' : 'none';
+            });
+        }, 300));
+
+        results.addEventListener('click', function (e) {
+            var el = e.target.closest('.kr-result-item');
+            if (!el) { return; }
+            var id = parseInt(el.getAttribute('data-id'), 10);
+            if (selectedIds.indexOf(id) === -1) {
+                selectedIds.push(id);
+                selectedItems[id] = { id: id, title: el.getAttribute('data-title'), type: el.getAttribute('data-type') };
+                syncHidden();
+                renderChips();
+            }
+            input.value = '';
+            results.style.display = 'none';
+        });
+
+        input.addEventListener('blur', function () {
+            setTimeout(function () { results.style.display = 'none'; }, 200);
+        });
+    })();
+
+    // ============================================================= CATEGORIES PAGE
 
     $(document).on('click', '.kr-cat-edit', function () {
         var form = document.querySelector('.kr-category-form');
-        if (!form) {
-            return;
-        }
+        if (!form) { return; }
         form.querySelector('[name="id"]').value = this.getAttribute('data-id');
         form.querySelector('[name="name"]').value = this.getAttribute('data-name');
         form.querySelector('[name="parent_id"]').value = this.getAttribute('data-parent') || '';
-        form.querySelector('[name="description"]').value = this.getAttribute('data-description');
-        form.scrollIntoView({behavior: 'smooth'});
+        form.querySelector('[name="description"]').value = this.getAttribute('data-description') || '';
+        form.querySelector('[name="status"]').value = this.getAttribute('data-status') || 'active';
+        form.scrollIntoView({ behavior: 'smooth' });
     });
 
     $(document).on('click', '.kr-cat-move-up, .kr-cat-move-down', function () {
         post('movecategory', {
             id: this.getAttribute('data-id'),
             direction: this.classList.contains('kr-cat-move-up') ? 'up' : 'down'
-        }).then(function () {
-            window.location.reload();
-        });
+        }).then(function () { window.location.reload(); });
     });
 
     $(document).on('click', '.kr-cat-delete', function () {
-        if (!window.confirm(krConfig.lang.confirmDelete)) {
-            return;
+        var btn = this;
+        var doDelete = function () {
+            post('delcategory', { id: btn.getAttribute('data-id') }).then(function () { window.location.reload(); });
+        };
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: krConfig.lang.confirmDelete,
+                icon: 'warning', showCancelButton: true,
+                confirmButtonText: krConfig.lang.confirmDelete,
+                buttonsStyling: false,
+                customClass: { confirmButton: 'forma-button btn-sm me-2', cancelButton: 'forma-button forma-button-v1 btn-sm' }
+            }).then(function (r) { if (r.isConfirmed) { doDelete(); } });
+        } else if (window.confirm(krConfig.lang.confirmDelete)) {
+            doDelete();
         }
-        post('delcategory', {id: this.getAttribute('data-id')}).then(function () {
-            window.location.reload();
-        });
     });
 
-    // --------------------------------------------------------------- tags page
+    // ================================================================ TAGS PAGE
 
     $(document).on('click', '.kr-tag-edit', function () {
         var current = this.getAttribute('data-name');
-        var name = window.prompt('', current);
-        if (name === null || name.trim() === '' || name.trim() === current.trim()) {
-            return;
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: 'Rename Tag',
+                input: 'text',
+                inputValue: current,
+                showCancelButton: true,
+                confirmButtonText: 'Save',
+                buttonsStyling: false,
+                customClass: { confirmButton: 'forma-button btn-sm me-2', cancelButton: 'forma-button forma-button-v1 btn-sm' }
+            }).then(function (result) {
+                if (result.isConfirmed && result.value && result.value.trim() !== current.trim()) {
+                    post('renametag', { id: btn.getAttribute('data-id'), name: result.value.trim() }).then(function () {
+                        window.location.reload();
+                    });
+                }
+            });
+        } else {
+            var name = window.prompt('', current);
+            if (name === null || name.trim() === '' || name.trim() === current.trim()) { return; }
+            post('renametag', { id: this.getAttribute('data-id'), name: name.trim() }).then(function () {
+                window.location.reload();
+            });
         }
-        post('renametag', {id: this.getAttribute('data-id'), name: name.trim()}).then(function () {
-            window.location.reload();
-        });
     });
 
     $(document).on('click', '.kr-tag-delete', function () {
-        if (!window.confirm(krConfig.lang.confirmDelete)) {
-            return;
+        var btn = this;
+        var doDelete = function () {
+            post('deltag', { id: btn.getAttribute('data-id') }).then(function () { window.location.reload(); });
+        };
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: krConfig.lang.confirmDelete,
+                icon: 'warning', showCancelButton: true,
+                confirmButtonText: krConfig.lang.confirmDelete,
+                buttonsStyling: false,
+                customClass: { confirmButton: 'forma-button btn-sm me-2', cancelButton: 'forma-button forma-button-v1 btn-sm' }
+            }).then(function (r) { if (r.isConfirmed) { doDelete(); } });
+        } else if (window.confirm(krConfig.lang.confirmDelete)) {
+            doDelete();
         }
-        post('deltag', {id: this.getAttribute('data-id')}).then(function () {
-            window.location.reload();
-        });
     });
 
 })(jQuery);

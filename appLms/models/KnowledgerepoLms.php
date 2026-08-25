@@ -8,20 +8,19 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+use FormaLms\lib\Knowledge\KnowledgeService;
 
 /**
- * LMS (student) model for the Knowledge Repository module.
- * All data access is public-visibility filtered through KnowledgeService.
+ * LMS-side model of the Knowledge Repository: public visibility only.
  */
 class KnowledgerepoLms
 {
-    /** @var \FormaLms\lib\Knowledge\KnowledgeService */
+    /** @var KnowledgeService */
     protected $service;
 
     public function __construct()
     {
-        $this->service = \FormaLms\lib\Knowledge\KnowledgeService::getInstance();
+        $this->service = KnowledgeService::getInstance();
     }
 
     public function getVisibleItem($idOrSlug, $adminView = false)
@@ -58,7 +57,7 @@ class KnowledgerepoLms
     {
         $stats = $this->service->getStats();
 
-        return $stats['by_type'];
+        return $stats['by_type'] ?? [];
     }
 
     public function getTagsForItem($itemId)
@@ -66,18 +65,21 @@ class KnowledgerepoLms
         return $this->service->getTagsForItem((int)$itemId);
     }
 
+    /**
+     * @param string $platform web|mobile
+     */
     public function recordView($itemId, $platform = 'web')
     {
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
-        $userId = method_exists($user, 'getIdSt') ? (int)$user->getIdSt() : 0;
-        $this->service->recordView((int)$itemId, $userId > 0 ? $userId : null, (string)$platform, 'view');
+        $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+
+        $this->service->recordView((int)$itemId, (int)$userId > 0 ? (int)$userId : null, $platform === 'mobile' ? 'mobile' : 'web');
     }
 
     public function recordDownload($itemId)
     {
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
-        $userId = method_exists($user, 'getIdSt') ? (int)$user->getIdSt() : 0;
-        $this->service->recordView((int)$itemId, $userId > 0 ? $userId : null, 'web', 'download');
+        $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+
+        $this->service->recordView((int)$itemId, (int)$userId > 0 ? (int)$userId : null, 'web', 'download');
     }
 
     public function getAttachment($id)

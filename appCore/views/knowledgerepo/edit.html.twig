@@ -39,7 +39,7 @@
     {{ Form_getTextfield(Lang_translate('_KNR_TAGS_HELP', 'knowledgerepo'), 'tags', 'tags', 500, tagsString) }}
 
     {% set relatedSelected = item.related_ids %}
-    {{ Form_getListbox(Lang_translate('_KNR_RELATED_ITEMS', 'knowledgerepo'), 'related[]', 'related[]', relatedOptions, relatedSelected, true) }}
+    {{ Form_getListbox(Lang_translate('_KNR_RELATED_ITEMS', 'knowledgerepo'), 'related', 'related[]', relatedOptions, relatedSelected, true) }}
 
     {{ Form_openButtonSpace() }}
         {{ Form_getButton('kr_save_item', 'save', Lang_translate('_SAVE', 'standard')) }}

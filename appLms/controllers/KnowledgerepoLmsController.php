@@ -82,19 +82,6 @@ class KnowledgerepoLmsController extends LmsController
         ]);
     }
 
-    // ------------------------------------------------------------------ internals
-
-    private function typeLabels(): array
-    {
-        return [
-            'product' => Lang::t('_KNR_PRODUCTS', 'knowledgerepo'),
-            'policy' => Lang::t('_KNR_POLICIES', 'knowledgerepo'),
-            'sop' => Lang::t('_KNR_SOPS', 'knowledgerepo'),
-            'faq' => Lang::t('_KNR_FAQS', 'knowledgerepo'),
-            'general' => Lang::t('_KNR_GENERAL', 'knowledgerepo'),
-        ];
-    }
-
     /**
      * Item detail page; accepts id or slug. Records the view.
      */
@@ -145,5 +132,16 @@ class KnowledgerepoLmsController extends LmsController
         require_once _base_ . '/lib/lib.download.php';
         $manager = new \FormaLms\lib\Knowledge\KnowledgeAttachmentManager();
         $manager->streamDownload($attachment);
+    }
+
+    private function typeLabels(): array
+    {
+        return [
+            'product' => Lang::t('_KNR_PRODUCTS', 'knowledgerepo'),
+            'policy' => Lang::t('_KNR_POLICIES', 'knowledgerepo'),
+            'sop' => Lang::t('_KNR_SOPS', 'knowledgerepo'),
+            'faq' => Lang::t('_KNR_FAQS', 'knowledgerepo'),
+            'general' => Lang::t('_KNR_GENERAL', 'knowledgerepo'),
+        ];
     }
 }

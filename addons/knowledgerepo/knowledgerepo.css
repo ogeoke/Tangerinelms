@@ -1,11 +1,5 @@
 /* Knowledge Repository module styles (admin + LMS) - scoped with kr- prefix */
 
-.kr-wrap,
-.kr-edit-wrap,
-.kr-view {
-    max-width: 1200px;
-}
-
 .kr-stats-row {
     display: flex;
     flex-wrap: wrap;

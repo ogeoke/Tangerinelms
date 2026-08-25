@@ -1,0 +1,77 @@
+{{ Template_getTitleArea(Lang_translate('_KNOWLEDGE_REPO', 'menu_over')) }}
+
+<div class="kr-lms">
+    <div class="kr-lms-hero">
+        <form method="get" action="index.php" class="kr-search-form">
+            <input type="hidden" name="r" value="lms/knowledgerepo/show" />
+            <input type="text" name="search" value="{{ term }}" placeholder="{{ Lang_translate('_KNR_SEARCH_PLACEHOLDER', 'knowledgerepo') }}" />
+            <select name="type">
+                <option value="">{{ Lang_translate('_KNR_ALL', 'knowledgerepo') }}</option>
+                {% for key, label in types %}
+                    <option value="{{ key }}" {% if key == type %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <select name="category">
+                <option value="0">{{ Lang_translate('_KNR_ALL_CATEGORIES', 'knowledgerepo') }}</option>
+                {% for category in categories %}
+                    <option value="{{ category.id }}" {% if category.id == categoryId %}selected{% endif %}>{% if category.depth > 0 %}{% for i in 1..category.depth %}&#160;&#160;{% endfor %}{% endif %}{{ category.name }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary">{{ Lang_translate('_SEARCH', 'standard') }}</button>
+        </form>
+
+        {% if popularTags %}
+        <div class="kr-lms-tags">
+            {% for tag in popularTags %}
+                <a class="kr-tag-chip" href="index.php?r=lms/knowledgerepo/show&tag={{ tag.slug }}">{{ tag.name }}</a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    {% if results is not null %}
+        <h4>
+            {% if term %}
+                {{ Lang_translate('_KNR_SEARCH_RESULTS', 'knowledgerepo') }} "{{ term }}" ({{ results.total }})
+            {% elseif tagName %}
+                {{ Lang_translate('_KNR_TAG', 'knowledgerepo') }}: {{ tagName }} ({{ results.total }})
+            {% else %}
+                {{ Lang_translate('_KNR_SEARCH_RESULTS', 'knowledgerepo') }} ({{ results.total }})
+            {% endif %}
+        </h4>
+
+        {% if results.rows %}
+            <div class="kr-cards-grid">
+                {% include 'item-cards.html.twig' with {items: results.rows, itemUrl: itemUrl, term: term} %}
+            </div>
+        {% else %}
+            <p class="kr-empty">{{ Lang_translate('_KNR_NO_RESULTS', 'knowledgerepo') }}</p>
+        {% endif %}
+
+    {% else %}
+        {% if featured %}
+            <h4>{{ Lang_translate('_KNR_FEATURED_ITEMS', 'knowledgerepo') }}</h4>
+            <div class="kr-cards-grid">
+                {% include 'item-cards.html.twig' with {items: featured, itemUrl: itemUrl} %}
+            </div>
+        {% endif %}
+
+        {% if recent %}
+            <h4>{{ Lang_translate('_KNR_RECENT_ITEMS', 'knowledgerepo') }}</h4>
+            <div class="kr-cards-grid">
+                {% include 'item-cards.html.twig' with {items: recent, itemUrl: itemUrl} %}
+            </div>
+        {% endif %}
+
+        {% if popular %}
+            <h4>{{ Lang_translate('_KNR_POPULAR_ITEMS', 'knowledgerepo') }}</h4>
+            <div class="kr-cards-grid">
+                {% include 'item-cards.html.twig' with {items: popular, itemUrl: itemUrl} %}
+            </div>
+        {% endif %}
+
+        {% if not featured and not recent and not popular %}
+            <p class="kr-empty">{{ Lang_translate('_KNR_NO_ITEMS', 'knowledgerepo') }}</p>
+        {% endif %}
+    {% endif %}
+</div>

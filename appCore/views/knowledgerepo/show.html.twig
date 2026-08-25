@@ -1,0 +1,142 @@
+{{ Get_title({'': Lang_translate('_KNOWLEDGE_REPO', 'menu_over')}, false) }}
+
+<div class="kr-wrap">
+<div class="kr-stats-row">
+    <div class="kr-stat-card">
+        <span class="kr-stat-card__num">{{ stats.total_items }}</span>
+        <span class="kr-stat-card__label">{{ Lang_translate('_KNR_STAT_TOTAL', 'knowledgerepo') }}</span>
+    </div>
+    <div class="kr-stat-card">
+        <span class="kr-stat-card__num">{{ stats.published }}</span>
+        <span class="kr-stat-card__label">{{ Lang_translate('_KNR_PUBLISHED', 'knowledgerepo') }}</span>
+    </div>
+    <div class="kr-stat-card">
+        <span class="kr-stat-card__num">{{ stats.draft }}</span>
+        <span class="kr-stat-card__label">{{ Lang_translate('_KNR_DRAFT', 'knowledgerepo') }}</span>
+    </div>
+    <div class="kr-stat-card">
+        <span class="kr-stat-card__num">{{ stats.expired }}</span>
+        <span class="kr-stat-card__label">{{ Lang_translate('_KNR_STAT_EXPIRED', 'knowledgerepo') }}</span>
+    </div>
+    <div class="kr-stat-card">
+        <span class="kr-stat-card__num">{{ stats.views_30d }}</span>
+        <span class="kr-stat-card__label">{{ Lang_translate('_KNR_STAT_VIEWS30', 'knowledgerepo') }}</span>
+    </div>
+</div>
+
+{% if permissions.manage_categories or permissions.manage_tags %}
+<div class="kr-tools">
+    {% if permissions.manage_categories %}
+        <a class="forma-button forma-button-v1" href="index.php?r=adm/knowledgerepo/categories">{{ Lang_translate('_KNR_CATEGORIES', 'knowledgerepo') }}</a>
+    {% endif %}
+    {% if permissions.manage_tags %}
+        <a class="forma-button forma-button-v1" href="index.php?r=adm/knowledgerepo/tags">{{ Lang_translate('_KNR_TAGS', 'knowledgerepo') }}</a>
+    {% endif %}
+</div>
+{% endif %}
+
+<h4>{{ Lang_translate('_KNR_MOST_VIEWED', 'knowledgerepo') }}</h4>
+<ol class="kr-mini-list">
+    {% for item in mostViewed %}
+        <li><a href="index.php?r=adm/knowledgerepo/view&amp;id={{ item.id }}">{{ item.title }}</a> ({{ item.total }})</li>
+    {% else %}
+        <li class="kr-muted">{{ Lang_translate('_KNR_NO_DATA', 'knowledgerepo') }}</li>
+    {% endfor %}
+</ol>
+
+<h4>{{ Lang_translate('_KNR_MOST_DOWNLOADED', 'knowledgerepo') }}</h4>
+<ol class="kr-mini-list">
+    {% for item in mostDownloaded %}
+        <li><a href="index.php?r=adm/knowledgerepo/view&amp;id={{ item.id }}">{{ item.title }}</a> ({{ item.total }})</li>
+    {% else %}
+        <li class="kr-muted">{{ Lang_translate('_KNR_NO_DATA', 'knowledgerepo') }}</li>
+    {% endfor %}
+</ol>
+
+<hr />
+
+<form method="get" action="index.php" class="kr-filters form-inline">
+    <input type="hidden" name="r" value="adm/knowledgerepo/show" />
+    <input type="text" name="filter_text" value="{{ filters.search }}" placeholder="{{ Lang_translate('_SEARCH', 'standard') }}" />
+    {{ Form_getDropdown('', 'filter_type', 'filter_type', typeOptions, filters.type) }}
+    {{ Form_getDropdown('', 'filter_status', 'filter_status', statusOptions, filters.status) }}
+    {{ Form_getDropdown('', 'filter_category', 'filter_category', categoryOptions, filters.category_id) }}
+    {{ Form_getDropdown('', 'filter_tag', 'filter_tag', tagOptions, filters.tag_id) }}
+    {{ Form_getDropdown('', 'filter_featured', 'filter_featured', featuredOptions, filters.featured) }}
+    <button type="submit" class="forma-button">{{ Lang_translate('_SEARCH', 'standard') }}</button>
+    {% if filters.search or filters.type or filters.status or filters.category_id or filters.tag_id or filters.featured %}
+        <a href="index.php?r=adm/knowledgerepo/show">{{ Lang_translate('_RESET', 'standard') }}</a>
+    {% endif %}
+</form>
+
+<table class="kr-table table table-hover">
+    <thead>
+        <tr>
+            <th><a href="{{ queryBase|raw }}&amp;sort=title&amp;dir={{ dir == 'asc' and sort == 'title' ? 'desc' : 'asc' }}">{{ Lang_translate('_TITLE', 'standard') }}</a></th>
+            <th>{{ Lang_translate('_KNR_TYPE', 'knowledgerepo') }}</th>
+            <th>{{ Lang_translate('_KNR_STATUS', 'knowledgerepo') }}</th>
+            <th>{{ Lang_translate('_KNR_CATEGORY', 'knowledgerepo') }}</th>
+            <th>{{ Lang_translate('_KNR_EXPIRY_DATE', 'knowledgerepo') }}</th>
+            <th>{{ Lang_translate('_DATE_LAST_MODIFIED', 'standard') }}</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in items %}
+        <tr data-id="{{ item.id }}">
+            <td>
+                <a href="index.php?r=adm/knowledgerepo/view&amp;id={{ item.id }}"><strong>{{ item.title }}</strong></a>
+                {% if item.is_featured %}<i class="kr-star" title="{{ Lang_translate('_KNR_FEATURED', 'knowledgerepo') }}">&#9733;</i>{% endif %}
+                {% if item.is_expired %}<span class="kr-expired-flag">{{ Lang_translate('_KNR_EXPIRED', 'knowledgerepo') }}</span>{% endif %}
+            </td>
+            <td>{{ attribute({
+                    'product': Lang_translate('_KNR_PRODUCTS', 'knowledgerepo'),
+                    'policy': Lang_translate('_KNR_POLICIES', 'knowledgerepo'),
+                    'sop': Lang_translate('_KNR_SOPS', 'knowledgerepo'),
+                    'faq': Lang_translate('_KNR_FAQS', 'knowledgerepo'),
+                    'general': Lang_translate('_KNR_GENERAL', 'knowledgerepo')
+                }, item.type) }}</td>
+            <td><span class="kr-status kr-status--{{ item.status }}">
+                {%- if item.status == 'draft' %}{{ Lang_translate('_KNR_DRAFT', 'knowledgerepo') }}
+                {%- elseif item.status == 'published' %}{{ Lang_translate('_KNR_PUBLISHED', 'knowledgerepo') }}
+                {%- else %}{{ Lang_translate('_KNR_ARCHIVED', 'knowledgerepo') }}{% endif -%}
+            </span></td>
+            <td>{{ item.category_name }}</td>
+            <td>{{ item.expiry_date }}</td>
+            <td>{{ item.updated_at }}</td>
+            <td class="kr-actions">
+                <a href="index.php?r=adm/knowledgerepo/edit&amp;id={{ item.id }}" title="{{ Lang_translate('_MOD', 'standard') }}">{{ Lang_translate('_MOD', 'standard') }}</a>
+                {% if permissions.publish and item.status != 'published' %}
+                    | <button type="button" class="kr-publish" data-id="{{ item.id }}">{{ Lang_translate('_PUBLISH', 'standard') }}</button>
+                {% endif %}
+                {% if permissions.publish and item.status == 'published' %}
+                    | <button type="button" class="kr-archive" data-id="{{ item.id }}">{{ Lang_translate('_KNR_ARCHIVE', 'knowledgerepo') }}</button>
+                {% endif %}
+                {% if permissions.del %}
+                    | <button type="button" class="kr-delete" data-id="{{ item.id }}">{{ Lang_translate('_DEL', 'standard') }}</button>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="kr-empty">{{ Lang_translate('_KNR_NO_ITEMS', 'knowledgerepo') }}</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="kr-pagination">{{ pagination|raw }}</div>
+
+{% if permissions.add %}
+<a class="forma-button forma-button-v1 kr-add-new" href="index.php?r=adm/knowledgerepo/edit">+ {{ Lang_translate('_NEW_ITEM', 'standard') }}</a>
+{% endif %}
+</div>
+
+<script>
+var krConfig = {
+    ajaxUrl: '{{ ajaxUrl|raw }}',
+    authenticRequest: '{{ authenticRequest }}',
+    lang: {
+        confirmDeleteItem: '{{ Lang_translate('_DEL', 'standard') }}?'
+    }
+};
+</script>
+<script src="{{ Get_relPath('base') }}/addons/knowledgerepo/knowledgerepo.admin.js"></script>

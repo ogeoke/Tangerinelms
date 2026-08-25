@@ -1,0 +1,107 @@
+{{ Get_title({
+    'index.php?r=adm/knowledgerepo/show': Lang_translate('_KNOWLEDGE_REPO', 'menu_over'),
+    '': isEdit ? Lang_translate('_MOD', 'standard') : Lang_translate('_ADD', 'standard')
+}, false) }}
+
+<div class="kr-edit-wrap">
+{% if errors %}
+    <div class="kr-errors">
+        {% for e in errors %}
+            <p class="kr-error">{{ Lang_translate(e, 'knowledgerepo') }}</p>
+        {% endfor %}
+    </div>
+{% endif %}
+
+{{ Form_openForm('kr_edit_form', formUrl, false, 'post') }}
+    {{ Form_getHidden('id', 'id', item.id) }}
+    <input type="hidden" name="authentic_request" value="{{ authenticRequest }}" />
+
+    {{ Form_getDropdown(Lang_translate('_KNR_TYPE', 'knowledgerepo'), 'type', 'type', typeOptions, item.type) }}
+    {{ Form_getTextfield(Lang_translate('_TITLE', 'standard'), 'title', 'title', 255, item.title, '', '', '', 'required') }}
+    {{ Form_getTextfield(Lang_translate('_KNR_SLUG', 'knowledgerepo') ~ ' (' ~ Lang_translate('_KNR_AUTO', 'knowledgerepo') ~ ')', 'slug', 'slug', 255, item.slug) }}
+    <div class="form_line_l">
+        <p><label class="floating" for="summary">{{ Lang_translate('_SUMMARY', 'standard') }}</label></p>
+        {{ Form_getInputTextarea('summary', 'summary', item.summary, 'textarea', 3) }}
+    </div>
+    {{ Form_getDropdown(Lang_translate('_KNR_STATUS', 'knowledgerepo'), 'status', 'status', statusOptions, item.status) }}
+    {{ Form_getDropdown(Lang_translate('_KNR_CATEGORY', 'knowledgerepo'), 'category_id', 'category_id', categoryOptions, item.category_id) }}
+
+    <div class="form_line_l">
+        <label class="checkbox" for="featured">
+            <input type="checkbox" id="featured" name="featured" value="1" {% if item.is_featured %}checked{% endif %} />
+            {{ Lang_translate('_KNR_FEATURED', 'knowledgerepo') }}
+        </label>
+    </div>
+
+    {{ Form_getLineDateLocalField(Lang_translate('_KNR_REVIEW_DATE', 'knowledgerepo'), 'review_date', 'review_date', item.review_date) }}
+    {{ Form_getLineDateLocalField(Lang_translate('_KNR_EXPIRY_DATE', 'knowledgerepo'), 'expiry_date', 'expiry_date', item.expiry_date) }}
+
+    {{ Form_getTextfield(Lang_translate('_KNR_TAGS_HELP', 'knowledgerepo'), 'tags', 'tags', 500, tagsString) }}
+
+    {% set relatedSelected = item.related_ids %}
+    {{ Form_getListbox(Lang_translate('_KNR_RELATED_ITEMS', 'knowledgerepo'), 'related[]', 'related[]', relatedOptions, relatedSelected, true) }}
+
+    {{ Form_openButtonSpace() }}
+        {{ Form_getButton('kr_save_item', 'save', Lang_translate('_SAVE', 'standard')) }}
+        <a class="forma-button forma-button-v1" href="{{ backUrl }}">{{ Lang_translate('_UNDO', 'standard') }}</a>
+    {{ Form_closeButtonSpace() }}
+{{ Form_closeForm() }}
+
+{% if isEdit %}
+<hr />
+
+<h4>{{ Lang_translate('_KNR_CONTENT_BLOCKS', 'knowledgerepo') }}</h4>
+
+<div id="kr_blocks" data-item-id="{{ item.id }}">
+    {% if blocksHtml %}
+        {% for html in blocksHtml %}
+            {{ html|raw }}
+        {% endfor %}
+    {% else %}
+        <p id="kr_blocks_empty">{{ Lang_translate('_KNR_NO_BLOCKS', 'knowledgerepo') }}</p>
+    {% endif %}
+</div>
+
+<div class="kr-add-blocks">
+    <span>{{ Lang_translate('_KNR_ADD_BLOCK', 'knowledgerepo') }}:</span>
+    {% for ct in ['html', 'file', 'faq', 'link', 'video'] %}
+        <button type="button" class="kr-add-block" data-type="{{ ct }}">{{ attribute({
+            'html': Lang_translate('_KNR_BLOCK_HTML', 'knowledgerepo'),
+            'file': Lang_translate('_KNR_BLOCK_FILE', 'knowledgerepo'),
+            'faq': Lang_translate('_KNR_BLOCK_FAQ', 'knowledgerepo'),
+            'link': Lang_translate('_KNR_BLOCK_LINK', 'knowledgerepo'),
+            'video': Lang_translate('_KNR_BLOCK_VIDEO', 'knowledgerepo')
+        }, ct) }}</button>
+    {% endfor %}
+</div>
+
+<hr />
+<h4>{{ Lang_translate('_KNR_ATTACHMENTS', 'knowledgerepo') }}</h4>
+<p class="kr-help-text">{{ Lang_translate('_KNR_ITEM_ATTACHMENTS_HELP', 'knowledgerepo') }}</p>
+
+<div class="kr-attachments" id="kr_item_attachments">
+    {% for attachment in itemAttachments %}
+        <div class="kr-attachment" data-id="{{ attachment.id }}">
+            <a href="{{ downloadUrl }}{{ attachment.id }}">{{ attachment.original_filename }}</a>
+            <button type="button" class="kr-btn-icon kr-del-attachment" data-id="{{ attachment.id }}" title="{{ Lang_translate('_DEL', 'standard') }}">&#10005;</button>
+        </div>
+    {% endfor %}
+</div>
+<input type="file" class="kr-file-input" id="kr_item_file_input" data-content-id="0" />
+<p class="kr-help-text">{{ Lang_translate('_KNR_ALLOWED_EXT', 'knowledgerepo') }}</p>
+{% endif %}
+</div>
+
+<script>
+var krConfig = {
+    ajaxUrl: '{{ ajaxUrl|raw }}',
+    authenticRequest: '{{ authenticRequest }}',
+    itemId: {{ item.id }},
+    lang: {
+        saveError: '{{ jsLang.uploadError|e('js') }}',
+        confirmDeleteBlock: '{{ jsLang.confirmDeleteBlock|e('js') }}',
+        confirmDeleteItem: '{{ jsLang.confirmDeleteItem|e('js') }}'
+    }
+};
+</script>
+<script src="{{ Get_relPath('base') }}/addons/knowledgerepo/knowledgerepo.admin.js"></script>

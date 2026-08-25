@@ -1,0 +1,22 @@
+{# Shared item card grid; expects: items, itemUrl, optional term #}
+{% for item in items %}
+    <div class="kr-card">
+        <span class="kr-card__type">
+            {{- attribute({
+                'product': Lang_translate('_KNR_PRODUCTS', 'knowledgerepo'),
+                'policy': Lang_translate('_KNR_POLICIES', 'knowledgerepo'),
+                'sop': Lang_translate('_KNR_SOPS', 'knowledgerepo'),
+                'faq': Lang_translate('_KNR_FAQS', 'knowledgerepo'),
+                'general': Lang_translate('_KNR_GENERAL', 'knowledgerepo')
+            }, item.type) -}}
+        </span>
+        <div class="kr-card__title"><a href="{{ itemUrl }}{{ item.id }}">{{ item.title }}</a></div>
+        {% if item.summary %}
+            <div class="kr-card__summary">{{ item.summary }}</div>
+        {% endif %}
+        <div class="kr-card__meta">
+            {% if item.category_name %}<span>{{ item.category_name }}</span>{% endif %}
+            {% if item.published_at %}<span>{{ item.published_at }}</span>{% endif %}
+        </div>
+    </div>
+{% endfor %}

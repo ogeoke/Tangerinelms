@@ -1,0 +1,51 @@
+{{ Get_title({
+    'index.php?r=adm/knowledgerepo/show': Lang_translate('_KNOWLEDGE_REPO', 'menu_over'),
+    '': Lang_translate('_KNR_TAGS', 'knowledgerepo')
+}, false) }}
+
+<div class="kr-wrap">
+<form method="get" action="index.php" class="kr-filters form-inline">
+    <input type="hidden" name="r" value="adm/knowledgerepo/tags" />
+    <input type="text" name="filter_text" value="{{ filterText }}" placeholder="{{ Lang_translate('_SEARCH', 'standard') }}" />
+    <button type="submit" class="forma-button">{{ Lang_translate('_SEARCH', 'standard') }}</button>
+</form>
+
+<table class="kr-table table table-hover">
+    <thead>
+        <tr>
+            <th>{{ Lang_translate('_KNR_NAME', 'knowledgerepo') }}</th>
+            <th>{{ Lang_translate('_KNR_ITEMS', 'knowledgerepo') }}</th>
+            {% if permissions.manage_tags %}<th></th>{% endif %}
+        </tr>
+    </thead>
+    <tbody>
+        {% for tag in tags %}
+        <tr data-id="{{ tag.id }}">
+            <td><span class="kr-tag-chip">{{ tag.name }}</span></td>
+            <td>{{ tag.usage_count }}</td>
+            {% if permissions.manage_tags %}
+            <td class="kr-actions">
+                <button type="button" class="kr-btn-icon kr-tag-edit" data-id="{{ tag.id }}" data-name="{{ tag.name|e('html_attr') }}" title="{{ Lang_translate('_MOD', 'standard') }}">&#9998;</button>
+                <button type="button" class="kr-btn-icon kr-tag-delete" data-id="{{ tag.id }}" title="{{ Lang_translate('_DEL', 'standard') }}">&#10005;</button>
+            </td>
+            {% endif %}
+        </tr>
+        {% else %}
+        <tr><td colspan="3" class="kr-empty">{{ Lang_translate('_KNR_NO_TAGS', 'knowledgerepo') }}</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{{ Template_getBackUi(backUrl, Lang_translate('_BACK', 'standard')) }}
+</div>
+
+<script>
+var krConfig = {
+    ajaxUrl: '{{ ajaxUrl|raw }}',
+    authenticRequest: '{{ authenticRequest }}',
+    lang: {
+        confirmDelete: '{{ jsLang.confirmDelete|e('js') }}'
+    }
+};
+</script>
+<script src="{{ Get_relPath('base') }}/addons/knowledgerepo/knowledgerepo.admin.js"></script>

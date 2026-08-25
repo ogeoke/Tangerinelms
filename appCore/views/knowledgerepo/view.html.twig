@@ -1,0 +1,90 @@
+{{ Get_title({
+    'index.php?r=adm/knowledgerepo/show': Lang_translate('_KNOWLEDGE_REPO', 'menu_over'),
+    '': item.title
+}, false) }}
+
+<div class="kr-wrap kr-view">
+    <div class="kr-view__meta">
+        <span class="kr-status kr-status--{{ item.status }}">
+            {%- if item.status == 'draft' %}{{ Lang_translate('_KNR_DRAFT', 'knowledgerepo') }}
+            {%- elseif item.status == 'published' %}{{ Lang_translate('_KNR_PUBLISHED', 'knowledgerepo') }}
+            {%- else %}{{ Lang_translate('_KNR_ARCHIVED', 'knowledgerepo') }}{% endif -%}
+        </span>
+        <span class="kr-type">{{ attribute({
+            'product': Lang_translate('_KNR_PRODUCTS', 'knowledgerepo'),
+            'policy': Lang_translate('_KNR_POLICIES', 'knowledgerepo'),
+            'sop': Lang_translate('_KNR_SOPS', 'knowledgerepo'),
+            'faq': Lang_translate('_KNR_FAQS', 'knowledgerepo'),
+            'general': Lang_translate('_KNR_GENERAL', 'knowledgerepo')
+        }, item.type) }}</span>
+        {% if item.category_name %}<span class="kr-category">{{ item.category_name }}</span>{% endif %}
+        {% if item.is_featured %}<i class="kr-star">&#9733;</i>{% endif %}
+        {% if item.is_expired %}<span class="kr-expired-flag">{{ Lang_translate('_KNR_EXPIRED', 'knowledgerepo') }}</span>{% endif %}
+    </div>
+
+    {% if item.summary %}
+        <p class="kr-view__summary">{{ item.summary }}</p>
+    {% endif %}
+
+    {% if item.tags %}
+        <div class="kr-view__tags">
+            {% for t in item.tags %}
+                <span class="kr-tag-chip">{{ t.name }}</span>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <hr />
+
+    {% for block in item.contents %}
+        <section class="kr-content-block" id="block_{{ block.id }}">
+            {% if block.title %}
+                <h4>{{ block.title }}</h4>
+            {% endif %}
+            {% if block.content_type == 'html' %}
+                <div class="kr-html">{{ block.content|raw }}</div>
+
+            {% elseif block.content_type == 'file' %}
+                <ul class="kr-file-list">
+                    {% for attachment in attachmentsByContent[block.id] is defined ? attachmentsByContent[block.id] : [] %}
+                        <li><a href="{{ downloadUrl }}{{ attachment.id }}">{{ attachment.original_filename }}</a></li>
+                    {% endfor %}
+                </ul>
+
+            {% elseif block.content_type == 'faq' %}
+                <div class="kr-faq">
+                    <p class="kr-faq__q"><strong>{{ block.question }}</strong></p>
+                    <div class="kr-faq__a">{{ block.answer|raw }}</div>
+                </div>
+
+            {% elseif block.content_type == 'link' %}
+                <p><a href="{{ block.content }}" target="_blank" rel="noopener">{{ block.content }}</a></p>
+
+            {% elseif block.content_type == 'video' and embeds[block.id] is defined and embeds[block.id] %}
+                <div class="kr-video-embed"><iframe src="{{ embeds[block.id] }}" allowfullscreen title="{{ block.title }}"></iframe></div>
+            {% endif %}
+        </section>
+    {% endfor %}
+
+    {% if itemAttachments %}
+        <hr />
+        <h4>{{ Lang_translate('_KNR_ATTACHMENTS', 'knowledgerepo') }}</h4>
+        <ul class="kr-file-list">
+            {% for attachment in itemAttachments %}
+                <li><a href="{{ downloadUrl }}{{ attachment.id }}">{{ attachment.original_filename }}</a></li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% if item.related %}
+        <hr />
+        <h4>{{ Lang_translate('_KNR_RELATED_ITEMS', 'knowledgerepo') }}</h4>
+        <ul class="kr-related-list">
+            {% for related in item.related %}
+                <li><a href="index.php?r=adm/knowledgerepo/view&amp;id={{ related.id }}">{{ related.title }}</a></li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</div>
+
+{{ Template_getBackUi(backUrl, Lang_translate('_BACK', 'standard')) }}

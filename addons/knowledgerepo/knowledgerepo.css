@@ -1,0 +1,379 @@
+/* Knowledge Repository module styles (admin + LMS) - scoped with kr- prefix */
+
+.kr-wrap,
+.kr-edit-wrap,
+.kr-view {
+    max-width: 1200px;
+}
+
+.kr-stats-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.kr-stat-card {
+    flex: 1 1 140px;
+    min-width: 130px;
+    padding: 14px;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    text-align: center;
+    background: #fafafa;
+}
+
+.kr-stat-card__num {
+    display: block;
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.kr-stat-card__label {
+    font-size: 12px;
+    color: #666;
+}
+
+.kr-tools {
+    margin: 10px 0 20px;
+    display: flex;
+    gap: 10px;
+}
+
+.kr-mini-list {
+    margin: 4px 0 18px 18px;
+    padding: 0;
+}
+
+.kr-mini-list li {
+    margin-bottom: 3px;
+}
+
+.kr-muted {
+    color: #888;
+}
+
+.kr-filters input[type="text"] {
+    max-width: 240px;
+}
+
+.kr-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.kr-table th,
+.kr-table td {
+    vertical-align: middle !important;
+}
+
+.kr-actions a,
+.kr-actions button {
+    white-space: nowrap;
+}
+
+.kr-status {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+}
+
+.kr-status--draft {
+    background: #eee7d8;
+    color: #8a6d3b;
+}
+
+.kr-status--published {
+    background: #dff0d8;
+    color: #3c763d;
+}
+
+.kr-status--archived {
+    background: #e2e3e5;
+    color: #555;
+}
+
+.kr-expired-flag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 8px;
+    border-radius: 8px;
+    background: #f2dede;
+    color: #a94442;
+    font-size: 11px;
+}
+
+.kr-star {
+    color: #e8a33d;
+    margin-left: 6px;
+}
+
+.kr-tag-chip {
+    display: inline-block;
+    margin: 1px 4px 1px 6px;
+    padding: 1px 9px;
+    border-radius: 10px;
+    background: #eef4fa;
+    border: 1px solid #cfe0f0;
+    color: #35638f;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.kr-empty {
+    text-align: center;
+    color: #999;
+    padding: 22px 8px !important;
+}
+
+.kr-pagination {
+    margin: 14px 0;
+}
+
+.kr-add-new {
+    margin-top: 8px;
+    display: inline-block;
+}
+
+/* ---------------------------------------------------------------- edit page */
+
+.kr-block {
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    background: #fff;
+}
+
+.kr-block__head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.kr-block__head .form_line_l {
+    flex: 1 1 260px;
+    margin-bottom: 0;
+}
+
+.kr-block__actions {
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+.kr-btn-icon {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    padding: 3px 6px;
+    color: #555;
+}
+
+.kr-btn-icon:hover {
+    color: #000;
+}
+
+.kr-badge--html { background: #dceaf7; }
+.kr-badge--file { background: #e7f3dd; }
+.kr-badge--faq  { background: #fdf3dc; }
+.kr-badge--link { background: #ece5f6; }
+.kr-badge--video{ background: #fbe3e3; }
+
+.kr-block__badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 10px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    color: #333;
+}
+
+.kr-block__foot {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.kr-save-block {
+    padding: 4px 16px;
+    cursor: pointer;
+}
+
+.kr-help-text {
+    font-size: 12px;
+    color: #888;
+}
+
+.kr-add-blocks {
+    margin: 14px 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.kr-add-blocks span {
+    font-weight: 600;
+}
+
+.kr-add-block {
+    cursor: pointer;
+}
+
+/* ------------------------------------------------------------- attachments */
+
+.kr-attachments {
+    margin: 8px 0;
+}
+
+.kr-attachment {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+}
+
+.kr-attachment__meta {
+    color: #999;
+    font-size: 11px;
+}
+
+/* ------------------------------------------------------------- categories */
+
+.kr-cat-indent {
+    display: inline-block;
+}
+
+.kr-cat-desc {
+    font-size: 12px;
+}
+
+/* --------------------------------------------------------------- view page */
+
+.kr-view__meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.kr-view__summary {
+    font-size: 15px;
+    color: #444;
+}
+
+.kr-content-block {
+    margin-bottom: 24px;
+}
+
+.kr-html img {
+    max-width: 100%;
+    height: auto;
+}
+
+.kr-file-list {
+    margin-left: 18px;
+}
+
+.kr-related-list {
+    margin-left: 18px;
+}
+
+.kr-video-embed {
+    position: relative;
+    width: 100%;
+    max-width: 720px;
+    padding-top: 56.25%;
+}
+
+.kr-video-embed iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+/* ------------------------------------------------------------------- LMS */
+
+.kr-lms-hero {
+    margin-bottom: 22px;
+}
+
+.kr-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.kr-card {
+    border: 1px solid #e2e2e2;
+    border-radius: 8px;
+    padding: 14px 16px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+}
+
+.kr-card__type {
+    align-self: flex-start;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    background: #eef4fa;
+    border-radius: 10px;
+    padding: 2px 10px;
+    color: #35638f;
+    margin-bottom: 8px;
+}
+
+.kr-card__title {
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.kr-card__title a {
+    text-decoration: none;
+}
+
+.kr-card__summary {
+    font-size: 13px;
+    color: #666;
+    flex-grow: 1;
+    margin-bottom: 10px;
+}
+
+.kr-card__meta {
+    font-size: 12px;
+    color: #999;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.kr-search-form {
+    margin: 14px 0 22px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.kr-search-form input[type="text"] {
+    min-width: 220px;
+}
+
+mark.kr-highlight {
+    background: #ffe9a8;
+    padding: 0 1px;
+}

@@ -1,0 +1,56 @@
+{# Single content block card - used inline on first render and re-served via AJAX #}
+<div class="kr-block" id="kr_block_{{ block.id }}" data-id="{{ block.id }}" data-type="{{ block.content_type }}">
+    <div class="kr-block__head">
+        <span class="kr-block__badge kr-badge--{{ block.content_type }}">
+            {% if block.content_type == 'html' %}{{ Lang_translate('_KNR_BLOCK_HTML', 'knowledgerepo') }}
+            {% elseif block.content_type == 'file' %}{{ Lang_translate('_KNR_BLOCK_FILE', 'knowledgerepo') }}
+            {% elseif block.content_type == 'faq' %}{{ Lang_translate('_KNR_BLOCK_FAQ', 'knowledgerepo') }}
+            {% elseif block.content_type == 'link' %}{{ Lang_translate('_KNR_BLOCK_LINK', 'knowledgerepo') }}
+            {% else %}{{ Lang_translate('_KNR_BLOCK_VIDEO', 'knowledgerepo') }}{% endif %}
+        </span>
+        {{ Form_getTextfield('', 'kr_title_' ~ block.id, 'kr_title_' ~ block.id, 255, block.title, Lang_translate('_TITLE', 'standard')) }}
+        <div class="kr-block__actions">
+            <button type="button" class="kr-btn-icon kr-move-up" title="{{ Lang_translate('_MOVE_UP', 'standard') }}">&#9650;</button>
+            <button type="button" class="kr-btn-icon kr-move-down" title="{{ Lang_translate('_MOVE_DOWN', 'standard') }}">&#9660;</button>
+            <button type="button" class="kr-btn-icon kr-del-block" title="{{ Lang_translate('_DEL', 'standard') }}">&#10005;</button>
+        </div>
+    </div>
+
+    <div class="kr-block__body">
+        {% if block.content_type == 'html' %}
+            {{ Form_getTextarea('', 'kr_content_' ~ block.id, 'kr_content_' ~ block.id, block.content) }}
+
+        {% elseif block.content_type == 'faq' %}
+            {{ Form_getTextfield(Lang_translate('_KNR_QUESTION', 'knowledgerepo'), 'kr_question_' ~ block.id, 'kr_question_' ~ block.id, 255, block.question) }}
+            {{ Form_getTextarea(Lang_translate('_KNR_ANSWER', 'knowledgerepo'), 'kr_answer_' ~ block.id, 'kr_answer_' ~ block.id, block.answer) }}
+
+        {% elseif block.content_type == 'link' %}
+            {{ Form_getTextfield(Lang_translate('_KNR_URL', 'knowledgerepo'), 'kr_content_' ~ block.id, 'kr_content_' ~ block.id, 500, block.content) }}
+            {% if block.content %}
+                <p><a href="{{ block.content }}" target="_blank" rel="noopener">{{ Lang_translate('_KNR_OPEN_LINK', 'knowledgerepo') }}</a></p>
+            {% endif %}
+
+        {% elseif block.content_type == 'video' %}
+            {{ Form_getTextfield(Lang_translate('_KNR_VIDEO_URL', 'knowledgerepo'), 'kr_content_' ~ block.id, 'kr_content_' ~ block.id, 500, block.content) }}
+            <p class="kr-help-text">{{ Lang_translate('_KNR_VIDEO_HELP', 'knowledgerepo') }}</p>
+
+        {% elseif block.content_type == 'file' %}
+            <div class="kr-attachments" data-content-id="{{ block.id }}">
+                {% for attachment in attachments %}
+                    <div class="kr-attachment" data-id="{{ attachment.id }}">
+                        <a href="{{ downloadUrl }}{{ attachment.id }}">{{ attachment.original_filename }}</a>
+                        <span class="kr-attachment__meta">({{ attachment.file_size }} B)</span>
+                        <button type="button" class="kr-btn-icon kr-del-attachment" data-id="{{ attachment.id }}" title="{{ Lang_translate('_DEL', 'standard') }}">&#10005;</button>
+                    </div>
+                {% endfor %}
+            </div>
+            <input type="file" class="kr-file-input" id="kr_file_{{ block.id }}" data-content-id="{{ block.id }}" />
+            <p class="kr-help-text">{{ Lang_translate('_KNR_ALLOWED_EXT', 'knowledgerepo') }}</p>
+        {% endif %}
+    </div>
+
+    <div class="kr-block__foot">
+        <button type="button" class="kr-save-block">{{ Lang_translate('_SAVE', 'standard') }}</button>
+        <span class="kr-block__msg"></span>
+    </div>
+</div>

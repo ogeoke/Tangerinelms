@@ -1,0 +1,1679 @@
+<?php
+
+/*
+ * FORMA - The E-Learning Suite
+ *
+ * Copyright (c) 2013-2023 (Forma)
+ * https://www.formalms.org
+ * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+ */
+
+namespace FormaLms\lib\Knowledge;
+
+defined('IN_FORMA') or exit('Direct access is forbidden.');
+
+/**
+ * Business and data-access layer for the Knowledge Repository module.
+ *
+ * Shared by the admin backend (adm/knowledgerepo), the student frontend
+ * (lms/knowledgerepo) and the REST API (/api/knowledge). All queries are
+ * written through the application DB helpers so they work on both MySQL
+ * and MSSQL installations.
+ */
+class KnowledgeService
+{
+    const TYPE_PRODUCT = 'product';
+    const TYPE_POLICY = 'policy';
+    const TYPE_SOP = 'sop';
+    const TYPE_FAQ = 'faq';
+    const TYPE_GENERAL = 'general';
+
+    const STATUS_DRAFT = 'draft';
+    const STATUS_PUBLISHED = 'published';
+    const STATUS_ARCHIVED = 'archived';
+
+    const CONTENT_HTML = 'html';
+    const CONTENT_FILE = 'file';
+    const CONTENT_FAQ = 'faq';
+    const CONTENT_LINK = 'link';
+    const CONTENT_VIDEO = 'video';
+
+    /** @var KnowledgeService */
+    private static $instance = null;
+
+    public static function getInstance(): KnowledgeService
+    {
+        if (self::$instance === null) {
+            self::$instance = new self();
+        }
+
+        return self::$instance;
+    }
+
+    /**
+     * @return string[]
+     */
+    public function getTypes(): array
+    {
+        return [
+            self::TYPE_PRODUCT,
+            self::TYPE_POLICY,
+            self::TYPE_SOP,
+            self::TYPE_FAQ,
+            self::TYPE_GENERAL,
+        ];
+    }
+
+    /**
+     * @return string[]
+     */
+    public function getStatuses(): array
+    {
+        return [
+            self::STATUS_DRAFT,
+            self::STATUS_PUBLISHED,
+            self::STATUS_ARCHIVED,
+        ];
+    }
+
+    /**
+     * @return string[]
+     */
+    public function getContentTypes(): array
+    {
+        return [
+            self::CONTENT_HTML,
+            self::CONTENT_FILE,
+            self::CONTENT_FAQ,
+            self::CONTENT_LINK,
+            self::CONTENT_VIDEO,
+        ];
+    }
+
+    // -------------------------------------------------------------------------
+    // Items
+    // -------------------------------------------------------------------------
+
+    /**
+     * Paginated, filterable item listing.
+     *
+     * $filters: search, type, status, category_id, tag_id, featured
+     * $sort: title | type | status | category | published_at | created_at | updated_at
+     *
+     * @return array{rows: array, total: int}
+     */
+    public function listItems(array $filters = [], int $start = 0, int $limit = 20, string $sort = 'updated_at', string $dir = 'desc'): array
+    {
+        $where = ['1=1'];
+        $search = isset($filters['search']) ? trim((string)$filters['search']) : '';
+
+        if (!empty($filters['type'])) {
+            $where[] = 'ki.type = ' . $this->q($filters['type']);
+        }
+        if (!empty($filters['status'])) {
+            $where[] = 'ki.status = ' . $this->q($filters['status']);
+        }
+        if (!empty($filters['public_only'])) {
+            $where[] = $this->publicCondition();
+        }
+        if (!empty($filters['category_id'])) {
+            $where[] = 'ki.category_id = ' . $this->i($filters['category_id']);
+        }
+        if (isset($filters['featured']) && $filters['featured'] !== '' && $filters['featured'] !== null) {
+            $where[] = 'ki.is_featured = ' . ((int)$filters['featured'] ? '1' : '0');
+        }
+        if (!empty($filters['tag_id'])) {
+            $where[] = 'EXISTS (SELECT 1 FROM knowledge_item_tag kit WHERE kit.knowledge_item_id = ki.id AND kit.tag_id = ' . $this->i($filters['tag_id']) . ')';
+        }
+        if ($search !== '') {
+            $like = $this->like($search);
+            $where[] = '(ki.title LIKE ' . $like . ' OR ki.summary LIKE ' . $like . ' OR ki.slug LIKE ' . $like . ')';
+        }
+
+        $orderMap = [
+            'title' => 'ki.title',
+            'type' => 'ki.type',
+            'status' => 'ki.status',
+            'category' => 'category_name',
+            'published_at' => 'ki.published_at',
+            'created_at' => 'ki.created_at',
+            'updated_at' => 'ki.updated_at',
+        ];
+        $sortColumn = isset($orderMap[$sort]) ? $orderMap[$sort] : 'ki.updated_at';
+        $sortDir = strtolower($dir) === 'asc' ? 'ASC' : 'DESC';
+
+        $baseFrom = ' FROM knowledge_items ki '
+            . ' LEFT JOIN knowledge_categories c ON c.id = ki.category_id '
+            . ' WHERE ' . implode(' AND ', $where);
+
+        $countRes = sql_query('SELECT COUNT(DISTINCT ki.id)' . $baseFrom);
+        $total = 0;
+        if ($countRes && $row = sql_fetch_assoc($countRes)) {
+            $total = (int)$row['total'];
+        }
+        unset($row);
+
+        $query = 'SELECT DISTINCT ki.*, c.name AS category_name' . $baseFrom
+            . ' ORDER BY ' . $sortColumn . ' ' . $sortDir . ', ki.id DESC '
+            . sql_get_limit($limit, max(0, $start), true);
+
+        $rows = [];
+        $res = sql_query($query);
+        if ($res) {
+            while ($row = sql_fetch_assoc($res)) {
+                $rows[] = $this->normalizeItemRow($row);
+            }
+        }
+
+        return ['rows' => $rows, 'total' => $total];
+    }
+
+    public function getItem(int $id): ?array
+    {
+        $res = sql_query('SELECT ki.*, c.name AS category_name FROM knowledge_items ki '
+            . 'LEFT JOIN knowledge_categories c ON c.id = ki.category_id '
+            . 'WHERE ki.id = ' . $this->i($id));
+        if (!$res || !($row = sql_fetch_assoc($res))) {
+            return null;
+        }
+
+        return $this->normalizeItemRow($row);
+    }
+
+    public function getItemIdBySlug(string $slug): int
+    {
+        $res = sql_query('SELECT id FROM knowledge_items WHERE slug = ' . $this->q($slug));
+        if ($res && $row = sql_fetch_assoc($res)) {
+            return (int)$row['id'];
+        }
+
+        return 0;
+    }
+
+    /**
+     * Full detail for admin/editing purposes.
+     */
+    public function getItemDetail(int $id): ?array
+    {
+        $item = $this->getItem($id);
+        if ($item === null) {
+            return null;
+        }
+
+        $item['tags'] = $this->getTagsForItem($id);
+        $item['tag_ids'] = array_map(static function ($t) { return (int)$t['id']; }, $item['tags']);
+        $item['contents'] = $this->getContents($id);
+        $item['related'] = $this->getRelated($id, false);
+        $item['related_ids'] = array_map(static function ($r) { return (int)$r['id']; }, $item['related']);
+        $item['attachments'] = $this->getAttachmentsForItem($id);
+
+        return $item;
+    }
+
+    /**
+     * Detail of a single visible item; resolves by id or slug.
+     * $adminView lifts draft/archived/expired restrictions.
+     */
+    public function getVisibleItem($idOrSlug, bool $adminView = false): ?array
+    {
+        if (is_numeric($idOrSlug)) {
+            $condition = 'ki.id = ' . $this->i($idOrSlug);
+        } else {
+            $condition = 'ki.slug = ' . $this->q((string)$idOrSlug);
+        }
+
+        $query = 'SELECT ki.*, c.name AS category_name FROM knowledge_items ki '
+            . 'LEFT JOIN knowledge_categories c ON c.id = ki.category_id '
+            . 'WHERE ' . $condition . $this->visibilitySql(!$adminView);
+
+        $res = sql_query($query);
+        if (!$res || !($row = sql_fetch_assoc($res))) {
+            return null;
+        }
+
+        $item = $this->normalizeItemRow($row);
+        $item['tags'] = $this->getTagsForItem((int)$item['id']);
+        $item['contents'] = $this->getContents((int)$item['id']);
+        $item['attachments'] = $this->getAttachmentsForItem((int)$item['id']);
+        $item['related'] = $this->getRelated((int)$item['id'], !$adminView);
+
+        return $item;
+    }
+
+    /**
+     * Public-visibility conditions WITHOUT a leading AND:
+     * only published items that have not expired.
+     */
+    public function publicCondition(): string
+    {
+        $sql = "ki.status = '" . self::STATUS_PUBLISHED . "'";
+        if (\FormaLms\lib\Get::sett('knrepo_enforce_expiry', 'on') !== 'off') {
+            $sql .= ' AND (ki.expiry_date IS NULL OR ki.expiry_date >= ' . $this->todaySql() . ')';
+        }
+
+        return $sql;
+    }
+
+    /**
+     * SQL fragment enforcing student visibility when $public is true:
+     * only published items that have not expired.
+     */
+    public function visibilitySql(bool $public): string
+    {
+        if (!$public) {
+            return '';
+        }
+
+        return ' AND ' . $this->publicCondition();
+    }
+
+    /**
+     * Create or update a knowledge item.
+     *
+     * Expected keys: id (optional), title, slug, type, summary, status,
+     * category_id, featured, review_date, expiry_date, user_id.
+     *
+     * @return array{ok: bool, errors: string[], id: int}
+     */
+    public function saveItem(array $data): array
+    {
+        $errors = [];
+
+        $id = isset($data['id']) ? (int)$data['id'] : 0;
+        $title = trim((string)($data['title'] ?? ''));
+        $type = (string)($data['type'] ?? self::TYPE_GENERAL);
+        $status = (string)($data['status'] ?? self::STATUS_DRAFT);
+        $summary = (string)($data['summary'] ?? '');
+        $categoryId = (int)($data['category_id'] ?? 0);
+        $featured = !empty($data['featured']) ? 1 : 0;
+        $userId = (int)($data['user_id'] ?? 0);
+        $slugInput = trim((string)($data['slug'] ?? ''));
+
+        if ($title === '') {
+            $errors[] = '_KNR_ERR_TITLE_REQUIRED';
+        }
+        if (!in_array($type, $this->getTypes(), true)) {
+            $errors[] = '_KNR_ERR_INVALID_TYPE';
+        }
+        if (!in_array($status, $this->getStatuses(), true)) {
+            $errors[] = '_KNR_ERR_INVALID_STATUS';
+        }
+        if ($categoryId > 0 && $this->getCategory($categoryId) === null) {
+            $errors[] = '_KNR_ERR_INVALID_CATEGORY';
+        }
+        if (in_array('_KNR_ERR_INVALID_TYPE', $errors, true)) {
+            $type = self::TYPE_GENERAL;
+        }
+        if (in_array('_KNR_ERR_INVALID_STATUS', $errors, true)) {
+            $status = self::STATUS_DRAFT;
+        }
+        if ($categoryId <= 0) {
+            $categoryId = null;
+        }
+
+        if (!empty($errors)) {
+            return ['ok' => false, 'errors' => $errors, 'id' => $id];
+        }
+
+        $existing = $id > 0 ? $this->getItem($id) : null;
+        if ($id > 0 && $existing === null) {
+            return ['ok' => false, 'errors' => ['_KNR_ERR_NOT_FOUND'], 'id' => 0];
+        }
+
+        $baseSlug = $slugInput !== '' ? $this->slugify($slugInput) : $this->slugify($title);
+        if ($baseSlug === '') {
+            $baseSlug = 'item-' . date('YmdHis');
+        }
+        $slug = $this->uniqueSlug('knowledge_items', $baseSlug, $id);
+
+        $reviewDate = $this->dateOrNull($data['review_date'] ?? null);
+        $expiryDate = $this->dateOrNull($data['expiry_date'] ?? null);
+
+        $publishedAt = null;
+        if ($status === self::STATUS_PUBLISHED) {
+            $currentPublished = is_array($existing) ? $existing['published_at'] : null;
+            $publishedAt = !empty($currentPublished)
+                ? $currentPublished
+                : date('Y-m-d H:i:s');
+        } elseif (is_array($existing)) {
+            $publishedAt = $existing['published_at'];
+        }
+
+        $now = date('Y-m-d H:i:s');
+
+        if ($existing === null) {
+            $query = 'INSERT INTO knowledge_items '
+                . '(title, slug, type, summary, status, category_id, is_featured, created_by, updated_by, published_at, review_date, expiry_date, created_at, updated_at) VALUES ('
+                . $this->q($title) . ', '
+                . $this->q($slug) . ', '
+                . $this->q($type) . ', '
+                . $this->qn($summary) . ', '
+                . $this->q($status) . ', '
+                . ($categoryId === null ? 'NULL' : $this->i($categoryId)) . ', '
+                . $featured . ', '
+                . ($userId > 0 ? $this->i($userId) : 'NULL') . ', '
+                . ($userId > 0 ? $this->i($userId) : 'NULL') . ', '
+                . ($publishedAt !== null ? $this->q($publishedAt) : 'NULL') . ', '
+                . ($reviewDate !== null ? $this->q($reviewDate) : 'NULL') . ', '
+                . ($expiryDate !== null ? $this->q($expiryDate) : 'NULL') . ', '
+                . sql_get_current_date() . ', '
+                . sql_get_current_date() . ')';
+
+            if (!sql_query($query)) {
+                return ['ok' => false, 'errors' => ['_OPERATION_FAILURE'], 'id' => 0];
+            }
+            $id = (int)sql_insert_id();
+        } else {
+            $query = 'UPDATE knowledge_items SET '
+                . 'title = ' . $this->q($title) . ', '
+                . 'slug = ' . $this->q($slug) . ', '
+                . 'type = ' . $this->q($type) . ', '
+                . 'summary = ' . $this->qn($summary) . ', '
+                . 'status = ' . $this->q($status) . ', '
+                . 'category_id = ' . ($categoryId === null ? 'NULL' : $this->i($categoryId)) . ', '
+                . 'is_featured = ' . $featured . ', '
+                . 'updated_by = ' . ($userId > 0 ? $this->i($userId) : 'NULL') . ', '
+                . 'published_at = ' . ($publishedAt !== null ? $this->q($publishedAt) : 'NULL') . ', '
+                . 'review_date = ' . ($reviewDate !== null ? $this->q($reviewDate) : 'NULL') . ', '
+                . 'expiry_date = ' . ($expiryDate !== null ? $this->q($expiryDate) : 'NULL') . ', '
+                . 'updated_at = ' . sql_get_current_date() . ' '
+                . 'WHERE id = ' . $this->i($id);
+
+            if (!sql_query($query)) {
+                return ['ok' => false, 'errors' => ['_OPERATION_FAILURE'], 'id' => $id];
+            }
+        }
+
+        return ['ok' => true, 'errors' => [], 'id' => $id];
+    }
+
+    /**
+     * Change status only (publish / unpublish to draft / archive).
+     */
+    public function setStatus(int $id, string $status): array
+    {
+        if (!in_array($status, $this->getStatuses(), true)) {
+            return ['ok' => false];
+        }
+
+        $item = $this->getItem($id);
+        if ($item === null) {
+            return ['ok' => false];
+        }
+
+        $publishedAt = $item['published_at'];
+        if ($status === self::STATUS_PUBLISHED && empty($publishedAt)) {
+            $publishedAt = date('Y-m-d H:i:s');
+        }
+
+        $query = 'UPDATE knowledge_items SET '
+            . "status = '" . $status . "', "
+            . 'published_at = ' . (!empty($publishedAt) ? $this->q($publishedAt) : 'NULL') . ', '
+            . 'updated_at = ' . sql_get_current_date() . ' '
+            . 'WHERE id = ' . $this->i($id);
+
+        return ['ok' => (bool)sql_query($query)];
+    }
+
+    /**
+     * Delete an item together with its contents, tags, relations,
+     * attachments rows and analytics. Physical files are handled by the
+     * caller through KnowledgeAttachmentManager before invoking this.
+     */
+    public function deleteItem(int $id): bool
+    {
+        $item = $this->getItem($id);
+        if ($item === null) {
+            return false;
+        }
+
+        sql_query('DELETE FROM knowledge_contents WHERE knowledge_item_id = ' . $this->i($id));
+        sql_query('DELETE FROM knowledge_item_tag WHERE knowledge_item_id = ' . $this->i($id));
+        sql_query('DELETE FROM knowledge_item_relations WHERE knowledge_item_id = ' . $this->i($id) . ' OR related_item_id = ' . $this->i($id));
+        sql_query('DELETE FROM knowledge_attachments WHERE knowledge_item_id = ' . $this->i($id));
+        sql_query('DELETE FROM knowledge_views WHERE knowledge_item_id = ' . $this->i($id));
+
+        return (bool)sql_query('DELETE FROM knowledge_items WHERE id = ' . $this->i($id));
+    }
+
+    /**
+     * Dashboard statistics (all live counts from the database).
+     */
+    public function getStats(): array
+    {
+        $stats = [
+            'total' => 0,
+            'by_status' => [self::STATUS_DRAFT => 0, self::STATUS_PUBLISHED => 0, self::STATUS_ARCHIVED => 0],
+            'by_type' => [],
+            'views_total' => 0,
+        ];
+
+        $res = sql_query('SELECT status, COUNT(*) AS total FROM knowledge_items GROUP BY status');
+        if ($res) {
+            while ($row = sql_fetch_assoc($res)) {
+                $status = (string)$row['status'];
+                $count = (int)$row['total'];
+                if (isset($stats['by_status'][$status])) {
+                    $stats['by_status'][$status] = $count;
+                }
+                $stats['total'] += $count;
+            }
+        }
+
+        foreach ($this->getTypes() as $type) {
+            $stats['by_type'][$type] = 0;
+        }
+        $res = sql_query('SELECT type, COUNT(*) AS total FROM knowledge_items GROUP BY type');
+        if ($res) {
+            while ($row = sql_fetch_assoc($res)) {
+                $type = (string)$row['type'];
+                if (!isset($stats['by_type'][$type])) {
+                    $stats['by_type'][$type] = 0;
+                }
+                $stats['by_type'][$type] += (int)$row['total'];
+            }
+        }
+
+        $res = sql_query("SELECT COUNT(*) AS total FROM knowledge_views WHERE action = 'view'");
+        if ($res && $row = sql_fetch_assoc($res)) {
+            $stats['views_total'] = (int)$row['total'];
+        }
+
+        return $stats;
+    }
+
+    // -------------------------------------------------------------------------
+    // Content blocks
+    // -------------------------------------------------------------------------
+
+    /**
+     * @return array[]
+     */
+    public function getContents(int $itemId): array
+    {
+        $rows = [];
+        $res = sql_query('SELECT * FROM knowledge_contents WHERE knowledge_item_id = ' . $this->i($itemId) . ' ORDER BY sort_order ASC, id ASC');
+        if ($res) {
+            while ($row = sql_fetch_assoc($res)) {
+                $rows[] = $this->normalizeContentRow($row);
+            }
+        }
+
+        return $rows;
+    }
+
+    public function getContent(int $contentId): ?array
+    {
+        $res = sql_query('SELECT * FROM knowledge_contents WHERE id = ' . $this->i($contentId));
+        if (!$res || !($row = sql_fetch_assoc($res))) {
+            return null;
+        }
+
+        return $this->normalizeContentRow($row);
+    }
+
+    /**
+     * Create/update a content block. HTML bodies are sanitized with
+     * htmLawed safe mode (no scripts/event handlers/javascript URLs).
+     *
+     * @return array{ok: bool, errors: string[], id: int}
+     */
+    public function saveContent(array $data): array
+    {
+        $errors = [];
+
+        $id = isset($data['id']) ? (int)$data['id'] : 0;
+        $itemId = (int)($data['knowledge_item_id'] ?? 0);
+        $contentType = (string)($data['content_type'] ?? self::CONTENT_HTML);
+        $title = trim((string)($data['title'] ?? ''));
+
+        if ($itemId <= 0 || $this->getItem($itemId) === null) {
+            $errors[] = '_KNR_ERR_NOT_FOUND';
+        }
+        if (!in_array($contentType, $this->getContentTypes(), true)) {
+            $contentType = self::CONTENT_HTML;
+        }
+
+        $content = (string)($data['content'] ?? '');
+        $question = trim((string)($data['question'] ?? ''));
+        $answer = (string)($data['answer'] ?? '');
+
+        if ($contentType === self::CONTENT_FAQ && $question === '') {
+            $errors[] = '_KNR_ERR_TITLE_REQUIRED';
+        }
+        if (in_array($contentType, [self::CONTENT_LINK, self::CONTENT_VIDEO], true)) {
+            $content = $this->sanitizeUrl(trim($content));
+            if ($content === '') {
+                $errors[] = '_KNR_ERR_TITLE_REQUIRED';
+            }
+        }
+        if ($contentType === self::CONTENT_HTML) {
+            $content = $this->sanitizeHtml($content);
+        }
+        if ($contentType === self::CONTENT_FAQ) {
+            $answer = $this->sanitizeHtml($answer);
+        }
+
+        if (!empty($errors)) {
+            return ['ok' => false, 'errors' => $errors, 'id' => $id];
+        }
+
+        $now = sql_get_current_date();
+
+        if ($id > 0) {
+            $current = $this->getContent($id);
+            if ($current === null) {
+                return ['ok' => false, 'errors' => ['_KNR_ERR_NOT_FOUND'], 'id' => $id];
+            }
+
+            $query = 'UPDATE knowledge_contents SET '
+                . 'content_type = ' . $this->q($contentType) . ', '
+                . 'title = ' . $this->qn($title) . ', '
+                . 'content = ' . $this->qn($content) . ', '
+                . 'question = ' . $this->qn($question) . ', '
+                . 'answer = ' . $this->qn($answer) . ', '
+                . 'updated_at = ' . $now . ' '
+                . 'WHERE id = ' . $this->i($id);
+
+            $ok = (bool)sql_query($query);
+
+            return ['ok' => $ok, 'errors' => [], 'id' => $id];
+        }
+
+        $sortOrder = $this->nextSortOrder($itemId);
+
+        $query = 'INSERT INTO knowledge_contents '
+            . '(knowledge_item_id, content_type, title, content, question, answer, sort_order, created_at, updated_at) VALUES ('
+            . $this->i($itemId) . ', '
+            . $this->q($contentType) . ', '
+            . $this->qn($title) . ', '
+            . $this->qn($content) . ', '
+            . $this->qn($question) . ', '
+            . $this->qn($answer) . ', '
+            . $this->i($sortOrder) . ', '
+            . $now . ', ' . $now . ')';
+
+        if (!sql_query($query)) {
+            return ['ok' => false, 'errors' => ['_OPERATION_FAILURE'], 'id' => 0];
+        }
+
+        return ['ok' => true, 'errors' => [], 'id' => (int)sql_insert_id()];
+    }
+
+    public function deleteContent(int $contentId): bool
+    {
+        $content = $this->getContent($contentId);
+        if ($content === null) {
+            return false;
+        }
+
+        return (bool)sql_query('DELETE FROM knowledge_contents WHERE id = ' . $this->i($contentId));
+    }
+
+    /**
+     * Swap a block with its neighbour in sort order.
+     */
+    public function moveContent(int $contentId, string $direction): bool
+    {
+        $content = $this->getContent($contentId);
+        if ($content === null) {
+            return false;
+        }
+
+        $res = sql_query('SELECT id, sort_order FROM knowledge_contents '
+            . 'WHERE knowledge_item_id = ' . $this->i((int)$content['knowledge_item_id']) . ' '
+            . 'ORDER BY sort_order ASC, id ASC');
+
+        $blocks = [];
+        if ($res) {
+            while ($row = sql_fetch_assoc($res)) {
+                $blocks[] = [(int)$row['id'], (int)$row['sort_order']];
+            }
+        }
+
+        $index = null;
+        foreach ($blocks as $k => $block) {
+            if ($block[0] === $contentId) {
+                $index = $k;
+                break;
+            }
+        }
+        if ($index === null) {
+            return false;
+        }
+
+        $targetIndex = $direction === 'up' ? $index - 1 : $index + 1;
+        if ($targetIndex < 0 || $targetIndex >= count($blocks)) {
+            return true; // already at edge: nothing to do, still a success for UX
+        }
+
+        [$aId, ] = $blocks[$index];
+        [, $bSort] = $blocks[$targetIndex];
+
+        sql_query('UPDATE knowledge_contents SET sort_order = ' . $this->i($bSort) . ' WHERE id = ' . $this->i($aId));
+        sql_query('UPDATE knowledge_contents SET sort_order = ' . $this->i($blocks[$index][1]) . ' WHERE id = ' . $this->i($blocks[$targetIndex][0]));
+
+        return true;
+    }
+
+    private function nextSortOrder(int $itemId): int
+    {
+        $res = sql_query('SELECT MAX(sort_order) AS max_sort FROM knowledge_contents WHERE knowledge_item_id = ' . $this->i($itemId));
+        if ($res && $row = sql_fetch_assoc($res)) {
+            return (int)$row['max_sort'] + 1;
+        }
+
+        return 1;
+    }
+
+    private function normalizeContentRow(array $row): array
+    {
+        return [
+            'id' => (int)$row['id'],
+            'knowledge_item_id' => (int)$row['knowledge_item_id'],
+            'content_type' => (string)$row['content_type'],
+            'title' => (string)($row['title'] ?? ''),
+            'content' => (string)($row['content'] ?? ''),
+            'question' => (string)($row['question'] ?? ''),
+            'answer' => (string)($row['answer'] ?? ''),
+            'sort_order' => (int)$row['sort_order'],
+        ];
+    }
+
+    private function normalizeItemRow(array $row): array
+    {
+        return [
+            'id' => (int)$row['id'],
+            'title' => (string)$row['title'],
+            'slug' => (string)$row['slug'],
+            'type' => (string)$row['type'],
+            'summary' => (string)($row['summary'] ?? ''),
+            'status' => (string)$row['status'],
+            'category_id' => $row['category_id'] !== null ? (int)$row['category_id'] : null,
+            'category_name' => $row['category_name'] ?? '',
+            'is_featured' => (int)$row['is_featured'] ? 1 : 0,
+            'created_by' => $row['created_by'] !== null ? (int)$row['created_by'] : null,
+            'updated_by' => $row['updated_by'] !== null ? (int)$row['updated_by'] : null,
+            'published_at' => $row['published_at'] ?? null,
+            'review_date' => $row['review_date'] ?? null,
+            'expiry_date' => $row['expiry_date'] ?? null,
+            'created_at' => $row['created_at'] ?? null,
+            'updated_at' => $row['updated_at'] ?? null,
+        ];
+    }
+
+    // -------------------------------------------------------------------------
+    // Search
+    // -------------------------------------------------------------------------
+
+    /**
+     * Full search across title, summary, HTML content, FAQ questions and
+     * answers, tags and attachment filenames. Weighted relevance ordering.
+     *
+     * @return array{rows: array, total: int}
+     */
+    public function search(string $term, array $filters = [], int $start = 0, int $limit = 20, bool $publicOnly = true): array
+    {
+        $term = trim($term);
+        if ($term === '' && empty($filters['tag_id']) && empty($filters['type']) && empty($filters['category_id'])) {
+            return ['rows' => [], 'total' => 0];
+        }
+
+        $where = [$this->publicCondition()];
+        $order = 'ki.published_at DESC, ki.id DESC';
+
+        if (!empty($filters['type'])) {
+            $where[] = 'ki.type = ' . $this->q($filters['type']);
+        }
+        if (!empty($filters['category_id'])) {
+            $where[] = 'ki.category_id = ' . $this->i($filters['category_id']);
+        }
+        if (!empty($filters['tag_id'])) {
+            $where[] = 'EXISTS (SELECT 1 FROM knowledge_item_tag kitf WHERE kitf.knowledge_item_id = ki.id AND kitf.tag_id = ' . $this->i($filters['tag_id']) . ')';
+        }
+
+        if ($term !== '') {
+            $like = $this->like($term);
+
+            $where[] = '(ki.title LIKE ' . $like
+                . ' OR ki.summary LIKE ' . $like
+                . ' OR EXISTS (SELECT 1 FROM knowledge_contents kc WHERE kc.knowledge_item_id = ki.id AND (kc.content LIKE ' . $like . ' OR kc.question LIKE ' . $like . ' OR kc.answer LIKE ' . $like . ' OR kc.title LIKE ' . $like . '))'
+                . ' OR EXISTS (SELECT 1 FROM knowledge_item_tag kit JOIN knowledge_tags kt ON kt.id = kit.tag_id WHERE kit.knowledge_item_id = ki.id AND (kt.name LIKE ' . $like . ' OR kt.slug LIKE ' . $like . '))'
+                . ' OR EXISTS (SELECT 1 FROM knowledge_attachments ka WHERE ka.knowledge_item_id = ki.id AND ka.original_filename LIKE ' . $like . '))';
+
+            $relevance = '(CASE WHEN ki.title LIKE ' . $like . ' THEN 3 ELSE 0 END'
+                . ' + CASE WHEN ki.summary LIKE ' . $like . ' THEN 2 ELSE 0 END'
+                . ' + CASE WHEN EXISTS (SELECT 1 FROM knowledge_item_tag kitr JOIN knowledge_tags ktr ON ktr.id = kitr.tag_id WHERE kitr.knowledge_item_id = ki.id AND ktr.name LIKE ' . $like . ') THEN 2 ELSE 0 END'
+                . ' + CASE WHEN EXISTS (SELECT 1 FROM knowledge_attachments kar WHERE kar.knowledge_item_id = ki.id AND kar.original_filename LIKE ' . $like . ') THEN 2 ELSE 0 END'
+                . ' + CASE WHEN EXISTS (SELECT 1 FROM knowledge_contents kcr WHERE kcr.knowledge_item_id = ki.id AND (kcr.content LIKE ' . $like . ' OR kcr.question LIKE ' . $like . ' OR kcr.answer LIKE ' . $like . ')) THEN 1 ELSE 0 END)';
+
+            $order = $relevance . ' DESC, ' . $order;
+        }
+
+        $from = ' FROM knowledge_items ki '
+            . 'LEFT JOIN knowledge_categories c ON c.id = ki.category_id '
+            . 'WHERE ' . implode(' AND ', $where);
+
+        $countRes = sql_query('SELECT COUNT(DISTINCT ki.id)' . $from);
+        $total = 0;
+        if ($countRes && $row = sql_fetch_assoc($countRes)) {
+            $total = (int)$row['total'];
+        }
+        unset($row);
+
+        $query = 'SELECT DISTINCT ki.*, c.name AS category_name' . $from
+            . ' ORDER BY ' . $order . ' '
+            . sql_get_limit($limit, max(0, $start), true);
+
+        $rows = [];
+        $res = sql_query($query);
+        if ($res) {
+            while ($row = sql_fetch_assoc($res)) {
+                $rows[] = $this->normalizeItemRow($row);
+            }
+        }
+
+        return ['rows' => $rows, 'total' => $total];
+    }
+
+    // -------------------------------------------------------------------------
+    // Categories
+    // -------------------------------------------------------------------------
+
+    /**
+     * Hierarchically ordered flat tree: each row carries depth for UI padding.
+     *
+     * @return array[]
+     */
+    public function getCategoryTree(): array
+    {
+        $all = [];
+        $res = sql_query('SELECT * FROM knowledge_categories ORDER BY sort_order ASC, name ASC');
+        if ($res) {
+            while ($row = sql_fetch_assoc($res)) {
+                $all[(int)$row['id']] = [
+                    'id' => (int)$row['id'],
+                    'parent_id' => $row['parent_id'] !== null ? (int)$row['parent_id'] : null,
+                    'name' => (string)$row['name'],
+                    'slug' => (string)$row['slug'],
+                    'description' => (string)($row['description'] ?? ''),
+                    'status' => (string)$row['status'],
+                    'sort_order' => (int)$row['sort_order'],
+                    'children' => [],
+                ];
+            }
+        }
+
+        $roots = [];
+        foreach ($all as $id => $cat) {
+            if ($cat['parent_id'] !== null && isset($all[$cat['parent_id']])) {
+                $all[$cat['parent_id']]['children'][] = $id;
+            } else {
+                $roots[] = $id;
+            }
+        }
+
+        $tree = [];
+        $append = function (array $ids, int $depth) use (&$append, &$tree, &$all): void {
+            foreach ($ids as $id) {
+                $cat = $all[$id];
+                $children = $cat['children'];
+                unset($cat['children']);
+                $cat['depth'] = $depth;
+                $tree[] = $cat;
+                $append($children, $depth + 1);
+            }
+        };
+        $append($roots, 0);
+
+        return $tree;
+    }
+
+    public function getCategoryOptions(): array
+    {
+        $options = [];
+        foreach ($this->getCategoryTree() as $cat) {
+            $options[$cat['id']] = str_repeat('&nbsp;', $cat['depth'] * 4) . $cat['name'];
+        }
+
+        return $options;
+    }
+
+    public function getCategory(int $id): ?array
+    {
+        $res = sql_query('SELECT * FROM knowledge_categories WHERE id = ' . $this->i($id));
+        if (!$res || !($row = sql_fetch_assoc($res))) {
+            return null;
+        }
+
+        return [
+            'id' => (int)$row['id'],
+            'parent_id' => $row['parent_id'] !== null ? (int)$row['parent_id'] : null,
+            'name' => (string)$row['name'],
+            'slug' => (string)$row['slug'],
+            'description' => (string)($row['description'] ?? ''),
+            'status' => (string)$row['status'],
+            'sort_order' => (int)$row['sort_order'],
+        ];
+    }
+
+    /**
+     * @return array{ok: bool, errors: string[]}
+     */
+    public function saveCategory(array $data): array
+    {
+        $id = isset($data['id']) ? (int)$data['id'] : 0;
+        $name = trim((string)($data['name'] ?? ''));
+        $parentId = (int)($data['parent_id'] ?? 0);
+        $description = (string)($data['description'] ?? '');
+        $status = ($data['status'] ?? 'active') === 'inactive' ? 'inactive' : 'active';
+
+        if ($name === '') {
+            return ['ok' => false, 'errors' => ['_KNR_ERR_TITLE_REQUIRED']];
+        }
+
+        if ($parentId > 0) {
+            if ($parentId === $id) {
+                return ['ok' => false, 'errors' => ['_KNR_ERR_INVALID_CATEGORY']];
+            }
+            $parent = $this->getCategory($parentId);
+            if ($parent === null) {
+                return ['ok' => false, 'errors' => ['_KNR_ERR_INVALID_CATEGORY']];
+            }
+            // prevent cycles
+            $walker = $parent;
+            $guard = 0;
+            while ($walker !== null && $walker['parent_id'] !== null && $guard < 100) {
+                if ($walker['parent_id'] === $id) {
+                    return ['ok' => false, 'errors' => ['_KNR_ERR_INVALID_CATEGORY']];
+                }
+                $walker = $this->getCategory((int)$walker['parent_id']);
+                ++$guard;
+            }
+        } else {
+            $parentId = null;
+        }
+
+        $now = sql_get_current_date();
+
+        if ($id > 0 && $this->getCategory($id) !== null) {
+            $query = 'UPDATE knowledge_categories SET '
+                . 'name = ' . $this->q($name) . ', '
+                . 'parent_id = ' . ($parentId === null ? 'NULL' : $this->i($parentId)) . ', '
+                . 'description = ' . $this->qn($description) . ', '
+                . 'status = ' . $this->q($status) . ', '
+                . 'updated_at = ' . $now . ' '
+                . 'WHERE id = ' . $this->i($id);
+
+            return ['ok' => (bool)sql_query($query), 'errors' => []];
+        }
+
+        $slug = $this->uniqueSlug('knowledge_categories', $this->slugify($name), 0);
+
+        $query = 'INSERT INTO knowledge_categories '
+            . '(parent_id, name, slug, description, status, sort_order, created_at, updated_at) VALUES ('
+            . ($parentId === null ? 'NULL' : $this->i($parentId)) . ', '
+            . $this->q($name) . ', '
+            . $this->q($slug) . ', '
+            . $this->qn($description) . ', '
+            . $this->q($status) . ', '
+            . '0, ' . $now . ', ' . $now . ')';
+
+        $ok = (bool)sql_query($query);
+
+        return ['ok' => $ok, 'errors' => []];
+    }
+
+    public function deleteCategory(int $id): bool
+    {
+        $category = $this->getCategory($id);
+        if ($category === null) {
+            return false;
+        }
+
+        $parentId = $category['parent_id'];
+
+        // re-parent children
+        sql_query('UPDATE knowledge_categories SET parent_id = ' . ($parentId === null ? 'NULL' : $this->i($parentId))
+            . ' WHERE parent_id = ' . $this->i($id));
+        // detach items
+        sql_query('UPDATE knowledge_items SET category_id = NULL WHERE category_id = ' . $this->i($id));
+
+        return (bool)sql_query('DELETE FROM knowledge_categories WHERE id = ' . $this->i($id));
+    }
+
+    public function moveCategory(int $id, string $direction): bool
+    {
+        $category = $this->getCategory($id);
+        if ($category === null) {
+            return false;
+        }
+
+        $siblings = [];
+        $res = sql_query('SELECT id, sort_order FROM knowledge_categories WHERE '
+            . ($category['parent_id'] === null ? 'parent_id IS NULL' : 'parent_id = ' . $this->i((int)$category['parent_id']))
+            . ' ORDER BY sort_order ASC, name ASC');
+        if ($res) {
+            while ($row = sql_fetch_assoc($res)) {
+                $siblings[] = [(int)$row['id'], (int)$row['sort_order']];
+            }
+        }
+
+        $index = null;
+        foreach ($siblings as $k => $sibling) {
+            if ($sibling[0] === $id) {
+                $index = $k;
+                break;
+            }
+        }
+        if ($index === null) {
+            return false;
+        }
+
+        $target = $direction === 'up' ? $index - 1 : $index + 1;
+        if ($target < 0 || $target >= count($siblings)) {
+            return true;
+        }
+
+        sql_query('UPDATE knowledge_categories SET sort_order = ' . $this->i($siblings[$target][1]) . ' WHERE id = ' . $this->i($id));
+        sql_query('UPDATE knowledge_categories SET sort_order = ' . $this->i($siblings[$index][1]) . ' WHERE id = ' . $this->i($siblings[$target][0]));
+
+        return true;
+    }
+
+    /**
+     * Category cards for the LMS home page, with live item counts.
+     *
+     * @return array[]
+     */
+    public function getCategoriesWithCounts(bool $publicOnly = true): array
+    {
+        $categories = [];
+        foreach ($this->getCategoryTree() as $cat) {
+            if (!$publicOnly || $cat['status'] === 'active') {
+                $categories[$cat['id']] = $cat;
+                $categories[$cat['id']]['count'] = 0;
+            }
+        }
+
+        $query = 'SELECT category_id, COUNT(*) AS total FROM knowledge_items ki WHERE category_id IS NOT NULL'
+            . $this->visibilitySql($publicOnly) . ' GROUP BY category_id';
+        $res = sql_query($query);
+        if ($res) {
+            while ($row = sql_fetch_assoc($res)) {
+                $catId = (int)$row['category_id'];
+                if (isset($categories[$catId])) {
+                    $categories[$catId]['count'] = (int)$row['total'];
+                }
+            }
+        }
+
+        return array_values($categories);
+    }
+
+    // -------------------------------------------------------------------------
+    // Tags
+    // -------------------------------------------------------------------------
+
+    /**
+     * @return array[]
+     */
+    public function listTags(string $search = ''): array
+    {
+        $where = $search !== '' ? 'WHERE t.name LIKE ' . $this->like($search) : '';
+
+        $rows = [];
+        $res = sql_query('SELECT t.id, t.name, t.slug, (SELECT COUNT(*) FROM knowledge_item_tag kit WHERE kit.tag_id = t.id) AS usage_count '
+            . 'FROM knowledge_tags t ' . $where . ' ORDER BY t.name ASC');
+        if ($res) {
+            while ($row = sql_fetch_assoc($res)) {
+                $rows[] = [
+                    'id' => (int)$row['id'],
+                    'name' => (string)$row['name'],
+                    'slug' => (string)$row['slug'],
+                    'usage_count' => (int)$row['usage_count'],
+                ];
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Popular tags for the LMS/API, ordered by usage.
+     *
+     * @return array[]
+     */
+    public function getPopularTags(int $limit = 20): array
+    {
+        $rows = [];
+        $res = sql_query('SELECT t.id, t.name, t.slug, COUNT(kit.knowledge_item_id) AS usage_count '
+            . 'FROM knowledge_tags t '
+            . 'JOIN knowledge_item_tag kit ON kit.tag_id = t.id '
+            . 'JOIN knowledge_items ki ON ki.id = kit.knowledge_item_id'
+            . $this->visibilitySql(true) . ' '
+            . 'GROUP BY t.id, t.name, t.slug ORDER BY usage_count DESC, t.name ASC '
+            . sql_get_limit($limit, 0, false));
+        if ($res) {
+            while ($row = sql_fetch_assoc($res)) {
+                $rows[] = [
+                    'id' => (int)$row['id'],
+                    'name' => (string)$row['name'],
+                    'slug' => (string)$row['slug'],
+                    'usage_count' => (int)$row['usage_count'],
+                ];
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Find-or-create a tag by name (duplicates prevented via slug).
+     */
+    public function ensureTag(string $name): int
+    {
+        $name = trim($name);
+        $slug = $this->slugify($name);
+        if ($name === '' || $slug === '') {
+            return 0;
+        }
+
+        $res = sql_query('SELECT id FROM knowledge_tags WHERE slug = ' . $this->q($slug));
+        if ($res && $row = sql_fetch_assoc($res)) {
+            return (int)$row['id'];
+        }
+
+        sql_query('INSERT INTO knowledge_tags (name, slug, created_at, updated_at) VALUES ('
+            . $this->q($name) . ', ' . $this->q($slug) . ', ' . sql_get_current_date() . ', ' . sql_get_current_date() . ')');
+
+        return (int)sql_insert_id();
+    }
+
+    /**
+     * Replace the tag set of an item. Names are normalized; duplicates ignored.
+     *
+     * @param string[]|int[] $tags names or ids
+     */
+    public function syncItemTags(int $itemId, array $tags): void
+    {
+        sql_query('DELETE FROM knowledge_item_tag WHERE knowledge_item_id = ' . $this->i($itemId));
+
+        $seen = [];
+        foreach ($tags as $tag) {
+            if (is_int($tag) || ctype_digit((string)$tag)) {
+                $tagId = (int)$tag;
+                $res = sql_query('SELECT id FROM knowledge_tags WHERE id = ' . $this->i($tagId));
+                if (!$res || !sql_fetch_assoc($res)) {
+                    continue;
+                }
+            } else {
+                $tagId = $this->ensureTag((string)$tag);
+            }
+            if ($tagId <= 0 || isset($seen[$tagId])) {
+                continue;
+            }
+            $seen[$tagId] = true;
+            sql_query('INSERT INTO knowledge_item_tag (knowledge_item_id, tag_id) VALUES (' . $this->i($itemId) . ', ' . $this->i($tagId) . ')');
+        }
+    }
+
+    /**
+     * @return array[]
+     */
+    public function getTagsForItem(int $itemId): array
+    {
+        $rows = [];
+        $res = sql_query('SELECT t.id, t.name, t.slug FROM knowledge_tags t '
+            . 'JOIN knowledge_item_tag kit ON kit.tag_id = t.id '
+            . 'WHERE kit.knowledge_item_id = ' . $this->i($itemId) . ' ORDER BY t.name ASC');
+        if ($res) {
+            while ($row = sql_fetch_assoc($res)) {
+                $rows[] = [
+                    'id' => (int)$row['id'],
+                    'name' => (string)$row['name'],
+                    'slug' => (string)$row['slug'],
+                ];
+            }
+        }
+
+        return $rows;
+    }
+
+    public function renameTag(int $id, string $newName): bool
+    {
+        $newName = trim($newName);
+        if ($newName === '') {
+            return false;
+        }
+
+        $slug = $this->slugify($newName);
+        if ($slug === '') {
+            return false;
+        }
+
+        $res = sql_query('SELECT id FROM knowledge_tags WHERE slug = ' . $this->q($slug) . ' AND id != ' . $this->i($id));
+        if ($res && sql_fetch_assoc($res)) {
+            return false; // another tag with same normalized name exists
+        }
+
+        return (bool)sql_query('UPDATE knowledge_tags SET name = ' . $this->q($newName) . ', slug = ' . $this->q($slug)
+            . ', updated_at = ' . sql_get_current_date() . ' WHERE id = ' . $this->i($id));
+    }
+
+    public function deleteTag(int $id): bool
+    {
+        sql_query('DELETE FROM knowledge_item_tag WHERE tag_id = ' . $this->i($id));
+
+        return (bool)sql_query('DELETE FROM knowledge_tags WHERE id = ' . $this->i($id));
+    }
+
+    public function getTagBySlug(string $slug): ?array
+    {
+        $res = sql_query('SELECT id, name, slug FROM knowledge_tags WHERE slug = ' . $this->q($slug));
+        if ($res && $row = sql_fetch_assoc($res)) {
+            return ['id' => (int)$row['id'], 'name' => (string)$row['name'], 'slug' => (string)$row['slug']];
+        }
+
+        return null;
+    }
+
+    // -------------------------------------------------------------------------
+    // Related items
+    // -------------------------------------------------------------------------
+
+    /**
+     * Replace all relations of an item. Self-relations and duplicates are
+     * silently dropped; unknown target ids are validated first.
+     *
+     * @param int[] $relatedIds
+     *
+     * @return array{ok: bool, errors: string[]}
+     */
+    public function syncRelations(int $itemId, array $relatedIds): array
+    {
+        if ($this->getItem($itemId) === null) {
+            return ['ok' => false, 'errors' => ['_KNR_ERR_NOT_FOUND']];
+        }
+
+        $validated = [];
+        $errors = [];
+        foreach ($relatedIds as $relatedId) {
+            $relatedId = (int)$relatedId;
+            if ($relatedId <= 0) {
+                continue;
+            }
+            if ($relatedId === $itemId) {
+                $errors[] = '_KNR_ERR_SELF_RELATION';
+                continue;
+            }
+            if (isset($validated[$relatedId])) {
+                continue;
+            }
+            if ($this->getItem($relatedId) === null) {
+                $errors[] = '_KNR_ERR_INVALID_RELATED';
+                continue;
+            }
+            $validated[$relatedId] = true;
+        }
+
+        $current = [];
+        $res = sql_query('SELECT related_item_id FROM knowledge_item_relations WHERE knowledge_item_id = ' . $this->i($itemId));
+        if ($res) {
+            while ($row = sql_fetch_assoc($res)) {
+                $current[(int)$row['related_item_id']] = true;
+            }
+        }
+
+        foreach (array_keys($current) as $existingId) {
+            if (!isset($validated[$existingId])) {
+                sql_query('DELETE FROM knowledge_item_relations WHERE knowledge_item_id = ' . $this->i($itemId)
+                    . ' AND related_item_id = ' . $this->i($existingId));
+            }
+        }
+
+        foreach (array_keys($validated) as $newId) {
+            if (!isset($current[$newId])) {
+                sql_query('INSERT INTO knowledge_item_relations (knowledge_item_id, related_item_id, relation_type, created_at) VALUES ('
+                    . $this->i($itemId) . ', ' . $this->i($newId) . ", 'related', " . sql_get_current_date() . ')');
+            }
+        }
+
+        return ['ok' => empty($errors), 'errors' => array_values(array_unique($errors))];
+    }
+
+    /**
+     * @return array[]
+     */
+    public function getRelated(int $itemId, bool $publicOnly = false): array
+    {
+        $rows = [];
+        $res = sql_query('SELECT r2.id, r2.title, r2.type, r2.slug, r2.status, r2.expiry_date FROM knowledge_item_relations kr '
+            . 'JOIN knowledge_items r2 ON r2.id = kr.related_item_id '
+            . 'WHERE kr.knowledge_item_id = ' . $this->i($itemId)
+            . $this->visibilitySql($publicOnly) . ' '
+            . 'ORDER BY r2.title ASC');
+        if ($res) {
+            while ($row = sql_fetch_assoc($res)) {
+                $rows[] = [
+                    'id' => (int)$row['id'],
+                    'title' => (string)$row['title'],
+                    'type' => (string)$row['type'],
+                    'slug' => (string)$row['slug'],
+                ];
+            }
+        }
+
+        return $rows;
+    }
+
+    // -------------------------------------------------------------------------
+    // Attachments metadata (files handled by KnowledgeAttachmentManager)
+    // -------------------------------------------------------------------------
+
+    /**
+     * @return array[]
+     */
+    public function getAttachmentsForItem(int $itemId, ?int $contentId = null): array
+    {
+        $where = 'knowledge_item_id = ' . $this->i($itemId);
+        if ($contentId !== null) {
+            $where .= ' AND content_id = ' . ($contentId > 0 ? $this->i($contentId) : 'NULL');
+        }
+
+        $rows = [];
+        $res = sql_query('SELECT * FROM knowledge_attachments WHERE ' . $where . ' ORDER BY id ASC');
+        if ($res) {
+            while ($row = sql_fetch_assoc($res)) {
+                $rows[] = $this->normalizeAttachmentRow($row);
+            }
+        }
+
+        return $rows;
+    }
+
+    public function getAttachmentsGroupedByContent(int $itemId): array
+    {
+        $grouped = ['item' => [], 'content' => []];
+        foreach ($this->getAttachmentsForItem($itemId) as $attachment) {
+            if ($attachment['content_id'] > 0) {
+                $grouped['content'][$attachment['content_id']][] = $attachment;
+            } else {
+                $grouped['item'][] = $attachment;
+            }
+        }
+
+        return $grouped;
+    }
+
+    public function getAttachment(int $id): ?array
+    {
+        $res = sql_query('SELECT * FROM knowledge_attachments WHERE id = ' . $this->i($id));
+        if (!$res || !($row = sql_fetch_assoc($res))) {
+            return null;
+        }
+
+        return $this->normalizeAttachmentRow($row);
+    }
+
+    public function addAttachment(array $data): int
+    {
+        sql_query('INSERT INTO knowledge_attachments '
+            . '(knowledge_item_id, content_id, original_filename, stored_filename, mime_type, file_size, storage_path, download_count, created_at) VALUES ('
+            . $this->i((int)$data['knowledge_item_id']) . ', '
+            . ((int)($data['content_id'] ?? 0) > 0 ? $this->i((int)$data['content_id']) : 'NULL') . ', '
+            . $this->q((string)$data['original_filename']) . ', '
+            . $this->q((string)$data['stored_filename']) . ', '
+            . $this->q((string)($data['mime_type'] ?? '')) . ', '
+            . $this->i((int)($data['file_size'] ?? 0)) . ', '
+            . $this->q((string)($data['storage_path'] ?? '')) . ', '
+            . '0, ' . sql_get_current_date() . ')');
+
+        return (int)sql_insert_id();
+    }
+
+    public function deleteAttachment(int $id): ?array
+    {
+        $attachment = $this->getAttachment($id);
+        if ($attachment === null) {
+            return null;
+        }
+
+        sql_query('DELETE FROM knowledge_attachments WHERE id = ' . $this->i($id));
+
+        return $attachment;
+    }
+
+    public function incrementDownloadCount(int $id): void
+    {
+        sql_query('UPDATE knowledge_attachments SET download_count = download_count + 1 WHERE id = ' . $this->i($id));
+    }
+
+    private function normalizeAttachmentRow(array $row): array
+    {
+        return [
+            'id' => (int)$row['id'],
+            'knowledge_item_id' => (int)$row['knowledge_item_id'],
+            'content_id' => $row['content_id'] !== null ? (int)$row['content_id'] : 0,
+            'original_filename' => (string)$row['original_filename'],
+            'stored_filename' => (string)$row['stored_filename'],
+            'mime_type' => (string)($row['mime_type'] ?? ''),
+            'file_size' => (int)$row['file_size'],
+            'storage_path' => (string)($row['storage_path'] ?? ''),
+            'download_count' => (int)$row['download_count'],
+            'created_at' => $row['created_at'] ?? null,
+        ];
+    }
+
+    // -------------------------------------------------------------------------
+    // Analytics
+    // -------------------------------------------------------------------------
+
+    public function recordView(int $itemId, ?int $userId, string $platform = 'web', string $action = 'view'): void
+    {
+        sql_query('INSERT INTO knowledge_views (knowledge_item_id, user_id, platform, action, viewed_at) VALUES ('
+            . $this->i($itemId) . ', '
+            . ($userId !== null && $userId > 0 ? $this->i($userId) : 'NULL') . ', '
+            . $this->q(in_array($platform, ['web', 'mobile', 'api'], true) ? $platform : 'web') . ', '
+            . $this->q(in_array($action, ['view', 'download'], true) ? $action : 'view') . ', '
+            . sql_get_current_date() . ')');
+    }
+
+    public function countViews(int $itemId): int
+    {
+        $res = sql_query("SELECT COUNT(*) AS total FROM knowledge_views WHERE knowledge_item_id = " . $this->i($itemId) . " AND action = 'view'");
+        if ($res && $row = sql_fetch_assoc($res)) {
+            return (int)$row['total'];
+        }
+
+        return 0;
+    }
+
+    /**
+     * @return array[]
+     */
+    public function getMostViewed(int $limit = 5): array
+    {
+        return $this->topItemsByAction('view', $limit);
+    }
+
+    /**
+     * @return array[]
+     */
+    public function getMostDownloaded(int $limit = 5): array
+    {
+        $rows = [];
+        $res = sql_query('SELECT ki.id, ki.title, ki.type, SUM(ka.download_count) AS total_downloads '
+            . 'FROM knowledge_attachments ka '
+            . 'JOIN knowledge_items ki ON ki.id = ka.knowledge_item_id '
+            . 'GROUP BY ki.id, ki.title, ki.type '
+            . 'HAVING SUM(ka.download_count) > 0 '
+            . 'ORDER BY total_downloads DESC, ki.title ASC '
+            . sql_get_limit($limit, 0, false));
+        if ($res) {
+            while ($row = sql_fetch_assoc($res)) {
+                $rows[] = [
+                    'id' => (int)$row['id'],
+                    'title' => (string)$row['title'],
+                    'type' => (string)$row['type'],
+                    'total' => (int)$row['total_downloads'],
+                ];
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Featured and recent items for the LMS home page.
+     *
+     * @return array[]
+     */
+    public function getFeatured(int $limit = 6): array
+    {
+        return $this->publicList('ki.is_featured = 1', $limit, 'ki.published_at DESC, ki.id DESC');
+    }
+
+    /**
+     * @return array[]
+     */
+    public function getRecent(int $limit = 8): array
+    {
+        return $this->publicList('1=1', $limit, 'ki.published_at DESC, ki.id DESC');
+    }
+
+    /**
+     * @return array[]
+     */
+    public function getPopular(int $limit = 6): array
+    {
+        $rows = [];
+        $res = sql_query('SELECT ki.id, ki.title, ki.type, ki.slug, ki.summary, c.name AS category_name, COUNT(kv.id) AS views '
+            . 'FROM knowledge_items ki '
+            . 'JOIN knowledge_views kv ON kv.knowledge_item_id = ki.id AND kv.action = ' . "'view' "
+            . 'LEFT JOIN knowledge_categories c ON c.id = ki.category_id '
+            . 'WHERE 1=1' . $this->visibilitySql(true) . ' '
+            . 'GROUP BY ki.id, ki.title, ki.type, ki.slug, ki.summary, c.name '
+            . 'ORDER BY views DESC, ki.id DESC '
+            . sql_get_limit($limit, 0, false));
+        if ($res) {
+            while ($row = sql_fetch_assoc($res)) {
+                $rows[] = [
+                    'id' => (int)$row['id'],
+                    'title' => (string)$row['title'],
+                    'type' => (string)$row['type'],
+                    'slug' => (string)$row['slug'],
+                    'summary' => (string)($row['summary'] ?? ''),
+                    'category_name' => (string)($row['category_name'] ?? ''),
+                    'views' => (int)$row['views'],
+                ];
+            }
+        }
+
+        return $rows;
+    }
+
+    private function topItemsByAction(string $action, int $limit): array
+    {
+        $rows = [];
+        $res = sql_query('SELECT ki.id, ki.title, ki.type, COUNT(kv.id) AS total_views '
+            . 'FROM knowledge_views kv '
+            . 'JOIN knowledge_items ki ON ki.id = kv.knowledge_item_id '
+            . "WHERE kv.action = '" . ($action === 'download' ? 'download' : 'view') . "' "
+            . 'GROUP BY ki.id, ki.title, ki.type '
+            . 'ORDER BY total_views DESC, ki.title ASC '
+            . sql_get_limit($limit, 0, false));
+        if ($res) {
+            while ($row = sql_fetch_assoc($res)) {
+                $rows[] = [
+                    'id' => (int)$row['id'],
+                    'title' => (string)$row['title'],
+                    'type' => (string)$row['type'],
+                    'total' => (int)$row['total_views'],
+                ];
+            }
+        }
+
+        return $rows;
+    }
+
+    private function publicList(string $extraWhere, int $limit, string $orderBy): array
+    {
+        $rows = [];
+        $res = sql_query('SELECT ki.*, c.name AS category_name FROM knowledge_items ki '
+            . 'LEFT JOIN knowledge_categories c ON c.id = ki.category_id '
+            . 'WHERE ' . $extraWhere . $this->visibilitySql(true) . ' '
+            . 'ORDER BY ' . $orderBy . ' '
+            . sql_get_limit($limit, 0, false));
+        if ($res) {
+            while ($row = sql_fetch_assoc($res)) {
+                $rows[] = $this->normalizeItemRow($row);
+            }
+        }
+
+        return $rows;
+    }
+
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
+
+    public function slugify(string $text): string
+    {
+        $text = strip_tags($text);
+        if (function_exists('iconv')) {
+            $translit = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $text);
+            if ($translit !== false && $translit !== '') {
+                $text = $translit;
+            }
+        }
+        $text = strtolower($text);
+        $text = preg_replace('/[^a-z0-9]+/', '-', $text);
+        $text = trim((string)$text, '-');
+        $text = preg_replace('/-+/', '-', $text);
+
+        return mb_substr((string)$text, 0, 180);
+    }
+
+    /**
+     * Ensure slug uniqueness inside $table, appending -2, -3... when needed.
+     */
+    public function uniqueSlug(string $table, string $slug, int $excludeId): string
+    {
+        $candidate = $slug !== '' ? $slug : 'item';
+        $suffix = 1;
+
+        while (true) {
+            $query = 'SELECT id FROM ' . $table . ' WHERE slug = ' . $this->q($candidate)
+                . ($excludeId > 0 ? ' AND id != ' . $this->i($excludeId) : '');
+            $res = sql_query($query);
+            if (!$res || !sql_fetch_assoc($res)) {
+                break;
+            }
+            ++$suffix;
+            $candidate = $slug . '-' . $suffix;
+        }
+
+        return $candidate;
+    }
+
+    /**
+     * Sanitize rich HTML with htmLawed safe mode: removes scripts, unsafe
+     * event handlers and javascript URLs while keeping normal formatting
+     * markup (and safe media embeds) intact.
+     */
+    public function sanitizeHtml(string $html): string
+    {
+        require_once _base_ . '/addons/htmlawed/htmlawed.php';
+
+        $html = str_replace("\0", '', $html);
+
+        $config = [
+            'safe' => 1,
+            'balance' => 1,
+            'comment' => 1,
+            'cdata' => 1,
+            'elements' => '*-script',
+            'deny_attribute' => 'on*',
+        ];
+
+        return (string)htmLawed($html, $config);
+    }
+
+    /**
+     * Allow only http(s)/mailto URLs; blocks javascript:, data:, vbscript: etc.
+     */
+    public function sanitizeUrl(string $url): string
+    {
+        $url = trim(str_replace(['"', "'"], '', strip_tags($url)));
+        if ($url === '') {
+            return '';
+        }
+
+        if (preg_match('#^(https?://|mailto:)#i', $url)) {
+            return $url;
+        }
+
+        return '';
+    }
+
+    /**
+     * Convert a youtube/vimeo URL into an embeddable URL when possible.
+     */
+    public function videoEmbedUrl(string $url): ?string
+    {
+        $url = $this->sanitizeUrl($url);
+        if ($url === '') {
+            return null;
+        }
+
+        $host = parse_url($url, PHP_URL_HOST) ?: '';
+        if (stripos($host, 'youtube.com') !== false || stripos($host, 'youtu.be') !== false) {
+            if (preg_match('#(?:youtu\.be/|youtube\.com/(?:watch\?v=|embed/|shorts/))([A-Za-z0-9_\-]{6,})#i', $url, $m)) {
+                return 'https://www.youtube.com/embed/' . $m[1];
+            }
+        }
+        if (stripos($host, 'vimeo.com') !== false) {
+            if (preg_match('#vimeo\.com/(\d+)#i', $url, $m)) {
+                return 'https://player.vimeo.com/video/' . $m[1];
+            }
+        }
+
+        return null;
+    }
+
+    private function todaySql(): string
+    {
+        return isMssql() ? "CONVERT(date, GETDATE())" : 'CURDATE()';
+    }
+
+    private function like(string $value): string
+    {
+        $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $value);
+
+        return $this->q('%' . $escaped . '%');
+    }
+
+    private function q(string $value): string
+    {
+        // Input arrays are globally passed through addslashes() by FilterInput;
+        // remove that layer before the driver-level escape.
+        return "'" . sql_escape_string(stripslashes($value)) . "'";
+    }
+
+    /**
+     * Quoted nullable string.
+     */
+    private function qn(?string $value): string
+    {
+        if ($value === null || $value === '') {
+            return 'NULL';
+        }
+
+        return $this->q($value);
+    }
+
+    private function i($value): string
+    {
+        return (string)(int)$value;
+    }
+
+    private function dateOrNull($value): ?string
+    {
+        if ($value === null || trim((string)$value) === '') {
+            return null;
+        }
+
+        $converted = \Format::pickerToDb((string)$value, 'date');
+        if ($converted === null) {
+            return null;
+        }
+
+        $dt = \DateTime::createFromFormat('Y-m-d', substr($converted, 0, 10));
+        if ($dt === false) {
+            return null;
+        }
+
+        return $dt->format('Y-m-d');
+    }
+}

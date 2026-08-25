@@ -1,0 +1,67 @@
+{{ Get_title({
+    'index.php?r=adm/knowledgerepo/show': Lang_translate('_KNOWLEDGE_REPO', 'menu_over'),
+    '': Lang_translate('_KNR_CATEGORIES', 'knowledgerepo')
+}, false) }}
+
+<div class="kr-wrap">
+{% if permissions.manage_categories %}
+<form method="post" action="{{ saveUrl }}" class="kr-category-form form-inline">
+    <input type="hidden" name="authentic_request" value="{{ authenticRequest }}" />
+    <input type="hidden" name="id" value="0" />
+    {{ Form_getTextfield(Lang_translate('_KNR_NAME', 'knowledgerepo'), 'cat_name', 'name', 255, '') }}
+    {{ Form_getDropdown(Lang_translate('_KNR_PARENT_CATEGORY', 'knowledgerepo'), 'cat_parent', 'parent_id', parentOptions, '') }}
+    {{ Form_getButton('save_category', 'save_category', Lang_translate('_SAVE', 'standard')) }}
+</form>
+{% endif %}
+
+<table class="kr-table table table-hover kr-cat-table">
+    <thead>
+        <tr>
+            <th>{{ Lang_translate('_KNR_NAME', 'knowledgerepo') }}</th>
+            <th>{{ Lang_translate('_KNR_ITEMS', 'knowledgerepo') }}</th>
+            {% if permissions.manage_categories %}<th></th>{% endif %}
+        </tr>
+    </thead>
+    <tbody id="kr_cat_rows">
+        {% for category in categories %}
+        <tr data-id="{{ category.id }}" class="kr-cat-row">
+            <td>
+                <span class="kr-cat-indent" style="padding-left: {{ category.depth * 22 }}px;"></span>
+                {{ category.name }}
+                {% if category.status != 'active' %}<span class="kr-expired-flag">{{ Lang_translate('_KNR_HIDDEN', 'knowledgerepo') }}</span>{% endif %}
+                {% if category.description %}<div class="kr-muted kr-cat-desc">{{ category.description }}</div>{% endif %}
+            </td>
+            <td>{{ attribute(categoryCounts, category.id) is defined ? attribute(categoryCounts, category.id) : 0 }}</td>
+            {% if permissions.manage_categories %}
+            <td class="kr-actions">
+                <button type="button" class="kr-btn-icon kr-cat-edit" data-id="{{ category.id }}"
+                        data-name="{{ category.name|e('html_attr') }}"
+                        data-parent="{{ category.parent_id }}"
+                        data-description="{{ category.description|e('html_attr') }}"
+                        data-status="{{ category.status }}"
+                        title="{{ Lang_translate('_MOD', 'standard') }}">&#9998;</button>
+                <button type="button" class="kr-btn-icon kr-cat-move-up" data-id="{{ category.id }}" title="{{ Lang_translate('_MOVE_UP', 'standard') }}">&#9650;</button>
+                <button type="button" class="kr-btn-icon kr-cat-move-down" data-id="{{ category.id }}" title="{{ Lang_translate('_MOVE_DOWN', 'standard') }}">&#9660;</button>
+                <button type="button" class="kr-btn-icon kr-cat-delete" data-id="{{ category.id }}" title="{{ Lang_translate('_DEL', 'standard') }}">&#10005;</button>
+            </td>
+            {% endif %}
+        </tr>
+        {% else %}
+        <tr><td colspan="3" class="kr-empty">{{ Lang_translate('_KNR_NO_CATEGORIES', 'knowledgerepo') }}</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{{ Template_getBackUi(backUrl, Lang_translate('_BACK', 'standard')) }}
+</div>
+
+<script>
+var krConfig = {
+    ajaxUrl: '{{ ajaxUrl|raw }}',
+    authenticRequest: '{{ authenticRequest }}',
+    lang: {
+        confirmDelete: '{{ jsLang.confirmDelete|e('js') }}'
+    }
+};
+</script>
+<script src="{{ Get_relPath('base') }}/addons/knowledgerepo/knowledgerepo.admin.js"></script>

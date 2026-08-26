@@ -137,11 +137,11 @@ class KnowledgerepoLmsController extends LmsController
     private function typeLabels(): array
     {
         return [
-            'product' => Lang::t('_KNR_PRODUCTS', 'knowledgerepo'),
-            'policy' => Lang::t('_KNR_POLICIES', 'knowledgerepo'),
-            'sop' => Lang::t('_KNR_SOPS', 'knowledgerepo'),
-            'faq' => Lang::t('_KNR_FAQS', 'knowledgerepo'),
-            'general' => Lang::t('_KNR_GENERAL', 'knowledgerepo'),
+            'product' => 'Products',
+            'policy' => 'Policies',
+            'sop' => 'SOPs',
+            'faq' => 'FAQs',
+            'general' => 'General',
         ];
     }
 }

@@ -54,14 +54,14 @@ class KnowledgeAttachmentManager
     public function upload(array $file, int $itemId, int $contentId = 0): array
     {
         if ($itemId <= 0 || $this->service->getItem($itemId) === null) {
-            return ['ok' => false, 'errors' => ['_KNR_ERR_NOT_FOUND'], 'attachment' => null];
+            return ['ok' => false, 'errors' => ['Knowledge item not found'], 'attachment' => null];
         }
 
         if (empty($file['tmp_name']) || !is_uploaded_file($file['tmp_name'])) {
-            return ['ok' => false, 'errors' => ['_KNR_ERR_UPLOAD'], 'attachment' => null];
+            return ['ok' => false, 'errors' => ['Upload failed or file type not allowed'], 'attachment' => null];
         }
         if (!empty($file['error'])) {
-            return ['ok' => false, 'errors' => ['_KNR_ERR_UPLOAD'], 'attachment' => null];
+            return ['ok' => false, 'errors' => ['Upload failed or file type not allowed'], 'attachment' => null];
         }
 
         $originalName = basename((string)$file['name']);
@@ -70,12 +70,12 @@ class KnowledgeAttachmentManager
         if (!in_array($extension, self::ALLOWED_EXTENSIONS, true)) {
             \FormaLms\lib\Forma::addError(\Lang::t('_UPLOAD_INVALID_MIMETYPE', 'standard'));
 
-            return ['ok' => false, 'errors' => ['_KNR_ERR_UPLOAD'], 'attachment' => null];
+            return ['ok' => false, 'errors' => ['Upload failed or file type not allowed'], 'attachment' => null];
         }
 
         // blocks executables / web-app files regardless of extension
         if (\Validator::isExecutableOrWebAppFile($file['tmp_name'])) {
-            return ['ok' => false, 'errors' => ['_KNR_ERR_UPLOAD'], 'attachment' => null];
+            return ['ok' => false, 'errors' => ['Upload failed or file type not allowed'], 'attachment' => null];
         }
 
         $directory = self::BASE_STORAGE_PATH . '/' . $itemId;
@@ -88,7 +88,7 @@ class KnowledgeAttachmentManager
             ->upload($file['tmp_name'], $directory . '/' . $storedName, $extension);
 
         if (isset($result['success']) && $result['success'] === false) {
-            return ['ok' => false, 'errors' => ['_KNR_ERR_UPLOAD'], 'attachment' => null];
+            return ['ok' => false, 'errors' => ['Upload failed or file type not allowed'], 'attachment' => null];
         }
 
         $mimeType = '';

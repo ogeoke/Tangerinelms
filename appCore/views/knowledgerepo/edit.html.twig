@@ -1,5 +1,5 @@
 {{ Template_getContentHeader(
-    isEdit ? Lang_translate('_MOD', 'standard') : Lang_translate('_KNR_NEW_KNOWLEDGE', 'knowledgerepo'),
+    isEdit ? 'Edit Knowledge' : 'Create Knowledge',
     [{'label': Lang_translate('_KNOWLEDGE_REPO', 'menu_over'), 'url': 'index.php?r=adm/knowledgerepo/show'}]
 ) }}
 <div class="row">
@@ -10,7 +10,7 @@
     <div class="alert alert-danger alert-dismissible fade show" role="alert">
         <i class="fas fa-exclamation-circle me-2"></i>
         {% for e in errors %}
-            {{ Lang_translate(e, 'knowledgerepo') }}{% if not loop.last %}<br />{% endif %}
+            {{ e }}{% if not loop.last %}<br />{% endif %}
         {% endfor %}
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
@@ -24,7 +24,7 @@
     <input type="hidden" name="status" id="kr_status_hidden" value="{{ item.status|e('html_attr') }}" />
 
     {# ── TOP ACTION BAR ───────────────────────────────────── #}
-    <div class="box mb-4">
+    <div class="box mb-4 kr-action-bar">
         <div class="box-header py-2">
             <div class="row align-items-center g-2">
                 <div class="col">
@@ -32,21 +32,21 @@
                         {% if isEdit %}
                             <i class="fas fa-edit me-1"></i> {{ item.title }}
                         {% else %}
-                            <i class="fas fa-plus-circle me-1"></i> {{ Lang_translate('_KNR_NEW_KNOWLEDGE', 'knowledgerepo') }}
+                            <i class="fas fa-plus-circle me-1"></i> {{ 'New Knowledge' }}
                         {% endif %}
                     </h3>
                 </div>
                 <div class="col-auto kr-toolbar">
                     {% if isEdit and permissions.view %}
                     <a class="forma-button forma-button-v1 btn-sm" href="index.php?r=adm/knowledgerepo/view&amp;id={{ item.id }}">
-                        <i class="fas fa-eye"></i> {{ Lang_translate('_KNR_PREVIEW', 'knowledgerepo') }}
+                        <i class="fas fa-eye"></i> {{ 'Preview' }}
                     </a>
                     {% endif %}
                     <button type="button" class="forma-button forma-button-v1 btn-sm kr-save-btn" data-status="draft">
-                        <i class="fas fa-save"></i> {{ Lang_translate('_KNR_SAVE_DRAFT', 'knowledgerepo') }}
+                        <i class="fas fa-save"></i> {{ 'Save Draft' }}
                     </button>
                     <button type="button" class="forma-button btn-sm kr-save-btn" data-status="published">
-                        <i class="fas fa-paper-plane"></i> {{ Lang_translate('_KNR_PUBLISH_BTN', 'knowledgerepo') }}
+                        <i class="fas fa-paper-plane"></i> {{ 'Publish' }}
                     </button>
                 </div>
             </div>
@@ -54,9 +54,10 @@
     </div>
 
     {# ── BASIC INFORMATION ─────────────────────────────────── #}
-    <div class="box mb-4">
+    <div class="kr-editor-layout">
+    <div class="box mb-4 kr-editor-card kr-editor-basic">
         <div class="kr-section-header" data-bs-toggle="collapse" data-bs-target="#krSectionBasic" aria-expanded="true">
-            <h5><i class="fas fa-info-circle me-2 text-primary"></i>{{ Lang_translate('_KNR_BASIC_INFO', 'knowledgerepo') }}</h5>
+            <h5><i class="fas fa-info-circle me-2 text-primary"></i>{{ 'Basic Information' }}</h5>
             <span class="kr-section-toggle"><i class="fas fa-chevron-down"></i></span>
         </div>
         <div id="krSectionBasic" class="collapse show">
@@ -64,7 +65,7 @@
                 <div class="row g-3">
                     <div class="col-md-3">
                         <div class="form-group">
-                            <label class="form-label fw-bold">{{ Lang_translate('_KNR_TYPE', 'knowledgerepo') }} *</label>
+                            <label class="form-label fw-bold">{{ 'Type' }} *</label>
                             <select name="type" class="form-select" required>
                                 {% for val, label in typeOptions %}
                                     <option value="{{ val }}" {{ item.type == val ? 'selected' }}>{{ label }}</option>
@@ -80,7 +81,7 @@
                     </div>
                     <div class="col-md-12">
                         <div class="form-group">
-                            <label class="form-label fw-bold">{{ Lang_translate('_KNR_SLUG', 'knowledgerepo') }} <small class="text-muted">({{ Lang_translate('_KNR_AUTO', 'knowledgerepo') }})</small></label>
+                            <label class="form-label fw-bold">{{ 'Slug' }} <small class="text-muted">({{ 'Auto-generated' }})</small></label>
                             <input type="text" class="form-control" name="slug" value="{{ item.slug|e('html_attr') }}" maxlength="255" />
                         </div>
                     </div>
@@ -96,9 +97,9 @@
     </div>
 
     {# ── ORGANIZATION & PUBLISHING ─────────────────────────── #}
-    <div class="box mb-4">
+    <div class="box mb-4 kr-editor-card kr-editor-org">
         <div class="kr-section-header" data-bs-toggle="collapse" data-bs-target="#krSectionOrg" aria-expanded="true">
-            <h5><i class="fas fa-folder-open me-2 text-primary"></i>{{ Lang_translate('_KNR_ORG_PUBLISH', 'knowledgerepo') }}</h5>
+            <h5><i class="fas fa-folder-open me-2 text-primary"></i>{{ 'Organization & Publishing' }}</h5>
             <span class="kr-section-toggle"><i class="fas fa-chevron-down"></i></span>
         </div>
         <div id="krSectionOrg" class="collapse show">
@@ -106,7 +107,7 @@
                 <div class="row g-3">
                     <div class="col-md-4">
                         <div class="form-group">
-                            <label class="form-label fw-bold">{{ Lang_translate('_KNR_CATEGORY', 'knowledgerepo') }}</label>
+                            <label class="form-label fw-bold">{{ 'Category' }}</label>
                             <select name="category_id" class="form-select">
                                 {% for val, label in categoryOptions %}
                                     <option value="{{ val }}" {{ item.category_id == val ? 'selected' }}>{{ label }}</option>
@@ -116,7 +117,7 @@
                     </div>
                     <div class="col-md-4">
                         <div class="form-group">
-                            <label class="form-label fw-bold">{{ Lang_translate('_KNR_STATUS', 'knowledgerepo') }}</label>
+                            <label class="form-label fw-bold">{{ 'Status' }}</label>
                             <select name="status" class="form-select">
                                 {% for val, label in statusOptions %}
                                     <option value="{{ val }}" {{ item.status == val ? 'selected' }}>{{ label }}</option>
@@ -130,20 +131,20 @@
                             <div class="form-check form-switch mt-2">
                                 <input class="form-check-input" type="checkbox" name="featured" value="1" id="kr_featured" {{ item.is_featured ? 'checked' }} />
                                 <label class="form-check-label" for="kr_featured">
-                                    <i class="fas fa-star text-warning me-1"></i> {{ Lang_translate('_KNR_FEATURED', 'knowledgerepo') }}
+                                    <i class="fas fa-star text-warning me-1"></i> {{ 'Featured' }}
                                 </label>
                             </div>
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="form-group">
-                            <label class="form-label fw-bold">{{ Lang_translate('_KNR_REVIEW_DATE', 'knowledgerepo') }}</label>
+                            <label class="form-label fw-bold">{{ 'Review Date' }}</label>
                             <input type="date" class="form-control" name="review_date" value="{{ item.review_date|e('html_attr') }}" />
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="form-group mb-0">
-                            <label class="form-label fw-bold">{{ Lang_translate('_KNR_EXPIRY_DATE', 'knowledgerepo') }}</label>
+                            <label class="form-label fw-bold">{{ 'Expiry Date' }}</label>
                             <input type="date" class="form-control" name="expiry_date" value="{{ item.expiry_date|e('html_attr') }}" />
                         </div>
                     </div>
@@ -153,27 +154,27 @@
     </div>
 
     {# ── TAGS ──────────────────────────────────────────────── #}
-    <div class="box mb-4">
+    <div class="box mb-4 kr-editor-card kr-editor-tags">
         <div class="kr-section-header" data-bs-toggle="collapse" data-bs-target="#krSectionTags" aria-expanded="true">
-            <h5><i class="fas fa-tags me-2 text-primary"></i>{{ Lang_translate('_KNR_TAGS', 'knowledgerepo') }}</h5>
+            <h5><i class="fas fa-tags me-2 text-primary"></i>{{ 'Tags' }}</h5>
             <span class="kr-section-toggle"><i class="fas fa-chevron-down"></i></span>
         </div>
         <div id="krSectionTags" class="collapse show">
             <div class="kr-section-body">
                 <div class="kr-tag-input-wrap" id="kr_tag_input_wrap">
                     {# existing tags are injected by JS from hidden field #}
-                    <input type="text" class="kr-tag-input" id="kr_tag_input" placeholder="{{ Lang_translate('_KNR_TYPE_TAG', 'knowledgerepo') }}..." autocomplete="off" />
+                    <input type="text" class="kr-tag-input" id="kr_tag_input" placeholder="{{ 'Type a tag' }}..." autocomplete="off" />
                 </div>
                 <div class="kr-tag-suggestions" id="kr_tag_suggestions"></div>
-                <small class="kr-help-text mt-1 d-block">{{ Lang_translate('_KNR_TAGS_HELP', 'knowledgerepo') }}</small>
+                <small class="kr-help-text mt-1 d-block">{{ 'Comma-separated tags.' }}</small>
             </div>
         </div>
     </div>
 
     {# ── RELATED KNOWLEDGE ─────────────────────────────────── #}
-    <div class="box mb-4">
+    <div class="box mb-4 kr-editor-card kr-editor-related">
         <div class="kr-section-header" data-bs-toggle="collapse" data-bs-target="#krSectionRelated" aria-expanded="true">
-            <h5><i class="fas fa-link me-2 text-primary"></i>{{ Lang_translate('_KNR_RELATED_ITEMS', 'knowledgerepo') }}</h5>
+            <h5><i class="fas fa-link me-2 text-primary"></i>Related Knowledge</h5>
             <span class="kr-section-toggle"><i class="fas fa-chevron-down"></i></span>
         </div>
         <div id="krSectionRelated" class="collapse show">
@@ -183,7 +184,7 @@
                         {# populated by JS from hidden field + relatedOptions #}
                     </div>
                     <div class="kr-related-search">
-                        <input type="text" class="form-control" id="kr_related_input" placeholder="{{ Lang_translate('_KNR_SEARCH_KNOWLEDGE', 'knowledgerepo') }}..." autocomplete="off" />
+                        <input type="text" class="form-control" id="kr_related_input" placeholder="{{ 'Search knowledge' }}..." autocomplete="off" />
                     </div>
                     <div class="kr-related-results" id="kr_related_results"></div>
                 </div>
@@ -193,9 +194,9 @@
 
     {# ── CONTENT BUILDER (edit only) ──────────────────────── #}
     {% if isEdit %}
-    <div class="box mb-4">
+    <div class="box mb-4 kr-editor-card kr-editor-content">
         <div class="kr-section-header" data-bs-toggle="collapse" data-bs-target="#krSectionContent" aria-expanded="true">
-            <h5><i class="fas fa-puzzle-piece me-2 text-primary"></i>{{ Lang_translate('_KNR_CONTENT_BLOCKS', 'knowledgerepo') }}</h5>
+            <h5><i class="fas fa-puzzle-piece me-2 text-primary"></i>Content Builder</h5>
             <span class="kr-section-toggle"><i class="fas fa-chevron-down"></i></span>
         </div>
         <div id="krSectionContent" class="collapse show">
@@ -208,20 +209,20 @@
                     {% else %}
                         <div class="kr-empty-state" id="kr_blocks_empty">
                             <i class="fas fa-puzzle-piece"></i>
-                            <p class="mb-1 fw-bold">{{ Lang_translate('_KNR_NO_BLOCKS', 'knowledgerepo') }}</p>
-                            <p class="text-muted">{{ Lang_translate('_KNR_ADD_BLOCKS_HINT', 'knowledgerepo') }}</p>
+                            <p class="mb-1 fw-bold">{{ 'No content blocks have been added yet.' }}</p>
+                            <p class="text-muted">{{ 'Add content blocks below to build your knowledge article.' }}</p>
                         </div>
                     {% endif %}
                 </div>
 
                 <div class="mt-3">
                     <div class="kr-add-block-bar">
-                        <span class="fw-bold text-muted" style="font-size:13px">{{ Lang_translate('_KNR_ADD_BLOCK', 'knowledgerepo') }}:</span>
-                        <button type="button" class="kr-add-block-btn" data-type="html"><i class="fas fa-font"></i> {{ Lang_translate('_KNR_BLOCK_HTML', 'knowledgerepo') }}</button>
-                        <button type="button" class="kr-add-block-btn" data-type="file"><i class="fas fa-file"></i> {{ Lang_translate('_KNR_BLOCK_FILE', 'knowledgerepo') }}</button>
-                        <button type="button" class="kr-add-block-btn" data-type="faq"><i class="fas fa-question-circle"></i> {{ Lang_translate('_KNR_BLOCK_FAQ', 'knowledgerepo') }}</button>
-                        <button type="button" class="kr-add-block-btn" data-type="link"><i class="fas fa-link"></i> {{ Lang_translate('_KNR_BLOCK_LINK', 'knowledgerepo') }}</button>
-                        <button type="button" class="kr-add-block-btn" data-type="video"><i class="fas fa-video"></i> {{ Lang_translate('_KNR_BLOCK_VIDEO', 'knowledgerepo') }}</button>
+                        <span class="fw-bold text-muted" style="font-size:13px">{{ 'Add Block' }}:</span>
+                        <button type="button" class="kr-add-block-btn" data-type="html"><i class="fas fa-font"></i> Rich Text</button>
+                        <button type="button" class="kr-add-block-btn" data-type="file"><i class="fas fa-file"></i> {{ 'File' }}</button>
+                        <button type="button" class="kr-add-block-btn" data-type="faq"><i class="fas fa-question-circle"></i> {{ 'FAQ' }}</button>
+                        <button type="button" class="kr-add-block-btn" data-type="link"><i class="fas fa-link"></i> {{ 'Link' }}</button>
+                        <button type="button" class="kr-add-block-btn" data-type="video"><i class="fas fa-video"></i> {{ 'Video' }}</button>
                     </div>
                 </div>
             </div>
@@ -231,14 +232,14 @@
 
     {# ── ADDITIONAL ATTACHMENTS (edit only) ─────────────────── #}
     {% if isEdit %}
-    <div class="box mb-4">
+    <div class="box mb-4 kr-editor-card kr-editor-attachments">
         <div class="kr-section-header" data-bs-toggle="collapse" data-bs-target="#krSectionAttachments" aria-expanded="true">
-            <h5><i class="fas fa-paperclip me-2 text-primary"></i>{{ Lang_translate('_KNR_ATTACHMENTS', 'knowledgerepo') }}</h5>
+            <h5><i class="fas fa-paperclip me-2 text-primary"></i>{{ 'Attachments' }}</h5>
             <span class="kr-section-toggle"><i class="fas fa-chevron-down"></i></span>
         </div>
         <div id="krSectionAttachments" class="collapse show">
             <div class="kr-section-body">
-                <p class="kr-help-text mb-3">{{ Lang_translate('_KNR_ITEM_ATTACHMENTS_HELP', 'knowledgerepo') }}</p>
+                <p class="kr-help-text mb-3">{{ 'Upload files as general item attachments.' }}</p>
                 <div id="kr_item_attachments">
                     {% for attachment in itemAttachments %}
                         <div class="kr-file-item" data-id="{{ attachment.id }}">
@@ -256,8 +257,8 @@
                 </div>
                 <div class="kr-file-dropzone mt-2" id="kr_item_dropzone" data-content-id="0">
                     <i class="fas fa-cloud-upload-alt"></i>
-                    <p>{{ Lang_translate('_KNR_DRAG_DROP_OR', 'knowledgerepo') }} <strong>{{ Lang_translate('_KNR_BROWSE', 'knowledgerepo') }}</strong></p>
-                    <small>{{ Lang_translate('_KNR_ALLOWED_EXT', 'knowledgerepo') }}</small>
+                    <p>Drag &amp; drop or <strong>Browse</strong></p>
+                    <small>{{ 'Allowed file types: PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, ZIP, JPG, JPEG, PNG, GIF, TXT, CSV.' }}</small>
                 </div>
                 <input type="file" class="kr-file-input d-none" id="kr_item_file_input" data-content-id="0" />
             </div>
@@ -266,16 +267,17 @@
     {% endif %}
 
     {# ── BOTTOM ACTION BAR ─────────────────────────────────── #}
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    </div>
+    <div class="d-flex justify-content-between align-items-center mb-4 kr-bottom-actions">
         <a class="forma-button forma-button-v1 btn-sm" href="{{ backUrl }}">
             <i class="fas fa-arrow-left"></i> {{ Lang_translate('_BACK', 'standard') }}
         </a>
         <div class="kr-toolbar">
             <button type="button" class="forma-button forma-button-v1 btn-sm kr-save-btn" data-status="draft">
-                <i class="fas fa-save"></i> {{ Lang_translate('_KNR_SAVE_DRAFT', 'knowledgerepo') }}
+                <i class="fas fa-save"></i> {{ 'Save Draft' }}
             </button>
             <button type="button" class="forma-button btn-sm kr-save-btn" data-status="published">
-                <i class="fas fa-paper-plane"></i> {{ Lang_translate('_KNR_PUBLISH_BTN', 'knowledgerepo') }}
+                <i class="fas fa-paper-plane"></i> {{ 'Publish' }}
             </button>
         </div>
     </div>

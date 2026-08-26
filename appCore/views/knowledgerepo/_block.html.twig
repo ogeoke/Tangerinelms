@@ -3,11 +3,11 @@
     <div class="kr-block-header">
         <span class="kr-block-drag" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></span>
         {% set badgeLabels = {
-            'html': Lang_translate('_KNR_BLOCK_HTML', 'knowledgerepo'),
-            'file': Lang_translate('_KNR_BLOCK_FILE', 'knowledgerepo'),
-            'faq': Lang_translate('_KNR_BLOCK_FAQ', 'knowledgerepo'),
-            'link': Lang_translate('_KNR_BLOCK_LINK', 'knowledgerepo'),
-            'video': Lang_translate('_KNR_BLOCK_VIDEO', 'knowledgerepo')
+            'html': 'Rich Text',
+            'file': 'File',
+            'faq': 'FAQ',
+            'link': 'Link',
+            'video': 'Video'
         } %}
         <span class="kr-block-badge kr-block-badge--{{ block.content_type }}">{{ badgeLabels[block.content_type] is defined ? badgeLabels[block.content_type] : block.content_type }}</span>
         <input type="text" class="kr-block-title-input" name="kr_title_{{ block.id }}" value="{{ block.title|e('html_attr') }}" placeholder="{{ Lang_translate('_TITLE', 'standard') }}" />
@@ -25,34 +25,34 @@
 
         {% elseif block.content_type == 'faq' %}
             <div class="form-group mb-3">
-                <label class="form-label fw-bold">{{ Lang_translate('_KNR_QUESTION', 'knowledgerepo') }}</label>
+                <label class="form-label fw-bold">{{ 'Question' }}</label>
                 <input type="text" class="form-control" name="kr_question_{{ block.id }}" value="{{ block.question|e('html_attr') }}" maxlength="255" />
             </div>
             <div class="form-group mb-0">
-                <label class="form-label fw-bold">{{ Lang_translate('_KNR_ANSWER', 'knowledgerepo') }}</label>
+                <label class="form-label fw-bold">{{ 'Answer' }}</label>
                 <textarea name="kr_answer_{{ block.id }}" class="tinymce_simple" rows="8" style="width:100%">{{ block.answer }}</textarea>
             </div>
 
         {% elseif block.content_type == 'link' %}
             <div class="form-group mb-0">
-                <label class="form-label fw-bold">{{ Lang_translate('_KNR_URL', 'knowledgerepo') }}</label>
+                <label class="form-label fw-bold">{{ 'URL' }}</label>
                 <div class="input-group">
                     <span class="input-group-text"><i class="fas fa-link"></i></span>
                     <input type="url" class="form-control" name="kr_content_{{ block.id }}" value="{{ block.content|e('html_attr') }}" placeholder="https://..." />
                 </div>
                 {% if block.content %}
-                    <small><a href="{{ block.content }}" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i> {{ Lang_translate('_KNR_OPEN_LINK', 'knowledgerepo') }}</a></small>
+                    <small><a href="{{ block.content }}" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i> {{ 'Open link' }}</a></small>
                 {% endif %}
             </div>
 
         {% elseif block.content_type == 'video' %}
             <div class="form-group mb-0">
-                <label class="form-label fw-bold">{{ Lang_translate('_KNR_VIDEO_URL', 'knowledgerepo') }}</label>
+                <label class="form-label fw-bold">{{ 'Video URL (YouTube or Vimeo)' }}</label>
                 <div class="input-group">
                     <span class="input-group-text"><i class="fas fa-video"></i></span>
                     <input type="url" class="form-control" name="kr_content_{{ block.id }}" value="{{ block.content|e('html_attr') }}" placeholder="https://youtube.com/watch?v=..." />
                 </div>
-                <small class="kr-help-text">{{ Lang_translate('_KNR_VIDEO_HELP', 'knowledgerepo') }}</small>
+                <small class="kr-help-text">{{ 'Paste a YouTube or Vimeo URL.' }}</small>
             </div>
 
         {% elseif block.content_type == 'file' %}
@@ -73,8 +73,8 @@
             </div>
             <div class="kr-file-dropzone mt-2" data-content-id="{{ block.id }}">
                 <i class="fas fa-cloud-upload-alt"></i>
-                <p>{{ Lang_translate('_KNR_DRAG_DROP_OR', 'knowledgerepo') }} <strong>{{ Lang_translate('_KNR_BROWSE', 'knowledgerepo') }}</strong></p>
-                <small>{{ Lang_translate('_KNR_ALLOWED_EXT', 'knowledgerepo') }}</small>
+                <p>Drag &amp; drop or <strong>Browse</strong></p>
+                <small>{{ 'Allowed file types: PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, ZIP, JPG, JPEG, PNG, GIF, TXT, CSV.' }}</small>
             </div>
             <input type="file" class="kr-file-input d-none" data-content-id="{{ block.id }}" />
         {% endif %}

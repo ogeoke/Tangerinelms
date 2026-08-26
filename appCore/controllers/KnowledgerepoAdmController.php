@@ -93,6 +93,12 @@ class KnowledgerepoAdmController extends AdmController
         $tagsMap = $this->model->getTagsForItems($itemIds);
         foreach ($rows as &$row) {
             $row['tags'] = $tagsMap[(int)$row['id']] ?? [];
+            $row['published_at_display'] = !empty($row['published_at'])
+                ? \Format::date($row['published_at'], 'date')
+                : '';
+            $row['updated_at_display'] = !empty($row['updated_at'])
+                ? \Format::date($row['updated_at'], 'date')
+                : '';
         }
         unset($row);
 
@@ -103,9 +109,10 @@ class KnowledgerepoAdmController extends AdmController
             . '&filter_category=' . (int)$filters['category_id']
             . '&filter_tag=' . (int)$filters['tag_id']
             . '&filter_featured=' . urlencode((string)$filters['featured'])
-            . '&sort=' . urlencode($sort) . '&dir=' . urlencode($dir);
+            . '&sort=' . urlencode($sort) . '&dir=' . urlencode($dir)
+            . '&results=' . $results;
 
-        $tagsOptions = [0 => Lang::t('_KNR_ALL', 'knowledgerepo')];
+        $tagsOptions = [0 => 'All tags'];
         foreach ($this->model->listTags() as $tag) {
             $tagsOptions[$tag['id']] = $tag['name'];
         }
@@ -134,11 +141,17 @@ class KnowledgerepoAdmController extends AdmController
             'sort' => $sort,
             'dir' => $dir,
             'filters' => $filters,
+            'hasFilters' => $filters['search'] !== ''
+                || $filters['type'] !== ''
+                || $filters['status'] !== ''
+                || $filters['category_id'] > 0
+                || $filters['tag_id'] > 0
+                || $filters['featured'] !== '',
             'typeOptions' => $this->typeOptions(true),
             'statusOptions' => $this->statusOptions(true),
             'categoryOptions' => $this->categoryOptionsWithAll(),
             'featuredOptions' => [
-                '' => Lang::t('_KNR_ALL', 'knowledgerepo'),
+                '' => 'All',
                 '1' => Lang::t('_YES', 'standard'),
                 '0' => Lang::t('_NO', 'standard'),
             ],
@@ -162,7 +175,7 @@ class KnowledgerepoAdmController extends AdmController
         $item = $id > 0 ? $this->model->getItemDetail($id) : null;
 
         if ($id > 0 && $item === null) {
-            UIFeedback::error(Lang::t('_KNR_ERR_NOT_FOUND', 'knowledgerepo'));
+            UIFeedback::error('Knowledge item not found');
             Util::jump_to('index.php?r=adm/knowledgerepo/show&error=1');
         }
 
@@ -202,10 +215,10 @@ class KnowledgerepoAdmController extends AdmController
             'backUrl' => 'index.php?r=adm/knowledgerepo/show',
             'downloadUrl' => 'index.php?r=adm/knowledgerepo/downloadattachment&id=',
             'jsLang' => [
-                'confirmDeleteItem' => Lang::t('_KNR_CONFIRM_DELETE', 'knowledgerepo'),
+                'confirmDeleteItem' => 'Are you sure you want to delete this knowledge item? This operation cannot be undone.',
                 'confirmDeleteBlock' => Lang::t('_DEL', 'standard') . '?',
-                'uploadError' => Lang::t('_KNR_ERR_UPLOAD', 'knowledgerepo'),
-                'noBlocks' => Lang::t('_KNR_NO_BLOCKS', 'knowledgerepo'),
+                'uploadError' => 'Upload failed or file type not allowed',
+                'noBlocks' => 'No content blocks have been added yet.',
             ],
         ]);
     }
@@ -243,7 +256,7 @@ class KnowledgerepoAdmController extends AdmController
 
         if (!$result['ok']) {
             foreach ($result['errors'] as $errorKey) {
-                UIFeedback::error(Lang::t($errorKey, 'knowledgerepo'));
+                UIFeedback::error($errorKey);
             }
 
             return $this->edit(array_merge($data, ['id' => $id]), $result['errors']);
@@ -261,7 +274,7 @@ class KnowledgerepoAdmController extends AdmController
         $related = array_filter(array_map('intval', explode(',', $relatedRaw)));
         $relationResult = $this->model->syncRelations($itemId, $related);
         foreach ($relationResult['errors'] as $errorKey) {
-            UIFeedback::error(Lang::t($errorKey, 'knowledgerepo'));
+            UIFeedback::error($errorKey);
         }
 
         if ($id <= 0) {
@@ -290,7 +303,7 @@ class KnowledgerepoAdmController extends AdmController
         echo $this->json->encode([
             'success' => (bool)$result['ok'],
             'message' => $result['ok']
-                ? Lang::t('_KNR_STATUS_UPDATED', 'knowledgerepo')
+                ? 'Status updated successfully'
                 : Lang::t('_OPERATION_FAILURE', 'standard'),
         ]);
     }
@@ -313,7 +326,7 @@ class KnowledgerepoAdmController extends AdmController
         echo $this->json->encode([
             'success' => $deleted,
             'message' => $deleted
-                ? Lang::t('_KNR_DELETED', 'knowledgerepo')
+                ? 'Knowledge item deleted successfully'
                 : Lang::t('_OPERATION_FAILURE', 'standard'),
         ]);
     }
@@ -424,7 +437,7 @@ class KnowledgerepoAdmController extends AdmController
         );
 
         if (!$result['ok']) {
-            return $this->jsonOut(['success' => false, 'message' => Lang::t('_KNR_ERR_UPLOAD', 'knowledgerepo')]);
+            return $this->jsonOut(['success' => false, 'message' => 'Upload failed or file type not allowed']);
         }
 
         $attachment = $result['attachment'];
@@ -447,7 +460,7 @@ class KnowledgerepoAdmController extends AdmController
         $attachment = $this->model->getAttachment((int)\FormaLms\lib\Get::gReq('id', DOTY_INT, 0));
 
         if ($attachment === null || $this->model->getItemDetail((int)$attachment['knowledge_item_id']) === null) {
-            UIFeedback::error(Lang::t('_KNR_ERR_ATTACHMENT_NOT_FOUND', 'knowledgerepo'));
+            UIFeedback::error('Attachment not found');
             Util::jump_to('index.php?r=adm/knowledgerepo/show&error=1');
         }
 
@@ -461,22 +474,94 @@ class KnowledgerepoAdmController extends AdmController
 
     public function categories()
     {
+        $filters = [
+            'search' => trim((string)\FormaLms\lib\Get::req('filter_text', DOTY_STRING, '')),
+            'status' => (string)\FormaLms\lib\Get::req('filter_status', DOTY_ALPHANUM, ''),
+            'parent' => (string)\FormaLms\lib\Get::req('filter_parent', DOTY_MIXED, 'all'),
+        ];
+        $results = max(1, (int)\FormaLms\lib\Get::req('results', DOTY_INT, 25));
+        $page = max(1, (int)\FormaLms\lib\Get::req('first', DOTY_INT, 1));
+
         $counts = [];
         foreach ($this->model->getCategoriesWithCounts(false) as $catRow) {
             $counts[$catRow['id']] = $catRow['count'];
         }
 
+        $allCategories = $this->model->getCategoryTree();
+        $childParents = [];
+        foreach ($allCategories as $category) {
+            if ($category['parent_id'] !== null) {
+                $childParents[(int)$category['parent_id']] = true;
+            }
+        }
+        $categories = array_values(array_filter($allCategories, static function (array $category) use ($filters): bool {
+            if ($filters['search'] !== '') {
+                $haystack = $category['name'] . ' ' . $category['description'] . ' ' . $category['slug'];
+                if (stripos($haystack, $filters['search']) === false) {
+                    return false;
+                }
+            }
+            if ($filters['status'] !== '' && $category['status'] !== $filters['status']) {
+                return false;
+            }
+            if ($filters['parent'] === 'none' && $category['parent_id'] !== null) {
+                return false;
+            }
+            if (ctype_digit($filters['parent']) && (int)$category['parent_id'] !== (int)$filters['parent']) {
+                return false;
+            }
+
+            return true;
+        }));
+
+        foreach ($categories as &$category) {
+            $category['item_count'] = (int)($counts[$category['id']] ?? 0);
+            $category['has_children'] = isset($childParents[$category['id']]);
+        }
+        unset($category);
+
+        $total = count($categories);
+        $startIndex = ($page - 1) * $results;
+        if ($startIndex >= $total && $total > 0) {
+            $page = 1;
+            $startIndex = 0;
+        }
+        $categories = array_slice($categories, $startIndex, $results);
+
+        $queryBase = 'index.php?r=adm/knowledgerepo/categories'
+            . '&filter_text=' . urlencode($filters['search'])
+            . '&filter_status=' . urlencode($filters['status'])
+            . '&filter_parent=' . urlencode($filters['parent'])
+            . '&results=' . $results;
+        require_once _base_ . '/lib/lib.navbar.php';
+        $navBar = new NavBar('first', $results, $total, 'link');
+        $navBar->setLink($queryBase);
+        $pagination = $navBar->getNavBar();
+
+        $parentFilterOptions = ['all' => 'All', 'none' => 'No Parent Category'];
+        $modalParentOptions = ['' => 'No parent category'];
+        foreach ($allCategories as $category) {
+            $label = str_repeat('— ', (int)$category['depth']) . $category['name'];
+            $parentFilterOptions[(string)$category['id']] = $label;
+            $modalParentOptions[(string)$category['id']] = $label;
+        }
+
         $this->render('categories', [
             'permissions' => $this->permissions,
-            'categories' => $this->model->getCategoryTree(),
-            'categoryCounts' => $counts,
-            'parentOptions' => $this->categoryOptionsWithNone(),
+            'categories' => $categories,
+            'filters' => $filters,
+            'hasFilters' => $filters['search'] !== '' || $filters['status'] !== '' || $filters['parent'] !== 'all',
+            'parentFilterOptions' => $parentFilterOptions,
+            'modalParentOptions' => $modalParentOptions,
+            'total' => $total,
+            'startIndex' => $startIndex,
+            'pagination' => is_string($pagination) ? $pagination : '',
             'authenticRequest' => Util::getSignature(),
             'ajaxUrl' => 'ajax.adm_server.php?r=adm/knowledgerepo',
             'saveUrl' => 'index.php?r=adm/knowledgerepo/savecategory',
             'backUrl' => 'index.php?r=adm/knowledgerepo/show',
             'jsLang' => [
-                'confirmDelete' => Lang::t('_DEL', 'standard') . '?',
+                'confirmDelete' => 'Delete Category',
             ],
         ]);
     }
@@ -490,16 +575,37 @@ class KnowledgerepoAdmController extends AdmController
         $result = $this->model->saveCategory([
             'id' => (int)\FormaLms\lib\Get::pReq('id', DOTY_INT, 0),
             'name' => (string)\FormaLms\lib\Get::pReq('name', DOTY_STRING, ''),
+            'slug' => (string)\FormaLms\lib\Get::pReq('slug', DOTY_STRING, ''),
             'parent_id' => (int)\FormaLms\lib\Get::pReq('parent_id', DOTY_INT, 0),
             'description' => (string)\FormaLms\lib\Get::pReq('description', DOTY_STRING, ''),
             'status' => (string)\FormaLms\lib\Get::pReq('status', DOTY_ALPHANUM, 'active'),
+            'sort_order' => (int)\FormaLms\lib\Get::pReq('sort_order', DOTY_INT, 0),
         ]);
 
         foreach ($result['errors'] as $errorKey) {
-            UIFeedback::error(Lang::t($errorKey, 'knowledgerepo'));
+            UIFeedback::error($errorKey);
         }
 
         Util::jump_to('index.php?r=adm/knowledgerepo/categories' . ($result['ok'] ? '&success=1' : '&error=1'));
+    }
+
+    public function savecategoryajax()
+    {
+        if (!$this->permissions['manage_categories']) {
+            return $this->jsonOut(['success' => false, 'errors' => ['You do not have permission to manage categories.']]);
+        }
+
+        $result = $this->model->saveCategory([
+            'id' => (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0),
+            'name' => (string)\FormaLms\lib\Get::req('name', DOTY_STRING, ''),
+            'slug' => (string)\FormaLms\lib\Get::req('slug', DOTY_STRING, ''),
+            'parent_id' => (int)\FormaLms\lib\Get::req('parent_id', DOTY_INT, 0),
+            'description' => (string)\FormaLms\lib\Get::req('description', DOTY_STRING, ''),
+            'status' => (string)\FormaLms\lib\Get::req('status', DOTY_ALPHANUM, 'active'),
+            'sort_order' => (int)\FormaLms\lib\Get::req('sort_order', DOTY_INT, 0),
+        ]);
+
+        $this->jsonOut(['success' => (bool)$result['ok'], 'errors' => $result['errors']]);
     }
 
     public function delcategory()
@@ -508,7 +614,16 @@ class KnowledgerepoAdmController extends AdmController
             return $this->jsonOut(['success' => false]);
         }
 
-        $this->jsonOut(['success' => $this->model->deleteCategory((int)\FormaLms\lib\Get::req('id', DOTY_INT, 0))]);
+        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $dependencies = $this->model->getCategoryDependencies($id);
+        if ($dependencies['items'] > 0) {
+            return $this->jsonOut(['success' => false, 'message' => 'This category cannot be deleted because it contains knowledge items.']);
+        }
+        if ($dependencies['children'] > 0) {
+            return $this->jsonOut(['success' => false, 'message' => 'Move or delete its subcategories first.']);
+        }
+
+        $this->jsonOut(['success' => $this->model->deleteCategory($id), 'message' => 'Category deleted.']);
     }
 
     public function movecategory()
@@ -623,7 +738,7 @@ class KnowledgerepoAdmController extends AdmController
             : null;
 
         if ($item === null) {
-            UIFeedback::error(Lang::t('_KNR_ERR_NOT_FOUND', 'knowledgerepo'));
+            UIFeedback::error('Knowledge item not found');
             Util::jump_to('index.php?r=adm/knowledgerepo/show&error=1');
         }
 
@@ -681,14 +796,14 @@ class KnowledgerepoAdmController extends AdmController
     {
         $options = [];
         if ($withAll) {
-            $options[''] = Lang::t('_KNR_ALL', 'knowledgerepo');
+            $options[''] = 'All types';
         }
         $options += [
-            'product' => Lang::t('_KNR_PRODUCTS', 'knowledgerepo'),
-            'policy' => Lang::t('_KNR_POLICIES', 'knowledgerepo'),
-            'sop' => Lang::t('_KNR_SOPS', 'knowledgerepo'),
-            'faq' => Lang::t('_KNR_FAQS', 'knowledgerepo'),
-            'general' => Lang::t('_KNR_GENERAL', 'knowledgerepo'),
+            'product' => 'Products',
+            'policy' => 'Policies',
+            'sop' => 'SOPs',
+            'faq' => 'FAQs',
+            'general' => 'General',
         ];
 
         return $options;
@@ -698,13 +813,13 @@ class KnowledgerepoAdmController extends AdmController
     {
         $options = [];
         if ($withAll) {
-            $options[''] = Lang::t('_KNR_ALL', 'knowledgerepo');
+            $options[''] = 'All statuses';
         }
         $options += [
-            'draft' => Lang::t('_KNR_DRAFT', 'knowledgerepo'),
-            'published' => Lang::t('_KNR_PUBLISHED', 'knowledgerepo'),
-            'archived' => Lang::t('_KNR_ARCHIVED', 'knowledgerepo'),
-            'expired' => Lang::t('_KNR_EXPIRED', 'knowledgerepo'),
+            'draft' => 'Draft',
+            'published' => 'Published',
+            'archived' => 'Archived',
+            'expired' => 'Expired',
         ];
 
         return $options;
@@ -712,12 +827,12 @@ class KnowledgerepoAdmController extends AdmController
 
     private function categoryOptionsWithAll(): array
     {
-        return ['' => Lang::t('_KNR_ALL', 'knowledgerepo')] + $this->model->getCategoryOptions();
+        return ['' => 'All categories'] + $this->model->getCategoryOptions();
     }
 
     private function categoryOptionsWithNone(): array
     {
-        return ['' => Lang::t('_KNR_NO_CATEGORY', 'knowledgerepo')] + $this->model->getCategoryOptions();
+        return ['' => 'No category'] + $this->model->getCategoryOptions();
     }
 
     private function emptyItem(): array

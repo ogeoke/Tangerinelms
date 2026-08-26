@@ -44,6 +44,25 @@
 
     // ================================================================== SHOW PAGE
 
+    // Keep action menus out of the responsive table's overflow context. Bootstrap's
+    // Popper instance still anchors the menu to its toggle after it moves to body.
+    $(document).on('show.bs.dropdown', '.kr-actions-cell .dropdown', function () {
+        var menu = this.querySelector('.kr-dropdown-menu');
+        if (!menu) { return; }
+        menu.krDropdownHome = this;
+        document.body.appendChild(menu);
+    });
+
+    $(document).on('hidden.bs.dropdown', '.kr-actions-cell .dropdown', function () {
+        var menu = document.body.querySelector('.kr-dropdown-menu.kr-dropdown-open');
+        if (menu && menu.krDropdownHome) { menu.krDropdownHome.appendChild(menu); }
+    });
+
+    $(document).on('shown.bs.dropdown', '.kr-actions-cell .dropdown', function () {
+        var menus = document.body.querySelectorAll('.kr-dropdown-menu.show');
+        if (menus.length) { menus[menus.length - 1].classList.add('kr-dropdown-open'); }
+    });
+
     $(document).on('click', '.kr-delete', function () {
         var id = this.getAttribute('data-id');
         if (typeof Swal !== 'undefined') {
@@ -499,15 +518,103 @@
 
     // ============================================================= CATEGORIES PAGE
 
+    function slugifyCategory(value) {
+        return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    }
+
+    function resetCategoryModal() {
+        var form = document.querySelector('.kr-category-form');
+        if (!form) { return; }
+        form.reset();
+        form.querySelector('[name="id"]').value = '0';
+        form.querySelector('[name="sort_order"]').value = '0';
+        form.querySelector('[name="slug"]').dataset.manual = '0';
+        document.getElementById('krCategoryModalTitle').textContent = 'New Category';
+        form.querySelector('.kr-category-save span').textContent = 'Save Category';
+        form.querySelector('.kr-category-errors').classList.add('d-none');
+        Array.from(form.querySelector('[name="parent_id"]').options).forEach(function (option) {
+            option.disabled = false;
+        });
+    }
+
+    $(document).on('click', '.kr-new-category', resetCategoryModal);
+
     $(document).on('click', '.kr-cat-edit', function () {
         var form = document.querySelector('.kr-category-form');
         if (!form) { return; }
-        form.querySelector('[name="id"]').value = this.getAttribute('data-id');
+        var id = this.getAttribute('data-id');
+        form.querySelector('[name="id"]').value = id;
         form.querySelector('[name="name"]').value = this.getAttribute('data-name');
+        form.querySelector('[name="slug"]').value = this.getAttribute('data-slug') || '';
+        form.querySelector('[name="slug"]').dataset.manual = '1';
         form.querySelector('[name="parent_id"]').value = this.getAttribute('data-parent') || '';
         form.querySelector('[name="description"]').value = this.getAttribute('data-description') || '';
-        form.querySelector('[name="status"]').value = this.getAttribute('data-status') || 'active';
-        form.scrollIntoView({ behavior: 'smooth' });
+        form.querySelector('[name="sort_order"]').value = this.getAttribute('data-sort-order') || '0';
+        var status = form.querySelector('[name="status"][value="' + (this.getAttribute('data-status') || 'active') + '"]');
+        if (status) { status.checked = true; }
+        Array.from(form.querySelector('[name="parent_id"]').options).forEach(function (option) {
+            option.disabled = option.value === id;
+        });
+        document.getElementById('krCategoryModalTitle').textContent = 'Edit Category';
+        form.querySelector('.kr-category-save span').textContent = 'Save Changes';
+        form.querySelector('.kr-category-errors').classList.add('d-none');
+    });
+
+    $(document).on('input', '.kr-category-form [name="name"]', function () {
+        var slug = this.form.querySelector('[name="slug"]');
+        if (slug.dataset.manual !== '1') { slug.value = slugifyCategory(this.value); }
+    });
+
+    $(document).on('input', '.kr-category-form [name="slug"]', function () {
+        this.dataset.manual = this.value ? '1' : '0';
+    });
+
+    $(document).on('submit', '.kr-category-form', function (event) {
+        event.preventDefault();
+        var form = this;
+        var errors = form.querySelector('.kr-category-errors');
+        var name = form.querySelector('[name="name"]').value.trim();
+        if (!name) {
+            errors.textContent = 'Category name is required.';
+            errors.classList.remove('d-none');
+            form.querySelector('[name="name"]').focus();
+            return;
+        }
+        var saveButton = form.querySelector('.kr-category-save');
+        saveButton.disabled = true;
+        post('savecategoryajax', {
+            id: form.querySelector('[name="id"]').value,
+            name: name,
+            slug: form.querySelector('[name="slug"]').value,
+            parent_id: form.querySelector('[name="parent_id"]').value,
+            status: form.querySelector('[name="status"]:checked').value,
+            sort_order: form.querySelector('[name="sort_order"]').value,
+            description: form.querySelector('[name="description"]').value
+        }).then(function (json) {
+            if (json.success) { window.location.reload(); return; }
+            errors.textContent = json.errors && json.errors.length ? json.errors.join(' ') : 'The category could not be saved.';
+            errors.classList.remove('d-none');
+            saveButton.disabled = false;
+        }).catch(function () {
+            errors.textContent = 'The category could not be saved.';
+            errors.classList.remove('d-none');
+            saveButton.disabled = false;
+        });
+    });
+
+    $(document).on('click', '.kr-category-caret', function () {
+        var parentId = this.getAttribute('data-category-id');
+        var collapsed = this.getAttribute('aria-expanded') === 'true';
+        var descendants = [parentId];
+        document.querySelectorAll('.kr-category-row').forEach(function (row) {
+            if (descendants.indexOf(row.getAttribute('data-parent-id')) !== -1) {
+                descendants.push(row.getAttribute('data-id'));
+                row.classList.toggle('kr-category-collapsed', collapsed);
+            }
+        });
+        this.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        this.setAttribute('aria-label', (collapsed ? 'Expand ' : 'Collapse ') + this.closest('tr').querySelector('.kr-category-name span:last-child').textContent);
+        this.querySelector('i').className = collapsed ? 'fas fa-chevron-right' : 'fas fa-chevron-down';
     });
 
     $(document).on('click', '.kr-cat-move-up, .kr-cat-move-down', function () {
@@ -520,13 +627,18 @@
     $(document).on('click', '.kr-cat-delete', function () {
         var btn = this;
         var doDelete = function () {
-            post('delcategory', { id: btn.getAttribute('data-id') }).then(function () { window.location.reload(); });
+            post('delcategory', { id: btn.getAttribute('data-id') }).then(function (json) {
+                if (json.success) { window.location.reload(); return; }
+                if (typeof Swal !== 'undefined') { Swal.fire({ icon: 'error', text: json.message || 'The category could not be deleted.' }); }
+            });
         };
         if (typeof Swal !== 'undefined') {
             Swal.fire({
-                title: krConfig.lang.confirmDelete,
+                title: 'Delete Category',
+                text: 'Are you sure you want to delete "' + btn.getAttribute('data-name') + '"? This action cannot be undone.',
                 icon: 'warning', showCancelButton: true,
-                confirmButtonText: krConfig.lang.confirmDelete,
+                confirmButtonText: 'Delete Category',
+                cancelButtonText: 'Cancel',
                 buttonsStyling: false,
                 customClass: { confirmButton: 'forma-button btn-sm me-2', cancelButton: 'forma-button forma-button-v1 btn-sm' }
             }).then(function (r) { if (r.isConfirmed) { doDelete(); } });

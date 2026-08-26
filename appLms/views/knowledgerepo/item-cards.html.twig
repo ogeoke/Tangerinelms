@@ -3,11 +3,11 @@
     <div class="kr-card">
         <span class="kr-card__type">
             {{- attribute({
-                'product': Lang_translate('_KNR_PRODUCTS', 'knowledgerepo'),
-                'policy': Lang_translate('_KNR_POLICIES', 'knowledgerepo'),
-                'sop': Lang_translate('_KNR_SOPS', 'knowledgerepo'),
-                'faq': Lang_translate('_KNR_FAQS', 'knowledgerepo'),
-                'general': Lang_translate('_KNR_GENERAL', 'knowledgerepo')
+                'product': 'Products',
+                'policy': 'Policies',
+                'sop': 'SOPs',
+                'faq': 'FAQs',
+                'general': 'General'
             }, item.type) -}}
         </span>
         <div class="kr-card__title"><a href="{{ itemUrl }}{{ item.id }}">{{ item.title }}</a></div>

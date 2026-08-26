@@ -28,7 +28,7 @@
                         {% endif %}
                         {% if item.status == 'published' %}
                         <button type="button" class="forma-button forma-button-v1 btn-sm kr-archive" data-id="{{ item.id }}">
-                            <i class="fas fa-archive"></i> {{ Lang_translate('_KNR_ARCHIVE', 'knowledgerepo') }}
+                            <i class="fas fa-archive"></i> {{ 'Archive' }}
                         </button>
                         {% endif %}
                     {% endif %}
@@ -45,13 +45,13 @@
         <div class="col-6 col-md-3">
             <div class="card shadow-sm border-0 h-100">
                 <div class="card-body py-3">
-                    <div class="kr-stat-label">{{ Lang_translate('_KNR_STATUS', 'knowledgerepo') }}</div>
+                    <div class="kr-stat-label">{{ 'Status' }}</div>
                     {% if item.status == 'published' %}
-                        <span class="badge bg-success fs-6">{{ Lang_translate('_KNR_PUBLISHED', 'knowledgerepo') }}</span>
+                        <span class="badge bg-success fs-6">{{ 'Published' }}</span>
                     {% elseif item.status == 'draft' %}
-                        <span class="badge bg-warning text-dark fs-6">{{ Lang_translate('_KNR_DRAFT', 'knowledgerepo') }}</span>
+                        <span class="badge bg-warning text-dark fs-6">{{ 'Draft' }}</span>
                     {% else %}
-                        <span class="badge bg-secondary fs-6">{{ Lang_translate('_KNR_ARCHIVED', 'knowledgerepo') }}</span>
+                        <span class="badge bg-secondary fs-6">{{ 'Archived' }}</span>
                     {% endif %}
                 </div>
             </div>
@@ -59,13 +59,13 @@
         <div class="col-6 col-md-3">
             <div class="card shadow-sm border-0 h-100">
                 <div class="card-body py-3">
-                    <div class="kr-stat-label">{{ Lang_translate('_KNR_TYPE', 'knowledgerepo') }}</div>
+                    <div class="kr-stat-label">{{ 'Type' }}</div>
                     {% set typeLabels = {
-                        'product': Lang_translate('_KNR_PRODUCTS', 'knowledgerepo'),
-                        'policy': Lang_translate('_KNR_POLICIES', 'knowledgerepo'),
-                        'sop': Lang_translate('_KNR_SOPS', 'knowledgerepo'),
-                        'faq': Lang_translate('_KNR_FAQS', 'knowledgerepo'),
-                        'general': Lang_translate('_KNR_GENERAL', 'knowledgerepo')
+                        'product': 'Products',
+                        'policy': 'Policies',
+                        'sop': 'SOPs',
+                        'faq': 'FAQs',
+                        'general': 'General'
                     } %}
                     <span class="kr-tag-chip" style="font-size:13px">{{ typeLabels[item.type] is defined ? typeLabels[item.type] : item.type }}</span>
                 </div>
@@ -74,7 +74,7 @@
         <div class="col-6 col-md-3">
             <div class="card shadow-sm border-0 h-100">
                 <div class="card-body py-3">
-                    <div class="kr-stat-label">{{ Lang_translate('_KNR_CATEGORY', 'knowledgerepo') }}</div>
+                    <div class="kr-stat-label">{{ 'Category' }}</div>
                     <div style="font-size:14px">{{ item.category_name ? item.category_name : '—' }}</div>
                 </div>
             </div>
@@ -82,7 +82,7 @@
         <div class="col-6 col-md-3">
             <div class="card shadow-sm border-0 h-100">
                 <div class="card-body py-3">
-                    <div class="kr-stat-label">{{ Lang_translate('_KNR_FEATURED', 'knowledgerepo') }}</div>
+                    <div class="kr-stat-label">{{ 'Featured' }}</div>
                     {% if item.is_featured %}
                         <span style="font-size:20px"><i class="fas fa-star text-warning"></i> {{ Lang_translate('_YES', 'standard') }}</span>
                     {% else %}
@@ -97,7 +97,7 @@
         <div class="col-6 col-md-3">
             <div class="card shadow-sm border-0 h-100">
                 <div class="card-body py-3">
-                    <div class="kr-stat-label">{{ Lang_translate('_KNR_PUBLISHED_AT', 'knowledgerepo') }}</div>
+                    <div class="kr-stat-label">{{ 'Published' }}</div>
                     <div style="font-size:13px">{{ item.published_at ? item.published_at : '—' }}</div>
                 </div>
             </div>
@@ -105,7 +105,7 @@
         <div class="col-6 col-md-3">
             <div class="card shadow-sm border-0 h-100">
                 <div class="card-body py-3">
-                    <div class="kr-stat-label">{{ Lang_translate('_KNR_REVIEW_DATE', 'knowledgerepo') }}</div>
+                    <div class="kr-stat-label">{{ 'Review Date' }}</div>
                     <div style="font-size:13px">{{ item.review_date ? item.review_date : '—' }}</div>
                 </div>
             </div>
@@ -113,10 +113,10 @@
         <div class="col-6 col-md-3">
             <div class="card shadow-sm border-0 h-100">
                 <div class="card-body py-3">
-                    <div class="kr-stat-label">{{ Lang_translate('_KNR_EXPIRY_DATE', 'knowledgerepo') }}</div>
+                    <div class="kr-stat-label">{{ 'Expiry Date' }}</div>
                     <div style="font-size:13px">
                         {{ item.expiry_date ? item.expiry_date : '—' }}
-                        {% if item.is_expired %}<span class="kr-expired-flag ms-1">{{ Lang_translate('_KNR_EXPIRED', 'knowledgerepo') }}</span>{% endif %}
+                        {% if item.is_expired %}<span class="kr-expired-flag ms-1">{{ 'Expired' }}</span>{% endif %}
                     </div>
                 </div>
             </div>
@@ -145,7 +145,7 @@
     {% if item.tags %}
     <div class="box mb-4">
         <div class="box-body">
-            <h5 class="mb-2" style="font-size:.9rem;font-weight:600;color:#495057">{{ Lang_translate('_KNR_TAGS', 'knowledgerepo') }}</h5>
+            <h5 class="mb-2" style="font-size:.9rem;font-weight:600;color:#495057">{{ 'Tags' }}</h5>
             {% for t in item.tags %}
                 <span class="kr-tag-chip" style="font-size:12px">{{ t.name }}</span>
             {% endfor %}
@@ -158,7 +158,7 @@
     <div class="box mb-4">
         <div class="box-header">
             <h5 class="box-title border-0 fw-bold mb-0" style="font-size:.95rem">
-                <i class="fas fa-puzzle-piece me-1 text-primary"></i> {{ Lang_translate('_KNR_CONTENT_BLOCKS', 'knowledgerepo') }}
+                <i class="fas fa-puzzle-piece me-1 text-primary"></i> Content Builder
             </h5>
         </div>
         <div class="box-body">
@@ -212,7 +212,7 @@
     <div class="box mb-4">
         <div class="box-header">
             <h5 class="box-title border-0 fw-bold mb-0" style="font-size:.95rem">
-                <i class="fas fa-paperclip me-1 text-primary"></i> {{ Lang_translate('_KNR_ATTACHMENTS', 'knowledgerepo') }}
+                <i class="fas fa-paperclip me-1 text-primary"></i> {{ 'Attachments' }}
             </h5>
         </div>
         <div class="box-body">
@@ -221,7 +221,7 @@
                     <li>
                         <i class="fas fa-file me-2 text-muted"></i>
                         <a href="{{ downloadUrl }}{{ att.id }}">{{ att.original_filename }}</a>
-                        <small class="text-muted ms-2">({{ att.file_size }} B{% if att.download_count > 0 %}, {{ att.download_count }} {{ Lang_translate('_KNR_DOWNLOADS', 'knowledgerepo') }}{% endif %})</small>
+                        <small class="text-muted ms-2">({{ att.file_size }} B{% if att.download_count > 0 %}, {{ att.download_count }} {{ 'downloads' }}{% endif %})</small>
                     </li>
                 {% endfor %}
             </ul>
@@ -234,7 +234,7 @@
     <div class="box mb-4">
         <div class="box-header">
             <h5 class="box-title border-0 fw-bold mb-0" style="font-size:.95rem">
-                <i class="fas fa-link me-1 text-primary"></i> {{ Lang_translate('_KNR_RELATED_ITEMS', 'knowledgerepo') }}
+                <i class="fas fa-link me-1 text-primary"></i> Related Knowledge
             </h5>
         </div>
         <div class="box-body">
@@ -262,7 +262,7 @@ var krConfig = {
     ajaxUrl: '{{ ajaxUrl|raw }}',
     authenticRequest: '{{ authenticRequest }}',
     lang: {
-        confirmDeleteItem: '{{ Lang_translate('_KNR_CONFIRM_DELETE', 'knowledgerepo') }}'
+        confirmDeleteItem: '{{ 'Are you sure you want to delete this?' }}'
     }
 };
 </script>

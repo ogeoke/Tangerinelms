@@ -1,5 +1,5 @@
 {{ Template_getContentHeader(
-    Lang_translate('_KNR_TAGS', 'knowledgerepo'),
+    'Tags',
     [{'label': Lang_translate('_KNOWLEDGE_REPO', 'menu_over'), 'url': 'index.php?r=adm/knowledgerepo/show'}]
 ) }}
 <div class="row">
@@ -9,8 +9,8 @@
         <div class="box-header">
             <div class="row align-items-center g-2">
                 <div class="col">
-                    <h3 class="box-title border-0 primary-color fw-bold"><i class="fas fa-tags me-1"></i> {{ Lang_translate('_KNR_TAGS', 'knowledgerepo') }}</h3>
-                    <h6 class="box-subtitle text-muted">{{ Lang_translate('_KNR_TAGS_HELP_PAGE', 'knowledgerepo') }}</h6>
+                    <h3 class="box-title border-0 primary-color fw-bold"><i class="fas fa-tags me-1"></i> {{ 'Tags' }}</h3>
+                    <h6 class="box-subtitle text-muted">{{ 'Manage tags used to classify knowledge items.' }}</h6>
                 </div>
                 <div class="col-auto">
                     <a class="forma-button forma-button-v1 btn-sm" href="{{ backUrl }}">
@@ -51,8 +51,8 @@
                 <table class="table table-hover table-striped m-0">
                     <thead class="table-light">
                         <tr>
-                            <th>{{ Lang_translate('_KNR_NAME', 'knowledgerepo') }}</th>
-                            <th style="text-align:center">{{ Lang_translate('_KNR_ITEMS', 'knowledgerepo') }}</th>
+                            <th>{{ 'Name' }}</th>
+                            <th style="text-align:center">{{ 'Items' }}</th>
                             {% if permissions.manage_tags %}
                             <th style="width:120px;text-align:right">{{ Lang_translate('_ACTIONS', 'standard') }}</th>
                             {% endif %}
@@ -85,7 +85,7 @@
                             <td colspan="3">
                                 <div class="kr-empty-state">
                                     <i class="fas fa-tags"></i>
-                                    <p class="mb-0 fw-bold">{{ Lang_translate('_KNR_NO_TAGS', 'knowledgerepo') }}</p>
+                                    <p class="mb-0 fw-bold">{{ 'No tags defined.' }}</p>
                                 </div>
                             </td>
                         </tr>

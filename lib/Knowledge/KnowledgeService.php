@@ -295,21 +295,21 @@ class KnowledgeService
         $slugInput = trim((string)($data['slug'] ?? ''));
 
         if ($title === '') {
-            $errors[] = '_KNR_ERR_TITLE_REQUIRED';
+            $errors[] = 'The title is required.';
         }
         if (!in_array($type, $this->getTypes(), true)) {
-            $errors[] = '_KNR_ERR_INVALID_TYPE';
+            $errors[] = 'Invalid knowledge type.';
         }
         if (!in_array($status, $this->getStatuses(), true)) {
-            $errors[] = '_KNR_ERR_INVALID_STATUS';
+            $errors[] = 'Invalid status.';
         }
         if ($categoryId > 0 && $this->getCategory($categoryId) === null) {
-            $errors[] = '_KNR_ERR_INVALID_CATEGORY';
+            $errors[] = 'The selected category does not exist.';
         }
-        if (in_array('_KNR_ERR_INVALID_TYPE', $errors, true)) {
+        if (in_array('Invalid knowledge type.', $errors, true)) {
             $type = self::TYPE_GENERAL;
         }
-        if (in_array('_KNR_ERR_INVALID_STATUS', $errors, true)) {
+        if (in_array('Invalid status.', $errors, true)) {
             $status = self::STATUS_DRAFT;
         }
         if ($categoryId <= 0) {
@@ -322,7 +322,7 @@ class KnowledgeService
 
         $existing = $id > 0 ? $this->getItem($id) : null;
         if ($id > 0 && $existing === null) {
-            return ['ok' => false, 'errors' => ['_KNR_ERR_NOT_FOUND'], 'id' => 0];
+            return ['ok' => false, 'errors' => ['Knowledge item not found'], 'id' => 0];
         }
 
         $baseSlug = $slugInput !== '' ? $this->slugify($slugInput) : $this->slugify($title);
@@ -365,7 +365,7 @@ class KnowledgeService
                 . sql_get_current_date() . ')';
 
             if (!sql_query($query)) {
-                return ['ok' => false, 'errors' => ['_OPERATION_FAILURE'], 'id' => 0];
+                return ['ok' => false, 'errors' => ['Operation failed.'], 'id' => 0];
             }
             $id = (int)sql_insert_id();
         } else {
@@ -385,7 +385,7 @@ class KnowledgeService
                 . 'WHERE id = ' . $this->i($id);
 
             if (!sql_query($query)) {
-                return ['ok' => false, 'errors' => ['_OPERATION_FAILURE'], 'id' => $id];
+                return ['ok' => false, 'errors' => ['Operation failed.'], 'id' => $id];
             }
         }
 
@@ -547,7 +547,7 @@ class KnowledgeService
         $title = trim((string)($data['title'] ?? ''));
 
         if ($itemId <= 0 || $this->getItem($itemId) === null) {
-            $errors[] = '_KNR_ERR_NOT_FOUND';
+            $errors[] = 'Knowledge item not found';
         }
         if (!in_array($contentType, $this->getContentTypes(), true)) {
             $contentType = self::CONTENT_HTML;
@@ -558,12 +558,12 @@ class KnowledgeService
         $answer = (string)($data['answer'] ?? '');
 
         if ($contentType === self::CONTENT_FAQ && $question === '') {
-            $errors[] = '_KNR_ERR_TITLE_REQUIRED';
+            $errors[] = 'The title is required';
         }
         if (in_array($contentType, [self::CONTENT_LINK, self::CONTENT_VIDEO], true)) {
             $content = $this->sanitizeUrl(trim($content));
             if ($content === '') {
-                $errors[] = '_KNR_ERR_TITLE_REQUIRED';
+                $errors[] = 'The title is required';
             }
         }
         if ($contentType === self::CONTENT_HTML) {
@@ -582,7 +582,7 @@ class KnowledgeService
         if ($id > 0) {
             $current = $this->getContent($id);
             if ($current === null) {
-                return ['ok' => false, 'errors' => ['_KNR_ERR_NOT_FOUND'], 'id' => $id];
+                return ['ok' => false, 'errors' => ['Knowledge item not found'], 'id' => $id];
             }
 
             $query = 'UPDATE knowledge_contents SET '
@@ -613,7 +613,7 @@ class KnowledgeService
             . $now . ', ' . $now . ')';
 
         if (!sql_query($query)) {
-            return ['ok' => false, 'errors' => ['_OPERATION_FAILURE'], 'id' => 0];
+            return ['ok' => false, 'errors' => ['Operation failed.'], 'id' => 0];
         }
 
         return ['ok' => true, 'errors' => [], 'id' => (int)sql_insert_id()];
@@ -893,25 +893,37 @@ class KnowledgeService
         $parentId = (int)($data['parent_id'] ?? 0);
         $description = (string)($data['description'] ?? '');
         $status = ($data['status'] ?? 'active') === 'inactive' ? 'inactive' : 'active';
+        $sortOrder = max(0, (int)($data['sort_order'] ?? 0));
+        $slugInput = trim((string)($data['slug'] ?? ''));
 
         if ($name === '') {
-            return ['ok' => false, 'errors' => ['_KNR_ERR_TITLE_REQUIRED']];
+            return ['ok' => false, 'errors' => ['Category name is required.']];
+        }
+
+        if ($slugInput !== '') {
+            $requestedSlug = $this->slugify($slugInput);
+            $slugQuery = 'SELECT id FROM knowledge_categories WHERE slug = ' . $this->q($requestedSlug)
+                . ($id > 0 ? ' AND id != ' . $this->i($id) : '');
+            $slugResult = sql_query($slugQuery);
+            if ($slugResult && sql_fetch_assoc($slugResult)) {
+                return ['ok' => false, 'errors' => ['A category with this slug already exists.']];
+            }
         }
 
         if ($parentId > 0) {
             if ($parentId === $id) {
-                return ['ok' => false, 'errors' => ['_KNR_ERR_INVALID_CATEGORY']];
+                return ['ok' => false, 'errors' => ['A category cannot be its own parent.']];
             }
             $parent = $this->getCategory($parentId);
             if ($parent === null) {
-                return ['ok' => false, 'errors' => ['_KNR_ERR_INVALID_CATEGORY']];
+                return ['ok' => false, 'errors' => ['Invalid parent category.']];
             }
             // prevent cycles
             $walker = $parent;
             $guard = 0;
             while ($walker !== null && $walker['parent_id'] !== null && $guard < 100) {
                 if ($walker['parent_id'] === $id) {
-                    return ['ok' => false, 'errors' => ['_KNR_ERR_INVALID_CATEGORY']];
+                    return ['ok' => false, 'errors' => ['A category cannot be moved beneath one of its subcategories.']];
                 }
                 $walker = $this->getCategory((int)$walker['parent_id']);
                 ++$guard;
@@ -921,20 +933,25 @@ class KnowledgeService
         }
 
         $now = sql_get_current_date();
+        $slug = $this->uniqueSlug(
+            'knowledge_categories',
+            $this->slugify($slugInput !== '' ? $slugInput : $name),
+            $id
+        );
 
         if ($id > 0 && $this->getCategory($id) !== null) {
             $query = 'UPDATE knowledge_categories SET '
                 . 'name = ' . $this->q($name) . ', '
+                . 'slug = ' . $this->q($slug) . ', '
                 . 'parent_id = ' . ($parentId === null ? 'NULL' : $this->i($parentId)) . ', '
                 . 'description = ' . $this->qn($description) . ', '
                 . 'status = ' . $this->q($status) . ', '
+                . 'sort_order = ' . $this->i($sortOrder) . ', '
                 . 'updated_at = ' . $now . ' '
                 . 'WHERE id = ' . $this->i($id);
 
             return ['ok' => (bool)sql_query($query), 'errors' => []];
         }
-
-        $slug = $this->uniqueSlug('knowledge_categories', $this->slugify($name), 0);
 
         $query = 'INSERT INTO knowledge_categories '
             . '(parent_id, name, slug, description, status, sort_order, created_at, updated_at) VALUES ('
@@ -943,7 +960,7 @@ class KnowledgeService
             . $this->q($slug) . ', '
             . $this->qn($description) . ', '
             . $this->q($status) . ', '
-            . '0, ' . $now . ', ' . $now . ')';
+            . $this->i($sortOrder) . ', ' . $now . ', ' . $now . ')';
 
         $ok = (bool)sql_query($query);
 
@@ -957,15 +974,28 @@ class KnowledgeService
             return false;
         }
 
-        $parentId = $category['parent_id'];
-
-        // re-parent children
-        sql_query('UPDATE knowledge_categories SET parent_id = ' . ($parentId === null ? 'NULL' : $this->i($parentId))
-            . ' WHERE parent_id = ' . $this->i($id));
-        // detach items
-        sql_query('UPDATE knowledge_items SET category_id = NULL WHERE category_id = ' . $this->i($id));
+        $dependencies = $this->getCategoryDependencies($id);
+        if ($dependencies['children'] > 0 || $dependencies['items'] > 0) {
+            return false;
+        }
 
         return (bool)sql_query('DELETE FROM knowledge_categories WHERE id = ' . $this->i($id));
+    }
+
+    /** @return array{children:int,items:int} */
+    public function getCategoryDependencies(int $id): array
+    {
+        $counts = ['children' => 0, 'items' => 0];
+        $res = sql_query('SELECT COUNT(*) AS total FROM knowledge_categories WHERE parent_id = ' . $this->i($id));
+        if ($res && $row = sql_fetch_assoc($res)) {
+            $counts['children'] = (int)$row['total'];
+        }
+        $res = sql_query('SELECT COUNT(*) AS total FROM knowledge_items WHERE category_id = ' . $this->i($id));
+        if ($res && $row = sql_fetch_assoc($res)) {
+            $counts['items'] = (int)$row['total'];
+        }
+
+        return $counts;
     }
 
     public function moveCategory(int $id, string $direction): bool
@@ -1256,7 +1286,7 @@ class KnowledgeService
     public function syncRelations(int $itemId, array $relatedIds): array
     {
         if ($this->getItem($itemId) === null) {
-            return ['ok' => false, 'errors' => ['_KNR_ERR_NOT_FOUND']];
+            return ['ok' => false, 'errors' => ['Knowledge item not found']];
         }
 
         $validated = [];
@@ -1267,14 +1297,14 @@ class KnowledgeService
                 continue;
             }
             if ($relatedId === $itemId) {
-                $errors[] = '_KNR_ERR_SELF_RELATION';
+                $errors[] = 'A knowledge item cannot be related to itself';
                 continue;
             }
             if (isset($validated[$relatedId])) {
                 continue;
             }
             if ($this->getItem($relatedId) === null) {
-                $errors[] = '_KNR_ERR_INVALID_RELATED';
+                $errors[] = 'One or more selected related items do not exist';
                 continue;
             }
             $validated[$relatedId] = true;

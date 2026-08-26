@@ -110,6 +110,11 @@ class KnowledgerepoAdm
         return $this->service->deleteCategory((int)$id);
     }
 
+    public function getCategoryDependencies($id)
+    {
+        return $this->service->getCategoryDependencies((int)$id);
+    }
+
     public function moveCategory($id, $direction)
     {
         return $this->service->moveCategory((int)$id, (string)$direction);

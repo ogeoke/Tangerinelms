@@ -4,11 +4,11 @@
     <div class="kr-view__meta">
         <span class="kr-card__type">
             {{- attribute({
-                'product': Lang_translate('_KNR_PRODUCTS', 'knowledgerepo'),
-                'policy': Lang_translate('_KNR_POLICIES', 'knowledgerepo'),
-                'sop': Lang_translate('_KNR_SOPS', 'knowledgerepo'),
-                'faq': Lang_translate('_KNR_FAQS', 'knowledgerepo'),
-                'general': Lang_translate('_KNR_GENERAL', 'knowledgerepo')
+                'product': 'Products',
+                'policy': 'Policies',
+                'sop': 'SOPs',
+                'faq': 'FAQs',
+                'general': 'General'
             }, item.type) -}}
         </span>
         {% if item.category_name %}<span class="kr-category">{{ item.category_name }}</span>{% endif %}
@@ -61,7 +61,7 @@
 
     {% if itemAttachments %}
         <hr />
-        <h4>{{ Lang_translate('_KNR_ATTACHMENTS', 'knowledgerepo') }}</h4>
+        <h4>{{ 'Attachments' }}</h4>
         <ul class="kr-file-list">
             {% for attachment in itemAttachments %}
                 <li><a href="{{ downloadUrl }}{{ attachment.id }}">{{ attachment.original_filename }}</a></li>
@@ -71,11 +71,11 @@
 
     {% if item.related %}
         <hr />
-        <h4>{{ Lang_translate('_KNR_RELATED_ITEMS', 'knowledgerepo') }}</h4>
+        <h4>Related Knowledge</h4>
         <ul class="kr-related-list">
             {% for related in item.related %}
                 <li><a href="{{ homeUrl }}&search={{ related.title }}">{{ related.title }}</a> &middot;
-                    <a href="index.php?r=lms/knowledgerepo/item&id={{ related.id }}">{{ Lang_translate('_KNR_OPEN_ITEM', 'knowledgerepo') }}</a></li>
+                    <a href="index.php?r=lms/knowledgerepo/item&id={{ related.id }}">{{ 'View' }}</a></li>
             {% endfor %}
         </ul>
     {% endif %}

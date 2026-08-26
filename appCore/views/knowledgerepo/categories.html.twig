@@ -1,154 +1,112 @@
 {{ Template_getContentHeader(
-    Lang_translate('_KNR_CATEGORIES', 'knowledgerepo'),
+    'Category Management',
     [{'label': Lang_translate('_KNOWLEDGE_REPO', 'menu_over'), 'url': 'index.php?r=adm/knowledgerepo/show'}]
 ) }}
-<div class="row">
-<div class="col-12">
 
-    <div class="box mb-4">
-        <div class="box-header">
-            <div class="row align-items-center g-2">
-                <div class="col">
-                    <h3 class="box-title border-0 primary-color fw-bold"><i class="fas fa-sitemap me-1"></i> {{ Lang_translate('_KNR_CATEGORIES', 'knowledgerepo') }}</h3>
-                    <h6 class="box-subtitle text-muted">{{ Lang_translate('_KNR_CATEGORIES_HELP', 'knowledgerepo') }}</h6>
-                </div>
-                <div class="col-auto">
-                    <a class="forma-button forma-button-v1 btn-sm" href="{{ backUrl }}">
-                        <i class="fas fa-arrow-left"></i> {{ Lang_translate('_BACK', 'standard') }}
-                    </a>
-                </div>
-            </div>
+<div class="kr-category-page">
+    <div class="kr-category-intro">
+        <p>Organize knowledge items into categories.</p>
+        {% if permissions.manage_categories %}
+            <button type="button" class="forma-button kr-new-category" data-bs-toggle="modal" data-bs-target="#krCategoryModal">
+                <i class="fas fa-plus"></i> New Category
+            </button>
+        {% endif %}
+    </div>
+
+    <form method="get" action="index.php" class="kr-category-filter">
+        <input type="hidden" name="r" value="adm/knowledgerepo/categories" />
+        <div class="kr-category-search">
+            <i class="fas fa-search" aria-hidden="true"></i>
+            <label class="visually-hidden" for="filter_text">Search categories</label>
+            <input id="filter_text" type="text" name="filter_text" class="form-control" value="{{ filters.search }}" placeholder="Search categories..." />
         </div>
+        <div class="kr-category-filter-field">
+            <label for="filter_status">Status</label>
+            <select id="filter_status" name="filter_status" class="form-select">
+                <option value="">All Status</option><option value="active" {{ filters.status == 'active' ? 'selected' }}>Active</option><option value="inactive" {{ filters.status == 'inactive' ? 'selected' }}>Inactive</option>
+            </select>
+        </div>
+        <div class="kr-category-filter-field">
+            <label for="filter_parent">Parent Category</label>
+            <select id="filter_parent" name="filter_parent" class="form-select">
+                {% for value, label in parentFilterOptions %}<option value="{{ value }}" {{ filters.parent == value ? 'selected' }}>{{ label }}</option>{% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="forma-button kr-category-filter-button"><i class="fas fa-search"></i> Search</button>
+        <a href="index.php?r=adm/knowledgerepo/categories" class="forma-button forma-button-v1 kr-category-filter-button"><i class="fas fa-redo-alt"></i> Reset</a>
+    </form>
 
-        <div class="box-body">
-            {# ── CREATE / EDIT CATEGORY FORM ────────────────── #}
-            {% if permissions.manage_categories %}
-            <div class="card mb-4" style="border:1px solid #e0e0e0;background:#f9f9f9">
-                <div class="card-body p-3">
-                    <h6 class="fw-bold mb-3" id="kr_cat_form_title"><i class="fas fa-plus-circle me-1 text-primary"></i> {{ Lang_translate('_KNR_ADD_CATEGORY', 'knowledgerepo') }}</h6>
-                    <form method="post" action="{{ saveUrl }}" class="kr-category-form">
-                        <input type="hidden" name="authentic_request" value="{{ authenticRequest }}" />
-                        <input type="hidden" name="id" value="0" />
-                        <div class="row g-3">
-                            <div class="col-md-3">
-                                <label class="form-label fw-bold">{{ Lang_translate('_KNR_NAME', 'knowledgerepo') }} *</label>
-                                <input type="text" class="form-control" name="name" maxlength="255" required />
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label fw-bold">{{ Lang_translate('_KNR_PARENT_CATEGORY', 'knowledgerepo') }}</label>
-                                <select name="parent_id" class="form-select">
-                                    {% for val, label in parentOptions %}
-                                        <option value="{{ val }}">{{ label }}</option>
-                                    {% endfor %}
-                                </select>
-                            </div>
-                            <div class="col-md-2">
-                                <label class="form-label fw-bold">{{ Lang_translate('_KNR_STATUS', 'knowledgerepo') }}</label>
-                                <select name="status" class="form-select">
-                                    <option value="active">{{ Lang_translate('_KNR_PUBLISHED', 'knowledgerepo') }}</option>
-                                    <option value="inactive">{{ Lang_translate('_KNR_HIDDEN', 'knowledgerepo') }}</option>
-                                </select>
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label fw-bold">{{ Lang_translate('_SUMMARY', 'standard') }}</label>
-                                <input type="text" class="form-control" name="description" maxlength="500" />
-                            </div>
-                            <div class="col-md-1 d-flex align-items-end">
-                                <button type="submit" class="forma-button btn-sm w-100">
-                                    <i class="fas fa-save"></i> {{ Lang_translate('_SAVE', 'standard') }}
-                                </button>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
-            {% endif %}
-
-            {# ── CATEGORY TABLE ────────────────────────────── #}
-            <div class="table-responsive">
-                <table class="table table-hover table-striped m-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th style="width:40%">{{ Lang_translate('_KNR_NAME', 'knowledgerepo') }}</th>
-                            <th style="width:10%;text-align:center">{{ Lang_translate('_KNR_ITEMS', 'knowledgerepo') }}</th>
-                            <th style="width:10%;text-align:center">{{ Lang_translate('_KNR_STATUS', 'knowledgerepo') }}</th>
-                            {% if permissions.manage_categories %}
-                            <th style="width:15%;text-align:right">{{ Lang_translate('_ACTIONS', 'standard') }}</th>
-                            {% endif %}
-                        </tr>
-                    </thead>
+    <section class="kr-category-card">
+        {% if categories %}
+            <div class="kr-category-table-scroll">
+                <table class="kr-category-table">
+                    <thead><tr><th>Category</th><th>Items</th><th>Status</th><th>Sort Order</th>{% if permissions.manage_categories %}<th>Actions</th>{% endif %}</tr></thead>
                     <tbody>
-                        {% for category in categories %}
-                        <tr data-id="{{ category.id }}">
+                    {% for category in categories %}
+                        <tr class="kr-category-row {{ category.depth > 0 ? 'kr-child-category' }}" data-id="{{ category.id }}" data-parent-id="{{ category.parent_id ?: '' }}">
                             <td>
-                                {% for i in 0..(category.depth - 1) %}
-                                    <span style="display:inline-block;width:20px;border-left:2px solid #dee2e6;margin-left:8px"></span>
-                                {% endfor %}
-                                <strong>{{ category.name }}</strong>
-                                {% if category.description %}
-                                    <div class="text-muted" style="font-size:12px;margin-top:2px">{{ category.description }}</div>
-                                {% endif %}
-                            </td>
-                            <td style="text-align:center">
-                                <span class="badge bg-light text-dark">{{ attribute(categoryCounts, category.id) is defined ? attribute(categoryCounts, category.id) : 0 }}</span>
-                            </td>
-                            <td style="text-align:center">
-                                {% if category.status == 'active' %}
-                                    <span class="badge bg-success">Active</span>
-                                {% else %}
-                                    <span class="badge bg-secondary">{{ Lang_translate('_KNR_HIDDEN', 'knowledgerepo') }}</span>
-                                {% endif %}
-                            </td>
-                            {% if permissions.manage_categories %}
-                            <td style="text-align:right">
-                                <div class="btn-group btn-group-sm">
-                                    <button type="button" class="btn btn-outline-primary kr-cat-edit" data-id="{{ category.id }}"
-                                            data-name="{{ category.name|e('html_attr') }}"
-                                            data-parent="{{ category.parent_id }}"
-                                            data-description="{{ category.description|e('html_attr') }}"
-                                            data-status="{{ category.status }}"
-                                            title="{{ Lang_translate('_MOD', 'standard') }}">
-                                        <i class="fas fa-edit"></i>
-                                    </button>
-                                    <button type="button" class="btn btn-outline-secondary kr-cat-move-up" data-id="{{ category.id }}" title="{{ Lang_translate('_MOVE_UP', 'standard') }}">
-                                        <i class="fas fa-arrow-up"></i>
-                                    </button>
-                                    <button type="button" class="btn btn-outline-secondary kr-cat-move-down" data-id="{{ category.id }}" title="{{ Lang_translate('_MOVE_DOWN', 'standard') }}">
-                                        <i class="fas fa-arrow-down"></i>
-                                    </button>
-                                    <button type="button" class="btn btn-outline-danger kr-cat-delete" data-id="{{ category.id }}" title="{{ Lang_translate('_DEL', 'standard') }}">
-                                        <i class="fas fa-trash"></i>
-                                    </button>
+                                <div class="kr-category-name kr-category-depth-{{ min(category.depth, 5) }}">
+                                    {% if category.has_children %}<button type="button" class="kr-category-caret" data-category-id="{{ category.id }}" aria-label="Collapse {{ category.name }}" aria-expanded="true"><i class="fas fa-chevron-down"></i></button>{% else %}<span class="kr-category-caret-placeholder"><i class="fas fa-chevron-right"></i></span>{% endif %}
+                                    <i class="fas fa-folder kr-category-folder {{ category.status == 'inactive' ? 'is-inactive' }}"></i>
+                                    <span class="{{ category.depth == 0 ? 'kr-category-parent-name' }}">{{ category.name }}</span>
                                 </div>
+                            </td>
+                            <td>{{ category.item_count }}</td>
+                            <td><span class="kr-category-status kr-category-status--{{ category.status }}">{{ category.status == 'active' ? 'Active' : 'Inactive' }}</span></td>
+                            <td>{{ category.sort_order }}</td>
+                            {% if permissions.manage_categories %}
+                            <td class="kr-category-actions">
+                                <button type="button" class="kr-category-action kr-cat-edit" data-bs-toggle="modal" data-bs-target="#krCategoryModal" data-id="{{ category.id }}" data-name="{{ category.name|e('html_attr') }}" data-slug="{{ category.slug|e('html_attr') }}" data-parent="{{ category.parent_id }}" data-description="{{ category.description|e('html_attr') }}" data-status="{{ category.status }}" data-sort-order="{{ category.sort_order }}" title="Edit Category" aria-label="Edit {{ category.name }}"><i class="fas fa-pencil-alt"></i></button>
+                                <button type="button" class="kr-category-action kr-cat-move-up" data-id="{{ category.id }}" title="Move up" aria-label="Move {{ category.name }} up"><i class="fas fa-arrow-up"></i></button>
+                                <button type="button" class="kr-category-action kr-cat-move-down" data-id="{{ category.id }}" title="Move down" aria-label="Move {{ category.name }} down"><i class="fas fa-arrow-down"></i></button>
+                                <button type="button" class="kr-category-action kr-category-delete kr-cat-delete" data-id="{{ category.id }}" data-name="{{ category.name|e('html_attr') }}" title="Delete Category" aria-label="Delete {{ category.name }}"><i class="fas fa-trash-alt"></i></button>
                             </td>
                             {% endif %}
                         </tr>
-                        {% else %}
-                        <tr>
-                            <td colspan="4">
-                                <div class="kr-empty-state">
-                                    <i class="fas fa-sitemap"></i>
-                                    <p class="mb-0 fw-bold">{{ Lang_translate('_KNR_NO_CATEGORIES', 'knowledgerepo') }}</p>
-                                </div>
-                            </td>
-                        </tr>
-                        {% endfor %}
+                    {% endfor %}
                     </tbody>
                 </table>
             </div>
-        </div>
+            <footer class="kr-category-footer">
+                <span>Showing {{ startIndex + 1 }} to {{ min(startIndex + categories|length, total) }} of {{ total }} categories</span>
+                <div class="kr-pagination">{{ pagination|raw }}</div>
+            </footer>
+        {% else %}
+            <div class="kr-category-empty">
+                <i class="fas fa-folder-open"></i>
+                {% if hasFilters %}
+                    <h4>No categories match your search.</h4><a href="index.php?r=adm/knowledgerepo/categories" class="forma-button forma-button-v1">Reset Filters</a>
+                {% else %}
+                    <h4>No categories have been created yet.</h4><p>Create categories to organize your Knowledge Repository.</p>
+                    {% if permissions.manage_categories %}<button type="button" class="forma-button kr-new-category" data-bs-toggle="modal" data-bs-target="#krCategoryModal"><i class="fas fa-plus"></i> New Category</button>{% endif %}
+                {% endif %}
+            </div>
+        {% endif %}
+    </section>
+
+    {% if permissions.manage_categories %}
+    <div class="modal fade kr-category-modal" id="krCategoryModal" tabindex="-1" aria-labelledby="krCategoryModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title" id="krCategoryModalTitle">New Category</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+            <form class="kr-category-form" novalidate>
+                <div class="modal-body">
+                    <div class="alert alert-danger kr-category-errors d-none" role="alert"></div>
+                    <input type="hidden" name="id" value="0" />
+                    <div class="mb-3"><label for="kr_category_name" class="form-label">Category Name <span aria-hidden="true">*</span></label><input id="kr_category_name" type="text" name="name" class="form-control" maxlength="255" placeholder="e.g. Human Resources" required /></div>
+                    <div class="mb-3"><label for="kr_category_slug" class="form-label">Slug</label><input id="kr_category_slug" type="text" name="slug" class="form-control" maxlength="255" placeholder="human-resources" /><small>Auto-generated from category name</small></div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6"><label for="kr_category_parent" class="form-label">Parent Category</label><select id="kr_category_parent" name="parent_id" class="form-select">{% for value, label in modalParentOptions %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+                        <div class="col-md-6"><label class="form-label">Status</label><div class="kr-category-status-options"><label><input type="radio" name="status" value="active" checked /> Active</label><label><input type="radio" name="status" value="inactive" /> Inactive</label></div></div>
+                    </div>
+                    <div class="mb-3"><label for="kr_category_sort" class="form-label">Sort Order</label><input id="kr_category_sort" type="number" name="sort_order" class="form-control" min="0" step="1" value="0" /></div>
+                    <div><label for="kr_category_description" class="form-label">Description</label><textarea id="kr_category_description" name="description" class="form-control" rows="4" maxlength="500" placeholder="Enter a brief description of this category..."></textarea></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="forma-button forma-button-v1" data-bs-dismiss="modal">Cancel</button><button type="submit" class="forma-button kr-category-save"><i class="fas fa-save"></i> <span>Save Category</span></button></div>
+            </form>
+        </div></div>
     </div>
-
+    {% endif %}
 </div>
-</div>
 
-<script>
-var krConfig = {
-    ajaxUrl: '{{ ajaxUrl|raw }}',
-    authenticRequest: '{{ authenticRequest }}',
-    lang: {
-        confirmDelete: '{{ jsLang.confirmDelete|e('js') }}'
-    }
-};
-</script>
+<script>var krConfig = {ajaxUrl: '{{ ajaxUrl|raw }}', authenticRequest: '{{ authenticRequest }}', lang: {confirmDelete: '{{ jsLang.confirmDelete|e('js') }}'}};</script>
 <script src="{{ Get_relPath('base') }}/addons/knowledgerepo/knowledgerepo.admin.js"></script>

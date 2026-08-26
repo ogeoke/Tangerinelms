@@ -12,7 +12,7 @@ use Doctrine\Migrations\AbstractMigration;
  *
  * Creates the knowledge_* tables, registers ACL roles, adds the admin
  * (Contents > Knowledge Repository) and LMS menu entries, the module
- * language keys and the knrepo_enforce_expiry setting.
+ * menu translation and the knrepo_enforce_expiry setting.
  *
  * The migration is idempotent: every statement is guarded so it can be
  * re-run safely, and down() removes everything it created.
@@ -21,7 +21,7 @@ final class Version20260824120000 extends AbstractMigration
 {
     public function getDescription(): string
     {
-        return 'Create Knowledge Repository tables, ACL roles, menus and language keys';
+        return 'Create Knowledge Repository tables, ACL roles, menus and menu translation';
     }
 
     public function up(Schema $schema): void
@@ -30,7 +30,6 @@ final class Version20260824120000 extends AbstractMigration
         $this->createTables();
         $this->addSetting();
         $this->addMenuEntries();
-        $this->addLanguageKeys();
     }
 
     public function down(Schema $schema): void
@@ -59,19 +58,12 @@ final class Version20260824120000 extends AbstractMigration
 
         $this->addSql("DELETE FROM core_setting WHERE param_name = 'knrepo_enforce_expiry'");
 
-        $now = isMssql() ? 'GETDATE()' : 'NOW()';
-        $this->addSql("
-            DELETE FROM core_lang_translation WHERE id_text IN (
-                SELECT id_text FROM core_lang_text WHERE text_module = 'knowledgerepo'
-            )
-        ");
         $this->addSql("
             DELETE FROM core_lang_translation WHERE id_text IN (
                 SELECT id_text FROM core_lang_text
                 WHERE text_key = '_KNOWLEDGE_REPO' AND text_module = 'menu_over'
             )
         ");
-        $this->addSql("DELETE FROM core_lang_text WHERE text_module = 'knowledgerepo'");
         $this->addSql("DELETE FROM core_lang_text WHERE text_key = '_KNOWLEDGE_REPO' AND text_module = 'menu_over'");
     }
 
@@ -603,215 +595,4 @@ final class Version20260824120000 extends AbstractMigration
         ");
     }
 
-    /**
-     * @return array<string,string>
-     */
-    private function languageKeys(): array
-    {
-        return [
-            '_KNR_ITEMS' => 'Items',
-            '_KNR_TYPE' => 'Type',
-            '_KNR_TYPES' => 'Types',
-            '_KNR_CATEGORY' => 'Category',
-            '_KNR_CATEGORIES' => 'Categories',
-            '_KNR_STATUS' => 'Status',
-            '_KNR_TAG' => 'Tag',
-            '_KNR_TAGS' => 'Tags',
-            '_KNR_TITLE' => 'Title',
-            '_KNR_SLUG' => 'Slug',
-            '_KNR_SUMMARY' => 'Summary',
-            '_KNR_FEATURED' => 'Featured',
-            '_KNR_ALL' => 'All',
-            '_KNR_UNCATEGORIZED' => 'Uncategorized',
-            '_KNR_PRODUCT' => 'Product',
-            '_KNR_PRODUCTS' => 'Products',
-            '_KNR_POLICY' => 'Policy',
-            '_KNR_POLICIES' => 'Policies',
-            '_KNR_SOP' => 'SOP',
-            '_KNR_SOPS' => 'SOPs',
-            '_KNR_FAQ' => 'FAQ',
-            '_KNR_FAQS' => 'FAQs',
-            '_KNR_GENERAL' => 'General Knowledge',
-            '_KNR_NEW_ITEM' => 'New Knowledge Item',
-            '_KNR_EDIT_ITEM' => 'Edit Knowledge Item',
-            '_KNR_CREATE' => 'Create Knowledge Item',
-            '_KNR_CONTENT' => 'Content',
-            '_KNR_PUBLISHED_ON' => 'Published on',
-            '_KNR_REVIEW_DATE' => 'Review Date',
-            '_KNR_EXPIRY_DATE' => 'Expiry Date',
-            '_KNR_CREATED' => 'Created',
-            '_KNR_UPDATED' => 'Updated',
-            '_KNR_CT_HTML' => 'Rich Text',
-            '_KNR_CT_FILE' => 'File',
-            '_KNR_CT_LINK' => 'External Link',
-            '_KNR_CT_VIDEO' => 'Video',
-            '_KNR_ADD_BLOCK' => 'Add Block',
-            '_KNR_ADD_HTML' => 'Add HTML',
-            '_KNR_ADD_FILE' => 'Add File',
-            '_KNR_ADD_FAQ' => 'Add FAQ',
-            '_KNR_ADD_LINK' => 'Add Link',
-            '_KNR_ADD_VIDEO' => 'Add Video',
-            '_KNR_MOVE_UP' => 'Move Up',
-            '_KNR_MOVE_DOWN' => 'Move Down',
-            '_KNR_DELETE_BLOCK' => 'Delete Block',
-            '_KNR_QUESTION' => 'Question',
-            '_KNR_ANSWER' => 'Answer',
-            '_KNR_URL' => 'URL',
-            '_KNR_UPLOAD_FILE' => 'Upload File',
-            '_KNR_ATTACHMENTS' => 'Attachments',
-            '_KNR_DOWNLOAD' => 'Download',
-            '_KNR_DOWNLOADS' => 'Downloads',
-            '_KNR_VIEWS' => 'Views',
-            '_KNR_TOTAL_ITEMS' => 'Total Items',
-            '_KNR_MOST_VIEWED' => 'Most Viewed Knowledge',
-            '_KNR_MOST_DOWNLOADED' => 'Most Downloaded Documents',
-            '_KNR_SEARCH_PLACEHOLDER' => 'Search products, policies, SOPs and FAQs...',
-            '_KNR_SEARCH' => 'Search',
-            '_KNR_FILTER' => 'Filter',
-            '_KNR_RESET_FILTERS' => 'Reset Filters',
-            '_KNR_RESULTS' => 'Results',
-            '_KNR_BROWSE_BY_TYPE' => 'Browse by Type',
-            '_KNR_FEATURED_KNOWLEDGE' => 'Featured Knowledge',
-            '_KNR_RECENTLY_ADDED' => 'Recently Added',
-            '_KNR_POPULAR' => 'Popular',
-            '_KNR_RELATED' => 'Related Knowledge',
-            '_KNR_EMPTY' => 'No knowledge items found.',
-            '_KNR_EMPTY_HINT' => 'Try changing your search or filters.',
-            '_KNR_EMPTY_ADMIN' => 'No knowledge items have been created yet.',
-            '_KNR_READ_MORE' => 'Read more',
-            '_KNR_BACK' => 'Back',
-            '_KNR_SHOWING' => 'Showing',
-            '_KNR_OF' => 'of',
-            '_KNR_MANAGE_CATEGORIES' => 'Manage Categories',
-            '_KNR_PARENT' => 'Parent Category',
-            '_KNR_ORDER' => 'Order',
-            '_KNR_NAME' => 'Name',
-            '_KNR_DESCRIPTION' => 'Description',
-            '_KNR_ACTIVE' => 'Active',
-            '_KNR_INACTIVE' => 'Inactive',
-            '_KNR_NO_CATEGORY' => 'No category',
-            '_KNR_MANAGE_TAGS' => 'Manage Tags',
-            '_KNR_USAGE' => 'Usage',
-            '_KNR_TAGS_HINT' => 'Separate multiple tags with commas.',
-            '_KNR_DRAFT' => 'Draft',
-            '_KNR_PUBLISHED' => 'Published',
-            '_KNR_ARCHIVED' => 'Archived',
-            '_KNR_ARCHIVE' => 'Archive',
-            '_KNR_PUBLISH' => 'Publish',
-            '_KNR_VIEW' => 'View',
-            '_KNR_PREVIEW' => 'Preview',
-            '_KNR_ACTIONS' => 'Actions',
-            '_KNR_CONFIRM_DELETE' => 'Are you sure you want to delete this knowledge item? This operation cannot be undone.',
-            '_KNR_ERR_TITLE_REQUIRED' => 'The title is required',
-            '_KNR_ERR_INVALID_TYPE' => 'Invalid knowledge type',
-            '_KNR_ERR_INVALID_STATUS' => 'Invalid status',
-            '_KNR_ERR_INVALID_CATEGORY' => 'The selected category does not exist',
-            '_KNR_ERR_DUPLICATE_SLUG' => 'An item with the same slug already exists',
-            '_KNR_ERR_SELF_RELATION' => 'A knowledge item cannot be related to itself',
-            '_KNR_ERR_DUPLICATE_RELATION' => 'This relation already exists',
-            '_KNR_ERR_INVALID_RELATED' => 'One or more selected related items do not exist',
-            '_KNR_ERR_UPLOAD' => 'Upload failed or file type not allowed',
-            '_KNR_ERR_NOT_FOUND' => 'Knowledge item not found',
-            '_KNR_ERR_NOT_AVAILABLE' => 'This knowledge item is not available',
-            '_KNR_ERR_ATTACHMENT_NOT_FOUND' => 'Attachment not found',
-            '_KNR_SAVED' => 'Knowledge item saved successfully',
-            '_KNR_DELETED' => 'Knowledge item deleted successfully',
-            '_KNR_STATUS_UPDATED' => 'Status updated successfully',
-            '_KNR_BLOCK_HTML' => 'HTML',
-            '_KNR_BLOCK_FILE' => 'File',
-            '_KNR_BLOCK_FAQ' => 'FAQ',
-            '_KNR_BLOCK_LINK' => 'Link',
-            '_KNR_BLOCK_VIDEO' => 'Video',
-            '_KNR_ALLOWED_EXT' => 'Allowed file types: PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, ZIP, JPG, JPEG, PNG, GIF, TXT, CSV.',
-            '_KNR_OPEN_LINK' => 'Open link',
-            '_KNR_VIDEO_URL' => 'Video URL (YouTube or Vimeo)',
-            '_KNR_VIDEO_HELP' => 'Paste a YouTube or Vimeo URL.',
-            '_KNR_AUTO' => 'Auto-generated',
-            '_KNR_CONTENT_BLOCKS' => 'Content Blocks',
-            '_KNR_ITEM_ATTACHMENTS_HELP' => 'Upload files as general item attachments.',
-            '_KNR_NO_BLOCKS' => 'No content blocks have been added yet.',
-            '_KNR_RELATED_ITEMS' => 'Related Items',
-            '_KNR_TAGS_HELP' => 'Comma-separated tags.',
-            '_KNR_ALL_CATEGORIES' => 'All Categories',
-            '_KNR_NO_CATEGORIES' => 'No categories defined.',
-            '_KNR_PARENT_CATEGORY' => 'Parent Category',
-            '_KNR_HIDDEN' => 'Hidden',
-            '_KNR_EXPIRED' => 'Expired',
-            '_KNR_NO_DATA' => 'No data available.',
-            '_KNR_NO_TAGS' => 'No tags defined.',
-            '_KNR_NO_ITEMS' => 'No items available.',
-            '_KNR_NO_RESULTS' => 'No results found.',
-            '_KNR_NO_ITEMS_HINT' => 'No knowledge items have been created yet.',
-            '_KNR_ITEMS_DESCRIPTION' => 'Manage products, policies, SOPs, FAQs and other knowledge content.',
-            '_KNR_KNOWLEDGE_ITEMS' => 'Knowledge Items',
-            '_KNR_OPEN_ITEM' => 'View',
-            '_KNR_SEARCH_RESULTS' => 'Search Results',
-            '_KNR_FEATURED_ITEMS' => 'Featured Items',
-            '_KNR_RECENT_ITEMS' => 'Recent Items',
-            '_KNR_POPULAR_ITEMS' => 'Most Popular',
-            '_KNR_STAT_TOTAL' => 'Total Items',
-            '_KNR_STAT_VIEWS30' => 'Views (30 days)',
-            '_KNR_STAT_EXPIRED' => 'Expired',
-            '_KNR_REPOSITORY_SUBTITLE' => 'Manage your organization\'s products, policies, SOPs, FAQs and other knowledge.',
-            '_KNR_NO_RESULTS_HINT' => 'Try adjusting your filters or create new knowledge.',
-            '_KNR_SHOWING' => 'Showing',
-            '_KNR_OF' => 'of',
-            '_KNR_NEW_KNOWLEDGE' => 'New Knowledge',
-            '_KNR_BASIC_INFO' => 'Basic Information',
-            '_KNR_ORG_PUBLISH' => 'Organization & Publishing',
-            '_KNR_SAVE_DRAFT' => 'Save Draft',
-            '_KNR_PUBLISH_BTN' => 'Publish',
-            '_KNR_PREVIEW' => 'Preview',
-            '_KNR_TYPE_TAG' => 'Type a tag',
-            '_KNR_SEARCH_KNOWLEDGE' => 'Search knowledge',
-            '_KNR_ADD_BLOCKS_HINT' => 'Add content blocks below to build your knowledge article.',
-            '_KNR_DRAG_DROP_OR' => 'Drag & Drop or',
-            '_KNR_BROWSE' => 'Browse Files',
-            '_KNR_CATEGORIES_HELP' => 'Organize knowledge items into hierarchical categories.',
-            '_KNR_ADD_CATEGORY' => 'Add Category',
-            '_KNR_TAGS_HELP_PAGE' => 'Manage tags used to classify knowledge items.',
-            '_KNR_ACTIONS' => 'Actions',
-            '_KNR_PUBLISHED_AT' => 'Published',
-            '_KNR_DOWNLOADS' => 'downloads',
-            '_KNR_ARCHIVE' => 'Archive',
-            '_KNR_CONFIRM_DELETE' => 'Are you sure you want to delete this?',
-        ];
-    }
-
-    private function addLanguageKeys(): void
-    {
-        $module = 'knowledgerepo';
-        $now = isMssql() ? 'GETDATE()' : 'NOW()';
-
-        foreach ($this->languageKeys() as $key => $text) {
-            $safeKey = addslashes($key);
-            $safeText = addslashes($text);
-
-            $this->addSql("
-                INSERT INTO core_lang_text (text_key, text_module, text_attributes, plugin_id)
-                SELECT '" . $safeKey . "', '" . $module . "', '', 0
-                WHERE NOT EXISTS (
-                    SELECT 1 FROM core_lang_text
-                    WHERE text_key = '" . $safeKey . "' AND text_module = '" . $module . "' AND plugin_id = 0
-                )
-            ");
-
-            $this->addSql("
-                INSERT INTO core_lang_translation (id_text, lang_code, translation_text, save_date)
-                SELECT (
-                    SELECT id_text FROM core_lang_text
-                    WHERE text_key = '" . $safeKey . "' AND text_module = '" . $module . "' AND plugin_id = 0
-                ), 'english', '" . $safeText . "', " . $now . "
-                WHERE NOT EXISTS (
-                    SELECT 1
-                    FROM core_lang_translation t
-                    JOIN core_lang_text lt ON t.id_text = lt.id_text
-                    WHERE lt.text_key = '" . $safeKey . "'
-                      AND lt.text_module = '" . $module . "'
-                      AND lt.plugin_id = 0
-                      AND t.lang_code = 'english'
-                )
-            ");
-        }
-    }
 }

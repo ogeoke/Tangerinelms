@@ -1,7 +1,11 @@
 {{ Template_getContentHeader(
     'Category Management',
-    [{'label': Lang_translate('_KNOWLEDGE_REPO', 'menu_over'), 'url': 'index.php?r=adm/knowledgerepo/show'}]
-) }}
+    [
+        {'label': Lang_translate('_KNOWLEDGE_REPO', 'menu_over'), 'url': 'index.php?r=adm/knowledgerepo/show'},
+        {'label': 'Category Management', 'url': 'index.php?r=adm/knowledgerepo/categories'}
+    ],
+    )
+}}
 
 <div class="kr-category-page">
     <div class="kr-category-intro">

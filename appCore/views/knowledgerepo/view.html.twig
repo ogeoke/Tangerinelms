@@ -156,11 +156,14 @@
                     </ul>
 
                 {% elseif block.content_type == 'faq' %}
-                    <div class="card border-0 shadow-sm mb-3" style="background:#f8f9fa">
-                        <div class="card-body">
-                            <h6 class="fw-bold mb-2"><i class="fas fa-question-circle text-warning me-1"></i> {{ block.question }}</h6>
-                            <div class="kr-html" style="font-size:14px">{{ block.answer|raw }}</div>
-                        </div>
+                    {% if block.content %}<div class="kr-faq-description">{{ block.content|raw }}</div>{% endif %}
+                    <div class="kr-faq-accordion">
+                        {% for faq in block.faq_items %}
+                            <details class="kr-faq-entry">
+                                <summary><i class="fas fa-question-circle"></i> {{ faq.question }}</summary>
+                                <div class="kr-faq-entry__answer kr-html">{{ faq.answer|raw }}</div>
+                            </details>
+                        {% endfor %}
                     </div>
 
                 {% elseif block.content_type == 'link' %}

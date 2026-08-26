@@ -432,6 +432,7 @@ class KnowledgeService
             return false;
         }
 
+        sql_query('DELETE FROM knowledge_faq_items WHERE content_id IN (SELECT id FROM knowledge_contents WHERE knowledge_item_id = ' . $this->i($id) . ')');
         sql_query('DELETE FROM knowledge_contents WHERE knowledge_item_id = ' . $this->i($id));
         sql_query('DELETE FROM knowledge_item_tag WHERE knowledge_item_id = ' . $this->i($id));
         sql_query('DELETE FROM knowledge_item_relations WHERE knowledge_item_id = ' . $this->i($id) . ' OR related_item_id = ' . $this->i($id));
@@ -518,7 +519,7 @@ class KnowledgeService
             }
         }
 
-        return $rows;
+        return $this->attachFaqItems($rows);
     }
 
     public function getContent(int $contentId): ?array
@@ -528,7 +529,42 @@ class KnowledgeService
             return null;
         }
 
-        return $this->normalizeContentRow($row);
+        $rows = $this->attachFaqItems([$this->normalizeContentRow($row)]);
+
+        return $rows[0];
+    }
+
+    /** @return array[] */
+    public function getFaqItems(int $contentId): array
+    {
+        $map = $this->getFaqItemsForContents([$contentId]);
+
+        return $map[$contentId] ?? [];
+    }
+
+    /** Batch-load FAQ children, grouped by their parent content ID. */
+    public function getFaqItemsForContents(array $contentIds): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $contentIds))));
+        if (!$ids) {
+            return [];
+        }
+        $map = array_fill_keys($ids, []);
+        $res = sql_query('SELECT id, content_id, question, answer, sort_order FROM knowledge_faq_items WHERE content_id IN ('
+            . implode(',', $ids) . ') ORDER BY content_id ASC, sort_order ASC, id ASC');
+        if ($res) {
+            while ($row = sql_fetch_assoc($res)) {
+                $map[(int)$row['content_id']][] = [
+                    'id' => (int)$row['id'],
+                    'content_id' => (int)$row['content_id'],
+                    'question' => (string)$row['question'],
+                    'answer' => (string)$row['answer'],
+                    'sort_order' => (int)$row['sort_order'],
+                ];
+            }
+        }
+
+        return $map;
     }
 
     /**
@@ -556,9 +592,16 @@ class KnowledgeService
         $content = (string)($data['content'] ?? '');
         $question = trim((string)($data['question'] ?? ''));
         $answer = (string)($data['answer'] ?? '');
+        $faqItems = isset($data['faq_items']) && is_array($data['faq_items']) ? $data['faq_items'] : [];
 
-        if ($id > 0 && $contentType === self::CONTENT_FAQ && $question === '') {
-            $errors[] = 'The FAQ question is required.';
+        if ($id > 0 && $contentType === self::CONTENT_FAQ) {
+            if ($title === '') {
+                $errors[] = 'The FAQ title is required.';
+            }
+            $faqItems = $this->validateFaqItems($faqItems, $errors);
+            if (!$faqItems) {
+                $errors[] = 'At least one FAQ item is required.';
+            }
         }
         if ($id > 0 && in_array($contentType, [self::CONTENT_LINK, self::CONTENT_VIDEO], true)) {
             $content = $this->sanitizeUrl(trim($content));
@@ -572,7 +615,9 @@ class KnowledgeService
             $content = $this->sanitizeHtml($content);
         }
         if ($contentType === self::CONTENT_FAQ) {
-            $answer = $this->sanitizeHtml($answer);
+            $content = $this->sanitizeHtml($content);
+            $question = '';
+            $answer = '';
         }
 
         if (!empty($errors)) {
@@ -596,7 +641,16 @@ class KnowledgeService
                 . 'updated_at = ' . $now . ' '
                 . 'WHERE id = ' . $this->i($id);
 
+            if ($contentType === self::CONTENT_FAQ) {
+                sql_start_transaction();
+            }
             $ok = (bool)sql_query($query);
+            if ($contentType === self::CONTENT_FAQ) {
+                if ($ok) {
+                    $ok = $this->saveFaqItems($id, $faqItems);
+                }
+                $ok ? sql_commit() : sql_rollback();
+            }
 
             return ['ok' => $ok, 'errors' => [], 'id' => $id];
         }
@@ -628,7 +682,75 @@ class KnowledgeService
             return false;
         }
 
-        return (bool)sql_query('DELETE FROM knowledge_contents WHERE id = ' . $this->i($contentId));
+        sql_start_transaction();
+        $childrenDeleted = (bool)sql_query('DELETE FROM knowledge_faq_items WHERE content_id = ' . $this->i($contentId));
+        $parentDeleted = $childrenDeleted && (bool)sql_query('DELETE FROM knowledge_contents WHERE id = ' . $this->i($contentId));
+        $parentDeleted ? sql_commit() : sql_rollback();
+
+        return $parentDeleted;
+    }
+
+    public function saveFaqItems(int $contentId, array $items): bool
+    {
+        $content = $this->getContent($contentId);
+        if ($content === null || $content['content_type'] !== self::CONTENT_FAQ) {
+            return false;
+        }
+        $existing = [];
+        foreach ($this->getFaqItems($contentId) as $faqItem) {
+            $existing[(int)$faqItem['id']] = true;
+        }
+        $kept = [];
+        $now = sql_get_current_date();
+        foreach (array_values($items) as $position => $item) {
+            $faqId = (int)($item['id'] ?? 0);
+            if ($faqId > 0 && isset($existing[$faqId])) {
+                $query = 'UPDATE knowledge_faq_items SET question = ' . $this->q($item['question'])
+                    . ', answer = ' . $this->q($item['answer']) . ', sort_order = ' . $this->i($position + 1)
+                    . ', updated_at = ' . $now . ' WHERE id = ' . $this->i($faqId)
+                    . ' AND content_id = ' . $this->i($contentId);
+                $kept[$faqId] = true;
+            } else {
+                $query = 'INSERT INTO knowledge_faq_items (content_id, question, answer, sort_order, created_at, updated_at) VALUES ('
+                    . $this->i($contentId) . ', ' . $this->q($item['question']) . ', ' . $this->q($item['answer']) . ', '
+                    . $this->i($position + 1) . ', ' . $now . ', ' . $now . ')';
+            }
+            if (!sql_query($query)) {
+                return false;
+            }
+        }
+        foreach (array_diff_key($existing, $kept) as $faqId => $_unused) {
+            if (!sql_query('DELETE FROM knowledge_faq_items WHERE id = ' . $this->i($faqId)
+                . ' AND content_id = ' . $this->i($contentId))) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public function deleteFaqItem(int $faqItemId): bool
+    {
+        return (bool)sql_query('DELETE FROM knowledge_faq_items WHERE id = ' . $this->i($faqItemId));
+    }
+
+    public function reorderFaqItems(int $contentId, array $ids): bool
+    {
+        foreach (array_values(array_unique(array_map('intval', $ids))) as $position => $id) {
+            if (!sql_query('UPDATE knowledge_faq_items SET sort_order = ' . $this->i($position + 1)
+                . ' WHERE id = ' . $this->i($id) . ' AND content_id = ' . $this->i($contentId))) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public function countFaqItems(int $contentId): int
+    {
+        $items = $this->getFaqItems($contentId);
+
+        return count($items);
     }
 
     /**
@@ -701,6 +823,69 @@ class KnowledgeService
         ];
     }
 
+    private function attachFaqItems(array $rows): array
+    {
+        $faqIds = [];
+        foreach ($rows as $row) {
+            if ($row['content_type'] === self::CONTENT_FAQ) {
+                $faqIds[] = (int)$row['id'];
+            }
+        }
+        $map = $this->getFaqItemsForContents($faqIds);
+        foreach ($rows as &$row) {
+            if ($row['content_type'] !== self::CONTENT_FAQ) {
+                continue;
+            }
+            $items = $map[(int)$row['id']] ?? [];
+            if (!$items && trim($row['question']) !== '') {
+                $items[] = [
+                    'id' => 0,
+                    'content_id' => (int)$row['id'],
+                    'question' => $row['question'],
+                    'answer' => $row['answer'],
+                    'sort_order' => 1,
+                    'legacy' => true,
+                ];
+            }
+            $row['faq_items'] = $items;
+            $row['faq_count'] = count($items);
+        }
+        unset($row);
+
+        return $rows;
+    }
+
+    private function validateFaqItems(array $items, array &$errors): array
+    {
+        $normalized = [];
+        foreach ($items as $index => $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $question = trim((string)($item['question'] ?? ''));
+            $answer = $this->sanitizeHtml((string)($item['answer'] ?? ''));
+            $answerText = html_entity_decode(strip_tags($answer), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $answerText = trim(str_replace("\xc2\xa0", ' ', $answerText));
+            if ($question === '' && $answerText === '') {
+                continue;
+            }
+            if ($question === '') {
+                $errors[] = 'Question is required.';
+            }
+            if ($answerText === '') {
+                $errors[] = 'Answer is required.';
+            }
+            $normalized[] = [
+                'id' => (int)($item['id'] ?? 0),
+                'question' => $question,
+                'answer' => $answer,
+                'sort_order' => count($normalized) + 1,
+            ];
+        }
+
+        return $normalized;
+    }
+
     private function normalizeItemRow(array $row): array
     {
         $expiryDate = $row['expiry_date'] ?? null;
@@ -766,6 +951,7 @@ class KnowledgeService
             $where[] = '(ki.title LIKE ' . $like
                 . ' OR ki.summary LIKE ' . $like
                 . ' OR EXISTS (SELECT 1 FROM knowledge_contents kc WHERE kc.knowledge_item_id = ki.id AND (kc.content LIKE ' . $like . ' OR kc.question LIKE ' . $like . ' OR kc.answer LIKE ' . $like . ' OR kc.title LIKE ' . $like . '))'
+                . ' OR EXISTS (SELECT 1 FROM knowledge_contents kfc JOIN knowledge_faq_items kfi ON kfi.content_id = kfc.id WHERE kfc.knowledge_item_id = ki.id AND (kfi.question LIKE ' . $like . ' OR kfi.answer LIKE ' . $like . '))'
                 . ' OR EXISTS (SELECT 1 FROM knowledge_item_tag kit JOIN knowledge_tags kt ON kt.id = kit.tag_id WHERE kit.knowledge_item_id = ki.id AND (kt.name LIKE ' . $like . ' OR kt.slug LIKE ' . $like . '))'
                 . ' OR EXISTS (SELECT 1 FROM knowledge_attachments ka WHERE ka.knowledge_item_id = ki.id AND ka.original_filename LIKE ' . $like . '))';
 

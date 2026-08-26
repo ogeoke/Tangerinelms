@@ -7,7 +7,7 @@
         <span class="kr-block-type-icon kr-block-badge--{{ block.content_type }}"><i class="fas {{ blockIcons[block.content_type] }}"></i></span>
         <span class="kr-block-summary">
             <strong>{{ block.title ?: badgeLabels[block.content_type] }}</strong>
-            <small>{{ badgeLabels[block.content_type] }}{% if block.content_type == 'faq' and block.question %} · {{ block.question }}{% elseif block.content %} · {{ block.content|striptags|slice(0, 90) }}{% endif %}</small>
+            <small>{% if block.content_type == 'faq' %}{% set faqCount = block.faq_count|default(0) %}{{ faqCount == 0 ? 'No questions added' : faqCount ~ ' ' ~ (faqCount == 1 ? 'question' : 'questions') }}{% else %}{{ badgeLabels[block.content_type] }}{% if block.content %} · {{ block.content|striptags|slice(0, 90) }}{% endif %}{% endif %}</small>
         </span>
         <div class="kr-block-actions">
             <button type="button" class="kr-btn-icon" data-action="move-up" title="Move up" aria-label="Move content up"><i class="fas fa-arrow-up"></i></button>
@@ -19,7 +19,7 @@
 
     <div class="kr-block-body">
         <div class="form-group mb-3">
-            <label class="form-label fw-bold">Block Title</label>
+            <label class="form-label fw-bold">{{ block.content_type == 'faq' ? 'Title *' : 'Block Title' }}</label>
             <input type="text" class="form-control kr-block-title-input" name="kr_title_{{ block.id }}" value="{{ block.title|e('html_attr') }}" maxlength="255" placeholder="Enter a descriptive title" />
         </div>
         {% if block.content_type == 'html' %}
@@ -27,12 +27,38 @@
 
         {% elseif block.content_type == 'faq' %}
             <div class="form-group mb-3">
-                <label class="form-label fw-bold">{{ 'Question' }}</label>
-                <input type="text" class="form-control" name="kr_question_{{ block.id }}" value="{{ block.question|e('html_attr') }}" maxlength="255" />
+                <label class="form-label fw-bold">Description</label>
+                <textarea class="form-control kr-faq-description" name="kr_content_{{ block.id }}" rows="3" placeholder="Optional FAQ group description">{{ block.content }}</textarea>
             </div>
-            <div class="form-group mb-0">
-                <label class="form-label fw-bold">{{ 'Answer' }}</label>
-                <textarea name="kr_answer_{{ block.id }}" class="tinymce_simple" rows="8" style="width:100%">{{ block.answer }}</textarea>
+            <div class="kr-faq-editor">
+                <div class="kr-faq-editor-heading"><strong>FAQ Items</strong><small>Create and manage frequently asked questions and answers.</small></div>
+                <div class="kr-faq-items">
+                    {% set faqItems = block.faq_items|default([]) %}
+                    {% if faqItems is empty %}{% set faqItems = [{'id': 0, 'question': '', 'answer': ''}] %}{% endif %}
+                    {% for faq in faqItems %}
+                        <div class="kr-faq-item{{ loop.first ? ' is-open' : '' }}" data-faq-id="{{ faq.id }}" draggable="true">
+                            <input type="hidden" class="kr-faq-id" name="faq_items[{{ loop.index0 }}][id]" value="{{ faq.id ?: '' }}" />
+                            <input type="hidden" class="kr-faq-sort-order" name="faq_items[{{ loop.index0 }}][sort_order]" value="{{ loop.index }}" />
+                            <div class="kr-faq-item-header">
+                                <span class="kr-faq-item-drag" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></span>
+                                <span class="kr-faq-item-number">{{ loop.index }}</span>
+                                <strong class="kr-faq-item-summary">{{ faq.question ?: 'New FAQ item' }}</strong>
+                                <button type="button" class="kr-btn-icon" data-faq-action="up" title="Move up"><i class="fas fa-arrow-up"></i></button>
+                                <button type="button" class="kr-btn-icon" data-faq-action="down" title="Move down"><i class="fas fa-arrow-down"></i></button>
+                                <button type="button" class="kr-btn-icon" data-faq-action="toggle" title="Expand or collapse"><i class="fas {{ loop.first ? 'fa-chevron-up' : 'fa-chevron-down' }}"></i></button>
+                                <button type="button" class="kr-btn-icon" data-faq-action="duplicate" title="Duplicate"><i class="fas fa-copy"></i></button>
+                                <button type="button" class="kr-btn-icon kr-del" data-faq-action="delete" title="Delete"><i class="fas fa-trash"></i></button>
+                            </div>
+                            <div class="kr-faq-item-body">
+                                <label class="form-label fw-bold">Question *</label>
+                                <input type="text" class="form-control kr-faq-question" name="faq_items[{{ loop.index0 }}][question]" value="{{ faq.question|e('html_attr') }}" maxlength="1000" />
+                                <label class="form-label fw-bold mt-3">Answer *</label>
+                                <textarea id="faq-answer-{{ block.id }}-{{ loop.index0 }}" name="faq_items[{{ loop.index0 }}][answer]" class="tinymce_simple kr-faq-answer" rows="7" style="width:100%">{{ faq.answer }}</textarea>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+                <button type="button" class="forma-button forma-button-v1 kr-add-faq-item"><i class="fas fa-plus"></i> Add FAQ Item</button>
             </div>
 
         {% elseif block.content_type == 'link' %}

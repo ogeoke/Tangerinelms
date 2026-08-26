@@ -298,8 +298,16 @@ class Knowledge_API extends API
 
                     break;
                 case 'faq':
-                    $entry['question'] = (string)$block['question'];
-                    $entry['answer'] = $block['answer'];
+                    $entry['type'] = 'faq';
+                    $entry['description'] = (string)$block['content'];
+                    $entry['items'] = array_map(static function (array $faq): array {
+                        return [
+                            'id' => (int)$faq['id'],
+                            'question' => (string)$faq['question'],
+                            'answer' => (string)$faq['answer'],
+                            'sort_order' => (int)$faq['sort_order'],
+                        ];
+                    }, $block['faq_items'] ?? []);
 
                     break;
                 case 'link':

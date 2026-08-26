@@ -83,6 +83,31 @@ class KnowledgerepoAdm
         return $this->service->moveContent((int)$id, (string)$direction);
     }
 
+    public function getFaqItems($contentId)
+    {
+        return $this->service->getFaqItems((int)$contentId);
+    }
+
+    public function saveFaqItems($contentId, array $items)
+    {
+        return $this->service->saveFaqItems((int)$contentId, $items);
+    }
+
+    public function deleteFaqItem($faqItemId)
+    {
+        return $this->service->deleteFaqItem((int)$faqItemId);
+    }
+
+    public function reorderFaqItems($contentId, array $ids)
+    {
+        return $this->service->reorderFaqItems((int)$contentId, $ids);
+    }
+
+    public function countFaqItems($contentId)
+    {
+        return $this->service->countFaqItems((int)$contentId);
+    }
+
     // ---- Categories --------------------------------------------------------
 
     public function getCategoryTree()

@@ -45,9 +45,14 @@
                 </ul>
 
             {% elseif block.content_type == 'faq' %}
-                <div class="kr-faq">
-                    <p class="kr-faq__q"><strong>{{ block.question }}</strong></p>
-                    <div class="kr-faq__a">{{ block.answer|raw }}</div>
+                {% if block.content %}<div class="kr-faq-description">{{ block.content|raw }}</div>{% endif %}
+                <div class="kr-faq-accordion">
+                    {% for faq in block.faq_items %}
+                        <details class="kr-faq-entry">
+                            <summary>{{ faq.question }}</summary>
+                            <div class="kr-faq-entry__answer kr-html">{{ faq.answer|raw }}</div>
+                        </details>
+                    {% endfor %}
                 </div>
 
             {% elseif block.content_type == 'link' %}

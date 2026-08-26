@@ -435,19 +435,23 @@ class KnowledgerepoAdmController extends AdmController
             return $this->jsonOut(['success' => false]);
         }
 
+        $faqItems = $_POST['faq_items'] ?? [];
+        if (!is_array($faqItems)) {
+            $faqItems = [];
+        }
         $result = $this->model->saveContent([
             'id' => (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0),
             'knowledge_item_id' => (int)\FormaLms\lib\Get::req('knowledge_item_id', DOTY_INT, 0),
             'content_type' => (string)\FormaLms\lib\Get::req('content_type', DOTY_ALPHANUM, 'html'),
             'title' => (string)\FormaLms\lib\Get::req('title', DOTY_STRING, ''),
             'content' => (string)$this->rawPost('content'),
-            'question' => (string)\FormaLms\lib\Get::req('question', DOTY_STRING, ''),
-            'answer' => (string)$this->rawPost('answer'),
+            'faq_items' => $faqItems,
         ]);
 
         $this->jsonOut([
             'success' => $result['ok'],
             'message' => $result['ok'] ? '' : implode(' ', $result['errors']),
+            'block' => $result['ok'] ? $this->model->getContent((int)$result['id']) : null,
         ]);
     }
 

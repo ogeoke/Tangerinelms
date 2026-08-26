@@ -76,6 +76,7 @@ final class Version20260824120000 extends AbstractMigration
             'knowledge_categories',
             'knowledge_items',
             'knowledge_contents',
+            'knowledge_faq_items',
             'knowledge_tags',
             'knowledge_item_tag',
             'knowledge_item_relations',
@@ -235,6 +236,20 @@ final class Version20260824120000 extends AbstractMigration
         ");
 
         $this->addSql("
+            CREATE TABLE IF NOT EXISTS knowledge_faq_items (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                content_id INT NOT NULL,
+                question TEXT NOT NULL,
+                answer LONGTEXT NOT NULL,
+                sort_order INT NOT NULL DEFAULT 0,
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                updated_at DATETIME DEFAULT NULL,
+                KEY kr_faq_content_id (content_id),
+                KEY kr_faq_sort_order (content_id, sort_order)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
+
+        $this->addSql("
             CREATE TABLE IF NOT EXISTS knowledge_tags (
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 name VARCHAR(100) NOT NULL,
@@ -352,6 +367,18 @@ final class Version20260824120000 extends AbstractMigration
                     updated_at DATETIME NULL
                 )
             "],
+            ['knowledge_faq_items', "
+                IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='knowledge_faq_items' AND xtype='U')
+                CREATE TABLE knowledge_faq_items (
+                    id INT IDENTITY(1,1) PRIMARY KEY,
+                    content_id INT NOT NULL,
+                    question NVARCHAR(MAX) NOT NULL,
+                    answer NVARCHAR(MAX) NOT NULL,
+                    sort_order INT NOT NULL DEFAULT 0,
+                    created_at DATETIME DEFAULT GETDATE(),
+                    updated_at DATETIME NULL
+                )
+            "],
             ['knowledge_tags', "
                 IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='knowledge_tags' AND xtype='U')
                 CREATE TABLE knowledge_tags (
@@ -425,6 +452,7 @@ final class Version20260824120000 extends AbstractMigration
             ['kr_item_featured', 'knowledge_items', 'is_featured', false],
             ['kr_cont_item', 'knowledge_contents', 'knowledge_item_id', false],
             ['kr_cont_type', 'knowledge_contents', 'content_type', false],
+            ['kr_faq_content_id', 'knowledge_faq_items', 'content_id', false],
             ['kr_tag_slug', 'knowledge_tags', 'slug', true],
             ['kr_att_item', 'knowledge_attachments', 'knowledge_item_id', false],
             ['kr_att_content', 'knowledge_attachments', 'content_id', false],
@@ -440,6 +468,11 @@ final class Version20260824120000 extends AbstractMigration
                 CREATE " . $uniqueSql . "INDEX " . $name . " ON " . $table . " (" . $column . ")" . $filterSql . "
             ");
         }
+
+        $this->addSql("
+            IF NOT EXISTS (SELECT * FROM sys.indexes WHERE name='kr_faq_sort_order' AND object_id = OBJECT_ID('knowledge_faq_items'))
+            CREATE INDEX kr_faq_sort_order ON knowledge_faq_items (content_id, sort_order)
+        ");
     }
 
     private function addSetting(): void

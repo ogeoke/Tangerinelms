@@ -229,11 +229,6 @@
 
     // ============================================================= EDIT – BLOCKS
 
-    $(document).on('click', '[data-open-content-menu]', function () {
-        var toggle = document.getElementById('kr_add_content_toggle');
-        if (toggle) { toggle.click(); }
-    });
-
     $(document).on('click', '.kr-add-block-btn', function () {
         var type = this.getAttribute('data-type');
         post('addblock', { knowledge_item_id: krConfig.itemId, content_type: type })
@@ -241,7 +236,7 @@
                 if (!json.success) { window.alert(krConfig.lang.saveError); return; }
                 var wrap = document.getElementById('kr_blocks');
                 var empty = document.getElementById('kr_blocks_empty');
-                if (empty) { empty.parentNode.removeChild(empty); }
+                if (empty) { empty.hidden = true; }
                 var tmp = document.createElement('div');
                 tmp.innerHTML = json.html;
                 var node = tmp.firstElementChild;
@@ -303,12 +298,8 @@
                         block.parentNode.removeChild(block);
                         var wrap = document.getElementById('kr_blocks');
                         if (wrap && !wrap.querySelector('.kr-block')) {
-                            wrap.innerHTML = '<div class="kr-empty-state kr-content-empty-state" id="kr_blocks_empty">' +
-                                '<span class="kr-content-empty-state__icon" aria-hidden="true"><i class="fas fa-layer-group"></i></span>' +
-                                '<h6>No content blocks added yet</h6>' +
-                                '<p>Build this knowledge item using rich text, files, FAQs, links or videos.</p>' +
-                                '<button type="button" class="forma-button forma-button-v1 kr-content-empty-state__cta" data-open-content-menu><i class="fas fa-plus"></i> Add Content</button>' +
-                            '</div>';
+                            var empty = document.getElementById('kr_blocks_empty');
+                            if (empty) { empty.hidden = false; }
                         }
                     }, 200);
                 } else {

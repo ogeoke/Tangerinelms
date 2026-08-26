@@ -180,14 +180,8 @@
             <div><h5><i class="fas fa-puzzle-piece me-2 text-primary"></i>Content Builder</h5><p>Add and arrange content blocks to build your knowledge item.</p></div>
             {% if isEdit and canSave %}
             <div class="dropdown">
-                <button class="forma-button forma-button-v1 dropdown-toggle" id="kr_add_content_toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-plus"></i> Add Content</button>
-                <div class="dropdown-menu dropdown-menu-end kr-add-content-menu">
-                    <button type="button" class="dropdown-item kr-add-block-btn" data-type="html"><i class="fas fa-font"></i><span><strong>Rich Text</strong><small>Text, images and tables</small></span></button>
-                    <button type="button" class="dropdown-item kr-add-block-btn" data-type="file"><i class="fas fa-file-alt"></i><span><strong>File</strong><small>Upload a document</small></span></button>
-                    <button type="button" class="dropdown-item kr-add-block-btn" data-type="faq"><i class="fas fa-question-circle"></i><span><strong>FAQ</strong><small>Question and answer</small></span></button>
-                    <button type="button" class="dropdown-item kr-add-block-btn" data-type="link"><i class="fas fa-link"></i><span><strong>Link</strong><small>External or internal URL</small></span></button>
-                    <button type="button" class="dropdown-item kr-add-block-btn" data-type="video"><i class="fas fa-video"></i><span><strong>Video</strong><small>YouTube or Vimeo</small></span></button>
-                </div>
+                <button class="forma-button forma-button-v1 dropdown-toggle js-knr-add-content-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-plus"></i> Add Content</button>
+                {% include 'partials/_add_content_menu.html.twig' %}
             </div>
             {% endif %}
         </div>
@@ -199,14 +193,16 @@
                         {% for html in blocksHtml %}
                             {{ html|raw }}
                         {% endfor %}
-                    {% else %}
-                        <div class="kr-empty-state kr-content-empty-state" id="kr_blocks_empty">
+                    {% endif %}
+                        <div class="kr-empty-state kr-content-empty-state" id="kr_blocks_empty"{% if blocksHtml %} hidden{% endif %}>
                             <span class="kr-content-empty-state__icon" aria-hidden="true"><i class="fas fa-layer-group"></i></span>
                             <h6>No content blocks added yet</h6>
                             <p>Build this knowledge item using rich text, files, FAQs, links or videos.</p>
-                            <button type="button" class="forma-button forma-button-v1 kr-content-empty-state__cta" data-open-content-menu><i class="fas fa-plus"></i> Add Content</button>
+                            <div class="dropdown">
+                                <button type="button" class="forma-button forma-button-v1 kr-content-empty-state__cta js-knr-add-content-toggle" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-plus"></i> Add Content</button>
+                                {% include 'partials/_add_content_menu.html.twig' %}
+                            </div>
                         </div>
-                    {% endif %}
                 </div>
                 {% else %}
                 <div class="kr-empty-state kr-content-empty-state kr-unsaved-content-state">

@@ -28,6 +28,8 @@ final class Version20260824120000 extends AbstractMigration
     {
         $this->registerAclRoles();
         $this->createTables();
+        $this->ensureContentDescriptionColumn($schema);
+        $this->migrateLegacyFaqItems();
         $this->addSetting();
         $this->addMenuEntries();
     }
@@ -170,6 +172,45 @@ final class Version20260824120000 extends AbstractMigration
             $this->createTablesMySQL();
         } elseif ($dbDriver === 'mssql') {
             $this->createTablesMSSQL();
+        }
+    }
+
+    /**
+     * When this consolidated migration is deliberately re-run over an older
+     * installation, CREATE TABLE IF NOT EXISTS cannot add newer columns.
+     */
+    private function ensureContentDescriptionColumn(Schema $schema): void
+    {
+        if (!$schema->hasTable('knowledge_contents') || $schema->getTable('knowledge_contents')->hasColumn('description')) {
+            return;
+        }
+
+        if (getDatabaseDriver() === 'mysqli') {
+            $this->addSql('ALTER TABLE knowledge_contents ADD COLUMN description TEXT NULL AFTER title');
+        } else {
+            $this->addSql("IF COL_LENGTH('knowledge_contents', 'description') IS NULL ALTER TABLE knowledge_contents ADD description NVARCHAR(MAX) NULL");
+        }
+    }
+
+    /** Move each legacy one-question FAQ into the normalized child table once. */
+    private function migrateLegacyFaqItems(): void
+    {
+        if (getDatabaseDriver() === 'mysqli') {
+            $this->addSql("
+                INSERT INTO knowledge_faq_items (content_id, question, answer, sort_order, created_at, updated_at)
+                SELECT kc.id, kc.question, COALESCE(kc.answer, ''), 1, COALESCE(kc.created_at, CURRENT_TIMESTAMP), kc.updated_at
+                FROM knowledge_contents kc
+                WHERE kc.content_type = 'faq' AND kc.question IS NOT NULL AND TRIM(kc.question) <> ''
+                  AND NOT EXISTS (SELECT 1 FROM knowledge_faq_items kfi WHERE kfi.content_id = kc.id)
+            ");
+        } else {
+            $this->addSql("
+                INSERT INTO knowledge_faq_items (content_id, question, answer, sort_order, created_at, updated_at)
+                SELECT kc.id, kc.question, COALESCE(kc.answer, ''), 1, COALESCE(kc.created_at, GETDATE()), kc.updated_at
+                FROM knowledge_contents kc
+                WHERE kc.content_type = 'faq' AND kc.question IS NOT NULL AND LTRIM(RTRIM(kc.question)) <> ''
+                  AND NOT EXISTS (SELECT 1 FROM knowledge_faq_items kfi WHERE kfi.content_id = kc.id)
+            ");
         }
     }
 

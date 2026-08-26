@@ -1076,11 +1076,14 @@ class KnowledgeService
      */
     public function listTags(string $search = ''): array
     {
-        $where = $search !== '' ? 'WHERE t.name LIKE ' . $this->like($search) : '';
+        $where = $search !== ''
+            ? 'WHERE t.name LIKE ' . $this->like($search) . ' OR t.slug LIKE ' . $this->like($search)
+            : '';
 
         $rows = [];
-        $res = sql_query('SELECT t.id, t.name, t.slug, (SELECT COUNT(*) FROM knowledge_item_tag kit WHERE kit.tag_id = t.id) AS usage_count '
-            . 'FROM knowledge_tags t ' . $where . ' ORDER BY t.name ASC');
+        $res = sql_query('SELECT t.id, t.name, t.slug, COUNT(DISTINCT kit.knowledge_item_id) AS usage_count '
+            . 'FROM knowledge_tags t LEFT JOIN knowledge_item_tag kit ON kit.tag_id = t.id '
+            . $where . ' GROUP BY t.id, t.name, t.slug ORDER BY t.name ASC');
         if ($res) {
             while ($row = sql_fetch_assoc($res)) {
                 $rows[] = [
@@ -1093,6 +1096,14 @@ class KnowledgeService
         }
 
         return $rows;
+    }
+
+    public function countKnowledgeItems(): int
+    {
+        $res = sql_query('SELECT COUNT(*) AS total FROM knowledge_items');
+        $row = $res ? sql_fetch_assoc($res) : false;
+
+        return $row ? (int)$row['total'] : 0;
     }
 
     /**
@@ -1233,32 +1244,61 @@ class KnowledgeService
         return $map;
     }
 
-    public function renameTag(int $id, string $newName): bool
+    public function saveTag(int $id, string $name, string $slug = ''): array
     {
-        $newName = trim($newName);
-        if ($newName === '') {
-            return false;
+        $name = trim($name);
+        $slug = trim($slug);
+        $errors = [];
+        if ($name === '') {
+            $errors[] = 'Tag name is required.';
+        } elseif (mb_strlen($name) > 100) {
+            $errors[] = 'Tag name cannot exceed 100 characters.';
         }
-
-        $slug = $this->slugify($newName);
+        $slug = $this->slugify($slug !== '' ? $slug : $name);
         if ($slug === '') {
-            return false;
+            $errors[] = 'Enter a valid tag name or slug.';
+        } elseif (mb_strlen($slug) > 100) {
+            $errors[] = 'Slug cannot exceed 100 characters.';
+        }
+        $slug = mb_substr($slug, 0, 100);
+        if ($errors) {
+            return ['ok' => false, 'errors' => $errors];
         }
 
         $res = sql_query('SELECT id FROM knowledge_tags WHERE slug = ' . $this->q($slug) . ' AND id != ' . $this->i($id));
         if ($res && sql_fetch_assoc($res)) {
-            return false; // another tag with same normalized name exists
+            return ['ok' => false, 'errors' => ['A tag with this slug already exists.']];
         }
 
-        return (bool)sql_query('UPDATE knowledge_tags SET name = ' . $this->q($newName) . ', slug = ' . $this->q($slug)
-            . ', updated_at = ' . sql_get_current_date() . ' WHERE id = ' . $this->i($id));
+        if ($id > 0) {
+            $ok = (bool)sql_query('UPDATE knowledge_tags SET name = ' . $this->q($name) . ', slug = ' . $this->q($slug)
+                . ', updated_at = ' . sql_get_current_date() . ' WHERE id = ' . $this->i($id));
+        } else {
+            $ok = (bool)sql_query('INSERT INTO knowledge_tags (name, slug, created_at, updated_at) VALUES ('
+                . $this->q($name) . ', ' . $this->q($slug) . ', ' . sql_get_current_date() . ', ' . sql_get_current_date() . ')');
+        }
+
+        return ['ok' => $ok, 'errors' => $ok ? [] : ['The tag could not be saved.']];
+    }
+
+    public function renameTag(int $id, string $newName): bool
+    {
+        return (bool)$this->saveTag($id, $newName)['ok'];
     }
 
     public function deleteTag(int $id): bool
     {
-        sql_query('DELETE FROM knowledge_item_tag WHERE tag_id = ' . $this->i($id));
+        sql_start_transaction();
+        $associationsDeleted = (bool)sql_query('DELETE FROM knowledge_item_tag WHERE tag_id = ' . $this->i($id));
+        $tagDeleted = $associationsDeleted && (bool)sql_query('DELETE FROM knowledge_tags WHERE id = ' . $this->i($id));
+        if (!$tagDeleted) {
+            sql_rollback();
 
-        return (bool)sql_query('DELETE FROM knowledge_tags WHERE id = ' . $this->i($id));
+            return false;
+        }
+        sql_commit();
+
+        return true;
     }
 
     public function getTagBySlug(string $slug): ?array

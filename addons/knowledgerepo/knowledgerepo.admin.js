@@ -649,47 +649,86 @@
 
     // ================================================================ TAGS PAGE
 
-    $(document).on('click', '.kr-tag-edit', function () {
-        var current = this.getAttribute('data-name');
-        if (typeof Swal !== 'undefined') {
-            Swal.fire({
-                title: 'Rename Tag',
-                input: 'text',
-                inputValue: current,
-                showCancelButton: true,
-                confirmButtonText: 'Save',
-                buttonsStyling: false,
-                customClass: { confirmButton: 'forma-button btn-sm me-2', cancelButton: 'forma-button forma-button-v1 btn-sm' }
-            }).then(function (result) {
-                if (result.isConfirmed && result.value && result.value.trim() !== current.trim()) {
-                    post('renametag', { id: btn.getAttribute('data-id'), name: result.value.trim() }).then(function () {
-                        window.location.reload();
-                    });
-                }
-            });
-        } else {
-            var name = window.prompt('', current);
-            if (name === null || name.trim() === '' || name.trim() === current.trim()) { return; }
-            post('renametag', { id: this.getAttribute('data-id'), name: name.trim() }).then(function () {
-                window.location.reload();
-            });
-        }
+    function resetTagModal() {
+        var form = document.querySelector('.knr-tag-form');
+        if (!form) { return; }
+        form.reset();
+        form.querySelector('[name="id"]').value = '0';
+        form.querySelector('[name="slug"]').dataset.manual = '0';
+        form.querySelector('.knr-tag-errors').classList.add('d-none');
+        document.getElementById('knrTagModalTitle').textContent = 'New Tag';
+        form.querySelector('.knr-tag-save span').textContent = 'Save Tag';
+    }
+
+    $(document).on('click', '.knr-new-tag', resetTagModal);
+
+    $(document).on('click', '.knr-tag-edit', function () {
+        var form = document.querySelector('.knr-tag-form');
+        if (!form) { return; }
+        form.querySelector('[name="id"]').value = this.getAttribute('data-id');
+        form.querySelector('[name="name"]').value = this.getAttribute('data-name') || '';
+        form.querySelector('[name="slug"]').value = this.getAttribute('data-slug') || '';
+        form.querySelector('[name="slug"]').dataset.manual = '1';
+        form.querySelector('.knr-tag-errors').classList.add('d-none');
+        document.getElementById('knrTagModalTitle').textContent = 'Edit Tag';
+        form.querySelector('.knr-tag-save span').textContent = 'Save Changes';
     });
 
-    $(document).on('click', '.kr-tag-delete', function () {
+    $(document).on('input', '.knr-tag-form [name="name"]', function () {
+        var slug = this.form.querySelector('[name="slug"]');
+        if (slug.dataset.manual !== '1') { slug.value = slugifyCategory(this.value).substring(0, 100); }
+    });
+
+    $(document).on('input', '.knr-tag-form [name="slug"]', function () {
+        this.dataset.manual = this.value ? '1' : '0';
+    });
+
+    $(document).on('submit', '.knr-tag-form', function (event) {
+        event.preventDefault();
+        var form = this;
+        var errors = form.querySelector('.knr-tag-errors');
+        var name = form.querySelector('[name="name"]').value.trim();
+        if (!name) {
+            errors.textContent = 'Tag name is required.';
+            errors.classList.remove('d-none');
+            form.querySelector('[name="name"]').focus();
+            return;
+        }
+        var saveButton = form.querySelector('.knr-tag-save');
+        saveButton.disabled = true;
+        post('savetagajax', { id: form.querySelector('[name="id"]').value, name: name, slug: form.querySelector('[name="slug"]').value.trim() })
+            .then(function (json) {
+                if (json.success) { window.location.reload(); return; }
+                errors.textContent = json.errors && json.errors.length ? json.errors.join(' ') : 'The tag could not be saved.';
+                errors.classList.remove('d-none');
+                saveButton.disabled = false;
+            }).catch(function () {
+                errors.textContent = 'The tag could not be saved.';
+                errors.classList.remove('d-none');
+                saveButton.disabled = false;
+            });
+    });
+
+    $(document).on('click', '.knr-tag-delete', function () {
         var btn = this;
         var doDelete = function () {
-            post('deltag', { id: btn.getAttribute('data-id') }).then(function () { window.location.reload(); });
+            post('deltag', { id: btn.getAttribute('data-id') }).then(function (json) {
+                if (json.success) { window.location.reload(); return; }
+                if (typeof Swal !== 'undefined') { Swal.fire({ icon: 'error', text: json.message || 'The tag could not be deleted.' }); }
+            });
         };
+        var count = parseInt(btn.getAttribute('data-count'), 10) || 0;
+        var assignmentText = count === 1 ? '1 knowledge item' : count + ' knowledge items';
+        var message = 'Are you sure you want to delete "' + btn.getAttribute('data-name') + '"? This tag is currently assigned to ' + assignmentText + '. Deleting it will remove the tag association from those items.';
         if (typeof Swal !== 'undefined') {
             Swal.fire({
-                title: krConfig.lang.confirmDelete,
+                title: 'Delete Tag', text: message,
                 icon: 'warning', showCancelButton: true,
-                confirmButtonText: krConfig.lang.confirmDelete,
+                confirmButtonText: 'Delete Tag', cancelButtonText: 'Cancel',
                 buttonsStyling: false,
                 customClass: { confirmButton: 'forma-button btn-sm me-2', cancelButton: 'forma-button forma-button-v1 btn-sm' }
             }).then(function (r) { if (r.isConfirmed) { doDelete(); } });
-        } else if (window.confirm(krConfig.lang.confirmDelete)) {
+        } else if (window.confirm(message)) {
             doDelete();
         }
     });

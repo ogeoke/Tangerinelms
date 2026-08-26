@@ -657,6 +657,13 @@ class KnowledgerepoAdmController extends AdmController
         $perPage = in_array($requestedPerPage, $allowedPerPage, true) ? $requestedPerPage : 25;
         $page = max(1, (int)\FormaLms\lib\Get::req('page', DOTY_INT, 1));
         $allTags = $this->model->listTags($filterText);
+        $totalKnowledgeItems = $this->model->countKnowledgeItems();
+        foreach ($allTags as &$tag) {
+            $tag['usage_percent'] = $totalKnowledgeItems > 0
+                ? min(100, (int)round(((int)$tag['usage_count'] / $totalKnowledgeItems) * 100))
+                : 0;
+        }
+        unset($tag);
         $total = count($allTags);
         $startIndex = ($page - 1) * $perPage;
         if ($startIndex >= $total && $total > 0) {
@@ -669,6 +676,7 @@ class KnowledgerepoAdmController extends AdmController
             'permissions' => $this->permissions,
             'tags' => array_slice($allTags, $startIndex, $perPage),
             'filterText' => $filterText,
+            'hasFilters' => $filterText !== '',
             'total' => $total,
             'startIndex' => $startIndex,
             'perPage' => $perPage,
@@ -678,7 +686,7 @@ class KnowledgerepoAdmController extends AdmController
             'ajaxUrl' => 'ajax.adm_server.php?r=adm/knowledgerepo',
             'backUrl' => 'index.php?r=adm/knowledgerepo/show',
             'jsLang' => [
-                'confirmDelete' => Lang::t('_DEL', 'standard') . '?',
+                'confirmDelete' => 'Delete Tag',
             ],
         ]);
     }
@@ -726,13 +734,28 @@ class KnowledgerepoAdmController extends AdmController
         $this->jsonOut(['success' => $ok]);
     }
 
+    public function savetagajax()
+    {
+        if (!$this->permissions['manage_tags']) {
+            return $this->jsonOut(['success' => false, 'errors' => ['You do not have permission to manage tags.']]);
+        }
+
+        $result = $this->model->saveTag(
+            (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0),
+            (string)\FormaLms\lib\Get::req('name', DOTY_STRING, ''),
+            (string)\FormaLms\lib\Get::req('slug', DOTY_STRING, '')
+        );
+        $this->jsonOut(['success' => (bool)$result['ok'], 'errors' => $result['errors']]);
+    }
+
     public function deltag()
     {
         if (!$this->permissions['manage_tags']) {
             return $this->jsonOut(['success' => false]);
         }
 
-        $this->jsonOut(['success' => $this->model->deleteTag((int)\FormaLms\lib\Get::req('id', DOTY_INT, 0))]);
+        $ok = $this->model->deleteTag((int)\FormaLms\lib\Get::req('id', DOTY_INT, 0));
+        $this->jsonOut(['success' => $ok, 'message' => $ok ? 'Tag deleted.' : 'The tag could not be deleted.']);
     }
 
     // -------------------------------------------------------------------------

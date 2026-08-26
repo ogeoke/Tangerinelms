@@ -137,6 +137,16 @@ class KnowledgerepoAdm
         return $this->service->renameTag((int)$id, (string)$newName);
     }
 
+    public function saveTag($id, $name, $slug = '')
+    {
+        return $this->service->saveTag((int)$id, (string)$name, (string)$slug);
+    }
+
+    public function countKnowledgeItems()
+    {
+        return $this->service->countKnowledgeItems();
+    }
+
     public function deleteTag($id)
     {
         return $this->service->deleteTag((int)$id);

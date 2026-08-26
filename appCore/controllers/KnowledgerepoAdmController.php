@@ -435,6 +435,7 @@ class KnowledgerepoAdmController extends AdmController
             return $this->jsonOut(['success' => false]);
         }
 
+        try {
         $faqItems = $_POST['faq_items'] ?? [];
         if (!is_array($faqItems)) {
             $faqItems = [];
@@ -486,10 +487,20 @@ class KnowledgerepoAdmController extends AdmController
 
         $this->jsonOut([
             'success' => $result['ok'],
-            'message' => $result['ok'] ? '' : implode(' ', $result['errors']),
+            'message' => $result['ok']
+                ? ($contentType === 'file' ? 'File content saved successfully.' : '')
+                : implode(' ', $result['errors']),
             'block' => $result['ok'] ? $this->model->getContent((int)$result['id']) : null,
             'attachments' => $attachments,
+            'data' => $contentType === 'file' ? ['attachment' => $attachments[0] ?? null] : null,
         ]);
+        } catch (\Throwable $e) {
+            error_log('Knowledge Repository content save failed: ' . $e->getMessage());
+            $this->jsonOut([
+                'success' => false,
+                'message' => 'Unable to save the file content.',
+            ]);
+        }
     }
 
     public function moveblock()
@@ -1079,6 +1090,9 @@ class KnowledgerepoAdmController extends AdmController
 
     private function jsonOut(array $output): void
     {
+        if (!headers_sent()) {
+            header('Content-Type: application/json; charset=UTF-8');
+        }
         echo $this->json->encode($output);
     }
 

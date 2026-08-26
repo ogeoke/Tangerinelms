@@ -32,6 +32,19 @@ class KnowledgeAttachmentManager
         'zip', 'jpg', 'jpeg', 'png', 'gif', 'txt', 'csv',
     ];
 
+    const ALLOWED_MIME_TYPES = [
+        'pdf' => ['application/pdf'],
+        'doc' => ['application/msword', 'application/CDFV2', 'application/octet-stream'],
+        'docx' => ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/zip'],
+        'xls' => ['application/vnd.ms-excel', 'application/CDFV2', 'application/octet-stream'],
+        'xlsx' => ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/zip'],
+        'ppt' => ['application/vnd.ms-powerpoint', 'application/CDFV2', 'application/octet-stream'],
+        'pptx' => ['application/vnd.openxmlformats-officedocument.presentationml.presentation', 'application/zip'],
+        'zip' => ['application/zip', 'application/x-zip', 'application/x-zip-compressed'],
+        'jpg' => ['image/jpeg'], 'jpeg' => ['image/jpeg'], 'png' => ['image/png'], 'gif' => ['image/gif'],
+        'txt' => ['text/plain'], 'csv' => ['text/plain', 'text/csv', 'application/csv'],
+    ];
+
     const BASE_STORAGE_PATH = '/appLms/knowledgerepo';
     const MAX_FILE_SIZE = 52428800; // 50 MB
 
@@ -58,11 +71,12 @@ class KnowledgeAttachmentManager
             return ['ok' => false, 'errors' => ['Knowledge item not found'], 'attachment' => null];
         }
 
-        if (empty($file['tmp_name']) || !is_uploaded_file($file['tmp_name'])) {
-            return ['ok' => false, 'errors' => ['Upload failed or file type not allowed'], 'attachment' => null];
+        $uploadError = (int)($file['error'] ?? UPLOAD_ERR_NO_FILE);
+        if ($uploadError !== UPLOAD_ERR_OK) {
+            return ['ok' => false, 'errors' => [$this->uploadErrorMessage($uploadError)], 'attachment' => null];
         }
-        if (!empty($file['error'])) {
-            return ['ok' => false, 'errors' => ['Upload failed or file type not allowed'], 'attachment' => null];
+        if (empty($file['tmp_name']) || !is_uploaded_file($file['tmp_name'])) {
+            return ['ok' => false, 'errors' => ['The uploaded file could not be verified.'], 'attachment' => null];
         }
         if ((int)($file['size'] ?? 0) > self::MAX_FILE_SIZE) {
             return ['ok' => false, 'errors' => ['The selected file exceeds the maximum allowed size of 50 MB.'], 'attachment' => null];
@@ -74,12 +88,21 @@ class KnowledgeAttachmentManager
         if (!in_array($extension, self::ALLOWED_EXTENSIONS, true)) {
             \FormaLms\lib\Forma::addError(\Lang::t('_UPLOAD_INVALID_MIMETYPE', 'standard'));
 
-            return ['ok' => false, 'errors' => ['Upload failed or file type not allowed'], 'attachment' => null];
+            return ['ok' => false, 'errors' => ['This file type is not allowed.'], 'attachment' => null];
         }
 
         // blocks executables / web-app files regardless of extension
         if (\Validator::isExecutableOrWebAppFile($file['tmp_name'])) {
-            return ['ok' => false, 'errors' => ['Upload failed or file type not allowed'], 'attachment' => null];
+            return ['ok' => false, 'errors' => ['Executable or web application files are not allowed.'], 'attachment' => null];
+        }
+
+        $mimeType = $this->detectMimeType($file['tmp_name']);
+        if ($mimeType === '' || !in_array($mimeType, self::ALLOWED_MIME_TYPES[$extension] ?? [], true)) {
+            return [
+                'ok' => false,
+                'errors' => ['The detected file type (' . ($mimeType ?: 'unknown') . ') is not valid for a .' . $extension . ' file.'],
+                'attachment' => null,
+            ];
         }
 
         $directory = self::BASE_STORAGE_PATH . '/' . $itemId;
@@ -88,20 +111,31 @@ class KnowledgeAttachmentManager
 
         require_once _base_ . '/lib/lib.upload.php';
 
-        $result = \FormaLms\lib\FsMethod\UploadStrategyFactory::getStrategy()
-            ->upload($file['tmp_name'], $directory . '/' . $storedName, $extension);
-
-        if (isset($result['success']) && $result['success'] === false) {
-            return ['ok' => false, 'errors' => ['Upload failed or file type not allowed'], 'attachment' => null];
+        // The legacy local upload strategy calls move_uploaded_file() directly
+        // and does not create parent directories itself.
+        if (!fsMethod()) {
+            $localDirectory = rtrim(_files_, '/\\') . $directory;
+            if (!is_dir($localDirectory) && !@mkdir($localDirectory, 0775, true) && !is_dir($localDirectory)) {
+                return ['ok' => false, 'errors' => ['The upload directory could not be created.'], 'attachment' => null];
+            }
+            if (!is_writable($localDirectory)) {
+                return ['ok' => false, 'errors' => ['The upload directory is not writable.'], 'attachment' => null];
+            }
         }
 
-        $mimeType = '';
-        if (function_exists('finfo_open')) {
-            $finfo = finfo_open(FILEINFO_MIME_TYPE);
-            $mimeType = (string)finfo_file($finfo, $file['tmp_name']);
-            finfo_close($finfo);
-        } elseif (function_exists('mime_content_type')) {
-            $mimeType = (string)mime_content_type($file['tmp_name']);
+        // UploadStrategyFactory is a legacy global class loaded by bootstrap.
+        // Calling it through this class's namespace makes Composer autoload the
+        // same non-namespaced file again and causes a duplicate declaration.
+        $result = \UploadStrategyFactory::getStrategy()
+            ->upload($file['tmp_name'], $directory . '/' . $storedName, $extension);
+
+        if (!is_array($result) || empty($result['success'])) {
+            $strategyMessage = is_array($result) ? (string)($result['message'] ?? '') : '';
+            $message = $strategyMessage === 'ERR_UPLOAD_FAILED' || $strategyMessage === ''
+                ? 'The server could not store the uploaded file.'
+                : $strategyMessage;
+
+            return ['ok' => false, 'errors' => [$message], 'attachment' => null];
         }
 
         $attachmentId = $this->service->addAttachment([
@@ -114,6 +148,8 @@ class KnowledgeAttachmentManager
             'storage_path' => $directory,
         ]);
         if ($attachmentId <= 0) {
+            $this->deleteStoredFile($directory, $storedName);
+
             return ['ok' => false, 'errors' => ['The file was stored but could not be registered.'], 'attachment' => null];
         }
 
@@ -122,6 +158,59 @@ class KnowledgeAttachmentManager
             'errors' => [],
             'attachment' => $this->service->getAttachment($attachmentId),
         ];
+    }
+
+    private function uploadErrorMessage(int $error): string
+    {
+        switch ($error) {
+            case UPLOAD_ERR_INI_SIZE:
+            case UPLOAD_ERR_FORM_SIZE:
+                return 'The selected file exceeds the server upload limit.';
+            case UPLOAD_ERR_PARTIAL:
+                return 'The file was only partially uploaded.';
+            case UPLOAD_ERR_NO_FILE:
+                return 'No file was uploaded.';
+            case UPLOAD_ERR_NO_TMP_DIR:
+                return 'The temporary upload directory is unavailable.';
+            case UPLOAD_ERR_CANT_WRITE:
+                return 'The server could not write the uploaded file.';
+            case UPLOAD_ERR_EXTENSION:
+                return 'A server extension stopped the file upload.';
+            default:
+                return 'The file upload failed.';
+        }
+    }
+
+    private function detectMimeType(string $path): string
+    {
+        if (function_exists('finfo_open')) {
+            $finfo = finfo_open(FILEINFO_MIME_TYPE);
+            if ($finfo !== false) {
+                $mimeType = (string)finfo_file($finfo, $path);
+                finfo_close($finfo);
+
+                return $mimeType;
+            }
+        }
+
+        return function_exists('mime_content_type') ? (string)mime_content_type($path) : '';
+    }
+
+    private function deleteStoredFile(string $directory, string $storedName): void
+    {
+        try {
+            if (fsMethod()) {
+                api_delete($directory . '/' . $storedName);
+
+                return;
+            }
+            $fullPath = rtrim(_files_, '/\\') . $directory . '/' . $storedName;
+            if (is_file($fullPath)) {
+                @unlink($fullPath);
+            }
+        } catch (\Throwable $e) {
+            // Cleanup is best-effort; the original attachment remains intact.
+        }
     }
 
     /**

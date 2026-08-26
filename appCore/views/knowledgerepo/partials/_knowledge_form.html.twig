@@ -33,7 +33,7 @@
     </div>
     {% endif %}
 
-    {{ Form_openForm('kr_edit_form', formUrl, false, 'post') }}
+    {{ Form_openForm('kr_edit_form', formUrl, false, 'post', 'multipart/form-data') }}
     {{ Form_getHidden('id', 'id', item.id) }}
     <input type="hidden" name="authentic_request" value="{{ authenticRequest }}" />
     <input type="hidden" name="tags" id="kr_tags_hidden" value="{{ tagsString|e('html_attr') }}" />

@@ -25,7 +25,25 @@
         fd.append('authentic_request', krConfig.authenticRequest);
         return fetch(krConfig.ajaxUrl + '/' + task, {
             method: 'POST', body: fd, credentials: 'same-origin'
-        }).then(function (r) { return r.json(); });
+        }).then(function (response) {
+            return response.text().then(function (raw) {
+                var result;
+                try {
+                    result = raw ? JSON.parse(raw) : null;
+                } catch (error) {
+                    console.error('Invalid Knowledge Repository server response:', raw);
+                    throw new Error('The server returned an invalid response.');
+                }
+                if (!result) {
+                    console.error('Empty Knowledge Repository server response. HTTP status:', response.status);
+                    throw new Error('The server returned an empty response.');
+                }
+                if (!response.ok && !result.message) {
+                    throw new Error('The server could not complete the request.');
+                }
+                return result;
+            });
+        });
     }
 
     function escHtml(s) {

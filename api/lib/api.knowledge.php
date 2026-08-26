@@ -311,12 +311,15 @@ class Knowledge_API extends API
 
                     break;
                 case 'link':
+                    $entry['type'] = 'link';
+                    $entry['description'] = (string)$block['description'];
+                    $entry['url'] = $this->normalizeWebUrl((string)$block['content']);
+
+                    break;
                 case 'video':
                     $entry['url'] = $this->normalizeWebUrl((string)$block['content']);
-                    if ($block['content_type'] === 'video') {
-                        $embed = $this->service->videoEmbedUrl((string)$block['content']);
-                        $entry['embed_url'] = $embed !== null ? $embed : '';
-                    }
+                    $embed = $this->service->videoEmbedUrl((string)$block['content']);
+                    $entry['embed_url'] = $embed !== null ? $embed : '';
 
                     break;
                 case 'file':

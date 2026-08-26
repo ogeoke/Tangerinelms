@@ -459,6 +459,7 @@ class KnowledgerepoAdmController extends AdmController
             'knowledge_item_id' => $itemId,
             'content_type' => $contentType,
             'title' => (string)\FormaLms\lib\Get::req('title', DOTY_STRING, ''),
+            'description' => (string)\FormaLms\lib\Get::req('description', DOTY_STRING, ''),
             'content' => (string)$this->rawPost('content'),
             'faq_items' => $faqItems,
         ]);

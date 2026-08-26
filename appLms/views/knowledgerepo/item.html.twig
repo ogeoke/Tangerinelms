@@ -56,7 +56,8 @@
                 </div>
 
             {% elseif block.content_type == 'link' %}
-                <p><a href="{{ block.content }}" target="_blank" rel="noopener">{{ block.content }}</a></p>
+                {% if block.description %}<p class="kr-link-description">{{ block.description }}</p>{% endif %}
+                <p><a href="{{ block.content }}" target="_blank" rel="noopener noreferrer" class="forma-button forma-button-v1"><i class="fas fa-globe"></i> Open Link <i class="fas fa-external-link-alt"></i></a></p>
 
             {% elseif block.content_type == 'video' and embeds[block.id] is defined and embeds[block.id] %}
                 <div class="kr-video-embed"><iframe src="{{ embeds[block.id] }}" allowfullscreen title="{{ block.title }}"></iframe></div>

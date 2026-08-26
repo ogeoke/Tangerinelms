@@ -222,6 +222,7 @@
         payload.append('knowledge_item_id', krConfig.itemId);
         payload.append('content_type', type);
         payload.append('title', editorValue(field('kr_title_')));
+        payload.append('description', editorValue(field('kr_description_')));
         payload.append('content', editorValue(field('kr_content_')));
         if (type === 'faq') {
             block.querySelectorAll('.kr-faq-item [name]').forEach(function (control) {
@@ -277,6 +278,12 @@
                     var fileTitle = block.querySelector('.kr-block-summary strong');
                     if (fileTitle && json.block) { fileTitle.textContent = json.block.title || 'File'; }
                 }
+            }
+            if (type === 'link' && json.block) {
+                var linkTitle = block.querySelector('.kr-block-summary strong');
+                var linkSummary = block.querySelector('.kr-block-summary small');
+                if (linkTitle) { linkTitle.textContent = json.block.title || 'Link'; }
+                if (linkSummary) { linkSummary.textContent = json.block.description || json.block.content; }
             }
             return json;
         }).catch(function (error) {
@@ -338,6 +345,38 @@
             var icon = block.querySelector('[data-action="toggle-block"] i');
             if (icon) { icon.className = 'fas fa-pencil-alt'; }
         }).catch(function () {});
+    });
+
+    function validExternalUrl(value) {
+        try {
+            var parsed = new URL(value);
+            return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+        } catch (ignore) {
+            return false;
+        }
+    }
+
+    $(document).on('input', '.kr-link-description', function () {
+        var counter = this.parentNode.querySelector('.kr-link-description-count');
+        if (counter) { counter.textContent = this.value.length + '/500'; }
+    });
+    $(document).on('input', '.kr-link-url', function () {
+        var group = this.closest('.kr-link-url-group');
+        var button = group.querySelector('.kr-open-link');
+        var validation = group.querySelector('.kr-link-validation');
+        button.disabled = !validExternalUrl(this.value.trim());
+        validation.textContent = this.value.trim() && button.disabled ? 'Please enter a valid URL.' : '';
+    });
+    $(document).on('click', '.kr-open-link', function () {
+        var group = this.closest('.kr-link-url-group');
+        var input = group.querySelector('.kr-link-url');
+        var validation = group.querySelector('.kr-link-validation');
+        var url = input.value.trim();
+        if (!url) { validation.textContent = 'Enter a URL first.'; return; }
+        if (!validExternalUrl(url)) { validation.textContent = 'Please enter a valid URL.'; return; }
+        validation.textContent = '';
+        var opened = window.open(url, '_blank', 'noopener,noreferrer');
+        if (opened) { opened.opener = null; }
     });
 
     function normalizeFaqFields(block) {

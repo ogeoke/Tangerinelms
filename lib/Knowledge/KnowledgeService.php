@@ -590,6 +590,7 @@ class KnowledgeService
         }
 
         $content = (string)($data['content'] ?? '');
+        $description = trim((string)($data['description'] ?? ''));
         $question = trim((string)($data['question'] ?? ''));
         $answer = (string)($data['answer'] ?? '');
         $faqItems = isset($data['faq_items']) && is_array($data['faq_items']) ? $data['faq_items'] : [];
@@ -606,8 +607,17 @@ class KnowledgeService
         if ($id > 0 && $contentType === self::CONTENT_FILE && $title === '') {
             $errors[] = 'The file content title is required.';
         }
+        if ($id > 0 && $contentType === self::CONTENT_LINK && $title === '') {
+            $errors[] = 'The link title is required.';
+        }
+        if (mb_strlen($description) > 500) {
+            $errors[] = 'The description cannot exceed 500 characters.';
+        }
         if ($id > 0 && in_array($contentType, [self::CONTENT_LINK, self::CONTENT_VIDEO], true)) {
             $content = $this->sanitizeUrl(trim($content));
+            if ($contentType === self::CONTENT_LINK && !preg_match('#^https?://#i', $content)) {
+                $content = '';
+            }
             if ($content === '') {
                 $errors[] = $contentType === self::CONTENT_VIDEO
                     ? 'A valid YouTube or Vimeo URL is required.'
@@ -641,6 +651,7 @@ class KnowledgeService
             $query = 'UPDATE knowledge_contents SET '
                 . 'content_type = ' . $this->q($contentType) . ', '
                 . 'title = ' . $this->qn($title) . ', '
+                . 'description = ' . $this->qn($description) . ', '
                 . 'content = ' . $this->qn($content) . ', '
                 . 'question = ' . $this->qn($question) . ', '
                 . 'answer = ' . $this->qn($answer) . ', '
@@ -664,10 +675,11 @@ class KnowledgeService
         $sortOrder = $this->nextSortOrder($itemId);
 
         $query = 'INSERT INTO knowledge_contents '
-            . '(knowledge_item_id, content_type, title, content, question, answer, sort_order, created_at, updated_at) VALUES ('
+            . '(knowledge_item_id, content_type, title, description, content, question, answer, sort_order, created_at, updated_at) VALUES ('
             . $this->i($itemId) . ', '
             . $this->q($contentType) . ', '
             . $this->qn($title) . ', '
+            . $this->qn($description) . ', '
             . $this->qn($content) . ', '
             . $this->qn($question) . ', '
             . $this->qn($answer) . ', '
@@ -822,6 +834,7 @@ class KnowledgeService
             'knowledge_item_id' => (int)$row['knowledge_item_id'],
             'content_type' => (string)$row['content_type'],
             'title' => (string)($row['title'] ?? ''),
+            'description' => (string)($row['description'] ?? ''),
             'content' => (string)($row['content'] ?? ''),
             'question' => (string)($row['question'] ?? ''),
             'answer' => (string)($row['answer'] ?? ''),
@@ -956,7 +969,7 @@ class KnowledgeService
 
             $where[] = '(ki.title LIKE ' . $like
                 . ' OR ki.summary LIKE ' . $like
-                . ' OR EXISTS (SELECT 1 FROM knowledge_contents kc WHERE kc.knowledge_item_id = ki.id AND (kc.content LIKE ' . $like . ' OR kc.question LIKE ' . $like . ' OR kc.answer LIKE ' . $like . ' OR kc.title LIKE ' . $like . '))'
+                . ' OR EXISTS (SELECT 1 FROM knowledge_contents kc WHERE kc.knowledge_item_id = ki.id AND (kc.content LIKE ' . $like . ' OR kc.description LIKE ' . $like . ' OR kc.question LIKE ' . $like . ' OR kc.answer LIKE ' . $like . ' OR kc.title LIKE ' . $like . '))'
                 . ' OR EXISTS (SELECT 1 FROM knowledge_contents kfc JOIN knowledge_faq_items kfi ON kfi.content_id = kfc.id WHERE kfc.knowledge_item_id = ki.id AND (kfi.question LIKE ' . $like . ' OR kfi.answer LIKE ' . $like . '))'
                 . ' OR EXISTS (SELECT 1 FROM knowledge_item_tag kit JOIN knowledge_tags kt ON kt.id = kit.tag_id WHERE kit.knowledge_item_id = ki.id AND (kt.name LIKE ' . $like . ' OR kt.slug LIKE ' . $like . '))'
                 . ' OR EXISTS (SELECT 1 FROM knowledge_attachments ka WHERE ka.knowledge_item_id = ki.id AND ka.original_filename LIKE ' . $like . '))';
@@ -965,7 +978,7 @@ class KnowledgeService
                 . ' + CASE WHEN ki.summary LIKE ' . $like . ' THEN 2 ELSE 0 END'
                 . ' + CASE WHEN EXISTS (SELECT 1 FROM knowledge_item_tag kitr JOIN knowledge_tags ktr ON ktr.id = kitr.tag_id WHERE kitr.knowledge_item_id = ki.id AND ktr.name LIKE ' . $like . ') THEN 2 ELSE 0 END'
                 . ' + CASE WHEN EXISTS (SELECT 1 FROM knowledge_attachments kar WHERE kar.knowledge_item_id = ki.id AND kar.original_filename LIKE ' . $like . ') THEN 2 ELSE 0 END'
-                . ' + CASE WHEN EXISTS (SELECT 1 FROM knowledge_contents kcr WHERE kcr.knowledge_item_id = ki.id AND (kcr.content LIKE ' . $like . ' OR kcr.question LIKE ' . $like . ' OR kcr.answer LIKE ' . $like . ')) THEN 1 ELSE 0 END)';
+                . ' + CASE WHEN EXISTS (SELECT 1 FROM knowledge_contents kcr WHERE kcr.knowledge_item_id = ki.id AND (kcr.content LIKE ' . $like . ' OR kcr.description LIKE ' . $like . ' OR kcr.question LIKE ' . $like . ' OR kcr.answer LIKE ' . $like . ')) THEN 1 ELSE 0 END)';
 
             $order = $relevance . ' DESC, ' . $order;
         }

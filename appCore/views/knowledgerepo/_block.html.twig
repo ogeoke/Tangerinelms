@@ -8,7 +8,7 @@
         <span class="kr-block-type-icon kr-block-badge--{{ block.content_type }}"><i class="fas {{ blockIcons[block.content_type] }}"></i></span>
         <span class="kr-block-summary">
             <strong>{{ block.title ?: badgeLabels[block.content_type] }}</strong>
-            <small>{% if block.content_type == 'faq' %}{% set faqCount = block.faq_count|default(0) %}{{ faqCount == 0 ? 'No questions added' : faqCount ~ ' ' ~ (faqCount == 1 ? 'question' : 'questions') }}{% elseif block.content_type == 'file' %}{{ existingFile ? existingFile.original_filename ~ ' • ' ~ existingFile.formatted_size : 'No file selected' }}{% else %}{{ badgeLabels[block.content_type] }}{% if block.content %} · {{ block.content|striptags|slice(0, 90) }}{% endif %}{% endif %}</small>
+            <small>{% if block.content_type == 'faq' %}{% set faqCount = block.faq_count|default(0) %}{{ faqCount == 0 ? 'No questions added' : faqCount ~ ' ' ~ (faqCount == 1 ? 'question' : 'questions') }}{% elseif block.content_type == 'file' %}{{ existingFile ? existingFile.original_filename ~ ' • ' ~ existingFile.formatted_size : 'No file selected' }}{% elseif block.content_type == 'link' %}{{ block.description ? block.description|striptags|slice(0, 100) : block.content }}{% else %}{{ badgeLabels[block.content_type] }}{% if block.content %} · {{ block.content|striptags|slice(0, 90) }}{% endif %}{% endif %}</small>
         </span>
         <div class="kr-block-actions">
             <button type="button" class="kr-btn-icon" data-action="move-up" title="Move up" aria-label="Move content up"><i class="fas fa-arrow-up"></i></button>
@@ -63,15 +63,21 @@
             </div>
 
         {% elseif block.content_type == 'link' %}
-            <div class="form-group mb-0">
-                <label class="form-label fw-bold">{{ 'URL' }}</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="fas fa-link"></i></span>
-                    <input type="url" class="form-control" name="kr_content_{{ block.id }}" value="{{ block.content|e('html_attr') }}" placeholder="https://..." />
+            <div class="form-group mb-3">
+                <label class="form-label fw-bold" for="kr_link_description_{{ block.id }}">Description <span class="text-muted fw-normal">(optional)</span></label>
+                <textarea id="kr_link_description_{{ block.id }}" class="form-control kr-link-description" name="kr_description_{{ block.id }}" rows="3" maxlength="500" placeholder="Briefly describe what users will find at this link.">{{ block.description }}</textarea>
+                <small class="kr-link-description-count">{{ block.description|length }}/500</small>
+            </div>
+            <div class="form-group mb-0 kr-link-url-group">
+                <label class="form-label fw-bold" for="kr_link_url_{{ block.id }}">URL *</label>
+                <div class="kr-link-url-row">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-link"></i></span>
+                        <input id="kr_link_url_{{ block.id }}" type="url" class="form-control kr-link-url" name="kr_content_{{ block.id }}" value="{{ block.content|e('html_attr') }}" placeholder="https://..." required />
+                    </div>
+                    <button type="button" class="forma-button forma-button-v1 kr-open-link" title="Open link in a new tab" aria-label="Open link in a new tab"{{ block.content ? '' : ' disabled' }}><i class="fas fa-globe"></i> Open Link <i class="fas fa-external-link-alt"></i></button>
                 </div>
-                {% if block.content %}
-                    <small><a href="{{ block.content }}" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i> {{ 'Open link' }}</a></small>
-                {% endif %}
+                <small class="kr-link-validation" role="alert" aria-live="polite"></small>
             </div>
 
         {% elseif block.content_type == 'video' %}

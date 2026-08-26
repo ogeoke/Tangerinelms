@@ -861,7 +861,7 @@ class KnowledgeService
     {
         $options = [];
         foreach ($this->getCategoryTree() as $cat) {
-            $options[$cat['id']] = str_repeat('&nbsp;', $cat['depth'] * 4) . $cat['name'];
+            $options[$cat['id']] = str_repeat('— ', $cat['depth']) . $cat['name'];
         }
 
         return $options;

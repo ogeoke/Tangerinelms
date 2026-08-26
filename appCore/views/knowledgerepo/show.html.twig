@@ -1,7 +1,7 @@
 {% set headerActions = [] %}
 {% if permissions.manage_categories %}{% set headerActions = headerActions|merge([{'label': 'Categories', 'url': 'index.php?r=adm/knowledgerepo/categories', 'class': 'forma-button forma-button-v1', 'icon': '<i class="fas fa-sitemap"></i>'}]) %}{% endif %}
 {% if permissions.manage_tags %}{% set headerActions = headerActions|merge([{'label': 'Tags', 'url': 'index.php?r=adm/knowledgerepo/tags', 'class': 'forma-button forma-button-v1', 'icon': '<i class="fas fa-tags"></i>'}]) %}{% endif %}
-{% if permissions.add %}{% set headerActions = headerActions|merge([{'label': 'New Knowledge', 'url': 'index.php?r=adm/knowledgerepo/edit', 'class': 'forma-button', 'icon': '<i class="fas fa-plus"></i>'}]) %}{% endif %}
+{% if permissions.add %}{% set headerActions = headerActions|merge([{'label': 'New Knowledge', 'url': 'index.php?r=adm/knowledgerepo/create', 'class': 'forma-button', 'icon': '<i class="fas fa-plus"></i>'}]) %}{% endif %}
 {{ Template_getContentHeader(
     'Knowledge Repository',
     [{'label': 'Knowledge Repository', 'url': 'index.php?r=adm/knowledgerepo/show'}],
@@ -63,7 +63,7 @@
         </table></div>
         {% include 'partials/_pagination.html.twig' with {from: startIndex + 1, to: min(startIndex + items|length, total), itemLabel: 'knowledge items'} %}
         {% else %}
-        <div class="kr-empty-state">{% if hasFilters %}<i class="fas fa-search"></i><p>{{ 'Try adjusting your filters or create new knowledge.' }}</p><a href="index.php?r=adm/knowledgerepo/show" class="forma-button forma-button-v1"><i class="fas fa-redo-alt"></i> {{ 'Reset Filters' }}</a>{% else %}<i class="fas fa-book-open"></i><p>{{ 'No knowledge items have been created yet.' }}</p>{% if permissions.add %}<a href="index.php?r=adm/knowledgerepo/edit" class="forma-button"><i class="fas fa-plus"></i> {{ 'New Knowledge' }}</a>{% endif %}{% endif %}</div>
+        <div class="kr-empty-state">{% if hasFilters %}<i class="fas fa-search"></i><p>{{ 'Try adjusting your filters or create new knowledge.' }}</p><a href="index.php?r=adm/knowledgerepo/show" class="forma-button forma-button-v1"><i class="fas fa-redo-alt"></i> {{ 'Reset Filters' }}</a>{% else %}<i class="fas fa-book-open"></i><p>{{ 'No knowledge items have been created yet.' }}</p>{% if permissions.add %}<a href="index.php?r=adm/knowledgerepo/create" class="forma-button"><i class="fas fa-plus"></i> {{ 'New Knowledge' }}</a>{% endif %}{% endif %}</div>
         {% endif %}
     </section>
 </div>

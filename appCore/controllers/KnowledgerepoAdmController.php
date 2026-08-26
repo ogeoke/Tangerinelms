@@ -50,6 +50,8 @@ class KnowledgerepoAdmController extends AdmController
             'manage_tags' => checkPerm('manage_tags', true, 'knowledgerepo', 'framework'),
         ];
         Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/knowledgerepo/knowledgerepo.css',true,true);
+        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/jquery/select2/select2.min.css', true, true);
+        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/jquery/select2/select2.full.min.js', true, true);
         Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/knowledgerepo/knowledgerepo.pagination.js', true, true);
         Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js', true, true);
     }
@@ -173,41 +175,65 @@ class KnowledgerepoAdmController extends AdmController
     // Create / edit
     // -------------------------------------------------------------------------
 
+    public function create($prefill = null, $errors = [])
+    {
+        if (!$this->permissions['add']) {
+            UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard'));
+            Util::jump_to('index.php?r=adm/knowledgerepo/show');
+        }
+
+        $item = is_array($prefill)
+            ? array_merge($this->emptyItem(), $prefill, ['id' => 0])
+            : $this->emptyItem();
+
+        $this->renderKnowledgeForm('create', $item, (array)$errors);
+    }
+
     public function edit($prefill = null, $errors = [])
     {
-        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
-        $item = $id > 0 ? $this->model->getItemDetail($id) : null;
+        if (!$this->permissions['mod']) {
+            UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard'));
+            Util::jump_to('index.php?r=adm/knowledgerepo/show');
+        }
 
-        if ($id > 0 && $item === null) {
+        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        if ($id <= 0) {
+            Util::jump_to('index.php?r=adm/knowledgerepo/create');
+        }
+
+        $item = $this->model->getItemDetail($id);
+        if ($item === null) {
             UIFeedback::error('Knowledge item not found');
             Util::jump_to('index.php?r=adm/knowledgerepo/show&error=1');
         }
-
         if (is_array($prefill)) {
-            $item = array_merge($item ?? $this->emptyItem(), $prefill);
+            $item = array_merge($item, $prefill, ['id' => $id]);
         }
 
+        $this->renderKnowledgeForm('edit', $item, (array)$errors);
+    }
+
+    private function renderKnowledgeForm(string $mode, array $item, array $errors): void
+    {
+        $id = $mode === 'edit' ? (int)$item['id'] : 0;
         $attachmentsGrouped = $id > 0
             ? $this->model->getAttachmentsGroupedByContent($id)
             : ['item' => [], 'content' => []];
-
         $blocks = [];
         foreach (($item['contents'] ?? []) as $block) {
             $blockId = (int)$block['id'];
-            $blocks[] = $this->renderBlockPartial(
-                $block,
-                $attachmentsGrouped['content'][$blockId] ?? []
-            );
+            $blocks[] = $this->renderBlockPartial($block, $attachmentsGrouped['content'][$blockId] ?? []);
         }
 
-        $this->render('edit', [
+        $this->render($mode, [
             'permissions' => $this->permissions,
-            'isEdit' => $id > 0,
-            'item' => $item ?: $this->emptyItem(),
-            'errors' => (array)$errors,
+            'mode' => $mode,
+            'item' => $item,
+            'errors' => $errors,
             'typeOptions' => $this->typeOptions(false),
             'statusOptions' => $this->statusOptions(false),
             'categoryOptions' => $this->categoryOptionsWithNone(),
+            'availableTags' => $this->model->listTags(),
             'relatedOptions' => $this->model->getRelatedItemsForSelect($id),
             'krRelatedItems' => $this->buildRelatedItemsJson($item['related'] ?? []),
             'tagsString' => implode(', ', array_column($item['tags'] ?? [], 'name')),
@@ -215,7 +241,9 @@ class KnowledgerepoAdmController extends AdmController
             'itemAttachments' => $attachmentsGrouped['item'],
             'authenticRequest' => Util::getSignature(),
             'ajaxUrl' => 'ajax.adm_server.php?r=adm/knowledgerepo',
-            'formUrl' => 'index.php?r=adm/knowledgerepo/save',
+            'formUrl' => $mode === 'edit'
+                ? 'index.php?r=adm/knowledgerepo/save'
+                : 'index.php?r=adm/knowledgerepo/savecreate',
             'backUrl' => 'index.php?r=adm/knowledgerepo/show',
             'downloadUrl' => 'index.php?r=adm/knowledgerepo/downloadattachment&id=',
             'jsLang' => [
@@ -227,20 +255,42 @@ class KnowledgerepoAdmController extends AdmController
         ]);
     }
 
-    /**
-     * Create/update a knowledge item from POST.
-     */
-    public function save()
+    public function savecreate()
     {
-        if (!$this->canModify()) {
+        if (!$this->permissions['add']) {
             return;
         }
+
+        $this->persistKnowledge(0, 'create');
+    }
+
+    public function save()
+    {
+        if (!$this->permissions['mod']) {
+            return;
+        }
+
+        $id = (int)\FormaLms\lib\Get::pReq('id', DOTY_INT, 0);
+        if ($id <= 0 || $this->model->getItemDetail($id) === null) {
+            UIFeedback::error('Knowledge item not found');
+            Util::jump_to('index.php?r=adm/knowledgerepo/show&error=1');
+        }
+
+        $this->persistKnowledge($id, 'edit');
+    }
+
+    private function persistKnowledge(int $id, string $mode): void
+    {
 
         if (\FormaLms\lib\Get::req('undo', DOTY_MIXED, false) !== false) {
             Util::jump_to('index.php?r=adm/knowledgerepo/show');
         }
 
-        $id = (int)\FormaLms\lib\Get::pReq('id', DOTY_INT, 0);
+        $requestedStatus = (string)\FormaLms\lib\Get::pReq('status', DOTY_ALPHANUM, 'draft');
+        if (!$this->permissions['publish'] && $requestedStatus !== 'draft') {
+            $existingItem = $id > 0 ? $this->model->getItemDetail($id) : null;
+            $requestedStatus = $existingItem['status'] ?? 'draft';
+        }
 
         $data = [
             'id' => $id,
@@ -248,7 +298,7 @@ class KnowledgerepoAdmController extends AdmController
             'slug' => (string)\FormaLms\lib\Get::pReq('slug', DOTY_STRING, ''),
             'type' => (string)\FormaLms\lib\Get::pReq('type', DOTY_ALPHANUM, 'general'),
             'summary' => (string)\FormaLms\lib\Get::pReq('summary', DOTY_STRING, ''),
-            'status' => (string)\FormaLms\lib\Get::pReq('status', DOTY_ALPHANUM, 'draft'),
+            'status' => $requestedStatus,
             'category_id' => (int)\FormaLms\lib\Get::pReq('category_id', DOTY_INT, 0),
             'featured' => (bool)\FormaLms\lib\Get::pReq('featured', DOTY_MIXED, false),
             'review_date' => (string)\FormaLms\lib\Get::pReq('review_date', DOTY_STRING, ''),
@@ -263,7 +313,13 @@ class KnowledgerepoAdmController extends AdmController
                 UIFeedback::error($errorKey);
             }
 
-            return $this->edit(array_merge($data, ['id' => $id]), $result['errors']);
+            if ($mode === 'create') {
+                $this->create($data, $result['errors']);
+            } else {
+                $this->edit($data, $result['errors']);
+            }
+
+            return;
         }
 
         $itemId = (int)$result['id'];
@@ -272,6 +328,14 @@ class KnowledgerepoAdmController extends AdmController
         $tags = array_values(array_unique(array_filter(array_map('trim', explode(',', $tagsRaw)), static function ($t) {
             return $t !== '';
         })));
+        if (!$this->permissions['manage_tags']) {
+            $allowedTags = array_map(static function (array $tag): string {
+                return mb_strtolower($tag['name']);
+            }, $this->model->listTags());
+            $tags = array_values(array_filter($tags, static function (string $tag) use ($allowedTags): bool {
+                return in_array(mb_strtolower($tag), $allowedTags, true);
+            }));
+        }
         $this->model->syncItemTags($itemId, $tags);
 
         $relatedRaw = (string)\FormaLms\lib\Get::pReq('related', DOTY_STRING, '');
@@ -281,12 +345,11 @@ class KnowledgerepoAdmController extends AdmController
             UIFeedback::error($errorKey);
         }
 
-        if ($id <= 0) {
-            // first save: redirect to edit so the block builder becomes available
+        if ($this->permissions['mod']) {
             Util::jump_to('index.php?r=adm/knowledgerepo/edit&id=' . $itemId . '&success=1');
         }
 
-        Util::jump_to('index.php?r=adm/knowledgerepo/edit&id=' . $itemId . '&success=1');
+        Util::jump_to('index.php?r=adm/knowledgerepo/show&success=1');
     }
 
     // -------------------------------------------------------------------------
@@ -857,7 +920,7 @@ class KnowledgerepoAdmController extends AdmController
 
     private function canModify(): bool
     {
-        if (!$this->permissions['add'] && !$this->permissions['mod']) {
+        if (!$this->permissions['mod']) {
             $this->jsonOut(['success' => false, 'message' => Lang::t('_OPERATION_FAILURE', 'standard')]);
 
             return false;

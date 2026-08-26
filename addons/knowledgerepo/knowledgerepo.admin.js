@@ -455,101 +455,26 @@
     // ============================================================= EDIT – TAG INPUT
 
     (function () {
-        var wrap = document.getElementById('kr_tag_input_wrap');
-        var input = document.getElementById('kr_tag_input');
-        var suggestions = document.getElementById('kr_tag_suggestions');
+        var input = $('#kr_tag_input');
         var hidden = document.getElementById('kr_tags_hidden');
-        if (!wrap || !input || !hidden) { return; }
+        if (!input.length || !hidden || !$.fn.select2) { return; }
 
-        var tags = [];
+        input.select2({
+            width: '100%',
+            tags: input.attr('data-allow-new') === '1',
+            tokenSeparators: [','],
+            placeholder: 'Type a tag...',
+            closeOnSelect: false
+        });
 
         function syncHidden() {
-            hidden.value = tags.join(', ');
+            hidden.value = (input.val() || []).filter(function (tag, index, values) {
+                return tag && values.indexOf(tag) === index;
+            }).join(', ');
         }
 
-        function renderPills() {
-            wrap.querySelectorAll('.kr-tag-pill').forEach(function (p) { p.remove(); });
-            tags.forEach(function (name) {
-                var pill = document.createElement('span');
-                pill.className = 'kr-tag-pill';
-                pill.innerHTML = escHtml(name) + ' <button type="button" class="kr-tag-remove" title="Remove">&times;</button>';
-                pill.querySelector('.kr-tag-remove').addEventListener('click', function () {
-                    tags = tags.filter(function (t) { return t !== name; });
-                    syncHidden();
-                    pill.remove();
-                });
-                wrap.insertBefore(pill, input);
-            });
-        }
-
-        // load existing tags
-        var existing = hidden.value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
-        existing.forEach(function (t) {
-            if (tags.indexOf(t) === -1) { tags.push(t); }
-        });
-        renderPills();
-
-        input.addEventListener('keydown', function (e) {
-            var val = input.value.trim();
-            if ((e.key === 'Enter' || e.key === ',') && val) {
-                e.preventDefault();
-                val = val.replace(/,/g, '').trim();
-                if (val && tags.indexOf(val) === -1) {
-                    tags.push(val);
-                    syncHidden();
-                    renderPills();
-                }
-                input.value = '';
-                suggestions.style.display = 'none';
-            }
-            if (e.key === 'Backspace' && !input.value && tags.length) {
-                tags.pop();
-                syncHidden();
-                renderPills();
-            }
-        });
-
-        input.addEventListener('input', debounce(function () {
-            var q = input.value.trim();
-            if (q.length < 1) { suggestions.style.display = 'none'; return; }
-            post('searchtag', { q: q }).then(function (json) {
-                if (!json.success || !json.tags || !json.tags.length) {
-                    suggestions.innerHTML = '';
-                    suggestions.style.display = 'none';
-                    return;
-                }
-                var html = '';
-                json.tags.forEach(function (t) {
-                    if (tags.indexOf(t.name) === -1) {
-                        html += '<div class="kr-suggestion" data-name="' + escHtml(t.name) + '">' + escHtml(t.name) + ' <small class="text-muted">(' + t.count + ')</small></div>';
-                    }
-                });
-                if (tags.indexOf(q) === -1) {
-                    html += '<div class="kr-suggestion kr-suggestion-create" data-name="' + escHtml(q) + '">+ ' + escHtml(q) + '</div>';
-                }
-                suggestions.innerHTML = html;
-                suggestions.style.display = html ? 'block' : 'none';
-            });
-        }, 250));
-
-        suggestions.addEventListener('click', function (e) {
-            var el = e.target.closest('.kr-suggestion');
-            if (!el) { return; }
-            var name = el.getAttribute('data-name');
-            if (name && tags.indexOf(name) === -1) {
-                tags.push(name);
-                syncHidden();
-                renderPills();
-            }
-            input.value = '';
-            suggestions.style.display = 'none';
-        });
-
-        input.addEventListener('blur', function () {
-            setTimeout(function () { suggestions.style.display = 'none'; }, 200);
-        });
-
-        wrap.addEventListener('click', function () { input.focus(); });
+        input.on('change', syncHidden);
+        syncHidden();
     })();
 
     // ============================================================= EDIT – RELATED ITEMS
@@ -560,6 +485,11 @@
         var selected = document.getElementById('kr_related_selected');
         var hidden = document.getElementById('kr_related_hidden');
         if (!input || !hidden) { return; }
+
+        var addButton = document.getElementById('kr_related_add');
+        if (addButton) {
+            addButton.addEventListener('click', function () { input.focus(); });
+        }
 
         var selectedIds = [];
         var selectedItems = {};

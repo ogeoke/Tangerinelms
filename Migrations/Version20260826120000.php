@@ -38,6 +38,8 @@ final class Version20260826120000 extends AbstractMigration
                 WHERE kc.content_type = 'faq' AND kc.question IS NOT NULL AND TRIM(kc.question) <> ''
                   AND NOT EXISTS (SELECT 1 FROM knowledge_faq_items kfi WHERE kfi.content_id = kc.id)
             ");
+
+            $this->addSql('ALTER TABLE knowledge_contents ADD COLUMN description TEXT NULL AFTER title');
         } else {
             $this->addSql("
                 IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='knowledge_faq_items' AND xtype='U')
@@ -60,6 +62,7 @@ final class Version20260826120000 extends AbstractMigration
                 WHERE kc.content_type = 'faq' AND kc.question IS NOT NULL AND LTRIM(RTRIM(kc.question)) <> ''
                   AND NOT EXISTS (SELECT 1 FROM knowledge_faq_items kfi WHERE kfi.content_id = kc.id)
             ");
+            $this->addSql("IF COL_LENGTH('knowledge_contents', 'description') IS NULL ALTER TABLE knowledge_contents ADD description NVARCHAR(MAX) NULL");
         }
     }
 
@@ -67,8 +70,10 @@ final class Version20260826120000 extends AbstractMigration
     {
         if (getDatabaseDriver() === 'mysqli') {
             $this->addSql('DROP TABLE IF EXISTS knowledge_faq_items');
+            $this->addSql('ALTER TABLE knowledge_contents DROP COLUMN description');
         } else {
             $this->addSql("IF EXISTS (SELECT * FROM sysobjects WHERE name='knowledge_faq_items' AND xtype='U') DROP TABLE knowledge_faq_items");
+            $this->addSql("IF COL_LENGTH('knowledge_contents', 'description') IS NOT NULL ALTER TABLE knowledge_contents DROP COLUMN description");
         }
     }
 }

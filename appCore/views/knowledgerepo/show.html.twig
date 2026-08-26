@@ -52,7 +52,7 @@
                 <td>{{ item.category_name ?: '&mdash;'|raw }}</td>
                 <td class="kr-tags-cell">{% if item.tags %}{% for tag in item.tags|slice(0, 2) %}<span class="kr-tag-chip">{{ tag.name }}</span>{% endfor %}{% if item.tags|length > 2 %}<span class="kr-tag-chip kr-tag-more">+{{ item.tags|length - 2 }}</span>{% endif %}{% else %}&mdash;{% endif %}</td>
                 <td>{{ item.published_at_display ?: '&mdash;'|raw }}</td><td>{{ item.updated_at_display ?: '&mdash;'|raw }}</td>
-                <td class="kr-actions-cell"><div class="dropdown"><button class="kr-action-btn" type="button" data-bs-toggle="dropdown" data-bs-boundary="viewport" data-bs-display="dynamic" aria-expanded="false" aria-label="{{ 'Actions' }}"><i class="fas fa-ellipsis-v"></i></button><ul class="dropdown-menu dropdown-menu-end kr-dropdown-menu">
+                <td class="kr-actions-cell"><div class="knr-action-dropdown"><button class="kr-action-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="{{ 'Actions' }}"><i class="fas fa-ellipsis-v"></i></button><ul class="kr-action-menu-source" hidden>
                     <li><a class="dropdown-item" href="index.php?r=adm/knowledgerepo/view&amp;id={{ item.id }}"><i class="fas fa-eye"></i> {{ 'View' }}</a></li>
                     {% if permissions.mod %}<li><a class="dropdown-item" href="index.php?r=adm/knowledgerepo/edit&amp;id={{ item.id }}"><i class="fas fa-edit"></i> {{ Lang_translate('_MOD', 'standard') }}</a></li>{% endif %}
                     {% if permissions.publish and item.status != 'published' %}<li><button type="button" class="dropdown-item kr-publish" data-id="{{ item.id }}"><i class="fas fa-check"></i> {{ 'Publish' }}</button></li>{% endif %}

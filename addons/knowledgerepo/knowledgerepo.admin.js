@@ -44,21 +44,83 @@
 
     // ================================================================== SHOW PAGE
 
-    // Bootstrap/Popper keeps each menu anchored to its own toggle. A fixed Popper
-    // strategy lets the menu escape the horizontally scrollable table container
-    // without moving it out of its row or mixing coordinate systems.
-    if (typeof bootstrap !== 'undefined' && bootstrap.Dropdown) {
-        document.querySelectorAll('.kr-actions-cell [data-bs-toggle="dropdown"]').forEach(function (toggle) {
-            if (bootstrap.Dropdown.getInstance(toggle)) { return; }
-            new bootstrap.Dropdown(toggle, {
-                boundary: 'viewport',
-                popperConfig: function (defaultConfig) {
-                    defaultConfig.strategy = 'fixed';
-                    return defaultConfig;
-                }
-            });
-        });
+    // The responsive table must retain overflow-x:auto, so its visible action
+    // menu is rendered once at body level and positioned in viewport coordinates.
+    var floatingActionMenu = null;
+    var activeActionToggle = null;
+
+    function closeFloatingActionMenu() {
+        if (floatingActionMenu) {
+            floatingActionMenu.remove();
+            floatingActionMenu = null;
+        }
+        if (activeActionToggle) {
+            activeActionToggle.setAttribute('aria-expanded', 'false');
+            activeActionToggle = null;
+        }
     }
+
+    function positionFloatingActionMenu(toggle, menu) {
+        var rect = toggle.getBoundingClientRect();
+        var gap = 6;
+        var viewportGap = 8;
+        var menuWidth = menu.offsetWidth;
+        var menuHeight = menu.offsetHeight;
+        var left = rect.right - menuWidth;
+        var spaceBelow = window.innerHeight - rect.bottom;
+        var spaceAbove = rect.top;
+        var top = rect.bottom + gap;
+
+        if (spaceBelow < menuHeight + gap && spaceAbove >= menuHeight + gap) {
+            top = rect.top - menuHeight - gap;
+        }
+        left = Math.max(viewportGap, Math.min(left, window.innerWidth - menuWidth - viewportGap));
+        top = Math.max(viewportGap, Math.min(top, window.innerHeight - menuHeight - viewportGap));
+        menu.style.left = left + 'px';
+        menu.style.top = top + 'px';
+        menu.style.visibility = 'visible';
+    }
+
+    $(document).on('click', '.kr-actions-cell .kr-action-btn', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        var toggle = this;
+        var source = toggle.parentNode.querySelector('.kr-action-menu-source');
+        if (!source) { return; }
+        if (activeActionToggle === toggle) {
+            closeFloatingActionMenu();
+            return;
+        }
+
+        closeFloatingActionMenu();
+        floatingActionMenu = document.createElement('ul');
+        floatingActionMenu.className = 'dropdown-menu kr-dropdown-menu knr-floating-action-menu show';
+        floatingActionMenu.setAttribute('role', 'menu');
+        floatingActionMenu.innerHTML = source.innerHTML;
+        floatingActionMenu.style.visibility = 'hidden';
+        floatingActionMenu.style.display = 'block';
+        document.body.appendChild(floatingActionMenu);
+        activeActionToggle = toggle;
+        toggle.setAttribute('aria-expanded', 'true');
+        positionFloatingActionMenu(toggle, floatingActionMenu);
+    });
+
+    $(document).on('click', function (event) {
+        if (!floatingActionMenu || floatingActionMenu.contains(event.target)) { return; }
+        closeFloatingActionMenu();
+    });
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            var toggle = activeActionToggle;
+            closeFloatingActionMenu();
+            if (toggle) { toggle.focus(); }
+        }
+    });
+    $(document).on('click', '.knr-floating-action-menu .dropdown-item', function () {
+        setTimeout(closeFloatingActionMenu, 0);
+    });
+    window.addEventListener('scroll', closeFloatingActionMenu, true);
+    window.addEventListener('resize', closeFloatingActionMenu);
 
     $(document).on('click', '.kr-delete', function () {
         var id = this.getAttribute('data-id');

@@ -44,24 +44,21 @@
 
     // ================================================================== SHOW PAGE
 
-    // Keep action menus out of the responsive table's overflow context. Bootstrap's
-    // Popper instance still anchors the menu to its toggle after it moves to body.
-    $(document).on('show.bs.dropdown', '.kr-actions-cell .dropdown', function () {
-        var menu = this.querySelector('.kr-dropdown-menu');
-        if (!menu) { return; }
-        menu.krDropdownHome = this;
-        document.body.appendChild(menu);
-    });
-
-    $(document).on('hidden.bs.dropdown', '.kr-actions-cell .dropdown', function () {
-        var menu = document.body.querySelector('.kr-dropdown-menu.kr-dropdown-open');
-        if (menu && menu.krDropdownHome) { menu.krDropdownHome.appendChild(menu); }
-    });
-
-    $(document).on('shown.bs.dropdown', '.kr-actions-cell .dropdown', function () {
-        var menus = document.body.querySelectorAll('.kr-dropdown-menu.show');
-        if (menus.length) { menus[menus.length - 1].classList.add('kr-dropdown-open'); }
-    });
+    // Bootstrap/Popper keeps each menu anchored to its own toggle. A fixed Popper
+    // strategy lets the menu escape the horizontally scrollable table container
+    // without moving it out of its row or mixing coordinate systems.
+    if (typeof bootstrap !== 'undefined' && bootstrap.Dropdown) {
+        document.querySelectorAll('.kr-actions-cell [data-bs-toggle="dropdown"]').forEach(function (toggle) {
+            if (bootstrap.Dropdown.getInstance(toggle)) { return; }
+            new bootstrap.Dropdown(toggle, {
+                boundary: 'viewport',
+                popperConfig: function (defaultConfig) {
+                    defaultConfig.strategy = 'fixed';
+                    return defaultConfig;
+                }
+            });
+        });
+    }
 
     $(document).on('click', '.kr-delete', function () {
         var id = this.getAttribute('data-id');

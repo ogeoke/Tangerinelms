@@ -43,7 +43,7 @@
                 <th><a href="{{ queryBase|raw }}&amp;sort=title&amp;dir={{ dir == 'asc' and sort == 'title' ? 'desc' : 'asc' }}">{{ Lang_translate('_TITLE', 'standard') }} <i class="fas fa-sort"></i></a></th>
                 <th>{{ 'Type' }}</th><th>{{ 'Status' }}</th><th>{{ 'Category' }}</th><th>{{ 'Tags' }}</th>
                 <th><a href="{{ queryBase|raw }}&amp;sort=published_at&amp;dir={{ dir == 'asc' and sort == 'published_at' ? 'desc' : 'asc' }}">{{ 'Published' }} <i class="fas fa-sort"></i></a></th>
-                <th><a href="{{ queryBase|raw }}&amp;sort=updated_at&amp;dir={{ dir == 'asc' and sort == 'updated_at' ? 'desc' : 'asc' }}">{{ Lang_translate('_DATE_LAST_MODIFIED', 'standard') }} <i class="fas fa-sort"></i></a></th><th>{{ 'Actions' }}</th>
+                <th><a href="{{ queryBase|raw }}&amp;sort=updated_at&amp;dir={{ dir == 'asc' and sort == 'updated_at' ? 'desc' : 'asc' }}">Last Modified <i class="fas fa-sort"></i></a></th><th>{{ 'Actions' }}</th>
             </tr></thead>
             <tbody>{% set typeLabels = {'product': 'Product', 'policy': 'Policy', 'sop': 'SOP', 'faq': 'FAQ', 'general': 'General'} %}{% for item in items %}<tr>
                 <td class="kr-col-title">{% if item.is_featured %}<i class="kr-star fas fa-star" title="{{ 'Featured' }}"></i>{% endif %}<a href="index.php?r=adm/knowledgerepo/view&amp;id={{ item.id }}">{{ item.title }}</a></td>

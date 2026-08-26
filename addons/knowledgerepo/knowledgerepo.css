@@ -27,7 +27,7 @@ a.kr-stat-card:hover { color: #101828; box-shadow: 0 4px 12px rgba(16, 24, 40, .
 .kr-table-scroll { overflow-x: auto; overflow-y: visible; margin: 0 18px; border: 1px solid #e5e9ef; border-radius: 9px; }
 .kr-table { width: 100%; min-width: 1050px; border-collapse: collapse; font-size: 13px; }.kr-table th { padding: 13px 14px; background: #f5f7fa; color: #16213e; font-size: 12px; font-weight: 700; white-space: nowrap; }.kr-table th a { color: inherit; text-decoration: none; }.kr-table th i { margin-left: 3px; color: #98a2b3; font-size: 9px; }.kr-table td { padding: 13px 14px; border-top: 1px solid #e9edf2; vertical-align: middle; white-space: nowrap; }.kr-table tbody tr:hover { background: #fafcfb; }
 .kr-table th:nth-child(1) { width: 22%; }.kr-table th:nth-child(2) { width: 8%; }.kr-table th:nth-child(3) { width: 9%; }.kr-table th:nth-child(4) { width: 16%; }.kr-table th:nth-child(5) { width: 16%; }.kr-table th:nth-child(6) { width: 11%; }.kr-table th:nth-child(7) { width: 12%; }.kr-table th:nth-child(8) { width: 6%; text-align: center; }
-.kr-col-title { min-width: 205px; }.kr-col-title a { color: #075bd8; font-weight: 600; text-decoration: none; }.kr-star { margin: 0 8px 0 0; color: #f5ae17; }
+.kr-col-title { min-width: 205px; }.kr-col-title a { color: var(--kr-primary, var(--color-primary, #247317)); font-weight: 600; text-decoration: none; }.kr-col-title a:hover { color: color-mix(in srgb, var(--kr-primary, var(--color-primary, #247317)) 85%, black); text-decoration: underline; }.kr-star { margin: 0 8px 0 0; color: #f5ae17; }
 .kr-type-badge, .kr-status-badge, .kr-tag-chip { display: inline-block; padding: 4px 9px; border-radius: 7px; font-size: 11px; line-height: 1.15; white-space: nowrap; }.kr-type--product { background: #e4edff; color: #174ea6; }.kr-type--policy { background: #eee7ff; color: #6541a5; }.kr-type--sop { background: #dcf5e8; color: #176b45; }.kr-type--faq { background: #ffe1e1; color: #9d3030; }.kr-type--general { background: #e9edf2; color: #475467; }
 .kr-status--published { background: #cfedc7; color: #205d22; }.kr-status--draft { background: #ffe4a8; color: #72510a; }.kr-status--archived { background: #e8ebef; color: #475467; }.kr-status--expired { background: #ffd7d4; color: #9d2922; }
 .kr-tags-cell { max-width: 190px; overflow: hidden; text-overflow: clip; }.kr-tag-chip { margin-right: 4px; background: #e7efff; color: #254b87; }.kr-tag-more { color: #344054; }
@@ -68,8 +68,8 @@ a.kr-stat-card:hover { color: #101828; box-shadow: 0 4px 12px rgba(16, 24, 40, .
 .kr-category-pagination .nav-pages li { display: block; margin: 0; padding: 0; }
 .kr-category-pagination .nav-pages a,
 .kr-category-pagination .nav-pages span { min-width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 0 9px; border: 1px solid #d9e0e8; border-radius: 7px; background: #fff; color: #344054; font-size: 13px; font-weight: 600; line-height: 1; text-decoration: none; }
-.kr-category-pagination .nav-pages a:hover { border-color: #397d2d; background: #f3f8f1; color: #256b1b; }
-.kr-category-pagination .nav-pages .nav-current { border-color: #2f7625; background: #2f7625; color: #fff; box-shadow: 0 1px 2px rgba(16, 24, 40, .08); }
+.kr-category-pagination .nav-pages a:hover { border-color: var(--kr-primary, var(--color-primary, #247317)); background: var(--kr-primary-soft, color-mix(in srgb, var(--color-primary, #247317) 7%, white)); color: var(--kr-primary, var(--color-primary, #247317)); }
+.kr-category-pagination .nav-pages .nav-current { border-color: var(--kr-primary, var(--color-primary, #247317)); background: var(--kr-primary, var(--color-primary, #247317)); color: #fff; box-shadow: 0 1px 2px rgba(16, 24, 40, .08); }
 .kr-category-pagination .nav-pages .nav-bar-prev,
 .kr-category-pagination .nav-pages .nav-bar-next,
 .kr-category-pagination .nav-pages .nav-bar-prev_disabled,
@@ -271,8 +271,8 @@ a.kr-stat-card:hover { color: #101828; box-shadow: 0 4px 12px rgba(16, 24, 40, .
 .knr-table-footer { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 15px 20px 18px; color: #667085; font-size: 13px; }
 .knr-pagination { max-width: 100%; display: flex; align-items: center; gap: 7px; margin: 0; overflow-x: auto; }
 .knr-pagination__item { width: 36px; min-width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 0; border: 1px solid #d9e0e8; border-radius: 7px; background: #fff; color: #344054; font-size: 13px; font-weight: 600; line-height: 1; text-decoration: none; }
-.knr-pagination a.knr-pagination__item:hover { border-color: #397d2d; background: #f3f8f1; color: #256b1b; text-decoration: none; }
-.knr-pagination__item--active { border-color: #2f7625; background: #2f7625; color: #fff; box-shadow: 0 1px 2px rgba(16, 24, 40, .08); }
+.knr-pagination a.knr-pagination__item:hover { border-color: var(--kr-primary, var(--color-primary, #247317)); background: var(--kr-primary-soft, color-mix(in srgb, var(--color-primary, #247317) 7%, white)); color: var(--kr-primary, var(--color-primary, #247317)); text-decoration: none; }
+.knr-pagination__item--active { border-color: var(--kr-primary, var(--color-primary, #247317)); background: var(--kr-primary, var(--color-primary, #247317)); color: #fff; box-shadow: 0 1px 2px rgba(16, 24, 40, .08); }
 .knr-pagination__item--disabled { border-color: #e3e8ef; background: #f8fafc; color: #a7b0be; cursor: not-allowed; }
 .knr-pagination__ellipsis { min-width: 20px; color: #667085; text-align: center; }
 @media (max-width: 767px) { .knr-table-toolbar, .knr-results-header, .knr-table-footer { align-items: flex-start; flex-direction: column; }.knr-pagination { width: 100%; }.knr-table-footer { padding-right: 12px; padding-left: 12px; } }
@@ -944,6 +944,7 @@ mark.kr-highlight {
 
 /* ============================================================ 2026 ADMIN REFRESH */
 :root {
+    --kr-primary: var(--color-primary, #247317);
     --kr-green: var(--color-primary, #247317);
     --kr-navy: #0b1b45;
     --kr-border: #dce5ee;

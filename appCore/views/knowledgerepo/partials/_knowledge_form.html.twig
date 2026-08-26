@@ -180,7 +180,7 @@
             <div><h5><i class="fas fa-puzzle-piece me-2 text-primary"></i>Content Builder</h5><p>Add and arrange content blocks to build your knowledge item.</p></div>
             {% if isEdit and canSave %}
             <div class="dropdown">
-                <button class="forma-button forma-button-v1 dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-plus"></i> Add Content</button>
+                <button class="forma-button forma-button-v1 dropdown-toggle" id="kr_add_content_toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-plus"></i> Add Content</button>
                 <div class="dropdown-menu dropdown-menu-end kr-add-content-menu">
                     <button type="button" class="dropdown-item kr-add-block-btn" data-type="html"><i class="fas fa-font"></i><span><strong>Rich Text</strong><small>Text, images and tables</small></span></button>
                     <button type="button" class="dropdown-item kr-add-block-btn" data-type="file"><i class="fas fa-file-alt"></i><span><strong>File</strong><small>Upload a document</small></span></button>
@@ -200,18 +200,20 @@
                             {{ html|raw }}
                         {% endfor %}
                     {% else %}
-                        <div class="kr-empty-state" id="kr_blocks_empty">
-                            <i class="fas fa-puzzle-piece"></i>
-                            <p class="mb-1 fw-bold">{{ 'No content blocks have been added yet.' }}</p>
-                            <p class="text-muted">{{ 'Add content blocks below to build your knowledge article.' }}</p>
+                        <div class="kr-empty-state kr-content-empty-state" id="kr_blocks_empty">
+                            <span class="kr-content-empty-state__icon" aria-hidden="true"><i class="fas fa-layer-group"></i></span>
+                            <h6>No content blocks added yet</h6>
+                            <p>Build this knowledge item using rich text, files, FAQs, links or videos.</p>
+                            <button type="button" class="forma-button forma-button-v1 kr-content-empty-state__cta" data-open-content-menu><i class="fas fa-plus"></i> Add Content</button>
                         </div>
                     {% endif %}
                 </div>
                 {% else %}
-                <div class="kr-empty-state kr-unsaved-content-state">
-                    <i class="fas fa-layer-group"></i>
-                    <p class="mb-1 fw-bold">Save the basic information to start adding content.</p>
-                    <p class="text-muted mb-0">Your draft will reopen here with the full content builder.</p>
+                <div class="kr-empty-state kr-content-empty-state kr-unsaved-content-state">
+                    <span class="kr-content-empty-state__icon" aria-hidden="true"><i class="fas fa-layer-group"></i></span>
+                    <h6>Save your basic information first</h6>
+                    <p>Complete and save the knowledge item before adding content blocks.</p>
+                    {% if canSave %}<button type="button" class="forma-button forma-button-v1 kr-content-empty-state__cta kr-save-btn" data-status="draft"><i class="fas fa-save"></i> Save Draft</button>{% endif %}
                 </div>
                 {% endif %}
             </div>

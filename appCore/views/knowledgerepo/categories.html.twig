@@ -1,22 +1,34 @@
 {{ Template_getContentHeader(
     'Category Management',
     [
-        {'label': Lang_translate('_KNOWLEDGE_REPO', 'menu_over'), 'url': 'index.php?r=adm/knowledgerepo/show'},
-        {'label': 'Category Management', 'url': 'index.php?r=adm/knowledgerepo/categories'}
+        {
+            'label': Lang_translate('_KNOWLEDGE_REPO', 'menu_over'),
+            'url': 'index.php?r=adm/knowledgerepo/show'
+        },
+        {
+            'label': 'Category Management',
+            'url': 'index.php?r=adm/knowledgerepo/categories'
+        }
     ],
-    )
-}}
+    'Organize knowledge items into categories.',
+    permissions.manage_categories
+        ? [
+            {
+                'label': 'New Category',
+                'type': 'button',
+                'class': 'forma-button kr-new-category',
+                'icon': '<i class="fas fa-plus"></i>',
+                'attributes': {
+                    'type': 'button',
+                    'data-bs-toggle': 'modal',
+                    'data-bs-target': '#krCategoryModal'
+                }
+            }
+        ]
+        : []
+) }}
 
 <div class="kr-category-page">
-    <div class="kr-category-intro">
-        <p>Organize knowledge items into categories.</p>
-        {% if permissions.manage_categories %}
-            <button type="button" class="forma-button kr-new-category" data-bs-toggle="modal" data-bs-target="#krCategoryModal">
-                <i class="fas fa-plus"></i> New Category
-            </button>
-        {% endif %}
-    </div>
-
     <form method="get" action="index.php" class="kr-category-filter">
         <input type="hidden" name="r" value="adm/knowledgerepo/categories" />
         <input type="hidden" name="per_page" value="{{ perPage }}" />
@@ -88,7 +100,7 @@
             <footer class="kr-category-footer">
                 <span>Showing {{ startIndex + 1 }} to {{ min(startIndex + categories|length, total) }} of {{ total }} categories</span>
                 <nav class="kr-category-pagination" aria-label="Category pages">
-                    {% if pagination %}{{ pagination|raw }}{% else %}<ul class="nav-pages"><li><span class="nav-bar-prev_disabled">Previous</span></li><li><span class="nav-current">1</span></li><li><span class="nav-bar-next_disabled">Next</span></li></ul>{% endif %}
+                    {% if pagination %}{{ pagination|raw }}{% else %}<ul class="nav-pages"><li><span class="nav-bar-prev_disabled" aria-label="Previous page" title="Previous page" aria-disabled="true"><i class="fas fa-chevron-left" aria-hidden="true"></i></span></li><li><span class="nav-current">1</span></li><li><span class="nav-bar-next_disabled" aria-label="Next page" title="Next page" aria-disabled="true"><i class="fas fa-chevron-right" aria-hidden="true"></i></span></li></ul>{% endif %}
                 </nav>
             </footer>
         {% else %}

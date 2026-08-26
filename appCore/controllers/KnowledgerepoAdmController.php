@@ -130,7 +130,6 @@ class KnowledgerepoAdmController extends AdmController
         $navBar = new NavBar('first', $results, $total, 'link');
         $navBar->setLink($queryBase);
         $pagination = $navBar->getNavBar();
-
         $this->render('show', [
             'permissions' => $this->permissions,
             'stats' => $stats,
@@ -539,6 +538,28 @@ class KnowledgerepoAdmController extends AdmController
         $navBar = new NavBar('first', $results, $total, 'link');
         $navBar->setLink($queryBase);
         $pagination = $navBar->getNavBar();
+        if (is_string($pagination) && $pagination !== '') {
+            $pagination = preg_replace(
+                '/(<a class="nav-bar-prev"[^>]*)(>).*?<\/a>/s',
+                '$1 aria-label="Previous page" title="Previous page"$2<i class="fas fa-chevron-left" aria-hidden="true"></i></a>',
+                $pagination
+            );
+            $pagination = preg_replace(
+                '/(<a class="nav-bar-next"[^>]*)(>).*?<\/a>/s',
+                '$1 aria-label="Next page" title="Next page"$2<i class="fas fa-chevron-right" aria-hidden="true"></i></a>',
+                $pagination
+            );
+            $pagination = preg_replace(
+                '/<span class="nav-bar-prev_disabled">.*?<\/span>/s',
+                '<span class="nav-bar-prev_disabled" aria-label="Previous page" title="Previous page" aria-disabled="true"><i class="fas fa-chevron-left" aria-hidden="true"></i></span>',
+                $pagination
+            );
+            $pagination = preg_replace(
+                '/<span class="nav-bar-next_disabled">.*?<\/span>/s',
+                '<span class="nav-bar-next_disabled" aria-label="Next page" title="Next page" aria-disabled="true"><i class="fas fa-chevron-right" aria-hidden="true"></i></span>',
+                $pagination
+            );
+        }
 
         $parentFilterOptions = ['all' => 'All', 'none' => 'No Parent Category'];
         $modalParentOptions = ['' => 'No parent category'];

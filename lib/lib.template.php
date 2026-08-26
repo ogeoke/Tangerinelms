@@ -758,9 +758,9 @@ function getContentHeader(
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
 
             <div class="me-auto">
-                <h3 class="page-title">{$title}</h3>
-                {$subtitleHtml}
-                {$breadcrumbHtml}
+              {$breadcrumbHtml}
+              <h3 class="page-title">{$title}</h3>
+              {$subtitleHtml}
             </div>
 
             {$actionsHtml}

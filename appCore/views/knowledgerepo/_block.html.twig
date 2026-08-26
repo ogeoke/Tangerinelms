@@ -1,13 +1,14 @@
 {# Content block card – used in edit form and re-served via AJAX #}
 {% set badgeLabels = {'html': 'Rich Text', 'file': 'File', 'faq': 'FAQ', 'link': 'Link', 'video': 'Video'} %}
 {% set blockIcons = {'html': 'fa-font', 'file': 'fa-file-alt', 'faq': 'fa-question-circle', 'link': 'fa-link', 'video': 'fa-video'} %}
+{% set existingFile = block.content_type == 'file' ? attachments|first : null %}
 <div class="kr-block collapsed-block" id="kr_block_{{ block.id }}" data-id="{{ block.id }}" data-type="{{ block.content_type }}">
     <div class="kr-block-header">
         <span class="kr-block-drag" draggable="true" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></span>
         <span class="kr-block-type-icon kr-block-badge--{{ block.content_type }}"><i class="fas {{ blockIcons[block.content_type] }}"></i></span>
         <span class="kr-block-summary">
             <strong>{{ block.title ?: badgeLabels[block.content_type] }}</strong>
-            <small>{% if block.content_type == 'faq' %}{% set faqCount = block.faq_count|default(0) %}{{ faqCount == 0 ? 'No questions added' : faqCount ~ ' ' ~ (faqCount == 1 ? 'question' : 'questions') }}{% else %}{{ badgeLabels[block.content_type] }}{% if block.content %} · {{ block.content|striptags|slice(0, 90) }}{% endif %}{% endif %}</small>
+            <small>{% if block.content_type == 'faq' %}{% set faqCount = block.faq_count|default(0) %}{{ faqCount == 0 ? 'No questions added' : faqCount ~ ' ' ~ (faqCount == 1 ? 'question' : 'questions') }}{% elseif block.content_type == 'file' %}{{ existingFile ? existingFile.original_filename ~ ' • ' ~ existingFile.formatted_size : 'No file selected' }}{% else %}{{ badgeLabels[block.content_type] }}{% if block.content %} · {{ block.content|striptags|slice(0, 90) }}{% endif %}{% endif %}</small>
         </span>
         <div class="kr-block-actions">
             <button type="button" class="kr-btn-icon" data-action="move-up" title="Move up" aria-label="Move content up"><i class="fas fa-arrow-up"></i></button>
@@ -84,27 +85,33 @@
             </div>
 
         {% elseif block.content_type == 'file' %}
-            <div class="kr-attachments" data-content-id="{{ block.id }}">
-                {% for attachment in attachments %}
-                    <div class="kr-file-item" data-id="{{ attachment.id }}">
-                        <div class="kr-file-icon"><i class="fas fa-file"></i></div>
-                        <div class="kr-file-info">
-                            <div class="kr-file-name">{{ attachment.original_filename }}</div>
-                            <div class="kr-file-meta">{{ attachment.file_size }} B</div>
-                        </div>
-                        <div class="kr-file-actions">
-                            <a href="{{ downloadUrl }}{{ attachment.id }}" class="btn btn-sm btn-outline-secondary" title="{{ Lang_translate('_DOWNLOAD', 'standard') }}"><i class="fas fa-download"></i></a>
-                            <button type="button" class="btn btn-sm btn-outline-danger kr-del-attachment" data-id="{{ attachment.id }}" title="{{ Lang_translate('_DEL', 'standard') }}"><i class="fas fa-times"></i></button>
-                        </div>
-                    </div>
-                {% endfor %}
+            <div class="form-group mb-3">
+                <label class="form-label fw-bold">Description</label>
+                <textarea class="form-control" name="kr_content_{{ block.id }}" rows="3" placeholder="Optional file description">{{ block.content }}</textarea>
             </div>
-            <div class="kr-file-dropzone mt-2" data-content-id="{{ block.id }}">
-                <i class="fas fa-cloud-upload-alt"></i>
-                <p>Drag &amp; drop or <strong>Browse</strong></p>
-                <small>{{ 'Allowed file types: PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, ZIP, JPG, JPEG, PNG, GIF, TXT, CSV.' }}</small>
+            <div class="knr-file-upload" data-content-id="{{ block.id }}" data-has-existing="{{ existingFile ? '1' : '0' }}">
+                <input type="file" id="kr_file_{{ block.id }}" name="file" class="kr-file-input knr-file-input" data-content-id="{{ block.id }}" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.jpg,.jpeg,.png,.gif,.txt,.csv" hidden />
+                <label class="knr-file-empty-state{{ existingFile ? ' d-none' : '' }}" for="kr_file_{{ block.id }}" role="button" tabindex="0" aria-label="Select a file to upload">
+                    <span class="knr-file-upload-icon"><i class="fas fa-cloud-upload-alt"></i></span>
+                    <strong>Select a file to upload</strong>
+                    <span>Drag and drop a file here, or</span>
+                    <span class="forma-button forma-button-v1 knr-file-browse">Browse File</span>
+                    <small>PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, TXT, ZIP, JPG, PNG, GIF, CSV<br />Maximum file size: 50 MB</small>
+                </label>
+                <div class="knr-file-selected-state{{ existingFile ? '' : ' d-none' }}">
+                    <span class="knr-selected-file-icon"><i class="fas {{ existingFile ? existingFile.icon : 'fa-file' }}"></i></span>
+                    <span class="knr-selected-file-details">
+                        <strong class="knr-selected-file-name">{{ existingFile ? existingFile.original_filename : '' }}</strong>
+                        <small class="knr-selected-file-meta">{{ existingFile ? existingFile.extension ~ ' • ' ~ existingFile.formatted_size : '' }}</small>
+                    </span>
+                    <span class="knr-selected-file-actions">
+                        <a class="forma-button forma-button-v1 knr-file-download{{ existingFile ? '' : ' d-none' }}" href="{{ existingFile ? existingFile.download_url : '#' }}" title="Download file"><i class="fas fa-download"></i> Download</a>
+                        <button type="button" class="forma-button forma-button-v1 knr-file-replace" title="Replace file" aria-label="Replace file">Replace File</button>
+                        <button type="button" class="knr-file-remove d-none" title="Remove selected file" aria-label="Remove selected file"><i class="fas fa-times"></i></button>
+                    </span>
+                </div>
+                <div class="knr-file-error" role="alert" aria-live="polite"></div>
             </div>
-            <input type="file" class="kr-file-input d-none" data-content-id="{{ block.id }}" />
         {% endif %}
         <div class="kr-block-save-row">
             <span class="kr-block-save-status" role="status" aria-live="polite"></span>

@@ -33,6 +33,7 @@ class KnowledgeAttachmentManager
     ];
 
     const BASE_STORAGE_PATH = '/appLms/knowledgerepo';
+    const MAX_FILE_SIZE = 52428800; // 50 MB
 
     /** @var KnowledgeService */
     private $service;
@@ -62,6 +63,9 @@ class KnowledgeAttachmentManager
         }
         if (!empty($file['error'])) {
             return ['ok' => false, 'errors' => ['Upload failed or file type not allowed'], 'attachment' => null];
+        }
+        if ((int)($file['size'] ?? 0) > self::MAX_FILE_SIZE) {
+            return ['ok' => false, 'errors' => ['The selected file exceeds the maximum allowed size of 50 MB.'], 'attachment' => null];
         }
 
         $originalName = basename((string)$file['name']);
@@ -109,6 +113,9 @@ class KnowledgeAttachmentManager
             'file_size' => (int)($file['size'] ?? 0),
             'storage_path' => $directory,
         ]);
+        if ($attachmentId <= 0) {
+            return ['ok' => false, 'errors' => ['The file was stored but could not be registered.'], 'attachment' => null];
+        }
 
         return [
             'ok' => true,

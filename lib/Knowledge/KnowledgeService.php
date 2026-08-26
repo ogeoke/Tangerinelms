@@ -603,6 +603,9 @@ class KnowledgeService
                 $errors[] = 'At least one FAQ item is required.';
             }
         }
+        if ($id > 0 && $contentType === self::CONTENT_FILE && $title === '') {
+            $errors[] = 'The file content title is required.';
+        }
         if ($id > 0 && in_array($contentType, [self::CONTENT_LINK, self::CONTENT_VIDEO], true)) {
             $content = $this->sanitizeUrl(trim($content));
             if ($content === '') {
@@ -612,6 +615,9 @@ class KnowledgeService
             }
         }
         if ($contentType === self::CONTENT_HTML) {
+            $content = $this->sanitizeHtml($content);
+        }
+        if ($contentType === self::CONTENT_FILE) {
             $content = $this->sanitizeHtml($content);
         }
         if ($contentType === self::CONTENT_FAQ) {

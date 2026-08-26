@@ -439,19 +439,56 @@ class KnowledgerepoAdmController extends AdmController
         if (!is_array($faqItems)) {
             $faqItems = [];
         }
+        $contentId = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $itemId = (int)\FormaLms\lib\Get::req('knowledge_item_id', DOTY_INT, 0);
+        $contentType = (string)\FormaLms\lib\Get::req('content_type', DOTY_ALPHANUM, 'html');
+        $existingAttachments = [];
+        if ($contentType === 'file') {
+            $grouped = $this->model->getAttachmentsGroupedByContent($itemId);
+            $existingAttachments = $grouped['content'][$contentId] ?? [];
+            $hasNewFile = isset($_FILES['file']) && is_array($_FILES['file'])
+                && (int)($_FILES['file']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
+            if (!$hasNewFile && !$existingAttachments) {
+                return $this->jsonOut(['success' => false, 'message' => 'A file is required.']);
+            }
+        }
+
         $result = $this->model->saveContent([
-            'id' => (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0),
-            'knowledge_item_id' => (int)\FormaLms\lib\Get::req('knowledge_item_id', DOTY_INT, 0),
-            'content_type' => (string)\FormaLms\lib\Get::req('content_type', DOTY_ALPHANUM, 'html'),
+            'id' => $contentId,
+            'knowledge_item_id' => $itemId,
+            'content_type' => $contentType,
             'title' => (string)\FormaLms\lib\Get::req('title', DOTY_STRING, ''),
             'content' => (string)$this->rawPost('content'),
             'faq_items' => $faqItems,
         ]);
 
+        if ($result['ok'] && $contentType === 'file' && !empty($hasNewFile)) {
+            $upload = $this->attachmentManager->upload($_FILES['file'], $itemId, $contentId);
+            if (!$upload['ok']) {
+                return $this->jsonOut([
+                    'success' => false,
+                    'message' => implode(' ', $upload['errors']),
+                ]);
+            }
+            // The replacement is safely stored and registered before old files are removed.
+            foreach ($existingAttachments as $oldAttachment) {
+                $this->attachmentManager->delete((int)$oldAttachment['id']);
+            }
+        }
+
+        $attachments = [];
+        if ($result['ok'] && $contentType === 'file') {
+            $grouped = $this->model->getAttachmentsGroupedByContent($itemId);
+            foreach ($grouped['content'][$contentId] ?? [] as $attachment) {
+                $attachments[] = $this->decorateAttachment($attachment);
+            }
+        }
+
         $this->jsonOut([
             'success' => $result['ok'],
             'message' => $result['ok'] ? '' : implode(' ', $result['errors']),
             'block' => $result['ok'] ? $this->model->getContent((int)$result['id']) : null,
+            'attachments' => $attachments,
         ]);
     }
 
@@ -913,6 +950,7 @@ class KnowledgerepoAdmController extends AdmController
 
     private function renderBlockPartial(array $block, array $attachments): string
     {
+        $attachments = array_map([$this, 'decorateAttachment'], $attachments);
         return (string)$this->render('_block', [
             'block' => $block,
             'attachments' => $attachments,
@@ -920,6 +958,32 @@ class KnowledgerepoAdmController extends AdmController
             'ajaxUrl' => 'ajax.adm_server.php?r=adm/knowledgerepo',
             'downloadUrl' => 'index.php?r=adm/knowledgerepo/downloadattachment&id=',
         ], true);
+    }
+
+    private function decorateAttachment(array $attachment): array
+    {
+        $extension = strtoupper((string)pathinfo($attachment['original_filename'], PATHINFO_EXTENSION));
+        $bytes = (int)$attachment['file_size'];
+        if ($bytes >= 1048576) {
+            $size = round($bytes / 1048576, 1) . ' MB';
+        } elseif ($bytes >= 1024) {
+            $size = round($bytes / 1024, 1) . ' KB';
+        } else {
+            $size = $bytes . ' B';
+        }
+        $icons = [
+            'PDF' => 'fa-file-pdf', 'DOC' => 'fa-file-word', 'DOCX' => 'fa-file-word',
+            'XLS' => 'fa-file-excel', 'XLSX' => 'fa-file-excel', 'CSV' => 'fa-file-csv',
+            'PPT' => 'fa-file-powerpoint', 'PPTX' => 'fa-file-powerpoint', 'ZIP' => 'fa-file-archive',
+            'JPG' => 'fa-file-image', 'JPEG' => 'fa-file-image', 'PNG' => 'fa-file-image', 'GIF' => 'fa-file-image',
+            'TXT' => 'fa-file-alt',
+        ];
+        $attachment['extension'] = $extension ?: 'FILE';
+        $attachment['formatted_size'] = $size;
+        $attachment['icon'] = $icons[$extension] ?? 'fa-file';
+        $attachment['download_url'] = 'index.php?r=adm/knowledgerepo/downloadattachment&id=' . (int)$attachment['id'];
+
+        return $attachment;
     }
 
     private function canModify(): bool

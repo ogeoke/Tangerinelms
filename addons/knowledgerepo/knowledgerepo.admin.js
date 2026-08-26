@@ -210,6 +210,19 @@
                 payload.append(control.name, control.value);
             });
         }
+        if (type === 'file') {
+            var fileInput = block.querySelector('.knr-file-input');
+            var fileUploader = block.querySelector('.knr-file-upload');
+            if ((!fileInput || !fileInput.files || !fileInput.files[0]) && fileUploader && fileUploader.getAttribute('data-has-existing') !== '1') {
+                var requiredMessage = 'A file is required.';
+                fileUploader.querySelector('.knr-file-error').textContent = requiredMessage;
+                if (status) { status.textContent = requiredMessage; }
+                return Promise.reject(new Error(requiredMessage));
+            }
+            if (fileInput && fileInput.files && fileInput.files[0]) {
+                payload.append('file', fileInput.files[0]);
+            }
+        }
 
         return post('saveblock', payload).then(function (json) {
             if (!json.success) { throw new Error(json.message || krConfig.lang.saveError); }
@@ -232,6 +245,20 @@
                     }
                 });
                 normalizeFaqFields(block);
+            }
+            if (type === 'file') {
+                var uploader = block.querySelector('.knr-file-upload');
+                var attachment = json.attachments && json.attachments[0] ? json.attachments[0] : null;
+                if (uploader && attachment) {
+                    uploader._existingFile = attachment;
+                    uploader.setAttribute('data-has-existing', '1');
+                    uploader.querySelector('.knr-file-input').value = '';
+                    renderFileState(uploader, attachment, false);
+                    var fileSummary = block.querySelector('.kr-block-summary small');
+                    if (fileSummary) { fileSummary.textContent = attachment.original_filename + ' • ' + attachment.formatted_size; }
+                    var fileTitle = block.querySelector('.kr-block-summary strong');
+                    if (fileTitle && json.block) { fileTitle.textContent = json.block.title || 'File'; }
+                }
             }
             return json;
         }).catch(function (error) {
@@ -272,6 +299,8 @@
                 var editIcon = node.querySelector('[data-action="toggle-block"] i');
                 if (editIcon) { editIcon.className = 'fas fa-times'; }
                 if (typeof initTinyMCEAll === 'function') { initTinyMCEAll(); }
+                var fileUploader = node.querySelector('.knr-file-upload');
+                if (fileUploader) { initFileContentUploader(fileUploader); }
                 node.scrollIntoView({ behavior: 'smooth', block: 'center' });
             });
     });
@@ -493,7 +522,117 @@
         });
     })();
 
-    // ============================================================= EDIT – FILE UPLOAD (DRAG & DROP)
+    // ============================================================= EDIT – FILE CONTENT UPLOADER
+
+    var allowedFileExtensions = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'zip', 'jpg', 'jpeg', 'png', 'gif', 'txt', 'csv'];
+    var maxFileSize = 50 * 1024 * 1024;
+
+    function formatFileSize(bytes) {
+        if (bytes >= 1024 * 1024) { return (Math.round(bytes / 1024 / 1024 * 10) / 10) + ' MB'; }
+        if (bytes >= 1024) { return (Math.round(bytes / 1024 * 10) / 10) + ' KB'; }
+        return bytes + ' B';
+    }
+
+    function fileExtension(name) {
+        var cleanName = String(name || '').split(/[\\/]/).pop();
+        var dot = cleanName.lastIndexOf('.');
+        return dot > -1 ? cleanName.substring(dot + 1).toLowerCase() : '';
+    }
+
+    function fileIcon(extension) {
+        if (extension === 'pdf') { return 'fa-file-pdf'; }
+        if (['doc', 'docx'].indexOf(extension) !== -1) { return 'fa-file-word'; }
+        if (['xls', 'xlsx', 'csv'].indexOf(extension) !== -1) { return 'fa-file-excel'; }
+        if (['ppt', 'pptx'].indexOf(extension) !== -1) { return 'fa-file-powerpoint'; }
+        if (extension === 'zip') { return 'fa-file-archive'; }
+        if (['jpg', 'jpeg', 'png', 'gif'].indexOf(extension) !== -1) { return 'fa-file-image'; }
+        if (extension === 'txt') { return 'fa-file-alt'; }
+        return 'fa-file';
+    }
+
+    function validatePendingFile(file) {
+        var extension = fileExtension(file.name);
+        if (allowedFileExtensions.indexOf(extension) === -1) { return 'This file type is not allowed.'; }
+        if (file.size > maxFileSize) { return 'The selected file exceeds the maximum allowed size of 50 MB.'; }
+        return '';
+    }
+
+    function renderFileState(uploader, fileData, pending) {
+        var empty = uploader.querySelector('.knr-file-empty-state');
+        var selected = uploader.querySelector('.knr-file-selected-state');
+        var download = uploader.querySelector('.knr-file-download');
+        var remove = uploader.querySelector('.knr-file-remove');
+        var extension = pending ? fileExtension(fileData.name) : String(fileData.extension || fileExtension(fileData.original_filename)).toLowerCase();
+        var name = pending ? fileData.name.split(/[\\/]/).pop() : fileData.original_filename;
+        var size = pending ? formatFileSize(fileData.size) : fileData.formatted_size;
+        empty.classList.add('d-none');
+        selected.classList.remove('d-none');
+        selected.querySelector('.knr-selected-file-icon i').className = 'fas ' + fileIcon(extension);
+        selected.querySelector('.knr-selected-file-name').textContent = name;
+        selected.querySelector('.knr-selected-file-meta').textContent = extension.toUpperCase() + ' • ' + size;
+        download.classList.toggle('d-none', pending || !fileData.download_url);
+        if (!pending && fileData.download_url) { download.href = fileData.download_url; }
+        remove.classList.toggle('d-none', !pending);
+    }
+
+    function initFileContentUploader(uploader) {
+        if (!uploader || uploader.dataset.init) { return; }
+        uploader.dataset.init = '1';
+        var input = uploader.querySelector('.knr-file-input');
+        var empty = uploader.querySelector('.knr-file-empty-state');
+        var selected = uploader.querySelector('.knr-file-selected-state');
+        var error = uploader.querySelector('.knr-file-error');
+        if (uploader.getAttribute('data-has-existing') === '1') {
+            uploader._existingFile = {
+                original_filename: selected.querySelector('.knr-selected-file-name').textContent,
+                extension: selected.querySelector('.knr-selected-file-meta').textContent.split(' • ')[0],
+                formatted_size: selected.querySelector('.knr-selected-file-meta').textContent.split(' • ')[1] || '',
+                download_url: selected.querySelector('.knr-file-download').href
+            };
+        }
+
+        function selectFile(file) {
+            var validationError = validatePendingFile(file);
+            if (validationError) {
+                input.value = '';
+                error.textContent = validationError;
+                if (uploader._existingFile) { renderFileState(uploader, uploader._existingFile, false); }
+                else { selected.classList.add('d-none'); empty.classList.remove('d-none'); }
+                return;
+            }
+            error.textContent = '';
+            renderFileState(uploader, file, true);
+        }
+
+        input.addEventListener('change', function () {
+            if (this.files && this.files[0]) { selectFile(this.files[0]); }
+        });
+        uploader.querySelector('.knr-file-replace').addEventListener('click', function () { input.click(); });
+        uploader.querySelector('.knr-file-remove').addEventListener('click', function () {
+            input.value = '';
+            error.textContent = '';
+            if (uploader._existingFile) { renderFileState(uploader, uploader._existingFile, false); }
+            else { selected.classList.add('d-none'); empty.classList.remove('d-none'); }
+        });
+        empty.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); input.click(); }
+        });
+        ['dragover', 'dragleave', 'drop'].forEach(function (eventName) {
+            uploader.addEventListener(eventName, function (event) {
+                event.preventDefault();
+                if (eventName === 'dragover') { empty.classList.add('dragover'); }
+                else { empty.classList.remove('dragover'); }
+                if (eventName === 'drop' && event.dataTransfer.files.length) {
+                    try { input.files = event.dataTransfer.files; } catch (ignore) {}
+                    if (input.files && input.files[0]) { selectFile(input.files[0]); }
+                }
+            });
+        });
+    }
+
+    document.querySelectorAll('.knr-file-upload').forEach(initFileContentUploader);
+
+    // Item-level attachments retain their existing immediate-upload workflow.
 
     function initDropzone(dropzone) {
         if (!dropzone || dropzone.dataset.init) { return; }
@@ -529,7 +668,7 @@
 
     // ============================================================= EDIT – ATTACHMENTS
 
-    $(document).on('change', '.kr-file-input', function () {
+    $(document).on('change', '#kr_item_file_input', function () {
         var input = this;
         if (!input.files || !input.files.length) { return; }
         var fd = new FormData();

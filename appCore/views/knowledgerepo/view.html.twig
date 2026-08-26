@@ -1,44 +1,18 @@
+{% set headerActions = [] %}
+{% if permissions.mod is defined and permissions.mod %}{% set headerActions = headerActions|merge([{'label': 'Back to Edit', 'url': 'index.php?r=adm/knowledgerepo/edit&id=' ~ item.id, 'class': 'forma-button forma-button-v1', 'icon': '<i class="fas fa-arrow-left"></i>'}]) %}{% endif %}
+{% if permissions.publish is defined and permissions.publish and item.status != 'published' %}{% set headerActions = headerActions|merge([{'label': 'Publish', 'type': 'button', 'class': 'forma-button kr-publish', 'icon': '<i class="fas fa-check"></i>', 'attributes': {'type': 'button', 'data-id': item.id}}]) %}{% endif %}
+{% if permissions.publish is defined and permissions.publish and item.status == 'published' %}{% set headerActions = headerActions|merge([{'label': 'Archive', 'type': 'button', 'class': 'forma-button forma-button-v1 kr-archive', 'icon': '<i class="fas fa-archive"></i>', 'attributes': {'type': 'button', 'data-id': item.id}}]) %}{% endif %}
 {{ Template_getContentHeader(
-    item.title,
-    [{'label': Lang_translate('_KNOWLEDGE_REPO', 'menu_over'), 'url': 'index.php?r=adm/knowledgerepo/show'}]
+    'Preview Knowledge Item',
+    [
+        {'label': 'Knowledge Repository', 'url': 'index.php?r=adm/knowledgerepo/show'},
+        {'label': 'Preview Knowledge', 'url': 'index.php?r=adm/knowledgerepo/view&id=' ~ item.id}
+    ],
+    'Preview how this knowledge item will appear to users.',
+    headerActions
 ) }}
 <div class="row">
 <div class="col-12">
-
-    {# ── ACTION BAR ───────────────────────────────────────── #}
-    <div class="box mb-4">
-        <div class="box-header py-2">
-            <div class="row align-items-center g-2">
-                <div class="col">
-                    <h3 class="box-title border-0 primary-color fw-bold mb-0" style="font-size:1rem">
-                        <i class="fas fa-book-open me-1"></i> {{ item.title }}
-                    </h3>
-                </div>
-                <div class="col-auto kr-toolbar">
-                    {% if permissions.mod is defined and permissions.mod %}
-                    <a class="forma-button forma-button-v1 btn-sm" href="index.php?r=adm/knowledgerepo/edit&amp;id={{ item.id }}">
-                        <i class="fas fa-edit"></i> {{ Lang_translate('_MOD', 'standard') }}
-                    </a>
-                    {% endif %}
-                    {% if permissions.publish is defined and permissions.publish %}
-                        {% if item.status != 'published' %}
-                        <button type="button" class="forma-button btn-sm kr-publish" data-id="{{ item.id }}">
-                            <i class="fas fa-check"></i> {{ Lang_translate('_PUBLISH', 'standard') }}
-                        </button>
-                        {% endif %}
-                        {% if item.status == 'published' %}
-                        <button type="button" class="forma-button forma-button-v1 btn-sm kr-archive" data-id="{{ item.id }}">
-                            <i class="fas fa-archive"></i> {{ 'Archive' }}
-                        </button>
-                        {% endif %}
-                    {% endif %}
-                    <a class="forma-button forma-button-v1 btn-sm" href="index.php?r=adm/knowledgerepo/show">
-                        <i class="fas fa-arrow-left"></i> {{ Lang_translate('_BACK', 'standard') }}
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
 
     {# ── METADATA GRID ─────────────────────────────────────── #}
     <div class="row g-3 mb-4">

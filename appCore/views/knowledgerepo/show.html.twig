@@ -1,15 +1,15 @@
-{{ Template_getContentHeader(Lang_translate('_KNOWLEDGE_REPO', 'menu_over')) }}
+{% set headerActions = [] %}
+{% if permissions.manage_categories %}{% set headerActions = headerActions|merge([{'label': 'Categories', 'url': 'index.php?r=adm/knowledgerepo/categories', 'class': 'forma-button forma-button-v1', 'icon': '<i class="fas fa-sitemap"></i>'}]) %}{% endif %}
+{% if permissions.manage_tags %}{% set headerActions = headerActions|merge([{'label': 'Tags', 'url': 'index.php?r=adm/knowledgerepo/tags', 'class': 'forma-button forma-button-v1', 'icon': '<i class="fas fa-tags"></i>'}]) %}{% endif %}
+{% if permissions.add %}{% set headerActions = headerActions|merge([{'label': 'New Knowledge', 'url': 'index.php?r=adm/knowledgerepo/edit', 'class': 'forma-button', 'icon': '<i class="fas fa-plus"></i>'}]) %}{% endif %}
+{{ Template_getContentHeader(
+    'Knowledge Repository',
+    [{'label': 'Knowledge Repository', 'url': 'index.php?r=adm/knowledgerepo/show'}],
+    'Manage your organization\'s products, policies, SOPs, FAQs and other knowledge content.',
+    headerActions
+) }}
 
 <div class="kr-page">
-    <div class="kr-page-intro">
-        <p>{{ 'Manage your organization\'s products, policies, SOPs, FAQs and other knowledge.' }}</p>
-        <div class="kr-toolbar">
-            {% if permissions.manage_categories %}<a class="forma-button forma-button-v1" href="index.php?r=adm/knowledgerepo/categories"><i class="fas fa-sitemap"></i> {{ 'Categories' }}</a>{% endif %}
-            {% if permissions.manage_tags %}<a class="forma-button forma-button-v1" href="index.php?r=adm/knowledgerepo/tags"><i class="fas fa-tags"></i> {{ 'Tags' }}</a>{% endif %}
-            {% if permissions.add %}<a class="forma-button" href="index.php?r=adm/knowledgerepo/edit"><i class="fas fa-plus"></i> {{ 'New Knowledge' }}</a>{% endif %}
-        </div>
-    </div>
-
     <div class="kr-stat-grid">
         <a href="index.php?r=adm/knowledgerepo/show" class="kr-stat-card kr-stat--total"><span class="kr-stat-icon"><i class="fas fa-file-alt"></i></span><span><span class="kr-stat-label">{{ 'Total Items' }}</span><strong class="kr-stat-value">{{ stats.total_items }}</strong></span></a>
         <a href="index.php?r=adm/knowledgerepo/show&amp;filter_status=published" class="kr-stat-card kr-stat--published"><span class="kr-stat-icon"><i class="fas fa-check-circle"></i></span><span><span class="kr-stat-label">{{ 'Published' }}</span><strong class="kr-stat-value">{{ stats.published }}</strong></span></a>

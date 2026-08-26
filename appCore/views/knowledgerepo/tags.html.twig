@@ -1,25 +1,15 @@
 {{ Template_getContentHeader(
-    'Tags',
-    [{'label': Lang_translate('_KNOWLEDGE_REPO', 'menu_over'), 'url': 'index.php?r=adm/knowledgerepo/show'}]
+    'Tags Management',
+    [
+        {'label': 'Knowledge Repository', 'url': 'index.php?r=adm/knowledgerepo/show'},
+        {'label': 'Tags', 'url': 'index.php?r=adm/knowledgerepo/tags'}
+    ],
+    'Manage tags used to categorize and find knowledge items.'
 ) }}
 <div class="row">
 <div class="col-12">
 
     <div class="box mb-4">
-        <div class="box-header">
-            <div class="row align-items-center g-2">
-                <div class="col">
-                    <h3 class="box-title border-0 primary-color fw-bold"><i class="fas fa-tags me-1"></i> {{ 'Tags' }}</h3>
-                    <h6 class="box-subtitle text-muted">{{ 'Manage tags used to classify knowledge items.' }}</h6>
-                </div>
-                <div class="col-auto">
-                    <a class="forma-button forma-button-v1 btn-sm" href="{{ backUrl }}">
-                        <i class="fas fa-arrow-left"></i> {{ Lang_translate('_BACK', 'standard') }}
-                    </a>
-                </div>
-            </div>
-        </div>
-
         <div class="box-body">
             {# ── SEARCH FILTER ─────────────────────────────── #}
             <form method="get" action="index.php" class="mb-4">

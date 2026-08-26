@@ -1,6 +1,16 @@
+{% set canSave = (isEdit and permissions.mod) or (not isEdit and permissions.add) %}
+{% set headerActions = [] %}
+{% if isEdit and permissions.view %}{% set headerActions = headerActions|merge([{'label': 'Preview', 'url': 'index.php?r=adm/knowledgerepo/view&id=' ~ item.id, 'class': 'forma-button forma-button-v1', 'icon': '<i class="fas fa-eye"></i>'}]) %}{% endif %}
+{% if canSave %}{% set headerActions = headerActions|merge([{'label': 'Save Draft', 'type': 'button', 'class': 'forma-button forma-button-v1 kr-save-btn', 'icon': '<i class="fas fa-save"></i>', 'attributes': {'type': 'button', 'data-status': 'draft'}}]) %}{% endif %}
+{% if canSave and permissions.publish %}{% set headerActions = headerActions|merge([{'label': 'Publish', 'type': 'button', 'class': 'forma-button kr-save-btn', 'icon': '<i class="fas fa-paper-plane"></i>', 'attributes': {'type': 'button', 'data-status': 'published'}}]) %}{% endif %}
 {{ Template_getContentHeader(
     isEdit ? 'Edit Knowledge' : 'Create Knowledge',
-    [{'label': Lang_translate('_KNOWLEDGE_REPO', 'menu_over'), 'url': 'index.php?r=adm/knowledgerepo/show'}]
+    [
+        {'label': 'Knowledge Repository', 'url': 'index.php?r=adm/knowledgerepo/show'},
+        {'label': isEdit ? 'Edit Knowledge' : 'Create Knowledge', 'url': isEdit ? 'index.php?r=adm/knowledgerepo/edit&id=' ~ item.id : 'index.php?r=adm/knowledgerepo/edit'}
+    ],
+    isEdit ? 'Update the knowledge item and its content.' : 'Build and publish knowledge content for your organization.',
+    headerActions
 ) }}
 <div class="row">
 <div class="col-12">
@@ -22,36 +32,6 @@
     <input type="hidden" name="tags" id="kr_tags_hidden" value="{{ tagsString|e('html_attr') }}" />
     <input type="hidden" name="related" id="kr_related_hidden" value="{{ item.related_ids|join(',') }}" />
     <input type="hidden" name="status" id="kr_status_hidden" value="{{ item.status|e('html_attr') }}" />
-
-    {# ── TOP ACTION BAR ───────────────────────────────────── #}
-    <div class="box mb-4 kr-action-bar">
-        <div class="box-header py-2">
-            <div class="row align-items-center g-2">
-                <div class="col">
-                    <h3 class="box-title border-0 primary-color fw-bold mb-0" style="font-size:1rem">
-                        {% if isEdit %}
-                            <i class="fas fa-edit me-1"></i> {{ item.title }}
-                        {% else %}
-                            <i class="fas fa-plus-circle me-1"></i> {{ 'New Knowledge' }}
-                        {% endif %}
-                    </h3>
-                </div>
-                <div class="col-auto kr-toolbar">
-                    {% if isEdit and permissions.view %}
-                    <a class="forma-button forma-button-v1 btn-sm" href="index.php?r=adm/knowledgerepo/view&amp;id={{ item.id }}">
-                        <i class="fas fa-eye"></i> {{ 'Preview' }}
-                    </a>
-                    {% endif %}
-                    <button type="button" class="forma-button forma-button-v1 btn-sm kr-save-btn" data-status="draft">
-                        <i class="fas fa-save"></i> {{ 'Save Draft' }}
-                    </button>
-                    <button type="button" class="forma-button btn-sm kr-save-btn" data-status="published">
-                        <i class="fas fa-paper-plane"></i> {{ 'Publish' }}
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
 
     {# ── BASIC INFORMATION ─────────────────────────────────── #}
     <div class="kr-editor-layout">
@@ -266,22 +246,7 @@
     </div>
     {% endif %}
 
-    {# ── BOTTOM ACTION BAR ─────────────────────────────────── #}
     </div>
-    <div class="d-flex justify-content-between align-items-center mb-4 kr-bottom-actions">
-        <a class="forma-button forma-button-v1 btn-sm" href="{{ backUrl }}">
-            <i class="fas fa-arrow-left"></i> {{ Lang_translate('_BACK', 'standard') }}
-        </a>
-        <div class="kr-toolbar">
-            <button type="button" class="forma-button forma-button-v1 btn-sm kr-save-btn" data-status="draft">
-                <i class="fas fa-save"></i> {{ 'Save Draft' }}
-            </button>
-            <button type="button" class="forma-button btn-sm kr-save-btn" data-status="published">
-                <i class="fas fa-paper-plane"></i> {{ 'Publish' }}
-            </button>
-        </div>
-    </div>
-
     {{ Form_closeForm() }}
 </div>
 </div>

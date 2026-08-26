@@ -968,6 +968,38 @@ mark.kr-highlight {
 .kr-file-dropzone { border-color: #cdddc9; background: #fbfefb; }
 .kr-bottom-actions { margin-top: 22px; padding-top: 18px; border-top: 1px solid #e4e9ee; }
 
+/* Create / Edit Knowledge reference layout */
+.knr-knowledge-editor .kr-editor-basic .kr-section-body { padding-top: 16px; }
+.knr-knowledge-editor .kr-editor-org .row { display: block; }
+.knr-knowledge-editor .kr-editor-org .row > [class*="col-"] { margin-bottom: 14px; }
+.knr-knowledge-editor .kr-editor-org .row > [class*="col-"]:last-child { margin-bottom: 0; }
+.knr-knowledge-editor .kr-editor-org .form-check { min-height: 30px; display: flex; align-items: center; gap: 8px; }
+.knr-knowledge-editor .kr-editor-org .form-check-input { margin-top: 0; }
+.kr-content-builder-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    cursor: default !important;
+}
+.kr-content-builder-heading p { margin: 3px 0 0 27px; color: #667085; font-size: .78rem; }
+.kr-add-content-menu { min-width: 250px; padding: 7px; border: 1px solid #dce5de; border-radius: 9px; box-shadow: 0 10px 30px rgba(25,52,35,.14); }
+.kr-add-content-menu .kr-add-block-btn { display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 7px; }
+.kr-add-content-menu .kr-add-block-btn > i { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 7px; background: var(--kr-soft-green); color: var(--kr-green); }
+.kr-add-content-menu .kr-add-block-btn span { display: flex; flex-direction: column; }
+.kr-add-content-menu .kr-add-block-btn small { color: #7a8492; font-size: .7rem; }
+.kr-unsaved-content-state { padding: 42px 20px; border: 1px dashed #c9d9c6; border-radius: 9px; background: #fbfefb; }
+.kr-block-header { min-height: 62px; cursor: default; }
+.kr-block-type-icon { width: 38px; height: 38px; display: grid; place-items: center; flex: 0 0 38px; border-radius: 9px; font-size: 1rem; }
+.kr-block-summary { min-width: 0; flex: 1; display: flex; flex-direction: column; line-height: 1.3; }
+.kr-block-summary strong { color: var(--kr-navy); font-size: .86rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kr-block-summary small { color: #667085; font-size: .73rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kr-block-body .kr-block-title-input { width: 100%; max-width: none; min-height: 39px; border: 1px solid #ccd7e3; background: #fff; font-weight: 400; }
+.kr-block-save-row { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #e7edf2; }
+.kr-block-save-status { color: var(--kr-green); font-size: .78rem; }
+.kr-block-actions .kr-btn-icon { width: 30px; height: 30px; display: grid; place-items: center; }
+.kr-block-actions .kr-btn-icon.kr-del { color: #dc3545; }
+
 @media (max-width: 1100px) {
     .kr-editor-layout { grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); }
     .kr-dashboard-heading { align-items: flex-start; flex-direction: column; }
@@ -979,12 +1011,18 @@ mark.kr-highlight {
     .kr-dashboard-heading .forma-button { flex: 1 1 auto; }
     .kr-action-bar .row { align-items: flex-start !important; }
     .kr-action-bar .col-auto { width: 100%; }
+    .kr-content-builder-heading { align-items: flex-start; }
 }
 @media (max-width: 576px) {
     .kr-stat-row > div { width: 100%; }
     .kr-dashboard-heading .kr-toolbar, .kr-action-bar .kr-toolbar, .kr-bottom-actions { flex-direction: column; align-items: stretch; }
     .kr-dashboard-heading .forma-button, .kr-action-bar .forma-button, .kr-bottom-actions .forma-button { width: 100%; }
     .kr-editor-card .kr-section-body { padding: 15px; }
+    .kr-content-builder-heading { flex-direction: column; }
+    .kr-content-builder-heading .dropdown, .kr-content-builder-heading .forma-button { width: 100%; }
+    .kr-block-header { gap: 7px; padding: 10px; }
+    .kr-block-actions { flex-wrap: wrap; justify-content: flex-end; max-width: 68px; }
+    .kr-block-summary small { max-width: 130px; }
 }
 
 /* ============================================================ UTILITY */

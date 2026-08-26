@@ -151,12 +151,80 @@
 
     // ============================================================= EDIT – SAVE BUTTONS
 
+    var statusSelect = document.getElementById('kr_status_select');
+    if (statusSelect) {
+        statusSelect.addEventListener('change', function () {
+            var hidden = document.getElementById('kr_status_hidden');
+            if (hidden) { hidden.value = statusSelect.value; }
+        });
+    }
+
+    var knowledgeTitle = document.getElementById('kr_title_input');
+    var knowledgeSlug = document.getElementById('kr_slug_input');
+    if (knowledgeTitle && knowledgeSlug) {
+        knowledgeTitle.addEventListener('input', function () {
+            if (knowledgeSlug.dataset.manual === '1') { return; }
+            knowledgeSlug.value = knowledgeTitle.value.toLowerCase().trim()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '')
+                .substring(0, 255);
+        });
+        knowledgeSlug.addEventListener('input', function () {
+            knowledgeSlug.dataset.manual = knowledgeSlug.value.trim() === '' ? '0' : '1';
+        });
+    }
+
+    function editorValue(field) {
+        if (!field) { return ''; }
+        if (typeof tinymce !== 'undefined') {
+            var editors = tinymce.editors || [];
+            for (var i = 0; i < editors.length; i += 1) {
+                if (editors[i].targetElm === field) { return editors[i].getContent(); }
+            }
+        }
+        return field.value || '';
+    }
+
+    function saveBlock(block) {
+        var id = block.getAttribute('data-id');
+        var type = block.getAttribute('data-type');
+        var field = function (prefix) { return block.querySelector('[name="' + prefix + id + '"]'); };
+        var status = block.querySelector('.kr-block-save-status');
+        if (status) { status.textContent = 'Saving…'; }
+
+        return post('saveblock', {
+            id: id,
+            knowledge_item_id: krConfig.itemId,
+            content_type: type,
+            title: editorValue(field('kr_title_')),
+            content: editorValue(field('kr_content_')),
+            question: editorValue(field('kr_question_')),
+            answer: editorValue(field('kr_answer_'))
+        }).then(function (json) {
+            if (!json.success) { throw new Error(json.message || krConfig.lang.saveError); }
+            if (status) {
+                status.textContent = 'Saved';
+                setTimeout(function () { status.textContent = ''; }, 1800);
+            }
+            return json;
+        }).catch(function (error) {
+            if (status) { status.textContent = error.message || krConfig.lang.saveError; }
+            throw error;
+        });
+    }
+
     $(document).on('click', '.kr-save-btn', function () {
         var status = this.getAttribute('data-status');
         var hidden = document.getElementById('kr_status_hidden');
         if (hidden) { hidden.value = status; }
         var form = document.getElementById('kr_edit_form');
-        if (form) { form.submit(); }
+        if (!form) { return; }
+        var blocks = Array.from(document.querySelectorAll('.kr-block'));
+        Promise.all(blocks.map(saveBlock)).then(function () {
+            form.submit();
+        }).catch(function () {
+            window.alert(krConfig.lang.saveError);
+        });
     });
 
     // ============================================================= EDIT – BLOCKS
@@ -173,6 +241,9 @@
                 tmp.innerHTML = json.html;
                 var node = tmp.firstElementChild;
                 wrap.appendChild(node);
+                node.classList.remove('collapsed-block');
+                var editIcon = node.querySelector('[data-action="toggle-block"] i');
+                if (editIcon) { editIcon.className = 'fas fa-times'; }
                 if (typeof initTinyMCEAll === 'function') { initTinyMCEAll(); }
                 node.scrollIntoView({ behavior: 'smooth', block: 'center' });
             });
@@ -183,7 +254,16 @@
         var icon = this.querySelector('i');
         block.classList.toggle('collapsed-block');
         icon.className = block.classList.contains('collapsed-block')
-            ? 'fas fa-chevron-right' : 'fas fa-chevron-down';
+            ? 'fas fa-pencil-alt' : 'fas fa-times';
+    });
+
+    $(document).on('click', '.kr-save-block', function () {
+        var block = this.closest('.kr-block');
+        saveBlock(block).then(function () {
+            block.classList.add('collapsed-block');
+            var icon = block.querySelector('[data-action="toggle-block"] i');
+            if (icon) { icon.className = 'fas fa-pencil-alt'; }
+        }).catch(function () {});
     });
 
     $(document).on('click', '[data-action="move-up"]', function () {

@@ -557,13 +557,15 @@ class KnowledgeService
         $question = trim((string)($data['question'] ?? ''));
         $answer = (string)($data['answer'] ?? '');
 
-        if ($contentType === self::CONTENT_FAQ && $question === '') {
-            $errors[] = 'The title is required';
+        if ($id > 0 && $contentType === self::CONTENT_FAQ && $question === '') {
+            $errors[] = 'The FAQ question is required.';
         }
-        if (in_array($contentType, [self::CONTENT_LINK, self::CONTENT_VIDEO], true)) {
+        if ($id > 0 && in_array($contentType, [self::CONTENT_LINK, self::CONTENT_VIDEO], true)) {
             $content = $this->sanitizeUrl(trim($content));
             if ($content === '') {
-                $errors[] = 'The title is required';
+                $errors[] = $contentType === self::CONTENT_VIDEO
+                    ? 'A valid YouTube or Vimeo URL is required.'
+                    : 'A valid link URL is required.';
             }
         }
         if ($contentType === self::CONTENT_HTML) {

@@ -384,7 +384,7 @@ class KnowledgerepoAdmController extends AdmController
 
         $this->jsonOut([
             'success' => $result['ok'],
-            'message' => $result['ok'] ? '' : Lang::t('_OPERATION_FAILURE', 'standard'),
+            'message' => $result['ok'] ? '' : implode(' ', $result['errors']),
         ]);
     }
 

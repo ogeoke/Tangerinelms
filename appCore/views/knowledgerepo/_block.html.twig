@@ -1,25 +1,27 @@
 {# Content block card – used in edit form and re-served via AJAX #}
-<div class="kr-block" id="kr_block_{{ block.id }}" data-id="{{ block.id }}" data-type="{{ block.content_type }}">
+{% set badgeLabels = {'html': 'Rich Text', 'file': 'File', 'faq': 'FAQ', 'link': 'Link', 'video': 'Video'} %}
+{% set blockIcons = {'html': 'fa-font', 'file': 'fa-file-alt', 'faq': 'fa-question-circle', 'link': 'fa-link', 'video': 'fa-video'} %}
+<div class="kr-block collapsed-block" id="kr_block_{{ block.id }}" data-id="{{ block.id }}" data-type="{{ block.content_type }}">
     <div class="kr-block-header">
-        <span class="kr-block-drag" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></span>
-        {% set badgeLabels = {
-            'html': 'Rich Text',
-            'file': 'File',
-            'faq': 'FAQ',
-            'link': 'Link',
-            'video': 'Video'
-        } %}
-        <span class="kr-block-badge kr-block-badge--{{ block.content_type }}">{{ badgeLabels[block.content_type] is defined ? badgeLabels[block.content_type] : block.content_type }}</span>
-        <input type="text" class="kr-block-title-input" name="kr_title_{{ block.id }}" value="{{ block.title|e('html_attr') }}" placeholder="{{ Lang_translate('_TITLE', 'standard') }}" />
+        <span class="kr-block-drag" draggable="true" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></span>
+        <span class="kr-block-type-icon kr-block-badge--{{ block.content_type }}"><i class="fas {{ blockIcons[block.content_type] }}"></i></span>
+        <span class="kr-block-summary">
+            <strong>{{ block.title ?: badgeLabels[block.content_type] }}</strong>
+            <small>{{ badgeLabels[block.content_type] }}{% if block.content_type == 'faq' and block.question %} · {{ block.question }}{% elseif block.content %} · {{ block.content|striptags|slice(0, 90) }}{% endif %}</small>
+        </span>
         <div class="kr-block-actions">
-            <button type="button" class="kr-btn-icon" data-action="toggle-block" title="Expand/Collapse"><i class="fas fa-chevron-down"></i></button>
-            <button type="button" class="kr-btn-icon" data-action="move-up" title="{{ Lang_translate('_MOVE_UP', 'standard') }}"><i class="fas fa-arrow-up"></i></button>
-            <button type="button" class="kr-btn-icon" data-action="move-down" title="{{ Lang_translate('_MOVE_DOWN', 'standard') }}"><i class="fas fa-arrow-down"></i></button>
-            <button type="button" class="kr-btn-icon kr-del" data-action="delete-block" title="{{ Lang_translate('_DEL', 'standard') }}"><i class="fas fa-trash"></i></button>
+            <button type="button" class="kr-btn-icon" data-action="move-up" title="Move up" aria-label="Move content up"><i class="fas fa-arrow-up"></i></button>
+            <button type="button" class="kr-btn-icon" data-action="move-down" title="Move down" aria-label="Move content down"><i class="fas fa-arrow-down"></i></button>
+            <button type="button" class="kr-btn-icon" data-action="toggle-block" title="Edit content" aria-label="Edit content"><i class="fas fa-pencil-alt"></i></button>
+            <button type="button" class="kr-btn-icon kr-del" data-action="delete-block" title="Delete content" aria-label="Delete content"><i class="fas fa-trash"></i></button>
         </div>
     </div>
 
     <div class="kr-block-body">
+        <div class="form-group mb-3">
+            <label class="form-label fw-bold">Block Title</label>
+            <input type="text" class="form-control kr-block-title-input" name="kr_title_{{ block.id }}" value="{{ block.title|e('html_attr') }}" maxlength="255" placeholder="Enter a descriptive title" />
+        </div>
         {% if block.content_type == 'html' %}
             <textarea name="kr_content_{{ block.id }}" class="tinymce_simple" rows="8" style="width:100%">{{ block.content }}</textarea>
 
@@ -78,5 +80,9 @@
             </div>
             <input type="file" class="kr-file-input d-none" data-content-id="{{ block.id }}" />
         {% endif %}
+        <div class="kr-block-save-row">
+            <span class="kr-block-save-status" role="status" aria-live="polite"></span>
+            <button type="button" class="forma-button kr-save-block"><i class="fas fa-save"></i> Save Content</button>
+        </div>
     </div>
 </div>

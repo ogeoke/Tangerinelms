@@ -1693,15 +1693,17 @@ class KnowledgeService
     }
 
     /**
-     * Sanitize rich HTML with htmLawed safe mode: removes scripts, unsafe
+     * Sanitize rich HTML with the Composer-provided htmLawed wrapper: removes scripts, unsafe
      * event handlers and javascript URLs while keeping normal formatting
      * markup (and safe media embeds) intact.
      */
     public function sanitizeHtml(string $html): string
     {
-        require_once _base_ . '/addons/htmlawed/htmlawed.php';
-
         $html = str_replace("\0", '', $html);
+        if ($html === '') {
+            return '';
+        }
+        $html = (string)preg_replace('#<script\b[^>]*>.*?</script\s*>#is', '', $html);
 
         $config = [
             'safe' => 1,
@@ -1712,7 +1714,7 @@ class KnowledgeService
             'deny_attribute' => 'on*',
         ];
 
-        return (string)htmLawed($html, $config);
+        return (string)\Htmlawed::filter($html, $config);
     }
 
     /**
@@ -1766,10 +1768,8 @@ class KnowledgeService
      */
     public function searchTags(string $q, int $limit = 15): array
     {
-        $db = \DbConn::getInstance()->getDbConnect();
-
         $like = $this->like($q);
-        $lim = $this->i($limit);
+        $limit = max(1, $limit);
 
         $sql = "SELECT t.id, t.name, t.slug,
                        COUNT(kt.knowledge_item_id) AS usage_count
@@ -1777,8 +1777,8 @@ class KnowledgeService
                 LEFT JOIN knowledge_item_tag kt ON kt.tag_id = t.id
                 WHERE t.name LIKE $like
                 GROUP BY t.id, t.name, t.slug
-                ORDER BY usage_count DESC, t.name ASC
-                LIMIT $lim";
+                ORDER BY usage_count DESC, t.name ASC"
+                . \sql_get_limit($limit, 0, true);
 
         $rows = [];
         $res = \sql_query($sql);
@@ -1799,10 +1799,8 @@ class KnowledgeService
      */
     public function searchItems(string $q, int $excludeId = 0, int $limit = 15): array
     {
-        $db = \DbConn::getInstance()->getDbConnect();
-
         $like = $this->like($q);
-        $lim = $this->i($limit);
+        $limit = max(1, $limit);
 
         $sql = "SELECT i.id, i.title, i.type, i.status,
                        COALESCE(c.name, '') AS category
@@ -1811,8 +1809,8 @@ class KnowledgeService
                 WHERE i.title LIKE $like
                   AND i.status IN ('published','draft')
                   AND i.id != " . $this->i($excludeId) . "
-                ORDER BY i.title ASC
-                LIMIT $lim";
+                ORDER BY i.title ASC"
+                . \sql_get_limit($limit, 0, true);
 
         $rows = [];
         $res = \sql_query($sql);

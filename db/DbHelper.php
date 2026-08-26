@@ -255,9 +255,9 @@ function sql_get_limit($limit, $offset = 0, $pagination = false): string
 
     switch ($dbDriver) {
         case 'mssql':
-            return $offset === 0 && !$pagination ? " TOP $limit" : "OFFSET $offset ROWS FETCH NEXT $limit ROWS ONLY";
+            return $offset === 0 && !$pagination ? " TOP $limit" : " OFFSET $offset ROWS FETCH NEXT $limit ROWS ONLY";
         default:
-            return $offset === 0 && !$pagination ? " LIMIT $limit" : "LIMIT $limit OFFSET $offset";
+            return $offset === 0 && !$pagination ? " LIMIT $limit" : " LIMIT $limit OFFSET $offset";
     }
 }
 

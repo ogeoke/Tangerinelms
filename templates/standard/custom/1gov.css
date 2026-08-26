@@ -32,14 +32,14 @@
   --onegov-sidebar-width: calc(var(--onegov-govapps-width) + var(--onegov-lmsmenu-width)); /* 340px */
 }
 
-@import url('https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
 
 * {
-  font-family: "Open Sans", sans-serif;
+  font-family: "Inter", "Inter Fallback", sans-serif;
 }
 
 body{
-  font-family: "Open Sans", sans-serif;
+  font-family: "Inter", "Inter Fallback", sans-serif;
 }
 
 h1 {
@@ -255,7 +255,7 @@ p {
   min-height: 100vh;
   width: 100%;
   background: radial-gradient(circle at top left, var(--color-ui-riverstone) 0%, var(--color-ui-grey) 100%);
-  font-family: "Open Sans", sans-serif;
+  font-family: "Inter", "Inter Fallback", sans-serif;
   box-sizing: border-box;
   padding: 24px;
   position: relative;
@@ -506,11 +506,12 @@ p {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid var(--color-primary);
-  color: var(--color-primary) !important;
-  background-color: var(--color-white);
-  padding: 8px 20px;
-  border-radius: 24px;
+  gap: 8px;
+  border: 1px solid var(--color-primary);
+  color: var(--color-white) !important;
+  background-color: var(--color-primary);
+  padding: 8px 16px;
+  border-radius: 8px;
   text-decoration: none !important;
   transition: all 0.2s ease;
   width: 100%;
@@ -518,8 +519,14 @@ p {
   box-sizing: border-box;
 }
 
+.onegov-admin-btn .onegov-admin-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
 .onegov-admin-btn:hover {
-  background-color: var(--color-primary);
+  background-color: var(--color-primary-dark, #006d43);
   color: var(--color-white) !important;
   box-shadow: 0 4px 12px rgba(0, 109, 67, 0.15);
 }
@@ -554,6 +561,7 @@ body.theme-primary.light-skin.fixed .wrapper {
   margin-left: 0 !important;
   background: var(--color-white) !important;
   padding: 0 18px 0 24px;
+  padding: 0px;
   border-bottom: 1px solid var(--onegov-border-color)
 }
 
@@ -574,7 +582,7 @@ body.theme-primary.light-skin.fixed .wrapper {
   flex-direction: row !important;
   flex-wrap: nowrap !important;
   align-items: center !important;
-  gap: 12px;
+  /* gap: 12px; */
 }
 
 .theme-primary.light-skin .main-header .navbar-nav > li {
@@ -699,17 +707,17 @@ body.theme-primary.light-skin.fixed .wrapper {
 }
 
 .theme-primary.light-skin .onegov-header-toggle i,
-.theme-primary.light-skin .onegov-header-toggle svg:not(.network-menu svg) {
+.theme-primary.light-skin .onegov-header-toggle > svg {
   color: #212529 !important;
   transition: color 0.2s ease-in-out;
 }
 
 .theme-primary.light-skin .onegov-header-toggle:hover i,
-.theme-primary.light-skin .onegov-header-toggle:hover svg:not(.network-menu svg),
+.theme-primary.light-skin .onegov-header-toggle:hover > svg,
 .theme-primary.light-skin .onegov-header-toggle.show i,
-.theme-primary.light-skin .onegov-header-toggle.show svg:not(.network-menu svg),
+.theme-primary.light-skin .onegov-header-toggle.show > svg,
 .theme-primary.light-skin .onegov-header-toggle.open i,
-.theme-primary.light-skin .onegov-header-toggle.open svg:not(.network-menu svg) {
+.theme-primary.light-skin .onegov-header-toggle.open > svg {
   color: #212529 !important;
 }
 
@@ -721,7 +729,7 @@ body.theme-primary.light-skin.fixed .wrapper {
 }
 
 
-.theme-primary.light-skin .onegov-app-switcher > a i {
+.theme-primary.light-skin .onegov-app-switcher > a svg {
   order: 1;
 }
 
@@ -782,12 +790,12 @@ body.theme-primary.light-skin.fixed .wrapper {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  background: var(--color-primary) !important;
-  color: var(--color-white) !important;
-  font-size: 12px !important;
-  font-weight: 700 !important;
+  background: var(--color-ui-grey) !important;
+  color: var(--color-black) !important;
+  font-size: 11px !important;
+  /* font-weight: 700 !important; */
   order: 1 !important;
-  border: 1px solid var(--color-white);
+  border: 1px solid var(--color-wolf-grey);
 }
 
 .theme-primary.light-skin .user-menu > a.dropdown-toggle::after,
@@ -815,6 +823,23 @@ body.theme-primary.light-skin.fixed .wrapper {
 .theme-primary.light-skin .user-menu > a.dropdown-toggle:focus > i.dropdown-arrow,
 .theme-primary.light-skin .user-menu > a.dropdown-toggle:active > i.dropdown-arrow {
   font-size: 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  order: 2 !important;
+  margin-left: 0 !important;
+  color: var(--color-wolf-grey) !important;
+}
+
+.theme-primary.light-skin .user-menu > a.dropdown-toggle > svg.dropdown-arrow,
+.theme-primary.light-skin .user-menu.show > a.dropdown-toggle > svg.dropdown-arrow,
+.theme-primary.light-skin .user-menu.open > a.dropdown-toggle > svg.dropdown-arrow,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:hover > svg.dropdown-arrow,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:focus > svg.dropdown-arrow,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:active > svg.dropdown-arrow {
+  width: 14px !important;
+  height: 14px !important;
+  flex: 0 0 auto !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -878,6 +903,18 @@ body.theme-primary.light-skin.fixed .wrapper {
 
 .theme-primary.light-skin .custom-language-picker > a.dropdown-toggle > i.dropdown-arrow {
   font-size: 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  order: 2 !important;
+  margin-left: 0 !important;
+  color: var(--color-wolf-grey) !important;
+}
+
+.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle > svg.dropdown-arrow {
+  width: 14px !important;
+  height: 14px !important;
+  flex: 0 0 auto !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -1231,7 +1268,7 @@ html body .sidebar-menu > li.active > a span {
   background-color: var(--color-white) !important;
   border: 1px solid var(--color-ui-grey) !important;
   color: var(--color-wolf-grey) !important;
-  font-family: "Inter", sans-serif !important;
+  font-family: "Inter", "Inter Fallback", sans-serif !important;
   font-weight: 500 !important;
   height: 32px !important;
   padding: 4px 8px !important;
@@ -1562,6 +1599,15 @@ html body .sidebar-menu > li.active > a span {
     display: none !important;
   }
 
+  .theme-primary.light-skin .user-menu > a.dropdown-toggle > svg.dropdown-arrow,
+  .theme-primary.light-skin .user-menu.show > a.dropdown-toggle > svg.dropdown-arrow,
+  .theme-primary.light-skin .user-menu.open > a.dropdown-toggle > svg.dropdown-arrow,
+  .theme-primary.light-skin .user-menu > a.dropdown-toggle:hover > svg.dropdown-arrow,
+  .theme-primary.light-skin .user-menu > a.dropdown-toggle:focus > svg.dropdown-arrow,
+  .theme-primary.light-skin .user-menu > a.dropdown-toggle:active > svg.dropdown-arrow {
+    display: none !important;
+  }
+
   .theme-primary.light-skin .user-menu > a.dropdown-toggle,
   .theme-primary.light-skin .user-menu.show > a.dropdown-toggle,
   .theme-primary.light-skin .user-menu.open > a.dropdown-toggle,
@@ -1806,7 +1852,16 @@ body.sidebar-collapse {
   align-items: center;
   justify-content: center;
 }
+.onegov-apps-toggle-box .push-btn > svg {
+  width: 20px;
+  height: 20px;
+  color: #333 !important;
+  flex: 0 0 auto;
+}
 .onegov-apps-toggle-box .push-btn:hover {
+  color: var(--color-primary) !important;
+}
+.onegov-apps-toggle-box .push-btn:hover > svg {
   color: var(--color-primary) !important;
 }
 .onegov-apps-toggle-box .push-btn span.icon-Align-left span::before {
@@ -1859,13 +1914,33 @@ body.sidebar-collapse {
   align-items: center;
   justify-content: center;
   border-radius: 12px;
-  background-color: rgba(0, 0, 0, 0.05);
   margin-bottom: 4px;
   transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
+/* Green background specifically for the shield */
+.onegov-apps-sidebar-icon-box.shield-box {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+    background-color: var(--color-primary);
+}
+.onegov-apps-sidebar-icon-box.shield-box svg {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 auto;
+    color: #ffffff;
+}
+
+.onegov-admin-sidebar-item .onegov-apps-sidebar-name {
+  max-width: 48px;
+  line-height: 1.25;
+  white-space: normal;
+  text-align: center;
+}
+
 .onegov-apps-sidebar-item:hover .onegov-apps-sidebar-icon-box {
-  background-color: rgba(0, 0, 0, 0.1);
   transform: translateY(-2px);
 }
 
@@ -2118,7 +2193,7 @@ body.sidebar-collapse {
     width: 270px;
     background: #fff;
     border-radius: 14px;
-    font-family: Arial, sans-serif;
+    font-family: "Inter", "Inter Fallback", sans-serif;
 }
 
 .connection-card hr {

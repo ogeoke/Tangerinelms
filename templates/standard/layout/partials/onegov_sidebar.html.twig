@@ -1,42 +1,21 @@
+{% if Util_use1GovBranding() %}
 <div class="onegov-general-sidebar">
     <!-- Column 1: Gov Apps Sidebar -->
     <div class="onegov-apps-sidebar">
         {% set onegov_toggles = Util_get1GovToggles() %}
-        {% if onegov_toggles is empty %}
-            {% set onegov_toggles = {
-                'appsToggle': [
-                    {
-                        'name': 'Gov ECMS',
-                        'app': 'wfm',
-                        'logo': 'https://www.convergenceondemand.com/static/img/1Gov/ECMS.svg',
-                        'url': 'https://govtest.convergenceondemand.com/wfm/'
-                    },
-                    {
-                        'name': 'Gov InMail',
-                        'app': 'govmail',
-                        'logo': 'https://www.convergenceondemand.com/static/img/1Gov/Email.png',
-                        'url': 'https://govtest.convergenceondemand.com/govmail/'
-                    },
-                    {
-                        'name': 'Gov Drive',
-                        'app': 'cde',
-                        'logo': 'https://www.convergenceondemand.com/static/img/1Gov/GovDrive3.svg',
-                        'url': 'https://govtest.convergenceondemand.com/cde/'
-                    }
-                ],
-                'adminUI': {
-                    'name': '1Gov Admin',
-                    'url': 'https://govtest.convergenceondemand.com/admin/tenant'
-                }
-            } %}
-        {% endif %}
 
         <!-- Top Group: Hamburger toggle, Apps grid, Divider, and Admin option -->
         <div class="onegov-apps-sidebar-top-group">
             <!-- Hamburger toggle at the top of Column 1 -->
             <div class="onegov-apps-toggle-box">
                 <a href="#" class="waves-effect waves-light nav-link push-btn" data-toggle="push-menu" role="button">
-                    <span class="icon-Align-left"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                         stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true">
+                        <line x1="4" x2="20" y1="12" y2="12"></line>
+                        <line x1="4" x2="20" y1="6" y2="6"></line>
+                        <line x1="4" x2="20" y1="18" y2="18"></line>
+                    </svg>
                 </a>
             </div>
 
@@ -55,9 +34,13 @@
 
             {% if onegov_toggles is not empty and onegov_toggles.adminUI is not empty %}
                 <div class="onegov-sidebar-divider"></div>
-                <a href="{{ onegov_toggles.adminUI.url }}" class="onegov-apps-sidebar-item" title="{{ onegov_toggles.adminUI.name }}" rel="noopener noreferrer">
-                    <div class="onegov-apps-sidebar-icon-box">
-                        <i class="fa fa-shield"></i>
+                <a href="{{ onegov_toggles.adminUI.url }}" class="onegov-apps-sidebar-item onegov-admin-sidebar-item" title="{{ onegov_toggles.adminUI.name }}" rel="noopener noreferrer">
+                    <div class="onegov-apps-sidebar-icon-box shield-box">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                             stroke-linejoin="round" class="lucide lucide-shield onegov-admin-icon" aria-hidden="true">
+                            <path d="M20 13c0 5-3.5 7.5-8 8.5-4.5-1-8-3.5-8-8.5V6a1 1 0 0 1 1-1c2 0 4.5-1.2 7-3 2.5 1.8 5 3 7 3a1 1 0 0 1 1 1z"></path>
+                        </svg>
                     </div>
                     <span class="onegov-apps-sidebar-name">{{ onegov_toggles.adminUI.name }}</span>
                 </a>
@@ -87,3 +70,4 @@
         </div>
     </div>
 </div>
+{% endif %}

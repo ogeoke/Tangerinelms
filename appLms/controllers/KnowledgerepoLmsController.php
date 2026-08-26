@@ -31,6 +31,7 @@ class KnowledgerepoLmsController extends LmsController
         $this->service = \FormaLms\lib\Knowledge\KnowledgeService::getInstance();
 
         Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/knowledgerepo/knowledgerepo.css');
+        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/knowledgerepo/knowledgerepo.pagination.js', true, true);
     }
 
     /**
@@ -42,6 +43,10 @@ class KnowledgerepoLmsController extends LmsController
         $type = (string)\FormaLms\lib\Get::req('type', DOTY_ALPHANUM, '');
         $categoryId = (int)\FormaLms\lib\Get::req('category', DOTY_INT, 0);
         $tagSlug = trim((string)\FormaLms\lib\Get::req('tag', DOTY_ALPHANUM, ''));
+        $allowedPerPage = [10, 25, 50, 100];
+        $requestedPerPage = (int)\FormaLms\lib\Get::req('per_page', DOTY_INT, 25);
+        $perPage = in_array($requestedPerPage, $allowedPerPage, true) ? $requestedPerPage : 25;
+        $page = max(1, (int)\FormaLms\lib\Get::req('page', DOTY_INT, 1));
 
         $tagId = 0;
         $tagName = '';
@@ -57,12 +62,26 @@ class KnowledgerepoLmsController extends LmsController
 
         $results = null;
         if ($term !== '' || $tagId !== 0) {
+            $startIndex = ($page - 1) * $perPage;
             $results = $this->model->search($term, [
                 'type' => $type,
                 'category_id' => $categoryId,
                 'tag_id' => $tagId,
-            ], 0, 30);
+            ], $startIndex, $perPage);
+            if ($startIndex >= (int)$results['total'] && (int)$results['total'] > 0) {
+                $page = 1;
+                $startIndex = 0;
+                $results = $this->model->search($term, [
+                    'type' => $type,
+                    'category_id' => $categoryId,
+                    'tag_id' => $tagId,
+                ], 0, $perPage);
+            }
         }
+
+        $queryBase = 'index.php?r=lms/knowledgerepo/show&search=' . urlencode($term)
+            . '&type=' . urlencode($type) . '&category=' . $categoryId
+            . '&tag=' . urlencode($tagSlug) . '&per_page=' . $perPage;
 
         $this->render('home', [
             'term' => $term,
@@ -71,6 +90,10 @@ class KnowledgerepoLmsController extends LmsController
             'tagSlug' => $tagSlug,
             'tagName' => $tagName,
             'results' => $results,
+            'startIndex' => $startIndex ?? 0,
+            'perPage' => $perPage,
+            'perPageOptions' => $allowedPerPage,
+            'pagination' => $this->buildPagination($page, $perPage, (int)($results['total'] ?? 0), $queryBase),
             'featured' => $this->model->getFeatured(6),
             'recent' => $this->model->getRecent(8),
             'popular' => $this->model->getPopular(6),
@@ -142,6 +165,33 @@ class KnowledgerepoLmsController extends LmsController
             'sop' => 'SOPs',
             'faq' => 'FAQs',
             'general' => 'General',
+        ];
+    }
+
+    private function buildPagination(int $page, int $perPage, int $total, string $queryBase): array
+    {
+        $totalPages = max(1, (int)ceil($total / $perPage));
+        $page = min(max(1, $page), $totalPages);
+        $numbers = [1, $totalPages];
+        for ($number = max(1, $page - 1); $number <= min($totalPages, $page + 1); ++$number) {
+            $numbers[] = $number;
+        }
+        $numbers = array_values(array_unique($numbers));
+        sort($numbers);
+        $items = [];
+        $previous = 0;
+        foreach ($numbers as $number) {
+            if ($previous && $number > $previous + 1) {
+                $items[] = ['ellipsis' => true];
+            }
+            $items[] = ['page' => $number, 'url' => $queryBase . '&page=' . $number, 'active' => $number === $page];
+            $previous = $number;
+        }
+
+        return [
+            'previousUrl' => $page > 1 ? $queryBase . '&page=' . ($page - 1) : '',
+            'nextUrl' => $page < $totalPages ? $queryBase . '&page=' . ($page + 1) : '',
+            'items' => $items,
         ];
     }
 }

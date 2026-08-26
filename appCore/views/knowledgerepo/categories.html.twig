@@ -32,6 +32,7 @@
     <form method="get" action="index.php" class="kr-category-filter">
         <input type="hidden" name="r" value="adm/knowledgerepo/categories" />
         <input type="hidden" name="per_page" value="{{ perPage }}" />
+        <input type="hidden" name="page" value="1" />
         <div class="kr-category-search">
             <i class="fas fa-search" aria-hidden="true"></i>
             <label class="visually-hidden" for="filter_text">Search categories</label>
@@ -56,16 +57,7 @@
     <section class="kr-category-card">
         <div class="kr-category-table-toolbar">
             <h3>Categories</h3>
-            <form method="get" action="index.php" class="kr-category-per-page">
-                <input type="hidden" name="r" value="adm/knowledgerepo/categories" />
-                <input type="hidden" name="filter_text" value="{{ filters.search }}" />
-                <input type="hidden" name="filter_status" value="{{ filters.status }}" />
-                <input type="hidden" name="filter_parent" value="{{ filters.parent }}" />
-                <label for="kr_category_per_page">Items per page</label>
-                <select id="kr_category_per_page" name="per_page" class="form-select" onchange="this.form.submit()">
-                    {% for option in perPageOptions %}<option value="{{ option }}" {{ perPage == option ? 'selected' }}>{{ option }}</option>{% endfor %}
-                </select>
-            </form>
+            {% include 'partials/_per_page.html.twig' with {selectId: 'kr_category_per_page', queryParams: {'r': 'adm/knowledgerepo/categories', 'filter_text': filters.search, 'filter_status': filters.status, 'filter_parent': filters.parent}} %}
         </div>
         {% if categories %}
             <div class="kr-category-table-scroll">
@@ -97,12 +89,7 @@
                     </tbody>
                 </table>
             </div>
-            <footer class="kr-category-footer">
-                <span>Showing {{ startIndex + 1 }} to {{ min(startIndex + categories|length, total) }} of {{ total }} categories</span>
-                <nav class="kr-category-pagination" aria-label="Category pages">
-                    {% if pagination %}{{ pagination|raw }}{% else %}<ul class="nav-pages"><li><span class="nav-bar-prev_disabled" aria-label="Previous page" title="Previous page" aria-disabled="true"><i class="fas fa-chevron-left" aria-hidden="true"></i></span></li><li><span class="nav-current">1</span></li><li><span class="nav-bar-next_disabled" aria-label="Next page" title="Next page" aria-disabled="true"><i class="fas fa-chevron-right" aria-hidden="true"></i></span></li></ul>{% endif %}
-                </nav>
-            </footer>
+            {% include 'partials/_pagination.html.twig' with {from: startIndex + 1, to: min(startIndex + categories|length, total), itemLabel: 'categories'} %}
         {% else %}
             <div class="kr-category-empty">
                 <i class="fas fa-folder-open"></i>

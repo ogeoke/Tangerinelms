@@ -24,6 +24,8 @@
             {# ── SEARCH FILTER ─────────────────────────────── #}
             <form method="get" action="index.php" class="mb-4">
                 <input type="hidden" name="r" value="adm/knowledgerepo/tags" />
+                <input type="hidden" name="per_page" value="{{ perPage }}" />
+                <input type="hidden" name="page" value="1" />
                 <div class="row g-2">
                     <div class="col-md-4">
                         <div class="input-group">
@@ -46,6 +48,7 @@
                 </div>
             </form>
 
+            <div class="knr-table-toolbar"><span></span>{% include 'partials/_per_page.html.twig' with {selectId: 'kr_tag_per_page', queryParams: {'r': 'adm/knowledgerepo/tags', 'filter_text': filterText}} %}</div>
             {# ── TAG TABLE ─────────────────────────────────── #}
             <div class="table-responsive">
                 <table class="table table-hover table-striped m-0">
@@ -93,6 +96,7 @@
                     </tbody>
                 </table>
             </div>
+            {% if tags %}{% include 'partials/_pagination.html.twig' with {from: startIndex + 1, to: min(startIndex + tags|length, total), itemLabel: 'tags'} %}{% endif %}
         </div>
     </div>
 

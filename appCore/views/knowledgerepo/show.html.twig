@@ -20,6 +20,8 @@
 
     <form method="get" action="index.php" class="kr-filter-bar">
         <input type="hidden" name="r" value="adm/knowledgerepo/show" />
+        <input type="hidden" name="per_page" value="{{ perPage }}" />
+        <input type="hidden" name="page" value="1" />
         <div class="kr-search-field"><i class="fas fa-search"></i><label class="visually-hidden" for="filter_text">{{ Lang_translate('_SEARCH', 'standard') }}</label><input type="text" id="filter_text" name="filter_text" class="form-control" value="{{ filters.search }}" placeholder="{{ 'Search knowledge' }}..." /></div>
         <div class="kr-filter-field"><label for="filter_type">{{ 'Type' }}</label><select id="filter_type" name="filter_type" class="form-select">{% for val, label in typeOptions %}<option value="{{ val }}" {{ filters.type == val ? 'selected' }}>{{ label }}</option>{% endfor %}</select></div>
         <div class="kr-filter-field"><label for="filter_category">{{ 'Category' }}</label><select id="filter_category" name="filter_category" class="form-select">{% for val, label in categoryOptions %}<option value="{{ val }}" {{ filters.category_id == val ? 'selected' }}>{{ label }}</option>{% endfor %}</select></div>
@@ -32,19 +34,16 @@
     <section class="kr-items-card">
         <header class="kr-items-header">
             <div><h3>{{ 'Knowledge Items' }}</h3><p>{{ 'Manage products, policies, SOPs, FAQs and other knowledge content.' }}</p></div>
-            <form method="get" action="index.php" class="kr-page-size">
-                <input type="hidden" name="r" value="adm/knowledgerepo/show" /><input type="hidden" name="filter_text" value="{{ filters.search }}" /><input type="hidden" name="filter_type" value="{{ filters.type }}" /><input type="hidden" name="filter_status" value="{{ filters.status }}" /><input type="hidden" name="filter_category" value="{{ filters.category_id }}" /><input type="hidden" name="filter_tag" value="{{ filters.tag_id }}" /><input type="hidden" name="filter_featured" value="{{ filters.featured }}" /><input type="hidden" name="sort" value="{{ sort }}" /><input type="hidden" name="dir" value="{{ dir }}" />
-                <label for="kr_results">Items per page</label><select id="kr_results" name="results" class="form-select" onchange="this.form.submit()">{% for size in [10, 25, 50, 100] %}<option value="{{ size }}" {{ results == size ? 'selected' }}>{{ size }}</option>{% endfor %}</select>
-            </form>
+            {% include 'partials/_per_page.html.twig' with {selectId: 'kr_results', queryParams: {'r': 'adm/knowledgerepo/show', 'filter_text': filters.search, 'filter_type': filters.type, 'filter_status': filters.status, 'filter_category': filters.category_id, 'filter_tag': filters.tag_id, 'filter_featured': filters.featured, 'sort': sort, 'dir': dir}} %}
         </header>
 
         {% if items %}
         <div class="kr-table-scroll"><table class="kr-table">
             <thead><tr>
-                <th><a href="{{ queryBase|raw }}&amp;results={{ results }}&amp;sort=title&amp;dir={{ dir == 'asc' and sort == 'title' ? 'desc' : 'asc' }}">{{ Lang_translate('_TITLE', 'standard') }} <i class="fas fa-sort"></i></a></th>
+                <th><a href="{{ queryBase|raw }}&amp;sort=title&amp;dir={{ dir == 'asc' and sort == 'title' ? 'desc' : 'asc' }}">{{ Lang_translate('_TITLE', 'standard') }} <i class="fas fa-sort"></i></a></th>
                 <th>{{ 'Type' }}</th><th>{{ 'Status' }}</th><th>{{ 'Category' }}</th><th>{{ 'Tags' }}</th>
-                <th><a href="{{ queryBase|raw }}&amp;results={{ results }}&amp;sort=published_at&amp;dir={{ dir == 'asc' and sort == 'published_at' ? 'desc' : 'asc' }}">{{ 'Published' }} <i class="fas fa-sort"></i></a></th>
-                <th><a href="{{ queryBase|raw }}&amp;results={{ results }}&amp;sort=updated_at&amp;dir={{ dir == 'asc' and sort == 'updated_at' ? 'desc' : 'asc' }}">{{ Lang_translate('_DATE_LAST_MODIFIED', 'standard') }} <i class="fas fa-sort"></i></a></th><th>{{ 'Actions' }}</th>
+                <th><a href="{{ queryBase|raw }}&amp;sort=published_at&amp;dir={{ dir == 'asc' and sort == 'published_at' ? 'desc' : 'asc' }}">{{ 'Published' }} <i class="fas fa-sort"></i></a></th>
+                <th><a href="{{ queryBase|raw }}&amp;sort=updated_at&amp;dir={{ dir == 'asc' and sort == 'updated_at' ? 'desc' : 'asc' }}">{{ Lang_translate('_DATE_LAST_MODIFIED', 'standard') }} <i class="fas fa-sort"></i></a></th><th>{{ 'Actions' }}</th>
             </tr></thead>
             <tbody>{% set typeLabels = {'product': 'Product', 'policy': 'Policy', 'sop': 'SOP', 'faq': 'FAQ', 'general': 'General'} %}{% for item in items %}<tr>
                 <td class="kr-col-title">{% if item.is_featured %}<i class="kr-star fas fa-star" title="{{ 'Featured' }}"></i>{% endif %}<a href="index.php?r=adm/knowledgerepo/view&amp;id={{ item.id }}">{{ item.title }}</a></td>
@@ -62,7 +61,7 @@
                 </ul></div></td>
             </tr>{% endfor %}</tbody>
         </table></div>
-        <footer class="kr-table-footer"><span>{{ 'Showing' }} {{ startIndex + 1 }}&ndash;{{ min(startIndex + items|length, total) }} {{ 'of' }} {{ total }}</span><div class="kr-pagination">{{ pagination|raw }}</div></footer>
+        {% include 'partials/_pagination.html.twig' with {from: startIndex + 1, to: min(startIndex + items|length, total), itemLabel: 'knowledge items'} %}
         {% else %}
         <div class="kr-empty-state">{% if hasFilters %}<i class="fas fa-search"></i><p>{{ 'Try adjusting your filters or create new knowledge.' }}</p><a href="index.php?r=adm/knowledgerepo/show" class="forma-button forma-button-v1"><i class="fas fa-redo-alt"></i> {{ 'Reset Filters' }}</a>{% else %}<i class="fas fa-book-open"></i><p>{{ 'No knowledge items have been created yet.' }}</p>{% if permissions.add %}<a href="index.php?r=adm/knowledgerepo/edit" class="forma-button"><i class="fas fa-plus"></i> {{ 'New Knowledge' }}</a>{% endif %}{% endif %}</div>
         {% endif %}

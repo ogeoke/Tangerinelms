@@ -235,9 +235,19 @@ a.kr-stat-card:hover { color: #101828; box-shadow: 0 4px 12px rgba(16, 24, 40, .
 }
 
 /* ============================================================ PAGINATION */
-.kr-pagination {
-    margin: 14px 0;
-}
+.knr-table-toolbar, .knr-results-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.knr-results-header h4 { margin: 0; }
+.knr-per-page { display: flex; align-items: center; gap: 9px; color: #475467; font-size: 12px; white-space: nowrap; }
+.knr-per-page label { margin: 0; }
+.knr-per-page .form-select { width: 78px; height: 38px; padding-top: 4px; padding-bottom: 4px; border-radius: 7px; font-size: 13px; }
+.knr-table-footer { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 15px 20px 18px; color: #667085; font-size: 13px; }
+.knr-pagination { max-width: 100%; display: flex; align-items: center; gap: 7px; margin: 0; overflow-x: auto; }
+.knr-pagination__item { width: 36px; min-width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 0; border: 1px solid #d9e0e8; border-radius: 7px; background: #fff; color: #344054; font-size: 13px; font-weight: 600; line-height: 1; text-decoration: none; }
+.knr-pagination a.knr-pagination__item:hover { border-color: #397d2d; background: #f3f8f1; color: #256b1b; text-decoration: none; }
+.knr-pagination__item--active { border-color: #2f7625; background: #2f7625; color: #fff; box-shadow: 0 1px 2px rgba(16, 24, 40, .08); }
+.knr-pagination__item--disabled { border-color: #e3e8ef; background: #f8fafc; color: #a7b0be; cursor: not-allowed; }
+.knr-pagination__ellipsis { min-width: 20px; color: #667085; text-align: center; }
+@media (max-width: 767px) { .knr-table-toolbar, .knr-results-header, .knr-table-footer { align-items: flex-start; flex-direction: column; }.knr-pagination { width: 100%; }.knr-table-footer { padding-right: 12px; padding-left: 12px; } }
 
 /* The listing markup is shared with no legacy kr-stat-row/kr-table-wrap elements;
    keep these final declarations after the older component rules. */

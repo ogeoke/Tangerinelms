@@ -50,6 +50,7 @@ class KnowledgerepoAdmController extends AdmController
             'manage_tags' => checkPerm('manage_tags', true, 'knowledgerepo', 'framework'),
         ];
         Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/knowledgerepo/knowledgerepo.css',true,true);
+        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/knowledgerepo/knowledgerepo.pagination.js', true, true);
         Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js', true, true);
     }
 
@@ -66,11 +67,10 @@ class KnowledgerepoAdmController extends AdmController
             \UIFeedback::info(\Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
         }
 
-        $results = (int)\FormaLms\lib\Get::req('results', DOTY_INT, (int)\FormaLms\lib\Get::sett('visuItem', 25));
-        if ($results <= 0) {
-            $results = 25;
-        }
-        $page = max(1, (int)\FormaLms\lib\Get::req('first', DOTY_INT, 1));
+        $allowedPerPage = [10, 25, 50, 100];
+        $requestedPerPage = (int)\FormaLms\lib\Get::req('per_page', DOTY_INT, (int)\FormaLms\lib\Get::sett('visuItem', 25));
+        $results = in_array($requestedPerPage, $allowedPerPage, true) ? $requestedPerPage : 25;
+        $page = max(1, (int)\FormaLms\lib\Get::req('page', DOTY_INT, 1));
         $startIndex = ($page - 1) * $results;
         $sort = (string)\FormaLms\lib\Get::req('sort', DOTY_STRING, 'updated_at');
         $dir = (string)\FormaLms\lib\Get::req('dir', DOTY_STRING, 'desc');
@@ -87,6 +87,12 @@ class KnowledgerepoAdmController extends AdmController
         $list = $this->model->listItems($filters, $startIndex, $results, $sort, $dir);
         $rows = $list['rows'];
         $total = (int)$list['total'];
+        if ($startIndex >= $total && $total > 0) {
+            $page = 1;
+            $startIndex = 0;
+            $list = $this->model->listItems($filters, 0, $results, $sort, $dir);
+            $rows = $list['rows'];
+        }
 
         // Batch-load tags for the page of items (avoids N+1)
         $itemIds = array_column($rows, 'id');
@@ -110,7 +116,7 @@ class KnowledgerepoAdmController extends AdmController
             . '&filter_tag=' . (int)$filters['tag_id']
             . '&filter_featured=' . urlencode((string)$filters['featured'])
             . '&sort=' . urlencode($sort) . '&dir=' . urlencode($dir)
-            . '&results=' . $results;
+            . '&per_page=' . $results;
 
         $tagsOptions = [0 => 'All tags'];
         foreach ($this->model->listTags() as $tag) {
@@ -126,10 +132,7 @@ class KnowledgerepoAdmController extends AdmController
             'views_30d' => (int)$rawStats['views_30d'],
         ];
 
-        require_once _base_ . '/lib/lib.navbar.php';
-        $navBar = new NavBar('first', $results, $total, 'link');
-        $navBar->setLink($queryBase);
-        $pagination = $navBar->getNavBar();
+        $pagination = $this->buildPagination($page, $results, $total, $queryBase);
         $this->render('show', [
             'permissions' => $this->permissions,
             'stats' => $stats,
@@ -137,6 +140,8 @@ class KnowledgerepoAdmController extends AdmController
             'total' => $total,
             'startIndex' => $startIndex,
             'results' => $results,
+            'perPage' => $results,
+            'perPageOptions' => $allowedPerPage,
             'sort' => $sort,
             'dir' => $dir,
             'filters' => $filters,
@@ -157,7 +162,7 @@ class KnowledgerepoAdmController extends AdmController
             'tagOptions' => $tagsOptions,
             'mostViewed' => $this->model->getMostViewed(5),
             'mostDownloaded' => $this->model->getMostDownloaded(5),
-            'pagination' => is_string($pagination) ? $pagination : '',
+            'pagination' => $pagination,
             'queryBase' => $queryBase,
             'ajaxUrl' => 'ajax.adm_server.php?r=adm/knowledgerepo',
             'authenticRequest' => Util::getSignature(),
@@ -481,7 +486,7 @@ class KnowledgerepoAdmController extends AdmController
         $allowedPerPage = [10, 25, 50, 100];
         $requestedPerPage = (int)\FormaLms\lib\Get::req('per_page', DOTY_INT, 25);
         $results = in_array($requestedPerPage, $allowedPerPage, true) ? $requestedPerPage : 25;
-        $page = max(1, (int)\FormaLms\lib\Get::req('first', DOTY_INT, 1));
+        $page = max(1, (int)\FormaLms\lib\Get::req('page', DOTY_INT, 1));
 
         $counts = [];
         foreach ($this->model->getCategoriesWithCounts(false) as $catRow) {
@@ -534,32 +539,7 @@ class KnowledgerepoAdmController extends AdmController
             . '&filter_status=' . urlencode($filters['status'])
             . '&filter_parent=' . urlencode($filters['parent'])
             . '&per_page=' . $results;
-        require_once _base_ . '/lib/lib.navbar.php';
-        $navBar = new NavBar('first', $results, $total, 'link');
-        $navBar->setLink($queryBase);
-        $pagination = $navBar->getNavBar();
-        if (is_string($pagination) && $pagination !== '') {
-            $pagination = preg_replace(
-                '/(<a class="nav-bar-prev"[^>]*)(>).*?<\/a>/s',
-                '$1 aria-label="Previous page" title="Previous page"$2<i class="fas fa-chevron-left" aria-hidden="true"></i></a>',
-                $pagination
-            );
-            $pagination = preg_replace(
-                '/(<a class="nav-bar-next"[^>]*)(>).*?<\/a>/s',
-                '$1 aria-label="Next page" title="Next page"$2<i class="fas fa-chevron-right" aria-hidden="true"></i></a>',
-                $pagination
-            );
-            $pagination = preg_replace(
-                '/<span class="nav-bar-prev_disabled">.*?<\/span>/s',
-                '<span class="nav-bar-prev_disabled" aria-label="Previous page" title="Previous page" aria-disabled="true"><i class="fas fa-chevron-left" aria-hidden="true"></i></span>',
-                $pagination
-            );
-            $pagination = preg_replace(
-                '/<span class="nav-bar-next_disabled">.*?<\/span>/s',
-                '<span class="nav-bar-next_disabled" aria-label="Next page" title="Next page" aria-disabled="true"><i class="fas fa-chevron-right" aria-hidden="true"></i></span>',
-                $pagination
-            );
-        }
+        $pagination = $this->buildPagination($page, $results, $total, $queryBase);
 
         $parentFilterOptions = ['all' => 'All', 'none' => 'No Parent Category'];
         $modalParentOptions = ['' => 'No parent category'];
@@ -580,7 +560,7 @@ class KnowledgerepoAdmController extends AdmController
             'startIndex' => $startIndex,
             'perPage' => $results,
             'perPageOptions' => $allowedPerPage,
-            'pagination' => is_string($pagination) ? $pagination : '',
+            'pagination' => $pagination,
             'authenticRequest' => Util::getSignature(),
             'ajaxUrl' => 'ajax.adm_server.php?r=adm/knowledgerepo',
             'saveUrl' => 'index.php?r=adm/knowledgerepo/savecategory',
@@ -672,11 +652,28 @@ class KnowledgerepoAdmController extends AdmController
     public function tags()
     {
         $filterText = trim((string)\FormaLms\lib\Get::req('filter_text', DOTY_STRING, ''));
+        $allowedPerPage = [10, 25, 50, 100];
+        $requestedPerPage = (int)\FormaLms\lib\Get::req('per_page', DOTY_INT, 25);
+        $perPage = in_array($requestedPerPage, $allowedPerPage, true) ? $requestedPerPage : 25;
+        $page = max(1, (int)\FormaLms\lib\Get::req('page', DOTY_INT, 1));
+        $allTags = $this->model->listTags($filterText);
+        $total = count($allTags);
+        $startIndex = ($page - 1) * $perPage;
+        if ($startIndex >= $total && $total > 0) {
+            $page = 1;
+            $startIndex = 0;
+        }
+        $queryBase = 'index.php?r=adm/knowledgerepo/tags&filter_text=' . urlencode($filterText) . '&per_page=' . $perPage;
 
         $this->render('tags', [
             'permissions' => $this->permissions,
-            'tags' => $this->model->listTags($filterText),
+            'tags' => array_slice($allTags, $startIndex, $perPage),
             'filterText' => $filterText,
+            'total' => $total,
+            'startIndex' => $startIndex,
+            'perPage' => $perPage,
+            'perPageOptions' => $allowedPerPage,
+            'pagination' => $this->buildPagination($page, $perPage, $total, $queryBase),
             'authenticRequest' => Util::getSignature(),
             'ajaxUrl' => 'ajax.adm_server.php?r=adm/knowledgerepo',
             'backUrl' => 'index.php?r=adm/knowledgerepo/show',
@@ -684,6 +681,35 @@ class KnowledgerepoAdmController extends AdmController
                 'confirmDelete' => Lang::t('_DEL', 'standard') . '?',
             ],
         ]);
+    }
+
+    private function buildPagination(int $page, int $perPage, int $total, string $queryBase): array
+    {
+        $totalPages = max(1, (int)ceil($total / $perPage));
+        $page = min(max(1, $page), $totalPages);
+        $numbers = [1, $totalPages];
+        for ($number = max(1, $page - 1); $number <= min($totalPages, $page + 1); ++$number) {
+            $numbers[] = $number;
+        }
+        $numbers = array_values(array_unique($numbers));
+        sort($numbers);
+        $items = [];
+        $previous = 0;
+        foreach ($numbers as $number) {
+            if ($previous && $number > $previous + 1) {
+                $items[] = ['ellipsis' => true];
+            }
+            $items[] = ['page' => $number, 'url' => $queryBase . '&page=' . $number, 'active' => $number === $page];
+            $previous = $number;
+        }
+
+        return [
+            'currentPage' => $page,
+            'totalPages' => $totalPages,
+            'previousUrl' => $page > 1 ? $queryBase . '&page=' . ($page - 1) : '',
+            'nextUrl' => $page < $totalPages ? $queryBase . '&page=' . ($page + 1) : '',
+            'items' => $items,
+        ];
     }
 
     public function renametag()

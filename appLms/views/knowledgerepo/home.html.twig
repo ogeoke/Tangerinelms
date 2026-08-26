@@ -4,6 +4,8 @@
     <div class="kr-lms-hero">
         <form method="get" action="index.php" class="kr-search-form">
             <input type="hidden" name="r" value="lms/knowledgerepo/show" />
+            <input type="hidden" name="per_page" value="{{ perPage }}" />
+            <input type="hidden" name="page" value="1" />
             <input type="text" name="search" value="{{ term }}" placeholder="{{ 'Search products, policies, SOPs and FAQs...' }}" />
             <select name="type">
                 <option value="">All types</option>
@@ -30,7 +32,7 @@
     </div>
 
     {% if results is not null %}
-        <h4>
+        <div class="knr-results-header"><h4>
             {% if term %}
                 {{ 'Search Results' }} "{{ term }}" ({{ results.total }})
             {% elseif tagName %}
@@ -38,12 +40,13 @@
             {% else %}
                 {{ 'Search Results' }} ({{ results.total }})
             {% endif %}
-        </h4>
+        </h4><form method="get" action="index.php" class="knr-per-page"><input type="hidden" name="r" value="lms/knowledgerepo/show" /><input type="hidden" name="search" value="{{ term|e('html_attr') }}" /><input type="hidden" name="type" value="{{ type|e('html_attr') }}" /><input type="hidden" name="category" value="{{ categoryId }}" /><input type="hidden" name="tag" value="{{ tagSlug|e('html_attr') }}" /><input type="hidden" name="page" value="1" /><label for="kr_lms_per_page">Items per page</label><select id="kr_lms_per_page" name="per_page" class="form-select js-knr-per-page">{% for option in perPageOptions %}<option value="{{ option }}" {{ perPage == option ? 'selected' }}>{{ option }}</option>{% endfor %}</select></form></div>
 
         {% if results.rows %}
             <div class="kr-cards-grid">
                 {% include 'item-cards.html.twig' with {items: results.rows, itemUrl: itemUrl, term: term} %}
             </div>
+            {% include 'partials/_pagination.html.twig' with {from: startIndex + 1, to: min(startIndex + results.rows|length, results.total), total: results.total, itemLabel: 'results'} %}
         {% else %}
             <p class="kr-empty">{{ 'No results found.' }}</p>
         {% endif %}

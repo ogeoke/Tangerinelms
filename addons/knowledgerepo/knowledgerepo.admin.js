@@ -75,9 +75,8 @@
             top = rect.top - menuHeight - gap;
         }
         left = Math.max(viewportGap, Math.min(left, window.innerWidth - menuWidth - viewportGap));
-        top = Math.max(viewportGap, Math.min(top, window.innerHeight - menuHeight - viewportGap));
-        menu.style.left = left + 'px';
-        menu.style.top = top + 'px';
+        menu.style.setProperty('left', Math.round(left) + 'px', 'important');
+        menu.style.setProperty('top', Math.round(top) + 'px', 'important');
         menu.style.visibility = 'visible';
     }
 
@@ -94,7 +93,7 @@
 
         closeFloatingActionMenu();
         floatingActionMenu = document.createElement('ul');
-        floatingActionMenu.className = 'dropdown-menu kr-dropdown-menu knr-floating-action-menu show';
+        floatingActionMenu.className = 'kr-dropdown-menu knr-floating-action-menu';
         floatingActionMenu.setAttribute('role', 'menu');
         floatingActionMenu.innerHTML = source.innerHTML;
         floatingActionMenu.style.visibility = 'hidden';

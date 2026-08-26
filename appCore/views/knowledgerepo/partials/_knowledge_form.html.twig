@@ -160,13 +160,13 @@
         <div id="krSectionRelated">
             <div class="kr-section-body">
                 <div class="kr-related-wrap">
-                    <div class="kr-related-selected" id="kr_related_selected">
-                        {# populated by JS from hidden field + relatedOptions #}
-                    </div>
                     <div class="kr-related-search">
                         <input type="text" class="form-control" id="kr_related_input" placeholder="{{ 'Search knowledge' }}..." autocomplete="off" />
+                        <div class="kr-related-results" id="kr_related_results"></div>
                     </div>
-                    <div class="kr-related-results" id="kr_related_results"></div>
+                    <div class="knr-related-selected" id="kr_related_selected">
+                        {# populated by JS from hidden field + relatedOptions #}
+                    </div>
                     <button type="button" class="forma-button forma-button-v1 mt-3" id="kr_related_add"><i class="fas fa-plus"></i> Add Related Knowledge</button>
                 </div>
             </div>

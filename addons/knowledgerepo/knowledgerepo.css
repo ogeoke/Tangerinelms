@@ -415,38 +415,61 @@ a.kr-stat-card:hover { color: #101828; box-shadow: 0 4px 12px rgba(16, 24, 40, .
 .kr-related-wrap {
     position: relative;
 }
-.kr-related-selected {
+.knr-related-selected {
     display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 8px;
-    min-height: 28px;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    max-height: 320px;
+    margin-top: 10px;
+    overflow-y: auto;
 }
-.kr-related-chip {
+.knr-related-selected:empty { display: none; }
+.knr-related-item {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border: 1px solid color-mix(in srgb, var(--color-primary, #247317) 12%, white);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--color-primary, #247317) 4%, white);
+}
+.knr-related-item__icon {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    background: #e9ecef;
-    border: 1px solid #dee2e6;
-    border-radius: 4px;
-    padding: 4px 10px;
-    font-size: 12px;
+    justify-content: center;
+    border-radius: 7px;
+    background: var(--kr-primary-soft);
+    color: var(--kr-green);
 }
-.kr-related-chip .kr-chip-type {
-    color: #6c757d;
-    font-size: 10px;
-    text-transform: uppercase;
-}
-.kr-related-chip .kr-chip-remove {
-    cursor: pointer;
-    color: #6c757d;
-    font-size: 14px;
-    border: none;
-    background: none;
+.knr-related-item__content { flex: 1; min-width: 0; }
+.knr-related-item__title { overflow: hidden; color: var(--kr-navy); font-size: 12px; font-weight: 600; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+.knr-related-item__meta { margin-top: 1px; color: #667085; font-size: 10px; line-height: 1.3; }
+.knr-related-item__remove {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
     padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #667085;
+    cursor: pointer;
+    font-size: 12px;
     line-height: 1;
 }
-.kr-related-chip .kr-chip-remove:hover {
+.knr-related-item__remove:hover,
+.knr-related-item__remove:focus-visible {
+    background: color-mix(in srgb, #dc3545 8%, white);
     color: #dc3545;
 }
 .kr-related-search {
@@ -454,6 +477,8 @@ a.kr-stat-card:hover { color: #101828; box-shadow: 0 4px 12px rgba(16, 24, 40, .
 }
 .kr-related-results {
     position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
     z-index: 1050;
     background: #fff;
     border: 1px solid #dee2e6;
@@ -968,7 +993,7 @@ mark.kr-highlight {
 .kr-editor-card .form-control, .kr-editor-card .form-select { min-height: 39px; border-color: #ccd7e3; border-radius: 7px; font-size: .875rem; }
 .kr-editor-card textarea.form-control { min-height: 90px; }
 .kr-tag-input-wrap { border-color: #ccd7e3; border-radius: 7px; }
-.kr-tag-pill, .kr-related-chip { background: var(--kr-primary-soft); border: 1px solid var(--kr-primary-border); color: var(--kr-green); border-radius: 7px; }
+.kr-tag-pill { background: var(--kr-primary-soft); border: 1px solid var(--kr-primary-border); color: var(--kr-green); border-radius: 7px; }
 .kr-block { border-color: #d7e1eb; border-radius: 9px; }
 .kr-block-header { background: #fff; border-color: #e5ebf1; padding: 11px 14px; }
 .kr-block:hover { border-color: var(--kr-primary-border); box-shadow: 0 2px 9px color-mix(in srgb, var(--kr-green) 8%, transparent); }

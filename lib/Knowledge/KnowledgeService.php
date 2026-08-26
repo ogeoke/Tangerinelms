@@ -1395,6 +1395,7 @@ class KnowledgeService
                     'title' => (string)$row['title'],
                     'type' => (string)$row['type'],
                     'slug' => (string)$row['slug'],
+                    'status' => (string)$row['status'],
                 ];
             }
         }

@@ -508,17 +508,28 @@
             hidden.value = selectedIds.join(',');
         }
 
-        function renderChips() {
+        function humanizeRelatedValue(value) {
+            var labels = { sop: 'SOP', faq: 'FAQ', product: 'Product', policy: 'Policy', general: 'General', draft: 'Draft', published: 'Published', archived: 'Archived' };
+            return labels[value] || (value ? value.charAt(0).toUpperCase() + value.slice(1) : '');
+        }
+
+        function renderRelatedItems() {
             selected.innerHTML = '';
             selectedIds.forEach(function (id) {
                 var item = selectedItems[id];
-                var chip = document.createElement('span');
-                chip.className = 'kr-related-chip';
-                var typeLabel = item ? item.type : '';
-                chip.innerHTML = (item ? escHtml(item.title) : 'Item #' + id) +
-                    (typeLabel ? ' <span class="kr-chip-type">' + escHtml(typeLabel) + '</span>' : '') +
-                    ' <button type="button" class="kr-chip-remove" data-id="' + id + '">&times;</button>';
-                selected.appendChild(chip);
+                var title = item ? item.title : 'Item #' + id;
+                var typeLabel = humanizeRelatedValue(item ? item.type : '');
+                var statusLabel = humanizeRelatedValue(item ? item.status : '');
+                var row = document.createElement('div');
+                row.className = 'knr-related-item';
+                row.innerHTML =
+                    '<span class="knr-related-item__icon" aria-hidden="true"><i class="fas fa-file-alt"></i></span>' +
+                    '<span class="knr-related-item__content">' +
+                        '<span class="knr-related-item__title">' + escHtml(title) + '</span>' +
+                        '<span class="knr-related-item__meta">' + escHtml([typeLabel, statusLabel].filter(Boolean).join(' • ')) + '</span>' +
+                    '</span>' +
+                    '<button type="button" class="knr-related-item__remove" data-id="' + id + '" aria-label="Remove ' + escHtml(title) + '" title="Remove"><i class="fas fa-times" aria-hidden="true"></i></button>';
+                selected.appendChild(row);
             });
         }
 
@@ -529,17 +540,17 @@
                     selectedItems[item.id] = item;
                 }
             });
-            renderChips();
+            renderRelatedItems();
         }
 
         selected.addEventListener('click', function (e) {
-            var btn = e.target.closest('.kr-chip-remove');
+            var btn = e.target.closest('.knr-related-item__remove');
             if (!btn) { return; }
             var id = parseInt(btn.getAttribute('data-id'), 10);
             selectedIds = selectedIds.filter(function (i) { return i !== id; });
             delete selectedItems[id];
             syncHidden();
-            renderChips();
+            renderRelatedItems();
         });
 
         input.addEventListener('input', debounce(function () {
@@ -554,7 +565,7 @@
                 var html = '';
                 json.items.forEach(function (item) {
                     if (selectedIds.indexOf(item.id) === -1) {
-                        html += '<div class="kr-result-item" data-id="' + item.id + '" data-title="' + escHtml(item.title) + '" data-type="' + escHtml(item.type) + '">' +
+                        html += '<div class="kr-result-item" data-id="' + item.id + '" data-title="' + escHtml(item.title) + '" data-type="' + escHtml(item.type) + '" data-status="' + escHtml(item.status || '') + '">' +
                             '<span>' + escHtml(item.title) + '</span>' +
                             '<span class="kr-result-meta">' + escHtml(item.type) + (item.category ? ' / ' + escHtml(item.category) : '') + '</span>' +
                         '</div>';
@@ -571,9 +582,9 @@
             var id = parseInt(el.getAttribute('data-id'), 10);
             if (selectedIds.indexOf(id) === -1) {
                 selectedIds.push(id);
-                selectedItems[id] = { id: id, title: el.getAttribute('data-title'), type: el.getAttribute('data-type') };
+                selectedItems[id] = { id: id, title: el.getAttribute('data-title'), type: el.getAttribute('data-type'), status: el.getAttribute('data-status') };
                 syncHidden();
-                renderChips();
+                renderRelatedItems();
             }
             input.value = '';
             results.style.display = 'none';

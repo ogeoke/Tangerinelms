@@ -1025,6 +1025,7 @@ class KnowledgerepoAdmController extends AdmController
                 'id' => (int)$r['id'],
                 'title' => $r['title'] ?? '',
                 'type' => $r['type'] ?? '',
+                'status' => $r['status'] ?? '',
             ];
         }
 

@@ -479,7 +479,9 @@ class KnowledgerepoAdmController extends AdmController
             'status' => (string)\FormaLms\lib\Get::req('filter_status', DOTY_ALPHANUM, ''),
             'parent' => (string)\FormaLms\lib\Get::req('filter_parent', DOTY_MIXED, 'all'),
         ];
-        $results = max(1, (int)\FormaLms\lib\Get::req('results', DOTY_INT, 25));
+        $allowedPerPage = [10, 25, 50, 100];
+        $requestedPerPage = (int)\FormaLms\lib\Get::req('per_page', DOTY_INT, 25);
+        $results = in_array($requestedPerPage, $allowedPerPage, true) ? $requestedPerPage : 25;
         $page = max(1, (int)\FormaLms\lib\Get::req('first', DOTY_INT, 1));
 
         $counts = [];
@@ -532,7 +534,7 @@ class KnowledgerepoAdmController extends AdmController
             . '&filter_text=' . urlencode($filters['search'])
             . '&filter_status=' . urlencode($filters['status'])
             . '&filter_parent=' . urlencode($filters['parent'])
-            . '&results=' . $results;
+            . '&per_page=' . $results;
         require_once _base_ . '/lib/lib.navbar.php';
         $navBar = new NavBar('first', $results, $total, 'link');
         $navBar->setLink($queryBase);
@@ -555,6 +557,8 @@ class KnowledgerepoAdmController extends AdmController
             'modalParentOptions' => $modalParentOptions,
             'total' => $total,
             'startIndex' => $startIndex,
+            'perPage' => $results,
+            'perPageOptions' => $allowedPerPage,
             'pagination' => is_string($pagination) ? $pagination : '',
             'authenticRequest' => Util::getSignature(),
             'ajaxUrl' => 'ajax.adm_server.php?r=adm/knowledgerepo',

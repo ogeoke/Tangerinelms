@@ -1761,6 +1761,22 @@ class KnowledgeService
         return 0;
     }
 
+    /** Aggregate preview analytics without multiplying view and attachment rows. */
+    public function getItemAnalytics(int $itemId): array
+    {
+        $res = sql_query('SELECT '
+            . '(SELECT COUNT(*) FROM knowledge_views WHERE knowledge_item_id = ' . $this->i($itemId) . " AND action = 'view') AS views, "
+            . '(SELECT COALESCE(SUM(download_count), 0) FROM knowledge_attachments WHERE knowledge_item_id = ' . $this->i($itemId) . ') AS downloads, '
+            . '(SELECT MAX(viewed_at) FROM knowledge_views WHERE knowledge_item_id = ' . $this->i($itemId) . " AND action = 'view') AS last_viewed");
+        $row = $res ? sql_fetch_assoc($res) : null;
+
+        return [
+            'views' => (int)($row['views'] ?? 0),
+            'downloads' => (int)($row['downloads'] ?? 0),
+            'last_viewed' => $row['last_viewed'] ?? null,
+        ];
+    }
+
     /**
      * @return array[]
      */

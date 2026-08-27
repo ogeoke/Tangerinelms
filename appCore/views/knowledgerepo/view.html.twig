@@ -1,249 +1,58 @@
 {% set headerActions = [] %}
 {% if permissions.mod is defined and permissions.mod %}{% set headerActions = headerActions|merge([{'label': 'Back to Edit', 'url': 'index.php?r=adm/knowledgerepo/edit&id=' ~ item.id, 'class': 'forma-button forma-button-v1', 'icon': '<i class="fas fa-arrow-left"></i>'}]) %}{% endif %}
+{% set headerActions = headerActions|merge([{'label': 'Open in new tab', 'url': 'index.php?r=adm/knowledgerepo/view&id=' ~ item.id, 'class': 'forma-button forma-button-v1', 'icon': '<i class="fas fa-external-link-alt"></i>', 'attributes': {'target': '_blank', 'rel': 'noopener noreferrer'}}]) %}
 {% if permissions.publish is defined and permissions.publish and item.status != 'published' %}{% set headerActions = headerActions|merge([{'label': 'Publish', 'type': 'button', 'class': 'forma-button kr-publish', 'icon': '<i class="fas fa-check"></i>', 'attributes': {'type': 'button', 'data-id': item.id}}]) %}{% endif %}
 {% if permissions.publish is defined and permissions.publish and item.status == 'published' %}{% set headerActions = headerActions|merge([{'label': 'Archive', 'type': 'button', 'class': 'forma-button forma-button-v1 kr-archive', 'icon': '<i class="fas fa-archive"></i>', 'attributes': {'type': 'button', 'data-id': item.id}}]) %}{% endif %}
-{{ Template_getContentHeader(
-    'Preview Knowledge Item',
-    [
-        {'label': 'Knowledge Repository', 'url': 'index.php?r=adm/knowledgerepo/show'},
-        {'label': 'Preview Knowledge', 'url': 'index.php?r=adm/knowledgerepo/view&id=' ~ item.id}
-    ],
-    'Preview how this knowledge item will appear to users.',
-    headerActions
-) }}
-<div class="row">
-<div class="col-12">
+{{ Template_getContentHeader('Preview Knowledge Item', [
+    {'label': 'Dashboard', 'url': 'index.php?r=adm/dashboard/show'},
+    {'label': 'Knowledge Repository', 'url': 'index.php?r=adm/knowledgerepo/show'},
+    {'label': 'Preview Knowledge Item', 'url': 'index.php?r=adm/knowledgerepo/view&id=' ~ item.id}
+], 'This is how this knowledge item will appear to users.', headerActions) }}
 
-    {# ── METADATA GRID ─────────────────────────────────────── #}
-    <div class="row g-3 mb-4">
-        <div class="col-6 col-md-3">
-            <div class="card shadow-sm border-0 h-100">
-                <div class="card-body py-3">
-                    <div class="kr-stat-label">{{ 'Status' }}</div>
-                    {% if item.status == 'published' %}
-                        <span class="badge bg-success fs-6">{{ 'Published' }}</span>
-                    {% elseif item.status == 'draft' %}
-                        <span class="badge bg-warning text-dark fs-6">{{ 'Draft' }}</span>
-                    {% else %}
-                        <span class="badge bg-secondary fs-6">{{ 'Archived' }}</span>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-md-3">
-            <div class="card shadow-sm border-0 h-100">
-                <div class="card-body py-3">
-                    <div class="kr-stat-label">{{ 'Type' }}</div>
-                    {% set typeLabels = {
-                        'product': 'Products',
-                        'policy': 'Policies',
-                        'sop': 'SOPs',
-                        'faq': 'FAQs',
-                        'general': 'General'
-                    } %}
-                    <span class="kr-tag-chip" style="font-size:13px">{{ typeLabels[item.type] is defined ? typeLabels[item.type] : item.type }}</span>
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-md-3">
-            <div class="card shadow-sm border-0 h-100">
-                <div class="card-body py-3">
-                    <div class="kr-stat-label">{{ 'Category' }}</div>
-                    <div style="font-size:14px">{{ item.category_name ? item.category_name : '—' }}</div>
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-md-3">
-            <div class="card shadow-sm border-0 h-100">
-                <div class="card-body py-3">
-                    <div class="kr-stat-label">{{ 'Featured' }}</div>
-                    {% if item.is_featured %}
-                        <span style="font-size:20px"><i class="fas fa-star text-warning"></i> {{ Lang_translate('_YES', 'standard') }}</span>
-                    {% else %}
-                        <span class="text-muted">{{ Lang_translate('_NO', 'standard') }}</span>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="row g-3 mb-4">
-        <div class="col-6 col-md-3">
-            <div class="card shadow-sm border-0 h-100">
-                <div class="card-body py-3">
-                    <div class="kr-stat-label">{{ 'Published' }}</div>
-                    <div style="font-size:13px">{{ item.published_at ? item.published_at : '—' }}</div>
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-md-3">
-            <div class="card shadow-sm border-0 h-100">
-                <div class="card-body py-3">
-                    <div class="kr-stat-label">{{ 'Review Date' }}</div>
-                    <div style="font-size:13px">{{ item.review_date ? item.review_date : '—' }}</div>
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-md-3">
-            <div class="card shadow-sm border-0 h-100">
-                <div class="card-body py-3">
-                    <div class="kr-stat-label">{{ 'Expiry Date' }}</div>
-                    <div style="font-size:13px">
-                        {{ item.expiry_date ? item.expiry_date : '—' }}
-                        {% if item.is_expired %}<span class="kr-expired-flag ms-1">{{ 'Expired' }}</span>{% endif %}
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-md-3">
-            <div class="card shadow-sm border-0 h-100">
-                <div class="card-body py-3">
-                    <div class="kr-stat-label">{{ Lang_translate('_DATE_LAST_MODIFIED', 'standard') }}</div>
-                    <div style="font-size:13px">{{ item.updated_at ? item.updated_at : '—' }}</div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    {# ── SUMMARY ───────────────────────────────────────────── #}
-    {% if item.summary %}
-    <div class="box mb-4">
-        <div class="box-body">
-            <h5 class="mb-2" style="font-size:.9rem;font-weight:600;color:#495057">{{ Lang_translate('_SUMMARY', 'standard') }}</h5>
-            <p style="color:#495057;font-size:14px">{{ item.summary }}</p>
-        </div>
-    </div>
-    {% endif %}
-
-    {# ── TAGS ──────────────────────────────────────────────── #}
-    {% if item.tags %}
-    <div class="box mb-4">
-        <div class="box-body">
-            <h5 class="mb-2" style="font-size:.9rem;font-weight:600;color:#495057">{{ 'Tags' }}</h5>
-            {% for t in item.tags %}
-                <span class="kr-tag-chip" style="font-size:12px">{{ t.name }}</span>
-            {% endfor %}
-        </div>
-    </div>
-    {% endif %}
-
-    {# ── CONTENT BLOCKS ───────────────────────────────────── #}
-    {% if item.contents %}
-    <div class="box mb-4 kr-view-card">
-        <div class="box-header">
-            <h5 class="box-title border-0 fw-bold mb-0" style="font-size:.95rem">
-                <i class="fas fa-puzzle-piece me-1 text-primary"></i> Content Builder
-            </h5>
-        </div>
-        <div class="box-body">
-            {% for block in item.contents %}
-            <div class="kr-view-content-section">
-                {% if block.title %}
-                    <h5>{{ block.title }}</h5>
-                {% endif %}
-
-                {% if block.content_type == 'html' %}
-                    <div class="kr-html">{{ block.content|raw }}</div>
-
-                {% elseif block.content_type == 'file' %}
-                    <ul class="kr-file-list">
-                        {% for att in attachmentsByContent[block.id] is defined ? attachmentsByContent[block.id] : [] %}
-                            <li>
-                                <i class="fas fa-file me-2 text-muted"></i>
-                                <a href="{{ downloadUrl }}{{ att.id }}">{{ att.original_filename }}</a>
-                            </li>
-                        {% endfor %}
-                    </ul>
-
-                {% elseif block.content_type == 'faq' %}
-                    {% if block.content %}<div class="kr-faq-description">{{ block.content|raw }}</div>{% endif %}
-                    <div class="kr-faq-accordion">
-                        {% for faq in block.faq_items %}
-                            <details class="kr-faq-entry">
-                                <summary><i class="fas fa-question-circle"></i> {{ faq.question }}</summary>
-                                <div class="kr-faq-entry__answer kr-html">{{ faq.answer|raw }}</div>
-                            </details>
-                        {% endfor %}
-                    </div>
-
-                {% elseif block.content_type == 'link' %}
-                    {% if block.description %}<p class="kr-link-description">{{ block.description }}</p>{% endif %}
-                    <a href="{{ block.content }}" target="_blank" rel="noopener noreferrer" class="forma-button forma-button-v1 kr-view-open-link">
-                        <i class="fas fa-globe me-1"></i> Open Link <i class="fas fa-external-link-alt ms-1"></i>
-                    </a>
-
-                {% elseif block.content_type == 'video' %}
-                    {% if block.description %}<p class="kr-video-description">{{ block.description }}</p>{% endif %}
-                    {% if block.source_type == 'upload' %}
-                        {% set videoFile = attachmentsByContent[block.id] is defined ? attachmentsByContent[block.id]|first : null %}
-                        {% if videoFile %}<video class="kr-video-player" controls preload="metadata"><source src="{{ downloadUrl }}{{ videoFile.id }}" type="{{ videoFile.mime_type }}" /></video>{% endif %}
-                    {% elseif embeds[block.id] is defined and embeds[block.id] %}
-                        <div class="kr-video-embed"><iframe src="{{ embeds[block.id] }}" allowfullscreen title="{{ block.title }}"></iframe></div>
-                    {% endif %}
-                {% endif %}
-            </div>
-            {% endfor %}
-        </div>
-    </div>
-    {% endif %}
-
-    {# ── ATTACHMENTS ───────────────────────────────────────── #}
-    {% if itemAttachments %}
-    <div class="box mb-4 kr-view-card">
-        <div class="box-header">
-            <h5 class="box-title border-0 fw-bold mb-0" style="font-size:.95rem">
-                <i class="fas fa-paperclip me-1 text-primary"></i> {{ 'Attachments' }}
-            </h5>
-        </div>
-        <div class="box-body">
-            <ul class="kr-file-list">
-                {% for att in itemAttachments %}
-                    <li>
-                        <i class="fas fa-file me-2 text-muted"></i>
-                        <a href="{{ downloadUrl }}{{ att.id }}">{{ att.original_filename }}</a>
-                        <small class="text-muted ms-2">({{ att.file_size }} B{% if att.download_count > 0 %}, {{ att.download_count }} {{ 'downloads' }}{% endif %})</small>
-                    </li>
-                {% endfor %}
-            </ul>
-        </div>
-    </div>
-    {% endif %}
-
-    {# ── RELATED ITEMS ─────────────────────────────────────── #}
-    {% if item.related %}
-    <div class="box mb-4 kr-view-card">
-        <div class="box-header">
-            <h5 class="box-title border-0 fw-bold mb-0" style="font-size:.95rem">
-                <i class="fas fa-link me-1 text-primary"></i> Related Knowledge
-            </h5>
-        </div>
-        <div class="box-body">
-            <ul class="kr-related-list">
-                {% for related in item.related %}
-                    <li>
-                        <a href="index.php?r=adm/knowledgerepo/view&amp;id={{ related.id }}" class="text-decoration-none">
-                            {{ related.title }}
-                        </a>
-                        {% if related.type is defined %}
-                            <span class="kr-tag-chip ms-1" style="font-size:10px">{{ related.type }}</span>
-                        {% endif %}
-                    </li>
-                {% endfor %}
-            </ul>
-        </div>
-    </div>
-    {% endif %}
-
+{% set typeLabels = {'product': 'Product', 'policy': 'Policy', 'sop': 'SOP', 'faq': 'FAQ', 'general': 'General'} %}
+{% set typeIcons = {'product': 'fa-cubes', 'policy': 'fa-file-alt', 'sop': 'fa-clipboard-list', 'faq': 'fa-question-circle', 'general': 'fa-file'} %}
+<div class="kr-preview-layout">
+    <main class="kr-preview-main">{% include 'knowledgerepo/partials/_knowledge_article.html.twig' %}</main>
+    <aside class="kr-preview-sidebar">
+        <section class="kr-preview-info-card">
+            <h2>Item Information</h2>
+            <div class="kr-preview-info-row"><span>Type</span><strong>{{ typeLabels[item.type]|default(item.type) }}</strong></div>
+            <div class="kr-preview-info-row"><span>Category</span><strong>{{ item.category_name ?: '—' }}</strong></div>
+            <div class="kr-preview-info-row"><span>Status</span><strong><span class="kr-preview-status kr-preview-status--{{ item.is_expired ? 'expired' : item.status }}">{{ item.is_expired ? 'Expired' : item.status|capitalize }}</span></strong></div>
+            <div class="kr-preview-info-row"><span>Featured</span><strong>{% if item.is_featured %}<i class="fas fa-star kr-preview-featured"></i> Yes{% else %}No{% endif %}</strong></div>
+            <div class="kr-preview-info-row"><span>Review Date</span><strong>{{ item.review_date ? item.review_date|date('M j, Y') : '—' }}</strong></div>
+            <div class="kr-preview-info-row"><span>Expiry Date</span><strong>{{ item.expiry_date ? item.expiry_date|date('M j, Y') : '—' }}</strong></div>
+        </section>
+        <section class="kr-preview-info-card">
+            <h2>Tags</h2>
+            {% if item.tags %}<div class="kr-preview-sidebar-tags">{% for tag in item.tags %}<span class="kr-preview-tag">{{ tag.name }}</span>{% endfor %}</div>{% else %}<p class="kr-preview-empty">No tags</p>{% endif %}
+        </section>
+        <section class="kr-preview-info-card">
+            <h2>Related Knowledge</h2>
+            {% if item.related %}<div class="kr-preview-related-list">
+                {% for related in item.related|slice(0, 5) %}<a class="kr-preview-related-item" href="index.php?r=adm/knowledgerepo/view&amp;id={{ related.id }}"><span class="kr-preview-related-icon"><i class="fas {{ typeIcons[related.type]|default('fa-file') }}"></i></span><span><strong>{{ related.title }}</strong><small>{{ typeLabels[related.type]|default(related.type) }}</small></span><i class="fas fa-chevron-right"></i></a>{% endfor %}
+            </div>{% else %}<p class="kr-preview-empty">No related knowledge</p>{% endif %}
+        </section>
+        <section class="kr-preview-info-card">
+            <h2>Statistics</h2>
+            <div class="kr-preview-stat-row"><span>Views</span><strong>{{ analytics.views|default(0) }}</strong></div>
+            <div class="kr-preview-stat-row"><span>Downloads</span><strong>{{ analytics.downloads|default(0) }}</strong></div>
+            <div class="kr-preview-stat-row"><span>Last viewed</span><strong>{{ analytics.last_viewed ? analytics.last_viewed|date('M j, Y') : 'Never' }}</strong></div>
+        </section>
+    </aside>
 </div>
-</div>
-
 <script>
-var krConfig = {
-    ajaxUrl: '{{ ajaxUrl|raw }}',
-    authenticRequest: '{{ authenticRequest }}',
-    lang: {
-        confirmDeleteItem: '{{ 'Are you sure you want to delete this?' }}'
-    }
-};
+var krConfig = { ajaxUrl: '{{ ajaxUrl|raw }}', authenticRequest: '{{ authenticRequest }}', lang: { confirmDeleteItem: 'Are you sure you want to delete this?' } };
+document.addEventListener('click', function (event) {
+    var toggle = event.target.closest('.kr-preview-faq-toggle');
+    if (!toggle) { return; }
+    var item = toggle.closest('.kr-preview-faq-item');
+    var answer = item.querySelector('.kr-preview-faq-answer');
+    var open = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    answer.hidden = !open;
+    item.classList.toggle('is-open', open);
+    toggle.querySelector('i').className = 'fas ' + (open ? 'fa-chevron-up' : 'fa-chevron-down');
+});
 </script>
 <script src="{{ Get_relPath('base') }}/addons/knowledgerepo/knowledgerepo.admin.js"></script>

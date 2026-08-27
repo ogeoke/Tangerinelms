@@ -1,0 +1,90 @@
+{% set typeIcons = {'product': 'fa-cubes', 'policy': 'fa-file-alt', 'sop': 'fa-clipboard-list', 'faq': 'fa-question-circle', 'general': 'fa-file'} %}
+{% set typeLabels = {'product': 'Product', 'policy': 'Policy', 'sop': 'SOP', 'faq': 'FAQ', 'general': 'General'} %}
+<article class="kr-preview-article">
+    <header class="kr-preview-article-header">
+        <div class="kr-preview-title-row">
+            <span class="kr-preview-type-icon"><i class="fas {{ typeIcons[item.type]|default('fa-file') }}"></i></span>
+            <div class="kr-preview-title-copy">
+                <div class="kr-preview-title-line">
+                    <h1>{{ item.title }}</h1>
+                    <span class="kr-preview-type-badge">{{ typeLabels[item.type]|default(item.type)|upper }}</span>
+                </div>
+                <div class="kr-preview-meta">
+                    <span>Published on {{ item.published_at ? item.published_at|date('M j, Y') : '—' }}</span>
+                    <span aria-hidden="true">•</span>
+                    <span>Last updated on {{ item.updated_at ? item.updated_at|date('M j, Y') : item.created_at|date('M j, Y') }}</span>
+                </div>
+            </div>
+        </div>
+        {% if item.tags %}<div class="kr-preview-tags">{% for tag in item.tags %}<span class="kr-preview-tag">{{ tag.name }}</span>{% endfor %}</div>{% endif %}
+        {% if item.summary %}<p class="kr-preview-lead">{{ item.summary }}</p>{% endif %}
+    </header>
+
+    <div class="kr-preview-content">
+        {% for block in item.contents %}
+            <section class="kr-preview-section kr-preview-section--{{ block.content_type }}">
+                <h2><span>{{ loop.index }}.</span> {{ block.title ?: (block.content_type|capitalize) }}</h2>
+
+                {% if block.content_type == 'html' %}
+                    <div class="kr-html kr-preview-richtext">{{ block.content|raw }}</div>
+
+                {% elseif block.content_type == 'file' %}
+                    {% if block.description %}<p class="kr-preview-description">{{ block.description }}</p>{% elseif block.content %}<div class="kr-preview-description kr-html">{{ block.content|raw }}</div>{% endif %}
+                    {% for attachment in attachmentsByContent[block.id]|default([]) %}
+                        <div class="kr-preview-file">
+                            <span class="kr-preview-file-icon kr-preview-file-icon--{{ attachment.extension|lower }}"><i class="fas {{ attachment.icon }}"></i></span>
+                            <span class="kr-preview-file-copy"><strong>{{ attachment.original_filename }}</strong><small>{{ attachment.extension }} • {{ attachment.formatted_size }}</small></span>
+                            <a class="forma-button forma-button-v1" href="{{ downloadUrl }}{{ attachment.id }}"><i class="fas fa-download"></i> Download</a>
+                        </div>
+                    {% endfor %}
+
+                {% elseif block.content_type == 'faq' %}
+                    {% if block.description %}<p class="kr-preview-description">{{ block.description }}</p>{% elseif block.content %}<div class="kr-preview-description kr-html">{{ block.content|raw }}</div>{% endif %}
+                    <div class="kr-preview-faq">
+                        {% for faq in block.faq_items %}
+                            <div class="kr-preview-faq-item{{ loop.first ? ' is-open' : '' }}">
+                                <button type="button" class="kr-preview-faq-toggle" aria-expanded="{{ loop.first ? 'true' : 'false' }}">
+                                    <span>{{ faq.question }}</span><i class="fas {{ loop.first ? 'fa-chevron-up' : 'fa-chevron-down' }}"></i>
+                                </button>
+                                <div class="kr-preview-faq-answer kr-html"{{ loop.first ? '' : ' hidden' }}>{{ faq.answer|raw }}</div>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                {% elseif block.content_type == 'link' %}
+                    <div class="kr-preview-link">
+                        <span class="kr-preview-resource-icon"><i class="fas fa-link"></i></span>
+                        <span class="kr-preview-link-copy"><strong>{{ block.title }}</strong>{% if block.description %}<span>{{ block.description }}</span>{% endif %}<small>{{ block.content|replace({'https://': '', 'http://': ''})|split('/')|first }}</small></span>
+                        <a href="{{ block.content }}" target="_blank" rel="noopener noreferrer" class="forma-button forma-button-v1">Open Link <i class="fas fa-external-link-alt"></i></a>
+                    </div>
+
+                {% elseif block.content_type == 'video' %}
+                    {% if block.description %}<p class="kr-preview-description">{{ block.description }}</p>{% endif %}
+                    <div class="kr-preview-video">
+                        {% if block.source_type == 'upload' %}
+                            {% set videoFile = attachmentsByContent[block.id]|default([])|first %}
+                            {% if videoFile %}<video class="kr-video-player" controls preload="metadata"><source src="{{ downloadUrl }}{{ videoFile.id }}" type="{{ videoFile.mime_type }}" /></video>{% endif %}
+                        {% elseif embeds[block.id] is defined and embeds[block.id] %}
+                            <div class="kr-video-embed"><iframe src="{{ embeds[block.id] }}" allowfullscreen title="{{ block.title }}"></iframe></div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </section>
+        {% endfor %}
+
+        {% if itemAttachments %}
+            <section class="kr-preview-section">
+                <h2><i class="fas fa-paperclip"></i> Attachments</h2>
+                {% for attachment in itemAttachments %}
+                    <div class="kr-preview-file">
+                        <span class="kr-preview-file-icon kr-preview-file-icon--{{ attachment.extension|lower }}"><i class="fas {{ attachment.icon }}"></i></span>
+                        <span class="kr-preview-file-copy"><strong>{{ attachment.original_filename }}</strong><small>{{ attachment.extension }} • {{ attachment.formatted_size }}</small></span>
+                        <a class="forma-button forma-button-v1" href="{{ downloadUrl }}{{ attachment.id }}"><i class="fas fa-download"></i> Download</a>
+                    </div>
+                {% endfor %}
+            </section>
+        {% endif %}
+    </div>
+
+    <div class="kr-preview-notice"><i class="fas fa-info-circle"></i><span>This is a preview of the published version. Some content may be restricted based on user permissions.</span></div>
+</article>

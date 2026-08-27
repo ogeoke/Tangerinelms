@@ -31,6 +31,11 @@ class KnowledgerepoAdm
         return $this->service->getStats();
     }
 
+    public function getItemAnalytics($id)
+    {
+        return $this->service->getItemAnalytics((int)$id);
+    }
+
     public function listItems($filters = [], $start = 0, $limit = 20, $sort = 'updated_at', $dir = 'desc')
     {
         return $this->service->listItems($filters, $start, $limit, $sort, $dir);

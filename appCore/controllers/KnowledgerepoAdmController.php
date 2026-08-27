@@ -981,6 +981,11 @@ class KnowledgerepoAdmController extends AdmController
         }
 
         $attachmentsGrouped = $this->model->getAttachmentsGroupedByContent((int)$item['id']);
+        $attachmentsGrouped['item'] = array_map([$this, 'decorateAttachment'], $attachmentsGrouped['item']);
+        foreach ($attachmentsGrouped['content'] as &$contentAttachments) {
+            $contentAttachments = array_map([$this, 'decorateAttachment'], $contentAttachments);
+        }
+        unset($contentAttachments);
 
         Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/knowledgerepo/knowledgerepo.css');
 
@@ -1001,6 +1006,7 @@ class KnowledgerepoAdmController extends AdmController
             'ajaxUrl' => 'ajax.adm_server.php?r=adm/knowledgerepo',
             'authenticRequest' => Util::getSignature(),
             'permissions' => $this->permissions,
+            'analytics' => $this->model->getItemAnalytics((int)$item['id']),
         ]);
     }
 

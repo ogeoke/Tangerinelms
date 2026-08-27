@@ -1,22 +1,13 @@
 <?php
 
-/*
- * FORMA - The E-Learning Suite
- *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
- * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
- */
+/* FORMA - The E-Learning Suite */
 
-/**
- * Student-facing controller of the Knowledge Repository.
- *
- * Route: index.php?r=lms/knowledgerepo/<task>
- */
+defined('IN_FORMA') or exit('Direct access is forbidden.');
+
+/** Student-facing Knowledge Repository portal. */
 class KnowledgerepoLmsController extends LmsController
 {
     public $name = 'knowledgerepo';
-
     protected $_default_action = 'show';
 
     /** @var KnowledgerepoLms */
@@ -29,129 +20,140 @@ class KnowledgerepoLmsController extends LmsController
     {
         $this->model = new KnowledgerepoLms();
         $this->service = \FormaLms\lib\Knowledge\KnowledgeService::getInstance();
-
-        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/knowledgerepo/knowledgerepo.css');
+        $cssFile = _base_ . '/addons/knowledgerepo/knowledgerepo.css';
+        $cssVersion = is_file($cssFile) ? (int)filemtime($cssFile) : 1;
+        Util::get_css(
+            FormaLms\lib\Get::rel_path('base') . '/addons/knowledgerepo/knowledgerepo.css?v=' . $cssVersion,
+            true,
+            true
+        );
         Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/knowledgerepo/knowledgerepo.pagination.js', true, true);
     }
 
-    /**
-     * Home: search box, type/category filters, featured + recent lists.
-     */
+    /** Portal landing page. Legacy query-string searches remain supported. */
     public function show()
     {
-        $term = trim((string)\FormaLms\lib\Get::req('search', DOTY_STRING, ''));
-        $type = (string)\FormaLms\lib\Get::req('type', DOTY_ALPHANUM, '');
-        $categoryId = (int)\FormaLms\lib\Get::req('category', DOTY_INT, 0);
-        $tagSlug = trim((string)\FormaLms\lib\Get::req('tag', DOTY_ALPHANUM, ''));
-        $allowedPerPage = [10, 25, 50, 100];
-        $requestedPerPage = (int)\FormaLms\lib\Get::req('per_page', DOTY_INT, 25);
-        $perPage = in_array($requestedPerPage, $allowedPerPage, true) ? $requestedPerPage : 25;
-        $page = max(1, (int)\FormaLms\lib\Get::req('page', DOTY_INT, 1));
-
-        $tagId = 0;
-        $tagName = '';
-        if ($tagSlug !== '') {
-            $tag = $this->service->getTagBySlug($tagSlug);
-            if ($tag === null) {
-                $tagId = -1; // unknown slug -> empty result set
-            } else {
-                $tagId = (int)$tag['id'];
-                $tagName = $tag['name'];
-            }
+        if ($this->requestTerm() !== '' || (int)\FormaLms\lib\Get::req('category', DOTY_INT, 0) > 0
+            || trim((string)\FormaLms\lib\Get::req('tag', DOTY_MIXED, '')) !== ''
+            || trim((string)\FormaLms\lib\Get::req('type', DOTY_ALPHANUM, '')) !== '') {
+            return $this->search();
         }
 
-        $results = null;
-        if ($term !== '' || $tagId !== 0) {
-            $startIndex = ($page - 1) * $perPage;
-            $results = $this->model->search($term, [
-                'type' => $type,
-                'category_id' => $categoryId,
-                'tag_id' => $tagId,
-            ], $startIndex, $perPage);
-            if ($startIndex >= (int)$results['total'] && (int)$results['total'] > 0) {
-                $page = 1;
-                $startIndex = 0;
-                $results = $this->model->search($term, [
-                    'type' => $type,
-                    'category_id' => $categoryId,
-                    'tag_id' => $tagId,
-                ], 0, $perPage);
-            }
-        }
-
-        $queryBase = 'index.php?r=lms/knowledgerepo/show&search=' . urlencode($term)
-            . '&type=' . urlencode($type) . '&category=' . $categoryId
-            . '&tag=' . urlencode($tagSlug) . '&per_page=' . $perPage;
+        $categories = $this->model->getCategoriesWithCounts();
+        $topCategories = array_values(array_filter($categories, static function (array $category): bool {
+            return empty($category['parent_id']);
+        }));
 
         $this->render('show', [
-            'term' => $term,
-            'type' => $type,
-            'categoryId' => $categoryId,
-            'tagSlug' => $tagSlug,
-            'tagName' => $tagName,
-            'results' => $results,
-            'startIndex' => $startIndex ?? 0,
-            'perPage' => $perPage,
-            'perPageOptions' => $allowedPerPage,
-            'pagination' => $this->buildPagination($page, $perPage, (int)($results['total'] ?? 0), $queryBase),
+            'categories' => $categories,
+            'topCategories' => $topCategories,
             'featured' => $this->model->getFeatured(6),
-            'recent' => $this->model->getRecent(8),
-            'popular' => $this->model->getPopular(6),
-            'categories' => $this->model->getCategoriesWithCounts(),
+            'recent' => $this->model->getRecent(6),
+            'explore' => $this->model->search('', ['browse_all' => true, 'sort' => 'updated'], 0, 6)['rows'],
+            'popularTags' => $this->service->getPopularTags(16),
             'types' => $this->typeLabels(),
-            'typeCounts' => $this->model->getTypeCounts(),
-            'popularTags' => $this->service->getPopularTags(20),
-            'itemUrl' => 'index.php?r=lms/knowledgerepo/item&id=',
+            'itemUrl' => 'index.php?r=lms/knowledgerepo/view&id=',
         ]);
     }
 
-    /**
-     * Item detail page; accepts id or slug. Records the view.
-     */
-    public function item()
+    public function search()
     {
-        $idOrSlug = \FormaLms\lib\Get::req('id', DOTY_MIXED, 0);
-        $item = $this->model->getVisibleItem($idOrSlug);
+        $term = $this->requestTerm();
+        $type = trim((string)\FormaLms\lib\Get::req('type', DOTY_ALPHANUM, ''));
+        if (!isset($this->typeLabels()[$type])) {
+            $type = '';
+        }
+        $categoryId = max(0, (int)\FormaLms\lib\Get::req('category', DOTY_INT, 0));
+        $tagValue = trim((string)\FormaLms\lib\Get::req('tag', DOTY_MIXED, ''));
+        $tagId = ctype_digit($tagValue) ? (int)$tagValue : 0;
+        if ($tagId === 0 && $tagValue !== '') {
+            $tag = $this->model->getTagBySlug($tagValue);
+            $tagId = $tag ? (int)$tag['id'] : -1;
+        }
 
-        if ($item === null) {
+        $filters = ['type' => $type, 'tag_id' => $tagId, 'browse_all' => true];
+        if ($categoryId > 0) {
+            $categoryIds = $this->model->getCategoryDescendantIds($categoryId);
+            $filters['category_ids'] = $categoryIds ?: [-1];
+        }
+
+        $this->renderBrowse('Search Knowledge', 'Search', $term, $filters, [
+            'categoryId' => $categoryId,
+            'tagId' => $tagId,
+        ]);
+    }
+
+    public function category()
+    {
+        $categoryId = max(0, (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0));
+        $category = $this->model->getCategory($categoryId);
+        if ($category === null || $category['status'] !== 'active') {
             return $this->render('notfound');
         }
 
-        $attachmentsGrouped = $this->service->getAttachmentsGroupedByContent((int)$item['id']);
-
-        $embeds = [];
-        foreach ($item['contents'] as $block) {
-            if ($block['content_type'] === 'video') {
-                $embeds[$block['id']] = $this->service->videoEmbedUrl((string)$block['content']);
-            }
-        }
-
-        $this->model->recordView((int)$item['id'], 'web');
-
-        $this->render('item', [
-            'item' => $item,
-            'attachmentsByContent' => $attachmentsGrouped['content'],
-            'itemAttachments' => $attachmentsGrouped['item'],
-            'embeds' => array_filter($embeds),
-            'downloadUrl' => 'index.php?r=lms/knowledgerepo/download&id=',
-            'homeUrl' => 'index.php?r=lms/knowledgerepo/show',
+        $this->renderBrowse($category['name'], 'Category', $this->requestTerm(), [
+            'category_ids' => $this->model->getCategoryDescendantIds($categoryId),
+        ], [
+            'category' => $category,
+            'categoryId' => $categoryId,
+            'subcategories' => $this->model->getCategoryChildren($categoryId),
+            'categoryTrail' => $this->model->getCategoryBreadcrumbs($categoryId),
         ]);
     }
 
-    /**
-     * Streams an attachment of a visible item.
-     */
+    /** Hierarchical, non-administrative category index. */
+    public function categories()
+    {
+        $this->render('categories', [
+            'categoriesTree' => $this->model->getCategoryHierarchyWithCounts(),
+        ]);
+    }
+
+    public function tag()
+    {
+        $tagId = max(0, (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0));
+        $tag = $tagId > 0 ? $this->model->getTag($tagId) : null;
+        if ($tag === null) {
+            return $this->render('notfound');
+        }
+
+        $type = trim((string)\FormaLms\lib\Get::req('type', DOTY_ALPHANUM, ''));
+        if (!isset($this->typeLabels()[$type])) {
+            $type = '';
+        }
+        $categoryId = max(0, (int)\FormaLms\lib\Get::req('category', DOTY_INT, 0));
+        $filters = ['tag_id' => $tagId, 'type' => $type];
+        if ($categoryId > 0) {
+            $categoryIds = $this->model->getCategoryDescendantIds($categoryId);
+            $filters['category_ids'] = $categoryIds ?: [-1];
+        }
+        $this->renderBrowse('Knowledge tagged “' . $tag['name'] . '”', 'Tag: ' . $tag['name'], $this->requestTerm(), $filters, [
+            'tag' => $tag,
+            'tagId' => $tagId,
+            'categoryId' => $categoryId,
+        ]);
+    }
+
+    public function view()
+    {
+        return $this->renderItem();
+    }
+
+    /** Compatibility alias for existing LMS links. */
+    public function item()
+    {
+        return $this->renderItem();
+    }
+
     public function download()
     {
         $attachment = $this->model->getAttachment((int)\FormaLms\lib\Get::gReq('id', DOTY_INT, 0));
-
         if ($attachment === null || $this->model->getVisibleItem((int)$attachment['knowledge_item_id']) === null) {
             Util::jump_to('index.php?r=lms/knowledgerepo/show');
         }
 
         $this->model->incrementDownloadCount((int)$attachment['id']);
         $this->model->recordDownload((int)$attachment['knowledge_item_id']);
-
         require_once _base_ . '/lib/lib.download.php';
         $manager = new \FormaLms\lib\Knowledge\KnowledgeAttachmentManager();
         if (strpos((string)$attachment['mime_type'], 'video/') === 0) {
@@ -160,15 +162,115 @@ class KnowledgerepoLmsController extends LmsController
         $manager->streamDownload($attachment);
     }
 
-    private function typeLabels(): array
+    private function renderItem()
     {
-        return [
-            'product' => 'Products',
-            'policy' => 'Policies',
-            'sop' => 'SOPs',
-            'faq' => 'FAQs',
-            'general' => 'General',
-        ];
+        $item = $this->model->getVisibleItem(\FormaLms\lib\Get::req('id', DOTY_MIXED, 0));
+        if ($item === null) {
+            return $this->render('notfound');
+        }
+
+        $attachmentsGrouped = $this->service->getAttachmentsGroupedByContent((int)$item['id']);
+        $embeds = [];
+        foreach ($item['contents'] as $block) {
+            if ($block['content_type'] === 'video' && $block['source_type'] === 'external') {
+                $embeds[$block['id']] = $this->service->videoEmbedUrl((string)$block['content']);
+            }
+        }
+
+        if (empty($_SESSION['kr_viewed_items'][(int)$item['id']])) {
+            $this->model->recordView((int)$item['id'], 'web');
+            $_SESSION['kr_viewed_items'][(int)$item['id']] = true;
+        }
+
+        $this->render('item', [
+            'item' => $item,
+            'attachmentsByContent' => $attachmentsGrouped['content'],
+            'itemAttachments' => $attachmentsGrouped['item'],
+            'embeds' => array_filter($embeds),
+            'downloadUrl' => 'index.php?r=lms/knowledgerepo/download&id=',
+            'homeUrl' => 'index.php?r=lms/knowledgerepo/show',
+            'categoryTrail' => $item['category_id'] ? $this->model->getCategoryBreadcrumbs((int)$item['category_id']) : [],
+            'tagUrl' => 'index.php?r=lms/knowledgerepo/tag&id=',
+            'isAdminPreview' => false,
+            'typeLabels' => $this->typeLabels(false),
+            'typeIcons' => $this->typeIcons(),
+        ]);
+    }
+
+    private function renderBrowse(string $title, string $breadcrumbLabel, string $term, array $filters, array $extra = [])
+    {
+        $allowedPerPage = [10, 25, 50];
+        $requestedPerPage = (int)\FormaLms\lib\Get::req('per_page', DOTY_INT, 10);
+        $perPage = in_array($requestedPerPage, $allowedPerPage, true) ? $requestedPerPage : 10;
+        $page = max(1, (int)\FormaLms\lib\Get::req('page', DOTY_INT, 1));
+        $sort = trim((string)\FormaLms\lib\Get::req('sort', DOTY_ALPHANUM, 'relevance'));
+        if (!in_array($sort, ['relevance', 'updated', 'newest', 'title', 'popular'], true)) {
+            $sort = 'relevance';
+        }
+        $filters['sort'] = $sort;
+        $startIndex = ($page - 1) * $perPage;
+        $results = $this->model->search($term, $filters, $startIndex, $perPage);
+        if ($startIndex >= (int)$results['total'] && (int)$results['total'] > 0) {
+            $page = 1;
+            $startIndex = 0;
+            $results = $this->model->search($term, $filters, 0, $perPage);
+        }
+
+        $route = 'lms/knowledgerepo/search';
+        $query = ['q' => $term, 'sort' => $sort, 'per_page' => $perPage];
+        if (!empty($extra['category'])) {
+            $route = 'lms/knowledgerepo/category';
+            $query['id'] = (int)$extra['category']['id'];
+        } elseif (!empty($extra['tag'])) {
+            $route = 'lms/knowledgerepo/tag';
+            $query['id'] = (int)$extra['tag']['id'];
+            $query['type'] = (string)($filters['type'] ?? '');
+            $query['category'] = (int)($extra['categoryId'] ?? 0);
+        } else {
+            $query['type'] = (string)($filters['type'] ?? '');
+            $query['category'] = (int)($extra['categoryId'] ?? 0);
+            $query['tag'] = (int)($extra['tagId'] ?? 0);
+        }
+        $queryBase = 'index.php?r=' . $route . '&' . http_build_query($query);
+
+        $this->render('browse', array_merge([
+            'title' => $title,
+            'breadcrumbLabel' => $breadcrumbLabel,
+            'term' => $term,
+            'results' => $results,
+            'startIndex' => $startIndex,
+            'perPage' => $perPage,
+            'perPageOptions' => $allowedPerPage,
+            'pagination' => $this->buildPagination($page, $perPage, (int)$results['total'], $queryBase),
+            'categories' => $this->model->getCategoriesWithCounts(),
+            'types' => $this->typeLabels(),
+            'tags' => $this->service->getPopularTags(100),
+            'selectedType' => (string)($filters['type'] ?? ''),
+            'selectedSort' => $sort,
+            'categoryId' => (int)($extra['categoryId'] ?? 0),
+            'tagId' => (int)($extra['tagId'] ?? 0),
+            'itemUrl' => 'index.php?r=lms/knowledgerepo/view&id=',
+            'popularTags' => $this->service->getPopularTags(16),
+        ], $extra));
+    }
+
+    private function requestTerm(): string
+    {
+        $term = trim((string)\FormaLms\lib\Get::req('q', DOTY_STRING, ''));
+
+        return $term !== '' ? $term : trim((string)\FormaLms\lib\Get::req('search', DOTY_STRING, ''));
+    }
+
+    private function typeLabels(bool $plural = true): array
+    {
+        return $plural
+            ? ['product' => 'Products', 'policy' => 'Policies', 'sop' => 'SOPs', 'faq' => 'FAQs', 'general' => 'General']
+            : ['product' => 'Product', 'policy' => 'Policy', 'sop' => 'SOP', 'faq' => 'FAQ', 'general' => 'General'];
+    }
+
+    private function typeIcons(): array
+    {
+        return ['product' => 'fa-cubes', 'policy' => 'fa-file-alt', 'sop' => 'fa-clipboard-list', 'faq' => 'fa-question-circle', 'general' => 'fa-file'];
     }
 
     private function buildPagination(int $page, int $perPage, int $total, string $queryBase): array

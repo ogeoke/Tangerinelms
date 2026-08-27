@@ -1,0 +1,66 @@
+{{ Template_getContentHeader('All Categories', [
+    {'label': 'Knowledge Repository', 'url': 'index.php?r=lms/knowledgerepo/show'},
+    {'label': 'All Categories', 'url': 'index.php?r=lms/knowledgerepo/categories'}
+], 'Browse all knowledge categories.', []) }}
+
+{% macro categoryBranch(categories, depth) %}
+    {% import _self as treeMacro %}
+    {% for category in categories %}
+        <div class="kr-user-category-node" data-category-name="{{ category.name|lower|e('html_attr') }}">
+            {% if category.children %}
+                <details class="kr-user-category-branch" {{ depth == 0 ? 'open' }}>
+                    <summary>
+                        <span class="kr-user-category-toggle"><i class="fas fa-chevron-right"></i></span>
+                        <a href="index.php?r=lms/knowledgerepo/category&amp;id={{ category.id }}"><i class="fas fa-folder-open"></i> {{ category.name }}</a>
+                        <strong>{{ category.count }}</strong>
+                    </summary>
+                    <div class="kr-user-category-children">{{ treeMacro.categoryBranch(category.children, depth + 1) }}</div>
+                </details>
+            {% else %}
+                <div class="kr-user-category-leaf">
+                    <span class="kr-user-category-toggle"></span>
+                    <a href="index.php?r=lms/knowledgerepo/category&amp;id={{ category.id }}"><i class="fas fa-folder"></i> {{ category.name }}</a>
+                    <strong>{{ category.count }}</strong>
+                </div>
+            {% endif %}
+        </div>
+    {% endfor %}
+{% endmacro %}
+
+{% import _self as treeMacro %}
+<div class="kr-user-page kr-user-categories">
+    <div class="kr-user-category-search">
+        <i class="fas fa-search" aria-hidden="true"></i>
+        <label class="visually-hidden" for="kr_category_search">Search categories</label>
+        <input id="kr_category_search" type="search" class="form-control" placeholder="Search categories..." autocomplete="off" />
+    </div>
+    {% if categoriesTree %}
+        <div class="kr-user-category-index">{{ treeMacro.categoryBranch(categoriesTree, 0) }}</div>
+        <p class="kr-user-category-no-results" hidden>No categories match your search.</p>
+    {% else %}
+        <div class="kr-user-empty"><i class="fas fa-folder-open"></i><h3>No categories available</h3><p>Knowledge categories will appear here when published content is available.</p></div>
+    {% endif %}
+</div>
+<script>
+(function () {
+    var input = document.getElementById('kr_category_search');
+    if (!input) { return; }
+    input.addEventListener('input', function () {
+        var query = input.value.trim().toLowerCase();
+        var visible = 0;
+        document.querySelectorAll('.kr-user-category-node').forEach(function (node) {
+            var match = !query || (node.getAttribute('data-category-name') || '').indexOf(query) !== -1;
+            var childMatch = false;
+            node.querySelectorAll(':scope > .kr-user-category-branch > .kr-user-category-children .kr-user-category-node').forEach(function (child) {
+                if ((child.getAttribute('data-category-name') || '').indexOf(query) !== -1) { childMatch = true; }
+            });
+            node.hidden = !(match || childMatch);
+            if (!node.hidden) {
+                visible += 1;
+                if (query && childMatch) { var details = node.querySelector(':scope > details'); if (details) { details.open = true; } }
+            }
+        });
+        document.querySelector('.kr-user-category-no-results').hidden = visible > 0;
+    });
+}());
+</script>

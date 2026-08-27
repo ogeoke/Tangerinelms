@@ -1,80 +1,63 @@
-{{ Template_getTitleArea(Lang_translate('_KNOWLEDGE_REPO', 'menu_over')) }}
+{{ Template_getContentHeader(
+    'Knowledge Repository',
+    [{'label': 'Knowledge Repository', 'url': 'index.php?r=lms/knowledgerepo/show'}],
+    'Find answers, guides, policies, SOPs and product information.',
+    []
+) }}
 
-<div class="kr-lms">
-    <div class="kr-lms-hero">
-        <form method="get" action="index.php" class="kr-search-form">
-            <input type="hidden" name="r" value="lms/knowledgerepo/show" />
-            <input type="hidden" name="per_page" value="{{ perPage }}" />
-            <input type="hidden" name="page" value="1" />
-            <input type="text" name="search" value="{{ term }}" placeholder="{{ 'Search products, policies, SOPs and FAQs...' }}" />
-            <select name="type">
-                <option value="">All types</option>
-                {% for key, label in types %}
-                    <option value="{{ key }}" {% if key == type %}selected{% endif %}>{{ label }}</option>
-                {% endfor %}
-            </select>
-            <select name="category">
-                <option value="0">{{ 'All Categories' }}</option>
-                {% for category in categories %}
-                    <option value="{{ category.id }}" {% if category.id == categoryId %}selected{% endif %}>{% if category.depth > 0 %}{% for i in 1..category.depth %}&#160;&#160;{% endfor %}{% endif %}{{ category.name }}</option>
-                {% endfor %}
-            </select>
-            <button type="submit" class="btn btn-primary">{{ Lang_translate('_SEARCH', 'standard') }}</button>
-        </form>
-
-        {% if popularTags %}
-        <div class="kr-lms-tags">
-            {% for tag in popularTags %}
-                <a class="kr-tag-chip" href="index.php?r=lms/knowledgerepo/show&tag={{ tag.slug }}">{{ tag.name }}</a>
-            {% endfor %}
+<div class="kr-user-page kr-user-home">
+    <section class="kr-user-hero">
+        <div class="kr-user-hero__copy">
+            <span class="kr-user-eyebrow">Organizational knowledge</span>
+            <h1>How can we help?</h1>
+            <p>Search products, policies, procedures, frequently asked questions and practical guides.</p>
         </div>
+        <form method="get" action="index.php" class="kr-user-search" role="search">
+            <input type="hidden" name="r" value="lms/knowledgerepo/search" />
+            <i class="fas fa-search" aria-hidden="true"></i>
+            <label class="visually-hidden" for="kr_user_search">Search the knowledge repository</label>
+            <input id="kr_user_search" type="search" name="q" placeholder="Search products, policies, SOPs, FAQs and guides..." />
+            <button type="submit" class="forma-button">Search</button>
+        </form>
+        {% if popularTags %}<div class="kr-user-popular-tags"><span>Popular:</span>{% for tag in popularTags|slice(0, 8) %}<a href="index.php?r=lms/knowledgerepo/tag&amp;id={{ tag.id }}">{{ tag.name }}</a>{% endfor %}</div>{% endif %}
+    </section>
+
+    {% if topCategories %}
+    <section class="kr-user-section">
+        <div class="kr-user-section-heading"><div><span>Browse</span><h2>Browse by Category</h2></div><a class="kr-user-section-link" href="index.php?r=lms/knowledgerepo/categories">View all categories <i class="fas fa-arrow-right"></i></a></div>
+        <div class="kr-user-category-grid">
+            {% for category in topCategories|slice(0, 6) %}{% include 'category-card.html.twig' with {category: category, showDescription: false} %}{% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <div class="kr-user-home-columns kr-user-featured-recent">
+        {% if featured %}
+        <section class="kr-user-section">
+            <div class="kr-user-section-heading"><div><span>Recommended</span><h2>Featured Knowledge</h2></div></div>
+            <div class="kr-user-card-grid">{% include 'item-cards.html.twig' with {items: featured|slice(0, 3), itemUrl: itemUrl} %}</div>
+        </section>
+        {% endif %}
+        {% if recent %}
+        <section class="kr-user-section kr-user-compact-section">
+            <div class="kr-user-section-heading"><div><span>Latest</span><h2>Recently Updated</h2></div></div>
+            <div class="kr-user-compact-list">
+                {% for item in recent %}<a href="{{ itemUrl }}{{ item.id }}"><span class="kr-user-list-icon"><i class="fas fa-file-alt"></i></span><span><strong>{{ item.title }}</strong><small>{{ types[item.type]|default(item.type) }}{% if item.category_name %} • {{ item.category_name }}{% endif %}{% if item.updated_at %} • {{ item.updated_at|date('M j, Y') }}{% endif %}</small></span><i class="fas fa-chevron-right"></i></a>{% endfor %}
+            </div>
+        </section>
         {% endif %}
     </div>
 
-    {% if results is not null %}
-        <div class="knr-results-header"><h4>
-            {% if term %}
-                {{ 'Search Results' }} "{{ term }}" ({{ results.total }})
-            {% elseif tagName %}
-                {{ 'Tag' }}: {{ tagName }} ({{ results.total }})
-            {% else %}
-                {{ 'Search Results' }} ({{ results.total }})
-            {% endif %}
-        </h4><form method="get" action="index.php" class="knr-per-page"><input type="hidden" name="r" value="lms/knowledgerepo/show" /><input type="hidden" name="search" value="{{ term|e('html_attr') }}" /><input type="hidden" name="type" value="{{ type|e('html_attr') }}" /><input type="hidden" name="category" value="{{ categoryId }}" /><input type="hidden" name="tag" value="{{ tagSlug|e('html_attr') }}" /><input type="hidden" name="page" value="1" /><label for="kr_lms_per_page">Items per page</label><select id="kr_lms_per_page" name="per_page" class="form-select js-knr-per-page">{% for option in perPageOptions %}<option value="{{ option }}" {{ perPage == option ? 'selected' }}>{{ option }}</option>{% endfor %}</select></form></div>
-
-        {% if results.rows %}
-            <div class="kr-cards-grid">
-                {% include 'item-cards.html.twig' with {items: results.rows, itemUrl: itemUrl, term: term} %}
-            </div>
-            {% include 'partials/_pagination.html.twig' with {from: startIndex + 1, to: min(startIndex + results.rows|length, results.total), total: results.total, itemLabel: 'results'} %}
-        {% else %}
-            <p class="kr-empty">{{ 'No results found.' }}</p>
-        {% endif %}
-
-    {% else %}
-        {% if featured %}
-            <h4>{{ 'Featured Items' }}</h4>
-            <div class="kr-cards-grid">
-                {% include 'item-cards.html.twig' with {items: featured, itemUrl: itemUrl} %}
-            </div>
-        {% endif %}
-
-        {% if recent %}
-            <h4>{{ 'Recent Items' }}</h4>
-            <div class="kr-cards-grid">
-                {% include 'item-cards.html.twig' with {items: recent, itemUrl: itemUrl} %}
-            </div>
-        {% endif %}
-
-        {% if popular %}
-            <h4>{{ 'Most Popular' }}</h4>
-            <div class="kr-cards-grid">
-                {% include 'item-cards.html.twig' with {items: popular, itemUrl: itemUrl} %}
-            </div>
-        {% endif %}
-
-        {% if not featured and not recent and not popular %}
-            <p class="kr-empty">{{ 'No items available.' }}</p>
-        {% endif %}
-    {% endif %}
+    <section class="kr-user-section kr-user-explore">
+        <div class="kr-user-section-heading"><div><span>Discover</span><h2>Explore Knowledge</h2><p>Filter the repository or search across article content, FAQs, tags and resources.</p></div></div>
+        <form method="get" action="index.php" class="kr-user-filter-form">
+            <input type="hidden" name="r" value="lms/knowledgerepo/search" />
+            <div class="kr-user-filter-search"><label for="kr_explore_q">Search</label><input id="kr_explore_q" class="form-control" type="search" name="q" placeholder="Enter a keyword..." /></div>
+            <div><label for="kr_explore_type">Type</label><select id="kr_explore_type" class="form-select" name="type"><option value="">All types</option>{% for key, label in types %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select></div>
+            <div><label for="kr_explore_category">Category</label><select id="kr_explore_category" class="form-select" name="category"><option value="0">All categories</option>{% for category in categories %}<option value="{{ category.id }}">{% if category.depth %}{% for i in 1..category.depth %}— {% endfor %}{% endif %}{{ category.name }}</option>{% endfor %}</select></div>
+            <div><label for="kr_explore_tag">Tag</label><select id="kr_explore_tag" class="form-select" name="tag"><option value="0">All tags</option>{% for tag in popularTags %}<option value="{{ tag.id }}">{{ tag.name }}</option>{% endfor %}</select></div>
+            <div class="kr-action-group kr-user-filter-actions"><button type="submit" class="forma-button"><i class="fas fa-search"></i> Search</button><a href="index.php?r=lms/knowledgerepo/show" class="forma-button forma-button-v1">Reset</a></div>
+        </form>
+        {% if explore %}<div class="kr-user-card-grid kr-user-explore-results">{% include 'item-cards.html.twig' with {items: explore, itemUrl: itemUrl} %}</div>{% endif %}
+    </section>
 </div>

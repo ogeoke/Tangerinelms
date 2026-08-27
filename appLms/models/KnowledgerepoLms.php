@@ -53,6 +53,41 @@ class KnowledgerepoLms
         return $this->service->getCategoriesWithCounts(true);
     }
 
+    public function getCategory($id)
+    {
+        return $this->service->getCategory((int)$id);
+    }
+
+    public function getCategoryChildren($id)
+    {
+        return $this->service->getCategoryChildren((int)$id);
+    }
+
+    public function getCategoryDescendantIds($id)
+    {
+        return $this->service->getCategoryDescendantIds((int)$id, true);
+    }
+
+    public function getCategoryBreadcrumbs($id)
+    {
+        return $this->service->getCategoryBreadcrumbs((int)$id);
+    }
+
+    public function getCategoryHierarchyWithCounts()
+    {
+        return $this->service->getCategoryHierarchyWithCounts();
+    }
+
+    public function getTag($id)
+    {
+        return $this->service->getTag((int)$id);
+    }
+
+    public function getTagBySlug($slug)
+    {
+        return $this->service->getTagBySlug((string)$slug);
+    }
+
     public function getTypeCounts()
     {
         $stats = $this->service->getStats();

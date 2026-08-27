@@ -1,96 +1,40 @@
-{{ Template_getTitleArea(item.title) }}
+{% set breadcrumbs = [{'label': 'Knowledge Repository', 'url': homeUrl}] %}
+{% for category in categoryTrail %}{% set breadcrumbs = breadcrumbs|merge([{'label': category.name, 'url': 'index.php?r=lms/knowledgerepo/category&id=' ~ category.id}]) %}{% endfor %}
+{% set breadcrumbs = breadcrumbs|merge([{'label': item.title, 'url': 'index.php?r=lms/knowledgerepo/view&id=' ~ item.id}]) %}
+{{ Template_getContentHeader(item.title, breadcrumbs, 'Knowledge article', []) }}
 
-<div class="kr-lms kr-view">
-    <div class="kr-view__meta">
-        <span class="kr-card__type">
-            {{- attribute({
-                'product': 'Products',
-                'policy': 'Policies',
-                'sop': 'SOPs',
-                'faq': 'FAQs',
-                'general': 'General'
-            }, item.type) -}}
-        </span>
-        {% if item.category_name %}<span class="kr-category">{{ item.category_name }}</span>{% endif %}
-        {% if item.is_featured %}<i class="kr-star">&#9733;</i>{% endif %}
-    </div>
-
-    {% if item.tags %}
-        <div class="kr-view__tags">
-            {% for t in item.tags %}
-                <a class="kr-tag-chip" href="index.php?r=lms/knowledgerepo/show&tag={{ t.slug }}">{{ t.name }}</a>
-            {% endfor %}
-        </div>
-    {% endif %}
-
-    {% if item.summary %}
-        <p class="kr-view__summary">{{ item.summary }}</p>
-    {% endif %}
-
-    <hr />
-
-    {% for block in item.contents %}
-        <section class="kr-content-block" id="block_{{ block.id }}">
-            {% if block.title %}
-                <h4>{{ block.title }}</h4>
-            {% endif %}
-            {% if block.content_type == 'html' %}
-                <div class="kr-html">{{ block.content|raw }}</div>
-
-            {% elseif block.content_type == 'file' %}
-                <ul class="kr-file-list">
-                    {% for attachment in attachmentsByContent[block.id] is defined ? attachmentsByContent[block.id] : [] %}
-                        <li><a href="{{ downloadUrl }}{{ attachment.id }}">{{ attachment.original_filename }}</a></li>
-                    {% endfor %}
-                </ul>
-
-            {% elseif block.content_type == 'faq' %}
-                {% if block.content %}<div class="kr-faq-description">{{ block.content|raw }}</div>{% endif %}
-                <div class="kr-faq-accordion">
-                    {% for faq in block.faq_items %}
-                        <details class="kr-faq-entry">
-                            <summary>{{ faq.question }}</summary>
-                            <div class="kr-faq-entry__answer kr-html">{{ faq.answer|raw }}</div>
-                        </details>
-                    {% endfor %}
+<div class="kr-user-page kr-user-detail">
+    <div class="kr-user-detail-layout">
+        <main class="kr-preview-main">{% include 'knowledgerepo/partials/_knowledge_article.html.twig' with {isAdminPreview: false} %}</main>
+        <aside class="kr-user-sidebar">
+            {% if item.related %}
+            <section class="kr-user-sidebar-card">
+                <h2>Related Knowledge</h2>
+                <div class="kr-preview-related-list">
+                    {% for related in item.related|slice(0, 6) %}<a class="kr-preview-related-item" href="index.php?r=lms/knowledgerepo/view&amp;id={{ related.id }}"><span class="kr-preview-related-icon"><i class="fas {{ typeIcons[related.type]|default('fa-file') }}"></i></span><span><strong>{{ related.title }}</strong><small>{{ typeLabels[related.type]|default(related.type) }}</small></span><i class="fas fa-chevron-right"></i></a>{% endfor %}
                 </div>
-
-            {% elseif block.content_type == 'link' %}
-                {% if block.description %}<p class="kr-link-description">{{ block.description }}</p>{% endif %}
-                <p><a href="{{ block.content }}" target="_blank" rel="noopener noreferrer" class="forma-button forma-button-v1"><i class="fas fa-globe"></i> Open Link <i class="fas fa-external-link-alt"></i></a></p>
-
-            {% elseif block.content_type == 'video' %}
-                {% if block.description %}<p class="kr-video-description">{{ block.description }}</p>{% endif %}
-                {% if block.source_type == 'upload' %}
-                    {% set videoFile = attachmentsByContent[block.id] is defined ? attachmentsByContent[block.id]|first : null %}
-                    {% if videoFile %}<video class="kr-video-player" controls preload="metadata"><source src="{{ downloadUrl }}{{ videoFile.id }}" type="{{ videoFile.mime_type }}" /></video>{% endif %}
-                {% elseif embeds[block.id] is defined and embeds[block.id] %}
-                    <div class="kr-video-embed"><iframe src="{{ embeds[block.id] }}" allowfullscreen title="{{ block.title }}"></iframe></div>
-                {% endif %}
+            </section>
             {% endif %}
-        </section>
-    {% endfor %}
 
-    {% if itemAttachments %}
-        <hr />
-        <h4>{{ 'Attachments' }}</h4>
-        <ul class="kr-file-list">
-            {% for attachment in itemAttachments %}
-                <li><a href="{{ downloadUrl }}{{ attachment.id }}">{{ attachment.original_filename }}</a></li>
-            {% endfor %}
-        </ul>
-    {% endif %}
+            {% if categoryTrail %}
+            <section class="kr-user-sidebar-card">
+                <h2>Category</h2>
+                <nav class="kr-user-category-trail" aria-label="Knowledge category">
+                    {% for category in categoryTrail %}<a href="index.php?r=lms/knowledgerepo/category&amp;id={{ category.id }}">{{ category.name }}</a>{% if not loop.last %}<i class="fas fa-chevron-right" aria-hidden="true"></i>{% endif %}{% endfor %}
+                </nav>
+            </section>
+            {% endif %}
 
-    {% if item.related %}
-        <hr />
-        <h4>Related Knowledge</h4>
-        <ul class="kr-related-list">
-            {% for related in item.related %}
-                <li><a href="{{ homeUrl }}&search={{ related.title }}">{{ related.title }}</a> &middot;
-                    <a href="index.php?r=lms/knowledgerepo/item&id={{ related.id }}">{{ 'View' }}</a></li>
-            {% endfor %}
-        </ul>
-    {% endif %}
+            {% if item.tags %}
+            <section class="kr-user-sidebar-card">
+                <h2>Tags</h2>
+                <div class="kr-preview-sidebar-tags">{% for tag in item.tags %}<a class="kr-preview-tag" href="{{ tagUrl }}{{ tag.id }}">{{ tag.name }}</a>{% endfor %}</div>
+            </section>
+            {% endif %}
 
-    {{ Template_getBackUi(homeUrl, Lang_translate('_BACK', 'standard')) }}
+            <a class="kr-user-back-link" href="{{ homeUrl }}"><i class="fas fa-arrow-left"></i> Back to Knowledge Repository</a>
+        </aside>
+    </div>
 </div>
+
+{% include 'knowledgerepo/partials/_article_interactions.html.twig' %}

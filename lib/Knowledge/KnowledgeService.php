@@ -249,11 +249,13 @@ class KnowledgeService
      * Public-visibility conditions WITHOUT a leading AND:
      * only published items that have not expired.
      */
-    public function publicCondition(): string
+    public function publicCondition(string $alias = 'ki'): string
     {
-        $sql = "ki.status = '" . self::STATUS_PUBLISHED . "'";
+        $sql = $alias . ".status = '" . self::STATUS_PUBLISHED . "'"
+            . ' AND (' . $alias . '.category_id IS NULL OR EXISTS ('
+            . 'SELECT 1 FROM knowledge_categories kvc WHERE kvc.id = ' . $alias . ".category_id AND kvc.status = 'active'))";
         if (\FormaLms\lib\Get::sett('knrepo_enforce_expiry', 'on') !== 'off') {
-            $sql .= ' AND (ki.expiry_date IS NULL OR ki.expiry_date >= ' . $this->todaySql() . ')';
+            $sql .= ' AND (' . $alias . '.expiry_date IS NULL OR ' . $alias . '.expiry_date >= ' . $this->todaySql() . ')';
         }
 
         return $sql;
@@ -263,13 +265,13 @@ class KnowledgeService
      * SQL fragment enforcing student visibility when $public is true:
      * only published items that have not expired.
      */
-    public function visibilitySql(bool $public): string
+    public function visibilitySql(bool $public, string $alias = 'ki'): string
     {
         if (!$public) {
             return '';
         }
 
-        return ' AND ' . $this->publicCondition();
+        return ' AND ' . $this->publicCondition($alias);
     }
 
     /**
@@ -977,17 +979,27 @@ class KnowledgeService
     public function search(string $term, array $filters = [], int $start = 0, int $limit = 20, bool $publicOnly = true): array
     {
         $term = trim($term);
-        if ($term === '' && empty($filters['tag_id']) && empty($filters['type']) && empty($filters['category_id'])) {
+        if ($term === '' && empty($filters['browse_all']) && empty($filters['tag_id']) && empty($filters['type']) && empty($filters['category_id']) && empty($filters['category_ids'])) {
             return ['rows' => [], 'total' => 0];
         }
 
-        $where = [$this->publicCondition()];
-        $order = 'ki.published_at DESC, ki.id DESC';
+        $where = [$publicOnly ? $this->publicCondition() : '1=1'];
+        $requestedSort = (string)($filters['sort'] ?? 'relevance');
+        $orderMap = [
+            'updated' => 'ki.updated_at DESC, ki.id DESC',
+            'newest' => 'ki.published_at DESC, ki.id DESC',
+            'title' => 'ki.title ASC, ki.id ASC',
+            'popular' => '(SELECT COUNT(*) FROM knowledge_views kvs WHERE kvs.knowledge_item_id = ki.id AND kvs.action = ' . $this->q('view') . ') DESC, ki.updated_at DESC, ki.id DESC',
+        ];
+        $order = $orderMap[$requestedSort] ?? 'ki.updated_at DESC, ki.id DESC';
 
         if (!empty($filters['type'])) {
             $where[] = 'ki.type = ' . $this->q($filters['type']);
         }
-        if (!empty($filters['category_id'])) {
+        if (!empty($filters['category_ids']) && is_array($filters['category_ids'])) {
+            $categoryIds = array_values(array_filter(array_map('intval', $filters['category_ids'])));
+            $where[] = $categoryIds ? 'ki.category_id IN (' . implode(',', $categoryIds) . ')' : '1=0';
+        } elseif (!empty($filters['category_id'])) {
             $where[] = 'ki.category_id = ' . $this->i($filters['category_id']);
         }
         if (!empty($filters['tag_id'])) {
@@ -999,6 +1011,7 @@ class KnowledgeService
 
             $where[] = '(ki.title LIKE ' . $like
                 . ' OR ki.summary LIKE ' . $like
+                . ' OR c.name LIKE ' . $like
                 . ' OR EXISTS (SELECT 1 FROM knowledge_contents kc WHERE kc.knowledge_item_id = ki.id AND (kc.content LIKE ' . $like . ' OR kc.description LIKE ' . $like . ' OR kc.title LIKE ' . $like . '))'
                 . ' OR EXISTS (SELECT 1 FROM knowledge_contents kfc JOIN knowledge_faq_items kfi ON kfi.content_id = kfc.id WHERE kfc.knowledge_item_id = ki.id AND (kfi.question LIKE ' . $like . ' OR kfi.answer LIKE ' . $like . '))'
                 . ' OR EXISTS (SELECT 1 FROM knowledge_item_tag kit JOIN knowledge_tags kt ON kt.id = kit.tag_id WHERE kit.knowledge_item_id = ki.id AND (kt.name LIKE ' . $like . ' OR kt.slug LIKE ' . $like . '))'
@@ -1006,26 +1019,30 @@ class KnowledgeService
 
             $relevance = '(CASE WHEN ki.title LIKE ' . $like . ' THEN 3 ELSE 0 END'
                 . ' + CASE WHEN ki.summary LIKE ' . $like . ' THEN 2 ELSE 0 END'
+                . ' + CASE WHEN c.name LIKE ' . $like . ' THEN 2 ELSE 0 END'
                 . ' + CASE WHEN EXISTS (SELECT 1 FROM knowledge_item_tag kitr JOIN knowledge_tags ktr ON ktr.id = kitr.tag_id WHERE kitr.knowledge_item_id = ki.id AND ktr.name LIKE ' . $like . ') THEN 2 ELSE 0 END'
                 . ' + CASE WHEN EXISTS (SELECT 1 FROM knowledge_attachments kar WHERE kar.knowledge_item_id = ki.id AND kar.original_filename LIKE ' . $like . ') THEN 2 ELSE 0 END'
                 . ' + CASE WHEN EXISTS (SELECT 1 FROM knowledge_contents kcr WHERE kcr.knowledge_item_id = ki.id AND (kcr.content LIKE ' . $like . ' OR kcr.description LIKE ' . $like . ')) THEN 1 ELSE 0 END'
                 . ' + CASE WHEN EXISTS (SELECT 1 FROM knowledge_contents kfr JOIN knowledge_faq_items kfir ON kfir.content_id = kfr.id WHERE kfr.knowledge_item_id = ki.id AND (kfir.question LIKE ' . $like . ' OR kfir.answer LIKE ' . $like . ')) THEN 1 ELSE 0 END)';
 
-            $order = $relevance . ' DESC, ' . $order;
+            if ($requestedSort === 'relevance' || !isset($orderMap[$requestedSort])) {
+                $order = $relevance . ' DESC, ki.updated_at DESC, ki.id DESC';
+            }
         }
 
         $from = ' FROM knowledge_items ki '
             . 'LEFT JOIN knowledge_categories c ON c.id = ki.category_id '
             . 'WHERE ' . implode(' AND ', $where);
 
-        $countRes = sql_query('SELECT COUNT(DISTINCT ki.id)' . $from);
+        $countRes = sql_query('SELECT COUNT(DISTINCT ki.id) AS total' . $from);
         $total = 0;
         if ($countRes && $row = sql_fetch_assoc($countRes)) {
             $total = (int)$row['total'];
         }
         unset($row);
 
-        $query = 'SELECT DISTINCT ki.*, c.name AS category_name' . $from
+        // Search uses EXISTS subqueries rather than one-to-many joins, so each item is already unique.
+        $query = 'SELECT ki.*, c.name AS category_name' . $from
             . ' ORDER BY ' . $order . ' '
             . sql_get_limit($limit, max(0, $start), true);
 
@@ -1037,7 +1054,7 @@ class KnowledgeService
             }
         }
 
-        return ['rows' => $rows, 'total' => $total];
+        return ['rows' => $this->withTags($rows), 'total' => $total];
     }
 
     // -------------------------------------------------------------------------
@@ -1119,6 +1136,85 @@ class KnowledgeService
             'status' => (string)$row['status'],
             'sort_order' => (int)$row['sort_order'],
         ];
+    }
+
+    /** @return int[] */
+    public function getCategoryDescendantIds(int $id, bool $activeOnly = true): array
+    {
+        $tree = $this->getCategoryTree();
+        $children = [];
+        $known = [];
+        foreach ($tree as $category) {
+            $categoryId = (int)$category['id'];
+            $known[$categoryId] = !$activeOnly || $category['status'] === 'active';
+            $parentId = (int)($category['parent_id'] ?? 0);
+            $children[$parentId][] = $categoryId;
+        }
+        if (empty($known[$id])) {
+            return [];
+        }
+
+        $ids = [];
+        $append = function (int $categoryId) use (&$append, &$ids, $children, $known): void {
+            if (empty($known[$categoryId])) {
+                return;
+            }
+            $ids[] = $categoryId;
+            foreach ($children[$categoryId] ?? [] as $childId) {
+                $append((int)$childId);
+            }
+        };
+        $append($id);
+
+        return $ids;
+    }
+
+    /** @return array[] */
+    public function getCategoryBreadcrumbs(int $id): array
+    {
+        $categories = [];
+        foreach ($this->getCategoryTree() as $category) {
+            $categories[(int)$category['id']] = $category;
+        }
+
+        $trail = [];
+        $guard = 0;
+        while (isset($categories[$id]) && $guard < 100) {
+            array_unshift($trail, $categories[$id]);
+            $id = (int)($categories[$id]['parent_id'] ?? 0);
+            ++$guard;
+        }
+
+        return $trail;
+    }
+
+    /** @return array[] */
+    public function getCategoryChildren(int $id): array
+    {
+        return array_values(array_filter($this->getCategoriesWithCounts(true), static function (array $category) use ($id): bool {
+            return (int)($category['parent_id'] ?? 0) === $id;
+        }));
+    }
+
+    /** Nested active category hierarchy for the LMS All Categories page. */
+    public function getCategoryHierarchyWithCounts(): array
+    {
+        $categories = $this->getCategoriesWithCounts(true);
+        $byParent = [];
+        foreach ($categories as $category) {
+            $byParent[(int)($category['parent_id'] ?? 0)][] = $category;
+        }
+        $build = function (int $parentId) use (&$build, $byParent): array {
+            $rows = [];
+            foreach ($byParent[$parentId] ?? [] as $category) {
+                $category['children'] = $build((int)$category['id']);
+                $rows[] = $category;
+            }
+
+            return $rows;
+        };
+
+        return $build(0);
     }
 
     /**
@@ -1299,6 +1395,15 @@ class KnowledgeService
                 if (isset($categories[$catId])) {
                     $categories[$catId]['count'] = (int)$row['total'];
                 }
+            }
+        }
+
+        $orderedIds = array_keys($categories);
+        for ($index = count($orderedIds) - 1; $index >= 0; --$index) {
+            $categoryId = $orderedIds[$index];
+            $parentId = (int)($categories[$categoryId]['parent_id'] ?? 0);
+            if ($parentId > 0 && isset($categories[$parentId])) {
+                $categories[$parentId]['count'] += $categories[$categoryId]['count'];
             }
         }
 
@@ -1549,6 +1654,16 @@ class KnowledgeService
         return null;
     }
 
+    public function getTag(int $id): ?array
+    {
+        $res = sql_query('SELECT id, name, slug FROM knowledge_tags WHERE id = ' . $this->i($id));
+        if ($res && $row = sql_fetch_assoc($res)) {
+            return ['id' => (int)$row['id'], 'name' => (string)$row['name'], 'slug' => (string)$row['slug']];
+        }
+
+        return null;
+    }
+
     // -------------------------------------------------------------------------
     // Related items
     // -------------------------------------------------------------------------
@@ -1622,7 +1737,7 @@ class KnowledgeService
         $res = sql_query('SELECT r2.id, r2.title, r2.type, r2.slug, r2.status, r2.expiry_date FROM knowledge_item_relations kr '
             . 'JOIN knowledge_items r2 ON r2.id = kr.related_item_id '
             . 'WHERE kr.knowledge_item_id = ' . $this->i($itemId)
-            . $this->visibilitySql($publicOnly) . ' '
+            . $this->visibilitySql($publicOnly, 'r2') . ' '
             . 'ORDER BY r2.title ASC');
         if ($res) {
             while ($row = sql_fetch_assoc($res)) {
@@ -1827,7 +1942,7 @@ class KnowledgeService
      */
     public function getRecent(int $limit = 8): array
     {
-        return $this->publicList('1=1', $limit, 'ki.published_at DESC, ki.id DESC');
+        return $this->publicList('1=1', $limit, 'ki.updated_at DESC, ki.id DESC');
     }
 
     /**
@@ -1836,12 +1951,12 @@ class KnowledgeService
     public function getPopular(int $limit = 6): array
     {
         $rows = [];
-        $res = sql_query('SELECT ki.id, ki.title, ki.type, ki.slug, ki.summary, c.name AS category_name, COUNT(kv.id) AS views '
+        $res = sql_query('SELECT ki.id, ki.title, ki.type, ki.slug, ki.summary, ki.updated_at, c.name AS category_name, COUNT(kv.id) AS views '
             . 'FROM knowledge_items ki '
             . 'JOIN knowledge_views kv ON kv.knowledge_item_id = ki.id AND kv.action = ' . "'view' "
             . 'LEFT JOIN knowledge_categories c ON c.id = ki.category_id '
             . 'WHERE 1=1' . $this->visibilitySql(true) . ' '
-            . 'GROUP BY ki.id, ki.title, ki.type, ki.slug, ki.summary, c.name '
+            . 'GROUP BY ki.id, ki.title, ki.type, ki.slug, ki.summary, ki.updated_at, c.name '
             . 'ORDER BY views DESC, ki.id DESC '
             . sql_get_limit($limit, 0, false));
         if ($res) {
@@ -1853,12 +1968,13 @@ class KnowledgeService
                     'slug' => (string)$row['slug'],
                     'summary' => (string)($row['summary'] ?? ''),
                     'category_name' => (string)($row['category_name'] ?? ''),
+                    'updated_at' => $row['updated_at'] ?? null,
                     'views' => (int)$row['views'],
                 ];
             }
         }
 
-        return $rows;
+        return $this->withTags($rows);
     }
 
     private function topItemsByAction(string $action, int $limit): array
@@ -1898,6 +2014,24 @@ class KnowledgeService
                 $rows[] = $this->normalizeItemRow($row);
             }
         }
+
+        return $this->withTags($rows);
+    }
+
+    /** Batch-enrich listing rows without introducing per-card tag queries. */
+    private function withTags(array $rows): array
+    {
+        if (!$rows) {
+            return [];
+        }
+
+        $tags = $this->getTagsForItems(array_map(static function (array $row): int {
+            return (int)$row['id'];
+        }, $rows));
+        foreach ($rows as &$row) {
+            $row['tags'] = $tags[(int)$row['id']] ?? [];
+        }
+        unset($row);
 
         return $rows;
     }

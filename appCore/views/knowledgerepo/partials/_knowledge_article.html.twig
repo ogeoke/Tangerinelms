@@ -16,7 +16,7 @@
                 </div>
             </div>
         </div>
-        {% if item.tags %}<div class="kr-preview-tags">{% for tag in item.tags %}<span class="kr-preview-tag">{{ tag.name }}</span>{% endfor %}</div>{% endif %}
+        {% if item.tags %}<div class="kr-preview-tags">{% for tag in item.tags %}{% if tagUrl is defined and tagUrl %}<a class="kr-preview-tag" href="{{ tagUrl }}{{ tag.id }}">{{ tag.name }}</a>{% else %}<span class="kr-preview-tag">{{ tag.name }}</span>{% endif %}{% endfor %}</div>{% endif %}
         {% if item.summary %}<p class="kr-preview-lead">{{ item.summary }}</p>{% endif %}
     </header>
 
@@ -110,5 +110,5 @@
         {% endif %}
     </div>
 
-    <div class="kr-preview-notice"><i class="fas fa-info-circle"></i><span>This is a preview of the published version. Some content may be restricted based on user permissions.</span></div>
+    {% if isAdminPreview|default(false) %}<div class="kr-preview-notice"><i class="fas fa-info-circle"></i><span>This is a preview of the published version. Some content may be restricted based on user permissions.</span></div>{% endif %}
 </article>

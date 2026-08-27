@@ -17,8 +17,8 @@
         <input type="hidden" name="page" value="1" />
         <div class="kr-category-search"><i class="fas fa-search" aria-hidden="true"></i><label class="visually-hidden" for="filter_text">Search tags</label><input id="filter_text" type="text" name="filter_text" class="form-control" value="{{ filterText|e('html_attr') }}" placeholder="Search tags..." /></div>
         <span class="knr-tags-filter__spacer" aria-hidden="true"></span>
-        <button type="submit" class="forma-button kr-category-filter-button"><i class="fas fa-search"></i> Search</button>
-        <a href="index.php?r=adm/knowledgerepo/tags" class="forma-button forma-button-v1 kr-category-filter-button"><i class="fas fa-redo-alt"></i> Reset</a>
+        <div class="kr-action-group kr-filter-actions"><button type="submit" class="forma-button kr-category-filter-button"><i class="fas fa-search"></i> Search</button>
+        <a href="index.php?r=adm/knowledgerepo/tags" class="forma-button forma-button-v1 kr-category-filter-button"><i class="fas fa-redo-alt"></i> Reset</a></div>
     </form>
 
     <section class="kr-category-card knr-tags-card">

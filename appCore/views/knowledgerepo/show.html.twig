@@ -1,7 +1,7 @@
 {% set headerActions = [] %}
-{% if permissions.manage_categories %}{% set headerActions = headerActions|merge([{'label': 'Categories', 'url': 'index.php?r=adm/knowledgerepo/categories', 'class': 'forma-button forma-button-v1', 'icon': '<i class="fas fa-sitemap"></i>'}]) %}{% endif %}
-{% if permissions.manage_tags %}{% set headerActions = headerActions|merge([{'label': 'Tags', 'url': 'index.php?r=adm/knowledgerepo/tags', 'class': 'forma-button forma-button-v1', 'icon': '<i class="fas fa-tags"></i>'}]) %}{% endif %}
-{% if permissions.add %}{% set headerActions = headerActions|merge([{'label': 'New Knowledge', 'url': 'index.php?r=adm/knowledgerepo/create', 'class': 'forma-button', 'icon': '<i class="fas fa-plus"></i>'}]) %}{% endif %}
+{% if permissions.manage_categories %}{% set headerActions = headerActions|merge([{'label': 'Categories', 'url': 'index.php?r=adm/knowledgerepo/categories', 'class': 'forma-button forma-button-v1 kr-header-secondary-mobile', 'icon': '<i class="fas fa-sitemap"></i>'}]) %}{% endif %}
+{% if permissions.manage_tags %}{% set headerActions = headerActions|merge([{'label': 'Tags', 'url': 'index.php?r=adm/knowledgerepo/tags', 'class': 'forma-button forma-button-v1 kr-header-secondary-mobile', 'icon': '<i class="fas fa-tags"></i>'}]) %}{% endif %}
+{% if permissions.add %}{% set headerActions = headerActions|merge([{'label': 'New Knowledge', 'url': 'index.php?r=adm/knowledgerepo/create', 'class': 'forma-button kr-action-primary-mobile', 'icon': '<i class="fas fa-plus"></i>'}]) %}{% endif %}
 {{ Template_getContentHeader(
     'Knowledge Repository',
     [{'label': 'Knowledge Repository', 'url': 'index.php?r=adm/knowledgerepo/show'}],
@@ -27,8 +27,8 @@
         <div class="kr-filter-field"><label for="filter_category">{{ 'Category' }}</label><select id="filter_category" name="filter_category" class="form-select">{% for val, label in categoryOptions %}<option value="{{ val }}" {{ filters.category_id == val ? 'selected' }}>{{ label }}</option>{% endfor %}</select></div>
         <div class="kr-filter-field"><label for="filter_status">{{ 'Status' }}</label><select id="filter_status" name="filter_status" class="form-select">{% for val, label in statusOptions %}<option value="{{ val }}" {{ filters.status == val ? 'selected' }}>{{ label }}</option>{% endfor %}</select></div>
         <div class="kr-filter-field"><label for="filter_featured">{{ 'Featured' }}</label><select id="filter_featured" name="filter_featured" class="form-select">{% for val, label in featuredOptions %}<option value="{{ val }}" {{ filters.featured == val ? 'selected' }}>{{ label }}</option>{% endfor %}</select></div>
-        <button type="submit" class="forma-button kr-filter-button"><i class="fas fa-search"></i> {{ Lang_translate('_SEARCH', 'standard') }}</button>
-        <a href="index.php?r=adm/knowledgerepo/show" class="forma-button forma-button-v1 kr-filter-button"><i class="fas fa-redo-alt"></i> {{ Lang_translate('_RESET', 'standard') }}</a>
+        <div class="kr-action-group kr-filter-actions"><button type="submit" class="forma-button kr-filter-button"><i class="fas fa-search"></i> {{ Lang_translate('_SEARCH', 'standard') }}</button>
+        <a href="index.php?r=adm/knowledgerepo/show" class="forma-button forma-button-v1 kr-filter-button"><i class="fas fa-redo-alt"></i> {{ Lang_translate('_RESET', 'standard') }}</a></div>
     </form>
 
     <section class="kr-items-card">

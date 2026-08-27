@@ -50,8 +50,8 @@
                 {% for value, label in parentFilterOptions %}<option value="{{ value }}" {{ filters.parent == value ? 'selected' }}>{{ label }}</option>{% endfor %}
             </select>
         </div>
-        <button type="submit" class="forma-button kr-category-filter-button"><i class="fas fa-search"></i> Search</button>
-        <a href="index.php?r=adm/knowledgerepo/categories" class="forma-button forma-button-v1 kr-category-filter-button"><i class="fas fa-redo-alt"></i> Reset</a>
+        <div class="kr-action-group kr-filter-actions"><button type="submit" class="forma-button kr-category-filter-button"><i class="fas fa-search"></i> Search</button>
+        <a href="index.php?r=adm/knowledgerepo/categories" class="forma-button forma-button-v1 kr-category-filter-button"><i class="fas fa-redo-alt"></i> Reset</a></div>
     </form>
 
     <section class="kr-category-card">

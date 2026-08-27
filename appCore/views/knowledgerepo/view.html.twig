@@ -1,10 +1,8 @@
 {% set headerActions = [] %}
 {% if permissions.mod is defined and permissions.mod %}{% set headerActions = headerActions|merge([{'label': 'Back to Edit', 'url': 'index.php?r=adm/knowledgerepo/edit&id=' ~ item.id, 'class': 'forma-button forma-button-v1', 'icon': '<i class="fas fa-arrow-left"></i>'}]) %}{% endif %}
-{% set headerActions = headerActions|merge([{'label': 'Open in new tab', 'url': 'index.php?r=adm/knowledgerepo/view&id=' ~ item.id, 'class': 'forma-button forma-button-v1', 'icon': '<i class="fas fa-external-link-alt"></i>', 'attributes': {'target': '_blank', 'rel': 'noopener noreferrer'}}]) %}
 {% if permissions.publish is defined and permissions.publish and item.status != 'published' %}{% set headerActions = headerActions|merge([{'label': 'Publish', 'type': 'button', 'class': 'forma-button kr-publish', 'icon': '<i class="fas fa-check"></i>', 'attributes': {'type': 'button', 'data-id': item.id}}]) %}{% endif %}
 {% if permissions.publish is defined and permissions.publish and item.status == 'published' %}{% set headerActions = headerActions|merge([{'label': 'Archive', 'type': 'button', 'class': 'forma-button forma-button-v1 kr-archive', 'icon': '<i class="fas fa-archive"></i>', 'attributes': {'type': 'button', 'data-id': item.id}}]) %}{% endif %}
 {{ Template_getContentHeader('Preview Knowledge Item', [
-    {'label': 'Dashboard', 'url': 'index.php?r=adm/dashboard/show'},
     {'label': 'Knowledge Repository', 'url': 'index.php?r=adm/knowledgerepo/show'},
     {'label': 'Preview Knowledge Item', 'url': 'index.php?r=adm/knowledgerepo/view&id=' ~ item.id}
 ], 'This is how this knowledge item will appear to users.', headerActions) }}

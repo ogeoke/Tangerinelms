@@ -448,14 +448,37 @@ class KnowledgerepoAdmController extends AdmController
         $contentId = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
         $itemId = (int)\FormaLms\lib\Get::req('knowledge_item_id', DOTY_INT, 0);
         $contentType = (string)\FormaLms\lib\Get::req('content_type', DOTY_ALPHANUM, 'html');
+        $sourceType = $contentType === 'video'
+            ? (string)\FormaLms\lib\Get::req('source_type', DOTY_ALPHANUM, 'external')
+            : null;
         $existingAttachments = [];
         $fileAvailable = true;
-        if ($contentType === 'file') {
+        $videoAvailable = true;
+        $hasNewFile = false;
+        if ($contentType === 'file' || $contentType === 'video') {
             $grouped = $this->model->getAttachmentsGroupedByContent($itemId);
             $existingAttachments = $grouped['content'][$contentId] ?? [];
             $hasNewFile = isset($_FILES['file']) && is_array($_FILES['file'])
                 && (int)($_FILES['file']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
-            $fileAvailable = $hasNewFile || !empty($existingAttachments);
+            if ($contentType === 'file') {
+                $fileAvailable = $hasNewFile || !empty($existingAttachments);
+            } elseif ($sourceType === 'upload') {
+                $videoAvailable = $hasNewFile || !empty($existingAttachments);
+            }
+        }
+
+        $newVideoAttachment = null;
+        if ($contentType === 'video' && $sourceType === 'upload' && $hasNewFile) {
+            $upload = $this->attachmentManager->upload($_FILES['file'], $itemId, $contentId, 'video');
+            if (!$upload['ok']) {
+                return $this->jsonOut([
+                    'success' => false,
+                    'message' => 'Please correct the highlighted fields.',
+                    'errors' => ['video_file' => implode(' ', $upload['errors'])],
+                ]);
+            }
+            $newVideoAttachment = $upload['attachment'];
+            $videoAvailable = true;
         }
 
         $result = $this->model->saveContent([
@@ -464,10 +487,16 @@ class KnowledgerepoAdmController extends AdmController
             'content_type' => $contentType,
             'title' => (string)\FormaLms\lib\Get::req('title', DOTY_STRING, ''),
             'description' => (string)\FormaLms\lib\Get::req('description', DOTY_STRING, ''),
+            'source_type' => $sourceType,
             'content' => (string)$this->rawPost('content'),
             'faq_items' => $faqItems,
             'file_available' => $fileAvailable,
+            'video_available' => $videoAvailable,
         ]);
+
+        if (!$result['ok'] && $newVideoAttachment !== null) {
+            $this->attachmentManager->delete((int)$newVideoAttachment['id']);
+        }
 
         if ($result['ok'] && $contentType === 'file' && !empty($hasNewFile)) {
             $upload = $this->attachmentManager->upload($_FILES['file'], $itemId, $contentId);
@@ -484,8 +513,16 @@ class KnowledgerepoAdmController extends AdmController
             }
         }
 
+        if ($result['ok'] && $contentType === 'video') {
+            if ($sourceType === 'external' || $newVideoAttachment !== null) {
+                foreach ($existingAttachments as $oldAttachment) {
+                    $this->attachmentManager->delete((int)$oldAttachment['id']);
+                }
+            }
+        }
+
         $attachments = [];
-        if ($result['ok'] && $contentType === 'file') {
+        if ($result['ok'] && ($contentType === 'file' || $contentType === 'video')) {
             $grouped = $this->model->getAttachmentsGroupedByContent($itemId);
             foreach ($grouped['content'][$contentId] ?? [] as $attachment) {
                 $attachments[] = $this->decorateAttachment($attachment);
@@ -500,7 +537,7 @@ class KnowledgerepoAdmController extends AdmController
             'errors' => $result['ok'] ? [] : $result['errors'],
             'block' => $result['ok'] ? $this->model->getContent((int)$result['id']) : null,
             'attachments' => $attachments,
-            'data' => $contentType === 'file' ? ['attachment' => $attachments[0] ?? null] : null,
+            'data' => in_array($contentType, ['file', 'video'], true) ? ['attachment' => $attachments[0] ?? null] : null,
         ]);
         } catch (\Throwable $e) {
             error_log('Knowledge Repository content save failed: ' . $e->getMessage());
@@ -593,6 +630,9 @@ class KnowledgerepoAdmController extends AdmController
         }
 
         $this->model->incrementDownloadCount((int)$attachment['id']);
+        if (strpos((string)$attachment['mime_type'], 'video/') === 0) {
+            $this->attachmentManager->streamVideo($attachment);
+        }
         $this->attachmentManager->streamDownload($attachment);
     }
 
@@ -971,12 +1011,15 @@ class KnowledgerepoAdmController extends AdmController
     private function renderBlockPartial(array $block, array $attachments): string
     {
         $attachments = array_map([$this, 'decorateAttachment'], $attachments);
+        $videoMaxBytes = $this->attachmentManager->getEffectiveVideoMaxSize();
         return (string)$this->render('_block', [
             'block' => $block,
             'attachments' => $attachments,
             'authenticRequest' => Util::getSignature(),
             'ajaxUrl' => 'ajax.adm_server.php?r=adm/knowledgerepo',
             'downloadUrl' => 'index.php?r=adm/knowledgerepo/downloadattachment&id=',
+            'videoMaxBytes' => $videoMaxBytes,
+            'videoMaxLabel' => $this->formatBytes($videoMaxBytes),
         ], true);
     }
 
@@ -997,6 +1040,7 @@ class KnowledgerepoAdmController extends AdmController
             'PPT' => 'fa-file-powerpoint', 'PPTX' => 'fa-file-powerpoint', 'ZIP' => 'fa-file-archive',
             'JPG' => 'fa-file-image', 'JPEG' => 'fa-file-image', 'PNG' => 'fa-file-image', 'GIF' => 'fa-file-image',
             'TXT' => 'fa-file-alt',
+            'MP4' => 'fa-file-video', 'WEBM' => 'fa-file-video', 'MOV' => 'fa-file-video',
         ];
         $attachment['extension'] = $extension ?: 'FILE';
         $attachment['formatted_size'] = $size;
@@ -1004,6 +1048,13 @@ class KnowledgerepoAdmController extends AdmController
         $attachment['download_url'] = 'index.php?r=adm/knowledgerepo/downloadattachment&id=' . (int)$attachment['id'];
 
         return $attachment;
+    }
+
+    private function formatBytes(int $bytes): string
+    {
+        return $bytes >= 1048576
+            ? round($bytes / 1048576, $bytes >= 104857600 ? 0 : 1) . ' MB'
+            : round($bytes / 1024, 1) . ' KB';
     }
 
     private function canModify(): bool

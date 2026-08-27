@@ -591,6 +591,8 @@ class KnowledgeService
 
         $content = (string)($data['content'] ?? '');
         $description = trim((string)($data['description'] ?? ''));
+        $sourceType = $data['source_type'] ?? null;
+        $sourceType = $sourceType === null ? null : trim((string)$sourceType);
         $faqItems = isset($data['faq_items']) && is_array($data['faq_items']) ? $data['faq_items'] : [];
 
         if (mb_strlen($description) > 500) {
@@ -644,15 +646,24 @@ class KnowledgeService
 
                 case self::CONTENT_VIDEO:
                     if ($id > 0) {
-                        $rawUrl = trim($content);
-                        if ($rawUrl === '') {
-                            $errors['video_url'] = 'Video URL is required.';
-                        } elseif (filter_var($rawUrl, FILTER_VALIDATE_URL) === false) {
-                            $errors['video_url'] = 'Please enter a valid video URL.';
-                        } elseif ($this->videoEmbedUrl($rawUrl) === null) {
-                            $errors['video_url'] = 'Unsupported video provider.';
+                        if (!in_array($sourceType, ['external', 'upload'], true)) {
+                            $errors['source_type'] = 'Please select a video source.';
+                        } elseif ($sourceType === 'external') {
+                            $rawUrl = trim($content);
+                            if ($rawUrl === '') {
+                                $errors['video_url'] = 'Video URL is required.';
+                            } elseif (!preg_match('#^https?://#i', $rawUrl) || filter_var($rawUrl, FILTER_VALIDATE_URL) === false) {
+                                $errors['video_url'] = 'Please enter a valid video URL.';
+                            } elseif ($this->videoEmbedUrl($rawUrl) === null) {
+                                $errors['video_url'] = 'Only YouTube and Vimeo URLs are supported.';
+                            } else {
+                                $content = $this->sanitizeUrl($rawUrl);
+                            }
                         } else {
-                            $content = $this->sanitizeUrl($rawUrl);
+                            $content = '';
+                            if (empty($data['video_available'])) {
+                                $errors['video_file'] = 'A video file is required.';
+                            }
                         }
                     }
                     break;
@@ -675,6 +686,7 @@ class KnowledgeService
                 . 'content_type = ' . $this->q($contentType) . ', '
                 . 'title = ' . $this->qn($title) . ', '
                 . 'description = ' . $this->qn($description) . ', '
+                . 'source_type = ' . $this->qn($contentType === self::CONTENT_VIDEO ? $sourceType : null) . ', '
                 . 'content = ' . $this->qn($content) . ', '
                 . 'updated_at = ' . $now . ' '
                 . 'WHERE id = ' . $this->i($id);
@@ -700,11 +712,12 @@ class KnowledgeService
         $sortOrder = $this->nextSortOrder($itemId);
 
         $query = 'INSERT INTO knowledge_contents '
-            . '(knowledge_item_id, content_type, title, description, content, sort_order, created_at, updated_at) VALUES ('
+            . '(knowledge_item_id, content_type, title, description, source_type, content, sort_order, created_at, updated_at) VALUES ('
             . $this->i($itemId) . ', '
             . $this->q($contentType) . ', '
             . $this->qn($title) . ', '
             . $this->qn($description) . ', '
+            . $this->qn($contentType === self::CONTENT_VIDEO ? $sourceType : null) . ', '
             . $this->qn($content) . ', '
             . $this->i($sortOrder) . ', '
             . $now . ', ' . $now . ')';
@@ -863,6 +876,7 @@ class KnowledgeService
             'content_type' => (string)$row['content_type'],
             'title' => (string)($row['title'] ?? ''),
             'description' => (string)($row['description'] ?? ''),
+            'source_type' => $row['source_type'] ?? null,
             'content' => (string)($row['content'] ?? ''),
             'sort_order' => (int)$row['sort_order'],
         ];
@@ -1967,15 +1981,23 @@ class KnowledgeService
             return null;
         }
 
-        $host = parse_url($url, PHP_URL_HOST) ?: '';
-        if (stripos($host, 'youtube.com') !== false || stripos($host, 'youtu.be') !== false) {
-            if (preg_match('#(?:youtu\.be/|youtube\.com/(?:watch\?v=|embed/|shorts/))([A-Za-z0-9_\-]{6,})#i', $url, $m)) {
-                return 'https://www.youtube.com/embed/' . $m[1];
-            }
+        $host = strtolower((string)(parse_url($url, PHP_URL_HOST) ?: ''));
+        $path = (string)(parse_url($url, PHP_URL_PATH) ?: '');
+        if ($host === 'youtu.be' || substr($host, -9) === '.youtu.be') {
+            $videoId = explode('/', trim($path, '/'))[0] ?? '';
+            return preg_match('/^[A-Za-z0-9_\-]{6,}$/', $videoId) ? 'https://www.youtube.com/embed/' . $videoId : null;
         }
-        if (stripos($host, 'vimeo.com') !== false) {
-            if (preg_match('#vimeo\.com/(\d+)#i', $url, $m)) {
-                return 'https://player.vimeo.com/video/' . $m[1];
+        if ($host === 'youtube.com' || substr($host, -12) === '.youtube.com') {
+            parse_str((string)(parse_url($url, PHP_URL_QUERY) ?: ''), $query);
+            $videoId = (string)($query['v'] ?? '');
+            if ($videoId === '' && preg_match('#^/(?:embed|shorts)/([A-Za-z0-9_\-]{6,})#', $path, $match)) {
+                $videoId = $match[1];
+            }
+            return preg_match('/^[A-Za-z0-9_\-]{6,}$/', $videoId) ? 'https://www.youtube.com/embed/' . $videoId : null;
+        }
+        if ($host === 'vimeo.com' || substr($host, -10) === '.vimeo.com') {
+            if (preg_match('#/(\d+)#', $path, $match)) {
+                return 'https://player.vimeo.com/video/' . $match[1];
             }
         }
 

@@ -154,6 +154,9 @@ class KnowledgerepoLmsController extends LmsController
 
         require_once _base_ . '/lib/lib.download.php';
         $manager = new \FormaLms\lib\Knowledge\KnowledgeAttachmentManager();
+        if (strpos((string)$attachment['mime_type'], 'video/') === 0) {
+            $manager->streamVideo($attachment);
+        }
         $manager->streamDownload($attachment);
     }
 

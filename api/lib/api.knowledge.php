@@ -317,9 +317,23 @@ class Knowledge_API extends API
 
                     break;
                 case 'video':
-                    $entry['url'] = $this->normalizeWebUrl((string)$block['content']);
-                    $embed = $this->service->videoEmbedUrl((string)$block['content']);
-                    $entry['embed_url'] = $embed !== null ? $embed : '';
+                    $entry['type'] = 'video';
+                    $entry['description'] = (string)$block['description'];
+                    $entry['source_type'] = (string)$block['source_type'];
+                    if ($block['source_type'] === 'upload') {
+                        $videoAttachments = $grouped['content'][(int)$block['id']] ?? [];
+                        $file = $videoAttachments ? $this->apiAttachment($videoAttachments[0]) : null;
+                        $entry['file'] = $file === null ? null : [
+                            'name' => $file['filename'],
+                            'mime_type' => $file['mime_type'],
+                            'size' => $file['size'],
+                            'url' => $file['download_url'],
+                        ];
+                    } else {
+                        $entry['url'] = $this->normalizeWebUrl((string)$block['content']);
+                        $embed = $this->service->videoEmbedUrl((string)$block['content']);
+                        $entry['embed_url'] = $embed !== null ? $embed : '';
+                    }
 
                     break;
                 case 'file':

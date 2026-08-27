@@ -238,10 +238,20 @@
             else if (!/^https?:\/\//i.test(link)) { errors.url = 'Only HTTP and HTTPS links are allowed.'; }
             else if (!validExternalUrl(link)) { errors.url = 'Please enter a valid URL.'; }
         } else if (type === 'video') {
-            var video = editorValue(field('kr_content_')).trim();
-            if (!video) { errors.video_url = 'Video URL is required.'; }
-            else if (!validExternalUrl(video)) { errors.video_url = 'Please enter a valid video URL.'; }
-            else if (!/(youtube\.com|youtu\.be|vimeo\.com)/i.test(video)) { errors.video_url = 'Unsupported video provider.'; }
+            var source = block.querySelector('.kr-video-source:checked');
+            if (!source) { errors.source_type = 'Please select a video source.'; }
+            else if (source.value === 'external') {
+                var video = editorValue(field('kr_content_')).trim();
+                if (!video) { errors.video_url = 'Video URL is required.'; }
+                else if (!validExternalUrl(video)) { errors.video_url = 'Please enter a valid video URL.'; }
+                else if (!videoEmbedUrl(video)) { errors.video_url = 'Only YouTube and Vimeo URLs are supported.'; }
+            } else {
+                var videoUploader = block.querySelector('.knr-video-upload');
+                var videoInput = videoUploader.querySelector('.knr-file-input');
+                if (videoUploader.getAttribute('data-has-existing') !== '1' && (!videoInput.files || !videoInput.files[0])) {
+                    errors.video_file = 'A video file is required.';
+                }
+            }
         }
         return errors;
     }
@@ -257,7 +267,7 @@
         Object.keys(errors || {}).forEach(function (key) {
             var message = errors[key];
             if (!firstMessage) { firstMessage = message; }
-            if (key === 'file') {
+            if (key === 'file' || key === 'video_file') {
                 var fileError = block.querySelector('.knr-file-error');
                 if (fileError) { fileError.textContent = message; }
                 return;
@@ -318,6 +328,16 @@
         payload.append('title', editorValue(field('kr_title_')));
         payload.append('description', editorValue(field('kr_description_')));
         payload.append('content', editorValue(field('kr_content_')));
+        if (type === 'video') {
+            var sourceInput = block.querySelector('.kr-video-source:checked');
+            var selectedSource = sourceInput ? sourceInput.value : '';
+            payload.append('source_type', selectedSource);
+            if (selectedSource === 'upload') {
+                payload.set('content', '');
+                var videoInput = block.querySelector('.knr-video-upload .knr-file-input');
+                if (videoInput && videoInput.files && videoInput.files[0]) { payload.append('file', videoInput.files[0]); }
+            }
+        }
         if (type === 'faq') {
             block.querySelectorAll('.kr-faq-item [name]').forEach(function (control) {
                 payload.append(control.name, control.value);
@@ -372,6 +392,23 @@
                 var linkSummary = block.querySelector('.kr-block-summary small');
                 if (linkTitle) { linkTitle.textContent = json.block.title || 'Link'; }
                 if (linkSummary) { linkSummary.textContent = json.block.description || json.block.content; }
+            }
+            if (type === 'video' && json.block) {
+                var videoTitle = block.querySelector('.kr-block-summary strong');
+                var videoSummary = block.querySelector('.kr-block-summary small');
+                var videoUploader = block.querySelector('.knr-video-upload');
+                var videoAttachment = json.attachments && json.attachments[0] ? json.attachments[0] : null;
+                if (videoTitle) { videoTitle.textContent = json.block.title || 'Video'; }
+                if (videoSummary) { videoSummary.textContent = json.block.description || (json.block.source_type === 'upload' && videoAttachment ? videoAttachment.original_filename + ' • ' + videoAttachment.formatted_size : 'YouTube / Vimeo • ' + json.block.content); }
+                if (videoUploader && videoAttachment) {
+                    videoUploader._existingFile = videoAttachment;
+                    videoUploader.setAttribute('data-has-existing', '1');
+                    videoUploader.querySelector('.knr-file-input').value = '';
+                    renderFileState(videoUploader, videoAttachment, false);
+                } else if (videoUploader && json.block.source_type === 'external') {
+                    videoUploader._existingFile = null;
+                    videoUploader.setAttribute('data-has-existing', '0');
+                }
             }
             return json;
         }).catch(function (error) {
@@ -443,6 +480,45 @@
             return false;
         }
     }
+
+    function videoEmbedUrl(value) {
+        if (!validExternalUrl(value)) { return ''; }
+        var parsed = new URL(value);
+        var host = parsed.hostname.toLowerCase();
+        var id = '';
+        if (host === 'youtu.be' || host.endsWith('.youtu.be')) { id = parsed.pathname.split('/')[1] || ''; }
+        else if (host === 'youtube.com' || host.endsWith('.youtube.com')) {
+            id = parsed.searchParams.get('v') || ((parsed.pathname.match(/^\/(?:embed|shorts)\/([A-Za-z0-9_-]{6,})/) || [])[1] || '');
+        } else if (host === 'vimeo.com' || host.endsWith('.vimeo.com')) {
+            id = (parsed.pathname.match(/\/(\d+)/) || [])[1] || '';
+            return id ? 'https://player.vimeo.com/video/' + id : '';
+        }
+        return /^[A-Za-z0-9_-]{6,}$/.test(id) ? 'https://www.youtube.com/embed/' + id : '';
+    }
+
+    function updateVideoSource(block) {
+        var source = block.querySelector('.kr-video-source:checked');
+        var value = source ? source.value : 'external';
+        block.querySelectorAll('.kr-video-source-card').forEach(function (card) { card.classList.toggle('is-selected', card.querySelector('input').checked); });
+        block.querySelector('.kr-video-external').classList.toggle('d-none', value !== 'external');
+        block.querySelector('.kr-video-upload').classList.toggle('d-none', value !== 'upload');
+    }
+    $(document).on('change', '.kr-video-source', function () { updateVideoSource(this.closest('.kr-block')); });
+    $(document).on('input', '.kr-video-description', function () {
+        var counter = this.parentNode.querySelector('.kr-video-description-count');
+        if (counter) { counter.textContent = this.value.length + '/500'; }
+    });
+    $(document).on('click', '.kr-preview-video', function () {
+        var block = this.closest('.kr-block');
+        var input = block.querySelector('.kr-video-url');
+        var validation = block.querySelector('.kr-video-validation');
+        var preview = block.querySelector('.kr-video-editor-preview');
+        var embed = videoEmbedUrl(input.value.trim());
+        if (!embed) { validation.textContent = input.value.trim() ? 'Only YouTube and Vimeo URLs are supported.' : 'Video URL is required.'; preview.classList.add('d-none'); preview.innerHTML = ''; return; }
+        validation.textContent = '';
+        preview.innerHTML = '<div class="kr-video-embed"><iframe src="' + escHtml(embed) + '" allowfullscreen title="Video preview"></iframe></div>';
+        preview.classList.remove('d-none');
+    });
 
     $(document).on('input', '.kr-link-description', function () {
         var counter = this.parentNode.querySelector('.kr-link-description-count');
@@ -692,11 +768,17 @@
         if (extension === 'zip') { return 'fa-file-archive'; }
         if (['jpg', 'jpeg', 'png', 'gif'].indexOf(extension) !== -1) { return 'fa-file-image'; }
         if (extension === 'txt') { return 'fa-file-alt'; }
+        if (['mp4', 'webm', 'mov'].indexOf(extension) !== -1) { return 'fa-file-video'; }
         return 'fa-file';
     }
 
-    function validatePendingFile(file) {
+    function validatePendingFile(file, uploader) {
         var extension = fileExtension(file.name);
+        if (uploader.classList.contains('knr-video-upload')) {
+            if (['mp4', 'webm', 'mov'].indexOf(extension) === -1) { return 'This video format is not supported.'; }
+            if (file.size > parseInt(uploader.getAttribute('data-max-size'), 10)) { return 'The selected video exceeds the maximum file size.'; }
+            return '';
+        }
         if (allowedFileExtensions.indexOf(extension) === -1) { return 'This file type is not allowed.'; }
         if (file.size > maxFileSize) { return 'The selected file exceeds the maximum allowed size of 50 MB.'; }
         return '';
@@ -737,7 +819,7 @@
         }
 
         function selectFile(file) {
-            var validationError = validatePendingFile(file);
+            var validationError = validatePendingFile(file, uploader);
             if (validationError) {
                 input.value = '';
                 error.textContent = validationError;

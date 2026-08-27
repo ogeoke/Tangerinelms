@@ -703,6 +703,21 @@ a.kr-stat-card:hover { color: #101828; box-shadow: 0 4px 12px rgba(16, 24, 40, .
 .kr-link-validation { display:block; min-height:18px; margin-top:5px; color:#b42318; font-size:.76rem; }
 @media (max-width: 640px) { .kr-link-url-row { flex-direction:column; } .kr-link-url-row .kr-open-link { align-self:flex-start; } }
 
+.kr-video-description-count { display:block; margin-top:4px; text-align:right; color:#7b8794; font-size:.72rem; }
+.kr-video-source-fieldset { margin:0 0 18px; padding:0; border:0; }
+.kr-video-source-options { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
+.kr-video-source-card { display:flex; align-items:flex-start; gap:11px; min-height:76px; margin:0; padding:15px; cursor:pointer; border:1px solid #dce3eb; border-radius:9px; background:#fff; transition:border-color .15s, background .15s, box-shadow .15s; }
+.kr-video-source-card:hover, .kr-video-source-card.is-selected { border-color:var(--color-primary, #247317); background:color-mix(in srgb, var(--color-primary, #247317) 5%, white); }
+.kr-video-source-card.is-selected { box-shadow:0 0 0 1px var(--color-primary, #247317); }
+.kr-video-source-card input { margin-top:4px; accent-color:var(--color-primary, #247317); }
+.kr-video-source-card span { display:flex; flex-direction:column; }
+.kr-video-source-card strong { color:#344054; font-size:.88rem; }
+.kr-video-source-card small { margin-top:3px; color:#667085; }
+.kr-video-validation { display:block; min-height:18px; margin-top:5px; color:#b42318; font-size:.76rem; }
+.kr-video-editor-preview { margin-top:14px; }
+.kr-video-upload > .form-label { display:block; }
+@media (max-width:640px) { .kr-video-source-options { grid-template-columns:1fr; } }
+
 .knr-file-upload { width:100%; }
 .knr-file-empty-state {
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px;
@@ -869,6 +884,8 @@ a.kr-stat-card:hover { color: #101828; box-shadow: 0 4px 12px rgba(16, 24, 40, .
     height: 100%;
     border: 0;
 }
+.kr-video-player { display:block; width:100%; max-width:720px; height:auto; background:#000; border-radius:8px; }
+.kr-video-description { max-width:720px; margin:0 0 14px; color:#667085; }
 .kr-file-list {
     list-style: none;
     padding: 0;

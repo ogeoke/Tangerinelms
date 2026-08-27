@@ -2,13 +2,15 @@
 {% set badgeLabels = {'html': 'Rich Text', 'file': 'File', 'faq': 'FAQ', 'link': 'Link', 'video': 'Video'} %}
 {% set blockIcons = {'html': 'fa-font', 'file': 'fa-file-alt', 'faq': 'fa-question-circle', 'link': 'fa-link', 'video': 'fa-video'} %}
 {% set existingFile = block.content_type == 'file' ? attachments|first : null %}
+{% set existingVideo = block.content_type == 'video' ? attachments|first : null %}
+{% set videoSource = block.source_type|default('external') ?: 'external' %}
 <div class="kr-block collapsed-block" id="kr_block_{{ block.id }}" data-id="{{ block.id }}" data-type="{{ block.content_type }}">
     <div class="kr-block-header">
         <span class="kr-block-drag" draggable="true" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></span>
         <span class="kr-block-type-icon kr-block-badge--{{ block.content_type }}"><i class="fas {{ blockIcons[block.content_type] }}"></i></span>
         <span class="kr-block-summary">
             <strong>{{ block.title ?: badgeLabels[block.content_type] }}</strong>
-            <small>{% if block.content_type == 'faq' %}{% set faqCount = block.faq_count|default(0) %}{{ faqCount == 0 ? 'No questions added' : faqCount ~ ' ' ~ (faqCount == 1 ? 'question' : 'questions') }}{% elseif block.content_type == 'file' %}{{ existingFile ? existingFile.original_filename ~ ' • ' ~ existingFile.formatted_size : 'No file selected' }}{% elseif block.content_type == 'link' %}{{ block.description ? block.description|striptags|slice(0, 100) : block.content }}{% else %}{{ badgeLabels[block.content_type] }}{% if block.content %} · {{ block.content|striptags|slice(0, 90) }}{% endif %}{% endif %}</small>
+            <small>{% if block.content_type == 'faq' %}{% set faqCount = block.faq_count|default(0) %}{{ faqCount == 0 ? 'No questions added' : faqCount ~ ' ' ~ (faqCount == 1 ? 'question' : 'questions') }}{% elseif block.content_type == 'file' %}{{ existingFile ? existingFile.original_filename ~ ' • ' ~ existingFile.formatted_size : 'No file selected' }}{% elseif block.content_type == 'video' %}{{ block.description ? block.description|striptags|slice(0, 100) : (videoSource == 'upload' ? (existingVideo ? existingVideo.original_filename ~ ' • ' ~ existingVideo.formatted_size : 'No video selected') : (block.content ? 'YouTube / Vimeo • ' ~ block.content|slice(0, 70) : 'No video URL')) }}{% elseif block.content_type == 'link' %}{{ block.description ? block.description|striptags|slice(0, 100) : block.content }}{% else %}{{ badgeLabels[block.content_type] }}{% if block.content %} · {{ block.content|striptags|slice(0, 90) }}{% endif %}{% endif %}</small>
         </span>
         <div class="kr-block-actions">
             <button type="button" class="kr-btn-icon" data-action="move-up" title="Move up" aria-label="Move content up"><i class="fas fa-arrow-up"></i></button>
@@ -20,7 +22,7 @@
 
     <div class="kr-block-body">
         <div class="form-group mb-3">
-            <label class="form-label fw-bold">{{ block.content_type == 'faq' ? 'Title *' : 'Block Title' }}</label>
+            <label class="form-label fw-bold">{{ block.content_type in ['faq', 'video'] ? 'Block Title *' : 'Block Title' }}</label>
             <input type="text" class="form-control kr-block-title-input" name="kr_title_{{ block.id }}" value="{{ block.title|e('html_attr') }}" maxlength="255" placeholder="Enter a descriptive title" />
         </div>
         {% if block.content_type == 'html' %}
@@ -81,13 +83,41 @@
             </div>
 
         {% elseif block.content_type == 'video' %}
-            <div class="form-group mb-0">
-                <label class="form-label fw-bold">{{ 'Video URL (YouTube or Vimeo)' }}</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="fas fa-video"></i></span>
-                    <input type="url" class="form-control" name="kr_content_{{ block.id }}" value="{{ block.content|e('html_attr') }}" placeholder="https://youtube.com/watch?v=..." />
+            <div class="form-group mb-3">
+                <label class="form-label fw-bold" for="kr_video_description_{{ block.id }}">Description <span class="text-muted fw-normal">(optional)</span></label>
+                <textarea id="kr_video_description_{{ block.id }}" class="form-control kr-video-description" name="kr_description_{{ block.id }}" rows="3" maxlength="500" placeholder="Briefly describe this video.">{{ block.description }}</textarea>
+                <small class="kr-video-description-count">{{ block.description|length }}/500</small>
+            </div>
+            <fieldset class="kr-video-source-fieldset">
+                <legend class="form-label fw-bold">Video Source *</legend>
+                <div class="kr-video-source-options">
+                    <label class="kr-video-source-card{{ videoSource == 'external' ? ' is-selected' : '' }}">
+                        <input type="radio" class="kr-video-source" name="kr_source_type_{{ block.id }}" value="external"{{ videoSource == 'external' ? ' checked' : '' }} />
+                        <span><strong>YouTube / Vimeo</strong><small>External video URL</small></span>
+                    </label>
+                    <label class="kr-video-source-card{{ videoSource == 'upload' ? ' is-selected' : '' }}">
+                        <input type="radio" class="kr-video-source" name="kr_source_type_{{ block.id }}" value="upload"{{ videoSource == 'upload' ? ' checked' : '' }} />
+                        <span><strong>Upload Video</strong><small>MP4, WebM, MOV</small></span>
+                    </label>
                 </div>
-                <small class="kr-help-text">{{ 'Paste a YouTube or Vimeo URL.' }}</small>
+            </fieldset>
+            <div class="kr-video-external{{ videoSource == 'external' ? '' : ' d-none' }}">
+                <label class="form-label fw-bold" for="kr_video_url_{{ block.id }}">Video URL *</label>
+                <div class="kr-link-url-row">
+                    <div class="input-group"><span class="input-group-text"><i class="fas fa-video"></i></span><input id="kr_video_url_{{ block.id }}" type="url" class="form-control kr-video-url" name="kr_content_{{ block.id }}" value="{{ block.content|e('html_attr') }}" placeholder="https://youtube.com/watch?v=..." /></div>
+                    <button type="button" class="forma-button forma-button-v1 kr-preview-video"><i class="fas fa-play"></i> Preview Video</button>
+                </div>
+                <small class="kr-video-validation" role="alert" aria-live="polite"></small>
+                <div class="kr-video-editor-preview d-none"></div>
+            </div>
+            <div class="kr-video-upload{{ videoSource == 'upload' ? '' : ' d-none' }}">
+                <label class="form-label fw-bold">Video File *</label>
+                <div class="knr-file-upload knr-video-upload" data-content-id="{{ block.id }}" data-has-existing="{{ existingVideo ? '1' : '0' }}" data-max-size="{{ videoMaxBytes }}">
+                    <input type="file" id="kr_video_file_{{ block.id }}" name="file" class="knr-file-input" accept=".mp4,.webm,.mov,video/mp4,video/webm,video/quicktime" hidden />
+                    <label class="knr-file-empty-state{{ existingVideo ? ' d-none' : '' }}" for="kr_video_file_{{ block.id }}" role="button" tabindex="0"><span class="knr-file-upload-icon"><i class="fas fa-cloud-upload-alt"></i></span><strong>Select a video to upload</strong><span>Drag and drop a video here, or</span><span class="forma-button forma-button-v1 knr-file-browse">Browse Video</span><small>MP4, WebM, MOV • Maximum {{ videoMaxLabel }}</small></label>
+                    <div class="knr-file-selected-state{{ existingVideo ? '' : ' d-none' }}"><span class="knr-selected-file-icon"><i class="fas fa-file-video"></i></span><span class="knr-selected-file-details"><strong class="knr-selected-file-name">{{ existingVideo ? existingVideo.original_filename : '' }}</strong><small class="knr-selected-file-meta">{{ existingVideo ? existingVideo.extension ~ ' • ' ~ existingVideo.formatted_size : '' }}</small></span><span class="knr-selected-file-actions"><a class="forma-button forma-button-v1 knr-file-download{{ existingVideo ? '' : ' d-none' }}" href="{{ existingVideo ? existingVideo.download_url : '#' }}"><i class="fas fa-play"></i> Preview / Play</a><button type="button" class="forma-button forma-button-v1 knr-file-replace">Replace Video</button><button type="button" class="knr-file-remove d-none" title="Remove selected video"><i class="fas fa-times"></i></button></span></div>
+                    <div class="knr-file-error" role="alert" aria-live="polite"></div>
+                </div>
             </div>
 
         {% elseif block.content_type == 'file' %}

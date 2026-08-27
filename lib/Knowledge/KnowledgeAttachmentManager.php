@@ -47,6 +47,13 @@ class KnowledgeAttachmentManager
 
     const BASE_STORAGE_PATH = '/appLms/knowledgerepo';
     const MAX_FILE_SIZE = 52428800; // 50 MB
+    const MAX_VIDEO_SIZE = 524288000; // 500 MB application cap
+    const VIDEO_EXTENSIONS = ['mp4', 'webm', 'mov'];
+    const VIDEO_MIME_TYPES = [
+        'mp4' => ['video/mp4', 'application/mp4'],
+        'webm' => ['video/webm'],
+        'mov' => ['video/quicktime'],
+    ];
 
     /** @var KnowledgeService */
     private $service;
@@ -65,30 +72,41 @@ class KnowledgeAttachmentManager
      *
      * @return array{ok: bool, errors: string[], attachment: ?array}
      */
-    public function upload(array $file, int $itemId, int $contentId = 0): array
+    public function upload(array $file, int $itemId, int $contentId = 0, string $profile = 'file'): array
     {
+        $isVideo = $profile === 'video';
         if ($itemId <= 0 || $this->service->getItem($itemId) === null) {
             return ['ok' => false, 'errors' => ['Knowledge item not found'], 'attachment' => null];
         }
 
         $uploadError = (int)($file['error'] ?? UPLOAD_ERR_NO_FILE);
         if ($uploadError !== UPLOAD_ERR_OK) {
+            if ($isVideo && in_array($uploadError, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
+                return ['ok' => false, 'errors' => ['The selected video exceeds the maximum file size.'], 'attachment' => null];
+            }
+            if ($isVideo) {
+                return ['ok' => false, 'errors' => ['The video could not be uploaded.'], 'attachment' => null];
+            }
             return ['ok' => false, 'errors' => [$this->uploadErrorMessage($uploadError)], 'attachment' => null];
         }
         if (empty($file['tmp_name']) || !is_uploaded_file($file['tmp_name'])) {
-            return ['ok' => false, 'errors' => ['The uploaded file could not be verified.'], 'attachment' => null];
+            return ['ok' => false, 'errors' => [$isVideo ? 'The video could not be uploaded.' : 'The uploaded file could not be verified.'], 'attachment' => null];
         }
-        if ((int)($file['size'] ?? 0) > self::MAX_FILE_SIZE) {
-            return ['ok' => false, 'errors' => ['The selected file exceeds the maximum allowed size of 50 MB.'], 'attachment' => null];
+        $maxSize = $isVideo ? $this->getEffectiveVideoMaxSize() : self::MAX_FILE_SIZE;
+        if ((int)($file['size'] ?? 0) > $maxSize) {
+            return ['ok' => false, 'errors' => [$isVideo
+                ? 'The selected video exceeds the maximum file size.'
+                : 'The selected file exceeds the maximum allowed size of 50 MB.'], 'attachment' => null];
         }
 
         $originalName = basename((string)$file['name']);
         $extension = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
 
-        if (!in_array($extension, self::ALLOWED_EXTENSIONS, true)) {
+        $allowedExtensions = $isVideo ? self::VIDEO_EXTENSIONS : self::ALLOWED_EXTENSIONS;
+        if (!in_array($extension, $allowedExtensions, true)) {
             \FormaLms\lib\Forma::addError(\Lang::t('_UPLOAD_INVALID_MIMETYPE', 'standard'));
 
-            return ['ok' => false, 'errors' => ['This file type is not allowed.'], 'attachment' => null];
+            return ['ok' => false, 'errors' => [$isVideo ? 'This video format is not supported.' : 'This file type is not allowed.'], 'attachment' => null];
         }
 
         // blocks executables / web-app files regardless of extension
@@ -97,10 +115,11 @@ class KnowledgeAttachmentManager
         }
 
         $mimeType = $this->detectMimeType($file['tmp_name']);
-        if ($mimeType === '' || !in_array($mimeType, self::ALLOWED_MIME_TYPES[$extension] ?? [], true)) {
+        $allowedMimeTypes = $isVideo ? self::VIDEO_MIME_TYPES : self::ALLOWED_MIME_TYPES;
+        if ($mimeType === '' || !in_array($mimeType, $allowedMimeTypes[$extension] ?? [], true)) {
             return [
                 'ok' => false,
-                'errors' => ['The detected file type (' . ($mimeType ?: 'unknown') . ') is not valid for a .' . $extension . ' file.'],
+                'errors' => [$isVideo ? 'This video format is not supported.' : 'The detected file type (' . ($mimeType ?: 'unknown') . ') is not valid for a .' . $extension . ' file.'],
                 'attachment' => null,
             ];
         }
@@ -131,9 +150,9 @@ class KnowledgeAttachmentManager
 
         if (!is_array($result) || empty($result['success'])) {
             $strategyMessage = is_array($result) ? (string)($result['message'] ?? '') : '';
-            $message = $strategyMessage === 'ERR_UPLOAD_FAILED' || $strategyMessage === ''
+            $message = $isVideo ? 'The video could not be uploaded.' : ($strategyMessage === 'ERR_UPLOAD_FAILED' || $strategyMessage === ''
                 ? 'The server could not store the uploaded file.'
-                : $strategyMessage;
+                : $strategyMessage);
 
             return ['ok' => false, 'errors' => [$message], 'attachment' => null];
         }
@@ -150,7 +169,7 @@ class KnowledgeAttachmentManager
         if ($attachmentId <= 0) {
             $this->deleteStoredFile($directory, $storedName);
 
-            return ['ok' => false, 'errors' => ['The file was stored but could not be registered.'], 'attachment' => null];
+            return ['ok' => false, 'errors' => [$isVideo ? 'The video could not be uploaded.' : 'The file was stored but could not be registered.'], 'attachment' => null];
         }
 
         return [
@@ -158,6 +177,34 @@ class KnowledgeAttachmentManager
             'errors' => [],
             'attachment' => $this->service->getAttachment($attachmentId),
         ];
+    }
+
+    public function getEffectiveVideoMaxSize(): int
+    {
+        $limits = [self::MAX_VIDEO_SIZE];
+        foreach (['upload_max_filesize', 'post_max_size'] as $setting) {
+            $bytes = $this->iniBytes((string)ini_get($setting));
+            if ($bytes > 0) {
+                $limits[] = $bytes;
+            }
+        }
+
+        return min($limits);
+    }
+
+    private function iniBytes(string $value): int
+    {
+        $value = trim($value);
+        if ($value === '') {
+            return 0;
+        }
+        $number = (float)$value;
+        switch (strtolower(substr($value, -1))) {
+            case 'g': return (int)($number * 1073741824);
+            case 'm': return (int)($number * 1048576);
+            case 'k': return (int)($number * 1024);
+            default: return (int)$number;
+        }
     }
 
     private function uploadErrorMessage(int $error): string
@@ -282,5 +329,74 @@ class KnowledgeAttachmentManager
             $extension,
             $attachment['original_filename']
         );
+    }
+
+    /** Stream a locally stored video with byte-range support for HTML5 players. */
+    public function streamVideo(array $attachment): void
+    {
+        require_once _base_ . '/lib/lib.upload.php';
+        if (fsMethod()) {
+            $remotePath = rtrim((string)\FormaLms\lib\Get::cfg('fsfilepath'), '/')
+                . $attachment['storage_path'] . '/' . rawurlencode($attachment['stored_filename']);
+            session_write_close();
+            header('Content-Type: ' . ($attachment['mime_type'] ?: 'application/octet-stream'));
+            header('Content-Disposition: inline; filename="' . basename($attachment['original_filename']) . '"');
+            header('Accept-Ranges: bytes');
+            $curl = curl_init($remotePath);
+            curl_setopt($curl, CURLOPT_FOLLOWLOCATION, true);
+            curl_setopt($curl, CURLOPT_RETURNTRANSFER, false);
+            if (!empty($_SERVER['HTTP_RANGE'])) {
+                curl_setopt($curl, CURLOPT_HTTPHEADER, ['Range: ' . $_SERVER['HTTP_RANGE']]);
+            }
+            curl_setopt($curl, CURLOPT_WRITEFUNCTION, static function ($handle, string $chunk): int {
+                echo $chunk;
+                flush();
+                return strlen($chunk);
+            });
+            curl_exec($curl);
+            curl_close($curl);
+            exit;
+        }
+
+        $path = rtrim(_files_, '/\\') . $attachment['storage_path'] . '/' . $attachment['stored_filename'];
+        $realBase = realpath(_files_ . self::BASE_STORAGE_PATH);
+        $realPath = realpath($path);
+        if ($realPath === false || $realBase === false || strpos($realPath, $realBase) !== 0 || !is_file($realPath)) {
+            http_response_code(404);
+            exit;
+        }
+
+        $size = filesize($realPath);
+        $start = 0;
+        $end = $size - 1;
+        if (!empty($_SERVER['HTTP_RANGE']) && preg_match('/bytes=(\d*)-(\d*)/', $_SERVER['HTTP_RANGE'], $match)) {
+            $start = $match[1] === '' ? 0 : (int)$match[1];
+            $end = $match[2] === '' ? $end : min((int)$match[2], $end);
+            if ($start > $end || $start >= $size) {
+                header('Content-Range: bytes */' . $size);
+                http_response_code(416);
+                exit;
+            }
+            http_response_code(206);
+            header('Content-Range: bytes ' . $start . '-' . $end . '/' . $size);
+        }
+
+        session_write_close();
+        header('Content-Type: ' . ($attachment['mime_type'] ?: 'application/octet-stream'));
+        header('Content-Disposition: inline; filename="' . basename($attachment['original_filename']) . '"');
+        header('Accept-Ranges: bytes');
+        header('Content-Length: ' . ($end - $start + 1));
+        $handle = fopen($realPath, 'rb');
+        fseek($handle, $start);
+        $remaining = $end - $start + 1;
+        while ($remaining > 0 && !feof($handle)) {
+            $chunk = fread($handle, min(1048576, $remaining));
+            if ($chunk === false) { break; }
+            echo $chunk;
+            $remaining -= strlen($chunk);
+            flush();
+        }
+        fclose($handle);
+        exit;
     }
 }

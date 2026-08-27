@@ -60,7 +60,7 @@ class UtilExtension extends \Twig\Extension\AbstractExtension
                 return is1GovSource();
             }),
             new TwigFunction('Util_use1GovBranding', function () {
-                return is1Gov() && is1GovSource();
+                return is1Gov();
             }),
             new TwigFunction('Util_get1GovToggles', function () {
                 if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
@@ -70,7 +70,7 @@ class UtilExtension extends \Twig\Extension\AbstractExtension
                 return null;
             }),
             new TwigFunction('Util_get1GovLocalTestToggles', function () {
-                if (!is1Gov() || !is1GovSource()) {
+                if (!is1Gov()) {
                     return null;
                 }
 

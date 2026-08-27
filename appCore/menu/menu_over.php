@@ -371,7 +371,7 @@ function isHiddenMenu($menu)
 
 function getAdminProfile()
 {
-  $is1Gov = is1Gov() && is1GovSource();
+  $is1Gov = is1Gov();
   $logoutUrl = FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _logout_;
   $profileLink = $profileUrl = '';
   if (FormaLms\lib\Get::sett('profile_modify', 'allow') != 'disallow') {

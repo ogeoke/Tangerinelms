@@ -14,7 +14,7 @@
 
     <div class="kr-user-browse-layout{{ tag|default(null) ? ' kr-user-browse-layout--tag' : '' }}">
     <section class="kr-user-results-panel">
-        <form method="get" action="index.php" class="kr-user-filter-form kr-user-filter-form--results{{ category|default(null) ? ' kr-user-filter-form--category' : '' }}">
+        <form method="get" action="index.php" class="kr-user-filter-form kr-user-filter-form--results{% if category|default(null) %} kr-user-filter-form--category{% elseif tag|default(null) %} kr-user-filter-form--tag{% else %} kr-user-filter-form--search{% endif %}">
             {% if category|default(null) %}<input type="hidden" name="r" value="lms/knowledgerepo/category" /><input type="hidden" name="id" value="{{ category.id }}" />
             {% elseif tag|default(null) %}<input type="hidden" name="r" value="lms/knowledgerepo/tag" /><input type="hidden" name="id" value="{{ tag.id }}" />
             {% else %}<input type="hidden" name="r" value="lms/knowledgerepo/search" />{% endif %}
@@ -25,7 +25,7 @@
             {% endif %}
             {% if not category|default(null) and not tag|default(null) %}<div><label for="kr_results_tag">Tag</label><select id="kr_results_tag" class="form-select" name="tag"><option value="">All tags</option>{% for option in tags %}<option value="{{ option.id }}" {{ tagId == option.id ? 'selected' }}>{{ option.name }}</option>{% endfor %}</select></div>{% endif %}
             <div><label for="kr_results_sort">Sort by</label><select id="kr_results_sort" class="form-select" name="sort"><option value="relevance" {{ selectedSort == 'relevance' ? 'selected' }}>Relevance</option><option value="updated" {{ selectedSort == 'updated' ? 'selected' }}>Recently updated</option><option value="newest" {{ selectedSort == 'newest' ? 'selected' }}>Newest published</option><option value="title" {{ selectedSort == 'title' ? 'selected' }}>Title A–Z</option><option value="popular" {{ selectedSort == 'popular' ? 'selected' }}>Most viewed</option></select></div>
-            <div class="kr-action-group kr-user-filter-actions{{ category|default(null) ? ' kr-user-filter-actions--inline' : '' }}"><button type="submit" class="forma-button"><i class="fas fa-search"></i> Search</button><a href="{% if category|default(null) %}index.php?r=lms/knowledgerepo/category&amp;id={{ category.id }}{% elseif tag|default(null) %}index.php?r=lms/knowledgerepo/tag&amp;id={{ tag.id }}{% else %}index.php?r=lms/knowledgerepo/search{% endif %}" class="forma-button forma-button-v1">Reset</a></div>
+            <div class="kr-action-group kr-user-filter-actions kr-user-filter-actions--inline"><button type="submit" class="forma-button"><i class="fas fa-search"></i> Search</button><a href="{% if category|default(null) %}index.php?r=lms/knowledgerepo/category&amp;id={{ category.id }}{% elseif tag|default(null) %}index.php?r=lms/knowledgerepo/tag&amp;id={{ tag.id }}{% else %}index.php?r=lms/knowledgerepo/search{% endif %}" class="forma-button forma-button-v1">Reset</a></div>
         </form>
 
         <div class="kr-user-results-heading">

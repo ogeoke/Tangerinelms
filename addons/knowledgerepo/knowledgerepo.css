@@ -1658,14 +1658,14 @@ mark.kr-highlight {
 .kr-user-compact-list strong { color: #26354d; font-size: 13px; overflow-wrap: anywhere; }
 .kr-user-compact-list small { margin-top: 2px; color: #7b8794; font-size: 11px; }
 .kr-user-compact-list > a > i { color: #98a2b3; font-size: 9px; }
-.kr-user-filter-form { display: grid; grid-template-columns: minmax(220px, 1.4fr) repeat(4, minmax(120px, .65fr)) auto; align-items: end; gap: 13px; padding: 18px; border: 1px solid var(--kr-user-border); border-radius: 11px; background: #fbfcfd; }
+.kr-user-filter-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 13px; padding: 18px; border: 1px solid var(--kr-user-border); border-radius: 11px; background: #fbfcfd; }
+.kr-user-filter-form > div:not(.kr-user-filter-actions) { flex: 1 1 130px; min-width: 0; }
+.kr-user-filter-form > .kr-user-filter-search { flex: 2 1 220px; min-width: 0; }
 .kr-user-filter-form label { display: block; margin-bottom: 6px; color: #475467; font-size: 12px; font-weight: 600; }
 .kr-user-filter-form .form-control, .kr-user-filter-form .form-select { width: 100%; min-height: 42px; }
-.kr-user-filter-actions { align-self: end; }
+.kr-user-filter-actions { flex: 0 0 auto; align-self: flex-end; min-width: max-content; }
 .kr-user-filter-actions .forma-button { min-height: 42px; }
-.kr-user-filter-form--explore { grid-template-columns: minmax(220px, 1.6fr) minmax(130px, .7fr) minmax(150px, .8fr) minmax(130px, .7fr) auto; }
-.kr-user-filter-form--category { grid-template-columns: minmax(250px, 1fr) minmax(140px, 180px) auto; }
-.kr-user-filter-actions--inline { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; }
+.kr-action-group.kr-user-filter-actions--inline { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; }
 .kr-user-filter-actions--inline .forma-button { width: auto; flex: 0 0 auto; }
 .kr-user-results-panel { overflow: hidden; margin-top: 18px; padding: 18px; }
 .kr-user-browse-layout { min-width: 0; }
@@ -1743,17 +1743,8 @@ mark.kr-highlight {
 .kr-user-inline-empty strong { color: #344054; font-size: 13px; }
 .kr-user-inline-empty small { margin-top: 2px; font-size: 11px; }
 
-@media (max-width: 1199.98px) {
-    .kr-user-filter-form--explore { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .kr-user-filter-form--explore .kr-user-filter-search { grid-column: 1 / -1; }
-}
-
 @media (max-width: 991.98px) {
     .kr-user-category-grid, .kr-user-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .kr-user-filter-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .kr-user-filter-form--explore { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .kr-user-filter-form--category { grid-template-columns: minmax(0, 1fr) auto; }
-    .kr-user-filter-search { grid-column: 1 / -1; }
     .kr-user-detail-layout { grid-template-columns: minmax(0, 2fr) minmax(230px, 1fr); gap: 16px; }
     .kr-user-featured-recent .kr-featured-grid { grid-template-columns: 1fr; }
     .kr-user-browse-layout--tag { grid-template-columns: 1fr; }
@@ -1779,14 +1770,13 @@ mark.kr-highlight {
     .kr-user-search > i { align-self: center; }
     .kr-user-search input { flex: 1 1 calc(100% - 38px); }
     .kr-user-search .forma-button { width: 100%; }
-    .kr-user-filter-form { grid-template-columns: 1fr; padding: 15px; }
-    .kr-user-filter-form--category { grid-template-columns: 1fr; }
-    .kr-user-filter-search { grid-column: auto; }
+    .kr-user-filter-form { padding: 15px; }
+    .kr-user-filter-form > div:not(.kr-user-filter-actions),
+    .kr-user-filter-form > .kr-user-filter-search { flex-basis: 100%; width: 100%; }
     .kr-user-category-card { min-height: 100px; padding: 14px; }
     .kr-knowledge-card__main { padding: 15px 14px 10px; }
     .kr-knowledge-card__footer { align-items: flex-start; flex-direction: column; padding: 10px 14px 14px; }
-    .kr-user-filter-actions { display: flex; flex-direction: row; flex-wrap: wrap; }
-    .kr-user-filter-actions--inline { flex-wrap: wrap; }
+    .kr-user-filter-actions { display: flex; flex-direction: row; }
     .kr-user-filter-actions .forma-button { width: auto; }
     .kr-user-detail .kr-preview-article { border-radius: 10px; }
     .kr-user-section-heading { align-items: flex-start; flex-direction: column; }

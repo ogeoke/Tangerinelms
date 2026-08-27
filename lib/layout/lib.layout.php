@@ -770,7 +770,7 @@ class Layout
         $secondaryTextColor = FormaLms\lib\Get::sett('color_secondary_text', '') ?: \EnvUtil::getEnv('COLOR_SECONDARY_TEXT');
         $footerBgColor = FormaLms\lib\Get::sett('color_footer_bg', '') ?: \EnvUtil::getEnv('COLOR_FOOTER_BG');
 
-        // Check if this is a 1Gov instance
+        // Check if this is a 1Gov instance with 1Gov source (not direct base domain access)
         $is1Gov = self::use1GovBranding();
 
         // Default to 1Gov logo if applicable, otherwise use custom logo setting
@@ -857,7 +857,7 @@ class Layout
             $path = substr($path, 3);
         }
 
-        // Default 1Gov logos and favicon for 1Gov instances
+        // Default 1Gov logos and favicon if this is a 1Gov instance accessed via 1Gov source
         $is1Gov = self::use1GovBranding();
 
         $logo = [
@@ -1147,22 +1147,12 @@ class Layout
     }
 
         $notifyBadge = ($totalNotifications > 0) ? '<span class="badge badge-dot badge-danger position-absolute" style="right:10px;"></span>' : '';
-        $is1Gov = self::use1GovBranding();
-        $notificationIcon = $is1Gov
-            ? '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
-               fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-               stroke-linejoin="round" class="lucide lucide-bell" aria-hidden="true">
-            <path d="M10.268 21a2 2 0 0 0 3.464 0"></path>
-            <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path>
-          </svg>'
-            : '<i class="icon-Notifications"><span class="path1"></span><span class="path2"></span></i>';
-        $notificationAriaLabel = $is1Gov ? ' aria-label="Notifications"' : '';
 
         return <<<HTML
       <li class="dropdown notifications-menu">
-        <a href="#" class="waves-effect waves-light bg-theme dropdown-toggle position-relative onegov-header-toggle main-header-toggle" data-bs-toggle="dropdown" title="Notifications"{$notificationAriaLabel}>
+        <a href="#" class="waves-effect waves-light bg-theme dropdown-toggle position-relative onegov-header-toggle main-header-toggle" data-bs-toggle="dropdown" title="Notifications">
           {$notifyBadge}
-          {$notificationIcon}
+          <i class="icon-Notifications"><span class="path1"></span><span class="path2"></span></i>
         </a>
         <ul class="dropdown-menu animated bounceIn">
           <li class="header">
@@ -1229,12 +1219,12 @@ class Layout
 
     /**
      * Whether to apply 1Gov branding (logo, favicon, colors).
-     * The instance configuration is the source of truth so local 1Gov
-     * integrations render the same layout as the portal.
+     * Returns true only when the instance is 1Gov AND the request
+     * originates from the 1Gov portal (not direct access from the base domain).
      */
     private static function use1GovBranding(): bool
     {
-        return \FormaLms\lib\OneGov\OneGovAuthService::is1Gov();
+        return \FormaLms\lib\OneGov\OneGovAuthService::is1Gov() && is1GovSource();
     }
 
 }

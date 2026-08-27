@@ -60,7 +60,7 @@ class UtilExtension extends \Twig\Extension\AbstractExtension
                 return is1GovSource();
             }),
             new TwigFunction('Util_use1GovBranding', function () {
-                return is1Gov();
+                return is1Gov() && is1GovSource();
             }),
             new TwigFunction('Util_get1GovToggles', function () {
                 if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
@@ -68,38 +68,6 @@ class UtilExtension extends \Twig\Extension\AbstractExtension
                     return \FormaLms\lib\OneGov\OneGovAuthService::getToggleDetails();
                 }
                 return null;
-            }),
-            new TwigFunction('Util_get1GovLocalTestToggles', function () {
-                if (!is1Gov()) {
-                    return null;
-                }
-
-                return [
-                    'appsToggle' => [
-                        [
-                            'name' => 'Gov ECMS',
-                            'app' => 'wfm',
-                            'logo' => 'https://www.convergenceondemand.com/static/img/1Gov/ECMS.svg',
-                            'url' => 'https://govtest.convergenceondemand.com/wfm/',
-                        ],
-                        [
-                            'name' => 'Gov InMail',
-                            'app' => 'govmail',
-                            'logo' => 'https://www.convergenceondemand.com/static/img/1Gov/Email.png',
-                            'url' => 'https://govtest.convergenceondemand.com/govmail/',
-                        ],
-                        [
-                            'name' => 'Gov Drive',
-                            'app' => 'cde',
-                            'logo' => 'https://www.convergenceondemand.com/static/img/1Gov/GovDrive3.svg',
-                            'url' => 'https://govtest.convergenceondemand.com/cde/',
-                        ],
-                    ],
-                    'adminUI' => [
-                        'name' => '1Gov Admin',
-                        'url' => 'https://govtest.convergenceondemand.com/admin/tenant',
-                    ],
-                ];
             }),
         ];
     }

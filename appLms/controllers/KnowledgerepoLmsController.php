@@ -63,12 +63,12 @@ class KnowledgerepoLmsController extends LmsController
         if (!isset($this->typeLabels()[$type])) {
             $type = '';
         }
-        $categoryId = max(0, (int)\FormaLms\lib\Get::req('category', DOTY_INT, 0));
+        $categoryId = $this->positiveFilterId('category');
         $tagValue = trim((string)\FormaLms\lib\Get::req('tag', DOTY_MIXED, ''));
-        $tagId = ctype_digit($tagValue) ? (int)$tagValue : 0;
+        $tagId = ctype_digit($tagValue) && (int)$tagValue > 0 ? (int)$tagValue : 0;
         if ($tagId === 0 && $tagValue !== '') {
             $tag = $this->model->getTagBySlug($tagValue);
-            $tagId = $tag ? (int)$tag['id'] : -1;
+            $tagId = $tag ? (int)$tag['id'] : 0;
         }
 
         $filters = ['type' => $type, 'tag_id' => $tagId, 'browse_all' => true];
@@ -121,7 +121,7 @@ class KnowledgerepoLmsController extends LmsController
         if (!isset($this->typeLabels()[$type])) {
             $type = '';
         }
-        $categoryId = max(0, (int)\FormaLms\lib\Get::req('category', DOTY_INT, 0));
+        $categoryId = $this->positiveFilterId('category');
         $filters = ['tag_id' => $tagId, 'type' => $type];
         if ($categoryId > 0) {
             $categoryIds = $this->model->getCategoryDescendantIds($categoryId);
@@ -217,19 +217,32 @@ class KnowledgerepoLmsController extends LmsController
         }
 
         $route = 'lms/knowledgerepo/search';
-        $query = ['q' => $term, 'sort' => $sort, 'per_page' => $perPage];
+        $query = ['sort' => $sort, 'per_page' => $perPage];
+        if ($term !== '') {
+            $query['q'] = $term;
+        }
         if (!empty($extra['category'])) {
             $route = 'lms/knowledgerepo/category';
             $query['id'] = (int)$extra['category']['id'];
         } elseif (!empty($extra['tag'])) {
             $route = 'lms/knowledgerepo/tag';
             $query['id'] = (int)$extra['tag']['id'];
-            $query['type'] = (string)($filters['type'] ?? '');
-            $query['category'] = (int)($extra['categoryId'] ?? 0);
+            if (!empty($filters['type'])) {
+                $query['type'] = (string)$filters['type'];
+            }
+            if ((int)($extra['categoryId'] ?? 0) > 0) {
+                $query['category'] = (int)$extra['categoryId'];
+            }
         } else {
-            $query['type'] = (string)($filters['type'] ?? '');
-            $query['category'] = (int)($extra['categoryId'] ?? 0);
-            $query['tag'] = (int)($extra['tagId'] ?? 0);
+            if (!empty($filters['type'])) {
+                $query['type'] = (string)$filters['type'];
+            }
+            if ((int)($extra['categoryId'] ?? 0) > 0) {
+                $query['category'] = (int)$extra['categoryId'];
+            }
+            if ((int)($extra['tagId'] ?? 0) > 0) {
+                $query['tag'] = (int)$extra['tagId'];
+            }
         }
         $queryBase = 'index.php?r=' . $route . '&' . http_build_query($query);
 
@@ -251,7 +264,18 @@ class KnowledgerepoLmsController extends LmsController
             'tagId' => (int)($extra['tagId'] ?? 0),
             'itemUrl' => 'index.php?r=lms/knowledgerepo/view&id=',
             'popularTags' => $this->service->getPopularTags(16),
+            'isSearchPage' => empty($extra['category']) && empty($extra['tag']),
         ], $extra));
+    }
+
+    private function positiveFilterId(string $name): int
+    {
+        $value = trim((string)\FormaLms\lib\Get::req($name, DOTY_MIXED, ''));
+        if ($value === '' || $value === '0' || !ctype_digit($value)) {
+            return 0;
+        }
+
+        return max(0, (int)$value);
     }
 
     private function requestTerm(): string

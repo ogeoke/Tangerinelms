@@ -997,13 +997,13 @@ class KnowledgeService
             $where[] = 'ki.type = ' . $this->q($filters['type']);
         }
         if (!empty($filters['category_ids']) && is_array($filters['category_ids'])) {
-            $categoryIds = array_values(array_filter(array_map('intval', $filters['category_ids'])));
+            $categoryIds = array_values(array_filter(array_map('intval', $filters['category_ids']), static function (int $id): bool { return $id > 0; }));
             $where[] = $categoryIds ? 'ki.category_id IN (' . implode(',', $categoryIds) . ')' : '1=0';
-        } elseif (!empty($filters['category_id'])) {
-            $where[] = 'ki.category_id = ' . $this->i($filters['category_id']);
+        } elseif ((int)($filters['category_id'] ?? 0) > 0) {
+            $where[] = 'ki.category_id = ' . $this->i((int)$filters['category_id']);
         }
-        if (!empty($filters['tag_id'])) {
-            $where[] = 'EXISTS (SELECT 1 FROM knowledge_item_tag kitf WHERE kitf.knowledge_item_id = ki.id AND kitf.tag_id = ' . $this->i($filters['tag_id']) . ')';
+        if ((int)($filters['tag_id'] ?? 0) > 0) {
+            $where[] = 'EXISTS (SELECT 1 FROM knowledge_item_tag kitf WHERE kitf.knowledge_item_id = ki.id AND kitf.tag_id = ' . $this->i((int)$filters['tag_id']) . ')';
         }
 
         if ($term !== '') {

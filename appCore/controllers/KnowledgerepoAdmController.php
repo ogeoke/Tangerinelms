@@ -658,12 +658,6 @@ class KnowledgerepoAdmController extends AdmController
         }
 
         $allCategories = $this->model->getCategoryTree();
-        $childParents = [];
-        foreach ($allCategories as $category) {
-            if ($category['parent_id'] !== null) {
-                $childParents[(int)$category['parent_id']] = true;
-            }
-        }
         $categories = array_values(array_filter($allCategories, static function (array $category) use ($filters): bool {
             if ($filters['search'] !== '') {
                 $haystack = $category['name'] . ' ' . $category['description'] . ' ' . $category['slug'];
@@ -686,7 +680,6 @@ class KnowledgerepoAdmController extends AdmController
 
         foreach ($categories as &$category) {
             $category['item_count'] = (int)($counts[$category['id']] ?? 0);
-            $category['has_children'] = isset($childParents[$category['id']]);
         }
         unset($category);
 
@@ -697,6 +690,20 @@ class KnowledgerepoAdmController extends AdmController
             $startIndex = 0;
         }
         $categories = array_slice($categories, $startIndex, $results);
+
+        // A toggle is useful only when at least one child is present in the
+        // rendered hierarchy. Build this map once from the current page so
+        // filters and pagination never produce an empty expand control.
+        $visibleChildParents = [];
+        foreach ($categories as $category) {
+            if ($category['parent_id'] !== null) {
+                $visibleChildParents[(int)$category['parent_id']] = true;
+            }
+        }
+        foreach ($categories as &$category) {
+            $category['has_children'] = isset($visibleChildParents[(int)$category['id']]);
+        }
+        unset($category);
 
         $queryBase = 'index.php?r=adm/knowledgerepo/categories'
             . '&filter_text=' . urlencode($filters['search'])

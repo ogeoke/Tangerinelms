@@ -583,57 +583,80 @@ class KnowledgeService
         $title = trim((string)($data['title'] ?? ''));
 
         if ($itemId <= 0 || $this->getItem($itemId) === null) {
-            $errors[] = 'Knowledge item not found';
+            $errors['knowledge_item_id'] = 'Knowledge item not found.';
         }
         if (!in_array($contentType, $this->getContentTypes(), true)) {
-            $contentType = self::CONTENT_HTML;
+            $errors['content_type'] = 'Invalid content type.';
         }
 
         $content = (string)($data['content'] ?? '');
         $description = trim((string)($data['description'] ?? ''));
-        $question = trim((string)($data['question'] ?? ''));
-        $answer = (string)($data['answer'] ?? '');
         $faqItems = isset($data['faq_items']) && is_array($data['faq_items']) ? $data['faq_items'] : [];
 
-        if ($id > 0 && $contentType === self::CONTENT_FAQ) {
-            if ($title === '') {
-                $errors[] = 'The FAQ title is required.';
-            }
-            $faqItems = $this->validateFaqItems($faqItems, $errors);
-            if (!$faqItems) {
-                $errors[] = 'At least one FAQ item is required.';
-            }
-        }
-        if ($id > 0 && $contentType === self::CONTENT_FILE && $title === '') {
-            $errors[] = 'The file content title is required.';
-        }
-        if ($id > 0 && $contentType === self::CONTENT_LINK && $title === '') {
-            $errors[] = 'The link title is required.';
-        }
         if (mb_strlen($description) > 500) {
-            $errors[] = 'The description cannot exceed 500 characters.';
+            $errors['description'] = 'The description cannot exceed 500 characters.';
         }
-        if ($id > 0 && in_array($contentType, [self::CONTENT_LINK, self::CONTENT_VIDEO], true)) {
-            $content = $this->sanitizeUrl(trim($content));
-            if ($contentType === self::CONTENT_LINK && !preg_match('#^https?://#i', $content)) {
-                $content = '';
+
+        if ($id > 0 && $title === '') {
+            $errors['title'] = 'Title is required.';
+        }
+
+        if (!isset($errors['content_type'])) {
+            switch ($contentType) {
+                case self::CONTENT_HTML:
+                    $content = $this->sanitizeHtml($content);
+                    if ($id > 0 && trim(html_entity_decode(strip_tags($content), ENT_QUOTES | ENT_HTML5, 'UTF-8')) === '') {
+                        $errors['content'] = 'Content is required.';
+                    }
+                    break;
+
+                case self::CONTENT_FILE:
+                    $content = $this->sanitizeHtml($content);
+                    if ($id > 0 && empty($data['file_available'])) {
+                        $errors['file'] = 'A file is required.';
+                    }
+                    break;
+
+                case self::CONTENT_FAQ:
+                    $content = $this->sanitizeHtml($content);
+                    if ($id > 0) {
+                        $faqItems = $this->validateFaqItems($faqItems, $errors);
+                        if (!$faqItems) {
+                            $errors['faq_items'] = 'At least one FAQ item is required.';
+                        }
+                    }
+                    break;
+
+                case self::CONTENT_LINK:
+                    if ($id > 0) {
+                        $rawUrl = trim($content);
+                        if ($rawUrl === '') {
+                            $errors['url'] = 'URL is required.';
+                        } elseif (!preg_match('#^https?://#i', $rawUrl)) {
+                            $errors['url'] = 'Only HTTP and HTTPS links are allowed.';
+                        } elseif (filter_var($rawUrl, FILTER_VALIDATE_URL) === false) {
+                            $errors['url'] = 'Please enter a valid URL.';
+                        } else {
+                            $content = $this->sanitizeUrl($rawUrl);
+                        }
+                    }
+                    break;
+
+                case self::CONTENT_VIDEO:
+                    if ($id > 0) {
+                        $rawUrl = trim($content);
+                        if ($rawUrl === '') {
+                            $errors['video_url'] = 'Video URL is required.';
+                        } elseif (filter_var($rawUrl, FILTER_VALIDATE_URL) === false) {
+                            $errors['video_url'] = 'Please enter a valid video URL.';
+                        } elseif ($this->videoEmbedUrl($rawUrl) === null) {
+                            $errors['video_url'] = 'Unsupported video provider.';
+                        } else {
+                            $content = $this->sanitizeUrl($rawUrl);
+                        }
+                    }
+                    break;
             }
-            if ($content === '') {
-                $errors[] = $contentType === self::CONTENT_VIDEO
-                    ? 'A valid YouTube or Vimeo URL is required.'
-                    : 'A valid link URL is required.';
-            }
-        }
-        if ($contentType === self::CONTENT_HTML) {
-            $content = $this->sanitizeHtml($content);
-        }
-        if ($contentType === self::CONTENT_FILE) {
-            $content = $this->sanitizeHtml($content);
-        }
-        if ($contentType === self::CONTENT_FAQ) {
-            $content = $this->sanitizeHtml($content);
-            $question = '';
-            $answer = '';
         }
 
         if (!empty($errors)) {
@@ -645,7 +668,7 @@ class KnowledgeService
         if ($id > 0) {
             $current = $this->getContent($id);
             if ($current === null) {
-                return ['ok' => false, 'errors' => ['Knowledge item not found'], 'id' => $id];
+                return ['ok' => false, 'errors' => ['id' => 'Content block not found.'], 'id' => $id];
             }
 
             $query = 'UPDATE knowledge_contents SET '
@@ -653,8 +676,6 @@ class KnowledgeService
                 . 'title = ' . $this->qn($title) . ', '
                 . 'description = ' . $this->qn($description) . ', '
                 . 'content = ' . $this->qn($content) . ', '
-                . 'question = ' . $this->qn($question) . ', '
-                . 'answer = ' . $this->qn($answer) . ', '
                 . 'updated_at = ' . $now . ' '
                 . 'WHERE id = ' . $this->i($id);
 
@@ -669,25 +690,27 @@ class KnowledgeService
                 $ok ? sql_commit() : sql_rollback();
             }
 
-            return ['ok' => $ok, 'errors' => [], 'id' => $id];
+            return [
+                'ok' => $ok,
+                'errors' => $ok ? [] : ['_global' => 'Unable to save this content block.'],
+                'id' => $id,
+            ];
         }
 
         $sortOrder = $this->nextSortOrder($itemId);
 
         $query = 'INSERT INTO knowledge_contents '
-            . '(knowledge_item_id, content_type, title, description, content, question, answer, sort_order, created_at, updated_at) VALUES ('
+            . '(knowledge_item_id, content_type, title, description, content, sort_order, created_at, updated_at) VALUES ('
             . $this->i($itemId) . ', '
             . $this->q($contentType) . ', '
             . $this->qn($title) . ', '
             . $this->qn($description) . ', '
             . $this->qn($content) . ', '
-            . $this->qn($question) . ', '
-            . $this->qn($answer) . ', '
             . $this->i($sortOrder) . ', '
             . $now . ', ' . $now . ')';
 
         if (!sql_query($query)) {
-            return ['ok' => false, 'errors' => ['Operation failed.'], 'id' => 0];
+            return ['ok' => false, 'errors' => ['_global' => 'Unable to save this content block.'], 'id' => 0];
         }
 
         return ['ok' => true, 'errors' => [], 'id' => (int)sql_insert_id()];
@@ -701,7 +724,7 @@ class KnowledgeService
         }
 
         sql_start_transaction();
-        $childrenDeleted = (bool)sql_query('DELETE FROM knowledge_faq_items WHERE content_id = ' . $this->i($contentId));
+        $childrenDeleted = $this->deleteFaqItemsByContentId($contentId);
         $parentDeleted = $childrenDeleted && (bool)sql_query('DELETE FROM knowledge_contents WHERE id = ' . $this->i($contentId));
         $parentDeleted ? sql_commit() : sql_rollback();
 
@@ -752,6 +775,11 @@ class KnowledgeService
         return (bool)sql_query('DELETE FROM knowledge_faq_items WHERE id = ' . $this->i($faqItemId));
     }
 
+    public function deleteFaqItemsByContentId(int $contentId): bool
+    {
+        return (bool)sql_query('DELETE FROM knowledge_faq_items WHERE content_id = ' . $this->i($contentId));
+    }
+
     public function reorderFaqItems(int $contentId, array $ids): bool
     {
         foreach (array_values(array_unique(array_map('intval', $ids))) as $position => $id) {
@@ -766,9 +794,9 @@ class KnowledgeService
 
     public function countFaqItems(int $contentId): int
     {
-        $items = $this->getFaqItems($contentId);
+        $res = sql_query('SELECT COUNT(*) AS faq_count FROM knowledge_faq_items WHERE content_id = ' . $this->i($contentId));
 
-        return count($items);
+        return $res && ($row = sql_fetch_assoc($res)) ? (int)$row['faq_count'] : 0;
     }
 
     /**
@@ -836,8 +864,6 @@ class KnowledgeService
             'title' => (string)($row['title'] ?? ''),
             'description' => (string)($row['description'] ?? ''),
             'content' => (string)($row['content'] ?? ''),
-            'question' => (string)($row['question'] ?? ''),
-            'answer' => (string)($row['answer'] ?? ''),
             'sort_order' => (int)$row['sort_order'],
         ];
     }
@@ -856,16 +882,6 @@ class KnowledgeService
                 continue;
             }
             $items = $map[(int)$row['id']] ?? [];
-            if (!$items && trim($row['question']) !== '') {
-                $items[] = [
-                    'id' => 0,
-                    'content_id' => (int)$row['id'],
-                    'question' => $row['question'],
-                    'answer' => $row['answer'],
-                    'sort_order' => 1,
-                    'legacy' => true,
-                ];
-            }
             $row['faq_items'] = $items;
             $row['faq_count'] = count($items);
         }
@@ -889,10 +905,10 @@ class KnowledgeService
                 continue;
             }
             if ($question === '') {
-                $errors[] = 'Question is required.';
+                $errors['faq_items.' . $index . '.question'] = 'Question ' . ($index + 1) . ' is required.';
             }
             if ($answerText === '') {
-                $errors[] = 'Answer is required.';
+                $errors['faq_items.' . $index . '.answer'] = 'Answer for question ' . ($index + 1) . ' is required.';
             }
             $normalized[] = [
                 'id' => (int)($item['id'] ?? 0),
@@ -969,7 +985,7 @@ class KnowledgeService
 
             $where[] = '(ki.title LIKE ' . $like
                 . ' OR ki.summary LIKE ' . $like
-                . ' OR EXISTS (SELECT 1 FROM knowledge_contents kc WHERE kc.knowledge_item_id = ki.id AND (kc.content LIKE ' . $like . ' OR kc.description LIKE ' . $like . ' OR kc.question LIKE ' . $like . ' OR kc.answer LIKE ' . $like . ' OR kc.title LIKE ' . $like . '))'
+                . ' OR EXISTS (SELECT 1 FROM knowledge_contents kc WHERE kc.knowledge_item_id = ki.id AND (kc.content LIKE ' . $like . ' OR kc.description LIKE ' . $like . ' OR kc.title LIKE ' . $like . '))'
                 . ' OR EXISTS (SELECT 1 FROM knowledge_contents kfc JOIN knowledge_faq_items kfi ON kfi.content_id = kfc.id WHERE kfc.knowledge_item_id = ki.id AND (kfi.question LIKE ' . $like . ' OR kfi.answer LIKE ' . $like . '))'
                 . ' OR EXISTS (SELECT 1 FROM knowledge_item_tag kit JOIN knowledge_tags kt ON kt.id = kit.tag_id WHERE kit.knowledge_item_id = ki.id AND (kt.name LIKE ' . $like . ' OR kt.slug LIKE ' . $like . '))'
                 . ' OR EXISTS (SELECT 1 FROM knowledge_attachments ka WHERE ka.knowledge_item_id = ki.id AND ka.original_filename LIKE ' . $like . '))';
@@ -978,7 +994,8 @@ class KnowledgeService
                 . ' + CASE WHEN ki.summary LIKE ' . $like . ' THEN 2 ELSE 0 END'
                 . ' + CASE WHEN EXISTS (SELECT 1 FROM knowledge_item_tag kitr JOIN knowledge_tags ktr ON ktr.id = kitr.tag_id WHERE kitr.knowledge_item_id = ki.id AND ktr.name LIKE ' . $like . ') THEN 2 ELSE 0 END'
                 . ' + CASE WHEN EXISTS (SELECT 1 FROM knowledge_attachments kar WHERE kar.knowledge_item_id = ki.id AND kar.original_filename LIKE ' . $like . ') THEN 2 ELSE 0 END'
-                . ' + CASE WHEN EXISTS (SELECT 1 FROM knowledge_contents kcr WHERE kcr.knowledge_item_id = ki.id AND (kcr.content LIKE ' . $like . ' OR kcr.description LIKE ' . $like . ' OR kcr.question LIKE ' . $like . ' OR kcr.answer LIKE ' . $like . ')) THEN 1 ELSE 0 END)';
+                . ' + CASE WHEN EXISTS (SELECT 1 FROM knowledge_contents kcr WHERE kcr.knowledge_item_id = ki.id AND (kcr.content LIKE ' . $like . ' OR kcr.description LIKE ' . $like . ')) THEN 1 ELSE 0 END'
+                . ' + CASE WHEN EXISTS (SELECT 1 FROM knowledge_contents kfr JOIN knowledge_faq_items kfir ON kfir.content_id = kfr.id WHERE kfr.knowledge_item_id = ki.id AND (kfir.question LIKE ' . $like . ' OR kfir.answer LIKE ' . $like . ')) THEN 1 ELSE 0 END)';
 
             $order = $relevance . ' DESC, ' . $order;
         }

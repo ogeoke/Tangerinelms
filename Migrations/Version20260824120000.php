@@ -29,7 +29,6 @@ final class Version20260824120000 extends AbstractMigration
         $this->registerAclRoles();
         $this->createTables();
         $this->ensureContentDescriptionColumn($schema);
-        $this->migrateLegacyFaqItems();
         $this->addSetting();
         $this->addMenuEntries();
     }
@@ -192,28 +191,6 @@ final class Version20260824120000 extends AbstractMigration
         }
     }
 
-    /** Move each legacy one-question FAQ into the normalized child table once. */
-    private function migrateLegacyFaqItems(): void
-    {
-        if (getDatabaseDriver() === 'mysqli') {
-            $this->addSql("
-                INSERT INTO knowledge_faq_items (content_id, question, answer, sort_order, created_at, updated_at)
-                SELECT kc.id, kc.question, COALESCE(kc.answer, ''), 1, COALESCE(kc.created_at, CURRENT_TIMESTAMP), kc.updated_at
-                FROM knowledge_contents kc
-                WHERE kc.content_type = 'faq' AND kc.question IS NOT NULL AND TRIM(kc.question) <> ''
-                  AND NOT EXISTS (SELECT 1 FROM knowledge_faq_items kfi WHERE kfi.content_id = kc.id)
-            ");
-        } else {
-            $this->addSql("
-                INSERT INTO knowledge_faq_items (content_id, question, answer, sort_order, created_at, updated_at)
-                SELECT kc.id, kc.question, COALESCE(kc.answer, ''), 1, COALESCE(kc.created_at, GETDATE()), kc.updated_at
-                FROM knowledge_contents kc
-                WHERE kc.content_type = 'faq' AND kc.question IS NOT NULL AND LTRIM(RTRIM(kc.question)) <> ''
-                  AND NOT EXISTS (SELECT 1 FROM knowledge_faq_items kfi WHERE kfi.content_id = kc.id)
-            ");
-        }
-    }
-
     private function createTablesMySQL(): void
     {
         $this->addSql("
@@ -267,8 +244,6 @@ final class Version20260824120000 extends AbstractMigration
                 title VARCHAR(255) DEFAULT NULL,
                 description TEXT NULL,
                 content LONGTEXT NULL,
-                question TEXT NULL,
-                answer LONGTEXT NULL,
                 sort_order INT NOT NULL DEFAULT 0,
                 created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
                 updated_at DATETIME DEFAULT NULL,
@@ -403,8 +378,6 @@ final class Version20260824120000 extends AbstractMigration
                     title NVARCHAR(255) NULL,
                     description NVARCHAR(MAX) NULL,
                     content NVARCHAR(MAX) NULL,
-                    question NVARCHAR(MAX) NULL,
-                    answer NVARCHAR(MAX) NULL,
                     sort_order INT NOT NULL DEFAULT 0,
                     created_at DATETIME DEFAULT GETDATE(),
                     updated_at DATETIME NULL

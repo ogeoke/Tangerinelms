@@ -203,6 +203,95 @@
         return field.value || '';
     }
 
+    function richTextValue(html) {
+        var node = document.createElement('div');
+        node.innerHTML = html || '';
+        return (node.textContent || '').replace(/\u00a0/g, ' ').trim();
+    }
+
+    function validateContentBlock(block, type, field) {
+        var errors = {};
+        if (!editorValue(field('kr_title_')).trim()) { errors.title = 'Title is required.'; }
+        if (type === 'html' && !richTextValue(editorValue(field('kr_content_')))) {
+            errors.content = 'Content is required.';
+        } else if (type === 'file') {
+            var uploader = block.querySelector('.knr-file-upload');
+            var input = block.querySelector('.knr-file-input');
+            if (uploader && uploader.getAttribute('data-has-existing') !== '1' && (!input.files || !input.files[0])) {
+                errors.file = 'A file is required.';
+            }
+        } else if (type === 'faq') {
+            var items = block.querySelectorAll('.kr-faq-item');
+            var meaningfulItems = 0;
+            items.forEach(function (item, index) {
+                var question = item.querySelector('.kr-faq-question').value.trim();
+                var answer = richTextValue(editorValue(item.querySelector('.kr-faq-answer')));
+                if (!question && !answer) { return; }
+                meaningfulItems += 1;
+                if (!question) { errors['faq_items.' + index + '.question'] = 'Question ' + (index + 1) + ' is required.'; }
+                if (!answer) { errors['faq_items.' + index + '.answer'] = 'Answer for question ' + (index + 1) + ' is required.'; }
+            });
+            if (!meaningfulItems) { errors.faq_items = 'At least one FAQ item is required.'; }
+        } else if (type === 'link') {
+            var link = editorValue(field('kr_content_')).trim();
+            if (!link) { errors.url = 'URL is required.'; }
+            else if (!/^https?:\/\//i.test(link)) { errors.url = 'Only HTTP and HTTPS links are allowed.'; }
+            else if (!validExternalUrl(link)) { errors.url = 'Please enter a valid URL.'; }
+        } else if (type === 'video') {
+            var video = editorValue(field('kr_content_')).trim();
+            if (!video) { errors.video_url = 'Video URL is required.'; }
+            else if (!validExternalUrl(video)) { errors.video_url = 'Please enter a valid video URL.'; }
+            else if (!/(youtube\.com|youtu\.be|vimeo\.com)/i.test(video)) { errors.video_url = 'Unsupported video provider.'; }
+        }
+        return errors;
+    }
+
+    function showBlockErrors(block, errors) {
+        block.querySelectorAll('.kr-field-validation').forEach(function (node) { node.remove(); });
+        var fileErrorHost = block.querySelector('.knr-file-error');
+        var linkErrorHost = block.querySelector('.kr-link-validation');
+        if (fileErrorHost) { fileErrorHost.textContent = ''; }
+        if (linkErrorHost) { linkErrorHost.textContent = ''; }
+        var status = block.querySelector('.kr-block-save-status');
+        var firstMessage = '';
+        Object.keys(errors || {}).forEach(function (key) {
+            var message = errors[key];
+            if (!firstMessage) { firstMessage = message; }
+            if (key === 'file') {
+                var fileError = block.querySelector('.knr-file-error');
+                if (fileError) { fileError.textContent = message; }
+                return;
+            }
+            if (key === 'url') {
+                var linkError = block.querySelector('.kr-link-validation');
+                if (linkError) { linkError.textContent = message; }
+                return;
+            }
+            var faqMatch = key.match(/^faq_items\.(\d+)\.(question|answer)$/);
+            var target = null;
+            if (faqMatch) {
+                var faqItem = block.querySelectorAll('.kr-faq-item')[parseInt(faqMatch[1], 10)];
+                target = faqItem ? faqItem.querySelector(faqMatch[2] === 'question' ? '.kr-faq-question' : '.kr-faq-answer') : null;
+            } else if (key === 'title') {
+                target = block.querySelector('.kr-block-title-input');
+            } else if (key === 'video_url') {
+                target = block.querySelector('[name^="kr_content_"]');
+            } else if (key === 'content') {
+                target = block.querySelector('[name^="kr_content_"]');
+            } else if (key === 'description') {
+                target = block.querySelector('[name^="kr_description_"]');
+            }
+            if (target) {
+                var errorNode = document.createElement('small');
+                errorNode.className = 'kr-field-validation';
+                errorNode.textContent = message;
+                target.parentNode.insertBefore(errorNode, target.nextSibling);
+            }
+        });
+        if (status) { status.textContent = firstMessage; }
+        return firstMessage || 'Unable to save this content block.';
+    }
+
     function saveBlock(block) {
         var id = block.getAttribute('data-id');
         var type = block.getAttribute('data-type');
@@ -215,6 +304,11 @@
                 tinymce.triggerSave();
             }
             normalizeFaqFields(block);
+        }
+
+        var clientErrors = validateContentBlock(block, type, field);
+        if (Object.keys(clientErrors).length) {
+            return Promise.reject(new Error(showBlockErrors(block, clientErrors)));
         }
 
         var payload = new FormData();
@@ -231,20 +325,14 @@
         }
         if (type === 'file') {
             var fileInput = block.querySelector('.knr-file-input');
-            var fileUploader = block.querySelector('.knr-file-upload');
-            if ((!fileInput || !fileInput.files || !fileInput.files[0]) && fileUploader && fileUploader.getAttribute('data-has-existing') !== '1') {
-                var requiredMessage = 'A file is required.';
-                fileUploader.querySelector('.knr-file-error').textContent = requiredMessage;
-                if (status) { status.textContent = requiredMessage; }
-                return Promise.reject(new Error(requiredMessage));
-            }
             if (fileInput && fileInput.files && fileInput.files[0]) {
                 payload.append('file', fileInput.files[0]);
             }
         }
 
         return post('saveblock', payload).then(function (json) {
-            if (!json.success) { throw new Error(json.message || krConfig.lang.saveError); }
+            if (!json.success) { throw new Error(showBlockErrors(block, json.errors || {})); }
+            showBlockErrors(block, {});
             if (status) {
                 status.textContent = 'Saved';
                 setTimeout(function () { status.textContent = ''; }, 1800);

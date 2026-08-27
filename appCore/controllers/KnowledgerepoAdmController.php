@@ -249,6 +249,7 @@ class KnowledgerepoAdmController extends AdmController
             'jsLang' => [
                 'confirmDeleteItem' => 'Are you sure you want to delete this knowledge item? This operation cannot be undone.',
                 'confirmDeleteBlock' => Lang::t('_DEL', 'standard') . '?',
+                'saveError' => 'Unable to save this content block.',
                 'uploadError' => 'Upload failed or file type not allowed',
                 'noBlocks' => 'No content blocks have been added yet.',
             ],
@@ -418,7 +419,11 @@ class KnowledgerepoAdmController extends AdmController
         ]);
 
         if (!$result['ok']) {
-            return $this->jsonOut(['success' => false, 'message' => Lang::t('_OPERATION_FAILURE', 'standard')]);
+            return $this->jsonOut([
+                'success' => false,
+                'message' => reset($result['errors']) ?: 'Unable to create this content block.',
+                'errors' => $result['errors'],
+            ]);
         }
 
         $block = $this->model->getContent($result['id']);
@@ -444,14 +449,13 @@ class KnowledgerepoAdmController extends AdmController
         $itemId = (int)\FormaLms\lib\Get::req('knowledge_item_id', DOTY_INT, 0);
         $contentType = (string)\FormaLms\lib\Get::req('content_type', DOTY_ALPHANUM, 'html');
         $existingAttachments = [];
+        $fileAvailable = true;
         if ($contentType === 'file') {
             $grouped = $this->model->getAttachmentsGroupedByContent($itemId);
             $existingAttachments = $grouped['content'][$contentId] ?? [];
             $hasNewFile = isset($_FILES['file']) && is_array($_FILES['file'])
                 && (int)($_FILES['file']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
-            if (!$hasNewFile && !$existingAttachments) {
-                return $this->jsonOut(['success' => false, 'message' => 'A file is required.']);
-            }
+            $fileAvailable = $hasNewFile || !empty($existingAttachments);
         }
 
         $result = $this->model->saveContent([
@@ -462,6 +466,7 @@ class KnowledgerepoAdmController extends AdmController
             'description' => (string)\FormaLms\lib\Get::req('description', DOTY_STRING, ''),
             'content' => (string)$this->rawPost('content'),
             'faq_items' => $faqItems,
+            'file_available' => $fileAvailable,
         ]);
 
         if ($result['ok'] && $contentType === 'file' && !empty($hasNewFile)) {
@@ -469,7 +474,8 @@ class KnowledgerepoAdmController extends AdmController
             if (!$upload['ok']) {
                 return $this->jsonOut([
                     'success' => false,
-                    'message' => implode(' ', $upload['errors']),
+                    'message' => 'Please correct the highlighted fields.',
+                    'errors' => ['file' => implode(' ', $upload['errors'])],
                 ]);
             }
             // The replacement is safely stored and registered before old files are removed.
@@ -490,7 +496,8 @@ class KnowledgerepoAdmController extends AdmController
             'success' => $result['ok'],
             'message' => $result['ok']
                 ? ($contentType === 'file' ? 'File content saved successfully.' : '')
-                : implode(' ', $result['errors']),
+                : 'Please correct the highlighted fields.',
+            'errors' => $result['ok'] ? [] : $result['errors'],
             'block' => $result['ok'] ? $this->model->getContent((int)$result['id']) : null,
             'attachments' => $attachments,
             'data' => $contentType === 'file' ? ['attachment' => $attachments[0] ?? null] : null,
@@ -499,7 +506,8 @@ class KnowledgerepoAdmController extends AdmController
             error_log('Knowledge Repository content save failed: ' . $e->getMessage());
             $this->jsonOut([
                 'success' => false,
-                'message' => 'Unable to save the file content.',
+                'message' => 'Unable to save this content block.',
+                'errors' => [],
             ]);
         }
     }

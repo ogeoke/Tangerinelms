@@ -299,7 +299,7 @@ class Knowledge_API extends API
                     break;
                 case 'faq':
                     $entry['type'] = 'faq';
-                    $entry['description'] = (string)$block['content'];
+                    $entry['description'] = (string)$block['description'];
                     $entry['items'] = array_map(static function (array $faq): array {
                         return [
                             'id' => (int)$faq['id'],

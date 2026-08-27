@@ -33,7 +33,7 @@
                     {% for attachment in attachmentsByContent[block.id]|default([]) %}
                         <div class="kr-preview-file">
                             <span class="kr-preview-resource-main">
-                                <span class="kr-preview-file-icon kr-preview-file-icon--{{ attachment.extension|lower }}"><i class="fas {{ attachment.icon }}"></i></span>
+                                <span class="kr-preview-file-icon kr-preview-file-icon--{{ attachment.icon_type }}"><i class="fas {{ attachment.icon }}" aria-hidden="true"></i></span>
                                 <span class="kr-preview-file-copy"><strong>{{ attachment.original_filename }}</strong><small>{{ attachment.extension }} • {{ attachment.formatted_size }}</small></span>
                             </span>
                             <span class="kr-preview-resource-actions"><a class="forma-button forma-button-v1" href="{{ downloadUrl }}{{ attachment.id }}"><i class="fas fa-download"></i> Download</a></span>
@@ -100,7 +100,7 @@
                 {% for attachment in itemAttachments %}
                     <div class="kr-preview-file">
                         <span class="kr-preview-resource-main">
-                            <span class="kr-preview-file-icon kr-preview-file-icon--{{ attachment.extension|lower }}"><i class="fas {{ attachment.icon }}"></i></span>
+                            <span class="kr-preview-file-icon kr-preview-file-icon--{{ attachment.icon_type }}"><i class="fas {{ attachment.icon }}" aria-hidden="true"></i></span>
                             <span class="kr-preview-file-copy"><strong>{{ attachment.original_filename }}</strong><small>{{ attachment.extension }} • {{ attachment.formatted_size }}</small></span>
                         </span>
                         <span class="kr-preview-resource-actions"><a class="forma-button forma-button-v1" href="{{ downloadUrl }}{{ attachment.id }}"><i class="fas fa-download"></i> Download</a></span>

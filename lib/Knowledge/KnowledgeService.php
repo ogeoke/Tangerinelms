@@ -1838,7 +1838,7 @@ class KnowledgeService
 
     private function normalizeAttachmentRow(array $row): array
     {
-        return [
+        return $this->decorateAttachment([
             'id' => (int)$row['id'],
             'knowledge_item_id' => (int)$row['knowledge_item_id'],
             'content_id' => $row['content_id'] !== null ? (int)$row['content_id'] : 0,
@@ -1849,7 +1849,91 @@ class KnowledgeService
             'storage_path' => (string)($row['storage_path'] ?? ''),
             'download_count' => (int)$row['download_count'],
             'created_at' => $row['created_at'] ?? null,
+        ]);
+    }
+
+    /**
+     * Add reusable presentation metadata for Knowledge Repository file cards.
+     */
+    public function decorateAttachment(array $attachment): array
+    {
+        $filename = (string)($attachment['original_filename'] ?? $attachment['stored_filename'] ?? '');
+        $extension = strtolower((string)pathinfo($filename, PATHINFO_EXTENSION));
+        if ($extension === '') {
+            $mime = strtolower((string)($attachment['mime_type'] ?? ''));
+            $mimeExtensions = [
+                'application/pdf' => 'pdf',
+                'application/msword' => 'doc',
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
+                'application/vnd.ms-excel' => 'xls',
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => 'xlsx',
+                'application/vnd.ms-powerpoint' => 'ppt',
+                'application/vnd.openxmlformats-officedocument.presentationml.presentation' => 'pptx',
+                'application/zip' => 'zip',
+                'text/plain' => 'txt',
+            ];
+            $extension = $mimeExtensions[$mime] ?? '';
+        }
+
+        $groups = [
+            'pdf' => ['pdf'],
+            'word' => ['doc', 'docx'],
+            'excel' => ['xls', 'xlsx', 'csv'],
+            'powerpoint' => ['ppt', 'pptx'],
+            'archive' => ['zip', 'rar', '7z'],
+            'text' => ['txt'],
+            'image' => ['jpg', 'jpeg', 'png', 'gif', 'webp'],
+            'video' => ['mp4', 'webm', 'mov', 'avi'],
+            'audio' => ['mp3', 'wav', 'ogg'],
+            'code' => ['php', 'js', 'json', 'xml', 'html', 'htm', 'css'],
         ];
+        $icons = [
+            'pdf' => 'fa-file-pdf',
+            'word' => 'fa-file-word',
+            'excel' => 'fa-file-excel',
+            'powerpoint' => 'fa-file-powerpoint',
+            'archive' => 'fa-file-archive',
+            'text' => 'fa-file-alt',
+            'image' => 'fa-file-image',
+            'video' => 'fa-file-video',
+            'audio' => 'fa-file-audio',
+            'code' => 'fa-file-code',
+            'default' => 'fa-file',
+        ];
+
+        $type = 'default';
+        foreach ($groups as $group => $extensions) {
+            if (in_array($extension, $extensions, true)) {
+                $type = $group;
+                break;
+            }
+        }
+        if ($type === 'default') {
+            $mime = strtolower((string)($attachment['mime_type'] ?? ''));
+            if (strpos($mime, 'image/') === 0) {
+                $type = 'image';
+            } elseif (strpos($mime, 'video/') === 0) {
+                $type = 'video';
+            } elseif (strpos($mime, 'audio/') === 0) {
+                $type = 'audio';
+            }
+        }
+
+        $bytes = max(0, (int)($attachment['file_size'] ?? 0));
+        if ($bytes >= 1048576) {
+            $formattedSize = round($bytes / 1048576, 1) . ' MB';
+        } elseif ($bytes >= 1024) {
+            $formattedSize = round($bytes / 1024, 1) . ' KB';
+        } else {
+            $formattedSize = $bytes . ' B';
+        }
+
+        $attachment['extension'] = $extension !== '' ? strtoupper($extension) : 'FILE';
+        $attachment['icon_type'] = $type;
+        $attachment['icon'] = $icons[$type];
+        $attachment['formatted_size'] = $formattedSize;
+
+        return $attachment;
     }
 
     // -------------------------------------------------------------------------

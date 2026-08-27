@@ -1038,26 +1038,7 @@ class KnowledgerepoAdmController extends AdmController
 
     private function decorateAttachment(array $attachment): array
     {
-        $extension = strtoupper((string)pathinfo($attachment['original_filename'], PATHINFO_EXTENSION));
-        $bytes = (int)$attachment['file_size'];
-        if ($bytes >= 1048576) {
-            $size = round($bytes / 1048576, 1) . ' MB';
-        } elseif ($bytes >= 1024) {
-            $size = round($bytes / 1024, 1) . ' KB';
-        } else {
-            $size = $bytes . ' B';
-        }
-        $icons = [
-            'PDF' => 'fa-file-pdf', 'DOC' => 'fa-file-word', 'DOCX' => 'fa-file-word',
-            'XLS' => 'fa-file-excel', 'XLSX' => 'fa-file-excel', 'CSV' => 'fa-file-csv',
-            'PPT' => 'fa-file-powerpoint', 'PPTX' => 'fa-file-powerpoint', 'ZIP' => 'fa-file-archive',
-            'JPG' => 'fa-file-image', 'JPEG' => 'fa-file-image', 'PNG' => 'fa-file-image', 'GIF' => 'fa-file-image',
-            'TXT' => 'fa-file-alt',
-            'MP4' => 'fa-file-video', 'WEBM' => 'fa-file-video', 'MOV' => 'fa-file-video',
-        ];
-        $attachment['extension'] = $extension ?: 'FILE';
-        $attachment['formatted_size'] = $size;
-        $attachment['icon'] = $icons[$extension] ?? 'fa-file';
+        $attachment = $this->service->decorateAttachment($attachment);
         $attachment['download_url'] = 'index.php?r=adm/knowledgerepo/downloadattachment&id=' . (int)$attachment['id'];
 
         return $attachment;

@@ -228,10 +228,10 @@
                 <div id="kr_item_attachments">
                     {% for attachment in itemAttachments %}
                         <div class="kr-file-item" data-id="{{ attachment.id }}">
-                            <div class="kr-file-icon"><i class="fas fa-file"></i></div>
+                            <div class="kr-file-icon kr-file-icon--{{ attachment.icon_type }}"><i class="fas {{ attachment.icon }}" aria-hidden="true"></i></div>
                             <div class="kr-file-info">
                                 <div class="kr-file-name">{{ attachment.original_filename }}</div>
-                                <div class="kr-file-meta">{{ attachment.file_size }} B</div>
+                                <div class="kr-file-meta">{{ attachment.extension }} • {{ attachment.formatted_size }}</div>
                             </div>
                             <div class="kr-file-actions">
                                 <a href="{{ downloadUrl }}{{ attachment.id }}" class="btn btn-sm btn-outline-secondary" title="{{ Lang_translate('_DOWNLOAD', 'standard') }}"><i class="fas fa-download"></i></a>

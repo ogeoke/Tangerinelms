@@ -57,7 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const pricingCards = document.querySelectorAll('.pricing-card');
 
     let currentBilling = 'monthly';
-    let currentCurrency = 'USD';
+    let currentCurrency = window.userCurrency || 'USD';
     const exchangeRate = Number(window.exchangeRate) || 1;
 
     function formatPrice(amount, currency) {
@@ -71,17 +71,48 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         ).format(Math.round(amount));
     }
+    
+    function generateDisabledRanges() {
+        pricingCards.forEach(card => {
+            const rangeMenu = card.querySelector('.user-range-menu');
+            if (!rangeMenu) return;
+            rangeMenu.querySelectorAll('.generated-range-item').forEach(el => el.remove());
+            const items = [...rangeMenu.querySelectorAll('.user-range-item')];
+            if (!items.length) return;
+            
+            const maxUsers = Math.max(0, ...items.map(i => parseInt(i.dataset.maxUsers, 10) || 0));
+            if (maxUsers >= 1000) return;
 
+            let currentMin = maxUsers + 1;
+            let html = '';
+            while (currentMin <= 1000) {
+                const step = currentMin <= 200 ? 50 : 100;
+                const currentMax = Math.min(currentMin + step - 1, 1000);
+
+                html += `
+                    <li class="generated-range-item">
+                        <span class="dropdown-item disabled text-muted small py-2 px-3 opacity-50 pe-none" style="cursor: not-allowed; user-select: none; background-color: transparent;">
+                            ${currentMin} - ${currentMax} users
+                        </span>
+                    </li>`;
+                currentMin = currentMax + 1;
+            }
+            rangeMenu.insertAdjacentHTML('beforeend', html);
+        });
+    }
 
     function updatePrices() {
-        const rate = currentCurrency === 'NGN' ? exchangeRate : 1;
-
+        const rate = currentCurrency === 'USD' ? 1 : exchangeRate;
         pricingCards.forEach(card => {
             if (card.classList.contains('enterprise-card') || card.classList.contains('hidden-price')) {
                 return;
             }
 
-            const monthly = parseFloat(card.dataset.monthly);
+            const userRangeValue = card.querySelector('.user-range-value');
+            let monthly = parseFloat(card.dataset.monthly);
+            if (userRangeValue && userRangeValue.value !== '') {
+                monthly = parseFloat(userRangeValue.value);
+            }
             const discount = parseFloat(card.dataset.discount || 0);
             const priceAmountEl = card.querySelector('.price-amount');
             const annualEl = card.querySelector('.price-annual');
@@ -135,6 +166,29 @@ document.addEventListener('DOMContentLoaded', () => {
             updatePrices();
         });
     });
+
+    pricingCards.forEach(card => {
+        const rangeMenu = card.querySelector('.user-range-menu');
+        const labelEl = card.querySelector('.selected-range-label');
+        const hiddenInput = card.querySelector('.user-range-value');
+
+        if (rangeMenu) {
+            rangeMenu.addEventListener('click', (e) => {
+                const item = e.target.closest('.user-range-item');
+                if (!item) return;
+
+                e.preventDefault();
+                rangeMenu.querySelectorAll('.user-range-item').forEach(el => el.classList.remove('active', 'bg-primary'));
+                item.classList.add('active', 'bg-primary');
+
+                if (labelEl) labelEl.textContent = item.textContent.trim();
+                if (hiddenInput) hiddenInput.value = item.dataset.value;
+
+                updatePrices();
+            });
+        }
+    });
+    generateDisabledRanges();
     updatePrices();
 
 });

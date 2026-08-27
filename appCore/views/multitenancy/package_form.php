@@ -98,6 +98,9 @@
                                             <label class="form-check-label ms-2 mb-0" for="unlimited_active_users">Unlimited</label>
                                         </div>
                                     </div>
+                                    <button type="button" class="forma-button mt-2" id="manage-user-pricing" data-bs-toggle="modal" data-bs-target="#userPricingModal">
+                                        <i class="fa fa-users"></i> Manage User Pricing
+                                    </button>
                                 </div>
                             </div>
                             <div class="col-md-4">
@@ -226,6 +229,63 @@
                     <button type="submit" class="forma-button"><i class="fa fa-check"></i> <?php echo isset($package['id']) ? 'Update' : 'Save'; ?></button>
                         <a href="index.php?r=adm/multitenancy/packages" class="btn btn-danger">Cancel</a>
                     </div>
+                    <div class="modal fade" id="userPricingModal" tabindex="-1" aria-labelledby="userPricingModalLabel" aria-hidden="true">
+                        <div class="modal-dialog modal-lg modal-dialog-centered">
+                            <div class="modal-content rounded">
+                                <div class="modal-header">
+                                    <h5 class="modal-title fw-500" id="userPricingModalLabel"> User Pricing Ranges</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div id="user-ranges-container">
+                                        <?php $userRanges = isset($package['user_ranges']) && is_array($package['user_ranges']) ? $package['user_ranges'] : []; ?>
+                                        <?php foreach ($userRanges as $index => $range): ?>
+                                            <div class="row user-range-row mb-3 align-items-end">
+                                                 <?php if (!empty($range['id'])): ?>
+                                                    <input type="hidden" name="user_ranges[<?= $index ?>][id]" value="<?= (int) $range['id'] ?>">
+                                                <?php endif; ?>
+                                                <div class="col-12 col-lg-3">
+                                                    <div class="form-group">
+                                                        <label class="fw-700 fs-16 form-label"> Minimum Users </label>
+                                                        <input type="number" class="form-control" name="user_ranges[<?= $index ?>][min_users]" value="<?= htmlspecialchars((string) $range['min_users']) ?>" min="1" required>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12 col-lg-3">
+                                                    <div class="form-group">
+                                                        <label class="fw-700 fs-16 form-label"> Maximum Users </label>
+                                                        <input type="number" class="form-control" name="user_ranges[<?= $index ?>][max_users]" value="<?= htmlspecialchars((string) $range['max_users']) ?>" min="1" required>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12 col-lg-3">
+                                                    <div class="form-group">
+                                                        <label class="fw-700 fs-16 form-label"> Monthly Price </label>
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">  <?= $settings['currency_icon'] ?? '₦'; ?></span>
+                                                            <input type="number"     class="form-control"     name="user_ranges[<?= $index ?>][monthly_price]"     value="<?= htmlspecialchars((string) $range['monthly_price']) ?>"     min="0"     step="0.01"     required>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-12 col-md-3 col-lg-2">
+                                                    <div class="form-group">
+                                                        <label class="fw-700 fs-16 form-label invisible">Delete</label>
+                                                        <button type="button" class="btn btn-sm btn-danger remove-user-range w-70">
+                                                            <i class="fa fa-trash"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        <?php endforeach; ?>
+                                    </div>
+                                    <button type="button" class="forma-button mt-3" id="add-user-range"> <i class="fa fa-plus"></i> Add User Range</button>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"> Cancel </button>
+                                    <button type="button" class="forma-button" id="save-user-ranges"> Save Ranges </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 <?php echo Form::closeForm(); ?>
             </div>
         </div>
@@ -242,6 +302,13 @@
                 } else {
                     targetInput.value = '';
                     targetInput.disabled = false;
+                }
+                if (this.id === 'unlimited_active_users') {
+                    const manageUserPricingButton  = document.getElementById('manage-user-pricing');
+
+                    if (manageUserPricingButton ) {
+                        manageUserPricingButton .disabled = this.checked;
+                    }
                 }
             });
 
@@ -268,6 +335,124 @@
                     trialDaysInput.value = '';
                 }
             }
+        }
+
+        const container = document.getElementById('user-ranges-container');
+        const addButton = document.getElementById('add-user-range');
+        const saveRangesButton = document.getElementById('save-user-ranges');
+        const userPricingModal = document.getElementById('userPricingModal');
+        const activeUsersInput = document.getElementById('active_users_limit');
+        const unlimitedActiveUsers = document.getElementById('unlimited_active_users');
+
+        
+
+        if (container && addButton && saveRangesButton && userPricingModal) {
+            let index = container.querySelectorAll('.user-range-row').length;
+            let originalRanges = '';
+            let rangesSaved = false;
+
+            userPricingModal.addEventListener('show.bs.modal', function() {
+                container.querySelectorAll('input').forEach(input => input.setAttribute('value', input.value));
+                originalRanges = container.innerHTML;
+                rangesSaved = false;
+            });
+
+
+            addButton.addEventListener('click', () => {
+                container.insertAdjacentHTML('beforeend', `
+                    <div class="row user-range-row mb-3 align-items-end">
+                        <div class="col-12 col-lg-3">
+                            <div class="form-group">
+                                <label class="fw-700 fs-16 form-label">Minimum Users</label>
+                                <input type="number" class="form-control" name="user_ranges[${index}][min_users]" min="1" required>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-lg-3">
+                            <div class="form-group">
+                                <label class="fw-700 fs-16 form-label">Maximum Users</label>
+                                <input type="number" class="form-control" name="user_ranges[${index}][max_users]" min="1" required>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-lg-3">
+                            <div class="form-group">
+                                <label class="fw-700 fs-16 form-label">Monthly Price</label>
+                                <input type="number" class="form-control" name="user_ranges[${index}][monthly_price]" min="0" step="0.01" required>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-3 col-lg-2">
+                            <div class="form-group">
+                                <button type="button" class="btn btn-sm btn-danger remove-user-range w-70">
+                                    <i class="fa fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `);
+
+                index++;
+            });
+
+            container.addEventListener('click', e => {
+                const button = e.target.closest('.remove-user-range');
+
+                if (button) {
+                    button.closest('.user-range-row').remove();
+                }
+            });
+
+            saveRangesButton.addEventListener('click', function() {
+                const activeUsersLimit = parseInt(activeUsersInput?.value || 0, 10);
+                const isUnlimited = unlimitedActiveUsers?.checked;
+                const ranges = container.querySelectorAll('.user-range-row');
+
+                for (const row of ranges) {
+                    const minInput = row.querySelector('[name*="[min_users]"]');
+                    const maxInput = row.querySelector('[name*="[max_users]"]');
+                    const minUsers = parseInt(minInput.value || 0, 10);
+                    const maxUsers = parseInt(maxInput.value || 0, 10);
+
+                    if (minUsers < 1) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Invalid User Range',
+                            text: 'Minimum Users must be at least 1.'
+                        });
+                        minInput.focus();
+                        return;
+                    }
+
+                    if (maxUsers < minUsers) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Invalid User Range',
+                            text: 'Maximum Users cannot be less than Minimum Users.'
+                        });
+                        maxInput.focus();
+                        return;
+                    }
+
+                    if (!isUnlimited && maxUsers > activeUsersLimit) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Invalid User Range',
+                            text: `Maximum Users (${maxUsers}) cannot exceed the Active Users Limit (${activeUsersLimit}).`
+                        });
+                        maxInput.focus();
+                        return;
+                    }
+                }
+                rangesSaved = true;
+                bootstrap.Modal.getInstance(userPricingModal).hide();
+            });
+            userPricingModal.addEventListener('hidden.bs.modal', function() {
+                if (!rangesSaved) {
+                    container.innerHTML = originalRanges;
+                    index = container.querySelectorAll('.user-range-row').length;
+                }
+            });
         }
     });
 </script>

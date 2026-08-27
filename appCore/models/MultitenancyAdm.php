@@ -247,6 +247,25 @@ class MultitenancyAdm extends Model
         return $plugins;
     }
 
+    private function validateUserPricingRanges(array $userRanges, int $activeUsersLimit): bool
+    {
+        foreach ($userRanges as $range) {
+            $minUsers = intval($range['min_users'] ?? 0);
+            $maxUsers = intval($range['max_users'] ?? 0);
+            $price = floatval($range['monthly_price'] ?? 0);
+
+            if ($minUsers < 1 || $maxUsers < $minUsers || $price < 0) {
+                return false;
+            }
+
+            if ($activeUsersLimit != -1 && $maxUsers > $activeUsersLimit) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
 
     public function savePackage($post)
     {
@@ -277,7 +296,15 @@ class MultitenancyAdm extends Model
         $plugins = $this->normalizePackagePlugins($post['plugins'] ?? []);
         $plugins_json = sanitizeData(json_encode($plugins));
 
+        $userRanges = $post['user_ranges'] ?? [];
+        if (!$this->validateUserPricingRanges($userRanges, $active_users_limit)) {
+            return false;
+        }
+        $now = date('Y-m-d H:i:s');
+
         try {
+            sql_query('START TRANSACTION');
+
             $query = "
                 INSERT INTO core_subscription_packages (
                     name, description, label, hide_price, monthly_price, annual_discount,
@@ -304,12 +331,39 @@ class MultitenancyAdm extends Model
                 )
             ";
 
-            $res = sql_query($query);
+            if (!sql_query($query)) {
+                sql_query('ROLLBACK');
+                return false;
+            }
+
+           $packageId = sql_insert_id();
+
+            foreach ($userRanges as $range) {
+                $query = "
+                    INSERT INTO core_subscription_package_user_ranges (
+                        package_id, min_users, max_users, monthly_price, created_at, updated_at
+                    ) VALUES (
+                        " . intval($packageId) . ",
+                        " . intval($range['min_users']) . ",
+                        " . intval($range['max_users']) . ",
+                        " . floatval($range['monthly_price']) . ",
+                        '" . $now . "',
+                        '" . $now . "'
+                    )
+                ";
+
+                if (!sql_query($query)) {
+                    sql_query('ROLLBACK');
+                    return false;
+                }
+            }
+            sql_query('COMMIT');
+
+            return true;
         } catch (Exception $e) {
+            sql_query('ROLLBACK');
             return false;
         }
-
-        return $res ? true : false;
     }
 
     public function updatePackage($id, $post)
@@ -342,8 +396,14 @@ class MultitenancyAdm extends Model
 
         $plugins = $this->normalizePackagePlugins($post['plugins'] ?? []);
         $plugins_json = sanitizeData(json_encode($plugins));
+        $userRanges = $post['user_ranges'] ?? [];
+
+        if (!$this->validateUserPricingRanges($userRanges, $active_users_limit)) {
+            return false;
+        }
 
         try {
+            sql_query('START TRANSACTION');
             $query = "
             UPDATE core_subscription_packages SET
                 name = '" . $name . "',
@@ -365,12 +425,66 @@ class MultitenancyAdm extends Model
                 updated_at = '" . date('Y-m-d H:i:s') . "'
             WHERE id = " . $id;
 
-            $res = sql_query($query);
+            if (!sql_query($query)) {
+                sql_query('ROLLBACK');
+                return false;
+            }
+
+            $now = date('Y-m-d H:i:s');
+
+            foreach ($userRanges as $range) {
+                $rangeId = intval($range['id'] ?? 0);
+                $minUsers = intval($range['min_users'] ?? 0);
+                $maxUsers = intval($range['max_users'] ?? 0);
+                $rangePrice = floatval($range['monthly_price'] ?? 0);
+
+                if ($rangeId > 0) {
+                    $range_query = "
+                        UPDATE core_subscription_package_user_ranges SET
+                            min_users = " . $minUsers . ",
+                            max_users = " . $maxUsers . ",
+                            monthly_price = " . $rangePrice . ",
+                            updated_at = '" . $now . "'
+                        WHERE id = " . $rangeId . "
+                        AND package_id = " . $id;
+
+                    if (!sql_query($range_query)) {
+                        sql_query('ROLLBACK');
+                        return false;
+                    }
+                } else {
+                    $range_query = "
+                        INSERT INTO core_subscription_package_user_ranges (
+                            package_id,
+                            min_users,
+                            max_users,
+                            monthly_price,
+                            created_at,
+                            updated_at
+                        ) VALUES (
+                            " . $id . ",
+                            " . $minUsers . ",
+                            " . $maxUsers . ",
+                            " . $rangePrice . ",
+                            '" . $now . "',
+                            '" . $now . "'
+                        )
+                    ";
+
+                    if (!sql_query($range_query)) {
+                        sql_query('ROLLBACK');
+                        return false;
+                    }
+                }
+            }
+
+        sql_query('COMMIT');
+
+        return true;
         } catch (Exception $e) {
+            sql_query('ROLLBACK');
             return false;
         }
-
-        return $res ? true : false;
     }
 
     public function getAllPackages($onlyActive = false, $excludeTrial = false)
@@ -392,6 +506,18 @@ class MultitenancyAdm extends Model
             $row['features'] = json_decode($row['features'], true);
             $row['plugins'] = $this->normalizePackagePlugins(json_decode($row['plugins'], true));
             $row = $this->normalizePackageLimits($row);
+            $row['user_ranges'] = [];
+
+            $rangeResult = sql_query("
+                SELECT id, min_users, max_users, monthly_price
+                FROM core_subscription_package_user_ranges
+                WHERE package_id = " . intval($row['id']) . "
+                ORDER BY min_users ASC
+            ");
+
+            while ($range = sql_fetch_array($rangeResult)) {
+                $row['user_ranges'][] = $range;
+            }
             $packages[] = $row;
         }
 
@@ -412,6 +538,12 @@ class MultitenancyAdm extends Model
             $package['features'] = json_decode($package['features'], true);
             $package['plugins'] = $this->normalizePackagePlugins(json_decode($package['plugins'], true));
             $package = $this->normalizePackageLimits($package);
+            $package['user_ranges'] = [];
+
+            $rangesResult = sql_query("SELECT * FROM core_subscription_package_user_ranges WHERE package_id = '$id' ORDER BY min_users ASC");
+            while ($rangesResult && $range = sql_fetch_assoc($rangesResult)) {
+                $package['user_ranges'][] = $range;
+            }
         }
 
         return $package;
@@ -760,7 +892,8 @@ class MultitenancyAdm extends Model
             'price_per_cycle' => 0.00,
             'end_date' => null,
             'is_trial' => 0,
-            'trial_ends_at' => null
+            'trial_ends_at' => null,
+            'user_range_id' => null
         ];
         $data = array_merge($defaults, $data);
 
@@ -775,15 +908,16 @@ class MultitenancyAdm extends Model
         $isTrial = (int)$data['is_trial'];
         $trialEndsAt = $data['trial_ends_at'] ? "'" . $data['trial_ends_at'] . "'" : 'NULL';
         $currentdate = date('Y-m-d H:i:s');
+        $userRangeId = !empty($data['user_range_id']) ? (int)$data['user_range_id'] : 'NULL';
 
         $query = "INSERT INTO core_tenant_subscriptions
               (tenant_id, package_id, billing_cycle, price_per_cycle,
                start_date, end_date, renewal_date, status,
-               is_trial, trial_ends_at, created_at,updated_at)
+               is_trial, trial_ends_at, created_at,updated_at, user_range_id)
               VALUES
               ($tenantId, $packageId, '$billingCycle', $price,
                '$startDate', $endDate, '$renewalDate', '$status',
-               $isTrial, $trialEndsAt, '$currentdate', '$currentdate')";
+               $isTrial, $trialEndsAt, '$currentdate', '$currentdate', $userRangeId)";
 
         try {
             $result = sql_query($query);
@@ -830,10 +964,11 @@ class MultitenancyAdm extends Model
         return $subscriptionId;
     }
 
-    public function applySubscription($tenantId, $packageId, $billingCycle = 'monthly', $startDate = null)
+    public function applySubscription($tenantId, $packageId, $billingCycle = 'monthly', $startDate = null, $userRangeId = null)
     {
         $tenantId = (int)$tenantId;
         $packageId = (int)$packageId;
+        $userRangeId = !empty($userRangeId) ? (int)$userRangeId : null;
 
         if ($tenantId <= 0 || $packageId <= 0) {
             throw new \InvalidArgumentException("Invalid tenant ID or subscription ID");
@@ -853,9 +988,19 @@ class MultitenancyAdm extends Model
 
         $annualDiscount = $subscription['annual_discount'] ?? 0;
 
-        $price = ($billingCycle === 'yearly')
-            ? $subscription['monthly_price'] * 12 * (1 - ($annualDiscount / 100))
-            : $subscription['monthly_price'];
+        $price = $subscription['monthly_price'];
+        if ($userRangeId) {
+            $userRange = $this->getUserRangeById($userRangeId);
+            if (empty($userRange)) {
+                throw new \RuntimeException("Selected user range not found");
+            }
+
+            if ((int)$userRange['package_id'] !== $packageId) {
+                throw new \RuntimeException( "Selected user range does not belong to this package");
+            }
+            $price = $userRange['monthly_price'];
+        }
+        $price = ($billingCycle === 'yearly') ? $price * 12 * (1 - ($annualDiscount / 100)) : $price;
 
         $subscriptionData = [
             'tenant_id' => $tenantId,
@@ -866,7 +1011,8 @@ class MultitenancyAdm extends Model
             'end_date' => $renewalDate,
             'renewal_date' => $renewalDate,
             'status' => 'active',
-            'is_trial' => 0
+            'is_trial' => 0,
+            'user_range_id' => $userRangeId
         ];
 
         try {
@@ -934,10 +1080,13 @@ class MultitenancyAdm extends Model
                 d.orgId,
                 d.orgCode,
                 d.title as org_name,
-                d.domain as org_domain
+                d.domain as org_domain,
+                ur.min_users,
+                ur.max_users
               FROM core_tenant_subscriptions s
               JOIN core_subscription_packages p ON s.package_id = p.id
               JOIN core_domain_configs d ON s.tenant_id = d.orgId
+              LEFT JOIN core_subscription_package_user_ranges ur  ON s.user_range_id = ur.id
               WHERE 1=1";
 
         if (!empty($filters['tenant_id'])) {
@@ -976,6 +1125,11 @@ class MultitenancyAdm extends Model
 
             $row['start_date_formatted'] = date('M j, Y', strtotime($row['start_date']));
             $row['renewal_date_formatted'] = date('M j, Y', strtotime($row['renewal_date']));
+            if ($row['min_users'] !== null && $row['max_users'] !== null) {
+                $row['user_range'] = $row['min_users'] . ' - ' . $row['max_users'];
+            } else {
+                $row['user_range'] = null;
+            }
 
             $subscriptions[] = $row;
         }
@@ -1062,11 +1216,14 @@ class MultitenancyAdm extends Model
                 s.tenant_id,
                 t.title as tenant_name,
                 t.domain as tenant_domain,
-                pk.name as package_name
+                pk.name as package_name,
+                ur.min_users,
+                ur.max_users
               FROM core_subscription_payments p
               JOIN core_tenant_subscriptions s ON p.subscription_id = s.id
               JOIN core_domain_configs t ON s.tenant_id = t.orgId
               JOIN core_subscription_packages pk ON s.package_id = pk.id
+              LEFT JOIN core_subscription_package_user_ranges ur  ON s.user_range_id = ur.id
               WHERE 1=1";
 
         $params = [];
@@ -1109,6 +1266,11 @@ class MultitenancyAdm extends Model
                 date('M j, Y', strtotime($row['billing_period_end']));
 
             $row['net_amount'] = $row['amount'] - ($row['discount_amount'] ?? 0);
+            if ($row['min_users'] !== null && $row['max_users'] !== null) {
+                $row['user_range'] = $row['min_users'] . ' - ' . $row['max_users'];
+            } else {
+                $row['user_range'] = null;
+            }
 
             $payments[] = $row;
         }
@@ -1354,4 +1516,18 @@ class MultitenancyAdm extends Model
         }
     }
 
+    public function getUserRangeById($rangeId)
+    {
+        $rangeId = (int)$rangeId;
+        if ($rangeId <= 0) {
+            return [];
+        }
+        $result = sql_query("SELECT * FROM core_subscription_package_user_ranges WHERE id = " . $rangeId);
+
+        if (!$result || sql_num_rows($result) === 0) {
+            return [];
+        }
+
+        return sql_fetch_assoc($result);
+    }
 }

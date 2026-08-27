@@ -19,6 +19,7 @@
                         <tr style="background-color: #f0f0f0;">
                             <th>Tenant</th>
                             <th>Subscription</th>
+                            <th>User Range</th>
                             <th>Amount</th>
                             <th>Currency</th>
                             <th>Period</th>
@@ -50,6 +51,11 @@
                                         <div class="d-flex flex-column">
                                             <span class="fw-bold"><?= htmlspecialchars($payment['package_name']) ?></span>
                                         </div>
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold">
+                                            <?= htmlspecialchars($payment['user_range']) ?>
+                                        </span>
                                     </td>
                                     <td>
                                         <div class="d-flex flex-column">

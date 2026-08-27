@@ -437,6 +437,7 @@ class MultitenancyAdmController extends AdmController
             $tenantId = null;
             $discounted_amount = 0;
             $original_amount = 0;
+            $userRangeId = null;
 
             foreach ($metadata as $field) {
                 if ($field['variable_name'] === 'frequency') {
@@ -449,6 +450,8 @@ class MultitenancyAdmController extends AdmController
                     $discounted_amount = $field['value'];
                 } elseif ($field['variable_name'] === 'original_amount') {
                     $original_amount = $field['value'];
+                } elseif ($field['variable_name'] === 'user_range_id') {
+                    $userRangeId = !empty($field['value']) ? (int)$field['value'] : null;
                 }
             }
 
@@ -470,8 +473,22 @@ class MultitenancyAdmController extends AdmController
                 Util::jump_to('index.php?r=adm/multitenancy/packages');
             }
 
+            if ($userRangeId) {
+                $userRange = $this->model->getUserRangeById($userRangeId);
+                if (empty($userRange)) {
+                    Notification::error("Selected user range not found.");
+                    Util::jump_to('index.php?r=adm/multitenancy/packages');
+                    return;
+                }
+                if ((int)$userRange['package_id'] !== (int)$packageId) {
+                    Notification::error("Selected user range does not belong to this package.");
+                    Util::jump_to('index.php?r=adm/multitenancy/packages');
+                    return;
+                }
+            }
+
             try {
-                $subscriptionId = $this->model->applySubscription($tenantId, $packageId, $billingCycle, $startDate);
+                $subscriptionId = $this->model->applySubscription($tenantId, $packageId, $billingCycle, $startDate, $userRangeId);
 
                 $paidAt = new \DateTime($responseData['data']['paid_at']);
 
@@ -528,6 +545,7 @@ class MultitenancyAdmController extends AdmController
             $tenantId =  $metadata['tenant_id'];
             $discounted_amount = $metadata['discounted_amount'] ?? 0;
             $original_amount = $metadata['original_amount'] ?? 0;
+            $userRangeId = !empty($metadata['user_range_id']) ? (int)$metadata['user_range_id'] : null;
 
 
             if (empty($billingCycle) || empty($transPackageId) || empty($tenantId)) {
@@ -547,8 +565,22 @@ class MultitenancyAdmController extends AdmController
                 Util::jump_to('index.php?r=adm/multitenancy/packages');
             }
 
+            if ($userRangeId) {
+                $userRange = $this->model->getUserRangeById($userRangeId);
+                if (empty($userRange)) {
+                    Notification::error("Selected user range not found.");
+                    Util::jump_to('index.php?r=adm/multitenancy/packages');
+                    return;
+                }
+                if ((int)$userRange['package_id'] !== (int)$packageId) {
+                    Notification::error("Selected user range does not belong to this package.");
+                    Util::jump_to('index.php?r=adm/multitenancy/packages');
+                    return;
+                }
+            }
+
             try {
-                $subscriptionId = $this->model->applySubscription($tenantId, $packageId, $billingCycle, $startDate);
+                $subscriptionId = $this->model->applySubscription($tenantId, $packageId, $billingCycle, $startDate, $userRangeId);
 
                 $paidAt = new \DateTime($responseData['data']['created_at']);
 

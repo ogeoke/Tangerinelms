@@ -103,7 +103,7 @@
                                                 </span>
                                             </span>
                                             <span class="flex-shrink-0">
-                                                <span class="h4 mb-0 fw-bold">
+                                                <span class="h4 mb-0 fw-bold package-price" data-package-id="<?= $package['id'] ?>">
                                                     <?php if ($isTrial): ?>
                                                         0.00/ <span class="text-sm"><?= $package['trial_days'] ?> Days</span>
                                                     <?php elseif ($package['hide_price']): ?>
@@ -111,6 +111,18 @@
                                                     <?php else: ?>
                                                         <?php
                                                         $monthly_display = $package['monthly_price'];
+                                                        if (!empty($package['user_ranges'])) {
+                                                            foreach ($package['user_ranges'] as $range) {
+                                                                if ($isCurrent && !empty($activePackage['user_range_id']) && (int)$activePackage['user_range_id'] === (int)$range['id']) {
+                                                                    $monthly_display = $range['monthly_price'];
+                                                                    break;
+                                                                }
+                                                            }
+
+                                                            if ($monthly_display === $package['monthly_price']) {
+                                                                $monthly_display = $package['user_ranges'][0]['monthly_price'];
+                                                            }
+                                                        }
                                                         if (is_numeric($monthly_display)) {
                                                             if (floatval($monthly_display) > 10000) {
                                                                 $decimals = (floor($monthly_display) == $monthly_display) ? 0 : 2;
@@ -122,7 +134,7 @@
                                                             $monthly_display = htmlspecialchars($monthly_display);
                                                         }
                                                         ?>
-                                                        <?= htmlspecialchars($package['currency'] ?? '₦') ?><?= $monthly_display ?>/
+                                                        <?= htmlspecialchars($paymentSettings['currency_icon'] ?? '₦') ?><?= $monthly_display ?>/
                                                         <span class="text-sm"><?= htmlspecialchars($package['billing_cycle'] ?? 'Month') ?></span>
                                                     <?php endif; ?>
                                                 </span>
@@ -152,11 +164,35 @@
 
                             $features = $package['features'];
                             $plugins = $package['plugins'];
+                            $userRanges = $package['user_ranges'] ?? [];
 
                             $featureItems = [];
-                            $featureItems[] = '<li class="mb-2"><i class="fa fa-check text-success me-2"></i>' .
-                                ($package['active_users_limit'] == -1 ? 'Unlimited active users' : 'Up to ' . number_format($package['active_users_limit']) . ' active users') .
-                                '</li>';
+                            if (!empty($userRanges)) {
+                                $rangeOptions = '';
+                                foreach ($userRanges as $range) {
+                                    $selected = '';
+
+                                    if ($isCurrent &&!empty($activePackage['user_range_id']) &&(int)$activePackage['user_range_id'] === (int)$range['id']) {
+                                        $selected = ' selected';
+                                    }
+
+                                    $rangeOptions .= '<option value="' . (int)$range['id'] . '" data-price="' . htmlspecialchars($range['monthly_price']) . '"' . $selected . '>' .
+                                                        (int)$range['min_users'] . ' - ' . (int)$range['max_users'] . ' users' .
+                                                    '</option>';
+                                }
+                               
+                                $featureItems[] = '<li class="mb-2 d-flex align-items-center">' .
+                                    '<select class="form-control user-range-select" ' .
+                                    'data-package-id="' . (int) $package['id'] . '" ' .
+                                    'style="width: 180px;">' .
+                                    $rangeOptions .
+                                    '</select>' .
+                                    '</li>';
+                            } else {
+                                $featureItems[] = '<li class="mb-2"><i class="fa fa-check text-success me-2"></i>' .
+                                    ($package['active_users_limit'] == -1 ? 'Unlimited active users' : 'Up to ' . number_format($package['active_users_limit']) . ' active users') .
+                                    '</li>';
+                            }
                             $featureItems[] = '<li class="mb-2"><i class="fa fa-check text-success me-2"></i>' .
                                 ($package['course_limit'] == -1 ? 'Unlimited courses' : 'Up to ' . number_format($package['course_limit']) . ' courses') .
                                 '</li>';
@@ -210,11 +246,24 @@
                                     </div>
 
                                 <?php elseif (!$isTrial && !$package['hide_price']): ?>
-                                    <div class="payment-frequency">
+                                    <div class="payment-frequency"  data-package-id="<?= $package['id'] ?>" data-discount="<?= htmlspecialchars($package['annual_discount'] ?? 0) ?>">
                                         <h5 class="mb-3">Payment Frequency</h5>
                                         <div class="d-flex flex-column flex-xxl-row gap-2 w-p100" role="group">
                                             <?php
                                             $monthlyPrice = $package['monthly_price'];
+                                            if (!empty($package['user_ranges'])) {
+                                                foreach ($package['user_ranges'] as $range) {
+                                                    if ($isCurrent && !empty($activePackage['user_range_id']) && (int)$activePackage['user_range_id'] === (int)$range['id']) {
+                                                        $monthlyPrice = $range['monthly_price'];
+                                                        break;
+                                                    }
+                                                }
+
+                                                if ($monthlyPrice === $package['monthly_price']) {
+                                                    $monthlyPrice = $package['user_ranges'][0]['monthly_price'];
+                                                }
+                                            }
+
                                             $discount = $package['annual_discount'] ?? 0;
                                             $annualPrice = $monthlyPrice * 12 * (1 - ($discount / 100));
                                             $currencyIcon = $paymentSettings['currency_icon'];
@@ -292,6 +341,40 @@
             $('.plan_change_info.' + plan_id.replace('package_', 'package_')).show();
         });
 
+        function updateRangePrice(packageId) {
+            var rangeSelect = $('.user-range-select[data-package-id="' + packageId + '"]');
+            var monthlyPrice = parseFloat(rangeSelect.find('option:selected').data('price')) || 0;
+
+            var paymentFrequency = $('.payment-frequency[data-package-id="' + packageId + '"]');
+            var discount = parseFloat(paymentFrequency.data('discount')) || 0;
+            var annualPrice = monthlyPrice * 12 * (1 - discount / 100);
+
+            var currencyIcon = <?= json_encode($paymentSettings['currency_icon']) ?>;
+            var formatPrice = function (price) {
+                return currencyIcon + Number(price).toLocaleString(undefined, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            };
+
+            $('.package-price[data-package-id="' + packageId + '"]').html(formatPrice(monthlyPrice) + '/ <span class="text-sm">Month</span>');
+
+            $('#monthly_' + packageId).attr({'data-monthly': monthlyPrice, 'data-price': monthlyPrice});
+
+            $('#yearly_' + packageId).attr({'data-monthly': monthlyPrice, 'data-price': annualPrice});
+
+            paymentFrequency.find('label[for="monthly_' + packageId + '"]').text('Monthly – ' + formatPrice(monthlyPrice));
+
+            paymentFrequency.find('label[for="yearly_' + packageId + '"]').text(
+                'Yearly – ' + formatPrice(annualPrice) +
+                (discount > 0 ? ' (Save ' + discount + '%)' : '')
+            );
+        }
+
+        $(document).on('change', '.user-range-select', function () {
+            updateRangePrice($(this).data('package-id'));
+        });
+
         $(document).on('click', '.payment-btn', function () {
             var packageId = $(this).data('package-id');
             var paymentMethod = $(this).data('payment-method');
@@ -334,7 +417,9 @@
                 let monthly = parseFloat(frequencyInput.data('monthly'));
                 originalAmount = monthly * 12;
             }
-
+            
+            let userRangeId = $('.user-range-select[data-package-id="' + packageId + '"] option:selected').val() || '';
+            
             let paystack = new PaystackPop();
             paystack.newTransaction({
                 key: paystack_public_key,
@@ -373,6 +458,11 @@
                             display_name: "Tenant ID",
                             variable_name: "tenant_id",
                             value: customer_id
+                        },
+                        {
+                            display_name: "User Range ID",
+                            variable_name: "user_range_id",
+                            value: userRangeId
                         }
 
                     ]
@@ -406,6 +496,7 @@
                 let monthly = parseFloat(frequencyInput.data('monthly'));
                 originalAmount = monthly * 12;
             }
+            let userRangeId = $('.user-range-select[data-package-id="' + packageId + '"] option:selected').val() || '';
 
             getpaidSetup({
                 txref: tx_ref,
@@ -419,7 +510,8 @@
                     { metaname: "discounted_amount", metavalue: discountedAmount },
                     { metaname: "frequency", metavalue: frequency },
                     { metaname: "package_id", metavalue: packageId },
-                    { metaname: "tenant_id", metavalue: customer_id }
+                    { metaname: "tenant_id", metavalue: customer_id },
+                    { metaname: "user_range_id", metavalue: userRangeId }
                 ],
                 onclose: function() {
                     $('.payment-btn[data-package-id="' + packageId + '"]').html('Pay with Flutterwave').prop('disabled', false);

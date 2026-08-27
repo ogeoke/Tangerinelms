@@ -60,14 +60,32 @@
 
                 {% elseif block.content_type == 'video' %}
                     {% if block.description %}<p class="kr-preview-description">{{ block.description }}</p>{% endif %}
-                    <div class="kr-preview-video">
-                        {% if block.source_type == 'upload' %}
-                            {% set videoFile = attachmentsByContent[block.id]|default([])|first %}
-                            {% if videoFile %}<video class="kr-video-player" controls preload="metadata"><source src="{{ downloadUrl }}{{ videoFile.id }}" type="{{ videoFile.mime_type }}" /></video>{% endif %}
-                        {% elseif embeds[block.id] is defined and embeds[block.id] %}
-                            <div class="kr-video-embed"><iframe src="{{ embeds[block.id] }}" allowfullscreen title="{{ block.title }}"></iframe></div>
-                        {% endif %}
-                    </div>
+                    {% set videoFile = block.source_type == 'upload' ? attachmentsByContent[block.id]|default([])|first : null %}
+                    {% set embedUrl = embeds[block.id]|default('') %}
+                    {% set isYoutube = embedUrl and 'youtube.com/embed/' in embedUrl %}
+                    {% set provider = isYoutube ? 'YouTube' : (embedUrl ? 'Vimeo' : 'Uploaded video') %}
+                    {% if videoFile or embedUrl %}
+                        <div class="kr-preview-video-card">
+                            <span class="kr-preview-video-thumb">
+                                {% if isYoutube %}
+                                    <img src="https://i.ytimg.com/vi/{{ embedUrl|split('/embed/')|last }}/hqdefault.jpg" alt="" loading="lazy" />
+                                {% else %}
+                                    <i class="fas fa-video"></i>
+                                {% endif %}
+                            </span>
+                            <span class="kr-preview-video-copy">
+                                <strong>{{ videoFile ? videoFile.original_filename : block.title }}</strong>
+                                <small>{{ videoFile ? videoFile.extension ~ ' • ' ~ videoFile.formatted_size : provider }}</small>
+                            </span>
+                            <button type="button" class="forma-button forma-button-v1 js-kr-watch-video"
+                                data-video-source="{{ videoFile ? 'upload' : 'external' }}"
+                                data-video-url="{{ videoFile ? downloadUrl ~ videoFile.id : embedUrl }}"
+                                data-video-mime="{{ videoFile ? videoFile.mime_type : '' }}"
+                                data-video-title="{{ block.title|e('html_attr') }}">
+                                <i class="fas fa-play"></i> Watch Video
+                            </button>
+                        </div>
+                    {% endif %}
                 {% endif %}
             </section>
         {% endfor %}

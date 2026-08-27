@@ -69,7 +69,7 @@
                             <td>
                                 <div class="kr-category-name kr-category-depth-{{ min(category.depth, 5) }}">
                                     {% if category.has_children %}<button type="button" class="kr-category-caret" data-category-id="{{ category.id }}" aria-label="Collapse {{ category.name }}" aria-expanded="true"><i class="fas fa-chevron-down" aria-hidden="true"></i></button>{% else %}<span class="kr-category-caret-placeholder" aria-hidden="true"></span>{% endif %}
-                                    <i class="fas fa-folder kr-category-folder {{ category.status == 'inactive' ? 'is-inactive' }}"></i>
+                                    <i class="fas {{ category.has_children ? 'fa-folder-open' : 'fa-folder' }} kr-category-folder {{ category.status == 'inactive' ? 'is-inactive' }}"></i>
                                     <span class="{{ category.depth == 0 ? 'kr-category-parent-name' }}">{{ category.name }}</span>
                                 </div>
                             </td>

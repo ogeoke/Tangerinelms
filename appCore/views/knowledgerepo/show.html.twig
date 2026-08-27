@@ -38,7 +38,9 @@
         </header>
 
         {% if items %}
-        <div class="kr-table-scroll"><table class="kr-table">
+        <div class="kr-table-frame">
+        <div class="kr-table-scroll">
+        <table class="kr-table">
             <thead><tr>
                 <th><a href="{{ queryBase|raw }}&amp;sort=title&amp;dir={{ dir == 'asc' and sort == 'title' ? 'desc' : 'asc' }}">{{ Lang_translate('_TITLE', 'standard') }} <i class="fas fa-sort"></i></a></th>
                 <th>{{ 'Type' }}</th><th>{{ 'Status' }}</th><th>{{ 'Category' }}</th><th>{{ 'Tags' }}</th>
@@ -60,7 +62,9 @@
                     {% if permissions.del %}<li><hr class="dropdown-divider" /></li><li><button type="button" class="dropdown-item text-danger kr-delete" data-id="{{ item.id }}"><i class="fas fa-trash"></i> {{ Lang_translate('_DEL', 'standard') }}</button></li>{% endif %}
                 </ul></div></td>
             </tr>{% endfor %}</tbody>
-        </table></div>
+        </table>
+        </div>
+        </div>
         {% include 'partials/_pagination.html.twig' with {from: startIndex + 1, to: min(startIndex + items|length, total), itemLabel: 'knowledge items'} %}
         {% else %}
         <div class="kr-empty-state">{% if hasFilters %}<i class="fas fa-search"></i><p>{{ 'Try adjusting your filters or create new knowledge.' }}</p><a href="index.php?r=adm/knowledgerepo/show" class="forma-button forma-button-v1"><i class="fas fa-redo-alt"></i> {{ 'Reset Filters' }}</a>{% else %}<i class="fas fa-book-open"></i><p>{{ 'No knowledge items have been created yet.' }}</p>{% if permissions.add %}<a href="index.php?r=adm/knowledgerepo/create" class="forma-button"><i class="fas fa-plus"></i> {{ 'New Knowledge' }}</a>{% endif %}{% endif %}</div>

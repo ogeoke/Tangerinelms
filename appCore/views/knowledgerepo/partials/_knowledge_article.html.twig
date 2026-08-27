@@ -32,9 +32,11 @@
                     {% if block.description %}<p class="kr-preview-description">{{ block.description }}</p>{% elseif block.content %}<div class="kr-preview-description kr-html">{{ block.content|raw }}</div>{% endif %}
                     {% for attachment in attachmentsByContent[block.id]|default([]) %}
                         <div class="kr-preview-file">
-                            <span class="kr-preview-file-icon kr-preview-file-icon--{{ attachment.extension|lower }}"><i class="fas {{ attachment.icon }}"></i></span>
-                            <span class="kr-preview-file-copy"><strong>{{ attachment.original_filename }}</strong><small>{{ attachment.extension }} • {{ attachment.formatted_size }}</small></span>
-                            <a class="forma-button forma-button-v1" href="{{ downloadUrl }}{{ attachment.id }}"><i class="fas fa-download"></i> Download</a>
+                            <span class="kr-preview-resource-main">
+                                <span class="kr-preview-file-icon kr-preview-file-icon--{{ attachment.extension|lower }}"><i class="fas {{ attachment.icon }}"></i></span>
+                                <span class="kr-preview-file-copy"><strong>{{ attachment.original_filename }}</strong><small>{{ attachment.extension }} • {{ attachment.formatted_size }}</small></span>
+                            </span>
+                            <span class="kr-preview-resource-actions"><a class="forma-button forma-button-v1" href="{{ downloadUrl }}{{ attachment.id }}"><i class="fas fa-download"></i> Download</a></span>
                         </div>
                     {% endfor %}
 
@@ -53,9 +55,11 @@
 
                 {% elseif block.content_type == 'link' %}
                     <div class="kr-preview-link">
-                        <span class="kr-preview-resource-icon"><i class="fas fa-link"></i></span>
-                        <span class="kr-preview-link-copy"><strong>{{ block.title }}</strong>{% if block.description %}<span>{{ block.description }}</span>{% endif %}<small>{{ block.content|replace({'https://': '', 'http://': ''})|split('/')|first }}</small></span>
-                        <a href="{{ block.content }}" target="_blank" rel="noopener noreferrer" class="forma-button forma-button-v1">Open Link <i class="fas fa-external-link-alt"></i></a>
+                        <span class="kr-preview-resource-main">
+                            <span class="kr-preview-resource-icon"><i class="fas fa-link"></i></span>
+                            <span class="kr-preview-link-copy"><strong>{{ block.title }}</strong>{% if block.description %}<span>{{ block.description }}</span>{% endif %}<small>{{ block.content|replace({'https://': '', 'http://': ''})|split('/')|first }}</small></span>
+                        </span>
+                        <span class="kr-preview-resource-actions"><a href="{{ block.content }}" target="_blank" rel="noopener noreferrer" class="forma-button forma-button-v1">Open Link <i class="fas fa-external-link-alt"></i></a></span>
                     </div>
 
                 {% elseif block.content_type == 'video' %}
@@ -95,9 +99,11 @@
                 <h2><i class="fas fa-paperclip"></i> Attachments</h2>
                 {% for attachment in itemAttachments %}
                     <div class="kr-preview-file">
-                        <span class="kr-preview-file-icon kr-preview-file-icon--{{ attachment.extension|lower }}"><i class="fas {{ attachment.icon }}"></i></span>
-                        <span class="kr-preview-file-copy"><strong>{{ attachment.original_filename }}</strong><small>{{ attachment.extension }} • {{ attachment.formatted_size }}</small></span>
-                        <a class="forma-button forma-button-v1" href="{{ downloadUrl }}{{ attachment.id }}"><i class="fas fa-download"></i> Download</a>
+                        <span class="kr-preview-resource-main">
+                            <span class="kr-preview-file-icon kr-preview-file-icon--{{ attachment.extension|lower }}"><i class="fas {{ attachment.icon }}"></i></span>
+                            <span class="kr-preview-file-copy"><strong>{{ attachment.original_filename }}</strong><small>{{ attachment.extension }} • {{ attachment.formatted_size }}</small></span>
+                        </span>
+                        <span class="kr-preview-resource-actions"><a class="forma-button forma-button-v1" href="{{ downloadUrl }}{{ attachment.id }}"><i class="fas fa-download"></i> Download</a></span>
                     </div>
                 {% endfor %}
             </section>

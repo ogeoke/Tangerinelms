@@ -83,7 +83,7 @@ class KnowledgerepoLmsController extends LmsController
             . '&type=' . urlencode($type) . '&category=' . $categoryId
             . '&tag=' . urlencode($tagSlug) . '&per_page=' . $perPage;
 
-        $this->render('home', [
+        $this->render('show', [
             'term' => $term,
             'type' => $type,
             'categoryId' => $categoryId,

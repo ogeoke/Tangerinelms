@@ -231,6 +231,12 @@ scrollBtn.addEventListener("click", () => {
     });
 });
 
+function resetHcaptcha() {
+    if (typeof hcaptcha !== 'undefined') {
+        hcaptcha.reset();
+    }
+}
+
 $('#demoform').on('submit', function (e) {
     e.preventDefault();
 
@@ -268,9 +274,11 @@ $('#demoform').on('submit', function (e) {
                     buttonsStyling: false
                 }).then(() => {
                     $('#demoform')[0].reset();
+                    resetHcaptcha();
                 });
 
             } else {
+                resetHcaptcha();
                 Swal.fire({
                     title: 'Error',
                     text: response.message || 'Something went wrong.',
@@ -283,6 +291,7 @@ $('#demoform').on('submit', function (e) {
             }
         },
         error: function () {
+            resetHcaptcha();
             Swal.close();
             Swal.fire({
                 title: 'Request Failed',

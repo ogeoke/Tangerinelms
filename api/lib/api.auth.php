@@ -346,7 +346,10 @@ class Auth_API extends API
      * password login (no session/FormaUser context is available yet in the API).
      *
      * @param int $idst user idst
-     * @return array 2FA challenge payload (method, OTP/QR info, message)
+     * @return array 2FA challenge payload (method, OTP/QR info, message).
+     *               When both methods are enabled, no OTP code is generated until
+     *               the user picks a method (method_selection_required). If the
+     *               authenticator still needs setup, its details are included.
      */
     private function initialize2faForUser($idst)
     {
@@ -394,34 +397,30 @@ class Auth_API extends API
                 ];
 
             case 'both':
-                $setupNeeded = empty($config['twofa_secret']);
-                $otpResult = Tangerine2FA::generateAndSendOtp($idst);
-                if ($otpResult['success']) {
-                    $response = [
-                        'method' => 'both',
-                        'available_methods' => ['email'],
-                        'twofa_expiry_time' => $config['twofa_expiry_time'],
-                        'message' => 'OTP has been sent to your email. ',
-                    ];
-                    if ($setupNeeded) {
-                        $authDetails = Tangerine2FA::getQRCode($idst, $useremail);
-                        $response['available_methods'][] = 'authenticator';
-                        $response['authenticator_setup_required'] = true;
-                        $response['message'] .= 'You can also use your authenticator app if you set it up first.';
-                        $response['secret'] = $authDetails['secret'];
-                        $response['manual_entry_key'] = $authDetails['secret'];
-                        $response['qr_code'] = $authDetails['qrCode'];
-                    } else {
-                        $response['available_methods'][] = 'authenticator';
-                        $response['message'] .= 'You can also use your authenticator app.';
-                    }
-
-                    return $response;
-                }
-                return [
+                // Both methods are enabled: let the user choose before generating any
+                // verification code. No OTP is generated/sent here - the email flow is
+                // only triggered through the twofa API (resend2fa + verify2fa) once
+                // the user picks it. If the authenticator app is not configured yet,
+                // the setup details are included right away so the user can scan them
+                // while deciding.
+                $response = [
                     'method' => 'both',
-                    'message' => 'Failed to send OTP: ' . $otpResult['message'],
+                    'method_selection_required' => true,
+                    'available_methods' => ['email', 'authenticator'],
+                    'authenticator_setup_required' => empty($config['twofa_secret']),
+                    'twofa_expiry_time' => $config['twofa_expiry_time'],
+                    'message' => 'Multiple 2FA methods are available. '
+                        . 'Please choose whether you want to receive a code by email or use your authenticator app.',
                 ];
+
+                if (!empty($response['authenticator_setup_required'])) {
+                    $authDetails = Tangerine2FA::getQRCode($idst, $useremail);
+                    $response['secret'] = $authDetails['secret'];
+                    $response['qr_code'] = $authDetails['qrCode'];
+                    $response['manual_entry_key'] = $authDetails['secret'];
+                }
+
+                return $response;
 
             default:
                 return ['message' => 'Invalid 2FA configuration'];

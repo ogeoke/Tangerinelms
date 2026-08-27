@@ -35,7 +35,7 @@
         {% if featured %}
         <section class="kr-user-section">
             <div class="kr-user-section-heading"><div><span>Recommended</span><h2>Featured Knowledge</h2></div></div>
-            <div class="kr-user-card-grid">{% include 'item-cards.html.twig' with {items: featured|slice(0, 3), itemUrl: itemUrl} %}</div>
+            <div class="kr-user-card-grid kr-featured-grid">{% include 'item-cards.html.twig' with {items: featured|slice(0, 4), itemUrl: itemUrl} %}</div>
         </section>
         {% endif %}
         {% if recent %}

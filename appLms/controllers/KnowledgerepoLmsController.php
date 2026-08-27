@@ -104,8 +104,59 @@ class KnowledgerepoLmsController extends LmsController
     /** Hierarchical, non-administrative category index. */
     public function categories()
     {
+        $allowedPerPage = [10, 25, 50];
+        $requestedPerPage = (int)\FormaLms\lib\Get::req('per_page', DOTY_INT, 25);
+        $perPage = in_array($requestedPerPage, $allowedPerPage, true) ? $requestedPerPage : 25;
+        $page = max(1, (int)\FormaLms\lib\Get::req('page', DOTY_INT, 1));
+        $term = $this->requestTerm();
+
+        // Match the admin Categories page semantics: filter the depth-annotated
+        // flat display list first, then paginate actual category rows.
+        $categories = $this->model->getCategoriesWithCounts();
+        if ($term !== '') {
+            $categories = array_values(array_filter($categories, static function (array $category) use ($term): bool {
+                $haystack = (string)$category['name'] . ' '
+                    . (string)($category['description'] ?? '') . ' '
+                    . (string)($category['slug'] ?? '');
+
+                return stripos($haystack, $term) !== false;
+            }));
+        }
+
+        $total = count($categories);
+        $totalPages = max(1, (int)ceil($total / $perPage));
+        $page = min($page, $totalPages);
+        $startIndex = ($page - 1) * $perPage;
+        $categories = array_slice($categories, $startIndex, $perPage);
+
+        // As on the admin page, expose a toggle only if its child is available
+        // in the current rendered page; this prevents empty expand controls at
+        // filter and page boundaries.
+        $visibleChildParents = [];
+        foreach ($categories as $category) {
+            if ($category['parent_id'] !== null) {
+                $visibleChildParents[(int)$category['parent_id']] = true;
+            }
+        }
+        foreach ($categories as &$category) {
+            $category['has_children'] = isset($visibleChildParents[(int)$category['id']]);
+        }
+        unset($category);
+
+        $query = ['per_page' => $perPage];
+        if ($term !== '') {
+            $query['q'] = $term;
+        }
+        $queryBase = 'index.php?r=lms/knowledgerepo/categories&' . http_build_query($query);
+
         $this->render('categories', [
-            'categoriesTree' => $this->model->getCategoryHierarchyWithCounts(),
+            'categories' => $categories,
+            'term' => $term,
+            'total' => $total,
+            'startIndex' => $startIndex,
+            'perPage' => $perPage,
+            'perPageOptions' => $allowedPerPage,
+            'pagination' => $this->buildPagination($page, $perPage, $total, $queryBase),
         ]);
     }
 

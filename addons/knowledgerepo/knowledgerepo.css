@@ -1663,6 +1663,9 @@ mark.kr-highlight {
 .kr-user-filter-form .form-control, .kr-user-filter-form .form-select { width: 100%; min-height: 42px; }
 .kr-user-filter-actions { align-self: end; }
 .kr-user-filter-actions .forma-button { min-height: 42px; }
+.kr-user-filter-form--category { grid-template-columns: minmax(250px, 1fr) minmax(140px, 180px) auto; }
+.kr-category-filter-actions { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; }
+.kr-category-filter-actions .forma-button { width: auto; flex: 0 0 auto; }
 .kr-user-results-panel { overflow: hidden; margin-top: 18px; padding: 18px; }
 .kr-user-browse-layout { min-width: 0; }
 .kr-user-browse-layout--tag { display: grid; grid-template-columns: minmax(0, 1fr) minmax(210px, 260px); align-items: start; gap: 18px; }
@@ -1742,6 +1745,7 @@ mark.kr-highlight {
 @media (max-width: 991.98px) {
     .kr-user-category-grid, .kr-user-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .kr-user-filter-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kr-user-filter-form--category { grid-template-columns: minmax(0, 1fr) auto; }
     .kr-user-filter-search { grid-column: 1 / -1; }
     .kr-user-detail-layout { grid-template-columns: minmax(0, 2fr) minmax(230px, 1fr); gap: 16px; }
     .kr-user-featured-recent .kr-featured-grid { grid-template-columns: 1fr; }
@@ -1769,11 +1773,13 @@ mark.kr-highlight {
     .kr-user-search input { flex: 1 1 calc(100% - 38px); }
     .kr-user-search .forma-button { width: 100%; }
     .kr-user-filter-form { grid-template-columns: 1fr; padding: 15px; }
+    .kr-user-filter-form--category { grid-template-columns: 1fr; }
     .kr-user-filter-search { grid-column: auto; }
     .kr-user-category-card { min-height: 100px; padding: 14px; }
     .kr-knowledge-card__main { padding: 15px 14px 10px; }
     .kr-knowledge-card__footer { align-items: flex-start; flex-direction: column; padding: 10px 14px 14px; }
     .kr-user-filter-actions { display: flex; flex-direction: row; flex-wrap: wrap; }
+    .kr-category-filter-actions { flex-wrap: wrap; }
     .kr-user-filter-actions .forma-button { width: auto; }
     .kr-user-detail .kr-preview-article { border-radius: 10px; }
     .kr-user-section-heading { align-items: flex-start; flex-direction: column; }

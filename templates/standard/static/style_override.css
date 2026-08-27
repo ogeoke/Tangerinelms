@@ -3372,6 +3372,27 @@ body.fixed .content-wrapper {
   overflow: visible !important;
 }
 
+/* Keep the shared LMS footer at the viewport bottom on short pages while
+   leaving it in normal document flow for pages taller than the viewport. */
+body.fixed .wrapper.lms-layout {
+  display: flex;
+  flex-direction: column;
+  height: auto !important;
+  min-height: 100vh !important;
+  overflow-x: hidden !important;
+  overflow-y: visible !important;
+}
+
+body.fixed .wrapper.lms-layout > .content-wrapper {
+  flex: 1 0 auto;
+  min-height: 0 !important;
+}
+
+body.fixed .wrapper.lms-layout > .main-footer {
+  flex: 0 0 auto;
+  margin-top: auto;
+}
+
 body .swal2-actions .forma-button {
   margin: 0.3125em !important;
 }

@@ -3393,6 +3393,27 @@ body.fixed .wrapper.lms-layout > .main-footer {
   margin-top: auto;
 }
 
+/* General framework/admin sticky-footer layout. The footer remains a normal
+   flow sibling of the flexible content wrapper, so long pages still scroll. */
+body.fixed .wrapper.admin-layout {
+  display: flex;
+  flex-direction: column;
+  height: auto !important;
+  min-height: 100vh !important;
+  overflow-x: hidden !important;
+  overflow-y: visible !important;
+}
+
+body.fixed .wrapper.admin-layout > .content-wrapper {
+  flex: 1 0 auto;
+  min-height: 0 !important;
+}
+
+body.fixed .wrapper.admin-layout > .main-footer {
+  flex: 0 0 auto;
+  margin-top: auto;
+}
+
 body .swal2-actions .forma-button {
   margin: 0.3125em !important;
 }

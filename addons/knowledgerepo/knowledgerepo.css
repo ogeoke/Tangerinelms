@@ -1720,14 +1720,25 @@ mark.kr-highlight {
         overflow-wrap: anywhere;
     }
     .kr-preview-resource-actions {
-        width: auto;
+        width: 100%;
         margin-top: 10px;
         padding-left: 54px;
+        box-sizing: border-box;
         align-self: stretch;
     }
     .kr-preview-resource-actions .forma-button {
-        flex: 0 0 auto;
-        width: auto;
+        flex: 1 1 auto;
+        width: 100%;
         min-height: 42px;
+        align-items: center;
+        justify-content: center;
+    }
+    .kr-preview-video-card .forma-button {
+        flex: 1 1 100%;
+        width: 100%;
+        min-height: 42px;
+        margin-left: 0;
+        align-items: center;
+        justify-content: center;
     }
 }

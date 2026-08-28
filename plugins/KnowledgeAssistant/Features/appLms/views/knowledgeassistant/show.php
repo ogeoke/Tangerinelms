@@ -3,11 +3,16 @@
     <?php include __DIR__ . '/_chat_sidebar.php'; ?>
     <section class="ka-chat">
         <header>
-            <div>
-                <strong>Knowledge Assistant</strong>
-                <small>Answers from the Knowledge Repository</small>
+            <div class="ka-chat-heading">
+                <span class="ka-assistant-mark" aria-hidden="true"><i class="fas fa-robot"></i></span>
+                <div>
+                    <strong>Knowledge Assistant</strong>
+                    <small>Answers from the Knowledge Repository</small>
+                </div>
             </div>
-            <a href="index.php?r=lms/knowledgerepo/show">Browse Knowledge</a>
+            <a class="ka-browse-link" href="index.php?r=lms/knowledgerepo/show">
+                Browse Knowledge <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+            </a>
         </header>
         <div class="ka-messages" aria-live="polite">
             <?php if (!$messages): ?>

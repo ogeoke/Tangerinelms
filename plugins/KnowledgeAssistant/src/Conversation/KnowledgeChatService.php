@@ -1,0 +1,72 @@
+<?php
+
+namespace Plugin\KnowledgeAssistant\Conversation;
+
+use Plugin\KnowledgeAssistant\Ai\KnowledgeAiProviderFactory;
+use Plugin\KnowledgeAssistant\Repository\KnowledgeChatConversationRepository;
+use Plugin\KnowledgeAssistant\Repository\KnowledgeChatMessageRepository;
+use Plugin\KnowledgeAssistant\Retrieval\DatabaseKnowledgeRetriever;
+use Plugin\KnowledgeAssistant\Retrieval\KnowledgeChatContextBuilder;
+use Plugin\KnowledgeAssistant\Support\Settings;
+
+final class KnowledgeChatService
+{
+    private $conversations; private $messages; private $retriever; private $contextBuilder; private $providers; private $rateLimiter;
+
+    public function __construct()
+    {
+        $this->conversations = new KnowledgeChatConversationRepository();
+        $this->messages = new KnowledgeChatMessageRepository();
+        $this->retriever = new DatabaseKnowledgeRetriever();
+        $this->contextBuilder = new KnowledgeChatContextBuilder();
+        $this->providers = new KnowledgeAiProviderFactory();
+        $this->rateLimiter = new KnowledgeChatRateLimiter();
+    }
+
+    public function ask(int $userId, string $question, ?int $conversationId = null): array
+    {
+        if (!Settings::enabled()) throw new \RuntimeException('The Knowledge Assistant is currently unavailable.');
+        $question = trim((string)preg_replace('/\s+/u', ' ', $question));
+        if ($question === '') throw new \InvalidArgumentException('Please enter a question.');
+        if (mb_strlen($question) > 2000) throw new \InvalidArgumentException('Your question is too long.');
+        if (!$this->rateLimiter->consume($userId)) throw new \RuntimeException('Too many questions were sent. Please wait a moment and try again.');
+        if ($conversationId) {
+            if ($this->conversations->owned($conversationId, $userId) === null) throw new \RuntimeException('Conversation not found.');
+        } else {
+            $conversationId = $this->conversations->create($userId, $this->title($question));
+        }
+        $this->messages->add($conversationId, 'user', $question);
+        $limit = Settings::int('max_sources', 8, 1, 12);
+        $ranked = $this->retriever->search($question, $userId, $limit * 2);
+        $built = $this->contextBuilder->build($ranked, $limit);
+        if ($built['context'] === '') {
+            $answer = "I couldn't find enough information in the Knowledge Repository to answer that question. Try rephrasing your question or search the Knowledge Repository.";
+            $messageId = $this->messages->add($conversationId, 'assistant', $answer, [], null, 'unanswered');
+            $this->event('unanswered', $userId, $conversationId, ['question' => $question]);
+            $this->conversations->touch($conversationId);
+            return ['conversation_id' => $conversationId, 'message_id' => $messageId, 'answer' => $answer, 'sources' => []];
+        }
+        $provider = $this->providers->create();
+        if (!$provider->isConfigured()) throw new \RuntimeException('The Knowledge Assistant has not been configured yet.');
+        $history = $this->messages->history($conversationId, Settings::int('history_limit', 6, 0, 12));
+        $system = "You are the organization's Knowledge Repository Assistant. Answer using only the supplied Knowledge Repository context. Do not invent organizational facts, policies, procedures, requirements, contacts, dates, limits, or instructions. If context is insufficient, say so clearly. Use source titles naturally when useful. Keep responses practical and easy to understand.\n\nKNOWLEDGE REPOSITORY CONTEXT:\n" . $built['context'];
+        $aiMessages = [['role' => 'system', 'content' => $system]];
+        foreach ($history as $message) $aiMessages[] = ['role' => $message['role'], 'content' => $message['message']];
+        $response = $provider->generateResponse($aiMessages, ['max_tokens' => Settings::int('max_tokens', 700, 100, 4000)]);
+        $sources = Settings::get('show_sources', 'on') === 'off' ? [] : $built['sources'];
+        $messageId = $this->messages->add($conversationId, 'assistant', $response->text, $sources, $response->tokenUsage);
+        $this->conversations->touch($conversationId);
+        $this->event('answered', $userId, $conversationId, ['sources' => count($sources), 'chunks' => $built['chunks']]);
+        return ['conversation_id' => $conversationId, 'message_id' => $messageId, 'answer' => $response->text, 'sources' => $sources];
+    }
+
+    private function title(string $question): string
+    {
+        return mb_strlen($question) > 80 ? rtrim(mb_substr($question, 0, 77)) . '…' : $question;
+    }
+
+    private function event(string $type, int $userId, int $conversationId, array $details): void
+    {
+        sql_query("INSERT INTO knowledge_chat_events (event_type, user_id, conversation_id, details_json, created_at) VALUES ('" . sql_escape_string($type) . "', " . $userId . ', ' . $conversationId . ", '" . sql_escape_string(json_encode($details)) . "', " . sql_get_current_date() . ')');
+    }
+}

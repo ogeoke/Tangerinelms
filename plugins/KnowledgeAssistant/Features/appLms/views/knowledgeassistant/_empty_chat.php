@@ -1,0 +1,1 @@
+<div class="ka-empty"><span class="ka-empty-icon"><i class="fas fa-comments"></i></span><h2>How can I help you today?</h2><p>Ask about guides, policies, procedures, products, FAQs, and other information in the Knowledge Repository.</p></div>

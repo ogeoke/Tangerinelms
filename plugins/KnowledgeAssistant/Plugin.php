@@ -46,8 +46,9 @@ class Plugin extends \FormaPlugin
 
     public static function uninstall()
     {
-        // The reversible Doctrine migration owns table/ACL/menu removal.
-        // Never touch authoritative knowledge_* repository tables here.
+        // Plugin Manager runs db/<driver>/uninstall.sql before this method and
+        // removes plugin-owned settings, routes, translations and menus after it.
+        // Authoritative Knowledge Repository tables are never touched.
     }
 
     private static function registerRequests(): void
@@ -59,9 +60,16 @@ class Plugin extends \FormaPlugin
     private static function registerMenusAndRoles(): void
     {
         $acl = \FormaLms\lib\Forma::getAclManager();
+        $godAdmin = $acl->getGroupST(ADMIN_GROUP_GODADMIN);
+        foreach (['view', 'manage_settings', 'rebuild_index', 'view_analytics'] as $permission) {
+            $roleId = self::addRole('/framework/admin/knowledgeassistant/' . $permission);
+            if ($godAdmin) {
+                $acl->addToRole($roleId, $godAdmin);
+            }
+        }
         $admins = array_filter([
             $acl->getGroupST(ADMIN_GROUP_ADMIN),
-            $acl->getGroupST(ADMIN_GROUP_GODADMIN),
+            $godAdmin,
         ]);
         self::addMenu(
             ['name' => '_KNOWLEDGE_ASSISTANT', 'idParent' => 3, 'ofPlatform' => 'framework'],

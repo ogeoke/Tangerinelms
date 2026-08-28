@@ -1,0 +1,1 @@
+-- Driver-specific cleanup is located in db/mysqli and db/mssql.

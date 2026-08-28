@@ -8,4 +8,3 @@
         <form class="ka-composer"><label class="sr-only" for="ka-question">Ask a question</label><textarea id="ka-question" name="question" maxlength="2000" rows="1" placeholder="Ask a question…" required></textarea><button type="submit" aria-label="Send question"><i class="fas fa-paper-plane"></i></button></form>
     </section>
 </div>
-<button class="ka-floating" type="button" aria-label="Open Knowledge Assistant" title="Knowledge Assistant"><i class="fas fa-comment-dots"></i></button>

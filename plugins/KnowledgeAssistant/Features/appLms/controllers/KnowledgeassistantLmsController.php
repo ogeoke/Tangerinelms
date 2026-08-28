@@ -13,6 +13,13 @@ class KnowledgeassistantLmsController extends LmsController
     public function init()
     {
         \Plugin\KnowledgeAssistant\Plugin::bootstrap();
+        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        if (!$user->isLoggedIn() || $user->isAnonymous()
+            || !\Plugin\KnowledgeAssistant\Support\Settings::enabled()
+            || !checkPerm('view', true, 'knowledgeassistant')) {
+            http_response_code(403);
+            exit('Access denied.');
+        }
         Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/knowledgeassistant.css', true, true);
         Util::get_js(\FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/knowledgeassistant.js', true, true);
     }
@@ -21,10 +28,37 @@ class KnowledgeassistantLmsController extends LmsController
 
     public function show()
     {
-        $userId = $this->userId(); $conversationId = max(0, (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0));
+        $userId = $this->userId();
+        $conversationId = max(0, (int)\FormaLms\lib\Get::req('conversation_id', DOTY_INT, 0));
+        if ($conversationId === 0) {
+            $conversationId = max(0, (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0));
+        }
         $conversations = new KnowledgeChatConversationRepository(); $messages = [];
         if ($conversationId && $conversations->owned($conversationId, $userId)) $messages = (new KnowledgeChatMessageRepository())->list($conversationId); else $conversationId = 0;
         $this->render('show', ['conversations' => $conversations->listForUser($userId), 'conversationId' => $conversationId, 'messages' => $messages, 'csrf' => $this->token(), 'askUrl' => 'index.php?r=lms/knowledgeassistant/ask', 'feedbackUrl' => 'index.php?r=lms/knowledgeassistant/feedback']);
+    }
+
+    public function widgetstate()
+    {
+        $userId = $this->userId();
+        $conversationId = max(0, (int)\FormaLms\lib\Get::req('conversation_id', DOTY_INT, 0));
+        if ($conversationId === 0) {
+            $this->json(['success' => true, 'data' => ['conversation_id' => 0, 'messages' => []]]);
+        }
+        $conversation = (new KnowledgeChatConversationRepository())->owned($conversationId, $userId);
+        if ($conversation === null) {
+            $this->json(['success' => false, 'message' => 'Conversation not found.'], 404);
+        }
+        $messages = (new KnowledgeChatMessageRepository())->list($conversationId);
+        $normalized = array_map(static function (array $message): array {
+            return [
+                'id' => (int)$message['id'],
+                'role' => (string)$message['role'],
+                'message' => (string)$message['message'],
+                'sources' => $message['sources'] ?? [],
+            ];
+        }, $messages);
+        $this->json(['success' => true, 'data' => ['conversation_id' => $conversationId, 'messages' => $normalized]]);
     }
 
     public function ask()

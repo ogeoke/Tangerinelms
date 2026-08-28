@@ -1,0 +1,172 @@
+(function () {
+    'use strict';
+
+    if (window.knowledgeAssistantWidgetLoaded) return;
+    window.knowledgeAssistantWidgetLoaded = true;
+
+    function ready(callback) {
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', callback);
+        else callback();
+    }
+
+    ready(function () {
+        var root = document.querySelector('.ka-widget');
+        if (!root) return;
+
+        var trigger = root.querySelector('.ka-widget__trigger');
+        var panel = root.querySelector('.ka-widget__panel');
+        var close = root.querySelector('.ka-widget__close');
+        var expand = root.querySelector('.ka-widget__expand');
+        var newChat = root.querySelector('.ka-widget__new');
+        var toolbar = root.querySelector('.ka-widget__toolbar');
+        var messages = root.querySelector('.ka-widget__messages');
+        var status = root.querySelector('.ka-widget__status');
+        var form = root.querySelector('.ka-widget__composer');
+        var input = root.querySelector('#ka-widget-question');
+        var send = form ? form.querySelector('button[type="submit"]') : null;
+        if (!trigger || !panel || !messages || !form || !input || !send) return;
+
+        var storageKey = 'knowledgeAssistantConversation_' + root.dataset.userId;
+        function readStoredConversation() {
+            try { return localStorage.getItem(storageKey); } catch (ignore) { return null; }
+        }
+        function storeConversation(value) {
+            try {
+                if (value) localStorage.setItem(storageKey, String(value));
+                else localStorage.removeItem(storageKey);
+            } catch (ignore) {}
+        }
+        var conversationId = parseInt(readStoredConversation() || '0', 10) || 0;
+        var loadingConversation = false;
+
+        function escapeHtml(value) {
+            var element = document.createElement('div');
+            element.textContent = value == null ? '' : String(value);
+            return element.innerHTML;
+        }
+
+        function emptyHtml() {
+            return '<div class="ka-widget__empty"><span class="ka-widget__avatar"><i class="fa fa-comments"></i></span><strong>How can I help you today?</strong><p>Ask about information in the Knowledge Repository.</p><span class="ka-widget__try">Try asking:</span><button type="button" class="ka-widget__suggestion">How do I request annual leave?</button><button type="button" class="ka-widget__suggestion">How do I reset my password?</button><button type="button" class="ka-widget__suggestion">Where can I find the employee handbook?</button></div>';
+        }
+
+        function sourceHtml(source) {
+            return '<a class="ka-widget__source" href="' + escapeHtml(source.url) + '"><i class="fa fa-file-text-o" aria-hidden="true"></i><span><strong>' + escapeHtml(source.title) + '</strong><small>' + escapeHtml(String(source.type || '').replace(/_/g, ' ') + (source.section ? ' • ' + source.section : '')) + '</small></span><i class="fa fa-chevron-right" aria-hidden="true"></i></a>';
+        }
+
+        function appendMessage(role, text, sources) {
+            var empty = messages.querySelector('.ka-widget__empty');
+            if (empty) empty.remove();
+            var article = document.createElement('article');
+            article.className = 'ka-widget__message ka-widget__message--' + (role === 'user' ? 'user' : 'assistant');
+            article.innerHTML = '<span class="ka-widget__message-label">' + (role === 'user' ? 'You' : 'Assistant') + '</span><div class="ka-widget__bubble">' + escapeHtml(text).replace(/\n/g, '<br>') + '</div>' + (sources && sources.length ? '<div class="ka-widget__sources"><strong>Sources</strong>' + sources.map(sourceHtml).join('') + '</div>' : '');
+            messages.appendChild(article);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function setConversation(id) {
+            conversationId = parseInt(id || '0', 10) || 0;
+            storeConversation(conversationId);
+            if (toolbar) toolbar.hidden = !conversationId;
+        }
+
+        async function loadConversation() {
+            if (!conversationId || loadingConversation) {
+                if (!conversationId && !messages.children.length) messages.innerHTML = emptyHtml();
+                return;
+            }
+            loadingConversation = true;
+            status.textContent = 'Loading conversation…';
+            try {
+                var separator = root.dataset.stateUrl.indexOf('?') === -1 ? '?' : '&';
+                var response = await fetch(root.dataset.stateUrl + separator + 'conversation_id=' + encodeURIComponent(conversationId), {credentials: 'same-origin'});
+                var json = await response.json();
+                if (!json.success) throw new Error(json.message || 'Conversation unavailable.');
+                messages.innerHTML = '';
+                json.data.messages.forEach(function (message) { appendMessage(message.role, message.message, message.sources || []); });
+                if (!json.data.messages.length) messages.innerHTML = emptyHtml();
+                setConversation(json.data.conversation_id);
+            } catch (error) {
+                setConversation(0);
+                messages.innerHTML = emptyHtml();
+            } finally {
+                status.textContent = '';
+                loadingConversation = false;
+            }
+        }
+
+        function openPanel() {
+            panel.classList.add('is-open');
+            panel.setAttribute('aria-hidden', 'false');
+            trigger.setAttribute('aria-expanded', 'true');
+            document.body.classList.add('ka-widget-open');
+            loadConversation().then(function () { input.focus(); });
+        }
+
+        function closePanel() {
+            panel.classList.remove('is-open');
+            panel.setAttribute('aria-hidden', 'true');
+            trigger.setAttribute('aria-expanded', 'false');
+            document.body.classList.remove('ka-widget-open');
+            trigger.focus();
+        }
+
+        trigger.addEventListener('click', openPanel);
+        if (close) close.addEventListener('click', closePanel);
+        if (expand) expand.addEventListener('click', function () {
+            window.location.href = root.dataset.fullUrl + (conversationId ? '&conversation_id=' + encodeURIComponent(conversationId) : '');
+        });
+        if (newChat) newChat.addEventListener('click', function () {
+            setConversation(0);
+            messages.innerHTML = emptyHtml();
+            status.textContent = '';
+            input.focus();
+        });
+
+        root.addEventListener('click', function (event) {
+            var suggestion = event.target.closest('.ka-widget__suggestion');
+            if (!suggestion) return;
+            input.value = suggestion.textContent.trim();
+            form.requestSubmit();
+        });
+
+        form.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            var question = input.value.trim();
+            if (!question || send.disabled) return;
+            appendMessage('user', question, []);
+            input.value = '';
+            send.disabled = true;
+            status.textContent = 'Searching Knowledge Repository…';
+            var data = new FormData();
+            data.append('csrf', root.dataset.csrf);
+            data.append('question', question);
+            if (conversationId) data.append('conversation_id', String(conversationId));
+            try {
+                var response = await fetch(root.dataset.askUrl, {method: 'POST', body: data, credentials: 'same-origin'});
+                var json = await response.json();
+                if (!json.success) throw new Error(json.message || 'Unable to answer.');
+                setConversation(json.data.conversation_id);
+                appendMessage('assistant', json.data.answer, json.data.sources || []);
+            } catch (error) {
+                appendMessage('assistant', error.message || 'The assistant could not answer right now.', []);
+            } finally {
+                status.textContent = '';
+                send.disabled = false;
+                input.focus();
+            }
+        });
+
+        input.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                form.requestSubmit();
+            }
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && panel.classList.contains('is-open')) closePanel();
+        });
+
+        setConversation(conversationId);
+    });
+}());

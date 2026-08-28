@@ -28,7 +28,6 @@ final class Version20260824120000 extends AbstractMigration
     {
         $this->registerAclRoles();
         $this->createTables();
-        $this->ensureContentDescriptionColumn($schema);
         $this->addSetting();
         $this->addMenuEntries();
     }
@@ -171,23 +170,6 @@ final class Version20260824120000 extends AbstractMigration
             $this->createTablesMySQL();
         } elseif ($dbDriver === 'mssql') {
             $this->createTablesMSSQL();
-        }
-    }
-
-    /**
-     * When this consolidated migration is deliberately re-run over an older
-     * installation, CREATE TABLE IF NOT EXISTS cannot add newer columns.
-     */
-    private function ensureContentDescriptionColumn(Schema $schema): void
-    {
-        if (!$schema->hasTable('knowledge_contents') || $schema->getTable('knowledge_contents')->hasColumn('description')) {
-            return;
-        }
-
-        if (getDatabaseDriver() === 'mysqli') {
-            $this->addSql('ALTER TABLE knowledge_contents ADD COLUMN description TEXT NULL AFTER title');
-        } else {
-            $this->addSql("IF COL_LENGTH('knowledge_contents', 'description') IS NULL ALTER TABLE knowledge_contents ADD description NVARCHAR(MAX) NULL");
         }
     }
 

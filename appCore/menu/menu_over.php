@@ -372,6 +372,8 @@ function isHiddenMenu($menu)
 function getAdminProfile()
 {
   $is1Gov = is1Gov() && is1GovSource();
+  // Keep the source-gated branding check while allowing local 1Gov icon testing.
+  $use1GovIcons = $is1Gov || is1Gov();
   $logoutUrl = FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _logout_;
   $profileLink = $profileUrl = '';
   if (FormaLms\lib\Get::sett('profile_modify', 'allow') != 'disallow') {
@@ -410,7 +412,7 @@ function getAdminProfile()
   $ssoLink = generateSSO(['username'=>$currentUserId,'url'=>getAppUrl()]);
   $ssoUrl = $ssoLink['sso_url'] ?? '';
   $homeUrl = isMultiTier() && !empty($ssoUrl) ? $ssoUrl : $lmsUrl;
-  $homeIcon = $is1Gov
+  $homeIcon = $use1GovIcons
       ? '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
              stroke-linejoin="round" class="lucide lucide-house" aria-hidden="true">
@@ -418,14 +420,14 @@ function getAdminProfile()
           <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
         </svg>'
       : '<i class="icon-Home"><span class="path1"></span><span class="path2"></span></i>';
-  $carreticon = $is1Gov
+  $carreticon = $use1GovIcons
       ? '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
           fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
           stroke-linejoin="round" class="lucide lucide-chevron-down dropdown-arrow" aria-hidden="true">
             <path d="m6 9 6 6 6-6"></path>
         </svg>'
       : '<i class="fa fa-caret-down dropdown-arrow"></i>';
-  $userIcon = $is1Gov ? '' : '<i class="icon-User"><span class="path1"></span><span class="path2"></span></i>';
+  $userIcon = $use1GovIcons ? '' : '<i class="icon-User"><span class="path1"></span><span class="path2"></span></i>';
 
   $lmsHomeUrl = '
       <li class="btn-group nav-item d-inline-flex">

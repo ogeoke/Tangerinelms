@@ -1148,7 +1148,9 @@ class Layout
 
         $notifyBadge = ($totalNotifications > 0) ? '<span class="badge badge-dot badge-danger position-absolute" style="right:10px;"></span>' : '';
         $is1Gov = self::use1GovBranding();
-        $notificationIcon = $is1Gov
+        // Keep branding source-gated, but use Lucide for locally configured 1Gov instances.
+        $use1GovIcons = $is1Gov || \FormaLms\lib\OneGov\OneGovAuthService::is1Gov();
+        $notificationIcon = $use1GovIcons
             ? '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                stroke-linejoin="round" class="lucide lucide-bell" aria-hidden="true">
@@ -1156,7 +1158,7 @@ class Layout
             <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path>
           </svg>'
             : '<i class="icon-Notifications"><span class="path1"></span><span class="path2"></span></i>';
-        $notificationAriaLabel = $is1Gov ? ' aria-label="Notifications"' : '';
+        $notificationAriaLabel = $use1GovIcons ? ' aria-label="Notifications"' : '';
 
         return <<<HTML
       <li class="dropdown notifications-menu">

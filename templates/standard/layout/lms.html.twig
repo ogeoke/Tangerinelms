@@ -61,11 +61,21 @@ hold-transition light-skin sidebar-mini theme-primary fixed
 		<div id="preloader"></div>
 	{% endif %}
 
-  {% if not Util_use1GovBranding() %}
+  {% if not Util_use1GovUI() %}
   <header class="main-header d-lg-flex justify-content-lg-between">
 	<div class="d-flex align-items-center logo-box justify-content-start">
 		<a href="#" class="waves-effect waves-light nav-link mx-10 push-btn bg-transparent" data-toggle="push-menu" role="button">
-			<span class="icon-Align-left"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>
+			{% if Util_is1Gov() %}
+				<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+					fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+					stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true">
+					<line x1="4" x2="20" y1="12" y2="12"></line>
+					<line x1="4" x2="20" y1="6" y2="6"></line>
+					<line x1="4" x2="20" y1="18" y2="18"></line>
+				</svg>
+			{% else %}
+				<span class="icon-Align-left"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>
+			{% endif %}
 		</a>
 		<!-- Logo (hidden on mobile, visible on desktop) -->
 		<a href="{{ Get_homePage() }}" class="logo px-0 d-none d-lg-block">
@@ -83,7 +93,17 @@ hold-transition light-skin sidebar-mini theme-primary fixed
 		<ul class="header-megamenu nav">
 			<li class="btn-group nav-item d-none">
 				<a href="#" class="waves-effect waves-light nav-link push-btn" data-toggle="push-menu" role="button">
-					<span class="icon-Align-left"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>
+					{% if Util_is1Gov() %}
+						<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+							fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+							stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true">
+							<line x1="4" x2="20" y1="12" y2="12"></line>
+							<line x1="4" x2="20" y1="6" y2="6"></line>
+							<line x1="4" x2="20" y1="18" y2="18"></line>
+						</svg>
+					{% else %}
+						<span class="icon-Align-left"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>
+					{% endif %}
 			    </a>
 			</li>
 		</ul>
@@ -96,13 +116,24 @@ hold-transition light-skin sidebar-mini theme-primary fixed
 
 			<li class="btn-group nav-item d-lg-inline-flex d-none">
 				<a href="#" data-provide="fullscreen" class="waves-effect waves-light nav-link full-screen" title="Full Screen">
-					<i class="icon-Expand-arrows"><span class="path1"></span><span class="path2"></span></i>
+					{% if Util_is1Gov() %}
+						<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+							fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+							stroke-linejoin="round" class="lucide lucide-maximize-2" aria-hidden="true">
+							<polyline points="15 3 21 3 21 9"></polyline>
+							<polyline points="9 21 3 21 3 15"></polyline>
+						<line x1="21" x2="14" y1="3" y2="10"></line>
+						<line x1="3" x2="10" y1="21" y2="14"></line>
+						</svg>
+					{% else %}
+						<i class="icon-Expand-arrows"><span class="path1"></span><span class="path2"></span></i>
+					{% endif %}
 			    </a>
 			</li>
 		  <!-- Notifications -->
 		  {{ Layout_getUserNotifications()|raw }}
 
-			{% if Util_use1GovBranding() %}
+			{% if Util_use1GovUI() %}
 				{% include 'partials/onegov_app_switcher.html.twig' %}
 			{% endif %}
 
@@ -115,7 +146,7 @@ hold-transition light-skin sidebar-mini theme-primary fixed
   </header>
   {% endif %}
 
-	{% if Util_use1GovBranding() %}
+	{% if Util_use1GovUI() %}
 		{% include 'partials/onegov_sidebar.html.twig' %}
 	{% else %}
 		{{ Layout_getZone('main-menu') }}
@@ -124,7 +155,7 @@ hold-transition light-skin sidebar-mini theme-primary fixed
   <!-- Content Wrapper. Contains page content -->
 
   <div class="content-wrapper" id="content-container">
-	{% if Util_use1GovBranding() %}
+	{% if Util_use1GovUI() %}
 		{% include 'partials/onegov_main-header.html.twig' %}
 	{% endif %}
 	<div class="container-full">

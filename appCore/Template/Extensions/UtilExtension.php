@@ -62,12 +62,52 @@ class UtilExtension extends \Twig\Extension\AbstractExtension
             new TwigFunction('Util_use1GovBranding', function () {
                 return is1Gov() && is1GovSource();
             }),
+            new TwigFunction('Util_use1GovUI', function () {
+                $appEnvironment = strtolower(trim((string) \EnvUtil::getEnv('APP_ENV')));
+                $isLocalEnvironment = in_array($appEnvironment, ['dev', 'development', 'local'], true);
+
+                return is1Gov() && (is1GovSource() || $isLocalEnvironment);
+            }),
             new TwigFunction('Util_get1GovToggles', function () {
                 if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
                     require_once _base_ . '/lib/OneGov/OneGovAuthService.php';
-                    return \FormaLms\lib\OneGov\OneGovAuthService::getToggleDetails();
+                    $toggles = \FormaLms\lib\OneGov\OneGovAuthService::getToggleDetails();
+                    if (is_array($toggles)) {
+                        return $toggles;
+                    }
                 }
-                return null;
+
+                $appEnvironment = strtolower(trim((string) \EnvUtil::getEnv('APP_ENV')));
+                if (!is1Gov() || !in_array($appEnvironment, ['dev', 'development', 'local'], true)) {
+                    return null;
+                }
+
+                return [
+                    'appsToggle' => [
+                        [
+                            'name' => 'Gov ECMS',
+                            'app' => 'wfm',
+                            'logo' => 'https://www.convergenceondemand.com/static/img/1Gov/ECMS.svg',
+                            'url' => 'https://govtest.convergenceondemand.com/wfm/',
+                        ],
+                        [
+                            'name' => 'Gov InMail',
+                            'app' => 'govmail',
+                            'logo' => 'https://www.convergenceondemand.com/static/img/1Gov/Email.png',
+                            'url' => 'https://govtest.convergenceondemand.com/govmail/',
+                        ],
+                        [
+                            'name' => 'Gov Drive',
+                            'app' => 'cde',
+                            'logo' => 'https://www.convergenceondemand.com/static/img/1Gov/GovDrive3.svg',
+                            'url' => 'https://govtest.convergenceondemand.com/cde/',
+                        ],
+                    ],
+                    'adminUI' => [
+                        'name' => '1Gov Admin',
+                        'url' => 'https://govtest.convergenceondemand.com/admin/tenant',
+                    ],
+                ];
             }),
             new TwigFunction('Util_get1GovLocalTestToggles', function () {
                 if (!is1Gov() || !is1GovSource()) {

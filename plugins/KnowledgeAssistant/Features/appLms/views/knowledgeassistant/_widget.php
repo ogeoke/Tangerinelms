@@ -4,7 +4,7 @@ $kaWidgetEscape = static function ($value): string {
 };
 ?>
 <link rel="stylesheet" href="<?= $kaWidgetEscape($widget['basePath']) ?>/plugins/KnowledgeAssistant/assets/knowledge-assistant-widget.css">
-<div class="ka-widget" data-user-id="<?= (int)$widget['userId'] ?>" data-authentic-request="<?= $kaWidgetEscape($widget['authenticRequest']) ?>" data-ask-url="<?= $kaWidgetEscape($widget['askUrl']) ?>" data-state-url="<?= $kaWidgetEscape($widget['stateUrl']) ?>" data-full-url="<?= $kaWidgetEscape($widget['fullUrl']) ?>">
+<div class="ka-widget" data-user-id="<?= (int)$widget['userId'] ?>" data-authentic-request="<?= $kaWidgetEscape($widget['authenticRequest']) ?>" data-ask-url="<?= $kaWidgetEscape($widget['askUrl']) ?>" data-state-url="<?= $kaWidgetEscape($widget['stateUrl']) ?>" data-feedback-url="<?= $kaWidgetEscape($widget['feedbackUrl']) ?>" data-full-url="<?= $kaWidgetEscape($widget['fullUrl']) ?>">
     <button class="ka-widget__trigger" type="button" aria-label="Open Knowledge Assistant" aria-expanded="false" aria-controls="ka-widget-panel">
         <i class="fa fa-comments" aria-hidden="true"></i><span class="ka-widget__sparkle" aria-hidden="true">✦</span>
     </button>

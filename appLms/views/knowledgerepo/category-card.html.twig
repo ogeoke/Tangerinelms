@@ -1,0 +1,19 @@
+{% set categoryName = category.name|lower %}
+{% set categoryIcon = 'fa-book' %}
+{% if 'human' in categoryName or 'employee' in categoryName %}{% set categoryIcon = 'fa-users' %}
+{% elseif 'information' in categoryName or 'technology' in categoryName or 'application' in categoryName %}{% set categoryIcon = 'fa-desktop' %}
+{% elseif 'product' in categoryName or 'service' in categoryName %}{% set categoryIcon = 'fa-cube' %}
+{% elseif 'operation' in categoryName %}{% set categoryIcon = 'fa-cog' %}
+{% elseif 'finance' in categoryName %}{% set categoryIcon = 'fa-dollar-sign' %}
+{% elseif 'compliance' in categoryName or 'security' in categoryName %}{% set categoryIcon = 'fa-shield-alt' %}
+{% elseif 'health' in categoryName or 'safety' in categoryName %}{% set categoryIcon = 'fa-heartbeat' %}
+{% elseif 'customer' in categoryName or 'support' in categoryName %}{% set categoryIcon = 'fa-headset' %}{% endif %}
+<a class="kr-user-category-card" href="index.php?r=lms/knowledgerepo/category&amp;id={{ category.id }}">
+    <span class="kr-user-category-card__icon"><i class="fas {{ categoryIcon }}"></i></span>
+    <span class="kr-user-category-card__copy">
+        <strong>{{ category.name }}</strong>
+        {% if showDescription|default(false) and category.description %}<small>{{ category.description }}</small>{% endif %}
+        <span>{{ category.count }} knowledge {{ category.count == 1 ? 'item' : 'items' }}</span>
+    </span>
+    <i class="fas fa-arrow-right" aria-hidden="true"></i>
+</a>

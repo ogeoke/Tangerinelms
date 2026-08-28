@@ -124,22 +124,33 @@
     white-space: nowrap
 }
 
+/* Full chat page */
 .ka-app {
-    height: min(720px, calc(100vh - 210px));
-    min-height: 520px;
+    width: 100%;
+    min-width: 0;
+    height: clamp(540px, calc(100vh - 240px), 760px);
     display: grid;
-    grid-template-columns:260px minmax(0, 1fr);
+    grid-template-columns: 260px minmax(0, 1fr);
     border: 1px solid #dfe3e8;
     border-radius: 12px;
     overflow: hidden;
-    background: #fff
+    background: #fff;
+}
+
+@supports (height: 100dvh) {
+    .ka-app {
+        height: clamp(540px, calc(100dvh - 240px), 760px);
+    }
 }
 
 .ka-sidebar {
+    min-width: 0;
+    min-height: 0;
     padding: 1rem;
     background: #f8fafc;
     border-right: 1px solid #e4e7ec;
-    overflow: auto
+    overflow-x: hidden;
+    overflow-y: auto;
 }
 
 .ka-sidebar h3 {
@@ -177,11 +188,14 @@
 
 .ka-chat {
     min-width: 0;
-    display: grid;
-    grid-template-rows:auto minmax(0, 1fr) auto auto
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 }
 
 .ka-chat > header {
+    flex: 0 0 auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -203,13 +217,19 @@
 }
 
 .ka-messages {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
     padding: 1.25rem;
     overflow-y: auto;
+    overflow-x: hidden;
     background: #fcfcfd
 }
 
 .ka-empty {
-    height: 100%;
+    flex: 1 1 auto;
+    min-height: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -236,19 +256,29 @@
 }
 
 .ka-message {
-    max-width: 78%;
-    margin-bottom: 1.1rem
+    display: flex;
+    flex-direction: column;
+    width: fit-content;
+    max-width: min(760px, 78%);
+    margin-bottom: 1.1rem;
+}
+
+.ka-message--assistant {
+    align-self: flex-start;
+    align-items: flex-start;
 }
 
 .ka-message--user {
-    margin-left: auto
+    align-self: flex-end;
+    align-items: flex-end;
 }
 
 .ka-message-label {
     display: block;
     font-size: .75rem;
     color: #667085;
-    margin: 0 0 .25rem .25rem
+    width: 100%;
+    margin: 0 0 .25rem;
 }
 
 .ka-message--user .ka-message-label {
@@ -256,22 +286,50 @@
 }
 
 .ka-bubble {
+    display: inline-block;
+    width: fit-content;
+    max-width: 100%;
     padding: .8rem 1rem;
     border-radius: 12px;
     background: #fff;
     border: 1px solid #e4e7ec;
     line-height: 1.55;
-    overflow-wrap: anywhere
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.ka-bubble p {
+    margin: 0 0 .75rem;
+}
+
+.ka-bubble p:last-child {
+    margin-bottom: 0;
+}
+
+.ka-bubble ul, .ka-bubble ol {
+    margin: .5rem 0 .75rem;
+    padding-left: 1.35rem;
+}
+
+.ka-bubble li + li {
+    margin-top: .3rem;
 }
 
 .ka-message--user .ka-bubble {
     background: var(--color-primary);
     border-color: var(--color-primary);
-    color: #fff
+    color: #fff;
+    border-radius: 12px 4px 12px 12px;
+}
+
+.ka-message--assistant .ka-bubble {
+    border-radius: 4px 12px 12px 12px;
 }
 
 .ka-sources {
-    margin-top: .65rem
+    width: 100%;
+    max-width: 100%;
+    margin-top: .65rem;
 }
 
 .ka-sources h4 {
@@ -334,13 +392,20 @@
 }
 
 .ka-status {
-    min-height: 1.5rem;
-    padding: 0 1.25rem;
+    flex: 0 0 auto;
+    min-height: 0;
+    padding: 0;
     color: #667085;
-    font-size: .8rem
+    font-size: .8rem;
+    line-height: 1.5;
+}
+
+.ka-status:not(:empty) {
+    padding: .25rem 1.25rem .5rem;
 }
 
 .ka-composer {
+    flex: 0 0 auto;
     display: flex;
     align-items: flex-end;
     gap: .6rem;
@@ -357,17 +422,18 @@
 }
 
 .ka-composer textarea {
-    flex: 1;
+    flex: 1 1 auto;
     min-width: 0;
     max-height: 140px;
-    resize: vertical;
+    resize: none;
+    overflow-y: auto;
     border: 0;
     outline: 0;
     padding: .5rem;
     background: transparent
 }
 
-.ka-composer button, .ka-floating {
+.ka-composer button {
     border: 0;
     background: var(--color-primary);
     color: #fff;
@@ -375,6 +441,7 @@
 }
 
 .ka-composer button {
+    flex: 0 0 40px;
     width: 40px;
     height: 40px;
     border-radius: 9px
@@ -382,17 +449,6 @@
 
 .ka-composer button:disabled {
     opacity: .5
-}
-
-.ka-floating {
-    position: fixed;
-    right: 24px;
-    bottom: 24px;
-    width: 54px;
-    height: 54px;
-    border-radius: 50%;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
-    z-index: 90
 }
 
 .sr-only {
@@ -407,15 +463,30 @@
     border: 0 !important
 }
 
+@media (min-width: 769px) and (max-width: 991px) {
+    .ka-app {
+        grid-template-columns: 220px minmax(0, 1fr);
+    }
+
+    .ka-message {
+        max-width: min(760px, 84%);
+    }
+}
+
 @media (max-width: 768px) {
     .ka-settings {
-        grid-template-columns:1fr
+        grid-template-columns: 1fr;
     }
 
     .ka-app {
-        height: calc(100vh - 150px);
-        min-height: 520px;
-        grid-template-columns:1fr
+        height: max(440px, calc(100vh - 190px));
+        grid-template-columns: 1fr;
+    }
+
+    @supports (height: 100dvh) {
+        .ka-app {
+            height: max(440px, calc(100dvh - 190px));
+        }
     }
 
     .ka-sidebar {
@@ -442,11 +513,6 @@
         margin: 0 .7rem .7rem
     }
 
-    .ka-floating {
-        right: 16px;
-        bottom: 16px
-    }
-
     .ka-unanswered li {
         flex-direction: column
     }
@@ -462,11 +528,10 @@
     }
 
     .ka-message {
-        max-width: 96%
+        max-width: 92%;
     }
 
     .ka-bubble {
         padding: .7rem .8rem
     }
 }
-git add

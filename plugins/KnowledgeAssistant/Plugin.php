@@ -42,6 +42,7 @@ class Plugin extends \FormaPlugin
     {
         self::bootstrap();
         self::registerRequests();
+        self::ensureLmsMenuIcon();
     }
 
     public static function uninstall()
@@ -77,10 +78,25 @@ class Plugin extends \FormaPlugin
             $admins
         );
         self::addMenu(
-            ['name' => '_KNOWLEDGE_ASSISTANT', 'idParent' => null, 'ofPlatform' => 'lms'],
+            [
+                'name' => '_KNOWLEDGE_ASSISTANT',
+                'idParent' => null,
+                'ofPlatform' => 'lms',
+                'image' => '<i class="icon-Chat2"><span class="path1"></span><span class="path2"></span></i>',
+            ],
             ['moduleName' => 'knowledgeassistant', 'defaultName' => '_KNOWLEDGE_ASSISTANT', 'associatedToken' => 'view', 'mvcPath' => 'lms/knowledgeassistant/show', 'ofPlatform' => 'lms'],
             array_filter([$acl->getGroupST('/framework/level/godadmin'), $acl->getGroupST('/framework/level/admin'), $acl->getGroupST('/framework/level/user')])
         );
+    }
+
+    private static function ensureLmsMenuIcon(): void
+    {
+        $menu = \CoreMenu::getByMVC('lms/knowledgeassistant/show');
+        if (!empty($menu->idMenu)) {
+            \CoreMenu::set((int)$menu->idMenu, [
+                'image' => '<i class="icon-Chat2"><span class="path1"></span><span class="path2"></span></i>',
+            ]);
+        }
     }
 
     private static function settingDefinitions(): array

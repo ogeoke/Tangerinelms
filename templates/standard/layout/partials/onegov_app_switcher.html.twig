@@ -1,8 +1,5 @@
 {% if Util_use1GovBranding() %}
 	{% set onegov_toggles = Util_get1GovToggles() %}
-	{% if onegov_toggles is empty %}
-		{% set onegov_toggles = Util_get1GovLocalTestToggles() %}
-	{% endif %}
 	{% if onegov_toggles is not empty %}
 		<li class="dropdown onegov-app-switcher">
 			<a href="#" class="waves-effect waves-light bg-theme nav-link dropdown-toggle onegov-header-toggle" data-bs-toggle="dropdown" title="1Gov Apps" aria-label="1Gov Apps" aria-expanded="false">

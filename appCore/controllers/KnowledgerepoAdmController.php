@@ -29,6 +29,9 @@ class KnowledgerepoAdmController extends AdmController
     /** @var \FormaLms\lib\Knowledge\KnowledgeAttachmentManager */
     protected $attachmentManager;
 
+    /** @var \FormaLms\lib\Knowledge\KnowledgeService */
+    protected $service;
+
     public function init()
     {
         parent::init();
@@ -39,6 +42,7 @@ class KnowledgerepoAdmController extends AdmController
 
         $this->json = new Services_JSON();
         $this->attachmentManager = new \FormaLms\lib\Knowledge\KnowledgeAttachmentManager();
+        $this->service = \FormaLms\lib\Knowledge\KnowledgeService::getInstance();
 
         $this->permissions = [
             'view' => checkPerm('view', true, 'knowledgerepo', 'framework'),

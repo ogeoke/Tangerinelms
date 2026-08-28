@@ -17,6 +17,14 @@
 (function () {
     var modalElement = document.getElementById('krVideoModal');
     var videoTrigger = null;
+    var modalInstance = null;
+
+    // Bootstrap appends its backdrop to <body>. Keep the modal in the same
+    // stacking context so transformed admin-layout containers cannot trap it
+    // underneath the backdrop.
+    if (modalElement && modalElement.parentNode !== document.body) {
+        document.body.appendChild(modalElement);
+    }
 
     function resetVideoModal() {
         if (!modalElement) { return; }
@@ -50,7 +58,17 @@
             frame.hidden = false;
         }
         if (window.bootstrap && window.bootstrap.Modal) {
-            window.bootstrap.Modal.getOrCreateInstance(modalElement).show();
+            if (!modalInstance) {
+                if (typeof window.bootstrap.Modal.getOrCreateInstance === 'function') {
+                    modalInstance = window.bootstrap.Modal.getOrCreateInstance(modalElement);
+                } else if (typeof window.bootstrap.Modal.getInstance === 'function') {
+                    modalInstance = window.bootstrap.Modal.getInstance(modalElement)
+                        || new window.bootstrap.Modal(modalElement);
+                } else {
+                    modalInstance = new window.bootstrap.Modal(modalElement);
+                }
+            }
+            modalInstance.show();
         } else if (window.jQuery && window.jQuery.fn.modal) {
             window.jQuery(modalElement).modal('show');
         }

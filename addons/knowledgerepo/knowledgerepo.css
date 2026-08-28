@@ -955,6 +955,7 @@ a.kr-stat-card:hover { color: #101828; box-shadow: 0 4px 12px rgba(16, 24, 40, .
 .kr-preview-video-copy strong { overflow:hidden; color:#344054; font-size:13px; text-overflow:ellipsis; white-space:nowrap; }
 .kr-preview-video-copy small { margin-top:4px; color:#7b8794; font-size:11px; }
 .kr-preview-video-card .forma-button { flex:0 0 auto; white-space:nowrap; }
+.kr-video-modal { z-index:1065 !important; }
 .kr-video-modal .modal-content { overflow:hidden; border:0; border-radius:11px; }
 .kr-video-modal .modal-header, .kr-video-modal .modal-footer { border-color:#e5e9ef; }
 .kr-video-modal .modal-title { color:#172447; font-size:16px; font-weight:700; }

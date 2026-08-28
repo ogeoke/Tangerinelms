@@ -34,12 +34,12 @@ class KnowledgeassistantAdmController extends AdmController
     public function settings()
     {
         $this->requirePermission('manage_settings');
-        $this->render('settings', ['settings' => $this->settingsData(), 'csrf' => $this->token()]);
+        $this->render('settings', ['settings' => $this->settingsData(), 'authenticRequest' => \Util::getSignature()]);
     }
 
     public function savesettings()
     {
-        $this->requirePermission('manage_settings'); $this->verifyToken();
+        $this->requirePermission('manage_settings'); \Util::checkSignature();
         $allowed = ['enabled', 'provider', 'model', 'max_sources', 'max_tokens', 'history_limit', 'show_sources', 'grounded_mode'];
         foreach ($allowed as $key) {
             if (isset($_POST[$key])) $this->saveSetting('knowledgeassistant_' . $key, trim((string)$_POST[$key]));
@@ -52,12 +52,12 @@ class KnowledgeassistantAdmController extends AdmController
     {
         $this->requirePermission('rebuild_index');
         $repo = new KnowledgeChatChunkRepository();
-        $this->render('index', ['stats' => $repo->stats(), 'diagnostics' => $repo->diagnostics(), 'repositoryItems' => $this->count('knowledge_items'), 'csrf' => $this->token()]);
+        $this->render('index', ['stats' => $repo->stats(), 'diagnostics' => $repo->diagnostics(), 'repositoryItems' => $this->count('knowledge_items'), 'authenticRequest' => \Util::getSignature()]);
     }
 
     public function rebuild()
     {
-        $this->requirePermission('rebuild_index'); $this->verifyToken();
+        $this->requirePermission('rebuild_index'); \Util::checkSignature();
         try { $result = (new KnowledgeChatIndexer())->rebuildIndex(); $this->json(['success' => true, 'data' => $result]); }
         catch (Throwable $e) { $this->json(['success' => false, 'message' => 'The index could not be rebuilt. Check the server log.'], 500); }
     }
@@ -78,7 +78,5 @@ class KnowledgeassistantAdmController extends AdmController
     private function count(string $table, string $where = '1=1'): int { $res = sql_query('SELECT COUNT(*) AS total FROM ' . $table . ' WHERE ' . $where); $row = $res ? sql_fetch_assoc($res) : null; return (int)($row['total'] ?? 0); }
     private function settingsData(): array { $keys = ['enabled','provider','model','max_sources','max_tokens','history_limit','show_sources','grounded_mode']; $data = []; foreach ($keys as $key) $data[$key] = \FormaLms\lib\Get::sett('knowledgeassistant_' . $key, ''); return $data; }
     private function saveSetting(string $name, string $value): void { sql_query("UPDATE core_setting SET param_value = '" . sql_escape_string($value) . "' WHERE param_name = '" . sql_escape_string($name) . "'"); }
-    private function token(): string { if (empty($_SESSION['knowledgeassistant_csrf'])) $_SESSION['knowledgeassistant_csrf'] = bin2hex(random_bytes(24)); return $_SESSION['knowledgeassistant_csrf']; }
-    private function verifyToken(): void { if (!hash_equals((string)($_SESSION['knowledgeassistant_csrf'] ?? ''), (string)($_POST['csrf'] ?? ''))) { http_response_code(403); exit('Invalid request token.'); } }
     private function json(array $payload, int $status = 200): void { http_response_code($status); header('Content-Type: application/json; charset=utf-8'); echo json_encode($payload); exit; }
 }

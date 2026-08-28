@@ -2,7 +2,7 @@
 <?php $active = 'settings'; include __DIR__ . '/_tabs.php'; ?>
 <?php if ((int)($_GET['saved'] ?? 0) === 1): ?><div class="ka-notice">Settings saved.</div><?php endif; ?>
 <form class="ka-card ka-settings" method="post" action="index.php?r=adm/knowledgeassistant/savesettings">
-    <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8') ?>">
+    <input type="hidden" name="authentic_request" value="<?= htmlspecialchars($authenticRequest, ENT_QUOTES, 'UTF-8') ?>">
     <label>Enabled<select name="enabled"><option value="on" <?= $settings['enabled'] === 'on' ? 'selected' : '' ?>>On</option><option value="off" <?= $settings['enabled'] === 'off' ? 'selected' : '' ?>>Off</option></select></label>
     <label>Provider<select name="provider"><option value="openai">OpenAI</option></select></label>
     <label>API Key<input type="password" name="api_key" value="" autocomplete="new-password" placeholder="Leave blank to keep the current key"><small>The stored key is never returned to this page.</small></label>

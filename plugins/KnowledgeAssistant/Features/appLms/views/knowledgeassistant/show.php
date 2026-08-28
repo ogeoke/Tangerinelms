@@ -1,5 +1,5 @@
 <?php echo getContentHeader('Knowledge Assistant', [['label' => 'Knowledge Assistant', 'url' => 'index.php?r=lms/knowledgeassistant/show']], 'Ask questions grounded in your organization’s Knowledge Repository.', []); ?>
-<div class="ka-app" data-ask-url="<?= htmlspecialchars($askUrl, ENT_QUOTES, 'UTF-8') ?>" data-feedback-url="<?= htmlspecialchars($feedbackUrl, ENT_QUOTES, 'UTF-8') ?>" data-csrf="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8') ?>" data-conversation-id="<?= (int)$conversationId ?>">
+<div class="ka-app" data-ask-url="<?= htmlspecialchars($askUrl, ENT_QUOTES, 'UTF-8') ?>" data-feedback-url="<?= htmlspecialchars($feedbackUrl, ENT_QUOTES, 'UTF-8') ?>" data-authentic-request="<?= htmlspecialchars($authenticRequest, ENT_QUOTES, 'UTF-8') ?>" data-conversation-id="<?= (int)$conversationId ?>">
     <?php include __DIR__ . '/_chat_sidebar.php'; ?>
     <section class="ka-chat">
         <header><div><strong>Knowledge Assistant</strong><small>Answers from the Knowledge Repository</small></div><a href="index.php?r=lms/knowledgerepo/show">Browse Knowledge</a></header>

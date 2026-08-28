@@ -78,7 +78,7 @@
             status.textContent = 'Loading conversation…';
             try {
                 var separator = root.dataset.stateUrl.indexOf('?') === -1 ? '?' : '&';
-                var response = await fetch(root.dataset.stateUrl + separator + 'conversation_id=' + encodeURIComponent(conversationId), {credentials: 'same-origin'});
+                var response = await fetch(root.dataset.stateUrl + separator + 'conversation_id=' + encodeURIComponent(conversationId) + '&authentic_request=' + encodeURIComponent(root.dataset.authenticRequest), {credentials: 'same-origin'});
                 var json = await response.json();
                 if (!json.success) throw new Error(json.message || 'Conversation unavailable.');
                 messages.innerHTML = '';
@@ -138,7 +138,7 @@
             send.disabled = true;
             status.textContent = 'Searching Knowledge Repository…';
             var data = new FormData();
-            data.append('csrf', root.dataset.csrf);
+            data.append('authentic_request', root.dataset.authenticRequest);
             data.append('question', question);
             if (conversationId) data.append('conversation_id', String(conversationId));
             try {

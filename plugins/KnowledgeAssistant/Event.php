@@ -46,13 +46,9 @@ Events::listen('knowledge.repository.widget', static function (): void {
         return;
     }
 
-    if (empty($_SESSION['knowledgeassistant_csrf'])) {
-        $_SESSION['knowledgeassistant_csrf'] = bin2hex(random_bytes(24));
-    }
-
     $widget = [
         'userId' => (int)$user->getIdSt(),
-        'csrf' => (string)$_SESSION['knowledgeassistant_csrf'],
+        'authenticRequest' => \Util::getSignature(),
         'askUrl' => 'index.php?r=lms/knowledgeassistant/ask',
         'stateUrl' => 'index.php?r=lms/knowledgeassistant/widgetstate',
         'fullUrl' => 'index.php?r=lms/knowledgeassistant/show',

@@ -6,16 +6,23 @@ $attachments = $attachments ?? [];
 $existingFile = $block['content_type'] === 'file' ? ($attachments[0] ?? null) : null;
 $existingVideo = $block['content_type'] === 'video' ? ($attachments[0] ?? null) : null;
 $videoSource = $block['source_type'] ?? 'external';
-if ($videoSource === '') $videoSource = 'external';
+if ($videoSource === '') {
+    $videoSource = 'external';
+}
 $plainDescription = mb_substr(trim(strip_tags((string)($block['description'] ?? ''))), 0, 100);
 $plainContent = mb_substr(trim(strip_tags((string)($block['content'] ?? ''))), 0, 90);
 if ($block['content_type'] === 'faq') {
     $count = (int)($block['faq_count'] ?? 0);
     $summary = $count === 0 ? 'No questions added' : $count . ' ' . ($count === 1 ? 'question' : 'questions');
-} elseif ($block['content_type'] === 'file') $summary = $existingFile ? $existingFile['original_filename'] . ' • ' . $existingFile['formatted_size'] : 'No file selected';
-elseif ($block['content_type'] === 'video') $summary = $plainDescription !== '' ? $plainDescription : ($videoSource === 'upload' ? ($existingVideo ? $existingVideo['original_filename'] . ' • ' . $existingVideo['formatted_size'] : 'No video selected') : (!empty($block['content']) ? 'YouTube / Vimeo • ' . mb_substr($block['content'], 0, 70) : 'No video URL'));
-elseif ($block['content_type'] === 'link') $summary = $plainDescription !== '' ? $plainDescription : (string)$block['content'];
-else $summary = $badgeLabels[$block['content_type']] . ($plainContent !== '' ? ' · ' . $plainContent : '');
+} elseif ($block['content_type'] === 'file') {
+    $summary = $existingFile ? $existingFile['original_filename'] . ' • ' . $existingFile['formatted_size'] : 'No file selected';
+} elseif ($block['content_type'] === 'video') {
+    $summary = $plainDescription !== '' ? $plainDescription : ($videoSource === 'upload' ? ($existingVideo ? $existingVideo['original_filename'] . ' • ' . $existingVideo['formatted_size'] : 'No video selected') : (!empty($block['content']) ? 'YouTube / Vimeo • ' . mb_substr($block['content'], 0, 70) : 'No video URL'));
+} elseif ($block['content_type'] === 'link') {
+    $summary = $plainDescription !== '' ? $plainDescription : (string)$block['content'];
+} else {
+    $summary = $badgeLabels[$block['content_type']] . ($plainContent !== '' ? ' · ' . $plainContent : '');
+}
 ?>
 <div class="kr-block collapsed-block" id="kr_block_<?= (int)$block['id'] ?>" data-id="<?= (int)$block['id'] ?>"
      data-type="<?= $krEscape($block['content_type']) ?>">
@@ -41,10 +48,11 @@ else $summary = $badgeLabels[$block['content_type']] . ($plainContent !== '' ? '
                     type="text" class="form-control kr-block-title-input" name="kr_title_<?= (int)$block['id'] ?>"
                     value="<?= $krEscape($block['title']) ?>" maxlength="255" placeholder="Enter a descriptive title"/>
         </div>
-        <?php if ($block['content_type'] === 'html'): ?><textarea name="kr_content_<?= (int)$block['id'] ?>"
+        <?php if ($block['content_type'] === 'html') :
+            ?><textarea name="kr_content_<?= (int)$block['id'] ?>"
                                                                   class="tinymce_simple" rows="8"
                                                                   style="width:100%"><?= $krEscape($block['content']) ?></textarea>
-        <?php elseif ($block['content_type'] === 'faq'): ?>
+        <?php elseif ($block['content_type'] === 'faq') : ?>
             <div class="form-group mb-3"><label class="form-label fw-bold">Description</label><textarea
                     class="form-control kr-faq-description" name="kr_content_<?= (int)$block['id'] ?>" rows="3"
                     placeholder="Optional FAQ group description"><?= $krEscape($block['content']) ?></textarea></div>
@@ -52,8 +60,10 @@ else $summary = $badgeLabels[$block['content_type']] . ($plainContent !== '' ? '
                 <div class="kr-faq-editor-heading"><strong>FAQ Items</strong><small>Create and manage frequently asked
                         questions and answers.</small></div>
                 <div class="kr-faq-items"><?php $faqItems = $block['faq_items'] ?? [];
-                    if (!$faqItems) $faqItems = [['id' => 0, 'question' => '', 'answer' => '']];
-                    foreach ($faqItems as $index => $faq): ?>
+                if (!$faqItems) {
+                    $faqItems = [['id' => 0, 'question' => '', 'answer' => '']];
+                }
+                foreach ($faqItems as $index => $faq) : ?>
                         <div class="kr-faq-item<?= $index === 0 ? ' is-open' : '' ?>"
                              data-faq-id="<?= (int)$faq['id'] ?>" draggable="true"><input type="hidden"
                                                                                           class="kr-faq-id"
@@ -85,12 +95,13 @@ else $summary = $badgeLabels[$block['content_type']] . ($plainContent !== '' ? '
                                     id="faq-answer-<?= (int)$block['id'] ?>-<?= $index ?>"
                                     name="faq_items[<?= $index ?>][answer]" class="tinymce_simple kr-faq-answer"
                                     rows="7" style="width:100%"><?= $krEscape($faq['answer']) ?></textarea></div>
-                        </div><?php endforeach; ?></div>
+                        </div>
+                <?php endforeach; ?></div>
                 <button type="button" class="forma-button forma-button-v1 kr-add-faq-item"><i class="fas fa-plus"></i>
                     Add FAQ Item
                 </button>
             </div>
-        <?php elseif ($block['content_type'] === 'link'): ?>
+        <?php elseif ($block['content_type'] === 'link') : ?>
             <div class="form-group mb-3"><label class="form-label fw-bold"
                                                 for="kr_link_description_<?= (int)$block['id'] ?>">Description <span
                         class="text-muted fw-normal">(optional)</span></label><textarea
@@ -112,7 +123,7 @@ else $summary = $badgeLabels[$block['content_type']] . ($plainContent !== '' ? '
                                 class="fas fa-globe"></i> Open Link <i class="fas fa-external-link-alt"></i></button>
                 </div>
                 <small class="kr-link-validation" role="alert" aria-live="polite"></small></div>
-        <?php elseif ($block['content_type'] === 'video'): ?>
+        <?php elseif ($block['content_type'] === 'video') : ?>
             <div class="form-group mb-3"><label class="form-label fw-bold"
                                                 for="kr_video_description_<?= (int)$block['id'] ?>">Description <span
                         class="text-muted fw-normal">(optional)</span></label><textarea
@@ -122,11 +133,12 @@ else $summary = $badgeLabels[$block['content_type']] . ($plainContent !== '' ? '
                     class="kr-video-description-count"><?= mb_strlen((string)$block['description']) ?>/500</small></div>
             <fieldset class="kr-video-source-fieldset">
                 <legend class="form-label fw-bold">Video Source *</legend>
-                <div class="kr-video-source-options"><?php foreach (['external' => ['YouTube / Vimeo', 'External video URL'], 'upload' => ['Upload Video', 'MP4, WebM, MOV']] as $source => $labels): ?>
+                <div class="kr-video-source-options"><?php foreach (['external' => ['YouTube / Vimeo', 'External video URL'], 'upload' => ['Upload Video', 'MP4, WebM, MOV']] as $source => $labels) : ?>
                         <label class="kr-video-source-card<?= $videoSource === $source ? ' is-selected' : '' ?>"><input
                                 type="radio" class="kr-video-source" name="kr_source_type_<?= (int)$block['id'] ?>"
                                 value="<?= $source ?>"<?= $videoSource === $source ? ' checked' : '' ?> /><span><strong><?= $labels[0] ?></strong><small><?= $labels[1] ?></small></span>
-                        </label><?php endforeach; ?></div>
+                        </label>
+                                                     <?php endforeach; ?></div>
             </fieldset>
             <div class="kr-video-external<?= $videoSource === 'external' ? '' : ' d-none' ?>"><label
                         class="form-label fw-bold" for="kr_video_url_<?= (int)$block['id'] ?>">Video URL *</label>
@@ -149,7 +161,7 @@ else $summary = $badgeLabels[$block['content_type']] . ($plainContent !== '' ? '
                 $select = 'Select a video to upload';
                 $fileInputId = 'kr_video_file_' . (int)$block['id'];
                 include __DIR__ . '/partials/_file_upload.php'; ?></div>
-        <?php elseif ($block['content_type'] === 'file'): ?>
+        <?php elseif ($block['content_type'] === 'file') : ?>
             <div class="form-group mb-3"><label class="form-label fw-bold">Description</label><textarea
                     class="form-control" name="kr_content_<?= (int)$block['id'] ?>" rows="3"
                     placeholder="Optional file description"><?= $krEscape($block['content']) ?></textarea>
@@ -159,7 +171,8 @@ else $summary = $badgeLabels[$block['content_type']] . ($plainContent !== '' ? '
             $browse = 'Browse File';
             $select = 'Select a file to upload';
             $fileInputId = 'kr_file_' . (int)$block['id'];
-            include __DIR__ . '/partials/_file_upload.php'; ?><?php endif; ?>
+            include __DIR__ . '/partials/_file_upload.php'; ?><?php
+        endif; ?>
         <div class="kr-block-save-row"><span class="kr-block-save-status" role="status" aria-live="polite"></span>
             <button type="button" class="forma-button kr-save-block"><i class="fas fa-save"></i> Save Content</button>
         </div>

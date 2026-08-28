@@ -1,4 +1,6 @@
-<?php $isVideo = $fileKind === 'video'; ?>
+<?php
+
+$isVideo = $fileKind === 'video'; ?>
 
 <label class="form-label fw-bold">
     <?= $isVideo ? 'Video File *' : '' ?>

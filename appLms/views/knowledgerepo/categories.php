@@ -9,43 +9,51 @@ echo getContentHeader('All Categories', [['label' => 'Knowledge Repository', 'ur
                                      class="form-control" placeholder="Search categories..." autocomplete="off"/>
         <button type="submit" class="visually-hidden">Search categories</button>
     </form>
-    <?php if (!empty($categories)): ?>
+    <?php if (!empty($categories)) : ?>
         <div class="kr-user-category-toolbar"><h2>Categories</h2>
         <form method="get" action="index.php" class="knr-per-page"><input type="hidden" name="r"
-                                                                          value="lms/knowledgerepo/categories"/><?php if ($term !== ''): ?>
-                <input type="hidden" name="q" value="<?= $krEscape($term) ?>" /><?php endif; ?><input type="hidden"
+                                                                          value="lms/knowledgerepo/categories"/><?php if ($term !== '') : ?>
+                <input type="hidden" name="q" value="<?= $krEscape($term) ?>" /><?php
+                                                                                                                endif; ?><input type="hidden"
                                                                                                       name="page"
                                                                                                       value="1"/><label
                     for="kr_category_per_page">Items per page</label><select id="kr_category_per_page" name="per_page"
-                                                                             class="form-select js-knr-per-page"><?php foreach ($perPageOptions as $option): ?>
-                    <option value="<?= (int)$option ?>"<?= (int)$perPage === (int)$option ? ' selected' : '' ?>><?= (int)$option ?></option><?php endforeach; ?>
+                                                                             class="form-select js-knr-per-page"><?php foreach ($perPageOptions as $option) : ?>
+                    <option value="<?= (int)$option ?>"<?= (int)$perPage === (int)$option ? ' selected' : '' ?>><?= (int)$option ?></option><?php
+                                                                                                                 endforeach; ?>
             </select></form></div>
-        <div class="kr-user-category-index"><?php foreach ($categories as $category): ?>
+        <div class="kr-user-category-index"><?php foreach ($categories as $category) : ?>
             <div class="kr-user-category-node" data-id="<?= (int)$category['id'] ?>"
                  data-parent-id="<?= $category['parent_id'] === null ? '' : (int)$category['parent_id'] ?>"
                  data-depth="<?= (int)$category['depth'] ?>">
             <div class="kr-user-category-flat-row"
-                 style="--kr-category-depth: <?= min((int)$category['depth'], 8) ?>"><?php if (!empty($category['has_children'])): ?>
+                 style="--kr-category-depth: <?= min((int)$category['depth'], 8) ?>"><?php if (!empty($category['has_children'])) : ?>
                     <button type="button" class="kr-user-category-toggle kr-user-category-toggle-button"
                             aria-expanded="true" aria-label="Collapse <?= $krEscape($category['name']) ?>"><i
-                                class="fas fa-chevron-down" aria-hidden="true"></i></button><?php else: ?><span
-                        class="kr-user-category-toggle" aria-hidden="true"></span><?php endif; ?><a
+                                class="fas fa-chevron-down" aria-hidden="true"></i></button>
+                                             <?php else :
+                                                    ?><span
+                        class="kr-user-category-toggle" aria-hidden="true"></span>
+                                             <?php endif; ?><a
                         href="index.php?r=lms/knowledgerepo/category&amp;id=<?= (int)$category['id'] ?>"><i
                             class="fas <?= !empty($category['has_children']) ? 'fa-folder-open' : 'fa-folder' ?>"></i> <?= $krEscape($category['name']) ?>
-                </a><strong><?= (int)$category['count'] ?></strong></div></div><?php endforeach; ?>
+                </a><strong><?= (int)$category['count'] ?></strong></div></div><?php
+                                            endforeach; ?>
         </div><?php $from = $startIndex + 1;
         $to = min($startIndex + count($categories), $total);
         $itemLabel = 'categories';
         include __DIR__ . '/partials/_pagination.php'; ?>
-    <?php elseif ($term !== ''): ?>
+    <?php elseif ($term !== '') : ?>
         <div class="kr-user-empty"><i class="fas fa-search"></i>
             <h3>No categories found</h3>
             <p>Try another search term.</p><a class="forma-button forma-button-v1"
                                               href="index.php?r=lms/knowledgerepo/categories">Clear Search</a>
-        </div><?php else: ?>
+        </div>
+    <?php else : ?>
         <div class="kr-user-empty"><i class="fas fa-folder-open"></i>
             <h3>No categories available</h3>
-            <p>Knowledge categories will appear here when published content is available.</p></div><?php endif; ?></div>
+            <p>Knowledge categories will appear here when published content is available.</p></div>
+    <?php endif; ?></div>
 <script>(function () {
         document.addEventListener('click', function (event) {
             var toggle = event.target.closest('.kr-user-category-toggle-button');

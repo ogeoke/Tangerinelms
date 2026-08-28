@@ -19,17 +19,18 @@ echo getContentHeader('Tags Management', [['label' => 'Knowledge Repository', 'u
     <section class="kr-category-card knr-tags-card">
         <div class="kr-category-table-toolbar"><h3>Tags</h3><?php $selectId = 'kr_tag_per_page';
             $queryParams = ['r' => 'adm/knowledgerepo/tags', 'filter_text' => $filterText];
-            include __DIR__ . '/partials/_per_page.php'; ?></div><?php if (!empty($tags)): ?>
+            include __DIR__ . '/partials/_per_page.php'; ?></div><?php if (!empty($tags)) : ?>
             <div class="kr-category-table-scroll">
             <table class="kr-category-table knr-tags-table">
                 <thead>
                 <tr>
                     <th>Tag</th>
                     <th>Items</th>
-                    <th>Usage</th><?php if (!empty($permissions['manage_tags'])): ?>
-                        <th>Actions</th><?php endif; ?></tr>
+                    <th>Usage</th><?php if (!empty($permissions['manage_tags'])) : ?>
+                        <th>Actions</th>
+                                  <?php endif; ?></tr>
                 </thead>
-                <tbody><?php foreach ($tags as $tag): ?>
+                <tbody><?php foreach ($tags as $tag) : ?>
                     <tr data-id="<?= (int)$tag['id'] ?>">
                     <td>
                         <div class="knr-tag-cell"><span class="knr-tag-icon"><i class="fas fa-tag"
@@ -43,7 +44,7 @@ echo getContentHeader('Tags Management', [['label' => 'Knowledge Repository', 'u
                                                      aria-valuenow="<?= (int)$tag['usage_percent'] ?>" aria-valuemin="0"
                                                      aria-valuemax="100"><span
                                     style="width: <?= (int)$tag['usage_percent'] ?>%"></span></span><span><?= (int)$tag['usage_percent'] ?>%</span>
-                    </div></td><?php if (!empty($permissions['manage_tags'])): ?>
+                    </div></td><?php if (!empty($permissions['manage_tags'])) : ?>
                         <td class="knr-tag-actions">
                         <button type="button" class="kr-category-action knr-tag-edit" data-bs-toggle="modal"
                                 data-bs-target="#knrTagModal" data-id="<?= (int)$tag['id'] ?>"
@@ -54,20 +55,29 @@ echo getContentHeader('Tags Management', [['label' => 'Knowledge Repository', 'u
                                 data-id="<?= (int)$tag['id'] ?>" data-name="<?= $krEscape($tag['name']) ?>"
                                 data-count="<?= (int)$tag['usage_count'] ?>" title="Delete Tag"
                                 aria-label="Delete <?= $krEscape($tag['name']) ?>"><i class="fas fa-trash-alt"></i>
-                        </button></td><?php endif; ?></tr><?php endforeach; ?></tbody>
+                        </button></td>
+                               <?php endif; ?></tr><?php
+                       endforeach; ?></tbody>
             </table></div><?php $from = $startIndex + 1;
             $to = min($startIndex + count($tags), $total);
             $itemLabel = 'tags';
-            include __DIR__ . '/partials/_pagination.php'; ?><?php else: ?>
-            <div class="kr-category-empty knr-tags-empty"><i class="fas fa-tags"></i><?php if ($hasFilters): ?><h4>No
+            include __DIR__ . '/partials/_pagination.php'; ?><?php
+            else : ?>
+            <div class="kr-category-empty knr-tags-empty"><i class="fas fa-tags"></i><?php if ($hasFilters) :
+                ?><h4>No
                 tags match your search.</h4><a href="index.php?r=adm/knowledgerepo/tags"
-                                               class="forma-button forma-button-v1">Reset Filters</a><?php else: ?><h4>
+                                               class="forma-button forma-button-v1">Reset Filters</a>
+                                                                                     <?php else :
+                                                                                            ?><h4>
                 No tags have been created yet.</h4><p>Tags help users find related knowledge
-                content.</p><?php if (!empty($permissions['manage_tags'])): ?>
+                content.</p><?php if (!empty($permissions['manage_tags'])) : ?>
                 <button type="button" class="forma-button knr-new-tag" data-bs-toggle="modal"
                         data-bs-target="#knrTagModal"><i class="fas fa-plus"></i> New Tag
-                </button><?php endif; ?><?php endif; ?></div><?php endif; ?></section>
-    <?php if (!empty($permissions['manage_tags'])): ?>
+                </button>
+                            <?php endif; ?><?php
+                                                                                     endif; ?></div><?php
+            endif; ?></section>
+    <?php if (!empty($permissions['manage_tags'])) : ?>
         <div class="modal fade kr-category-modal knr-tag-modal" id="knrTagModal" tabindex="-1"
              aria-labelledby="knrTagModalTitle" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
@@ -101,6 +111,7 @@ echo getContentHeader('Tags Management', [['label' => 'Knowledge Repository', 'u
                     </form>
                 </div>
             </div>
-        </div><?php endif; ?></div>
+        </div>
+    <?php endif; ?></div>
 <script>var krConfig = <?= $krJson(['ajaxUrl' => $ajaxUrl, 'authenticRequest' => $authenticRequest, 'lang' => new stdClass()]) ?>;</script>
 <script src="<?= $krEscape(\FormaLms\lib\Get::rel_path('base')) ?>/addons/knowledgerepo/knowledgerepo.admin.js"></script>

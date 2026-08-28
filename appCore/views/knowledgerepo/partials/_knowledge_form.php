@@ -3,18 +3,25 @@ include __DIR__ . "/_view.php";
 $isEdit = $mode === 'edit';
 $canSave = $isEdit ? !empty($permissions['mod']) : !empty($permissions['add']);
 $headerActions = [];
-if ($isEdit && !empty($permissions['view'])) $headerActions[] = ['label' => 'Preview', 'url' => 'index.php?r=adm/knowledgerepo/view&id=' . (int)$item['id'], 'class' => 'forma-button forma-button-v1', 'icon' => '<i class="fas fa-eye"></i>'];
-if ($canSave) $headerActions[] = ['label' => $isEdit ? 'Save Changes' : 'Save Draft', 'type' => 'button', 'class' => 'forma-button forma-button-v1 kr-save-btn', 'icon' => '<i class="fas fa-save"></i>', 'attributes' => ['type' => 'button', 'data-status' => $isEdit ? $item['status'] : 'draft']];
-if ($canSave && !empty($permissions['publish'])) $headerActions[] = $isEdit && $item['status'] === 'published' ? ['label' => 'Archive', 'type' => 'button', 'class' => 'forma-button kr-save-btn', 'icon' => '<i class="fas fa-archive"></i>', 'attributes' => ['type' => 'button', 'data-status' => 'archived']] : ['label' => 'Publish', 'type' => 'button', 'class' => 'forma-button kr-save-btn', 'icon' => '<i class="fas fa-paper-plane"></i>', 'attributes' => ['type' => 'button', 'data-status' => 'published']];
+if ($isEdit && !empty($permissions['view'])) {
+    $headerActions[] = ['label' => 'Preview', 'url' => 'index.php?r=adm/knowledgerepo/view&id=' . (int)$item['id'], 'class' => 'forma-button forma-button-v1', 'icon' => '<i class="fas fa-eye"></i>'];
+}
+if ($canSave) {
+    $headerActions[] = ['label' => $isEdit ? 'Save Changes' : 'Save Draft', 'type' => 'button', 'class' => 'forma-button forma-button-v1 kr-save-btn', 'icon' => '<i class="fas fa-save"></i>', 'attributes' => ['type' => 'button', 'data-status' => $isEdit ? $item['status'] : 'draft']];
+}
+if ($canSave && !empty($permissions['publish'])) {
+    $headerActions[] = $isEdit && $item['status'] === 'published' ? ['label' => 'Archive', 'type' => 'button', 'class' => 'forma-button kr-save-btn', 'icon' => '<i class="fas fa-archive"></i>', 'attributes' => ['type' => 'button', 'data-status' => 'archived']] : ['label' => 'Publish', 'type' => 'button', 'class' => 'forma-button kr-save-btn', 'icon' => '<i class="fas fa-paper-plane"></i>', 'attributes' => ['type' => 'button', 'data-status' => 'published']];
+}
 $pageTitle = $isEdit ? 'Edit Knowledge' : 'Create Knowledge';
 echo getContentHeader($pageTitle, [['label' => 'Knowledge Repository', 'url' => 'index.php?r=adm/knowledgerepo/show'], ['label' => $pageTitle, 'url' => $isEdit ? 'index.php?r=adm/knowledgerepo/edit&id=' . (int)$item['id'] : 'index.php?r=adm/knowledgerepo/create']], $isEdit ? 'Update the knowledge item and its content.' : 'Build and publish knowledge content for your organization.', $headerActions);
 ?>
 <div class="row">
-    <div class="col-12"><?php if (!empty($errors)): ?>
+    <div class="col-12"><?php if (!empty($errors)) : ?>
             <div class="alert alert-danger alert-dismissible fade show" role="alert"><i
                     class="fas fa-exclamation-circle me-2"></i><?= implode('<br />', array_map($krEscape, $errors)) ?>
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div><?php endif; ?>
+            </div>
+                        <?php endif; ?>
         <?= Form::openForm('kr_edit_form', $formUrl, false, 'post', 'multipart/form-data') ?><?= Form::getHidden('id', 'id', (int)$item['id']) ?>
         <input type="hidden" name="authentic_request" value="<?= $krEscape($authenticRequest) ?>"/><input type="hidden"
                                                                                                           name="tags"
@@ -34,8 +41,9 @@ echo getContentHeader($pageTitle, [['label' => 'Knowledge Repository', 'url' => 
                             <div class="kr-basic-fields">
                                 <div class="form-group"><label class="form-label fw-bold">Type *</label><select
                                             name="type" class="form-select"
-                                            required><?php foreach ($typeOptions as $value => $label): ?>
-                                            <option value="<?= $krEscape($value) ?>"<?= $item['type'] === $value ? ' selected' : '' ?>><?= $krEscape($label) ?></option><?php endforeach; ?>
+                                            required><?php foreach ($typeOptions as $value => $label) : ?>
+                                            <option value="<?= $krEscape($value) ?>"<?= $item['type'] === $value ? ' selected' : '' ?>><?= $krEscape($label) ?></option><?php
+                                                     endforeach; ?>
                                     </select></div>
                                 <div class="form-group"><label class="form-label fw-bold">Title *</label><input
                                             type="text" class="form-control" name="title"
@@ -67,13 +75,15 @@ echo getContentHeader($pageTitle, [['label' => 'Knowledge Repository', 'url' => 
                         &amp; Publishing</h5></div>
                 <div id="krSectionOrg">
                     <div class="kr-section-body">
-                        <div class="row"><?php foreach ([['category_id', 'Category', $categoryOptions], ['status', 'Status', $statusOptions]] as $field): ?>
+                        <div class="row"><?php foreach ([['category_id', 'Category', $categoryOptions], ['status', 'Status', $statusOptions]] as $field) : ?>
                                 <div class="col-12">
                                 <div class="form-group"><label
                                             class="form-label fw-bold"><?= $field[1] ?></label><select <?= $field[0] === 'status' ? 'id="kr_status_select"' : 'name="category_id"' ?>
-                                            class="form-select"><?php foreach ($field[2] as $value => $label): ?>
-                                            <option value="<?= $krEscape($value) ?>"<?= (string)$item[$field[0]] === (string)$value ? ' selected' : '' ?>><?= $krEscape($label) ?></option><?php endforeach; ?>
-                                    </select></div></div><?php endforeach; ?>
+                                            class="form-select"><?php foreach ($field[2] as $value => $label) : ?>
+                                            <option value="<?= $krEscape($value) ?>"<?= (string)$item[$field[0]] === (string)$value ? ' selected' : '' ?>><?= $krEscape($label) ?></option><?php
+                                                                endforeach; ?>
+                                    </select></div></div>
+                                         <?php endforeach; ?>
                             <div class="col-12">
                                 <div class="form-group">
                                     <div class="form-check mt-2"><input class="form-check-input" type="checkbox"
@@ -98,8 +108,9 @@ echo getContentHeader($pageTitle, [['label' => 'Knowledge Repository', 'url' => 
                     <div class="kr-section-body">
                         <div class="knr-tags-control"><select id="kr_tag_input" class="form-select" multiple
                                                               data-allow-new="<?= !empty($permissions['manage_tags']) ? '1' : '0' ?>"
-                                                              aria-label="Tags"><?php foreach ($availableTags as $tag): ?>
-                                    <option value="<?= $krEscape($tag['name']) ?>"<?= in_array($tag['id'], $item['tag_ids'] ?? [], true) ? ' selected' : '' ?>><?= $krEscape($tag['name']) ?></option><?php endforeach; ?>
+                                                              aria-label="Tags"><?php foreach ($availableTags as $tag) : ?>
+                                    <option value="<?= $krEscape($tag['name']) ?>"<?= in_array($tag['id'], $item['tag_ids'] ?? [], true) ? ' selected' : '' ?>><?= $krEscape($tag['name']) ?></option><?php
+                                                                                endforeach; ?>
                             </select></div>
                         <small class="kr-help-text mt-1 d-block"><?= !empty($permissions['manage_tags']) ? 'Start typing to select or add tags.' : 'Start typing to select existing tags.' ?></small>
                     </div>
@@ -131,16 +142,19 @@ echo getContentHeader($pageTitle, [['label' => 'Knowledge Repository', 'url' => 
                 <div class="kr-section-header kr-content-builder-heading">
                     <div><h5><i class="fas fa-puzzle-piece me-2 text-primary"></i>Content Builder</h5>
                         <p>Add and arrange content blocks to build your knowledge item.</p>
-                    </div><?php if ($isEdit && $canSave): ?>
+                    </div><?php if ($isEdit && $canSave) : ?>
                         <div class="dropdown">
                         <button class="forma-button forma-button-v1 dropdown-toggle js-knr-add-content-toggle"
                                 type="button" data-bs-toggle="dropdown" aria-expanded="false"><i
                                     class="fas fa-plus"></i> Add Content
-                        </button><?php include __DIR__ . '/_add_content_menu.php'; ?></div><?php endif; ?></div>
+                        </button><?php include __DIR__ . '/_add_content_menu.php'; ?></div><?php
+                          endif; ?></div>
                 <div id="krSectionContent">
-                    <div class="kr-section-body"><?php if ($isEdit): ?>
+                    <div class="kr-section-body"><?php if ($isEdit) : ?>
                             <div class="kr-content-builder" id="kr_blocks"
-                                 data-item-id="<?= (int)$item['id'] ?>"><?php foreach (($blocksHtml ?? []) as $html) echo $html; ?>
+                                 data-item-id="<?= (int)$item['id'] ?>"><?php foreach (($blocksHtml ?? []) as $html) {
+                                        echo $html;
+                                               } ?>
                             <div class="kr-empty-state kr-content-empty-state"
                                  id="kr_blocks_empty"<?= !empty($blocksHtml) ? ' hidden' : '' ?>><span
                                     class="kr-content-empty-state__icon" aria-hidden="true"><i
@@ -152,26 +166,29 @@ echo getContentHeader($pageTitle, [['label' => 'Knowledge Repository', 'url' => 
                                         data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-plus"></i> Add
                                     Content
                                 </button><?php include __DIR__ . '/_add_content_menu.php'; ?></div></div>
-                            </div><?php else: ?>
+                            </div>
+                                                 <?php else : ?>
                             <div class="kr-empty-state kr-content-empty-state kr-unsaved-content-state"><span
                                     class="kr-content-empty-state__icon" aria-hidden="true"><i
                                         class="fas fa-layer-group"></i></span><h6>Save your basic information first</h6>
                             <p>Complete and save the knowledge item before adding content
-                                blocks.</p><?php if ($canSave): ?>
+                                blocks.</p><?php if ($canSave) : ?>
                                 <button type="button"
                                         class="forma-button forma-button-v1 kr-content-empty-state__cta kr-save-btn"
                                         data-status="draft"><i class="fas fa-save"></i> Save Draft
-                                </button><?php endif; ?></div><?php endif; ?></div>
+                                </button>
+                                           <?php endif; ?></div><?php
+                                                 endif; ?></div>
                 </div>
             </div>
-            <?php if ($isEdit): ?>
+            <?php if ($isEdit) : ?>
                 <div class="box mb-4 kr-editor-card kr-editor-attachments">
                 <div class="kr-section-header"><h5><i class="fas fa-paperclip me-2 text-primary"></i>Attachments</h5>
                 </div>
                 <div id="krSectionAttachments">
                     <div class="kr-section-body"><p class="kr-help-text mb-3">Upload files as general item
                             attachments.</p>
-                        <div id="kr_item_attachments"><?php foreach ($itemAttachments as $attachment): ?>
+                        <div id="kr_item_attachments"><?php foreach ($itemAttachments as $attachment) : ?>
                                 <div class="kr-file-item" data-id="<?= (int)$attachment['id'] ?>">
                                 <div class="kr-file-icon kr-file-icon--<?= $krEscape($attachment['icon_type']) ?>"><i
                                             class="fas <?= $krEscape($attachment['icon']) ?>" aria-hidden="true"></i>
@@ -187,14 +204,16 @@ echo getContentHeader($pageTitle, [['label' => 'Knowledge Repository', 'url' => 
                                     <button type="button" class="btn btn-sm btn-outline-danger kr-del-attachment"
                                             data-id="<?= (int)$attachment['id'] ?>" title="Delete"><i
                                                 class="fas fa-times"></i></button>
-                                </div></div><?php endforeach; ?></div>
+                                </div></div>
+                                                      <?php endforeach; ?></div>
                         <div class="kr-file-dropzone mt-2" id="kr_item_dropzone" data-content-id="0"><i
                                     class="fas fa-cloud-upload-alt"></i>
                             <p>Drag &amp; drop or <strong>Browse</strong></p><small>Allowed file types: PDF, DOC, DOCX,
                                 XLS, XLSX, PPT, PPTX, ZIP, JPG, JPEG, PNG, GIF, TXT, CSV.</small></div>
                         <input type="file" class="kr-file-input d-none" id="kr_item_file_input" data-content-id="0"/>
                     </div>
-                </div></div><?php endif; ?></div><?= Form::closeForm() ?></div>
+                </div></div>
+            <?php endif; ?></div><?= Form::closeForm() ?></div>
 </div>
 <?php $relatedItemsForJs = json_decode((string)$krRelatedItems, true) ?: []; ?>
 <script>var krConfig = <?= $krJson(['ajaxUrl' => $ajaxUrl, 'authenticRequest' => $authenticRequest, 'itemId' => (int)$item['id'], 'lang' => $jsLang]) ?>;

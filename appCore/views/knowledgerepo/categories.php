@@ -12,13 +12,15 @@ echo getContentHeader('Category Management', [['label' => 'Knowledge Repository'
                                          placeholder="Search categories..."/></div>
         <div class="kr-category-filter-field"><label for="filter_status">Status</label><select id="filter_status"
                                                                                                name="filter_status"
-                                                                                               class="form-select"><?php foreach (['' => 'All Status', 'active' => 'Active', 'inactive' => 'Inactive'] as $value => $label): ?>
-                    <option value="<?= $value ?>"<?= $filters['status'] === $value ? ' selected' : '' ?>><?= $label ?></option><?php endforeach; ?>
+                                                                                               class="form-select"><?php foreach (['' => 'All Status', 'active' => 'Active', 'inactive' => 'Inactive'] as $value => $label) : ?>
+                    <option value="<?= $value ?>"<?= $filters['status'] === $value ? ' selected' : '' ?>><?= $label ?></option><?php
+                                                                                                                   endforeach; ?>
             </select></div>
         <div class="kr-category-filter-field"><label for="filter_parent">Parent Category</label><select
                     id="filter_parent" name="filter_parent"
-                    class="form-select"><?php foreach ($parentFilterOptions as $value => $label): ?>
-                    <option value="<?= $krEscape($value) ?>"<?= (string)$filters['parent'] === (string)$value ? ' selected' : '' ?>><?= $krEscape($label) ?></option><?php endforeach; ?>
+                    class="form-select"><?php foreach ($parentFilterOptions as $value => $label) : ?>
+                    <option value="<?= $krEscape($value) ?>"<?= (string)$filters['parent'] === (string)$value ? ' selected' : '' ?>><?= $krEscape($label) ?></option><?php
+                                        endforeach; ?>
             </select></div>
         <div class="kr-action-group kr-filter-actions">
             <button type="submit" class="forma-button kr-category-filter-button"><i class="fas fa-search"></i> Search
@@ -30,7 +32,7 @@ echo getContentHeader('Category Management', [['label' => 'Knowledge Repository'
     <section class="kr-category-card">
         <div class="kr-category-table-toolbar"><h3>Categories</h3><?php $selectId = 'kr_category_per_page';
             $queryParams = ['r' => 'adm/knowledgerepo/categories', 'filter_text' => $filters['search'], 'filter_status' => $filters['status'], 'filter_parent' => $filters['parent']];
-            include __DIR__ . '/partials/_per_page.php'; ?></div><?php if (!empty($categories)): ?>
+            include __DIR__ . '/partials/_per_page.php'; ?></div><?php if (!empty($categories)) : ?>
             <div class="kr-category-table-scroll">
             <table class="kr-category-table">
                 <thead>
@@ -38,20 +40,24 @@ echo getContentHeader('Category Management', [['label' => 'Knowledge Repository'
                     <th>Category</th>
                     <th>Items</th>
                     <th>Status</th>
-                    <th>Sort Order</th><?php if (!empty($permissions['manage_categories'])): ?>
-                        <th>Actions</th><?php endif; ?></tr>
+                    <th>Sort Order</th><?php if (!empty($permissions['manage_categories'])) : ?>
+                        <th>Actions</th>
+                                       <?php endif; ?></tr>
                 </thead>
-                <tbody><?php foreach ($categories as $category): ?>
+                <tbody><?php foreach ($categories as $category) : ?>
                     <tr class="kr-category-row<?= (int)$category['depth'] > 0 ? ' kr-child-category' : '' ?>"
                         data-id="<?= (int)$category['id'] ?>"
                         data-parent-id="<?= $category['parent_id'] === null ? '' : (int)$category['parent_id'] ?>">
                     <td>
-                        <div class="kr-category-name kr-category-depth-<?= min((int)$category['depth'], 5) ?>"><?php if (!empty($category['has_children'])): ?>
+                        <div class="kr-category-name kr-category-depth-<?= min((int)$category['depth'], 5) ?>"><?php if (!empty($category['has_children'])) : ?>
                                 <button type="button" class="kr-category-caret"
                                         data-category-id="<?= (int)$category['id'] ?>"
                                         aria-label="Collapse <?= $krEscape($category['name']) ?>" aria-expanded="true">
-                                    <i class="fas fa-chevron-down" aria-hidden="true"></i></button><?php else: ?><span
-                                    class="kr-category-caret-placeholder" aria-hidden="true"></span><?php endif; ?><i
+                                    <i class="fas fa-chevron-down" aria-hidden="true"></i></button>
+                                                                       <?php else :
+                                                                            ?><span
+                                    class="kr-category-caret-placeholder" aria-hidden="true"></span>
+                                                                       <?php endif; ?><i
                                     class="fas <?= !empty($category['has_children']) ? 'fa-folder-open' : 'fa-folder' ?> kr-category-folder<?= $category['status'] === 'inactive' ? ' is-inactive' : '' ?>"></i><span
                                     class="<?= (int)$category['depth'] === 0 ? 'kr-category-parent-name' : '' ?>"><?= $krEscape($category['name']) ?></span>
                         </div>
@@ -60,7 +66,7 @@ echo getContentHeader('Category Management', [['label' => 'Knowledge Repository'
                     <td>
                         <span class="kr-category-status kr-category-status--<?= $krEscape($category['status']) ?>"><?= $category['status'] === 'active' ? 'Active' : 'Inactive' ?></span>
                     </td>
-                    <td><?= (int)$category['sort_order'] ?></td><?php if (!empty($permissions['manage_categories'])): ?>
+                    <td><?= (int)$category['sort_order'] ?></td><?php if (!empty($permissions['manage_categories'])) : ?>
                         <td class="kr-category-actions">
                         <button type="button" class="kr-category-action kr-cat-edit" data-bs-toggle="modal"
                                 data-bs-target="#krCategoryModal" data-id="<?= (int)$category['id'] ?>"
@@ -83,21 +89,30 @@ echo getContentHeader('Category Management', [['label' => 'Knowledge Repository'
                         <button type="button" class="kr-category-action kr-category-delete kr-cat-delete"
                                 data-id="<?= (int)$category['id'] ?>" data-name="<?= $krEscape($category['name']) ?>"
                                 title="Delete Category" aria-label="Delete <?= $krEscape($category['name']) ?>"><i
-                                    class="fas fa-trash-alt"></i></button></td><?php endif; ?></tr><?php endforeach; ?>
+                                    class="fas fa-trash-alt"></i></button></td>
+                        <?php endif; ?></tr><?php
+                       endforeach; ?>
                 </tbody>
             </table></div><?php $from = $startIndex + 1;
             $to = min($startIndex + count($categories), $total);
             $itemLabel = 'categories';
-            include __DIR__ . '/partials/_pagination.php'; ?><?php else: ?>
-            <div class="kr-category-empty"><i class="fas fa-folder-open"></i><?php if ($hasFilters): ?><h4>No categories
+            include __DIR__ . '/partials/_pagination.php'; ?><?php
+            else : ?>
+            <div class="kr-category-empty"><i class="fas fa-folder-open"></i><?php if ($hasFilters) :
+                ?><h4>No categories
                 match your search.</h4><a href="index.php?r=adm/knowledgerepo/categories"
-                                          class="forma-button forma-button-v1">Reset Filters</a><?php else: ?><h4>No
+                                          class="forma-button forma-button-v1">Reset Filters</a>
+                                                                             <?php else :
+                                                                                    ?><h4>No
                 categories have been created yet.</h4><p>Create categories to organize your Knowledge
-                Repository.</p><?php if (!empty($permissions['manage_categories'])): ?>
+                Repository.</p><?php if (!empty($permissions['manage_categories'])) : ?>
                 <button type="button" class="forma-button kr-new-category" data-bs-toggle="modal"
                         data-bs-target="#krCategoryModal"><i class="fas fa-plus"></i> New Category
-                </button><?php endif; ?><?php endif; ?></div><?php endif; ?></section>
-    <?php if (!empty($permissions['manage_categories'])): ?>
+                </button>
+                               <?php endif; ?><?php
+                                                                             endif; ?></div><?php
+            endif; ?></section>
+    <?php if (!empty($permissions['manage_categories'])) : ?>
         <div class="modal fade kr-category-modal" id="krCategoryModal" tabindex="-1"
              aria-labelledby="krCategoryModalTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
@@ -122,9 +137,10 @@ echo getContentHeader('Category Management', [['label' => 'Knowledge Repository'
                         <div class="row g-3 mb-3">
                             <div class="col-md-6"><label for="kr_category_parent" class="form-label">Parent
                                     Category</label><select id="kr_category_parent" name="parent_id"
-                                                            class="form-select"><?php foreach ($modalParentOptions as $value => $label): ?>
+                                                            class="form-select"><?php foreach ($modalParentOptions as $value => $label) : ?>
                                         <option
-                                        value="<?= $krEscape($value) ?>"><?= $krEscape($label) ?></option><?php endforeach; ?>
+                                        value="<?= $krEscape($value) ?>"><?= $krEscape($label) ?></option><?php
+                                                                                endforeach; ?>
                                 </select></div>
                             <div class="col-md-6"><label class="form-label">Status</label>
                                 <div class="kr-category-status-options"><label><input type="radio" name="status"
@@ -149,6 +165,7 @@ echo getContentHeader('Category Management', [['label' => 'Knowledge Repository'
                     </div>
                 </form>
             </div>
-        </div></div><?php endif; ?></div>
+        </div></div>
+    <?php endif; ?></div>
 <script>var krConfig = <?= $krJson(['ajaxUrl' => $ajaxUrl, 'authenticRequest' => $authenticRequest, 'lang' => new stdClass()]) ?>;</script>
 <script src="<?= $krEscape(\FormaLms\lib\Get::rel_path('base')) ?>/addons/knowledgerepo/knowledgerepo.admin.js"></script>

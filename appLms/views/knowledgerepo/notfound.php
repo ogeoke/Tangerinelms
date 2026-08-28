@@ -1,4 +1,6 @@
-<?php echo getContentHeader('Knowledge unavailable', [['label' => 'Knowledge Repository', 'url' => 'index.php?r=lms/knowledgerepo/show'], ['label' => 'Not found', 'url' => '#']], 'The requested knowledge could not be opened.', []); ?>
+<?php
+
+echo getContentHeader('Knowledge unavailable', [['label' => 'Knowledge Repository', 'url' => 'index.php?r=lms/knowledgerepo/show'], ['label' => 'Not found', 'url' => '#']], 'The requested knowledge could not be opened.', []); ?>
 <div class="kr-user-page">
     <div class="kr-user-empty kr-user-results-panel"><i class="fas fa-lock" aria-hidden="true"></i>
         <h3>Knowledge unavailable</h3>

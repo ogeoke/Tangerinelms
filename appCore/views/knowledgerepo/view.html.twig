@@ -38,5 +38,5 @@
 </div>
 
 {% include 'knowledgerepo/partials/_article_interactions.html.twig' %}
-<script>var krConfig = { ajaxUrl: '{{ ajaxUrl|raw }}', authenticRequest: '{{ authenticRequest }}', lang: { confirmDeleteItem: 'Are you sure you want to delete this?' } };</script>
+<script>var krConfig = { ajaxUrl: '{{ ajaxUrl|raw }}', authenticRequest: '{{ authenticRequest }}', lang: { confirmDeleteItem: 'Are you sure you want to delete this?', deleteAction: 'Delete', cancelAction: 'Cancel' } };</script>
 <script src="{{ Get_relPath('base') }}/addons/knowledgerepo/knowledgerepo.admin.js"></script>

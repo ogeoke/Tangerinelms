@@ -146,9 +146,10 @@
                 title: krConfig.lang.confirmDeleteItem,
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonText: krConfig.lang.confirmDeleteItem,
+                confirmButtonText: krConfig.lang.deleteAction,
+                cancelButtonText: krConfig.lang.cancelAction,
                 buttonsStyling: false,
-                customClass: { confirmButton: 'forma-button btn-sm me-2', cancelButton: 'forma-button forma-button-v1 btn-sm' }
+                customClass: { confirmButton: 'btn btn-danger btn-sm me-2', cancelButton: 'btn btn-outline-secondary btn-sm' }
             }).then(function (result) {
                 if (result.isConfirmed) {
                     post('delete', { id: id }).then(function () { window.location.reload(); });
@@ -686,9 +687,10 @@
                 title: krConfig.lang.confirmDeleteBlock,
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonText: krConfig.lang.confirmDeleteBlock,
+                confirmButtonText: krConfig.lang.deleteAction,
+                cancelButtonText: krConfig.lang.cancelAction,
                 buttonsStyling: false,
-                customClass: { confirmButton: 'forma-button btn-sm me-2', cancelButton: 'forma-button forma-button-v1 btn-sm' }
+                customClass: { confirmButton: 'btn btn-danger btn-sm me-2', cancelButton: 'btn btn-outline-secondary btn-sm' }
             }).then(function (r) { if (r.isConfirmed) { doDelete(); } });
         } else if (window.confirm(krConfig.lang.confirmDeleteBlock)) {
             doDelete();
@@ -1196,6 +1198,7 @@
 
     $(document).on('click', '.kr-cat-delete', function () {
         var btn = this;
+        var message = 'Are you sure you want to delete "' + btn.getAttribute('data-name') + '"? This action cannot be undone.';
         var doDelete = function () {
             post('delcategory', { id: btn.getAttribute('data-id') }).then(function (json) {
                 if (json.success) { window.location.reload(); return; }
@@ -1205,14 +1208,14 @@
         if (typeof Swal !== 'undefined') {
             Swal.fire({
                 title: 'Delete Category',
-                text: 'Are you sure you want to delete "' + btn.getAttribute('data-name') + '"? This action cannot be undone.',
+                text: message,
                 icon: 'warning', showCancelButton: true,
-                confirmButtonText: 'Delete Category',
+                confirmButtonText: 'Delete',
                 cancelButtonText: 'Cancel',
                 buttonsStyling: false,
-                customClass: { confirmButton: 'forma-button btn-sm me-2', cancelButton: 'forma-button forma-button-v1 btn-sm' }
+                customClass: { confirmButton: 'btn btn-danger btn-sm me-2', cancelButton: 'btn btn-outline-secondary btn-sm' }
             }).then(function (r) { if (r.isConfirmed) { doDelete(); } });
-        } else if (window.confirm(krConfig.lang.confirmDelete)) {
+        } else if (window.confirm(message)) {
             doDelete();
         }
     });
@@ -1294,9 +1297,9 @@
             Swal.fire({
                 title: 'Delete Tag', text: message,
                 icon: 'warning', showCancelButton: true,
-                confirmButtonText: 'Delete Tag', cancelButtonText: 'Cancel',
+                confirmButtonText: 'Delete', cancelButtonText: 'Cancel',
                 buttonsStyling: false,
-                customClass: { confirmButton: 'forma-button btn-sm me-2', cancelButton: 'forma-button forma-button-v1 btn-sm' }
+                customClass: { confirmButton: 'btn btn-danger btn-sm me-2', cancelButton: 'btn btn-outline-secondary btn-sm' }
             }).then(function (r) { if (r.isConfirmed) { doDelete(); } });
         } else if (window.confirm(message)) {
             doDelete();

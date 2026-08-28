@@ -1119,6 +1119,8 @@ a.kr-stat-card:hover {
     border-radius: 50%;
     background: #e5f2e4;
     color: #2f7625;
+    background: color-mix(in srgb, var(--color-primary) 12%, white);
+    color: var(--color-primary);
     font-size: 13px;
 }
 
@@ -1149,7 +1151,7 @@ a.kr-stat-card:hover {
     height: 100%;
     display: block;
     border-radius: inherit;
-    background: #2f7625;
+    background: var(--color-primary);
 }
 
 .knr-tag-actions {

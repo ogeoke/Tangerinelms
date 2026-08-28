@@ -252,7 +252,9 @@ class KnowledgerepoAdmController extends AdmController
             'downloadUrl' => 'index.php?r=adm/knowledgerepo/downloadattachment&id=',
             'jsLang' => [
                 'confirmDeleteItem' => 'Are you sure you want to delete this knowledge item? This operation cannot be undone.',
-                'confirmDeleteBlock' => Lang::t('_DEL', 'standard') . '?',
+                'confirmDeleteBlock' => 'Are you sure you want to delete this content block?',
+                'deleteAction' => Lang::t('_DEL', 'standard'),
+                'cancelAction' => Lang::t('_CANCEL', 'standard'),
                 'saveError' => 'Unable to save this content block.',
                 'uploadError' => 'Upload failed or file type not allowed',
                 'noBlocks' => 'No content blocks have been added yet.',
@@ -739,9 +741,6 @@ class KnowledgerepoAdmController extends AdmController
             'ajaxUrl' => 'ajax.adm_server.php?r=adm/knowledgerepo',
             'saveUrl' => 'index.php?r=adm/knowledgerepo/savecategory',
             'backUrl' => 'index.php?r=adm/knowledgerepo/show',
-            'jsLang' => [
-                'confirmDelete' => 'Delete Category',
-            ],
         ]);
     }
 
@@ -859,9 +858,6 @@ class KnowledgerepoAdmController extends AdmController
             'authenticRequest' => Util::getSignature(),
             'ajaxUrl' => 'ajax.adm_server.php?r=adm/knowledgerepo',
             'backUrl' => 'index.php?r=adm/knowledgerepo/show',
-            'jsLang' => [
-                'confirmDelete' => 'Delete Tag',
-            ],
         ]);
     }
 

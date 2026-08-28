@@ -373,7 +373,6 @@ class Knowledge_API extends API
                 'is_featured' => (int)$item['is_featured'],
                 'category_id' => $item['category_id'],
                 'category_name' => (string)$item['category_name'],
-                'review_date' => $item['review_date'],
                 'expiry_date' => $item['expiry_date'],
                 'published_at' => $item['published_at'],
                 'updated_at' => $item['updated_at'],

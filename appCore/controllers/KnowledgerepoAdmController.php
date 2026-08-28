@@ -306,7 +306,6 @@ class KnowledgerepoAdmController extends AdmController
             'status' => $requestedStatus,
             'category_id' => (int)\FormaLms\lib\Get::pReq('category_id', DOTY_INT, 0),
             'featured' => (bool)\FormaLms\lib\Get::pReq('featured', DOTY_MIXED, false),
-            'review_date' => (string)\FormaLms\lib\Get::pReq('review_date', DOTY_STRING, ''),
             'expiry_date' => (string)\FormaLms\lib\Get::pReq('expiry_date', DOTY_STRING, ''),
             'user_id' => (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
         ];
@@ -1121,7 +1120,6 @@ class KnowledgerepoAdmController extends AdmController
             'category_id' => null,
             'category_name' => '',
             'is_featured' => 0,
-            'review_date' => null,
             'expiry_date' => null,
             'published_at' => null,
             'created_at' => null,

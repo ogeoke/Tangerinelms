@@ -278,7 +278,7 @@ class KnowledgeService
      * Create or update a knowledge item.
      *
      * Expected keys: id (optional), title, slug, type, summary, status,
-     * category_id, featured, review_date, expiry_date, user_id.
+     * category_id, featured, expiry_date, user_id.
      *
      * @return array{ok: bool, errors: string[], id: int}
      */
@@ -333,7 +333,6 @@ class KnowledgeService
         }
         $slug = $this->uniqueSlug('knowledge_items', $baseSlug, $id);
 
-        $reviewDate = $this->dateOrNull($data['review_date'] ?? null);
         $expiryDate = $this->dateOrNull($data['expiry_date'] ?? null);
 
         $publishedAt = null;
@@ -350,7 +349,7 @@ class KnowledgeService
 
         if ($existing === null) {
             $query = 'INSERT INTO knowledge_items '
-                . '(title, slug, type, summary, status, category_id, is_featured, created_by, updated_by, published_at, review_date, expiry_date, created_at, updated_at) VALUES ('
+                . '(title, slug, type, summary, status, category_id, is_featured, created_by, updated_by, published_at, expiry_date, created_at, updated_at) VALUES ('
                 . $this->q($title) . ', '
                 . $this->q($slug) . ', '
                 . $this->q($type) . ', '
@@ -361,7 +360,6 @@ class KnowledgeService
                 . ($userId > 0 ? $this->i($userId) : 'NULL') . ', '
                 . ($userId > 0 ? $this->i($userId) : 'NULL') . ', '
                 . ($publishedAt !== null ? $this->q($publishedAt) : 'NULL') . ', '
-                . ($reviewDate !== null ? $this->q($reviewDate) : 'NULL') . ', '
                 . ($expiryDate !== null ? $this->q($expiryDate) : 'NULL') . ', '
                 . sql_get_current_date() . ', '
                 . sql_get_current_date() . ')';
@@ -381,7 +379,6 @@ class KnowledgeService
                 . 'is_featured = ' . $featured . ', '
                 . 'updated_by = ' . ($userId > 0 ? $this->i($userId) : 'NULL') . ', '
                 . 'published_at = ' . ($publishedAt !== null ? $this->q($publishedAt) : 'NULL') . ', '
-                . 'review_date = ' . ($reviewDate !== null ? $this->q($reviewDate) : 'NULL') . ', '
                 . 'expiry_date = ' . ($expiryDate !== null ? $this->q($expiryDate) : 'NULL') . ', '
                 . 'updated_at = ' . sql_get_current_date() . ' '
                 . 'WHERE id = ' . $this->i($id);
@@ -959,7 +956,6 @@ class KnowledgeService
             'created_by' => $row['created_by'] !== null ? (int)$row['created_by'] : null,
             'updated_by' => $row['updated_by'] !== null ? (int)$row['updated_by'] : null,
             'published_at' => $row['published_at'] ?? null,
-            'review_date' => $row['review_date'] ?? null,
             'expiry_date' => $expiryDate,
             'created_at' => $row['created_at'] ?? null,
             'updated_at' => $row['updated_at'] ?? null,

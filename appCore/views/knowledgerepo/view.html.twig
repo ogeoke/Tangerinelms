@@ -18,7 +18,6 @@
             <div class="kr-preview-info-row"><span>Category</span><strong>{{ item.category_name ?: '—' }}</strong></div>
             <div class="kr-preview-info-row"><span>Status</span><strong><span class="kr-preview-status kr-preview-status--{{ item.is_expired ? 'expired' : item.status }}">{{ item.is_expired ? 'Expired' : item.status|capitalize }}</span></strong></div>
             <div class="kr-preview-info-row"><span>Featured</span><strong>{% if item.is_featured %}<i class="fas fa-star kr-preview-featured"></i> Yes{% else %}No{% endif %}</strong></div>
-            <div class="kr-preview-info-row"><span>Review Date</span><strong>{{ item.review_date ? item.review_date|date('M j, Y') : '—' }}</strong></div>
             <div class="kr-preview-info-row"><span>Expiry Date</span><strong>{{ item.expiry_date ? item.expiry_date|date('M j, Y') : '—' }}</strong></div>
         </section>
         <section class="kr-preview-info-card">

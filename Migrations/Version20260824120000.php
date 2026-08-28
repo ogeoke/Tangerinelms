@@ -205,7 +205,6 @@ final class Version20260824120000 extends AbstractMigration
                 created_by INT DEFAULT NULL,
                 updated_by INT DEFAULT NULL,
                 published_at DATETIME DEFAULT NULL,
-                review_date DATE DEFAULT NULL,
                 expiry_date DATE DEFAULT NULL,
                 created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
                 updated_at DATETIME DEFAULT NULL,
@@ -346,7 +345,6 @@ final class Version20260824120000 extends AbstractMigration
                     created_by INT NULL,
                     updated_by INT NULL,
                     published_at DATETIME NULL,
-                    review_date DATE NULL,
                     expiry_date DATE NULL,
                     created_at DATETIME DEFAULT GETDATE(),
                     updated_at DATETIME NULL

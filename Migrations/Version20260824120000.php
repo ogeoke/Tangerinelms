@@ -63,10 +63,15 @@ final class Version20260824120000 extends AbstractMigration
         $this->addSql("
             DELETE FROM core_lang_translation WHERE id_text IN (
                 SELECT id_text FROM core_lang_text
-                WHERE text_key = '_KNOWLEDGE_REPO' AND text_module = 'menu_over'
+                WHERE text_key = '_KNOWLEDGE_REPO'
+                  AND text_module IN ('menu', 'menu_over')
             )
         ");
-        $this->addSql("DELETE FROM core_lang_text WHERE text_key = '_KNOWLEDGE_REPO' AND text_module = 'menu_over'");
+        $this->addSql("
+            DELETE FROM core_lang_text
+            WHERE text_key = '_KNOWLEDGE_REPO'
+              AND text_module IN ('menu', 'menu_over')
+        ");
     }
 
     /**
@@ -763,34 +768,36 @@ final class Version20260824120000 extends AbstractMigration
         // ---- Menu label translation ----
         $now = isMssql() ? 'GETDATE()' : 'NOW()';
 
-        $this->addSql("
-            INSERT INTO core_lang_text (text_key, text_module, text_attributes, plugin_id)
-            SELECT '_KNOWLEDGE_REPO', 'menu_over', '', 0
-            WHERE NOT EXISTS (
-                SELECT 1
-                FROM core_lang_text
-                WHERE text_key = '_KNOWLEDGE_REPO'
-                  AND text_module = 'menu_over'
-            )
-        ");
+        foreach (['menu', 'menu_over'] as $textModule) {
+            $this->addSql("
+                INSERT INTO core_lang_text (text_key, text_module, text_attributes, plugin_id)
+                SELECT '_KNOWLEDGE_REPO', '" . $textModule . "', '', 0
+                WHERE NOT EXISTS (
+                    SELECT 1
+                    FROM core_lang_text
+                    WHERE text_key = '_KNOWLEDGE_REPO'
+                      AND text_module = '" . $textModule . "'
+                )
+            ");
 
-        $this->addSql("
-            INSERT INTO core_lang_translation (id_text, lang_code, translation_text, save_date)
-            SELECT (
-                SELECT id_text
-                FROM core_lang_text
-                WHERE text_key = '_KNOWLEDGE_REPO'
-                  AND text_module = 'menu_over'
-            ), 'english', 'Knowledge Repository', " . $now . "
-            WHERE NOT EXISTS (
-                SELECT 1
-                FROM core_lang_translation t
-                JOIN core_lang_text lt ON t.id_text = lt.id_text
-                WHERE lt.text_key = '_KNOWLEDGE_REPO'
-                  AND lt.text_module = 'menu_over'
-                  AND t.lang_code = 'english'
-            )
-        ");
+            $this->addSql("
+                INSERT INTO core_lang_translation (id_text, lang_code, translation_text, save_date)
+                SELECT (
+                    SELECT id_text
+                    FROM core_lang_text
+                    WHERE text_key = '_KNOWLEDGE_REPO'
+                      AND text_module = '" . $textModule . "'
+                ), 'english', 'Knowledge Repository', " . $now . "
+                WHERE NOT EXISTS (
+                    SELECT 1
+                    FROM core_lang_translation t
+                    JOIN core_lang_text lt ON t.id_text = lt.id_text
+                    WHERE lt.text_key = '_KNOWLEDGE_REPO'
+                      AND lt.text_module = '" . $textModule . "'
+                      AND t.lang_code = 'english'
+                )
+            ");
+        }
     }
 
 }

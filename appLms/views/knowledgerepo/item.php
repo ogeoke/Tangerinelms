@@ -1,0 +1,47 @@
+<?php
+include __DIR__ . "/partials/_view.php";
+$breadcrumbs = [['label' => 'Knowledge Repository', 'url' => $homeUrl]];
+foreach (($categoryTrail ?? []) as $trailCategory) {
+    $breadcrumbs[] = ['label' => $trailCategory['name'], 'url' => 'index.php?r=lms/knowledgerepo/category&id=' . (int)$trailCategory['id']];
+}
+$breadcrumbs[] = ['label' => $item['title'], 'url' => 'index.php?r=lms/knowledgerepo/view&id=' . (int)$item['id']];
+echo getContentHeader($item['title'], $breadcrumbs, 'Knowledge article', []);
+?>
+<div class="kr-user-page kr-user-detail">
+    <div class="kr-user-detail-layout">
+        <main class="kr-preview-main"><?php include _adm_ . '/views/knowledgerepo/partials/_knowledge_article.php'; ?></main>
+        <aside class="kr-user-sidebar">
+            <?php if (!empty($item['related'])) : ?>
+                <section class="kr-user-sidebar-card"><h2>Related Knowledge</h2>
+                <div class="kr-preview-related-list"><?php foreach (array_slice($item['related'], 0, 6) as $related) : ?>
+                        <a class="kr-preview-related-item"
+                           href="index.php?r=lms/knowledgerepo/view&amp;id=<?= (int)$related['id'] ?>"><span
+                                class="kr-preview-related-icon"><i
+                                    class="fas <?= $krEscape($typeIcons[$related['type']] ?? 'fa-file') ?>"></i></span><span><strong><?= $krEscape($related['title']) ?></strong><small><?= $krEscape($typeLabels[$related['type']] ?? $related['type']) ?></small></span><i
+                                class="fas fa-chevron-right"></i></a>
+                                                     <?php endforeach; ?></div></section><?php
+            endif; ?>
+            <?php if (!empty($categoryTrail)) : ?>
+                <section class="kr-user-sidebar-card"><h2>Category</h2>
+                <nav class="kr-user-category-trail"
+                     aria-label="Knowledge category"><?php $last = count($categoryTrail) - 1;
+                        foreach ($categoryTrail as $index => $trailCategory) :
+                            ?><a
+                        href="index.php?r=lms/knowledgerepo/category&amp;id=<?= (int)$trailCategory['id'] ?>"><?= $krEscape($trailCategory['name']) ?></a><?php if ($index !== $last) : ?>
+                            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                                                                            <?php endif; ?><?php
+                        endforeach; ?>
+                </nav></section>
+            <?php endif; ?>
+            <?php if (!empty($item['tags'])) : ?>
+                <section class="kr-user-sidebar-card"><h2>Tags</h2>
+                <div class="kr-preview-sidebar-tags"><?php foreach ($item['tags'] as $tag) :
+                    ?><a class="kr-preview-tag"
+                                                                                                 href="<?= $krEscape($tagUrl . (int)$tag['id']) ?>"><?= $krEscape($tag['name']) ?></a><?php
+                                                     endforeach; ?>
+                </div></section>
+            <?php endif; ?><a class="kr-user-back-link" href="<?= $krEscape($homeUrl) ?>"><i
+                        class="fas fa-arrow-left"></i> Back to Knowledge Repository</a></aside>
+    </div>
+</div>
+<?php include _adm_ . '/views/knowledgerepo/partials/_article_interactions.php'; ?>

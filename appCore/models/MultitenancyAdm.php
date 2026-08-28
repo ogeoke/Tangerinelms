@@ -565,12 +565,26 @@ class MultitenancyAdm extends Model
                 throw new Exception('Cannot delete package - it is currently in use');
             }
 
+            sql_start_transaction();  
+            $range_query = "DELETE FROM core_subscription_package_user_ranges WHERE package_id = " . $id;
+            $range_result = sql_query($range_query);
+
+            if (!$range_result) {
+                throw new Exception('Failed to delete package ranges');
+            }
 
             $query = "DELETE FROM core_subscription_packages WHERE id = " . $id;
             $result = sql_query($query);
 
+            if (!$result) {
+                throw new Exception('Failed to delete package');
+            }
+            
+            sql_commit();
+
             return (bool)$result;
         } catch (Exception $e) {
+            sql_rollback();
             return false;
         }
     }
@@ -1377,9 +1391,12 @@ class MultitenancyAdm extends Model
                 p.name as package_name,
                 s.status,
                 s.start_date,
-                s.end_date
+                s.end_date,
+                r.min_users,
+                r.max_users
              FROM core_tenant_subscriptions s
              JOIN core_subscription_packages p ON s.package_id = p.id
+             LEFT JOIN core_subscription_package_user_ranges r ON s.user_range_id = r.id
              WHERE s.tenant_id = " . (int)$orgId . "
              ORDER BY s.start_date DESC
              LIMIT 1";

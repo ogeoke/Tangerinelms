@@ -9,6 +9,11 @@
 
     if (typeof krConfig === 'undefined') { return; }
 
+    // Bootstrap appends modal backdrops to <body>. Keep the category and tag
+    // dialogs at the same DOM level so a page-level stacking context cannot
+    // place the backdrop above the dialog.
+    $('.kr-category-modal').appendTo(document.body);
+
     // ------------------------------------------------------------------ helpers
 
     function post(task, data) {

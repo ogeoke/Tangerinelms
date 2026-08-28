@@ -5,7 +5,8 @@ foreach (($categoryTrail ?? []) as $trailCategory) {
     $breadcrumbs[] = ['label' => $trailCategory['name'], 'url' => 'index.php?r=lms/knowledgerepo/category&id=' . (int)$trailCategory['id']];
 }
 $breadcrumbs[] = ['label' => $item['title'], 'url' => 'index.php?r=lms/knowledgerepo/view&id=' . (int)$item['id']];
-echo getContentHeader($item['title'], $breadcrumbs, 'Knowledge article', []);
+$headerActions[] = ['label' => 'Back to Knowledge Repository', 'url' => $homeUrl, 'class' => 'forma-button forma-button-v1', 'icon' => '<i class="fas fa-arrow-left"></i>'];
+echo getContentHeader($item['title'], $breadcrumbs, 'Knowledge article', $headerActions);
 ?>
 <div class="kr-user-page kr-user-detail">
     <div class="kr-user-detail-layout">
@@ -40,8 +41,8 @@ echo getContentHeader($item['title'], $breadcrumbs, 'Knowledge article', []);
                                                                                                  href="<?= $krEscape($tagUrl . (int)$tag['id']) ?>"><?= $krEscape($tag['name']) ?></a><?php
                                                      endforeach; ?>
                 </div></section>
-            <?php endif; ?><a class="kr-user-back-link" href="<?= $krEscape($homeUrl) ?>"><i
-                        class="fas fa-arrow-left"></i> Back to Knowledge Repository</a></aside>
+            <?php endif; ?>
+                    </aside>
     </div>
 </div>
 <?php include _adm_ . '/views/knowledgerepo/partials/_article_interactions.php'; ?>

@@ -1,0 +1,270 @@
+{% set isEdit = mode == 'edit' %}
+{% set canSave = isEdit ? permissions.mod : permissions.add %}
+{% set headerActions = [] %}
+{% if isEdit and permissions.view %}{% set headerActions = headerActions|merge([{'label': 'Preview', 'url': 'index.php?r=adm/knowledgerepo/view&id=' ~ item.id, 'class': 'forma-button forma-button-v1', 'icon': '<i class="fas fa-eye"></i>'}]) %}{% endif %}
+{% if canSave %}{% set headerActions = headerActions|merge([{'label': isEdit ? 'Save Changes' : 'Save Draft', 'type': 'button', 'class': 'forma-button forma-button-v1 kr-save-btn', 'icon': '<i class="fas fa-save"></i>', 'attributes': {'type': 'button', 'data-status': isEdit ? item.status : 'draft'}}]) %}{% endif %}
+{% if canSave and permissions.publish %}
+    {% if isEdit and item.status == 'published' %}
+        {% set headerActions = headerActions|merge([{'label': 'Archive', 'type': 'button', 'class': 'forma-button kr-save-btn', 'icon': '<i class="fas fa-archive"></i>', 'attributes': {'type': 'button', 'data-status': 'archived'}}]) %}
+    {% else %}
+        {% set headerActions = headerActions|merge([{'label': 'Publish', 'type': 'button', 'class': 'forma-button kr-save-btn', 'icon': '<i class="fas fa-paper-plane"></i>', 'attributes': {'type': 'button', 'data-status': 'published'}}]) %}
+    {% endif %}
+{% endif %}
+{{ Template_getContentHeader(
+    isEdit ? 'Edit Knowledge' : 'Create Knowledge',
+    [
+        {'label': 'Knowledge Repository', 'url': 'index.php?r=adm/knowledgerepo/show'},
+        {'label': isEdit ? 'Edit Knowledge' : 'Create Knowledge', 'url': isEdit ? 'index.php?r=adm/knowledgerepo/edit&id=' ~ item.id : 'index.php?r=adm/knowledgerepo/create'}
+    ],
+    isEdit ? 'Update the knowledge item and its content.' : 'Build and publish knowledge content for your organization.',
+    headerActions
+) }}
+<div class="row">
+<div class="col-12">
+
+    {# ── ERROR MESSAGES ────────────────────────────────────── #}
+    {% if errors %}
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle me-2"></i>
+        {% for e in errors %}
+            {{ e }}{% if not loop.last %}<br />{% endif %}
+        {% endfor %}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endif %}
+
+    {{ Form_openForm('kr_edit_form', formUrl, false, 'post', 'multipart/form-data') }}
+    {{ Form_getHidden('id', 'id', item.id) }}
+    <input type="hidden" name="authentic_request" value="{{ authenticRequest }}" />
+    <input type="hidden" name="tags" id="kr_tags_hidden" value="{{ tagsString|e('html_attr') }}" />
+    <input type="hidden" name="related" id="kr_related_hidden" value="{{ item.related_ids|join(',') }}" />
+    <input type="hidden" name="status" id="kr_status_hidden" value="{{ item.status|e('html_attr') }}" />
+
+    {# ── BASIC INFORMATION ─────────────────────────────────── #}
+    <div class="kr-editor-layout knr-knowledge-editor">
+    <div class="box mb-4 kr-editor-card kr-editor-basic">
+        <div class="kr-section-header">
+            <h5><i class="fas fa-info-circle me-2 text-primary"></i>{{ 'Basic Information' }}</h5>
+        </div>
+        <div id="krSectionBasic">
+            <div class="kr-section-body">
+                <div class="kr-basic-grid">
+                    <div class="kr-basic-fields">
+                        <div class="form-group">
+                            <label class="form-label fw-bold">{{ 'Type' }} *</label>
+                            <select name="type" class="form-select" required>
+                                {% for val, label in typeOptions %}
+                                    <option value="{{ val }}" {{ item.type == val ? 'selected' }}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label fw-bold">{{ Lang_translate('_TITLE', 'standard') }} *</label>
+                            <input type="text" class="form-control" name="title" value="{{ item.title|e('html_attr') }}" maxlength="255" required id="kr_title_input" />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label fw-bold">{{ 'Slug' }} <small class="text-muted">({{ 'Auto-generated' }})</small></label>
+                            <input type="text" class="form-control" name="slug" id="kr_slug_input" value="{{ item.slug|e('html_attr') }}" maxlength="255" data-manual="{{ item.slug ? '1' : '0' }}" />
+                            <small class="kr-help-text">Auto-generated from title (editable).</small>
+                        </div>
+                    </div>
+                    <div class="kr-basic-summary">
+                        <div class="form-group mb-0">
+                            <label class="form-label fw-bold">Summary</label>
+                            <textarea name="summary" class="form-control" rows="3" maxlength="500">{{ item.summary }}</textarea>
+                            <small class="kr-help-text">Briefly describe what this knowledge item covers.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# ── ORGANIZATION & PUBLISHING ─────────────────────────── #}
+    <div class="box mb-4 kr-editor-card kr-editor-org">
+        <div class="kr-section-header">
+            <h5><i class="fas fa-folder-open me-2 text-primary"></i>{{ 'Organization & Publishing' }}</h5>
+        </div>
+        <div id="krSectionOrg">
+            <div class="kr-section-body">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="form-group">
+                            <label class="form-label fw-bold">{{ 'Category' }}</label>
+                            <select name="category_id" class="form-select">
+                                {% for val, label in categoryOptions %}
+                                    <option value="{{ val }}" {{ item.category_id == val ? 'selected' }}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-group">
+                            <label class="form-label fw-bold">{{ 'Status' }}</label>
+                            <select id="kr_status_select" class="form-select">
+                                {% for val, label in statusOptions %}
+                                    <option value="{{ val }}" {{ item.status == val ? 'selected' }}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-group">
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" name="featured" value="1" id="kr_featured" {{ item.is_featured ? 'checked' }} />
+                                <label class="form-check-label" for="kr_featured">
+                                    {{ 'Featured knowledge' }}
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-group mb-0">
+                            <label class="form-label fw-bold">{{ 'Expiry Date' }}</label>
+                            <input type="date" class="form-control" name="expiry_date" value="{{ item.expiry_date|e('html_attr') }}" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# ── TAGS ──────────────────────────────────────────────── #}
+    <div class="box mb-4 kr-editor-card kr-editor-tags">
+        <div class="kr-section-header">
+            <h5><i class="fas fa-tags me-2 text-primary"></i>{{ 'Tags' }}</h5>
+        </div>
+        <div id="krSectionTags">
+            <div class="kr-section-body">
+                <div class="knr-tags-control">
+                    <select id="kr_tag_input" class="form-select" multiple data-allow-new="{{ permissions.manage_tags ? '1' : '0' }}" aria-label="Tags">
+                        {% for tag in availableTags %}<option value="{{ tag.name|e('html_attr') }}" {{ tag.id in item.tag_ids ? 'selected' }}>{{ tag.name }}</option>{% endfor %}
+                    </select>
+                </div>
+                <small class="kr-help-text mt-1 d-block">{{ permissions.manage_tags ? 'Start typing to select or add tags.' : 'Start typing to select existing tags.' }}</small>
+            </div>
+        </div>
+    </div>
+
+    {# ── RELATED KNOWLEDGE ─────────────────────────────────── #}
+    <div class="box mb-4 kr-editor-card kr-editor-related">
+        <div class="kr-section-header">
+            <h5><i class="fas fa-link me-2 text-primary"></i>Related Knowledge</h5>
+        </div>
+        <div id="krSectionRelated">
+            <div class="kr-section-body">
+                <div class="kr-related-wrap">
+                    <div class="kr-related-search">
+                        <i class="fas fa-search knr-related-search__icon" aria-hidden="true"></i>
+                        <input type="text" class="form-control" id="kr_related_input" placeholder="{{ 'Search knowledge' }}..." autocomplete="off" />
+                        <div class="kr-related-results" id="kr_related_results"></div>
+                    </div>
+                    <div class="knr-related-selected" id="kr_related_selected">
+                        {# populated by JS from hidden field + relatedOptions #}
+                    </div>
+                    <button type="button" class="forma-button forma-button-v1 knr-related-add" id="kr_related_add"><i class="fas fa-plus"></i> Add Related Knowledge</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# ── CONTENT BUILDER ─────────────────────────────── #}
+    <div class="box mb-4 kr-editor-card kr-editor-content">
+        <div class="kr-section-header kr-content-builder-heading">
+            <div><h5><i class="fas fa-puzzle-piece me-2 text-primary"></i>Content Builder</h5><p>Add and arrange content blocks to build your knowledge item.</p></div>
+            {% if isEdit and canSave %}
+            <div class="dropdown">
+                <button class="forma-button forma-button-v1 dropdown-toggle js-knr-add-content-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-plus"></i> Add Content</button>
+                {% include 'partials/_add_content_menu.html.twig' %}
+            </div>
+            {% endif %}
+        </div>
+        <div id="krSectionContent">
+            <div class="kr-section-body">
+                {% if isEdit %}
+                <div class="kr-content-builder" id="kr_blocks" data-item-id="{{ item.id }}">
+                    {% if blocksHtml %}
+                        {% for html in blocksHtml %}
+                            {{ html|raw }}
+                        {% endfor %}
+                    {% endif %}
+                        <div class="kr-empty-state kr-content-empty-state" id="kr_blocks_empty"{% if blocksHtml %} hidden{% endif %}>
+                            <span class="kr-content-empty-state__icon" aria-hidden="true"><i class="fas fa-layer-group"></i></span>
+                            <h6>No content blocks added yet</h6>
+                            <p>Build this knowledge item using rich text, files, FAQs, links or videos.</p>
+                            <div class="dropdown">
+                                <button type="button" class="forma-button forma-button-v1 kr-content-empty-state__cta js-knr-add-content-toggle" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-plus"></i> Add Content</button>
+                                {% include 'partials/_add_content_menu.html.twig' %}
+                            </div>
+                        </div>
+                </div>
+                {% else %}
+                <div class="kr-empty-state kr-content-empty-state kr-unsaved-content-state">
+                    <span class="kr-content-empty-state__icon" aria-hidden="true"><i class="fas fa-layer-group"></i></span>
+                    <h6>Save your basic information first</h6>
+                    <p>Complete and save the knowledge item before adding content blocks.</p>
+                    {% if canSave %}<button type="button" class="forma-button forma-button-v1 kr-content-empty-state__cta kr-save-btn" data-status="draft"><i class="fas fa-save"></i> Save Draft</button>{% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {# ── ADDITIONAL ATTACHMENTS (edit only) ─────────────────── #}
+    {% if isEdit %}
+    <div class="box mb-4 kr-editor-card kr-editor-attachments">
+        <div class="kr-section-header">
+            <h5><i class="fas fa-paperclip me-2 text-primary"></i>{{ 'Attachments' }}</h5>
+        </div>
+        <div id="krSectionAttachments">
+            <div class="kr-section-body">
+                <p class="kr-help-text mb-3">{{ 'Upload files as general item attachments.' }}</p>
+                <div id="kr_item_attachments">
+                    {% for attachment in itemAttachments %}
+                        <div class="kr-file-item" data-id="{{ attachment.id }}">
+                            <div class="kr-file-icon kr-file-icon--{{ attachment.icon_type }}"><i class="fas {{ attachment.icon }}" aria-hidden="true"></i></div>
+                            <div class="kr-file-info">
+                                <div class="kr-file-name">{{ attachment.original_filename }}</div>
+                                <div class="kr-file-meta">{{ attachment.extension }} • {{ attachment.formatted_size }}</div>
+                            </div>
+                            <div class="kr-file-actions">
+                                <a href="{{ downloadUrl }}{{ attachment.id }}" class="btn btn-sm btn-outline-secondary" title="{{ Lang_translate('_DOWNLOAD', 'standard') }}"><i class="fas fa-download"></i></a>
+                                <button type="button" class="btn btn-sm btn-outline-danger kr-del-attachment" data-id="{{ attachment.id }}" title="{{ Lang_translate('_DEL', 'standard') }}"><i class="fas fa-times"></i></button>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="kr-file-dropzone mt-2" id="kr_item_dropzone" data-content-id="0">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>Drag &amp; drop or <strong>Browse</strong></p>
+                    <small>{{ 'Allowed file types: PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, ZIP, JPG, JPEG, PNG, GIF, TXT, CSV.' }}</small>
+                </div>
+                <input type="file" class="kr-file-input d-none" id="kr_item_file_input" data-content-id="0" />
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    </div>
+    {{ Form_closeForm() }}
+</div>
+</div>
+
+<script>
+var krConfig = {
+    ajaxUrl: '{{ ajaxUrl|raw }}',
+    authenticRequest: '{{ authenticRequest }}',
+    itemId: {{ item.id }},
+    lang: {
+        saveError: '{{ jsLang.saveError|e('js') }}',
+        uploadError: '{{ jsLang.uploadError|e('js') }}',
+        confirmDeleteBlock: '{{ jsLang.confirmDeleteBlock|e('js') }}',
+        confirmDeleteItem: '{{ jsLang.confirmDeleteItem|e('js') }}',
+        deleteAction: '{{ jsLang.deleteAction|e('js') }}',
+        cancelAction: '{{ jsLang.cancelAction|e('js') }}',
+        noBlocks: '{{ jsLang.noBlocks|e('js') }}'
+    }
+};
+var krRelatedItems = {{ krRelatedItems|raw }};
+</script>
+<script src="{{ Get_relPath('base') }}/addons/knowledgerepo/knowledgerepo.admin.js"></script>

@@ -1,0 +1,10 @@
+<footer class="knr-table-footer">
+    <span>Showing {{ from }} to {{ to }} of {{ total }} {{ itemLabel }}</span>
+    <nav class="knr-pagination" aria-label="{{ itemLabel|capitalize }} pages">
+        {% if pagination.previousUrl %}<a class="knr-pagination__item" href="{{ pagination.previousUrl|raw }}" aria-label="Previous page"><i class="fa fa-chevron-left" aria-hidden="true"></i></a>{% else %}<span class="knr-pagination__item knr-pagination__item--disabled" aria-label="Previous page" aria-disabled="true"><i class="fa fa-chevron-left" aria-hidden="true"></i></span>{% endif %}
+        {% for item in pagination.items %}
+            {% if item.ellipsis is defined %}<span class="knr-pagination__ellipsis" aria-hidden="true">&hellip;</span>{% elseif item.active %}<span class="knr-pagination__item knr-pagination__item--active" aria-current="page">{{ item.page }}</span>{% else %}<a class="knr-pagination__item" href="{{ item.url|raw }}" aria-label="Page {{ item.page }}">{{ item.page }}</a>{% endif %}
+        {% endfor %}
+        {% if pagination.nextUrl %}<a class="knr-pagination__item" href="{{ pagination.nextUrl|raw }}" aria-label="Next page"><i class="fa fa-chevron-right" aria-hidden="true"></i></a>{% else %}<span class="knr-pagination__item knr-pagination__item--disabled" aria-label="Next page" aria-disabled="true"><i class="fa fa-chevron-right" aria-hidden="true"></i></span>{% endif %}
+    </nav>
+</footer>

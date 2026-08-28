@@ -1,0 +1,6 @@
+<form method="get" action="index.php" class="knr-per-page">
+    {% for name, value in queryParams %}<input type="hidden" name="{{ name }}" value="{{ value|e('html_attr') }}" />{% endfor %}
+    <input type="hidden" name="page" value="1" />
+    <label for="{{ selectId }}">Items per page</label>
+    <select id="{{ selectId }}" name="per_page" class="form-select js-knr-per-page">{% for option in perPageOptions %}<option value="{{ option }}" {{ perPage == option ? 'selected' }}>{{ option }}</option>{% endfor %}</select>
+</form>

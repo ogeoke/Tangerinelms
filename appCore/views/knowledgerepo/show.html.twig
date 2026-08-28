@@ -1,0 +1,76 @@
+{% set headerActions = [] %}
+{% if permissions.manage_categories %}{% set headerActions = headerActions|merge([{'label': 'Categories', 'url': 'index.php?r=adm/knowledgerepo/categories', 'class': 'forma-button forma-button-v1 kr-header-secondary-mobile', 'icon': '<i class="fas fa-sitemap"></i>'}]) %}{% endif %}
+{% if permissions.manage_tags %}{% set headerActions = headerActions|merge([{'label': 'Tags', 'url': 'index.php?r=adm/knowledgerepo/tags', 'class': 'forma-button forma-button-v1 kr-header-secondary-mobile', 'icon': '<i class="fas fa-tags"></i>'}]) %}{% endif %}
+{% if permissions.add %}{% set headerActions = headerActions|merge([{'label': 'New Knowledge', 'url': 'index.php?r=adm/knowledgerepo/create', 'class': 'forma-button kr-action-primary-mobile', 'icon': '<i class="fas fa-plus"></i>'}]) %}{% endif %}
+{{ Template_getContentHeader(
+    'Knowledge Repository',
+    [{'label': 'Knowledge Repository', 'url': 'index.php?r=adm/knowledgerepo/show'}],
+    'Manage your organization\'s products, policies, SOPs, FAQs and other knowledge content.',
+    headerActions
+) }}
+
+<div class="kr-page">
+    <div class="kr-stat-grid">
+        <a href="index.php?r=adm/knowledgerepo/show" class="kr-stat-card kr-stat--total"><span class="kr-stat-icon"><i class="fas fa-file-alt"></i></span><span><span class="kr-stat-label">{{ 'Total Items' }}</span><strong class="kr-stat-value">{{ stats.total_items }}</strong></span></a>
+        <a href="index.php?r=adm/knowledgerepo/show&amp;filter_status=published" class="kr-stat-card kr-stat--published"><span class="kr-stat-icon"><i class="fas fa-check-circle"></i></span><span><span class="kr-stat-label">{{ 'Published' }}</span><strong class="kr-stat-value">{{ stats.published }}</strong></span></a>
+        <a href="index.php?r=adm/knowledgerepo/show&amp;filter_status=draft" class="kr-stat-card kr-stat--draft"><span class="kr-stat-icon"><i class="fas fa-file"></i></span><span><span class="kr-stat-label">{{ 'Draft' }}</span><strong class="kr-stat-value">{{ stats.draft }}</strong></span></a>
+        <a href="index.php?r=adm/knowledgerepo/show&amp;filter_status=expired" class="kr-stat-card kr-stat--expired"><span class="kr-stat-icon"><i class="fas fa-exclamation-triangle"></i></span><span><span class="kr-stat-label">{{ 'Expired' }}</span><strong class="kr-stat-value">{{ stats.expired }}</strong></span></a>
+        <div class="kr-stat-card kr-stat--views"><span class="kr-stat-icon"><i class="fas fa-eye"></i></span><span><span class="kr-stat-label">{{ 'Views (30 days)' }}</span><strong class="kr-stat-value">{{ stats.views_30d }}</strong></span></div>
+    </div>
+
+    <form method="get" action="index.php" class="kr-filter-bar">
+        <input type="hidden" name="r" value="adm/knowledgerepo/show" />
+        <input type="hidden" name="per_page" value="{{ perPage }}" />
+        <input type="hidden" name="page" value="1" />
+        <div class="kr-search-field"><i class="fas fa-search"></i><label class="visually-hidden" for="filter_text">{{ Lang_translate('_SEARCH', 'standard') }}</label><input type="text" id="filter_text" name="filter_text" class="form-control" value="{{ filters.search }}" placeholder="{{ 'Search knowledge' }}..." /></div>
+        <div class="kr-filter-field"><label for="filter_type">{{ 'Type' }}</label><select id="filter_type" name="filter_type" class="form-select">{% for val, label in typeOptions %}<option value="{{ val }}" {{ filters.type == val ? 'selected' }}>{{ label }}</option>{% endfor %}</select></div>
+        <div class="kr-filter-field"><label for="filter_category">{{ 'Category' }}</label><select id="filter_category" name="filter_category" class="form-select">{% for val, label in categoryOptions %}<option value="{{ val }}" {{ filters.category_id == val ? 'selected' }}>{{ label }}</option>{% endfor %}</select></div>
+        <div class="kr-filter-field"><label for="filter_status">{{ 'Status' }}</label><select id="filter_status" name="filter_status" class="form-select">{% for val, label in statusOptions %}<option value="{{ val }}" {{ filters.status == val ? 'selected' }}>{{ label }}</option>{% endfor %}</select></div>
+        <div class="kr-filter-field"><label for="filter_featured">{{ 'Featured' }}</label><select id="filter_featured" name="filter_featured" class="form-select">{% for val, label in featuredOptions %}<option value="{{ val }}" {{ filters.featured == val ? 'selected' }}>{{ label }}</option>{% endfor %}</select></div>
+        <div class="kr-action-group kr-filter-actions"><button type="submit" class="forma-button kr-filter-button"><i class="fas fa-search"></i> {{ Lang_translate('_SEARCH', 'standard') }}</button>
+        <a href="index.php?r=adm/knowledgerepo/show" class="forma-button forma-button-v1 kr-filter-button"><i class="fas fa-redo-alt"></i> {{ Lang_translate('_RESET', 'standard') }}</a></div>
+    </form>
+
+    <section class="kr-items-card">
+        <header class="kr-items-header">
+            <div><h3>{{ 'Knowledge Items' }}</h3><p>{{ 'Manage products, policies, SOPs, FAQs and other knowledge content.' }}</p></div>
+            {% include 'partials/_per_page.html.twig' with {selectId: 'kr_results', queryParams: {'r': 'adm/knowledgerepo/show', 'filter_text': filters.search, 'filter_type': filters.type, 'filter_status': filters.status, 'filter_category': filters.category_id, 'filter_tag': filters.tag_id, 'filter_featured': filters.featured, 'sort': sort, 'dir': dir}} %}
+        </header>
+
+        {% if items %}
+        <div class="kr-table-frame">
+        <div class="kr-table-scroll">
+        <table class="kr-table">
+            <thead><tr>
+                <th><a href="{{ queryBase|raw }}&amp;sort=title&amp;dir={{ dir == 'asc' and sort == 'title' ? 'desc' : 'asc' }}">{{ Lang_translate('_TITLE', 'standard') }} <i class="fas fa-sort"></i></a></th>
+                <th>{{ 'Type' }}</th><th>{{ 'Status' }}</th><th>{{ 'Category' }}</th><th>{{ 'Tags' }}</th>
+                <th><a href="{{ queryBase|raw }}&amp;sort=published_at&amp;dir={{ dir == 'asc' and sort == 'published_at' ? 'desc' : 'asc' }}">{{ 'Published' }} <i class="fas fa-sort"></i></a></th>
+                <th><a href="{{ queryBase|raw }}&amp;sort=updated_at&amp;dir={{ dir == 'asc' and sort == 'updated_at' ? 'desc' : 'asc' }}">Last Modified <i class="fas fa-sort"></i></a></th><th>{{ 'Actions' }}</th>
+            </tr></thead>
+            <tbody>{% set typeLabels = {'product': 'Product', 'policy': 'Policy', 'sop': 'SOP', 'faq': 'FAQ', 'general': 'General'} %}{% for item in items %}<tr>
+                <td class="kr-col-title">{% if item.is_featured %}<i class="kr-star fas fa-star" title="{{ 'Featured' }}"></i>{% endif %}<a href="index.php?r=adm/knowledgerepo/view&amp;id={{ item.id }}">{{ item.title }}</a></td>
+                <td><span class="kr-type-badge kr-type--{{ item.type }}">{{ typeLabels[item.type] is defined ? typeLabels[item.type] : item.type }}</span></td>
+                <td>{% if item.is_expired %}<span class="kr-status-badge kr-status--expired">{{ 'Expired' }}</span>{% elseif item.status == 'published' %}<span class="kr-status-badge kr-status--published">{{ 'Published' }}</span>{% elseif item.status == 'draft' %}<span class="kr-status-badge kr-status--draft">{{ 'Draft' }}</span>{% else %}<span class="kr-status-badge kr-status--archived">{{ 'Archived' }}</span>{% endif %}</td>
+                <td>{{ item.category_name ?: '&mdash;'|raw }}</td>
+                <td class="kr-tags-cell">{% if item.tags %}{% for tag in item.tags|slice(0, 2) %}<span class="kr-tag-chip">{{ tag.name }}</span>{% endfor %}{% if item.tags|length > 2 %}<span class="kr-tag-chip kr-tag-more">+{{ item.tags|length - 2 }}</span>{% endif %}{% else %}&mdash;{% endif %}</td>
+                <td>{{ item.published_at_display ?: '&mdash;'|raw }}</td><td>{{ item.updated_at_display ?: '&mdash;'|raw }}</td>
+                <td class="kr-actions-cell"><div class="knr-action-dropdown"><button class="kr-action-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="{{ 'Actions' }}"><i class="fas fa-ellipsis-v"></i></button><ul class="kr-action-menu-source" hidden>
+                    <li><a class="dropdown-item" href="index.php?r=adm/knowledgerepo/view&amp;id={{ item.id }}"><i class="fas fa-eye"></i> {{ 'View' }}</a></li>
+                    {% if permissions.mod %}<li><a class="dropdown-item" href="index.php?r=adm/knowledgerepo/edit&amp;id={{ item.id }}"><i class="fas fa-edit"></i> {{ Lang_translate('_MOD', 'standard') }}</a></li>{% endif %}
+                    {% if permissions.publish and item.status != 'published' %}<li><button type="button" class="dropdown-item kr-publish" data-id="{{ item.id }}"><i class="fas fa-check"></i> {{ 'Publish' }}</button></li>{% endif %}
+                    {% if permissions.publish and item.status != 'archived' %}<li><button type="button" class="dropdown-item kr-archive" data-id="{{ item.id }}"><i class="fas fa-archive"></i> {{ 'Archive' }}</button></li>{% endif %}
+                    {% if permissions.del %}<li><hr class="dropdown-divider" /></li><li><button type="button" class="dropdown-item text-danger kr-delete" data-id="{{ item.id }}"><i class="fas fa-trash"></i> {{ Lang_translate('_DEL', 'standard') }}</button></li>{% endif %}
+                </ul></div></td>
+            </tr>{% endfor %}</tbody>
+        </table>
+        </div>
+        </div>
+        {% include 'partials/_pagination.html.twig' with {from: startIndex + 1, to: min(startIndex + items|length, total), itemLabel: 'knowledge items'} %}
+        {% else %}
+        <div class="kr-empty-state">{% if hasFilters %}<i class="fas fa-search"></i><p>{{ 'Try adjusting your filters or create new knowledge.' }}</p><a href="index.php?r=adm/knowledgerepo/show" class="forma-button forma-button-v1"><i class="fas fa-redo-alt"></i> {{ 'Reset Filters' }}</a>{% else %}<i class="fas fa-book-open"></i><p>{{ 'No knowledge items have been created yet.' }}</p>{% if permissions.add %}<a href="index.php?r=adm/knowledgerepo/create" class="forma-button"><i class="fas fa-plus"></i> {{ 'New Knowledge' }}</a>{% endif %}{% endif %}</div>
+        {% endif %}
+    </section>
+</div>
+
+<script>var krConfig = {ajaxUrl: '{{ ajaxUrl|raw }}', authenticRequest: '{{ authenticRequest }}', lang: {confirmDeleteItem: '{{ 'Are you sure you want to delete this?'|e('js') }}', deleteAction: '{{ 'Delete'|e('js') }}', cancelAction: '{{ 'Cancel'|e('js') }}'}};</script>
+<script src="{{ Get_relPath('base') }}/addons/knowledgerepo/knowledgerepo.admin.js"></script>

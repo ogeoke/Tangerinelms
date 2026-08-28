@@ -1,0 +1,19 @@
+{% set cardTypeLabels = {'product': 'Product', 'policy': 'Policy', 'sop': 'SOP', 'faq': 'FAQ', 'general': 'General'} %}
+{% set cardTypeIcons = {'product': 'fa-cubes', 'policy': 'fa-file-alt', 'sop': 'fa-clipboard-list', 'faq': 'fa-question-circle', 'general': 'fa-file'} %}
+{% for item in items %}
+    <article class="kr-knowledge-card{{ item.is_featured|default(false) ? ' is-featured' : '' }}">
+        <a class="kr-knowledge-card__main" href="{{ itemUrl }}{{ item.id }}" aria-label="View {{ item.title }}">
+            <span class="kr-knowledge-card__icon"><i class="fas {{ cardTypeIcons[item.type]|default('fa-file') }}"></i></span>
+            <span class="kr-knowledge-card__body">
+                <span class="kr-knowledge-card__eyebrow">{% if item.is_featured|default(false) %}<i class="fas fa-star"></i> Featured • {% endif %}{{ cardTypeLabels[item.type]|default(item.type) }}{% if item.category_name %} • {{ item.category_name }}{% endif %}</span>
+                <strong class="kr-knowledge-card__title">{{ item.title }}</strong>
+                {% if item.summary %}<span class="kr-knowledge-card__summary">{{ item.summary }}</span>{% endif %}
+            </span>
+        </a>
+        {% if item.updated_at|default(null) %}<div class="kr-knowledge-card__updated">Updated {{ item.updated_at|date('M j, Y') }}</div>{% endif %}
+        <footer class="kr-knowledge-card__footer">
+            {% if item.tags|default([]) %}<span class="kr-knowledge-card__tags">{% for tag in item.tags|slice(0, 4) %}<a href="index.php?r=lms/knowledgerepo/tag&amp;id={{ tag.id }}">{{ tag.name }}</a>{% endfor %}</span>{% else %}<span></span>{% endif %}
+            <a class="kr-knowledge-card__view" href="{{ itemUrl }}{{ item.id }}">View <i class="fas fa-arrow-right"></i></a>
+        </footer>
+    </article>
+{% endfor %}

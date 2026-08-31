@@ -51,9 +51,11 @@ Events::listen('knowledge.repository.widget', static function (): void {
         'authenticRequest' => \Util::getSignature(),
         'askUrl' => 'index.php?r=lms/knowledgeassistant/ask',
         'stateUrl' => 'index.php?r=lms/knowledgeassistant/widgetstate',
+        'suggestionsUrl' => 'index.php?r=lms/knowledgeassistant/suggestions',
         'feedbackUrl' => 'index.php?r=lms/knowledgeassistant/feedback',
         'fullUrl' => 'index.php?r=lms/knowledgeassistant/show',
         'basePath' => \FormaLms\lib\Get::rel_path('base'),
+        'suggestions' => (new \Plugin\KnowledgeAssistant\Suggestion\KnowledgeChatSuggestionService())->getSuggestions($user, 3),
     ];
 
     include __DIR__ . '/Features/appLms/views/knowledgeassistant/_widget.php';

@@ -4,7 +4,7 @@ $kaWidgetEscape = static function ($value): string {
 };
 ?>
 <link rel="stylesheet" href="<?= $kaWidgetEscape($widget['basePath']) ?>/plugins/KnowledgeAssistant/assets/knowledge-assistant-widget.css">
-<div class="ka-widget" data-user-id="<?= (int)$widget['userId'] ?>" data-authentic-request="<?= $kaWidgetEscape($widget['authenticRequest']) ?>" data-ask-url="<?= $kaWidgetEscape($widget['askUrl']) ?>" data-state-url="<?= $kaWidgetEscape($widget['stateUrl']) ?>" data-feedback-url="<?= $kaWidgetEscape($widget['feedbackUrl']) ?>" data-full-url="<?= $kaWidgetEscape($widget['fullUrl']) ?>">
+<div class="ka-widget" data-user-id="<?= (int)$widget['userId'] ?>" data-authentic-request="<?= $kaWidgetEscape($widget['authenticRequest']) ?>" data-ask-url="<?= $kaWidgetEscape($widget['askUrl']) ?>" data-state-url="<?= $kaWidgetEscape($widget['stateUrl']) ?>" data-suggestions-url="<?= $kaWidgetEscape($widget['suggestionsUrl']) ?>" data-feedback-url="<?= $kaWidgetEscape($widget['feedbackUrl']) ?>" data-full-url="<?= $kaWidgetEscape($widget['fullUrl']) ?>">
     <button class="ka-widget__trigger" type="button" aria-label="Open Knowledge Assistant" aria-expanded="false" aria-controls="ka-widget-panel">
         <i class="fa fa-comments" aria-hidden="true"></i><span class="ka-widget__sparkle" aria-hidden="true">✦</span>
     </button>
@@ -22,10 +22,12 @@ $kaWidgetEscape = static function ($value): string {
                 <span class="ka-widget__avatar"><i class="fa fa-comments" aria-hidden="true"></i></span>
                 <strong>How can I help you today?</strong>
                 <p>Ask about information in the Knowledge Repository.</p>
-                <span class="ka-widget__try">Try asking:</span>
-                <button type="button" class="ka-widget__suggestion">How do I request annual leave?</button>
-                <button type="button" class="ka-widget__suggestion">How do I reset my password?</button>
-                <button type="button" class="ka-widget__suggestion">Where can I find the employee handbook?</button>
+                <?php if (!empty($widget['suggestions'])): ?>
+                    <span class="ka-widget__try">Try asking:</span>
+                    <?php foreach ($widget['suggestions'] as $suggestion): ?>
+                        <button type="button" class="ka-starter ka-widget__suggestion" data-question="<?= $kaWidgetEscape($suggestion['question']) ?>"><?= $kaWidgetEscape($suggestion['question']) ?></button>
+                    <?php endforeach; ?>
+                <?php endif; ?>
             </div>
         </div>
         <div class="ka-widget__status" role="status"></div>
@@ -36,4 +38,6 @@ $kaWidgetEscape = static function ($value): string {
         </form>
     </section>
 </div>
+<script type="application/json" class="ka-widget__suggestions-data"><?= json_encode(array_values($widget['suggestions']), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
+<script src="<?= $kaWidgetEscape($widget['basePath']) ?>/plugins/KnowledgeAssistant/assets/knowledge-assistant-suggestions.js" defer></script>
 <script src="<?= $kaWidgetEscape($widget['basePath']) ?>/plugins/KnowledgeAssistant/assets/knowledge-assistant-widget.js" defer></script>

@@ -27,17 +27,31 @@
         if (!trigger || !panel || !messages || !form || !input || !send) return;
 
         var storageKey = 'knowledgeAssistantConversation_' + root.dataset.userId;
+
         function readStoredConversation() {
-            try { return localStorage.getItem(storageKey); } catch (ignore) { return null; }
+            try {
+                return localStorage.getItem(storageKey);
+            } catch (ignore) {
+                return null;
+            }
         }
+
         function storeConversation(value) {
             try {
                 if (value) localStorage.setItem(storageKey, String(value));
                 else localStorage.removeItem(storageKey);
-            } catch (ignore) {}
+            } catch (ignore) {
+            }
         }
+
         var conversationId = parseInt(readStoredConversation() || '0', 10) || 0;
         var loadingConversation = false;
+        var suggestionsData = document.querySelector('.ka-widget__suggestions-data');
+        var cachedSuggestions = [];
+        try {
+            cachedSuggestions = JSON.parse(suggestionsData ? suggestionsData.textContent : '[]') || [];
+        } catch (ignore) {
+        }
 
         function escapeHtml(value) {
             var element = document.createElement('div');
@@ -46,7 +60,21 @@
         }
 
         function emptyHtml() {
-            return '<div class="ka-widget__empty"><span class="ka-widget__avatar"><i class="fa fa-comments"></i></span><strong>How can I help you today?</strong><p>Ask about information in the Knowledge Repository.</p><span class="ka-widget__try">Try asking:</span><button type="button" class="ka-widget__suggestion">How do I request annual leave?</button><button type="button" class="ka-widget__suggestion">How do I reset my password?</button><button type="button" class="ka-widget__suggestion">Where can I find the employee handbook?</button></div>';
+            var shortcuts = cachedSuggestions.length ? '<span class="ka-widget__try">Try asking:</span>' + cachedSuggestions.map(function (suggestion) {
+                return '<button type="button" class="ka-starter ka-widget__suggestion" data-question="' + escapeHtml(suggestion.question) + '">' + escapeHtml(suggestion.question) + '</button>';
+            }).join('') : '';
+            return '<div class="ka-widget__empty"><span class="ka-widget__avatar"><i class="fa fa-comments"></i></span><strong>How can I help you today?</strong><p>Ask about information in the Knowledge Repository.</p>' + shortcuts + '</div>';
+        }
+
+        async function refreshSuggestions() {
+            if (!root.dataset.suggestionsUrl) return;
+            try {
+                var separator = root.dataset.suggestionsUrl.indexOf('?') === -1 ? '?' : '&';
+                var response = await fetch(root.dataset.suggestionsUrl + separator + 'limit=3&authentic_request=' + encodeURIComponent(root.dataset.authenticRequest), {credentials: 'same-origin'});
+                var json = await response.json();
+                if (json.success) cachedSuggestions = json.data.suggestions || [];
+            } catch (ignore) {
+            }
         }
 
         function sourceHtml(source) {
@@ -83,7 +111,9 @@
                 var json = await response.json();
                 if (!json.success) throw new Error(json.message || 'Conversation unavailable.');
                 messages.innerHTML = '';
-                json.data.messages.forEach(function (message) { appendMessage(message.role, message.message, message.sources || [], message.id); });
+                json.data.messages.forEach(function (message) {
+                    appendMessage(message.role, message.message, message.sources || [], message.id);
+                });
                 if (!json.data.messages.length) messages.innerHTML = emptyHtml();
                 setConversation(json.data.conversation_id);
             } catch (error) {
@@ -100,7 +130,9 @@
             panel.setAttribute('aria-hidden', 'false');
             trigger.setAttribute('aria-expanded', 'true');
             document.body.classList.add('ka-widget-open');
-            loadConversation().then(function () { input.focus(); });
+            loadConversation().then(function () {
+                input.focus();
+            });
         }
 
         function closePanel() {
@@ -116,8 +148,9 @@
         if (expand) expand.addEventListener('click', function () {
             window.location.href = root.dataset.fullUrl + (conversationId ? '&conversation_id=' + encodeURIComponent(conversationId) : '');
         });
-        if (newChat) newChat.addEventListener('click', function () {
+        if (newChat) newChat.addEventListener('click', async function () {
             setConversation(0);
+            await refreshSuggestions();
             messages.innerHTML = emptyHtml();
             status.textContent = '';
             input.focus();
@@ -134,10 +167,16 @@
                 feedbackData.append('rating', feedback.dataset.rating);
                 feedback.disabled = true;
                 try {
-                    var feedbackResponse = await fetch(root.dataset.feedbackUrl, {method: 'POST', body: feedbackData, credentials: 'same-origin'});
+                    var feedbackResponse = await fetch(root.dataset.feedbackUrl, {
+                        method: 'POST',
+                        body: feedbackData,
+                        credentials: 'same-origin'
+                    });
                     var feedbackJson = await feedbackResponse.json();
                     if (feedbackJson.success) {
-                        message.querySelectorAll('.ka-widget__feedback button').forEach(function (button) { button.classList.toggle('is-selected', button === feedback); });
+                        message.querySelectorAll('.ka-widget__feedback button').forEach(function (button) {
+                            button.classList.toggle('is-selected', button === feedback);
+                        });
                     }
                 } catch (ignore) {
                 } finally {
@@ -145,10 +184,10 @@
                 }
                 return;
             }
-            var suggestion = event.target.closest('.ka-widget__suggestion');
-            if (!suggestion) return;
-            input.value = suggestion.textContent.trim();
-            form.requestSubmit();
+        });
+
+        if (window.KnowledgeAssistantSuggestions) window.KnowledgeAssistantSuggestions.bind(root, form, input, '.ka-starter', function () {
+            return send.disabled || loadingConversation;
         });
 
         form.addEventListener('submit', async function (event) {
@@ -164,7 +203,11 @@
             data.append('question', question);
             if (conversationId) data.append('conversation_id', String(conversationId));
             try {
-                var response = await fetch(root.dataset.askUrl, {method: 'POST', body: data, credentials: 'same-origin'});
+                var response = await fetch(root.dataset.askUrl, {
+                    method: 'POST',
+                    body: data,
+                    credentials: 'same-origin'
+                });
                 var json = await response.json();
                 if (!json.success) throw new Error(json.message || 'Unable to answer.');
                 setConversation(json.data.conversation_id);
@@ -179,8 +222,10 @@
         });
 
         input.addEventListener('keydown', function (event) {
-            if (event.key === 'Enter' && !event.shiftKey) {
+            if (event.key === 'Enter' && event.shiftKey) return;
+            if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
                 event.preventDefault();
+                if (!input.value.trim()) return;
                 form.requestSubmit();
             }
         });

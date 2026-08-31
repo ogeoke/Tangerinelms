@@ -5,6 +5,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
 use Plugin\KnowledgeAssistant\Conversation\KnowledgeChatService;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatConversationRepository;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatMessageRepository;
+use Plugin\KnowledgeAssistant\Suggestion\KnowledgeChatSuggestionService;
 
 class KnowledgeassistantLmsController extends LmsController
 {
@@ -21,6 +22,7 @@ class KnowledgeassistantLmsController extends LmsController
             exit('Access denied.');
         }
         Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/knowledgeassistant.css', true, true);
+        Util::get_js(\FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/knowledge-assistant-suggestions.js', true, true);
         Util::get_js(\FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/knowledgeassistant.js', true, true);
     }
 
@@ -35,7 +37,16 @@ class KnowledgeassistantLmsController extends LmsController
         }
         $conversations = new KnowledgeChatConversationRepository(); $messages = [];
         if ($conversationId && $conversations->owned($conversationId, $userId)) $messages = (new KnowledgeChatMessageRepository())->list($conversationId); else $conversationId = 0;
-        $this->render('show', ['conversations' => $conversations->listForUser($userId), 'conversationId' => $conversationId, 'messages' => $messages, 'authenticRequest' => \Util::getSignature(), 'askUrl' => 'index.php?r=lms/knowledgeassistant/ask', 'feedbackUrl' => 'index.php?r=lms/knowledgeassistant/feedback']);
+        $suggestions = $messages ? [] : (new KnowledgeChatSuggestionService())->getSuggestions(\FormaLms\lib\FormaUser::getCurrentUser(), 4);
+        $this->render('show', ['conversations' => $conversations->listForUser($userId), 'conversationId' => $conversationId, 'messages' => $messages, 'suggestions' => $suggestions, 'authenticRequest' => \Util::getSignature(), 'askUrl' => 'index.php?r=lms/knowledgeassistant/ask', 'feedbackUrl' => 'index.php?r=lms/knowledgeassistant/feedback']);
+    }
+
+    public function suggestions()
+    {
+        \Util::checkSignature();
+        $limit = max(1, min(4, (int)\FormaLms\lib\Get::req('limit', DOTY_INT, 3)));
+        $items = (new KnowledgeChatSuggestionService())->getSuggestions(\FormaLms\lib\FormaUser::getCurrentUser(), $limit);
+        $this->json(['success' => true, 'data' => ['suggestions' => $items]]);
     }
 
     public function widgetstate()

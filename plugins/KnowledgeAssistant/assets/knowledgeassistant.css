@@ -128,7 +128,7 @@
 .ka-app {
     width: 100%;
     min-width: 0;
-    height: min(760px, calc(100dvh - 260px));
+    height: clamp(540px, calc(100vh - 240px), 760px);
     display: grid;
     grid-template-columns: 260px minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
@@ -213,7 +213,7 @@
 .ka-new {
     display: flex;
     align-items: center;
-    width: 100%;
+    width: 100% !important;
     min-height: 42px;
     justify-content: center;
     gap: .5rem;

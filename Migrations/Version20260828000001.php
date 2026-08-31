@@ -14,7 +14,7 @@ final class Version20260828000001 extends AbstractMigration
 {
     public function getDescription(): string
     {
-        return 'add requested_by to core_tickets';
+        return 'add tenant_id to core_tickets';
     }
 
     public function up(Schema $schema): void

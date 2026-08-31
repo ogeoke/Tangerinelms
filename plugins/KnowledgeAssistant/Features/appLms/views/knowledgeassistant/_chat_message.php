@@ -1,6 +1,15 @@
-<?php $kaRole = (string)$message['role']; ?>
+<?php
+$kaRole = (string)$message['role'];
+$kaTimestamp = \Plugin\KnowledgeAssistant\Support\KnowledgeChatTimestamp::format((string)($message['created_at'] ?? ''));
+?>
 <article class="ka-message ka-message--<?= $kaRole === 'user' ? 'user' : 'assistant' ?>" data-message-id="<?= (int)$message['id'] ?>">
-    <span class="ka-message-label"><?= $kaRole === 'user' ? 'You' : 'Assistant' ?></span>
+    <div class="ka-message-meta">
+        <span class="ka-message-label"><?= $kaRole === 'user' ? 'You' : 'Assistant' ?></span>
+        <?php if ($kaTimestamp['created_at_display'] !== ''): ?>
+            <span class="ka-message-separator" aria-hidden="true">•</span>
+            <time class="ka-message-time" datetime="<?= htmlspecialchars($kaTimestamp['created_at_iso'], ENT_QUOTES, 'UTF-8') ?>" title="<?= htmlspecialchars($kaTimestamp['created_at_title'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($kaTimestamp['created_at_display'], ENT_QUOTES, 'UTF-8') ?></time>
+        <?php endif; ?>
+    </div>
     <div class="ka-bubble"><?= nl2br(htmlspecialchars($message['message'], ENT_QUOTES, 'UTF-8')) ?></div>
     <?php if ($kaRole === 'assistant' && !empty($message['sources'])): ?>
         <div class="ka-sources">

@@ -81,15 +81,35 @@
             return '<a class="ka-widget__source" href="' + escapeHtml(source.url) + '"><i class="fa fa-file-text-o" aria-hidden="true"></i><span><strong>' + escapeHtml(source.title) + '</strong><small>' + escapeHtml(String(source.type || '').replace(/_/g, ' ') + (source.section ? ' • ' + source.section : '')) + '</small></span><i class="fa fa-chevron-right" aria-hidden="true"></i></a>';
         }
 
-        function appendMessage(role, text, sources, messageId) {
+        function localTimestamp() {
+            var now = new Date();
+            return {created_at_iso: now.toISOString(), created_at_display: now.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}), created_at_title: now.toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'})};
+        }
+
+        function timestampHtml(timestamp) {
+            if (!timestamp || !timestamp.created_at_display) return '';
+            return '<span class="ka-widget__message-separator" aria-hidden="true">•</span><time class="ka-widget__message-time" datetime="' + escapeHtml(timestamp.created_at_iso || timestamp.created_at || '') + '" title="' + escapeHtml(timestamp.created_at_title || '') + '">' + escapeHtml(timestamp.created_at_display) + '</time>';
+        }
+
+        function updateMessageTimestamp(article, timestamp) {
+            if (!article || !timestamp) return;
+            var meta = article.querySelector('.ka-widget__message-meta');
+            if (!meta) return;
+            meta.querySelectorAll('.ka-widget__message-separator, .ka-widget__message-time').forEach(function (node) { node.remove(); });
+            meta.insertAdjacentHTML('beforeend', timestampHtml(timestamp));
+            if (timestamp.id) article.dataset.messageId = String(timestamp.id);
+        }
+
+        function appendMessage(role, text, sources, messageId, timestamp) {
             var empty = messages.querySelector('.ka-widget__empty');
             if (empty) empty.remove();
             var article = document.createElement('article');
             article.className = 'ka-widget__message ka-widget__message--' + (role === 'user' ? 'user' : 'assistant');
             if (messageId) article.dataset.messageId = String(messageId);
-            article.innerHTML = '<span class="ka-widget__message-label">' + (role === 'user' ? 'You' : 'Assistant') + '</span><div class="ka-widget__bubble">' + escapeHtml(text).replace(/\n/g, '<br>') + '</div>' + (sources && sources.length ? '<div class="ka-widget__sources"><strong>Sources</strong>' + sources.map(sourceHtml).join('') + '</div>' : '') + (role === 'assistant' && messageId ? '<div class="ka-widget__feedback" aria-label="Rate this answer"><span>Was this helpful?</span><button type="button" data-rating="1" title="Helpful" aria-label="Helpful">👍</button><button type="button" data-rating="-1" title="Not helpful" aria-label="Not helpful">👎</button></div>' : '');
+            article.innerHTML = '<div class="ka-widget__message-meta"><span class="ka-widget__message-label">' + (role === 'user' ? 'You' : 'Assistant') + '</span>' + timestampHtml(timestamp) + '</div><div class="ka-widget__bubble">' + escapeHtml(text).replace(/\n/g, '<br>') + '</div>' + (sources && sources.length ? '<div class="ka-widget__sources"><strong>Sources</strong>' + sources.map(sourceHtml).join('') + '</div>' : '') + (role === 'assistant' && messageId ? '<div class="ka-widget__feedback" aria-label="Rate this answer"><span>Was this helpful?</span><button type="button" data-rating="1" title="Helpful" aria-label="Helpful">👍</button><button type="button" data-rating="-1" title="Not helpful" aria-label="Not helpful">👎</button></div>' : '');
             messages.appendChild(article);
             messages.scrollTop = messages.scrollHeight;
+            return article;
         }
 
         function setConversation(id) {
@@ -112,7 +132,7 @@
                 if (!json.success) throw new Error(json.message || 'Conversation unavailable.');
                 messages.innerHTML = '';
                 json.data.messages.forEach(function (message) {
-                    appendMessage(message.role, message.message, message.sources || [], message.id);
+                    appendMessage(message.role, message.message, message.sources || [], message.id, message);
                 });
                 if (!json.data.messages.length) messages.innerHTML = emptyHtml();
                 setConversation(json.data.conversation_id);
@@ -194,7 +214,7 @@
             event.preventDefault();
             var question = input.value.trim();
             if (!question || send.disabled) return;
-            appendMessage('user', question, [], null);
+            var userArticle = appendMessage('user', question, [], null, localTimestamp());
             input.value = '';
             send.disabled = true;
             status.textContent = 'Searching Knowledge Repository…';
@@ -210,10 +230,11 @@
                 });
                 var json = await response.json();
                 if (!json.success) throw new Error(json.message || 'Unable to answer.');
+                updateMessageTimestamp(userArticle, json.data.user_message);
                 setConversation(json.data.conversation_id);
-                appendMessage('assistant', json.data.answer, json.data.sources || [], json.data.message_id);
+                appendMessage('assistant', json.data.answer, json.data.sources || [], json.data.message_id, json.data.assistant_message);
             } catch (error) {
-                appendMessage('assistant', error.message || 'The assistant could not answer right now.', [], null);
+                appendMessage('assistant', error.message || 'The assistant could not answer right now.', [], null, localTimestamp());
             } finally {
                 status.textContent = '';
                 send.disabled = false;

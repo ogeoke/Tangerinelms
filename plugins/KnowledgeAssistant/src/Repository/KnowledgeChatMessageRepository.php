@@ -23,6 +23,15 @@ final class KnowledgeChatMessageRepository extends SqlRepository
         return $rows;
     }
 
+    public function find(int $id): ?array
+    {
+        $row = $this->row('SELECT * FROM knowledge_chat_messages WHERE id = ' . $id);
+        if ($row !== null) {
+            $row['sources'] = json_decode((string)($row['sources_json'] ?? ''), true) ?: [];
+        }
+        return $row;
+    }
+
     public function history(int $conversationId, int $limit): array
     {
         $rows = $this->rows('SELECT role, message FROM knowledge_chat_messages WHERE conversation_id = ' . $conversationId . ' ORDER BY id DESC ' . sql_get_limit($limit, 0, true));

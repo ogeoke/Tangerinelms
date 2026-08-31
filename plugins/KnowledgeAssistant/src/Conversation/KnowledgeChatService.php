@@ -10,6 +10,7 @@ use Plugin\KnowledgeAssistant\Retrieval\KnowledgeChatContextBuilder;
 use Plugin\KnowledgeAssistant\Support\Settings;
 use Plugin\KnowledgeAssistant\Intent\KnowledgeChatIntentRouter;
 use Plugin\KnowledgeAssistant\Lms\KnowledgeChatLmsResponder;
+use Plugin\KnowledgeAssistant\Support\KnowledgeChatTimestamp;
 
 final class KnowledgeChatService
 {
@@ -46,13 +47,13 @@ final class KnowledgeChatService
         } else {
             $conversationId = $this->conversations->create($userId, $isConversational ? 'New Chat' : $this->title($question));
         }
-        $this->messages->add($conversationId, 'user', $question);
+        $userMessageId = $this->messages->add($conversationId, 'user', $question);
 
         if ($intent !== KnowledgeChatIntentRouter::KNOWLEDGE_QUERY) {
             $answer = $intent === KnowledgeChatIntentRouter::LMS_INFO
                 ? $this->lmsResponder->respond($question)
                 : $this->conversationResponder->respond($intent, $question);
-            return $this->saveDirectResponse($conversationId, $userId, $answer, $intent);
+            return $this->saveDirectResponse($conversationId, $userId, $userMessageId, $answer, $intent);
         }
 
         $limit = Settings::int('max_sources', 8, 1, 12);
@@ -63,7 +64,7 @@ final class KnowledgeChatService
             $messageId = $this->messages->add($conversationId, 'assistant', $answer, [], null, 'unanswered');
             $this->event('unanswered', $userId, $conversationId, ['question' => $question]);
             $this->conversations->touch($conversationId);
-            return ['type' => 'knowledge', 'conversation_id' => $conversationId, 'conversation_title' => $this->conversationTitle($conversationId, $userId), 'message_id' => $messageId, 'answer' => $answer, 'sources' => []];
+            return $this->responsePayload('knowledge', $conversationId, $userId, $userMessageId, $messageId, $answer, []);
         }
         $provider = $this->providers->create();
         if (!$provider->isConfigured()) throw new \RuntimeException('The Knowledge Assistant has not been configured yet.');
@@ -76,15 +77,40 @@ final class KnowledgeChatService
         $messageId = $this->messages->add($conversationId, 'assistant', $response->text, $sources, $response->tokenUsage);
         $this->conversations->touch($conversationId);
         $this->event('answered', $userId, $conversationId, ['sources' => count($sources), 'chunks' => $built['chunks']]);
-        return ['type' => 'knowledge', 'conversation_id' => $conversationId, 'conversation_title' => $this->conversationTitle($conversationId, $userId), 'message_id' => $messageId, 'answer' => $response->text, 'sources' => $sources];
+        return $this->responsePayload('knowledge', $conversationId, $userId, $userMessageId, $messageId, $response->text, $sources);
     }
 
-    private function saveDirectResponse(int $conversationId, int $userId, string $answer, string $intent): array
+    private function saveDirectResponse(int $conversationId, int $userId, int $userMessageId, string $answer, string $intent): array
     {
         $messageId = $this->messages->add($conversationId, 'assistant', $answer, [], null, $intent);
         $this->conversations->touch($conversationId);
         $this->event($intent, $userId, $conversationId, []);
-        return ['type' => $intent === KnowledgeChatIntentRouter::LMS_INFO ? 'lms_info' : 'conversation', 'conversation_id' => $conversationId, 'conversation_title' => $this->conversationTitle($conversationId, $userId), 'message_id' => $messageId, 'answer' => $answer, 'sources' => []];
+        return $this->responsePayload($intent === KnowledgeChatIntentRouter::LMS_INFO ? 'lms_info' : 'conversation', $conversationId, $userId, $userMessageId, $messageId, $answer, []);
+    }
+
+    private function responsePayload(string $type, int $conversationId, int $userId, int $userMessageId, int $assistantMessageId, string $answer, array $sources): array
+    {
+        return [
+            'type' => $type,
+            'conversation_id' => $conversationId,
+            'conversation_title' => $this->conversationTitle($conversationId, $userId),
+            'message_id' => $assistantMessageId,
+            'answer' => $answer,
+            'sources' => $sources,
+            'user_message' => $this->messagePayload($userMessageId),
+            'assistant_message' => $this->messagePayload($assistantMessageId),
+        ];
+    }
+
+    private function messagePayload(int $messageId): array
+    {
+        $message = $this->messages->find($messageId) ?: [];
+        return array_merge([
+            'id' => $messageId,
+            'role' => (string)($message['role'] ?? ''),
+            'message' => (string)($message['message'] ?? ''),
+            'sources' => $message['sources'] ?? [],
+        ], KnowledgeChatTimestamp::format((string)($message['created_at'] ?? '')));
     }
 
     private function conversationTitle(int $conversationId, int $userId): string

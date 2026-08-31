@@ -4,6 +4,7 @@ $kaWidgetEscape = static function ($value): string {
 };
 ?>
 <link rel="stylesheet" href="<?= $kaWidgetEscape($widget['basePath']) ?>/plugins/KnowledgeAssistant/assets/knowledge-assistant-widget.css">
+<link rel="stylesheet" href="<?= $kaWidgetEscape($widget['basePath']) ?>/plugins/KnowledgeAssistant/assets/knowledge-assistant-widget-timestamps.css?v=<?= (int)filemtime(_plugins_ . '/KnowledgeAssistant/assets/knowledge-assistant-widget-timestamps.css') ?>">
 <div class="ka-widget" data-user-id="<?= (int)$widget['userId'] ?>" data-authentic-request="<?= $kaWidgetEscape($widget['authenticRequest']) ?>" data-ask-url="<?= $kaWidgetEscape($widget['askUrl']) ?>" data-state-url="<?= $kaWidgetEscape($widget['stateUrl']) ?>" data-suggestions-url="<?= $kaWidgetEscape($widget['suggestionsUrl']) ?>" data-feedback-url="<?= $kaWidgetEscape($widget['feedbackUrl']) ?>" data-full-url="<?= $kaWidgetEscape($widget['fullUrl']) ?>">
     <button class="ka-widget__trigger" type="button" aria-label="Open Knowledge Assistant" aria-expanded="false" aria-controls="ka-widget-panel">
         <i class="fa fa-comments" aria-hidden="true"></i><span class="ka-widget__sparkle" aria-hidden="true">✦</span>
@@ -40,4 +41,4 @@ $kaWidgetEscape = static function ($value): string {
 </div>
 <script type="application/json" class="ka-widget__suggestions-data"><?= json_encode(array_values($widget['suggestions']), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
 <script src="<?= $kaWidgetEscape($widget['basePath']) ?>/plugins/KnowledgeAssistant/assets/knowledge-assistant-suggestions.js" defer></script>
-<script src="<?= $kaWidgetEscape($widget['basePath']) ?>/plugins/KnowledgeAssistant/assets/knowledge-assistant-widget.js" defer></script>
+<script src="<?= $kaWidgetEscape($widget['basePath']) ?>/plugins/KnowledgeAssistant/assets/knowledge-assistant-widget.js?v=<?= (int)filemtime(_plugins_ . '/KnowledgeAssistant/assets/knowledge-assistant-widget.js') ?>" defer></script>

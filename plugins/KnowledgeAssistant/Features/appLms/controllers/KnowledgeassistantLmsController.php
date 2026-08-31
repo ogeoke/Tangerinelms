@@ -6,6 +6,7 @@ use Plugin\KnowledgeAssistant\Conversation\KnowledgeChatService;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatConversationRepository;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatMessageRepository;
 use Plugin\KnowledgeAssistant\Suggestion\KnowledgeChatSuggestionService;
+use Plugin\KnowledgeAssistant\Support\KnowledgeChatTimestamp;
 
 class KnowledgeassistantLmsController extends LmsController
 {
@@ -21,7 +22,7 @@ class KnowledgeassistantLmsController extends LmsController
             http_response_code(403);
             exit('Access denied.');
         }
-        Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/knowledgeassistant.css', true, true);
+        Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/knowledgeassistant.css?v=' . (int)filemtime(_plugins_ . '/KnowledgeAssistant/assets/knowledgeassistant.css'), true, true);
         $assetBase = \FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/';
         Util::get_js($assetBase . 'knowledgeassistant.js?v=' . (int)filemtime(_plugins_ . '/KnowledgeAssistant/assets/knowledgeassistant.js'), true, true, 'text/javascript', 'defer');
     }
@@ -63,12 +64,12 @@ class KnowledgeassistantLmsController extends LmsController
         }
         $messages = (new KnowledgeChatMessageRepository())->list($conversationId);
         $normalized = array_map(static function (array $message): array {
-            return [
+            return array_merge([
                 'id' => (int)$message['id'],
                 'role' => (string)$message['role'],
                 'message' => (string)$message['message'],
                 'sources' => $message['sources'] ?? [],
-            ];
+            ], KnowledgeChatTimestamp::format((string)($message['created_at'] ?? '')));
         }, $messages);
         $this->json(['success' => true, 'data' => ['conversation_id' => $conversationId, 'messages' => $normalized]]);
     }

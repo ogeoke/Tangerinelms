@@ -387,17 +387,39 @@
     align-items: flex-end;
 }
 
-.ka-message-label {
-    display: block;
-    font-size: .72rem;
-    font-weight: 600;
-    color: #667085;
+.ka-message-meta {
+    display: flex;
+    align-items: center;
+    gap: .3rem;
     width: 100%;
     margin: 0 0 .25rem;
+    font-size: .72rem;
+    color: #667085;
 }
 
-.ka-message--user .ka-message-label {
-    text-align: right
+.ka-message-label {
+    margin: 0;
+    width: auto;
+    font-size: inherit;
+    font-weight: 600;
+    color: inherit;
+}
+
+.ka-message-time {
+    color: #98a2b3;
+    font-weight: 400;
+}
+
+.ka-message-separator {
+    color: #c0c6cf;
+}
+
+.ka-message--user .ka-message-meta {
+    justify-content: flex-end;
+}
+
+.ka-message--assistant .ka-message-meta {
+    justify-content: flex-start;
 }
 
 .ka-bubble {

@@ -8,10 +8,12 @@ use Plugin\KnowledgeAssistant\Repository\KnowledgeChatMessageRepository;
 use Plugin\KnowledgeAssistant\Retrieval\DatabaseKnowledgeRetriever;
 use Plugin\KnowledgeAssistant\Retrieval\KnowledgeChatContextBuilder;
 use Plugin\KnowledgeAssistant\Support\Settings;
+use Plugin\KnowledgeAssistant\Intent\KnowledgeChatIntentRouter;
+use Plugin\KnowledgeAssistant\Lms\KnowledgeChatLmsResponder;
 
 final class KnowledgeChatService
 {
-    private $conversations; private $messages; private $retriever; private $contextBuilder; private $providers; private $rateLimiter;
+    private $conversations; private $messages; private $retriever; private $contextBuilder; private $providers; private $rateLimiter; private $intentRouter; private $conversationResponder; private $lmsResponder;
 
     public function __construct()
     {
@@ -21,6 +23,9 @@ final class KnowledgeChatService
         $this->contextBuilder = new KnowledgeChatContextBuilder();
         $this->providers = new KnowledgeAiProviderFactory();
         $this->rateLimiter = new KnowledgeChatRateLimiter();
+        $this->intentRouter = new KnowledgeChatIntentRouter();
+        $this->conversationResponder = new KnowledgeChatConversationResponder();
+        $this->lmsResponder = new KnowledgeChatLmsResponder();
     }
 
     public function ask(int $userId, string $question, ?int $conversationId = null): array
@@ -30,12 +35,26 @@ final class KnowledgeChatService
         if ($question === '') throw new \InvalidArgumentException('Please enter a question.');
         if (mb_strlen($question) > 2000) throw new \InvalidArgumentException('Your question is too long.');
         if (!$this->rateLimiter->consume($userId)) throw new \RuntimeException('Too many questions were sent. Please wait a moment and try again.');
+        $intent = $this->intentRouter->classify($question);
+        $isConversational = in_array($intent, [KnowledgeChatIntentRouter::GREETING, KnowledgeChatIntentRouter::SMALL_TALK], true);
         if ($conversationId) {
-            if ($this->conversations->owned($conversationId, $userId) === null) throw new \RuntimeException('Conversation not found.');
+            $conversation = $this->conversations->owned($conversationId, $userId);
+            if ($conversation === null) throw new \RuntimeException('Conversation not found.');
+            if (!$isConversational && (string)$conversation['title'] === 'New Chat') {
+                $this->conversations->updateTitle($conversationId, $this->title($question));
+            }
         } else {
-            $conversationId = $this->conversations->create($userId, $this->title($question));
+            $conversationId = $this->conversations->create($userId, $isConversational ? 'New Chat' : $this->title($question));
         }
         $this->messages->add($conversationId, 'user', $question);
+
+        if ($intent !== KnowledgeChatIntentRouter::KNOWLEDGE_QUERY) {
+            $answer = $intent === KnowledgeChatIntentRouter::LMS_INFO
+                ? $this->lmsResponder->respond($question)
+                : $this->conversationResponder->respond($intent, $question);
+            return $this->saveDirectResponse($conversationId, $userId, $answer, $intent);
+        }
+
         $limit = Settings::int('max_sources', 8, 1, 12);
         $ranked = $this->retriever->search($question, $userId, $limit * 2);
         $built = $this->contextBuilder->build($ranked, $limit);
@@ -44,7 +63,7 @@ final class KnowledgeChatService
             $messageId = $this->messages->add($conversationId, 'assistant', $answer, [], null, 'unanswered');
             $this->event('unanswered', $userId, $conversationId, ['question' => $question]);
             $this->conversations->touch($conversationId);
-            return ['conversation_id' => $conversationId, 'message_id' => $messageId, 'answer' => $answer, 'sources' => []];
+            return ['type' => 'knowledge', 'conversation_id' => $conversationId, 'conversation_title' => $this->conversationTitle($conversationId, $userId), 'message_id' => $messageId, 'answer' => $answer, 'sources' => []];
         }
         $provider = $this->providers->create();
         if (!$provider->isConfigured()) throw new \RuntimeException('The Knowledge Assistant has not been configured yet.');
@@ -57,7 +76,21 @@ final class KnowledgeChatService
         $messageId = $this->messages->add($conversationId, 'assistant', $response->text, $sources, $response->tokenUsage);
         $this->conversations->touch($conversationId);
         $this->event('answered', $userId, $conversationId, ['sources' => count($sources), 'chunks' => $built['chunks']]);
-        return ['conversation_id' => $conversationId, 'message_id' => $messageId, 'answer' => $response->text, 'sources' => $sources];
+        return ['type' => 'knowledge', 'conversation_id' => $conversationId, 'conversation_title' => $this->conversationTitle($conversationId, $userId), 'message_id' => $messageId, 'answer' => $response->text, 'sources' => $sources];
+    }
+
+    private function saveDirectResponse(int $conversationId, int $userId, string $answer, string $intent): array
+    {
+        $messageId = $this->messages->add($conversationId, 'assistant', $answer, [], null, $intent);
+        $this->conversations->touch($conversationId);
+        $this->event($intent, $userId, $conversationId, []);
+        return ['type' => $intent === KnowledgeChatIntentRouter::LMS_INFO ? 'lms_info' : 'conversation', 'conversation_id' => $conversationId, 'conversation_title' => $this->conversationTitle($conversationId, $userId), 'message_id' => $messageId, 'answer' => $answer, 'sources' => []];
+    }
+
+    private function conversationTitle(int $conversationId, int $userId): string
+    {
+        $conversation = $this->conversations->owned($conversationId, $userId);
+        return (string)($conversation['title'] ?? 'New Chat');
     }
 
     private function title(string $question): string

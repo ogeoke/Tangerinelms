@@ -43,21 +43,24 @@
         messages.appendChild(article);
         scrollToLatest();
     };
-    var syncConversation = function (conversationId, question, isNew) {
+    var syncConversation = function (conversationId, conversationTitle, isNew) {
         app.dataset.conversationId = String(conversationId);
+        var activeLink = null;
         app.querySelectorAll('.ka-sidebar nav a').forEach(function (link) {
             var linkUrl = new URL(link.href, window.location.href);
             var linkConversationId = linkUrl.searchParams.get('id') || linkUrl.searchParams.get('conversation_id') || '0';
-            link.classList.toggle('is-active', String(linkConversationId) === String(conversationId));
+            var isActive = String(linkConversationId) === String(conversationId);
+            link.classList.toggle('is-active', isActive);
+            if (isActive) activeLink = link;
         });
+        if (activeLink) activeLink.querySelector('.ka-conversation-title').textContent = conversationTitle;
         if (isNew) {
             var nav = app.querySelector('.ka-sidebar nav');
             if (nav) {
                 var link = document.createElement('a');
-                var title = question.length > 80 ? question.substring(0, 77).trim() + '…' : question;
                 link.className = 'is-active';
                 link.href = 'index.php?r=lms/knowledgeassistant/show&id=' + encodeURIComponent(conversationId);
-                link.innerHTML = '<i class="far fa-comment" aria-hidden="true"></i><span class="ka-conversation-title">' + esc(title) + '</span><time datetime="' + new Date().toISOString() + '">' + esc(new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'})) + '</time>';
+                link.innerHTML = '<i class="far fa-comment" aria-hidden="true"></i><span class="ka-conversation-title">' + esc(conversationTitle) + '</span><time datetime="' + new Date().toISOString() + '">' + esc(new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'})) + '</time>';
                 nav.insertBefore(link, nav.firstChild);
             }
         }
@@ -86,7 +89,7 @@
             var response = await fetch(app.dataset.askUrl, {method: 'POST', body: data, credentials: 'same-origin'});
             var json = await response.json();
             if (!json.success) throw new Error(json.message || 'Unable to answer.');
-            syncConversation(json.data.conversation_id, question, isNewConversation);
+            syncConversation(json.data.conversation_id, json.data.conversation_title || question, isNewConversation);
             addMessage('assistant', json.data.answer, json.data.sources, json.data.message_id);
         } catch (error) {
             addMessage('assistant', error.message || 'The assistant could not answer right now.');

@@ -25,6 +25,11 @@ final class KnowledgeChatConversationRepository extends SqlRepository
         sql_query('UPDATE knowledge_chat_conversations SET updated_at = ' . $this->now() . ' WHERE id = ' . $id);
     }
 
+    public function updateTitle(int $id, string $title): void
+    {
+        sql_query('UPDATE knowledge_chat_conversations SET title = ' . $this->q($title) . ', updated_at = ' . $this->now() . ' WHERE id = ' . $id);
+    }
+
     public function deleteOwned(int $id, int $userId): bool
     {
         if ($this->owned($id, $userId) === null) {

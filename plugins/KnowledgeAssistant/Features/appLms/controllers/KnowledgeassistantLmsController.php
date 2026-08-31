@@ -22,8 +22,8 @@ class KnowledgeassistantLmsController extends LmsController
             exit('Access denied.');
         }
         Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/knowledgeassistant.css', true, true);
-        Util::get_js(\FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/knowledge-assistant-suggestions.js', true, true);
-        Util::get_js(\FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/knowledgeassistant.js', true, true);
+        $assetBase = \FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/';
+        Util::get_js($assetBase . 'knowledgeassistant.js?v=' . (int)filemtime(_plugins_ . '/KnowledgeAssistant/assets/knowledgeassistant.js'), true, true, 'text/javascript', 'defer');
     }
 
     public function viewPath() { return _plugins_ . '/KnowledgeAssistant/Features/appLms/views'; }

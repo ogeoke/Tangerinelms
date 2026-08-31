@@ -43,10 +43,35 @@
         messages.appendChild(article);
         scrollToLatest();
     };
-    form.addEventListener('submit', async function (event) {
-        event.preventDefault();
-        var question = input.value.trim();
+    var syncConversation = function (conversationId, question, isNew) {
+        app.dataset.conversationId = String(conversationId);
+        app.querySelectorAll('.ka-sidebar nav a').forEach(function (link) {
+            var linkUrl = new URL(link.href, window.location.href);
+            var linkConversationId = linkUrl.searchParams.get('id') || linkUrl.searchParams.get('conversation_id') || '0';
+            link.classList.toggle('is-active', String(linkConversationId) === String(conversationId));
+        });
+        if (isNew) {
+            var nav = app.querySelector('.ka-sidebar nav');
+            if (nav) {
+                var link = document.createElement('a');
+                var title = question.length > 80 ? question.substring(0, 77).trim() + '…' : question;
+                link.className = 'is-active';
+                link.href = 'index.php?r=lms/knowledgeassistant/show&id=' + encodeURIComponent(conversationId);
+                link.innerHTML = '<i class="far fa-comment" aria-hidden="true"></i><span class="ka-conversation-title">' + esc(title) + '</span><time datetime="' + new Date().toISOString() + '">' + esc(new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'})) + '</time>';
+                nav.insertBefore(link, nav.firstChild);
+            }
+        }
+        if (window.history && window.history.replaceState) {
+            var url = new URL(window.location.href);
+            url.searchParams.delete('conversation_id');
+            url.searchParams.set('id', String(conversationId));
+            window.history.replaceState({}, '', url.toString());
+        }
+    };
+    var submitQuestion = async function (value) {
+        var question = String(value || '').trim();
         if (!question || send.disabled) return;
+        var isNewConversation = !parseInt(app.dataset.conversationId || '0', 10);
         addMessage('user', question);
         input.value = '';
         resizeInput();
@@ -61,7 +86,7 @@
             var response = await fetch(app.dataset.askUrl, {method: 'POST', body: data, credentials: 'same-origin'});
             var json = await response.json();
             if (!json.success) throw new Error(json.message || 'Unable to answer.');
-            app.dataset.conversationId = json.data.conversation_id;
+            syncConversation(json.data.conversation_id, question, isNewConversation);
             addMessage('assistant', json.data.answer, json.data.sources, json.data.message_id);
         } catch (error) {
             addMessage('assistant', error.message || 'The assistant could not answer right now.');
@@ -70,6 +95,10 @@
             send.disabled = false;
             input.focus();
         }
+    };
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        submitQuestion(input.value);
     });
     app.addEventListener('click', async function (event) {
         var button = event.target.closest('.ka-feedback button');
@@ -95,8 +124,16 @@
         } catch (ignore) {
         }
     });
-    if (window.KnowledgeAssistantSuggestions) window.KnowledgeAssistantSuggestions.bind(app, form, input, '.ka-starter', function () {
-        return send.disabled;
+    app.addEventListener('click', function (event) {
+        var starter = event.target.closest('.ka-starter');
+        if (!starter || !app.contains(starter)) return;
+        event.preventDefault();
+        if (send.disabled) return;
+        var question = (starter.dataset.question || starter.textContent || '').trim();
+        if (!question) return;
+        input.value = question;
+        input.dispatchEvent(new Event('input', {bubbles: true}));
+        submitQuestion(question);
     });
     input.addEventListener('keydown', function (event) {
         if (event.key === 'Enter' && event.shiftKey) return;

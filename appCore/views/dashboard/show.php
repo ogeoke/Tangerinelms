@@ -520,22 +520,28 @@
 <script type="text/javascript">
   $(document).ready(function() {
     const rootStyles = getComputedStyle(document.documentElement);
-    const mainColor = rootStyles.getPropertyValue('--color-primary').trim();
-    const secondaryColor = rootStyles.getPropertyValue('--color-secondary').trim() || '#ff9800';
-    const darkColor = rootStyles.getPropertyValue('--bs-dark').trim() || '#212529';
+    const bodyStyles = getComputedStyle(document.body);
+    const chartTheme = {
+      mainColor: rootStyles.getPropertyValue('--color-primary').trim(),
+      secondaryColor: rootStyles.getPropertyValue('--color-secondary').trim() || '#ff9800',
+      neutralColor: bodyStyles.getPropertyValue('--theme-chart-neutral').trim() || '#52627a',
+      textColor: bodyStyles.getPropertyValue('--theme-chart-text').trim() || '#212529',
+      gridColor: bodyStyles.getPropertyValue('--theme-chart-grid').trim() || 'rgba(50, 51, 56, 0.12)'
+    };
+    const dashboardCharts = [];
 
-    new Chart(document.getElementById("useraccess_chart"), {
+    dashboardCharts.push(new Chart(document.getElementById("useraccess_chart"), {
       type: 'bar',
       data: {
         labels: <?php echo $userdata_accesses_js['x_axis']; ?>,
         datasets: [{
             label: "Accesses",
-            backgroundColor: mainColor,
+            backgroundColor: chartTheme.mainColor,
             data: <?php echo $userdata_accesses_js['y_axis']; ?>
           },
           {
             label: "Registrations",
-            backgroundColor: secondaryColor,
+            backgroundColor: chartTheme.secondaryColor,
             data: <?php echo $userdata_registrations_js['y_axis']; ?>
           }
         ]
@@ -544,41 +550,47 @@
         responsive: true,
         scales: {
           x: {
-            stacked: false
+            stacked: false,
+            ticks: {color: chartTheme.textColor},
+            grid: {color: chartTheme.gridColor}
           },
           y: {
-            beginAtZero: true
+            beginAtZero: true,
+            ticks: {color: chartTheme.textColor},
+            grid: {color: chartTheme.gridColor}
           }
         },
         plugins: {
           legend: {
-            display: true
+            display: true,
+            labels: {color: chartTheme.textColor}
           },
           title: {
             display: true,
-            text: 'User Accesses vs Registrations'
+            text: 'User Accesses vs Registrations',
+            color: chartTheme.textColor
           }
         }
       }
-    });
+    }));
 
-    new Chart(document.getElementById("course_activity_chart"), {
+    dashboardCharts.push(new Chart(document.getElementById("course_activity_chart"), {
       type: 'bar',
       data: {
         labels: <?php echo $coursedata_subscriptions_js['x_axis']; ?>,
         datasets: [{
             label: "Course Accesses",
-            backgroundColor: mainColor,
+            backgroundColor: chartTheme.mainColor,
             data: <?php echo $coursedata_subscriptions_js['y_axis']; ?>
           },
           {
             label: "Course In-Progress",
-            backgroundColor: secondaryColor,
+            backgroundColor: chartTheme.secondaryColor,
             data: <?php echo $coursedata_startattendings_js['y_axis']; ?>
           },
           {
             label: "Course Completed",
-            backgroundColor: darkColor,
+            backgroundColor: chartTheme.neutralColor,
             data: <?php echo $coursedata_completed_js['y_axis']; ?>
           }
         ]
@@ -587,22 +599,53 @@
         responsive: true,
         scales: {
           x: {
-            stacked: false
+            stacked: false,
+            ticks: {color: chartTheme.textColor},
+            grid: {color: chartTheme.gridColor}
           },
           y: {
-            beginAtZero: true
+            beginAtZero: true,
+            ticks: {color: chartTheme.textColor},
+            grid: {color: chartTheme.gridColor}
           }
         },
         plugins: {
           legend: {
-            display: true
+            display: true,
+            labels: {color: chartTheme.textColor}
           },
           title: {
             display: true,
-            text: 'Course Activity: Accesses, In-Progress, Completed'
+            text: 'Course Activity: Accesses, In-Progress, Completed',
+            color: chartTheme.textColor
           }
         }
       }
+    }));
+
+    document.addEventListener('forma:themechange', function() {
+      const updatedBodyStyles = getComputedStyle(document.body);
+      const updatedChartTheme = {
+        neutralColor: updatedBodyStyles.getPropertyValue('--theme-chart-neutral').trim() || '#52627a',
+        textColor: updatedBodyStyles.getPropertyValue('--theme-chart-text').trim() || '#212529',
+        gridColor: updatedBodyStyles.getPropertyValue('--theme-chart-grid').trim() || 'rgba(50, 51, 56, 0.12)'
+      };
+
+      dashboardCharts.forEach(function(chart) {
+        chart.options.color = updatedChartTheme.textColor;
+        chart.options.scales.x.ticks.color = updatedChartTheme.textColor;
+        chart.options.scales.x.grid.color = updatedChartTheme.gridColor;
+        chart.options.scales.y.ticks.color = updatedChartTheme.textColor;
+        chart.options.scales.y.grid.color = updatedChartTheme.gridColor;
+        chart.options.plugins.legend.labels.color = updatedChartTheme.textColor;
+        chart.options.plugins.title.color = updatedChartTheme.textColor;
+
+        if (chart.data.datasets[2]) {
+          chart.data.datasets[2].backgroundColor = updatedChartTheme.neutralColor;
+        }
+
+        chart.update('none');
+      });
     });
 
   });

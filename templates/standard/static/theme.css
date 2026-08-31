@@ -1,0 +1,1566 @@
+/*
+ * Client-safe theme tokens.
+ *
+ * Client identity tokens such as --color-primary are intentionally not
+ * changed here. The mode only remaps neutral surfaces, text, controls, and
+ * borders so every client keeps its own brand accent.
+ */
+:root {
+  --theme-background: var(--color-wrapper-bg, #f5f6f8);
+  --theme-surface: var(--color-white, #ffffff);
+  --theme-surface-raised: var(--color-white, #ffffff);
+  --theme-surface-muted: var(--color-grey, #f5f6f8);
+  --theme-text: var(--color-wrapper-text, #323338);
+  --theme-text-muted: var(--color-grey-03, #6b7280);
+  --theme-heading: var(--color-heading, #212529);
+  --theme-border: var(--color-ui-grey, #e5e7eb);
+  --theme-control: var(--color-white, #ffffff);
+  --theme-control-text: var(--color-wrapper-text, #323338);
+  --theme-header-control: var(--color-white, #ffffff);
+  --theme-sidebar: var(--color-white, #ffffff);
+  --theme-sidebar-surface: var(--color-grey, #f5f6f8);
+  --theme-primary-soft: rgba(0, 0, 0, 0.04);
+  --theme-chart-text: var(--color-wrapper-text, #323338);
+  --theme-chart-grid: rgba(50, 51, 56, 0.12);
+  --theme-chart-neutral: var(--color-grey-04, #52627a);
+  --theme-shadow: rgba(0, 0, 0, 0.12);
+  --theme-header: var(--theme-surface);
+  --theme-header-height: var(--onegov-header-height, 80px);
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  background-color: #f5f6f8;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  background-color: #171717;
+}
+
+body.light-skin {
+  color-scheme: light;
+  --theme-background: var(--color-ui-riverstone, var(--color-wrapper-bg, #f5f6f8));
+  --theme-surface: var(--color-white, #ffffff);
+  --theme-surface-raised: var(--color-white, #ffffff);
+  --theme-surface-muted: var(--color-secondary-light, var(--color-grey, #f5f6f8));
+  --theme-text: var(--color-dark, var(--color-wrapper-text, #323338));
+  --theme-text-muted: var(--color-wolf-grey, var(--color-grey-03, #6b7280));
+  --theme-heading: var(--color-heading, var(--color-dark, #212529));
+  --theme-border: var(--onegov-border-color, var(--color-ui-grey, #e5e7eb));
+  --theme-control: var(--color-white, #ffffff);
+  --theme-control-text: var(--color-dark, var(--color-wrapper-text, #323338));
+  --theme-header-control: var(--color-white, #ffffff);
+  --theme-sidebar: var(--color-white, #ffffff);
+  --theme-sidebar-surface: var(--onegov-sidebar-bg2, var(--color-grey, #f5f6f8));
+  --theme-primary-soft: rgba(0, 0, 0, 0.04);
+  --theme-chart-text: var(--color-dark, var(--color-wrapper-text, #323338));
+  --theme-chart-grid: rgba(50, 51, 56, 0.12);
+  --theme-chart-neutral: var(--color-grey-04, #52627a);
+  --theme-shadow: rgba(0, 0, 0, 0.12);
+}
+
+body.dark-skin {
+  color-scheme: dark;
+  --theme-background: #171717;
+  --theme-surface: #1f1f1f;
+  --theme-surface-raised: #252525;
+  --theme-surface-muted: #191919;
+  --theme-text: #e7e7e7;
+  --theme-text-muted: #a6a6a6;
+  --theme-heading: #f5f5f5;
+  --theme-border: rgba(255, 255, 255, 0.14);
+  --theme-control: #1f1f1f;
+  --theme-control-text: #e7e7e7;
+  --theme-header-control: #000000;
+  --theme-sidebar: #050505;
+  --theme-sidebar-surface: #0f0f0f;
+  --theme-primary-soft: rgba(255, 255, 255, 0.08);
+  --theme-chart-text: #e7e7e7;
+  --theme-chart-grid: rgba(231, 231, 231, 0.18);
+  --theme-chart-neutral: #9a9a9a;
+  --theme-shadow: rgba(0, 0, 0, 0.55);
+  --theme-header: #0b0b0b;
+
+  /* Bootstrap consumes these variables for tables, forms, and utilities. */
+  --bs-body-bg: var(--theme-background);
+  --bs-body-color: var(--theme-text);
+  --bs-emphasis-color: var(--theme-heading);
+  --bs-secondary-color: var(--theme-text-muted);
+  --bs-heading-color: var(--theme-heading);
+  --bs-border-color: var(--theme-border);
+  --bs-link-color: var(--color-primary);
+  --bs-link-hover-color: var(--color-primary);
+  --bs-table-bg: var(--theme-surface);
+  --bs-table-color: var(--theme-text);
+  --bs-table-border-color: var(--theme-border);
+  --bs-table-striped-bg: var(--theme-surface-muted);
+  --bs-table-striped-color: var(--theme-text);
+  --bs-table-hover-bg: var(--theme-primary-soft);
+  --bs-table-hover-color: var(--theme-heading);
+}
+
+@supports (color: color-mix(in srgb, red 10%, transparent)) {
+  body.light-skin {
+    --theme-primary-soft: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  }
+
+  body.dark-skin {
+    --theme-primary-soft: color-mix(in srgb, var(--color-primary) 20%, transparent);
+  }
+}
+
+body.light-skin,
+body.dark-skin {
+  background-color: var(--theme-background);
+  color: var(--theme-text);
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+/* Shared application shell */
+body.dark-skin,
+body.dark-skin .wrapper,
+body.dark-skin .content-wrapper,
+body.dark-skin .content-wrapper .container-full,
+body.dark-skin .content-wrapper .container-full .content {
+  background-color: var(--theme-background) !important;
+  color: var(--theme-text);
+}
+
+body.dark-skin .main-header,
+body.dark-skin .main-header .navbar,
+body.dark-skin .main-header .logo-box,
+body.dark-skin .onegov-header-logo-box,
+body.dark-skin .main-footer {
+  background-color: var(--theme-header) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text);
+}
+
+body.dark-skin .main-sidebar,
+body.dark-skin .onegov-apps-sidebar {
+  background-color: var(--theme-sidebar) !important;
+  border-color: var(--theme-border) !important;
+}
+
+body.dark-skin .onegov-lms-menu-sidebar,
+body.dark-skin .onegov-sidebar-logo-box {
+  background-color: var(--theme-sidebar-surface) !important;
+  border-color: var(--theme-border) !important;
+}
+
+body.dark-skin .onegov-general-sidebar {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+}
+
+body.dark-skin .main-header .navbar-nav > li > a,
+body.dark-skin .main-header .navbar-nav > li > button,
+body.dark-skin .main-header .nav-link,
+body.dark-skin .main-header .navbar-nav > li > a i,
+body.dark-skin .main-header .navbar-nav > li > button i {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .main-header .navbar-nav > li > a:hover,
+body.dark-skin .main-header .navbar-nav > li > a:focus,
+body.dark-skin .main-header .navbar-nav > li > button:hover,
+body.dark-skin .main-header .navbar-nav > li > button:focus {
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--theme-heading) !important;
+}
+
+/* Common content surfaces */
+body.dark-skin .card,
+body.dark-skin .box:not(.box-inverse):not([class*="bg-"]),
+body.dark-skin .info-box,
+body.dark-skin .panel,
+body.dark-skin .well,
+body.dark-skin .modal-content,
+body.dark-skin .dropdown-menu,
+body.dark-skin .popover,
+body.dark-skin .list-group-item {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text);
+}
+
+body.dark-skin .box .box-header,
+body.dark-skin .box .box-footer,
+body.dark-skin .card .card-header,
+body.dark-skin .card .card-footer,
+body.dark-skin .modal-header,
+body.dark-skin .modal-footer {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text);
+}
+
+body.dark-skin .content-header {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  box-shadow: 0 4px 18px var(--theme-shadow) !important;
+  color: var(--theme-text);
+}
+
+body.dark-skin .content-header .page-title,
+body.dark-skin .content-header .breadcrumb,
+body.dark-skin .content-header .breadcrumb-item,
+body.dark-skin .content-header .breadcrumb-item a {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .content-header .page-title {
+  color: var(--color-primary) !important;
+}
+
+body.dark-skin .form-control,
+body.dark-skin .form-select,
+body.dark-skin input[type="text"],
+body.dark-skin input[type="email"],
+body.dark-skin input[type="password"],
+body.dark-skin input[type="search"],
+body.dark-skin input[type="number"],
+body.dark-skin input[type="url"],
+body.dark-skin textarea,
+body.dark-skin select {
+  background-color: var(--theme-control) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-control-text) !important;
+}
+
+body.dark-skin .form-control::placeholder,
+body.dark-skin textarea::placeholder,
+body.dark-skin input::placeholder {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .table,
+body.dark-skin .table > thead > tr > th,
+body.dark-skin .table > thead > tr > td,
+body.dark-skin .table > tbody > tr > th,
+body.dark-skin .table > tbody > tr > td,
+body.dark-skin .table > tfoot > tr > th,
+body.dark-skin .table > tfoot > tr > td {
+  color: var(--theme-text);
+  border-color: var(--theme-border) !important;
+}
+
+body.dark-skin .table-striped > tbody > tr:nth-of-type(odd) > * {
+  background-color: var(--theme-surface-muted) !important;
+}
+
+body.dark-skin .dropdown-item,
+body.dark-skin .dropdown-menu > li > a,
+body.dark-skin .text-dark,
+body.dark-skin .text-muted {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .dropdown-item:hover,
+body.dark-skin .dropdown-item:focus,
+body.dark-skin .bg-light,
+body.dark-skin .bg-white {
+  background-color: var(--theme-surface-muted) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin hr,
+body.dark-skin .border,
+body.dark-skin .border-top,
+body.dark-skin .border-right,
+body.dark-skin .border-bottom,
+body.dark-skin .border-left {
+  border-color: var(--theme-border) !important;
+}
+
+body.dark-skin .content-wrapper a:not(.btn):not(.nav-link):not(.dropdown-item) {
+  color: var(--color-primary) !important;
+}
+
+/* Regular and 1Gov sidebar states */
+body.dark-skin .sidebar-menu > li > a,
+body.dark-skin .treeview-menu > li > a,
+body.dark-skin .sidebar-menu li.header {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .sidebar-menu li.header {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .sidebar-menu > li:not(.header):hover > a,
+body.dark-skin .treeview-menu > li > a:hover {
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .sidebar-menu > li.active:not(.treeview) > a,
+body.dark-skin .treeview-menu > li.active > a {
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--color-primary) !important;
+}
+
+body.dark-skin .sidebar-menu > li.active:not(.treeview) > a > i,
+body.dark-skin .sidebar-menu > li.active:not(.treeview) > a > span,
+body.dark-skin .treeview-menu li.active > a i,
+body.dark-skin .treeview-menu li.active > a span {
+  color: var(--color-primary) !important;
+}
+
+/* 1Gov-specific light-only rules need dark counterparts. */
+body.dark-skin.theme-primary.fixed,
+body.dark-skin.theme-primary.fixed .wrapper,
+body.dark-skin.theme-primary .content-wrapper,
+body.dark-skin.theme-primary .main-footer {
+  background-color: var(--theme-background) !important;
+}
+
+body.dark-skin.theme-primary .main-header,
+body.dark-skin.theme-primary .main-header .navbar {
+  min-height: var(--theme-header-height) !important;
+  height: var(--theme-header-height) !important;
+  background-color: var(--theme-header) !important;
+  border-color: var(--theme-border) !important;
+}
+
+/* Match the light header's layout geometry before applying dark surfaces. */
+body.dark-skin.theme-primary .main-header {
+  border-bottom: 1px solid var(--theme-border) !important;
+  border-right: 1px solid var(--theme-border) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  z-index: 1040;
+}
+
+body.dark-skin.theme-primary .main-header .navbar {
+  flex: 1 1 auto !important;
+  margin-left: 0 !important;
+  padding: 0 18px 0 24px !important;
+  border-bottom: 1px solid var(--theme-border) !important;
+}
+
+body.dark-skin.theme-primary .main-header .app-menu,
+body.dark-skin.theme-primary .main-header .navbar-custom-menu,
+body.dark-skin.theme-primary .main-header .navbar-nav {
+  min-height: var(--theme-header-height);
+  display: flex !important;
+  align-items: center !important;
+}
+
+body.dark-skin.theme-primary .main-header .navbar-custom-menu {
+  margin-left: auto !important;
+}
+
+body.dark-skin.theme-primary .main-header .navbar-nav {
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  /* gap: 12px !important; */
+}
+
+body.dark-skin.theme-primary .main-header .navbar-nav > li {
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+body.dark-skin.theme-primary .main-header .navbar-nav > li.user-menu {
+  flex: 0 0 auto !important;
+}
+
+/* Dark counterpart of the light header-toggle geometry. */
+body.dark-skin.theme-primary .main-header .main-header-toggle,
+body.dark-skin.theme-primary .main-header .notifications-menu > a,
+body.dark-skin.theme-primary .main-header .network-menu > a,
+body.dark-skin.theme-primary .main-header .onegov-header-toggle,
+body.dark-skin.theme-primary .main-header .full-screen,
+body.dark-skin.theme-primary .main-header .btn-group > a,
+body.dark-skin.theme-primary .main-header .main-header-toggle:hover,
+body.dark-skin.theme-primary .main-header .main-header-toggle:focus,
+body.dark-skin.theme-primary .main-header .main-header-toggle:active,
+body.dark-skin.theme-primary .main-header .notifications-menu > a:hover,
+body.dark-skin.theme-primary .main-header .notifications-menu > a:focus,
+body.dark-skin.theme-primary .main-header .notifications-menu > a:active,
+body.dark-skin.theme-primary .main-header .notifications-menu.show > a,
+body.dark-skin.theme-primary .main-header .notifications-menu.open > a,
+body.dark-skin.theme-primary .main-header .network-menu > a:hover,
+body.dark-skin.theme-primary .main-header .network-menu > a:focus,
+body.dark-skin.theme-primary .main-header .network-menu > a:active,
+body.dark-skin.theme-primary .main-header .network-menu.show > a,
+body.dark-skin.theme-primary .main-header .network-menu.open > a,
+body.dark-skin.theme-primary .main-header .onegov-header-toggle:hover,
+body.dark-skin.theme-primary .main-header .onegov-header-toggle:focus,
+body.dark-skin.theme-primary .main-header .onegov-header-toggle:active,
+body.dark-skin.theme-primary .main-header .onegov-header-toggle.show,
+body.dark-skin.theme-primary .main-header .onegov-header-toggle.open,
+body.dark-skin.theme-primary .main-header .full-screen:hover,
+body.dark-skin.theme-primary .main-header .full-screen:focus,
+body.dark-skin.theme-primary .main-header .full-screen:active,
+body.dark-skin.theme-primary .main-header .full-screen.show,
+body.dark-skin.theme-primary .main-header .full-screen.open,
+body.dark-skin.theme-primary .main-header .btn-group > a:hover,
+body.dark-skin.theme-primary .main-header .btn-group > a:focus,
+body.dark-skin.theme-primary .main-header .btn-group > a:active,
+body.dark-skin.theme-primary .main-header .btn-group.show > a,
+body.dark-skin.theme-primary .main-header .btn-group.open > a {
+  width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  border: 1px solid var(--theme-border) !important;
+  border-radius: 8px !important;
+  background: var(--theme-header-control) !important;
+  background-color: var(--theme-header-control) !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.2s ease-in-out;
+}
+
+body.dark-skin.theme-primary .main-header .main-header-toggle:hover,
+body.dark-skin.theme-primary .main-header .main-header-toggle:focus,
+body.dark-skin.theme-primary .main-header .main-header-toggle:active,
+body.dark-skin.theme-primary .main-header .notifications-menu > a:hover,
+body.dark-skin.theme-primary .main-header .notifications-menu > a:focus,
+body.dark-skin.theme-primary .main-header .notifications-menu > a:active,
+body.dark-skin.theme-primary .main-header .notifications-menu.show > a,
+body.dark-skin.theme-primary .main-header .notifications-menu.open > a,
+body.dark-skin.theme-primary .main-header .network-menu > a:hover,
+body.dark-skin.theme-primary .main-header .network-menu > a:focus,
+body.dark-skin.theme-primary .main-header .network-menu > a:active,
+body.dark-skin.theme-primary .main-header .network-menu.show > a,
+body.dark-skin.theme-primary .main-header .network-menu.open > a,
+body.dark-skin.theme-primary .main-header .onegov-header-toggle:hover,
+body.dark-skin.theme-primary .main-header .onegov-header-toggle:focus,
+body.dark-skin.theme-primary .main-header .onegov-header-toggle:active,
+body.dark-skin.theme-primary .main-header .onegov-header-toggle.show,
+body.dark-skin.theme-primary .main-header .onegov-header-toggle.open,
+body.dark-skin.theme-primary .main-header .full-screen:hover,
+body.dark-skin.theme-primary .main-header .full-screen:focus,
+body.dark-skin.theme-primary .main-header .full-screen:active,
+body.dark-skin.theme-primary .main-header .full-screen.show,
+body.dark-skin.theme-primary .main-header .full-screen.open,
+body.dark-skin.theme-primary .main-header .btn-group > a:hover,
+body.dark-skin.theme-primary .main-header .btn-group > a:focus,
+body.dark-skin.theme-primary .main-header .btn-group > a:active,
+body.dark-skin.theme-primary .main-header .btn-group.show > a,
+body.dark-skin.theme-primary .main-header .btn-group.open > a {
+  border-color: var(--color-primary) !important;
+  background: var(--theme-header-control) !important;
+  background-color: var(--theme-header-control) !important;
+}
+
+body.dark-skin.theme-primary .main-header .main-header-toggle > i,
+body.dark-skin.theme-primary .main-header .notifications-menu > a i,
+body.dark-skin.theme-primary .main-header .full-screen i,
+body.dark-skin.theme-primary .main-header .btn-group > a i {
+  color: var(--theme-text) !important;
+  transition: color 0.2s ease-in-out;
+}
+
+body.dark-skin.theme-primary .main-header .main-header-toggle:hover > i,
+body.dark-skin.theme-primary .main-header .main-header-toggle:focus > i,
+body.dark-skin.theme-primary .main-header .main-header-toggle:active > i,
+body.dark-skin.theme-primary .main-header .notifications-menu > a:hover i,
+body.dark-skin.theme-primary .main-header .notifications-menu > a:focus i,
+body.dark-skin.theme-primary .main-header .notifications-menu > a:active i,
+body.dark-skin.theme-primary .main-header .notifications-menu.show > a i,
+body.dark-skin.theme-primary .main-header .notifications-menu.open > a i,
+body.dark-skin.theme-primary .main-header .full-screen:hover i,
+body.dark-skin.theme-primary .main-header .full-screen:focus i,
+body.dark-skin.theme-primary .main-header .full-screen:active i,
+body.dark-skin.theme-primary .main-header .full-screen.show i,
+body.dark-skin.theme-primary .main-header .full-screen.open i,
+body.dark-skin.theme-primary .main-header .btn-group > a:hover i,
+body.dark-skin.theme-primary .main-header .btn-group > a:focus i,
+body.dark-skin.theme-primary .main-header .btn-group > a:active i,
+body.dark-skin.theme-primary .main-header .btn-group.show > a i,
+body.dark-skin.theme-primary .main-header .btn-group.open > a i {
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin.theme-primary .main-header .network-menu > a > span {
+  display: inline-flex;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+body.dark-skin.theme-primary .main-header .badge,
+body.dark-skin.theme-primary .main-header .badge-dot {
+  top: 13px !important;
+  right: 9px !important;
+  min-width: 9px !important;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--theme-surface) !important;
+  border-radius: 50%;
+}
+
+body.dark-skin .onegov-general-sidebar + .content-wrapper {
+  margin-left: var(--onegov-sidebar-width) !important;
+  padding-top: var(--theme-header-height) !important;
+  transition: margin-left 0.3s ease !important;
+}
+
+body.dark-skin .onegov-general-sidebar ~ .main-footer {
+  margin-left: var(--onegov-sidebar-width) !important;
+}
+
+body.dark-skin .onegov-apps-toggle-box,
+body.dark-skin .onegov-sidebar-divider {
+  border-color: var(--theme-border) !important;
+}
+
+body.dark-skin .onegov-apps-toggle-box .push-btn,
+body.dark-skin .onegov-apps-toggle-box .push-btn span,
+body.dark-skin .onegov-apps-toggle-box .push-btn span.icon-Align-left span::before,
+body.dark-skin .onegov-apps-sidebar-item,
+body.dark-skin .onegov-apps-sidebar-footer .onegov-apps-sidebar-icon-box i {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .onegov-apps-sidebar-icon-box {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+body.dark-skin .onegov-apps-sidebar-item:hover .onegov-apps-sidebar-icon-box {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+body.dark-skin .onegov-apps-sidebar-item.active .onegov-apps-sidebar-icon-box {
+  background-color: var(--color-primary);
+  color: var(--color-primary-text, #ffffff);
+}
+
+body.dark-skin .onegov-apps-sidebar-item.active .onegov-apps-sidebar-icon-box i {
+  color: var(--color-primary-text, #ffffff) !important;
+}
+
+body.dark-skin .theme-primary .sidebar-menu > li > a,
+body.dark-skin .theme-primary .treeview-menu > li > a {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .theme-primary .sidebar-menu > li > a:hover,
+body.dark-skin .theme-primary .treeview-menu > li > a:hover {
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .theme-primary .sidebar-menu > li.active:not(.treeview),
+body.dark-skin .theme-primary .treeview-menu > li.active > a {
+  background-color: var(--theme-primary-soft) !important;
+}
+
+@media (max-width: 991px) {
+  body.dark-skin .onegov-general-sidebar + .content-wrapper,
+  body.dark-skin .onegov-general-sidebar ~ .main-footer {
+    margin-left: 0 !important;
+  }
+
+  body.dark-skin.theme-primary .main-header .navbar {
+    margin-left: 0 !important;
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    padding-inline: 12px !important;
+  }
+}
+
+/* Keep the dark language picker the same size and spacing as light mode. */
+body.dark-skin.theme-primary .main-header .custom-language-picker > a.dropdown-toggle,
+body.dark-skin.theme-primary .main-header .custom-language-picker.show > a.dropdown-toggle,
+body.dark-skin.theme-primary .main-header .custom-language-picker.open > a.dropdown-toggle,
+body.dark-skin.theme-primary .main-header .custom-language-picker > a.dropdown-toggle:hover,
+body.dark-skin.theme-primary .main-header .custom-language-picker > a.dropdown-toggle:focus,
+body.dark-skin.theme-primary .main-header .custom-language-picker > a.dropdown-toggle:active {
+  width: auto !important;
+  min-width: 0 !important;
+  height: 36px !important;
+  padding: 0 8px !important;
+  border: 1px solid var(--theme-border) !important;
+  border-radius: 8px !important;
+  background: var(--theme-header-control) !important;
+  background-color: var(--theme-header-control) !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease-in-out;
+}
+
+body.dark-skin.theme-primary .main-header .custom-language-picker > a.dropdown-toggle:hover,
+body.dark-skin.theme-primary .main-header .custom-language-picker.show > a.dropdown-toggle,
+body.dark-skin.theme-primary .main-header .custom-language-picker.open > a.dropdown-toggle,
+body.dark-skin.theme-primary .main-header .custom-language-picker > a.dropdown-toggle:focus,
+body.dark-skin.theme-primary .main-header .custom-language-picker > a.dropdown-toggle:active {
+  border-color: var(--color-primary) !important;
+  background: var(--theme-header-control) !important;
+  background-color: var(--theme-header-control) !important;
+}
+
+body.dark-skin.theme-primary .main-header .custom-language-picker > a.dropdown-toggle::after {
+  display: none !important;
+}
+
+body.dark-skin.theme-primary .main-header .custom-language-picker .lang-toggle-flag {
+  flex: 0 0 auto !important;
+  width: 1.33333em !important;
+  font-size: 15px !important;
+  border-radius: 2px !important;
+  overflow: hidden !important;
+  box-shadow: 0 0 1px rgba(255, 255, 255, 0.2);
+  order: 1 !important;
+}
+
+body.dark-skin.theme-primary .main-header .custom-language-picker .lang-flag-icon {
+  font-size: 14px !important;
+  border-radius: 2px !important;
+  overflow: hidden !important;
+  box-shadow: 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+body.dark-skin.theme-primary .main-header .custom-language-picker > a.dropdown-toggle > i.dropdown-arrow {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-left: 0 !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+  color: var(--theme-text-muted) !important;
+  order: 2 !important;
+}
+
+/* Theme control uses the same header-toggle surface as the other header actions. */
+.theme-toggle-item {
+  display: inline-flex !important;
+  align-items: center;
+}
+
+.theme-toggle {
+  width: 36px;
+  height: 36px;
+  padding: 0 !important;
+  border: 1px solid var(--theme-border) !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--theme-text) !important;
+  cursor: pointer;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  line-height: 1;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.theme-toggle:hover,
+.theme-toggle:focus {
+  background: var(--theme-primary-soft) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--theme-heading) !important;
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.theme-toggle::after {
+  display: none !important;
+}
+
+/* Theme selection popup. Its surfaces follow the active semantic theme. */
+.theme-toggle-menu {
+  min-width: 160px;
+  margin-top: 8px !important;
+  padding: 6px !important;
+  border: 1px solid var(--theme-border) !important;
+  border-radius: 8px !important;
+  background: var(--theme-surface-raised) !important;
+  box-shadow: 0 8px 24px var(--theme-shadow) !important;
+  z-index: 1060;
+}
+
+.theme-toggle-menu .theme-toggle-menu-label {
+  margin: 0;
+  padding: 4px 10px 6px;
+  color: var(--theme-text-muted) !important;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.theme-toggle-menu.show {
+  display: block !important;
+}
+
+.theme-toggle-menu .theme-option {
+  width: 100%;
+  min-height: 36px;
+  padding: 8px 10px !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  color: var(--theme-text) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.2;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.theme-toggle-menu .theme-option > .fa:first-child,
+.theme-toggle-menu .theme-option > .theme-option-icon {
+  flex: 0 0 18px;
+  width: 18px;
+  color: var(--theme-text-muted) !important;
+  font-size: 15px;
+  text-align: center;
+}
+
+.theme-toggle-menu .theme-option > .theme-option-icon {
+  height: 18px;
+}
+
+.theme-toggle-menu .theme-option:hover,
+.theme-toggle-menu .theme-option:focus,
+.theme-toggle-menu .theme-option.active {
+  background: var(--theme-primary-soft) !important;
+  color: var(--theme-heading) !important;
+}
+
+.theme-toggle-menu .theme-option.active {
+  color: var(--color-primary) !important;
+  font-weight: 600;
+}
+
+.theme-toggle-menu .theme-option.active > .fa:first-child,
+.theme-toggle-menu .theme-option.active > .theme-option-icon {
+  color: var(--color-primary) !important;
+}
+
+.theme-toggle .theme-icon-group {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: currentColor;
+}
+
+.theme-toggle .theme-icon-group .theme-trigger-icon {
+  display: none;
+  width: 18px;
+  height: 18px;
+}
+
+.theme-toggle .theme-icon-group .theme-trigger-icon.is-active {
+  display: inline-block;
+}
+
+/* Keep dark header controls black while preserving the shared geometry. */
+body.dark-skin .theme-toggle {
+  background: var(--theme-header-control) !important;
+  background-color: var(--theme-header-control) !important;
+  border-color: transparent !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .theme-toggle[aria-pressed="true"],
+body.dark-skin .theme-toggle:hover,
+body.dark-skin .theme-toggle:focus {
+  background: var(--theme-header-control) !important;
+  background-color: var(--theme-header-control) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--theme-heading) !important;
+}
+
+/* style_override.css gives .bg-theme:hover a stronger client-primary rule. */
+body.dark-skin.theme-primary .main-header .theme-toggle.waves-effect.waves-light.bg-theme,
+body.dark-skin.theme-primary .main-header .theme-toggle.waves-effect.waves-light.bg-theme:hover,
+body.dark-skin.theme-primary .main-header .theme-toggle.waves-effect.waves-light.bg-theme:focus,
+body.dark-skin.theme-primary .main-header .theme-toggle.waves-effect.waves-light.bg-theme[aria-pressed="true"] {
+  background: var(--theme-header-control) !important;
+  background-color: var(--theme-header-control) !important;
+}
+
+body.dark-skin.theme-primary .main-header .theme-toggle.waves-effect.waves-light.bg-theme:hover,
+body.dark-skin.theme-primary .main-header .theme-toggle.waves-effect.waves-light.bg-theme:focus,
+body.dark-skin.theme-primary .main-header .theme-toggle.waves-effect.waves-light.bg-theme[aria-pressed="true"] {
+  border-color: var(--color-primary) !important;
+}
+
+/* Keep header glyphs the same size in both color modes. */
+body.light-skin .main-header .theme-toggle > .fa,
+body.dark-skin .main-header .theme-toggle > .fa {
+  display: inline-block !important;
+  font-size: 18px !important;
+  line-height: 1 !important;
+}
+
+body.light-skin .main-header .full-screen > .icon-Expand-arrows,
+body.dark-skin .main-header .full-screen > .icon-Expand-arrows,
+body.light-skin .main-header .notifications-menu > a > .icon-Notifications,
+body.dark-skin .main-header .notifications-menu > a > .icon-Notifications,
+body.light-skin .main-header .user-menu > a > .icon-User,
+body.dark-skin .main-header .user-menu > a > .icon-User {
+  display: inline-block !important;
+  font-size: 20px !important;
+  line-height: 1 !important;
+}
+
+body.light-skin .main-header .network-menu > a svg,
+body.dark-skin .main-header .network-menu > a svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+body.light-skin .main-header .custom-language-picker .lang-toggle-flag,
+body.dark-skin .main-header .custom-language-picker .lang-toggle-flag {
+  font-size: 15px !important;
+  line-height: 1 !important;
+}
+
+body.light-skin .main-header .custom-language-picker .dropdown-arrow,
+body.dark-skin .main-header .custom-language-picker .dropdown-arrow {
+  font-size: 12px !important;
+  line-height: 1 !important;
+}
+
+/* Preserve the client initials profile toggle in dark mode. */
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle,
+body.dark-skin.theme-primary .main-header .user-menu.show > a.dropdown-toggle,
+body.dark-skin.theme-primary .main-header .user-menu.open > a.dropdown-toggle,
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:hover,
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:focus,
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 260px !important;
+  height: 36px !important;
+  padding: 0 4px !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
+  background: var(--theme-header-control) !important;
+  background-color: var(--theme-header-control) !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease-in-out;
+}
+
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:hover,
+body.dark-skin.theme-primary .main-header .user-menu.show > a.dropdown-toggle,
+body.dark-skin.theme-primary .main-header .user-menu.open > a.dropdown-toggle,
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:focus,
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active {
+  border-color: var(--color-primary) !important;
+}
+
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle::before,
+body.dark-skin.theme-primary .main-header .user-menu.show > a.dropdown-toggle::before,
+body.dark-skin.theme-primary .main-header .user-menu.open > a.dropdown-toggle::before,
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:hover::before,
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:focus::before,
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active::before {
+  content: attr(data-initial) !important;
+  flex: 0 0 28px !important;
+  width: 28px !important;
+  height: 28px !important;
+  margin-right: 0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.7) !important;
+  border-radius: 50% !important;
+  background: var(--color-primary) !important;
+  color: var(--color-primary-text, #ffffff) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  order: 1 !important;
+}
+
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle::after,
+body.dark-skin.theme-primary .main-header .user-menu.show > a.dropdown-toggle::after,
+body.dark-skin.theme-primary .main-header .user-menu.open > a.dropdown-toggle::after,
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:hover::after,
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:focus::after,
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active::after {
+  display: none !important;
+}
+
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle > i:not(.dropdown-arrow),
+body.dark-skin.theme-primary .main-header .user-menu.show > a.dropdown-toggle > i:not(.dropdown-arrow),
+body.dark-skin.theme-primary .main-header .user-menu.open > a.dropdown-toggle > i:not(.dropdown-arrow),
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:hover > i:not(.dropdown-arrow),
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:focus > i:not(.dropdown-arrow),
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active > i:not(.dropdown-arrow) {
+  display: none !important;
+}
+
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle > i.dropdown-arrow,
+body.dark-skin.theme-primary .main-header .user-menu.show > a.dropdown-toggle > i.dropdown-arrow,
+body.dark-skin.theme-primary .main-header .user-menu.open > a.dropdown-toggle > i.dropdown-arrow,
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:hover > i.dropdown-arrow,
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:focus > i.dropdown-arrow,
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active > i.dropdown-arrow {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-left: 0 !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+  color: var(--theme-text-muted) !important;
+  order: 2 !important;
+}
+
+.theme-toggle .fa {
+  color: currentColor !important;
+}
+
+.sr-only[data-theme-label] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.light-skin,
+  body.dark-skin,
+  .theme-toggle {
+    transition: none;
+  }
+}
+
+/* Keep the light header's compact control geometry on small screens too. */
+@media (max-width: 767px) {
+  body.dark-skin.theme-primary .main-header .navbar {
+    padding-inline: 6px !important;
+  }
+
+  body.dark-skin.theme-primary .main-header .navbar-nav {
+    gap: 6px !important;
+  }
+
+  body.dark-skin.theme-primary .main-header .nav-link,
+  body.dark-skin.theme-primary .main-header .navbar-nav > li > a,
+  body.dark-skin.theme-primary .main-header .nav-link:hover,
+  body.dark-skin.theme-primary .main-header .navbar-nav > li > a:hover,
+  body.dark-skin.theme-primary .main-header .nav-link:focus,
+  body.dark-skin.theme-primary .main-header .navbar-nav > li > a:focus,
+  body.dark-skin.theme-primary .main-header .nav-link:active,
+  body.dark-skin.theme-primary .main-header .navbar-nav > li > a:active,
+  body.dark-skin.theme-primary .main-header .nav-link.show,
+  body.dark-skin.theme-primary .main-header .navbar-nav > li.show > a,
+  body.dark-skin.theme-primary .main-header .navbar-nav > li.open > a {
+    min-width: 40px !important;
+    height: 40px !important;
+    display: inline-flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+  }
+
+  body.dark-skin.theme-primary .main-header .custom-language-picker > a.dropdown-toggle,
+  body.dark-skin.theme-primary .main-header .custom-language-picker.show > a.dropdown-toggle,
+  body.dark-skin.theme-primary .main-header .custom-language-picker.open > a.dropdown-toggle,
+  body.dark-skin.theme-primary .main-header .custom-language-picker > a.dropdown-toggle:hover,
+  body.dark-skin.theme-primary .main-header .custom-language-picker > a.dropdown-toggle:focus,
+  body.dark-skin.theme-primary .main-header .custom-language-picker > a.dropdown-toggle:active {
+    min-width: 40px !important;
+    height: 40px !important;
+  }
+
+  body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle,
+  body.dark-skin.theme-primary .main-header .user-menu.show > a.dropdown-toggle,
+  body.dark-skin.theme-primary .main-header .user-menu.open > a.dropdown-toggle,
+  body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:hover,
+  body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:focus,
+  body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active {
+    min-width: 40px !important;
+    width: 40px !important;
+    height: 40px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+    display: inline-flex !important;
+  }
+
+  body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle::after,
+  body.dark-skin.theme-primary .main-header .user-menu.show > a.dropdown-toggle::after,
+  body.dark-skin.theme-primary .main-header .user-menu.open > a.dropdown-toggle::after,
+  body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:hover::after,
+  body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:focus::after,
+  body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active::after,
+  body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle > i.dropdown-arrow,
+  body.dark-skin.theme-primary .main-header .user-menu.show > a.dropdown-toggle > i.dropdown-arrow,
+  body.dark-skin.theme-primary .main-header .user-menu.open > a.dropdown-toggle > i.dropdown-arrow,
+  body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:hover > i.dropdown-arrow,
+  body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:focus > i.dropdown-arrow,
+  body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active > i.dropdown-arrow {
+    display: none !important;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Dark content surfaces                                                     */
+/*                                                                            */
+/* Legacy pages use light utility classes and hard-coded white surfaces.      */
+/* These rules are intentionally scoped to dark-skin and use semantic tokens  */
+/* so client primary/secondary colors remain available for accents.           */
+/* -------------------------------------------------------------------------- */
+
+body.dark-skin .box:not([class*="bg-"]),
+body.dark-skin .card,
+body.dark-skin .panel,
+body.dark-skin .well,
+body.dark-skin .std_block,
+body.dark-skin .profile-wrapper,
+body.dark-skin .profile-stats-section,
+body.dark-skin .stat-card,
+body.dark-skin .catalog-header-bar,
+body.dark-skin .tab-content.app-card_shadow {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .box.bg-primary-light,
+body.dark-skin .box.bg-secondary-light,
+body.dark-skin .box.bg-success-light,
+body.dark-skin .box.bg-info-light,
+body.dark-skin .box.bg-warning-light,
+body.dark-skin .box.bg-danger-light,
+body.dark-skin [class~="bg-white"],
+body.dark-skin [class~="bg-light"],
+body.dark-skin [class~="bg-secondary-light"],
+body.dark-skin [class~="bg-success-light"],
+body.dark-skin [class~="bg-info-light"],
+body.dark-skin [class~="bg-warning-light"],
+body.dark-skin [class~="bg-danger-light"] {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+/* Keep a brand-tinted welcome/summary surface without bringing back a bright
+   client-specific light color. The fallback remains the shared #1f1f1f card. */
+@supports (color: color-mix(in srgb, red 10%, transparent)) {
+  body.dark-skin .box.bg-primary-light,
+  body.dark-skin [class~="bg-primary-light"] {
+    background-color: color-mix(in srgb, var(--color-primary) 14%, var(--theme-surface)) !important;
+  }
+}
+
+/* The theme-primary utility gives some LMS/Tiga summary cards a more specific
+   light background rule. Keep those cards in the same dark surface family. */
+body.dark-skin.theme-primary .box.bg-primary-light.pull-up.bg-theme,
+body.dark-skin .theme-primary .box.bg-primary-light.pull-up.bg-theme {
+  background-color: var(--theme-surface) !important;
+  background-color: color-mix(in srgb, var(--color-primary) 14%, var(--theme-surface)) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .box .box-header,
+body.dark-skin .box .box-footer,
+body.dark-skin .card .card-header,
+body.dark-skin .card .card-footer,
+body.dark-skin .panel-heading,
+body.dark-skin .panel-footer,
+body.dark-skin .profile-tabs-container {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .content-header,
+body.dark-skin .quick_search_form,
+body.dark-skin .advanced_search_box,
+body.dark-skin .overlay_menu,
+body.dark-skin .payment-frequency,
+body.dark-skin .section-coourse__header-card,
+body.dark-skin .catalog-header-bar,
+body.dark-skin .tab_subnav .search-bx,
+body.dark-skin .fv-is-teacher-area .folderTree__link,
+body.dark-skin .fv-is-student-area .folderTree__link,
+body.dark-skin .user-import-wrap .import-stepper,
+body.dark-skin .user-import-wrap .import-card,
+body.dark-skin .user-import-wrap .form-group-card,
+body.dark-skin .user-import-wrap .custom-radio-item,
+body.dark-skin .user-import-wrap .uimap-container,
+body.dark-skin .user-import-wrap .error-log-card {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .section-coourse__progress-bar-container,
+body.dark-skin .user-import-wrap .file-upload-container {
+  background-color: var(--theme-surface-muted) !important;
+  border-color: var(--theme-border) !important;
+}
+
+body.dark-skin .box-title,
+body.dark-skin .page-header,
+body.dark-skin .section-coourse__progress-text,
+body.dark-skin .profile-name-section,
+body.dark-skin .profile-wrapper .card-title,
+body.dark-skin .content-wrapper .text-reset,
+body.dark-skin .content-wrapper .text-dark,
+body.dark-skin .content-wrapper .text-body,
+body.dark-skin .content-wrapper .text-black,
+body.dark-skin .content-wrapper .text-fade,
+body.dark-skin .content-wrapper .form-label,
+body.dark-skin .content-wrapper .form-check-label,
+body.dark-skin .content-wrapper label,
+body.dark-skin .content-wrapper dt,
+body.dark-skin .content-wrapper dd {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .content-wrapper .text-muted,
+body.dark-skin .content-wrapper small.text-muted,
+body.dark-skin .content-wrapper .text-fade,
+body.dark-skin .stat-label,
+body.dark-skin .section-coourse__progress-text,
+body.dark-skin .user-import-wrap .file-upload-subtext,
+body.dark-skin .user-import-wrap .form-group-card .form_line_l > p:first-child label,
+body.dark-skin .user-import-wrap .form-group-card .form_line_l > p:first-child span,
+body.dark-skin .user-import-wrap .form-group-card .form_line_l > .grouping label.label_padded {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .content-wrapper .text-primary,
+body.dark-skin .content-wrapper .hover-primary:hover,
+body.dark-skin .content-wrapper .hover-primary:focus,
+body.dark-skin .content-wrapper .recommendation-link,
+body.dark-skin .section-coourse__stats-icon,
+body.dark-skin .stat-number {
+  color: var(--color-primary) !important;
+}
+
+/* Bootstrap tables and the older YUI data tables both set their own white
+   table background. Reset the table variables as well as the painted cells. */
+body.dark-skin .table,
+body.dark-skin .dataTable,
+body.dark-skin .yui-dt-table,
+body.dark-skin .dataTables_wrapper,
+body.dark-skin .yui-dt,
+body.dark-skin .yui-dt-bd,
+body.dark-skin .yui-dt-hd {
+  --bs-table-bg: var(--theme-surface);
+  --bs-table-color: var(--theme-text);
+  --bs-table-border-color: var(--theme-border);
+  background-color: var(--theme-surface) !important;
+  color: var(--theme-text) !important;
+  border-color: var(--theme-border) !important;
+}
+
+body.dark-skin .table > :not(caption) > * > *,
+body.dark-skin .dataTable > :not(caption) > * > *,
+body.dark-skin .yui-dt-table > thead > tr > th,
+body.dark-skin .yui-dt-table > tbody > tr > td {
+  --bs-table-bg: var(--theme-surface);
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .table > thead > tr > th,
+body.dark-skin .table > thead > tr > td,
+body.dark-skin .dataTable > thead > tr > th,
+body.dark-skin .dataTable > thead > tr > td,
+body.dark-skin .yui-dt-table > thead > tr > th {
+  background-color: var(--theme-surface-raised) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .table-striped > tbody > tr:nth-of-type(odd) > *,
+body.dark-skin .dataTable > tbody > tr:nth-of-type(odd) > *,
+body.dark-skin .yui-dt-table > tbody > tr:nth-of-type(odd) > td {
+  --bs-table-striped-bg: var(--theme-surface-muted);
+  background-color: var(--theme-surface-muted) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .table-hover > tbody > tr:hover > *,
+body.dark-skin .dataTable.hover > tbody > tr:hover > *,
+body.dark-skin .yui-dt-table > tbody > tr:hover > td {
+  --bs-table-hover-bg: var(--theme-primary-soft);
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .table > tbody > tr.table-primary > *,
+body.dark-skin .dataTable > tbody > tr.selected > *,
+body.dark-skin .table-primary.bg-theme > * {
+  --bs-table-bg: var(--theme-primary-soft);
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .user-import-wrap .uimap-container th,
+body.dark-skin .user-import-wrap .error-table-container th {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .user-import-wrap .summary-metric-card.success-card,
+body.dark-skin .user-import-wrap .summary-metric-card.error-card {
+  background: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .user-import-wrap .summary-metric-card.success-card .summary-metric-icon,
+body.dark-skin .user-import-wrap .summary-metric-card.success-card .summary-metric-value,
+body.dark-skin .user-import-wrap .summary-metric-card.success-card .summary-metric-label,
+body.dark-skin .user-import-wrap .summary-metric-card.error-card .summary-metric-icon,
+body.dark-skin .user-import-wrap .summary-metric-card.error-card .summary-metric-value,
+body.dark-skin .user-import-wrap .summary-metric-card.error-card .summary-metric-label {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .user-import-wrap .error-log-header,
+body.dark-skin .user-import-wrap .error-badge {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin #treeview1,
+body.dark-skin #treeview1.aside.treeview,
+body.dark-skin body #treeview1,
+body.dark-skin #treeview1 .list-group-item,
+body.dark-skin .col-sm-3:not(.hidden) #treeview1 {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin #treeview1 .list-group-item span,
+body.dark-skin #treeview1 .list-group-item a,
+body.dark-skin #treeview1 .list-group-item i {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin #treeview1 .list-group-item.node-selected {
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--color-primary-text, #ffffff) !important;
+}
+
+/* The organization tree can be rendered by the legacy YUI widget instead of
+   Bootstrap list-group markup. Its label skin paints each label white. */
+body.dark-skin #treeview1 .ygtvlabel,
+body.dark-skin #treeview1 .ygtvlabel:link,
+body.dark-skin #treeview1 .ygtvlabel:visited,
+body.dark-skin #treeview1 .ygtvlabel:hover,
+body.dark-skin #treeview1 .ygtvcontent,
+body.dark-skin #treeview1 .ygtvtable,
+body.dark-skin #treeview1 .ygtvtable td {
+  background-color: var(--theme-surface) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin #treeview1 .ygtvfocus .ygtvlabel,
+body.dark-skin #treeview1 .ygtvfocus .ygtvlabel:link,
+body.dark-skin #treeview1 .ygtvfocus .ygtvlabel:visited,
+body.dark-skin #treeview1 .ygtvfocus .ygtvlabel:hover {
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--theme-heading) !important;
+}
+
+/* Form controls, filters, and select widgets */
+body.dark-skin .form-control,
+body.dark-skin .form-select,
+body.dark-skin select,
+body.dark-skin input:not([type="checkbox"]):not([type="radio"]),
+body.dark-skin textarea,
+body.dark-skin .dataTables_length select,
+body.dark-skin .tab_subnav .search-bx .form-control,
+body.dark-skin .user-import-wrap .form-group-card .form_line_l select,
+body.dark-skin .user-import-wrap .uimap-container select {
+  background-color: var(--theme-control) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-control-text) !important;
+}
+
+body.dark-skin input[type="checkbox"],
+body.dark-skin input[type="radio"] {
+  accent-color: var(--color-primary);
+}
+
+body.dark-skin .form-control:focus,
+body.dark-skin .form-select:focus,
+body.dark-skin select:focus,
+body.dark-skin input:focus,
+body.dark-skin textarea:focus {
+  border-color: var(--color-primary) !important;
+  box-shadow: 0 0 0 0.2rem var(--theme-primary-soft) !important;
+}
+
+body.dark-skin .btn-primary-light,
+body.dark-skin .btn-primary-light:disabled {
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--color-primary-text, #ffffff) !important;
+}
+
+body.dark-skin .btn-secondary-light,
+body.dark-skin .btn-success-light,
+body.dark-skin .btn-info-light,
+body.dark-skin .btn-warning-light,
+body.dark-skin .btn-danger-light,
+body.dark-skin .btn-light,
+body.dark-skin .btn-secondary,
+body.dark-skin .btn-default {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .btn-primary-light:hover,
+body.dark-skin .btn-primary-light:focus,
+body.dark-skin .btn-primary-light:active,
+body.dark-skin .btn-secondary-light:hover,
+body.dark-skin .btn-secondary-light:focus,
+body.dark-skin .btn-secondary-light:active,
+body.dark-skin .btn-success-light:hover,
+body.dark-skin .btn-success-light:focus,
+body.dark-skin .btn-success-light:active,
+body.dark-skin .btn-info-light:hover,
+body.dark-skin .btn-info-light:focus,
+body.dark-skin .btn-warning-light:hover,
+body.dark-skin .btn-warning-light:focus,
+body.dark-skin .btn-danger-light:hover,
+body.dark-skin .btn-danger-light:focus,
+body.dark-skin .btn-light:hover,
+body.dark-skin .btn-secondary:hover,
+body.dark-skin .btn-default:hover {
+  border-color: var(--color-primary) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .forma-button.forma-button-v1:disabled,
+body.dark-skin .forma-button.forma-button-v1.disabled,
+body.dark-skin button:disabled,
+body.dark-skin .btn:disabled {
+  background-color: var(--theme-surface-muted) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text-muted) !important;
+}
+
+/* Tabs, alerts, pagination, and status surfaces */
+body.dark-skin .nav-tabs .nav-link:not(.active),
+body.dark-skin .nav-pills .nav-link:not(.active),
+body.dark-skin .tabs-wrapper ul.nav-pills li.tab-link a,
+body.dark-skin .gamification-tab .nav-link:not(.active) {
+  background-color: var(--theme-surface-muted) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .nav-tabs .nav-link.active,
+body.dark-skin .nav-pills .nav-link.active,
+body.dark-skin .tabs-wrapper ul.nav-pills li.tab-link.active a,
+body.dark-skin .gamification-tab .nav-link.active {
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--color-primary-text, #ffffff) !important;
+}
+
+body.dark-skin .alert-info,
+body.dark-skin .alert-success,
+body.dark-skin .alert-warning,
+body.dark-skin .alert-danger,
+body.dark-skin .alert-secondary {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .pagination .page-link,
+body.dark-skin .dataTables_wrapper .paginate_button > a,
+body.dark-skin .dataTables_wrapper .dataTables_length select,
+body.dark-skin .dataTables_wrapper .dataTables_filter input {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .pagination .page-item.active .page-link,
+body.dark-skin .dataTables_wrapper .paginate_button.active > a {
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--color-primary-text, #ffffff) !important;
+}
+
+body.dark-skin .modal-content,
+body.dark-skin .modal-content .modal-body,
+body.dark-skin .modal-content .modal-header,
+body.dark-skin .modal-content .modal-footer,
+body.dark-skin .yui-skin-sam .yui-panel,
+body.dark-skin .yui-skin-sam .yui-dialog .ft,
+body.dark-skin .yui-skin-sam .yui-panel .bd,
+body.dark-skin .yui-skin-sam .yui-panel .hd {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .btn-close {
+  filter: invert(1) grayscale(1);
+}
+
+/* LMS course cards and course-management surfaces */
+body.dark-skin .mycourses-list ._course-box,
+body.dark-skin .course-box,
+body.dark-skin ._course-box,
+body.dark-skin .course-box__overlay .dropdown-menu,
+body.dark-skin .section-coourse__dropdown-wrapper .dropdown-menu {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .mycourses-list ._course-box__description,
+body.dark-skin .mycourses-list ._course-box__closingdate__value,
+body.dark-skin .course-box__description {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .mycourses-list ._course-box__title,
+body.dark-skin .mycourses-list ._course-box__title a,
+body.dark-skin .course-box__title,
+body.dark-skin .course-box__title a,
+body.dark-skin .course-box__overlay .dropdown-menu li a,
+body.dark-skin .section-coourse__dropdown-wrapper .dropdown-menu li a {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .mycourses-list ._course-box__overlay .dropdown-menu li a:hover,
+body.dark-skin .course-box__overlay .dropdown-menu li a:hover,
+body.dark-skin .section-coourse__dropdown-wrapper .dropdown-menu li a:hover {
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .section-coourse__header-card,
+body.dark-skin .section-coourse__menu,
+body.dark-skin .section-coourse__menu-horizontal,
+body.dark-skin .fv-is-teacher-area .folderTreeView,
+body.dark-skin .fv-is-student-area .folderTreeView {
+  color: var(--theme-text) !important;
+}
+
+/* Tiga/gamification screens are injected after the base styles, so these
+   selectors deliberately include body.dark-skin and use !important. */
+body.dark-skin .g-dashboard__section,
+body.dark-skin .g-dashboard__leaderboard,
+body.dark-skin .g-dashboard__leaderboard .box,
+body.dark-skin .gamification-tab .tab-content {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .g-dashboard__section .item,
+body.dark-skin .g-dashboard__section .item-caption,
+body.dark-skin .g-leaderboard-table .g-user-detail,
+body.dark-skin .g-leaderboard-table .g-user-score,
+body.dark-skin .leaderboard-table .g-user-detail,
+body.dark-skin .leaderboard-table .g-user-score {
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .leaderboard-table > thead > tr > *,
+body.dark-skin .g-leaderboard-table > thead > tr > * {
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--color-primary-text, #ffffff) !important;
+}
+
+body.dark-skin .leaderboard-table > tbody > tr > *,
+body.dark-skin .g-leaderboard-table > tbody > tr > * {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .leaderboard-table > tbody > tr:nth-of-type(odd) > *,
+body.dark-skin .g-leaderboard-table > tbody > tr:nth-of-type(odd) > * {
+  background-color: var(--theme-surface-muted) !important;
+}
+
+body.dark-skin .leaderboard-table > tbody > tr.table-primary > *,
+body.dark-skin .g-leaderboard-table > tbody > tr.table-primary > * {
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .g-ranking-number {
+  background-color: var(--theme-surface-raised) !important;
+  color: var(--theme-text) !important;
+}
+
+/* SVG/canvas chart wrappers and ApexCharts overlays */
+body.dark-skin .apexcharts-canvas,
+body.dark-skin .apexcharts-svg,
+body.dark-skin .apexcharts-tooltip,
+body.dark-skin .apexcharts-menu,
+body.dark-skin .apexcharts-xaxistooltip,
+body.dark-skin .apexcharts-yaxistooltip {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .apexcharts-tooltip,
+body.dark-skin .apexcharts-menu,
+body.dark-skin .apexcharts-xaxistooltip,
+body.dark-skin .apexcharts-yaxistooltip {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+}
+
+body.dark-skin .apexcharts-text,
+body.dark-skin .apexcharts-legend-text,
+body.dark-skin .apexcharts-title-text,
+body.dark-skin .apexcharts-xaxis-label,
+body.dark-skin .apexcharts-yaxis-label {
+  fill: var(--theme-chart-text) !important;
+  color: var(--theme-chart-text) !important;
+}
+
+body.dark-skin .apexcharts-gridline {
+  stroke: var(--theme-chart-grid) !important;
+}
+
+body.dark-skin .chartist-tooltip,
+body.dark-skin .ct-label {
+  color: var(--theme-chart-text) !important;
+}
+
+body.dark-skin .ct-grid {
+  stroke: var(--theme-chart-grid) !important;
+}

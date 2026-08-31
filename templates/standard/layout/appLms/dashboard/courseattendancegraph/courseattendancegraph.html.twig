@@ -25,16 +25,27 @@
 </div>
 <script>
   $(document).ready(function () {
+      function getChartTheme() {
+          const bodyStyles = getComputedStyle(document.body);
+          const isDark = document.body.classList.contains('dark-skin');
+
+          return {
+              textColor: bodyStyles.getPropertyValue('--theme-chart-text').trim() || '#323338',
+              gridColor: bodyStyles.getPropertyValue('--theme-chart-grid').trim() || 'rgba(50, 51, 56, 0.12)',
+              neutralColor: bodyStyles.getPropertyValue('--theme-surface-muted').trim() || '#f5f6f8',
+              tooltipTheme: isDark ? 'dark' : 'light'
+          };
+      }
+
       const rootStyles = getComputedStyle(document.documentElement);
       const mainColor = rootStyles.getPropertyValue('--color-primary').trim();
-      const secondaryColor = rootStyles.getPropertyValue('--color-secondary').trim() || '#ff9800';
-      const darkColor = rootStyles.getPropertyValue('--bs-dark').trim() || '#212529';
-
-  	var options = {
+      const initialChartTheme = getChartTheme();
+	  var courseChartOptions = {
           series: {{ block.coursesInfo.data|json_encode|raw }},
 			labels: {{ block.coursesInfo.labels|json_encode|raw }},
           chart: {
           width:328,
+          foreColor: initialChartTheme.textColor,
           type: 'donut',
           toolbar: {
               show: true
@@ -58,17 +69,23 @@
         legend: {
           position: 'bottom',
           horizontalAlign: 'center',
+          labels: {
+              colors: initialChartTheme.textColor
+          }
+        },
+        tooltip: {
+          theme: initialChartTheme.tooltipTheme
         }
         };
 
-        var chart = new ApexCharts(document.querySelector("#course_stat_chart"), options);
-        chart.render();
+        const courseChart = new ApexCharts(document.querySelector("#course_stat_chart"), courseChartOptions);
+        courseChart.render();
 
 
-      var time_spent_options = {
+      var timeSpentChartOptions = {
           series: {{ block.coursesInfo.time_spent_data.series|json_encode|raw }},
           chart: {
-              foreColor:"#bac0c7",
+              foreColor: initialChartTheme.textColor,
               type: 'bar',
               height: 200,
               stacked: true,
@@ -91,7 +108,7 @@
           }],
           grid: {
               show: true,
-              borderColor: '#f7f7f7',
+              borderColor: initialChartTheme.gridColor,
           },
           colors:[mainColor],
           plotOptions: {
@@ -99,7 +116,7 @@
                   horizontal: false,
                   columnWidth: '20%',
                   colors: {
-                      backgroundBarColors: ['#f0f0f0'],
+                      backgroundBarColors: [initialChartTheme.neutralColor],
                       backgroundBarOpacity: 1,
                   },
               },
@@ -110,18 +127,27 @@
 
           xaxis: {
               categories: {{ block.coursesInfo.time_spent_data.categories|json_encode|raw }},
+              labels: {
+                  style: {
+                      colors: [initialChartTheme.textColor]
+                  }
+              }
           },
           yaxis: {
               min: 0,
               max: 24,
               tickAmount: 5,
               labels: {
+                  style: {
+                      colors: [initialChartTheme.textColor]
+                  },
                   formatter: function (val) {
                       return val.toFixed(0);
                   },
               }
           },
           tooltip: {
+              theme: initialChartTheme.tooltipTheme,
               y: {
                   formatter: function (val) {
                       const totalMinutes = Math.round(val * 60);
@@ -143,8 +169,59 @@
           }
       };
 
-      var chart = new ApexCharts(document.querySelector("#time_spent_chart"), time_spent_options);
-      chart.render();
+      const timeSpentChart = new ApexCharts(document.querySelector("#time_spent_chart"), timeSpentChartOptions);
+      timeSpentChart.render();
+
+      document.addEventListener('forma:themechange', function () {
+          const chartTheme = getChartTheme();
+
+          courseChart.updateOptions({
+              chart: {
+                  foreColor: chartTheme.textColor
+              },
+              legend: {
+                  labels: {
+                      colors: chartTheme.textColor
+                  }
+              },
+              tooltip: {
+                  theme: chartTheme.tooltipTheme
+              }
+          }, false, false);
+
+          timeSpentChart.updateOptions({
+              chart: {
+                  foreColor: chartTheme.textColor
+              },
+              grid: {
+                  borderColor: chartTheme.gridColor
+              },
+              plotOptions: {
+                  bar: {
+                      colors: {
+                          backgroundBarColors: [chartTheme.neutralColor]
+                      }
+                  }
+              },
+              xaxis: {
+                  labels: {
+                      style: {
+                          colors: [chartTheme.textColor]
+                      }
+                  }
+              },
+              yaxis: {
+                  labels: {
+                      style: {
+                          colors: [chartTheme.textColor]
+                      }
+                  }
+              },
+              tooltip: {
+                  theme: chartTheme.tooltipTheme
+              }
+          }, false, false);
+      });
 
   });
 	</script>

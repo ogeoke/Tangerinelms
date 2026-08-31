@@ -83,7 +83,39 @@
 
         function localTimestamp() {
             var now = new Date();
-            return {created_at_iso: now.toISOString(), created_at_display: now.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}), created_at_title: now.toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'})};
+            var dateKey = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+            return {
+                created_at_iso: now.toISOString(),
+                created_at_display: now.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}),
+                created_at_title: now.toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'}),
+                date_key: dateKey,
+                date_label: 'Today'
+            };
+        }
+
+        function dateSeparatorHtml(dateKey, dateLabel) {
+            return '<div class="ka-widget__date-separator" data-date="' + escapeHtml(dateKey) + '"><span>' + escapeHtml(dateLabel) + '</span></div>';
+        }
+
+        function ensureDateSeparator(timestamp) {
+            if (!timestamp || !timestamp.date_key) return;
+            var rendered = messages.querySelectorAll('.ka-widget__message');
+            var lastMessage = rendered.length ? rendered[rendered.length - 1] : null;
+            if (!lastMessage || lastMessage.dataset.messageDate !== timestamp.date_key) {
+                messages.insertAdjacentHTML('beforeend', dateSeparatorHtml(timestamp.date_key, timestamp.date_label || timestamp.date_key));
+            }
+        }
+
+        function rebuildDateSeparators() {
+            messages.querySelectorAll('.ka-widget__date-separator').forEach(function (separator) { separator.remove(); });
+            var previousDate = null;
+            messages.querySelectorAll('.ka-widget__message').forEach(function (article) {
+                var dateKey = article.dataset.messageDate || '';
+                if (dateKey && dateKey !== previousDate) {
+                    article.insertAdjacentHTML('beforebegin', dateSeparatorHtml(dateKey, article.dataset.messageDateLabel || dateKey));
+                    previousDate = dateKey;
+                }
+            });
         }
 
         function timestampHtml(timestamp) {
@@ -95,17 +127,25 @@
             if (!article || !timestamp) return;
             var meta = article.querySelector('.ka-widget__message-meta');
             if (!meta) return;
-            meta.querySelectorAll('.ka-widget__message-separator, .ka-widget__message-time').forEach(function (node) { node.remove(); });
+            meta.querySelectorAll('.ka-widget__message-separator, .ka-widget__message-time').forEach(function (node) {
+                node.remove();
+            });
             meta.insertAdjacentHTML('beforeend', timestampHtml(timestamp));
             if (timestamp.id) article.dataset.messageId = String(timestamp.id);
+            if (timestamp.date_key) article.dataset.messageDate = timestamp.date_key;
+            if (timestamp.date_label) article.dataset.messageDateLabel = timestamp.date_label;
+            rebuildDateSeparators();
         }
 
         function appendMessage(role, text, sources, messageId, timestamp) {
             var empty = messages.querySelector('.ka-widget__empty');
             if (empty) empty.remove();
+            ensureDateSeparator(timestamp);
             var article = document.createElement('article');
             article.className = 'ka-widget__message ka-widget__message--' + (role === 'user' ? 'user' : 'assistant');
             if (messageId) article.dataset.messageId = String(messageId);
+            if (timestamp && timestamp.date_key) article.dataset.messageDate = timestamp.date_key;
+            if (timestamp && timestamp.date_label) article.dataset.messageDateLabel = timestamp.date_label;
             article.innerHTML = '<div class="ka-widget__message-meta"><span class="ka-widget__message-label">' + (role === 'user' ? 'You' : 'Assistant') + '</span>' + timestampHtml(timestamp) + '</div><div class="ka-widget__bubble">' + escapeHtml(text).replace(/\n/g, '<br>') + '</div>' + (sources && sources.length ? '<div class="ka-widget__sources"><strong>Sources</strong>' + sources.map(sourceHtml).join('') + '</div>' : '') + (role === 'assistant' && messageId ? '<div class="ka-widget__feedback" aria-label="Rate this answer"><span>Was this helpful?</span><button type="button" data-rating="1" title="Helpful" aria-label="Helpful">👍</button><button type="button" data-rating="-1" title="Not helpful" aria-label="Not helpful">👎</button></div>' : '');
             messages.appendChild(article);
             messages.scrollTop = messages.scrollHeight;

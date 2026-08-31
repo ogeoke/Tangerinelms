@@ -32,3 +32,27 @@
 .ka-widget__message--assistant .ka-widget__message-meta {
     justify-content: flex-start;
 }
+
+.ka-widget__date-separator {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    width: 100%;
+    margin: .5rem 0 .8rem;
+    color: #98a2b3;
+    font-size: .66rem;
+    font-weight: 600;
+}
+
+.ka-widget__date-separator::before,
+.ka-widget__date-separator::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #e4e7ec;
+}
+
+.ka-widget__date-separator span {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}

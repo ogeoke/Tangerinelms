@@ -2,7 +2,7 @@
 $kaRole = (string)$message['role'];
 $kaTimestamp = \Plugin\KnowledgeAssistant\Support\KnowledgeChatTimestamp::format((string)($message['created_at'] ?? ''));
 ?>
-<article class="ka-message ka-message--<?= $kaRole === 'user' ? 'user' : 'assistant' ?>" data-message-id="<?= (int)$message['id'] ?>">
+<article class="ka-message ka-message--<?= $kaRole === 'user' ? 'user' : 'assistant' ?>" data-message-id="<?= (int)$message['id'] ?>" data-message-date="<?= htmlspecialchars($kaTimestamp['date_key'], ENT_QUOTES, 'UTF-8') ?>" data-message-date-label="<?= htmlspecialchars($kaTimestamp['date_label'], ENT_QUOTES, 'UTF-8') ?>">
     <div class="ka-message-meta">
         <span class="ka-message-label"><?= $kaRole === 'user' ? 'You' : 'Assistant' ?></span>
         <?php if ($kaTimestamp['created_at_display'] !== ''): ?>

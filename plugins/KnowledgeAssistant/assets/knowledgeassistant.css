@@ -422,6 +422,31 @@
     justify-content: flex-start;
 }
 
+.ka-date-separator {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    width: 100%;
+    margin: .75rem 0 1.25rem;
+    color: #98a2b3;
+    font-size: .72rem;
+    font-weight: 600;
+}
+
+.ka-date-separator::before,
+.ka-date-separator::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #e4e7ec;
+}
+
+.ka-date-separator span {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
 .ka-bubble {
     display: inline-block;
     width: fit-content;

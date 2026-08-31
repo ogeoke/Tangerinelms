@@ -18,7 +18,17 @@
             <?php if (!$messages): ?>
                 <?php include __DIR__ . '/_empty_chat.php'; ?>
             <?php else: ?>
+                <?php $kaPreviousMessageDate = null; ?>
                 <?php foreach ($messages as $message): ?>
+                    <?php
+                    $kaMessageTimestamp = \Plugin\KnowledgeAssistant\Support\KnowledgeChatTimestamp::format((string)($message['created_at'] ?? ''));
+                    if ($kaMessageTimestamp['date_key'] !== '' && $kaMessageTimestamp['date_key'] !== $kaPreviousMessageDate) {
+                        $kaDateKey = $kaMessageTimestamp['date_key'];
+                        $kaDateLabel = $kaMessageTimestamp['date_label'];
+                        include __DIR__ . '/_date_separator.php';
+                        $kaPreviousMessageDate = $kaDateKey;
+                    }
+                    ?>
                     <?php include __DIR__ . '/_chat_message.php'; ?>
                 <?php endforeach; ?>
             <?php endif; ?>

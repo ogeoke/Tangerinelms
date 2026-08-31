@@ -34,11 +34,36 @@
     };
     var localTimestamp = function () {
         var now = new Date();
+        var dateKey = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
         return {
             created_at_iso: now.toISOString(),
             created_at_display: now.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}),
-            created_at_title: now.toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'})
+            created_at_title: now.toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'}),
+            date_key: dateKey,
+            date_label: 'Today'
         };
+    };
+    var dateSeparatorHtml = function (dateKey, dateLabel) {
+        return '<div class="ka-date-separator" data-date="' + esc(dateKey) + '"><span>' + esc(dateLabel) + '</span></div>';
+    };
+    var ensureDateSeparator = function (timestamp) {
+        if (!timestamp || !timestamp.date_key) return;
+        var rendered = messages.querySelectorAll('.ka-message');
+        var lastMessage = rendered.length ? rendered[rendered.length - 1] : null;
+        if (!lastMessage || lastMessage.dataset.messageDate !== timestamp.date_key) {
+            messages.insertAdjacentHTML('beforeend', dateSeparatorHtml(timestamp.date_key, timestamp.date_label || timestamp.date_key));
+        }
+    };
+    var rebuildDateSeparators = function () {
+        messages.querySelectorAll('.ka-date-separator').forEach(function (separator) { separator.remove(); });
+        var previousDate = null;
+        messages.querySelectorAll('.ka-message').forEach(function (article) {
+            var dateKey = article.dataset.messageDate || '';
+            if (dateKey && dateKey !== previousDate) {
+                article.insertAdjacentHTML('beforebegin', dateSeparatorHtml(dateKey, article.dataset.messageDateLabel || dateKey));
+                previousDate = dateKey;
+            }
+        });
     };
     var timestampHtml = function (timestamp) {
         if (!timestamp || !timestamp.created_at_display) return '';
@@ -48,17 +73,25 @@
         if (!article || !timestamp) return;
         var meta = article.querySelector('.ka-message-meta');
         if (!meta) return;
-        meta.querySelectorAll('.ka-message-separator, .ka-message-time').forEach(function (node) { node.remove(); });
+        meta.querySelectorAll('.ka-message-separator, .ka-message-time').forEach(function (node) {
+            node.remove();
+        });
         meta.insertAdjacentHTML('beforeend', timestampHtml(timestamp));
         if (timestamp.id) article.dataset.messageId = String(timestamp.id);
+        if (timestamp.date_key) article.dataset.messageDate = timestamp.date_key;
+        if (timestamp.date_label) article.dataset.messageDateLabel = timestamp.date_label;
+        rebuildDateSeparators();
     };
     var addMessage = function (role, text, sources, id, timestamp) {
         var empty = messages.querySelector('.ka-empty');
         var displayedSources = uniqueSources(sources);
         if (empty) empty.remove();
+        ensureDateSeparator(timestamp);
         var article = document.createElement('article');
         article.className = 'ka-message ka-message--' + role;
         if (id) article.dataset.messageId = id;
+        if (timestamp && timestamp.date_key) article.dataset.messageDate = timestamp.date_key;
+        if (timestamp && timestamp.date_label) article.dataset.messageDateLabel = timestamp.date_label;
         article.innerHTML = '<div class="ka-message-meta"><span class="ka-message-label">' + (role === 'user' ? 'You' : 'Assistant') + '</span>' + timestampHtml(timestamp) + '</div><div class="ka-bubble">' + esc(text).replace(/\n/g, '<br>') + '</div>' + (displayedSources.length ? '<div class="ka-sources"><h4><i class="fas fa-link" aria-hidden="true"></i> Sources</h4>' + displayedSources.map(sourceHtml).join('') + '</div>' : '') + (role === 'assistant' ? '<div class="ka-feedback" aria-label="Rate this answer"><button type="button" data-rating="1" title="Helpful">👍</button><button type="button" data-rating="-1" title="Not helpful">👎</button></div>' : '');
         messages.appendChild(article);
         scrollToLatest();
@@ -81,7 +114,10 @@
                 var link = document.createElement('a');
                 link.className = 'is-active';
                 link.href = 'index.php?r=lms/knowledgeassistant/show&id=' + encodeURIComponent(conversationId);
-                link.innerHTML = '<i class="far fa-comment" aria-hidden="true"></i><span class="ka-conversation-title">' + esc(conversationTitle) + '</span><time datetime="' + new Date().toISOString() + '">' + esc(new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'})) + '</time>';
+                link.innerHTML = '<i class="far fa-comment" aria-hidden="true"></i><span class="ka-conversation-title">' + esc(conversationTitle) + '</span><time datetime="' + new Date().toISOString() + '">' + esc(new Date().toLocaleTimeString([], {
+                    hour: 'numeric',
+                    minute: '2-digit'
+                })) + '</time>';
                 nav.insertBefore(link, nav.firstChild);
             }
         }

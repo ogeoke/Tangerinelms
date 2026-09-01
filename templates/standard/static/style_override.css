@@ -2983,10 +2983,12 @@ body .course-box__cover {
   justify-content: center !important;
   align-items: center !important;
   position: relative !important;
-  background-size: initial !important;
+  background-size: cover !important;
   background-position: center !important;
+  background-repeat: no-repeat !important;
   background-color: transparent !important;
-  overflow: visible !important;
+  overflow: hidden !important;
+  border-radius: 8px 8px 0 0 !important;
 }
 
 body .mycourses-list .course-box__cover-img {
@@ -2994,8 +2996,7 @@ body .mycourses-list .course-box__cover-img {
   height: 100% !important;
   object-fit: cover !important;
   display: block !important;
-  border-top-left-radius: 8px !important;
-  border-top-right-radius: 8px !important;
+  border-radius: inherit !important;
 }
 
 /* Options Button & Dropdown Overlay */

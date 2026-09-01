@@ -23,6 +23,7 @@
   --theme-chart-text: var(--color-wrapper-text, #323338);
   --theme-chart-grid: rgba(50, 51, 56, 0.12);
   --theme-chart-neutral: var(--color-grey-04, #52627a);
+  --theme-chart-stroke: var(--color-white, #ffffff);
   --theme-shadow: rgba(0, 0, 0, 0.12);
   --theme-header: var(--theme-surface);
   --theme-header-height: var(--onegov-header-height, 80px);
@@ -57,6 +58,7 @@ body.light-skin {
   --theme-chart-text: var(--color-dark, var(--color-wrapper-text, #323338));
   --theme-chart-grid: rgba(50, 51, 56, 0.12);
   --theme-chart-neutral: var(--color-grey-04, #52627a);
+  --theme-chart-stroke: var(--color-white, #ffffff);
   --theme-shadow: rgba(0, 0, 0, 0.12);
 }
 
@@ -79,6 +81,7 @@ body.dark-skin {
   --theme-chart-text: #e7e7e7;
   --theme-chart-grid: rgba(231, 231, 231, 0.18);
   --theme-chart-neutral: #9a9a9a;
+  --theme-chart-stroke: #1f1f1f;
   --theme-shadow: rgba(0, 0, 0, 0.55);
   --theme-header: #0b0b0b;
 
@@ -191,7 +194,7 @@ body.dark-skin .card .card-header,
 body.dark-skin .card .card-footer,
 body.dark-skin .modal-header,
 body.dark-skin .modal-footer {
-  background-color: var(--theme-surface-raised) !important;
+  /* background-color: var(--theme-surface-raised) !important; */
   border-color: var(--theme-border) !important;
   color: var(--theme-text);
 }
@@ -1087,7 +1090,7 @@ body.dark-skin .card .card-footer,
 body.dark-skin .panel-heading,
 body.dark-skin .panel-footer,
 body.dark-skin .profile-tabs-container {
-  background-color: var(--theme-surface-raised) !important;
+  /* background-color: var(--theme-surface-raised) !important; */
   border-color: var(--theme-border) !important;
   color: var(--theme-text) !important;
 }
@@ -1204,16 +1207,24 @@ body.dark-skin .yui-dt-table > tbody > tr:nth-of-type(odd) > td {
 
 body.dark-skin .table-hover > tbody > tr:hover > *,
 body.dark-skin .dataTable.hover > tbody > tr:hover > *,
+body.dark-skin .leaderboard-table > tbody > tr:hover > *,
+body.dark-skin .g-leaderboard-table > tbody > tr:hover > *,
 body.dark-skin .yui-dt-table > tbody > tr:hover > td {
-  --bs-table-hover-bg: var(--theme-primary-soft);
-  background-color: var(--theme-primary-soft) !important;
+  --bs-table-hover-bg: var(--theme-surface-raised) !important;
+  --bs-table-hover-color: var(--theme-heading) !important;
+  background-color: var(--theme-surface-raised) !important;
   color: var(--theme-heading) !important;
 }
 
 body.dark-skin .table > tbody > tr.table-primary > *,
 body.dark-skin .dataTable > tbody > tr.selected > *,
-body.dark-skin .table-primary.bg-theme > * {
-  --bs-table-bg: var(--theme-primary-soft);
+body.dark-skin .table-primary.bg-theme > *,
+body.dark-skin .leaderboard-table > tbody > tr.table-primary > *,
+body.dark-skin .g-leaderboard-table > tbody > tr.table-primary > * {
+  --bs-table-bg: var(--theme-primary-soft) !important;
+  --bs-table-bg-type: var(--theme-primary-soft) !important;
+  --bs-table-bg-state: var(--theme-primary-soft) !important;
+  --bs-table-accent-bg: var(--theme-primary-soft) !important;
   background-color: var(--theme-primary-soft) !important;
   color: var(--theme-heading) !important;
 }
@@ -1288,6 +1299,11 @@ body.dark-skin #treeview1 .ygtvfocus .ygtvlabel:link,
 body.dark-skin #treeview1 .ygtvfocus .ygtvlabel:visited,
 body.dark-skin #treeview1 .ygtvfocus .ygtvlabel:hover {
   background-color: var(--theme-primary-soft) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin.theme-primary tr.ygtvrow:hover > td {
+  background-color: var(--theme-surface-raised) !important;
   color: var(--theme-heading) !important;
 }
 
@@ -1439,9 +1455,15 @@ body.dark-skin .course-box,
 body.dark-skin ._course-box,
 body.dark-skin .course-box__overlay .dropdown-menu,
 body.dark-skin .section-coourse__dropdown-wrapper .dropdown-menu {
-  background-color: var(--theme-surface) !important;
+  background-color: var(--theme-surface-raised) !important;
   border-color: var(--theme-border) !important;
   color: var(--theme-text) !important;
+}
+
+body.dark-skin .mycourses-list ._course-box {
+  background-color: var(--theme-surface-raised) !important;
+  border: 1px solid var(--theme-border) !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28) !important;
 }
 
 body.dark-skin .mycourses-list ._course-box__description,
@@ -1520,6 +1542,19 @@ body.dark-skin .g-leaderboard-table > tbody > tr.table-primary > * {
   color: var(--theme-heading) !important;
 }
 
+/* A selected leaderboard row can also receive the hover state. Keep that
+   interaction dark instead of letting the legacy light-brand fill return. */
+body.dark-skin .leaderboard-table > tbody > tr.table-primary:hover > *,
+body.dark-skin .g-leaderboard-table > tbody > tr.table-primary:hover > * {
+  --bs-table-hover-bg: var(--theme-surface-raised) !important;
+  --bs-table-bg: var(--theme-surface-raised) !important;
+  --bs-table-bg-type: var(--theme-surface-raised) !important;
+  --bs-table-bg-state: var(--theme-surface-raised) !important;
+  --bs-table-accent-bg: var(--theme-surface-raised) !important;
+  background-color: var(--theme-surface-raised) !important;
+  color: var(--theme-heading) !important;
+}
+
 body.dark-skin .g-ranking-number {
   background-color: var(--theme-surface-raised) !important;
   color: var(--theme-text) !important;
@@ -1563,4 +1598,164 @@ body.dark-skin .ct-label {
 
 body.dark-skin .ct-grid {
   stroke: var(--theme-chart-grid) !important;
+}
+
+/* LMS course catalogue and My Courses pages ------------------------------ */
+/*
+ * The course list is loaded into #div_course after the page has rendered.
+ * Its legacy containers use --color-white directly, so the shared surface
+ * rules above cannot override them through semantic tokens alone. Keep those
+ * containers in the dark surface hierarchy without changing light mode.
+ */
+body.dark-skin #div_course,
+body.dark-skin #div_course > #container,
+body.dark-skin #div_course > #container > .clearfix.row,
+body.dark-skin #div_course > #container > .page-header {
+  background-color: var(--theme-background) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin #div_course > #container > .page-header {
+  background-color: transparent !important;
+}
+
+body.dark-skin .mycourses-list.e-learning_courselist,
+body.dark-skin .mycourses-list.catalog_courselist {
+  background-color: var(--theme-surface) !important;
+  border: 1px solid var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .row.course-box__last-visited-container {
+  background-color: var(--theme-background) !important;
+  border-color: var(--theme-border) !important;
+}
+
+body.dark-skin .course__last-visited,
+body.dark-skin .course__last-visited strong,
+body.dark-skin #div_course > #container > .page-header strong {
+  background-color: transparent !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .course-box__last-visited,
+body.dark-skin .course-box__last-visited .course-box__content {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+  box-shadow: 0 4px 16px var(--theme-shadow) !important;
+}
+
+body.dark-skin .course-box__last-visited {
+  border: 1px solid var(--theme-border) !important;
+}
+
+body.dark-skin .course-box__last-visited .course-box__title {
+  color: var(--color-primary) !important;
+}
+
+body.dark-skin .course-box__last-visited .course-box__description,
+body.dark-skin .course-box__last-visited .course-box__closingdate__value {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .course-box__last-visited .course-box__cta {
+  border-color: var(--theme-border) !important;
+}
+
+body.dark-skin .course-box__last-visited .course-box__overlay i {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .course-box__last-visited .progress,
+body.dark-skin .course-box__last-visited .section-coourse__progress-container {
+  background-color: var(--theme-surface-muted) !important;
+  border-color: var(--theme-border) !important;
+}
+
+/* The legacy filter widget gives inactive pills and action links a light
+   --color-grey fill. Give them dark controls while preserving the active
+   client-primary state. */
+body.dark-skin .filterBar__legacyContainer,
+body.dark-skin .filterBar__advanced,
+body.dark-skin .filterBar__mainsearch,
+body.dark-skin .filterBar__buttons,
+body.dark-skin .filterBar__buttons > ul,
+body.dark-skin .filterBar__mobile {
+  background-color: transparent !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .content-wrapper .quick_search_form.filterBar .filterBar__button .filterBar__buttonLink,
+body.dark-skin .content-wrapper .quick_search_form.filterBar .filterBar__buttonLink,
+body.dark-skin #course_search_filter_set1,
+body.dark-skin #course_search_filter_reset {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .content-wrapper .quick_search_form.filterBar .filterBar__button .filterBar__buttonLink:hover,
+body.dark-skin .content-wrapper .quick_search_form.filterBar .filterBar__buttonLink:hover,
+body.dark-skin #course_search_filter_set1:hover,
+body.dark-skin #course_search_filter_reset:hover {
+  background-color: var(--theme-surface-muted) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .content-wrapper .quick_search_form.filterBar .filterBar__button.selected .filterBar__buttonLink,
+body.dark-skin .content-wrapper .quick_search_form.filterBar .filterBar__button.selected .filterBar__buttonLink:hover {
+  background-color: var(--color-primary) !important;
+  border-color: var(--theme-text) !important;
+  color: var(--color-primary-text, #ffffff) !important;
+}
+
+body.dark-skin .content-wrapper .quick_search_form.filterBar .filterBar__button .filterBar__buttonLink:hover::before,
+body.dark-skin .content-wrapper .quick_search_form.filterBar .filterBar__button.selected .filterBar__buttonLink::before {
+  background-color: var(--theme-text) !important;
+}
+
+body.dark-skin .filterBar .bootstrap-select > .dropdown-toggle,
+body.dark-skin .filterBar .bootstrap-select .dropdown-menu,
+body.dark-skin .filterBar .bootstrap-select .dropdown-menu .inner,
+body.dark-skin .filterBar .dropdown-menu {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .filterBar .bootstrap-select .dropdown-menu li a,
+body.dark-skin .filterBar .bootstrap-select .dropdown-menu li a span,
+body.dark-skin .filterBar .dropdown-menu .dropdown-item {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .filterBar .bootstrap-select .dropdown-menu li a:hover,
+body.dark-skin .filterBar .bootstrap-select .dropdown-menu li.selected a,
+body.dark-skin .filterBar .dropdown-menu .dropdown-item:hover,
+body.dark-skin .filterBar .dropdown-menu .dropdown-item:focus {
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .filterBar__searchInput .btn,
+body.dark-skin .filterBar__searchInput .btn:hover,
+body.dark-skin .filterBar__searchInput .btn:focus {
+  background-color: var(--theme-control) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+/* Keep text inside green course actions readable. The global dark link rule
+   intentionally makes ordinary content links brand-colored, but it must not
+   recolor text placed on a brand-colored CTA. */
+body.dark-skin .content-wrapper .mycourses-list ._course-box__cta a.forma-button,
+body.dark-skin .content-wrapper .mycourses-list ._course-box__cta a.forma-button .forma-button__label,
+body.dark-skin .content-wrapper .course-box__last-visited .course-box__cta a.forma-button,
+body.dark-skin .content-wrapper .course-box__last-visited .course-box__cta a.forma-button .forma-button__label {
+  color: var(--color-primary-text, #ffffff) !important;
 }

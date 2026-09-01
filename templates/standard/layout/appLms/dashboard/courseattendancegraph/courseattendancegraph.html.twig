@@ -33,6 +33,7 @@
               textColor: bodyStyles.getPropertyValue('--theme-chart-text').trim() || '#323338',
               gridColor: bodyStyles.getPropertyValue('--theme-chart-grid').trim() || 'rgba(50, 51, 56, 0.12)',
               neutralColor: bodyStyles.getPropertyValue('--theme-surface-muted').trim() || '#f5f6f8',
+              strokeColor: bodyStyles.getPropertyValue('--theme-chart-stroke').trim() || '#ffffff',
               tooltipTheme: isDark ? 'dark' : 'light'
           };
       }
@@ -66,6 +67,10 @@
           }
         }],
 		colors:{{ block.coursesInfo.colors|json_encode|raw }},
+        stroke: {
+          colors: [initialChartTheme.strokeColor],
+          width: 2
+        },
         legend: {
           position: 'bottom',
           horizontalAlign: 'center',
@@ -183,6 +188,9 @@
                   labels: {
                       colors: chartTheme.textColor
                   }
+              },
+              stroke: {
+                  colors: [chartTheme.strokeColor]
               },
               tooltip: {
                   theme: chartTheme.tooltipTheme

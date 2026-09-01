@@ -17,10 +17,11 @@
         node.textContent = value == null ? '' : String(value);
         return node.innerHTML;
     };
-    var postConversationAction = async function (url, conversationId) {
+    var postConversationAction = async function (url, conversationId, extra) {
         var data = new FormData();
         data.append('authentic_request', app.dataset.authenticRequest);
         data.append('conversation_id', String(conversationId));
+        Object.keys(extra || {}).forEach(function (key) { data.append(key, extra[key]); });
         var response = await fetch(url, {method: 'POST', body: data, credentials: 'same-origin'});
         var json = await response.json();
         if (!json.success) throw new Error(json.message || 'The conversation could not be updated.');
@@ -42,8 +43,8 @@
         var empty = nav.querySelector('.ka-conversation-empty');
         if (empty) empty.remove();
         var row = document.createElement('div');
-        row.className = 'ka-conversation-row'; row.dataset.conversationId = String(id);
-        row.innerHTML = '<a href="index.php?r=lms/knowledgeassistant/show&amp;id=' + encodeURIComponent(id) + '"><i class="far fa-comment" aria-hidden="true"></i><span class="ka-conversation-title">' + esc(title) + '</span><time datetime="' + new Date().toISOString() + '">Now</time></a><button type="button" class="ka-conversation-menu" aria-label="Conversation actions" aria-expanded="false"><i class="fas fa-ellipsis-v"></i></button><div class="ka-conversation-menu-popover" hidden><button type="button" class="ka-archive-action"><i class="fas fa-archive"></i> Archive chat</button></div>';
+        row.className = 'ka-conversation-row'; row.dataset.conversationId = String(id); row.dataset.conversationTitle = title;
+        row.innerHTML = '<a href="index.php?r=lms/knowledgeassistant/show&amp;id=' + encodeURIComponent(id) + '"><i class="far fa-comment" aria-hidden="true"></i><span class="ka-conversation-title">' + esc(title) + '</span><time datetime="' + new Date().toISOString() + '">Now</time></a><button type="button" class="ka-conversation-menu" aria-label="Conversation actions" aria-expanded="false"><i class="fas fa-ellipsis-v"></i></button><div class="ka-conversation-menu-popover" hidden><button type="button" class="ka-rename-action"><i class="fas fa-pencil-alt"></i> Rename chat</button><button type="button" class="ka-archive-action"><i class="fas fa-archive"></i> Archive chat</button></div>';
         nav.prepend(row);
         return row;
     };
@@ -53,8 +54,8 @@
         var empty = nav.querySelector('.ka-conversation-empty');
         if (empty) empty.remove();
         var row = document.createElement('div');
-        row.className = 'ka-conversation-row ka-conversation-row--archived'; row.dataset.conversationId = String(id);
-        row.innerHTML = '<a href="index.php?r=lms/knowledgeassistant/show&amp;id=' + encodeURIComponent(id) + '"><i class="fas fa-archive"></i><span class="ka-conversation-title">' + esc(title) + '</span><time datetime="' + new Date().toISOString() + '">Today</time></a><button type="button" class="ka-restore-action" aria-label="Restore ' + esc(title) + '"><i class="fas fa-undo"></i></button>';
+        row.className = 'ka-conversation-row ka-conversation-row--archived'; row.dataset.conversationId = String(id); row.dataset.conversationTitle = title;
+        row.innerHTML = '<a href="index.php?r=lms/knowledgeassistant/show&amp;id=' + encodeURIComponent(id) + '"><i class="fas fa-archive"></i><span class="ka-conversation-title">' + esc(title) + '</span><time datetime="' + new Date().toISOString() + '">Today</time></a><button type="button" class="ka-conversation-menu" aria-label="Conversation actions" aria-expanded="false"><i class="fas fa-ellipsis-v"></i></button><div class="ka-conversation-menu-popover" hidden><button type="button" class="ka-rename-action"><i class="fas fa-pencil-alt"></i> Rename chat</button><button type="button" class="ka-restore-action"><i class="fas fa-undo"></i> Restore chat</button></div>';
         nav.prepend(row);
     };
     var uniqueSources = function (sources) {
@@ -159,6 +160,11 @@
     };
     var pendingArchive = null;
     var confirmDialog = app.querySelector('.ka-confirm');
+    var renameDialog = app.querySelector('.ka-rename-dialog');
+    var renameForm = renameDialog.querySelector('form');
+    var renameInput = renameDialog.querySelector('input');
+    var renameError = renameDialog.querySelector('.ka-rename-error');
+    var pendingRename = null;
     var closeConfirm = function () {
         if (!confirmDialog) return;
         confirmDialog.hidden = true; pendingArchive = null;
@@ -183,6 +189,16 @@
             pendingArchive.querySelector('.ka-conversation-menu-popover').hidden = true;
             confirmDialog.hidden = false;
             confirmDialog.querySelector('.ka-confirm-archive').focus();
+            return;
+        }
+        var rename = event.target.closest('.ka-rename-action');
+        if (rename) {
+            pendingRename = rename.closest('.ka-conversation-row');
+            pendingRename.querySelector('.ka-conversation-menu-popover').hidden = true;
+            renameInput.value = pendingRename.dataset.conversationTitle || pendingRename.querySelector('.ka-conversation-title').textContent;
+            renameError.textContent = '';
+            renameDialog.hidden = false;
+            renameInput.focus(); renameInput.select();
             return;
         }
         if (event.target.closest('.ka-confirm-cancel') || event.target === confirmDialog) { closeConfirm(); return; }
@@ -219,6 +235,25 @@
             } catch (error) { status.textContent = error.message; }
         }
     });
+    renameForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        if (!pendingRename) return;
+        var title = renameInput.value.trim();
+        if (!title) { renameError.textContent = 'Chat title is required.'; return; }
+        try {
+            var json = await postConversationAction(app.dataset.renameUrl, pendingRename.dataset.conversationId, {title: title});
+            app.querySelectorAll('.ka-conversation-row[data-conversation-id="' + json.data.conversation_id + '"]').forEach(function (row) {
+                row.dataset.conversationTitle = json.data.title;
+                var titleNode = row.querySelector('.ka-conversation-title');
+                titleNode.textContent = json.data.title; titleNode.title = json.data.title;
+                var menuButton = row.querySelector('.ka-conversation-menu');
+                if (menuButton) menuButton.setAttribute('aria-label', 'Actions for ' + json.data.title);
+            });
+            renameDialog.hidden = true; pendingRename = null; status.textContent = 'Chat renamed.';
+            window.setTimeout(function () { status.textContent = ''; }, 2200);
+        } catch (error) { renameError.textContent = error.message; }
+    });
+    renameDialog.querySelector('.ka-rename-cancel').addEventListener('click', function () { renameDialog.hidden = true; pendingRename = null; });
     var submitQuestion = async function (value) {
         var question = String(value || '').trim();
         if (!question || send.disabled) return;
@@ -296,6 +331,10 @@
         }
     });
     input.addEventListener('input', resizeInput);
-    document.addEventListener('keydown', function (event) { if (event.key === 'Escape' && confirmDialog && !confirmDialog.hidden) closeConfirm(); });
+    document.addEventListener('keydown', function (event) {
+        if (event.key !== 'Escape') return;
+        if (renameDialog && !renameDialog.hidden) { renameDialog.hidden = true; pendingRename = null; return; }
+        if (confirmDialog && !confirmDialog.hidden) closeConfirm();
+    });
     scrollToLatest();
 }());

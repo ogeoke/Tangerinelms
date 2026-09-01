@@ -5,7 +5,7 @@ $kaWidgetEscape = static function ($value): string {
 ?>
 <link rel="stylesheet" href="<?= $kaWidgetEscape($widget['basePath']) ?>/plugins/KnowledgeAssistant/assets/knowledge-assistant-widget.css?v=<?= (int)filemtime(_plugins_ . '/KnowledgeAssistant/assets/knowledge-assistant-widget.css') ?>">
 <link rel="stylesheet" href="<?= $kaWidgetEscape($widget['basePath']) ?>/plugins/KnowledgeAssistant/assets/knowledge-assistant-widget-timestamps.css?v=<?= (int)filemtime(_plugins_ . '/KnowledgeAssistant/assets/knowledge-assistant-widget-timestamps.css') ?>">
-<div class="ka-widget" data-user-id="<?= (int)$widget['userId'] ?>" data-authentic-request="<?= $kaWidgetEscape($widget['authenticRequest']) ?>" data-ask-url="<?= $kaWidgetEscape($widget['askUrl']) ?>" data-state-url="<?= $kaWidgetEscape($widget['stateUrl']) ?>" data-conversations-url="<?= $kaWidgetEscape($widget['conversationsUrl']) ?>" data-archive-url="<?= $kaWidgetEscape($widget['archiveUrl']) ?>" data-restore-url="<?= $kaWidgetEscape($widget['restoreUrl']) ?>" data-suggestions-url="<?= $kaWidgetEscape($widget['suggestionsUrl']) ?>" data-feedback-url="<?= $kaWidgetEscape($widget['feedbackUrl']) ?>" data-full-url="<?= $kaWidgetEscape($widget['fullUrl']) ?>">
+<div class="ka-widget" data-user-id="<?= (int)$widget['userId'] ?>" data-authentic-request="<?= $kaWidgetEscape($widget['authenticRequest']) ?>" data-ask-url="<?= $kaWidgetEscape($widget['askUrl']) ?>" data-state-url="<?= $kaWidgetEscape($widget['stateUrl']) ?>" data-conversations-url="<?= $kaWidgetEscape($widget['conversationsUrl']) ?>" data-archive-url="<?= $kaWidgetEscape($widget['archiveUrl']) ?>" data-restore-url="<?= $kaWidgetEscape($widget['restoreUrl']) ?>" data-rename-url="<?= $kaWidgetEscape($widget['renameUrl']) ?>" data-suggestions-url="<?= $kaWidgetEscape($widget['suggestionsUrl']) ?>" data-feedback-url="<?= $kaWidgetEscape($widget['feedbackUrl']) ?>" data-full-url="<?= $kaWidgetEscape($widget['fullUrl']) ?>">
     <button class="ka-widget__trigger" type="button" aria-label="Open Knowledge Assistant" aria-expanded="false" aria-controls="ka-widget-panel">
         <i class="fa fa-comments" aria-hidden="true"></i><span class="ka-widget__sparkle" aria-hidden="true">✦</span>
     </button>
@@ -51,6 +51,7 @@ $kaWidgetEscape = static function ($value): string {
                 </form>
             </main>
             <div class="ka-widget__confirm" hidden role="dialog" aria-modal="true" aria-labelledby="ka-widget-confirm-title"><div><strong id="ka-widget-confirm-title">Archive this chat?</strong><p>You can restore it later from Archived Chats.</p><span><button type="button" class="ka-widget__confirm-archive">Archive</button><button type="button" class="ka-widget__confirm-cancel">Cancel</button></span></div></div>
+            <div class="ka-widget__rename" hidden role="dialog" aria-modal="true" aria-labelledby="ka-widget-rename-title"><form><strong id="ka-widget-rename-title">Rename chat</strong><label for="ka-widget-rename-input">Chat title</label><input id="ka-widget-rename-input" maxlength="150" required><p class="ka-widget__rename-error" role="alert"></p><span><button type="submit" class="ka-widget__rename-save">Save</button><button type="button" class="ka-widget__rename-cancel">Cancel</button></span></form></div>
         </div>
     </section>
 </div>

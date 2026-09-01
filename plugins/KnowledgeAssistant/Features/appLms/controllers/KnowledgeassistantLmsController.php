@@ -47,7 +47,7 @@ class KnowledgeassistantLmsController extends LmsController
         }
         $suggestions = $messages ? [] : (new KnowledgeChatSuggestionService())->getSuggestions(\FormaLms\lib\FormaUser::getCurrentUser(), 4);
         $conversationService = new KnowledgeChatConversationService();
-        $this->render('show', ['conversations' => $conversationService->activeForUser($userId), 'archivedConversations' => $conversationService->archivedForUser($userId), 'conversationId' => $conversationId, 'isArchived' => $isArchived, 'messages' => $messages, 'suggestions' => $suggestions, 'authenticRequest' => \Util::getSignature(), 'askUrl' => 'index.php?r=lms/knowledgeassistant/ask', 'archiveUrl' => 'index.php?r=lms/knowledgeassistant/archive', 'restoreUrl' => 'index.php?r=lms/knowledgeassistant/restore', 'suggestionsUrl' => 'index.php?r=lms/knowledgeassistant/suggestions', 'feedbackUrl' => 'index.php?r=lms/knowledgeassistant/feedback']);
+        $this->render('show', ['conversations' => $conversationService->activeForUser($userId), 'archivedConversations' => $conversationService->archivedForUser($userId), 'conversationId' => $conversationId, 'isArchived' => $isArchived, 'messages' => $messages, 'suggestions' => $suggestions, 'authenticRequest' => \Util::getSignature(), 'askUrl' => 'index.php?r=lms/knowledgeassistant/ask', 'archiveUrl' => 'index.php?r=lms/knowledgeassistant/archive', 'restoreUrl' => 'index.php?r=lms/knowledgeassistant/restore', 'renameUrl' => 'index.php?r=lms/knowledgeassistant/rename', 'suggestionsUrl' => 'index.php?r=lms/knowledgeassistant/suggestions', 'feedbackUrl' => 'index.php?r=lms/knowledgeassistant/feedback']);
     }
 
     public function suggestions()
@@ -140,6 +140,19 @@ class KnowledgeassistantLmsController extends LmsController
         try {
             (new KnowledgeChatConversationService())->restoreOwned((int)($_POST['conversation_id'] ?? 0), $this->userId());
             $this->json(['success' => true, 'message' => 'Conversation restored.']);
+        } catch (RuntimeException $e) {
+            $this->json(['success' => false, 'message' => $e->getMessage()], $e->getMessage() === 'Conversation not found.' ? 403 : 409);
+        }
+    }
+
+    public function rename()
+    {
+        \Util::checkSignature();
+        try {
+            $data = (new KnowledgeChatConversationService())->renameOwned((int)($_POST['conversation_id'] ?? 0), $this->userId(), (string)($_POST['title'] ?? ''));
+            $this->json(['success' => true, 'message' => 'Chat renamed.', 'data' => $data]);
+        } catch (InvalidArgumentException $e) {
+            $this->json(['success' => false, 'message' => $e->getMessage()], 422);
         } catch (RuntimeException $e) {
             $this->json(['success' => false, 'message' => $e->getMessage()], $e->getMessage() === 'Conversation not found.' ? 403 : 409);
         }

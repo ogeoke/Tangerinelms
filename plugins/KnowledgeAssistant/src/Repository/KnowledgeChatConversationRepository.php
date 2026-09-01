@@ -72,7 +72,12 @@ final class KnowledgeChatConversationRepository extends SqlRepository
 
     public function updateTitle(int $id, string $title): void
     {
-        sql_query('UPDATE knowledge_chat_conversations SET title = ' . $this->q($title) . ', updated_at = ' . $this->now() . ' WHERE id = ' . $id);
+        sql_query('UPDATE knowledge_chat_conversations SET title = ' . $this->q($title) . ', updated_at = ' . $this->now() . ' WHERE id = ' . $id . ' AND title_is_custom = 0');
+    }
+
+    public function renameOwned(int $id, int $userId, string $title): bool
+    {
+        return (bool)sql_query('UPDATE knowledge_chat_conversations SET title = ' . $this->q($title) . ', title_is_custom = 1, updated_at = ' . $this->now() . ' WHERE id = ' . $id . ' AND user_id = ' . $userId);
     }
 
     public function permanentlyDelete(int $id): bool

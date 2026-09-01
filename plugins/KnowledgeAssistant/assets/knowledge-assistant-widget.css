@@ -271,7 +271,7 @@
 .ka-widget__conversation-popover {
     position: absolute; z-index: 4; top: 36px; right: 0; min-width: 140px; padding: .3rem; border: 1px solid #e4e7ec; border-radius: 8px; background: #fff; box-shadow: 0 8px 20px rgba(16,24,40,.14)
 }
-.ka-widget__conversation-popover button { width: 100%; padding: .5rem; border: 0; border-radius: 5px; background: transparent; color: #344054; text-align: left; cursor: pointer }
+.ka-widget__conversation-popover button { width: 100%; height: auto; padding: .5rem; border: 0; border-radius: 5px; background: transparent; color: #344054; text-align: left; cursor: pointer }
 .ka-widget__conversation-popover button:hover { background: #f2f4f7 }
 
 .ka-widget__conversation.is-active {
@@ -315,6 +315,17 @@
 .ka-widget__confirm span { display: flex; justify-content: flex-end; gap: .4rem }
 .ka-widget__confirm button { padding: .45rem .65rem; border: 1px solid #d0d5dd; border-radius: 6px; background: #fff; cursor: pointer }
 .ka-widget__confirm-archive { border-color: var(--color-primary) !important; background: var(--color-primary) !important; color: #fff }
+
+.ka-widget__rename { position: absolute; z-index: 9; inset: 0; display: grid; place-items: center; padding: 1rem; background: rgba(16,24,40,.38) }
+.ka-widget__rename[hidden] { display: none }
+.ka-widget__rename form { display: flex; width: min(300px, 100%); flex-direction: column; gap: .4rem; padding: 1rem; border-radius: 10px; background: #fff; box-shadow: 0 15px 35px rgba(16,24,40,.22) }
+.ka-widget__rename label { color: #344054; font-size: .72rem; font-weight: 600 }
+.ka-widget__rename input { width: 100%; min-height: 38px; padding: .5rem .6rem; border: 1px solid #cfd4dc; border-radius: 7px; font: inherit; font-size: .8rem }
+.ka-widget__rename input:focus { border-color: var(--color-primary); outline: 3px solid color-mix(in srgb, var(--color-primary) 15%, transparent) }
+.ka-widget__rename-error { min-height: 1rem; margin: 0; color: #b42318; font-size: .68rem }
+.ka-widget__rename span { display: flex; justify-content: flex-end; gap: .4rem }
+.ka-widget__rename button { padding: .45rem .65rem; border: 1px solid #d0d5dd; border-radius: 6px; background: #fff; cursor: pointer }
+.ka-widget__rename-save { border-color: var(--color-primary) !important; background: var(--color-primary) !important; color: #fff }
 
 .ka-widget__sidebar-scrim {
     display: none

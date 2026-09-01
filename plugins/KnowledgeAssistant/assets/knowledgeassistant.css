@@ -254,6 +254,7 @@
 
 .ka-conversation-menu-popover button {
     width: 100%;
+    height: auto;
     padding: .55rem .6rem;
     border: 0;
     border-radius: 6px;
@@ -363,6 +364,17 @@
 .ka-confirm__card p { margin: 0 0 1.1rem; color: #667085 }
 .ka-confirm__card > div { display: flex; gap: .55rem; justify-content: flex-end }
 .ka-confirm-cancel { padding: .55rem .8rem; border: 1px solid #d0d5dd; border-radius: 7px; background: #fff; cursor: pointer }
+
+.ka-rename-dialog { position: absolute; z-index: 21; inset: 0; display: grid; place-items: center; padding: 1rem; background: rgba(16,24,40,.38) }
+.ka-rename-dialog[hidden] { display: none }
+.ka-rename-dialog__card { display: flex; width: min(390px, 100%); flex-direction: column; gap: .5rem; padding: 1.25rem; border-radius: 12px; background: #fff; box-shadow: 0 18px 40px rgba(16,24,40,.22) }
+.ka-rename-dialog__card h3 { margin: 0 0 .25rem }
+.ka-rename-dialog__card label { color: #344054; font-size: .78rem; font-weight: 600 }
+.ka-rename-dialog__card input { width: 100%; min-height: 40px; padding: .55rem .65rem; border: 1px solid #cfd4dc; border-radius: 7px; font: inherit }
+.ka-rename-dialog__card input:focus { border-color: var(--color-primary); outline: 3px solid color-mix(in srgb, var(--color-primary) 15%, transparent) }
+.ka-rename-dialog__card > span { display: flex; justify-content: flex-end; gap: .5rem; margin-top: .35rem }
+.ka-rename-cancel { padding: .55rem .8rem; border: 1px solid #d0d5dd; border-radius: 7px; background: #fff; cursor: pointer }
+.ka-rename-error { min-height: 1rem; color: #b42318; font-size: .75rem }
 
 .ka-chat > header {
     flex: 0 0 auto;

@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS knowledge_chat_conversations (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     title VARCHAR(255) NOT NULL,
+    title_is_custom SMALLINT NOT NULL DEFAULT 0,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NULL,
     archived_at DATETIME NULL,

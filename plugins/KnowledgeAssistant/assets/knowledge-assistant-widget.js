@@ -25,6 +25,10 @@
         var archiveView = root.querySelector('.ka-widget__archive-view');
         var sidebarLabel = root.querySelector('.ka-widget__sidebar-label');
         var confirmDialog = root.querySelector('.ka-widget__confirm');
+        var renameDialog = root.querySelector('.ka-widget__rename');
+        var renameForm = renameDialog.querySelector('form');
+        var renameInput = renameDialog.querySelector('input');
+        var renameError = renameDialog.querySelector('.ka-widget__rename-error');
         var newChat = root.querySelector('.ka-widget__new');
         var messages = root.querySelector('.ka-widget__messages');
         var status = root.querySelector('.ka-widget__status');
@@ -57,6 +61,7 @@
         var conversationsLoaded = false;
         var conversationMode = 'active';
         var pendingArchiveId = 0;
+        var pendingRenameRow = null;
         var suggestionsData = document.querySelector('.ka-widget__suggestions-data');
         var cachedSuggestions = [];
         try {
@@ -205,7 +210,7 @@
 
         function conversationHtml(conversation) {
             var archived = !!conversation.archived;
-            return '<div role="listitem" class="ka-widget__conversation' + (parseInt(conversation.id, 10) === conversationId ? ' is-active' : '') + '" data-conversation-id="' + escapeHtml(conversation.id) + '"><button type="button" class="ka-widget__conversation-open"' + (archived ? ' disabled' : '') + (parseInt(conversation.id, 10) === conversationId ? ' aria-current="true"' : '') + '><span class="ka-widget__conversation-title" title="' + escapeHtml(conversation.title) + '">' + escapeHtml(conversation.title || 'New Chat') + '</span><time class="ka-widget__conversation-time" datetime="' + escapeHtml(conversation.updated_at_iso) + '" title="' + escapeHtml(conversation.updated_at_title) + '">' + escapeHtml(conversation.updated_at_display) + '</time></button>' + (archived ? '<button type="button" class="ka-widget__conversation-restore" title="Restore chat" aria-label="Restore ' + escapeHtml(conversation.title) + '"><i class="fa fa-undo"></i></button>' : '<button type="button" class="ka-widget__conversation-menu" title="Conversation actions" aria-label="Actions for ' + escapeHtml(conversation.title) + '"><i class="fa fa-ellipsis-v"></i></button><div class="ka-widget__conversation-popover" hidden><button type="button" class="ka-widget__conversation-archive"><i class="fa fa-archive"></i> Archive chat</button></div>') + '</div>';
+            return '<div role="listitem" class="ka-widget__conversation' + (parseInt(conversation.id, 10) === conversationId ? ' is-active' : '') + '" data-conversation-id="' + escapeHtml(conversation.id) + '" data-conversation-title="' + escapeHtml(conversation.title) + '"><button type="button" class="ka-widget__conversation-open"' + (archived ? ' disabled' : '') + (parseInt(conversation.id, 10) === conversationId ? ' aria-current="true"' : '') + '><span class="ka-widget__conversation-title" title="' + escapeHtml(conversation.title) + '">' + escapeHtml(conversation.title || 'New Chat') + '</span><time class="ka-widget__conversation-time" datetime="' + escapeHtml(conversation.updated_at_iso) + '" title="' + escapeHtml(conversation.updated_at_title) + '">' + escapeHtml(conversation.updated_at_display) + '</time></button><button type="button" class="ka-widget__conversation-menu" title="Conversation actions" aria-label="Actions for ' + escapeHtml(conversation.title) + '"><i class="fa fa-ellipsis-v"></i></button><div class="ka-widget__conversation-popover" hidden><button type="button" class="ka-widget__conversation-rename"><i class="fa fa-pencil"></i> Rename chat</button>' + (archived ? '<button type="button" class="ka-widget__conversation-restore"><i class="fa fa-undo"></i> Restore chat</button>' : '<button type="button" class="ka-widget__conversation-archive"><i class="fa fa-archive"></i> Archive chat</button>') + '</div></div>';
         }
 
         async function loadConversationList(force) {
@@ -235,10 +240,11 @@
             setConversation(0);
         }
 
-        async function postConversationAction(url, id) {
+        async function postConversationAction(url, id, extra) {
             var data = new FormData();
             data.append('authentic_request', root.dataset.authenticRequest);
             data.append('conversation_id', String(id));
+            Object.keys(extra || {}).forEach(function (key) { data.append(key, extra[key]); });
             var response = await fetch(url, {method: 'POST', body: data, credentials: 'same-origin'});
             var json = await response.json();
             if (!json.success) throw new Error(json.message || 'The conversation could not be updated.');
@@ -328,6 +334,14 @@
                 confirmDialog.querySelector('.ka-widget__confirm-archive').focus();
                 return;
             }
+            var renameAction = event.target.closest('.ka-widget__conversation-rename');
+            if (renameAction) {
+                pendingRenameRow = renameAction.closest('.ka-widget__conversation');
+                pendingRenameRow.querySelector('.ka-widget__conversation-popover').hidden = true;
+                renameInput.value = pendingRenameRow.dataset.conversationTitle || pendingRenameRow.querySelector('.ka-widget__conversation-title').textContent;
+                renameError.textContent = ''; renameDialog.hidden = false; renameInput.focus(); renameInput.select();
+                return;
+            }
             if (event.target.closest('.ka-widget__confirm-cancel')) { confirmDialog.hidden = true; pendingArchiveId = 0; return; }
             if (event.target.closest('.ka-widget__confirm-archive') && pendingArchiveId) {
                 try {
@@ -391,6 +405,26 @@
             }
         });
 
+        renameForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            if (!pendingRenameRow) return;
+            var title = renameInput.value.trim();
+            if (!title) { renameError.textContent = 'Chat title is required.'; return; }
+            try {
+                var json = await postConversationAction(root.dataset.renameUrl, pendingRenameRow.dataset.conversationId, {title: title});
+                conversationList.querySelectorAll('.ka-widget__conversation[data-conversation-id="' + json.data.conversation_id + '"]').forEach(function (row) {
+                    row.dataset.conversationTitle = json.data.title;
+                    var titleNode = row.querySelector('.ka-widget__conversation-title');
+                    titleNode.textContent = json.data.title; titleNode.title = json.data.title;
+                    var menuButton = row.querySelector('.ka-widget__conversation-menu');
+                    if (menuButton) menuButton.setAttribute('aria-label', 'Actions for ' + json.data.title);
+                });
+                renameDialog.hidden = true; pendingRenameRow = null; status.textContent = 'Chat renamed.';
+                window.setTimeout(function () { status.textContent = ''; }, 2200);
+            } catch (error) { renameError.textContent = error.message; }
+        });
+        renameDialog.querySelector('.ka-widget__rename-cancel').addEventListener('click', function () { renameDialog.hidden = true; pendingRenameRow = null; });
+
         if (window.KnowledgeAssistantSuggestions) window.KnowledgeAssistantSuggestions.bind(root, form, input, '.ka-starter', function () {
             return send.disabled || loadingConversation;
         });
@@ -439,6 +473,7 @@
 
         document.addEventListener('keydown', function (event) {
             if (event.key !== 'Escape' || !panel.classList.contains('is-open')) return;
+            if (renameDialog && !renameDialog.hidden) { renameDialog.hidden = true; pendingRenameRow = null; return; }
             if (confirmDialog && !confirmDialog.hidden) { confirmDialog.hidden = true; pendingArchiveId = 0; return; }
             if (panel.classList.contains('is-sidebar-open')) setSidebar(false, true);
             else closePanel();

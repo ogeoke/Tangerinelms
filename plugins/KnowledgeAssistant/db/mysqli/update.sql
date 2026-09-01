@@ -5,6 +5,11 @@ PREPARE ka_stmt FROM @ka_sql;
 EXECUTE ka_stmt;
 DEALLOCATE PREPARE ka_stmt;
 
+SET @ka_sql = IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'knowledge_chat_conversations' AND COLUMN_NAME = 'title_is_custom') = 0, 'ALTER TABLE knowledge_chat_conversations ADD title_is_custom SMALLINT NOT NULL DEFAULT 0 AFTER title', 'SELECT 1');
+PREPARE ka_stmt FROM @ka_sql;
+EXECUTE ka_stmt;
+DEALLOCATE PREPARE ka_stmt;
+
 SET @ka_sql = IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'knowledge_chat_conversations' AND COLUMN_NAME = 'archived_by') = 0, 'ALTER TABLE knowledge_chat_conversations ADD archived_by INT NULL AFTER archived_at', 'SELECT 1');
 PREPARE ka_stmt FROM @ka_sql;
 EXECUTE ka_stmt;

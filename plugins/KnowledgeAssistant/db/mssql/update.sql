@@ -3,6 +3,9 @@
 IF COL_LENGTH('knowledge_chat_conversations', 'archived_at') IS NULL
     ALTER TABLE knowledge_chat_conversations ADD archived_at DATETIME NULL;
 
+IF COL_LENGTH('knowledge_chat_conversations', 'title_is_custom') IS NULL
+    ALTER TABLE knowledge_chat_conversations ADD title_is_custom SMALLINT NOT NULL CONSTRAINT DF_kchat_conv_title_custom DEFAULT 0;
+
 IF COL_LENGTH('knowledge_chat_conversations', 'archived_by') IS NULL
     ALTER TABLE knowledge_chat_conversations ADD archived_by INT NULL;
 

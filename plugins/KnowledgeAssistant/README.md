@@ -14,3 +14,7 @@ driver install schema. Existing installations receive the same idempotent schema
 changes from the driver-specific `db/mysqli/update.sql` or `db/mssql/update.sql`
 file invoked by FormaLMS Plugin Manager. The plugin update hook also registers
 the new conversation-management ACL roles.
+
+Version 1.2 adds owner-editable conversation titles. The cumulative driver
+`update.sql` adds `title_is_custom`, which protects a manually renamed title
+from subsequent automatic title generation.

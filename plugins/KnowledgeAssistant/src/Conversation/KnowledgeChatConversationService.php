@@ -39,6 +39,19 @@ final class KnowledgeChatConversationService
         if (!$this->conversations->restoreOwned($conversationId, $userId)) throw new \RuntimeException('Conversation could not be restored.');
     }
 
+    public function renameOwned(int $conversationId, int $userId, string $title): array
+    {
+        $title = trim($title);
+        if ($title === '') throw new \InvalidArgumentException('Chat title is required.');
+        if (function_exists('mb_strlen') ? mb_strlen($title) > 150 : strlen($title) > 150) {
+            throw new \InvalidArgumentException('Chat title must be 150 characters or fewer.');
+        }
+        $conversation = $this->conversations->owned($conversationId, $userId);
+        if ($conversation === null) throw new \RuntimeException('Conversation not found.');
+        if (!$this->conversations->renameOwned($conversationId, $userId, $title)) throw new \RuntimeException('Unable to rename chat. Please try again.');
+        return ['conversation_id' => $conversationId, 'title' => $title];
+    }
+
     public function archiveAsAdmin(int $conversationId, int $adminId): bool
     {
         $conversation = $this->conversations->find($conversationId);

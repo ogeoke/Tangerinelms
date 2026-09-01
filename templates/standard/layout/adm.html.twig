@@ -75,7 +75,7 @@ $(function () {
             <div id="preloader"></div>
         {% endif %}
 
-        {% if not Util_use1GovUI() %}
+        {% if not Util_use1GovBranding() %}
             <header class="main-header d-lg-flex justify-content-lg-between">
                 <div class="d-flex align-items-center logo-box justify-content-start">
                     <a href="#" class="waves-effect waves-light nav-link mx-10 push-btn bg-transparent"
@@ -155,7 +155,7 @@ $(function () {
 
 
                             <!-- User Account-->
-                            {% if Util_use1GovUI() %}
+                            {% if Util_use1GovBranding() %}
                                 {% include 'partials/onegov_app_switcher.html.twig' %}
                             {% endif %}
 
@@ -170,7 +170,7 @@ $(function () {
         {% endif %}
 
 
-        {% if Util_use1GovUI() %}
+        {% if Util_use1GovBranding() %}
             {% include 'partials/onegov_sidebar.html.twig' %}
         {% else %}
             {{ Layout_getZone('menu_over') }}
@@ -179,7 +179,7 @@ $(function () {
         <!-- Content Wrapper. Contains page content -->
 
         <div class="content-wrapper" id="content-container">
-            {% if Util_use1GovUI() %}
+            {% if Util_use1GovBranding() %}
                 {% include 'partials/onegov_main-header.html.twig' %}
             {% endif %}
             <div class="container-full">

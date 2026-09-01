@@ -60,9 +60,6 @@ class UtilExtension extends \Twig\Extension\AbstractExtension
                 return is1GovSource();
             }),
             new TwigFunction('Util_use1GovBranding', function () {
-                return is1Gov() && is1GovSource();
-            }),
-            new TwigFunction('Util_use1GovUI', function () {
                 $appEnvironment = strtolower(trim((string) \EnvUtil::getEnv('APP_ENV')));
                 $isLocalEnvironment = in_array($appEnvironment, ['dev', 'development', 'local'], true);
 

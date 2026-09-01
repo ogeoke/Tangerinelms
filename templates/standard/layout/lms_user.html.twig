@@ -59,11 +59,11 @@ $(this).fadeOut(500);
             <div id="preloader"></div>
         {% endif %}
 
-        {% if not Util_use1GovUI() %}
+        {% if not Util_use1GovBranding() %}
             {% include 'partials/main-header.html.twig' %}
         {% endif %}
 
-        {% if Util_use1GovUI() %}
+        {% if Util_use1GovBranding() %}
             {% include 'partials/onegov_sidebar.html.twig' %}
         {% else %}
             {{ Layout_getZone('main-menu') }}
@@ -72,7 +72,7 @@ $(this).fadeOut(500);
         <!-- Content Wrapper. Contains page content -->
 
         <div class="content-wrapper" id="content-container">
-            {% if Util_use1GovUI() %}
+            {% if Util_use1GovBranding() %}
                 {% include 'partials/onegov_main-header.html.twig' %}
             {% endif %}
             <div class="container-full">

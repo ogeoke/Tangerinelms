@@ -20,7 +20,7 @@
   --color-ui-grey: #E6E9EF;
   --color-ui-riverstone: #F5F6F8;
   --color-white: #FFFFFF;
-  --onegov-header-height: 85px;
+  --onegov-header-height: 60px;
   --onegov-sidebar-width: 270px;
 
   --onegov-border-color: #E5E7EB;
@@ -569,6 +569,7 @@ body.theme-primary.light-skin.fixed .wrapper {
 .theme-primary.light-skin .main-header .navbar-custom-menu,
 .theme-primary.light-skin .main-header .navbar-nav {
   min-height: var(--onegov-header-height);
+  height: var(--onegov-header-height);
   display: flex;
   align-items: center;
 }
@@ -587,7 +588,16 @@ body.theme-primary.light-skin.fixed .wrapper {
 
 .theme-primary.light-skin .main-header .navbar-nav > li {
   display: inline-flex;
+  height: var(--onegov-header-height) !important;
+  min-height: var(--onegov-header-height) !important;
   align-items: center;
+}
+
+.theme-primary.light-skin .main-header .navbar-custom-menu > .navbar-nav > li > a,
+.theme-primary.light-skin .main-header .navbar-custom-menu > .navbar-nav > li > a.dropdown-toggle {
+  margin: 0 5px !important;
+  line-height: 1 !important;
+  vertical-align: middle;
 }
 
 .theme-primary.light-skin .main-header .navbar-nav > li.user-menu {

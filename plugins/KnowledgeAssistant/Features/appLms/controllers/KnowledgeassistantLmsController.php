@@ -71,7 +71,25 @@ class KnowledgeassistantLmsController extends LmsController
                 'sources' => $message['sources'] ?? [],
             ], KnowledgeChatTimestamp::format((string)($message['created_at'] ?? '')));
         }, $messages);
-        $this->json(['success' => true, 'data' => ['conversation_id' => $conversationId, 'messages' => $normalized]]);
+        $this->json(['success' => true, 'data' => ['conversation_id' => $conversationId, 'title' => (string)$conversation['title'], 'messages' => $normalized]]);
+    }
+
+    public function widgetconversations()
+    {
+        \Util::checkSignature();
+        $items = array_map(static function (array $conversation): array {
+            $timestamp = KnowledgeChatTimestamp::format((string)($conversation['updated_at'] ?? ''));
+            return [
+                'id' => (int)$conversation['id'],
+                'title' => (string)$conversation['title'],
+                'updated_at_iso' => $timestamp['created_at_iso'],
+                'updated_at_display' => $timestamp['date_label'] === 'Today'
+                    ? $timestamp['created_at_display']
+                    : $timestamp['date_label'],
+                'updated_at_title' => $timestamp['created_at_title'],
+            ];
+        }, (new KnowledgeChatConversationRepository())->listForUser($this->userId(), 50));
+        $this->json(['success' => true, 'data' => ['conversations' => $items]]);
     }
 
     public function ask()

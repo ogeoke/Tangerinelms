@@ -51,6 +51,7 @@ Events::listen('knowledge.repository.widget', static function (): void {
         'authenticRequest' => \Util::getSignature(),
         'askUrl' => 'index.php?r=lms/knowledgeassistant/ask',
         'stateUrl' => 'index.php?r=lms/knowledgeassistant/widgetstate',
+        'conversationsUrl' => 'index.php?r=lms/knowledgeassistant/widgetconversations',
         'suggestionsUrl' => 'index.php?r=lms/knowledgeassistant/suggestions',
         'feedbackUrl' => 'index.php?r=lms/knowledgeassistant/feedback',
         'fullUrl' => 'index.php?r=lms/knowledgeassistant/show',

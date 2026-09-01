@@ -17,8 +17,12 @@
         var panel = root.querySelector('.ka-widget__panel');
         var close = root.querySelector('.ka-widget__close');
         var expand = root.querySelector('.ka-widget__expand');
+        var sidebarToggle = root.querySelector('.ka-widget__sidebar-toggle');
+        var sidebar = root.querySelector('.ka-widget__sidebar');
+        var sidebarClose = root.querySelector('.ka-widget__sidebar-close');
+        var sidebarScrim = root.querySelector('.ka-widget__sidebar-scrim');
+        var conversationList = root.querySelector('.ka-widget__conversation-list');
         var newChat = root.querySelector('.ka-widget__new');
-        var toolbar = root.querySelector('.ka-widget__toolbar');
         var messages = root.querySelector('.ka-widget__messages');
         var status = root.querySelector('.ka-widget__status');
         var form = root.querySelector('.ka-widget__composer');
@@ -46,6 +50,8 @@
 
         var conversationId = parseInt(readStoredConversation() || '0', 10) || 0;
         var loadingConversation = false;
+        var loadingConversations = false;
+        var conversationsLoaded = false;
         var suggestionsData = document.querySelector('.ka-widget__suggestions-data');
         var cachedSuggestions = [];
         try {
@@ -155,10 +161,16 @@
         function setConversation(id) {
             conversationId = parseInt(id || '0', 10) || 0;
             storeConversation(conversationId);
-            if (toolbar) toolbar.hidden = !conversationId;
+            if (conversationList) conversationList.querySelectorAll('.ka-widget__conversation').forEach(function (item) {
+                var active = parseInt(item.dataset.conversationId || '0', 10) === conversationId;
+                item.classList.toggle('is-active', active);
+                if (active) item.setAttribute('aria-current', 'true');
+                else item.removeAttribute('aria-current');
+            });
         }
 
-        async function loadConversation() {
+        async function loadConversation(id) {
+            if (id !== undefined) setConversation(id);
             if (!conversationId || loadingConversation) {
                 if (!conversationId && !messages.children.length) messages.innerHTML = emptyHtml();
                 return;
@@ -185,6 +197,49 @@
             }
         }
 
+        function conversationHtml(conversation) {
+            return '<button type="button" role="listitem" class="ka-widget__conversation' + (parseInt(conversation.id, 10) === conversationId ? ' is-active' : '') + '" data-conversation-id="' + escapeHtml(conversation.id) + '"' + (parseInt(conversation.id, 10) === conversationId ? ' aria-current="true"' : '') + '><span class="ka-widget__conversation-title" title="' + escapeHtml(conversation.title) + '">' + escapeHtml(conversation.title || 'New Chat') + '</span><time class="ka-widget__conversation-time" datetime="' + escapeHtml(conversation.updated_at_iso) + '" title="' + escapeHtml(conversation.updated_at_title) + '">' + escapeHtml(conversation.updated_at_display) + '</time></button>';
+        }
+
+        async function loadConversationList(force) {
+            if (!conversationList || !root.dataset.conversationsUrl || loadingConversations || (conversationsLoaded && !force)) return;
+            loadingConversations = true;
+            if (!conversationsLoaded) conversationList.innerHTML = '<div class="ka-widget__conversation-empty">Loading conversations…</div>';
+            try {
+                var separator = root.dataset.conversationsUrl.indexOf('?') === -1 ? '?' : '&';
+                var response = await fetch(root.dataset.conversationsUrl + separator + 'authentic_request=' + encodeURIComponent(root.dataset.authenticRequest), {credentials: 'same-origin'});
+                var json = await response.json();
+                if (!json.success) throw new Error(json.message || 'Conversations unavailable.');
+                var items = json.data.conversations || [];
+                conversationList.innerHTML = items.length ? items.map(conversationHtml).join('') : '<div class="ka-widget__conversation-empty">No conversations yet.</div>';
+                conversationsLoaded = true;
+            } catch (ignore) {
+                conversationList.innerHTML = '<div class="ka-widget__conversation-empty">Could not load conversations.</div>';
+            } finally {
+                loadingConversations = false;
+            }
+        }
+
+        async function resetConversationState() {
+            var separator = root.dataset.stateUrl.indexOf('?') === -1 ? '?' : '&';
+            var response = await fetch(root.dataset.stateUrl + separator + 'conversation_id=0&authentic_request=' + encodeURIComponent(root.dataset.authenticRequest), {credentials: 'same-origin'});
+            var json = await response.json();
+            if (!json.success) throw new Error(json.message || 'Could not start a new chat.');
+            setConversation(0);
+        }
+
+        function setSidebar(open, returnFocus) {
+            if (!sidebarToggle || !sidebar) return;
+            panel.classList.toggle('is-sidebar-open', open);
+            sidebarToggle.setAttribute('aria-expanded', String(open));
+            sidebarToggle.setAttribute('aria-label', open ? 'Hide conversations' : 'Show conversations');
+            sidebar.setAttribute('aria-hidden', String(!open));
+            if (open) {
+                loadConversationList(false);
+                window.setTimeout(function () { if (newChat) newChat.focus(); }, 250);
+            } else if (returnFocus) sidebarToggle.focus();
+        }
+
         function openPanel() {
             panel.classList.add('is-open');
             panel.setAttribute('aria-hidden', 'false');
@@ -196,6 +251,7 @@
         }
 
         function closePanel() {
+            setSidebar(false, false);
             panel.classList.remove('is-open');
             panel.setAttribute('aria-hidden', 'true');
             trigger.setAttribute('aria-expanded', 'false');
@@ -205,18 +261,43 @@
 
         trigger.addEventListener('click', openPanel);
         if (close) close.addEventListener('click', closePanel);
+        if (sidebarToggle) sidebarToggle.addEventListener('click', function () {
+            setSidebar(!panel.classList.contains('is-sidebar-open'), true);
+        });
+        if (sidebarClose) sidebarClose.addEventListener('click', function () { setSidebar(false, true); });
+        if (sidebarScrim) sidebarScrim.addEventListener('click', function () { setSidebar(false, true); });
         if (expand) expand.addEventListener('click', function () {
             window.location.href = root.dataset.fullUrl + (conversationId ? '&conversation_id=' + encodeURIComponent(conversationId) : '');
         });
         if (newChat) newChat.addEventListener('click', async function () {
-            setConversation(0);
-            await refreshSuggestions();
-            messages.innerHTML = emptyHtml();
+            status.textContent = 'Starting a new chat…';
+            try {
+                await Promise.all([resetConversationState(), refreshSuggestions()]);
+                messages.innerHTML = emptyHtml();
+                setSidebar(false, false);
+                input.focus();
+            } catch (error) {
+                status.textContent = error.message || 'Could not start a new chat.';
+                return;
+            }
             status.textContent = '';
-            input.focus();
         });
 
         root.addEventListener('click', async function (event) {
+            var conversation = event.target.closest('.ka-widget__conversation');
+            if (conversation) {
+                var selectedId = parseInt(conversation.dataset.conversationId || '0', 10);
+                if (!selectedId || loadingConversation) return;
+                if (selectedId === conversationId) {
+                    setSidebar(false, false);
+                    input.focus();
+                    return;
+                }
+                setSidebar(false, false);
+                await loadConversation(selectedId);
+                input.focus();
+                return;
+            }
             var feedback = event.target.closest('.ka-widget__feedback button');
             if (feedback) {
                 var message = feedback.closest('.ka-widget__message');
@@ -273,6 +354,7 @@
                 updateMessageTimestamp(userArticle, json.data.user_message);
                 setConversation(json.data.conversation_id);
                 appendMessage('assistant', json.data.answer, json.data.sources || [], json.data.message_id, json.data.assistant_message);
+                loadConversationList(true);
             } catch (error) {
                 appendMessage('assistant', error.message || 'The assistant could not answer right now.', [], null, localTimestamp());
             } finally {
@@ -292,7 +374,9 @@
         });
 
         document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape' && panel.classList.contains('is-open')) closePanel();
+            if (event.key !== 'Escape' || !panel.classList.contains('is-open')) return;
+            if (panel.classList.contains('is-sidebar-open')) setSidebar(false, true);
+            else closePanel();
         });
 
         setConversation(conversationId);

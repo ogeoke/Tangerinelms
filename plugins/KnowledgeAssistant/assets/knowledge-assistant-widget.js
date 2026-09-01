@@ -56,6 +56,7 @@
         }
 
         var conversationId = parseInt(readStoredConversation() || '0', 10) || 0;
+        var renderedConversationId = 0;
         var loadingConversation = false;
         var loadingConversations = false;
         var conversationsLoaded = false;
@@ -182,6 +183,7 @@
 
         async function loadConversation(id) {
             if (id !== undefined) setConversation(id);
+            if (conversationId && renderedConversationId === conversationId) return;
             if (!conversationId || loadingConversation) {
                 if (!conversationId && !messages.children.length) messages.innerHTML = emptyHtml();
                 return;
@@ -199,8 +201,10 @@
                 });
                 if (!json.data.messages.length) messages.innerHTML = emptyHtml();
                 setConversation(json.data.conversation_id);
+                renderedConversationId = conversationId;
             } catch (error) {
                 setConversation(0);
+                renderedConversationId = 0;
                 messages.innerHTML = emptyHtml();
             } finally {
                 status.textContent = '';
@@ -238,6 +242,7 @@
             var json = await response.json();
             if (!json.success) throw new Error(json.message || 'Could not start a new chat.');
             setConversation(0);
+            renderedConversationId = 0;
         }
 
         async function postConversationAction(url, id, extra) {
@@ -278,6 +283,7 @@
             panel.classList.add('is-open');
             panel.setAttribute('aria-hidden', 'false');
             trigger.setAttribute('aria-expanded', 'true');
+            trigger.setAttribute('aria-label', 'Close Knowledge Assistant');
             document.body.classList.add('ka-widget-open');
             loadConversation().then(function () {
                 input.focus();
@@ -289,11 +295,17 @@
             panel.classList.remove('is-open');
             panel.setAttribute('aria-hidden', 'true');
             trigger.setAttribute('aria-expanded', 'false');
+            trigger.setAttribute('aria-label', 'Open Knowledge Assistant');
             document.body.classList.remove('ka-widget-open');
             trigger.focus();
         }
 
-        trigger.addEventListener('click', openPanel);
+        function togglePanel() {
+            if (panel.classList.contains('is-open')) closePanel();
+            else openPanel();
+        }
+
+        trigger.addEventListener('click', togglePanel);
         if (close) close.addEventListener('click', closePanel);
         if (sidebarToggle) sidebarToggle.addEventListener('click', function () {
             setSidebar(!panel.classList.contains('is-sidebar-open'), true);
@@ -451,6 +463,7 @@
                 if (!json.success) throw new Error(json.message || 'Unable to answer.');
                 updateMessageTimestamp(userArticle, json.data.user_message);
                 setConversation(json.data.conversation_id);
+                renderedConversationId = conversationId;
                 appendMessage('assistant', json.data.answer, json.data.sources || [], json.data.message_id, json.data.assistant_message);
                 loadConversationList(true);
             } catch (error) {

@@ -314,9 +314,12 @@ body.dark-skin .treeview-menu li.active > a span {
 /* 1Gov-specific light-only rules need dark counterparts. */
 body.dark-skin.theme-primary.fixed,
 body.dark-skin.theme-primary.fixed .wrapper,
-body.dark-skin.theme-primary .content-wrapper,
-body.dark-skin.theme-primary .main-footer {
+body.dark-skin.theme-primary .content-wrapper {
   background-color: var(--theme-background) !important;
+}
+
+body.dark-skin.theme-primary .main-footer {
+  background-color: transparent !important;
 }
 
 body.dark-skin.theme-primary .main-header,
@@ -1334,6 +1337,125 @@ body.dark-skin input:focus,
 body.dark-skin textarea:focus {
   border-color: var(--color-primary) !important;
   box-shadow: 0 0 0 0.2rem var(--theme-primary-soft) !important;
+}
+
+/* TinyMCE keeps its toolbar in the parent document but renders the editing
+   canvas in an iframe, so both layers need dark-mode treatment. */
+body.dark-skin .tox.tox-tinymce,
+body.dark-skin .tox.tox-tinymce-inline,
+body.dark-skin .tox .tox-editor-header,
+body.dark-skin .tox .tox-menubar,
+body.dark-skin .tox .tox-toolbar,
+body.dark-skin .tox .tox-toolbar__primary,
+body.dark-skin .tox .tox-toolbar__overflow,
+body.dark-skin .tox .tox-statusbar,
+body.dark-skin .tox .tox-edit-area,
+body.dark-skin .tox .tox-edit-area__iframe {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .tox .tox-edit-area,
+body.dark-skin .tox.tox-tinymce-inline .mce-content-body,
+body.dark-skin [contenteditable="true"].mce-content-body {
+  background-color: var(--theme-control) !important;
+  color: var(--theme-control-text) !important;
+}
+
+body.dark-skin .tox .tox-tbtn,
+body.dark-skin .tox .tox-mbtn,
+body.dark-skin .tox .tox-mbtn__select-label,
+body.dark-skin .tox .tox-statusbar__text-container,
+body.dark-skin .tox .tox-statusbar__wordcount,
+body.dark-skin .tox .tox-statusbar a {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .tox .tox-tbtn:hover,
+body.dark-skin .tox .tox-tbtn:focus,
+body.dark-skin .tox .tox-tbtn--enabled,
+body.dark-skin .tox .tox-mbtn:hover,
+body.dark-skin .tox .tox-mbtn:focus {
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .tox .tox-tbtn svg,
+body.dark-skin .tox .tox-mbtn svg {
+  fill: currentColor !important;
+}
+
+body.dark-skin .tox .tox-toolbar__group,
+body.dark-skin .tox .tox-statusbar,
+body.dark-skin .tox.tox-tinymce,
+body.dark-skin .tox.tox-tinymce-aux,
+body.dark-skin .tox .tox-menu,
+body.dark-skin .tox .tox-collection,
+body.dark-skin .tox .tox-dialog,
+body.dark-skin .tox .tox-dialog__header,
+body.dark-skin .tox .tox-dialog__body,
+body.dark-skin .tox .tox-dialog__footer {
+  border-color: var(--theme-border) !important;
+}
+
+body.dark-skin .tox.tox-tinymce-aux,
+body.dark-skin .tox .tox-menu,
+body.dark-skin .tox .tox-collection,
+body.dark-skin .tox .tox-dialog,
+body.dark-skin .tox .tox-dialog__header,
+body.dark-skin .tox .tox-dialog__body,
+body.dark-skin .tox .tox-dialog__footer {
+  background-color: var(--theme-surface-raised) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .tox .tox-collection__item,
+body.dark-skin .tox .tox-form__group label,
+body.dark-skin .tox .tox-dialog__title {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .tox .tox-collection__item:hover,
+body.dark-skin .tox .tox-collection__item--active,
+body.dark-skin .tox .tox-collection__item:focus {
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .tox .tox-textfield,
+body.dark-skin .tox .tox-textarea,
+body.dark-skin .tox .tox-listboxfield .tox-listbox--select,
+body.dark-skin .tox .tox-selectfield select {
+  background-color: var(--theme-control) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-control-text) !important;
+}
+
+/* Keep outlined v1 buttons dark and elevated on interaction. The light
+   theme's solid primary hover is too bright against dark surfaces. */
+body.dark-skin .forma-button.forma-button-v1:not([data-hover-effect="none"]):hover,
+body.dark-skin .forma-button.forma-button-v1:not([data-hover-effect="none"]):focus,
+body.dark-skin .forma-button.forma-button-v1:not([data-hover-effect="none"]):focus-visible,
+body.dark-skin .forma-button.forma-button-v1:not([data-hover-effect="none"]):active {
+  background: var(--theme-primary-soft) !important;
+  background-color: var(--theme-primary-soft) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .forma-button.forma-button-v1:not([data-hover-effect="none"]):hover .forma-button__label,
+body.dark-skin .forma-button.forma-button-v1:not([data-hover-effect="none"]):focus .forma-button__label,
+body.dark-skin .forma-button.forma-button-v1:not([data-hover-effect="none"]):focus-visible .forma-button__label,
+body.dark-skin .forma-button.forma-button-v1:not([data-hover-effect="none"]):active .forma-button__label {
+  color: inherit !important;
+}
+
+body.dark-skin .forma-button.forma-button-v1:not([data-hover-effect="none"]):hover .forma-button__label::after,
+body.dark-skin .forma-button.forma-button-v1:not([data-hover-effect="none"]):focus .forma-button__label::after,
+body.dark-skin .forma-button.forma-button-v1:not([data-hover-effect="none"]):focus-visible .forma-button__label::after,
+body.dark-skin .forma-button.forma-button-v1:not([data-hover-effect="none"]):active .forma-button__label::after {
+  color: currentColor !important;
 }
 
 body.dark-skin .btn-primary-light,

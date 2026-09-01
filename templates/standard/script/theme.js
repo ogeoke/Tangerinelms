@@ -9,6 +9,8 @@
     var currentMode = null;
     var currentTheme = null;
     var systemMediaQuery = null;
+    var editorThemeObserver = null;
+    var editorThemeSyncTimer = null;
 
     function isValidTheme(theme) {
         return THEMES[theme] === true;
@@ -74,6 +76,175 @@
             document.body.classList.contains('light-skin') ||
             document.body.classList.contains('dark-skin')
         );
+    }
+
+    function getThemeToken(name, fallback) {
+        var element = document.body || document.documentElement;
+        var value = '';
+
+        if (window.getComputedStyle && element) {
+            value = window.getComputedStyle(element).getPropertyValue(name);
+        }
+
+        value = value && value.trim ? value.trim() : value;
+
+        return value || fallback;
+    }
+
+    function getTinyMceContentStyles(theme) {
+        var background;
+        var surface;
+        var text;
+        var primary;
+        var border;
+        var primarySoft;
+
+        if (theme !== 'dark') {
+            return '';
+        }
+
+        background = getThemeToken('--theme-control', '#1f1f1f');
+        surface = getThemeToken('--theme-surface-raised', '#252525');
+        text = getThemeToken('--theme-control-text', '#e7e7e7');
+        primary = getThemeToken('--color-primary', '#6fbf73');
+        border = getThemeToken('--theme-border', 'rgba(255, 255, 255, 0.14)');
+        primarySoft = getThemeToken('--theme-primary-soft', 'rgba(255, 255, 255, 0.08)');
+
+        return [
+            'html { background-color: ' + background + ' !important; }',
+            'body { background-color: ' + background + ' !important; color: ' + text + ' !important; }',
+            'a { color: ' + primary + ' !important; }',
+            'hr { border-color: ' + border + ' !important; }',
+            'table { border-color: ' + border + ' !important; }',
+            'table td, table th { border-color: ' + border + ' !important; }',
+            'blockquote { border-color: ' + border + ' !important; color: ' + text + ' !important; }',
+            'code { background-color: ' + surface + ' !important; color: ' + text + ' !important; }',
+            '::selection { background-color: ' + primarySoft + ' !important; color: ' + text + ' !important; }'
+        ].join('\n');
+    }
+
+    function applyTinyMceFrameTheme(iframe, theme) {
+        var frameDocument;
+        var frameHead;
+        var frameStyle;
+        var frameBody;
+
+        try {
+            frameDocument = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
+        } catch (error) {
+            return;
+        }
+
+        if (!frameDocument || !frameDocument.documentElement) {
+            return;
+        }
+
+        frameHead = frameDocument.head;
+        frameBody = frameDocument.body;
+
+        if (!frameHead) {
+            return;
+        }
+
+        frameStyle = frameDocument.getElementById('forma-theme-editor-content');
+
+        if (theme !== 'dark') {
+            if (frameStyle && frameStyle.parentNode) {
+                frameStyle.parentNode.removeChild(frameStyle);
+            }
+
+            frameDocument.documentElement.removeAttribute('data-forma-theme');
+
+            if (frameBody) {
+                frameBody.classList.remove('forma-editor-dark');
+            }
+
+            return;
+        }
+
+        if (!frameStyle) {
+            frameStyle = frameDocument.createElement('style');
+            frameStyle.id = 'forma-theme-editor-content';
+            frameHead.appendChild(frameStyle);
+        }
+
+        frameStyle.textContent = getTinyMceContentStyles(theme);
+        frameDocument.documentElement.setAttribute('data-forma-theme', theme);
+
+        if (frameBody) {
+            frameBody.classList.add('forma-editor-dark');
+        }
+    }
+
+    function isTinyMceNode(node) {
+        if (!node || node.nodeType !== 1) {
+            return false;
+        }
+
+        if (node.matches && node.matches('.tox, .tox *')) {
+            return true;
+        }
+
+        return !!(node.querySelector && node.querySelector('.tox'));
+    }
+
+    function syncTinyMceEditors(theme) {
+        var iframes = document.querySelectorAll('.tox .tox-edit-area__iframe');
+        var resolvedTheme = theme || getCurrentTheme();
+
+        for (var index = 0; index < iframes.length; index += 1) {
+            var iframe = iframes[index];
+
+            if (!iframe.getAttribute('data-forma-theme-bound')) {
+                iframe.setAttribute('data-forma-theme-bound', 'true');
+
+                if (iframe.addEventListener) {
+                    iframe.addEventListener('load', function () {
+                        applyTinyMceFrameTheme(this, getCurrentTheme());
+                    });
+                }
+            }
+
+            applyTinyMceFrameTheme(iframe, resolvedTheme);
+        }
+    }
+
+    function scheduleTinyMceEditorSync() {
+        if (editorThemeSyncTimer !== null) {
+            return;
+        }
+
+        editorThemeSyncTimer = window.setTimeout(function () {
+            editorThemeSyncTimer = null;
+            syncTinyMceEditors();
+        }, 0);
+    }
+
+    function observeTinyMceEditors() {
+        if (!document.body) {
+            return;
+        }
+
+        syncTinyMceEditors();
+
+        if (!window.MutationObserver || editorThemeObserver) {
+            return;
+        }
+
+        editorThemeObserver = new window.MutationObserver(function (mutations) {
+            for (var index = 0; index < mutations.length; index += 1) {
+                var addedNodes = mutations[index].addedNodes;
+
+                for (var nodeIndex = 0; nodeIndex < addedNodes.length; nodeIndex += 1) {
+                    if (isTinyMceNode(addedNodes[nodeIndex])) {
+                        scheduleTinyMceEditorSync();
+                        return;
+                    }
+                }
+            }
+        });
+
+        editorThemeObserver.observe(document.body, {childList: true, subtree: true});
     }
 
     function getThemeLabel(theme) {
@@ -179,6 +350,7 @@
             document.body.setAttribute('data-theme-mode', mode);
         }
 
+        syncTinyMceEditors(theme);
         updateToggleControls(mode);
 
         if (notify) {
@@ -289,6 +461,7 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         applyTheme(getCurrentMode(), false);
+        observeTinyMceEditors();
     });
 
     if (window.matchMedia) {
@@ -308,6 +481,10 @@
             });
         }
     }
+
+    document.addEventListener('forma:themechange', function (event) {
+        syncTinyMceEditors(event.detail && event.detail.theme);
+    });
 
     document.addEventListener('click', function (event) {
         var option = event.target.closest ? event.target.closest('[data-theme-option]') : null;

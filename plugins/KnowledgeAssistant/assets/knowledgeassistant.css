@@ -124,8 +124,28 @@
     white-space: nowrap
 }
 
+.ka-admin-conversations { position: relative }
+.ka-admin-status { min-height: 1.4rem; color: #475467 }
+.ka-status-pill { display: inline-flex; padding: .2rem .5rem; border-radius: 999px; font-size: .72rem; font-weight: 700 }
+.ka-status-pill.is-active { color: #067647; background: #ecfdf3 }
+.ka-status-pill.is-archived { color: #475467; background: #f2f4f7 }
+.ka-admin-actions { display: flex; align-items: center; gap: .4rem; white-space: nowrap }
+.ka-admin-actions button, .ka-admin-actions a { padding: .35rem .5rem; border: 1px solid #d0d5dd; border-radius: 6px; background: #fff; color: #344054; text-decoration: none; cursor: pointer }
+.ka-admin-actions .is-destructive, .ka-admin-confirm .is-destructive { border-color: #d92d20; background: #d92d20; color: #fff }
+.ka-admin-confirm { position: fixed; z-index: 1100; inset: 0; display: grid; place-items: center; padding: 1rem; background: rgba(16,24,40,.45) }
+.ka-admin-confirm[hidden] { display: none }
+.ka-admin-confirm > div { width: min(460px, 100%); padding: 1.35rem; border-radius: 12px; background: #fff; box-shadow: 0 20px 50px rgba(16,24,40,.25) }
+.ka-admin-confirm h3 { margin-top: 0; color: #b42318 }
+.ka-admin-confirm span { display: flex; justify-content: flex-end; gap: .5rem }
+.ka-admin-confirm button { padding: .55rem .75rem; border: 1px solid #d0d5dd; border-radius: 6px; background: #fff; cursor: pointer }
+.ka-admin-message-list article { padding: .8rem 0; border-bottom: 1px solid #eaecf0 }
+.ka-admin-message-list article:last-child { border-bottom: 0 }
+.ka-admin-message-list time { margin-left: .5rem; color: #667085; font-size: .75rem }
+.ka-admin-message-list p { margin-bottom: 0; white-space: normal }
+
 /* Full chat page */
 .ka-app {
+    position: relative;
     width: 100%;
     min-width: 0;
     height: clamp(540px, calc(100vh - 240px), 760px);
@@ -186,6 +206,86 @@
     transition: background-color .16s ease, border-color .16s ease, color .16s ease;
 }
 
+.ka-conversation-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 28px;
+    align-items: center
+}
+
+.ka-conversation-row > a {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    padding-right: 2.35rem !important
+}
+
+.ka-conversation-menu, .ka-restore-action {
+    z-index: 1;
+    grid-column: 2;
+    grid-row: 1;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #667085;
+    cursor: pointer
+}
+
+.ka-conversation-menu:hover, .ka-conversation-menu:focus-visible,
+.ka-restore-action:hover, .ka-restore-action:focus-visible {
+    background: #fff;
+    color: var(--color-primary);
+    outline: 2px solid color-mix(in srgb, var(--color-primary) 20%, transparent)
+}
+
+.ka-conversation-menu-popover {
+    position: absolute;
+    z-index: 5;
+    top: 38px;
+    right: 0;
+    min-width: 145px;
+    padding: .3rem;
+    border: 1px solid #e4e7ec;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 8px 20px rgba(16, 24, 40, .14)
+}
+
+.ka-conversation-menu-popover button {
+    width: 100%;
+    padding: .55rem .6rem;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #344054;
+    text-align: left;
+    cursor: pointer
+}
+
+.ka-conversation-menu-popover button:hover { background: #f2f4f7 }
+
+.ka-archive-view-toggle {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: .5rem;
+    margin-top: .75rem;
+    padding: .7rem;
+    border: 1px solid #e4e7ec;
+    border-radius: 8px;
+    background: #fff;
+    color: #475467;
+    font-size: .78rem;
+    font-weight: 600;
+    cursor: pointer
+}
+
+.ka-archive-view-toggle .fa-chevron-right { margin-left: auto }
+.ka-archive-view-back { border-color: transparent; background: transparent }
+.ka-conversation-empty { display: flex; flex-direction: column; gap: .25rem; padding: 1rem .5rem; color: #667085; font-size: .75rem; text-align: center }
+.ka-conversation-row--archived > a { opacity: .86 }
+
 .ka-sidebar nav a.is-active, .ka-sidebar nav a:hover {
     background: color-mix(in srgb, var(--color-primary) 10%, white);
     border-color: color-mix(in srgb, var(--color-primary) 18%, white);
@@ -233,6 +333,36 @@
     flex-direction: column;
     overflow: hidden;
 }
+
+.ka-archived-banner {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .7rem 1rem;
+    border-top: 1px solid #e4e7ec;
+    background: #f8fafc;
+    color: #475467;
+    font-size: .82rem
+}
+
+.ka-confirm {
+    position: absolute;
+    z-index: 20;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: rgba(16, 24, 40, .38)
+}
+
+.ka-confirm[hidden] { display: none }
+.ka-confirm__card { width: min(390px, 100%); padding: 1.25rem; border-radius: 12px; background: #fff; box-shadow: 0 18px 40px rgba(16, 24, 40, .22) }
+.ka-confirm__card h3 { margin: 0 0 .45rem; color: #101828 }
+.ka-confirm__card p { margin: 0 0 1.1rem; color: #667085 }
+.ka-confirm__card > div { display: flex; gap: .55rem; justify-content: flex-end }
+.ka-confirm-cancel { padding: .55rem .8rem; border: 1px solid #d0d5dd; border-radius: 7px; background: #fff; cursor: pointer }
 
 .ka-chat > header {
     flex: 0 0 auto;

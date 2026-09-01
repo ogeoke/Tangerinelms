@@ -22,6 +22,9 @@
         var sidebarClose = root.querySelector('.ka-widget__sidebar-close');
         var sidebarScrim = root.querySelector('.ka-widget__sidebar-scrim');
         var conversationList = root.querySelector('.ka-widget__conversation-list');
+        var archiveView = root.querySelector('.ka-widget__archive-view');
+        var sidebarLabel = root.querySelector('.ka-widget__sidebar-label');
+        var confirmDialog = root.querySelector('.ka-widget__confirm');
         var newChat = root.querySelector('.ka-widget__new');
         var messages = root.querySelector('.ka-widget__messages');
         var status = root.querySelector('.ka-widget__status');
@@ -52,6 +55,8 @@
         var loadingConversation = false;
         var loadingConversations = false;
         var conversationsLoaded = false;
+        var conversationMode = 'active';
+        var pendingArchiveId = 0;
         var suggestionsData = document.querySelector('.ka-widget__suggestions-data');
         var cachedSuggestions = [];
         try {
@@ -164,8 +169,9 @@
             if (conversationList) conversationList.querySelectorAll('.ka-widget__conversation').forEach(function (item) {
                 var active = parseInt(item.dataset.conversationId || '0', 10) === conversationId;
                 item.classList.toggle('is-active', active);
-                if (active) item.setAttribute('aria-current', 'true');
-                else item.removeAttribute('aria-current');
+                var openButton = item.querySelector('.ka-widget__conversation-open');
+                if (openButton && active) openButton.setAttribute('aria-current', 'true');
+                else if (openButton) openButton.removeAttribute('aria-current');
             });
         }
 
@@ -198,7 +204,8 @@
         }
 
         function conversationHtml(conversation) {
-            return '<button type="button" role="listitem" class="ka-widget__conversation' + (parseInt(conversation.id, 10) === conversationId ? ' is-active' : '') + '" data-conversation-id="' + escapeHtml(conversation.id) + '"' + (parseInt(conversation.id, 10) === conversationId ? ' aria-current="true"' : '') + '><span class="ka-widget__conversation-title" title="' + escapeHtml(conversation.title) + '">' + escapeHtml(conversation.title || 'New Chat') + '</span><time class="ka-widget__conversation-time" datetime="' + escapeHtml(conversation.updated_at_iso) + '" title="' + escapeHtml(conversation.updated_at_title) + '">' + escapeHtml(conversation.updated_at_display) + '</time></button>';
+            var archived = !!conversation.archived;
+            return '<div role="listitem" class="ka-widget__conversation' + (parseInt(conversation.id, 10) === conversationId ? ' is-active' : '') + '" data-conversation-id="' + escapeHtml(conversation.id) + '"><button type="button" class="ka-widget__conversation-open"' + (archived ? ' disabled' : '') + (parseInt(conversation.id, 10) === conversationId ? ' aria-current="true"' : '') + '><span class="ka-widget__conversation-title" title="' + escapeHtml(conversation.title) + '">' + escapeHtml(conversation.title || 'New Chat') + '</span><time class="ka-widget__conversation-time" datetime="' + escapeHtml(conversation.updated_at_iso) + '" title="' + escapeHtml(conversation.updated_at_title) + '">' + escapeHtml(conversation.updated_at_display) + '</time></button>' + (archived ? '<button type="button" class="ka-widget__conversation-restore" title="Restore chat" aria-label="Restore ' + escapeHtml(conversation.title) + '"><i class="fa fa-undo"></i></button>' : '<button type="button" class="ka-widget__conversation-menu" title="Conversation actions" aria-label="Actions for ' + escapeHtml(conversation.title) + '"><i class="fa fa-ellipsis-v"></i></button><div class="ka-widget__conversation-popover" hidden><button type="button" class="ka-widget__conversation-archive"><i class="fa fa-archive"></i> Archive chat</button></div>') + '</div>';
         }
 
         async function loadConversationList(force) {
@@ -207,11 +214,11 @@
             if (!conversationsLoaded) conversationList.innerHTML = '<div class="ka-widget__conversation-empty">Loading conversations…</div>';
             try {
                 var separator = root.dataset.conversationsUrl.indexOf('?') === -1 ? '?' : '&';
-                var response = await fetch(root.dataset.conversationsUrl + separator + 'authentic_request=' + encodeURIComponent(root.dataset.authenticRequest), {credentials: 'same-origin'});
+                var response = await fetch(root.dataset.conversationsUrl + separator + 'status=' + encodeURIComponent(conversationMode) + '&authentic_request=' + encodeURIComponent(root.dataset.authenticRequest), {credentials: 'same-origin'});
                 var json = await response.json();
                 if (!json.success) throw new Error(json.message || 'Conversations unavailable.');
                 var items = json.data.conversations || [];
-                conversationList.innerHTML = items.length ? items.map(conversationHtml).join('') : '<div class="ka-widget__conversation-empty">No conversations yet.</div>';
+                conversationList.innerHTML = items.length ? items.map(conversationHtml).join('') : '<div class="ka-widget__conversation-empty"><strong>' + (conversationMode === 'archived' ? 'No archived chats' : 'No active chats') + '</strong>' + (conversationMode === 'archived' ? '<span>Chats you archive will appear here.</span>' : '') + '</div>';
                 conversationsLoaded = true;
             } catch (ignore) {
                 conversationList.innerHTML = '<div class="ka-widget__conversation-empty">Could not load conversations.</div>';
@@ -226,6 +233,27 @@
             var json = await response.json();
             if (!json.success) throw new Error(json.message || 'Could not start a new chat.');
             setConversation(0);
+        }
+
+        async function postConversationAction(url, id) {
+            var data = new FormData();
+            data.append('authentic_request', root.dataset.authenticRequest);
+            data.append('conversation_id', String(id));
+            var response = await fetch(url, {method: 'POST', body: data, credentials: 'same-origin'});
+            var json = await response.json();
+            if (!json.success) throw new Error(json.message || 'The conversation could not be updated.');
+            return json;
+        }
+
+        function setConversationMode(mode) {
+            conversationMode = mode === 'archived' ? 'archived' : 'active';
+            conversationsLoaded = false;
+            if (sidebarLabel) sidebarLabel.textContent = conversationMode === 'archived' ? 'Archived Chats' : 'Recent Chats';
+            if (archiveView) {
+                archiveView.dataset.status = conversationMode === 'archived' ? 'active' : 'archived';
+                archiveView.innerHTML = conversationMode === 'archived' ? '<i class="fa fa-chevron-left"></i><span>Recent Chats</span>' : '<i class="fa fa-archive"></i><span>Archived Chats</span><i class="fa fa-chevron-right"></i>';
+            }
+            loadConversationList(true);
         }
 
         function setSidebar(open, returnFocus) {
@@ -266,6 +294,7 @@
         });
         if (sidebarClose) sidebarClose.addEventListener('click', function () { setSidebar(false, true); });
         if (sidebarScrim) sidebarScrim.addEventListener('click', function () { setSidebar(false, true); });
+        if (archiveView) archiveView.addEventListener('click', function () { setConversationMode(archiveView.dataset.status); });
         if (expand) expand.addEventListener('click', function () {
             window.location.href = root.dataset.fullUrl + (conversationId ? '&conversation_id=' + encodeURIComponent(conversationId) : '');
         });
@@ -284,9 +313,44 @@
         });
 
         root.addEventListener('click', async function (event) {
-            var conversation = event.target.closest('.ka-widget__conversation');
+            var menu = event.target.closest('.ka-widget__conversation-menu');
+            if (menu) {
+                var popover = menu.parentNode.querySelector('.ka-widget__conversation-popover');
+                var open = popover.hidden;
+                conversationList.querySelectorAll('.ka-widget__conversation-popover').forEach(function (item) { item.hidden = true; });
+                popover.hidden = !open;
+                return;
+            }
+            var archiveAction = event.target.closest('.ka-widget__conversation-archive');
+            if (archiveAction) {
+                pendingArchiveId = parseInt(archiveAction.closest('.ka-widget__conversation').dataset.conversationId, 10);
+                confirmDialog.hidden = false;
+                confirmDialog.querySelector('.ka-widget__confirm-archive').focus();
+                return;
+            }
+            if (event.target.closest('.ka-widget__confirm-cancel')) { confirmDialog.hidden = true; pendingArchiveId = 0; return; }
+            if (event.target.closest('.ka-widget__confirm-archive') && pendingArchiveId) {
+                try {
+                    await postConversationAction(root.dataset.archiveUrl, pendingArchiveId);
+                    if (conversationId === pendingArchiveId) {
+                        await resetConversationState(); await refreshSuggestions(); messages.innerHTML = emptyHtml();
+                    }
+                    confirmDialog.hidden = true; pendingArchiveId = 0; status.textContent = 'Chat archived.';
+                    await loadConversationList(true);
+                    window.setTimeout(function () { status.textContent = ''; }, 2200);
+                } catch (error) { confirmDialog.hidden = true; pendingArchiveId = 0; status.textContent = error.message; }
+                return;
+            }
+            var restoreAction = event.target.closest('.ka-widget__conversation-restore');
+            if (restoreAction) {
+                var restoreId = parseInt(restoreAction.closest('.ka-widget__conversation').dataset.conversationId, 10);
+                try { await postConversationAction(root.dataset.restoreUrl, restoreId); status.textContent = 'Chat restored.'; await loadConversationList(true); window.setTimeout(function () { status.textContent = ''; }, 2200); }
+                catch (error) { status.textContent = error.message; }
+                return;
+            }
+            var conversation = event.target.closest('.ka-widget__conversation-open');
             if (conversation) {
-                var selectedId = parseInt(conversation.dataset.conversationId || '0', 10);
+                var selectedId = parseInt(conversation.closest('.ka-widget__conversation').dataset.conversationId || '0', 10);
                 if (!selectedId || loadingConversation) return;
                 if (selectedId === conversationId) {
                     setSidebar(false, false);
@@ -375,6 +439,7 @@
 
         document.addEventListener('keydown', function (event) {
             if (event.key !== 'Escape' || !panel.classList.contains('is-open')) return;
+            if (confirmDialog && !confirmDialog.hidden) { confirmDialog.hidden = true; pendingArchiveId = 0; return; }
             if (panel.classList.contains('is-sidebar-open')) setSidebar(false, true);
             else closePanel();
         });

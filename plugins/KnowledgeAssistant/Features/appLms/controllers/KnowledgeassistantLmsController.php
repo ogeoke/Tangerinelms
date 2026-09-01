@@ -3,6 +3,7 @@
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 use Plugin\KnowledgeAssistant\Conversation\KnowledgeChatService;
+use Plugin\KnowledgeAssistant\Conversation\KnowledgeChatConversationService;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatConversationRepository;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatMessageRepository;
 use Plugin\KnowledgeAssistant\Suggestion\KnowledgeChatSuggestionService;
@@ -36,10 +37,17 @@ class KnowledgeassistantLmsController extends LmsController
         if ($conversationId === 0) {
             $conversationId = max(0, (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0));
         }
-        $conversations = new KnowledgeChatConversationRepository(); $messages = [];
-        if ($conversationId && $conversations->owned($conversationId, $userId)) $messages = (new KnowledgeChatMessageRepository())->list($conversationId); else $conversationId = 0;
+        $conversations = new KnowledgeChatConversationRepository(); $messages = []; $isArchived = false;
+        $conversation = $conversationId ? $conversations->owned($conversationId, $userId) : null;
+        if ($conversation !== null) {
+            $isArchived = $conversation['archived_at'] !== null;
+            $messages = (new KnowledgeChatMessageRepository())->list($conversationId);
+        } else {
+            $conversationId = 0;
+        }
         $suggestions = $messages ? [] : (new KnowledgeChatSuggestionService())->getSuggestions(\FormaLms\lib\FormaUser::getCurrentUser(), 4);
-        $this->render('show', ['conversations' => $conversations->listForUser($userId), 'conversationId' => $conversationId, 'messages' => $messages, 'suggestions' => $suggestions, 'authenticRequest' => \Util::getSignature(), 'askUrl' => 'index.php?r=lms/knowledgeassistant/ask', 'feedbackUrl' => 'index.php?r=lms/knowledgeassistant/feedback']);
+        $conversationService = new KnowledgeChatConversationService();
+        $this->render('show', ['conversations' => $conversationService->activeForUser($userId), 'archivedConversations' => $conversationService->archivedForUser($userId), 'conversationId' => $conversationId, 'isArchived' => $isArchived, 'messages' => $messages, 'suggestions' => $suggestions, 'authenticRequest' => \Util::getSignature(), 'askUrl' => 'index.php?r=lms/knowledgeassistant/ask', 'archiveUrl' => 'index.php?r=lms/knowledgeassistant/archive', 'restoreUrl' => 'index.php?r=lms/knowledgeassistant/restore', 'suggestionsUrl' => 'index.php?r=lms/knowledgeassistant/suggestions', 'feedbackUrl' => 'index.php?r=lms/knowledgeassistant/feedback']);
     }
 
     public function suggestions()
@@ -62,6 +70,9 @@ class KnowledgeassistantLmsController extends LmsController
         if ($conversation === null) {
             $this->json(['success' => false, 'message' => 'Conversation not found.'], 404);
         }
+        if ($conversation['archived_at'] !== null) {
+            $this->json(['success' => false, 'message' => 'This conversation is archived. Restore it before continuing.'], 409);
+        }
         $messages = (new KnowledgeChatMessageRepository())->list($conversationId);
         $normalized = array_map(static function (array $message): array {
             return array_merge([
@@ -77,8 +88,10 @@ class KnowledgeassistantLmsController extends LmsController
     public function widgetconversations()
     {
         \Util::checkSignature();
+        $archived = (string)\FormaLms\lib\Get::req('status', DOTY_STRING, 'active') === 'archived';
+        $service = new KnowledgeChatConversationService();
         $items = array_map(static function (array $conversation): array {
-            $timestamp = KnowledgeChatTimestamp::format((string)($conversation['updated_at'] ?? ''));
+            $timestamp = KnowledgeChatTimestamp::format((string)(($conversation['archived_at'] ?? null) ?: ($conversation['updated_at'] ?? '')));
             return [
                 'id' => (int)$conversation['id'],
                 'title' => (string)$conversation['title'],
@@ -87,9 +100,10 @@ class KnowledgeassistantLmsController extends LmsController
                     ? $timestamp['created_at_display']
                     : $timestamp['date_label'],
                 'updated_at_title' => $timestamp['created_at_title'],
+                'archived' => $conversation['archived_at'] !== null,
             ];
-        }, (new KnowledgeChatConversationRepository())->listForUser($this->userId(), 50));
-        $this->json(['success' => true, 'data' => ['conversations' => $items]]);
+        }, $archived ? $service->archivedForUser($this->userId(), 50) : $service->activeForUser($this->userId(), 50));
+        $this->json(['success' => true, 'data' => ['status' => $archived ? 'archived' : 'active', 'conversations' => $items]]);
     }
 
     public function ask()
@@ -99,13 +113,36 @@ class KnowledgeassistantLmsController extends LmsController
             $data = (new KnowledgeChatService())->ask($this->userId(), (string)($_POST['question'] ?? ''), !empty($_POST['conversation_id']) ? (int)$_POST['conversation_id'] : null);
             $this->json(['success' => true, 'data' => $data]);
         } catch (InvalidArgumentException $e) { $this->json(['success' => false, 'message' => $e->getMessage()], 422); }
+        catch (RuntimeException $e) { $this->json(['success' => false, 'message' => $e->getMessage()], 409); }
         catch (Throwable $e) { $this->logError($e); $this->json(['success' => false, 'message' => 'The assistant could not answer right now. Please try again later.'], 503); }
     }
 
     public function delete()
     {
-        \Util::checkSignature(); $ok = (new KnowledgeChatConversationRepository())->deleteOwned((int)($_POST['conversation_id'] ?? 0), $this->userId());
-        $this->json(['success' => $ok]);
+        http_response_code(403);
+        $this->json(['success' => false, 'message' => 'Permanent conversation deletion is restricted to authorized administrators.'], 403);
+    }
+
+    public function archive()
+    {
+        \Util::checkSignature();
+        try {
+            (new KnowledgeChatConversationService())->archiveOwned((int)($_POST['conversation_id'] ?? 0), $this->userId());
+            $this->json(['success' => true, 'message' => 'Conversation archived.']);
+        } catch (RuntimeException $e) {
+            $this->json(['success' => false, 'message' => $e->getMessage()], $e->getMessage() === 'Conversation not found.' ? 403 : 409);
+        }
+    }
+
+    public function restore()
+    {
+        \Util::checkSignature();
+        try {
+            (new KnowledgeChatConversationService())->restoreOwned((int)($_POST['conversation_id'] ?? 0), $this->userId());
+            $this->json(['success' => true, 'message' => 'Conversation restored.']);
+        } catch (RuntimeException $e) {
+            $this->json(['success' => false, 'message' => $e->getMessage()], $e->getMessage() === 'Conversation not found.' ? 403 : 409);
+        }
     }
 
     public function feedback()

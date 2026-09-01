@@ -52,6 +52,8 @@ Events::listen('knowledge.repository.widget', static function (): void {
         'askUrl' => 'index.php?r=lms/knowledgeassistant/ask',
         'stateUrl' => 'index.php?r=lms/knowledgeassistant/widgetstate',
         'conversationsUrl' => 'index.php?r=lms/knowledgeassistant/widgetconversations',
+        'archiveUrl' => 'index.php?r=lms/knowledgeassistant/archive',
+        'restoreUrl' => 'index.php?r=lms/knowledgeassistant/restore',
         'suggestionsUrl' => 'index.php?r=lms/knowledgeassistant/suggestions',
         'feedbackUrl' => 'index.php?r=lms/knowledgeassistant/feedback',
         'fullUrl' => 'index.php?r=lms/knowledgeassistant/show',

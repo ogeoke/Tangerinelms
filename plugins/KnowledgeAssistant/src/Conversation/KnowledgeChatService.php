@@ -41,6 +41,7 @@ final class KnowledgeChatService
         if ($conversationId) {
             $conversation = $this->conversations->owned($conversationId, $userId);
             if ($conversation === null) throw new \RuntimeException('Conversation not found.');
+            if ($conversation['archived_at'] !== null) throw new \RuntimeException('This conversation is archived. Restore it before continuing.');
             if (!$isConversational && (string)$conversation['title'] === 'New Chat') {
                 $this->conversations->updateTitle($conversationId, $this->title($question));
             }

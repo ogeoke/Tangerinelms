@@ -4,6 +4,9 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 use Plugin\KnowledgeAssistant\Indexing\KnowledgeChatIndexer;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatChunkRepository;
+use Plugin\KnowledgeAssistant\Repository\KnowledgeChatConversationRepository;
+use Plugin\KnowledgeAssistant\Repository\KnowledgeChatMessageRepository;
+use Plugin\KnowledgeAssistant\Conversation\KnowledgeChatConversationService;
 
 class KnowledgeassistantAdmController extends AdmController
 {
@@ -74,7 +77,46 @@ class KnowledgeassistantAdmController extends AdmController
         $this->render('analytics', ['stats' => $stats, 'unanswered' => $questions]);
     }
 
+    public function conversations()
+    {
+        $this->requirePermission('manage_conversations');
+        $assetBase = \FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/';
+        Util::get_js($assetBase . 'knowledgeassistant-admin-conversations.js?v=' . (int)filemtime(_plugins_ . '/KnowledgeAssistant/assets/knowledgeassistant-admin-conversations.js'), true, true, 'text/javascript', 'defer');
+        $this->render('conversations', ['conversations' => (new KnowledgeChatConversationRepository())->listForAdministration(), 'authenticRequest' => \Util::getSignature()]);
+    }
+
+    public function conversationview()
+    {
+        $this->requirePermission('manage_conversations');
+        $id = max(0, (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0));
+        $conversation = (new KnowledgeChatConversationRepository())->find($id);
+        if ($conversation === null) { http_response_code(404); exit('Conversation not found.'); }
+        $this->render('conversationview', ['conversation' => $conversation, 'messages' => (new KnowledgeChatMessageRepository())->list($id)]);
+    }
+
+    public function archiveconversation()
+    {
+        $this->requirePermission('manage_conversations'); \Util::checkSignature();
+        $ok = (new KnowledgeChatConversationService())->archiveAsAdmin((int)($_POST['conversation_id'] ?? 0), $this->adminUserId());
+        $this->json(['success' => $ok, 'message' => $ok ? 'Chat archived.' : 'Conversation could not be archived.'], $ok ? 200 : 409);
+    }
+
+    public function restoreconversation()
+    {
+        $this->requirePermission('manage_conversations'); \Util::checkSignature();
+        $ok = (new KnowledgeChatConversationService())->restoreAsAdmin((int)($_POST['conversation_id'] ?? 0));
+        $this->json(['success' => $ok, 'message' => $ok ? 'Chat restored.' : 'Conversation could not be restored.'], $ok ? 200 : 409);
+    }
+
+    public function permanentlydeleteconversation()
+    {
+        $this->requirePermission('delete_conversations'); \Util::checkSignature();
+        $ok = (new KnowledgeChatConversationService())->permanentlyDeleteAsAdmin((int)($_POST['conversation_id'] ?? 0));
+        $this->json(['success' => $ok, 'message' => $ok ? 'Chat permanently deleted.' : 'Conversation could not be deleted.'], $ok ? 200 : 409);
+    }
+
     private function requirePermission(string $token): void { if (!checkPerm($token, true, 'knowledgeassistant', 'framework')) { http_response_code(403); exit('Access denied.'); } }
+    private function adminUserId(): int { return (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(); }
     private function count(string $table, string $where = '1=1'): int { $res = sql_query('SELECT COUNT(*) AS total FROM ' . $table . ' WHERE ' . $where); $row = $res ? sql_fetch_assoc($res) : null; return (int)($row['total'] ?? 0); }
     private function settingsData(): array { $keys = ['enabled','provider','model','max_sources','max_tokens','history_limit','show_sources','grounded_mode']; $data = []; foreach ($keys as $key) $data[$key] = \FormaLms\lib\Get::sett('knowledgeassistant_' . $key, ''); return $data; }
     private function saveSetting(string $name, string $value): void { sql_query("UPDATE core_setting SET param_value = '" . sql_escape_string($value) . "' WHERE param_name = '" . sql_escape_string($name) . "'"); }

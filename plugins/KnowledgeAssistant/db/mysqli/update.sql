@@ -1,0 +1,16 @@
+-- PluginmanagerAdm imports this file when updating the plugin.
+-- Keep every statement idempotent because the same file runs on future updates.
+SET @ka_sql = IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'knowledge_chat_conversations' AND COLUMN_NAME = 'archived_at') = 0, 'ALTER TABLE knowledge_chat_conversations ADD archived_at DATETIME NULL AFTER updated_at', 'SELECT 1');
+PREPARE ka_stmt FROM @ka_sql;
+EXECUTE ka_stmt;
+DEALLOCATE PREPARE ka_stmt;
+
+SET @ka_sql = IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'knowledge_chat_conversations' AND COLUMN_NAME = 'archived_by') = 0, 'ALTER TABLE knowledge_chat_conversations ADD archived_by INT NULL AFTER archived_at', 'SELECT 1');
+PREPARE ka_stmt FROM @ka_sql;
+EXECUTE ka_stmt;
+DEALLOCATE PREPARE ka_stmt;
+
+SET @ka_sql = IF((SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'knowledge_chat_conversations' AND INDEX_NAME = 'kchat_conv_user_archive') = 0, 'CREATE INDEX kchat_conv_user_archive ON knowledge_chat_conversations (user_id, archived_at)', 'SELECT 1');
+PREPARE ka_stmt FROM @ka_sql;
+EXECUTE ka_stmt;
+DEALLOCATE PREPARE ka_stmt;

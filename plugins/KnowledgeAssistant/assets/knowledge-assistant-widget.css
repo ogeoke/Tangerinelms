@@ -230,25 +230,49 @@
 }
 
 .ka-widget__conversation {
+    position: relative;
     display: grid;
+    grid-template-columns: minmax(0, 1fr) 30px;
+    align-items: center;
     width: 100%;
-    gap: .18rem;
     margin-bottom: .2rem;
-    padding: .58rem .65rem;
     border: 1px solid transparent;
     border-radius: 8px;
     background: transparent;
     color: #344054;
-    text-align: left;
-    cursor: pointer
+    text-align: left
 }
 
-.ka-widget__conversation:hover, .ka-widget__conversation:focus-visible {
+.ka-widget__conversation:hover, .ka-widget__conversation:focus-within {
     border-color: #e4e7ec;
     background: #fff;
     outline: 2px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
     outline-offset: -2px
 }
+
+.ka-widget__conversation-open {
+    display: grid;
+    min-width: 0;
+    gap: .18rem;
+    padding: .58rem .2rem .58rem .65rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer
+}
+
+.ka-widget__conversation-open:focus-visible { outline: 0 }
+.ka-widget__conversation-open:disabled { cursor: default }
+.ka-widget__conversation-menu, .ka-widget__conversation-restore {
+    width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: #667085; cursor: pointer
+}
+.ka-widget__conversation-menu:hover, .ka-widget__conversation-restore:hover { background: #fff; color: var(--color-primary) }
+.ka-widget__conversation-popover {
+    position: absolute; z-index: 4; top: 36px; right: 0; min-width: 140px; padding: .3rem; border: 1px solid #e4e7ec; border-radius: 8px; background: #fff; box-shadow: 0 8px 20px rgba(16,24,40,.14)
+}
+.ka-widget__conversation-popover button { width: 100%; padding: .5rem; border: 0; border-radius: 5px; background: transparent; color: #344054; text-align: left; cursor: pointer }
+.ka-widget__conversation-popover button:hover { background: #f2f4f7 }
 
 .ka-widget__conversation.is-active {
     border-color: color-mix(in srgb, var(--color-primary) 25%, #e4e7ec);
@@ -273,6 +297,24 @@
     padding: .7rem;
     text-align: center
 }
+
+.ka-widget__conversation-empty { display: flex; flex-direction: column; gap: .2rem }
+.ka-widget__archive-view {
+    display: flex; align-items: center; gap: .45rem; margin: .35rem .55rem .7rem; padding: .6rem; border: 1px solid #e4e7ec; border-radius: 8px; background: #fff; color: #475467; font-size: .73rem; font-weight: 600; cursor: pointer
+}
+.ka-widget__archive-view .fa-chevron-right { margin-left: auto }
+.ka-widget__archive-view:hover, .ka-widget__archive-view:focus-visible { border-color: var(--color-primary); color: var(--color-primary); outline: 2px solid color-mix(in srgb, var(--color-primary) 20%, transparent) }
+
+.ka-widget__confirm {
+    position: absolute; z-index: 8; inset: 0; display: grid; place-items: center; padding: 1rem; background: rgba(16,24,40,.38)
+}
+.ka-widget__confirm[hidden] { display: none }
+.ka-widget__confirm > div { width: min(300px, 100%); padding: 1rem; border-radius: 10px; background: #fff; box-shadow: 0 15px 35px rgba(16,24,40,.22) }
+.ka-widget__confirm strong { color: #101828; font-size: .9rem }
+.ka-widget__confirm p { margin: .4rem 0 .9rem; color: #667085; font-size: .76rem }
+.ka-widget__confirm span { display: flex; justify-content: flex-end; gap: .4rem }
+.ka-widget__confirm button { padding: .45rem .65rem; border: 1px solid #d0d5dd; border-radius: 6px; background: #fff; cursor: pointer }
+.ka-widget__confirm-archive { border-color: var(--color-primary) !important; background: var(--color-primary) !important; color: #fff }
 
 .ka-widget__sidebar-scrim {
     display: none

@@ -1,5 +1,5 @@
 <?php echo getContentHeader('Knowledge Assistant', [['label' => 'Knowledge Assistant', 'url' => 'index.php?r=lms/knowledgeassistant/show']], 'Ask questions grounded in your organization’s Knowledge Repository.', []); ?>
-<div class="ka-app" data-ask-url="<?= htmlspecialchars($askUrl, ENT_QUOTES, 'UTF-8') ?>" data-feedback-url="<?= htmlspecialchars($feedbackUrl, ENT_QUOTES, 'UTF-8') ?>" data-authentic-request="<?= htmlspecialchars($authenticRequest, ENT_QUOTES, 'UTF-8') ?>" data-conversation-id="<?= (int)$conversationId ?>">
+<div class="ka-app" data-ask-url="<?= htmlspecialchars($askUrl, ENT_QUOTES, 'UTF-8') ?>" data-archive-url="<?= htmlspecialchars($archiveUrl, ENT_QUOTES, 'UTF-8') ?>" data-restore-url="<?= htmlspecialchars($restoreUrl, ENT_QUOTES, 'UTF-8') ?>" data-suggestions-url="<?= htmlspecialchars($suggestionsUrl, ENT_QUOTES, 'UTF-8') ?>" data-feedback-url="<?= htmlspecialchars($feedbackUrl, ENT_QUOTES, 'UTF-8') ?>" data-authentic-request="<?= htmlspecialchars($authenticRequest, ENT_QUOTES, 'UTF-8') ?>" data-conversation-id="<?= (int)$conversationId ?>" data-conversation-archived="<?= $isArchived ? 'true' : 'false' ?>">
     <?php include __DIR__ . '/_chat_sidebar.php'; ?>
     <section class="ka-chat">
         <header>
@@ -34,10 +34,16 @@
             <?php endif; ?>
         </div>
         <div class="ka-status" role="status"></div>
-        <form class="ka-composer">
+        <?php if ($isArchived): ?>
+            <div class="ka-archived-banner"><span><i class="fas fa-archive" aria-hidden="true"></i> This chat is archived.</span><button type="button" class="forma-button ka-restore-current">Restore chat</button></div>
+        <?php endif; ?>
+        <form class="ka-composer"<?= $isArchived ? ' hidden' : '' ?>>
             <label class="sr-only" for="ka-question">Ask a question</label>
             <textarea id="ka-question" name="question" maxlength="2000" rows="1" placeholder="Ask a question…" required></textarea>
             <button type="submit" aria-label="Send question"><i class="fas fa-paper-plane"></i></button>
         </form>
     </section>
+    <div class="ka-confirm" hidden role="dialog" aria-modal="true" aria-labelledby="ka-confirm-title" aria-describedby="ka-confirm-copy">
+        <div class="ka-confirm__card"><h3 id="ka-confirm-title">Archive this chat?</h3><p id="ka-confirm-copy">You can restore it later from Archived Chats.</p><div><button type="button" class="forma-button ka-confirm-archive">Archive</button><button type="button" class="ka-confirm-cancel">Cancel</button></div></div>
+    </div>
 </div>

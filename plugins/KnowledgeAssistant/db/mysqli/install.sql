@@ -26,7 +26,10 @@ CREATE TABLE IF NOT EXISTS knowledge_chat_conversations (
     title VARCHAR(255) NOT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NULL,
+    archived_at DATETIME NULL,
+    archived_by INT NULL,
     KEY kchat_conv_user (user_id),
+    KEY kchat_conv_user_archive (user_id, archived_at),
     KEY kchat_conv_updated (updated_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

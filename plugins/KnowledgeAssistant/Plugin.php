@@ -42,7 +42,17 @@ class Plugin extends \FormaPlugin
     {
         self::bootstrap();
         self::registerRequests();
+        self::registerAdminConversationRoles();
         self::ensureLmsMenuIcon();
+    }
+
+    public static function update($pluginName = null, $pluginVersion = null)
+    {
+        self::bootstrap();
+        self::registerRequests();
+        self::registerAdminConversationRoles();
+        self::ensureLmsMenuIcon();
+        return true;
     }
 
     public static function uninstall()
@@ -62,7 +72,7 @@ class Plugin extends \FormaPlugin
     {
         $acl = \FormaLms\lib\Forma::getAclManager();
         $godAdmin = $acl->getGroupST(ADMIN_GROUP_GODADMIN);
-        foreach (['view', 'manage_settings', 'rebuild_index', 'view_analytics'] as $permission) {
+        foreach (['view', 'manage_settings', 'rebuild_index', 'view_analytics', 'manage_conversations', 'delete_conversations'] as $permission) {
             $roleId = self::addRole('/framework/admin/knowledgeassistant/' . $permission);
             if ($godAdmin) {
                 $acl->addToRole($roleId, $godAdmin);
@@ -87,6 +97,16 @@ class Plugin extends \FormaPlugin
             ['moduleName' => 'knowledgeassistant', 'defaultName' => '_KNOWLEDGE_ASSISTANT', 'associatedToken' => 'view', 'mvcPath' => 'lms/knowledgeassistant/show', 'ofPlatform' => 'lms'],
             array_filter([$acl->getGroupST('/framework/level/godadmin'), $acl->getGroupST('/framework/level/admin'), $acl->getGroupST('/framework/level/user')])
         );
+    }
+
+    private static function registerAdminConversationRoles(): void
+    {
+        $acl = \FormaLms\lib\Forma::getAclManager();
+        $godAdmin = $acl->getGroupST(ADMIN_GROUP_GODADMIN);
+        foreach (['manage_conversations', 'delete_conversations'] as $permission) {
+            $roleId = self::addRole('/framework/admin/knowledgeassistant/' . $permission);
+            if ($godAdmin) $acl->addToRole($roleId, $godAdmin);
+        }
     }
 
     private static function ensureLmsMenuIcon(): void

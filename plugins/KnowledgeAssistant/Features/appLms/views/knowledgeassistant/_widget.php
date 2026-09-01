@@ -5,7 +5,7 @@ $kaWidgetEscape = static function ($value): string {
 ?>
 <link rel="stylesheet" href="<?= $kaWidgetEscape($widget['basePath']) ?>/plugins/KnowledgeAssistant/assets/knowledge-assistant-widget.css?v=<?= (int)filemtime(_plugins_ . '/KnowledgeAssistant/assets/knowledge-assistant-widget.css') ?>">
 <link rel="stylesheet" href="<?= $kaWidgetEscape($widget['basePath']) ?>/plugins/KnowledgeAssistant/assets/knowledge-assistant-widget-timestamps.css?v=<?= (int)filemtime(_plugins_ . '/KnowledgeAssistant/assets/knowledge-assistant-widget-timestamps.css') ?>">
-<div class="ka-widget" data-user-id="<?= (int)$widget['userId'] ?>" data-authentic-request="<?= $kaWidgetEscape($widget['authenticRequest']) ?>" data-ask-url="<?= $kaWidgetEscape($widget['askUrl']) ?>" data-state-url="<?= $kaWidgetEscape($widget['stateUrl']) ?>" data-conversations-url="<?= $kaWidgetEscape($widget['conversationsUrl']) ?>" data-suggestions-url="<?= $kaWidgetEscape($widget['suggestionsUrl']) ?>" data-feedback-url="<?= $kaWidgetEscape($widget['feedbackUrl']) ?>" data-full-url="<?= $kaWidgetEscape($widget['fullUrl']) ?>">
+<div class="ka-widget" data-user-id="<?= (int)$widget['userId'] ?>" data-authentic-request="<?= $kaWidgetEscape($widget['authenticRequest']) ?>" data-ask-url="<?= $kaWidgetEscape($widget['askUrl']) ?>" data-state-url="<?= $kaWidgetEscape($widget['stateUrl']) ?>" data-conversations-url="<?= $kaWidgetEscape($widget['conversationsUrl']) ?>" data-archive-url="<?= $kaWidgetEscape($widget['archiveUrl']) ?>" data-restore-url="<?= $kaWidgetEscape($widget['restoreUrl']) ?>" data-suggestions-url="<?= $kaWidgetEscape($widget['suggestionsUrl']) ?>" data-feedback-url="<?= $kaWidgetEscape($widget['feedbackUrl']) ?>" data-full-url="<?= $kaWidgetEscape($widget['fullUrl']) ?>">
     <button class="ka-widget__trigger" type="button" aria-label="Open Knowledge Assistant" aria-expanded="false" aria-controls="ka-widget-panel">
         <i class="fa fa-comments" aria-hidden="true"></i><span class="ka-widget__sparkle" aria-hidden="true">✦</span>
     </button>
@@ -24,8 +24,9 @@ $kaWidgetEscape = static function ($value): string {
                     <button type="button" class="ka-widget__new"><i class="fa fa-plus" aria-hidden="true"></i> New Chat</button>
                     <button type="button" class="ka-widget__sidebar-close" aria-label="Close conversations"><i class="fa fa-chevron-left" aria-hidden="true"></i></button>
                 </div>
-                <div class="ka-widget__sidebar-label">Conversations</div>
+                <div class="ka-widget__sidebar-label">Recent Chats</div>
                 <div class="ka-widget__conversation-list" role="list"><div class="ka-widget__conversation-empty">Loading conversations…</div></div>
+                <button type="button" class="ka-widget__archive-view" data-status="archived"><i class="fa fa-archive" aria-hidden="true"></i><span>Archived Chats</span><i class="fa fa-chevron-right" aria-hidden="true"></i></button>
             </aside>
             <div class="ka-widget__sidebar-scrim" aria-hidden="true"></div>
             <main class="ka-widget__chat">
@@ -49,6 +50,7 @@ $kaWidgetEscape = static function ($value): string {
                     <button type="submit" aria-label="Send question"><i class="fa fa-paper-plane" aria-hidden="true"></i></button>
                 </form>
             </main>
+            <div class="ka-widget__confirm" hidden role="dialog" aria-modal="true" aria-labelledby="ka-widget-confirm-title"><div><strong id="ka-widget-confirm-title">Archive this chat?</strong><p>You can restore it later from Archived Chats.</p><span><button type="button" class="ka-widget__confirm-archive">Archive</button><button type="button" class="ka-widget__confirm-cancel">Cancel</button></span></div></div>
         </div>
     </section>
 </div>

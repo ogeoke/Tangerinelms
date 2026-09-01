@@ -17,6 +17,46 @@
         node.textContent = value == null ? '' : String(value);
         return node.innerHTML;
     };
+    var postConversationAction = async function (url, conversationId) {
+        var data = new FormData();
+        data.append('authentic_request', app.dataset.authenticRequest);
+        data.append('conversation_id', String(conversationId));
+        var response = await fetch(url, {method: 'POST', body: data, credentials: 'same-origin'});
+        var json = await response.json();
+        if (!json.success) throw new Error(json.message || 'The conversation could not be updated.');
+        return json;
+    };
+    var emptyChatHtml = async function () {
+        var suggestions = [];
+        try {
+            var separator = app.dataset.suggestionsUrl.indexOf('?') === -1 ? '?' : '&';
+            var response = await fetch(app.dataset.suggestionsUrl + separator + 'limit=4&authentic_request=' + encodeURIComponent(app.dataset.authenticRequest), {credentials: 'same-origin'});
+            var json = await response.json();
+            if (json.success) suggestions = json.data.suggestions || [];
+        } catch (ignore) {}
+        return '<div class="ka-empty"><span class="ka-empty-icon"><i class="fas fa-comments" aria-hidden="true"></i></span><h2>How can I help you today?</h2><p>Ask about information in the Knowledge Repository.</p>' + (suggestions.length ? '<div class="ka-starters">' + suggestions.map(function (item) { return '<button type="button" class="ka-starter" data-question="' + esc(item.question) + '">' + esc(item.question) + '</button>'; }).join('') + '</div>' : '') + '</div>';
+    };
+    var addActiveSidebarRow = function (id, title) {
+        var nav = app.querySelector('[data-view="active"] nav');
+        if (!nav || nav.querySelector('[data-conversation-id="' + id + '"]')) return;
+        var empty = nav.querySelector('.ka-conversation-empty');
+        if (empty) empty.remove();
+        var row = document.createElement('div');
+        row.className = 'ka-conversation-row'; row.dataset.conversationId = String(id);
+        row.innerHTML = '<a href="index.php?r=lms/knowledgeassistant/show&amp;id=' + encodeURIComponent(id) + '"><i class="far fa-comment" aria-hidden="true"></i><span class="ka-conversation-title">' + esc(title) + '</span><time datetime="' + new Date().toISOString() + '">Now</time></a><button type="button" class="ka-conversation-menu" aria-label="Conversation actions" aria-expanded="false"><i class="fas fa-ellipsis-v"></i></button><div class="ka-conversation-menu-popover" hidden><button type="button" class="ka-archive-action"><i class="fas fa-archive"></i> Archive chat</button></div>';
+        nav.prepend(row);
+        return row;
+    };
+    var addArchivedSidebarRow = function (id, title) {
+        var nav = app.querySelector('[data-view="archived"] nav');
+        if (!nav) return;
+        var empty = nav.querySelector('.ka-conversation-empty');
+        if (empty) empty.remove();
+        var row = document.createElement('div');
+        row.className = 'ka-conversation-row ka-conversation-row--archived'; row.dataset.conversationId = String(id);
+        row.innerHTML = '<a href="index.php?r=lms/knowledgeassistant/show&amp;id=' + encodeURIComponent(id) + '"><i class="fas fa-archive"></i><span class="ka-conversation-title">' + esc(title) + '</span><time datetime="' + new Date().toISOString() + '">Today</time></a><button type="button" class="ka-restore-action" aria-label="Restore ' + esc(title) + '"><i class="fas fa-undo"></i></button>';
+        nav.prepend(row);
+    };
     var uniqueSources = function (sources) {
         var seen = {};
         return (sources || []).filter(function (source) {
@@ -108,19 +148,8 @@
             if (isActive) activeLink = link;
         });
         if (activeLink) activeLink.querySelector('.ka-conversation-title').textContent = conversationTitle;
-        if (isNew) {
-            var nav = app.querySelector('.ka-sidebar nav');
-            if (nav) {
-                var link = document.createElement('a');
-                link.className = 'is-active';
-                link.href = 'index.php?r=lms/knowledgeassistant/show&id=' + encodeURIComponent(conversationId);
-                link.innerHTML = '<i class="far fa-comment" aria-hidden="true"></i><span class="ka-conversation-title">' + esc(conversationTitle) + '</span><time datetime="' + new Date().toISOString() + '">' + esc(new Date().toLocaleTimeString([], {
-                    hour: 'numeric',
-                    minute: '2-digit'
-                })) + '</time>';
-                nav.insertBefore(link, nav.firstChild);
-            }
-        }
+        var addedRow = addActiveSidebarRow(conversationId, conversationTitle);
+        if (addedRow) addedRow.querySelector('a').classList.add('is-active');
         if (window.history && window.history.replaceState) {
             var url = new URL(window.location.href);
             url.searchParams.delete('conversation_id');
@@ -128,6 +157,68 @@
             window.history.replaceState({}, '', url.toString());
         }
     };
+    var pendingArchive = null;
+    var confirmDialog = app.querySelector('.ka-confirm');
+    var closeConfirm = function () {
+        if (!confirmDialog) return;
+        confirmDialog.hidden = true; pendingArchive = null;
+    };
+    app.addEventListener('click', async function (event) {
+        var viewToggle = event.target.closest('[data-show-view]');
+        if (viewToggle) {
+            app.querySelectorAll('.ka-conversation-view').forEach(function (view) { view.hidden = view.dataset.view !== viewToggle.dataset.showView; });
+            return;
+        }
+        var menu = event.target.closest('.ka-conversation-menu');
+        if (menu) {
+            var popover = menu.parentNode.querySelector('.ka-conversation-menu-popover');
+            var open = popover.hidden;
+            app.querySelectorAll('.ka-conversation-menu-popover').forEach(function (item) { item.hidden = true; });
+            popover.hidden = !open; menu.setAttribute('aria-expanded', String(open));
+            return;
+        }
+        var archive = event.target.closest('.ka-archive-action');
+        if (archive) {
+            pendingArchive = archive.closest('.ka-conversation-row');
+            pendingArchive.querySelector('.ka-conversation-menu-popover').hidden = true;
+            confirmDialog.hidden = false;
+            confirmDialog.querySelector('.ka-confirm-archive').focus();
+            return;
+        }
+        if (event.target.closest('.ka-confirm-cancel') || event.target === confirmDialog) { closeConfirm(); return; }
+        if (event.target.closest('.ka-confirm-archive') && pendingArchive) {
+            var row = pendingArchive, id = parseInt(row.dataset.conversationId, 10);
+            var title = row.querySelector('.ka-conversation-title').textContent;
+            try {
+                await postConversationAction(app.dataset.archiveUrl, id);
+                row.remove(); addArchivedSidebarRow(id, title); closeConfirm();
+                status.textContent = 'Chat archived.';
+                if (parseInt(app.dataset.conversationId || '0', 10) === id) {
+                    app.dataset.conversationId = '';
+                    messages.innerHTML = await emptyChatHtml();
+                    var url = new URL(window.location.href); url.searchParams.delete('id'); url.searchParams.delete('conversation_id'); window.history.replaceState({}, '', url.toString());
+                }
+                window.setTimeout(function () { status.textContent = ''; }, 2500);
+            } catch (error) { status.textContent = error.message; closeConfirm(); }
+            return;
+        }
+        var restore = event.target.closest('.ka-restore-action, .ka-restore-current');
+        if (restore) {
+            var restoreRow = restore.closest('.ka-conversation-row');
+            var restoreId = restoreRow ? parseInt(restoreRow.dataset.conversationId, 10) : parseInt(app.dataset.conversationId, 10);
+            var currentArchivedRow = app.querySelector('[data-view="archived"] [data-conversation-id="' + restoreId + '"]');
+            var restoreTitle = (restoreRow || currentArchivedRow) ? (restoreRow || currentArchivedRow).querySelector('.ka-conversation-title').textContent : 'Restored chat';
+            try {
+                await postConversationAction(app.dataset.restoreUrl, restoreId);
+                if (restoreRow) restoreRow.remove();
+                else if (currentArchivedRow) currentArchivedRow.remove();
+                addActiveSidebarRow(restoreId, restoreTitle);
+                var banner = app.querySelector('.ka-archived-banner');
+                if (banner && restoreId === parseInt(app.dataset.conversationId, 10)) { banner.remove(); form.hidden = false; app.dataset.conversationArchived = 'false'; }
+                status.textContent = 'Chat restored.'; window.setTimeout(function () { status.textContent = ''; }, 2500);
+            } catch (error) { status.textContent = error.message; }
+        }
+    });
     var submitQuestion = async function (value) {
         var question = String(value || '').trim();
         if (!question || send.disabled) return;
@@ -205,5 +296,6 @@
         }
     });
     input.addEventListener('input', resizeInput);
+    document.addEventListener('keydown', function (event) { if (event.key === 'Escape' && confirmDialog && !confirmDialog.hidden) closeConfirm(); });
     scrollToLatest();
 }());

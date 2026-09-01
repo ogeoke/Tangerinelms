@@ -13,7 +13,9 @@ BEGIN
         metadata_json NVARCHAR(MAX) NULL,
         sort_order INT NOT NULL DEFAULT 0,
         created_at DATETIME DEFAULT GETDATE(),
-        updated_at DATETIME NULL
+        updated_at DATETIME NULL,
+        archived_at DATETIME NULL,
+        archived_by INT NULL
     )
     CREATE INDEX kchat_chunk_item ON knowledge_chat_chunks (knowledge_item_id)
     CREATE INDEX kchat_chunk_content ON knowledge_chat_chunks (content_id)
@@ -34,6 +36,7 @@ BEGIN
     )
     CREATE INDEX kchat_conv_user ON knowledge_chat_conversations (user_id)
     CREATE INDEX kchat_conv_updated ON knowledge_chat_conversations (updated_at)
+    CREATE INDEX kchat_conv_user_archive ON knowledge_chat_conversations (user_id, archived_at)
 END;
 
 IF OBJECT_ID('knowledge_chat_messages', 'U') IS NULL

@@ -15,9 +15,54 @@ final class KnowledgeChatConversationRepository extends SqlRepository
         return $this->row('SELECT * FROM knowledge_chat_conversations WHERE id = ' . $id . ' AND user_id = ' . $userId);
     }
 
+    public function find(int $id): ?array
+    {
+        return $this->row('SELECT c.*, u.userid, u.firstname, u.lastname, (SELECT COUNT(*) FROM knowledge_chat_messages m WHERE m.conversation_id = c.id) AS message_count FROM knowledge_chat_conversations c LEFT JOIN core_user u ON u.idst = c.user_id WHERE c.id = ' . $id);
+    }
+
+    public function ownedActive(int $id, int $userId): ?array
+    {
+        return $this->row('SELECT * FROM knowledge_chat_conversations WHERE id = ' . $id . ' AND user_id = ' . $userId . ' AND archived_at IS NULL');
+    }
+
     public function listForUser(int $userId, int $limit = 50): array
     {
-        return $this->rows('SELECT * FROM knowledge_chat_conversations WHERE user_id = ' . $userId . ' ORDER BY updated_at DESC, id DESC ' . sql_get_limit($limit, 0, true));
+        return $this->listActiveForUser($userId, $limit);
+    }
+
+    public function listActiveForUser(int $userId, int $limit = 50): array
+    {
+        return $this->rows('SELECT * FROM knowledge_chat_conversations WHERE user_id = ' . $userId . ' AND archived_at IS NULL ORDER BY updated_at DESC, id DESC ' . sql_get_limit($limit, 0, true));
+    }
+
+    public function listArchivedForUser(int $userId, int $limit = 50): array
+    {
+        return $this->rows('SELECT * FROM knowledge_chat_conversations WHERE user_id = ' . $userId . ' AND archived_at IS NOT NULL ORDER BY archived_at DESC, id DESC ' . sql_get_limit($limit, 0, true));
+    }
+
+    public function archiveOwned(int $id, int $userId): bool
+    {
+        return (bool)sql_query('UPDATE knowledge_chat_conversations SET archived_at = ' . $this->now() . ', archived_by = ' . $userId . ' WHERE id = ' . $id . ' AND user_id = ' . $userId . ' AND archived_at IS NULL');
+    }
+
+    public function restoreOwned(int $id, int $userId): bool
+    {
+        return (bool)sql_query('UPDATE knowledge_chat_conversations SET archived_at = NULL, archived_by = NULL, updated_at = ' . $this->now() . ' WHERE id = ' . $id . ' AND user_id = ' . $userId . ' AND archived_at IS NOT NULL');
+    }
+
+    public function archive(int $id, int $adminId): bool
+    {
+        return (bool)sql_query('UPDATE knowledge_chat_conversations SET archived_at = ' . $this->now() . ', archived_by = ' . $adminId . ' WHERE id = ' . $id . ' AND archived_at IS NULL');
+    }
+
+    public function restore(int $id): bool
+    {
+        return (bool)sql_query('UPDATE knowledge_chat_conversations SET archived_at = NULL, archived_by = NULL, updated_at = ' . $this->now() . ' WHERE id = ' . $id . ' AND archived_at IS NOT NULL');
+    }
+
+    public function listForAdministration(int $limit = 200): array
+    {
+        return $this->rows('SELECT c.*, u.userid, u.firstname, u.lastname, (SELECT COUNT(*) FROM knowledge_chat_messages m WHERE m.conversation_id = c.id) AS message_count FROM knowledge_chat_conversations c LEFT JOIN core_user u ON u.idst = c.user_id ORDER BY c.updated_at DESC, c.id DESC ' . sql_get_limit($limit, 0, true));
     }
 
     public function touch(int $id): void
@@ -30,13 +75,17 @@ final class KnowledgeChatConversationRepository extends SqlRepository
         sql_query('UPDATE knowledge_chat_conversations SET title = ' . $this->q($title) . ', updated_at = ' . $this->now() . ' WHERE id = ' . $id);
     }
 
-    public function deleteOwned(int $id, int $userId): bool
+    public function permanentlyDelete(int $id): bool
     {
-        if ($this->owned($id, $userId) === null) {
+        if ($this->row('SELECT id FROM knowledge_chat_conversations WHERE id = ' . $id) === null) {
             return false;
         }
-        sql_query('DELETE FROM knowledge_chat_feedback WHERE message_id IN (SELECT id FROM knowledge_chat_messages WHERE conversation_id = ' . $id . ')');
-        sql_query('DELETE FROM knowledge_chat_messages WHERE conversation_id = ' . $id);
-        return (bool)sql_query('DELETE FROM knowledge_chat_conversations WHERE id = ' . $id . ' AND user_id = ' . $userId);
+        sql_start_transaction();
+        $feedback = (bool)sql_query('DELETE FROM knowledge_chat_feedback WHERE message_id IN (SELECT id FROM knowledge_chat_messages WHERE conversation_id = ' . $id . ')');
+        $messages = $feedback && (bool)sql_query('DELETE FROM knowledge_chat_messages WHERE conversation_id = ' . $id);
+        $events = $messages && (bool)sql_query('DELETE FROM knowledge_chat_events WHERE conversation_id = ' . $id);
+        $conversation = $events && (bool)sql_query('DELETE FROM knowledge_chat_conversations WHERE id = ' . $id);
+        $conversation ? sql_commit() : sql_rollback();
+        return $conversation;
     }
 }

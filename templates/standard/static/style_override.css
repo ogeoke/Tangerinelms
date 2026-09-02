@@ -1225,7 +1225,7 @@ input:checked + .slider::before {
     gap:6px;
     justify-content:center;
     margin-top:0px;
-    padding:0; 
+    padding:0;
     top: 0px;
     right: -80px;
 }
@@ -1807,13 +1807,13 @@ input:checked + .slider::before {
     align-items: flex-start ;
     gap: 6px ;
   }
-  
+
   #global_conf .form_line_l p {
     flex: 0 0 100% ;
     max-width: 100% ;
     margin-bottom: 4px ;
   }
-  
+
   #global_conf .form_line_l .textfield,
   #global_conf .form_line_l select,
   #global_conf .form_line_l textarea,
@@ -1825,7 +1825,7 @@ input:checked + .slider::before {
     flex: 0 0 100% ;
     width: 100% ;
   }
-  
+
   #global_conf .form_line_l button,
   #global_conf .form_line_l .forma-button {
     margin-left: 0 ;
@@ -2537,7 +2537,7 @@ h1.section-coourse__title {
 .fv-is-teacher-area .folderTree__actions button.create-object-button,
 .fv-is-student-area .folderTree__actions button.create-object-button {
   width: 100% !important;
-  background-color: var(--color-secondary) !important; 
+  background-color: var(--color-secondary) !important;
   color: #ffffff !important;
   border-radius: 10px !important;
   padding: 12px 20px !important;
@@ -2723,14 +2723,14 @@ h1.section-coourse__title {
     flex-direction: column !important;
     gap: 16px !important;
   }
-  
+
   .fv-is-teacher-area .folderTreeContent--one-third,
   .fv-is-student-area .folderTreeContent--one-third {
     flex: none !important;
     width: 100% !important;
     max-width: none !important;
   }
-  
+
   .fv-is-teacher-area .folderViewContent--two-third,
   .fv-is-student-area .folderViewContent--two-third {
     flex-direction: column !important;
@@ -2739,7 +2739,7 @@ h1.section-coourse__title {
     gap: 16px !important;
     align-items: stretch !important;
   }
-  
+
   .fv-is-teacher-area .folderTree__actions,
   .fv-is-student-area .folderTree__actions {
     flex: none !important;
@@ -3381,6 +3381,48 @@ body.fixed .content-wrapper {
   overflow: visible !important;
 }
 
+/* Keep the shared LMS footer at the viewport bottom on short pages while
+   leaving it in normal document flow for pages taller than the viewport. */
+body.fixed .wrapper.lms-layout {
+  display: flex;
+  flex-direction: column;
+  height: auto !important;
+  min-height: 100vh !important;
+  overflow-x: hidden !important;
+  overflow-y: visible !important;
+}
+
+body.fixed .wrapper.lms-layout > .content-wrapper {
+  flex: 1 0 auto;
+  min-height: 0 !important;
+}
+
+body.fixed .wrapper.lms-layout > .main-footer {
+  flex: 0 0 auto;
+  margin-top: auto;
+}
+
+/* General framework/admin sticky-footer layout. The footer remains a normal
+   flow sibling of the flexible content wrapper, so long pages still scroll. */
+body.fixed .wrapper.admin-layout {
+  display: flex;
+  flex-direction: column;
+  height: auto !important;
+  min-height: 100vh !important;
+  overflow-x: hidden !important;
+  overflow-y: visible !important;
+}
+
+body.fixed .wrapper.admin-layout > .content-wrapper {
+  flex: 1 0 auto;
+  min-height: 0 !important;
+}
+
+body.fixed .wrapper.admin-layout > .main-footer {
+  flex: 0 0 auto;
+  margin-top: auto;
+}
+
 body .swal2-actions .forma-button {
   margin: 0.3125em !important;
 }
@@ -3782,14 +3824,14 @@ body {
     min-height: 80px !important;
     padding-inline: 12px !important;
   }
-  
+
   .main-header div.logo-box {
     width: auto !important;
     min-width: 0 !important;
     padding: 0 !important;
     flex-shrink: 1 !important;
   }
-  
+
   .main-header .logo {
     display: inline-flex !important;
     align-items: center !important;
@@ -3833,7 +3875,7 @@ body {
     z-index: 1050 !important;
     border-top-right-radius: 0 !important;
   }
-  
+
   /* Make sure the sidebar container is properly styled as full length and handles overflow */
   .main-sidebar .sidebar {
     height: calc(100vh - 70px) !important;
@@ -3878,7 +3920,7 @@ body {
     height: calc(100vh - 80px) !important;
     z-index: 810 !important;
   }
-  
+
   .sidebar-collapse .main-sidebar .sidebar {
     height: 100% !important;
     min-height: 100% !important;
@@ -3899,3 +3941,23 @@ body {
 }
 
 
+.theme-primary .select2-container--default
+.select2-selection--multiple
+.select2-selection__choice {
+    background-color: color-mix(in srgb, var(--color-primary) 12%, white);
+    border-color: color-mix(in srgb, var(--color-primary) 20%, white);
+    color: var(--color-primary);
+}
+.theme-primary .select2-container--default
+.select2-selection--multiple
+.select2-selection__choice__remove {
+    color: var(--color-primary);
+    border-right-color: color-mix(in srgb, var(--color-primary) 20%, white);
+}
+
+.theme-primary .select2-container--default
+.select2-selection--multiple
+.select2-selection__choice__remove:hover {
+    background-color: color-mix(in srgb, var(--color-primary) 18%, white);
+    color: var(--color-primary);
+}

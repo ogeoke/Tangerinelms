@@ -30,6 +30,7 @@
         var renameInput = renameDialog.querySelector('input');
         var renameError = renameDialog.querySelector('.ka-widget__rename-error');
         var newChat = root.querySelector('.ka-widget__new');
+        var newChatControls = root.querySelectorAll('.ka-widget__new, .ka-widget__toolbar-new');
         var messages = root.querySelector('.ka-widget__messages');
         var status = root.querySelector('.ka-widget__status');
         var form = root.querySelector('.ka-widget__composer');
@@ -255,6 +256,23 @@
             renderedConversationId = 0;
         }
 
+        async function startNewConversation() {
+            status.textContent = 'Starting a new chat…';
+            newChatControls.forEach(function (control) { control.disabled = true; });
+            try {
+                await Promise.all([resetConversationState(), refreshSuggestions()]);
+                messages.innerHTML = emptyHtml();
+                setSidebar(false, false);
+                input.focus();
+            } catch (error) {
+                status.textContent = error.message || 'Could not start a new chat.';
+                return;
+            } finally {
+                newChatControls.forEach(function (control) { control.disabled = false; });
+            }
+            status.textContent = '';
+        }
+
         async function postConversationAction(url, id, extra) {
             var data = new FormData();
             data.append('authentic_request', root.dataset.authenticRequest);
@@ -326,18 +344,8 @@
         if (expand) expand.addEventListener('click', function () {
             window.location.href = root.dataset.fullUrl + (conversationId ? '&conversation_id=' + encodeURIComponent(conversationId) : '');
         });
-        if (newChat) newChat.addEventListener('click', async function () {
-            status.textContent = 'Starting a new chat…';
-            try {
-                await Promise.all([resetConversationState(), refreshSuggestions()]);
-                messages.innerHTML = emptyHtml();
-                setSidebar(false, false);
-                input.focus();
-            } catch (error) {
-                status.textContent = error.message || 'Could not start a new chat.';
-                return;
-            }
-            status.textContent = '';
+        newChatControls.forEach(function (control) {
+            control.addEventListener('click', startNewConversation);
         });
 
         root.addEventListener('click', async function (event) {

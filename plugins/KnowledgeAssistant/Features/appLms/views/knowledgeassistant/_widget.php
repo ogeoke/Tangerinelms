@@ -30,6 +30,9 @@ $kaWidgetEscape = static function ($value): string {
             </aside>
             <div class="ka-widget__sidebar-scrim" aria-hidden="true"></div>
             <main class="ka-widget__chat">
+                <div class="ka-widget__chat-toolbar">
+                    <button type="button" class="ka-widget__toolbar-new" aria-label="Start a new chat"><i class="fa fa-plus" aria-hidden="true"></i><span>New Chat</span></button>
+                </div>
                 <div class="ka-widget__messages" aria-live="polite">
                     <div class="ka-widget__empty">
                         <span class="ka-widget__avatar"><i class="fa fa-comments" aria-hidden="true"></i></span>

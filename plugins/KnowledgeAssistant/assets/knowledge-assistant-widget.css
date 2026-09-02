@@ -154,10 +154,49 @@
 
 .ka-widget__chat {
     display: grid;
-    grid-template-rows: minmax(0, 1fr) auto auto;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
     min-width: 0;
     min-height: 0;
     background: #fff
+}
+
+.ka-widget__chat-toolbar {
+    display: flex;
+    align-items: center;
+    min-height: 38px;
+    padding: 6px 10px;
+    border-bottom: 1px solid #e4e7ec;
+    background: #fff
+}
+
+.ka-widget__chat-toolbar .ka-widget__toolbar-new {
+    width: 100%;
+    min-height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border: 1px solid color-mix(in srgb, var(--color-primary) 25%, #d0d5dd);
+    border-radius: 7px;
+    background: #fff;
+    color: var(--color-primary);
+    font-size: .8rem;
+    font-weight: 600;
+    cursor: pointer
+}
+
+.ka-widget__chat-toolbar .ka-widget__toolbar-new:hover,
+.ka-widget__chat-toolbar .ka-widget__toolbar-new:focus-visible {
+    border-color: color-mix(in srgb, var(--color-primary) 40%, #d0d5dd);
+    background: color-mix(in srgb, var(--color-primary) 6%, white);
+    outline: 2px solid color-mix(in srgb, var(--color-primary) 24%, transparent);
+    outline-offset: 1px
+}
+
+.ka-widget__chat-toolbar .ka-widget__toolbar-new:disabled {
+    cursor: wait;
+    opacity: .55
 }
 
 .ka-widget__sidebar {

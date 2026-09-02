@@ -441,7 +441,7 @@ class KnowledgerepoAdmController extends AdmController
         $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
 
         $this->attachmentManager->deleteAllForItem($id);
-        $deleted = $this->model->deleteItem($id);
+        $deleted = $this->model->deleteItem($id, (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
 
         echo $this->json->encode([
             'success' => $deleted,

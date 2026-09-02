@@ -36,6 +36,8 @@ IF COL_LENGTH('knowledge_chat_unanswered', 'resolved_by') IS NULL
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'kchat_unanswered_resolution' AND object_id = OBJECT_ID('knowledge_chat_unanswered'))
     CREATE INDEX kchat_unanswered_resolution ON knowledge_chat_unanswered (resolved_knowledge_item_id);
 
+UPDATE knowledge_chat_unanswered SET status = CASE WHEN status IN ('resolved','reviewing') THEN 'open' ELSE status END, resolved_knowledge_item_id = NULL, resolved_at = NULL, resolved_by = NULL, updated_at = GETDATE() WHERE resolved_knowledge_item_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM knowledge_items ki WHERE ki.id = knowledge_chat_unanswered.resolved_knowledge_item_id);
+
 IF COL_LENGTH('knowledge_chat_conversations', 'title_is_custom') IS NULL
     ALTER TABLE knowledge_chat_conversations ADD title_is_custom SMALLINT NOT NULL CONSTRAINT DF_kchat_conv_title_custom DEFAULT 0;
 

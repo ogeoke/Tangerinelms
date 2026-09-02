@@ -50,7 +50,7 @@ include __DIR__ . '/_tabs.php'; ?>
                     <?php if (in_array($gapStatus, ['open', 'reviewing'], true)) : ?><button type="button" data-status="reviewing">Reviewing</button>
                     <button type="button" data-status="resolved">Resolved</button>
                     <button type="button" data-status="ignored">Ignore</button>
-                    <a href="index.php?r=adm/knowledgerepo/create&amp;unanswered_id=<?= (int)$question['id'] ?>">Create Knowledge</a><?php elseif ($gapStatus === 'resolved' && !empty($question['resolved_knowledge_item_id'])) : ?><a href="index.php?r=adm/knowledgerepo/view&amp;id=<?= (int)$question['resolved_knowledge_item_id'] ?>">View Knowledge</a><?php endif; ?></td>
+                    <a href="index.php?r=adm/knowledgerepo/create&amp;unanswered_id=<?= (int)$question['id'] ?>">Create Knowledge</a><?php elseif ($gapStatus === 'resolved' && !empty($question['resolved_knowledge_item_id']) && !empty($question['resolved_knowledge_title'])) : ?><a href="index.php?r=adm/knowledgerepo/view&amp;id=<?= (int)$question['resolved_knowledge_item_id'] ?>">View Knowledge</a><?php endif; ?></td>
                 </tr><?php endforeach; ?><?php if (!$questions): ?>
                 <tr>
                     <td colspan="8">No unanswered questions match these filters.</td>

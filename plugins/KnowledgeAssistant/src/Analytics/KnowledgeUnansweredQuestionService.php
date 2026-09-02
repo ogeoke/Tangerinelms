@@ -36,4 +36,17 @@ final class KnowledgeUnansweredQuestionService
     {
         return $knowledgeItemId > 0 && (new KnowledgeUnansweredQuestionRepository())->resolveLinkedPublished($knowledgeItemId, $adminUserId);
     }
+
+    /** @return array{unlinked:int,reopened:int} */
+    public function handleDeletedKnowledge(int $knowledgeItemId): array
+    {
+        if ($knowledgeItemId <= 0) return ['unlinked' => 0, 'reopened' => 0];
+        return (new KnowledgeUnansweredQuestionRepository())->unlinkDeletedKnowledge($knowledgeItemId);
+    }
+
+    /** @return array{unlinked:int,reopened:int} */
+    public function repairStaleKnowledgeLinks(): array
+    {
+        return (new KnowledgeUnansweredQuestionRepository())->repairStaleKnowledgeLinks();
+    }
 }

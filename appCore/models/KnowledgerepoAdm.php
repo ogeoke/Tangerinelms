@@ -62,10 +62,19 @@ class KnowledgerepoAdm
         return $result;
     }
 
-    public function deleteItem($id)
+    public function deleteItem($id, $deletedBy = null)
     {
-        $ok = $this->service->deleteItem((int)$id);
-        if ($ok) Events::trigger('knowledge.repository.changed', ['action' => 'delete', 'knowledge_item_id' => (int)$id]);
+        $id = (int)$id;
+        $item = $this->service->getItemDetail($id);
+        $ok = $this->service->deleteItem($id);
+        if ($ok) {
+            Events::trigger('knowledge.repository.deleted', [
+                'knowledge_item_id' => $id,
+                'title' => (string)($item['title'] ?? ''),
+                'deleted_by' => $deletedBy === null ? null : (int)$deletedBy,
+                'deleted_at' => date('Y-m-d H:i:s'),
+            ]);
+        }
         return $ok;
     }
 

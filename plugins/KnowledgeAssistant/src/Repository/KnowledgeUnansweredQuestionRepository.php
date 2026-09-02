@@ -45,6 +45,33 @@ final class KnowledgeUnansweredQuestionRepository extends SqlRepository
         return (bool)sql_query("UPDATE knowledge_chat_unanswered SET status = 'resolved', resolved_at = " . $this->now() . ', resolved_by = ' . ($adminUserId > 0 ? $adminUserId : 'NULL') . ', updated_at = ' . $this->now() . " WHERE resolved_knowledge_item_id = " . $knowledgeItemId . " AND status = 'reviewing'");
     }
 
+    /** @return array{unlinked:int,reopened:int} */
+    public function unlinkDeletedKnowledge(int $knowledgeItemId): array
+    {
+        $stats = $this->row("SELECT COUNT(*) AS unlinked, SUM(CASE WHEN status IN ('resolved','reviewing') THEN 1 ELSE 0 END) AS reopened FROM knowledge_chat_unanswered WHERE resolved_knowledge_item_id = " . $knowledgeItemId);
+        $unlinked = (int)($stats['unlinked'] ?? 0);
+        $reopened = (int)($stats['reopened'] ?? 0);
+        if ($unlinked > 0) {
+            $ok = sql_query("UPDATE knowledge_chat_unanswered SET status = CASE WHEN status IN ('resolved','reviewing') THEN 'open' ELSE status END, resolved_knowledge_item_id = NULL, resolved_at = NULL, resolved_by = NULL, updated_at = " . $this->now() . ' WHERE resolved_knowledge_item_id = ' . $knowledgeItemId);
+            if (!$ok) throw new \RuntimeException('Unable to unlink deleted Knowledge from unanswered questions.');
+        }
+        return ['unlinked' => $unlinked, 'reopened' => $reopened];
+    }
+
+    /** @return array{unlinked:int,reopened:int} */
+    public function repairStaleKnowledgeLinks(): array
+    {
+        $where = 'resolved_knowledge_item_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM knowledge_items ki WHERE ki.id = knowledge_chat_unanswered.resolved_knowledge_item_id)';
+        $stats = $this->row("SELECT COUNT(*) AS unlinked, SUM(CASE WHEN status IN ('resolved','reviewing') THEN 1 ELSE 0 END) AS reopened FROM knowledge_chat_unanswered WHERE " . $where);
+        $unlinked = (int)($stats['unlinked'] ?? 0);
+        $reopened = (int)($stats['reopened'] ?? 0);
+        if ($unlinked > 0) {
+            $ok = sql_query("UPDATE knowledge_chat_unanswered SET status = CASE WHEN status IN ('resolved','reviewing') THEN 'open' ELSE status END, resolved_knowledge_item_id = NULL, resolved_at = NULL, resolved_by = NULL, updated_at = " . $this->now() . ' WHERE ' . $where);
+            if (!$ok) throw new \RuntimeException('Unable to repair stale unanswered-question Knowledge links.');
+        }
+        return ['unlinked' => $unlinked, 'reopened' => $reopened];
+    }
+
     public function updateStatus(int $id, string $status): bool
     {
         if (!in_array($status, ['open','reviewing','resolved','ignored'], true)) return false;

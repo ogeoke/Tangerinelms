@@ -2,6 +2,8 @@
 
 use Plugin\KnowledgeAssistant\Indexing\KnowledgeChatIndexer;
 use Plugin\KnowledgeAssistant\Analytics\KnowledgeUnansweredQuestionService;
+use Plugin\KnowledgeAssistant\Repository\KnowledgeChatChunkRepository;
+use Plugin\KnowledgeAssistant\Repository\KnowledgeChatEventRepository;
 
 \Plugin\KnowledgeAssistant\Plugin::bootstrap();
 
@@ -21,6 +23,47 @@ Events::listen('knowledge.repository.changed', static function ($event): void {
             'component' => 'knowledgeassistant',
             'operation' => 'reindex_item',
             'knowledge_item_id' => $itemId ?? 0,
+            'exception' => $e,
+        ]);
+    }
+});
+
+Events::listen('knowledge.repository.deleted', static function ($event): void {
+    $itemId = (int)($event['knowledge_item_id'] ?? 0);
+    if ($itemId <= 0) return;
+    $result = ['unlinked' => 0, 'reopened' => 0];
+    $chunksDeleted = 0;
+    $cleanupErrors = [];
+    try {
+        $chunks = new KnowledgeChatChunkRepository();
+        $chunksDeleted = $chunks->countForItem($itemId);
+        if (!$chunks->removeItem($itemId)) {
+            $cleanupErrors[] = 'Unable to remove derived Knowledge chunks.';
+        }
+        try {
+            $result = (new KnowledgeUnansweredQuestionService())->handleDeletedKnowledge($itemId);
+        } catch (\Throwable $e) {
+            $cleanupErrors[] = $e->getMessage();
+        }
+        (new KnowledgeChatEventRepository())->recordMaintenance('knowledge_deleted', isset($event['deleted_by']) ? (int)$event['deleted_by'] : null, [
+            'component' => 'knowledgeassistant',
+            'operation' => 'knowledge_item_deleted',
+            'knowledge_item_id' => $itemId,
+            'unanswered_unlinked' => $result['unlinked'],
+            'unanswered_reopened' => $result['reopened'],
+            'chunks_deleted' => $chunksDeleted,
+            'errors' => $cleanupErrors,
+        ]);
+        if ($cleanupErrors) throw new \RuntimeException(implode(' ', $cleanupErrors));
+    } catch (\Throwable $e) {
+        require_once _base_ . '/lib/logging/ApplicationLogger.php';
+        \ApplicationLogger::logError('Knowledge Assistant deleted-item cleanup failed.', [
+            'component' => 'knowledgeassistant',
+            'operation' => 'knowledge_item_deleted',
+            'knowledge_item_id' => $itemId,
+            'unanswered_unlinked' => $result['unlinked'],
+            'unanswered_reopened' => $result['reopened'],
+            'chunks_deleted' => $chunksDeleted,
             'exception' => $e,
         ]);
     }

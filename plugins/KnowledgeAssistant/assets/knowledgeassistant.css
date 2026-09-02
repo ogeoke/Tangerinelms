@@ -678,7 +678,7 @@
 
 /* Administration conversation detail */
 .ka-admin-conversation-view {
-    --ka-transcript-width: 960px;
+    --ka-transcript-width: 1080px;
     padding-bottom: 2rem
 }
 
@@ -722,7 +722,7 @@
 .ka-conversation-summary dt {
     margin-bottom: .2rem;
     color: #667085;
-    font-size: .72rem;
+    font-size: .75rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: .03em
@@ -762,13 +762,13 @@
 .ka-admin-transcript-message--user {
     align-self: flex-end;
     align-items: flex-end;
-    max-width: 78%
+    max-width: min(680px, 75%)
 }
 
 .ka-admin-transcript-message--assistant {
     align-self: flex-start;
     align-items: flex-start;
-    max-width: 85%
+    max-width: min(820px, 85%)
 }
 
 .ka-admin-transcript-meta {
@@ -804,6 +804,23 @@
     line-height: 1.6;
     overflow-wrap: anywhere;
     box-shadow: 0 2px 8px rgba(16, 24, 40, .035)
+}
+
+.ka-admin-transcript-bubble p {
+    margin: 0 0 .65rem
+}
+
+.ka-admin-transcript-bubble p:last-child {
+    margin-bottom: 0
+}
+
+.ka-admin-transcript-bubble ul, .ka-admin-transcript-bubble ol {
+    margin: .5rem 0 .5rem 1.25rem;
+    padding: 0
+}
+
+.ka-admin-transcript-bubble li + li {
+    margin-top: .25rem
 }
 
 .ka-admin-transcript-message--user .ka-admin-transcript-bubble {
@@ -880,6 +897,12 @@ a.ka-admin-source-card:hover, a.ka-admin-source-card:focus-visible {
     flex-wrap: wrap;
     gap: .4rem;
     margin-top: .55rem
+}
+
+.ka-quality-separator {
+    align-self: center;
+    color: #98a2b3;
+    font-size: .72rem
 }
 
 .ka-confidence-pill, .ka-feedback-pill {

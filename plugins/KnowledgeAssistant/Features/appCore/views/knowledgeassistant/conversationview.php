@@ -72,7 +72,7 @@ include __DIR__ . '/_tabs.php'; ?>
                         <time datetime="<?= $kaEscape($kaTimestamp['created_at_iso']) ?>"
                               title="<?= $kaEscape($kaTimestamp['created_at_title']) ?>"><?= $kaEscape($kaTimestamp['created_at_display']) ?></time><?php endif; ?>
                 </div>
-                <div class="ka-admin-transcript-bubble"><?= nl2br($kaEscape($message['message'])) ?></div>
+                <div class="ka-admin-transcript-bubble"><?= \Plugin\KnowledgeAssistant\Support\KnowledgeChatMessageFormatter::format((string)$message['message']) ?></div>
                 <?php if ($kaRole === 'assistant' && !empty($message['sources'])): ?>
                 <div class="ka-admin-transcript-sources"><h3><i class="fas fa-link" aria-hidden="true"></i>
                         Sources</h3>
@@ -103,8 +103,10 @@ include __DIR__ . '/_tabs.php'; ?>
                             <?php if (!empty($message['confidence'])): ?><span
                                 class="ka-confidence-pill is-<?= $kaEscape($message['confidence']) ?>">
                                 Confidence: <?= $kaEscape(ucfirst($message['confidence'])) ?></span><?php endif; ?>
+                            <?php if (!empty($message['confidence']) && !empty($message['feedback'])): ?><span
+                                class="ka-quality-separator" aria-hidden="true">•</span><?php endif; ?>
                             <?php if (!empty($message['feedback'])): ?><span
-                                class="ka-feedback-pill <?= (int)$message['feedback']['rating'] > 0 ? 'is-helpful' : 'is-unhelpful' ?>"><?= (int)$message['feedback']['rating'] > 0 ? '👍 Helpful' : '👎 Not helpful' ?></span><?php endif; ?>
+                                class="ka-feedback-pill <?= (int)$message['feedback']['rating'] > 0 ? 'is-helpful' : 'is-unhelpful' ?>"><?= (int)$message['feedback']['rating'] > 0 ? '👍 Helpful' : '👎 Not Helpful' ?></span><?php endif; ?>
                             </div><?php endif; ?>
             </article>
         <?php endforeach; ?>

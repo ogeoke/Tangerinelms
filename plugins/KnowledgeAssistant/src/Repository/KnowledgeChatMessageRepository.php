@@ -43,16 +43,62 @@ final class KnowledgeChatMessageRepository extends SqlRepository
         }
 
         $confidenceIndex = 0;
+        $lastUserMessage = '';
         foreach ($rows as &$row) {
             $row['feedback'] = $feedbackByMessage[(int)$row['id']] ?? null;
             $row['confidence'] = null;
+            if ($row['role'] === 'user') $lastUserMessage = (string)$row['message'];
             if ($row['role'] === 'assistant' && in_array($row['status'], ['answered', 'unanswered'], true)) {
                 $row['confidence'] = $confidenceQueue[$confidenceIndex] ?? null;
                 ++$confidenceIndex;
             }
+            if ($row['role'] === 'assistant' && !empty($row['sources'])) {
+                $row['sources'] = $this->relevantStoredSources($row['sources'], $lastUserMessage, (string)$row['message']);
+            }
         }
         unset($row);
         return $rows;
+    }
+
+    private function relevantStoredSources(array $sources, string $question, string $answer): array
+    {
+        $contextTerms = $this->terms($question . ' ' . $answer);
+        foreach ($sources as $index => &$source) {
+            $sourceTerms = $this->terms((string)($source['title'] ?? $source['source_title'] ?? '') . ' ' . (string)($source['section'] ?? ''));
+            $source['_original_order'] = $index;
+            $source['_display_score'] = isset($source['score']) ? (float)$source['score'] : (float)count(array_intersect($sourceTerms, $contextTerms));
+        }
+        unset($source);
+        usort($sources, static function (array $a, array $b): int {
+            return ($b['_display_score'] <=> $a['_display_score']) ?: ($a['_original_order'] <=> $b['_original_order']);
+        });
+        $hasPersistedScores = isset($sources[0]['score']);
+        $topScore = (float)($sources[0]['_display_score'] ?? 0);
+        $topItem = (int)($sources[0]['knowledge_item_id'] ?? $sources[0]['id'] ?? 0);
+        $seen = [];
+        $filtered = [];
+        foreach ($sources as $index => $source) {
+            $itemId = (int)($source['knowledge_item_id'] ?? $source['id'] ?? 0);
+            $key = $itemId . '|' . mb_strtolower(trim((string)($source['section'] ?? '')));
+            if (isset($seen[$key])) continue;
+            $seen[$key] = true;
+            $score = (float)$source['_display_score'];
+            $keep = $hasPersistedScores
+                ? $score >= max(4.0, $topScore * ($itemId === $topItem ? .5 : .8))
+                : ($index === 0 || $score > 0);
+            unset($source['_original_order'], $source['_display_score']);
+            if ($keep) $filtered[] = $source;
+        }
+        return $filtered;
+    }
+
+    private function terms(string $value): array
+    {
+        $parts = preg_split('/[^\pL\pN]+/u', mb_strtolower($value), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $stop = ['and','are','for','from','how','that','the','this','was','what','when','where','which','with','you','your'];
+        return array_values(array_unique(array_filter($parts, static function (string $term) use ($stop): bool {
+            return mb_strlen($term) > 2 && !in_array($term, $stop, true);
+        })));
     }
 
     public function find(int $id): ?array

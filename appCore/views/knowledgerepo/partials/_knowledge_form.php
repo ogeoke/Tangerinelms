@@ -2,7 +2,7 @@
 include __DIR__ . "/_view.php";
 $isEdit = $mode === 'edit';
 $canSave = $isEdit ? !empty($permissions['mod']) : !empty($permissions['add']);
-$headerActions = [];
+$headerActions[] =['label' => 'Cancel', 'url' => 'index.php?r=adm/knowledgerepo/show', 'class' => 'forma-button forma-button-v1', 'icon' => '<i class="fas fa-arrow-left"></i>'];
 if ($isEdit && !empty($permissions['view'])) {
     $headerActions[] = ['label' => 'Preview', 'url' => 'index.php?r=adm/knowledgerepo/view&id=' . (int)$item['id'], 'class' => 'forma-button forma-button-v1', 'icon' => '<i class="fas fa-eye"></i>'];
 }

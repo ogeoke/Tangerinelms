@@ -19,6 +19,7 @@
   --theme-header-control: var(--color-white, #ffffff);
   --theme-sidebar: var(--color-white, #ffffff);
   --theme-sidebar-surface: var(--color-grey, #f5f6f8);
+  --theme-primary-contrast: var(--color-primary, #2e5a27);
   --theme-primary-soft: rgba(0, 0, 0, 0.04);
   --theme-chart-text: var(--color-wrapper-text, #323338);
   --theme-chart-grid: rgba(50, 51, 56, 0.12);
@@ -77,6 +78,7 @@ body.dark-skin {
   --theme-header-control: #000000;
   --theme-sidebar: #050505;
   --theme-sidebar-surface: #0f0f0f;
+  --theme-primary-contrast: #8bbf7d;
   --theme-primary-soft: rgba(255, 255, 255, 0.08);
   --theme-chart-text: #e7e7e7;
   --theme-chart-grid: rgba(231, 231, 231, 0.18);
@@ -113,6 +115,7 @@ body.dark-skin {
 
   body.dark-skin {
     --theme-primary-soft: color-mix(in srgb, var(--color-primary) 20%, transparent);
+    --theme-primary-contrast: color-mix(in srgb, var(--color-primary, #2e5a27) 55%, #ffffff 45%);
     --theme-danger-soft: color-mix(in srgb, var(--theme-danger) 16%, transparent);
   }
 }
@@ -132,6 +135,15 @@ body.dark-skin .content-wrapper .container-full,
 body.dark-skin .content-wrapper .container-full .content {
   background-color: var(--theme-background) !important;
   color: var(--theme-text);
+}
+
+/* The legacy LMS layout paints its main row white and uses it as the full
+   course-page canvas. Reset that page-level surface before styling the
+   course header, navigation, and learning-object content inside it. */
+body.dark-skin #lms_main_container {
+  background-color: var(--theme-background) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
 }
 
 body.dark-skin .main-header,
@@ -858,7 +870,7 @@ body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active 
   max-width: 260px !important;
   height: 36px !important;
   padding: 0 4px !important;
-  border: 1px solid transparent !important;
+  border: 1px solid var(--theme-border) !important;
   border-radius: 8px !important;
   background: var(--theme-header-control) !important;
   background-color: var(--theme-header-control) !important;
@@ -1383,6 +1395,7 @@ body.dark-skin .tox.tox-tinymce,
 body.dark-skin .tox.tox-tinymce-inline,
 body.dark-skin .tox .tox-editor-header,
 body.dark-skin .tox .tox-menubar,
+body.dark-skin .tox .tox-toolbar-overlord,
 body.dark-skin .tox .tox-toolbar,
 body.dark-skin .tox .tox-toolbar__primary,
 body.dark-skin .tox .tox-toolbar__overflow,
@@ -1599,6 +1612,10 @@ body.dark-skin .tox .tox-naked-btn svg,
 body.dark-skin .tox .tox-listbox__select-chevron svg,
 body.dark-skin .tox .tox-selectfield svg {
   fill: currentColor !important;
+}
+
+body.dark-skin .tox-dialog-wrap__backdrop {
+  background-color: rgba(0, 0, 0, 0.75) !important;
 }
 
 /* Keep outlined v1 buttons dark and elevated on interaction. The light
@@ -2072,6 +2089,20 @@ body.dark-skin .course-box__last-visited .section-coourse__progress-container {
   border-color: var(--theme-border) !important;
 }
 
+/* Course-card closing dates use a legacy light fill. Keep the strip within
+   the dark card hierarchy instead of allowing the light client color to
+   flash white in dark mode. */
+body.dark-skin .course-box__closingdate,
+body.dark-skin .mycourses-list ._course-box__closingdate {
+  background-color: transparent !important;
+  border-color: var(--theme-border) !important;
+}
+
+body.dark-skin .course-box__closingdate__value,
+body.dark-skin .mycourses-list ._course-box__closingdate__value {
+  color: var(--theme-text-muted) !important;
+}
+
 /* The legacy filter widget gives inactive pills and action links a light
    --color-grey fill. Give them dark controls while preserving the active
    client-primary state. */
@@ -2154,4 +2185,1405 @@ body.dark-skin .content-wrapper .mycourses-list ._course-box__cta a.forma-button
 body.dark-skin .content-wrapper .course-box__last-visited .course-box__cta a.forma-button,
 body.dark-skin .content-wrapper .course-box__last-visited .course-box__cta a.forma-button .forma-button__label {
   color: var(--color-primary-text, #ffffff) !important;
+}
+
+/* Course detail page -------------------------------------------------------
+ * The course layout is intentionally shared with light mode: the dark theme
+ * only remaps its surfaces, text, borders, and brand accent contrast. The
+ * client-provided --color-primary remains the source of the accent. */
+body.dark-skin .section-coourse__header-card {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  box-shadow: 0 4px 20px var(--theme-shadow) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin h1.section-coourse__title {
+  color: var(--theme-primary-contrast) !important;
+}
+
+body.dark-skin .section-coourse__progress-bar-container {
+  background-color: var(--theme-surface-muted) !important;
+  border-color: var(--theme-border) !important;
+}
+
+body.dark-skin .section-coourse__progress-bar,
+body.dark-skin .section-coourse__stats-icon {
+  color: var(--theme-primary-contrast) !important;
+}
+
+body.dark-skin .section-coourse__progress-bar {
+  background-color: var(--theme-primary-contrast) !important;
+}
+
+body.dark-skin .section-coourse__progress-text {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin #course-info-boot + #yui-main-boot .page-header h1,
+body.dark-skin .page-header.b-0 h1 {
+  color: var(--theme-primary-contrast) !important;
+}
+
+body.dark-skin .tabs-wrapper ul.nav-pills li.tab-link a {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+  box-shadow: 0 2px 4px var(--theme-shadow) !important;
+}
+
+body.dark-skin .tabs-wrapper ul.nav-pills li.tab-link a:hover,
+body.dark-skin .tabs-wrapper ul.nav-pills li.tab-link a:focus {
+  background-color: var(--theme-surface-muted) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .tabs-wrapper ul.nav-pills li.tab-link.active a {
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--color-primary-text, #ffffff) !important;
+  box-shadow: 0 4px 8px var(--theme-primary-soft) !important;
+}
+
+body.dark-skin .fv-is-teacher-area .folderTree__link,
+body.dark-skin .fv-is-student-area .folderTree__link {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  border-left-color: var(--color-primary) !important;
+  box-shadow: 0 4px 6px var(--theme-shadow) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .fv-is-teacher-area .folderTree__link:hover,
+body.dark-skin .fv-is-student-area .folderTree__link:hover {
+  background-color: var(--theme-surface-muted) !important;
+  border-color: var(--theme-border) !important;
+  border-left-color: var(--color-primary) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .fv-is-teacher-area .folderTree__link span,
+body.dark-skin .fv-is-student-area .folderTree__link span {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .fv-is-teacher-area .folderView .folderView__li,
+body.dark-skin .fv-is-student-area .folderView .folderView__li {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  border-left-color: var(--color-primary) !important;
+  box-shadow: 0 4px 6px var(--theme-shadow) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .fv-is-teacher-area .folderView .folderView__li:hover,
+body.dark-skin .fv-is-student-area .folderView .folderView__li:hover {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  border-left-color: var(--color-primary) !important;
+  box-shadow: 0 8px 16px var(--theme-shadow) !important;
+}
+
+body.dark-skin .fv-is-teacher-area .folderView .folderView__el,
+body.dark-skin .fv-is-student-area .folderView .folderView__el,
+body.dark-skin .fv-is-teacher-area .folderView .folderView__label,
+body.dark-skin .fv-is-student-area .folderView .folderView__label {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .fv-is-teacher-area .folderView .folderView__button,
+body.dark-skin .fv-is-student-area .folderView .folderView__button {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .fv-is-teacher-area .folderView .folderView__button:hover,
+body.dark-skin .fv-is-student-area .folderView .folderView__button:hover {
+  background-color: var(--theme-primary-soft) !important;
+  border-color: var(--theme-primary-contrast) !important;
+  color: var(--theme-primary-contrast) !important;
+}
+
+body.dark-skin .fv-is-teacher-area .folderView,
+body.dark-skin .fv-is-student-area .folderView,
+body.dark-skin .fv-is-teacher-area .folderViewContent,
+body.dark-skin .fv-is-student-area .folderViewContent,
+body.dark-skin .fv-is-teacher-area .tab-pane,
+body.dark-skin .fv-is-student-area .tab-pane {
+  background-color: transparent !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .section-coourse__dropdown-wrapper .dropdown-menu,
+body.dark-skin .section-coourse__dropdown-wrapper .dropdown-menu li,
+body.dark-skin .section-coourse__dropdown-wrapper .dropdown-menu li a {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .section-coourse__dropdown-wrapper .dropdown-menu li a:hover,
+body.dark-skin .section-coourse__dropdown-wrapper .dropdown-menu li a:focus {
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--theme-heading) !important;
+}
+
+/* The legacy course-menu icon utility has a more specific black text rule.
+   Override it for dark dropdown surfaces so inactive area options remain
+   readable as well as the selected option. */
+body.dark-skin #corse_menu_button .dropdown-menu > li > a.has-icon.icon--coourse-menu,
+body.dark-skin #corse_menu_button .dropdown-menu > li > a.has-icon.icon--coourse-menu:hover,
+body.dark-skin #corse_menu_button .dropdown-menu > li > a.has-icon.icon--coourse-menu:focus {
+  color: #ffffff !important;
+}
+
+body.dark-skin #corse_menu_button .dropdown-menu > li > a.has-icon.icon--coourse-menu::before {
+  filter: brightness(0) invert(1);
+}
+
+/* Authenticated dark-mode audit ------------------------------------------
+ * These components are rendered by older modules after the shared shell
+ * styles. Keep their neutral surfaces on the same token scale as the rest of
+ * the application so route-specific light defaults cannot leak through. */
+
+/* Tiga notifications and other plugin popups. */
+body.dark-skin .tiga-popup {
+  background-color: var(--theme-surface) !important;
+  border: 1px solid var(--theme-border) !important;
+  color: var(--theme-text) !important;
+  box-shadow: 0 12px 30px var(--theme-shadow) !important;
+}
+
+body.dark-skin .tiga-popup-header,
+body.dark-skin .tiga-popup-title,
+body.dark-skin .tiga-popup-body,
+body.dark-skin .tiga-popup-body p,
+body.dark-skin .tiga-popup-body small {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .tiga-popup-title,
+body.dark-skin .tiga-popup-header,
+body.dark-skin .tiga-popup-close-button {
+  color: var(--theme-primary-contrast) !important;
+}
+
+body.dark-skin .tiga-popup .progress {
+  background-color: var(--theme-surface-muted) !important;
+  border-color: var(--theme-border) !important;
+}
+
+/* YUI is mounted directly on the body, so .yui-skin-sam descendants do not
+   match when the skin class is on that same element. */
+body.dark-skin .yui-panel,
+body.dark-skin .yui-dialog,
+body.dark-skin .yui-panel .hd,
+body.dark-skin .yui-panel .bd,
+body.dark-skin .yui-panel .ft,
+body.dark-skin .yui-dialog .hd,
+body.dark-skin .yui-dialog .bd,
+body.dark-skin .yui-dialog .ft {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+/* Some legacy pages wrap their content in a bare .tab-content instead of a
+   Bootstrap card. */
+body.dark-skin .tab-content {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .dataTables_wrapper tbody tr.odd > *,
+body.dark-skin .dataTables_wrapper tbody tr.even > *,
+body.dark-skin #mycertificates_wrapper tbody tr.odd > *,
+body.dark-skin #mycertificates_wrapper tbody tr.even > * {
+  background-color: var(--theme-surface-muted) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+/* Learning-object actions are mask-based links. Their base background is
+   white in the legacy stylesheet, which is especially visible in dark mode. */
+body.dark-skin .fv-is-teacher-area .folderView .folderView__action,
+body.dark-skin .fv-is-student-area .folderView .folderView__action,
+body.dark-skin .fv-is-teacher-area .folderView .folderView__button,
+body.dark-skin .fv-is-student-area .folderView .folderView__button {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .fv-is-teacher-area .folderView .folderView__action:hover,
+body.dark-skin .fv-is-student-area .folderView .folderView__action:hover,
+body.dark-skin .fv-is-teacher-area .folderView .folderView__button:hover,
+body.dark-skin .fv-is-student-area .folderView .folderView__button:hover {
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--color-primary-text, #ffffff) !important;
+}
+
+body.dark-skin .fv-is-teacher-area .folderView .folderView__action::after,
+body.dark-skin .fv-is-student-area .folderView .folderView__action::after,
+body.dark-skin .fv-is-teacher-area .folderView .folderView__button::after,
+body.dark-skin .fv-is-student-area .folderView .folderView__button::after {
+  background-color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .fv-is-teacher-area .folderView .folderView__action:hover::after,
+body.dark-skin .fv-is-student-area .folderView .folderView__action:hover::after,
+body.dark-skin .fv-is-teacher-area .folderView .folderView__button:hover::after,
+body.dark-skin .fv-is-student-area .folderView .folderView__button:hover::after {
+  background-color: var(--color-primary-text, #ffffff) !important;
+}
+
+/* Knowledge Repository student portal. The module owns its own white-card
+   palette, so remap those surfaces and its fixed dark-text values locally. */
+body.dark-skin .kr-user-page {
+  --kr-user-border: var(--theme-border);
+  --kr-preview-border: var(--theme-border);
+  --kr-primary-soft: var(--theme-primary-soft);
+  --kr-primary-border: var(--theme-border);
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .kr-user-page .kr-user-hero {
+  background: linear-gradient(135deg, var(--theme-surface-raised), var(--theme-surface) 72%) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .kr-user-page .kr-user-search,
+body.dark-skin .kr-user-page .kr-user-category-card,
+body.dark-skin .kr-user-page .kr-knowledge-card,
+body.dark-skin .kr-user-page .kr-user-compact-list,
+body.dark-skin .kr-user-page .kr-user-results-panel,
+body.dark-skin .kr-user-page .kr-user-sidebar-card,
+body.dark-skin .kr-user-page .kr-user-category-index,
+body.dark-skin .kr-user-page .kr-preview-article,
+body.dark-skin .kr-user-page .kr-preview-info-card,
+body.dark-skin .kr-user-page .kr-preview-faq-item {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+  box-shadow: 0 4px 16px var(--theme-shadow) !important;
+}
+
+body.dark-skin .kr-user-page .kr-user-filter-form,
+body.dark-skin .kr-user-page .kr-user-inline-empty,
+body.dark-skin .kr-user-page .kr-preview-file,
+body.dark-skin .kr-user-page .kr-preview-link,
+body.dark-skin .kr-user-page .kr-preview-video-card {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .kr-user-page .kr-user-search {
+  box-shadow: 0 9px 24px var(--theme-shadow) !important;
+}
+
+body.dark-skin .kr-user-page .kr-user-search input,
+body.dark-skin .kr-user-page .kr-user-category-card,
+body.dark-skin .kr-user-page .kr-user-category-card:hover,
+body.dark-skin .kr-user-page .kr-knowledge-card__main,
+body.dark-skin .kr-user-page .kr-knowledge-card__main:hover,
+body.dark-skin .kr-user-page .kr-user-compact-list > a,
+body.dark-skin .kr-user-page .kr-user-category-flat-row > a,
+body.dark-skin .kr-user-page .kr-user-category-branch > summary > a,
+body.dark-skin .kr-user-page .kr-user-category-leaf > a,
+body.dark-skin .kr-user-page .kr-preview-richtext {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .kr-user-page .kr-user-hero h1,
+body.dark-skin .kr-user-page .kr-user-section-heading h2,
+body.dark-skin .kr-user-page .kr-user-results-heading h2,
+body.dark-skin .kr-user-page .kr-user-category-toolbar h2,
+body.dark-skin .kr-user-page .kr-user-empty h3,
+body.dark-skin .kr-user-page .kr-user-sidebar-card h2,
+body.dark-skin .kr-user-page .kr-knowledge-card__title,
+body.dark-skin .kr-user-page .kr-user-category-card__copy strong,
+body.dark-skin .kr-user-page .kr-user-compact-list strong,
+body.dark-skin .kr-user-page .kr-preview-title-line h1,
+body.dark-skin .kr-user-page .kr-preview-section h2,
+body.dark-skin .kr-user-page .kr-preview-info-card > h2,
+body.dark-skin .kr-user-page .kr-preview-info-row strong,
+body.dark-skin .kr-user-page .kr-preview-stat-row strong,
+body.dark-skin .kr-user-page .kr-preview-file-copy strong,
+body.dark-skin .kr-user-page .kr-preview-link-copy strong,
+body.dark-skin .kr-user-page .kr-preview-video-copy strong {
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .kr-user-page .kr-user-hero__copy p,
+body.dark-skin .kr-user-page .kr-user-section-heading p,
+body.dark-skin .kr-user-page .kr-user-results-heading p,
+body.dark-skin .kr-user-page .kr-user-empty p,
+body.dark-skin .kr-user-page .kr-user-filter-form label,
+body.dark-skin .kr-user-page .kr-user-category-no-results,
+body.dark-skin .kr-user-page .kr-user-inline-empty,
+body.dark-skin .kr-user-page .kr-knowledge-card__summary,
+body.dark-skin .kr-user-page .kr-knowledge-card__updated,
+body.dark-skin .kr-user-page .kr-user-compact-list small,
+body.dark-skin .kr-user-page .kr-preview-layout,
+body.dark-skin .kr-user-page .kr-preview-lead,
+body.dark-skin .kr-user-page .kr-preview-description,
+body.dark-skin .kr-user-page .kr-preview-meta,
+body.dark-skin .kr-user-page .kr-preview-richtext p,
+body.dark-skin .kr-user-page .kr-preview-richtext li,
+body.dark-skin .kr-user-page .kr-preview-file-copy small,
+body.dark-skin .kr-user-page .kr-preview-link-copy small,
+body.dark-skin .kr-user-page .kr-preview-link-copy > span,
+body.dark-skin .kr-user-page .kr-preview-video-copy small,
+body.dark-skin .kr-user-page .kr-preview-info-row > span,
+body.dark-skin .kr-user-page .kr-preview-stat-row > span,
+body.dark-skin .kr-user-page .kr-preview-empty {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .kr-user-page .kr-user-search,
+body.dark-skin .kr-user-page .kr-user-category-card,
+body.dark-skin .kr-user-page .kr-knowledge-card,
+body.dark-skin .kr-user-page .kr-user-results-panel,
+body.dark-skin .kr-user-page .kr-user-sidebar-card,
+body.dark-skin .kr-user-page .kr-preview-article,
+body.dark-skin .kr-user-page .kr-preview-info-card {
+  border-color: var(--theme-border) !important;
+}
+
+body.dark-skin .kr-user-page .kr-user-category-card:hover,
+body.dark-skin .kr-user-page .kr-knowledge-card:hover,
+body.dark-skin .kr-user-page .kr-user-category-flat-row:hover,
+body.dark-skin .kr-user-page .kr-user-category-branch > summary:hover,
+body.dark-skin .kr-user-page .kr-user-category-leaf:hover,
+body.dark-skin .kr-user-page .kr-user-compact-list > a:hover {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .kr-user-page .kr-user-popular-tags a,
+body.dark-skin .kr-user-page .kr-knowledge-card__tags a {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-primary-contrast) !important;
+}
+
+body.dark-skin .kr-user-page .kr-user-category-card__icon,
+body.dark-skin .kr-user-page .kr-knowledge-card__icon,
+body.dark-skin .kr-user-page .kr-user-list-icon,
+body.dark-skin .kr-user-page .kr-preview-type-icon,
+body.dark-skin .kr-user-page .kr-preview-resource-icon,
+body.dark-skin .kr-user-page .kr-preview-related-icon,
+body.dark-skin .kr-user-page .kr-preview-file-icon,
+body.dark-skin .kr-user-page .kr-preview-video-thumb {
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--theme-primary-contrast) !important;
+}
+
+body.dark-skin .kr-user-page .kr-user-category-card > .fa-arrow-right,
+body.dark-skin .kr-user-page .kr-user-compact-list > a > i,
+body.dark-skin .kr-user-page .kr-user-category-toggle,
+body.dark-skin .kr-user-page .kr-preview-related-item > i {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .kr-user-page .kr-user-compact-list > a,
+body.dark-skin .kr-user-page .kr-user-category-node + .kr-user-category-node,
+body.dark-skin .kr-user-page .kr-user-category-children .kr-user-category-node,
+body.dark-skin .kr-user-page .kr-preview-related-item + .kr-preview-related-item,
+body.dark-skin .kr-user-page .kr-preview-section,
+body.dark-skin .kr-user-page .kr-preview-article-header,
+body.dark-skin .kr-user-page .kr-preview-faq-answer {
+  border-color: var(--theme-border) !important;
+}
+
+body.dark-skin .kr-user-page .kr-preview-faq-toggle {
+  background-color: var(--theme-surface) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .kr-user-page .kr-preview-faq-toggle:hover,
+body.dark-skin .kr-user-page .kr-preview-faq-item.is-open .kr-preview-faq-toggle {
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .kr-user-page .kr-preview-status--published,
+body.dark-skin .kr-user-page .kr-preview-status--draft,
+body.dark-skin .kr-user-page .kr-preview-status--archived,
+body.dark-skin .kr-user-page .kr-preview-status--expired {
+  background-color: var(--theme-surface-raised) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .kr-user-page .kr-preview-richtext table,
+body.dark-skin .kr-user-page .kr-preview-richtext th,
+body.dark-skin .kr-user-page .kr-preview-richtext td {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .dataTables_wrapper tbody tr.odd,
+body.dark-skin .dataTables_wrapper tbody tr.even,
+body.dark-skin #mycertificates_wrapper tbody tr.odd,
+body.dark-skin #mycertificates_wrapper tbody tr.even {
+  background-color: var(--theme-surface-muted) !important;
+  color: var(--theme-text) !important;
+}
+
+/* Legacy administration widgets still ship with light-only YUI styles. */
+body.dark-skin .folder_tree,
+body.dark-skin .folder_tree .ygtvitem,
+body.dark-skin .folder_tree .ygtvcontent,
+body.dark-skin .folder_tree .ygtvlabel,
+body.dark-skin .folder_tree .ygtvlabel:link,
+body.dark-skin .folder_tree .ygtvlabel:visited,
+body.dark-skin .folder_tree .ygtvlabel:hover,
+body.dark-skin #usertree,
+body.dark-skin #category_tree {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .folder_tree a,
+body.dark-skin .folder_tree .ygtvlabel,
+body.dark-skin .folder_tree .ygtvlabel:link,
+body.dark-skin .folder_tree .ygtvlabel:visited {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .folder_tree .ygtvlabel:hover,
+body.dark-skin .folder_tree .ygtvfocus .ygtvlabel,
+body.dark-skin .folder_tree .ygtvfocus .ygtvlabel:link,
+body.dark-skin .folder_tree .ygtvfocus .ygtvlabel:visited,
+body.dark-skin .folder_tree .ygtvfocus .ygtvlabel:hover {
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .yui-dt,
+body.dark-skin .yui-dt table,
+body.dark-skin .yui-dt .yui-dt-hd,
+body.dark-skin .yui-dt .yui-dt-bd,
+body.dark-skin .yui-dt .yui-dt-message,
+body.dark-skin .yui-dt .yui-dt-editor,
+body.dark-skin .yui-dt-scrollable .yui-dt-bd {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .yui-dt th,
+body.dark-skin .yui-dt th a,
+body.dark-skin .yui-dt td,
+body.dark-skin .yui-dt td a,
+body.dark-skin .yui-dt .yui-dt-liner,
+body.dark-skin .yui-dt caption {
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .yui-dt th,
+body.dark-skin .yui-dt th.yui-dt-asc,
+body.dark-skin .yui-dt th.yui-dt-desc,
+body.dark-skin .yui-dt tr.yui-dt-even,
+body.dark-skin .yui-dt tr.yui-dt-odd,
+body.dark-skin .yui-dt tr.yui-dt-even td.yui-dt-asc,
+body.dark-skin .yui-dt tr.yui-dt-even td.yui-dt-desc {
+  background: var(--theme-surface-muted) !important;
+  background-image: none !important;
+}
+
+body.dark-skin .container-loadbox {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text-muted) !important;
+}
+
+/* The admin Knowledge Repository uses the same class names as the student
+   portal but has a separate light-only filter-bar declaration. */
+body.dark-skin .kr-page {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .kr-page .kr-filter-bar {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .kr-page .kr-filter-bar .input-group-text,
+body.dark-skin .kr-page .kr-filter-bar .form-control,
+body.dark-skin .kr-page .kr-filter-bar .form-select {
+  background-color: var(--theme-control) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-control-text) !important;
+}
+
+body.dark-skin .kr-page .kr-filter-bar .input-group-text,
+body.dark-skin .kr-page .kr-filter-bar label,
+body.dark-skin .kr-page .kr-filter-bar .kr-filter-field {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .kr-page .kr-filter-bar .form-select option {
+  background-color: var(--theme-control) !important;
+  color: var(--theme-control-text) !important;
+}
+
+body.dark-skin .theme-toggle-menu .theme-option.active,
+body.dark-skin .theme-toggle-menu .theme-option.active > .fa:first-child,
+body.dark-skin .theme-toggle-menu .theme-option.active > .theme-option-icon {
+  color: var(--theme-heading) !important;
+}
+
+/* Support Desk ships a light dashboard palette of its own. Keep its semantic
+   status colours, but move its cards, tables, controls, and chart panels onto
+   the shared dark surfaces. */
+body.dark-skin .supportdesk-dashboard {
+  --supportdesk-text: var(--theme-text);
+  --supportdesk-muted: var(--theme-text-muted);
+  --supportdesk-border: var(--theme-border);
+  --supportdesk-card: var(--theme-surface);
+  --supportdesk-bg: var(--theme-background);
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .supportdesk-dashboard .supportdesk-kpi-card,
+body.dark-skin .supportdesk-dashboard .supportdesk-panel,
+body.dark-skin .supportdesk-dashboard .supportdesk-ticket-list,
+body.dark-skin .supportdesk-dashboard .supportdesk-table-wrap {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+  box-shadow: 0 5px 16px var(--theme-shadow) !important;
+}
+
+body.dark-skin .supportdesk-dashboard .supportdesk-kpi-card:hover {
+  color: var(--theme-heading) !important;
+  box-shadow: 0 8px 22px var(--theme-shadow) !important;
+}
+
+body.dark-skin .supportdesk-dashboard .supportdesk-kpi-icon,
+body.dark-skin .supportdesk-dashboard .supportdesk-kpi-card--blue .supportdesk-kpi-icon,
+body.dark-skin .supportdesk-dashboard .supportdesk-kpi-card--orange .supportdesk-kpi-icon,
+body.dark-skin .supportdesk-dashboard .supportdesk-kpi-card--green .supportdesk-kpi-icon,
+body.dark-skin .supportdesk-dashboard .supportdesk-kpi-card--red .supportdesk-kpi-icon {
+  background-color: var(--theme-primary-soft) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-primary-contrast) !important;
+}
+
+body.dark-skin .supportdesk-dashboard .supportdesk-kpi-content,
+body.dark-skin .supportdesk-dashboard .supportdesk-kpi-content span,
+body.dark-skin .supportdesk-dashboard .supportdesk-panel__header,
+body.dark-skin .supportdesk-dashboard .supportdesk-panel__header h2,
+body.dark-skin .supportdesk-dashboard .supportdesk-ticket-list__header,
+body.dark-skin .supportdesk-dashboard .supportdesk-ticket-list__header h2,
+body.dark-skin .supportdesk-dashboard .supportdesk-status-label,
+body.dark-skin .supportdesk-dashboard .supportdesk-dashboard__title {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .supportdesk-dashboard .supportdesk-ticket-list__header h2,
+body.dark-skin .supportdesk-dashboard .supportdesk-panel__header h2 {
+  color: var(--theme-primary-contrast) !important;
+}
+
+body.dark-skin .supportdesk-dashboard .supportdesk-insight,
+body.dark-skin .supportdesk-dashboard .supportdesk-insight--success,
+body.dark-skin .supportdesk-dashboard .supportdesk-insight--priority {
+  background-color: var(--theme-primary-soft) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .supportdesk-dashboard .supportdesk-dashboard__title,
+body.dark-skin .supportdesk-dashboard .supportdesk-table-wrap,
+body.dark-skin .supportdesk-dashboard .supportdesk-ticket-list__filters,
+body.dark-skin .supportdesk-dashboard .supportdesk-filter-controls {
+  border-color: var(--theme-border) !important;
+}
+
+body.dark-skin .supportdesk-dashboard .form-control,
+body.dark-skin .supportdesk-dashboard .form-select,
+body.dark-skin .supportdesk-dashboard .supportdesk-filter-clear {
+  background-color: var(--theme-control) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-control-text) !important;
+}
+
+body.dark-skin .supportdesk-dashboard .supportdesk-filter-clear:hover {
+  background-color: var(--theme-primary-soft) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .supportdesk-dashboard .support-table thead th {
+  background: var(--color-primary) !important;
+  background-image: none !important;
+  color: var(--color-primary-text, #ffffff) !important;
+}
+
+body.dark-skin .supportdesk-dashboard .support-table tbody td,
+body.dark-skin .supportdesk-dashboard .support-table tbody tr:nth-child(even) td,
+body.dark-skin .supportdesk-dashboard .support-table tbody tr:hover td,
+body.dark-skin .supportdesk-dashboard .support-table tbody tr,
+body.dark-skin .supportdesk-dashboard .support-table tbody tr:nth-child(even) {
+  background-color: var(--theme-surface-muted) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .supportdesk-dashboard .sd-rt-cell,
+body.dark-skin .supportdesk-dashboard .sd-rt-cell--ticket,
+body.dark-skin .supportdesk-dashboard .sd-rt-cell--people,
+body.dark-skin .supportdesk-dashboard .sd-rt-cell--actions,
+body.dark-skin .supportdesk-dashboard .sd-rt-cell--subject,
+body.dark-skin .supportdesk-dashboard .sd-rt-cell--activity {
+  background-color: var(--theme-surface-muted) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .supportdesk-dashboard .sd-rt-person__name,
+body.dark-skin .supportdesk-dashboard .sd-rt-subject,
+body.dark-skin .supportdesk-dashboard .sd-rt-id {
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .supportdesk-dashboard .sd-rt-category,
+body.dark-skin .supportdesk-dashboard .sd-rt-person__label,
+body.dark-skin .supportdesk-dashboard .sd-rt-activity {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .supportdesk-dashboard .sd-rt-status--open,
+body.dark-skin .supportdesk-dashboard .sd-rt-status--in-progress,
+body.dark-skin .supportdesk-dashboard .sd-rt-status--resolved,
+body.dark-skin .supportdesk-dashboard .sd-rt-status--closed {
+  border-color: currentColor !important;
+}
+
+body.dark-skin .supportdesk-dashboard .sd-rt-status--open {
+  background-color: rgba(29, 111, 224, 0.18) !important;
+}
+
+body.dark-skin .supportdesk-dashboard .sd-rt-status--in-progress {
+  background-color: rgba(180, 83, 9, 0.2) !important;
+}
+
+body.dark-skin .supportdesk-dashboard .sd-rt-status--resolved {
+  background-color: rgba(13, 158, 108, 0.18) !important;
+}
+
+body.dark-skin .supportdesk-dashboard .sd-rt-status--closed {
+  background-color: var(--theme-primary-soft) !important;
+}
+
+body.dark-skin .supportdesk-dashboard .sd-rt-view {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .supportdesk-dashboard .sd-rt-view:hover {
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--color-primary-text, #ffffff) !important;
+}
+
+/* Select2 replaces native selects with its own light surface. */
+body.dark-skin .select2-container .select2-selection,
+body.dark-skin .select2-container--default .select2-selection,
+body.dark-skin .select2-container--bootstrap4 .select2-selection {
+  background-color: var(--theme-control) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-control-text) !important;
+}
+
+body.dark-skin .select2-container .select2-selection__rendered,
+body.dark-skin .select2-container .select2-selection__placeholder,
+body.dark-skin .select2-container .select2-selection__arrow,
+body.dark-skin .select2-container--bootstrap4 .select2-selection__rendered,
+body.dark-skin .select2-container--bootstrap4 .select2-selection__placeholder {
+  color: var(--theme-control-text) !important;
+}
+
+body.dark-skin .select2-container .select2-selection__arrow b,
+body.dark-skin .select2-container--bootstrap4 .select2-selection__arrow b {
+  border-top-color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .select2-container--open .select2-selection,
+body.dark-skin .select2-container--focus .select2-selection {
+  border-color: var(--color-primary) !important;
+  box-shadow: 0 0 0 1px var(--color-primary) !important;
+}
+
+body.dark-skin .select2-dropdown,
+body.dark-skin .select2-container--default .select2-dropdown,
+body.dark-skin .select2-container--bootstrap4 .select2-dropdown,
+body.dark-skin .select2-search--dropdown .select2-search__field {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .select2-results__option,
+body.dark-skin .select2-results__group,
+body.dark-skin .select2-container--bootstrap4 .select2-results__group {
+  background-color: var(--theme-surface-raised) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .select2-results__option[aria-selected="true"],
+body.dark-skin .select2-container--bootstrap4 .select2-results__option[aria-selected="true"] {
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .select2-results__option--highlighted,
+body.dark-skin .select2-container--bootstrap4 .select2-results__option--highlighted,
+body.dark-skin .select2-container--bootstrap4 .select2-results__option--highlighted.select2-results__option[aria-selected="true"] {
+  background-color: var(--color-primary) !important;
+  color: var(--color-primary-text, #ffffff) !important;
+}
+
+body.dark-skin .select2-container--default .select2-selection--multiple .select2-selection__choice,
+body.dark-skin .select2-container--bootstrap4 .select2-selection--multiple .select2-selection__choice {
+  background-color: var(--theme-primary-soft) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .select2-container--default .select2-selection--multiple .select2-selection__choice__remove,
+body.dark-skin .select2-container--bootstrap4 .select2-selection--multiple .select2-selection__choice__remove {
+  color: var(--theme-text-muted) !important;
+  border-color: var(--theme-border) !important;
+}
+
+/* Loading and legacy utility surfaces also need a dark state. */
+body.dark-skin #preloader,
+body.dark-skin #tree-skeleton,
+body.dark-skin #table-skeleton {
+  background: var(--theme-background) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .skeleton {
+  background-color: var(--theme-surface-muted) !important;
+}
+
+body.dark-skin .skeleton::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.08),
+    transparent
+  ) !important;
+}
+
+/* 1Gov's network popup owns its own light card and text rules. */
+body.dark-skin .connection-card {
+  background-color: var(--theme-surface) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .connection-card hr {
+  border-color: var(--theme-border) !important;
+}
+
+body.dark-skin .connection-card .status-title,
+body.dark-skin .connection-card .status-strength,
+body.dark-skin .connection-card .detail-label,
+body.dark-skin .connection-card .detail-value {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .connection-card .status-strength,
+body.dark-skin .connection-card .detail-label {
+  color: var(--theme-text-muted) !important;
+}
+
+/* Tiga's optional notification drawer is mounted outside normal app cards. */
+body.dark-skin #notificationBox {
+  background-color: var(--theme-surface) !important;
+  border: 1px solid var(--theme-border) !important;
+  color: var(--theme-text) !important;
+  box-shadow: 0 12px 30px var(--theme-shadow) !important;
+}
+
+body.dark-skin #notificationBox .notificationHeader {
+  border-color: var(--theme-border) !important;
+  color: var(--color-primary-text, #ffffff) !important;
+}
+
+body.dark-skin #notificationBox .notificationHeader h2,
+body.dark-skin #notificationBox .notificationHeader .icon,
+body.dark-skin #notificationBox .notificationHeader .icon i,
+body.dark-skin #notificationBox .notificationBody,
+body.dark-skin #notificationBox .notificationFooter {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin #notificationBox .notificationHeader h2,
+body.dark-skin #notificationBox .notificationHeader .icon,
+body.dark-skin #notificationBox .notificationHeader .icon i {
+  color: var(--color-primary-text, #ffffff) !important;
+}
+
+body.dark-skin #notificationBox .notificationFooter {
+  border-color: var(--theme-border) !important;
+}
+
+/* Bootstrap Select is used by older LMS filters outside .filterBar. */
+body.dark-skin .bootstrap-select > .dropdown-toggle,
+body.dark-skin .bootstrap-select .dropdown-menu,
+body.dark-skin .bootstrap-select .dropdown-menu .inner,
+body.dark-skin .bootstrap-select .dropdown-menu li a,
+body.dark-skin .bootstrap-select .no-results {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .bootstrap-select .dropdown-menu li a:hover,
+body.dark-skin .bootstrap-select .dropdown-menu li.selected a,
+body.dark-skin .bootstrap-select .dropdown-menu li.active a {
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--theme-heading) !important;
+}
+
+/* Screen-reader-only elements should never paint a white pixel. */
+body.dark-skin .screenreader {
+  background-color: transparent !important;
+}
+
+/* The legacy card utility uses a light rgba token from the base stylesheet. */
+body.dark-skin .app-card_shadow {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  box-shadow: 0 12px 30px var(--theme-shadow) !important;
+  color: var(--theme-text) !important;
+}
+
+/* Older calendar widgets are not covered by the Bootstrap surface rules. */
+body.dark-skin .calendar,
+body.dark-skin .yui-calcontainer,
+body.dark-skin .yui-calendar,
+body.dark-skin .yui-calendar .calhead,
+body.dark-skin .yui-calendar .calbody,
+body.dark-skin .yui-calendar td,
+body.dark-skin .yui-calendar th {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .yui-calendar td.calcell,
+body.dark-skin .yui-calendar td.calcell.oom,
+body.dark-skin .yui-calendar td.calcell.today {
+  background-color: var(--theme-surface-muted) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .yui-calendar td.calcell a,
+body.dark-skin .yui-calendar .calnavleft,
+body.dark-skin .yui-calendar .calnavright {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .yui-calendar td.calcell.selected,
+body.dark-skin .yui-calendar td.calcell:hover {
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--theme-heading) !important;
+}
+
+/* A few older routes still instantiate TinyMCE 4 instead of .tox. */
+body.dark-skin .mce-container,
+body.dark-skin .mce-container-body,
+body.dark-skin .mce-panel,
+body.dark-skin .mce-window,
+body.dark-skin .mce-menu,
+body.dark-skin .mce-grid,
+body.dark-skin .mce-foot,
+body.dark-skin .mce-edit-area,
+body.dark-skin .mce-statusbar {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .mce-widget,
+body.dark-skin .mce-widget button,
+body.dark-skin .mce-widget label,
+body.dark-skin .mce-widget .mce-ico,
+body.dark-skin .mce-menubtn button {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .mce-widget:hover,
+body.dark-skin .mce-widget.mce-active,
+body.dark-skin .mce-menu-item:hover,
+body.dark-skin .mce-menu-item.mce-active {
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .mce-edit-area iframe {
+  background-color: var(--theme-control) !important;
+}
+
+/* Legacy tab views (used by the I/O task and other admin tools). */
+body.dark-skin .TabView_container,
+body.dark-skin .TabView_container ul.TabView_tabspace,
+body.dark-skin .TabView_container ul.TabView_tabspace li,
+body.dark-skin .TabView_container ul.TabView_tabspace li > div {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .TabView_container ul.TabView_tabspace li > div .TabView_hotspot {
+  background-color: var(--theme-surface-muted) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .TabView_container ul.TabView_tabspace li.TabElemDefault_active > div,
+body.dark-skin .TabView_container ul.TabView_tabspace li.TabElemDefault_active > div .TabView_hotspot {
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--color-primary-text, #ffffff) !important;
+}
+
+body.dark-skin .TabView_container div.TabView_content {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+/* Some legacy tables set the pale color on the row itself. */
+body.dark-skin .table > thead > tr,
+body.dark-skin .table > tbody > tr,
+body.dark-skin .table > tfoot > tr {
+  background-color: var(--theme-surface-muted) !important;
+  color: var(--theme-text) !important;
+}
+
+/* Knowledge Repository administration pages have a separate legacy palette. */
+body.dark-skin .kr-category-page,
+body.dark-skin .knr-tags-page,
+body.dark-skin .knr-knowledge-editor,
+body.dark-skin .kr-view {
+  --kr-navy: var(--theme-heading);
+  --kr-border: var(--theme-border);
+  --kr-primary-border: var(--theme-border);
+  --kr-primary-soft: var(--theme-primary-soft);
+  --kr-primary-soft-hover: rgba(255, 255, 255, 0.12);
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .kr-category-page .kr-category-intro p,
+body.dark-skin .kr-category-page .kr-category-per-page,
+body.dark-skin .kr-category-page .kr-category-footer,
+body.dark-skin .knr-tags-page .kr-category-per-page,
+body.dark-skin .knr-tags-page .kr-category-footer,
+body.dark-skin .knr-tags-page .knr-tag-cell small,
+body.dark-skin .knr-tags-page .knr-tag-usage {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .kr-category-page .kr-category-filter,
+body.dark-skin .kr-category-page .kr-category-card,
+body.dark-skin .knr-tags-page .kr-category-filter,
+body.dark-skin .knr-tags-page .kr-category-card {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  box-shadow: 0 10px 28px var(--theme-shadow) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .kr-category-page .kr-category-search > i,
+body.dark-skin .kr-category-page .kr-category-filter-field label,
+body.dark-skin .kr-category-page .kr-category-table-toolbar h3,
+body.dark-skin .kr-category-page .kr-category-parent-name,
+body.dark-skin .knr-tags-page .kr-category-table-toolbar h3,
+body.dark-skin .knr-tags-page .knr-tag-cell strong,
+body.dark-skin .knr-tags-page .knr-tag-count {
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .kr-category-page .kr-category-table-scroll,
+body.dark-skin .knr-tags-page .kr-category-table-scroll,
+body.dark-skin .kr-category-page .kr-category-table,
+body.dark-skin .knr-tags-page .knr-tags-table {
+  border-color: var(--theme-border) !important;
+  background-color: var(--theme-surface) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .kr-category-page .kr-category-table th,
+body.dark-skin .knr-tags-page .knr-tags-table th {
+  background-color: var(--theme-surface-muted) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .kr-category-page .kr-category-table td,
+body.dark-skin .knr-tags-page .knr-tags-table td {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .kr-category-page .kr-category-table tbody tr:hover,
+body.dark-skin .knr-tags-page .knr-tags-table tbody tr:hover {
+  background-color: var(--theme-primary-soft) !important;
+}
+
+body.dark-skin .kr-category-page .kr-category-status--active {
+  background-color: rgba(139, 191, 125, 0.18) !important;
+  color: var(--theme-primary-contrast) !important;
+}
+
+body.dark-skin .kr-category-page .kr-category-status--inactive {
+  background-color: var(--theme-surface-muted) !important;
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .knr-tags-page .knr-usage-bar {
+  background-color: var(--theme-surface-muted) !important;
+}
+
+body.dark-skin .kr-category-page .kr-category-action,
+body.dark-skin .knr-tags-page .kr-category-action {
+  background-color: transparent !important;
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .kr-category-page .kr-category-action:hover,
+body.dark-skin .knr-tags-page .kr-category-action:hover {
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .kr-category-page .kr-category-delete,
+body.dark-skin .knr-tags-page .kr-category-delete {
+  color: var(--theme-danger) !important;
+}
+
+body.dark-skin .kr-category-page .kr-category-delete:hover,
+body.dark-skin .knr-tags-page .kr-category-delete:hover {
+  background-color: var(--theme-danger-soft) !important;
+  color: var(--theme-danger) !important;
+}
+
+body.dark-skin .kr-category-page .kr-category-pagination .nav-pages a,
+body.dark-skin .kr-category-page .kr-category-pagination .nav-pages span,
+body.dark-skin .knr-tags-page .kr-category-pagination .nav-pages a,
+body.dark-skin .knr-tags-page .kr-category-pagination .nav-pages span {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .kr-category-page .kr-category-pagination .nav-pages a:hover,
+body.dark-skin .knr-tags-page .kr-category-pagination .nav-pages a:hover {
+  background-color: var(--theme-primary-soft) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .kr-category-page .kr-category-pagination .nav-pages .nav-current,
+body.dark-skin .knr-tags-page .kr-category-pagination .nav-pages .nav-current {
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--color-primary-text, #ffffff) !important;
+}
+
+body.dark-skin .kr-category-page .kr-category-pagination .nav-pages .nav-bar-prev_disabled,
+body.dark-skin .kr-category-page .kr-category-pagination .nav-pages .nav-bar-next_disabled,
+body.dark-skin .knr-tags-page .kr-category-pagination .nav-pages .nav-bar-prev_disabled,
+body.dark-skin .knr-tags-page .kr-category-pagination .nav-pages .nav-bar-next_disabled {
+  background-color: var(--theme-surface-muted) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .kr-category-page .knr-pagination__item,
+body.dark-skin .knr-tags-page .knr-pagination__item {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .kr-category-page .knr-pagination__item:hover,
+body.dark-skin .knr-tags-page .knr-pagination__item:hover {
+  background-color: var(--theme-primary-soft) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .kr-category-page .knr-pagination__item--disabled,
+body.dark-skin .knr-tags-page .knr-pagination__item--disabled {
+  background-color: var(--theme-surface-muted) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .kr-category-page .kr-category-empty,
+body.dark-skin .knr-tags-page .kr-category-empty {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .kr-category-page .kr-category-empty h4,
+body.dark-skin .knr-tags-page .kr-category-empty h4 {
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .kr-category-modal .modal-content,
+body.dark-skin .knr-tag-modal .modal-content,
+body.dark-skin .kr-category-modal .modal-header,
+body.dark-skin .knr-tag-modal .modal-header,
+body.dark-skin .kr-category-modal .modal-body,
+body.dark-skin .knr-tag-modal .modal-body,
+body.dark-skin .kr-category-modal .modal-footer,
+body.dark-skin .knr-tag-modal .modal-footer {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+/* Knowledge create/edit cards share the same legacy white section bodies. */
+body.dark-skin .knr-knowledge-editor .kr-editor-card,
+body.dark-skin .knr-knowledge-editor .kr-section-body,
+body.dark-skin .knr-knowledge-editor .kr-block,
+body.dark-skin .knr-knowledge-editor .kr-block-header {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .knr-knowledge-editor .kr-section-header {
+  background-color: var(--theme-primary-soft) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .knr-knowledge-editor .kr-section-header h5,
+body.dark-skin .knr-knowledge-editor .kr-editor-card .form-label,
+body.dark-skin .knr-knowledge-editor .kr-content-empty-state h6 {
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .knr-knowledge-editor .kr-editor-card .form-control,
+body.dark-skin .knr-knowledge-editor .kr-editor-card .form-select,
+body.dark-skin .knr-knowledge-editor .kr-tag-input-wrap,
+body.dark-skin .knr-knowledge-editor .knr-tags-control .select2-selection {
+  background-color: var(--theme-control) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-control-text) !important;
+}
+
+body.dark-skin .knr-knowledge-editor .kr-content-builder-heading p,
+body.dark-skin .knr-knowledge-editor .kr-content-empty-state p,
+body.dark-skin .knr-knowledge-editor .kr-add-content-menu .kr-add-block-btn small {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .knr-knowledge-editor .kr-add-content-menu,
+body.dark-skin .knr-knowledge-editor .kr-content-empty-state,
+body.dark-skin .knr-knowledge-editor .kr-file-dropzone,
+body.dark-skin .knr-knowledge-editor .kr-add-block-bar {
+  background-color: var(--theme-surface-muted) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .knr-knowledge-editor .kr-add-content-menu .kr-add-block-btn {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .knr-knowledge-editor .kr-add-content-menu .kr-add-block-btn:hover,
+body.dark-skin .knr-knowledge-editor .kr-add-content-menu .kr-add-block-btn:focus {
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .knr-knowledge-editor .kr-content-empty-state__icon,
+body.dark-skin .knr-knowledge-editor .kr-add-content-menu .kr-add-block-btn > i {
+  background-color: var(--theme-surface-raised) !important;
+  color: var(--theme-primary-contrast) !important;
+}
+
+body.dark-skin .knr-knowledge-editor .kr-bottom-actions {
+  border-color: var(--theme-border) !important;
+}
+
+/* The admin preview route reuses the student preview components without the
+   .kr-user-page wrapper. */
+body.dark-skin .kr-view .kr-preview-article,
+body.dark-skin .kr-view .kr-preview-info-card,
+body.dark-skin .kr-view .kr-preview-faq-item,
+body.dark-skin .kr-view .kr-preview-file,
+body.dark-skin .kr-view .kr-preview-link,
+body.dark-skin .kr-view .kr-preview-video-card {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .kr-view .kr-preview-article-header,
+body.dark-skin .kr-view .kr-preview-section,
+body.dark-skin .kr-view .kr-preview-faq-answer,
+body.dark-skin .kr-view .kr-preview-related-item {
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .kr-view .kr-preview-faq-toggle {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .kr-view .kr-preview-faq-toggle:hover,
+body.dark-skin .kr-view .kr-preview-faq-item.is-open .kr-preview-faq-toggle {
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .kr-view .kr-preview-title-line h1,
+body.dark-skin .kr-view .kr-preview-section h2,
+body.dark-skin .kr-view .kr-preview-info-card > h2,
+body.dark-skin .kr-view .kr-preview-info-row strong,
+body.dark-skin .kr-view .kr-preview-stat-row strong,
+body.dark-skin .kr-view .kr-preview-file-copy strong,
+body.dark-skin .kr-view .kr-preview-link-copy strong,
+body.dark-skin .kr-view .kr-preview-video-copy strong {
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .kr-view .kr-preview-lead,
+body.dark-skin .kr-view .kr-preview-description,
+body.dark-skin .kr-view .kr-preview-meta,
+body.dark-skin .kr-view .kr-preview-richtext,
+body.dark-skin .kr-view .kr-preview-richtext p,
+body.dark-skin .kr-view .kr-preview-richtext li,
+body.dark-skin .kr-view .kr-preview-file-copy small,
+body.dark-skin .kr-view .kr-preview-link-copy small,
+body.dark-skin .kr-view .kr-preview-video-copy small,
+body.dark-skin .kr-view .kr-preview-info-row > span,
+body.dark-skin .kr-view .kr-preview-stat-row > span,
+body.dark-skin .kr-view .kr-preview-empty {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .kr-view .kr-preview-richtext table,
+body.dark-skin .kr-view .kr-preview-richtext th,
+body.dark-skin .kr-view .kr-preview-richtext td {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .kr-view .kr-preview-status--published,
+body.dark-skin .kr-view .kr-preview-status--draft,
+body.dark-skin .kr-view .kr-preview-status--archived,
+body.dark-skin .kr-view .kr-preview-status--expired {
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--theme-primary-contrast) !important;
+}
+
+body.dark-skin .kr-preview-layout {
+  --kr-preview-border: var(--theme-border);
+  --kr-primary-soft: var(--theme-primary-soft);
+  --kr-primary-border: var(--theme-border);
+  --kr-primary: var(--color-primary);
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .kr-preview-layout .kr-preview-article,
+body.dark-skin .kr-preview-layout .kr-preview-info-card,
+body.dark-skin .kr-preview-layout .kr-preview-faq-item,
+body.dark-skin .kr-preview-layout .kr-preview-file,
+body.dark-skin .kr-preview-layout .kr-preview-link,
+body.dark-skin .kr-preview-layout .kr-preview-video-card {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .kr-preview-layout .kr-preview-article-header,
+body.dark-skin .kr-preview-layout .kr-preview-section,
+body.dark-skin .kr-preview-layout .kr-preview-faq-answer,
+body.dark-skin .kr-preview-layout .kr-preview-related-item {
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .kr-preview-layout .kr-preview-faq-toggle {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .kr-preview-layout .kr-preview-faq-toggle:hover,
+body.dark-skin .kr-preview-layout .kr-preview-faq-item.is-open .kr-preview-faq-toggle {
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .kr-preview-layout .kr-preview-title-line h1,
+body.dark-skin .kr-preview-layout .kr-preview-section h2,
+body.dark-skin .kr-preview-layout .kr-preview-info-card > h2,
+body.dark-skin .kr-preview-layout .kr-preview-info-row strong,
+body.dark-skin .kr-preview-layout .kr-preview-stat-row strong,
+body.dark-skin .kr-preview-layout .kr-preview-file-copy strong,
+body.dark-skin .kr-preview-layout .kr-preview-link-copy strong,
+body.dark-skin .kr-preview-layout .kr-preview-video-copy strong {
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .kr-preview-layout .kr-preview-lead,
+body.dark-skin .kr-preview-layout .kr-preview-description,
+body.dark-skin .kr-preview-layout .kr-preview-meta,
+body.dark-skin .kr-preview-layout .kr-preview-richtext,
+body.dark-skin .kr-preview-layout .kr-preview-richtext p,
+body.dark-skin .kr-preview-layout .kr-preview-richtext li,
+body.dark-skin .kr-preview-layout .kr-preview-file-copy small,
+body.dark-skin .kr-preview-layout .kr-preview-link-copy small,
+body.dark-skin .kr-preview-layout .kr-preview-video-copy small,
+body.dark-skin .kr-preview-layout .kr-preview-info-row > span,
+body.dark-skin .kr-preview-layout .kr-preview-stat-row > span,
+body.dark-skin .kr-preview-layout .kr-preview-empty {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .kr-preview-layout .kr-preview-richtext table,
+body.dark-skin .kr-preview-layout .kr-preview-richtext th,
+body.dark-skin .kr-preview-layout .kr-preview-richtext td {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .kr-preview-layout .kr-preview-status--published,
+body.dark-skin .kr-preview-layout .kr-preview-status--draft,
+body.dark-skin .kr-preview-layout .kr-preview-status--archived,
+body.dark-skin .kr-preview-layout .kr-preview-status--expired {
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--theme-primary-contrast) !important;
 }

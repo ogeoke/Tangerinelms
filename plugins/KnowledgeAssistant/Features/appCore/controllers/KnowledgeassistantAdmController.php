@@ -74,7 +74,13 @@ class KnowledgeassistantAdmController extends AdmController
             $ok = $itemId > 0 && (new KnowledgeChatIndexer())->reindexItem($itemId);
             $this->json(['success' => $ok, 'message' => $ok ? 'Knowledge item reindexed.' : 'The item is not eligible for indexing.'], $ok ? 200 : 409);
         } catch (Throwable $e) {
-            if (class_exists('Log')) \Log::add('Knowledge Assistant item reindex failed: ' . $e->getMessage(), 'knowledgeassistant');
+            require_once _base_ . '/lib/logging/ApplicationLogger.php';
+            \ApplicationLogger::logError('Knowledge Assistant item reindex failed.', [
+                'component' => 'knowledgeassistant',
+                'operation' => 'reindex_item',
+                'knowledge_item_id' => $itemId,
+                'exception' => $e,
+            ]);
             $this->json(['success' => false, 'message' => 'The item could not be reindexed. Check the server log.'], 500);
         }
     }

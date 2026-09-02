@@ -109,7 +109,15 @@ final class KnowledgeChatIndexer
                     $text = $this->extractor->extract($attachment);
                 } catch (\Throwable $e) {
                     $error = $e->getMessage();
-                    if (class_exists('Log')) \Log::add('Knowledge Assistant file extraction failed for attachment ' . (int)$attachment['id'] . ': ' . $error, 'knowledgeassistant');
+                    require_once _base_ . '/lib/logging/ApplicationLogger.php';
+                    \ApplicationLogger::logError('Knowledge Assistant file extraction failed.', [
+                        'component' => 'knowledgeassistant',
+                        'operation' => 'extract_attachment',
+                        'knowledge_item_id' => (int)$item['id'],
+                        'attachment_id' => (int)$attachment['id'],
+                        'filename' => (string)$attachment['original_filename'],
+                        'exception' => $e,
+                    ]);
                 }
             }
             $parts = $text !== '' ? $this->splitDocument($text, (string)$attachment['original_filename']) : [];

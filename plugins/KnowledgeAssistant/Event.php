@@ -15,9 +15,13 @@ Events::listen('knowledge.repository.changed', static function ($event): void {
             $indexer->reindexItem($itemId);
         }
     } catch (\Throwable $e) {
-        if (class_exists('Log')) {
-            \Log::add('Knowledge Assistant indexing failed: ' . $e->getMessage(), 'knowledgeassistant');
-        }
+        require_once _base_ . '/lib/logging/ApplicationLogger.php';
+        \ApplicationLogger::logError('Knowledge Assistant indexing failed.', [
+            'component' => 'knowledgeassistant',
+            'operation' => 'reindex_item',
+            'knowledge_item_id' => $itemId ?? 0,
+            'exception' => $e,
+        ]);
     }
 });
 
@@ -25,9 +29,12 @@ Events::listen('knowledge.repository.rebuild', static function (): void {
     try {
         (new KnowledgeChatIndexer())->rebuildIndex();
     } catch (\Throwable $e) {
-        if (class_exists('Log')) {
-            \Log::add('Knowledge Assistant rebuild failed: ' . $e->getMessage(), 'knowledgeassistant');
-        }
+        require_once _base_ . '/lib/logging/ApplicationLogger.php';
+        \ApplicationLogger::logError('Knowledge Assistant rebuild failed.', [
+            'component' => 'knowledgeassistant',
+            'operation' => 'rebuild_index',
+            'exception' => $e,
+        ]);
     }
 });
 

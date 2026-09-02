@@ -534,6 +534,10 @@ class KnowledgerepoAdmController extends AdmController
             }
         }
 
+        if ($result['ok']) {
+            Events::trigger('knowledge.repository.changed', ['action' => 'update', 'knowledge_item_id' => $itemId]);
+        }
+
         $this->jsonOut([
             'success' => $result['ok'],
             'message' => $result['ok']
@@ -613,6 +617,11 @@ class KnowledgerepoAdmController extends AdmController
         $attachment = $result['attachment'];
         $attachment['download_url'] = 'index.php?r=adm/knowledgerepo/downloadattachment&id=' . (int)$attachment['id'];
 
+        Events::trigger('knowledge.repository.changed', [
+            'action' => 'update',
+            'knowledge_item_id' => (int)$attachment['knowledge_item_id'],
+        ]);
+
         $this->jsonOut(['success' => true, 'attachment' => $attachment]);
     }
 
@@ -622,7 +631,13 @@ class KnowledgerepoAdmController extends AdmController
             return $this->jsonOut(['success' => false]);
         }
 
-        $this->jsonOut(['success' => $this->attachmentManager->delete((int)\FormaLms\lib\Get::req('id', DOTY_INT, 0))]);
+        $attachmentId = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $attachment = $this->model->getAttachment($attachmentId);
+        $deleted = $this->attachmentManager->delete($attachmentId);
+        if ($deleted && $attachment) {
+            Events::trigger('knowledge.repository.changed', ['action' => 'update', 'knowledge_item_id' => (int)$attachment['knowledge_item_id']]);
+        }
+        $this->jsonOut(['success' => $deleted]);
     }
 
     public function downloadattachment()

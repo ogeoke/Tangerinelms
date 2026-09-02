@@ -45,7 +45,10 @@ final class KnowledgeChatChunkRepository extends SqlRepository
 
     public function diagnostics(int $limit = 100): array
     {
-        return $this->rows('SELECT ki.id, ki.title, ki.status, COUNT(kc.id) AS chunk_count, MAX(kc.updated_at) AS last_indexed FROM knowledge_items ki LEFT JOIN knowledge_chat_chunks kc ON kc.knowledge_item_id = ki.id GROUP BY ki.id, ki.title, ki.status ORDER BY ki.title ASC ' . sql_get_limit($limit, 0, true));
+        return $this->rows("SELECT ki.id, ki.title, ki.status, COUNT(kc.id) AS chunk_count, COUNT(DISTINCT kc.attachment_id) AS file_count, "
+            . "COUNT(DISTINCT CASE WHEN kc.metadata_json LIKE '%\"extraction_status\":\"success\"%' THEN kc.attachment_id ELSE NULL END) AS extracted_files, "
+            . "COUNT(DISTINCT CASE WHEN kc.metadata_json LIKE '%\"extraction_status\":\"failed\"%' THEN kc.attachment_id ELSE NULL END) AS failed_files, "
+            . 'MAX(kc.updated_at) AS last_indexed FROM knowledge_items ki LEFT JOIN knowledge_chat_chunks kc ON kc.knowledge_item_id = ki.id GROUP BY ki.id, ki.title, ki.status ORDER BY ki.title ASC ' . sql_get_limit($limit, 0, true));
     }
 
     public function faqQuestionsForItems(array $itemIds, int $limit = 20): array
@@ -53,6 +56,12 @@ final class KnowledgeChatChunkRepository extends SqlRepository
         $ids = array_values(array_filter(array_map('intval', $itemIds), static function ($id) { return $id > 0; }));
         if (!$ids) return [];
         return $this->rows("SELECT knowledge_item_id, title FROM knowledge_chat_chunks WHERE chunk_type = 'faq' AND knowledge_item_id IN (" . implode(',', $ids) . ') ORDER BY knowledge_item_id ASC, sort_order ASC, id ASC ' . sql_get_limit(max(1, min(50, $limit)), 0, true));
+    }
+
+    public function followUpCandidatesForItem(int $itemId, int $limit = 30): array
+    {
+        if ($itemId <= 0) return [];
+        return $this->rows("SELECT knowledge_item_id, chunk_type, title, metadata_json FROM knowledge_chat_chunks WHERE knowledge_item_id = " . $itemId . " AND chunk_type IN ('faq', 'file') ORDER BY sort_order ASC, id ASC " . sql_get_limit(max(1, min(60, $limit)), 0, true));
     }
 
     private function nullableInt($value): string

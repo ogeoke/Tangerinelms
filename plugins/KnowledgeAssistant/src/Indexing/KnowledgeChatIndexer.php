@@ -15,7 +15,7 @@ final class KnowledgeChatIndexer
     {
         $this->knowledge = $knowledge ?: KnowledgeService::getInstance();
         $this->chunks = $chunks ?: new KnowledgeChatChunkRepository();
-        $this->extractor = $extractor ?: new NullKnowledgeFileTextExtractor();
+        $this->extractor = $extractor ?: new KnowledgeFileTextExtractor();
     }
 
     public function reindexItem(int $knowledgeItemId): bool
@@ -96,13 +96,29 @@ final class KnowledgeChatIndexer
             $details = array_filter([$this->plain((string)$content['description']), $type === 'link' ? (string)$content['content'] : '', $type === 'video' ? 'Source: ' . (string)$content['source_type'] . ' ' . (string)$content['content'] : '']);
             $chunks[] = $this->chunk($item, $mapped, $title, implode("\n", $details), (int)$content['id'], null, null, (int)$content['sort_order'], ['section' => $title]);
         }
+        $seenFiles = [];
         foreach ($item['attachments'] ?? [] as $attachment) {
             $extension = strtolower((string)pathinfo($attachment['original_filename'], PATHINFO_EXTENSION));
-            $text = 'Filename: ' . $attachment['original_filename'] . "\nFile type: " . ($attachment['mime_type'] ?: $extension);
+            $fileKey = (string)($attachment['storage_path'] ?? '') . '/' . (string)($attachment['stored_filename'] ?? '');
+            if (isset($seenFiles[$fileKey])) continue;
+            $seenFiles[$fileKey] = true;
+            $text = '';
+            $error = null;
             if ($this->extractor->supports($attachment)) {
-                try { $text .= "\n" . $this->extractor->extract($attachment); } catch (\Throwable $e) { /* metadata remains indexed */ }
+                try {
+                    $text = $this->extractor->extract($attachment);
+                } catch (\Throwable $e) {
+                    $error = $e->getMessage();
+                    if (class_exists('Log')) \Log::add('Knowledge Assistant file extraction failed for attachment ' . (int)$attachment['id'] . ': ' . $error, 'knowledgeassistant');
+                }
             }
-            $chunks[] = $this->chunk($item, 'attachment', (string)$attachment['original_filename'], $text, $attachment['content_id'] ?: null, null, (int)$attachment['id'], 1000 + (int)$attachment['id'], ['extension' => $extension]);
+            $parts = $text !== '' ? $this->splitDocument($text, (string)$attachment['original_filename']) : [];
+            if (!$parts) $parts[] = ['heading' => (string)$attachment['original_filename'], 'text' => 'Filename: ' . $attachment['original_filename'] . "\nFile type: " . ($attachment['mime_type'] ?: $extension)];
+            foreach ($parts as $part => $fileChunk) {
+                $metadata = ['section' => $fileChunk['heading'], 'filename' => $attachment['original_filename'], 'extension' => $extension, 'mime_type' => $attachment['mime_type'], 'chunk_index' => $part, 'extraction_status' => $error === null && $text !== '' ? 'success' : ($error ? 'failed' : 'unsupported')];
+                if ($error !== null) $metadata['extraction_error'] = mb_substr($error, 0, 500);
+                $chunks[] = $this->chunk($item, 'file', $fileChunk['heading'], $fileChunk['text'], $attachment['content_id'] ?: null, null, (int)$attachment['id'], 1000 + ((int)$attachment['id'] * 100) + $part, $metadata);
+            }
         }
         return array_values(array_filter($chunks, static function (array $chunk): bool { return trim($chunk['content']) !== ''; }));
     }
@@ -132,5 +148,25 @@ final class KnowledgeChatIndexer
         }
         if ($current !== '') $chunks[] = $current;
         return $chunks;
+    }
+
+    private function splitDocument(string $text, string $fallbackTitle): array
+    {
+        $sections = []; $heading = $fallbackTitle; $body = '';
+        foreach (preg_split('/\n/', $text) ?: [] as $line) {
+            if (strpos($line, '[[HEADING]]') === 0) {
+                if (trim($body) !== '') $sections[] = ['heading' => $heading, 'text' => trim($body)];
+                $heading = trim(substr($line, 11)) ?: $fallbackTitle; $body = '';
+                continue;
+            }
+            $body .= ($body === '' ? '' : "\n") . $line;
+        }
+        if (trim($body) !== '') $sections[] = ['heading' => $heading, 'text' => trim($body)];
+        if (!$sections && trim($text) !== '') $sections[] = ['heading' => $fallbackTitle, 'text' => trim($text)];
+        $result = [];
+        foreach ($sections as $section) {
+            foreach ($this->split($section['text']) as $part) $result[] = ['heading' => $section['heading'], 'text' => $section['heading'] . "\n" . $part];
+        }
+        return $result;
     }
 }

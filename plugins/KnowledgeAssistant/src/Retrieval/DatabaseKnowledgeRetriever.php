@@ -22,7 +22,7 @@ final class DatabaseKnowledgeRetriever implements KnowledgeRetrieverInterface
         if (!$terms) return [];
         $full = $this->like($query);
         $match = [];
-        $score = ["CASE WHEN kc.chunk_type = 'faq' AND LOWER(kc.title) = " . $this->q(mb_strtolower($query)) . ' THEN 40 ELSE 0 END', 'CASE WHEN LOWER(kc.title) LIKE ' . $full . ' THEN 18 ELSE 0 END'];
+        $score = ["CASE WHEN kc.chunk_type = 'faq' AND LOWER(kc.title) = " . $this->q(mb_strtolower($query)) . ' THEN 40 ELSE 0 END', 'CASE WHEN LOWER(kc.title) = ' . $this->q(mb_strtolower($query)) . ' THEN 36 ELSE 0 END', 'CASE WHEN LOWER(kc.title) LIKE ' . $full . ' THEN 18 ELSE 0 END'];
         foreach ($terms as $term) {
             $like = $this->like($term);
             $match[] = '(LOWER(kc.title) LIKE ' . $like . ' OR LOWER(kc.content) LIKE ' . $like . ' OR LOWER(kc.metadata_json) LIKE ' . $like . ')';
@@ -42,7 +42,7 @@ final class DatabaseKnowledgeRetriever implements KnowledgeRetrieverInterface
                 if (!array_key_exists($itemId, $visible)) $visible[$itemId] = $this->knowledge->getVisibleItem($itemId, false) !== null;
                 if (!$visible[$itemId] || (float)$row['relevance'] <= 0) continue;
                 $metadata = json_decode((string)$row['metadata_json'], true) ?: [];
-                $rows[] = ['knowledge_item_id' => $itemId, 'content_id' => $row['content_id'] !== null ? (int)$row['content_id'] : null, 'faq_item_id' => $row['faq_item_id'] !== null ? (int)$row['faq_item_id'] : null, 'attachment_id' => $row['attachment_id'] !== null ? (int)$row['attachment_id'] : null, 'chunk_type' => $row['chunk_type'], 'title' => $row['title'], 'content' => $row['content'], 'score' => (float)$row['relevance'], 'source_title' => $row['source_title'], 'source_type' => $row['source_type'], 'source_url' => $metadata['source_url'] ?? ('index.php?r=lms/knowledgerepo/view&id=' . $itemId), 'section' => $metadata['section'] ?? $row['title']];
+                $rows[] = ['knowledge_item_id' => $itemId, 'content_id' => $row['content_id'] !== null ? (int)$row['content_id'] : null, 'faq_item_id' => $row['faq_item_id'] !== null ? (int)$row['faq_item_id'] : null, 'attachment_id' => $row['attachment_id'] !== null ? (int)$row['attachment_id'] : null, 'chunk_type' => $row['chunk_type'], 'title' => $row['title'], 'content' => $row['content'], 'score' => (float)$row['relevance'], 'source_title' => $row['source_title'], 'source_type' => $row['source_type'], 'source_url' => $metadata['source_url'] ?? ('index.php?r=lms/knowledgerepo/view&id=' . $itemId), 'section' => $metadata['section'] ?? $row['title'], 'filename' => $metadata['filename'] ?? null, 'extension' => $metadata['extension'] ?? null];
                 if (count($rows) >= $limit) break;
             }
         }

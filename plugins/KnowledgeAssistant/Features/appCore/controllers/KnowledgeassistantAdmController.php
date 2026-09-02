@@ -66,6 +66,19 @@ class KnowledgeassistantAdmController extends AdmController
         catch (Throwable $e) { $this->json(['success' => false, 'message' => 'The index could not be rebuilt. Check the server log.'], 500); }
     }
 
+    public function reindexitem()
+    {
+        $this->requirePermission('rebuild_index'); \Util::checkSignature();
+        $itemId = max(0, (int)($_POST['knowledge_item_id'] ?? 0));
+        try {
+            $ok = $itemId > 0 && (new KnowledgeChatIndexer())->reindexItem($itemId);
+            $this->json(['success' => $ok, 'message' => $ok ? 'Knowledge item reindexed.' : 'The item is not eligible for indexing.'], $ok ? 200 : 409);
+        } catch (Throwable $e) {
+            if (class_exists('Log')) \Log::add('Knowledge Assistant item reindex failed: ' . $e->getMessage(), 'knowledgeassistant');
+            $this->json(['success' => false, 'message' => 'The item could not be reindexed. Check the server log.'], 500);
+        }
+    }
+
     public function analytics()
     {
         $this->requirePermission('view_analytics');

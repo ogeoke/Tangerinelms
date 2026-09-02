@@ -56,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const pricingCards = document.querySelectorAll('.pricing-card');
 
     let currentBilling = 'monthly';
-    let currentCurrency = window.userCurrency || window.isNigeria ? 'NGN' : 'USD';
+    let currentCurrency = window.isNigeria ? 'NGN' : 'USD';
     const exchangeRate = Number(window.exchangeRate) || 1;
 
     function formatPrice(amount, currency) {

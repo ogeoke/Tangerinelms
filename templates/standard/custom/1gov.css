@@ -939,10 +939,10 @@ body.theme-primary.light-skin.fixed .wrapper {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08) !important;
 }
 
-/* Restore Bootstrap responsive display utilities within the main header */
-.theme-primary.light-skin .main-header .d-none,
-.theme-primary.light-skin .main-header .nav-link.d-none,
-.theme-primary.light-skin .main-header .push-btn.d-none {
+/* Keep the duplicate sidebar toggle hidden without hiding the desktop logo. */
+.theme-primary.light-skin .main-header .app-menu .d-none,
+.theme-primary.light-skin .main-header .app-menu .nav-link.d-none,
+.theme-primary.light-skin .main-header .app-menu .push-btn.d-none {
   display: none !important;
 }
 @media (max-width: 767px) {
@@ -969,6 +969,33 @@ body.theme-primary.light-skin.fixed .wrapper {
   .theme-primary.light-skin .main-header .nav-link.d-lg-inline-flex,
   .theme-primary.light-skin .main-header .push-btn.d-lg-inline-flex {
     display: none !important;
+  }
+}
+
+/* Match the expanded 1Gov shell when the standard header is rendered. */
+@media (min-width: 992px) {
+  .theme-primary.light-skin .main-header:not(.onegov-main-header) > .logo-box {
+    width: var(--onegov-sidebar-width) !important;
+    min-width: var(--onegov-sidebar-width) !important;
+    flex: 0 0 var(--onegov-sidebar-width) !important;
+    height: 100% !important;
+    padding-right: 0 !important;
+    box-sizing: border-box;
+    justify-content: flex-start !important;
+  }
+
+  .theme-primary.light-skin .main-header:not(.onegov-main-header) > .logo-box > .logo {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    height: 100% !important;
+    margin: 0 !important;
+  }
+
+  .theme-primary.light-skin .main-header:not(.onegov-main-header) > .navbar {
+    flex: 1 1 auto !important;
+    height: 100% !important;
+    min-height: 100% !important;
   }
 }
 
@@ -1717,7 +1744,7 @@ html body.theme-violet.light-skin.sidebar-mini.sidebar-collapse .sidebar-menu > 
   z-index: 99999 !important;
 }
 .main-sidebar{
-    padding-top: 0 !important;
+    padding-top: var(--onegov-header-height) !important;
     border-radius: 0 !important;
 }
 .light-skin .main-sidebar{
@@ -2109,6 +2136,19 @@ body.sidebar-collapse {
 .theme-primary.light-skin .sidebar-menu > li.active > a > i,
 .theme-primary.light-skin .sidebar-menu > li.active > a > span {
   color: var(--color-primary) !important;
+}
+
+/* Keep collapsed active items the same compact size as their hover state. */
+@media (min-width: 992px) {
+  body.sidebar-collapse.theme-primary.light-skin .main-sidebar .sidebar-menu > li.active:not(.treeview) {
+    background: transparent !important;
+    background-color: transparent !important;
+  }
+
+  body.sidebar-collapse.theme-primary.light-skin .main-sidebar .sidebar-menu > li.active:not(.treeview) > a {
+    background-color: var(--color-primary-color-light) !important;
+    border-radius: 8px !important;
+  }
 }
 
 /* Sidebar menu item hover state override */

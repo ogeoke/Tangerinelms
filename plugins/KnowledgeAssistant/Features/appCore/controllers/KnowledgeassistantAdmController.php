@@ -8,6 +8,7 @@ use Plugin\KnowledgeAssistant\Repository\KnowledgeChatConversationRepository;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatMessageRepository;
 use Plugin\KnowledgeAssistant\Conversation\KnowledgeChatConversationService;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeUnansweredQuestionRepository;
+use Plugin\KnowledgeAssistant\Analytics\KnowledgeAssistantDashboardService;
 
 class KnowledgeassistantAdmController extends AdmController
 {
@@ -27,12 +28,7 @@ class KnowledgeassistantAdmController extends AdmController
     public function show()
     {
         $this->requirePermission('view');
-        $stats = (new KnowledgeChatChunkRepository())->stats();
-        $stats['conversations'] = $this->count('knowledge_chat_conversations');
-        $stats['questions'] = $this->count('knowledge_chat_messages', "role = 'user'");
-        $stats['helpful'] = $this->count('knowledge_chat_feedback', 'rating = 1');
-        $stats['provider_errors'] = $this->count('knowledge_chat_events', "event_type = 'provider_error'");
-        $this->render('show', ['stats' => $stats]);
+        $this->render('show', ['dashboard' => (new KnowledgeAssistantDashboardService())->getDashboard()]);
     }
 
     public function settings()
@@ -87,14 +83,8 @@ class KnowledgeassistantAdmController extends AdmController
 
     public function analytics()
     {
-        $this->requirePermission('view_analytics');
-        $stats = ['questions' => $this->count('knowledge_chat_messages', "role = 'user'"), 'unanswered' => $this->count('knowledge_chat_messages', "status = 'unanswered'"), 'helpful' => $this->count('knowledge_chat_feedback', 'rating = 1'), 'unhelpful' => $this->count('knowledge_chat_feedback', 'rating = -1')];
-        $query = getDatabaseDriver() === 'mssql'
-            ? "SELECT TOP 50 message, created_at FROM knowledge_chat_messages WHERE role = 'user' AND conversation_id IN (SELECT conversation_id FROM knowledge_chat_messages WHERE status = 'unanswered') ORDER BY id DESC"
-            : "SELECT message, created_at FROM knowledge_chat_messages WHERE role = 'user' AND conversation_id IN (SELECT conversation_id FROM knowledge_chat_messages WHERE status = 'unanswered') ORDER BY id DESC LIMIT 50";
-        $res = sql_query($query);
-        $questions = []; if ($res) while ($row = sql_fetch_assoc($res)) $questions[] = $row;
-        $this->render('analytics', ['stats' => $stats, 'unanswered' => $questions]);
+        $this->requirePermission('view');
+        \Util::jump_to('index.php?r=adm/knowledgeassistant/show');
     }
 
     public function conversations()

@@ -53,6 +53,67 @@
     font-size: 1rem
 }
 
+.ka-admin-dashboard { color: #101828 }
+.ka-admin-kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .85rem; margin-bottom: 1rem }
+.ka-admin-kpis .ka-stat { min-width: 0; padding: 1rem }
+.ka-admin-kpis .ka-stat span { font-size: .78rem }
+.ka-admin-kpis .ka-stat strong { font-size: 1.65rem }
+.ka-admin-kpis .ka-stat small { min-height: 1em; color: #98a2b3; font-size: .68rem }
+.ka-admin-dashboard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1rem }
+.ka-admin-dashboard-grid--primary { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr) }
+.ka-admin-panel { min-width: 0; padding: 1.1rem; border: 1px solid #e4e7ec; border-radius: 10px; background: #fff; box-shadow: 0 2px 8px rgba(16, 24, 40, .04) }
+.ka-admin-panel > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem }
+.ka-admin-panel h2 { margin: 0; color: #101828; font-size: 1rem }
+.ka-admin-panel header p { margin: .2rem 0 0; color: #667085; font-size: .75rem }
+.ka-admin-panel header > strong { font-size: 1.35rem }
+.ka-admin-panel header a { color: var(--color-primary); font-size: .75rem; font-weight: 600; text-decoration: none; white-space: nowrap }
+.ka-admin-empty { display: grid; min-height: 150px; margin: 0; place-items: center; color: #667085; text-align: center }
+.ka-admin-usage-chart { display: flex; align-items: flex-end; gap: 3px; height: 175px; padding-top: .5rem; border-bottom: 1px solid #d0d5dd }
+.ka-admin-usage-chart > span { position: relative; display: flex; height: 100%; min-width: 0; flex: 1; align-items: flex-end }
+.ka-admin-usage-chart i { width: 100%; height: var(--ka-bar-height); border-radius: 3px 3px 0 0; background: color-mix(in srgb, var(--color-primary) 72%, white) }
+.ka-admin-usage-chart small { position: absolute; top: 100%; left: 50%; display: none; padding-top: .25rem; color: #667085; font-size: .6rem; transform: translateX(-50%); white-space: nowrap }
+.ka-admin-usage-chart > span:first-child small, .ka-admin-usage-chart > span:nth-child(8n) small, .ka-admin-usage-chart > span:last-child small { display: block }
+.ka-admin-metric-bars { display: flex; flex-direction: column; gap: .9rem }
+.ka-admin-metric-bars span { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: .3rem; color: #475467; font-size: .78rem }
+.ka-admin-metric-bars i { display: block; height: 8px; overflow: hidden; border-radius: 99px; background: #f2f4f7 }
+.ka-admin-metric-bars b { display: block; height: 100%; min-width: 2px; border-radius: inherit; background: var(--color-primary) }
+.ka-admin-metric-bars .is-not_helpful { background: #f79009 }
+.ka-admin-metric-bars .is-unanswered { background: #d92d20 }
+.ka-admin-footnote { margin: 1rem 0 0; color: #667085; font-size: .72rem }
+.ka-admin-confidence { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem }
+.ka-admin-confidence > div { display: grid; grid-template-columns: 9px minmax(0, 1fr) auto; align-items: center; gap: .5rem; padding: .65rem; border-radius: 7px; background: #f8fafc }
+.ka-admin-confidence span { width: 9px; height: 9px; border-radius: 50%; background: #12b76a }
+.ka-admin-confidence span.is-medium { background: #2e90fa }
+.ka-admin-confidence span.is-low { background: #f79009 }
+.ka-admin-confidence span.is-none { background: #d92d20 }
+.ka-admin-confidence b { font-size: .76rem; font-weight: 500 }
+.ka-admin-health { display: inline-flex; padding: .18rem .45rem; border-radius: 999px; font-weight: 700 }
+.ka-admin-health.is-healthy { color: #067647; background: #ecfdf3 }
+.ka-admin-health.is-attention { color: #b42318; background: #fef3f2 }
+.ka-admin-health-list { margin: 0 }
+.ka-admin-health-list > div { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-bottom: 1px solid #f2f4f7 }
+.ka-admin-health-list dt { color: #667085; font-weight: 400 }
+.ka-admin-health-list dd { margin: 0; font-weight: 600; text-align: right }
+.ka-admin-warning { margin: .8rem 0 0; color: #b42318; font-size: .75rem }
+.ka-admin-ranked-list, .ka-admin-gap-list { list-style: none; margin: 0; padding: 0 }
+.ka-admin-ranked-list li, .ka-admin-gap-list li { display: flex; justify-content: space-between; gap: 1rem; padding: .65rem 0; border-bottom: 1px solid #f2f4f7 }
+.ka-admin-ranked-list li:last-child, .ka-admin-gap-list li:last-child { border-bottom: 0 }
+.ka-admin-ranked-list span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ka-admin-ranked-list strong { color: #667085; font-size: .75rem; white-space: nowrap }
+.ka-admin-gap-list li { flex-direction: column; gap: .2rem }
+.ka-admin-gap-list strong { font-size: .8rem }
+.ka-admin-gap-list span { color: #667085; font-size: .7rem }
+
+@media (max-width: 1199px) {
+    .ka-admin-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+}
+
+@media (max-width: 767px) {
+    .ka-admin-kpis { grid-template-columns: 1fr }
+    .ka-admin-dashboard-grid, .ka-admin-dashboard-grid--primary { grid-template-columns: 1fr }
+    .ka-admin-confidence { grid-template-columns: 1fr }
+}
+
 .ka-settings {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

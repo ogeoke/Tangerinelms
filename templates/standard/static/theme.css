@@ -84,6 +84,9 @@ body.dark-skin {
   --theme-chart-stroke: #1f1f1f;
   --theme-shadow: rgba(0, 0, 0, 0.55);
   --theme-header: #0b0b0b;
+  --theme-danger: var(--color-negative, #ef4444);
+  --theme-danger-hover: var(--color-negative-hover, #dc2626);
+  --theme-danger-soft: rgba(239, 68, 68, 0.14);
 
   /* Bootstrap consumes these variables for tables, forms, and utilities. */
   --bs-body-bg: var(--theme-background);
@@ -110,6 +113,7 @@ body.dark-skin {
 
   body.dark-skin {
     --theme-primary-soft: color-mix(in srgb, var(--color-primary) 20%, transparent);
+    --theme-danger-soft: color-mix(in srgb, var(--theme-danger) 16%, transparent);
   }
 }
 
@@ -278,7 +282,7 @@ body.dark-skin .border-left {
 }
 
 body.dark-skin .content-wrapper a:not(.btn):not(.nav-link):not(.dropdown-item) {
-  color: var(--color-primary) !important;
+  /* color: var(--color-primary) !important; */
 }
 
 /* Regular and 1Gov sidebar states */
@@ -1093,9 +1097,19 @@ body.dark-skin .card .card-footer,
 body.dark-skin .panel-heading,
 body.dark-skin .panel-footer,
 body.dark-skin .profile-tabs-container {
-  /* background-color: var(--theme-surface-raised) !important; */
   border-color: var(--theme-border) !important;
   color: var(--theme-text) !important;
+}
+
+/* Legacy Table renders its caption as a panel-default heading. Its bundled
+   skin paints that heading with a light client color, which is too bright in
+   dark mode. */
+body.dark-skin .panel.panel-default > .panel-heading,
+body.dark-skin .panel.panel-default > .panel-heading * {
+  background-color: var(--theme-surface-raised) !important;
+  background-image: none !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-heading) !important;
 }
 
 body.dark-skin .content-header,
@@ -1339,6 +1353,30 @@ body.dark-skin textarea:focus {
   box-shadow: 0 0 0 0.2rem var(--theme-primary-soft) !important;
 }
 
+/* Replace the legacy dark-skin blue used by input-group icon panels with the
+   active client's primary color. Support both Bootstrap input-group APIs. */
+body.dark-skin .input-group .input-group-text,
+body.dark-skin .input-group .input-group-addon {
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--color-primary-text, #ffffff) !important;
+}
+
+body.dark-skin .input-group .input-group-text .glyphicon,
+body.dark-skin .input-group .input-group-text .fa,
+body.dark-skin .input-group .input-group-text .fas,
+body.dark-skin .input-group .input-group-text .far,
+body.dark-skin .input-group .input-group-text .fa-solid,
+body.dark-skin .input-group .input-group-text .fa-regular,
+body.dark-skin .input-group .input-group-addon .glyphicon,
+body.dark-skin .input-group .input-group-addon .fa,
+body.dark-skin .input-group .input-group-addon .fas,
+body.dark-skin .input-group .input-group-addon .far,
+body.dark-skin .input-group .input-group-addon .fa-solid,
+body.dark-skin .input-group .input-group-addon .fa-regular {
+  color: var(--color-primary-text, #ffffff) !important;
+}
+
 /* TinyMCE keeps its toolbar in the parent document but renders the editing
    canvas in an iframe, so both layers need dark-mode treatment. */
 body.dark-skin .tox.tox-tinymce,
@@ -1432,6 +1470,137 @@ body.dark-skin .tox .tox-selectfield select {
   color: var(--theme-control-text) !important;
 }
 
+/* TinyMCE's bundled Oxide skin has its own fixed blue palette. Keep its
+   dialogs dark while routing actions, links, focus states, and icons through
+   the active client's primary color. */
+body.dark-skin .tox {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .tox .tox-button {
+  background-color: var(--color-primary) !important;
+  background-image: none !important;
+  border-color: var(--color-primary) !important;
+  color: var(--color-primary-text, #ffffff) !important;
+}
+
+body.dark-skin .tox .tox-button:hover:not(:disabled),
+body.dark-skin .tox .tox-button:focus:not(:disabled),
+body.dark-skin .tox .tox-button:active:not(:disabled),
+body.dark-skin .tox .tox-button.tox-button--enabled:hover:not(:disabled),
+body.dark-skin .tox .tox-button.tox-button--enabled:focus:not(:disabled),
+body.dark-skin .tox .tox-button.tox-button--enabled:active:not(:disabled) {
+  background-color: var(--color-primary-hover, var(--color-primary)) !important;
+  border-color: var(--color-primary-hover, var(--color-primary)) !important;
+  color: var(--color-primary-text, #ffffff) !important;
+}
+
+body.dark-skin .tox .tox-button[disabled],
+body.dark-skin .tox .tox-button:disabled {
+  background-color: var(--theme-surface-muted) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .tox .tox-button::before {
+  box-shadow: inset 0 0 0 1px var(--theme-surface-raised),
+    0 0 0 2px var(--color-primary) !important;
+}
+
+body.dark-skin .tox .tox-button--secondary {
+  background-color: var(--theme-surface-muted) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .tox .tox-button--secondary:hover:not(:disabled),
+body.dark-skin .tox .tox-button--secondary:focus:not(:disabled),
+body.dark-skin .tox .tox-button--secondary:active:not(:disabled) {
+  background-color: var(--theme-primary-soft) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .tox .tox-button--naked,
+body.dark-skin .tox .tox-naked-btn {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .tox .tox-button--naked:hover:not(:disabled),
+body.dark-skin .tox .tox-button--naked:focus:not(:disabled),
+body.dark-skin .tox .tox-button--naked:active:not(:disabled),
+body.dark-skin .tox .tox-naked-btn:hover,
+body.dark-skin .tox .tox-naked-btn:focus {
+  background-color: var(--theme-primary-soft) !important;
+  border-color: transparent !important;
+  color: var(--color-primary) !important;
+}
+
+body.dark-skin .tox .tox-dialog__body-content .tox-naked-btn,
+body.dark-skin .tox .tox-dialog__body-content .tox-lock,
+body.dark-skin .tox .tox-lock {
+  color: var(--color-primary) !important;
+}
+
+body.dark-skin .tox .tox-dialog__body-nav-item {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .tox .tox-dialog__body-nav-item:hover,
+body.dark-skin .tox .tox-dialog__body-nav-item:focus {
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .tox .tox-dialog__body-nav-item--active {
+  border-bottom-color: var(--color-primary) !important;
+  color: var(--color-primary) !important;
+}
+
+body.dark-skin .tox .tox-dialog__body-content a {
+  color: var(--color-primary) !important;
+}
+
+body.dark-skin .tox .tox-dialog__body-content a:hover,
+body.dark-skin .tox .tox-dialog__body-content a:focus,
+body.dark-skin .tox .tox-dialog__body-content a:active {
+  color: var(--color-primary-hover, var(--color-primary)) !important;
+}
+
+body.dark-skin .tox .tox-dialog__body-content a:focus-visible {
+  outline-color: var(--color-primary) !important;
+}
+
+body.dark-skin .tox .tox-form__group > label,
+body.dark-skin .tox .tox-form__group label,
+body.dark-skin .tox .tox-form__label,
+body.dark-skin .tox .tox-label,
+body.dark-skin .tox .tox-dialog__body-content label {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .tox .tox-textfield:focus,
+body.dark-skin .tox .tox-textarea-wrap:focus-within,
+body.dark-skin .tox .tox-textarea:focus,
+body.dark-skin .tox .tox-listboxfield .tox-listbox--select:focus,
+body.dark-skin .tox .tox-selectfield select:focus,
+body.dark-skin .tox .tox-custom-editor:focus-within {
+  background-color: var(--theme-control) !important;
+  border-color: var(--color-primary) !important;
+  box-shadow: 0 0 0 1px var(--color-primary) !important;
+}
+
+body.dark-skin .tox .tox-dialog__body-content svg,
+body.dark-skin .tox .tox-icon svg,
+body.dark-skin .tox .tox-button--naked .tox-icon svg,
+body.dark-skin .tox .tox-naked-btn svg,
+body.dark-skin .tox .tox-listbox__select-chevron svg,
+body.dark-skin .tox .tox-selectfield svg {
+  fill: currentColor !important;
+}
+
 /* Keep outlined v1 buttons dark and elevated on interaction. The light
    theme's solid primary hover is too bright against dark surfaces. */
 body.dark-skin .forma-button.forma-button-v1:not([data-hover-effect="none"]):hover,
@@ -1507,6 +1676,111 @@ body.dark-skin .btn:disabled {
   background-color: var(--theme-surface-muted) !important;
   border-color: var(--theme-border) !important;
   color: var(--theme-text-muted) !important;
+}
+
+/* Forum lock/unlock actions use the danger semantic color for both the label
+   and icon. The href targets cover the forum and public-forum renderings. */
+body.dark-skin a.forma-delete[href*="op=modstatus"],
+body.dark-skin a.forma-button__action[href*="op=modstatus"],
+body.dark-skin a.forma-button-v1[href*="op=modstatus"],
+body.dark-skin a.forma-delete[href*="op=modstatusthread"],
+body.dark-skin a.forma-button__action[href*="op=modstatusthread"],
+body.dark-skin a.forma-button-v1[href*="op=modstatusthread"] {
+  background-color: transparent !important;
+  border-color: var(--theme-danger) !important;
+  color: var(--theme-danger) !important;
+}
+
+body.dark-skin a.forma-delete[href*="op=modstatus"] i,
+body.dark-skin a.forma-button__action[href*="op=modstatus"] i,
+body.dark-skin a.forma-button-v1[href*="op=modstatus"] i,
+body.dark-skin a.forma-delete[href*="op=modstatusthread"] i,
+body.dark-skin a.forma-button__action[href*="op=modstatusthread"] i,
+body.dark-skin a.forma-button-v1[href*="op=modstatusthread"] i,
+body.dark-skin a.forma-delete[href*="op=modstatus"] span,
+body.dark-skin a.forma-button__action[href*="op=modstatus"] span,
+body.dark-skin a.forma-button-v1[href*="op=modstatus"] span,
+body.dark-skin a.forma-delete[href*="op=modstatusthread"] span,
+body.dark-skin a.forma-button__action[href*="op=modstatusthread"] span,
+body.dark-skin a.forma-button-v1[href*="op=modstatusthread"] span {
+  color: inherit !important;
+}
+
+/* Legacy forum markup can apply its own color to the wrapper around the
+   label. Set the complete lock action subtree explicitly so the icon and
+   text cannot split into different colors. */
+body.dark-skin a.forma-delete[href*="op=modstatus"] *,
+body.dark-skin a.forma-button__action[href*="op=modstatus"] *,
+body.dark-skin a.forma-button-v1[href*="op=modstatus"] *,
+body.dark-skin a.forma-delete[href*="op=modstatusthread"] *,
+body.dark-skin a.forma-button__action[href*="op=modstatusthread"] *,
+body.dark-skin a.forma-button-v1[href*="op=modstatusthread"] * {
+  color: var(--theme-danger) !important;
+}
+
+body.dark-skin a.forma-delete[href*="op=modstatus"]:hover,
+body.dark-skin a.forma-delete[href*="op=modstatus"]:focus,
+body.dark-skin a.forma-delete[href*="op=modstatus"]:active,
+body.dark-skin a.forma-button__action[href*="op=modstatus"]:hover,
+body.dark-skin a.forma-button__action[href*="op=modstatus"]:focus,
+body.dark-skin a.forma-button__action[href*="op=modstatus"]:active,
+body.dark-skin a.forma-button-v1[href*="op=modstatus"]:hover,
+body.dark-skin a.forma-button-v1[href*="op=modstatus"]:focus,
+body.dark-skin a.forma-button-v1[href*="op=modstatus"]:active,
+body.dark-skin a.forma-delete[href*="op=modstatusthread"]:hover,
+body.dark-skin a.forma-delete[href*="op=modstatusthread"]:focus,
+body.dark-skin a.forma-delete[href*="op=modstatusthread"]:active,
+body.dark-skin a.forma-button__action[href*="op=modstatusthread"]:hover,
+body.dark-skin a.forma-button__action[href*="op=modstatusthread"]:focus,
+body.dark-skin a.forma-button__action[href*="op=modstatusthread"]:active,
+body.dark-skin a.forma-button-v1[href*="op=modstatusthread"]:hover,
+body.dark-skin a.forma-button-v1[href*="op=modstatusthread"]:focus,
+body.dark-skin a.forma-button-v1[href*="op=modstatusthread"]:active {
+  background-color: var(--theme-danger-hover) !important;
+  border-color: var(--theme-danger-hover) !important;
+  color: #ffffff !important;
+}
+
+body.dark-skin a.forma-delete[href*="op=modstatus"]:hover i,
+body.dark-skin a.forma-delete[href*="op=modstatus"]:focus i,
+body.dark-skin a.forma-delete[href*="op=modstatus"]:active i,
+body.dark-skin a.forma-button__action[href*="op=modstatus"]:hover i,
+body.dark-skin a.forma-button__action[href*="op=modstatus"]:focus i,
+body.dark-skin a.forma-button__action[href*="op=modstatus"]:active i,
+body.dark-skin a.forma-button-v1[href*="op=modstatus"]:hover i,
+body.dark-skin a.forma-button-v1[href*="op=modstatus"]:focus i,
+body.dark-skin a.forma-button-v1[href*="op=modstatus"]:active i,
+body.dark-skin a.forma-delete[href*="op=modstatusthread"]:hover i,
+body.dark-skin a.forma-delete[href*="op=modstatusthread"]:focus i,
+body.dark-skin a.forma-delete[href*="op=modstatusthread"]:active i,
+body.dark-skin a.forma-button__action[href*="op=modstatusthread"]:hover i,
+body.dark-skin a.forma-button__action[href*="op=modstatusthread"]:focus i,
+body.dark-skin a.forma-button__action[href*="op=modstatusthread"]:active i,
+body.dark-skin a.forma-button-v1[href*="op=modstatusthread"]:hover i,
+body.dark-skin a.forma-button-v1[href*="op=modstatusthread"]:focus i,
+body.dark-skin a.forma-button-v1[href*="op=modstatusthread"]:active i {
+  color: #ffffff !important;
+}
+
+body.dark-skin a.forma-delete[href*="op=modstatus"]:hover *,
+body.dark-skin a.forma-delete[href*="op=modstatus"]:focus *,
+body.dark-skin a.forma-delete[href*="op=modstatus"]:active *,
+body.dark-skin a.forma-button__action[href*="op=modstatus"]:hover *,
+body.dark-skin a.forma-button__action[href*="op=modstatus"]:focus *,
+body.dark-skin a.forma-button__action[href*="op=modstatus"]:active *,
+body.dark-skin a.forma-button-v1[href*="op=modstatus"]:hover *,
+body.dark-skin a.forma-button-v1[href*="op=modstatus"]:focus *,
+body.dark-skin a.forma-button-v1[href*="op=modstatus"]:active *,
+body.dark-skin a.forma-delete[href*="op=modstatusthread"]:hover *,
+body.dark-skin a.forma-delete[href*="op=modstatusthread"]:focus *,
+body.dark-skin a.forma-delete[href*="op=modstatusthread"]:active *,
+body.dark-skin a.forma-button__action[href*="op=modstatusthread"]:hover *,
+body.dark-skin a.forma-button__action[href*="op=modstatusthread"]:focus *,
+body.dark-skin a.forma-button__action[href*="op=modstatusthread"]:active *,
+body.dark-skin a.forma-button-v1[href*="op=modstatusthread"]:hover *,
+body.dark-skin a.forma-button-v1[href*="op=modstatusthread"]:focus *,
+body.dark-skin a.forma-button-v1[href*="op=modstatusthread"]:active * {
+  color: #ffffff !important;
 }
 
 /* Tabs, alerts, pagination, and status surfaces */

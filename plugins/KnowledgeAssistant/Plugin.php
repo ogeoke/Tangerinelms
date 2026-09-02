@@ -145,6 +145,9 @@ class Plugin extends \FormaPlugin
             'knowledgeassistant_related_limit' => ['int', 1, '3', 140],
             'knowledgeassistant_follow_ups_enabled' => ['enum', 3, 'on', 150],
             'knowledgeassistant_follow_up_limit' => ['int', 1, '3', 160],
+            'knowledgeassistant_provider_test_status' => ['string', 32, 'not_tested', 170],
+            'knowledgeassistant_provider_tested_at' => ['string', 32, '', 180],
+            'knowledgeassistant_provider_test_message' => ['string', 255, '', 190],
         ];
     }
 }

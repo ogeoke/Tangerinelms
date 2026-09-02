@@ -10,7 +10,7 @@ $kaTimestamp = \Plugin\KnowledgeAssistant\Support\KnowledgeChatTimestamp::format
             <time class="ka-message-time" datetime="<?= htmlspecialchars($kaTimestamp['created_at_iso'], ENT_QUOTES, 'UTF-8') ?>" title="<?= htmlspecialchars($kaTimestamp['created_at_title'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($kaTimestamp['created_at_display'], ENT_QUOTES, 'UTF-8') ?></time>
         <?php endif; ?>
     </div>
-    <div class="ka-bubble"><?= nl2br(htmlspecialchars($message['message'], ENT_QUOTES, 'UTF-8')) ?></div>
+    <div class="ka-bubble"><?= \Plugin\KnowledgeAssistant\Support\KnowledgeChatMessageFormatter::format((string)$message['message']) ?></div>
     <?php if ($kaRole === 'assistant' && !empty($message['sources'])): ?>
         <div class="ka-sources">
             <h4><i class="fas fa-link" aria-hidden="true"></i> Sources</h4>

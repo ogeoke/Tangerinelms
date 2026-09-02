@@ -1336,6 +1336,39 @@
     border-radius: 6px
 }
 
+.ka-gap-status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: .25rem .5rem;
+    border-radius: 999px;
+    background: #f2f4f7;
+    color: #475467;
+    font-size: .72rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap
+}
+
+.ka-gap-status-badge.is-open {
+    background: #fff7e6;
+    color: #9a6700
+}
+
+.ka-gap-status-badge.is-reviewing {
+    background: #eef6ff;
+    color: #175cd3
+}
+
+.ka-gap-status-badge.is-resolved {
+    background: #ecfdf3;
+    color: #067647
+}
+
+.ka-gap-status-badge.is-ignored, .ka-gap-status-badge.is-unknown {
+    background: #f2f4f7;
+    color: #475467
+}
+
 .ka-sources h4 {
     grid-column: 1 / -1;
     font-size: .75rem;

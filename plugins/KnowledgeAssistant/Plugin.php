@@ -49,6 +49,9 @@ class Plugin extends \FormaPlugin
     public static function update($pluginName = null, $pluginVersion = null)
     {
         self::bootstrap();
+        foreach (self::settingDefinitions() as $name => $definition) {
+            parent::addSetting($name, $definition[0], $definition[1], $definition[2], $definition[3]);
+        }
         self::registerRequests();
         self::registerAdminConversationRoles();
         self::ensureLmsMenuIcon();
@@ -132,6 +135,12 @@ class Plugin extends \FormaPlugin
             'knowledgeassistant_show_sources' => ['enum', 3, 'on', 80],
             'knowledgeassistant_grounded_mode' => ['enum', 3, 'on', 90],
             'knowledgeassistant_index_version' => ['int', 3, '1', 100],
+            'knowledgeassistant_confidence_high' => ['int', 3, '26', 110],
+            'knowledgeassistant_confidence_medium' => ['int', 3, '14', 120],
+            'knowledgeassistant_confidence_related' => ['int', 3, '4', 130],
+            'knowledgeassistant_related_limit' => ['int', 1, '3', 140],
+            'knowledgeassistant_follow_ups_enabled' => ['enum', 3, 'on', 150],
+            'knowledgeassistant_follow_up_limit' => ['int', 1, '3', 160],
         ];
     }
 }

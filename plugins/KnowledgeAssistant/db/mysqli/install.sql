@@ -77,3 +77,20 @@ CREATE TABLE IF NOT EXISTS knowledge_chat_events (
     KEY kchat_event_type (event_type),
     KEY kchat_event_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS knowledge_chat_unanswered (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    normalized_question VARCHAR(191) NOT NULL,
+    sample_question VARCHAR(500) NOT NULL,
+    occurrence_count INT NOT NULL DEFAULT 1,
+    last_confidence_level VARCHAR(16) NOT NULL,
+    best_match_item_id INT NULL,
+    best_match_score DECIMAL(10,2) NULL,
+    first_seen_at DATETIME NOT NULL,
+    last_seen_at DATETIME NOT NULL,
+    status VARCHAR(16) NOT NULL DEFAULT 'open',
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL,
+    UNIQUE KEY kchat_unanswered_question (normalized_question),
+    KEY kchat_unanswered_priority (status, occurrence_count, last_seen_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

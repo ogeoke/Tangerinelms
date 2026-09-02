@@ -95,3 +95,23 @@ BEGIN
     CREATE INDEX kchat_event_type ON knowledge_chat_events (event_type)
     CREATE INDEX kchat_event_created ON knowledge_chat_events (created_at)
 END;
+
+IF OBJECT_ID('knowledge_chat_unanswered', 'U') IS NULL
+BEGIN
+    CREATE TABLE knowledge_chat_unanswered (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        normalized_question NVARCHAR(191) NOT NULL,
+        sample_question NVARCHAR(500) NOT NULL,
+        occurrence_count INT NOT NULL DEFAULT 1,
+        last_confidence_level NVARCHAR(16) NOT NULL,
+        best_match_item_id INT NULL,
+        best_match_score DECIMAL(10,2) NULL,
+        first_seen_at DATETIME NOT NULL,
+        last_seen_at DATETIME NOT NULL,
+        status NVARCHAR(16) NOT NULL DEFAULT 'open',
+        created_at DATETIME NOT NULL,
+        updated_at DATETIME NOT NULL
+    )
+    CREATE UNIQUE INDEX kchat_unanswered_question ON knowledge_chat_unanswered (normalized_question)
+    CREATE INDEX kchat_unanswered_priority ON knowledge_chat_unanswered (status, occurrence_count, last_seen_at)
+END;

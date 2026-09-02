@@ -12,5 +12,11 @@
     <label>Conversation History Messages<input type="number" name="history_limit" min="0" max="12" value="<?= (int)$settings['history_limit'] ?>"></label>
     <label>Show Sources<select name="show_sources"><option value="on" <?= $settings['show_sources'] === 'on' ? 'selected' : '' ?>>On</option><option value="off" <?= $settings['show_sources'] === 'off' ? 'selected' : '' ?>>Off</option></select></label>
     <label>Strict Grounded Mode<select name="grounded_mode"><option value="on" selected>On</option></select><small>Version 1 intentionally supports repository-only grounding.</small></label>
+    <label>High Confidence Score<input type="number" name="confidence_high" min="10" max="100" value="<?= (int)$settings['confidence_high'] ?>"><small>Exact FAQ matches score at least 40.</small></label>
+    <label>Medium Confidence Score<input type="number" name="confidence_medium" min="4" max="100" value="<?= (int)$settings['confidence_medium'] ?>"></label>
+    <label>Related Fallback Score<input type="number" name="confidence_related" min="1" max="100" value="<?= (int)$settings['confidence_related'] ?>"></label>
+    <label>Maximum Related Items<input type="number" name="related_limit" min="1" max="5" value="<?= (int)$settings['related_limit'] ?>"></label>
+    <label>Follow-up Suggestions<select name="follow_ups_enabled"><option value="on" <?= $settings['follow_ups_enabled'] === 'on' ? 'selected' : '' ?>>On</option><option value="off" <?= $settings['follow_ups_enabled'] === 'off' ? 'selected' : '' ?>>Off</option></select></label>
+    <label>Maximum Follow-ups<input type="number" name="follow_up_limit" min="1" max="3" value="<?= (int)$settings['follow_up_limit'] ?>"></label>
     <button class="forma-button" type="submit">Save Settings</button>
 </form>

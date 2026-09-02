@@ -48,6 +48,13 @@ final class KnowledgeChatChunkRepository extends SqlRepository
         return $this->rows('SELECT ki.id, ki.title, ki.status, COUNT(kc.id) AS chunk_count, MAX(kc.updated_at) AS last_indexed FROM knowledge_items ki LEFT JOIN knowledge_chat_chunks kc ON kc.knowledge_item_id = ki.id GROUP BY ki.id, ki.title, ki.status ORDER BY ki.title ASC ' . sql_get_limit($limit, 0, true));
     }
 
+    public function faqQuestionsForItems(array $itemIds, int $limit = 20): array
+    {
+        $ids = array_values(array_filter(array_map('intval', $itemIds), static function ($id) { return $id > 0; }));
+        if (!$ids) return [];
+        return $this->rows("SELECT knowledge_item_id, title FROM knowledge_chat_chunks WHERE chunk_type = 'faq' AND knowledge_item_id IN (" . implode(',', $ids) . ') ORDER BY knowledge_item_id ASC, sort_order ASC, id ASC ' . sql_get_limit(max(1, min(50, $limit)), 0, true));
+    }
+
     private function nullableInt($value): string
     {
         return $value === null || (int)$value <= 0 ? 'NULL' : (string)(int)$value;

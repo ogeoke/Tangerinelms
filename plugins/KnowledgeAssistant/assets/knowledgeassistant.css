@@ -641,6 +641,16 @@
     margin-top: .65rem;
 }
 
+.ka-related { display: grid; width: 100%; gap: .45rem; margin-top: .7rem }
+.ka-related h4 { margin: 0; color: #667085; font-size: .75rem }
+.ka-follow-ups { display: flex; width: 100%; flex-direction: column; gap: .35rem; margin-top: .75rem }
+.ka-follow-ups > strong { color: #667085; font-size: .72rem }
+.ka-follow-up { width: 100%; padding: .52rem .65rem; font-size: .76rem }
+
+.ka-gap-filters { display: flex; align-items: flex-end; gap: .75rem; margin-bottom: 1rem }
+.ka-gap-filters label { display: flex; flex-direction: column; gap: .3rem; color: #475467; font-size: .78rem }
+.ka-gap-filters select { min-height: 38px; padding: .4rem; border: 1px solid #d0d5dd; border-radius: 6px }
+
 .ka-sources h4 {
     grid-column: 1 / -1;
     font-size: .75rem;

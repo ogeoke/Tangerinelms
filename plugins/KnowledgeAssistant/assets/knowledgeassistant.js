@@ -73,6 +73,14 @@
         var detail = [type, section].filter(Boolean).join(' • ');
         return '<a class="ka-source" href="' + esc(source.url) + '"><span class="ka-source-icon" aria-hidden="true"><i class="fas fa-file-alt"></i></span><span class="ka-source-copy"><strong>' + esc(source.title) + '</strong><small>' + esc(detail) + '</small></span><i class="fas fa-chevron-right ka-source-arrow" aria-hidden="true"></i><span class="sr-only">View Knowledge</span></a>';
     };
+    var relatedHtml = function (related) {
+        if (!related || !related.length) return '';
+        return '<div class="ka-related"><h4>Related Knowledge</h4>' + related.map(function (item) { return '<a class="ka-source" href="' + esc(item.url) + '"><span class="ka-source-icon"><i class="fas fa-file-alt"></i></span><span class="ka-source-copy"><strong>' + esc(item.title) + '</strong><small>' + esc([item.type, item.category].filter(Boolean).join(' • ')) + '</small></span><i class="fas fa-chevron-right ka-source-arrow"></i></a>'; }).join('') + '</div>';
+    };
+    var followUpsHtml = function (followUps) {
+        if (!followUps || !followUps.length) return '';
+        return '<div class="ka-follow-ups"><strong>You may also ask</strong>' + followUps.map(function (item) { return '<button type="button" class="ka-starter ka-follow-up" data-question="' + esc(item.question) + '">' + esc(item.question) + '</button>'; }).join('') + '</div>';
+    };
     var localTimestamp = function () {
         var now = new Date();
         var dateKey = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
@@ -123,7 +131,7 @@
         if (timestamp.date_label) article.dataset.messageDateLabel = timestamp.date_label;
         rebuildDateSeparators();
     };
-    var addMessage = function (role, text, sources, id, timestamp) {
+    var addMessage = function (role, text, sources, id, timestamp, related, followUps) {
         var empty = messages.querySelector('.ka-empty');
         var displayedSources = uniqueSources(sources);
         if (empty) empty.remove();
@@ -133,7 +141,7 @@
         if (id) article.dataset.messageId = id;
         if (timestamp && timestamp.date_key) article.dataset.messageDate = timestamp.date_key;
         if (timestamp && timestamp.date_label) article.dataset.messageDateLabel = timestamp.date_label;
-        article.innerHTML = '<div class="ka-message-meta"><span class="ka-message-label">' + (role === 'user' ? 'You' : 'Assistant') + '</span>' + timestampHtml(timestamp) + '</div><div class="ka-bubble">' + esc(text).replace(/\n/g, '<br>') + '</div>' + (displayedSources.length ? '<div class="ka-sources"><h4><i class="fas fa-link" aria-hidden="true"></i> Sources</h4>' + displayedSources.map(sourceHtml).join('') + '</div>' : '') + (role === 'assistant' ? '<div class="ka-feedback" aria-label="Rate this answer"><button type="button" data-rating="1" title="Helpful">👍</button><button type="button" data-rating="-1" title="Not helpful">👎</button></div>' : '');
+        article.innerHTML = '<div class="ka-message-meta"><span class="ka-message-label">' + (role === 'user' ? 'You' : 'Assistant') + '</span>' + timestampHtml(timestamp) + '</div><div class="ka-bubble">' + esc(text).replace(/\n/g, '<br>') + '</div>' + (displayedSources.length ? '<div class="ka-sources"><h4><i class="fas fa-link" aria-hidden="true"></i> Sources</h4>' + displayedSources.map(sourceHtml).join('') + '</div>' : '') + relatedHtml(related) + followUpsHtml(followUps) + (role === 'assistant' ? '<div class="ka-feedback" aria-label="Rate this answer"><button type="button" data-rating="1" title="Helpful">👍</button><button type="button" data-rating="-1" title="Not helpful">👎</button></div>' : '');
         messages.appendChild(article);
         scrollToLatest();
         return article;
@@ -274,7 +282,7 @@
             if (!json.success) throw new Error(json.message || 'Unable to answer.');
             updateMessageTimestamp(userArticle, json.data.user_message);
             syncConversation(json.data.conversation_id, json.data.conversation_title || question, isNewConversation);
-            addMessage('assistant', json.data.answer, json.data.sources, json.data.message_id, json.data.assistant_message);
+            addMessage('assistant', json.data.answer, json.data.sources, json.data.message_id, json.data.assistant_message, json.data.related || [], json.data.follow_ups || []);
         } catch (error) {
             addMessage('assistant', error.message || 'The assistant could not answer right now.', [], null, localTimestamp());
         } finally {

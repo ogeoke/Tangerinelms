@@ -18,3 +18,8 @@ the new conversation-management ACL roles.
 Version 1.2 adds owner-editable conversation titles. The cumulative driver
 `update.sql` adds `title_is_custom`, which protects a manually renamed title
 from subsequent automatic title generation.
+
+Version 1.3 adds contextual retrieval-query rewriting, calibrated retrieval
+confidence, related Knowledge fallback, aggregated unanswered-question
+analytics, and accessible FAQ-derived follow-up suggestions. The cumulative
+driver `update.sql` creates the unanswered-question analytics table.

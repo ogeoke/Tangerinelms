@@ -5,6 +5,23 @@ PREPARE ka_stmt FROM @ka_sql;
 EXECUTE ka_stmt;
 DEALLOCATE PREPARE ka_stmt;
 
+CREATE TABLE IF NOT EXISTS knowledge_chat_unanswered (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    normalized_question VARCHAR(191) NOT NULL,
+    sample_question VARCHAR(500) NOT NULL,
+    occurrence_count INT NOT NULL DEFAULT 1,
+    last_confidence_level VARCHAR(16) NOT NULL,
+    best_match_item_id INT NULL,
+    best_match_score DECIMAL(10,2) NULL,
+    first_seen_at DATETIME NOT NULL,
+    last_seen_at DATETIME NOT NULL,
+    status VARCHAR(16) NOT NULL DEFAULT 'open',
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL,
+    UNIQUE KEY kchat_unanswered_question (normalized_question),
+    KEY kchat_unanswered_priority (status, occurrence_count, last_seen_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 SET @ka_sql = IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'knowledge_chat_conversations' AND COLUMN_NAME = 'title_is_custom') = 0, 'ALTER TABLE knowledge_chat_conversations ADD title_is_custom SMALLINT NOT NULL DEFAULT 0 AFTER title', 'SELECT 1');
 PREPARE ka_stmt FROM @ka_sql;
 EXECUTE ka_stmt;

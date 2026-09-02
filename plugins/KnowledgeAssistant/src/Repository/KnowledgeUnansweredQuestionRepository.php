@@ -19,7 +19,30 @@ final class KnowledgeUnansweredQuestionRepository extends SqlRepository
         $where = [];
         if (!empty($filters['status']) && in_array($filters['status'], ['open','reviewing','resolved','ignored'], true)) $where[] = 'u.status = ' . $this->q($filters['status']);
         if (!empty($filters['confidence']) && in_array($filters['confidence'], ['low','none'], true)) $where[] = 'u.last_confidence_level = ' . $this->q($filters['confidence']);
-        return $this->rows('SELECT u.*, ki.title AS best_match_title FROM knowledge_chat_unanswered u LEFT JOIN knowledge_items ki ON ki.id = u.best_match_item_id ' . ($where ? 'WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY u.occurrence_count DESC, u.last_seen_at DESC ' . sql_get_limit($limit, 0, true));
+        return $this->rows('SELECT u.*, ki.title AS best_match_title, resolved_ki.title AS resolved_knowledge_title FROM knowledge_chat_unanswered u LEFT JOIN knowledge_items ki ON ki.id = u.best_match_item_id LEFT JOIN knowledge_items resolved_ki ON resolved_ki.id = u.resolved_knowledge_item_id ' . ($where ? 'WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY u.occurrence_count DESC, u.last_seen_at DESC ' . sql_get_limit($limit, 0, true));
+    }
+
+    public function find(int $id): ?array
+    {
+        if ($id <= 0) return null;
+        return $this->row('SELECT * FROM knowledge_chat_unanswered WHERE id = ' . $id);
+    }
+
+    public function linkForReview(int $id, int $knowledgeItemId): bool
+    {
+        $result = sql_query("UPDATE knowledge_chat_unanswered SET status = 'reviewing', resolved_knowledge_item_id = " . $knowledgeItemId . ', resolved_at = NULL, resolved_by = NULL, updated_at = ' . $this->now() . " WHERE id = " . $id . " AND status IN ('open','reviewing')");
+        return (bool)$result && sql_affected_rows() > 0;
+    }
+
+    public function resolveWithKnowledge(int $id, int $knowledgeItemId, int $adminUserId): bool
+    {
+        $result = sql_query("UPDATE knowledge_chat_unanswered SET status = 'resolved', resolved_knowledge_item_id = " . $knowledgeItemId . ', resolved_at = ' . $this->now() . ', resolved_by = ' . ($adminUserId > 0 ? $adminUserId : 'NULL') . ', updated_at = ' . $this->now() . " WHERE id = " . $id . " AND status IN ('open','reviewing')");
+        return (bool)$result && sql_affected_rows() > 0;
+    }
+
+    public function resolveLinkedPublished(int $knowledgeItemId, int $adminUserId): bool
+    {
+        return (bool)sql_query("UPDATE knowledge_chat_unanswered SET status = 'resolved', resolved_at = " . $this->now() . ', resolved_by = ' . ($adminUserId > 0 ? $adminUserId : 'NULL') . ', updated_at = ' . $this->now() . " WHERE resolved_knowledge_item_id = " . $knowledgeItemId . " AND status = 'reviewing'");
     }
 
     public function updateStatus(int $id, string $status): bool

@@ -14,4 +14,26 @@ final class KnowledgeUnansweredQuestionService
         $best = $ranked[0] ?? null;
         (new KnowledgeUnansweredQuestionRepository())->record($normalized, mb_substr(trim($question), 0, 500), (string)$confidence['level'], $best ? (int)$best['knowledge_item_id'] : null, $best ? (float)$best['score'] : null);
     }
+
+    public function getCreateContext(int $unansweredQuestionId): ?array
+    {
+        $record = (new KnowledgeUnansweredQuestionRepository())->find($unansweredQuestionId);
+        if (!$record || !in_array($record['status'], ['open', 'reviewing'], true)) return null;
+        return ['id' => (int)$record['id'], 'question' => (string)$record['sample_question']];
+    }
+
+    public function linkCreatedKnowledge(int $unansweredQuestionId, int $knowledgeItemId, string $knowledgeStatus, int $adminUserId): bool
+    {
+        $repository = new KnowledgeUnansweredQuestionRepository();
+        $record = $repository->find($unansweredQuestionId);
+        if (!$record || !in_array($record['status'], ['open', 'reviewing'], true) || $knowledgeItemId <= 0) return false;
+        return $knowledgeStatus === 'published'
+            ? $repository->resolveWithKnowledge($unansweredQuestionId, $knowledgeItemId, $adminUserId)
+            : $repository->linkForReview($unansweredQuestionId, $knowledgeItemId);
+    }
+
+    public function resolvePublishedKnowledge(int $knowledgeItemId, int $adminUserId): bool
+    {
+        return $knowledgeItemId > 0 && (new KnowledgeUnansweredQuestionRepository())->resolveLinkedPublished($knowledgeItemId, $adminUserId);
+    }
 }

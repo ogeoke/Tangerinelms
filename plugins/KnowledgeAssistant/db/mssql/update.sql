@@ -16,12 +16,25 @@ BEGIN
         first_seen_at DATETIME NOT NULL,
         last_seen_at DATETIME NOT NULL,
         status NVARCHAR(16) NOT NULL DEFAULT 'open',
+        resolved_knowledge_item_id INT NULL,
+        resolved_at DATETIME NULL,
+        resolved_by INT NULL,
         created_at DATETIME NOT NULL,
         updated_at DATETIME NOT NULL
     )
     CREATE UNIQUE INDEX kchat_unanswered_question ON knowledge_chat_unanswered (normalized_question)
     CREATE INDEX kchat_unanswered_priority ON knowledge_chat_unanswered (status, occurrence_count, last_seen_at)
+    CREATE INDEX kchat_unanswered_resolution ON knowledge_chat_unanswered (resolved_knowledge_item_id)
 END;
+
+IF COL_LENGTH('knowledge_chat_unanswered', 'resolved_knowledge_item_id') IS NULL
+    ALTER TABLE knowledge_chat_unanswered ADD resolved_knowledge_item_id INT NULL;
+IF COL_LENGTH('knowledge_chat_unanswered', 'resolved_at') IS NULL
+    ALTER TABLE knowledge_chat_unanswered ADD resolved_at DATETIME NULL;
+IF COL_LENGTH('knowledge_chat_unanswered', 'resolved_by') IS NULL
+    ALTER TABLE knowledge_chat_unanswered ADD resolved_by INT NULL;
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'kchat_unanswered_resolution' AND object_id = OBJECT_ID('knowledge_chat_unanswered'))
+    CREATE INDEX kchat_unanswered_resolution ON knowledge_chat_unanswered (resolved_knowledge_item_id);
 
 IF COL_LENGTH('knowledge_chat_conversations', 'title_is_custom') IS NULL
     ALTER TABLE knowledge_chat_conversations ADD title_is_custom SMALLINT NOT NULL CONSTRAINT DF_kchat_conv_title_custom DEFAULT 0;

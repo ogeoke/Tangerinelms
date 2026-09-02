@@ -16,13 +16,18 @@ $pageTitle = $isEdit ? 'Edit Knowledge' : 'Create Knowledge';
 echo getContentHeader($pageTitle, [['label' => 'Knowledge Repository', 'url' => 'index.php?r=adm/knowledgerepo/show'], ['label' => $pageTitle, 'url' => $isEdit ? 'index.php?r=adm/knowledgerepo/edit&id=' . (int)$item['id'] : 'index.php?r=adm/knowledgerepo/create']], $isEdit ? 'Update the knowledge item and its content.' : 'Build and publish knowledge content for your organization.', $headerActions);
 ?>
 <div class="row">
-    <div class="col-12"><?php if (!empty($errors)) : ?>
+    <div class="col-12"><?php if (!empty($unansweredOrigin)) : ?>
+            <div class="alert alert-info" role="status"><strong>Creating Knowledge for unanswered question:</strong>
+                &ldquo;<?= $krEscape($unansweredOrigin['question']) ?>&rdquo;<br><small>This gap will remain Reviewing for a draft and will be marked Resolved after the Knowledge is published.</small>
+            </div>
+                        <?php endif; ?><?php if (!empty($errors)) : ?>
             <div class="alert alert-danger alert-dismissible fade show" role="alert"><i
                     class="fas fa-exclamation-circle me-2"></i><?= implode('<br />', array_map($krEscape, $errors)) ?>
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
                         <?php endif; ?>
         <?= Form::openForm('kr_edit_form', $formUrl, false, 'post', 'multipart/form-data') ?><?= Form::getHidden('id', 'id', (int)$item['id']) ?>
+        <?php if (!empty($unansweredOrigin)) : ?><input type="hidden" name="unanswered_question_id" value="<?= (int)$unansweredOrigin['id'] ?>"/><?php endif; ?>
         <input type="hidden" name="authentic_request" value="<?= $krEscape($authenticRequest) ?>"/><input type="hidden"
                                                                                                           name="tags"
                                                                                                           id="kr_tags_hidden"

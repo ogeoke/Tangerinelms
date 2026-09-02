@@ -16,11 +16,32 @@ CREATE TABLE IF NOT EXISTS knowledge_chat_unanswered (
     first_seen_at DATETIME NOT NULL,
     last_seen_at DATETIME NOT NULL,
     status VARCHAR(16) NOT NULL DEFAULT 'open',
+    resolved_knowledge_item_id INT NULL,
+    resolved_at DATETIME NULL,
+    resolved_by INT NULL,
     created_at DATETIME NOT NULL,
     updated_at DATETIME NOT NULL,
     UNIQUE KEY kchat_unanswered_question (normalized_question),
-    KEY kchat_unanswered_priority (status, occurrence_count, last_seen_at)
+    KEY kchat_unanswered_priority (status, occurrence_count, last_seen_at),
+    KEY kchat_unanswered_resolution (resolved_knowledge_item_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+SET @ka_sql = IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'knowledge_chat_unanswered' AND COLUMN_NAME = 'resolved_knowledge_item_id') = 0, 'ALTER TABLE knowledge_chat_unanswered ADD resolved_knowledge_item_id INT NULL AFTER status', 'SELECT 1');
+PREPARE ka_stmt FROM @ka_sql;
+EXECUTE ka_stmt;
+DEALLOCATE PREPARE ka_stmt;
+SET @ka_sql = IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'knowledge_chat_unanswered' AND COLUMN_NAME = 'resolved_at') = 0, 'ALTER TABLE knowledge_chat_unanswered ADD resolved_at DATETIME NULL AFTER resolved_knowledge_item_id', 'SELECT 1');
+PREPARE ka_stmt FROM @ka_sql;
+EXECUTE ka_stmt;
+DEALLOCATE PREPARE ka_stmt;
+SET @ka_sql = IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'knowledge_chat_unanswered' AND COLUMN_NAME = 'resolved_by') = 0, 'ALTER TABLE knowledge_chat_unanswered ADD resolved_by INT NULL AFTER resolved_at', 'SELECT 1');
+PREPARE ka_stmt FROM @ka_sql;
+EXECUTE ka_stmt;
+DEALLOCATE PREPARE ka_stmt;
+SET @ka_sql = IF((SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'knowledge_chat_unanswered' AND INDEX_NAME = 'kchat_unanswered_resolution') = 0, 'CREATE INDEX kchat_unanswered_resolution ON knowledge_chat_unanswered (resolved_knowledge_item_id)', 'SELECT 1');
+PREPARE ka_stmt FROM @ka_sql;
+EXECUTE ka_stmt;
+DEALLOCATE PREPARE ka_stmt;
 
 SET @ka_sql = IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'knowledge_chat_conversations' AND COLUMN_NAME = 'title_is_custom') = 0, 'ALTER TABLE knowledge_chat_conversations ADD title_is_custom SMALLINT NOT NULL DEFAULT 0 AFTER title', 'SELECT 1');
 PREPARE ka_stmt FROM @ka_sql;

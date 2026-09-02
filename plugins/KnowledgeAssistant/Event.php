@@ -1,6 +1,7 @@
 <?php
 
 use Plugin\KnowledgeAssistant\Indexing\KnowledgeChatIndexer;
+use Plugin\KnowledgeAssistant\Analytics\KnowledgeUnansweredQuestionService;
 
 \Plugin\KnowledgeAssistant\Plugin::bootstrap();
 
@@ -22,6 +23,44 @@ Events::listen('knowledge.repository.changed', static function ($event): void {
             'knowledge_item_id' => $itemId ?? 0,
             'exception' => $e,
         ]);
+    }
+});
+
+Events::listen('knowledge.repository.changed', static function ($event): void {
+    if (($event['action'] ?? 'update') === 'delete') return;
+    $itemId = (int)($event['knowledge_item_id'] ?? 0);
+    if ($itemId <= 0) return;
+    try {
+        $item = \FormaLms\lib\Knowledge\KnowledgeService::getInstance()->getItemDetail($itemId);
+        if (($item['status'] ?? '') === 'published') {
+            (new KnowledgeUnansweredQuestionService())->resolvePublishedKnowledge($itemId, (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        }
+    } catch (\Throwable $e) {
+        require_once _base_ . '/lib/logging/ApplicationLogger.php';
+        \ApplicationLogger::logError('Knowledge Assistant gap publish resolution failed.', ['component' => 'knowledgeassistant', 'operation' => 'resolve_published_gap', 'knowledge_item_id' => $itemId, 'exception' => $e]);
+    }
+});
+
+Events::listen('knowledge.repository.create_context', static function ($event): void {
+    if (!checkPerm('view_analytics', true, 'knowledgeassistant', 'framework')) return;
+    $context = (new KnowledgeUnansweredQuestionService())->getCreateContext((int)($event['unanswered_question_id'] ?? 0));
+    if ($context) $event->setArgument('origin', $context);
+});
+
+Events::listen('knowledge.repository.saved', static function ($event): void {
+    $originId = (int)($event['origin_unanswered_question_id'] ?? 0);
+    if ($originId <= 0 || !checkPerm('view_analytics', true, 'knowledgeassistant', 'framework')) return;
+    try {
+        $linked = (new KnowledgeUnansweredQuestionService())->linkCreatedKnowledge(
+            $originId,
+            (int)($event['knowledge_item_id'] ?? 0),
+            (string)($event['status'] ?? 'draft'),
+            (int)($event['admin_user_id'] ?? 0)
+        );
+        $event->setArgument('origin_linked', $linked);
+    } catch (\Throwable $e) {
+        require_once _base_ . '/lib/logging/ApplicationLogger.php';
+        \ApplicationLogger::logError('Knowledge Assistant gap linkage failed.', ['component' => 'knowledgeassistant', 'operation' => 'link_unanswered', 'exception' => $e]);
     }
 });
 

@@ -40,17 +40,17 @@ include __DIR__ . '/_tabs.php'; ?>
                 <td><?= htmlspecialchars($question['sample_question'], ENT_QUOTES, 'UTF-8') ?></td>
                 <td><?= (int)$question['occurrence_count'] ?></td>
                 <td><?= htmlspecialchars(strtoupper($question['last_confidence_level']), ENT_QUOTES, 'UTF-8') ?></td>
-                <td><?= htmlspecialchars((string)($question['best_match_title'] ?: '—'), ENT_QUOTES, 'UTF-8') ?></td>
+                <td><?php if (!empty($question['resolved_knowledge_item_id']) && !empty($question['resolved_knowledge_title'])) : ?><a href="index.php?r=adm/knowledgerepo/view&amp;id=<?= (int)$question['resolved_knowledge_item_id'] ?>"><?= htmlspecialchars($question['resolved_knowledge_title'], ENT_QUOTES, 'UTF-8') ?> <span aria-hidden="true">↗</span></a><?php else : ?><?= htmlspecialchars((string)($question['best_match_title'] ?: '—'), ENT_QUOTES, 'UTF-8') ?><?php endif; ?></td>
                 <td><?= htmlspecialchars($question['first_seen_at'], ENT_QUOTES, 'UTF-8') ?></td>
                 <td><?= htmlspecialchars($question['last_seen_at'], ENT_QUOTES, 'UTF-8') ?></td>
                 <td class="ka-gap-status"><span
                             class="ka-gap-status-badge <?= htmlspecialchars($gapStatusClass, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(ucfirst($gapStatus), ENT_QUOTES, 'UTF-8') ?></span>
                 </td>
                 <td class="ka-admin-actions">
-                    <button type="button" data-status="reviewing">Reviewing</button>
+                    <?php if (in_array($gapStatus, ['open', 'reviewing'], true)) : ?><button type="button" data-status="reviewing">Reviewing</button>
                     <button type="button" data-status="resolved">Resolved</button>
                     <button type="button" data-status="ignored">Ignore</button>
-                    <a href="index.php?r=adm/knowledgerepo/create">Create Knowledge</a></td>
+                    <a href="index.php?r=adm/knowledgerepo/create&amp;unanswered_id=<?= (int)$question['id'] ?>">Create Knowledge</a><?php elseif ($gapStatus === 'resolved' && !empty($question['resolved_knowledge_item_id'])) : ?><a href="index.php?r=adm/knowledgerepo/view&amp;id=<?= (int)$question['resolved_knowledge_item_id'] ?>">View Knowledge</a><?php endif; ?></td>
                 </tr><?php endforeach; ?><?php if (!$questions): ?>
                 <tr>
                     <td colspan="8">No unanswered questions match these filters.</td>

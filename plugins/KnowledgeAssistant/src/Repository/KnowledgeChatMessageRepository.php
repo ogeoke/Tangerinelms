@@ -23,6 +23,38 @@ final class KnowledgeChatMessageRepository extends SqlRepository
         return $rows;
     }
 
+    /** Return the administration transcript with persisted quality metadata. */
+    public function listForAdministration(int $conversationId): array
+    {
+        $rows = $this->list($conversationId);
+        if (!$rows) return [];
+
+        $messageIds = array_map(static function (array $row): int { return (int)$row['id']; }, $rows);
+        $feedbackByMessage = [];
+        foreach ($this->rows('SELECT message_id, rating, comment FROM knowledge_chat_feedback WHERE message_id IN (' . implode(',', $messageIds) . ') ORDER BY id ASC') as $item) {
+            $feedbackByMessage[(int)$item['message_id']] = $item;
+        }
+
+        $confidenceQueue = [];
+        foreach ($this->rows("SELECT event_type, details_json FROM knowledge_chat_events WHERE conversation_id = " . $conversationId . " AND event_type IN ('answered', 'unanswered') ORDER BY id ASC") as $event) {
+            $details = json_decode((string)($event['details_json'] ?? ''), true) ?: [];
+            $level = (string)($details['confidence']['level'] ?? '');
+            $confidenceQueue[] = in_array($level, ['high', 'medium', 'low', 'none'], true) ? $level : null;
+        }
+
+        $confidenceIndex = 0;
+        foreach ($rows as &$row) {
+            $row['feedback'] = $feedbackByMessage[(int)$row['id']] ?? null;
+            $row['confidence'] = null;
+            if ($row['role'] === 'assistant' && in_array($row['status'], ['answered', 'unanswered'], true)) {
+                $row['confidence'] = $confidenceQueue[$confidenceIndex] ?? null;
+                ++$confidenceIndex;
+            }
+        }
+        unset($row);
+        return $rows;
+    }
+
     public function find(int $id): ?array
     {
         $row = $this->row('SELECT * FROM knowledge_chat_messages WHERE id = ' . $id);

@@ -41,7 +41,6 @@ class KnowledgeassistantAdmController extends AdmController
     public function savesettings()
     {
         $this->requirePermission('manage_settings');
-        \Util::checkSignature();
         $currentProvider = (string)\FormaLms\lib\Get::sett('knowledgeassistant_provider', 'openai');
         $currentModel = (string)\FormaLms\lib\Get::sett('knowledgeassistant_model', 'gpt-4.1-mini');
         $newKey = trim((string)($_POST['api_key'] ?? ''));
@@ -59,7 +58,6 @@ class KnowledgeassistantAdmController extends AdmController
     public function testconnection()
     {
         $this->requirePermission('manage_settings');
-        \Util::checkSignature();
         $providerName = (string)\FormaLms\lib\Get::sett('knowledgeassistant_provider', 'openai');
         $model = (string)\FormaLms\lib\Get::sett('knowledgeassistant_model', 'gpt-4.1-mini');
         $configuration = $this->providerStatus();
@@ -98,7 +96,6 @@ class KnowledgeassistantAdmController extends AdmController
     public function rebuild()
     {
         $this->requirePermission('rebuild_index');
-        \Util::checkSignature();
         try {
             $result = (new KnowledgeChatIndexer())->rebuildIndex();
             $this->json(['success' => true, 'data' => $result]);
@@ -110,7 +107,6 @@ class KnowledgeassistantAdmController extends AdmController
     public function reindexitem()
     {
         $this->requirePermission('rebuild_index');
-        \Util::checkSignature();
         $itemId = max(0, (int)($_POST['knowledge_item_id'] ?? 0));
         try {
             $ok = $itemId > 0 && (new KnowledgeChatIndexer())->reindexItem($itemId);
@@ -144,19 +140,25 @@ class KnowledgeassistantAdmController extends AdmController
     public function conversationview()
     {
         $this->requirePermission('manage_conversations');
+        $assetBase = \FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/';
+        Util::get_js($assetBase . 'knowledgeassistant-admin-conversation-view.js?v=' . (int)filemtime(_plugins_ . '/KnowledgeAssistant/assets/knowledgeassistant-admin-conversation-view.js'), true, true, 'text/javascript', 'defer');
         $id = max(0, (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0));
         $conversation = (new KnowledgeChatConversationRepository())->find($id);
         if ($conversation === null) {
             http_response_code(404);
             exit('Conversation not found.');
         }
-        $this->render('conversationview', ['conversation' => $conversation, 'messages' => (new KnowledgeChatMessageRepository())->list($id)]);
+        $this->render('conversationview', [
+            'conversation' => $conversation,
+            'messages' => (new KnowledgeChatMessageRepository())->listForAdministration($id),
+            'authenticRequest' => \Util::getSignature(),
+            'canDelete' => checkPerm('delete_conversations', true, 'knowledgeassistant', 'framework'),
+        ]);
     }
 
     public function archiveconversation()
     {
         $this->requirePermission('manage_conversations');
-        \Util::checkSignature();
         $ok = (new KnowledgeChatConversationService())->archiveAsAdmin((int)($_POST['conversation_id'] ?? 0), $this->adminUserId());
         $this->json(['success' => $ok, 'message' => $ok ? 'Chat archived.' : 'Conversation could not be archived.'], $ok ? 200 : 409);
     }
@@ -164,7 +166,6 @@ class KnowledgeassistantAdmController extends AdmController
     public function restoreconversation()
     {
         $this->requirePermission('manage_conversations');
-        \Util::checkSignature();
         $ok = (new KnowledgeChatConversationService())->restoreAsAdmin((int)($_POST['conversation_id'] ?? 0));
         $this->json(['success' => $ok, 'message' => $ok ? 'Chat restored.' : 'Conversation could not be restored.'], $ok ? 200 : 409);
     }
@@ -172,7 +173,6 @@ class KnowledgeassistantAdmController extends AdmController
     public function permanentlydeleteconversation()
     {
         $this->requirePermission('delete_conversations');
-        \Util::checkSignature();
         $ok = (new KnowledgeChatConversationService())->permanentlyDeleteAsAdmin((int)($_POST['conversation_id'] ?? 0));
         $this->json(['success' => $ok, 'message' => $ok ? 'Chat permanently deleted.' : 'Conversation could not be deleted.'], $ok ? 200 : 409);
     }
@@ -190,7 +190,6 @@ class KnowledgeassistantAdmController extends AdmController
     public function updateunansweredstatus()
     {
         $this->requirePermission('view_analytics');
-        \Util::checkSignature();
         $ok = (new KnowledgeUnansweredQuestionRepository())->updateStatus((int)($_POST['id'] ?? 0), (string)($_POST['status'] ?? ''));
         $this->json(['success' => $ok, 'message' => $ok ? 'Knowledge gap updated.' : 'Unable to update the knowledge gap.'], $ok ? 200 : 422);
     }

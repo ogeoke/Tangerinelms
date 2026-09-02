@@ -676,6 +676,249 @@
     white-space: normal
 }
 
+/* Administration conversation detail */
+.ka-admin-conversation-view {
+    --ka-transcript-width: 960px;
+    padding-bottom: 2rem
+}
+
+.ka-conversation-delete {
+    border-color: #d92d20 !important;
+    background: #fff !important;
+    color: #b42318 !important
+}
+
+.ka-conversation-summary {
+    max-width: var(--ka-transcript-width);
+    margin: .35rem auto 1.5rem
+}
+
+.ka-conversation-summary-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem
+}
+
+.ka-conversation-summary-heading h2 {
+    margin: 0;
+    color: #101828;
+    font-size: 1.15rem;
+    line-height: 1.4
+}
+
+.ka-conversation-summary dl {
+    display: grid;
+    grid-template-columns: minmax(150px, 1.4fr) repeat(3, minmax(120px, 1fr));
+    gap: 1rem;
+    margin: 0
+}
+
+.ka-conversation-summary dl > div {
+    min-width: 0
+}
+
+.ka-conversation-summary dt {
+    margin-bottom: .2rem;
+    color: #667085;
+    font-size: .72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .03em
+}
+
+.ka-conversation-summary dd {
+    margin: 0;
+    color: #344054;
+    font-size: .86rem;
+    font-weight: 600;
+    overflow-wrap: anywhere
+}
+
+.ka-conversation-summary dd small {
+    display: block;
+    margin-top: .1rem;
+    color: #98a2b3;
+    font-size: .75rem;
+    font-weight: 400
+}
+
+.ka-conversation-transcript {
+    display: flex;
+    flex-direction: column;
+    width: min(100%, var(--ka-transcript-width));
+    margin: 0 auto;
+    padding: .5rem 0
+}
+
+.ka-admin-transcript-message {
+    display: flex;
+    flex-direction: column;
+    width: fit-content;
+    margin-bottom: 1.35rem
+}
+
+.ka-admin-transcript-message--user {
+    align-self: flex-end;
+    align-items: flex-end;
+    max-width: 78%
+}
+
+.ka-admin-transcript-message--assistant {
+    align-self: flex-start;
+    align-items: flex-start;
+    max-width: 85%
+}
+
+.ka-admin-transcript-meta {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    margin-bottom: .3rem;
+    color: #667085;
+    font-size: .73rem
+}
+
+.ka-admin-transcript-message--user .ka-admin-transcript-meta {
+    justify-content: flex-end
+}
+
+.ka-admin-transcript-meta strong {
+    color: #475467;
+    font-size: inherit
+}
+
+.ka-admin-transcript-meta time {
+    color: #98a2b3
+}
+
+.ka-admin-transcript-bubble {
+    width: fit-content;
+    max-width: 100%;
+    padding: .85rem 1rem;
+    border: 1px solid #e4e7ec;
+    border-radius: 4px 12px 12px 12px;
+    background: #fff;
+    color: #344054;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    box-shadow: 0 2px 8px rgba(16, 24, 40, .035)
+}
+
+.ka-admin-transcript-message--user .ka-admin-transcript-bubble {
+    border-color: var(--color-primary);
+    border-radius: 12px 4px 12px 12px;
+    background: var(--color-primary);
+    color: #fff;
+    box-shadow: 0 3px 10px color-mix(in srgb, var(--color-primary) 16%, transparent)
+}
+
+.ka-admin-transcript-sources {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem;
+    width: 100%;
+    margin-top: .65rem
+}
+
+.ka-admin-transcript-sources h3 {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: #667085;
+    font-size: .75rem
+}
+
+.ka-admin-transcript-sources h3 i {
+    margin-right: .25rem;
+    color: var(--color-primary)
+}
+
+.ka-admin-source-card {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    min-width: 0;
+    padding: .65rem .7rem;
+    border: 1px solid #e4e7ec;
+    border-radius: 8px;
+    background: #fff;
+    color: #344054;
+    text-decoration: none
+}
+
+a.ka-admin-source-card:hover, a.ka-admin-source-card:focus-visible {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    text-decoration: none
+}
+
+.ka-admin-source-card > span {
+    flex: 1;
+    min-width: 0
+}
+
+.ka-admin-source-card strong, .ka-admin-source-card small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap
+}
+
+.ka-admin-source-card strong {
+    font-size: .78rem
+}
+
+.ka-admin-source-card small {
+    margin-top: .1rem;
+    color: #667085;
+    font-size: .7rem
+}
+
+.ka-admin-message-quality {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin-top: .55rem
+}
+
+.ka-confidence-pill, .ka-feedback-pill {
+    display: inline-flex;
+    padding: .24rem .5rem;
+    border-radius: 999px;
+    background: #f2f4f7;
+    color: #475467;
+    font-size: .7rem;
+    font-weight: 700
+}
+
+.ka-confidence-pill.is-high, .ka-feedback-pill.is-helpful { background: #ecfdf3; color: #067647 }
+.ka-confidence-pill.is-medium { background: #eff8ff; color: #175cd3 }
+.ka-confidence-pill.is-low { background: #fffaeb; color: #b54708 }
+.ka-confidence-pill.is-none, .ka-feedback-pill.is-unhelpful { background: #fef3f2; color: #b42318 }
+
+.ka-conversation-empty {
+    padding: 3rem 1rem;
+    border: 1px dashed #d0d5dd;
+    border-radius: 12px;
+    color: #667085;
+    text-align: center
+}
+
+.ka-conversation-empty > i { color: #98a2b3; font-size: 1.8rem }
+.ka-conversation-empty h2 { margin: .75rem 0 .25rem; color: #344054; font-size: 1rem }
+.ka-conversation-empty p { margin: 0 }
+
+@media (max-width: 767px) {
+    .ka-conversation-summary dl { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+    .ka-admin-transcript-message--user, .ka-admin-transcript-message--assistant { max-width: 92% }
+}
+
+@media (max-width: 480px) {
+    .ka-conversation-summary dl, .ka-admin-transcript-sources { grid-template-columns: 1fr }
+    .ka-admin-transcript-message--user, .ka-admin-transcript-message--assistant { max-width: 96% }
+}
+
 /* Full chat page */
 .ka-app {
     position: relative;

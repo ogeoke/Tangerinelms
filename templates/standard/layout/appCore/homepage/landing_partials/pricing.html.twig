@@ -16,10 +16,6 @@
                     Annual <span class="text-success fw-normal discount-percent">(Discounted)</span>
                 </button>
             </div>
-             <div class="d-inline-flex bg-light rounded-pill p-3 billingToggle" id="currencyToggle">
-                <button class="btn btn-md fw-medium px-3 rounded-pill active" data-currency="USD"> USD </button>
-                <button class="btn btn-md fw-medium px-3 rounded-pill" data-currency="NGN"> NGN </button>
-            </div>
         </div>
         <!-- Pricing Cards -->
         <div class="row">
@@ -172,4 +168,5 @@
 </section>
 <script>
     window.exchangeRate = {{ exchangeRate }};
+    window.isNigeria = {{ isNigeria ? 'true' : 'false' }};
 </script>

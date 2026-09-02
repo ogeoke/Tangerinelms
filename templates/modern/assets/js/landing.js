@@ -53,11 +53,10 @@ window.addEventListener('load', setActiveLink);
 
 document.addEventListener('DOMContentLoaded', () => {
     const toggleButtons = document.querySelectorAll('#billingToggle button');
-    const currencyButtons = document.querySelectorAll('#currencyToggle button');
     const pricingCards = document.querySelectorAll('.pricing-card');
 
     let currentBilling = 'monthly';
-    let currentCurrency = window.userCurrency || 'USD';
+    let currentCurrency = window.userCurrency || window.isNigeria ? 'NGN' : 'USD';
     const exchangeRate = Number(window.exchangeRate) || 1;
 
     function formatPrice(amount, currency) {
@@ -126,10 +125,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 displayedMonthly = monthly;
                 annualPrice = monthly * 12;
                 billingPeriod.textContent = 'Billed monthly';
+
+                priceAmountEl.className = 'fs-2 fw-bold text-primary price-amount';
+                annualEl.className = 'text-muted small price-annual';
             } else {
                 annualPrice = monthly * 12 * (1 - discount / 100);
                 displayedMonthly = annualPrice / 12;
                 billingPeriod.textContent = 'Billed yearly';
+
+                priceAmountEl.className = 'text-muted small price-amount';
+                annualEl.className = 'fs-2 fw-bold text-primary price-annual';
             }
 
             displayedMonthly *= rate;
@@ -144,17 +149,6 @@ document.addEventListener('DOMContentLoaded', () => {
             priceTypeEl.textContent = '/month';
         });
     }
-
-    currencyButtons.forEach(btn => {
-        btn.addEventListener('click', () => {
-            currencyButtons.forEach(b =>
-                b.classList.remove('active', 'text-white', 'bg-white')
-            );
-            btn.classList.add('active', 'text-white', 'bg-white');
-            currentCurrency = btn.dataset.currency;
-            updatePrices();
-        });
-    });
 
     toggleButtons.forEach(btn => {
         btn.addEventListener('click', () => {

@@ -116,14 +116,18 @@ final class KnowledgeChatIndexer
                         'knowledge_item_id' => (int)$item['id'],
                         'attachment_id' => (int)$attachment['id'],
                         'filename' => (string)$attachment['original_filename'],
-                        'exception' => $e,
+                        'mime_type' => (string)$attachment['mime_type'],
+                        'extension' => $extension,
+                        'extractor' => method_exists($this->extractor, 'getLastExtractor') ? $this->extractor->getLastExtractor() : get_class($this->extractor),
+                        'exception_class' => get_class($e),
+                        'exception_message' => $e->getMessage(),
                     ]);
                 }
             }
             $parts = $text !== '' ? $this->splitDocument($text, (string)$attachment['original_filename']) : [];
             if (!$parts) $parts[] = ['heading' => (string)$attachment['original_filename'], 'text' => 'Filename: ' . $attachment['original_filename'] . "\nFile type: " . ($attachment['mime_type'] ?: $extension)];
             foreach ($parts as $part => $fileChunk) {
-                $metadata = ['section' => $fileChunk['heading'], 'filename' => $attachment['original_filename'], 'extension' => $extension, 'mime_type' => $attachment['mime_type'], 'chunk_index' => $part, 'extraction_status' => $error === null && $text !== '' ? 'success' : ($error ? 'failed' : 'unsupported')];
+                $metadata = ['section' => $fileChunk['heading'], 'filename' => $attachment['original_filename'], 'extension' => $extension, 'mime_type' => $attachment['mime_type'], 'chunk_index' => $part, 'extraction_status' => $error === null && $text !== '' ? 'success' : ($error ? 'failed' : 'unsupported'), 'extractor' => method_exists($this->extractor, 'getLastExtractor') ? $this->extractor->getLastExtractor() : null];
                 if ($error !== null) $metadata['extraction_error'] = mb_substr($error, 0, 500);
                 $chunks[] = $this->chunk($item, 'file', $fileChunk['heading'], $fileChunk['text'], $attachment['content_id'] ?: null, null, (int)$attachment['id'], 1000 + ((int)$attachment['id'] * 100) + $part, $metadata);
             }

@@ -5,6 +5,7 @@ namespace Plugin\KnowledgeAssistant\Indexing;
 final class KnowledgeFileTextExtractor implements KnowledgeFileTextExtractorInterface
 {
     private const SUPPORTED = ['docx', 'pdf', 'txt', 'csv'];
+    private $lastExtractor = null;
 
     public function supports(array $attachment): bool
     {
@@ -13,18 +14,25 @@ final class KnowledgeFileTextExtractor implements KnowledgeFileTextExtractorInte
 
     public function extract(array $attachment): string
     {
+        $this->lastExtractor = null;
         $path = $this->localPath($attachment);
         $extension = $this->extension($attachment);
         if (!in_array($extension, self::SUPPORTED, true)) {
             throw new \RuntimeException('Unsupported file type: ' . $extension);
         }
 
-        if ($extension === 'docx') return $this->docx($path);
+        if ($extension === 'docx') { $this->lastExtractor = 'docx'; return $this->docx($path); }
         if ($extension === 'pdf') return $this->pdf($path);
 
         $text = file_get_contents($path);
         if ($text === false) throw new \RuntimeException('The file could not be read.');
+        $this->lastExtractor = $extension;
         return $this->normalize($text);
+    }
+
+    public function getLastExtractor(): ?string
+    {
+        return $this->lastExtractor;
     }
 
     private function localPath(array $attachment): string
@@ -77,16 +85,50 @@ final class KnowledgeFileTextExtractor implements KnowledgeFileTextExtractorInte
 
     private function pdf(string $path): string
     {
-        $binary = null;
-        foreach (['/usr/local/bin/pdftotext', '/usr/bin/pdftotext'] as $candidate) {
-            if (is_executable($candidate)) { $binary = $candidate; break; }
+        $smalotError = null;
+        if (class_exists(\Smalot\PdfParser\Parser::class)) {
+            try {
+                $parser = new \Smalot\PdfParser\Parser();
+                $text = $this->normalize((string)$parser->parseFile($path)->getText());
+                if ($text !== '') {
+                    $this->lastExtractor = 'smalot';
+                    return $text;
+                }
+                $smalotError = 'No extractable text found. The PDF may be scanned or image-based.';
+            } catch (\Throwable $e) {
+                $smalotError = $e->getMessage();
+            }
+        } else {
+            $smalotError = 'Knowledge Assistant PDF parser dependency is not installed. Run Composer install in plugins/KnowledgeAssistant.';
         }
-        if ($binary === null || !function_exists('exec')) throw new \RuntimeException('pdftotext is not available.');
-        $output = []; $code = 1;
-        exec(escapeshellarg($binary) . ' -layout -nopgbrk ' . escapeshellarg($path) . ' - 2>/dev/null', $output, $code);
-        $text = $this->normalize(implode("\n", $output));
-        if ($code !== 0 || $text === '') throw new \RuntimeException('The PDF contains no extractable text.');
-        return $text;
+
+        $binary = $this->pdfToTextBinary();
+        if ($binary !== null && function_exists('exec')) {
+            $output = []; $code = 1;
+            $nullDevice = PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null';
+            exec(escapeshellarg($binary) . ' -layout -nopgbrk ' . escapeshellarg($path) . ' - 2>' . $nullDevice, $output, $code);
+            $text = $this->normalize(implode("\n", $output));
+            if ($code === 0 && $text !== '') {
+                $this->lastExtractor = 'pdftotext';
+                return $text;
+            }
+        }
+
+        $this->lastExtractor = class_exists(\Smalot\PdfParser\Parser::class) ? 'smalot' : 'unavailable';
+        throw new \RuntimeException($smalotError ?: 'No extractable text found. The PDF may be scanned or image-based.');
+    }
+
+    private function pdfToTextBinary(): ?string
+    {
+        $names = PHP_OS_FAMILY === 'Windows' ? ['pdftotext.exe', 'pdftotext'] : ['pdftotext'];
+        $candidates = ['/usr/local/bin/pdftotext', '/usr/bin/pdftotext', '/bin/pdftotext'];
+        foreach (explode(PATH_SEPARATOR, (string)getenv('PATH')) as $directory) {
+            foreach ($names as $name) $candidates[] = rtrim($directory, '/\\') . DIRECTORY_SEPARATOR . $name;
+        }
+        foreach (array_unique($candidates) as $candidate) {
+            if ($candidate !== '' && is_file($candidate) && is_executable($candidate)) return $candidate;
+        }
+        return null;
     }
 
     private function normalize(string $text): string

@@ -16,6 +16,10 @@ class Plugin extends \FormaPlugin
             return;
         }
         $loaded = true;
+        $pluginAutoload = __DIR__ . '/vendor/autoload.php';
+        if (is_file($pluginAutoload)) {
+            require_once $pluginAutoload;
+        }
         spl_autoload_register(static function (string $class): void {
             $prefix = __NAMESPACE__ . '\\';
             if (strpos($class, $prefix) !== 0) {

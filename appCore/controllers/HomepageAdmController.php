@@ -1588,7 +1588,7 @@ class HomepageAdmController extends AdmController
 
         $blocked_mails = blocked_mails();
         $email_domain = strtolower(substr(strrchr($email, "@"), 1));
-        if (in_array($email_domain, $blocked_mails)) {
+        if (isBlockedEmail($email)) {
             echo json_encode([
                 'success' => false,
                 'message' => 'Please use a valid business or organization email address.'

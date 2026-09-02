@@ -3359,59 +3359,29 @@ html,
 body.fixed,
 body.fixed .wrapper,
 body.fixed .content-wrapper {
-  /*height: 100% !important;*/
   min-height: 100% !important;
-}
-
-body.fixed,
-body.fixed .wrapper {
-  overflow-y: auto !important;
-}
-
-body.fixed .content-wrapper {
-  overflow: visible !important;
 }
 
 /* Keep the shared LMS footer at the viewport bottom on short pages while
    leaving it in normal document flow for pages taller than the viewport. */
+body.fixed .wrapper.admin-layout,
 body.fixed .wrapper.lms-layout {
-  display: flex;
-  flex-direction: column;
-  height: auto !important;
-  min-height: 100vh !important;
-  overflow-x: hidden !important;
-  overflow-y: visible !important;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh !important;
+    height: auto !important;
 }
 
+body.fixed .wrapper.admin-layout > .content-wrapper,
 body.fixed .wrapper.lms-layout > .content-wrapper {
-  flex: 1 0 auto;
-  min-height: 0 !important;
+    flex: 1 0 auto;
+    min-height: 0 !important;
 }
 
+body.fixed .wrapper.admin-layout > .main-footer,
 body.fixed .wrapper.lms-layout > .main-footer {
-  flex: 0 0 auto;
-  margin-top: auto;
-}
-
-/* General framework/admin sticky-footer layout. The footer remains a normal
-   flow sibling of the flexible content wrapper, so long pages still scroll. */
-body.fixed .wrapper.admin-layout {
-  display: flex;
-  flex-direction: column;
-  height: auto !important;
-  min-height: 100vh !important;
-  overflow-x: hidden !important;
-  overflow-y: visible !important;
-}
-
-body.fixed .wrapper.admin-layout > .content-wrapper {
-  flex: 1 0 auto;
-  min-height: 0 !important;
-}
-
-body.fixed .wrapper.admin-layout > .main-footer {
-  flex: 0 0 auto;
-  margin-top: auto;
+    flex: 0 0 auto;
+    margin-top: auto;
 }
 
 body .swal2-actions .forma-button {

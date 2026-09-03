@@ -182,9 +182,57 @@ class KnowledgeassistantAdmController extends AdmController
         $this->requirePermission('view_analytics');
         $status = (string)\FormaLms\lib\Get::req('status', DOTY_ALPHANUM, '');
         $confidence = (string)\FormaLms\lib\Get::req('confidence', DOTY_ALPHANUM, '');
+        $status = in_array($status, ['open', 'reviewing', 'resolved', 'ignored'], true) ? $status : '';
+        $confidence = in_array($confidence, ['high', 'medium', 'low', 'none'], true) ? $confidence : '';
+        $allowedPerPage = [10, 20, 50, 100];
+        $requestedPerPage = (int)\FormaLms\lib\Get::req('per_page', DOTY_INT, 20);
+        $perPage = in_array($requestedPerPage, $allowedPerPage, true) ? $requestedPerPage : 20;
+        $page = max(1, (int)\FormaLms\lib\Get::req('page', DOTY_INT, 1));
+        $repository = new KnowledgeUnansweredQuestionRepository();
+        $result = $repository->getPaginatedUnansweredQuestions(['status' => $status, 'confidence' => $confidence], $page, $perPage);
+        $page = $result['page'];
+        $startIndex = ($page - 1) * $perPage;
+        foreach ($result['items'] as &$question) {
+            $question['first_seen_display'] = !empty($question['first_seen_at']) ? \Format::date($question['first_seen_at'], 'datetime') : '—';
+            $question['last_seen_display'] = !empty($question['last_seen_at']) ? \Format::date($question['last_seen_at'], 'datetime') : '—';
+        }
+        unset($question);
+        $queryBase = 'index.php?r=adm/knowledgeassistant/unanswered'
+            . '&status=' . urlencode($status)
+            . '&confidence=' . urlencode($confidence)
+            . '&per_page=' . $perPage;
         $assetBase = \FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/';
+        Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/addons/knowledgerepo/knowledgerepo.css', true, true);
+        Util::get_js(\FormaLms\lib\Get::rel_path('base') . '/addons/knowledgerepo/knowledgerepo.pagination.js', true, true);
         Util::get_js($assetBase . 'knowledgeassistant-unanswered.js?v=' . (int)filemtime(_plugins_ . '/KnowledgeAssistant/assets/knowledgeassistant-unanswered.js'), true, true, 'text/javascript', 'defer');
-        $this->render('unanswered', ['questions' => (new KnowledgeUnansweredQuestionRepository())->list(['status' => $status, 'confidence' => $confidence]), 'statusFilter' => $status, 'confidenceFilter' => $confidence, 'authenticRequest' => \Util::getSignature()]);
+        $this->render('unanswered', [
+            'questions' => $result['items'], 'statusFilter' => $status, 'confidenceFilter' => $confidence,
+            'total' => $result['total'], 'startIndex' => $startIndex, 'perPage' => $perPage,
+            'perPageOptions' => $allowedPerPage, 'pagination' => $this->buildUnansweredPagination($page, $perPage, $result['total'], $queryBase),
+            'authenticRequest' => \Util::getSignature(),
+        ]);
+    }
+
+    private function buildUnansweredPagination(int $page, int $perPage, int $total, string $queryBase): array
+    {
+        $totalPages = max(1, (int)ceil($total / $perPage));
+        $page = min(max(1, $page), $totalPages);
+        $numbers = [1, $totalPages];
+        for ($number = max(1, $page - 1); $number <= min($totalPages, $page + 1); ++$number) $numbers[] = $number;
+        $numbers = array_values(array_unique($numbers));
+        sort($numbers);
+        $items = [];
+        $previous = 0;
+        foreach ($numbers as $number) {
+            if ($previous && $number > $previous + 1) $items[] = ['ellipsis' => true];
+            $items[] = ['page' => $number, 'url' => $queryBase . '&page=' . $number, 'active' => $number === $page];
+            $previous = $number;
+        }
+        return [
+            'currentPage' => $page, 'totalPages' => $totalPages,
+            'previousUrl' => $page > 1 ? $queryBase . '&page=' . ($page - 1) : '',
+            'nextUrl' => $page < $totalPages ? $queryBase . '&page=' . ($page + 1) : '', 'items' => $items,
+        ];
     }
 
     public function updateunansweredstatus()

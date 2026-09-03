@@ -1629,6 +1629,23 @@ a.ka-admin-source-card:hover, a.ka-admin-source-card:focus-visible {
     white-space: nowrap
 }
 
+.ka-unanswered-table tbody td {
+    padding: .75rem;
+    border-bottom: 1px solid #eaecf0;
+    vertical-align: middle
+}
+
+.ka-unanswered-table .ka-actions-cell {
+    white-space: nowrap
+}
+
+.ka-unanswered-table .ka-actions {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    flex-wrap: wrap
+}
+
 .ka-gap-empty {
     padding: 2rem !important;
     color: #667085;

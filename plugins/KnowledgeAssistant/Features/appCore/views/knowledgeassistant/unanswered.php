@@ -30,7 +30,7 @@ include __DIR__ . '/_tabs.php'; ?>
         include _base_ . '/appCore/views/knowledgerepo/partials/_per_page.php';
     ?></header>
     <div class="ka-table-wrap table-responsive">
-        <table class="ka-table">
+        <table class="ka-table ka-unanswered-table">
             <thead>
             <tr>
                 <th>Question</th>
@@ -55,11 +55,11 @@ include __DIR__ . '/_tabs.php'; ?>
                 <td class="ka-gap-status"><span
                             class="ka-gap-status-badge <?= htmlspecialchars($gapStatusClass, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(ucfirst($gapStatus), ENT_QUOTES, 'UTF-8') ?></span>
                 </td>
-                <td class="ka-admin-actions">
+                <td class="ka-actions-cell"><div class="ka-admin-actions ka-actions">
                     <?php if (in_array($gapStatus, ['open', 'reviewing'], true)) : ?><button type="button" data-status="reviewing">Reviewing</button>
                     <button type="button" data-status="resolved">Resolved</button>
                     <button type="button" data-status="ignored">Ignore</button>
-                    <a href="index.php?r=adm/knowledgerepo/create&amp;unanswered_id=<?= (int)$question['id'] ?>">Create Knowledge</a><?php elseif ($gapStatus === 'resolved' && !empty($question['resolved_knowledge_item_id']) && !empty($question['resolved_knowledge_title'])) : ?><a href="index.php?r=adm/knowledgerepo/view&amp;id=<?= (int)$question['resolved_knowledge_item_id'] ?>">View Knowledge</a><?php endif; ?></td>
+                    <a href="index.php?r=adm/knowledgerepo/create&amp;unanswered_id=<?= (int)$question['id'] ?>">Create Knowledge</a><?php elseif ($gapStatus === 'resolved' && !empty($question['resolved_knowledge_item_id']) && !empty($question['resolved_knowledge_title'])) : ?><a href="index.php?r=adm/knowledgerepo/view&amp;id=<?= (int)$question['resolved_knowledge_item_id'] ?>">View Knowledge</a><?php endif; ?></div></td>
                 </tr><?php endforeach; ?><?php if (!$questions): ?>
                 <tr>
                     <td colspan="8" class="ka-gap-empty">No unanswered questions found for the selected filters.</td>

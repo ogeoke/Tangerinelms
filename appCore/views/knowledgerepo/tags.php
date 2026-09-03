@@ -1,6 +1,25 @@
 <?php include __DIR__ . "/partials/_view.php";
-$actions = !empty($permissions['manage_tags']) ? [['label' => 'New Tag', 'type' => 'button', 'class' => 'forma-button knr-new-tag', 'icon' => '<i class="fas fa-plus"></i>', 'attributes' => ['type' => 'button', 'data-bs-toggle' => 'modal', 'data-bs-target' => '#knrTagModal']]] : [];
-echo getContentHeader('Tags Management', [['label' => 'Knowledge Repository', 'url' => 'index.php?r=adm/knowledgerepo/show'], ['label' => 'Tags', 'url' => 'index.php?r=adm/knowledgerepo/tags']], 'Manage tags used to categorize and find knowledge items.', $actions); ?>
+$headerActions[] = [
+        'label' => 'Back',
+        'url' => 'index.php?r=adm/knowledgerepo/show',
+        'class' => 'forma-button forma-button-v1',
+        'icon' => '<i class="fas fa-arrow-left"></i>'
+];
+
+if (!empty($permissions['manage_tags'])) {
+    $headerActions[] = [
+            'label' => 'New Tag',
+            'type' => 'button',
+            'class' => 'forma-button knr-new-tag',
+            'icon' => '<i class="fas fa-plus"></i>',
+            'attributes' => [
+                    'type' => 'button',
+                    'data-bs-toggle' => 'modal',
+                    'data-bs-target' => '#knrTagModal'
+            ]
+    ];
+}
+echo getContentHeader('Tags Management', [['label' => 'Knowledge Repository', 'url' => 'index.php?r=adm/knowledgerepo/show'], ['label' => 'Tags', 'url' => 'index.php?r=adm/knowledgerepo/tags']], 'Manage tags used to categorize and find knowledge items.', $headerActions); ?>
 <div class="knr-tags-page">
     <form method="get" action="index.php" class="kr-category-filter knr-tags-filter"><input type="hidden" name="r"
                                                                                             value="adm/knowledgerepo/tags"/><input

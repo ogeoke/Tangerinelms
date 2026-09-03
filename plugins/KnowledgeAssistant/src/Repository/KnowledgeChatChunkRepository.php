@@ -32,6 +32,12 @@ final class KnowledgeChatChunkRepository extends SqlRepository
         return (bool)sql_query('DELETE FROM knowledge_chat_chunks WHERE knowledge_item_id = ' . $itemId);
     }
 
+    public function countForItem(int $itemId): int
+    {
+        $row = $this->row('SELECT COUNT(*) AS total FROM knowledge_chat_chunks WHERE knowledge_item_id = ' . $itemId);
+        return (int)($row['total'] ?? 0);
+    }
+
     public function clear(): bool
     {
         return (bool)sql_query('DELETE FROM knowledge_chat_chunks');

@@ -431,14 +431,29 @@ class KnowledgeService
             return false;
         }
 
-        sql_query('DELETE FROM knowledge_faq_items WHERE content_id IN (SELECT id FROM knowledge_contents WHERE knowledge_item_id = ' . $this->i($id) . ')');
-        sql_query('DELETE FROM knowledge_contents WHERE knowledge_item_id = ' . $this->i($id));
-        sql_query('DELETE FROM knowledge_item_tag WHERE knowledge_item_id = ' . $this->i($id));
-        sql_query('DELETE FROM knowledge_item_relations WHERE knowledge_item_id = ' . $this->i($id) . ' OR related_item_id = ' . $this->i($id));
-        sql_query('DELETE FROM knowledge_attachments WHERE knowledge_item_id = ' . $this->i($id));
-        sql_query('DELETE FROM knowledge_views WHERE knowledge_item_id = ' . $this->i($id));
-
-        return (bool)sql_query('DELETE FROM knowledge_items WHERE id = ' . $this->i($id));
+        sql_start_transaction();
+        $queries = [
+            'DELETE FROM knowledge_faq_items WHERE content_id IN (SELECT id FROM knowledge_contents WHERE knowledge_item_id = ' . $this->i($id) . ')',
+            'DELETE FROM knowledge_contents WHERE knowledge_item_id = ' . $this->i($id),
+            'DELETE FROM knowledge_item_tag WHERE knowledge_item_id = ' . $this->i($id),
+            'DELETE FROM knowledge_item_relations WHERE knowledge_item_id = ' . $this->i($id) . ' OR related_item_id = ' . $this->i($id),
+            'DELETE FROM knowledge_attachments WHERE knowledge_item_id = ' . $this->i($id),
+            'DELETE FROM knowledge_views WHERE knowledge_item_id = ' . $this->i($id),
+            'DELETE FROM knowledge_items WHERE id = ' . $this->i($id),
+        ];
+        $lastQuery = count($queries) - 1;
+        foreach ($queries as $index => $query) {
+            if (!sql_query($query)) {
+                sql_rollback();
+                return false;
+            }
+            if ($index === $lastQuery && sql_affected_rows() < 1) {
+                sql_rollback();
+                return false;
+            }
+        }
+        sql_commit();
+        return true;
     }
 
     /**

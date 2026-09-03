@@ -109,9 +109,13 @@ BEGIN
         first_seen_at DATETIME NOT NULL,
         last_seen_at DATETIME NOT NULL,
         status NVARCHAR(16) NOT NULL DEFAULT 'open',
+        resolved_knowledge_item_id INT NULL,
+        resolved_at DATETIME NULL,
+        resolved_by INT NULL,
         created_at DATETIME NOT NULL,
         updated_at DATETIME NOT NULL
     )
     CREATE UNIQUE INDEX kchat_unanswered_question ON knowledge_chat_unanswered (normalized_question)
     CREATE INDEX kchat_unanswered_priority ON knowledge_chat_unanswered (status, occurrence_count, last_seen_at)
+    CREATE INDEX kchat_unanswered_resolution ON knowledge_chat_unanswered (resolved_knowledge_item_id)
 END;

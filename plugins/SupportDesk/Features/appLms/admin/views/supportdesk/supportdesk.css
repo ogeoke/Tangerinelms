@@ -1,3 +1,20 @@
+:root{
+        --sd-green: var(--color-primary);
+        --sd-green-dark: color-mix(in srgb, var(--color-primary) 82%, black);
+        --sd-green-light: color-mix(in srgb, var(--color-primary) 10%, white);
+        --sd-green-soft: color-mix(in srgb, var(--color-primary) 6%, white);
+        --sd-green-border: color-mix(in srgb, var(--color-primary) 12%, transparent);
+        --sd-green-ring: color-mix(in srgb, var(--color-primary) 12%, transparent);
+
+        --sd-bg: #F8F9FA;
+        --sd-border: #E5E7EB;
+        --sd-text: #1F2937;
+        --sd-muted: #6B7280;
+        --sd-radius: 12px;
+        color: var(--sd-text);
+        padding-bottom: 40px;
+
+}
 .form-select {
     height: 45px;
     padding: 6px 12px;
@@ -959,23 +976,6 @@
 /* =====================================================
    Create Ticket page (enterprise helpdesk style)
    ===================================================== */
-.sd-create-page {
-    --sd-green: var(--color-primary);
-    --sd-green-dark: color-mix(in srgb, var(--color-primary) 82%, black);
-    --sd-green-light: color-mix(in srgb, var(--color-primary) 10%, white);
-    --sd-green-soft: color-mix(in srgb, var(--color-primary) 6%, white);
-    --sd-green-border: color-mix(in srgb, var(--color-primary) 12%, transparent);
-    --sd-green-ring: color-mix(in srgb, var(--color-primary) 12%, transparent);
-
-    --sd-bg: #F8F9FA;
-    --sd-border: #E5E7EB;
-    --sd-text: #1F2937;
-    --sd-muted: #6B7280;
-    --sd-radius: 12px;
-    color: var(--sd-text);
-    padding-bottom: 40px;
-}
-
 .sd-create-page a {
     text-decoration: none;
 }

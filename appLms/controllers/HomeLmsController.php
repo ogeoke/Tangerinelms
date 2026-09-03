@@ -49,6 +49,8 @@ class HomeLmsController extends LmsController
             'activetab' => 'home'
         ];
 
+        logOutOfCourse();
+
         $this->render('_tabs', $param);
 
         $this->render('home-content', [
@@ -75,6 +77,8 @@ class HomeLmsController extends LmsController
         $param = [
             'activetab' => 'welcome'
         ];
+
+        logOutOfCourse();
 
         $this->render('_tabs', $param);
 

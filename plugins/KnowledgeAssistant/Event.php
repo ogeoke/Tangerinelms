@@ -121,7 +121,9 @@ Events::listen('knowledge.repository.rebuild', static function (): void {
 });
 
 Events::listen('knowledge.repository.widget', static function (): void {
-    if (!defined('LMS') || LMS !== true || !\Plugin\KnowledgeAssistant\Support\Settings::enabled()) {
+    if (!defined('LMS') || LMS !== true
+        || !\FormaLms\lib\Knowledge\KnowledgeRepositoryFeature::isEnabled()
+        || !\Plugin\KnowledgeAssistant\Support\Settings::enabled()) {
         return;
     }
 

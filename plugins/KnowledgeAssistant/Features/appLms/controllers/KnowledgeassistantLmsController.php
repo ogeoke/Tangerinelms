@@ -16,6 +16,10 @@ class KnowledgeassistantLmsController extends LmsController
     public function init()
     {
         \Plugin\KnowledgeAssistant\Plugin::bootstrap();
+        if (!\FormaLms\lib\Knowledge\KnowledgeRepositoryFeature::isEnabled()) {
+            http_response_code(404);
+            exit('Knowledge Assistant is not available on this instance.');
+        }
         $user = \FormaLms\lib\FormaUser::getCurrentUser();
         if (!$user->isLoggedIn() || $user->isAnonymous()
             || !\Plugin\KnowledgeAssistant\Support\Settings::enabled()

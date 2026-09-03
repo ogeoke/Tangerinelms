@@ -34,6 +34,10 @@ class KnowledgerepoAdmController extends AdmController
 
     public function init()
     {
+        if (!\FormaLms\lib\Knowledge\KnowledgeRepositoryFeature::isEnabled()) {
+            http_response_code(404);
+            exit('Knowledge Repository is not available on this instance.');
+        }
         parent::init();
 
         $this->model = new KnowledgerepoAdm();

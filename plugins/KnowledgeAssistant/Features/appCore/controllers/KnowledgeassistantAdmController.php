@@ -18,6 +18,10 @@ class KnowledgeassistantAdmController extends AdmController
     public function init()
     {
         \Plugin\KnowledgeAssistant\Plugin::bootstrap();
+        if (!\FormaLms\lib\Knowledge\KnowledgeRepositoryFeature::isEnabled()) {
+            http_response_code(404);
+            exit('Knowledge Assistant is not available on this instance.');
+        }
         Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/knowledgeassistant.css', true, true);
     }
 

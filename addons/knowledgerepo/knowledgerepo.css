@@ -937,7 +937,7 @@ a.kr-stat-card:hover {
 }
 
 .kr-category-modal .modal-title {
-    color: #1f5f1b;
+    color: var(--kr-green);
     font-size: 20px;
     font-weight: 700;
 }

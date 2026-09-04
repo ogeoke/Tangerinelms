@@ -12,10 +12,10 @@
       </a>
       {% if setting.emailCode != "_EMAIL_FOOTER" %}
         {% if Util_isSpecialUser() %}
-          <a class="forma-button__action forma-delete mt-btn-test" href="ajax.adm_server.php?r=adm/mailtemplate/testMail&mailTemplateId={{ setting.id }}" title="{{ Lang_translate('_TEST', 'mailconfig') }}">
+          <a class="forma-button__action mt-btn-test" href="ajax.adm_server.php?r=adm/mailtemplate/testMail&mailTemplateId={{ setting.id }}" title="{{ Lang_translate('_TEST', 'mailconfig') }}">
             <i class="fas fa-paper-plane"></i>
           </a>
-          <button type="button" class="forma-button__action forma-delete mt-btn-delete" data-id="{{ setting.id }}" data-code="{{ setting.emailCode }}" title="{{ Lang_translate('_DEL', 'standard') }}">
+          <button type="button" class="forma-button__action mt-btn-delete" data-id="{{ setting.id }}" data-code="{{ setting.emailCode }}" title="{{ Lang_translate('_DEL', 'standard') }}">
             <i class="fas fa-trash-alt"></i>
           </button>
         {% endif %}

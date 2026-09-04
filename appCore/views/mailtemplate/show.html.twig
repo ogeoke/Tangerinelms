@@ -4,7 +4,7 @@
         'label': ' Add Mail Template',
         'url': 'index.php?r=adm/mailtemplate/insert',
         'class': 'forma-button',
-        'icon': '<i class="fas fa-plus"></i>'
+        'icon': '<i data-lucide="plus"></i>'
     }]) %}
 {% endif %}
 
@@ -53,8 +53,13 @@
         left: 10px;
         top: 50%;
         transform: translateY(-50%);
-        color: #9ca3af;
-        font-size: .8rem
+        color: #9ca3af
+    }
+
+    .mt-search-icon svg {
+        width: 14px;
+        height: 14px;
+        stroke-width: 2
     }
 
     .mt-search-clear {
@@ -66,8 +71,14 @@
         border: none;
         cursor: pointer;
         color: #6b7280;
-        font-size: .85rem;
-        padding: 2px 4px
+        padding: 2px 4px;
+        display: inline-flex
+    }
+
+    .mt-search-clear svg {
+        width: 14px;
+        height: 14px;
+        stroke-width: 2
     }
 
     .mt-search-clear:hover {
@@ -200,59 +211,78 @@
 
     /* Row action buttons */
     .mt-actions {
-        display: flex;
-        gap: 6px;
-        justify-content: center
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.375rem
     }
 
     .mt-actions .forma-button__action {
-        width: 30px;
-        height: 30px;
+        width: 2rem;
+        height: 2rem;
+        padding: 0;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        border-radius: 6px;
+        border-radius: 0.375rem;
         border: 1px solid transparent;
         cursor: pointer;
-        font-size: .8rem;
         text-decoration: none;
-        color: #6b7280;
+        line-height: 1;
         background: transparent;
         transition: all .15s
     }
 
-    .mt-actions .forma-button__action:hover {
-        background: #f3f4f6;
-        color: #374151
+    .mt-actions .forma-button__action svg {
+        display: block !important;
+        width: 1rem !important;
+        height: 1rem !important;
+        flex: 0 0 auto;
+        fill: none !important;
+        stroke: currentColor;
+        opacity: 1;
+        visibility: visible
     }
 
-    .mt-actions .forma-edit:hover {
-        color: var(--color-primary, #2563eb);
-        border-color: color-mix(in srgb, var(--color-primary) 22%, transparent)
+    /* Explicit semantic colors — currentColor flows to SVG stroke */
+    .mt-actions .forma-edit {
+        color: #6b7280
     }
 
-    .mt-actions .forma-delete:hover {
+    .mt-actions .mt-btn-test {
+        color: #059669
+    }
+
+    .mt-actions .mt-btn-delete {
+        color: #dc2626
+    }
+
+    /* Hover/focus — icon color stays, background tints */
+    .mt-actions .forma-edit:hover,
+    .mt-actions .forma-edit:focus-visible {
+        color: #374151;
+        background: rgba(0, 0, 0, 0.04)
+    }
+
+    .mt-actions .mt-btn-test:hover,
+    .mt-actions .mt-btn-test:focus-visible {
+        color: #059669;
+        background: color-mix(in srgb, #059669 10%, transparent);
+        border-color: color-mix(in srgb, #059669 25%, transparent)
+    }
+
+    .mt-actions .mt-btn-delete:hover,
+    .mt-actions .mt-btn-delete:focus-visible {
         color: #dc2626;
-        border-color: #fecaca
+        background: color-mix(in srgb, #dc2626 10%, transparent);
+        border-color: color-mix(in srgb, #dc2626 25%, transparent)
     }
 
-    .mt-btn-test {
-        color: #059669 !important;
-        border-color: transparent !important
-    }
-
-    .mt-btn-test:hover {
-        background: #ecfdf5 !important;
-        border-color: #a7f3d0 !important
-    }
-
-    .mt-btn-delete {
-        color: #ef4444 !important
-    }
-
-    .mt-btn-delete:hover {
-        background: #fef2f2 !important;
-        border-color: #fecaca !important
+    /* Button reset — delete is a <button>, must match anchor styling */
+    .mt-actions .mt-btn-delete {
+        font: inherit;
+        appearance: none;
+        cursor: pointer
     }
 
     /* Pagination — primary-derived active state */
@@ -323,8 +353,9 @@
         color: #6b7280
     }
 
-    .mt-empty i {
-        font-size: 2rem;
+    .mt-empty svg {
+        width: 32px;
+        height: 32px;
         color: #d1d5db;
         margin-bottom: 12px;
         display: block
@@ -332,6 +363,12 @@
 
     .mt-empty p {
         margin: 6px 0 14px
+    }
+
+    .mt-empty .forma-button svg {
+        width: 14px;
+        height: 14px;
+        margin-bottom: 0
     }
 
     /* Responsive */
@@ -371,13 +408,13 @@
         {% if perPage != 25 %}
             <input type="hidden" name="per_page" value="{{ perPage }}"/>
         {% endif %}
-        <span class="mt-search-icon"><i class="fas fa-search"></i></span>
+        <span class="mt-search-icon"><i data-lucide="search"></i></span>
         <label for="mt-search-input" class="visually-hidden">Search mail templates</label>
         <input type="text" id="mt-search-input" name="search" value="{{ search }}"
                placeholder="Search by code, title or subject..."/>
         {% if search %}
             <a href="index.php?r=adm/mailtemplate/show{% if perPage != 25 %}&per_page={{ perPage }}{% endif %}"
-               class="mt-search-clear" title="Clear search"><i class="fas fa-times"></i></a>
+               class="mt-search-clear" title="Clear search"><i data-lucide="x"></i></a>
         {% endif %}
     </form>
     <form method="get" action="index.php" class="mt-perpage" id="mt-perpage-form">
@@ -487,15 +524,15 @@
     {% else %}
         <div class="mt-empty">
             {% if search %}
-                <i class="fas fa-search"></i>
+                <i data-lucide="search"></i>
                 <p>No templates match "<strong>{{ search }}</strong>".</p>
                 <a href="index.php?r=adm/mailtemplate/show{% if perPage != 25 %}&per_page={{ perPage }}{% endif %}"
-                   class="forma-button forma-button-v1"><i class="fas fa-redo-alt"></i> Clear search</a>
+                   class="forma-button forma-button-v1"><i data-lucide="rotate-ccw"></i> Clear search</a>
             {% else %}
-                <i class="fas fa-envelope-open"></i>
+                <i data-lucide="mail-open"></i>
                 <p>No mail templates found.</p>
                 {% if Util_isSpecialUser() %}
-                    <a href="index.php?r=adm/mailtemplate/insert" class="forma-button"><i class="fas fa-plus"></i> Add
+                    <a href="index.php?r=adm/mailtemplate/insert" class="forma-button"><i data-lucide="plus"></i> Add
                         Mail Template</a>
                 {% endif %}
             {% endif %}

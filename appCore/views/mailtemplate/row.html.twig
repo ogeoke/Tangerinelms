@@ -8,15 +8,15 @@
   <td class="mt-col-actions">
     <div class="mt-actions">
       <a class="forma-button__action forma-edit" href="index.php?r=adm/mailtemplate/edit&id={{ setting.id }}" title="{{ Lang_translate('_MOD', 'standard') }}">
-        <i class="fas fa-pencil-alt"></i>
+        <i data-lucide="pen-line"></i>
       </a>
       {% if setting.emailCode != "_EMAIL_FOOTER" %}
         {% if Util_isSpecialUser() %}
           <a class="forma-button__action mt-btn-test" href="ajax.adm_server.php?r=adm/mailtemplate/testMail&mailTemplateId={{ setting.id }}" title="{{ Lang_translate('_TEST', 'mailconfig') }}">
-            <i class="fas fa-paper-plane"></i>
+            <i data-lucide="send"></i>
           </a>
           <button type="button" class="forma-button__action mt-btn-delete" data-id="{{ setting.id }}" data-code="{{ setting.emailCode }}" title="{{ Lang_translate('_DEL', 'standard') }}">
-            <i class="fas fa-trash-alt"></i>
+            <i data-lucide="trash-2"></i>
           </button>
         {% endif %}
       {% endif %}

@@ -57,6 +57,12 @@
         white-space: normal !important;
         word-break: break-word !important;
     }
+    .course-library-option {
+        margin: 20px 0;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 8px;
+    }
 </style>
 
 <div class="content-header">
@@ -246,6 +252,31 @@
                                     </div>
 
                                 <?php elseif (!$isTrial && !$package['hide_price']): ?>
+                                    <!-- Course Library -->
+                                    <?php if (!empty($courseLibrary) && !empty($courseLibrary['active'])): ?>
+                                        <div class="course-library-option" data-course-library-price="<?= htmlspecialchars($courseLibrary['price'] ?? 0) ?>">
+                                            <div class="d-flex align-items-start">
+                                                <div class="form-check d-flex align-items-start p-0">
+                                                    <input type="checkbox" class="form-check-input course-library-checkbox mt-1" id="course_library_<?= $package['id'] ?>" data-package-id="<?= $package['id'] ?>">
+                                                    <label class="form-check-label ms-2" for="course_library_<?= $package['id'] ?>" style="cursor: pointer;">
+                                                        <span class="d-block fw-semibold">
+                                                            Add Course Library
+                                                        </span>
+                                                        <span class="d-block text-muted small">
+                                                            Access to <?= number_format((int)($courseLibrary['course_count'] ?? 0)) ?>+ ready-made courses
+                                                        </span>
+                                                    </label>
+                                                </div>
+                                                <i class="fa fa-info-circle text-muted ms-2 mt-1 course-library-info" role="button" tabindex="0"
+                                                    data-bs-toggle="popover" data-bs-placement="top" data-bs-trigger="hover focus" data-bs-content="<?= htmlspecialchars($courseLibrary['description'] ?? '', ENT_QUOTES) ?>"
+                                                    style="cursor: pointer;"></i>
+                                                <span class="ms-auto text-muted small text-nowrap">+
+                                                    <?= htmlspecialchars($paymentSettings['currency_icon'] ?? '$') ?>
+                                                    <?= number_format((float)($courseLibrary['price'] ?? 0),) ?>/month
+                                                </span>
+                                            </div>
+                                        </div>
+                                    <?php endif; ?>
                                     <div class="payment-frequency"  data-package-id="<?= $package['id'] ?>" data-discount="<?= htmlspecialchars($package['annual_discount'] ?? 0) ?>">
                                         <h5 class="mb-3">Payment Frequency</h5>
                                         <div class="d-flex flex-column flex-xxl-row gap-2 w-p100" role="group">
@@ -341,9 +372,19 @@
             $('.plan_change_info.' + plan_id.replace('package_', 'package_')).show();
         });
 
+        $('.course-library-info').each(function () {
+            new bootstrap.Popover(this);
+        });
         function updateRangePrice(packageId) {
             var rangeSelect = $('.user-range-select[data-package-id="' + packageId + '"]');
             var monthlyPrice = parseFloat(rangeSelect.find('option:selected').data('price')) || 0;
+
+            var courseLibraryCheckbox = $('.course-library-checkbox[data-package-id="' + packageId + '"]');
+
+            if (courseLibraryCheckbox.length && courseLibraryCheckbox.is(':checked')) {
+                var courseLibraryPrice = parseFloat(courseLibraryCheckbox.closest('.course-library-option').data('course-library-price')) || 0;
+                monthlyPrice += courseLibraryPrice;
+            }
 
             var paymentFrequency = $('.payment-frequency[data-package-id="' + packageId + '"]');
             var discount = parseFloat(paymentFrequency.data('discount')) || 0;
@@ -372,6 +413,10 @@
         }
 
         $(document).on('change', '.user-range-select', function () {
+            updateRangePrice($(this).data('package-id'));
+        });
+
+        $(document).on('change', '.course-library-checkbox', function () {
             updateRangePrice($(this).data('package-id'));
         });
 
@@ -419,7 +464,7 @@
             }
             
             let userRangeId = $('.user-range-select[data-package-id="' + packageId + '"] option:selected').val() || '';
-            
+            let courseLibraryEnabled = $('.course-library-checkbox[data-package-id="' + packageId + '"]').is(':checked') ? 1 : 0;
             let paystack = new PaystackPop();
             paystack.newTransaction({
                 key: paystack_public_key,
@@ -463,6 +508,11 @@
                             display_name: "User Range ID",
                             variable_name: "user_range_id",
                             value: userRangeId
+                        },
+                        {
+                            display_name: "Course Library",
+                            variable_name: "course_library_enabled",
+                            value: courseLibraryEnabled
                         }
 
                     ]
@@ -497,7 +547,7 @@
                 originalAmount = monthly * 12;
             }
             let userRangeId = $('.user-range-select[data-package-id="' + packageId + '"] option:selected').val() || '';
-
+            let courseLibraryEnabled =  $('.course-library-checkbox[data-package-id="' + packageId + '"]').is(':checked') ? 1 : 0;
             getpaidSetup({
                 txref: tx_ref,
                 PBFPubKey: flutterwave_public_key,
@@ -511,7 +561,8 @@
                     { metaname: "frequency", metavalue: frequency },
                     { metaname: "package_id", metavalue: packageId },
                     { metaname: "tenant_id", metavalue: customer_id },
-                    { metaname: "user_range_id", metavalue: userRangeId }
+                    { metaname: "user_range_id", metavalue: userRangeId },
+                    { metaname: "course_library_enabled", metavalue: courseLibraryEnabled}
                 ],
                 onclose: function() {
                     $('.payment-btn[data-package-id="' + packageId + '"]').html('Pay with Flutterwave').prop('disabled', false);

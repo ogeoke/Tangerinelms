@@ -3922,3 +3922,9 @@ body {
     background-color: color-mix(in srgb, var(--color-primary) 18%, white);
     color: var(--color-primary);
 }
+
+select.form-control:not(.form-select) {
+    appearance: auto;
+    -webkit-appearance: auto;
+    -moz-appearance: auto;
+}

@@ -15,6 +15,19 @@
                 <button class="btn btn-md fw-medium px-3 rounded-pill" data-billing="annual">
                     Annual <span class="text-success fw-normal discount-percent">(Discounted)</span>
                 </button>
+                {% if courseLibrary is not empty and courseLibrary.active %}
+                <div class="d-inline-flex align-items-center bg-light rounded-pill p-3">
+                    <div class="form-check d-flex align-items-center mb-0">
+                        <input class="form-check-input course-library-toggle me-2" type="checkbox" id="courseLibraryToggle" data-price="{{ courseLibrary.price|default(0) }}">
+                        <label class="form-check-label fw-medium mb-0" for="courseLibraryToggle" style="cursor: pointer;">
+                           Add Course Library
+                        </label>
+                    </div>
+                    <i class="bi bi-info-circle text-muted ms-2 course-library-info"
+                        role="button" tabindex="0" data-bs-toggle="popover" data-bs-placement="top" data-bs-trigger="hover focus"
+                        data-bs-content="{{ courseLibrary.description|default('')|escape }}" style="cursor: pointer;"></i>
+                </div>
+            {% endif %}
             </div>
         </div>
         <!-- Pricing Cards -->
@@ -169,4 +182,10 @@
 <script>
     window.exchangeRate = {{ exchangeRate }};
     window.isNigeria = {{ isNigeria ? 'true' : 'false' }};
+    window.courseLibrary = {
+        active: {{ courseLibrary is not empty and courseLibrary.active ? 'true' : 'false' }},
+        price: {{ courseLibrary.price|default(0) }},
+        courseCount: {{ courseLibrary.course_count|default(0) }},
+        description: {{ courseLibrary.description|default('')|json_encode|raw }}
+    };
 </script>

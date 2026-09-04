@@ -1,23 +1,25 @@
 <tr>
-  <td>
-    {{sno}}
+  <td class="mt-col-num">{{ sno }}</td>
+  <td class="mt-col-code">
+    <code class="mt-code-badge">{{ setting.emailCode }}</code>
   </td>
-  <td>{{setting.emailCode}}</td>
-  <td>{{setting.title}}</td>
-  <td>{{setting.subject}}</td>
-  <td style="display: flex; flex-wrap: wrap; gap:5px;">
-    <a class="forma-button__action forma-edit btn-edit-confirm" href="index.php?r=adm/mailtemplate/edit&id={{setting.id}}">
-      <i class="fa fa-edit"></i> {{ Lang_translate('_MOD', 'standard') }}
-    </a>
-    {% if setting.emailCode != "_EMAIL_FOOTER" %}
-      {% if Util_isSpecialUser() %}
-        <a class="forma-button__action forma-delete btn-delete-confirm" href="index.php?r=adm/mailtemplate/delete&id={{setting.id}}" onclick="return confirm('Are you sure you want to delete this mail template?')">
-          <i class="fa fa-trash"></i> {{ Lang_translate('_DEL', 'standard') }}
-        </a>
-      {% endif %}
-      <a class="forma-button btn-test" href="ajax.adm_server.php?r=adm/mailtemplate/testMail&mailTemplateId={{setting.id}}">
-        <i class="fa fa-send-o"></i>  {{ Lang_translate('_TEST', 'mailconfig') }}
+  <td class="mt-col-title">{{ setting.title }}</td>
+  <td class="mt-col-subject">{{ setting.subject }}</td>
+  <td class="mt-col-actions">
+    <div class="mt-actions">
+      <a class="forma-button__action forma-edit" href="index.php?r=adm/mailtemplate/edit&id={{ setting.id }}" title="{{ Lang_translate('_MOD', 'standard') }}">
+        <i class="fas fa-pencil-alt"></i>
       </a>
-    {% endif %}
+      {% if setting.emailCode != "_EMAIL_FOOTER" %}
+        {% if Util_isSpecialUser() %}
+          <a class="forma-button__action forma-delete mt-btn-test" href="ajax.adm_server.php?r=adm/mailtemplate/testMail&mailTemplateId={{ setting.id }}" title="{{ Lang_translate('_TEST', 'mailconfig') }}">
+            <i class="fas fa-paper-plane"></i>
+          </a>
+          <button type="button" class="forma-button__action forma-delete mt-btn-delete" data-id="{{ setting.id }}" data-code="{{ setting.emailCode }}" title="{{ Lang_translate('_DEL', 'standard') }}">
+            <i class="fas fa-trash-alt"></i>
+          </button>
+        {% endif %}
+      {% endif %}
+    </div>
   </td>
 </tr>

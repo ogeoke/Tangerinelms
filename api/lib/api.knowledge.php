@@ -47,6 +47,28 @@ class Knowledge_API extends API
         $this->model = new KnowledgerepoLms();
     }
 
+    public function call($name, $params)
+    {
+        if (!\FormaLms\lib\Knowledge\KnowledgeRepositoryFeature::isEnabled()) {
+            http_response_code(404);
+
+            return ['success' => false, 'message' => 'Knowledge Repository is not available on this instance.'];
+        }
+
+        return parent::call($name, $params);
+    }
+
+    public function checkAuthentication($code, $idst, $userid, $module = '')
+    {
+        if (!\FormaLms\lib\Knowledge\KnowledgeRepositoryFeature::isEnabled()) {
+            http_response_code(404);
+
+            return ['success' => false, 'message' => 'Knowledge Repository is not available on this instance.'];
+        }
+
+        return parent::checkAuthentication($code, $idst, $userid, $module);
+    }
+
     /**
      * Item list, or a single item when the first subparameter is provided.
      */

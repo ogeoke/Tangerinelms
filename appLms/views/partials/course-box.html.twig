@@ -3,7 +3,7 @@
 		{% block courseBoxCover %}
 			<div class="_course-box__cover" {% if course.use_logo_in_courselist %} style="background-image: url( '{{ course.img_course }}')" {% endif %}>
 				<div class="_course-box__overlay">
-					<i class="glyphicon glyphicon-option-horizontal" id="courseBoxOptions" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true"></i>
+					<i data-lucide="more-horizontal" id="courseBoxOptions" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true"></i>
 
 					{# Dropdown #}
 					<ul class="dropdown-menu" aria-labelledby="courseBoxOptions">
@@ -143,7 +143,7 @@
 
 					{% block entercourse %}
 						<a class="course-box__cta__button forma-button" title="{{ course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }} {% else %}javascript:void(0);{% endif %} " rel={{ course.rel }}>
-							<span class="forma-button__label">{{ Lang_translate('_USER_STATUS_ENTER', 'catalogue') }} <i class="fa fa-arrow-right" style="margin-left: 5px;"></i></span>
+							<span class="forma-button__label">{{ Lang_translate('_USER_STATUS_ENTER', 'catalogue') }} <i data-lucide="arrow-right" style="margin-left: 5px;"></i></span>
 						</a>
 					{% endblock %}
 				{% endif %}

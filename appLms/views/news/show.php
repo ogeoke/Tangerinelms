@@ -12,7 +12,7 @@
                     </div>
                     <div class="col-auto">
                         <a href="index.php?r=lms/dashboard/show" class="forma-button">
-                            <i class="fas fa-arrow-circle-left"></i> Back
+                            <i data-lucide="circle-arrow-left"></i> Back
                         </a>
                     </div>
                 </div>
@@ -39,7 +39,7 @@
                         <?php
                             foreach ($allnews as $newsData) {
                                 $newsTitle = Util::cut($newsData['title']);
-                                $importantIcon = ($newsData['important'] == 1) ? '<i class="fa fa-exclamation-circle" style="color: red; margin-left: 5px" title="Important" alt="Important"></i>' : '';
+                                $importantIcon = ($newsData['important'] == 1) ? '<i data-lucide="circle-alert" style="color: red; margin-left: 5px" title="Important" alt="Important"></i>' : '';
                                 echo <<<HTML
                                 <div class="box mb-10">
                                     <div class="box-body py-2">

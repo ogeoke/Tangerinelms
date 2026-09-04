@@ -45,15 +45,15 @@
     $html .= '
             <div class="tangerine-certificate-header">
                 <div class="tangerine-certificate-header__back">
-                    <a href="index.php?r=alms/aggregatedcertificate/show" class="tangerine-back-link" id="backBtn" title="Back"><i class="fa  fa-arrow-left"></i> </a>
+                    <a href="index.php?r=alms/aggregatedcertificate/show" class="tangerine-back-link" id="backBtn" title="Back"><i data-lucide="arrow-left"></i> </a>
                 </div>
                 <span class="tangerine-certificate-header__title">Certificate Builder</span>
                 <div class="masterstudy-certificate-header__actions">
                     <button class="forma-button forma-button-v1 me-1" id="preview-certificate-btn">
-                        <i class="fa fa-eye me-1"></i>Preview
+                        <i data-lucide="eye" class="me-1"></i>Preview
                     </button>
                     <button class="forma-button" id="save-certificate-btn">
-                        <i class="fa fa-save me-1"></i>Save Certificate
+                        <i data-lucide="save" class="me-1"></i>Save Certificate
                     </button>
                 </div>
             </div>
@@ -78,7 +78,7 @@
                     </div> 
                 </div>
                 <div class="tangerine-certificate_controls__toggler" data-toggle="control-sidebar">
-                    <i class="fa fa-bars fs-5 me-2"></i>
+                    <i data-lucide="menu" class="fs-5 me-2"></i>
                     <span>
                         Elements &amp; Backgrounds
                     </span>
@@ -163,11 +163,11 @@
                                         class="tangerine-certificate-controls__background-image-preview" 
                                         alt="Background preview">
                                     <button type="button" class="tangerine-certificate-controls__background-image-delete">
-                                        <i class="fa fa-trash"></i>
+                                        <i data-lucide="trash-2"></i>
                                     </button>
                                 </div>
                                 <small class="text-muted d-block mt-2">
-                                    <i class="fa fa-info-circle me-1"></i>
+                                    <i data-lucide="info" class="me-1"></i>
                                     Use A4 ratio image (<b>Landscape</b> or <b>Portrait</b>), 
                                     <b>300dpi</b> for best quality. Max size: <b>2MB</b>, JPG only.<br>
                                     We recommend using images with the following sizes for optimal quality:<br>

@@ -115,19 +115,19 @@ class AggregatedcertificateAlmsController extends AlmsController
 
         $userCanModify = checkPerm('mod', true, 'aggregatedcertificate', 'lms');
 
-        $cont_h[] = '<i class="fas fa-eye" title="' . Lang::t('_PREVIEW') . '"></i>';
+        $cont_h[] = '<i data-lucide="eye" title="' . Lang::t('_PREVIEW') . '"></i>';
 
         if ($userCanModify) {
-            $cont_h[] = '<i class="fas fa-users-cog" title="' . Lang::t('_CERTIFICATE_AGGREGATE_ASSOCIATION', 'certificate') . '"></i>';
+            $cont_h[] = '<i data-lucide="users-round" title="' . Lang::t('_CERTIFICATE_AGGREGATE_ASSOCIATION', 'certificate') . '"></i>';
             $type_h[] = 'image';
 
-            $cont_h[] = '<i class="fas fa-print" title="' . Lang::t('_CERTIFICATE_AGGREGATE_ASSOCIATION', 'certificate') . '"></i>';
+            $cont_h[] = '<i data-lucide="printer" title="' . Lang::t('_CERTIFICATE_AGGREGATE_ASSOCIATION', 'certificate') . '"></i>';
             $type_h[] = 'image';
 
-            $cont_h[] = '<i class="fas fa-edit" title="' . Lang::t('_MOD') . '"></i>';
+            $cont_h[] = '<i data-lucide="pencil" title="' . Lang::t('_MOD') . '"></i>';
             $type_h[] = 'image';
 
-            $cont_h[] = '<i class="fas fa-trash-alt" title="' . Lang::t('_DEL') . '"></i>';
+            $cont_h[] = '<i data-lucide="trash-2" title="' . Lang::t('_DEL') . '"></i>';
             $type_h[] = 'image';
         }
 
@@ -153,24 +153,24 @@ class AggregatedcertificateAlmsController extends AlmsController
                 data-certificate-id="' . (int)$aggregate_cert['id_certificate'] . '"
                 data-meta="1"
                 title="' . Lang::t('_PREVIEW') . ' : ' . $title . '">
-                <i class="fa fa-eye"></i>
+                <i data-lucide="eye"></i>
             </a>';
 
             if ($userCanModify) {
                 $cont[] = '<a href="index.php?r=alms/' . $this->controller_name . '/associationsManagement&amp;id_certificate=' . $aggregate_cert['id_certificate'] . '" title="' . Lang::t('_CERTIFICATE_AGGREGATE_ASSOCIATION', 'certificate') . ' : ' . $title . '">
-                    <i class="fas fa-users-cog"></i>
+                    <i data-lucide="users-round"></i>
                 </a>';
 
                 $cont[] = '<a href="index.php?r=alms/' . $this->controller_name . '/assignmentManagement&amp;id_certificate=' . $aggregate_cert['id_certificate'] . '" title="' . Lang::t('_TITLE_ASSIGN_META_CERTIFICATE', 'certificate') . ' : ' . $title . '">
-                    <i class="fas fa-print"></i>
+                    <i data-lucide="printer"></i>
                 </a>';
 
                 $cont[] = '<a href="index.php?r=alms/' . $this->controller_name . '/metadata&amp;id_certificate=' . $aggregate_cert['id_certificate'] . '" title="' . Lang::t('_MOD') . ' : ' . $title . '">
-                    <i class="fas fa-edit"></i>
+                    <i data-lucide="pencil"></i>
                 </a>';
 
                 $cont[] = '<a href="index.php?r=alms/' . $this->controller_name . '/' . $this->op['delmetacert'] . '&amp;id_certificate=' . $aggregate_cert['id_certificate'] . '" title="' . Lang::t('_DEL') . ' : ' . $title . '" onclick="return confirm(\'' . Lang::t('_CONFIRM') . '\');">
-                    <i class="fas fa-trash-alt"></i>
+                    <i data-lucide="trash-2"></i>
                 </a>';
             }
 
@@ -185,7 +185,7 @@ class AggregatedcertificateAlmsController extends AlmsController
         if ($userCanModify) {
             $tb->addActionAdd('
                <a
-                    href="index.php?r=alms/' . $this->controller_name . '/metadata" title=' . Lang::t('_NEW_CERTIFICATE', 'certificate') . '"><i class= "fa fa-file-circle-plus me-5"></i>
+                    href="index.php?r=alms/' . $this->controller_name . '/metadata" title=' . Lang::t('_NEW_CERTIFICATE', 'certificate') . '"><i data-lucide="file-plus-2" class="me-5"></i>
                     <span>' . Lang::t('_NEW_CERTIFICATE', 'certificate') . '</span>
                </a>
            ');
@@ -1271,7 +1271,7 @@ class AggregatedcertificateAlmsController extends AlmsController
                                 . '\'pdf\','
                                 . $the_cert['idAssociation'] .
                             ')">
-                            <i class="fas fa-file-pdf"></i> PDF
+                            <i data-lucide="file-text"></i> PDF
                         </button>
 
                         <button type="button"
@@ -1283,7 +1283,7 @@ class AggregatedcertificateAlmsController extends AlmsController
                                 . '\'png\','
                                 . $the_cert['idAssociation'] .
                             ')">
-                            <i class="fas fa-file-image"></i> PNG
+                            <i data-lucide="file-image"></i> PNG
                         </button>
                     </div>';
 
@@ -1294,7 +1294,7 @@ class AggregatedcertificateAlmsController extends AlmsController
                         . '&amp;id_user=' . $the_cert['idst']
                     . '&amp;id_association=' . $the_cert['idAssociation']
                     . '&amp;aggCert=1">
-                    <i class="fas fa-file-pdf"></i> '
+                    <i data-lucide="file-text"></i> '
                     . Lang::t('_GENERATE', 'certificate') .
                 '</a>';
             }

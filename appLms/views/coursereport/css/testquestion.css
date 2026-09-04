@@ -3,12 +3,11 @@
     padding-left: 15px;
 }
 
-.test-question__answer--checked:before {
-    content: '\f00c';
-    font-family: 'FontAwesome';
+.test-question__answer-icon {
     color: green;
     position: absolute;
     left: -2px;
+    top: 0.15em;
 }
 
 .test-question__details-container {
@@ -23,15 +22,16 @@
     position: relative;
 }
 
-.test-question__show-more:before {
-    content: '\f067';
-    font-family: 'FontAwesome';
+.test-question__show-more-icon {
     color: var(--color-primary);
     position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
 }
 
-.test-question__show-more--active:before {
-    content: '\f068';
+.test-question__show-more--active .test-question__show-more-icon {
+    transform: translateY(-50%) rotate(45deg);
 }
 
 .test-question__percent {

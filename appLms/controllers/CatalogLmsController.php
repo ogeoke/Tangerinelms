@@ -461,7 +461,7 @@ class CatalogLmsController extends LmsController
                     $res['new_status'] = '<p class="cannot_subscribe">' . Lang::t('_WAITING', 'catalogue') . '</p>';
                     $res['new_status_code'] = 'waiting';
                 } else {
-                    $res['new_status'] = '<p class="subscribed">' . Lang::t('_USER_STATUS_ENTER', 'catalogue') . '</p>';
+                    $res['new_status'] = '<p class="subscribed"><i data-lucide="arrow-right"></i>' . Lang::t('_USER_STATUS_ENTER', 'catalogue') . '</p>';
                     $res['new_status_code'] = 'subscribed';
                 }
             }

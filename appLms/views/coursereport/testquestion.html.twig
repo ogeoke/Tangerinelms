@@ -18,7 +18,7 @@
             <tr class="even intest">
               <th>
                 <span class="">{{ (question.type == 'upload') ? Lang_translate('_LOADED_FILE', 'standard') : Lang_translate('_VIEW_OPEN_QUEST', 'stats') }}</span>
-                <a href="javascript:void(0)" class="test-question__show-more js-show-more" data-idquest="{{ question.idQuest }}" data-idtest="{{ question.idTest }}" data-type="{{ (question.type == 'upload') ? 'upload' : 'extended-text' }}"></a>
+                <a href="javascript:void(0)" class="test-question__show-more js-show-more" data-idquest="{{ question.idQuest }}" data-idtest="{{ question.idTest }}" data-type="{{ (question.type == 'upload') ? 'upload' : 'extended-text' }}"><i data-lucide="plus" class="test-question__show-more-icon" aria-hidden="true"></i></a>
               </th>
             </tr>
             </thead>
@@ -50,6 +50,7 @@
               <tr class="">
                 <td>
                   <div class="test-question__answer {% if (answer.showIcon) %}test-question__answer--checked{% endif %}">
+                      {% if answer.showIcon %}<i data-lucide="check" class="test-question__answer-icon" aria-hidden="true"></i>{% endif %}
                       {{ answer.title|raw }}
                   </div>
                 </td>

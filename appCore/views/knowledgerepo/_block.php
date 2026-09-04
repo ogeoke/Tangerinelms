@@ -1,7 +1,7 @@
 <?php
 include __DIR__ . "/partials/_view.php";
 $badgeLabels = ['html' => 'Rich Text', 'file' => 'File', 'faq' => 'FAQ', 'link' => 'Link', 'video' => 'Video'];
-$blockIcons = ['html' => 'fa-font', 'file' => 'fa-file-alt', 'faq' => 'fa-question-circle', 'link' => 'fa-link', 'video' => 'fa-video'];
+$blockIcons = ['html' => 'type', 'file' => 'file-text', 'faq' => 'circle-help', 'link' => 'link', 'video' => 'video'];
 $attachments = $attachments ?? [];
 $existingFile = $block['content_type'] === 'file' ? ($attachments[0] ?? null) : null;
 $existingVideo = $block['content_type'] === 'video' ? ($attachments[0] ?? null) : null;
@@ -27,19 +27,19 @@ if ($block['content_type'] === 'faq') {
 <div class="kr-block collapsed-block" id="kr_block_<?= (int)$block['id'] ?>" data-id="<?= (int)$block['id'] ?>"
      data-type="<?= $krEscape($block['content_type']) ?>">
     <div class="kr-block-header"><span class="kr-block-drag" draggable="true" title="Drag to reorder"><i
-                    class="fas fa-grip-vertical"></i></span><span
+                    data-lucide="grip-vertical"></i></span><span
                 class="kr-block-type-icon kr-block-badge--<?= $krEscape($block['content_type']) ?>"><i
-                    class="fas <?= $krEscape($blockIcons[$block['content_type']] ?? 'fa-file') ?>"></i></span><span
+                    data-lucide="<?= $krEscape($blockIcons[$block['content_type']] ?? 'file') ?>"></i></span><span
                 class="kr-block-summary"><strong><?= $krEscape($block['title'] ?: $badgeLabels[$block['content_type']]) ?></strong><small><?= $krEscape($summary) ?></small></span>
         <div class="kr-block-actions">
             <button type="button" class="kr-btn-icon" data-action="move-up" title="Move up"
-                    aria-label="Move content up"><i class="fas fa-arrow-up"></i></button>
+                    aria-label="Move content up"><i data-lucide="arrow-up"></i></button>
             <button type="button" class="kr-btn-icon" data-action="move-down" title="Move down"
-                    aria-label="Move content down"><i class="fas fa-arrow-down"></i></button>
+                    aria-label="Move content down"><i data-lucide="arrow-down"></i></button>
             <button type="button" class="kr-btn-icon" data-action="toggle-block" title="Edit content"
-                    aria-label="Edit content"><i class="fas fa-pencil-alt"></i></button>
+                    aria-label="Edit content"><i data-lucide="pencil"></i></button>
             <button type="button" class="kr-btn-icon kr-del" data-action="delete-block" title="Delete content"
-                    aria-label="Delete content"><i class="fas fa-trash"></i></button>
+                    aria-label="Delete content"><i data-lucide="trash-2"></i></button>
         </div>
     </div>
     <div class="kr-block-body">
@@ -72,21 +72,21 @@ if ($block['content_type'] === 'faq') {
                                 type="hidden" class="kr-faq-sort-order" name="faq_items[<?= $index ?>][sort_order]"
                                 value="<?= $index + 1 ?>"/>
                         <div class="kr-faq-item-header"><span class="kr-faq-item-drag" title="Drag to reorder"><i
-                                        class="fas fa-grip-vertical"></i></span><span
+                                        data-lucide="grip-vertical"></i></span><span
                                     class="kr-faq-item-number"><?= $index + 1 ?></span><strong
                                     class="kr-faq-item-summary"><?= $krEscape($faq['question'] ?: 'New FAQ item') ?></strong>
                             <button type="button" class="kr-btn-icon" data-faq-action="up" title="Move up"><i
-                                        class="fas fa-arrow-up"></i></button>
+                                        data-lucide="arrow-up"></i></button>
                             <button type="button" class="kr-btn-icon" data-faq-action="down" title="Move down"><i
-                                        class="fas fa-arrow-down"></i></button>
+                                        data-lucide="arrow-down"></i></button>
                             <button type="button" class="kr-btn-icon" data-faq-action="toggle"
                                     title="Expand or collapse"><i
-                                        class="fas <?= $index === 0 ? 'fa-chevron-up' : 'fa-chevron-down' ?>"></i>
+                                        data-lucide="<?= $index === 0 ? 'chevron-up' : 'chevron-down' ?>"></i>
                             </button>
                             <button type="button" class="kr-btn-icon" data-faq-action="duplicate" title="Duplicate"><i
-                                        class="fas fa-copy"></i></button>
+                                        data-lucide="copy"></i></button>
                             <button type="button" class="kr-btn-icon kr-del" data-faq-action="delete" title="Delete"><i
-                                        class="fas fa-trash"></i></button>
+                                        data-lucide="trash-2"></i></button>
                         </div>
                         <div class="kr-faq-item-body"><label class="form-label fw-bold">Question *</label><input
                                     type="text" class="form-control kr-faq-question"
@@ -97,7 +97,7 @@ if ($block['content_type'] === 'faq') {
                                     rows="7" style="width:100%"><?= $krEscape($faq['answer']) ?></textarea></div>
                         </div>
                 <?php endforeach; ?></div>
-                <button type="button" class="forma-button forma-button-v1 kr-add-faq-item"><i class="fas fa-plus"></i>
+                <button type="button" class="forma-button forma-button-v1 kr-add-faq-item"><i data-lucide="plus"></i>
                     Add FAQ Item
                 </button>
             </div>
@@ -113,14 +113,14 @@ if ($block['content_type'] === 'faq') {
                                                                   for="kr_link_url_<?= (int)$block['id'] ?>">URL
                     *</label>
                 <div class="kr-link-url-row">
-                    <div class="input-group"><span class="input-group-text"><i class="fas fa-link"></i></span><input
+                    <div class="input-group"><span class="input-group-text"><i data-lucide="link"></i></span><input
                                 id="kr_link_url_<?= (int)$block['id'] ?>" type="url" class="form-control kr-link-url"
                                 name="kr_content_<?= (int)$block['id'] ?>" value="<?= $krEscape($block['content']) ?>"
                                 placeholder="https://..." required/></div>
                     <button type="button" class="forma-button forma-button-v1 kr-open-link"
                             title="Open link in a new tab"
                             aria-label="Open link in a new tab"<?= empty($block['content']) ? ' disabled' : '' ?>><i
-                                class="fas fa-globe"></i> Open Link <i class="fas fa-external-link-alt"></i></button>
+                                data-lucide="globe"></i> Open Link <i data-lucide="external-link"></i></button>
                 </div>
                 <small class="kr-link-validation" role="alert" aria-live="polite"></small></div>
         <?php elseif ($block['content_type'] === 'video') : ?>
@@ -143,12 +143,12 @@ if ($block['content_type'] === 'faq') {
             <div class="kr-video-external<?= $videoSource === 'external' ? '' : ' d-none' ?>"><label
                         class="form-label fw-bold" for="kr_video_url_<?= (int)$block['id'] ?>">Video URL *</label>
                 <div class="kr-link-url-row">
-                    <div class="input-group"><span class="input-group-text"><i class="fas fa-video"></i></span><input
+                    <div class="input-group"><span class="input-group-text"><i data-lucide="video"></i></span><input
                                 id="kr_video_url_<?= (int)$block['id'] ?>" type="url" class="form-control kr-video-url"
                                 name="kr_content_<?= (int)$block['id'] ?>" value="<?= $krEscape($block['content']) ?>"
                                 placeholder="https://youtube.com/watch?v=..."/></div>
                     <button type="button" class="forma-button forma-button-v1 kr-preview-video"><i
-                                class="fas fa-play"></i> Preview Video
+                                data-lucide="play"></i> Preview Video
                     </button>
                 </div>
                 <small class="kr-video-validation" role="alert" aria-live="polite"></small>
@@ -174,7 +174,7 @@ if ($block['content_type'] === 'faq') {
             include __DIR__ . '/partials/_file_upload.php'; ?><?php
         endif; ?>
         <div class="kr-block-save-row"><span class="kr-block-save-status" role="status" aria-live="polite"></span>
-            <button type="button" class="forma-button kr-save-block"><i class="fas fa-save"></i> Save Content</button>
+            <button type="button" class="forma-button kr-save-block"><i data-lucide="save"></i> Save Content</button>
         </div>
     </div>
 </div>

@@ -109,7 +109,7 @@ YAHOO.util.Event.onDOMReady(function() {
 <?php
 
 $icon_history = '<span class="ico-sprite subs_elem"><span>' . Lang::t('_HISTORY', 'standard') . '</span></span>';
-$icon_del = '<span><i class="fa fa-user-trash" title="' . Lang::t('_UNASSIGN', 'competences') . '"></i></span>';
+$icon_del = '<span><i data-lucide="user-x" title="' . Lang::t('_UNASSIGN', 'competences') . '"></i></span>';
 
 $columns = [];
 $columns[] = ['key' => 'userid', 'label' => Lang::t('_USERNAME', 'standard'), 'sortable' => true];
@@ -127,21 +127,21 @@ $columns[] = ['key' => 'unassign', 'label' => $icon_del, 'formatter' => 'stdDele
 
 $rel_actions = '<a title="' . Lang::t('_ASSIGN_USERS', 'standard') . '" '
     . 'href="index.php?r=adm/userselector/show&instance=competence&id=' . (int) $competence_info->id_competence . '&load=1">'
-		. '<i class="fa fa-user-plus me-5"></i>'
+		. '<i data-lucide="user-plus" class="me-5"></i>'
     . '<span>' . Lang::t('_ASSIGN_USERS', 'standard') . '</span></a>'
     . ($competence_info->type == 'score' && $count_users > 0
         ? '<a title="' . Lang::t('_EDIT_SCORE', 'competences') . '" '
             . 'href="index.php?r=adm/competences/mod_users&id_competence=' . (int) $competence_info->id_competence . '">'
-						. '<i class="fa fa-edit me-5"></i>'
+						. '<i data-lucide="pencil" class="me-5"></i>'
             . '<span>' . Lang::t('_EDIT_SCORE', 'competences') . '</span></a>'
         : '')
 		. '<a title"'. Lang::t('_COMPETENCES', 'competences') . '"'
 		. ' href="index.php?r=adm/competences/downloadAsCSV&id='. (int) $competence_info->id_competence .'">'
-		. '<i class="fas fa-download me-5"></i>'
+		. '<i data-lucide="download" class="me-5"></i>'
 		. '<span> Download as CSV </span></a>'
 		. '<a title"'. Lang::t('_COMPETENCES', 'competences') . '"'
 		. ' href="index.php?r=adm/competences/downloadAsHTML&id='. (int) $competence_info->id_competence .'">'
-		. '<i class="fas fa-download me-5"></i>'
+		. '<i data-lucide="download" class="me-5"></i>'
 		. '<span> Download as HTML </span></a>';
 
 $this->widget('table', [

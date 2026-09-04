@@ -35,8 +35,7 @@
             <a class="box box-link-shadow text-center" id="quicklinks_users_status"
               href="ajax.adm_server.php?r=adm/dashboard/user_status_dialog">
               <div class="box-body py-25">
-                <p class=" mt-5"><span class="icon-User fs-50"><span class="path1"></span><span
-                      class="path2"></span></span></p>
+                <p class=" mt-5"><i data-lucide="user" class="lucide-5x"></i></p>
                 <p class=" fw-600"><?php echo Lang::t('_PROFILE', 'profile'); ?></p>
               </div>
             </a>
@@ -47,8 +46,7 @@
             <a class="box box-link-shadow text-center" id="quicklinks_users_create"
               href="ajax.adm_server.php?r=adm/usermanagement/create">
               <div class="box-body py-25">
-                <p class=" mt-5"><span class="icon-Add-user fs-50"><span class="path1"></span><span
-                      class="path2"></span></span></p>
+                <p class=" mt-5"><i data-lucide="user-plus" class="lucide-5x"></i></p>
                 <p class=" fw-600"><?php echo Lang::t('_NEW_USER', 'admin_directory'); ?></p>
               </div>
             </a>
@@ -57,8 +55,7 @@
             <a class="box box-link-shadow text-center" id="quicklinks_users_import"
               href="index.php?r=adm/usermanagement/importusers&id=0">
               <div class="box-body py-25">
-                <p class=" mt-5"><span class="icon-Import fs-50"><span class="path1"></span><span
-                      class="path2"></span></span></p>
+                <p class=" mt-5"><i data-lucide="upload" class="lucide-5x"></i></p>
                 <p class=" fw-600"><?php echo Lang::t('_ORG_CHART_IMPORT_USERS', 'organization_chart'); ?></p>
               </div>
             </a>
@@ -70,8 +67,7 @@
               href="ajax.adm_server.php?r=adm/usermanagement/changepwd">
               <div class="box-body py-25">
                 <p class=" mt-5">
-                  <span class="icon-Key fs-50"><span class="path1"></span><span
-                      class="path2"></span></span>
+                  <i data-lucide="key" class="lucide-5x"></i>
                 </p>
                 <p class=" fw-600"><?php echo Lang::t('_CHANGEPASSWORD', 'profile'); ?></p>
               </div>
@@ -162,8 +158,7 @@
             <a class="box box-link-shadow text-center" id="quicklinks_courses_subscr"
               href="ajax.adm_server.php?r=alms/subscription/fast_subscribe_dialog">
               <div class="box-body py-25">
-                <p class=" mt-5"><span class="icon-Library fs-50"><span class="path1"></span><span
-                      class="path2"></span></span></p>
+                <p class=" mt-5"><i data-lucide="library" class="lucide-5x"></i></p>
                 <p class=" fw-600">Subscribe Course</p>
               </div>
             </a>
@@ -174,8 +169,7 @@
             <a class="box box-link-shadow text-center" id="quicklinks_courses_create"
               href="index.php?r=alms/course/newcourse">
               <div class="box-body py-25">
-                <p class=" mt-5"><span class="icon-Edit fs-50"><span class="path1"></span><span
-                      class="path2"></span></span></p>
+                <p class=" mt-5"><i data-lucide="pencil" class="lucide-5x"></i></p>
                 <p class=" fw-600"><?php echo Lang::t('_NEW_COURSE', 'dashboard'); ?></p>
               </div>
             </a>
@@ -208,8 +202,7 @@
             <a class="box box-link-shadow text-center"
               href="index.php?r=alms/communication/add">
               <div class="box-body py-25">
-                <p class=" mt-5"><span class="icon-Chat fs-50"><span class="path1"></span><span
-                      class="path2"></span></span></p>
+                <p class=" mt-5"><i data-lucide="message-circle" class="lucide-5x"></i></p>
                 <p class=" fw-600"><?php echo Lang::t('_COMMUNICATIONS', 'communication'); ?></p>
               </div>
             </a>
@@ -222,8 +215,7 @@
           href="ajax.adm_server.php?r=adm/dashboard/certificate">
           <div class="box-body py-25">
             <p class=" mt-5">
-              <span class="icon-Cloud-download fs-50"><span class="path1"></span><span
-                  class="path2"></span></span>
+              <i data-lucide="cloud-download" class="lucide-5x"></i>
             </p>
             <p class=" fw-600">Generate Certificate</p>
           </div>

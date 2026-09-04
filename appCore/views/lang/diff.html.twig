@@ -11,7 +11,7 @@
         </a>
         <button id="translate-btn" class="button btn btn-danger dahsboard__button--save js-save-block"
                 type="submit">
-            <i class="fa fa-spinner fa-spin"></i>
+            <i data-lucide="loader-circle" class="lucide-spin"></i>
             {{ Lang_translate('_TRANSLATELANG', 'admin_lang') }}
         </button>
         <a href="index.php?r=adm/lang/show" id="complete-btn" class="button btn btn-primary" role="button">
@@ -75,7 +75,7 @@
                 'all': true
             },
         });
-        $("#translate-btn .fa-spin").hide();
+        $("#translate-btn .lucide-spin").hide();
         $("#translate-btn").attr("disabled", true);
 
         var params = [];
@@ -116,7 +116,7 @@
                 });
             });
 
-            $("#translate-btn .fa-spin").show();
+            $("#translate-btn .lucide-spin").show();
             $("#translate-btn").attr("disabled", true);
 
             $.ajax({
@@ -135,12 +135,13 @@
                                 row.deselect();
                                 let checkbox = $(this.node()).find('td.select-checkbox');
                                 checkbox.removeClass('select-checkbox').html('\
-                                    <i class="fa fa-check" style="color: green;font-size: 2rem; display: block; text-align: center;"></i>\
+                                    <i data-lucide="check" style="color: green;font-size: 2rem; display: block; text-align: center;"></i>\
                                 ');
+                                if (window.lucide && window.lucide.createIcons) window.lucide.createIcons({root: checkbox[0]});
                             }
                         });
                     });
-                    $("#translate-btn .fa-spin").hide();
+                    $("#translate-btn .lucide-spin").hide();
                     $("#translate-btn").attr("disabled", false);
                 }
             });

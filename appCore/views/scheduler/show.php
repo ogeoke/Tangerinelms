@@ -27,7 +27,7 @@
                         <h6 class="box-subtitle text-muted">Manage your scheduled tasks</h6>
                     </div>
                     <div class="col-auto">
-                        <a href="index.php?r=adm/scheduler/resetAll" class="btn-sm forma-button" onclick="return confirm('Are you sure you want to reset all tasks to default configuration?');"><i class="fa fa-refresh"></i> Reset All</a>
+                        <a href="index.php?r=adm/scheduler/resetAll" class="btn-sm forma-button" onclick="return confirm('Are you sure you want to reset all tasks to default configuration?');"><i data-lucide="refresh-cw"></i> Reset All</a>
                     </div>
                 </div>
             </div>
@@ -42,7 +42,7 @@
                                     <div class="stat-card-label">Total Tasks</div>
                                     <div class="stat-card-value"><?php echo htmlspecialchars($stats['total_tasks']); ?></div>
                                 </div>
-                                <div class="stat-card-icon text-primary"><i class="fa fa-tasks"></i></div>
+                                <div class="stat-card-icon text-primary"><i data-lucide="list-checks"></i></div>
                             </div>
                         </div>
                     </div>
@@ -53,7 +53,7 @@
                                     <div class="stat-card-label">Enabled</div>
                                     <div class="stat-card-value text-success"><?php echo htmlspecialchars($stats['enabled_tasks']); ?></div>
                                 </div>
-                                <div class="stat-card-icon text-success"><i class="fa fa-check-circle"></i></div>
+                                <div class="stat-card-icon text-success"><i data-lucide="circle-check"></i></div>
                             </div>
                         </div>
                     </div>
@@ -64,7 +64,7 @@
                                     <div class="stat-card-label">Disabled</div>
                                     <div class="stat-card-value text-danger"><?php echo htmlspecialchars($stats['disabled_tasks']); ?></div>
                                 </div>
-                                <div class="stat-card-icon text-danger"><i class="fa fa-ban"></i></div>
+                                <div class="stat-card-icon text-danger"><i data-lucide="ban"></i></div>
                             </div>
                         </div>
                     </div>
@@ -115,7 +115,7 @@
                                 </td>
                                 <td>
                                     <a href="index.php?r=adm/scheduler/editTask&taskId=<?php echo (int)$task['id']; ?>" class="forma-button__action forma-button">
-                                        <i class="fa fa-edit"></i> Edit
+                                        <i data-lucide="pencil"></i> Edit
                                     </a>
                                 </td>
                             </tr>

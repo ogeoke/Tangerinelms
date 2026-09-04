@@ -77,7 +77,7 @@
                             <tr>
                                 <td colspan="8" class="text-center py-4">
                                     <div class="d-flex flex-column align-items-center">
-                                        <i class="fas fa-receipt fa-5x text-muted mb-2"></i>
+                                        <i data-lucide="receipt" class="lucide-5x text-muted mb-2"></i>
                                         <p class="text-muted">No payment records found</p>
                                     </div>
                                 </td>

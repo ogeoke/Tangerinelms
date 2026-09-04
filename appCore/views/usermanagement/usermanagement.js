@@ -91,7 +91,7 @@ var UserManagement = {
 
             // === Create User Dialog setup ===
             var create_links = D.getElementsByClassName('ico-wt-sprite subs_add', 'a', 'usertable_table_container');
-            var faCreateLinks = document.querySelectorAll("a:has(i.fa-user-plus)");
+            var faCreateLinks = document.querySelectorAll('a:has([data-lucide="user-plus"])');
 
             function getCreateDialogConfig() {
                 return {
@@ -672,7 +672,7 @@ var UserManagement = {
                 output += '<a id="user_unassoc_' + oRecord.getData("id") + '" '
                     + ' title="' + UserManagement.oLangs.get('_REMOVE_FROM_NODE') + '" '
                     + ' href="ajax.adm_server.php?r=' + UserManagement.baseUrl + '/unassoc&id_user=' + oRecord.getData("id") + '&id_org=' + UserManagement.selectedOrgBranch + '">'
-                    + '<i class="fa fa-user-times"></i>'
+                    + '<i data-lucide="user-x"></i>'
                     + '</a>';
             } else {
                 output += '&nbsp;';
@@ -692,12 +692,12 @@ var UserManagement = {
     suspendFormatter: function (elLiner, oRecord, oColumn, oData) {
         if (!UserManagement.specialUsersList.includes(oRecord.getData("userid"))) {
             var isSuspended = oData > 0;
-            var iconClass = isSuspended ? 'fa-user-lock' : 'fa-user-check';
+            var iconName = isSuspended ? 'user-round-x' : 'user-check';
             var tooltip = UserManagement.oLangs.get(isSuspended ? '_SUSPEND' : '_REACTIVATE');
             elLiner.innerHTML = '<a id="user_suspend_' + oRecord.getData("id") + '" '
                 + ' title="' + tooltip + '" '
                 + ' href="ajax.adm_server.php?r=' + UserManagement.baseUrl + '/suspend&id=' + oRecord.getData("id") + '&action=' + (oData > 0 ? 0 : 1) + '">'
-                + '<i class="fa ' + iconClass + '"></i></a>';
+                + '<i data-lucide="' + iconName + '"></i></a>';
         } else {
             elLiner.innerHTML = '&nbsp;';
         }
@@ -718,7 +718,7 @@ var UserManagement = {
                 ' href="' +
                 oData +
                 '">' +
-                '<i class="fa fa-edit"></i></a>';
+                '<i data-lucide="pencil"></i></a>';
         }
     },
 
@@ -727,7 +727,7 @@ var UserManagement = {
             elLiner.innerHTML = '<a id="user_profile_' + oRecord.getData("id") + '" '
                 + ' title="' + UserManagement.oLangs.get('_DETAILS') + '" '
                 + ' href="ajax.adm_server.php?r=' + UserManagement.baseUrl + '/profile_dialog&id=' + oRecord.getData("id") + '">'
-                + '<i class="fa fa-search"></i></a>';
+                + '<i data-lucide="search"></i></a>';
         } else {
             elLiner.innerHTML = '&nbsp;';
         }

@@ -178,6 +178,7 @@ if($session->has('badge_notify')){
 }
 
 Events::trigger('core.ai.widget');
+Events::trigger('knowledge.repository.widget');
 
 //Events::trigger('core.tiga.badgeNotify', ['badgeId' => 4, 'userIdst' => 11840]);
 $excludedPaths = ['lms/lo/show', 'lomanagerorganization','lomanager','coursereport','coursestats','adm/userselector'];

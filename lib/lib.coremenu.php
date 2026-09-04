@@ -47,6 +47,15 @@ SQL;
 
         $menu = [];
         while ($row = sql_fetch_object($res)) {
+            if (!\FormaLms\lib\Knowledge\KnowledgeRepositoryFeature::isEnabled()
+                && (
+                    str_contains($row->mvc_path, 'adm/knowledgerepo')
+                    || str_contains($row->mvc_path, 'adm/knowledgeassistant')
+                    || str_contains($row->mvc_path, 'lms/knowledgerepo')
+                    || str_contains($row->mvc_path, 'lms/knowledgeassistant')
+                )) {
+                continue;
+            }
             $menu[] = $row;
         }
 

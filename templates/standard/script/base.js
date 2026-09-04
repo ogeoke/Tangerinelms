@@ -935,7 +935,7 @@ function fetchNewsById(newsId) {
         });
 
         observer.observe(target, { childList: true, subtree: true });
-        
+
         // Run once initially
         transformElements();
         return true;
@@ -956,4 +956,8 @@ window.unbindLegacyHelpdesk = function () {
     }
 };
 
-
+$(document).on('show.bs.modal', '.modal', function () {
+    if (this.parentNode !== document.body) {
+        document.body.appendChild(this);
+    }
+});

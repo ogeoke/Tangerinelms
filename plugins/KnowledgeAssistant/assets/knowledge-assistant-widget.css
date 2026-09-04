@@ -1,0 +1,705 @@
+.ka-widget {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1030;
+    font-family: inherit
+}
+
+.ka-widget * {
+    box-sizing: border-box
+}
+
+.ka-widget__trigger {
+    position: relative;
+    width: 56px;
+    height: 56px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(16, 24, 40, .24);
+    font-size: 1.3rem;
+    cursor: pointer
+}
+
+.ka-widget__trigger:hover, .ka-widget__trigger:focus {
+    filter: brightness(.94);
+    outline: 3px solid color-mix(in srgb, var(--color-primary) 24%, transparent);
+    outline-offset: 2px
+}
+
+.ka-widget__sparkle {
+    position: absolute;
+    right: 8px;
+    top: 5px;
+    font-size: .72rem
+}
+
+.ka-widget__panel {
+    position: absolute;
+    right: 0;
+    bottom: 68px;
+    width: 400px;
+    height: min(620px, calc(100vh - 116px));
+    display: none;
+    grid-template-rows:auto minmax(0, 1fr);
+    background: #fff;
+    border: 1px solid #e4e7ec;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 18px 50px rgba(16, 24, 40, .24);
+    color: #101828;
+    transition: width .24s ease
+}
+
+.ka-widget__panel.is-open {
+    display: grid
+}
+
+@media (min-width: 768px) {
+    .ka-widget__panel.is-sidebar-open {
+        width: min(680px, calc(100vw - 48px))
+    }
+}
+
+.ka-widget__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .9rem 1rem;
+    border-bottom: 1px solid #eaecf0;
+    background: #fff
+}
+
+.ka-widget__identity {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: .65rem
+}
+
+.ka-widget__identity > span:last-child {
+    display: flex;
+    min-width: 0;
+    flex-direction: column
+}
+
+.ka-widget__identity strong {
+    font-size: .95rem
+}
+
+.ka-widget__identity small {
+    color: #667085;
+    font-size: .72rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis
+}
+
+.ka-widget__mark {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 auto;
+    border-radius: 9px;
+    color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 12%, white)
+}
+
+.ka-widget__actions {
+    display: flex;
+    align-items: center;
+    gap: .2rem
+}
+
+.ka-widget__actions button {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #475467;
+    font-size: 1rem;
+    cursor: pointer
+}
+
+.ka-widget__actions button:hover, .ka-widget__actions button:focus-visible {
+    background: #f2f4f7;
+    color: var(--color-primary);
+    outline: 2px solid color-mix(in srgb, var(--color-primary) 28%, transparent);
+    outline-offset: 1px
+}
+
+.ka-widget__close {
+    font-size: 1.55rem !important;
+    line-height: 1
+}
+
+.ka-widget__body {
+    position: relative;
+    display: grid;
+    grid-template-columns: 0 minmax(0, 1fr);
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    transition: grid-template-columns .24s ease
+}
+
+.ka-widget__panel.is-sidebar-open .ka-widget__body {
+    grid-template-columns: 250px minmax(0, 1fr)
+}
+
+.ka-widget__chat {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    min-width: 0;
+    min-height: 0;
+    background: #fff
+}
+
+.ka-widget__chat-toolbar {
+    display: flex;
+    align-items: center;
+    min-height: 38px;
+    padding: 6px 10px;
+    border-bottom: 1px solid #e4e7ec;
+    background: #fff
+}
+
+.ka-widget__chat-toolbar .ka-widget__toolbar-new {
+    width: 100%;
+    min-height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border: 1px solid color-mix(in srgb, var(--color-primary) 25%, #d0d5dd);
+    border-radius: 7px;
+    background: #fff;
+    color: var(--color-primary);
+    font-size: .8rem;
+    font-weight: 600;
+    cursor: pointer
+}
+
+.ka-widget__chat-toolbar .ka-widget__toolbar-new:hover,
+.ka-widget__chat-toolbar .ka-widget__toolbar-new:focus-visible {
+    border-color: color-mix(in srgb, var(--color-primary) 40%, #d0d5dd);
+    background: color-mix(in srgb, var(--color-primary) 6%, white);
+    outline: 2px solid color-mix(in srgb, var(--color-primary) 24%, transparent);
+    outline-offset: 1px
+}
+
+.ka-widget__chat-toolbar .ka-widget__toolbar-new:disabled {
+    cursor: wait;
+    opacity: .55
+}
+
+.ka-widget__sidebar {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+    border-right: 1px solid #e4e7ec;
+    background: #f8fafc;
+    visibility: hidden
+}
+
+.ka-widget__panel.is-sidebar-open .ka-widget__sidebar {
+    visibility: visible
+}
+
+.ka-widget__sidebar-head {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .75rem .7rem .55rem
+}
+
+.ka-widget__sidebar-close {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 auto;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #667085;
+    cursor: pointer
+}
+
+.ka-widget__new {
+    flex: 1;
+    padding: .58rem .7rem;
+    border: 1px solid color-mix(in srgb, var(--color-primary) 32%, #e4e7ec);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--color-primary);
+    font-size: .8rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer
+}
+
+.ka-widget__new:hover, .ka-widget__new:focus-visible,
+.ka-widget__sidebar-close:hover, .ka-widget__sidebar-close:focus-visible {
+    background: color-mix(in srgb, var(--color-primary) 7%, white);
+    outline: 2px solid color-mix(in srgb, var(--color-primary) 24%, transparent);
+    outline-offset: 1px
+}
+
+.ka-widget__sidebar-label {
+    padding: .35rem .8rem .45rem;
+    color: #667085;
+    font-size: .69rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase
+}
+
+.ka-widget__conversation-list {
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 .55rem .7rem
+}
+
+.ka-widget__conversation {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 30px;
+    align-items: center;
+    width: 100%;
+    margin-bottom: .2rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: #344054;
+    text-align: left
+}
+
+.ka-widget__conversation:hover, .ka-widget__conversation:focus-within {
+    border-color: #e4e7ec;
+    background: #fff;
+    outline: 2px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
+    outline-offset: -2px
+}
+
+.ka-widget__conversation-open {
+    display: grid;
+    min-width: 0;
+    gap: .18rem;
+    padding: .58rem .2rem .58rem .65rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer
+}
+
+.ka-widget__conversation-open:focus-visible { outline: 0 }
+.ka-widget__conversation-open:disabled { cursor: default }
+.ka-widget__conversation-menu, .ka-widget__conversation-restore {
+    width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: #667085; cursor: pointer
+}
+.ka-widget__conversation-menu:hover, .ka-widget__conversation-restore:hover { background: #fff; color: var(--color-primary) }
+.ka-widget__conversation-popover {
+    position: absolute; z-index: 4; top: 36px; right: 0; min-width: 140px; padding: .3rem; border: 1px solid #e4e7ec; border-radius: 8px; background: #fff; box-shadow: 0 8px 20px rgba(16,24,40,.14)
+}
+.ka-widget__conversation-popover button { width: 100%; height: auto; padding: .5rem; border: 0; border-radius: 5px; background: transparent; color: #344054; text-align: left; cursor: pointer }
+.ka-widget__conversation-popover button:hover { background: #f2f4f7 }
+
+.ka-widget__conversation.is-active {
+    border-color: color-mix(in srgb, var(--color-primary) 25%, #e4e7ec);
+    background: color-mix(in srgb, var(--color-primary) 9%, white);
+    color: var(--color-primary)
+}
+
+.ka-widget__conversation-title {
+    overflow: hidden;
+    font-size: .78rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap
+}
+
+.ka-widget__conversation-time, .ka-widget__conversation-empty {
+    color: #667085;
+    font-size: .67rem
+}
+
+.ka-widget__conversation-empty {
+    padding: .7rem;
+    text-align: center
+}
+
+.ka-widget__conversation-empty { display: flex; flex-direction: column; gap: .2rem }
+.ka-widget__archive-view {
+    display: flex; align-items: center; gap: .45rem; margin: .35rem .55rem .7rem; padding: .6rem; border: 1px solid #e4e7ec; border-radius: 8px; background: #fff; color: #475467; font-size: .73rem; font-weight: 600; cursor: pointer
+}
+.ka-widget__archive-view .fa-chevron-right { margin-left: auto }
+.ka-widget__archive-view:hover, .ka-widget__archive-view:focus-visible { border-color: var(--color-primary); color: var(--color-primary); outline: 2px solid color-mix(in srgb, var(--color-primary) 20%, transparent) }
+
+.ka-widget__confirm {
+    position: absolute; z-index: 8; inset: 0; display: grid; place-items: center; padding: 1rem; background: rgba(16,24,40,.38)
+}
+.ka-widget__confirm[hidden] { display: none }
+.ka-widget__confirm > div { width: min(300px, 100%); padding: 1rem; border-radius: 10px; background: #fff; box-shadow: 0 15px 35px rgba(16,24,40,.22) }
+.ka-widget__confirm strong { color: #101828; font-size: .9rem }
+.ka-widget__confirm p { margin: .4rem 0 .9rem; color: #667085; font-size: .76rem }
+.ka-widget__confirm span { display: flex; justify-content: flex-end; gap: .4rem }
+.ka-widget__confirm button { padding: .45rem .65rem; border: 1px solid #d0d5dd; border-radius: 6px; background: #fff; cursor: pointer }
+.ka-widget__confirm-archive { border-color: var(--color-primary) !important; background: var(--color-primary) !important; color: #fff }
+
+.ka-widget__rename { position: absolute; z-index: 9; inset: 0; display: grid; place-items: center; padding: 1rem; background: rgba(16,24,40,.38) }
+.ka-widget__rename[hidden] { display: none }
+.ka-widget__rename form { display: flex; width: min(300px, 100%); flex-direction: column; gap: .4rem; padding: 1rem; border-radius: 10px; background: #fff; box-shadow: 0 15px 35px rgba(16,24,40,.22) }
+.ka-widget__rename label { color: #344054; font-size: .72rem; font-weight: 600 }
+.ka-widget__rename input { width: 100%; min-height: 38px; padding: .5rem .6rem; border: 1px solid #cfd4dc; border-radius: 7px; font: inherit; font-size: .8rem }
+.ka-widget__rename input:focus { border-color: var(--color-primary); outline: 3px solid color-mix(in srgb, var(--color-primary) 15%, transparent) }
+.ka-widget__rename-error { min-height: 1rem; margin: 0; color: #b42318; font-size: .68rem }
+.ka-widget__rename span { display: flex; justify-content: flex-end; gap: .4rem }
+.ka-widget__rename button { padding: .45rem .65rem; border: 1px solid #d0d5dd; border-radius: 6px; background: #fff; cursor: pointer }
+.ka-widget__rename-save { border-color: var(--color-primary) !important; background: var(--color-primary) !important; color: #fff }
+
+.ka-widget__sidebar-scrim {
+    display: none
+}
+
+.ka-widget__messages {
+    min-height: 0;
+    padding: 1rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #fcfcfd
+}
+
+.ka-widget__empty {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1rem;
+    color: #667085
+}
+
+.ka-widget__empty > strong {
+    margin: .65rem 0 .3rem;
+    color: #101828
+}
+
+.ka-widget__empty p {
+    margin: 0 0 1rem;
+    font-size: .82rem
+}
+
+.ka-widget__avatar {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--color-primary) 12%, white);
+    color: var(--color-primary)
+}
+
+.ka-widget__try {
+    align-self: stretch;
+    text-align: left;
+    font-size: .72rem;
+    font-weight: 700;
+    color: #667085;
+    margin-bottom: .35rem
+}
+
+.ka-widget__suggestion {
+    width: 100%;
+    margin: .22rem 0;
+    padding: .55rem .65rem;
+    border: 1px solid #e4e7ec;
+    border-radius: 8px;
+    background: #fff;
+    color: #344054;
+    text-align: left;
+    font-size: .78rem;
+    cursor: pointer
+}
+
+.ka-widget__suggestion:hover {
+    border-color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 5%, white)
+}
+
+.ka-widget__message {
+    max-width: 88%;
+    margin-bottom: .9rem
+}
+
+.ka-widget__message--user {
+    margin-left: auto
+}
+
+.ka-widget__message-label {
+    display: block;
+    margin: 0 0 .2rem .2rem;
+    color: #667085;
+    font-size: .68rem
+}
+
+.ka-widget__message--user .ka-widget__message-label {
+    text-align: right
+}
+
+.ka-widget__bubble {
+    padding: .7rem .8rem;
+    border: 1px solid #e4e7ec;
+    border-radius: 11px;
+    background: #fff;
+    font-size: .84rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere
+}
+
+.ka-widget__message--user .ka-widget__bubble {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: #fff
+}
+
+.ka-widget__sources {
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+    margin-top: .55rem
+}
+
+.ka-widget__related, .ka-widget__follow-ups { display: flex; flex-direction: column; gap: .3rem; margin-top: .6rem }
+.ka-widget__related > strong, .ka-widget__follow-ups > strong { color: #667085; font-size: .69rem }
+.ka-widget__follow-ups .ka-follow-up { width: 100%; padding: .5rem .6rem; border: 1px solid #e4e7ec; border-radius: 7px; background: #fff; color: #344054; text-align: left; font-size: .73rem; cursor: pointer }
+.ka-widget__follow-ups .ka-follow-up:hover { border-color: var(--color-primary); color: var(--color-primary) }
+
+.ka-widget__sources > strong {
+    color: #667085;
+    font-size: .7rem
+}
+
+.ka-widget__source {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .5rem .6rem;
+    border: 1px solid #e4e7ec;
+    border-radius: 8px;
+    background: #fff;
+    color: #344054;
+    text-decoration: none
+}
+
+.ka-widget__source > i:first-child {
+    color: var(--color-primary)
+}
+
+.ka-widget__source > i:last-child {
+    margin-left: auto;
+    color: #98a2b3;
+    font-size: .65rem
+}
+
+.ka-widget__source span {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column
+}
+
+.ka-widget__source strong, .ka-widget__source small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap
+}
+
+.ka-widget__source strong {
+    font-size: .76rem
+}
+
+.ka-widget__source small {
+    color: #667085;
+    font-size: .65rem;
+    text-transform: capitalize
+}
+
+.ka-widget__status {
+    min-height: 1.4rem;
+    padding: .15rem 1rem;
+    color: #667085;
+    font-size: .72rem;
+    background: #fff
+}
+
+.ka-widget__composer {
+    display: flex;
+    align-items: flex-end;
+    gap: .45rem;
+    margin: .15rem .75rem .75rem;
+    padding: .4rem;
+    border: 1px solid #cfd4dc;
+    border-radius: 10px;
+    background: #fff
+}
+
+.ka-widget__composer:focus-within {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 13%, transparent)
+}
+
+.ka-widget__composer textarea {
+    flex: 1;
+    min-width: 0;
+    max-height: 100px;
+    padding: .45rem;
+    border: 0;
+    outline: 0;
+    resize: none;
+    background: transparent;
+    font: inherit;
+    font-size: .82rem
+}
+
+.ka-widget__composer button {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 auto;
+    border: 0;
+    border-radius: 8px;
+    background: var(--color-primary);
+    color: #fff;
+    cursor: pointer
+}
+
+.ka-widget__composer button:disabled {
+    opacity: .5;
+    cursor: wait
+}
+
+.ka-widget__feedback {
+    display: flex;
+    align-items: center;
+    gap: .2rem;
+    margin-top: .4rem;
+    color: #667085;
+    font-size: .68rem
+}
+
+.ka-widget__feedback span {
+    margin-right: .2rem
+}
+
+.ka-widget__feedback button {
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    padding: .2rem .3rem;
+    cursor: pointer;
+    opacity: .7
+}
+
+.ka-widget__feedback button:hover, .ka-widget__feedback button.is-selected {
+    background: color-mix(in srgb, var(--color-primary) 10%, white);
+    opacity: 1
+}
+
+.ka-widget__feedback button:disabled {
+    cursor: wait;
+    opacity: .45
+}
+
+@media (max-width: 767px) {
+    body.ka-widget-open {
+        overflow: hidden
+    }
+
+    .ka-widget {
+        right: 14px;
+        bottom: 14px
+    }
+
+    .ka-widget__panel {
+        position: fixed;
+        inset: 0;
+        width: auto;
+        height: auto;
+        max-height: none;
+        border: 0;
+        border-radius: 0;
+        z-index: 1040
+    }
+
+    .ka-widget__body, .ka-widget__panel.is-sidebar-open .ka-widget__body {
+        display: block
+    }
+
+    .ka-widget__chat {
+        height: 100%
+    }
+
+    .ka-widget__sidebar {
+        position: absolute;
+        inset: 0 auto 0 0;
+        z-index: 2;
+        width: min(82vw, 300px);
+        border-right: 1px solid #d0d5dd;
+        box-shadow: 12px 0 30px rgba(16, 24, 40, .16);
+        transform: translateX(-102%);
+        transition: transform .24s ease;
+        visibility: hidden
+    }
+
+    .ka-widget__panel.is-sidebar-open .ka-widget__sidebar {
+        transform: translateX(0)
+    }
+
+    .ka-widget__panel.is-sidebar-open .ka-widget__sidebar-scrim {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        display: block;
+        background: rgba(16, 24, 40, .28)
+    }
+
+    .ka-widget__header {
+        padding: max(.75rem, env(safe-area-inset-top)) .8rem .75rem
+    }
+
+    .ka-widget__messages {
+        padding: .8rem
+    }
+
+    .ka-widget__composer {
+        margin: .15rem .65rem max(.65rem, env(safe-area-inset-bottom))
+    }
+
+    .ka-widget__trigger {
+        z-index: 1041;
+        width: 52px;
+        height: 52px
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+    .ka-widget__panel {
+        width: 390px;
+        height: min(600px, calc(100vh - 100px))
+    }
+}
+
+@media print {
+    .ka-widget {
+        display: none !important
+    }
+}

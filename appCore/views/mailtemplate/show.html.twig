@@ -17,16 +17,34 @@
 
 <style>
   .mt-toolbar{display:flex;align-items:center;gap:12px;padding:16px 0;flex-wrap:wrap}
+
+  /* Search field */
   .mt-search{position:relative;flex:1;min-width:220px;max-width:420px}
   .mt-search input{width:100%;padding:8px 12px 8px 36px;border:1px solid #d1d5db;border-radius:6px;font-size:.875rem;line-height:1.4}
-  .mt-search input:focus{outline:none;box-shadow:0 0 0 2px rgba(59,130,246,.45);border-color:#3b82f6}
+  .mt-search input:focus{
+    outline:none;
+    border-color:var(--color-primary, #2563eb);
+    box-shadow:0 0 0 2px rgba(0,0,0,.08);
+    box-shadow:0 0 0 2px color-mix(in srgb, var(--color-primary) 28%, transparent)
+  }
   .mt-search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#9ca3af;font-size:.8rem}
   .mt-search-clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#6b7280;font-size:.85rem;padding:2px 4px}
   .mt-search-clear:hover{color:#ef4444}
+
+  /* Per-page selector */
   .mt-perpage{display:flex;align-items:center;gap:6px;white-space:nowrap}
   .mt-perpage label{font-size:.8125rem;color:#6b7280}
   .mt-perpage select{padding:6px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:.8125rem;background:#fff}
+  .mt-perpage select:focus{
+    outline:none;
+    border-color:var(--color-primary, #2563eb);
+    box-shadow:0 0 0 2px color-mix(in srgb, var(--color-primary) 20%, transparent)
+  }
+
+  /* Summary line */
   .mt-summary{padding:10px 0 2px;font-size:.8125rem;color:#6b7280}
+
+  /* Table card */
   .mt-table-card{background:#fff;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden}
   .mt-table-scroll{overflow-x:auto}
   .mt-table{width:100%;border-collapse:collapse}
@@ -34,31 +52,76 @@
   .mt-table td{padding:10px 14px;border-bottom:1px solid #f3f4f6;font-size:.875rem;color:#374151;vertical-align:middle}
   .mt-table tbody tr:hover{background:#f9fafb}
   .mt-table tbody tr:last-child td{border-bottom:none}
+
+  /* Column widths */
   .mt-col-num{width:44px;text-align:center;color:#9ca3af}
-  .mt-code-badge{display:inline-block;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#eef2ff;color:#4338ca;font-size:.75rem;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;padding:2px 8px;border-radius:4px;border:1px solid #c7d2fe;line-height:1.6}
-  .mt-code-badge[title]{cursor:help}
   .mt-col-title{max-width:200px}
   .mt-col-subject{max-width:220px;color:#6b7280}
   .mt-col-actions{width:100px;text-align:center}
+
+  /* Email code badge — primary-derived */
+  .mt-code-badge{
+    display:inline-flex;align-items:center;max-width:260px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-size:.75rem;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    padding:2px 8px;border-radius:4px;line-height:1.6;
+    color:var(--color-primary, #2563eb);
+    background-color:rgba(0,0,0,.04);
+    border:1px solid rgba(0,0,0,.12);
+    background-color:color-mix(in srgb, var(--color-primary) 8%, transparent);
+    border-color:color-mix(in srgb, var(--color-primary) 22%, transparent)
+  }
+  .mt-code-badge[title]{cursor:help}
+
+  /* Row action buttons */
   .mt-actions{display:flex;gap:6px;justify-content:center}
-  .mt-actions .forma-button__action{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;border:1px solid transparent;cursor:pointer;font-size:.8rem;text-decoration:none;color:#6b7280;background:transparent;transition:all .15s}
+  .mt-actions .forma-button__action{
+    width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;
+    border-radius:6px;border:1px solid transparent;cursor:pointer;font-size:.8rem;
+    text-decoration:none;color:#6b7280;background:transparent;transition:all .15s
+  }
   .mt-actions .forma-button__action:hover{background:#f3f4f6;color:#374151}
-  .mt-actions .forma-edit:hover{color:#2563eb;border-color:#bfdbfe}
+  .mt-actions .forma-edit:hover{
+    color:var(--color-primary, #2563eb);
+    border-color:color-mix(in srgb, var(--color-primary) 22%, transparent)
+  }
   .mt-actions .forma-delete:hover{color:#dc2626;border-color:#fecaca}
   .mt-btn-test{color:#059669!important;border-color:transparent!important}
   .mt-btn-test:hover{background:#ecfdf5!important;border-color:#a7f3d0!important}
   .mt-btn-delete{color:#ef4444!important}
   .mt-btn-delete:hover{background:#fef2f2!important;border-color:#fecaca!important}
+
+  /* Pagination — primary-derived active state */
   .mt-pagination{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;gap:12px;flex-wrap:wrap;border-top:1px solid #e5e7eb;font-size:.8125rem;color:#6b7280}
   .mt-pagination-nav{display:flex;align-items:center;gap:4px}
   .mt-pagination-nav a,.mt-pagination-nav span{padding:5px 10px;border-radius:5px;text-decoration:none;color:#4b5563;font-size:.8125rem;border:1px solid transparent;transition:all .15s}
-  .mt-pagination-nav a:hover{background:#f3f4f6;border-color:#e5e7eb}
-  .mt-pagination-nav .mt-active{background:#2563eb;color:#fff;border-color:#2563eb;cursor:default}
+  .mt-pagination-nav a:hover{
+    background-color:rgba(0,0,0,.04);
+    border-color:#e5e7eb;
+    background-color:color-mix(in srgb, var(--color-primary) 8%, transparent);
+    border-color:color-mix(in srgb, var(--color-primary) 18%, transparent)
+  }
+  .mt-pagination-nav a:focus-visible{
+    outline:2px solid var(--color-primary, #2563eb);
+    outline-offset:1px
+  }
+  .mt-pagination-nav .mt-active{
+    color:#fff;
+    background-color:#2563eb;
+    border-color:#2563eb;
+    background-color:var(--color-primary, #2563eb);
+    border-color:var(--color-primary, #2563eb);
+    cursor:default
+  }
   .mt-pagination-nav .mt-disabled{color:#d1d5db;cursor:not-allowed;pointer-events:none}
   .mt-ellipsis{padding:5px 6px;color:#9ca3af}
+
+  /* Empty state */
   .mt-empty{text-align:center;padding:48px 20px;color:#6b7280}
   .mt-empty i{font-size:2rem;color:#d1d5db;margin-bottom:12px;display:block}
   .mt-empty p{margin:6px 0 14px}
+
+  /* Responsive */
   @media(max-width:768px){
     .mt-toolbar{flex-direction:column;align-items:stretch}
     .mt-search{max-width:none}

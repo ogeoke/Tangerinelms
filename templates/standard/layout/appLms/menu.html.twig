@@ -7,7 +7,7 @@
             <span class="light-logo"><img class="main_logo" src="{{ Layout_getAppLogo() }}" alt="logo" style="max-height: 40px;"></span>
         </div>
         <button type="button" class="sidebar-close-btn" data-toggle="push-menu">
-            <i class="fa fa-times"></i>
+            <i data-lucide="x" class="header-icon" aria-hidden="true"></i>
         </button>
     </div>
     <section class="sidebar position-relative">
@@ -30,7 +30,7 @@
                                             {{ item.image }}
                                             <span>{{ Lang_translate(item.name, 'menu_over')|title }}</span>
                                             <span class="pull-right-container">
-                                                <i class="fa fa-angle-right pull-right"></i>
+                                                <i data-lucide="chevron-right" class="pull-right"></i>
                                             </span>
                                         </a>
                                         <ul class="treeview-menu">

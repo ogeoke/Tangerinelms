@@ -2499,7 +2499,7 @@ img.no_traform {
 
 /* Common icon styles */
 .cbp-vm-icon:before {
-  font-family: "fontawesome";
+  font-family: inherit;
   speak: none;
   font-style: normal;
   font-weight: normal;
@@ -3325,11 +3325,11 @@ hr.style7 {
   transition-duration: 0.3s;
 }
 .enter_course:before {
-  content: "\f061";
+  content: none;
   position: absolute;
   right: 1em;
   padding: 0 1px;
-  font-family: FontAwesome;
+  font-family: inherit;
   -webkit-transform: translateZ(0);
   transform: translateZ(0);
 }
@@ -3595,7 +3595,7 @@ ul.tabs li.current {
   display: inherit;
 }
 
-.glyphicon.cat {
+.lucide.cat {
   font-size: 20px;
 }
 

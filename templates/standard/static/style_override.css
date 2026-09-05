@@ -3175,31 +3175,19 @@ body .mycourses-list ._course-box__cta a.forma-button:not([href*="op=aula"]):not
   background-color: #A0A0A0 !important; /* Admin only/disabled */
 }
 
-/* Override expand/collapse icons to use Font Awesome instead of background images */
-.aside i.icon.expand-icon {
+/* Keep bootstrap-treeview controls compatible with Lucide SVG output. */
+.aside .icon.expand-icon {
   background: none !important;
   position: static !important;
-  width: auto !important;
-  height: auto !important;
+  width: 16px !important;
+  height: 16px !important;
   display: inline-block !important;
 }
 
-.aside i.icon.expand-icon::before {
-  position: static !important;
-}
-
-.aside i.icon.expand-icon.fa-chevron-right::before {
-  content: "\f054" !important; /* chevron-right */
-}
-
-.aside i.icon.expand-icon.fa-chevron-down::before {
-  content: "\f078" !important; /* chevron-down */
-}
-
-/* Adjust size and spacing for Font Awesome icons in treeview */
-#treeview1.aside i.icon.expand-icon {
-  width: auto !important;
-  height: auto !important;
+/* Adjust size and spacing for treeview icons */
+#treeview1.aside .icon.expand-icon {
+  width: 16px !important;
+  height: 16px !important;
   display: inline-block !important;
   position: static !important;
   margin-right: 8px !important;
@@ -3736,6 +3724,129 @@ body {
 
 .theme-primary.light-skin .custom-language-picker > a.dropdown-toggle > i.dropdown-arrow {
   font-size: 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  order: 2 !important;
+  margin-left: 0 !important;
+  color: #000 !important;
+}
+
+/* Lucide replaces the legacy Font Awesome glyphs across the application. */
+.lucide {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  stroke-width: 2;
+  vertical-align: -0.125em;
+}
+
+.lucide-2x { width: 2em; height: 2em; }
+.lucide-3x { width: 3em; height: 3em; }
+.lucide-5x { width: 5em; height: 5em; }
+.lucide-spin { animation: lucide-spin 1s linear infinite; }
+
+@keyframes lucide-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Legacy course controls now use inline Lucide icons. */
+.categoria_corso .lucide,
+.disiscrivi .lucide,
+.lock .lucide,
+.luogo .lucide,
+.edizioni_start .lucide,
+.edizioni_end .lucide,
+.edition__icon .lucide {
+  color: var(--color-primary);
+}
+
+.edition__icon .lucide {
+  line-height: 13px;
+  position: relative;
+  top: -1px;
+}
+
+.subscribed::before,
+.can_subscribe::before,
+.edition_container .edition_subscribe a p::before {
+  content: none !important;
+}
+
+/* Replace the legacy Glyphicon checkbox mark with an inline Lucide icon. */
+.test_answer_space .answer_question .input-wrapper-checkbox::after {
+  display: none !important;
+  content: none !important;
+}
+
+.test_answer_space .answer_question .input-wrapper-checkbox > .lucide {
+  display: none;
+  position: absolute;
+  top: 1px;
+  left: 34px;
+  width: 12px;
+  height: 12px;
+  color: #fff;
+  pointer-events: none;
+}
+
+.test_answer_space .answer_question .input-wrapper-checkbox.checked > .lucide {
+  display: block;
+}
+
+@media screen and (max-width: 600px) {
+  .test_answer_space .answer_question .input-wrapper-checkbox > .lucide {
+    left: 3px;
+  }
+}
+
+/* Lucide icons used by the header controls */
+.theme-primary.light-skin .main-header .header-icon,
+.theme-primary.light-skin .onegov-apps-toggle-box .header-icon {
+  width: 20px !important;
+  height: 20px !important;
+  display: inline-block;
+  flex: 0 0 auto;
+  stroke-width: 2;
+  vertical-align: middle;
+}
+
+.theme-primary.light-skin .main-header .main-header-toggle .header-icon,
+.theme-primary.light-skin .main-header .notifications-menu > a .header-icon,
+.theme-primary.light-skin .main-header .full-screen .header-icon {
+  color: #212529 !important;
+  transition: color 0.2s ease-in-out;
+}
+
+.theme-primary.light-skin .main-header .main-header-toggle:hover .header-icon,
+.theme-primary.light-skin .main-header .main-header-toggle.show .header-icon,
+.theme-primary.light-skin .main-header .main-header-toggle.open .header-icon,
+.theme-primary.light-skin .main-header .notifications-menu > a:hover .header-icon,
+.theme-primary.light-skin .main-header .notifications-menu.show > a .header-icon,
+.theme-primary.light-skin .main-header .notifications-menu.open > a .header-icon,
+.theme-primary.light-skin .main-header .full-screen:hover .header-icon,
+.theme-primary.light-skin .main-header .full-screen.show .header-icon {
+  color: #212529 !important;
+}
+
+.theme-primary.light-skin .main-header .dropdown-arrow.header-icon {
+  width: 14px !important;
+  height: 14px !important;
+}
+
+/* The initials badge replaces the decorative profile icon. */
+.theme-primary.light-skin .user-menu > a.dropdown-toggle > .profile-icon,
+.theme-primary.light-skin .user-menu.show > a.dropdown-toggle > .profile-icon,
+.theme-primary.light-skin .user-menu.open > a.dropdown-toggle > .profile-icon,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:hover > .profile-icon,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:focus > .profile-icon,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:active > .profile-icon {
+  display: none !important;
+}
+
+.theme-primary.light-skin .user-menu > a.dropdown-toggle > .dropdown-arrow.header-icon,
+.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle > .dropdown-arrow.header-icon {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;

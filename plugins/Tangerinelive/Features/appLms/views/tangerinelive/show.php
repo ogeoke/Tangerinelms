@@ -18,7 +18,7 @@ echo getContentHeader(
                         'label' => 'Create Meeting',
                         'url' => 'index.php?r=lms/tangerinelive/create',
                         'class' => 'btn-sm forma-button',
-                        'icon' => '<i class="fa fa-plus"></i>',
+                        'icon' => '<i data-lucide="plus"></i>',
                 ],
         ]
                 : []
@@ -44,7 +44,7 @@ echo getContentHeader(
                         </div>
 
                         <div class="stats-icon-box">
-                            <i class="fa fa-video-camera"></i>
+                            <i data-lucide="video"></i>
                         </div>
 
                     </div>
@@ -67,7 +67,7 @@ echo getContentHeader(
                         </div>
 
                         <div class="stats-icon-box">
-                            <i class="fa fa-circle text-success"></i>
+                            <i data-lucide="circle" class="text-success"></i>
                         </div>
                     </div>
                 </div>
@@ -90,7 +90,7 @@ echo getContentHeader(
                         </div>
 
                         <div class="stats-icon-box">
-                            <i class="fa fa-calendar"></i>
+                            <i data-lucide="calendar"></i>
                         </div>
 
                     </div>
@@ -113,7 +113,7 @@ echo getContentHeader(
                         </div>
 
                         <div class="stats-icon-box">
-                            <i class="fa fa-users"></i>
+                            <i data-lucide="users"></i>
                         </div>
 
                     </div>
@@ -183,7 +183,7 @@ echo getContentHeader(
                         </select>
 
                         <button class="btn-sm forma-button" type="submit">
-                            <i class="fa fa-sliders"></i>
+                            <i data-lucide="sliders-horizontal"></i>
                             Filter
                         </button>
                     </div>
@@ -338,7 +338,7 @@ echo getContentHeader(
                                             href="index.php?r=lms/tangerinelive/edit&id=<?= (int)$meeting['id'] ?>"
                                             class="btn-sm forma-button"
                                     >
-                                        <i class="fa fa-pencil"></i> Edit
+                                        <i data-lucide="pencil"></i> Edit
                                     </a>
 
                                 <?php endif; ?>
@@ -350,7 +350,7 @@ echo getContentHeader(
                                             class="btn-sm forma-button btn-danger"
                                             onclick="return confirm('Are you sure you want to delete this meeting?');"
                                     >
-                                        <i class="fa fa-trash"></i> Delete
+                                        <i data-lucide="trash-2"></i> Delete
                                     </a>
 
                                 <?php endif; ?>
@@ -442,6 +442,7 @@ echo getContentHeader(
                     html += '<p><strong>Status:</strong> ' + (meeting.status || '-') + '</p>';
                     html += '<p><strong>Attendees:</strong> ' + (meeting.attendees || 0) + '</p>';
                     bodyEl.innerHTML = html;
+                    if (window.lucide && window.lucide.createIcons) window.lucide.createIcons({root: bodyEl});
                     // Only show Join when meeting has a join_url AND status is Live
                     if (meeting.join_url && meeting.status && String(meeting.status).toLowerCase() === 'live') {
                         joinBtn.style.display = '';

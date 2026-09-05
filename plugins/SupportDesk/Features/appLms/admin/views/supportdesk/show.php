@@ -42,7 +42,7 @@ foreach ($priorityChartData['priorityData'] as $priorityRow) {
                             <strong><?= $statCard['value']; ?></strong>
                             <span><?= htmlspecialchars($statCard['label']); ?></span>
                         </span>
-                        <span class="supportdesk-kpi-link">View tickets <i class="fa fa-angle-right" aria-hidden="true"></i></span>
+                        <span class="supportdesk-kpi-link">View tickets <i data-lucide="arrow-right" aria-hidden="true"></i></span>
                     </a>
                 </div>
             <?php endforeach; ?>
@@ -51,12 +51,12 @@ foreach ($priorityChartData['priorityData'] as $priorityRow) {
 
     <?php if ((int) $analytics['overdueTickets'] > 0): ?>
         <section class="supportdesk-sla-banner" aria-label="Overdue tickets alert">
-            <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+            <i data-lucide="triangle-alert" aria-hidden="true"></i>
             <span>
                 <strong><?= (int) $analytics['overdueTickets']; ?></strong>
                 active ticket<?= (int) $analytics['overdueTickets'] === 1 ? '' : 's'; ?> past the SLA due date.
             </span>
-            <a href="index.php?r=alms/supportdesk/show&status=overdue">Review overdue tickets <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+            <a href="index.php?r=alms/supportdesk/show&status=overdue">Review overdue tickets <i data-lucide="arrow-right" aria-hidden="true"></i></a>
         </section>
     <?php endif; ?>
 
@@ -82,7 +82,7 @@ foreach ($priorityChartData['priorityData'] as $priorityRow) {
                     </ul>
                 </div>
                 <footer class="supportdesk-insight supportdesk-insight--success">
-                    <i class="fa fa-line-chart" aria-hidden="true"></i>
+                    <i data-lucide="chart-line" aria-hidden="true"></i>
                     <span><strong><?= $statusMetrics[0]['percent']; ?>%</strong> of tickets are currently active</span>
                 </footer>
             </article>
@@ -108,7 +108,7 @@ foreach ($priorityChartData['priorityData'] as $priorityRow) {
                     </ul>
                 </div>
                 <footer class="supportdesk-insight supportdesk-insight--priority">
-                    <i class="fa fa-star" aria-hidden="true"></i>
+                    <i data-lucide="star" aria-hidden="true"></i>
                     <?php if ($highestPriority): ?>
                         <span><strong><?= (int) $highestPriority['total']; ?> ticket<?= (int) $highestPriority['total'] === 1 ? '' : 's'; ?></strong> marked as <strong class="priority-<?= strtolower($highestPriority['priority']); ?>"><?= htmlspecialchars($highestPriority['priority']); ?></strong> priority</span>
                     <?php else: ?>
@@ -121,24 +121,24 @@ foreach ($priorityChartData['priorityData'] as $priorityRow) {
 
     <?php
     $tabs = [
-        'show' => ['url' => 'index.php?r=alms/supportdesk/show', 'label' => 'Tickets', 'icon' => 'fa fa-ticket', 'adminOnly' => false],
-        'createticket' => ['url' => 'index.php?r=alms/supportdesk/createticket', 'label' => 'Create New Ticket', 'icon' => 'fa fa-plus-circle', 'adminOnly' => false],
-        'categories' => ['url' => 'index.php?r=alms/supportdesk/categories', 'label' => 'Categories', 'icon' => 'fa fa-th-large', 'adminOnly' => true],
-        'settings' => ['url' => 'index.php?r=alms/supportdesk/settings', 'label' => 'Settings', 'icon' => 'fa fa-cog', 'adminOnly' => true],
+        'show' => ['url' => 'index.php?r=alms/supportdesk/show', 'label' => 'Tickets', 'icon' => 'ticket', 'adminOnly' => false],
+        'createticket' => ['url' => 'index.php?r=alms/supportdesk/createticket', 'label' => 'Create New Ticket', 'icon' => 'circle-plus', 'adminOnly' => false],
+        'categories' => ['url' => 'index.php?r=alms/supportdesk/categories', 'label' => 'Categories', 'icon' => 'layout-grid', 'adminOnly' => true],
+        'settings' => ['url' => 'index.php?r=alms/supportdesk/settings', 'label' => 'Settings', 'icon' => 'settings', 'adminOnly' => true],
     ];
     ?>
     <nav class="supportdesk-actions" aria-label="Support Desk actions">
         <?php foreach ($tabs as $key => $tab): ?>
             <?php if ($tab['adminOnly'] && !isSpecialUser()) { continue; } ?>
             <a href="<?= $tab['url']; ?>" class="<?= $activeTab === $key ? 'is-active' : ''; ?>">
-                <i class="<?= $tab['icon']; ?>" aria-hidden="true"></i><?= htmlspecialchars($tab['label']); ?>
+                <i data-lucide="<?= $tab['icon']; ?>" aria-hidden="true"></i><?= htmlspecialchars($tab['label']); ?>
             </a>
         <?php endforeach; ?>
     </nav>
 
     <section class="supportdesk-ticket-list" aria-labelledby="all-tickets-heading">
         <header class="supportdesk-ticket-list__header">
-            <h2 id="all-tickets-heading"><i class="fa fa-ticket" aria-hidden="true"></i> All Tickets</h2>
+            <h2 id="all-tickets-heading"><i data-lucide="ticket" aria-hidden="true"></i> All Tickets</h2>
         </header>
         <div class="supportdesk-ticket-list__filters">
             <?php
@@ -166,10 +166,10 @@ foreach ($priorityChartData['priorityData'] as $priorityRow) {
                 <label class="supportdesk-search-field" for="searchInput">
                     <span class="sr-only">Search tickets</span>
                     <input type="text" class="form-control" id="searchInput" name="search" placeholder="Search tickets..." value="<?= htmlspecialchars($searchFilter ?? '', ENT_QUOTES, 'UTF-8'); ?>" />
-                    <i class="fa fa-search" aria-hidden="true"></i>
+                    <i data-lucide="search" aria-hidden="true"></i>
                 </label>
-                <button type="submit" class="supportdesk-filter-submit"><i class="fa fa-filter" aria-hidden="true"></i> Apply Filter</button>
-                <a href="index.php?r=alms/supportdesk/show" class="supportdesk-filter-clear"><i class="fa fa-refresh" aria-hidden="true"></i> Clear Filter</a>
+                <button type="submit" class="supportdesk-filter-submit"><i data-lucide="filter" aria-hidden="true"></i> Apply Filter</button>
+                <a href="index.php?r=alms/supportdesk/show" class="supportdesk-filter-clear"><i data-lucide="refresh-cw" aria-hidden="true"></i> Clear Filter</a>
             </div>
             <?= Form::closeForm(); ?>
         </div>
@@ -216,7 +216,7 @@ foreach ($priorityChartData['priorityData'] as $priorityRow) {
                             </td>
                             <td class="sd-rt-cell sd-rt-cell--subject">
                                 <a href="<?php echo $ticketUrl; ?>" class="sd-rt-subject"><?php echo htmlspecialchars($ticket['subject']); ?></a>
-                                <span class="sd-rt-category"><i class="fa fa-folder-o" aria-hidden="true"></i> <?php echo htmlspecialchars($ticket['category_name']); ?></span>
+                                <span class="sd-rt-category"><i data-lucide="folder" aria-hidden="true"></i> <?php echo htmlspecialchars($ticket['category_name']); ?></span>
                             </td>
                             <td class="sd-rt-cell sd-rt-cell--people">
                                 <span class="sd-rt-person">
@@ -231,21 +231,21 @@ foreach ($priorityChartData['priorityData'] as $priorityRow) {
                                 <?php endif; ?>
                             </td>
                             <td class="sd-rt-cell sd-rt-cell--activity">
-                                <span class="sd-rt-activity"><i class="fa fa-calendar-o" aria-hidden="true"></i> <?php echo $createdAt; ?></span>
+                                <span class="sd-rt-activity"><i data-lucide="calendar" aria-hidden="true"></i> <?php echo $createdAt; ?></span>
                                 <?php if (!empty($timeago) && $timeago !== '0'): ?>
                                     <span class="sd-rt-activity">
-                                        <i class="fa fa-clock-o" aria-hidden="true"></i>
+                                        <i data-lucide="clock" aria-hidden="true"></i>
                                         <?php echo htmlspecialchars($timeago); ?>
                                     </span>
                                 <?php endif; ?>
                                 <?php if ($sla['overdue']): ?>
                                     <span class="sd-rt-overdue" title="<?= htmlspecialchars($sla['label'], ENT_QUOTES, 'UTF-8'); ?>">
-                                        <i class="fa fa-exclamation-circle" aria-hidden="true"></i> Overdue
+                                        <i data-lucide="circle-alert" aria-hidden="true"></i> Overdue
                                     </span>
                                 <?php endif; ?>
                             </td>
                             <td class="sd-rt-cell sd-rt-cell--actions">
-                                <a href="<?php echo $ticketUrl; ?>" class="sd-rt-view" aria-label="View ticket <?php echo htmlspecialchars($ticket['ticket_id'], ENT_QUOTES, 'UTF-8'); ?>"><i class="fa fa-eye" aria-hidden="true"></i></a>
+                                <a href="<?php echo $ticketUrl; ?>" class="sd-rt-view" aria-label="View ticket <?php echo htmlspecialchars($ticket['ticket_id'], ENT_QUOTES, 'UTF-8'); ?>"><i data-lucide="eye" aria-hidden="true"></i></a>
                             </td>
                         </tr>
                         <?php

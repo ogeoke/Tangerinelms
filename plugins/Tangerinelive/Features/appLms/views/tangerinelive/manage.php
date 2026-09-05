@@ -17,7 +17,7 @@ $headerButtons = [
                 'label' => 'Back to Meetings',
                 'url' => 'index.php?r=lms/tangerinelive/show',
                 'class' => 'btn-sm forma-button forma-button-v1',
-                'icon' => '<i class="fa fa-arrow-left"></i>',
+                'icon' => '<i data-lucide="arrow-left"></i>',
         ],
 ];
 
@@ -27,7 +27,7 @@ if ($canEditMeeting) {
                 'label' => 'Edit Meeting',
                 'url' => 'index.php?r=lms/tangerinelive/edit&id=' . (int)$meeting['id'],
                 'class' => 'btn-sm forma-button',
-                'icon' => '<i class="fa fa-pencil"></i>',
+                'icon' => '<i data-lucide="pencil"></i>',
         ];
 }
 
@@ -73,12 +73,12 @@ echo getContentHeader(
         <ul class="nav nav-pills" id="meeting-tabs">
             <li class="active">
                 <a data-toggle="pill" href="#participants" class="nav-link" data-bs-toggle="pill">
-                    <i class="fa fa-users"></i> Meeting Participants
+                    <i data-lucide="users"></i> Meeting Participants
                 </a>
             </li>
             <li class="">
                 <a data-toggle="pill" href="#attendance" class="nav-link" data-bs-toggle="pill">
-                    <i class="fa fa-clipboard"></i> Meeting Attendance
+                    <i data-lucide="clipboard"></i> Meeting Attendance
                 </a>
             </li>
 
@@ -90,10 +90,10 @@ echo getContentHeader(
                 <h5 class="py-5">Participants</h5>
                 <div class="mb-3">
                     <a href="index.php?r=lms/tangerinelive/addparticipants&id=<?= (int)$meeting['id'] ?>" class="forma-button">
-                        <i class="fa fa-plus"></i> Add Participant
+                        <i data-lucide="plus"></i> Add Participant
                     </a>
                     <button type="button" id="bulk-delete-btn" class="btn btn-danger" style="display: none;">
-                        <i class="fa fa-trash"></i> Delete Selected
+                        <i data-lucide="trash-2"></i> Delete Selected
                     </button>
                 </div>
 
@@ -124,7 +124,7 @@ echo getContentHeader(
                                     <td><?= htmlspecialchars($p['created_at']) ?></td>
                                     <td>
                                         <button type="button" class="btn btn-sm btn-danger delete-participant-btn" data-user-id="<?= (int)$p['user_id'] ?>" data-access-type="<?= htmlspecialchars($p['access_type'] ?? 'user') ?>">
-                                            <i class="fa fa-trash"></i> Remove
+                                            <i data-lucide="trash-2"></i> Remove
                                         </button>
                                     </td>
                                 </tr>
@@ -132,7 +132,7 @@ echo getContentHeader(
                         <?php else: ?>
                             <tr>
                                 <td colspan="5" class="text-center text-muted">
-                                    <i class="fa fa-users fa-5x" aria-hidden="true"></i><br>
+                                    <i data-lucide="users" class="lucide-5x" aria-hidden="true"></i><br>
                                     No participants added yet.
                                 </td>
                             </tr>
@@ -168,7 +168,7 @@ echo getContentHeader(
                         <?php else: ?>
                             <tr>
                                 <td colspan="4" class="text-center text-muted">
-                                    <i class="fa fa-clipboard fa-5x" aria-hidden="true"></i><br>
+                                    <i data-lucide="clipboard" class="lucide-5x" aria-hidden="true"></i><br>
                                     No attendance records available yet.
                                 </td>
                             </tr>
@@ -241,7 +241,8 @@ document.addEventListener('DOMContentLoaded', function() {
         if (selectedCount > 0) {
             bulkDeleteBtn.style.display = 'inline-block';
             bulkDeleteBtn.textContent = '';
-            bulkDeleteBtn.innerHTML = '<i class="fa fa-trash"></i> Delete Selected (' + selectedCount + ')';
+            bulkDeleteBtn.innerHTML = '<i data-lucide="trash-2"></i> Delete Selected (' + selectedCount + ')';
+            if (window.lucide && window.lucide.createIcons) window.lucide.createIcons({root: bulkDeleteBtn});
         } else {
             bulkDeleteBtn.style.display = 'none';
         }

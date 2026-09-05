@@ -102,8 +102,8 @@
                                             <td>'.$log['url'].'</td>
                                             <td>'.(!empty($log['created_at']) ? \Format::date($log['created_at'], 'datetime', true) : '').'</td>
                                             <td>
-                                                <a class="forma-button btn-view btn-sm" title="View Log Detail" href="index.php?r=alms/lmslogger/viewlog&id='.$log['id'].'"><i class="fa fa-eye"></i></a>
-                                                <a class="forma-button forma-button-v1 btn-download btn-sm" title="Download Log" href="index.php?r=alms/lmslogger/downloadlog&id='.$log['id'].'"><i class="fa fa-download"></i></a>
+                                                <a class="forma-button btn-view btn-sm" title="View Log Detail" href="index.php?r=alms/lmslogger/viewlog&id='.$log['id'].'"><i data-lucide="eye"></i></a>
+                                                <a class="forma-button forma-button-v1 btn-download btn-sm" title="Download Log" href="index.php?r=alms/lmslogger/downloadlog&id='.$log['id'].'"><i data-lucide="download"></i></a>
                                             </td>
                                         </tr>';
                                 }

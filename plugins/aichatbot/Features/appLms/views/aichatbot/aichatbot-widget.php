@@ -1,5 +1,5 @@
 <div id="ai-widget-button" class="ai-float-pill">
-    <i class="fa fa-robot"></i>
+    <i data-lucide="bot"></i>
     <span>KR AI</span>
 </div>
 
@@ -16,19 +16,19 @@
         </div>
 
         <button id="ai-new-chat-btn" class="ai-drawer-action">
-            <i class="fa-solid fa-plus"></i> New Chat
+            <i data-lucide="plus"></i> New Chat
         </button>
 
         <button class="ai-drawer-action" id="ai-view-sources">
-            <i class="fa fa-book"></i> View Knowledge Sources
+            <i data-lucide="book-open"></i> View Knowledge Sources
         </button>
 
         <button class="ai-drawer-action" id="ai-clear-history">
-            <i class="fa fa-trash"></i> Clear History
+            <i data-lucide="trash-2"></i> Clear History
         </button>
 
         <button class="ai-drawer-action d-none" id="ai-escalate">
-            <i class="fa fa-user-shield"></i> Escalate Question
+            <i data-lucide="shield-user"></i> Escalate Question
         </button>
 
         <div class="ai-conversation-list" id="ai-conversation-list">
@@ -40,11 +40,11 @@
     <div class="ai-header-hero">
 
         <button class="ai-menu-btn" aria-label="Menu">
-            <i class="fa-solid fa-bars"></i>
+            <i data-lucide="menu"></i>
         </button>
 
         <button class="ai-close-btn" aria-label="Close">
-            <i class="fa-solid fa-xmark"></i>
+            <i data-lucide="x"></i>
         </button>
 
         <div class="ai-hero-content">

@@ -95,7 +95,7 @@ $str_all = Lang::t("_ALL_COURSE_TYPE", "course");
                                 "_SEARCH",
                                 "standard"
                             ); ?>">
-                                <span class="glyphicon glyphicon-search"></span>
+                                <i data-lucide="search"></i>
                             </button>
                         </div>
                     </div><!-- filterBar__searchInput -->

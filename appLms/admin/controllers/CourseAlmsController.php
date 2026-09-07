@@ -128,6 +128,9 @@ class CourseAlmsController extends AlmsController
 
             $courseFilter = $this->session->get('course_filter');
             $courseFilter['descendants'] = true;
+            if ($courseStatus === 'waiting') {
+                $courseFilter['waiting'] = true;
+            }
 
             $this->session->set('course_filter', $courseFilter);
             $this->session->save();

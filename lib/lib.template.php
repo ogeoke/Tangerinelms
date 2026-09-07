@@ -742,12 +742,28 @@ function getContentHeader(
             $url = $action['url'] ?? '#';
             $class = $action['class'] ?? 'btn btn-primary';
             $icon = $action['icon'] ?? '';
+            $type = $action['type'] ?? 'link';
+            $attributes = '';
+            foreach (($action['attributes'] ?? []) as $name => $value) {
+                $safeName = preg_replace('/[^a-zA-Z0-9_:-]/', '', (string)$name);
+                if ($safeName !== '') {
+                    $attributes .= ' ' . $safeName . '="' . htmlspecialchars((string)$value, ENT_QUOTES) . '"';
+                }
+            }
 
-            $actionsHtml .= "
-                <a href=\"{$url}\" class=\"{$class}\">
-                    {$icon} {$label}
-                </a>
-            ";
+            if ($type === 'button') {
+                $actionsHtml .= "
+                    <button class=\"{$class}\"{$attributes}>
+                        {$icon} {$label}
+                    </button>
+                ";
+            } else {
+                $actionsHtml .= "
+                    <a href=\"{$url}\" class=\"{$class}\"{$attributes}>
+                        {$icon} {$label}
+                    </a>
+                ";
+            }
         }
 
         $actionsHtml .= '</div>';
@@ -758,9 +774,9 @@ function getContentHeader(
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
 
             <div class="me-auto">
-                <h3 class="page-title">{$title}</h3>
-                {$subtitleHtml}
-                {$breadcrumbHtml}
+              {$breadcrumbHtml}
+              <h3 class="page-title">{$title}</h3>
+              {$subtitleHtml}
             </div>
 
             {$actionsHtml}

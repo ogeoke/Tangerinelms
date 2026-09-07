@@ -3,7 +3,7 @@ config.php
 # api/.htaccess
 files/appLms/proctoring
 files/*
-vendor
+/vendor/
 mssql-error.log
 sql-error.log
 files/cache/twig/*

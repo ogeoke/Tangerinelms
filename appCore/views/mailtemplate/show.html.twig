@@ -1,116 +1,651 @@
-<!-- Nav tabs -->
-<div class="col-lg-12 page-title"><h1 class="text-uppercase">{{ Lang_translate( title , 'menu') }}</h1></div>
-<br/>
+{% set headerActions = [] %}
+{% if Util_isSpecialUser() %}
+    {% set headerActions = headerActions|merge([{
+        'label': ' Add Mail Template',
+        'url': 'index.php?r=adm/mailtemplate/insert',
+        'class': 'forma-button',
+        'icon': '<i data-lucide="plus"></i>'
+    }]) %}
+{% endif %}
 
+{{ Template_getContentHeader(
+    'Mail Templates',
+    [{'label': 'Mail Templates', 'url': 'index.php?r=adm/mailtemplate/show'}],
+    'Manage system email templates, subjects and notification content.',
+    headerActions
+) }}
 
-<br/><br/>
+<style>
+    .mt-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 0;
+        flex-wrap: wrap
+    }
+
+    /* Search field */
+    .mt-search {
+        position: relative;
+        flex: 1;
+        min-width: 220px;
+        max-width: 420px
+    }
+
+    .mt-search input {
+        width: 100%;
+        padding: 8px 12px 8px 36px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        font-size: .875rem;
+        line-height: 1.4
+    }
+
+    .mt-search input:focus {
+        outline: none;
+        border-color: var(--color-primary, #2563eb);
+        box-shadow: 0 0 0 2px rgba(0, 0, 0, .08);
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 28%, transparent)
+    }
+
+    .mt-search-icon {
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #9ca3af
+    }
+
+    .mt-search-icon svg {
+        width: 14px;
+        height: 14px;
+        stroke-width: 2
+    }
+
+    .mt-search-clear {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #6b7280;
+        padding: 2px 4px;
+        display: inline-flex
+    }
+
+    .mt-search-clear svg {
+        width: 14px;
+        height: 14px;
+        stroke-width: 2
+    }
+
+    .mt-search-clear:hover {
+        color: #ef4444
+    }
+
+    /* Per-page selector */
+    .mt-perpage {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap
+    }
+
+    .mt-perpage label {
+        font-size: .8125rem;
+        color: #6b7280
+    }
+
+    .mt-perpage select {
+        padding: 6px 8px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        font-size: .8125rem;
+        background: #fff
+    }
+
+    .mt-perpage select:focus {
+        outline: none;
+        border-color: var(--color-primary, #2563eb);
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 20%, transparent)
+    }
+
+    /* Summary line */
+    .mt-summary {
+        padding: 10px 0 2px;
+        font-size: .8125rem;
+        color: #6b7280
+    }
+
+    /* Table card */
+    .mt-table-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        overflow: hidden
+    }
+
+    .mt-table-scroll {
+        overflow-x: auto
+    }
+
+    .mt-table {
+        width: 100%;
+        border-collapse: collapse
+    }
+
+    .mt-table th {
+        background: #f9fafb;
+        font-weight: 600;
+        font-size: .75rem;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        color: #6b7280;
+        padding: 10px 14px;
+        border-bottom: 1px solid #e5e7eb;
+        white-space: nowrap
+    }
+
+    .mt-table td {
+        padding: 10px 14px;
+        border-bottom: 1px solid #f3f4f6;
+        font-size: .875rem;
+        color: #374151;
+        vertical-align: middle
+    }
+
+    .mt-table tbody tr:hover {
+        background: #f9fafb
+    }
+
+    .mt-table tbody tr:last-child td {
+        border-bottom: none
+    }
+
+    /* Column widths */
+    .mt-col-num {
+        width: 44px;
+        text-align: center;
+        color: #9ca3af
+    }
+
+    .mt-col-title {
+        max-width: 200px
+    }
+
+    .mt-col-subject {
+        max-width: 220px;
+        color: #6b7280
+    }
+
+    .mt-col-actions {
+        width: 100px;
+        text-align: center
+    }
+
+    /* Email code badge — primary-derived */
+    .mt-code-badge {
+        display: inline-flex;
+        align-items: center;
+        max-width: 260px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: .75rem;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        padding: 2px 8px;
+        border-radius: 4px;
+        line-height: 1.6;
+        color: var(--color-primary, #2563eb);
+        background-color: rgba(0, 0, 0, .04);
+        border: 1px solid rgba(0, 0, 0, .12);
+        background-color: color-mix(in srgb, var(--color-primary) 8%, transparent);
+        border-color: color-mix(in srgb, var(--color-primary) 22%, transparent)
+    }
+
+    .mt-code-badge[title] {
+        cursor: help
+    }
+
+    /* Row action buttons */
+    .mt-actions {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.375rem
+    }
+
+    .mt-actions .forma-button__action {
+        width: 2rem;
+        height: 2rem;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.375rem;
+        border: 1px solid transparent;
+        cursor: pointer;
+        text-decoration: none;
+        line-height: 1;
+        background: transparent;
+        transition: all .15s
+    }
+
+    .mt-actions .forma-button__action svg {
+        display: block !important;
+        width: 1rem !important;
+        height: 1rem !important;
+        flex: 0 0 auto;
+        fill: none !important;
+        stroke: currentColor;
+        opacity: 1;
+        visibility: visible
+    }
+
+    /* Explicit semantic colors — currentColor flows to SVG stroke */
+    .mt-actions .forma-edit {
+        color: #6b7280
+    }
+
+    .mt-actions .mt-btn-test {
+        color: #059669
+    }
+
+    .mt-actions .mt-btn-delete {
+        color: #dc2626
+    }
+
+    /* Hover/focus — icon color stays, background tints */
+    .mt-actions .forma-edit:hover,
+    .mt-actions .forma-edit:focus-visible {
+        color: #374151;
+        background: rgba(0, 0, 0, 0.04)
+    }
+
+    .mt-actions .mt-btn-test:hover,
+    .mt-actions .mt-btn-test:focus-visible {
+        color: #059669;
+        background: color-mix(in srgb, #059669 10%, transparent);
+        border-color: color-mix(in srgb, #059669 25%, transparent)
+    }
+
+    .mt-actions .mt-btn-delete:hover,
+    .mt-actions .mt-btn-delete:focus-visible {
+        color: #dc2626;
+        background: color-mix(in srgb, #dc2626 10%, transparent);
+        border-color: color-mix(in srgb, #dc2626 25%, transparent)
+    }
+
+    /* Button reset — delete is a <button>, must match anchor styling */
+    .mt-actions .mt-btn-delete {
+        font: inherit;
+        appearance: none;
+        cursor: pointer
+    }
+
+    /* Pagination — primary-derived active state */
+    .mt-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 14px;
+        gap: 12px;
+        flex-wrap: wrap;
+        border-top: 1px solid #e5e7eb;
+        font-size: .8125rem;
+        color: #6b7280
+    }
+
+    .mt-pagination-nav {
+        display: flex;
+        align-items: center;
+        gap: 4px
+    }
+
+    .mt-pagination-nav a, .mt-pagination-nav span {
+        padding: 5px 10px;
+        border-radius: 5px;
+        text-decoration: none;
+        color: #4b5563;
+        font-size: .8125rem;
+        border: 1px solid transparent;
+        transition: all .15s
+    }
+
+    .mt-pagination-nav a:hover {
+        background-color: rgba(0, 0, 0, .04);
+        border-color: #e5e7eb;
+        background-color: color-mix(in srgb, var(--color-primary) 8%, transparent);
+        border-color: color-mix(in srgb, var(--color-primary) 18%, transparent)
+    }
+
+    .mt-pagination-nav a:focus-visible {
+        outline: 2px solid var(--color-primary, #2563eb);
+        outline-offset: 1px
+    }
+
+    .mt-pagination-nav .mt-active {
+        color: #fff;
+        background-color: #2563eb;
+        border-color: #2563eb;
+        background-color: var(--color-primary, #2563eb);
+        border-color: var(--color-primary, #2563eb);
+        cursor: default
+    }
+
+    .mt-pagination-nav .mt-disabled {
+        color: #d1d5db;
+        cursor: not-allowed;
+        pointer-events: none
+    }
+
+    .mt-ellipsis {
+        padding: 5px 6px;
+        color: #9ca3af
+    }
+
+    /* Empty state */
+    .mt-empty {
+        text-align: center;
+        padding: 48px 20px;
+        color: #6b7280
+    }
+
+    .mt-empty svg {
+        width: 32px;
+        height: 32px;
+        color: #d1d5db;
+        margin-bottom: 12px;
+        display: block
+    }
+
+    .mt-empty p {
+        margin: 6px 0 14px
+    }
+
+    .mt-empty .forma-button svg {
+        width: 14px;
+        height: 14px;
+        margin-bottom: 0
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .mt-toolbar {
+            flex-direction: column;
+            align-items: stretch
+        }
+
+        .mt-search {
+            max-width: none
+        }
+
+        .mt-perpage {
+            justify-content: flex-start
+        }
+
+        .mt-code-badge {
+            max-width: 140px
+        }
+
+        .mt-col-title, .mt-col-subject {
+            max-width: none
+        }
+    }
+</style>
+
 {% if message %}
-  <div id="container-feedback" class="container-feedback">
-    <span class="ico-sprite fd_info"><span>{{ Lang_translate('_DETAILS', 'standard') }}</span></span> {{ message|nl2br }}
-  </div>
-{% endif %}
-
-{% if isSpecialUser %}
-  <div class="col-lg-12">
-    <div class="row nav nav-pills">
-      <div class="form-group">
-        {% if Util_isSpecialUser() %}
-          <a class="forma-button" href='index.php?r=adm/mailtemplate/insert'>Add New</a>
-        {% endif %}
-        <a class="forma-button forma-button-v1" href="{{ Get_absPath('adm') }}index.php?modname=event_manager&op=display&of_platform=framework" style="float:right;"><< Back</a>
-      </div>
+    <div id="container-feedback" class="container-feedback">
+        <span class="ico-sprite fd_info"><span>{{ Lang_translate('_DETAILS', 'standard') }}</span></span> {{ message|nl2br }}
     </div>
-  </div>
 {% endif %}
 
-<table class="table">
-  <thead>
-    <tr>
-      <th scope="col">#</th>
-      <th scope="col">Email Code</th>
-      <th scope="col">{{ Lang_translate('_TITLE', 'standard') }}</th>
-      <th scope="col">Subject</th>
-      <!-- <th scope="col">{{ Lang_translate('_ACTIVE', 'standard') }}</th> --!>
-      <th scope="col">{{ Lang_translate('_ACTIONS', 'standard') }}</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% set sno = 0 %}
-    {% for setting in settings %}
-      {% set sno = sno + 1 %}
-      {% include 'row.html.twig' %}
-    {% endfor %}
-  </tbody>
-</table>
+<div class="mt-toolbar">
+    <form method="get" action="index.php" class="mt-search" role="search">
+        <input type="hidden" name="r" value="adm/mailtemplate/show"/>
+        {% if perPage != 25 %}
+            <input type="hidden" name="per_page" value="{{ perPage }}"/>
+        {% endif %}
+        <span class="mt-search-icon"><i data-lucide="search"></i></span>
+        <label for="mt-search-input" class="visually-hidden">Search mail templates</label>
+        <input type="text" id="mt-search-input" name="search" value="{{ search }}"
+               placeholder="Search by code, title or subject..."/>
+        {% if search %}
+            <a href="index.php?r=adm/mailtemplate/show{% if perPage != 25 %}&per_page={{ perPage }}{% endif %}"
+               class="mt-search-clear" title="Clear search"><i data-lucide="x"></i></a>
+        {% endif %}
+    </form>
+    <form method="get" action="index.php" class="mt-perpage" id="mt-perpage-form">
+        <input type="hidden" name="r" value="adm/mailtemplate/show"/>
+        {% if search %}
+            <input type="hidden" name="search" value="{{ search }}"/>
+        {% endif %}
+        <label for="mt-perpage">Show</label>
+        <select id="mt-perpage" name="per_page">
+            {% for pp in validPerPage %}
+                <option value="{{ pp }}"{% if pp == perPage %} selected{% endif %}>{{ pp }}</option>
+            {% endfor %}
+        </select>
+        <span>per page</span>
+    </form>
+</div>
+
+<div class="mt-summary">
+    {% if totalCount > 0 %}
+        Showing {{ from }}–{{ to }} of {{ totalCount }} template{% if totalCount != 1 %}s{% endif %}
+        {% if search %} for "<strong>{{ search }}</strong>"{% endif %}
+    {% endif %}
+</div>
+
+<div class="mt-table-card">
+    {% if settings|length > 0 %}
+        <div class="mt-table-scroll">
+            <table class="mt-table">
+                <thead>
+                <tr>
+                    <th scope="col" class="mt-col-num">#</th>
+                    <th scope="col">Email Code</th>
+                    <th scope="col">{{ Lang_translate('_TITLE', 'standard') }}</th>
+                    <th scope="col">Subject</th>
+                    <th scope="col" class="mt-col-actions">{{ Lang_translate('_ACTIONS', 'standard') }}</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% set sno = 0 %}
+                {% for setting in settings %}
+                    {% set sno = sno + 1 %}
+                    {% include 'row.html.twig' %}
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if totalPages > 1 %}
+            <div class="mt-pagination">
+                <div>
+                    Showing {{ from }}–{{ to }} of {{ totalCount }} template{% if totalCount != 1 %}s{% endif %}
+                    {% if search %} for "<strong>{{ search }}</strong>"{% endif %}
+                </div>
+                <nav class="mt-pagination-nav" aria-label="Page navigation">
+                    {% set baseQuery = 'index.php?r=adm/mailtemplate/show' %}
+                    {% if search %}
+                        {% set baseQuery = baseQuery ~ '&search=' ~ search %}
+                    {% endif %}
+                    {% if perPage != 25 %}
+                        {% set baseQuery = baseQuery ~ '&per_page=' ~ perPage %}
+                    {% endif %}
+
+                    {% if currentPage > 1 %}
+                        <a href="{{ baseQuery }}&page={{ currentPage - 1 }}" aria-label="Previous">&lsaquo; Prev</a>
+                    {% else %}
+                        <span class="mt-disabled">&lsaquo; Prev</span>
+                    {% endif %}
+
+                    {% set pages = [] %}
+                    {% if totalPages <= 7 %}
+                        {% for p in 1..totalPages %}
+                            {% set pages = pages|merge([p]) %}
+                        {% endfor %}
+                    {% else %}
+                        {% set pages = [1] %}
+                        {% if currentPage > 3 %}
+                            {% set pages = pages|merge(['...']) %}
+                        {% endif %}
+                        {% for p in max(2, currentPage - 1)..min(totalPages - 1, currentPage + 1) %}
+                            {% set pages = pages|merge([p]) %}
+                        {% endfor %}
+                        {% if currentPage < totalPages - 2 %}
+                            {% set pages = pages|merge(['...']) %}
+                        {% endif %}
+                        {% set pages = pages|merge([totalPages]) %}
+                    {% endif %}
+
+                    {% for p in pages %}
+                        {% if p == '...' %}
+                            <span class="mt-ellipsis">...</span>
+                        {% elseif p == currentPage %}
+                            <span class="mt-active" aria-current="page">{{ p }}</span>
+                        {% else %}
+                            <a href="{{ baseQuery }}&page={{ p }}">{{ p }}</a>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if currentPage < totalPages %}
+                        <a href="{{ baseQuery }}&page={{ currentPage + 1 }}" aria-label="Next">Next &rsaquo;</a>
+                    {% else %}
+                        <span class="mt-disabled">Next &rsaquo;</span>
+                    {% endif %}
+                </nav>
+            </div>
+        {% endif %}
+
+    {% else %}
+        <div class="mt-empty">
+            {% if search %}
+                <i data-lucide="search"></i>
+                <p>No templates match "<strong>{{ search }}</strong>".</p>
+                <a href="index.php?r=adm/mailtemplate/show{% if perPage != 25 %}&per_page={{ perPage }}{% endif %}"
+                   class="forma-button forma-button-v1"><i data-lucide="rotate-ccw"></i> Clear search</a>
+            {% else %}
+                <i data-lucide="mail-open"></i>
+                <p>No mail templates found.</p>
+                {% if Util_isSpecialUser() %}
+                    <a href="index.php?r=adm/mailtemplate/insert" class="forma-button"><i data-lucide="plus"></i> Add
+                        Mail Template</a>
+                {% endif %}
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="mt-delete-modal" tabindex="-1" role="dialog" aria-labelledby="mt-delete-modal-label"
+     aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header" style="border-bottom:1px solid #e5e7eb;padding:16px 20px">
+                <h5 class="modal-title" id="mt-delete-modal-label" style="font-weight:600;font-size:1rem">Delete Mail
+                    Template</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"
+                        style="border:none;background:none;font-size:1.25rem;cursor:pointer">&times;
+                </button>
+            </div>
+            <div class="modal-body" style="padding:20px;font-size:.875rem;line-height:1.6">
+                <p>You are about to delete the template:</p>
+                <p style="margin:8px 0"><code
+                            style="background:#fef2f2;color:#dc2626;padding:2px 8px;border-radius:4px;font-size:.8125rem"
+                            id="mt-delete-code"></code></p>
+                <p style="color:#6b7280">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer"
+                 style="border-top:1px solid #e5e7eb;padding:12px 20px;display:flex;justify-content:flex-end;gap:8px">
+                <button type="button" class="forma-button forma-button-v1" data-dismiss="modal">Cancel</button>
+                <a href="#" id="mt-delete-confirm-btn" class="forma-button"
+                   style="background:#dc2626;border-color:#dc2626;color:#fff">Delete Template</a>
+            </div>
+        </div>
+    </div>
+</div>
 
 <script>
-  $(document).ready(function() {
+    $(document).ready(function () {
+        // Per-page form submit on change
+        $('#mt-perpage').on('change', function () {
+            $('#mt-perpage-form').submit();
+        });
 
-      $('.activeChoice').on('click', function(e) {
-          var thisobj = $(this);
-          $.ajax({
-                  'url' : 'ajax.adm_server.php?r=adm/mailtemplate/setActive',
-                  'type' : 'GET',
-                  'data' : {
-                      'id' : thisobj.val()
-                  },
-                  'success' : function(data) {
-                  },
-                  'error' : function(request,error)
-                  {
-                      alert("Request: "+JSON.stringify(request));
-                  }
-              });
-      });
+        // AJAX toggle active
+        $('.activeChoice').on('click', function (e) {
+            var thisobj = $(this);
+            $.ajax({
+                'url': 'ajax.adm_server.php?r=adm/mailtemplate/setActive',
+                'type': 'GET',
+                'data': {'id': thisobj.val()},
+                'success': function (data) {
+                },
+                'error': function (request, error) {
+                    alert("Request: " + JSON.stringify(request));
+                }
+            });
+        });
 
-      $('.btn-test').on('click', function(e) {
-          e.preventDefault();
-          var href = $(this).attr('href');
-          const modal = new window.frontend.modules.Modal('mail-test','#content-container');
-          var btnLabel = "{{Lang_translate('_TEST', 'mailconfig')}}";
-          modal.Content = `<form style="width:60%;height:50%;margin: 20% auto;">
-                              <div id="alert-div" class="alert" role="alert" style="text-align:center;"></div>
-                              <label>Email Address:</label>
-                              <input type="email" id="email-field" class="form-control textfield" name="test_mail" value="" placeholder="Enter email address" required/>
-                              <small style="text-align:center;display:block;"><em>Enter recipients email separated by ';'</em></small>
-                              <a style ="margin:2% auto; display:block;" class="forma-button" id="testMail" href="`+href+`">` + btnLabel + `</a>
-                          </form>`;
-          modal.Title = "Test Email Template";
-          modal.Open();
-      });
+        // Test email modal
+        $('body').on('click', '.mt-btn-test', function (e) {
+            e.preventDefault();
+            var href = $(this).attr('href');
+            var modal = new window.frontend.modules.Modal('mail-test', '#content-container');
+            var btnLabel = "{{ Lang_translate('_TEST', 'mailconfig') }}";
+            modal.Content = '<form style="width:60%;height:50%;margin:20% auto;">' +
+                '<div id="alert-div" class="alert" role="alert" style="text-align:center;"></div>' +
+                '<label style="font-size:.875rem;margin-bottom:6px;display:block">Email Address:</label>' +
+                '<input type="email" id="email-field" class="form-control" name="test_mail" value="" placeholder="Enter email address" required/>' +
+                '<small style="text-align:center;display:block;margin-top:4px;color:#6b7280"><em>Enter recipients separated by \';\'</em></small>' +
+                '<a style="margin:12px auto;display:block;text-align:center" class="forma-button" id="testMail" href="' + href + '">' + btnLabel + '</a>' +
+                '</form>';
+            modal.Title = "Send Test Email";
+            modal.Open();
+        });
 
-      $('body').on("click","#testMail", function(e){
-          e.preventDefault();
-          var href = $(this).attr('href');
-          var recipient = $('#email-field').val();//$(this).prev('input').val();
-          var message = $('#alert-div');//$(this).next();
-          message.removeClass('alert-success').removeClass('alert-danger').empty();
-          if(recipient===""){
-              message.addClass('alert-danger').html("Please an email address");
-              return;
-          }
-          $.ajax({
-                  'url' : href + '&recipient=' + recipient,
-                  'type' : 'GET',
-                  'success' : function(data) {
-                      try {
-                          var response = JSON.parse(data);
-                          if (response.result === true) {
-                              message.addClass('alert-success').html("Email Testing successful");
-                          } else {
-                              message.addClass('alert-danger').html("Sending Test Email failed");
-                          }
-                      } catch (e) {
-                          alert('Check console log for debug messages.')
-                          console.log(data);
-                      }
-                  },
-                  'error' : function(request,error)
-                  {
-                      //alert("Request: "+JSON.stringify(request));
-                  }
-              });
-      })
-  });
+        $('body').on("click", "#testMail", function (e) {
+            e.preventDefault();
+            var href = $(this).attr('href');
+            var recipient = $('#email-field').val();
+            var message = $('#alert-div');
+            message.removeClass('alert-success alert-danger').empty();
+            if (recipient === "") {
+                message.addClass('alert-danger').html("Please enter an email address");
+                return;
+            }
+            $.ajax({
+                'url': href + '&recipient=' + recipient,
+                'type': 'GET',
+                'success': function (data) {
+                    try {
+                        var response = JSON.parse(data);
+                        if (response.result === true) {
+                            message.addClass('alert-success').html("Test email sent successfully");
+                        } else {
+                            message.addClass('alert-danger').html("Sending test email failed");
+                        }
+                    } catch (e) {
+                        console.log(data);
+                    }
+                },
+                'error': function (request, error) {
+                }
+            });
+        });
+
+        // Delete confirmation modal
+        $('body').on('click', '.mt-btn-delete', function (e) {
+            e.preventDefault();
+            var id = $(this).data('id');
+            var code = $(this).data('code');
+            $('#mt-delete-code').text(code);
+            $('#mt-delete-confirm-btn').attr('href', 'index.php?r=adm/mailtemplate/delete&id=' + id);
+            $('#mt-delete-modal').modal('show');
+        });
+    });
 </script>
-

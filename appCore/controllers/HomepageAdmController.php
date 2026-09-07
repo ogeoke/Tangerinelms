@@ -44,10 +44,54 @@ class HomepageAdmController extends AdmController
             'packages' => $packages,
             'currencyIcon' => $currencyIcon,
             'multitenancyModel' => $multitenancyModel,
-            'exchangeRate' => $this->fetchExchangeRate()
+            'exchangeRate' => $this->fetchExchangeRate(),
+            'isNigeria' => $this->isVisitorFromNigeria()
         ];
 
         $this->render('landing', $params);
+    }
+
+    private function isVisitorFromNigeria(): bool
+    {
+        $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+        if (!$ip) {
+            return false;
+        }
+
+        $url = 'https://free.freeipapi.com/api/json/' . urlencode($ip);
+
+        $ch = curl_init($url);
+
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 5,
+            CURLOPT_CONNECTTIMEOUT => 3,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_HTTPHEADER => [
+                'Accept: application/json'
+            ]
+        ]);
+
+        $response = curl_exec($ch);
+
+        if ($response === false) {
+            curl_close($ch);
+            return false;
+        }
+
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+        curl_close($ch);
+
+        if ($httpCode !== 200) {
+            return false;
+        }
+
+        $data = json_decode($response, true);
+
+        return isset($data['countryCode'])
+            && strtoupper($data['countryCode']) === 'NG';
     }
 
     private function fetchExchangeRate(): float
@@ -1544,7 +1588,7 @@ class HomepageAdmController extends AdmController
 
         $blocked_mails = blocked_mails();
         $email_domain = strtolower(substr(strrchr($email, "@"), 1));
-        if (in_array($email_domain, $blocked_mails)) {
+        if (isBlockedEmail($email)) {
             echo json_encode([
                 'success' => false,
                 'message' => 'Please use a valid business or organization email address.'

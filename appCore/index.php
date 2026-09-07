@@ -164,6 +164,7 @@ if (!empty($GLOBALS['req'])) {
 }
 
 Events::trigger('core.ai.widget');
+Events::trigger('knowledge.repository.widget');
 
 // -----------------------------------------------------------------------------
 

@@ -1,0 +1,58 @@
+.ka-widget__message-meta {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+    width: 100%;
+    margin: 0 0 .2rem;
+    color: #667085;
+    font-size: .68rem;
+}
+
+.ka-widget__message-meta .ka-widget__message-label {
+    margin: 0;
+    width: auto;
+    font-size: inherit;
+    font-weight: 600;
+    color: inherit;
+}
+
+.ka-widget__message-time {
+    color: #98a2b3;
+    font-weight: 400;
+}
+
+.ka-widget__message-separator {
+    color: #c0c6cf;
+}
+
+.ka-widget__message--user .ka-widget__message-meta {
+    justify-content: flex-end;
+}
+
+.ka-widget__message--assistant .ka-widget__message-meta {
+    justify-content: flex-start;
+}
+
+.ka-widget__date-separator {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    width: 100%;
+    margin: .5rem 0 .8rem;
+    color: #98a2b3;
+    font-size: .66rem;
+    font-weight: 600;
+}
+
+.ka-widget__date-separator::before,
+.ka-widget__date-separator::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #e4e7ec;
+}
+
+.ka-widget__date-separator span {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}

@@ -1661,7 +1661,8 @@ html body.theme-violet.light-skin.sidebar-mini.sidebar-collapse .sidebar-menu > 
   z-index: 99999 !important;
 }
 .main-sidebar{
-    padding-top: 0 !important;
+    /* Keep the regular LMS menu below the fixed application header. */
+    padding-top: var(--onegov-header-height, 80px) !important;
     border-radius: 0 !important;
 }
 .light-skin .main-sidebar{

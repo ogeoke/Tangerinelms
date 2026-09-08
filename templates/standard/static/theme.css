@@ -1833,6 +1833,13 @@ body.dark-skin .alert-secondary {
   color: var(--theme-text) !important;
 }
 
+/* Dashboard empty states use the client accent inside a dark parent card. */
+body.dark-skin .alert.alert-info.bg-theme.dashboard-empty-state {
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: #ffffff !important;
+}
+
 body.dark-skin .pagination .page-link,
 body.dark-skin .dataTables_wrapper .paginate_button > a,
 body.dark-skin .dataTables_wrapper .dataTables_length select,
@@ -2674,6 +2681,81 @@ body.dark-skin .folder_tree .ygtvfocus .ygtvlabel:hover {
   color: var(--theme-heading) !important;
 }
 
+/* Folder/YUI trees also paint odd rows and table cells with legacy light
+   backgrounds. Reset the widget's full painted surface, not only its label. */
+body.dark-skin .ygtvlabel,
+body.dark-skin .ygtvlabel:link,
+body.dark-skin .ygtvlabel:visited,
+body.dark-skin .ygtvlabel:hover,
+body.dark-skin .ygtvcontent,
+body.dark-skin table.ygtvtable,
+body.dark-skin table.ygtvtable td,
+body.dark-skin tr.ygtvrow > td,
+body.dark-skin .folder_tree .ygtvitem,
+body.dark-skin .folder_tree .ygtvitem table,
+body.dark-skin .folder_tree .ygtvitem tr,
+body.dark-skin .folder_tree .ygtvitem td,
+body.dark-skin .folder_tree .table_odd,
+body.dark-skin .folder_tree .table_odd td,
+body.dark-skin .node-treeview1 {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .folder_tree table:hover tr td,
+body.dark-skin .folder_tree table:hover tr td.ygtvroot,
+body.dark-skin .node-treeview1:hover {
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .node-treeview1.node-selected,
+body.dark-skin .node-treeview1.node-checked {
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--color-primary-text, #ffffff) !important;
+}
+
+/* Legacy filters set their links to black in the light skin. */
+body.dark-skin .quick_search_form a,
+body.dark-skin .quick_search_form .advanced_search,
+body.dark-skin .std_block .advanced_search {
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .quick_search_form a:hover {
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .advanced_search_options {
+  background-color: var(--theme-surface-muted) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+/* Administrator permissions are rendered as light-only sections by the
+   legacy rules page. */
+body.dark-skin .perm-main-category {
+  border-color: var(--theme-border) !important;
+}
+
+body.dark-skin .perm-main-category h3,
+body.dark-skin .perm-section-title {
+  color: var(--theme-primary-text) !important;
+}
+
+body.dark-skin .perm-section {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .perm-section .form-check-label {
+  color: var(--theme-text) !important;
+}
+
 body.dark-skin .yui-dt,
 body.dark-skin .yui-dt table,
 body.dark-skin .yui-dt .yui-dt-hd,
@@ -2904,6 +2986,90 @@ body.dark-skin .supportdesk-dashboard .sd-rt-view:hover {
   background-color: var(--color-primary) !important;
   border-color: var(--color-primary) !important;
   color: var(--color-primary-text, #ffffff) !important;
+}
+
+/* Support Desk's ticket form has a separate light palette from the shared
+   .box styles, so its controls and sidebar need an explicit dark counterpart. */
+body.dark-skin .sd-create-page,
+body.dark-skin .sd-create-page .box,
+body.dark-skin .sd-create-page .box-header,
+body.dark-skin .sd-create-page .box-body,
+body.dark-skin .sd-create-page .box-footer {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .sd-create-page .box,
+body.dark-skin .sd-create-page .box-header,
+body.dark-skin .sd-create-page .box-body,
+body.dark-skin .sd-create-page .box-footer {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+}
+
+body.dark-skin .sd-create-page .box-header__icon,
+body.dark-skin .sd-create-page .box-header__title,
+body.dark-skin .sd-create-page .sd-tips__icon,
+body.dark-skin .sd-create-page .sd-tips__title {
+  color: var(--theme-primary-text) !important;
+}
+
+body.dark-skin .sd-create-page .box-header__subtitle,
+body.dark-skin .sd-create-page .sd-field__help,
+body.dark-skin .sd-create-page .sd-dropzone__meta,
+body.dark-skin .sd-create-page .sd-file-counter {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .sd-create-page .sd-input-group,
+body.dark-skin .sd-create-page .sd-control,
+body.dark-skin .sd-create-page .sd-select {
+  background-color: var(--theme-control) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-control-text) !important;
+}
+
+body.dark-skin .sd-create-page .sd-input-icon {
+  background-color: var(--theme-primary-soft) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-primary-text) !important;
+}
+
+body.dark-skin .sd-create-page .sd-select option {
+  background-color: var(--theme-control) !important;
+  color: var(--theme-control-text) !important;
+}
+
+body.dark-skin .sd-create-page .sd-dropzone,
+body.dark-skin .sd-create-page .sd-tips {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+  box-shadow: 0 6px 20px var(--theme-shadow) !important;
+}
+
+body.dark-skin .sd-create-page .sd-dropzone__icon,
+body.dark-skin .sd-create-page .sd-tips__header {
+  background-color: var(--theme-primary-soft) !important;
+  border-color: var(--theme-border) !important;
+}
+
+body.dark-skin .sd-create-page .sd-dropzone__icon,
+body.dark-skin .sd-create-page .sd-dropzone__title,
+body.dark-skin .sd-create-page .sd-tips__intro,
+body.dark-skin .sd-create-page .sd-tips__list li,
+body.dark-skin .sd-create-page .sd-tips__check,
+body.dark-skin .sd-create-page .sd-file-chip {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .sd-create-page .sd-dropzone__icon,
+body.dark-skin .sd-create-page .sd-tips__check {
+  color: var(--theme-primary-text) !important;
+}
+
+body.dark-skin .sd-create-page .sd-tips__list li:not(:last-child),
+body.dark-skin .sd-create-page .sd-description .tox-tinymce {
+  border-color: var(--theme-border) !important;
 }
 
 /* Select2 replaces native selects with its own light surface. */
@@ -3590,4 +3756,242 @@ body.dark-skin .kr-preview-layout .kr-preview-status--archived,
 body.dark-skin .kr-preview-layout .kr-preview-status--expired {
   background-color: var(--theme-primary-soft) !important;
   color: var(--theme-primary-text) !important;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Dark-mode finishing pass                                                   */
+/*                                                                            */
+/* A few legacy tabs and newer feature widgets keep their own light palette.  */
+/* Keep their structure intact, but map their surfaces, headings, and icons   */
+/* to the shared dark tokens.                                                  */
+/* -------------------------------------------------------------------------- */
+
+/* Some tab implementations put .active on the list item instead of the link. */
+body.dark-skin .tabs-wrapper > ul > li > a {
+  background-color: var(--theme-surface-muted) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .tabs-wrapper > ul > li.active > a,
+body.dark-skin .tabs-wrapper > ul > li > a.active {
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--color-primary-text, #ffffff) !important;
+}
+
+/* Bootstrap's .nav-link:not(.active) rule sees the link as inactive when
+   .active lives on its parent li. Match that cascade explicitly. */
+body.dark-skin .tabs-wrapper > ul.nav-pills > li.active > a.nav-link,
+body.dark-skin .tabs-wrapper > ul.nav-tabs > li.active > a.nav-link,
+body.dark-skin .tabs-wrapper > ul > li.active > a.nav-link {
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--color-primary-text, #ffffff) !important;
+}
+
+body.dark-skin .tabs-wrapper .tab-content h2,
+body.dark-skin .tabs-wrapper .tab-content h3,
+body.dark-skin .tabs-wrapper .tab-content h4,
+body.dark-skin .tabs-wrapper .tab-content h5,
+body.dark-skin .tabs-wrapper .tab-content h6,
+body.dark-skin .tabs-wrapper .tab-content .section-title {
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .tabs-wrapper .tab-content .text-muted,
+body.dark-skin .tabs-wrapper .tab-content small,
+body.dark-skin .tabs-wrapper .tab-content .form-text {
+  color: var(--theme-text-muted) !important;
+}
+
+/* Knowledge Assistant administration dashboard. */
+body.dark-skin .ka-tabs {
+  border-color: var(--theme-border) !important;
+}
+
+body.dark-skin .ka-tabs a {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .ka-tabs a.is-active {
+  background-color: var(--theme-primary-soft) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--theme-primary-text) !important;
+}
+
+body.dark-skin .ka-admin-dashboard,
+body.dark-skin .ka-admin-dashboard .ka-stat,
+body.dark-skin .ka-admin-dashboard .ka-card,
+body.dark-skin .ka-admin-dashboard .ka-admin-panel {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .ka-admin-dashboard .ka-stat,
+body.dark-skin .ka-admin-dashboard .ka-card,
+body.dark-skin .ka-admin-dashboard .ka-admin-panel {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  box-shadow: 0 5px 16px var(--theme-shadow) !important;
+}
+
+body.dark-skin .ka-admin-dashboard .ka-stat span,
+body.dark-skin .ka-admin-dashboard .ka-admin-kpis .ka-stat small,
+body.dark-skin .ka-admin-dashboard .ka-admin-panel header p,
+body.dark-skin .ka-admin-dashboard .ka-admin-empty,
+body.dark-skin .ka-admin-dashboard .ka-admin-usage-chart small,
+body.dark-skin .ka-admin-dashboard .ka-admin-metric-bars span,
+body.dark-skin .ka-admin-dashboard .ka-admin-footnote,
+body.dark-skin .ka-admin-dashboard .ka-admin-health-list dt,
+body.dark-skin .ka-admin-dashboard .ka-admin-ranked-list strong,
+body.dark-skin .ka-admin-dashboard .ka-admin-gap-list span {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .ka-admin-dashboard .ka-stat strong,
+body.dark-skin .ka-admin-dashboard .ka-admin-panel h2,
+body.dark-skin .ka-admin-dashboard .ka-admin-panel header > strong,
+body.dark-skin .ka-admin-dashboard .ka-admin-confidence b,
+body.dark-skin .ka-admin-dashboard .ka-admin-health-list dd,
+body.dark-skin .ka-admin-dashboard .ka-admin-ranked-list span,
+body.dark-skin .ka-admin-dashboard .ka-admin-gap-list strong {
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .ka-admin-dashboard .ka-admin-panel header a {
+  color: var(--theme-primary-text) !important;
+}
+
+body.dark-skin .ka-admin-dashboard .ka-admin-usage-chart,
+body.dark-skin .ka-admin-dashboard .ka-admin-health-list > div,
+body.dark-skin .ka-admin-dashboard .ka-admin-ranked-list li,
+body.dark-skin .ka-admin-dashboard .ka-admin-gap-list li {
+  border-color: var(--theme-border) !important;
+}
+
+body.dark-skin .ka-admin-dashboard .ka-admin-metric-bars i,
+body.dark-skin .ka-admin-dashboard .ka-admin-confidence > div {
+  background-color: var(--theme-surface-muted) !important;
+}
+
+body.dark-skin .ka-admin-dashboard .ka-admin-confidence > div {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .ka-admin-dashboard .ka-admin-health.is-healthy {
+  background-color: rgba(34, 197, 94, 0.16) !important;
+  color: #86efac !important;
+}
+
+body.dark-skin .ka-admin-dashboard .ka-admin-health.is-attention {
+  background-color: var(--theme-danger-soft) !important;
+  color: #fca5a5 !important;
+}
+
+/* Knowledge Repository administration cards and results table. */
+body.dark-skin .kr-page .kr-stat-card,
+body.dark-skin .kr-page .kr-filter-bar,
+body.dark-skin .kr-page .kr-items-card,
+body.dark-skin .kr-page .kr-table-frame,
+body.dark-skin .kr-page .kr-table {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+  box-shadow: 0 5px 16px var(--theme-shadow) !important;
+}
+
+body.dark-skin .kr-page .kr-stat-card:hover {
+  background-color: var(--theme-surface-raised) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .kr-page .kr-stat-label,
+body.dark-skin .kr-page .kr-page-size,
+body.dark-skin .kr-page .kr-items-header p {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .kr-page .kr-stat-value,
+body.dark-skin .kr-page .kr-items-header h3,
+body.dark-skin .kr-page .kr-stat-icon {
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .kr-page .kr-table th {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .kr-page .kr-table th a {
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .kr-page .kr-table th i {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .kr-page .kr-table td {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .kr-page .kr-table tbody tr:hover,
+body.dark-skin .kr-page .kr-table tbody tr:hover > td {
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .kr-page .kr-col-title a {
+  color: var(--theme-primary-text) !important;
+}
+
+body.dark-skin .kr-page .kr-action-btn {
+  background-color: var(--theme-surface-raised) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .kr-page .kr-table-footer,
+body.dark-skin .kr-page .kr-empty-state {
+  color: var(--theme-text-muted) !important;
+}
+
+/* Scheduler metric cards use inline page CSS with light text values. */
+body.dark-skin .scheduler-stat-row .stat-card {
+  background-color: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+  box-shadow: 0 5px 16px var(--theme-shadow) !important;
+}
+
+body.dark-skin .scheduler-stat-row .stat-card .stat-card-label {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .scheduler-stat-row .stat-card .stat-card-value {
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .scheduler-stat-row .stat-card--total .stat-card-value,
+body.dark-skin .scheduler-stat-row .stat-card--total .stat-card-icon {
+  color: var(--theme-primary-text) !important;
+}
+
+body.dark-skin .scheduler-stat-row .stat-card--enabled .stat-card-value,
+body.dark-skin .scheduler-stat-row .stat-card--enabled .stat-card-icon {
+  color: #34d399 !important;
+}
+
+body.dark-skin .scheduler-stat-row .stat-card--disabled .stat-card-value,
+body.dark-skin .scheduler-stat-row .stat-card--disabled .stat-card-icon {
+  color: #ff7668 !important;
+}
+
+/* Legacy admin tables use black PNG action icons. Invert only the standard
+   interface assets, leaving uploaded/content images untouched. */
+body.dark-skin .std_block img[src*="standard/"],
+body.dark-skin .yui-dt img[src*="standard/"],
+body.dark-skin .dataTable img[src*="standard/"] {
+  filter: brightness(0) invert(1);
 }

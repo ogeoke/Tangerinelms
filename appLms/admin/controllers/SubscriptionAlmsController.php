@@ -591,6 +591,8 @@ class SubscriptionAlmsController extends AlmsController
             '[lastname]' => $userData->lastname,
             '[course]' => $course_info['name'],
             '[username]' => $username,
+            '[course_start_date]' => $course_info['date_begin'],
+            '[course_end_date]' => $course_info['date_end'],
           ];
 
           // message to user that is modified
@@ -894,6 +896,8 @@ class SubscriptionAlmsController extends AlmsController
                   '[lastname]' => $uinfo[ACL_INFO_LASTNAME],
                   '[username]' => $userid,
                   '[course]' => $formaCourse->course_info['name'],
+                  '[course_start_date]' => $formaCourse->course_info['date_begin'],
+                  '[course_end_date]' => $formaCourse->course_info['date_end'],
                 ];
 
                 // message to user that is odified
@@ -1099,6 +1103,8 @@ class SubscriptionAlmsController extends AlmsController
           '[lastname]' => $uinfo[ACL_INFO_LASTNAME],
           '[course]' => $course_info['name'],
           '[username]' => \FormaLms\lib\Forma::getAclManager()->relativeId($uinfo[ACL_INFO_USERID]),
+          '[course_start_date]' => $course_info['date_begin'],
+          '[course_end_date]' => $course_info['date_end'],
         ];
 
         // User Subscribe to course
@@ -1107,7 +1113,7 @@ class SubscriptionAlmsController extends AlmsController
           'details' => "User subscribed to course: <br>" .
             "Userid: $id_user , Username: $username <br>" .
             "Course Code: {$course_info['code']} <br>" .
-            "Course Name: {$course_info['nam']}",
+            "Course Name: {$course_info['name']}",
           'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
           'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
         ]);
@@ -3898,6 +3904,8 @@ class SubscriptionAlmsController extends AlmsController
     $array_subst = [
       '[url]' => FormaLms\lib\Get::site_url(),
       '[course]' => $course_info['name'],
+      '[course_start_date]' => $course_info['date_begin'],
+      '[course_end_date]' => $course_info['date_end'],
     ];
     if (!empty($approve_user)) {
       $msg_composer = new EventMessageComposer();

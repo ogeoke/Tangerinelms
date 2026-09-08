@@ -693,6 +693,7 @@ function insforum()
     $recipients = '';
     if (!empty($recipients)) {
         require_once _base_ . '/lib/lib.eventmanager.php';
+        $course_dates = getCourseDates(PUBLIC_FORUM_COURSE_ID);
 
         $msg_composer = new EventMessageComposer();
 
@@ -700,7 +701,10 @@ function insforum()
         $msg_composer->setBodyLangText('email', '_NEW_FORUM_BODY', ['[url]' => FormaLms\lib\Get::site_url(),
             '[course]' => PUBLIC_FORUM_COURSE_NAME,
             '[title]' => $_POST['title'],
-            '[text]' => $_POST['description'], ]);
+            '[text]' => $_POST['description'],
+            '[course_start_date]' => $course_dates[0],
+            '[course_end_date]' => $course_dates[1],
+        ]);
 
         $msg_composer->setBodyLangText('sms', '_NEW_FORUM_BODY_SMS', ['[url]' => FormaLms\lib\Get::site_url(),
             '[course]' => PUBLIC_FORUM_COURSE_NAME,
@@ -1938,7 +1942,7 @@ function insthread()
 	WHERE idForum = '$id_forum'");
 
     $course_name = PUBLIC_FORUM_COURSE_NAME;
-
+    $course_dates = getCourseDates(PUBLIC_FORUM_COURSE_ID);
     // launch notify
     require_once _base_ . '/lib/lib.eventmanager.php';
 
@@ -1948,7 +1952,10 @@ function insthread()
     $msg_composer->setBodyLangText('email', '_NEW_THREAD_INSERT_IN_FORUM', ['[url]' => FormaLms\lib\Get::site_url(),
         '[course]' => PUBLIC_FORUM_COURSE_NAME,
         '[forum_title]' => $forum_title,
-        '[thread_title]' => $_POST['title'], ]);
+        '[thread_title]' => $_POST['title'], 
+        '[course_start_date]' => $course_dates[0],
+        '[course_end_date]' => $course_dates[1],
+    ]);
 
     $msg_composer->setBodyLangText('sms', '_NEW_THREAD_INSERT_IN_FORUM_SMS', ['[url]' => FormaLms\lib\Get::site_url(),
         '[course]' => PUBLIC_FORUM_COURSE_NAME,
@@ -3167,14 +3174,17 @@ function insmessage()
 
     // launch notify
     require_once _base_ . '/lib/lib.eventmanager.php';
-
+    $course_dates = getCourseDates(PUBLIC_FORUM_COURSE_ID);
     $msg_composer = new EventMessageComposer();
 
     $msg_composer->setSubjectLangText('email', '_SUBJECT_NOTIFY_MESSAGE', false);
     $msg_composer->setBodyLangText('email', '_NEW_MESSAGE_INSERT_IN_THREAD', ['[url]' => FormaLms\lib\Get::site_url(),
         '[course]' => PUBLIC_FORUM_COURSE_NAME,
         '[forum_title]' => $forum_title,
-        '[thread_title]' => $_POST['title'], ]);
+        '[thread_title]' => $_POST['title'], 
+        '[course_start_date]' => $course_dates[0],
+        '[course_end_date]' => $course_dates[1],
+    ]);
 
     $msg_composer->setBodyLangText('sms', '_NEW_MESSAGE_INSERT_IN_THREAD_SMS', ['[url]' => FormaLms\lib\Get::site_url(),
         '[course]' => PUBLIC_FORUM_COURSE_NAME,

@@ -558,6 +558,8 @@ class CatalogLmsController extends LmsController
                 '[course]' => $course_info['name'],
                 '[firstname]' => $userinfo[ACL_INFO_FIRSTNAME],
                 '[lastname]' => $userinfo[ACL_INFO_LASTNAME],
+                '[course_start_date]' => $course_info['date_begin'],
+                '[course_end_date]' => $course_info['date_end'],
             ];
 
             $msg_composer = new EventMessageComposer('subscribe', 'lms');

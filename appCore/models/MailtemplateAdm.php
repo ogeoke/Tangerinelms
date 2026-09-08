@@ -47,7 +47,9 @@ class MailtemplateAdm extends Model
         'classroom_date' => 'Classroom date',
         'url' => 'Site Url',
         'password_reset_link' => 'Password Reset Link',
-        'dynamic_link' => 'Dynamic Site Url associated with sub-domain'
+        'dynamic_link' => 'Dynamic Site Url associated with sub-domain',
+        'course_start_date' => 'Course Start Date',
+        'course_end_date' => 'Course End Date',
     ];
 
 

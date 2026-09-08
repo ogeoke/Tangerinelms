@@ -1293,10 +1293,10 @@ class MessageModule implements Accessible
                         } elseif ($_POST['msg_course_filter'] != 0 && is_numeric($_POST['msg_course_filter'])) {
                             $idCourse = sanitizeData($_POST['msg_course_filter']);
 
-                            $query_course = 'SELECT name FROM %lms_course WHERE idCourse = ' . $idCourse;
+                            $query_course = 'SELECT name, date_begin, date_end FROM %lms_course WHERE idCourse = ' . $idCourse;
 
                             $course_result = $this->db->fetch_row(sql_query($query_course));
-                            list($name) = $course_result;
+                            list($name, $course_start_date, $course_end_date) = $course_result;
                             $course_name = $name;
                             $is_course = true;
                         } else {
@@ -1318,7 +1318,9 @@ class MessageModule implements Accessible
                         } else {
                             $msg_composer->setBodyLangText('email', '_YOU_RECIVE_MSG_TEXT_COURSE', ['[url]' => _MESSAGE_PL_URL,
                                                                                                             '[course]' => $course_name,
-                                                                                                            '[from]' => \FormaLms\lib\FormaUser::getCurrentUser()->getUsername(), ]);
+                                                                                                            '[from]' => \FormaLms\lib\FormaUser::getCurrentUser()->getUsername(),
+                                                                                                            '[course_start_date]' => $course_start_date,
+                                                                                                            '[course_end_date]' => $course_end_date, ]);
 
                             $msg_composer->setBodyLangText('sms', '_YOU_RECIVE_MSG_TEXT_SMS_COURSE', ['[url]' => _MESSAGE_PL_URL,
                                                                                                             '[course]' => $course_name,

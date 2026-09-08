@@ -416,7 +416,9 @@ class FormaConnectorFormaCourses extends FormaConnector
                     $msg_composer->setSubjectLangText('email', '_ALERT_SUBJECT', false);
                     $msg_composer->setBodyLangText('email', '_ALERT_TEXT', ['[url]' => FormaLms\lib\Get::site_url(),
                                                                                     '[course_code]' => $row['code'],
-                                                                                    '[course]' => $row['name'], ]);
+                                                                                    '[course]' => $row['name'],
+                                                                                    '[course_start_date]' => $row['date_begin'],
+                                                                                    '[course_end_date]' => $row['date_end'], ]);
 
                     $msg_composer->setBodyLangText('sms', '_ALERT_TEXT_SMS', ['[url]' => FormaLms\lib\Get::site_url(),
                                                                                     '[course_code]' => $row['code'],

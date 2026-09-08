@@ -496,6 +496,8 @@ class CourseSubscribe_Manager
             '[username]' => $userid,
             '[course]' => $formaCourse->course_info['name'],
             '[course_code]' => $formaCourse->course_info['code'],
+            '[course_start_date]' => $formaCourse->course_info['date_begin'],
+            '[course_end_date]' => $formaCourse->course_info['date_end'],
         ];
 
         if ($idDate) {
@@ -945,6 +947,8 @@ class CourseSubscribe_Manager
             $array_subst = [
                 '[user]' => $acl_man->getUserName($idUser),
                 '[course]' => $cd->getValue('name'),
+                '[course_start_date]' => $cd->getValue('date_begin'),
+                '[course_end_date]' => $cd->getValue('date_end'),
             ];
 
             $msg_composer = new EventMessageComposer();

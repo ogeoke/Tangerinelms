@@ -91,9 +91,9 @@ $(document).on('click', '.show-all-dates-popup', function (e) {
 
 <div id='container'>
 	{% if recentlyViewedCourses is not empty %}
-		<h4 class="page-header course__last-visited col-xs-12">
+		<h4 class="page-header course__last-visited">
 			<strong>
-				Recently Viewed Course
+				Recently Viewed Course{% if recentlyViewedCourses|length > 1 %}s{% endif %}
 			</strong>
 		</h4>
 		<div class="mycourses-list course-box__last-visited-container">

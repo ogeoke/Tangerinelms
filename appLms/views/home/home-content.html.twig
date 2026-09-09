@@ -40,9 +40,9 @@
     <div class="col-md-12 my-20">
         {# Recently Viewed Courses #}
         {% if recentlyViewedCourses is not empty %}
-            <h4 class="page-header course__last-visited col-xs-12">
+            <h4 class="page-header course__last-visited">
                 <strong>
-                    Recently Viewed Course
+                    Recently Viewed Course{% if recentlyViewedCourses|length > 1 %}s{% endif %}
                 </strong>
             </h4>
             <div class="mycourses-list course-box__last-visited-container">

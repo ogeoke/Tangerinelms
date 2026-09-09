@@ -30,7 +30,7 @@ function GetAdminPanel()
   }
   $ret_str .= '<li>
             <a id="logout"  href="' . FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _logout_ . '">
-                <i data-lucide="power" aria-hidden="true"></i>&nbsp;' . Lang::t('_LOGOUT', 'standard') . '</span>
+                <i data-lucide="log-out" aria-hidden="true"></i>&nbsp;' . Lang::t('_LOGOUT', 'standard') . '
             </a>
           </li>
     </ul>
@@ -441,7 +441,7 @@ function getAdminProfile()
             </a>
             <div class="dropdown-divider"></div>
               {$profileLink}
-              <a class="dropdown-item" href="{$logoutUrl}"><i data-lucide="lock" class="text-muted me-2" aria-hidden="true"></i> Logout</a>
+              <a class="dropdown-item" href="{$logoutUrl}"><i data-lucide="log-out" class="text-muted me-2" aria-hidden="true"></i> Logout</a>
           </li>
           </ul>
           </li>

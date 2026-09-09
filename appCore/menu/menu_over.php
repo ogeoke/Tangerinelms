@@ -170,7 +170,7 @@ function getAdminSidebar()
 		  <div class="multinav-scroll" style="height: 100%;">
 			  <ul class="sidebar-menu" data-widget="tree">
 				<li class="header">Main Menu</li>
-        <li' . $dashboard_active . '><a href="index.php?r=adm/dashboard/show"><i class="icon-Layout-4-blocks"><span class="path1"></span><span class="path2"></span></i><span>Dashboard</span></a></li>';
+        <li' . $dashboard_active . '><a href="index.php?r=adm/dashboard/show"><i data-lucide="layout-dashboard" aria-hidden="true"></i><span>Dashboard</span></a></li>';
 
   $menu = CoreMenu::getList(['framework', 'alms']);
   $menu_html = '';

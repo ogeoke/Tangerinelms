@@ -26,7 +26,7 @@
             {% if course.selling == 0 %}
                 {% if course.subscribe_method == 2 or course.subscribe_method == 1 %}
                     {% if course.date_end is empty or course.date_end >= "now"|date("Y-m-d") %}
-                        <a class="forma-button course-box__cta__button" style="border-radius: 0" title="{{ course.name }}"
+                        <a class="forma-button course-box__cta__button forma-button--secondary" style="border-radius: 0" title="{{ course.name }}"
                         rel="{{ course.rel }}" data-target="course-box__modal_{{ course.courseId }}"
                         onclick ="chooseEdition({{ course.idCourse }})">
                             {% if course.subscribe_method == 2 %}
@@ -40,14 +40,14 @@
                     {% endif %}
 
                 {% elseif course.subscribe_method == 0 %}
-                    <a class="forma-button course-box__cta__button" style="border-radius: 0" title="{{ course.name }}"
+                    <a class="forma-button course-box__cta__button forma-button--disabled inherit-border" style="border-radius: 0" title="{{ course.name }}"
                        rel="{{ course.rel }}" href="javascript:void(0);">
                         <span class="forma-button__label">{{ Lang_translate('_COURSE_S_GODADMIN', 'catalogue') }}</span>
                     </a>
                 {% endif %}
             {% else %}
                 {% if course.in_cart %}
-                    <a href="javascript:void(0);" class="forma-button forma-button--primary">
+                    <a href="javascript:void(0);" class="forma-button forma-button--secondary">
                         <p class="forma-button__label">{{ Lang_translate('_COURSE_IN_CART', 'catalogue') }}</p>
                     </a>
                 {% else %}

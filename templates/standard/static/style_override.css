@@ -4042,7 +4042,8 @@ body .mycourses-list .course-card {
   background: #ffffff !important;
   border: 1px solid #eef0f2 !important;
   border-radius: 16px !important;
-  overflow: hidden !important;
+  position: relative !important;
+  overflow: visible !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
   display: flex !important;
   flex-direction: column !important;
@@ -4055,6 +4056,14 @@ body .mycourses-list .course-card {
 body .mycourses-list .course-card:hover {
   transform: translateY(-4px) !important;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08) !important;
+}
+
+.course-card:has(.open),
+.course-card:has(.show),
+.course-card:has(.course-card__overlay.open),
+.course-card:has(.course-card__overlay.show),
+.course-card.open {
+  z-index: 100 !important;
 }
 
 /* Cover Image */
@@ -4086,15 +4095,26 @@ body .mycourses-list .course-card__cover-img {
 
 /* Options Overlay */
 .course-card__overlay,
-body .mycourses-list .course-card__overlay {
+body .mycourses-list .course-card__overlay,
+body .mycourses-list .course-card .course-card__overlay {
   position: absolute !important;
   top: 12px !important;
   right: 12px !important;
-  z-index: 10 !important;
+  left: auto !important;
+  bottom: auto !important;
+  width: 32px !important;
+  height: 32px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  z-index: 20 !important;
   pointer-events: auto !important;
 }
 
+.course-card__options-icon,
 .course-card__overlay i.glyphicon-option-horizontal,
+.course-card__overlay .course-card__options-icon,
+.course-card__overlay i[data-lucide],
+.course-card__overlay svg.lucide,
 body .mycourses-list .course-card__overlay i.glyphicon-option-horizontal {
   background: rgba(255, 255, 255, 0.9) !important;
   border-radius: 50% !important;
@@ -4107,12 +4127,87 @@ body .mycourses-list .course-card__overlay i.glyphicon-option-horizontal {
   color: #374151 !important;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15) !important;
   font-size: 14px !important;
-  transition: background 0.2s ease !important;
+  transition: background 0.2s ease, color 0.2s ease !important;
+  position: relative !important;
+  top: auto !important;
+  right: auto !important;
+  margin: 0 !important;
 }
 
-.course-card__overlay i.glyphicon-option-horizontal:hover {
+.course-card__overlay:hover i.glyphicon-option-horizontal,
+.course-card__overlay:hover .course-card__options-icon,
+.course-card__overlay:hover i[data-lucide],
+.course-card__overlay:hover svg.lucide,
+.course-card__overlay i.glyphicon-option-horizontal:hover,
+.course-card__overlay .course-card__options-icon:hover {
   background: #ffffff !important;
   color: #111827 !important;
+}
+
+.course-card__overlay svg.lucide {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+/* Course Card Dropdown Menu (Tight 4px gap, no cropping, high z-index) */
+.course-card__overlay .dropdown-menu,
+body .mycourses-list .course-card .dropdown-menu,
+body .mycourses-list .course-card__overlay .dropdown-menu {
+  pointer-events: auto !important;
+  position: absolute !important;
+  top: calc(100% + 4px) !important;
+  right: 0 !important;
+  left: auto !important;
+  bottom: auto !important;
+  margin: 0 !important;
+  margin-top: 0 !important;
+  min-width: 150px !important;
+  background-color: #ffffff !important;
+  border: 1px solid #eef2f5 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
+  padding: 6px 0 !important;
+  z-index: 1050 !important;
+}
+
+.course-card__overlay.open .dropdown-menu,
+.course-card__overlay.show .dropdown-menu,
+.course-card__overlay .dropdown-menu.show,
+body .mycourses-list .course-card__overlay.open .dropdown-menu,
+body .mycourses-list .course-card__overlay.show .dropdown-menu,
+body .mycourses-list .course-card.open .dropdown-menu {
+  display: block !important;
+}
+
+.course-card__overlay .dropdown-menu li,
+body .mycourses-list .course-card .dropdown-menu li {
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.course-card__overlay .dropdown-menu li a,
+.course-card__overlay .dropdown-menu .dropdown-item,
+body .mycourses-list .course-card .dropdown-menu li a,
+body .mycourses-list .course-card .dropdown-menu .dropdown-item {
+  display: flex !important;
+  align-items: center !important;
+  padding: 8px 16px !important;
+  color: #374151 !important;
+  font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+  transition: background-color 0.15s ease, color 0.15s ease !important;
+}
+
+.course-card__overlay .dropdown-menu li a:hover,
+.course-card__overlay .dropdown-menu .dropdown-item:hover,
+body .mycourses-list .course-card .dropdown-menu li a:hover,
+body .mycourses-list .course-card .dropdown-menu .dropdown-item:hover {
+  background-color: #f3f4f6 !important;
+  color: var(--color-primary) !important;
 }
 
 /* Card Body */
@@ -4300,19 +4395,79 @@ body .mycourses-list .course-card ._course-box__cta a.forma-button:hover {
   color: #ffffff !important;
 }
 
+/* Secondary CTA Buttons: Subscribe, Request approval, Add to cart */
+.course-card .forma-button.forma-button--secondary,
+.course-card a.forma-button.forma-button--secondary,
+.course-card .course-card__btn--secondary,
+.course-card a.course-card__btn--secondary,
+body .mycourses-list .course-card ._course-box__cta a.forma-button.forma-button--secondary,
+body .mycourses-list .course-card ._course-box__cta a.forma-button[onclick*="subscribeToCourse"],
+body .mycourses-list .course-card ._course-box__cta a.forma-button[onclick*="chooseEdition"]:not(.forma-button--disabled),
+body .mycourses-list ._course-box__cta a.forma-button.forma-button--secondary,
+body .mycourses-list ._course-box__cta a.forma-button[onclick*="subscribeToCourse"],
+body .mycourses-list ._course-box__cta a.forma-button[onclick*="chooseEdition"]:not(.forma-button--disabled) {
+  background-color: var(--color-secondary) !important;
+  border-color: var(--color-secondary) !important;
+  color: #ffffff !important;
+}
+
+.course-card .forma-button.forma-button--secondary:hover,
+.course-card a.forma-button.forma-button--secondary:hover,
+.course-card .course-card__btn--secondary:hover,
+.course-card a.course-card__btn--secondary:hover,
+body .mycourses-list .course-card ._course-box__cta a.forma-button.forma-button--secondary:hover,
+body .mycourses-list .course-card ._course-box__cta a.forma-button[onclick*="subscribeToCourse"]:hover,
+body .mycourses-list .course-card ._course-box__cta a.forma-button[onclick*="chooseEdition"]:not(.forma-button--disabled):hover,
+body .mycourses-list ._course-box__cta a.forma-button.forma-button--secondary:hover,
+body .mycourses-list ._course-box__cta a.forma-button[onclick*="subscribeToCourse"]:hover,
+body .mycourses-list ._course-box__cta a.forma-button[onclick*="chooseEdition"]:not(.forma-button--disabled):hover {
+  background-color: var(--color-secondary) !important;
+  border-color: var(--color-secondary) !important;
+  filter: brightness(0.9) !important;
+  color: #ffffff !important;
+}
+
+/* Disabled buttons: Waiting, Max participants reached, Disabled */
+.course-card .forma-button.forma-button--disabled,
+.course-card a.forma-button.forma-button--disabled,
+body .mycourses-list .course-card ._course-box__cta a.forma-button.forma-button--disabled,
+body .mycourses-list .course-card ._course-box__cta a.forma-button:not([href*="op=aula"]):not([onclick*="subscribeToCourse"]):not([onclick*="chooseEdition"]):not(.forma-button--secondary) {
+  background-color: #e5e7eb !important;
+  border-color: #e5e7eb !important;
+  color: #6b7280 !important;
+  cursor: not-allowed !important;
+  pointer-events: none !important;
+  filter: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.course-card .forma-button.forma-button--disabled .forma-button__label,
+.course-card a.forma-button.forma-button--disabled .forma-button__label,
+body .mycourses-list .course-card ._course-box__cta a.forma-button.forma-button--disabled .forma-button__label {
+  color: #6b7280 !important;
+}
+
 .course-card .forma-button .forma-button__label {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   gap: 6px !important;
-  color: #ffffff !important;
+  color: inherit !important;
   font-weight: 600 !important;
   width: 100% !important;
   text-align: center !important;
 }
 
+.course-card .forma-button .lucide,
+.course-card .forma-button i[data-lucide],
+.course-card .forma-button svg.lucide,
 .course-card .forma-button .fa-arrow-right {
+  width: 16px !important;
+  height: 16px !important;
   margin-left: 6px !important;
+  flex-shrink: 0 !important;
+  vertical-align: middle !important;
 }
 
 /* Grid layout adjustments for course lists */
@@ -4340,12 +4495,22 @@ body .mycourses-list .course-card ._course-box__cta a.forma-button:hover {
   }
 }
 
+.page-header.course__last-visited {
+  float: none !important;
+  clear: both !important;
+  width: 100% !important;
+  margin: 15px 0 10px 0 !important;
+  padding: 0 !important;
+}
+
 /* Recently Viewed container: flush left, siblings side-by-side, matching card widths with grid */
 .course-box__last-visited-container {
   display: grid !important;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)) !important;
   justify-content: start !important;
   gap: 24px !important;
+  width: 100% !important;
+  clear: both !important;
   margin-left: 0 !important;
   margin-right: 0 !important;
   margin-bottom: 24px !important;

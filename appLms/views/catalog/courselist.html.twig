@@ -130,6 +130,7 @@
                         }
                     }
                     $("#div_course").html(responseText);
+                    window.renderLucideIcons($("#div_course")[0]);
                     hideLoadingModal();
                 })
                 .fail(function () {

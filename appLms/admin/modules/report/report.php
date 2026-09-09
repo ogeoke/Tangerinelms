@@ -339,8 +339,8 @@ function get_report_table($url = '')
   if ($level == ADMIN_GROUP_GODADMIN || $can_mod) {
     $col_type[] = 'image';
     $col_type[] = 'image';
-    $col_content[] = '<i class="fas fa-edit" title="' . $lang->def('_MOD') . '"></i>';
-    $col_content[] = '<i class="fas fa-trash-alt" title="' . $lang->def('_DEL') . '"></i>';
+    $col_content[] = '<i data-lucide="pencil" title="' . $lang->def('_MOD') . '"></i>';
+    $col_content[] = '<i data-lucide="trash-2" title="' . $lang->def('_DEL') . '"></i>';
   }
 
   array_unshift($col_type,'align_center');
@@ -354,22 +354,22 @@ function get_report_table($url = '')
       $opn_link =
         '<a href="index.php?modname=report&amp;op=show_results&amp;idrep=' . $id . '" ' . //'.$url.'&amp;action=open&amp;idrep='.$id.'" '.
         ' title="' . $lang->def('_VIEW') . '">' .
-        '<i class="fas fa-eye" title="' . $lang->def('_VIEW') . '"></i>' .
+        '<i data-lucide="eye" title="' . $lang->def('_VIEW') . '"></i>' .
         '</a>';
       $sch_link =
         '<a href="index.php?modname=report&amp;op=schedulelist&amp;idrep=' . $id . '" ' .
         ' title="' . $lang->def('_SCHEDULE') . '">' .
-        '<i class="fas fa-clock" title="' . $lang->def('_SCHEDULE') . '"></i>' .
+        '<i data-lucide="clock" title="' . $lang->def('_SCHEDULE') . '"></i>' .
         '</a>';
       $mod_link =
         '<a href="' . $url . '&amp;action=modify&amp;idrep=' . $id . '" ' .
         ' title="' . $lang->def('_MOD') . '">' .
-        '<i class="fas fa-edit" title="' . $lang->def('_MOD') . '"></i>' .
+        '<i data-lucide="pencil" title="' . $lang->def('_MOD') . '"></i>' .
         '</a>';
       $rem_link =
         '<a href="' . $url . '&amp;action=delete&amp;idrep=' . $id . '" ' .
         ' title="' . $lang->def('_DEL') . ' : ' . ($row['author'] == 0 ? $lang->def($row['filter_name']) : $row['filter_name']) . '">' .
-        '<i class="fas fa-trash-alt" title="' . $lang->def('_DEL') . '"></i>'; //.
+        '<i data-lucide="trash-2" title="' . $lang->def('_DEL') . '"></i>'; //.
 
       $can_public = ($can_mod ? true : ($level == ADMIN_GROUP_GODADMIN && $row['author'] == \FormaLms\lib\FormaUser::getCurrentUser()->getIdst() ? true : false));
       $public = '<image ' . ($can_public ? 'class="handover"' : '') . ' src="' . getPathImage('lms') . 'standard/' .
@@ -500,9 +500,9 @@ function get_report_table($url = '')
   if ($level == ADMIN_GROUP_GODADMIN || $can_mod) { //if ($can_mod) {
       $tb->addActionAdd('<p>
 			<a href="index.php?modname=report&amp;op=report_category&of_platform=lms">' .
-      '<i class="fa fa-file-circle-plus me-5"></i> ' .
+      '<i data-lucide="file-plus-2" class="me-5"></i> ' .
       $lang->def('_NEW') . '</a>
-      <a href="#" class="mx-3 delete-color hidden" title="Delete selected report" id="del_selected"><i class="fa fa-trash"></i> Delete selected report</a></p>');
+      <a href="#" class="mx-3 delete-color hidden" title="Delete selected report" id="del_selected"><i data-lucide="trash-2"></i> Delete selected report</a></p>');
   }
 
   $output .= $tb->getTable();
@@ -1166,7 +1166,7 @@ function schedulelist()
   ]));
 
   cout('<div class="std_block">');
-  cout('<p><span class="glyphicon glyphicon-warning-sign"></span> ' . $lang->def('_WARNING_REPORT') . '<p><hr>');
+  cout('<p><i data-lucide="triangle-alert"></i> ' . $lang->def('_WARNING_REPORT') . '<p><hr>');
   cout(get_schedulations_table($idrep));
 
   cout('</div>', 'content'); //std_block div

@@ -16,7 +16,7 @@
 <div class="box">
     <div class="box-header d-flex align-items-center justify-content-between gap-2">
         <h3 class="mt-3 primary-color fw-medium"><?php echo $polldata['question'] ?></h3>
-        <span class="fw-normal primary-color"><i class="fa fa-users"></i>  <?php echo $totalVotes; ?> votes</span>
+        <span class="fw-normal primary-color"><i data-lucide="users"></i>  <?php echo $totalVotes; ?> votes</span>
     </div>
     <div class="form_elem mt-3">
         <div class="row">

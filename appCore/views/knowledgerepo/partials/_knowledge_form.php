@@ -2,15 +2,15 @@
 include __DIR__ . "/_view.php";
 $isEdit = $mode === 'edit';
 $canSave = $isEdit ? !empty($permissions['mod']) : !empty($permissions['add']);
-$headerActions[] =['label' => 'Cancel', 'url' => 'index.php?r=adm/knowledgerepo/show', 'class' => 'forma-button forma-button-v1', 'icon' => '<i class="fas fa-arrow-left"></i>'];
+$headerActions[] =['label' => 'Cancel', 'url' => 'index.php?r=adm/knowledgerepo/show', 'class' => 'forma-button forma-button-v1', 'icon' => '<i data-lucide="arrow-left"></i>'];
 if ($isEdit && !empty($permissions['view'])) {
-    $headerActions[] = ['label' => 'Preview', 'url' => 'index.php?r=adm/knowledgerepo/view&id=' . (int)$item['id'], 'class' => 'forma-button forma-button-v1', 'icon' => '<i class="fas fa-eye"></i>'];
+    $headerActions[] = ['label' => 'Preview', 'url' => 'index.php?r=adm/knowledgerepo/view&id=' . (int)$item['id'], 'class' => 'forma-button forma-button-v1', 'icon' => '<i data-lucide="eye"></i>'];
 }
 if ($canSave) {
-    $headerActions[] = ['label' => $isEdit ? 'Save Changes' : 'Save Draft', 'type' => 'button', 'class' => 'forma-button forma-button-v1 kr-save-btn', 'icon' => '<i class="fas fa-save"></i>', 'attributes' => ['type' => 'button', 'data-status' => $isEdit ? $item['status'] : 'draft']];
+    $headerActions[] = ['label' => $isEdit ? 'Save Changes' : 'Save Draft', 'type' => 'button', 'class' => 'forma-button forma-button-v1 kr-save-btn', 'icon' => '<i data-lucide="save"></i>', 'attributes' => ['type' => 'button', 'data-status' => $isEdit ? $item['status'] : 'draft']];
 }
 if ($canSave && !empty($permissions['publish'])) {
-    $headerActions[] = $isEdit && $item['status'] === 'published' ? ['label' => 'Archive', 'type' => 'button', 'class' => 'forma-button kr-save-btn', 'icon' => '<i class="fas fa-archive"></i>', 'attributes' => ['type' => 'button', 'data-status' => 'archived']] : ['label' => 'Publish', 'type' => 'button', 'class' => 'forma-button kr-save-btn', 'icon' => '<i class="fas fa-paper-plane"></i>', 'attributes' => ['type' => 'button', 'data-status' => 'published']];
+    $headerActions[] = $isEdit && $item['status'] === 'published' ? ['label' => 'Archive', 'type' => 'button', 'class' => 'forma-button kr-save-btn', 'icon' => '<i data-lucide="archive"></i>', 'attributes' => ['type' => 'button', 'data-status' => 'archived']] : ['label' => 'Publish', 'type' => 'button', 'class' => 'forma-button kr-save-btn', 'icon' => '<i data-lucide="send"></i>', 'attributes' => ['type' => 'button', 'data-status' => 'published']];
 }
 $pageTitle = $isEdit ? 'Edit Knowledge' : 'Create Knowledge';
 echo getContentHeader($pageTitle, [['label' => 'Knowledge Repository', 'url' => 'index.php?r=adm/knowledgerepo/show'], ['label' => $pageTitle, 'url' => $isEdit ? 'index.php?r=adm/knowledgerepo/edit&id=' . (int)$item['id'] : 'index.php?r=adm/knowledgerepo/create']], $isEdit ? 'Update the knowledge item and its content.' : 'Build and publish knowledge content for your organization.', $headerActions);
@@ -22,7 +22,7 @@ echo getContentHeader($pageTitle, [['label' => 'Knowledge Repository', 'url' => 
             </div>
                         <?php endif; ?><?php if (!empty($errors)) : ?>
             <div class="alert alert-danger alert-dismissible fade show" role="alert"><i
-                    class="fas fa-exclamation-circle me-2"></i><?= implode('<br />', array_map($krEscape, $errors)) ?>
+                    data-lucide="circle-alert" class="me-2"></i><?= implode('<br />', array_map($krEscape, $errors)) ?>
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
                         <?php endif; ?>
@@ -38,7 +38,7 @@ echo getContentHeader($pageTitle, [['label' => 'Knowledge Repository', 'url' => 
                                                                                            value="<?= $krEscape($item['status']) ?>"/>
         <div class="kr-editor-layout knr-knowledge-editor">
             <div class="box mb-4 kr-editor-card kr-editor-basic">
-                <div class="kr-section-header"><h5><i class="fas fa-info-circle me-2 text-primary"></i>Basic Information
+                <div class="kr-section-header"><h5><i data-lucide="info" class="me-2 text-primary"></i>Basic Information
                     </h5></div>
                 <div id="krSectionBasic">
                     <div class="kr-section-body">
@@ -76,7 +76,7 @@ echo getContentHeader($pageTitle, [['label' => 'Knowledge Repository', 'url' => 
                 </div>
             </div>
             <div class="box mb-4 kr-editor-card kr-editor-org">
-                <div class="kr-section-header"><h5><i class="fas fa-folder-open me-2 text-primary"></i>Organization
+                <div class="kr-section-header"><h5><i data-lucide="folder-open" class="me-2 text-primary"></i>Organization
                         &amp; Publishing</h5></div>
                 <div id="krSectionOrg">
                     <div class="kr-section-body">
@@ -108,7 +108,7 @@ echo getContentHeader($pageTitle, [['label' => 'Knowledge Repository', 'url' => 
                 </div>
             </div>
             <div class="box mb-4 kr-editor-card kr-editor-tags">
-                <div class="kr-section-header"><h5><i class="fas fa-tags me-2 text-primary"></i>Tags</h5></div>
+                <div class="kr-section-header"><h5><i data-lucide="tags" class="me-2 text-primary"></i>Tags</h5></div>
                 <div id="krSectionTags">
                     <div class="kr-section-body">
                         <div class="knr-tags-control"><select id="kr_tag_input" class="form-select" multiple
@@ -122,12 +122,12 @@ echo getContentHeader($pageTitle, [['label' => 'Knowledge Repository', 'url' => 
                 </div>
             </div>
             <div class="box mb-4 kr-editor-card kr-editor-related">
-                <div class="kr-section-header"><h5><i class="fas fa-link me-2 text-primary"></i>Related Knowledge</h5>
+                <div class="kr-section-header"><h5><i data-lucide="link" class="me-2 text-primary"></i>Related Knowledge</h5>
                 </div>
                 <div id="krSectionRelated">
                     <div class="kr-section-body">
                         <div class="kr-related-wrap">
-                            <div class="kr-related-search"><i class="fas fa-search knr-related-search__icon"
+                            <div class="kr-related-search"><i data-lucide="search" class="knr-related-search__icon"
                                                               aria-hidden="true"></i><input type="text"
                                                                                             class="form-control"
                                                                                             id="kr_related_input"
@@ -137,7 +137,7 @@ echo getContentHeader($pageTitle, [['label' => 'Knowledge Repository', 'url' => 
                             </div>
                             <div class="knr-related-selected" id="kr_related_selected"></div>
                             <button type="button" class="forma-button forma-button-v1 knr-related-add"
-                                    id="kr_related_add"><i class="fas fa-plus"></i> Add Related Knowledge
+                                    id="kr_related_add"><i data-lucide="plus"></i> Add Related Knowledge
                             </button>
                         </div>
                     </div>
@@ -145,13 +145,13 @@ echo getContentHeader($pageTitle, [['label' => 'Knowledge Repository', 'url' => 
             </div>
             <div class="box mb-4 kr-editor-card kr-editor-content">
                 <div class="kr-section-header kr-content-builder-heading">
-                    <div><h5><i class="fas fa-puzzle-piece me-2 text-primary"></i>Content Builder</h5>
+                    <div><h5><i data-lucide="puzzle" class="me-2 text-primary"></i>Content Builder</h5>
                         <p>Add and arrange content blocks to build your knowledge item.</p>
                     </div><?php if ($isEdit && $canSave) : ?>
                         <div class="dropdown">
                         <button class="forma-button forma-button-v1 dropdown-toggle js-knr-add-content-toggle"
                                 type="button" data-bs-toggle="dropdown" aria-expanded="false"><i
-                                    class="fas fa-plus"></i> Add Content
+                                    data-lucide="plus"></i> Add Content
                         </button><?php include __DIR__ . '/_add_content_menu.php'; ?></div><?php
                           endif; ?></div>
                 <div id="krSectionContent">
@@ -163,24 +163,24 @@ echo getContentHeader($pageTitle, [['label' => 'Knowledge Repository', 'url' => 
                             <div class="kr-empty-state kr-content-empty-state"
                                  id="kr_blocks_empty"<?= !empty($blocksHtml) ? ' hidden' : '' ?>><span
                                     class="kr-content-empty-state__icon" aria-hidden="true"><i
-                                        class="fas fa-layer-group"></i></span><h6>No content blocks added yet</h6>
+                                        data-lucide="layers-2"></i></span><h6>No content blocks added yet</h6>
                             <p>Build this knowledge item using rich text, files, FAQs, links or videos.</p>
                             <div class="dropdown">
                                 <button type="button"
                                         class="forma-button forma-button-v1 kr-content-empty-state__cta js-knr-add-content-toggle"
-                                        data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-plus"></i> Add
+                                        data-bs-toggle="dropdown" aria-expanded="false"><i data-lucide="plus"></i> Add
                                     Content
                                 </button><?php include __DIR__ . '/_add_content_menu.php'; ?></div></div>
                             </div>
                                                  <?php else : ?>
                             <div class="kr-empty-state kr-content-empty-state kr-unsaved-content-state"><span
                                     class="kr-content-empty-state__icon" aria-hidden="true"><i
-                                        class="fas fa-layer-group"></i></span><h6>Save your basic information first</h6>
+                                        data-lucide="layers-2"></i></span><h6>Save your basic information first</h6>
                             <p>Complete and save the knowledge item before adding content
                                 blocks.</p><?php if ($canSave) : ?>
                                 <button type="button"
                                         class="forma-button forma-button-v1 kr-content-empty-state__cta kr-save-btn"
-                                        data-status="draft"><i class="fas fa-save"></i> Save Draft
+                                        data-status="draft"><i data-lucide="save"></i> Save Draft
                                 </button>
                                            <?php endif; ?></div><?php
                                                  endif; ?></div>
@@ -188,7 +188,7 @@ echo getContentHeader($pageTitle, [['label' => 'Knowledge Repository', 'url' => 
             </div>
             <?php if ($isEdit) : ?>
                 <div class="box mb-4 kr-editor-card kr-editor-attachments">
-                <div class="kr-section-header"><h5><i class="fas fa-paperclip me-2 text-primary"></i>Attachments</h5>
+                <div class="kr-section-header"><h5><i data-lucide="paperclip" class="me-2 text-primary"></i>Attachments</h5>
                 </div>
                 <div id="krSectionAttachments">
                     <div class="kr-section-body"><p class="kr-help-text mb-3">Upload files as general item
@@ -196,7 +196,7 @@ echo getContentHeader($pageTitle, [['label' => 'Knowledge Repository', 'url' => 
                         <div id="kr_item_attachments"><?php foreach ($itemAttachments as $attachment) : ?>
                                 <div class="kr-file-item" data-id="<?= (int)$attachment['id'] ?>">
                                 <div class="kr-file-icon kr-file-icon--<?= $krEscape($attachment['icon_type']) ?>"><i
-                                            class="fas <?= $krEscape($attachment['icon']) ?>" aria-hidden="true"></i>
+                                            data-lucide="<?= $krEscape($attachment['icon']) ?>" aria-hidden="true"></i>
                                 </div>
                                 <div class="kr-file-info">
                                     <div class="kr-file-name"><?= $krEscape($attachment['original_filename']) ?></div>
@@ -205,14 +205,14 @@ echo getContentHeader($pageTitle, [['label' => 'Knowledge Repository', 'url' => 
                                 <div class="kr-file-actions"><a
                                             href="<?= $krEscape($downloadUrl . (int)$attachment['id']) ?>"
                                             class="btn btn-sm btn-outline-secondary" title="Download"><i
-                                                class="fas fa-download"></i></a>
+                                                data-lucide="download"></i></a>
                                     <button type="button" class="btn btn-sm btn-outline-danger kr-del-attachment"
                                             data-id="<?= (int)$attachment['id'] ?>" title="Delete"><i
-                                                class="fas fa-times"></i></button>
+                                                data-lucide="x"></i></button>
                                 </div></div>
                                                       <?php endforeach; ?></div>
                         <div class="kr-file-dropzone mt-2" id="kr_item_dropzone" data-content-id="0"><i
-                                    class="fas fa-cloud-upload-alt"></i>
+                                    data-lucide="cloud-upload"></i>
                             <p>Drag &amp; drop or <strong>Browse</strong></p><small>Allowed file types: PDF, DOC, DOCX,
                                 XLS, XLSX, PPT, PPTX, ZIP, JPG, JPEG, PNG, GIF, TXT, CSV.</small></div>
                         <input type="file" class="kr-file-input d-none" id="kr_item_file_input" data-content-id="0"/>

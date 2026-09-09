@@ -3,7 +3,7 @@
 	{% if onegov_toggles is not empty %}
 		<li class="dropdown onegov-app-switcher">
 			<a href="#" class="waves-effect waves-light bg-theme nav-link dropdown-toggle onegov-header-toggle" data-bs-toggle="dropdown" title="1Gov Apps" aria-expanded="false">
-				<i class="icon-Layout-4-blocks"><span class="path1"></span><span class="path2"></span></i>
+				<i data-lucide="layout-grid" class="onegov-switcher-icon header-icon" aria-hidden="true"></i>
 			</a>
 			<div class="dropdown-menu dropdown-menu-end onegov-app-switcher-menu animated flipInX">
 				{% if onegov_toggles.appsToggle is not empty %}

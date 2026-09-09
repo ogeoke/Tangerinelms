@@ -212,7 +212,7 @@ function showgrade($return=false)
                     }
                 }
                 $link_result = '<a href="index.php?modname=organization&op=test_track&id_user=' . $id_user . '&id_org=' . $id_source . '&back=gradebook" title="' . $lang->def('_REPORT') . '">'
-                . '<i class="fa fa-chart-line" aria-hidden="true"></i>'
+                . '<i data-lucide="chart-line" aria-hidden="true"></i>'
                 . '</a>';
              break;
             case 'activity':
@@ -286,15 +286,15 @@ function showgrade($return=false)
         . $table->getTable()
         . '
         <a class="me-10" href="index.php?modname=gradebook&op=export&dltype=csv" title="Export as CSV">
-            <i class="fa fa-file-csv me-5"></i>
+            <i data-lucide="file-spreadsheet" class="me-5"></i>
             <span>Export as CSV</span>
         </a>
         <a class="me-10" href="index.php?modname=gradebook&op=export&dltype=xls" title="Export as XLS">
-            <i class="fa fa-file-excel me-5"></i>
+            <i data-lucide="file-spreadsheet" class="me-5"></i>
             <span>Export as XLS</span>
         </a>
         <a class="me-10" href="index.php?modname=gradebook&op=export&dltype=pdf" title="Export as PDF">
-            <i class="fa fa-file-pdf me-5"></i>
+            <i data-lucide="file-text" class="me-5"></i>
             <span>Export as PDF</span>
         </a>'
         . '</div>');

@@ -117,12 +117,12 @@ function play($idResource, $idParams, $back_url)
       }
 
       $pageContent = '
-      <h4>' . strtoupper($title) . '<a href="'.$downloadUrl.'" class="lo-download-btn ms-3" title="Click here to download material"><i class="fa fa-download"></i></a></h4>
+      <h4>' . strtoupper($title) . '<a href="'.$downloadUrl.'" class="lo-download-btn ms-3" title="Click here to download material"><i data-lucide="download"></i></a></h4>
       <div id="iframe-container">
         <iframe id="lo-container" src="'.$viewerUrl.'" class="mb-5" width="1280" height="900" frameborder="0"></iframe>
         <div id="error-message" class="alert alert-danger" style="display: none;">
             <strong>Error:</strong> The document failed to load. Please ensure the file is publicly accessible or try downloading it.
-            <br><a href="'.$downloadUrl.'" class="forma-button mt-2">Download File <i class="fa fa-download"></i></a>
+            <br><a href="'.$downloadUrl.'" class="forma-button mt-2">Download File <i data-lucide="download"></i></a>
         </div>
     </div>
       <div class="lo-container-footer mt-3 d-flex justify-content-between align-items-center">

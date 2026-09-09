@@ -45,17 +45,16 @@ $(document).ready(function() {
   // Wrap and add eye icon
   [$newPwd, $retypePwd].forEach(function($input) {
     $input.wrap('<div class="password-wrapper"></div>');
-    var $toggle = $('<i class="fa fa-eye password-toggle-icon"></i>');
-    $input.after($toggle);
-    
-    $toggle.on('click', function() {
-      if ($input.attr('type') === 'password') {
-        $input.attr('type', 'text');
-        $toggle.removeClass('fa-eye').addClass('fa-eye-slash');
-      } else {
-        $input.attr('type', 'password');
-        $toggle.removeClass('fa-eye-slash').addClass('fa-eye');
-      }
+    var $wrapper = $input.parent();
+    $input.after('<i data-lucide="eye" class="password-toggle-icon"></i>');
+    lucide.createIcons({root: $wrapper[0]});
+
+    $wrapper.on('click', '.password-toggle-icon', function() {
+      var $toggle = $(this);
+      var isPassword = $input.attr('type') === 'password';
+      $input.attr('type', isPassword ? 'text' : 'password');
+      $toggle.attr('data-lucide', isPassword ? 'eye-off' : 'eye');
+      lucide.createIcons({root: $wrapper[0]});
     });
   });
   
@@ -85,7 +84,7 @@ $(document).ready(function() {
     
     // Length check
     if (passMinChar > 0 && val.length < passMinChar) {
-      $newPwdMsg.html('<span class="text-danger"><i class="fa fa-times-circle"></i> Password must be at least ' + passMinChar + ' characters long.</span>');
+      $newPwdMsg.html('<span class="text-danger"><i data-lucide="circle-x"></i> Password must be at least ' + passMinChar + ' characters long.</span>');
       validationState.validLength = false;
     } else {
       validationState.validLength = true;
@@ -96,7 +95,7 @@ $(document).ready(function() {
       var hasLetter = /[a-zA-Z]/.test(val);
       var hasDigit = /[0-9]/.test(val);
       if (!hasLetter || !hasDigit) {
-        $newPwdMsg.html('<span class="text-danger"><i class="fa fa-times-circle"></i> Password must contain both letters and numbers.</span>');
+        $newPwdMsg.html('<span class="text-danger"><i data-lucide="circle-x"></i> Password must contain both letters and numbers.</span>');
         validationState.validAlphaNum = false;
       } else {
         validationState.validAlphaNum = true;
@@ -105,7 +104,7 @@ $(document).ready(function() {
       validationState.validAlphaNum = !passAlfanumeric;
     }
     if (validationState.validLength && validationState.validAlphaNum) {
-      $newPwdMsg.html('<span class="text-success"><i class="fa fa-check-circle"></i> Password meets strength requirements.</span>');
+      $newPwdMsg.html('<span class="text-success"><i data-lucide="circle-check"></i> Password meets strength requirements.</span>');
     }
   }
   
@@ -120,10 +119,10 @@ $(document).ready(function() {
     }
     
     if (val1 !== val2) {
-      $retypePwdMsg.html('<span class="text-danger"><i class="fa fa-times-circle"></i> Retyped password does not match.</span>');
+      $retypePwdMsg.html('<span class="text-danger"><i data-lucide="circle-x"></i> Retyped password does not match.</span>');
       validationState.matchesRetype = false;
     } else {
-      $retypePwdMsg.html('<span class="text-success"><i class="fa fa-check-circle"></i> Passwords match.</span>');
+      $retypePwdMsg.html('<span class="text-success"><i data-lucide="circle-check"></i> Passwords match.</span>');
       validationState.matchesRetype = true;
     }
   }

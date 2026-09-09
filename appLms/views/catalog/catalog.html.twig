@@ -32,6 +32,7 @@
                     );
                     posting.done(function (responseText) {
                         $("#div_course").html(responseText);
+                        window.renderLucideIcons($("#div_course")[0]);
                     });
                     posting.fail(function () {
                         $("#div_course").html('course catalogue load failed')
@@ -112,8 +113,8 @@
                             showTags: true,
                             multiSelect: false,
                             selectedBackColor: "#C84000",
-                            expandIcon: "fa fa-chevron-right",
-                            collapseIcon: "fa fa-chevron-down",
+                            expandIcon: "lucide-chevron-right",
+                            collapseIcon: "lucide-chevron-down",
 
                             onNodeSelected: function (event, node) {
                                 var id_cat = node.id_cat ? node.id_cat : node.nodeId;
@@ -129,6 +130,9 @@
                                 }, 0);
                             }
                         });
+                        if (window.enableLucideTreeview) {
+                            window.enableLucideTreeview($treeview);
+                        }
 
 
                         if (userId && !localStorage.getItem(catalogHintKey)) {
@@ -160,6 +164,7 @@
                             $('#menu_over').load(document.URL +  '  #menu_over');
                         }; */
                         $("#div_course").html(responseText);
+                        window.renderLucideIcons($("#div_course")[0]);
                     });
                     posting.fail(function () {
                         alert('unsubscribe failed')
@@ -184,6 +189,7 @@
                     posting.done(function (responseText) {
                         $('#menu_over').load(document.URL + '  #menu_over');
                         $("#div_course").html(responseText);
+                        window.renderLucideIcons($("#div_course")[0]);
                         if($('#cart_element').parent('li').hasClass('hidden')) {
                             $('#cart_element').parent('li').removeClass('hidden');
                         }

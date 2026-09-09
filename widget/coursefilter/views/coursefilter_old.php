@@ -95,7 +95,7 @@ $str_all = Lang::t("_ALL_COURSE_TYPE", 'course');
                         <div class="input-group-btn">
                             <button type="submit" class="btn btn-default course-icon-position" id="<?php echo $id . '_filter_set2'; ?>"
                                     name="filter_set" title="<?php echo Lang::t('_SEARCH', 'standard'); ?>">
-                                <span class="glyphicon glyphicon-search"></span>
+                                <i data-lucide="search"></i>
                             </button>
                         </div>
                     </div><!-- filterBar__searchInput -->

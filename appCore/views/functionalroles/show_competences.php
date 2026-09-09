@@ -60,7 +60,7 @@ YAHOO.util.Event.onDOMReady(function() {
 <?php
 
 $icon_del = '<span title="' . Lang::t('_DEL', 'standard') . '">'
-    . '<i class="fa fa-trash"></i></span>';
+    . '<i data-lucide="trash-2"></i></span>';
 
 $columns = [
     ['key' => 'category', 'label' => Lang::t('_CATEGORY', 'competences'), 'sortable' => true],
@@ -75,20 +75,20 @@ $columns = [
 
 $rel_action_over = '<a id="sel_competences_over" '
     . 'href="index.php?r=adm/functionalroles/sel_competences&id_fncrole=' . (int) $id_fncrole . '">'
-    . '<i class="fa fa-file-circle-plus me-5"></i>'
+    . '<i data-lucide="file-plus-2" class="me-5"></i>'
     . '<span>' . Lang::t('_ASSIGN', 'fncroles') . '</span></a>'
     . ($count > 0 ? '<a id="man_competences_over" '
     . 'href="index.php?r=adm/functionalroles/man_competences_properties&id_fncrole=' . (int) $id_fncrole . '">'
-    . '<i class="fa fa-edit me-5"></i>'
+    . '<i data-lucide="pencil" class="me-5"></i>'
     . '<span>' . Lang::t('_PROPERTIES', 'fncroles') . '</span></a>' : '');
 
 $rel_action_bottom = '<a id="sel_competences_bottom" '
     . 'href="index.php?r=adm/functionalroles/sel_competences&id_fncrole=' . (int) $id_fncrole . '">'
-    . '<i class="fa fa-file-circle-plus me-5"></i>'
+    . '<i data-lucide="file-plus-2" class="me-5"></i>'
     . '<span>' . Lang::t('_ASSIGN', 'fncroles') . '</span></a>'
     . ($count > 0 ? '<a id="man_competences_bottom" '
     . 'href="index.php?r=adm/functionalroles/man_competences_properties&id_fncrole=' . (int) $id_fncrole . '">'
-    . '<i class="fa fa-edit me-5"></i>'
+    . '<i data-lucide="pencil" class="me-5"></i>'
     . '<span>' . Lang::t('_PROPERTIES', 'fncroles') . '</span></a>' : '');
 
 $this->widget('table', [

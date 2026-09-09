@@ -74,7 +74,7 @@ var ProfileManagement = {
 		elLiner.innerHTML = '<a id="user_remind_'+oRecord.getData("id")+'" style="color:black;"'
 				+' href="ajax.adm_server.php?r=' + ProfileManagement.link + '/remind_incompleteuser&id_user='+oRecord.getData("id")+'" '
 				+' title="Remind: '+oRecord.getData("userid")+'">'
-				+'<span class="fa fa-envelope-o"></span></a>';
+				+'<span data-lucide="mail"></span></a>';
 	},
 
 

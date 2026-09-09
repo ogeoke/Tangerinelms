@@ -1083,7 +1083,7 @@ a.ka-admin-source-card:hover, a.ka-admin-source-card:focus-visible {
     cursor: pointer
 }
 
-.ka-archive-view-toggle .fa-chevron-right {
+.ka-archive-view-toggle .lucide-chevron-right {
     margin-left: auto
 }
 

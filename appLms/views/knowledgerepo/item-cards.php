@@ -1,15 +1,15 @@
 <?php include __DIR__ . "/partials/_view.php";
 $cardTypeLabels = ['product' => 'Product', 'policy' => 'Policy', 'sop' => 'SOP', 'faq' => 'FAQ', 'general' => 'General'];
-$cardTypeIcons = ['product' => 'fa-cubes', 'policy' => 'fa-file-alt', 'sop' => 'fa-clipboard-list', 'faq' => 'fa-question-circle', 'general' => 'fa-file']; ?>
+$cardTypeIcons = ['product' => 'boxes', 'policy' => 'file-text', 'sop' => 'clipboard-list', 'faq' => 'circle-help', 'general' => 'file']; ?>
 <?php foreach (($items ?? []) as $cardItem) : ?>
     <article class="kr-knowledge-card<?= !empty($cardItem['is_featured']) ? ' is-featured' : '' ?>"><a
             class="kr-knowledge-card__main" href="<?= $krEscape(($itemUrl ?? '') . (int)$cardItem['id']) ?>"
             aria-label="View <?= $krEscape($cardItem['title'] ?? '') ?>"><span class="kr-knowledge-card__icon"><i
-                    class="fas <?= $krEscape($cardTypeIcons[$cardItem['type']] ?? 'fa-file') ?>"></i></span><span
+                                data-lucide="<?= $krEscape($cardTypeIcons[$cardItem['type']] ?? 'file') ?>"></i></span><span
                 class="kr-knowledge-card__body"><span
                     class="kr-knowledge-card__eyebrow"><?php if (!empty($cardItem['is_featured'])) :
                         ?><i
-                        class="fas fa-star"></i> Featured •
+                        data-lucide="star"></i> Featured •
                                                        <?php endif; ?><?= $krEscape($cardTypeLabels[$cardItem['type']] ?? ($cardItem['type'] ?? '')) ?><?php if (!empty($cardItem['category_name'])) :
                                                             ?> • <?= $krEscape($cardItem['category_name']) ?><?php
                                                        endif; ?></span><strong
@@ -30,5 +30,5 @@ $cardTypeIcons = ['product' => 'fa-cubes', 'policy' => 'fa-file-alt', 'sop' => '
                                                     ?><span></span><?php
                                               endif; ?><a class="kr-knowledge-card__view"
                                                                 href="<?= $krEscape(($itemUrl ?? '') . (int)$cardItem['id']) ?>">View
-            <i class="fas fa-arrow-right"></i></a></footer></article>
+            <i data-lucide="arrow-right"></i></a></footer></article>
 <?php endforeach; ?>

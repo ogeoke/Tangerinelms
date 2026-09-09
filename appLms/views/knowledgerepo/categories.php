@@ -4,7 +4,7 @@ echo getContentHeader('All Categories', [['label' => 'Knowledge Repository', 'ur
     <form method="get" action="index.php" class="kr-user-category-search"><input type="hidden" name="r"
                                                                                  value="lms/knowledgerepo/categories"/><input
                 type="hidden" name="page" value="1"/><input type="hidden" name="per_page" value="<?= (int)$perPage ?>"/><i
-                class="fas fa-search" aria-hidden="true"></i><label class="visually-hidden" for="kr_category_search">Search
+                data-lucide="search" aria-hidden="true"></i><label class="visually-hidden" for="kr_category_search">Search
             categories</label><input id="kr_category_search" name="q" value="<?= $krEscape($term) ?>" type="search"
                                      class="form-control" placeholder="Search categories..." autocomplete="off"/>
         <button type="submit" class="visually-hidden">Search categories</button>
@@ -30,13 +30,13 @@ echo getContentHeader('All Categories', [['label' => 'Knowledge Repository', 'ur
                  style="--kr-category-depth: <?= min((int)$category['depth'], 8) ?>"><?php if (!empty($category['has_children'])) : ?>
                     <button type="button" class="kr-user-category-toggle kr-user-category-toggle-button"
                             aria-expanded="true" aria-label="Collapse <?= $krEscape($category['name']) ?>"><i
-                                class="fas fa-chevron-down" aria-hidden="true"></i></button>
+                                data-lucide="chevron-down" aria-hidden="true"></i></button>
                                              <?php else :
                                                     ?><span
                         class="kr-user-category-toggle" aria-hidden="true"></span>
                                              <?php endif; ?><a
                         href="index.php?r=lms/knowledgerepo/category&amp;id=<?= (int)$category['id'] ?>"><i
-                            class="fas <?= !empty($category['has_children']) ? 'fa-folder-open' : 'fa-folder' ?>"></i> <?= $krEscape($category['name']) ?>
+                                data-lucide="<?= !empty($category['has_children']) ? 'folder-open' : 'folder' ?>"></i> <?= $krEscape($category['name']) ?>
                 </a><strong><?= (int)$category['count'] ?></strong></div></div><?php
                                             endforeach; ?>
         </div><?php $from = $startIndex + 1;
@@ -44,13 +44,13 @@ echo getContentHeader('All Categories', [['label' => 'Knowledge Repository', 'ur
         $itemLabel = 'categories';
         include __DIR__ . '/partials/_pagination.php'; ?>
     <?php elseif ($term !== '') : ?>
-        <div class="kr-user-empty"><i class="fas fa-search"></i>
+        <div class="kr-user-empty"><i data-lucide="search"></i>
             <h3>No categories found</h3>
             <p>Try another search term.</p><a class="forma-button forma-button-v1"
                                               href="index.php?r=lms/knowledgerepo/categories">Clear Search</a>
         </div>
     <?php else : ?>
-        <div class="kr-user-empty"><i class="fas fa-folder-open"></i>
+        <div class="kr-user-empty"><i data-lucide="folder-open"></i>
             <h3>No categories available</h3>
             <p>Knowledge categories will appear here when published content is available.</p></div>
     <?php endif; ?></div>
@@ -74,6 +74,7 @@ echo getContentHeader('All Categories', [['label' => 'Knowledge Repository', 'ur
             }
             toggle.setAttribute('aria-expanded', collapse ? 'false' : 'true');
             toggle.setAttribute('aria-label', (collapse ? 'Expand ' : 'Collapse ') + node.querySelector('a').textContent.trim());
-            toggle.querySelector('i').className = collapse ? 'fas fa-chevron-right' : 'fas fa-chevron-down';
+                    toggle.querySelector('[data-lucide]').setAttribute('data-lucide', collapse ? 'chevron-right' : 'chevron-down');
+                    lucide.createIcons({root: toggle});
         });
     }());</script>

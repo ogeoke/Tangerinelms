@@ -52,6 +52,7 @@
       var posting = $.get(urlCall, {})
       posting.done(function(responseText) {
         $("#div_course").html(responseText);
+        window.renderLucideIcons($("#div_course")[0]);
       });
     })
   <?php } ?>
@@ -91,6 +92,7 @@
         var posting = $.get('ajax.server.php?r=elearning/allLabel', {})
         posting.done(function(responseText) {
           $("#div_course").html(responseText);
+          window.renderLucideIcons($("#div_course")[0]);
         });
         return
       }
@@ -109,6 +111,7 @@
 
     posting.done(function(responseText) {
       $("#div_course").html(responseText);
+      window.renderLucideIcons($("#div_course")[0]);
     });
   }
 

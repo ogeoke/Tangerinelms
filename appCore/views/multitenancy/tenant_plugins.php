@@ -59,13 +59,13 @@
                         <div class="tenant-plugin-controls p-3 border rounded bg-white">
                             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                                 <h5 class="text-primary mb-0">
-                                    <i class="fa fa-plug me-2"></i>Manage Plugins
+                                    <i data-lucide="plug" class="me-2"></i>Manage Plugins
                                 </h5>
                                 <span class="badge bg-info">Applies only to this tenant</span>
                             </div>
 
                             <p class="text-muted mb-4">
-                                <i class="fa fa-info-circle me-2"></i>
+                                <i data-lucide="info" class="me-2"></i>
                                 Disable any plugins you do not want active for this tenant. Disabled plugins remain part of the subscription but will not run here.
                             </p>
 
@@ -100,24 +100,24 @@
 
                                 <div class="mt-4 pt-3 border-top">
                                     <button type="submit" class="forma-button forma-button-v1">
-                                        <i class="fa fa-save me-2"></i>Save Plugin Preferences
+                                        <i data-lucide="save" class="me-2"></i>Save Plugin Preferences
                                     </button>
                                 </div>
                             </form>
                         </div>
                     <?php else: ?>
                         <div class="alert alert-info" role="alert">
-                            <i class="fa fa-info-circle me-2"></i>
+                            <i data-lucide="info" class="me-2"></i>
                             <strong>No plugins available</strong> for your current subscription package.
                         </div>
                     <?php endif; ?>
                 <?php else: ?>
                     <div class="alert alert-warning" role="alert">
-                        <i class="fa fa-exclamation-triangle me-2"></i>
+                        <i data-lucide="triangle-alert" class="me-2"></i>
                         <strong>No active subscription</strong> found for your tenant. Please select a subscription package first.
                     </div>
                     <a href="index.php?r=adm/multitenancy/packages" class="forma-button forma-button-v1">
-                        <i class="fa fa-arrow-left me-2"></i>Back to Packages
+                        <i data-lucide="arrow-left" class="me-2"></i>Back to Packages
                     </a>
                 <?php endif; ?>
             </div>

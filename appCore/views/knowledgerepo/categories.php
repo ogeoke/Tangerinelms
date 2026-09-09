@@ -3,14 +3,14 @@ $headerActions[] = [
         'label' => 'Back',
         'url' => 'index.php?r=adm/knowledgerepo/show',
         'class' => 'forma-button forma-button-v1',
-        'icon' => '<i class="fas fa-arrow-left"></i>'
+        'icon' => '<i data-lucide="arrow-left"></i>'
 ];
 if (!empty($permissions['manage_categories'])) {
     $headerActions[] = [
             'label' => 'New Category',
             'type' => 'button',
             'class' => 'forma-button kr-new-category',
-            'icon' => '<i class="fas fa-plus"></i>',
+            'icon' => '<i data-lucide="plus"></i>',
             'attributes' => [
                     'type' => 'button',
                     'data-bs-toggle' => 'modal',
@@ -23,7 +23,7 @@ echo getContentHeader('Category Management', [['label' => 'Knowledge Repository'
     <form method="get" action="index.php" class="kr-category-filter"><input type="hidden" name="r"
                                                                             value="adm/knowledgerepo/categories"/><input
                 type="hidden" name="per_page" value="<?= (int)$perPage ?>"/><input type="hidden" name="page" value="1"/>
-        <div class="kr-category-search"><i class="fas fa-search" aria-hidden="true"></i><label class="visually-hidden"
+        <div class="kr-category-search"><i data-lucide="search" aria-hidden="true"></i><label class="visually-hidden"
                                                                                                for="filter_text">Search
                 categories</label><input id="filter_text" type="text" name="filter_text" class="form-control"
                                          value="<?= $krEscape($filters['search']) ?>"
@@ -41,10 +41,10 @@ echo getContentHeader('Category Management', [['label' => 'Knowledge Repository'
                 endforeach; ?>
             </select></div>
         <div class="kr-action-group kr-filter-actions">
-            <button type="submit" class="forma-button kr-category-filter-button"><i class="fas fa-search"></i> Search
+            <button type="submit" class="forma-button kr-category-filter-button"><i data-lucide="search"></i> Search
             </button>
             <a href="index.php?r=adm/knowledgerepo/categories"
-               class="forma-button forma-button-v1 kr-category-filter-button"><i class="fas fa-redo-alt"></i> Reset</a>
+               class="forma-button forma-button-v1 kr-category-filter-button"><i data-lucide="redo-2"></i> Reset</a>
         </div>
     </form>
     <section class="kr-category-card">
@@ -71,12 +71,12 @@ echo getContentHeader('Category Management', [['label' => 'Knowledge Repository'
                                 <button type="button" class="kr-category-caret"
                                         data-category-id="<?= (int)$category['id'] ?>"
                                         aria-label="Collapse <?= $krEscape($category['name']) ?>" aria-expanded="true">
-                                    <i class="fas fa-chevron-down" aria-hidden="true"></i></button>
+                                    <i data-lucide="chevron-down" aria-hidden="true"></i></button>
                             <?php else :
                                 ?><span
                                     class="kr-category-caret-placeholder" aria-hidden="true"></span>
                             <?php endif; ?><i
-                                    class="fas <?= !empty($category['has_children']) ? 'fa-folder-open' : 'fa-folder' ?> kr-category-folder<?= $category['status'] === 'inactive' ? ' is-inactive' : '' ?>"></i><span
+                                data-lucide="<?= !empty($category['has_children']) ? 'folder-open' : 'folder' ?>" class="kr-category-folder<?= $category['status'] === 'inactive' ? ' is-inactive' : '' ?>"></i><span
                                     class="<?= (int)$category['depth'] === 0 ? 'kr-category-parent-name' : '' ?>"><?= $krEscape($category['name']) ?></span>
                         </div>
                     </td>
@@ -95,22 +95,22 @@ echo getContentHeader('Category Management', [['label' => 'Knowledge Repository'
                                     data-status="<?= $krEscape($category['status']) ?>"
                                     data-sort-order="<?= (int)$category['sort_order'] ?>" title="Edit Category"
                                     aria-label="Edit <?= $krEscape($category['name']) ?>"><i
-                                        class="fas fa-pencil-alt"></i>
+                                        data-lucide="pencil"></i>
                             </button>
                             <button type="button" class="kr-category-action kr-cat-move-up"
                                     data-id="<?= (int)$category['id'] ?>" title="Move up"
                                     aria-label="Move <?= $krEscape($category['name']) ?> up"><i
-                                        class="fas fa-arrow-up"></i>
+                                        data-lucide="arrow-up"></i>
                             </button>
                             <button type="button" class="kr-category-action kr-cat-move-down"
                                     data-id="<?= (int)$category['id'] ?>" title="Move down"
                                     aria-label="Move <?= $krEscape($category['name']) ?> down"><i
-                                        class="fas fa-arrow-down"></i></button>
+                                        data-lucide="arrow-down"></i></button>
                             <button type="button" class="kr-category-action kr-category-delete kr-cat-delete"
                                     data-id="<?= (int)$category['id'] ?>"
                                     data-name="<?= $krEscape($category['name']) ?>"
                                     title="Delete Category" aria-label="Delete <?= $krEscape($category['name']) ?>"><i
-                                        class="fas fa-trash-alt"></i></button>
+                                        data-lucide="trash-2"></i></button>
                         </td>
                     <?php endif; ?></tr><?php
                 endforeach; ?>
@@ -120,7 +120,7 @@ echo getContentHeader('Category Management', [['label' => 'Knowledge Repository'
             $itemLabel = 'categories';
             include __DIR__ . '/partials/_pagination.php'; ?><?php
         else : ?>
-            <div class="kr-category-empty"><i class="fas fa-folder-open"></i><?php if ($hasFilters) :
+            <div class="kr-category-empty"><i data-lucide="folder-open"></i><?php if ($hasFilters) :
                 ?><h4>No categories
                 match your search.</h4><a href="index.php?r=adm/knowledgerepo/categories"
                                           class="forma-button forma-button-v1">Reset Filters</a>
@@ -129,7 +129,7 @@ echo getContentHeader('Category Management', [['label' => 'Knowledge Repository'
                 categories have been created yet.</h4><p>Create categories to organize your Knowledge
                 Repository.</p><?php if (!empty($permissions['manage_categories'])) : ?>
                 <button type="button" class="forma-button kr-new-category" data-bs-toggle="modal"
-                        data-bs-target="#krCategoryModal"><i class="fas fa-plus"></i> New Category
+                        data-bs-target="#krCategoryModal"><i data-lucide="plus"></i> New Category
                 </button>
             <?php endif; ?><?php
             endif; ?></div><?php
@@ -184,7 +184,7 @@ echo getContentHeader('Category Management', [['label' => 'Knowledge Repository'
                         <div class="modal-footer">
                             <button type="button" class="forma-button forma-button-v1" data-bs-dismiss="modal">Cancel
                             </button>
-                            <button type="submit" class="forma-button kr-category-save"><i class="fas fa-save"></i>
+                            <button type="submit" class="forma-button kr-category-save"><i data-lucide="save"></i>
                                 <span>Save Category</span>
                             </button>
                         </div>

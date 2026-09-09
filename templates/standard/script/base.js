@@ -84,14 +84,77 @@ function showUserPanelCareerStats() {
 
     if (userPanelCareerStats.hasAttribute("hidden")) {
         userPanelCareerStats.removeAttribute("hidden");
-        caretIcon.classList.remove("fa-caret-right");
-        caretIcon.classList.add("fa-caret-down");
+        caretIcon.setAttribute("data-lucide", "chevron-down");
     } else {
         userPanelCareerStats.setAttribute("hidden", true);
-        caretIcon.classList.remove("fa-caret-down");
-        caretIcon.classList.add("fa-caret-right");
+        caretIcon.setAttribute("data-lucide", "chevron-right");
     }
+
+    if (window.lucide) window.lucide.createIcons({root: caretIcon.parentElement || caretIcon});
 }
+
+window.renderLucideIcons = function (root) {
+    if (window.lucide && window.lucide.createIcons) {
+        window.lucide.createIcons({root: root || document});
+    }
+};
+
+window.replaceLegacySliderIcons = function () {
+    document.querySelectorAll('.slider-menu__arrow .glyphicon-menu-left, .slider-menu__arrow .glyphicon-menu-right').forEach(function (legacyIcon) {
+        var icon = document.createElement('i');
+        icon.setAttribute('data-lucide', legacyIcon.classList.contains('glyphicon-menu-left') ? 'chevron-left' : 'chevron-right');
+        legacyIcon.parentNode.replaceChild(icon, legacyIcon);
+    });
+    window.renderLucideIcons();
+};
+
+if (window.jQuery) {
+    window.jQuery(function () {
+        window.setTimeout(window.replaceLegacySliderIcons, 0);
+    });
+}
+
+// Bootstrap-treeview renders icon placeholders itself. Convert only the
+// explicitly Lucide-prefixed placeholders; database-provided legacy icons are
+// intentionally left untouched.
+window.enableLucideTreeview = function (treeElement) {
+    var root = treeElement && treeElement.jquery ? treeElement[0] : treeElement;
+    if (!root) return;
+
+    var renderIcons = function () {
+        var placeholders = root.querySelectorAll('span.icon');
+        placeholders.forEach(function (placeholder) {
+            var classes = (placeholder.className || '').split(/\s+/);
+            var lucideClass = classes.find(function (className) {
+                return className.indexOf('lucide-') === 0;
+            });
+            if (!lucideClass) return;
+
+            var icon = document.createElement('i');
+            Array.prototype.forEach.call(placeholder.attributes, function (attribute) {
+                icon.setAttribute(attribute.name, attribute.value);
+            });
+            icon.setAttribute('data-lucide', lucideClass.substring(7));
+            placeholder.parentNode.replaceChild(icon, placeholder);
+        });
+
+        if (window.lucide && window.lucide.createIcons) {
+            window.lucide.createIcons({root: root});
+        }
+    };
+
+    var tree = window.jQuery ? window.jQuery(root).data('treeview') : null;
+    if (tree && !tree.__lucideRenderPatched) {
+        var originalRender = tree.render;
+        tree.render = function () {
+            originalRender.apply(this, arguments);
+            renderIcons();
+        };
+        tree.__lucideRenderPatched = true;
+    }
+
+    renderIcons();
+};
 
 function setDialogLoadingMsg(dlg) {
     var i,
@@ -699,7 +762,7 @@ function fetchNewsById(newsId) {
             <a class="text-decoration-none" href="#">
               <div class="fw-bold small text-muted mb-1">Previous Post</div>
               <div class="d-flex align-items-center justify-content-start w-100 text-start text-truncate-2 primary-color">
-                <i class="glyphicon glyphicon-chevron-left me-2"></i>
+                <i data-lucide="chevron-left" class="me-2"></i>
                 ${resp.prev.title}
               </div>
             </a>
@@ -721,7 +784,7 @@ function fetchNewsById(newsId) {
               <div class="fw-bold small text-muted mb-1">Next Post</div>
               <div class="d-flex align-items-center justify-content-end w-100 text-end text-truncate-2 primary-color">
                 ${resp.next.title}
-                <i class="glyphicon glyphicon-chevron-right ms-2"></i>
+                <i data-lucide="chevron-right" class="ms-2"></i>
               </div>
             </a>
           `;
@@ -736,6 +799,10 @@ function fetchNewsById(newsId) {
                 wrapper.appendChild(prevWrap);
                 wrapper.appendChild(nextWrap);
                 footer.appendChild(wrapper);
+
+                if (window.lucide) {
+                    window.lucide.createIcons({root: wrapper});
+                }
 
                 hideLoadingModal();
                 modal.show();
@@ -895,55 +962,6 @@ function fetchNewsById(newsId) {
             startHeartbeat();
         }
     });
-})();
-
-// Intercept bootstrap-treeview using MutationObserver to modify icons/indents dynamically
-(function () {
-    function setupTreeviewObserver() {
-        var target = document.getElementById('treeview1');
-        if (!target) return false;
-
-        function transformElements() {
-            // Replace span.icon with i.icon
-            var spans = target.querySelectorAll('span.icon');
-            spans.forEach(function (span) {
-                var i = document.createElement('i');
-                i.className = span.className;
-                for (var j = 0; j < span.attributes.length; j++) {
-                    var attr = span.attributes[j];
-                    if (attr.name !== 'class') {
-                        i.setAttribute(attr.name, attr.value);
-                    }
-                }
-                i.innerHTML = span.innerHTML;
-                span.parentNode.replaceChild(i, span);
-            });
-
-            // Replace span.indent with i.fa.fa-minus.treeview-indent
-            var indents = target.querySelectorAll('span.indent');
-            indents.forEach(function (span) {
-                var i = document.createElement('i');
-                i.className = 'fa fa-minus treeview-indent';
-                span.parentNode.replaceChild(i, span);
-            });
-        }
-
-        var observer = new MutationObserver(function (mutations) {
-            observer.disconnect();
-            transformElements();
-            observer.observe(target, { childList: true, subtree: true });
-        });
-
-        observer.observe(target, { childList: true, subtree: true });
-
-        // Run once initially
-        transformElements();
-        return true;
-    }
-
-    if (!setupTreeviewObserver()) {
-        $(document).ready(setupTreeviewObserver);
-    }
 })();
 
 // Resolve conflicts with legacy helpdesk addon by unbinding its event listeners

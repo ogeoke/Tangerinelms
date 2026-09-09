@@ -236,6 +236,8 @@ class CourseSubscriptionService implements Accessible
                                     '[medium_time]' => $courseInfo['mediumTime'], //Format::date(date("Y-m-d", time() + ($course_info['mediumTime']*24*60*60) ), 'date'))
                                     '[course_name]' => $courseInfo['name'],
                                     '[course_code]' => $courseInfo['code'],
+                                    '[course_start_date]' => $courseInfo['date_begin'],
+                                    '[course_end_date]' => $courseInfo['date_end'],
                                 ];
 
                                 // message to user that is waiting

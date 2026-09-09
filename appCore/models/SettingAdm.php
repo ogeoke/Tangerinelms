@@ -1167,7 +1167,7 @@ class SettingAdm extends Model
                                 Create New
                             </button>
                             <button type="button" class="forma-button forma-button-v1 ms-2" data-modal-title="CSV Import - ' . $parentDesc . '" data-bs-toggle="modal" data-bs-target="#systemVariableImportModal" data-href="ajax.adm_server.php?r=adm/setting/importsysvariables&parent_id=' . $regroup . '">
-                                <i class="fa fa-upload"></i> CSV Import
+                                <i data-lucide="upload"></i> CSV Import
                             </button>
                         </div><br><br>';
 
@@ -1194,8 +1194,8 @@ class SettingAdm extends Model
                     <td>' . $records['code'] . '</td>
                     <td>' . $records['description'] . '</td>
                     <td>
-                        <button class="forma-button__action forma-edit" data-modal-title="Edit ' . $parentDesc . '" data-bs-toggle="modal" data-bs-target="#systemVariableModal" data-code=' . $records['code'] . ' data-desc=' . $records['description'] . ' data-href="ajax.adm_server.php?r=adm/setting/savesysvariables&parent_id=' . $regroup . '&id=' . $records['id'] . '"><i class="fa fa-edit"></i> <span>Edit</span></button>
-                        <a class="forma-button__action forma-delete" href="ajax.adm_server.php?r=adm/setting/deletesysvariable&id=' . $records['id'] . '" onclick="return deleteItem(this);"><i class="fa fa-trash"></i> Delete</a>
+                        <button class="forma-button__action forma-edit" data-modal-title="Edit ' . $parentDesc . '" data-bs-toggle="modal" data-bs-target="#systemVariableModal" data-code=' . $records['code'] . ' data-desc=' . $records['description'] . ' data-href="ajax.adm_server.php?r=adm/setting/savesysvariables&parent_id=' . $regroup . '&id=' . $records['id'] . '"><i data-lucide="pencil"></i> <span>Edit</span></button>
+                        <a class="forma-button__action forma-delete" href="ajax.adm_server.php?r=adm/setting/deletesysvariable&id=' . $records['id'] . '" onclick="return deleteItem(this);"><i data-lucide="trash-2"></i> Delete</a>
                     </td>
                 </tr>';
             }

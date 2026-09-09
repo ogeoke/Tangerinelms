@@ -257,7 +257,7 @@ $(document).ready(function() {
       }
     if(mailvalid == true && msglen >= 4 && useridval !='') {
       $('#send_support').prop('disabled', true);
-      $("#send_support").html('Sending please wait <i class="fa fa-spinner"></i>');
+      $("#send_support").html('Sending please wait <i data-lucide="loader-circle"></i>');
       var formData = new FormData();
       formData.append('userid', $("#support_userid").val());
       formData.append('email', $("#support_email").val());

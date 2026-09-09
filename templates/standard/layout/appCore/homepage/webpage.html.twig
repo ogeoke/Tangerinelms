@@ -19,7 +19,7 @@
 				        <button class="forma-button forma-button-v1 mb-3"
 				            onclick="window.location.href='{{ prevPageNav.link }}'"
 				            {% if prevPageNav.link is null or prevPageNav.link is empty %} disabled {% endif %}>
-				            <i class="fa fa-chevron-left"></i> Previous
+				            <i data-lucide="chevron-left"></i> Previous
 				        </button>
 				        <a href="{{ prevPageNav.link }}" class="button-title secondary-color">
 				            {{ prevPageNav.title }}
@@ -31,7 +31,7 @@
 				        <button class="forma-button forma-button-v1 mb-3"
 				            onclick="window.location.href='{{ nextPageNav.link }}'"
 				            {% if nextPageNav.link is null or nextPageNav.link is empty %} disabled {% endif %}>
-				            Next <i class="fa fa-chevron-right"></i>
+				            Next <i data-lucide="chevron-right"></i>
 				        </button>
 				        <a href="{{ nextPageNav.link }}" class="button-title secondary-color">
 				            {{ nextPageNav.title }}

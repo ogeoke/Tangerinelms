@@ -2,6 +2,9 @@
     'use strict';
     var app = document.querySelector('.ka-app');
     if (!app) return;
+    var renderLucide = function (root) {
+        if (window.lucide && window.lucide.createIcons) window.lucide.createIcons({root: root || app});
+    };
     var form = app.querySelector('.ka-composer'), input = form.querySelector('textarea'),
         messages = app.querySelector('.ka-messages'), status = app.querySelector('.ka-status'),
         send = form.querySelector('button');
@@ -35,7 +38,7 @@
             var json = await response.json();
             if (json.success) suggestions = json.data.suggestions || [];
         } catch (ignore) {}
-        return '<div class="ka-empty"><span class="ka-empty-icon"><i class="fas fa-comments" aria-hidden="true"></i></span><h2>How can I help you today?</h2><p>Ask about information in the Knowledge Repository.</p>' + (suggestions.length ? '<div class="ka-starters">' + suggestions.map(function (item) { return '<button type="button" class="ka-starter" data-question="' + esc(item.question) + '">' + esc(item.question) + '</button>'; }).join('') + '</div>' : '') + '</div>';
+        return '<div class="ka-empty"><span class="ka-empty-icon"><i data-lucide="messages" aria-hidden="true"></i></span><h2>How can I help you today?</h2><p>Ask about information in the Knowledge Repository.</p>' + (suggestions.length ? '<div class="ka-starters">' + suggestions.map(function (item) { return '<button type="button" class="ka-starter" data-question="' + esc(item.question) + '">' + esc(item.question) + '</button>'; }).join('') + '</div>' : '') + '</div>';
     };
     var addActiveSidebarRow = function (id, title) {
         var nav = app.querySelector('[data-view="active"] nav');
@@ -44,8 +47,9 @@
         if (empty) empty.remove();
         var row = document.createElement('div');
         row.className = 'ka-conversation-row'; row.dataset.conversationId = String(id); row.dataset.conversationTitle = title;
-        row.innerHTML = '<a href="index.php?r=lms/knowledgeassistant/show&amp;id=' + encodeURIComponent(id) + '"><i class="far fa-comment" aria-hidden="true"></i><span class="ka-conversation-title">' + esc(title) + '</span><time datetime="' + new Date().toISOString() + '">Now</time></a><button type="button" class="ka-conversation-menu" aria-label="Conversation actions" aria-expanded="false"><i class="fas fa-ellipsis-v"></i></button><div class="ka-conversation-menu-popover" hidden><button type="button" class="ka-rename-action"><i class="fas fa-pencil-alt"></i> Rename chat</button><button type="button" class="ka-archive-action"><i class="fas fa-archive"></i> Archive chat</button></div>';
+        row.innerHTML = '<a href="index.php?r=lms/knowledgeassistant/show&amp;id=' + encodeURIComponent(id) + '"><i data-lucide="message-circle" aria-hidden="true"></i><span class="ka-conversation-title">' + esc(title) + '</span><time datetime="' + new Date().toISOString() + '">Now</time></a><button type="button" class="ka-conversation-menu" aria-label="Conversation actions" aria-expanded="false"><i data-lucide="ellipsis-vertical"></i></button><div class="ka-conversation-menu-popover" hidden><button type="button" class="ka-rename-action"><i data-lucide="pencil"></i> Rename chat</button><button type="button" class="ka-archive-action"><i data-lucide="archive"></i> Archive chat</button></div>';
         nav.prepend(row);
+        renderLucide(row);
         return row;
     };
     var addArchivedSidebarRow = function (id, title) {
@@ -55,8 +59,9 @@
         if (empty) empty.remove();
         var row = document.createElement('div');
         row.className = 'ka-conversation-row ka-conversation-row--archived'; row.dataset.conversationId = String(id); row.dataset.conversationTitle = title;
-        row.innerHTML = '<a href="index.php?r=lms/knowledgeassistant/show&amp;id=' + encodeURIComponent(id) + '"><i class="fas fa-archive"></i><span class="ka-conversation-title">' + esc(title) + '</span><time datetime="' + new Date().toISOString() + '">Today</time></a><button type="button" class="ka-conversation-menu" aria-label="Conversation actions" aria-expanded="false"><i class="fas fa-ellipsis-v"></i></button><div class="ka-conversation-menu-popover" hidden><button type="button" class="ka-rename-action"><i class="fas fa-pencil-alt"></i> Rename chat</button><button type="button" class="ka-restore-action"><i class="fas fa-undo"></i> Restore chat</button></div>';
+        row.innerHTML = '<a href="index.php?r=lms/knowledgeassistant/show&amp;id=' + encodeURIComponent(id) + '"><i data-lucide="archive"></i><span class="ka-conversation-title">' + esc(title) + '</span><time datetime="' + new Date().toISOString() + '">Today</time></a><button type="button" class="ka-conversation-menu" aria-label="Conversation actions" aria-expanded="false"><i data-lucide="ellipsis-vertical"></i></button><div class="ka-conversation-menu-popover" hidden><button type="button" class="ka-rename-action"><i data-lucide="pencil"></i> Rename chat</button><button type="button" class="ka-restore-action"><i data-lucide="undo-2"></i> Restore chat</button></div>';
         nav.prepend(row);
+        renderLucide(row);
     };
     var uniqueSources = function (sources) {
         var seen = {};
@@ -71,11 +76,11 @@
         var type = String(source.type || '').replace(/_/g, ' ');
         var section = String(source.section || '');
         var detail = [type, section].filter(Boolean).join(' • ');
-        return '<a class="ka-source" href="' + esc(source.url) + '"><span class="ka-source-icon" aria-hidden="true"><i class="fas fa-file-alt"></i></span><span class="ka-source-copy"><strong>' + esc(source.title) + '</strong><small>' + esc(detail) + '</small></span><i class="fas fa-chevron-right ka-source-arrow" aria-hidden="true"></i><span class="sr-only">View Knowledge</span></a>';
+        return '<a class="ka-source" href="' + esc(source.url) + '"><span class="ka-source-icon" aria-hidden="true"><i data-lucide="file-text"></i></span><span class="ka-source-copy"><strong>' + esc(source.title) + '</strong><small>' + esc(detail) + '</small></span><i data-lucide="chevron-right" class="ka-source-arrow" aria-hidden="true"></i><span class="sr-only">View Knowledge</span></a>';
     };
     var relatedHtml = function (related) {
         if (!related || !related.length) return '';
-        return '<div class="ka-related"><h4>Related Knowledge</h4>' + related.map(function (item) { return '<a class="ka-source" href="' + esc(item.url) + '"><span class="ka-source-icon"><i class="fas fa-file-alt"></i></span><span class="ka-source-copy"><strong>' + esc(item.title) + '</strong><small>' + esc([item.type, item.category].filter(Boolean).join(' • ')) + '</small></span><i class="fas fa-chevron-right ka-source-arrow"></i></a>'; }).join('') + '</div>';
+        return '<div class="ka-related"><h4>Related Knowledge</h4>' + related.map(function (item) { return '<a class="ka-source" href="' + esc(item.url) + '"><span class="ka-source-icon"><i data-lucide="file-text"></i></span><span class="ka-source-copy"><strong>' + esc(item.title) + '</strong><small>' + esc([item.type, item.category].filter(Boolean).join(' • ')) + '</small></span><i data-lucide="chevron-right" class="ka-source-arrow"></i></a>'; }).join('') + '</div>';
     };
     var followUpsHtml = function (followUps) {
         if (!followUps || !followUps.length) return '';
@@ -141,8 +146,9 @@
         if (id) article.dataset.messageId = id;
         if (timestamp && timestamp.date_key) article.dataset.messageDate = timestamp.date_key;
         if (timestamp && timestamp.date_label) article.dataset.messageDateLabel = timestamp.date_label;
-        article.innerHTML = '<div class="ka-message-meta"><span class="ka-message-label">' + (role === 'user' ? 'You' : 'Assistant') + '</span>' + timestampHtml(timestamp) + '</div><div class="ka-bubble">' + esc(text).replace(/\n/g, '<br>') + '</div>' + (displayedSources.length ? '<div class="ka-sources"><h4><i class="fas fa-link" aria-hidden="true"></i> Sources</h4>' + displayedSources.map(sourceHtml).join('') + '</div>' : '') + relatedHtml(related) + followUpsHtml(followUps) + (role === 'assistant' ? '<div class="ka-feedback" aria-label="Rate this answer"><button type="button" data-rating="1" title="Helpful">👍</button><button type="button" data-rating="-1" title="Not helpful">👎</button></div>' : '');
+        article.innerHTML = '<div class="ka-message-meta"><span class="ka-message-label">' + (role === 'user' ? 'You' : 'Assistant') + '</span>' + timestampHtml(timestamp) + '</div><div class="ka-bubble">' + esc(text).replace(/\n/g, '<br>') + '</div>' + (displayedSources.length ? '<div class="ka-sources"><h4><i data-lucide="link" aria-hidden="true"></i> Sources</h4>' + displayedSources.map(sourceHtml).join('') + '</div>' : '') + relatedHtml(related) + followUpsHtml(followUps) + (role === 'assistant' ? '<div class="ka-feedback" aria-label="Rate this answer"><button type="button" data-rating="1" title="Helpful">👍</button><button type="button" data-rating="-1" title="Not helpful">👎</button></div>' : '');
         messages.appendChild(article);
+        renderLucide(article);
         scrollToLatest();
         return article;
     };
@@ -220,6 +226,7 @@
                 if (parseInt(app.dataset.conversationId || '0', 10) === id) {
                     app.dataset.conversationId = '';
                     messages.innerHTML = await emptyChatHtml();
+                    renderLucide(messages);
                     var url = new URL(window.location.href); url.searchParams.delete('id'); url.searchParams.delete('conversation_id'); window.history.replaceState({}, '', url.toString());
                 }
                 window.setTimeout(function () { status.textContent = ''; }, 2500);

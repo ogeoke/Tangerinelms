@@ -3,7 +3,7 @@
 		<div class="modal-content">
 			<div class="modal-header" style="background: var(--color-primary); color: var(--color-secondary-text);">
 				<h3 class="modal-title text-center" id="registrationModalTitle">
-					<i class="fa {% if registration == true %} fa-check {% else %} fa-close {% endif %}"></i>Registration
+					<i data-lucide="check" data-lucide="x" class="{% if registration == true %} {% else %} {% endif %}"></i>Registration
 					{% if registration == true %}
 						Successful!
 					{% else %}

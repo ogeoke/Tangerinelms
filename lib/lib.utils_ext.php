@@ -154,8 +154,8 @@ function renderWebpagePopups($popups)
                 </div>
                 <div class="modal-body" id="popupDescription"></div>
                 <div class="modal-footer">
-                    <button id="prevBtn" class="forma-button"><i class="fa fa-chevron-left me-2"></i>Previous</button>
-                    <button id="nextBtn" class="forma-button">Next <i class="fa fa-chevron-right ms-3"></i></button>
+                    <button id="prevBtn" class="forma-button"><i data-lucide="chevron-left" class="me-2"></i>Previous</button>
+                    <button id="nextBtn" class="forma-button">Next <i data-lucide="chevron-right" class="ms-3"></i></button>
                 </div>
             </div>
         </div>

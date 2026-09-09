@@ -6,7 +6,7 @@
 <table class="table table-bordered display" style="width:100%" id="categorieslist"></table>
 <br>
 {% if permissions.add_category == true %}
-    <a id="addcategory_bottom"  onclick="event.preventDefault();openModal();" href="#" title="{{ Lang_translate('_ADD', 'standard') }}"><i class="fa fa-file-circle-plus me-5" alt="{{ Lang_translate('_ADD', 'standard') }}"></i><span>{{ Lang_translate('_ADD', 'standard') }}</span></a>
+    <a id="addcategory_bottom"  onclick="event.preventDefault();openModal();" href="#" title="{{ Lang_translate('_ADD', 'standard') }}"><i data-lucide="file-plus-2" class="me-5" alt="{{ Lang_translate('_ADD', 'standard') }}"></i><span>{{ Lang_translate('_ADD', 'standard') }}</span></a>
 {% endif %}
 {% include 'partials/modal_category.html.twig' %}
 
@@ -64,23 +64,23 @@
             {data: 'label', title: '{{ Lang_translate('_LABEL', 'communication') }}', sortable: true},
             {data: 'parentLabel', title: '{{ Lang_translate('_PARENT', 'communication') }}', sortable: false},
             {data: 'countCommunications', title: '{{ Lang_translate('_COUNT', 'communication') }}', sortable: true},
-            {data: 'filterUrl', title: '<span ><i class="fa fa-eye"></i></span>', sortable: false}
+            {data: 'filterUrl', title: '<span ><i data-lucide="eye"></i></span>', sortable: false}
         ];
 
           if(permissions['mod_category'] == true ) {
-            columns.push({data: 'editUrl', title: '<span><i class="fa fa-edit"></i></span>', sortable: true});
+            columns.push({data: 'editUrl', title: '<span><i data-lucide="pencil"></i></span>', sortable: true});
         }
         if(permissions['del_category'] == true ) {
-            columns.push({data: 'deleteUrl', title: '<span><i class="fa fa-trash"></i></span>', sortable: true});
+            columns.push({data: 'deleteUrl', title: '<span><i data-lucide="trash-2"></i></span>', sortable: true});
         }
         var rows = [];
 
         body.forEach(function (item, k) {
-           link = '<a id="'+item.id+'" href="'+item.filterUrl+'" title="{{ Lang_translate("_FILTER", "communication") }}"><i class="fa fa-eye"></i><span></span></a>'
+           link = '<a id="'+item.id+'" href="'+item.filterUrl+'" title="{{ Lang_translate("_FILTER", "communication") }}"><i data-lucide="eye"></i><span></span></a>'
             item.filterUrl = link;
-            link = '<a id="'+item.id+'"  href="'+item.editUrl+'" title="{{ Lang_translate("_MOD", "admin_lang") }}"><i class="fa fa-edit"></i><span></span></a>'
+            link = '<a id="'+item.id+'"  href="'+item.editUrl+'" title="{{ Lang_translate("_MOD", "admin_lang") }}"><i data-lucide="pencil"></i><span></span></a>'
             item.editUrl = link;
-            link = '<a id="'+item.id+'" onclick="event.preventDefault();delFunc(' + item.id + ',' + item.countCommunications + ', this )" href="'+item.deleteUrl+'" title="{{ Lang_translate("_DEL", "admin_lang") }}"><i class="fa fa-trash"></i><span></span></a>'
+            link = '<a id="'+item.id+'" onclick="event.preventDefault();delFunc(' + item.id + ',' + item.countCommunications + ', this )" href="'+item.deleteUrl+'" title="{{ Lang_translate("_DEL", "admin_lang") }}"><i data-lucide="trash-2"></i><span></span></a>'
             item.deleteUrl = link;
 
             rows.push(Object.assign({}, item));
@@ -173,9 +173,9 @@
                 "label": data.node.label,
                 "parentLabel": data.node.parentLabel,
                 "countCommunications": data.node.countObjects,
-                "filterUrl": '<a id="'+data.node.id+'" href="'+data.node.filterUrl+'" title="{{ Lang_translate("_EXPORT_XML", "admin_lang") }}"><i class="fa fa-download"></i><span></span></a>',
-                "editUrl": '<a id="'+data.node.id+'" href="'+data.node.editUrl+'" title="{{ Lang_translate("_MOD", "admin_lang") }}"><i class="fa fa-edit"></i><span></span></a>',
-                "deleteUrl": '<a id="'+data.node.id+'" onclick="event.preventDefault();delFunc(' + data.node.id + ',' + data.node.countCommunications + ', this )" href="'+data.node.deleteUrl+'" title="{{ Lang_translate("_DEL", "admin_lang") }}"><i class="fa fa-trash"></i><span></span></a>'
+                "filterUrl": '<a id="'+data.node.id+'" href="'+data.node.filterUrl+'" title="{{ Lang_translate("_EXPORT_XML", "admin_lang") }}"><i data-lucide="download"></i><span></span></a>',
+                "editUrl": '<a id="'+data.node.id+'" href="'+data.node.editUrl+'" title="{{ Lang_translate("_MOD", "admin_lang") }}"><i data-lucide="pencil"></i><span></span></a>',
+                "deleteUrl": '<a id="'+data.node.id+'" onclick="event.preventDefault();delFunc(' + data.node.id + ',' + data.node.countCommunications + ', this )" href="'+data.node.deleteUrl+'" title="{{ Lang_translate("_DEL", "admin_lang") }}"><i data-lucide="trash-2"></i><span></span></a>'
                 } ).draw();
             }
         }

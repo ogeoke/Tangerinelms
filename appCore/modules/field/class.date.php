@@ -369,7 +369,7 @@ class Field_Date extends Field
             $formField .= '<label for="field_' . self::getFieldType() . '_' . $this->id_common.'">'. $translation . ($mandatory ? ' <span class="mandatory">*</span>' : '').'</label>';
 
             $formField .= '<div class="input-group date">';
-            $formField .= '<div class="input-group-addon"><span class="glyphicon glyphicon-calendar"></span></div>';
+            $formField .= '<div class="input-group-addon"><i data-lucide="calendar"></i></div>';
 
             $formField .= Form::getInputDatefield(
                 'form-control datepicker ' . ($error ? 'has-error' : ''),

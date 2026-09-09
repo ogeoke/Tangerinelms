@@ -13,7 +13,7 @@ $kaTimestamp = \Plugin\KnowledgeAssistant\Support\KnowledgeChatTimestamp::format
     <div class="ka-bubble"><?= \Plugin\KnowledgeAssistant\Support\KnowledgeChatMessageFormatter::format((string)$message['message']) ?></div>
     <?php if ($kaRole === 'assistant' && !empty($message['sources'])): ?>
         <div class="ka-sources">
-            <h4><i class="fas fa-link" aria-hidden="true"></i> Sources</h4>
+            <h4><i data-lucide="link" aria-hidden="true"></i> Sources</h4>
             <?php $kaRenderedSources = []; ?>
             <?php foreach ($message['sources'] as $source): ?>
                 <?php

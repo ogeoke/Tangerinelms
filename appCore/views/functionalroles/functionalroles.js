@@ -29,13 +29,13 @@ var FunctionalRoles = {
 	usersFormatter: function(elLiner, oRecord, oColumn, oData) {
 		var url = 'index.php?r=adm/functionalroles/man_users&id=' + oRecord.getData("id");
 		elLiner.innerHTML = '<a href="' + url +'" title="'+FunctionalRoles.oLangs.get('_USERS')+'">' + oData +
-			'&nbsp;<i class="fa fa-users"></i></a>';
+			'&nbsp;<i data-lucide="users"></i></a>';
 	},
 
 	competencesFormatter: function(elLiner, oRecord, oColumn, oData) {
 		var url = 'index.php?r=adm/functionalroles/man_competences&id=' + oRecord.getData("id");
 		elLiner.innerHTML = '<a href="' + url +'" title="'+FunctionalRoles.oLangs.get('_COMPETENCES')+'">' + oData +
-			'&nbsp;<i class="fa fa-star"></i></a>';
+			'&nbsp;<i data-lucide="star"></i></a>';
 	},
 
 	showCoursesFormatter: function(elLiner, oRecord, oColumn, oData) {
@@ -43,14 +43,14 @@ var FunctionalRoles = {
 		var url = 'index.php?r=adm/functionalroles/show_courses&id=' + id;
 		elLiner.innerHTML = '<a href="' + url + '" id="show_courses_' + id + '" ' +
 			'title="'+FunctionalRoles.oLangs.get('_COURSES')+'">' +
-			'<i class="fa fa-list"></i></a>';
+			'<i data-lucide="list"></i></a>';
 	},
 
 	gapAnalisysFormatter: function(elLiner, oRecord, oColumn, oData) {
 		var url = 'index.php?r=adm/functionalroles/gap_analisys&id=' + oRecord.getData("id");
 		elLiner.innerHTML = '<a href="' + url +
 			'" title="'+FunctionalRoles.oLangs.get('_GAP_ANALYSIS')+'">' +
-			'<i class="fa fa-search"></i></a>';
+			'<i data-lucide="search"></i></a>';
 	},
 
 	requestBuilder: function (oState, oSelf) {

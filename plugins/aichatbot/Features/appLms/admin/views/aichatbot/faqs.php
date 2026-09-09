@@ -14,7 +14,7 @@
             <div class="d-flex gap-2">
                 <a href="index.php?r=alms/aichatbot/faqcreate"
                    class="forma-button">
-                    <i class="fa fa-plus"></i>
+                    <i data-lucide="plus"></i>
                     Add New FAQ
                 </a>
             </div>
@@ -50,7 +50,7 @@
 
                 <div class="col-md-2">
                     <button class="forma-button">
-                        <i class="fa fa-search"></i> Filter
+                        <i data-lucide="search"></i> Filter
                     </button>
                 </div>
 
@@ -72,7 +72,7 @@
 
                 <button type="submit"
                         class="btn btn-danger bulk-apply">
-                    <i class="fa fa-check"></i> Apply
+                    <i data-lucide="check"></i> Apply
                 </button>
 
             </div>
@@ -123,7 +123,7 @@
 
                                     <?php case 'processing': ?>
                                         <span class="badge bg-warning text-dark">
-                                                <i class="fa fa-spinner fa-spin"></i> Processing
+                                                <i data-lucide="loader-circle" class="lucide-spin"></i> Processing
                                             </span>
                                         <?php break; ?>
 
@@ -146,13 +146,13 @@
                                     <a href="index.php?r=alms/aichatbot/faqedit&id=<?php echo $faq['id']; ?>"
                                        class="btn forma-button btn-sm"
                                        title="Edit FAQ">
-                                        <i class="fa fa-edit"></i>
+                                        <i data-lucide="pencil"></i>
                                     </a>
 
                                     <a href="index.php?r=alms/aichatbot/faqreindex&id=<?php echo $faq['id']; ?>"
                                        class="btn forma-button forma-button-v1 btn-sm"
                                        title="Re-index FAQ">
-                                        <i class="fa fa-sync"></i>
+                                        <i data-lucide="refresh-cw"></i>
                                     </a>
 
                                     <button type="button"
@@ -160,14 +160,14 @@
                                             <?php echo $faq['status'] === 'published' ? 'btn-secondary' : 'btn-success'; ?>"
                                             data-id="<?php echo $faq['id']; ?>"
                                             data-status="<?php echo $faq['status']; ?>">
-                                        <i class="fa <?php echo $faq['status'] === 'published' ? 'fa-eye-slash' : 'fa-check'; ?>"></i>
+                                        <i data-lucide="<?php echo $faq['status'] === 'published' ? 'eye-off' : 'check'; ?>"></i>
                                     </button>
 
                                     <button type="button"
                                             class="btn btn-sm btn-danger faq-delete"
                                             data-id="<?php echo $faq['id']; ?>"
                                             title="Delete FAQ">
-                                        <i class="fa fa-trash"></i>
+                                        <i data-lucide="trash-2"></i>
                                     </button>
 
                                 </div>
@@ -178,7 +178,7 @@
                 <?php else: ?>
                     <tr>
                         <td colspan="5" class="text-center py-4">
-                            <i class="fa fa-question-circle fs-30 text-muted d-block mb-2"></i>
+                            <i data-lucide="circle-help" class="fs-30 text-muted d-block mb-2"></i>
                             <span class="text-muted">No FAQs found.</span>
                         </td>
                     </tr>

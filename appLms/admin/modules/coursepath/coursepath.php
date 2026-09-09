@@ -132,18 +132,18 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $type_h = ['course_code', '', ''];
 
         // $subscribe_perm = false;
-        $cont_h[] = '<i class="fa fa-users" title="' . $lang->def('_SUBSCRIBE') . '"></i>';
+        $cont_h[] = '<i data-lucide="users" title="' . $lang->def('_SUBSCRIBE') . '"></i>';
         $type_h[] = 'image';
 
-        $cont_h[] = '<i class="fa fa-book" title="' . $lang->def('_COURSES') . '"></i>';
+        $cont_h[] = '<i data-lucide="book" title="' . $lang->def('_COURSES') . '"></i>';
         $type_h[] = 'image';
 
         if ($mod_perm) {
-            $cont_h[] = '<i class="fa fa-edit" title="' . $lang->def('_MOD') . '"></i>';
+            $cont_h[] = '<i data-lucide="pencil" title="' . $lang->def('_MOD') . '"></i>';
             $type_h[] = 'image';
         }
         if ($del_perm) {
-            $cont_h[] = '<i class="fa fa-trash" title="' . $lang->def('_DEL') . '"></i>';
+            $cont_h[] = '<i data-lucide="trash-2" title="' . $lang->def('_DEL') . '"></i>';
             $type_h[] = 'image';
         }
 
@@ -157,27 +157,27 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 $cont[] = '<a href="' . $url_subscribe . '" '
                         . 'title="' . $lang->def('_SUBSCRIBE') . ' : ' . $path_name . '">'
                     . (isset($subscriptions[$id_path]['users']) ? $subscriptions[$id_path]['users'] . ' ' : '')
-                    . '<i class="fa fa-users" title="' . $lang->def('_SUBSCRIBE') . ' : ' . $path_name . '"></i></a>';
+                    . '<i data-lucide="users" title="' . $lang->def('_SUBSCRIBE') . ' : ' . $path_name . '"></i></a>';
 
                 $cont[] = '<a href="index.php?modname=coursepath&amp;op=pathelem&amp;of_platform=lms&amp;id_path=' . $id_path . '" '
                         . 'title="' . $lang->def('_COURSES') . ' : ' . $path_name . '">'
-                        . '<i class="fa fa-book" title="' . $lang->def('_COURSES') . ' : ' . $path_name . '"></i></a>';
+                        . '<i data-lucide="book" title="' . $lang->def('_COURSES') . ' : ' . $path_name . '"></i></a>';
             } else {
                 $cont[] = (isset($subscriptions[$id_path]['users']) ? $subscriptions[$id_path]['users'] . ' ' : '');
                 $cont[] = '<a href="index.php?modname=coursepath&amp;op=pathelem&amp;of_platform=lms&amp;id_path=' . $id_path . '" '
                         . 'title="' . $lang->def('_MOD') . ' : ' . $path_name . '">'
-                        . '<i class="fa fa-edit" title="' . $lang->def('_MOD') . ' : ' . $path_name . '"></i></a>';
+                        . '<i data-lucide="pencil" title="' . $lang->def('_MOD') . ' : ' . $path_name . '"></i></a>';
             }
 
             if ($mod_perm) {
                 $cont[] = '<a href="index.php?modname=coursepath&amp;op=modcoursepath&amp;of_platform=lms&amp;id_path=' . $id_path . '" '
                         . 'title="' . $lang->def('_MOD') . ' : ' . $path_name . '">'
-                    . '<i class="fa fa-edit" title="' . $lang->def('_MOD') . ' : ' . $path_name . '"></i></a>';
+                    . '<i data-lucide="pencil" title="' . $lang->def('_MOD') . ' : ' . $path_name . '"></i></a>';
             }
             if ($del_perm) {
                 $cont[] = '<a href="index.php?modname=coursepath&amp;op=deletepath&amp;of_platform=lms&amp;id_path=' . $id_path . '" '
                         . 'title="' . $lang->def('_DEL') . ' : ' . $path_name . '">'
-                    . '<i class="fa fa-trash" title="' . $lang->def('_DEL') . ' : ' . $path_name . '"></i></a>';
+                    . '<i data-lucide="trash-2" title="' . $lang->def('_DEL') . ' : ' . $path_name . '"></i></a>';
             }
 
             $tb_path->addBody($cont);
@@ -189,7 +189,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         if ($mod_perm) {
             $tb_path->addActionAdd(
             '<a href="index.php?modname=coursepath&amp;op=newcoursepath&of_platform=lms" title="' . $lang->def('_ADD') . '">'
-            . '<i class="fa fa-file-circle-plus" title="' . $lang->def('_ADD') . '"></i> '
+            . '<i data-lucide="file-plus-2" title="' . $lang->def('_ADD') . '"></i> '
             . $lang->def('_ADD')
             . '</a>');
         }

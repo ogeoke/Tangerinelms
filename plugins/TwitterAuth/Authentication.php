@@ -55,7 +55,7 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
 
             return "<a href='" . $url . "'>"
                   // . FormaLms\lib\Get::img("social/twitter-24.png")
-                    . '<i class="fa fa-twitter"></i>'
+                    . '<i data-lucide="log-in"></i>'
                       . '</a>';
         }
     }

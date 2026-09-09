@@ -77,6 +77,49 @@ class MailtemplateAdm extends Model
         return $output;
     }
 
+    private function buildSearchClause($search)
+    {
+        if (empty($search)) {
+            return '';
+        }
+        $safe = sql_escape_string(trim($search));
+        return " AND (
+            emailCode LIKE '%" . $safe . "%'
+            OR title LIKE '%" . $safe . "%'
+            OR subject LIKE '%" . $safe . "%'
+        )";
+    }
+
+    public function getTotalCount($search = '')
+    {
+        $tenant_query = getTenantQuery("%adm_mail_templates");
+        $searchClause = $this->buildSearchClause($search);
+        $query = "SELECT COUNT(*) AS cnt FROM %adm_mail_templates WHERE 1 " . $searchClause . $tenant_query;
+        $result = sql_query($query);
+        if ($result) {
+            $row = sql_fetch_assoc($result);
+            return (int)($row['cnt'] ?? 0);
+        }
+        return 0;
+    }
+
+    public function getPaginated($startIndex, $results, $search = '')
+    {
+        $output = [];
+        $tenant_query = getTenantQuery("%adm_mail_templates");
+        $searchClause = $this->buildSearchClause($search);
+        $limitClause = sql_get_limit((int)$results, (int)$startIndex, true);
+        $query = "SELECT * FROM %adm_mail_templates WHERE 1 " . $searchClause . $tenant_query
+            . " ORDER BY id ASC" . $limitClause;
+        $queryResult = sql_query($query);
+        if ($queryResult) {
+            foreach ($queryResult as $result) {
+                $output[] = $result;
+            }
+        }
+        return $output;
+    }
+
     public function getTemplate($templateCode)
     {
         if(empty($templateCode)){

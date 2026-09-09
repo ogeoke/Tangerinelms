@@ -58,10 +58,10 @@ function getApiMediaUrl(slug, params) {
 								media = '<img src="' + row.url + '" height="auto" width="160">';
 								break;
 							case 'media':
-								media = '<i class="fa fa-play-circle-o fa-5x"></i>';
+								media = '<i data-lucide="circle-play" class="lucide-5x"></i>';
 								break;
 							default:
-								media = '<i class="fa fa-file-o fa-5x"></i>';
+								media = '<i data-lucide="file" class="lucide-5x"></i>';
 						}
 						return '<div class="text-center"><a href="' + row.url + '" target="_blank">'+ media +'</a></div>';
 					}
@@ -71,7 +71,7 @@ function getApiMediaUrl(slug, params) {
 						return '\
 							<div class="text-center">\
 								<button type="button" class="btn btn-success btn-select" data-id="' + row.id + '" data-url="' + row.url + '">\
-									<i class="glyphicon glyphicon-check"></i>\
+									<i data-lucide="check"></i>\
 								</button>\
 							</div>';
 					}
@@ -81,7 +81,7 @@ function getApiMediaUrl(slug, params) {
 						return '\
 							<div class="text-center">\
 								<button type="button" class="btn btn-danger btn-del" data-id="' + row.id + '">\
-									<i class="glyphicon glyphicon-trash"></i>\
+									<i data-lucide="trash-2"></i>\
 								</button>\
 							</div>';
 					}

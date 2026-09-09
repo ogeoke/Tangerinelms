@@ -1839,10 +1839,10 @@ class CourseAlms extends Model
                 //$cell_down_gen = "<a href='" . $operation_url . "' class='ico-wt-sprite subs_pdf'>" . Lang::t('_DOWNLOAD', 'certificate') . '</a>';
                 $cell_down_gen = '<div class="btn-group mb-5">
                                       <button type="button" class="waves-effect waves-light btn forma-button" onclick="download_certificate(' . $id_user . ',' . $id_course . ',' . $id_certificate . ',\'pdf\');">
-                                        <i class="fas fa-file-pdf"></i> PDF
+                                        <i data-lucide="file-text"></i> PDF
                                       </button>
                                       <button type="button" class="waves-effect waves-light btn forma-button" onclick="download_certificate(' . $id_user . ',' . $id_course . ',' . $id_certificate . ',\'png\');">
-                                        <i class="fas fa-file-image"></i> PNG
+                                        <i data-lucide="file-image"></i> PNG
                                       </button>
                                     </div>';
 
@@ -1851,7 +1851,7 @@ class CourseAlms extends Model
             } else {
                 $operation_url = $url . '&amp;op=print_certificate';
                 $generate = 'javascript:print_certificate(' . $id_user . ',' . $id_course . ',' . $id_certificate . ')';
-                $cell_down_gen = "<a href='" . $generate . "' class='forma-button'><i class='fas fa-file-pdf'></i>" . Lang::t('_GENERATE', 'certificate') . '</a>';
+                $cell_down_gen = "<a href='" . $generate . "' class='forma-button'><i data-lucide=\"file-text\"></i>" . Lang::t('_GENERATE', 'certificate') . '</a>';
                 $cell_del_cert = '';
             }
 

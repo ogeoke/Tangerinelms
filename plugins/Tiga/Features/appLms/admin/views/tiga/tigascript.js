@@ -49,6 +49,12 @@ $(function() {
   });
 });
 
+function renderTigaLucideIcons(root) {
+  if (window.lucide && window.lucide.createIcons) {
+    window.lucide.createIcons({root: root || document});
+  }
+}
+
 function addOption(allowCheck = false) {
   const optionsContainer = document.getElementById("options");
   const optionGroup = document.createElement("div");
@@ -60,7 +66,7 @@ function addOption(allowCheck = false) {
     optionGroup.innerHTML = `
         <label style="flex: 0 0 120px;">Option ${currentCount + 1}</label>
         <input type="text" name="option_text[]" id="option_text_${currentCount + 1}" class="form-control" placeholder="Add Option" style="flex: 1;" required>
-        <button type="button" class="forma-button__action forma-delete remove-btn" title="Remove Option" onclick="removeOption(this)"><i class="fa fa-close"></i></button>
+        <button type="button" class="forma-button__action forma-delete remove-btn" title="Remove Option" onclick="removeOption(this)"><i data-lucide="x"></i></button>
         <div style="margin-left:8px; display:flex; align-items:center; gap:6px;">
           <input class="form-check-input" type="radio" name="correct_option" id="correct_option_${currentCount + 1}" value="${currentCount + 1}">
           <label class="form-check-label" for="correct_option_${currentCount + 1}">Correct Answer</label>
@@ -70,11 +76,12 @@ function addOption(allowCheck = false) {
     optionGroup.innerHTML = `
         <label style="flex: 0 0 120px;">Option ${currentCount + 1}</label>
         <input type="text" name="option_text[]" id="option_text_${currentCount + 1}" class="form-control" placeholder="Add Option" style="flex: 1;" required>
-        <button type="button" class="forma-button__action forma-delete remove-btn" title="Remove Option" onclick="removeOption(this)"><i class="fa fa-close"></i></button>
+        <button type="button" class="forma-button__action forma-delete remove-btn" title="Remove Option" onclick="removeOption(this)"><i data-lucide="x"></i></button>
     `;
   }
 
   optionsContainer.appendChild(optionGroup);
+  renderTigaLucideIcons(optionGroup);
   // Update the option count
   optionCount.value = currentCount + 1;
 }
@@ -124,7 +131,8 @@ function submitPoll(poupId='pollPopup') {
   }
 
   const submitBtn = document.getElementById("pollvotebtn");
-  submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Submitting Poll...';
+  submitBtn.innerHTML = '<i data-lucide="loader-circle" class="lucide-spin"></i> Submitting Poll...';
+  renderTigaLucideIcons(submitBtn);
   submitBtn.disabled = true;
 
   formData.append("pollId", pollId);
@@ -139,6 +147,7 @@ function submitPoll(poupId='pollPopup') {
     processData: false,
     success: function(data) {
       submitBtn.innerHTML = 'Submit Vote';
+      renderTigaLucideIcons(submitBtn);
       submitBtn.disabled = false;
       var resp = JSON.parse(data);
       if (resp.success === true || resp.success === "true") {
@@ -170,12 +179,14 @@ function submitPoll(poupId='pollPopup') {
       }
       else {
         submitBtn.innerHTML = 'Submit Vote';
+        renderTigaLucideIcons(submitBtn);
         submitBtn.disabled = false;
         alert('An error occured while submitting the poll');
       }
     },
     error: function(error) {
       submitBtn.innerHTML = 'Submit Vote';
+      renderTigaLucideIcons(submitBtn);
       submitBtn.disabled = false;
       alert('An error occured:'+ error);
     }
@@ -195,7 +206,8 @@ function startQuiz(quizId,poupId='quizPopup') {
 
   const formData = new FormData();
   const startQuizBtn = document.getElementById("startquizbtn");
-  startQuizBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Loading Quiz...';
+  startQuizBtn.innerHTML = '<i data-lucide="loader-circle" class="lucide-spin"></i> Loading Quiz...';
+  renderTigaLucideIcons(startQuizBtn);
   startQuizBtn.disabled = true;
 
   formData.append("quizid", quizId);
@@ -210,6 +222,7 @@ function startQuiz(quizId,poupId='quizPopup') {
     processData: false,
     success: function(data) {
       startQuizBtn.innerHTML = 'Start Quiz';
+      renderTigaLucideIcons(startQuizBtn);
       startQuizBtn.disabled = false;
 
       try {
@@ -250,6 +263,7 @@ function startQuiz(quizId,poupId='quizPopup') {
     },
     error: function(error) {
       startQuizBtn.innerHTML = 'Start Quiz';
+      renderTigaLucideIcons(startQuizBtn);
       startQuizBtn.disabled = false;
       alert('An error has occured');
     }
@@ -263,7 +277,8 @@ function submitQuiz(poupId='quizPopup') {
   const quizQuestions = document.querySelectorAll('.quiz-question');
 
   const submitBtn = document.getElementById("quizsubmitbtn");
-  submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Submitting Quiz...';
+  submitBtn.innerHTML = '<i data-lucide="loader-circle" class="lucide-spin"></i> Submitting Quiz...';
+  renderTigaLucideIcons(submitBtn);
   submitBtn.disabled = true;
 
   for (let index = 0; index < quizQuestions.length; index++) {
@@ -294,6 +309,7 @@ function submitQuiz(poupId='quizPopup') {
     processData: false,
     success: function(data) {
       submitBtn.innerHTML = 'Submit Quiz';
+      renderTigaLucideIcons(submitBtn);
       submitBtn.disabled = false;
       const resp = JSON.parse(data);
       if (resp.success) {
@@ -311,7 +327,7 @@ function submitQuiz(poupId='quizPopup') {
         }else{
           respHtml = `<div class="d-flex flex-column justify-content-center align-items-center text-center">
           <button type="button" class="toast-close-button align-self-end" role="button" onclick="closeTigaDialog(this);">×</button>
-          <i class="fa fa-thumbs-down fa-5x primary-color mb-5"></i>
+          <i data-lucide="thumbs-down" class="lucide-5x primary-color mb-5"></i>
           <h4 class="mt-0 primary-color">Oops!!!</h4>
           <h5 class="my-0 primary-color">You got ${resp.score} out of ${resp.totalq_questions}</h5>
           <p id="point_label" class="mt-3 mb-5">Better luck next time</p>
@@ -320,12 +336,14 @@ function submitQuiz(poupId='quizPopup') {
         updateTigaPopup(poupId,'body',respHtml)
       } else {
         submitBtn.innerHTML = 'Submit Quiz';
+        renderTigaLucideIcons(submitBtn);
         submitBtn.disabled = false;
         alert("Failed to submit quiz: " + resp.message);
       }
     },
     error: function() {
       submitBtn.innerHTML = 'Submit Quiz';
+      renderTigaLucideIcons(submitBtn);
       submitBtn.disabled = false;
       alert("Error submitting quiz. Please try again.");
     }
@@ -390,6 +408,7 @@ function showTigaPopup({
   const popupBody = document.createElement('div');
   popupBody.classList.add('tiga-popup-body');
   popupBody.innerHTML = body;
+  renderTigaLucideIcons(popupBody);
   popup.appendChild(popupBody);
 
   popupContainer.appendChild(popup);
@@ -430,6 +449,7 @@ function updateTigaPopup(popupId, contentType, newContent) {
         var bodyElement = popupElement.querySelector('.tiga-popup-body');
         if (bodyElement) {
             bodyElement.innerHTML = newContent;
+            renderTigaLucideIcons(bodyElement);
         }
       }
   }

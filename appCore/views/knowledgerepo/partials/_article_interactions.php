@@ -89,7 +89,8 @@
                 toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
                 answer.hidden = !open;
                 item.classList.toggle('is-open', open);
-                toggle.querySelector('i').className = 'fas ' + (open ? 'fa-chevron-up' : 'fa-chevron-down');
+                toggle.querySelector('[data-lucide]').setAttribute('data-lucide', open ? 'chevron-up' : 'chevron-down');
+                lucide.createIcons({root: toggle});
                 return;
             }
             var watch = event.target.closest('.js-kr-watch-video');

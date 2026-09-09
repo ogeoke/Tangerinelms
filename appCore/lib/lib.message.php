@@ -386,8 +386,8 @@ class MessageModule implements Accessible
                                                 $sender_info[ACL_INFO_LASTNAME] . ' ' . $sender_info[ACL_INFO_FIRSTNAME]);
                                     list($img_priority, $text_priority, $color_priority) = self::decodePriority($priority);
 
-                                    $msg_priority = '<span class="glyphicon glyphicon-exclamation-sign text-' . $color_priority . '" title="' . $text_priority . '"></span>';
-                                    $readStatus = ($read == _MESSAGE_READED) ? '<span class="glyphicon glyphicon-folder-open" title="' . Lang::t('_TITLE_READ') . '"></span>' : '<span class="glyphicon glyphicon-folder-close" title="' . Lang::t('_UNREAD') . '"></span>';
+                                    $msg_priority = '<i data-lucide="circle-alert" class="text-' . $color_priority . '" title="' . $text_priority . '"></i>';
+                                    $readStatus = ($read == _MESSAGE_READED) ? '<i data-lucide="folder-open" title="' . Lang::t('_TITLE_READ') . '"></i>' : '<i data-lucide="folder-closed" title="' . Lang::t('_UNREAD') . '"></i>';
                                     $read_url = $this->mvc_urls ? 'index.php?r=message/read&from=out&id_message=' . $id_mess : $um->getUrl('op=readmessage&from=out&id_message=' . $id_mess);
                                     $authorName = $author . ' '
                                     . (((!isset($_POST['msg_course_filter']) || ($_POST['msg_course_filter'] == false)) && $id_course != 0)
@@ -401,7 +401,7 @@ class MessageModule implements Accessible
 
                                     $del_url = $this->mvc_urls ? 'index.php?r=message/delete_message&from=out&id_message=' . $id_mess . $add_filter : $um->getUrl('op=delmessage&from=out&id_message=' . $id_mess . $add_filter);
                                     if ($lg_user_level == ADMIN_GROUP_GODADMIN || $lg_user_level == ADMIN_GROUP_ADMIN) {
-                                        $del_msg = '<a id="_del_inbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button__action forma-delete" title=""><span class="glyphicon glyphicon-remove"></span></a>';
+                                        $del_msg = '<a id="_del_inbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button__action forma-delete" title=""><i data-lucide="x"></i></a>';
                                     }else{
                                         $del_msg = '';
                                     }
@@ -415,7 +415,7 @@ class MessageModule implements Accessible
                                     <td>'.(!empty($attach) ? '<img src="' . getPathImage('fw') . mimeDetect($attach) . '" alt="' . Lang::t('_MIME') . '" />' : '').'</td>
                                     <td>'.Format::date($posted).'</td>
                                     <td>'.$del_msg.'</td>
-                                    <!--<td><a id="_del_inbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button__action forma-delete" title=""><span class="glyphicon glyphicon-remove"></span></a></td>-->
+                                    <!--<td><a id="_del_inbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button__action forma-delete" title=""><i data-lucide="x"></i></a></td>-->
                                     </tr>';
 
                                 }
@@ -596,7 +596,7 @@ class MessageModule implements Accessible
                                 while (list($id_mess, $posted, $attach, $title, $priority) = sql_fetch_row($re_message)) {
                                     list($img_priority, $text_priority, $color_priority) = self::decodePriority($priority);
 
-                                    $msg_priority = '<span class="glyphicon glyphicon-exclamation-sign text-' . $color_priority . '" title="' . $text_priority . '"></span>';
+                                    $msg_priority = '<i data-lucide="circle-alert" class="text-' . $color_priority . '" title="' . $text_priority . '"></i>';
 
                                     $read_url = $this->mvc_urls ? 'index.php?r=message/read&from=out&id_message=' . $id_mess : $um->getUrl('op=readmessage&from=out&id_message=' . $id_mess);
 
@@ -632,7 +632,7 @@ class MessageModule implements Accessible
                                         ? 'index.php?r=message/delete_message&id_message=' . $id_mess . '&out=out' . $add_filter
                                         : $um->getUrl('op=delmessage&id_message=' . $id_mess . '&out=out' . $add_filter);
                                     if ($lg_user_level == ADMIN_GROUP_GODADMIN || $lg_user_level == ADMIN_GROUP_ADMIN) {
-                                        $del_msg = '<a id="_del_outbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button__action forma-delete" title=""><span class="glyphicon glyphicon-remove"></span></a>';
+                                        $del_msg = '<a id="_del_outbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button__action forma-delete" title=""><i data-lucide="x"></i></a>';
                                     }else{
                                         $del_msg = '';
                                     }
@@ -646,7 +646,7 @@ class MessageModule implements Accessible
                                     <td>'.(!empty($attach) ? '<img src="' . getPathImage('fw') . mimeDetect($attach) . '" alt="' . Lang::t('_MIME') . '" />' : '').'</td>
                                     <td>'.Format::date($posted).'</td>
                                     <td>'.$del_msg.'</td>
-                                    <!--<td><a id="_del_outbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button__action forma-delete" title=""><span class="glyphicon glyphicon-remove"></span></a></td>-->
+                                    <!--<td><a id="_del_outbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button__action forma-delete" title=""><i data-lucide="x"></i></a></td>-->
                                     </tr>';
 
                                 }
@@ -717,10 +717,10 @@ class MessageModule implements Accessible
         list($tot_message) = $this->db->fetch_row(sql_query($query));
 
         $cont_h = [
-            '<span class="glyphicon glyphicon-exclamation-sign" title="' . Lang::t('_PRIORITY', 'message') . '"></span>',
-            '<span class="glyphicon glyphicon-folder-close" title="' . Lang::t('_UNREAD', 'message') . '"></span>',
+            '<i data-lucide="circle-alert" title="' . Lang::t('_PRIORITY', 'message') . '"></i>',
+            '<i data-lucide="folder-closed" title="' . Lang::t('_UNREAD', 'message') . '"></i>',
             Lang::t('_TITLE', 'message'),
-            '<span class="glyphicon glyphicon-paperclip" title="' . Lang::t('_ATTACH_TITLE', 'message') . '"></span>',
+            '<i data-lucide="paperclip" title="' . Lang::t('_ATTACH_TITLE', 'message') . '"></i>',
             Lang::t('_SENDER', 'message'),
             Lang::t('_DATE', 'message'),
             '<span>' . Lang::t('_DEL', 'standard') . '</span>',
@@ -754,7 +754,7 @@ class MessageModule implements Accessible
             // 	.'title="'.$text_priority.'" '
             // 	.'alt="'.$text_priority.'" />';
 
-            $cont[] = '<span class="glyphicon glyphicon-exclamation-sign text-' . $color_priority . '" title="' . $text_priority . '"></span>';
+            $cont[] = '<i data-lucide="circle-alert" class="text-' . $color_priority . '" title="' . $text_priority . '"></i>';
 
             // if($read == _MESSAGE_READED) {
             // 	$cont[] = '<img src="'.getPathImage('fw').'standard/msg_read.png" title="'.Lang::t('_TITLE_READ').'" '
@@ -765,9 +765,9 @@ class MessageModule implements Accessible
             // }
 
             if ($read == _MESSAGE_READED) {
-                $cont[] = '<span class="glyphicon glyphicon-folder-open" title="' . Lang::t('_TITLE_READ') . '"></span>';
+                $cont[] = '<i data-lucide="folder-open" title="' . Lang::t('_TITLE_READ') . '"></i>';
             } else { //($read == _MESSAGE_UNREADED)
-                $cont[] = '<span class="glyphicon glyphicon-folder-close" title="' . Lang::t('_UNREAD') . '"></span>';
+                $cont[] = '<i data-lucide="folder-closed" title="' . Lang::t('_UNREAD') . '"></i>';
             }
 
             $read_url = $this->mvc_urls
@@ -804,7 +804,7 @@ class MessageModule implements Accessible
                 ? 'index.php?r=message/delete_message&from=out&id_message=' . $id_mess . $add_filter
                 : $um->getUrl('op=delmessage&from=out&id_message=' . $id_mess . $add_filter);
             // $cont[] = '<a id="_del_inbox_'.$id_mess.'" href="'.$del_url.'" class="ico-sprite subs_del" title=""><span></span></a>';
-            $cont[] = '<a id="_del_inbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button" title=""><span class="glyphicon glyphicon-remove"></span></a>';
+            $cont[] = '<a id="_del_inbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button" title=""><i data-lucide="x"></i></a>';
             $tb->addBody($cont);
         }
         //if(checkPerm('send_all', true) || checkPerm('send_upper', true)) {
@@ -816,7 +816,7 @@ class MessageModule implements Accessible
         // 	.'<span>'.Lang::t('_SEND').'</span></a>');
 
         $tb->addActionAdd('<a class="forma-button" href="' . $add_url . '" title="' . Lang::t('_SEND') . '">
-													<span class="glyphicon glyphicon-plus-sign"></span>&nbsp;
+														<i data-lucide="plus"></i>&nbsp;
 													<span>' . Lang::t('_SEND') . '</span>
 												</a>');
         $tb->hideActionAdd_under = true;
@@ -924,9 +924,9 @@ class MessageModule implements Accessible
         // );
 
         $cont_h = [
-            '<span class="glyphicon glyphicon-exclamation-sign" title="' . Lang::t('_PRIORITY', 'message') . '"></span>',
+            '<i data-lucide="circle-alert" title="' . Lang::t('_PRIORITY', 'message') . '"></i>',
             Lang::t('_TITLE', 'message'),
-            '<span class="glyphicon glyphicon-paperclip" title="' . Lang::t('_ATTACH_TITLE', 'message') . '"></span>',
+            '<i data-lucide="paperclip" title="' . Lang::t('_ATTACH_TITLE', 'message') . '"></i>',
             Lang::t('_DATE', 'message'),
             Lang::t('_RECIPIENTS', 'message'),
             '<span>' . Lang::t('_DEL', 'standard') . '</span>',
@@ -951,7 +951,7 @@ class MessageModule implements Accessible
             // 	.'title="'.$text_priority.'" '
             // 	.'alt="'.$text_priority.'" />';
 
-            $cont[] = '<span class="glyphicon glyphicon-exclamation-sign text-' . $color_priority . '" title="' . $text_priority . '"></span>';
+            $cont[] = '<i data-lucide="circle-alert" class="text-' . $color_priority . '" title="' . $text_priority . '"></i>';
 
             $read_url = $this->mvc_urls
                 ? 'index.php?r=message/read&id_message=' . $id_mess
@@ -1005,7 +1005,7 @@ class MessageModule implements Accessible
                 ? 'index.php?r=message/delete_message&id_message=' . $id_mess . '&out=out' . $add_filter
                 : $um->getUrl('op=delmessage&id_message=' . $id_mess . '&out=out' . $add_filter);
             // $cont[] = '<a id="_del_outbox_'.$id_mess.'" href="'.$del_url.'" class="ico-sprite subs_del" title=""><span></span></a>';
-            $cont[] = '<a id="_del_outbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button" title=""><span class="glyphicon glyphicon-remove"></span></a>';
+            $cont[] = '<a id="_del_outbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button" title=""><i data-lucide="x"></i></a>';
             $tb->addBody($cont);
         }
         //if(checkPerm('send_all', true) || checkPerm('send_upper', true)) {
@@ -1016,7 +1016,7 @@ class MessageModule implements Accessible
         // 	.'<span>'.Lang::t('_SEND').'</span></a>');
 
         $tb->addActionAdd('<a class="forma-button" href="' . $add_url . '" title="' . Lang::t('_SEND') . '">
-													<span class="glyphicon glyphicon-plus-sign"></span>&nbsp;
+														<i data-lucide="plus"></i>&nbsp;
 													<span>' . Lang::t('_SEND') . '</span>
 												</a>');
         $tb->hideActionAdd_under = true;

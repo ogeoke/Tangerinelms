@@ -33,7 +33,7 @@
                 <div class="col-md-4">
                     <button type="submit"
                             class="forma-button">
-                        <i class="fa fa-upload"></i>
+                        <i data-lucide="upload"></i>
                         Upload
                     </button>
                 </div>
@@ -86,7 +86,7 @@
                                     <a href="javascript:void(0);"
                                        class="text-primary reindex-document me-2"
                                        data-id="<?php echo $doc['id']; ?>">
-                                        <i class="fa fa-sync"></i>
+                                        <i data-lucide="refresh-cw"></i>
                                     </a>
                                 <?php endif; ?>
 
@@ -94,7 +94,7 @@
                                 <a href="javascript:void(0);"
                                    class="text-danger delete-document"
                                    data-id="<?php echo $doc['id']; ?>">
-                                    <i class="fa fa-trash"></i>
+                                    <i data-lucide="trash-2"></i>
                                 </a>
 
                             </td>
@@ -104,7 +104,7 @@
                 <?php else: ?>
                     <tr>
                         <td colspan="6" class="text-center py-4">
-                            <i class="fa fa-folder-open fs-30 text-muted d-block mb-2"></i>
+                            <i data-lucide="folder-open" class="fs-30 text-muted d-block mb-2"></i>
                             <span class="text-muted">No documents uploaded yet.</span>
                         </td>
                     </tr>

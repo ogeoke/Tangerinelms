@@ -66,8 +66,19 @@ class TreeWidget extends Widget
         if ($this->dragDrop) {
             Util::get_js($js_path . 'ddnode.js', true, true);
         }
-        Util::get_js($js_path . 'foldernode.js', true, true);
-        Util::get_js($js_path . 'foldertree.js', true, true);
+        $foldernode_js = $js_path . 'foldernode.js';
+        $foldernode_file = __DIR__ . '/foldernode.js';
+        if (is_file($foldernode_file)) {
+            $foldernode_js .= '?v=' . filemtime($foldernode_file);
+        }
+        Util::get_js($foldernode_js, true, true);
+
+        $foldertree_js = $js_path . 'foldertree.js';
+        $foldertree_file = __DIR__ . '/foldertree.js';
+        if (is_file($foldertree_file)) {
+            $foldertree_js .= '?v=' . filemtime($foldertree_file);
+        }
+        Util::get_js($foldertree_js, true, true);
         if ($this->treeClass != 'FolderTree' && $this->treeFile) {
             Util::get_js($this->treeFile, true, true);
         }

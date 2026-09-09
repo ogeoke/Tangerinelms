@@ -8,7 +8,7 @@ echo getContentHeader('Support Desk', $breadcrumbs);
 <div class="supportdesk-dashboard supportdesk-categories">
     <section class="supportdesk-ticket-list" aria-labelledby="categories-heading">
         <header class="supportdesk-ticket-list__header supportdesk-categories__header">
-            <h2 id="categories-heading"><i class="fa fa-th-large" aria-hidden="true"></i> Manage Categories</h2>
+            <h2 id="categories-heading"><i data-lucide="layout-grid" aria-hidden="true"></i> Manage Categories</h2>
             <button type="button" class="sd-btn sd-btn--primary sd-btn--sm" data-bs-toggle="modal"
                     data-bs-target="#categoryModal" data-catid="" data-catname="" data-sla="" data-priority=""
                     data-title="Add New Category"><i class="bi bi-plus-lg"></i> Create New Category
@@ -35,7 +35,7 @@ echo getContentHeader('Support Desk', $breadcrumbs);
                             <span class="sd-rt-subject"><?php echo $catName; ?></span>
                         </td>
                         <td class="sd-rt-cell sd-rt-cell--activity">
-                            <span class="sd-rt-activity"><i class="fa fa-clock-o" aria-hidden="true"></i> <?php echo htmlspecialchars($category['sla']); ?> hours</span>
+                            <span class="sd-rt-activity"><i data-lucide="clock" aria-hidden="true"></i> <?php echo htmlspecialchars($category['sla']); ?> hours</span>
                         </td>
                         <td class="sd-rt-cell sd-rt-cell--ticket">
                             <span class="sd-rt-priority sd-rt-priority--<?php echo $catPriority; ?>"><?php echo htmlspecialchars(ucfirst($category['priority'])); ?></span>
@@ -48,12 +48,12 @@ echo getContentHeader('Support Desk', $breadcrumbs);
                                    data-sla="<?php echo htmlspecialchars($category['sla'], ENT_QUOTES, 'UTF-8'); ?>"
                                    data-priority="<?php echo htmlspecialchars($category['priority'], ENT_QUOTES, 'UTF-8'); ?>"
                                    data-title="Edit Category">
-                                    <i class="fa fa-edit" title="Edit" aria-label="Edit"></i>
+                                    <i data-lucide="pencil" title="Edit" aria-label="Edit"></i>
                                 </a>
                                 <?php echo Form::openForm('delete_category_form', 'index.php?r=alms/supportdesk/delcategory', false, false, "multipart/form-data"); ?>
                                     <input type="hidden" name="category_id" value="<?php echo (int)$category['id']; ?>"/>
                                     <a href="javascript:void(0)" class="sd-rt-action sd-rt-action--delete delete-category" onclick="deleteCategory(this);">
-                                        <i class="fa fa-trash" title="Delete" aria-label="Delete"></i>
+                                        <i data-lucide="trash-2" title="Delete" aria-label="Delete"></i>
                                     </a>
                                 <?php echo Form::closeForm(); ?>
                             </div>

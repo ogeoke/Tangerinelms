@@ -24,7 +24,7 @@
                             class="forma-button"
                             id="toggleApiKey"
                             title="Show/Hide API Key">
-                        <i class="fa fa-eye"></i>
+                        <i data-lucide="eye"></i>
                     </button>
                 </div>
 
@@ -53,12 +53,12 @@
 
             <div class="mt-4">
                 <button type="submit" class="forma-button">
-                    <i class="fa fa-save"></i> Save Settings
+                    <i data-lucide="save"></i> Save Settings
                 </button>
 
                 <a href="index.php?r=alms/aichatbot/testconnection"
                    class="forma-button forma-button-v1">
-                    <i class="fa fa-plug"></i> Test Connection
+                    <i data-lucide="plug"></i> Test Connection
                 </a>
             </div>
 
@@ -71,17 +71,23 @@
     document.getElementById('toggleApiKey').addEventListener('click', function () {
 
         const input = document.getElementById('apiKeyField');
-        const icon = this.querySelector('i');
+        let icon = this.querySelector('i, svg.lucide');
+        if (!icon) return;
+        if (icon.tagName.toLowerCase() === 'svg') {
+            const placeholder = document.createElement('i');
+            icon.replaceWith(placeholder);
+            icon = placeholder;
+        }
 
         if (input.type === 'password') {
             input.type = 'text';
-            icon.classList.remove('fa-eye');
-            icon.classList.add('fa-eye-slash');
+            icon.setAttribute('data-lucide', 'eye-off');
         } else {
             input.type = 'password';
-            icon.classList.remove('fa-eye-slash');
-            icon.classList.add('fa-eye');
+            icon.setAttribute('data-lucide', 'eye');
         }
+
+        if (window.lucide) window.lucide.createIcons({root: this});
 
     });
 </script>

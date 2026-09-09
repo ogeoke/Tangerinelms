@@ -189,23 +189,23 @@
                                     '</select>' .
                                     '</li>';
                             } else {
-                                $featureItems[] = '<li class="mb-2"><i class="fa fa-check text-success me-2"></i>' .
+                                $featureItems[] = '<li class="mb-2"><i data-lucide="check" class="text-success me-2"></i>' .
                                     ($package['active_users_limit'] == -1 ? 'Unlimited active users' : 'Up to ' . number_format($package['active_users_limit']) . ' active users') .
                                     '</li>';
                             }
-                            $featureItems[] = '<li class="mb-2"><i class="fa fa-check text-success me-2"></i>' .
+                            $featureItems[] = '<li class="mb-2"><i data-lucide="check" class="text-success me-2"></i>' .
                                 ($package['course_limit'] == -1 ? 'Unlimited courses' : 'Up to ' . number_format($package['course_limit']) . ' courses') .
                                 '</li>';
-                            $featureItems[] = '<li class="mb-2"><i class="fa fa-check text-success me-2"></i>' .
+                            $featureItems[] = '<li class="mb-2"><i data-lucide="check" class="text-success me-2"></i>' .
                                 ($package['admin_accounts_limit'] == -1 ? 'Unlimited admin accounts' : number_format($package['admin_accounts_limit']) . ' admin accounts') .
                                 '</li>';
 
                             foreach ($features as $feature => $enabled) {
-                                $featureItems[] = '<li class="mb-2"><i class="fa fa-' . ($enabled ? 'check text-success' : 'x text-danger') . ' me-2"></i>' .
+                                $featureItems[] = '<li class="mb-2"><i data-lucide="' . ($enabled ? 'check' : 'x') . '" class="me-2"></i>' .
                                     $model->getFeatureLabel($feature) . '</li>';
                             }
 
-                            $featureItems[] = '<li class="mb-2"><i class="fa fa-check text-success me-2"></i>' .
+                            $featureItems[] = '<li class="mb-2"><i data-lucide="check" class="text-success me-2"></i>' .
                                 ucfirst($package['support_level']) . ' support</li>';
 
                             $chunks = array_chunk($featureItems, ceil(count($featureItems) / 2));

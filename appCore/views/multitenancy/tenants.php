@@ -58,11 +58,11 @@
                                 <td>
                                     <a href="index.php?r=adm/multitenancy/details&orgId=<?php echo $tenant['orgId']; ?>"
                                        class="btn-sm forma-button">
-                                        <i class="fa fa-eye"></i>
+                                        <i data-lucide="eye"></i>
                                     </a>
                                         <button onclick="confirmDeleteTenant(<?php echo $tenant['orgId']; ?>, '<?php echo htmlentities($tenant['title']); ?>')"
                                                 class="btn btn-sm btn-danger">
-                                        <i class="fa fa-trash"></i>
+                                        <i data-lucide="trash-2"></i>
                                         </button>
                                 </td>
                             </tr>

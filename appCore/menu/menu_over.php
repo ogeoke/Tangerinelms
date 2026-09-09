@@ -20,7 +20,7 @@ function GetAdminPanel()
 {
   $ret_str = '
         <li data-sm-reverse="true" style="float:right">
-            <a href="#"><i class="fa fa-user"></i>&nbsp;<b>' . \FormaLms\lib\FormaUser::getCurrentUser()->getUserName() . '</b></a>
+            <a href="#"><i data-lucide="user"></i>&nbsp;<b>' . \FormaLms\lib\FormaUser::getCurrentUser()->getUserName() . '</b></a>
             <ul> ';
 
   if (FormaLms\lib\Get::sett('profile_modify', 'allow') != 'disallow') {
@@ -30,7 +30,7 @@ function GetAdminPanel()
   }
   $ret_str .= '<li>
             <a id="logout"  href="' . FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _logout_ . '">
-                <i class="fa fa-power-off" aria-hidden="true"></i>&nbsp;' . Lang::t('_LOGOUT', 'standard') . '</span>
+                <i data-lucide="power" aria-hidden="true"></i>&nbsp;' . Lang::t('_LOGOUT', 'standard') . '</span>
             </a>
           </li>
     </ul>
@@ -54,7 +54,7 @@ function BackToLms()
   $lang = FormaLanguage::createInstance('menu', 'framework');
 
   return '<li data-sm-reverse="true" style="float:right">
-                <a href="' . $GLOBALS['where_lms_relative'] . '"><i class="fa fa-home" aria-hidden="true"></i>&nbsp;' .
+                <a href="' . $GLOBALS['where_lms_relative'] . '"><i data-lucide="house" aria-hidden="true"></i>&nbsp;' .
     $lang->def('_LMS', 'platform') .
     '</a>
             </li>';
@@ -162,7 +162,7 @@ function getAdminSidebar()
             <span class="light-logo"><img class="main_logo" src="' . \Layout::getAppLogo() . '" alt="logo" style="max-height: 40px;"></span>
         </div>
         <button type="button" class="sidebar-close-btn" data-toggle="push-menu">
-            <i class="fa fa-times"></i>
+            <i data-lucide="x" class="header-icon" aria-hidden="true"></i>
         </button>
     </div>
     <section class="sidebar position-relative">
@@ -170,7 +170,7 @@ function getAdminSidebar()
 		  <div class="multinav-scroll" style="height: 100%;">
 			  <ul class="sidebar-menu" data-widget="tree">
 				<li class="header">Main Menu</li>
-        <li' . $dashboard_active . '><a href="index.php?r=adm/dashboard/show"><i class="icon-Layout-4-blocks"><span class="path1"></span><span class="path2"></span></i><span>Dashboard</span></a></li>';
+        <li' . $dashboard_active . '><a href="index.php?r=adm/dashboard/show"><i data-lucide="layout-dashboard" aria-hidden="true"></i><span>Dashboard</span></a></li>';
 
   $menu = CoreMenu::getList(['framework', 'alms']);
   $menu_html = '';
@@ -221,7 +221,7 @@ function getAdminSidebar()
                   <a href="#">
                       <i class="icon-Commit"><span class="path1"></span><span class="path2"></span></i>
                       <span>' . ucwords(Lang::t($menu_1->name, 'menu')) . '</span>
-                      <span class="pull-right-container"><i class="fa fa-angle-right pull-right"></i></span>
+                      <span class="pull-right-container"><i data-lucide="chevron-right" class="pull-right"></i></span>
                   </a>
                   <ul class="treeview-menu">' . $menu_2_html . '</ul>
               </li>';
@@ -248,7 +248,7 @@ function getAdminSidebar()
       $menu_html .= '
                 <li class="treeview treeviewmenu' . $activeClass . '">
                     <a href="#">' . $menu_0->image . '&nbsp;<span>' . ucwords(Lang::t($menu_0->name, 'menu')) . '</span>
-                        <span class="pull-right-container"><i class="fa fa-angle-right pull-right"></i></span>
+                        <span class="pull-right-container"><i data-lucide="chevron-right" class="pull-right"></i></span>
                     </a>
                     <ul class="treeview-menu">' . $menu_1_html . '</ul>
                 </li>';
@@ -337,7 +337,7 @@ function multitenancyMenu()
     <a href="#">
       <i class="icon-Box2"><span class="path1"></span><span class="path2"></span></i>
       <span>Subscriptions</span>
-      <span class="pull-right-container"><i class="fa fa-angle-right pull-right"></i></span>
+      <span class="pull-right-container"><i data-lucide="chevron-right" class="pull-right"></i></span>
     </a>
     <ul class="treeview-menu">' . $multitenancyMenuHtml . '</ul>
   </li>';
@@ -374,7 +374,7 @@ function getAdminProfile()
   $logoutUrl = FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _logout_;
   $profileLink = $profileUrl = '';
   if (FormaLms\lib\Get::sett('profile_modify', 'allow') != 'disallow') {
-      $profileLink = '<a class="dropdown-item" href="index.php?r=lms/profile/show"><i class="ti-user text-muted me-2"></i> Profile</a>
+      $profileLink = '<a class="dropdown-item" href="index.php?r=lms/profile/show"><i data-lucide="user" class="text-muted me-2" aria-hidden="true"></i> Profile</a>
         			 <div class="dropdown-divider"></div>';
       $profileUrl = "index.php?r=lms/profile/show";
   }
@@ -413,16 +413,16 @@ function getAdminProfile()
   $lmsHomeUrl = '
       <li class="btn-group nav-item d-inline-flex">
 				<a href="' . $homeUrl . '" class="waves-effect waves-light bg-theme nav-link full-screen" title="Back to LMS" ' . $target . '>
-					<i class="icon-Home"><span class="path1"></span><span class="path2"></span></i>
+					<i data-lucide="house" class="header-icon" aria-hidden="true"></i>
 			    </a>
 			</li>';
 
-  $carreticon = '<i class="fa fa-caret-down dropdown-arrow"></i>';
+  $carreticon = '<i data-lucide="chevron-down" class="dropdown-arrow header-icon" aria-hidden="true"></i>';
   return <<<HTML
           $lmsHomeUrl<li class="dropdown user user-menu">
           <a href="#" class="waves-effect waves-light bg-theme dropdown-toggle" data-bs-toggle="dropdown" title="{$headerTitle}" data-initial="{$firstLetter}">
                 {$carreticon}
-                <i class="icon-User"><span class="path1"></span><span class="path2"></span></i>
+                <i data-lucide="user" class="profile-icon header-icon" aria-hidden="true"></i>
           </a>
           <ul class="dropdown-menu animated flipInX">
           <li class="user-body">
@@ -441,7 +441,7 @@ function getAdminProfile()
             </a>
             <div class="dropdown-divider"></div>
               {$profileLink}
-              <a class="dropdown-item" href="{$logoutUrl}"><i class="ti-lock text-muted me-2"></i> Logout</a>
+              <a class="dropdown-item" href="{$logoutUrl}"><i data-lucide="lock" class="text-muted me-2" aria-hidden="true"></i> Logout</a>
           </li>
           </ul>
           </li>

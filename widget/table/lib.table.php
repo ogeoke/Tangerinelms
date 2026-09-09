@@ -115,7 +115,12 @@ class TableWidget extends Widget
         Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
 
         // The tableview main file
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/widget/table/table.js', true, true);
+        $table_js = FormaLms\lib\Get::rel_path('base') . '/widget/table/table.js';
+        $table_js_file = __DIR__ . '/table.js';
+        if (is_file($table_js_file)) {
+            $table_js .= '?v=' . filemtime($table_js_file);
+        }
+        Util::get_js($table_js, true, true);
 
         // Datatable css
         Util::get_css('../yui-skin/datatable.css', false, true);

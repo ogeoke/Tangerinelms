@@ -71,22 +71,22 @@ tfoot.empty td {
     text-align: center;
 }
 
-#overview .actions .fa {
+#overview .actions .lucide {
     display: inline-block;
     margin: 0 4px;
     font-size: 20px;
     color: #444;
 }
 
-#overview .actions .fa:hover {
+#overview .actions .lucide:hover {
     color: #000;
 }
 
-#overview .fa-check {
+#overview .lucide-check {
     color: green;
 }
 
-#overview .fa-close {
+#overview .lucide-x {
     color: red;
 }
 
@@ -132,7 +132,7 @@ tfoot.empty td {
     width: 50px;
 }
 
-#details .fa-check {
+#details .lucide-check {
     color: green;
 }
 
@@ -160,10 +160,7 @@ tfoot.empty td {
     padding: 0 10px;
 }
 
-.button--add:after {
-
-    content: '\f107';
-
+.button--add-icon {
     position: absolute;
     top: 0;
     right: 12px;
@@ -171,14 +168,11 @@ tfoot.empty td {
     padding-left: 10px;
     padding-top: 3px;
     border-left: 1px solid #FFF;
-
-    font-family: 'FontAwesome';
     font-size: 18px;
 }
 
-.button--add.active:after {
-
-    content: '\f106';
+.button--add.active .button--add-icon {
+    transform: rotate(180deg);
 }
 
 .button--add .dropdown {

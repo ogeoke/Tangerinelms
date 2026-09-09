@@ -13,7 +13,7 @@
                     </div>
                     <div class="col-auto">
                         <button class="forma-button" data-bs-toggle="modal" data-bs-target="#addSubscriptionModal" title="Add New Subscription">
-                            <i class="fas fa-plus"></i> Add Subscription
+                            <i data-lucide="plus"></i> Add Subscription
                         </button>
                     </div>
                 </div>
@@ -25,7 +25,7 @@
                         <div class="row gy-3">
                             <div class="col-md-4">
                                 <div class="input-group">
-                                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                                    <span class="input-group-text"><i data-lucide="search"></i></span>
                                     <input type="text" class="form-control" id="searchInput" placeholder="Search tenant or package...">
                                 </div>
                             </div>
@@ -49,7 +49,7 @@
                             </div>
                             <div class="col-md-2">
                                 <button type="button" class="forma-button forma-button-v1" id="clearFiltersBtn">
-                                    <i class="fas fa-times"></i> Clear Filters
+                                    <i data-lucide="x"></i> Clear Filters
                                 </button>
                             </div>
                         </div>
@@ -136,13 +136,13 @@
                                                 <button class="btn btn-sm btn-warning"
                                                         onclick="changeSubscriptionStatus(<?php echo (int)$subscription['id']; ?>, 'suspended')"
                                                         title="Suspend">
-                                                    <i class="fas fa-pause"></i>
+                                                    <i data-lucide="pause"></i>
                                                 </button>
                                             <?php elseif ($subscription['status'] == 'suspended'): ?>
                                                 <button class="btn-sm forma-button"
                                                         onclick="changeSubscriptionStatus(<?php echo (int)$subscription['id']; ?>, 'active')"
                                                         title="Reactivate">
-                                                    <i class="fas fa-play"></i>
+                                                    <i data-lucide="play"></i>
                                                 </button>
                                             <?php endif; ?>
                                         </div>
@@ -155,7 +155,7 @@
                             <tr>
                                 <td colspan="8" class="text-center py-4">
                                     <div class="d-flex flex-column align-items-center">
-                                        <i class="fas fa-box-open fa-5x text-muted mb-2"></i>
+                                        <i data-lucide="package-open" class="lucide-5x text-muted mb-2"></i>
                                         <p class="text-muted">No subscriptions found</p>
                                     </div>
                                 </td>
@@ -359,7 +359,8 @@
                 data: formData,
                 dataType: 'json',
                 beforeSend: function () {
-                    $('#saveSubscriptionBtn').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Saving...');
+                    $('#saveSubscriptionBtn').prop('disabled', true).html('<i data-lucide="loader-circle" class="lucide-spin"></i> Saving...');
+                    if (window.lucide) window.lucide.createIcons({root: document.getElementById('saveSubscriptionBtn')});
                 },
                 success: function (response) {
                     if (response.success) {

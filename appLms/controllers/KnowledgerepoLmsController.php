@@ -18,6 +18,10 @@ class KnowledgerepoLmsController extends LmsController
 
     public function init()
     {
+        if (!\FormaLms\lib\Knowledge\KnowledgeRepositoryFeature::isEnabled()) {
+            http_response_code(404);
+            exit('Knowledge Repository is not available on this instance.');
+        }
         $this->model = new KnowledgerepoLms();
         $this->service = \FormaLms\lib\Knowledge\KnowledgeService::getInstance();
         $cssFile = _base_ . '/addons/knowledgerepo/knowledgerepo.css';
@@ -345,7 +349,7 @@ class KnowledgerepoLmsController extends LmsController
 
     private function typeIcons(): array
     {
-        return ['product' => 'fa-cubes', 'policy' => 'fa-file-alt', 'sop' => 'fa-clipboard-list', 'faq' => 'fa-question-circle', 'general' => 'fa-file'];
+        return ['product' => 'boxes', 'policy' => 'file-text', 'sop' => 'clipboard-list', 'faq' => 'circle-help', 'general' => 'file'];
     }
 
     private function buildPagination(int $page, int $perPage, int $total, string $queryBase): array

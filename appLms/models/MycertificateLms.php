@@ -52,17 +52,17 @@ class MycertificateLms extends Model
                 if(isset($cert['on_date']) && !empty($cert['on_date'])){
                     $download = '<div class="btn-group mb-5">
                                       <button type="button" class="waves-effect waves-light btn forma-button" onclick="download_certificate(' . $this->id_user . ',' . $cert['id_course'] . ',' . $cert['id_certificate'] . ',\'pdf\');">
-                                        <i class="fas fa-file-pdf"></i> PDF
+                                        <i data-lucide="file-text"></i> PDF
                                       </button>
                                       <button type="button" class="waves-effect waves-light btn forma-button" onclick="download_certificate(' . $this->id_user . ',' . $cert['id_course'] . ',' . $cert['id_certificate'] . ',\'png\');">
-                                        <i class="fas fa-file-image"></i> PNG
+                                        <i data-lucide="file-image"></i> PNG
                                       </button>
                                     </div>';
                 }
                 else{
                     $download = '<a class="forma-button" id="pdf_download" href="?r=mycertificate/'
                         . 'generateCert&id_certificate=' . $cert['id_certificate'] . '&id_course=' . $cert['id_course'] . '" '
-                        . ' title="' . Lang::t('_GENERATE', 'certificate') . '"><i class="fas fa-file-pdf"></i>'
+                        . ' title="' . Lang::t('_GENERATE', 'certificate') . '"><i data-lucide="file-text"></i>'
                         . Lang::t('_GENERATE', 'certificate') . '</a>';
                 }
                 $date_complete = date("Y-m-d h:i:s", strtotime($cert['date_complete']));

@@ -17,6 +17,7 @@ function enrollClassroom(id_date, overbooking) {
                 );
                 posting.done(function (responseText) {
                     $("#div_course").html(responseText);
+                    window.renderLucideIcons($("#div_course")[0]);
                 });
                 posting.fail(function () {
                     alert('unsubscribe failed')
@@ -41,6 +42,7 @@ function addToCart(id_date) {
                 posting.done(function (responseText) {
                     $('#menu_over').load(document.URL +  '  #menu_over');                                                    
                     $("#div_course").html(responseText);
+                    window.renderLucideIcons($("#div_course")[0]);
                     if($('#cart_element').parent('li').hasClass('hidden')) {
                         $('#cart_element').parent('li').removeClass('hidden');
                     }

@@ -23,7 +23,7 @@ $formAction = 'index.php?r=lms/tangerinelive/save';
                         'label' => 'Back to Meetings',
                         'url' => $backUrl,
                         'class' => 'btn-sm forma-button forma-button-v1',
-                        'icon' => '<i class="fa fa-arrow-left"></i>',
+                        'icon' => '<i data-lucide="arrow-left"></i>',
                 ],
         ]); ?>
 

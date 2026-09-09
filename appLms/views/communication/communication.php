@@ -18,17 +18,17 @@
 		<p class="action"><?php
             switch ($comm['type_of']) {
                 case 'none':
-                    echo '<a href="index.php?r=communication/play&amp;id_comm=' . $comm['id_comm'] . '"><i class="fa fa-envelope-open"></i><span>'
+                    echo '<a href="index.php?r=communication/play&amp;id_comm=' . $comm['id_comm'] . '"><i data-lucide="mail-open"></i><span>'
                     . Lang::t('_MARK_AS_READ', 'communication')
                     . '</span></a>';
                  break;
                 case 'file':
-                    echo '<a href="index.php?r=communication/play&amp;id_comm=' . $comm['id_comm'] . '"><i class="fa fa-download"></i><span>'
+                    echo '<a href="index.php?r=communication/play&amp;id_comm=' . $comm['id_comm'] . '"><i data-lucide="download"></i><span>'
                     . Lang::t('_DOWNLOAD', 'communication')
                     . '</span></a>';
                  break;
                 case 'scorm':
-                    echo '<a class="js-scorm_lightbox" href="index.php?r=communication/play&amp;id_comm=' . $comm['id_comm'] . '" title="' . $comm['title'] . '"><i class="fa fa-play-circle"></i><span>'
+                    echo '<a class="js-scorm_lightbox" href="index.php?r=communication/play&amp;id_comm=' . $comm['id_comm'] . '" title="' . $comm['title'] . '"><i data-lucide="circle-play"></i><span>'
                     . Lang::t('_PLAY', 'communication')
                     . '</span></a>';
                  break;

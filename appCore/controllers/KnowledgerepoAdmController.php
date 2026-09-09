@@ -34,6 +34,10 @@ class KnowledgerepoAdmController extends AdmController
 
     public function init()
     {
+        if (!\FormaLms\lib\Knowledge\KnowledgeRepositoryFeature::isEnabled()) {
+            http_response_code(404);
+            exit('Knowledge Repository is not available on this instance.');
+        }
         parent::init();
 
         $this->model = new KnowledgerepoAdm();
@@ -71,6 +75,11 @@ class KnowledgerepoAdmController extends AdmController
         }
         if (isset($_GET['success'])) {
             \UIFeedback::info(\Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
+        }
+        if (isset($_GET['unanswered_linked'])) {
+            \UIFeedback::info($_GET['unanswered_linked'] === 'resolved'
+                ? 'Knowledge created successfully. The unanswered question has been marked Resolved.'
+                : 'Knowledge created successfully. The unanswered question is now Reviewing and will resolve when this item is published.');
         }
 
         $allowedPerPage = [10, 25, 50, 100];
@@ -186,11 +195,15 @@ class KnowledgerepoAdmController extends AdmController
             Util::jump_to('index.php?r=adm/knowledgerepo/show');
         }
 
+        $origin = $this->knowledgeAssistantOriginContext();
         $item = is_array($prefill)
             ? array_merge($this->emptyItem(), $prefill, ['id' => 0])
             : $this->emptyItem();
+        if ($origin && !is_array($prefill)) {
+            $item['title'] = mb_substr($origin['question'], 0, 255);
+        }
 
-        $this->renderKnowledgeForm('create', $item, (array)$errors);
+        $this->renderKnowledgeForm('create', $item, (array)$errors, $origin);
     }
 
     public function edit($prefill = null, $errors = [])
@@ -198,6 +211,11 @@ class KnowledgerepoAdmController extends AdmController
         if (!$this->permissions['mod']) {
             UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard'));
             Util::jump_to('index.php?r=adm/knowledgerepo/show');
+        }
+        if (isset($_GET['unanswered_linked'])) {
+            UIFeedback::info($_GET['unanswered_linked'] === 'resolved'
+                ? 'Knowledge created successfully. The unanswered question has been marked Resolved.'
+                : 'Knowledge created successfully. The unanswered question is now Reviewing and will resolve when this item is published.');
         }
 
         $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
@@ -217,7 +235,7 @@ class KnowledgerepoAdmController extends AdmController
         $this->renderKnowledgeForm('edit', $item, (array)$errors);
     }
 
-    private function renderKnowledgeForm(string $mode, array $item, array $errors): void
+    private function renderKnowledgeForm(string $mode, array $item, array $errors, ?array $origin = null): void
     {
         $id = $mode === 'edit' ? (int)$item['id'] : 0;
         $attachmentsGrouped = $id > 0
@@ -244,6 +262,7 @@ class KnowledgerepoAdmController extends AdmController
             'blocksHtml' => $blocks,
             'itemAttachments' => $attachmentsGrouped['item'],
             'authenticRequest' => Util::getSignature(),
+            'unansweredOrigin' => $origin,
             'ajaxUrl' => 'ajax.adm_server.php?r=adm/knowledgerepo',
             'formUrl' => $mode === 'edit'
                 ? 'index.php?r=adm/knowledgerepo/save'
@@ -312,6 +331,8 @@ class KnowledgerepoAdmController extends AdmController
             'user_id' => (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
         ];
 
+        $origin = $mode === 'create' ? $this->knowledgeAssistantOriginContext() : null;
+
         $result = $this->model->saveItem($data);
 
         if (!$result['ok']) {
@@ -351,11 +372,41 @@ class KnowledgerepoAdmController extends AdmController
             UIFeedback::error($errorKey);
         }
 
+        $eventResult = Events::trigger('knowledge.repository.saved', [
+            'knowledge_item_id' => $itemId,
+            'status' => $requestedStatus,
+            'admin_user_id' => $data['user_id'],
+            'origin_unanswered_question_id' => $origin ? (int)$origin['id'] : 0,
+            'origin_linked' => false,
+        ]);
+        $linkedQuery = !empty($eventResult['origin_linked'])
+            ? '&unanswered_linked=' . ($requestedStatus === 'published' ? 'resolved' : 'reviewing')
+            : '';
+
         if ($this->permissions['mod']) {
-            Util::jump_to('index.php?r=adm/knowledgerepo/edit&id=' . $itemId . '&success=1');
+            Util::jump_to('index.php?r=adm/knowledgerepo/edit&id=' . $itemId . '&success=1' . $linkedQuery);
         }
 
-        Util::jump_to('index.php?r=adm/knowledgerepo/show&success=1');
+        Util::jump_to('index.php?r=adm/knowledgerepo/show&success=1' . $linkedQuery);
+    }
+
+    /**
+     * Ask optional modules to validate and describe an authoring origin. No
+     * listener means ordinary Knowledge Repository creation continues normally.
+     */
+    private function knowledgeAssistantOriginContext(): ?array
+    {
+        $id = (int)\FormaLms\lib\Get::req('unanswered_question_id', DOTY_INT,
+            (int)\FormaLms\lib\Get::req('unanswered_id', DOTY_INT, 0));
+        if ($id <= 0) return null;
+        $result = Events::trigger('knowledge.repository.create_context', [
+            'unanswered_question_id' => $id,
+            'admin_user_id' => (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+            'origin' => null,
+        ]);
+        if (isset($result['origin']) && is_array($result['origin'])) return $result['origin'];
+        error_log('Knowledge Repository unanswered-question origin was unavailable or invalid (ID ' . $id . ').');
+        return null;
     }
 
     // -------------------------------------------------------------------------
@@ -394,7 +445,7 @@ class KnowledgerepoAdmController extends AdmController
         $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
 
         $this->attachmentManager->deleteAllForItem($id);
-        $deleted = $this->model->deleteItem($id);
+        $deleted = $this->model->deleteItem($id, (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
 
         echo $this->json->encode([
             'success' => $deleted,
@@ -534,6 +585,10 @@ class KnowledgerepoAdmController extends AdmController
             }
         }
 
+        if ($result['ok']) {
+            Events::trigger('knowledge.repository.changed', ['action' => 'update', 'knowledge_item_id' => $itemId]);
+        }
+
         $this->jsonOut([
             'success' => $result['ok'],
             'message' => $result['ok']
@@ -613,6 +668,11 @@ class KnowledgerepoAdmController extends AdmController
         $attachment = $result['attachment'];
         $attachment['download_url'] = 'index.php?r=adm/knowledgerepo/downloadattachment&id=' . (int)$attachment['id'];
 
+        Events::trigger('knowledge.repository.changed', [
+            'action' => 'update',
+            'knowledge_item_id' => (int)$attachment['knowledge_item_id'],
+        ]);
+
         $this->jsonOut(['success' => true, 'attachment' => $attachment]);
     }
 
@@ -622,7 +682,13 @@ class KnowledgerepoAdmController extends AdmController
             return $this->jsonOut(['success' => false]);
         }
 
-        $this->jsonOut(['success' => $this->attachmentManager->delete((int)\FormaLms\lib\Get::req('id', DOTY_INT, 0))]);
+        $attachmentId = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $attachment = $this->model->getAttachment($attachmentId);
+        $deleted = $this->attachmentManager->delete($attachmentId);
+        if ($deleted && $attachment) {
+            Events::trigger('knowledge.repository.changed', ['action' => 'update', 'knowledge_item_id' => (int)$attachment['knowledge_item_id']]);
+        }
+        $this->jsonOut(['success' => $deleted]);
     }
 
     public function downloadattachment()

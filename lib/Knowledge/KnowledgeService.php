@@ -431,14 +431,29 @@ class KnowledgeService
             return false;
         }
 
-        sql_query('DELETE FROM knowledge_faq_items WHERE content_id IN (SELECT id FROM knowledge_contents WHERE knowledge_item_id = ' . $this->i($id) . ')');
-        sql_query('DELETE FROM knowledge_contents WHERE knowledge_item_id = ' . $this->i($id));
-        sql_query('DELETE FROM knowledge_item_tag WHERE knowledge_item_id = ' . $this->i($id));
-        sql_query('DELETE FROM knowledge_item_relations WHERE knowledge_item_id = ' . $this->i($id) . ' OR related_item_id = ' . $this->i($id));
-        sql_query('DELETE FROM knowledge_attachments WHERE knowledge_item_id = ' . $this->i($id));
-        sql_query('DELETE FROM knowledge_views WHERE knowledge_item_id = ' . $this->i($id));
-
-        return (bool)sql_query('DELETE FROM knowledge_items WHERE id = ' . $this->i($id));
+        sql_start_transaction();
+        $queries = [
+            'DELETE FROM knowledge_faq_items WHERE content_id IN (SELECT id FROM knowledge_contents WHERE knowledge_item_id = ' . $this->i($id) . ')',
+            'DELETE FROM knowledge_contents WHERE knowledge_item_id = ' . $this->i($id),
+            'DELETE FROM knowledge_item_tag WHERE knowledge_item_id = ' . $this->i($id),
+            'DELETE FROM knowledge_item_relations WHERE knowledge_item_id = ' . $this->i($id) . ' OR related_item_id = ' . $this->i($id),
+            'DELETE FROM knowledge_attachments WHERE knowledge_item_id = ' . $this->i($id),
+            'DELETE FROM knowledge_views WHERE knowledge_item_id = ' . $this->i($id),
+            'DELETE FROM knowledge_items WHERE id = ' . $this->i($id),
+        ];
+        $lastQuery = count($queries) - 1;
+        foreach ($queries as $index => $query) {
+            if (!sql_query($query)) {
+                sql_rollback();
+                return false;
+            }
+            if ($index === $lastQuery && sql_affected_rows() < 1) {
+                sql_rollback();
+                return false;
+            }
+        }
+        sql_commit();
+        return true;
     }
 
     /**
@@ -1884,17 +1899,17 @@ class KnowledgeService
             'code' => ['php', 'js', 'json', 'xml', 'html', 'htm', 'css'],
         ];
         $icons = [
-            'pdf' => 'fa-file-pdf',
-            'word' => 'fa-file-word',
-            'excel' => 'fa-file-excel',
-            'powerpoint' => 'fa-file-powerpoint',
-            'archive' => 'fa-file-archive',
-            'text' => 'fa-file-alt',
-            'image' => 'fa-file-image',
-            'video' => 'fa-file-video',
-            'audio' => 'fa-file-audio',
-            'code' => 'fa-file-code',
-            'default' => 'fa-file',
+            'pdf' => 'file-text',
+            'word' => 'file-text',
+            'excel' => 'file-spreadsheet',
+            'powerpoint' => 'presentation',
+            'archive' => 'file-archive',
+            'text' => 'file-text',
+            'image' => 'file-image',
+            'video' => 'file-video',
+            'audio' => 'file-audio',
+            'code' => 'file-code',
+            'default' => 'file',
         ];
 
         $type = 'default';

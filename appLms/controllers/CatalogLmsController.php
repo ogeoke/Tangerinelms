@@ -461,7 +461,7 @@ class CatalogLmsController extends LmsController
                     $res['new_status'] = '<p class="cannot_subscribe">' . Lang::t('_WAITING', 'catalogue') . '</p>';
                     $res['new_status_code'] = 'waiting';
                 } else {
-                    $res['new_status'] = '<p class="subscribed">' . Lang::t('_USER_STATUS_ENTER', 'catalogue') . '</p>';
+                    $res['new_status'] = '<p class="subscribed"><i data-lucide="arrow-right"></i>' . Lang::t('_USER_STATUS_ENTER', 'catalogue') . '</p>';
                     $res['new_status_code'] = 'subscribed';
                 }
             }
@@ -558,6 +558,9 @@ class CatalogLmsController extends LmsController
                 '[course]' => $course_info['name'],
                 '[firstname]' => $userinfo[ACL_INFO_FIRSTNAME],
                 '[lastname]' => $userinfo[ACL_INFO_LASTNAME],
+                '[course_start_date]' => $course_info['date_begin'],
+                '[course_end_date]' => $course_info['date_end'],
+                '[userid]' => $acl_man->relativeId($userinfo[ACL_INFO_USERID]),
             ];
 
             $msg_composer = new EventMessageComposer('subscribe', 'lms');

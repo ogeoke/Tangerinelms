@@ -91,9 +91,9 @@
                                 <td>'.(!empty($banner['link']) ? '<a href="'.$banner['link'].'" target="_blank">'.$banner['link'].'</a>' : '') . '</td>
                                 <td><label class="label label-'.($banner['status']=='active' ? 'success' : 'danger').'">'.ucfirst($banner['status']).'</label></td>
                                 <td>
-                                    <a class="forma-button__action forma-edit btn-edit" title="Edit" href="index.php?r=adm/appsetting/banner&bannerid='.$banner['id'].'"><i class="fa fa-edit"></i> Edit</a>
+                                    <a class="forma-button__action forma-edit btn-edit" title="Edit" href="index.php?r=adm/appsetting/banner&bannerid='.$banner['id'].'"><i data-lucide="pencil"></i> Edit</a>
 
-                                    <a class="forma-button__action forma-delete btn-delete-confirm" title="Delete" href="index.php?r=adm/appsetting/delete_banner&bannerid='.$banner['id'].'" onclick="return confirm(\'Are you sure you want to delete this banner?\');"><i class="fa fa-trash"></i> Delete</a>
+                                    <a class="forma-button__action forma-delete btn-delete-confirm" title="Delete" href="index.php?r=adm/appsetting/delete_banner&bannerid='.$banner['id'].'" onclick="return confirm(\'Are you sure you want to delete this banner?\');"><i data-lucide="trash-2"></i> Delete</a>
                                 </td>
                             </tr>';
                     }

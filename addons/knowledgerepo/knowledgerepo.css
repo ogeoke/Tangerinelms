@@ -921,6 +921,10 @@ a.kr-stat-card:hover {
     max-width: 660px;
 }
 
+.kr-category-modal {
+    z-index: 1065 !important;
+}
+
 .kr-category-modal .modal-content {
     border: 0;
     border-radius: 12px;
@@ -933,7 +937,7 @@ a.kr-stat-card:hover {
 }
 
 .kr-category-modal .modal-title {
-    color: #1f5f1b;
+    color: var(--kr-green);
     font-size: 20px;
     font-weight: 700;
 }

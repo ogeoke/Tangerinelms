@@ -1,0 +1,1 @@
+-- Derived data is retained while the plugin is deactivated.

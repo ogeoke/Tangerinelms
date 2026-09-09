@@ -145,6 +145,18 @@ FolderTree.prototype = {
 
 		this._tree.render();
 		this._alternateLines();
+		this._refreshLucideIcons();
+	},
+
+	_refreshLucideIcons: function() {
+		var root = document.getElementById(this.id) || document;
+		var render = function() {
+			if (typeof lucide !== 'undefined' && lucide.createIcons) {
+				lucide.createIcons({root: root});
+			}
+		};
+		render();
+		window.setTimeout(render, 0);
 	},
 
 	getRoot: function() {return this._rootNode;},
@@ -209,6 +221,7 @@ FolderTree.prototype = {
 				var oResults = YAHOO.lang.JSON.parse(oResponse.responseText);
 				if (oResults.success) {
 					scope._populateTree(node, oResults.nodes);
+					scope._refreshLucideIcons();
 				} else {
 					//... handle error ...
 				}
@@ -546,6 +559,7 @@ FolderTree.prototype = {
 	refresh: function() {
 		this._tree.render();
 		this._alternateLines();
+		this._refreshLucideIcons();
 		this._setSelectedNode(this.getSelectedNode());
 		try {
 			if (this._draggableNodes && !this._checkableNodes) {
@@ -642,6 +656,7 @@ FolderTree.prototype = {
 		parent.refresh();
 		parent.expand();
 		this._alternateLines();
+		this._refreshLucideIcons();
 		if (select) this._setSelectedNode(this._getNodeById(node.id));
 	},
 

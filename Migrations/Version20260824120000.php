@@ -12,7 +12,7 @@ use Doctrine\Migrations\AbstractMigration;
  *
  * Creates the knowledge_* tables, registers ACL roles, adds the admin
  * (Contents > Knowledge Repository) and LMS menu entries, the module
- * menu translation, default categories and the knrepo_enforce_expiry setting.
+ * menu translation, default categories and tags, and the knrepo_enforce_expiry setting.
  *
  * The migration is idempotent: every statement is guarded so it can be
  * re-run safely, and down() removes everything it created.
@@ -21,7 +21,7 @@ final class Version20260824120000 extends AbstractMigration
 {
     public function getDescription(): string
     {
-        return 'Create Knowledge Repository tables, default categories, ACL roles, menus and menu translation';
+        return 'Create Knowledge Repository tables, default categories and tags, ACL roles, menus and menu translation';
     }
 
     public function up(Schema $schema): void
@@ -29,6 +29,7 @@ final class Version20260824120000 extends AbstractMigration
         $this->registerAclRoles();
         $this->createTables();
         $this->seedDefaultCategories();
+        $this->seedDefaultTags();
         $this->addSetting();
         $this->addMenuEntries();
     }
@@ -62,10 +63,15 @@ final class Version20260824120000 extends AbstractMigration
         $this->addSql("
             DELETE FROM core_lang_translation WHERE id_text IN (
                 SELECT id_text FROM core_lang_text
-                WHERE text_key = '_KNOWLEDGE_REPO' AND text_module = 'menu_over'
+                WHERE text_key = '_KNOWLEDGE_REPO'
+                  AND text_module IN ('menu', 'menu_over')
             )
         ");
-        $this->addSql("DELETE FROM core_lang_text WHERE text_key = '_KNOWLEDGE_REPO' AND text_module = 'menu_over'");
+        $this->addSql("
+            DELETE FROM core_lang_text
+            WHERE text_key = '_KNOWLEDGE_REPO'
+              AND text_module IN ('menu', 'menu_over')
+        ");
     }
 
     /**
@@ -562,6 +568,83 @@ final class Version20260824120000 extends AbstractMigration
         );
     }
 
+    private function seedDefaultTags(): void
+    {
+        $tags = [
+            ['Microsoft', 'microsoft'],
+            ['Teams', 'teams'],
+            ['Communication', 'communication'],
+            ['Collaboration', 'collaboration'],
+            ['Security', 'security'],
+            ['Cybersecurity', 'cybersecurity'],
+            ['Password', 'password'],
+            ['MFA', 'mfa'],
+            ['Policy', 'policy'],
+            ['SOP', 'sop'],
+            ['FAQ', 'faq'],
+            ['Guide', 'guide'],
+            ['Documentation', 'documentation'],
+            ['Product', 'product'],
+            ['Product Update', 'product-update'],
+            ['Human Resources', 'human-resources'],
+            ['HR', 'hr'],
+            ['Employee', 'employee'],
+            ['Recruitment', 'recruitment'],
+            ['Onboarding', 'onboarding'],
+            ['Leave', 'leave'],
+            ['Benefits', 'benefits'],
+            ['Learning', 'learning'],
+            ['Training', 'training'],
+            ['Development', 'development'],
+            ['Information Technology', 'information-technology'],
+            ['IT Support', 'it-support'],
+            ['Troubleshooting', 'troubleshooting'],
+            ['Infrastructure', 'infrastructure'],
+            ['Network', 'network'],
+            ['Applications', 'applications'],
+            ['Operations', 'operations'],
+            ['Business Process', 'business-process'],
+            ['Procedure', 'procedure'],
+            ['Forms', 'forms'],
+            ['Templates', 'templates'],
+            ['Finance', 'finance'],
+            ['Expense', 'expense'],
+            ['Procurement', 'procurement'],
+            ['Compliance', 'compliance'],
+            ['Risk', 'risk'],
+            ['Audit', 'audit'],
+            ['Health', 'health'],
+            ['Safety', 'safety'],
+            ['Emergency', 'emergency'],
+            ['Customer Service', 'customer-service'],
+            ['Customer Support', 'customer-support'],
+            ['Remote Work', 'remote-work'],
+            ['Workplace', 'workplace'],
+            ['General', 'general'],
+        ];
+
+        foreach ($tags as [$name, $slug]) {
+            $name = $this->connection->quote($name);
+            $slug = $this->connection->quote($slug);
+
+            if (isMssql()) {
+                $this->addSql(
+                    'IF NOT EXISTS (SELECT 1 FROM knowledge_tags WHERE slug = ' . $slug . ') '
+                    . 'BEGIN '
+                    . 'INSERT INTO knowledge_tags (name, slug, created_at, updated_at) '
+                    . 'VALUES (' . $name . ', ' . $slug . ', GETDATE(), GETDATE()) '
+                    . 'END'
+                );
+            } else {
+                $this->addSql(
+                    'INSERT INTO knowledge_tags (name, slug, created_at, updated_at) '
+                    . 'VALUES (' . $name . ', ' . $slug . ', NOW(), NOW()) '
+                    . 'ON DUPLICATE KEY UPDATE name = VALUES(name), updated_at = NOW()'
+                );
+            }
+        }
+    }
+
     private function addSetting(): void
     {
         // When 'on' (default), knowledge items whose expiry_date has passed
@@ -685,34 +768,36 @@ final class Version20260824120000 extends AbstractMigration
         // ---- Menu label translation ----
         $now = isMssql() ? 'GETDATE()' : 'NOW()';
 
-        $this->addSql("
-            INSERT INTO core_lang_text (text_key, text_module, text_attributes, plugin_id)
-            SELECT '_KNOWLEDGE_REPO', 'menu_over', '', 0
-            WHERE NOT EXISTS (
-                SELECT 1
-                FROM core_lang_text
-                WHERE text_key = '_KNOWLEDGE_REPO'
-                  AND text_module = 'menu_over'
-            )
-        ");
+        foreach (['menu', 'menu_over'] as $textModule) {
+            $this->addSql("
+                INSERT INTO core_lang_text (text_key, text_module, text_attributes, plugin_id)
+                SELECT '_KNOWLEDGE_REPO', '" . $textModule . "', '', 0
+                WHERE NOT EXISTS (
+                    SELECT 1
+                    FROM core_lang_text
+                    WHERE text_key = '_KNOWLEDGE_REPO'
+                      AND text_module = '" . $textModule . "'
+                )
+            ");
 
-        $this->addSql("
-            INSERT INTO core_lang_translation (id_text, lang_code, translation_text, save_date)
-            SELECT (
-                SELECT id_text
-                FROM core_lang_text
-                WHERE text_key = '_KNOWLEDGE_REPO'
-                  AND text_module = 'menu_over'
-            ), 'english', 'Knowledge Repository', " . $now . "
-            WHERE NOT EXISTS (
-                SELECT 1
-                FROM core_lang_translation t
-                JOIN core_lang_text lt ON t.id_text = lt.id_text
-                WHERE lt.text_key = '_KNOWLEDGE_REPO'
-                  AND lt.text_module = 'menu_over'
-                  AND t.lang_code = 'english'
-            )
-        ");
+            $this->addSql("
+                INSERT INTO core_lang_translation (id_text, lang_code, translation_text, save_date)
+                SELECT (
+                    SELECT id_text
+                    FROM core_lang_text
+                    WHERE text_key = '_KNOWLEDGE_REPO'
+                      AND text_module = '" . $textModule . "'
+                ), 'english', 'Knowledge Repository', " . $now . "
+                WHERE NOT EXISTS (
+                    SELECT 1
+                    FROM core_lang_translation t
+                    JOIN core_lang_text lt ON t.id_text = lt.id_text
+                    WHERE lt.text_key = '_KNOWLEDGE_REPO'
+                      AND lt.text_module = '" . $textModule . "'
+                      AND t.lang_code = 'english'
+                )
+            ");
+        }
     }
 
 }

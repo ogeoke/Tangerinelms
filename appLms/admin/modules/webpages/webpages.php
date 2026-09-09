@@ -58,19 +58,19 @@ function webpages()
     //-Table---------------------------------------------------------
     $cont_h = [
         $lang->def('_TITLE'),
-        '<i class="fa fa-home" title="' . $lang->def('_TITLE_HOME') . '"></i>',
-        '<i class="fa fa-eye" title="' . $lang->def('_PUBLISH') . '"></i>',
+        '<i data-lucide="house" title="' . $lang->def('_TITLE_HOME') . '"></i>',
+        '<i data-lucide="eye" title="' . $lang->def('_PUBLISH') . '"></i>',
     ];
     $type_h = ['', 'image', 'image', 'image'];
     if ($mod_perm) {
-        $cont_h[] = '<i class="fa fa-arrow-down" title="' . $lang->def('_MOVE_DOWN') . '"></i>';
+        $cont_h[] = '<i data-lucide="arrow-down" title="' . $lang->def('_MOVE_DOWN') . '"></i>';
         $type_h[] = 'image';
-        $cont_h[] = '<i class="fa fa-arrow-up" title="' . $lang->def('_MOVE_UP') . '"></i>';
+        $cont_h[] = '<i data-lucide="arrow-up" title="' . $lang->def('_MOVE_UP') . '"></i>';
         $type_h[] = 'image';
 
-        $cont_h[] = '<i class="fa fa-edit" title="' . $lang->def('_MOD') . '"></i>';
+        $cont_h[] = '<i data-lucide="pencil" title="' . $lang->def('_MOD') . '"></i>';
         $type_h[] = 'image';
-        $cont_h[] = '<i class="fa fa-trash" title="' . $lang->def('_DEL') . '"></i>';
+        $cont_h[] = '<i data-lucide="trash-2" title="' . $lang->def('_DEL') . '"></i>';
         $type_h[] = 'image';
     }
     $tb->setColsStyle($type_h);
@@ -80,41 +80,41 @@ function webpages()
     while (list($id, $title, $publish, $in_home) = sql_fetch_row($re_pages)) {
         $cont = [
             $title,
-            ($in_home ? '<i class="fa fa-home" title="' . $lang->def('_TITLE_HOME') . '"></i>' : ''),
+            ($in_home ? '<i data-lucide="house" title="' . $lang->def('_TITLE_HOME') . '"></i>' : ''),
         ];
         if ($publish) {
             $cont[] = '<a href="index.php?modname=webpages&amp;op=unpublish&of_platform=lms&amp;id_page=' . $id . '" title="' . $lang->def('_PUBLISH') . ' : ' . $title . '">'
-                        . '<i class="fa fa-eye" title="' . $lang->def('_PUBLISH') . ' : ' . $title . '"></i></a>';
+                        . '<i data-lucide="eye" title="' . $lang->def('_PUBLISH') . ' : ' . $title . '"></i></a>';
         } else {
             $cont[] = '<a href="index.php?modname=webpages&amp;op=publish&of_platform=lms&amp;id_page=' . $id . '" title="' . $lang->def('_UNPUBLISH') . ' : ' . $title . '">'
-                        . '<i class="fa fa-eye-slash" title="' . $lang->def('_UNPUBLISH') . ' : ' . $title . '"></i></a>';
+                        . '<i data-lucide="eye-off" title="' . $lang->def('_UNPUBLISH') . ' : ' . $title . '"></i></a>';
         }
         if ($mod_perm) {
             if ($i != $tot_pages - ($ini * FormaLms\lib\Get::sett('visuItem'))) {
                 $cont[] = '<a href="index.php?modname=webpages&amp;op=movedown&of_platform=lms&amp;id_page=' . $id . '" title="' . $lang->def('_MOVE_DOWN') . ' : ' . $title . '">'
-                        . '<i class="fa fa-arrow-down" title="' . $lang->def('_MOVE_DOWN') . ' : ' . $title . '"></i></a>';
+                        . '<i data-lucide="arrow-down" title="' . $lang->def('_MOVE_DOWN') . ' : ' . $title . '"></i></a>';
             } else {
                 $cont[] = '&nbsp;';
             }
             if ($i != 1 || $ini != 0) {
                 $cont[] = '<a href="index.php?modname=webpages&amp;op=moveup&of_platform=lms&amp;id_page=' . $id . '" title="' . $lang->def('_MOVE_UP') . ' : ' . $title . '">'
-                        . '<i class="fa fa-arrow-up" title="' . $lang->def('_MOVE_UP') . ' : ' . $title . '"></i></a>';
+                        . '<i data-lucide="arrow-up" title="' . $lang->def('_MOVE_UP') . ' : ' . $title . '"></i></a>';
             } else {
                 $cont[] = '&nbsp;';
             }
 
             $cont[] = '<a href="index.php?modname=webpages&amp;op=modpages&of_platform=lms&amp;id_page=' . $id . '" title="' . $lang->def('_MOD') . ' : ' . $title . '">'
-                    . '<i class="fa fa-edit" title="' . $lang->def('_MOD') . ' : ' . $title . '"></i></a>';
+                    . '<i data-lucide="pencil" title="' . $lang->def('_MOD') . ' : ' . $title . '"></i></a>';
 
             $cont[] = '<a href="index.php?modname=webpages&amp;op=delpages&of_platform=lms&amp;id_page=' . $id . '" title="' . $lang->def('_DEL') . ' : ' . $title . '">'
-                    . '<i class="fa fa-trash" title="' . $lang->def('_DEL') . ' : ' . $title . '"></i></a>';
+                    . '<i data-lucide="trash-2" title="' . $lang->def('_DEL') . ' : ' . $title . '"></i></a>';
         }
 
         $tb->addBody($cont);
         ++$i;
     }
     if ($mod_perm) {
-        $tb->addActionAdd('<a href="index.php?modname=webpages&amp;op=addpages&of_platform=lms" title="' . Lang::t('_ADD', 'webpages') . '"><i class="fa fa-file-circle-plus me-5" aria-hidden="true"></i><span>'
+        $tb->addActionAdd('<a href="index.php?modname=webpages&amp;op=addpages&of_platform=lms" title="' . Lang::t('_ADD', 'webpages') . '"><i data-lucide="file-plus-2" class="me-5" aria-hidden="true"></i><span>'
             . Lang::t('_ADD', 'webpages') . '</span></a>');
     }
     //visualize result

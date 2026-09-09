@@ -112,7 +112,7 @@ class Contentapproval{
                     <td>'.$loObject['author_name'].'</td>
                     <td>'.$loObject['created_at'].'</td>
                     <td>
-                        <button type="button" class="forma-button" data-bs-toggle="modal" data-bs-target="#approvalModal" data-idcourse="'.$loObject['idCourse'].'" data-idorg="'.$loObject['idOrg'].'" data-resend="0" title="Send for Approval"><i class="fa fa-send"></i></button>
+                        <button type="button" class="forma-button" data-bs-toggle="modal" data-bs-target="#approvalModal" data-idcourse="'.$loObject['idCourse'].'" data-idorg="'.$loObject['idOrg'].'" data-resend="0" title="Send for Approval"><i data-lucide="send"></i></button>
                     </td>
                 </tr>';
                 $i++;
@@ -160,7 +160,7 @@ class Contentapproval{
                     <td>'. (!empty($historyData['comment']) ? $historyData['comment'] : '') .'</td>
                     <td>'. $this->model->getStatusBadge($historyData['approval_status']) . '</span></td>
                     <td>' .
-                        ($historyData['approval_status']== 'rejected' ? '<button type="button" class="forma-button" data-bs-toggle="modal" data-bs-target="#approvalModal" data-idcourse="'.$historyData['idCourse'].'" data-idorg="'.$historyData['idOrg'].'" data-resend="1" title="Resend for Approval"><i class="fa fa-send"></i></button>' : '')
+                        ($historyData['approval_status']== 'rejected' ? '<button type="button" class="forma-button" data-bs-toggle="modal" data-bs-target="#approvalModal" data-idcourse="'.$historyData['idCourse'].'" data-idorg="'.$historyData['idOrg'].'" data-resend="1" title="Resend for Approval"><i data-lucide="send"></i></button>' : '')
                     . '</td>
                 </tr>';
             }

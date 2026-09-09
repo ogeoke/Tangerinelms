@@ -122,7 +122,7 @@ if ($permissions["add_category"]) {
         '" ' .
         ' title="' .
         $rel_title .
-        '"><i class="fa fa-folder-plus me-1"></i><span>' .
+        '"><i data-lucide="folder-plus" class="me-1"></i><span>' .
         $rel_title .
         "</span></a>";
     $_tree_params["rel_action"] = $rel_action;
@@ -233,7 +233,7 @@ if ($permissions["subscribe"]) {
     //if(checkPerm('subscribe', true, 'course', 'lms'))
     $columns_arr[] = [
         "key" => "user",
-        "label" => '<i class="fa fa-users" title="' . Lang::t("_USER_STATUS_SUBS", "course") . '"></i>',
+        "label" => '<i data-lucide="users" title="' . Lang::t("_USER_STATUS_SUBS", "course") . '"></i>',
         "className" => "img-cell1",
     ];
 
@@ -246,7 +246,7 @@ if ($pg::is_plugin_active("Coursereminder") && $reminderColumnExists) {
     if ($permissions["mod"]) {
         $columns_arr[] = [
             "key" => "coursereminder",
-            "label" => '<i class="fa fa-bell" title="Enable/disable course reminders"></i>',
+            "label" => '<i data-lucide="bell" title="Enable/disable course reminders"></i>',
             "className" => "img-cell1",
         ];
     }
@@ -255,7 +255,7 @@ if ($pg::is_plugin_active("Coursereminder") && $reminderColumnExists) {
 if ($permissions["view"]) {
     $columns_arr[] = [
         "key" => "edition",
-        "label" => '<i class="fa fa-calendar" title="' . Lang::t("_CLASSROOM_EDITION", "course") . '"></i>',
+        "label" => '<i data-lucide="calendar" title="' . Lang::t("_CLASSROOM_EDITION", "course") . '"></i>',
         "className" => "img-cell1",
     ];
 }
@@ -266,7 +266,7 @@ $perm_release = checkPerm("release", true, "certificate", "lms");
 if ($perm_assign) {
     $columns_arr[] = [
         "key" => "certificate",
-        "label" => '<i class="fa fa-file-pdf" title="' . Lang::t("_CERTIFICATE_ASSIGN", "certificate") . '"></i>',
+        "label" => '<i data-lucide="file-text" title="' . Lang::t("_CERTIFICATE_ASSIGN", "certificate") . '"></i>',
         "className" => "img-cell1",
     ];
 }
@@ -274,7 +274,7 @@ if ($perm_assign) {
 if ($permissions["view_cert"] && $perm_release) {
     $columns_arr[] = [
         "key" => "certreleased",
-        "label" => '<i class="fa fa-print" title="' .
+        "label" => '<i data-lucide="printer" title="' .
             Lang::t("_CERTIFICATE_RELEASE", "course")
         . '"></i>',
         "className" => "img-cell1",
@@ -284,14 +284,14 @@ if ($permissions["view_cert"] && $perm_release) {
 if ($permissions["mod"]) {
     $columns_arr[] = [
         "key" => "competences",
-        "label" => '<i class="fa fa-star" title="' .
+        "label" => '<i data-lucide="star" title="' .
             Lang::t("_COMPETENCES", "course")
         . '"></i>',
         "className" => "img-cell1",
     ];
     $columns_arr[] = [
         "key" => "menu",
-        "label" => '<i class="fa fa-bars" title="' .
+        "label" => '<i data-lucide="menu" title="' .
             Lang::t("_ASSIGN_MENU", "course")
         . '"></i>',
         "className" => "img-cell1",
@@ -301,7 +301,7 @@ if ($permissions["mod"]) {
 if ($permissions["add"]) {
     $columns_arr[] = [
         "key" => "dup",
-        "label" => '<i class="fa fa-copy" title="' . Lang::t("_MAKE_A_COPY", "course") . '"></i>',
+        "label" => '<i data-lucide="copy" title="' . Lang::t("_MAKE_A_COPY", "course") . '"></i>',
         "className" => "img-cell1",
         "formatter" => "dup",
     ];
@@ -310,7 +310,7 @@ if ($permissions["add"]) {
 if ($permissions["mod"]) {
     $columns_arr[] = [
         "key" => "mod",
-        "label" => '<i class="fa fa-edit" title="' . Lang::t("_MOD", "course") . '"></i>',
+        "label" => '<i data-lucide="pencil" title="' . Lang::t("_MOD", "course") . '"></i>',
         "className" => "img-cell1",
     ];
 }
@@ -318,7 +318,7 @@ if ($permissions["mod"]) {
 if ($permissions["del"] && !FormaLms\lib\Get::cfg("demo_mode")) {
     $columns_arr[] = [
         "key" => "del",
-        "label" => '<i class="fa fa-trash" title="' . Lang::t("_DEL", "course") . '"></i>',
+        "label" => '<i data-lucide="trash-2" title="' . Lang::t("_DEL", "course") . '"></i>',
         "formatter" => "doceboDelete",
         "className" => "img-cell1",
     ];
@@ -387,20 +387,20 @@ if ($permissions["add"]) {
     $_table_params["rel_actions"] .=
         '<a href="index.php?r=' .
         $base_link_course .
-        '/newcourse"><i class="fa fa-file-circle-plus me-5"></i><span>' .
+        '/newcourse"><i data-lucide="file-plus-2" class="me-5"></i><span>' .
         Lang::t("_NEW", "course") .
         "</span></a>";
 }
 
 if ($permissions["subscribe"]) {
     $_table_params["rel_actions"] .=
-        ' <a href="index.php?r=adm/userselector/show&instance=multiplecoursesubscription&clearSelection=true"><i class="fa fa-users me-5"></i><span>' .
+        ' <a href="index.php?r=adm/userselector/show&instance=multiplecoursesubscription&clearSelection=true"><i data-lucide="users" class="me-5"></i><span>' .
         Lang::t("_MULTIPLE_SUBSCRIPTION", "course") .
         "</span></a>" .
         ((int) $unsubscribe_requests > 0
             ? '<a href="index.php?r=' .
                 $base_link_subscription .
-                '/unsubscriberequests"><i class="fa fa-users-slash me-5"></i>' .
+                '/unsubscriberequests"><i data-lucide="users-round" class="me-5"></i>' .
                 "<span>" .
                 Lang::t("_UNSUBSCRIBE_REQUESTS", "course") .
                 " (" .

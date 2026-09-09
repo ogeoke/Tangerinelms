@@ -2016,7 +2016,7 @@ class UserManagerRenderer
 
         $out .= '<div class="homepage__row homepage__row--gray homepage__back">
 	                <a href="javascript:history.back()">
-		                <span class="fa fa-chevron-left"></span>' . $lang->def('_BACK', 'standard') . '
+		                <span data-lucide="chevron-left"></span>' . $lang->def('_BACK', 'standard') . '
 	                </a>
                 </div>';
 
@@ -2388,7 +2388,7 @@ class UserManagerRenderer
     <div class="auth-page__footer-links mw-100">
     <div class="login__footer">
       <a href="' . FormaLms\lib\Get::rel_path('base') . '/index.php">
-        <i class="fa fa-arrow-left me-2"></i>
+        <i data-lucide="arrow-left" class="me-2"></i>
         Back to Login
       </a>
       <a href="#" id="_SUPPORT" data-bs-toggle="modal" data-bs-target="#test_modal">

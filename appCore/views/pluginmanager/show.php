@@ -76,8 +76,8 @@ function renderPluginCard(plugin) {
       <span class="badge bg-primary">v${plugin.version}</span>
     </div>
     <div class="mb-2">
-      <small class="text-muted me-2"><i class="fas fa-user"></i> ${plugin.author}</small>
-      <small class="text-muted"><i class="fas fa-tag"></i> ${plugin.category}</small>
+      <small class="text-muted me-2"><i data-lucide="user"></i> ${plugin.author}</small>
+      <small class="text-muted"><i data-lucide="tag"></i> ${plugin.category}</small>
     </div>
     <div class="my-2">
       <p class="card-text small">${plugin.description || ''}</p>

@@ -239,7 +239,7 @@ function statistic()
         '<div class="py-20">' .
         '</br>' .
         '<a href="index.php?r=coursestats/exportUsageStatistics" title="' . Lang::t('_EXPORT_CSV', 'report') . '">
-            <i class="fa fa-file-csv me-5"></i>
+            <i data-lucide="file-spreadsheet" class="me-5"></i>
 		    <span>' . Lang::t('_EXPORT_CSV', 'report') . '</span>
 	    </a>'
         . '</div>', 'content'

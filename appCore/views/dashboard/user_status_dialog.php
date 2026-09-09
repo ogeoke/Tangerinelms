@@ -17,7 +17,7 @@ $body .= Form::openForm('user_status_form', 'ajax.adm_server.php?r=adm/usermanag
 
 $view_button = 
             '<button id="user_status_button" type="button" class="forma-button forma-button-v1">' .
-                '<i class="fa fa-search" aria-hidden="true"></i>' .
+                '<i data-lucide="search" aria-hidden="true"></i>' .
             '</button>';
 
 $body .= Form::getTextfield(Lang::t('_USERNAME', 'standard'), 'status_userid', 'userid', 255, '', '', $view_button);

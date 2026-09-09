@@ -10,7 +10,7 @@
                     </div>
                     <div class="col-auto">
                         <a href="index.php?r=adm/multitenancy/tenants" class="forma-button forma-button-v1">
-                            <i class="fa fa-arrow-left"></i> Back to List
+                            <i data-lucide="arrow-left"></i> Back to List
                         </a>
                     </div>
                 </div>
@@ -192,7 +192,7 @@
                             </div>
 
                             <button type="submit" class="forma-button forma-button-v1">
-                                <i class="fa fa-save"></i> Save Plugin Access
+                                <i data-lucide="save"></i> Save Plugin Access
                             </button>
                         </form>
                     </div>
@@ -204,7 +204,7 @@
                         <input type="hidden" name="authentic_request" value="<?php echo \Util::getSignature(); ?>">
                         <button type="button" onclick="confirmDeleteTenant('<?php echo htmlentities($tenant['title'], ENT_QUOTES); ?>')"
                        class="btn btn-danger float-right">
-                        <i class="fa fa-trash"></i> Delete Tenant
+                        <i data-lucide="trash-2"></i> Delete Tenant
                     </button>
                     </form>
                 </div>

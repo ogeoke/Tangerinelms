@@ -42,13 +42,13 @@ function groups()
     $cont_h = [$lang->def('_NAME'), $lang->def('_DESCRIPTION')];
     if ($subs_perm) {
         $type_h[] = 'image';
-        $cont_h[] = '<i class="fa fa-user-plus" aria-hidden="true"></i>';
+        $cont_h[] = '<i data-lucide="user-plus" aria-hidden="true"></i>';
     }
     if ($mod_perm) {
         $type_h[] = 'image';
         $type_h[] = 'image';
-        $cont_h[] = '<i class="fa fa-edit" aria-hidden="true"></i>';
-        $cont_h[] = '<i class="fa fa-trash" aria-hidden="true"></i>';
+        $cont_h[] = '<i data-lucide="pencil" aria-hidden="true"></i>';
+        $cont_h[] = '<i data-lucide="trash-2" aria-hidden="true"></i>';
     }
     $tb->setColsStyle($type_h);
     $tb->addHead($cont_h);
@@ -62,15 +62,15 @@ function groups()
                 if ($subs_perm) {
                     $cont[] = '<a href="index.php?r=adm/userselector/show&instance=learninggroup&amp;id='.$id_group .'&amp;load=1&amp;tab_filters[]=user"'
                             . 'title="' . $lang->def('_ASSIGN_USERS') . ' : ' . strip_tags($group_id) . '">'
-                        . '<i class="fa fa-user-plus" aria-hidden="true"></i></a>';
+                        . '<i data-lucide="user-plus" aria-hidden="true"></i></a>';
                 }
                 if ($mod_perm) {
                     $cont[] = '<a href="index.php?modname=groups&amp;op=editgroup&amp;id_group=' . $id_group . '" '
                             . 'title="' . $lang->def('_MOD') . ' : ' . strip_tags($group_id) . '">'
-                        . '<i class="fa fa-edit" aria-hidden="true"></i></a>';
+                        . '<i data-lucide="pencil" aria-hidden="true"></i></a>';
                     $cont[] = '<a href="index.php?modname=groups&amp;op=delgroup&amp;id_group=' . $id_group . '" '
                             . 'title="' . $lang->def('_DEL') . ' : ' . strip_tags($group_id) . '">'
-                        . '<i class="fa fa-trash" aria-hidden="true"></i></a>';
+                        . '<i data-lucide="trash-2" aria-hidden="true"></i></a>';
                 }
                 $tb->addBody($cont);
             }
@@ -81,7 +81,7 @@ function groups()
         setupHrefDialogBox('a[href*=delgroup]');
 
         $tb->addActionAdd('<a href="index.php?modname=groups&amp;op=editgroup">'
-                        . '<i class="fa fa-file-circle-plus me-5"></i>'
+                        . '<i data-lucide="file-plus-2" class="me-5"></i>'
                         . $lang->def('_NEW') . '</a>');
     }
     // output

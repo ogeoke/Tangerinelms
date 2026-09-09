@@ -48,17 +48,34 @@ class KnowledgerepoAdm
 
     public function saveItem(array $data)
     {
-        return $this->service->saveItem($data);
+        $result = $this->service->saveItem($data);
+        if (!empty($result['ok'])) {
+            Events::trigger('knowledge.repository.changed', ['action' => 'update', 'knowledge_item_id' => (int)$result['id']]);
+        }
+        return $result;
     }
 
     public function setStatus($id, $status)
     {
-        return $this->service->setStatus((int)$id, (string)$status);
+        $result = $this->service->setStatus((int)$id, (string)$status);
+        if (!empty($result['ok'])) Events::trigger('knowledge.repository.changed', ['action' => 'update', 'knowledge_item_id' => (int)$id]);
+        return $result;
     }
 
-    public function deleteItem($id)
+    public function deleteItem($id, $deletedBy = null)
     {
-        return $this->service->deleteItem((int)$id);
+        $id = (int)$id;
+        $item = $this->service->getItemDetail($id);
+        $ok = $this->service->deleteItem($id);
+        if ($ok) {
+            Events::trigger('knowledge.repository.deleted', [
+                'knowledge_item_id' => $id,
+                'title' => (string)($item['title'] ?? ''),
+                'deleted_by' => $deletedBy === null ? null : (int)$deletedBy,
+                'deleted_at' => date('Y-m-d H:i:s'),
+            ]);
+        }
+        return $ok;
     }
 
     public function search($term, $filters = [], $start = 0, $limit = 20, $publicOnly = false)
@@ -75,12 +92,17 @@ class KnowledgerepoAdm
 
     public function saveContent(array $data)
     {
-        return $this->service->saveContent($data);
+        $result = $this->service->saveContent($data);
+        if (!empty($result['ok'])) Events::trigger('knowledge.repository.changed', ['action' => 'update', 'knowledge_item_id' => (int)$data['knowledge_item_id']]);
+        return $result;
     }
 
     public function deleteContent($id)
     {
-        return $this->service->deleteContent((int)$id);
+        $content = $this->service->getContent((int)$id);
+        $ok = $this->service->deleteContent((int)$id);
+        if ($ok && $content) Events::trigger('knowledge.repository.changed', ['action' => 'update', 'knowledge_item_id' => (int)$content['knowledge_item_id']]);
+        return $ok;
     }
 
     public function moveContent($id, $direction)
@@ -132,12 +154,16 @@ class KnowledgerepoAdm
 
     public function saveCategory(array $data)
     {
-        return $this->service->saveCategory($data);
+        $result = $this->service->saveCategory($data);
+        if (!empty($result['ok'])) Events::trigger('knowledge.repository.rebuild', []);
+        return $result;
     }
 
     public function deleteCategory($id)
     {
-        return $this->service->deleteCategory((int)$id);
+        $ok = $this->service->deleteCategory((int)$id);
+        if ($ok) Events::trigger('knowledge.repository.rebuild', []);
+        return $ok;
     }
 
     public function getCategoryDependencies($id)
@@ -147,7 +173,9 @@ class KnowledgerepoAdm
 
     public function moveCategory($id, $direction)
     {
-        return $this->service->moveCategory((int)$id, (string)$direction);
+        $ok = $this->service->moveCategory((int)$id, (string)$direction);
+        if ($ok) Events::trigger('knowledge.repository.rebuild', []);
+        return $ok;
     }
 
     public function getCategoriesWithCounts($publicOnly = true)
@@ -164,12 +192,16 @@ class KnowledgerepoAdm
 
     public function renameTag($id, $newName)
     {
-        return $this->service->renameTag((int)$id, (string)$newName);
+        $result = $this->service->renameTag((int)$id, (string)$newName);
+        if ($result) Events::trigger('knowledge.repository.rebuild', []);
+        return $result;
     }
 
     public function saveTag($id, $name, $slug = '')
     {
-        return $this->service->saveTag((int)$id, (string)$name, (string)$slug);
+        $result = $this->service->saveTag((int)$id, (string)$name, (string)$slug);
+        if (!empty($result['ok'])) Events::trigger('knowledge.repository.rebuild', []);
+        return $result;
     }
 
     public function countKnowledgeItems()
@@ -179,12 +211,15 @@ class KnowledgerepoAdm
 
     public function deleteTag($id)
     {
-        return $this->service->deleteTag((int)$id);
+        $ok = $this->service->deleteTag((int)$id);
+        if ($ok) Events::trigger('knowledge.repository.rebuild', []);
+        return $ok;
     }
 
     public function syncItemTags($itemId, array $tags)
     {
         $this->service->syncItemTags((int)$itemId, $tags);
+        Events::trigger('knowledge.repository.changed', ['action' => 'update', 'knowledge_item_id' => (int)$itemId]);
     }
 
     public function getTagsForItems(array $itemIds): array
@@ -196,7 +231,9 @@ class KnowledgerepoAdm
 
     public function syncRelations($itemId, array $relatedIds)
     {
-        return $this->service->syncRelations((int)$itemId, $relatedIds);
+        $result = $this->service->syncRelations((int)$itemId, $relatedIds);
+        Events::trigger('knowledge.repository.changed', ['action' => 'update', 'knowledge_item_id' => (int)$itemId]);
+        return $result;
     }
 
     public function getRelatedItemsForSelect($excludeId = 0)

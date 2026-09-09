@@ -358,11 +358,3 @@ class ApplicationLogger
         }
     }
 }
-
-// helper alias for backward compatibility
-if (!function_exists('ApplicationLog')) {
-    function ApplicationLog(): ApplicationLogger
-    {
-        return new ApplicationLogger();
-    }
-}

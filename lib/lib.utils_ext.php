@@ -1200,11 +1200,13 @@ if (!function_exists('is1GovSource')) {
 
 function getCoursesWithPendingApprovalRequests()
 {
+    $tenant_query = getTenantQuery("learning_course", "c");
      $query = "SELECT cu.idCourse, c.name, COUNT(*) AS waiting_count
                     FROM learning_courseuser AS cu
                     INNER JOIN learning_course AS c
                         ON c.idCourse = cu.idCourse
-                    WHERE cu.waiting = 1
+                    WHERE cu.waiting = 1 
+                        $tenant_query 
                     GROUP BY cu.idCourse, c.name
                     ORDER BY waiting_count DESC, c.name ASC LIMIT 3";
 

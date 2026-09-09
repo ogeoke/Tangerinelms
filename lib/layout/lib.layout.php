@@ -1116,7 +1116,7 @@ class Layout
       }
       $courseApprovalNotification .= '
         <li>
-            <a href="/appCore/index.php?r=alms/course/show"
+            <a href="/appCore/index.php?r=alms/course/show&view=waiting"
               class="d-block text-end px-3 py-2 text-primary"
               style="font-weight: 600; font-size: 0.9em;">
                 View all requests

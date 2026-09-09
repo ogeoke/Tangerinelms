@@ -1224,3 +1224,12 @@ function getCoursesWithPendingApprovalRequests()
 
     return $courses;
 }
+
+function getCourseDates($id_course)
+{
+    $query = 'SELECT date_begin, date_end
+            FROM %lms_course
+            WHERE idCourse = ' . (int) $id_course;
+
+    return sql_fetch_row(sql_query($query)) ?: ['', ''];
+}

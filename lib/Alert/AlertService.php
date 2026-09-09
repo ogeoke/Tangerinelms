@@ -53,6 +53,8 @@ class AlertService
                 '[medium_time]' => $course_info['mediumTime'], //Format::date(date("Y-m-d", time() + ($course_info['mediumTime']*24*60*60) ), 'date'))
                 '[course_name]' => $course_info['name'],
                 '[course_code]' => $course_info['code'],
+                '[course_start_date]' => $course_info['date_begin'],
+                '[course_end_date]' => $course_info['date_end'],
             ];
 
             // message to user that is waiting

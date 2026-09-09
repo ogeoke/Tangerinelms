@@ -10,7 +10,7 @@
     {% else %}
         <a class="forma-button forma-button--disabled inherit-border" href="javascript:void(0);" title="{{ course.name }}">
                         <span class="forma-button__label">
-                            {{ Lang_translate('_NO_AVAILABLE_EDITIONS', 'catalogue') }}
+                            <i data-lucide="lock"></i> {{ Lang_translate('_NO_AVAILABLE_EDITIONS', 'catalogue') }}
                         </span>
         </a>
     {% endif %}

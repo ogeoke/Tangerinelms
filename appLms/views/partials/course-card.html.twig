@@ -94,8 +94,8 @@
                                 {% include 'catalog/partials/elearning-button.html.twig' with { 'course': course, 'endpoint' : endpoint } %}
                             {% endif %}
                         {% else %}
-                            <a class="forma-button course-card__btn" title="{{ course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }}{% else %}javascript:void(0);{% endif %}" rel="{{ course.rel }}">
-                                <span class="forma-button__label">View course <i data-lucide="arrow-right" style="margin-left: 5px;"></i></span>
+                            <a class="forma-button course-card__btn{% if not course.canEnter %} forma-button--disabled{% endif %}" title="{{ course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }}{% else %}javascript:void(0);{% endif %}" rel="{{ course.rel }}">
+                                <span class="forma-button__label">{% if not course.canEnter %}<i data-lucide="lock"></i> {% endif %}View course{% if course.canEnter %} <i data-lucide="arrow-right" style="margin-left: 5px;"></i>{% endif %}</span>
                             </a>
                         {% endif %}
                     {% else %}
@@ -110,20 +110,20 @@
                         {% endif %}
                     {% endif %}
                 {% elseif card_type == 'recently_viewed' %}
-                    <a class="forma-button course-card__btn" title="{{ course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }}{% else %}javascript:void(0);{% endif %}" rel="{{ course.rel }}">
-                        <span class="forma-button__label">Continue learning <i data-lucide="arrow-right" style="margin-left: 5px;"></i></span>
+                    <a class="forma-button course-card__btn{% if not course.canEnter %} forma-button--disabled{% endif %}" title="{{ course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }}{% else %}javascript:void(0);{% endif %}" rel="{{ course.rel }}">
+                        <span class="forma-button__label">{% if not course.canEnter %}<i data-lucide="lock"></i> {% endif %}Continue learning{% if course.canEnter %} <i data-lucide="arrow-right" style="margin-left: 5px;"></i>{% endif %}</span>
                     </a>
                 {% else %}
                     {# all_courses or general #}
                     {% if course.course_type == 'classroom' and course.editions|length > 0 %}
                         <div class="course-card__classroom-editions w-100">
-                            <a class="forma-button course-card__btn mb-2" title="{{ course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }}{% else %}javascript:void(0);{% endif %}" rel="{{ course.rel }}">
-                                <span class="forma-button__label">{% if course.canEnter %}Continue learning{% else %}View course{% endif %} <i data-lucide="arrow-right" style="margin-left: 5px;"></i></span>
+                            <a class="forma-button course-card__btn mb-2{% if not course.canEnter %} forma-button--disabled{% endif %}" title="{{ course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }}{% else %}javascript:void(0);{% endif %}" rel="{{ course.rel }}">
+                                <span class="forma-button__label">{% if not course.canEnter %}<i data-lucide="lock"></i> {% endif %}{% if course.canEnter %}Continue learning{% else %}View course{% endif %}{% if course.canEnter %} <i data-lucide="arrow-right" style="margin-left: 5px;"></i>{% endif %}</span>
                             </a>
                         </div>
                     {% else %}
-                        <a class="forma-button course-card__btn" title="{{ course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }}{% else %}javascript:void(0);{% endif %}" rel="{{ course.rel }}">
-                            <span class="forma-button__label">{% if course.canEnter %}Continue learning{% else %}View course{% endif %} <i data-lucide="arrow-right" style="margin-left: 5px;"></i></span>
+                        <a class="forma-button course-card__btn{% if not course.canEnter %} forma-button--disabled{% endif %}" title="{{ course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }}{% else %}javascript:void(0);{% endif %}" rel="{{ course.rel }}">
+                            <span class="forma-button__label">{% if not course.canEnter %}<i data-lucide="lock"></i> {% endif %}{% if course.canEnter %}Continue learning{% else %}View course{% endif %}{% if course.canEnter %} <i data-lucide="arrow-right" style="margin-left: 5px;"></i>{% endif %}</span>
                         </a>
                     {% endif %}
                 {% endif %}

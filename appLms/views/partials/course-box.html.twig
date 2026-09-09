@@ -141,8 +141,8 @@
 					{% endblock %}
 
 					{% block entercourse %}
-						<a class="course-box__cta__button forma-button" title="{{ course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }} {% else %}javascript:void(0);{% endif %} " rel={{ course.rel }}>
-							<span class="forma-button__label">{{ Lang_translate('_USER_STATUS_ENTER', 'catalogue') }} <i data-lucide="arrow-right" style="margin-left: 5px;"></i></span>
+						<a class="course-box__cta__button forma-button{% if not course.canEnter %} forma-button--disabled{% endif %}" title="{{ course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }} {% else %}javascript:void(0);{% endif %} " rel={{ course.rel }}>
+							<span class="forma-button__label">{% if not course.canEnter %}<i data-lucide="lock"></i> {% endif %}{{ Lang_translate('_USER_STATUS_ENTER', 'catalogue') }}{% if course.canEnter %} <i data-lucide="arrow-right" style="margin-left: 5px;"></i>{% endif %}</span>
 						</a>
 					{% endblock %}
 				{% endif %}

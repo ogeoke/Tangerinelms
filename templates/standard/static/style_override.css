@@ -4396,31 +4396,23 @@ body .mycourses-list .course-card ._course-box__cta a.forma-button:hover {
 }
 
 /* Secondary CTA Buttons: Subscribe, Request approval, Add to cart */
-.course-card .forma-button.forma-button--secondary,
-.course-card a.forma-button.forma-button--secondary,
-.course-card .course-card__btn--secondary,
-.course-card a.course-card__btn--secondary,
-body .mycourses-list .course-card ._course-box__cta a.forma-button.forma-button--secondary,
-body .mycourses-list .course-card ._course-box__cta a.forma-button[onclick*="subscribeToCourse"],
-body .mycourses-list .course-card ._course-box__cta a.forma-button[onclick*="chooseEdition"]:not(.forma-button--disabled),
-body .mycourses-list ._course-box__cta a.forma-button.forma-button--secondary,
 body .mycourses-list ._course-box__cta a.forma-button[onclick*="subscribeToCourse"],
-body .mycourses-list ._course-box__cta a.forma-button[onclick*="chooseEdition"]:not(.forma-button--disabled) {
+body .mycourses-list ._course-box__cta a.forma-button[onclick*="chooseEdition"]:not(.forma-button--disabled),
+body .mycourses-list ._course-box__cta a.forma-button[onclick*="addToCart"],
+.course-card ._course-box__cta a.forma-button[onclick*="subscribeToCourse"],
+.course-card ._course-box__cta a.forma-button[onclick*="chooseEdition"]:not(.forma-button--disabled),
+.course-card ._course-box__cta a.forma-button[onclick*="addToCart"] {
   background-color: var(--color-secondary) !important;
   border-color: var(--color-secondary) !important;
   color: #ffffff !important;
 }
 
-.course-card .forma-button.forma-button--secondary:hover,
-.course-card a.forma-button.forma-button--secondary:hover,
-.course-card .course-card__btn--secondary:hover,
-.course-card a.course-card__btn--secondary:hover,
-body .mycourses-list .course-card ._course-box__cta a.forma-button.forma-button--secondary:hover,
-body .mycourses-list .course-card ._course-box__cta a.forma-button[onclick*="subscribeToCourse"]:hover,
-body .mycourses-list .course-card ._course-box__cta a.forma-button[onclick*="chooseEdition"]:not(.forma-button--disabled):hover,
-body .mycourses-list ._course-box__cta a.forma-button.forma-button--secondary:hover,
 body .mycourses-list ._course-box__cta a.forma-button[onclick*="subscribeToCourse"]:hover,
-body .mycourses-list ._course-box__cta a.forma-button[onclick*="chooseEdition"]:not(.forma-button--disabled):hover {
+body .mycourses-list ._course-box__cta a.forma-button[onclick*="chooseEdition"]:not(.forma-button--disabled):hover,
+body .mycourses-list ._course-box__cta a.forma-button[onclick*="addToCart"]:hover,
+.course-card ._course-box__cta a.forma-button[onclick*="subscribeToCourse"]:hover,
+.course-card ._course-box__cta a.forma-button[onclick*="chooseEdition"]:not(.forma-button--disabled):hover,
+.course-card ._course-box__cta a.forma-button[onclick*="addToCart"]:hover {
   background-color: var(--color-secondary) !important;
   border-color: var(--color-secondary) !important;
   filter: brightness(0.9) !important;
@@ -4430,8 +4422,7 @@ body .mycourses-list ._course-box__cta a.forma-button[onclick*="chooseEdition"]:
 /* Disabled buttons: Waiting, Max participants reached, Disabled */
 .course-card .forma-button.forma-button--disabled,
 .course-card a.forma-button.forma-button--disabled,
-body .mycourses-list .course-card ._course-box__cta a.forma-button.forma-button--disabled,
-body .mycourses-list .course-card ._course-box__cta a.forma-button:not([href*="op=aula"]):not([onclick*="subscribeToCourse"]):not([onclick*="chooseEdition"]):not(.forma-button--secondary) {
+body .mycourses-list ._course-box__cta a.forma-button.forma-button--disabled {
   background-color: #e5e7eb !important;
   border-color: #e5e7eb !important;
   color: #6b7280 !important;
@@ -4444,8 +4435,17 @@ body .mycourses-list .course-card ._course-box__cta a.forma-button:not([href*="o
 
 .course-card .forma-button.forma-button--disabled .forma-button__label,
 .course-card a.forma-button.forma-button--disabled .forma-button__label,
-body .mycourses-list .course-card ._course-box__cta a.forma-button.forma-button--disabled .forma-button__label {
+body .mycourses-list ._course-box__cta a.forma-button.forma-button--disabled .forma-button__label {
   color: #6b7280 !important;
+}
+
+/* Suppress legacy FontAwesome pseudo-elements on disabled buttons */
+.course-card .forma-button--disabled::before,
+.course-card .forma-button--disabled .forma-button__label::before,
+body .mycourses-list .forma-button--disabled::before,
+body .mycourses-list .forma-button--disabled .forma-button__label::before {
+  content: none !important;
+  display: none !important;
 }
 
 .course-card .forma-button .forma-button__label {
@@ -4461,11 +4461,9 @@ body .mycourses-list .course-card ._course-box__cta a.forma-button.forma-button-
 
 .course-card .forma-button .lucide,
 .course-card .forma-button i[data-lucide],
-.course-card .forma-button svg.lucide,
-.course-card .forma-button .fa-arrow-right {
+.course-card .forma-button svg.lucide {
   width: 16px !important;
   height: 16px !important;
-  margin-left: 6px !important;
   flex-shrink: 0 !important;
   vertical-align: middle !important;
 }

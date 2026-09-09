@@ -95,11 +95,9 @@ $(document).on('click', '.show-all-dates-popup', function (e) {
 				Recently Viewed Course
 			</strong>
 		</h4>
-		<div class="clearfix row course-box__last-visited-container">
+		<div class="mycourses-list course-box__last-visited-container">
 			{% for course in recentlyViewedCourses %}
-				<div class="col-xs-12 col-sm-6 col-md-6 mycourses-list">
-					{% include 'partials/course-box-last-visited.html.twig' with { 'course': course } %}
-				</div>
+				{% include 'partials/course-card.html.twig' with { 'course': course, 'card_type': 'recently_viewed' } %}
 			{% endfor %}
 		</div>
 	{% endif %}
@@ -128,7 +126,7 @@ $(document).on('click', '.show-all-dates-popup', function (e) {
 
 	    <div class="mycourses-list e-learning_courselist">
 	      {% for course in courselist %}
-	        {% include 'partials/elearning-course-box.html.twig' with { 'course': course } %}
+	        {% include 'partials/course-card.html.twig' with { 'course': course, 'card_type': 'all_courses' } %}
 	      {% endfor %}
 	    </div>
 	</div>

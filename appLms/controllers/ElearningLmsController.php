@@ -410,6 +410,14 @@ class ElearningLmsController extends LmsController
                 'perc_completed' => $courseStats['complete_percentage'],
                 'perc_failed' => $courseStats['failed_percentage'],
             ];
+            $last_access = !empty($course_array['date_first_access']) && $course_array['date_first_access'] !== '0000-00-00 00:00:00'
+                ? $course_array['date_first_access']
+                : (!empty($course_array['date_inscr']) && $course_array['date_inscr'] !== '0000-00-00 00:00:00' ? $course_array['date_inscr'] : null);
+            if (!empty($last_access) && strtotime($last_access) > 0) {
+                $course['last_viewed'] = Format::dateDistance($last_access) . ' ago';
+            } else {
+                $course['last_viewed'] = '';
+            }
             $courselist[$k] = $course;
         }
 

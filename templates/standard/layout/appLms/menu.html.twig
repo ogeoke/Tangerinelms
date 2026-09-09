@@ -61,19 +61,22 @@
                             {% endif %}
                         {% endfor %}
                         <li class="{% if currentPage.isMVC and (currentPage.MVC == 'home/show' or currentPage.MVC == 'lms/home/show') %}active {% endif %}" title="Recommendations">
-                            <a href="index.php?r=lms/home/show"><i class="icon-Library"><span class="path1"></span><span class="path2"></span></i><span>Recommendations</span></a>
-                            </li>
+                            <a href="index.php?r=lms/home/show">
+                                <i data-lucide="sparkles"></i>
+                                <span>Recommendations</span>
+                            </a>
+                        </li>
 
                         <li class="header">Achievements</li>
                         <li class="{% if currentPage.isMVC and currentPage.MVC == 'lms/mycertificate/show' %} active {% endif %}" title="Certificates">
                             <a href="index.php?r=lms/mycertificate/show&sop=unregistercourse">
-                                <i class="icon-Group-chat"><span class="path1"></span><span class="path2"></span></i>
+                                <i data-lucide="award"></i>
                                 <span>Certificates</span>
                             </a>
                         </li>
                         <li class="{% if not currentPage.isMVC and currentPage.modname == 'mycompetences' and currentPage.op == 'mycompetences' %} active {% endif %}" title="Competences">
                             <a href="index.php?modname=mycompetences&op=mycompetences&sop=unregistercourse">
-                                <i class="icon-Chat2"><span class="path1"></span><span class="path2"></span></i>
+                                <i data-lucide="badge-check"></i>
                                 <span>Competences</span>
                             </a>
                         </li>
@@ -91,9 +94,7 @@
                         {% endfor %}
                         <li class="{% if ((currentPage.isMVC == true and currentPage.MVC == 'message/show') or (currentPage.isMVC == false and currentPage.modname == 'message')) %} active {% endif %}" title="Messages">
                             <a href="index.php?r=message/show&sop=unregistercourse">
-                                <i class="icon-Chat2">
-                                    <span class="path1"></span><span class="path2"></span>
-                                </i>
+                                <i data-lucide="message-circle"></i>
                                 <span>Messages</span></a>
                         </li>
                 </ul>

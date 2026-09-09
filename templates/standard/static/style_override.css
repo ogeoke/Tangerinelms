@@ -3735,15 +3735,15 @@ body {
 /* Lucide replaces the legacy Font Awesome glyphs across the application. */
 .lucide {
   display: inline-block;
-  width: 1em;
-  height: 1em;
+  width: 1.5em ;
+  height: 1.5em ;
   stroke-width: 2;
   vertical-align: -0.125em;
 }
 
-.lucide-2x { width: 2em; height: 2em; }
-.lucide-3x { width: 3em; height: 3em; }
-.lucide-5x { width: 5em; height: 5em; }
+.lucide-2x { width: 2em; height: 2em ; }
+.lucide-3x { width: 3em; height: 3em ; }
+.lucide-5x { width: 5em; height: 5em ; }
 .lucide-spin { animation: lucide-spin 1s linear infinite; }
 
 @keyframes lucide-spin {

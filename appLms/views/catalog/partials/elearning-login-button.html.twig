@@ -8,7 +8,7 @@
     {% else %}
         <a class="forma-button forma-button--disabled inherit-border" rel="{{ course.rel }}" href="javascript:void(0);">
                     <span class="forma-button__label">
-                        {{ Lang_translate('_DISABLED', 'course') }}
+                        <i data-lucide="lock"></i> {{ Lang_translate('_DISABLED', 'course') }}
                     </span>
         </a>
     {% endif %}

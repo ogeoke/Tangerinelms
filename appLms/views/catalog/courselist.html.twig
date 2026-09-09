@@ -145,7 +145,7 @@
 <div id="cbp-vm" style="margin-top: 15px;">
   <div class="mycourses-list catalog_courselist">
     {% for course in data.courses %}
-      {% include 'catalog/partials/catalog-course-box.html.twig' with { 'course': course, 'catalogueType': data.catalogueType, 'endpoint' : data.endpoint, 'logged_in': data.logged_in } %}
+      {% include 'partials/course-card.html.twig' with { 'course': course, 'card_type': 'catalog', 'catalogueType': data.catalogueType, 'endpoint' : data.endpoint, 'logged_in': data.logged_in } %}
     {% endfor %}
   </div>
 </div>

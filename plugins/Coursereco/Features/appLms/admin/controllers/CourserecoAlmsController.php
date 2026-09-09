@@ -418,6 +418,7 @@ class CourserecoAlmsController extends AlmsController
                 '[lastname]' => $userinfo[ACL_INFO_LASTNAME],
                 '[course_start_date]' => $course_info['date_begin'],
                 '[course_end_date]' => $course_info['date_end'],
+                '[userid]' => \FormaLms\lib\Forma::getAclManager()->relativeId($uinfo[ACL_INFO_USERID]),
             ];
 
 

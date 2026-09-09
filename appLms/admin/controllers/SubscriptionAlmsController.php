@@ -593,6 +593,7 @@ class SubscriptionAlmsController extends AlmsController
             '[username]' => $username,
             '[course_start_date]' => $course_info['date_begin'],
             '[course_end_date]' => $course_info['date_end'],
+            '[userid]' => $username,
           ];
 
           // message to user that is modified
@@ -1105,6 +1106,7 @@ class SubscriptionAlmsController extends AlmsController
           '[username]' => \FormaLms\lib\Forma::getAclManager()->relativeId($uinfo[ACL_INFO_USERID]),
           '[course_start_date]' => $course_info['date_begin'],
           '[course_end_date]' => $course_info['date_end'],
+          '[userid]' => \FormaLms\lib\Forma::getAclManager()->relativeId($uinfo[ACL_INFO_USERID]),
         ];
 
         // User Subscribe to course

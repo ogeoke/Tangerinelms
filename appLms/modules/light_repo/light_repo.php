@@ -74,11 +74,11 @@ function repoList(&$url)
                 . '<ul class="link_list_inline">'
                 . '<li>'
                 . '<a href="' . $url->getUrl('op=mod_repo&id_repo=' . $repo[LR_ID]) . '" title="' . $lang->def('_MOD') . '">'
-                . '<i class="fa fa-edit me-1"></i><span>' . $lang->def('_MOD') . '</span></a>'
+                . '<i data-lucide="pencil" class="me-1"></i><span>' . $lang->def('_MOD') . '</span></a>'
                 . '</li>'
                 . '<li>'
                 . '<a href="' . $url->getUrl('op=del_repo&id_repo=' . $repo[LR_ID]) . '" title="' . $lang->def('_DEL') . ' : ' . $repo[LR_TITLE] . '">'
-                . '<i class="fa fa-trash me-1"></i><span>' . $lang->def('_DEL') . '</span></a>'
+                . '<i data-lucide="trash-2" class="me-1"></i><span>' . $lang->def('_DEL') . '</span></a>'
                 . '</li>'
                 . '</ul></div>', 'content');
         }
@@ -91,7 +91,7 @@ function repoList(&$url)
 
         cout('<br/><div class="table-container-below">'
                 . '<a href="' . $url->getUrl('op=mod_repo') . '" title="' . $lang->def('_NEW_REPOSITORY') . '">'
-                . '<i class="fa fa-file-circle-plus me-1"></i><span>' . $lang->def('_NEW_REPOSITORY') . '</span></a>'
+                . '<i data-lucide="file-plus-2" class="me-1"></i><span>' . $lang->def('_NEW_REPOSITORY') . '</span></a>'
                 . '</div>', 'content');
     }
     cout('</div>', 'content');

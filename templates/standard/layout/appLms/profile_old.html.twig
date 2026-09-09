@@ -4,11 +4,11 @@
 			{% if user.hasAvatar() %}
 				<span class="header__profile__name">{{ user.getUserName() }} </span>
 				<div class="header__profile__picture">
-					<img src="{{ user.getAvatar() }}" alt="" onerror="this.onerror=null; this.outerHTML = '<i class=\'fa fa-user fa-2x\'></i>'">
-					<i class="fa fa-caret-down"></i>
+					<img src="{{ user.getAvatar() }}" alt="" onerror="this.onerror=null; this.outerHTML = '<i data-lucide=\'user\' class=\'lucide-2x\'></i>'; if (window.lucide) window.lucide.createIcons();">
+					<i data-lucide="chevron-down"></i>
 				</div>
 			{% else %}
-				<span class="header__profile__name">{{ user.getUserName() }} <i class="fa fa-user fa-2x"></i><i class="fa fa-caret-down"></i></span>
+				<span class="header__profile__name">{{ user.getUserName() }} <i data-lucide="user" class="lucide-2x"></i><i data-lucide="chevron-down"></i></span>
 			{% endif %}
 
 

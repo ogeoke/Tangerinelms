@@ -667,25 +667,25 @@ class CourseAlmsController extends AlmsController
             $hasCert = isset($course_with_cert[$row['idCourse']]);
             if ($perm_assign) {
                 $list[$row['idCourse']]['certificate'] = '<a href="index.php?r=' . $this->base_link_course . '/certificate&amp;id_course=' . $row['idCourse'] . '">' .
-                    '<i class="fa fa-file-pdf' . ($hasCert ? '' : ' text-muted opacity-50') . '" title="' . Lang::t('_CERTIFICATE_ASSIGN_STATUS', 'course') . '"></i></a>';
+                    '<i data-lucide="file-text" class="' . ($hasCert ? '' : 'text-muted opacity-50') . '" title="' . Lang::t('_CERTIFICATE_ASSIGN_STATUS', 'course') . '"></i></a>';
             }
 
             if ($perm_release) {
                 
                 $list[$row['idCourse']]['certreleased'] = '<a href="index.php?r=alms/course/list_certificate&amp;id_course=' . $row['idCourse'] . '&amp;from=courselist">
-              <i class="fa fa-print' . ($hasCert ? '' : ' text-muted opacity-50') . '"
+              <i data-lucide="printer" class="' . ($hasCert ? '' : 'text-muted opacity-50') . '"
                 title="' . Lang::t('_CERTIFICATE_RELEASE', 'course') . '"></i>
           </a>';
             }
 
             $list[$row['idCourse']] = array_merge($list[$row['idCourse']], [
                 'competences' => '<a href="index.php?r=' . $this->base_link_competence . '/man_course&amp;id_course=' . $row['idCourse'] . '">
-            <i class="fa fa-star' . (!isset($course_with_competence[$row['idCourse']]) ? ' text-muted opacity-50' : '') . '"
+            <i data-lucide="star" class="' . (!isset($course_with_competence[$row['idCourse']]) ? 'text-muted opacity-50' : '') . '"
               title="' . Lang::t('_COMPETENCES', 'course') . '"></i>
         </a>',
-                'menu' => '<a href="index.php?r=' . $this->base_link_course . '/menu&amp;id_course=' . $row['idCourse'] . '">' . '<i class="fa fa-bars" title="' . Lang::t('_ASSIGN_MENU', 'course') . '"></i></a>',
+                'menu' => '<a href="index.php?r=' . $this->base_link_course . '/menu&amp;id_course=' . $row['idCourse'] . '">' . '<i data-lucide="menu" title="' . Lang::t('_ASSIGN_MENU', 'course') . '"></i></a>',
                 'dup' => 'ajax.adm_server.php?r=' . $this->base_link_course . '/dupcourse&id_course=' . $row['idCourse'],
-                'mod' => '<a href="index.php?r=' . $this->base_link_course . '/modcourse&amp;id_course=' . $row['idCourse'] . '">' . '<i class="fa fa-edit" title="' . Lang::t('_MOD', 'standard') . '"></i></a>',
+                'mod' => '<a href="index.php?r=' . $this->base_link_course . '/modcourse&amp;id_course=' . $row['idCourse'] . '">' . '<i data-lucide="pencil" title="' . Lang::t('_MOD', 'standard') . '"></i></a>',
                 'del' => 'ajax.adm_server.php?r=' . $this->base_link_course . '/delcourse&id_course=' . $row['idCourse'] . '&confirm=1',
             ]);
 
@@ -694,7 +694,7 @@ class CourseAlmsController extends AlmsController
             if ($pg::is_plugin_active("Coursereminder") && $reminderColumnExists) {
                 $reminderActive = ($row['reminders_enabled'] == '1');
 
-                $list[$row['idCourse']]['coursereminder'] = '<a href="ajax.adm_server.php?r=alms/coursereminder/setCourseReminder&amp;courseid=' . $row['idCourse'] . '&amp;' . ($reminderActive ? 'action=0' : 'action=1') . '" id="coursereminder_' . $row['idCourse'] . '">' . ($reminderActive ? '<i class="fa fa-bell" title="Disable course reminders"></i>' : '<i class="fa fa-bell-o black-color" title="Enable course reminders"></i>') . '</a>';
+                $list[$row['idCourse']]['coursereminder'] = '<a href="ajax.adm_server.php?r=alms/coursereminder/setCourseReminder&amp;courseid=' . $row['idCourse'] . '&amp;' . ($reminderActive ? 'action=0' : 'action=1') . '" id="coursereminder_' . $row['idCourse'] . '">' . ($reminderActive ? '<i data-lucide="bell" title="Disable course reminders"></i>' : '<i data-lucide="bell" class="black-color" title="Enable course reminders"></i>') . '</a>';
             }
 
         }

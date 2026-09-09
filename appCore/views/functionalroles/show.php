@@ -18,14 +18,14 @@ $this->widget('tablefilter', [
 
 //--- TABLE -------
 
-$icon_users = '<span><i class="fa fa-users" title="' . Lang::t('_USERS', 'standard') . '"></i></span>';
-$icon_competences = '<span><i class="fa fa-star" title="' . Lang::t('_COMPETENCES', 'competences') . '"></i></span>';
+$icon_users = '<span><i data-lucide="users" title="' . Lang::t('_USERS', 'standard') . '"></i></span>';
+$icon_competences = '<span><i data-lucide="star" title="' . Lang::t('_COMPETENCES', 'competences') . '"></i></span>';
 //$icon_courses = '<span class="ico-sprite subs_course"><span>'.Lang::t('_COURSES', 'standard').'</span></span>';
-$icon_mod = '<span><i class="fa fa-edit" title="' . Lang::t('_MOD', 'standard') . '"></i></span>';
-$icon_del = '<span><i class="fa fa-trash" title="' . Lang::t('_DEL', 'standard') . '"></i></span>';
+$icon_mod = '<span><i data-lucide="pencil" title="' . Lang::t('_MOD', 'standard') . '"></i></span>';
+$icon_del = '<span><i data-lucide="trash-2" title="' . Lang::t('_DEL', 'standard') . '"></i></span>';
 
-$icon_show = '<span><i class="fa fa-list" title="' . Lang::t('_COURSES', 'fncroles') . '"></i></span>';
-$icon_gap_analisys = '<span><i class="fa fa-search" title="' . Lang::t('_GAP_ANALYSIS', 'fncroles') . '"></i></span>';
+$icon_show = '<span><i data-lucide="list" title="' . Lang::t('_COURSES', 'fncroles') . '"></i></span>';
+$icon_gap_analisys = '<span><i data-lucide="search" title="' . Lang::t('_GAP_ANALYSIS', 'fncroles') . '"></i></span>';
 
 $columns = [
     ['key' => 'group', 'label' => Lang::t('_GROUPS', 'standard'), 'sortable' => true],
@@ -48,20 +48,20 @@ if ($permissions['del']) {
 
 $rel_action_over = '<a id="man_groups_over" class="me-5" '
     . 'href="index.php?r=adm/functionalroles/show_groups" title="' . Lang::t('_MANAGE_GROUPS', 'fncroles') . '">'
-    . '<i class="fa fa-edit me-5"></i>'
+    . '<i data-lucide="pencil" class="me-5"></i>'
     . '<span>' . Lang::t('_MANAGE_GROUPS', 'fncroles') . '</span></a>'
     . ($permissions['add'] ? '<a id="add_fncrole_over" class="" '
     . 'href="ajax.adm_server.php?r=adm/functionalroles/add_fncrole" title="' . Lang::t('_ADD', 'fncroles') . '">'
-    . '<i class="fa fa-file-circle-plus me-5"></i>'
+    . '<i data-lucide="file-plus-2" class="me-5"></i>'
     . '<span>' . Lang::t('_ADD', 'fncroles') . '</span></a>' : '');
 
 $rel_action_bottom = '<a id="man_groups_bottom" class="me-5" '
     . 'href="index.php?r=adm/functionalroles/show_groups" title="' . Lang::t('_MANAGE_GROUPS', 'fncroles') . '">'
-    . '<i class="fa fa-edit me-5"></i>'
+    . '<i data-lucide="pencil" class="me-5"></i>'
     . '<span>' . Lang::t('_MANAGE_GROUPS', 'fncroles') . '</span></a>'
     . ($permissions['add'] ? '<a id="add_fncrole_bottom" class="" '
     . 'href="ajax.adm_server.php?r=adm/functionalroles/add_fncrole" title="' . Lang::t('_ADD', 'fncroles') . '">'
-    . '<i class="fa fa-file-circle-plus me-5"></i>'
+    . '<i data-lucide="file-plus-2" class="me-5"></i>'
     . '<span>' . Lang::t('_ADD', 'fncroles') . '</span></a>' : '');
 
 if ($permissions['add']) {

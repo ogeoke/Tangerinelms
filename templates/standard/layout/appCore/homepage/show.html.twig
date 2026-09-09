@@ -11,7 +11,7 @@
     {% if not under_maintenence %}
         {% if login_hint is defined and login_hint is not empty %}
             <div class="p-3 mb-2 mt-3 rounded bg-light border-start border-4 border-primary shadow-sm">
-                <i class="fas fa-info-circle text-primary me-2"></i>
+                <i data-lucide="info" class="text-primary me-2"></i>
                 <span class="fw-medium">{{ login_hint|raw }}</span>
             </div>
         {% endif %}
@@ -95,7 +95,8 @@
             toggleBtn.addEventListener("click", () => {
                 const type = pwdInput.getAttribute("type") === "password" ? "text" : "password";
                 pwdInput.setAttribute("type", type);
-                toggleBtn.classList.toggle("fa-eye-slash");
+                toggleBtn.setAttribute("data-lucide", type === "password" ? "eye" : "eye-off");
+                lucide.createIcons({root: toggleBtn.parentElement});
 
                 const title = type === "password" ? "Show Password" : "Hide Password";
                 toggleBtn.setAttribute("title", title);

@@ -14,7 +14,7 @@
                     </div>
                     <div class="col-auto">
                         <a href="index.php?r=adm/multitenancy/packages" class="forma-button" title="Back to list">
-                            <i class="fas fa-arrow-circle-left"></i> Back to List
+                            <i data-lucide="circle-arrow-left"></i> Back to List
                         </a>
                     </div>
                 </div>
@@ -223,7 +223,7 @@
                         </div>
                     </div>
                     <div class="form-actions mt-10">
-                    <button type="submit" class="forma-button"><i class="fa fa-check"></i> <?php echo isset($package['id']) ? 'Update' : 'Save'; ?></button>
+                    <button type="submit" class="forma-button"><i data-lucide="check"></i> <?php echo isset($package['id']) ? 'Update' : 'Save'; ?></button>
                         <a href="index.php?r=adm/multitenancy/packages" class="btn btn-danger">Cancel</a>
                     </div>
                 <?php echo Form::closeForm(); ?>

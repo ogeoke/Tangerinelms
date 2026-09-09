@@ -165,12 +165,18 @@ var initDataTable = function(oConfig) {
     ?>
 
 	<?php
-        if (isset($events) && is_array($events)) {
+	if (isset($events) && is_array($events)) {
             foreach ($events as $name => $event) {
                 echo 'oDt.subscribe("' . $name . '", ' . $event . ');' . "\n";
             }
         }
     ?>
+
+	oDt.subscribe("postRenderEvent", function() {
+		if (window.lucide) {
+			window.lucide.createIcons({root: document.getElementById("<?php echo $id; ?>") || document});
+		}
+	});
 
 
 	<?php if ($this->editorSaveEvent) { ?>

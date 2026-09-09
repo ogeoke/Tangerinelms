@@ -1899,17 +1899,17 @@ class KnowledgeService
             'code' => ['php', 'js', 'json', 'xml', 'html', 'htm', 'css'],
         ];
         $icons = [
-            'pdf' => 'fa-file-pdf',
-            'word' => 'fa-file-word',
-            'excel' => 'fa-file-excel',
-            'powerpoint' => 'fa-file-powerpoint',
-            'archive' => 'fa-file-archive',
-            'text' => 'fa-file-alt',
-            'image' => 'fa-file-image',
-            'video' => 'fa-file-video',
-            'audio' => 'fa-file-audio',
-            'code' => 'fa-file-code',
-            'default' => 'fa-file',
+            'pdf' => 'file-text',
+            'word' => 'file-text',
+            'excel' => 'file-spreadsheet',
+            'powerpoint' => 'presentation',
+            'archive' => 'file-archive',
+            'text' => 'file-text',
+            'image' => 'file-image',
+            'video' => 'file-video',
+            'audio' => 'file-audio',
+            'code' => 'file-code',
+            'default' => 'file',
         ];
 
         $type = 'default';

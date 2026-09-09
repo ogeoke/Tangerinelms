@@ -28,7 +28,7 @@ $resetUrl = $category ? 'index.php?r=lms/knowledgerepo/category&id=' . (int)$cat
                                                $category = $currentCategory; ?></div><?php
               else : ?>
             <div class="kr-user-inline-empty"><i
-                        class="fas fa-folder-open"></i><span><strong>No subcategories</strong><small>This category does not contain subcategories.</small></span>
+                        data-lucide="folder-open"></i><span><strong>No subcategories</strong><small>This category does not contain subcategories.</small></span>
             </div>
               <?php endif; ?></section><?php
                                          endif; ?>
@@ -77,7 +77,7 @@ $resetUrl = $category ? 'index.php?r=lms/knowledgerepo/category&id=' . (int)$cat
                                                                                      endforeach; ?>
                     </select></div>
                 <div class="kr-action-group kr-user-filter-actions kr-user-filter-actions--inline">
-                    <button type="submit" class="forma-button"><i class="fas fa-search"></i> Search</button>
+                    <button type="submit" class="forma-button"><i data-lucide="search"></i> Search</button>
                     <a href="<?= $krEscape($resetUrl) ?>" class="forma-button forma-button-v1">Reset</a></div>
             </form>
             <div class="kr-user-results-heading">
@@ -126,7 +126,7 @@ $resetUrl = $category ? 'index.php?r=lms/knowledgerepo/category&id=' . (int)$cat
                 $itemLabel = 'knowledge items';
                 include __DIR__ . '/partials/_pagination.php'; ?><?php
             else : ?>
-                <div class="kr-user-empty"><i class="fas fa-search"></i>
+                <div class="kr-user-empty"><i data-lucide="search"></i>
                 <h3>No knowledge found</h3>
                 <p><?= $category ? 'No knowledge has been published in this category yet.' : ($tag ? 'No knowledge currently uses this tag.' : 'Try another keyword or browse by category.') ?></p>
                 <a class="forma-button forma-button-v1" href="index.php?r=lms/knowledgerepo/show">Browse Knowledge

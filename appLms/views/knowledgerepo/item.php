@@ -5,7 +5,7 @@ foreach (($categoryTrail ?? []) as $trailCategory) {
     $breadcrumbs[] = ['label' => $trailCategory['name'], 'url' => 'index.php?r=lms/knowledgerepo/category&id=' . (int)$trailCategory['id']];
 }
 $breadcrumbs[] = ['label' => $item['title'], 'url' => 'index.php?r=lms/knowledgerepo/view&id=' . (int)$item['id']];
-$headerActions[] = ['label' => 'Back to Knowledge Repository', 'url' => $homeUrl, 'class' => 'forma-button forma-button-v1', 'icon' => '<i class="fas fa-arrow-left"></i>'];
+$headerActions[] = ['label' => 'Back to Knowledge Repository', 'url' => $homeUrl, 'class' => 'forma-button forma-button-v1', 'icon' => '<i data-lucide="arrow-left"></i>'];
 echo getContentHeader($item['title'], $breadcrumbs, 'Knowledge article', $headerActions);
 ?>
 <div class="kr-user-page kr-user-detail">
@@ -18,8 +18,8 @@ echo getContentHeader($item['title'], $breadcrumbs, 'Knowledge article', $header
                         <a class="kr-preview-related-item"
                            href="index.php?r=lms/knowledgerepo/view&amp;id=<?= (int)$related['id'] ?>"><span
                                 class="kr-preview-related-icon"><i
-                                    class="fas <?= $krEscape($typeIcons[$related['type']] ?? 'fa-file') ?>"></i></span><span><strong><?= $krEscape($related['title']) ?></strong><small><?= $krEscape($typeLabels[$related['type']] ?? $related['type']) ?></small></span><i
-                                class="fas fa-chevron-right"></i></a>
+                                data-lucide="<?= $krEscape($typeIcons[$related['type']] ?? 'file') ?>"></i></span><span><strong><?= $krEscape($related['title']) ?></strong><small><?= $krEscape($typeLabels[$related['type']] ?? $related['type']) ?></small></span><i
+                                data-lucide="chevron-right"></i></a>
                                                      <?php endforeach; ?></div></section><?php
             endif; ?>
             <?php if (!empty($categoryTrail)) : ?>
@@ -29,7 +29,7 @@ echo getContentHeader($item['title'], $breadcrumbs, 'Knowledge article', $header
                         foreach ($categoryTrail as $index => $trailCategory) :
                             ?><a
                         href="index.php?r=lms/knowledgerepo/category&amp;id=<?= (int)$trailCategory['id'] ?>"><?= $krEscape($trailCategory['name']) ?></a><?php if ($index !== $last) : ?>
-                            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                            <i data-lucide="chevron-right" aria-hidden="true"></i>
                                                                             <?php endif; ?><?php
                         endforeach; ?>
                 </nav></section>

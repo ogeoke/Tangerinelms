@@ -1458,13 +1458,13 @@ class UserProfileViewer
     if ($is_online && $is_online !== 'unk') {
       $action[] = '<li>'
         //.'<img src="'.getPathImage('fw').'standard/online.png" alt="'.$this->_lang->def('_USERONLINE').'" /> '
-        . '<span class="glyphicon glyphicon-record text-success"></span>'
+        . '<i data-lucide="circle" class="text-success"></i>'
         //.$this->_lang->def('_USERONLINE')
         . '</li>';
     } else /*if(!$reduced)*/ {
       $action[] = '<li>'
         // . '<img src="' . getPathImage('fw') . 'standard/online.png" alt="' . $this->_lang->def('_UP_OFFLINE') . '" /> '
-        . '<span class="glyphicon glyphicon-record text-danger"></span>'
+        . '<i data-lucide="circle" class="text-danger"></i>'
         //.$this->_lang->def('_UP_OFFLINE')
         . '</li>';
     }
@@ -2403,14 +2403,14 @@ class UserProfileViewer
     if (!empty($this->user_info)) {
       if (FormaLms\lib\Get::sett('profile_modify') == 'redirect' && FormaLms\lib\Get::sett('profile_modify_url')) {
         // $html .= '<a href="' . FormaLms\lib\Get::sett('profile_modify_url') . '" target="_blank" title="' . Lang::t('_PROFILE', 'profile') . '">
-        //                     <span class="glyphicon glyphicon-pencil">' . Lang::t('_PROFILE', 'profile') . '</span>
+        //                     <i data-lucide="pencil">' . Lang::t('_PROFILE', 'profile') . '</i>
         //                 </a>';
         $html .= '<br><span><b>' . $this->acl_man->relativeId($this->user_info[ACL_INFO_LASTNAME]) . ' ' . $this->acl_man->relativeId($this->user_info[ACL_INFO_FIRSTNAME]) . '</b></span>
         <a href="mailto:' . $this->user_info[ACL_INFO_EMAIL] . '">' . $this->user_info[ACL_INFO_EMAIL] . '</a>
                     ';
       } elseif (FormaLms\lib\Get::sett('profile_modify') != 'disallow') {
         // $html .= '<a href="index.php?r=lms/profile/show" title="' . Lang::t('_PROFILE', 'profile') . '">
-        //                     <span class="glyphicon glyphicon-pencil">' . Lang::t('_PROFILE', 'profile') . '</span>
+        //                     <i data-lucide="pencil">' . Lang::t('_PROFILE', 'profile') . '</i>
         //                 </a>';
         $html .= '<br><span><b>' . $this->acl_man->relativeId($this->user_info[ACL_INFO_LASTNAME]) . ' ' . $this->acl_man->relativeId($this->user_info[ACL_INFO_FIRSTNAME]) . '</b></span>
         <a href="mailto:' . $this->user_info[ACL_INFO_EMAIL] . '">' . $this->user_info[ACL_INFO_EMAIL] . '</a>
@@ -2487,7 +2487,7 @@ class UserProfileViewer
         . '
           <h2 onclick="showUserPanelCareerStats()">
             ' . $this->_lang->def('_CAREER') .
-            '<span><i id="caret-icon" class="fa fa-caret-right"></i></span>
+            '<span><i id="caret-icon" data-lucide="chevron-right"></i></span>
           </h2>'
         . '<ul class="list-group" id="user-panel__career-statlist" hidden>'
         . '<li class="list-group-item">'

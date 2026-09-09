@@ -367,6 +367,7 @@ class ElearningLmsController extends LmsController
 
     public function getRecentlyViewedCourses($userId = null){
         $model = new ElearningLms();
+        $courselimit = 4;
         $conditions = [
             'cu.iduser = :id_user',
         ];
@@ -382,7 +383,7 @@ class ElearningLmsController extends LmsController
         ) ';
         $conditions[] = ' (cu.status <> 2) AND (cu.status = 1) ';// NO completed courses Only in-progress courses
         $orderBy = ' cu.date_first_access DESC, cu.date_inscr DESC ';
-        $limit = sql_get_limit('2');
+        $limit = sql_get_limit($courselimit);
 
         $courselist = $model->findAll($conditions, $params, $orderBy, $limit);
         foreach ($courselist as $k => $course_array) {

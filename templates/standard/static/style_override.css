@@ -4275,7 +4275,7 @@ body .mycourses-list .course-card__dates {
   display: flex !important;
   align-items: center !important;
   gap: 8px !important;
-  margin-bottom: 16px !important;
+  margin-bottom: 12px !important;
   font-size: 13px !important;
   font-weight: 500 !important;
   color: #526057 !important;
@@ -4350,7 +4350,15 @@ body .mycourses-list .course-card__progress-container {
   flex-shrink: 0 !important;
 }
 
-/* CTA Footer & Buttons */
+/* Card Footer & CTA Buttons */
+.course-card__footer,
+body .mycourses-list .course-card__footer {
+  margin-top: auto !important;
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
 .course-card__cta,
 body .mycourses-list .course-card__cta,
 body .mycourses-list .course-card ._course-box__cta {

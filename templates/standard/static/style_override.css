@@ -4380,3 +4380,12 @@ body .mycourses-list .course-card ._course-box__cta a.forma-button:hover {
 }
 
 
+
+.sidebar-menu > li > a > svg {
+  color: #212529;
+}
+
+.theme-primary.light-skin .sidebar-menu > li:hover a > svg, .theme-primary.light-skin .sidebar-menu > li:active a > svg, .theme-primary.light-skin .sidebar-menu > li.active a > svg {
+    color: var(--color-primary);
+    fill: transparent;
+}

@@ -157,7 +157,7 @@ class TigaEvent
             if ($this->session->get('tiga_incomplete_profile') === true) {
                 $this->renderPopup([
                     'id' => 'incompleteprofilePopup',
-                    'title' => '<i class="fa fa-warning"></i> Incomplete Profile Details',
+                    'title' => '<i data-lucide="triangle-alert"></i> Incomplete Profile Details',
                     'body' => '<p>Please complete your profile to enhance your experience. <br>A complete profile helps us provide better services tailored to your needs. <br>It only takes a few minutes!</p><div class="progress mb-1 primary-bg"><div class="progress-bar progress-bar-primary primary-bg" role="progressbar" aria-valuenow="' . $completionPercentage . '" aria-valuemin="0" aria-valuemax="100" style="width: ' . $completionPercentage . '%;">' . $completionPercentage . '% Complete</div></div><div style="text-align: center; margin-top: 10px;"><a href="index.php?r=profile/show&ap=mod_profiledetail" class="forma-button auth-page__btn">Complete profile</a></div>',
                     'popupClass' => 'tiga-incompleteprofile-popup',
                     'autoClose' => 'false',

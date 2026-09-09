@@ -350,6 +350,8 @@ class SubscriptionAlms extends Model implements Accessible
                             '[firstname]' => $userinfo[ACL_INFO_FIRSTNAME], //istantiate user_info with the user to enroll if you want to enable this
                             '[lastname]' => $userinfo[ACL_INFO_LASTNAME],
                             '[userid]' => $acl_man->relativeId($userinfo[ACL_INFO_USERID]),
+                            '[course_start_date]' => $course_info['date_begin'],
+                            '[course_end_date]' => $course_info['date_end'],
                         ];
 
                         $msg_composer->setSubjectLangText('email', $subject_key, false);
@@ -442,6 +444,8 @@ class SubscriptionAlms extends Model implements Accessible
                         '[firstname]' => $user_info[ACL_INFO_FIRSTNAME],
                         '[lastname]' => $user_info[ACL_INFO_LASTNAME],
                         '[userid]' => $acl_man->relativeId($user_info[ACL_INFO_USERID]),
+                        '[course_start_date]' => $course_info['date_begin'],
+                        '[course_end_date]' => $course_info['date_end'],
                     ];
 
                     $recipients = [$user_info[ACL_INFO_EMAIL]];
@@ -1112,6 +1116,8 @@ class SubscriptionAlms extends Model implements Accessible
                 '[firstname]' => $userinfo[ACL_INFO_FIRSTNAME],
                 '[lastname]' => $userinfo[ACL_INFO_LASTNAME],
                 '[userid]' => $this->acl_man->relativeId($userinfo[ACL_INFO_USERID]),
+                '[course_start_date]' => $cinfo['date_begin'],
+                '[course_end_date]' => $cinfo['date_end'],
             ];
 
             // message to user that is waiting

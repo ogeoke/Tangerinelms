@@ -174,7 +174,7 @@ $appLogoUrlSafe = htmlspecialchars($appLogoUrl, ENT_QUOTES, 'UTF-8');
 
 <div id="meeting-overlay">
     <div class="meeting-overlay-content">
-        <i class="fa fa-spinner fa-spin"></i>
+        <i data-lucide="loader-circle" class="lucide-spin"></i>
         <h3 id="meeting-overlay-title">Joining meeting...</h3>
         <p id="meeting-overlay-message">Please wait while we prepare your video conference.</p>
     </div>

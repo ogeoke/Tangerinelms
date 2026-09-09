@@ -681,6 +681,7 @@ class ChoiceMultiple_Question extends Question
                 . 'name="quest[' . $id_quest . '][' . $id_answer . ']" value="1"'
                 . (($find_prev && isset($answer_do[$id_answer])) ? ' checked="checked"' : '')
                 . ($find_prev && $freeze ? ' disabled="disabled"' : '') . ' /> '
+                . '<i data-lucide="check" aria-hidden="true"></i>'
                 . '</div>'
                 . '<label class="text_answer" for="quest_' . $id_quest . '_' . $id_answer . '">' . $answer . '</label><br /></div>';
         }

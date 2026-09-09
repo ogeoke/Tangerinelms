@@ -474,17 +474,17 @@ class CoursereportLmsController extends LmsController
                         'varianza' => $varianza,
                         'actions' => [
                             [
-                                'icon' => 'bar-chart',
+                                'icon' => 'chart-bar',
                                 'link' => $chartLink,
                                 'visible' => $chartLinkVisible,
                             ],
                             [
-                                'icon' => 'edit',
+                                'icon' => 'pencil',
                                 'link' => $editLink,
                                 'visible' => $editLinkVisible,
                             ],
                             [
-                                'icon' => 'trash',
+                                'icon' => 'trash-2',
                                 'link' => $trashLink,
                                 'visible' => $trashLinkVisible,
                             ],
@@ -898,7 +898,7 @@ class CoursereportLmsController extends LmsController
                                     $value = [
                                         'icon' => 'proctoring-button',
                                         'showIcon' => false,
-                                        'value' => '<button type="button" class="forma-button forma-button-v1 btn-proctoring-summary mt-3" title="Show Proctoring Violations" data-idtrack='.$tests_score[$info_report->getIdSource()][$idst_user]['idTrack'].'><i class="fa fa-camera" aria-hidden="true"></i></button>',
+                                        'value' => '<button type="button" class="forma-button forma-button-v1 btn-proctoring-summary mt-3" title="Show Proctoring Violations" data-idtrack='.$tests_score[$info_report->getIdSource()][$idst_user]['idTrack'].'><i data-lucide="camera" aria-hidden="true"></i></button>',
                                         'link' => 'javascript:void(0)',
                                         'active' => false,
                                     ];

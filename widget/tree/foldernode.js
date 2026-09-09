@@ -112,7 +112,11 @@ YAHOO.extend(YAHOO.widget.FolderNode, YAHOO.widget.HTMLNode, {
 			if (this._options[i].href) href = ' href="'+this._options[i].href+'"'; else href = ' href="javascript:;"';
 			if (this._options[i].alt) alt = ' alt="'+this._options[i].alt+'"'; else alt = '';
 			if (this._options[i].alt) title = ' title="'+this._options[i].alt+'"'; else title = '';
-			output += '<a id="'+optionId+'" class="node_option" '+href+' '+title+'><i class="fa '+this._options[i].icon+'"></i></a>';
+			var icon = this._options[i].icon || '';
+			var iconMarkup = icon.indexOf('lucide-') === 0
+				? '<i data-lucide="'+icon.substring(7)+'" aria-hidden="true"></i>'
+				: '<i class="fa '+icon+'"></i>';
+			output += '<a id="'+optionId+'" class="node_option" '+href+' '+title+'>'+iconMarkup+'</a>';
 		}
 		return output;
 	},

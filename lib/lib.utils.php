@@ -3000,11 +3000,70 @@ if (!function_exists('logOutOfCourse')) {
     }
 }
 
-function blocked_mails()
-{
-    $blocked_mails = ['test.com', 'example.com', 'mail.com', 'demo.com', 'sample.com',
-        'tempmail.com', 'fake.com', 'localhost', 'email.com'];
-    return $blocked_mails;
+if (!function_exists('blocked_mails')) {
+    function blocked_mails()
+    {
+        return [
+            // Temporary / disposable
+            'tempmail.com',
+            'mailinator.com',
+            'yopmail.com',
+            'dispostable.com',
+            '10minutemail.com',
+            'guerrillamail.com',
+            'guerrillamail.net',
+            'guerrillamail.org',
+            'guerrillamail.biz',
+            'sharklasers.com',
+            'grr.la',
+            'guerrillamailblock.com',
+            'maildrop.cc',
+            'getnada.com',
+            'emailondeck.com',
+            'throwawaymail.com',
+            'trashmail.com',
+            'trashmail.net',
+            'trashmail.org',
+            'mailnesia.com',
+            'mailcatch.com',
+            'mytemp.email',
+            'temp-mail.org',
+            'temp-mail.io',
+            'tempr.email',
+            'temporary-mail.net',
+            'moakt.com',
+            'mohmal.com',
+            'mintemail.com',
+            '33mail.com',
+            'fakeinbox.com',
+            'fakemail.net',
+            'disposablemail.com',
+            'discard.email',
+            'discardmail.com',
+            'spamgourmet.com',
+
+            // Common test/example domains
+            'test.com',
+            'example.com',
+            'demo.com',
+            'sample.com',
+            'fake.com',
+            'localhost',
+            'mail.com',
+
+            // Generic domains sometimes used for throwaway accounts
+            'email.com',
+        ];
+    }
+}
+
+if (!function_exists('isBlockedEmail')) {
+    function isBlockedEmail(string $email): bool
+    {
+        $domain = strtolower(substr(strrchr($email, '@'), 1));
+
+        return in_array($domain, blocked_mails(), true);
+    }
 }
 
 if (!function_exists('isMultiTier')) {

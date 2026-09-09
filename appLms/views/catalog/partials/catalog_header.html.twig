@@ -103,7 +103,10 @@
 
 
     $(document).ready(function () {
-        $('body').append('<div id="toTop" class="forma-button"><span class="glyphicon glyphicon-chevron-up"></span>{{ Lang_translate('_BACKTOTOP', 'faq') }}</div>');
+        $('body').append('<div id="toTop" class="forma-button"><i data-lucide="chevron-up"></i>{{ Lang_translate('_BACKTOTOP', 'faq') }}</div>');
+        if (window.lucide) {
+            window.lucide.createIcons({root: document.getElementById('toTop')});
+        }
         $(window).scroll(function () {
             if ($(this).scrollTop() != 0) {
                 $('#toTop').fadeIn();
@@ -144,6 +147,7 @@
             );
             posting.done(function (responseText) {
                 $("#div_course").html(responseText);
+                window.renderLucideIcons($("#div_course")[0]);
             });
             posting.fail(function () {
                 $("#div_course").html('Search not found')

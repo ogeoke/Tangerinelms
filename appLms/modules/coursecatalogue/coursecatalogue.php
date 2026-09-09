@@ -287,7 +287,7 @@ function controlCourse($course_info, $page, $id_catalogue, $id_category, $ini)
             $control = array_diff($control, $date_in_chart);
 
             if (count($control) == 0) {
-                return '<p class="subscribed">' . $lang->def('_ALL_EDITION_BUYED') . '</p>';
+                return '<p class="subscribed"><i data-lucide="arrow-right"></i>' . $lang->def('_ALL_EDITION_BUYED') . '</p>';
             }
 
             $query = 'SELECT id_date  FROM %lms_transaction_info'
@@ -312,18 +312,18 @@ function controlCourse($course_info, $page, $id_catalogue, $id_category, $ini)
                 $control = array_diff($control, $waiting_payment);
 
                 if (count($control) == 0) {
-                    return '<p class="subscribed">' . $lang->def('_WAITING_PAYMENT_FOL_LAST_EDITION') . '</p>';
+                    return '<p class="subscribed"><i data-lucide="arrow-right"></i>' . $lang->def('_WAITING_PAYMENT_FOL_LAST_EDITION') . '</p>';
                 }
             }
 
-            return '<a href="javascript:;" onClick="datePrenotationPopUp(\'' . $course_info['idCourse'] . '\', \'' . $lang->def('_CHART_EDITION_FOR') . ' : ' . sanitizeData($course_info['name']) . '\')"><p class="can_subscribe">' . $lang->def('_CAN_SUBSCRIBE') . '</p></a>';
+            return '<a href="javascript:;" onClick="datePrenotationPopUp(\'' . $course_info['idCourse'] . '\', \'' . $lang->def('_CHART_EDITION_FOR') . ' : ' . sanitizeData($course_info['name']) . '\')"><p class="can_subscribe"><i data-lucide="arrow-right"></i>' . $lang->def('_CAN_SUBSCRIBE') . '</p></a>';
         }
     } else {
         $sessionChart = $session->get('chart');
         $course_in_chart = array_keys($sessionChart);
 
         if (array_search($course_info['idCourse'], $course_in_chart) !== false) {
-            return '<p class="subscribed">' . $lang->def('_COURSE_IN_CART') . '</p>';
+            return '<p class="subscribed"><i data-lucide="arrow-right"></i>' . $lang->def('_COURSE_IN_CART') . '</p>';
         }
 
         $query = 'SELECT status, waiting'
@@ -337,9 +337,9 @@ function controlCourse($course_info, $page, $id_catalogue, $id_category, $ini)
             list($status, $waiting) = sql_fetch_row($result);
 
             if ($waiting) {
-                return '<p class="subscribed">' . $lang->def('_WAITING') . '</p>';
+                return '<p class="subscribed"><i data-lucide="arrow-right"></i>' . $lang->def('_WAITING') . '</p>';
             } else {
-                return '<p class="subscribed">' . $lang->def('_USER_STATUS_SUBS') . '</p>';
+                return '<p class="subscribed"><i data-lucide="arrow-right"></i>' . $lang->def('_USER_STATUS_SUBS') . '</p>';
             }
         }
 
@@ -359,7 +359,7 @@ function controlCourse($course_info, $page, $id_catalogue, $id_category, $ini)
             if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 return '<p class="cannot_subscribe">' . $lang->def('_NEED_TO_LOGIN') . '</p>';
             } else {
-                return '<a href="index.php?pag=' . $page . '&amp;id_catalogue=' . $id_catalogue . ($id_category != 0 ? '&amp;id_cat=' . $id_category : '') . '&amp;id_course=' . $course_info['idCourse'] . '&amp;ini=' . $ini . '&amp;action=subscribe"><p class="can_subscribe">' . $lang->def('_CAN_SUBSCRIBE') . '</p></a>';
+                return '<a href="index.php?pag=' . $page . '&amp;id_catalogue=' . $id_catalogue . ($id_category != 0 ? '&amp;id_cat=' . $id_category : '') . '&amp;id_course=' . $course_info['idCourse'] . '&amp;ini=' . $ini . '&amp;action=subscribe"><p class="can_subscribe"><i data-lucide="arrow-right"></i>' . $lang->def('_CAN_SUBSCRIBE') . '</p></a>';
             }
         } else {
             $query = 'SELECT COUNT(*)'
@@ -377,10 +377,10 @@ function controlCourse($course_info, $page, $id_catalogue, $id_category, $ini)
             list($control) = sql_fetch_row(sql_query($query));
 
             if ($control > 0) {
-                return '<p class="subscribed">' . $lang->def('_WAITING_PAYMENT') . '</p>';
+                return '<p class="subscribed"><i data-lucide="arrow-right"></i>' . $lang->def('_WAITING_PAYMENT') . '</p>';
             }
 
-            return '<a href="index.php?pag=' . $page . '&amp;id_catalogue=' . $id_catalogue . ($id_category != 0 ? '&amp;id_cat=' . $id_category : '') . '&amp;id_course=' . $course_info['idCourse'] . '&amp;ini=' . $ini . '"><p class="can_subscribe">' . $lang->def('_CAN_SUBSCRIBE') . '</p></a>';
+            return '<a href="index.php?pag=' . $page . '&amp;id_catalogue=' . $id_catalogue . ($id_category != 0 ? '&amp;id_cat=' . $id_category : '') . '&amp;id_course=' . $course_info['idCourse'] . '&amp;ini=' . $ini . '"><p class="can_subscribe"><i data-lucide="arrow-right"></i>' . $lang->def('_CAN_SUBSCRIBE') . '</p></a>';
         }
     }
 }

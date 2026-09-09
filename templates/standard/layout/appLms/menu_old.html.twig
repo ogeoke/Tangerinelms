@@ -41,7 +41,7 @@
 		<a href="index.php?r=lms/mycertificate/show&sop=unregistercourse" class="no-border-right no-before">
 			<div class="has-forma-tooltip">
 				<div class="forma-tooltip down">{{ Lang_translate('_CERTIFICATE_DOWNLOAD', 'menu_over') }}</div>
-				<span class="glyphicon glyphicon-bell"></span>
+				<i data-lucide="bell"></i>
 			</div>
 		</a>
 	</li>
@@ -50,7 +50,7 @@
 {% if user.getUserLevelId() in adminRoles %}
 	<li class="green_menu">
 		<a href="{{ Get_relPath('adm') }}" class="no-border-right no-before" title="{{ Lang_translate('_GO_TO_FRAMEWORK', 'menu_over') }}">
-			<span class="glyphicon glyphicon-cog"></span>
+			<i data-lucide="settings"></i>
 		</a>
 	</li>
 {% endif %}

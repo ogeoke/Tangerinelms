@@ -1,0 +1,139 @@
+{% block courseCard %}
+<div class="course-card _course-box" data-course-id="{{ course.idCourse }}" title="{{ course.name }}" rel="{{ course.rel }}">
+    {% block courseCardCover %}
+        <div class="course-card__cover _course-box__cover" {% if course.use_logo_in_courselist and course.img_course %} style="background-image: url('{{ course.img_course }}');" {% endif %}>
+            {% if course.img_course %}
+                <img class="course-card__cover-img course-box__cover-img" src="{{ course.img_course }}" alt="{{ course.name }}" loading="lazy" />
+            {% endif %}
+        </div>
+    {% endblock %}
+
+    {% block courseCardOverlay %}
+        {% if (course.userCanUnsubscribe and course.is_enrolled) or course.course_demo %}
+            <div class="course-card__overlay dropdown">
+                <i data-lucide="more-horizontal" class="course-card__options-icon" id="courseBoxOptions{{ course.idCourse }}" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></i>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="courseBoxOptions{{ course.idCourse }}">
+                    {% if course.userCanUnsubscribe and course.is_enrolled %}
+                        <li>
+                            <a class="dropdown-item" href="javascript:confirmDialog('{{ course.name }}', {{ course.idCourse }})">{{ Lang_translate('_SELF_UNSUBSCRIBE', 'course') }}</a>
+                        </li>
+                    {% endif %}
+                    {% if course.course_demo %}
+                        <li>
+                            <a class="dropdown-item" href="index.php?r=catalog/downloadDemoMaterial&amp;course_id={{ course.idCourse }}">{{ Lang_translate('_COURSE_DEMO', 'course') }}</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        {% endif %}
+    {% endblock %}
+
+    <div class="course-card__body">
+        <div class="course-card__main">
+            {% block courseCardTitle %}
+                <h3 class="course-card__title" title="{{ course.name }}">
+                    <a href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }}{% else %}javascript:void(0);{% endif %}">
+                        {{ course.name }}
+                    </a>
+                </h3>
+            {% endblock %}
+
+            {% block courseCardDescription %}
+                <div class="course-card__description">
+                    {% if course.box_description|raw is not empty %}
+                        {{ course.box_description|striptags }}
+                    {% elseif course.description|raw is not empty %}
+                        {{ course.description|striptags }}
+                    {% else %}
+                        Learn key processes, requirements, and best practices for this course.
+                    {% endif %}
+                </div>
+            {% endblock %}
+
+            {# Progress and Last Viewed: shown for recently viewed or enrolled courses with progress #}
+            {% block courseCardProgress %}
+                {% if card_type == 'recently_viewed' or (course.show_progress and course.stats.perc_completed is defined) %}
+                    <div class="course-card__progress-container">
+                        <div class="course-card__progress-meta">
+                            <span class="course-card__progress-label">Progress</span>
+                            <span class="course-card__progress-percent">{{ course.stats.perc_completed|default(0) }}%</span>
+                        </div>
+                        <div class="course-card__progress-bar">
+                            <div class="course-card__progress-fill" style="width: {{ course.stats.perc_completed|default(0) }}%;"></div>
+                        </div>
+                        {% if course.last_viewed %}
+                            <div class="course-card__last-viewed">
+                                <i data-lucide="clock" class="course-card__last-viewed-icon"></i>
+                                <span>Last viewed {{ course.last_viewed }}</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            {% endblock %}
+        </div>
+
+        {# Footer with Dates and CTA button #}
+        {% block courseCardFooter %}
+            <div class="course-card__footer">
+                {# Start and End Date: ONLY shown if both start and end date are present and valid #}
+                {% block courseCardDates %}
+                    {% if course.has_dates and (course.date_begin_formatted is defined and course.date_end_formatted is defined) and course.date_begin_formatted and course.date_end_formatted %}
+                        <div class="course-card__dates">
+                            <i data-lucide="calendar" class="course-card__dates-icon"></i>
+                            <span class="course-card__dates-text">{{ course.date_begin_formatted }} &rarr; {{ course.date_end_formatted }}</span>
+                        </div>
+                    {% endif %}
+                {% endblock %}
+
+                {# Footer with CTA button #}
+                {% block courseCardCta %}
+                    <div class="course-card__cta _course-box__cta">
+                {% if card_type == 'catalog' %}
+                    {% if logged_in %}
+                        {% if catalogueType == 'catalog' or catalogueType == 'homecatalogue' %}
+                            {% if course.course_type == 'classroom' %}
+                                {% include 'catalog/partials/classroom-button.html.twig' with { 'course': course, 'endpoint' : endpoint } %}
+                            {% elseif course.course_type == 'elearning' %}
+                                {% include 'catalog/partials/elearning-button.html.twig' with { 'course': course, 'endpoint' : endpoint } %}
+                            {% endif %}
+                        {% else %}
+                            <a class="forma-button course-card__btn{% if not course.canEnter %} forma-button--disabled{% endif %}" title="{{ course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }}{% else %}javascript:void(0);{% endif %}" rel="{{ course.rel }}">
+                                <span class="forma-button__label">{% if not course.canEnter %}<i data-lucide="lock"></i> {% endif %}View course{% if course.canEnter %} <i data-lucide="arrow-right" style="margin-left: 5px;"></i>{% endif %}</span>
+                            </a>
+                        {% endif %}
+                    {% else %}
+                        {% if course.course_type == 'classroom' %}
+                            {% include 'catalog/partials/classroom-login-button.html.twig' with { 'course': course, 'endpoint' : endpoint } %}
+                        {% elseif course.course_type == 'elearning' %}
+                            {% include 'catalog/partials/elearning-login-button.html.twig' with { 'course': course, 'endpoint' : endpoint } %}
+                        {% else %}
+                            <a class="forma-button course-card__btn" title="{{ course.name }}" href="index.php?r=site/login">
+                                <span class="forma-button__label">View course <i data-lucide="arrow-right" style="margin-left: 5px;"></i></span>
+                            </a>
+                        {% endif %}
+                    {% endif %}
+                {% elseif card_type == 'recently_viewed' %}
+                    <a class="forma-button course-card__btn{% if not course.canEnter %} forma-button--disabled{% endif %}" title="{{ course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }}{% else %}javascript:void(0);{% endif %}" rel="{{ course.rel }}">
+                        <span class="forma-button__label">{% if not course.canEnter %}<i data-lucide="lock"></i> {% endif %}Continue learning{% if course.canEnter %} <i data-lucide="arrow-right" style="margin-left: 5px;"></i>{% endif %}</span>
+                    </a>
+                {% else %}
+                    {# all_courses or general #}
+                    {% if course.course_type == 'classroom' and course.editions|length > 0 %}
+                        <div class="course-card__classroom-editions w-100">
+                            <a class="forma-button course-card__btn mb-2{% if not course.canEnter %} forma-button--disabled{% endif %}" title="{{ course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }}{% else %}javascript:void(0);{% endif %}" rel="{{ course.rel }}">
+                                <span class="forma-button__label">{% if not course.canEnter %}<i data-lucide="lock"></i> {% endif %}View course{% if course.canEnter %} <i data-lucide="arrow-right" style="margin-left: 5px;"></i>{% endif %}</span>
+                            </a>
+                        </div>
+                    {% else %}
+                        <a class="forma-button course-card__btn{% if not course.canEnter %} forma-button--disabled{% endif %}" title="{{ course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }}{% else %}javascript:void(0);{% endif %}" rel="{{ course.rel }}">
+                            <span class="forma-button__label">{% if not course.canEnter %}<i data-lucide="lock"></i> {% endif %}View course{% if course.canEnter %} <i data-lucide="arrow-right" style="margin-left: 5px;"></i>{% endif %}</span>
+                        </a>
+                    {% endif %}
+                {% endif %}
+            </div>
+        {% endblock %}
+        </div>
+    {% endblock %}
+    </div>
+</div>
+{% endblock %}

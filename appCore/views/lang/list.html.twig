@@ -32,7 +32,7 @@
 <form id="form_langs" class="mt-3">
     <table class="table table-bordered display" style="width:100%" id="lang_table"></table>
     <button id="export-btn" class="forma-button dahsboard__button--save js-save-block" type="submit" disabled="disabled">
-        <i class="fa fa-spinner fa-spin" style="display:none;"></i>
+        <i data-lucide="loader-circle" class="lucide-spin" style="display:none;"></i>
         {{ Lang_translate('_EXPORT_XML', 'admin_lang') }}
     </button>
 </form>
@@ -380,7 +380,7 @@
         };
 
 
-        $("#export-btn .fa-spin").show();
+        $("#export-btn .lucide-spin").show();
         $("#export-btn").attr("disabled", true);
 
         $.ajax({
@@ -388,7 +388,7 @@
             url: 'ajax.adm_server.php?r=adm/lang/export',
             data: params,
             success: function(data) {
-                $("#export-btn .fa-spin").hide();
+                $("#export-btn .lucide-spin").hide();
                 $("#export-btn").attr("disabled", false);
 
                 downloadString(data, "application/xml", "lang[" + params.lang_code + "].xml");

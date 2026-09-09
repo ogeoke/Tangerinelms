@@ -35,12 +35,12 @@
 		<div class="login__footer">
 			{% if TenantUtil_isCloudInstance() %}
 				<a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_homepage_') }}" id="back-to-login">
-					<i class="fa fa-arrow-left me-2"></i>
+					<i data-lucide="arrow-left" class="me-2"></i>
 					Back to Login
 				</a>
 			{% else %}
 				<a href="{{ Get_relPath('base') }}/index.php" id="back-to-login">
-					<i class="fa fa-arrow-left me-2"></i>
+					<i data-lucide="arrow-left" class="me-2"></i>
 					Back to Login
 				</a>
 			{% endif %}

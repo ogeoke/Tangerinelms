@@ -1225,7 +1225,7 @@ input:checked + .slider::before {
     gap:6px;
     justify-content:center;
     margin-top:0px;
-    padding:0; 
+    padding:0;
     top: 0px;
     right: -80px;
 }
@@ -1807,13 +1807,13 @@ input:checked + .slider::before {
     align-items: flex-start ;
     gap: 6px ;
   }
-  
+
   #global_conf .form_line_l p {
     flex: 0 0 100% ;
     max-width: 100% ;
     margin-bottom: 4px ;
   }
-  
+
   #global_conf .form_line_l .textfield,
   #global_conf .form_line_l select,
   #global_conf .form_line_l textarea,
@@ -1825,7 +1825,7 @@ input:checked + .slider::before {
     flex: 0 0 100% ;
     width: 100% ;
   }
-  
+
   #global_conf .form_line_l button,
   #global_conf .form_line_l .forma-button {
     margin-left: 0 ;
@@ -1992,7 +1992,7 @@ h1.section-coourse__title {
   font-family: 'Outfit', 'Inter', 'Segoe UI', sans-serif;
   font-size: 28px !important;
   font-weight: 700 !important;
-  color: #2E5A27 !important; /* Dark forest green */
+  color: var(--color-primary) !important;
   margin: 0 0 12px 0 !important;
   padding: 0 !important;
   line-height: 1.2 !important;
@@ -2018,7 +2018,7 @@ h1.section-coourse__title {
 
 .section-coourse__progress-bar {
   height: 100%;
-  background-color: #2E5A27; /* Theme color */
+  background-color: var(--color-primary);
   border-radius: 10px;
   transition: width 0.6s ease;
 }
@@ -2033,7 +2033,7 @@ h1.section-coourse__title {
 
 .section-coourse__stats-icon {
   cursor: pointer;
-  color: #2E5A27;
+  color: var(--color-primary);
   font-size: 16px;
   margin-left: 5px;
   transition: transform 0.2s ease, color 0.2s ease;
@@ -2041,14 +2041,14 @@ h1.section-coourse__title {
 
 .section-coourse__stats-icon:hover {
   transform: scale(1.15);
-  color: #456838;
+  color: color-mix(in srgb, var(--color-primary) 80%, black);
 }
 
 /* Pill Navigation Bar */
 .section-coourse__nav-bar {
   display: flex;
   align-items: center;
-  background-color: #2E5A27; /* Forest green */
+  background-color: var(--color-primary) !important;
   border-radius: 10px;
   padding: 8px 16px;
   gap: 20px;
@@ -2063,7 +2063,7 @@ h1.section-coourse__title {
 }
 
 .section-coourse__dropdown-btn {
-  background-color: #456838 !important; /* Lighter forest green */
+  background-color: color-mix(in srgb, var(--color-primary) 80%, white) !important;
   color: #ffffff !important;
   border: none !important;
   padding: 8px 20px !important;
@@ -2108,7 +2108,7 @@ h1.section-coourse__title {
 .section-coourse__dropdown-btn:hover,
 .section-coourse__dropdown-btn:focus,
 .section-coourse__dropdown-btn:active {
-  background-color: #517942 !important;
+  background-color: color-mix(in srgb, var(--color-primary) 70%, white) !important;
   outline: none !important;
 }
 
@@ -2138,7 +2138,7 @@ h1.section-coourse__title {
 
 .section-coourse__dropdown-wrapper .dropdown-menu li a:hover {
   background-color: #f1f3f5 !important;
-  color: #2E5A27 !important;
+  color: var(--color-primary) !important;
 }
 
 /* Sub-navigation links */
@@ -2324,15 +2324,15 @@ h1.section-coourse__title {
 
 .tabs-wrapper ul.nav-pills li.tab-link a:hover {
   background-color: #f7f9fa !important;
-  color: #2E5A27 !important;
+  color: var(--color-primary) !important;
   border-color: #d0d4d7 !important;
 }
 
 .tabs-wrapper ul.nav-pills li.tab-link.active a {
-  background-color: #2E5A27 !important;
+  background-color: var(--color-primary) !important;
   color: #ffffff !important;
-  border-color: #2E5A27 !important;
-  box-shadow: 0 4px 8px rgba(46, 90, 39, 0.2) !important;
+  border-color: var(--color-primary) !important;
+  box-shadow: 0 4px 8px color-mix(in srgb, var(--color-primary) 20%, transparent) !important;
 }
 
 /* Layout columns for Teacher / Student Area */
@@ -2402,7 +2402,7 @@ h1.section-coourse__title {
   background: #ffffff !important;
   border-radius: 10px !important;
   border: 1px solid #eef2f5 !important;
-  border-left: 5px solid #2E5A27 !important; /* Thick dark green border on the left */
+  border-left: 5px solid var(--color-primary) !important; /* Thick theme color border on the left */
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.04) !important;
   padding: 12px 16px 12px 48px !important;
   display: flex !important;
@@ -2442,7 +2442,7 @@ h1.section-coourse__title {
   background: #ffffff !important;
   border-radius: 10px !important;
   border: 1px solid #eef2f5 !important;
-  border-left: 5px solid #2E5A27 !important; /* Thick dark green border on the left */
+  border-left: 5px solid var(--color-primary) !important; /* Thick theme color border on the left */
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.04) !important;
   margin: 0 0 16px 0 !important;
   padding: 0 16px 0 0 !important; /* Pad right for the action button */
@@ -2537,7 +2537,7 @@ h1.section-coourse__title {
 .fv-is-teacher-area .folderTree__actions button.create-object-button,
 .fv-is-student-area .folderTree__actions button.create-object-button {
   width: 100% !important;
-  background-color: var(--color-secondary) !important; 
+  background-color: var(--color-secondary) !important;
   color: #ffffff !important;
   border-radius: 10px !important;
   padding: 12px 20px !important;
@@ -2605,7 +2605,7 @@ h1.section-coourse__title {
 .fv-is-student-area .folderTree__actions li.itemType:hover {
   transform: translateY(-2px) !important;
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.06) !important;
-  border-color: #2E5A27 !important;
+  border-color: var(--color-primary) !important;
 }
 
 .fv-is-teacher-area .folderTree__actions .folderView__el,
@@ -2672,7 +2672,7 @@ h1.section-coourse__title {
 
 .fv-is-teacher-area .createFolder__input:focus,
 .fv-is-student-area .createFolder__input:focus {
-  border-color: #2E5A27 !important;
+  border-color: var(--color-primary) !important;
 }
 
 .fv-is-teacher-area .btnContainer,
@@ -2706,14 +2706,14 @@ h1.section-coourse__title {
 
 .fv-is-teacher-area .createFolder__btn,
 .fv-is-student-area .createFolder__btn {
-  background-color: #2E5A27 !important;
+  background-color: var(--color-primary) !important;
   color: #ffffff !important;
-  border: 1px solid #2E5A27 !important;
+  border: 1px solid var(--color-primary) !important;
 }
 
 .fv-is-teacher-area .createFolder__btn:hover,
 .fv-is-student-area .createFolder__btn:hover {
-  background-color: #24471f !important;
+  background-color: color-mix(in srgb, var(--color-primary) 85%, black) !important;
 }
 
 /* Responsive overrides for Teacher / Student Area */
@@ -2723,14 +2723,14 @@ h1.section-coourse__title {
     flex-direction: column !important;
     gap: 16px !important;
   }
-  
+
   .fv-is-teacher-area .folderTreeContent--one-third,
   .fv-is-student-area .folderTreeContent--one-third {
     flex: none !important;
     width: 100% !important;
     max-width: none !important;
   }
-  
+
   .fv-is-teacher-area .folderViewContent--two-third,
   .fv-is-student-area .folderViewContent--two-third {
     flex-direction: column !important;
@@ -2739,7 +2739,7 @@ h1.section-coourse__title {
     gap: 16px !important;
     align-items: stretch !important;
   }
-  
+
   .fv-is-teacher-area .folderTree__actions,
   .fv-is-student-area .folderTree__actions {
     flex: none !important;
@@ -3175,31 +3175,19 @@ body .mycourses-list ._course-box__cta a.forma-button:not([href*="op=aula"]):not
   background-color: #A0A0A0 !important; /* Admin only/disabled */
 }
 
-/* Override expand/collapse icons to use Font Awesome instead of background images */
-.aside i.icon.expand-icon {
+/* Keep bootstrap-treeview controls compatible with Lucide SVG output. */
+.aside .icon.expand-icon {
   background: none !important;
   position: static !important;
-  width: auto !important;
-  height: auto !important;
+  width: 16px !important;
+  height: 16px !important;
   display: inline-block !important;
 }
 
-.aside i.icon.expand-icon::before {
-  position: static !important;
-}
-
-.aside i.icon.expand-icon.fa-chevron-right::before {
-  content: "\f054" !important; /* chevron-right */
-}
-
-.aside i.icon.expand-icon.fa-chevron-down::before {
-  content: "\f078" !important; /* chevron-down */
-}
-
-/* Adjust size and spacing for Font Awesome icons in treeview */
-#treeview1.aside i.icon.expand-icon {
-  width: auto !important;
-  height: auto !important;
+/* Adjust size and spacing for treeview icons */
+#treeview1.aside .icon.expand-icon {
+  width: 16px !important;
+  height: 16px !important;
   display: inline-block !important;
   position: static !important;
   margin-right: 8px !important;
@@ -3359,17 +3347,29 @@ html,
 body.fixed,
 body.fixed .wrapper,
 body.fixed .content-wrapper {
-  /*height: 100% !important;*/
   min-height: 100% !important;
 }
 
-body.fixed,
-body.fixed .wrapper {
-  overflow-y: auto !important;
+/* Keep the shared LMS footer at the viewport bottom on short pages while
+   leaving it in normal document flow for pages taller than the viewport. */
+body.fixed .wrapper.admin-layout,
+body.fixed .wrapper.lms-layout {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh !important;
+    height: auto !important;
 }
 
-body.fixed .content-wrapper {
-  overflow: visible !important;
+body.fixed .wrapper.admin-layout > .content-wrapper,
+body.fixed .wrapper.lms-layout > .content-wrapper {
+    flex: 1 0 auto;
+    min-height: 0 !important;
+}
+
+body.fixed .wrapper.admin-layout > .main-footer,
+body.fixed .wrapper.lms-layout > .main-footer {
+    flex: 0 0 auto;
+    margin-top: auto;
 }
 
 body .swal2-actions .forma-button {
@@ -3434,8 +3434,8 @@ body .swal2-actions .forma-button {
 
 .custom-language-picker .dropdown-item:hover,
 .custom-language-picker .dropdown-item.active {
-  background-color: rgba(46, 90, 39, 0.08) !important; /* using the app's green theme color */
-  color: #2E5A27 !important;
+  background-color: color-mix(in srgb, var(--color-primary) 8%, transparent) !important;
+  color: var(--color-primary) !important;
   font-weight: 500 !important;
 }
 
@@ -3732,6 +3732,129 @@ body {
   color: #000 !important;
 }
 
+/* Lucide replaces the legacy Font Awesome glyphs across the application. */
+.lucide {
+  display: inline-block;
+  width: 1.5em ;
+  height: 1.5em ;
+  stroke-width: 2;
+  vertical-align: -0.125em;
+}
+
+.lucide-2x { width: 2em; height: 2em ; }
+.lucide-3x { width: 3em; height: 3em ; }
+.lucide-5x { width: 5em; height: 5em ; }
+.lucide-spin { animation: lucide-spin 1s linear infinite; }
+
+@keyframes lucide-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Legacy course controls now use inline Lucide icons. */
+.categoria_corso .lucide,
+.disiscrivi .lucide,
+.lock .lucide,
+.luogo .lucide,
+.edizioni_start .lucide,
+.edizioni_end .lucide,
+.edition__icon .lucide {
+  color: var(--color-primary);
+}
+
+.edition__icon .lucide {
+  line-height: 13px;
+  position: relative;
+  top: -1px;
+}
+
+.subscribed::before,
+.can_subscribe::before,
+.edition_container .edition_subscribe a p::before {
+  content: none !important;
+}
+
+/* Replace the legacy Glyphicon checkbox mark with an inline Lucide icon. */
+.test_answer_space .answer_question .input-wrapper-checkbox::after {
+  display: none !important;
+  content: none !important;
+}
+
+.test_answer_space .answer_question .input-wrapper-checkbox > .lucide {
+  display: none;
+  position: absolute;
+  top: 1px;
+  left: 34px;
+  width: 12px;
+  height: 12px;
+  color: #fff;
+  pointer-events: none;
+}
+
+.test_answer_space .answer_question .input-wrapper-checkbox.checked > .lucide {
+  display: block;
+}
+
+@media screen and (max-width: 600px) {
+  .test_answer_space .answer_question .input-wrapper-checkbox > .lucide {
+    left: 3px;
+  }
+}
+
+/* Lucide icons used by the header controls */
+.theme-primary.light-skin .main-header .header-icon,
+.theme-primary.light-skin .onegov-apps-toggle-box .header-icon {
+  width: 20px !important;
+  height: 20px !important;
+  display: inline-block;
+  flex: 0 0 auto;
+  stroke-width: 2;
+  vertical-align: middle;
+}
+
+.theme-primary.light-skin .main-header .main-header-toggle .header-icon,
+.theme-primary.light-skin .main-header .notifications-menu > a .header-icon,
+.theme-primary.light-skin .main-header .full-screen .header-icon {
+  color: #212529 !important;
+  transition: color 0.2s ease-in-out;
+}
+
+.theme-primary.light-skin .main-header .main-header-toggle:hover .header-icon,
+.theme-primary.light-skin .main-header .main-header-toggle.show .header-icon,
+.theme-primary.light-skin .main-header .main-header-toggle.open .header-icon,
+.theme-primary.light-skin .main-header .notifications-menu > a:hover .header-icon,
+.theme-primary.light-skin .main-header .notifications-menu.show > a .header-icon,
+.theme-primary.light-skin .main-header .notifications-menu.open > a .header-icon,
+.theme-primary.light-skin .main-header .full-screen:hover .header-icon,
+.theme-primary.light-skin .main-header .full-screen.show .header-icon {
+  color: #212529 !important;
+}
+
+.theme-primary.light-skin .main-header .dropdown-arrow.header-icon {
+  width: 14px !important;
+  height: 14px !important;
+}
+
+/* The initials badge replaces the decorative profile icon. */
+.theme-primary.light-skin .user-menu > a.dropdown-toggle > .profile-icon,
+.theme-primary.light-skin .user-menu.show > a.dropdown-toggle > .profile-icon,
+.theme-primary.light-skin .user-menu.open > a.dropdown-toggle > .profile-icon,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:hover > .profile-icon,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:focus > .profile-icon,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:active > .profile-icon {
+  display: none !important;
+}
+
+.theme-primary.light-skin .user-menu > a.dropdown-toggle > .dropdown-arrow.header-icon,
+.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle > .dropdown-arrow.header-icon {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  order: 2 !important;
+  margin-left: 0 !important;
+  color: #000 !important;
+}
+
 /* Ensure only light logo is shown, dark logo is hidden under light skin */
 .light-skin .logo-lg .dark-logo,
 .light-skin .logo-mini .dark-logo,
@@ -3773,14 +3896,14 @@ body {
     min-height: 80px !important;
     padding-inline: 12px !important;
   }
-  
+
   .main-header div.logo-box {
     width: auto !important;
     min-width: 0 !important;
     padding: 0 !important;
     flex-shrink: 1 !important;
   }
-  
+
   .main-header .logo {
     display: inline-flex !important;
     align-items: center !important;
@@ -3824,7 +3947,7 @@ body {
     z-index: 1050 !important;
     border-top-right-radius: 0 !important;
   }
-  
+
   /* Make sure the sidebar container is properly styled as full length and handles overflow */
   .main-sidebar .sidebar {
     height: calc(100vh - 70px) !important;
@@ -3869,7 +3992,7 @@ body {
     height: calc(100vh - 80px) !important;
     z-index: 810 !important;
   }
-  
+
   .sidebar-collapse .main-sidebar .sidebar {
     height: 100% !important;
     min-height: 100% !important;
@@ -3890,3 +4013,548 @@ body {
 }
 
 
+.theme-primary .select2-container--default
+.select2-selection--multiple
+.select2-selection__choice {
+    background-color: color-mix(in srgb, var(--color-primary) 12%, white);
+    border-color: color-mix(in srgb, var(--color-primary) 20%, white);
+    color: var(--color-primary);
+}
+.theme-primary .select2-container--default
+.select2-selection--multiple
+.select2-selection__choice__remove {
+    color: var(--color-primary);
+    border-right-color: color-mix(in srgb, var(--color-primary) 20%, white);
+}
+
+.theme-primary .select2-container--default
+.select2-selection--multiple
+.select2-selection__choice__remove:hover {
+    background-color: color-mix(in srgb, var(--color-primary) 18%, white);
+    color: var(--color-primary);
+}
+
+/* ==========================================================================
+   Reusable Course Card Component Styles
+   ========================================================================== */
+.course-card,
+body .mycourses-list .course-card {
+  background: #ffffff !important;
+  border: 1px solid #eef0f2 !important;
+  border-radius: 16px !important;
+  position: relative !important;
+  overflow: visible !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+  margin: 0 !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.course-card:hover,
+body .mycourses-list .course-card:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08) !important;
+}
+
+.course-card:has(.open),
+.course-card:has(.show),
+.course-card:has(.course-card__overlay.open),
+.course-card:has(.course-card__overlay.show),
+.course-card.open {
+  z-index: 100 !important;
+}
+
+/* Cover Image */
+.course-card__cover,
+body .mycourses-list .course-card__cover {
+  height: 175px !important;
+  width: 100% !important;
+  position: relative !important;
+  background-color: #f1f5f9 !important;
+  background-size: cover !important;
+  background-position: center !important;
+  overflow: hidden !important;
+  border-top-left-radius: 16px !important;
+  border-top-right-radius: 16px !important;
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  display: block !important;
+}
+
+.course-card__cover-img,
+body .mycourses-list .course-card__cover-img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+  border-top-left-radius: 16px !important;
+  border-top-right-radius: 16px !important;
+}
+
+/* Options Overlay */
+.course-card__overlay,
+body .mycourses-list .course-card__overlay,
+body .mycourses-list .course-card .course-card__overlay {
+  position: absolute !important;
+  top: 12px !important;
+  right: 12px !important;
+  left: auto !important;
+  bottom: auto !important;
+  width: 32px !important;
+  height: 32px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  z-index: 20 !important;
+  pointer-events: auto !important;
+}
+
+.course-card__options-icon,
+.course-card__overlay i.glyphicon-option-horizontal,
+.course-card__overlay .course-card__options-icon,
+.course-card__overlay i[data-lucide],
+.course-card__overlay svg.lucide,
+body .mycourses-list .course-card__overlay i.glyphicon-option-horizontal {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border-radius: 50% !important;
+  width: 32px !important;
+  height: 32px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  color: #374151 !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15) !important;
+  font-size: 14px !important;
+  transition: background 0.2s ease, color 0.2s ease !important;
+  position: relative !important;
+  top: auto !important;
+  right: auto !important;
+  margin: 0 !important;
+}
+
+.course-card__overlay:hover i.glyphicon-option-horizontal,
+.course-card__overlay:hover .course-card__options-icon,
+.course-card__overlay:hover i[data-lucide],
+.course-card__overlay:hover svg.lucide,
+.course-card__overlay i.glyphicon-option-horizontal:hover,
+.course-card__overlay .course-card__options-icon:hover {
+  background: #ffffff !important;
+  color: #111827 !important;
+}
+
+.course-card__overlay svg.lucide {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+/* Course Card Dropdown Menu (Tight 4px gap, no cropping, high z-index) */
+.course-card__overlay .dropdown-menu,
+body .mycourses-list .course-card .dropdown-menu,
+body .mycourses-list .course-card__overlay .dropdown-menu {
+  pointer-events: auto !important;
+  position: absolute !important;
+  top: calc(100% + 4px) !important;
+  right: 0 !important;
+  left: auto !important;
+  bottom: auto !important;
+  margin: 0 !important;
+  margin-top: 0 !important;
+  min-width: 150px !important;
+  background-color: #ffffff !important;
+  border: 1px solid #eef2f5 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
+  padding: 6px 0 !important;
+  z-index: 1050 !important;
+}
+
+.course-card__overlay.open .dropdown-menu,
+.course-card__overlay.show .dropdown-menu,
+.course-card__overlay .dropdown-menu.show,
+body .mycourses-list .course-card__overlay.open .dropdown-menu,
+body .mycourses-list .course-card__overlay.show .dropdown-menu,
+body .mycourses-list .course-card.open .dropdown-menu {
+  display: block !important;
+}
+
+.course-card__overlay .dropdown-menu li,
+body .mycourses-list .course-card .dropdown-menu li {
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.course-card__overlay .dropdown-menu li a,
+.course-card__overlay .dropdown-menu .dropdown-item,
+body .mycourses-list .course-card .dropdown-menu li a,
+body .mycourses-list .course-card .dropdown-menu .dropdown-item {
+  display: flex !important;
+  align-items: center !important;
+  padding: 8px 16px !important;
+  color: #374151 !important;
+  font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+  transition: background-color 0.15s ease, color 0.15s ease !important;
+}
+
+.course-card__overlay .dropdown-menu li a:hover,
+.course-card__overlay .dropdown-menu .dropdown-item:hover,
+body .mycourses-list .course-card .dropdown-menu li a:hover,
+body .mycourses-list .course-card .dropdown-menu .dropdown-item:hover {
+  background-color: #f3f4f6 !important;
+  color: var(--color-primary) !important;
+}
+
+/* Card Body */
+.course-card__body,
+body .mycourses-list .course-card__body {
+  padding: 20px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  flex-grow: 1 !important;
+}
+
+.course-card__main,
+body .mycourses-list .course-card__main {
+  display: flex !important;
+  flex-direction: column !important;
+  flex-grow: 1 !important;
+}
+
+/* Title */
+.course-card__title,
+body .mycourses-list .course-card__title {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: var(--color-primary) !important;
+  line-height: 1.35 !important;
+  margin: 0 0 10px 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.course-card__title a,
+body .mycourses-list .course-card__title a {
+  color: var(--color-primary) !important;
+  text-decoration: none !important;
+  transition: color 0.2s ease, filter 0.2s ease !important;
+}
+
+.course-card__title a:hover {
+  color: var(--color-primary) !important;
+  filter: brightness(0.85) !important;
+}
+
+/* Description */
+.course-card__description,
+body .mycourses-list .course-card__description {
+  font-size: 13px !important;
+  color: #596773 !important;
+  line-height: 1.45 !important;
+  margin-bottom: 16px !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* Dates */
+.course-card__dates,
+body .mycourses-list .course-card__dates {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-bottom: 12px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: #526057 !important;
+}
+
+.course-card__dates-icon {
+  color: var(--color-primary) !important;
+  flex-shrink: 0 !important;
+}
+
+.course-card__dates-text {
+  color: #526057 !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+}
+
+/* Progress Section */
+.course-card__progress-container,
+body .mycourses-list .course-card__progress-container {
+  margin-bottom: 16px !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.course-card__progress-meta {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  margin-bottom: 6px !important;
+}
+
+.course-card__progress-label {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: var(--color-primary) !important;
+}
+
+.course-card__progress-percent {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: var(--color-primary) !important;
+}
+
+.course-card__progress-bar {
+  height: 6px !important;
+  background-color: #e5e7eb !important;
+  border-radius: 999px !important;
+  overflow: hidden !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+.course-card__progress-fill {
+  height: 100% !important;
+  background-color: var(--color-primary) !important;
+  border-radius: 999px !important;
+  transition: width 0.3s ease !important;
+}
+
+/* Last Viewed */
+.course-card__last-viewed {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin-top: 8px !important;
+  font-size: 12px !important;
+  color: #6b7280 !important;
+}
+
+.course-card__last-viewed-icon {
+  color: var(--color-primary) !important;
+  flex-shrink: 0 !important;
+}
+
+/* Card Footer & CTA Buttons */
+.course-card__footer,
+body .mycourses-list .course-card__footer {
+  margin-top: auto !important;
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.course-card__cta,
+body .mycourses-list .course-card__cta,
+body .mycourses-list .course-card ._course-box__cta {
+  margin-top: auto !important;
+  width: 100% !important;
+  padding: 0 !important;
+  display: flex !important;
+  justify-content: center !important;
+}
+
+.course-card .forma-button,
+.course-card a.forma-button,
+.course-card__btn,
+body .mycourses-list .course-card ._course-box__cta a.forma-button {
+  background-color: var(--color-primary) !important;
+  color: #ffffff !important;
+  border-radius: 8px !important;
+  padding: 11px 20px !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  width: 100% !important;
+  min-width: unset !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  text-decoration: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  text-transform: none !important;
+  line-height: 1.4 !important;
+  transition: background-color 0.2s ease, filter 0.2s ease !important;
+  cursor: pointer !important;
+}
+
+.course-card .forma-button:hover,
+.course-card a.forma-button:hover,
+.course-card__btn:hover,
+body .mycourses-list .course-card ._course-box__cta a.forma-button:hover {
+  background-color: var(--color-primary) !important;
+  filter: brightness(0.9) !important;
+  color: #ffffff !important;
+}
+
+/* Secondary CTA Buttons: Subscribe, Request approval, Add to cart */
+body .mycourses-list ._course-box__cta a.forma-button[onclick*="subscribeToCourse"],
+body .mycourses-list ._course-box__cta a.forma-button[onclick*="chooseEdition"]:not(.forma-button--disabled),
+body .mycourses-list ._course-box__cta a.forma-button[onclick*="addToCart"],
+.course-card ._course-box__cta a.forma-button[onclick*="subscribeToCourse"],
+.course-card ._course-box__cta a.forma-button[onclick*="chooseEdition"]:not(.forma-button--disabled),
+.course-card ._course-box__cta a.forma-button[onclick*="addToCart"] {
+  background-color: var(--color-secondary) !important;
+  border-color: var(--color-secondary) !important;
+  color: #ffffff !important;
+}
+
+body .mycourses-list ._course-box__cta a.forma-button[onclick*="subscribeToCourse"]:hover,
+body .mycourses-list ._course-box__cta a.forma-button[onclick*="chooseEdition"]:not(.forma-button--disabled):hover,
+body .mycourses-list ._course-box__cta a.forma-button[onclick*="addToCart"]:hover,
+.course-card ._course-box__cta a.forma-button[onclick*="subscribeToCourse"]:hover,
+.course-card ._course-box__cta a.forma-button[onclick*="chooseEdition"]:not(.forma-button--disabled):hover,
+.course-card ._course-box__cta a.forma-button[onclick*="addToCart"]:hover {
+  background-color: var(--color-secondary) !important;
+  border-color: var(--color-secondary) !important;
+  filter: brightness(0.9) !important;
+  color: #ffffff !important;
+}
+
+/* Disabled buttons: Waiting, Max participants reached, Disabled */
+.course-card .forma-button.forma-button--disabled,
+.course-card a.forma-button.forma-button--disabled,
+body .mycourses-list ._course-box__cta a.forma-button.forma-button--disabled {
+  background-color: #e5e7eb !important;
+  border-color: #e5e7eb !important;
+  color: #6b7280 !important;
+  cursor: not-allowed !important;
+  pointer-events: none !important;
+  filter: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.course-card .forma-button.forma-button--disabled .forma-button__label,
+.course-card a.forma-button.forma-button--disabled .forma-button__label,
+body .mycourses-list ._course-box__cta a.forma-button.forma-button--disabled .forma-button__label {
+  color: #6b7280 !important;
+}
+
+/* Suppress legacy FontAwesome pseudo-elements on disabled buttons */
+.course-card .forma-button--disabled::before,
+.course-card .forma-button--disabled .forma-button__label::before,
+body .mycourses-list .forma-button--disabled::before,
+body .mycourses-list .forma-button--disabled .forma-button__label::before {
+  content: none !important;
+  display: none !important;
+}
+
+.course-card .forma-button .forma-button__label {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  color: inherit !important;
+  font-weight: 600 !important;
+  width: 100% !important;
+  text-align: center !important;
+}
+
+.course-card .forma-button .lucide,
+.course-card .forma-button i[data-lucide],
+.course-card .forma-button svg.lucide {
+  width: 16px !important;
+  height: 16px !important;
+  flex-shrink: 0 !important;
+  vertical-align: middle !important;
+}
+
+/* Grid layout adjustments for course lists */
+.mycourses-list.catalog_courselist,
+.mycourses-list.e-learning_courselist {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)) !important;
+  gap: 24px !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  margin-bottom: 24px !important;
+}
+
+@media (min-width: 992px) {
+  .mycourses-list.catalog_courselist,
+  .mycourses-list.e-learning_courselist {
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)) !important;
+  }
+}
+
+@media (min-width: 1400px) {
+  .mycourses-list.catalog_courselist,
+  .mycourses-list.e-learning_courselist {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)) !important;
+  }
+}
+
+.page-header.course__last-visited {
+  float: none !important;
+  clear: both !important;
+  width: 100% !important;
+  margin: 15px 0 10px 0 !important;
+  padding: 0 !important;
+}
+
+/* Recently Viewed container: flush left, siblings side-by-side, matching card widths with grid */
+.course-box__last-visited-container {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)) !important;
+  justify-content: start !important;
+  gap: 24px !important;
+  width: 100% !important;
+  clear: both !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  margin-bottom: 24px !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+.course-box__last-visited-container::before,
+.course-box__last-visited-container::after {
+  display: none !important;
+  content: none !important;
+}
+
+.course-box__last-visited-container > .course-card {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+}
+
+@media (min-width: 992px) {
+  .course-box__last-visited-container {
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)) !important;
+  }
+}
+
+@media (min-width: 1400px) {
+  .course-box__last-visited-container {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)) !important;
+  }
+}
+
+
+
+.sidebar-menu > li > a > svg {
+  color: #212529;
+}
+
+.theme-primary.light-skin .sidebar-menu > li:hover a > svg, .theme-primary.light-skin .sidebar-menu > li:active a > svg, .theme-primary.light-skin .sidebar-menu > li.active a > svg {
+    color: var(--color-primary);
+    fill: transparent;
+}

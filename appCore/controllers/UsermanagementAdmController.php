@@ -1578,7 +1578,7 @@ class UsermanagementAdmController extends AdmController
                 $actions[] = [
                     'id' => 'moduser_' . $id_action,
                     'command' => 'moduser',
-                    'icon' => ' fa-user-plus',
+                    'icon' => 'lucide-user-plus',
                     'href' => 'index.php?r=adm/userselector/show&instance=orgnode&tab_filters[]=user&id=' . $id_action,
                     'alt' => Lang::t('_ASSIGN_USERS', 'organization_chart'),
                 ];
@@ -1596,7 +1596,7 @@ class UsermanagementAdmController extends AdmController
             $actions[] = [
                 'id' => 'assignfields_' . $id_action,
                 'command' => 'assignfields',
-                'icon' => ' fa-database',
+                'icon' => 'lucide-database',
                 'alt' => Lang::t('_ASSIGNED_EXTRAFIELD', 'organization_chart'),
             ];
         }
@@ -1606,7 +1606,7 @@ class UsermanagementAdmController extends AdmController
             $actions[] = [
                 'id' => 'mod_' . $id_action,
                 'command' => 'modify',
-                'icon' => ' fa-edit',
+                'icon' => 'lucide-pencil',
                 'alt' => Lang::t('_MOD', 'standard'),
             ];
         }
@@ -1617,7 +1617,7 @@ class UsermanagementAdmController extends AdmController
                 $actions[] = [
                     'id' => 'del_' . $id_action,
                     'command' => 'delete',
-                    'icon' => ' fa-trash',
+                    'icon' => 'lucide-trash-2',
                     'alt' => Lang::t('_DEL', 'standard'),
                 ];
             } else {

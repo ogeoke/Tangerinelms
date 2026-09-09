@@ -17,7 +17,7 @@ $_columns = [
 if ($permissions['mod']) {
     $_columns[] = [
         'key' => 'categorize',
-        'label' => '<i class="fa fa-tags" title="' . Lang::t('_CATEGORIZE', 'kb') . '"></i>',
+        'label' => '<i data-lucide="tags" title="' . Lang::t('_CATEGORIZE', 'kb') . '"></i>',
         'className' => 'img-cell'
     ];
 }
@@ -25,7 +25,7 @@ if ($permissions['mod']) {
 if ($permissions['subscribe']) {
     $_columns[] = [
         'key' => 'user',
-        'label' => '<i class="fa fa-user-plus" title="' . Lang::t('_ASSIGN_USERS', 'games') . '"></i>',
+        'label' => '<i data-lucide="user-plus" title="' . Lang::t('_ASSIGN_USERS', 'games') . '"></i>',
         'className' => 'img-cell'
     ];
 }
@@ -33,7 +33,7 @@ if ($permissions['subscribe']) {
 if ($permissions['mod']) {
     $_columns[] = [
         'key' => 'edit',
-        'label' => '<i class="fa fa-edit" title="' . Lang::t('_MOD', 'games') . '"></i>',
+        'label' => '<i data-lucide="pencil" title="' . Lang::t('_MOD', 'games') . '"></i>',
         'className' => 'img-cell'
     ];
 }
@@ -41,7 +41,7 @@ if ($permissions['mod']) {
 if ($permissions['del']) {
     $_columns[] = [
         'key' => 'del',
-        'label' => '<i class="fa fa-trash" title="' . Lang::t('_DEL', 'games') . '"></i>',
+        'label' => '<i data-lucide="trash-2" title="' . Lang::t('_DEL', 'games') . '"></i>',
         'formatter' => 'doceboDelete',
         'className' => 'img-cell'
     ];
@@ -61,7 +61,7 @@ $_params = [
 ];
 
 if ($permissions['add']) {
-    $_params['rel_actions'] = '<a href="index.php?r=alms/games/add"><i class="fa fa-file-circle-plus me-1" aria-hidden="true"></i>' . Lang::t('_ADD', 'games') . '</a>';
+    $_params['rel_actions'] = '<a href="index.php?r=alms/games/add"><i data-lucide="file-plus-2" class="me-1" aria-hidden="true"></i>' . Lang::t('_ADD', 'games') . '</a>';
 }
 
 

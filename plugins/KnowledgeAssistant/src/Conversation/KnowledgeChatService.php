@@ -1,0 +1,165 @@
+<?php
+
+namespace Plugin\KnowledgeAssistant\Conversation;
+
+use Plugin\KnowledgeAssistant\Ai\KnowledgeAiProviderFactory;
+use Plugin\KnowledgeAssistant\Repository\KnowledgeChatConversationRepository;
+use Plugin\KnowledgeAssistant\Repository\KnowledgeChatMessageRepository;
+use Plugin\KnowledgeAssistant\Retrieval\DatabaseKnowledgeRetriever;
+use Plugin\KnowledgeAssistant\Retrieval\KnowledgeChatContextBuilder;
+use Plugin\KnowledgeAssistant\Retrieval\KnowledgeChatQueryRewriter;
+use Plugin\KnowledgeAssistant\Retrieval\KnowledgeRetrievalConfidenceEvaluator;
+use Plugin\KnowledgeAssistant\Retrieval\KnowledgeRelatedFallbackService;
+use Plugin\KnowledgeAssistant\Analytics\KnowledgeUnansweredQuestionService;
+use Plugin\KnowledgeAssistant\Suggestion\KnowledgeChatFollowUpSuggestionService;
+use Plugin\KnowledgeAssistant\Support\Settings;
+use Plugin\KnowledgeAssistant\Intent\KnowledgeChatIntentRouter;
+use Plugin\KnowledgeAssistant\Lms\KnowledgeChatLmsResponder;
+use Plugin\KnowledgeAssistant\Support\KnowledgeChatTimestamp;
+
+final class KnowledgeChatService
+{
+    private $conversations; private $messages; private $retriever; private $contextBuilder; private $providers; private $rateLimiter; private $intentRouter; private $conversationResponder; private $lmsResponder; private $queryRewriter; private $confidence; private $related; private $unanswered; private $followUps;
+
+    public function __construct()
+    {
+        $this->conversations = new KnowledgeChatConversationRepository();
+        $this->messages = new KnowledgeChatMessageRepository();
+        $this->retriever = new DatabaseKnowledgeRetriever();
+        $this->contextBuilder = new KnowledgeChatContextBuilder();
+        $this->providers = new KnowledgeAiProviderFactory();
+        $this->rateLimiter = new KnowledgeChatRateLimiter();
+        $this->intentRouter = new KnowledgeChatIntentRouter();
+        $this->conversationResponder = new KnowledgeChatConversationResponder();
+        $this->lmsResponder = new KnowledgeChatLmsResponder();
+        $this->queryRewriter = new KnowledgeChatQueryRewriter();
+        $this->confidence = new KnowledgeRetrievalConfidenceEvaluator();
+        $this->related = new KnowledgeRelatedFallbackService();
+        $this->unanswered = new KnowledgeUnansweredQuestionService();
+        $this->followUps = new KnowledgeChatFollowUpSuggestionService();
+    }
+
+    public function ask(int $userId, string $question, ?int $conversationId = null): array
+    {
+        if (!Settings::enabled()) throw new \RuntimeException('The Knowledge Assistant is currently unavailable.');
+        $question = trim((string)preg_replace('/\s+/u', ' ', $question));
+        if ($question === '') throw new \InvalidArgumentException('Please enter a question.');
+        if (mb_strlen($question) > 2000) throw new \InvalidArgumentException('Your question is too long.');
+        if (!$this->rateLimiter->consume($userId)) throw new \RuntimeException('Too many questions were sent. Please wait a moment and try again.');
+        $intent = $this->intentRouter->classify($question);
+        $isConversational = in_array($intent, [KnowledgeChatIntentRouter::GREETING, KnowledgeChatIntentRouter::SMALL_TALK], true);
+        if ($conversationId) {
+            $conversation = $this->conversations->owned($conversationId, $userId);
+            if ($conversation === null) throw new \RuntimeException('Conversation not found.');
+            if ($conversation['archived_at'] !== null) throw new \RuntimeException('This conversation is archived. Restore it before continuing.');
+            if (!$isConversational && (string)$conversation['title'] === 'New Chat' && (int)($conversation['title_is_custom'] ?? 0) === 0) {
+                $this->conversations->updateTitle($conversationId, $this->title($question));
+            }
+        } else {
+            $conversationId = $this->conversations->create($userId, $isConversational ? 'New Chat' : $this->title($question));
+        }
+        $rewriteContext = $intent === KnowledgeChatIntentRouter::KNOWLEDGE_QUERY
+            ? $this->messages->history($conversationId, 6)
+            : [];
+        $userMessageId = $this->messages->add($conversationId, 'user', $question);
+
+        if ($intent !== KnowledgeChatIntentRouter::KNOWLEDGE_QUERY) {
+            $answer = $intent === KnowledgeChatIntentRouter::LMS_INFO
+                ? $this->lmsResponder->respond($question)
+                : $this->conversationResponder->respond($intent, $question);
+            return $this->saveDirectResponse($conversationId, $userId, $userMessageId, $answer, $intent);
+        }
+
+        $rewrite = $this->queryRewriter->rewrite($question, $rewriteContext);
+        $retrievalQuery = $rewrite['retrieval_query'];
+        $limit = Settings::int('max_sources', 8, 1, 12);
+        $ranked = $this->retriever->search($retrievalQuery, $userId, $limit * 2);
+        $confidence = $this->confidence->evaluate($retrievalQuery, $ranked);
+        if (in_array($confidence['level'], ['low', 'none'], true)) {
+            $related = $this->related->fromRanked($ranked, Settings::int('related_limit', 3, 1, 5));
+            $answer = $confidence['level'] === 'low' && $related
+                ? "I couldn't find a strong enough match to answer confidently, but these Knowledge Repository items may help."
+                : "I couldn't find enough information in the Knowledge Repository to answer that question.";
+            $messageId = $this->messages->add($conversationId, 'assistant', $answer, [], null, 'unanswered');
+            $this->unanswered->record($question, $confidence, $ranked);
+            $this->event('unanswered', $userId, $conversationId, ['question' => $question, 'retrieval_query' => $retrievalQuery, 'rewritten' => $rewrite['was_rewritten'], 'confidence' => $confidence]);
+            $this->conversations->touch($conversationId);
+            return $this->responsePayload('knowledge', $conversationId, $userId, $userMessageId, $messageId, $answer, [], $confidence['level'], $related, []);
+        }
+        $built = $this->contextBuilder->build($ranked, $limit);
+        if ($built['context'] === '') {
+            $answer = "I couldn't find enough information in the Knowledge Repository to answer that question. Try rephrasing your question or search the Knowledge Repository.";
+            $messageId = $this->messages->add($conversationId, 'assistant', $answer, [], null, 'unanswered');
+            $noneConfidence = array_merge($confidence, ['level' => 'none']);
+            $this->unanswered->record($question, $noneConfidence, $ranked);
+            $this->event('unanswered', $userId, $conversationId, ['question' => $question, 'retrieval_query' => $retrievalQuery, 'rewritten' => $rewrite['was_rewritten'], 'confidence' => $noneConfidence]);
+            $this->conversations->touch($conversationId);
+            return $this->responsePayload('knowledge', $conversationId, $userId, $userMessageId, $messageId, $answer, [], 'none', [], []);
+        }
+        $provider = $this->providers->create();
+        if (!$provider->isConfigured()) throw new \RuntimeException('The Knowledge Assistant has not been configured yet.');
+        $history = $this->messages->history($conversationId, Settings::int('history_limit', 6, 0, 12));
+        $system = "You are the organization's Knowledge Repository Assistant. Answer using only the supplied Knowledge Repository context. Do not invent organizational facts, policies, procedures, requirements, contacts, dates, limits, or instructions. If context is insufficient, say so clearly. Use source titles naturally when useful. Keep responses practical and easy to understand." . ($confidence['level'] === 'medium' ? " Begin with a cautious phrase such as 'Based on the available Knowledge Repository information'." : '') . "\n\nKNOWLEDGE REPOSITORY CONTEXT:\n" . $built['context'];
+        $aiMessages = [['role' => 'system', 'content' => $system]];
+        foreach ($history as $message) $aiMessages[] = ['role' => $message['role'], 'content' => $message['message']];
+        $response = $provider->generateResponse($aiMessages, ['max_tokens' => Settings::int('max_tokens', 700, 100, 4000)]);
+        $sources = Settings::get('show_sources', 'on') === 'off' ? [] : $built['sources'];
+        $followUps = Settings::get('follow_ups_enabled', 'on') === 'off' ? [] : $this->followUps->getSuggestions($ranked, $question, Settings::int('follow_up_limit', 3, 1, 3));
+        $messageId = $this->messages->add($conversationId, 'assistant', $response->text, $sources, $response->tokenUsage);
+        $this->conversations->touch($conversationId);
+        $this->event('answered', $userId, $conversationId, ['sources' => count($sources), 'chunks' => $built['chunks'], 'retrieval_query' => $retrievalQuery, 'rewritten' => $rewrite['was_rewritten'], 'confidence' => $confidence]);
+        return $this->responsePayload('knowledge', $conversationId, $userId, $userMessageId, $messageId, $response->text, $sources, $confidence['level'], [], $followUps);
+    }
+
+    private function saveDirectResponse(int $conversationId, int $userId, int $userMessageId, string $answer, string $intent): array
+    {
+        $messageId = $this->messages->add($conversationId, 'assistant', $answer, [], null, $intent);
+        $this->conversations->touch($conversationId);
+        $this->event($intent, $userId, $conversationId, []);
+        return $this->responsePayload($intent === KnowledgeChatIntentRouter::LMS_INFO ? 'lms_info' : 'conversation', $conversationId, $userId, $userMessageId, $messageId, $answer, []);
+    }
+
+    private function responsePayload(string $type, int $conversationId, int $userId, int $userMessageId, int $assistantMessageId, string $answer, array $sources, ?string $confidence = null, array $related = [], array $followUps = []): array
+    {
+        return [
+            'type' => $type,
+            'conversation_id' => $conversationId,
+            'conversation_title' => $this->conversationTitle($conversationId, $userId),
+            'message_id' => $assistantMessageId,
+            'answer' => $answer,
+            'sources' => $sources,
+            'confidence' => $confidence,
+            'related' => $related,
+            'follow_ups' => $followUps,
+            'user_message' => $this->messagePayload($userMessageId),
+            'assistant_message' => $this->messagePayload($assistantMessageId),
+        ];
+    }
+
+    private function messagePayload(int $messageId): array
+    {
+        $message = $this->messages->find($messageId) ?: [];
+        return array_merge([
+            'id' => $messageId,
+            'role' => (string)($message['role'] ?? ''),
+            'message' => (string)($message['message'] ?? ''),
+            'sources' => $message['sources'] ?? [],
+        ], KnowledgeChatTimestamp::format((string)($message['created_at'] ?? '')));
+    }
+
+    private function conversationTitle(int $conversationId, int $userId): string
+    {
+        $conversation = $this->conversations->owned($conversationId, $userId);
+        return (string)($conversation['title'] ?? 'New Chat');
+    }
+
+    private function title(string $question): string
+    {
+        return mb_strlen($question) > 80 ? rtrim(mb_substr($question, 0, 77)) . '…' : $question;
+    }
+
+    private function event(string $type, int $userId, int $conversationId, array $details): void
+    {
+        sql_query("INSERT INTO knowledge_chat_events (event_type, user_id, conversation_id, details_json, created_at) VALUES ('" . sql_escape_string($type) . "', " . $userId . ', ' . $conversationId . ", '" . sql_escape_string(json_encode($details)) . "', " . sql_get_current_date() . ')');
+    }
+}

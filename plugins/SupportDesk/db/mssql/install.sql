@@ -11,6 +11,7 @@ BEGIN
         description TEXT NOT NULL,
         priority VARCHAR(10) NOT NULL CHECK (priority IN ('Low', 'Medium', 'High', 'Urgent')),
         status VARCHAR(20) NOT NULL CHECK (status IN ('Open', 'In Progress', 'Waiting for Customer', 'Resolved', 'Closed')),
+        reported_on DATE NULL,
         due_date DATE NULL,
         resolution_summary NVARCHAR(MAX) NULL,
         last_reply DATETIME NULL,

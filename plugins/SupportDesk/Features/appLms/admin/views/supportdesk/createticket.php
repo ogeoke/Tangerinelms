@@ -78,6 +78,19 @@ echo getContentHeader('Support Desk', $breadcrumbs);
                                        placeholder="Briefly describe the issue you're experiencing" maxlength="255" required/>
                             </div>
                         </div>
+                        <div class="col-md-6">
+                            <div class="sd-field">
+                                <label for="reported_on" class="sd-label">Reported on date <span class="required">*</span></label>
+                                <div class="sd-input-group">
+                                    <div class="sd-input-icon">
+                                        <i class="bi bi-calendar-event"></i>
+                                    </div>
+                                    <input type="date" id="reported_on" name="reported_on" class="sd-control"
+                                           value="<?php echo date('Y-m-d'); ?>" max="<?php echo date('Y-m-d'); ?>" required/>
+                                </div>
+                                <small class="sd-field__help">Select the date the issue was originally reported.</small>
+                            </div>
+                        </div>
                         <?php if (!empty($canRequestForOthers)): ?>
                             <div class="col-md-6">
                                 <div class="sd-field">

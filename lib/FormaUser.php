@@ -205,7 +205,7 @@ class FormaUser
         // $this->idst = 11840;
         if(!empty($this->idst)){
             $userCoursesQuery =
-            "SELECT idCourse,edition_id as idEdtition,level,date_inscr as subscriptionDate,date_first_access as firstAccess,status,date_complete as completedAt, date_begin_validity as dateBeginValidity, date_expire_validity as dateExpireValidity FROM %lms_courseuser WHERE iduser=" .
+            "SELECT idCourse,edition_id as idEdtition,level,date_inscr as subscriptionDate,date_first_access as firstAccess,status,waiting,date_complete as completedAt, date_begin_validity as dateBeginValidity, date_expire_validity as dateExpireValidity FROM %lms_courseuser WHERE iduser=" .
             $this->idst;
 
             $result = sql_query($userCoursesQuery);

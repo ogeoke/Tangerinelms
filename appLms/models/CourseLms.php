@@ -219,6 +219,7 @@ class CourseLms extends Model
             $parsedData['level'] = $infoEnroll['level'];
         }
 
+        $parsedData['waiting'] = ($infoEnroll && array_key_exists('waiting', $infoEnroll)) ? ($infoEnroll['waiting'] || $infoEnroll['status'] === 4) : false; //4 = overbooked
         if ($parsedData['is_enrolled']) {
             $parsedData['canEnter'] = Man_Course::canEnterCourse($parsedData)['can'];
         } else {
@@ -227,7 +228,6 @@ class CourseLms extends Model
         $parsedData['editions'] = false;
         $parsedData['course_full'] = false;
         $parsedData['in_cart'] = false;
-        $parsedData['waiting'] = ($infoEnroll && array_key_exists('waiting', $infoEnroll)) ? ($infoEnroll['waiting'] || $infoEnroll['status'] === 4) : false; //4 = overbooked
         switch ($parsedData['course_type']) {
             case 'elearning':
                 if (!empty($infoEnroll)) {

@@ -32,9 +32,15 @@
         <div class="course-card__main">
             {% block courseCardTitle %}
                 <h3 class="course-card__title" title="{{ course.name }}">
-                    <a href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }}{% else %}javascript:void(0);{% endif %}">
-                        {{ course.name }}
-                    </a>
+                    {% if (card_type == 'catalog' and course.waiting) or not course.canEnter %}
+                        <span>
+                            {{ course.name }}
+                        </span>
+                    {% else %}
+                        <a href="index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }}">
+                            {{ course.name }}
+                        </a>
+                    {% endif %}
                 </h3>
             {% endblock %}
 

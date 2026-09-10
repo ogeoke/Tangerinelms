@@ -2938,24 +2938,6 @@ body #treeview1 .list-group-item:last-child {
   border-bottom: none !important;
 }
 
-/* Course Grid Cards styling */
-body .mycourses-list.catalog_courselist {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)) !important;
-  gap: 25px !important;
-}
-
-@media (min-width: 992px) {
-  body .mycourses-list.catalog_courselist {
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)) !important;
-  }
-}
-
-@media (min-width: 1400px) {
-  body .mycourses-list.catalog_courselist {
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)) !important;
-  }
-}
 
 body .mycourses-list ._course-box {
   background: #ffffff !important;
@@ -4478,7 +4460,8 @@ body .mycourses-list .forma-button--disabled .forma-button__label::before {
 
 /* Grid layout adjustments for course lists */
 .mycourses-list.catalog_courselist,
-.mycourses-list.e-learning_courselist {
+.mycourses-list.e-learning_courselist,
+.course-box__last-visited-container {
   display: grid !important;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)) !important;
   gap: 24px !important;
@@ -4487,17 +4470,27 @@ body .mycourses-list .forma-button--disabled .forma-button__label::before {
   margin-bottom: 24px !important;
 }
 
-@media (min-width: 992px) {
+@media (min-width: 576px) and (max-width: 991px) {
   .mycourses-list.catalog_courselist,
-  .mycourses-list.e-learning_courselist {
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)) !important;
+  .mycourses-list.e-learning_courselist,
+  .course-box__last-visited-container {
+    grid-template-columns: repeat(2, 1fr) !important;
   }
 }
 
-@media (min-width: 1400px) {
+@media (min-width: 992px) {
   .mycourses-list.catalog_courselist,
-  .mycourses-list.e-learning_courselist {
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)) !important;
+  .mycourses-list.e-learning_courselist,
+  .course-box__last-visited-container {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+}
+
+@media (min-width: 1600px) {
+  .mycourses-list.catalog_courselist,
+  .mycourses-list.e-learning_courselist,
+  .course-box__last-visited-container {
+    grid-template-columns: repeat(4, 1fr) !important;
   }
 }
 
@@ -4511,15 +4504,9 @@ body .mycourses-list .forma-button--disabled .forma-button__label::before {
 
 /* Recently Viewed container: flush left, siblings side-by-side, matching card widths with grid */
 .course-box__last-visited-container {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)) !important;
   justify-content: start !important;
-  gap: 24px !important;
   width: 100% !important;
   clear: both !important;
-  margin-left: 0 !important;
-  margin-right: 0 !important;
-  margin-bottom: 24px !important;
   padding: 0 !important;
   background: transparent !important;
 }
@@ -4534,18 +4521,6 @@ body .mycourses-list .forma-button--disabled .forma-button__label::before {
   width: 100% !important;
   max-width: 100% !important;
   margin: 0 !important;
-}
-
-@media (min-width: 992px) {
-  .course-box__last-visited-container {
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)) !important;
-  }
-}
-
-@media (min-width: 1400px) {
-  .course-box__last-visited-container {
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)) !important;
-  }
 }
 
 

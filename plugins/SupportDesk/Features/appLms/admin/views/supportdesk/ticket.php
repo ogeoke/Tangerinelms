@@ -170,6 +170,12 @@
                             <span class="sd-info__value"><?php echo date('d M, Y', strtotime($ticket['created_at'])); ?></span>
                         </div>
 
+                        <div class="sd-info__row">
+                            <span class="sd-info__icon"><i class="bi bi-calendar-event"></i></span>
+                            <span class="sd-info__label">Reported On</span>
+                            <span class="sd-info__value"><?php echo date('d M, Y', strtotime(!empty($ticket['reported_on']) ? $ticket['reported_on'] : $ticket['created_at'])); ?></span>
+                        </div>
+
                         <?php if (!empty($ticket['due_date'])) { ?>
                             <div class="sd-info__row">
                                 <span class="sd-info__icon"><i class="bi bi-calendar-event"></i></span>

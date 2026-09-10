@@ -71,6 +71,9 @@ class SupportdeskAlmsController extends AlmsController
             case 'no_desc':
                 \UIFeedback::error('Ticket description is required');
                 break;
+            case 'invalid_reported_on':
+                \UIFeedback::error('Reported on date is required and cannot be in the future.');
+                break;
             case 'invalid_requester':
                 \UIFeedback::error('The selected requested-by user is invalid.');
                 break;
@@ -221,6 +224,7 @@ class SupportdeskAlmsController extends AlmsController
         $subject = trim((string) ($this->requestObj['subject'] ?? ''));
         $description = $this->requestObj['description'] ?? '';
         $priority = $this->requestObj['priority'] ?? 'Low';
+        $reportedOn = trim((string) ($this->requestObj['reported_on'] ?? ''));
         $requestedBy = $this->requestObj['requested_by'] ?? null;
         $attachments = $_FILES['attachment'] ?? [];
         $allowedExtensions = ['jpeg', 'jpg', 'png', 'pdf'];
@@ -239,6 +243,14 @@ class SupportdeskAlmsController extends AlmsController
         }
         if (empty($description) || SupportdeskHelper::isEmptyRichText($description)) {
             $error = 'NO_DESC';
+            $hasError = true;
+        }
+        $reportedOnDate = \DateTime::createFromFormat('!Y-m-d', $reportedOn);
+        $reportedOnIsValid = $reportedOnDate
+            && $reportedOnDate->format('Y-m-d') === $reportedOn
+            && $reportedOn <= date('Y-m-d');
+        if (!$reportedOnIsValid) {
+            $error = 'INVALID_REPORTED_ON';
             $hasError = true;
         }
 
@@ -282,7 +294,7 @@ class SupportdeskAlmsController extends AlmsController
             return;
         }
 
-        $res = $this->model->saveTicket($categoryId, $subject, $description, $priority, $attachments, $requestedBy);
+        $res = $this->model->saveTicket($categoryId, $subject, $description, $priority, $reportedOn, $attachments, $requestedBy);
 
         if ($res === 'invalid_requester') {
             Util::jump_to('index.php?r=alms/supportdesk/createticket&res=invalid_requester');

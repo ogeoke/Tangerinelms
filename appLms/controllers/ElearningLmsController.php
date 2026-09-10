@@ -85,6 +85,8 @@ class ElearningLmsController extends LmsController
         if (FormaLms\lib\Get::sett('on_usercourse_empty') === 'on' && !$this->session->get('logged_in')) {
             $conditions_t = [
                 'cu.iduser = :id_user',
+                'cu.waiting = 0',
+                'cu.status <> 4',
             ];
 
             $params_t = [
@@ -168,6 +170,8 @@ class ElearningLmsController extends LmsController
 
         $conditions = [
             'cu.iduser = :id_user',
+            'cu.waiting = 0',
+            'cu.status <> 4',
         ];
 
         $params = [
@@ -370,6 +374,8 @@ class ElearningLmsController extends LmsController
         $courselimit = 4;
         $conditions = [
             'cu.iduser = :id_user',
+            'cu.waiting = 0',
+            'cu.status <> 4',
         ];
 
         $params = [

@@ -375,17 +375,22 @@ class SupportdeskAlms extends Model
         return $analytics;
     }
 
-    public function saveTicket($categoryId, $subject, $description, $priority = 'Low', $attachments = [], $requestedBy = null)
+    public function saveTicket($categoryId, $subject, $description, $priority = 'Low', $reportedOn = null, $attachments = [], $requestedBy = null)
     {
         $categoryId = (int) $categoryId;
         $subject = trim((string) $subject);
         $description = SupportdeskHelper::sanitizeRichText($description);
         $priority = !empty($priority) ? $priority : 'Low';
+        $reportedOn = trim((string) $reportedOn);
 
         if (!SupportdeskHelper::isPriority($priority)) {
             return false;
         }
         if ($categoryId <= 0 || !$this->categoryExists($categoryId)) {
+            return false;
+        }
+        $reportedOnDate = \DateTime::createFromFormat('!Y-m-d', $reportedOn);
+        if (!$reportedOnDate || $reportedOnDate->format('Y-m-d') !== $reportedOn || $reportedOn > date('Y-m-d')) {
             return false;
         }
 
@@ -403,8 +408,8 @@ class SupportdeskAlms extends Model
         $dueDate = SupportdeskHelper::calculateDueDate($current_date, $slaHours);
         $dueDateSql = $dueDate !== null ? "'" . sql_escape_string($dueDate) . "'" : 'NULL';
 
-        $query = "INSERT INTO core_tickets (ticket_id, user_id, requested_by, category_id, subject, description, priority, status, due_date, created_at, updated_at)
-                VALUES ('" . sql_escape_string($ticketId) . "', $userId, $requestedBy, $categoryId, '" . sql_escape_string($subject) . "', '" . sql_escape_string($description) . "', '" . sql_escape_string($priority) . "', 'Open', $dueDateSql, '$current_date', '$current_date')";
+        $query = "INSERT INTO core_tickets (ticket_id, user_id, requested_by, category_id, subject, description, priority, status, reported_on, due_date, created_at, updated_at)
+                VALUES ('" . sql_escape_string($ticketId) . "', $userId, $requestedBy, $categoryId, '" . sql_escape_string($subject) . "', '" . sql_escape_string($description) . "', '" . sql_escape_string($priority) . "', 'Open', '" . sql_escape_string($reportedOn) . "', $dueDateSql, '$current_date', '$current_date')";
 
         $res = sql_query($query);
 
@@ -424,6 +429,7 @@ class SupportdeskAlms extends Model
                     'priority' => $priority,
                     'category_id' => $categoryId,
                     'requested_by' => $requestedBy,
+                    'reported_on' => $reportedOn,
                     'due_date' => $dueDate,
                 ]
             );

@@ -268,131 +268,398 @@ table.dataTable.display tbody > tr > .selected {
 } */
 
 
-div.calendar {
-  border: 1px solid #b6b6b6;
+/* Course Calendar Modern Styling */
+.course-calendar-container {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 10px 0 40px 0;
+  box-sizing: border-box;
+}
+
+div.calendar.course-calendar-card {
+  background: #ffffff !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 16px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  padding: 28px !important;
+  width: 100% !important;
+  box-sizing: border-box;
+  overflow: visible !important;
+  color: #1f2937 !important;
+  font-size: 14px !important;
+}
+
+.course-calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.course-calendar-header__info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.course-calendar-header__icon {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  border-radius: 12px;
+  border: 1.5px solid var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  color: var(--color-primary);
+}
+
+.course-calendar-header__icon svg {
+  width: 24px;
+  height: 24px;
+  stroke: var(--color-primary);
+}
+
+.course-calendar-header__text {
+  display: flex;
+  flex-direction: column;
+}
+
+.course-calendar-header__title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #111827;
+  margin: 0 0 3px 0;
+  line-height: 1.25;
+}
+
+.course-calendar-header__subtitle {
+  font-size: 14px;
+  color: #6b7280;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.course-calendar-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.course-calendar-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  padding: 3px 6px;
+  background: #ffffff;
+}
+
+.course-calendar-nav-pill .cal-nav-btn {
+  background: transparent !important;
+  border: none !important;
+  color: #374151 !important;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
   border-radius: 6px;
+  padding: 0;
+  transition: background 0.15s;
+}
+
+.course-calendar-nav-pill .cal-nav-btn:hover {
+  background: #f3f4f6 !important;
+  color: #111827 !important;
+}
+
+.course-calendar-nav-pill .cal-nav-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #111827;
+  padding: 0 14px;
+  min-width: 140px;
+  text-align: center;
+}
+
+.cal-btn-today {
+  background: var(--color-primary) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 8px !important;
+  padding: 9px 22px !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: opacity 0.15s;
+}
+
+.cal-btn-today:hover {
+  opacity: 0.9;
+}
+
+.course-calendar-body {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.course-calendar-table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  table-layout: fixed;
+  background: transparent !important;
+  margin: 0 !important;
+  border: none !important;
+}
+
+.course-calendar-daynames th {
+  padding: 12px 6px !important;
+  text-align: center !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: var(--color-primary) !important;
+  border: none !important;
+  background: transparent !important;
+  width: 14.285%;
+}
+
+.course-calendar-daynames .day-wrapper {
+  background: transparent !important;
+  color: var(--color-primary) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+}
+
+.course-calendar-table tbody td {
+  border: 1px solid #e5e7eb !important;
+  vertical-align: top !important;
+  padding: 8px 8px !important;
+  height: 108px !important;
+  min-height: 108px !important;
+  background: #ffffff !important;
+  width: 14.285%;
+  position: relative;
+  box-sizing: border-box;
+  text-align: left !important;
+}
+
+.course-calendar-table tbody td:hover {
+  background: #fafafa !important;
+  color: inherit !important;
+}
+
+.course-calendar-table tbody td.today {
+  background-color: var(--color-primary-lighter, color-mix(in srgb, var(--color-primary) 8%, #ffffff)) !important;
+}
+
+.course-calendar-table tbody td.today:hover {
+  background-color: var(--color-primary-light, color-mix(in srgb, var(--color-primary) 14%, #ffffff)) !important;
+}
+
+.day-cell-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.day-cell-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.day-number {
+  font-size: 14px;
+  font-weight: 500;
+  color: #111827;
+  line-height: 1;
+}
+
+.day-number.othermonth {
+  color: #9ca3af !important;
+  opacity: 0.7;
+}
+
+.course-calendar-table tbody td.today .day-number {
+  color: var(--color-primary) !important;
+  font-weight: 700;
+}
+
+.day-cell-top .addEvent {
+  visibility: hidden;
+}
+
+.course-calendar-table tbody td:hover .day-cell-top .addEvent {
+  visibility: visible;
+}
+
+.day-cell-top .addEventLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: #f3f4f6;
+  color: var(--color-primary);
+  text-decoration: none;
+  background-image: none !important;
+}
+
+.day-cell-top .addEventLink:hover {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.day-events-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+/* Event Pill */
+.course-cal-event {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: transform 0.1s, opacity 0.15s;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.course-cal-event:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.course-cal-event__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.course-cal-event__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   overflow: hidden;
 }
 
-.calendar, .calendar table {
-  background: #ccc;
-  color: var(--color-primary);
-  font-size: 20px;
-}
-
-.calendar .nav,
-.calendar thead .title {
-  background: var(--color-primary);
-  color: #fff;
-  font-weight: bold;
-  padding: 8px 0;
-  text-align: center;
-}
-
-.calendar .nav a {
-  color: var(--color-primary);
-  font-weight: bold;
-  text-decoration: underline;
-}
-
-.calendar thead .headrow {
-  background: var(--color-primary);
-  color: #fff;
-}
-
-.nav-wrapper {
-  background: var(--color-primary);
-  color: #fff;
-  text-align: center;
-  font-weight: bold;
-  font-size: 30px;
-  width: 100%;
-	display: inline-block;
-}
-
-
-.calendar thead .daynames {
-  background: #ccc;
-  color: #fff;
-}
-
-.calendar thead .daynames td {
-  background: #fff;
-  text-align: center;
-}
-
-.day-wrapper {
-  background: var(--color-primary);
-  color: #fff;
-  width: 100%;
-	display: inline-block;
-	text-align: center;
-}
-
-.calendar thead .headrow:hover {
-  background: var(--color-primary);
-}
-
-.calendar thead .name {
-  color: #fff;
-  font-weight: 600;
-  padding: 6px;
-  text-align: center;
-}
-
-.calendar tbody td.today {
-  background: var(--color-primary-light);
-  color: var(--color-primary);
-  font-weight: bold;
-  border-radius: 4px;
-}
-
-.calendar tbody .day {
-  padding: 12px 6px;
-  color: var(--color-primary);
-  text-align: center;
-  vertical-align: middle;
-  height: 80px;
-  background-color: #fff;
-  font-size: 20px;
-}
-
-.calendar tbody .day .event a{
-  color: #000;
+.course-cal-event__title {
   font-size: 12px;
-  padding: 2px 4px;
-  border-radius: 3px;
-  margin-top: 5px;
-  display: block;
-}
-.calendar tbody .day.today .event a{
-  color: white;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.calendar tbody td:hover {
-  background-color: var(--color-primary);
-  cursor: pointer;
-  color: #fff;
+.course-cal-event__time {
+  font-size: 10.5px;
+  font-weight: 400;
+  line-height: 1.2;
+  opacity: 0.85;
+  margin-top: 1px;
 }
 
-.calendar tbody td.selected {
-  background: var(--color-primary);
-  border: 2px solid #000;
-  color: #fff;
-  font-weight: bold;
-  border-radius: 4px;
+.course-cal-event--othermonth {
+  opacity: 0.55 !important;
 }
 
-.calendar thead .hilite {
-  background: none !important;
-  border: none;
-  color: #fff;
-  cursor: pointer;
+/* Category Colors */
+.course-cal-event--lesson {
+  background: #dcfce7 !important;
+  color: #166534 !important;
+}
+.course-cal-event--lesson .course-cal-event__icon {
+  color: #166534;
 }
 
-a.addEventLink {
-  background-image: url('../images/standard/edit.png');
-  background-size: cover;
+.course-cal-event--assessment {
+  background: #dbeafe !important;
+  color: #1e40af !important;
+}
+.course-cal-event--assessment .course-cal-event__icon {
+  color: #1e40af;
+}
+
+.course-cal-event--live {
+  background: #ffe4e6 !important;
+  color: #be123c !important;
+}
+.course-cal-event--live .course-cal-event__icon {
+  color: #be123c;
+}
+
+.course-cal-event--announcement {
+  background: #f3e8ff !important;
+  color: #7e22ce !important;
+}
+.course-cal-event--announcement .course-cal-event__icon {
+  color: #7e22ce;
+}
+
+/* Card Footer */
+.course-calendar-footer {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 24px;
+  padding-top: 8px;
+}
+
+.course-calendar-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #4b5563;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.legend-dot.dot-lessons {
+  background-color: #22c55e;
+}
+
+.legend-dot.dot-assessments {
+  background-color: #3b82f6;
+}
+
+.legend-dot.dot-live {
+  background-color: #f43f5e;
+}
+
+.legend-dot.dot-announcements {
+  background-color: #a855f7;
 }
 
 .line_answer .image .tox.tox-tinymce {
@@ -2938,24 +3205,6 @@ body #treeview1 .list-group-item:last-child {
   border-bottom: none !important;
 }
 
-/* Course Grid Cards styling */
-body .mycourses-list.catalog_courselist {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)) !important;
-  gap: 25px !important;
-}
-
-@media (min-width: 992px) {
-  body .mycourses-list.catalog_courselist {
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)) !important;
-  }
-}
-
-@media (min-width: 1400px) {
-  body .mycourses-list.catalog_courselist {
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)) !important;
-  }
-}
 
 body .mycourses-list ._course-box {
   background: #ffffff !important;
@@ -4478,7 +4727,8 @@ body .mycourses-list .forma-button--disabled .forma-button__label::before {
 
 /* Grid layout adjustments for course lists */
 .mycourses-list.catalog_courselist,
-.mycourses-list.e-learning_courselist {
+.mycourses-list.e-learning_courselist,
+.course-box__last-visited-container {
   display: grid !important;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)) !important;
   gap: 24px !important;
@@ -4487,17 +4737,27 @@ body .mycourses-list .forma-button--disabled .forma-button__label::before {
   margin-bottom: 24px !important;
 }
 
-@media (min-width: 992px) {
+@media (min-width: 576px) and (max-width: 991px) {
   .mycourses-list.catalog_courselist,
-  .mycourses-list.e-learning_courselist {
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)) !important;
+  .mycourses-list.e-learning_courselist,
+  .course-box__last-visited-container {
+    grid-template-columns: repeat(2, 1fr) !important;
   }
 }
 
-@media (min-width: 1400px) {
+@media (min-width: 992px) {
   .mycourses-list.catalog_courselist,
-  .mycourses-list.e-learning_courselist {
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)) !important;
+  .mycourses-list.e-learning_courselist,
+  .course-box__last-visited-container {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+}
+
+@media (min-width: 1600px) {
+  .mycourses-list.catalog_courselist,
+  .mycourses-list.e-learning_courselist,
+  .course-box__last-visited-container {
+    grid-template-columns: repeat(4, 1fr) !important;
   }
 }
 
@@ -4511,15 +4771,9 @@ body .mycourses-list .forma-button--disabled .forma-button__label::before {
 
 /* Recently Viewed container: flush left, siblings side-by-side, matching card widths with grid */
 .course-box__last-visited-container {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)) !important;
   justify-content: start !important;
-  gap: 24px !important;
   width: 100% !important;
   clear: both !important;
-  margin-left: 0 !important;
-  margin-right: 0 !important;
-  margin-bottom: 24px !important;
   padding: 0 !important;
   background: transparent !important;
 }
@@ -4534,18 +4788,6 @@ body .mycourses-list .forma-button--disabled .forma-button__label::before {
   width: 100% !important;
   max-width: 100% !important;
   margin: 0 !important;
-}
-
-@media (min-width: 992px) {
-  .course-box__last-visited-container {
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)) !important;
-  }
-}
-
-@media (min-width: 1400px) {
-  .course-box__last-visited-container {
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)) !important;
-  }
 }
 
 

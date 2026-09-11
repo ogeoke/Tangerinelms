@@ -220,6 +220,73 @@ Calendar.createElement = function(type, parent) {
 	return el;
 };
 
+Calendar.formatEventTime = function(ev) {
+	if (!ev) return '';
+	var sh = ev.start_hour !== undefined && ev.start_hour !== null && ev.start_hour !== '' ? parseInt(ev.start_hour, 10) : NaN;
+	var sm = ev.start_min !== undefined && ev.start_min !== null && ev.start_min !== '' ? parseInt(ev.start_min, 10) : 0;
+	var eh = ev.end_hour !== undefined && ev.end_hour !== null && ev.end_hour !== '' ? parseInt(ev.end_hour, 10) : NaN;
+	var em = ev.end_min !== undefined && ev.end_min !== null && ev.end_min !== '' ? parseInt(ev.end_min, 10) : 0;
+
+	function toAmPm(h, m) {
+		var ampm = h >= 12 ? 'PM' : 'AM';
+		var h12 = h % 12;
+		if (h12 === 0) h12 = 12;
+		var smStr = m < 10 ? '0' + m : m;
+		return h12 + ':' + smStr + ' ' + ampm;
+	}
+
+	var hasStart = !isNaN(sh);
+	var hasEnd = !isNaN(eh);
+
+	if (hasStart && hasEnd && (sh !== eh || sm !== em)) {
+		if (eh === 23 && em === 59 && sh === 0 && sm === 0) {
+			return '11:59 PM';
+		}
+		return toAmPm(sh, sm) + ' - ' + toAmPm(eh, em);
+	} else if (hasEnd && (eh > 0 || em > 0)) {
+		return toAmPm(eh, em);
+	} else if (hasStart && (sh > 0 || sm > 0)) {
+		return toAmPm(sh, sm);
+	}
+	return '';
+};
+
+Calendar.getEventCategoryInfo = function(ev) {
+	var cat = (ev.category || '').toLowerCase();
+	var title = unescape(ev.title || '').toLowerCase();
+
+	// Assessments: category 'f', or test/exam/assessment/assignment
+	if (cat === 'f' || title.indexOf('assessment') !== -1 || title.indexOf('test') !== -1 || title.indexOf('assignment') !== -1 || title.indexOf('quiz') !== -1 || title.indexOf('exam') !== -1) {
+		return {
+			type: 'assessment',
+			badgeClass: 'course-cal-event--assessment',
+			icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>'
+		};
+	}
+	// Live Sessions: category 'b' (videoconference), 'c' (meeting), or live/webinar/session/q&a
+	if (cat === 'b' || cat === 'c' || title.indexOf('live') !== -1 || title.indexOf('webinar') !== -1 || title.indexOf('session') !== -1 || title.indexOf('meeting') !== -1 || title.indexOf('q&a') !== -1) {
+		return {
+			type: 'live',
+			badgeClass: 'course-cal-event--live',
+			icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"></path><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"></path></svg>'
+		};
+	}
+	// Announcements: category 'd' (chat), or announcement/notice
+	if (cat === 'd' || title.indexOf('announcement') !== -1 || title.indexOf('notice') !== -1) {
+		return {
+			type: 'announcement',
+			badgeClass: 'course-cal-event--announcement',
+			icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>'
+		};
+	}
+	// Default: Lessons (green)
+	return {
+		type: 'lesson',
+		badgeClass: 'course-cal-event--lesson',
+		icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10" fill="currentColor" fill-opacity="0.2"/><circle cx="12" cy="12" r="8.5" fill="currentColor"/><polygon points="10 8 16 12 10 16" fill="#ffffff"/></svg>'
+	};
+};
+
 // END: UTILITY FUNCTIONS
 
 // BEGIN: CALENDAR STATIC FUNCTIONS
@@ -541,10 +608,12 @@ Calendar.dayMouseOver = function(ev) {
 		if (elOver.caldate) {
 			Calendar.removeClass(elOver.parentNode, "rowhilite");
 			var id_day="day"+elOver.caldate.getDate();
-			if (mode=="edit" && permissions)
-			YAHOO.util.Dom.get(id_day).style.visibility="hidden";
+			if (mode=="edit" && permissions) {
+				var dayEl = YAHOO.util.Dom.get(id_day);
+				if (dayEl) dayEl.style.visibility="hidden";
+			}
 		}
-		if (elOver.calendar)
+		if (elOver.calendar && elOver.calendar.tooltips)
 			elOver.calendar.tooltips.innerHTML = _TT._CAL_TITLE;
 
 	}
@@ -553,15 +622,18 @@ Calendar.dayMouseOver = function(ev) {
 		if (el.ttip.substr(0, 1) == "_") {
 			el.ttip = el.caldate.print(el.calendar.ttDateFormat) + "<br />"+el.ttip.substr(1);
 		}
-		el.calendar.tooltips.innerHTML = el.ttip;
+		if (el.calendar && el.calendar.tooltips)
+			el.calendar.tooltips.innerHTML = el.ttip;
 	}
 	if (el.navtype != 300) {
 		Calendar.addClass(el, "hilite");
 		if (el.caldate) {
 			Calendar.addClass(el.parentNode, "rowhilite");
 			var id_day="day"+el.caldate.getDate();
-			if (mode=="edit"  && permissions)
-			YAHOO.util.Dom.get(id_day).style.visibility="visible";
+			if (mode=="edit"  && permissions) {
+				var dayEl = YAHOO.util.Dom.get(id_day);
+				if (dayEl) dayEl.style.visibility="visible";
+			}
 		}
 	}
 	cal.elOver=el;
@@ -585,11 +657,13 @@ Calendar.dayMouseOut = function(ev) {
 		if (el.caldate) {
 			removeClass(el.parentNode, "rowhilite");
 			var id_day="day"+el.caldate.getDate();
-			if (mode=="edit"  && permissions)
-			YAHOO.util.Dom.get(id_day).style.visibility="hidden";
+			if (mode=="edit"  && permissions) {
+				var dayEl = YAHOO.util.Dom.get(id_day);
+				if (dayEl) dayEl.style.visibility="hidden";
+			}
 		}
 
-		if (el.calendar)
+		if (el.calendar && el.calendar.tooltips)
 			el.calendar.tooltips.innerHTML = _TT._CAL_TITLE;
 
 		elOver=null;
@@ -741,6 +815,131 @@ Calendar.prototype.create = function (_par) {
 
 	}
 	this.date = this.dateStr ? new Date(this.dateStr) : new Date();
+
+	var isModernCourseCal = (typeof calClass !== 'undefined' && calClass === 'lms');
+	if (isModernCourseCal) {
+		this.showsOtherMonths = true;
+		var cal = this;
+
+		var cardDiv = Calendar.createElement("div");
+		this.element = cardDiv;
+		cardDiv.className = "calendar course-calendar-card";
+
+		// Header
+		var headerDiv = Calendar.createElement("div", cardDiv);
+		headerDiv.className = "course-calendar-header";
+
+		var infoDiv = Calendar.createElement("div", headerDiv);
+		infoDiv.className = "course-calendar-header__info";
+
+		var iconBox = Calendar.createElement("div", infoDiv);
+		iconBox.className = "course-calendar-header__icon";
+		iconBox.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3" ry="3"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>';
+
+		var textDiv = Calendar.createElement("div", infoDiv);
+		textDiv.className = "course-calendar-header__text";
+
+		var titleEl = Calendar.createElement("h2", textDiv);
+		titleEl.className = "course-calendar-header__title";
+		titleEl.innerHTML = "Course Calendar";
+
+		var subtitleEl = Calendar.createElement("p", textDiv);
+		subtitleEl.className = "course-calendar-header__subtitle";
+		subtitleEl.innerHTML = "View your course schedule and important dates at a glance.";
+
+		var actionsDiv = Calendar.createElement("div", headerDiv);
+		actionsDiv.className = "course-calendar-header__actions";
+
+		var navPill = Calendar.createElement("div", actionsDiv);
+		navPill.className = "course-calendar-nav-pill";
+
+		var prevBtn = Calendar.createElement("button", navPill);
+		prevBtn.type = "button";
+		prevBtn.className = "cal-nav-btn prev";
+		prevBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>';
+		prevBtn.title = _TT._PREV_MONTH || "Previous Month";
+		prevBtn.navtype = -1;
+		prevBtn.calendar = cal;
+		Calendar._add_evs(prevBtn);
+
+		var navTitle = Calendar.createElement("span", navPill);
+		navTitle.className = "cal-nav-title";
+		this.modernNavTitle = navTitle;
+
+		var nextBtn = Calendar.createElement("button", navPill);
+		nextBtn.type = "button";
+		nextBtn.className = "cal-nav-btn next";
+		nextBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+		nextBtn.title = _TT._NEXT_MONTH || "Next Month";
+		nextBtn.navtype = 1;
+		nextBtn.calendar = cal;
+		Calendar._add_evs(nextBtn);
+
+		var todayBtn = Calendar.createElement("button", actionsDiv);
+		todayBtn.type = "button";
+		todayBtn.className = "cal-btn-today";
+		todayBtn.innerHTML = _TT._TODAY || "Today";
+		todayBtn.navtype = 0;
+		todayBtn.calendar = cal;
+		Calendar._add_evs(todayBtn);
+
+		// Body & Table
+		var bodyDiv = Calendar.createElement("div", cardDiv);
+		bodyDiv.className = "course-calendar-body";
+
+		var table = Calendar.createElement("table", bodyDiv);
+		this.table = table;
+		table.cellSpacing = 0;
+		table.cellPadding = 0;
+		table.calendar = this;
+		table.className = "course-calendar-table";
+		Calendar.addEvent(table, "mousedown", Calendar.tableMouseDown);
+
+		var thead = Calendar.createElement("thead", table);
+		var row = Calendar.createElement("tr", thead);
+		row.className = "course-calendar-daynames";
+
+		for (var i = 7; i > 0; --i) {
+			var cell = Calendar.createElement("th", row);
+			var wrapper = Calendar.createElement("div", cell);
+			wrapper.className = "day-wrapper";
+			wrapper.innerHTML = "&nbsp;";
+		}
+		this.firstdayname = row.firstChild;
+		this._displayWeekdays();
+
+		var tbody = Calendar.createElement("tbody", table);
+		this.tbody = tbody;
+
+		for (i = 6; i > 0; --i) {
+			row = Calendar.createElement("tr", tbody);
+			for (var j = 7; j > 0; --j) {
+				cell = Calendar.createElement("td", row);
+				cell.calendar = this;
+				Calendar._add_evs(cell);
+			}
+		}
+
+		// Footer
+		var footerDiv = Calendar.createElement("div", cardDiv);
+		footerDiv.className = "course-calendar-footer";
+
+		var legendDiv = Calendar.createElement("div", footerDiv);
+		legendDiv.className = "course-calendar-legend";
+		legendDiv.innerHTML = '<span class="legend-item"><span class="legend-dot dot-lessons"></span> Lessons</span>'
+			+ '<span class="legend-item"><span class="legend-dot dot-assessments"></span> Assessments</span>'
+			+ '<span class="legend-item"><span class="legend-dot dot-live"></span> Live Sessions</span>'
+			+ '<span class="legend-item"><span class="legend-dot dot-announcements"></span> Announcements</span>';
+
+		this.tooltips = Calendar.createElement("div");
+		this.title = Calendar.createElement("div");
+		this.monthsCombo = Calendar.createElement("div");
+		this.yearsCombo = Calendar.createElement("div");
+
+		this._init(this.firstDayOfWeek, this.date);
+		parent.appendChild(this.element);
+		return;
+	}
 
 	var table = Calendar.createElement("table");
 	this.table = table;
@@ -948,27 +1147,68 @@ Calendar.prototype._init = function (firstDayOfWeek, date) {
 			}
 			cell.disabled = false;
 
-			cell.innerHTML='';
-			
-			if (mode=="edit"  && permissions) {
-				cell.innerHTML = "<div class=\"addEvent\" id=\"day"+iday+"\"><a class=\"addEventLink\" href=\"javascript:;\" title=\""+_TT._NEW_EVENT+"\" onclick=\"openEvent("+year+","+month+","+iday+",0);\" ><span>"+_TT._NEW_EVENT+"</span><\/a></div>";
-			}
-			
-			cell.innerHTML += this.getDateText ? this.getDateText(date, iday) : iday;
-			
-			cell.innerHTML += "<div class=\"clear\"></div>";
-			
-			//fleo
-			if (this.getDayEvents) {
+			var isModernCourseCal = (typeof calClass !== 'undefined' && calClass === 'lms');
+			if (isModernCourseCal) {
+				var cellHtml = '<div class="day-cell-content">';
+				cellHtml += '<div class="day-cell-top">';
+				cellHtml += '<span class="day-number' + (cell.otherMonth ? ' othermonth' : '') + '">' + iday + '</span>';
+				if (mode == "edit" && permissions && !cell.otherMonth) {
+					cellHtml += '<div class="addEvent" id="day' + iday + '"><a class="addEventLink" href="javascript:;" title="' + _TT._NEW_EVENT + '" onclick="if(event.stopPropagation)event.stopPropagation(); openEvent(' + year + ',' + month + ',' + iday + ',0);"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></a></div>';
+				}
+				cellHtml += '</div>';
+
+				cellHtml += '<div class="day-events-list">';
+				if (this.getDayEvents) {
 					var events = this.getDayEvents(date, year, month, iday);
-					if (events.length) {
+					if (events && events.length) {
 						cell.className += " events_inside";
-						for (var k=0;k<events.length;k++) {
-							var idev="ev"+events[k].id;
-							//cell.innerHTML +=  "<div class=\"event\" id=\""+idev+"\"><a href=\"javascript:;\" onclick=\"openEvent("+year+","+month+","+iday+","+events[k].id+")\">"+unescape(events[k].title)+"<\/a><\/div>";
-							cell.innerHTML +=  "<div class=\"event\" id=\""+idev+"\"><a href=\"javascript:;\" onclick=\"showEvent("+year+","+month+","+iday+","+events[k].id+")\">"+unescape(events[k].title)+"<\/a><\/div>";
+						for (var k = 0; k < events.length; k++) {
+							var ev = events[k];
+							var catInfo = Calendar.getEventCategoryInfo(ev);
+							var timeStr = Calendar.formatEventTime(ev);
+							var idev = "ev" + ev.id;
+							var clickFn = (ev.editable && mode == "edit") ? "openEvent" : "showEvent";
+							var rawTitle = unescape(ev.title || '');
+							var safeAttrTitle = rawTitle.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+							cellHtml += '<div class="course-cal-event ' + catInfo.badgeClass + (cell.otherMonth ? ' course-cal-event--othermonth' : '') + '" id="' + idev + '" onclick="if(event.stopPropagation)event.stopPropagation(); ' + clickFn + '(' + year + ',' + month + ',' + iday + ',' + ev.id + ');" title="' + safeAttrTitle + '">';
+							cellHtml += '  <div class="course-cal-event__icon">' + catInfo.icon + '</div>';
+							cellHtml += '  <div class="course-cal-event__body">';
+							cellHtml += '    <div class="course-cal-event__title">' + rawTitle + '</div>';
+							if (timeStr) {
+								cellHtml += '    <div class="course-cal-event__time">' + timeStr + '</div>';
+							}
+							cellHtml += '  </div>';
+							cellHtml += '</div>';
 						}
 					}
+				}
+				cellHtml += '</div>';
+				cellHtml += '</div>';
+				cell.innerHTML = cellHtml;
+			} else {
+				cell.innerHTML='';
+				
+				if (mode=="edit"  && permissions) {
+					cell.innerHTML = "<div class=\"addEvent\" id=\"day"+iday+"\"><a class=\"addEventLink\" href=\"javascript:;\" title=\""+_TT._NEW_EVENT+"\" onclick=\"openEvent("+year+","+month+","+iday+",0);\" ><span>"+_TT._NEW_EVENT+"</span><\/a></div>";
+				}
+				
+				cell.innerHTML += this.getDateText ? this.getDateText(date, iday) : iday;
+				
+				cell.innerHTML += "<div class=\"clear\"></div>";
+				
+				//fleo
+				if (this.getDayEvents) {
+						var events = this.getDayEvents(date, year, month, iday);
+						if (events.length) {
+							cell.className += " events_inside";
+							for (var k=0;k<events.length;k++) {
+								var idev="ev"+events[k].id;
+								//cell.innerHTML +=  "<div class=\"event\" id=\""+idev+"\"><a href=\"javascript:;\" onclick=\"openEvent("+year+","+month+","+iday+","+events[k].id+")\">"+unescape(events[k].title)+"<\/a><\/div>";
+								cell.innerHTML +=  "<div class=\"event\" id=\""+idev+"\"><a href=\"javascript:;\" onclick=\"showEvent("+year+","+month+","+iday+","+events[k].id+")\">"+unescape(events[k].title)+"<\/a><\/div>";
+							}
+						}
+				}
 			}
 			
 			
@@ -1018,7 +1258,12 @@ Calendar.prototype._init = function (firstDayOfWeek, date) {
 		if (!(hasdays || this.showsOtherMonths))
 			row.className = "emptyrow";
 	}
-	this.title.innerHTML = _TT._MN[month] + ", " + year;
+	if (this.modernNavTitle) {
+		this.modernNavTitle.innerHTML = _TT._MN[month] + " " + year;
+	}
+	if (this.title) {
+		this.title.innerHTML = _TT._MN[month] + ", " + year;
+	}
 
 	this.table.style.visibility = "visible";
 	this._initMultipleDates();

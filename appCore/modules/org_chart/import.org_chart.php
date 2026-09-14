@@ -41,6 +41,10 @@ class ImportUser extends FormaImport_Destination
     public $tenant_id = null;
     public $charset = '';
 
+    public $current_user_count = 0;
+    public $max_users = null;
+    public bool $user_limit_reached = false;
+
     public $idst_imported = [];
     public $orgchart = [];
 
@@ -92,6 +96,29 @@ class ImportUser extends FormaImport_Destination
         $this->set_password = $params['set_password'];
         $this->manual_password = $params['manual_password'];
         $this->action_on_users = $params['action_on_users'];
+        if (isCloudInstance() && $this->tenant_id !== null) {
+            $tenantId = (int) $this->tenant_id;
+            $query = "SELECT pur.max_users
+                        FROM core_tenant_subscriptions ts
+                        INNER JOIN core_subscription_package_user_ranges pur
+                            ON pur.id = ts.user_range_id
+                        WHERE ts.tenant_id = " . $tenantId . "
+                        AND ts.status = 'active'
+                        LIMIT 1";
+
+            $subscriptionRange = sql_fetch_assoc(sql_query($query));
+
+            if ($subscriptionRange) {
+                $this->max_users = $subscriptionRange['max_users'];
+
+                if ($this->max_users !== null) {
+                    $countQuery = "SELECT COUNT(*) AS user_count FROM core_user WHERE tenant_id = " . $tenantId;
+
+                    $countData = sql_fetch_assoc(sql_query($countQuery));
+                    $this->current_user_count = (int)($countData['user_count'] ?? 0);
+                }
+            }
+        }
     }
 
     public function connect()
@@ -228,6 +255,26 @@ class ImportUser extends FormaImport_Destination
         }
     }
 
+    private function canCreateImportedUser()
+    {
+        if (!isCloudInstance() || $this->tenant_id === null) {
+            return true;
+        }
+
+        if ($this->max_users === null) {
+            return true;
+        }
+
+        return $this->current_user_count < (int) $this->max_users;
+    }
+
+    private function registerImportedUserCount()
+    {
+        if (isCloudInstance() && $this->tenant_id !== null) {
+            ++$this->current_user_count;
+        }
+    }
+
     /**
      * @param array data to insert; is an array with keys the names of cols and
      *				values the data
@@ -361,6 +408,11 @@ class ImportUser extends FormaImport_Destination
         switch ($this->action_on_users) {
             case 'create_and_update':
                 if ($idst === false && !$sameuserid) {
+                    if (!$this->canCreateImportedUser()) {
+                        $this->user_limit_reached = true;
+                        $this->last_error = 'Your subscription has reached its user limit. Please upgrade your subscription package to add another user.';
+                        return false;
+                    }
                     // create a new user
                     $idst = $acl_manager->registerUser(
                         $userid,
@@ -384,6 +436,8 @@ class ImportUser extends FormaImport_Destination
                     if ($idst === false) {
                         $this->last_error = 'Error on insert user';
                         $err = true;
+                    } else {
+                        $this->registerImportedUserCount();
                     }
                 } elseif ($idst !== false) {	//   if ($sameuserid == TRUE) {
                     $result = $acl_manager->updateUser(
@@ -417,6 +471,11 @@ class ImportUser extends FormaImport_Destination
                         ++$a;
                     }
                     $userid = $newuserid;
+                    if (!$this->canCreateImportedUser()) {
+                        $this->user_limit_reached = true;
+                        $this->last_error = 'Your subscription has reached its user limit. Please upgrade your subscription package to add another user.';
+                        return false;
+                    }
 
                     // create a new user
                     $idst = $acl_manager->registerUser(
@@ -441,6 +500,8 @@ class ImportUser extends FormaImport_Destination
                     if ($idst === false) {
                         $this->last_error = 'Error on insert user';
                         $err = true;
+                    } else {
+                        $this->registerImportedUserCount();
                     }
                 }
                 break;
@@ -452,6 +513,11 @@ class ImportUser extends FormaImport_Destination
                     ++$a;
                 }
                 $userid = $newuserid;
+                if (!$this->canCreateImportedUser()) {
+                    $this->user_limit_reached = true;
+                    $this->last_error = 'Your subscription has reached its user limit. Please upgrade your subscription package to add another user.';
+                    return false;
+                }
 
                 // create a new user
                 $idst = $acl_manager->registerUser(
@@ -476,10 +542,17 @@ class ImportUser extends FormaImport_Destination
                 if ($idst === false) {
                     $this->last_error = 'Error on insert user';
                     $err = true;
+                } else {
+                    $this->registerImportedUserCount();
                 }
                 break;
             case 'only_create':
                 if ($idst === false && !$sameuserid) {
+                    if (!$this->canCreateImportedUser()) {
+                        $this->user_limit_reached = true;
+                        $this->last_error = 'Your subscription has reached its user limit. Please upgrade your subscription package to add another user.';
+                        return false;
+                    }
                     // create a new user
                     $idst = $acl_manager->registerUser(
                         $userid,
@@ -503,6 +576,8 @@ class ImportUser extends FormaImport_Destination
                     if ($idst === false) {
                         $this->last_error = 'Error on insert user';
                         $err = true;
+                    } else {
+                        $this->registerImportedUserCount();
                     }
                 } elseif ($idst !== false || $sameuserid) {
                     $idst = false;

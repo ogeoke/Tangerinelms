@@ -28,7 +28,7 @@
             </select>
             </div>
             <div class="col-sm-2" id="g-notification-filter">
-            <a href="javascript:void(0)" id="courseFilter"><i class="fa fa-filter fa-w"></i>&nbsp;Filter</a></div>
+            <a href="javascript:void(0)" id="courseFilter"><i data-lucide="filter"></i>&nbsp;Filter</a></div>
         </div>
         <div class="form-group row" id="g-filterby-course" style="display:none">
             <label for="course_filter" class="col-sm-2 col-form-label">Course Filter</label>

@@ -19,6 +19,7 @@
                         <tr style="background-color: #f0f0f0;">
                             <th>Tenant</th>
                             <th>Subscription</th>
+                            <th>User Range</th>
                             <th>Amount</th>
                             <th>Currency</th>
                             <th>Period</th>
@@ -52,6 +53,11 @@
                                         </div>
                                     </td>
                                     <td>
+                                        <span class="fw-bold">
+                                            <?= htmlspecialchars($payment['user_range']) ?>
+                                        </span>
+                                    </td>
+                                    <td>
                                         <div class="d-flex flex-column">
                                             <span class="fw-bold"><?= number_format($payment['amount'], 2) ?></span>
                                             <?php if ($payment['discount_amount'] > 0): ?>
@@ -77,7 +83,7 @@
                             <tr>
                                 <td colspan="8" class="text-center py-4">
                                     <div class="d-flex flex-column align-items-center">
-                                        <i class="fas fa-receipt fa-5x text-muted mb-2"></i>
+                                        <i data-lucide="receipt" class="lucide-5x text-muted mb-2"></i>
                                         <p class="text-muted">No payment records found</p>
                                     </div>
                                 </td>

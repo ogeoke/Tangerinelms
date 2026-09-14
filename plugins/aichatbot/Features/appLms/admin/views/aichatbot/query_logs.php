@@ -17,7 +17,7 @@
                     <strong><?php echo (int)$stats['total_queries']; ?></strong>
                 </p>
                 <p class="fw-600">
-                    <i class="fa fa-database me-5 text-primary"></i>
+                    <i data-lucide="database" class="me-5 text-primary"></i>
                     Total Queries
                 </p>
             </div>
@@ -31,7 +31,7 @@
                     <strong><?php echo (int)$stats['today_queries']; ?></strong>
                 </p>
                 <p class="fw-600">
-                    <i class="fa fa-calendar-day me-5 text-info"></i>
+                    <i data-lucide="calendar-days" class="me-5 text-info"></i>
                     Today
                 </p>
             </div>
@@ -45,7 +45,7 @@
                     <strong><?php echo (int)$stats['helpful']; ?></strong>
                 </p>
                 <p class="fw-600">
-                    <i class="fa fa-thumbs-up me-5 text-success"></i>
+                    <i data-lucide="thumbs-up" class="me-5 text-success"></i>
                     Helpful
                 </p>
             </div>
@@ -59,7 +59,7 @@
                     <strong><?php echo (int)$stats['not_helpful']; ?></strong>
                 </p>
                 <p class="fw-600">
-                    <i class="fa fa-thumbs-down me-5 text-danger"></i>
+                    <i data-lucide="thumbs-down" class="me-5 text-danger"></i>
                     Not Helpful
                 </p>
             </div>
@@ -118,17 +118,17 @@
                                     <td>
                                         <?php if ($log['rating'] === 1 || $log['rating'] === '1'): ?>
                                             <span class="badge bg-success">
-                                                <i class="fa fa-thumbs-up"></i> Helpful
+                                                <i data-lucide="thumbs-up"></i> Helpful
                                             </span>
 
                                         <?php elseif ($log['rating'] === 0 || $log['rating'] === '0'): ?>
                                             <span class="badge bg-danger">
-                                                <i class="fa fa-thumbs-down"></i> Not Helpful
+                                                <i data-lucide="thumbs-down"></i> Not Helpful
                                             </span>
 
                                         <?php else: ?>
                                             <span class="badge bg-secondary">
-                                                <i class="fa fa-minus-circle"></i> Not Rated
+                                                <i data-lucide="circle-minus"></i> Not Rated
                                             </span>
                                         <?php endif; ?>
                                     </td>
@@ -137,7 +137,7 @@
                                         <button class="btn-sm forma-button view-response-btn"
                                                 data-query="<?php echo htmlspecialchars($log['query'], ENT_QUOTES); ?>"
                                                 data-response="<?php echo htmlspecialchars($log['response'], ENT_QUOTES); ?>">
-                                            <i class="fa fa-eye"></i>
+                                            <i data-lucide="eye"></i>
                                         </button>
                                     </td>
                                 </tr>
@@ -147,7 +147,7 @@
 
                             <tr>
                                 <td colspan="4" class="text-center py-4">
-                                    <i class="fa fa-chart-line fs-30 text-muted d-block mb-2"></i>
+                                    <i data-lucide="chart-line" class="fs-30 text-muted d-block mb-2"></i>
                                     <span class="text-muted">
                                         No AI query logs available yet.
                                     </span>
@@ -264,7 +264,7 @@
 
             <div class="modal-header">
                 <h5 class="modal-title">
-                    <i class="fa fa-robot"></i>
+                    <i data-lucide="bot"></i>
                     AI Response Details
                 </h5>
                 <button type="button" class="close" data-dismiss="modal">

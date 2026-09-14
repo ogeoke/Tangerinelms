@@ -12,21 +12,21 @@ YAHOO.widget.DataTable.Formatter.stdSelect = function(elLiner, oRecord, oColumn,
 YAHOO.widget.DataTable.Formatter.stdModify = function(elLiner, oRecord, oColumn, oData) {
 	var translation = ( YAHOO.DataTableLangManager ? YAHOO.DataTableLangManager.get('_EDIT') : 'Edit' );
 	var id = this.getTableEl().parentNode.id+'_mod_'+oRecord.getData("id");
-	if(oData) elLiner.innerHTML = '<a id="'+id+'" href="'+oData+'" title="'+translation+'">' + '<i class="fa fa-edit"></i></a>';
+	if(oData) elLiner.innerHTML = '<a id="'+id+'" href="'+oData+'" title="'+translation+'">' + '<i data-lucide="pencil"></i></a>';
 	else elLiner.innerHTML = '';
 }
 
 YAHOO.widget.DataTable.Formatter.stdDelete = function(elLiner, oRecord, oColumn, oData) {
 	var translation = ( YAHOO.DataTableLangManager ? YAHOO.DataTableLangManager.get('_DELETE') : 'Delete' );
 	var id = this.getTableEl().parentNode.id+'_del_'+oRecord.getData("id");
-	if(oData)  elLiner.innerHTML = '<a id="'+id+'" href="'+oData+'" title="'+translation+'">'+ '<i class="fa fa-trash"></i></a>';
+	if(oData)  elLiner.innerHTML = '<a id="'+id+'" href="'+oData+'" title="'+translation+'">'+ '<i data-lucide="trash-2"></i></a>';
 	else  elLiner.innerHTML = '';
 }
 
 YAHOO.widget.DataTable.Formatter.dup = function(elLiner, oRecord, oColumn, oData) {
 	var translation = ( YAHOO.DataTableLangManager ? YAHOO.DataTableLangManager.get('_MAKE_A_COPY') : 'Make a copy' );
 	var id = this.getTableEl().parentNode.id+'_dup_'+oRecord.getData("id");
-	if(oData) elLiner.innerHTML = '<a id="'+id+'" href="'+oData+'" title="'+translation+'"><i class="fa fa-copy"></i></a>';
+	if(oData) elLiner.innerHTML = '<a id="'+id+'" href="'+oData+'" title="'+translation+'"><i data-lucide="copy"></i></a>';
 	else elLiner.innerHTML = '';
 }
 

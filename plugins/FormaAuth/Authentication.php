@@ -53,7 +53,7 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
             <label class="fs-4">' . Lang::t("_PASSWORD", "login") . '</label>
             <div class="auth-page__password_visibility">
               <input type="password" id="login_pwd" name="login_pwd" maxlength="255" placeholder="' . Lang::t('_PASSWORD', 'login') . '" required autocomplete="off"/>
-              <i class="fa fa-eye fa-eye-slash" title="Show Password" id="togglePassword"></i>
+              <i data-lucide="eye" title="Show Password" id="togglePassword"></i>
             </div>
           </div>'
                 . (isset($_REQUEST['notuse_plugin']) ? Form::getHidden('notuse_plugin', 'notuse_plugin', 'true') : '')

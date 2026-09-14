@@ -53,13 +53,13 @@
                             <div class="action_buttons">
                                 <?php if ($data['status'] === 'pending') { ?>
                                     <a class="forma-button btn-view btn-sm" title="Remind User" href="index.php?r=alms/coursereco/remind&id=<?= (int)$data['id'] ?>">
-                                        <i class="fa fa-envelope"></i>
+                                        <i data-lucide="mail"></i>
                                     </a>
                                 <?php } ?>
                                 <a class="forma-button__action forma-delete btn-sm ms-2" title="Delete Recommendation"
                                    href="index.php?r=alms/coursereco/delete&id=<?= (int)$data['id'] ?>"
                                    onclick="return confirm('Are you sure you want to delete this recommendation?')">
-                                    <i class="fa fa-trash"></i>
+                                    <i data-lucide="trash-2"></i>
                                 </a>
                             </div>
                         </td>

@@ -61,12 +61,12 @@ foreach ($_langs as $_lang_code => $_lang_data) {
             <div align='center'>     
                 
       <button type='button' class='btn btn-success btn-sm'  onclick='javascript: send_privacy();'>
-          <font color='#ffffff'><span class='glyphicon glyphicon-floppy-saved'></span> " . Lang::t('_SAVE', 'standard') . "</font>
+          <font color='#ffffff'><i data-lucide='save'></i> " . Lang::t('_SAVE', 'standard') . "</font>
         </button>                
           
           
         <button type='button' class='btn btn-danger btn-sm' onclick='javascript:document.location=\"index.php?r=adm/privacypolicy/show\"'>
-          <font color='#ffffff'><span class='glyphicon glyphicon-remove'></span> " . Lang::t('_CANCEL', 'standard') . '</font>
+          <font color='#ffffff'><i data-lucide='x'></i> " . Lang::t('_CANCEL', 'standard') . '</font>
         </button>          
                 
             </div>
@@ -76,12 +76,12 @@ foreach ($_langs as $_lang_code => $_lang_data) {
             <div align='center'>     
                 
       <button type='button' class='btn btn-success btn-sm'  onclick='javascript: add_privacy();'>
-          <font color='#ffffff'><span class='glyphicon glyphicon-floppy-saved'></span> " . Lang::t('_SAVE_BACK', 'report') . "</font>
+          <font color='#ffffff'><i data-lucide='save'></i> " . Lang::t('_SAVE_BACK', 'report') . "</font>
         </button>                
           
           
         <button type='button' class='btn btn-danger btn-sm' onclick='javascript:document.location=\"index.php?r=adm/privacypolicy/show\"'>
-          <font color='#ffffff'><span class='glyphicon glyphicon-remove'></span> " . Lang::t('_CANCEL', 'standard') . '</font>
+          <font color='#ffffff'><i data-lucide='x'></i> " . Lang::t('_CANCEL', 'standard') . '</font>
         </button>          
                 
             </div>

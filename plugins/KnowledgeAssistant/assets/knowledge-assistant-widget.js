@@ -38,6 +38,10 @@
         var send = form ? form.querySelector('button[type="submit"]') : null;
         if (!trigger || !panel || !messages || !form || !input || !send) return;
 
+        function renderLucide(target) {
+            if (window.lucide && window.lucide.createIcons) window.lucide.createIcons({root: target || root});
+        }
+
         var storageKey = 'knowledgeAssistantConversation_' + root.dataset.userId;
 
         function readStoredConversation() {
@@ -81,7 +85,7 @@
             var shortcuts = cachedSuggestions.length ? '<span class="ka-widget__try">Try asking:</span>' + cachedSuggestions.map(function (suggestion) {
                 return '<button type="button" class="ka-starter ka-widget__suggestion" data-question="' + escapeHtml(suggestion.question) + '">' + escapeHtml(suggestion.question) + '</button>';
             }).join('') : '';
-            return '<div class="ka-widget__empty"><span class="ka-widget__avatar"><i class="fa fa-comments"></i></span><strong>How can I help you today?</strong><p>Ask about information in the Knowledge Repository.</p>' + shortcuts + '</div>';
+            return '<div class="ka-widget__empty"><span class="ka-widget__avatar"><i data-lucide="messages"></i></span><strong>How can I help you today?</strong><p>Ask about information in the Knowledge Repository.</p>' + shortcuts + '</div>';
         }
 
         async function refreshSuggestions() {
@@ -96,12 +100,12 @@
         }
 
         function sourceHtml(source) {
-            return '<a class="ka-widget__source" href="' + escapeHtml(source.url) + '"><i class="fa fa-file-text-o" aria-hidden="true"></i><span><strong>' + escapeHtml(source.title) + '</strong><small>' + escapeHtml(String(source.type || '').replace(/_/g, ' ') + (source.section ? ' • ' + source.section : '')) + '</small></span><i class="fa fa-chevron-right" aria-hidden="true"></i></a>';
+            return '<a class="ka-widget__source" href="' + escapeHtml(source.url) + '"><i data-lucide="file-text" aria-hidden="true"></i><span><strong>' + escapeHtml(source.title) + '</strong><small>' + escapeHtml(String(source.type || '').replace(/_/g, ' ') + (source.section ? ' • ' + source.section : '')) + '</small></span><i data-lucide="chevron-right" aria-hidden="true"></i></a>';
         }
 
         function relatedHtml(related) {
             if (!related || !related.length) return '';
-            return '<div class="ka-widget__related"><strong>Related Knowledge</strong>' + related.map(function (item) { return '<a class="ka-widget__source" href="' + escapeHtml(item.url) + '"><i class="fa fa-file-text-o"></i><span><strong>' + escapeHtml(item.title) + '</strong><small>' + escapeHtml([item.type, item.category].filter(Boolean).join(' • ')) + '</small></span><i class="fa fa-chevron-right"></i></a>'; }).join('') + '</div>';
+            return '<div class="ka-widget__related"><strong>Related Knowledge</strong>' + related.map(function (item) { return '<a class="ka-widget__source" href="' + escapeHtml(item.url) + '"><i data-lucide="file-text"></i><span><strong>' + escapeHtml(item.title) + '</strong><small>' + escapeHtml([item.type, item.category].filter(Boolean).join(' • ')) + '</small></span><i data-lucide="chevron-right"></i></a>'; }).join('') + '</div>';
         }
 
         function followUpsHtml(followUps) {
@@ -176,6 +180,7 @@
             if (timestamp && timestamp.date_label) article.dataset.messageDateLabel = timestamp.date_label;
             article.innerHTML = '<div class="ka-widget__message-meta"><span class="ka-widget__message-label">' + (role === 'user' ? 'You' : 'Assistant') + '</span>' + timestampHtml(timestamp) + '</div><div class="ka-widget__bubble">' + escapeHtml(text).replace(/\n/g, '<br>') + '</div>' + (sources && sources.length ? '<div class="ka-widget__sources"><strong>Sources</strong>' + sources.map(sourceHtml).join('') + '</div>' : '') + relatedHtml(related) + followUpsHtml(followUps) + (role === 'assistant' && messageId ? '<div class="ka-widget__feedback" aria-label="Rate this answer"><span>Was this helpful?</span><button type="button" data-rating="1" title="Helpful" aria-label="Helpful">👍</button><button type="button" data-rating="-1" title="Not helpful" aria-label="Not helpful">👎</button></div>' : '');
             messages.appendChild(article);
+            renderLucide(article);
             messages.scrollTop = messages.scrollHeight;
             return article;
         }
@@ -196,7 +201,10 @@
             if (id !== undefined) setConversation(id);
             if (conversationId && renderedConversationId === conversationId) return;
             if (!conversationId || loadingConversation) {
-                if (!conversationId && !messages.children.length) messages.innerHTML = emptyHtml();
+                if (!conversationId && !messages.children.length) {
+                    messages.innerHTML = emptyHtml();
+                    renderLucide(messages);
+                }
                 return;
             }
             loadingConversation = true;
@@ -210,13 +218,17 @@
                 json.data.messages.forEach(function (message) {
                     appendMessage(message.role, message.message, message.sources || [], message.id, message);
                 });
-                if (!json.data.messages.length) messages.innerHTML = emptyHtml();
+                if (!json.data.messages.length) {
+                    messages.innerHTML = emptyHtml();
+                    renderLucide(messages);
+                }
                 setConversation(json.data.conversation_id);
                 renderedConversationId = conversationId;
             } catch (error) {
                 setConversation(0);
                 renderedConversationId = 0;
                 messages.innerHTML = emptyHtml();
+                renderLucide(messages);
             } finally {
                 status.textContent = '';
                 loadingConversation = false;
@@ -225,7 +237,7 @@
 
         function conversationHtml(conversation) {
             var archived = !!conversation.archived;
-            return '<div role="listitem" class="ka-widget__conversation' + (parseInt(conversation.id, 10) === conversationId ? ' is-active' : '') + '" data-conversation-id="' + escapeHtml(conversation.id) + '" data-conversation-title="' + escapeHtml(conversation.title) + '"><button type="button" class="ka-widget__conversation-open"' + (archived ? ' disabled' : '') + (parseInt(conversation.id, 10) === conversationId ? ' aria-current="true"' : '') + '><span class="ka-widget__conversation-title" title="' + escapeHtml(conversation.title) + '">' + escapeHtml(conversation.title || 'New Chat') + '</span><time class="ka-widget__conversation-time" datetime="' + escapeHtml(conversation.updated_at_iso) + '" title="' + escapeHtml(conversation.updated_at_title) + '">' + escapeHtml(conversation.updated_at_display) + '</time></button><button type="button" class="ka-widget__conversation-menu" title="Conversation actions" aria-label="Actions for ' + escapeHtml(conversation.title) + '"><i class="fa fa-ellipsis-v"></i></button><div class="ka-widget__conversation-popover" hidden><button type="button" class="ka-widget__conversation-rename"><i class="fa fa-pencil"></i> Rename chat</button>' + (archived ? '<button type="button" class="ka-widget__conversation-restore"><i class="fa fa-undo"></i> Restore chat</button>' : '<button type="button" class="ka-widget__conversation-archive"><i class="fa fa-archive"></i> Archive chat</button>') + '</div></div>';
+            return '<div role="listitem" class="ka-widget__conversation' + (parseInt(conversation.id, 10) === conversationId ? ' is-active' : '') + '" data-conversation-id="' + escapeHtml(conversation.id) + '" data-conversation-title="' + escapeHtml(conversation.title) + '"><button type="button" class="ka-widget__conversation-open"' + (archived ? ' disabled' : '') + (parseInt(conversation.id, 10) === conversationId ? ' aria-current="true"' : '') + '><span class="ka-widget__conversation-title" title="' + escapeHtml(conversation.title) + '">' + escapeHtml(conversation.title || 'New Chat') + '</span><time class="ka-widget__conversation-time" datetime="' + escapeHtml(conversation.updated_at_iso) + '" title="' + escapeHtml(conversation.updated_at_title) + '">' + escapeHtml(conversation.updated_at_display) + '</time></button><button type="button" class="ka-widget__conversation-menu" title="Conversation actions" aria-label="Actions for ' + escapeHtml(conversation.title) + '"><i data-lucide="ellipsis-vertical"></i></button><div class="ka-widget__conversation-popover" hidden><button type="button" class="ka-widget__conversation-rename"><i data-lucide="pencil"></i> Rename chat</button>' + (archived ? '<button type="button" class="ka-widget__conversation-restore"><i data-lucide="undo-2"></i> Restore chat</button>' : '<button type="button" class="ka-widget__conversation-archive"><i data-lucide="archive"></i> Archive chat</button>') + '</div></div>';
         }
 
         async function loadConversationList(force) {
@@ -239,6 +251,7 @@
                 if (!json.success) throw new Error(json.message || 'Conversations unavailable.');
                 var items = json.data.conversations || [];
                 conversationList.innerHTML = items.length ? items.map(conversationHtml).join('') : '<div class="ka-widget__conversation-empty"><strong>' + (conversationMode === 'archived' ? 'No archived chats' : 'No active chats') + '</strong>' + (conversationMode === 'archived' ? '<span>Chats you archive will appear here.</span>' : '') + '</div>';
+                renderLucide(conversationList);
                 conversationsLoaded = true;
             } catch (ignore) {
                 conversationList.innerHTML = '<div class="ka-widget__conversation-empty">Could not load conversations.</div>';
@@ -262,6 +275,7 @@
             try {
                 await Promise.all([resetConversationState(), refreshSuggestions()]);
                 messages.innerHTML = emptyHtml();
+                renderLucide(messages);
                 setSidebar(false, false);
                 input.focus();
             } catch (error) {
@@ -290,7 +304,8 @@
             if (sidebarLabel) sidebarLabel.textContent = conversationMode === 'archived' ? 'Archived Chats' : 'Recent Chats';
             if (archiveView) {
                 archiveView.dataset.status = conversationMode === 'archived' ? 'active' : 'archived';
-                archiveView.innerHTML = conversationMode === 'archived' ? '<i class="fa fa-chevron-left"></i><span>Recent Chats</span>' : '<i class="fa fa-archive"></i><span>Archived Chats</span><i class="fa fa-chevron-right"></i>';
+                archiveView.innerHTML = conversationMode === 'archived' ? '<i data-lucide="chevron-left"></i><span>Recent Chats</span>' : '<i data-lucide="archive"></i><span>Archived Chats</span><i data-lucide="chevron-right"></i>';
+                renderLucide(archiveView);
             }
             loadConversationList(true);
         }
@@ -377,7 +392,7 @@
                 try {
                     await postConversationAction(root.dataset.archiveUrl, pendingArchiveId);
                     if (conversationId === pendingArchiveId) {
-                        await resetConversationState(); await refreshSuggestions(); messages.innerHTML = emptyHtml();
+                        await resetConversationState(); await refreshSuggestions(); messages.innerHTML = emptyHtml(); renderLucide(messages);
                     }
                     confirmDialog.hidden = true; pendingArchiveId = 0; status.textContent = 'Chat archived.';
                     await loadConversationList(true);

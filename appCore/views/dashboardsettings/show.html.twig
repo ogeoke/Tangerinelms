@@ -105,26 +105,26 @@
                 },
                 { data: 'clone', title: 'Clone', sortable: false, width: '10%',
                     render: function(data, type, row, meta) {
-                        return '<div class="text-center"><a onclick="cloneFunc(' + row.id + ')" href="#" class="forma-button__action forma-edit"><i class="glyphicon glyphicon-duplicate"></i> </a></div>';
+                        return '<div class="text-center"><a onclick="cloneFunc(' + row.id + ')" href="#" class="forma-button__action forma-edit"><i data-lucide="copy"></i> </a></div>';
                     }
                 },
                 { data: 'edit', title: 'Edit', sortable: false, width: '10%',
                     render: function(data, type, row, meta) {
-                        return '<div class="text-center"><a href="' + editUrl + '&dashboard=' + row.id + '" class="forma-button forma-button-v1"><i class="glyphicon glyphicon-pencil"></i> </a></div>';
+                        return '<div class="text-center"><a href="' + editUrl + '&dashboard=' + row.id + '" class="forma-button forma-button-v1"><i data-lucide="pencil"></i> </a></div>';
                     }
                 },
 
                 { data: 'permission', title: 'User assignment', sortable: false, width: '10%',
                     render: function(data, type, row, meta) {
                         var disabled = row.default ? 'disabled' : '';
-                        return '<div class="text-center"><a href="' + permissionUrl + '&id=' + row.id + '&instance=dashboardsetting&load=1" class="forma-button ' + disabled + '"><i class="glyphicon glyphicon-user"></i> </a></div>';
+                        return '<div class="text-center"><a href="' + permissionUrl + '&id=' + row.id + '&instance=dashboardsetting&load=1" class="forma-button ' + disabled + '"><i data-lucide="user"></i> </a></div>';
                     }
                 },
 
                 { data: 'delete', title: 'Delete', sortable: false, width: '10%',
                     render: function(data, type, row, meta) {
                          var disabled = row.default ? 'disabled' : '';
-                        return '<div class="text-center"><button ' + disabled + ' type="button" class="forma-button__action forma-delete btn-del" data-id="' + row.id + '"><i class="glyphicon glyphicon-trash"></i> </button></div>';
+                        return '<div class="text-center"><button ' + disabled + ' type="button" class="forma-button__action forma-delete btn-del" data-id="' + row.id + '"><i data-lucide="trash-2"></i> </button></div>';
                     }
                 },
 
@@ -138,6 +138,9 @@
                 type: "GET",
             },
             drawCallback: function() {
+                if (window.lucide) {
+                    window.lucide.createIcons({root: document.getElementById('layouts') || document});
+                }
                 $('.btn-del').click(function(e) {
                     if (confirm("{{ Lang_translate('_DASHBOARD_LAYOUT_SURE_DEL', 'dashboardsetting') }}")) {
                         var delBtn = $(this);

@@ -166,8 +166,8 @@ cout(
 
         var treecat = $('#treecategory').treeview({
             data: <?php echo json_encode($treeCat); ?>,
-            expandIcon: 'glyphicon glyphicon-folder-close',
-            collapseIcon: ' glyphicon glyphicon-folder-open',
+            expandIcon: 'lucide-folder-closed',
+            collapseIcon: 'lucide-folder-open',
             selectedBackColor: "#73b3ff",
             selectedColor: "black",
             selectable: true,
@@ -199,6 +199,9 @@ cout(
                 });
             }
         });
+        if (window.enableLucideTreeview) {
+            window.enableLucideTreeview(treecat);
+        }
 
         $('#new_assign_step_2').on('submit', function (e) {
             var form = this;

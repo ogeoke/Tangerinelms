@@ -45,7 +45,7 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
             $url = $facebook_service->getAuthorizationUri();
 
             $form = "<a href='" . $url . "'>"
-                    . '<i class="fa fa-facebook"></i>'
+                    . '<i data-lucide="log-in"></i>'
                       . '</a>';
         }
 

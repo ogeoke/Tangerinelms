@@ -459,6 +459,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         }
 
         $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $course_dates = getCourseDates($id_course);
         // send alert
         require_once _base_ . '/lib/lib.eventmanager.php';
 
@@ -467,7 +468,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $msg_composer->setSubjectLangText('email', '_ALERT_SUBJECT_MODCOURSE_INFO', false);
         $msg_composer->setBodyLangText('email', '_ALERT_TEXT_MODCOURSE_INFO', ['[url]' => FormaLms\lib\Get::site_url(),
             '[course_code]' => $_POST['course_code'],
-            '[course]' => $_POST['course_name'], ]);
+            '[course]' => $_POST['course_name'],
+            '[course_start_date]' => $course_dates[0],
+            '[course_end_date]' => $course_dates[1],    
+        ]);
 
         $msg_composer->setBodyLangText('sms', '_ALERT_TEXT_MODCOURSE_INFO_SMS', ['[url]' => FormaLms\lib\Get::site_url(),
             '[course_code]' => $_POST['course_code'],

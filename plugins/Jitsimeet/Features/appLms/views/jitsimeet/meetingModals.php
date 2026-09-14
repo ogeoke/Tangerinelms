@@ -78,7 +78,7 @@
                             <label>Meeting Link</label>
                         </div>
                         <div class="col-md-8">
-                            <button class="forma-button forma-button-v1 copybtn" data-clipboard-text="" id="copybtn" >Copy Meeting Link <i class="fa fa-copy"></i></button>
+                            <button class="forma-button forma-button-v1 copybtn" data-clipboard-text="" id="copybtn" >Copy Meeting Link <i data-lucide="copy"></i></button>
                         </div>
                     </div>
                 </div>

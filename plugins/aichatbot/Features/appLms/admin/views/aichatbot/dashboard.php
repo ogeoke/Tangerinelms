@@ -6,25 +6,25 @@
     <div class="d-flex justify-content-end align-items-center flex-wrap gap-2">
         <a href="index.php?r=alms/aichatbot/documents"
            class="forma-button">
-            <i class="fa fa-database"></i>
+            <i data-lucide="database"></i>
             Manage Knowledge Repository
         </a>
 
         <a href="index.php?r=alms/aichatbot/querylogs"
            class="forma-button forma-button-v2">
-            <i class="fa fa-chart-line"></i>
+            <i data-lucide="chart-line"></i>
             AI Analytics
         </a>
 
         <a href="index.php?r=alms/aichatbot/faqs"
            class="forma-button">
-            <i class="fa fa-question-circle"></i>
+            <i data-lucide="circle-help"></i>
             Manage FAQs
         </a>
 
         <a href="index.php?r=alms/aichatbot/settings"
            class="forma-button forma-button-v1">
-            <i class="fa fa-cog"></i>
+            <i data-lucide="settings"></i>
             AI Settings
         </a>
     </div>
@@ -33,11 +33,11 @@
             <strong>AI Provider:</strong>
             <?php if ($ai_connected): ?>
                 <span class="badge bg-success ms-2">
-                    <i class="fa fa-check"></i> Connected
+                    <i data-lucide="check"></i> Connected
                 </span>
             <?php else: ?>
                 <span class="badge bg-danger ms-2">
-                    <i class="fa fa-times"></i> Disconnected
+                    <i data-lucide="x"></i> Disconnected
                 </span>
             <?php endif; ?>
             <small class="text-muted ms-2">
@@ -60,7 +60,7 @@
                     <strong><?php echo $stats['documents']; ?></strong>
                 </p>
                 <p class="fw-600">
-                    <i class="fa fa-database me-5 text-primary"></i>
+                    <i data-lucide="database" class="me-5 text-primary"></i>
                     Documents
                 </p>
             </div>
@@ -75,7 +75,7 @@
                     <strong><?php echo $stats['chunks']; ?></strong>
                 </p>
                 <p class="fw-600">
-                    <i class="fa fa-layer-group me-5 text-info"></i>
+                    <i data-lucide="layers" class="me-5 text-info"></i>
                     Chunks
                 </p>
             </div>
@@ -90,7 +90,7 @@
                     <strong><?php echo $stats['conversations']; ?></strong>
                 </p>
                 <p class="fw-600">
-                    <i class="fa fa-comments me-5 text-success"></i>
+                    <i data-lucide="messages" class="me-5 text-success"></i>
                     Conversations
                 </p>
             </div>
@@ -105,7 +105,7 @@
                     <strong><?php echo $stats['active_conversations']; ?></strong>
                 </p>
                 <p class="fw-600">
-                    <i class="fa fa-circle me-5 text-warning"></i>
+                    <i data-lucide="circle" class="me-5 text-warning"></i>
                     Active Chats
                 </p>
             </div>
@@ -120,7 +120,7 @@
                     <strong><?php echo $stats['faqs']; ?></strong>
                 </p>
                 <p class="fw-600">
-                    <i class="fa fa-question-circle me-5 text-danger"></i>
+                    <i data-lucide="circle-help" class="me-5 text-danger"></i>
                     FAQs
                 </p>
             </div>
@@ -170,7 +170,7 @@
                             <?php else: ?>
                             <tr>
                                 <td colspan="3" class="text-center py-4">
-                                    <i class="fa fa-comments fs-30 text-muted d-block mb-2"></i>
+                                    <i data-lucide="messages" class="fs-30 text-muted d-block mb-2"></i>
                                     <span class="text-muted">No activity yet.</span>
                                 </td>
                             </tr>

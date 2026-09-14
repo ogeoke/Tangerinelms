@@ -10,10 +10,10 @@ if ($kaDisplayName === '') $kaDisplayName = $kaUsername !== '' ? $kaUsername : '
 $kaCreated = \Plugin\KnowledgeAssistant\Support\KnowledgeChatTimestamp::format((string)$conversation['created_at']);
 $kaUpdated = \Plugin\KnowledgeAssistant\Support\KnowledgeChatTimestamp::format((string)$conversation['updated_at']);
 $kaHeaderActions = [
-        ['label' => 'Back to Conversations', 'url' => 'index.php?r=adm/knowledgeassistant/conversations', 'class' => 'forma-button forma-button-v1', 'icon' => '<i class="fas fa-arrow-left"></i>'],
-        ['label' => $kaIsArchived ? 'Restore' : 'Archive', 'type' => 'button', 'class' => 'forma-button forma-button-v1', 'icon' => '<i class="fas ' . ($kaIsArchived ? 'fa-undo' : 'fa-archive') . '"></i>', 'attributes' => ['type' => 'button', 'data-conversation-action' => $kaIsArchived ? 'restore' : 'archive']],
+        ['label' => 'Back to Conversations', 'url' => 'index.php?r=adm/knowledgeassistant/conversations', 'class' => 'forma-button forma-button-v1', 'icon' => '<i data-lucide="arrow-left"></i>'],
+        ['label' => $kaIsArchived ? 'Restore' : 'Archive', 'type' => 'button', 'class' => 'forma-button forma-button-v1', 'icon' => '<i data-lucide="' . ($kaIsArchived ? 'undo-2' : 'archive') . '"></i>', 'attributes' => ['type' => 'button', 'data-conversation-action' => $kaIsArchived ? 'restore' : 'archive']],
 ];
-if ($canDelete) $kaHeaderActions[] = ['label' => 'Permanently Delete', 'type' => 'button', 'class' => 'forma-button ka-conversation-delete', 'icon' => '<i class="fas fa-trash-alt"></i>', 'attributes' => ['type' => 'button', 'data-conversation-action' => 'delete']];
+if ($canDelete) $kaHeaderActions[] = ['label' => 'Permanently Delete', 'type' => 'button', 'class' => 'forma-button ka-conversation-delete', 'icon' => '<i data-lucide="trash-2"></i>', 'attributes' => ['type' => 'button', 'data-conversation-action' => 'delete']];
 ?>
 <?= getContentHeader('Conversation', [['label' => 'Knowledge AI Assistant', 'url' => 'index.php?r=adm/knowledgeassistant/show'], ['label' => 'Conversations', 'url' => 'index.php?r=adm/knowledgeassistant/conversations'], ['label' => (string)$conversation['title'], 'url' => '#']], 'Administrative read-only conversation view.', $kaHeaderActions) ?>
 <?php $active = 'conversations';
@@ -74,7 +74,7 @@ include __DIR__ . '/_tabs.php'; ?>
                 </div>
                 <div class="ka-admin-transcript-bubble"><?= \Plugin\KnowledgeAssistant\Support\KnowledgeChatMessageFormatter::format((string)$message['message']) ?></div>
                 <?php if ($kaRole === 'assistant' && !empty($message['sources'])): ?>
-                <div class="ka-admin-transcript-sources"><h3><i class="fas fa-link" aria-hidden="true"></i>
+                <div class="ka-admin-transcript-sources"><h3><i data-lucide="link" aria-hidden="true"></i>
                         Sources</h3>
                     <?php $kaSeenSources = [];
                     foreach ($message['sources'] as $source): ?>
@@ -90,10 +90,10 @@ include __DIR__ . '/_tabs.php'; ?>
                             href="index.php?r=adm/knowledgerepo/view&amp;id=<?= $kaSourceId ?>"
                             class="ka-admin-source-card"><?php else: ?>
                         <div class="ka-admin-source-card"><?php endif; ?>
-                            <i class="far fa-file-alt"
+                            <i data-lucide="file-text"
                                aria-hidden="true"></i><span><strong><?= $kaEscape($kaSourceTitle) ?></strong><?php if ($kaSourceMeta !== ''): ?>
                                     <small><?= $kaEscape($kaSourceMeta) ?></small><?php endif; ?></span><?php if ($kaSourceId > 0): ?>
-                                <i class="fas fa-chevron-right" aria-hidden="true"></i><?php endif; ?>
+                                <i data-lucide="chevron-right" aria-hidden="true"></i><?php endif; ?>
                             <?= $kaSourceId > 0 ? '</a>' : '</div>' ?>
                             <?php endforeach; ?>
                         </div>
@@ -111,7 +111,7 @@ include __DIR__ . '/_tabs.php'; ?>
             </article>
         <?php endforeach; ?>
         <?php if (!$messages): ?>
-            <div class="ka-conversation-empty"><i class="far fa-comments" aria-hidden="true"></i>
+            <div class="ka-conversation-empty"><i data-lucide="messages" aria-hidden="true"></i>
                 <h2>No messages were recorded in this conversation.</h2></div><?php endif; ?>
     </section>
 

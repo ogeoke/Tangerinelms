@@ -314,6 +314,32 @@ class TigaAlms extends Model
         return 0;
     }
 
+    public function getUsersGamificationSummary(array $userIdsts, $year_received = null)
+    {
+        $userIdsts = array_values(array_filter(array_unique(array_map('intval', $userIdsts))));
+        if (!$userIdsts) {
+            return [];
+        }
+
+        $year_received = (int)($year_received ?? date('Y'));
+        $query = 'SELECT cu.idst, COALESCE(tl.user_level, 1) AS user_level, COUNT(DISTINCT tub.id) AS badge_count'
+            . ' FROM core_user cu'
+            . ' LEFT JOIN learning_tiga_levels tl ON tl.user_idst=cu.idst AND tl.year_received=' . $year_received
+            . ' LEFT JOIN learning_tiga_userbadges tub ON tub.user_idst=cu.idst AND tub.year_received=' . $year_received
+            . ' WHERE cu.idst IN (' . implode(',', $userIdsts) . ')'
+            . ' GROUP BY cu.idst, COALESCE(tl.user_level, 1)';
+        $res = sql_query($query);
+        $summary = [];
+        while ($res && ($row = $this->db->fetch_assoc($res))) {
+            $summary[(int)$row['idst']] = [
+                'level' => (int)$row['user_level'],
+                'badgeCount' => (int)$row['badge_count'],
+            ];
+        }
+
+        return $summary;
+    }
+
     public function userHasBadge($userId, $badgeId)
     {
         $sql = "SELECT id FROM learning_tiga_userbadges WHERE user_idst = $userId AND badge_id = $badgeId";
@@ -606,16 +632,21 @@ class TigaAlms extends Model
 
         if ($res && $this->db->num_rows($res) > 0) {
             $position = 1;
+            $rowNumber = 0;
             $prevPoints = null;
 
             while ($row = $this->db->fetch_assoc($res)) {
+                ++$rowNumber;
                 $userid = $this->acl_man->relativeId($row['userid']);
+                if ($prevPoints === null || (int)$row['userpoints'] !== (int)$prevPoints) {
+                    $position = $rowNumber;
+                }
                 $output['leaders'][$row['idst']] = [
                     'useridst' => $row['idst'],
                     'fullname' => $row['fullname'],
                     'userpoints' => $row['userpoints'],
                     'userimage' => getUserProfilePicture($row['idst']),
-                    'position' => $row['userpoints'] !== $prevPoints ? $position++ : $position,
+                    'position' => $position,
                 ];
                 $prevPoints = $row['userpoints'];
             }
@@ -631,9 +662,9 @@ class TigaAlms extends Model
             JOIN learning_tiga_points tp ON cu.idst=tp.user_idst
             WHERE tp.year_received = '$currentYear'
               AND cu.userid != ''
-              AND cu.userid NOT IN('/Anonymous')
+              AND cu.userid NOT IN('/Anonymous') $tenant_query
           ) AS ranked
-          WHERE ranked.idst = " . (int)$currentUserIdst . " LIMIT 1";
+          WHERE ranked.idst = " . (int)$currentUserIdst . ' ' . sql_get_limit(1, 0, true);
 
 
         $resCurrent = sql_query($queryCurrent);

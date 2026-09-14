@@ -35,7 +35,8 @@ class Profile_API extends API
      *
      * Route: GET /api/profile
      *
-     * Reuses the existing FormaUser, User_API and UsermanagementAdm data.
+     * Reuses FormaUser, FormaACLManager::getUserProfileDetail() and
+     * UsermanagementAdm data.
      *
      * @param array $params Request parameters
      * @return array Profile data
@@ -54,23 +55,35 @@ class Profile_API extends API
 
             $user_data = $this->aclManager->getUser($idst, false);
 
-            // Custom fields (reuse existing userdetailsbyuserid logic)
+            $profileDetailDefaults = [
+                'date_of_birth' => null,
+                'marital_status' => null,
+                'department' => null,
+                'education_level' => null,
+                'discipline' => null,
+                'professional_cert' => null,
+                'learning_interest' => null,
+                'hobby' => null,
+                'organization_grade' => null,
+                'years_in_org' => null,
+            ];
+            $storedProfileDetail = $this->aclManager->getUserProfileDetail((int)$idst);
+            $profileDetail = array_merge(
+                $profileDetailDefaults,
+                is_array($storedProfileDetail) ? $storedProfileDetail : []
+            );
+
+            unset(
+                $profileDetail['id'],
+                $profileDetail['user_idst'],
+                $profileDetail['created_at'],
+                $profileDetail['updated_at']
+            );
             $customFields = [];
             $userApi = new User_API();
             $details = $userApi->call('userdetailsbyuserid', ['userid' => $userid]);
             if (!empty($details['success']) && !empty($details['details']['custom_fields'])) {
                 $customFields = $details['details']['custom_fields'];
-            }
-
-            // Department / org chart folders
-            $departments = [];
-            try {
-                require_once _adm_ . '/models/UsermanagementAdm.php';
-                $userMan = new UsermanagementAdm();
-                $folders = $userMan->getUserFolders($idst, \Lang::get());
-                $departments = is_array($folders) ? array_values($folders) : [];
-            } catch (\Throwable $e) {
-                $departments = [];
             }
 
             // Language preference
@@ -88,28 +101,27 @@ class Profile_API extends API
             return [
                 'success' => true,
                 'message' => 'Profile fetched successfully',
-                'data' => [
+                'data' => array_merge([
                     'idst' => (int)$idst,
-                    'userid' => $userid,
+                    'userid' => $this->aclManager->relativeId($userid),
                     'firstname' => $currentUser->getFirstName(),
                     'lastname' => $currentUser->getLastName(),
                     'fullname' => $currentUser->getFullName(),
                     'email' => $currentUser->getEmail(),
                     'avatar' => $this->normalizeWebUrl($currentUser->getAvatar()),
                     'valid' => (bool)($user_data[ACL_INFO_VALID] ?? true),
-                    'register_date' => $user_data[ACL_INFO_REGISTER_DATE] ?? null,
+                    'register_date' => $user_data['register_date'] ?? null,
                     'last_enter' => $user_data[ACL_INFO_LASTENTER] ?? null,
                     'language' => $language,
                     'language_code' => $languageCode,
                     'timezone' => Get::cfg('timezone', date_default_timezone_get()),
-                    'department' => count($departments) > 0 ? $departments[0] : null,
-                    'departments' => $departments,
+                ], $profileDetail, [
                     'custom_fields' => $customFields,
-                ],
+                ]),
             ];
         } catch (\Throwable $e) {
             http_response_code(500);
-            return ['success' => false, 'message' => 'An unexpected error occurred: ' . $e->getMessage()];
+            return ['success' => false, 'message' => 'An unexpected error occurred. Please try again later.'];
         }
     }
 }

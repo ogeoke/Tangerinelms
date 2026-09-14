@@ -190,7 +190,7 @@
       . '<label for="la_text">' . Lang::t('_SEARCH', 'admin_lang') . '</label> : '
       . '<div class="input-group">'
       . Form::getSearchInputTextfield('', 'la_text', 'la_text', '', '', 255, '')
-      . '<div class="input-group-btn"><button type="submit" class="btn btn-danger"><span class="glyphicon glyphicon-search"></span></button></div>'
+      . '<div class="input-group-btn"><button type="submit" class="btn btn-danger"><i data-lucide="search"></i></button></div>'
       . '</div>'
       . '</div>'
       . Form::closeForm();

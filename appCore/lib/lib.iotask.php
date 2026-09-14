@@ -874,6 +874,9 @@ class FormaImport
                 }
                 if (!$this->destination->add_row($insrow, $pk)) {
                     $out[$this->source->get_row_index()] = [$pk, $this->destination->get_error()];
+                    if (method_exists($this->destination, 'isUserLimitReached') && $this->destination->isUserLimitReached()) {
+                        break;
+                    }
                 }
             }
             $row = $this->source->get_next_row();

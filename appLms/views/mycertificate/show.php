@@ -103,16 +103,16 @@ $(function() {
                     if(row.on_date){
                         return  `<div class="btn-group mb-5">
                                     <button type="button" class="waves-effect waves-light btn forma-button" onclick="download_certificate( <?php echo $this->id_user; ?>, 0, ${row.id_certificate}, 'pdf',  ${row.idAssociation} );">
-                                        <i class="fas fa-file-pdf"></i> PDF
+                                        <i data-lucide="file-text"></i> PDF
                                     </button>
                                     <button type="button" class="waves-effect waves-light btn forma-button" onclick="download_certificate( <?php echo $this->id_user; ?>, 0, ${row.id_certificate}, 'png',  ${row.idAssociation} );">
-                                        <i class="fas fa-file-image"></i> PNG
+                                        <i data-lucide="file-image"></i> PNG
                                     </button>
                                 </div>`;
                     }else{
                         return `<a class="forma-button" id="pdf_download" title="<?php echo LANG::t('_GENERATE','certificate'); ?>"
                                     href="?r=mycertificate/generateMetaCert&id_certificate=${row.id_certificate}&id_association=${row.idAssociation}&aggCert=1">
-                                    <i class="fas fa-file-pdf"></i> <?php echo LANG::t('_GENERATE','certificate'); ?>
+                                    <i data-lucide="file-text"></i> <?php echo LANG::t('_GENERATE','certificate'); ?>
                                 </a>`;
                     }
        }}

@@ -7,7 +7,7 @@ echo getContentHeader('Knowledge Repository', [['label' => 'Knowledge Repository
             <p>Search products, policies, procedures, frequently asked questions and practical guides.</p></div>
         <form method="get" action="index.php" class="kr-user-search" role="search"><input type="hidden" name="r"
                                                                                           value="lms/knowledgerepo/search"/><i
-                    class="fas fa-search" aria-hidden="true"></i><label class="visually-hidden" for="kr_user_search">Search
+                    data-lucide="search" aria-hidden="true"></i><label class="visually-hidden" for="kr_user_search">Search
                 the knowledge repository</label><input id="kr_user_search" type="search" name="q"
                                                        placeholder="Search products, policies, SOPs, FAQs and guides..."/>
             <button type="submit" class="forma-button">Search</button>
@@ -25,7 +25,7 @@ echo getContentHeader('Knowledge Repository', [['label' => 'Knowledge Repository
             <div><span>Browse</span>
                 <h2>Browse by Category</h2></div>
             <a class="kr-user-section-link" href="index.php?r=lms/knowledgerepo/categories">View all categories <i
-                        class="fas fa-arrow-right"></i></a></div>
+                        data-lucide="arrow-right"></i></a></div>
         <div class="kr-user-category-grid"><?php foreach (array_slice($topCategories, 0, 6) as $category) :
             $showDescription = false;
                 include __DIR__ . '/category-card.php';
@@ -48,12 +48,12 @@ echo getContentHeader('Knowledge Repository', [['label' => 'Knowledge Repository
             <div class="kr-user-compact-list"><?php foreach ($recent as $recentItem) :
                 ?><a
                     href="<?= $krEscape($itemUrl . (int)$recentItem['id']) ?>"><span class="kr-user-list-icon"><i
-                                class="fas fa-file-alt"></i></span><span><strong><?= $krEscape($recentItem['title']) ?></strong><small><?= $krEscape($types[$recentItem['type']] ?? $recentItem['type']) ?><?php if (!empty($recentItem['category_name'])) :
+                                data-lucide="file-text"></i></span><span><strong><?= $krEscape($recentItem['title']) ?></strong><small><?= $krEscape($types[$recentItem['type']] ?? $recentItem['type']) ?><?php if (!empty($recentItem['category_name'])) :
                                     ?> • <?= $krEscape($recentItem['category_name']) ?><?php
                                                                                  endif; ?><?php if (!empty($recentItem['updated_at'])) :
     ?> • <?= $krEscape($krDate($recentItem['updated_at'])) ?><?php
                                                                                  endif; ?></small></span><i
-                            class="fas fa-chevron-right"></i></a>
+                            data-lucide="chevron-right"></i></a>
                                               <?php endforeach; ?></div></section><?php
                                                               endif; ?>
     </div>
@@ -89,7 +89,7 @@ echo getContentHeader('Knowledge Repository', [['label' => 'Knowledge Repository
                                                       endforeach; ?>
                 </select></div>
             <div class="kr-action-group kr-user-filter-actions kr-user-filter-actions--inline">
-                <button type="submit" class="forma-button"><i class="fas fa-search"></i> Search</button>
+                <button type="submit" class="forma-button"><i data-lucide="search"></i> Search</button>
                 <a href="index.php?r=lms/knowledgerepo/show" class="forma-button forma-button-v1">Reset</a></div>
         </form><?php if (!empty($explore)) : ?>
             <div class="kr-user-card-grid kr-user-explore-results"><?php $items = $explore;

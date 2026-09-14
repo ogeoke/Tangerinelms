@@ -75,8 +75,15 @@ class Competencies_API extends API
                 }
 
                 $list[] = [
+                    'id' => (int)$id_competence,
                     'id_competence' => (int)$id_competence,
                     'name' => $name ?: ('Competence ' . $id_competence),
+                    'category' => !empty($info) && !empty($info->id_category)
+                        ? (string)$model->getCategoryName((int)$info->id_category, \Lang::get())
+                        : null,
+                    'level' => null,
+                    'score' => (float)$data->score_got,
+                    'dateAttained' => !empty($data->last_assign_date) ? date(DATE_ATOM, strtotime($data->last_assign_date)) : null,
                     'description' => $description,
                     'score_got' => (float)$data->score_got,
                     'last_assign_date' => !empty($data->last_assign_date) ? $data->last_assign_date : null,
@@ -95,7 +102,7 @@ class Competencies_API extends API
             ];
         } catch (\Throwable $e) {
             http_response_code(500);
-            return ['success' => false, 'message' => 'An unexpected error occurred: ' . $e->getMessage()];
+            return ['success' => false, 'message' => 'An unexpected error occurred. Please try again later.'];
         }
     }
 }

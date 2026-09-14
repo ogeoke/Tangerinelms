@@ -154,8 +154,8 @@ function renderWebpagePopups($popups)
                 </div>
                 <div class="modal-body" id="popupDescription"></div>
                 <div class="modal-footer">
-                    <button id="prevBtn" class="forma-button"><i class="fa fa-chevron-left me-2"></i>Previous</button>
-                    <button id="nextBtn" class="forma-button">Next <i class="fa fa-chevron-right ms-3"></i></button>
+                    <button id="prevBtn" class="forma-button"><i data-lucide="chevron-left" class="me-2"></i>Previous</button>
+                    <button id="nextBtn" class="forma-button">Next <i data-lucide="chevron-right" class="ms-3"></i></button>
                 </div>
             </div>
         </div>
@@ -1200,11 +1200,13 @@ if (!function_exists('is1GovSource')) {
 
 function getCoursesWithPendingApprovalRequests()
 {
+    $tenant_query = getTenantQuery("learning_course", "c");
      $query = "SELECT cu.idCourse, c.name, COUNT(*) AS waiting_count
                     FROM learning_courseuser AS cu
                     INNER JOIN learning_course AS c
                         ON c.idCourse = cu.idCourse
-                    WHERE cu.waiting = 1
+                    WHERE cu.waiting = 1 
+                        $tenant_query 
                     GROUP BY cu.idCourse, c.name
                     ORDER BY waiting_count DESC, c.name ASC LIMIT 3";
 
@@ -1221,4 +1223,13 @@ function getCoursesWithPendingApprovalRequests()
     }
 
     return $courses;
+}
+
+function getCourseDates($id_course)
+{
+    $query = 'SELECT date_begin, date_end
+            FROM %lms_course
+            WHERE idCourse = ' . (int) $id_course;
+
+    return sql_fetch_row(sql_query($query)) ?: ['', ''];
 }

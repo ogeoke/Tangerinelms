@@ -4122,4 +4122,35 @@ class UsermanagementAdm extends Model implements Accessible
                 return '';
         }
     }
+
+    public function canCreateUser($tenantId)
+    {
+        if ($tenantId === null) {
+            return true;
+        }
+        $tenantId = (int)$tenantId;       
+        $query = "SELECT pur.max_users
+                    FROM core_tenant_subscriptions ts
+                    INNER JOIN core_subscription_package_user_ranges pur
+                        ON pur.id = ts.user_range_id
+                    WHERE ts.tenant_id = " . $tenantId . "
+                    AND ts.status = 'active'
+                    LIMIT 1
+                ";
+
+        $subscriptionRange = sql_fetch_assoc(sql_query($query));
+
+        if (!$subscriptionRange || $subscriptionRange['max_users'] === null) {
+            return true;
+        }
+
+        $maxUsers = (int)$subscriptionRange['max_users'];
+
+        $countQuery = "SELECT COUNT(*) AS user_count FROM core_user WHERE tenant_id = " . $tenantId;
+
+        $countData = sql_fetch_assoc(sql_query($countQuery));
+        $currentUserCount = (int)($countData['user_count'] ?? 0);
+
+        return $currentUserCount < $maxUsers;
+    }
 }

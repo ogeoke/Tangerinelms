@@ -43,7 +43,13 @@
                 </div>
 
                 <!-- FullCalendar Container -->
-                <div id="calendar" class="dask evt-cal course-calendar-fullcal min-h-400" data-dashboard-layout-id="{{ dashboardLayoutId }}"></div>
+                <div class="course-calendar-wrapper position-relative">
+                    <div id="calendar" class="dask evt-cal course-calendar-fullcal min-h-400" data-dashboard-layout-id="{{ dashboardLayoutId }}"></div>
+                    <div id="calendar-loading-overlay" class="course-calendar-loading-overlay">
+                        <div class="course-calendar-spinner"></div>
+                        <span class="course-calendar-loading-text">Loading...</span>
+                    </div>
+                </div>
             </div>
         </div>
 

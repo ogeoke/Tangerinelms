@@ -1106,6 +1106,64 @@ div.calendar.course-calendar-card {
   }
 }
 
+/* Dashboard Calendar Loading Overlay */
+.course-calendar-wrapper {
+  position: relative;
+  min-height: 400px;
+}
+
+.course-calendar-loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  border-radius: 8px;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: all;
+}
+
+.course-calendar-loading-overlay.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.course-calendar-spinner {
+  width: 38px;
+  height: 38px;
+  border: 3.5px solid rgba(0, 0, 0, 0.08);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: courseCalSpinner 0.75s linear infinite;
+}
+
+@keyframes courseCalSpinner {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.course-calendar-loading-text {
+  margin-top: 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #4b5563;
+}
+
+
 
 .line_answer .image .tox.tox-tinymce {
   height: 200px !important;

@@ -195,6 +195,12 @@
 
     CalendarApp.prototype.loadCalendarEvents = function (start, end, callback) {
         var $this = this;
+        var $loader = $('#calendar-loading-overlay');
+        if ($loader.length === 0 && $this.$calendar.length) {
+            $loader = $('<div id="calendar-loading-overlay" class="course-calendar-loading-overlay"><div class="course-calendar-spinner"></div><span class="course-calendar-loading-text">Loading...</span></div>');
+            $this.$calendar.parent().addClass('position-relative').append($loader);
+        }
+        $loader.removeClass('is-hidden');
         var actions = ['getElearningCalendar', 'getClassroomCalendar', 'getReservationCalendar', 'getCourseCalendar'];
 
         Promise.all(actions.map(action =>
@@ -273,6 +279,10 @@
             });
 
             callback(allEvents);
+            $loader.addClass('is-hidden');
+        }).catch(() => {
+            callback([]);
+            $loader.addClass('is-hidden');
         });
     };
 
@@ -317,6 +327,12 @@
             eventClick: function(calEvent, jsEvent, view) { $this.onEventClick(calEvent, jsEvent, view); },
             events: function(start, end, timezone, callback) {
                 $this.loadCalendarEvents(start, end, callback);
+            },
+            loading: function(isLoading) {
+                var $loader = $('#calendar-loading-overlay');
+                if ($loader.length) {
+                    $loader.toggleClass('is-hidden', !isLoading);
+                }
             }
         });
 

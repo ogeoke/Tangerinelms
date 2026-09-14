@@ -199,11 +199,27 @@ class CourseLms extends Model
             }
         }
 
+        $has_date_begin = !empty($parsedData['date_begin']) && $parsedData['date_begin'] !== '0000-00-00' && $parsedData['date_begin'] !== '0000-00-00 00:00:00' && strtotime($parsedData['date_begin']) > 0 && (int)date('Y', strtotime($parsedData['date_begin'])) > 1970;
+        $has_date_end = !empty($parsedData['date_end']) && $parsedData['date_end'] !== '0000-00-00' && $parsedData['date_end'] !== '0000-00-00 00:00:00' && strtotime($parsedData['date_end']) > 0 && (int)date('Y', strtotime($parsedData['date_end'])) > 1970;
+
+        if ($has_date_begin && $has_date_end) {
+            $parsedData['has_dates'] = true;
+            $parsedData['date_begin_formatted'] = date('d M Y', strtotime($parsedData['date_begin']));
+            $parsedData['date_end_formatted'] = date('d M Y', strtotime($parsedData['date_end']));
+            $parsedData['dates_range_formatted'] = $parsedData['date_begin_formatted'] . ' → ' . $parsedData['date_end_formatted'];
+        } else {
+            $parsedData['has_dates'] = false;
+            $parsedData['date_begin_formatted'] = '';
+            $parsedData['date_end_formatted'] = '';
+            $parsedData['dates_range_formatted'] = '';
+        }
+
         $parsedData['is_enrolled'] = !empty($infoEnroll);
         if ($parsedData['is_enrolled']) {
             $parsedData['level'] = $infoEnroll['level'];
         }
 
+        $parsedData['waiting'] = ($infoEnroll && array_key_exists('waiting', $infoEnroll)) ? ($infoEnroll['waiting'] || $infoEnroll['status'] === 4) : false; //4 = overbooked
         if ($parsedData['is_enrolled']) {
             $parsedData['canEnter'] = Man_Course::canEnterCourse($parsedData)['can'];
         } else {
@@ -212,7 +228,6 @@ class CourseLms extends Model
         $parsedData['editions'] = false;
         $parsedData['course_full'] = false;
         $parsedData['in_cart'] = false;
-        $parsedData['waiting'] = ($infoEnroll && array_key_exists('waiting', $infoEnroll)) ? ($infoEnroll['waiting'] || $infoEnroll['status'] === 4) : false; //4 = overbooked
         switch ($parsedData['course_type']) {
             case 'elearning':
                 if (!empty($infoEnroll)) {

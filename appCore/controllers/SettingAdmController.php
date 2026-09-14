@@ -350,19 +350,93 @@ class SettingAdmController extends AdmController
 
     public function bulkimport()
     {
-        $templateArr = [
-            ['name' => 'User Creation Template', 'filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/users_import.csv"],
-            ['name' => 'Course Creation Template', 'filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/CourseImport.csv"],
-            ['name' => 'Course Enrollment Template', 'filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/CourseUserImport.csv"],
-            ['name' => 'Test Question Upload Template (CSV)', 'filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/test_question_template.csv"],
-            ['name' => 'Bulk Question Upload Template (With Feedback Option)', 'filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/bulk_question_gift_maker_feedback.xlsx"],
-            ['name' => 'Bulk Question Upload Template (Without Feedback Option)', 'filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/bulk_question_gift_maker_no_feedback.xlsx"],
-        ];
+        $templateArr = $this->getBulkImportTemplates();
+
+        foreach ($templateArr as $key => &$template) {
+            $template['download_url'] = 'index.php?r=adm/setting/downloadbulkimporttemplate&template=' . rawurlencode($key);
+        }
+        unset($template);
 
         $this->render('bulkimport', [
                 'import_templates' => $templateArr,
             ]
         );
+    }
+
+    public function downloadbulkimporttemplate()
+    {
+        $templateKey = FormaLms\lib\Get::req('template', DOTY_ALPHANUM, '');
+        $templates = $this->getBulkImportTemplates();
+
+        if (!isset($templates[$templateKey])) {
+            http_response_code(404);
+            header('Content-Type: text/plain; charset=utf-8');
+            echo 'Template not found.';
+            exit;
+        }
+
+        $template = $templates[$templateKey];
+        $filePath = _files_lms_ . '/templates/' . $template['filename'];
+
+        if (!is_file($filePath) || !is_readable($filePath)) {
+            http_response_code(404);
+            header('Content-Type: text/plain; charset=utf-8');
+            echo 'Template file is unavailable.';
+            exit;
+        }
+
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+        session_write_close();
+
+        $filename = $template['filename'];
+        header('Content-Type: ' . $template['content_type']);
+        header('Content-Disposition: attachment; filename="' . $filename . '"; filename*=UTF-8\'\'' . rawurlencode($filename));
+        header('Content-Length: ' . filesize($filePath));
+        header('Cache-Control: private, no-store, no-cache, must-revalidate');
+        header('Pragma: no-cache');
+        header('Expires: 0');
+        header('X-Content-Type-Options: nosniff');
+
+        readfile($filePath);
+        exit;
+    }
+
+    private function getBulkImportTemplates(): array
+    {
+        return [
+            'users' => [
+                'name' => 'User Creation Template',
+                'filename' => 'users_import.csv',
+                'content_type' => 'text/csv; charset=utf-8',
+            ],
+            'courses' => [
+                'name' => 'Course Creation Template',
+                'filename' => 'CourseImport.csv',
+                'content_type' => 'text/csv; charset=utf-8',
+            ],
+            'enrollments' => [
+                'name' => 'Course Enrollment Template',
+                'filename' => 'CourseUserImport.csv',
+                'content_type' => 'text/csv; charset=utf-8',
+            ],
+            'testquestions' => [
+                'name' => 'Test Question Upload Template (CSV)',
+                'filename' => 'test_question_template.csv',
+                'content_type' => 'text/csv; charset=utf-8',
+            ],
+            'questionsfeedback' => [
+                'name' => 'Bulk Question Upload Template (With Feedback Option)',
+                'filename' => 'bulk_question_gift_maker_feedback.xlsx',
+                'content_type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            ],
+            'questionsnofeedback' => [
+                'name' => 'Bulk Question Upload Template (Without Feedback Option)',
+                'filename' => 'bulk_question_gift_maker_no_feedback.xlsx',
+                'content_type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            ],
+        ];
     }
 
     public function banners()

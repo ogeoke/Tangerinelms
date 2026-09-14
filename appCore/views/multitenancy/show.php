@@ -13,7 +13,7 @@
                     </div>
                     <div class="col-auto">
                         <a href="index.php?r=adm/multitenancy/create_package" class="forma-button" title="Create New Package">
-                            <i class="fas fa-plus"></i> Create New Package
+                            <i data-lucide="plus"></i> Create New Package
                         </a>
                         <button type="button" class="forma-button" data-bs-toggle="modal" data-bs-target="#courseLibraryModal" title="Manage Course Library">
                             <i class="fas fa-book"></i> Course Library
@@ -56,10 +56,10 @@
                                 <?php echo $package['is_active'] ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Inactive</span>'; ?>
                             </td>
                             <td>
-                                <a href="index.php?r=adm/multitenancy/edit_package&id=<?php echo $package['id']; ?>" class="btn-sm forma-button"><i class="fa fa-edit"></i> Edit</a>
+                                <a href="index.php?r=adm/multitenancy/edit_package&id=<?php echo $package['id']; ?>" class="btn-sm forma-button"><i data-lucide="pencil"></i> Edit</a>
 
                                 <?php if (!$package['is_trial']): ?>
-                                    <a href="index.php?r=adm/multitenancy/delete_package&id=<?php echo $package['id']; ?>" class="btn btn-sm btn-danger" onclick="return confirm('Delete this package?')"><i class="fa fa-trash"></i> Delete</a>
+                                    <a href="index.php?r=adm/multitenancy/delete_package&id=<?php echo $package['id']; ?>" class="btn btn-sm btn-danger" onclick="return confirm('Delete this package?')"><i data-lucide="trash-2"></i> Delete</a>
                                 <?php endif; ?>
 
                             </td>

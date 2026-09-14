@@ -93,20 +93,20 @@ $columns = [
 
 $rel_action_over = '<a id="sel_course_competences_over" '
     . 'href="index.php?r=' . $this->base_link_competence . '/assign_to_course&id_course=' . (int) $id_course . '">'
-		. '<i class="fa fa-file-circle-plus me-5"></i>'
+		. '<i data-lucide="file-plus-2" class="me-5"></i>'
     . '<span>' . Lang::t('_ADD', 'competences') . '</span></a>'
     . ($has_scores ? '<a id="mod_course_competences_over" '
     . 'href="index.php?r=' . $this->base_link_competence . '/mod_course_competences&id_course=' . (int) $id_course . '">'
-		. '<i class="fa fa-edit me-5"></i>'
+		. '<i data-lucide="pencil" class="me-5"></i>'
     . '<span>' . Lang::t('_MOD', 'competences') . '</span></a>' : '');
 
 $rel_action_bottom = '<a id="sel_course_competences_bottom" '
     . 'href="index.php?r=' . $this->base_link_competence . '/assign_to_course&id_course=' . (int) $id_course . '">'
-		. '<i class="fa fa-file-circle-plus me-5"></i>'
+		. '<i data-lucide="file-plus-2" class="me-5"></i>'
     . '<span>' . Lang::t('_ADD', 'competences') . '</span></a>'
     . ($has_scores ? '<a id="mod_course_competences_over" '
     . 'href="index.php?r=' . $this->base_link_competence . '/mod_course_competences&id_course=' . (int) $id_course . '">'
-		. '<i class="fa fa-edit me-5"></i>'
+		. '<i data-lucide="pencil" class="me-5"></i>'
     . '<span>' . Lang::t('_MOD', 'competences') . '</span></a>' : '');
 
 $this->widget('table', [

@@ -642,8 +642,12 @@ class FormaConnectorFormaCourseUser extends FormaConnector
         }
         if ($re_ins) {
             if ($this->sendnotify == 1) {
+                $course_dates = getCourseDates($id_course);
                 $array_subst = ['[url]' => FormaLms\lib\Get::site_url(),
-                    '[course]' => $course_name, ];
+                    '[course]' => $course_name, 
+                    '[course_start_date]' => $course_dates[0],
+                    '[course_end_date]' => $course_dates[1],
+                ];
 
                 // message to user that is waiting
                 $msg_composer = new EventMessageComposer();
@@ -677,8 +681,9 @@ class FormaConnectorFormaCourseUser extends FormaConnector
         }
         if ($re_ins) {
             if ($this->sendnotify == 1) {
+                $course_dates = getCourseDates($arr_id['id_course']);
                 $array_subst = ['[url]' => FormaLms\lib\Get::site_url(),
-                    '[course]' => $arr_id['course_name'], ];
+                    '[course]' => $arr_id['course_name'], '[course_start_date]' => $course_dates[0], '[course_end_date]' => $course_dates[1], ];
 
                 // message to user that is waiting
                 $msg_composer = new EventMessageComposer();

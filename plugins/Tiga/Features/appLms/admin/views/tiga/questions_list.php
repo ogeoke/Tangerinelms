@@ -30,7 +30,7 @@
                                     <td>
                                         <div class="btn-group">
                                             <button type="button" class="forma-button dropdown-toggle" data-toggle="dropdown">
-                                            <i class="fa fa-cog"></i>
+                                            <i data-lucide="settings"></i>
                                             </button>
                                             <ul class="dropdown-menu">
                                                 <li>

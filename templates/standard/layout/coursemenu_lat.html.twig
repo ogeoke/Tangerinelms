@@ -27,14 +27,14 @@
                         <div class="section-coourse__progress-bar" style="width: {{ stats.perc_completed }}%;"></div>
                     </div>
                     <span class="section-coourse__progress-text">{{ stats.perc_completed }}% complete</span>
-                    <span class="glyphicon glyphicon-signal section-coourse__stats-icon" aria-hidden="true" data-bs-toggle="modal" data-bs-target="#formaModal" title="View Statistics"></span>
+                    <i data-lucide="signal" class="section-coourse__stats-icon" aria-hidden="true" data-bs-toggle="modal" data-bs-target="#formaModal" title="View Statistics"></i>
                 </div>
                 {% endif %}
             </div>
         </div>
     </div>
     
-    <!-- Dark Green Pill Menu Bar -->
+    <!-- Pill Menu Bar -->
     <div class="section-coourse__menu col-xs-12">
         <div class="section-coourse__nav-bar">
             <!-- Dropdown area -->
@@ -203,7 +203,7 @@
 					'next .section-coourse__progress-container': 'This progress bar shows how much of the course you have completed.',
 				},
 				{
-					'next .glyphicon-signal': ' Click this icon to view detailed statistics and insights for this course.',
+					'next .lucide-signal': ' Click this icon to view detailed statistics and insights for this course.',
 					'shape': 'circle',
 				},
 				{
@@ -292,22 +292,22 @@
 				{#<table class="folder-view__table course-objects table table-responsive">#}
 					{#<tr>#}
 						{#<td class="course-objects__item course-objects__item--icon">#}
-							{#<span class="glyphicon glyphicon-film"></span>#}
+							{#<i data-lucide="film"></i>#}
 						{#</td>#}
 						{#<td class="course-objects__item course-objects__item--name">#}
 							{#filename.extension#}
 						{#</td>#}
 						{#<td class="course-objects__item course-objects__item--action">#}
-							{#<span class="glyphicon glyphicon-search"></span>#}
+							{#<i data-lucide="search"></i>#}
 						{#</td>#}
 						{#<td class="course-objects__item course-objects__item--action">#}
-							{#<span class="glyphicon glyphicon-pencil"></span>#}
+							{#<i data-lucide="pencil"></i>#}
 						{#</td>#}
 						{#<td class="course-objects__item course-objects__item--action">#}
-							{#<span class="glyphicon glyphicon-wrench"></span>#}
+							{#<i data-lucide="wrench"></i>#}
 						{#</td>#}
 						{#<td class="course-objects__item course-objects__item--action">#}
-							{#<span class="glyphicon glyphicon-chevron-up"></span>#}
+							{#<i data-lucide="chevron-up"></i>#}
 						{#</td>#}
 						{#<td class="course-objects__item course-objects__item--action">#}
 						{#</td>#}
@@ -321,19 +321,19 @@
 								{#<ul class="dropdown-menu">#}
 									{#<li>#}
 										{#<a href="#">#}
-											{#<span class="glyphicon glyphicon-signal" aria-hidden="true"></span>#}
+										{#<i data-lucide="signal" aria-hidden="true"></i>#}
 											{#<strong>Example 1</strong>#}
 										{#</a>#}
 									{#</li>#}
 									{#<li>#}
 										{#<a href="#">#}
-											{#<span class="glyphicon glyphicon-signal" aria-hidden="true"></span>#}
+										{#<i data-lucide="signal" aria-hidden="true"></i>#}
 											{#<strong>Example 2</strong>#}
 										{#</a>#}
 									{#</li>#}
 									{#<li>#}
 										{#<a href="#">#}
-											{#<span class="glyphicon glyphicon-signal" aria-hidden="true"></span>#}
+										{#<i data-lucide="signal" aria-hidden="true"></i>#}
 											{#<strong>Example 3</strong>#}
 										{#</a>#}
 									{#</li>#}
@@ -343,22 +343,22 @@
 					{#</tr>#}
 					{#<tr>#}
 						{#<td class="course-objects__item course-objects__item--icon">#}
-							{#<span class="glyphicon glyphicon-film"></span>#}
+							{#<i data-lucide="film"></i>#}
 						{#</td>#}
 						{#<td class="course-objects__item course-objects__item--name">#}
 							{#filename.extension#}
 						{#</td>#}
 						{#<td class="course-objects__item course-objects__item--action">#}
-							{#<span class="glyphicon glyphicon-search"></span>#}
+							{#<i data-lucide="search"></i>#}
 						{#</td>#}
 						{#<td class="course-objects__item course-objects__item--action">#}
-							{#<span class="glyphicon glyphicon-pencil"></span>#}
+							{#<i data-lucide="pencil"></i>#}
 						{#</td>#}
 						{#<td class="course-objects__item course-objects__item--action">#}
-							{#<span class="glyphicon glyphicon-wrench"></span>#}
+							{#<i data-lucide="wrench"></i>#}
 						{#</td>#}
 						{#<td class="course-objects__item course-objects__item--action">#}
-							{#<span class="glyphicon glyphicon-chevron-up"></span>#}
+							{#<i data-lucide="chevron-up"></i>#}
 						{#</td>#}
 						{#<td class="course-objects__item course-objects__item--action">#}
 						{#</td>#}
@@ -372,19 +372,19 @@
 								{#<ul class="dropdown-menu">#}
 									{#<li>#}
 										{#<a href="#">#}
-											{#<span class="glyphicon glyphicon-signal" aria-hidden="true"></span>#}
+										{#<i data-lucide="signal" aria-hidden="true"></i>#}
 											{#<strong>Example 1</strong>#}
 										{#</a>#}
 									{#</li>#}
 									{#<li>#}
 										{#<a href="#">#}
-											{#<span class="glyphicon glyphicon-signal" aria-hidden="true"></span>#}
+										{#<i data-lucide="signal" aria-hidden="true"></i>#}
 											{#<strong>Example 2</strong>#}
 										{#</a>#}
 									{#</li>#}
 									{#<li>#}
 										{#<a href="#">#}
-											{#<span class="glyphicon glyphicon-signal" aria-hidden="true"></span>#}
+										{#<i data-lucide="signal" aria-hidden="true"></i>#}
 											{#<strong>Example 3</strong>#}
 										{#</a>#}
 									{#</li>#}
@@ -394,22 +394,22 @@
 					{#</tr>#}
 					{#<tr>#}
 						{#<td class="course-objects__item course-objects__item--icon">#}
-							{#<span class="glyphicon glyphicon-film"></span>#}
+							{#<i data-lucide="film"></i>#}
 						{#</td>#}
 						{#<td class="course-objects__item course-objects__item--name">#}
 							{#filename.extension#}
 						{#</td>#}
 						{#<td class="course-objects__item course-objects__item--action">#}
-							{#<span class="glyphicon glyphicon-search"></span>#}
+							{#<i data-lucide="search"></i>#}
 						{#</td>#}
 						{#<td class="course-objects__item course-objects__item--action">#}
-							{#<span class="glyphicon glyphicon-pencil"></span>#}
+							{#<i data-lucide="pencil"></i>#}
 						{#</td>#}
 						{#<td class="course-objects__item course-objects__item--action">#}
-							{#<span class="glyphicon glyphicon-wrench"></span>#}
+							{#<i data-lucide="wrench"></i>#}
 						{#</td>#}
 						{#<td class="course-objects__item course-objects__item--action">#}
-							{#<span class="glyphicon glyphicon-chevron-up"></span>#}
+							{#<i data-lucide="chevron-up"></i>#}
 						{#</td>#}
 						{#<td class="course-objects__item course-objects__item--action">#}
 						{#</td>#}
@@ -423,19 +423,19 @@
 								{#<ul class="dropdown-menu">#}
 									{#<li>#}
 										{#<a href="#">#}
-											{#<span class="glyphicon glyphicon-signal" aria-hidden="true"></span>#}
+										{#<i data-lucide="signal" aria-hidden="true"></i>#}
 											{#<strong>Example 1</strong>#}
 										{#</a>#}
 									{#</li>#}
 									{#<li>#}
 										{#<a href="#">#}
-											{#<span class="glyphicon glyphicon-signal" aria-hidden="true"></span>#}
+										{#<i data-lucide="signal" aria-hidden="true"></i>#}
 											{#<strong>Example 2</strong>#}
 										{#</a>#}
 									{#</li>#}
 									{#<li>#}
 										{#<a href="#">#}
-											{#<span class="glyphicon glyphicon-signal" aria-hidden="true"></span>#}
+										{#<i data-lucide="signal" aria-hidden="true"></i>#}
 											{#<strong>Example 3</strong>#}
 										{#</a>#}
 									{#</li>#}

@@ -5,7 +5,7 @@
 
 {% if permissions.add == true %}
     {% if categoryCount > 0 %}
-        <a id="addcategory_bottom"   href="index.php?r=alms/communication/add" title="{{ Lang_translate('_ADD', 'standard') }}"><i class="fa fa-file-circle-plus me-5"></i><span>{{ Lang_translate('_ADD', 'standard') }}</span></a>
+        <a id="addcategory_bottom"   href="index.php?r=alms/communication/add" title="{{ Lang_translate('_ADD', 'standard') }}"><i data-lucide="file-plus-2" class="me-5"></i><span>{{ Lang_translate('_ADD', 'standard') }}</span></a>
     {% else %}
         {{ Lang_translate('_CATEGORY_MISSING', 'communication') }}
     {% endif %}
@@ -63,11 +63,11 @@
         ];
 
         if(permissions['mod'] == true ) {
-            columns.push({data: 'editUrl', title: '<span><i class="fa fa-edit" title="{{ Lang_translate("_MOD", "admin_lang") }}"></i></span>', sortable: true});
-            columns.push({data: 'usersUrl', title: '<span><i class="fa fa-user-plus" title="{{ Lang_translate("_ASSIGN_USERS", "admin_lang") }}"></i></span>', sortable: true});
+            columns.push({data: 'editUrl', title: '<span><i data-lucide="pencil" title="{{ Lang_translate("_MOD", "admin_lang") }}"></i></span>', sortable: true});
+            columns.push({data: 'usersUrl', title: '<span><i data-lucide="user-plus" title="{{ Lang_translate("_ASSIGN_USERS", "admin_lang") }}"></i></span>', sortable: true});
         }
         if(permissions['del'] == true ) {
-            columns.push({data: 'deleteUrl', title: '<span><i class="fa fa-trash" title="{{ Lang_translate("_DEL", "admin_lang") }}"></i></span>', sortable: true});
+            columns.push({data: 'deleteUrl', title: '<span><i data-lucide="trash-2" title="{{ Lang_translate("_DEL", "admin_lang") }}"></i></span>', sortable: true});
         }
         var rows = [];
 
@@ -77,21 +77,21 @@
             item.content = content;
 
             // Determine icon based on access_entity
-            var userIconClass = (parseInt(item.access_entity) > 0) ? 'fa-user-plus' : 'fa-bullhorn';
+            var userIconName = (parseInt(item.access_entity) > 0) ? 'user-plus' : 'megaphone';
 
             // Edit icon
             link = '<a id="edit' + item.id_comm + '" href="' + item.editUrl + '" title="{{ Lang_translate("_MOD", "admin_lang") }}">' +
-                '<i class="fas fa-edit"></i></a>';
+                '<i data-lucide="pencil"></i></a>';
             item.editUrl = link;
 
             // Assign Users icon
             link = '<a id="assign' + item.id_comm + '" href="' + item.usersUrl + '" title="{{ Lang_translate("_ASSIGN_USERS", "admin_lang") }}">' +
-                '<i class="fas ' + userIconClass + '"></i></a>';
+                '<i data-lucide="' + userIconName + '"></i></a>';
             item.usersUrl = link;
 
             // Delete icon
             link = '<a id="delete' + item.id_comm + '" onclick="event.preventDefault();delFunc(' + item.id_comm + ', this)" href="' + item.deleteUrl + '" title="{{ Lang_translate("_DEL", "admin_lang") }}">' +
-                '<i class="fas fa-trash-alt"></i></a>';
+                '<i data-lucide="trash-2"></i></a>';
             item.deleteUrl = link;
 
             // Push updated row
@@ -140,9 +140,9 @@
                 "label": data.node.label,
                 "parentLabel": data.node.parentLabel,
                 "countCommunications": data.node.countObjects,
-                "filterUrl": '<a id="'+data.node.id+'" href="'+data.node.filterUrl+'" title="{{ Lang_translate("_EXPORT_XML", "admin_lang") }}"><i class="fa fa-file-xml"></i></a>',
-                "editUrl": '<a id="'+data.node.id+'" href="'+data.node.editUrl+'" title="{{ Lang_translate("_MOD", "admin_lang") }}"><i class="fa fa-pencil"></i></a>',
-                "deleteUrl": '<a id="'+data.node.id+'" href="'+data.node.deleteUrl+'" title="{{ Lang_translate("_DEL", "admin_lang") }}"><i class="fa fa-trash"></i></a>'
+                "filterUrl": '<a id="'+data.node.id+'" href="'+data.node.filterUrl+'" title="{{ Lang_translate("_EXPORT_XML", "admin_lang") }}"><i data-lucide="file-code"></i></a>',
+                "editUrl": '<a id="'+data.node.id+'" href="'+data.node.editUrl+'" title="{{ Lang_translate("_MOD", "admin_lang") }}"><i data-lucide="pencil"></i></a>',
+                "deleteUrl": '<a id="'+data.node.id+'" href="'+data.node.deleteUrl+'" title="{{ Lang_translate("_DEL", "admin_lang") }}"><i data-lucide="trash-2"></i></a>'
                 } ).draw();
             }
         }

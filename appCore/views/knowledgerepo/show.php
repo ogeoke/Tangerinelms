@@ -2,32 +2,32 @@
 include __DIR__ . "/partials/_view.php";
 $headerActions = [];
 if (!empty($permissions['manage_categories'])) {
-    $headerActions[] = ['label' => 'Categories', 'url' => 'index.php?r=adm/knowledgerepo/categories', 'class' => 'forma-button forma-button-v1 kr-header-secondary-mobile', 'icon' => '<i class="fas fa-sitemap"></i>'];
+    $headerActions[] = ['label' => 'Categories', 'url' => 'index.php?r=adm/knowledgerepo/categories', 'class' => 'forma-button forma-button-v1 kr-header-secondary-mobile', 'icon' => '<i data-lucide="network"></i>'];
 }
 if (!empty($permissions['manage_tags'])) {
-    $headerActions[] = ['label' => 'Tags', 'url' => 'index.php?r=adm/knowledgerepo/tags', 'class' => 'forma-button forma-button-v1 kr-header-secondary-mobile', 'icon' => '<i class="fas fa-tags"></i>'];
+    $headerActions[] = ['label' => 'Tags', 'url' => 'index.php?r=adm/knowledgerepo/tags', 'class' => 'forma-button forma-button-v1 kr-header-secondary-mobile', 'icon' => '<i data-lucide="tags"></i>'];
 }
 if (!empty($permissions['add'])) {
-    $headerActions[] = ['label' => 'New Knowledge', 'url' => 'index.php?r=adm/knowledgerepo/create', 'class' => 'forma-button kr-action-primary-mobile', 'icon' => '<i class="fas fa-plus"></i>'];
+    $headerActions[] = ['label' => 'New Knowledge', 'url' => 'index.php?r=adm/knowledgerepo/create', 'class' => 'forma-button kr-action-primary-mobile', 'icon' => '<i data-lucide="plus"></i>'];
 }
 echo getContentHeader('Knowledge Repository', [['label' => 'Knowledge Repository', 'url' => 'index.php?r=adm/knowledgerepo/show']], "Manage your organization's products, policies, SOPs, FAQs and other knowledge content.", $headerActions);
 $typeLabels = ['product' => 'Product', 'policy' => 'Policy', 'sop' => 'SOP', 'faq' => 'FAQ', 'general' => 'General'];
 ?>
 <div class="kr-page">
-    <div class="kr-stat-grid"><?php foreach ([['', 'total', 'fa-file-alt', 'Total Items', 'total_items'], ['&filter_status=published', 'published', 'fa-check-circle', 'Published', 'published'], ['&filter_status=draft', 'draft', 'fa-file', 'Draft', 'draft'], ['&filter_status=expired', 'expired', 'fa-exclamation-triangle', 'Expired', 'expired']] as $stat) : ?>
+    <div class="kr-stat-grid"><?php foreach ([['', 'total', 'file-text', 'Total Items', 'total_items'], ['&filter_status=published', 'published', 'circle-check', 'Published', 'published'], ['&filter_status=draft', 'draft', 'file', 'Draft', 'draft'], ['&filter_status=expired', 'expired', 'triangle-alert', 'Expired', 'expired']] as $stat) : ?>
             <a href="index.php?r=adm/knowledgerepo/show<?= $stat[0] ?>" class="kr-stat-card kr-stat--<?= $stat[1] ?>">
-            <span class="kr-stat-icon"><i class="fas <?= $stat[2] ?>"></i></span><span><span
+            <span class="kr-stat-icon"><i data-lucide="<?= $stat[2] ?>"></i></span><span><span
                         class="kr-stat-label"><?= $stat[3] ?></span><strong
                         class="kr-stat-value"><?= (int)$stats[$stat[4]] ?></strong></span></a><?php
                               endforeach; ?>
-        <div class="kr-stat-card kr-stat--views"><span class="kr-stat-icon"><i class="fas fa-eye"></i></span><span><span
+        <div class="kr-stat-card kr-stat--views"><span class="kr-stat-icon"><i data-lucide="eye"></i></span><span><span
                         class="kr-stat-label">Views (30 days)</span><strong
                         class="kr-stat-value"><?= (int)$stats['views_30d'] ?></strong></span></div>
     </div>
     <form method="get" action="index.php" class="kr-filter-bar"><input type="hidden" name="r"
                                                                        value="adm/knowledgerepo/show"/><input
                 type="hidden" name="per_page" value="<?= (int)$perPage ?>"/><input type="hidden" name="page" value="1"/>
-        <div class="kr-search-field"><i class="fas fa-search"></i><label class="visually-hidden"
+        <div class="kr-search-field"><i data-lucide="search"></i><label class="visually-hidden"
                                                                          for="filter_text"><?= $krEscape(Lang::t('_SEARCH', 'standard')) ?></label><input
                     type="text" id="filter_text" name="filter_text" class="form-control"
                     value="<?= $krEscape($filters['search']) ?>" placeholder="Search knowledge..."/>
@@ -42,9 +42,9 @@ $typeLabels = ['product' => 'Product', 'policy' => 'Policy', 'sop' => 'SOP', 'fa
               <?php endforeach; ?>
         <div class="kr-action-group kr-filter-actions">
             <button type="submit" class="forma-button kr-filter-button"><i
-                        class="fas fa-search"></i> <?= $krEscape(Lang::t('_SEARCH', 'standard')) ?></button>
+                        data-lucide="search"></i> <?= $krEscape(Lang::t('_SEARCH', 'standard')) ?></button>
             <a href="index.php?r=adm/knowledgerepo/show" class="forma-button forma-button-v1 kr-filter-button"><i
-                        class="fas fa-redo-alt"></i> <?= $krEscape(Lang::t('_RESET', 'standard')) ?></a></div>
+                        data-lucide="redo-2"></i> <?= $krEscape(Lang::t('_RESET', 'standard')) ?></a></div>
     </form>
     <section class="kr-items-card">
         <header class="kr-items-header">
@@ -61,17 +61,17 @@ $typeLabels = ['product' => 'Product', 'policy' => 'Policy', 'sop' => 'SOP', 'fa
                     <tr>
                         <th>
                             <a href="<?= $krEscape($queryBase . '&sort=title&dir=' . (($dir === 'asc' && $sort === 'title') ? 'desc' : 'asc')) ?>">Title
-                                <i class="fas fa-sort"></i></a></th>
+                                <i data-lucide="arrow-up-down"></i></a></th>
                         <th>Type</th>
                         <th>Status</th>
                         <th>Category</th>
                         <th>Tags</th>
                         <th>
                             <a href="<?= $krEscape($queryBase . '&sort=published_at&dir=' . (($dir === 'asc' && $sort === 'published_at') ? 'desc' : 'asc')) ?>">Published
-                                <i class="fas fa-sort"></i></a></th>
+                                <i data-lucide="arrow-up-down"></i></a></th>
                         <th>
                             <a href="<?= $krEscape($queryBase . '&sort=updated_at&dir=' . (($dir === 'asc' && $sort === 'updated_at') ? 'desc' : 'asc')) ?>">Last
-                                Modified <i class="fas fa-sort"></i></a></th>
+                                Modified <i data-lucide="arrow-up-down"></i></a></th>
                         <th>Actions</th>
                     </tr>
                     </thead>
@@ -80,7 +80,7 @@ $typeLabels = ['product' => 'Product', 'policy' => 'Policy', 'sop' => 'SOP', 'fa
                         <tr>
                         <td class="kr-col-title"><?php if (!empty($listItem['is_featured'])) :
                             ?><i
-                                    class="kr-star fas fa-star" title="Featured"></i>
+                                    data-lucide="star" class="kr-star" title="Featured"></i>
                                                  <?php endif; ?><a
                                     href="index.php?r=adm/knowledgerepo/view&amp;id=<?= (int)$listItem['id'] ?>"><?= $krEscape($listItem['title']) ?></a>
                         </td>
@@ -107,28 +107,28 @@ $typeLabels = ['product' => 'Product', 'policy' => 'Policy', 'sop' => 'SOP', 'fa
                         <td class="kr-actions-cell">
                             <div class="knr-action-dropdown">
                                 <button class="kr-action-btn" type="button" aria-haspopup="menu" aria-expanded="false"
-                                        aria-label="Actions"><i class="fas fa-ellipsis-v"></i></button>
+                                        aria-label="Actions"><i data-lucide="ellipsis-vertical"></i></button>
                                 <ul class="kr-action-menu-source" hidden>
                                     <li><a class="dropdown-item"
                                            href="index.php?r=adm/knowledgerepo/view&amp;id=<?= (int)$listItem['id'] ?>"><i
-                                                    class="fas fa-eye"></i> View</a>
+                                                    data-lucide="eye"></i> View</a>
                                     </li><?php if (!empty($permissions['mod'])) : ?>
                                         <li><a class="dropdown-item"
                                                href="index.php?r=adm/knowledgerepo/edit&amp;id=<?= (int)$listItem['id'] ?>"><i
-                                                    class="fas fa-edit"></i> <?= $krEscape(Lang::t('_MOD', 'standard')) ?>
+                                                    data-lucide="pencil"></i> <?= $krEscape(Lang::t('_MOD', 'standard')) ?>
                                         </a>
                                         </li>
                                          <?php endif; ?><?php if (!empty($permissions['publish']) && $listItem['status'] !== 'published') : ?>
                                         <li>
                                         <button type="button" class="dropdown-item kr-publish"
-                                                data-id="<?= (int)$listItem['id'] ?>"><i class="fas fa-check"></i>
+                                                data-id="<?= (int)$listItem['id'] ?>"><i data-lucide="check"></i>
                                             Publish
                                         </button>
                                         </li>
                                          <?php endif; ?><?php if (!empty($permissions['publish']) && $listItem['status'] !== 'archived') : ?>
                                         <li>
                                         <button type="button" class="dropdown-item kr-archive"
-                                                data-id="<?= (int)$listItem['id'] ?>"><i class="fas fa-archive"></i>
+                                                data-id="<?= (int)$listItem['id'] ?>"><i data-lucide="archive"></i>
                                             Archive
                                         </button></li>
                                          <?php endif; ?><?php if (!empty($permissions['del'])) : ?>
@@ -138,7 +138,7 @@ $typeLabels = ['product' => 'Product', 'policy' => 'Policy', 'sop' => 'SOP', 'fa
                                         <li>
                                         <button type="button" class="dropdown-item text-danger kr-delete"
                                                 data-id="<?= (int)$listItem['id'] ?>"><i
-                                                    class="fas fa-trash"></i> <?= $krEscape(Lang::t('_DEL', 'standard')) ?>
+                                                    data-lucide="trash-2"></i> <?= $krEscape(Lang::t('_DEL', 'standard')) ?>
                                         </button></li>
                                          <?php endif; ?></ul>
                             </div>
@@ -151,15 +151,15 @@ $typeLabels = ['product' => 'Product', 'policy' => 'Policy', 'sop' => 'SOP', 'fa
             include __DIR__ . '/partials/_pagination.php'; ?>
         <?php else : ?>
             <div class="kr-empty-state"><?php if ($hasFilters) :
-                ?><i class="fas fa-search"></i><p>Try adjusting your
+                ?><i data-lucide="search"></i><p>Try adjusting your
                 filters or create new knowledge.</p><a href="index.php?r=adm/knowledgerepo/show"
                                                        class="forma-button forma-button-v1"><i
-                        class="fas fa-redo-alt"></i> Reset Filters</a>
+                        data-lucide="redo-2"></i> Reset Filters</a>
                                         <?php else :
-                                            ?><i class="fas fa-book-open"></i><p>
+                                            ?><i data-lucide="book-open"></i><p>
                 No knowledge items have been created yet.</p><?php if (!empty($permissions['add'])) :
                     ?><a
-                    href="index.php?r=adm/knowledgerepo/create" class="forma-button"><i class="fas fa-plus"></i> New
+                    href="index.php?r=adm/knowledgerepo/create" class="forma-button"><i data-lucide="plus"></i> New
                 Knowledge</a>
                                                              <?php endif; ?><?php
                                         endif; ?></div><?php

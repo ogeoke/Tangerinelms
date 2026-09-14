@@ -277,14 +277,14 @@ window.CourseReport = (function ($) {
       if (_active) {
         if (_showIcon) {
           _parsed.push(
-            '<a href="' + _link + '"><i class="fa fa-check"></i></a>',
+            '<a href="' + _link + '"><i data-lucide="check"></i></a>',
           );
         } else {
           _parsed.push('<a href="' + _link + '">' + elem.value + "</a>");
         }
       } else {
         if (_showIcon) {
-          _parsed.push('<span><i class="fa fa-check"></i></span>');
+          _parsed.push('<span><i data-lucide="check"></i></span>');
         } else {
           _parsed.push("<span>" + elem.value + "</span>");
         }
@@ -324,7 +324,7 @@ window.CourseReport = (function ($) {
       createVideoModal(id);
       _student +=
         `<td id="proctoringRow" class="student__total-result">
-        <button type="button" class="forma-button" title="View Proctoring Video" data-bs-toggle="modal" data-bs-target=#${id}><i class="fa fa-eye" aria-hidden="true"></i></button>
+        <button type="button" class="forma-button" title="View Proctoring Video" data-bs-toggle="modal" data-bs-target=#${id}><i data-lucide="eye" aria-hidden="true"></i></button>
         </td>`;
 
       document.getElementById("proctoringTH").removeAttribute("hidden");

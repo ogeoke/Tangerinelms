@@ -115,8 +115,8 @@
                                         echo '<td>' . $model->getStatusBadge($record['approval_status']) . '</td>';
                                         if($activeTab == 'pending_approval'){
                                             echo '<td>
-                                            <a class="forma-button btn-view btn-sm" title="View Object Detail" href="../appLms/index.php?modname=organization&op=custom_playitem&edit=1&id_item='. $record['objectDet']['idOrg'] .'" target="_BLANK"><i class="fa fa-eye"></i> Preview</a>
-                                             <!--<a class="forma-button forma-button-v1 btn-download btn-sm" title="Download Log" href="index.php?r=alms/contentapproval/downloadlog&id='.$log['id'].'"><i class="fa fa-download"></i></a>-->
+                                            <a class="forma-button btn-view btn-sm" title="View Object Detail" href="../appLms/index.php?modname=organization&op=custom_playitem&edit=1&id_item='. $record['objectDet']['idOrg'] .'" target="_BLANK"><i data-lucide="eye"></i> Preview</a>
+                                             <!--<a class="forma-button forma-button-v1 btn-download btn-sm" title="Download Log" href="index.php?r=alms/contentapproval/downloadlog&id='.$log['id'].'"><i data-lucide="download"></i></a>-->
                                         </td>';
                                         }
 

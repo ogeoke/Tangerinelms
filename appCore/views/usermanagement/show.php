@@ -28,7 +28,7 @@ $titles = [
   if ($permissions['approve_waiting_user'] && $num_waiting_users > 0) {
     $_other_links .= '<a class="  me-20" href="index.php?r=' . $this->link . '/show_waiting" '
       . ' title="' . Lang::t('_WAITING_USERS', 'admin_directory') . '">'
-      . '<i class="fa fa-user-clock"></i>'
+      . '<i data-lucide="user-round"></i>'
       . '<span style="padding-left:5px;">' . Lang::t('_WAITING_USERS', 'admin_directory') . ' (' . $num_waiting_users . ')</span>'
       . '</a>';
   }
@@ -36,13 +36,13 @@ $titles = [
   if ($permissions['view_deleted_user'] && FormaLms\lib\Get::sett('register_deleted_user', 'off') == 'on') {
     $_other_links .= '<a class=" me-20" href="index.php?r=' . $this->link . '/show_deleted" '
       . ' title="' . Lang::t('_DELETED_USER_LIST', 'profile') . '" id="show_deleted_users">'
-      . '<i class="fa fa-user-times"></i>'
+      . '<i data-lucide="user-x"></i>'
       . '<span style="padding-left:5px;">' . Lang::t('_DELETED_USER_LIST', 'profile') . ' (' . $num_deleted_users . ')</span>'
       . '</a>';
   }
   $_other_links .= '<a class=" me-20" href="index.php?r=' . $this->link . '/show_incompleteprofiles" '
     . ' title="View Incompelete profile Users" id="incomplete_users_action">'
-    . '<i class="fa fa-user-edit"></i>'
+    . '<i data-lucide="user-round-pen"></i>'
     . '<span style="padding-left:5px;">Incomplete Profile Users (' . $num_incompleteprofile_users . ')</span>'
     . '</a>';
 
@@ -52,7 +52,7 @@ $titles = [
           . 'title="Reset all LDAP user passwords to \'ldap\'" '
           . 'id="reset_ldap_passwords_action" '
           . 'onclick="return confirm(\'Are you sure you want to reset all LDAP user passwords?\');">'
-          . '<i class="fa fa-key"></i>'
+          . '<i data-lucide="key"></i>'
           . '<span style="padding-left:5px;">Reset LDAP Passwords</span>'
           . '</a>';
   }
@@ -83,13 +83,13 @@ $titles = [
     $tree_rel_action = ($permissions['add_org'] ?
       '<a class="  me-20" id="add_org_folder" href="' . ($this->model->isFolderEnabled($selected_orgchart, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) ? 'ajax.adm_server.php?r=' . $this->link . '/addfolder_dialog&id=' . (int) $selected_orgchart . '" ' : '" style="visibility:hidden"')
       . ' title="' . Lang::t('_ORGCHART_ADDNODE', 'organization_chart') . '">'
-      . '<i class="fa fa-folder-plus"></i>'
+      . '<i data-lucide="folder-plus"></i>'
       . '<span style="padding-left:5px;">' . Lang::t('_ORGCHART_ADDNODE', 'organization_chart') . '</span>'
       . '</a>' : '')
       . ($permissions['add_user'] ?
         '<a class="  me-20" id="import_users_action" href="' . ($this->model->isFolderEnabled($selected_orgchart, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) ? 'index.php?r=' . $this->link . '/importusers&id=' . (int) $selected_orgchart . '" ' : '" style="visibility:hidden"')
         . ' title="' . Lang::t('_ORG_CHART_IMPORT_USERS', 'organization_chart') . '">'
-        . '<i class="fa fa-file-import"></i>'
+        . '<i data-lucide="file-input"></i>'
         . '<span style="padding-left:5px;">' . Lang::t('_ORG_CHART_IMPORT_USERS', 'organization_chart') . '</span>'
         . '</a>' : '');
 
@@ -202,11 +202,11 @@ $titles = [
     }
 
     //set columns
-    $icon_profile = '<span title="' . Lang::t('_DETAILS', 'admin_directory') . '">' . '<i class="fa fa-search"></i></span>';
-    $icon_orgbranch = '<span title="' . Lang::t('_REMOVE_FROM_NODE', 'organization_chart') . '">' . '<i class="fa fa-user-times"></i></span>';
-    $icon_suspend = '<span title="' . Lang::t('_SUSPEND', 'standard') . '">' . '<i class="fa fa-user-lock"></i></span>';
-    $icon_mod = '<span title="' . Lang::t('_MOD', 'standard') . '">' . '<i class="fa fa-edit"></i></span>';
-    $icon_del = '<span title="' . Lang::t('_DEL', 'standard') . '">' . '<i class="fa fa-trash"></i></span>';
+    $icon_profile = '<span title="' . Lang::t('_DETAILS', 'admin_directory') . '">' . '<i data-lucide="search"></i></span>';
+    $icon_orgbranch = '<span title="' . Lang::t('_REMOVE_FROM_NODE', 'organization_chart') . '">' . '<i data-lucide="user-x"></i></span>';
+    $icon_suspend = '<span title="' . Lang::t('_SUSPEND', 'standard') . '">' . '<i data-lucide="user-lock"></i></span>';
+    $icon_mod = '<span title="' . Lang::t('_MOD', 'standard') . '">' . '<i data-lucide="pencil"></i></span>';
+    $icon_del = '<span title="' . Lang::t('_DEL', 'standard') . '">' . '<i data-lucide="trash-2"></i></span>';
 
     $columns_arr = [];
     $columns_arr[] = ['key' => 'userid', 'label' => Lang::t('_USERNAME'), 'sortable' => true, 'formatter' => 'UserManagement.labelFormatter'];
@@ -259,7 +259,7 @@ $titles = [
     }
 
     $rel_action = ($permissions['add_user'] ? '<a class="" href="ajax.adm_server.php?r=' . $this->link . '/create" >'
-      . '<i class="fa fa-user-plus me-5"></i>'
+      . '<i data-lucide="user-plus" class="me-5"></i>'
       . '<span>' . Lang::t('_NEW_USER', 'admin_directory') . '</span>'
       . '</a>' : '');
 

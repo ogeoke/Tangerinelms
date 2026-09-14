@@ -213,7 +213,7 @@ class OneGovAuthService
     <div class="onegov-error-container">
         <div class="onegov-error-card">
             <div class="onegov-error-icon-box">
-                <i class="fa fa-exclamation-circle"></i>
+                <i data-lucide="circle-alert"></i>
             </div>
             <h3 class="onegov-error-title">Authentication Error</h3>
             <p class="onegov-error-text">Direct access to the LMS via URL is not permitted. Please sign in through the official 1Gov portal to access your courses.</p>
@@ -225,7 +225,7 @@ class OneGovAuthService
 
             <a href="<?= $escapedRedirect ?: '#' ?>" class="onegov-error-btn">
                 Go to 1Gov Portal
-                <i class="fa fa-arrow-right" style="margin-left: 8px;"></i>
+                <i data-lucide="arrow-right" style="margin-left: 8px;"></i>
             </a>
         </div>
     </div>

@@ -85,9 +85,9 @@ if (empty($activeTab) || (!in_array($activeTab, ['login_reminder', 'start_remind
                                                 <td>' . $interval['hours'] . '</td>
                                                 <td>' . $interval['mins'] . '</td>
                                                 <td class="dt-right">
-                                                    <button type="button" class="forma-button forma-button-v1" data-bs-toggle="modal" data-bs-target="#intervalModal" data-rtype="course_login" data-intervalId="' . $interval['id'] . '" data-days="' . $interval['days'] . '" data-hours="' . $interval['hours'] . '" data-mins="' . $interval['mins'] . '"><i class="fa fa-edit"></i> Edit</button>
+                                                    <button type="button" class="forma-button forma-button-v1" data-bs-toggle="modal" data-bs-target="#intervalModal" data-rtype="course_login" data-intervalId="' . $interval['id'] . '" data-days="' . $interval['days'] . '" data-hours="' . $interval['hours'] . '" data-mins="' . $interval['mins'] . '"><i data-lucide="pencil"></i> Edit</button>
                                                     <a class="forma-button__action forma-delete" href="index.php?r=alms/coursereminder/deleteInterval&amp;id=' . $interval['id'] . '&amp;activeTab=login_reminder" onclick="return confirm(\'Are you sure you want to delete this reminder interval?\')">
-                                                    <i class="fa fa-trash"></i> Delete
+                                                    <i data-lucide="trash-2"></i> Delete
                                                     </a>
                                                 </td>
                                             </tr>';
@@ -165,9 +165,9 @@ if (empty($activeTab) || (!in_array($activeTab, ['login_reminder', 'start_remind
                                                 <td>' . $interval['hours'] . '</td>
                                                 <td>' . $interval['mins'] . '</td>
                                                 <td class="dt-right">
-                                                    <button type="button" class="forma-button forma-button-v1" data-bs-toggle="modal" data-bs-target="#intervalModal" data-rtype="course_start" data-intervalId="' . $interval['id'] . '" data-days="' . $interval['days'] . '" data-hours="' . $interval['hours'] . '" data-mins="' . $interval['mins'] . '"><i class="fa fa-edit"></i> Edit</button>
+                                                    <button type="button" class="forma-button forma-button-v1" data-bs-toggle="modal" data-bs-target="#intervalModal" data-rtype="course_start" data-intervalId="' . $interval['id'] . '" data-days="' . $interval['days'] . '" data-hours="' . $interval['hours'] . '" data-mins="' . $interval['mins'] . '"><i data-lucide="pencil"></i> Edit</button>
                                                     <a class="forma-button__action forma-delete" href="index.php?r=alms/coursereminder/deleteInterval&amp;id=' . $interval['id'] . '&amp;activeTab=start_reminder" onclick="return confirm(\'Are you sure you want to delete this reminder interval?\')">
-                                                    <i class="fa fa-trash"></i> Delete
+                                                    <i data-lucide="trash-2"></i> Delete
                                                     </a>
                                                 </td>
                                             </tr>';
@@ -245,9 +245,9 @@ if (empty($activeTab) || (!in_array($activeTab, ['login_reminder', 'start_remind
                                                 <td>' . $interval['hours'] . '</td>
                                                 <td>' . $interval['mins'] . '</td>
                                                 <td class="dt-right">
-                                                    <button type="button" class="forma-button forma-button-v1" data-bs-toggle="modal" data-bs-target="#intervalModal" data-rtype="course_end" data-intervalId="' . $interval['id'] . '" data-days="' . $interval['days'] . '" data-hours="' . $interval['hours'] . '" data-mins="' . $interval['mins'] . '"><i class="fa fa-edit"></i> Edit</button>
+                                                    <button type="button" class="forma-button forma-button-v1" data-bs-toggle="modal" data-bs-target="#intervalModal" data-rtype="course_end" data-intervalId="' . $interval['id'] . '" data-days="' . $interval['days'] . '" data-hours="' . $interval['hours'] . '" data-mins="' . $interval['mins'] . '"><i data-lucide="pencil"></i> Edit</button>
                                                     <a class="forma-button__action forma-delete" href="index.php?r=alms/coursereminder/deleteInterval&amp;id=' . $interval['id'] . '&amp;activeTab=end_reminder" onclick="return confirm(\'Are you sure you want to delete this reminder interval?\')">
-                                                    <i class="fa fa-trash"></i> Delete
+                                                    <i data-lucide="trash-2"></i> Delete
                                                     </a>
                                                 </td>
                                             </tr>';

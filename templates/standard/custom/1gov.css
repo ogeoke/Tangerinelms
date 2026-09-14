@@ -603,6 +603,7 @@ body.theme-primary.light-skin.fixed .wrapper {
 
 .theme-primary.light-skin .main-header .push-btn i,
 .theme-primary.light-skin .main-header .push-btn i.text-white,
+.theme-primary.light-skin .main-header .push-btn .header-icon,
 .theme-primary.light-skin .main-header .push-btn span,
 .theme-primary.light-skin .main-header .push-btn span.icon-Align-left,
 .theme-primary.light-skin .main-header .push-btn span.icon-Align-left span {
@@ -615,11 +616,13 @@ body.theme-primary.light-skin.fixed .wrapper {
 
 .theme-primary.light-skin .main-header .push-btn:hover i,
 .theme-primary.light-skin .main-header .push-btn:hover i.text-white,
+.theme-primary.light-skin .main-header .push-btn:hover .header-icon,
 .theme-primary.light-skin .main-header .push-btn:hover span,
 .theme-primary.light-skin .main-header .push-btn:hover span.icon-Align-left,
 .theme-primary.light-skin .main-header .push-btn:hover span.icon-Align-left span,
 .theme-primary.light-skin .main-header .push-btn:focus i,
 .theme-primary.light-skin .main-header .push-btn:focus i.text-white,
+.theme-primary.light-skin .main-header .push-btn:focus .header-icon,
 .theme-primary.light-skin .main-header .push-btn:focus span,
 .theme-primary.light-skin .main-header .push-btn:focus span.icon-Align-left,
 .theme-primary.light-skin .main-header .push-btn:focus span.icon-Align-left span {
@@ -1713,6 +1716,7 @@ html body.theme-violet.light-skin.sidebar-mini.sidebar-collapse .sidebar-menu > 
 /* Fix focus state turning hamburger icon white/invisible against the white header */
 .theme-primary.light-skin .onegov-main-header .push-btn:focus,
 .theme-primary.light-skin .onegov-main-header .push-btn:focus i,
+.theme-primary.light-skin .onegov-main-header .push-btn:focus .header-icon,
 .theme-primary.light-skin .onegov-main-header .push-btn:focus span,
 .theme-primary.light-skin .onegov-main-header .push-btn:focus span.icon-Align-left span,
 .theme-primary.light-skin .onegov-main-header .push-btn:focus span.icon-Align-left span::before {

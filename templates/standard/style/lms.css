@@ -315,11 +315,11 @@ div.kb_res_list div.line div.tags {
   text-transform: uppercase;
 }
 .subscribed:before {
-  content: "\f061";
+  content: none;
   position: absolute;
   right: 4em;
   padding: 0 1px;
-  font-family: FontAwesome;
+  font-family: inherit;
   -webkit-transform: translateZ(0);
   transform: translateZ(0);
 }
@@ -335,11 +335,11 @@ div.kb_res_list div.line div.tags {
 }
 .edition_container .edition_subscribe a p:before,
 .can_subscribe:before {
-  content: "\f061";
+  content: none;
   position: absolute;
   right: 4em;
   padding: 0 1px;
-  font-family: FontAwesome;
+  font-family: inherit;
   -webkit-transform: translateZ(0);
   transform: translateZ(0);
 }

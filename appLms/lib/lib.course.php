@@ -979,6 +979,11 @@ VALUES ('" . $idCourse . "', '" . $id_module . "', '" . $id_main . "', '" . $i++
                     break;
             }
 
+            if ($response['can'] && (!empty($userCourse['waiting']) || (int) $userCourse['status'] === 4)) {
+                $response['can'] = false;
+                $response['reason'] = 'waiting';
+            }
+
             if ($response['can']) {
                 switch ($course['status']) {
                     case CST_PREPARATION:

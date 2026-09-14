@@ -254,6 +254,7 @@ class CourseLmsController extends LmsController
         }
 
         $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $course_dates = getCourseDates($session->get('idCourse'));
         // send alert
         require_once _base_ . '/lib/lib.eventmanager.php';
 
@@ -262,7 +263,9 @@ class CourseLmsController extends LmsController
         $msg_composer->setSubjectLangText('email', '_ALERT_SUBJECT_MODCOURSE_INFO', false);
         $msg_composer->setBodyLangText('email', '_ALERT_TEXT_MODCOURSE_INFO', ['[url]' => FormaLms\lib\Get::site_url(),
             '[course_code]' => $this->request->get('course_code'),
-            '[course]' => $this->request->get('course_name'),]);
+            '[course]' => $this->request->get('course_name'), 
+            '[course_start_date]' => $course_dates[0],
+            '[course_end_date]' => $course_dates[1],]);
 
         $msg_composer->setBodyLangText('sms', '_ALERT_TEXT_MODCOURSE_INFO_SMS', ['[url]' => FormaLms\lib\Get::site_url(),
             '[course_code]' => $this->request->get('course_code'),

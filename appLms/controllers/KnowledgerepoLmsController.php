@@ -349,7 +349,7 @@ class KnowledgerepoLmsController extends LmsController
 
     private function typeIcons(): array
     {
-        return ['product' => 'fa-cubes', 'policy' => 'fa-file-alt', 'sop' => 'fa-clipboard-list', 'faq' => 'fa-question-circle', 'general' => 'fa-file'];
+        return ['product' => 'boxes', 'policy' => 'file-text', 'sop' => 'clipboard-list', 'faq' => 'circle-help', 'general' => 'file'];
     }
 
     private function buildPagination(int $page, int $perPage, int $total, string $queryBase): array

@@ -354,17 +354,20 @@
 
             feedback.innerHTML = `
                 <button class="ai-feedback-btn" data-rating="1" data-id="${messageId}">
-                    <i class="fa fa-thumbs-up"></i>
+                    <i data-lucide="thumbs-up"></i>
                     <span>Helpful</span>
                 </button>
     
                 <button class="ai-feedback-btn" data-rating="0" data-id="${messageId}">
-                    <i class="fa fa-thumbs-down"></i>
+                    <i data-lucide="thumbs-down"></i>
                     <span>Not Helpful</span>
                 </button>
             `;
 
             div.appendChild(feedback);
+            if (window.lucide && window.lucide.createIcons) {
+                window.lucide.createIcons({root: feedback});
+            }
 
             if (rating == 1 || rating == 0) {
 

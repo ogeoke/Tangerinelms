@@ -43,7 +43,7 @@ function showhtml()
         . (checkPerm('mod', true)
             ? '<p class="table-container-below">'
                 . '<a class="infomod" href="index.php?modname=htmlfront&amp;op=edithtml" title="' . $lang->def('_MOD') . '">'
-                . '<i class="fa fa-edit me-1"></i>'
+                . '<i data-lucide="pencil" class="me-1"></i>'
                 . $lang->def('_MOD') . '</a></p>'
             : '')
         . '</div>', 'content');

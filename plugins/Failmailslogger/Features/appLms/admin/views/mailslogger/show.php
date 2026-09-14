@@ -75,9 +75,9 @@
                                 <td>'.$status.'</td>
                                 <td>';
                                 if(!$sent){
-                                    echo '<a class="forma-button btn-view btn-sm " title="Resend Mail" href="index.php?r=alms/mailslogger/resend&id='.$log['id'].'"><i class="fa fa-repeat"></i></a>';
+                                    echo '<a class="forma-button btn-view btn-sm " title="Resend Mail" href="index.php?r=alms/mailslogger/resend&id='.$log['id'].'"><i data-lucide="repeat-2"></i></a>';
                                 }
-                                echo '<a class="forma-button forma-button-v1 btn-download btn-sm ms-2" title="Delete Mail" href="index.php?r=alms/mailslogger/delete&id='.$log['id'].'" onclick="return confirm(\'Are you sure you want to delete this log?\')"><i class="fa fa-trash"></i></a>
+                                echo '<a class="forma-button forma-button-v1 btn-download btn-sm ms-2" title="Delete Mail" href="index.php?r=alms/mailslogger/delete&id='.$log['id'].'" onclick="return confirm(\'Are you sure you want to delete this log?\')"><i data-lucide="trash-2"></i></a>
                                 </td>
                             </tr>';
                     }

@@ -4,14 +4,14 @@
     <section class="ka-chat">
         <header>
             <div class="ka-chat-heading">
-                <span class="ka-assistant-mark" aria-hidden="true"><i class="fas fa-robot"></i></span>
+                <span class="ka-assistant-mark" aria-hidden="true"><i data-lucide="bot"></i></span>
                 <div>
                     <strong>Knowledge Assistant</strong>
                     <small>Answers from the Knowledge Repository</small>
                 </div>
             </div>
             <a class="ka-browse-link" href="index.php?r=lms/knowledgerepo/show">
-                Browse Knowledge <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+                Browse Knowledge <i data-lucide="external-link" aria-hidden="true"></i>
             </a>
         </header>
         <div class="ka-messages" aria-live="polite">
@@ -35,12 +35,12 @@
         </div>
         <div class="ka-status" role="status"></div>
         <?php if ($isArchived): ?>
-            <div class="ka-archived-banner"><span><i class="fas fa-archive" aria-hidden="true"></i> This chat is archived.</span><button type="button" class="forma-button ka-restore-current">Restore chat</button></div>
+            <div class="ka-archived-banner"><span><i data-lucide="archive" aria-hidden="true"></i> This chat is archived.</span><button type="button" class="forma-button ka-restore-current">Restore chat</button></div>
         <?php endif; ?>
         <form class="ka-composer"<?= $isArchived ? ' hidden' : '' ?>>
             <label class="sr-only" for="ka-question">Ask a question</label>
             <textarea id="ka-question" name="question" maxlength="2000" rows="1" placeholder="Ask a question…" required></textarea>
-            <button type="submit" aria-label="Send question"><i class="fas fa-paper-plane"></i></button>
+            <button type="submit" aria-label="Send question"><i data-lucide="send"></i></button>
         </form>
     </section>
     <div class="ka-confirm" hidden role="dialog" aria-modal="true" aria-labelledby="ka-confirm-title" aria-describedby="ka-confirm-copy">

@@ -33,7 +33,7 @@
 				<i class="ti-trash"></i> Cancel
 			</button>
 			<button type="submit" class="forma-button" id="send_support">
-				<i class="fa fa-send"></i> Send support request
+				<i data-lucide="send"></i> Send support request
 			</button>
 		</div>
 	</div>
@@ -94,9 +94,9 @@ $(document).ready(function() {
 		}
         if(mailvalid == true && msglen >= 4 && useridval !='') {
 			$('#send_support').prop('disabled', true);
-			$("#send_support").html('Sending please wait <i class="fa fa-spinner"></i>');
+			$("#send_support").html('Sending please wait <i data-lucide="loader-circle"></i>');
 			$('#div_err_msg').addClass("alert alert-success");
-			$('#div_err_msg').html('Sending please wait <i class="fa fa-spinner"></i>');
+			$('#div_err_msg').html('Sending please wait <i data-lucide="loader-circle"></i>');
             var formData = new FormData();
             formData.append('userid', $("#support_userid").val());
             formData.append('email', $("#support_email").val());

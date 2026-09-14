@@ -38,9 +38,9 @@ if ($permissions['assign_profile']) {
 }
 $_columns[] = $_profile_column;
 
-$_img_users = '<i class="fa fa-users" title="' . Lang::t('_ASSIGN_USERS', 'adminmanager') . '"></i>';
-$_img_courses = '<i class="fa fa-book" title="' . Lang::t('_COURSES', 'adminmanager') . '"></i>';
-$_img_classlocations = '<i class="fa fa-location-dot" title="' . Lang::t('_LOCATION', 'adminmanager') . '"></i>';
+$_img_users = '<i data-lucide="users" title="' . Lang::t('_ASSIGN_USERS', 'adminmanager') . '"></i>';
+$_img_courses = '<i data-lucide="book" title="' . Lang::t('_COURSES', 'adminmanager') . '"></i>';
+$_img_classlocations = '<i data-lucide="map-pin" title="' . Lang::t('_LOCATION', 'adminmanager') . '"></i>';
 
 if ($permissions['assign_users']) {
     $_columns[] = ['key' => 'users', 'label' => $_img_users, 'className' => 'img-cell', 'formatter' => 'AdminManagement.formatUsers'];
@@ -93,9 +93,9 @@ var AdminManagement = {
 		var url = 'index.php?r=adm/userselector/show&amp;id=' + oRecord.getData("id_user") + '&amp;instance=adminmanager';
 		var hasUsers = oRecord.getData("has_users") > 0;
 		var title = AdminManagement.oLangs.get('_USERS_ASSOCIATION');
-		var iconClass = hasUsers ? 'fa-users' : 'fa-users text-muted';
+		var iconClass = hasUsers ? '' : 'text-muted';
 
-		elLiner.innerHTML = '<a href="' + url + '" title="' + title + '"><i class="fa ' + iconClass + ' me-1"></i></a>';
+		elLiner.innerHTML = '<a href="' + url + '" title="' + title + '"><i data-lucide="users" class="' + iconClass + ' me-1"></i></a>';
 	},
 
 
@@ -103,9 +103,9 @@ var AdminManagement = {
     var url = 'index.php?r=adm/adminmanager/courses&amp;id_user=' + oRecord.getData("id_user") + '&amp;load=1';
     var hasCourses = oRecord.getData("has_courses") > 0;
     var title = AdminManagement.oLangs.get('_COURSES');
-    var iconClass = hasCourses ? 'fa-book' : 'fa-book text-muted';
+    var iconClass = hasCourses ? '' : 'text-muted';
 
-    elLiner.innerHTML = '<a href="' + url + '" title="' + title + '"><i class="fas ' + iconClass + ' me-1"></i></a>';
+    elLiner.innerHTML = '<a href="' + url + '" title="' + title + '"><i data-lucide="book" class="' + iconClass + ' me-1"></i></a>';
 	},
 
 
@@ -113,9 +113,9 @@ var AdminManagement = {
     var url = 'index.php?r=adm/adminmanager/classlocations&amp;id_user=' + oRecord.getData("id_user") + '&amp;load=1';
     var hasLocation = oRecord.getData("has_classlocations") > 0;
     var title = AdminManagement.oLangs.get('_LOCATION');
-    var iconClass = hasLocation ? 'fa-location-dot' : 'fa-location-dot text-muted';
+    var iconClass = hasLocation ? '' : 'text-muted';
 
-    elLiner.innerHTML = '<a href="' + url + '" title="' + title + '"><i class="fas ' + iconClass + ' me-1"></i></a>';
+    elLiner.innerHTML = '<a href="' + url + '" title="' + title + '"><i data-lucide="map-pin" class="' + iconClass + ' me-1"></i></a>';
 	},
 
 	setFilter: function() {

@@ -2,17 +2,17 @@
 include __DIR__ . "/partials/_view.php";
 $headerActions = [];
 if (!empty($permissions['mod'])) {
-    $headerActions[] = ['label' => 'Back to Edit', 'url' => 'index.php?r=adm/knowledgerepo/edit&id=' . (int)$item['id'], 'class' => 'forma-button forma-button-v1', 'icon' => '<i class="fas fa-arrow-left"></i>'];
+    $headerActions[] = ['label' => 'Back to Edit', 'url' => 'index.php?r=adm/knowledgerepo/edit&id=' . (int)$item['id'], 'class' => 'forma-button forma-button-v1', 'icon' => '<i data-lucide="arrow-left"></i>'];
 }
 if (!empty($permissions['publish']) && $item['status'] !== 'published') {
-    $headerActions[] = ['label' => 'Publish', 'type' => 'button', 'class' => 'forma-button kr-publish', 'icon' => '<i class="fas fa-check"></i>', 'attributes' => ['type' => 'button', 'data-id' => (int)$item['id']]];
+    $headerActions[] = ['label' => 'Publish', 'type' => 'button', 'class' => 'forma-button kr-publish', 'icon' => '<i data-lucide="check"></i>', 'attributes' => ['type' => 'button', 'data-id' => (int)$item['id']]];
 }
 if (!empty($permissions['publish']) && $item['status'] === 'published') {
-    $headerActions[] = ['label' => 'Archive', 'type' => 'button', 'class' => 'forma-button forma-button-v1 kr-archive', 'icon' => '<i class="fas fa-archive"></i>', 'attributes' => ['type' => 'button', 'data-id' => (int)$item['id']]];
+    $headerActions[] = ['label' => 'Archive', 'type' => 'button', 'class' => 'forma-button forma-button-v1 kr-archive', 'icon' => '<i data-lucide="archive"></i>', 'attributes' => ['type' => 'button', 'data-id' => (int)$item['id']]];
 }
 echo getContentHeader('Preview Knowledge Item', [['label' => 'Knowledge Repository', 'url' => 'index.php?r=adm/knowledgerepo/show'], ['label' => 'Preview Knowledge Item', 'url' => 'index.php?r=adm/knowledgerepo/view&id=' . (int)$item['id']]], 'This is how this knowledge item will appear to users.', $headerActions);
 $typeLabels = ['product' => 'Product', 'policy' => 'Policy', 'sop' => 'SOP', 'faq' => 'FAQ', 'general' => 'General'];
-$typeIcons = ['product' => 'fa-cubes', 'policy' => 'fa-file-alt', 'sop' => 'fa-clipboard-list', 'faq' => 'fa-question-circle', 'general' => 'fa-file'];
+$typeIcons = ['product' => 'boxes', 'policy' => 'file-text', 'sop' => 'clipboard-list', 'faq' => 'circle-help', 'general' => 'file'];
 $isAdminPreview = true;
 ?>
 <div class="kr-preview-layout">
@@ -28,7 +28,7 @@ $isAdminPreview = true;
                             class="kr-preview-status kr-preview-status--<?= $krEscape($displayStatus) ?>"><?= $krEscape(ucfirst($displayStatus)) ?></span></strong>
             </div>
             <div class="kr-preview-info-row">
-                <span>Featured</span><strong><?= !empty($item['is_featured']) ? '<i class="fas fa-star kr-preview-featured"></i> Yes' : 'No' ?></strong>
+                <span>Featured</span><strong><?= !empty($item['is_featured']) ? '<i data-lucide="star" class="kr-preview-featured"></i> Yes' : 'No' ?></strong>
             </div>
             <div class="kr-preview-info-row">
                 <span>Expiry Date</span><strong><?= $krEscape(!empty($item['expiry_date']) ? $krDate($item['expiry_date']) : '—') ?></strong>
@@ -48,8 +48,8 @@ $isAdminPreview = true;
                     <a class="kr-preview-related-item"
                        href="index.php?r=adm/knowledgerepo/view&amp;id=<?= (int)$related['id'] ?>"><span
                             class="kr-preview-related-icon"><i
-                                class="fas <?= $krEscape($typeIcons[$related['type']] ?? 'fa-file') ?>"></i></span><span><strong><?= $krEscape($related['title']) ?></strong><small><?= $krEscape($typeLabels[$related['type']] ?? $related['type']) ?></small></span><i
-                            class="fas fa-chevron-right"></i></a>
+                                data-lucide="<?= $krEscape($typeIcons[$related['type']] ?? 'file') ?>"></i></span><span><strong><?= $krEscape($related['title']) ?></strong><small><?= $krEscape($typeLabels[$related['type']] ?? $related['type']) ?></small></span><i
+                            data-lucide="chevron-right"></i></a>
                                                      <?php endforeach; ?></div><?php
                                                                         else :
                                                                             ?><p

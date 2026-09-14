@@ -3,7 +3,7 @@ $headerActions[] = [
         'label' => 'Back',
         'url' => 'index.php?r=adm/knowledgerepo/show',
         'class' => 'forma-button forma-button-v1',
-        'icon' => '<i class="fas fa-arrow-left"></i>'
+        'icon' => '<i data-lucide="arrow-left"></i>'
 ];
 
 if (!empty($permissions['manage_tags'])) {
@@ -11,7 +11,7 @@ if (!empty($permissions['manage_tags'])) {
             'label' => 'New Tag',
             'type' => 'button',
             'class' => 'forma-button knr-new-tag',
-            'icon' => '<i class="fas fa-plus"></i>',
+            'icon' => '<i data-lucide="plus"></i>',
             'attributes' => [
                     'type' => 'button',
                     'data-bs-toggle' => 'modal',
@@ -24,16 +24,16 @@ echo getContentHeader('Tags Management', [['label' => 'Knowledge Repository', 'u
     <form method="get" action="index.php" class="kr-category-filter knr-tags-filter"><input type="hidden" name="r"
                                                                                             value="adm/knowledgerepo/tags"/><input
                 type="hidden" name="per_page" value="<?= (int)$perPage ?>"/><input type="hidden" name="page" value="1"/>
-        <div class="kr-category-search"><i class="fas fa-search" aria-hidden="true"></i><label class="visually-hidden"
+        <div class="kr-category-search"><i data-lucide="search" aria-hidden="true"></i><label class="visually-hidden"
                                                                                                for="filter_text">Search
                 tags</label><input id="filter_text" type="text" name="filter_text" class="form-control"
                                    value="<?= $krEscape($filterText) ?>" placeholder="Search tags..."/></div>
         <span class="knr-tags-filter__spacer" aria-hidden="true"></span>
         <div class="kr-action-group kr-filter-actions">
-            <button type="submit" class="forma-button kr-category-filter-button"><i class="fas fa-search"></i> Search
+            <button type="submit" class="forma-button kr-category-filter-button"><i data-lucide="search"></i> Search
             </button>
             <a href="index.php?r=adm/knowledgerepo/tags" class="forma-button forma-button-v1 kr-category-filter-button"><i
-                        class="fas fa-redo-alt"></i> Reset</a></div>
+                        data-lucide="redo-2"></i> Reset</a></div>
     </form>
     <section class="kr-category-card knr-tags-card">
         <div class="kr-category-table-toolbar"><h3>Tags</h3><?php $selectId = 'kr_tag_per_page';
@@ -52,7 +52,7 @@ echo getContentHeader('Tags Management', [['label' => 'Knowledge Repository', 'u
                 <tbody><?php foreach ($tags as $tag) : ?>
                     <tr data-id="<?= (int)$tag['id'] ?>">
                     <td>
-                        <div class="knr-tag-cell"><span class="knr-tag-icon"><i class="fas fa-tag"
+                        <div class="knr-tag-cell"><span class="knr-tag-icon"><i data-lucide="tag"
                                                                                 aria-hidden="true"></i></span><span><strong><?= $krEscape($tag['name']) ?></strong><small>/<?= $krEscape($tag['slug']) ?></small></span>
                         </div>
                     </td>
@@ -69,11 +69,11 @@ echo getContentHeader('Tags Management', [['label' => 'Knowledge Repository', 'u
                                 data-bs-target="#knrTagModal" data-id="<?= (int)$tag['id'] ?>"
                                 data-name="<?= $krEscape($tag['name']) ?>" data-slug="<?= $krEscape($tag['slug']) ?>"
                                 title="Edit Tag" aria-label="Edit <?= $krEscape($tag['name']) ?>"><i
-                                    class="fas fa-pencil-alt"></i></button>
+                                    data-lucide="pencil"></i></button>
                         <button type="button" class="kr-category-action kr-category-delete knr-tag-delete"
                                 data-id="<?= (int)$tag['id'] ?>" data-name="<?= $krEscape($tag['name']) ?>"
                                 data-count="<?= (int)$tag['usage_count'] ?>" title="Delete Tag"
-                                aria-label="Delete <?= $krEscape($tag['name']) ?>"><i class="fas fa-trash-alt"></i>
+                                aria-label="Delete <?= $krEscape($tag['name']) ?>"><i data-lucide="trash-2"></i>
                         </button></td>
                                <?php endif; ?></tr><?php
                        endforeach; ?></tbody>
@@ -82,7 +82,7 @@ echo getContentHeader('Tags Management', [['label' => 'Knowledge Repository', 'u
             $itemLabel = 'tags';
             include __DIR__ . '/partials/_pagination.php'; ?><?php
             else : ?>
-            <div class="kr-category-empty knr-tags-empty"><i class="fas fa-tags"></i><?php if ($hasFilters) :
+            <div class="kr-category-empty knr-tags-empty"><i data-lucide="tags"></i><?php if ($hasFilters) :
                 ?><h4>No
                 tags match your search.</h4><a href="index.php?r=adm/knowledgerepo/tags"
                                                class="forma-button forma-button-v1">Reset Filters</a>
@@ -91,7 +91,7 @@ echo getContentHeader('Tags Management', [['label' => 'Knowledge Repository', 'u
                 No tags have been created yet.</h4><p>Tags help users find related knowledge
                 content.</p><?php if (!empty($permissions['manage_tags'])) : ?>
                 <button type="button" class="forma-button knr-new-tag" data-bs-toggle="modal"
-                        data-bs-target="#knrTagModal"><i class="fas fa-plus"></i> New Tag
+                        data-bs-target="#knrTagModal"><i data-lucide="plus"></i> New Tag
                 </button>
                             <?php endif; ?><?php
                                                                                      endif; ?></div><?php
@@ -124,7 +124,7 @@ echo getContentHeader('Tags Management', [['label' => 'Knowledge Repository', 'u
                         <div class="modal-footer">
                             <button type="button" class="forma-button forma-button-v1" data-bs-dismiss="modal">Cancel
                             </button>
-                            <button type="submit" class="forma-button knr-tag-save"><i class="fas fa-save"></i> <span>Save Tag</span>
+                            <button type="submit" class="forma-button knr-tag-save"><i data-lucide="save"></i> <span>Save Tag</span>
                             </button>
                         </div>
                     </form>

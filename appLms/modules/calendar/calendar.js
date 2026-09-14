@@ -279,11 +279,11 @@ Calendar.getEventCategoryInfo = function(ev) {
 			icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>'
 		};
 	}
-	// Default: Lessons (green)
+	// Default: Lessons
 	return {
 		type: 'lesson',
 		badgeClass: 'course-cal-event--lesson',
-		icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10" fill="currentColor" fill-opacity="0.2"/><circle cx="12" cy="12" r="8.5" fill="currentColor"/><polygon points="10 8 16 12 10 16" fill="#ffffff"/></svg>'
+		icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16" fill="#ffffff"></polygon></svg>'
 	};
 };
 

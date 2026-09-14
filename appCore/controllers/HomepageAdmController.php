@@ -40,12 +40,14 @@ class HomepageAdmController extends AdmController
         $multitenancyModel = new MultitenancyAdm();
         $packages = $multitenancyModel->getAllPackages(true, true);
         $currencyIcon = $multitenancyModel->getCurrencyIcon();
+        $courseLibrary = $multitenancyModel->getCourseLibrary();
         $params = [
             'packages' => $packages,
             'currencyIcon' => $currencyIcon,
             'multitenancyModel' => $multitenancyModel,
             'exchangeRate' => $this->fetchExchangeRate(),
-            'isNigeria' => $this->isVisitorFromNigeria()
+            'isNigeria' => $this->isVisitorFromNigeria(),
+            'courseLibrary' => $courseLibrary
         ];
 
         $this->render('landing', $params);

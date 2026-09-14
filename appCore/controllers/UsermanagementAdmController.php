@@ -594,6 +594,14 @@ class UsermanagementAdmController extends AdmController
                 $tenantData = $this->session->get('tenant', null);
                 $userOrgId = $tenantData['orgId'] ?? null;
             }
+
+            if (!$this->model->canCreateUser($userOrgId)) {
+                echo $this->echoResult([
+                    'success' => false,
+                    'message' => 'Your subscription has reached its user limit. Please upgrade your subscription package to add another user.'
+                ]);
+                return;
+            }
         }
 
         $userdata = new stdClass();

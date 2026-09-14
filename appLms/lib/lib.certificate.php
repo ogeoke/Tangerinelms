@@ -180,7 +180,7 @@ class Certificate
     {
         $query = 'SELECT ca.id_certificate, ca.id_course,'
             . '	ca.id_user, SUBSTRING(u.userid, 2,LEN(u.userid)-1) AS username,'
-            . '	u.lastname, u.firstname, co.code, cc.available_for_status,'
+            . '	u.lastname, u.firstname, co.code, ce.code AS cert_code, cc.available_for_status,'
             . '  co.name AS course_name, ce.name AS cert_name,'
             . '	cu.status, co.date_begin, co.date_end, cu.date_inscr,'
             . '	cu.date_complete, ca.on_date, ca.cert_file'
@@ -258,7 +258,7 @@ class Certificate
     {
         $query = 'SELECT ce.id_certificate, co.idCourse AS id_course, co.permCloseLO as perm_close_lo,'
             . ' u.idst AS id_user, SUBSTRING(u.userid, 2, LEN(u.userid)-1) AS username,'
-            . ' u.lastname, u.firstname, co.code, cc.available_for_status,'
+            . ' u.lastname, u.firstname, co.code, ce.code AS cert_code, cc.available_for_status,'
             . ' co.name AS course_name, cc.point_required, ce.name AS cert_name,'
             . ' cu.status, co.date_begin, co.date_end, cu.date_inscr,'
             . ' cu.date_complete, NULL AS on_date, NULL AS cert_file'
@@ -1214,8 +1214,9 @@ class Certificate
 
     public function getCertificate($id_certificate)
     {
+        $tenantQuery = getTenantQuery('%lms_certificate');
         $query = "SELECT id_certificate, code, name, description, base_language, cert_structure, orientation, bgimage, meta, user_release, created_at, updated_at, tenant_id FROM %lms_certificate 
-        WHERE id_certificate = " . (int)$id_certificate;
+        WHERE id_certificate = " . (int)$id_certificate . $tenantQuery;
 
         $result = sql_query($query);
 

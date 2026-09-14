@@ -4,44 +4,71 @@
 {% block content %}
     {% import "helper/helper.html.twig" as helper %}
     <div class="{{ helper.column_class(block.type)|trim }}">
-    <div class="box bg-transparent no-shadow mb-20">
-				<div class="box-header no-border pb-0">
-                    <h4 class="box-title">
-                        {% if block.data.title is empty %}
-                            {{ Lang_translate('_DASHBOARDBLOCKCALENDARLMS','dashboard') }}
-                        {% else %}
-                            {{ block.data.title }}
-                        {% endif %}
-                    </h4>
-				</div>
-			</div>
-			  <div class="box mt-5">
-				  <div class="box-body">
-					  <div id="calendar" class="dask evt-cal min-h-400" data-dashboard-layout-id="{{ dashboardLayoutId }}"></div>
-				  </div>
-			  </div>
-
-        {# Clean Event Details Modal (read-only, no buttons) #}
-            <div id="my-event" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="eventDetailsLabel" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered" role="document">
-                    <div class="modal-content">
-
-                        <div class="modal-header">
-                            <h5 class="modal-title" id="eventDetailsLabel">Event Details</h5>
-                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
+        <div class="box dashboard-calendar-card mt-5">
+            <div class="box-body">
+                <!-- Modern Calendar Header -->
+                <div class="course-calendar-header">
+                    <div class="course-calendar-header__info">
+                        <div class="course-calendar-header__icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+                                <line x1="16" x2="16" y1="2" y2="6"/>
+                                <line x1="8" x2="8" y1="2" y2="6"/>
+                                <line x1="3" x2="21" y1="10" y2="10"/>
+                            </svg>
+                        </div>
+                        <div class="course-calendar-header__text">
+                            <h2 class="course-calendar-header__title">
+                                {% if block.data.title is empty %}
+                                    {{ Lang_translate('_DASHBOARDBLOCKCALENDARLMS','dashboard') }}
+                                {% else %}
+                                    {{ block.data.title }}
+                                {% endif %}
+                            </h2>
+                            <p class="course-calendar-header__subtitle">View your schedule and important dates at a glance.</p>
+                        </div>
+                    </div>
+                    <div class="course-calendar-header__actions">
+                        <div class="course-calendar-nav-pill">
+                            <button type="button" class="cal-nav-btn cal-nav-prev" title="Previous month" aria-label="Previous month">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                            </button>
+                            <span class="cal-nav-title course-calendar-nav-title"></span>
+                            <button type="button" class="cal-nav-btn cal-nav-next" title="Next month" aria-label="Next month">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
                             </button>
                         </div>
+                        <button type="button" class="cal-btn-today">Today</button>
+                    </div>
+                </div>
 
-
-                        <div class="modal-body">
-                            {# JavaScript (onEventClick) will inject the event details here #}
-                        </div>
-
-                        {# No modal-footer, no buttons #}
-
+                <!-- FullCalendar Container -->
+                <div class="course-calendar-wrapper position-relative">
+                    <div id="calendar" class="dask evt-cal course-calendar-fullcal min-h-400" data-dashboard-layout-id="{{ dashboardLayoutId }}"></div>
+                    <div id="calendar-loading-overlay" class="course-calendar-loading-overlay">
+                        <div class="course-calendar-spinner"></div>
+                        <span class="course-calendar-loading-text">Loading...</span>
                     </div>
                 </div>
             </div>
+        </div>
+
+        {# Clean Event Details Modal (read-only, no buttons) #}
+        <div id="my-event" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="eventDetailsLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="eventDetailsLabel">Event Details</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+
+                    <div class="modal-body">
+                        {# JavaScript (onEventClick) will inject the event details here #}
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 {% endblock %}

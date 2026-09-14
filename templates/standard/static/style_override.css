@@ -4792,12 +4792,6 @@ select.form-control:not(.form-select) {
     -moz-appearance: auto;
 }
 
-select.form-control:not(.form-select) {
-    appearance: auto;
-    -webkit-appearance: auto;
-    -moz-appearance: auto;
-}
-
 /* ==========================================================================
    Reusable Course Card Component Styles
    ========================================================================== */

@@ -34,79 +34,75 @@ class User_API extends API
                 return ['success' => false, 'message' => 'User is not authenticated'];
             }
 
-            $idst = (int)$currentUser->getIdSt();
-            $userid = $currentUser->getUserId();
-            $userData = $this->aclManager->getUser($idst, false);
-
-            $profileDetailDefaults = [
-                'date_of_birth' => null,
-                'marital_status' => null,
-                'department' => null,
-                'education_level' => null,
-                'discipline' => null,
-                'professional_cert' => null,
-                'learning_interest' => null,
-                'hobby' => null,
-                'organization_grade' => null,
-                'years_in_org' => null,
-            ];
-            $storedProfileDetail = $this->aclManager->getUserProfileDetail($idst);
-            $profileDetail = array_merge(
-                $profileDetailDefaults,
-                is_array($storedProfileDetail) ? $storedProfileDetail : []
-            );
-            unset(
-                $profileDetail['id'],
-                $profileDetail['user_idst'],
-                $profileDetail['created_at'],
-                $profileDetail['updated_at']
-            );
-
-            $customFields = [];
-            $details = $this->getUserDetails($idst);
-            if (!empty($details['success']) && !empty($details['details']['custom_fields'])) {
-                $customFields = $details['details']['custom_fields'];
-            }
-
-            $language = '';
-            $languageCode = '';
-            try {
-                require_once _base_ . '/lib/lib.preference.php';
-                $userPreferences = new UserPreferences($idst);
-                $language = $userPreferences->getLanguage();
-                $languageCode = $userPreferences->getLanguageCode();
-            } catch (\Throwable $e) {
-                $language = \Lang::get();
-            }
-
-            $avatarPath = $this->normalizeWebPath($currentUser->getAvatar());
-
             return [
                 'success' => true,
                 'message' => 'Profile fetched successfully',
-                'data' => array_merge([
-                    'idst' => $idst,
-                    'userid' => $this->aclManager->relativeId($userid),
-                    'firstname' => $currentUser->getFirstName(),
-                    'lastname' => $currentUser->getLastName(),
-                    'fullname' => $currentUser->getFullName(),
-                    'email' => $currentUser->getEmail(),
-                    'avatar' => $this->normalizeWebUrl($avatarPath),
-                    'avatarPath' => $avatarPath,
-                    'valid' => (bool)($userData[ACL_INFO_VALID] ?? true),
-                    'register_date' => $userData['register_date'] ?? null,
-                    'last_enter' => $userData[ACL_INFO_LASTENTER] ?? null,
-                    'language' => $language,
-                    'language_code' => $languageCode,
-                    'timezone' => Get::cfg('timezone', date_default_timezone_get()),
-                ], $profileDetail, [
-                    'custom_fields' => $customFields,
-                ]),
+                'data' => $this->getFullProfileData((int)$currentUser->getIdSt()),
             ];
         } catch (\Throwable $e) {
             http_response_code(500);
             return ['success' => false, 'message' => 'An unexpected error occurred. Please try again later.'];
         }
+    }
+
+    private function getFullProfileData(int $idst): array
+    {
+        $userData = $this->aclManager->getUser($idst, false);
+        if (!$userData) {
+            return [];
+        }
+
+        $profileDetailDefaults = [
+            'date_of_birth' => null,
+            'marital_status' => null,
+            'department' => null,
+            'education_level' => null,
+            'discipline' => null,
+            'professional_cert' => null,
+            'learning_interest' => null,
+            'hobby' => null,
+            'organization_grade' => null,
+            'years_in_org' => null,
+        ];
+        $storedProfileDetail = $this->aclManager->getUserProfileDetail($idst);
+        $profileDetail = array_merge($profileDetailDefaults, is_array($storedProfileDetail) ? $storedProfileDetail : []);
+        unset($profileDetail['id'], $profileDetail['user_idst'], $profileDetail['created_at'], $profileDetail['updated_at']);
+
+        $customFields = [];
+        $details = $this->getUserDetails($idst);
+        if (!empty($details['success']) && !empty($details['details']['custom_fields'])) {
+            $customFields = $details['details']['custom_fields'];
+        }
+
+        $language = '';
+        $languageCode = '';
+        try {
+            require_once _base_ . '/lib/lib.preference.php';
+            $userPreferences = new UserPreferences($idst);
+            $language = $userPreferences->getLanguage();
+            $languageCode = $userPreferences->getLanguageCode();
+        } catch (\Throwable $e) {
+            $language = \Lang::get();
+        }
+
+        $avatarPath = $this->normalizeWebPath($userData[ACL_INFO_AVATAR] ?? '');
+
+        return array_merge([
+            'idst' => (int)$userData[ACL_INFO_IDST],
+            'userid' => $this->aclManager->relativeId($userData[ACL_INFO_USERID]),
+            'firstname' => $userData[ACL_INFO_FIRSTNAME],
+            'lastname' => $userData[ACL_INFO_LASTNAME],
+            'fullname' => trim($userData[ACL_INFO_FIRSTNAME] . ' ' . $userData[ACL_INFO_LASTNAME]),
+            'email' => $userData[ACL_INFO_EMAIL],
+            'avatar' => $this->normalizeWebUrl($avatarPath),
+            'avatarPath' => $avatarPath,
+            'valid' => (bool)($userData[ACL_INFO_VALID] ?? true),
+            'register_date' => $userData[ACL_INFO_REGISTER_DATE] ?? null,
+            'last_enter' => $userData[ACL_INFO_LASTENTER] ?? null,
+            'language' => $language,
+            'language_code' => $languageCode,
+            'timezone' => Get::cfg('timezone', date_default_timezone_get()),
+        ], $profileDetail, ['custom_fields' => $customFields]);
     }
 
     protected function _getBranch($like, $parent = false, $lang_code = false)
@@ -2401,13 +2397,25 @@ class User_API extends API
                 break;
 
             case 'userdetailsbyuserid':
+                if (empty($params['userid'])) {
+                    http_response_code(400);
+                    $output = ['success' => false, 'message' => 'The userid parameter is required.'];
+                    break;
+                }
                 $acl_man = new FormaACLManager();
                 $idst = $acl_man->getUserST($params['userid']);
                 if (!$idst) {
                     http_response_code(404);
-                    $output = ['success' => false, 'message' => 'Error: invalid userid: ' . $params['userid'] . '.'];
+                    $output = ['success' => false, 'message' => 'User not found.'];
                 } else {
-                    $output = $this->getUserDetails($idst);
+                    $profileData = $this->getFullProfileData((int)$idst);
+                    $output = [
+                        'success' => true,
+                        'message' => 'User details fetched successfully',
+                        'data' => $profileData,
+                        // Retained for backward compatibility with existing API consumers.
+                        'details' => $profileData,
+                    ];
                 }
                 break;
 

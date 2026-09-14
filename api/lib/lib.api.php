@@ -299,6 +299,15 @@ class API
 
     private function populateParams($params)
     {
+        $query = $_GET;
+        unset($query[_REST_PARAM_NAME], $query['auth'], $query['idst'], $query['userid']);
+        $params = $this->fillParamsFrom($params, $query);
+        if (stripos((string)($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json') === 0) {
+            $json = json_decode((string)$this->request->getContent(), true);
+            if (is_array($json)) {
+                $params = $this->fillParamsFrom($params, $json);
+            }
+        }
         $params = $this->fillParamsFrom($params, $_POST);
         $params = $this->checkExternalUser($params, $_POST);
         $params = $this->normalizeUsernameToUserid($params);

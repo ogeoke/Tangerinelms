@@ -21,7 +21,7 @@ require_once _base_ . '/api/lib/lib.api.php';
  *
  * Routes:
  *   GET /api/knowledge                      published items (filters: search, type, category_id, tag_id, featured, page, limit)
- *   POST /api/knowledge/getResource         item detail (form field: knowledgeId; records a mobile view)
+ *   GET|POST /api/knowledge/getResource     item detail (param: knowledgeId; records a mobile view)
  *   GET /api/knowledge/search               search (params: q or search, type, category_id, tag_id)
  *   GET /api/knowledge/types                available item types
  *   GET /api/knowledge/categories           categories with public item counts
@@ -109,10 +109,10 @@ class Knowledge_API extends API
         }
     }
 
-    /** Route: POST /api/knowledge/getResource (application/x-www-form-urlencoded). */
+    /** Route: GET|POST /api/knowledge/getResource (param: knowledgeId). */
     public function getResource($params)
     {
-        if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
+        if (!in_array(strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')), ['GET', 'POST'], true)) {
             http_response_code(405);
 
             return ['success' => false, 'message' => 'Method not allowed'];

@@ -98,6 +98,8 @@ class Profile_API extends API
                 $language = \Lang::get();
             }
 
+            $avatarPath = $this->normalizeWebPath($currentUser->getAvatar());
+
             return [
                 'success' => true,
                 'message' => 'Profile fetched successfully',
@@ -108,7 +110,8 @@ class Profile_API extends API
                     'lastname' => $currentUser->getLastName(),
                     'fullname' => $currentUser->getFullName(),
                     'email' => $currentUser->getEmail(),
-                    'avatar' => $this->normalizeWebUrl($currentUser->getAvatar()),
+                    'avatar' => $this->normalizeWebUrl($avatarPath),
+                    'avatarPath' => $avatarPath,
                     'valid' => (bool)($user_data[ACL_INFO_VALID] ?? true),
                     'register_date' => $user_data['register_date'] ?? null,
                     'last_enter' => $user_data[ACL_INFO_LASTENTER] ?? null,

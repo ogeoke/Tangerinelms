@@ -66,7 +66,8 @@ class Gamification_API extends API
             $leaders = [];
             foreach (($board['leaders'] ?? []) as $leader) {
                 $leaderId = (int)($leader['useridst'] ?? 0);
-                $leader['userimage'] = $this->absoluteImageUrl($leader['userimage'] ?? '');
+                $leader['userimagePath'] = $this->normalizeWebPath($leader['userimage'] ?? '');
+                $leader['userimage'] = $this->absoluteImageUrl($leader['userimagePath']);
                 $leader['level'] = (int)($leaderSummary[$leaderId]['level'] ?? 1);
                 $leader['badgeCount'] = (int)($leaderSummary[$leaderId]['badgeCount'] ?? 0);
                 $leaders[] = $leader;
@@ -74,7 +75,8 @@ class Gamification_API extends API
 
             $currentUserBoard = $board['current_user'] ?? null;
             if ($currentUserBoard) {
-                $currentUserBoard['userimage'] = $this->absoluteImageUrl($currentUserBoard['userimage'] ?? '');
+                $currentUserBoard['userimagePath'] = $this->normalizeWebPath($currentUserBoard['userimage'] ?? '');
+                $currentUserBoard['userimage'] = $this->absoluteImageUrl($currentUserBoard['userimagePath']);
             }
 
             $year = (int)date('Y');
@@ -89,6 +91,7 @@ class Gamification_API extends API
                     'userId' => (int)($leader['useridst'] ?? 0),
                     'name' => (string)($leader['fullname'] ?? ''),
                     'avatar' => (string)($leader['userimage'] ?? ''),
+                    'avatarPath' => (string)($leader['userimagePath'] ?? ''),
                     'points' => (int)($leader['userpoints'] ?? 0),
                     'level' => (int)($leader['level'] ?? 1),
                     'badgeCount' => (int)($leader['badgeCount'] ?? 0),
@@ -115,6 +118,7 @@ class Gamification_API extends API
                         'fullname' => $currentUser->getFullName(),
                         'userpoints' => (int)$totalPoints,
                         'userimage' => $this->absoluteImageUrl(getUserProfilePicture($idst)),
+                        'userimagePath' => $this->normalizeWebPath(getUserProfilePicture($idst)),
                         'position' => null,
                     ],
                     'summary' => [

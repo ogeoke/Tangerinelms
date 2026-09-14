@@ -46,10 +46,10 @@ class Messages_API extends API
         }
     }
 
-    /** Route: POST /api/messages/getMessage (form field: messageId). */
+    /** Route: GET|POST /api/messages/getMessage (param: messageId). */
     public function getMessage($params)
     {
-        if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
+        if (!in_array(strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')), ['GET', 'POST'], true)) {
             http_response_code(405);
             return ['success' => false, 'message' => 'Method not allowed'];
         }

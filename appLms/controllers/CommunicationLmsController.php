@@ -117,7 +117,17 @@ class CommunicationLmsController extends LmsController
                     break;
             }
 
-            $communications[$id]['title'] = '<b>' . $comm['title'] . '</b><br /><br />' . $comm['description'];
+            $description = trim(strip_tags($comm['description']));
+            $words = preg_split('/\s+/', $description);
+
+            if (count($words) > 50) {
+                $description = implode(' ', array_slice($words, 0, 50)) . '...';
+            }
+
+            $communications[$id]['title'] = '<a href="index.php?r=lms/communication/view&id_comm=' . $comm['id_comm'] . '" style="color: inherit; text-decoration: none;">'
+                . '<b>' . $comm['title'] . '</b><br /><br />'
+                . $description
+                . '</a>';
         }
         $result = [
             'totalRecords' => count($communications),
@@ -167,6 +177,18 @@ class CommunicationLmsController extends LmsController
 
                     break;
             }
+
+            $description = trim(strip_tags($comm['description']));
+            $words = preg_split('/\s+/', $description);
+
+            if (count($words) > 50) {
+                $description = implode(' ', array_slice($words, 0, 50)) . '...';
+            }
+
+            $communications[$id]['title'] = '<a href="index.php?r=lms/communication/view&id_comm=' . $comm['id_comm'] . '" style="color: inherit; text-decoration: none;">'
+                . '<b>' . $comm['title'] . '</b><br /><br />'
+                . $description
+                . '</a>';
         }
         $result = [
             'totalRecords' => count($communications),
@@ -244,5 +266,46 @@ class CommunicationLmsController extends LmsController
         } //endif
         UpdatesLms::resetCache();
         Util::jump_to('index.php?r=communication/show');
+    }
+
+    public function viewTask()
+    {
+        $id_comm = FormaLms\lib\Get::req('id_comm', DOTY_INT, 0);
+
+        $model = new CommunicationAlms();
+
+        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $userId = $user->getId();
+        $viewer = $user->getArrSt();
+
+        $communication  = $model->findByPk($id_comm, $viewer);
+
+        if ($communication === false || empty($communication)) {
+            Util::jump_to('index.php?r=lms/dashboard/show');
+            return;
+        }
+        $categoryName = '';
+
+        if (!empty($communication['id_category'])) {
+            $categoryName = $model->getCategoryName($communication['id_category']);
+        }
+
+        $unread_communications = $model->findAllUnread( 0, 0, 'publish_date', 'DESC', $userId, ['viewer' => $viewer,]);
+
+        $isUnread = false;
+
+        foreach ($unread_communications as $unread) {
+            if ((int) $unread['id_comm'] === (int) $communication['id_comm']) {
+                $isUnread = true;
+                break;
+            }
+        }
+
+        $this->render('communication_view', [
+            'communication' => $communication,
+            'categoryName' => $categoryName,
+            'unread_communications' => $unread_communications,
+            'isUnread' => $isUnread,
+        ]);
     }
 }

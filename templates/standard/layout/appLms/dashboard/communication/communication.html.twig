@@ -67,9 +67,16 @@
 							</div>
 
 							{% if c.description != '' %}
+								{% set description = c.description|striptags|trim %}
 								<div class="d-communication__desc">
-									{{c.description | raw}}
+									{{ description|slice(0, 250) }}{% if description|length > 250 %}...{% endif %}
 								</div>
+
+								{% if description|length > 250 %}
+									<a href="index.php?r=lms/communication/view&id_comm={{ c.id_comm }}" style="margin: 0 10px;">
+										View More
+									</a>
+								{% endif %}
 							{% endif %}
 
 							{% if c.type_of=='none' and c.dateAttempt==null %}

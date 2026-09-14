@@ -14,6 +14,8 @@
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 use FormaLms\lib\Encryption\SSLEncryption;
+use FormaLms\lib\FormaUser;
+use FormaLms\lib\Get;
 
 require_once _base_ . '/api/lib/lib.api.php';
 require_once _base_ . '/appLms/lib/lib.course.php';
@@ -22,6 +24,91 @@ require_once _base_ . '/appLms/models/MycertificateLms.php';
 
 class User_API extends API
 {
+    /** Route: GET|POST /api/user/profile. */
+    public function profile($params)
+    {
+        try {
+            $currentUser = FormaUser::getCurrentUser();
+            if ($currentUser->isAnonymous()) {
+                http_response_code(401);
+                return ['success' => false, 'message' => 'User is not authenticated'];
+            }
+
+            $idst = (int)$currentUser->getIdSt();
+            $userid = $currentUser->getUserId();
+            $userData = $this->aclManager->getUser($idst, false);
+
+            $profileDetailDefaults = [
+                'date_of_birth' => null,
+                'marital_status' => null,
+                'department' => null,
+                'education_level' => null,
+                'discipline' => null,
+                'professional_cert' => null,
+                'learning_interest' => null,
+                'hobby' => null,
+                'organization_grade' => null,
+                'years_in_org' => null,
+            ];
+            $storedProfileDetail = $this->aclManager->getUserProfileDetail($idst);
+            $profileDetail = array_merge(
+                $profileDetailDefaults,
+                is_array($storedProfileDetail) ? $storedProfileDetail : []
+            );
+            unset(
+                $profileDetail['id'],
+                $profileDetail['user_idst'],
+                $profileDetail['created_at'],
+                $profileDetail['updated_at']
+            );
+
+            $customFields = [];
+            $details = $this->getUserDetails($idst);
+            if (!empty($details['success']) && !empty($details['details']['custom_fields'])) {
+                $customFields = $details['details']['custom_fields'];
+            }
+
+            $language = '';
+            $languageCode = '';
+            try {
+                require_once _base_ . '/lib/lib.preference.php';
+                $userPreferences = new UserPreferences($idst);
+                $language = $userPreferences->getLanguage();
+                $languageCode = $userPreferences->getLanguageCode();
+            } catch (\Throwable $e) {
+                $language = \Lang::get();
+            }
+
+            $avatarPath = $this->normalizeWebPath($currentUser->getAvatar());
+
+            return [
+                'success' => true,
+                'message' => 'Profile fetched successfully',
+                'data' => array_merge([
+                    'idst' => $idst,
+                    'userid' => $this->aclManager->relativeId($userid),
+                    'firstname' => $currentUser->getFirstName(),
+                    'lastname' => $currentUser->getLastName(),
+                    'fullname' => $currentUser->getFullName(),
+                    'email' => $currentUser->getEmail(),
+                    'avatar' => $this->normalizeWebUrl($avatarPath),
+                    'avatarPath' => $avatarPath,
+                    'valid' => (bool)($userData[ACL_INFO_VALID] ?? true),
+                    'register_date' => $userData['register_date'] ?? null,
+                    'last_enter' => $userData[ACL_INFO_LASTENTER] ?? null,
+                    'language' => $language,
+                    'language_code' => $languageCode,
+                    'timezone' => Get::cfg('timezone', date_default_timezone_get()),
+                ], $profileDetail, [
+                    'custom_fields' => $customFields,
+                ]),
+            ];
+        } catch (\Throwable $e) {
+            http_response_code(500);
+            return ['success' => false, 'message' => 'An unexpected error occurred. Please try again later.'];
+        }
+    }
+
     protected function _getBranch($like, $parent = false, $lang_code = false)
     {
         if (!$like) {

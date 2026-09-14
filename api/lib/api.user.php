@@ -1234,8 +1234,8 @@ class User_API extends API
         list($firstname, $lastname, $last_login, $register_date) = $userInfo;
         $certificates = $certificate->countMyCertificates() + $certificate->countMyMetaCertificates();
         list($competencies) = $this->getUserCompetenceCount($params['idst']);
-        $totalSystemUsage = '';
         $memberSince = $register_date;
+        $assessmentScores = $this->getAssessmentScoreStats((int)$params['idst']);
 
 
         return [
@@ -1249,14 +1249,108 @@ class User_API extends API
                 'course_attendance' => $this->getUserCourseAttendance($params['idst']),
                 'competencies_attained' => (int)$competencies,
                 'certificates_attained' => (int)$certificates,
-                'last_login' => $last_login
+                'last_login' => $last_login,
+                'time_spent_minutes' => $this->getLearningTimeMinutes((int)$params['idst']),
+                'avg_assessment_score' => $assessmentScores['average'],
+                'learning_streak_days' => $this->getLearningStreakDays((int)$params['idst']),
+                'recent_assessment_scores' => $assessmentScores['recent'],
+                'weekly_activity' => $this->getWeeklyActivity((int)$params['idst']),
             ]];
+    }
+
+    private function getWeeklyActivity(int $idst): array
+    {
+        $chartData = getWeeklyTimeChartData($idst);
+        $secondsByDay = $chartData['seconds_by_day'] ?? [];
+
+        return [
+            'mon' => intdiv(max(0, (int)($secondsByDay['Mon'] ?? 0)), 60),
+            'tue' => intdiv(max(0, (int)($secondsByDay['Tue'] ?? 0)), 60),
+            'wed' => intdiv(max(0, (int)($secondsByDay['Wed'] ?? 0)), 60),
+            'thu' => intdiv(max(0, (int)($secondsByDay['Thu'] ?? 0)), 60),
+            'fri' => intdiv(max(0, (int)($secondsByDay['Fri'] ?? 0)), 60),
+            'sat' => intdiv(max(0, (int)($secondsByDay['Sat'] ?? 0)), 60),
+            'sun' => intdiv(max(0, (int)($secondsByDay['Sun'] ?? 0)), 60),
+        ];
+    }
+
+    private function getLearningTimeMinutes(int $idst): int
+    {
+        $duration = sql_gettime_difference('enterTime', 'lastTime');
+        $query = 'SELECT COALESCE(SUM(CASE WHEN lastTime>enterTime THEN ' . $duration
+            . ' ELSE 0 END), 0) AS total_seconds FROM %lms_tracksession WHERE idUser=' . $idst;
+        $result = sql_query($query);
+        $row = $result ? sql_fetch_assoc($result) : false;
+
+        return intdiv(max(0, (int)($row['total_seconds'] ?? 0)), 60);
+    }
+
+    private function getAssessmentScoreStats(int $idst): array
+    {
+        $query = 'SELECT score, bonus_score, date_end_attempt FROM %lms_testtrack WHERE idUser=' . $idst
+            . " AND score_status IN ('valid','passed','not_passed')"
+            . ' AND score IS NOT NULL AND date_end_attempt IS NOT NULL'
+            . ' ORDER BY date_end_attempt DESC';
+        $result = sql_query($query);
+        $scores = [];
+        while ($result && ($row = sql_fetch_assoc($result))) {
+            $score = (float)$row['score'] + (float)($row['bonus_score'] ?? 0);
+            $scores[] = max(0.0, min(100.0, $score));
+        }
+
+        $recent = array_map(static function (float $score) {
+            $rounded = round($score, 2);
+            return floor($rounded) == $rounded ? (int)$rounded : $rounded;
+        }, array_slice($scores, 0, 5));
+
+        return [
+            'average' => $scores ? round(array_sum($scores) / count($scores), 2) : null,
+            'recent' => $recent,
+        ];
+    }
+
+    private function getLearningStreakDays(int $idst): int
+    {
+        $query = 'SELECT DISTINCT CAST(enterTime AS DATE) AS activity_date FROM %lms_tracksession'
+            . ' WHERE idUser=' . $idst . ' AND lastTime>enterTime ORDER BY activity_date DESC';
+        $result = sql_query($query);
+        $activityDates = [];
+        while ($result && ($row = sql_fetch_assoc($result))) {
+            $activityDates[(string)$row['activity_date']] = true;
+        }
+        if (!$activityDates) {
+            return 0;
+        }
+
+        $timezoneName = (string)Get::cfg('timezone', date_default_timezone_get());
+        try {
+            $timezone = new \DateTimeZone($timezoneName);
+        } catch (\Throwable $e) {
+            $timezone = new \DateTimeZone(date_default_timezone_get());
+        }
+        $cursor = new \DateTimeImmutable('today', $timezone);
+        if (!isset($activityDates[$cursor->format('Y-m-d')])) {
+            $cursor = $cursor->modify('-1 day');
+        }
+        if (!isset($activityDates[$cursor->format('Y-m-d')])) {
+            return 0;
+        }
+
+        $streak = 0;
+        while (isset($activityDates[$cursor->format('Y-m-d')])) {
+            ++$streak;
+            $cursor = $cursor->modify('-1 day');
+        }
+
+        return $streak;
     }
 
     private function getUserInfo(int $idst): array
     {
         $query = "SELECT TOP 1 firstname, lastname, lastenter, register_date FROM core_user WHERE idst = $idst";
-        return sql_fetch_row(sql_query($query)) ? sql_fetch_row(sql_query($query)) : [];
+        $result = sql_query($query);
+        $row = $result ? sql_fetch_row($result) : false;
+        return $row ?: [];
     }
 
     private function getUserCompetenceCount(int $idst): array
@@ -2375,9 +2469,11 @@ class User_API extends API
                 break;
 
             case 'userStats':
+            case 'userstats':
+                $params['idst'] = (int)FormaUser::getCurrentUser()->getIdSt();
                 $list = $this->getUserStats($params);
                 if ($list['success']) {
-                    $output = ['success' => true, 'data' => $list['data']];
+                    $output = ['status' => 'success', 'success' => true, 'data' => $list['data']];
                 } else {
                     http_response_code(400);
                     $output = ['success' => false, 'message' => $list['message']];

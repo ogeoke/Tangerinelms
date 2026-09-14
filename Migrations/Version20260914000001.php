@@ -10,7 +10,7 @@ use Doctrine\Migrations\AbstractMigration;
 /**
  * Add global Course Library configuration.
  */
-final class Version20260905000001 extends AbstractMigration
+final class Version20260914000001 extends AbstractMigration
 {
     public function getDescription(): string
     {

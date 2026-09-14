@@ -369,6 +369,7 @@ class DashboardBlockCalendarLms extends DashboardBlockLms
                     substr($row['end_date'], 11, 5),
                 'courseId' => $row['idCourse'],
                 'courseName' => $row['course_name'],
+                'category' => $row['category'],
                 'courseStatusBadge' => 'primary',
             ];
         }

@@ -1,6 +1,6 @@
 #displayCalendar{margin:0pt auto;}
-div.calendar{position:relative; border:1px solid #808080;}
-.calendar, .calendar table{background:#F2F2F2 none repeat scroll 0% 50%;color:#000000;cursor:default;font-family:tahoma,verdana,sans-serif;font-size:100%;margin:0pt auto;width:100%;}
+div.calendar:not(.course-calendar-card){position:relative; border:1px solid #808080;}
+.calendar:not(.course-calendar-card), .calendar:not(.course-calendar-card) table{background:#F2F2F2 none repeat scroll 0% 50%;color:#000000;cursor:default;font-family:tahoma,verdana,sans-serif;font-size:100%;margin:0pt auto;width:100%;}
 .calendar .button{padding:2px;text-align:center;}
 .calendar .nav{background:#F2F2F2 none repeat scroll 0% 50%; color: #808080;}
 .calendar thead .title{background:#F2F2F2 none repeat scroll 0% 50%;color:#000000;font-size:108%;font-weight:bold;padding:2px;text-align:center;}

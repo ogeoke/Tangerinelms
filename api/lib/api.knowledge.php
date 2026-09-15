@@ -21,13 +21,13 @@ require_once _base_ . '/api/lib/lib.api.php';
  *
  * Routes:
  *   GET /api/knowledge                      published items (filters: search, type, category_id, tag_id, featured, page, limit)
- *   GET /api/knowledge/{id|slug}            item detail (records a mobile view)
+ *   GET|POST /api/knowledge/getResource     item detail (param: knowledgeId; records a mobile view)
  *   GET /api/knowledge/search               search (params: q or search, type, category_id, tag_id)
  *   GET /api/knowledge/types                available item types
  *   GET /api/knowledge/categories           categories with public item counts
  *   GET /api/knowledge/tags                 most used tags (param: limit)
- *   GET /api/knowledge/related/{id|slug}    related published items
- *   GET /api/knowledge/attachments/{id}     attachments of an item (id may be id or slug)
+ *   GET /api/knowledge/related              related published items (param: knowledgeId)
+ *   GET /api/knowledge/attachments          attachments of an item (param: knowledgeId)
  */
 class Knowledge_API extends API
 {
@@ -69,16 +69,10 @@ class Knowledge_API extends API
         return parent::checkAuthentication($code, $idst, $userid, $module);
     }
 
-    /**
-     * Item list, or a single item when the first subparameter is provided.
-     */
+    /** Item list. */
     public function index($params)
     {
         try {
-            if (!empty($params[0])) {
-                return $this->itemDetail($params[0]);
-            }
-
             $page = max(1, (int)($params['page'] ?? 1));
             $limit = max(1, min(100, (int)($params['limit'] ?? 20)));
             $offset = ($page - 1) * $limit;
@@ -111,7 +105,32 @@ class Knowledge_API extends API
         } catch (\Throwable $e) {
             http_response_code(500);
 
-            return ['success' => false, 'message' => 'An unexpected error occurred: ' . $e->getMessage()];
+            return ['success' => false, 'message' => 'An unexpected error occurred. Please try again later.'];
+        }
+    }
+
+    /** Route: GET|POST /api/knowledge/getResource (param: knowledgeId). */
+    public function getResource($params)
+    {
+        if (!in_array(strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')), ['GET', 'POST'], true)) {
+            http_response_code(405);
+
+            return ['success' => false, 'message' => 'Method not allowed'];
+        }
+
+        try {
+            $reference = trim((string)($params['knowledgeId'] ?? ($params['slug'] ?? '')));
+            if ($reference === '') {
+                http_response_code(422);
+
+                return ['success' => false, 'message' => 'Missing item reference'];
+            }
+
+            return $this->itemDetail($reference);
+        } catch (\Throwable $e) {
+            http_response_code(500);
+
+            return ['success' => false, 'message' => 'An unexpected error occurred. Please try again later.'];
         }
     }
 
@@ -145,7 +164,7 @@ class Knowledge_API extends API
         } catch (\Throwable $e) {
             http_response_code(500);
 
-            return ['success' => false, 'message' => 'An unexpected error occurred: ' . $e->getMessage()];
+            return ['success' => false, 'message' => 'An unexpected error occurred. Please try again later.'];
         }
     }
 
@@ -160,7 +179,7 @@ class Knowledge_API extends API
         } catch (\Throwable $e) {
             http_response_code(500);
 
-            return ['success' => false, 'message' => 'An unexpected error occurred: ' . $e->getMessage()];
+            return ['success' => false, 'message' => 'An unexpected error occurred. Please try again later.'];
         }
     }
 
@@ -187,7 +206,7 @@ class Knowledge_API extends API
         } catch (\Throwable $e) {
             http_response_code(500);
 
-            return ['success' => false, 'message' => 'An unexpected error occurred: ' . $e->getMessage()];
+            return ['success' => false, 'message' => 'An unexpected error occurred. Please try again later.'];
         }
     }
 
@@ -213,20 +232,20 @@ class Knowledge_API extends API
         } catch (\Throwable $e) {
             http_response_code(500);
 
-            return ['success' => false, 'message' => 'An unexpected error occurred: ' . $e->getMessage()];
+            return ['success' => false, 'message' => 'An unexpected error occurred. Please try again later.'];
         }
     }
 
     public function related($params)
     {
         try {
-            if (empty($params[0])) {
+            if (empty($params['knowledgeId'])) {
                 http_response_code(422);
 
                 return ['success' => false, 'message' => 'Missing item reference'];
             }
 
-            $itemId = $this->resolveItemId($params[0]);
+            $itemId = $this->resolveItemId($params['knowledgeId']);
             if ($itemId <= 0) {
                 http_response_code(404);
 
@@ -246,20 +265,20 @@ class Knowledge_API extends API
         } catch (\Throwable $e) {
             http_response_code(500);
 
-            return ['success' => false, 'message' => 'An unexpected error occurred: ' . $e->getMessage()];
+            return ['success' => false, 'message' => 'An unexpected error occurred. Please try again later.'];
         }
     }
 
     public function attachments($params)
     {
         try {
-            if (empty($params[0])) {
+            if (empty($params['knowledgeId'])) {
                 http_response_code(422);
 
                 return ['success' => false, 'message' => 'Missing item reference'];
             }
 
-            $itemId = $this->resolveItemId($params[0]);
+            $itemId = $this->resolveItemId($params['knowledgeId']);
             if ($itemId <= 0 || $this->model->getVisibleItem($itemId) === null) {
                 http_response_code(404);
 
@@ -279,8 +298,33 @@ class Knowledge_API extends API
         } catch (\Throwable $e) {
             http_response_code(500);
 
-            return ['success' => false, 'message' => 'An unexpected error occurred: ' . $e->getMessage()];
+            return ['success' => false, 'message' => 'An unexpected error occurred. Please try again later.'];
         }
+    }
+
+    /** Route: GET /api/knowledge/download?attachmentId={attachmentId}. */
+    public function download($params)
+    {
+        $attachmentId = (int)($params['attachmentId'] ?? 0);
+        if ($attachmentId <= 0) {
+            http_response_code(422);
+            return ['success' => false, 'message' => 'Missing attachment reference'];
+        }
+
+        $attachment = $this->service->getAttachment($attachmentId);
+        if ($attachment === null || $this->model->getVisibleItem((int)$attachment['knowledge_item_id']) === null) {
+            http_response_code(404);
+            return ['success' => false, 'message' => 'Attachment not found'];
+        }
+
+        $this->service->incrementDownloadCount($attachmentId);
+        $this->model->recordDownload((int)$attachment['knowledge_item_id']);
+        $manager = new \FormaLms\lib\Knowledge\KnowledgeAttachmentManager();
+        if (strpos((string)$attachment['mime_type'], 'video/') === 0) {
+            $manager->streamVideo($attachment);
+        }
+        $manager->streamDownload($attachment);
+        exit;
     }
 
     // ------------------------------------------------------------------ internals
@@ -438,7 +482,7 @@ class Knowledge_API extends API
             'filename' => (string)$att['original_filename'],
             'mime_type' => (string)($att['mime_type'] ?? ''),
             'size' => (int)$att['file_size'],
-            'download_url' => Get::sett('url', '') . 'index.php?r=lms/knowledgerepo/download&id=' . (int)$att['id'],
+            'download_url' => rtrim((string)Get::sett('url', ''), '/') . '/api/rest.php?q=/api/knowledge/download&attachmentId=' . (int)$att['id'],
         ];
     }
 }

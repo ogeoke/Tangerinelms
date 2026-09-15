@@ -95,7 +95,13 @@
                             <table class="table table-bordered">
                                 <tr>
                                     <th>Package Name</th>
-                                    <td><?php echo htmlentities($tenant['subscription']['package_name']); ?></td>
+                                    <td><?php echo htmlentities($tenant['subscription']['package_name']); ?>
+                                        <?php if ($tenant['subscription']['min_users'] !== null && $tenant['subscription']['max_users'] !== null): ?>
+                                            <span class="badge bg-warning ms-2">
+                                                <?php echo (int)$tenant['subscription']['min_users']; ?> - <?php echo (int)$tenant['subscription']['max_users']; ?> users
+                                            </span>
+                                        <?php endif; ?>
+                                    </td>
                                 </tr>
                                 <tr>
                                     <th>Status</th>

@@ -31,8 +31,8 @@ function drawCalendar()
     addCss('calendar_' . $size);
 
     YuiLib::load('base,dragdrop');
-    Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/calendar/calendar.js', true, true);
-    Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/calendar/calendar_helper.js', true, true);
+    Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/calendar/calendar.js?v=' . filemtime(__DIR__ . '/calendar.js'), true, true);
+    Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/calendar/calendar_helper.js?v=' . filemtime(__DIR__ . '/calendar_helper.js'), true, true);
 
     //permissions = permissions granted to the logged user according to his/her level and role
     //	2 => can create/delete/modify all events
@@ -60,9 +60,6 @@ function drawCalendar()
          . '</script>', 'page_head');
 
     $GLOBALS['page']->add("\n"
-        . getTitleArea(Lang::t('_CALENDAR', 'calendar'), 'calendar')
-        . '<div class="std_block">'
-        . '<div id="displayCalendar" style="clear: both; width:' . $width . '"></div>'
-        . '<div class="nofloat"></div>'
-        . '</div>', 'content');
+        . '<div id="displayCalendar" class="course-calendar-container" style="clear: both; width: 100%;"></div>'
+        . '<div class="nofloat"></div>', 'content');
 }

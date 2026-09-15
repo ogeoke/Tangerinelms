@@ -41,15 +41,17 @@ class Knowledge_API extends API
     {
         parent::__construct();
         $this->needAuthentication = true;
-
-        require_once _lms_ . '/models/KnowledgerepoLms.php';
+        $plugin = _plugins_ . '/KnowledgeRepository/Plugin.php';
+        if (!is_file($plugin)) return;
+        require_once $plugin;
+        if (!\Plugin\KnowledgeRepository\Plugin::isAvailable()) return;
         $this->service = KnowledgeService::getInstance();
-        $this->model = new KnowledgerepoLms();
+        $this->model = \Plugin\KnowledgeRepository\Plugin::createLmsModel();
     }
 
     public function call($name, $params)
     {
-        if (!\FormaLms\lib\Knowledge\KnowledgeRepositoryFeature::isEnabled()) {
+        if (!class_exists('Plugin\\KnowledgeRepository\\Plugin', false) || !\Plugin\KnowledgeRepository\Plugin::isAvailable()) {
             http_response_code(404);
 
             return ['success' => false, 'message' => 'Knowledge Repository is not available on this instance.'];
@@ -60,7 +62,7 @@ class Knowledge_API extends API
 
     public function checkAuthentication($code, $idst, $userid, $module = '')
     {
-        if (!\FormaLms\lib\Knowledge\KnowledgeRepositoryFeature::isEnabled()) {
+        if (!class_exists('Plugin\\KnowledgeRepository\\Plugin', false) || !\Plugin\KnowledgeRepository\Plugin::isAvailable()) {
             http_response_code(404);
 
             return ['success' => false, 'message' => 'Knowledge Repository is not available on this instance.'];

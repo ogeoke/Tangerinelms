@@ -1,0 +1,1 @@
+-- Uninstall intentionally preserves repository tables and uploaded files.

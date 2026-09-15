@@ -18,20 +18,26 @@ class KnowledgerepoLmsController extends LmsController
 
     public function init()
     {
+        \Plugin\KnowledgeRepository\Plugin::bootstrap();
         if (!\FormaLms\lib\Knowledge\KnowledgeRepositoryFeature::isEnabled()) {
             http_response_code(404);
             exit('Knowledge Repository is not available on this instance.');
         }
         $this->model = new KnowledgerepoLms();
         $this->service = \FormaLms\lib\Knowledge\KnowledgeService::getInstance();
-        $cssFile = _base_ . '/addons/knowledgerepo/knowledgerepo.css';
+        $cssFile = _plugins_ . '/KnowledgeRepository/assets/knowledgerepo.css';
         $cssVersion = is_file($cssFile) ? (int)filemtime($cssFile) : 1;
         Util::get_css(
-            FormaLms\lib\Get::rel_path('base') . '/addons/knowledgerepo/knowledgerepo.css?v=' . $cssVersion,
+            FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeRepository/assets/knowledgerepo.css?v=' . $cssVersion,
             true,
             true
         );
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/knowledgerepo/knowledgerepo.pagination.js', true, true);
+        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeRepository/assets/knowledgerepo.pagination.js', true, true);
+    }
+
+    public function viewPath()
+    {
+        return _plugins_ . '/KnowledgeRepository/Features/appLms/views';
     }
 
     /** Portal landing page. Legacy query-string searches remain supported. */

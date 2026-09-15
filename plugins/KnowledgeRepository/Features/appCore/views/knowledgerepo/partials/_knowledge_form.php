@@ -223,4 +223,4 @@ echo getContentHeader($pageTitle, [['label' => 'Knowledge Repository', 'url' => 
 <?php $relatedItemsForJs = json_decode((string)$krRelatedItems, true) ?: []; ?>
 <script>var krConfig = <?= $krJson(['ajaxUrl' => $ajaxUrl, 'authenticRequest' => $authenticRequest, 'itemId' => (int)$item['id'], 'lang' => $jsLang]) ?>;
     var krRelatedItems = <?= $krJson($relatedItemsForJs) ?>;</script>
-<script src="<?= $krEscape(\FormaLms\lib\Get::rel_path('base')) ?>/addons/knowledgerepo/knowledgerepo.admin.js"></script>
+<script src="<?= $krEscape(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/KnowledgeRepository/assets/knowledgerepo.admin.js"></script>

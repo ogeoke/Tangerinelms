@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin_manifest>
+    <title>Knowledge Repository</title>
+    <author>FormaLMS</author>
+    <name>KnowledgeRepository</name>
+    <version>1.0.0</version>
+    <description>Self-contained Knowledge Repository for admin, LMS and mobile clients.</description>
+    <category>knowledge</category>
+</plugin_manifest>

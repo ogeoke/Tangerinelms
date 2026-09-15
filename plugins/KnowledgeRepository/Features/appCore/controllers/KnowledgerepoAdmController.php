@@ -34,6 +34,7 @@ class KnowledgerepoAdmController extends AdmController
 
     public function init()
     {
+        \Plugin\KnowledgeRepository\Plugin::bootstrap();
         if (!\FormaLms\lib\Knowledge\KnowledgeRepositoryFeature::isEnabled()) {
             http_response_code(404);
             exit('Knowledge Repository is not available on this instance.');
@@ -57,10 +58,10 @@ class KnowledgerepoAdmController extends AdmController
             'manage_categories' => checkPerm('manage_categories', true, 'knowledgerepo', 'framework'),
             'manage_tags' => checkPerm('manage_tags', true, 'knowledgerepo', 'framework'),
         ];
-        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/knowledgerepo/knowledgerepo.css',true,true);
+        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeRepository/assets/knowledgerepo.css',true,true);
         Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/jquery/select2/select2.min.css', true, true);
         Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/jquery/select2/select2.full.min.js', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/knowledgerepo/knowledgerepo.pagination.js', true, true);
+        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeRepository/assets/knowledgerepo.pagination.js', true, true);
         Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js', true, true);
     }
 
@@ -1059,7 +1060,7 @@ class KnowledgerepoAdmController extends AdmController
         }
         unset($contentAttachments);
 
-        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/knowledgerepo/knowledgerepo.css');
+        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeRepository/assets/knowledgerepo.css');
 
         $embeds = [];
         foreach ($item['contents'] as $block) {
@@ -1080,6 +1081,11 @@ class KnowledgerepoAdmController extends AdmController
             'permissions' => $this->permissions,
             'analytics' => $this->model->getItemAnalytics((int)$item['id']),
         ]);
+    }
+
+    public function viewPath()
+    {
+        return _plugins_ . '/KnowledgeRepository/Features/appCore/views';
     }
 
     // -------------------------------------------------------------------------

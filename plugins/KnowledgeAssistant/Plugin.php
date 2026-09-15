@@ -16,6 +16,8 @@ class Plugin extends \FormaPlugin
             return;
         }
         $loaded = true;
+        $repositoryPlugin = _plugins_ . '/KnowledgeRepository/Plugin.php';
+        if (is_file($repositoryPlugin)) require_once $repositoryPlugin;
         $pluginAutoload = __DIR__ . '/vendor/autoload.php';
         if (is_file($pluginAutoload)) {
             require_once $pluginAutoload;
@@ -30,6 +32,13 @@ class Plugin extends \FormaPlugin
                 require_once $file;
             }
         });
+    }
+
+    public static function repositoryAvailable(): bool
+    {
+        self::bootstrap();
+        return class_exists('Plugin\\KnowledgeRepository\\Plugin', false)
+            && \Plugin\KnowledgeRepository\Plugin::isAvailable();
     }
 
     public static function install()

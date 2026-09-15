@@ -34,79 +34,75 @@ class User_API extends API
                 return ['success' => false, 'message' => 'User is not authenticated'];
             }
 
-            $idst = (int)$currentUser->getIdSt();
-            $userid = $currentUser->getUserId();
-            $userData = $this->aclManager->getUser($idst, false);
-
-            $profileDetailDefaults = [
-                'date_of_birth' => null,
-                'marital_status' => null,
-                'department' => null,
-                'education_level' => null,
-                'discipline' => null,
-                'professional_cert' => null,
-                'learning_interest' => null,
-                'hobby' => null,
-                'organization_grade' => null,
-                'years_in_org' => null,
-            ];
-            $storedProfileDetail = $this->aclManager->getUserProfileDetail($idst);
-            $profileDetail = array_merge(
-                $profileDetailDefaults,
-                is_array($storedProfileDetail) ? $storedProfileDetail : []
-            );
-            unset(
-                $profileDetail['id'],
-                $profileDetail['user_idst'],
-                $profileDetail['created_at'],
-                $profileDetail['updated_at']
-            );
-
-            $customFields = [];
-            $details = $this->getUserDetails($idst);
-            if (!empty($details['success']) && !empty($details['details']['custom_fields'])) {
-                $customFields = $details['details']['custom_fields'];
-            }
-
-            $language = '';
-            $languageCode = '';
-            try {
-                require_once _base_ . '/lib/lib.preference.php';
-                $userPreferences = new UserPreferences($idst);
-                $language = $userPreferences->getLanguage();
-                $languageCode = $userPreferences->getLanguageCode();
-            } catch (\Throwable $e) {
-                $language = \Lang::get();
-            }
-
-            $avatarPath = $this->normalizeWebPath($currentUser->getAvatar());
-
             return [
                 'success' => true,
                 'message' => 'Profile fetched successfully',
-                'data' => array_merge([
-                    'idst' => $idst,
-                    'userid' => $this->aclManager->relativeId($userid),
-                    'firstname' => $currentUser->getFirstName(),
-                    'lastname' => $currentUser->getLastName(),
-                    'fullname' => $currentUser->getFullName(),
-                    'email' => $currentUser->getEmail(),
-                    'avatar' => $this->normalizeWebUrl($avatarPath),
-                    'avatarPath' => $avatarPath,
-                    'valid' => (bool)($userData[ACL_INFO_VALID] ?? true),
-                    'register_date' => $userData['register_date'] ?? null,
-                    'last_enter' => $userData[ACL_INFO_LASTENTER] ?? null,
-                    'language' => $language,
-                    'language_code' => $languageCode,
-                    'timezone' => Get::cfg('timezone', date_default_timezone_get()),
-                ], $profileDetail, [
-                    'custom_fields' => $customFields,
-                ]),
+                'data' => $this->getFullProfileData((int)$currentUser->getIdSt()),
             ];
         } catch (\Throwable $e) {
             http_response_code(500);
             return ['success' => false, 'message' => 'An unexpected error occurred. Please try again later.'];
         }
+    }
+
+    private function getFullProfileData(int $idst): array
+    {
+        $userData = $this->aclManager->getUser($idst, false);
+        if (!$userData) {
+            return [];
+        }
+
+        $profileDetailDefaults = [
+            'date_of_birth' => null,
+            'marital_status' => null,
+            'department' => null,
+            'education_level' => null,
+            'discipline' => null,
+            'professional_cert' => null,
+            'learning_interest' => null,
+            'hobby' => null,
+            'organization_grade' => null,
+            'years_in_org' => null,
+        ];
+        $storedProfileDetail = $this->aclManager->getUserProfileDetail($idst);
+        $profileDetail = array_merge($profileDetailDefaults, is_array($storedProfileDetail) ? $storedProfileDetail : []);
+        unset($profileDetail['id'], $profileDetail['user_idst'], $profileDetail['created_at'], $profileDetail['updated_at']);
+
+        $customFields = [];
+        $details = $this->getUserDetails($idst);
+        if (!empty($details['success']) && !empty($details['details']['custom_fields'])) {
+            $customFields = $details['details']['custom_fields'];
+        }
+
+        $language = '';
+        $languageCode = '';
+        try {
+            require_once _base_ . '/lib/lib.preference.php';
+            $userPreferences = new UserPreferences($idst);
+            $language = $userPreferences->getLanguage();
+            $languageCode = $userPreferences->getLanguageCode();
+        } catch (\Throwable $e) {
+            $language = \Lang::get();
+        }
+
+        $avatarPath = $this->normalizeWebPath($userData[ACL_INFO_AVATAR] ?? '');
+
+        return array_merge([
+            'idst' => (int)$userData[ACL_INFO_IDST],
+            'userid' => $this->aclManager->relativeId($userData[ACL_INFO_USERID]),
+            'firstname' => $userData[ACL_INFO_FIRSTNAME],
+            'lastname' => $userData[ACL_INFO_LASTNAME],
+            'fullname' => trim($userData[ACL_INFO_FIRSTNAME] . ' ' . $userData[ACL_INFO_LASTNAME]),
+            'email' => $userData[ACL_INFO_EMAIL],
+            'avatar' => $this->normalizeWebUrl($avatarPath),
+            'avatarPath' => $avatarPath,
+            'valid' => (bool)($userData[ACL_INFO_VALID] ?? true),
+            'register_date' => $userData[ACL_INFO_REGISTER_DATE] ?? null,
+            'last_enter' => $userData[ACL_INFO_LASTENTER] ?? null,
+            'language' => $language,
+            'language_code' => $languageCode,
+            'timezone' => Get::cfg('timezone', date_default_timezone_get()),
+        ], $profileDetail, ['custom_fields' => $customFields]);
     }
 
     protected function _getBranch($like, $parent = false, $lang_code = false)
@@ -1234,8 +1230,8 @@ class User_API extends API
         list($firstname, $lastname, $last_login, $register_date) = $userInfo;
         $certificates = $certificate->countMyCertificates() + $certificate->countMyMetaCertificates();
         list($competencies) = $this->getUserCompetenceCount($params['idst']);
-        $totalSystemUsage = '';
         $memberSince = $register_date;
+        $assessmentScores = $this->getAssessmentScoreStats((int)$params['idst']);
 
 
         return [
@@ -1249,14 +1245,108 @@ class User_API extends API
                 'course_attendance' => $this->getUserCourseAttendance($params['idst']),
                 'competencies_attained' => (int)$competencies,
                 'certificates_attained' => (int)$certificates,
-                'last_login' => $last_login
+                'last_login' => $last_login,
+                'time_spent_minutes' => $this->getLearningTimeMinutes((int)$params['idst']),
+                'avg_assessment_score' => $assessmentScores['average'],
+                'learning_streak_days' => $this->getLearningStreakDays((int)$params['idst']),
+                'recent_assessment_scores' => $assessmentScores['recent'],
+                'weekly_activity' => $this->getWeeklyActivity((int)$params['idst']),
             ]];
+    }
+
+    private function getWeeklyActivity(int $idst): array
+    {
+        $chartData = getWeeklyTimeChartData($idst);
+        $secondsByDay = $chartData['seconds_by_day'] ?? [];
+
+        return [
+            'mon' => intdiv(max(0, (int)($secondsByDay['Mon'] ?? 0)), 60),
+            'tue' => intdiv(max(0, (int)($secondsByDay['Tue'] ?? 0)), 60),
+            'wed' => intdiv(max(0, (int)($secondsByDay['Wed'] ?? 0)), 60),
+            'thu' => intdiv(max(0, (int)($secondsByDay['Thu'] ?? 0)), 60),
+            'fri' => intdiv(max(0, (int)($secondsByDay['Fri'] ?? 0)), 60),
+            'sat' => intdiv(max(0, (int)($secondsByDay['Sat'] ?? 0)), 60),
+            'sun' => intdiv(max(0, (int)($secondsByDay['Sun'] ?? 0)), 60),
+        ];
+    }
+
+    private function getLearningTimeMinutes(int $idst): int
+    {
+        $duration = sql_gettime_difference('enterTime', 'lastTime');
+        $query = 'SELECT COALESCE(SUM(CASE WHEN lastTime>enterTime THEN ' . $duration
+            . ' ELSE 0 END), 0) AS total_seconds FROM %lms_tracksession WHERE idUser=' . $idst;
+        $result = sql_query($query);
+        $row = $result ? sql_fetch_assoc($result) : false;
+
+        return intdiv(max(0, (int)($row['total_seconds'] ?? 0)), 60);
+    }
+
+    private function getAssessmentScoreStats(int $idst): array
+    {
+        $query = 'SELECT score, bonus_score, date_end_attempt FROM %lms_testtrack WHERE idUser=' . $idst
+            . " AND score_status IN ('valid','passed','not_passed')"
+            . ' AND score IS NOT NULL AND date_end_attempt IS NOT NULL'
+            . ' ORDER BY date_end_attempt DESC';
+        $result = sql_query($query);
+        $scores = [];
+        while ($result && ($row = sql_fetch_assoc($result))) {
+            $score = (float)$row['score'] + (float)($row['bonus_score'] ?? 0);
+            $scores[] = max(0.0, min(100.0, $score));
+        }
+
+        $recent = array_map(static function (float $score) {
+            $rounded = round($score, 2);
+            return floor($rounded) == $rounded ? (int)$rounded : $rounded;
+        }, array_slice($scores, 0, 5));
+
+        return [
+            'average' => $scores ? round(array_sum($scores) / count($scores), 2) : null,
+            'recent' => $recent,
+        ];
+    }
+
+    private function getLearningStreakDays(int $idst): int
+    {
+        $query = 'SELECT DISTINCT CAST(enterTime AS DATE) AS activity_date FROM %lms_tracksession'
+            . ' WHERE idUser=' . $idst . ' AND lastTime>enterTime ORDER BY activity_date DESC';
+        $result = sql_query($query);
+        $activityDates = [];
+        while ($result && ($row = sql_fetch_assoc($result))) {
+            $activityDates[(string)$row['activity_date']] = true;
+        }
+        if (!$activityDates) {
+            return 0;
+        }
+
+        $timezoneName = (string)Get::cfg('timezone', date_default_timezone_get());
+        try {
+            $timezone = new \DateTimeZone($timezoneName);
+        } catch (\Throwable $e) {
+            $timezone = new \DateTimeZone(date_default_timezone_get());
+        }
+        $cursor = new \DateTimeImmutable('today', $timezone);
+        if (!isset($activityDates[$cursor->format('Y-m-d')])) {
+            $cursor = $cursor->modify('-1 day');
+        }
+        if (!isset($activityDates[$cursor->format('Y-m-d')])) {
+            return 0;
+        }
+
+        $streak = 0;
+        while (isset($activityDates[$cursor->format('Y-m-d')])) {
+            ++$streak;
+            $cursor = $cursor->modify('-1 day');
+        }
+
+        return $streak;
     }
 
     private function getUserInfo(int $idst): array
     {
         $query = "SELECT TOP 1 firstname, lastname, lastenter, register_date FROM core_user WHERE idst = $idst";
-        return sql_fetch_row(sql_query($query)) ? sql_fetch_row(sql_query($query)) : [];
+        $result = sql_query($query);
+        $row = $result ? sql_fetch_row($result) : false;
+        return $row ?: [];
     }
 
     private function getUserCompetenceCount(int $idst): array
@@ -2307,13 +2397,25 @@ class User_API extends API
                 break;
 
             case 'userdetailsbyuserid':
+                if (empty($params['userid'])) {
+                    http_response_code(400);
+                    $output = ['success' => false, 'message' => 'The userid parameter is required.'];
+                    break;
+                }
                 $acl_man = new FormaACLManager();
                 $idst = $acl_man->getUserST($params['userid']);
                 if (!$idst) {
                     http_response_code(404);
-                    $output = ['success' => false, 'message' => 'Error: invalid userid: ' . $params['userid'] . '.'];
+                    $output = ['success' => false, 'message' => 'User not found.'];
                 } else {
-                    $output = $this->getUserDetails($idst);
+                    $profileData = $this->getFullProfileData((int)$idst);
+                    $output = [
+                        'success' => true,
+                        'message' => 'User details fetched successfully',
+                        'data' => $profileData,
+                        // Retained for backward compatibility with existing API consumers.
+                        'details' => $profileData,
+                    ];
                 }
                 break;
 
@@ -2375,9 +2477,11 @@ class User_API extends API
                 break;
 
             case 'userStats':
+            case 'userstats':
+                $params['idst'] = (int)FormaUser::getCurrentUser()->getIdSt();
                 $list = $this->getUserStats($params);
                 if ($list['success']) {
-                    $output = ['success' => true, 'data' => $list['data']];
+                    $output = ['status' => 'success', 'success' => true, 'data' => $list['data']];
                 } else {
                     http_response_code(400);
                     $output = ['success' => false, 'message' => $list['message']];

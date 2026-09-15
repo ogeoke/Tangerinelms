@@ -304,7 +304,7 @@ function multitenancyMenu()
     if(isSuperAdmin()) {
         $tenantManagementMenu = '<li' . $tenantmenu_active . '>
         <a href="index.php?r=adm/multitenancy/tenants">
-            <i class="icon-Layout-arrange"><span class="path1"></span><span class="path2"></span></i>
+            <i data-lucide="building-2" aria-hidden="true"></i>
             <span>Tenant Management</span>
         </a>
         </li>';
@@ -335,7 +335,7 @@ function multitenancyMenu()
     $sidebar = $tenantManagementMenu . '
   <li class="treeview treeviewmenu' . $treeClass . '">
     <a href="#">
-      <i class="icon-Box2"><span class="path1"></span><span class="path2"></span></i>
+      <i data-lucide="package" aria-hidden="true"></i>
       <span>Subscriptions</span>
       <span class="pull-right-container"><i data-lucide="chevron-right" class="pull-right"></i></span>
     </a>

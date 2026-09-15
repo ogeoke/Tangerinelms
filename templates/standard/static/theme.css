@@ -312,24 +312,6 @@ body.dark-skin .sidebar-menu li.header {
   color: var(--theme-text-muted) !important;
 }
 
-body.dark-skin .sidebar-menu > li:not(.header):hover > a,
-body.dark-skin .treeview-menu > li > a:hover {
-  background-color: var(--theme-primary-soft) !important;
-  color: var(--theme-heading) !important;
-}
-
-body.dark-skin .sidebar-menu > li.active:not(.treeview) > a,
-body.dark-skin .treeview-menu > li.active > a {
-  background-color: var(--theme-primary-soft) !important;
-  color: var(--theme-primary-text) !important;
-}
-
-body.dark-skin .sidebar-menu > li.active:not(.treeview) > a > i,
-body.dark-skin .sidebar-menu > li.active:not(.treeview) > a > span,
-body.dark-skin .treeview-menu li.active > a i,
-body.dark-skin .treeview-menu li.active > a span {
-  color: var(--theme-primary-text) !important;
-}
 
 /* 1Gov-specific light-only rules need dark counterparts. */
 body.dark-skin.theme-primary.fixed,
@@ -476,32 +458,54 @@ body.dark-skin.theme-primary .main-header .btn-group.open > a {
   background-color: var(--theme-header-control) !important;
 }
 
+body.dark-skin.theme-primary .main-header .header-icon,
 body.dark-skin.theme-primary .main-header .main-header-toggle > i,
+body.dark-skin.theme-primary .main-header .main-header-toggle > svg,
 body.dark-skin.theme-primary .main-header .notifications-menu > a i,
+body.dark-skin.theme-primary .main-header .notifications-menu > a svg,
 body.dark-skin.theme-primary .main-header .full-screen i,
-body.dark-skin.theme-primary .main-header .btn-group > a i {
+body.dark-skin.theme-primary .main-header .full-screen svg,
+body.dark-skin.theme-primary .main-header .btn-group > a i,
+body.dark-skin.theme-primary .main-header .btn-group > a svg {
   color: var(--theme-text) !important;
   transition: color 0.2s ease-in-out;
 }
 
+body.dark-skin.theme-primary .main-header .main-header-toggle:hover .header-icon,
 body.dark-skin.theme-primary .main-header .main-header-toggle:hover > i,
+body.dark-skin.theme-primary .main-header .main-header-toggle:hover > svg,
+body.dark-skin.theme-primary .main-header .main-header-toggle:focus .header-icon,
 body.dark-skin.theme-primary .main-header .main-header-toggle:focus > i,
+body.dark-skin.theme-primary .main-header .main-header-toggle:focus > svg,
+body.dark-skin.theme-primary .main-header .main-header-toggle:active .header-icon,
 body.dark-skin.theme-primary .main-header .main-header-toggle:active > i,
+body.dark-skin.theme-primary .main-header .main-header-toggle:active > svg,
+body.dark-skin.theme-primary .main-header .main-header-toggle.show .header-icon,
+body.dark-skin.theme-primary .main-header .main-header-toggle.open .header-icon,
+body.dark-skin.theme-primary .main-header .notifications-menu > a:hover .header-icon,
 body.dark-skin.theme-primary .main-header .notifications-menu > a:hover i,
+body.dark-skin.theme-primary .main-header .notifications-menu > a:hover svg,
+body.dark-skin.theme-primary .main-header .notifications-menu > a:focus .header-icon,
 body.dark-skin.theme-primary .main-header .notifications-menu > a:focus i,
-body.dark-skin.theme-primary .main-header .notifications-menu > a:active i,
+body.dark-skin.theme-primary .main-header .notifications-menu > a:focus svg,
+body.dark-skin.theme-primary .main-header .notifications-menu > a:active .header-icon,
+body.dark-skin.theme-primary .main-header .notifications-menu.show > a .header-icon,
 body.dark-skin.theme-primary .main-header .notifications-menu.show > a i,
-body.dark-skin.theme-primary .main-header .notifications-menu.open > a i,
+body.dark-skin.theme-primary .main-header .notifications-menu.show > a svg,
+body.dark-skin.theme-primary .main-header .notifications-menu.open > a .header-icon,
+body.dark-skin.theme-primary .main-header .full-screen:hover .header-icon,
 body.dark-skin.theme-primary .main-header .full-screen:hover i,
-body.dark-skin.theme-primary .main-header .full-screen:focus i,
-body.dark-skin.theme-primary .main-header .full-screen:active i,
-body.dark-skin.theme-primary .main-header .full-screen.show i,
-body.dark-skin.theme-primary .main-header .full-screen.open i,
+body.dark-skin.theme-primary .main-header .full-screen:hover svg,
+body.dark-skin.theme-primary .main-header .full-screen:focus .header-icon,
+body.dark-skin.theme-primary .main-header .full-screen:active .header-icon,
+body.dark-skin.theme-primary .main-header .full-screen.show .header-icon,
+body.dark-skin.theme-primary .main-header .full-screen.open .header-icon,
+body.dark-skin.theme-primary .main-header .btn-group > a:hover .header-icon,
 body.dark-skin.theme-primary .main-header .btn-group > a:hover i,
-body.dark-skin.theme-primary .main-header .btn-group > a:focus i,
-body.dark-skin.theme-primary .main-header .btn-group > a:active i,
-body.dark-skin.theme-primary .main-header .btn-group.show > a i,
-body.dark-skin.theme-primary .main-header .btn-group.open > a i {
+body.dark-skin.theme-primary .main-header .btn-group > a:focus .header-icon,
+body.dark-skin.theme-primary .main-header .btn-group > a:active .header-icon,
+body.dark-skin.theme-primary .main-header .btn-group.show > a .header-icon,
+body.dark-skin.theme-primary .main-header .btn-group.open > a .header-icon {
   color: var(--theme-heading) !important;
 }
 
@@ -562,20 +566,114 @@ body.dark-skin .onegov-apps-sidebar-item.active .onegov-apps-sidebar-icon-box i 
   color: var(--color-primary-text, #ffffff) !important;
 }
 
-body.dark-skin .theme-primary .sidebar-menu > li > a,
-body.dark-skin .theme-primary .treeview-menu > li > a {
-  color: var(--theme-text) !important;
+/* Sidebar menu dark theme reset - eliminate EduAdmin blue borders (#0c1a32) and match new-ui-qa */
+body.dark-skin .sidebar-menu > li,
+body.dark-skin .sidebar-menu > li.active,
+body.dark-skin .theme-primary .sidebar-menu > li,
+body.dark-skin .theme-primary .sidebar-menu > li.active {
+  border-left: none !important;
+  border: none !important;
 }
 
-body.dark-skin .theme-primary .sidebar-menu > li > a:hover,
-body.dark-skin .theme-primary .treeview-menu > li > a:hover {
+body.dark-skin .sidebar-menu > li.active > a:after,
+body.dark-skin .sidebar-menu > li.active > a::after {
+  content: none !important;
+  display: none !important;
+  border: none !important;
+  border-color: transparent !important;
+  border-width: 0 !important;
+}
+
+body.dark-skin .sidebar-menu > li.active a > svg,
+body.dark-skin .sidebar-menu > li:hover a > svg,
+body.dark-skin .sidebar-menu > li a > svg {
+  fill: transparent !important;
+}
+
+body.dark-skin .main-sidebar,
+body.dark-skin .main-sidebar .sidebar-footer {
+  background-color: var(--theme-sidebar) !important;
+}
+
+body.dark-skin .sidebar-menu > li:not(.header) {
+  margin: 2px 12px !important;
+  padding: 0 !important;
+}
+
+body.dark-skin .sidebar-menu > li > a,
+body.dark-skin .treeview-menu > li > a {
+  min-height: 38px !important;
+  padding: 0 5px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  background: transparent;
+  border: 0 !important;
+  border-radius: 6px !important;
+  line-height: 1.35 !important;
+  white-space: normal;
+  color: var(--theme-text) !important;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+body.dark-skin .sidebar-menu > li > a > i,
+body.dark-skin .sidebar-menu > li > a > svg,
+body.dark-skin .treeview-menu > li > a > i,
+body.dark-skin .treeview-menu > li > a > svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+  transition: color 0.18s ease;
+}
+
+body.dark-skin .sidebar-menu > li:not(.header):hover > a,
+body.dark-skin .treeview-menu > li > a:hover {
   background-color: var(--theme-primary-soft) !important;
   color: var(--theme-heading) !important;
 }
 
-body.dark-skin .theme-primary .sidebar-menu > li.active:not(.treeview),
-body.dark-skin .theme-primary .treeview-menu > li.active > a {
+body.dark-skin .sidebar-menu > li:not(.header):hover > a > i,
+body.dark-skin .sidebar-menu > li:not(.header):hover > a > svg,
+body.dark-skin .treeview-menu > li > a:hover > i,
+body.dark-skin .treeview-menu > li > a:hover > svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
+body.dark-skin .sidebar-menu > li.active:not(.treeview) > a {
   background-color: var(--theme-primary-soft) !important;
+  color: var(--color-primary) !important;
+  position: relative !important;
+}
+
+body.dark-skin .sidebar-menu > li.active:not(.treeview) > a > i,
+body.dark-skin .sidebar-menu > li.active:not(.treeview) > a > span,
+body.dark-skin .sidebar-menu > li.active:not(.treeview) > a > svg {
+  color: var(--color-primary) !important;
+  stroke: var(--color-primary) !important;
+}
+
+body.dark-skin .treeview-menu > li.active > a {
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--color-primary) !important;
+  font-weight: 600 !important;
+}
+
+body.dark-skin .treeview-menu li.active > a,
+body.dark-skin .treeview-menu li.active > a i,
+body.dark-skin .treeview-menu li.active > a span,
+body.dark-skin .treeview-menu li.active > a svg {
+  color: var(--color-primary) !important;
+  stroke: var(--color-primary) !important;
+}
+
+body.dark-skin .sidebar-menu li.active.treeview,
+body.dark-skin .sidebar-menu li.active.treeview > a {
+  background: transparent !important;
+}
+
+body.dark-skin .treeview-menu {
+  margin: 0 !important;
+  background: transparent !important;
 }
 
 @media (max-width: 991px) {
@@ -1833,11 +1931,32 @@ body.dark-skin .alert-secondary {
   color: var(--theme-text) !important;
 }
 
-/* Dashboard empty states use the client accent inside a dark parent card. */
+/* Dashboard empty states (certificates, news, messages) use a lighter mixin of the primary color */
+.alert.alert-info.bg-theme.dashboard-empty-state {
+  background-color: rgba(0, 109, 67, 0.08) !important;
+  border-color: rgba(0, 109, 67, 0.18) !important;
+  color: var(--color-primary) !important;
+  font-weight: 500;
+}
+
+@supports (color: color-mix(in srgb, red 10%, transparent)) {
+  .alert.alert-info.bg-theme.dashboard-empty-state {
+    background-color: color-mix(in srgb, var(--color-primary) 12%, transparent) !important;
+    border-color: color-mix(in srgb, var(--color-primary) 22%, transparent) !important;
+  }
+}
+
 body.dark-skin .alert.alert-info.bg-theme.dashboard-empty-state {
-  background-color: var(--color-primary) !important;
-  border-color: var(--color-primary) !important;
-  color: #ffffff !important;
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: var(--color-primary) !important;
+}
+
+@supports (color: color-mix(in srgb, red 10%, transparent)) {
+  body.dark-skin .alert.alert-info.bg-theme.dashboard-empty-state {
+    background-color: color-mix(in srgb, var(--color-primary) 16%, transparent) !important;
+    border-color: color-mix(in srgb, var(--color-primary) 28%, transparent) !important;
+  }
 }
 
 body.dark-skin .pagination .page-link,
@@ -3989,9 +4108,304 @@ body.dark-skin .scheduler-stat-row .stat-card--disabled .stat-card-icon {
 }
 
 /* Legacy admin tables use black PNG action icons. Invert only the standard
-   interface assets, leaving uploaded/content images untouched. */
-body.dark-skin .std_block img[src*="standard/"],
-body.dark-skin .yui-dt img[src*="standard/"],
-body.dark-skin .dataTable img[src*="standard/"] {
+   interface action icons, leaving avatars and uploaded/content images untouched. */
+body.dark-skin .std_block img[src*="standard/"]:not(.g-avatar):not([src*="avatar"]):not([src*="user"]),
+body.dark-skin .yui-dt img[src*="standard/"]:not(.g-avatar):not([src*="avatar"]):not([src*="user"]),
+body.dark-skin .dataTable img[src*="standard/"]:not(.g-avatar):not([src*="avatar"]):not([src*="user"]) {
   filter: brightness(0) invert(1);
 }
+
+body.dark-skin img.g-avatar,
+body.dark-skin .leaderboard-table img.g-avatar,
+body.dark-skin img[src*="default-avatar"] {
+  filter: none !important;
+}
+
+/* SweetAlert2 confirmation dialog and modal dark mode */
+body.dark-skin .swal2-container {
+  background-color: rgba(0, 0, 0, 0.75) !important;
+}
+
+body.dark-skin .swal2-popup {
+  background: var(--theme-surface) !important;
+  background-color: var(--theme-surface) !important;
+  color: var(--theme-text) !important;
+  border: 1px solid var(--theme-border) !important;
+  box-shadow: 0 10px 30px var(--theme-shadow) !important;
+}
+
+body.dark-skin .swal2-title {
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .swal2-html-container,
+body.dark-skin .swal2-content {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .swal2-close {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .swal2-close:hover {
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .swal2-icon.swal2-warning {
+  border-color: var(--color-warning, #f59e0b) !important;
+  color: var(--color-warning, #f59e0b) !important;
+}
+
+body.dark-skin .swal2-icon.swal2-info {
+  border-color: var(--color-info, #3b82f6) !important;
+  color: var(--color-info, #3b82f6) !important;
+}
+
+body.dark-skin .swal2-icon.swal2-success {
+  border-color: var(--color-success, #22c55e) !important;
+  color: var(--color-success, #22c55e) !important;
+}
+
+body.dark-skin .swal2-icon.swal2-error {
+  border-color: var(--theme-danger, #ef4444) !important;
+  color: var(--theme-danger, #ef4444) !important;
+}
+
+body.dark-skin .swal2-icon.swal2-question {
+  border-color: var(--theme-text-muted) !important;
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .swal2-footer {
+  border-top-color: var(--theme-border) !important;
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .swal2-styled.swal2-confirm {
+  background-color: var(--color-primary) !important;
+  color: var(--color-primary-text, #ffffff) !important;
+}
+
+body.dark-skin .swal2-styled.swal2-cancel {
+  background-color: transparent !important;
+  color: var(--theme-text) !important;
+  border: 1px solid var(--theme-border) !important;
+}
+
+body.dark-skin .swal2-styled.swal2-cancel:hover {
+  background-color: var(--theme-surface-raised) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .forma-button.forma-button-v1,
+body.dark-skin a.forma-button.forma-button-v1,
+body.dark-skin button.forma-button.forma-button-v1,
+body.dark-skin .swal2-actions .forma-button.forma-button-v1 {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 1px solid var(--color-primary) !important;
+  color: var(--color-primary) !important;
+}
+
+body.dark-skin .forma-button.forma-button-v1:hover,
+body.dark-skin a.forma-button.forma-button-v1:hover,
+body.dark-skin button.forma-button.forma-button-v1:hover,
+body.dark-skin .swal2-actions .forma-button.forma-button-v1:hover,
+body.dark-skin .forma-button.forma-button-v1:focus,
+body.dark-skin a.forma-button.forma-button-v1:focus,
+body.dark-skin button.forma-button.forma-button-v1:focus,
+body.dark-skin .swal2-actions .forma-button.forma-button-v1:focus {
+  background: var(--theme-primary-soft) !important;
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--color-primary) !important;
+}
+
+/* Calendar (In-Course & Dashboard FullCalendar) Dark Mode */
+body.dark-skin div.calendar.course-calendar-card,
+body.dark-skin .dashboard-calendar-card {
+  background: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  box-shadow: 0 1px 3px var(--theme-shadow) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .course-calendar-header__title {
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .course-calendar-header__subtitle {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .course-calendar-header__icon {
+  background: var(--theme-surface-raised) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--color-primary) !important;
+}
+
+body.dark-skin .course-calendar-nav-pill {
+  background: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+}
+
+body.dark-skin .course-calendar-nav-pill .cal-nav-btn {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .course-calendar-nav-pill .cal-nav-btn:hover {
+  background: var(--theme-primary-soft) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .course-calendar-nav-pill .cal-nav-title {
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .course-calendar-table tbody td,
+body.dark-skin .course-calendar-fullcal .fc-day,
+body.dark-skin #calendar .fc-day {
+  background: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+}
+
+body.dark-skin .course-calendar-fullcal td,
+body.dark-skin .course-calendar-fullcal th,
+body.dark-skin .course-calendar-fullcal .fc-widget-content,
+body.dark-skin .course-calendar-fullcal .fc-widget-header,
+body.dark-skin #calendar td,
+body.dark-skin #calendar th,
+body.dark-skin #calendar .fc-widget-content,
+body.dark-skin #calendar .fc-widget-header {
+  border-color: var(--theme-border) !important;
+}
+
+body.dark-skin .course-calendar-table tbody td:hover,
+body.dark-skin .course-calendar-fullcal .fc-day:hover,
+body.dark-skin #calendar .fc-day:hover {
+  background: var(--theme-surface-raised) !important;
+}
+
+body.dark-skin .course-calendar-table tbody td.today,
+body.dark-skin .course-calendar-fullcal .fc-today,
+body.dark-skin #calendar .fc-today {
+  background-color: var(--theme-primary-soft) !important;
+}
+
+body.dark-skin .course-calendar-table tbody td.today:hover,
+body.dark-skin .course-calendar-fullcal .fc-today:hover,
+body.dark-skin #calendar .fc-today:hover {
+  background-color: var(--theme-primary-soft) !important;
+}
+
+body.dark-skin .day-number,
+body.dark-skin .course-calendar-fullcal .fc-day-number,
+body.dark-skin #calendar .fc-day-number {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .day-number.othermonth,
+body.dark-skin .course-calendar-fullcal .fc-other-month .fc-day-number,
+body.dark-skin #calendar .fc-other-month .fc-day-number {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .course-calendar-table tbody td.today .day-number,
+body.dark-skin .course-calendar-fullcal .fc-today .fc-day-number,
+body.dark-skin #calendar .fc-today .fc-day-number {
+  color: var(--color-primary) !important;
+}
+
+body.dark-skin .day-cell-top .addEventLink {
+  background: var(--theme-surface-raised) !important;
+  color: var(--color-primary) !important;
+}
+
+body.dark-skin .day-cell-top .addEventLink:hover {
+  background: var(--color-primary) !important;
+  color: var(--color-primary-text, #ffffff) !important;
+}
+
+body.dark-skin .course-calendar-loading-overlay {
+  background: rgba(0, 0, 0, 0.75) !important;
+}
+
+body.dark-skin .course-calendar-loading-text {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .fc-popover,
+body.dark-skin .fc-more-popover {
+  background: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  box-shadow: 0 10px 25px -5px var(--theme-shadow) !important;
+}
+
+body.dark-skin .fc-popover .fc-header,
+body.dark-skin .fc-more-popover .fc-header {
+  background: var(--theme-surface) !important;
+  border-bottom-color: var(--theme-border) !important;
+}
+
+body.dark-skin .fc-popover .fc-header .fc-title,
+body.dark-skin .fc-more-popover .fc-header .fc-title {
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .fc-popover .fc-header .fc-close,
+body.dark-skin .fc-more-popover .fc-header .fc-close {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .fc-popover .fc-header .fc-close:hover,
+body.dark-skin .fc-more-popover .fc-header .fc-close:hover {
+  color: var(--theme-heading) !important;
+  background-color: var(--theme-primary-soft) !important;
+}
+
+/* Notifications Menu Dropdown Dark Mode */
+body.dark-skin .navbar-nav > .dropdown > .dropdown-menu > li.header,
+body.dark-skin .navbar-nav > .notifications-menu > .dropdown-menu > li.header,
+body.dark-skin .notifications-menu .dropdown-menu > li.header {
+  background-color: var(--theme-surface-raised) !important;
+  border-bottom: 1px solid var(--theme-border) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .navbar-nav > .dropdown > .dropdown-menu > li.header h4,
+body.dark-skin .navbar-nav > .notifications-menu > .dropdown-menu > li.header h4,
+body.dark-skin .notifications-menu .dropdown-menu > li.header h4 {
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .notifications-menu .dropdown-menu {
+  background-color: var(--theme-surface) !important;
+  border: 1px solid var(--theme-border) !important;
+  box-shadow: 0 10px 30px var(--theme-shadow) !important;
+}
+
+body.dark-skin .notifications-menu .dropdown-menu .bg-light {
+  background-color: var(--theme-surface-raised) !important;
+  color: var(--theme-text-muted) !important;
+  border-bottom: 1px solid var(--theme-border) !important;
+}
+
+body.dark-skin .notifications-menu .dropdown-menu .text-muted {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .notifications-menu .dropdown-menu .text-dark {
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .notifications-menu .dropdown-menu .text-primary {
+  color: var(--color-primary) !important;
+}
+
+body.dark-skin .notifications-menu .dropdown-menu a:hover {
+  background-color: var(--theme-primary-soft) !important;
+}
+
+body.dark-skin .notifications-menu .dropdown-menu .bg-warning-subtle {
+  background-color: var(--theme-primary-soft) !important;
+}
+

@@ -1,5 +1,3 @@
-{% set useLucideThemeIcons = Util_use1GovBranding() %}
-
 <li class="btn-group nav-item theme-toggle-item dropdown">
     <a href="#"
             id="themeToggleButton"
@@ -12,15 +10,11 @@
             aria-controls="themeToggleMenu"
             aria-label="Theme: System. Open theme options"
             title="Theme: System">
-        {% if useLucideThemeIcons %}
-            <span class="theme-icon-group" data-theme-icon aria-hidden="true">
-                {% include 'partials/lucide_theme_icon.html.twig' with {icon: 'sun', icon_class: 'theme-trigger-icon', icon_variant: 'light'} %}
-                {% include 'partials/lucide_theme_icon.html.twig' with {icon: 'moon', icon_class: 'theme-trigger-icon', icon_variant: 'dark'} %}
-                {% include 'partials/lucide_theme_icon.html.twig' with {icon: 'sun-moon', icon_class: 'theme-trigger-icon is-active', icon_variant: 'system'} %}
-            </span>
-        {% else %}
-            <i class="fa fa-desktop" data-theme-icon aria-hidden="true"></i>
-        {% endif %}
+        <span class="theme-icon-group" data-theme-icon aria-hidden="true">
+            {% include 'partials/lucide_theme_icon.html.twig' with {icon: 'sun', icon_class: 'theme-trigger-icon', icon_variant: 'light'} %}
+            {% include 'partials/lucide_theme_icon.html.twig' with {icon: 'moon', icon_class: 'theme-trigger-icon', icon_variant: 'dark'} %}
+            {% include 'partials/lucide_theme_icon.html.twig' with {icon: 'sun-moon', icon_class: 'theme-trigger-icon is-active', icon_variant: 'system'} %}
+        </span>
         <span class="sr-only" data-theme-label>Theme: System. Open theme options</span>
     </a>
     <ul id="themeToggleMenu" class="dropdown-menu dropdown-menu-end animated bounceIn theme-toggle-menu"
@@ -31,33 +25,21 @@
         <li role="none">
             <button type="button" class="dropdown-item theme-option" data-theme-option="light"
                     role="menuitemradio" aria-checked="false">
-                {% if useLucideThemeIcons %}
-                    {% include 'partials/lucide_theme_icon.html.twig' with {icon: 'sun', icon_class: 'theme-option-icon'} %}
-                {% else %}
-                    <i class="fa fa-sun-o theme-option-icon" aria-hidden="true"></i>
-                {% endif %}
+                {% include 'partials/lucide_theme_icon.html.twig' with {icon: 'sun', icon_class: 'theme-option-icon'} %}
                 <span>Light</span>
             </button>
         </li>
         <li role="none">
             <button type="button" class="dropdown-item theme-option" data-theme-option="dark"
                     role="menuitemradio" aria-checked="false">
-                {% if useLucideThemeIcons %}
-                    {% include 'partials/lucide_theme_icon.html.twig' with {icon: 'moon', icon_class: 'theme-option-icon'} %}
-                {% else %}
-                    <i class="fa fa-moon-o theme-option-icon" aria-hidden="true"></i>
-                {% endif %}
+                {% include 'partials/lucide_theme_icon.html.twig' with {icon: 'moon', icon_class: 'theme-option-icon'} %}
                 <span>Dark</span>
             </button>
         </li>
         <li role="none">
             <button type="button" class="dropdown-item theme-option" data-theme-option="system"
                     role="menuitemradio" aria-checked="false">
-                {% if useLucideThemeIcons %}
-                    {% include 'partials/lucide_theme_icon.html.twig' with {icon: 'sun-moon', icon_class: 'theme-option-icon'} %}
-                {% else %}
-                    <i class="fa fa-desktop theme-option-icon" aria-hidden="true"></i>
-                {% endif %}
+                {% include 'partials/lucide_theme_icon.html.twig' with {icon: 'sun-moon', icon_class: 'theme-option-icon'} %}
                 <span>System</span>
             </button>
         </li>

@@ -15,7 +15,7 @@ class Plugin extends \FormaPlugin
         if ($loaded) return;
         $loaded = true;
         spl_autoload_register(static function (string $class): void {
-            $prefix = 'FormaLms\\lib\\Knowledge\\';
+            $prefix = __NAMESPACE__ . '\\';
             if (strpos($class, $prefix) !== 0) return;
             $file = __DIR__ . '/src/' . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
             if (is_file($file)) require_once $file;
@@ -26,7 +26,7 @@ class Plugin extends \FormaPlugin
     {
         self::bootstrap();
         return \PluginManager::is_plugin_active(self::getName())
-            && \FormaLms\lib\Knowledge\KnowledgeRepositoryFeature::isEnabled();
+            && KnowledgeRepositoryFeature::isEnabled();
     }
 
     public static function assetUrl(string $file): string

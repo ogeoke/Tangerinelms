@@ -8,7 +8,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-namespace FormaLms\lib\Knowledge;
+namespace Plugin\KnowledgeRepository;
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 

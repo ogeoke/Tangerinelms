@@ -10,7 +10,7 @@
 
 use FormaLms\lib\FormaUser;
 use FormaLms\lib\Get;
-use FormaLms\lib\Knowledge\KnowledgeService;
+use Plugin\KnowledgeRepository\KnowledgeService;
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
@@ -321,7 +321,7 @@ class Knowledge_API extends API
 
         $this->service->incrementDownloadCount($attachmentId);
         $this->model->recordDownload((int)$attachment['knowledge_item_id']);
-        $manager = new \FormaLms\lib\Knowledge\KnowledgeAttachmentManager();
+        $manager = new \Plugin\KnowledgeRepository\KnowledgeAttachmentManager();
         if (strpos((string)$attachment['mime_type'], 'video/') === 0) {
             $manager->streamVideo($attachment);
         }

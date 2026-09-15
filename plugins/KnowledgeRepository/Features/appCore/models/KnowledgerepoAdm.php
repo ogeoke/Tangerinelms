@@ -16,12 +16,12 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  */
 class KnowledgerepoAdm
 {
-    /** @var \FormaLms\lib\Knowledge\KnowledgeService */
+    /** @var \Plugin\KnowledgeRepository\KnowledgeService */
     protected $service;
 
     public function __construct()
     {
-        $this->service = \FormaLms\lib\Knowledge\KnowledgeService::getInstance();
+        $this->service = \Plugin\KnowledgeRepository\KnowledgeService::getInstance();
     }
 
     // ---- Items -------------------------------------------------------------

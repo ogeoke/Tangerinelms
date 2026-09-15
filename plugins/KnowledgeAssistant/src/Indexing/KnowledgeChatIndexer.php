@@ -2,7 +2,7 @@
 
 namespace Plugin\KnowledgeAssistant\Indexing;
 
-use FormaLms\lib\Knowledge\KnowledgeService;
+use Plugin\KnowledgeRepository\KnowledgeService;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatChunkRepository;
 
 final class KnowledgeChatIndexer

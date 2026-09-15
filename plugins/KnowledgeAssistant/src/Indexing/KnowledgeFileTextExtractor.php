@@ -40,7 +40,7 @@ final class KnowledgeFileTextExtractor implements KnowledgeFileTextExtractorInte
         if (function_exists('fsMethod') && fsMethod()) {
             throw new \RuntimeException('Remote file extraction is not available for this storage driver.');
         }
-        $base = realpath(rtrim(_files_, '/\\') . \FormaLms\lib\Knowledge\KnowledgeAttachmentManager::BASE_STORAGE_PATH);
+        $base = realpath(rtrim(_files_, '/\\') . \Plugin\KnowledgeRepository\KnowledgeAttachmentManager::BASE_STORAGE_PATH);
         $candidate = rtrim(_files_, '/\\') . '/' . trim((string)($attachment['storage_path'] ?? ''), '/\\') . '/' . basename((string)($attachment['stored_filename'] ?? ''));
         $path = realpath($candidate);
         if ($base === false || $path === false || ($path !== $base && strpos($path, $base . DIRECTORY_SEPARATOR) !== 0) || !is_file($path)) {

@@ -1,6 +1,6 @@
 <?php
 
-namespace FormaLms\lib\Knowledge;
+namespace Plugin\KnowledgeRepository;
 
 /**
  * Instance-level gate for user-facing Knowledge Repository functionality.

@@ -25,8 +25,7 @@ class Plugin extends \FormaPlugin
     public static function isAvailable(): bool
     {
         self::bootstrap();
-        return \PluginManager::is_plugin_active(self::getName())
-            && KnowledgeRepositoryFeature::isEnabled();
+        return \PluginManager::is_plugin_active(self::getName());
     }
 
     public static function assetUrl(string $file): string

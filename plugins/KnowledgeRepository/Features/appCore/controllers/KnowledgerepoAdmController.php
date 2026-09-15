@@ -35,7 +35,7 @@ class KnowledgerepoAdmController extends AdmController
     public function init()
     {
         \Plugin\KnowledgeRepository\Plugin::bootstrap();
-        if (!\Plugin\KnowledgeRepository\KnowledgeRepositoryFeature::isEnabled()) {
+        if (!\Plugin\KnowledgeRepository\Plugin::isAvailable()) {
             http_response_code(404);
             exit('Knowledge Repository is not available on this instance.');
         }

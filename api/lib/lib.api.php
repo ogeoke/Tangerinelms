@@ -257,6 +257,29 @@ class API
         return $baseUrl . '/' . ltrim($url, '/');
     }
 
+    /** Return only the web-relative path for a local or absolute asset URL. */
+    protected function normalizeWebPath($url)
+    {
+        if (empty($url)) {
+            return $url;
+        }
+
+        $url = str_replace('\\', '/', trim((string)$url));
+        if (preg_match('#^https?://#i', $url)) {
+            $path = parse_url($url, PHP_URL_PATH);
+            $query = parse_url($url, PHP_URL_QUERY);
+            $url = is_string($path) ? $path : '';
+            if ($query !== null && $query !== false && $query !== '') {
+                $url .= '?' . $query;
+            }
+        }
+
+        $url = preg_replace('#\.\./|\./#', '/', $url);
+        $url = preg_replace('#/+#', '/', $url);
+
+        return '/' . ltrim($url, '/');
+    }
+
     private function getValuesFromParams($params)
     {
         $params_to_check = [];
@@ -299,6 +322,15 @@ class API
 
     private function populateParams($params)
     {
+        $query = $_GET;
+        unset($query[_REST_PARAM_NAME], $query['auth'], $query['idst'], $query['userid']);
+        $params = $this->fillParamsFrom($params, $query);
+        if (stripos((string)($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json') === 0) {
+            $json = json_decode((string)$this->request->getContent(), true);
+            if (is_array($json)) {
+                $params = $this->fillParamsFrom($params, $json);
+            }
+        }
         $params = $this->fillParamsFrom($params, $_POST);
         $params = $this->checkExternalUser($params, $_POST);
         $params = $this->normalizeUsernameToUserid($params);

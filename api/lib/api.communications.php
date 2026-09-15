@@ -3,12 +3,7 @@
 /*
  * FORMA - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
- * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
- *
- * from docebo 4.0.5 CE 2008-2012 (c) docebo
- * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+ * Authenticated mobile facade for the LMS Communication module.
  */
 
 use FormaLms\lib\FormaUser;
@@ -18,182 +13,290 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/api/lib/lib.api.php';
 
-/**
- * Communications (messages) API for mobile applications.
- */
 class Communications_API extends API
 {
+    /** @var CommunicationAlms */
+    private $model;
+
     public function __construct()
     {
         parent::__construct();
         $this->needAuthentication = true;
+        require_once _lms_ . '/admin/models/CommunicationAlms.php';
+        require_once _lms_ . '/models/UpdatesLms.php';
+        $this->model = new CommunicationAlms();
     }
 
     /**
-     * List the inbox of the authenticated user, or show a single message
-     * detail when a message id is provided as a route subparameter.
+     * List communications visible through learning_communication_access.
      *
      * Route: GET /api/communications
-     * Route: GET /api/communications/{idMessage}
-     *
-     * @param array $params Request parameters
-     * @return array Communications data
+     * Filters: status=unread|read|all, page, limit, search
      */
     public function index($params)
     {
         try {
-            $currentUser = FormaUser::getCurrentUser();
-            if ($currentUser->isAnonymous()) {
+            $user = FormaUser::getCurrentUser();
+            if ($user->isAnonymous()) {
                 http_response_code(401);
                 return ['success' => false, 'message' => 'User is not authenticated'];
             }
 
-            $idst = $currentUser->getIdSt();
-            $idMessage = isset($params[0]) ? (int)$params[0] : 0;
-
-            if ($idMessage > 0) {
-                return $this->messageDetail($idst, $idMessage);
+            $status = strtolower((string)($params['status'] ?? 'unread'));
+            if (!in_array($status, ['unread', 'read', 'all'], true)) {
+                http_response_code(422);
+                return ['success' => false, 'message' => 'Invalid communication status filter'];
             }
 
-            return $this->messageList($idst, $params);
+            $page = max(1, (int)($params['page'] ?? 1));
+            $limit = max(1, min(50, (int)($params['limit'] ?? 20)));
+            $filter = ['viewer' => $this->accessEntities()];
+            if (!$filter['viewer']) {
+                return [
+                    'success' => true,
+                    'message' => 'Communications fetched successfully',
+                    'data' => ['communications' => []],
+                    'meta' => ['total' => 0, 'page' => $page, 'limit' => $limit, 'totalPages' => 0, 'unreadCount' => 0],
+                ];
+            }
+            if (!empty($params['search'])) {
+                $filter['text'] = sql_escape_string(trim((string)$params['search']));
+            }
+
+            $rows = $this->getRows($status, (int)$user->getId(), $filter);
+            $total = count($rows);
+            $rows = array_slice($rows, ($page - 1) * $limit, $limit);
+
+            return [
+                'success' => true,
+                'message' => 'Communications fetched successfully',
+                'data' => ['communications' => array_values($rows)],
+                'meta' => [
+                    'total' => $total,
+                    'page' => $page,
+                    'limit' => $limit,
+                    'totalPages' => (int)ceil($total / $limit),
+                    'unreadCount' => $this->countUnread(),
+                ],
+            ];
         } catch (\Throwable $e) {
             http_response_code(500);
-            return ['success' => false, 'message' => 'An unexpected error occurred: ' . $e->getMessage()];
+            return ['success' => false, 'message' => 'An unexpected error occurred. Please try again later.'];
         }
     }
 
-    private function messageList($idst, $params)
+    /** Route: GET|POST /api/communications/getCommunication (param: communicationId). */
+    public function getCommunication($params)
     {
-        $page = max(1, (int)($params['page'] ?? 1));
-        $limit = (int)($params['limit'] ?? 15);
-        $limit = max(1, min(50, $limit));
-        $offset = ($page - 1) * $limit;
-
-        $readCol = isMssql() ? '[read]' : '`read`';
-
-        $countQuery = "SELECT COUNT(*) AS total FROM %adm_message AS m "
-            . "JOIN %adm_message_user AS mu ON m.idMessage = mu.idMessage "
-            . "WHERE mu.idUser = " . (int)$idst . " "
-            . "AND m.sender <> " . (int)$idst . " "
-            . "AND (mu.deleted = 0 OR mu.deleted IS NULL)";
-        $countRes = sql_query($countQuery);
-        $total = 0;
-        if ($countRes && $row = sql_fetch_assoc($countRes)) {
-            $total = (int)$row['total'];
+        if (!in_array(strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')), ['GET', 'POST'], true)) {
+            http_response_code(405);
+            return ['success' => false, 'message' => 'Method not allowed'];
         }
 
-        $query = "SELECT m.idMessage, m.idCourse, m.sender, m.posted, m.attach, m.title, m.priority, m.textof, "
-            . "mu.$readCol AS is_read, "
-            . "s.firstname AS sender_firstname, s.lastname AS sender_lastname "
-            . "FROM %adm_message AS m "
-            . "JOIN %adm_message_user AS mu ON m.idMessage = mu.idMessage "
-            . "LEFT JOIN %adm_user AS s ON m.sender = s.idst "
-            . "WHERE mu.idUser = " . (int)$idst . " "
-            . "AND m.sender <> " . (int)$idst . " "
-            . "AND (mu.deleted = 0 OR mu.deleted IS NULL) "
-            . "ORDER BY m.priority DESC, m.posted DESC "
-            . sql_get_limit($limit, $offset, true);
+        try {
+            $id = (int)($params['communicationId'] ?? 0);
+            if ($id <= 0) {
+                http_response_code(422);
+                return ['success' => false, 'message' => 'Missing communication reference'];
+            }
 
-        $list = [];
-        $res = sql_query($query);
-        if ($res) {
-            while ($row = sql_fetch_assoc($res)) {
-                $list[] = $this->normalizeMessage($row);
+            return $this->detail($id);
+        } catch (\Throwable $e) {
+            http_response_code(500);
+            return ['success' => false, 'message' => 'An unexpected error occurred. Please try again later.'];
+        }
+    }
+
+    /** Route: GET /api/communications/unread. */
+    public function unread($params)
+    {
+        $params['status'] = 'unread';
+        return $this->index($params);
+    }
+
+    /** Route: GET /api/communications/history. */
+    public function history($params)
+    {
+        $params['status'] = 'read';
+        return $this->index($params);
+    }
+
+    /** Route: POST /api/communications/read (form field: communicationId). Text communications only. */
+    public function read($params)
+    {
+        if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
+            http_response_code(405);
+            return ['success' => false, 'message' => 'Method not allowed'];
+        }
+
+        try {
+            $id = (int)($params['communicationId'] ?? 0);
+            $communication = $this->accessibleCommunication($id);
+            if ($communication === null) {
+                http_response_code(404);
+                return ['success' => false, 'message' => 'Communication not found'];
+            }
+            if ((string)$communication['type_of'] !== 'none') {
+                http_response_code(422);
+                return ['success' => false, 'message' => 'This communication is completed by opening its learning resource'];
+            }
+
+            $idUser = (int)FormaUser::getCurrentUser()->getId();
+            $statusColumn = isMssql() ? '[status]' : '`status`';
+            $track = sql_query('SELECT ' . $statusColumn . ' AS track_status FROM %lms_communication_track'
+                . ' WHERE idReference=' . $id . ' AND idUser=' . $idUser);
+            $tracked = $track ? sql_fetch_assoc($track) : false;
+            if (!$tracked) {
+                if (!$this->model->markAsRead($id, $idUser)) {
+                    throw new \RuntimeException('Unable to track communication');
+                }
+            } elseif (!in_array($tracked['track_status'], ['completed', 'passed'], true)) {
+                $now = date('Y-m-d H:i:s');
+                sql_query("UPDATE %lms_communication_track SET $statusColumn='completed', dateAttempt='$now'"
+                    . ' WHERE idReference=' . $id . ' AND idUser=' . $idUser);
+            }
+
+            UpdatesLms::resetCache();
+            return ['success' => true, 'message' => 'Communication marked as read', 'data' => [
+                'id' => $id, 'isRead' => true, 'unreadCount' => $this->countUnread(),
+            ]];
+        } catch (\Throwable $e) {
+            http_response_code(500);
+            return ['success' => false, 'message' => 'The communication could not be updated.'];
+        }
+    }
+
+    public function countUnread(): int
+    {
+        $user = FormaUser::getCurrentUser();
+        $viewer = $this->accessEntities();
+        if (!$viewer) {
+            return 0;
+        }
+        $rows = $this->model->findAllUnread(0, 0, 'publish_date', 'DESC', (int)$user->getId(), [
+            'viewer' => $viewer,
+        ]);
+        return count($this->normalizeRows($rows, false));
+    }
+
+    private function detail(int $id)
+    {
+        $communication = $this->accessibleCommunication($id);
+        if ($communication === null) {
+            http_response_code(404);
+            return ['success' => false, 'message' => 'Communication not found'];
+        }
+
+        $unreadIds = $this->unreadIds();
+        $category = !empty($communication['id_category'])
+            ? $this->model->getCategoryName((int)$communication['id_category'])
+            : '';
+        $communication['categoryTitle'] = $category;
+
+        return [
+            'success' => true,
+            'message' => 'Communication fetched successfully',
+            'data' => $this->normalize($communication, isset($unreadIds[$id]) ? false : true),
+        ];
+    }
+
+    private function accessibleCommunication(int $id)
+    {
+        if ($id <= 0) {
+            return null;
+        }
+        $viewer = $this->accessEntities();
+        if (!$viewer) {
+            return null;
+        }
+        $row = $this->model->findByPk($id, $viewer);
+        return is_array($row) && (int)($row['id_comm'] ?? 0) === $id ? $row : null;
+    }
+
+    private function getRows(string $status, int $idUser, array $filter): array
+    {
+        $rows = [];
+        if ($status !== 'read') {
+            $rows = array_merge($rows, $this->normalizeRows(
+                $this->model->findAllUnread(0, 0, 'publish_date', 'DESC', $idUser, $filter),
+                false
+            ));
+        }
+        if ($status !== 'unread') {
+            $rows = array_merge($rows, $this->normalizeRows(
+                $this->model->findAllReaded(0, 0, 'publish_date', 'DESC', $idUser, $filter),
+                true
+            ));
+        }
+        usort($rows, static function (array $left, array $right): int {
+            return strcmp((string)$right['publishDate'], (string)$left['publishDate']);
+        });
+        return $rows;
+    }
+
+    private function normalizeRows($rows, bool $isRead): array
+    {
+        $normalized = [];
+        foreach ((array)$rows as $row) {
+            $id = (int)($row['id_comm'] ?? 0);
+            if ($id > 0) {
+                $normalized[$id] = $this->normalize($row, $isRead);
             }
         }
+        return array_values($normalized);
+    }
 
+    private function normalize(array $row, bool $isRead): array
+    {
+        $id = (int)$row['id_comm'];
+        $type = (string)($row['type_of'] ?? 'none');
         return [
-            'success' => true,
-            'message' => 'Communications fetched successfully',
-            'data' => [
-                'total' => $total,
-                'page' => $page,
-                'limit' => $limit,
-                'total_pages' => $limit > 0 ? (int)ceil($total / $limit) : 0,
-                'unread_count' => $this->countUnread($idst),
-                'communications' => $list,
+            'id' => $id,
+            'title' => (string)($row['title'] ?? ''),
+            'description' => (string)($row['description'] ?? ''),
+            'category' => (string)($row['categoryTitle'] ?? ''),
+            'course' => (string)($row['courseName'] ?? ''),
+            'courseId' => isset($row['id_course']) ? (int)$row['id_course'] : null,
+            'publishDate' => !empty($row['publish_date']) ? date(DATE_ATOM, strtotime($row['publish_date'])) : null,
+            'type' => $type,
+            'isRead' => $isRead,
+            'action' => [
+                'type' => $type === 'none' ? 'markRead' : ($type === 'file' ? 'download' : 'play'),
+                'resourceId' => !empty($row['id_resource']) ? (int)$row['id_resource'] : null,
+                'url' => $type === 'none' ? null : $this->playUrl($id),
             ],
         ];
     }
 
-    private function messageDetail($idst, $idMessage)
+    private function unreadIds(): array
     {
-        $readCol = isMssql() ? '[read]' : '`read`';
-
-        $query = "SELECT m.idMessage, m.idCourse, m.sender, m.posted, m.attach, m.title, m.priority, m.textof, "
-            . "mu.$readCol AS is_read, "
-            . "s.firstname AS sender_firstname, s.lastname AS sender_lastname "
-            . "FROM %adm_message AS m "
-            . "JOIN %adm_message_user AS mu ON m.idMessage = mu.idMessage "
-            . "LEFT JOIN %adm_user AS s ON m.sender = s.idst "
-            . "WHERE mu.idMessage = " . (int)$idMessage . " "
-            . "AND mu.idUser = " . (int)$idst . " "
-            . "AND (mu.deleted = 0 OR mu.deleted IS NULL)";
-
-        $res = sql_query($query);
-        if (!$res || !($row = sql_fetch_assoc($res))) {
-            http_response_code(404);
-            return ['success' => false, 'message' => 'Message not found'];
+        $user = FormaUser::getCurrentUser();
+        $viewer = $this->accessEntities();
+        if (!$viewer) {
+            return [];
         }
-
-        // Mark the message as read for the current user
-        if ((int)$row['is_read'] !== 1) {
-            $update = "UPDATE %adm_message_user SET $readCol = 1 "
-                . "WHERE idMessage = " . (int)$idMessage . " AND idUser = " . (int)$idst . " AND $readCol = 0";
-            sql_query($update);
-            $row['is_read'] = 1;
+        $rows = $this->model->findAllUnread(0, 0, 'publish_date', 'DESC', (int)$user->getId(), [
+            'viewer' => $viewer,
+        ]);
+        $ids = [];
+        foreach ((array)$rows as $row) {
+            $ids[(int)$row['id_comm']] = true;
         }
-
-        return [
-            'success' => true,
-            'message' => 'Message fetched successfully',
-            'data' => $this->normalizeMessage($row),
-        ];
+        return $ids;
     }
 
-    private function countUnread($idst)
+    private function playUrl(int $id): string
     {
-        $readCol = isMssql() ? '[read]' : '`read`';
-        $query = "SELECT COUNT(*) AS total FROM %adm_message_user AS mu "
-            . "WHERE mu.idUser = " . (int)$idst . " AND mu.$readCol = 0 "
-            . "AND (mu.deleted = 0 OR mu.deleted IS NULL)";
-        $res = sql_query($query);
-        if ($res && $row = sql_fetch_assoc($res)) {
-            return (int)$row['total'];
-        }
-
-        return 0;
+        return rtrim((string)Get::site_url(), '/') . '/index.php?r=communication/play&id_comm=' . $id;
     }
 
-    private function normalizeMessage($row)
+    private function accessEntities(): array
     {
-        $attach = !empty($row['attach']) ? $row['attach'] : '';
-
-        return [
-            'id_message' => (int)$row['idMessage'],
-            'id_course' => $row['idCourse'] !== null ? (int)$row['idCourse'] : null,
-            'sender' => [
-                'idst' => (int)$row['sender'],
-                'firstname' => $row['sender_firstname'] ?? '',
-                'lastname' => $row['sender_lastname'] ?? '',
-                'fullname' => trim(($row['sender_firstname'] ?? '') . ' ' . ($row['sender_lastname'] ?? '')),
-            ],
-            'title' => $row['title'] ?? '',
-            'text' => $row['textof'] ?? '',
-            'priority' => (int)($row['priority'] ?? 0),
-            'posted' => $row['posted'] ?? null,
-            'read' => (int)($row['is_read'] ?? 0),
-            'attachment' => [
-                'name' => $attach,
-                'url' => $attach !== '' ? $this->attachmentUrl($attach) : null,
-            ],
-        ];
-    }
-
-    private function attachmentUrl($filename)
-    {
-        $path = '/appLms/' . Get::sett('pathmessage');
-
-        return rtrim((string)Get::cfg('fsfilepath'), '/') . $path . $filename;
+        return array_values(array_filter(array_unique(array_map(
+            'intval',
+            (array)FormaUser::getCurrentUser()->getArrSt()
+        )), static function (int $id): bool {
+            return $id > 0;
+        }));
     }
 }

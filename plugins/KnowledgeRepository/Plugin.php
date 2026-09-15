@@ -101,11 +101,11 @@ class Plugin extends \FormaPlugin
 
         $adminMenu = \CoreMenu::getByMVC('adm/knowledgerepo/show');
         if (empty($adminMenu->idMenu)) {
-            self::addMenu(['name' => '_KNOWLEDGE_REPO', 'image' => '<i class="fa fa-database fa-fw"></i>', 'sequence' => 6, 'idParent' => 3, 'ofPlatform' => 'framework'], ['moduleName' => 'knowledgerepo', 'defaultName' => '_KNOWLEDGE_REPO', 'associatedToken' => 'view', 'mvcPath' => 'adm/knowledgerepo/show', 'ofPlatform' => 'framework', 'sequence' => 6], array_filter([$acl->getGroupST(ADMIN_GROUP_ADMIN), $godAdmin]));
+            self::addMenu(['name' => '_KNOWLEDGE_REPO', 'image' => '<i data-lucide="database"></i>', 'sequence' => 6, 'idParent' => 3, 'ofPlatform' => 'framework'], ['moduleName' => 'knowledgerepo', 'defaultName' => '_KNOWLEDGE_REPO', 'associatedToken' => 'view', 'mvcPath' => 'adm/knowledgerepo/show', 'ofPlatform' => 'framework', 'sequence' => 6], array_filter([$acl->getGroupST(ADMIN_GROUP_ADMIN), $godAdmin]));
         }
         $lmsMenu = \CoreMenu::getByMVC('lms/knowledgerepo/show');
         if (empty($lmsMenu->idMenu)) {
-            self::addMenu(['name' => '_KNOWLEDGE_REPO', 'image' => '<i class="fa fa-database fa-fw"></i>', 'sequence' => 4, 'idParent' => null, 'ofPlatform' => 'lms'], ['moduleName' => 'knowledgerepo', 'defaultName' => '_KNOWLEDGE_REPO', 'associatedToken' => 'view', 'mvcPath' => 'lms/knowledgerepo/show', 'ofPlatform' => 'lms', 'sequence' => 4], $users);
+            self::addMenu(['name' => '_KNOWLEDGE_REPO', 'image' => '<i data-lucide="database"></i>', 'sequence' => 4, 'idParent' => null, 'ofPlatform' => 'lms'], ['moduleName' => 'knowledgerepo', 'defaultName' => '_KNOWLEDGE_REPO', 'associatedToken' => 'view', 'mvcPath' => 'lms/knowledgerepo/show', 'ofPlatform' => 'lms', 'sequence' => 4], $users);
         }
         self::adoptLegacyMenus();
     }

@@ -907,7 +907,8 @@ class MultitenancyAdm extends Model
             'end_date' => null,
             'is_trial' => 0,
             'trial_ends_at' => null,
-            'user_range_id' => null
+            'user_range_id' => null,
+            'course_library_enabled' => 0
         ];
         $data = array_merge($defaults, $data);
 
@@ -923,15 +924,16 @@ class MultitenancyAdm extends Model
         $trialEndsAt = $data['trial_ends_at'] ? "'" . $data['trial_ends_at'] . "'" : 'NULL';
         $currentdate = date('Y-m-d H:i:s');
         $userRangeId = !empty($data['user_range_id']) ? (int)$data['user_range_id'] : 'NULL';
+        $courseLibraryEnabled = !empty($data['course_library_enabled']) ? 1 : 0;
 
         $query = "INSERT INTO core_tenant_subscriptions
               (tenant_id, package_id, billing_cycle, price_per_cycle,
                start_date, end_date, renewal_date, status,
-               is_trial, trial_ends_at, created_at,updated_at, user_range_id)
+               is_trial, trial_ends_at, created_at,updated_at, user_range_id, course_library_enabled)
               VALUES
               ($tenantId, $packageId, '$billingCycle', $price,
                '$startDate', $endDate, '$renewalDate', '$status',
-               $isTrial, $trialEndsAt, '$currentdate', '$currentdate', $userRangeId)";
+               $isTrial, $trialEndsAt, '$currentdate', '$currentdate', $userRangeId, $courseLibraryEnabled)";
 
         try {
             $result = sql_query($query);
@@ -968,7 +970,7 @@ class MultitenancyAdm extends Model
             'renewal_date' => $endDate->format('Y-m-d H:i:s'),
             'status' => 'active',
             'price_per_cycle' => 0.00,
-            'billing_cycle' => 'monthly'
+            'billing_cycle' => 'monthly',
         ];
 
         $subscriptionId = $this->createSubscription($subscriptionData);
@@ -978,11 +980,12 @@ class MultitenancyAdm extends Model
         return $subscriptionId;
     }
 
-    public function applySubscription($tenantId, $packageId, $billingCycle = 'monthly', $startDate = null, $userRangeId = null)
+    public function applySubscription($tenantId, $packageId, $billingCycle = 'monthly', $startDate = null, $userRangeId = null, $courseLibraryEnabled = 0)
     {
         $tenantId = (int)$tenantId;
         $packageId = (int)$packageId;
         $userRangeId = !empty($userRangeId) ? (int)$userRangeId : null;
+        $courseLibraryEnabled = !empty($courseLibraryEnabled) ? 1 : 0;
 
         if ($tenantId <= 0 || $packageId <= 0) {
             throw new \InvalidArgumentException("Invalid tenant ID or subscription ID");
@@ -1013,6 +1016,19 @@ class MultitenancyAdm extends Model
                 throw new \RuntimeException( "Selected user range does not belong to this package");
             }
             $price = $userRange['monthly_price'];
+        }
+        if ($courseLibraryEnabled) {
+            $courseLibrary = $this->getCourseLibrary();
+
+            if (empty($courseLibrary)) {
+                throw new \RuntimeException("Course Library configuration not found");
+            }
+
+            if (empty($courseLibrary['active'])) {
+                throw new \RuntimeException("Course Library is not currently available");
+            }
+
+            $price += (float)$courseLibrary['price'];
         }
         $price = ($billingCycle === 'yearly') ? $price * 12 * (1 - ($annualDiscount / 100)) : $price;
 
@@ -1546,5 +1562,82 @@ class MultitenancyAdm extends Model
         }
 
         return sql_fetch_assoc($result);
+    }
+
+    public function getCourseLibrary(): ?array
+    {
+        $query = "SELECT id, price, course_count, description, active FROM core_course_library ORDER BY id ASC";
+
+        $result = sql_query($query);
+
+        if (!$result) {
+            return null;
+        }
+
+        $courseLibrary  = sql_fetch_assoc($result);
+
+        return $courseLibrary  ?: null;
+    }
+
+    public function saveCourseLibrary($post)
+    {
+        $price = !empty($post['price']) ? floatval($post['price']) : 0;
+        $course_count = isset($post['course_count']) ? intval($post['course_count']) : 0;
+        $description = !empty($post['description']) ? sanitizeData($post['description']) : '';
+        $active = isset($post['active']) ? intval($post['active']) : 0;
+
+        $courseLibrary = $this->getCourseLibrary();
+        $now = date('Y-m-d H:i:s');
+
+        sql_start_transaction();
+
+        try {
+            if ($courseLibrary) {
+                $query = "
+                    UPDATE core_course_library
+                    SET
+                        price = " . $price . ",
+                        course_count = " . $course_count . ",
+                        description = '" . $description . "',
+                        active = " . $active . ",
+                        updated_at = '" . $now . "'
+                    WHERE id = " . intval($courseLibrary['id']);
+
+                if (!sql_query($query)) {
+                    sql_rollback();
+                    return false;
+                }
+            } else {
+                $query = "
+                    INSERT INTO core_course_library (
+                        price,
+                        course_count,
+                        description,
+                        active,
+                        created_at,
+                        updated_at
+                    ) VALUES (
+                        " . $price . ",
+                        " . $course_count . ",
+                        '" . $description . "',
+                        " . $active . ",
+                        '" . $now . "',
+                        '" . $now . "'
+                    )
+                ";
+
+                if (!sql_query($query)) {
+                    sql_rollback();
+                    return false;
+                }
+            }
+
+            sql_commit();
+
+            return true;
+        } catch (Exception $e) {
+            sql_rollback();
+            return false;
+        }
     }
 }

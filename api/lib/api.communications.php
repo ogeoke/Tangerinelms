@@ -85,10 +85,10 @@ class Communications_API extends API
         }
     }
 
-    /** Route: POST /api/communications/getCommunication (form field: communicationId). */
+    /** Route: GET|POST /api/communications/getCommunication (param: communicationId). */
     public function getCommunication($params)
     {
-        if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
+        if (!in_array(strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')), ['GET', 'POST'], true)) {
             http_response_code(405);
             return ['success' => false, 'message' => 'Method not allowed'];
         }

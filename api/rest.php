@@ -32,10 +32,19 @@ Boot::init(BOOT_HOOKS);
 // Structured request logging for API calls (best-effort)
 try {
     require_once _base_ . '/lib/logging/ApplicationLogger.php';
+    $loggedQuery = $_GET ?? [];
+    if (array_key_exists('auth', $loggedQuery)) {
+        $loggedQuery['auth'] = '[REDACTED]';
+    }
+    $loggedUri = preg_replace(
+        '/([?&]auth=)[^&]*/i',
+        '$1[REDACTED]',
+        (string)($_SERVER['REQUEST_URI'] ?? '')
+    );
     ApplicationLogger::logRequest([
         'method' => $_SERVER['REQUEST_METHOD'] ?? 'GET',
-        'uri' => $_SERVER['REQUEST_URI'] ?? '',
-        'query' => $_GET ?? [],
+        'uri' => $loggedUri,
+        'query' => $loggedQuery,
         'ip' => $_SERVER['REMOTE_ADDR'] ?? '',
         'user_id' => \FormaLms\lib\Get::req('userid', DOTY_STRING, false) ?: null,
         'content_type' => $_SERVER['CONTENT_TYPE'] ?? '',

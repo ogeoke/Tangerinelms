@@ -4796,6 +4796,12 @@ body {
     color: var(--color-primary);
 }
 
+select.form-control:not(.form-select) {
+    appearance: auto;
+    -webkit-appearance: auto;
+    -moz-appearance: auto;
+}
+
 /* ==========================================================================
    Reusable Course Card Component Styles
    ========================================================================== */

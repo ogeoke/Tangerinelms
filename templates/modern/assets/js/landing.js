@@ -54,6 +54,13 @@ window.addEventListener('load', setActiveLink);
 document.addEventListener('DOMContentLoaded', () => {
     const toggleButtons = document.querySelectorAll('#billingToggle button');
     const pricingCards = document.querySelectorAll('.pricing-card');
+    const courseLibraryToggle = document.getElementById('courseLibraryToggle');
+    const courseLibraryPrice = Number(window.courseLibrary?.price) || 0;
+    const courseLibraryInfo = document.querySelector('.course-library-info');
+
+    if (courseLibraryInfo) {
+        new bootstrap.Popover(courseLibraryInfo);
+    }
 
     let currentBilling = 'monthly';
     let currentCurrency = window.isNigeria ? 'NGN' : 'USD';
@@ -112,6 +119,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (userRangeValue && userRangeValue.value !== '') {
                 monthly = parseFloat(userRangeValue.value);
             }
+            if (courseLibraryToggle && courseLibraryToggle.checked) {
+                monthly += courseLibraryPrice;
+            }
             const discount = parseFloat(card.dataset.discount || 0);
             const priceAmountEl = card.querySelector('.price-amount');
             const annualEl = card.querySelector('.price-annual');
@@ -160,6 +170,11 @@ document.addEventListener('DOMContentLoaded', () => {
             updatePrices();
         });
     });
+    if (courseLibraryToggle) {
+        courseLibraryToggle.addEventListener('change', () => {
+            updatePrices();
+        });
+    }
 
     pricingCards.forEach(card => {
         const rangeMenu = card.querySelector('.user-range-menu');

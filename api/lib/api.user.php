@@ -710,6 +710,11 @@ class User_API extends API
         require_once \FormaLms\lib\Forma::include(_lms_ . '/lib/', 'lib.date.php');
         $output = [];
 
+        $currentUser = FormaUser::getCurrentUser();
+        if ((int)$currentUser->getIdSt() === (int)$id_user) {
+            $currentUser->reloadUserCourses();
+        }
+
         $output['success'] = true;
         $output['courses'] = [];
 
@@ -746,7 +751,9 @@ class User_API extends API
 
         //check courses accessibility
         foreach ($course_list as $key => $value) {
-            $course_list[$key]['can_enter'] = Man_Course::canEnterCourse($course_list[$key]);
+            $courseForAccess = $course_list[$key];
+            $courseForAccess['status'] = $courseForAccess['course_status'];
+            $course_list[$key]['can_enter'] = Man_Course::canEnterCourse($courseForAccess);
             if ((int)$course_list[$key]['show_rules'] === 3) {
                 unset($course_list[$key]);
             }
@@ -785,8 +792,8 @@ class User_API extends API
                 'course_description' => str_replace('&', '&amp;', $course_info['box_description']),
                 'course_full_description' => str_replace('&', '&amp;', $course_info['description']),
                 'course_link' => $this->buildCourseLink($course_info['idCourse']),
-                'user_status' => $course_info['user_status'],
-                'waiting' => $course_info['waiting'],
+                'user_status' => (int)$course_info['user_status'],
+                'waiting' => (int)$course_info['waiting'],
                 'enrolled' => $course_info['enrolled'],
                 'date_end' => $course_info['date_end'],
                 'can_enter' => $course_info['can_enter'],

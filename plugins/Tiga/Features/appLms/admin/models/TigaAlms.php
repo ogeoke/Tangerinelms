@@ -117,6 +117,93 @@ class TigaAlms extends Model
         return isset($settings[$field]) && $settings[$field] === true;
     }
 
+    /**
+     * Return the configured point rules used by the gamification dashboard.
+     *
+     * @return array
+     */
+    public function getPointRules()
+    {
+        $settings = $this->getSettings();
+        $pointSettings = $settings['points'] ?? [];
+        $pointsEnabled = ($settings['global']['enable_points'] ?? false) === true;
+        $definitions = [
+            'login' => ['field' => 'login_points', 'label' => 'Each login'],
+            'course_completion' => ['field' => 'course_points', 'label' => 'Each course completion'],
+            'certificate' => ['field' => 'certificate_points', 'label' => 'Each certificate'],
+            'test_completion' => ['field' => 'test_points', 'label' => 'Each successful test completion'],
+            'discussion' => ['field' => 'discussion_points', 'label' => 'Each discussion topic or comment'],
+            'competency' => ['field' => 'competence_points', 'label' => 'Each competency attained'],
+        ];
+
+        $rules = [];
+        foreach ($definitions as $action => $definition) {
+            $field = $definition['field'];
+            if (!array_key_exists($field, $pointSettings) || !is_numeric($pointSettings[$field])) {
+                continue;
+            }
+
+            $points = (int)$pointSettings[$field];
+            $rules[] = [
+                'action' => $action,
+                'label' => $definition['label'],
+                'points' => $points,
+                'enabled' => $pointsEnabled && (($pointSettings['enable_' . $field] ?? false) === true),
+                'displayText' => $definition['label'] . ' gives ' . $points . ' points',
+            ];
+        }
+
+        return $rules;
+    }
+
+    /**
+     * Return the configured level-up rules used by the gamification dashboard.
+     *
+     * @return array
+     */
+    public function getLevelUpRules()
+    {
+        $settings = $this->getSettings();
+        $levelSettings = $settings['levels'] ?? [];
+        $levelsEnabled = ($settings['global']['enable_levels'] ?? false) === true;
+        $definitions = [
+            'points' => [
+                'field' => 'point_level',
+                'label' => 'Points earned',
+                'suffix' => 'points',
+            ],
+            'completed_courses' => [
+                'field' => 'course_level',
+                'label' => 'Completed courses',
+                'suffix' => 'completed courses',
+            ],
+            'badges_received' => [
+                'field' => 'badge_level',
+                'label' => 'Badges received',
+                'suffix' => 'badges received',
+            ],
+        ];
+
+        $rules = [];
+        foreach ($definitions as $type => $definition) {
+            $field = $definition['field'];
+            if (!array_key_exists($field, $levelSettings) || !is_numeric($levelSettings[$field])) {
+                continue;
+            }
+
+            $threshold = (int)$levelSettings[$field];
+            $rules[] = [
+                'type' => $type,
+                'label' => $definition['label'],
+                'threshold' => $threshold,
+                'enabled' => $levelsEnabled && (($levelSettings['enable_' . $field] ?? false) === true),
+                'displayText' => 'Upgrade level for every ' . $threshold . ' ' . $definition['suffix'],
+            ];
+        }
+
+        return $rules;
+    }
+
     public function getBadges($badgeid = null, $type = null, $threshold = null)
     {
         // Build the SQL query based on parameters

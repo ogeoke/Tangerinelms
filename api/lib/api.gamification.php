@@ -57,6 +57,15 @@ class Gamification_API extends API
             }
             $tiga = new TigaAlms();
 
+            $pointRules = [];
+            $levelUpRules = [];
+            try {
+                $pointRules = $tiga->getPointRules();
+                $levelUpRules = $tiga->getLevelUpRules();
+            } catch (\Throwable $e) {
+                // Rule configuration must not prevent the leaderboard from loading.
+            }
+
             $board = $tiga->getPointLeadersBoard($idst);
 
             $leaderIds = array_map(static function (array $leader): int {
@@ -126,6 +135,8 @@ class Gamification_API extends API
                         'level' => (int)($level['user_level'] ?? 1),
                         'year' => $year,
                     ],
+                    'pointRules' => $pointRules,
+                    'levelUpRules' => $levelUpRules,
                 ],
             ];
         } catch (\Throwable $e) {

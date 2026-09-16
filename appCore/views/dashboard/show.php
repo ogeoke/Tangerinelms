@@ -252,31 +252,82 @@ $this->widget('dialog', ['id' => 'certificate_dialog', 'width' => '700px', 'dyna
             return v.slice(Math.max(0, v.length - d));
         }
 
+        function chartData(values, days) {
+            var visibleLabels = tail(labels, days);
+            var visibleValues = tail(values, days);
+            if (days <= 30) {
+                return {labels: visibleLabels, values: visibleValues};
+            }
+
+            var buckets = {};
+            visibleLabels.forEach(function (label, index) {
+                var key = label.substring(0, 7);
+                if (!buckets[key]) buckets[key] = 0;
+                buckets[key] += Number(visibleValues[index] || 0);
+            });
+
+            var monthKeys = Object.keys(buckets);
+            return {
+                labels: monthKeys.map(function (key) {
+                    var parts = key.split('-');
+                    return new Date(Number(parts[0]), Number(parts[1]) - 1, 1)
+                        .toLocaleDateString(undefined, {month: 'short'});
+                }),
+                values: monthKeys.map(function (key) {
+                    return buckets[key];
+                })
+            };
+        }
+
+        function primaryTint(alpha) {
+            var context = document.createElement('canvas').getContext('2d');
+            context.fillStyle = primary;
+            var normalized = context.fillStyle;
+            if (/^#[0-9a-f]{6}$/i.test(normalized)) {
+                var value = parseInt(normalized.substring(1), 16);
+                return 'rgba(' + ((value >> 16) & 255) + ',' + ((value >> 8) & 255) + ',' + (value & 255) + ',' + alpha + ')';
+            }
+            if (/^rgb\(/i.test(normalized)) {
+                return normalized.replace(/^rgb\((.*)\)$/i, 'rgba($1,' + alpha + ')');
+            }
+            return normalized;
+        }
+
         function opts() {
             return {
                 responsive: true,
                 maintainAspectRatio: false,
                 animation: {duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300},
-                legend: {position: 'bottom', labels: {usePointStyle: true}},
+                legend: {position: 'bottom', labels: {usePointStyle: true, fontColor: '#52627d'}},
                 scales: {
-                    xAxes: [{gridLines: {color: 'rgba(128,128,128,.16)'}}],
-                    yAxes: [{ticks: {beginAtZero: true, precision: 0}, gridLines: {color: 'rgba(128,128,128,.16)'}}]
+                    xAxes: [{
+                        ticks: {fontColor: '#758197', maxRotation: 0, autoSkip: true, maxTicksLimit: 12},
+                        gridLines: {color: '#edf0f4', zeroLineColor: '#e4e9f0'}
+                    }],
+                    yAxes: [{
+                        ticks: {beginAtZero: true, precision: 0, fontColor: '#758197'},
+                        gridLines: {color: '#edf0f4', zeroLineColor: '#e4e9f0'}
+                    }]
                 }
             };
         }
 
         function reg(d) {
+            var data = chartData(registrations, d);
             if (charts.r) charts.r.destroy();
             charts.r = new Chart(document.getElementById('registration-chart'), {
                 type: 'line',
                 data: {
-                    labels: tail(labels, d),
+                    labels: data.labels,
                     datasets: [{
                         label: 'Registrations',
-                        data: tail(registrations, d),
+                        data: data.values,
                         borderColor: primary,
-                        backgroundColor: 'rgba(37,99,235,.10)',
-                        pointRadius: 2,
+                        backgroundColor: primaryTint(.08),
+                        borderWidth: 2,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: primary,
+                        pointRadius: data.labels.length <= 12 ? 3 : 2,
                         fill: true,
                         lineTension: .25
                     }]
@@ -286,18 +337,21 @@ $this->widget('dialog', ['id' => 'certificate_dialog', 'width' => '700px', 'dyna
         }
 
         function courses(d) {
+            var enrollmentData = chartData(subscriptions, d);
+            var startData = chartData(starts, d);
+            var completionData = chartData(completions, d);
             if (charts.c) charts.c.destroy();
             charts.c = new Chart(document.getElementById('course-activity-chart'), {
                 type: 'bar',
                 data: {
-                    labels: tail(labels, d),
+                    labels: enrollmentData.labels,
                     datasets: [{
                         label: 'Enrollments',
-                        data: tail(subscriptions, d),
+                        data: enrollmentData.values,
                         backgroundColor: primary
-                    }, {label: 'In progress', data: tail(starts, d), backgroundColor: '#f59e0b'}, {
+                    }, {label: 'In progress', data: startData.values, backgroundColor: '#f59e0b'}, {
                         label: 'Completed',
-                        data: tail(completions, d),
+                        data: completionData.values,
                         backgroundColor: '#22b573'
                     }]
                 },

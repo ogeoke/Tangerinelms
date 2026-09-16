@@ -15,9 +15,18 @@
     </section>
     <?php echo Form::closeForm(); ?>
 
-    <?php if ($feedback) { ?>
-        <div class="plugin-feedback feedback-<?php echo htmlspecialchars($res, ENT_QUOTES, 'UTF-8'); ?>"
-             role="alert"><?php echo nl2br(htmlspecialchars($feedback, ENT_QUOTES, 'UTF-8')); ?></div><?php } ?>
+    <?php if ($feedback) {
+        $feedbackIsSuccess = $res === 'ok';
+        ?>
+        <div class="plugin-feedback alert <?php echo $feedbackIsSuccess ? 'alert-success plugin-feedback--success' : 'alert-danger plugin-feedback--error'; ?>"
+             role="alert" aria-live="polite">
+            <i data-lucide="<?php echo $feedbackIsSuccess ? 'circle-check' : 'triangle-alert'; ?>"></i>
+            <div>
+                <strong><?php echo $feedbackIsSuccess ? 'Success' : 'Operation failed'; ?></strong>
+                <span><?php echo nl2br(htmlspecialchars($feedback, ENT_QUOTES, 'UTF-8')); ?></span>
+            </div>
+        </div>
+    <?php } ?>
 
     <section class="plugin-toolbar" aria-label="Plugin filters">
         <label class="plugin-search"><i data-lucide="search"></i><span class="sr-only">Search plugins</span><input
@@ -324,9 +333,42 @@
     }
 
     .plugin-feedback {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
         margin-top: 14px;
         padding: 12px 15px;
-        border-radius: 7px
+        border: 1px solid transparent;
+        border-radius: 7px;
+        font-size: 13px
+    }
+
+    .plugin-feedback svg {
+        flex: 0 0 20px;
+        width: 20px;
+        height: 20px
+    }
+
+    .plugin-feedback div {
+        display: flex;
+        flex-direction: column;
+        gap: 2px
+    }
+
+    .plugin-feedback strong {
+        font-size: 14px
+    }
+
+    .plugin-feedback.plugin-feedback--success {
+        background: #e9f8ef;
+        border-color: #a7dfba;
+        color: #176b37
+    }
+
+    .plugin-feedback.plugin-feedback--error {
+        background: #fdecec;
+        border-color: #efb1b1;
+        color: #9f2424
     }
 
     .plugin-toolbar {

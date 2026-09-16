@@ -15,6 +15,12 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 class PluginmanagerAdm extends Model
 {
+    private const PLUGIN_ICONS = [
+        'plug', 'puzzle', 'bot', 'database', 'trophy', 'headphones', 'headset',
+        'book-open', 'video', 'mail', 'calendar-days', 'shield-check', 'key-round',
+        'lightbulb', 'users', 'file-text', 'store', 'wifi', 'clipboard-check',
+        'triangle-alert', 'facebook', 'linkedin', 'twitter',
+    ];
     protected $db;
     protected $table;
     protected $plugin_core;
@@ -60,6 +66,8 @@ class PluginmanagerAdm extends Model
             if (!$xml->name) {
                 return [];
             } else {
+                $icon = strtolower(trim((string)($man_array['icon'] ?? '')));
+                $man_array['icon'] = in_array($icon, self::PLUGIN_ICONS, true) ? $icon : 'puzzle';
                 if (is_array($man_array) && $key !== false) {
                     if (array_key_exists($key, $man_array)) {
                         return $man_array[(string)$key];
@@ -138,6 +146,108 @@ class PluginmanagerAdm extends Model
         return array_diff(scandir(_plugins_), ['..', '.']);
     }
 
+    /**
+     * Normalize the legacy XML dependency shape into a predictable list.
+     * A dependency version is treated as a minimum version; "required" defaults
+     * to true so existing manifests retain their current behaviour.
+     */
+    private function normalizeDependencies(array $manifest)
+    {
+        if (empty($manifest['dependencies']) || !is_array($manifest['dependencies'])) {
+            return [];
+        }
+
+        $dependencies = $manifest['dependencies']['dependency'] ?? $manifest['dependencies'];
+        if (isset($dependencies['name']) || isset($dependencies['plugin'])) {
+            $dependencies = [$dependencies];
+        }
+
+        $normalized = [];
+        foreach ((array)$dependencies as $dependency) {
+            if (!is_array($dependency)) {
+                continue;
+            }
+            $name = trim((string)($dependency['plugin'] ?? $dependency['name'] ?? ''));
+            if ($name === '' || !preg_match('/^[A-Za-z0-9_-]+$/', $name)) {
+                continue;
+            }
+            $requiredValue = strtolower(trim((string)($dependency['required'] ?? 'true')));
+            $normalized[] = [
+                'name' => $name,
+                'version' => ltrim(trim((string)($dependency['version'] ?? '')), '>= '),
+                'required' => !in_array($requiredValue, ['0', 'false', 'no'], true),
+            ];
+        }
+
+        return $normalized;
+    }
+
+    private function getInstalledPluginRegistry()
+    {
+        $registry = [];
+        $result = sql_query('SELECT name, title, version, active FROM ' . $this->table);
+        if (is_iterable($result)) {
+            foreach ($result as $row) {
+                $registry[$row['name']] = $row;
+            }
+        }
+        return $registry;
+    }
+
+    private function getDependencyStatuses(array $manifest, array $registry = null)
+    {
+        $registry = $registry ?? $this->getInstalledPluginRegistry();
+        $statuses = [];
+        foreach ($this->normalizeDependencies($manifest) as $dependency) {
+            $installed = $registry[$dependency['name']] ?? null;
+            $status = 'satisfied';
+            if (!$installed) {
+                $status = 'missing';
+            } elseif (!$installed['active']) {
+                $status = 'inactive';
+            } elseif ($dependency['version'] !== '' && version_compare($installed['version'], $dependency['version'], '<')) {
+                $status = 'incompatible';
+            }
+            $dependency['title'] = $installed['title'] ?? (self::readPluginManifest($dependency['name'], 'title') ?: $dependency['name']);
+            $dependency['installed_version'] = $installed['version'] ?? null;
+            $dependency['status'] = $status;
+            $dependency['satisfied'] = $status === 'satisfied';
+            $statuses[] = $dependency;
+        }
+        return $statuses;
+    }
+
+    private function requiredDependencyErrors(array $manifest)
+    {
+        return array_values(array_filter($this->getDependencyStatuses($manifest), static function ($dependency) {
+            return $dependency['required'] && !$dependency['satisfied'];
+        }));
+    }
+
+    private function addDependencyErrors(array $manifest)
+    {
+        foreach ($this->requiredDependencyErrors($manifest) as $dependency) {
+            $requirement = $dependency['version'] !== '' ? ' >= ' . $dependency['version'] : '';
+            \FormaLms\lib\Forma::addError(($manifest['title'] ?? $manifest['name']) . ' requires ' . $dependency['title'] . $requirement . '.');
+        }
+    }
+
+    private function getActiveDependants($pluginName)
+    {
+        $dependants = [];
+        foreach ($this->getInstalledPluginRegistry() as $name => $installed) {
+            if (!$installed['active'] || $name === $pluginName) {
+                continue;
+            }
+            foreach ($this->normalizeDependencies((array)self::readPluginManifest($name)) as $dependency) {
+                if ($dependency['required'] && strcasecmp($dependency['name'], $pluginName) === 0) {
+                    $dependants[] = $installed['title'] ?: $name;
+                }
+            }
+        }
+        return array_values(array_unique($dependants));
+    }
+
     private function check_dependencies($manifest, $dependence = false)
     {
         if ($dependence) {
@@ -160,30 +270,10 @@ class PluginmanagerAdm extends Model
             }
         }
 
-        if (array_key_exists('dependencies', $manifest)) {
-            $dependencies = $manifest['dependencies'];
-
-            $plugin_list = $this->getActivePlugins();
-            if ($dependence) {
-                unset($plugin_list[$dependence]);
-            }
-            if (isset($dependencies)) {
-                foreach ($dependencies as $dependency) {
-                    $name = $dependency['name'];
-                    $version = $dependency['version'];
-                    if (array_key_exists($name, $plugin_list)) {
-                        $dependant_manifest = $this->getPluginFromDB($name, 'name');
-                        $dependency['active'] = $dependant_manifest['active'];
-                        if (version_compare($version, $dependant_manifest['version']) > 0 || !$dependant_manifest['active']) {
-                            $check['dependencies'][] = $dependency;
-                            break;
-                        }
-                    } else {
-                        $check['dependencies'][] = $dependency;
-
-                        break;
-                    }
-                }
+        foreach ($this->getDependencyStatuses((array)$manifest) as $dependency) {
+            if ($dependency['required'] && !$dependency['satisfied']) {
+                $dependency['active'] = $dependency['status'] !== 'missing' && $dependency['status'] !== 'inactive';
+                $check['dependencies'][] = $dependency;
             }
         }
 
@@ -281,18 +371,18 @@ class PluginmanagerAdm extends Model
     public function getPlugins($onlyActive = false)
     {
         $plugins = [];
-        $arrayDep = [];
         $dp = opendir(_plugins_);
         //read each plugin in folder
         while ($file = readdir($dp)) {
             if (!preg_match("/^\./", $file)) {
-                $tmpDependencies = [];
                 $manifest = self::readPluginManifest($file);
                 //accept only plugins where manifest name is the folder name
                 if ($manifest && $manifest['name'] == $file) {
                     $info = $this->getPluginFromDB($file, 'name');
                     //if plugin is installed
                     if ($info) {
+                        // UI metadata always comes from the manifest, including for installed plugins.
+                        $info = array_merge($manifest, $info);
                         $info['version_error'] = false;
                         // check plugin version
                         if ($this->isNewerVersion($info['version'], $manifest['version'])) {
@@ -305,28 +395,15 @@ class PluginmanagerAdm extends Model
                             $info['online'] = true;
                         }
                         if (!$onlyActive) {
-                            //check if plugin is a dependence for other plugins
-                            $tmpResults = $this->is_dependence($info['name']);
-                            $tmpDependencies = $tmpResults['dependencies'];
-
-                            if ($info['active']) {
-                                foreach ($tmpDependencies as $tmpDependency) {
-                                    $arrayDep[$tmpDependency['name']]['dependence_of'][$info['name']] = $tmpDependency['version'];
-                                }
-                            } else {
-                                foreach ($tmpDependencies as $tmpDependency) {
-                                    if (!$tmpDependency['active']) {
-                                        $arrayDep[$info['name']]['dependence_of'][$tmpDependency['name']] = $tmpDependency['name'];
-                                    }
-                                }
-                            }
-
-                            if (count($tmpResults['forma_version'])) {
+                            $dependencyCheck = $this->check_dependencies($manifest);
+                            if (count($dependencyCheck['forma_version'])) {
                                 $info['unsuitable_forma'] = true;
                                 $info['active'] = 0;
                                 $this->setupPlugin($info['name'], false);
                             }
 
+                            $info['dependency_statuses'] = $this->getDependencyStatuses($manifest);
+                            $info['dependencies_unsatisfied'] = $this->requiredDependencyErrors($manifest);
                             $plugins[$file] = $info;
                         } else {
                             if ($info['active'] == 1) {
@@ -336,7 +413,8 @@ class PluginmanagerAdm extends Model
                         // if plugin is not installed
                     } elseif (!$onlyActive) {
                         // check if plugin depends from other plugins
-                        if (!count($dependencies = $this->check_dependencies($manifest)['dependencies'])) {
+                        $manifest['dependency_statuses'] = $this->getDependencyStatuses($manifest);
+                        if (!count($dependencies = $this->requiredDependencyErrors($manifest))) {
                             $manifest['dependencies_unsatisfied'] = false;
                         } else {
                             $manifest['dependencies_unsatisfied'] = $dependencies;
@@ -349,8 +427,9 @@ class PluginmanagerAdm extends Model
         }
 
         foreach ($plugins as $name => $manifest) {
-            if (isset($arrayDep[$name])) {
-                $plugins[$name]['dependence_of'] = $arrayDep[$name]['dependence_of'];
+            $dependants = $this->getActiveDependants($name);
+            if ($dependants) {
+                $plugins[$name]['dependence_of'] = array_fill_keys($dependants, true);
             }
         }
         closedir($dp);
@@ -539,6 +618,10 @@ class PluginmanagerAdm extends Model
     public function installPlugin($plugin_name, $priority = 0, $update = false, $core = 0)
     {
         $plugin_info = self::readPluginManifest($plugin_name);
+        if (!$plugin_info || $this->requiredDependencyErrors($plugin_info)) {
+            $this->addDependencyErrors((array)$plugin_info);
+            return false;
+        }
         $currentDate = sql_get_current_date();
         if (array_key_exists('core', $plugin_info) && $plugin_info['core'] == 'true') {
             $core = 1;
@@ -603,6 +686,10 @@ class PluginmanagerAdm extends Model
      */
     public function uninstallPlugin($plugin_id, $update = false)
     {
+        if (!$update && ($dependants = $this->getActiveDependants($plugin_id))) {
+            \FormaLms\lib\Forma::addError('Cannot uninstall ' . $plugin_id . '. Active plugins depend on it: ' . implode(', ', $dependants) . '.');
+            return false;
+        }
         $reSetting = true;
         if (!$update) {
             if (
@@ -636,6 +723,16 @@ class PluginmanagerAdm extends Model
      */
     public function setupPlugin($plugin_id, $active)
     {
+        if ((int)$active === 1) {
+            $manifest = (array)self::readPluginManifest($plugin_id);
+            if ($this->requiredDependencyErrors($manifest)) {
+                $this->addDependencyErrors($manifest);
+                return false;
+            }
+        } elseif ($dependants = $this->getActiveDependants($plugin_id)) {
+            \FormaLms\lib\Forma::addError('Cannot deactivate ' . $plugin_id . '. Active plugins depend on it: ' . implode(', ', $dependants) . '.');
+            return false;
+        }
         $reSetting = true;
         if ($active == 1) {
             $reSetting = $this->callPluginMethod($plugin_id, 'activate');

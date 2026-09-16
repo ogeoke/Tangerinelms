@@ -5,6 +5,7 @@
 	<version>1.0</version>
 	<category>report</category>
 	<description>Report user</description>
+	<icon>users</icon>
 	<link>http://www.joint-tech.it/</link>
 	<license>GNU General Public License version 2</license>
 	<name>report_user_</name>

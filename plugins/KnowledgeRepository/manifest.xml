@@ -6,4 +6,5 @@
     <version>1.0.0</version>
     <description>Self-contained Knowledge Repository for admin, LMS and mobile clients.</description>
     <category>knowledge</category>
+    <icon>database</icon>
 </plugin_manifest>

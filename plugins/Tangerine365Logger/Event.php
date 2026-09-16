@@ -22,7 +22,11 @@ Events::listen('core.logger.systemlog', function ($event) {
         'debuginfo' => isset($event['debuginfo']) ? $event['debuginfo'] : '',
         'other_info' => isset($event['other_info']) ? $event['other_info'] : '',
         'exception' => isset($event['exception']) ? $event['exception'] : '',
-        'parsed_query' => isset($event['parsed_query']) ? $event['parsed_query'] : ''
+        'parsed_query' => isset($event['parsed_query']) ? $event['parsed_query'] : '',
+        'severity' => isset($event['severity']) ? $event['severity'] : 'system',
+        'event_type' => isset($event['event_type']) ? $event['event_type'] : '',
+        'category' => isset($event['category']) ? $event['category'] : '',
+        'metadata' => isset($event['metadata']) ? $event['metadata'] : []
     ];
     $loggerEvent->run('createLog', [$logInfo]);
     // also write structured filesystem error log (best-effort)
@@ -48,7 +52,11 @@ Events::listen('core.logger.activitylog', function ($event) {
         'details' => isset($event['details']) ? $event['details'] : '',
         'page_url' => isset($event['page_url']) ? $event['page_url'] : '',
         'debuginfo' => isset($event['debuginfo']) ? $event['debuginfo'] : '',
-        'other_info' => isset($event['other_info']) ? $event['other_info'] : ''
+        'other_info' => isset($event['other_info']) ? $event['other_info'] : '',
+        'severity' => isset($event['severity']) ? $event['severity'] : 'info',
+        'event_type' => isset($event['event_type']) ? $event['event_type'] : '',
+        'category' => isset($event['category']) ? $event['category'] : '',
+        'metadata' => isset($event['metadata']) ? $event['metadata'] : []
     ];
     $loggerEvent->run('createLog', [$logInfo]);
 });

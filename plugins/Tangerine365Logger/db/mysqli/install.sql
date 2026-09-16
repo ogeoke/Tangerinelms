@@ -11,5 +11,12 @@ CREATE TABLE IF NOT EXISTS core_auditlogs (
     debuginfo TEXT NULL,
     logtype INT DEFAULT 1,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    tenant_id INT UNSIGNED NULL,
+    severity VARCHAR(16) NULL DEFAULT 'info',
+    event_type VARCHAR(100) NULL,
+    category VARCHAR(100) NULL,
+    metadata TEXT NULL,
+    KEY idx_audit_type_date (logtype, created_at),
+    KEY idx_audit_tenant_type_date (tenant_id, logtype, created_at)
 );

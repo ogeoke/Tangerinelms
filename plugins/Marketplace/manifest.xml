@@ -6,4 +6,5 @@
     <version>1.0</version>
     <description>Course catalogue marketplace</description>
     <category>marketplace</category>
+    <icon>store</icon>
 </plugin_manifest>

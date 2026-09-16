@@ -6,4 +6,5 @@
 	<version>1.0</version>
 	<description>License Manager</description>
 	<category>Licmgr</category>
+	<icon>file-text</icon>
 </plugin_manifest>

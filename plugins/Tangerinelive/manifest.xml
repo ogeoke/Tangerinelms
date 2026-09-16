@@ -8,4 +8,5 @@
         Tangerine Live is a unified virtual classroom and video conferencing plugin for Tangerine365 LMS that enables administrators and tutors to create and manage live sessions using Zoom, Jitsi Meet, and Microsoft Teams. Supports course-scoped and general meetings, participant management, attendance tracking, and meeting reporting.
     </description>
     <category>videoconference</category>
+    <icon>wifi</icon>
 </plugin_manifest>

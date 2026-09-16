@@ -7,12 +7,52 @@ $greeting = $hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good
 $displayName = \FormaLms\lib\FormaUser::getCurrentUser()->getUserName();
 $totalUsers = max(0, (int)$user_stats['all'] - 1);
 $maxCourseAccesses = !empty($top_courses) ? max(1, (int)$top_courses[0]['accesses']) : 1;
+$locale = FormaLangManager::getInstance()->getLanguageBrowsercode(Lang::get());
+$currentDate = class_exists('IntlDateFormatter')
+        ? (new IntlDateFormatter($locale, IntlDateFormatter::FULL, IntlDateFormatter::NONE))->format(new DateTime())
+        : date('l, F j, Y');
 ?>
 <main class="admin-dashboard" aria-labelledby="dashboard-title">
+    <header class="dashboard-page-header">
+        <h1 id="dashboard-title">Dashboard</h1>
+        <p><i data-lucide="calendar-days" aria-hidden="true"></i><span><?php echo $escape($currentDate); ?></span></p>
+    </header>
+
     <section class="dashboard-welcome">
         <p class="dashboard-welcome__eyebrow"><?php echo $escape($greeting); ?>,</p>
-        <h1 id="dashboard-title">Welcome back, <?php echo $escape($displayName); ?>!</h1>
+        <h2>Welcome back, <?php echo $escape($displayName); ?>!</h2>
         <p>Here's an overview of your learning platform.</p>
+    </section>
+
+    <section class="dashboard-card dashboard-panel dashboard-quick-actions">
+        <header class="dashboard-panel__header">
+            <div class="dashboard-title-group"><span class="dashboard-icon"><i data-lucide="zap"></i></span>
+                <div><h2>Quick Actions</h2>
+                    <p>Frequently used actions</p></div>
+            </div>
+        </header>
+        <nav class="quick-actions" aria-label="Dashboard quick actions">
+            <?php if ($permissions['view_user']) { ?><a id="quicklinks_users_status"
+                                                        href="ajax.adm_server.php?r=adm/dashboard/user_status_dialog"><i
+                        data-lucide="user-round"></i><span>User profile</span></a><?php }
+            if ($permissions['add_user']) { ?><a id="quicklinks_users_create"
+                                                 href="ajax.adm_server.php?r=adm/usermanagement/create"><i
+                        data-lucide="user-round-plus"></i><span><?php echo Lang::t('_NEW_USER', 'admin_directory'); ?></span>
+                </a><a href="index.php?r=adm/usermanagement/importusers&id=0"><i data-lucide="upload"></i><span>Import users</span></a><?php }
+            if ($permissions['mod_user']) { ?><a id="quicklinks_users_chgpwd"
+                                                 href="ajax.adm_server.php?r=adm/usermanagement/changepwd"><i
+                        data-lucide="key-round"></i><span>Change password</span></a><?php }
+            if ($permissions['subscribe']) { ?><a id="quicklinks_courses_subscr"
+                                                  href="ajax.adm_server.php?r=alms/subscription/fast_subscribe_dialog"><i
+                        data-lucide="library"></i><span>Subscribe course</span></a><?php }
+            if ($permissions['add_course']) { ?><a href="index.php?r=alms/course/newcourse"><i
+                        data-lucide="book-plus"></i><span><?php echo Lang::t('_NEW_COURSE', 'dashboard'); ?></span>
+                </a><?php }
+            if ($permissions['add_communications']) { ?><a href="index.php?r=alms/communication/add"><i
+                        data-lucide="message-circle"></i><span>Communications</span></a><?php } ?>
+            <a id="find_certificate" href="ajax.adm_server.php?r=adm/dashboard/certificate"><i
+                        data-lucide="badge-check"></i><span>Generate certificate</span></a>
+        </nav>
     </section>
 
     <section class="dashboard-kpis" aria-label="Overall statistics">
@@ -180,7 +220,7 @@ $maxCourseAccesses = !empty($top_courses) ? max(1, (int)$top_courses[0]['accesse
         </section>
     </div>
 
-    <div class="dashboard-grid dashboard-grid--bottom">
+    <div class="dashboard-reports">
         <section class="dashboard-card dashboard-panel">
             <header class="dashboard-panel__header">
                 <div class="dashboard-title-group"><span class="dashboard-icon"><i data-lucide="file-chart-column"></i></span>
@@ -194,36 +234,6 @@ $maxCourseAccesses = !empty($top_courses) ? max(1, (int)$top_courses[0]['accesse
                 echo Form::closeform();
                 $this->widget('dialog', ['id' => 'export_report_dialog', 'dynamicContent' => true, 'ajaxUrl' => 'function() { return "ajax.adm_server.php?r=adm/dashboard/exportformat&id_report="+YAHOO.util.Dom.get("report_created_sel").value; }', 'dynamicAjaxUrl' => true, 'fixedCenter' => false, 'directSubmit' => true, 'hideAfterSubmit' => true, 'callback' => 'Dashboard.exportCallback', 'callEvents' => [['caller' => 'export_report_created', 'event' => 'click']]]);
             } else { ?><p class="dashboard-empty">No saved reports are available.</p><?php } ?>
-        </section>
-        <section class="dashboard-card dashboard-panel">
-            <header class="dashboard-panel__header">
-                <div class="dashboard-title-group"><span class="dashboard-icon"><i data-lucide="zap"></i></span>
-                    <div><h2>Quick Actions</h2>
-                        <p>Frequently used actions</p></div>
-                </div>
-            </header>
-            <nav class="quick-actions" aria-label="Dashboard quick actions">
-                <?php if ($permissions['view_user']) { ?><a id="quicklinks_users_status"
-                                                            href="ajax.adm_server.php?r=adm/dashboard/user_status_dialog"><i
-                            data-lucide="user"></i><span>Profile</span></a><?php }
-                if ($permissions['add_user']) { ?><a id="quicklinks_users_create"
-                                                     href="ajax.adm_server.php?r=adm/usermanagement/create"><i
-                            data-lucide="user-plus"></i><span><?php echo Lang::t('_NEW_USER', 'admin_directory'); ?></span>
-                    </a><a href="index.php?r=adm/usermanagement/importusers&id=0"><i data-lucide="upload"></i><span>Import users</span></a><?php }
-                if ($permissions['mod_user']) { ?><a id="quicklinks_users_chgpwd"
-                                                     href="ajax.adm_server.php?r=adm/usermanagement/changepwd"><i
-                            data-lucide="key"></i><span>Change password</span></a><?php }
-                if ($permissions['subscribe']) { ?><a id="quicklinks_courses_subscr"
-                                                      href="ajax.adm_server.php?r=alms/subscription/fast_subscribe_dialog"><i
-                            data-lucide="library"></i><span>Subscribe course</span></a><?php }
-                if ($permissions['add_course']) { ?><a href="index.php?r=alms/course/newcourse"><i
-                            data-lucide="book-plus"></i><span><?php echo Lang::t('_NEW_COURSE', 'dashboard'); ?></span>
-                    </a><?php }
-                if ($permissions['add_communications']) { ?><a href="index.php?r=alms/communication/add"><i
-                            data-lucide="message-circle"></i><span>Communications</span></a><?php } ?><a
-                        id="find_certificate" href="ajax.adm_server.php?r=adm/dashboard/certificate"><i
-                            data-lucide="badge-check"></i><span>Certificate</span></a>
-            </nav>
         </section>
     </div>
 </main>

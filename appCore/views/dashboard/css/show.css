@@ -13,6 +13,37 @@
     min-height: calc(100vh - 100px);
 }
 
+.dashboard-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 0 0 12px;
+}
+
+.dashboard-page-header h1 {
+    margin: 0;
+    color: var(--dash-heading);
+    font-size: 1.35rem;
+    line-height: 1.3;
+    font-weight: 500;
+}
+
+.dashboard-page-header p {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: #52627d;
+    font-size: .8rem;
+}
+
+.dashboard-page-header svg {
+    width: 17px;
+    height: 17px;
+    color: var(--color-primary);
+}
+
 .dashboard-welcome {
     background: linear-gradient(110deg, color-mix(in srgb, var(--color-primary) 7%, white), color-mix(in srgb, var(--color-primary) 2%, white));
     border: 1px solid color-mix(in srgb, var(--color-primary) 10%, #e5eaf1);
@@ -27,12 +58,16 @@
     color: #52627d;
 }
 
-.dashboard-welcome h1 {
+.dashboard-welcome h2 {
     color: var(--dash-heading);
     font-size: clamp(1.55rem, 2.3vw, 2.25rem);
     line-height: 1.15;
     margin: 5px 0 9px;
-    font-weight: 700;
+    font-weight: 500;
+}
+
+.dashboard-quick-actions {
+    margin-bottom: 18px;
 }
 
 .dashboard-card {
@@ -123,10 +158,6 @@
     grid-template-columns: minmax(0, 1.08fr) minmax(340px, .92fr);
 }
 
-.dashboard-grid--bottom {
-    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
-}
-
 .dashboard-panel {
     padding: 20px;
     min-width: 0;
@@ -152,7 +183,7 @@
     font-size: 1rem;
     line-height: 1.3;
     margin: 0 0 4px;
-    font-weight: 700;
+    font-weight: 500;
 }
 
 .dashboard-title-group p {
@@ -418,7 +449,7 @@
 
 .system-info dt {
     color: #122d56;
-    font-weight: 700;
+    font-weight: 500;
 }
 
 .system-info dd {
@@ -453,35 +484,46 @@
     border-color: var(--color-primary);
 }
 
+.dashboard-reports {
+    margin-bottom: 18px;
+}
+
 .quick-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 9px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+    gap: 12px;
 }
 
 .quick-actions a {
-    display: inline-flex;
+    display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 7px;
-    min-height: 39px;
-    padding: 8px 12px;
-    border: 1px solid color-mix(in srgb, var(--color-primary) 35%, #dbe2ec);
+    gap: 9px;
+    min-height: 74px;
+    padding: 12px 8px;
+    border: 1px solid color-mix(in srgb, var(--color-primary) 8%, #e5eaf1);
     border-radius: 8px;
-    background: #fff;
+    background: color-mix(in srgb, var(--color-primary) 4%, white);
     color: #18345e;
     font-size: .75rem;
     font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
     text-decoration: none;
+    transition: background-color .2s, border-color .2s, transform .2s;
 }
 
 .quick-actions a:hover {
-    background: color-mix(in srgb, var(--color-primary) 6%, white);
+    background: color-mix(in srgb, var(--color-primary) 8%, white);
+    border-color: color-mix(in srgb, var(--color-primary) 25%, #dbe2ec);
     color: var(--color-primary);
+    transform: translateY(-1px);
 }
 
 .quick-actions svg {
-    width: 17px;
+    width: 23px;
+    height: 23px;
     color: var(--color-primary);
 }
 
@@ -501,8 +543,12 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .dashboard-grid--analytics, .dashboard-grid, .dashboard-grid--bottom {
+    .dashboard-grid--analytics, .dashboard-grid {
         grid-template-columns: 1fr;
+    }
+
+    .quick-actions {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
 
@@ -510,6 +556,12 @@
     .admin-dashboard {
         margin: -10px;
         padding: 12px;
+    }
+
+    .dashboard-page-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 5px;
     }
 
     .dashboard-welcome, .dashboard-panel {
@@ -568,12 +620,19 @@
         width: 100%;
     }
 
-    .quick-actions a {
-        flex: 1 1 calc(50% - 9px);
+    .quick-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
     }
 
     .system-info > div {
         grid-template-columns: 95px 1fr;
+    }
+}
+
+@media (max-width: 360px) {
+    .quick-actions {
+        grid-template-columns: 1fr;
     }
 }
 

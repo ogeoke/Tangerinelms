@@ -281,11 +281,12 @@ $this->widget('dialog', ['id' => 'certificate_dialog', 'width' => '700px', 'dyna
                 labels: monthKeys.map(function (key) {
                     var parts = key.split('-');
                     return new Date(Number(parts[0]), Number(parts[1]) - 1, 1)
-                        .toLocaleDateString(undefined, {month: 'short'});
+                        .toLocaleDateString(undefined, {month: 'short', year: 'numeric'});
                 }),
                 values: monthKeys.map(function (key) {
                     return buckets[key];
-                })
+                }),
+                monthKeys: monthKeys
             };
         }
 
@@ -303,15 +304,27 @@ $this->widget('dialog', ['id' => 'certificate_dialog', 'width' => '700px', 'dyna
             return normalized;
         }
 
-        function opts() {
+        function opts(isMonthly) {
+            var showEveryMonth = isMonthly && window.matchMedia('(min-width: 1200px)').matches;
             return {
                 responsive: true,
                 maintainAspectRatio: false,
                 animation: {duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300},
-                legend: {position: 'bottom', labels: {usePointStyle: true, fontColor: '#52627d'}},
+                legend: {
+                    display: true,
+                    position: 'bottom',
+                    align: 'center',
+                    labels: {
+                        usePointStyle: true,
+                        boxWidth: 10,
+                        fontSize: 10,
+                        fontColor: '#52627d',
+                        padding: 20
+                    }
+                },
                 scales: {
                     xAxes: [{
-                        ticks: {fontColor: '#758197', maxRotation: 0, autoSkip: true, maxTicksLimit: 12},
+                        ticks: {fontColor: '#758197', fontSize: 9, maxRotation: 0, minRotation: 0, autoSkip: !showEveryMonth, maxTicksLimit: 12},
                         gridLines: {color: '#edf0f4', zeroLineColor: '#e4e9f0'}
                     }],
                     yAxes: [{
@@ -338,11 +351,12 @@ $this->widget('dialog', ['id' => 'certificate_dialog', 'width' => '700px', 'dyna
                         pointBackgroundColor: '#fff',
                         pointBorderColor: primary,
                         pointRadius: data.labels.length <= 12 ? 3 : 2,
+                        pointStyle: 'circle',
                         fill: true,
                         lineTension: .25
                     }]
                 },
-                options: opts()
+                options: opts(d > 30)
             });
         }
 
@@ -358,14 +372,16 @@ $this->widget('dialog', ['id' => 'certificate_dialog', 'width' => '700px', 'dyna
                     datasets: [{
                         label: 'Enrollments',
                         data: enrollmentData.values,
-                        backgroundColor: primary
-                    }, {label: 'In progress', data: startData.values, backgroundColor: '#f59e0b'}, {
+                        backgroundColor: primary,
+                        pointStyle: 'circle'
+                    }, {label: 'In progress', data: startData.values, backgroundColor: '#f59e0b', pointStyle: 'circle'}, {
                         label: 'Completed',
                         data: completionData.values,
-                        backgroundColor: '#22b573'
+                        backgroundColor: '#22b573',
+                        pointStyle: 'circle'
                     }]
                 },
-                options: opts()
+                options: opts(d > 30)
             });
         }
 

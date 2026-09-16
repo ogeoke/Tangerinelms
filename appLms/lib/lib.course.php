@@ -2747,9 +2747,7 @@ function logIntoCourse($idCourse, $gotofirst_page = true)
     $course_info['level'] = $level_c;
 
     // Can the user enter into the course ?
-   $canEnterCourse = Man_Course::canEnterCourse($course_info);
-
-    if (!$canEnterCourse['can']) {
+    if (!Man_Course::canEnterCourse($course_info)) {
         return false;
     }
 

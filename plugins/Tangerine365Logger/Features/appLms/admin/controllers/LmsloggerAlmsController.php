@@ -1,6 +1,7 @@
 <?php
 defined('IN_FORMA') or exit('Direct access is forbidden');
 include_once _plugins_ . '/Tangerine365Logger/Features/Events/LoggerEvent.php';
+include_once _plugins_ . '/Tangerine365Logger/Features/lib/AuditLogTabState.php';
 
 class LmsloggerAlmsController extends AlmsController
 {
@@ -65,17 +66,24 @@ class LmsloggerAlmsController extends AlmsController
                 UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard'));
                 break;
         }
-        $tab = \FormaLms\lib\Get::req('active_tab', DOTY_ALPHANUM, 'activitylogs');
         $showSystem = $this->specialUser();
-        if ($tab === 'systemlogs' && !$showSystem) $tab = 'activitylogs';
-        $type = $tab === 'systemlogs' ? 'system' : 'activity';
+        $tabState = AuditLogTabState::resolve(
+            \FormaLms\lib\Get::req('active_tab', DOTY_ALPHANUM, 'activitylogs'),
+            $showSystem
+        );
+        $tab = $tabState['active_tab'];
+        $type = $tabState['log_type'];
         $filters = $this->filters();
+        $actions = $this->model->getLogActions($tabState['log_type_id']);
+        if ($filters['action'] !== '' && !in_array($filters['action'], $actions, true)) {
+            $filters['action'] = '';
+        }
         $limit = \FormaLms\lib\Get::req('limit', DOTY_INT, 25);
         $page = \FormaLms\lib\Get::req('page', DOTY_INT, 1);
         $sort = \FormaLms\lib\Get::req('sort', DOTY_ALPHANUM, 'created_at');
         $direction = \FormaLms\lib\Get::req('direction', DOTY_ALPHANUM, 'desc');
         $logs = $this->model->getAuditLogs($type, $filters, $page, $limit, $sort, $direction);
-        $this->render('show', ['logrecords' => $logs, 'statistics' => $this->model->getStatistics(), 'actionsArr' => $this->model->getLogActions($type === 'system' ? 2 : 1),
+        $this->render('show', ['logrecords' => $logs, 'statistics' => $this->model->getStatistics(), 'actionsArr' => $actions,
             'filters' => $filters, 'active_tab' => $tab, 'showSystemLogs' => $showSystem, 'sort' => $sort, 'direction' => $direction, 'csrfToken' => $this->token()]);
     }
 

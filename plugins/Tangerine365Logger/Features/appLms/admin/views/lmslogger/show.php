@@ -7,9 +7,10 @@ $rows = $logrecords['data'];
 $activeFilters = array_filter($filters, static function ($value) {
     return $value !== '';
 });
+$buildQuery = [AuditLogTabState::class, 'buildQuery'];
 $query = ['r' => 'alms/lmslogger/show', 'active_tab' => $active_tab, 'limit' => $pagination['limit'], 'sort' => $sort, 'direction' => $direction] + $activeFilters;
-$url = static function (array $changes = []) use ($query) {
-    return 'index.php?' . http_build_query(array_merge($query, $changes));
+$url = static function (array $changes = []) use ($query, $buildQuery) {
+    return 'index.php?' . $buildQuery(array_merge($query, $changes));
 };
 $percent = static function ($part, $total) {
     return $total ? number_format(($part / $total) * 100, 1) . '% of logs' : '0% of logs';
@@ -21,23 +22,23 @@ $sortLink = static function ($column, $label) use ($sort, $direction, $url, $e) 
 ?>
 <?php
 echo getContentHeader(
-    'LMS Audit Logger',
-    [['label' => 'LMS Audit Logger', 'url' => 'index.php?r=alms/lmslogger/show']],
-    'Monitor user activity, system events and security-related actions.',
-    [
+        'LMS Audit Logger',
+        [['label' => 'LMS Audit Logger', 'url' => 'index.php?r=alms/lmslogger/show']],
+        'Monitor user activity, system events and security-related actions.',
         [
-            'label' => 'Export CSV',
-            'url' => 'index.php?' . http_build_query(array_merge($query, ['r' => 'alms/lmslogger/exportcsv'])),
-            'class' => 'audit-btn',
-            'icon' => '<i data-lucide="file-down"></i>',
-        ],
-        [
-            'label' => 'Settings',
-            'url' => 'index.php?r=adm/pluginmanager/showSettings&plugin=Tangerine365Logger',
-            'class' => 'audit-btn',
-            'icon' => '<i data-lucide="settings"></i>',
-        ],
-    ]
+                [
+                        'label' => 'Export CSV',
+            'url' => 'index.php?' . $buildQuery(array_merge($query, ['r' => 'alms/lmslogger/exportcsv'])),
+                        'class' => 'audit-btn',
+                        'icon' => '<i data-lucide="file-down"></i>',
+                ],
+                [
+                        'label' => 'Settings',
+                        'url' => 'index.php?r=adm/pluginmanager/showSettings&plugin=Tangerine365Logger',
+                        'class' => 'audit-btn',
+                        'icon' => '<i data-lucide="settings"></i>',
+                ],
+        ]
 );
 ?>
 <div class="audit-page">
@@ -115,7 +116,7 @@ echo getContentHeader(
             <div class="audit-chips"
                  aria-label="Active filters"><?php foreach ($activeFilters as $key => $value): $next = $activeFilters;
                 unset($next[$key]); ?><a
-                href="<?= $e('index.php?' . http_build_query(['r' => 'alms/lmslogger/show', 'active_tab' => $active_tab] + $next)); ?>"><?= $e(ucwords(str_replace('_', ' ', $key)) . ': ' . $value); ?>
+                href="<?= $e('index.php?' . $buildQuery(['r' => 'alms/lmslogger/show', 'active_tab' => $active_tab] + $next)); ?>"><?= $e(ucwords(str_replace('_', ' ', $key)) . ': ' . $value); ?>
                 <span aria-hidden="true">×</span></a><?php endforeach; ?><a class="audit-chips__clear"
                                                                             href="index.php?r=alms/lmslogger/show&amp;active_tab=<?= $e($active_tab); ?>">
                 Clear all</a></div><?php endif; ?>
@@ -134,10 +135,12 @@ echo getContentHeader(
         </div>
 
         <?php if (!$rows): ?>
-            <div class="audit-empty"><i data-lucide="search-x"></i><h2>No audit events found</h2><p>No events match the
-                selected filters.</p><?php if ($activeFilters): ?><a class="audit-btn"
-                                                                     href="index.php?r=alms/lmslogger/show&amp;active_tab=<?= $e($active_tab); ?>">
-                    Clear Filters</a><?php endif; ?></div>
+            <div class="audit-empty"><i data-lucide="search-x"></i>
+                <h2><?= $active_tab === 'systemlogs' ? 'No system logs found' : 'No activity logs found'; ?></h2>
+                <p>No events match the
+                    selected filters.</p><?php if ($activeFilters): ?><a class="audit-btn"
+                                                                         href="index.php?r=alms/lmslogger/show&amp;active_tab=<?= $e($active_tab); ?>">
+                        Clear Filters</a><?php endif; ?></div>
         <?php else: ?>
             <div class="audit-table-wrap">
             <table class="audit-table">
@@ -175,9 +178,11 @@ echo getContentHeader(
                         <td>
                             <span class="audit-status audit-status--<?= $e($log['severity']); ?>"><i></i><?= $e(ucfirst($log['severity'])); ?></span>
                         </td>
-                        <td><button class="audit-icon-btn" type="button" data-log-details="<?= (int)$log['id']; ?>"
-                               title="View details" aria-label="View details for event <?= (int)$log['id']; ?>"><i
-                                        data-lucide="eye"></i></button></td>
+                        <td>
+                            <button class="audit-icon-btn" type="button" data-log-details="<?= (int)$log['id']; ?>"
+                                    title="View details" aria-label="View details for event <?= (int)$log['id']; ?>"><i
+                                        data-lucide="eye"></i></button>
+                        </td>
                     </tr>
                 <?php endforeach; ?></tbody>
             </table></div><?php endif; ?>

@@ -2,7 +2,7 @@
 
 namespace Plugin\KnowledgeAssistant\Analytics;
 
-use FormaLms\lib\Knowledge\KnowledgeService;
+use Plugin\KnowledgeRepository\KnowledgeService;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatChunkRepository;
 use Plugin\KnowledgeAssistant\Repository\SqlRepository;
 

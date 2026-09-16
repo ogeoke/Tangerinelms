@@ -13,25 +13,31 @@ class KnowledgerepoLmsController extends LmsController
     /** @var KnowledgerepoLms */
     public $model;
 
-    /** @var \FormaLms\lib\Knowledge\KnowledgeService */
+    /** @var \Plugin\KnowledgeRepository\KnowledgeService */
     protected $service;
 
     public function init()
     {
-        if (!\FormaLms\lib\Knowledge\KnowledgeRepositoryFeature::isEnabled()) {
+        \Plugin\KnowledgeRepository\Plugin::bootstrap();
+        if (!\Plugin\KnowledgeRepository\Plugin::isAvailable()) {
             http_response_code(404);
             exit('Knowledge Repository is not available on this instance.');
         }
         $this->model = new KnowledgerepoLms();
-        $this->service = \FormaLms\lib\Knowledge\KnowledgeService::getInstance();
-        $cssFile = _base_ . '/addons/knowledgerepo/knowledgerepo.css';
+        $this->service = \Plugin\KnowledgeRepository\KnowledgeService::getInstance();
+        $cssFile = _plugins_ . '/KnowledgeRepository/assets/knowledgerepo.css';
         $cssVersion = is_file($cssFile) ? (int)filemtime($cssFile) : 1;
         Util::get_css(
-            FormaLms\lib\Get::rel_path('base') . '/addons/knowledgerepo/knowledgerepo.css?v=' . $cssVersion,
+            FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeRepository/assets/knowledgerepo.css?v=' . $cssVersion,
             true,
             true
         );
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/knowledgerepo/knowledgerepo.pagination.js', true, true);
+        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeRepository/assets/knowledgerepo.pagination.js', true, true);
+    }
+
+    public function viewPath()
+    {
+        return _plugins_ . '/KnowledgeRepository/Features/appLms/views';
     }
 
     /** Portal landing page. Legacy query-string searches remain supported. */
@@ -210,7 +216,7 @@ class KnowledgerepoLmsController extends LmsController
         $this->model->incrementDownloadCount((int)$attachment['id']);
         $this->model->recordDownload((int)$attachment['knowledge_item_id']);
         require_once _base_ . '/lib/lib.download.php';
-        $manager = new \FormaLms\lib\Knowledge\KnowledgeAttachmentManager();
+        $manager = new \Plugin\KnowledgeRepository\KnowledgeAttachmentManager();
         if (strpos((string)$attachment['mime_type'], 'video/') === 0) {
             $manager->streamVideo($attachment);
         }

@@ -8,7 +8,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-use FormaLms\lib\Knowledge\KnowledgeService;
+use Plugin\KnowledgeRepository\KnowledgeService;
 
 /**
  * LMS-side model of the Knowledge Repository: public visibility only.

@@ -10,7 +10,7 @@ echo getContentHeader($item['title'], $breadcrumbs, 'Knowledge article', $header
 ?>
 <div class="kr-user-page kr-user-detail">
     <div class="kr-user-detail-layout">
-        <main class="kr-preview-main"><?php include _adm_ . '/views/knowledgerepo/partials/_knowledge_article.php'; ?></main>
+        <main class="kr-preview-main"><?php include _plugins_ . '/KnowledgeRepository/Features/appCore/views/knowledgerepo/partials/_knowledge_article.php'; ?></main>
         <aside class="kr-user-sidebar">
             <?php if (!empty($item['related'])) : ?>
                 <section class="kr-user-sidebar-card"><h2>Related Knowledge</h2>
@@ -45,4 +45,4 @@ echo getContentHeader($item['title'], $breadcrumbs, 'Knowledge article', $header
                     </aside>
     </div>
 </div>
-<?php include _adm_ . '/views/knowledgerepo/partials/_article_interactions.php'; ?>
+<?php include _plugins_ . '/KnowledgeRepository/Features/appCore/views/knowledgerepo/partials/_article_interactions.php'; ?>

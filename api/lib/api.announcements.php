@@ -6,7 +6,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/api/lib/lib.api.php';
 
-/** Authenticated facade over the LMS internal-news feature. */
+/** Authenticated facade over course announcements (advice). */
 class Announcements_API extends API
 {
     public function __construct()
@@ -18,44 +18,48 @@ class Announcements_API extends API
     public function index($params)
     {
         try {
-            require_once _lms_ . '/lib/lib.middlearea.php';
-            $middleArea = new Man_MiddleArea();
-            if (!$middleArea->currentCanAccessObj('news')) {
-                http_response_code(403);
-                return ['success' => false, 'message' => 'Announcements are not available to this user'];
-            }
-
-            $idUser = (int)FormaUser::getCurrentUser()->getIdSt();
             $page = max(1, (int)($params['page'] ?? 1));
             $limit = max(1, min(50, (int)($params['limit'] ?? 20)));
             $unreadOnly = !empty($params['unreadOnly']) || !empty($params['unread_only']);
-            $language = FormaUser::getCurrentUser()->getUserPreference()->getLanguage();
-            $query = 'SELECT n.idNews,n.publish_date,n.title,n.short_desc,n.long_desc,n.important,n.viewer'
-                . ' FROM %lms_news_internal n'
-                . " WHERE (n.language='" . sql_escape_string($language) . "' OR n.language='all')"
-                . ' ORDER BY n.important DESC,n.publish_date DESC';
+            $courses = $this->findEnrolledCourses();
+
+            if (!$courses) {
+                return $this->listResponse([], $page, $limit);
+            }
+
+            $archived = $this->getArchivedAdviceIds();
+            $query = 'SELECT a.idAdvice, a.title, a.description, a.important, a.author,'
+                . ' a.posted, a.idCourse, c.name AS courseName'
+                . ' FROM %lms_advice AS a'
+                . ' INNER JOIN %lms_course AS c ON c.idCourse = a.idCourse'
+                . ' WHERE a.idCourse IN (' . implode(',', $courses) . ')'
+                . ' ORDER BY a.posted DESC';
             $res = sql_query($query);
-            $visible = [];
+            $items = [];
+
             while ($res && ($row = sql_fetch_assoc($res))) {
-                $readers = $this->deserializeReaders($row['viewer'] ?? null);
-                $isRead = in_array($idUser, $readers, true);
+                $id = (int)$row['idAdvice'];
+                $isRead = isset($archived[$id]);
                 if ($unreadOnly && $isRead) {
                     continue;
                 }
-                $visible[] = [
-                    'id' => (int)$row['idNews'],
+
+                $items[] = [
+                    'id' => $id,
                     'title' => Layout::cleanSlashes((string)$row['title']),
-                    'body' => Layout::cleanSlashes((string)($row['long_desc'] ?: $row['short_desc'])),
-                    'author' => 'Administrator', 'category' => 'System', 'source' => 'LMS',
+                    'body' => html_entity_decode(strip_tags(Layout::cleanSlashes((string)$row['description']))),
+                    'author' => (string)$row['author'],
+                    'category' => (string)$row['courseName'],
+                    'source' => 'LMS',
                     'tag' => (int)$row['important'] === 1 ? 'Important' : null,
-                    'postedDate' => !empty($row['publish_date']) ? date(DATE_ATOM, strtotime($row['publish_date'])) : null,
+                    'postedDate' => !empty($row['posted']) ? date(DATE_ATOM, strtotime($row['posted'])) : null,
                     'isRead' => $isRead,
+                    'courseId' => (int)$row['idCourse'],
+                    'courseName' => (string)$row['courseName'],
                 ];
             }
-            $total = count($visible);
-            $items = array_slice($visible, ($page - 1) * $limit, $limit);
-            return ['success' => true, 'message' => 'Announcements fetched successfully', 'data' => $items,
-                'meta' => ['total' => $total, 'page' => $page, 'limit' => $limit]];
+
+            return $this->listResponse($items, $page, $limit);
         } catch (\Throwable $e) {
             http_response_code(500);
             return ['success' => false, 'message' => 'An unexpected error occurred. Please try again later.'];
@@ -68,30 +72,28 @@ class Announcements_API extends API
             http_response_code(405);
             return ['success' => false, 'message' => 'Method not allowed'];
         }
+
         $id = isset($params['announcementId']) ? (int)$params['announcementId'] : 0;
         if ($id <= 0 || !$this->canView($id)) {
             http_response_code(404);
             return ['success' => false, 'message' => 'Announcement not found'];
         }
+
         $idUser = (int)FormaUser::getCurrentUser()->getIdSt();
-        $result = sql_query('SELECT viewer FROM %lms_news_internal WHERE idNews=' . $id);
-        $row = $result ? sql_fetch_assoc($result) : false;
-        if (!$row) {
-            http_response_code(404);
-            return ['success' => false, 'message' => 'Announcement not found'];
+        $result = sql_query("SELECT idUser FROM %lms_adviceuser WHERE idAdvice=$id AND idUser=$idUser");
+        if ($result && sql_num_rows($result) > 0) {
+            $saved = sql_query("UPDATE %lms_adviceuser SET archivied='1' WHERE idAdvice=$id AND idUser=$idUser");
+        } else {
+            $saved = sql_query("INSERT INTO %lms_adviceuser (idUser, idAdvice, archivied) VALUES ($idUser, $id, '1')");
         }
-        $readers = $this->deserializeReaders($row['viewer'] ?? null);
-        if (!in_array($idUser, $readers, true)) {
-            $readers[] = $idUser;
-            $serialized = sql_escape_string(serialize(array_values(array_unique($readers))));
-            if (!sql_query("UPDATE %lms_news_internal SET viewer='$serialized' WHERE idNews=$id")) {
-                http_response_code(500);
-                return ['success' => false, 'message' => 'Unable to mark announcement as read'];
-            }
+
+        if (!$saved) {
+            http_response_code(500);
+            return ['success' => false, 'message' => 'Unable to mark announcement as read'];
         }
-        $count = $this->unreadCount();
+
         return ['success' => true, 'message' => 'Announcement marked as read', 'data' => [
-            'id' => $id, 'isRead' => true, 'unreadCount' => $count,
+            'id' => $id, 'isRead' => true, 'unreadCount' => $this->unreadCount(),
         ]];
     }
 
@@ -101,31 +103,77 @@ class Announcements_API extends API
         return !empty($response['success']) ? (int)$response['meta']['total'] : 0;
     }
 
+    private function findEnrolledCourses(): array
+    {
+        $idUser = (int)FormaUser::getCurrentUser()->getId();
+        $excluded = [];
+
+        require_once _lms_ . '/lib/lib.coursepath.php';
+        $coursepathManager = new Coursepath_Manager();
+        $subscriptions = $coursepathManager->getUserSubscriptionsInfo($idUser);
+        if (!empty($subscriptions)) {
+            $pathCourses = $coursepathManager->getAllCourses(array_keys($subscriptions));
+            if (count($pathCourses) > 1 && \FormaLms\lib\Get::sett('on_path_in_mycourses') === 'off') {
+                $query = 'SELECT idCourse FROM %lms_courseuser WHERE idUser=' . $idUser
+                    . ' AND level <= 3 AND idCourse IN (' . implode(',', array_map('intval', $pathCourses)) . ')';
+                $result = sql_query($query);
+                while ($result && ($row = sql_fetch_assoc($result))) {
+                    $excluded[] = (int)$row['idCourse'];
+                }
+            }
+        }
+
+        $query = 'SELECT c.idCourse FROM %lms_course AS c'
+            . ' JOIN %lms_courseuser AS cu ON c.idCourse = cu.idCourse'
+            . ' WHERE cu.idUser=' . $idUser;
+        if ($excluded) {
+            $query .= ' AND c.idCourse NOT IN (' . implode(',', $excluded) . ')';
+        }
+        $query .= ' ORDER BY c.idCourse';
+
+        $result = sql_query($query);
+        $courses = [];
+        while ($result && ($row = sql_fetch_assoc($result))) {
+            $courses[] = (int)$row['idCourse'];
+        }
+
+        return array_values(array_unique($courses));
+    }
+
+    private function getArchivedAdviceIds(): array
+    {
+        $idUser = (int)FormaUser::getCurrentUser()->getIdSt();
+        $result = sql_query("SELECT DISTINCT idAdvice FROM %lms_adviceuser WHERE idUser=$idUser AND COALESCE(archivied, '0')='1'");
+        $ids = [];
+        while ($result && ($row = sql_fetch_assoc($result))) {
+            $ids[(int)$row['idAdvice']] = true;
+        }
+
+        return $ids;
+    }
+
     private function canView(int $id): bool
     {
-        require_once _lms_ . '/lib/lib.middlearea.php';
-        if (!(new Man_MiddleArea())->currentCanAccessObj('news')) {
+        $courses = $this->findEnrolledCourses();
+        if (!$courses) {
             return false;
         }
 
-        $language = FormaUser::getCurrentUser()->getUserPreference()->getLanguage();
-        $result = sql_query('SELECT idNews FROM %lms_news_internal WHERE idNews=' . $id
-            . " AND (language='" . sql_escape_string($language) . "' OR language='all')");
+        $result = sql_query('SELECT idAdvice FROM %lms_advice WHERE idAdvice=' . $id
+            . ' AND idCourse IN (' . implode(',', $courses) . ')');
 
         return $result && sql_num_rows($result) > 0;
     }
 
-    private function deserializeReaders($viewer): array
+    private function listResponse(array $items, int $page, int $limit): array
     {
-        if (!is_string($viewer) || $viewer === '') {
-            return [];
-        }
+        $total = count($items);
 
-        $readers = @unserialize($viewer, ['allowed_classes' => false]);
-        if (!is_array($readers)) {
-            return [];
-        }
-
-        return array_values(array_unique(array_map('intval', $readers)));
+        return [
+            'success' => true,
+            'message' => 'Announcements fetched successfully',
+            'data' => array_slice($items, ($page - 1) * $limit, $limit),
+            'meta' => ['total' => $total, 'page' => $page, 'limit' => $limit],
+        ];
     }
 }

@@ -36,7 +36,7 @@ class TextEntry_Question extends Question
         require_once _base_ . '/lib/lib.form.php';
         $url_encode = htmlentities(urlencode($back_test));
 
-        if (isset($_REQUEST['add_question'])) {
+        if (isset($_REQUEST['add_question']) || isset($_REQUEST['save_and_add_another'])) {
             //insert question
             if (substr_count($_REQUEST['title_quest'], '[answer]') != 1) {
                 errorCommunication($lang->def('_OPERATION_FAILURE')
@@ -47,9 +47,20 @@ class TextEntry_Question extends Question
             $idCategory = sanitizeInt($_REQUEST['idCategory']);
             $type_quest = $this->getQuestionType();
             $difficult = sanitizeInt($_REQUEST['difficult']);
-            $time_assigned = sanitizeInt($_REQUEST['time_assigned']);
-            $sequence = $this->_getNextSequence($idTest);
-            $page = $this->_getPageNumber($idTest);
+            $raw_time = isset($_REQUEST['time_assigned']) ? trim($_REQUEST['time_assigned']) : '0';
+            $time_assigned = 0;
+            if (strpos($raw_time, ':') !== false) {
+                $tparts = explode(':', $raw_time);
+                if (count($tparts) === 3) {
+                    $time_assigned = ((int)$tparts[0] * 3600) + ((int)$tparts[1] * 60) + (int)$tparts[2];
+                } elseif (count($tparts) === 2) {
+                    $time_assigned = ((int)$tparts[0] * 60) + (int)$tparts[1];
+                }
+            } else {
+                $time_assigned = (int)$raw_time;
+            }
+            $sequence = isset($_REQUEST['sequence']) ? sanitizeInt($_REQUEST['sequence']) : sanitizeInt($this->_getNextSequence($idTest));
+            $page = sanitizeInt($this->_getPageNumber($idTest));
 
             $ins_query = '
 			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquest
@@ -94,85 +105,74 @@ class TextEntry_Question extends Question
                 errorCommunication($lang->def('_OPERATION_FAILURE')
                     . getBackUi(Util::str_replace_once('&', '&amp;', $back_test), $lang->def('_BACK')));
             }
-            //back to question list
-            Util::jump_to($back_test);
+
+            if (isset($_REQUEST['save_and_add_another'])) {
+                Util::jump_to('index.php?modname=question&op=create&type_quest=' . $this->getQuestionType() . '&idTest=' . $idTest . '&back_test=' . $url_encode);
+            } else {
+                Util::jump_to($back_test);
+            }
         }
+
+        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js', true, true);
+        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/question/question_form.js', true, true);
+
         //category form
         require_once _lms_ . '/lib/lib.questcategory.php';
         $categories = Questcategory::getCategory();
-        //writing difficult array
-        $arr_dufficult = [5 => '5 - ' . $lang->def('_VERY_HARD'), 4 => '4 - ' . $lang->def('_HARD'), 3 => '3 - ' . $lang->def('_DIFFICULT_MEDIUM'), 2 => '2 - ' . $lang->def('_DIFFICULT_EASY'), 1 => '1 - ' . $lang->def('_DIFFICULT_VERYEASY')];
+        $all_types = Question::getAllTypes();
 
-        $GLOBALS['page']->add(getTitleArea($lang->def('_TEST_SECTION'), 'test')
-            . '<div class="std_block">'
-            . getBackUi(Util::str_replace_once('&', '&amp;', $back_test), $lang->def('_BACK'))
-            . '<div class="title_big">'
-            . $lang->def('_QUEST_ACRN_' . strtoupper($this->getQuestionType())) . ' - '
-            . $lang->def('_QUEST_' . strtoupper($this->getQuestionType()))
-            . '</div><br />'
-            . Form::openForm('form_add_quest', 'index.php?modname=question&amp;op=create')
+        require_once _adm_ . '/lib/lib.customfield.php';
+        $fman = new CustomFieldList();
+        $fman->setFieldArea('LO_TEST');
+        $fields_mask = $fman->playFields(0);
 
-            . Form::openElementSpace()
-            . Form::getHidden('type_quest', 'type_quest', $this->getQuestionType())
-            . Form::getHidden('idTest', 'idTest', $idTest)
-            . Form::getHidden('back_test', 'back_test', $url_encode)
-            . Form::getTextarea($lang->def('_QUESTION'), 'title_quest', 'title_quest', '[answer]'), 'content');
-        if (count($categories) > 1) {
-            $GLOBALS['page']->add(Form::getDropdown($lang->def('_TEST_QUEST_CATEGORY'), 'idCategory', 'idCategory', $categories), 'content');
+        $display_time = '00:00:00';
+        if (!empty($_REQUEST['time_assigned'])) {
+            if (is_numeric($_REQUEST['time_assigned'])) {
+                $s = (int)$_REQUEST['time_assigned'];
+                $display_time = sprintf('%02d:%02d:%02d', floor($s / 3600), floor(($s % 3600) / 60), $s % 60);
+            } else {
+                $display_time = $_REQUEST['time_assigned'];
+            }
         }
 
-        $GLOBALS['page']->add(Form::getDropdown($lang->def('_DIFFICULTY'), 'difficult', 'difficult', $arr_dufficult, 3)
-            . Form::getTextfield($lang->def('_TEST_QUEST_TIMEASS'), 'time_assigned', 'time_assigned', 5,
-            (isset($_REQUEST['time_assigned']) ? $_REQUEST['time_assigned'] : '00000'), $lang->def('_TEST_QUEST_TIMEASS'),
-            $lang->def('_SECONDS'))
-            . '<div class="nofloat"></div><br />'
-            . '<table class="test_answer"  summary="' . $lang->def('_TEST_ANSWER') . '">' . "\n"
-            . '<caption>' . $lang->def('_TEST_ANSWER') . '</caption>' . "\n"
-            . '<tr>'
-            . '<th class="image">' . $lang->def('_TEST_CORRECT') . '</th>'
-            . '<th><label for="answer">' . $lang->def('_TEST_TEXT_ANSWER') . '</label></th>'
-            . '<th><label for="comment">' . $lang->def('_COMMENTS') . '</label></th>'
-            . '<th colspan="2">' . $lang->def('_SCORE') . '</th>'
-            . '</tr>' . "\n"
-            . '<tr class="line_answer">'
-            . '<td rowspan="2" class="align_center">'
-            //img si correct
-            . '<img style="margin:auto; display:block;" src="' . getPathImage() . 'standard/publish.png" alt="' . $lang->def('_TEST_ISCORRECT') . '" />'
-            . '</td>'
-            . '<td rowspan="2">'
-            //answer
-            . '<input type="text" class="test_text_answer" id="answer" name="answer" alt="' . $lang->def('_TEST_TEXT_ANSWER') . '" maxlength="255" value="' . /*$lang->def('_QUEST_ANSWER').*/ '" />'
-            . '</td>'
-            . '<td rowspan="2" class="image">'
-            //comment
-            . '<textarea class="test_comment" id="comment" name="comment" cols="14" rows="3">' . '</textarea>'
-            . '</td>'
-            . '<td class="test_ifcorrect">'
-            . '<label for="score_correct">' . $lang->def('_TEST_IFCORRECT') . '</label>'
-            . '</td>'
-            . '<td class="align_right">'
-            //score correct
-            . '<input type="text" class="test_point" id="score_correct" name="score_correct" alt="' . $lang->def('_TEST_IFCORRECT') . '" size="5" value="0.0" />'
-            . '</td>'
-            . '</tr>' . "\n"
-            . '<tr class="line_answer">'
-            . '<td class="test_ifcorrect">'
-            . '<label for="score_incorrect">' . $lang->def('_TEST_IFINCORRECT') . '</label>'
-            . '</td>'
-            . '<td class="align_right">'
-            //score incorrect
-            . '- <input type="text" class="test_point" id="score_incorrect" name="score_incorrect" alt="' . $lang->def('_TEST_IFINCORRECT') . '" size="5" value="0.0" />'
-            . '</td>'
-            . '</tr>' . "\n"
-            . '</table>'
-            . Form::closeElementSpace()
+        $template_data = [
+            'form_action' => 'index.php?modname=question&amp;op=create',
+            'authentic_request' => Util::getSignature(),
+            'type_quest' => $this->getQuestionType(),
+            'idTest' => $idTest,
+            'idQuest' => 0,
+            'is_edit' => false,
+            'url_encode' => $url_encode,
+            'title_quest' => isset($_REQUEST['title_quest']) ? stripslashes($_REQUEST['title_quest']) : '[answer]',
+            'categories' => $categories,
+            'idCategory' => isset($_REQUEST['idCategory']) ? (int)$_REQUEST['idCategory'] : 0,
+            'difficult' => isset($_REQUEST['difficult']) ? (int)$_REQUEST['difficult'] : 3,
+            'shuffle' => 0,
+            'time_assigned' => $display_time,
+            'sequence' => isset($_REQUEST['sequence']) ? (int)$_REQUEST['sequence'] : (int)$this->_getNextSequence($idTest),
+            'answer' => isset($_REQUEST['answer']) ? $_REQUEST['answer'] : '',
+            'score_correct' => isset($_REQUEST['score_correct']) ? $_REQUEST['score_correct'] : '1.0',
+            'score_incorrect' => isset($_REQUEST['score_incorrect']) ? $_REQUEST['score_incorrect'] : '0.0',
+            'comment' => isset($_REQUEST['comment']) ? $_REQUEST['comment'] : '',
+            'all_types' => $all_types,
+            'custom_fields' => $fields_mask,
+        ];
 
-            . Form::openButtonSpace()
-            . Form::getButton('add_question', 'add_question', $lang->def('_SAVE'))
-            . Form::closeButtonSpace()
+        $rendered_html = \FormaLms\appCore\Template\TwigManager::getInstance()->render(
+            'question_form.html.twig',
+            $template_data,
+            _templates_ . '/standard/layout/appLms/question'
+        );
 
-            . Form::closeForm()
-            . '</div>', 'content');
+        $GLOBALS['page']->add(
+            getTitleArea($lang->def('_TEST_SECTION'), 'test')
+            . '<div class="std_block">'
+            . getBackUi(Util::str_replace_once('&', '&amp;', $back_test), $lang->def('_BACK'))
+            . $rendered_html
+            . '</div>',
+            'content'
+        );
     }
 
     /**
@@ -189,7 +189,7 @@ class TextEntry_Question extends Question
         require_once _base_ . '/lib/lib.form.php';
         $url_encode = htmlentities(urlencode($back_test));
 
-        if (isset($_REQUEST['add_question'])) {
+        if (isset($_REQUEST['add_question']) || isset($_REQUEST['save_and_add_another'])) {
 
             // validation stays outside SQL
             if (substr_count($_REQUEST['title_quest'], '[answer]') != 1) {
@@ -208,7 +208,19 @@ class TextEntry_Question extends Question
             $typeQuest    = sanitizeData($this->getQuestionType());
             $titleQuest   = sanitizeData($_REQUEST['title_quest']);
             $difficult    = (int) $_REQUEST['difficult'];
-            $timeAssigned = (int) $_REQUEST['time_assigned'];
+            $raw_time     = isset($_REQUEST['time_assigned']) ? trim($_REQUEST['time_assigned']) : '0';
+            $timeAssigned = 0;
+            if (strpos($raw_time, ':') !== false) {
+                $tparts = explode(':', $raw_time);
+                if (count($tparts) === 3) {
+                    $timeAssigned = ((int)$tparts[0] * 3600) + ((int)$tparts[1] * 60) + (int)$tparts[2];
+                } elseif (count($tparts) === 2) {
+                    $timeAssigned = ((int)$tparts[0] * 60) + (int)$tparts[1];
+                }
+            } else {
+                $timeAssigned = (int)$raw_time;
+            }
+            $sequence     = isset($_REQUEST['sequence']) ? (int)$_REQUEST['sequence'] : 1;
 
             $updateQuest = "
                 UPDATE {$GLOBALS['prefix_lms']}_testquest
@@ -217,7 +229,8 @@ class TextEntry_Question extends Question
                     type_quest = '{$typeQuest}',
                     title_quest = '{$titleQuest}',
                     difficult = {$difficult},
-                    time_assigned = {$timeAssigned}
+                    time_assigned = {$timeAssigned},
+                    sequence = {$sequence}
                 WHERE idQuest = {$idQuest}
             ";
 
@@ -235,16 +248,16 @@ class TextEntry_Question extends Question
             // answer update
             $answerText     = strtolower(sanitizeData($_REQUEST['answer']));
             $commentText    = sanitizeData($_REQUEST['comment']);
-            $scoreCorrect   = (int) $this->_checkScore($_REQUEST['score_correct']);
-            $scoreIncorrect = (int) $this->_checkScore($_REQUEST['score_incorrect']);
+            $scoreCorrect   = $this->_checkScore($_REQUEST['score_correct']);
+            $scoreIncorrect = $this->_checkScore($_REQUEST['score_incorrect']);
 
             $updateAnswer = "
                 UPDATE {$GLOBALS['prefix_lms']}_testquestanswer
                 SET
                     answer = '{$answerText}',
                     comment = '{$commentText}',
-                    score_correct = {$scoreCorrect},
-                    score_incorrect = {$scoreIncorrect}
+                    score_correct = '{$scoreCorrect}',
+                    score_incorrect = '{$scoreIncorrect}'
                 WHERE idQuest = {$idQuest}
             ";
 
@@ -258,97 +271,85 @@ class TextEntry_Question extends Question
                 );
             }
 
-            Util::jump_to($back_test);
+            if (isset($_REQUEST['save_and_add_another'])) {
+                list($idTest) = sql_fetch_row(sql_query('SELECT idTest FROM ' . $GLOBALS['prefix_lms'] . "_testquest WHERE idQuest = '" . (int)$this->id . "'"));
+                Util::jump_to('index.php?modname=question&op=create&type_quest=' . $this->getQuestionType() . '&idTest=' . (int)$idTest . '&back_test=' . $url_encode);
+            } else {
+                Util::jump_to($back_test);
+            }
         }
+
+        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js', true, true);
+        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/question/question_form.js', true, true);
+
         //finding categories
         require_once _lms_ . '/lib/lib.questcategory.php';
         $categories = Questcategory::getCategory();
-        //create array of difficult
-        $arr_dufficult = [5 => '5 - ' . $lang->def('_VERY_HARD'), 4 => '4 - ' . $lang->def('_HARD'), 3 => '3 - ' . $lang->def('_DIFFICULT_MEDIUM'), 2 => '2 - ' . $lang->def('_DIFFICULT_EASY'), 1 => '1 - ' . $lang->def('_DIFFICULT_VERYEASY')];
-        //load data
-        list($cat_sel, $title_quest, $diff_sel, $sel_time) = sql_fetch_row(sql_query('
-		SELECT idCategory, title_quest, difficult, time_assigned
-		FROM ' . $GLOBALS['prefix_lms'] . "_testquest
-		WHERE idQuest = '" . (int) $this->id . "'"));
-        list($answer, $comment, $score_correct, $score_incorrect) = sql_fetch_row(sql_query('
-		SELECT answer, comment, score_correct, score_incorrect
-		FROM ' . $GLOBALS['prefix_lms'] . "_testquestanswer
-		WHERE idQuest = '" . (int) $this->id . "'"));
+        $all_types = Question::getAllTypes();
 
-        //drawing form
+        require_once _adm_ . '/lib/lib.customfield.php';
+        $fman = new CustomFieldList();
+        $fman->setFieldArea('LO_TEST');
+        $fields_mask = $fman->playFields($this->id);
+
+        //load data
+        list($cat_sel, $title_quest, $diff_sel, $sel_time, $sel_sequence, $idTest) = sql_fetch_row(sql_query('
+            SELECT idCategory, title_quest, difficult, time_assigned, sequence, idTest
+            FROM ' . $GLOBALS['prefix_lms'] . "_testquest
+            WHERE idQuest = '" . (int) $this->id . "'"));
+        list($answer, $comment, $score_correct, $score_incorrect) = sql_fetch_row(sql_query('
+            SELECT answer, comment, score_correct, score_incorrect
+            FROM ' . $GLOBALS['prefix_lms'] . "_testquestanswer
+            WHERE idQuest = '" . (int) $this->id . "'"));
+
+        $display_time = '00:00:00';
+        $time_val = isset($_REQUEST['time_assigned']) ? $_REQUEST['time_assigned'] : $sel_time;
+        if (!empty($time_val)) {
+            if (is_numeric($time_val)) {
+                $s = (int)$time_val;
+                $display_time = sprintf('%02d:%02d:%02d', floor($s / 3600), floor(($s % 3600) / 60), $s % 60);
+            } else {
+                $display_time = $time_val;
+            }
+        }
+
+        $template_data = [
+            'form_action' => 'index.php?modname=question&amp;op=edit',
+            'authentic_request' => Util::getSignature(),
+            'type_quest' => $this->getQuestionType(),
+            'idTest' => $idTest,
+            'idQuest' => (int)$this->id,
+            'is_edit' => true,
+            'url_encode' => $url_encode,
+            'title_quest' => isset($_REQUEST['title_quest']) ? stripslashes($_REQUEST['title_quest']) : $title_quest,
+            'categories' => $categories,
+            'idCategory' => isset($_REQUEST['idCategory']) ? (int)$_REQUEST['idCategory'] : (int)$cat_sel,
+            'difficult' => isset($_REQUEST['difficult']) ? (int)$_REQUEST['difficult'] : (int)$diff_sel,
+            'shuffle' => 0,
+            'time_assigned' => $display_time,
+            'sequence' => isset($_REQUEST['sequence']) ? (int)$_REQUEST['sequence'] : (int)$sel_sequence,
+            'answer' => isset($_REQUEST['answer']) ? $_REQUEST['answer'] : $answer,
+            'score_correct' => isset($_REQUEST['score_correct']) ? $_REQUEST['score_correct'] : $score_correct,
+            'score_incorrect' => isset($_REQUEST['score_incorrect']) ? $_REQUEST['score_incorrect'] : $score_incorrect,
+            'comment' => isset($_REQUEST['comment']) ? $_REQUEST['comment'] : $comment,
+            'all_types' => $all_types,
+            'custom_fields' => $fields_mask,
+        ];
+
+        $rendered_html = \FormaLms\appCore\Template\TwigManager::getInstance()->render(
+            'question_form.html.twig',
+            $template_data,
+            _templates_ . '/standard/layout/appLms/question'
+        );
+
         $GLOBALS['page']->add(
             getTitleArea($lang->def('_TEST_SECTION'), 'test')
             . '<div class="std_block">'
             . getBackUi(Util::str_replace_once('&', '&amp;', $back_test), $lang->def('_BACK'))
-            . '<div class="title_big">'
-            . $lang->def('_QUEST_ACRN_' . strtoupper($this->getQuestionType())) . ' - '
-            . $lang->def('_QUEST_' . strtoupper($this->getQuestionType()))
-            . '</div><br />'
-            . Form::openForm('form_mod_quest', 'index.php?modname=question&amp;op=edit')
-
-            . Form::openElementSpace()
-            . Form::getHidden('type_quest', 'type_quest', $this->getQuestionType())
-            . Form::getHidden('idQuest', 'idQuest', $this->id)
-            . Form::getHidden('back_test', 'back_test', $url_encode)
-            . Form::getTextarea($lang->def('_QUESTION'), 'title_quest', 'title_quest', $title_quest), 'content');
-        if (count($categories) > 1) {
-            $GLOBALS['page']->add(Form::getDropdown($lang->def('_TEST_QUEST_CATEGORY'), 'idCategory', 'idCategory', $categories,
-                (isset($_REQUEST['idCategory']) ? $_REQUEST['idCategory'] : $cat_sel)), 'content');
-        }
-
-        $GLOBALS['page']->add(Form::getDropdown($lang->def('_DIFFICULTY'), 'difficult', 'difficult', $arr_dufficult, $diff_sel)
-            . Form::getTextfield($lang->def('_TEST_QUEST_TIMEASS'), 'time_assigned', 'time_assigned', 5,
-                (isset($_REQUEST['time_assigned']) ? $_REQUEST['time_assigned'] : $sel_time), $lang->def('_TEST_QUEST_TIMEASS'),
-            $lang->def('_SECONDS'))
-            . '<div class="nofloat"></div><br />'
-            . '<table class="test_answer"  summary="' . $lang->def('_TEST_ANSWER') . '">' . "\n"
-            . '<caption>' . $lang->def('_TEST_ANSWER') . '</caption>' . "\n"
-            . '<tr>' . "\n"
-            . '<th class="image">' . $lang->def('_TEST_CORRECT') . '</th>'
-            . '<th><label for="answer">' . $lang->def('_TEST_TEXT_ANSWER') . '</label></th>'
-            . '<th><label for="comment">' . $lang->def('_COMMENTS') . '</label></th>'
-            . '<th colspan="2">' . $lang->def('_SCORE') . '</th>'
-            . '</tr>' . "\n"
-
-            . '<tr class="line_answer">' . "\n"
-            . '<td rowspan="2" class="align_center">'
-            //img is correct
-            . '<img style="margin:auto; display:block;" src="' . getPathImage() . 'standard/publish.png" alt="' . $lang->def('_TEST_ISCORRECT') . '" />'
-            . '</td>'
-            . '<td rowspan="2">'
-            //answer
-            . '<input type="text" class="test_text_anwer" id="answer" name="answer" alt="' . $lang->def('_TEST_TEXT_ANSWER') . '" maxlength="255" value="' . $answer . '" />'
-            . '</td>'
-            . '<td rowspan="2" class="image">'
-            //comment
-            . '<textarea class="test_comment" id="comment" name="comment" cols="14" rows="3">' . $comment . '</textarea>'
-            . '</td>'
-            . '<td class="test_ifcorrect">'
-            . '<label for="score_correct">' . $lang->def('_TEST_IFCORRECT') . '</label>'
-            . '</td>'
-            . '<td class="align_right">'
-            //score correct
-            . '<input type="text" class="test_point" id="score_correct" name="score_correct" alt="' . $lang->def('_TEST_IFCORRECT') . '" size="5" value="' . $score_correct . '" />'
-            . '</td>'
-            . '</tr>' . "\n"
-            . '<tr class="line_answer">' . "\n"
-            . '<td class="test_ifcorrect">'
-            . '<label for="score_incorrect">' . $lang->def('_TEST_IFINCORRECT') . '</label>'
-            . '</td>'
-            . '<td class="align_right">'
-            //score incorrect
-            . '- <input type="text" class="test_point" id="score_incorrect" name="score_incorrect" alt="' . $lang->def('_TEST_IFINCORRECT') . '" size="5"  value="' . $score_incorrect . '" />'
-            . '</td>'
-            . '</tr>' . "\n"
-            . '</table>' . "\n"
-            . Form::closeElementSpace()
-
-            . Form::openButtonSpace()
-            . Form::getButton('add_question', 'add_question', $lang->def('_SAVE'))
-            . Form::closeButtonSpace()
-
-            . Form::closeForm()
-            . '</div>', 'content');
+            . $rendered_html
+            . '</div>',
+            'content'
+        );
     }
 
     public function del()

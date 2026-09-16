@@ -92,6 +92,25 @@ class Question
     }
 
     /**
+     * Return all available question types for LMS test creation
+     *
+     * @return array
+     */
+    public static function getAllTypes()
+    {
+        return [
+            'choice' => 'Single choice',
+            'choice_multiple' => 'Multiple choice',
+            'extended_text' => 'Extended text',
+            'inline_choice' => 'Inline choice',
+            'text_entry' => 'Text entry',
+            'upload' => 'Upload file',
+            'associate' => 'Association',
+            'title' => 'Title',
+        ];
+    }
+
+    /**
      * @return int
      */
     public function getId()

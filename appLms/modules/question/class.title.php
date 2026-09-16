@@ -43,47 +43,64 @@ class Title_Question extends Question
         require_once _base_ . '/lib/lib.form.php';
         $url_encode = htmlentities(urlencode($back_test));
 
-        if (isset($_REQUEST['add_question'])) {
+        if (isset($_REQUEST['add_question']) || isset($_REQUEST['save_and_add_another'])) {
+            $idTest = sanitizeInt($idTest);
+            $sequence = isset($_REQUEST['sequence']) ? sanitizeInt($_REQUEST['sequence']) : sanitizeInt($this->_getNextSequence($idTest));
+            $page = sanitizeInt($this->_getPageNumber($idTest));
+
             if (!sql_query('
 			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquest
 			( idTest, type_quest, title_quest, sequence, page, difficult ) VALUES
 			( 	'" . $idTest . "',
 				'" . $this->getQuestionType() . "',
 				'" . sanitizeData($_REQUEST['title_quest']) . "',
-				'" . $this->_getNextSequence($idTest) . "',
-				'" . $this->_getPageNumber($idTest) . "',
+				'" . $sequence . "',
+				'" . $page . "',
 				'0' ) ")) {
                 errorCommunication($lang->def('_OPERATION_FAILURE')
                     . getBackUi('index.php?modname=question&amp;op=create&amp;type_quest='
                     . $this->getQuestionType() . '&amp;idTest=' . $idTest . '&amp;back_test=' . $url_encode, $lang->def('_BACK')));
             }
-            Util::jump_to('' . $back_test);
+
+            if (isset($_REQUEST['save_and_add_another'])) {
+                Util::jump_to('index.php?modname=question&op=create&type_quest=' . $this->getQuestionType() . '&idTest=' . $idTest . '&back_test=' . $url_encode);
+            } else {
+                Util::jump_to('' . $back_test);
+            }
         }
 
-        $GLOBALS['page']->add(getTitleArea($lang->def('_TEST_SECTION'), 'test')
+        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/question/question_form.js', true, true);
+        $all_types = Question::getAllTypes();
+
+        $template_data = [
+            'form_action' => 'index.php?modname=question&amp;op=create',
+            'authentic_request' => Util::getSignature(),
+            'type_quest' => $this->getQuestionType(),
+            'idTest' => $idTest,
+            'idQuest' => 0,
+            'is_edit' => false,
+            'url_encode' => $url_encode,
+            'title_quest' => isset($_REQUEST['title_quest']) ? stripslashes($_REQUEST['title_quest']) : '',
+            'sequence' => isset($_REQUEST['sequence']) ? (int)$_REQUEST['sequence'] : (int)$this->_getNextSequence($idTest),
+            'all_types' => $all_types,
+            'categories' => [],
+            'custom_fields' => '',
+        ];
+
+        $rendered_html = \FormaLms\appCore\Template\TwigManager::getInstance()->render(
+            'question_form.html.twig',
+            $template_data,
+            _templates_ . '/standard/layout/appLms/question'
+        );
+
+        $GLOBALS['page']->add(
+            getTitleArea($lang->def('_TEST_SECTION'), 'test')
             . '<div class="std_block">'
             . getBackUi(Util::str_replace_once('&', '&amp;', $back_test), $lang->def('_BACK'))
-            . '<div class="title_big">'
-            . $lang->def('_QUEST_ACRN_' . strtoupper($this->getQuestionType())) . ' - '
-            . $lang->def('_QUEST_' . strtoupper($this->getQuestionType()))
-            . '</div><br />'
-            . Form::openForm('form_add_quest', 'index.php?modname=question&amp;op=create')
-
-            . Form::openElementSpace()
-
-            . Form::getHidden('type_quest', 'type_quest', $this->getQuestionType())
-            . Form::getHidden('idTest', 'idTest', $idTest)
-            . Form::getHidden('back_test', 'back_test', $url_encode)
-
-            . Form::getTextarea($lang->def('_QUESTION'), 'title_quest', 'title_quest')
-            . Form::closeElementSpace()
-
-            . Form::openButtonSpace()
-            . Form::getButton('add_question', 'add_question', $lang->def('_SAVE'))
-            . Form::closeButtonSpace()
-
-            . Form::closeForm()
-            . '</div>', 'content');
+            . $rendered_html
+            . '</div>',
+            'content'
+        );
     }
 
     public function edit($back_test)
@@ -94,9 +111,11 @@ class Title_Question extends Question
         $url_encode = htmlentities(urlencode($back_test));
 
         if (isset($_REQUEST['add_question'])) {
+            $sequence = isset($_REQUEST['sequence']) ? sanitizeInt($_REQUEST['sequence']) : 0;
             if (!sql_query('
 			UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest
-			SET title_quest = '" . sanitizeData($_REQUEST['title_quest']) . "'
+			SET title_quest = '" . sanitizeData($_REQUEST['title_quest']) . "',
+			    sequence = '" . $sequence . "'
 			WHERE idQuest = '" . $this->id . "'")) {
                 errorCommunication($lang->def('_ERR_INS_QUEST')
                     . getBackUi('index.php?modname=question&amp;op=edit&amp;type_quest='
@@ -104,34 +123,43 @@ class Title_Question extends Question
             }
             Util::jump_to('' . $back_test);
         }
-        list($title_quest) = sql_fetch_row(sql_query('
-		SELECT title_quest
+        list($title_quest, $sequence) = sql_fetch_row(sql_query('
+		SELECT title_quest, sequence
 		FROM ' . $GLOBALS['prefix_lms'] . "_testquest
 		WHERE idQuest = '" . $this->id . "'"));
-        $GLOBALS['page']->add(getTitleArea($lang->def('_TEST_SECTION'), 'test')
+
+        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/question/question_form.js', true, true);
+        $all_types = Question::getAllTypes();
+
+        $template_data = [
+            'form_action' => 'index.php?modname=question&amp;op=edit',
+            'authentic_request' => Util::getSignature(),
+            'type_quest' => $this->getQuestionType(),
+            'idTest' => 0,
+            'idQuest' => $this->id,
+            'is_edit' => true,
+            'url_encode' => $url_encode,
+            'title_quest' => $title_quest,
+            'sequence' => (int)$sequence,
+            'all_types' => $all_types,
+            'categories' => [],
+            'custom_fields' => '',
+        ];
+
+        $rendered_html = \FormaLms\appCore\Template\TwigManager::getInstance()->render(
+            'question_form.html.twig',
+            $template_data,
+            _templates_ . '/standard/layout/appLms/question'
+        );
+
+        $GLOBALS['page']->add(
+            getTitleArea($lang->def('_TEST_SECTION'), 'test')
             . '<div class="std_block">'
             . getBackUi(Util::str_replace_once('&', '&amp;', $back_test), $lang->def('_BACK'))
-            . '<div class="title_big">'
-            . $lang->def('_QUEST_ACRN_' . strtoupper($this->getQuestionType())) . ' - '
-            . $lang->def('_QUEST_' . strtoupper($this->getQuestionType()))
-            . '</div><br />'
-            . Form::openForm('form_mod_quest', 'index.php?modname=question&amp;op=edit')
-
-            . Form::openElementSpace()
-
-            . Form::getHidden('type_quest', 'type_quest', $this->getQuestionType())
-            . Form::getHidden('idQuest', 'idQuest', $this->id)
-            . Form::getHidden('back_test', 'back_test', $url_encode)
-
-            . Form::getTextarea($lang->def('_QUESTION'), 'title_quest', 'title_quest', $title_quest)
-            . Form::closeElementSpace()
-
-            . Form::openButtonSpace()
-            . Form::getButton('add_question', 'add_question', $lang->def('_SAVE'))
-            . Form::closeButtonSpace()
-
-            . Form::closeForm()
-            . '</div>', 'content');
+            . $rendered_html
+            . '</div>',
+            'content'
+        );
     }
 
     public function del()

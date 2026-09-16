@@ -281,15 +281,7 @@ class Choice_Question extends Question
         require_once _lms_ . '/lib/lib.questcategory.php';
         $categories = Questcategory::getCategory();
 
-        $all_types = [
-            'choice' => 'Single choice',
-            'choice_multiple' => 'Multiple choice',
-            'extended_text' => 'Extended text',
-            'inline_choice' => 'Inline choice',
-            'text_entry' => 'Text entry',
-            'numerical' => 'Numerical',
-            'associate' => 'Associate',
-        ];
+        $all_types = Question::getAllTypes();
 
         // Visualizzazione CustomFields
         require_once _adm_ . '/lib/lib.customfield.php';
@@ -525,15 +517,7 @@ class Choice_Question extends Question
         require_once _lms_ . '/lib/lib.questcategory.php';
         $categories = Questcategory::getCategory();
 
-        $all_types = [
-            'choice' => 'Single choice',
-            'choice_multiple' => 'Multiple choice',
-            'extended_text' => 'Extended text',
-            'inline_choice' => 'Inline choice',
-            'text_entry' => 'Text entry',
-            'numerical' => 'Numerical',
-            'associate' => 'Associate',
-        ];
+        $all_types = Question::getAllTypes();
 
         // Visualizzazione CustomFields
         require_once _adm_ . '/lib/lib.customfield.php';

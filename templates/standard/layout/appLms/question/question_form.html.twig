@@ -3,13 +3,13 @@
         <form id="form_add_quest" method="post" action="{{ form_action }}">
             <input type="hidden" name="authentic_request" value="{{ authentic_request }}">
             <input type="hidden" name="type_quest" value="{{ type_quest }}">
-            {% if is_edit %}
+            {% if is_edit or is_associate_step2 %}
                 <input type="hidden" name="idQuest" value="{{ idQuest }}">
             {% else %}
                 <input type="hidden" name="idTest" value="{{ idTest }}">
             {% endif %}
             <input type="hidden" name="back_test" value="{{ url_encode }}">
-            <input type="hidden" id="num_answer" name="num_answer" value="{{ answers|length }}">
+            <input type="hidden" id="num_answer" name="num_answer" value="{{ num_answer|default(answers|length|default(pairs|length|default(2))) }}">
 
             <!-- Header Section -->
             <div class="question-create-header d-flex justify-content-between align-items-start mb-4">
@@ -24,12 +24,48 @@
                     </div>
                     <div>
                         <h2 class="question-create-title mb-1">{{ is_edit ? 'Edit Question' : 'Create Question' }}</h2>
-                        <p class="question-create-subtitle mb-0">{{ is_multiple or type_quest == 'choice_multiple' ? 'Add a question to your test. You can choose the question type and mark the correct answer(s).' : 'Add a question to your test. You can choose the question type and set the correct answer(s) and score.' }}</p>
+                        <p class="question-create-subtitle mb-0">
+                            {% if type_quest == 'choice_multiple' or is_multiple %}
+                                Add a multiple choice question to your test. Mark all applicable correct answers.
+                            {% elseif type_quest == 'inline_choice' or is_inline_choice %}
+                                Add a fill-in-the-blank dropdown question. Students select the missing word from a list.
+                            {% elseif type_quest == 'extended_text' %}
+                                Add an open-ended essay question. Students provide free-text answers evaluated manually.
+                            {% elseif type_quest == 'text_entry' %}
+                                Add a text entry question. Students type the exact word or phrase matching [answer].
+                            {% elseif type_quest == 'upload' %}
+                                Add a file upload question. Students submit files, documents, or assignments.
+                            {% elseif type_quest == 'associate' %}
+                                {% if is_associate_step2 %}
+                                    Match each Group A item to its corresponding Group B item and set scoring.
+                                {% else %}
+                                    Add an association question where students pair items from Group A with Group B.
+                                {% endif %}
+                            {% elseif type_quest == 'title' %}
+                                Add a section title or heading divider to organize questions in your test.
+                            {% else %}
+                                Add a question to your test. You can choose the question type and set the correct answer(s) and score.
+                            {% endif %}
+                        </p>
                     </div>
                 </div>
-                <div class="question-type-select-wrapper">
-                    <label class="form-label question-type-label" for="type_quest_selector">Question type</label>
-                    <div class="question-type-select-container">
+                <div class="question-type-select-wrapper position-relative">
+                    <label class="form-label question-type-label">Question type</label>
+
+                    <!-- Hidden native select for backend and script compatibility -->
+                    <select id="type_quest_selector" class="d-none" data-idtest="{{ idTest }}" data-back="{{ url_encode }}" {% if is_edit or is_associate_step2 %}disabled{% endif %}>
+                        {% for typeKey, typeName in all_types %}
+                            <option value="{{ typeKey }}" {% if typeKey == type_quest %}selected{% endif %}>{{ typeName }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <!-- Custom Dropdown Trigger Pill -->
+                    <button type="button" 
+                            id="question_type_trigger" 
+                            class="question-type-select-container {% if is_edit or is_associate_step2 %}disabled{% endif %}" 
+                            aria-haspopup="true" 
+                            aria-expanded="false" 
+                            {% if is_edit or is_associate_step2 %}disabled{% endif %}>
                         <span class="question-type-radio-icon">
                             {% if is_multiple or type_quest == 'choice_multiple' %}
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -43,198 +79,619 @@
                                 </svg>
                             {% endif %}
                         </span>
-                        <select id="type_quest_selector" class="form-select question-type-select" data-idtest="{{ idTest }}" data-back="{{ url_encode }}" {% if is_edit %}disabled{% endif %}>
+                        <span class="question-type-current-label">{{ all_types[type_quest]|default(type_quest) }}</span>
+                        {% if not is_edit and not is_associate_step2 %}
+                            <span class="question-type-chevron">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="6 9 12 15 18 9"/>
+                                </svg>
+                            </span>
+                        {% endif %}
+                    </button>
+
+                    <!-- Custom Dropdown Menu -->
+                    {% if not is_edit and not is_associate_step2 %}
+                        <div id="question_type_menu" class="question-type-dropdown-menu" role="menu">
                             {% for typeKey, typeName in all_types %}
-                                <option value="{{ typeKey }}" {% if typeKey == type_quest %}selected{% endif %}>{{ typeName }}</option>
+                                <div class="question-type-menu-item {% if typeKey == type_quest %}active{% endif %}" 
+                                     data-value="{{ typeKey }}" 
+                                     role="menuitem" 
+                                     tabindex="0">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="menu-item-icon">
+                                            {% if typeKey == 'choice_multiple' %}
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <rect x="3" y="3" width="18" height="18" rx="3"/>
+                                                    {% if typeKey == type_quest %}
+                                                        <polyline points="9 12 11.5 14.5 16 9.5"/>
+                                                    {% endif %}
+                                                </svg>
+                                            {% else %}
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <circle cx="12" cy="12" r="10"/>
+                                                    {% if typeKey == type_quest %}
+                                                        <circle cx="12" cy="12" r="4" fill="currentColor"/>
+                                                    {% endif %}
+                                                </svg>
+                                            {% endif %}
+                                        </span>
+                                        <span class="menu-item-text">{{ typeName }}</span>
+                                    </div>
+                                    {% if typeKey == type_quest %}
+                                        <span class="menu-item-check">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                                <polyline points="20 6 9 17 4 12"/>
+                                            </svg>
+                                        </span>
+                                    {% endif %}
+                                </div>
                             {% endfor %}
-                        </select>
-                    </div>
+                        </div>
+                    {% endif %}
                 </div>
             </div>
 
             <!-- Question text section -->
-            <div class="form-group mb-4">
-                <label for="title_quest" class="form-label question-field-label">Question text <span class="text-danger">*</span></label>
-                <textarea id="title_quest" name="title_quest" class="tinymce_complex form-control" rows="6" placeholder="{{ placeholder_quest|default('Type your question here...') }}">{{ title_quest|raw }}</textarea>
-                {% if is_inline_choice or type_quest == 'inline_choice' %}
-                    <div class="form-text text-muted mt-2 d-flex align-items-center gap-1">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="10"/>
-                            <line x1="12" y1="16" x2="12" y2="12"/>
-                            <line x1="12" y1="8" x2="12.01" y2="8"/>
-                        </svg>
-                        Include <code>[answer]</code> in your question text where the dropdown selection should appear (e.g. <em>The capital of France is [answer].</em>).
-                    </div>
-                {% endif %}
-            </div>
-
-            <!-- Form Controls Row: Category, Difficulty, Shuffle, Max answer time -->
-            <div class="question-options-grid mb-4">
-                <!-- Question category -->
-                <div class="form-group">
-                    <label class="form-label question-field-label">Question category</label>
-                    <div class="input-with-icon">
-                        <span class="input-icon">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-                            </svg>
-                        </span>
-                        <select name="idCategory" class="form-select custom-select-styled">
-                            <option value="0">None</option>
-                            {% for catId, catName in categories %}
-                                {% if catId != 0 %}
-                                    <option value="{{ catId }}" {% if catId == idCategory %}selected{% endif %}>{{ catName }}</option>
-                                {% endif %}
-                            {% endfor %}
-                        </select>
-                    </div>
+            {% if is_associate_step2 %}
+                <div class="form-group mb-4">
+                    <label class="form-label question-field-label">Question</label>
+                    <div class="p-3 bg-light rounded border">{{ title_quest|raw }}</div>
                 </div>
+            {% else %}
+                <div class="form-group mb-4">
+                    <label for="title_quest" class="form-label question-field-label">
+                        {% if type_quest == 'title' %}Section title / Heading{% else %}Question text{% endif %} <span class="text-danger">*</span>
+                    </label>
+                    {% if type_quest == 'title' %}
+                        <textarea id="title_quest" name="title_quest" class="form-control custom-input-styled" rows="3" placeholder="Enter section title or heading..." required>{{ title_quest|raw }}</textarea>
+                    {% else %}
+                        <textarea id="title_quest" name="title_quest" class="tinymce_complex form-control" rows="6" placeholder="{{ placeholder_quest|default('Type your question here...') }}">{{ title_quest|raw }}</textarea>
+                    {% endif %}
 
-                <!-- Difficulty -->
-                <div class="form-group">
-                    <label class="form-label question-field-label">Difficulty</label>
-                    <div class="input-with-icon">
-                        <span class="input-icon">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <line x1="18" y1="20" x2="18" y2="4"/>
-                                <line x1="6" y1="20" x2="6" y2="16"/>
-                                <line x1="12" y1="20" x2="12" y2="10"/>
-                            </svg>
-                        </span>
-                        <select name="difficult" class="form-select custom-select-styled">
-                            <option value="1" {% if difficult == 1 %}selected{% endif %}>1 - Very easy</option>
-                            <option value="2" {% if difficult == 2 %}selected{% endif %}>2 - Easy</option>
-                            <option value="3" {% if difficult == 3 or not difficult %}selected{% endif %}>3 - Medium</option>
-                            <option value="4" {% if difficult == 4 %}selected{% endif %}>4 - Hard</option>
-                            <option value="5" {% if difficult == 5 %}selected{% endif %}>5 - Very hard</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Test quest shuffle -->
-                <div class="form-group d-flex align-items-end pb-2">
-                    <div class="form-check d-flex align-items-center mb-0">
-                        <input type="checkbox" id="shuffle" name="shuffle" value="1" class="form-check-input me-2" {% if shuffle %}checked{% endif %}>
-                        <label for="shuffle" class="form-check-label me-1">Test quest shuffle</label>
-                        <span class="info-tooltip text-muted" title="Shuffle answers for this question">
+                    {% if is_inline_choice or type_quest == 'inline_choice' or type_quest == 'text_entry' %}
+                        <div class="form-text text-muted mt-2 d-flex align-items-center gap-1">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <circle cx="12" cy="12" r="10"/>
                                 <line x1="12" y1="16" x2="12" y2="12"/>
                                 <line x1="12" y1="8" x2="12.01" y2="8"/>
                             </svg>
-                        </span>
-                    </div>
+                            Include <code>[answer]</code> in your question text where the blank or selection should appear (e.g. <em>The capital of France is [answer].</em>).
+                        </div>
+                    {% endif %}
                 </div>
+            {% endif %}
 
-                <!-- Max answer time -->
-                <div class="form-group">
-                    <label class="form-label question-field-label">Max answer time</label>
-                    <div class="input-with-icon-and-suffix d-flex align-items-center">
-                        <div class="input-with-icon flex-grow-1">
+            <!-- Form Controls Row: Category, Difficulty, Shuffle, Max answer time -->
+            {% if type_quest != 'title' and not is_associate_step2 %}
+                <div class="question-options-grid mb-4">
+                    <!-- Question category -->
+                    <div class="form-group">
+                        <label class="form-label question-field-label">Question category</label>
+                        <div class="input-with-icon">
                             <span class="input-icon">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="12" r="10"/>
-                                    <polyline points="12 6 12 12 16 14"/>
+                                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
                                 </svg>
                             </span>
-                            <input type="text" name="time_assigned" value="{{ time_assigned|default('00:00:00') }}" class="form-control text-center custom-input-styled" placeholder="00:00:00">
+                            <select name="idCategory" class="form-select custom-select-styled">
+                                <option value="0">None</option>
+                                {% for catId, catName in categories %}
+                                    {% if catId != 0 %}
+                                        <option value="{{ catId }}" {% if catId == idCategory %}selected{% endif %}>{{ catName }}</option>
+                                    {% endif %}
+                                {% endfor %}
+                            </select>
                         </div>
-                        <span class="input-suffix text-muted ms-2">seconds</span>
+                    </div>
+
+                    <!-- Difficulty -->
+                    <div class="form-group">
+                        <label class="form-label question-field-label">Difficulty</label>
+                        <div class="input-with-icon">
+                            <span class="input-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="18" y1="20" x2="18" y2="4"/>
+                                    <line x1="6" y1="20" x2="6" y2="16"/>
+                                    <line x1="12" y1="20" x2="12" y2="10"/>
+                                </svg>
+                            </span>
+                            <select name="difficult" class="form-select custom-select-styled">
+                                <option value="1" {% if difficult == 1 %}selected{% endif %}>1 - Very easy</option>
+                                <option value="2" {% if difficult == 2 %}selected{% endif %}>2 - Easy</option>
+                                <option value="3" {% if difficult == 3 or not difficult %}selected{% endif %}>3 - Medium</option>
+                                <option value="4" {% if difficult == 4 %}selected{% endif %}>4 - Hard</option>
+                                <option value="5" {% if difficult == 5 %}selected{% endif %}>5 - Very hard</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Test quest shuffle -->
+                    {% if type_quest in ['choice', 'choice_multiple', 'inline_choice', 'associate'] %}
+                        <div class="form-group d-flex align-items-end pb-2">
+                            <div class="form-check d-flex align-items-center mb-0">
+                                <input type="checkbox" id="shuffle" name="shuffle" value="1" class="form-check-input me-2" {% if shuffle %}checked{% endif %}>
+                                <label for="shuffle" class="form-check-label me-1">Test quest shuffle</label>
+                                <span class="info-tooltip text-muted" title="Shuffle answers for this question">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <line x1="12" y1="16" x2="12" y2="12"/>
+                                        <line x1="12" y1="8" x2="12.01" y2="8"/>
+                                    </svg>
+                                </span>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div></div>
+                    {% endif %}
+
+                    <!-- Max answer time -->
+                    <div class="form-group">
+                        <label class="form-label question-field-label">Max answer time</label>
+                        <div class="input-with-icon-and-suffix d-flex align-items-center">
+                            <div class="input-with-icon flex-grow-1">
+                                <span class="input-icon">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <polyline points="12 6 12 12 16 14"/>
+                                    </svg>
+                                </span>
+                                <input type="text" name="time_assigned" value="{{ time_assigned|default('00:00:00') }}" class="form-control text-center custom-input-styled" placeholder="00:00:00">
+                            </div>
+                            <span class="input-suffix text-muted ms-2">seconds</span>
+                        </div>
                     </div>
                 </div>
-            </div>
+            {% endif %}
 
             <!-- Sequence row -->
-            <div class="form-group mb-4 question-sequence-group">
-                <label class="form-label question-field-label">Sequence</label>
-                <div class="input-with-icon">
-                    <span class="input-icon">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="4" y1="6" x2="20" y2="6"/>
-                            <line x1="4" y1="12" x2="14" y2="12"/>
-                            <line x1="4" y1="18" x2="8" y2="18"/>
-                        </svg>
-                    </span>
-                    <input type="number" name="sequence" value="{{ sequence|default(1) }}" class="form-control custom-input-styled" min="1">
+            {% if not is_associate_step2 %}
+                <div class="form-group mb-4 question-sequence-group">
+                    <label class="form-label question-field-label">Sequence</label>
+                    <div class="input-with-icon">
+                        <span class="input-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="4" y1="6" x2="20" y2="6"/>
+                                <line x1="4" y1="12" x2="14" y2="12"/>
+                                <line x1="4" y1="18" x2="8" y2="18"/>
+                            </svg>
+                        </span>
+                        <input type="number" name="sequence" value="{{ sequence|default(1) }}" class="form-control custom-input-styled" min="1">
+                    </div>
                 </div>
-            </div>
+            {% endif %}
 
-            {% if custom_fields %}
+            {% if custom_fields and not is_associate_step2 %}
                 <div class="question-custom-fields mb-4">
                     {{ custom_fields|raw }}
                 </div>
             {% endif %}
 
-            <!-- Answers Card -->
-            <div class="question-answers-card mb-4">
-                <div class="answers-card-header d-flex align-items-center gap-3 mb-3">
-                    <div class="answers-header-icon">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-                            <circle cx="9" cy="7" r="4"/>
-                            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
-                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <h4 class="answers-card-title mb-0">Answers</h4>
-                        <p class="answers-card-subtitle mb-0">{{ is_multiple or type_quest == 'choice_multiple' ? 'Add the possible answers and mark the correct one(s).' : 'Add the possible answers and mark the correct one.' }}</p>
-                    </div>
-                </div>
-
-                <div id="answers-container" class="answers-list">
-                    {% for answer in answers %}
-                        <div class="answer-row d-flex align-items-center gap-3 mb-3" data-index="{{ loop.index0 }}">
-                            <div class="answer-choice-indicator">
-                                {% if is_multiple or type_quest == 'choice_multiple' %}
-                                    <input type="checkbox" id="is_correct_{{ loop.index0 }}" name="is_correct[{{ loop.index0 }}]" value="1" class="answer-checkbox-input form-check-input" {% if answer.is_correct %}checked{% endif %}>
-                                {% else %}
-                                    <input type="radio" id="is_correct_{{ loop.index0 }}" name="is_correct" value="{{ loop.index0 }}" class="answer-radio-input" {% if answer.is_correct %}checked{% endif %}>
-                                {% endif %}
-                            </div>
-                            <div class="answer-input-container flex-grow-1 position-relative">
-                                <input type="text" id="answer_{{ loop.index0 }}" name="answer[{{ loop.index0 }}]" value="{{ answer.answer }}" class="form-control answer-text-input" placeholder="Enter answer text...">
-                                {% if answer.answer_id %}
-                                    <input type="hidden" name="answer_id[{{ loop.index0 }}]" value="{{ answer.answer_id }}">
-                                {% endif %}
-                                <input type="hidden" name="comment[{{ loop.index0 }}]" value="{{ answer.comment|default('') }}">
-                                <input type="hidden" name="score_correct[{{ loop.index0 }}]" value="{{ answer.score_correct|default('1.0') }}">
-                                <input type="hidden" name="score_incorrect[{{ loop.index0 }}]" value="{{ answer.score_incorrect|default('0.0') }}">
-                                <span class="badge-correct-pill {% if not answer.is_correct %}d-none{% endif %}">Correct</span>
-                            </div>
-                            <button type="button" class="btn-delete-answer" title="Delete answer" aria-label="Delete answer">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="3 6 5 6 21 6"/>
-                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                                </svg>
-                            </button>
+            <!-- SECTION A: Choice Questions (Single choice, Multiple choice, Inline choice) -->
+            {% if type_quest in ['choice', 'choice_multiple', 'inline_choice'] %}
+                <div class="question-answers-card mb-4">
+                    <div class="answers-card-header d-flex align-items-center gap-3 mb-3">
+                        <div class="answers-header-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                                <circle cx="9" cy="7" r="4"/>
+                                <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                            </svg>
                         </div>
-                    {% endfor %}
-                </div>
+                        <div>
+                            <h4 class="answers-card-title mb-0">Answers</h4>
+                            <p class="answers-card-subtitle mb-0">{{ is_multiple or type_quest == 'choice_multiple' ? 'Add the possible answers and mark the correct one(s).' : 'Add the possible answers and mark the correct one.' }}</p>
+                        </div>
+                    </div>
 
-                <button type="button" id="btn-add-answer" class="btn btn-outline-add-answer mt-2">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="me-1">
-                        <line x1="12" y1="5" x2="12" y2="19"/>
-                        <line x1="5" y1="12" x2="19" y2="12"/>
-                    </svg>
-                    Add another answer
-                </button>
-            </div>
+                    <div id="answers-container" class="answers-list">
+                        {% for answer in answers %}
+                            <div class="answer-row d-flex align-items-center gap-3 mb-3" data-index="{{ loop.index0 }}">
+                                <div class="answer-choice-indicator">
+                                    {% if is_multiple or type_quest == 'choice_multiple' %}
+                                        <input type="checkbox" id="is_correct_{{ loop.index0 }}" name="is_correct[{{ loop.index0 }}]" value="1" class="answer-checkbox-input form-check-input" {% if answer.is_correct %}checked{% endif %}>
+                                    {% else %}
+                                        <input type="radio" id="is_correct_{{ loop.index0 }}" name="is_correct" value="{{ loop.index0 }}" class="answer-radio-input" {% if answer.is_correct %}checked{% endif %}>
+                                    {% endif %}
+                                </div>
+                                <div class="answer-input-container flex-grow-1 position-relative">
+                                    <input type="text" id="answer_{{ loop.index0 }}" name="answer[{{ loop.index0 }}]" value="{{ answer.answer }}" class="form-control answer-text-input" placeholder="Enter answer text...">
+                                    {% if answer.answer_id %}
+                                        <input type="hidden" name="answer_id[{{ loop.index0 }}]" value="{{ answer.answer_id }}">
+                                    {% endif %}
+                                    <input type="hidden" name="comment[{{ loop.index0 }}]" value="{{ answer.comment|default('') }}">
+                                    <input type="hidden" name="score_correct[{{ loop.index0 }}]" value="{{ answer.score_correct|default('1.0') }}">
+                                    <input type="hidden" name="score_incorrect[{{ loop.index0 }}]" value="{{ answer.score_incorrect|default('0.0') }}">
+                                    <span class="badge-correct-pill {% if not answer.is_correct %}d-none{% endif %}">Correct</span>
+                                </div>
+                                <button type="button" class="btn-delete-answer" title="Delete answer" aria-label="Delete answer">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="3 6 5 6 21 6"/>
+                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <button type="button" id="btn-add-answer" class="btn btn-outline-add-answer mt-2">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="me-1">
+                            <line x1="12" y1="5" x2="12" y2="19"/>
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                        </svg>
+                        Add another answer
+                    </button>
+                </div>
+            {% endif %}
+
+            <!-- SECTION B: Open-ended Questions (Extended Text, Upload File) -->
+            {% if type_quest in ['extended_text', 'upload'] %}
+                <div class="question-answers-card mb-4">
+                    <div class="answers-card-header d-flex align-items-center gap-3 mb-3">
+                        <div class="answers-header-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="8" r="7"/>
+                                <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="answers-card-title mb-0">Grading & Score</h4>
+                            <p class="answers-card-subtitle mb-0">Set the maximum points awarded for this question upon manual evaluation.</p>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6 col-lg-4">
+                            <label class="form-label question-field-label" for="max_score">Maximum score <span class="text-danger">*</span></label>
+                            <div class="input-with-icon-and-suffix d-flex align-items-center">
+                                <div class="input-with-icon flex-grow-1">
+                                    <span class="input-icon">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <circle cx="12" cy="12" r="10"/>
+                                            <polyline points="12 6 12 12 16 14"/>
+                                        </svg>
+                                    </span>
+                                    <input type="text" id="max_score" name="max_score" value="{{ max_score|default('1.0') }}" class="form-control custom-input-styled" placeholder="1.0" required>
+                                </div>
+                                <span class="input-suffix text-muted ms-2">points</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- SECTION C: Text Entry -->
+            {% if type_quest == 'text_entry' %}
+                <div class="question-answers-card mb-4">
+                    <div class="answers-card-header d-flex align-items-center gap-3 mb-3">
+                        <div class="answers-header-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="4 7 4 4 20 4 20 7"/>
+                                <line x1="9" y1="20" x2="15" y2="20"/>
+                                <line x1="12" y1="4" x2="12" y2="20"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="answers-card-title mb-0">Expected Answer</h4>
+                            <p class="answers-card-subtitle mb-0">Specify the exact word or phrase that matches [answer], and set its scoring.</p>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label question-field-label" for="text_entry_answer">Correct answer <span class="text-danger">*</span></label>
+                        <input type="text" id="text_entry_answer" name="answer" value="{{ answer|default('') }}" class="form-control custom-input-styled" placeholder="Enter expected text answer..." required>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label question-field-label" for="score_correct">Score if correct</label>
+                            <input type="text" id="score_correct" name="score_correct" value="{{ score_correct|default('1.0') }}" class="form-control custom-input-styled" placeholder="1.0">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label question-field-label" for="score_incorrect">Score if incorrect</label>
+                            <input type="text" id="score_incorrect" name="score_incorrect" value="{{ score_incorrect|default('0.0') }}" class="form-control custom-input-styled" placeholder="0.0">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="form-label question-field-label" for="text_entry_comment">Feedback / Comment (optional)</label>
+                        <textarea id="text_entry_comment" name="comment" class="form-control custom-input-styled" rows="2" placeholder="Optional feedback for this answer...">{{ comment|default('') }}</textarea>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- SECTION D: Association (Step 1: Define Elements) -->
+            {% if type_quest == 'associate' and not is_associate_step2 %}
+                <div class="question-answers-card mb-4">
+                    <div class="answers-card-header d-flex align-items-center gap-3 mb-3">
+                        <div class="answers-header-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="answers-card-title mb-0">Element Pairs</h4>
+                            <p class="answers-card-subtitle mb-0">Define the items for Group A and Group B. In the next step, you will specify which items match.</p>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-3 mb-2 px-2 text-muted fw-bold small">
+                        <span style="width: 32px;">#</span>
+                        <div class="flex-grow-1">Group A item</div>
+                        <span style="width: 20px;"></span>
+                        <div class="flex-grow-1">Group B match</div>
+                        <span style="width: 36px;"></span>
+                    </div>
+
+                    <div id="pairs-container" class="pairs-list">
+                        {% for pair in pairs %}
+                            <div class="pair-row d-flex align-items-center gap-3 mb-3" data-index="{{ loop.index0 }}">
+                                <span class="pair-index-badge badge bg-light text-dark border px-2 py-1">{{ loop.index }}</span>
+                                <div class="flex-grow-1">
+                                    <input type="text" name="elem_a[{{ loop.index0 }}]" value="{{ pair.elem_a }}" class="form-control custom-input-styled elem-a-input" placeholder="Group A item..." required>
+                                    {% if pair.elem_a_id %}
+                                        <input type="hidden" name="elem_a_id[{{ loop.index0 }}]" value="{{ pair.elem_a_id }}">
+                                    {% endif %}
+                                </div>
+                                <span class="text-muted fw-bold">↔</span>
+                                <div class="flex-grow-1">
+                                    <input type="text" name="elem_b[{{ loop.index0 }}]" value="{{ pair.elem_b }}" class="form-control custom-input-styled elem-b-input" placeholder="Group B match..." required>
+                                    {% if pair.elem_b_id %}
+                                        <input type="hidden" name="elem_b_id[{{ loop.index0 }}]" value="{{ pair.elem_b_id }}">
+                                    {% endif %}
+                                </div>
+                                <button type="button" class="btn-delete-pair btn-delete-answer" title="Delete pair">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="3 6 5 6 21 6"/>
+                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <button type="button" id="btn-add-pair" class="btn btn-outline-add-answer mt-2">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="me-1">
+                            <line x1="12" y1="5" x2="12" y2="19"/>
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                        </svg>
+                        Add another pair
+                    </button>
+                </div>
+            {% endif %}
+
+            <!-- SECTION E: Association (Step 2: Match Associations & Set Scores) -->
+            {% if type_quest == 'associate' and is_associate_step2 %}
+                <div class="question-answers-card mb-4">
+                    <div class="answers-card-header d-flex align-items-center gap-3 mb-3">
+                        <div class="answers-header-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="answers-card-title mb-0">Pair Associations & Scoring</h4>
+                            <p class="answers-card-subtitle mb-0">Select the correct matching Group B element for each Group A element and specify point values.</p>
+                        </div>
+                    </div>
+
+                    <!-- Hidden inputs preserving element strings -->
+                    {% for i, ea in step2_elem_a %}
+                        <input type="hidden" name="elem_a[{{ i }}]" value="{{ ea.encoded }}">
+                        {% if ea.id %}
+                            <input type="hidden" name="elem_a_id[{{ i }}]" value="{{ ea.id }}">
+                        {% endif %}
+                    {% endfor %}
+                    {% for j, eb in step2_elem_b %}
+                        <input type="hidden" name="elem_b[{{ j }}]" value="{{ eb.encoded }}">
+                        {% if eb.id %}
+                            <input type="hidden" name="elem_b_id[{{ j }}]" value="{{ eb.id }}">
+                        {% endif %}
+                    {% endfor %}
+
+                    <div class="associate-matches-list">
+                        {% for i, ea in step2_elem_a %}
+                            <div class="p-3 mb-3 border rounded bg-white">
+                                <div class="row g-3 align-items-center">
+                                    <div class="col-md-5">
+                                        <label class="form-label text-muted small mb-1">Group A Item {{ i + 1 }}</label>
+                                        <div class="fw-bold fs-6">{{ ea.text }}</div>
+                                    </div>
+                                    <div class="col-md-7">
+                                        <label class="form-label text-muted small mb-1">Matches Group B Item <span class="text-danger">*</span></label>
+                                        <select name="associate_b[{{ i }}]" class="form-select custom-select-styled">
+                                            {% for j, eb in step2_elem_b %}
+                                                <option value="{{ j }}" {% if ea.matched_b == j %}selected{% endif %}>{{ eb.text }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="row g-3 mt-1">
+                                    <div class="col-md-3">
+                                        <label class="form-label text-muted small mb-1">Score if correct</label>
+                                        <input type="text" name="score_correct[{{ i }}]" value="{{ ea.score_correct|default('1.0') }}" class="form-control custom-input-styled">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label text-muted small mb-1">Score if incorrect</label>
+                                        <input type="text" name="score_incorrect[{{ i }}]" value="{{ ea.score_incorrect|default('0.0') }}" class="form-control custom-input-styled">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label text-muted small mb-1">Comment (optional)</label>
+                                        <input type="text" name="comment[{{ i }}]" value="{{ ea.comment|default('') }}" class="form-control custom-input-styled" placeholder="Optional explanation...">
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
 
             <!-- Action Buttons -->
             <div class="question-form-actions d-flex align-items-center gap-3">
-                <button type="submit" name="add_question" value="1" class="btn btn-primary-save">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-1">
-                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
-                        <polyline points="17 21 17 13 7 13 7 21"/>
-                        <polyline points="7 3 7 8 15 8"/>
-                    </svg>
-                    Save changes
-                </button>
-                <button type="submit" name="save_and_add_another" value="1" class="btn btn-outline-secondary-save">
-                    Save and add another
-                </button>
+                {% if type_quest == 'associate' and not is_associate_step2 %}
+                    <button type="submit" name="do_association" value="1" class="btn btn-primary-save">
+                        Proceed to associations
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ms-1">
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                            <polyline points="12 5 19 12 12 19"/>
+                        </svg>
+                    </button>
+                {% else %}
+                    <button type="submit" name="add_question" value="1" class="btn btn-primary-save">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-1">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                            <polyline points="17 21 17 13 7 13 7 21"/>
+                            <polyline points="7 3 7 8 15 8"/>
+                        </svg>
+                        Save changes
+                    </button>
+                    <button type="submit" name="save_and_add_another" value="1" class="btn btn-outline-secondary-save">
+                        Save and add another
+                    </button>
+                {% endif %}
             </div>
         </form>
     </div>
 </div>
+
+<style>
+.question-type-select-wrapper {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+.question-type-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 6px;
+}
+button.question-type-select-container {
+    display: inline-flex;
+    align-items: center;
+    border: 1.5px solid var(--color-primary, #166534);
+    border-radius: 9999px !important;
+    padding: 6px 16px;
+    background: #ffffff;
+    gap: 8px;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    outline: none;
+    font-family: inherit;
+    line-height: 1.4;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+button.question-type-select-container:hover:not(:disabled) {
+    background-color: #fafafa;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+button.question-type-select-container.open {
+    box-shadow: 0 0 0 3px var(--color-primary-light, rgba(200, 64, 0, 0.15));
+}
+button.question-type-select-container:disabled,
+button.question-type-select-container.disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    background-color: #f9fafb;
+    border-color: #d1d5db;
+}
+.question-type-radio-icon {
+    color: var(--color-primary, #166534);
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+.question-type-current-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #111827;
+    white-space: nowrap;
+    user-select: none;
+}
+.question-type-chevron {
+    color: #6b7280;
+    display: inline-flex;
+    align-items: center;
+    transition: transform 0.2s ease;
+    margin-left: 2px;
+}
+button.question-type-select-container.open .question-type-chevron {
+    transform: rotate(180deg);
+    color: var(--color-primary, #166534);
+}
+.question-type-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 220px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+    padding: 6px;
+    z-index: 1050;
+    display: none;
+    animation: qtypeFadeIn 0.15s ease-out;
+}
+.question-type-dropdown-menu.show {
+    display: block !important;
+}
+@keyframes qtypeFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+.question-type-menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #374151;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+    user-select: none;
+    outline: none;
+}
+.question-type-menu-item:hover,
+.question-type-menu-item:focus {
+    background-color: #f3f4f6;
+    color: #111827;
+}
+.question-type-menu-item .menu-item-icon {
+    color: #9ca3af;
+    display: inline-flex;
+    align-items: center;
+    transition: color 0.15s ease;
+}
+.question-type-menu-item:hover .menu-item-icon,
+.question-type-menu-item:focus .menu-item-icon {
+    color: #4b5563;
+}
+.question-type-menu-item.active {
+    background-color: var(--color-primary-light, rgba(200, 64, 0, 0.08));
+    color: var(--color-primary, #166534);
+    font-weight: 600;
+}
+.question-type-menu-item.active .menu-item-icon {
+    color: var(--color-primary, #166534);
+}
+.question-type-menu-item .menu-item-check {
+    color: var(--color-primary, #166534);
+    display: inline-flex;
+    align-items: center;
+}
+</style>
+
+

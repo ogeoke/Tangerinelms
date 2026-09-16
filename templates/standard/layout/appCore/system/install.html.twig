@@ -2,6 +2,9 @@
 {% set showTitle = install ? upgraderTitle : installerTitle %}
 {% set path = install ? 'upgrade' : 'install' %}
 {% set startStep = install ? 0 : setValues.step %}
+{% if install %}
+  {% include 'partials/upgrade/wizard.html.twig' %}
+{% else %}
   <div class="installer-container">
       <div class="installer-title">
           {{ Get_title({
@@ -17,9 +20,12 @@
         {% endfor %}
     </div>
   </div>
+{% endif %}
 <input type='hidden' id='debug' value="{{ debug }}" />
 {% block scripts %}
-
+{% if install %}
+  <script type="text/javascript" src="{{ Layout_getPath() }}script/install/upgrade.js?v={{ Template_getVersion() }}"></script>
+{% else %}
   <script type="text/javascript" src="{{ Layout_getPath() }}script/jquery.steps.min.js"></script>
   <script>
     let startIndex = {{startStep|json_encode|raw}};
@@ -32,6 +38,6 @@
     let finish = {{ finish|json_encode|raw }};
   </script>
   <script type="text/javascript" src="{{ Layout_getPath() }}script/install/main.js"></script>
-
+{% endif %}
 
 {% endblock %}

@@ -1,0 +1,82 @@
+<div class="test-mgmt-wrapper">
+    {% include 'test_header_tabs.html.twig' %}
+
+    <!-- Content Card -->
+    <div class="test-table-card p-4 mb-4">
+        {% if categories is empty %}
+            <div class="text-center py-5">
+                <i data-lucide="message-square" style="width: 48px; height: 48px; color: #9ca3af;" class="mb-3"></i>
+                <h5 class="text-muted mb-1">No categories available</h5>
+                <p class="text-muted small mb-0">Create questions with categories to configure feedback rules.</p>
+            </div>
+        {% else %}
+            {% for cat in categories %}
+                <div class="feedback-category-block {% if not loop.last %}mb-5 pb-4 border-bottom{% endif %}">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div>
+                            <h5 class="fw-bold text-dark mb-0">
+                                {% if cat.id > 0 %}Category: {{ cat.name }}{% else %}{{ cat.name }}{% endif %}
+                            </h5>
+                        </div>
+                        <div>
+                            <a href="{{ cat.add_url|raw }}" class="test-btn-outline btn-sm d-inline-flex align-items-center gap-1">
+                                <i data-lucide="plus" class="icon-sm"></i>
+                                <span>Add</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    {% if cat.rules is empty %}
+                        <div class="empty-rules-box p-3 bg-light rounded text-muted small">
+                            No feedback rules added yet. Click <strong>Add</strong> to define feedback based on student score.
+                        </div>
+                    {% else %}
+                        <div class="table-responsive">
+                            <table class="test-questions-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 160px;">Score range</th>
+                                        <th>Feedback text</th>
+                                        <th class="text-end" style="width: 100px;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for rule in cat.rules %}
+                                        <tr>
+                                            <td>
+                                                <span class="badge bg-light text-dark border px-2 py-1">
+                                                    {{ rule.from_score }} – {{ rule.to_score }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="text-secondary">
+                                                    {{ rule.feedback_txt|raw }}
+                                                </div>
+                                            </td>
+                                            <td class="text-end">
+                                                <div class="actions-group d-inline-flex align-items-center gap-2">
+                                                    <a href="{{ rule.edit_url|raw }}" class="action-btn action-edit" title="Edit feedback rule">
+                                                        <i data-lucide="pencil" class="icon-sm"></i>
+                                                    </a>
+                                                    <a href="{{ rule.del_url|raw }}" class="action-btn action-delete" title="Delete feedback rule" onclick="return confirm('Are you sure you want to delete this feedback rule?');">
+                                                        <i data-lucide="trash-2" class="icon-sm"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+</div>
+
+<script>
+if (typeof lucide !== 'undefined' && lucide.createIcons) {
+    lucide.createIcons();
+}
+</script>

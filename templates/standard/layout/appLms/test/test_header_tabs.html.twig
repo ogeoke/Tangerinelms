@@ -1,0 +1,141 @@
+<!-- Top Back Link -->
+<div class="test-mgmt-back-row mb-3">
+    <a href="{{ back_url|raw }}" class="test-mgmt-back-link">
+        <i data-lucide="arrow-left" class="icon-sm"></i>
+        <span>Back to course</span>
+    </a>
+</div>
+
+<!-- Header Section: Title & Top Right Stats Card -->
+<div class="test-mgmt-header d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <div class="d-flex align-items-center gap-2">
+            <h2 class="test-mgmt-title mb-0" id="test-title-heading">{{ test_title }}</h2>
+            <button type="button" class="test-title-edit-trigger" id="btn-edit-test-title" title="Edit title and description" aria-label="Edit title and description">
+                <i data-lucide="pencil" class="icon-sm"></i>
+            </button>
+        </div>
+        <p class="test-mgmt-subtitle mb-0 mt-1">Manage and organize the questions in this assessment.</p>
+    </div>
+
+    <!-- Top Right Stats Card -->
+    <div class="test-mgmt-stats-card">
+        <div class="stats-item">
+            <span class="stats-icon text-primary-var">
+                <i data-lucide="help-circle" class="icon-sm"></i>
+            </span>
+            <span class="stats-text"><strong id="stats-question-count">{{ total_questions }}</strong> {{ total_questions == 1 ? 'Question' : 'Questions' }}</span>
+        </div>
+        <div class="stats-divider"></div>
+        <div class="stats-item">
+            <span class="stats-icon text-primary-var">
+                <i data-lucide="layers" class="icon-sm"></i>
+            </span>
+            <span class="stats-text"><strong id="stats-types-count">{{ total_question_types }}</strong> {{ total_question_types == 1 ? 'Question Type' : 'Question Types' }}</span>
+        </div>
+    </div>
+</div>
+
+<!-- Sub-navigation Tabs -->
+<div class="test-mgmt-tabs-container mb-4">
+    <nav class="test-mgmt-tabs">
+        <a href="{{ tab_urls.defmodality|raw }}" class="test-tab-item {% if active_tab == 'test_options' %}active{% endif %}">
+            <i data-lucide="table" class="icon-sm"></i>
+            <span>Test options</span>
+        </a>
+        <a href="{{ tab_urls.deftime|raw }}" class="test-tab-item {% if active_tab == 'deftime' %}active{% endif %}">
+            <i data-lucide="clock" class="icon-sm"></i>
+            <span>Time management</span>
+        </a>
+        <a href="{{ tab_urls.defpoint|raw }}" class="test-tab-item {% if active_tab == 'defpoint' %}active{% endif %}">
+            <i data-lucide="trophy" class="icon-sm"></i>
+            <span>Scores management</span>
+        </a>
+        <a href="{{ tab_urls.feedbackman|raw }}" class="test-tab-item {% if active_tab == 'feedbackman' %}active{% endif %}">
+            <i data-lucide="message-square" class="icon-sm"></i>
+            <span>Feedback management</span>
+        </a>
+    </nav>
+</div>
+
+<!-- Edit Test Title & Description Modal -->
+<div id="modal-edit-test-title" class="test-modal-backdrop d-none" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="modal-edit-title-heading">
+    <div class="test-modal-dialog">
+        <div class="test-modal-content">
+            <div class="test-modal-header d-flex align-items-center justify-content-between p-3 border-bottom">
+                <h5 class="test-modal-title mb-0" id="modal-edit-title-heading">Edit test</h5>
+                <button type="button" class="btn-close-modal" id="btn-close-edit-modal" aria-label="Close">
+                    <i data-lucide="x" class="icon-sm"></i>
+                </button>
+            </div>
+            <form method="post" action="index.php?modname=test&amp;op=uptest" id="form-edit-test-title">
+                <input type="hidden" name="idTest" value="{{ idTest }}">
+                <input type="hidden" name="back_url" value="{{ back_url_encoded }}">
+                <div class="test-modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label setting-label d-block mb-1" for="edit_test_title">Title</label>
+                        <input type="text" name="title" id="edit_test_title" class="test-input-control w-p100" value="{{ test_title }}" required maxlength="255">
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label setting-label d-block mb-1" for="edit_test_description">Description</label>
+                        <textarea name="textof" id="edit_test_description" class="test-input-control w-p100" rows="4" placeholder="Optional description">{{ test_description }}</textarea>
+                    </div>
+                </div>
+                <div class="test-modal-footer d-flex align-items-center justify-content-end gap-2 p-3 border-top">
+                    <button type="button" class="test-btn-outline" id="btn-cancel-edit-modal">Cancel</button>
+                    <button type="submit" class="test-btn-primary">
+                        <i data-lucide="check" class="icon-sm"></i>
+                        <span>Save</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    var editBtn = document.getElementById("btn-edit-test-title");
+    var modal = document.getElementById("modal-edit-test-title");
+    var closeBtn = document.getElementById("btn-close-edit-modal");
+    var cancelBtn = document.getElementById("btn-cancel-edit-modal");
+    var titleInput = document.getElementById("edit_test_title");
+
+    function openModal() {
+        if (!modal) return;
+        modal.classList.remove("d-none");
+        if (titleInput) {
+            titleInput.focus();
+            titleInput.select();
+        }
+        if (typeof lucide !== 'undefined' && lucide.createIcons) {
+            lucide.createIcons();
+        }
+    }
+
+    function closeModal() {
+        if (!modal) return;
+        modal.classList.add("d-none");
+    }
+
+    if (editBtn) editBtn.addEventListener("click", openModal);
+    if (closeBtn) closeBtn.addEventListener("click", closeModal);
+    if (cancelBtn) cancelBtn.addEventListener("click", closeModal);
+
+    if (modal) {
+        modal.addEventListener("click", function (e) {
+            if (e.target === modal) closeModal();
+        });
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape" && !modal.classList.contains("d-none")) {
+                closeModal();
+            }
+        });
+    }
+
+    var urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get("open_edit_title") === "1") {
+        openModal();
+    }
+});
+</script>

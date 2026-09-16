@@ -1,0 +1,835 @@
+<div class="test-mgmt-wrapper">
+    {% include 'test_header_tabs.html.twig' %}
+
+    <!-- Toolbar Card -->
+    <div class="test-mgmt-toolbar-card mb-4">
+        <div class="toolbar-left d-flex align-items-center gap-3">
+            <!-- Real-time Search Input -->
+            <div class="test-search-box position-relative">
+                <span class="search-icon">
+                    <i data-lucide="search" class="icon-sm"></i>
+                </span>
+                <input type="text" id="test-search-input" class="test-search-input" placeholder="Search questions...">
+            </div>
+
+            <!-- Question Type Filter Dropdown -->
+            <div class="test-filter-dropdown-wrapper position-relative">
+                <button type="button" id="test-filter-btn" class="test-filter-trigger" aria-haspopup="true" aria-expanded="false">
+                    <span class="filter-icon">
+                        <i data-lucide="sliders-horizontal" class="icon-sm"></i>
+                    </span>
+                    <span id="test-filter-label" class="test-filter-label">All question types</span>
+                    <span class="filter-chevron">
+                        <i data-lucide="chevron-down" class="icon-xs"></i>
+                    </span>
+                </button>
+                <div id="test-filter-menu" class="test-filter-menu">
+                    <div class="filter-menu-item active" data-type="all" data-acronym="all" data-name="All question types">All question types</div>
+                    {% for typeKey, typeInfo in available_types %}
+                        <div class="filter-menu-item" data-type="{{ typeKey }}" data-acronym="{{ typeInfo.acronym }}" data-name="{{ typeInfo.name }}">{{ typeInfo.name }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="toolbar-right d-flex align-items-center gap-2">
+            <!-- Export Dropdown -->
+            <div class="test-export-wrapper position-relative">
+                <button type="button" id="test-export-btn" class="test-btn-outline" aria-haspopup="true" aria-expanded="false">
+                    <i data-lucide="download" class="icon-sm"></i>
+                    <span>Export</span>
+                </button>
+                <div id="test-export-menu" class="test-action-dropdown-menu">
+                    <form method="post" action="index.php?modname=test&amp;op=exportquest" id="export_form_csv">
+                        <input type="hidden" name="authentic_request" value="{{ authentic_request }}" />
+                        <input type="hidden" name="back_url" value="{{ back_url_encoded }}" />
+                        <input type="hidden" name="idTest" value="{{ idTest }}" />
+                        <input type="hidden" name="export_quest_select" value="1" />
+                        <button type="submit" class="dropdown-action-item">Export as CSV</button>
+                    </form>
+                    <form method="post" action="index.php?modname=test&amp;op=exportquest" id="export_form_gift">
+                        <input type="hidden" name="authentic_request" value="{{ authentic_request }}" />
+                        <input type="hidden" name="back_url" value="{{ back_url_encoded }}" />
+                        <input type="hidden" name="idTest" value="{{ idTest }}" />
+                        <input type="hidden" name="export_quest_select" value="0" />
+                        <button type="submit" class="dropdown-action-item">Export as GIFT / Text</button>
+                    </form>
+                    <a href="index.php?modname=test&amp;op=exportquestqb&amp;idTest={{ idTest }}&amp;back_url={{ back_url_encoded }}" class="dropdown-action-item">Export to Question Bank</a>
+                </div>
+            </div>
+
+            <!-- Import Button -->
+            <a href="index.php?modname=test&amp;op=importquest&amp;idTest={{ idTest }}&amp;back_url={{ back_url_encoded }}" class="test-btn-outline">
+                <i data-lucide="upload" class="icon-sm"></i>
+                <span>Import</span>
+            </a>
+
+            <!-- Delete Selected Button -->
+            <button type="button" id="btn-delete-selected" class="test-btn-outline text-danger-outline" style="display: none;" data-idtest="{{ idTest }}" data-uriback="{{ uri_back }}">
+                <i data-lucide="trash-2" class="icon-sm"></i>
+                <span id="delete-selected-text">Delete selected</span>
+            </button>
+
+            <!-- Add Question Dropdown Trigger -->
+            <div class="test-add-question-wrapper position-relative">
+                <button type="button" id="btn-add-question-trigger" class="test-btn-primary" aria-haspopup="true" aria-expanded="false">
+                    <i data-lucide="plus" class="icon-sm"></i>
+                    <span>Add question</span>
+                    <i data-lucide="chevron-down" class="btn-chevron icon-xs"></i>
+                </button>
+
+                <!-- Floating Question Type Menu (Images 2 & 3) -->
+                <div id="add-question-menu" class="test-add-dropdown-menu" role="menu">
+                    {% for typeKey, typeInfo in available_types %}
+                        <a href="index.php?modname=test&op=addquest&add_test_quest={{ typeKey }}&idTest={{ idTest }}&back_url={{ back_url_encoded }}" 
+                           class="test-add-menu-item" 
+                           role="menuitem">
+                            <span class="menu-item-icon text-primary-var">
+                                {% if typeKey == 'choice' %}
+                                    <i data-lucide="circle-dot" class="icon-sm"></i>
+                                {% elseif typeKey == 'choice_multiple' %}
+                                    <i data-lucide="check-square" class="icon-sm"></i>
+                                {% elseif typeKey == 'extended_text' %}
+                                    <i data-lucide="file-text" class="icon-sm"></i>
+                                {% elseif typeKey == 'text_entry' %}
+                                    <i data-lucide="type" class="icon-sm"></i>
+                                {% elseif typeKey == 'inline_choice' %}
+                                    <i data-lucide="brackets" class="icon-sm"></i>
+                                {% elseif typeKey == 'upload' %}
+                                    <i data-lucide="upload-cloud" class="icon-sm"></i>
+                                {% elseif typeKey == 'associate' %}
+                                    <i data-lucide="shuffle" class="icon-sm"></i>
+                                {% elseif typeKey == 'title' %}
+                                    <i data-lucide="heading" class="icon-sm"></i>
+                                {% elseif typeKey == 'break_page' %}
+                                    <i data-lucide="scissors" class="icon-sm"></i>
+                                {% else %}
+                                    <i data-lucide="help-circle" class="icon-sm"></i>
+                                {% endif %}
+                            </span>
+                            <span class="menu-item-text">{{ typeInfo.acronym }} - {{ typeInfo.name }}</span>
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Questions Table Card -->
+    <div class="test-table-card mb-4">
+        <div class="table-responsive">
+            <table class="test-questions-table" id="test-questions-table">
+                <thead>
+                    <tr>
+                        <th class="col-checkbox">
+                            <div class="form-check-custom">
+                                <input type="checkbox" id="deleteselectedall" onchange="checkAllQuestions(this)">
+                            </div>
+                        </th>
+                        <th class="col-index">#</th>
+                        <th class="col-type">Type</th>
+                        <th class="col-category">Category</th>
+                        <th class="col-question">Question</th>
+                        <th class="col-order">Order</th>
+                        <th class="col-actions text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="test-questions-body">
+                    {% if questions is empty %}
+                        <tr class="empty-row">
+                            <td colspan="7" class="text-center py-5">
+                                <div class="empty-state-wrapper">
+                                    <i data-lucide="file-question" style="width: 48px; height: 48px; color: #9ca3af;" class="mb-3"></i>
+                                    <h5 class="text-muted mb-1">No questions added yet</h5>
+                                    <p class="text-muted small mb-3">Click "+ Add question" above to create questions for this test.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    {% else %}
+                        {% for q in questions %}
+                            <tr class="question-row" data-type="{{ q.type_quest }}" data-id="{{ q.idQuest }}">
+                                <td class="col-checkbox">
+                                    <div class="form-check-custom">
+                                        <input type="checkbox" class="deleteselected" value="{{ q.idQuest }}" onchange="updateSelectAllQuestions()">
+                                    </div>
+                                </td>
+                                <td class="col-index">
+                                    <span class="row-index-text">{{ loop.index }}</span>
+                                </td>
+                                <td class="col-type">
+                                    <div class="type-cell d-flex align-items-center gap-2">
+                                        <span class="type-icon text-primary-var">
+                                            {% if q.type_quest == 'choice_multiple' %}
+                                                <i data-lucide="check-square" class="icon-sm"></i>
+                                            {% else %}
+                                                <i data-lucide="circle-dot" class="icon-sm"></i>
+                                            {% endif %}
+                                        </span>
+                                        <span class="type-name">{{ q.type_name }}</span>
+                                    </div>
+                                </td>
+                                <td class="col-category">
+                                    <span class="category-pill">{{ q.category|default('General') }}</span>
+                                </td>
+                                <td class="col-question">
+                                    <div class="question-title-text" title="{{ q.title_quest_raw }}">
+                                        {{ q.title_quest }}
+                                    </div>
+                                </td>
+                                <td class="col-order">
+                                    <span class="order-badge">{{ q.sequence }}</span>
+                                </td>
+                                <td class="col-actions text-end">
+                                    <div class="actions-group d-inline-flex align-items-center gap-2">
+                                        <!-- Move Up -->
+                                        {% if not loop.first %}
+                                            <a href="index.php?modname=test&op=moveup&idQuest={{ q.idQuest }}{{ uri_back|raw }}" class="action-btn" title="Move Up">
+                                                <i data-lucide="arrow-up" class="icon-sm"></i>
+                                            </a>
+                                        {% else %}
+                                            <span class="action-btn disabled">
+                                                <i data-lucide="arrow-up" class="icon-sm text-muted-disabled"></i>
+                                            </span>
+                                        {% endif %}
+
+                                        <!-- Move Down -->
+                                        {% if not loop.last %}
+                                            <a href="index.php?modname=test&op=movedown&idQuest={{ q.idQuest }}{{ uri_back|raw }}" class="action-btn" title="Move Down">
+                                                <i data-lucide="arrow-down" class="icon-sm"></i>
+                                            </a>
+                                        {% else %}
+                                            <span class="action-btn disabled">
+                                                <i data-lucide="arrow-down" class="icon-sm text-muted-disabled"></i>
+                                            </span>
+                                        {% endif %}
+
+                                        <!-- Edit -->
+                                        {% if q.type_quest != 'break_page' %}
+                                            <a href="index.php?modname=test&op=modquest&idQuest={{ q.idQuest }}{{ uri_back|raw }}" class="action-btn action-edit" title="Edit Question">
+                                                <i data-lucide="pencil" class="icon-sm"></i>
+                                            </a>
+                                        {% endif %}
+
+                                        <!-- Delete -->
+                                        <a href="index.php?modname=test&op=delquest&idQuest={{ q.idQuest }}{{ uri_back|raw }}" 
+                                           class="action-btn action-delete" 
+                                           title="Delete Question" 
+                                           onclick="return confirm('Are you sure you want to delete this question?');">
+                                            <i data-lucide="trash-2" class="icon-sm"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% endif %}
+                    <!-- Dynamic Filter Empty Row -->
+                    <tr id="test-filter-empty-row" class="empty-row filter-empty-row" style="display: none;">
+                        <td colspan="7" class="text-center py-5">
+                            <div class="empty-state-wrapper py-3">
+                                <div class="empty-state-icon mb-3">
+                                    <i data-lucide="search-x" style="width: 44px; height: 44px; color: #9ca3af;"></i>
+                                </div>
+                                <h5 class="empty-state-title mb-1" id="test-filter-empty-title" style="font-size: 16px; font-weight: 600; color: #374151;">No questions found</h5>
+                                <p class="empty-state-desc text-muted small mb-3" id="test-filter-empty-desc">No questions found matching your filter.</p>
+                                <div>
+                                    <button type="button" class="test-btn-outline" id="btn-reset-filters" onclick="clearTestFilters()" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; font-size: 13px;">
+                                        <i data-lucide="rotate-ccw" class="icon-xs"></i>
+                                        <span>View all questions</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Bottom Controls & Reposition Bar (Image 3) -->
+    <div class="test-mgmt-bottom-bar d-flex flex-wrap align-items-center justify-content-between gap-3 mt-4">
+        <!-- Reorder Move Form -->
+        {% if total_questions > 1 %}
+            <form method="post" action="index.php?modname=test&op=movequest" class="move-quest-form d-inline-flex align-items-center gap-2">
+                <input type="hidden" name="authentic_request" value="{{ authentic_request }}" />
+                <input type="hidden" name="back_url" value="{{ back_url_encoded }}" />
+                <input type="hidden" name="idTest" value="{{ idTest }}" />
+                
+                <span class="move-label">Move</span>
+                <select name="source_quest" id="source_quest" class="test-select-control">
+                    {% for opt in 1..total_questions %}
+                        <option value="{{ opt }}">row {{ opt }}</option>
+                    {% endfor %}
+                </select>
+                <span class="move-label">to</span>
+                <select name="dest_quest" id="dest_quest" class="test-select-control">
+                    <option value="1">as first</option>
+                    {% for opt in 1..(total_questions - 1) %}
+                        <option value="{{ opt + 1 }}">after row {{ opt }}</option>
+                    {% endfor %}
+                    <option value="{{ total_questions + 1 }}">as last</option>
+                </select>
+                <button type="submit" class="test-btn-outline btn-sm">Move</button>
+            </form>
+        {% else %}
+            <div></div>
+        {% endif %}
+
+        <!-- Secondary Bottom Action Buttons -->
+        <div class="bottom-actions-group d-flex align-items-center gap-2">
+            <button type="button" class="test-btn-outline btn-sm" onclick="document.getElementById('btn-add-question-trigger').click()">
+                Add question
+            </button>
+            <button type="button" class="test-btn-outline btn-sm" onclick="document.getElementById('test-export-btn').click()">
+                Export
+            </button>
+            <a href="index.php?modname=test&op=importquest&idTest={{ idTest }}&back_url={{ back_url_encoded }}" class="test-btn-outline btn-sm">
+                Import
+            </a>
+            {% if total_questions > 0 %}
+                <a href="index.php?modname=test&op=clearquest&idTest={{ idTest }}{{ uri_back|raw }}" 
+                   class="test-btn-outline btn-sm text-danger-outline" 
+                   onclick="return confirm('Are you sure you want to delete all questions?');">
+                    Delete all questions
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+if (typeof lucide !== 'undefined' && lucide.createIcons) {
+    lucide.createIcons();
+}
+</script>
+
+<style>
+/* Scoped Styling for Test Question Management Page */
+:root {
+    --color-primary-tint: color-mix(in srgb, var(--color-primary, #166534) 10%, transparent);
+    --color-primary-tint-hover: color-mix(in srgb, var(--color-primary, #166534) 16%, transparent);
+}
+
+.text-primary-var {
+    color: var(--color-primary, #166534) !important;
+}
+
+.text-muted-disabled {
+    color: #d1d5db !important;
+}
+
+.icon-xs {
+    width: 14px;
+    height: 14px;
+}
+
+.icon-sm {
+    width: 16px;
+    height: 16px;
+}
+
+.test-mgmt-wrapper {
+    max-width: 100%;
+    margin: 0 auto;
+    font-family: inherit;
+    color: #111827;
+}
+
+.test-mgmt-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #4b5563;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+.test-mgmt-back-link:hover {
+    color: var(--color-primary, #166534);
+    text-decoration: none;
+}
+
+.test-mgmt-title {
+    font-size: 26px;
+    font-weight: 700;
+    color: #111827;
+    letter-spacing: -0.02em;
+}
+
+.test-mgmt-subtitle {
+    font-size: 14px;
+    color: #6b7280;
+}
+
+/* Top Right Stats Card */
+.test-mgmt-stats-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 8px 18px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+.stats-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    color: #374151;
+}
+.stats-icon {
+    display: inline-flex;
+    align-items: center;
+}
+.stats-divider {
+    width: 1px;
+    height: 18px;
+    background-color: #e5e7eb;
+}
+
+/* Sub-navigation Tabs */
+.test-mgmt-tabs-container {
+    border-bottom: 1px solid #e5e7eb;
+}
+.test-mgmt-tabs {
+    display: flex;
+    gap: 28px;
+    align-items: center;
+}
+.test-tab-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: #6b7280;
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s ease;
+}
+.test-tab-item:hover {
+    color: #111827;
+    text-decoration: none;
+}
+.test-tab-item.active {
+    color: var(--color-primary, #166534);
+    font-weight: 600;
+    border-bottom: 2px solid var(--color-primary, #166534);
+}
+
+/* Toolbar Card */
+.test-mgmt-toolbar-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 10px 14px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+/* Search input */
+.test-search-box {
+    position: relative;
+    width: 260px;
+}
+.test-search-box .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af;
+    pointer-events: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+}
+.test-search-box .search-icon svg,
+.test-search-box .search-icon i {
+    width: 16px;
+    height: 16px;
+}
+.test-search-box input.test-search-input,
+input[type="text"].test-search-input {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 8px 12px 8px 38px !important;
+    border: 1px solid #e5e7eb !important;
+    border-radius: 8px !important;
+    font-size: 13.5px !important;
+    outline: none !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    height: 38px !important;
+    line-height: normal !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+.test-search-box input.test-search-input:focus,
+input[type="text"].test-search-input:focus {
+    border-color: var(--color-primary, #166534) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary, #166534) 15%, transparent) !important;
+}
+.test-search-box input.test-search-input::placeholder,
+input[type="text"].test-search-input::placeholder {
+    color: #9ca3af !important;
+}
+
+/* Question Type Filter */
+.test-filter-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 8px 14px;
+    background: #ffffff;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #374151 !important;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    outline: none;
+    height: 38px;
+    box-sizing: border-box;
+}
+.test-filter-trigger:hover {
+    border-color: #d1d5db;
+    background: #f9fafb;
+}
+.test-filter-trigger.open {
+    border-color: var(--color-primary, #166534);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary, #166534) 15%, transparent);
+}
+.test-filter-trigger .filter-icon {
+    color: #6b7280;
+    display: inline-flex;
+    align-items: center;
+}
+.test-filter-trigger .test-filter-label,
+#test-filter-label,
+.test-filter-label {
+    color: #374151 !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    display: inline-block !important;
+    white-space: nowrap !important;
+}
+.test-filter-trigger .filter-chevron {
+    color: #9ca3af;
+    display: inline-flex;
+    align-items: center;
+    transition: transform 0.2s ease;
+}
+.test-filter-trigger.open .filter-chevron {
+    transform: rotate(180deg);
+}
+.test-filter-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 200px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+    padding: 6px;
+    z-index: 1050;
+    display: none;
+}
+.test-filter-menu.show {
+    display: block;
+}
+.filter-menu-item {
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 13.5px;
+    color: #374151;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.filter-menu-item:hover {
+    background-color: #f3f4f6;
+    color: #111827;
+}
+.filter-menu-item.active {
+    background-color: color-mix(in srgb, var(--color-primary, #166534) 10%, transparent);
+    color: var(--color-primary, #166534);
+    font-weight: 600;
+}
+
+/* Buttons */
+.test-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--color-primary, #166534);
+    color: #ffffff !important;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: filter 0.15s ease, box-shadow 0.15s ease;
+    outline: none;
+    text-decoration: none;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+.test-btn-primary:hover {
+    filter: brightness(0.92);
+    text-decoration: none;
+    color: #ffffff !important;
+}
+.test-btn-primary .btn-chevron {
+    transition: transform 0.2s ease;
+}
+.test-btn-primary.open .btn-chevron {
+    transform: rotate(180deg);
+}
+
+.test-btn-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 8px 14px;
+    background: #ffffff;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #374151;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-decoration: none;
+    outline: none;
+}
+.test-btn-outline:hover {
+    background: #f9fafb;
+    border-color: #d1d5db;
+    color: #111827;
+    text-decoration: none;
+}
+.test-btn-outline.btn-sm {
+    padding: 6px 12px;
+    font-size: 13px;
+}
+.test-btn-outline.text-danger-outline {
+    color: #dc2626;
+    border-color: #fca5a5;
+}
+.test-btn-outline.text-danger-outline:hover {
+    background-color: #fef2f2;
+    border-color: #f87171;
+}
+
+/* Floating Menus (Add Question / Export) */
+.test-add-dropdown-menu,
+.test-action-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 220px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+    padding: 6px;
+    z-index: 1050;
+    display: none;
+    animation: testMenuFadeIn 0.15s ease-out;
+}
+.test-add-dropdown-menu.show,
+.test-action-dropdown-menu.show {
+    display: block;
+}
+@keyframes testMenuFadeIn {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.test-add-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #374151;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+.test-add-menu-item:hover {
+    background-color: color-mix(in srgb, var(--color-primary, #166534) 8%, transparent);
+    color: var(--color-primary, #166534);
+    text-decoration: none;
+}
+.test-add-menu-item .menu-item-icon {
+    display: inline-flex;
+    align-items: center;
+}
+
+.dropdown-action-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 13.5px;
+    color: #374151;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.dropdown-action-item:hover {
+    background-color: #f3f4f6;
+    color: #111827;
+    text-decoration: none;
+}
+
+/* Questions Table Card */
+.test-table-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+}
+
+.test-questions-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    table-layout: fixed;
+}
+.test-questions-table th {
+    background: #f9fafb;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 12px 16px;
+    font-weight: 600;
+    color: #4b5563;
+    font-size: 13px;
+    text-align: left;
+}
+.test-questions-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #f3f4f6;
+    color: #111827;
+    vertical-align: middle;
+}
+.test-questions-table tbody tr:last-child td {
+    border-bottom: none;
+}
+.test-questions-table tbody tr:hover {
+    background-color: #fbfbfb;
+}
+
+/* Column Widths & Alignments */
+.test-questions-table .col-checkbox { width: 44px; text-align: center; }
+.test-questions-table .col-index { width: 44px; color: #6b7280; font-weight: 500; text-align: center; }
+.test-questions-table .col-type { width: 160px; font-weight: 500; white-space: nowrap; }
+.test-questions-table .col-category { width: 175px; white-space: nowrap; }
+.test-questions-table .col-question { width: auto; overflow: hidden; }
+.test-questions-table .col-order { width: 70px; text-align: center; }
+.test-questions-table .col-actions { width: 140px; text-align: right; white-space: nowrap; }
+
+/* Custom Checkbox */
+.form-check-custom input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 4px;
+    cursor: pointer;
+    accent-color: var(--color-primary, #166534);
+}
+
+/* Category Pill */
+.category-pill {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    background-color: color-mix(in srgb, var(--color-primary, #166534) 10%, transparent);
+    color: var(--color-primary, #166534);
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+}
+
+/* Question Title */
+.question-title-text {
+    font-weight: 500;
+    color: #1f2937;
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+    max-width: 100%;
+}
+
+/* Order Badge */
+.order-badge {
+    color: #4b5563;
+    font-weight: 500;
+}
+
+/* Row Action Buttons */
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    color: #6b7280;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+.action-btn:hover:not(.disabled) {
+    background-color: #f3f4f6;
+    color: #111827;
+    text-decoration: none;
+}
+.action-btn.action-edit:hover {
+    color: var(--color-primary, #166534);
+    background-color: color-mix(in srgb, var(--color-primary, #166534) 10%, transparent);
+}
+.action-btn.action-delete:hover {
+    color: #dc2626;
+    background-color: #fee2e2;
+}
+.action-btn.disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+/* Bottom Controls */
+.test-select-control {
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 13px;
+    color: #374151;
+    background: #ffffff;
+    outline: none;
+}
+.test-select-control:focus {
+    border-color: var(--color-primary, #166534);
+}
+.move-label {
+    font-size: 13px;
+    color: #4b5563;
+    font-weight: 500;
+}
+</style>

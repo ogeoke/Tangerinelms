@@ -122,37 +122,11 @@ function modtest()
     checkPerm('view', false, 'storage');
     $lang = FormaLanguage::createInstance('test');
 
-    require_once _base_ . '/lib/lib.form.php';
     $id_test = importVar('idTest', true, 0);
     $back_url = urldecode(importVar('back_url'));
     $url_encode = htmlentities(urlencode($back_url));
 
-    list($test_title, $textof) = sql_fetch_row(sql_query('
-    SELECT title, description
-    FROM ' . $GLOBALS['prefix_lms'] . "_test
-    WHERE idTest = '" . $id_test . "'"));
-
-    $GLOBALS['page']->add(
-        getTitleArea($lang->def('_TEST_SECTION'), 'test')
-            . '<div class="std_block">'
-            . getBackUi('index.php?modname=test&amp;op=modtestgui&amp;idTest=' . $id_test . '&amp;back_url=' . $url_encode, $lang->def('_BACK'))
-            . Form::OpenForm('addtest_form', 'index.php?modname=test&amp;op=uptest')
-
-            . Form::openElementSpace()
-            . Form::getHidden('idTest', 'idTest', $id_test)
-            . Form::getHidden('back_url', 'back_url', $url_encode)
-            . Form::getTextfield($lang->def('_TITLE'), 'title', 'title', '255', $test_title)
-            . Form::getTextarea($lang->def('_DESCRIPTION'), 'textof', 'textof', $textof)
-            . Form::closeElementSpace()
-
-            . Form::openButtonSpace()
-            . Form::getButton('button_ins', 'button_ins', $lang->def('_SAVE'))
-            . Form::closeButtonSpace()
-
-            . Form::closeForm()
-            . '</div>',
-        'content'
-    );
+    Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $id_test . '&back_url=' . $url_encode . '&open_edit_title=1');
 }
 
 // XXX: uptest
@@ -161,6 +135,7 @@ function uptest(Learning_Test $obj_test = null)
     checkPerm('view', false, 'storage');
     $lang = FormaLanguage::createInstance('test');
 
+    $id_test = isset($obj_test) && is_object($obj_test) ? $obj_test->getId() : importVar('idTest', true, 0);
     $back_url = urldecode(importVar('back_url'));
     $url_encode = htmlentities(urlencode($back_url));
 
@@ -168,18 +143,16 @@ function uptest(Learning_Test $obj_test = null)
         $_REQUEST['title'] = $lang->def('_NOTITLE');
     }
 
-    if (isset($obj_test)) {
-        $id_test = $obj_test->getId();
-
+    if ($id_test > 0) {
         $mod_query = '
             UPDATE ' . $GLOBALS['prefix_lms'] . "_test
             SET title = '" . sanitizeData($_REQUEST['title']) . "',
                 description = '" . sanitizeData($_REQUEST['textof']) . "'
-            WHERE idTest = '" . $id_test . "'";
+            WHERE idTest = '" . (int)$id_test . "'";
 
         if (!sql_query($mod_query)) {
             errorCommunication($lang->def('_OPERATION_FAILURE')
-                . getBackUi('index.php?modname=test&amp;op=modtest&amp;idTest=' . $id_test . '&amp;back_url=' . $url_encode));
+                . getBackUi('index.php?modname=test&amp;op=modtestgui&amp;idTest=' . $id_test . '&amp;back_url=' . $url_encode, $lang->def('_BACK')));
 
             return;
         }
@@ -193,17 +166,50 @@ function uptest(Learning_Test $obj_test = null)
             'other_info' => ''
         ]);
 
-        require_once _lms_ . '/class.module/track.object.php';
-        Track_Object::updateObjectTitle($id_test, $obj_test->getObjectType(), $_REQUEST['title']);
+        if (isset($obj_test) && is_object($obj_test)) {
+            require_once _lms_ . '/class.module/track.object.php';
+            Track_Object::updateObjectTitle($id_test, $obj_test->getObjectType(), $_REQUEST['title']);
+        }
     }
 
-    // $test = Learning_Test::load($id_test);
-
-    // $event = new \appLms\Events\Lms\TestUpdateEvent($test, $lang);
-
-    // \appCore\Events\DispatcherManager::dispatch(\appLms\Events\Lms\TestUpdateEvent::EVENT_NAME, $event);
-
+    \FormaLms\lib\Forma::addSuccess($lang->def('_OPERATION_SUCCESSFUL'));
     Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $id_test . '&back_url=' . $url_encode);
+}
+
+// XXX: getTestHeaderData
+function getTestHeaderData($idTest, $back_url, $active_tab = 'test_options')
+{
+    $url_encode = urlencode($back_url);
+    list($test_title, $test_desc) = sql_fetch_row(sql_query('SELECT title, description FROM %lms_test WHERE idTest = ' . (int)$idTest));
+
+    $re_quest = sql_query('SELECT type_quest, COUNT(*) as cnt FROM %lms_testquest WHERE idTest = ' . (int)$idTest . ' GROUP BY type_quest ORDER BY cnt DESC');
+    $num_quest = 0;
+    $num_types = 0;
+    if ($re_quest && sql_num_rows($re_quest) > 0) {
+        $num_types = sql_num_rows($re_quest);
+        while ($row = sql_fetch_assoc($re_quest)) {
+            $num_quest += (int)$row['cnt'];
+        }
+    }
+
+    return [
+        'back_url' => $back_url,
+        'back_url_encoded' => $url_encode,
+        'uri_back' => '&back_url=' . $url_encode,
+        'idTest' => (int)$idTest,
+        'test_title' => $test_title ?: 'Test',
+        'test_description' => $test_desc ?: '',
+        'edit_title_url' => 'index.php?modname=test&op=modtest&idTest=' . (int)$idTest . '&back_url=' . $url_encode,
+        'total_questions' => $num_quest,
+        'total_question_types' => $num_types,
+        'active_tab' => $active_tab,
+        'tab_urls' => [
+            'defmodality' => 'index.php?modname=test&op=modtestgui&idTest=' . (int)$idTest . '&back_url=' . $url_encode,
+            'deftime'     => 'index.php?modname=test&op=deftime&idTest=' . (int)$idTest . '&back_url=' . $url_encode,
+            'defpoint'    => 'index.php?modname=test&op=defpoint&idTest=' . (int)$idTest . '&back_url=' . $url_encode,
+            'feedbackman' => 'index.php?modname=test&op=feedbackman&idTest=' . (int)$idTest . '&back_url=' . $url_encode,
+        ],
+    ];
 }
 
 // XXX: modtestgui
@@ -211,11 +217,6 @@ function modtestgui($object_test)
 {
     checkPerm('view', false, 'storage');
     $lang = FormaLanguage::createInstance('test');
-
-    YuiLib::load('table');
-    Util::get_js(_lms_ . '/modules/quest_bank/ajax.quest_bank.js', true, true);
-
-    // ----------------------------------------------------------------------------------------
 
     if (!is_a($object_test, 'Learning_Test')) {
         \FormaLms\lib\Forma::addError($lang->def('_OPERATION_FAILURE'));
@@ -226,9 +227,8 @@ function modtestgui($object_test)
         UIFeedback::error(\FormaLms\lib\Forma::getFormattedErrors(true));
     }
 
-    require_once _base_ . '/lib/lib.table.php';
-    require_once _base_ . '/lib/lib.form.php';
-    $url_encode = htmlentities(urlencode($object_test->back_url));
+    $url_encode = urlencode($object_test->back_url);
+    $uri_back = '&back_url=' . $url_encode;
 
     list($test_title) = sql_fetch_row(sql_query('
     SELECT title
@@ -243,18 +243,90 @@ function modtestgui($object_test)
     ORDER BY tq.sequence");
 
     $num_quest = sql_num_rows($re_quest);
-    list($num_page) = sql_fetch_row(sql_query('
-    SELECT MAX(page)
-    FROM ' . $GLOBALS['prefix_lms'] . "_testquest
-    WHERE idTest = '" . $object_test->getId() . "'"));
-    $num_page = (int) $num_page;
+    $questions_data = [];
+    $type_counts = [];
+    $correct_sequence = 1;
+    $seq_error_detected = false;
 
-    $GLOBALS['page']->add(
-        getTitleArea($lang->def('_TEST_SECTION'), 'test')
-            . '<div class="std_block yui-skin-docebo yui-skin-sam">'
-            . getBackUi(Util::str_replace_once('&', '&amp;', $object_test->back_url), $lang->def('_BACK')),
-        'content'
-    );
+    require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/class.question.php');
+    $all_canonical_types = Question::getAllTypes();
+
+    $type_acronyms = [
+        'choice' => 'SC',
+        'choice_multiple' => 'MC',
+        'extended_text' => 'ET',
+        'text_entry' => 'TE',
+        'inline_choice' => 'IC',
+        'upload' => 'UP',
+        'associate' => 'AS',
+        'title' => 'TL',
+        'break_page' => 'BR',
+    ];
+
+    while (list($id_quest, $type, $title, $sequence, $page, $idCategory, $category_name) = sql_fetch_row($re_quest)) {
+        $clean_title = strip_tags($title);
+        if (empty($clean_title)) {
+            $clean_title = $title;
+        }
+
+        $type_name = $all_canonical_types[$type] ?? $lang->def('_QUEST_' . strtoupper($type));
+        if (empty($type_name) || strpos($type_name, '_QUEST_') === 0) {
+            $type_name = ucfirst(str_replace('_', ' ', $type));
+        }
+
+        if (!isset($type_counts[$type])) {
+            $type_counts[$type] = 0;
+        }
+        $type_counts[$type]++;
+
+        $questions_data[] = [
+            'idQuest' => (int) $id_quest,
+            'type_quest' => $type,
+            'type_name' => $type_name,
+            'category' => !empty($category_name) ? $category_name : 'General',
+            'title_quest' => $clean_title,
+            'title_quest_raw' => htmlspecialchars($title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+            'sequence' => (int) $sequence,
+            'page' => (int) $page,
+        ];
+
+        if ($sequence != $correct_sequence) {
+            $seq_error_detected = true;
+        }
+        ++$correct_sequence;
+    }
+
+
+    // Available question types for Add Question dropdown
+    $available_types = [];
+    $re_type = sql_query('SELECT type_quest FROM %lms_quest_type ORDER BY sequence');
+    if ($re_type && sql_num_rows($re_type) > 0) {
+        while (list($tq) = sql_fetch_row($re_type)) {
+            $acrn = $type_acronyms[$tq] ?? strtoupper(substr($tq, 0, 2));
+            $tname = $all_canonical_types[$tq] ?? $lang->def('_QUEST_' . strtoupper($tq));
+            if (empty($tname) || strpos($tname, '_QUEST_') === 0) {
+                $tname = ucfirst(str_replace('_', ' ', $tq));
+            }
+            $available_types[$tq] = [
+                'key' => $tq,
+                'acronym' => $acrn,
+                'name' => $tname,
+            ];
+        }
+    } else {
+        foreach ($all_canonical_types as $tq => $tname) {
+            $available_types[$tq] = [
+                'key' => $tq,
+                'acronym' => $type_acronyms[$tq] ?? strtoupper(substr($tq, 0, 2)),
+                'name' => $tname,
+            ];
+        }
+    }
+
+    // Enqueue test.js
+    cout(Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/test/test.js', true, true), 'page_head');
+
+    // Operation feedback message
     if (isset($_GET['mod_operation'])) {
         if ($_GET['mod_operation']) {
             $GLOBALS['page']->add(getResultUi($lang->def('_OPERATION_SUCCESSFUL')), 'content');
@@ -262,309 +334,29 @@ function modtestgui($object_test)
             $GLOBALS['page']->add(getResultUi($lang->def('_QUEST_ERR_MODIFY')), 'content');
         }
     }
-    //other areas
-
-    $GLOBALS['page']->add(
-        '<b>' . $lang->def('_TITLE') . ' :</b> '
-            . '<a href="index.php?modname=test&amp;op=modtest&amp;idTest=' . $object_test->getId() . '&amp;back_url=' . $url_encode . '"'
-            . ' class="ico-wt-sprite subs_mod" title="' . $lang->def('_MOD_TITLE', 'standard') . '"><span>'
-            . $test_title . '</span></a><br /><br />',
-        'content'
-    );
-
-    $tabs[] = '<li>' . '<a href="index.php?modname=test&amp;op=defmodality&amp;idTest='
-        . $object_test->getId() . '&amp;back_url=' . $url_encode . '" title="' . $lang->def('_TEST_MODALITY') . '">'
-        . $lang->def('_TEST_MODALITY') . '</a>' . '</li>';
-    $tabs[] = '<li>' . '<a href="index.php?modname=test&amp;op=deftime&amp;idTest='
-        . $object_test->getId() . '&amp;back_url=' . $url_encode . '" title="' . $lang->def('_TEST_COMPILE_TIME') . '">'
-        . $lang->def('_TEST_COMPILE_TIME') . '</a>' . '</li>';
-    $tabs[] = '<li>' . '<a href="index.php?modname=test&amp;op=defpoint&amp;idTest='
-        . $object_test->getId() . '&amp;back_url=' . $url_encode . '" title="' . $lang->def('_TEST_POINT_ASSIGNEMENT') . '">'
-        . $lang->def('_TEST_POINT_ASSIGNEMENT') . '</a>' . '</li>';
-    $tabs[] = '<li>' . '<a href="index.php?modname=test&amp;op=feedbackman&amp;idTest='
-        . $object_test->getId() . '&amp;back_url=' . $url_encode . '" title="' . $lang->def('_FEEDBACK_MANAGEMENT') . '">'
-        . $lang->def('_FEEDBACK_MANAGEMENT') . '</a>' . '</li>';
-    /** REMOVED COURSE REPORT MANAGEMENT TAB */
-    /*$event->addTab ('_COURSEREPORT_MANAGEMENT' , '<li>' . '<a href="index.php?modname=test&amp;op=coursereportman&amp;idTest='
-        . $object_test->getId () . '&amp;back_url=' . $url_encode . '" title="' . $lang->def ('_COURSEREPORT_MANAGEMENT') . '">'
-        . $lang->def ('_COURSEREPORT_MANAGEMENT') . '</a>' . '</li>');
-
-    */
-    $eventResult = Events::trigger('lms.test.configuration_tabs_render', ['object_test' => $object_test, 'url_encode' => $url_encode, 'lang' => $lang, 'tabs' => $tabs]);
-
-    $tabs = $eventResult['tabs'];
-
-    $GLOBALS['page']->add('<ul class="link_list_inline mb-5">', 'content');
-    // foreach ($event->getTabs() as $tab) {
-    foreach ($tabs as $tab) {
-        $GLOBALS['page']->add($tab, 'content');
-    }
-    $GLOBALS['page']->add('</ul>', 'content');
-
-    $caption = str_replace('%tot_page%', $num_page, str_replace('%tot_element%', $num_quest, $lang->def('_TEST_CAPTION')));
-
-    $tab = new Table(0, $caption, $lang->def('_TEST_SUMMARY'));
-
-    $tab->setColsStyle(['','image', 'image', 'image', '', 'image', 'image', 'image', 'image']);
-
-    $i = 0;
-    $correct_sequence = 1;
-    $seq_error_detected = false;
-
-    $quest_num = 1;
-    $chckbox = 1;
-    $title_num = 1;
-    $last_type = '';
-    $uri_back = '&amp;back_url=' . $url_encode;
-    $first = true;
-
-    // Customfields initialize
-    require_once _adm_ . '/lib/lib.customfield.php';
-    $fman = new CustomFieldList();
-    $fman->setFieldArea('LO_TEST');
-
-    cout(Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/test/test.js', true, true),'page_head');
-
-    while (list($id_quest, $type, $title, $sequence, $page, $idCategory, $category_name) = sql_fetch_row($re_quest)) {
-        // Customfields Get
-        $fields_mask = $fman->playFieldsFlat($id_quest);
-
-        if ($first) {
-            $arrHead = [];
-            array_push($arrHead, '
-                <div class="form-check"><input class="border border-dark form-check-input" type="checkbox" onclick="checkAll(this)" value="" id="deleteselectedall"></div>', $lang->def('_QUEST'), $lang->def('_TYPE'), $lang->def('_CATEGORY'), $lang->def('_QUESTION'));
-            // Customfields head
-
-            foreach ($fields_mask as $field) {
-                array_push($arrHead, $field['name']);
-            }
-
-
-            array_push(
-                $arrHead,
-                $lang->def('_TEST_QUEST_ORDER'),
-                '<img src="' . getPathImage() . 'standard/down.png" alt="' . $lang->def('_DOWN') . '" longdesc="' . $lang->def('_MOVE_DOWN') . '" />',
-                '<img src="' . getPathImage() . 'standard/up.png" alt="' . $lang->def('_UP') . '" longdesc="' . $lang->def('_MOVE_UP') . '" />',
-                '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . '" />',
-                '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . '" />'
-            );
-
-            $tab->addHead($arrHead);
-            $first = false;
-        }
-
-        $last_type = $type;
-
-        $content = [];
-        array_push(
-            $content,
-            '<div class="form-check"><input class="border border-dark form-check-input deleteselected" type="checkbox"  value="'.$id_quest.'" id="deletselect'.$id_quest.'" onchange="updateSelectAll()"></div>',
-            ((($type != 'break_page') && ($type != 'title')) ? '<span class="text_bold">' . ($quest_num++) . '</span>' : ''),
-            $lang->def('_QUEST_ACRN_' . strtoupper($type)),
-            '<div style="text-align:center;">' . $category_name . '</div>',
-            // '<div style="width:300px;">' . stripslashes($title) . '</div>'
-            '<div style="width:300px;">' . htmlspecialchars($title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</div>'
-        );
-
-        // Customfields content
-        foreach ($fields_mask as $field) {
-            array_push($content, $field['value']);
-        }
-
-        array_push(
-            $content,
-            $sequence,
-            (($i != ($num_quest - 1)) ?
-                '<a href="index.php?modname=test&amp;op=movedown&amp;idQuest=' . $id_quest . $uri_back . '" title="' . $lang->def('_MOVE_DOWN') . '">'
-                . '<img src="' . getPathImage() . 'standard/down.png" alt="' . $lang->def('_DOWN') . ' : ' . $lang->def('_ROW') . ' ' . ($i + 1) . '" /></a>' : ''),
-            (($i != 0) ?
-                '<a href="index.php?modname=test&amp;op=moveup&amp;idQuest=' . $id_quest . $uri_back . '" title="' . $lang->def('_MOVE_UP') . '">'
-                . '<img src="' . getPathImage() . 'standard/up.png" alt="' . $lang->def('_UP') . ' : ' . $lang->def('_ROW') . ' ' . ($i + 1) . '" /></a>' : ''),
-
-            ($type != 'break_page' ? '<a href="index.php?modname=test&amp;op=modquest&amp;idQuest=' . $id_quest . $uri_back . '" title="' . $lang->def('_MOD') . '">'
-                . '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . ' : ' . $lang->def('_ROW') . ' ' . ($i + 1) . '" /></a>' : ''),
-            '<a href="index.php?modname=test&amp;op=delquest&amp;idQuest=' . $id_quest . $uri_back . '" title="' . $lang->def('_DEL') . '">'
-                . '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . ' : ' . $lang->def('_ROW') . ' ' . ($i + 1) . '" /></a>'
-        );
-
-        $tab->addBody($content);
-        if ($sequence != $correct_sequence) {
-            $seq_error_detected = true;
-        }
-        ++$correct_sequence;
-        ++$i;
-    }
-
-    //------------------------------------------------------------------
-    $move_quest = '';
-    if ($num_quest > 1) {
-        $move_quest = '<form class="align_right" method="post" action="index.php?modname=test&amp;op=movequest">'
-            . '<div>'
-            . '<input type="hidden" id="authentic_request_test" name="authentic_request" value="' . Util::getSignature() . '" />'
-            . '<input type="hidden" name="back_url" value="' . $url_encode . '" />'
-            . '<input type="hidden" name="idTest" value="' . $object_test->getId() . '" />';
-        $move_quest .= '<label class="text_bold" for="source_quest">' . $lang->def('_MOVE') . '</label>&nbsp;'
-            . '<select id="source_quest" name="source_quest">';
-        for ($opt = 1; $opt <= $i; ++$opt) {
-            $move_quest .= '<option value="' . $opt . '"'
-                . ($opt == 1 ? ' selected="selected"' : '') . '>' . $lang->def('_TEST_MOVEQUEST') . ' ' . $opt . '</option>';
-        }
-        $move_quest .= '</select>';
-        $move_quest .= '<label class="text_bold" for="dest_quest"> ' . $lang->def('_TO') . '</label>&nbsp;'
-            . '<select id="dest_quest" name="dest_quest">'
-            . '<option value="1" selected="selected">' . $lang->def('_TEST_FIRST_QUEST') . '</option>';
-        for ($opt = 1; $opt < $i; ++$opt) {
-            $move_quest .= '<option value="' . ($opt + 1) . '">' . $lang->def('_TEST_AFTER_QUEST') . ' ' . $opt . '</option>';
-        }
-        $move_quest .= '<option value="' . ($i + 1) . '">' . $lang->def('_TEST_LAST_QUEST') . '</option>';
-        $move_quest .= '</select>';
-        $move_quest .= '&nbsp;<input class="forma-button " type="submit" id="move_quest" name="move_quest" value="' . $lang->def('_MOVE') . '" />'
-            . '</div>'
-            . '</form>';
-        //$tab->addActionAdd( $move_quest );
-    }
-    //------------------------------------------------------------------
-    /*  $re_type = sql_query("
-    SELECT type_quest
-    FROM ".$GLOBALS['prefix_lms']."_quest_type
-    ORDER BY sequence");
-    $add_quest = '<form method="post" action="index.php?modname=test&amp;op=addquest">'
-        .'<div>'
-        .'<input type="hidden" id="authentic_request_test" name="authentic_request" value="'.Util::getSignature().'" />'
-        .'<input type="hidden" name="back_url" value="'.$url_encode.'" />'
-        .'<input type="hidden" name="idTest" value="'.$object_test->getId().'" />';
-    $add_quest .= '<label class="text_bold" for="add_test_quest">'.$lang->def('_TEST_ADDQUEST').'</label>&nbsp;'
-        .'<select id="add_test_quest" name="add_test_quest">';
-    while(list($type_quest) = sql_fetch_row($re_type)) {
-        $add_quest .= '<option value="'.$type_quest.'"'
-        .( $last_type == $type_quest ? ' selected="selected"' : '' ).'>'
-        .$lang->def('_QUEST_ACRN_'.strtoupper($type_quest)).' - '.$lang->def('_QUEST_'.strtoupper($type_quest)).'</option>';
-    }
-    $add_quest .= '</select>';
-    $add_quest .= '&nbsp;<input class="forma-button " type="submit" name="add_quest" value="'.$lang->def('_ADD').'" />'
-        .'</div>'
-        .'</form>';*/
-
-    $re_type = sql_query('
-    SELECT type_quest
-    FROM %lms_quest_type
-    ORDER BY sequence');
-
-    $add_quest = '<form method="post" action="index.php?modname=test&amp;op=addquest">'
-        . '<input type="hidden" id="authentic_request_test" name="authentic_request" value="' . Util::getSignature() . '" />'
-        . '<input type="hidden" name="back_url" value="' . $url_encode . '" />'
-        . '<input type="hidden" name="idTest" value="' . $object_test->getId() . '" />'
-
-        . '<input type="submit" id="add_quest" name="add_quest" value="' . $lang->def('_TEST_ADDQUEST') . '">
-        <select id="add_test_quest" name="add_test_quest">';
-    while (list($type_quest) = sql_fetch_row($re_type)) {
-        $add_quest .= '<option value="' . $type_quest . '">'
-            . $lang->def('_QUEST_ACRN_' . strtoupper($type_quest)) . ' - ' . $lang->def('_QUEST_' . strtoupper($type_quest))
-            . '</option>';
-    }
-    $add_quest .= '</select>'
-        . '</form>';
-
-    //------------------------------------------------------------------
-    //$tab->addActionAdd( $add_quest, '' );
-    $GLOBALS['page']->add(
-        $tab->getTable()
-            . '<div class="table-container-below">' . $move_quest . '</div>'
-            . $add_quest
-            . getBackUi(Util::str_replace_once('&', '&amp;', $object_test->back_url), $lang->def('_BACK')),
-        'content'
-    );
-
-    /*
-    $GLOBALS['page']->add(
-        Form::openForm('add_question', 'index.php?modname=test&amp;op=importquest', false, false, 'multipart/form-data')
-
-        .Form::openElementSpace()
-        .Form::getOpenFieldset($lang->def('_IMPORT_FROM_XML'))
-        .Form::getHidden('back_url', 'back_url', $url_encode)
-        .Form::getHidden('idTest', 'idTest', $object_test->getId())
-        .Form::getFilefield($lang->def('_FILE'), 'xml_file', 'xml_file')
-        .Form::getCloseFieldset()
-        .Form::closeElementSpace()
-
-        .Form::openButtonSpace()
-        .form::getButton('import', 'import', $lang->def('_IMPORT'))
-        .Form::closeButtonSpace()
-
-        .Form::closeForm()
-    , 'content');
-    */
 
     if ($seq_error_detected) {
         $GLOBALS['page']->add(
-            ' <a href="index.php?modname=test&amp;op=fixsequence&amp;idTest=' . $object_test->getId() . $uri_back . '" title="' . $lang->def('_FIX_SEQUENCE') . '">'
-                . $lang->def('_FIX_SEQUENCE') . '</a>',
+            '<div class="alert alert-warning mb-3"><a href="index.php?modname=test&amp;op=fixsequence&amp;idTest=' . $object_test->getId() . $uri_back . '" class="text-warning text-decoration-underline">'
+                . $lang->def('_FIX_SEQUENCE') . '</a></div>',
             'content'
         );
     }
 
-    require_once _lms_ . '/lib/lib.quest_bank.php';
-    $qb_man = new QuestBankMan();
-    $supported_format = $qb_man->supported_format();
+    $header_data = getTestHeaderData($object_test->getId(), $object_test->back_url, 'test_options');
+    $template_data = array_merge($header_data, [
+        'available_types' => $available_types,
+        'questions' => $questions_data,
+        'authentic_request' => Util::getSignature(),
+    ]);
 
-    $GLOBALS['page']->add(
-        '<div class="d-flex gap-3"><form method="post" action="index.php?modname=test&amp;op=modtestgui">'
-            . '<input type="hidden" id="authentic_request_test" name="authentic_request" value="' . Util::getSignature() . '" />'
-            . '<input type="hidden" name="back_url" value="' . $url_encode . '" />'
-            . '<input type="hidden" name="idTest" value="' . $object_test->getId() . '" />'
-
-            . '<div class="align_right">
-            <input type="submit" id="export_quest" name="export_quest" value="' . $lang->def('_EXPORT') . '">
-            <select id="export_quest_select" name="export_quest_select">',
-        'content'
-    );
-    foreach ($supported_format as $id_exp => $def) {
-        cout('<option value="' . $id_exp . '">' . $def . '</option>', 'content');
-    }
-    cout('<option value="5">' . Lang::t('_QUEST_BANK', 'menu_course') . '</option>', 'content');
-    cout(
-        '</select>'
-
-            //.'<input type="submit" id="import_quest" name="import_quest" value="'.$lang->def('_IMPORT').'">'
-
-            . Form::getButton('import_quest', 'import_quest', $lang->def('_IMPORT'))
-            . '</div>'
-            . '</form>',
-        'content'
+    $rendered_html = \FormaLms\appCore\Template\TwigManager::getInstance()->render(
+        'test_questions_list.html.twig',
+        $template_data,
+        _templates_ . '/standard/layout/appLms/test'
     );
 
-    if ($num_quest > 0) {
-        $GLOBALS['page']->add(
-            ' <a class="forma-button forma-button-v1" href="index.php?modname=test&amp;op=clearquest&amp;idTest=' . $object_test->getId() . $uri_back . '" title="Delete all questions" onclick="return confirm(\'Are you sure you want to delete all questions?\');">Delete all questions</a>',
-            'content'
-        );
-
-        $GLOBALS['page']->add(
-            '<a class="forma-button forma-button-v1" href="#" id="delete-selected-quest" data-idTest="'. $object_test->getId(). '" data-uriBack ="'. $uri_back . '" style="display: none"  title="Delete selected questions" onclick="deleteSubmit()">Delete selected questions</a>',
-            'content'
-        );
-
-
-    }
-    $GLOBALS['page']->add(
-        '</div>',
-        'content'
-    );
-
-
-    $GLOBALS['page']->add('
-    <script type="text/javascript">
-    YAHOO.util.Event.addListener(window, "load", function() {
-        var oSplitExport = new YAHOO.widget.Button("export_quest", { type: "menu", menu: "export_quest_select" });
-        //var oPushImport = new YAHOO.widget.Button("import_quest");
-        var oMoveQuest = new YAHOO.widget.Button("move_quest");
-        var oSplitAddQuest = new YAHOO.widget.Button("add_quest", { type: "menu", menu: "add_test_quest" });
-    });
-    </script>', 'content');
-
-
-    $GLOBALS['page']->add('</div>', 'content');
-    //fixPageSequence($object_test->getId());
+    $GLOBALS['page']->add('<div class="p-3">' . $rendered_html . '</div>', 'content');
 }
 
 // XXX: movequestion
@@ -1366,51 +1158,23 @@ function deftime()
                 $minutes = floor(($time_assigned % 3600) / 60);
                 $seconds = $time_assigned % 60;
 
-                $GLOBALS['page']->add(
-                    getTitleArea($lang->def('_TEST_SECTION'), 'test')
-                        . '<div class="std_block">'
-                        . '<div class="title_big">' . $lang->def('_TEST_TIME_MANAGEMENT') . '</div>'
-                        . getBackUi('index.php?modname=test&amp;op=modtestgui&amp;idTest=' . $idTest . '&amp;back_url=' . $url_coded, $lang->def('_BACK'))
-                        //-------------------------------------------------------------
-                        . Form::openForm('deftime', 'index.php?modname=test&amp;op=updatetime')
+                $header_data = getTestHeaderData($idTest, $back_url, 'deftime');
+                $template_data = array_merge($header_data, [
+                    'step' => 2,
+                    'time_limit' => 1,
+                    'actual_tot_time' => (int)$time_assigned,
+                    'hours' => $hours,
+                    'minutes' => $minutes,
+                    'seconds' => $seconds,
+                ]);
 
-                        . Form::getHidden('idTest', 'idTest', $idTest)
-                        . Form::getHidden('back_url', 'back_url', $url_coded)
-                        . Form::getHidden('time_limit', 'time_limit', $_REQUEST['time_limit'])
-
-                        . Form::getOpenFieldset($lang->def('_TEST_TM_TWO'))
-                        . Form::getLineBox($lang->def('_TOTAL_TIME'), $time_assigned . ' ' . $lang->def('_SECONDS'))
-                        . '<div class="form_line_l">
-                                <p><label class="floating" for="time_hours">New total time:</label></p>
-                                <div class="time-inputs">
-                                    <div class="time-field">
-                                        <label for="time_hours">Hours</label>
-                                        <input type="number" class="form-control textfield" id="time_hours" name="time_hours" placeholder="HH" min="0" max="99" value="' . $hours . '">
-                                    </div>
-                                    
-                                    <div class="time-field">
-                                        <label for="time_minutes">Minutes</label>
-                                        <input type="number" class="form-control textfield" id="time_minutes" name="time_minutes" placeholder="MM" min="0" max="59" value="' . $minutes . '">
-                                    </div>
-                                    
-                                    <div class="time-field">
-                                        <label for="time_seconds">Seconds</label>
-                                        <input type="number" class="form-control textfield" id="time_seconds" name="time_seconds" placeholder="SS" min="0" max="59" value="' . $seconds . '">
-                                    </div>
-                                </div>
-                            </div>'
-                        . Form::getCloseFieldset()
-
-                        . Form::openButtonSpace()
-                        . Form::getButton('settime_button', 'settime_button', $lang->def('_SAVE'))
-                        . Form::getButton('undo', 'undo', $lang->def('_UNDO'))
-                        . Form::closeButtonSpace()
-
-                        . Form::closeForm()
-
-                        . '</div>',
-                    'content'
+                $rendered_html = \FormaLms\appCore\Template\TwigManager::getInstance()->render(
+                    'test_time_management.html.twig',
+                    $template_data,
+                    _templates_ . '/standard/layout/appLms/test'
                 );
+
+                $GLOBALS['page']->add('<div class="p-3">' . $rendered_html . '</div>', 'content');
 
                 break;
             case 2:
@@ -1423,79 +1187,40 @@ function deftime()
                 $minutes = floor(($actual_tot_time % 3600) / 60);
                 $seconds = $actual_tot_time % 60;
 
-                $GLOBALS['page']->add(
-                    getTitleArea($lang->def('_TEST_SECTION'), 'test')
-                        . '<div class="std_block">'
-                        . '<div class="title_big">' . $lang->def('_TEST_TIME_MANAGEMENT') . '</div>'
-                        . getBackUi('index.php?modname=test&amp;op=modtestgui&amp;idTest=' . $idTest . '&amp;back_url=' . $url_coded, $lang->def('_BACK'))
-                        //-------------------------------------------------------------
-                        . Form::openForm('deftime', 'index.php?modname=test&amp;op=updatetime')
+                $header_data = getTestHeaderData($idTest, $back_url, 'deftime');
+                $template_data = array_merge($header_data, [
+                    'step' => 2,
+                    'time_limit' => 2,
+                    'actual_tot_time' => (int)$actual_tot_time,
+                    'hours' => $hours,
+                    'minutes' => $minutes,
+                    'seconds' => $seconds,
+                ]);
 
-                        . Form::getHidden('idTest', 'idTest', $idTest)
-                        . Form::getHidden('back_url', 'back_url', $url_coded)
-                        . Form::getHidden('time_limit', 'time_limit', $_REQUEST['time_limit'])
-
-                        . Form::getOpenFieldset($lang->def('_TEST_TM_THREE'))
-                        . Form::getLineBox($lang->def('_TOTAL_TIME'), $actual_tot_time . ' ' . $lang->def('_SECONDS'))
-                        . '<div class="form_line_l">
-                                <p><label class="floating" for="time_hours">New total time:</label></p>
-                                <div class="time-inputs">
-                                    <input type="number" class="form-control textfield" id="time_hours" name="time_hours" placeholder="HH" min="0" max="99" value="' . $hours . '">
-                                    <span>:</span>
-                                    <input type="number" class="form-control textfield" id="time_minutes" name="time_minutes" placeholder="MM" min="0" max="59" value="' . $minutes . '">
-                                    <span>:</span>
-                                    <input type="number" class="form-control textfield" id="time_seconds" name="time_seconds" placeholder="SS" min="0" max="59" value="' . $seconds . '">
-                                </div>
-                            </div>'
-                        . Form::getOpenCombo($lang->def('_TEST_TM2_SUBD_BY'))
-                        . Form::getRadio($lang->def('_TEST_PM_DIFFICULT'), 'point_diffcult', 'point_assignement', 0)
-                        . Form::getRadio($lang->def('_TEST_TM2_EQUALTOALL'), 'point_equaltoall', 'point_assignement', 1)
-                        . Form::getRadio($lang->def('_TEST_TM2_MANUAL'), 'point_manual', 'point_assignement', 2, true)
-                        . Form::getCloseCombo()
-                        . Form::getCloseFieldset()
-
-                        . Form::openButtonSpace()
-                        . Form::getButton('settime_button', 'settime_button', $lang->def('_TEST_TM2_SETTIME'))
-                        . Form::getButton('undo', 'undo', $lang->def('_UNDO'))
-                        . Form::closeButtonSpace()
-
-                        . Form::closeForm()
-
-                        . '</div>',
-                    'content'
+                $rendered_html = \FormaLms\appCore\Template\TwigManager::getInstance()->render(
+                    'test_time_management.html.twig',
+                    $template_data,
+                    _templates_ . '/standard/layout/appLms/test'
                 );
+
+                $GLOBALS['page']->add('<div class="p-3">' . $rendered_html . '</div>', 'content');
 
                 break;
         }
     } else {
-        $GLOBALS['page']->add(
-            getTitleArea($lang->def('_TEST_SECTION'), 'test')
-                . '<div class="std_block">'
-                . '<div class="title_big">' . $lang->def('_TEST_TIME_MANAGEMENT') . '</div>'
-                . getBackUi('index.php?modname=test&amp;op=modtestgui&amp;idTest=' . $idTest . '&amp;back_url=' . $url_coded, $lang->def('_BACK'))
-                //-------------------------------------------------------------
-                . Form::openForm('deftime', 'index.php?modname=test&amp;op=deftime')
+        $header_data = getTestHeaderData($idTest, $back_url, 'deftime');
+        $template_data = array_merge($header_data, [
+            'step' => 1,
+            'time_dependent' => (int)$time_dependent,
+        ]);
 
-                . Form::getHidden('idTest', 'idTest', $idTest)
-                . Form::getHidden('back_url', 'back_url', $url_coded)
-
-                . Form::getOpenFieldset($lang->def('_TEST_TM_ONE'))
-                . Form::getRadio($lang->def('_TEST_TIME_NO'), 'time_limit_no', 'time_limit', 0, $time_dependent == 0)
-                . Form::getRadio($lang->def('_TEST_TIME_YES'), 'time_limit_yes', 'time_limit', 1, $time_dependent == 1)
-                . Form::getRadio($lang->def('_TEST_TIME_YES_QUEST'), 'time_limit_yes_quest', 'time_limit', 2, $time_dependent == 2)
-                . Form::getCloseFieldset()
-
-                . Form::openButtonSpace()
-                . Form::getButton('settime_button', 'settime_button', $lang->def('_TEST_TM2_SETTIME'))
-                . Form::getButton('undo', 'undo', $lang->def('_UNDO'))
-                . Form::closeButtonSpace()
-
-                . Form::closeForm()
-
-                . getBackUi('index.php?modname=test&amp;op=modtestgui&amp;idTest=' . $idTest . '&amp;back_url=' . $url_coded, $lang->def('_BACK'))
-                . '</div>',
-            'content'
+        $rendered_html = \FormaLms\appCore\Template\TwigManager::getInstance()->render(
+            'test_time_management.html.twig',
+            $template_data,
+            _templates_ . '/standard/layout/appLms/test'
         );
+
+        $GLOBALS['page']->add('<div class="p-3">' . $rendered_html . '</div>', 'content');
     }
 }
 
@@ -1715,51 +1440,6 @@ function defpoint()
     FROM ' . $GLOBALS['prefix_lms'] . "_test
     WHERE idTest = '" . $idTest . "'"));
 
-    $GLOBALS['page']->add(
-        getTitleArea($lang->def('_TEST_SECTION'), 'test')
-            . '<div class="std_block">'
-            . '<div class="title_big">' . $lang->def('_TEST_POINT_MANAGEMENT') . '</div>'
-            . getBackUi('index.php?modname=test&amp;op=modtestgui&amp;idTest=' . $idTest . '&amp;back_url=' . $url_coded, $lang->def('_BACK'))
-
-            . Form::openForm('defpoint', 'index.php?modname=test&amp;op=updatepoint')
-
-            . Form::getOpenFieldset($lang->def('_MIN_SCORE'))
-            . Form::getHidden('idTest', 'idTest', $idTest)
-            . Form::getHidden('back_url', 'back_url', $url_coded)
-            . Form::getLineTextfield(
-                'form_line_l mb-10',
-                'floating',
-                $lang->def('_TEST_PMM_REQUIREDSCORE_POINT'),
-                'textfield number score-input',
-                'point_required',
-                'point_required',
-                ($point_required ? $point_required : '0.0'),
-                '',
-                30,
-                '',
-                '',
-                '',
-            )
-            . Form::getCloseFieldset()
-
-            . Form::getOpenFieldset($lang->def('_TEST_PM_ONE'))
-            . Form::getRadio($lang->def('_TEST_PM1_POINT'), 'point_type_point', 'point_type', 0, ($point_type == 0))
-            . Form::getRadio($lang->def('_TEST_PM1_PERC'), 'point_type_perc', 'point_type', 1, ($point_type == 1))
-            . Form::getCloseFieldset()
-
-            . '<div class="align_right">'
-            . Form::getButton('defpoint_submit', 'defpoint_submit', $lang->def('_SAVE'))
-            . '</div>'
-            . Form::closeForm()
-
-            . Form::openForm('assignpoint', 'index.php?modname=test&amp;op=modassignpoint')
-            . Form::getOpenFieldset($lang->def('_TEST_PM_TWO'))
-            . '<div class="row"><div class="col-md-12">'
-            . Form::getHidden('idTest_assign', 'idTest', $idTest)
-            . Form::getHidden('back_url_assign', 'back_url', $url_coded),
-        'content'
-    );
-
     $query_question = '
     SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.title_quest, q.difficult
     FROM %lms_testquest AS q JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t
@@ -1776,43 +1456,20 @@ function defpoint()
         $max_score += $quest_obj->getMaxScore();
     }
 
-    $GLOBALS['page']->add(
-        '<div class="form_line_l">'
-            . '<div class="label_effect">' . $lang->def('_TEST_QUEST_MAXTESTSCORE') . '</div>' . $max_score . ' ' . $lang->def('_SCORE') . '</div>'
-            . Form::getLineTextfield(
-                'form_line_l mb-10',
-                'floating',
-                $lang->def('_TEST_QUEST_NEWMAXTESTSCORE'),
-                'textfield number score-input',
-                'new_assigned_score',
-                'new_assigned_score',
-                $max_score,
-                $lang->def('_TEST_QUEST_NEWMAXTESTSCORE'),
-                255,
-                '',
-                $lang->def('_SCORE'),
-                '',
-            )
+    $header_data = getTestHeaderData($idTest, $back_url, 'defpoint');
+    $template_data = array_merge($header_data, [
+        'point_required' => $point_required ? $point_required : '0.0',
+        'point_type' => (int)$point_type,
+        'max_score' => $max_score,
+    ]);
 
-            . Form::getOpenCombo($lang->def('_TEST_PM_SUBD_BY'))
-
-            . Form::getRadio($lang->def('_TEST_PM_DIFFICULT'), 'point_diffcult', 'point_assignement', 0)
-            . Form::getRadio($lang->def('_TEST_PM_EQUALTOALL'), 'point_equaltoall', 'point_assignement', 1)
-            . Form::getRadio($lang->def('_TEST_PM_MANUAL'), 'point_manual', 'point_assignement', 2, true)
-
-            . Form::getCloseCombo()
-            . '</div></div>'
-            . Form::getCloseFieldset()
-
-            . '<div class="align_right">'
-            . Form::getButton('assignpoint_submit', 'assignpoint_submit', $lang->def('_TEST_PM_SETPOINT'))
-            . '</div>'
-            . Form::closeForm()
-
-            . getBackUi('index.php?modname=test&amp;op=modtestgui&amp;idTest=' . $idTest . '&amp;back_url=' . $url_coded, $lang->def('_BACK'))
-            . '</div>',
-        'content'
+    $rendered_html = \FormaLms\appCore\Template\TwigManager::getInstance()->render(
+        'test_scores_management.html.twig',
+        $template_data,
+        _templates_ . '/standard/layout/appLms/test'
     );
+
+    $GLOBALS['page']->add('<div class="p-3">' . $rendered_html . '</div>', 'content');
 }
 
 // XXX: updatemodality
@@ -2070,109 +1727,28 @@ function importquest()
     $back_url = urldecode(importVar('back_url'));
     $back_coded = htmlentities(urlencode($back_url));
 
-    require_once _base_ . '/lib/lib.form.php';
+    $header_data = getTestHeaderData($idTest, $back_url, 'importquest');
 
-    $form = new Form();
-    require_once _lms_ . '/lib/lib.quest_bank.php';
-    $qb_man = new QuestBankMan();
-    $supported_format = $qb_man->supported_format();
+    $template_data = array_merge($header_data, [
+        'idTest' => $idTest,
+        'back_url' => $back_url,
+        'back_url_encoded' => $back_coded,
+        'test_return_url' => 'index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded,
+        'sample_template_url' => 'index.php?modname=test&op=download_csvtemplate&idTest=' . $idTest . '&back_url=' . $back_coded,
+        'authentic_request' => Util::getSignature(),
+    ]);
 
-    unset($supported_format[-1]);
-
-    $expectedExtensions = [0 => 'gift', 1 => 'csv',];
-
-    $title = ['index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded => $lang->def('_TEST_SECTION'), $lang->def('_IMPORT')];
-    cout(
-        getTitleArea($title, 'quest_bank')
-            . '<div class="std_block">'
-
-            . $form->openForm('import_form', 'index.php?modname=test&op=doimportquest', false, false, 'multipart/form-data')
-
-            . $form->openElementSpace()
-            . '<input type="hidden" name="idTest" value="' . $idTest . '" />'
-            . '<input type="hidden" name="back_url" value="' . $back_coded . '" />'
-            . $form->getFilefield($lang->def('_FILE'), 'import_file', 'import_file')
-            . $form->getRadioSet($lang->def('_TYPE'), 'file_format', 'file_format', array_flip($supported_format), 0)
-            . $form->getCheckboxSet(null, 'autocreate_categories', 'autocreate_categories', [$lang->def('_AUTOCREATE_CATEGORIES')], false)
-            . $form->getTextfield(Lang::t('_LANG_CHARSET', 'admin_lang'), 'file_encode', 'file_encode', 255, 'utf-8')
-            . $form->closeElementSpace()
-
-            . '<div><a href="index.php?modname=test&amp;op=download_csvtemplate&amp;idTest=' . $idTest . '&back_url=' . $back_coded . '" title="Download csv template" >Download csv template</a></div>'
-            . $form->openButtonSpace()
-            . $form->getButton('save', 'save', $lang->def('_IMPORT'))
-            . $form->getButton('undo', 'undo', $lang->def('_UNDO'))
-            . $form->closeButtonSpace()
-            . $form->closeForm()
-
-            . '</div>
-            <script>
-                document.addEventListener("DOMContentLoaded", function () {
-
-                    var form = document.getElementById("import_form");
-                    var fileInput = document.getElementById("import_file");
-
-                    if (!form || !fileInput) {
-                        return;
-                    }
-
-                    var expectedExtensions = ' . json_encode($expectedExtensions) . ';
-
-                    form.addEventListener("submit", function (e) {
-
-                        if (!fileInput.files.length) {
-                            return;
-                        }
-
-                        var selectedFormat = document.querySelector("input[name=\'file_format\']:checked");
-
-                        if (!selectedFormat) {
-                            return;
-                        }
-
-                        var expectedExtension = expectedExtensions[selectedFormat.value];
-
-                        if (!expectedExtension) {
-                            return;
-                        }
-
-                        var fileName = fileInput.files[0].name.toLowerCase();
-                        var parts = fileName.split(".");
-
-                        if (parts.length < 2) {
-                            e.preventDefault();
-                            Swal.fire({
-                                icon: "error",
-                                title: "Invalid File",
-                                text: "Please select a valid file with an extension."
-                            }); 
-                           fileInput.value = "";
-                            return;
-                        }
-
-                        var extension = parts.pop();
-
-                        if (extension !== expectedExtension) {
-                            e.preventDefault();
-                        Swal.fire({
-                            icon: "error",
-                            title: "Invalid File Type",
-                            html: "You selected the <b>" + expectedExtension.toUpperCase() + "</b> format but uploaded a <code>." + extension + "</code> file.<br><br>Please upload a <b>." + expectedExtension + "</b> file.",
-                            confirmButtonText: "Try Again"
-                        });                           
-                        fileInput.value = "";
-                        }
-                    });
-
-                });
-                </script>',
-        'content'
+    $rendered_html = \FormaLms\appCore\Template\TwigManager::getInstance()->render(
+        'test_import.html.twig',
+        $template_data,
+        _templates_ . '/standard/layout/appLms/test'
     );
+
+    $GLOBALS['page']->add('<div class="p-3">' . $rendered_html . '</div>', 'content');
 }
 
 function doimportquest()
 {
-    ini_set('display_error','on');
-    error_reporting(1);
     checkPerm('view', false, 'storage');
     $lang = FormaLanguage::createInstance('test');
 
@@ -2187,63 +1763,44 @@ function doimportquest()
     $file_format = FormaLms\lib\Get::req('file_format', DOTY_INT, 0);
     $file_encode = FormaLms\lib\Get::req('file_encode', DOTY_ALPHANUM, 'utf-8');
     $autocreate_categories = FormaLms\lib\Get::req('autocreate_categories', DOTY_BOOL, false);
-    $import_file = !empty($_FILES['import_file']['tmp_name'])  ? $_FILES['import_file']['tmp_name'] : null;
-
-    YuiLib::load('table');
-
-    $title = ['index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded => $lang->def('_QUEST_BANK'), $lang->def('_IMPORT')];
-    cout(
-        getTitleArea($title, 'quest_bank')
-            . '<div class="std_block yui-skin-docebo">'
-            . getBackUi('index.php?modname=test&amp;op=defpoint&amp;idTest=' . $idTest . '&amp;back_url=' . $back_coded, $lang->def('_BACK'))
-    );
-    $expectedExtensions = [0 => 'gift',1 => 'csv'];
-
-    if (!isset($expectedExtensions[$file_format])) {
-        \FormaLms\lib\Forma::addError('Invalid format selected.');
-        Util::jump_to($back_url);
-    }
+    $import_file = !empty($_FILES['import_file']['tmp_name']) ? $_FILES['import_file']['tmp_name'] : null;
 
     if (!isset($_FILES['import_file']) || $_FILES['import_file']['error'] !== UPLOAD_ERR_OK) {
         \FormaLms\lib\Forma::addError('Please select a valid file to upload.');
-        Util::jump_to($back_url);
+        Util::jump_to('index.php?modname=test&op=importquest&idTest=' . $idTest . '&back_url=' . $back_coded);
     }
 
-    $expectedExt = $expectedExtensions[$file_format];
-    $extension   = strtolower(pathinfo($_FILES['import_file']['name'], PATHINFO_EXTENSION));
-
-    if ($extension !== $expectedExt) {
-        \FormaLms\lib\Forma::addError('The uploaded file must be a .' . $expectedExt . ' file.');
-       Util::jump_to($back_url);
+    $extension = strtolower(pathinfo($_FILES['import_file']['name'], PATHINFO_EXTENSION));
+    if ($extension === 'csv') {
+        $file_format = 1;
+    } elseif ($extension === 'gift') {
+        $file_format = 0;
+    } elseif ($extension === 'zip') {
+        $file_format = 1;
     }
 
     $import_result = $qb_man->import_quest($import_file, $file_format, $idTest, null, $autocreate_categories);
-
-    if (isset($import_result['error']) && $import_result['error'] === true) {
-         \FormaLms\lib\Forma::addError(htmlspecialchars($import_result['message']));
-    }
     fixQuestSequence();
 
     if (isset($import_result['error']) && $import_result['error'] === true) {
-        cout('<div class="import-error">' . htmlspecialchars($import_result['message']) . '</div>', 'content');
+        \FormaLms\lib\Forma::addError(htmlspecialchars($import_result['message']));
+        Util::jump_to('index.php?modname=test&op=importquest&idTest=' . $idTest . '&back_url=' . $back_coded);
     } else {
-        cout('<table id="import_result"><caption>' . $lang->def('_IMPORT') . '</caption>', 'content');
-        cout('<tr>'
-            . '<td>' . $lang->def('_QUEST_TYPE') . '</td>'
-            . '<td>' . $lang->def('_SUCCESS') . '</td>'
-            . '<td>' . $lang->def('_FAIL') . '</td>'
-            . '</tr>', 'content');
-        foreach ($import_result as $type_quest => $i_result) {
-            cout('<tr>'
-                . '<td>' . $lang->def('_QUEST_' . strtoupper($type_quest)) . '</td>'
-                . '<td>' . $i_result['success'] . '</td>'
-                . '<td>' . $i_result['fail'] . '</td>'
-                . '</tr>', 'content');
+        $total_success = 0;
+        if (is_array($import_result)) {
+            foreach ($import_result as $i_result) {
+                if (isset($i_result['success'])) {
+                    $total_success += (int)$i_result['success'];
+                }
+            }
         }
-        cout('</table>', 'content');
+        if ($total_success > 0) {
+            \FormaLms\lib\Forma::addSuccess('Successfully imported ' . $total_success . ' questions.');
+        } else {
+            \FormaLms\lib\Forma::addSuccess('Questions imported successfully.');
+        }
+        Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded);
     }
-
-    cout('</div>', 'content');
 }
 
 function exportquest()
@@ -2432,76 +1989,47 @@ function feedbackman()
     unset($categories[0]);
     $categories[0] = Lang::t('_TEST_TOTAL_SCORE', 'test');
 
-    $res .= getTitleArea([
-        $back_link_url => Lang::t('_TEST_SECTION', 'test'),
-        Lang::t('_FEEDBACK_MANAGEMENT', 'test'),
-    ], 'test')
-        . '<div class="std_block">'
-        . getBackUi($back_link_url, Lang::t('_BACK'));
-
-    if (empty($categories)) {
-        $res .= Lang::t('_NO_CATEGORIES_AVAILABLE');
-    } else {
+    $categories_data = [];
+    if (!empty($categories)) {
         $asrule = new AssessmentRuleManager($id_test);
         $data = $asrule->getRules();
 
-        $first = true;
-        foreach ($categories as $cat_id => $category) {
-            if ($first) {
-                $first = false;
-            } else {
-                $res .= '<br /><br />';
-            }
-
-            $res .= '<p>' . ($cat_id > 0 ? Lang::t('_TEST_QUEST_CATEGORY', 'test') . ': ' : '')
-                . '<b>' . $category . '</b></p>';
-
+        foreach ($categories as $cat_id => $category_name) {
+            $cat_rules = [];
             if (isset($data[$cat_id])) {
-                $tb = new Table(0, false);
-
-                $tb->addHead(
-                    [
-                        Lang::t('_SCORE', 'test'),
-                        Lang::t('_FEEDBACK_TEXT', 'test'),
-                        FormaLms\lib\Get::sprite('subs_mod', Lang::t('_MOD', 'standard'), Lang::t('_MOD', 'standard')),
-                        FormaLms\lib\Get::sprite('subs_del', Lang::t('_DEL', 'standard'), Lang::t('_DEL', 'standard')),
-                        //'<span class="ico-sprite subs_mod"><span>'.Lang::t('_MOD', 'standard').'</span></span>',
-                        //'<span class="ico-sprite subs_del"><span>'.Lang::t('_DEL', 'standard').'</span></span>',
-                    ],
-                    ['', '', 'image', 'image']
-                );
-
                 foreach ($data[$cat_id] as $row) {
-                    $row_ln = [];
-                    $row_ln[] = $row['from_score'] . ' - ' . $row['to_score'];
-                    $row_ln[] = stripslashes($row['feedback_txt']);
-                    $row_ln[] = '<a class="ico-sprite subs_mod" href="' .
-                        $url_base . 'editfbkrule&item_id=' . $row['rule_id'] .
-                        '"><span></span></a>';
-                    $row_ln[] = '<a id="del_rule_' . $row['rule_id'] .
-                        '" class="ico-sprite subs_del" href="' .
-                        $url_base . 'delfbkrule&item_id=' . $row['rule_id'] .
-                        '"><span></span></a>';
-                    $tb->addBody($row_ln);
+                    $cat_rules[] = [
+                        'rule_id' => $row['rule_id'],
+                        'from_score' => $row['from_score'],
+                        'to_score' => $row['to_score'],
+                        'feedback_txt' => stripslashes($row['feedback_txt']),
+                        'edit_url' => $url_base . 'editfbkrule&item_id=' . $row['rule_id'],
+                        'del_url' => $url_base . 'delfbkrule&item_id=' . $row['rule_id'] . '&confirm=1',
+                    ];
                 }
-
-                //$tb->addActionAdd('<a href="'.$url_base.'addfbkrule&cat_id='.$cat_id.'" class="ico-wt-sprite subs_add"><span>'.Lang::t('_ADD', 'test').'</span></a>');
-                $res .= $tb->getTable();
             }
 
-            $res .= '<div class="table-container-below">'
-                . '<a href="' . $url_base . 'addfbkrule&cat_id=' . $cat_id . '" class="ico-wt-sprite subs_add"><span>' . Lang::t('_ADD', 'test') . '</span></a>'
-                . '</div>';
+            $categories_data[] = [
+                'id' => $cat_id,
+                'name' => $category_name,
+                'add_url' => $url_base . 'addfbkrule&cat_id=' . $cat_id,
+                'rules' => $cat_rules,
+            ];
         }
     }
 
-    $res .= getBackUi($back_link_url, Lang::t('_BACK'))
-        . '</div>';
+    $header_data = getTestHeaderData($id_test, $back_url, 'feedbackman');
+    $template_data = array_merge($header_data, [
+        'categories' => $categories_data,
+    ]);
 
-    require_once _base_ . '/lib/lib.dialog.php';
-    setupHrefDialogBox('a[id^=del_rule_]');
+    $rendered_html = \FormaLms\appCore\Template\TwigManager::getInstance()->render(
+        'test_feedback_management.html.twig',
+        $template_data,
+        _templates_ . '/standard/layout/appLms/test'
+    );
 
-    $GLOBALS['page']->add($res, 'content');
+    $GLOBALS['page']->add('<div class="p-3">' . $rendered_html . '</div>', 'content');
 }
 
 function coursereportMan()

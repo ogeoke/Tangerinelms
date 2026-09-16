@@ -1,6 +1,6 @@
 <div class="container-fluid px-4 py-3">
     <div class="question-create-card">
-        <form id="form_add_quest" method="post" action="{{ form_action }}">
+        <form id="form_add_quest" method="post" action="{{ form_action|replace({'&amp;': '&'})|raw }}">
             <input type="hidden" name="authentic_request" value="{{ authentic_request }}">
             <input type="hidden" name="type_quest" value="{{ type_quest }}">
             {% if is_edit or is_associate_step2 %}

@@ -28,17 +28,6 @@ class LmsloggerAlmsController extends AlmsController
         return in_array(\FormaLms\lib\FormaUser::getCurrentUser()->getUserId(), getSpecialUsersArray());
     }
 
-    private function token()
-    {
-        if (empty($_SESSION['lmslogger_csrf'])) $_SESSION['lmslogger_csrf'] = bin2hex(random_bytes(24));
-        return $_SESSION['lmslogger_csrf'];
-    }
-
-    private function validToken($token)
-    {
-        return is_string($token) && hash_equals((string)($_SESSION['lmslogger_csrf'] ?? ''), $token);
-    }
-
     private function e($value)
     {
         return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
@@ -84,7 +73,7 @@ class LmsloggerAlmsController extends AlmsController
         $direction = \FormaLms\lib\Get::req('direction', DOTY_ALPHANUM, 'desc');
         $logs = $this->model->getAuditLogs($type, $filters, $page, $limit, $sort, $direction);
         $this->render('show', ['logrecords' => $logs, 'statistics' => $this->model->getStatistics(), 'actionsArr' => $actions,
-            'filters' => $filters, 'active_tab' => $tab, 'showSystemLogs' => $showSystem, 'sort' => $sort, 'direction' => $direction, 'csrfToken' => $this->token()]);
+            'filters' => $filters, 'active_tab' => $tab, 'showSystemLogs' => $showSystem, 'sort' => $sort, 'direction' => $direction]);
     }
 
     public function createLog($info = [])
@@ -219,7 +208,7 @@ class LmsloggerAlmsController extends AlmsController
 
     public function clearlog()
     {
-        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST' || !$this->specialUser() || !$this->validToken($_POST['csrf_token'] ?? null)) {
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST' || !$this->specialUser()) {
             Util::jump_to('index.php?r=alms/lmslogger/show&active_tab=systemlogs&result=err');
             return;
         }

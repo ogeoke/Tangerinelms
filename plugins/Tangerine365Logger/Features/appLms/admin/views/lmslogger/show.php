@@ -19,6 +19,17 @@ $sortLink = static function ($column, $label) use ($sort, $direction, $url, $e) 
     $next = ($sort === $column && $direction === 'asc') ? 'desc' : 'asc';
     return '<a href="' . $e($url(['sort' => $column, 'direction' => $next, 'page' => 1])) . '">' . $e($label) . ' <i data-lucide="chevrons-up-down" aria-hidden="true"></i></a>';
 };
+$resourceLabel = static function ($resourceUrl) {
+    $parsed = parse_url((string)$resourceUrl);
+    $path = $parsed['path'] ?? (string)$resourceUrl;
+    if (!empty($parsed['query'])) {
+        parse_str(html_entity_decode($parsed['query'], ENT_QUOTES, 'UTF-8'), $queryParameters);
+        if (!empty($queryParameters['r'])) {
+            return ($path ?: '/index.php') . '?r=' . $queryParameters['r'];
+        }
+    }
+    return $path ?: '—';
+};
 ?>
 <?php
 echo getContentHeader(
@@ -157,8 +168,7 @@ echo getContentHeader(
                 </tr>
                 </thead>
                 <tbody>
-                <?php foreach ($rows as $index => $log): $parsed = parse_url((string)$log['url']);
-                    $path = $parsed['path'] ?? $log['url']; ?>
+                <?php foreach ($rows as $index => $log): $resource = $resourceLabel($log['url']); ?>
                     <tr>
                         <td><?= number_format(($pagination['current_page'] - 1) * $pagination['limit'] + $index + 1); ?></td>
                         <td>
@@ -174,7 +184,7 @@ echo getContentHeader(
                         </td>
                         <td><?= $e($log['ip']); ?></td>
                         <td title="<?= $e($log['url']); ?>">
-                            <strong><?= $e($path ?: '—'); ?></strong><small><?= $e($log['event_type']); ?></small></td>
+                            <strong><?= $e($resource); ?></strong><small><?= $e($log['event_type']); ?></small></td>
                         <td>
                             <span class="audit-status audit-status--<?= $e($log['severity']); ?>"><i></i><?= $e(ucfirst($log['severity'])); ?></span>
                         </td>
@@ -209,8 +219,8 @@ echo getContentHeader(
 <div class="audit-modal" data-clear-modal hidden role="dialog" aria-modal="true" aria-labelledby="clear-log-title">
     <div><h2 id="clear-log-title">Clear System Logs?</h2>
         <p>This permanently removes all system audit records visible to this tenant and cannot be undone.</p>
-        <form method="post" action="index.php?r=alms/lmslogger/clearlog"><input type="hidden" name="csrf_token"
-                                                                                value="<?= $e($csrfToken); ?>">
+        <form method="post" action="index.php?r=alms/lmslogger/clearlog">
+            <?php echo Form::getAuthenticRequest('clearlog_form'); ?>
             <button type="button" class="audit-btn" data-clear-close>Cancel</button>
             <button type="submit" class="audit-btn audit-btn--danger">Permanently clear logs</button>
         </form>

@@ -262,7 +262,7 @@
 
 .status-legend li {
     display: grid;
-    grid-template-columns: 10px 1fr auto;
+    grid-template-columns: 10px minmax(0, 1fr) max-content;
     align-items: center;
     gap: 8px;
     padding: 7px 0;
@@ -270,8 +270,23 @@
     color: #314461;
 }
 
-.status-legend li strong {
+.status-legend__value {
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 3px;
+    white-space: nowrap;
+    text-align: right;
+}
+
+.status-legend__value strong {
     color: #10244a;
+}
+
+.status-legend__value small {
+    color: var(--dash-muted);
+    font-size: .7rem;
+    font-weight: 400;
 }
 
 .status-legend__presence {

@@ -7,6 +7,11 @@ $greeting = $hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good
 $displayName = \FormaLms\lib\FormaUser::getCurrentUser()->getUserName();
 $totalUsers = max(0, (int)$user_stats['all'] - 1);
 $maxCourseAccesses = !empty($top_courses) ? max(1, (int)$top_courses[0]['accesses']) : 1;
+$statusTotal = max(0, (int)($user_status_stats['total'] ?? 0));
+$statusPercentage = static function ($count) use ($statusTotal) {
+    $percentage = $statusTotal > 0 ? ((int)$count / $statusTotal) * 100 : 0;
+    return $percentage == 0 ? '0%' : number_format($percentage, 1) . '%';
+};
 $locale = FormaLangManager::getInstance()->getLanguageBrowsercode(Lang::get());
 $currentDate = class_exists('IntlDateFormatter')
         ? (new IntlDateFormatter($locale, IntlDateFormatter::FULL, IntlDateFormatter::NONE))->format(new DateTime())
@@ -106,14 +111,19 @@ $currentDate = class_exists('IntlDateFormatter')
                     </div>
                 </div>
                 <ul class="status-legend">
-                    <?php foreach ([['active', 'Active'], ['suspended', 'Suspended'], ['inactive', 'Inactive']] as $status) { ?>
+                    <?php foreach ([['active', 'Active'], ['suspended', 'Suspended'], ['inactive', 'Inactive']] as $status) {
+                        $statusCount = (int)($user_status_stats[$status[0]] ?? 0); ?>
                         <li><span
-                                class="status-dot status-dot--<?php echo $status[0]; ?>"></span><span><?php echo $status[1]; ?></span><strong><?php echo number_format($user_status_stats[$status[0]]); ?></strong>
+                                class="status-dot status-dot--<?php echo $status[0]; ?>"></span><span><?php echo $status[1]; ?></span><span
+                                class="status-legend__value"><strong><?php echo number_format($statusCount); ?></strong> <small>(<?php echo $statusPercentage($statusCount); ?>)</small></span>
                         </li><?php } ?>
-                    <li class="status-legend__presence"><span class="status-dot status-dot--online"></span><span>Online now</span><strong><?php echo number_format($user_status_stats['online']); ?></strong>
+                    <?php $onlineCount = (int)($user_status_stats['online'] ?? 0); ?>
+                    <li class="status-legend__presence"><span class="status-dot status-dot--online"></span><span>Online now</span><span
+                                class="status-legend__value"><strong><?php echo number_format($onlineCount); ?></strong> <small>(<?php echo $statusPercentage($onlineCount); ?>)</small></span>
                     </li>
-                    <li>
-                        <span class="status-dot status-dot--waiting"></span><span>Waiting approval</span><strong><?php echo number_format($user_status_stats['waiting']); ?></strong>
+                    <?php $waitingCount = (int)($user_status_stats['waiting'] ?? 0); ?>
+                    <li><span class="status-dot status-dot--waiting"></span><span>Waiting approval</span><span
+                                class="status-legend__value"><strong><?php echo number_format($waitingCount); ?></strong> <small>(<?php echo $statusPercentage($waitingCount); ?>)</small></span>
                     </li>
                 </ul>
             </div>
@@ -324,7 +334,14 @@ $this->widget('dialog', ['id' => 'certificate_dialog', 'width' => '700px', 'dyna
                 },
                 scales: {
                     xAxes: [{
-                        ticks: {fontColor: '#758197', fontSize: 9, maxRotation: 0, minRotation: 0, autoSkip: !showEveryMonth, maxTicksLimit: 12},
+                        ticks: {
+                            fontColor: '#758197',
+                            fontSize: 9,
+                            maxRotation: 0,
+                            minRotation: 0,
+                            autoSkip: !showEveryMonth,
+                            maxTicksLimit: 12
+                        },
                         gridLines: {color: '#edf0f4', zeroLineColor: '#e4e9f0'}
                     }],
                     yAxes: [{
@@ -374,7 +391,12 @@ $this->widget('dialog', ['id' => 'certificate_dialog', 'width' => '700px', 'dyna
                         data: enrollmentData.values,
                         backgroundColor: primary,
                         pointStyle: 'circle'
-                    }, {label: 'In progress', data: startData.values, backgroundColor: '#f59e0b', pointStyle: 'circle'}, {
+                    }, {
+                        label: 'In progress',
+                        data: startData.values,
+                        backgroundColor: '#f59e0b',
+                        pointStyle: 'circle'
+                    }, {
                         label: 'Completed',
                         data: completionData.values,
                         backgroundColor: '#22b573',
@@ -388,10 +410,10 @@ $this->widget('dialog', ['id' => 'certificate_dialog', 'width' => '700px', 'dyna
         new Chart(document.getElementById('user-status-chart'), {
             type: 'doughnut',
             data: {
-                labels: ['Active', 'Suspended', 'Inactive'],
+                labels: ['Active', 'Suspended', 'Inactive', 'Waiting approval'],
                 datasets: [{
-                    data: [<?php echo (int)$user_status_stats['active']; ?>,<?php echo (int)$user_status_stats['suspended']; ?>,<?php echo (int)$user_status_stats['inactive']; ?>],
-                    backgroundColor: ['#22b573', '#ef4444', '#94a3b8'],
+                    data: [<?php echo (int)($user_status_stats['active'] ?? 0); ?>,<?php echo (int)($user_status_stats['suspended'] ?? 0); ?>,<?php echo (int)($user_status_stats['inactive'] ?? 0); ?>,<?php echo (int)($user_status_stats['waiting'] ?? 0); ?>],
+                    backgroundColor: ['#22b573', '#ef4444', '#94a3b8', '#f59e0b'],
                     borderWidth: 0
                 }]
             },

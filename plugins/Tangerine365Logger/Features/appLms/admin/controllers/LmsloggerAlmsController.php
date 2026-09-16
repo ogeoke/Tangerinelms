@@ -13,8 +13,8 @@ class LmsloggerAlmsController extends AlmsController
     {
         $this->model = new LmsloggerAlms();
         $base = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tangerine365Logger/Features/appLms/admin/views/lmslogger/';
-        $this->cssPath = $base . 'lmslogger.css?v=1.1.0';
-        $this->jsPath = $base . 'lmslogger.js?v=1.1.0';
+        $this->cssPath = $base . 'lmslogger.css?v=1.1.1';
+        $this->jsPath = $base . 'lmslogger.js?v=1.1.1';
     }
 
     public function viewPath()
@@ -120,6 +120,42 @@ class LmsloggerAlmsController extends AlmsController
             return;
         }
         $this->render('viewlog', ['logDetails' => $log, 'view' => true]);
+    }
+
+    public function logdetails()
+    {
+        $log = $this->requestedLog();
+        header('Content-Type: application/json; charset=UTF-8');
+        header('Cache-Control: no-store, private');
+        if (!$log) {
+            http_response_code(404);
+            echo json_encode(['ok' => false, 'message' => 'Unable to load log details.']);
+            exit;
+        }
+
+        echo json_encode([
+            'ok' => true,
+            'log' => [
+                'id' => (int)$log['id'],
+                'action' => (string)($log['action'] ?? ''),
+                'logtype' => (string)($log['logtype'] ?? 'activity'),
+                'severity' => (string)($log['severity'] ?? 'info'),
+                'event_type' => (string)($log['event_type'] ?? ''),
+                'category' => (string)($log['category'] ?? ''),
+                'userid' => (string)($log['userid'] ?? ''),
+                'ip' => (string)($log['ip'] ?? ''),
+                'browser' => (string)($log['browser'] ?? ''),
+                'osplatform' => (string)($log['osplatform'] ?? ''),
+                'date' => !empty($log['created_at']) ? \Format::date($log['created_at'], 'datetime', true) : '',
+                'url' => (string)($log['url'] ?? ''),
+                'originatingfile' => (string)($log['originatingfile'] ?? ''),
+                'detail' => stripslashes((string)($log['detail'] ?? '')),
+                'debuginfo' => preg_replace('/<br\s*\/?>/i', "\n", stripslashes((string)($log['debuginfo'] ?? ''))),
+                'pdf_url' => 'index.php?r=alms/lmslogger/downloadlog&id=' . (int)$log['id'],
+                'text_url' => 'index.php?r=alms/lmslogger/exportlogtext&id=' . (int)$log['id'],
+            ],
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+        exit;
     }
 
     private function textFor(array $log)

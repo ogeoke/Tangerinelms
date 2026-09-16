@@ -166,10 +166,9 @@ $sortLink = static function ($column, $label) use ($sort, $direction, $url, $e) 
                         <td>
                             <span class="audit-status audit-status--<?= $e($log['severity']); ?>"><i></i><?= $e(ucfirst($log['severity'])); ?></span>
                         </td>
-                        <td><a class="audit-icon-btn"
-                               href="index.php?r=alms/lmslogger/viewlog&amp;id=<?= (int)$log['id']; ?>"
+                        <td><button class="audit-icon-btn" type="button" data-log-details="<?= (int)$log['id']; ?>"
                                title="View details" aria-label="View details for event <?= (int)$log['id']; ?>"><i
-                                        data-lucide="eye"></i></a></td>
+                                        data-lucide="eye"></i></button></td>
                     </tr>
                 <?php endforeach; ?></tbody>
             </table></div><?php endif; ?>
@@ -190,6 +189,7 @@ $sortLink = static function ($column, $label) use ($sort, $direction, $url, $e) 
                href="<?= $e($url(['page' => min($pagination['total_pages'], $current + 1)])); ?>">Next ›</a>
             </nav><?php endif; ?>
     </section>
+    <?php require __DIR__ . '/_drawer.php'; ?>
 </div>
 
 <div class="audit-modal" data-clear-modal hidden role="dialog" aria-modal="true" aria-labelledby="clear-log-title">

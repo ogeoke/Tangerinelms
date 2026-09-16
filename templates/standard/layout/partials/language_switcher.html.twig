@@ -1,3 +1,4 @@
+{% if googleTranslateEnabled %}
 <li class="dropdown custom-language-picker nav-item">
     <a href="#" class="waves-effect waves-light bg-theme nav-link dropdown-toggle d-flex align-items-center main-header-toggle" data-bs-toggle="dropdown" title="Change Language" id="langPickerDropdown">
         <span class="fi fi-us lang-toggle-flag" id="currentLangFlag"></span>
@@ -17,3 +18,4 @@
 <li class="nav-item d-lg-inline-flex align-items-center gtel" style="display: none !important;">
     <div id="google_translate_element" style="display: none !important;"></div>
 </li>
+{% endif %}

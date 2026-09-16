@@ -1,0 +1,107 @@
+<main class="upgrade-shell" id="database-upgrade-wizard"
+      data-ready="{{ upgradeReady ? '1' : '0' }}"
+      data-target-version="{{ fileVersion|e('html_attr') }}">
+  <header class="upgrade-page-header">
+    <span class="upgrade-brand-icon" aria-hidden="true"><i data-lucide="database"></i></span>
+    <div><h1>Tangerine365 – Database Upgrade</h1><p>Keep your system up to date and secure</p></div>
+  </header>
+
+  <div class="upgrade-layout">
+    <nav class="upgrade-stepper" aria-label="Upgrade progress">
+      {% set wizardSteps = [
+        ['System Check', 'Verify current environment'],
+        ['Upgrade', 'Run database migration'],
+        ['Completion', 'Finish and review result']
+      ] %}
+      {% for wizardStep in wizardSteps %}
+        <div class="upgrade-step {{ loop.first ? 'is-active' : '' }}" data-step-marker="{{ loop.index }}" aria-current="{{ loop.first ? 'step' : 'false' }}">
+          <span class="upgrade-step-number">{{ loop.index }}</span>
+          <span><strong>{{ wizardStep[0] }}</strong><small>{{ wizardStep[1] }}</small></span>
+        </div>
+      {% endfor %}
+    </nav>
+
+    <div class="upgrade-content">
+      <section class="upgrade-panel is-active" data-upgrade-step="1" aria-labelledby="upgrade-system-title">
+        <div class="upgrade-panel-heading">
+          <div><h2 id="upgrade-system-title">System Check</h2><p>Review your current system information and the detected version before proceeding.</p></div>
+          <label class="upgrade-language">{{ languageLabel }}
+            <select id="language" name="language">
+              {% for key, language in languages %}<option value="{{ key }}" {{ key == setLang ? 'selected' : '' }}>{{ language }}</option>{% endfor %}
+            </select>
+          </label>
+        </div>
+
+        <div class="upgrade-version-grid">
+          <article class="upgrade-version-card">
+            <span class="version-icon" aria-hidden="true"><i data-lucide="database"></i></span>
+            <div><small>{{ installedVersion }}</small><strong>{{ currentVersion }}</strong></div>
+          </article>
+          <span class="upgrade-version-arrow" aria-hidden="true"><i data-lucide="arrow-right"></i></span>
+          <article class="upgrade-version-card is-detected {{ upgradeClass }}">
+            <span class="version-icon" aria-hidden="true"><i data-lucide="rocket"></i></span>
+            <div><small>{{ detectedVersion }}</small><strong>{{ fileVersion }}</strong></div>
+            <span class="upgrade-badge">{{ upgradeTrigger ? 'Upgrade available' : (upgradeClass == 'none' ? 'Up to date' : 'Unavailable') }}</span>
+          </article>
+        </div>
+
+        <div class="upgrade-readiness {{ upgradeReady ? 'is-success' : 'is-error' }}" role="status">
+          <i data-lucide="{{ upgradeReady ? 'circle-check' : 'circle-x' }}" aria-hidden="true"></i>
+          <div><strong>{{ upgradeReady ? 'You can proceed with the upgrade' : 'The upgrade cannot proceed' }}</strong>
+            <span>{{ upgradeReady ? 'Your system meets the requirements for the database migration.' : upgradeResult|striptags }}</span></div>
+        </div>
+
+        <div class="upgrade-info-grid">
+          <article class="upgrade-info-card"><h3><i data-lucide="server" aria-hidden="true"></i> Server Information</h3>
+            <dl>
+              <div><dt>{{ serverSw }}</dt><dd>{{ serverSwInfo }}</dd></div>
+              <div><dt>{{ phpVersion }}</dt><dd class="status-{{ php }}">{{ phpVersionInfo }}</dd></div>
+              <div><dt>{{ databaseClientLabel }}</dt><dd class="status-{{ mysqlClient }}">{{ sqlClientVersion }}</dd></div>
+              <div><dt>{{ databaseServerLabel }}</dt><dd class="status-{{ mysql }}">{{ sqlServerVersion }}</dd></div>
+              <div><dt>{{ mbstringLabel }}</dt><dd class="status-{{ mbstring }}">{{ mbstringData }}</dd></div>
+              <div><dt>{{ mimeCtLabel }}</dt><dd class="status-{{ mimeCt }}">{{ mimeCtData }}</dd></div>
+              <div><dt>{{ fileInfoLabel }}</dt><dd class="status-{{ fileInfo }}">{{ fileInfoData }}</dd></div>
+              <div><dt>{{ ldapLabel }}</dt><dd class="status-{{ ldap }}">{{ ldapData }}</dd></div>
+              <div><dt>{{ openSslLabel }}</dt><dd class="status-{{ openssl }}">{{ openSslData }}</dd></div>
+              <div><dt>{{ phpTimezone }}</dt><dd>{{ phpTimezoneData }}</dd></div>
+            </dl>
+          </article>
+          <article class="upgrade-info-card"><h3><i data-lucide="code-2" aria-hidden="true"></i> PHP Information</h3>
+            <dl>
+              <div><dt>allow_url_fopen</dt><dd class="status-{{ allowUrlFopen }}">{{ allowUrlFopenData }}</dd></div>
+              <div><dt>allow_url_include</dt><dd>{{ allowUrlIncludeData }}</dd></div>
+              <div><dt>upload_max_filesize</dt><dd>{{ uploadMaxFilesizeData }}</dd></div>
+              <div><dt>post_max_size</dt><dd>{{ postMaxSizeData }}</dd></div>
+              <div><dt>max_execution_time</dt><dd>{{ maxExecutionTimeData }}</dd></div>
+              <div><dt>max_input_time</dt><dd>{{ maxInputTimeData }}</dd></div>
+              <div><dt>memory_limit</dt><dd>{{ memoryLimitData }}</dd></div>
+              <div><dt>display_errors</dt><dd>{{ displayErrorsData }}</dd></div>
+              <div><dt>file_uploads</dt><dd>{{ fileUploadsData }}</dd></div>
+            </dl>
+          </article>
+        </div>
+        <div class="upgrade-requirement-details">{{ checkFolderPerms|raw }}</div>
+        {{ Form_getHidden('checkRequirements','checkRequirements', checkRequirements) }}
+        {{ Form_getHidden('upgrade','upgrade', upgradeTrigger) }}
+        <div class="upgrade-actions"><button type="button" class="upgrade-btn is-secondary" id="generate-upgrade-lock"><i data-lucide="file" aria-hidden="true"></i> {{ generateLock }}</button>
+          <button type="button" class="upgrade-btn is-primary" id="upgrade-next" {{ not upgradeReady ? 'disabled' : '' }}>Next Step <i data-lucide="arrow-right" aria-hidden="true"></i></button></div>
+      </section>
+
+      <section class="upgrade-panel" data-upgrade-step="2" aria-labelledby="database-upgrade-title" hidden>
+        <div class="upgrade-panel-heading"><div><h2 id="database-upgrade-title">Database Upgrade</h2><p>This will run the necessary database migrations to upgrade your system.</p></div></div>
+        <div class="upgrade-warning"><i data-lucide="circle-alert" aria-hidden="true"></i><div><strong>Important</strong><span>It is recommended to take a full backup of your database before proceeding with the upgrade.</span></div></div>
+        <div class="upgrade-description"><p>You are going to upgrade Tangerine365 on your system. This process will run the required database migration scripts.</p><p>During the upgrade:</p><ul><li>Database structure and required data will be updated</li><li>Installed language data will be imported</li><li>The application version will be updated</li><li>The Twig cache will be cleared</li></ul></div>
+        <div class="upgrade-running" id="upgrade-running" hidden aria-live="polite"><h3>Updating your database. Do not close this window.</h3><div class="upgrade-progress" role="progressbar" aria-label="Database upgrade in progress"><span></span></div></div>
+        <div class="migration-log" id="migration-log-wrap" hidden><h3><i data-lucide="file-text" aria-hidden="true"></i> Migration Output</h3><pre id="migration-log" tabindex="0" aria-live="polite"></pre></div>
+        <div class="upgrade-actions"><button type="button" class="upgrade-btn is-secondary" id="upgrade-back"><i data-lucide="arrow-left" aria-hidden="true"></i> Back</button><button type="button" class="upgrade-btn is-primary" id="upgrade-start"><i data-lucide="play" aria-hidden="true"></i> Start Upgrade</button></div>
+      </section>
+
+      <section class="upgrade-panel" data-upgrade-step="3" aria-labelledby="upgrade-result-title" hidden>
+        <div class="upgrade-panel-heading"><div><h2 id="upgrade-result-title">Upgrade Completed</h2><p id="upgrade-result-subtitle">The database migration has been completed successfully.</p></div></div>
+        <div class="upgrade-readiness is-success" id="upgrade-result-banner" role="status"><i data-lucide="circle-check" aria-hidden="true"></i><div><strong>Upgrade Successful</strong><span>Your database has been upgraded to version {{ fileVersion }}.</span></div><time id="upgrade-completed-at"></time></div>
+        <div class="migration-log"><h3><i data-lucide="file-text" aria-hidden="true"></i> Migration Output</h3><pre id="migration-log-final" tabindex="0"></pre></div>
+        <div class="upgrade-actions"><a class="upgrade-btn is-primary" href="{{ Get_relPath('adm') }}/index.php"><i data-lucide="house" aria-hidden="true"></i> Return to Dashboard</a></div>
+      </section>
+    </div>
+  </div>
+</main>

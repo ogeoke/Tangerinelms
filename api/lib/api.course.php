@@ -2405,7 +2405,7 @@ class Course_API extends API
             $du = new \FormaLms\lib\FormaUser($username, $prefix);
             $this->session->set('last_enter', $user_info[ACL_INFO_LASTENTER]);
             $du->setLastEnter(date('Y-m-d H:i:s'));
-            $this->session->set('user_enter_mark', time());
+            $du->touchActivity(true);
             $du->loadUserSectionST();
             $du->saveInSession();
             $this->session->set('user', $du);

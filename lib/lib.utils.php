@@ -1616,6 +1616,37 @@ class EnvUtil
 
         return $envData[$key] ?? false;
     }
+
+    /**
+     * Read an environment flag using an explicit, safe boolean vocabulary.
+     * Missing and invalid values return the supplied default.
+     */
+    public static function getBool($key, $default = false, $filePath = null): bool
+    {
+        $value = self::getEnv($key, $filePath);
+
+        if (is_bool($value)) {
+            return $value;
+        }
+
+        if (is_int($value) && ($value === 0 || $value === 1)) {
+            return $value === 1;
+        }
+
+        if (!is_string($value)) {
+            return (bool) $default;
+        }
+
+        $normalized = strtolower(trim($value));
+        if (in_array($normalized, ['true', '1', 'yes', 'on'], true)) {
+            return true;
+        }
+        if (in_array($normalized, ['false', '0', 'no', 'off'], true)) {
+            return false;
+        }
+
+        return (bool) $default;
+    }
 }
 
 class Validator

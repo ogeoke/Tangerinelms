@@ -111,6 +111,10 @@ class TwigManager
         }
 
         $this->twig->addGlobal("clientConfig", $config);
+        $this->twig->addGlobal(
+            "googleTranslateEnabled",
+            \EnvUtil::getBool("ENABLE_GOOGLE_TRANSLATE", true)
+        );
 
         $this->twig->addGlobal("GLOBALS", $GLOBALS);
         $this->twig->addGlobal(

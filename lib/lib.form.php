@@ -66,8 +66,7 @@ class Form
       . ($enctype != '' ? ' enctype="' . $enctype . '"' : '')
       . $other . '>' . "\n"
       . '<div class="' . $css_content . '">' . "\n"
-
-      . '<input type="hidden" id="authentic_request_' . $id . '" name="authentic_request" value="' . Util::getSignature() . '" />';
+      . self::getAuthenticRequest($id);
   }
 
   /**
@@ -1610,6 +1609,11 @@ class Form
           . $button
           . '</div>';
   }
+
+    public static function getAuthenticRequest($id)
+    {
+        return '<input type="hidden" id="authentic_request_' . $id . '" name="authentic_request" value="' . Util::getSignature() . '" />';
+    }
 
 
 }

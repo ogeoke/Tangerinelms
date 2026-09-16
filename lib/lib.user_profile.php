@@ -4775,18 +4775,18 @@ class UserProfileData
 
     switch ($fal['online_satus']) {
       case PFL_POLICY_FREE:
-        $online = (strcmp($u_info[ACL_INFO_LASTENTER], date('Y-m-d H:i:s', time() - REFRESH_LAST_ENTER)) >= 0);
+        $online = (strcmp($u_info[ACL_INFO_LASTENTER], \FormaLms\lib\FormaUser::getOnlineUserCutoff()) >= 0);
         break;
       case PFL_POLICY_TEACHER:
         if ($is_teacher) {
-          $online = (strcmp($u_info[ACL_INFO_LASTENTER], date('Y-m-d H:i:s', time() - REFRESH_LAST_ENTER)) >= 0);
+          $online = (strcmp($u_info[ACL_INFO_LASTENTER], \FormaLms\lib\FormaUser::getOnlineUserCutoff()) >= 0);
         } else {
           $online = 'unk';
         }
         break;
       case PFL_POLICY_FRIENDS:
         if ($is_friend) {
-          $online = (strcmp($u_info[ACL_INFO_LASTENTER], date('Y-m-d H:i:s', time() - REFRESH_LAST_ENTER)) >= 0);
+          $online = (strcmp($u_info[ACL_INFO_LASTENTER], \FormaLms\lib\FormaUser::getOnlineUserCutoff()) >= 0);
         } else {
           $online = 'unk';
         }
@@ -4796,7 +4796,7 @@ class UserProfileData
         break;
       case PFL_POLICY_TEACHER_AND_FRIENDS:
         if ($is_friend || $is_teacher) {
-          $online = (strcmp($u_info[ACL_INFO_LASTENTER], date('Y-m-d H:i:s', time() - REFRESH_LAST_ENTER)) >= 0);
+          $online = (strcmp($u_info[ACL_INFO_LASTENTER], \FormaLms\lib\FormaUser::getOnlineUserCutoff()) >= 0);
         } else {
           $online = 'unk';
         }

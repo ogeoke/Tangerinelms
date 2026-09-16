@@ -258,7 +258,7 @@ class DashboardAdm extends Model
         }
         if (isset($stats_required['now_online'])) {
             $data->resetFieldFilter();
-            $data->addFieldFilter('lastenter', date('Y-m-d H:i:s', time() - REFRESH_LAST_ENTER), '>');
+            $data->addFieldFilter('lastenter', \FormaLms\lib\FormaUser::getOnlineUserCutoff(), '>');
             $users['now_online'] = $data->getTotalRows();
             if (($arr_users !== false) && (is_array($arr_users)) && (count($arr_users) > 0)) {
                 $data->setUserFilter($arr_users);
@@ -304,12 +304,8 @@ class DashboardAdm extends Model
      */
     public function getUserStatusStats()
     {
-        if ($this->users_filter !== false && empty($this->users_filter)) {
-            return ['total' => 0, 'active' => 0, 'suspended' => 0, 'inactive' => 0, 'waiting' => 0, 'online' => 0];
-        }
-
         $data = new PeopleDataRetriever($GLOBALS['dbConn'], $GLOBALS['prefix_fw']);
-        if (!empty($this->users_filter)) {
+        if ($this->users_filter !== false) {
             $data->setUserFilter($this->users_filter);
         }
 
@@ -326,9 +322,14 @@ class DashboardAdm extends Model
         $active = (int)$data->getTotalRows();
 
         $data->resetFieldFilter();
+        if ($this->users_filter !== false) {
+            // Restricted administrators are not always included in their managed-user list.
+            // Their own authenticated account still represents an online user in this tenant.
+            $data->setUserFilter([\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()]);
+        }
         $data->addFieldFilter('userid', 'Anonymous', '<>');
         $data->addFieldFilter('valid', 1);
-        $data->addFieldFilter('lastenter', date('Y-m-d H:i:s', time() - REFRESH_LAST_ENTER), '>');
+        $data->addFieldFilter('lastenter', \FormaLms\lib\FormaUser::getOnlineUserCutoff(), '>');
         $online = (int)$data->getTotalRows();
 
         return [

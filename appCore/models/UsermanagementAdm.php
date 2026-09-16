@@ -4096,7 +4096,7 @@ class UsermanagementAdm extends Model implements Accessible
             case 'online':
                 return sprintf(
                     " AND u.lastenter > '%s' ",
-                    date('Y-m-d H:i:s', time() - REFRESH_LAST_ENTER)
+                    \FormaLms\lib\FormaUser::getOnlineUserCutoff()
                 );
 
             case 'inactive':

@@ -32,7 +32,8 @@ require_once _base_ . "/lib/lib.acl.php";
 
 require_once _base_ . "/lib/lib.preference.php";
 
-define("REFRESH_LAST_ENTER", 600); //refresh the user last action every specified seconds
+define("REFRESH_LAST_ENTER", 120); // refresh the persisted activity timestamp every specified seconds
+define("ONLINE_USER_WINDOW", 300); // consider a user online for this many seconds after activity
 
 define("USER_QUOTA_INHERIT", -1);
 define("USER_QUOTA_UNLIMIT", 0);
@@ -42,6 +43,11 @@ define("_NOT_DELETED", 0);
 
 class FormaUser
 {
+    public static function getOnlineUserCutoff(): string
+    {
+        return date('Y-m-d H:i:s', time() - ONLINE_USER_WINDOW);
+    }
+
     private static $currentUser = null;
 
     private $sprefix;

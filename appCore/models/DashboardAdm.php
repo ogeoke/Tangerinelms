@@ -404,6 +404,64 @@ class DashboardAdm extends Model
         return $courses;
     }
 
+    /**
+     * Safe, high-level deployment information for the administrator dashboard.
+     */
+    public function getSystemInformation()
+    {
+        $environment = strtolower(trim((string) EnvUtil::getEnv('APP_ENV')));
+        $environmentLabels = [
+            'dev' => 'Development',
+            'development' => 'Development',
+            'prod' => 'Production',
+            'production' => 'Production',
+            'staging' => 'Staging',
+            'stage' => 'Staging',
+            'test' => 'Testing',
+            'testing' => 'Testing',
+            'local' => 'Local',
+            'qa' => 'QA',
+        ];
+        $environmentLabel = $environmentLabels[$environment] ?? ucwords(str_replace(['_', '-'], ' ', $environment ?: 'production'));
+
+        $driver = strtolower((string) getDatabaseDriver());
+        $serverVersion = trim((string) sql_get_server_info());
+        $databaseLabel = 'Database';
+        if ($driver === 'mssql') {
+            $databaseLabel = 'Microsoft SQL Server';
+            if (preg_match('/^(\d+)/', $serverVersion, $matches)) {
+                $releases = ['13' => '2016', '14' => '2017', '15' => '2019', '16' => '2022'];
+                $databaseLabel .= isset($releases[$matches[1]]) ? ' ' . $releases[$matches[1]] : ' ' . $matches[1];
+            }
+        } elseif ($driver === 'mysqli') {
+            $databaseLabel = stripos($serverVersion, 'mariadb') !== false ? 'MariaDB' : 'MySQL';
+            if (preg_match('/(\d+\.\d+)/', $serverVersion, $matches)) {
+                $databaseLabel .= ' ' . $matches[1];
+            }
+        }
+
+        $cloud = isCloudInstance();
+        $activeTenants = null;
+        if ($cloud) {
+            $now = date('Y-m-d H:i:s');
+            $query = "SELECT COUNT(DISTINCT s.tenant_id)
+                FROM core_tenant_subscriptions s
+                JOIN core_domain_configs d ON d.orgId = s.tenant_id
+                WHERE s.status = 'active'
+                    AND d.is_active = 1
+                    AND (s.end_date IS NULL OR s.end_date > '" . $now . "')";
+            list($activeTenants) = $this->db->fetch_row(sql_query($query));
+            $activeTenants = (int) $activeTenants;
+        }
+
+        return [
+            'environment' => $environmentLabel,
+            'deployment' => $cloud ? 'Cloud (Multi-tenant)' : 'Enterprise',
+            'database' => $databaseLabel,
+            'active_tenants' => $activeTenants,
+        ];
+    }
+
     public function getCoursesMonthsStats()
     {
         $output = [

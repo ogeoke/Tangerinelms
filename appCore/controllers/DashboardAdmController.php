@@ -108,6 +108,7 @@ class DashboardAdmController extends AdmController
             'course_months_stats' => $this->model->getCoursesMonthsStats(),
             'course_completions' => $this->model->getCourseCompletionCount(),
             'top_courses' => $this->model->getTopCourses(5),
+            'system_info' => $this->model->getSystemInformation(),
 
             'userdata_registrations_js' => $this->model->getUsersChartRegisterDataJS($charts_num_days),
 

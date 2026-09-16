@@ -469,6 +469,35 @@
 
 .system-info dd {
     margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 0;
+}
+
+.system-info dd > span:first-child {
+    min-width: 0;
+}
+
+.system-info__action {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    padding: 4px 9px;
+    border: 1px solid #f6c76c;
+    border-radius: 7px;
+    background: #fff4dc;
+    color: #9a5b00;
+    font-size: .68rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+}
+
+.system-info__action:hover {
+    background: #ffedc4;
+    color: #7a4700;
 }
 
 .reports-form {
@@ -642,6 +671,11 @@
 
     .system-info > div {
         grid-template-columns: 95px 1fr;
+    }
+
+    .system-info dd {
+        align-items: flex-start;
+        flex-wrap: wrap;
     }
 }
 

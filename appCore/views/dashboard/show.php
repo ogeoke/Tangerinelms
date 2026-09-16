@@ -14,8 +14,19 @@ $statusPercentage = static function ($count) use ($statusTotal) {
 };
 $locale = FormaLangManager::getInstance()->getLanguageBrowsercode(Lang::get());
 $currentDate = class_exists('IntlDateFormatter')
-        ? (new IntlDateFormatter($locale, IntlDateFormatter::FULL, IntlDateFormatter::NONE))->format(new DateTime())
-        : date('l, F j, Y');
+    ? (new IntlDateFormatter($locale, IntlDateFormatter::FULL, IntlDateFormatter::NONE))->format(new DateTime())
+    : date('l, F j, Y');
+$serverNow = new DateTime('now', new DateTimeZone(date_default_timezone_get()));
+if (class_exists('IntlDateFormatter')) {
+    $serverTimeFormatter = new IntlDateFormatter($locale, IntlDateFormatter::MEDIUM, IntlDateFormatter::SHORT, $serverNow->getTimezone()->getName());
+    $serverTime = $serverTimeFormatter->format($serverNow);
+} else {
+    $serverTime = $serverNow->format('M j, Y g:i A');
+}
+$timezoneAbbreviation = $serverNow->format('T');
+if ($timezoneAbbreviation !== '') {
+    $serverTime .= ' (' . $timezoneAbbreviation . ')';
+}
 ?>
 <main class="admin-dashboard" aria-labelledby="dashboard-title">
     <header class="dashboard-page-header">
@@ -209,22 +220,30 @@ $currentDate = class_exists('IntlDateFormatter')
             <dl class="system-info">
                 <div>
                     <dt>Version</dt>
-                    <dd><?php echo $escape($installed_version); ?> <span
+                    <dd><span><?php echo $escape($installed_version); ?></span><span
                                 class="status-badge status-badge--<?php echo $upgrade_trigger ? 'suspended' : 'active'; ?>"><?php echo $upgrade_trigger ? 'Upgrade required' : 'Up to date'; ?></span>
                     </dd>
                 </div>
                 <div>
                     <dt>Environment</dt>
-                    <dd><?php echo $escape(EnvUtil::getEnv('APP_ENV') ?: 'Production'); ?></dd>
+                    <dd><span><?php echo $escape($system_info['environment']); ?></span></dd>
                 </div>
                 <div>
-                    <dt>Server time</dt>
-                    <dd><?php echo $escape(Format::date(date('Y-m-d H:i:s'), 'datetime')); ?></dd>
-                </div><?php if ($upgrade_trigger) { ?>
-                    <div>
+                    <dt>Deployment</dt>
+                    <dd><span><?php echo $escape($system_info['deployment']); ?></span></dd>
+                </div>
+                <div>
                     <dt>Database</dt>
-                    <dd><a href="../upgrade">Upgrade database to <?php echo $escape($current_version); ?></a></dd>
-                    </div><?php } ?></dl>
+                    <dd><span><?php echo $escape($system_info['database']); ?></span><?php if ($upgrade_trigger) { ?><a class="system-info__action" href="../upgrade">Upgrade database</a><?php } ?></dd>
+                </div>
+                <div>
+                    <dt>Server Time</dt>
+                    <dd><span><?php echo $escape($serverTime); ?></span></dd>
+                </div>
+                <?php if ($system_info['active_tenants'] !== null) { ?>
+                    <div><dt>Active Tenants</dt><dd><span><?php echo number_format($system_info['active_tenants']); ?></span></dd></div>
+                <?php } ?>
+            </dl>
             <?php $pg = new PluginManager('licmgr');
             if ($pg::is_plugin_active('LicenseManager')) $pg->run('renderLicenseDetails'); ?>
         </section>

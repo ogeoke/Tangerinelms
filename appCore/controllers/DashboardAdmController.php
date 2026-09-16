@@ -67,7 +67,8 @@ class DashboardAdmController extends AdmController
         Util::get_css(FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css?v=' . time(), true, true);
         Util::get_js(FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/js/pages/statistic.js', true, true);
         Util::get_js(FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/vendor_components/chart.js-master/Chart.min.js', true, true);
-        $charts_num_days = 7;
+        // Load one year once; the dashboard period controls filter these points client-side.
+        $charts_num_days = 365;
 
         //check if there are any problems with technical configuration of the server
         $php_conf = ini_get_all();
@@ -98,24 +99,23 @@ class DashboardAdmController extends AdmController
             'file_version' => \FormaLms\lib\Version\VersionChecker::getFileVersion(),
             'current_version' => \FormaLms\lib\Version\VersionChecker::getCurrentVersion(),
             'installed_version' => \FormaLms\lib\Version\VersionChecker::getInstalledVersion(),
-            'upgrade_trigger' => (bool) \FormaLms\lib\Version\VersionChecker::compareVersions(false)['upgradeTrigger'],
+            'upgrade_trigger' => (bool)\FormaLms\lib\Version\VersionChecker::compareVersions(false)['upgradeTrigger'],
             'user_stats' => $this->model->getUsersStats(),
+            'user_status_stats' => $this->model->getUserStatusStats(),
+            'recent_users' => $this->model->getRecentUsers(5),
 
             'course_stats' => $this->model->getCoursesStats(),
             'course_months_stats' => $this->model->getCoursesMonthsStats(),
+            'course_completions' => $this->model->getCourseCompletionCount(),
+            'top_courses' => $this->model->getTopCourses(5),
+            'system_info' => $this->model->getSystemInformation(),
 
-            'userdata_accesses' => $this->json->encode($this->model->getUsersChartAccessData($charts_num_days)),
-            'userdata_accesses_js' => $this->model->getUsersChartAccessDataJS($charts_num_days),
-            'userdata_registrations' => $this->json->encode($this->model->getUsersChartRegisterData($charts_num_days)),
             'userdata_registrations_js' => $this->model->getUsersChartRegisterDataJS($charts_num_days),
 
-            'coursedata_subscriptions' => $this->json->encode($this->model->getCoursesChartSubscriptionData($charts_num_days)),
             'coursedata_subscriptions_js' => $this->model->getCoursesChartSubscriptionDataJS($charts_num_days),
 
-            'coursedata_startattendings' => $this->json->encode($this->model->getCoursesChartStartAttendingData($charts_num_days)),
             'coursedata_startattendings_js' => $this->model->getCoursesChartStartAttendingDataJS($charts_num_days),
 
-            'coursedata_completed' => $this->json->encode($this->model->getCoursesChartCompletedData($charts_num_days)),
             'coursedata_completed_js' => $this->model->getCoursesChartCompletedDataJS($charts_num_days),
 
             'permissions' => $this->permissions,
@@ -233,13 +233,13 @@ class DashboardAdmController extends AdmController
         $output['success'] = true;
         $output['message'] = '';
         $output['message'] .= '<b>' . Lang::t('_CERTIFICATE_VIEW_CAPTION', 'certificate') . ':</b> ' . (count($print) > 0
-            ? implode(', ', $print)
-            : Lang::t('_NONE', 'standard')
-        ) . '<br /><br />';
+                ? implode(', ', $print)
+                : Lang::t('_NONE', 'standard')
+            ) . '<br /><br />';
         $output['message'] .= '<b>' . Lang::t('_NEW_CERTIFICATE', 'certificate') . ':</b> ' . (count($relesable) > 0
-            ? implode(', ', $relesable)
-            : Lang::t('_NONE', 'standard')
-        ) . '<br /><br />';
+                ? implode(', ', $relesable)
+                : Lang::t('_NONE', 'standard')
+            ) . '<br /><br />';
 
         echo $this->json->encode($output);
     }

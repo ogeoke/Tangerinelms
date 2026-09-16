@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<LANGUAGES>
+    <DATE>20260915</DATE>
+    <LANG id="english">
+        <lang_code>english</lang_code>
+        <lang_description>English</lang_description>
+        <lang_charset>utf-8</lang_charset>
+        <lang_browsercode>en</lang_browsercode>
+        <lang_direction>ltr</lang_direction>
+        <platform id="all">
+            <module id="menu">
+                <key id="knowledgerepository&amp;_KNOWLEDGE_REPO" attributes="" save_date="2026-09-15 00:00:00"><![CDATA[Knowledge Repository]]></key>
+            </module>
+            <module id="menu_over">
+                <key id="knowledgerepository&amp;_KNOWLEDGE_REPO" attributes="" save_date="2026-09-15 00:00:00"><![CDATA[Knowledge Repository]]></key>
+            </module>
+        </platform>
+    </LANG>
+</LANGUAGES>

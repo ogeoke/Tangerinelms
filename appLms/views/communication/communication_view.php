@@ -1,4 +1,11 @@
-<?php defined('IN_FORMA') or exit('Direct access is forbidden.'); ?>
+<?php defined('IN_FORMA') or exit('Direct access is forbidden.'); 
+    $breadcrumbs = [
+        ['label' => 'Communication', 'url' => 'index.php?r=lms/communication/show'],
+        ['label' => $communication['title'], 'url' => '#']
+    ];
+
+echo getContentHeader("",  $breadcrumbs, '',  []);
+?>
 
 <div class="content-header">
     <input type="hidden" id="tenants_authentic_request" value="<?php echo \Util::getSignature(); ?>" />
@@ -13,13 +20,6 @@
                         <h3 class="box-title border-0 primary-color fw-bold">
                             <?php echo $communication['title']; ?>
                         </h3>
-                    </div>
-
-                    <div class="col-auto">
-                        <a href="index.php?r=lms/dashboard/show" class="forma-button">
-                            <i data-lucide="circle-arrow-left"></i>
-                            Back
-                        </a>
                     </div>
                 </div>
             </div>

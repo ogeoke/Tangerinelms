@@ -466,6 +466,7 @@ if (!function_exists('getWeeklyTimeChartData')) {
         $dayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
         $dayMap = [1 => 'Sun', 2 => 'Mon', 3 => 'Tue', 4 => 'Wed', 5 => 'Thu', 6 => 'Fri', 7 => 'Sat'];
         $hourData = array_fill_keys($dayLabels, 0);
+        $secondsData = array_fill_keys($dayLabels, 0);
         $totalSeconds = 0;
 
         if ($res && sql_num_rows($res) > 0) {
@@ -475,7 +476,8 @@ if (!function_exists('getWeeklyTimeChartData')) {
                 if ($label && isset($hourData[$label])) {
                     $hours = round($row['total_seconds'] / 3600, 2);
                     $hourData[$label] = $hours;
-                    $totalSeconds += $row['total_seconds'];
+                    $secondsData[$label] = (int)$row['total_seconds'];
+                    $totalSeconds += (int)$row['total_seconds'];
                 }
             }
         }
@@ -490,6 +492,7 @@ if (!function_exists('getWeeklyTimeChartData')) {
                 'data' => array_values($hourData)
             ]],
             'categories' => $dayLabels,
+            'seconds_by_day' => $secondsData,
             'total_seconds' => $totalSeconds,
             'total_time' => $totalTime
         ];

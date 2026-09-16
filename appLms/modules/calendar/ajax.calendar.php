@@ -36,18 +36,26 @@ switch ($op) {
             $day = $today['mday'];
         }
 
-        $m0 = $month - 2;
-        $y0 = $year;
+        $m0 = (int) $month - 2;
+        $y0 = (int) $year;
         if ($m0 < 1) {
             --$y0;
-            $m0 = 10;
+            $m0 += 12;
         }
 
-        $month = str_pad($month, 2, '0', STR_PAD_LEFT);
+        $m1 = (int) $month + 1;
+        $y1 = (int) $year;
+        if ($m1 > 12) {
+            ++$y1;
+            $m1 -= 12;
+        }
+
         $m0 = str_pad($m0, 2, '0', STR_PAD_LEFT);
+        $m1 = str_pad($m1, 2, '0', STR_PAD_LEFT);
+        $last_day_m1 = date('t', mktime(0, 0, 0, (int) $m1, 1, $y1));
 
         $start_date = "$y0-$m0-01 00:00:00";
-        $end_date = "$year-$month-31 23:59:59";
+        $end_date = "$y1-$m1-$last_day_m1 23:59:59";
 
         if ($calClass != 'core') {
             require_once _adm_ . '/lib/lib.calendar_' . $calClass . '.php';

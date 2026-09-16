@@ -2,7 +2,7 @@
 
 namespace Plugin\KnowledgeAssistant\Retrieval;
 
-use FormaLms\lib\Knowledge\KnowledgeService;
+use Plugin\KnowledgeRepository\KnowledgeService;
 
 final class DatabaseKnowledgeRetriever implements KnowledgeRetrieverInterface
 {

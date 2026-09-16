@@ -6,4 +6,5 @@
     <version>1.0</version>
     <description>This plugin is used for logging all emails within the Learning Management System (LMS).</description>
     <category>emaillogger</category>
+    <icon>mail</icon>
 </plugin_manifest>

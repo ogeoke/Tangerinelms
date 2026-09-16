@@ -126,17 +126,21 @@
     {# Password & Contact modal scripts #}
     <script>
         $(document).ready(function () {
-            const toggleBtn = document.querySelector("#togglePassword");
-            const pwdInput = document.querySelector("#password");
+            $(document).on("click", "#togglePassword", function () {
+                const pwdInput = document.querySelector("#password");
+                if (!pwdInput) return;
 
-            toggleBtn.addEventListener("click", () => {
-                const type = pwdInput.getAttribute("type") === "password" ? "text" : "password";
-                pwdInput.setAttribute("type", type);
-                toggleBtn.setAttribute("data-lucide", type === "password" ? "eye" : "eye-off");
-                lucide.createIcons({root: toggleBtn.parentElement});
+                const isPassword = pwdInput.type === "password";
+                const newType = isPassword ? "text" : "password";
+                pwdInput.type = newType;
+                pwdInput.setAttribute("type", newType);
 
-                const title = type === "password" ? "Show Password" : "Hide Password";
-                toggleBtn.setAttribute("title", title);
+                this.setAttribute("data-lucide", isPassword ? "eye-off" : "eye");
+                this.setAttribute("title", isPassword ? "Hide Password" : "Show Password");
+
+                if (window.lucide) {
+                    lucide.createIcons({root: this.parentElement});
+                }
             });
 
             const companyInput = document.getElementById('company_name');

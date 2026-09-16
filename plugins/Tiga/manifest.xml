@@ -6,4 +6,5 @@
     <version>1.0</version>
     <description>Training Incentive Gamification Application Plugin Module</description>
     <category>gamification</category>
+    <icon>trophy</icon>
 </plugin_manifest>

@@ -1,0 +1,1 @@
+-- Disabling preserves all repository data.

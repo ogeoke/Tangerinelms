@@ -51,6 +51,7 @@ class MultitenancyAdmController extends AdmController
         $packages = $this->model->getAllPackages();
         $tenantId = getCurrentTenantId();
         $activePackage = $this->model->getActiveSubscription($tenantId);
+        $courseLibrary = $this->model->getCourseLibrary();
 
         $viewfile = 'packages';
         if(isSuperAdmin()){
@@ -61,7 +62,8 @@ class MultitenancyAdmController extends AdmController
             'packages' => $packages,
             'activePackage' => $activePackage,
             'paymentSettings' => $this->model->getPaymentSettings(),
-            'model' => $this->model
+            'model' => $this->model,
+            'courseLibrary' => $courseLibrary
         ]);
     }
 
@@ -437,6 +439,8 @@ class MultitenancyAdmController extends AdmController
             $tenantId = null;
             $discounted_amount = 0;
             $original_amount = 0;
+            $userRangeId = null;
+            $courseLibraryEnabled = 0;
 
             foreach ($metadata as $field) {
                 if ($field['variable_name'] === 'frequency') {
@@ -449,6 +453,10 @@ class MultitenancyAdmController extends AdmController
                     $discounted_amount = $field['value'];
                 } elseif ($field['variable_name'] === 'original_amount') {
                     $original_amount = $field['value'];
+                } elseif ($field['variable_name'] === 'user_range_id') {
+                    $userRangeId = !empty($field['value']) ? (int)$field['value'] : null;
+                } elseif ($field['variable_name'] === 'course_library_enabled') {
+                    $courseLibraryEnabled = !empty($field['value']) ? 1 : 0;
                 }
             }
 
@@ -470,8 +478,22 @@ class MultitenancyAdmController extends AdmController
                 Util::jump_to('index.php?r=adm/multitenancy/packages');
             }
 
+            if ($userRangeId) {
+                $userRange = $this->model->getUserRangeById($userRangeId);
+                if (empty($userRange)) {
+                    Notification::error("Selected user range not found.");
+                    Util::jump_to('index.php?r=adm/multitenancy/packages');
+                    return;
+                }
+                if ((int)$userRange['package_id'] !== (int)$packageId) {
+                    Notification::error("Selected user range does not belong to this package.");
+                    Util::jump_to('index.php?r=adm/multitenancy/packages');
+                    return;
+                }
+            }
+
             try {
-                $subscriptionId = $this->model->applySubscription($tenantId, $packageId, $billingCycle, $startDate);
+                $subscriptionId = $this->model->applySubscription($tenantId, $packageId, $billingCycle, $startDate, $userRangeId, $courseLibraryEnabled);
 
                 $paidAt = new \DateTime($responseData['data']['paid_at']);
 
@@ -528,7 +550,8 @@ class MultitenancyAdmController extends AdmController
             $tenantId =  $metadata['tenant_id'];
             $discounted_amount = $metadata['discounted_amount'] ?? 0;
             $original_amount = $metadata['original_amount'] ?? 0;
-
+            $userRangeId = !empty($metadata['user_range_id']) ? (int)$metadata['user_range_id'] : null;
+            $courseLibraryEnabled = !empty($metadata['course_library_enabled']) ? 1 : 0;
 
             if (empty($billingCycle) || empty($transPackageId) || empty($tenantId)) {
                 Notification::error("Invalid request metadata. Please try again or contact the system administrator.");
@@ -547,8 +570,22 @@ class MultitenancyAdmController extends AdmController
                 Util::jump_to('index.php?r=adm/multitenancy/packages');
             }
 
+            if ($userRangeId) {
+                $userRange = $this->model->getUserRangeById($userRangeId);
+                if (empty($userRange)) {
+                    Notification::error("Selected user range not found.");
+                    Util::jump_to('index.php?r=adm/multitenancy/packages');
+                    return;
+                }
+                if ((int)$userRange['package_id'] !== (int)$packageId) {
+                    Notification::error("Selected user range does not belong to this package.");
+                    Util::jump_to('index.php?r=adm/multitenancy/packages');
+                    return;
+                }
+            }
+
             try {
-                $subscriptionId = $this->model->applySubscription($tenantId, $packageId, $billingCycle, $startDate);
+                $subscriptionId = $this->model->applySubscription($tenantId, $packageId, $billingCycle, $startDate, $userRangeId, $courseLibraryEnabled);
 
                 $paidAt = new \DateTime($responseData['data']['created_at']);
 
@@ -675,6 +712,17 @@ class MultitenancyAdmController extends AdmController
             }
             Notification::error($e->getMessage());
             Util::jump_to('index.php?r=adm/multitenancy/tenants');
+        }
+    }
+
+    public function save_course_library()
+    {
+        $this->checkUserAccess();
+
+        if ($this->model->saveCourseLibrary($this->requestObj)) {
+            Util::jump_to('index.php?r=adm/multitenancy/packages&result=ok');
+        } else {
+            Util::jump_to('index.php?r=adm/multitenancy/packages&result=err');
         }
     }
 

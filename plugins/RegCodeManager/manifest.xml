@@ -9,4 +9,5 @@
         linked to user emails, control access, and streamline onboarding to the LMS platform.
     </description>
     <category>AccessControl</category>
+    <icon>key-round</icon>
 </plugin_manifest>

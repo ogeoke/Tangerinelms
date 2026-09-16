@@ -310,6 +310,21 @@ class InstallAdm extends Model
         $params['uploadMaxFilesizeData'] = iniSizeToMb(ini_get('upload_max_filesize'));
         $params['postMaxSizeData'] = iniSizeToMb(ini_get('post_max_size'));
         $params['maxExecutionTimeData'] = ini_get('max_execution_time') . 's';
+        $params['maxInputTimeData'] = ini_get('max_input_time') . 's';
+        $params['memoryLimitData'] = ini_get('memory_limit');
+        $params['displayErrorsData'] = ini_get('display_errors') ? _ON : _OFF;
+        $params['fileUploadsData'] = ini_get('file_uploads') ? _ON : _OFF;
+        $params['upgradeReady'] = (bool)$params['checkRequirements'] && (bool)$params['upgradeTrigger'];
+
+        $dbType = (string)\FormaLms\lib\Get::cfg('db_type');
+        if ($dbType === 'mssql') {
+            $params['databaseClientLabel'] = 'Microsoft SQL Server Driver';
+            $params['databaseServerLabel'] = 'Microsoft SQL Server Version';
+        } else {
+            $databaseName = stripos((string)$params['sqlServerVersion'], 'mariadb') !== false ? 'MariaDB' : 'MySQL';
+            $params['databaseClientLabel'] = $databaseName . ' Client Version';
+            $params['databaseServerLabel'] = $databaseName . ' Server Version';
+        }
         $params['checkFolderPerms'] = $this->checkFolderPerm();
 
 

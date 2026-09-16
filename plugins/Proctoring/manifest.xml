@@ -6,4 +6,5 @@
     <version>1.0</version>
     <description>Proctoring plugin module</description>
     <category>proctoring</category>
+    <icon>shield-check</icon>
 </plugin_manifest>

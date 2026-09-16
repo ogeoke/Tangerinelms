@@ -6,4 +6,5 @@
     <version>1.0</version>
     <description>LMS Audit log Plugin Module</description>
     <category>lmslogger</category>
+    <icon>file-text</icon>
 </plugin_manifest>

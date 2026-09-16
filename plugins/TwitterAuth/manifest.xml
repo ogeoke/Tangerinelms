@@ -5,6 +5,7 @@
 	<name>TwitterAuth</name>
 	<version>1.0</version>
 	<category>authentication</category>
+	<icon>shell</icon>
 	<description>Twitter auth</description>
 	<link>http://www.joint-tech.it/</link>
 	<license>GNU General Public License version 2</license>

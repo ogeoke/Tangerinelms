@@ -256,8 +256,10 @@ class Certificates_API extends API
 
         if ($this->findAssignment($certificate, $idCertificate, $idCourse, $idUser)) {
             return $this->generationResponse(
+                $certificate,
                 $idCertificate,
                 $idCourse,
+                $idUser,
                 'Certificate has already been generated.'
             );
         }
@@ -273,7 +275,13 @@ class Certificates_API extends API
             return ['success' => false, 'message' => 'The certificate could not be generated.'];
         }
 
-        return $this->generationResponse($idCertificate, $idCourse, 'Certificate generated successfully.');
+        return $this->generationResponse(
+            $certificate,
+            $idCertificate,
+            $idCourse,
+            $idUser,
+            'Certificate generated successfully.'
+        );
     }
 
     private function findAssignment(Certificate $certificate, $idCertificate, $idCourse, $idUser)
@@ -320,8 +328,14 @@ class Certificates_API extends API
         return (int)$idCertificate . ':' . (int)$idCourse;
     }
 
-    private function generationResponse($idCertificate, $idCourse, $message)
+    private function generationResponse(Certificate $certificate, $idCertificate, $idCourse, $idUser, $message)
     {
+        $definition = $certificate->getCertificate($idCertificate);
+        $structure = $definition['cert_structure'] ?? null;
+        if (!is_array($structure) && !is_object($structure)) {
+            $structure = null;
+        }
+
         return [
             'success' => true,
             'message' => $message,
@@ -331,6 +345,12 @@ class Certificates_API extends API
                 'available' => true,
                 'generated' => true,
                 'downloadable' => true,
+                'design' => [
+                    'structure' => $structure,
+                    'orientation' => !empty($definition['orientation']) ? (string)$definition['orientation'] : 'P',
+                    'backgroundImage' => $this->backgroundImageUrl($definition['bgimage'] ?? ''),
+                ],
+                'substitutions' => $certificate->getSubstitutionArray($idUser, $idCourse, 0),
             ],
         ];
     }

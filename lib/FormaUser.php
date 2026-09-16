@@ -210,7 +210,7 @@ class FormaUser
 
             $result = sql_query($userCoursesQuery);
 
-            if (is_countable($result)) {
+            if ($result) {
                 foreach ($result as $userCourse) {
                     $userCourses[$userCourse["idCourse"]] = $userCourse;
                 }

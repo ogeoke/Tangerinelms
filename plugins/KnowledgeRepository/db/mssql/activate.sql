@@ -1,0 +1,1 @@
+-- Lifecycle registration is handled by Plugin::activate().

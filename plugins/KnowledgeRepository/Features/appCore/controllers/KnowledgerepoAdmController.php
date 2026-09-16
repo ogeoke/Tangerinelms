@@ -26,15 +26,16 @@ class KnowledgerepoAdmController extends AdmController
     /** @var array */
     protected $permissions;
 
-    /** @var \FormaLms\lib\Knowledge\KnowledgeAttachmentManager */
+    /** @var \Plugin\KnowledgeRepository\KnowledgeAttachmentManager */
     protected $attachmentManager;
 
-    /** @var \FormaLms\lib\Knowledge\KnowledgeService */
+    /** @var \Plugin\KnowledgeRepository\KnowledgeService */
     protected $service;
 
     public function init()
     {
-        if (!\FormaLms\lib\Knowledge\KnowledgeRepositoryFeature::isEnabled()) {
+        \Plugin\KnowledgeRepository\Plugin::bootstrap();
+        if (!\Plugin\KnowledgeRepository\Plugin::isAvailable()) {
             http_response_code(404);
             exit('Knowledge Repository is not available on this instance.');
         }
@@ -45,8 +46,8 @@ class KnowledgerepoAdmController extends AdmController
         require_once _base_ . '/lib/lib.json.php';
 
         $this->json = new Services_JSON();
-        $this->attachmentManager = new \FormaLms\lib\Knowledge\KnowledgeAttachmentManager();
-        $this->service = \FormaLms\lib\Knowledge\KnowledgeService::getInstance();
+        $this->attachmentManager = new \Plugin\KnowledgeRepository\KnowledgeAttachmentManager();
+        $this->service = \Plugin\KnowledgeRepository\KnowledgeService::getInstance();
 
         $this->permissions = [
             'view' => checkPerm('view', true, 'knowledgerepo', 'framework'),
@@ -57,10 +58,10 @@ class KnowledgerepoAdmController extends AdmController
             'manage_categories' => checkPerm('manage_categories', true, 'knowledgerepo', 'framework'),
             'manage_tags' => checkPerm('manage_tags', true, 'knowledgerepo', 'framework'),
         ];
-        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/knowledgerepo/knowledgerepo.css',true,true);
+        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeRepository/assets/knowledgerepo.css',true,true);
         Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/jquery/select2/select2.min.css', true, true);
         Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/jquery/select2/select2.full.min.js', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/knowledgerepo/knowledgerepo.pagination.js', true, true);
+        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeRepository/assets/knowledgerepo.pagination.js', true, true);
         Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js', true, true);
     }
 
@@ -1059,12 +1060,12 @@ class KnowledgerepoAdmController extends AdmController
         }
         unset($contentAttachments);
 
-        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/knowledgerepo/knowledgerepo.css');
+        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeRepository/assets/knowledgerepo.css');
 
         $embeds = [];
         foreach ($item['contents'] as $block) {
             if ($block['content_type'] === 'video') {
-                $embeds[$block['id']] = \FormaLms\lib\Knowledge\KnowledgeService::getInstance()->videoEmbedUrl((string)$block['content']);
+                $embeds[$block['id']] = \Plugin\KnowledgeRepository\KnowledgeService::getInstance()->videoEmbedUrl((string)$block['content']);
             }
         }
 
@@ -1080,6 +1081,11 @@ class KnowledgerepoAdmController extends AdmController
             'permissions' => $this->permissions,
             'analytics' => $this->model->getItemAnalytics((int)$item['id']),
         ]);
+    }
+
+    public function viewPath()
+    {
+        return _plugins_ . '/KnowledgeRepository/Features/appCore/views';
     }
 
     // -------------------------------------------------------------------------

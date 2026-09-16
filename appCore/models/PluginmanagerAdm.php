@@ -174,7 +174,7 @@ class PluginmanagerAdm extends Model
                     if (array_key_exists($name, $plugin_list)) {
                         $dependant_manifest = $this->getPluginFromDB($name, 'name');
                         $dependency['active'] = $dependant_manifest['active'];
-                        if (version_compare($version, $dependant_manifest['version']) > 0 || $dependant_manifest['active']) {
+                        if (version_compare($version, $dependant_manifest['version']) > 0 || !$dependant_manifest['active']) {
                             $check['dependencies'][] = $dependency;
                             break;
                         }

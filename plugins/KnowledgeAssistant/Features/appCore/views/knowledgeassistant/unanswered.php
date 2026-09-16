@@ -27,7 +27,7 @@ include __DIR__ . '/_tabs.php'; ?>
     <header class="ka-gap-table-toolbar"><span>Showing <?= (int)$from ?>&ndash;<?= (int)$to ?> of <?= (int)$total ?> unanswered questions</span><?php
         $queryParams = ['r' => 'adm/knowledgeassistant/unanswered', 'status' => $statusFilter, 'confidence' => $confidenceFilter];
         $selectId = 'ka_unanswered_per_page';
-        include _base_ . '/appCore/views/knowledgerepo/partials/_per_page.php';
+        include \Plugin\KnowledgeRepository\Plugin::adminView('knowledgerepo/partials/_per_page.php');
     ?></header>
     <div class="ka-table-wrap table-responsive">
         <table class="ka-table ka-unanswered-table">
@@ -66,5 +66,5 @@ include __DIR__ . '/_tabs.php'; ?>
                 </tr><?php endif; ?></tbody>
         </table>
     </div>
-    <?php $itemLabel = 'unanswered questions'; include _base_ . '/appCore/views/knowledgerepo/partials/_pagination.php'; ?>
+    <?php $itemLabel = 'unanswered questions'; include \Plugin\KnowledgeRepository\Plugin::adminView('knowledgerepo/partials/_pagination.php'); ?>
 </div>

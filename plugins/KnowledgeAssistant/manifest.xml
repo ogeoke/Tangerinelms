@@ -6,4 +6,10 @@
     <version>1.3.2</version>
     <description>Grounded AI assistance derived exclusively from the Knowledge Repository.</description>
     <category>knowledge</category>
+    <dependencies>
+        <dependency>
+            <name>KnowledgeRepository</name>
+            <version>1.0.0</version>
+        </dependency>
+    </dependencies>
 </plugin_manifest>

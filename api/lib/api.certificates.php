@@ -226,8 +226,8 @@ class Certificates_API extends API
             return ['success' => false, 'message' => 'Method not allowed.'];
         }
 
-        $idCertificate = isset($params[0]) ? (int)$params[0] : (int)($params['certificate_id'] ?? 0);
-        $idCourse = isset($params[1]) ? (int)$params[1] : (int)($params['course_id'] ?? 0);
+        $idCertificate = isset($params['certificate_id']) ? (int)$params['certificate_id'] : (int)($params['certificate_id'] ?? 0);
+        $idCourse = isset($params['course_id']) ? (int)$params['course_id'] : (int)($params['course_id'] ?? 0);
         if ($idCertificate <= 0 || $idCourse <= 0) {
             http_response_code(422);
             return ['success' => false, 'message' => 'A valid certificate and course are required.'];

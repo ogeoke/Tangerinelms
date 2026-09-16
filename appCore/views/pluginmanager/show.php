@@ -93,6 +93,16 @@
             return node;
         }
 
+        function blockedAction(label, message) {
+            var node = el('span', 'plugin-action-disabled', label);
+            node.setAttribute('role', 'button');
+            node.setAttribute('aria-disabled', 'true');
+            node.setAttribute('tabindex', '0');
+            node.setAttribute('title', message);
+            node.setAttribute('aria-label', label + ' unavailable. ' + message);
+            return node;
+        }
+
         function route(actionName, plugin) {
             return 'index.php?r=adm/pluginmanager/' + actionName + '&plugin=' + encodeURIComponent(plugin.name);
         }
@@ -145,19 +155,30 @@
             card.appendChild(el('p', 'plugin-card__description', plugin.description || 'No description provided.'));
             addDependencies(card, plugin);
             var footer = el('div', 'plugin-card__footer'), actions = el('div', 'plugin-card__actions');
+            var dependants = plugin.dependence_of ? Object.keys(plugin.dependence_of) : [];
+            var dependencyBlockMessage = dependants.length
+                ? 'First deactivate or uninstall the following dependent plugin' + (dependants.length > 1 ? 's' : '') + ': ' + dependants.join(', ') + '.'
+                : '';
             if (plugin.plugin_id) actions.appendChild(action('Settings', route('showSettings', plugin), 'plugin-button--settings'));
             if (plugin.plugin_id && String(plugin.core) === '0' && !plugin.version_error) {
-                actions.appendChild(action('Uninstall', route('uninstall', plugin), 'btn-danger', <?php echo json_encode(Lang::t('_PLUGIN_UNINSTALL_CONFIRMATION', 'configuration')); ?>));
+                if (dependants.length) actions.appendChild(blockedAction('Uninstall', dependencyBlockMessage));
+                else actions.appendChild(action('Uninstall', route('uninstall', plugin), 'btn-danger', <?php echo json_encode(Lang::t('_PLUGIN_UNINSTALL_CONFIRMATION', 'configuration')); ?>));
                 if (plugin.update) actions.appendChild(action('Update', route('update', plugin) + (plugin.online ? '&online=true' : ''), 'btn-success'));
                 if (String(plugin.active) === '1') {
-                    if (plugin.dependence_of && Object.keys(plugin.dependence_of).length) actions.appendChild(el('span', 'plugin-action-disabled', 'Deactivate')); else actions.appendChild(action('Deactivate', route('deactivate', plugin), 'btn-warning'));
-                } else if (plugin.dependencies_unsatisfied && plugin.dependencies_unsatisfied.length) actions.appendChild(el('span', 'plugin-action-disabled', 'Activate')); else actions.appendChild(action('Activate', route('activate', plugin), 'btn-success'));
+                    if (dependants.length) actions.appendChild(blockedAction('Deactivate', dependencyBlockMessage)); else actions.appendChild(action('Deactivate', route('deactivate', plugin), 'btn-warning'));
+                } else if (plugin.dependencies_unsatisfied && plugin.dependencies_unsatisfied.length) actions.appendChild(blockedAction('Activate', 'Activate all required dependencies first.')); else actions.appendChild(action('Activate', route('activate', plugin), 'btn-success'));
             } else if (!plugin.plugin_id) {
-                if (plugin.dependencies_unsatisfied && plugin.dependencies_unsatisfied.length) actions.appendChild(el('span', 'plugin-action-disabled', 'Install')); else actions.appendChild(action('Install', route('install', plugin), 'btn-success'));
+                if (plugin.dependencies_unsatisfied && plugin.dependencies_unsatisfied.length) actions.appendChild(blockedAction('Install', 'Install and activate all required dependencies first.')); else actions.appendChild(action('Install', route('install', plugin), 'btn-success'));
                 actions.appendChild(action('Delete', route('purge', plugin), 'btn-danger', <?php echo json_encode(Lang::t('_PLUGIN_PURGE_CONFIRMATION', 'configuration')); ?>));
             }
             if (plugin.version_error) actions.appendChild(el('span', 'plugin-error-badge', 'Version error'));
             footer.appendChild(actions);
+            if (dependants.length) {
+                var notice = el('div', 'plugin-dependant-notice');
+                notice.appendChild(icon('info'));
+                notice.appendChild(el('span', '', dependencyBlockMessage));
+                footer.appendChild(notice);
+            }
             if (plugin.plugin_id) {
                 var priority = el('form', 'plugin-priority');
                 priority.method = 'get';
@@ -556,6 +577,35 @@
         background: #e7ebef;
         color: #798694;
         font-size: 12px
+    }
+
+    .plugin-action-disabled {
+        cursor: not-allowed;
+        user-select: none
+    }
+
+    .plugin-action-disabled:focus {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 2px
+    }
+
+    .plugin-dependant-notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 7px;
+        margin-top: 10px;
+        padding: 8px 10px;
+        border-radius: 5px;
+        background: #fff7e6;
+        color: #805b16;
+        font-size: 11px;
+        line-height: 1.4
+    }
+
+    .plugin-dependant-notice svg {
+        flex: 0 0 14px;
+        width: 14px;
+        margin-top: 1px
     }
 
     .plugin-error-badge {

@@ -67,6 +67,7 @@ class DashboardBlockCoursesLms extends DashboardBlockLms
         $data = $this->getCommonViewData();
 
         $data['courses'] = $this->getCourses();
+        $data['isAdmin'] = isadmin();
 
         return $data;
     }

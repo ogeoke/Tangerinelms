@@ -26,7 +26,7 @@
                 <div id="test-filter-menu" class="test-filter-menu">
                     <div class="filter-menu-item active" data-type="all" data-acronym="all" data-name="All question types">All question types</div>
                     {% for typeKey, typeInfo in available_types %}
-                        <div class="filter-menu-item" data-type="{{ typeKey }}" data-acronym="{{ typeInfo.acronym }}" data-name="{{ typeInfo.name }}">{{ typeInfo.name }}</div>
+                        <div class="filter-menu-item" data-type="{{ typeKey }}" data-acronym="{{ typeInfo.acronym }}" data-name="{{ typeInfo.acronym }} - {{ typeInfo.name }}">{{ typeInfo.acronym }} - {{ typeInfo.name }}</div>
                     {% endfor %}
                 </div>
             </div>
@@ -35,7 +35,7 @@
         <div class="toolbar-right d-flex align-items-center gap-2">
             <!-- Export Dropdown -->
             <div class="test-export-wrapper position-relative">
-                <button type="button" id="test-export-btn" class="test-btn-outline" aria-haspopup="true" aria-expanded="false">
+                <button type="button" id="test-export-btn" class="forma-button forma-button-v1 btn-sm test-btn-outline" aria-haspopup="true" aria-expanded="false">
                     <i data-lucide="download" class="icon-sm"></i>
                     <span>Export</span>
                 </button>
@@ -59,20 +59,20 @@
             </div>
 
             <!-- Import Button -->
-            <a href="index.php?modname=test&amp;op=importquest&amp;idTest={{ idTest }}&amp;back_url={{ back_url_encoded }}" class="test-btn-outline">
+            <a href="index.php?modname=test&amp;op=importquest&amp;idTest={{ idTest }}&amp;back_url={{ back_url_encoded }}" class="forma-button forma-button-v1 btn-sm test-btn-outline">
                 <i data-lucide="upload" class="icon-sm"></i>
                 <span>Import</span>
             </a>
 
             <!-- Delete Selected Button -->
-            <button type="button" id="btn-delete-selected" class="test-btn-outline text-danger-outline" style="display: none;" data-idtest="{{ idTest }}" data-uriback="{{ uri_back }}">
+            <button type="button" id="btn-delete-selected" class="forma-button__action forma-delete btn-sm" style="display: none;" data-idtest="{{ idTest }}" data-uriback="{{ uri_back }}">
                 <i data-lucide="trash-2" class="icon-sm"></i>
                 <span id="delete-selected-text">Delete selected</span>
             </button>
 
             <!-- Add Question Dropdown Trigger -->
             <div class="test-add-question-wrapper position-relative">
-                <button type="button" id="btn-add-question-trigger" class="test-btn-primary" aria-haspopup="true" aria-expanded="false">
+                <button type="button" id="btn-add-question-trigger" class="forma-button btn-sm test-btn-primary" aria-haspopup="true" aria-expanded="false">
                     <i data-lucide="plus" class="icon-sm"></i>
                     <span>Add question</span>
                     <i data-lucide="chevron-down" class="btn-chevron icon-xs"></i>
@@ -131,7 +131,7 @@
                         <th class="col-category">Category</th>
                         <th class="col-question">Question</th>
                         <th class="col-order">Order</th>
-                        <th class="col-actions text-end">Actions</th>
+                        <th class="col-actions text-center">Actions</th>
                     </tr>
                 </thead>
                 <tbody id="test-questions-body">
@@ -179,8 +179,8 @@
                                 <td class="col-order">
                                     <span class="order-badge">{{ q.sequence }}</span>
                                 </td>
-                                <td class="col-actions text-end">
-                                    <div class="actions-group d-inline-flex align-items-center gap-2">
+                                <td class="col-actions text-center">
+                                    <div class="actions-group d-inline-flex justify-content-center align-items-center gap-2">
                                         <!-- Move Up -->
                                         {% if not loop.first %}
                                             <a href="index.php?modname=test&op=moveup&idQuest={{ q.idQuest }}{{ uri_back|raw }}" class="action-btn" title="Move Up">
@@ -205,14 +205,14 @@
 
                                         <!-- Edit -->
                                         {% if q.type_quest != 'break_page' %}
-                                            <a href="index.php?modname=test&op=modquest&idQuest={{ q.idQuest }}{{ uri_back|raw }}" class="action-btn action-edit" title="Edit Question">
+                                            <a href="index.php?modname=test&op=modquest&idQuest={{ q.idQuest }}{{ uri_back|raw }}" class="forma-button__action forma-edit action-btn action-edit" title="Edit Question">
                                                 <i data-lucide="pencil" class="icon-sm"></i>
                                             </a>
                                         {% endif %}
 
                                         <!-- Delete -->
                                         <a href="index.php?modname=test&op=delquest&idQuest={{ q.idQuest }}{{ uri_back|raw }}" 
-                                           class="action-btn action-delete" 
+                                           class="forma-button__action forma-delete action-btn action-delete" 
                                            title="Delete Question" 
                                            onclick="return confirm('Are you sure you want to delete this question?');">
                                             <i data-lucide="trash-2" class="icon-sm"></i>
@@ -232,7 +232,7 @@
                                 <h5 class="empty-state-title mb-1" id="test-filter-empty-title" style="font-size: 16px; font-weight: 600; color: #374151;">No questions found</h5>
                                 <p class="empty-state-desc text-muted small mb-3" id="test-filter-empty-desc">No questions found matching your filter.</p>
                                 <div>
-                                    <button type="button" class="test-btn-outline" id="btn-reset-filters" onclick="clearTestFilters()" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; font-size: 13px;">
+                                    <button type="button" class="forma-button forma-button-v1 btn-sm" id="btn-reset-filters" onclick="clearTestFilters()" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; font-size: 13px;">
                                         <i data-lucide="rotate-ccw" class="icon-xs"></i>
                                         <span>View all questions</span>
                                     </button>
@@ -268,7 +268,7 @@
                     {% endfor %}
                     <option value="{{ total_questions + 1 }}">as last</option>
                 </select>
-                <button type="submit" class="test-btn-outline btn-sm">Move</button>
+                <button type="submit" class="forma-button forma-button-v1 btn-sm">Move</button>
             </form>
         {% else %}
             <div></div>
@@ -276,18 +276,18 @@
 
         <!-- Secondary Bottom Action Buttons -->
         <div class="bottom-actions-group d-flex align-items-center gap-2">
-            <button type="button" class="test-btn-outline btn-sm" onclick="document.getElementById('btn-add-question-trigger').click()">
+            <button type="button" class="forma-button forma-button-v1 btn-sm" onclick="document.getElementById('btn-add-question-trigger').click()">
                 Add question
             </button>
-            <button type="button" class="test-btn-outline btn-sm" onclick="document.getElementById('test-export-btn').click()">
+            <button type="button" class="forma-button forma-button-v1 btn-sm" onclick="document.getElementById('test-export-btn').click()">
                 Export
             </button>
-            <a href="index.php?modname=test&op=importquest&idTest={{ idTest }}&back_url={{ back_url_encoded }}" class="test-btn-outline btn-sm">
+            <a href="index.php?modname=test&op=importquest&idTest={{ idTest }}&back_url={{ back_url_encoded }}" class="forma-button forma-button-v1 btn-sm">
                 Import
             </a>
             {% if total_questions > 0 %}
                 <a href="index.php?modname=test&op=clearquest&idTest={{ idTest }}{{ uri_back|raw }}" 
-                   class="test-btn-outline btn-sm text-danger-outline" 
+                   class="forma-button__action forma-delete btn-sm" 
                    onclick="return confirm('Are you sure you want to delete all questions?');">
                     Delete all questions
                 </a>
@@ -634,6 +634,8 @@ input[type="text"].test-search-input::placeholder {
     top: calc(100% + 6px);
     right: 0;
     min-width: 220px;
+    max-height: 380px;
+    overflow-y: auto;
     background: #ffffff;
     border: 1px solid #e5e7eb;
     border-radius: 14px;
@@ -642,6 +644,19 @@ input[type="text"].test-search-input::placeholder {
     z-index: 1050;
     display: none;
     animation: testMenuFadeIn 0.15s ease-out;
+}
+.test-add-dropdown-menu::-webkit-scrollbar,
+.test-action-dropdown-menu::-webkit-scrollbar {
+    width: 6px;
+}
+.test-add-dropdown-menu::-webkit-scrollbar-thumb,
+.test-action-dropdown-menu::-webkit-scrollbar-thumb {
+    background-color: #d1d5db;
+    border-radius: 9999px;
+}
+.test-add-dropdown-menu::-webkit-scrollbar-track,
+.test-action-dropdown-menu::-webkit-scrollbar-track {
+    background: transparent;
 }
 .test-add-dropdown-menu.show,
 .test-action-dropdown-menu.show {
@@ -703,8 +718,19 @@ input[type="text"].test-search-input::placeholder {
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
 }
 
+.test-table-card > .table-responsive {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
 .test-questions-table {
-    width: 100%;
+    width: 100% !important;
+    min-width: 100%;
+    margin: 0 !important;
     border-collapse: collapse;
     font-size: 13.5px;
     table-layout: fixed;
@@ -732,13 +758,61 @@ input[type="text"].test-search-input::placeholder {
 }
 
 /* Column Widths & Alignments */
-.test-questions-table .col-checkbox { width: 44px; text-align: center; }
-.test-questions-table .col-index { width: 44px; color: #6b7280; font-weight: 500; text-align: center; }
-.test-questions-table .col-type { width: 160px; font-weight: 500; white-space: nowrap; }
-.test-questions-table .col-category { width: 175px; white-space: nowrap; }
-.test-questions-table .col-question { width: auto; overflow: hidden; }
-.test-questions-table .col-order { width: 70px; text-align: center; }
-.test-questions-table .col-actions { width: 140px; text-align: right; white-space: nowrap; }
+.test-questions-table th.col-checkbox,
+.test-questions-table td.col-checkbox {
+    width: 48px;
+    padding: 0 !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+}
+.test-questions-table .form-check-custom {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+}
+.test-questions-table th.col-index,
+.test-questions-table td.col-index {
+    width: 44px;
+    padding: 0 !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+    color: #6b7280;
+    font-weight: 500;
+}
+.test-questions-table .col-type {
+    width: 160px;
+    font-weight: 500;
+    white-space: nowrap;
+    text-align: left;
+}
+.test-questions-table .col-category {
+    width: 175px;
+    white-space: nowrap;
+    text-align: left;
+}
+.test-questions-table .col-question {
+    width: auto;
+    overflow: hidden;
+    text-align: left;
+}
+.test-questions-table th.col-order,
+.test-questions-table td.col-order {
+    width: 70px;
+    text-align: center !important;
+    vertical-align: middle !important;
+    padding: 12px 6px;
+}
+.test-questions-table th.col-actions,
+.test-questions-table td.col-actions {
+    width: 175px;
+    text-align: center !important;
+    vertical-align: middle !important;
+    white-space: nowrap;
+    padding: 12px 8px;
+}
 
 /* Custom Checkbox */
 .form-check-custom input[type="checkbox"] {

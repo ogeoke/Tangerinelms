@@ -1,3 +1,40 @@
+{% set type_acronyms = {
+    'choice': 'SC',
+    'choice_multiple': 'MC',
+    'extended_text': 'ET',
+    'text_entry': 'TE',
+    'inline_choice': 'IC',
+    'upload': 'UP',
+    'associate': 'AS',
+    'title': 'TL',
+    'break_page': 'BR'
+} %}
+
+{% macro render_type_icon(typeKey, size) %}
+    {% set s = size|default(18) %}
+    {% if typeKey == 'choice' %}
+        <svg width="{{ s }}" height="{{ s }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+    {% elseif typeKey == 'choice_multiple' %}
+        <svg width="{{ s }}" height="{{ s }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    {% elseif typeKey == 'extended_text' %}
+        <svg width="{{ s }}" height="{{ s }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+    {% elseif typeKey == 'text_entry' %}
+        <svg width="{{ s }}" height="{{ s }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+    {% elseif typeKey == 'inline_choice' %}
+        <svg width="{{ s }}" height="{{ s }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h3v18h-3"/><path d="M8 21H5V3h3"/></svg>
+    {% elseif typeKey == 'upload' %}
+        <svg width="{{ s }}" height="{{ s }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/><polyline points="16 16 12 12 8 16"/></svg>
+    {% elseif typeKey == 'associate' %}
+        <svg width="{{ s }}" height="{{ s }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+    {% elseif typeKey == 'title' %}
+        <svg width="{{ s }}" height="{{ s }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/><path d="M6 20V4"/><path d="M18 20V4"/></svg>
+    {% elseif typeKey == 'break_page' %}
+        <svg width="{{ s }}" height="{{ s }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+    {% else %}
+        <svg width="{{ s }}" height="{{ s }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg>
+    {% endif %}
+{% endmacro %}
+
 <div class="container-fluid px-4 py-3">
     <div class="question-create-card">
         <form id="form_add_quest" method="post" action="{{ form_action|replace({'&amp;': '&'})|raw }}">
@@ -67,19 +104,9 @@
                             aria-expanded="false" 
                             {% if is_edit or is_associate_step2 %}disabled{% endif %}>
                         <span class="question-type-radio-icon">
-                            {% if is_multiple or type_quest == 'choice_multiple' %}
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="3" y="3" width="18" height="18" rx="3"/>
-                                    <polyline points="9 12 11.5 14.5 16 9.5"/>
-                                </svg>
-                            {% else %}
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <circle cx="12" cy="12" r="10"/>
-                                    <circle cx="12" cy="12" r="4" fill="currentColor"/>
-                                </svg>
-                            {% endif %}
+                            {{ _self.render_type_icon(type_quest, 18) }}
                         </span>
-                        <span class="question-type-current-label">{{ all_types[type_quest]|default(type_quest) }}</span>
+                        <span class="question-type-current-label">{% if type_acronyms[type_quest] %}{{ type_acronyms[type_quest] }} - {% endif %}{{ all_types[type_quest]|default(type_quest) }}</span>
                         {% if not is_edit and not is_associate_step2 %}
                             <span class="question-type-chevron">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -98,24 +125,10 @@
                                      role="menuitem" 
                                      tabindex="0">
                                     <div class="d-flex align-items-center gap-2">
-                                        <span class="menu-item-icon">
-                                            {% if typeKey == 'choice_multiple' %}
-                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                    <rect x="3" y="3" width="18" height="18" rx="3"/>
-                                                    {% if typeKey == type_quest %}
-                                                        <polyline points="9 12 11.5 14.5 16 9.5"/>
-                                                    {% endif %}
-                                                </svg>
-                                            {% else %}
-                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                                    <circle cx="12" cy="12" r="10"/>
-                                                    {% if typeKey == type_quest %}
-                                                        <circle cx="12" cy="12" r="4" fill="currentColor"/>
-                                                    {% endif %}
-                                                </svg>
-                                            {% endif %}
+                                        <span class="menu-item-icon text-primary-var">
+                                            {{ _self.render_type_icon(typeKey, 16) }}
                                         </span>
-                                        <span class="menu-item-text">{{ typeName }}</span>
+                                        <span class="menu-item-text">{% if type_acronyms[typeKey] %}{{ type_acronyms[typeKey] }} - {% endif %}{{ typeName }}</span>
                                     </div>
                                     {% if typeKey == type_quest %}
                                         <span class="menu-item-check">
@@ -163,7 +176,7 @@
 
             <!-- Form Controls Row: Category, Difficulty, Shuffle, Max answer time -->
             {% if type_quest != 'title' and not is_associate_step2 %}
-                <div class="question-options-grid mb-4">
+                <div class="question-options-grid {% if type_quest not in ['choice', 'choice_multiple', 'inline_choice', 'associate'] %}grid-3-cols{% endif %} mb-4">
                     <!-- Question category -->
                     <div class="form-group">
                         <label class="form-label question-field-label">Question category</label>
@@ -220,8 +233,6 @@
                                 </span>
                             </div>
                         </div>
-                    {% else %}
-                        <div></div>
                     {% endif %}
 
                     <!-- Max answer time -->
@@ -243,22 +254,8 @@
                 </div>
             {% endif %}
 
-            <!-- Sequence row -->
-            {% if not is_associate_step2 %}
-                <div class="form-group mb-4 question-sequence-group">
-                    <label class="form-label question-field-label">Sequence</label>
-                    <div class="input-with-icon">
-                        <span class="input-icon">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <line x1="4" y1="6" x2="20" y2="6"/>
-                                <line x1="4" y1="12" x2="14" y2="12"/>
-                                <line x1="4" y1="18" x2="8" y2="18"/>
-                            </svg>
-                        </span>
-                        <input type="number" name="sequence" value="{{ sequence|default(1) }}" class="form-control custom-input-styled" min="1">
-                    </div>
-                </div>
-            {% endif %}
+            <!-- Sequence (hidden) -->
+            <input type="hidden" name="sequence" value="{{ sequence|default(1) }}">
 
             {% if custom_fields and not is_associate_step2 %}
                 <div class="question-custom-fields mb-4">
@@ -300,11 +297,32 @@
                                         <input type="hidden" name="answer_id[{{ loop.index0 }}]" value="{{ answer.answer_id }}">
                                     {% endif %}
                                     <input type="hidden" name="comment[{{ loop.index0 }}]" value="{{ answer.comment|default('') }}">
-                                    <input type="hidden" name="score_correct[{{ loop.index0 }}]" value="{{ answer.score_correct|default('1.0') }}">
-                                    <input type="hidden" name="score_incorrect[{{ loop.index0 }}]" value="{{ answer.score_incorrect|default('0.0') }}">
                                     <span class="badge-correct-pill {% if not answer.is_correct %}d-none{% endif %}">Correct</span>
                                 </div>
-                                <button type="button" class="btn-delete-answer" title="Delete answer" aria-label="Delete answer">
+                                <div class="answer-score-stack d-flex flex-column gap-1 flex-shrink-0">
+                                    <div class="d-flex align-items-center justify-content-end gap-2">
+                                        <label for="score_correct_{{ loop.index0 }}" class="text-muted small fw-semibold mb-0 text-nowrap">If correct</label>
+                                        <input type="text" 
+                                               id="score_correct_{{ loop.index0 }}" 
+                                               name="score_correct[{{ loop.index0 }}]" 
+                                               value="{{ answer.score_correct|default('1.0') }}" 
+                                               class="form-control custom-input-styled text-center answer-score-input" 
+                                               placeholder="0.0">
+                                    </div>
+                                    <div class="d-flex align-items-center justify-content-end gap-2">
+                                        <label for="score_incorrect_{{ loop.index0 }}" class="text-muted small fw-semibold mb-0 text-nowrap">If wrong</label>
+                                        <div class="d-flex align-items-center gap-1">
+                                            <span class="text-danger fw-bold fs-6 leading-none">-</span>
+                                            <input type="text" 
+                                                   id="score_incorrect_{{ loop.index0 }}" 
+                                                   name="score_incorrect[{{ loop.index0 }}]" 
+                                                   value="{{ answer.score_incorrect|default('0.0') }}" 
+                                                   class="form-control custom-input-styled text-center answer-score-input" 
+                                                   placeholder="0.0">
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn-delete-answer forma-button__action forma-delete btn-sm" title="Delete answer" aria-label="Delete answer">
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <polyline points="3 6 5 6 21 6"/>
                                         <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
@@ -314,7 +332,7 @@
                         {% endfor %}
                     </div>
 
-                    <button type="button" id="btn-add-answer" class="btn btn-outline-add-answer mt-2">
+                    <button type="button" id="btn-add-answer" class="forma-button forma-button-v1 btn-sm mt-2">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="me-1">
                             <line x1="12" y1="5" x2="12" y2="19"/>
                             <line x1="5" y1="12" x2="19" y2="12"/>
@@ -372,30 +390,75 @@
                             </svg>
                         </div>
                         <div>
-                            <h4 class="answers-card-title mb-0">Expected Answer</h4>
-                            <p class="answers-card-subtitle mb-0">Specify the exact word or phrase that matches [answer], and set its scoring.</p>
+                            <h4 class="answers-card-title mb-0">Answers</h4>
+                            <p class="answers-card-subtitle mb-0">Specify the expected text matching [answer], feedback comments, and scoring.</p>
                         </div>
                     </div>
 
-                    <div class="mb-3">
-                        <label class="form-label question-field-label" for="text_entry_answer">Correct answer <span class="text-danger">*</span></label>
-                        <input type="text" id="text_entry_answer" name="answer" value="{{ answer|default('') }}" class="form-control custom-input-styled" placeholder="Enter expected text answer..." required>
-                    </div>
-
-                    <div class="row g-3 mb-3">
-                        <div class="col-md-6">
-                            <label class="form-label question-field-label" for="score_correct">Score if correct</label>
-                            <input type="text" id="score_correct" name="score_correct" value="{{ score_correct|default('1.0') }}" class="form-control custom-input-styled" placeholder="1.0">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label question-field-label" for="score_incorrect">Score if incorrect</label>
-                            <input type="text" id="score_incorrect" name="score_incorrect" value="{{ score_incorrect|default('0.0') }}" class="form-control custom-input-styled" placeholder="0.0">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="form-label question-field-label" for="text_entry_comment">Feedback / Comment (optional)</label>
-                        <textarea id="text_entry_comment" name="comment" class="form-control custom-input-styled" rows="2" placeholder="Optional feedback for this answer...">{{ comment|default('') }}</textarea>
+                    <div class="table-responsive">
+                        <table class="table text-entry-answer-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="col-correct text-center">Correct</th>
+                                    <th class="col-answer">Answer text</th>
+                                    <th class="col-comment">Comments</th>
+                                    <th class="col-score">Score</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="text-entry-row align-top">
+                                    <td class="text-center pt-3">
+                                        <div class="text-entry-correct-indicator" title="Correct answer" aria-label="Correct answer">
+                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                                <polyline points="20 6 9 17 4 12"/>
+                                            </svg>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <input type="text" 
+                                               id="answer" 
+                                               name="answer" 
+                                               value="{{ answer|default('') }}" 
+                                               class="form-control custom-input-styled text-entry-input" 
+                                               maxlength="255" 
+                                               placeholder="Expected text for [answer]..." 
+                                               required>
+                                    </td>
+                                    <td>
+                                        <textarea id="comment" 
+                                                  name="comment" 
+                                                  class="form-control custom-input-styled text-entry-input" 
+                                                  rows="3" 
+                                                  placeholder="Feedback or comment...">{{ comment|default('') }}</textarea>
+                                    </td>
+                                    <td>
+                                        <div class="text-entry-score-stack">
+                                            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                                                <label for="score_correct" class="text-muted small fw-semibold mb-0 text-nowrap">If correct</label>
+                                                <input type="text" 
+                                                       id="score_correct" 
+                                                       name="score_correct" 
+                                                       value="{{ score_correct|default('0.0') }}" 
+                                                       class="form-control custom-input-styled text-center text-entry-score-input" 
+                                                       placeholder="0.0">
+                                            </div>
+                                            <div class="d-flex align-items-center justify-content-between gap-2">
+                                                <label for="score_incorrect" class="text-muted small fw-semibold mb-0 text-nowrap">If wrong</label>
+                                                <div class="d-flex align-items-center gap-1">
+                                                    <span class="text-danger fw-bold fs-5 leading-none">-</span>
+                                                    <input type="text" 
+                                                           id="score_incorrect" 
+                                                           name="score_incorrect" 
+                                                           value="{{ score_incorrect|default('0.0') }}" 
+                                                           class="form-control custom-input-styled text-center text-entry-score-input" 
+                                                           placeholder="0.0">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             {% endif %}
@@ -441,7 +504,7 @@
                                         <input type="hidden" name="elem_b_id[{{ loop.index0 }}]" value="{{ pair.elem_b_id }}">
                                     {% endif %}
                                 </div>
-                                <button type="button" class="btn-delete-pair btn-delete-answer" title="Delete pair">
+                                <button type="button" class="btn-delete-pair btn-delete-answer forma-button__action forma-delete btn-sm" title="Delete pair">
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <polyline points="3 6 5 6 21 6"/>
                                         <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
@@ -451,7 +514,7 @@
                         {% endfor %}
                     </div>
 
-                    <button type="button" id="btn-add-pair" class="btn btn-outline-add-answer mt-2">
+                    <button type="button" id="btn-add-pair" class="forma-button forma-button-v1 btn-sm mt-2">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="me-1">
                             <line x1="12" y1="5" x2="12" y2="19"/>
                             <line x1="5" y1="12" x2="19" y2="12"/>
@@ -508,17 +571,20 @@
                                         </select>
                                     </div>
                                 </div>
-                                <div class="row g-3 mt-1">
+                                <div class="row g-3 mt-1 align-items-end">
                                     <div class="col-md-3">
-                                        <label class="form-label text-muted small mb-1">Score if correct</label>
-                                        <input type="text" name="score_correct[{{ i }}]" value="{{ ea.score_correct|default('1.0') }}" class="form-control custom-input-styled">
+                                        <label class="form-label text-muted small fw-semibold mb-1">If correct</label>
+                                        <input type="text" name="score_correct[{{ i }}]" value="{{ ea.score_correct|default('1.0') }}" class="form-control custom-input-styled text-center" placeholder="0.0">
                                     </div>
                                     <div class="col-md-3">
-                                        <label class="form-label text-muted small mb-1">Score if incorrect</label>
-                                        <input type="text" name="score_incorrect[{{ i }}]" value="{{ ea.score_incorrect|default('0.0') }}" class="form-control custom-input-styled">
+                                        <label class="form-label text-muted small fw-semibold mb-1">If wrong</label>
+                                        <div class="d-flex align-items-center gap-1">
+                                            <span class="text-danger fw-bold fs-6 leading-none">-</span>
+                                            <input type="text" name="score_incorrect[{{ i }}]" value="{{ ea.score_incorrect|default('0.0') }}" class="form-control custom-input-styled text-center" placeholder="0.0">
+                                        </div>
                                     </div>
                                     <div class="col-md-6">
-                                        <label class="form-label text-muted small mb-1">Comment (optional)</label>
+                                        <label class="form-label text-muted small fw-semibold mb-1">Comment (optional)</label>
                                         <input type="text" name="comment[{{ i }}]" value="{{ ea.comment|default('') }}" class="form-control custom-input-styled" placeholder="Optional explanation...">
                                     </div>
                                 </div>
@@ -531,7 +597,7 @@
             <!-- Action Buttons -->
             <div class="question-form-actions d-flex align-items-center gap-3">
                 {% if type_quest == 'associate' and not is_associate_step2 %}
-                    <button type="submit" name="do_association" value="1" class="btn btn-primary-save">
+                    <button type="submit" name="do_association" value="1" class="forma-button btn-sm">
                         Proceed to associations
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ms-1">
                             <line x1="5" y1="12" x2="19" y2="12"/>
@@ -539,7 +605,7 @@
                         </svg>
                     </button>
                 {% else %}
-                    <button type="submit" name="add_question" value="1" class="btn btn-primary-save">
+                    <button type="submit" name="add_question" value="1" class="forma-button btn-sm">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-1">
                             <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
                             <polyline points="17 21 17 13 7 13 7 21"/>
@@ -547,7 +613,7 @@
                         </svg>
                         Save changes
                     </button>
-                    <button type="submit" name="save_and_add_another" value="1" class="btn btn-outline-secondary-save">
+                    <button type="submit" name="save_and_add_another" value="1" class="forma-button forma-button-v1 btn-sm">
                         Save and add another
                     </button>
                 {% endif %}
@@ -557,6 +623,9 @@
 </div>
 
 <style>
+.question-create-card {
+    min-height: 520px;
+}
 .question-type-select-wrapper {
     position: relative;
     display: flex;
@@ -628,6 +697,8 @@ button.question-type-select-container.open .question-type-chevron {
     top: calc(100% + 6px);
     right: 0;
     min-width: 220px;
+    max-height: 380px;
+    overflow-y: auto;
     background: #ffffff;
     border: 1px solid #e5e7eb;
     border-radius: 14px;
@@ -636,6 +707,16 @@ button.question-type-select-container.open .question-type-chevron {
     z-index: 1050;
     display: none;
     animation: qtypeFadeIn 0.15s ease-out;
+}
+.question-type-dropdown-menu::-webkit-scrollbar {
+    width: 6px;
+}
+.question-type-dropdown-menu::-webkit-scrollbar-thumb {
+    background-color: #d1d5db;
+    border-radius: 9999px;
+}
+.question-type-dropdown-menu::-webkit-scrollbar-track {
+    background: transparent;
 }
 .question-type-dropdown-menu.show {
     display: block !important;
@@ -670,14 +751,14 @@ button.question-type-select-container.open .question-type-chevron {
     color: #111827;
 }
 .question-type-menu-item .menu-item-icon {
-    color: #9ca3af;
+    color: var(--color-primary, #166534);
     display: inline-flex;
     align-items: center;
     transition: color 0.15s ease;
 }
 .question-type-menu-item:hover .menu-item-icon,
 .question-type-menu-item:focus .menu-item-icon {
-    color: #4b5563;
+    color: var(--color-primary, #166534);
 }
 .question-type-menu-item.active {
     background-color: var(--color-primary-light, rgba(200, 64, 0, 0.08));

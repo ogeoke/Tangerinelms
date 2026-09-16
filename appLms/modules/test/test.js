@@ -119,15 +119,15 @@ document.addEventListener("DOMContentLoaded", function () {
     let currentFilterName = "All question types";
 
     const typeNameFallback = {
-        choice: "Single choice",
-        choice_multiple: "Multiple choice",
-        extended_text: "Extended text",
-        text_entry: "Text entry",
-        inline_choice: "Inline choice",
-        upload: "Upload file",
-        associate: "Association",
-        title: "Title",
-        break_page: "Break page"
+        choice: "SC - Single choice",
+        choice_multiple: "MC - Multiple choice",
+        extended_text: "ET - Extended text",
+        text_entry: "TE - Text entry",
+        inline_choice: "IC - Inline choice",
+        upload: "UP - Upload file",
+        associate: "AS - Association",
+        title: "TL - Title",
+        break_page: "BR - Page break"
     };
 
     if (filterBtn && filterMenu) {

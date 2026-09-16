@@ -19,7 +19,7 @@
                             </h5>
                         </div>
                         <div>
-                            <a href="{{ cat.add_url|raw }}" class="test-btn-outline btn-sm d-inline-flex align-items-center gap-1">
+                            <a href="{{ cat.add_url|raw }}" class="forma-button forma-button-v1 btn-sm d-inline-flex align-items-center gap-1">
                                 <i data-lucide="plus" class="icon-sm"></i>
                                 <span>Add</span>
                             </a>
@@ -43,7 +43,7 @@
                                 <tbody>
                                     {% for rule in cat.rules %}
                                         <tr>
-                                            <td>
+                                           <td>
                                                 <span class="badge bg-light text-dark border px-2 py-1">
                                                     {{ rule.from_score }} – {{ rule.to_score }}
                                                 </span>
@@ -55,10 +55,10 @@
                                             </td>
                                             <td class="text-end">
                                                 <div class="actions-group d-inline-flex align-items-center gap-2">
-                                                    <a href="{{ rule.edit_url|raw }}" class="action-btn action-edit" title="Edit feedback rule">
+                                                    <a href="{{ rule.edit_url|raw }}" class="forma-button__action forma-edit action-btn action-edit" title="Edit feedback rule">
                                                         <i data-lucide="pencil" class="icon-sm"></i>
                                                     </a>
-                                                    <a href="{{ rule.del_url|raw }}" class="action-btn action-delete" title="Delete feedback rule" onclick="return confirm('Are you sure you want to delete this feedback rule?');">
+                                                    <a href="{{ rule.del_url|raw }}" class="forma-button__action forma-delete action-btn action-delete" title="Delete feedback rule" onclick="return confirm('Are you sure you want to delete this feedback rule?');">
                                                         <i data-lucide="trash-2" class="icon-sm"></i>
                                                     </a>
                                                 </div>

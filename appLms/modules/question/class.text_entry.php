@@ -152,7 +152,7 @@ class TextEntry_Question extends Question
             'time_assigned' => $display_time,
             'sequence' => isset($_REQUEST['sequence']) ? (int)$_REQUEST['sequence'] : (int)$this->_getNextSequence($idTest),
             'answer' => isset($_REQUEST['answer']) ? $_REQUEST['answer'] : '',
-            'score_correct' => isset($_REQUEST['score_correct']) ? $_REQUEST['score_correct'] : '1.0',
+            'score_correct' => isset($_REQUEST['score_correct']) ? $_REQUEST['score_correct'] : '0.0',
             'score_incorrect' => isset($_REQUEST['score_incorrect']) ? $_REQUEST['score_incorrect'] : '0.0',
             'comment' => isset($_REQUEST['comment']) ? $_REQUEST['comment'] : '',
             'all_types' => $all_types,

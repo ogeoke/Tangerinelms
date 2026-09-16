@@ -161,10 +161,20 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (comment) comment.name = "comment[" + idx + "]";
 
                 const scoreCorrect = row.querySelector('input[name^="score_correct"]');
-                if (scoreCorrect) scoreCorrect.name = "score_correct[" + idx + "]";
+                if (scoreCorrect) {
+                    scoreCorrect.id = "score_correct_" + idx;
+                    scoreCorrect.name = "score_correct[" + idx + "]";
+                    const lblCorrect = row.querySelector('label[for^="score_correct"]');
+                    if (lblCorrect) lblCorrect.setAttribute("for", "score_correct_" + idx);
+                }
 
                 const scoreIncorrect = row.querySelector('input[name^="score_incorrect"]');
-                if (scoreIncorrect) scoreIncorrect.name = "score_incorrect[" + idx + "]";
+                if (scoreIncorrect) {
+                    scoreIncorrect.id = "score_incorrect_" + idx;
+                    scoreIncorrect.name = "score_incorrect[" + idx + "]";
+                    const lblIncorrect = row.querySelector('label[for^="score_incorrect"]');
+                    if (lblIncorrect) lblIncorrect.setAttribute("for", "score_incorrect_" + idx);
+                }
 
                 const ansId = row.querySelector('input[name^="answer_id"]');
                 if (ansId) ansId.name = "answer_id[" + idx + "]";
@@ -206,11 +216,32 @@ document.addEventListener("DOMContentLoaded", function () {
                     <div class="answer-input-container flex-grow-1 position-relative">
                         <input type="text" id="answer_${newIndex}" name="answer[${newIndex}]" value="" class="form-control answer-text-input" placeholder="Enter answer text...">
                         <input type="hidden" name="comment[${newIndex}]" value="">
-                        <input type="hidden" name="score_correct[${newIndex}]" value="1.0">
-                        <input type="hidden" name="score_incorrect[${newIndex}]" value="0.0">
                         <span class="badge-correct-pill d-none">Correct</span>
                     </div>
-                    <button type="button" class="btn-delete-answer" title="Delete answer" aria-label="Delete answer">
+                    <div class="answer-score-stack d-flex flex-column gap-1 flex-shrink-0">
+                        <div class="d-flex align-items-center justify-content-end gap-2">
+                            <label for="score_correct_${newIndex}" class="text-muted small fw-semibold mb-0 text-nowrap">If correct</label>
+                            <input type="text" 
+                                   id="score_correct_${newIndex}" 
+                                   name="score_correct[${newIndex}]" 
+                                   value="1.0" 
+                                   class="form-control custom-input-styled text-center answer-score-input" 
+                                   placeholder="0.0">
+                        </div>
+                        <div class="d-flex align-items-center justify-content-end gap-2">
+                            <label for="score_incorrect_${newIndex}" class="text-muted small fw-semibold mb-0 text-nowrap">If wrong</label>
+                            <div class="d-flex align-items-center gap-1">
+                                <span class="text-danger fw-bold fs-6 leading-none">-</span>
+                                <input type="text" 
+                                       id="score_incorrect_${newIndex}" 
+                                       name="score_incorrect[${newIndex}]" 
+                                       value="0.0" 
+                                       class="form-control custom-input-styled text-center answer-score-input" 
+                                       placeholder="0.0">
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-delete-answer forma-button__action forma-delete btn-sm" title="Delete answer" aria-label="Delete answer">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="3 6 5 6 21 6"/>
                             <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
@@ -300,7 +331,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     <div class="flex-grow-1">
                         <input type="text" name="elem_b[${newIdx}]" class="form-control custom-input-styled elem-b-input" placeholder="Group B match...">
                     </div>
-                    <button type="button" class="btn-delete-pair btn-delete-answer" title="Delete pair">
+                    <button type="button" class="btn-delete-pair btn-delete-answer forma-button__action forma-delete btn-sm" title="Delete pair">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="3 6 5 6 21 6"/>
                             <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>

@@ -107,6 +107,7 @@ class Question
             'upload' => 'Upload file',
             'associate' => 'Association',
             'title' => 'Title',
+            'break_page' => 'Page break',
         ];
     }
 

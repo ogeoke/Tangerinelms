@@ -45,6 +45,8 @@ class API
 
     protected $needAuthentication = true;
     protected $authenticated = false;
+    /** @var int|null User idst resolved from the validated API token. */
+    protected $authenticatedUserId = null;
     protected $buffer = '';
     protected \Symfony\Component\HttpFoundation\Request $request;
     public string $_buffer;
@@ -156,6 +158,8 @@ class API
                         return $result;
                     }
 
+                    $this->authenticatedUserId = (int)$data['id_user'];
+
                     // Hard-gate 2FA: a token still pending 2FA verification may only be used
                     // by the auth/twofa modules until the user completes the 2FA challenge.
                     // The gate only applies while the ENABLE_API_2FA env flag is on, so
@@ -195,6 +199,12 @@ class API
         }
 
         return $result;
+    }
+
+    /** Return the user identity established by token authentication. */
+    protected function getAuthenticatedUserId()
+    {
+        return $this->authenticatedUserId;
     }
 
     /**

@@ -258,7 +258,7 @@ class DashboardAdm extends Model
         }
         if (isset($stats_required['now_online'])) {
             $data->resetFieldFilter();
-            $data->addFieldFilter('lastenter', \FormaLms\lib\FormaUser::getOnlineUserCutoff(), '>');
+            $data->addFieldFilter(\FormaLms\lib\FormaUser::getOnlineUserField(), \FormaLms\lib\FormaUser::getOnlineUserCutoff(), '>=');
             $users['now_online'] = $data->getTotalRows();
             if (($arr_users !== false) && (is_array($arr_users)) && (count($arr_users) > 0)) {
                 $data->setUserFilter($arr_users);
@@ -329,7 +329,7 @@ class DashboardAdm extends Model
         }
         $data->addFieldFilter('userid', 'Anonymous', '<>');
         $data->addFieldFilter('valid', 1);
-        $data->addFieldFilter('lastenter', \FormaLms\lib\FormaUser::getOnlineUserCutoff(), '>');
+        $data->addFieldFilter(\FormaLms\lib\FormaUser::getOnlineUserField(), \FormaLms\lib\FormaUser::getOnlineUserCutoff(), '>=');
         $online = (int)$data->getTotalRows();
 
         return [

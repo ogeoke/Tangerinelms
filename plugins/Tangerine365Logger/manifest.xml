@@ -3,7 +3,8 @@
     <title>Tangerine365Logger</title>
     <author>Zercom Systems</author>
     <name>Tangerine365Logger</name>
-    <version>1.0</version>
+    <version>1.1.0</version>
     <description>LMS Audit log Plugin Module</description>
     <category>lmslogger</category>
+    <icon>file-text</icon>
 </plugin_manifest>

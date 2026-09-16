@@ -347,12 +347,13 @@ function insadvice()
         "
         INSERT INTO %s_advice
         (idCourse, author, title, description, posted, important)
-        VALUES (%d, %d, '%s', $description, '%s', %d)
+        VALUES (%d, %d, '%s', %s, '%s', %d)
         ",
         $GLOBALS['prefix_lms'],
         (int)$session->get('idCourse'),
         (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
         sanitizeData($_REQUEST['title']),
+        $description,
         date('Y-m-d H:i:s'),
         (int)$impo
     );
@@ -502,12 +503,13 @@ function upadvice()
         "
         UPDATE %s_advice
         SET title = '%s',
-            description = $description,
+            description = %s,
             important = %d
         WHERE idAdvice = %d
         ",
         $GLOBALS['prefix_lms'],
         sanitizeData($_REQUEST['title']),
+        $description,
         isset($_REQUEST['impo']) ? 1 : 0,
         (int) $_REQUEST['idAdvice']
     );

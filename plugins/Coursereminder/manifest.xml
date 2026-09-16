@@ -6,4 +6,5 @@
     <version>1.0</version>
     <description>This plugin introduces a new notification feature to automatically send custom reminders for courses.</description>
     <category>coursereminder</category>
+    <icon>calendar-days</icon>
 </plugin_manifest>

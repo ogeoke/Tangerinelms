@@ -38,6 +38,14 @@ class Plugin extends \FormaPlugin
 
     }
 
+    public static function update($pluginName = null, $pluginVersion = null)
+    {
+        parent::addSetting('lmslogger_enable_activitylogs', 'on_off', 10, 'on');
+        parent::addSetting('lmslogger_enable_systemlogs', 'on_off', 10, 'on');
+        parent::addRequest('alms', 'lmslogger', 'LmsloggerAlmsController', 'LmsloggerAlms');
+        return true;
+    }
+
     public static function uninstall()
     {
         // Code to handle plugin uninstallation

@@ -5,5 +5,6 @@
     <name>aichatbot</name>
     <version>1.0</version>
     <category>features</category>
+    <icon>bot</icon>
     <description>Internal Knowledge Repository AI Chatbot</description>
 </plugin_manifest>

@@ -18,7 +18,7 @@ class KnowledgeassistantAdmController extends AdmController
     public function init()
     {
         \Plugin\KnowledgeAssistant\Plugin::bootstrap();
-        if (!\FormaLms\lib\Knowledge\KnowledgeRepositoryFeature::isEnabled()) {
+        if (!\Plugin\KnowledgeAssistant\Plugin::repositoryAvailable()) {
             http_response_code(404);
             exit('Knowledge Assistant is not available on this instance.');
         }
@@ -206,8 +206,8 @@ class KnowledgeassistantAdmController extends AdmController
             . '&confidence=' . urlencode($confidence)
             . '&per_page=' . $perPage;
         $assetBase = \FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/';
-        Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/addons/knowledgerepo/knowledgerepo.css', true, true);
-        Util::get_js(\FormaLms\lib\Get::rel_path('base') . '/addons/knowledgerepo/knowledgerepo.pagination.js', true, true);
+        Util::get_css(\Plugin\KnowledgeRepository\Plugin::assetUrl('knowledgerepo.css'), true, true);
+        Util::get_js(\Plugin\KnowledgeRepository\Plugin::assetUrl('knowledgerepo.pagination.js'), true, true);
         Util::get_js($assetBase . 'knowledgeassistant-unanswered.js?v=' . (int)filemtime(_plugins_ . '/KnowledgeAssistant/assets/knowledgeassistant-unanswered.js'), true, true, 'text/javascript', 'defer');
         $this->render('unanswered', [
             'questions' => $result['items'], 'statusFilter' => $status, 'confidenceFilter' => $confidence,

@@ -6,5 +6,6 @@
 	<author>Joint Technologies</author>
 	<version>1.0</version>
 	<category>authentication</category>
+	<icon>key-round</icon>
 	<description>Google auth</description>
 </plugin_manifest>

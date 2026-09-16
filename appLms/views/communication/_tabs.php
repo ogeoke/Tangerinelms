@@ -1,3 +1,4 @@
+<?php echo getContentHeader('Communication', [['label' => 'Communication', 'url' => 'index.php?r=lms/communication/show']], '', []); ?>
 <div class="middlearea_container--margintop-small">
 	<?php
     $lmstab = $this->widget('lms_tab', [

@@ -6,7 +6,7 @@ $hour = (int)date('G');
 $greeting = $hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good evening');
 $displayName = \FormaLms\lib\FormaUser::getCurrentUser()->getUserName();
 $totalUsers = max(0, (int)$user_stats['all'] - 1);
-$maxCourseAccesses = !empty($top_courses) ? max(1, (int)$top_courses[0]['accesses']) : 1;
+$maxCourseAccesses = !empty($top_courses) ? max(0, (int)$top_courses[0]['accesses']) : 0;
 $statusTotal = max(0, (int)($user_status_stats['total'] ?? 0));
 $statusPercentage = static function ($count) use ($statusTotal) {
     $percentage = $statusTotal > 0 ? ((int)$count / $statusTotal) * 100 : 0;
@@ -165,11 +165,16 @@ if ($timezoneAbbreviation !== '') {
                 </div>
                 <a href="index.php?r=alms/course/show">View all</a></header>
             <ol class="top-courses"><?php foreach ($top_courses as $index => $course) {
-                    $width = round(((int)$course['accesses'] / $maxCourseAccesses) * 100); ?>
+                    $percentage = $maxCourseAccesses > 0
+                        ? round(((int)$course['accesses'] / $maxCourseAccesses) * 100, 1)
+                        : 0;
+                    $percentageLabel = $percentage == (int)$percentage
+                        ? (int)$percentage . '%'
+                        : number_format($percentage, 1) . '%'; ?>
                     <li><span class="top-courses__rank"><?php echo $index + 1; ?></span><span class="top-courses__icon"><i
                                 data-lucide="book-open"></i></span><span
-                            class="top-courses__name"><strong><?php echo $escape($course['name']); ?></strong><small><?php echo number_format($course['accesses']); ?> accesses</small></span><span
-                            class="top-courses__bar"><span style="width:<?php echo $width; ?>%"></span></span>
+                            class="top-courses__name"><strong><?php echo $escape($course['name']); ?></strong><small><?php echo number_format($course['accesses']); ?> accesses</small></span><span class="top-courses__progress"><span
+                            class="top-courses__bar"><span style="width:<?php echo $percentage; ?>%"></span></span><span class="top-courses__percentage"><?php echo $percentageLabel; ?></span></span>
                     </li><?php } ?><?php if (empty($top_courses)) { ?>
                     <li class="dashboard-empty">No course access data is available yet.</li><?php } ?></ol>
         </section>

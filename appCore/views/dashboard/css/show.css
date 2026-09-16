@@ -329,10 +329,18 @@
 
 .top-courses li {
     display: grid;
-    grid-template-columns: 26px 38px minmax(100px, 1fr) minmax(65px, .45fr);
+    grid-template-columns: 26px 38px minmax(100px, 1fr) minmax(125px, .55fr);
     align-items: center;
     gap: 10px;
     padding: 8px 0;
+}
+
+.top-courses__progress {
+    display: grid;
+    grid-template-columns: minmax(70px, 1fr) 42px;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
 }
 
 .top-courses__rank {
@@ -391,6 +399,15 @@
     height: 100%;
     background: var(--color-primary);
     border-radius: inherit;
+}
+
+.top-courses__percentage {
+    color: #263b5d;
+    font-size: .75rem;
+    font-weight: 600;
+    line-height: 1;
+    text-align: right;
+    white-space: nowrap;
 }
 
 .dashboard-table-wrap {
@@ -652,8 +669,9 @@
         grid-template-columns: 26px 34px minmax(120px, 1fr);
     }
 
-    .top-courses__bar {
-        display: none;
+    .top-courses__progress {
+        grid-column: 2 / 4;
+        width: 100%;
     }
 
     .reports-form {

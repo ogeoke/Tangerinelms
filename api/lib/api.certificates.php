@@ -135,27 +135,35 @@ class Certificates_API extends API
                 $structure = null;
             }
 
+            $data = [
+                'id' => $idCertificate,
+                'courseId' => $idCourse,
+                'course' => (string)($assignment['course_name'] ?? ''),
+                'title' => (string)($definition['name'] ?? ($assignment['cert_name'] ?? '')),
+                'identifier' => $definition['code'] ?? null,
+                'issueDate' => !empty($assignment['on_date']) ? date(DATE_ATOM, strtotime($assignment['on_date'])) : null,
+                'completionDate' => !empty($assignment['date_complete']) ? date(DATE_ATOM, strtotime($assignment['date_complete'])) : null,
+                'available' => true,
+                'generated' => $generated,
+                'downloadable' => $generated,
+            ];
+
+            // The certificate design can contain personalized/generated data.
+            // Do not expose it or its substitutions until this user owns the
+            // matching generated certificate assignment.
+            if ($generated) {
+                $data['design'] = [
+                    'structure' => $structure,
+                    'orientation' => !empty($definition['orientation']) ? (string)$definition['orientation'] : 'P',
+                    'backgroundImage' => $this->backgroundImageUrl($definition['bgimage'] ?? ''),
+                ];
+                $data['substitutions'] = $certificate->getSubstitutionArray($idUser, $idCourse, 0);
+            }
+
             return [
                 'success' => true,
                 'message' => 'Certificate fetched successfully',
-                'data' => [
-                    'id' => $idCertificate,
-                    'courseId' => $idCourse,
-                    'course' => (string)($assignment['course_name'] ?? ''),
-                    'title' => (string)($definition['name'] ?? ($assignment['cert_name'] ?? '')),
-                    'identifier' => $definition['code'] ?? null,
-                    'issueDate' => !empty($assignment['on_date']) ? date(DATE_ATOM, strtotime($assignment['on_date'])) : null,
-                    'completionDate' => !empty($assignment['date_complete']) ? date(DATE_ATOM, strtotime($assignment['date_complete'])) : null,
-                    'available' => true,
-                    'generated' => $generated,
-                    'downloadable' => $generated,
-                    'design' => [
-                        'structure' => $structure,
-                        'orientation' => !empty($definition['orientation']) ? (string)$definition['orientation'] : 'P',
-                        'backgroundImage' => $this->backgroundImageUrl($definition['bgimage'] ?? ''),
-                    ],
-                    'substitutions' => $certificate->getSubstitutionArray($idUser, $idCourse, 0),
-                ],
+                'data' => $data,
             ];
         } catch (\Throwable $e) {
             http_response_code(500);

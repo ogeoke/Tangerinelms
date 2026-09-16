@@ -12,7 +12,6 @@
  */
 
 use FormaLms\lib\FormaUser;
-use FormaLms\lib\Get;
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
@@ -54,14 +53,22 @@ class Certificates_API extends API
             require_once _lms_ . '/lib/lib.certificate.php';
             $certificate = new Certificate();
 
-            $assignments = $certificate->getAssignment(['id_user' => $idst]);
-            $assignments = is_array($assignments) ? $assignments : [];
+            // getAssignment() intentionally returns both already assigned and
+            // currently assignable certificates, as used by "My Certificates".
+            $certificates = (array)$certificate->getAssignment(['id_user' => $idst]);
+            $assigned = [];
+            foreach ((array)$certificate->getAssigned(['id_user' => $idst]) as $assignment) {
+                $assigned[$this->assignmentKey($assignment['id_certificate'], $assignment['id_course'])] = $assignment;
+            }
 
             $list = [];
-            foreach ($assignments as $cert) {
+            foreach ($certificates as $cert) {
                 if (!$certificate->certificateAvailableForUser($cert['id_certificate'], $cert['id_course'], $idst)) {
                     continue;
                 }
+
+                $assignment = $assigned[$this->assignmentKey($cert['id_certificate'], $cert['id_course'])] ?? null;
+                $generated = $assignment !== null;
 
                 $list[] = [
                     'id' => (int)$cert['id_certificate'],
@@ -69,9 +76,11 @@ class Certificates_API extends API
                     'course' => $cert['course_name'] ?? '',
                     'title' => $cert['cert_name'] ?? '',
                     'identifier' => $cert['cert_code'] ?? null,
-                    'issueDate' => !empty($cert['on_date']) ? date(DATE_ATOM, strtotime($cert['on_date'])) : null,
+                    'issueDate' => !empty($assignment['on_date']) ? date(DATE_ATOM, strtotime($assignment['on_date'])) : null,
                     'completionDate' => !empty($cert['date_complete']) ? date(DATE_ATOM, strtotime($cert['date_complete'])) : null,
-                    'downloadable' => true,
+                    'available' => true,
+                    'generated' => $generated,
+                    'downloadable' => $generated,
                 ];
             }
 
@@ -120,6 +129,7 @@ class Certificates_API extends API
             }
 
             $assignment = $this->findAssignment($certificate, $idCertificate, $idCourse, $idUser);
+            $generated = !empty($assignment);
             $structure = $definition['cert_structure'] ?? null;
             if (!is_array($structure) && !is_object($structure)) {
                 $structure = null;
@@ -136,7 +146,9 @@ class Certificates_API extends API
                     'identifier' => $definition['code'] ?? null,
                     'issueDate' => !empty($assignment['on_date']) ? date(DATE_ATOM, strtotime($assignment['on_date'])) : null,
                     'completionDate' => !empty($assignment['date_complete']) ? date(DATE_ATOM, strtotime($assignment['date_complete'])) : null,
-                    'downloadable' => true,
+                    'available' => true,
+                    'generated' => $generated,
+                    'downloadable' => $generated,
                     'design' => [
                         'structure' => $structure,
                         'orientation' => !empty($definition['orientation']) ? (string)$definition['orientation'] : 'P',
@@ -152,7 +164,7 @@ class Certificates_API extends API
     }
 
     /**
-     * Generate (when necessary) and stream an attained certificate PDF.
+     * Stream an already generated certificate PDF.
      * Route: GET /api/certificates/download/{certificateId}/{courseId}
      */
     public function download($params)
@@ -172,7 +184,27 @@ class Certificates_API extends API
             return ['success' => false, 'message' => 'Certificate not found.'];
         }
 
-        // This is the same owner-scoped generator/streamer used by My Certificates.
+        if (!$this->findAssignment($certificate, $idCertificate, $idCourse, $idUser)) {
+            // The availability check includes the same course enrollment/status,
+            // user-release and requirement rules used by "My Certificates".
+            if (!$this->isAvailableForUser($certificate, $idCertificate, $idCourse, $idUser)) {
+                http_response_code(404);
+                return ['success' => false, 'message' => 'Certificate not found.'];
+            }
+
+            http_response_code(409);
+            return [
+                'success' => false,
+                'message' => 'Certificate has not been generated yet.',
+                'data' => [
+                    'available' => true,
+                    'generated' => false,
+                    'downloadable' => false,
+                ],
+            ];
+        }
+
+        // send_certificate() now receives only an owner-scoped existing assignment.
         $substitutions = $certificate->getSubstitutionArray($idUser, $idCourse, 0);
         $result = $certificate->send_certificate($idCertificate, $idUser, $idCourse, $substitutions);
         if ($result === false) {
@@ -183,9 +215,62 @@ class Certificates_API extends API
         exit;
     }
 
+    /**
+     * Explicitly generate a certificate assignment without streaming a PDF.
+     * Route: POST /api/certificates/generate/{certificateId}/{courseId}
+     */
+    public function generate($params)
+    {
+        if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
+            http_response_code(405);
+            return ['success' => false, 'message' => 'Method not allowed.'];
+        }
+
+        $idCertificate = isset($params[0]) ? (int)$params[0] : (int)($params['certificate_id'] ?? 0);
+        $idCourse = isset($params[1]) ? (int)$params[1] : (int)($params['course_id'] ?? 0);
+        if ($idCertificate <= 0 || $idCourse <= 0) {
+            http_response_code(422);
+            return ['success' => false, 'message' => 'A valid certificate and course are required.'];
+        }
+
+        $idUser = (int)FormaUser::getCurrentUser()->getIdSt();
+        require_once _lms_ . '/lib/lib.certificate.php';
+        $certificate = new Certificate();
+
+        // Validate both the definition and its active course association before
+        // considering eligibility. certificateAvailableForUser() alone does not
+        // establish either relationship.
+        if (!$certificate->getCertificate($idCertificate)
+            || !in_array($idCourse, array_map('intval', $certificate->getCourseForCertificate($idCertificate)), true)) {
+            http_response_code(404);
+            return ['success' => false, 'message' => 'Certificate not found.'];
+        }
+
+        if ($this->findAssignment($certificate, $idCertificate, $idCourse, $idUser)) {
+            return $this->generationResponse(
+                $idCertificate,
+                $idCourse,
+                'Certificate has already been generated.'
+            );
+        }
+
+        if (!$this->isAvailableForUser($certificate, $idCertificate, $idCourse, $idUser)) {
+            http_response_code(403);
+            return ['success' => false, 'message' => 'Certificate is not available for this user.'];
+        }
+
+        $substitutions = $certificate->getSubstitutionArray($idUser, $idCourse, 0);
+        if (!$certificate->generate_certificate($idCertificate, $idUser, $idCourse, $substitutions)) {
+            http_response_code(500);
+            return ['success' => false, 'message' => 'The certificate could not be generated.'];
+        }
+
+        return $this->generationResponse($idCertificate, $idCourse, 'Certificate generated successfully.');
+    }
+
     private function findAssignment(Certificate $certificate, $idCertificate, $idCourse, $idUser)
     {
-        $assignments = $certificate->getAssignment([
+        $assignments = $certificate->getAssigned([
             'id_user' => (int)$idUser,
             'id_course' => (int)$idCourse,
             'id_certificate' => (int)$idCertificate,
@@ -199,6 +284,47 @@ class Certificates_API extends API
         }
 
         return [];
+    }
+
+    private function isAvailableForUser(Certificate $certificate, $idCertificate, $idCourse, $idUser)
+    {
+        if (!$certificate->certificateAvailableForUser($idCertificate, $idCourse, $idUser)) {
+            return false;
+        }
+
+        foreach ((array)$certificate->getAssignment([
+            'id_user' => (int)$idUser,
+            'id_course' => (int)$idCourse,
+            'id_certificate' => (int)$idCertificate,
+        ]) as $candidate) {
+            if ((int)$candidate['id_certificate'] === (int)$idCertificate
+                && (int)$candidate['id_course'] === (int)$idCourse
+                && (int)$candidate['id_user'] === (int)$idUser) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function assignmentKey($idCertificate, $idCourse)
+    {
+        return (int)$idCertificate . ':' . (int)$idCourse;
+    }
+
+    private function generationResponse($idCertificate, $idCourse, $message)
+    {
+        return [
+            'success' => true,
+            'message' => $message,
+            'data' => [
+                'id' => (int)$idCertificate,
+                'courseId' => (int)$idCourse,
+                'available' => true,
+                'generated' => true,
+                'downloadable' => true,
+            ],
+        ];
     }
 
     private function backgroundImageUrl($backgroundImage)

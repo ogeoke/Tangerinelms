@@ -3,7 +3,6 @@
     --audit-text: #14213d;
     --audit-muted: #667085;
     --audit-surface: #fff;
-    max-width: 1500px;
     margin: 0 auto;
     color: var(--audit-text);
     font-size: 14px

@@ -19,19 +19,28 @@ $sortLink = static function ($column, $label) use ($sort, $direction, $url, $e) 
     return '<a href="' . $e($url(['sort' => $column, 'direction' => $next, 'page' => 1])) . '">' . $e($label) . ' <i data-lucide="chevrons-up-down" aria-hidden="true"></i></a>';
 };
 ?>
+<?php
+echo getContentHeader(
+    'LMS Audit Logger',
+    [['label' => 'LMS Audit Logger', 'url' => 'index.php?r=alms/lmslogger/show']],
+    'Monitor user activity, system events and security-related actions.',
+    [
+        [
+            'label' => 'Export CSV',
+            'url' => 'index.php?' . http_build_query(array_merge($query, ['r' => 'alms/lmslogger/exportcsv'])),
+            'class' => 'audit-btn',
+            'icon' => '<i data-lucide="file-down"></i>',
+        ],
+        [
+            'label' => 'Settings',
+            'url' => 'index.php?r=adm/pluginmanager/showSettings&plugin=Tangerine365Logger',
+            'class' => 'audit-btn',
+            'icon' => '<i data-lucide="settings"></i>',
+        ],
+    ]
+);
+?>
 <div class="audit-page">
-    <header class="audit-heading">
-        <div><h1>LMS Audit Logger</h1>
-            <p>Monitor user activity, system events and security-related actions.</p></div>
-        <div class="audit-heading__actions">
-            <a class="audit-btn"
-               href="<?= $e('index.php?' . http_build_query(array_merge($query, ['r' => 'alms/lmslogger/exportcsv']))); ?>"><i
-                        data-lucide="file-down"></i> Export CSV</a>
-            <a class="audit-btn" href="index.php?r=adm/pluginmanager/showSettings&amp;plugin=Tangerine365Logger"><i
-                        data-lucide="settings"></i> Settings</a>
-        </div>
-    </header>
-
     <section class="audit-stats" aria-label="All audit event statistics">
         <?php foreach ([
                                ['database', 'Total Events', $statistics['total'], 'All-time', 'total'],

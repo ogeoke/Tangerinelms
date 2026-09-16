@@ -1,1 +1,9 @@
--- Uninstall intentionally preserves repository tables and uploaded files.
+IF OBJECT_ID('knowledge_views', 'U') IS NOT NULL DROP TABLE knowledge_views;
+IF OBJECT_ID('knowledge_attachments', 'U') IS NOT NULL DROP TABLE knowledge_attachments;
+IF OBJECT_ID('knowledge_item_relations', 'U') IS NOT NULL DROP TABLE knowledge_item_relations;
+IF OBJECT_ID('knowledge_item_tag', 'U') IS NOT NULL DROP TABLE knowledge_item_tag;
+IF OBJECT_ID('knowledge_faq_items', 'U') IS NOT NULL DROP TABLE knowledge_faq_items;
+IF OBJECT_ID('knowledge_contents', 'U') IS NOT NULL DROP TABLE knowledge_contents;
+IF OBJECT_ID('knowledge_tags', 'U') IS NOT NULL DROP TABLE knowledge_tags;
+IF OBJECT_ID('knowledge_items', 'U') IS NOT NULL DROP TABLE knowledge_items;
+IF OBJECT_ID('knowledge_categories', 'U') IS NOT NULL DROP TABLE knowledge_categories;

@@ -1,1 +1,9 @@
--- Uninstall intentionally preserves repository tables and uploaded files.
+DROP TABLE IF EXISTS knowledge_views;
+DROP TABLE IF EXISTS knowledge_attachments;
+DROP TABLE IF EXISTS knowledge_item_relations;
+DROP TABLE IF EXISTS knowledge_item_tag;
+DROP TABLE IF EXISTS knowledge_faq_items;
+DROP TABLE IF EXISTS knowledge_contents;
+DROP TABLE IF EXISTS knowledge_tags;
+DROP TABLE IF EXISTS knowledge_items;
+DROP TABLE IF EXISTS knowledge_categories;

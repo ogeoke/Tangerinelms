@@ -1,1 +1,1 @@
--- Uninstall intentionally preserves repository tables and uploaded files.
+-- Driver-specific cleanup is located in db/mysqli and db/mssql.

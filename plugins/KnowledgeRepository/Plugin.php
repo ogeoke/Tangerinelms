@@ -73,9 +73,9 @@ class Plugin extends \FormaPlugin
 
     public static function uninstall()
     {
-        // Repository tables and _files_/appLms/knowledgerepo are deliberately
-        // retained. They may contain production content and can be adopted by
-        // a later reinstall. Plugin Manager removes requests, menus and roles.
+        // Plugin Manager runs the driver-specific uninstall script before this
+        // method and removes requests, menus and roles. Uploaded files are left
+        // on disk so administrators can archive or remove them separately.
         return true;
     }
 

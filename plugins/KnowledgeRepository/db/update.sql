@@ -1,0 +1,1 @@
+-- Tables are adopted in place; version-specific upgrades are handled by Plugin::update().

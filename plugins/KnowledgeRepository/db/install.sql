@@ -1,0 +1,1 @@
+-- Schema is retained in the historical core migration and adopted by Plugin::install().

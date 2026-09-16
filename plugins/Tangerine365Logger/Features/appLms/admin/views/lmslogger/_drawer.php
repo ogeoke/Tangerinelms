@@ -31,7 +31,7 @@
                     <article><i data-lucide="user-round" aria-hidden="true"></i>
                         <div><small>User</small><strong data-detail-user></strong></div>
                     </article>
-                    <article><i data-lucide="network" aria-hidden="true"></i>
+                    <article class="audit-detail__card--source"><i data-lucide="network" aria-hidden="true"></i>
                         <div><small>Source</small><strong data-detail-ip></strong><span>IP Address</span></div>
                         <button type="button" class="audit-copy" data-copy-field="ip" aria-label="Copy IP address"><i
                                     data-lucide="copy"></i></button>
@@ -57,15 +57,15 @@
                         </div>
                         <div>
                             <dt>URL</dt>
-                            <dd><span data-detail-url></span>
-                                <button type="button" class="audit-copy" data-copy-field="url"><i
+                            <dd class="audit-detail__value-copy"><span data-detail-url></span>
+                                <button type="button" class="audit-copy" data-copy-field="url" aria-label="Copy URL"><i
                                             data-lucide="copy"></i> Copy
                                 </button>
                             </dd>
                         </div>
                         <div>
                             <dt>Originating File</dt>
-                            <dd><span data-detail-file></span>
+                            <dd class="audit-detail__value-copy"><span data-detail-file></span>
                                 <button type="button" class="audit-copy" data-copy-field="originatingfile"><i
                                             data-lucide="copy"></i> Copy
                                 </button>
@@ -88,6 +88,7 @@
                                 data-lucide="download"></i> Download Log as PDF</a><a class="audit-btn"
                                                                                       data-detail-text><i
                                 data-lucide="download"></i> Download Log as Text</a></div>
+                <div class="audit-copy-notice" data-copy-notice role="status" aria-live="polite" hidden></div>
             </div>
         </div>
     </aside>

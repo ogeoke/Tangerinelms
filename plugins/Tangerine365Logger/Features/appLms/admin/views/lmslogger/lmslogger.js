@@ -41,6 +41,49 @@
             if (element) element.textContent = value || 'Not recorded';
         }
 
+        function normalizeDescription(value) {
+            return String(value || '').replace(/<br\s*\/?\s*>/gi, '\n');
+        }
+
+        function copyText(value) {
+            if (navigator.clipboard && window.isSecureContext) {
+                return navigator.clipboard.writeText(value);
+            }
+            return new Promise(function (resolve, reject) {
+                var input = document.createElement('textarea');
+                input.value = value;
+                input.setAttribute('readonly', '');
+                input.style.position = 'fixed';
+                input.style.opacity = '0';
+                document.body.appendChild(input);
+                input.select();
+                try {
+                    if (!document.execCommand('copy')) throw new Error('Copy command failed');
+                    resolve();
+                } catch (error) {
+                    reject(error);
+                } finally {
+                    document.body.removeChild(input);
+                }
+            });
+        }
+
+        var copyNoticeTimer;
+        function showCopyFeedback(message) {
+            if (window.toastr && typeof window.toastr.success === 'function') {
+                window.toastr.success(message);
+                return;
+            }
+            var notice = drawerLayer && drawerLayer.querySelector('[data-copy-notice]');
+            if (!notice) return;
+            clearTimeout(copyNoticeTimer);
+            notice.textContent = message;
+            notice.hidden = false;
+            copyNoticeTimer = setTimeout(function () {
+                notice.hidden = true;
+            }, 1800);
+        }
+
         function titleCase(value) {
             return value ? value.charAt(0).toUpperCase() + value.slice(1) : '';
         }
@@ -61,7 +104,7 @@
             setDetail('[data-detail-type]', titleCase(log.logtype));
             setDetail('[data-detail-url]', log.url);
             setDetail('[data-detail-file]', log.originatingfile);
-            setDetail('[data-detail-description]', log.detail || 'No description recorded.');
+            setDetail('[data-detail-description]', normalizeDescription(log.detail || 'No description recorded.'));
             setDetail('[data-detail-debug]', log.debuginfo || 'No technical information recorded.');
             var severity = ['success', 'info', 'warning', 'error', 'critical', 'system'].indexOf(log.severity) !== -1 ? log.severity : 'info';
             var badge = drawerLayer.querySelector('[data-detail-status]');
@@ -162,15 +205,19 @@
                 button.addEventListener('click', function (event) {
                     event.preventDefault();
                     event.stopPropagation();
-                    var value = drawerData[button.getAttribute('data-copy-field')] || '';
-                    if (!value || !navigator.clipboard) return;
-                    navigator.clipboard.writeText(value).then(function () {
-                        var old = button.innerHTML;
-                        button.textContent = 'Copied';
-                        setTimeout(function () {
-                            button.innerHTML = old;
-                            if (window.lucide) window.lucide.createIcons();
-                        }, 1200);
+                    var field = button.getAttribute('data-copy-field');
+                    var value = drawerData[field] || '';
+                    if (!value) return;
+                    var messages = {
+                        ip: 'IP address copied',
+                        url: 'URL copied',
+                        originatingfile: 'File path copied',
+                        debuginfo: 'Technical information copied'
+                    };
+                    copyText(String(value)).then(function () {
+                        showCopyFeedback(messages[field] || 'Copied');
+                    }).catch(function () {
+                        showCopyFeedback('Unable to copy');
                     });
                 });
             });

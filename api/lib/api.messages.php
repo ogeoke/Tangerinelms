@@ -11,12 +11,10 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-use FormaLms\lib\FormaUser;
-use FormaLms\lib\Get;
-
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/api/lib/lib.api.php';
+require_once _adm_ . '/lib/lib.message.php';
 
 /**
  * Private messages API for mobile applications.
@@ -29,18 +27,22 @@ class Messages_API extends API
         $this->needAuthentication = true;
     }
 
-    /** List the authenticated user's inbox. Route: GET /api/messages. */
+    /**
+     * List the authenticated user's inbox, or load one inbox message.
+     * Routes: GET /api/messages and GET /api/messages/{messageId}.
+     */
     public function index($params)
     {
         try {
-            $currentUser = FormaUser::getCurrentUser();
-            if ($currentUser->isAnonymous()) {
-                http_response_code(401);
-                return ['success' => false, 'message' => 'User is not authenticated'];
+            $idUser = $this->tokenUserId();
+            $idMessage = (int)($params['messageId'] ?? ($params['messageId'] ?? 0));
+            if ($idMessage > 0) {
+                return $this->messageDetail($idUser, $idMessage);
             }
 
-            return $this->messageList((int)$currentUser->getIdSt(), $params);
+            return $this->messageList($idUser, $params);
         } catch (\Throwable $e) {
+            logError('[Messages API] Unable to load inbox: ' . $e->getMessage(), $e);
             http_response_code(500);
             return ['success' => false, 'message' => 'An unexpected error occurred. Please try again later.'];
         }
@@ -61,7 +63,7 @@ class Messages_API extends API
                 return ['success' => false, 'message' => 'Missing message reference'];
             }
 
-            return $this->messageDetail((int)FormaUser::getCurrentUser()->getIdSt(), $idMessage);
+            return $this->messageDetail($this->tokenUserId(), $idMessage);
         } catch (\Throwable $e) {
             http_response_code(500);
             return ['success' => false, 'message' => 'An unexpected error occurred. Please try again later.'];
@@ -71,14 +73,14 @@ class Messages_API extends API
     /** Route: GET /api/messages/inbox. */
     public function inbox($params)
     {
-        return $this->messageList((int)FormaUser::getCurrentUser()->getIdSt(), $params);
+        return $this->messageList($this->tokenUserId(), $params);
     }
 
     /** Route: GET /api/messages/sent. */
     public function sent($params)
     {
         try {
-            return $this->sentList((int)FormaUser::getCurrentUser()->getIdSt(), $params);
+            return $this->sentList($this->tokenUserId(), $params);
         } catch (\Throwable $e) {
             http_response_code(500);
             return ['success' => false, 'message' => 'An unexpected error occurred. Please try again later.'];
@@ -92,7 +94,7 @@ class Messages_API extends API
             http_response_code(405);
             return ['success' => false, 'message' => 'Method not allowed'];
         }
-        $idUser = (int)FormaUser::getCurrentUser()->getIdSt();
+        $idUser = $this->tokenUserId();
         $idMessage = (int)($params['messageId'] ?? 0);
         $readCol = isMssql() ? '[read]' : '`read`';
         $check = sql_query('SELECT idMessage FROM %adm_message_user WHERE idMessage = ' . $idMessage
@@ -115,7 +117,7 @@ class Messages_API extends API
             return ['success' => false, 'message' => 'Method not allowed'];
         }
         try {
-            $idUser = (int)FormaUser::getCurrentUser()->getIdSt();
+            $idUser = $this->tokenUserId();
             $idMessage = (int)($params['messageId'] ?? 0);
             $content = trim((string)($params['content'] ?? ($params['message'] ?? '')));
             if ($idMessage <= 0 || trim(strip_tags($content)) === '') {
@@ -189,8 +191,6 @@ class Messages_API extends API
         $limit = max(1, min(50, $limit));
         $offset = ($page - 1) * $limit;
 
-        $readCol = isMssql() ? '[read]' : '`read`';
-
         $countQuery = "SELECT COUNT(*) AS total FROM %adm_message AS m "
             . "JOIN %adm_message_user AS mu ON m.idMessage = mu.idMessage "
             . "WHERE mu.idUser = " . (int)$idst . " "
@@ -202,17 +202,14 @@ class Messages_API extends API
             $total = (int)$row['total'];
         }
 
-        $query = "SELECT m.idMessage, m.idCourse, m.sender, m.posted, m.attach, m.title, m.priority, m.textof, "
-            . "mu.$readCol AS is_read, "
-            . "s.firstname AS sender_firstname, s.lastname AS sender_lastname "
-            . "FROM %adm_message AS m "
-            . "JOIN %adm_message_user AS mu ON m.idMessage = mu.idMessage "
-            . "LEFT JOIN %adm_user AS s ON m.sender = s.idst "
-            . "WHERE mu.idUser = " . (int)$idst . " "
-            . "AND m.sender <> " . (int)$idst . " "
-            . "AND (mu.deleted = 0 OR mu.deleted IS NULL) "
-            . "ORDER BY m.priority DESC, m.posted DESC "
-            . sql_get_limit($limit, $offset, true);
+        $query = getQuery('MessageModule', 'inbox', [
+            'id_user' => (int)$idst,
+            'idCourse' => null,
+            '_filter' => 0,
+            'ord' => '',
+            'ini' => $offset,
+            'limit' => $limit,
+        ]);
 
         $list = [];
         $res = sql_query($query);
@@ -234,6 +231,16 @@ class Messages_API extends API
                 'messages' => $list,
             ],
         ];
+    }
+
+    private function tokenUserId()
+    {
+        $idUser = (int)$this->getAuthenticatedUserId();
+        if ($idUser <= 0) {
+            throw new \RuntimeException('Authenticated token has no valid user.');
+        }
+
+        return $idUser;
     }
 
     private function messageDetail($idst, $idMessage)

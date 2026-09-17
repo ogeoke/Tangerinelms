@@ -10,6 +10,19 @@
 
 defined('IN_FORMA') or exit('Direct access is forbidden');
 
+/**
+ * Tangerine Live's admin UI: a Provider Overview page (General Settings +
+ * one summary card per provider, no credentials shown) that links to a
+ * dedicated Configure page per provider (Jitsi/Zoom/Microsoft Teams).
+ *
+ * There is no longer a separate "Provider Configuration" page competing
+ * with "Tangerine Live Settings" as a second configuration concept — every
+ * provider's configuration lives at providerconfig&provider={key}, and the
+ * tenant/default scope for Zoom/Teams is resolved silently server-side
+ * (TangerineliveAlms::getProviderConfigTenantId()) exactly the same way for
+ * an Enterprise admin, a cloud superadmin, and a cloud tenant admin — the
+ * admin never needs to know or choose which scope applies.
+ */
 class TangerineliveAlmsController extends AlmsController
 {
     public const mod_name = 'tangerinelive';
@@ -36,6 +49,19 @@ class TangerineliveAlmsController extends AlmsController
         return _plugins_ . '/Tangerinelive/Features/appLms/admin/views';
     }
 
+    private function requireAdmin(): void
+    {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
+    }
+
+    /**
+     * Landing action for the "Tangerine Live" nav item — always the
+     * Provider Overview, for every deployment type and every admin level.
+     */
     public function show()
     {
         return $this->settings();
@@ -43,11 +69,7 @@ class TangerineliveAlmsController extends AlmsController
 
     public function settings()
     {
-        if (!isAdmin()) {
-            http_response_code(403);
-            echo 'Access denied.';
-            exit;
-        }
+        $this->requireAdmin();
 
         Util::get_css($this->cssPath, true, true);
         Util::get_js($this->jsPath, true, true);
@@ -56,82 +78,65 @@ class TangerineliveAlmsController extends AlmsController
         if ($res === 'ok') {
             UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
         } elseif ($res === 'err') {
-            UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard'));
+            $errMessage = FormaLms\lib\Get::req('msg', DOTY_STRING, '');
+            UIFeedback::error($errMessage !== '' ? $errMessage : Lang::t('_OPERATION_FAILURE', 'standard'));
         }
 
-        $config = $this->model->getConfig();
-
         $params = [
-            'configs' => $config,
-            'model' => $this->model,
-            'isCloudInstance' => isCloudInstance(),
+            'overview' => $this->model->getOverviewData(),
         ];
 
         return $this->render('settings', $params);
     }
 
-    public function savesettings()
+    /**
+     * Saves ONLY the Default Provider + tenant-fallback toggle. Never
+     * touches any provider's own configuration.
+     *
+     * AJAX-only (called on <select>/toggle change from settings.js, not
+     * behind a Save button) — always responds with JSON, matching
+     * testconnection()'s convention. Backend validation is unchanged:
+     * saveGeneralSettings() still rejects a default provider that isn't
+     * currently enabled + configured, and tenant/configuration scope is
+     * still derived entirely server-side — nothing here accepts a tenant
+     * id or a "this provider is valid" claim from the request.
+     */
+    public function savegeneral()
     {
-        if (!isAdmin()) {
-            http_response_code(403);
-            echo 'Access denied.';
-            exit;
-        }
+        header('Content-Type: application/json');
+        $this->requireAdminJson();
 
-        $row = sql_fetch_assoc(sql_query("SELECT regroup FROM core_setting WHERE pack = 'Tangerinelive' LIMIT 1"));
-        if (!$row || empty($row['regroup'])) {
-            Util::jump_to('index.php?r=alms/tangerinelive/settings&result=err');
-            return;
-        }
+        $defaultProvider = isset($this->requestObj['default_provider']) ? (string)$this->requestObj['default_provider'] : '';
+        $allowFallback = !empty($this->requestObj['allow_tenant_provider_fallback']);
 
-        $regroup = $row['regroup'];
-        $model = new SettingAdm();
-        $res = $model->saveElement($regroup);
+        $result = $this->model->saveGeneralSettings($defaultProvider, $allowFallback);
 
-        if ($res) {
-            // Credential rotation (Phase 2.1 §6): this legacy form can also change
-            // the Teams tenant/client id/secret (the default/enterprise fallback —
-            // see ProviderConfigResolver). Invalidate any cached Graph token for
-            // that identity so a just-rotated secret takes effect immediately
-            // instead of a still-valid old token being reused until it expires.
-            // Read straight from the submitted POST, not Get::sett(), to avoid any
-            // ambiguity about whether the in-process settings cache already
-            // reflects the value saveElement() just persisted.
-            $submittedOptions = isset($this->requestObj['option']) && is_array($this->requestObj['option']) ? $this->requestObj['option'] : [];
-            $newTenantId = trim((string)($submittedOptions['tangerinelive_msteams_tenant_id'] ?? ''));
-            $newClientId = trim((string)($submittedOptions['tangerinelive_msteams_client_id'] ?? ''));
-            if ($newTenantId !== '' && $newClientId !== '') {
-                \Plugin\Tangerinelive\Features\Lib\GraphTokenCache::forget(
-                    \Plugin\Tangerinelive\Features\Lib\MicrosoftGraphClient::buildCacheKey($newTenantId, $newClientId)
-                );
-            }
-
+        if (!empty($result['success'])) {
             Events::trigger('core.logger.activitylog', [
                 'action' => 'User updated system settings',
-                'details' => 'User updated Tangerinelive settings',
+                'details' => 'User updated Tangerinelive general settings (default provider)',
                 'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
                 'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3)
             ]);
-            Util::jump_to('index.php?r=alms/tangerinelive/settings&result=ok');
+            echo json_encode(['success' => true]);
         } else {
-            Util::jump_to('index.php?r=alms/tangerinelive/settings&result=err');
+            $msg = isset($result['message']) ? (string)$result['message'] : 'Could not update the default provider. Please try again.';
+            echo json_encode(['success' => false, 'message' => $msg]);
         }
+        exit;
     }
 
     /**
-     * Tenant-scoped provider configuration (Phase 2): on a cloud install this
-     * manages the acting admin's own tenant's Zoom/Teams credentials,
-     * isolated from every other tenant; on a non-cloud install it manages
-     * the same default/enterprise row the legacy settings() page's Zoom
-     * fields fall back to. There is no tenant selector anywhere on this page
-     * — see TangerineliveAlms::getProviderConfigTenantId().
+     * Dedicated Configure page for a single provider (?provider=jitsimeet|zoom|msteams).
      */
     public function providerconfig()
     {
-        if (!isAdmin()) {
-            http_response_code(403);
-            echo 'Access denied.';
-            exit;
+        $this->requireAdmin();
+
+        $provider = strtolower(trim((string)FormaLms\lib\Get::req('provider', DOTY_ALPHANUM, '')));
+        if (!TangerineliveAlms::isKnownProvider($provider)) {
+            Util::jump_to('index.php?r=alms/tangerinelive/show');
+            return;
         }
 
         Util::get_css($this->cssPath, true, true);
@@ -141,79 +146,94 @@ class TangerineliveAlmsController extends AlmsController
         if ($res === 'ok') {
             UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
         } elseif ($res === 'err') {
-            UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard'));
+            $errMessage = FormaLms\lib\Get::req('msg', DOTY_STRING, '');
+            UIFeedback::error($errMessage !== '' ? $errMessage : Lang::t('_OPERATION_FAILURE', 'standard'));
         }
 
+        $providerData = $provider === 'jitsimeet'
+            ? $this->model->getJitsiConfig()
+            : $this->model->getTenantProviderConfig($provider);
+
         $params = [
-            'zoomConfig' => $this->model->getTenantProviderConfig('zoom'),
-            'teamsConfig' => $this->model->getTenantProviderConfig('msteams'),
-            'isCloudInstance' => isCloudInstance(),
+            'provider' => $provider,
+            'providerData' => $providerData,
         ];
 
         return $this->render('provider_config', $params);
     }
 
+    /**
+     * Saves ONE provider's configuration — never loops over other providers,
+     * so saving Zoom cannot modify Teams/Jitsi and vice versa. Tenant scope
+     * for Zoom/Teams is derived server-side (never from the request).
+     */
     public function saveproviderconfig()
     {
-        if (!isAdmin()) {
-            http_response_code(403);
-            echo 'Access denied.';
+        $this->requireAdmin();
+
+        $provider = strtolower(trim((string)($this->requestObj['provider'] ?? '')));
+        if (!TangerineliveAlms::isKnownProvider($provider)) {
+            http_response_code(400);
+            echo 'Unknown provider.';
             exit;
         }
 
-        foreach (['zoom', 'msteams'] as $provider) {
-            $enabled = isset($this->requestObj['provider_enabled'][$provider]);
-            $configData = isset($this->requestObj['provider_config'][$provider]) && is_array($this->requestObj['provider_config'][$provider])
-                ? $this->requestObj['provider_config'][$provider]
-                : [];
-            $secretData = isset($this->requestObj['provider_secret'][$provider]) && is_array($this->requestObj['provider_secret'][$provider])
-                ? $this->requestObj['provider_secret'][$provider]
-                : [];
+        $enabled = isset($this->requestObj['enabled']);
+        $configData = isset($this->requestObj['config']) && is_array($this->requestObj['config'])
+            ? $this->requestObj['config']
+            : [];
+        $secretData = isset($this->requestObj['secret']) && is_array($this->requestObj['secret'])
+            ? $this->requestObj['secret']
+            : [];
 
-            $configData = array_map(static function ($value) {
-                return trim((string)$value);
-            }, $configData);
+        $configData = array_map(static function ($value) {
+            return trim((string)$value);
+        }, $configData);
 
-            $this->model->saveTenantProviderConfig($provider, $configData, $secretData, $enabled);
-        }
+        $result = $provider === 'jitsimeet'
+            ? $this->model->saveJitsiConfig($configData, $secretData, $enabled)
+            : $this->model->saveTenantProviderConfig($provider, $configData, $secretData, $enabled);
 
         Events::trigger('core.logger.activitylog', [
             'action' => 'User updated system settings',
-            'details' => 'User updated Tangerinelive tenant-scoped provider configuration',
+            'details' => 'User updated Tangerinelive ' . $provider . ' configuration',
             'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
             'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3)
         ]);
 
-        Util::jump_to('index.php?r=alms/tangerinelive/providerconfig&result=ok');
+        $redirect = 'index.php?r=alms/tangerinelive/providerconfig&provider=' . rawurlencode($provider);
+        if (!empty($result['success'])) {
+            Util::jump_to($redirect . '&result=ok');
+        } else {
+            $msg = isset($result['message']) ? (string)$result['message'] : '';
+            Util::jump_to($redirect . '&result=err' . ($msg !== '' ? '&msg=' . rawurlencode($msg) : ''));
+        }
     }
 
     /**
-     * AJAX "Test Connection" (Phase 2 §12). Tests the values currently in
-     * the admin form (not necessarily saved), never returns a secret or raw
-     * token — only a status keyword and a human-readable message.
+     * AJAX "Test Connection" (Phase 2 §12, extended to Jitsi in this
+     * redesign). Tests the values currently in the admin form (not
+     * necessarily saved), never returns a secret or raw token — only a
+     * status keyword and a human-readable message.
      */
     public function testconnection()
     {
         header('Content-Type: application/json');
 
-        if (!isAdmin()) {
-            http_response_code(403);
-            echo json_encode(['status' => 'error', 'message' => 'Access denied.']);
-            exit;
-        }
+        $this->requireAdminJson();
 
         $provider = strtolower(trim((string)FormaLms\lib\Get::req('provider', DOTY_ALPHANUM, '')));
-        if (!in_array($provider, ['zoom', 'msteams'], true)) {
+        if (!TangerineliveAlms::isKnownProvider($provider)) {
             http_response_code(400);
             echo json_encode(['status' => 'error', 'message' => 'Unknown provider.']);
             exit;
         }
 
-        $configData = isset($this->requestObj['provider_config'][$provider]) && is_array($this->requestObj['provider_config'][$provider])
-            ? $this->requestObj['provider_config'][$provider]
+        $configData = isset($this->requestObj['config']) && is_array($this->requestObj['config'])
+            ? $this->requestObj['config']
             : [];
-        $secretData = isset($this->requestObj['provider_secret'][$provider]) && is_array($this->requestObj['provider_secret'][$provider])
-            ? $this->requestObj['provider_secret'][$provider]
+        $secretData = isset($this->requestObj['secret']) && is_array($this->requestObj['secret'])
+            ? $this->requestObj['secret']
             : [];
 
         $configData = array_map(static function ($value) {
@@ -227,5 +247,14 @@ class TangerineliveAlmsController extends AlmsController
 
         echo json_encode($result);
         exit;
+    }
+
+    private function requireAdminJson(): void
+    {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo json_encode(['status' => 'error', 'message' => 'Access denied.']);
+            exit;
+        }
     }
 }

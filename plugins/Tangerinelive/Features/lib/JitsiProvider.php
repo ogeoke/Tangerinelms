@@ -60,6 +60,104 @@ final class JitsiProvider implements ProviderInterface
         return [];
     }
 
+    /**
+     * "Test Connection" for the admin settings UI. Not part of
+     * ProviderInterface (same as ZoomProvider/TeamsProvider's testConnection()
+     * — an extra method the admin model calls directly, not a meeting
+     * lifecycle operation).
+     *
+     * Jitsi has no OAuth/API layer to authenticate against — createMeeting()
+     * never makes an HTTP call at all, it just builds a join URL. So the only
+     * honest, meaningful thing to verify here is reachability: does the
+     * configured (or default public) Jitsi domain actually respond over
+     * HTTPS? This deliberately does not fabricate a "Connected" result the
+     * way a fake success would — an unreachable/mistyped domain is reported
+     * as such.
+     *
+     * $domainOverride lets the admin UI test the domain currently typed in
+     * the form (not necessarily saved yet) — the same "test draft values"
+     * behavior ZoomProvider/TeamsProvider get from their constructor's
+     * injected config array, which Jitsi has no equivalent of since it
+     * otherwise reads Get::sett() directly and has no tenant scope/secrets.
+     */
+    public function testConnection(?string $domainOverride = null): array
+    {
+        $domain = $domainOverride !== null
+            ? rtrim($domainOverride, '/')
+            : rtrim((string)\FormaLms\lib\Get::sett('tangerinelive_jitsimeet_domain', ''), '/');
+        if ($domain === '') {
+            $domain = 'meet.jit.si';
+        }
+        $domain = preg_replace('#^https?://#i', '', $domain);
+        $domain = trim((string)$domain, '/');
+
+        if ($domain === '' || strpos($domain, ' ') !== false) {
+            return ['status' => 'configuration_missing', 'message' => 'The configured Jitsi domain is not a valid hostname.'];
+        }
+
+        $code = $this->probeHttps($domain);
+        if ($code === null) {
+            return ['status' => 'error', 'message' => 'Could not reach "' . $domain . '". Verify the domain is correct and reachable from this server.'];
+        }
+
+        if ($code >= 200 && $code < 500) {
+            // Any real HTTP response (even a 401/403 from a locked-down
+            // self-hosted instance, or a 404 on a non-root path) confirms the
+            // domain resolves and something is actually listening on HTTPS —
+            // that's the honest scope of what this check can verify without
+            // an API to authenticate against.
+            return ['status' => 'connected', 'message' => 'Successfully reached "' . $domain . '" over HTTPS.'];
+        }
+
+        return ['status' => 'error', 'message' => '"' . $domain . '" responded with an unexpected server error (HTTP ' . $code . ').'];
+    }
+
+    /**
+     * Minimal HEAD probe (falling back to GET if the server rejects HEAD).
+     * Returns the HTTP status code, or null on a network-level failure (DNS,
+     * connection refused, TLS error, timeout).
+     */
+    private function probeHttps(string $domain): ?int
+    {
+        $code = $this->curlHead('https://' . $domain . '/');
+        if ($code !== null && $code > 0) {
+            return $code;
+        }
+
+        return $this->curlGet('https://' . $domain . '/');
+    }
+
+    private function curlHead(string $url): ?int
+    {
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $url);
+        curl_setopt($ch, CURLOPT_NOBODY, true);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 6);
+        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+        curl_setopt($ch, CURLOPT_MAXREDIRS, 3);
+        curl_exec($ch);
+        $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        return $httpCode > 0 ? $httpCode : null;
+    }
+
+    private function curlGet(string $url): ?int
+    {
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 6);
+        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+        curl_setopt($ch, CURLOPT_MAXREDIRS, 3);
+        curl_exec($ch);
+        $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        return $httpCode > 0 ? $httpCode : null;
+    }
+
     private function response(string $providerMeetingId, string $providerUuid, string $joinUrl, string $password, array $data, string $action): array
     {
         return [

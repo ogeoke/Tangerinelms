@@ -13,6 +13,23 @@
     min-height: calc(100vh - 100px);
 }
 
+body.dark-skin .admin-dashboard,
+html[data-theme="dark"] .admin-dashboard {
+    --dash-page: var(--dark-content, #0a0e17);
+    --dash-surface: var(--dark-surface, #111827);
+    --dash-text: #e5e7eb;
+    --dash-heading: #f9fafb;
+    --dash-muted: #9ca3af;
+    --dash-border: var(--dark-border, #1f2937);
+    color-scheme: dark;
+}
+
+body.dark-skin .dashboard-welcome,
+html[data-theme="dark"] .dashboard-welcome {
+    background: linear-gradient(110deg, color-mix(in srgb, var(--color-primary) 48%, var(--dark-surface-elevated, #171f2e)), color-mix(in srgb, var(--color-primary) 10%, var(--dark-surface, #111827)));
+    border: 1px solid color-mix(in srgb, var(--color-primary) 40%, var(--dark-border, #243044));
+}
+
 .dashboard-page-header {
     display: flex;
     align-items: center;

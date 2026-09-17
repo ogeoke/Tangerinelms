@@ -419,21 +419,42 @@
 }
 
 /* ---------------------------------------------------------------------
-   Provider Configuration page — header/toggle row, back link, info box
+   Provider Configuration page — provider-state group (toggle + label +
+   helper), info box
    ------------------------------------------------------------------- */
-.tl-back-row {
-    display: flex;
-    justify-content: flex-end;
-    margin-bottom: 1rem;
-}
-
 .tl-toggle-col {
-    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
     flex-shrink: 0;
+    gap: 0.3rem;
+    max-width: 260px;
 }
 
 .tl-toggle-col .tl-toggle {
     justify-content: flex-end;
+}
+
+.tl-toggle-col .form-text {
+    text-align: right;
+    margin-top: 0;
+}
+
+@media (max-width: 767px) {
+    .tl-toggle-col {
+        align-items: flex-start;
+        max-width: none;
+        width: 100%;
+    }
+
+    .tl-toggle-col .tl-toggle {
+        justify-content: flex-start;
+    }
+
+    .tl-toggle-col .form-text {
+        text-align: left;
+    }
 }
 
 .tl-info-box {

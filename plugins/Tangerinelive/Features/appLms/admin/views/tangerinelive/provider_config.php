@@ -54,15 +54,16 @@ $secretPlaceholder = static function (array $secretsSet, string $key): string {
         ['label' => 'Tangerine Live Settings', 'url' => 'index.php?r=alms/tangerinelive/show'],
         ['label' => $meta['label'] . ' Configuration'],
     ],
-    $meta['subtitle']
+    $meta['subtitle'],
+    [
+        [
+            'label' => 'Back to Providers',
+            'url' => 'index.php?r=alms/tangerinelive/show',
+            'class' => 'tl-configure-btn',
+            'icon' => '<i data-lucide="arrow-left"></i>',
+        ],
+    ]
 ); ?>
-
-<div class="tl-back-row">
-    <a href="index.php?r=alms/tangerinelive/show" class="btn btn-outline-secondary">
-        <i data-lucide="arrow-left"></i>
-        Back to Providers
-    </a>
-</div>
 
 <?php echo Form::openForm('tangerinelive_provider_form', 'index.php?r=alms/tangerinelive/saveproviderconfig', '', 'post', '', '', ''); ?>
 <input type="hidden" name="provider" value="<?= htmlspecialchars($provider) ?>">

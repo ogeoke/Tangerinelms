@@ -1882,7 +1882,10 @@ input:checked + .slider::before {
 }
 
 .scorm-modal,
-.modal.scorm-modal{
+.modal.scorm-modal,
+#easy-modal,
+.modal.open,
+.modal.in {
   z-index: 999999999 !important;
 }
 
@@ -5309,3 +5312,30 @@ body .mycourses-list .forma-button--disabled .forma-button__label::before {
     color: var(--color-primary);
     fill: transparent;
 }
+
+/* Modal and Overlay Stacking Context Overrides */
+/* Elevate content-wrapper when it contains an active modal so it does not trap modals behind the fixed header */
+body.modal-active .content-wrapper,
+.content-wrapper:has(#easy-modal, .scorm-modal, .modal.open, .modal.in, .modal.show) {
+  z-index: 10000 !important;
+}
+
+/* Ensure the fixed main-header and sidebar stay behind any active modal, dialog, or overlay */
+body.modal-open .main-header,
+body.modal-active .main-header,
+body:has(#easy-modal, .scorm-modal, .modal.open, .modal.in, .modal.show, .tox-dialog-wrap, .tox-tinymce-aux, #loadingOverlay) .main-header {
+  z-index: 800 !important;
+}
+
+body.modal-open .main-sidebar,
+body.modal-active .main-sidebar,
+body:has(#easy-modal, .scorm-modal, .modal.open, .modal.in, .modal.show, .tox-dialog-wrap, .tox-tinymce-aux, #loadingOverlay) .main-sidebar {
+  z-index: 790 !important;
+}
+
+/* TinyMCE file upload & dialog z-index guarantee */
+.tox-tinymce-aux,
+.tox.tox-tinymce-aux,
+.tox-dialog-wrap {
+  z-index: 9999999 !important;
+}

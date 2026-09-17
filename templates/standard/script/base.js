@@ -531,6 +531,18 @@ $(document).ready(function () {
         }
     });
 
+    // Toggle body.modal-active whenever an overlay modal (SCORM, TinyMCE, or Bootstrap) is present
+    let modalCheckFrame = null;
+    const updateModalActiveState = () => {
+        const hasModal = !!document.querySelector('#easy-modal, .scorm-modal, .tox-dialog-wrap, .modal.show, .modal.in, .modal.open');
+        document.body.classList.toggle('modal-active', hasModal);
+    };
+    const modalObserver = new MutationObserver(() => {
+        if (modalCheckFrame) cancelAnimationFrame(modalCheckFrame);
+        modalCheckFrame = requestAnimationFrame(updateModalActiveState);
+    });
+    modalObserver.observe(document.body, { childList: true, subtree: true });
+
     const certPreviewBtn = document.getElementById("previewcert");
     if (certPreviewBtn) {
         certPreviewBtn.addEventListener("click", async function () {

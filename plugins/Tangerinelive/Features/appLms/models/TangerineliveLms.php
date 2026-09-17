@@ -18,6 +18,7 @@ use FormaLms\lib\Interfaces\Accessible;
 use FormaLms\lib\Mailer\Handlers\MailTemplateHandler;
 use Plugin\Tangerinelive\Features\Lib\ProviderFactory;
 use Plugin\Tangerinelive\Features\Lib\ProviderException;
+use Plugin\Tangerinelive\Features\Lib\ProviderConfigResolver;
 
 class TangerineliveLms extends Model implements Accessible
 {
@@ -37,7 +38,7 @@ class TangerineliveLms extends Model implements Accessible
         $this->mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
     }
 
-    public function getProvidersCatalog(bool $onlyEnabled = false, ?string $includeProvider = null)
+    public function getProvidersCatalog(bool $onlyEnabled = false, ?string $includeProvider = null, ?int $userId = null)
     {
         $providers = [
             self::PROVIDER_JITSI => 'Jitsi Meet',
@@ -49,9 +50,14 @@ class TangerineliveLms extends Model implements Accessible
             return $providers;
         }
 
+        if ($userId === null) {
+            $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+            $userId = $currentUser ? (int)$currentUser->getIdST() : 0;
+        }
+
         $enabledProviders = [];
         foreach ($providers as $providerKey => $providerLabel) {
-            if ($this->isProviderEnabled($providerKey)) {
+            if ($this->isProviderEnabled($providerKey, $userId)) {
                 $enabledProviders[$providerKey] = $providerLabel;
             }
         }
@@ -93,15 +99,34 @@ class TangerineliveLms extends Model implements Accessible
         return isset($providers[$provider]) ? $providers[$provider] : ucfirst($provider);
     }
 
-    protected function isProviderEnabled(string $provider): bool
+    /**
+     * A provider is only offered for meeting creation when it is enabled AND
+     * its required credentials actually validate (present, non-empty) for
+     * the acting user's tenant/default configuration — code existing for a
+     * provider is not, by itself, enough to expose it (Phase 2 §14). This
+     * intentionally does NOT attempt to resolve a Teams organizer here (that
+     * would mean a Graph call on every provider-list render); an
+     * organizer-resolution failure still surfaces at actual meeting-creation
+     * time via a ProviderException from OrganizerResolver.
+     */
+    protected function isProviderEnabled(string $provider, ?int $userId = null): bool
     {
         $provider = strtolower(trim($provider));
 
         switch ($provider) {
             case self::PROVIDER_ZOOM:
-                return $this->isSettingEnabled('tangerinelive_zoom_enabled', 'on');
+                $config = ProviderConfigResolver::resolve('zoom', $userId);
+
+                return !empty($config['enabled'])
+                    && trim((string)($config['client_id'] ?? '')) !== ''
+                    && trim((string)($config['client_secret'] ?? '')) !== '';
             case self::PROVIDER_MSTEAMS:
-                return $this->isSettingEnabled('tangerinelive_msteams_enabled', 'off');
+                $config = ProviderConfigResolver::resolve('msteams', $userId);
+
+                return !empty($config['enabled'])
+                    && trim((string)($config['ms_tenant_id'] ?? '')) !== ''
+                    && trim((string)($config['client_id'] ?? '')) !== ''
+                    && trim((string)($config['client_secret'] ?? '')) !== '';
             case self::PROVIDER_JITSI:
             default:
                 return $this->isSettingEnabled('tangerinelive_jitsimeet_enabled', 'on');
@@ -368,6 +393,9 @@ class TangerineliveLms extends Model implements Accessible
         }
 
         $currentUserId = (int)$currentUser->getIdST();
+        // The meeting's owning creator — used to resolve which tenant's provider
+        // credentials apply (ProviderConfigResolver), not just who's editing right now.
+        $meetingCreatorId = $existingMeeting ? (int)$existingMeeting['creator_id'] : $currentUserId;
 
         // Guard against duplicate submissions (double-clicking Save, a retried request,
         // etc.) creating two identical meetings. Only applies when creating a brand-new
@@ -385,7 +413,7 @@ class TangerineliveLms extends Model implements Accessible
         }
 
         try {
-            $providerResponse = $this->syncProviderMeeting($normalized, $existingMeeting);
+            $providerResponse = $this->syncProviderMeeting($normalized, $existingMeeting, $meetingCreatorId);
         } catch (ProviderException $e) {
             \ApplicationLogger::logError('Tangerinelive: provider meeting sync failed.', [
                 'component' => 'tangerinelive',
@@ -426,7 +454,7 @@ class TangerineliveLms extends Model implements Accessible
             'provider_meeting_id' => $providerResponse['provider_meeting_id'],
             'provider_uuid' => $providerResponse['provider_uuid'],
             'course_id' => $normalized['course_id'] > 0 ? $normalized['course_id'] : null,
-            'creator_id' => $existingMeeting ? (int)$existingMeeting['creator_id'] : $currentUserId,
+            'creator_id' => $meetingCreatorId,
             'title' => $normalized['title'],
             'description' => $normalized['description'] !== '' ? $normalized['description'] : null,
             'meeting_type' => $normalized['meeting_type'],
@@ -476,7 +504,7 @@ class TangerineliveLms extends Model implements Accessible
             // we don't leave a meeting on the provider side with no local record of it.
             // Compensation failure is logged but never masks the original error.
             try {
-                $provider = ProviderFactory::make($normalized['provider']);
+                $provider = ProviderFactory::make($normalized['provider'], $record['creator_id']);
                 $compensated = $provider->deleteMeeting((string)$providerResponse['provider_meeting_id']);
                 \ApplicationLogger::logError('Tangerinelive: local insert failed after provider create succeeded; compensating delete attempted.', [
                     'component' => 'tangerinelive',
@@ -645,12 +673,13 @@ class TangerineliveLms extends Model implements Accessible
         return (bool) preg_match('/(?:Z|[+-]\d{2}:?\d{2})$/', trim($value));
     }
 
-    protected function syncProviderMeeting(array $normalized, ?array $existingMeeting = null): array
+    protected function syncProviderMeeting(array $normalized, ?array $existingMeeting = null, int $creatorId = 0): array
     {
-        $provider = ProviderFactory::make($normalized['provider']);
+        $provider = ProviderFactory::make($normalized['provider'], $creatorId);
+        $normalized['creator_id'] = $creatorId;
 
         if (!empty($existingMeeting) && isset($existingMeeting['provider']) && $existingMeeting['provider'] !== $normalized['provider']) {
-            $previousProvider = ProviderFactory::make((string)$existingMeeting['provider']);
+            $previousProvider = ProviderFactory::make((string)$existingMeeting['provider'], $creatorId);
             if (!empty($existingMeeting['provider_meeting_id'])) {
                 $previousProvider->deleteMeeting((string)$existingMeeting['provider_meeting_id']);
             }
@@ -787,7 +816,7 @@ class TangerineliveLms extends Model implements Accessible
         // pointing back to it.
         if (!empty($meeting['provider_meeting_id'])) {
             try {
-                $provider = ProviderFactory::make((string) $meeting['provider']);
+                $provider = ProviderFactory::make((string) $meeting['provider'], (int) ($meeting['creator_id'] ?? 0));
                 $providerDeleted = $provider->deleteMeeting((string) $meeting['provider_meeting_id']);
 
                 if (!$providerDeleted) {

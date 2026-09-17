@@ -20,8 +20,12 @@ $isModerator = ($isSuperAdmin || ($currentUserId > 0 && $currentUserId === (int)
 // (account_id/client_id/client_secret) used elsewhere to call the Zoom REST API.
 // Only the SDK key and the signature derived from the SDK secret are ever sent to
 // the browser below; the SDK secret itself never leaves the server.
-$zoomSdkKey = trim((string)Get::sett('tangerinelive_zoom_sdk_key', ''));
-$zoomSdkSecret = trim((string)Get::sett('tangerinelive_zoom_sdk_secret', ''));
+// Resolved per the meeting's creator/tenant (ProviderConfigResolver), so a
+// cloud tenant with its own Zoom credentials joins with its own SDK key/secret
+// instead of falling back to another tenant's or the enterprise default's.
+$zoomConfig = \Plugin\Tangerinelive\Features\Lib\ProviderConfigResolver::resolve('zoom', (int)($meeting['creator_id'] ?? 0));
+$zoomSdkKey = trim((string)($zoomConfig['sdk_key'] ?? ''));
+$zoomSdkSecret = trim((string)($zoomConfig['sdk_secret'] ?? ''));
 $zoomRole = $isModerator ? 1 : 0;
 $zoomSignature = '';
 $providerMeetingUrl = isset($meeting['provider_meeting_url']) ? trim((string)$meeting['provider_meeting_url']) : '';

@@ -11,6 +11,21 @@ final class ZoomProvider implements ProviderInterface
     /** @var int Unix timestamp */
     private $accessTokenExpiresAt = 0;
 
+    /**
+     * Resolved provider config (see ProviderConfigResolver). Empty by default
+     * so `new ZoomProvider()` with no arguments still behaves safely (reads
+     * as "not configured") rather than fataling — ProviderFactory::make()
+     * always passes a resolved config in normal operation.
+     *
+     * @var array<string, mixed>
+     */
+    private $config;
+
+    public function __construct(array $config = [])
+    {
+        $this->config = $config;
+    }
+
      public function createMeeting(array $data): array
     {
         // Zoom must be explicitly configured; no stub fallback
@@ -223,12 +238,68 @@ final class ZoomProvider implements ProviderInterface
         return [];
     }
 
+    /**
+     * "Test Connection" for the admin settings UI (Phase 2 §12). Not part of
+     * ProviderInterface — deliberately a plain public method both
+     * ZoomProvider and TeamsProvider implement with the same result shape
+     * (['status' => ..., 'message' => ...]) so the admin controller can call
+     * either uniformly without a shared interface change.
+     *
+     * Tests the config this instance was constructed with (the admin form's
+     * current, possibly-unsaved values), not whatever is currently persisted.
+     */
+    /**
+     * Status vocabulary matches TeamsProvider::testConnection() (Phase 2.1
+     * §5), so the admin UI can render both uniformly: connected,
+     * authentication_failed, configuration_missing, rate_limited,
+     * graph_unavailable (network/5xx — kept for symmetry even though Zoom
+     * isn't "Graph"), error (generic fallback).
+     */
+    public function testConnection(): array
+    {
+        if (!$this->isZoomConfigured()) {
+            return ['status' => 'configuration_missing', 'message' => 'Zoom is not enabled, or the Account ID, Client ID and Client Secret are not all set.'];
+        }
+
+        $token = $this->getAccessToken();
+        if (empty($token)) {
+            return ['status' => 'authentication_failed', 'message' => 'Authentication with Zoom failed. Verify the Account ID, Client ID and Client Secret.'];
+        }
+
+        $result = $this->httpRequestWithCode('GET', 'https://api.zoom.us/v2/users/me', [
+            'Authorization: Bearer ' . $token,
+        ]);
+
+        if ($result === null) {
+            return ['status' => 'graph_unavailable', 'message' => 'Network error while contacting Zoom.'];
+        }
+
+        $code = (int)$result['code'];
+        if ($code >= 200 && $code < 300) {
+            return ['status' => 'connected', 'message' => 'Connected to Zoom successfully.'];
+        }
+        if ($code === 401) {
+            return ['status' => 'authentication_failed', 'message' => 'Zoom rejected the credentials (401 Unauthorized).'];
+        }
+        if ($code === 403) {
+            return ['status' => 'application_access_policy_missing_or_insufficient_permissions', 'message' => 'Zoom denied this request (403 Forbidden). Check the Server-to-Server OAuth app\'s scopes.'];
+        }
+        if ($code === 429) {
+            return ['status' => 'rate_limited', 'message' => 'Zoom rate limit exceeded. Please try again shortly.'];
+        }
+        if ($code >= 500) {
+            return ['status' => 'graph_unavailable', 'message' => 'Zoom is currently unavailable. Please try again shortly.'];
+        }
+
+        return ['status' => 'error', 'message' => 'Zoom returned an unexpected response (HTTP ' . $code . ').'];
+    }
+
     private function isZoomConfigured(): bool
     {
-        $enabled = \FormaLms\lib\Get::sett('tangerinelive_zoom_enabled', 'on');
-        $clientId = trim((string)\FormaLms\lib\Get::sett('tangerinelive_zoom_client_id', ''));
-        $clientSecret = trim((string)\FormaLms\lib\Get::sett('tangerinelive_zoom_client_secret', ''));
-        return ($enabled === 'on' || $enabled === '1') && $clientId !== '' && $clientSecret !== '';
+        $clientId = trim((string)($this->config['client_id'] ?? ''));
+        $clientSecret = trim((string)($this->config['client_secret'] ?? ''));
+
+        return !empty($this->config['enabled']) && $clientId !== '' && $clientSecret !== '';
     }
 
     private function getZoomUserId(): string
@@ -247,9 +318,9 @@ final class ZoomProvider implements ProviderInterface
             return $this->accessToken;
         }
 
-        $clientId = trim((string)\FormaLms\lib\Get::sett('tangerinelive_zoom_client_id', ''));
-        $clientSecret = trim((string)\FormaLms\lib\Get::sett('tangerinelive_zoom_client_secret', ''));
-        $accountId = trim((string)\FormaLms\lib\Get::sett('tangerinelive_zoom_account_id', ''));
+        $clientId = trim((string)($this->config['client_id'] ?? ''));
+        $clientSecret = trim((string)($this->config['client_secret'] ?? ''));
+        $accountId = trim((string)($this->config['account_id'] ?? ''));
 
         if ($clientId === '' || $clientSecret === '') {
             return null;

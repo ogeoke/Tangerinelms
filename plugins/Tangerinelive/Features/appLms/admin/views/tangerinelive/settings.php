@@ -2,6 +2,7 @@
 
 $configs = isset($configs) && is_array($configs) ? $configs : [];
 $model = isset($model) ? $model : null;
+$isCloudInstance = !empty($isCloudInstance);
 
 ?>
 
@@ -26,6 +27,23 @@ $model = isset($model) ? $model : null;
                 </select>
                 <small class="form-text text-muted">Default video conference provider for new meetings</small>
             </div>
+
+            <?php if (!empty($isCloudInstance)): ?>
+            <div class="col-md-6">
+                <div class="form-check form-switch mt-4">
+                    <input class="form-check-input" type="checkbox" id="allow_tenant_provider_fallback" name="option[tangerinelive_allow_tenant_provider_fallback]" value="on" <?= ($configs['tangerinelive_allow_tenant_provider_fallback']['param_value'] ?? 'off') === 'on' ? 'checked' : '' ?>>
+                    <label class="form-check-label" for="allow_tenant_provider_fallback">Allow tenants without their own configuration to use this default configuration</label>
+                </div>
+                <small class="form-text text-muted">
+                    <strong>Off by default for security.</strong> When off, a cloud tenant that hasn't
+                    configured its own Zoom/Teams credentials on the
+                    <a href="index.php?r=alms/tangerinelive/providerconfig">Provider Configuration</a> page
+                    simply has that provider unavailable — it never inherits this default configuration or
+                    another tenant's. Only turn this on if you intend every tenant without its own
+                    credentials to share this one.
+                </small>
+            </div>
+            <?php endif; ?>
 
             <!-- Provider Toggles -->
             <div class="col-12">
@@ -114,22 +132,40 @@ $model = isset($model) ? $model : null;
 
             <!-- Microsoft Teams Settings -->
             <div class="col-12">
-                <div class="fw-bold fs-5 mt-4">Microsoft Teams Configuration</div>
+                <div class="fw-bold fs-5 mt-4">Microsoft Teams Configuration (Default / Enterprise)</div>
+                <small class="form-text text-muted mb-2">
+                    This is the default Microsoft Teams configuration, used when a cloud tenant
+                    hasn't configured its own credentials, and as the only configuration on a
+                    standard (non-cloud) install. Cloud tenants can configure their own Teams
+                    credentials, isolated from other tenants, on the
+                    <a href="index.php?r=alms/tangerinelive/providerconfig">Provider Configuration</a> page.
+                </small>
             </div>
 
             <div class="col-md-6">
-                <label class="form-label">Tenant ID</label>
-                <input type="text" class="form-control" name="option[tangerinelive_msteams_tenant_id]" value="<?= htmlspecialchars($configs['tangerinelive_msteams_tenant_id']['param_value'] ?? '') ?>" placeholder="Your Azure tenant ID">
+                <label class="form-label">Microsoft Tenant ID</label>
+                <input type="text" class="form-control" name="option[tangerinelive_msteams_tenant_id]" value="<?= htmlspecialchars($configs['tangerinelive_msteams_tenant_id']['param_value'] ?? '') ?>" placeholder="Your Microsoft Entra tenant ID">
             </div>
 
             <div class="col-md-6">
                 <label class="form-label">Client ID</label>
-                <input type="text" class="form-control" name="option[tangerinelive_msteams_client_id]" value="<?= htmlspecialchars($configs['tangerinelive_msteams_client_id']['param_value'] ?? '') ?>" placeholder="Your Azure client ID">
+                <input type="text" class="form-control" name="option[tangerinelive_msteams_client_id]" value="<?= htmlspecialchars($configs['tangerinelive_msteams_client_id']['param_value'] ?? '') ?>" placeholder="Your Entra app registration's client ID">
             </div>
 
             <div class="col-md-6">
                 <label class="form-label">Client Secret</label>
-                <input type="password" class="form-control" name="option[tangerinelive_msteams_client_secret]" value="<?= htmlspecialchars($configs['tangerinelive_msteams_client_secret']['param_value'] ?? '') ?>" placeholder="Your Azure client secret">
+                <input type="password" class="form-control" name="option[tangerinelive_msteams_client_secret]" value="<?= htmlspecialchars($configs['tangerinelive_msteams_client_secret']['param_value'] ?? '') ?>" placeholder="Your Entra app registration's client secret">
+                <small class="form-text text-muted">Used for the OAuth2 client-credentials grant against Microsoft Graph.</small>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Default Organizer</label>
+                <input type="text" class="form-control" name="option[tangerinelive_msteams_default_organizer]" value="<?= htmlspecialchars($configs['tangerinelive_msteams_default_organizer']['param_value'] ?? '') ?>" placeholder="e.g. teams-organizer@yourcompany.com">
+                <small class="form-text text-muted">
+                    Used when a meeting's creator has no matching Microsoft 365 account. A Microsoft 365
+                    user's email/UPN; this account must be covered by the Graph application access policy
+                    your Microsoft 365 admin grants (see the Phase 2 report for details).
+                </small>
             </div>
 
             <!-- Form Footer -->

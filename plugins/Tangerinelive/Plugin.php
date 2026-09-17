@@ -124,5 +124,18 @@ class Plugin extends \FormaPlugin
         parent::addSetting('tangerinelive_msteams_tenant_id', 'string', 255, '');
         parent::addSetting('tangerinelive_msteams_client_id', 'string', 255, '');
         parent::addSetting('tangerinelive_msteams_client_secret', 'string', 255, '');
+        // Used by OrganizerResolver when a meeting's creator has no matching
+        // Microsoft 365 account (see Features/lib/OrganizerResolver.php).
+        parent::addSetting('tangerinelive_msteams_default_organizer', 'string', 255, '');
+
+        // Security-relevant, default OFF: on a cloud/multi-tenant install, a
+        // tenant with no provider_config row of its own does NOT inherit the
+        // default/enterprise or legacy global Zoom/Teams credentials unless an
+        // admin explicitly opts in here. Without this, an unconfigured tenant
+        // would silently start creating meetings under another tenant's (or
+        // the platform operator's own) Microsoft/Zoom identity — see
+        // ProviderConfigResolver::resolve(). Irrelevant on non-cloud installs
+        // (there is only one "tenant", so fallback is always safe there).
+        parent::addSetting('tangerinelive_allow_tenant_provider_fallback', 'on_off', 1, 'off');
     }
 }

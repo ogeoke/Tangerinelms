@@ -114,6 +114,12 @@ class Plugin extends \FormaPlugin
         parent::addSetting('tangerinelive_zoom_account_id', 'string', 255, '');
         parent::addSetting('tangerinelive_zoom_client_id', 'string', 255, '');
         parent::addSetting('tangerinelive_zoom_client_secret', 'string', 255, '');
+        // Zoom Meeting SDK credentials are distinct from the Server-to-Server OAuth
+        // credentials above: the SDK key/secret are used only to compute the
+        // client-side meeting signature and must never be sourced from the OAuth
+        // client_id/client_secret pair.
+        parent::addSetting('tangerinelive_zoom_sdk_key', 'string', 255, '');
+        parent::addSetting('tangerinelive_zoom_sdk_secret', 'string', 255, '');
 
         parent::addSetting('tangerinelive_msteams_tenant_id', 'string', 255, '');
         parent::addSetting('tangerinelive_msteams_client_id', 'string', 255, '');

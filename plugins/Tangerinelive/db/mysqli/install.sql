@@ -24,12 +24,14 @@ CREATE TABLE IF NOT EXISTS learning_tangerinelive_meeting (
     meeting_password VARCHAR(255) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    tenant_id INT UNSIGNED NULL,
 
     INDEX idx_provider (provider),
     INDEX idx_course (course_id),
     INDEX idx_creator (creator_id),
     INDEX idx_status (status),
-    INDEX idx_start_time (start_time)
+    INDEX idx_start_time (start_time),
+    INDEX idx_tangerinelive_meeting_tenant (tenant_id)
 );
 
 -- Creating the learning_tangerinelive_meeting_access table

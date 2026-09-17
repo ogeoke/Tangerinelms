@@ -16,8 +16,12 @@ $currentUserId = isset($currentUserId) ? (int)$currentUserId : 0;
 $isSuperAdmin = isset($isSuperAdmin) ? (bool)$isSuperAdmin : false;
 $isModerator = ($isSuperAdmin || ($currentUserId > 0 && $currentUserId === (int)$meeting['creator_id']));
 
-$zoomSdkKey = 'H_I4wvOzTDyWuhI1jYf49g'; //trim((string)Get::sett('tangerinelive_zoom_client_id', ''));
-$zoomSdkSecret = 'OfOrbe7VJF2qQKh0nvD7P1J3SWwRnXiq'; //trim((string)Get::sett('tangerinelive_zoom_client_secret', ''));
+// Meeting SDK credentials are distinct from the Server-to-Server OAuth credentials
+// (account_id/client_id/client_secret) used elsewhere to call the Zoom REST API.
+// Only the SDK key and the signature derived from the SDK secret are ever sent to
+// the browser below; the SDK secret itself never leaves the server.
+$zoomSdkKey = trim((string)Get::sett('tangerinelive_zoom_sdk_key', ''));
+$zoomSdkSecret = trim((string)Get::sett('tangerinelive_zoom_sdk_secret', ''));
 $zoomRole = $isModerator ? 1 : 0;
 $zoomSignature = '';
 $providerMeetingUrl = isset($meeting['provider_meeting_url']) ? trim((string)$meeting['provider_meeting_url']) : '';

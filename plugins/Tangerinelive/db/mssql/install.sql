@@ -31,7 +31,8 @@ BEGIN
         provider_meeting_url NVARCHAR(MAX) NULL,
         meeting_password NVARCHAR(255) NULL,
         created_at DATETIME NOT NULL DEFAULT GETDATE(),
-        updated_at DATETIME NOT NULL DEFAULT GETDATE()
+        updated_at DATETIME NOT NULL DEFAULT GETDATE(),
+        tenant_id INT NULL
     )
 
     CREATE INDEX idx_tangerinelive_meeting_provider
@@ -48,6 +49,9 @@ BEGIN
 
     CREATE INDEX idx_tangerinelive_meeting_start_time
         ON learning_tangerinelive_meeting(start_time)
+
+    CREATE INDEX idx_tangerinelive_meeting_tenant
+        ON learning_tangerinelive_meeting(tenant_id)
 
 END;
 

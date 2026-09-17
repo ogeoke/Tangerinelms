@@ -97,6 +97,19 @@ $model = isset($model) ? $model : null;
             <div class="col-md-6">
                 <label class="form-label">Client Secret</label>
                 <input type="password" class="form-control" name="option[tangerinelive_zoom_client_secret]" value="<?= htmlspecialchars($configs['tangerinelive_zoom_client_secret']['param_value'] ?? '') ?>" placeholder="Your Zoom client secret">
+                <small class="form-text text-muted">Server-to-Server OAuth credential, used only for the Zoom REST API (creating/updating/deleting meetings).</small>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Meeting SDK Key</label>
+                <input type="text" class="form-control" name="option[tangerinelive_zoom_sdk_key]" value="<?= htmlspecialchars($configs['tangerinelive_zoom_sdk_key']['param_value'] ?? '') ?>" placeholder="Your Zoom Meeting SDK key">
+                <small class="form-text text-muted">Separate from the Client ID above. Used only to build the in-browser meeting join signature.</small>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Meeting SDK Secret</label>
+                <input type="password" class="form-control" name="option[tangerinelive_zoom_sdk_secret]" value="<?= htmlspecialchars($configs['tangerinelive_zoom_sdk_secret']['param_value'] ?? '') ?>" placeholder="Your Zoom Meeting SDK secret">
+                <small class="form-text text-muted">Never sent to the browser. Used server-side only to compute the HMAC signature.</small>
             </div>
 
             <!-- Microsoft Teams Settings -->

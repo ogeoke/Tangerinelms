@@ -50,6 +50,25 @@ class TangerineliveLmsController extends LmsController
         return _plugins_ . '/Tangerinelive/Features/appLms/views';
     }
 
+    /**
+     * Logs a server-side trail for authorization denials, which previously
+     * only surfaced as a Notification::error() to the user with no log trace.
+     */
+    private function logAuthorizationDenial(string $action, int $meetingId, ?int $userId = null): void
+    {
+        if ($userId === null) {
+            $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+            $userId = $currentUser ? (int)$currentUser->getIdST() : 0;
+        }
+
+        \ApplicationLogger::logError('Tangerinelive: authorization denied.', [
+            'component' => 'tangerinelive',
+            'action' => $action,
+            'meeting_id' => $meetingId,
+            'user_id' => $userId,
+        ]);
+    }
+
     public function show()
     {
         Util::get_css($this->cssPath, true, true);
@@ -114,6 +133,13 @@ class TangerineliveLmsController extends LmsController
         $meeting = $this->model->getMeetingById($meetingId);
         if (empty($meeting)) {
             Notification::error('Meeting not found.');
+            Util::jump_to('index.php?r=lms/tangerinelive/show');
+            return null;
+        }
+
+        if (!$this->model->canManageMeeting($meetingId)) {
+            $this->logAuthorizationDenial('manage', $meetingId);
+            Notification::error('You do not have permission to manage this meeting.');
             Util::jump_to('index.php?r=lms/tangerinelive/show');
             return null;
         }
@@ -192,6 +218,13 @@ class TangerineliveLmsController extends LmsController
             return null;
         }
 
+        if (!$this->model->canManageMeeting($meetingId)) {
+            $this->logAuthorizationDenial('edit', $meetingId);
+            Notification::error('You do not have permission to edit this meeting.');
+            Util::jump_to('index.php?r=lms/tangerinelive/show');
+            return null;
+        }
+
         $meetingTimezone = isset($meeting['timezone']) && $meeting['timezone'] !== '' ? (string) $meeting['timezone'] : 'UTC';
         $meeting['start_time_input'] = $this->model->formatMeetingDateTimeForInput((string) ($meeting['start_time'] ?? ''), $meetingTimezone);
         $meeting['end_time_input'] = $this->model->formatMeetingDateTimeForInput((string) ($meeting['end_time'] ?? ''), $meetingTimezone);
@@ -209,6 +242,15 @@ class TangerineliveLmsController extends LmsController
 
     public function save()
     {
+        $meetingId = isset($this->requestObj['id']) ? (int) $this->requestObj['id'] : 0;
+
+        if ($meetingId > 0 && !$this->model->canManageMeeting($meetingId)) {
+            $this->logAuthorizationDenial('save', $meetingId);
+            Notification::error('You do not have permission to edit this meeting.');
+            Util::jump_to('index.php?r=lms/tangerinelive/show');
+            return null;
+        }
+
         $result = $this->model->saveMeeting($this->requestObj);
 
         if (!empty($result['success'])) {
@@ -246,13 +288,9 @@ class TangerineliveLmsController extends LmsController
             return null;
         }
 
-        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
-        $currentUserId = $currentUser ? (int) $currentUser->getIdST() : 0;
-        $isSuperAdmin = isSuperAdmin();
-        $isCreator = ($currentUserId === (int) $meeting['creator_id']);
-
         // Check permissions: only super admin or meeting creator can delete
-        if (!$isSuperAdmin && !$isCreator) {
+        if (!$this->model->canManageMeeting($meetingId)) {
+            $this->logAuthorizationDenial('delete', $meetingId);
             Notification::error('You do not have permission to delete this meeting.');
             Util::jump_to('index.php?r=lms/tangerinelive/show');
             return null;
@@ -281,6 +319,13 @@ class TangerineliveLmsController extends LmsController
     public function addparticipants()
     {
         $meetingId = FormaLms\lib\Get::req('id', DOTY_INT, 0);
+
+        if ($meetingId <= 0 || !$this->model->canManageMeeting($meetingId)) {
+            $this->logAuthorizationDenial('addparticipants', $meetingId);
+            Notification::error('You do not have permission to manage this meeting.');
+            Util::jump_to('index.php?r=lms/tangerinelive/show');
+            return null;
+        }
 
         require_once _base_ . '/lib/lib.form.php';
         require_once _base_ . '/lib/lib.userselector.php';
@@ -351,6 +396,13 @@ class TangerineliveLmsController extends LmsController
         $meeting = $this->model->getMeetingById($meetingId);
         if (empty($meeting)) {
             Notification::error('Meeting not found.');
+            Util::jump_to('index.php?r=lms/tangerinelive/show');
+            return null;
+        }
+
+        if (!$this->model->canManageMeeting($meetingId)) {
+            $this->logAuthorizationDenial('removeparticipant', $meetingId);
+            Notification::error('You do not have permission to manage this meeting.');
             Util::jump_to('index.php?r=lms/tangerinelive/show');
             return null;
         }
@@ -426,6 +478,7 @@ class TangerineliveLmsController extends LmsController
         $currentUserId = $currentUser ? (int) $currentUser->getIdST() : 0;
 
         if (!$this->model->canAccessMeeting((int) $meeting['id'], $currentUserId)) {
+            $this->logAuthorizationDenial('join', (int) $meeting['id'], $currentUserId);
             Notification::error('You do not have permission to join this meeting.');
             Util::jump_to('index.php?r=lms/tangerinelive/show');
             return null;
@@ -519,6 +572,7 @@ class TangerineliveLmsController extends LmsController
 
             // Verify user has access to the meeting
             if (!$this->model->canAccessMeeting($meetingId, $userId)) {
+                $this->logAuthorizationDenial('updateattendance', $meetingId, $userId);
                 http_response_code(403);
                 echo json_encode(['success' => false, 'message' => 'You do not have access to this meeting.']);
                 exit;
@@ -573,6 +627,7 @@ class TangerineliveLmsController extends LmsController
         $currentUserId = $currentUser ? (int) $currentUser->getIdST() : 0;
 
         if (!$this->model->canAccessMeeting((int) $meeting['id'], $currentUserId)) {
+            $this->logAuthorizationDenial('meetingRoom', (int) $meeting['id'], $currentUserId);
             Notification::error('You do not have permission to join this meeting.');
             Util::jump_to('index.php?r=lms/tangerinelive/show');
             return null;

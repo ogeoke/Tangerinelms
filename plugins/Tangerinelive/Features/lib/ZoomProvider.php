@@ -15,12 +15,12 @@ final class ZoomProvider implements ProviderInterface
     {
         // Zoom must be explicitly configured; no stub fallback
         if (!$this->isZoomConfigured()) {
-            return $this->emptyResponse();
+            throw new ProviderException('zoom', 'create', null, 'Zoom is not configured. Please set the Account ID, Client ID and Client Secret in Tangerine Live settings.');
         }
 
         $token = $this->getAccessToken();
         if (empty($token)) {
-            return $this->emptyResponse();
+            throw new ProviderException('zoom', 'create', null, 'Unable to authenticate with Zoom. Please verify the configured Server-to-Server OAuth credentials.');
         }
 
         // Prepare Zoom API payload
@@ -49,29 +49,26 @@ final class ZoomProvider implements ProviderInterface
             ],
         ];
 
-        //logDebugData($payload,'zoom payload',true);
         $userId = $this->getZoomUserId();
         $url = 'https://api.zoom.us/v2/users/' . rawurlencode($userId) . '/meetings';
 
-        $response = $this->httpRequest('POST', $url, [
+        $result = $this->httpRequestWithCode('POST', $url, [
             'Authorization: Bearer ' . $token,
             'Content-Type: application/json',
         ], json_encode($payload));
 
-        if ($response === null) {
-            //logError('Zoom meeting creation failed. Check logs.');
-            throw new \Exception(
-                'Zoom meeting creation failed. Check logs.'
-            );
+        if ($result === null) {
+            throw new ProviderException('zoom', 'create', null, 'Zoom meeting creation failed: network error while contacting Zoom.');
         }
 
-        if ($response === null) {
-            return $this->emptyResponse();
+        $httpCode = (int)$result['code'];
+        if ($httpCode < 200 || $httpCode >= 300 || $result['body'] === null) {
+            throw new ProviderException('zoom', 'create', $httpCode, 'Zoom meeting creation failed with HTTP status ' . $httpCode . '.');
         }
 
-        $decoded = json_decode($response, true);
+        $decoded = json_decode($result['body'], true);
         if (!is_array($decoded) || empty($decoded['id'])) {
-            return $this->emptyResponse();
+            throw new ProviderException('zoom', 'create', $httpCode, 'Zoom meeting creation returned an unexpected response.');
         }
 
         $providerMeetingId = (string)($decoded['id']);
@@ -96,7 +93,7 @@ final class ZoomProvider implements ProviderInterface
     public function updateMeeting(string $providerMeetingId, array $data): array
     {
         if (!$this->isZoomConfigured()) {
-            return $this->emptyResponse();
+            throw new ProviderException('zoom', 'update', null, 'Zoom is not configured. Please set the Account ID, Client ID and Client Secret in Tangerine Live settings.');
         }
 
         $providerMeetingId = trim($providerMeetingId);
@@ -106,12 +103,12 @@ final class ZoomProvider implements ProviderInterface
 
         // Zoom returns numeric meeting IDs; if we don't have a numeric id, fallback
         if (!ctype_digit($providerMeetingId)) {
-            return $this->emptyResponse();
+            throw new ProviderException('zoom', 'update', null, 'Unable to update Zoom meeting: unexpected meeting id format.');
         }
 
         $token = $this->getAccessToken();
         if (empty($token)) {
-            return $this->emptyResponse();
+            throw new ProviderException('zoom', 'update', null, 'Unable to authenticate with Zoom. Please verify the configured Server-to-Server OAuth credentials.');
         }
 
         $payload = [];
@@ -135,24 +132,36 @@ final class ZoomProvider implements ProviderInterface
         }
 
         $url = 'https://api.zoom.us/v2/meetings/' . rawurlencode($providerMeetingId);
-        $this->httpRequest('PATCH', $url, [
+        $patchResult = $this->httpRequestWithCode('PATCH', $url, [
             'Authorization: Bearer ' . $token,
             'Content-Type: application/json',
         ], json_encode($payload));
 
+        if ($patchResult === null) {
+            throw new ProviderException('zoom', 'update', null, 'Zoom meeting update failed: network error while contacting Zoom.');
+        }
+        $patchCode = (int)$patchResult['code'];
+        if ($patchCode < 200 || $patchCode >= 300) {
+            throw new ProviderException('zoom', 'update', $patchCode, 'Zoom meeting update failed with HTTP status ' . $patchCode . '.');
+        }
+
         // Fetch updated meeting
-        $resp = $this->httpRequest('GET', $url, [
+        $getResult = $this->httpRequestWithCode('GET', $url, [
             'Authorization: Bearer ' . $token,
             'Content-Type: application/json',
         ]);
 
-        if ($resp === null) {
-            return $this->emptyResponse();
+        if ($getResult === null) {
+            throw new ProviderException('zoom', 'update', null, 'Zoom meeting was updated but the updated details could not be retrieved (network error).');
+        }
+        $getCode = (int)$getResult['code'];
+        if ($getCode < 200 || $getCode >= 300 || $getResult['body'] === null) {
+            throw new ProviderException('zoom', 'update', $getCode, 'Zoom meeting was updated but the updated details could not be retrieved (HTTP ' . $getCode . ').');
         }
 
-        $decoded = json_decode($resp, true);
+        $decoded = json_decode($getResult['body'], true);
         if (!is_array($decoded) || empty($decoded['id'])) {
-            return $this->emptyResponse();
+            throw new ProviderException('zoom', 'update', $getCode, 'Zoom meeting update returned an unexpected response.');
         }
 
         return [
@@ -212,19 +221,6 @@ final class ZoomProvider implements ProviderInterface
     {
         // Implementing participant reports is out of scope for now — keep stub
         return [];
-    }
-
-    /**
-     * Local stub used when Zoom is not configured or a request fails.
-     */
-    private function emptyResponse(): array
-    {
-        return [
-            'provider_meeting_id' => '',
-            'provider_uuid' => '',
-            'join_url' => '',
-            'password' => '',
-        ];
     }
 
     private function isZoomConfigured(): bool
@@ -295,48 +291,7 @@ final class ZoomProvider implements ProviderInterface
     }
 
     /**
-     * Simple HTTP helper using cURL. Returns response body on 200/201/204 and null on error.
-     */
-    private function httpRequest(string $method, string $url, array $headers = [], $body = null): ?string
-    {
-        $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_CUSTOMREQUEST, strtoupper($method));
-        if (!empty($headers)) {
-            curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-        }
-        if ($body !== null) {
-            curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
-        }
-
-        curl_setopt($ch, CURLOPT_TIMEOUT, 30);
-
-        $resp = curl_exec($ch);
-
-        $curlError = curl_error($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-
-//        logError(
-//            "ZOOM DEBUG\n" .
-//            "METHOD: {$method}\n" .
-//            "URL: {$url}\n" .
-//            "BODY: " . print_r($body, true) . "\n" .
-//            "HTTP: {$httpCode}\n" .
-//            "CURL ERROR: {$curlError}\n" .
-//            "RESPONSE: {$resp}"
-//        );
-
-        if ($httpCode >= 200 && $httpCode < 300) {
-            return $resp === false ? '' : $resp;
-        }
-
-        return null;
-    }
-
-    /**
-     * Variant of httpRequest that returns both response body and HTTP code so
+     * HTTP helper using cURL that returns both response body and HTTP code so
      * callers can distinguish 404 (not found) from other error codes.
      * Returns array: ['body' => string|null, 'code' => int] or null on catastrophic failure.
      */

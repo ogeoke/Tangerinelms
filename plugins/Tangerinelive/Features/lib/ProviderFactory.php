@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Plugin\Tangerinelive\Features\Lib;
 
 require_once __DIR__ . '/ProviderInterface.php';
+require_once __DIR__ . '/ProviderException.php';
 require_once __DIR__ . '/JitsiProvider.php';
 require_once __DIR__ . '/ZoomProvider.php';
 require_once __DIR__ . '/TeamsProvider.php';

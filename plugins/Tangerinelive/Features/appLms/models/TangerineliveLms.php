@@ -17,6 +17,7 @@ use FormaLms\lib\Helpers\HelperTool;
 use FormaLms\lib\Interfaces\Accessible;
 use FormaLms\lib\Mailer\Handlers\MailTemplateHandler;
 use Plugin\Tangerinelive\Features\Lib\ProviderFactory;
+use Plugin\Tangerinelive\Features\Lib\ProviderException;
 
 class TangerineliveLms extends Model implements Accessible
 {
@@ -259,6 +260,7 @@ class TangerineliveLms extends Model implements Accessible
             'provider_meeting_url' => isset($row['provider_meeting_url']) ? (string)$row['provider_meeting_url'] : '',
             'meeting_password' => isset($row['meeting_password']) ? (string)$row['meeting_password'] : '',
             'scheduled_duration_minutes' => isset($row['scheduled_duration_minutes']) ? (int)$row['scheduled_duration_minutes'] : 0,
+            'tenant_id' => isset($row['tenant_id']) ? (int)$row['tenant_id'] : 0,
         ];
     }
 
@@ -365,7 +367,53 @@ class TangerineliveLms extends Model implements Accessible
             ];
         }
 
-        $providerResponse = $this->syncProviderMeeting($normalized, $existingMeeting);
+        $currentUserId = (int)$currentUser->getIdST();
+
+        // Guard against duplicate submissions (double-clicking Save, a retried request,
+        // etc.) creating two identical meetings. Only applies when creating a brand-new
+        // meeting; edits are naturally idempotent since they target an existing row.
+        if (!$existingMeeting) {
+            $duplicate = $this->findRecentDuplicateMeeting($currentUserId, $normalized['provider'], $normalized['title'], $normalized['start_time']);
+            if ($duplicate !== null) {
+                return [
+                    'success' => true,
+                    'message' => 'Meeting created.',
+                    'meeting_id' => (int)$duplicate['id'],
+                    'meeting' => $duplicate,
+                ];
+            }
+        }
+
+        try {
+            $providerResponse = $this->syncProviderMeeting($normalized, $existingMeeting);
+        } catch (ProviderException $e) {
+            \ApplicationLogger::logError('Tangerinelive: provider meeting sync failed.', [
+                'component' => 'tangerinelive',
+                'operation' => $e->getOperation(),
+                'provider' => $e->getProvider(),
+                'http_status' => $e->getHttpStatus(),
+                'meeting_id' => $meetingId,
+                'user_id' => $currentUserId,
+            ]);
+
+            return [
+                'success' => false,
+                'message' => $e->getMessage(),
+            ];
+        } catch (\Throwable $e) {
+            \ApplicationLogger::logError('Tangerinelive: unexpected error while syncing meeting with provider.', [
+                'component' => 'tangerinelive',
+                'meeting_id' => $meetingId,
+                'user_id' => $currentUserId,
+                'exception' => $e,
+            ]);
+
+            return [
+                'success' => false,
+                'message' => 'Unable to sync meeting with the video conference provider.',
+            ];
+        }
+
         if (empty($providerResponse['provider_meeting_id'])) {
             return [
                 'success' => false,
@@ -378,7 +426,7 @@ class TangerineliveLms extends Model implements Accessible
             'provider_meeting_id' => $providerResponse['provider_meeting_id'],
             'provider_uuid' => $providerResponse['provider_uuid'],
             'course_id' => $normalized['course_id'] > 0 ? $normalized['course_id'] : null,
-            'creator_id' => $existingMeeting ? (int)$existingMeeting['creator_id'] : (int)$currentUser->getIdST(),
+            'creator_id' => $existingMeeting ? (int)$existingMeeting['creator_id'] : $currentUserId,
             'title' => $normalized['title'],
             'description' => $normalized['description'] !== '' ? $normalized['description'] : null,
             'meeting_type' => $normalized['meeting_type'],
@@ -395,6 +443,18 @@ class TangerineliveLms extends Model implements Accessible
         if ($existingMeeting) {
             $updated = $this->updateMeetingRow($meetingId, $record);
             if (!$updated) {
+                // The provider side was already updated at this point (syncProviderMeeting
+                // succeeded above), so the local row is now out of sync with the provider.
+                // Nothing to safely "undo" on the provider side for an update, so just log
+                // the inconsistency for manual follow-up.
+                \ApplicationLogger::logError('Tangerinelive: local update failed after provider sync succeeded; local record may be out of sync with provider.', [
+                    'component' => 'tangerinelive',
+                    'meeting_id' => $meetingId,
+                    'provider' => $normalized['provider'],
+                    'provider_meeting_id' => $providerResponse['provider_meeting_id'],
+                    'user_id' => $currentUserId,
+                ]);
+
                 return [
                     'success' => false,
                     'message' => 'Unable to update meeting.',
@@ -411,12 +471,35 @@ class TangerineliveLms extends Model implements Accessible
 
         $newMeetingId = $this->insertMeetingRow($record);
         if ($newMeetingId <= 0) {
+            // Orphan risk: the provider meeting was created successfully above but we
+            // failed to persist it locally. Attempt a best-effort compensating delete so
+            // we don't leave a meeting on the provider side with no local record of it.
+            // Compensation failure is logged but never masks the original error.
+            try {
+                $provider = ProviderFactory::make($normalized['provider']);
+                $compensated = $provider->deleteMeeting((string)$providerResponse['provider_meeting_id']);
+                \ApplicationLogger::logError('Tangerinelive: local insert failed after provider create succeeded; compensating delete attempted.', [
+                    'component' => 'tangerinelive',
+                    'provider' => $normalized['provider'],
+                    'provider_meeting_id' => $providerResponse['provider_meeting_id'],
+                    'user_id' => $currentUserId,
+                    'compensating_delete_succeeded' => $compensated,
+                ]);
+            } catch (\Throwable $e) {
+                \ApplicationLogger::logError('Tangerinelive: local insert failed and compensating delete also failed; an orphan meeting may exist on the provider side.', [
+                    'component' => 'tangerinelive',
+                    'provider' => $normalized['provider'],
+                    'provider_meeting_id' => $providerResponse['provider_meeting_id'],
+                    'user_id' => $currentUserId,
+                    'exception' => $e,
+                ]);
+            }
+
             return [
                 'success' => false,
                 'message' => 'Unable to create meeting.',
             ];
         }
-
 
         return [
             'success' => true,
@@ -582,6 +665,40 @@ class TangerineliveLms extends Model implements Accessible
         return $provider->createMeeting($normalized);
     }
 
+    /**
+     * Looks for a meeting created by the same user, with the same provider/title/start
+     * time, within the last $windowSeconds. Used by saveMeeting() to make accidental
+     * duplicate submissions (double-clicking Save, a retried request, etc.) idempotent
+     * instead of creating a second meeting (and a second provider-side meeting).
+     */
+    protected function findRecentDuplicateMeeting(int $creatorId, string $provider, string $title, string $startTime, int $windowSeconds = 15): ?array
+    {
+        if ($creatorId <= 0 || $title === '' || $startTime === '') {
+            return null;
+        }
+
+        $cutoff = date('Y-m-d H:i:s', time() - max(1, $windowSeconds));
+
+        $query = 'SELECT * FROM %lms_tangerinelive_meeting WHERE creator_id = ' . $creatorId
+            . ' AND provider = ' . $this->sqlValue($provider)
+            . ' AND title = ' . $this->sqlValue($title)
+            . ' AND start_time = ' . $this->sqlValue($startTime)
+            . ' AND created_at >= ' . $this->sqlValue($cutoff)
+            . ' ORDER BY created_at DESC';
+
+        $result = sql_query($query);
+        if (!$result) {
+            return null;
+        }
+
+        $row = sql_fetch_assoc($result);
+        if (!$row) {
+            return null;
+        }
+
+        return $this->formatMeetingRow($row);
+    }
+
     protected function insertMeetingRow(array $record)
     {
         $query = 'INSERT INTO %lms_tangerinelive_meeting ('
@@ -610,7 +727,13 @@ class TangerineliveLms extends Model implements Accessible
             return 0;
         }
 
-        return (int)sql_insert_id();
+        $newMeetingId = (int)sql_insert_id();
+
+        // Best-effort tenant stamping: no-ops on non-cloud instances or if the
+        // tenant_id column doesn't exist, so this is safe on every install.
+        updateTenantIdAfterInsert('learning_tangerinelive_meeting', $newMeetingId);
+
+        return $newMeetingId;
     }
 
     protected function updateMeetingRow($meetingId, array $record)
@@ -659,19 +782,36 @@ class TangerineliveLms extends Model implements Accessible
             ];
         }
 
-        // Delete from provider first and stop if cleanup fails.
+        // Delete from provider first and stop if cleanup fails, so we never remove the
+        // local record while a meeting still exists on the provider side with nothing
+        // pointing back to it.
         if (!empty($meeting['provider_meeting_id'])) {
             try {
                 $provider = ProviderFactory::make((string) $meeting['provider']);
                 $providerDeleted = $provider->deleteMeeting((string) $meeting['provider_meeting_id']);
 
                 if (!$providerDeleted) {
+                    \ApplicationLogger::logError('Tangerinelive: provider meeting deletion failed.', [
+                        'component' => 'tangerinelive',
+                        'meeting_id' => $meetingId,
+                        'provider' => $meeting['provider'],
+                        'provider_meeting_id' => $meeting['provider_meeting_id'],
+                    ]);
+
                     return [
                         'success' => false,
                         'message' => 'Unable to delete meeting from provider.',
                     ];
                 }
             } catch (\Throwable $e) {
+                \ApplicationLogger::logError('Tangerinelive: unexpected error while deleting meeting from provider.', [
+                    'component' => 'tangerinelive',
+                    'meeting_id' => $meetingId,
+                    'provider' => $meeting['provider'],
+                    'provider_meeting_id' => $meeting['provider_meeting_id'],
+                    'exception' => $e,
+                ]);
+
                 return [
                     'success' => false,
                     'message' => 'Unable to delete meeting from provider.',
@@ -692,6 +832,15 @@ class TangerineliveLms extends Model implements Accessible
         $result = (bool) sql_query($meetingQuery);
 
         if (!$result) {
+            // The provider-side meeting (if any) was already removed above, so the local
+            // row is now orphaned (points at a provider meeting that no longer exists).
+            // A retry will succeed: providers treat deleting an already-removed meeting
+            // as a no-op/success (e.g. Zoom returns 404 which is treated as deleted).
+            \ApplicationLogger::logError('Tangerinelive: local meeting deletion failed after provider deletion succeeded; retry should succeed.', [
+                'component' => 'tangerinelive',
+                'meeting_id' => $meetingId,
+            ]);
+
             return [
                 'success' => false,
                 'message' => 'Unable to delete meeting from database.',
@@ -1092,10 +1241,63 @@ class TangerineliveLms extends Model implements Accessible
 
             case 'organization':
             default:
-                return true;
+                return $this->isMeetingTenantAccessible($meeting, $userId);
         }
     }
 
+    /**
+     * On a multi-tenant/cloud install, restricts 'organization'-mode (and
+     * default-mode) meeting access to users in the same tenant as the meeting.
+     * No-ops (returns true) on non-cloud/on-prem installs, and for legacy
+     * meetings with no recorded tenant_id, to avoid retroactively restricting
+     * existing data.
+     */
+    protected function isMeetingTenantAccessible(array $meeting, int $userId): bool
+    {
+        if (!isCloudInstance()) {
+            return true;
+        }
+
+        $meetingTenantId = isset($meeting['tenant_id']) ? (int)$meeting['tenant_id'] : 0;
+        if ($meetingTenantId <= 0) {
+            return true;
+        }
+
+        $userTenantId = \TenantContext::getTenantIdForUser($userId);
+
+        return $userTenantId !== null && (int)$userTenantId === $meetingTenantId;
+    }
+
+    /**
+     * Authorization for management operations (edit, delete, add/remove participants).
+     * Unlike canAccessMeeting() (which also allows explicit invitees/organization access),
+     * this is intentionally restricted to the meeting creator or a superadmin, since these
+     * operations change the meeting itself rather than just viewing/joining it.
+     */
+    public function canManageMeeting(int $meetingId, ?int $userId = null): bool
+    {
+        $meeting = $this->getMeetingById($meetingId);
+        if (empty($meeting)) {
+            return false;
+        }
+
+        if ($userId === null) {
+            $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+            $userId = $currentUser ? (int)$currentUser->getIdST() : 0;
+        } else {
+            $userId = (int)$userId;
+        }
+
+        if ($userId <= 0) {
+            return false;
+        }
+
+        if ($userId === (int)$meeting['creator_id']) {
+            return true;
+        }
+
+        return isSuperAdmin();
+    }
 
     protected function userIsEnrolledInCourse(int $userId, int $courseId): bool
     {
@@ -1961,37 +2163,18 @@ class TangerineliveLms extends Model implements Accessible
         return (bool)sql_query($query);
     }
 
-    protected function resolveMeetingTimezone(int $meetingId): string
-    {
-        if ($meetingId <= 0) {
-            return 'UTC';
-        }
-
-        $query = 'SELECT timezone FROM %lms_tangerinelive_meeting WHERE id = ' . (int)$meetingId;
-        $result = sql_query($query);
-        $timezone = 'UTC';
-        if ($result && ($row = sql_fetch_assoc($result))) {
-            $timezone = isset($row['timezone']) ? trim((string)$row['timezone']) : 'UTC';
-        }
-
-        if ($timezone === '') {
-            $timezone = 'UTC';
-        }
-
-        try {
-            new \DateTimeZone($timezone);
-        } catch (\Throwable $e) {
-            $timezone = 'UTC';
-        }
-
-        return $timezone;
-    }
-
+    /**
+     * Normalizes an attendance-related timestamp (join/leave/session times) to UTC for
+     * storage. All other datetime columns in this plugin (start_time, end_time, etc. on
+     * %lms_tangerinelive_meeting) are stored in UTC and converted to a display timezone
+     * only at render time (see formatMeetingDateTimeForInput()). Attendance timestamps
+     * previously stored the meeting's *local* timezone instead, which made them
+     * inconsistent with start_time/end_time and unsafe to compare directly (and would
+     * break entirely if a meeting's timezone was edited after attendance was recorded).
+     * The $meetingId parameter is kept for signature compatibility with existing callers.
+     */
     protected function normalizeAttendanceTimestampForMeeting(int $meetingId, string $timestamp = ''): string
     {
-        $meetingTimezone = $this->resolveMeetingTimezone($meetingId);
-        $meetingTz = new \DateTimeZone($meetingTimezone);
-
         try {
             if ($timestamp !== '') {
                 $dt = new \DateTimeImmutable($timestamp);
@@ -2002,7 +2185,7 @@ class TangerineliveLms extends Model implements Accessible
             $dt = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
         }
 
-        return $dt->setTimezone($meetingTz)->format('Y-m-d H:i:s');
+        return $dt->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s');
     }
 
     /**

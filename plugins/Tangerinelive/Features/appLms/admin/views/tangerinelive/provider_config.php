@@ -257,7 +257,7 @@ $secretPlaceholder = static function (array $secretsSet, string $key): string {
         <div class="tl-section-subtext">Verify that your <?= htmlspecialchars($meta['label']) ?> settings are correct and that TangerineLive can connect<?= $provider === 'jitsimeet' ? ' to your Jitsi server' : ($provider === 'msteams' ? ' to Microsoft Graph' : ' to Zoom') ?>.</div>
 
         <div class="tl-test-connection-row">
-            <button type="button" class="btn btn-outline-secondary tl-test-connection" data-provider="<?= htmlspecialchars($provider) ?>">
+            <button type="button" class="tl-test-connection" data-provider="<?= htmlspecialchars($provider) ?>">
                 <i data-lucide="plug"></i>
                 <span class="tl-test-connection__label">Test Connection</span>
             </button>

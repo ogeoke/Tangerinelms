@@ -11,6 +11,16 @@
    a pill-shaped track; forced onto a square box, that same border-radius
    renders as a circle — visually indistinguishable from a radio button.
 
+   Bootstrap's own .form-check is display:block with the input floated left
+   into a padding-left gutter (padding-left on the container, a matching
+   negative margin-left pulling the input back over it) — a convention built
+   for block/float flow. .tl-toggle instead forces display:flex, where float
+   has no effect and the padding-left/negative-margin-left pair becomes an
+   unnecessary cancellation that has to net out to exactly zero to still
+   look right — any stray padding/margin from elsewhere in the cascade and
+   it doesn't. Removed entirely: in a plain flex row, the input already
+   sits flush at the container's own left edge with no padding needed.
+
    Scoped to .tl-toggle so this only ever affects Tangerinelive's own
    switches, never any other checkbox/switch elsewhere in the admin panel.
    ------------------------------------------------------------------- */
@@ -18,14 +28,15 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    padding-left: 2.75rem;
+    padding: 0;
+    margin: 0;
     min-height: 1.5rem;
 }
 
 .tl-toggle.form-check.form-switch .form-check-input {
     width: 2.5em !important;
     height: 1.25em !important;
-    margin-left: -2.75rem !important;
+    margin: 0 !important;
     border-radius: 2em !important;
     background-color: var(--bs-secondary-bg, #e9ecef);
     border-color: var(--bs-border-color, #ced4da);
@@ -453,7 +464,7 @@
 .tl-toggle-col {
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
+    align-items: flex-start;
     justify-content: center;
     flex-shrink: 0;
     gap: 0.3rem;
@@ -461,27 +472,18 @@
 }
 
 .tl-toggle-col .tl-toggle {
-    justify-content: flex-end;
+    justify-content: flex-start;
 }
 
 .tl-toggle-col .form-text {
-    text-align: right;
+    text-align: left;
     margin-top: 0;
 }
 
 @media (max-width: 767px) {
     .tl-toggle-col {
-        align-items: flex-start;
         max-width: none;
         width: 100%;
-    }
-
-    .tl-toggle-col .tl-toggle {
-        justify-content: flex-start;
-    }
-
-    .tl-toggle-col .form-text {
-        text-align: left;
     }
 }
 

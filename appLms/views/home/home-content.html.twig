@@ -59,7 +59,7 @@
                     Because you are enrolled in "<a href="index.php?modname=course&amp;op=aula&amp;idCourse={{ recommended_based_on_enrollment.recommend_by_course_id }}" class="recommendation-link">{{ recommended_based_on_enrollment.recommend_by_course_name }}</a>"
                 </strong>
             </h4>
-            <div class="clearfix row" id='mia_area_{{stato_corso}}'>
+            <div class="clearfix row recommendation-row" id='mia_area_{{stato_corso}}'>
                 {% for course in recommended_based_on_enrollment.courselist %}
                     <div class="col-xs-12 col-sm-6 col-md-3 mycourses-list">
                         {% include 'elearning/partials/recommended-course-box.html.twig' with { 'course': course } %}
@@ -75,7 +75,7 @@
                     Because you completed "<a href="index.php?modname=course&amp;op=aula&amp;idCourse={{ recommended_based_on_completed.recommend_by_course_id }}" class="recommendation-link">{{ recommended_based_on_completed.recommend_by_course_name }}</a>"
                 </strong>
             </h4>
-            <div class="clearfix row" id='mia_area_{{stato_corso}}'>
+            <div class="clearfix row recommendation-row" id='mia_area_{{stato_corso}}'>
                 {% for course in recommended_based_on_completed.courselist %}
                     <div class="col-xs-12 col-sm-6 col-md-3 mycourses-list">
                         {% include 'elearning/partials/recommended-course-box.html.twig' with { 'course': course } %}
@@ -91,7 +91,7 @@
                     Recommended for you
                 </strong>
             </h4>
-            <div class="clearfix row" id='mia_area_{{stato_corso}}'>
+            <div class="clearfix row recommendation-row" id='mia_area_{{stato_corso}}'>
                 {% for course in recommended_based_on_subscribed_users.courselist %}
                     <div class="col-xs-12 col-sm-6 col-md-3 mycourses-list">
                         {% include 'elearning/partials/recommended-course-box.html.twig' with { 'course': course } %}
@@ -107,7 +107,7 @@
                     Recommended By your Supervisors
                 </strong>
             </h4>
-            <div class="clearfix row" id='mia_area_{{stato_corso}}'>
+            <div class="clearfix row recommendation-row" id='mia_area_{{stato_corso}}'>
                 {% for course in recommended_by_supervisors.courselist %}
                     <div class="col-xs-12 col-sm-6 col-md-3 mycourses-list">
                         {% include 'elearning/partials/supervisor-recommendation-course-box.html.twig' with { 'course': course } %}

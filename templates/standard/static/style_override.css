@@ -3870,10 +3870,12 @@ body .mycourses-list ._course-box__description {
 /* CTA and Closing Date Layout */
 body .mycourses-list ._course-box__cta {
   display: flex !important;
-  justify-content: space-between !important;
-  align-items: flex-end !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 8px !important;
   margin-top: auto !important;
   padding: 0 !important;
+  width: 100% !important;
 }
 
 body .mycourses-list ._course-box__closingdate {
@@ -3900,11 +3902,11 @@ body .mycourses-list ._course-box__closingdate__value {
 
 /* Buttons style */
 body .mycourses-list ._course-box__cta a.forma-button {
-  /* border-radius: 20px !important; */
-  padding: 8px 18px !important;
+  padding: 11px 20px !important;
   font-weight: 600 !important;
-  font-size: 13px !important;
+  font-size: 14px !important;
   line-height: 1.4 !important;
+  border-radius: 8px !important;
   border: none !important;
   box-shadow: none !important;
   text-transform: none !important;
@@ -3912,8 +3914,7 @@ body .mycourses-list ._course-box__cta a.forma-button {
   align-items: center !important;
   justify-content: center !important;
   color: #ffffff !important;
-  width: auto !important;
-  min-width: 90px !important;
+  width: 100% !important;
   margin: 0 !important;
 }
 
@@ -5313,29 +5314,53 @@ body .mycourses-list .forma-button--disabled .forma-button__label::before {
     fill: transparent;
 }
 
-/* Modal and Overlay Stacking Context Overrides */
-/* Elevate content-wrapper when it contains an active modal so it does not trap modals behind the fixed header */
-body.modal-active .content-wrapper,
-.content-wrapper:has(#easy-modal, .scorm-modal, .modal.open, .modal.in, .modal.show) {
-  z-index: 10000 !important;
+/* Content Wrapper Stacking Context:
+   Prevent content-wrapper from establishing an isolated stacking context (was z-index: 820 in AdminLTE)
+   that traps SCORM/lightbox modals behind the fixed main-header. */
+.content-wrapper,
+body.fixed .content-wrapper,
+body.fixed .wrapper.admin-layout > .content-wrapper,
+body.fixed .wrapper.lms-layout > .content-wrapper {
+  z-index: auto !important;
 }
 
-/* Ensure the fixed main-header and sidebar stay behind any active modal, dialog, or overlay */
-body.modal-open .main-header,
-body.modal-active .main-header,
-body:has(#easy-modal, .scorm-modal, .modal.open, .modal.in, .modal.show, .tox-dialog-wrap, .tox-tinymce-aux, #loadingOverlay) .main-header {
-  z-index: 800 !important;
+/* Fixed Header: always reliably on top of normal in-flow page content */
+.fixed .main-header,
+body.fixed .main-header {
+  z-index: 999 !important;
 }
 
-body.modal-open .main-sidebar,
-body.modal-active .main-sidebar,
-body:has(#easy-modal, .scorm-modal, .modal.open, .modal.in, .modal.show, .tox-dialog-wrap, .tox-tinymce-aux, #loadingOverlay) .main-sidebar {
-  z-index: 790 !important;
-}
-
-/* TinyMCE file upload & dialog z-index guarantee */
+/* All modals, overlays, backdrops, and dialogs render above the fixed header */
+.scorm-modal,
+.modal.scorm-modal,
+#easy-modal,
+.modal.open,
+.modal.in,
+.modal.show,
+#overlay_lightbox_c,
+.yui-panel-container.shadow,
+div.mask,
 .tox-tinymce-aux,
 .tox.tox-tinymce-aux,
-.tox-dialog-wrap {
+.tox-dialog-wrap,
+#loadingOverlay {
   z-index: 9999999 !important;
+}
+
+.modal-backdrop,
+.modal-backdrop.show,
+.modal-backdrop.in {
+  z-index: 9999998 !important;
+}
+
+/* Recommendations row flex layout */
+.recommendation-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+}
+
+.recommendation-row > .mycourses-list {
+  display: flex !important;
+  flex-direction: column !important;
+  margin-bottom: 24px !important;
 }

@@ -68,14 +68,6 @@ class TangerineliveAlms extends Model
         return $currentUser ? (int)$currentUser->getIdST() : 0;
     }
 
-    /**
-     * The tenant_id scope this admin's provider-config changes apply to: a
-     * cloud tenant admin gets their own tenant's row; anyone else (including
-     * a superadmin, and every admin on a non-cloud install) gets the
-     * default/enterprise row (0). There is no tenant picker anywhere in this
-     * UI — this is what makes it impossible for an admin to edit another
-     * tenant's provider configuration from this page.
-     */
     public function getProviderConfigTenantId(): int
     {
         return ProviderConfigResolver::resolveTenantIdForAdmin($this->currentUserId());
@@ -84,17 +76,6 @@ class TangerineliveAlms extends Model
     // -----------------------------------------------------------------
     // Provider Overview (General Settings + per-provider status)
     // -----------------------------------------------------------------
-
-    /**
-     * Everything the overview page needs: the Default Provider selection,
-     * the cloud-only tenant-fallback toggle, and — for each provider — its
-     * live enabled/configured status, computed the exact same way the LMS
-     * side decides whether a provider may actually be used for a meeting
-     * (TangerineliveLms::isProviderEnabled()/ProviderConfigResolver), so the
-     * overview never shows a status the runtime would disagree with. No
-     * external HTTP calls are made here — "configured" is a purely local
-     * check of which required fields are non-empty.
-     */
     public function getOverviewData(): array
     {
         $defaultProvider = strtolower(trim((string)Get::sett('tangerinelive_default_provider', 'jitsimeet')));
@@ -113,13 +94,6 @@ class TangerineliveAlms extends Model
         ];
     }
 
-    /**
-     * enabled/configured for a single provider, matching
-     * TangerineliveLms::isProviderEnabled()'s definition of each field
-     * exactly (same required-fields lists) so the admin overview and the
-     * meeting-creation form can never disagree about what "configured"
-     * means.
-     */
     public function getProviderStatus(string $provider): array
     {
         $provider = strtolower(trim($provider));
@@ -127,9 +101,6 @@ class TangerineliveAlms extends Model
         if ($provider === 'jitsimeet') {
             return [
                 'enabled' => $this->isSettingEnabled('tangerinelive_jitsimeet_enabled', 'on'),
-                // Jitsi has no required credentials — the public meet.jit.si
-                // server is a valid configuration on its own (App ID/API
-                // Key/Secret are optional, JWT-auth-only extras).
                 'configured' => true,
             ];
         }
@@ -158,19 +129,6 @@ class TangerineliveAlms extends Model
         return ['enabled' => false, 'configured' => false];
     }
 
-    /**
-     * Saves ONLY the Default Provider + tenant-fallback toggle — a targeted
-     * update of exactly those two %adm_setting keys (never touches any
-     * provider's own configuration). Rejects (returns an error string)
-     * rather than silently accepting a default provider that is not
-     * currently enabled + configured — Section 31: don't let the UI apply
-     * an obviously-broken default. TangerineliveLms::getDefaultProvider()
-     * already has its own runtime fallback for any default that becomes
-     * invalid later (e.g. an admin disables it afterwards); this is the
-     * proactive save-time check on top of that.
-     *
-     * @return array{success: bool, message?: string}
-     */
     public function saveGeneralSettings(string $defaultProvider, bool $allowTenantFallback): array
     {
         $defaultProvider = strtolower(trim($defaultProvider));
@@ -192,12 +150,6 @@ class TangerineliveAlms extends Model
         return ['success' => $ok];
     }
 
-    // -----------------------------------------------------------------
-    // Jitsi (legacy global settings only — Jitsi was never brought into
-    // the tenant-scoped provider_config table, and this redesign doesn't
-    // change that; it has no secrets requiring tenant isolation).
-    // -----------------------------------------------------------------
-
     public function getJitsiConfig(): array
     {
         $appSecret = (string)Get::sett('tangerinelive_jitsimeet_app_secret', '');
@@ -216,16 +168,6 @@ class TangerineliveAlms extends Model
         ];
     }
 
-    /**
-     * Targeted update of exactly Jitsi's 5 %adm_setting keys. Deliberately
-     * does NOT go through SettingAdm::saveElement() (the old single-page
-     * settings.php used that) — saveElement() persists an entire regroup in
-     * one pass, reading every field's checkbox/enum state from $_POST, so a
-     * submission containing only Jitsi's fields would read Zoom's and
-     * Teams's "enabled" checkboxes as absent and silently turn them off.
-     * Updating only these 5 rows directly is what makes "saving Jitsi must
-     * not modify Zoom/Teams" actually true.
-     */
     public function saveJitsiConfig(array $configData, array $secretData, bool $enabled): array
     {
         $existingSecret = (string)Get::sett('tangerinelive_jitsimeet_app_secret', '');
@@ -243,27 +185,6 @@ class TangerineliveAlms extends Model
         return ['success' => $ok];
     }
 
-    // -----------------------------------------------------------------
-    // Zoom / Microsoft Teams — tenant-aware provider_config table, used
-    // identically for Enterprise (tenant_id 0), a cloud superadmin (tenant_id
-    // 0), and a cloud tenant admin (their own tenant_id) — the SAME
-    // experience the redesign asks for, per ProviderConfigResolver's own
-    // resolution order: its tenant_id=0 row already takes priority over the
-    // legacy tangerinelive_zoom_*/tangerinelive_msteams_* settings once one
-    // exists, so Enterprise belongs on this same path, not a separate one.
-    // -----------------------------------------------------------------
-
-    /**
-     * Returns this admin's tenant-scoped view of $provider for display:
-     * config values (non-secret) plus secret_fields_set booleans (never
-     * real secret values) and a configured flag. Reads through
-     * ProviderConfigResolver::resolve() (not ProviderConfigStore directly)
-     * so what the admin sees always matches what would actually be used to
-     * create a meeting right now — including the one-time legacy-settings
-     * fallback for a tenant_id=0 row that doesn't exist yet, which is what
-     * carries an existing Enterprise install's old Zoom/Teams credentials
-     * forward into the new table the first time this page is saved.
-     */
     public function getTenantProviderConfig(string $provider): array
     {
         $provider = strtolower(trim($provider));
@@ -295,17 +216,6 @@ class TangerineliveAlms extends Model
         ];
     }
 
-    /**
-     * Saves this admin's tenant-scoped row for $provider only — never loops
-     * over other providers, so saving Zoom cannot touch Teams and vice
-     * versa. Any key in $secretData whose submitted value is blank is
-     * treated as "leave unchanged" and backfilled from whatever
-     * ProviderConfigResolver::resolve() currently returns for that key
-     * (the tenant/default row if one exists, otherwise the legacy global
-     * setting) — this is what prevents saving the form from silently
-     * erasing an already-configured secret, and is also what performs the
-     * one-time legacy-to-new-table migration described above.
-     */
     public function saveTenantProviderConfig(string $provider, array $configData, array $secretData, bool $enabled): array
     {
         $provider = strtolower(trim($provider));
@@ -343,18 +253,6 @@ class TangerineliveAlms extends Model
         return [];
     }
 
-    /**
-     * Credential rotation (Phase 2.1 §6): a cached Graph token is keyed only
-     * by (ms_tenant_id, client_id) — not the secret — so if an admin rotates
-     * just the client secret, the old still-valid token would otherwise keep
-     * being reused (from cache) until it naturally expires, even though it
-     * was obtained under the now-superseded secret. Forgetting the cache
-     * entry on every save means the very next Graph call (e.g. an
-     * immediate Test Connection) always authenticates fresh, using whatever
-     * credentials were just saved. Also forgets the OLD (tenant_id,
-     * client_id) pair's entry if either actually changed, so no orphaned
-     * cache row lingers under a superseded identity.
-     */
     private function invalidateTeamsTokenCache(array $newConfigData, ?array $existingRow): void
     {
         $newTenantId = trim((string)($newConfigData['ms_tenant_id'] ?? ''));
@@ -384,15 +282,6 @@ class TangerineliveAlms extends Model
     // -----------------------------------------------------------------
     // Test Connection
     // -----------------------------------------------------------------
-
-    /**
-     * Runs "Test Connection" against the config currently in the admin form
-     * (not necessarily saved yet). Blank secret fields are backfilled from
-     * ProviderConfigResolver::resolve() (tenant/default row, or legacy
-     * settings as a last resort) — the same source of truth used for
-     * display and for save's blank-preserve — so testing right after
-     * loading the masked form still exercises the real stored value.
-     */
     public function testProviderConnection(string $provider, array $configData, array $secretData, bool $enabled): array
     {
         $provider = strtolower(trim($provider));

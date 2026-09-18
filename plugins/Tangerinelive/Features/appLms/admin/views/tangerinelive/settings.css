@@ -1,29 +1,5 @@
 /* Tangerinelive Admin Settings Styles */
 
-/* ---------------------------------------------------------------------
-   Toggle switch fix.
-
-   The LMS's global stylesheet (templates/standard/static/style_override.css)
-   forces every .form-check .form-check-input to a fixed 1.2rem x 1.2rem
-   square (".theme-primary .form-check .form-check-input"). Bootstrap's own
-   .form-switch styling relies on the input being wider than it is tall
-   (width: 2em vs the base 1em height) with a large border-radius to read as
-   a pill-shaped track; forced onto a square box, that same border-radius
-   renders as a circle — visually indistinguishable from a radio button.
-
-   Bootstrap's own .form-check is display:block with the input floated left
-   into a padding-left gutter (padding-left on the container, a matching
-   negative margin-left pulling the input back over it) — a convention built
-   for block/float flow. .tl-toggle instead forces display:flex, where float
-   has no effect and the padding-left/negative-margin-left pair becomes an
-   unnecessary cancellation that has to net out to exactly zero to still
-   look right — any stray padding/margin from elsewhere in the cascade and
-   it doesn't. Removed entirely: in a plain flex row, the input already
-   sits flush at the container's own left edge with no padding needed.
-
-   Scoped to .tl-toggle so this only ever affects Tangerinelive's own
-   switches, never any other checkbox/switch elsewhere in the admin panel.
-   ------------------------------------------------------------------- */
 .tl-toggle.form-check.form-switch {
     display: flex;
     align-items: center;
@@ -107,9 +83,6 @@
     object-fit: contain;
 }
 
-/* Overview cards only (Section 1/2/17: the per-provider Configure pages'
-   header icon must keep its original size/alignment — only the Provider
-   Overview's summary cards get the larger, vertically-centered treatment). */
 .tl-provider-card--overview .tl-provider-card__identity {
     align-items: center;
     gap: 1.1rem;
@@ -457,10 +430,6 @@
     margin-left: 0.4rem;
 }
 
-/* ---------------------------------------------------------------------
-   Provider Configuration page — provider-state group (toggle + label +
-   helper), info box
-   ------------------------------------------------------------------- */
 .tl-toggle-col {
     display: flex;
     flex-direction: column;

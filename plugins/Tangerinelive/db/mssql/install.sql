@@ -151,16 +151,6 @@ BEGIN
 
 END;
 
-
--- =========================================================
--- learning_tangerinelive_provider_config (Phase 2: tenant-aware provider
--- credentials). tenant_id = 0 is the sentinel for the default/enterprise
--- configuration (used by non-cloud installs, and as the cloud fallback when
--- a tenant has not configured its own credentials). config_data holds
--- non-secret fields as JSON; secret_data holds secret fields as JSON,
--- encrypted at rest.
--- =========================================================
-
 IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[learning_tangerinelive_provider_config]') AND type = N'U')
 BEGIN
     CREATE TABLE learning_tangerinelive_provider_config (
@@ -182,13 +172,6 @@ BEGIN
         ON learning_tangerinelive_provider_config(provider)
 
 END;
-
-
--- =========================================================
--- learning_tangerinelive_graph_token_cache (Phase 2: caches Microsoft Graph
--- OAuth access tokens so we don't request a new one per API call).
--- access_token is encrypted at rest; never logged.
--- =========================================================
 
 IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[learning_tangerinelive_graph_token_cache]') AND type = N'U')
 BEGIN

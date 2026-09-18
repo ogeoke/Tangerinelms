@@ -50,10 +50,6 @@ class TangerineliveLmsController extends LmsController
         return _plugins_ . '/Tangerinelive/Features/appLms/views';
     }
 
-    /**
-     * Logs a server-side trail for authorization denials, which previously
-     * only surfaced as a Notification::error() to the user with no log trace.
-     */
     private function logAuthorizationDenial(string $action, int $meetingId, ?int $userId = null): void
     {
         if ($userId === null) {
@@ -521,10 +517,6 @@ class TangerineliveLmsController extends LmsController
         ]);
     }
 
-    /**
-     * Update meeting attendance via AJAX
-     * Handles user joined/left events from Jitsi Meet
-     */
     public function updateattendance()
     {
         try {

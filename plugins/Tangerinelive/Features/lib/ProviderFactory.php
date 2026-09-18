@@ -19,15 +19,6 @@ require_once __DIR__ . '/TeamsProvider.php';
 
 final class ProviderFactory
 {
-    /**
-     * $userId is the meeting's organizer/creator (or null when not yet known,
-     * e.g. before a meeting has a creator context) — it is the sole input
-     * ProviderConfigResolver uses to decide whether a tenant-specific or the
-     * default/enterprise provider configuration applies. Passing it through
-     * here, instead of having ZoomProvider/TeamsProvider resolve tenancy
-     * themselves, is what keeps isCloudInstance()/TenantContext calls out of
-     * the providers entirely (see ProviderConfigResolver's class doc).
-     */
     public static function make(string $providerName, ?int $userId = null): ProviderInterface
     {
         $providerName = strtolower(trim($providerName));

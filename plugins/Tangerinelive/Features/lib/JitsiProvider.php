@@ -60,26 +60,6 @@ final class JitsiProvider implements ProviderInterface
         return [];
     }
 
-    /**
-     * "Test Connection" for the admin settings UI. Not part of
-     * ProviderInterface (same as ZoomProvider/TeamsProvider's testConnection()
-     * — an extra method the admin model calls directly, not a meeting
-     * lifecycle operation).
-     *
-     * Jitsi has no OAuth/API layer to authenticate against — createMeeting()
-     * never makes an HTTP call at all, it just builds a join URL. So the only
-     * honest, meaningful thing to verify here is reachability: does the
-     * configured (or default public) Jitsi domain actually respond over
-     * HTTPS? This deliberately does not fabricate a "Connected" result the
-     * way a fake success would — an unreachable/mistyped domain is reported
-     * as such.
-     *
-     * $domainOverride lets the admin UI test the domain currently typed in
-     * the form (not necessarily saved yet) — the same "test draft values"
-     * behavior ZoomProvider/TeamsProvider get from their constructor's
-     * injected config array, which Jitsi has no equivalent of since it
-     * otherwise reads Get::sett() directly and has no tenant scope/secrets.
-     */
     public function testConnection(?string $domainOverride = null): array
     {
         $domain = $domainOverride !== null
@@ -101,22 +81,12 @@ final class JitsiProvider implements ProviderInterface
         }
 
         if ($code >= 200 && $code < 500) {
-            // Any real HTTP response (even a 401/403 from a locked-down
-            // self-hosted instance, or a 404 on a non-root path) confirms the
-            // domain resolves and something is actually listening on HTTPS —
-            // that's the honest scope of what this check can verify without
-            // an API to authenticate against.
             return ['status' => 'connected', 'message' => 'Successfully reached "' . $domain . '" over HTTPS.'];
         }
 
         return ['status' => 'error', 'message' => '"' . $domain . '" responded with an unexpected server error (HTTP ' . $code . ').'];
     }
 
-    /**
-     * Minimal HEAD probe (falling back to GET if the server rejects HEAD).
-     * Returns the HTTP status code, or null on a network-level failure (DNS,
-     * connection refused, TLS error, timeout).
-     */
     private function probeHttps(string $domain): ?int
     {
         $code = $this->curlHead('https://' . $domain . '/');

@@ -5,27 +5,6 @@ namespace Plugin\Tangerinelive\Features\Lib;
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
-/**
- * Real Microsoft Graph-backed Teams provider (Phase 2). Creates/updates/
- * deletes actual Teams online meetings via application permissions
- * (client-credentials OAuth + OnlineMeetings.ReadWrite.All), organized under
- * a resolved organizer (see OrganizerResolver) and a resolved tenant/config
- * (see ProviderConfigResolver — this class receives the already-resolved
- * config array and never touches tenancy/config storage directly).
- *
- * IMPORTANT — composite provider_meeting_id: Graph's onlineMeeting endpoints
- * are all rooted at /users/{organizerId}/onlineMeetings/{meetingId} — there
- * is no "get/update/delete by meeting id alone" endpoint, so the organizer
- * must be known on every subsequent call. ProviderInterface::deleteMeeting()
- * and ::getAttendance() only receive the provider_meeting_id string (by
- * design — Phase 2 explicitly says not to rebuild ProviderInterface), so the
- * organizer is encoded into provider_meeting_id itself as
- * "{organizerUpnOrId}::{graphOnlineMeetingId}" and parsed back out here. See
- * isLegacyFabricatedId()/parseCompositeId() for how this also lets us
- * reliably distinguish real Graph-created rows from Phase 1's fabricated
- * "teams-xxxxxxxxxxxx" rows (which are missing the "::" separator entirely
- * and are never sent to Graph).
- */
 final class TeamsProvider implements ProviderInterface
 {
     /** @var array<string, mixed> */
@@ -34,15 +13,6 @@ final class TeamsProvider implements ProviderInterface
     /** @var ?GraphHttpTransport */
     private $transport;
 
-    /**
-     * $transport defaults to null, meaning every MicrosoftGraphClient this
-     * provider builds internally uses the real CurlGraphHttpTransport — the
-     * same production behavior as before this parameter existed. Tests pass
-     * a fake implementing GraphHttpTransport so the full create/update/
-     * delete/getAttendance/testConnection flow can run against canned Graph
-     * responses (Phase 2.1 §12/§15-17) — ProviderFactory never passes one,
-     * so production is unaffected.
-     */
     public function __construct(array $config = [], ?GraphHttpTransport $transport = null)
     {
         $this->config = $config;
@@ -60,15 +30,6 @@ final class TeamsProvider implements ProviderInterface
         );
     }
 
-    /**
-     * True when $providerMeetingId is a genuine Graph-created composite id
-     * ("{organizer}::{graphMeetingId}"), false for anything else — including
-     * Phase 1's legacy fabricated "teams-xxxxxxxxxxxx" ids, empty strings, or
-     * any other unrecognized shape. Public/static so callers outside this
-     * class (the join UI, a future cleanup script) can make the same
-     * real-vs-legacy distinction without instantiating a provider or risking
-     * a Graph call.
-     */
     public static function isRealMeetingId(string $providerMeetingId): bool
     {
         $providerMeetingId = trim($providerMeetingId);
@@ -88,11 +49,6 @@ final class TeamsProvider implements ProviderInterface
         $organizer = OrganizerResolver::resolve($client, $this->config, (int)($data['creator_id'] ?? 0));
 
         $subject = trim((string)($data['title'] ?? 'Meeting')) ?: 'Meeting';
-        // Both start and end are required — Microsoft Graph's onlineMeeting
-        // create always expects both. No default/derived end time is
-        // fabricated here (Phase 2.1 §15: "verify no fabricated fields are
-        // introduced") — if the caller didn't supply one, meeting creation
-        // fails with a clear message instead of silently picking a duration.
         $startDateTime = $this->toGraphDateTime($data['start_time'] ?? '');
         $endDateTime = $this->toGraphDateTime($data['end_time'] ?? '');
 
@@ -116,13 +72,6 @@ final class TeamsProvider implements ProviderInterface
     {
         $parsed = $this->parseCompositeId($providerMeetingId);
         if ($parsed === null) {
-            // Legacy fabricated row (or empty id) — nothing real exists on Graph.
-            // Do NOT silently create a real Teams meeting as a side effect of an
-            // ordinary edit (Phase 2.1 §21): that would call Microsoft Graph, put
-            // a real entry on someone's Teams calendar, and consume a real
-            // organizer/meeting slot, all without the admin explicitly asking for
-            // it. Surface a clear, actionable error instead — the admin can then
-            // deliberately delete and recreate the meeting to get a real one.
             throw new ProviderException(
                 'msteams',
                 'update',
@@ -138,11 +87,6 @@ final class TeamsProvider implements ProviderInterface
         if (isset($data['title'])) {
             $payload['subject'] = (string)$data['title'];
         }
-        // Graph requires startDateTime and endDateTime together whenever either
-        // changes. Only send them when BOTH are genuinely present in $data — never
-        // derive/guess the other one (Phase 2.1 §15), since that would silently
-        // change the meeting's real duration based on a fabricated value instead
-        // of leaving whichever side wasn't submitted untouched on Graph.
         if (!empty($data['start_time']) && !empty($data['end_time'])) {
             $startDateTime = $this->toGraphDateTime($data['start_time']);
             $endDateTime = $this->toGraphDateTime($data['end_time']);
@@ -152,9 +96,6 @@ final class TeamsProvider implements ProviderInterface
             }
         }
 
-        // Organizer is intentionally NOT re-resolved here — Graph forbids changing
-        // the organizer after creation, and the organizer embedded in the existing
-        // composite id is the one Graph actually knows this meeting by.
         $result = $client->patch('/users/' . rawurlencode($organizer) . '/onlineMeetings/' . rawurlencode($graphMeetingId), $payload);
         $this->assertSuccess($result, 'update', 200);
 
@@ -165,10 +106,6 @@ final class TeamsProvider implements ProviderInterface
     {
         $parsed = $this->parseCompositeId($providerMeetingId);
         if ($parsed === null) {
-            // Legacy fabricated row: nothing real exists on Graph. Treat as a
-            // successful delete so local cleanup can proceed without ever
-            // sending a fake id to Microsoft — never risk deleting a real
-            // meeting because a legacy id happened to collide.
             return trim($providerMeetingId) !== '';
         }
 
@@ -194,8 +131,6 @@ final class TeamsProvider implements ProviderInterface
 
         $code = $result['code'];
 
-        // 204 = deleted. 404 = already gone on Graph's side — treat as success,
-        // consistent with ZoomProvider's existing 404-as-success convention.
         if ($code === 204 || $code === 404) {
             \ApplicationLogger::logError('Tangerinelive: Teams meeting delete succeeded.', [
                 'component' => 'tangerinelive',
@@ -216,17 +151,6 @@ final class TeamsProvider implements ProviderInterface
         return false;
     }
 
-    /**
-     * Retrieves the Graph meetingAttendanceReports for a meeting. This is a
-     * best-effort, currently-unwired capability (see the Phase 2 final
-     * report, §17): no controller/UI path calls this yet, matching the
-     * pre-Phase-2 stub state of every other provider's getAttendance(). It
-     * is implemented against verified Graph documentation so wiring it up
-     * later is a UI/controller task, not a Graph-integration task.
-     *
-     * Requires OnlineMeetingArtifact.Read.All, is organizer-only, and is
-     * only populated once the meeting has ended.
-     */
     public function getAttendance(string $providerMeetingId): array
     {
         $parsed = $this->parseCompositeId($providerMeetingId);
@@ -272,25 +196,6 @@ final class TeamsProvider implements ProviderInterface
             && trim((string)($this->config['client_secret'] ?? '')) !== '';
     }
 
-    /**
-     * "Test Connection" for the admin settings UI (Phase 2 §12). See
-     * ZoomProvider::testConnection() for the shared result shape this
-     * mirrors. Checks, in order: credentials configured -> can authenticate
-     * -> (if a default organizer is set) that organizer resolves as a real
-     * Microsoft 365 user -> a Graph call as that organizer doesn't come back
-     * 403 (a reasonable proxy for "required permissions appear usable",
-     * since Graph app permissions can't be listed via a simple API call).
-     */
-    /**
-     * Status vocabulary (Phase 2.1 §5): connected, authentication_failed,
-     * organizer_not_found, application_access_policy_missing_or_insufficient_permissions,
-     * configuration_missing, graph_unavailable, rate_limited, error (generic
-     * fallback for anything not covered above). Never returns "connected"
-     * on OAuth success alone — the default organizer (when configured) must
-     * also resolve and its onlineMeetings endpoint must not be 403, so the
-     * test actually reflects whether TangerineLive could create a meeting
-     * for that organizer, not just whether the app can get a token.
-     */
     public function testConnection(): array
     {
         if (!$this->isConfigured()) {
@@ -329,9 +234,6 @@ final class TeamsProvider implements ProviderInterface
             return ['status' => 'error', 'message' => 'Microsoft Graph returned an unexpected response while checking the default organizer (HTTP ' . $result['code'] . ').'];
         }
 
-        // Organizer resolves — now check whether a Teams-specific call (onlineMeetings
-        // list) for that organizer is usable, as a proxy for the OnlineMeetings.* and
-        // application-access-policy requirements actually being satisfied.
         try {
             $meetingsCheck = $client->get('/users/' . rawurlencode($defaultOrganizer) . '/onlineMeetings?$top=1');
         } catch (ProviderException $e) {
@@ -349,7 +251,6 @@ final class TeamsProvider implements ProviderInterface
         return ['status' => 'connected', 'message' => 'Connected to Microsoft Graph successfully. Default organizer "' . $defaultOrganizer . '" resolved and appears usable.'];
     }
 
-    /** Maps a caught ProviderException from a Test Connection Graph call to a status. */
     private static function resultForClientException(ProviderException $e): array
     {
         $status = $e->getHttpStatus();
@@ -360,13 +261,6 @@ final class TeamsProvider implements ProviderInterface
         return ['status' => 'error', 'message' => $e->getMessage()];
     }
 
-    /**
-     * Shared 429/5xx/403 classification for both Graph calls Test Connection
-     * makes. 403 is intentionally NOT mapped here for the organizer lookup
-     * (it needs a lookup-specific message distinguishing "not found" from
-     * "denied"); callers still get 429/5xx mapped uniformly. Returns null
-     * when the status isn't one of the codes this method handles.
-     */
     private static function resultForHttpStatus(int $code, string $context): ?array
     {
         if ($code === 429) {
@@ -391,12 +285,6 @@ final class TeamsProvider implements ProviderInterface
         return $this->buildClient();
     }
 
-    /**
-     * Composite id format: "{organizer}::{graphMeetingId}". Returns null for
-     * anything that doesn't match this shape — including Phase 1's legacy
-     * "teams-xxxxxxxxxxxx" fabricated ids and empty strings — so callers
-     * never send an unrecognized id to Microsoft Graph.
-     */
     private function parseCompositeId(string $providerMeetingId): ?array
     {
         if (!self::isRealMeetingId($providerMeetingId)) {
@@ -437,12 +325,6 @@ final class TeamsProvider implements ProviderInterface
         ];
     }
 
-    /**
-     * Turns a non-2xx/non-$expectedCode Graph response into a standardized
-     * ProviderException with a status-aware, user-safe message, and logs a
-     * sanitized failure event (status + Graph's machine-readable error code
-     * only — never the raw response body).
-     */
     private function assertSuccess(array $result, string $operation, int $expectedCode): void
     {
         $code = $result['code'];
@@ -489,12 +371,6 @@ final class TeamsProvider implements ProviderInterface
         return is_array($body) && isset($body['error']['code']) ? (string)$body['error']['code'] : null;
     }
 
-    /**
-     * Converts a stored TangerineLive datetime (assumed UTC, per the rest of
-     * this plugin's schema) into the ISO 8601 UTC format Graph expects. When
-     * $fallbackStart is given and the input is empty, derives an end time 60
-     * minutes after it, so a partial update always sends a valid pair.
-     */
     private function toGraphDateTime(string $value): ?string
     {
         $value = trim($value);

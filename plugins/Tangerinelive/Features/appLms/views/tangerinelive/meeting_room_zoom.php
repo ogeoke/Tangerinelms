@@ -16,13 +16,6 @@ $currentUserId = isset($currentUserId) ? (int)$currentUserId : 0;
 $isSuperAdmin = isset($isSuperAdmin) ? (bool)$isSuperAdmin : false;
 $isModerator = ($isSuperAdmin || ($currentUserId > 0 && $currentUserId === (int)$meeting['creator_id']));
 
-// Meeting SDK credentials are distinct from the Server-to-Server OAuth credentials
-// (account_id/client_id/client_secret) used elsewhere to call the Zoom REST API.
-// Only the SDK key and the signature derived from the SDK secret are ever sent to
-// the browser below; the SDK secret itself never leaves the server.
-// Resolved per the meeting's creator/tenant (ProviderConfigResolver), so a
-// cloud tenant with its own Zoom credentials joins with its own SDK key/secret
-// instead of falling back to another tenant's or the enterprise default's.
 $zoomConfig = \Plugin\Tangerinelive\Features\Lib\ProviderConfigResolver::resolve('zoom', (int)($meeting['creator_id'] ?? 0));
 $zoomSdkKey = trim((string)($zoomConfig['sdk_key'] ?? ''));
 $zoomSdkSecret = trim((string)($zoomConfig['sdk_secret'] ?? ''));

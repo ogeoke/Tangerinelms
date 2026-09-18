@@ -10,19 +10,6 @@
 
 defined('IN_FORMA') or exit('Direct access is forbidden');
 
-/**
- * Tangerine Live's admin UI: a Provider Overview page (General Settings +
- * one summary card per provider, no credentials shown) that links to a
- * dedicated Configure page per provider (Jitsi/Zoom/Microsoft Teams).
- *
- * There is no longer a separate "Provider Configuration" page competing
- * with "Tangerine Live Settings" as a second configuration concept — every
- * provider's configuration lives at providerconfig&provider={key}, and the
- * tenant/default scope for Zoom/Teams is resolved silently server-side
- * (TangerineliveAlms::getProviderConfigTenantId()) exactly the same way for
- * an Enterprise admin, a cloud superadmin, and a cloud tenant admin — the
- * admin never needs to know or choose which scope applies.
- */
 class TangerineliveAlmsController extends AlmsController
 {
     public const mod_name = 'tangerinelive';
@@ -58,10 +45,6 @@ class TangerineliveAlmsController extends AlmsController
         }
     }
 
-    /**
-     * Landing action for the "Tangerine Live" nav item — always the
-     * Provider Overview, for every deployment type and every admin level.
-     */
     public function show()
     {
         return $this->settings();
@@ -89,18 +72,6 @@ class TangerineliveAlmsController extends AlmsController
         return $this->render('settings', $params);
     }
 
-    /**
-     * Saves ONLY the Default Provider + tenant-fallback toggle. Never
-     * touches any provider's own configuration.
-     *
-     * AJAX-only (called on <select>/toggle change from settings.js, not
-     * behind a Save button) — always responds with JSON, matching
-     * testconnection()'s convention. Backend validation is unchanged:
-     * saveGeneralSettings() still rejects a default provider that isn't
-     * currently enabled + configured, and tenant/configuration scope is
-     * still derived entirely server-side — nothing here accepts a tenant
-     * id or a "this provider is valid" claim from the request.
-     */
     public function savegeneral()
     {
         header('Content-Type: application/json');
@@ -162,11 +133,6 @@ class TangerineliveAlmsController extends AlmsController
         return $this->render('provider_config', $params);
     }
 
-    /**
-     * Saves ONE provider's configuration — never loops over other providers,
-     * so saving Zoom cannot modify Teams/Jitsi and vice versa. Tenant scope
-     * for Zoom/Teams is derived server-side (never from the request).
-     */
     public function saveproviderconfig()
     {
         $this->requireAdmin();
@@ -210,12 +176,6 @@ class TangerineliveAlmsController extends AlmsController
         }
     }
 
-    /**
-     * AJAX "Test Connection" (Phase 2 §12, extended to Jitsi in this
-     * redesign). Tests the values currently in the admin form (not
-     * necessarily saved), never returns a secret or raw token — only a
-     * status keyword and a human-readable message.
-     */
     public function testconnection()
     {
         header('Content-Type: application/json');
@@ -240,9 +200,6 @@ class TangerineliveAlmsController extends AlmsController
             return trim((string)$value);
         }, $configData);
 
-        // Test against the submitted values as if enabled, regardless of the
-        // enabled toggle's current state — an admin should be able to verify
-        // credentials before flipping a provider on.
         $result = $this->model->testProviderConnection($provider, $configData, $secretData, true);
 
         echo json_encode($result);

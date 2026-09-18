@@ -32,7 +32,9 @@ $imagesBase = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tangerinelive/Feat
 
 ?>
 
-<?php echo getContentHeader('Tangerine Live Settings', [], 'Manage video conference providers and default settings'); ?>
+<?php
+$breadcrumbs = [['label' => 'Tangerine Live']];
+echo getContentHeader('Tangerine Live Settings', $breadcrumbs, 'Manage video conference providers and default settings'); ?>
 
 <!-- General Settings -->
 <div class="tl-provider-card">
@@ -43,7 +45,7 @@ $imagesBase = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tangerinelive/Feat
                 <div class="tl-section-heading" style="margin-bottom:0;">Default Provider</div>
                 <div class="tl-section-subtext" style="margin-bottom:0;">Select the default video conference provider for new meetings.</div>
             </div>
-            <div class="tl-general-row__control" id="tl-general-settings" data-savegeneral-url="index.php?r=alms/tangerinelive/savegeneral">
+            <div class="tl-general-row__control" id="tl-general-settings" data-savegeneral-url="index.php?r=alms/tangerinelive/savegeneral" data-authentic-request="<?= htmlspecialchars(Util::getSignature()) ?>">
                 <label class="form-label" for="default_provider" style="margin-bottom:.25rem;">Default Provider</label>
                 <div class="tl-autosave-field">
                     <select class="form-select" id="default_provider" data-autosave-field="default_provider">

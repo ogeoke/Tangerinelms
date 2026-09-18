@@ -9,10 +9,6 @@ $isMeetingOwner = ($isSuperAdmin || ($currentUserId > 0 && $currentUserId === (i
 $meetingTitle = isset($meeting['title']) ? (string)$meeting['title'] : 'Video Conference';
 $providerMeetingId = isset($meeting['provider_meeting_id']) ? (string)$meeting['provider_meeting_id'] : '';
 
-// A meeting only has a real, joinable Microsoft Teams meeting behind it when
-// provider_meeting_id is a genuine Graph-created composite id. Anything else
-// (Phase 1's legacy fabricated "teams-xxxxxxxxxxxx" ids, or an empty id) was
-// never a real Teams meeting and must never be treated as one.
 $isRealMeeting = TeamsProvider::isRealMeetingId($providerMeetingId);
 
 if ($isRealMeeting):

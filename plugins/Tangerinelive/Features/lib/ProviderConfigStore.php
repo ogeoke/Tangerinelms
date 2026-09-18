@@ -5,15 +5,6 @@ namespace Plugin\Tangerinelive\Features\Lib;
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
-/**
- * Raw CRUD access to learning_tangerinelive_provider_config. tenant_id = 0 is
- * the sentinel for the default/enterprise row (see ProviderConfigResolver for
- * the resolution order that uses this store).
- *
- * This class only reads/writes rows; it never decides *which* row applies to
- * a given request — that decision belongs to ProviderConfigResolver, kept
- * separate so callers of the resolver never need to know this table exists.
- */
 final class ProviderConfigStore
 {
     private const TABLE = 'learning_tangerinelive_provider_config';
@@ -39,14 +30,6 @@ final class ProviderConfigStore
         return $row ?: null;
     }
 
-    /**
-     * Upserts the config row for (tenantId, provider). $configData and
-     * $secretData are plain associative arrays; $secretData is encrypted via
-     * SecretCodec before it touches the database and is never returned
-     * decrypted by this class — callers needing the decrypted secrets should
-     * go through ProviderConfigResolver, not this store, to avoid scattering
-     * decryption call sites.
-     */
     public static function save(int $tenantId, string $provider, array $configData, array $secretData, bool $enabled, ?int $updatedBy = null): bool
     {
         $provider = strtolower(trim($provider));

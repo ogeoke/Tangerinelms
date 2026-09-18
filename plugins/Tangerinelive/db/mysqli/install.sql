@@ -86,11 +86,6 @@ CREATE TABLE IF NOT EXISTS learning_tangerinelive_meeting_sessions (
     INDEX idx_session_number (meeting_id, user_id, session_number)
 );
 
--- Creating the learning_tangerinelive_provider_config table (Phase 2: tenant-aware
--- provider credentials). tenant_id = 0 is the sentinel for the default/enterprise
--- configuration (used by non-cloud installs, and as the cloud fallback when a
--- tenant has not configured its own credentials). config_data holds non-secret
--- fields as JSON; secret_data holds secret fields as JSON, encrypted at rest.
 CREATE TABLE IF NOT EXISTS learning_tangerinelive_provider_config (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     tenant_id INT UNSIGNED NOT NULL DEFAULT 0,
@@ -106,9 +101,6 @@ CREATE TABLE IF NOT EXISTS learning_tangerinelive_provider_config (
     INDEX idx_provider_config_provider (provider)
 );
 
--- Creating the learning_tangerinelive_graph_token_cache table (Phase 2: caches
--- Microsoft Graph OAuth access tokens so we don't request a new one per API call).
--- access_token is encrypted at rest; never logged.
 CREATE TABLE IF NOT EXISTS learning_tangerinelive_graph_token_cache (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     cache_key VARCHAR(64) NOT NULL,

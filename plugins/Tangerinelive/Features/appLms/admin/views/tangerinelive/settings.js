@@ -7,12 +7,6 @@ document.addEventListener('DOMContentLoaded', function () {
     initGeneralSettingsAutosave();
 });
 
-/**
- * Keeps a toggle's adjacent "Enabled"/"Disabled" label text in sync with its
- * checked state, and (on a Configure page) toggles a --disabled class on the
- * provider card so its fields visually dim without ever being hidden —
- * Section 17: an admin can still configure/test a disabled provider.
- */
 function initToggleLabelSync() {
     document.querySelectorAll('[data-provider-toggle]').forEach(function (toggle) {
         var key = toggle.getAttribute('data-provider-toggle');
@@ -34,13 +28,6 @@ function initToggleLabelSync() {
     });
 }
 
-/**
- * Test Connection: submits the provider's own form (its fields are already
- * named config[...]/secret[...], the same names the Save action reads) to
- * the shared testconnection endpoint, and renders the returned status as an
- * icon + message rather than emoji. Never renders a secret or token back —
- * the server only ever returns a status keyword and a sanitized message.
- */
 function initTestConnectionButtons() {
     document.querySelectorAll('.tl-test-connection').forEach(function (button) {
         button.addEventListener('click', function () {
@@ -147,19 +134,6 @@ function setTestConnectionState(button, resultEl, state, status, message) {
     }
 }
 
-/**
- * Auto-saves the Default Provider select and (on a cloud install) the
- * tenant-fallback toggle on change — no Save button. Both current values
- * are always sent together, regardless of which one changed, so neither
- * field is ever reset by the other's save. The control that changed is
- * disabled for the duration of its own request (Section 8's "simple
- * approach is acceptable" — this alone prevents two overlapping saves of
- * the same field, since a disabled <select>/checkbox cannot fire another
- * change event until its current request finishes and re-enables it).
- * Backend validation (provider exists/enabled/configured, tenant scope) is
- * unchanged — this only changes how the existing savegeneral endpoint is
- * invoked, not what it's allowed to accept.
- */
 function initGeneralSettingsAutosave() {
     var container = document.getElementById('tl-general-settings');
     if (!container) {
@@ -167,6 +141,7 @@ function initGeneralSettingsAutosave() {
     }
 
     var url = container.getAttribute('data-savegeneral-url');
+    var authenticRequest = container.getAttribute('data-authentic-request');
     var defaultProviderEl = document.getElementById('default_provider');
     var fallbackEl = document.getElementById('allow_tenant_provider_fallback');
 
@@ -175,7 +150,7 @@ function initGeneralSettingsAutosave() {
     }
 
     function currentPayload() {
-        var payload = { default_provider: defaultProviderEl.value };
+        var payload = { default_provider: defaultProviderEl.value, authentic_request: authenticRequest || '' };
         if (fallbackEl) {
             payload.allow_tenant_provider_fallback = fallbackEl.checked ? '1' : '';
         }
@@ -222,10 +197,6 @@ function initGeneralSettingsAutosave() {
     function revert(el, previousValueOrChecked, isCheckbox) {
         if (isCheckbox) {
             el.checked = previousValueOrChecked;
-            // Update the adjacent Enabled/Disabled label without dispatching
-            // a real 'change' event, which would otherwise re-trigger this
-            // same autosave listener and fire an unwanted extra save of the
-            // now-reverted (but already-persisted) value.
             var toggleKey = el.getAttribute('data-provider-toggle');
             var toggleLabel = toggleKey ? document.querySelector('[data-toggle-label="' + toggleKey + '"]') : null;
             if (toggleLabel) {

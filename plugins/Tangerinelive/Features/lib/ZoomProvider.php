@@ -11,14 +11,7 @@ final class ZoomProvider implements ProviderInterface
     /** @var int Unix timestamp */
     private $accessTokenExpiresAt = 0;
 
-    /**
-     * Resolved provider config (see ProviderConfigResolver). Empty by default
-     * so `new ZoomProvider()` with no arguments still behaves safely (reads
-     * as "not configured") rather than fataling — ProviderFactory::make()
-     * always passes a resolved config in normal operation.
-     *
-     * @var array<string, mixed>
-     */
+    /** @var array<string, mixed> */
     private $config;
 
     public function __construct(array $config = [])
@@ -238,23 +231,6 @@ final class ZoomProvider implements ProviderInterface
         return [];
     }
 
-    /**
-     * "Test Connection" for the admin settings UI (Phase 2 §12). Not part of
-     * ProviderInterface — deliberately a plain public method both
-     * ZoomProvider and TeamsProvider implement with the same result shape
-     * (['status' => ..., 'message' => ...]) so the admin controller can call
-     * either uniformly without a shared interface change.
-     *
-     * Tests the config this instance was constructed with (the admin form's
-     * current, possibly-unsaved values), not whatever is currently persisted.
-     */
-    /**
-     * Status vocabulary matches TeamsProvider::testConnection() (Phase 2.1
-     * §5), so the admin UI can render both uniformly: connected,
-     * authentication_failed, configuration_missing, rate_limited,
-     * graph_unavailable (network/5xx — kept for symmetry even though Zoom
-     * isn't "Graph"), error (generic fallback).
-     */
     public function testConnection(): array
     {
         if (!$this->isZoomConfigured()) {
@@ -307,10 +283,6 @@ final class ZoomProvider implements ProviderInterface
         return 'me';
     }
 
-    /**
-     * Retrieve OAuth token using Zoom Server-to-Server OAuth (account_credentials grant) if possible.
-     * Returns access token string or null on failure.
-     */
     private function getAccessToken(): ?string
     {
         // Simple in-memory cache for this request
@@ -361,11 +333,6 @@ final class ZoomProvider implements ProviderInterface
         return $this->accessToken;
     }
 
-    /**
-     * HTTP helper using cURL that returns both response body and HTTP code so
-     * callers can distinguish 404 (not found) from other error codes.
-     * Returns array: ['body' => string|null, 'code' => int] or null on catastrophic failure.
-     */
     private function httpRequestWithCode(string $method, string $url, array $headers = [], $body = null): ?array
     {
         $ch = curl_init();

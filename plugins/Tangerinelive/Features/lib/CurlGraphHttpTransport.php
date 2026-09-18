@@ -5,12 +5,6 @@ namespace Plugin\Tangerinelive\Features\Lib;
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
-/**
- * The real (production) GraphHttpTransport — cURL, same approach
- * ZoomProvider's own HTTP helper already uses. This is the only place that
- * actually talks to the network; MicrosoftGraphClient uses this by default
- * and a test never needs to touch it.
- */
 final class CurlGraphHttpTransport implements GraphHttpTransport
 {
     public function send(string $method, string $url, array $headers, ?string $body, int $timeoutSeconds): ?array

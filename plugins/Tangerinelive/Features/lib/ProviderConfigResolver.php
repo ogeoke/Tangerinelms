@@ -5,48 +5,6 @@ namespace Plugin\Tangerinelive\Features\Lib;
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
-/**
- * Single centralized place that decides which provider configuration
- * (Zoom/Teams credentials) applies to a given request, so ZoomProvider and
- * TeamsProvider never need to know whether this is an Enterprise or a
- * multi-tenant Cloud install — they just receive a flat, resolved config
- * array back from resolve().
- *
- * Resolution order:
- *   1. A tenant can be resolved for $userId (cloud install only)
- *        -> that tenant's row in learning_tangerinelive_provider_config, if one exists.
- *   2. Cloud install, tenant resolved, but that tenant has NO row of its own:
- *        stops here as "not configured" UNLESS an admin has explicitly
- *        enabled tangerinelive_allow_tenant_provider_fallback — see the
- *        Security note below. This is the one branch that behaves
- *        differently for Cloud vs. Enterprise.
- *   3. The default/enterprise row (tenant_id = 0) in the same table, if one
- *      exists — always consulted on a non-cloud install (there is only one
- *      "tenant" there, so this is simply the config, not a cross-tenant
- *      fallback); on cloud only when step 2 allows it.
- *   4. The original global tangerinelive_zoom_* and tangerinelive_msteams_*
- *      settings (Get::sett), for full backward compatibility with installs
- *      that never touch the new provider-config table — this also covers
- *      Teams, since Phase 1 had already shipped (inert, unused)
- *      tangerinelive_msteams_* settings fields that are reused here rather
- *      than introducing a second, disconnected place to configure Teams.
- *      Same cloud-fallback gating as step 3.
- *
- * SECURITY (Phase 2.1 §8): on a cloud/multi-tenant install, a tenant with no
- * configuration of its own must NEVER silently inherit another tenant's (or
- * the platform operator's own default/legacy) Microsoft/Zoom credentials —
- * that would mean Tenant A's meetings get created under Tenant B's or the
- * platform's identity purely because Tenant A forgot to configure anything.
- * Credential inheritance on Cloud is only ever active when an admin has
- * explicitly turned on tangerinelive_allow_tenant_provider_fallback — it is
- * never an implicit convenience. Enterprise/non-cloud installs are
- * unaffected: there is only one tenant there, so falling through to the
- * default/legacy config is simply "the" configuration, not a cross-tenant
- * leak, and always applies regardless of this setting.
- *
- * isCloudInstance()/TenantContext are called ONLY here — providers and the
- * rest of the plugin never need to check tenancy themselves.
- */
 final class ProviderConfigResolver
 {
     public const PROVIDER_ZOOM = 'zoom';
@@ -64,9 +22,6 @@ final class ProviderConfigResolver
                 return self::decodeRow($row, 'tenant');
             }
 
-            // Cloud tenant with no config of its own. Do not fall through to the
-            // default/legacy config unless an admin has explicitly opted in —
-            // see the class doc comment's Security note.
             if (!self::isSettingEnabled('tangerinelive_allow_tenant_provider_fallback', 'off')) {
                 return [
                     'enabled' => false,
@@ -97,13 +52,6 @@ final class ProviderConfigResolver
         ]);
     }
 
-    /**
-     * The tenant_id a new/updated config row should be saved under for the
-     * given acting admin user: their own tenant on a cloud install, or the
-     * default/enterprise sentinel (0) otherwise. A tenant-scoped admin can
-     * therefore never write another tenant's row, and never needs a tenant
-     * picker in the UI.
-     */
     public static function resolveTenantIdForAdmin(int $adminUserId): int
     {
         return self::resolveTenantId($adminUserId, isCloudInstance());
@@ -136,10 +84,6 @@ final class ProviderConfigResolver
         }
 
         if ($provider === self::PROVIDER_MSTEAMS) {
-            // Phase 1 had already shipped tangerinelive_msteams_* global settings
-            // fields (unused while Teams was disabled) — reused here as the
-            // default/enterprise fallback, symmetric with Zoom above, rather than
-            // introducing a second, disconnected place to configure Teams.
             return [
                 'enabled' => self::isSettingEnabled('tangerinelive_msteams_enabled', 'off'),
                 'tenant_scope' => 0,
@@ -151,7 +95,6 @@ final class ProviderConfigResolver
             ];
         }
 
-        // Any other/unknown provider has no legacy settings at all.
         return [
             'enabled' => false,
             'tenant_scope' => 0,

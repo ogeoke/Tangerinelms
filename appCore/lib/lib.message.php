@@ -308,7 +308,7 @@ class MessageModule implements Accessible
         $add_url = $this->mvc_urls ? 'index.php?r=adm/userselector/show&instance=message&tab_filters[]=user' : $um->getUrl('op=addmessage&from=out');
         $inbox_url = $this->mvc_urls ? 'index.php?r=message/show' : $um->getUrl('op=message');
         $outox_url = $this->mvc_urls ? 'index.php?r=message/outbox' : $um->getUrl('op=outbox');
-
+        $ini = null;
             $params = [
                 'idCourse' => $idCourse,
                 'ini' => $ini,

@@ -561,7 +561,7 @@
 
 .audit-detail__cards {
     display: grid;
-    grid-template-columns:repeat(3, 1fr);
+    grid-template-columns:repeat(3, minmax(0, 1fr));
     gap: 10px
 }
 
@@ -585,7 +585,8 @@
 
 .audit-detail__cards article div {
     display: grid;
-    flex: 1
+    flex: 1;
+    min-width: 0
 }
 
 .audit-detail__cards small {
@@ -623,7 +624,20 @@
     justify-content: space-between;
     gap: 10px;
     margin: 0;
+    min-width: 0;
     overflow-wrap: anywhere
+}
+
+.audit-detail__section dd > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word
+}
+
+.audit-detail__section dd.audit-detail__value-copy {
+    display: grid;
+    grid-template-columns:minmax(0, 1fr) auto;
+    align-items: start
 }
 
 .audit-description {
@@ -640,6 +654,8 @@
     border: 0;
     background: transparent;
     color: var(--audit-text);
+    flex: 0 0 auto;
+    white-space: nowrap;
     cursor: pointer
 }
 
@@ -847,12 +863,37 @@
     padding: 12px 10px
 }
 
+.audit-drawer .audit-detail__card--source {
+    display: grid;
+    grid-template-columns:auto minmax(0, 1fr) auto
+}
+
+.audit-drawer .audit-detail__card--source .audit-copy {
+    align-self: start
+}
+
 .audit-drawer .audit-detail__cards article > svg {
     flex: 0 0 auto
 }
 
 .audit-drawer .audit-detail__cards strong, .audit-drawer .audit-detail__cards span, .audit-drawer .audit-detail__section dd span {
+    min-width: 0;
     overflow-wrap: anywhere
+}
+
+.audit-copy-notice {
+    position: sticky;
+    z-index: 2;
+    bottom: 12px;
+    width: max-content;
+    max-width: 100%;
+    margin: 12px auto 0;
+    padding: 9px 13px;
+    border-radius: 7px;
+    background: #172033;
+    color: #fff;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, .2);
+    font-size: 13px
 }
 
 .audit-drawer .audit-detail__section {

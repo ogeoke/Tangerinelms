@@ -145,7 +145,6 @@ class AuthenticationManager
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
         $session->set('logged_in', true);
         $session->set('last_enter', $user->getLastEnter());
-        $session->set('user_enter_mark', time());
         $user->setLastEnter(date('Y-m-d H:i:s'));
         //////////////////////////////////
 

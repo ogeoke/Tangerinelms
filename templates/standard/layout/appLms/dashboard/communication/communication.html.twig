@@ -43,6 +43,11 @@
 						{{ block.data.title }}
 					{% endif %}
 				</h4>
+				<ul class="box-controls pull-right d-md-flex d-none">
+					<li>
+						<a href="index.php?r=lms/communication/show" class="btn btn-primary-light px-10">View All</a>
+					</li>
+				</ul>
 			</div>
 		</div>
 		<div class="box">
@@ -105,11 +110,6 @@
 						</div>
 					{% endfor %}
 
-					{% if block.data.show_button %}
-						<a class="forma-button   d-button--cert text-center" title="" href="{{ block.link }}">
-							<span class="forma-button__label">{{ Lang_translate('_COMMUNICATIONS', 'standard') }}</span>
-						</a>
-					{% endif %}
 				{% endif %}
 			</div>
 		</div>

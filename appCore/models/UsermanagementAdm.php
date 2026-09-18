@@ -4095,8 +4095,9 @@ class UsermanagementAdm extends Model implements Accessible
         switch ($userStatus) {
             case 'online':
                 return sprintf(
-                    " AND u.lastenter > '%s' ",
-                    date('Y-m-d H:i:s', time() - REFRESH_LAST_ENTER)
+                    " AND u.%s >= '%s' ",
+                    \FormaLms\lib\FormaUser::getOnlineUserField(),
+                    \FormaLms\lib\FormaUser::getOnlineUserCutoff()
                 );
 
             case 'inactive':

@@ -108,7 +108,7 @@ class Plugin extends \FormaPlugin
                 'name' => '_KNOWLEDGE_ASSISTANT',
                 'idParent' => null,
                 'ofPlatform' => 'lms',
-                'image' => '<i class="icon-Chat2"><span class="path1"></span><span class="path2"></span></i>',
+                'image' => '<i data-lucide="bot-message-square"></i>',
             ],
             ['moduleName' => 'knowledgeassistant', 'defaultName' => '_KNOWLEDGE_ASSISTANT', 'associatedToken' => 'view', 'mvcPath' => 'lms/knowledgeassistant/show', 'ofPlatform' => 'lms'],
             array_filter([$acl->getGroupST('/framework/level/godadmin'), $acl->getGroupST('/framework/level/admin'), $acl->getGroupST('/framework/level/user')])

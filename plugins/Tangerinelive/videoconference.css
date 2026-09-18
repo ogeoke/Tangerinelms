@@ -132,31 +132,49 @@
     font-size: 1.34rem;
 }
 
-/* Manage Meeting tabs (segmented-control style) */
-.tl-meeting-tabs {
-    background: #f4f4f5;
-    border-radius: 0.75rem;
-    padding: 0.25rem;
-    display: inline-flex;
-    gap: 0.25rem;
-    list-style: none;
-    margin: 0 0 0.5rem;
+/* Manage Meeting tabs (underline style) */
+.tl-manage-tabs {
+    display: flex;
+    gap: 1.5rem;
+    border-bottom: 1px solid #e5e7eb;
+    margin: 0 0 1.25rem;
 }
 
-.tl-meeting-tabs .nav-link {
-    border-radius: 0.5rem;
-    padding: 0.5rem 1rem;
-    color: #52525b;
-    display: flex;
+.tl-manage-tab {
+    display: inline-flex;
     align-items: center;
     gap: 0.4rem;
+    padding: 0.75rem 0.1rem;
+    margin-bottom: -1px;
+    color: #6b7280;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    transition: color .15s ease, border-color .15s ease;
 }
 
-.tl-meeting-tabs li.active .nav-link,
-.tl-meeting-tabs .nav-link.active {
-    background: #fff;
+.tl-manage-tab:hover {
+    color: #374151;
+    text-decoration: none;
+}
+
+.tl-manage-tab.active {
     color: var(--color-primary, #0d6efd);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    border-bottom-color: var(--color-primary, #0d6efd);
+}
+
+/* Tinted primary-colour icon container (Manage Meeting details) */
+.tl-icon-tint {
+    width: 36px;
+    height: 36px;
+    border-radius: 0.6rem;
+    background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+    color: var(--color-primary, #0d6efd);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
 }
 
 /* Attendance avatar */

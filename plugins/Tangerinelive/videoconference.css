@@ -428,6 +428,16 @@
 /*
  * Quick View modal (dashboard "View" button). Structured header + 2-column info grid +
  * description + contextual state panel, replacing the old plain label/value list.
+ *
+ * One shared component for every status (Live/Upcoming/Ended/Cancelled) — only the status
+ * badge color, the state panel's color/copy and the footer's action set change per status
+ * (via JS, see show.php); radius/padding/spacing here are unconditional.
+ *
+ * The outer `.modal-content` radius/overflow is now a global LMS rule
+ * (templates/standard/static/style_override.css — `.modal-content { border-radius:
+ * var(--modal-radius); overflow: hidden; }`), so it's deliberately not redeclared here.
+ * Everything below is genuinely Tangerine Live-specific: dialog width, header/body/footer
+ * padding, the info grid, provider branding and the status panel.
  */
 .tl-quickview-dialog {
     max-width: 640px;
@@ -439,16 +449,31 @@
         max-width: calc(100% - 32px);
         margin: 1rem auto;
     }
+
+    .tl-quickview-header {
+        padding: 18px 18px 16px;
+    }
+
+    .tl-quickview-body {
+        padding: 16px 18px 18px;
+    }
+
+    .tl-quickview-dialog .modal-footer {
+        padding: 14px 18px;
+    }
 }
 
 .tl-quickview-header {
-    align-items: flex-start;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     gap: 0.75rem;
+    padding: 24px 24px 20px;
 }
 
 .tl-quickview-identity {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 0.75rem;
     min-width: 0;
     flex: 1 1 auto;
@@ -464,6 +489,10 @@
     margin: 0;
     font-size: 1.15rem;
     font-weight: 700;
+}
+
+.tl-quickview-body {
+    padding: 20px 24px 24px;
 }
 
 .tl-quickview-grid {
@@ -493,4 +522,15 @@
 
 .tl-quickview-description hr {
     margin: 1.25rem 0 1rem;
+}
+
+/* State panel (Live/Upcoming/Ended/Cancelled) — kept in the JS-built className alongside
+   the status-specific `alert-*` color class, so radius/padding stay constant across states. */
+.tl-quickview-state {
+    border-radius: 8px;
+    padding: 14px 16px;
+}
+
+.tl-quickview-dialog .modal-footer {
+    padding: 16px 24px;
 }

@@ -706,7 +706,7 @@ echo getContentHeader(
                             </div>
                         </div>
 
-                        <div id="meetingModalStateBox" class="alert d-flex align-items-start gap-2 mt-3 mb-0" role="status">
+                        <div id="meetingModalStateBox" class="alert tl-quickview-state d-flex align-items-start gap-2 mt-3 mb-0" role="status">
                             <span class="mt-1 flex-shrink-0" id="meetingModalStateIcon"></span>
                             <div>
                                 <div class="fw-semibold" id="meetingModalStateTitle"></div>
@@ -846,7 +846,7 @@ echo getContentHeader(
                     }
 
                     var preset = statePreset(meeting);
-                    stateBox.className = 'alert d-flex align-items-start gap-2 mt-3 mb-0 ' + preset.boxClass;
+                    stateBox.className = 'alert tl-quickview-state d-flex align-items-start gap-2 mt-3 mb-0 ' + preset.boxClass;
                     // The state icon has to be rebuilt as a fresh <i data-lucide> each time
                     // (not just have its data-lucide attribute mutated): by the time this runs,
                     // the page's initial lucide.createIcons() pass has already replaced any

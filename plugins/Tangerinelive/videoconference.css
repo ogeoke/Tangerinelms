@@ -303,16 +303,54 @@
     right: auto !important;
     bottom: auto !important;
     z-index: 1000; /* matches this app's existing .dropdown-menu z-index (main.min.css) — below .modal's 1050 */
-    min-width: 210px;
-    max-width: 230px;
+    min-width: 215px;
+    max-width: 240px;
     margin: 0 !important;
-    padding: 6px 0;
+    padding: 6px;
     list-style: none;
-    display: block;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
     border: 1px solid #e5e7eb;
     border-radius: 0.5rem;
     background: #fff;
     box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    overflow-x: hidden;
+}
+
+.tl-floating-menu li {
+    display: block;
+}
+
+/*
+ * Menu items: inset rounded rectangles rather than Bootstrap's default full-bleed
+ * `.dropdown-item` row (which reached edge-to-edge because the container itself had no
+ * padding and the item had no radius — that's what made hover look like a table-row
+ * selection). The 6px padding on `.tl-floating-menu` above plus this radius/margin-free
+ * item is what keeps the hover background inset from the popup border on every side.
+ */
+.tl-floating-menu .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 34px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: transparent;
+    color: #27272a;
+    white-space: nowrap;
+}
+
+.tl-floating-menu .dropdown-item:focus-visible {
+    outline: 2px solid var(--color-primary, #0d6efd);
+    outline-offset: -2px;
+}
+
+/* Fixed-width icon slot so every label starts at the same horizontal position. */
+.tl-menu-icon {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
 }
 
 /*
@@ -325,6 +363,10 @@
 .tl-floating-menu .dropdown-item:focus {
     background: var(--color-primary-lighter, rgba(13, 110, 253, 0.08));
     color: var(--color-primary, #0d6efd);
+}
+
+.tl-floating-menu .dropdown-item.text-danger {
+    color: #b91c1c;
 }
 
 .tl-floating-menu .dropdown-item.text-danger:hover,

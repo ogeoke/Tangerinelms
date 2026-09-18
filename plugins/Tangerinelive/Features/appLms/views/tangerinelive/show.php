@@ -350,14 +350,14 @@ echo getContentHeader(
                                             <?php if ($canEdit): ?>
                                                 <li>
                                                     <a class="dropdown-item" href="index.php?r=lms/tangerinelive/edit&id=<?= (int)$meeting['id'] ?>">
-                                                        <i data-lucide="pencil" class="me-2"></i>Edit Meeting
+                                                        <i data-lucide="pencil" class="tl-menu-icon"></i>Edit Meeting
                                                     </a>
                                                 </li>
                                             <?php endif; ?>
                                             <?php if ($canDuplicate): ?>
                                                 <li>
                                                     <a class="dropdown-item" href="index.php?r=lms/tangerinelive/create&duplicate_from=<?= (int)$meeting['id'] ?>">
-                                                        <i data-lucide="copy" class="me-2"></i>Duplicate
+                                                        <i data-lucide="copy" class="tl-menu-icon"></i>Duplicate
                                                     </a>
                                                 </li>
                                             <?php endif; ?>
@@ -373,7 +373,7 @@ echo getContentHeader(
                                                             data-keep-label="Keep Meeting"
                                                             data-variant="danger"
                                                     >
-                                                        <i data-lucide="ban" class="me-2"></i>Cancel Meeting
+                                                        <i data-lucide="ban" class="tl-menu-icon"></i>Cancel Meeting
                                                     </button>
                                                 </li>
                                             <?php endif; ?>
@@ -389,7 +389,7 @@ echo getContentHeader(
                                                             data-keep-label="Cancel"
                                                             data-variant="danger"
                                                     >
-                                                        <i data-lucide="trash-2" class="me-2"></i>Delete Meeting
+                                                        <i data-lucide="trash-2" class="tl-menu-icon"></i>Delete Meeting
                                                     </button>
                                                 </li>
                                             <?php endif; ?>
@@ -502,14 +502,14 @@ echo getContentHeader(
                                     <?php if ($canEdit): ?>
                                         <li>
                                             <a class="dropdown-item" href="index.php?r=lms/tangerinelive/edit&id=<?= (int)$meeting['id'] ?>">
-                                                <i data-lucide="pencil" class="me-2"></i>Edit Meeting
+                                                <i data-lucide="pencil" class="tl-menu-icon"></i>Edit Meeting
                                             </a>
                                         </li>
                                     <?php endif; ?>
                                     <?php if ($canDuplicate): ?>
                                         <li>
                                             <a class="dropdown-item" href="index.php?r=lms/tangerinelive/create&duplicate_from=<?= (int)$meeting['id'] ?>">
-                                                <i data-lucide="copy" class="me-2"></i>Duplicate
+                                                <i data-lucide="copy" class="tl-menu-icon"></i>Duplicate
                                             </a>
                                         </li>
                                     <?php endif; ?>
@@ -525,7 +525,7 @@ echo getContentHeader(
                                                     data-keep-label="Keep Meeting"
                                                     data-variant="danger"
                                             >
-                                                <i data-lucide="ban" class="me-2"></i>Cancel Meeting
+                                                <i data-lucide="ban" class="tl-menu-icon"></i>Cancel Meeting
                                             </button>
                                         </li>
                                     <?php endif; ?>
@@ -541,7 +541,7 @@ echo getContentHeader(
                                                     data-keep-label="Cancel"
                                                     data-variant="danger"
                                             >
-                                                <i data-lucide="trash-2" class="me-2"></i>Delete Meeting
+                                                <i data-lucide="trash-2" class="tl-menu-icon"></i>Delete Meeting
                                             </button>
                                         </li>
                                     <?php endif; ?>

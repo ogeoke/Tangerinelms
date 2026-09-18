@@ -337,7 +337,7 @@ function modtestgui($object_test)
 
     if ($seq_error_detected) {
         $GLOBALS['page']->add(
-            '<div class="alert alert-warning mb-3"><a href="index.php?modname=test&amp;op=fixsequence&amp;idTest=' . $object_test->getId() . $uri_back . '" class="text-warning text-decoration-underline">'
+            '<div class="alert alert-warning mb-3"><a href="index.php?modname=test&op=fixsequence&idTest=' . $object_test->getId() . $uri_back . '" class="text-warning text-decoration-underline">'
                 . $lang->def('_FIX_SEQUENCE') . '</a></div>',
             'content'
         );

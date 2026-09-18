@@ -40,26 +40,30 @@
                     <span>Export</span>
                 </button>
                 <div id="test-export-menu" class="test-action-dropdown-menu">
-                    <form method="post" action="index.php?modname=test&amp;op=exportquest" id="export_form_csv">
+                    <form method="post" action="index.php?modname=test&op=exportquest" id="export_form_csv">
+                        <input type="hidden" name="modname" value="test" />
+                        <input type="hidden" name="op" value="exportquest" />
                         <input type="hidden" name="authentic_request" value="{{ authentic_request }}" />
                         <input type="hidden" name="back_url" value="{{ back_url_encoded }}" />
                         <input type="hidden" name="idTest" value="{{ idTest }}" />
                         <input type="hidden" name="export_quest_select" value="1" />
                         <button type="submit" class="dropdown-action-item">Export as CSV</button>
                     </form>
-                    <form method="post" action="index.php?modname=test&amp;op=exportquest" id="export_form_gift">
+                    <form method="post" action="index.php?modname=test&op=exportquest" id="export_form_gift">
+                        <input type="hidden" name="modname" value="test" />
+                        <input type="hidden" name="op" value="exportquest" />
                         <input type="hidden" name="authentic_request" value="{{ authentic_request }}" />
                         <input type="hidden" name="back_url" value="{{ back_url_encoded }}" />
                         <input type="hidden" name="idTest" value="{{ idTest }}" />
                         <input type="hidden" name="export_quest_select" value="0" />
                         <button type="submit" class="dropdown-action-item">Export as GIFT / Text</button>
                     </form>
-                    <a href="index.php?modname=test&amp;op=exportquestqb&amp;idTest={{ idTest }}&amp;back_url={{ back_url_encoded }}" class="dropdown-action-item">Export to Question Bank</a>
+                    <a href="index.php?modname=test&op=exportquestqb&idTest={{ idTest }}&back_url={{ back_url_encoded }}" class="dropdown-action-item">Export to Question Bank</a>
                 </div>
             </div>
 
             <!-- Import Button -->
-            <a href="index.php?modname=test&amp;op=importquest&amp;idTest={{ idTest }}&amp;back_url={{ back_url_encoded }}" class="forma-button forma-button-v1 btn-sm test-btn-outline">
+            <a href="index.php?modname=test&op=importquest&idTest={{ idTest }}&back_url={{ back_url_encoded }}" class="forma-button forma-button-v1 btn-sm test-btn-outline">
                 <i data-lucide="upload" class="icon-sm"></i>
                 <span>Import</span>
             </a>

@@ -68,7 +68,9 @@
                     <i data-lucide="x" class="icon-sm"></i>
                 </button>
             </div>
-            <form method="post" action="index.php?modname=test&amp;op=uptest" id="form-edit-test-title">
+            <form method="post" action="index.php?modname=test&op=uptest" id="form-edit-test-title">
+                <input type="hidden" name="modname" value="test">
+                <input type="hidden" name="op" value="uptest">
                 <input type="hidden" name="idTest" value="{{ idTest }}">
                 <input type="hidden" name="back_url" value="{{ back_url_encoded }}">
                 <div class="test-modal-body p-4">

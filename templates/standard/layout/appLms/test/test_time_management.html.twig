@@ -5,6 +5,8 @@
     <div class="test-table-card p-4 mb-4">
         {% if step == 1 %}
             <form method="post" action="index.php?modname=test&op=deftime" class="test-modern-form">
+                <input type="hidden" name="modname" value="test" />
+                <input type="hidden" name="op" value="deftime" />
                 <input type="hidden" name="idTest" value="{{ idTest }}" />
                 <input type="hidden" name="back_url" value="{{ back_url_encoded }}" />
 
@@ -50,6 +52,8 @@
             </form>
         {% elseif step == 2 %}
             <form method="post" action="index.php?modname=test&op=updatetime" class="test-modern-form">
+                <input type="hidden" name="modname" value="test" />
+                <input type="hidden" name="op" value="updatetime" />
                 <input type="hidden" name="idTest" value="{{ idTest }}" />
                 <input type="hidden" name="back_url" value="{{ back_url_encoded }}" />
                 <input type="hidden" name="time_limit" value="{{ time_limit }}" />

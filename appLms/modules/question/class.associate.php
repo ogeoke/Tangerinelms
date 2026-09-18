@@ -187,7 +187,7 @@ class Associate_Question extends Question
             $all_types = Question::getAllTypes();
 
             $template_data = [
-                'form_action' => 'index.php?modname=question&amp;op=create',
+                'form_action' => 'index.php?modname=question&op=create',
                 'authentic_request' => Util::getSignature(),
                 'type_quest' => $this->getQuestionType(),
                 'idTest' => $idTest,
@@ -238,7 +238,7 @@ class Associate_Question extends Question
             ];
 
             $template_data = [
-                'form_action' => 'index.php?modname=question&amp;op=create',
+                'form_action' => 'index.php?modname=question&op=create',
                 'authentic_request' => Util::getSignature(),
                 'type_quest' => $this->getQuestionType(),
                 'idTest' => $idTest,
@@ -512,7 +512,7 @@ class Associate_Question extends Question
             list($idTest) = sql_fetch_row(sql_query('SELECT idTest FROM ' . $GLOBALS['prefix_lms'] . "_testquest WHERE idQuest = '" . (int)$this->id . "'"));
 
             $template_data = [
-                'form_action' => 'index.php?modname=question&amp;op=edit',
+                'form_action' => 'index.php?modname=question&op=edit',
                 'authentic_request' => Util::getSignature(),
                 'type_quest' => $this->getQuestionType(),
                 'idTest' => (int)$idTest,
@@ -604,7 +604,7 @@ class Associate_Question extends Question
             Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/question/question_form.js', true, true);
 
             $template_data = [
-                'form_action' => 'index.php?modname=question&amp;op=edit',
+                'form_action' => 'index.php?modname=question&op=edit',
                 'authentic_request' => Util::getSignature(),
                 'type_quest' => $this->getQuestionType(),
                 'idTest' => (int)$idTest,

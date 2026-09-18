@@ -67,39 +67,20 @@ class Get
     public static function req($var_name, $typeof = DOTY_MIXED, $default_value = '', $only_from = false)
     {
         $value = $default_value;
-        $alt_name = 'amp;' . $var_name;
         if (empty($only_from)) {
             if (isset($_POST[$var_name])) {
                 $value = $_POST[$var_name];
-            } elseif (isset($_POST[$alt_name])) {
-                $value = $_POST[$alt_name];
             } elseif (isset($_GET[$var_name])) {
                 $value = $_GET[$var_name];
-            } elseif (isset($_GET[$alt_name])) {
-                $value = $_GET[$alt_name];
             } elseif (isset($_REQUEST[$var_name])) {
                 $value = $_REQUEST[$var_name];
-            } elseif (isset($_REQUEST[$alt_name])) {
-                $value = $_REQUEST[$alt_name];
             }
-        } elseif ($only_from === 'post') {
-            if (isset($_POST[$var_name])) {
-                $value = $_POST[$var_name];
-            } elseif (isset($_POST[$alt_name])) {
-                $value = $_POST[$alt_name];
-            }
-        } elseif ($only_from === 'get') {
-            if (isset($_GET[$var_name])) {
-                $value = $_GET[$var_name];
-            } elseif (isset($_GET[$alt_name])) {
-                $value = $_GET[$alt_name];
-            }
-        } elseif ($only_from === 'request') {
-            if (isset($_REQUEST[$var_name])) {
-                $value = $_REQUEST[$var_name];
-            } elseif (isset($_REQUEST[$alt_name])) {
-                $value = $_REQUEST[$alt_name];
-            }
+        } elseif ($only_from === 'post' && isset($_POST[$var_name])) {
+            $value = $_POST[$var_name];
+        } elseif ($only_from === 'get' && isset($_GET[$var_name])) {
+            $value = $_GET[$var_name];
+        } elseif ($only_from === 'request' && isset($_REQUEST[$var_name])) {
+            $value = $_REQUEST[$var_name];
         }
 
         return self::filter($value, $typeof);

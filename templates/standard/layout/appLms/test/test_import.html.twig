@@ -26,6 +26,8 @@
 
     <!-- Main Import Form -->
     <form id="form_import_test" method="post" action="index.php?modname=test&op=doimportquest" enctype="multipart/form-data">
+        <input type="hidden" name="modname" value="test">
+        <input type="hidden" name="op" value="doimportquest">
         <input type="hidden" name="authentic_request" value="{{ authentic_request }}">
         <input type="hidden" name="idTest" value="{{ idTest }}">
         <input type="hidden" name="back_url" value="{{ back_url_encoded }}">

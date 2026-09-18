@@ -303,7 +303,7 @@ class InlineChoice_Question extends Question
         $default_title = isset($_REQUEST['title_quest']) ? stripslashes($_REQUEST['title_quest']) : '';
 
         $template_data = [
-            'form_action' => 'index.php?modname=question&amp;op=create',
+            'form_action' => 'index.php?modname=question&op=create',
             'authentic_request' => Util::getSignature(),
             'type_quest' => $this->getQuestionType(),
             'is_inline_choice' => true,
@@ -581,7 +581,7 @@ class InlineChoice_Question extends Question
         }
 
         $template_data = [
-            'form_action' => 'index.php?modname=question&amp;op=edit',
+            'form_action' => 'index.php?modname=question&op=edit',
             'authentic_request' => Util::getSignature(),
             'type_quest' => $this->getQuestionType(),
             'is_inline_choice' => true,

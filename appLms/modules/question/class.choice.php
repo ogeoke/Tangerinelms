@@ -314,7 +314,7 @@ class Choice_Question extends Question
         }
 
         $template_data = [
-            'form_action' => 'index.php?modname=question&amp;op=create',
+            'form_action' => 'index.php?modname=question&op=create',
             'authentic_request' => Util::getSignature(),
             'type_quest' => $this->getQuestionType(),
             'idTest' => $idTest,
@@ -592,7 +592,7 @@ class Choice_Question extends Question
         }
 
         $template_data = [
-            'form_action' => 'index.php?modname=question&amp;op=edit',
+            'form_action' => 'index.php?modname=question&op=edit',
             'authentic_request' => Util::getSignature(),
             'type_quest' => $this->getQuestionType(),
             'idTest' => $idTest,

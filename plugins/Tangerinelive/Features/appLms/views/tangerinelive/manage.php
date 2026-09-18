@@ -186,17 +186,18 @@ echo getContentHeader(
     </div>
 </div>
 
-<nav class="tl-manage-tabs" id="meeting-tabs" role="tablist" aria-label="Manage meeting">
-    <a href="#participants" class="tl-manage-tab" data-tab-target="participants" role="tab">
-        <i data-lucide="users"></i> Participants
-    </a>
-    <a href="#attendance" class="tl-manage-tab" data-tab-target="attendance" role="tab">
-        <i data-lucide="clipboard"></i> Attendance
-    </a>
-</nav>
-
 <div class="box">
     <div class="box-body">
+
+        <nav class="tl-manage-tabs" id="meeting-tabs" role="tablist" aria-label="Manage meeting">
+            <a href="#participants" class="tl-manage-tab" data-tab-target="participants" role="tab">
+                <i data-lucide="users"></i> Participants
+            </a>
+            <a href="#attendance" class="tl-manage-tab" data-tab-target="attendance" role="tab">
+                <i data-lucide="clipboard"></i> Attendance
+            </a>
+        </nav>
+
         <div class="tab-content">
             <!-- Participants Tab -->
             <div id="participants" class="tab-pane active">

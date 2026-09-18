@@ -424,3 +424,73 @@
         width: 100%;
     }
 }
+
+/*
+ * Quick View modal (dashboard "View" button). Structured header + 2-column info grid +
+ * description + contextual state panel, replacing the old plain label/value list.
+ */
+.tl-quickview-dialog {
+    max-width: 640px;
+}
+
+@media (max-width: 576px) {
+    .tl-quickview-dialog {
+        width: calc(100% - 32px);
+        max-width: calc(100% - 32px);
+        margin: 1rem auto;
+    }
+}
+
+.tl-quickview-header {
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.tl-quickview-identity {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.tl-quickview-provider-badge {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+}
+
+.tl-quickview-title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.tl-quickview-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.1rem 1.5rem;
+}
+
+@media (max-width: 576px) {
+    .tl-quickview-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.tl-quickview-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.tl-quickview-item .tl-quickview-value {
+    color: #1e293b;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.tl-quickview-description hr {
+    margin: 1.25rem 0 1rem;
+}

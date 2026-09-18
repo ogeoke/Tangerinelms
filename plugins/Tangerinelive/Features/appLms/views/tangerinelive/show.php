@@ -10,6 +10,15 @@ $pagination = isset($pagination) && is_array($pagination) ? $pagination : ['tota
 $hasActiveFilters = trim((string)($filters['q'] ?? '')) !== '' || trim((string)($filters['provider'] ?? '')) !== '' || trim((string)($filters['status'] ?? '')) !== '';
 $statusLabels = ['scheduled' => 'Upcoming', 'live' => 'Live', 'ended' => 'Ended', 'cancelled' => 'Cancelled'];
 
+// Provider key -> icon URL, for the Quick View modal (which only has the meeting's
+// provider_key in its JSON payload, not a pre-resolved icon URL per row).
+$quickViewProviderIcons = [];
+if (isset($model)) {
+    foreach (['jitsimeet', 'zoom', 'msteams'] as $providerKey) {
+        $quickViewProviderIcons[$providerKey] = $model->getProviderIconUrl($providerKey);
+    }
+}
+
 echo getContentHeader(
         'Video Conference',
         [
@@ -620,58 +629,258 @@ echo getContentHeader(
             </div>
         </div>
 
-        <!-- Meeting details modal -->
+        <!-- Meeting Quick View modal -->
         <div id="tangerine-meeting-modal" class="modal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="meetingModalTitle" style="display:none;">
-            <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-dialog modal-dialog-centered tl-quickview-dialog" role="document">
                 <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="meetingModalTitle"></h5>
-                        <button type="button" class="btn-close" aria-label="Close" id="meetingModalClose"></button>
+                    <div class="modal-header tl-quickview-header">
+                        <div class="tl-quickview-identity">
+                            <span class="tl-provider-badge tl-provider-badge--lg tl-quickview-provider-badge" id="meetingModalProviderBadge"></span>
+                            <div class="tl-min-w-0">
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <h5 class="tl-quickview-title" id="meetingModalTitle"></h5>
+                                    <span class="tl-status-badge" id="meetingModalStatusBadge">
+                                        <span class="tl-status-dot"></span><span id="meetingModalStatusLabel"></span>
+                                    </span>
+                                </div>
+                                <div class="text-muted small tl-meeting-desc" id="meetingModalSubtitle"></div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close flex-shrink-0" aria-label="Close" id="meetingModalClose"></button>
                     </div>
-                    <div class="modal-body" id="meetingModalBody">
-                        <!-- Filled by JS -->
+                    <div class="modal-body tl-quickview-body" id="meetingModalBody">
+
+                        <div class="tl-quickview-grid">
+                            <div class="tl-quickview-item">
+                                <div class="stats-icon-box stats-icon-box--sm tl-stat-icon--blue"><i data-lucide="video"></i></div>
+                                <div class="tl-min-w-0">
+                                    <div class="text-muted small">Provider</div>
+                                    <div class="tl-quickview-value" id="qvProvider">-</div>
+                                </div>
+                            </div>
+                            <div class="tl-quickview-item">
+                                <div class="stats-icon-box stats-icon-box--sm tl-stat-icon--blue"><i data-lucide="calendar-days"></i></div>
+                                <div class="tl-min-w-0">
+                                    <div class="text-muted small">Start Time</div>
+                                    <div class="tl-quickview-value" id="qvStart">-</div>
+                                </div>
+                            </div>
+                            <div class="tl-quickview-item">
+                                <div class="stats-icon-box stats-icon-box--sm tl-stat-icon--blue"><i data-lucide="layers"></i></div>
+                                <div class="tl-min-w-0">
+                                    <div class="text-muted small">Meeting Type</div>
+                                    <div class="tl-quickview-value" id="qvType">-</div>
+                                </div>
+                            </div>
+                            <div class="tl-quickview-item">
+                                <div class="stats-icon-box stats-icon-box--sm tl-stat-icon--blue"><i data-lucide="clock-3"></i></div>
+                                <div class="tl-min-w-0">
+                                    <div class="text-muted small">Duration</div>
+                                    <div class="tl-quickview-value" id="qvDuration">-</div>
+                                </div>
+                            </div>
+                            <div class="tl-quickview-item">
+                                <div class="stats-icon-box stats-icon-box--sm tl-stat-icon--blue"><i data-lucide="shield-check"></i></div>
+                                <div class="tl-min-w-0">
+                                    <div class="text-muted small">Access Mode</div>
+                                    <div class="tl-quickview-value" id="qvAccess">-</div>
+                                </div>
+                            </div>
+                            <div class="tl-quickview-item">
+                                <div class="stats-icon-box stats-icon-box--sm tl-stat-icon--blue"><i data-lucide="users"></i></div>
+                                <div class="tl-min-w-0">
+                                    <div class="text-muted small">Attendance</div>
+                                    <div class="tl-quickview-value" id="qvAttendance">-</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="meetingModalDescriptionWrap" class="tl-quickview-description" style="display:none;">
+                            <hr>
+                            <div class="d-flex align-items-start gap-2">
+                                <i data-lucide="file-text" class="text-muted mt-1"></i>
+                                <div class="tl-min-w-0">
+                                    <div class="fw-semibold">Description</div>
+                                    <div class="text-muted small" id="qvDescription"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="meetingModalStateBox" class="alert d-flex align-items-start gap-2 mt-3 mb-0" role="status">
+                            <span class="mt-1 flex-shrink-0" id="meetingModalStateIcon"></span>
+                            <div>
+                                <div class="fw-semibold" id="meetingModalStateTitle"></div>
+                                <div id="meetingModalStateBody"></div>
+                            </div>
+                        </div>
+
                     </div>
                     <div class="modal-footer">
-                        <a href="#" rel="noopener noreferrer" id="meetingModalJoin"
-                           class="forma-button" style="display:none;">Join</a>
                         <button type="button" class="forma-button forma-button-v1" id="meetingModalClose2">Close</button>
+                        <a href="#" rel="noopener noreferrer" id="meetingModalJoin" class="forma-button" style="display:none;">
+                            <i data-lucide="play" class="me-2"></i>Join Meeting
+                        </a>
                     </div>
                 </div>
             </div>
         </div>
 
         <script>
+            // Quick View modal: renders the same status/duration/date data already computed
+            // server-side for the table row (the meeting JSON on each "View" button's
+            // data-meeting attribute — see the status_label merge above), it does not
+            // recompute meeting state on its own. Provider icon URLs are resolved once
+            // server-side via TangerineliveLms::getProviderIconUrl() (the same helper the
+            // table/manage/join pages use) rather than duplicating that mapping in JS.
+            var TL_PROVIDER_ICON_URLS = <?= json_encode($quickViewProviderIcons) ?>;
+
             (function () {
                 var buttons = document.querySelectorAll('.btn-meeting-view');
                 var modal = document.getElementById('tangerine-meeting-modal');
                 var titleEl = document.getElementById('meetingModalTitle');
-                var bodyEl = document.getElementById('meetingModalBody');
+                var subtitleEl = document.getElementById('meetingModalSubtitle');
+                var providerBadge = document.getElementById('meetingModalProviderBadge');
+                var statusBadge = document.getElementById('meetingModalStatusBadge');
+                var statusLabelEl = document.getElementById('meetingModalStatusLabel');
+                var descriptionWrap = document.getElementById('meetingModalDescriptionWrap');
+                var descriptionEl = document.getElementById('qvDescription');
+                var stateBox = document.getElementById('meetingModalStateBox');
+                var stateIcon = document.getElementById('meetingModalStateIcon');
+                var stateTitle = document.getElementById('meetingModalStateTitle');
+                var stateBody = document.getElementById('meetingModalStateBody');
                 var joinBtn = document.getElementById('meetingModalJoin');
                 var closeBtns = [document.getElementById('meetingModalClose'), document.getElementById('meetingModalClose2')];
+                var lastTrigger = null;
 
-                function openModal(meeting) {
+                var fields = {
+                    provider: document.getElementById('qvProvider'),
+                    start: document.getElementById('qvStart'),
+                    type: document.getElementById('qvType'),
+                    duration: document.getElementById('qvDuration'),
+                    access: document.getElementById('qvAccess'),
+                    attendance: document.getElementById('qvAttendance')
+                };
+
+                // Same badge classes/colors as the status badges in the meeting table
+                // (.tl-status-badge--{warning,success,secondary,danger}).
+                var STATUS_BADGE_CLASS = {
+                    scheduled: 'tl-status-badge--warning',
+                    live: 'tl-status-badge--success',
+                    ended: 'tl-status-badge--secondary',
+                    cancelled: 'tl-status-badge--danger'
+                };
+
+                // Contextual state panel per status. Bootstrap alert-* classes, matching the
+                // treatment already used on the full Join Meeting lobby page (join.php).
+                function statePreset(meeting) {
+                    var status = String(meeting.status || '').toLowerCase();
+                    if (status === 'live') {
+                        return {
+                            boxClass: 'alert-info',
+                            icon: 'info',
+                            title: 'This meeting is currently live.',
+                            body: 'Click the button below to join the meeting.'
+                        };
+                    }
+                    if (status === 'scheduled') {
+                        return {
+                            boxClass: 'alert-warning',
+                            icon: 'clock',
+                            title: 'This meeting has not started yet.',
+                            body: meeting.start ? ('Scheduled for ' + meeting.start + '.') : 'It has not started yet.'
+                        };
+                    }
+                    if (status === 'cancelled') {
+                        return {
+                            boxClass: 'alert-danger',
+                            icon: 'circle-x',
+                            title: 'This meeting has been cancelled.',
+                            body: ''
+                        };
+                    }
+                    // ended (or any other/unknown status): neutral, matches join.php's own fallback.
+                    return {
+                        boxClass: 'alert-secondary',
+                        icon: 'circle-check',
+                        title: 'This meeting has ended.',
+                        body: 'The meeting is no longer available to join.'
+                    };
+                }
+
+                function renderProviderBadge(providerKey) {
+                    var iconUrl = providerKey ? TL_PROVIDER_ICON_URLS[providerKey] : '';
+                    providerBadge.className = 'tl-provider-badge tl-provider-badge--lg tl-quickview-provider-badge'
+                        + (providerKey ? ' tl-provider-badge--' + providerKey : '');
+                    if (iconUrl) {
+                        providerBadge.innerHTML = '<img src="' + iconUrl + '" alt="" width="24" height="24">';
+                    } else {
+                        providerBadge.innerHTML = '<i data-lucide="video"></i>';
+                    }
+                }
+
+                function openModal(meeting, trigger) {
+                    lastTrigger = trigger || null;
+
                     titleEl.textContent = meeting.title || 'Meeting';
-                    var html = '<p><strong>Provider:</strong> ' + (meeting.provider || '-') + '</p>';
-                    html += '<p><strong>Type:</strong> ' + (meeting.type || '-') + '</p>';
-                    html += '<p><strong>Access:</strong> ' + (meeting.access || '-') + '</p>';
-                    html += '<p><strong>Start:</strong> ' + (meeting.start || '-') + '</p>';
-                    html += '<p><strong>Status:</strong> ' + (meeting.status_label || meeting.status || '-') + '</p>';
-                    html += '<p><strong>Attendees:</strong> ' + (meeting.attendees || 0) + '</p>';
-                    bodyEl.innerHTML = html;
-                    if (window.lucide && window.lucide.createIcons) window.lucide.createIcons({root: bodyEl});
-                    // Only show Join when meeting has a join_url AND status is Live
-                    if (meeting.join_url && meeting.status && String(meeting.status).toLowerCase() === 'live') {
+                    subtitleEl.textContent = meeting.description || '';
+                    subtitleEl.style.display = meeting.description ? '' : 'none';
+
+                    renderProviderBadge(meeting.provider_key || '');
+
+                    var statusKey = String(meeting.status || '').toLowerCase();
+                    statusBadge.className = 'tl-status-badge ' + (STATUS_BADGE_CLASS[statusKey] || 'tl-status-badge--secondary');
+                    statusLabelEl.textContent = meeting.status_label || meeting.status || '-';
+
+                    fields.provider.textContent = meeting.provider || '-';
+                    fields.start.textContent = meeting.start || '-';
+                    fields.type.textContent = meeting.type || '-';
+                    fields.duration.textContent = meeting.duration || '-';
+                    fields.access.textContent = meeting.access || '-';
+                    fields.attendance.textContent = (meeting.attendees || 0) + ' Users';
+
+                    if (meeting.description) {
+                        descriptionEl.textContent = meeting.description;
+                        descriptionWrap.style.display = '';
+                    } else {
+                        descriptionWrap.style.display = 'none';
+                    }
+
+                    var preset = statePreset(meeting);
+                    stateBox.className = 'alert d-flex align-items-start gap-2 mt-3 mb-0 ' + preset.boxClass;
+                    // The state icon has to be rebuilt as a fresh <i data-lucide> each time
+                    // (not just have its data-lucide attribute mutated): by the time this runs,
+                    // the page's initial lucide.createIcons() pass has already replaced any
+                    // static <i data-lucide> in the DOM with a fixed <svg>, so mutating the
+                    // attribute on that svg wouldn't change its rendered shape.
+                    stateIcon.innerHTML = '<i data-lucide="' + preset.icon + '"></i>';
+                    stateTitle.textContent = preset.title;
+                    stateBody.textContent = preset.body;
+
+                    // Only show Join when the meeting has a join_url AND is currently live —
+                    // same rule as the table row's Join button and the More-actions state, so
+                    // Quick View never offers an action the rest of the page wouldn't. The link
+                    // itself still goes through the existing Join Meeting/Lobby route
+                    // (generateMeetingJoinUrl()), not a direct provider URL — authorization,
+                    // access-mode and password handling all still happen there, unchanged.
+                    if (meeting.join_url && statusKey === 'live') {
                         joinBtn.style.display = '';
                         joinBtn.href = meeting.join_url;
                     } else {
                         joinBtn.style.display = 'none';
                         joinBtn.href = '#';
                     }
+
                     modal.style.display = 'block';
+                    if (window.lucide && window.lucide.createIcons) window.lucide.createIcons({root: modal});
+
+                    var closeBtn = document.getElementById('meetingModalClose');
+                    if (closeBtn) closeBtn.focus();
                 }
 
                 function closeModal() {
                     modal.style.display = 'none';
+                    if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
+                    lastTrigger = null;
                 }
 
                 buttons.forEach(function (btn) {
@@ -679,7 +888,7 @@ echo getContentHeader(
                         var data = btn.getAttribute('data-meeting');
                         try {
                             var meeting = JSON.parse(data);
-                            openModal(meeting);
+                            openModal(meeting, btn);
                         } catch (e) {
                             console.error(e);
                         }
@@ -695,11 +904,14 @@ echo getContentHeader(
                 allModals.forEach(function (m) {
                     if (!m) return;
                     m.addEventListener('click', function (e) {
-                        if (e.target === m) m.style.display = 'none';
+                        if (e.target === m) {
+                            if (m === modal) { closeModal(); } else { m.style.display = 'none'; }
+                        }
                     });
                 });
                 document.addEventListener('keydown', function (e) {
                     if (e.key !== 'Escape') return;
+                    if (modal.style.display !== 'none') { closeModal(); return; }
                     allModals.forEach(function (m) {
                         if (m && m.style.display !== 'none') m.style.display = 'none';
                     });

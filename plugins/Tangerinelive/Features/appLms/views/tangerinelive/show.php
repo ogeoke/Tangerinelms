@@ -567,29 +567,34 @@ echo getContentHeader(
                 Showing <?= isset($pagination['total']) ? (int)$pagination['total'] : count($meetings) ?> meetings
             </div>
 
-            <nav class="d-flex gap-2 align-items-center" aria-label="Meeting pages">
+            <nav class="tl-pagination" aria-label="Meeting pages">
 
                 <?php if ($paginationLinks['previousUrl'] !== ''): ?>
-                    <a href="<?= htmlspecialchars($paginationLinks['previousUrl']) ?>" class="btn btn-light border">Previous</a>
+                    <a class="tl-pagination__item" href="<?= htmlspecialchars($paginationLinks['previousUrl']) ?>"
+                       aria-label="Previous page"><i data-lucide="chevron-left" aria-hidden="true"></i></a>
                 <?php else: ?>
-                    <span class="btn btn-light border disabled" aria-disabled="true">Previous</span>
+                    <span class="tl-pagination__item tl-pagination__item--disabled" aria-label="Previous page"
+                          aria-disabled="true"><i data-lucide="chevron-left" aria-hidden="true"></i></span>
                 <?php endif; ?>
 
                 <?php foreach ($paginationLinks['items'] as $item): ?>
                     <?php if (!empty($item['ellipsis'])): ?>
-                        <span class="text-muted px-1" aria-hidden="true">&hellip;</span>
+                        <span class="tl-pagination__ellipsis" aria-hidden="true">&hellip;</span>
                     <?php elseif (!empty($item['active'])): ?>
-                        <span class="btn forma-button" aria-current="page"><?= (int)$item['page'] ?></span>
+                        <span class="tl-pagination__item tl-pagination__item--active"
+                              aria-current="page"><?= (int)$item['page'] ?></span>
                     <?php else: ?>
-                        <a href="<?= htmlspecialchars($item['url']) ?>" class="btn btn-light border"
+                        <a class="tl-pagination__item" href="<?= htmlspecialchars($item['url']) ?>"
                            aria-label="Page <?= (int)$item['page'] ?>"><?= (int)$item['page'] ?></a>
                     <?php endif; ?>
                 <?php endforeach; ?>
 
                 <?php if ($paginationLinks['nextUrl'] !== ''): ?>
-                    <a href="<?= htmlspecialchars($paginationLinks['nextUrl']) ?>" class="btn btn-light border">Next</a>
+                    <a class="tl-pagination__item" href="<?= htmlspecialchars($paginationLinks['nextUrl']) ?>"
+                       aria-label="Next page"><i data-lucide="chevron-right" aria-hidden="true"></i></a>
                 <?php else: ?>
-                    <span class="btn btn-light border disabled" aria-disabled="true">Next</span>
+                    <span class="tl-pagination__item tl-pagination__item--disabled" aria-label="Next page"
+                          aria-disabled="true"><i data-lucide="chevron-right" aria-hidden="true"></i></span>
                 <?php endif; ?>
 
             </nav>

@@ -316,6 +316,24 @@
 }
 
 /*
+ * Menu item hover: a light tint of the action's own color, not Bootstrap's default gray
+ * `.dropdown-item:hover`. Delete gets a light red (it's destructive); everything else
+ * (Edit / Duplicate / Cancel) gets a light primary tint. Icons pick up the same color via
+ * `currentColor` inheritance since they sit directly inside the item.
+ */
+.tl-floating-menu .dropdown-item:hover,
+.tl-floating-menu .dropdown-item:focus {
+    background: var(--color-primary-lighter, rgba(13, 110, 253, 0.08));
+    color: var(--color-primary, #0d6efd);
+}
+
+.tl-floating-menu .dropdown-item.text-danger:hover,
+.tl-floating-menu .dropdown-item.text-danger:focus {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+/*
  * Provider logo badges. The shared provider SVGs (jitsi.svg/zoom.svg/microsoft-teams.svg,
  * also used by the admin provider settings page) are monochrome white marks
  * (fill="#ffffff" baked into the file) designed to sit on a brand-colored background —
@@ -353,4 +371,73 @@
 .tl-provider-badge--lg {
     padding: 6px;
     border-radius: 0.6rem;
+}
+
+/*
+ * Pagination — same component as the KnowledgeRepository plugin's .knr-pagination
+ * (assets/knowledgerepo.css + Features/appCore/views/knowledgerepo/partials/_pagination.php):
+ * square-ish 36px chevron/number buttons, filled-primary active state, muted disabled
+ * state, ellipsis for skipped ranges. The item list itself is still built server-side by
+ * TangerineliveLmsController::buildPaginationLinks() (same approach as KR's own
+ * buildPagination()) — this just re-styles the same markup shape under a tl- prefix.
+ */
+.tl-pagination {
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    overflow-x: auto;
+}
+
+.tl-pagination__item {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 0;
+    border: 1px solid #d9e0e8;
+    border-radius: 7px;
+    background: #fff;
+    color: #344054;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.tl-pagination a.tl-pagination__item:hover {
+    border-color: var(--color-primary, #0d6efd);
+    background: var(--color-primary-lighter, rgba(13, 110, 253, 0.07));
+    color: var(--color-primary, #0d6efd);
+    text-decoration: none;
+}
+
+.tl-pagination__item--active {
+    border-color: var(--color-primary, #0d6efd);
+    background: var(--color-primary, #0d6efd);
+    color: var(--color-primary-text, #fff);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .08);
+}
+
+.tl-pagination__item--disabled {
+    border-color: #e3e8ef;
+    background: #f8fafc;
+    color: #a7b0be;
+    cursor: not-allowed;
+}
+
+.tl-pagination__ellipsis {
+    min-width: 20px;
+    color: #667085;
+    text-align: center;
+}
+
+@media (max-width: 767px) {
+    .tl-pagination {
+        width: 100%;
+    }
 }

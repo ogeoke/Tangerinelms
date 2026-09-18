@@ -606,4 +606,19 @@
 
 .tl-quickview-dialog .modal-footer {
     padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.tl-quickview-dialog .modal-footer .forma-button {
+    height: 40px;
+    margin: 0;
+}
+
+.tl-quickview-dialog .modal-footer .forma-button svg,
+.tl-quickview-dialog .modal-footer .forma-button [data-lucide] {
+    width: 16px;
+    height: 16px;
 }

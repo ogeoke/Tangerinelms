@@ -1,3 +1,16 @@
+/*
+ * Note on icon styling throughout this file: the LMS renders `<i data-lucide="x">` tags by
+ * swapping them for an inline `<svg>` (via lucide.createIcons()), copying the original
+ * element's class/attributes onto the new svg but NOT its tag name. That means a selector
+ * like `.parent i { color: red }` stops matching anything once Lucide has run — `i` no
+ * longer exists in that subtree. Non-inherited properties (position, explicit width/height)
+ * are set via a dedicated class placed directly on the `<i data-lucide>` tag (e.g.
+ * .tl-search-icon), since that class does survive the swap. Inherited properties (color,
+ * and icon *size* — the app's global `.lucide{width:1.5em;height:1.5em}` rule scales off the
+ * inherited font-size) are simply set on the icon's container, which reaches the icon via
+ * normal CSS inheritance regardless of the tag swap.
+ */
+
 .stats-icon-box{
     width: 48px;
     height: 48px;
@@ -9,15 +22,20 @@
     justify-content: center;
 
     flex-shrink: 0;
-}
 
-.stats-icon-box i{
-    font-size: 1.25rem;
     color: #6b7280;
+    font-size: 1.25rem;
 }
 
 .stats-icon-box .text-success{
     color: #16a34a !important;
+}
+
+.stats-icon-box--sm {
+    width: 36px;
+    height: 36px;
+    border-radius: 0.6rem;
+    font-size: 0.72rem;
 }
 
 /* Mobile meeting cards (Video Conference dashboard) */
@@ -54,7 +72,7 @@
 }
 
 .tl-provider-option:hover {
-    border-color: #c7d2fe;
+    border-color: var(--color-primary, #0d6efd);
 }
 
 .tl-provider-option input[type="radio"] {
@@ -81,8 +99,8 @@
 }
 
 .tl-provider-option.is-selected {
-    border-color: var(--bs-primary, #0d6efd);
-    background-color: rgba(13, 110, 253, 0.04);
+    border-color: var(--color-primary, #0d6efd);
+    background-color: var(--color-primary-lighter, rgba(13, 110, 253, 0.06));
 }
 
 /* Attendance / participants empty states */
@@ -91,10 +109,9 @@
     padding: 2.5rem 1rem;
 }
 
-.tl-empty-state i {
-    width: 32px;
-    height: 32px;
+.tl-empty-icon {
     color: #9ca3af;
+    font-size: 1.34rem;
 }
 
 /* Manage Meeting tabs (segmented-control style) */
@@ -120,7 +137,7 @@
 .tl-meeting-tabs li.active .nav-link,
 .tl-meeting-tabs .nav-link.active {
     background: #fff;
-    color: var(--bs-primary, #0d6efd);
+    color: var(--color-primary, #0d6efd);
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
@@ -155,52 +172,28 @@
     min-width: 0;
 }
 
-.stats-icon-box--sm {
-    width: 36px;
-    height: 36px;
-    border-radius: 0.6rem;
-}
+/* Categorical icon variants (top stat cards: Total / Live / Upcoming / Participants) */
+.tl-stat-icon--blue { background: #eff6ff; color: #2563eb; }
+.tl-stat-icon--green { background: #ecfdf5; color: #16a34a; }
+.tl-stat-icon--purple { background: #f5f3ff; color: #7c3aed; }
+.tl-stat-icon--red { background: #fef2f2; color: #dc2626; }
 
-.stats-icon-box--sm i {
-    width: 16px;
-    height: 16px;
-}
-
-/* Stat / meeting icon color variants */
-.tl-stat-icon--blue {
-    background: #eff6ff;
-}
-.tl-stat-icon--blue i {
-    color: #2563eb;
-}
-
-.tl-stat-icon--green {
-    background: #ecfdf5;
-}
-.tl-stat-icon--green i {
-    color: #16a34a;
-}
-
-.tl-stat-icon--purple {
-    background: #f5f3ff;
-}
-.tl-stat-icon--purple i {
-    color: #7c3aed;
-}
-
-.tl-stat-icon--red {
-    background: #fef2f2;
-}
-.tl-stat-icon--red i {
-    color: #dc2626;
-}
+/*
+ * Status-aligned icon variants (meeting row icon in the table/cards) — same semantic keys
+ * as getStatusClasses() (warning/success/secondary/danger) and the same palette as the
+ * status badges below, so the row icon and its status badge always agree visually.
+ */
+.tl-stat-icon--warning { background: #fffbeb; color: #b45309; }
+.tl-stat-icon--success { background: #ecfdf5; color: #15803d; }
+.tl-stat-icon--secondary { background: #f4f4f5; color: #52525b; }
+.tl-stat-icon--danger { background: #fef2f2; color: #b91c1c; }
 
 /* Search field with leading icon */
 .tl-search-field {
     position: relative;
 }
 
-.tl-search-field i {
+.tl-search-icon {
     position: absolute;
     left: 0.75rem;
     top: 50%;
@@ -215,12 +208,23 @@
     padding-left: 2.25rem;
 }
 
-/* Status badge with leading dot */
+/* Status badge: light tint background + colored text + leading dot (dot uses currentColor,
+   so it only reads clearly once the badge text itself is colored rather than white-on-solid). */
 .tl-status-badge {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
 }
+
+.tl-status-badge--warning { background: #fffbeb; color: #b45309; }
+.tl-status-badge--success { background: #ecfdf5; color: #15803d; }
+.tl-status-badge--secondary { background: #f4f4f5; color: #52525b; }
+.tl-status-badge--danger { background: #fef2f2; color: #b91c1c; }
 
 .tl-status-dot {
     width: 6px;
@@ -238,7 +242,7 @@
     white-space: nowrap;
 }
 
-/* Row "more actions" button */
+/* Row action buttons (icon-only: Join / View / Manage / More) */
 .tl-action-icon {
     width: 32px;
     height: 32px;
@@ -250,32 +254,30 @@
     justify-content: center;
     color: #52525b;
     flex-shrink: 0;
+    font-size: 0.72rem;
 }
 
 .tl-action-icon:hover {
-    background: #f4f4f5;
-    color: #27272a;
+    background: var(--color-primary-lighter, rgba(13, 110, 253, 0.08));
+    border-color: var(--color-primary, #0d6efd);
+    color: var(--color-primary, #0d6efd);
 }
 
 .tl-action-icon:focus-visible {
-    outline: 2px solid var(--bs-primary, #0d6efd);
+    outline: 2px solid var(--color-primary, #0d6efd);
     outline-offset: 1px;
 }
 
-.tl-action-icon i {
-    width: 16px;
-    height: 16px;
-}
-
 .tl-action-icon--primary {
-    background: var(--bs-primary, #0d6efd);
-    border-color: var(--bs-primary, #0d6efd);
-    color: #fff;
+    background: var(--color-primary, #0d6efd);
+    border-color: var(--color-primary, #0d6efd);
+    color: var(--color-primary-text, #fff);
 }
 
 .tl-action-icon--primary:hover {
     filter: brightness(0.92);
-    color: #fff;
+    background: var(--color-primary, #0d6efd);
+    color: var(--color-primary-text, #fff);
 }
 
 /* Let row dropdown menus (More actions) escape the table's horizontal-scroll clipping */

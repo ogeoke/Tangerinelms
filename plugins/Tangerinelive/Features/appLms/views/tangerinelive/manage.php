@@ -207,7 +207,7 @@ echo getContentHeader(
                 <?php if (empty($participants)): ?>
 
                     <div class="tl-empty-state">
-                        <i data-lucide="users" class="mb-2"></i>
+                        <i data-lucide="users" class="tl-empty-icon mb-2"></i>
                         <h6 class="mb-1">No participants yet</h6>
                         <p class="text-muted mb-3">No participants have been added to this meeting.</p>
                         <a href="index.php?r=lms/tangerinelive/addparticipants&id=<?= (int)$meeting['id'] ?>" class="forma-button">
@@ -264,7 +264,7 @@ echo getContentHeader(
                 <?php if (empty($attendance)): ?>
 
                     <div class="tl-empty-state">
-                        <i data-lucide="clipboard" class="mb-2"></i>
+                        <i data-lucide="clipboard" class="tl-empty-icon mb-2"></i>
                         <h6 class="mb-1">No attendance recorded</h6>
                         <p class="text-muted mb-0">No one has joined this meeting yet.</p>
                     </div>

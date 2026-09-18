@@ -98,7 +98,7 @@ echo getContentHeader(
 
                 <div class="col-lg-4 mb-3">
                     <div class="tl-search-field">
-                        <i data-lucide="search"></i>
+                        <i data-lucide="search" class="tl-search-icon"></i>
                         <input
                                 type="text"
                                 name="q"
@@ -224,7 +224,7 @@ echo getContentHeader(
                     $statusKey = strtolower(trim((string)$meeting['status']));
                     $statusLabel = $statusLabels[$statusKey] ?? ucfirst($statusKey);
                     $providerIconUrl = isset($model) ? $model->getProviderIconUrl($meeting['provider_key'] ?? '') : '';
-                    $meetingIconVariant = ['live' => 'green', 'scheduled' => 'blue', 'ended' => 'purple', 'cancelled' => 'red'][$statusKey] ?? 'blue';
+                    $meetingIconVariant = $statusClasses[$statusKey] ?? 'secondary';
                     $meetingDescription = trim((string)($meeting['description'] ?? ''));
                     ?>
                     <tr>
@@ -271,7 +271,7 @@ echo getContentHeader(
                         </td>
 
                         <td>
-                                <span class="badge bg-<?= isset($statusClasses[$statusKey]) ? $statusClasses[$statusKey] : 'secondary' ?> tl-status-badge">
+                                <span class="tl-status-badge tl-status-badge--<?= isset($statusClasses[$statusKey]) ? $statusClasses[$statusKey] : 'secondary' ?>">
                                     <span class="tl-status-dot"></span><?= htmlspecialchars($statusLabel) ?>
                                 </span>
                         </td>
@@ -432,7 +432,7 @@ echo getContentHeader(
 
                 <div class="tl-meeting-card">
                     <div class="d-flex justify-content-between align-items-start mb-2">
-                        <span class="badge bg-<?= isset($statusClasses[$statusKey]) ? $statusClasses[$statusKey] : 'secondary' ?> tl-status-badge">
+                        <span class="tl-status-badge tl-status-badge--<?= isset($statusClasses[$statusKey]) ? $statusClasses[$statusKey] : 'secondary' ?>">
                             <span class="tl-status-dot"></span><?= htmlspecialchars($statusLabel) ?>
                         </span>
                     </div>

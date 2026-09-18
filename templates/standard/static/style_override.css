@@ -3325,9 +3325,7 @@ h1.section-coourse__title {
 .fv-is-teacher-area .folderTree__actions .open > button.create-object-button,
 .fv-is-student-area .folderTree__actions .open > button.create-object-button,
 .fv-is-teacher-area .folderTree__actions button.create-object-button:hover,
-.fv-is-student-area .folderTree__actions button.create-object-button:hover {
-  background-color: var(--color-secondary) !important;
-  box-shadow: 0 6px 15px rgba(209, 69, 36, 0.3) !important;
+.fv-is-student-area .folderTree__actions button.create-object-button:hover,
 .fv-is-teacher-area .folderTree__actions button.create-object-button:focus,
 .fv-is-student-area .folderTree__actions button.create-object-button:hover,
 .fv-is-student-area .folderTree__actions button.create-object-button:focus {

@@ -1,24 +1,16 @@
-{% extends 'partials/course-box.html.twig' %}
+{% extends 'partials/course-card.html.twig' %}
 {% set courseBoxClasses = [] %}
 {% if not course.courseBoxEnabled %}
     {% set courseBoxClasses = courseBoxClasses|merge(['course-box--disabled']) %}
 {% endif %}
 
-{% block entercourse %}
-    {% if course.course_type == 'classroom' %}
-        {% include 'catalog/partials/classroom-button.html.twig' with { 'course': course, 'endpoint' : endpoint } %}
-    {% elseif course.course_type == 'elearning' %}
-        {% include 'catalog/partials/elearning-button.html.twig' with { 'course': course, 'endpoint' : endpoint } %}
-    {% endif %}
-{% endblock %}
-
-{% block courseBoxCta %}
-    <div class="_course-box__cta">
-        <a class="forma-button course-box__cta__button" style="border-radius: 0" title="{{ course.name }}" href="index.php?r=alms/coursereco/accept&id={{course.recomendation_id}}" onclick="return confirm('Are you sure you want to accept this recommendation?');">
-        <span class="forma-button__label">Accept <i data-lucide="arrow-right" style="margin-left: 5px;"></i></span>
+{% block courseCardCta %}
+    <div class="course-card__cta _course-box__cta" style="display: flex; gap: 8px; width: 100%;">
+        <a class="forma-button course-card__btn" style="flex: 1;" title="{{ course.name }}" href="index.php?r=alms/coursereco/accept&id={{course.recomendation_id}}" onclick="return confirm('Are you sure you want to accept this recommendation?');">
+            <span class="forma-button__label">Accept <i data-lucide="arrow-right" style="margin-left: 5px;"></i></span>
         </a>
-        <a class="course-box__cta__button course-box__cta__button_reject forma-button__action forma-delete" style="border-radius: 0" title="{{ course.name }}" href="index.php?r=alms/coursereco/reject&id={{course.recomendation_id}}" onclick="return confirm('Are you sure you want to reject this recommendation?');">
-        <span class="forma-button__label">Reject</span>
+        <a class="course-card__btn course-box__cta__button_reject forma-button__action forma-delete" style="flex: 1; display: inline-flex; align-items: center; justify-content: center;" title="{{ course.name }}" href="index.php?r=alms/coursereco/reject&id={{course.recomendation_id}}" onclick="return confirm('Are you sure you want to reject this recommendation?');">
+            <span class="forma-button__label">Reject</span>
         </a>
     </div>
 {% endblock %}

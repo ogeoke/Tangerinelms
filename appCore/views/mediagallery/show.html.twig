@@ -16,6 +16,17 @@
 	margin-bottom: 25px !important;
 	padding: 0 !important;
 }
+.btn-select, .btn-del {
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	padding: 6px 12px !important;
+}
+.btn-select svg, .btn-del svg {
+	width: 16px !important;
+	height: 16px !important;
+	stroke: #ffffff !important;
+}
 </style>
 
 <!-- scripts -->
@@ -96,6 +107,14 @@ function getApiMediaUrl(slug, params) {
 			}
 		},
 		drawCallback: function() {
+			if (window.lucide && typeof window.lucide.createIcons === 'function') {
+				window.lucide.createIcons();
+			} else {
+				window.addEventListener('DOMContentLoaded', function() {
+					if (window.lucide) window.lucide.createIcons();
+				}, { once: true });
+			}
+
 			$('.btn-select').click(function(e) {
 				var btn = $(this);
 

@@ -349,14 +349,14 @@ echo getContentHeader(
                                         <ul class="tl-more-actions-source" hidden>
                                             <?php if ($canEdit): ?>
                                                 <li>
-                                                    <a class="dropdown-item" href="index.php?r=lms/tangerinelive/edit&id=<?= (int)$meeting['id'] ?>">
+                                                    <a class="tl-menu-item" href="index.php?r=lms/tangerinelive/edit&id=<?= (int)$meeting['id'] ?>">
                                                         <i data-lucide="pencil" class="tl-menu-icon"></i>Edit Meeting
                                                     </a>
                                                 </li>
                                             <?php endif; ?>
                                             <?php if ($canDuplicate): ?>
                                                 <li>
-                                                    <a class="dropdown-item" href="index.php?r=lms/tangerinelive/create&duplicate_from=<?= (int)$meeting['id'] ?>">
+                                                    <a class="tl-menu-item" href="index.php?r=lms/tangerinelive/create&duplicate_from=<?= (int)$meeting['id'] ?>">
                                                         <i data-lucide="copy" class="tl-menu-icon"></i>Duplicate
                                                     </a>
                                                 </li>
@@ -365,7 +365,7 @@ echo getContentHeader(
                                                 <li>
                                                     <button
                                                             type="button"
-                                                            class="dropdown-item js-confirm-action"
+                                                            class="tl-menu-item js-confirm-action"
                                                             data-url="index.php?r=lms/tangerinelive/cancel&id=<?= (int)$meeting['id'] ?>"
                                                             data-title="Cancel meeting?"
                                                             data-body="Are you sure you want to cancel &ldquo;<?= $meetingTitleAttr ?>&rdquo;? Participants will no longer be able to join this meeting."
@@ -381,7 +381,7 @@ echo getContentHeader(
                                                 <li>
                                                     <button
                                                             type="button"
-                                                            class="dropdown-item text-danger js-confirm-action"
+                                                            class="tl-menu-item tl-menu-item--danger js-confirm-action"
                                                             data-url="index.php?r=lms/tangerinelive/delete&id=<?= (int)$meeting['id'] ?>"
                                                             data-title="Delete meeting?"
                                                             data-body="Are you sure you want to delete &ldquo;<?= $meetingTitleAttr ?>&rdquo;? This action cannot be undone."
@@ -501,14 +501,14 @@ echo getContentHeader(
                                 <ul class="tl-more-actions-source" hidden>
                                     <?php if ($canEdit): ?>
                                         <li>
-                                            <a class="dropdown-item" href="index.php?r=lms/tangerinelive/edit&id=<?= (int)$meeting['id'] ?>">
+                                            <a class="tl-menu-item" href="index.php?r=lms/tangerinelive/edit&id=<?= (int)$meeting['id'] ?>">
                                                 <i data-lucide="pencil" class="tl-menu-icon"></i>Edit Meeting
                                             </a>
                                         </li>
                                     <?php endif; ?>
                                     <?php if ($canDuplicate): ?>
                                         <li>
-                                            <a class="dropdown-item" href="index.php?r=lms/tangerinelive/create&duplicate_from=<?= (int)$meeting['id'] ?>">
+                                            <a class="tl-menu-item" href="index.php?r=lms/tangerinelive/create&duplicate_from=<?= (int)$meeting['id'] ?>">
                                                 <i data-lucide="copy" class="tl-menu-icon"></i>Duplicate
                                             </a>
                                         </li>
@@ -517,7 +517,7 @@ echo getContentHeader(
                                         <li>
                                             <button
                                                     type="button"
-                                                    class="dropdown-item js-confirm-action"
+                                                    class="tl-menu-item js-confirm-action"
                                                     data-url="index.php?r=lms/tangerinelive/cancel&id=<?= (int)$meeting['id'] ?>"
                                                     data-title="Cancel meeting?"
                                                     data-body="Are you sure you want to cancel &ldquo;<?= $meetingTitleAttr ?>&rdquo;? Participants will no longer be able to join this meeting."
@@ -533,7 +533,7 @@ echo getContentHeader(
                                         <li>
                                             <button
                                                     type="button"
-                                                    class="dropdown-item text-danger js-confirm-action"
+                                                    class="tl-menu-item tl-menu-item--danger js-confirm-action"
                                                     data-url="index.php?r=lms/tangerinelive/delete&id=<?= (int)$meeting['id'] ?>"
                                                     data-title="Delete meeting?"
                                                     data-body="Are you sure you want to delete &ldquo;<?= $meetingTitleAttr ?>&rdquo;? This action cannot be undone."
@@ -794,7 +794,7 @@ echo getContentHeader(
                     toggle.setAttribute('aria-expanded', 'true');
                     positionFloatingActionMenu(toggle, menu);
 
-                    var firstItem = menu.querySelector('.dropdown-item');
+                    var firstItem = menu.querySelector('.tl-menu-item');
                     if (firstItem) firstItem.focus();
                 });
 
@@ -808,7 +808,7 @@ echo getContentHeader(
                 // A click on a menu item closes the menu after the click has had a chance to act
                 // (navigate, or hand off to the confirm-modal handler below).
                 document.addEventListener('click', function (e) {
-                    if (activeMenu && activeMenu.contains(e.target) && e.target.closest('.dropdown-item')) {
+                    if (activeMenu && activeMenu.contains(e.target) && e.target.closest('.tl-menu-item')) {
                         setTimeout(closeFloatingActionMenu, 0);
                     }
                 });

@@ -1,16 +1,3 @@
-/*
- * Note on icon styling throughout this file: the LMS renders `<i data-lucide="x">` tags by
- * swapping them for an inline `<svg>` (via lucide.createIcons()), copying the original
- * element's class/attributes onto the new svg but NOT its tag name. That means a selector
- * like `.parent i { color: red }` stops matching anything once Lucide has run — `i` no
- * longer exists in that subtree. Non-inherited properties (position, explicit width/height)
- * are set via a dedicated class placed directly on the `<i data-lucide>` tag (e.g.
- * .tl-search-icon), since that class does survive the swap. Inherited properties (color,
- * and icon *size* — the app's global `.lucide{width:1.5em;height:1.5em}` rule scales off the
- * inherited font-size) are simply set on the icon's container, which reaches the icon via
- * normal CSS inheritance regardless of the tag swap.
- */
-
 .stats-icon-box{
     width: 48px;
     height: 48px;
@@ -172,23 +159,16 @@
     min-width: 0;
 }
 
-/* Categorical icon variants (top stat cards: Total / Live / Upcoming / Participants) */
 .tl-stat-icon--blue { background: #eff6ff; color: #2563eb; }
 .tl-stat-icon--green { background: #ecfdf5; color: #16a34a; }
 .tl-stat-icon--purple { background: #f5f3ff; color: #7c3aed; }
 .tl-stat-icon--red { background: #fef2f2; color: #dc2626; }
 
-/*
- * Status-aligned icon variants (meeting row icon in the table/cards) — same semantic keys
- * as getStatusClasses() (warning/success/secondary/danger) and the same palette as the
- * status badges below, so the row icon and its status badge always agree visually.
- */
 .tl-stat-icon--warning { background: #fffbeb; color: #b45309; }
 .tl-stat-icon--success { background: #ecfdf5; color: #15803d; }
 .tl-stat-icon--secondary { background: #f4f4f5; color: #52525b; }
 .tl-stat-icon--danger { background: #fef2f2; color: #b91c1c; }
 
-/* Search field with leading icon */
 .tl-search-field {
     position: relative;
 }
@@ -208,8 +188,6 @@
     padding-left: 2.25rem;
 }
 
-/* Status badge: light tint background + colored text + leading dot (dot uses currentColor,
-   so it only reads clearly once the badge text itself is colored rather than white-on-solid). */
 .tl-status-badge {
     display: inline-flex;
     align-items: center;
@@ -234,7 +212,6 @@
     flex-shrink: 0;
 }
 
-/* Meeting cell description (table + card) */
 .tl-meeting-desc {
     max-width: 320px;
     overflow: hidden;
@@ -242,7 +219,6 @@
     white-space: nowrap;
 }
 
-/* Row action buttons (icon-only: Join / View / Manage / More) */
 .tl-action-icon {
     width: 32px;
     height: 32px;
@@ -280,31 +256,15 @@
     color: var(--color-primary-text, #fff);
 }
 
-/*
- * "More meeting actions" menu — same architecture as the KnowledgeRepository plugin's
- * .knr-floating-action-menu (assets/knowledgerepo.admin.js + knowledgerepo.css): each row
- * keeps a hidden <ul class="tl-more-actions-source"> template; on open, a FRESH <ul
- * class="tl-floating-menu"> is built from it and appended directly to <body> (never to the
- * table), then `position: fixed` and placed in viewport coordinates from the trigger's
- * getBoundingClientRect(). On close it's removed from the DOM entirely. Because it's never
- * a descendant of `.table-responsive` while visible, it cannot contribute to that
- * container's scrollable width — which is what caused the table to widen/scroll when this
- * was a Bootstrap `.dropdown-menu` positioned absolute inside the table.
- *
- * Deliberately does NOT use Bootstrap's `.dropdown-menu` class (only `.dropdown-item` on
- * the individual entries, which is an unscoped base rule) — its own `position: absolute`
- * would otherwise fight with the `fixed` positioning set here, so this owns its full box
- * styling instead of inheriting Bootstrap's.
- */
 .tl-floating-menu {
     position: fixed !important;
     top: 0;
     left: 0;
     right: auto !important;
     bottom: auto !important;
-    z-index: 1000; /* matches this app's existing .dropdown-menu z-index (main.min.css) — below .modal's 1050 */
-    min-width: 215px;
-    max-width: 240px;
+    z-index: 1000;
+    min-width: 185px;
+    max-width: 215px;
     margin: 0 !important;
     padding: 6px;
     list-style: none;
@@ -322,69 +282,58 @@
     display: block;
 }
 
-/*
- * Menu items: inset rounded rectangles rather than Bootstrap's default full-bleed
- * `.dropdown-item` row (which reached edge-to-edge because the container itself had no
- * padding and the item had no radius — that's what made hover look like a table-row
- * selection). The 6px padding on `.tl-floating-menu` above plus this radius/margin-free
- * item is what keeps the hover background inset from the popup border on every side.
- */
-.tl-floating-menu .dropdown-item {
+
+.tl-floating-menu .tl-menu-item {
     display: flex;
     align-items: center;
+    width: 100%;
+    box-sizing: border-box;
     gap: 9px;
     min-height: 34px;
+    margin: 0;
     padding: 8px 10px;
+    border: 0;
     border-radius: 6px;
     background: transparent;
     color: #27272a;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
     white-space: nowrap;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
 }
 
-.tl-floating-menu .dropdown-item:focus-visible {
+.tl-floating-menu .tl-menu-item:focus-visible {
     outline: 2px solid var(--color-primary, #0d6efd);
     outline-offset: -2px;
 }
 
-/* Fixed-width icon slot so every label starts at the same horizontal position. */
 .tl-menu-icon {
     width: 16px;
     height: 16px;
     flex: 0 0 16px;
 }
 
-/*
- * Menu item hover: a light tint of the action's own color, not Bootstrap's default gray
- * `.dropdown-item:hover`. Delete gets a light red (it's destructive); everything else
- * (Edit / Duplicate / Cancel) gets a light primary tint. Icons pick up the same color via
- * `currentColor` inheritance since they sit directly inside the item.
- */
-.tl-floating-menu .dropdown-item:hover,
-.tl-floating-menu .dropdown-item:focus {
+.tl-floating-menu .tl-menu-item:hover,
+.tl-floating-menu .tl-menu-item:focus,
+.tl-floating-menu .tl-menu-item:active {
     background: var(--color-primary-lighter, rgba(13, 110, 253, 0.08));
     color: var(--color-primary, #0d6efd);
 }
 
-.tl-floating-menu .dropdown-item.text-danger {
+.tl-floating-menu .tl-menu-item--danger {
     color: #b91c1c;
 }
 
-.tl-floating-menu .dropdown-item.text-danger:hover,
-.tl-floating-menu .dropdown-item.text-danger:focus {
+.tl-floating-menu .tl-menu-item--danger:hover,
+.tl-floating-menu .tl-menu-item--danger:focus,
+.tl-floating-menu .tl-menu-item--danger:active {
     background: #fef2f2;
     color: #b91c1c;
 }
 
-/*
- * Provider logo badges. The shared provider SVGs (jitsi.svg/zoom.svg/microsoft-teams.svg,
- * also used by the admin provider settings page) are monochrome white marks
- * (fill="#ffffff" baked into the file) designed to sit on a brand-colored background —
- * exactly like the colored icon boxes on the admin Provider Configuration page.
- * Rendered directly on a white row/card background they are invisible, so every
- * user-facing usage wraps the <img> in one of these tinted badges instead of trying to
- * recolor the SVG itself (recoloring isn't possible for an <img>-referenced external SVG,
- * and this keeps each provider's real brand color, matching the admin page).
- */
 .tl-provider-badge {
     display: inline-flex;
     align-items: center;
@@ -415,14 +364,6 @@
     border-radius: 0.6rem;
 }
 
-/*
- * Pagination — same component as the KnowledgeRepository plugin's .knr-pagination
- * (assets/knowledgerepo.css + Features/appCore/views/knowledgerepo/partials/_pagination.php):
- * square-ish 36px chevron/number buttons, filled-primary active state, muted disabled
- * state, ellipsis for skipped ranges. The item list itself is still built server-side by
- * TangerineliveLmsController::buildPaginationLinks() (same approach as KR's own
- * buildPagination()) — this just re-styles the same markup shape under a tl- prefix.
- */
 .tl-pagination {
     max-width: 100%;
     display: flex;

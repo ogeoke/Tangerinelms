@@ -62,7 +62,7 @@ $headerButtons = [
                 'label' => 'Back to Meetings',
                 'url' => 'index.php?r=lms/tangerinelive/show',
                 'class' => 'btn-sm forma-button forma-button-v1',
-                'icon' => '<i data-lucide="arrow-left"></i>',
+                'icon' => '<i data-lucide="chevron-left"></i>',
         ],
 ];
 

@@ -60,7 +60,7 @@ $secretPlaceholder = static function (array $secretsSet, string $key): string {
             'label' => 'Back to Providers',
             'url' => 'index.php?r=alms/tangerinelive/show',
             'class' => 'tl-configure-btn',
-            'icon' => '<i data-lucide="arrow-left"></i>',
+            'icon' => '<i data-lucide="chevron-left"></i>',
         ],
     ]
 ); ?>

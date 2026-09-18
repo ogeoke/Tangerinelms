@@ -39,10 +39,41 @@
     background: #fff;
 }
 
+/* Create/Edit Meeting form section headers */
+.tl-form-section-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.tl-form-section-header .stats-icon-box {
+    width: 40px;
+    height: 40px;
+}
+
+.tl-form-section-title {
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: #1e293b;
+    margin-bottom: 0.15rem;
+}
+
+.tl-form-section-subtitle {
+    color: #6b7280;
+    font-size: 0.85rem;
+}
+
+.tl-form-divider {
+    border: none;
+    border-top: 1px solid #e5e7eb;
+    margin: 1.75rem 0;
+}
+
 /* Provider selection cards (Create/Edit Meeting) */
 .tl-provider-select {
     display: flex;
     flex-wrap: wrap;
+    align-items: stretch;
     gap: 0.75rem;
 }
 
@@ -86,8 +117,8 @@
 }
 
 .tl-provider-option.is-selected {
-    border-color: var(--color-primary, #0d6efd);
-    background-color: var(--color-primary-lighter, rgba(13, 110, 253, 0.06));
+    border-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
+    background-color: color-mix(in srgb, var(--color-primary) 15%, transparent);
 }
 
 /* Attendance / participants empty states */

@@ -35,7 +35,7 @@ $providerHints = [
                         'label' => 'Back to Meetings',
                         'url' => $backUrl,
                         'class' => 'btn-sm forma-button forma-button-v1',
-                        'icon' => '<i data-lucide="arrow-left"></i>',
+                        'icon' => '<i data-lucide="chevron-left"></i>',
                 ],
         ]); ?>
 
@@ -53,138 +53,173 @@ $providerHints = [
 <div class="box">
     <?php echo Form::openForm('tangerinelive_form', htmlspecialchars($formAction)); ?>
     <div class="box-body">
-        <div class="row g-4">
-            <input type="hidden" name="id" value="<?= isset($meeting['id']) ? (int)$meeting['id'] : 0 ?>">
+        <input type="hidden" name="id" value="<?= isset($meeting['id']) ? (int)$meeting['id'] : 0 ?>">
 
-            <div class="col-12">
-                <div class="fw-bold fs-5">Basic Information</div>
-            </div>
-
-            <div class="col-12">
-                <label class="form-label" for="meeting_title">Meeting Title</label>
-                <input
-                        type="text"
-                        id="meeting_title"
-                        class="form-control form-control-lg"
-                        name="title"
-                        placeholder="Enter meeting title"
-                        value="<?= htmlspecialchars(isset($meeting['title']) ? $meeting['title'] : '') ?>"
-                >
-            </div>
-
-            <div class="col-12">
-                <label class="form-label" for="meeting_description">Description</label>
-                <textarea
-                        id="meeting_description"
-                        class="form-control"
-                        rows="4"
-                        maxlength="500"
-                        name="description"
-                        placeholder="Meeting description (optional)"
-                ><?= htmlspecialchars(isset($meeting['description']) ? $meeting['description'] : '') ?></textarea>
-                <div class="text-muted small text-end mt-1" id="description_counter">
-                    <?= mb_strlen((string)($meeting['description'] ?? '')) ?>/500
+        <div class="tl-form-section">
+            <div class="tl-form-section-header">
+                <div class="stats-icon-box tl-stat-icon--blue">
+                    <i data-lucide="file-text"></i>
+                </div>
+                <div>
+                    <div class="tl-form-section-title">Basic Information</div>
+                    <div class="tl-form-section-subtitle">Provide a title and description for your meeting.</div>
                 </div>
             </div>
 
-            <div class="col-12">
-                <div class="fw-bold fs-5 mt-2">Meeting Configuration</div>
+            <div class="row g-4 mt-1">
+                <div class="col-12">
+                    <label class="form-label" for="meeting_title">Meeting Title <span class="text-danger">*</span></label>
+                    <input
+                            type="text"
+                            id="meeting_title"
+                            class="form-control form-control-lg"
+                            name="title"
+                            placeholder="Enter meeting title"
+                            value="<?= htmlspecialchars(isset($meeting['title']) ? $meeting['title'] : '') ?>"
+                    >
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label" for="meeting_description">Description</label>
+                    <textarea
+                            id="meeting_description"
+                            class="form-control"
+                            rows="3"
+                            maxlength="500"
+                            name="description"
+                            placeholder="Enter meeting description (optional)"
+                    ><?= htmlspecialchars(isset($meeting['description']) ? $meeting['description'] : '') ?></textarea>
+                    <div class="text-muted small text-end mt-1" id="description_counter">
+                        <?= mb_strlen((string)($meeting['description'] ?? '')) ?>/500
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <hr class="tl-form-divider">
+
+        <div class="tl-form-section">
+            <div class="tl-form-section-header">
+                <div class="stats-icon-box tl-stat-icon--blue">
+                    <i data-lucide="settings"></i>
+                </div>
+                <div>
+                    <div class="tl-form-section-title">Meeting Configuration</div>
+                    <div class="tl-form-section-subtitle">Choose the type of meeting and the provider to use.</div>
+                </div>
             </div>
 
-            <div class="col-md-4">
-                <label class="form-label" for="meeting_type">Meeting Type</label>
-                <select class="form-select" id="meeting_type" name="meeting_type">
-                    <?php foreach ($meetingTypes as $value => $label): ?>
-                        <option value="<?= htmlspecialchars($value) ?>" <?= (isset($meeting['meeting_type']) && $meeting['meeting_type'] === $value) ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($label) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
+            <div class="row g-4 mt-1">
+                <div class="col-md-4">
+                    <label class="form-label" for="meeting_type">Meeting Type <span class="text-danger">*</span></label>
+                    <select class="form-select" id="meeting_type" name="meeting_type">
+                        <?php foreach ($meetingTypes as $value => $label): ?>
+                            <option value="<?= htmlspecialchars($value) ?>" <?= (isset($meeting['meeting_type']) && $meeting['meeting_type'] === $value) ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($label) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
 
-            <div class="col-md-8" id="course_selector_container"
-                 style="<?= $selectedMeetingType === 'course' ? '' : 'display:none;' ?>">
-                <label class="form-label" for="course_id">Course</label>
-                <select class="form-select" id="course_id" name="course_id">
-                    <option value="0">Select Course</option>
-                    <?php foreach ($courses as $value => $label): ?>
-                        <option value="<?= (int)$value ?>" <?= (isset($meeting['course_id']) && (int)$meeting['course_id'] === (int)$value) ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($label) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-
-            <div class="col-12">
-                <label class="form-label">Provider</label>
-                <div class="tl-provider-select" role="radiogroup" aria-label="Meeting provider">
-                    <?php foreach ($providers as $value => $label):
-                        $isChecked = $selectedProvider === $value || (!$isEdit && $selectedProvider === '' && $value === array_key_first($providers));
-                        $iconUrl = isset($model) ? $model->getProviderIconUrl($value) : '';
-                        ?>
-                        <label class="tl-provider-option<?= $isChecked ? ' is-selected' : '' ?>">
-                            <input
-                                    type="radio"
-                                    name="provider"
-                                    value="<?= htmlspecialchars($value) ?>"
-                                    <?= $isChecked ? 'checked' : '' ?>
-                            >
-                            <?php if ($iconUrl !== ''): ?>
-                                <span class="tl-provider-badge tl-provider-badge--lg tl-provider-badge--<?= htmlspecialchars($value) ?>">
-                                    <img src="<?= htmlspecialchars($iconUrl) ?>" alt="" width="20" height="20">
+                <div class="col-md-8">
+                    <label class="form-label">Provider <span class="text-danger">*</span></label>
+                    <div class="tl-provider-select" role="radiogroup" aria-label="Meeting provider">
+                        <?php foreach ($providers as $value => $label):
+                            $isChecked = $selectedProvider === $value || (!$isEdit && $selectedProvider === '' && $value === array_key_first($providers));
+                            $iconUrl = isset($model) ? $model->getProviderIconUrl($value) : '';
+                            ?>
+                            <label class="tl-provider-option<?= $isChecked ? ' is-selected' : '' ?>">
+                                <input
+                                        type="radio"
+                                        name="provider"
+                                        value="<?= htmlspecialchars($value) ?>"
+                                        <?= $isChecked ? 'checked' : '' ?>
+                                >
+                                <?php if ($iconUrl !== ''): ?>
+                                    <span class="tl-provider-badge tl-provider-badge--lg tl-provider-badge--<?= htmlspecialchars($value) ?>">
+                                        <img src="<?= htmlspecialchars($iconUrl) ?>" alt="" width="20" height="20">
+                                    </span>
+                                <?php endif; ?>
+                                <span>
+                                    <span class="d-block tl-provider-option__label"><?= htmlspecialchars($label) ?></span>
+                                    <span class="d-block tl-provider-option__hint"><?= htmlspecialchars($providerHints[$value] ?? ('Host with ' . $label)) ?></span>
                                 </span>
-                            <?php endif; ?>
-                            <span>
-                                <span class="d-block tl-provider-option__label"><?= htmlspecialchars($label) ?></span>
-                                <span class="d-block tl-provider-option__hint"><?= htmlspecialchars($providerHints[$value] ?? ('Host with ' . $label)) ?></span>
-                            </span>
-                        </label>
-                    <?php endforeach; ?>
+                            </label>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+
+                <div class="col-12" id="course_selector_container"
+                     style="<?= $selectedMeetingType === 'course' ? '' : 'display:none;' ?>">
+                    <label class="form-label" for="course_id">Course</label>
+                    <select class="form-select" id="course_id" name="course_id">
+                        <option value="0">Select Course</option>
+                        <?php foreach ($courses as $value => $label): ?>
+                            <option value="<?= (int)$value ?>" <?= (isset($meeting['course_id']) && (int)$meeting['course_id'] === (int)$value) ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($label) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <hr class="tl-form-divider">
+
+        <div class="tl-form-section">
+            <div class="tl-form-section-header">
+                <div class="stats-icon-box tl-stat-icon--blue">
+                    <i data-lucide="calendar-days"></i>
+                </div>
+                <div>
+                    <div class="tl-form-section-title">Schedule</div>
+                    <div class="tl-form-section-subtitle">Set the date, time and timezone for your meeting.</div>
                 </div>
             </div>
 
-            <div class="col-12">
-                <div class="fw-bold fs-5 mt-2">Schedule</div>
-            </div>
+            <div class="row g-4 mt-1">
+                <div class="col-md-4">
+                    <label class="form-label" for="start_time">Start Time <span class="text-danger">*</span></label>
+                    <input
+                            type="datetime-local"
+                            id="start_time"
+                            class="form-control"
+                            name="start_time"
+                            value="<?= htmlspecialchars($startTimeInput !== '' ? $startTimeInput : (isset($meeting['start_time']) ? str_replace(' ', 'T', substr((string)$meeting['start_time'], 0, 16)) : '')) ?>"
+                    >
+                </div>
 
-            <div class="col-md-4">
-                <label class="form-label" for="start_time">Start Time</label>
-                <input
-                        type="datetime-local"
-                        id="start_time"
-                        class="form-control"
-                        name="start_time"
-                        value="<?= htmlspecialchars($startTimeInput !== '' ? $startTimeInput : (isset($meeting['start_time']) ? str_replace(' ', 'T', substr((string)$meeting['start_time'], 0, 16)) : '')) ?>"
-                >
-            </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="end_time">End Time <span class="text-danger">*</span></label>
+                    <input
+                            type="datetime-local"
+                            id="end_time"
+                            class="form-control"
+                            name="end_time"
+                            value="<?= htmlspecialchars($endTimeInput !== '' ? $endTimeInput : (isset($meeting['end_time']) ? str_replace(' ', 'T', substr((string)$meeting['end_time'], 0, 16)) : '')) ?>"
+                    >
+                </div>
 
-            <div class="col-md-4">
-                <label class="form-label" for="end_time">End Time</label>
-                <input
-                        type="datetime-local"
-                        id="end_time"
-                        class="form-control"
-                        name="end_time"
-                        value="<?= htmlspecialchars($endTimeInput !== '' ? $endTimeInput : (isset($meeting['end_time']) ? str_replace(' ', 'T', substr((string)$meeting['end_time'], 0, 16)) : '')) ?>"
-                >
-            </div>
-
-            <div class="col-md-4">
-                <label class="form-label" for="timezone">Timezone</label>
-                <select class="form-select" id="timezone" name="timezone">
-                    <?php foreach ($timezones as $value => $label): ?>
-                        <option value="<?= htmlspecialchars($value) ?>" <?= (isset($meeting['timezone']) && $meeting['timezone'] === $value) ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($label) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
+                <div class="col-md-4">
+                    <label class="form-label" for="timezone">Timezone <span class="text-danger">*</span></label>
+                    <select class="form-select" id="timezone" name="timezone">
+                        <?php foreach ($timezones as $value => $label): ?>
+                            <option value="<?= htmlspecialchars($value) ?>" <?= (isset($meeting['timezone']) && $meeting['timezone'] === $value) ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($label) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
             </div>
         </div>
     </div>
     <div class="box-footer">
         <div class="d-flex align-items-center justify-content-end gap-2">
             <a href="<?= htmlspecialchars($backUrl) ?>" class="forma-button forma-button-v1">Cancel</a>
-            <button type="submit" id="save_meeting_button" class="forma-button"><?= $isEdit ? 'Update Meeting' : 'Create Meeting' ?></button>
+            <button type="submit" id="save_meeting_button" class="forma-button d-inline-flex align-items-center gap-2">
+                <i data-lucide="calendar-days"></i>
+                <?= $isEdit ? 'Update Meeting' : 'Create Meeting' ?>
+            </button>
         </div>
     </div>
     <?php echo Form::closeForm(); ?>
@@ -235,6 +270,10 @@ $providerHints = [
                 isSubmitting = true;
                 saveButton.disabled = true;
             });
+        }
+
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
         }
     })();
 </script>

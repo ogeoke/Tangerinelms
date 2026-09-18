@@ -493,7 +493,7 @@ function showCertificateForm($load = false){
     $out->add(
         '<div class="tangerine-certificate-header">
             <div class="tangerine-certificate-header__back">
-                <a href="index.php?modname=certificate&op=certificate&of_platform=lms" class="tangerine-back-link" id="backBtn" title="Back"><i data-lucide="arrow-left"></i> </a>
+                <a href="index.php?modname=certificate&op=certificate&of_platform=lms" class="tangerine-back-link" id="backBtn" title="Back"><i data-lucide="chevron-left"></i> </a>
             </div>
             <span class="tangerine-certificate-header__title">Certificate Builder</span>
 		    <div class="masterstudy-certificate-header__actions">

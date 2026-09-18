@@ -531,6 +531,7 @@ $(document).ready(function () {
         }
     });
 
+
     const certPreviewBtn = document.getElementById("previewcert");
     if (certPreviewBtn) {
         certPreviewBtn.addEventListener("click", async function () {

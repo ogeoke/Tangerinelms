@@ -95,11 +95,24 @@ class TangerineliveLmsController extends LmsController
         $currentUserId = $currentUser ? (int) $currentUser->getIdST() : 0;
         $isSuperAdmin = isSuperAdmin();
 
+        $baseQueryParams = [];
+        if ($filters['q'] !== '') $baseQueryParams['q'] = $filters['q'];
+        if ($filters['provider'] !== '') $baseQueryParams['provider'] = $filters['provider'];
+        if ($filters['status'] !== '') $baseQueryParams['status'] = $filters['status'];
+        $baseQueryParams['per_page'] = $filters['per_page'];
+
+        $paginationLinks = $this->buildPaginationLinks(
+            isset($pagination['current_page']) ? (int)$pagination['current_page'] : 1,
+            isset($pagination['total_pages']) ? (int)$pagination['total_pages'] : 1,
+            $baseQueryParams
+        );
+
         return $this->render('show', [
             'providers' => $providers,
             'statusClasses' => $statusClasses,
             'meetings' => $meetings,
             'pagination' => $pagination,
+            'paginationLinks' => $paginationLinks,
             'filters' => $filters,
             'currentUserRole' => $currentUserRole,
             'currentUserId' => $currentUserId,
@@ -108,6 +121,48 @@ class TangerineliveLmsController extends LmsController
             'model' => $this->model,
         ]);
 
+    }
+
+    /**
+     * Build a windowed page-number list (1, current-1..current+1, totalPages, with ellipsis
+     * gaps) plus previous/next URLs — same approach as KnowledgeRepository's
+     * KnowledgerepoAdmController::buildPagination(), computed server-side so the view only
+     * has to iterate a ready-made list instead of doing page-window arithmetic inline.
+     */
+    private function buildPaginationLinks(int $page, int $totalPages, array $queryParams): array
+    {
+        $totalPages = max(1, $totalPages);
+        $page = min(max(1, $page), $totalPages);
+
+        $numbers = [1, $totalPages];
+        for ($number = max(1, $page - 1); $number <= min($totalPages, $page + 1); ++$number) {
+            $numbers[] = $number;
+        }
+        $numbers = array_values(array_unique($numbers));
+        sort($numbers);
+
+        $buildUrl = function (int $pageNumber) use ($queryParams) {
+            $params = array_merge($queryParams, ['r' => 'lms/tangerinelive/show', 'page' => $pageNumber]);
+            return 'index.php?' . http_build_query($params);
+        };
+
+        $items = [];
+        $previous = 0;
+        foreach ($numbers as $number) {
+            if ($previous && $number > $previous + 1) {
+                $items[] = ['ellipsis' => true];
+            }
+            $items[] = ['page' => $number, 'url' => $buildUrl($number), 'active' => $number === $page];
+            $previous = $number;
+        }
+
+        return [
+            'currentPage' => $page,
+            'totalPages' => $totalPages,
+            'previousUrl' => $page > 1 ? $buildUrl($page - 1) : '',
+            'nextUrl' => $page < $totalPages ? $buildUrl($page + 1) : '',
+            'items' => $items,
+        ];
     }
 
     /**

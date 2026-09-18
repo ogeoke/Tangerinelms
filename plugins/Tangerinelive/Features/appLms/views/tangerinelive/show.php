@@ -335,20 +335,18 @@ echo getContentHeader(
                                 <?php endif; ?>
 
                                 <?php if ($hasOverflow): ?>
-                                    <div class="dropdown">
+                                    <div class="tl-more-actions">
                                         <button
                                                 type="button"
-                                                class="tl-action-icon"
-                                                data-toggle="dropdown"
-                                                data-bs-toggle="dropdown"
+                                                class="tl-action-icon js-more-toggle"
                                                 aria-expanded="false"
-                                                aria-haspopup="true"
+                                                aria-haspopup="menu"
                                                 title="More meeting actions"
                                                 aria-label="More meeting actions"
                                         >
                                             <i data-lucide="ellipsis-vertical"></i>
                                         </button>
-                                        <ul class="dropdown-menu dropdown-menu-end">
+                                        <ul class="tl-more-actions-source" hidden>
                                             <?php if ($canEdit): ?>
                                                 <li>
                                                     <a class="dropdown-item" href="index.php?r=lms/tangerinelive/edit&id=<?= (int)$meeting['id'] ?>">
@@ -489,20 +487,18 @@ echo getContentHeader(
                         <?php endif; ?>
 
                         <?php if ($hasOverflow): ?>
-                            <div class="dropdown">
+                            <div class="tl-more-actions">
                                 <button
                                         type="button"
-                                        class="tl-action-icon"
-                                        data-toggle="dropdown"
-                                        data-bs-toggle="dropdown"
+                                        class="tl-action-icon js-more-toggle"
                                         aria-expanded="false"
-                                        aria-haspopup="true"
+                                        aria-haspopup="menu"
                                         title="More meeting actions"
                                         aria-label="More meeting actions"
                                 >
                                     <i data-lucide="ellipsis-vertical"></i>
                                 </button>
-                                <ul class="dropdown-menu dropdown-menu-end">
+                                <ul class="tl-more-actions-source" hidden>
                                     <?php if ($canEdit): ?>
                                         <li>
                                             <a class="dropdown-item" href="index.php?r=lms/tangerinelive/edit&id=<?= (int)$meeting['id'] ?>">
@@ -560,69 +556,43 @@ echo getContentHeader(
         </div>
 
         <!-- Pagination -->
+        <?php
+        $paginationLinks = isset($paginationLinks) && is_array($paginationLinks) ? $paginationLinks : [
+            'previousUrl' => '', 'nextUrl' => '', 'items' => [], 'currentPage' => 1, 'totalPages' => 1,
+        ];
+        ?>
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mt-4">
 
             <div class="text-muted mb-2 mb-md-0">
                 Showing <?= isset($pagination['total']) ? (int)$pagination['total'] : count($meetings) ?> meetings
             </div>
 
-            <div class="d-flex gap-2 align-items-center">
-                <?php
-                $currentPage = isset($pagination['current_page']) ? (int)$pagination['current_page'] : 1;
-                $totalPages = isset($pagination['total_pages']) ? (int)$pagination['total_pages'] : 1;
-                $perPage = isset($pagination['per_page']) ? (int)$pagination['per_page'] : (isset($filters['per_page']) ? (int)$filters['per_page'] : 10);
+            <nav class="d-flex gap-2 align-items-center" aria-label="Meeting pages">
 
-                // Build base query string preserving filters
-                $baseParams = [];
-                if (isset($filters['q']) && $filters['q'] !== '') $baseParams['q'] = $filters['q'];
-                if (isset($filters['provider']) && $filters['provider'] !== '') $baseParams['provider'] = $filters['provider'];
-                if (isset($filters['status']) && $filters['status'] !== '') $baseParams['status'] = $filters['status'];
-                if (isset($filters['per_page'])) $baseParams['per_page'] = $filters['per_page'];
-
-                $prevPage = max(1, $currentPage - 1);
-                $nextPage = min($totalPages, $currentPage + 1);
-
-                $prevParams = array_merge($baseParams, ['r' => 'lms/tangerinelive/show', 'page' => $prevPage]);
-                $nextParams = array_merge($baseParams, ['r' => 'lms/tangerinelive/show', 'page' => $nextPage]);
-                ?>
-
-                <a href="index.php?<?= htmlspecialchars(http_build_query($prevParams)) ?>"
-                   class="btn btn-light border <?= $currentPage <= 1 ? 'disabled' : '' ?>">Previous</a>
-
-                <?php
-                $totalPagesSafe = max(1, $totalPages);
-                $windowStart = max(1, $currentPage - 2);
-                $windowEnd = min($totalPagesSafe, $currentPage + 2);
-                if ($windowEnd - $windowStart < 4) {
-                    $windowStart = max(1, $windowEnd - 4);
-                    $windowEnd = min($totalPagesSafe, $windowStart + 4);
-                }
-                ?>
-
-                <?php if ($windowStart > 1): ?>
-                    <a href="index.php?<?= htmlspecialchars(http_build_query(array_merge($baseParams, ['r' => 'lms/tangerinelive/show', 'page' => 1]))) ?>"
-                       class="btn btn-light border">1</a>
-                    <?php if ($windowStart > 2): ?><span class="text-muted px-1">&hellip;</span><?php endif; ?>
+                <?php if ($paginationLinks['previousUrl'] !== ''): ?>
+                    <a href="<?= htmlspecialchars($paginationLinks['previousUrl']) ?>" class="btn btn-light border">Previous</a>
+                <?php else: ?>
+                    <span class="btn btn-light border disabled" aria-disabled="true">Previous</span>
                 <?php endif; ?>
 
-                <?php for ($p = $windowStart; $p <= $windowEnd; $p++): ?>
-                    <?php if ($p === $currentPage): ?>
-                        <span class="btn forma-button" aria-current="page"><?= $p ?></span>
+                <?php foreach ($paginationLinks['items'] as $item): ?>
+                    <?php if (!empty($item['ellipsis'])): ?>
+                        <span class="text-muted px-1" aria-hidden="true">&hellip;</span>
+                    <?php elseif (!empty($item['active'])): ?>
+                        <span class="btn forma-button" aria-current="page"><?= (int)$item['page'] ?></span>
                     <?php else: ?>
-                        <a href="index.php?<?= htmlspecialchars(http_build_query(array_merge($baseParams, ['r' => 'lms/tangerinelive/show', 'page' => $p]))) ?>"
-                           class="btn btn-light border"><?= $p ?></a>
+                        <a href="<?= htmlspecialchars($item['url']) ?>" class="btn btn-light border"
+                           aria-label="Page <?= (int)$item['page'] ?>"><?= (int)$item['page'] ?></a>
                     <?php endif; ?>
-                <?php endfor; ?>
+                <?php endforeach; ?>
 
-                <?php if ($windowEnd < $totalPagesSafe): ?>
-                    <?php if ($windowEnd < $totalPagesSafe - 1): ?><span class="text-muted px-1">&hellip;</span><?php endif; ?>
-                    <a href="index.php?<?= htmlspecialchars(http_build_query(array_merge($baseParams, ['r' => 'lms/tangerinelive/show', 'page' => $totalPagesSafe]))) ?>"
-                       class="btn btn-light border"><?= $totalPagesSafe ?></a>
+                <?php if ($paginationLinks['nextUrl'] !== ''): ?>
+                    <a href="<?= htmlspecialchars($paginationLinks['nextUrl']) ?>" class="btn btn-light border">Next</a>
+                <?php else: ?>
+                    <span class="btn btn-light border disabled" aria-disabled="true">Next</span>
                 <?php endif; ?>
 
-                <a href="index.php?<?= htmlspecialchars(http_build_query($nextParams)) ?>"
-                   class="btn btn-light border <?= $currentPage >= $totalPages ? 'disabled' : '' ?>">Next</a>
-            </div>
+            </nav>
 
         </div>
 
@@ -731,7 +701,125 @@ echo getContentHeader(
                 });
             })();
 
+            // Row "More meeting actions" menu.
+            //
+            // Modeled directly on the KnowledgeRepository plugin's proven pattern
+            // (assets/knowledgerepo.admin.js: closeFloatingActionMenu/positionFloatingActionMenu),
+            // which solves the exact same problem this page had: a Bootstrap `.dropdown-menu`
+            // positioned absolute inside a `.table-responsive` (overflow-x:auto) ancestor still
+            // contributes to that ancestor's scrollable width once it overflows the ancestor's
+            // edge, so the table visibly widened/scrolled whenever the menu opened.
+            //
+            // Each row keeps a hidden <ul class="tl-more-actions-source"> template (never shown
+            // itself). On open, a FRESH <ul> is built from that template's innerHTML and appended
+            // straight to <body> — never to the table — then `position: fixed` and placed from
+            // the trigger's getBoundingClientRect(). On close it's removed from the DOM entirely
+            // (not hidden), so there's nothing left inside the table to affect its layout, ever.
+            (function () {
+                var VIEWPORT_PADDING = 8;
+                var GAP = 6;
+                var activeMenu = null;
+                var activeTrigger = null;
+
+                function closeFloatingActionMenu() {
+                    if (activeMenu) {
+                        activeMenu.remove();
+                        activeMenu = null;
+                    }
+                    if (activeTrigger) {
+                        activeTrigger.setAttribute('aria-expanded', 'false');
+                        activeTrigger = null;
+                    }
+                }
+
+                function positionFloatingActionMenu(trigger, menu) {
+                    var rect = trigger.getBoundingClientRect();
+                    var menuWidth = menu.offsetWidth;
+                    var menuHeight = menu.offsetHeight;
+                    var viewportW = document.documentElement.clientWidth;
+                    var viewportH = document.documentElement.clientHeight;
+
+                    // Right-align to the trigger's right edge; clamp inside the viewport.
+                    var left = rect.right - menuWidth;
+                    left = Math.max(VIEWPORT_PADDING, Math.min(left, viewportW - menuWidth - VIEWPORT_PADDING));
+
+                    // Prefer opening below the trigger; flip above if there isn't room either way.
+                    var top = rect.bottom + GAP;
+                    var spaceBelow = viewportH - rect.bottom;
+                    var spaceAbove = rect.top;
+                    if (spaceBelow < menuHeight + GAP && spaceAbove >= menuHeight + GAP) {
+                        top = rect.top - menuHeight - GAP;
+                    }
+                    top = Math.max(VIEWPORT_PADDING, Math.min(top, viewportH - menuHeight - VIEWPORT_PADDING));
+
+                    menu.style.setProperty('left', Math.round(left) + 'px', 'important');
+                    menu.style.setProperty('top', Math.round(top) + 'px', 'important');
+                    menu.style.visibility = 'visible';
+                }
+
+                document.addEventListener('click', function (e) {
+                    var toggle = e.target.closest('.js-more-toggle');
+                    if (!toggle) {
+                        if (activeMenu && !activeMenu.contains(e.target)) closeFloatingActionMenu();
+                        return;
+                    }
+
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    var source = toggle.parentElement ? toggle.parentElement.querySelector('.tl-more-actions-source') : null;
+                    if (!source) return;
+
+                    if (activeTrigger === toggle) {
+                        closeFloatingActionMenu();
+                        return;
+                    }
+
+                    closeFloatingActionMenu();
+
+                    var menu = document.createElement('ul');
+                    menu.className = 'tl-floating-menu';
+                    menu.setAttribute('role', 'menu');
+                    menu.innerHTML = source.innerHTML;
+                    menu.style.visibility = 'hidden';
+                    document.body.appendChild(menu);
+
+                    activeMenu = menu;
+                    activeTrigger = toggle;
+                    toggle.setAttribute('aria-expanded', 'true');
+                    positionFloatingActionMenu(toggle, menu);
+
+                    var firstItem = menu.querySelector('.dropdown-item');
+                    if (firstItem) firstItem.focus();
+                });
+
+                document.addEventListener('keydown', function (e) {
+                    if (e.key !== 'Escape' || !activeMenu) return;
+                    var trigger = activeTrigger;
+                    closeFloatingActionMenu();
+                    if (trigger) trigger.focus();
+                });
+
+                // A click on a menu item closes the menu after the click has had a chance to act
+                // (navigate, or hand off to the confirm-modal handler below).
+                document.addEventListener('click', function (e) {
+                    if (activeMenu && activeMenu.contains(e.target) && e.target.closest('.dropdown-item')) {
+                        setTimeout(closeFloatingActionMenu, 0);
+                    }
+                });
+
+                // Any scroll (page or an inner scrollable container, e.g. the table's own
+                // horizontal scroll) invalidates the menu's fixed position — close it rather
+                // than let it float in the wrong place. Capture phase catches scroll events
+                // from inner containers too, since scroll doesn't bubble.
+                window.addEventListener('scroll', closeFloatingActionMenu, true);
+                window.addEventListener('resize', closeFloatingActionMenu);
+            })();
+
             // Shared confirmation modal for destructive/state-changing row actions (Cancel, Delete).
+            // Uses event delegation (not per-node addEventListener) because the actual buttons the
+            // user clicks are clones created fresh inside the floating menu above, not the original
+            // hidden-template nodes a one-time querySelectorAll() would have bound to.
             (function () {
                 var confirmModal = document.getElementById('tangerine-confirm-modal');
                 var titleEl = document.getElementById('confirmModalTitle');
@@ -744,16 +832,17 @@ echo getContentHeader(
                     confirmModal.style.display = 'none';
                 }
 
-                document.querySelectorAll('.js-confirm-action').forEach(function (btn) {
-                    btn.addEventListener('click', function () {
-                        titleEl.textContent = btn.getAttribute('data-title') || 'Are you sure?';
-                        bodyEl.innerHTML = btn.getAttribute('data-body') || '';
-                        confirmBtn.textContent = btn.getAttribute('data-confirm-label') || 'Confirm';
-                        keepBtn.textContent = btn.getAttribute('data-keep-label') || 'Cancel';
-                        confirmBtn.href = btn.getAttribute('data-url') || '#';
-                        confirmBtn.className = 'forma-button ' + (btn.getAttribute('data-variant') === 'danger' ? 'btn-danger' : '');
-                        confirmModal.style.display = 'block';
-                    });
+                document.addEventListener('click', function (e) {
+                    var btn = e.target.closest('.js-confirm-action');
+                    if (!btn) return;
+
+                    titleEl.textContent = btn.getAttribute('data-title') || 'Are you sure?';
+                    bodyEl.innerHTML = btn.getAttribute('data-body') || '';
+                    confirmBtn.textContent = btn.getAttribute('data-confirm-label') || 'Confirm';
+                    keepBtn.textContent = btn.getAttribute('data-keep-label') || 'Cancel';
+                    confirmBtn.href = btn.getAttribute('data-url') || '#';
+                    confirmBtn.className = 'forma-button ' + (btn.getAttribute('data-variant') === 'danger' ? 'btn-danger' : '');
+                    confirmModal.style.display = 'block';
                 });
 
                 if (keepBtn) keepBtn.addEventListener('click', closeConfirmModal);

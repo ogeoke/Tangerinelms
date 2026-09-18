@@ -214,8 +214,8 @@
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    padding: 0.3rem 0.6rem;
-    border-radius: 999px;
+    padding: 0.5rem 0.8rem;
+    border-radius: 6px;
     font-size: 0.75rem;
     font-weight: 600;
     line-height: 1;
@@ -280,9 +280,39 @@
     color: var(--color-primary-text, #fff);
 }
 
-/* Let row dropdown menus (More actions) escape the table's horizontal-scroll clipping */
-.table-responsive {
-    overflow-y: visible;
+/*
+ * "More meeting actions" menu — same architecture as the KnowledgeRepository plugin's
+ * .knr-floating-action-menu (assets/knowledgerepo.admin.js + knowledgerepo.css): each row
+ * keeps a hidden <ul class="tl-more-actions-source"> template; on open, a FRESH <ul
+ * class="tl-floating-menu"> is built from it and appended directly to <body> (never to the
+ * table), then `position: fixed` and placed in viewport coordinates from the trigger's
+ * getBoundingClientRect(). On close it's removed from the DOM entirely. Because it's never
+ * a descendant of `.table-responsive` while visible, it cannot contribute to that
+ * container's scrollable width — which is what caused the table to widen/scroll when this
+ * was a Bootstrap `.dropdown-menu` positioned absolute inside the table.
+ *
+ * Deliberately does NOT use Bootstrap's `.dropdown-menu` class (only `.dropdown-item` on
+ * the individual entries, which is an unscoped base rule) — its own `position: absolute`
+ * would otherwise fight with the `fixed` positioning set here, so this owns its full box
+ * styling instead of inheriting Bootstrap's.
+ */
+.tl-floating-menu {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    right: auto !important;
+    bottom: auto !important;
+    z-index: 1000; /* matches this app's existing .dropdown-menu z-index (main.min.css) — below .modal's 1050 */
+    min-width: 210px;
+    max-width: 230px;
+    margin: 0 !important;
+    padding: 6px 0;
+    list-style: none;
+    display: block;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.5rem;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
 }
 
 /*

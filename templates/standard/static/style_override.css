@@ -4226,6 +4226,10 @@ body {
   height: 80px;
 }
 
+.fixed .main-header {
+  z-index: 820;
+}
+
 /* Base state */
 .theme-primary.light-skin .main-header-toggle,
 .theme-primary.light-skin .main-header-toggle:hover,

@@ -48,6 +48,7 @@ function loadUnreaded()
 		GROUP BY t.idThread, t.idForum, m.generator");
 
         while (list($id_thread, $id_forum, $is_generator, $how_much_mess) = sql_fetch_row($reUnreaded)) {
+            $how_much_mess = (int) $how_much_mess;
             if ($is_generator) {
                 if (isset($unreaded[$id_forum]['new_thread'])) {
                     $unreaded[$id_forum][$id_thread] = 'new_thread';

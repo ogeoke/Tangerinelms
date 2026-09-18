@@ -258,7 +258,7 @@ echo getContentHeader(
                                 <div class="d-flex align-items-center gap-2">
                                     <?php if ($providerIconUrl !== ''): ?>
                                         <span class="tl-provider-badge tl-provider-badge--<?= htmlspecialchars($meeting['provider_key'] ?? '') ?>">
-                                            <img src="<?= htmlspecialchars($providerIconUrl) ?>" alt="" width="14" height="14">
+                                            <img src="<?= htmlspecialchars($providerIconUrl) ?>" alt="" width="22" height="22">
                                         </span>
                                     <?php endif; ?>
                                     <?= htmlspecialchars($meeting['provider']) ?>
@@ -706,11 +706,11 @@ echo getContentHeader(
                             </div>
                         </div>
 
-                        <div id="meetingModalStateBox" class="alert tl-quickview-state d-flex align-items-start gap-2 mt-3 mb-0" role="status">
+                        <div id="meetingModalStateBox" class="tl-quickview-state tl-quickview-state--secondary d-flex align-items-start gap-2 mt-3 mb-0" role="status">
                             <span class="mt-1 flex-shrink-0" id="meetingModalStateIcon"></span>
                             <div>
-                                <div class="fw-semibold" id="meetingModalStateTitle"></div>
-                                <div id="meetingModalStateBody"></div>
+                                <div class="fw-semibold tl-quickview-state-title" id="meetingModalStateTitle"></div>
+                                <div class="tl-quickview-state-body" id="meetingModalStateBody"></div>
                             </div>
                         </div>
 
@@ -770,13 +770,18 @@ echo getContentHeader(
                     cancelled: 'tl-status-badge--danger'
                 };
 
-                // Contextual state panel per status. Bootstrap alert-* classes, matching the
-                // treatment already used on the full Join Meeting lobby page (join.php).
+                // Contextual state panel per status. Uses the plugin's own soft-tint
+                // `.tl-quickview-state--{warning,info,secondary,danger}` classes instead of
+                // Bootstrap's `alert-*` classes: this app's theme applies `!important` color
+                // overrides to `.theme-primary .alert-info/.alert-success/.alert-danger`
+                // (templates/standard/static/style_override.css) that render considerably
+                // more saturated than the subtle callout wanted here, and `!important` can't
+                // be toned down by a normal override once that rule applies.
                 function statePreset(meeting) {
                     var status = String(meeting.status || '').toLowerCase();
                     if (status === 'live') {
                         return {
-                            boxClass: 'alert-info',
+                            tint: 'info',
                             icon: 'info',
                             title: 'This meeting is currently live.',
                             body: 'Click the button below to join the meeting.'
@@ -784,7 +789,7 @@ echo getContentHeader(
                     }
                     if (status === 'scheduled') {
                         return {
-                            boxClass: 'alert-warning',
+                            tint: 'warning',
                             icon: 'clock',
                             title: 'This meeting has not started yet.',
                             body: meeting.start ? ('Scheduled for ' + meeting.start + '.') : 'It has not started yet.'
@@ -792,7 +797,7 @@ echo getContentHeader(
                     }
                     if (status === 'cancelled') {
                         return {
-                            boxClass: 'alert-danger',
+                            tint: 'danger',
                             icon: 'circle-x',
                             title: 'This meeting has been cancelled.',
                             body: ''
@@ -800,7 +805,7 @@ echo getContentHeader(
                     }
                     // ended (or any other/unknown status): neutral, matches join.php's own fallback.
                     return {
-                        boxClass: 'alert-secondary',
+                        tint: 'secondary',
                         icon: 'circle-check',
                         title: 'This meeting has ended.',
                         body: 'The meeting is no longer available to join.'
@@ -846,7 +851,7 @@ echo getContentHeader(
                     }
 
                     var preset = statePreset(meeting);
-                    stateBox.className = 'alert tl-quickview-state d-flex align-items-start gap-2 mt-3 mb-0 ' + preset.boxClass;
+                    stateBox.className = 'tl-quickview-state tl-quickview-state--' + preset.tint + ' d-flex align-items-start gap-2 mt-3 mb-0';
                     // The state icon has to be rebuilt as a fresh <i data-lucide> each time
                     // (not just have its data-lucide attribute mutated): by the time this runs,
                     // the page's initial lucide.createIcons() pass has already replaced any

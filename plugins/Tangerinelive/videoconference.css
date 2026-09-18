@@ -524,11 +524,53 @@
     margin: 1.25rem 0 1rem;
 }
 
-/* State panel (Live/Upcoming/Ended/Cancelled) — kept in the JS-built className alongside
-   the status-specific `alert-*` color class, so radius/padding stay constant across states. */
+/*
+ * State panel (Live/Upcoming/Ended/Cancelled). Its own soft-tint classes instead of
+ * Bootstrap's `alert-*` — this app's theme applies `!important` color overrides to
+ * `.theme-primary .alert-info/.alert-success/.alert-danger` (style_override.css) that read
+ * as a strong, saturated fill rather than the subtle callout wanted here, and `!important`
+ * can't be toned back down by a normal override. Radius/padding are unconditional across
+ * every status; only the `--{warning,info,secondary,danger}` modifier's background/border/
+ * color changes. Icon and heading pick up the modifier's `color` via normal inheritance
+ * (`currentColor` for the icon); the body copy is pinned to a neutral muted tone so it
+ * never competes with the heading/icon for attention.
+ */
 .tl-quickview-state {
     border-radius: 8px;
     padding: 14px 16px;
+    border: 1px solid transparent;
+}
+
+.tl-quickview-state-title {
+    font-weight: 600;
+}
+
+.tl-quickview-state-body {
+    color: #52525b;
+}
+
+.tl-quickview-state--warning {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #b45309;
+}
+
+.tl-quickview-state--info {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #1d4ed8;
+}
+
+.tl-quickview-state--secondary {
+    background: #f4f4f5;
+    border-color: #e4e4e7;
+    color: #52525b;
+}
+
+.tl-quickview-state--danger {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #b91c1c;
 }
 
 .tl-quickview-dialog .modal-footer {

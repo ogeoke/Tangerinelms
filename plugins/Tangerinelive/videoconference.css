@@ -271,6 +271,42 @@
     flex-shrink: 0;
 }
 
+/* Soft two-line status panel (Join Meeting "Ready to Join" state) */
+.tl-status-panel {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    border-radius: 0.75rem;
+    padding: 14px 16px;
+    border: 1px solid transparent;
+}
+
+.tl-status-panel-title {
+    font-weight: 700;
+}
+
+.tl-status-panel-body {
+    color: #52525b;
+    font-size: 0.85rem;
+}
+
+.tl-status-panel--success { background: #ecfdf5; border-color: #bbf7d0; color: #15803d; }
+.tl-status-panel--warning { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+.tl-status-panel--secondary { background: #f4f4f5; border-color: #e4e4e7; color: #52525b; }
+.tl-status-panel--danger { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+
+/* Tinted primary-colour panel (Join Meeting password) */
+.tl-password-panel {
+    border-radius: 0.75rem;
+    padding: 16px;
+    background: color-mix(in srgb, var(--color-primary) 8%, white);
+    border: 1px solid color-mix(in srgb, var(--color-primary) 18%, white);
+}
+
+.tl-password-panel .font-monospace {
+    background: #fff;
+}
+
 .tl-meeting-desc {
     max-width: 320px;
     overflow: hidden;

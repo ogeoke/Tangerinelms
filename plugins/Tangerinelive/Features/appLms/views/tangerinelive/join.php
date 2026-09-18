@@ -33,62 +33,64 @@ echo getContentHeader(
 );
 ?>
 
-<div class="row">
+<div class="row g-4">
     <div class="col-lg-8">
 
-        <div class="box mb-4">
+        <div class="box mb-0">
             <div class="box-header with-border">
                 <h3 class="box-title">Meeting Details</h3>
             </div>
             <div class="box-body">
 
-                <!-- Status Banner -->
                 <?php
                 $statusBadgeClass = 'secondary';
-                $statusMessage = 'Scheduled';
+                $statusLabel = 'Scheduled';
 
-                switch(strtolower($meetingStatus)) {
+                switch (strtolower($meetingStatus)) {
                     case 'live':
                         $statusBadgeClass = 'success';
-                        $statusMessage = 'Live - Ready to Join';
+                        $statusLabel = 'Live';
                         break;
                     case 'scheduled':
                         $statusBadgeClass = 'warning';
-                        $statusMessage = 'Upcoming - Scheduled';
+                        $statusLabel = 'Upcoming';
                         break;
                     case 'ended':
                         $statusBadgeClass = 'secondary';
-                        $statusMessage = 'Ended';
+                        $statusLabel = 'Ended';
                         break;
                     case 'cancelled':
                         $statusBadgeClass = 'danger';
-                        $statusMessage = 'Cancelled';
+                        $statusLabel = 'Cancelled';
                         break;
                 }
                 ?>
 
-                <div class="d-flex align-items-center gap-2 mb-3">
+                <!-- Provider + Status -->
+                <div class="d-flex align-items-center gap-3 mb-3">
                     <?php if ($providerIconUrl !== ''): ?>
-                        <span class="tl-provider-badge tl-provider-badge--<?= htmlspecialchars($meeting['provider'] ?? '') ?>">
-                            <img src="<?= htmlspecialchars($providerIconUrl) ?>" alt="" width="16" height="16">
-                        </span>
+                        <div class="tl-provider-badge tl-provider-badge--lg tl-provider-badge--<?= htmlspecialchars($meeting['provider'] ?? '') ?>" style="width:56px;height:56px;">
+                            <img src="<?= htmlspecialchars($providerIconUrl) ?>" alt="" width="28" height="28">
+                        </div>
+                    <?php else: ?>
+                        <div class="stats-icon-box" style="width:56px;height:56px;">
+                            <i data-lucide="video"></i>
+                        </div>
                     <?php endif; ?>
-                    <span class="fw-semibold"><?= htmlspecialchars($formattedProvider) ?></span>
-                </div>
-
-                <div class="mb-4">
-                    <span class="badge bg-<?= $statusBadgeClass ?> fs-6 px-3 py-2">
-                        <i data-lucide="circle" class="me-2"></i><?= htmlspecialchars($statusMessage) ?>
+                    <span class="fw-semibold fs-5"><?= htmlspecialchars($formattedProvider) ?></span>
+                    <span class="tl-status-badge tl-status-badge--<?= htmlspecialchars($statusBadgeClass) ?>">
+                        <span class="tl-status-dot"></span>
+                        <?= htmlspecialchars($statusLabel) ?>
                     </span>
                 </div>
 
                 <!-- Meeting Title -->
                 <div class="mb-4">
-                    <h2 class="mb-2">
+                    <h4 class="mb-1">
                         <?= htmlspecialchars($meetingTitle) ?>
-                    </h2>
+                    </h4>
                     <?php if ($meetingDescription !== ''): ?>
-                        <p class="text-muted">
+                        <p class="text-muted mb-0">
                             <?= htmlspecialchars(substr($meetingDescription, 0, 200)) ?>
                             <?php if (strlen($meetingDescription) > 200): ?>...<?php endif; ?>
                         </p>
@@ -99,11 +101,9 @@ echo getContentHeader(
                 <div class="row g-4 mb-4">
 
                     <div class="col-sm-6">
-                        <div class="d-flex align-items-start">
-                            <div class="flex-shrink-0">
-                                <i data-lucide="video" class="text-primary fs-5"></i>
-                            </div>
-                            <div class="flex-grow-1 ms-3">
+                        <div class="d-flex align-items-start gap-2">
+                            <div class="tl-icon-tint"><i data-lucide="video"></i></div>
+                            <div>
                                 <div class="text-muted small">Provider</div>
                                 <div class="fw-semibold">
                                     <?= htmlspecialchars($formattedProvider) ?>
@@ -113,11 +113,9 @@ echo getContentHeader(
                     </div>
 
                     <div class="col-sm-6">
-                        <div class="d-flex align-items-start">
-                            <div class="flex-shrink-0">
-                                <i data-lucide="clock" class="text-primary fs-5"></i>
-                            </div>
-                            <div class="flex-grow-1 ms-3">
+                        <div class="d-flex align-items-start gap-2">
+                            <div class="tl-icon-tint"><i data-lucide="clock"></i></div>
+                            <div>
                                 <div class="text-muted small">Start Time</div>
                                 <div class="fw-semibold">
                                     <?= htmlspecialchars($formattedStartTime) ?>
@@ -127,11 +125,9 @@ echo getContentHeader(
                     </div>
 
                     <div class="col-sm-6">
-                        <div class="d-flex align-items-start">
-                            <div class="flex-shrink-0">
-                                <i data-lucide="hourglass" class="text-primary fs-5"></i>
-                            </div>
-                            <div class="flex-grow-1 ms-3">
+                        <div class="d-flex align-items-start gap-2">
+                            <div class="tl-icon-tint"><i data-lucide="hourglass"></i></div>
+                            <div>
                                 <div class="text-muted small">Duration</div>
                                 <div class="fw-semibold">
                                     <?= htmlspecialchars($formattedDuration) ?>
@@ -141,12 +137,10 @@ echo getContentHeader(
                     </div>
 
                     <div class="col-sm-6">
-                        <div class="d-flex align-items-start">
-                            <div class="flex-shrink-0">
-                                <i data-lucide="user" class="text-primary fs-5"></i>
-                            </div>
-                            <div class="flex-grow-1 ms-3">
-                                <div class="text-muted small">You Will Join As</div>
+                        <div class="d-flex align-items-start gap-2">
+                            <div class="tl-icon-tint"><i data-lucide="user"></i></div>
+                            <div>
+                                <div class="text-muted small">Joining As</div>
                                 <div class="fw-semibold">
                                     <?= htmlspecialchars($currentUserName) ?>
                                 </div>
@@ -158,20 +152,22 @@ echo getContentHeader(
 
                 <!-- Password Section (if applicable) -->
                 <?php if ($meetingPassword !== ''): ?>
-                    <div class="alert alert-info mb-4">
-                        <div class="d-flex align-items-start">
-                            <i data-lucide="key" class="me-3 mt-1"></i>
+                    <hr class="tl-form-divider">
+
+                    <div class="tl-password-panel">
+                        <div class="d-flex align-items-start gap-2">
+                            <i data-lucide="key" class="text-primary mt-1"></i>
                             <div class="flex-grow-1">
-                                <strong>Meeting Password:</strong>
-                                <div class="mt-2 d-flex align-items-center gap-2">
-                                    <div class="font-monospace border rounded p-2 bg-light flex-grow-1" id="meeting_password_value" style="user-select: all;">
+                                <div class="fw-semibold mb-2">Meeting Password</div>
+                                <div class="d-flex align-items-center gap-2 mb-2" style="max-width: 320px;">
+                                    <div class="font-monospace border rounded px-3 py-2 flex-grow-1" id="meeting_password_value" style="user-select: all;">
                                         <?= htmlspecialchars($meetingPassword) ?>
                                     </div>
-                                    <button type="button" class="btn btn-light border" id="copy_password_btn" title="Copy password" aria-label="Copy meeting password">
+                                    <button type="button" class="tl-action-icon" id="copy_password_btn" title="Copy password" aria-label="Copy meeting password">
                                         <i data-lucide="copy"></i>
                                     </button>
                                 </div>
-                                <small class="text-muted">You may need this if the meeting requires authentication.</small>
+                                <div class="text-muted small">You may need this if the meeting requires authentication.</div>
                             </div>
                         </div>
                     </div>
@@ -193,9 +189,12 @@ echo getContentHeader(
 
                 <?php if (strtolower($meetingStatus) === 'live'): ?>
 
-                    <div class="alert alert-success mb-3">
-                        <i data-lucide="circle-check" class="me-2"></i>
-                        <strong>This meeting is now live!</strong> Click the button below to join.
+                    <div class="tl-status-panel tl-status-panel--success mb-3">
+                        <i data-lucide="circle-check" class="mt-1"></i>
+                        <div>
+                            <div class="tl-status-panel-title">This meeting is now live!</div>
+                            <div class="tl-status-panel-body">Click the button below to join the meeting.</div>
+                        </div>
                     </div>
 
                     <?php if ($joinUrl !== ''): ?>
@@ -205,17 +204,20 @@ echo getContentHeader(
                             Join Meeting Now
                         </a>
                     <?php else: ?>
-                        <div class="alert alert-danger">
-                            <i data-lucide="triangle-alert" class="me-2"></i>
-                            The join link for this meeting is not available. Please contact the organizer.
+                        <div class="tl-status-panel tl-status-panel--danger">
+                            <i data-lucide="triangle-alert" class="mt-1"></i>
+                            <div class="tl-status-panel-body">The join link for this meeting is not available. Please contact the organizer.</div>
                         </div>
                     <?php endif; ?>
 
                 <?php elseif (strtolower($meetingStatus) === 'scheduled'): ?>
 
-                    <div class="alert alert-info mb-3">
-                        <i data-lucide="info" class="me-2"></i>
-                        <strong>This meeting is scheduled for later.</strong> It will be available to join once it goes live.
+                    <div class="tl-status-panel tl-status-panel--warning mb-3">
+                        <i data-lucide="info" class="mt-1"></i>
+                        <div>
+                            <div class="tl-status-panel-title">This meeting is scheduled for later.</div>
+                            <div class="tl-status-panel-body">It will be available to join once it goes live.</div>
+                        </div>
                     </div>
 
                     <div class="d-grid gap-2">
@@ -230,24 +232,27 @@ echo getContentHeader(
 
                 <?php elseif (strtolower($meetingStatus) === 'ended'): ?>
 
-                    <div class="alert alert-secondary mb-3">
-                        <i data-lucide="check" class="me-2"></i>
-                        <strong>This meeting has ended.</strong> You can no longer join it.
+                    <div class="tl-status-panel tl-status-panel--secondary mb-3">
+                        <i data-lucide="check" class="mt-1"></i>
+                        <div>
+                            <div class="tl-status-panel-title">This meeting has ended.</div>
+                            <div class="tl-status-panel-body">You can no longer join it.</div>
+                        </div>
                     </div>
 
-                    <button class="btn btn-secondary w-100" disabled>
+                    <button class="btn btn-secondary w-p100" disabled>
                         <i data-lucide="clock" class="me-2"></i>
                         Meeting Ended
                     </button>
 
                 <?php else: ?>
 
-                    <div class="alert alert-danger mb-3">
-                        <i data-lucide="circle-x" class="me-2"></i>
-                        <strong>This meeting has been cancelled.</strong>
+                    <div class="tl-status-panel tl-status-panel--danger mb-3">
+                        <i data-lucide="circle-x" class="mt-1"></i>
+                        <div class="tl-status-panel-title">This meeting has been cancelled.</div>
                     </div>
 
-                    <button class="btn btn-danger w-100" disabled>
+                    <button class="btn btn-danger w-p100" disabled>
                         <i data-lucide="x" class="me-2"></i>
                         Meeting Cancelled
                     </button>
@@ -258,27 +263,47 @@ echo getContentHeader(
         </div>
 
         <!-- Instructions Card -->
-        <div class="box mt-4">
+        <div class="box mt-4 mb-0">
             <div class="box-header with-border">
                 <h3 class="box-title">Tips for Joining</h3>
             </div>
             <div class="box-body">
                 <ul class="list-group list-group-flush">
                     <li class="list-group-item px-0">
-                        <i data-lucide="wifi" class="text-primary me-2"></i>
-                        <strong>Good internet</strong> - Ensure a stable connection
+                        <div class="d-flex align-items-start gap-2">
+                            <i data-lucide="wifi" class="text-primary mt-1"></i>
+                            <div>
+                                <div class="fw-semibold">Good internet</div>
+                                <div class="text-muted small">Ensure a stable connection</div>
+                            </div>
+                        </div>
                     </li>
                     <li class="list-group-item px-0">
-                        <i data-lucide="mic" class="text-primary me-2"></i>
-                        <strong>Check audio/video</strong> - Test before joining
+                        <div class="d-flex align-items-start gap-2">
+                            <i data-lucide="mic" class="text-primary mt-1"></i>
+                            <div>
+                                <div class="fw-semibold">Check audio/video</div>
+                                <div class="text-muted small">Test before joining</div>
+                            </div>
+                        </div>
                     </li>
                     <li class="list-group-item px-0">
-                        <i data-lucide="bell" class="text-primary me-2"></i>
-                        <strong>Be on time</strong> - Join a few minutes early
+                        <div class="d-flex align-items-start gap-2">
+                            <i data-lucide="bell" class="text-primary mt-1"></i>
+                            <div>
+                                <div class="fw-semibold">Be on time</div>
+                                <div class="text-muted small">Join a few minutes early</div>
+                            </div>
+                        </div>
                     </li>
                     <li class="list-group-item px-0">
-                        <i data-lucide="message-circle" class="text-primary me-2"></i>
-                        <strong>Quiet space</strong> - Find a quiet location to join from
+                        <div class="d-flex align-items-start gap-2">
+                            <i data-lucide="headphones" class="text-primary mt-1"></i>
+                            <div>
+                                <div class="fw-semibold">Quiet space</div>
+                                <div class="text-muted small">Find a quiet location to join from</div>
+                            </div>
+                        </div>
                     </li>
                 </ul>
             </div>
@@ -286,14 +311,6 @@ echo getContentHeader(
 
     </div>
 
-</div>
-
-<!-- Back Link -->
-<div class="mt-4">
-    <a href="index.php?r=lms/tangerinelive/show" class="btn btn-outline-secondary">
-        <i data-lucide="arrow-left" class="me-2"></i>
-        Back to Video Conference
-    </a>
 </div>
 
 <?php if ($meetingPassword !== ''): ?>
@@ -331,4 +348,3 @@ echo getContentHeader(
     })();
 </script>
 <?php endif; ?>
-

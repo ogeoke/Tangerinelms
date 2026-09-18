@@ -19,3 +19,306 @@
 .stats-icon-box .text-success{
     color: #16a34a !important;
 }
+
+/* Mobile meeting cards (Video Conference dashboard) */
+.tl-meeting-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.tl-meeting-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 0.75rem;
+    padding: 1rem;
+    background: #fff;
+}
+
+/* Provider selection cards (Create/Edit Meeting) */
+.tl-provider-select {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.tl-provider-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex: 1 1 220px;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    transition: border-color .15s ease, background-color .15s ease;
+}
+
+.tl-provider-option:hover {
+    border-color: #c7d2fe;
+}
+
+.tl-provider-option input[type="radio"] {
+    flex-shrink: 0;
+}
+
+.tl-provider-option .tl-provider-badge {
+    width: 36px;
+    height: 36px;
+}
+
+.tl-provider-option img {
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.tl-provider-option .tl-provider-option__label {
+    font-weight: 600;
+}
+
+.tl-provider-option .tl-provider-option__hint {
+    font-size: 0.8rem;
+    color: #6b7280;
+}
+
+.tl-provider-option.is-selected {
+    border-color: var(--bs-primary, #0d6efd);
+    background-color: rgba(13, 110, 253, 0.04);
+}
+
+/* Attendance / participants empty states */
+.tl-empty-state {
+    text-align: center;
+    padding: 2.5rem 1rem;
+}
+
+.tl-empty-state i {
+    width: 32px;
+    height: 32px;
+    color: #9ca3af;
+}
+
+/* Manage Meeting tabs (segmented-control style) */
+.tl-meeting-tabs {
+    background: #f4f4f5;
+    border-radius: 0.75rem;
+    padding: 0.25rem;
+    display: inline-flex;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0 0 0.5rem;
+}
+
+.tl-meeting-tabs .nav-link {
+    border-radius: 0.5rem;
+    padding: 0.5rem 1rem;
+    color: #52525b;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.tl-meeting-tabs li.active .nav-link,
+.tl-meeting-tabs .nav-link.active {
+    background: #fff;
+    color: var(--bs-primary, #0d6efd);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+/* Attendance avatar */
+.tl-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #e0e7ff;
+    color: #4338ca;
+    font-size: 0.7rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* Dashboard stat cards */
+.tl-stat-card .box-body {
+    padding: 1.1rem 1.25rem;
+}
+
+.tl-stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #1e293b;
+}
+
+.tl-min-w-0 {
+    min-width: 0;
+}
+
+.stats-icon-box--sm {
+    width: 36px;
+    height: 36px;
+    border-radius: 0.6rem;
+}
+
+.stats-icon-box--sm i {
+    width: 16px;
+    height: 16px;
+}
+
+/* Stat / meeting icon color variants */
+.tl-stat-icon--blue {
+    background: #eff6ff;
+}
+.tl-stat-icon--blue i {
+    color: #2563eb;
+}
+
+.tl-stat-icon--green {
+    background: #ecfdf5;
+}
+.tl-stat-icon--green i {
+    color: #16a34a;
+}
+
+.tl-stat-icon--purple {
+    background: #f5f3ff;
+}
+.tl-stat-icon--purple i {
+    color: #7c3aed;
+}
+
+.tl-stat-icon--red {
+    background: #fef2f2;
+}
+.tl-stat-icon--red i {
+    color: #dc2626;
+}
+
+/* Search field with leading icon */
+.tl-search-field {
+    position: relative;
+}
+
+.tl-search-field i {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    color: #9ca3af;
+    pointer-events: none;
+}
+
+.tl-search-field .form-control {
+    padding-left: 2.25rem;
+}
+
+/* Status badge with leading dot */
+.tl-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.tl-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+}
+
+/* Meeting cell description (table + card) */
+.tl-meeting-desc {
+    max-width: 320px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Row "more actions" button */
+.tl-action-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 0.5rem;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #52525b;
+    flex-shrink: 0;
+}
+
+.tl-action-icon:hover {
+    background: #f4f4f5;
+    color: #27272a;
+}
+
+.tl-action-icon:focus-visible {
+    outline: 2px solid var(--bs-primary, #0d6efd);
+    outline-offset: 1px;
+}
+
+.tl-action-icon i {
+    width: 16px;
+    height: 16px;
+}
+
+.tl-action-icon--primary {
+    background: var(--bs-primary, #0d6efd);
+    border-color: var(--bs-primary, #0d6efd);
+    color: #fff;
+}
+
+.tl-action-icon--primary:hover {
+    filter: brightness(0.92);
+    color: #fff;
+}
+
+/* Let row dropdown menus (More actions) escape the table's horizontal-scroll clipping */
+.table-responsive {
+    overflow-y: visible;
+}
+
+/*
+ * Provider logo badges. The shared provider SVGs (jitsi.svg/zoom.svg/microsoft-teams.svg,
+ * also used by the admin provider settings page) are monochrome white marks
+ * (fill="#ffffff" baked into the file) designed to sit on a brand-colored background —
+ * exactly like the colored icon boxes on the admin Provider Configuration page.
+ * Rendered directly on a white row/card background they are invisible, so every
+ * user-facing usage wraps the <img> in one of these tinted badges instead of trying to
+ * recolor the SVG itself (recoloring isn't possible for an <img>-referenced external SVG,
+ * and this keeps each provider's real brand color, matching the admin page).
+ */
+.tl-provider-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.4rem;
+    flex-shrink: 0;
+    padding: 3px;
+}
+
+.tl-provider-badge img {
+    display: block;
+}
+
+.tl-provider-badge--jitsimeet {
+    background: #1a5fb4;
+}
+
+.tl-provider-badge--zoom {
+    background: #2d8cff;
+}
+
+.tl-provider-badge--msteams {
+    background: #5b5fc7;
+}
+
+.tl-provider-badge--lg {
+    padding: 6px;
+    border-radius: 0.6rem;
+}

@@ -842,6 +842,93 @@ class TangerineliveLms extends Model implements Accessible
         ];
     }
 
+    /**
+     * Cancel a meeting: end/remove it on the provider side (so it can no longer be joined)
+     * while keeping the local record (unlike deleteMeeting()) for history/audit purposes.
+     */
+    public function cancelMeeting(int $meetingId): array
+    {
+        $meetingId = (int) $meetingId;
+        if ($meetingId <= 0) {
+            return [
+                'success' => false,
+                'message' => 'Invalid meeting ID.',
+            ];
+        }
+
+        $meeting = $this->getMeetingById($meetingId);
+        if (empty($meeting)) {
+            return [
+                'success' => false,
+                'message' => 'Meeting not found.',
+            ];
+        }
+
+        $status = strtolower(trim((string) $meeting['status']));
+        if (!in_array($status, ['scheduled', 'live'], true)) {
+            return [
+                'success' => false,
+                'message' => 'Only upcoming or live meetings can be cancelled.',
+            ];
+        }
+
+        if (!empty($meeting['provider_meeting_id'])) {
+            try {
+                $provider = ProviderFactory::make((string) $meeting['provider'], (int) ($meeting['creator_id'] ?? 0));
+                $providerCancelled = $provider->deleteMeeting((string) $meeting['provider_meeting_id']);
+
+                if (!$providerCancelled) {
+                    \ApplicationLogger::logError('Tangerinelive: provider meeting cancellation failed.', [
+                        'component' => 'tangerinelive',
+                        'meeting_id' => $meetingId,
+                        'provider' => $meeting['provider'],
+                        'provider_meeting_id' => $meeting['provider_meeting_id'],
+                    ]);
+
+                    return [
+                        'success' => false,
+                        'message' => 'Unable to cancel meeting with the video conference provider.',
+                    ];
+                }
+            } catch (\Throwable $e) {
+                \ApplicationLogger::logError('Tangerinelive: unexpected error while cancelling meeting with provider.', [
+                    'component' => 'tangerinelive',
+                    'meeting_id' => $meetingId,
+                    'provider' => $meeting['provider'],
+                    'provider_meeting_id' => $meeting['provider_meeting_id'],
+                    'exception' => $e,
+                ]);
+
+                return [
+                    'success' => false,
+                    'message' => 'Unable to cancel meeting with the video conference provider.',
+                ];
+            }
+        }
+
+        $query = 'UPDATE %lms_tangerinelive_meeting SET status = ' . $this->sqlValue('cancelled')
+            . ', cancelled_at = ' . $this->sqlValue(gmdate('Y-m-d H:i:s'))
+            . ' WHERE id = ' . $meetingId;
+        $updated = (bool) sql_query($query);
+
+        if (!$updated) {
+            \ApplicationLogger::logError('Tangerinelive: local cancellation failed after provider cancellation succeeded; retry should succeed.', [
+                'component' => 'tangerinelive',
+                'meeting_id' => $meetingId,
+            ]);
+
+            return [
+                'success' => false,
+                'message' => 'Unable to cancel meeting.',
+            ];
+        }
+
+        return [
+            'success' => true,
+            'message' => 'Meeting cancelled successfully.',
+        ];
+    }
+
     public function generateMeetingJoinUrl(string $providerMeetingId): string
     {
         $providerMeetingId = trim((string)$providerMeetingId);
@@ -1124,7 +1211,9 @@ class TangerineliveLms extends Model implements Accessible
             $items[] = [
                 'id' => (int)$row['id'],
                 'title' => isset($row['title']) ? (string)$row['title'] : '',
+                'description' => isset($row['description']) ? (string)$row['description'] : '',
                 'provider' => isset($providers[$providerKey]) ? $providers[$providerKey] : ucfirst($providerKey),
+                'provider_key' => $providerKey,
                 'type' => $meetingType,
                 'status' => $statusLabel,
                 'start' => $this->formatMeetingDate(isset($row['start_time']) ? $row['start_time'] : null, $meetingTimezone),
@@ -1132,6 +1221,7 @@ class TangerineliveLms extends Model implements Accessible
                 'access' => isset($accessLabelMap[$accessMode]) ? $accessLabelMap[$accessMode] : ucfirst(str_replace('_', ' ', $accessMode)),
                 'join_url' => $this->generateMeetingJoinUrl($providerMeetingId),
                 'attendees' => (int)$row['attendees'],
+                'creator_id' => isset($row['creator_id']) ? (int)$row['creator_id'] : 0,
             ];
         }
 
@@ -1417,6 +1507,75 @@ class TangerineliveLms extends Model implements Accessible
         }
 
         return $attendance;
+    }
+
+    /**
+     * URL of the official provider logo asset (shared with the admin provider-config UI).
+     */
+    public function getProviderIconUrl(string $provider): string
+    {
+        $provider = strtolower(trim($provider));
+        $files = [
+            self::PROVIDER_JITSI => 'jitsi.svg',
+            self::PROVIDER_ZOOM => 'zoom.svg',
+            self::PROVIDER_MSTEAMS => 'microsoft-teams.svg',
+        ];
+
+        $file = $files[$provider] ?? null;
+        if ($file === null) {
+            return '';
+        }
+
+        return \FormaLms\lib\Get::rel_path('base')
+            . '/plugins/Tangerinelive/Features/appLms/admin/views/tangerinelive/images/providers/' . $file;
+    }
+
+    /**
+     * Aggregate stats for the Attendance tab (Total Attendees / Avg Duration / First Joined / Last Left).
+     * Pure aggregation over an already-fetched getMeetingAttendance() result — no additional query.
+     */
+    public function summarizeAttendance(array $attendance): array
+    {
+        $summary = [
+            'total_attendees' => count($attendance),
+            'avg_duration_minutes' => 0,
+            'first_joined_at' => null,
+            'first_joined_label' => null,
+            'last_left_at' => null,
+            'last_left_label' => null,
+        ];
+
+        if (empty($attendance)) {
+            return $summary;
+        }
+
+        $durationSum = 0;
+        $durationCount = 0;
+
+        foreach ($attendance as $row) {
+            $joinedAt = (string)($row['joined_at'] ?? '');
+            if ($joinedAt !== '' && ($summary['first_joined_at'] === null || $joinedAt < $summary['first_joined_at'])) {
+                $summary['first_joined_at'] = $joinedAt;
+                $summary['first_joined_label'] = $row['user_label'] ?? '';
+            }
+
+            $leftAt = (string)($row['left_at'] ?? '');
+            if ($leftAt !== '' && ($summary['last_left_at'] === null || $leftAt > $summary['last_left_at'])) {
+                $summary['last_left_at'] = $leftAt;
+                $summary['last_left_label'] = $row['user_label'] ?? '';
+            }
+
+            if (isset($row['total_duration_minutes']) && (int)$row['total_duration_minutes'] > 0) {
+                $durationSum += (int)$row['total_duration_minutes'];
+                $durationCount++;
+            }
+        }
+
+        if ($durationCount > 0) {
+            $summary['avg_duration_minutes'] = (int)round($durationSum / $durationCount);
+        }
+
+        return $summary;
     }
 
     public function getMeetingsSummary()

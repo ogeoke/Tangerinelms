@@ -13,6 +13,7 @@ $meetingDescription = isset($meeting['description']) ? (string)$meeting['descrip
 $meetingStatus = isset($meeting['status']) ? (string)$meeting['status'] : 'scheduled';
 $joinUrl = 'index.php?r=lms/tangerinelive/meetingRoom&id='. urlencode($providerMeetingId);
 $meetingPassword = isset($meeting['meeting_password']) ? (string)$meeting['meeting_password'] : '';
+$providerIconUrl = isset($providerIconUrl) ? (string)$providerIconUrl : '';
 
 echo getContentHeader(
     htmlspecialchars($meetingTitle),
@@ -21,7 +22,14 @@ echo getContentHeader(
         ['label'=>'Join Meeting'],
     ],
     'Join the video conference session',
-    []
+    [
+        [
+            'label' => 'Back to Video Conference',
+            'url' => 'index.php?r=lms/tangerinelive/show',
+            'class' => 'btn-sm forma-button forma-button-v1',
+            'icon' => '<i data-lucide="arrow-left"></i>',
+        ],
+    ]
 );
 ?>
 
@@ -58,6 +66,15 @@ echo getContentHeader(
                         break;
                 }
                 ?>
+
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <?php if ($providerIconUrl !== ''): ?>
+                        <span class="tl-provider-badge tl-provider-badge--<?= htmlspecialchars($meeting['provider'] ?? '') ?>">
+                            <img src="<?= htmlspecialchars($providerIconUrl) ?>" alt="" width="16" height="16">
+                        </span>
+                    <?php endif; ?>
+                    <span class="fw-semibold"><?= htmlspecialchars($formattedProvider) ?></span>
+                </div>
 
                 <div class="mb-4">
                     <span class="badge bg-<?= $statusBadgeClass ?> fs-6 px-3 py-2">
@@ -144,10 +161,15 @@ echo getContentHeader(
                     <div class="alert alert-info mb-4">
                         <div class="d-flex align-items-start">
                             <i data-lucide="key" class="me-3 mt-1"></i>
-                            <div>
+                            <div class="flex-grow-1">
                                 <strong>Meeting Password:</strong>
-                                <div class="mt-2 font-monospace border rounded p-2 bg-light" style="user-select: all;">
-                                    <?= htmlspecialchars($meetingPassword) ?>
+                                <div class="mt-2 d-flex align-items-center gap-2">
+                                    <div class="font-monospace border rounded p-2 bg-light flex-grow-1" id="meeting_password_value" style="user-select: all;">
+                                        <?= htmlspecialchars($meetingPassword) ?>
+                                    </div>
+                                    <button type="button" class="btn btn-light border" id="copy_password_btn" title="Copy password" aria-label="Copy meeting password">
+                                        <i data-lucide="copy"></i>
+                                    </button>
                                 </div>
                                 <small class="text-muted">You may need this if the meeting requires authentication.</small>
                             </div>
@@ -273,4 +295,40 @@ echo getContentHeader(
         Back to Video Conference
     </a>
 </div>
+
+<?php if ($meetingPassword !== ''): ?>
+<script>
+    (function () {
+        var copyBtn = document.getElementById('copy_password_btn');
+        var valueEl = document.getElementById('meeting_password_value');
+        if (!copyBtn || !valueEl) return;
+
+        copyBtn.addEventListener('click', function () {
+            var text = valueEl.textContent.trim();
+            var done = function () {
+                var icon = copyBtn.querySelector('i');
+                copyBtn.setAttribute('title', 'Copied!');
+                if (icon) icon.setAttribute('data-lucide', 'check');
+                if (window.lucide && window.lucide.createIcons) window.lucide.createIcons({root: copyBtn});
+                setTimeout(function () {
+                    copyBtn.setAttribute('title', 'Copy password');
+                    if (icon) icon.setAttribute('data-lucide', 'copy');
+                    if (window.lucide && window.lucide.createIcons) window.lucide.createIcons({root: copyBtn});
+                }, 2000);
+            };
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(done).catch(function () {});
+            } else {
+                var range = document.createRange();
+                range.selectNode(valueEl);
+                window.getSelection().removeAllRanges();
+                window.getSelection().addRange(range);
+                try { document.execCommand('copy'); done(); } catch (e) {}
+                window.getSelection().removeAllRanges();
+            }
+        });
+    })();
+</script>
+<?php endif; ?>
 

@@ -143,13 +143,22 @@ class TangerineliveLmsController extends LmsController
         $participants = $this->model->getMeetingAccessList($meetingId);
         //logDebugData($participants,'Participants for meeting ' . $meetingId);
         $attendance = $this->model->getMeetingAttendance($meetingId);
+        $attendanceSummary = $this->model->summarizeAttendance($attendance);
         $formattedProvider = $this->model->getFormattedProviderName($meeting['provider'] ?? '');
+        $providerIconUrl = $this->model->getProviderIconUrl($meeting['provider'] ?? '');
 
         // Format meeting times and duration
         $meetingTimezone = $meeting['timezone'] ?? 'UTC';
-        $formattedStartTime = $this->model->formatMeetingTime($meeting['start_time'] ?? '', $meetingTimezone);
-        $formattedEndTime = $this->model->formatMeetingTime($meeting['end_time'] ?? '', $meetingTimezone);
+        $formattedStartTime = $this->model->formatMeetingDateTime($meeting['start_time'] ?? '', $meetingTimezone);
+        $formattedEndTime = $this->model->formatMeetingDateTime($meeting['end_time'] ?? '', $meetingTimezone);
         $formattedDuration = $this->model->formatDurationAsHumanReadable((int)($meeting['scheduled_duration_minutes'] ?? 0));
+
+        if ($attendanceSummary['first_joined_at'] !== null) {
+            $attendanceSummary['first_joined_display'] = $this->model->formatMeetingDateTime($attendanceSummary['first_joined_at'], $meetingTimezone);
+        }
+        if ($attendanceSummary['last_left_at'] !== null) {
+            $attendanceSummary['last_left_display'] = $this->model->formatMeetingDateTime($attendanceSummary['last_left_at'], $meetingTimezone);
+        }
 
         $statusClasses = $this->model->getStatusClasses();
 
@@ -157,7 +166,9 @@ class TangerineliveLmsController extends LmsController
             'meeting' => $meeting,
             'participants' => $participants,
             'attendance' => $attendance,
+            'attendanceSummary' => $attendanceSummary,
             'formattedProvider' => $formattedProvider,
+            'providerIconUrl' => $providerIconUrl,
             'formattedStartTime' => $formattedStartTime,
             'formattedEndTime' => $formattedEndTime,
             'formattedDuration' => $formattedDuration,
@@ -189,14 +200,50 @@ class TangerineliveLmsController extends LmsController
             'scheduled_duration_minutes' => 0,
         ];
 
+        $isDuplicate = false;
+        $duplicateFromId = isset($this->queryString['duplicate_from']) ? (int) $this->queryString['duplicate_from'] : 0;
+
+        if ($duplicateFromId > 0) {
+            $sourceMeeting = $this->model->getMeetingById($duplicateFromId);
+
+            if (empty($sourceMeeting)) {
+                Notification::error('Meeting to duplicate was not found.');
+                Util::jump_to('index.php?r=lms/tangerinelive/show');
+                return null;
+            }
+
+            if (!$this->model->canManageMeeting($duplicateFromId)) {
+                $this->logAuthorizationDenial('duplicate', $duplicateFromId);
+                Notification::error('You do not have permission to duplicate this meeting.');
+                Util::jump_to('index.php?r=lms/tangerinelive/show');
+                return null;
+            }
+
+            // Only carry over reusable configuration. Deliberately NOT copied: id, status,
+            // provider_meeting_id/url, meeting_password, start/end time — the duplicate must
+            // get its own provider meeting and its own schedule, never the source's.
+            $meeting['title'] = trim((string) ($sourceMeeting['title'] ?? '')) !== ''
+                ? $sourceMeeting['title'] . ' (Copy)'
+                : '';
+            $meeting['description'] = $sourceMeeting['description'] ?? '';
+            $meeting['provider'] = $sourceMeeting['provider'] ?? $meeting['provider'];
+            $meeting['course_id'] = (int) ($sourceMeeting['course_id'] ?? 0);
+            $meeting['meeting_type'] = $sourceMeeting['meeting_type'] ?? $meeting['meeting_type'];
+            $meeting['access_mode'] = $sourceMeeting['access_mode'] ?? $meeting['access_mode'];
+            $meeting['timezone'] = $sourceMeeting['timezone'] ?? $meeting['timezone'];
+            $isDuplicate = true;
+        }
+
         return $this->render('_form', [
-            'providers' => $this->model->getProvidersCatalog(true),
+            'providers' => $this->model->getProvidersCatalog(true, $meeting['provider']),
             'meetingTypes' => $this->model->getMeetingTypesCatalog(),
             'statuses' => $this->model->getStatusCatalog(),
             'timezones' => $this->model->getTimezonesCatalog(),
             'courses' => $this->model->getManageableCoursesCatalog(),
             'meeting' => $meeting,
             'formMode' => 'create',
+            'isDuplicate' => $isDuplicate,
+            'model' => $this->model,
         ]);
     }
 
@@ -233,6 +280,7 @@ class TangerineliveLmsController extends LmsController
             'courses' => $this->model->getManageableCoursesCatalog(),
             'meeting' => $meeting,
             'formMode' => 'edit',
+            'model' => $this->model,
         ]);
     }
 
@@ -305,6 +353,41 @@ class TangerineliveLmsController extends LmsController
             Notification::success(isset($result['message']) ? $result['message'] : 'Meeting deleted.');
         } else {
             Notification::error(isset($result['message']) ? $result['message'] : 'Unable to delete meeting.');
+        }
+
+        Util::jump_to('index.php?r=lms/tangerinelive/show');
+        return null;
+    }
+
+    public function cancel()
+    {
+        $meetingId = isset($this->queryString['id']) ? (int) $this->queryString['id'] : 0;
+
+        if ($meetingId <= 0) {
+            Notification::error('Meeting not found.');
+            Util::jump_to('index.php?r=lms/tangerinelive/show');
+            return null;
+        }
+
+        $meeting = $this->model->getMeetingById($meetingId);
+        if (empty($meeting)) {
+            Notification::error('Meeting not found.');
+            Util::jump_to('index.php?r=lms/tangerinelive/show');
+            return null;
+        }
+
+        if (!$this->model->canManageMeeting($meetingId)) {
+            $this->logAuthorizationDenial('cancel', $meetingId);
+            Notification::error('You do not have permission to cancel this meeting.');
+            Util::jump_to('index.php?r=lms/tangerinelive/show');
+            return null;
+        }
+
+        $result = $this->model->cancelMeeting($meetingId);
+        if (!empty($result['success'])) {
+            Notification::success(isset($result['message']) ? $result['message'] : 'Meeting cancelled.');
+        } else {
+            Notification::error(isset($result['message']) ? $result['message'] : 'Unable to cancel meeting.');
         }
 
         Util::jump_to('index.php?r=lms/tangerinelive/show');
@@ -488,10 +571,11 @@ class TangerineliveLmsController extends LmsController
         }
 
         $meetingTimezone = $meeting['timezone'] ?? 'UTC';
-        $formattedStartTime = $this->model->formatMeetingTime($meeting['start_time'] ?? '', $meetingTimezone);
-        $formattedEndTime = $this->model->formatMeetingTime($meeting['end_time'] ?? '', $meetingTimezone);
+        $formattedStartTime = $this->model->formatMeetingDateTime($meeting['start_time'] ?? '', $meetingTimezone);
+        $formattedEndTime = $this->model->formatMeetingDateTime($meeting['end_time'] ?? '', $meetingTimezone);
         $formattedDuration = $this->model->formatDurationAsHumanReadable((int) ($meeting['scheduled_duration_minutes'] ?? 0));
         $formattedProvider = $this->model->getFormattedProviderName($meeting['provider'] ?? '');
+        $providerIconUrl = $this->model->getProviderIconUrl($meeting['provider'] ?? '');
 
         $currentUserName = '';
         $currentUserEmail = '';
@@ -508,6 +592,7 @@ class TangerineliveLmsController extends LmsController
             'meeting' => $meeting,
             'providerMeetingId' => $providerMeetingId,
             'formattedProvider' => $formattedProvider,
+            'providerIconUrl' => $providerIconUrl,
             'formattedStartTime' => $formattedStartTime,
             'formattedEndTime' => $formattedEndTime,
             'formattedDuration' => $formattedDuration,

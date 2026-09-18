@@ -6,18 +6,30 @@ $statuses = isset($statuses) && is_array($statuses) ? $statuses : [];
 $timezones = isset($timezones) && is_array($timezones) ? $timezones : [];
 $courses = isset($courses) && is_array($courses) ? $courses : [];
 $formMode = isset($formMode) ? (string)$formMode : 'create';
+$isDuplicate = isset($isDuplicate) ? (bool)$isDuplicate : false;
 
 $isEdit = $formMode === 'edit';
-$title = $isEdit ? 'Edit Meeting' : 'Create Meeting';
-$subtitle = $isEdit ? 'Update meeting details and scheduling.' : 'Schedule a live class, webinar, or virtual session.';
+$title = $isEdit ? 'Edit Meeting' : ($isDuplicate ? 'Duplicate Meeting' : 'Create Meeting');
+$subtitle = $isEdit
+        ? 'Update meeting details and scheduling.'
+        : ($isDuplicate ? 'Review the details below and set a new schedule for this copy.' : 'Schedule a live class, webinar, or virtual session.');
 $selectedMeetingType = isset($meeting['meeting_type']) ? (string)$meeting['meeting_type'] : 'general';
 $startTimeInput = isset($meeting['start_time_input']) ? (string)$meeting['start_time_input'] : '';
 $endTimeInput = isset($meeting['end_time_input']) ? (string)$meeting['end_time_input'] : '';
 $backUrl = 'index.php?r=lms/tangerinelive/show';
 $formAction = 'index.php?r=lms/tangerinelive/save';
+$selectedProvider = isset($meeting['provider']) ? (string)$meeting['provider'] : '';
+$providerHints = [
+        'zoom' => 'Host with Zoom',
+        'msteams' => 'Host with Teams',
+        'jitsimeet' => 'Host with Jitsi',
+];
 ?>
 
-<?php echo getContentHeader($title, [], $subtitle,
+<?php echo getContentHeader($title, [
+        ['label' => 'Video Conference', 'url' => $backUrl],
+        ['label' => $title],
+], $subtitle,
         [
                 [
                         'label' => 'Back to Meetings',
@@ -26,6 +38,17 @@ $formAction = 'index.php?r=lms/tangerinelive/save';
                         'icon' => '<i data-lucide="arrow-left"></i>',
                 ],
         ]); ?>
+
+<?php if ($isDuplicate): ?>
+    <div class="alert alert-info d-flex align-items-start gap-2 mb-3">
+        <i data-lucide="copy" class="mt-1"></i>
+        <div>
+            <strong>You're creating a copy of an existing meeting.</strong>
+            Title, description and configuration were copied over — this will create a brand new meeting
+            with its own provider link. Please set a new start and end time before saving.
+        </div>
+    </div>
+<?php endif; ?>
 
 <div class="box">
     <?php echo Form::openForm('tangerinelive_form', htmlspecialchars($formAction)); ?>
@@ -55,9 +78,13 @@ $formAction = 'index.php?r=lms/tangerinelive/save';
                         id="meeting_description"
                         class="form-control"
                         rows="4"
+                        maxlength="500"
                         name="description"
-                        placeholder="Meeting description"
+                        placeholder="Meeting description (optional)"
                 ><?= htmlspecialchars(isset($meeting['description']) ? $meeting['description'] : '') ?></textarea>
+                <div class="text-muted small text-end mt-1" id="description_counter">
+                    <?= mb_strlen((string)($meeting['description'] ?? '')) ?>/500
+                </div>
             </div>
 
             <div class="col-12">
@@ -75,7 +102,7 @@ $formAction = 'index.php?r=lms/tangerinelive/save';
                 </select>
             </div>
 
-            <div class="col-md-4" id="course_selector_container"
+            <div class="col-md-8" id="course_selector_container"
                  style="<?= $selectedMeetingType === 'course' ? '' : 'display:none;' ?>">
                 <label class="form-label" for="course_id">Course</label>
                 <select class="form-select" id="course_id" name="course_id">
@@ -88,15 +115,32 @@ $formAction = 'index.php?r=lms/tangerinelive/save';
                 </select>
             </div>
 
-            <div class="col-md-4">
-                <label class="form-label" for="provider">Provider</label>
-                <select class="form-select" id="provider" name="provider">
-                    <?php foreach ($providers as $value => $label): ?>
-                        <option value="<?= htmlspecialchars($value) ?>" <?= (isset($meeting['provider']) && $meeting['provider'] === $value) ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($label) ?>
-                        </option>
+            <div class="col-12">
+                <label class="form-label">Provider</label>
+                <div class="tl-provider-select" role="radiogroup" aria-label="Meeting provider">
+                    <?php foreach ($providers as $value => $label):
+                        $isChecked = $selectedProvider === $value || (!$isEdit && $selectedProvider === '' && $value === array_key_first($providers));
+                        $iconUrl = isset($model) ? $model->getProviderIconUrl($value) : '';
+                        ?>
+                        <label class="tl-provider-option<?= $isChecked ? ' is-selected' : '' ?>">
+                            <input
+                                    type="radio"
+                                    name="provider"
+                                    value="<?= htmlspecialchars($value) ?>"
+                                    <?= $isChecked ? 'checked' : '' ?>
+                            >
+                            <?php if ($iconUrl !== ''): ?>
+                                <span class="tl-provider-badge tl-provider-badge--lg tl-provider-badge--<?= htmlspecialchars($value) ?>">
+                                    <img src="<?= htmlspecialchars($iconUrl) ?>" alt="" width="20" height="20">
+                                </span>
+                            <?php endif; ?>
+                            <span>
+                                <span class="d-block tl-provider-option__label"><?= htmlspecialchars($label) ?></span>
+                                <span class="d-block tl-provider-option__hint"><?= htmlspecialchars($providerHints[$value] ?? ('Host with ' . $label)) ?></span>
+                            </span>
+                        </label>
                     <?php endforeach; ?>
-                </select>
+                </div>
             </div>
 
             <div class="col-12">
@@ -162,6 +206,24 @@ $formAction = 'index.php?r=lms/tangerinelive/save';
             toggleCourseField();
             meetingType.addEventListener('change', toggleCourseField);
         }
+
+        var description = document.getElementById('meeting_description');
+        var descriptionCounter = document.getElementById('description_counter');
+        if (description && descriptionCounter) {
+            description.addEventListener('input', function () {
+                descriptionCounter.textContent = description.value.length + '/500';
+            });
+        }
+
+        var providerOptions = document.querySelectorAll('.tl-provider-option');
+        providerOptions.forEach(function (option) {
+            var radio = option.querySelector('input[type="radio"]');
+            if (!radio) return;
+            radio.addEventListener('change', function () {
+                providerOptions.forEach(function (o) { o.classList.remove('is-selected'); });
+                if (radio.checked) option.classList.add('is-selected');
+            });
+        });
 
         if (form && saveButton) {
             form.addEventListener('submit', function (event) {

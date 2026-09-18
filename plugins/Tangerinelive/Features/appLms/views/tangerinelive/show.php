@@ -7,10 +7,14 @@ $currentUserId = isset($currentUserId) ? (int)$currentUserId : 0;
 $isSuperAdmin = isset($isSuperAdmin) ? (bool)$isSuperAdmin : false;
 $filters = isset($filters) && is_array($filters) ? $filters : ['q' => '', 'provider' => '', 'status' => '', 'page' => 1, 'per_page' => 10];
 $pagination = isset($pagination) && is_array($pagination) ? $pagination : ['total' => count($meetings), 'per_page' => (int)$filters['per_page'], 'current_page' => (int)$filters['page'], 'total_pages' => 1];
+$hasActiveFilters = trim((string)($filters['q'] ?? '')) !== '' || trim((string)($filters['provider'] ?? '')) !== '' || trim((string)($filters['status'] ?? '')) !== '';
+$statusLabels = ['scheduled' => 'Upcoming', 'live' => 'Live', 'ended' => 'Ended', 'cancelled' => 'Cancelled'];
 
 echo getContentHeader(
         'Video Conference',
-        [],
+        [
+                ['label' => 'Video Conference'],
+        ],
         'Manage live classes, webinars, and virtual sessions.',
         $currentUserRole !== 'student'
                 ? [
@@ -25,107 +29,66 @@ echo getContentHeader(
 );
 ?>
 
-<div class="row">
+<div class="row g-3">
 
-    <?php if ($currentUserRole !== 'student'): ?>
+    <?php if ($currentUserRole !== 'student'):
+        $statCards = [
+            [
+                'label' => 'Total Meetings',
+                'value' => isset($summary['totalMeetings']) ? (int)$summary['totalMeetings'] : 0,
+                'hint' => 'All scheduled meetings',
+                'icon' => 'video',
+                'variant' => 'blue',
+            ],
+            [
+                'label' => 'Live Sessions',
+                'value' => isset($summary['liveSessions']) ? (int)$summary['liveSessions'] : 0,
+                'hint' => 'Currently live now',
+                'icon' => 'radio',
+                'variant' => 'green',
+            ],
+            [
+                'label' => 'Upcoming',
+                'value' => isset($summary['upcoming']) ? (int)$summary['upcoming'] : 0,
+                'hint' => 'Scheduled meetings',
+                'icon' => 'calendar',
+                'variant' => 'blue',
+            ],
+            [
+                'label' => 'Participants',
+                'value' => isset($summary['participants']) ? (int)$summary['participants'] : 0,
+                'hint' => 'Total participants',
+                'icon' => 'users',
+                'variant' => 'purple',
+            ],
+        ];
+        ?>
 
-        <div class="col-xl-3 col-md-6">
-            <div class="box">
-                <div class="box-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <div class="text-muted fs-5 mb-15">
-                                Total Meetings
+        <?php foreach ($statCards as $card): ?>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="box mb-0 tl-stat-card">
+                    <div class="box-body">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="stats-icon-box tl-stat-icon--<?= $card['variant'] ?>">
+                                <i data-lucide="<?= htmlspecialchars($card['icon']) ?>"></i>
                             </div>
-
-                            <h3 class="mb-0 fw-bold">
-                                <?= number_format(isset($summary['totalMeetings']) ? (int)$summary['totalMeetings'] : 0) ?>
-                            </h3>
+                            <div class="flex-grow-1 tl-min-w-0">
+                                <div class="text-muted small mb-0"><?= htmlspecialchars($card['label']) ?></div>
+                                <div class="tl-stat-value"><?= number_format($card['value']) ?></div>
+                                <div class="text-muted small text-truncate"><?= htmlspecialchars($card['hint']) ?></div>
+                            </div>
+                            <i data-lucide="chevron-right" class="text-muted flex-shrink-0"></i>
                         </div>
-
-                        <div class="stats-icon-box">
-                            <i data-lucide="video"></i>
-                        </div>
-
                     </div>
                 </div>
             </div>
-        </div>
-
-        <div class="col-xl-3 col-md-6">
-            <div class="box">
-                <div class="box-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <div class="text-muted fs-5 mb-15">
-                                Live Sessions
-                            </div>
-
-                            <h3 class="mb-0 fw-bold">
-                                <?= number_format(isset($summary['liveSessions']) ? (int)$summary['liveSessions'] : 0) ?>
-                            </h3>
-                        </div>
-
-                        <div class="stats-icon-box">
-                            <i data-lucide="circle" class="text-success"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-
-        <div class="col-xl-3 col-md-6">
-            <div class="box">
-                <div class="box-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <div class="text-muted fs-5 mb-15">
-                                Upcoming
-                            </div>
-
-                            <h3 class="mb-0 fw-bold">
-                                <?= number_format(isset($summary['upcoming']) ? (int)$summary['upcoming'] : 0) ?>
-                            </h3>
-                        </div>
-
-                        <div class="stats-icon-box">
-                            <i data-lucide="calendar"></i>
-                        </div>
-
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-xl-3 col-md-6">
-            <div class="box">
-                <div class="box-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <div class="text-muted fs-5 mb-15">
-                                Participants
-                            </div>
-
-                            <h3 class="mb-0 fw-bold">
-                                <?= number_format(isset($summary['participants']) ? (int)$summary['participants'] : 0) ?>
-                            </h3>
-                        </div>
-
-                        <div class="stats-icon-box">
-                            <i data-lucide="users"></i>
-                        </div>
-
-                    </div>
-                </div>
-            </div>
-        </div>
+        <?php endforeach; ?>
 
     <?php endif; ?>
 
 </div>
 
-<div class="box">
+<div class="box mt-4">
     <div class="box-body">
 
         <!-- Filters -->
@@ -134,13 +97,16 @@ echo getContentHeader(
             <div class="row mb-4">
 
                 <div class="col-lg-4 mb-3">
-                    <input
-                            type="text"
-                            name="q"
-                            class="form-control"
-                            placeholder="Search meetings..."
-                            value="<?= isset($filters['q']) ? htmlspecialchars($filters['q']) : '' ?>"
-                    >
+                    <div class="tl-search-field">
+                        <i data-lucide="search"></i>
+                        <input
+                                type="text"
+                                name="q"
+                                class="form-control"
+                                placeholder="Search meetings..."
+                                value="<?= isset($filters['q']) ? htmlspecialchars($filters['q']) : '' ?>"
+                        >
+                    </div>
                 </div>
 
                 <div class="col-lg-8">
@@ -183,7 +149,7 @@ echo getContentHeader(
                         </select>
 
                         <button class="btn-sm forma-button" type="submit">
-                            <i data-lucide="sliders-horizontal"></i>
+                            <i data-lucide="filter"></i>
                             Filter
                         </button>
                     </div>
@@ -193,15 +159,40 @@ echo getContentHeader(
             </div>
         </form>
 
-        <!-- Table -->
-        <div class="table-responsive">
+        <?php if (empty($meetings)): ?>
+
+            <!-- Empty state -->
+            <div class="text-center py-5">
+                <div class="stats-icon-box mx-auto mb-3" style="width:64px;height:64px;">
+                    <i data-lucide="<?= $hasActiveFilters ? 'search-x' : 'video-off' ?>" style="width:28px;height:28px;"></i>
+                </div>
+                <?php if ($hasActiveFilters): ?>
+                    <h5 class="mb-1">No meetings found</h5>
+                    <p class="text-muted mb-3">No meetings match your current search or filters.</p>
+                    <a href="index.php?r=lms/tangerinelive/show" class="forma-button forma-button-v1">
+                        Clear Filters
+                    </a>
+                <?php else: ?>
+                    <h5 class="mb-1">No meetings yet</h5>
+                    <p class="text-muted mb-3">You don't have any video conference meetings yet.</p>
+                    <?php if ($currentUserRole !== 'student'): ?>
+                        <a href="index.php?r=lms/tangerinelive/create" class="forma-button">
+                            <i data-lucide="plus"></i> Create Your First Meeting
+                        </a>
+                    <?php endif; ?>
+                <?php endif; ?>
+            </div>
+
+        <?php else: ?>
+
+        <!-- Table (desktop / tablet) -->
+        <div class="table-responsive d-none d-md-block">
 
             <table class="table table-hover align-middle">
 
                 <thead class="table-light">
                 <tr>
 
-                    <th>#ID</th>
                     <th>Meeting</th>
 
                     <?php if ($currentUserRole !== 'student'): ?>
@@ -212,7 +203,7 @@ echo getContentHeader(
 
                     <?php endif; ?>
 
-                    <th>Start Time</th>
+                    <th>Schedule</th>
                     <th>Duration</th>
                     <th>Status</th>
 
@@ -229,23 +220,41 @@ echo getContentHeader(
 
                 <tbody>
 
-                <?php foreach ($meetings as $meeting): ?>
+                <?php foreach ($meetings as $meeting):
+                    $statusKey = strtolower(trim((string)$meeting['status']));
+                    $statusLabel = $statusLabels[$statusKey] ?? ucfirst($statusKey);
+                    $providerIconUrl = isset($model) ? $model->getProviderIconUrl($meeting['provider_key'] ?? '') : '';
+                    $meetingIconVariant = ['live' => 'green', 'scheduled' => 'blue', 'ended' => 'purple', 'cancelled' => 'red'][$statusKey] ?? 'blue';
+                    $meetingDescription = trim((string)($meeting['description'] ?? ''));
+                    ?>
                     <tr>
 
                         <td>
-                            <small class="text-muted">
-                                #<?= $meeting['id'] ?>
-                            </small>
-                        </td>
-                        <td>
-                            <div class="fw-semibold">
-                                <?= htmlspecialchars($meeting['title']) ?>
+                            <div class="d-flex align-items-start gap-2">
+                                <div class="stats-icon-box stats-icon-box--sm tl-stat-icon--<?= $meetingIconVariant ?>">
+                                    <i data-lucide="video"></i>
+                                </div>
+                                <div class="tl-min-w-0">
+                                    <div class="fw-semibold"><?= htmlspecialchars($meeting['title']) ?></div>
+                                    <?php if ($meetingDescription !== ''): ?>
+                                        <div class="text-muted small tl-meeting-desc"><?= htmlspecialchars($meetingDescription) ?></div>
+                                    <?php endif; ?>
+                                </div>
                             </div>
                         </td>
 
                         <?php if ($currentUserRole !== 'student'): ?>
 
-                            <td><?= htmlspecialchars($meeting['provider']) ?></td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <?php if ($providerIconUrl !== ''): ?>
+                                        <span class="tl-provider-badge tl-provider-badge--<?= htmlspecialchars($meeting['provider_key'] ?? '') ?>">
+                                            <img src="<?= htmlspecialchars($providerIconUrl) ?>" alt="" width="14" height="14">
+                                        </span>
+                                    <?php endif; ?>
+                                    <?= htmlspecialchars($meeting['provider']) ?>
+                                </div>
+                            </td>
 
                             <td><?= htmlspecialchars($meeting['type']) ?></td>
 
@@ -254,7 +263,7 @@ echo getContentHeader(
                         <?php endif; ?>
 
                         <td class="text-nowrap">
-                            <?= htmlspecialchars($meeting['start']) ?>
+                            <i data-lucide="calendar" class="text-muted me-1"></i><?= htmlspecialchars($meeting['start']) ?>
                         </td>
 
                         <td class="text-nowrap">
@@ -262,8 +271,8 @@ echo getContentHeader(
                         </td>
 
                         <td>
-                                <span class="badge bg-<?= isset($statusClasses[$meeting['status']]) ? $statusClasses[$meeting['status']] : 'secondary' ?>">
-                                    <?= ucfirst(htmlspecialchars($meeting['status'])) ?>
+                                <span class="badge bg-<?= isset($statusClasses[$statusKey]) ? $statusClasses[$statusKey] : 'secondary' ?> tl-status-badge">
+                                    <span class="tl-status-dot"></span><?= htmlspecialchars($statusLabel) ?>
                                 </span>
                         </td>
 
@@ -276,83 +285,118 @@ echo getContentHeader(
                         <?php endif; ?>
 
                         <td>
-                            <div class="d-flex justify-content-end gap-2">
+                            <?php
+                            $isLive = $statusKey === 'live';
+                            $isOwnerOrAdmin = $isSuperAdmin || ($currentUserId > 0 && $currentUserId === (int)$meeting['creator_id']);
+                            $canManageRow = $isOwnerOrAdmin && $currentUserRole !== 'student';
 
-                                <button
-                                        type="button"
-                                        class="btn-sm forma-button forma-button-v1 btn-meeting-view"
-                                        data-meeting='<?= htmlspecialchars(json_encode($meeting), ENT_QUOTES) ?>'
-                                >
-                                    View
-                                </button>
+                            $canDelete = $isOwnerOrAdmin && in_array($statusKey, ['scheduled', 'cancelled'], true);
+                            $canEdit = $isOwnerOrAdmin && $statusKey === 'scheduled';
+                            $canDuplicate = $isOwnerOrAdmin;
+                            $canCancel = $isOwnerOrAdmin && in_array($statusKey, ['scheduled', 'live'], true);
 
-                                <?php if ($meeting['status'] === 'Live'): ?>
+                            $hasOverflow = $canEdit || $canDuplicate || $canCancel || $canDelete;
+                            $meetingTitleAttr = htmlspecialchars($meeting['title'], ENT_QUOTES);
+                            ?>
+                            <div class="d-flex justify-content-end align-items-center gap-1">
 
+                                <?php if ($isLive): ?>
                                     <a
                                             href="<?= !empty($meeting['join_url']) ? htmlspecialchars($meeting['join_url']) : '#' ?>"
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            class="btn-sm forma-button"
+                                            class="tl-action-icon tl-action-icon--primary"
+                                            title="Join meeting"
+                                            aria-label="Join meeting"
                                     >
-                                        Join
+                                        <i data-lucide="play"></i>
                                     </a>
-
                                 <?php endif; ?>
 
-                                <?php if ($currentUserRole !== 'student'): ?>
+                                <button
+                                        type="button"
+                                        class="tl-action-icon btn-meeting-view"
+                                        data-meeting='<?= htmlspecialchars(json_encode(array_merge($meeting, ['status_label' => $statusLabel])), ENT_QUOTES) ?>'
+                                        title="View meeting"
+                                        aria-label="View meeting"
+                                >
+                                    <i data-lucide="eye"></i>
+                                </button>
 
+                                <?php if ($canManageRow): ?>
                                     <a
                                             href="index.php?r=lms/tangerinelive/manage&id=<?= (int)$meeting['id'] ?>"
-                                            class="btn-sm forma-button"
+                                            class="tl-action-icon"
+                                            title="Manage meeting"
+                                            aria-label="Manage meeting"
                                     >
-                                        Manage
+                                        <i data-lucide="settings"></i>
                                     </a>
-
                                 <?php endif; ?>
 
-                                <?php
-                                // Check if user can delete: super admin or meeting creator, and status is scheduled or cancelled
-                                $canDelete = false;
-                                if ($isSuperAdmin || ($currentUserId > 0 && $currentUserId === (int)$meeting['creator_id'])) {
-                                    $status = strtolower(trim((string)$meeting['status']));
-                                    if (in_array($status, ['scheduled', 'cancelled'], true)) {
-                                        $canDelete = true;
-                                    }
-                                }
-                                ?>
-
-                                <?php
-                                // Check if user can edit: super admin or meeting creator, and status is scheduled
-                                $canEdit = false;
-                                if ($isSuperAdmin || ($currentUserId > 0 && $currentUserId === (int)$meeting['creator_id'])) {
-                                    $status = strtolower(trim((string)$meeting['status']));
-                                    if ($status === 'scheduled') {
-                                        $canEdit = true;
-                                    }
-                                }
-                                ?>
-
-                                <?php if ($canEdit): ?>
-
-                                    <a
-                                            href="index.php?r=lms/tangerinelive/edit&id=<?= (int)$meeting['id'] ?>"
-                                            class="btn-sm forma-button"
-                                    >
-                                        <i data-lucide="pencil"></i> Edit
-                                    </a>
-
-                                <?php endif; ?>
-
-                                <?php if ($canDelete): ?>
-
-                                    <a
-                                            href="index.php?r=lms/tangerinelive/delete&id=<?= (int)$meeting['id'] ?>"
-                                            class="btn-sm forma-button btn-danger"
-                                            onclick="return confirm('Are you sure you want to delete this meeting?');"
-                                    >
-                                        <i data-lucide="trash-2"></i> Delete
-                                    </a>
-
+                                <?php if ($hasOverflow): ?>
+                                    <div class="dropdown">
+                                        <button
+                                                type="button"
+                                                class="tl-action-icon"
+                                                data-toggle="dropdown"
+                                                data-bs-toggle="dropdown"
+                                                aria-expanded="false"
+                                                aria-haspopup="true"
+                                                title="More meeting actions"
+                                                aria-label="More meeting actions"
+                                        >
+                                            <i data-lucide="ellipsis-vertical"></i>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            <?php if ($canEdit): ?>
+                                                <li>
+                                                    <a class="dropdown-item" href="index.php?r=lms/tangerinelive/edit&id=<?= (int)$meeting['id'] ?>">
+                                                        <i data-lucide="pencil" class="me-2"></i>Edit Meeting
+                                                    </a>
+                                                </li>
+                                            <?php endif; ?>
+                                            <?php if ($canDuplicate): ?>
+                                                <li>
+                                                    <a class="dropdown-item" href="index.php?r=lms/tangerinelive/create&duplicate_from=<?= (int)$meeting['id'] ?>">
+                                                        <i data-lucide="copy" class="me-2"></i>Duplicate
+                                                    </a>
+                                                </li>
+                                            <?php endif; ?>
+                                            <?php if ($canCancel): ?>
+                                                <li>
+                                                    <button
+                                                            type="button"
+                                                            class="dropdown-item js-confirm-action"
+                                                            data-url="index.php?r=lms/tangerinelive/cancel&id=<?= (int)$meeting['id'] ?>"
+                                                            data-title="Cancel meeting?"
+                                                            data-body="Are you sure you want to cancel &ldquo;<?= $meetingTitleAttr ?>&rdquo;? Participants will no longer be able to join this meeting."
+                                                            data-confirm-label="Cancel Meeting"
+                                                            data-keep-label="Keep Meeting"
+                                                            data-variant="danger"
+                                                    >
+                                                        <i data-lucide="ban" class="me-2"></i>Cancel Meeting
+                                                    </button>
+                                                </li>
+                                            <?php endif; ?>
+                                            <?php if ($canDelete): ?>
+                                                <li>
+                                                    <button
+                                                            type="button"
+                                                            class="dropdown-item text-danger js-confirm-action"
+                                                            data-url="index.php?r=lms/tangerinelive/delete&id=<?= (int)$meeting['id'] ?>"
+                                                            data-title="Delete meeting?"
+                                                            data-body="Are you sure you want to delete &ldquo;<?= $meetingTitleAttr ?>&rdquo;? This action cannot be undone."
+                                                            data-confirm-label="Delete Meeting"
+                                                            data-keep-label="Cancel"
+                                                            data-variant="danger"
+                                                    >
+                                                        <i data-lucide="trash-2" class="me-2"></i>Delete Meeting
+                                                    </button>
+                                                </li>
+                                            <?php endif; ?>
+                                        </ul>
+                                    </div>
                                 <?php endif; ?>
 
                             </div>
@@ -365,6 +409,153 @@ echo getContentHeader(
                 </tbody>
 
             </table>
+
+        </div>
+
+        <!-- Cards (mobile) -->
+        <div class="d-md-none tl-meeting-cards">
+
+            <?php foreach ($meetings as $meeting):
+                $statusKey = strtolower(trim((string)$meeting['status']));
+                $statusLabel = $statusLabels[$statusKey] ?? ucfirst($statusKey);
+                $providerIconUrl = isset($model) ? $model->getProviderIconUrl($meeting['provider_key'] ?? '') : '';
+                $meetingTitleAttr = htmlspecialchars($meeting['title'], ENT_QUOTES);
+
+                $isOwnerOrAdmin = $isSuperAdmin || ($currentUserId > 0 && $currentUserId === (int)$meeting['creator_id']);
+                $canManageRow = $isOwnerOrAdmin && $currentUserRole !== 'student';
+                $canDelete = $isOwnerOrAdmin && in_array($statusKey, ['scheduled', 'cancelled'], true);
+                $canEdit = $isOwnerOrAdmin && $statusKey === 'scheduled';
+                $canDuplicate = $isOwnerOrAdmin;
+                $canCancel = $isOwnerOrAdmin && in_array($statusKey, ['scheduled', 'live'], true);
+                $hasOverflow = $canEdit || $canDuplicate || $canCancel || $canDelete;
+                ?>
+
+                <div class="tl-meeting-card">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge bg-<?= isset($statusClasses[$statusKey]) ? $statusClasses[$statusKey] : 'secondary' ?> tl-status-badge">
+                            <span class="tl-status-dot"></span><?= htmlspecialchars($statusLabel) ?>
+                        </span>
+                    </div>
+
+                    <div class="fw-semibold mb-1"><?= htmlspecialchars($meeting['title']) ?></div>
+                    <?php $meetingDescription = trim((string)($meeting['description'] ?? '')); ?>
+                    <?php if ($meetingDescription !== ''): ?>
+                        <div class="text-muted small mb-2 tl-meeting-desc"><?= htmlspecialchars($meetingDescription) ?></div>
+                    <?php endif; ?>
+
+                    <?php if ($currentUserRole !== 'student'): ?>
+                        <div class="d-flex align-items-center gap-1 text-muted small mb-2">
+                            <?php if ($providerIconUrl !== ''): ?>
+                                <span class="tl-provider-badge tl-provider-badge--<?= htmlspecialchars($meeting['provider_key'] ?? '') ?>">
+                                    <img src="<?= htmlspecialchars($providerIconUrl) ?>" alt="" width="12" height="12">
+                                </span>
+                            <?php endif; ?>
+                            <?= htmlspecialchars($meeting['provider']) ?>
+                            <span class="mx-1">&middot;</span>
+                            <?= htmlspecialchars($meeting['type']) ?>
+                        </div>
+                    <?php endif; ?>
+
+                    <div class="text-muted small mb-1">
+                        <i data-lucide="calendar" class="me-1"></i><?= htmlspecialchars($meeting['start']) ?>
+                    </div>
+                    <div class="text-muted small mb-1">
+                        <i data-lucide="clock" class="me-1"></i><?= htmlspecialchars($meeting['duration'] ?? '-') ?>
+                    </div>
+                    <?php if ($currentUserRole !== 'student'): ?>
+                        <div class="text-muted small mb-3">
+                            <i data-lucide="users" class="me-1"></i><?= number_format($meeting['attendees']) ?> Users
+                        </div>
+                    <?php endif; ?>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <?php if ($statusKey === 'live'): ?>
+                            <a href="<?= !empty($meeting['join_url']) ? htmlspecialchars($meeting['join_url']) : '#' ?>"
+                               target="_blank" rel="noopener noreferrer" class="forma-button btn-sm">
+                                <i data-lucide="play"></i> Join
+                            </a>
+                        <?php endif; ?>
+
+                        <button type="button"
+                           class="forma-button forma-button-v1 btn-sm btn-meeting-view"
+                           data-meeting='<?= htmlspecialchars(json_encode(array_merge($meeting, ['status_label' => $statusLabel])), ENT_QUOTES) ?>'>
+                            <i data-lucide="eye"></i> View
+                        </button>
+
+                        <?php if ($canManageRow): ?>
+                            <a href="index.php?r=lms/tangerinelive/manage&id=<?= (int)$meeting['id'] ?>" class="forma-button btn-sm">
+                                <i data-lucide="settings"></i> Manage
+                            </a>
+                        <?php endif; ?>
+
+                        <?php if ($hasOverflow): ?>
+                            <div class="dropdown">
+                                <button
+                                        type="button"
+                                        class="tl-action-icon"
+                                        data-toggle="dropdown"
+                                        data-bs-toggle="dropdown"
+                                        aria-expanded="false"
+                                        aria-haspopup="true"
+                                        title="More meeting actions"
+                                        aria-label="More meeting actions"
+                                >
+                                    <i data-lucide="ellipsis-vertical"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <?php if ($canEdit): ?>
+                                        <li>
+                                            <a class="dropdown-item" href="index.php?r=lms/tangerinelive/edit&id=<?= (int)$meeting['id'] ?>">
+                                                <i data-lucide="pencil" class="me-2"></i>Edit Meeting
+                                            </a>
+                                        </li>
+                                    <?php endif; ?>
+                                    <?php if ($canDuplicate): ?>
+                                        <li>
+                                            <a class="dropdown-item" href="index.php?r=lms/tangerinelive/create&duplicate_from=<?= (int)$meeting['id'] ?>">
+                                                <i data-lucide="copy" class="me-2"></i>Duplicate
+                                            </a>
+                                        </li>
+                                    <?php endif; ?>
+                                    <?php if ($canCancel): ?>
+                                        <li>
+                                            <button
+                                                    type="button"
+                                                    class="dropdown-item js-confirm-action"
+                                                    data-url="index.php?r=lms/tangerinelive/cancel&id=<?= (int)$meeting['id'] ?>"
+                                                    data-title="Cancel meeting?"
+                                                    data-body="Are you sure you want to cancel &ldquo;<?= $meetingTitleAttr ?>&rdquo;? Participants will no longer be able to join this meeting."
+                                                    data-confirm-label="Cancel Meeting"
+                                                    data-keep-label="Keep Meeting"
+                                                    data-variant="danger"
+                                            >
+                                                <i data-lucide="ban" class="me-2"></i>Cancel Meeting
+                                            </button>
+                                        </li>
+                                    <?php endif; ?>
+                                    <?php if ($canDelete): ?>
+                                        <li>
+                                            <button
+                                                    type="button"
+                                                    class="dropdown-item text-danger js-confirm-action"
+                                                    data-url="index.php?r=lms/tangerinelive/delete&id=<?= (int)$meeting['id'] ?>"
+                                                    data-title="Delete meeting?"
+                                                    data-body="Are you sure you want to delete &ldquo;<?= $meetingTitleAttr ?>&rdquo;? This action cannot be undone."
+                                                    data-confirm-label="Delete Meeting"
+                                                    data-keep-label="Cancel"
+                                                    data-variant="danger"
+                                            >
+                                                <i data-lucide="trash-2" class="me-2"></i>Delete Meeting
+                                            </button>
+                                        </li>
+                                    <?php endif; ?>
+                                </ul>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+
+            <?php endforeach; ?>
 
         </div>
 
@@ -397,15 +588,65 @@ echo getContentHeader(
 
                 <a href="index.php?<?= htmlspecialchars(http_build_query($prevParams)) ?>"
                    class="btn btn-light border <?= $currentPage <= 1 ? 'disabled' : '' ?>">Previous</a>
-                <span class="text-muted">Page <?= $currentPage ?> / <?= max(1, $totalPages) ?></span>
+
+                <?php
+                $totalPagesSafe = max(1, $totalPages);
+                $windowStart = max(1, $currentPage - 2);
+                $windowEnd = min($totalPagesSafe, $currentPage + 2);
+                if ($windowEnd - $windowStart < 4) {
+                    $windowStart = max(1, $windowEnd - 4);
+                    $windowEnd = min($totalPagesSafe, $windowStart + 4);
+                }
+                ?>
+
+                <?php if ($windowStart > 1): ?>
+                    <a href="index.php?<?= htmlspecialchars(http_build_query(array_merge($baseParams, ['r' => 'lms/tangerinelive/show', 'page' => 1]))) ?>"
+                       class="btn btn-light border">1</a>
+                    <?php if ($windowStart > 2): ?><span class="text-muted px-1">&hellip;</span><?php endif; ?>
+                <?php endif; ?>
+
+                <?php for ($p = $windowStart; $p <= $windowEnd; $p++): ?>
+                    <?php if ($p === $currentPage): ?>
+                        <span class="btn forma-button" aria-current="page"><?= $p ?></span>
+                    <?php else: ?>
+                        <a href="index.php?<?= htmlspecialchars(http_build_query(array_merge($baseParams, ['r' => 'lms/tangerinelive/show', 'page' => $p]))) ?>"
+                           class="btn btn-light border"><?= $p ?></a>
+                    <?php endif; ?>
+                <?php endfor; ?>
+
+                <?php if ($windowEnd < $totalPagesSafe): ?>
+                    <?php if ($windowEnd < $totalPagesSafe - 1): ?><span class="text-muted px-1">&hellip;</span><?php endif; ?>
+                    <a href="index.php?<?= htmlspecialchars(http_build_query(array_merge($baseParams, ['r' => 'lms/tangerinelive/show', 'page' => $totalPagesSafe]))) ?>"
+                       class="btn btn-light border"><?= $totalPagesSafe ?></a>
+                <?php endif; ?>
+
                 <a href="index.php?<?= htmlspecialchars(http_build_query($nextParams)) ?>"
                    class="btn btn-light border <?= $currentPage >= $totalPages ? 'disabled' : '' ?>">Next</a>
             </div>
 
         </div>
 
+        <?php endif; ?>
+
+        <!-- Shared confirmation modal (Cancel Meeting / Delete Meeting) -->
+        <div id="tangerine-confirm-modal" class="modal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle" style="display:none;">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="confirmModalTitle"></h5>
+                        <button type="button" class="btn-close" aria-label="Close" id="confirmModalClose"></button>
+                    </div>
+                    <div class="modal-body" id="confirmModalBody"></div>
+                    <div class="modal-footer">
+                        <button type="button" class="forma-button forma-button-v1" id="confirmModalKeep">Keep</button>
+                        <a href="#" id="confirmModalConfirm" class="forma-button btn-danger">Confirm</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Meeting details modal -->
-        <div id="tangerine-meeting-modal" class="modal" tabindex="-1" role="dialog" style="display:none;">
+        <div id="tangerine-meeting-modal" class="modal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="meetingModalTitle" style="display:none;">
             <div class="modal-dialog modal-dialog-centered" role="document">
                 <div class="modal-content">
                     <div class="modal-header">
@@ -439,7 +680,7 @@ echo getContentHeader(
                     html += '<p><strong>Type:</strong> ' + (meeting.type || '-') + '</p>';
                     html += '<p><strong>Access:</strong> ' + (meeting.access || '-') + '</p>';
                     html += '<p><strong>Start:</strong> ' + (meeting.start || '-') + '</p>';
-                    html += '<p><strong>Status:</strong> ' + (meeting.status || '-') + '</p>';
+                    html += '<p><strong>Status:</strong> ' + (meeting.status_label || meeting.status || '-') + '</p>';
                     html += '<p><strong>Attendees:</strong> ' + (meeting.attendees || 0) + '</p>';
                     bodyEl.innerHTML = html;
                     if (window.lucide && window.lucide.createIcons) window.lucide.createIcons({root: bodyEl});
@@ -473,6 +714,50 @@ echo getContentHeader(
                 closeBtns.forEach(function (cb) {
                     if (cb) cb.addEventListener('click', closeModal);
                 });
+
+                // Close on backdrop click or Escape, for both this modal and the confirm modal below.
+                var allModals = [modal, document.getElementById('tangerine-confirm-modal')];
+                allModals.forEach(function (m) {
+                    if (!m) return;
+                    m.addEventListener('click', function (e) {
+                        if (e.target === m) m.style.display = 'none';
+                    });
+                });
+                document.addEventListener('keydown', function (e) {
+                    if (e.key !== 'Escape') return;
+                    allModals.forEach(function (m) {
+                        if (m && m.style.display !== 'none') m.style.display = 'none';
+                    });
+                });
+            })();
+
+            // Shared confirmation modal for destructive/state-changing row actions (Cancel, Delete).
+            (function () {
+                var confirmModal = document.getElementById('tangerine-confirm-modal');
+                var titleEl = document.getElementById('confirmModalTitle');
+                var bodyEl = document.getElementById('confirmModalBody');
+                var confirmBtn = document.getElementById('confirmModalConfirm');
+                var keepBtn = document.getElementById('confirmModalKeep');
+                var closeBtn = document.getElementById('confirmModalClose');
+
+                function closeConfirmModal() {
+                    confirmModal.style.display = 'none';
+                }
+
+                document.querySelectorAll('.js-confirm-action').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        titleEl.textContent = btn.getAttribute('data-title') || 'Are you sure?';
+                        bodyEl.innerHTML = btn.getAttribute('data-body') || '';
+                        confirmBtn.textContent = btn.getAttribute('data-confirm-label') || 'Confirm';
+                        keepBtn.textContent = btn.getAttribute('data-keep-label') || 'Cancel';
+                        confirmBtn.href = btn.getAttribute('data-url') || '#';
+                        confirmBtn.className = 'forma-button ' + (btn.getAttribute('data-variant') === 'danger' ? 'btn-danger' : '');
+                        confirmModal.style.display = 'block';
+                    });
+                });
+
+                if (keepBtn) keepBtn.addEventListener('click', closeConfirmModal);
+                if (closeBtn) closeBtn.addEventListener('click', closeConfirmModal);
             })();
         </script>
 

@@ -2,6 +2,15 @@
 $meeting = isset($meeting) && is_array($meeting) ? $meeting : [];
 $participants = isset($participants) && is_array($participants) ? $participants : [];
 $attendance = isset($attendance) && is_array($attendance) ? $attendance : [];
+$attendanceSummary = isset($attendanceSummary) && is_array($attendanceSummary) ? $attendanceSummary : [
+        'total_attendees' => count($attendance),
+        'avg_duration_minutes' => 0,
+        'first_joined_display' => null,
+        'first_joined_label' => null,
+        'last_left_display' => null,
+        'last_left_label' => null,
+];
+$providerIconUrl = isset($providerIconUrl) ? (string)$providerIconUrl : '';
 
 // Determine if edit button should be shown
 $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
@@ -9,7 +18,43 @@ $currentUserId = $currentUser ? (int) $currentUser->getIdST() : 0;
 $isSuperAdmin = isSuperAdmin();
 $isCreator = ($currentUserId === (int) $meeting['creator_id']);
 $meetingStatus = trim((string) $meeting['status']);
-$canEditMeeting = ($isSuperAdmin || $isCreator) && strtolower($meetingStatus) === 'scheduled';
+$statusKey = strtolower($meetingStatus);
+$canEditMeeting = ($isSuperAdmin || $isCreator) && $statusKey === 'scheduled';
+$statusLabels = ['scheduled' => 'Upcoming', 'live' => 'Live', 'ended' => 'Ended', 'cancelled' => 'Cancelled'];
+$statusLabel = $statusLabels[$statusKey] ?? ucfirst($statusKey);
+
+if (!function_exists('tl_format_minutes_compact')) {
+    function tl_format_minutes_compact(int $minutes): string
+    {
+        if ($minutes <= 0) {
+            return '0m';
+        }
+        $h = intdiv($minutes, 60);
+        $m = $minutes % 60;
+        $out = '';
+        if ($h > 0) {
+            $out .= $h . 'h ';
+        }
+        $out .= $m . 'm';
+        return trim($out);
+    }
+}
+
+if (!function_exists('tl_initials')) {
+    function tl_initials(string $name): string
+    {
+        $name = trim($name);
+        if ($name === '') {
+            return '?';
+        }
+        $parts = preg_split('/\s+/', $name);
+        $initials = '';
+        foreach (array_slice($parts, 0, 2) as $part) {
+            $initials .= mb_strtoupper(mb_substr($part, 0, 1));
+        }
+        return $initials !== '' ? $initials : mb_strtoupper(mb_substr($name, 0, 2));
+    }
+}
 
 // Build header buttons
 $headerButtons = [
@@ -33,7 +78,10 @@ if ($canEditMeeting) {
 
 echo getContentHeader(
         'Manage Meeting',
-        [],
+        [
+                ['label' => 'Video Conference', 'url' => 'index.php?r=lms/tangerinelive/show'],
+                ['label' => 'Manage Meeting'],
+        ],
         'Manage participants and view attendance for this meeting.',
         $headerButtons
 );
@@ -41,36 +89,89 @@ echo getContentHeader(
 
 <div class="box">
     <div class="box-header">
-        <h4><?= htmlspecialchars($meeting['title'] ?? '') ?></h4>
 
-        <div class="row mt-3">
-            <div class="col-md-6">
-                <p><strong>Provider:</strong> <?= htmlspecialchars($formattedProvider ?? htmlspecialchars($meeting['provider'] ?? '')) ?></p>
-                <p><strong>Status:</strong>
-                    <span class="badge bg-<?= $statusClasses[$meetingStatus] ?>">
-                        <?= ucfirst($meetingStatus) ?>
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <?php if ($providerIconUrl !== ''): ?>
+                <div class="tl-provider-badge tl-provider-badge--lg tl-provider-badge--<?= htmlspecialchars($meeting['provider'] ?? '') ?>" style="width:56px;height:56px;">
+                    <img src="<?= htmlspecialchars($providerIconUrl) ?>" alt="" width="28" height="28">
+                </div>
+            <?php else: ?>
+                <div class="stats-icon-box" style="width:56px;height:56px;">
+                    <i data-lucide="video"></i>
+                </div>
+            <?php endif; ?>
+            <div>
+                <div class="d-flex align-items-center gap-2">
+                    <h4 class="mb-0"><?= htmlspecialchars($meeting['title'] ?? '') ?></h4>
+                    <span class="badge bg-<?= $statusClasses[$statusKey] ?? 'secondary' ?>">
+                        <?= htmlspecialchars($statusLabel) ?>
                     </span>
-                </p>
-                <p><strong>Meeting Type:</strong> <?= htmlspecialchars(ucfirst(str_replace('_', ' ', $meeting['meeting_type'] ?? 'general'))) ?></p>
-                <p><strong>Access Mode:</strong> <?= htmlspecialchars(ucfirst(str_replace('_', ' ', $meeting['access_mode'] ?? 'organization'))) ?></p>
-            </div>
-            <div class="col-md-6">
-                <p><strong>Start Time:</strong> <?= htmlspecialchars($formattedStartTime ?? '') ?></p>
-                <p><strong>End Time:</strong> <?= htmlspecialchars($formattedEndTime ?? '') ?></p>
-                <p><strong>Duration:</strong> <?= htmlspecialchars($formattedDuration ?? '0 minutes') ?></p>
-                <p><strong>Timezone:</strong> <?= htmlspecialchars($meeting['timezone'] ?? 'UTC') ?></p>
+                </div>
+                <?php if (!empty($meeting['description'])): ?>
+                    <div class="text-muted small"><?= htmlspecialchars($meeting['description']) ?></div>
+                <?php endif; ?>
             </div>
         </div>
 
-        <?php if (!empty($meeting['description'])): ?>
-        <div class="mt-3">
-            <p><strong>Description:</strong></p>
-            <p><?= htmlspecialchars($meeting['description'] ?? '') ?></p>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="d-flex align-items-start mb-2">
+                    <i data-lucide="video" class="text-primary me-2 mt-1"></i>
+                    <div>
+                        <div class="text-muted small">Provider</div>
+                        <div class="fw-semibold"><?= htmlspecialchars($formattedProvider ?? htmlspecialchars($meeting['provider'] ?? '')) ?></div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-start mb-2">
+                    <i data-lucide="layers" class="text-primary me-2 mt-1"></i>
+                    <div>
+                        <div class="text-muted small">Meeting Type</div>
+                        <div class="fw-semibold"><?= htmlspecialchars(ucfirst(str_replace('_', ' ', $meeting['meeting_type'] ?? 'general'))) ?></div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-start">
+                    <i data-lucide="shield-check" class="text-primary me-2 mt-1"></i>
+                    <div>
+                        <div class="text-muted small">Access Mode</div>
+                        <div class="fw-semibold"><?= htmlspecialchars(ucfirst(str_replace('_', ' ', $meeting['access_mode'] ?? 'organization'))) ?></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex align-items-start mb-2">
+                    <i data-lucide="calendar" class="text-primary me-2 mt-1"></i>
+                    <div>
+                        <div class="text-muted small">Start Time</div>
+                        <div class="fw-semibold"><?= htmlspecialchars($formattedStartTime ?? '') ?></div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-start mb-2">
+                    <i data-lucide="calendar" class="text-primary me-2 mt-1"></i>
+                    <div>
+                        <div class="text-muted small">End Time</div>
+                        <div class="fw-semibold"><?= htmlspecialchars($formattedEndTime ?? '') ?></div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-start">
+                    <i data-lucide="clock" class="text-primary me-2 mt-1"></i>
+                    <div>
+                        <div class="text-muted small">Duration</div>
+                        <div class="fw-semibold"><?= htmlspecialchars($formattedDuration ?? '0 minutes') ?></div>
+                    </div>
+                </div>
+            </div>
         </div>
-        <?php endif; ?>
+
+        <div class="d-flex align-items-start mt-3">
+            <i data-lucide="globe" class="text-primary me-2 mt-1"></i>
+            <div>
+                <div class="text-muted small">Timezone</div>
+                <div class="fw-semibold"><?= htmlspecialchars($meeting['timezone'] ?? 'UTC') ?></div>
+            </div>
+        </div>
     </div>
     <div class="box-body">
-        <ul class="nav nav-pills" id="meeting-tabs">
+        <ul class="nav nav-pills tl-meeting-tabs" id="meeting-tabs">
             <li class="active">
                 <a data-toggle="pill" href="#participants" class="nav-link" data-bs-toggle="pill">
                     <i data-lucide="users"></i> Meeting Participants
@@ -87,19 +188,39 @@ echo getContentHeader(
         <div class="tab-content">
             <!-- Participants Tab -->
             <div id="participants" class="tab-pane active">
-                <h5 class="py-5">Participants</h5>
-                <div class="mb-3">
-                    <a href="index.php?r=lms/tangerinelive/addparticipants&id=<?= (int)$meeting['id'] ?>" class="forma-button">
-                        <i data-lucide="plus"></i> Add Participant
-                    </a>
-                    <button type="button" id="bulk-delete-btn" class="btn btn-danger" style="display: none;">
-                        <i data-lucide="trash-2"></i> Delete Selected
-                    </button>
+
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 py-4">
+                    <div>
+                        <h5 class="mb-1">Participants</h5>
+                        <div class="text-muted small">Manage meeting participants and invite users to join.</div>
+                    </div>
+                    <div>
+                        <a href="index.php?r=lms/tangerinelive/addparticipants&id=<?= (int)$meeting['id'] ?>" class="forma-button">
+                            <i data-lucide="plus"></i> Add Participant
+                        </a>
+                        <button type="button" id="bulk-delete-btn" class="btn btn-danger" style="display: none;">
+                            <i data-lucide="trash-2"></i> Delete Selected
+                        </button>
+                    </div>
                 </div>
+
+                <?php if (empty($participants)): ?>
+
+                    <div class="tl-empty-state">
+                        <i data-lucide="users" class="mb-2"></i>
+                        <h6 class="mb-1">No participants yet</h6>
+                        <p class="text-muted mb-3">No participants have been added to this meeting.</p>
+                        <a href="index.php?r=lms/tangerinelive/addparticipants&id=<?= (int)$meeting['id'] ?>" class="forma-button">
+                            <i data-lucide="plus"></i> Add Participant
+                        </a>
+                    </div>
+
+                <?php else: ?>
 
                 <?php echo Form::openForm('participants_form', "index.php?r=lms/tangerinelive/removeparticipant"); ?>
                     <input type="hidden" name="meeting_id" value="<?= (int)$meeting['id'] ?>">
                     <input type="hidden" name="action" value="bulk">
+                    <div class="table-responsive">
                     <table class="table">
                         <thead>
                         <tr>
@@ -109,11 +230,10 @@ echo getContentHeader(
                             <th>User</th>
                             <th>Type</th>
                             <th>Added At</th>
-                            <th>Actions</th>
+                            <th class="text-end">Actions</th>
                         </tr>
                         </thead>
                         <tbody>
-                        <?php if (!empty($participants)): ?>
                             <?php foreach ($participants as $p): ?>
                                 <tr>
                                     <td>
@@ -122,60 +242,133 @@ echo getContentHeader(
                                     <td><?= htmlspecialchars($p['label']) ?></td>
                                     <td><?= htmlspecialchars($p['access_type_label'] ?? ucfirst(str_replace('_', ' ', $p['access_type'] ?? 'user'))) ?></td>
                                     <td><?= htmlspecialchars($p['created_at']) ?></td>
-                                    <td>
+                                    <td class="text-end">
                                         <button type="button" class="btn btn-sm btn-danger delete-participant-btn" data-user-id="<?= (int)$p['user_id'] ?>" data-access-type="<?= htmlspecialchars($p['access_type'] ?? 'user') ?>">
                                             <i data-lucide="trash-2"></i> Remove
                                         </button>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
-                        <?php else: ?>
-                            <tr>
-                                <td colspan="5" class="text-center text-muted">
-                                    <i data-lucide="users" class="lucide-5x" aria-hidden="true"></i><br>
-                                    No participants added yet.
-                                </td>
-                            </tr>
-                        <?php endif; ?>
                         </tbody>
                     </table>
+                    </div>
                 <?php echo Form::closeForm(); ?>
+
+                <?php endif; ?>
             </div>
 
             <!-- Attendance Tab -->
             <div id="attendance" class="tab-pane">
-                <h5>Attendance</h5>
+                <h5 class="py-4">Attendance</h5>
+
+                <?php if (empty($attendance)): ?>
+
+                    <div class="tl-empty-state">
+                        <i data-lucide="clipboard" class="mb-2"></i>
+                        <h6 class="mb-1">No attendance recorded</h6>
+                        <p class="text-muted mb-0">No one has joined this meeting yet.</p>
+                    </div>
+
+                <?php else: ?>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-6 col-lg-3">
+                            <div class="box mb-0">
+                                <div class="box-body d-flex align-items-center gap-3">
+                                    <div class="stats-icon-box"><i data-lucide="users"></i></div>
+                                    <div>
+                                        <div class="text-muted small">Total Attendees</div>
+                                        <div class="fw-bold fs-5"><?= (int)$attendanceSummary['total_attendees'] ?></div>
+                                        <div class="text-muted small">Unique participants</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <div class="box mb-0">
+                                <div class="box-body d-flex align-items-center gap-3">
+                                    <div class="stats-icon-box"><i data-lucide="clock"></i></div>
+                                    <div>
+                                        <div class="text-muted small">Avg Duration</div>
+                                        <div class="fw-bold fs-5"><?= htmlspecialchars(tl_format_minutes_compact((int)$attendanceSummary['avg_duration_minutes'])) ?></div>
+                                        <div class="text-muted small">Per participant</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <div class="box mb-0">
+                                <div class="box-body d-flex align-items-center gap-3">
+                                    <div class="stats-icon-box"><i data-lucide="log-in"></i></div>
+                                    <div>
+                                        <div class="text-muted small">First Joined</div>
+                                        <div class="fw-bold fs-6"><?= htmlspecialchars($attendanceSummary['first_joined_display'] ?? '-') ?></div>
+                                        <div class="text-muted small"><?= htmlspecialchars($attendanceSummary['first_joined_label'] ?? '') ?></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <div class="box mb-0">
+                                <div class="box-body d-flex align-items-center gap-3">
+                                    <div class="stats-icon-box"><i data-lucide="log-out"></i></div>
+                                    <div>
+                                        <div class="text-muted small">Last Left</div>
+                                        <div class="fw-bold fs-6"><?= htmlspecialchars($attendanceSummary['last_left_display'] ?? '-') ?></div>
+                                        <div class="text-muted small"><?= htmlspecialchars($attendanceSummary['last_left_label'] ?? '') ?></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                 <div class="table-responsive">
                     <table class="table table-hover">
                         <thead>
                         <tr>
-                            <th>User</th>
+                            <th>Participant</th>
                             <th>Joined At</th>
                             <th>Left At</th>
-                            <th>Duration (min)</th>
+                            <th>Duration</th>
                         </tr>
                         </thead>
                         <tbody>
-                        <?php if (!empty($attendance)): ?>
-                            <?php foreach ($attendance as $a): ?>
+                            <?php foreach ($attendance as $a):
+                                $inMeeting = empty($a['left_at']);
+                                $durationMinutes = (int)($a['total_duration_minutes'] ?? 0);
+                                if ($inMeeting && !empty($a['joined_at'])) {
+                                    try {
+                                        $joinedDt = new \DateTime((string)$a['joined_at'], new \DateTimeZone('UTC'));
+                                        $nowDt = new \DateTime('now', new \DateTimeZone('UTC'));
+                                        $durationMinutes = max(0, (int)floor(($nowDt->getTimestamp() - $joinedDt->getTimestamp()) / 60));
+                                    } catch (\Throwable $e) {
+                                        // keep stored duration on failure
+                                    }
+                                }
+                                ?>
                                 <tr>
-                                    <td><?= htmlspecialchars($a['user_label']) ?></td>
-                                    <td><?= htmlspecialchars($a['joined_at']) ?></td>
-                                    <td><?= htmlspecialchars($a['left_at']) ?></td>
-                                    <td><?= (int)$a['total_duration_minutes'] ?></td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="tl-avatar"><?= htmlspecialchars(tl_initials($a['user_label'] ?? '')) ?></span>
+                                            <?= htmlspecialchars($a['user_label']) ?>
+                                        </div>
+                                    </td>
+                                    <td><?= htmlspecialchars($a['joined_at'] ?: '-') ?></td>
+                                    <td>
+                                        <?php if ($inMeeting): ?>
+                                            <span class="text-success"><i data-lucide="circle" class="me-1"></i>In meeting</span>
+                                        <?php else: ?>
+                                            <?= htmlspecialchars($a['left_at']) ?>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td><?= htmlspecialchars(tl_format_minutes_compact($durationMinutes)) ?></td>
                                 </tr>
                             <?php endforeach; ?>
-                        <?php else: ?>
-                            <tr>
-                                <td colspan="4" class="text-center text-muted">
-                                    <i data-lucide="clipboard" class="lucide-5x" aria-hidden="true"></i><br>
-                                    No attendance records available yet.
-                                </td>
-                            </tr>
-                        <?php endif; ?>
                         </tbody>
                     </table>
                 </div>
+
+                <?php endif; ?>
             </div>
         </div>
 
@@ -277,4 +470,3 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 </script>
-

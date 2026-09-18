@@ -26,8 +26,8 @@ html[data-theme="dark"] .admin-dashboard {
 
 body.dark-skin .dashboard-welcome,
 html[data-theme="dark"] .dashboard-welcome {
-    background: linear-gradient(110deg, color-mix(in srgb, var(--color-primary) 48%, var(--dark-surface-elevated, #171f2e)), color-mix(in srgb, var(--color-primary) 10%, var(--dark-surface, #111827)));
-    border: 1px solid color-mix(in srgb, var(--color-primary) 40%, var(--dark-border, #243044));
+    background: var(--dark-surface, #111827);
+    border: 1px solid var(--dark-border, #1f2937);
 }
 
 .dashboard-page-header {

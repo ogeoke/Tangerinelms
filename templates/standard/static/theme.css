@@ -65,11 +65,12 @@ body.light-skin {
   --theme-shadow: rgba(0, 0, 0, 0.12);
 }
 
-body.dark-skin {
+body.dark-skin,
+html[data-theme="dark"] {
   color-scheme: dark;
   --dark-sidebar: #050505;
   --dark-header: #0b0b0b;
-  --dark-content: #171717;
+  --dark-content: #0a0a0a;
   --dark-surface: #1f1f1f;
   --dark-surface-elevated: #252525;
   --dark-border: rgba(255, 255, 255, 0.14);
@@ -87,8 +88,8 @@ body.dark-skin {
   --theme-header-control: #000000;
   --theme-sidebar: var(--dark-sidebar);
   --theme-sidebar-surface: #0f0f0f;
-  --theme-primary-contrast: #8bbf7d;
-  --theme-primary-text: #b8d8b0;
+  --theme-primary-contrast: var(--color-primary-light, var(--color-primary));
+  --theme-primary-text: var(--color-primary-lighter, var(--color-primary-text, #ffffff));
   --theme-primary-soft: rgba(255, 255, 255, 0.08);
   --theme-chart-text: #e7e7e7;
   --theme-chart-grid: rgba(231, 231, 231, 0.18);
@@ -125,32 +126,9 @@ body.dark-skin {
 
   body.dark-skin,
   html[data-theme="dark"] {
-    /* Brand-tinted surface hierarchy derived from primary color */
-    --dark-sidebar: color-mix(in srgb, var(--color-primary) 12%, black 88%);
-    --dark-header: color-mix(in srgb, var(--color-primary) 10%, black 90%);
-    --dark-content: color-mix(in srgb, var(--color-primary) 7%, black 93%);
-    --dark-surface: color-mix(in srgb, var(--color-primary) 14%, #111111 86%);
-    --dark-surface-elevated: color-mix(in srgb, var(--color-primary) 18%, #171717 82%);
-    --dark-border: color-mix(in srgb, var(--color-primary) 25%, #333333 75%);
-
-    /* Tangerine standard design tokens mapped to the hierarchy */
-    --theme-background: var(--dark-content);
-    --theme-header: var(--dark-header);
-    --theme-sidebar: var(--dark-sidebar);
-    --theme-sidebar-surface: color-mix(in srgb, var(--color-primary) 10%, #0c0c0c 90%);
-    --theme-surface: var(--dark-surface);
-    --theme-surface-raised: var(--dark-surface-elevated);
-    --theme-surface-muted: color-mix(in srgb, var(--color-primary) 10%, #141414 90%);
-    --theme-border: var(--dark-border);
-    --theme-control: var(--dark-surface);
-
-    --theme-text: #e5e7eb;
-    --theme-text-muted: #9ca3af;
-    --theme-heading: #f9fafb;
-
-    --theme-primary-soft: color-mix(in srgb, var(--color-primary) 20%, transparent);
+    --theme-primary-soft: color-mix(in srgb, var(--color-primary) 18%, transparent);
     --theme-primary-contrast: color-mix(in srgb, var(--color-primary, #2e5a27) 55%, #ffffff 45%);
-    --theme-primary-text: color-mix(in srgb, var(--color-primary, #2e5a27) 25%, #ffffff 75%);
+    --theme-primary-text: color-mix(in srgb, var(--color-primary, #2e5a27) 10%, #ffffff 90%);
     --theme-danger-soft: color-mix(in srgb, var(--theme-danger) 16%, transparent);
   }
 }
@@ -264,7 +242,8 @@ body.dark-skin .content-header .breadcrumb-item a {
   color: var(--theme-text) !important;
 }
 
-body.dark-skin .content-header .page-title {
+body.dark-skin .content-header .page-title,
+html[data-theme="dark"] .content-header .page-title {
   color: var(--theme-primary-text) !important;
 }
 
@@ -880,7 +859,7 @@ html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a > svg {
 body.dark-skin .treeview-menu > li.active > a,
 html[data-theme="dark"] .treeview-menu > li.active > a {
   background-color: var(--theme-primary-soft) !important;
-  color: var(--theme-primary-contrast, #93c5fd) !important;
+  color: var(--theme-primary-contrast) !important;
   font-weight: 600 !important;
 }
 
@@ -892,15 +871,47 @@ html[data-theme="dark"] .treeview-menu li.active > a,
 html[data-theme="dark"] .treeview-menu li.active > a i,
 html[data-theme="dark"] .treeview-menu li.active > a span,
 html[data-theme="dark"] .treeview-menu li.active > a svg {
-  color: var(--theme-primary-contrast, #93c5fd) !important;
-  stroke: var(--theme-primary-contrast, #93c5fd) !important;
+  color: var(--theme-primary-contrast) !important;
+  stroke: var(--theme-primary-contrast) !important;
 }
 
 body.dark-skin .sidebar-menu li.active.treeview,
 body.dark-skin .sidebar-menu li.active.treeview > a,
+body.dark-skin .sidebar-menu li.menu-open.treeview > a,
 html[data-theme="dark"] .sidebar-menu li.active.treeview,
-html[data-theme="dark"] .sidebar-menu li.active.treeview > a {
+html[data-theme="dark"] .sidebar-menu li.active.treeview > a,
+html[data-theme="dark"] .sidebar-menu li.menu-open.treeview > a {
   background: transparent !important;
+  background-color: transparent !important;
+  color: var(--theme-primary-contrast) !important;
+}
+
+body.dark-skin .sidebar-menu li.active.treeview > a > span,
+body.dark-skin .sidebar-menu li.active.treeview > a > i,
+body.dark-skin .sidebar-menu li.active.treeview > a > svg,
+body.dark-skin .sidebar-menu li.active.treeview > a .pull-right-container,
+body.dark-skin .sidebar-menu li.active.treeview > a .pull-right-container i,
+body.dark-skin .sidebar-menu li.active.treeview > a .pull-right-container svg,
+body.dark-skin .sidebar-menu li.menu-open.treeview > a > span,
+body.dark-skin .sidebar-menu li.menu-open.treeview > a > i,
+body.dark-skin .sidebar-menu li.menu-open.treeview > a > svg,
+body.dark-skin .sidebar-menu li.menu-open.treeview > a .pull-right-container,
+body.dark-skin .sidebar-menu li.menu-open.treeview > a .pull-right-container i,
+body.dark-skin .sidebar-menu li.menu-open.treeview > a .pull-right-container svg,
+html[data-theme="dark"] .sidebar-menu li.active.treeview > a > span,
+html[data-theme="dark"] .sidebar-menu li.active.treeview > a > i,
+html[data-theme="dark"] .sidebar-menu li.active.treeview > a > svg,
+html[data-theme="dark"] .sidebar-menu li.active.treeview > a .pull-right-container,
+html[data-theme="dark"] .sidebar-menu li.active.treeview > a .pull-right-container i,
+html[data-theme="dark"] .sidebar-menu li.active.treeview > a .pull-right-container svg,
+html[data-theme="dark"] .sidebar-menu li.menu-open.treeview > a > span,
+html[data-theme="dark"] .sidebar-menu li.menu-open.treeview > a > i,
+html[data-theme="dark"] .sidebar-menu li.menu-open.treeview > a > svg,
+html[data-theme="dark"] .sidebar-menu li.menu-open.treeview > a .pull-right-container,
+html[data-theme="dark"] .sidebar-menu li.menu-open.treeview > a .pull-right-container i,
+html[data-theme="dark"] .sidebar-menu li.menu-open.treeview > a .pull-right-container svg {
+  color: var(--theme-primary-contrast) !important;
+  stroke: var(--theme-primary-contrast) !important;
 }
 
 body.dark-skin .treeview-menu,
@@ -5214,8 +5225,8 @@ html[data-theme="dark"] .dashboard-page-header p {
 
 body.dark-skin .dashboard-welcome,
 html[data-theme="dark"] .dashboard-welcome {
-  background: linear-gradient(110deg, color-mix(in srgb, var(--color-primary) 48%, var(--dark-surface-elevated, #171f2e)), color-mix(in srgb, var(--color-primary) 10%, var(--dark-surface, #111827))) !important;
-  border-color: color-mix(in srgb, var(--color-primary) 40%, var(--dark-border, #243044)) !important;
+  background: var(--dark-surface, #111827) !important;
+  border-color: var(--dark-border, #1f2937) !important;
 }
 
 body.dark-skin .dashboard-welcome h2,

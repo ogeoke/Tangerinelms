@@ -71,7 +71,7 @@ var DeletedManagement = {
 			'<a id="user_restore_' + encodeURIComponent(userId) + '"' +
 			' href="ajax.adm_server.php?r=' + DeletedManagement.link + '/restore_deleted&id_user=' + encodeURIComponent(userId) + '"' +
 			' title="Restore: ' + String(userName).replace(/"/g, '&quot;') + '">' +
-			'<i class="fa fa-refresh fs-3 me-2"></i>' +
+			'<i data-lucide="refresh-cw" class="fs-3 me-2"></i>' +
 			'</a>';
 	},
 

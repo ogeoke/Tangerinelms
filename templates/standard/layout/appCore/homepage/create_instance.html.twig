@@ -40,7 +40,7 @@
               <label for="password" class="form-label"> Password * </label>
               <div class="auth-page__password_visibility">
                 <input type="password" id="password" name="password" class="form-control" required>
-                <i class="fa fa-eye" title="Hide Password" id="togglePassword"></i>
+                <i data-lucide="eye" title="Hide Password" id="togglePassword"></i>
               </div>
             </div>
             <div class="col-md-6">
@@ -74,7 +74,7 @@
         <div class="auth-page__footer-links mw-100">
             <div class="login__footer">
                 <a href="{{ Get_relPath('base') }}/index.php" id="back-to-login">
-                    <i class="fa fa-arrow-left me-2"></i>
+                    <i data-lucide="arrow-left" class="me-2"></i>
                     Back to Login
                 </a>
                 <a href="#" id="_SUPPORT" data-bs-toggle="modal" data-bs-target="#test_modal">
@@ -126,16 +126,21 @@
     {# Password & Contact modal scripts #}
     <script>
         $(document).ready(function () {
-            const toggleBtn = document.querySelector("#togglePassword");
-            const pwdInput = document.querySelector("#password");
+            $(document).on("click", "#togglePassword", function () {
+                const pwdInput = document.querySelector("#password");
+                if (!pwdInput) return;
 
-            toggleBtn.addEventListener("click", () => {
-                const type = pwdInput.getAttribute("type") === "password" ? "text" : "password";
-                pwdInput.setAttribute("type", type);
-                toggleBtn.classList.toggle("fa-eye-slash");
+                const isPassword = pwdInput.type === "password";
+                const newType = isPassword ? "text" : "password";
+                pwdInput.type = newType;
+                pwdInput.setAttribute("type", newType);
 
-                const title = type === "password" ? "Show Password" : "Hide Password";
-                toggleBtn.setAttribute("title", title);
+                this.setAttribute("data-lucide", isPassword ? "eye-off" : "eye");
+                this.setAttribute("title", isPassword ? "Hide Password" : "Show Password");
+
+                if (window.lucide) {
+                    lucide.createIcons({root: this.parentElement});
+                }
             });
 
             const companyInput = document.getElementById('company_name');

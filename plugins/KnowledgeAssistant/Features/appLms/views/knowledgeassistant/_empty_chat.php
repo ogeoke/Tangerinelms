@@ -1,5 +1,5 @@
 <div class="ka-empty">
-    <span class="ka-empty-icon" aria-hidden="true"><i class="fas fa-robot"></i></span>
+    <span class="ka-empty-icon" aria-hidden="true"><i data-lucide="bot"></i></span>
     <h2>How can I help you today?</h2>
     <p>Ask about guides, policies, procedures, products, FAQs, and other information in the Knowledge Repository.</p>
     <?php if (!empty($suggestions)): ?>

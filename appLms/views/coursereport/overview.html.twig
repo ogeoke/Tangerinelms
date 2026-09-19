@@ -50,7 +50,7 @@
         <tbody class="course-sortable">
         {% for test in overview['tests'] %}
             <tr>
-                <td class="handle"><i class="fa fa-sort"></i></td>
+                <td class="handle"><i data-lucide="arrow-up-down"></i></td>
                 <td></td>
                 <td class="name">{{ test.name }}</td>
                 <td class="table-cell">{{ test.typeString }}</td>
@@ -58,14 +58,14 @@
                 <td class="table-cell">{{ test.required }}</td>
                 <td class="table-cell">{{ test.weight }}</td>
                 {% if test.show %}
-                    <td class="text-center table-cell"><i class="fa fa-check"></i></td>
+                    <td class="text-center table-cell"><i data-lucide="check"></i></td>
                 {% else %}
-                    <td class="text-center table-cell"><i class="fa fa-close"></i></td>
+                    <td class="text-center table-cell"><i data-lucide="x"></i></td>
                 {% endif %}
                 {% if test.final %}
-                    <td class="text-center table-cell"><i class="fa fa-check"></i></td>
+                    <td class="text-center table-cell"><i data-lucide="check"></i></td>
                 {% else %}
-                    <td class="text-center table-cell"><i class="fa fa-close"></i></td>
+                    <td class="text-center table-cell"><i data-lucide="x"></i></td>
                 {% endif %}
                 <td class="table-cell">
                     {% if test.passed.active %}
@@ -97,7 +97,7 @@
                 <td class="actions">
                     {% for action in test.actions %}
                         {% if action.visible %}
-                            <a href="{{ action.link }}"><i class="fa fa-{{ action.icon }}"></i></a>
+                            <a href="{{ action.link }}"><i data-lucide="{{ action.icon }}"></i></a>
                         {% endif %}
                     {% endfor %}
                 </td>
@@ -113,6 +113,7 @@
 
 <div class="button--add">
     <span>{{ Lang_translate('_ADD_ACTIVITY','coursereport') }}</span>
+    <i data-lucide="chevron-down" class="button--add-icon" aria-hidden="true"></i>
     <ul class="dropdown">
         <li><a href="index.php?r=lms/coursereport/addactivity">{{ Lang_translate('_ADD_ACTIVITY_TITLE','coursereport') }}</a>
         </li>

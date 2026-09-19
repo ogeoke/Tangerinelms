@@ -114,9 +114,14 @@ class Plugin extends \FormaPlugin
         parent::addSetting('tangerinelive_zoom_account_id', 'string', 255, '');
         parent::addSetting('tangerinelive_zoom_client_id', 'string', 255, '');
         parent::addSetting('tangerinelive_zoom_client_secret', 'string', 255, '');
+        parent::addSetting('tangerinelive_zoom_sdk_key', 'string', 255, '');
+        parent::addSetting('tangerinelive_zoom_sdk_secret', 'string', 255, '');
 
         parent::addSetting('tangerinelive_msteams_tenant_id', 'string', 255, '');
         parent::addSetting('tangerinelive_msteams_client_id', 'string', 255, '');
         parent::addSetting('tangerinelive_msteams_client_secret', 'string', 255, '');
+        parent::addSetting('tangerinelive_msteams_default_organizer', 'string', 255, '');
+
+        parent::addSetting('tangerinelive_allow_tenant_provider_fallback', 'on_off', 1, 'off');
     }
 }

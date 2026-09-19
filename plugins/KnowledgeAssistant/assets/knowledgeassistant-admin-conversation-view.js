@@ -30,7 +30,11 @@
                 action.dataset.conversationAction = archived ? 'restore' : 'archive';
                 var textNodes = Array.prototype.filter.call(action.childNodes, function (node) { return node.nodeType === Node.TEXT_NODE; });
                 if (textNodes.length) textNodes[textNodes.length - 1].nodeValue = ' ' + (archived ? 'Restore' : 'Archive') + ' ';
-                action.querySelector('i').className = 'fas ' + (archived ? 'fa-undo' : 'fa-archive');
+                var actionIcon = action.querySelector('[data-lucide]');
+                if (actionIcon) {
+                    actionIcon.setAttribute('data-lucide', archived ? 'undo-2' : 'archive');
+                    if (window.lucide) window.lucide.createIcons({root: action});
+                }
                 status.textContent = json.message;
             } catch (error) { status.textContent = error.message; } finally { action.disabled = false; }
             return;

@@ -30,7 +30,7 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
         $form = '';
         if (isset($social)) {
             if ($social['plugin'] == Plugin::getName()) {
-                $form = '<i class="fa fa-google"></i>' . ' '
+                $form = '<i data-lucide="log-in"></i>' . ' '
                         . Lang::t('_YOU_ARE_CONNECTING_SOCIAL_ACCOUNT', 'social')
                         . ' <b>' . ($social['data']['name'] != '' ? $social['data']['name'] : $social['data']['email']) . '</b>'
                         . Form::openForm('cancel_social', Get::rel_path('base'))
@@ -45,7 +45,7 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
             $url = $google_service->getAuthorizationUri();
 
             $form = "<a href='" . $url . "'>"
-                    . '<i class="fa fa-google"></i>'
+                    . '<i data-lucide="log-in"></i>'
                     . '</a>';
         }
 

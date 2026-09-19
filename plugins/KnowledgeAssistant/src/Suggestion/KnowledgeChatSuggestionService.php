@@ -2,7 +2,7 @@
 
 namespace Plugin\KnowledgeAssistant\Suggestion;
 
-use FormaLms\lib\Knowledge\KnowledgeService;
+use Plugin\KnowledgeRepository\KnowledgeService;
 
 final class KnowledgeChatSuggestionService
 {

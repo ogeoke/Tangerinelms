@@ -711,7 +711,7 @@ function play($object_test, $id_param)
         $time_string .= '<div class="test_time_left">
                             <div class="time_label">Time Remaining</div>
                             <div class="test_time_content">
-                                <i class="fa fa-clock-o"></i>
+                                <i data-lucide="clock"></i>
                                 <span id="time_left">' . $time_format . 's</span>
                             </div>
                          </div>';

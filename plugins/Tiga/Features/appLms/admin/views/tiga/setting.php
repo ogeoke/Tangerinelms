@@ -434,9 +434,9 @@
                                         <td>' . (!empty($notification['end_date']) ? \Format::date($notification['end_date'], 'date') : '') . '</td>
                                         <td>' . ($notification['status'] == 1 ? '<label class="label label-success">Enabled</label>' : '<label class="label label-danger">Disabled</label>') . '</td>
                                         <td>
-                                            <a style="color:white;" class="btn btn-primary btn-edit-confirm btn-sm" title="Edit" href="index.php?r=alms/tiga/edit_notification&id=' . $notification['id'] . '"><i class="fa fa-edit"></i></a>
-                                            <a style="color:white;" class="btn btn-success btn-view btn-sm" title="View" href="index.php?r=alms/tiga/view_notification&id=' . $notification['id'] . '"><i class="fa fa-eye"></i></a>
-                                            <a style="color:white;" class="btn btn-danger btn-delete-confirm btn-sm" title="Delete" href="index.php?r=alms/tiga/delete_notification&id=' . $notification['id'] . '" onclick="return deleteItem(this);"><i class="fa fa-trash"></i></a>
+                                            <a style="color:white;" class="btn btn-primary btn-edit-confirm btn-sm" title="Edit" href="index.php?r=alms/tiga/edit_notification&id=' . $notification['id'] . '"><i data-lucide="pencil"></i></a>
+                                            <a style="color:white;" class="btn btn-success btn-view btn-sm" title="View" href="index.php?r=alms/tiga/view_notification&id=' . $notification['id'] . '"><i data-lucide="eye"></i></a>
+                                            <a style="color:white;" class="btn btn-danger btn-delete-confirm btn-sm" title="Delete" href="index.php?r=alms/tiga/delete_notification&id=' . $notification['id'] . '" onclick="return deleteItem(this);"><i data-lucide="trash-2"></i></a>
 
                                         </td>
                                     </tr>';
@@ -476,7 +476,7 @@
                                         <td>
                                             <div class="btn-group">
                                                 <button type="button" class="forma-button dropdown-toggle" data-toggle="dropdown">
-                                                <i class="fa fa-cog"></i>
+                                                <i data-lucide="settings"></i>
                                                 </button>
                                                 <ul class="dropdown-menu">
                                                     ' . $assignUserButton . '
@@ -525,7 +525,7 @@
                                         <td>
                                             <div class="btn-group">
                                                 <button type="button" class="forma-button dropdown-toggle" data-toggle="dropdown">
-                                                <i class="fa fa-cog"></i>
+                                                <i data-lucide="settings"></i>
                                                 </button>
                                                 <ul class="dropdown-menu">
                                                     ' . $assignUserButton2 . '
@@ -589,7 +589,7 @@
                                                                                 data-badgetitle="<?= htmlspecialchars($badge['title']) ?>"
                                                                                 data-badgetype="<?= htmlspecialchars($badge['type']) ?>"
                                                                         >
-                                                                            <i class="fa fa-edit"></i>
+                                                                            <i data-lucide="pencil"></i>
                                                                         </a>
                                                                     </li>
                                                                 </ul>
@@ -685,7 +685,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <!--                    <small id="icon-msg" style="color:red;" class="hidden">Please select badge icon</small>-->
 <!--                </div>-->
 <!--                <button type="button" id="resetBadgeBtn" class="forma-button__action forma-delete btn-sm float-end">-->
-<!--                    <i class="fa fa-refresh me-1"></i>Reset to default</button>-->
+<!--                    <i data-lucide="refresh-cw" class="me-1"></i>Reset to default</button>-->
 <!--                --><?php //echo Form::CloseForm(); ?>
 <!--            </div>-->
 <!--            <div class="modal-footer modal-footer-uniform">-->
@@ -730,7 +730,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         <div id="badgeOverlay"
                              class="position-absolute top-0 start-0 w-p100 h-p100 d-flex flex-column align-items-center justify-content-center text-muted"
                              style="background:rgba(255,255,255,0.8); opacity:0; transition:opacity 0.3s;">
-                            <i class="fa fa-upload fa-lg mb-1"></i>
+                            <i data-lucide="upload" class="mb-1"></i>
                             <small>Click or drag to upload<br>(200×200px square) badge image</small>
                         </div>
                         <input type="file" id="badgefile" name="badgefile" accept="image/png,image/jpeg,image/jpg,image/gif" class="d-none">
@@ -740,7 +740,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 </div>
 
                 <button type="button" id="resetBadgeBtn" class="forma-button__action forma-delete btn-sm float-end">
-                    <i class="fa fa-refresh me-1"></i>Reset to default
+                    <i data-lucide="refresh-cw" class="me-1"></i>Reset to default
                 </button>
 
                 <?php echo Form::CloseForm(); ?>

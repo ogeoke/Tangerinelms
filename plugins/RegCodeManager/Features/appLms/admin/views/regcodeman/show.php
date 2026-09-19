@@ -62,12 +62,12 @@
                                     <td>
                                         <div class="action_buttons">
                                             <a class="forma-button btn-view btn-sm" title="Resend Mail" href="index.php?r=alms/regcodeman/resend&id=<?= (int)$data['id'] ?>">
-                                                <i class="fa fa-envelope"></i>
+                                                <i data-lucide="mail"></i>
                                             </a>
                                             <a class="forma-button__action forma-delete btn-sm ms-2" title="Delete Code"
                                                 href="index.php?r=alms/regcodeman/delete&id=<?= (int)$data['id'] ?>"
                                                 onclick="return confirm('Are you sure you want to delete this code?')">
-                                                <i class="fa fa-trash"></i>
+                                                <i data-lucide="trash-2"></i>
                                             </a>
                                         </div>
                                     </td>

@@ -114,7 +114,7 @@ class CategoryFolderTree extends ClientTree
                 $is_leaf = ($right - $left) == 1;
                 $node_options = getNodeOptions($id_category, $is_leaf);
                 $label = end(explode('/', $path));
-                $icon = $is_leaf ? '<i class="fa fa-file"></i>' : '<i class="fa fa-folder"></i>';
+                $icon = $is_leaf ? '<i data-lucide="file"></i>' : '<i data-lucide="folder"></i>';
                 $ref[] = [
                     'type' => 'FolderNode',
                     'id' => $id_category,

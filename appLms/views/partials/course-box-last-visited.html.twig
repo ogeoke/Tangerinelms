@@ -3,7 +3,7 @@
 		{% block courseBoxCover %}
 			<div class="course-box__cover" {% if course.use_logo_in_courselist %} style="background-image: url('{{course.img_course}}');" {% endif %}>
 				<div class="course-box__overlay">
-					<i class="glyphicon glyphicon-option-horizontal" id="courseBoxOptions" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true"></i>
+					<i data-lucide="more-horizontal" id="courseBoxOptions" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true"></i>
 
 					{# Dropdown #}
 					<ul class="dropdown-menu" aria-labelledby="courseBoxOptions">
@@ -51,7 +51,7 @@
 							<div class="progress-bar progress-bar-warning{% if course.stats.perc_completed < 25 %} progress-bar-warning--black{% endif %}" role="progressbar" aria-valuenow="{{ course.stats.perc_completed }}"
 								aria-valuemin="0" aria-valuemax="100" style="width: {{ course.stats.perc_completed }}%;">
 								<span>{{ course.stats.perc_completed }}%</span>
-								<span class="glyphicon glyphicon-signal pull-right" aria-hidden="true"></span>
+								<i data-lucide="signal" class="pull-right" aria-hidden="true"></i>
 							</div>
 						</div>
 					</div>
@@ -152,8 +152,8 @@
 						{% endblock %}
 
 						{% block entercourse %}
-							<a class="course-box__cta__button forma-button" title="{{ course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }} {% else %}javascript:void(0);{% endif %} " rel={{ course.rel }}>
-								<span class="forma-button__label">Continue <i class="fa fa-arrow-right" style="margin-left: 5px;"></i></span>
+							<a class="course-box__cta__button forma-button{% if not course.canEnter %} forma-button--disabled{% endif %}" title="{{ course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }} {% else %}javascript:void(0);{% endif %} " rel={{ course.rel }}>
+								<span class="forma-button__label">{% if not course.canEnter %}<i data-lucide="lock"></i> {% endif %}Continue{% if course.canEnter %} <i data-lucide="arrow-right" style="margin-left: 5px;"></i>{% endif %}</span>
 							</a>
 						{% endblock %}
 					{% endif %}
@@ -164,3 +164,4 @@
 	</div>
 {% endblock %}
 
+{% include 'partials/course-card.html.twig' with { 'course': course, 'card_type': 'recently_viewed' } %}

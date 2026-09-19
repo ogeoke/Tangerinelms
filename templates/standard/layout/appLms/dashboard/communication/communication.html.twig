@@ -43,6 +43,11 @@
 						{{ block.data.title }}
 					{% endif %}
 				</h4>
+				<ul class="box-controls pull-right d-md-flex d-none">
+					<li>
+						<a href="index.php?r=lms/communication/show" class="btn btn-primary-light px-10">View All</a>
+					</li>
+				</ul>
 			</div>
 		</div>
 		<div class="box">
@@ -67,15 +72,22 @@
 							</div>
 
 							{% if c.description != '' %}
+								{% set description = c.description|striptags|trim %}
 								<div class="d-communication__desc">
-									{{c.description | raw}}
+									{{ description|slice(0, 250) }}{% if description|length > 250 %}...{% endif %}
 								</div>
+
+								{% if description|length > 250 %}
+									<a href="index.php?r=lms/communication/view&id_comm={{ c.id_comm }}" style="margin: 0 10px;">
+										View More
+									</a>
+								{% endif %}
 							{% endif %}
 
 							{% if c.type_of=='none' and c.dateAttempt==null %}
 								<a id="{{c.id_comm}}_none" href='javascript: mark_read({{c.id_comm}})' style="margin: 0 10px;">
 									<span>
-										<i class=" fa fa-bookmark" aria-hidden=" true"></i>
+										<i data-lucide="bookmark" aria-hidden=" true"></i>
 										{{ Lang_translate('_MARK_READ', 'message') }}</span>
 								</a>
 							{% endif %}
@@ -83,7 +95,7 @@
 							{% if c.type_of=='file'  %}
 								<a id="{{c.id_comm}}_comm_file_download" href='index.php?r=communication/playTask&id_comm={{c.id_comm}}' style="margin: 0 10px;">
 									<span>
-										<i class=" fa fa-download" aria-hidden=" true"></i>
+										<i data-lucide="download" aria-hidden=" true"></i>
 										{{ Lang_translate('_DOWNLOAD', 'standard') }}</span>
 								</a>
 							{% endif %}
@@ -91,18 +103,13 @@
 							{% if c.type_of=='scorm' %}
 								<a id="comm_file_scorm" class="js-scorm_lightbox" href='index.php?r=communication/playTask&id_comm={{c.id_comm}}' title="{{c.description | raw}}" style="margin: 0 10px;">
 									<span>
-										<i class=" fa fa-play-circle" aria-hidden=" true"></i>
+										<i data-lucide="circle-play" aria-hidden=" true"></i>
 										{{ Lang_translate('_PLAY', 'standard') }}</span>
 								</a>
 							{% endif %}
 						</div>
 					{% endfor %}
 
-					{% if block.data.show_button %}
-						<a class="forma-button   d-button--cert text-center" title="" href="{{ block.link }}">
-							<span class="forma-button__label">{{ Lang_translate('_COMMUNICATIONS', 'standard') }}</span>
-						</a>
-					{% endif %}
 				{% endif %}
 			</div>
 		</div>
@@ -133,10 +140,12 @@
 					$('#' + ret.id_comm + '_note').html(now);
 					const $icon = $('#' + ret.id_comm + '_none');
 
-					$icon.removeClass('fa-envelope')           // Unread icon
-							.addClass('fa-envelope-open')         // Read icon
-							.attr('title', 'Read')                // tooltip
-							.hide();
+					var readIcon = $icon.find('[data-lucide]')[0];
+					if (readIcon) {
+						readIcon.setAttribute('data-lucide', 'mail-open');
+						lucide.createIcons({root: $icon[0]});
+					}
+					$icon.attr('title', 'Read').hide();
 				}
 
 				// if(ret.type_of=="file"){

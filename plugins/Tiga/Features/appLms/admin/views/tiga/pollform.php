@@ -59,7 +59,7 @@
                                                 <div class="option-group d-flex align-items-center mb-2 gap-2">
                                                     <label style="flex: 0 0 120px;">Option <?php echo $num; ?></label>
                                                     <input type="text" name="option_text[]" class="form-control" placeholder="Add Option" value="<?php echo $option_text['option_text']; ?>" style="flex: 1;">
-                                                    <button type="button" class="forma-button__action forma-delete remove-btn" title="Remove Option" onclick="removeOption(this)"><i class="fa fa-close"></i> </button>
+                                                    <button type="button" class="forma-button__action forma-delete remove-btn" title="Remove Option" onclick="removeOption(this)"><i data-lucide="x"></i> </button>
                                                 </div>
                                                 <?php
                                             }
@@ -68,7 +68,7 @@
                                                 <div class="option-group d-flex align-items-center mb-2 gap-2">
                                                     <label style="flex: 0 0 120px;">Option <?php echo $i; ?></label>
                                                     <input type="text" name="option_text[]" class="form-control" placeholder="Add Option" style="flex: 1;">
-                                                    <button type="button" class="forma-button__action forma-delete remove-btn" title="Remove Option" onclick="removeOption(this)"><i class="fa fa-close"></i> </button>
+                                                    <button type="button" class="forma-button__action forma-delete remove-btn" title="Remove Option" onclick="removeOption(this)"><i data-lucide="x"></i> </button>
                                                 </div>
                                             <?php }
                                         }

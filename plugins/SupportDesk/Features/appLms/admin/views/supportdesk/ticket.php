@@ -170,6 +170,12 @@
                             <span class="sd-info__value"><?php echo date('d M, Y', strtotime($ticket['created_at'])); ?></span>
                         </div>
 
+                        <div class="sd-info__row">
+                            <span class="sd-info__icon"><i class="bi bi-calendar-event"></i></span>
+                            <span class="sd-info__label">Reported On</span>
+                            <span class="sd-info__value"><?php echo date('d M, Y', strtotime(!empty($ticket['reported_on']) ? $ticket['reported_on'] : $ticket['created_at'])); ?></span>
+                        </div>
+
                         <?php if (!empty($ticket['due_date'])) { ?>
                             <div class="sd-info__row">
                                 <span class="sd-info__icon"><i class="bi bi-calendar-event"></i></span>
@@ -490,9 +496,8 @@
                     <div class="modal-body">
                         <input type="hidden" name="ticket_id" value="<?php echo $ticket['ticket_id']; ?>"/>
                         <div class="sd-reply-field">
-                            <?php
-                            echo Form::getTextarea('Response', 'description', 'description', '', false, '', '');
-                            ?>
+                            <label for="description" class="sd-field-label">Response</label>
+                            <?php echo Form::getInputTextarea('description', 'description', '', 'sd-deferred-editor', 7, 52); ?>
                         </div>
                         <div class="sd-reply-field">
                             <label for="status" class="sd-field-label">Status <span class="required">*</span></label>
@@ -511,7 +516,7 @@
                         <?php if (isSpecialUser()) { ?>
                             <div class="sd-reply-field sd-resolution-field" id="resolutionSummaryField" style="display: none;">
                                 <label for="resolution_summary" class="sd-field-label">Resolution Summary <span class="required">*</span></label>
-                                <?php echo Form::getTextarea('', 'resolution_summary', 'resolution_summary', '', false, '', ''); ?>
+                                <?php echo Form::getInputTextarea('resolution_summary', 'resolution_summary', '', 'sd-deferred-editor', 7, 52); ?>
                                 <small class="sd-field__help">Required when marking the ticket as Resolved. This summary is visible to the requester.</small>
                             </div>
                             <div class="sd-reply-field sd-internal-field">

@@ -5,6 +5,7 @@
 	<name>FacebookAuth</name>
 	<version>1.0</version>
 	<category>authentication</category>
+	<icon>key-round</icon>
 	<description>Facebook auth</description>
 	<link>http://www.joint-tech.it/</link>
 	<license>GNU General Public License version 2</license>

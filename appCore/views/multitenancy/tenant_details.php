@@ -10,7 +10,7 @@
                     </div>
                     <div class="col-auto">
                         <a href="index.php?r=adm/multitenancy/tenants" class="forma-button forma-button-v1">
-                            <i class="fa fa-arrow-left"></i> Back to List
+                            <i data-lucide="chevron-left"></i> Back to List
                         </a>
                     </div>
                 </div>
@@ -95,7 +95,13 @@
                             <table class="table table-bordered">
                                 <tr>
                                     <th>Package Name</th>
-                                    <td><?php echo htmlentities($tenant['subscription']['package_name']); ?></td>
+                                    <td><?php echo htmlentities($tenant['subscription']['package_name']); ?>
+                                        <?php if ($tenant['subscription']['min_users'] !== null && $tenant['subscription']['max_users'] !== null): ?>
+                                            <span class="badge bg-warning ms-2">
+                                                <?php echo (int)$tenant['subscription']['min_users']; ?> - <?php echo (int)$tenant['subscription']['max_users']; ?> users
+                                            </span>
+                                        <?php endif; ?>
+                                    </td>
                                 </tr>
                                 <tr>
                                     <th>Status</th>
@@ -186,7 +192,7 @@
                             </div>
 
                             <button type="submit" class="forma-button forma-button-v1">
-                                <i class="fa fa-save"></i> Save Plugin Access
+                                <i data-lucide="save"></i> Save Plugin Access
                             </button>
                         </form>
                     </div>
@@ -198,7 +204,7 @@
                         <input type="hidden" name="authentic_request" value="<?php echo \Util::getSignature(); ?>">
                         <button type="button" onclick="confirmDeleteTenant('<?php echo htmlentities($tenant['title'], ENT_QUOTES); ?>')"
                        class="btn btn-danger float-right">
-                        <i class="fa fa-trash"></i> Delete Tenant
+                        <i data-lucide="trash-2"></i> Delete Tenant
                     </button>
                     </form>
                 </div>

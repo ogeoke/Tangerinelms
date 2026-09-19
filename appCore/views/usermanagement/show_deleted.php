@@ -39,18 +39,18 @@ echo getTitleArea([
 ));*/
 
 $icon_details = '<span class="ico-sprite subs_view"><span>' . Lang::t('_DETAILS', 'standard') . '</span></span>';
-$icon_restore = '<i class="fa fa-refresh me-2"></i><span>';
+$icon_restore = '<i data-lucide="refresh-cw" class="me-2"></i><span>';
 
 $rel_action_over =
     '<a id="restore_multi_over" href="ajax.adm_server.php?r=' . $this->link . '/restore_deleted">'
-    . '<i class="fa fa-refresh me-2"></i><span> Restore Selected</span>'
+    . '<i data-lucide="refresh-cw" class="me-2"></i><span> Restore Selected</span>'
     . '</a>'
     . '<span class="ma_selected_users">'
     . '<b id="num_users_selected_top">' . (int) (isset($num_users_selected) ? $num_users_selected : '0') . '</b> ' . Lang::t('_SELECTED', 'admin_directory')
     . '</span>';
 
 $rel_action_bottom = '<a id="restore_multi_bottom" href="ajax.adm_server.php?r=' . $this->link . '/restore_deleted">'
-    . '<i class="fa fa-refresh me-2"></i><span> Restore Selected</span>'
+    . '<i data-lucide="refresh-cw" class="me-2"></i><span> Restore Selected</span>'
     . '</a>'
     . '<span class="ma_selected_users">'
     . '<b id="num_users_selected_bottom">' . (int) (isset($num_users_selected) ? $num_users_selected : '0') . '</b> ' . Lang::t('_SELECTED', 'admin_directory')
@@ -71,7 +71,7 @@ $params = [
         ['key' => 'email', 'label' => Lang::t('_EMAIL', 'standard'), 'sortable' => true],
         ['key' => 'deletion_date', 'label' => Lang::t('_DELETION_DATE', 'profile'), 'sortable' => true],
         ['key' => 'deleted_by', 'label' => Lang::t('_DELETED_BY', 'profile'), 'sortable' => true],
-        ['key' => 'restore', 'label' => '<i class="fa fa-refresh me-2"></i>Restore', 'formatter' => 'DeletedManagement.restoreFormatter', 'className' => 'img-cell'],
+        ['key' => 'restore', 'label' => '<i data-lucide="refresh-cw" class="me-2"></i>Restore', 'formatter' => 'DeletedManagement.restoreFormatter', 'className' => 'img-cell'],
     ],
     'fields' => ['id', 'userid', 'firstname', 'lastname', 'email', 'deletion_date', 'deleted_by'],
     'generateRequest' => 'DeletedManagement.requestBuilder',

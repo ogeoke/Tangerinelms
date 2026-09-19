@@ -705,13 +705,13 @@ document.addEventListener("DOMContentLoaded", () => {
             
                 <!-- Row 2: Bold/Italic/Align/Clone/Delete -->
                 <div class="tc-row">
-                  <div id="tc-bold" class="tc-btn small"><i class="fa-solid fa-bold"></i></div>
-                  <div id="tc-italic" class="tc-btn small"><i class="fa-solid fa-italic"></i></div>
-                  <div id="tc-align-left" class="tc-btn small"><i class="fa-solid fa-align-left"></i></div>
-                  <div id="tc-align-center" class="tc-btn small"><i class="fa-solid fa-align-center"></i></div>
-                  <div id="tc-align-right" class="tc-btn small"><i class="fa-solid fa-align-right"></i></div>
-                  <div id="tc-clone" class="tc-btn small"><i class="fa-solid fa-clone"></i></div>
-                  <div id="tc-delete" class="tc-btn small"><i class="fa-solid fa-trash"></i></div>
+                  <div id="tc-bold" class="tc-btn small"><i data-lucide="bold"></i></div>
+                  <div id="tc-italic" class="tc-btn small"><i data-lucide="italic"></i></div>
+                  <div id="tc-align-left" class="tc-btn small"><i data-lucide="align-left"></i></div>
+                  <div id="tc-align-center" class="tc-btn small"><i data-lucide="align-center"></i></div>
+                  <div id="tc-align-right" class="tc-btn small"><i data-lucide="align-right"></i></div>
+                  <div id="tc-clone" class="tc-btn small"><i data-lucide="copy"></i></div>
+                  <div id="tc-delete" class="tc-btn small"><i data-lucide="trash-2"></i></div>
                 </div>
               </div>
             
@@ -719,13 +719,13 @@ document.addEventListener("DOMContentLoaded", () => {
               <div class="tc-panel" id="tc-shape-panel">
                 <div class="tc-row">
                   <div class="tc-shape-dropdown">
-                    <span id="tc-shape-current"><i class="fa-solid fa-shapes"></i> Shape <i class="fa fa-chevron-down"></i> </span>
+                    <span id="tc-shape-current"><i data-lucide="shapes"></i> Shape <i data-lucide="chevron-down"></i> </span>
                   </div>
                   <div class="tc-color"><input id="tc-fill" type="color"></div>
                   <div class="tc-color"><input id="tc-stroke" type="color"></div>
                   <input id="tc-border-width" type="number" min="0" step="1" class="tc-number tc-input" style="width:70px" />
-                  <div id="tc-clone-shape" class="tc-btn small"><i class="fa-solid fa-clone"></i></div>
-                  <div id="tc-delete-shape" class="tc-btn small"><i class="fa-solid fa-trash"></i></div>
+                  <div id="tc-clone-shape" class="tc-btn small"><i data-lucide="copy"></i></div>
+                  <div id="tc-delete-shape" class="tc-btn small"><i data-lucide="trash-2"></i></div>
                 </div>
             
                 <!-- Shape gallery -->
@@ -739,10 +739,10 @@ document.addEventListener("DOMContentLoaded", () => {
             <div class="tc-panel" id="tc-image-panel">
                 <div class="tc-row">
                     <div id="tc-replace-image" class="tc-btn small w-p75">
-                        <i class="fa-solid fa-image me-2"></i> Replace
+                        <i data-lucide="image" class="me-2"></i> Replace
                     </div>
                     <input id="tc-image-input" type="file" accept="image/*" style="display:none" />
-                    <div id="tc-delete-image" class="tc-btn small"><i class="fa-solid fa-trash"></i></div>
+                    <div id="tc-delete-image" class="tc-btn small"><i data-lucide="trash-2"></i></div>
                 </div>
             </div>
             
@@ -750,7 +750,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <div class="tc-panel" id="tc-qr-panel">
                 <div class="tc-row">
                     <div id="tc-delete-qr" class="tc-btn small w-p100">
-                        <i class="fa-solid fa-trash me-2"></i> Remove
+                        <i data-lucide="trash-2" class="me-2"></i> Remove
                     </div>
                 </div>
             </div>

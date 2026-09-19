@@ -426,6 +426,8 @@
         <key id="competences&amp;_ASSIGN_USER_TITLE" attributes="" save_date="2020-09-15 14:47:12"><![CDATA[Assign competence requirements to users]]></key>
         <key id="competences&amp;_COMPETENCE_OBTAINED" attributes="" save_date="2020-09-15 14:47:12"><![CDATA[Obtained]]></key>
         <key id="competences&amp;_COMPETENCES_REQUIRED" attributes="" save_date="2020-09-15 14:47:12"><![CDATA[Required]]></key>
+        <key id="competences&amp;_NO_COMPETENCES_FOUND" attributes="" save_date="2026-09-17 00:00:00"><![CDATA[No competences yet]]></key>
+        <key id="competences&amp;_NO_COMPETENCES_FOUND_DESC" attributes="" save_date="2026-09-17 00:00:00"><![CDATA[You haven't earned any competences yet. Your achieved competences will appear here as you progress through your learning.]]></key>
         <key id="competences&amp;_COMPETENCES_TYPOLOGY_ATTITUDE" attributes="" save_date="2020-09-15 14:47:12"><![CDATA[Attitude]]></key>
         <key id="competences&amp;_COMPETENCES_TYPOLOGY_KNOWLEDGE" attributes="" save_date="2020-09-15 14:47:12"><![CDATA[Knowledge]]></key>
         <key id="competences&amp;_COMPETENCES_TYPOLOGY_SKILL" attributes="" save_date="2020-09-15 14:47:12"><![CDATA[Skill]]></key>

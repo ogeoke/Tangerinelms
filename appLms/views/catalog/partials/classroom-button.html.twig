@@ -4,7 +4,7 @@
             {% if course.waiting %}
                 <a class="forma-button forma-button--disabled inherit-border" href="javascript:void(0);" title="{{ course.name }}">
                     <span class="forma-button__label">
-                        {{ Lang_translate('_WAITING', 'catalogue') }}
+                        <i data-lucide="lock"></i> {{ Lang_translate('_WAITING', 'catalogue') }}
                     </span>
                 </a>
             {% else %}
@@ -12,12 +12,12 @@
                     <a class="forma-button course-box__cta__button" style="border-radius: 0" title="{{ course.name }}"
                        href="{{ config.url.appLms }}/index.php?modname=course&op=aula&idCourse={{ course.idCourse }}"
                        rel="{{ course.rel }}">
-                        <span class="forma-button__label">{{ Lang_translate('_USER_STATUS_ENTER', 'catalogue') }} <i class="fa fa-arrow-right" style="margin-left: 5px;"></i></span>
+                        <span class="forma-button__label">{{ Lang_translate('_USER_STATUS_ENTER', 'catalogue') }} <i data-lucide="arrow-right" style="margin-left: 5px;"></i></span>
                     </a>
                 {% else %}
                     <a class="forma-button forma-button--disabled inherit-border" rel="{{ course.rel }}" href="javascript:void(0);">
                         <span class="forma-button__label">
-                            {{ Lang_translate('_DISABLED', 'course') }}
+                            <i data-lucide="lock"></i> {{ Lang_translate('_DISABLED', 'course') }}
                         </span>
                     </a>
                 {% endif %}
@@ -30,30 +30,30 @@
                         rel="{{ course.rel }}" data-target="course-box__modal_{{ course.courseId }}"
                         onclick ="chooseEdition({{ course.idCourse }})">
                             {% if course.subscribe_method == 2 %}
-                                <span class="forma-button__label">{{ Lang_translate('_SUBSCRIBE', 'catalogue') }} <i class="fa fa-arrow-right" style="margin-left: 5px;"></i></span>
+                                <span class="forma-button__label">{{ Lang_translate('_SUBSCRIBE', 'catalogue') }} <i data-lucide="arrow-right" style="margin-left: 5px;"></i></span>
                             {% else %}
                                 {% block classroom_moderate_enrollment %}
-                                    <span class="forma-button__label">{{ Lang_translate('_COURSE_S_MODERATE', 'catalogue') }} <i class="fa fa-arrow-right" style="margin-left: 5px;"></i></span>
+                                    <span class="forma-button__label">{{ Lang_translate('_COURSE_S_MODERATE', 'catalogue') }} <i data-lucide="arrow-right" style="margin-left: 5px;"></i></span>
                                 {% endblock %}
                             {% endif %}
                         </a>
                     {% endif %}
 
                 {% elseif course.subscribe_method == 0 %}
-                    <a class="forma-button course-box__cta__button" style="border-radius: 0" title="{{ course.name }}"
+                    <a class="forma-button course-box__cta__button forma-button--disabled inherit-border" style="border-radius: 0" title="{{ course.name }}"
                        rel="{{ course.rel }}" href="javascript:void(0);">
-                        <span class="forma-button__label">{{ Lang_translate('_COURSE_S_GODADMIN', 'catalogue') }}</span>
+                        <span class="forma-button__label"><i data-lucide="lock"></i> {{ Lang_translate('_COURSE_S_GODADMIN', 'catalogue') }}</span>
                     </a>
                 {% endif %}
             {% else %}
                 {% if course.in_cart %}
-                    <a href="javascript:void(0);" class="forma-button forma-button--primary">
+                    <a href="javascript:void(0);" class="forma-button">
                         <p class="forma-button__label">{{ Lang_translate('_COURSE_IN_CART', 'catalogue') }}</p>
                     </a>
                 {% else %}
-                    <a class="forma-button forma-button--secondary" href="javascript:;"
+                    <a class="forma-button course-box__cta__button" href="javascript:;"
                        onclick ="chooseEdition({{ course.idCourse }})">
-                        <span class="forma-button__label">{{ Lang_translate('_ADD_TO_CART', 'catalogue') }} <i class="fa fa-arrow-right" style="margin-left: 5px;"></i></span>
+                        <span class="forma-button__label">{{ Lang_translate('_ADD_TO_CART', 'catalogue') }} <i data-lucide="arrow-right" style="margin-left: 5px;"></i></span>
                     </a>
                 {% endif %}
 
@@ -64,12 +64,12 @@
             <a class="forma-button course-box__cta__button" style="border-radius: 0" title="{{ course.name }}"
                href="{{ config.url.appLms }}/index.php?modname=course&op=aula&idCourse={{ course.idCourse }}"
                rel="{{ course.rel }}">
-                <span class="forma-button__label">{{ Lang_translate('_USER_STATUS_ENTER', 'catalogue') }} <i class="fa fa-arrow-right" style="margin-left: 5px;"></i></span>
+                <span class="forma-button__label">{{ Lang_translate('_USER_STATUS_ENTER', 'catalogue') }} <i data-lucide="arrow-right" style="margin-left: 5px;"></i></span>
             </a>
         {% else %}
             <a class="forma-button course-box__cta__button forma-button--disabled inherit-border" href="javascript:void(0);" title="{{ course.name }}">
                 <span class="forma-button__label">
-                    {{ Lang_translate('_NO_AVAILABLE_EDITIONS', 'catalogue') }}
+                    <i data-lucide="lock"></i> {{ Lang_translate('_NO_AVAILABLE_EDITIONS', 'catalogue') }}
                 </span>
             </a>
         {% endif %}

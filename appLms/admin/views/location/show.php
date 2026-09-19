@@ -4,8 +4,8 @@
 	<?php
 $rel_action = [];
 if ($this->perm['mod']) {
-    $rel_action = ['<a id="addlocation_top" href="ajax.adm_server.php?r=alms/location/addmask" title="' . Lang::t('_ADD', 'standard') . '"><i class="fa fa-file-circle-plus me-5" title="' . Lang::t('_ADD', 'standard') . '"></i><span>' . Lang::t('_ADD', 'standard') . '</span></a>',
-                        '<a id="addlocation_bottom" href="ajax.adm_server.php?r=alms/location/addmask" title="' . Lang::t('_ADD', 'standard') . '"><i class="fa fa-file-circle-plus me-5" title="' . Lang::t('_ADD', 'standard') . '"></i><span>' . Lang::t('_ADD', 'standard') . '</span></a>',
+    $rel_action = ['<a id="addlocation_top" href="ajax.adm_server.php?r=alms/location/addmask" title="' . Lang::t('_ADD', 'standard') . '"><i data-lucide="file-plus-2" class="me-5" title="' . Lang::t('_ADD', 'standard') . '"></i><span>' . Lang::t('_ADD', 'standard') . '</span></a>',
+                        '<a id="addlocation_bottom" href="ajax.adm_server.php?r=alms/location/addmask" title="' . Lang::t('_ADD', 'standard') . '"><i data-lucide="file-plus-2" class="me-5" title="' . Lang::t('_ADD', 'standard') . '"></i><span>' . Lang::t('_ADD', 'standard') . '</span></a>',
     ];
 }
 
@@ -18,15 +18,15 @@ $this->widget('table', [
             'label' => Lang::t('_LOCATION', 'lms'),
             'sortable' => true, ],
         ['key' => 'location_classroom',
-            'label' => '<span><i class="fa fa-chalkboard-teacher" title="' . Lang::t('_CLASSROOM', 'classroom') . '"></i></span>',
+            'label' => '<span><i data-lucide="presentation" title="' . Lang::t('_CLASSROOM', 'classroom') . '"></i></span>',
             'formatter' => 'locationclassroom',
             'className' => 'img-cell', ],
         ['key' => 'location_mod',
-            'label' => '<span><i class="fa fa-edit" title="' . Lang::t('_MOD', 'standard') . '"></i></span>',
+            'label' => '<span><i data-lucide="pencil" title="' . Lang::t('_MOD', 'standard') . '"></i></span>',
             'formatter' => 'stdModify',
             'className' => 'img-cell', ],
         ['key' => 'location_del',
-            'label' => '<span><i class="fa fa-trash" title="' . Lang::t('_DEL', 'standard') . '"></i></span>',
+            'label' => '<span><i data-lucide="trash-2" title="' . Lang::t('_DEL', 'standard') . '"></i></span>',
             'formatter' => 'stdDelete',
             'className' => 'img-cell', ],
     ],
@@ -56,7 +56,7 @@ function locationclassroom(elLiner, oRecord, oColumn, oData) {
 		var id_location = oRecord.getData("id_location");
 		elLiner.innerHTML = '<a href="index.php?r=alms/location/show_classroom&amp;id_location='+id_location+'" '
 			+' title="<?php echo Lang::t('_CLASSROOM', 'classroom'); ?>">'
-			+'<i class="fa fa-chalkboard-teacher"></i></a>';
+			+'<i data-lucide="presentation"></i></a>';
 	}
 }
 

@@ -129,16 +129,16 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() && $session->get('
     foreach ($menu_module as $id_main => $menu) {
         $span = '';
         if ($cont == 0) {
-            $span = '<span class="glyphicon glyphicon-cloud"></span> ';
+            $span = '<i data-lucide="cloud"></i> ';
         }
         if ($cont == 1) {
-            $span = '<span class="glyphicon glyphicon-inbox"></span> ';
+            $span = '<i data-lucide="inbox"></i> ';
         }
         if ($cont == 2) {
-            $span = '<span class="glyphicon glyphicon-road"></span>';
+            $span = '<i data-lucide="route"></i>';
         }
         if ($cont == 3) {
-            $span = '<span class="glyphicon glyphicon-stats"></span> ';
+            $span = '<i data-lucide="chart-column"></i> ';
         }
 
         if (!empty($menu['submenu'])) {
@@ -366,7 +366,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() && $session->get('
             cout('<div class="col-sm-9" >', 'menu_over');
             cout('<div class="col-md-7"><div><h1>' . \FormaLms\lib\Forma::course()->getValue('name') . '</h1></div></div>
                         <div class="col-md-4"><div>' . $info_panel_progress . '</div></div>
-                        <div class="col-md-1"><div><br> <button type="button" class="btn btn-sm" data-bs-toggle="modal" data-bs-target="#formaModal"><span class="glyphicon glyphicon-stats"></span></button></div></div>
+                        <div class="col-md-1"><div><br> <button type="button" class="btn btn-sm" data-bs-toggle="modal" data-bs-target="#formaModal"><i data-lucide="chart-column"></i></button></div></div>
                         ', 'menu_over');
             cout('</div></div>&nbsp;', 'menu_over');
         } else {

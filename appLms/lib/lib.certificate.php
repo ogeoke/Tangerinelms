@@ -180,7 +180,7 @@ class Certificate
     {
         $query = 'SELECT ca.id_certificate, ca.id_course,'
             . '	ca.id_user, SUBSTRING(u.userid, 2,LEN(u.userid)-1) AS username,'
-            . '	u.lastname, u.firstname, co.code, cc.available_for_status,'
+            . '	u.lastname, u.firstname, co.code, ce.code AS cert_code, cc.available_for_status,'
             . '  co.name AS course_name, ce.name AS cert_name,'
             . '	cu.status, co.date_begin, co.date_end, cu.date_inscr,'
             . '	cu.date_complete, ca.on_date, ca.cert_file'
@@ -258,7 +258,7 @@ class Certificate
     {
         $query = 'SELECT ce.id_certificate, co.idCourse AS id_course, co.permCloseLO as perm_close_lo,'
             . ' u.idst AS id_user, SUBSTRING(u.userid, 2, LEN(u.userid)-1) AS username,'
-            . ' u.lastname, u.firstname, co.code, cc.available_for_status,'
+            . ' u.lastname, u.firstname, co.code, ce.code AS cert_code, cc.available_for_status,'
             . ' co.name AS course_name, cc.point_required, ce.name AS cert_name,'
             . ' cu.status, co.date_begin, co.date_end, cu.date_inscr,'
             . ' cu.date_complete, NULL AS on_date, NULL AS cert_file'
@@ -722,7 +722,7 @@ class Certificate
         return true;
     }
 
-    public function getSubstitutionArray($id_user, $id_course, $id_meta = 0)
+    public function getSubstitutionArray($id_user, $id_course, $id_meta = 0, $id_certificate = 0)
     {
         $query_certificate = 'SELECT file_name, class_name FROM %lms_certificate_tags';
         $re = sql_query($query_certificate);
@@ -740,7 +740,143 @@ class Certificate
             }
         }
 
+        // CertificateSubs_Course::getSubstitution() mints an ephemeral [cert_number]
+        // on every call (see certificate.course.php), which is why repeated calls to
+        // this method used to return a different number for the same certificate.
+        // Overwrite it here with the permanent, persisted value: this method is the
+        // single place every caller (web UI and mobile API) funnels through.
+        if ((int)$id_meta === 0 && array_key_exists('[cert_number]', $subst)) {
+            $resolvedCertificateId = (int)$id_certificate > 0
+                ? (int)$id_certificate
+                : $this->resolveCertificateIdForAssignment((int)$id_course, (int)$id_user);
+
+            if ($resolvedCertificateId > 0) {
+                $certNumber = $this->getOrCreateCertificateNumber($resolvedCertificateId, (int)$id_course, (int)$id_user);
+                $subst['[cert_number]'] = $certNumber;
+                $subst['[cert_verification_url]'] = $this->buildVerificationUrl($certNumber);
+            }
+        }
+
         return $subst;
+    }
+
+    /**
+     * Return the permanent certificate number for this (id_certificate, id_course,
+     * id_user) assignment, generating and persisting one on first access.
+     * Concurrency-safe: if two requests race to create the number for the same
+     * assignment, the primary key on learning_certificate_number lets only one
+     * INSERT succeed; the loser re-reads and reuses the winner's value.
+     */
+    public function getOrCreateCertificateNumber($id_certificate, $id_course, $id_user)
+    {
+        $id_certificate = (int)$id_certificate;
+        $id_course = (int)$id_course;
+        $id_user = (int)$id_user;
+
+        $existing = $this->fetchCertificateNumber($id_certificate, $id_course, $id_user);
+        if ($existing !== null) {
+            return $existing;
+        }
+
+        $candidate = $this->generateCertificateNumberValue($id_user, $id_course);
+        $insert = 'INSERT INTO %lms_certificate_number'
+            . ' (id_certificate, id_course, id_user, cert_number, created_at)'
+            . ' VALUES (' . $id_certificate . ', ' . $id_course . ', ' . $id_user . ', '
+            . "'" . sanitizeData($candidate) . "', '" . date('Y-m-d H:i:s') . "')";
+
+        if (sql_query($insert)) {
+            return $candidate;
+        }
+
+        // Insert failed, most likely a duplicate-key conflict from a concurrent
+        // request for the same assignment. Reuse whatever it persisted.
+        return $this->fetchCertificateNumber($id_certificate, $id_course, $id_user) ?? $candidate;
+    }
+
+    private function fetchCertificateNumber($id_certificate, $id_course, $id_user)
+    {
+        $query = 'SELECT cert_number FROM %lms_certificate_number'
+            . ' WHERE id_certificate = ' . (int)$id_certificate
+            . ' AND id_course = ' . (int)$id_course
+            . ' AND id_user = ' . (int)$id_user;
+        $res = sql_query($query);
+        if ($res && ($row = sql_fetch_assoc($res)) && !empty($row['cert_number'])) {
+            return $row['cert_number'];
+        }
+
+        return null;
+    }
+
+    private function resolveCertificateIdForAssignment($id_course, $id_user)
+    {
+        $query = 'SELECT DISTINCT id_certificate FROM %lms_certificate_assign'
+            . ' WHERE id_course = ' . (int)$id_course
+            . ' AND id_user = ' . (int)$id_user;
+        $res = sql_query($query);
+
+        $ids = [];
+        while ($res && ($row = sql_fetch_row($res))) {
+            $ids[] = (int)$row[0];
+        }
+
+        return count($ids) === 1 ? $ids[0] : 0;
+    }
+
+    private function generateCertificateNumberValue($id_user, $id_course)
+    {
+        $input = $id_user . '-' . $id_course . '-' . microtime(true) . '-' . random_int(0, PHP_INT_MAX);
+        $hash = hash('sha256', $input);
+        $base36 = base_convert(substr($hash, 0, 12), 16, 36);
+
+        return strtoupper($base36);
+    }
+
+    private function buildVerificationUrl($certNumber)
+    {
+        return rtrim(getSiteUrl(), '/') . '/index.php?r=' . _verifycert_ . '&cert_number=' . rawurlencode($certNumber);
+    }
+
+    public function verifyCertificateNumber($certNumber)
+    {
+        $certNumber = strtoupper(trim((string)$certNumber));
+        if ($certNumber === '' || !preg_match('/^[A-Z0-9]{1,64}$/', $certNumber)) {
+            return null;
+        }
+
+        $query = 'SELECT id_certificate, id_course, id_user FROM %lms_certificate_number'
+            . " WHERE cert_number = '" . sql_escape_string($certNumber) . "'";
+        $res = sql_query($query);
+        $number = $res ? sql_fetch_assoc($res) : null;
+        if (!$number) {
+            return null;
+        }
+
+        $idCertificate = (int)$number['id_certificate'];
+        $idCourse = (int)$number['id_course'];
+        $idUser = (int)$number['id_user'];
+
+        $assignments = $this->getAssigned([
+            'id_certificate' => $idCertificate,
+            'id_course' => $idCourse,
+            'id_user' => $idUser,
+        ]);
+        $assignment = $assignments[0] ?? null;
+        if (!$assignment) {
+            return null;
+        }
+
+        $recipientName = trim((string)($assignment['firstname'] ?? '') . ' ' . (string)($assignment['lastname'] ?? ''));
+
+        return [
+            'certNumber' => $certNumber,
+            'certificateName' => (string)($assignment['cert_name'] ?? ''),
+            'courseName' => (string)($assignment['course_name'] ?? ''),
+            'recipientName' => $recipientName,
+            'issueDate' => !empty($assignment['on_date']) ? $assignment['on_date'] : null,
+            'completionDate' => !empty($assignment['date_complete']) ? $assignment['date_complete'] : null,
+            // Structured for a future 'revoked'/'expired' status; only 'valid' exists today.
+            'status' => 'valid',
+        ];
     }
 
     private function cleanSpecialChars($stringArray)
@@ -1214,8 +1350,9 @@ class Certificate
 
     public function getCertificate($id_certificate)
     {
+        $tenantQuery = getTenantQuery('%lms_certificate');
         $query = "SELECT id_certificate, code, name, description, base_language, cert_structure, orientation, bgimage, meta, user_release, created_at, updated_at, tenant_id FROM %lms_certificate 
-        WHERE id_certificate = " . (int)$id_certificate;
+        WHERE id_certificate = " . (int)$id_certificate . $tenantQuery;
 
         $result = sql_query($query);
 

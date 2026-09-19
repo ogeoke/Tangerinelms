@@ -45,6 +45,8 @@ class API
 
     protected $needAuthentication = true;
     protected $authenticated = false;
+    /** @var int|null User idst resolved from the validated API token. */
+    protected $authenticatedUserId = null;
     protected $buffer = '';
     protected \Symfony\Component\HttpFoundation\Request $request;
     public string $_buffer;
@@ -156,6 +158,8 @@ class API
                         return $result;
                     }
 
+                    $this->authenticatedUserId = (int)$data['id_user'];
+
                     // Hard-gate 2FA: a token still pending 2FA verification may only be used
                     // by the auth/twofa modules until the user completes the 2FA challenge.
                     // The gate only applies while the ENABLE_API_2FA env flag is on, so
@@ -195,6 +199,12 @@ class API
         }
 
         return $result;
+    }
+
+    /** Return the user identity established by token authentication. */
+    protected function getAuthenticatedUserId()
+    {
+        return $this->authenticatedUserId;
     }
 
     /**
@@ -257,6 +267,29 @@ class API
         return $baseUrl . '/' . ltrim($url, '/');
     }
 
+    /** Return only the web-relative path for a local or absolute asset URL. */
+    protected function normalizeWebPath($url)
+    {
+        if (empty($url)) {
+            return $url;
+        }
+
+        $url = str_replace('\\', '/', trim((string)$url));
+        if (preg_match('#^https?://#i', $url)) {
+            $path = parse_url($url, PHP_URL_PATH);
+            $query = parse_url($url, PHP_URL_QUERY);
+            $url = is_string($path) ? $path : '';
+            if ($query !== null && $query !== false && $query !== '') {
+                $url .= '?' . $query;
+            }
+        }
+
+        $url = preg_replace('#\.\./|\./#', '/', $url);
+        $url = preg_replace('#/+#', '/', $url);
+
+        return '/' . ltrim($url, '/');
+    }
+
     private function getValuesFromParams($params)
     {
         $params_to_check = [];
@@ -299,6 +332,15 @@ class API
 
     private function populateParams($params)
     {
+        $query = $_GET;
+        unset($query[_REST_PARAM_NAME], $query['auth'], $query['idst'], $query['userid']);
+        $params = $this->fillParamsFrom($params, $query);
+        if (stripos((string)($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json') === 0) {
+            $json = json_decode((string)$this->request->getContent(), true);
+            if (is_array($json)) {
+                $params = $this->fillParamsFrom($params, $json);
+            }
+        }
         $params = $this->fillParamsFrom($params, $_POST);
         $params = $this->checkExternalUser($params, $_POST);
         $params = $this->normalizeUsernameToUserid($params);

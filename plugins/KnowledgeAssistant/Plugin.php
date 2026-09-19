@@ -16,6 +16,8 @@ class Plugin extends \FormaPlugin
             return;
         }
         $loaded = true;
+        $repositoryPlugin = _plugins_ . '/KnowledgeRepository/Plugin.php';
+        if (is_file($repositoryPlugin)) require_once $repositoryPlugin;
         $pluginAutoload = __DIR__ . '/vendor/autoload.php';
         if (is_file($pluginAutoload)) {
             require_once $pluginAutoload;
@@ -30,6 +32,13 @@ class Plugin extends \FormaPlugin
                 require_once $file;
             }
         });
+    }
+
+    public static function repositoryAvailable(): bool
+    {
+        self::bootstrap();
+        return class_exists('Plugin\\KnowledgeRepository\\Plugin', false)
+            && \Plugin\KnowledgeRepository\Plugin::isAvailable();
     }
 
     public static function install()
@@ -99,7 +108,7 @@ class Plugin extends \FormaPlugin
                 'name' => '_KNOWLEDGE_ASSISTANT',
                 'idParent' => null,
                 'ofPlatform' => 'lms',
-                'image' => '<i class="icon-Chat2"><span class="path1"></span><span class="path2"></span></i>',
+                'image' => '<i data-lucide="bot-message-square"></i>',
             ],
             ['moduleName' => 'knowledgeassistant', 'defaultName' => '_KNOWLEDGE_ASSISTANT', 'associatedToken' => 'view', 'mvcPath' => 'lms/knowledgeassistant/show', 'ofPlatform' => 'lms'],
             array_filter([$acl->getGroupST('/framework/level/godadmin'), $acl->getGroupST('/framework/level/admin'), $acl->getGroupST('/framework/level/user')])

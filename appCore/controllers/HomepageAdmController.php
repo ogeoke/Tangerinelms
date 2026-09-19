@@ -40,12 +40,14 @@ class HomepageAdmController extends AdmController
         $multitenancyModel = new MultitenancyAdm();
         $packages = $multitenancyModel->getAllPackages(true, true);
         $currencyIcon = $multitenancyModel->getCurrencyIcon();
+        $courseLibrary = $multitenancyModel->getCourseLibrary();
         $params = [
             'packages' => $packages,
             'currencyIcon' => $currencyIcon,
             'multitenancyModel' => $multitenancyModel,
             'exchangeRate' => $this->fetchExchangeRate(),
-            'isNigeria' => $this->isVisitorFromNigeria()
+            'isNigeria' => $this->isVisitorFromNigeria(),
+            'courseLibrary' => $courseLibrary
         ];
 
         $this->render('landing', $params);
@@ -145,6 +147,45 @@ class HomepageAdmController extends AdmController
     {
         $params = [];
         $this->render('terms', $params);
+    }
+
+    public function verifycert()
+    {
+        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
+
+        $submittedRaw = FormaLms\lib\Get::req('cert_number', DOTY_STRING, '');
+        $submitted = trim((string)$submittedRaw) !== '';
+        $certNumber = strtoupper(trim((string)$submittedRaw));
+
+        $result = null;
+        if ($submitted) {
+            $certificate = new Certificate();
+            $verified = $certificate->verifyCertificateNumber($certNumber);
+            if ($verified) {
+                $result = [
+                    'valid' => true,
+                    'certNumber' => $verified['certNumber'],
+                    'certificateName' => $verified['certificateName'],
+                    'courseName' => $verified['courseName'],
+                    'recipientName' => $verified['recipientName'],
+                    'issueDate' => $verified['issueDate'] ? Format::date($verified['issueDate'], 'date') : null,
+                    'completionDate' => $verified['completionDate'] ? Format::date($verified['completionDate'], 'date') : null,
+                    'status' => $verified['status'],
+                ];
+            } else {
+                $result = ['valid' => false];
+            }
+        }
+
+        $params = [
+            'submitted' => $submitted,
+            'certNumberInput' => $certNumber,
+            'result' => $result,
+            'verifyAction' => FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _verifycert_,
+        ];
+
+        $this->showSupportModal();
+        $this->render('verifycert', $params);
     }
 
     public function show()

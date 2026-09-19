@@ -6,4 +6,5 @@
     <version>1.0</version>
     <description>This plugin is used for logging failed emails within the Learning Management System (LMS).</description>
     <category>failmailslogger</category>
+    <icon>triangle-alert</icon>
 </plugin_manifest>

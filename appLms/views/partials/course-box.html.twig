@@ -1,9 +1,9 @@
 {% block courseBox %}
-	<div class="_course-box" data-course-id="{{ course.idCourse }}" title="{{ course.name }}" rel={{ course.rel }}>
+	<div class="course-card _course-box" data-course-id="{{ course.idCourse }}" title="{{ course.name }}" rel={{ course.rel }}>
 		{% block courseBoxCover %}
 			<div class="_course-box__cover" {% if course.use_logo_in_courselist %} style="background-image: url( '{{ course.img_course }}')" {% endif %}>
 				<div class="_course-box__overlay">
-					<i class="glyphicon glyphicon-option-horizontal" id="courseBoxOptions" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true"></i>
+					<i data-lucide="more-horizontal" id="courseBoxOptions" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true"></i>
 
 					{# Dropdown #}
 					<ul class="dropdown-menu" aria-labelledby="courseBoxOptions">
@@ -127,23 +127,17 @@
 					{% endif %}
 				{% else %}
 					{% block closingdate %}
-						<div class="_course-box__closingdate">
-							<div class="_course-box__closingdate__text">{{ Lang_translate('_CLOSING_DATE', 'course')|capitalize }}:</div>
-							<div class="_course-box__closingdate__value">
-								{% if course.dateClosing_year > 0 %}
-									{{ course.dateClosing_day }}
-									{{ course.dateClosing_month }}
-									{{ course.dateClosing_year }}
-								{% else %}
-									N\A
-								{% endif %}
+						{% if course.has_dates and (course.date_begin_formatted is defined and course.date_end_formatted is defined) and course.date_begin_formatted and course.date_end_formatted %}
+							<div class="course-card__dates">
+								<i data-lucide="calendar" class="course-card__dates-icon"></i>
+								<span class="course-card__dates-text">{{ course.date_begin_formatted }} &rarr; {{ course.date_end_formatted }}</span>
 							</div>
-						</div>
+						{% endif %}
 					{% endblock %}
 
 					{% block entercourse %}
-						<a class="course-box__cta__button forma-button" title="{{ course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }} {% else %}javascript:void(0);{% endif %} " rel={{ course.rel }}>
-							<span class="forma-button__label">{{ Lang_translate('_USER_STATUS_ENTER', 'catalogue') }} <i class="fa fa-arrow-right" style="margin-left: 5px;"></i></span>
+						<a class="course-box__cta__button forma-button{% if not course.canEnter %} forma-button--disabled{% endif %}" title="{{ course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }} {% else %}javascript:void(0);{% endif %} " rel={{ course.rel }}>
+							<span class="forma-button__label">{% if not course.canEnter %}<i data-lucide="lock"></i> {% endif %}{{ Lang_translate('_USER_STATUS_ENTER', 'catalogue') }}{% if course.canEnter %} <i data-lucide="arrow-right" style="margin-left: 5px;"></i>{% endif %}</span>
 						</a>
 					{% endblock %}
 				{% endif %}

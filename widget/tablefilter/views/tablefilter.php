@@ -25,7 +25,7 @@
                             <button type="submit" class="btn btn-default" id="<?php echo $id . '_filter_set2'; ?>"
                                     name="filter_set" title="<?php echo Lang::t('_SEARCH', 'standard'); ?>">
                                 <span class="screenreader"><?php echo Lang::t('_SEARCH', 'standard'); ?></span>
-                                <span class="glyphicon glyphicon-search"></span>
+                                <i data-lucide="search"></i>
                             </button>
                         </div>
                     </div>

@@ -322,6 +322,17 @@ class EventMessageComposer
             $mailTemplateHandler = new MailTemplateHandler();
             $mail_body = $mailTemplateHandler->getTemplate($lang_text,'body');
             if(!empty($mail_body)){
+                
+                if (isset($GLOBALS['course_descriptor']) && (strpos($mail_body, '[course_start_date]') !== false || strpos($mail_body, '[course_end_date]') !== false)) {
+                    if (!isset($arr_substitution['[course_start_date]'])) {
+                        $arr_substitution['[course_start_date]'] = $GLOBALS['course_descriptor']->getValue('date_begin');
+                    }
+
+                    if (!isset($arr_substitution['[course_end_date]'])) {
+                        $arr_substitution['[course_end_date]'] = $GLOBALS['course_descriptor']->getValue('date_end');
+                    }
+                }
+
                 $mail_body = HelperTool::shortCodeReplacer($mail_body, $arr_substitution);
                 $lang_text = $mail_body;
                 $simple_text =true;

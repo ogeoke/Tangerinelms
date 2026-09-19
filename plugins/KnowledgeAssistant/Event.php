@@ -5,6 +5,7 @@ use Plugin\KnowledgeAssistant\Analytics\KnowledgeUnansweredQuestionService;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatChunkRepository;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatEventRepository;
 
+require_once __DIR__ . '/Plugin.php';
 \Plugin\KnowledgeAssistant\Plugin::bootstrap();
 
 Events::listen('knowledge.repository.changed', static function ($event): void {
@@ -74,7 +75,7 @@ Events::listen('knowledge.repository.changed', static function ($event): void {
     $itemId = (int)($event['knowledge_item_id'] ?? 0);
     if ($itemId <= 0) return;
     try {
-        $item = \FormaLms\lib\Knowledge\KnowledgeService::getInstance()->getItemDetail($itemId);
+        $item = \Plugin\KnowledgeRepository\KnowledgeService::getInstance()->getItemDetail($itemId);
         if (($item['status'] ?? '') === 'published') {
             (new KnowledgeUnansweredQuestionService())->resolvePublishedKnowledge($itemId, (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
         }
@@ -122,7 +123,7 @@ Events::listen('knowledge.repository.rebuild', static function (): void {
 
 Events::listen('knowledge.repository.widget', static function (): void {
     if (!defined('LMS') || LMS !== true
-        || !\FormaLms\lib\Knowledge\KnowledgeRepositoryFeature::isEnabled()
+        || !\Plugin\KnowledgeAssistant\Plugin::repositoryAvailable()
         || !\Plugin\KnowledgeAssistant\Support\Settings::enabled()) {
         return;
     }

@@ -321,6 +321,8 @@ function saveTrackStatusChange($idUser, $idCourse, $status)
         $array_subst = [
             '[user]' => $acl_man->getUserName($idUser),
             '[course]' => $cd->getValue('name'),
+            '[course_start_date]' => $cd->getValue('date_begin'),
+            '[course_end_date]' => $cd->getValue('date_end'),
         ];
 
         $msg_composer = new EventMessageComposer();

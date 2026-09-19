@@ -950,6 +950,26 @@ VALUES ('" . $idCourse . "', '" . $id_module . "', '" . $id_main . "', '" . $i++
 
         $response = ['can' => true, 'reason' => '', 'expiring_in' => $expiring];
 
+        $privilegedCourseLevels = [
+            CourseLevel::COURSE_LEVEL_ADMIN,
+            CourseLevel::COURSE_LEVEL_TEACHER,
+            CourseLevel::COURSE_LEVEL_MENTOR,
+            CourseLevel::COURSE_LEVEL_TUTOR,
+        ];
+        $hasPrivilegedCourseLevel = in_array((int)($course['level'] ?? 0), $privilegedCourseLevels, true);
+        $hasPrivilegedUserLevel = in_array($userLevel, [ADMIN_GROUP_GODADMIN, ADMIN_GROUP_ADMIN], true);
+
+        if (!$hasPrivilegedCourseLevel
+            && !$hasPrivilegedUserLevel
+            && isset($course['waiting'])
+            && (int)$course['waiting'] >= 1
+        ) {
+            $response['can'] = false;
+            $response['reason'] = 'waiting';
+
+            return $response;
+        }
+
         if (array_key_exists((int) $course['idCourse'], $userCourses)) {
             $userCourse = $userCourses[$course['idCourse']];
 
@@ -977,6 +997,11 @@ VALUES ('" . $idCourse . "', '" . $id_module . "', '" . $id_main . "', '" . $i++
                     break;
                 default:
                     break;
+            }
+
+            if ($response['can'] && (!empty($userCourse['waiting']) || (int) $userCourse['status'] === 4)) {
+                $response['can'] = false;
+                $response['reason'] = 'waiting';
             }
 
             if ($response['can']) {

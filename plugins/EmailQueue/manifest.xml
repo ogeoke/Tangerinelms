@@ -6,4 +6,5 @@
     <version>1.0</version>
     <description>This plugin manages email queuing and logging within the Learning Management System (LMS).</description>
     <category>email</category>
+    <icon>mail</icon>
 </plugin_manifest>

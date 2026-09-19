@@ -10,7 +10,7 @@
                     </div>
                     <div class="col-auto">
                         <a href="index.php?r=adm/multitenancy/tenants" class="forma-button forma-button-v1">
-                            <i data-lucide="arrow-left"></i> Back to List
+                            <i data-lucide="chevron-left"></i> Back to List
                         </a>
                     </div>
                 </div>

@@ -5325,6 +5325,8 @@ mark.kr-highlight {
 }
 
 .kr-knowledge-card__view {
+    display:flex;
+    align-items: center;
     flex: 0 0 auto;
     color: var(--kr-primary);
     font-size: 12px;

@@ -50,6 +50,21 @@ class TangerineliveLmsController extends LmsController
         return _plugins_ . '/Tangerinelive/Features/appLms/views';
     }
 
+    private function logAuthorizationDenial(string $action, int $meetingId, ?int $userId = null): void
+    {
+        if ($userId === null) {
+            $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+            $userId = $currentUser ? (int)$currentUser->getIdST() : 0;
+        }
+
+        \ApplicationLogger::logError('Tangerinelive: authorization denied.', [
+            'component' => 'tangerinelive',
+            'action' => $action,
+            'meeting_id' => $meetingId,
+            'user_id' => $userId,
+        ]);
+    }
+
     public function show()
     {
         Util::get_css($this->cssPath, true, true);
@@ -80,11 +95,24 @@ class TangerineliveLmsController extends LmsController
         $currentUserId = $currentUser ? (int) $currentUser->getIdST() : 0;
         $isSuperAdmin = isSuperAdmin();
 
+        $baseQueryParams = [];
+        if ($filters['q'] !== '') $baseQueryParams['q'] = $filters['q'];
+        if ($filters['provider'] !== '') $baseQueryParams['provider'] = $filters['provider'];
+        if ($filters['status'] !== '') $baseQueryParams['status'] = $filters['status'];
+        $baseQueryParams['per_page'] = $filters['per_page'];
+
+        $paginationLinks = $this->buildPaginationLinks(
+            isset($pagination['current_page']) ? (int)$pagination['current_page'] : 1,
+            isset($pagination['total_pages']) ? (int)$pagination['total_pages'] : 1,
+            $baseQueryParams
+        );
+
         return $this->render('show', [
             'providers' => $providers,
             'statusClasses' => $statusClasses,
             'meetings' => $meetings,
             'pagination' => $pagination,
+            'paginationLinks' => $paginationLinks,
             'filters' => $filters,
             'currentUserRole' => $currentUserRole,
             'currentUserId' => $currentUserId,
@@ -93,6 +121,48 @@ class TangerineliveLmsController extends LmsController
             'model' => $this->model,
         ]);
 
+    }
+
+    /**
+     * Build a windowed page-number list (1, current-1..current+1, totalPages, with ellipsis
+     * gaps) plus previous/next URLs — same approach as KnowledgeRepository's
+     * KnowledgerepoAdmController::buildPagination(), computed server-side so the view only
+     * has to iterate a ready-made list instead of doing page-window arithmetic inline.
+     */
+    private function buildPaginationLinks(int $page, int $totalPages, array $queryParams): array
+    {
+        $totalPages = max(1, $totalPages);
+        $page = min(max(1, $page), $totalPages);
+
+        $numbers = [1, $totalPages];
+        for ($number = max(1, $page - 1); $number <= min($totalPages, $page + 1); ++$number) {
+            $numbers[] = $number;
+        }
+        $numbers = array_values(array_unique($numbers));
+        sort($numbers);
+
+        $buildUrl = function (int $pageNumber) use ($queryParams) {
+            $params = array_merge($queryParams, ['r' => 'lms/tangerinelive/show', 'page' => $pageNumber]);
+            return 'index.php?' . http_build_query($params);
+        };
+
+        $items = [];
+        $previous = 0;
+        foreach ($numbers as $number) {
+            if ($previous && $number > $previous + 1) {
+                $items[] = ['ellipsis' => true];
+            }
+            $items[] = ['page' => $number, 'url' => $buildUrl($number), 'active' => $number === $page];
+            $previous = $number;
+        }
+
+        return [
+            'currentPage' => $page,
+            'totalPages' => $totalPages,
+            'previousUrl' => $page > 1 ? $buildUrl($page - 1) : '',
+            'nextUrl' => $page < $totalPages ? $buildUrl($page + 1) : '',
+            'items' => $items,
+        ];
     }
 
     /**
@@ -118,16 +188,32 @@ class TangerineliveLmsController extends LmsController
             return null;
         }
 
+        if (!$this->model->canManageMeeting($meetingId)) {
+            $this->logAuthorizationDenial('manage', $meetingId);
+            Notification::error('You do not have permission to manage this meeting.');
+            Util::jump_to('index.php?r=lms/tangerinelive/show');
+            return null;
+        }
+
         $participants = $this->model->getMeetingAccessList($meetingId);
         //logDebugData($participants,'Participants for meeting ' . $meetingId);
         $attendance = $this->model->getMeetingAttendance($meetingId);
+        $attendanceSummary = $this->model->summarizeAttendance($attendance);
         $formattedProvider = $this->model->getFormattedProviderName($meeting['provider'] ?? '');
+        $providerIconUrl = $this->model->getProviderIconUrl($meeting['provider'] ?? '');
 
         // Format meeting times and duration
         $meetingTimezone = $meeting['timezone'] ?? 'UTC';
-        $formattedStartTime = $this->model->formatMeetingTime($meeting['start_time'] ?? '', $meetingTimezone);
-        $formattedEndTime = $this->model->formatMeetingTime($meeting['end_time'] ?? '', $meetingTimezone);
+        $formattedStartTime = $this->model->formatMeetingDateTime($meeting['start_time'] ?? '', $meetingTimezone);
+        $formattedEndTime = $this->model->formatMeetingDateTime($meeting['end_time'] ?? '', $meetingTimezone);
         $formattedDuration = $this->model->formatDurationAsHumanReadable((int)($meeting['scheduled_duration_minutes'] ?? 0));
+
+        if ($attendanceSummary['first_joined_at'] !== null) {
+            $attendanceSummary['first_joined_display'] = $this->model->formatMeetingDateTime($attendanceSummary['first_joined_at'], $meetingTimezone);
+        }
+        if ($attendanceSummary['last_left_at'] !== null) {
+            $attendanceSummary['last_left_display'] = $this->model->formatMeetingDateTime($attendanceSummary['last_left_at'], $meetingTimezone);
+        }
 
         $statusClasses = $this->model->getStatusClasses();
 
@@ -135,7 +221,9 @@ class TangerineliveLmsController extends LmsController
             'meeting' => $meeting,
             'participants' => $participants,
             'attendance' => $attendance,
+            'attendanceSummary' => $attendanceSummary,
             'formattedProvider' => $formattedProvider,
+            'providerIconUrl' => $providerIconUrl,
             'formattedStartTime' => $formattedStartTime,
             'formattedEndTime' => $formattedEndTime,
             'formattedDuration' => $formattedDuration,
@@ -167,14 +255,50 @@ class TangerineliveLmsController extends LmsController
             'scheduled_duration_minutes' => 0,
         ];
 
+        $isDuplicate = false;
+        $duplicateFromId = isset($this->queryString['duplicate_from']) ? (int) $this->queryString['duplicate_from'] : 0;
+
+        if ($duplicateFromId > 0) {
+            $sourceMeeting = $this->model->getMeetingById($duplicateFromId);
+
+            if (empty($sourceMeeting)) {
+                Notification::error('Meeting to duplicate was not found.');
+                Util::jump_to('index.php?r=lms/tangerinelive/show');
+                return null;
+            }
+
+            if (!$this->model->canManageMeeting($duplicateFromId)) {
+                $this->logAuthorizationDenial('duplicate', $duplicateFromId);
+                Notification::error('You do not have permission to duplicate this meeting.');
+                Util::jump_to('index.php?r=lms/tangerinelive/show');
+                return null;
+            }
+
+            // Only carry over reusable configuration. Deliberately NOT copied: id, status,
+            // provider_meeting_id/url, meeting_password, start/end time — the duplicate must
+            // get its own provider meeting and its own schedule, never the source's.
+            $meeting['title'] = trim((string) ($sourceMeeting['title'] ?? '')) !== ''
+                ? $sourceMeeting['title'] . ' (Copy)'
+                : '';
+            $meeting['description'] = $sourceMeeting['description'] ?? '';
+            $meeting['provider'] = $sourceMeeting['provider'] ?? $meeting['provider'];
+            $meeting['course_id'] = (int) ($sourceMeeting['course_id'] ?? 0);
+            $meeting['meeting_type'] = $sourceMeeting['meeting_type'] ?? $meeting['meeting_type'];
+            $meeting['access_mode'] = $sourceMeeting['access_mode'] ?? $meeting['access_mode'];
+            $meeting['timezone'] = $sourceMeeting['timezone'] ?? $meeting['timezone'];
+            $isDuplicate = true;
+        }
+
         return $this->render('_form', [
-            'providers' => $this->model->getProvidersCatalog(true),
+            'providers' => $this->model->getProvidersCatalog(true, $meeting['provider']),
             'meetingTypes' => $this->model->getMeetingTypesCatalog(),
             'statuses' => $this->model->getStatusCatalog(),
             'timezones' => $this->model->getTimezonesCatalog(),
             'courses' => $this->model->getManageableCoursesCatalog(),
             'meeting' => $meeting,
             'formMode' => 'create',
+            'isDuplicate' => $isDuplicate,
+            'model' => $this->model,
         ]);
     }
 
@@ -192,6 +316,13 @@ class TangerineliveLmsController extends LmsController
             return null;
         }
 
+        if (!$this->model->canManageMeeting($meetingId)) {
+            $this->logAuthorizationDenial('edit', $meetingId);
+            Notification::error('You do not have permission to edit this meeting.');
+            Util::jump_to('index.php?r=lms/tangerinelive/show');
+            return null;
+        }
+
         $meetingTimezone = isset($meeting['timezone']) && $meeting['timezone'] !== '' ? (string) $meeting['timezone'] : 'UTC';
         $meeting['start_time_input'] = $this->model->formatMeetingDateTimeForInput((string) ($meeting['start_time'] ?? ''), $meetingTimezone);
         $meeting['end_time_input'] = $this->model->formatMeetingDateTimeForInput((string) ($meeting['end_time'] ?? ''), $meetingTimezone);
@@ -204,11 +335,21 @@ class TangerineliveLmsController extends LmsController
             'courses' => $this->model->getManageableCoursesCatalog(),
             'meeting' => $meeting,
             'formMode' => 'edit',
+            'model' => $this->model,
         ]);
     }
 
     public function save()
     {
+        $meetingId = isset($this->requestObj['id']) ? (int) $this->requestObj['id'] : 0;
+
+        if ($meetingId > 0 && !$this->model->canManageMeeting($meetingId)) {
+            $this->logAuthorizationDenial('save', $meetingId);
+            Notification::error('You do not have permission to edit this meeting.');
+            Util::jump_to('index.php?r=lms/tangerinelive/show');
+            return null;
+        }
+
         $result = $this->model->saveMeeting($this->requestObj);
 
         if (!empty($result['success'])) {
@@ -246,13 +387,9 @@ class TangerineliveLmsController extends LmsController
             return null;
         }
 
-        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
-        $currentUserId = $currentUser ? (int) $currentUser->getIdST() : 0;
-        $isSuperAdmin = isSuperAdmin();
-        $isCreator = ($currentUserId === (int) $meeting['creator_id']);
-
         // Check permissions: only super admin or meeting creator can delete
-        if (!$isSuperAdmin && !$isCreator) {
+        if (!$this->model->canManageMeeting($meetingId)) {
+            $this->logAuthorizationDenial('delete', $meetingId);
             Notification::error('You do not have permission to delete this meeting.');
             Util::jump_to('index.php?r=lms/tangerinelive/show');
             return null;
@@ -277,10 +414,52 @@ class TangerineliveLmsController extends LmsController
         return null;
     }
 
+    public function cancel()
+    {
+        $meetingId = isset($this->queryString['id']) ? (int) $this->queryString['id'] : 0;
+
+        if ($meetingId <= 0) {
+            Notification::error('Meeting not found.');
+            Util::jump_to('index.php?r=lms/tangerinelive/show');
+            return null;
+        }
+
+        $meeting = $this->model->getMeetingById($meetingId);
+        if (empty($meeting)) {
+            Notification::error('Meeting not found.');
+            Util::jump_to('index.php?r=lms/tangerinelive/show');
+            return null;
+        }
+
+        if (!$this->model->canManageMeeting($meetingId)) {
+            $this->logAuthorizationDenial('cancel', $meetingId);
+            Notification::error('You do not have permission to cancel this meeting.');
+            Util::jump_to('index.php?r=lms/tangerinelive/show');
+            return null;
+        }
+
+        $result = $this->model->cancelMeeting($meetingId);
+        if (!empty($result['success'])) {
+            Notification::success(isset($result['message']) ? $result['message'] : 'Meeting cancelled.');
+        } else {
+            Notification::error(isset($result['message']) ? $result['message'] : 'Unable to cancel meeting.');
+        }
+
+        Util::jump_to('index.php?r=lms/tangerinelive/show');
+        return null;
+    }
+
 
     public function addparticipants()
     {
         $meetingId = FormaLms\lib\Get::req('id', DOTY_INT, 0);
+
+        if ($meetingId <= 0 || !$this->model->canManageMeeting($meetingId)) {
+            $this->logAuthorizationDenial('addparticipants', $meetingId);
+            Notification::error('You do not have permission to manage this meeting.');
+            Util::jump_to('index.php?r=lms/tangerinelive/show');
+            return null;
+        }
 
         require_once _base_ . '/lib/lib.form.php';
         require_once _base_ . '/lib/lib.userselector.php';
@@ -351,6 +530,13 @@ class TangerineliveLmsController extends LmsController
         $meeting = $this->model->getMeetingById($meetingId);
         if (empty($meeting)) {
             Notification::error('Meeting not found.');
+            Util::jump_to('index.php?r=lms/tangerinelive/show');
+            return null;
+        }
+
+        if (!$this->model->canManageMeeting($meetingId)) {
+            $this->logAuthorizationDenial('removeparticipant', $meetingId);
+            Notification::error('You do not have permission to manage this meeting.');
             Util::jump_to('index.php?r=lms/tangerinelive/show');
             return null;
         }
@@ -426,6 +612,7 @@ class TangerineliveLmsController extends LmsController
         $currentUserId = $currentUser ? (int) $currentUser->getIdST() : 0;
 
         if (!$this->model->canAccessMeeting((int) $meeting['id'], $currentUserId)) {
+            $this->logAuthorizationDenial('join', (int) $meeting['id'], $currentUserId);
             Notification::error('You do not have permission to join this meeting.');
             Util::jump_to('index.php?r=lms/tangerinelive/show');
             return null;
@@ -439,10 +626,11 @@ class TangerineliveLmsController extends LmsController
         }
 
         $meetingTimezone = $meeting['timezone'] ?? 'UTC';
-        $formattedStartTime = $this->model->formatMeetingTime($meeting['start_time'] ?? '', $meetingTimezone);
-        $formattedEndTime = $this->model->formatMeetingTime($meeting['end_time'] ?? '', $meetingTimezone);
+        $formattedStartTime = $this->model->formatMeetingDateTime($meeting['start_time'] ?? '', $meetingTimezone);
+        $formattedEndTime = $this->model->formatMeetingDateTime($meeting['end_time'] ?? '', $meetingTimezone);
         $formattedDuration = $this->model->formatDurationAsHumanReadable((int) ($meeting['scheduled_duration_minutes'] ?? 0));
         $formattedProvider = $this->model->getFormattedProviderName($meeting['provider'] ?? '');
+        $providerIconUrl = $this->model->getProviderIconUrl($meeting['provider'] ?? '');
 
         $currentUserName = '';
         $currentUserEmail = '';
@@ -459,6 +647,7 @@ class TangerineliveLmsController extends LmsController
             'meeting' => $meeting,
             'providerMeetingId' => $providerMeetingId,
             'formattedProvider' => $formattedProvider,
+            'providerIconUrl' => $providerIconUrl,
             'formattedStartTime' => $formattedStartTime,
             'formattedEndTime' => $formattedEndTime,
             'formattedDuration' => $formattedDuration,
@@ -468,10 +657,6 @@ class TangerineliveLmsController extends LmsController
         ]);
     }
 
-    /**
-     * Update meeting attendance via AJAX
-     * Handles user joined/left events from Jitsi Meet
-     */
     public function updateattendance()
     {
         try {
@@ -519,6 +704,7 @@ class TangerineliveLmsController extends LmsController
 
             // Verify user has access to the meeting
             if (!$this->model->canAccessMeeting($meetingId, $userId)) {
+                $this->logAuthorizationDenial('updateattendance', $meetingId, $userId);
                 http_response_code(403);
                 echo json_encode(['success' => false, 'message' => 'You do not have access to this meeting.']);
                 exit;
@@ -573,6 +759,7 @@ class TangerineliveLmsController extends LmsController
         $currentUserId = $currentUser ? (int) $currentUser->getIdST() : 0;
 
         if (!$this->model->canAccessMeeting((int) $meeting['id'], $currentUserId)) {
+            $this->logAuthorizationDenial('meetingRoom', (int) $meeting['id'], $currentUserId);
             Notification::error('You do not have permission to join this meeting.');
             Util::jump_to('index.php?r=lms/tangerinelive/show');
             return null;

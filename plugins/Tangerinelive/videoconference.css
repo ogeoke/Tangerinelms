@@ -9,13 +9,680 @@
     justify-content: center;
 
     flex-shrink: 0;
-}
 
-.stats-icon-box i{
-    font-size: 1.25rem;
     color: #6b7280;
+    font-size: 1.25rem;
 }
 
 .stats-icon-box .text-success{
     color: #16a34a !important;
+}
+
+.stats-icon-box--sm {
+    width: 36px;
+    height: 36px;
+    border-radius: 0.6rem;
+    font-size: 0.72rem;
+}
+
+/* Mobile meeting cards (Video Conference dashboard) */
+.tl-meeting-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.tl-meeting-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 0.75rem;
+    padding: 1rem;
+    background: #fff;
+}
+
+/* Create/Edit Meeting form section headers */
+.tl-form-section-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.tl-form-section-header .stats-icon-box {
+    width: 40px;
+    height: 40px;
+}
+
+.tl-form-section-title {
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: #1e293b;
+    margin-bottom: 0.15rem;
+}
+
+.tl-form-section-subtitle {
+    color: #6b7280;
+    font-size: 0.85rem;
+}
+
+.tl-form-divider {
+    border: none;
+    border-top: 1px solid #e5e7eb;
+    margin: 1.75rem 0;
+}
+
+/* Provider selection cards (Create/Edit Meeting) */
+.tl-provider-select {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 0.75rem;
+}
+
+.tl-provider-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex: 1 1 220px;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    transition: border-color .15s ease, background-color .15s ease;
+}
+
+.tl-provider-option:hover {
+    border-color: var(--color-primary, #0d6efd);
+}
+
+.tl-provider-option input[type="radio"] {
+    flex-shrink: 0;
+}
+
+.tl-provider-option .tl-provider-badge {
+    width: 36px;
+    height: 36px;
+}
+
+.tl-provider-option img {
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.tl-provider-option .tl-provider-option__label {
+    font-weight: 600;
+}
+
+.tl-provider-option .tl-provider-option__hint {
+    font-size: 0.8rem;
+    color: #6b7280;
+}
+
+.tl-provider-option.is-selected {
+    border-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
+    background-color: color-mix(in srgb, var(--color-primary) 15%, transparent);
+}
+
+/* Attendance / participants empty states */
+.tl-empty-state {
+    text-align: center;
+    padding: 2.5rem 1rem;
+}
+
+.tl-empty-icon {
+    color: #9ca3af;
+    font-size: 1.34rem;
+}
+
+/* Manage Meeting tabs (compact segmented-control style) */
+.tl-manage-tabs {
+    display: inline-flex;
+    width: fit-content;
+    gap: 4px;
+    padding: 4px;
+    background: #f4f4f5;
+    border-radius: 6px;
+    margin: 0 0 1.25rem;
+}
+
+.tl-manage-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: 5px;
+    color: #6b7280;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: color .15s ease, background-color .15s ease;
+}
+
+.tl-manage-tab svg,
+.tl-manage-tab [data-lucide] {
+    width: 16px;
+    height: 16px;
+}
+
+.tl-manage-tab:hover {
+    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    color: var(--color-primary, #0d6efd);
+    text-decoration: none;
+}
+
+.tl-manage-tab.active,
+.tl-manage-tab.active:hover {
+    background: var(--color-primary, #0d6efd);
+    color: var(--color-primary-text, #fff);
+}
+
+/* Tinted primary-colour icon container (Manage Meeting details) */
+.tl-icon-tint {
+    width: 36px;
+    height: 36px;
+    border-radius: 0.6rem;
+    background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+    color: var(--color-primary, #0d6efd);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* Attendance avatar */
+.tl-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #e0e7ff;
+    color: #4338ca;
+    font-size: 0.7rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* Dashboard stat cards */
+.tl-stat-card .box-body {
+    padding: 1.1rem 1.25rem;
+}
+
+.tl-stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #1e293b;
+}
+
+.tl-min-w-0 {
+    min-width: 0;
+}
+
+.tl-stat-icon--blue { background: #eff6ff; color: #2563eb; }
+.tl-stat-icon--green { background: #ecfdf5; color: #16a34a; }
+.tl-stat-icon--purple { background: #f5f3ff; color: #7c3aed; }
+.tl-stat-icon--red { background: #fef2f2; color: #dc2626; }
+
+.tl-stat-icon--warning { background: #fffbeb; color: #b45309; }
+.tl-stat-icon--success { background: #ecfdf5; color: #15803d; }
+.tl-stat-icon--secondary { background: #f4f4f5; color: #52525b; }
+.tl-stat-icon--danger { background: #fef2f2; color: #b91c1c; }
+
+.tl-search-field {
+    position: relative;
+}
+
+.tl-search-icon {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    color: #9ca3af;
+    pointer-events: none;
+}
+
+.tl-search-field .form-control {
+    padding-left: 2.25rem;
+}
+
+.tl-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.5rem 0.8rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.tl-status-badge--warning { background: #fffbeb; color: #b45309; }
+.tl-status-badge--success { background: #ecfdf5; color: #15803d; }
+.tl-status-badge--secondary { background: #f4f4f5; color: #52525b; }
+.tl-status-badge--danger { background: #fef2f2; color: #b91c1c; }
+
+.tl-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+}
+
+/* Soft two-line status panel (Join Meeting "Ready to Join" state) */
+.tl-status-panel {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    border-radius: 0.75rem;
+    padding: 14px 16px;
+    border: 1px solid transparent;
+}
+
+.tl-status-panel-title {
+    font-weight: 700;
+}
+
+.tl-status-panel-body {
+    color: #52525b;
+    font-size: 0.85rem;
+}
+
+.tl-status-panel--success { background: #ecfdf5; border-color: #bbf7d0; color: #15803d; }
+.tl-status-panel--warning { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+.tl-status-panel--secondary { background: #f4f4f5; border-color: #e4e4e7; color: #52525b; }
+.tl-status-panel--danger { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+
+/* Tinted primary-colour panel (Join Meeting password) */
+.tl-password-panel {
+    border-radius: 0.75rem;
+    padding: 16px;
+    background: color-mix(in srgb, var(--color-primary) 8%, white);
+    border: 1px solid color-mix(in srgb, var(--color-primary) 18%, white);
+}
+
+.tl-password-panel .font-monospace {
+    background: #fff;
+}
+
+.tl-meeting-desc {
+    max-width: 320px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tl-action-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 0.5rem;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #52525b;
+    flex-shrink: 0;
+    font-size: 0.72rem;
+}
+
+.tl-action-icon:hover {
+    background: var(--color-primary-lighter, rgba(13, 110, 253, 0.08));
+    border-color: var(--color-primary, #0d6efd);
+    color: var(--color-primary, #0d6efd);
+}
+
+.tl-action-icon:focus-visible {
+    outline: 2px solid var(--color-primary, #0d6efd);
+    outline-offset: 1px;
+}
+
+.tl-action-icon--primary {
+    background: var(--color-primary, #0d6efd);
+    border-color: var(--color-primary, #0d6efd);
+    color: var(--color-primary-text, #fff);
+}
+
+.tl-action-icon--primary:hover {
+    filter: brightness(0.92);
+    background: var(--color-primary, #0d6efd);
+    color: var(--color-primary-text, #fff);
+}
+
+.tl-floating-menu {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    right: auto !important;
+    bottom: auto !important;
+    z-index: 1000;
+    min-width: 185px;
+    max-width: 215px;
+    margin: 0 !important;
+    padding: 6px;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.5rem;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    overflow-x: hidden;
+}
+
+.tl-floating-menu li {
+    display: block;
+}
+
+
+.tl-floating-menu .tl-menu-item {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    box-sizing: border-box;
+    gap: 9px;
+    min-height: 34px;
+    margin: 0;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #27272a;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.tl-floating-menu .tl-menu-item:focus-visible {
+    outline: 2px solid var(--color-primary, #0d6efd);
+    outline-offset: -2px;
+}
+
+.tl-menu-icon {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+}
+
+.tl-floating-menu .tl-menu-item:hover,
+.tl-floating-menu .tl-menu-item:focus,
+.tl-floating-menu .tl-menu-item:active {
+    background: var(--color-primary-lighter, rgba(13, 110, 253, 0.08));
+    color: var(--color-primary, #0d6efd);
+}
+
+.tl-floating-menu .tl-menu-item--danger {
+    color: #b91c1c;
+}
+
+.tl-floating-menu .tl-menu-item--danger:hover,
+.tl-floating-menu .tl-menu-item--danger:focus,
+.tl-floating-menu .tl-menu-item--danger:active {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.tl-provider-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.4rem;
+    flex-shrink: 0;
+    padding: 3px;
+}
+
+.tl-provider-badge img {
+    display: block;
+}
+
+.tl-provider-badge--jitsimeet {
+    background: #1a5fb4;
+}
+
+.tl-provider-badge--zoom {
+    background: #2d8cff;
+}
+
+.tl-provider-badge--msteams {
+    background: #5b5fc7;
+}
+
+.tl-provider-badge--lg {
+    padding: 6px;
+    border-radius: 0.6rem;
+}
+
+.tl-pagination {
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    overflow-x: auto;
+}
+
+.tl-pagination__item {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 0;
+    border: 1px solid #d9e0e8;
+    border-radius: 7px;
+    background: #fff;
+    color: #344054;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.tl-pagination a.tl-pagination__item:hover {
+    border-color: var(--color-primary, #0d6efd);
+    background: var(--color-primary-lighter, rgba(13, 110, 253, 0.07));
+    color: var(--color-primary, #0d6efd);
+    text-decoration: none;
+}
+
+.tl-pagination__item--active {
+    border-color: var(--color-primary, #0d6efd);
+    background: var(--color-primary, #0d6efd);
+    color: var(--color-primary-text, #fff);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .08);
+}
+
+.tl-pagination__item--disabled {
+    border-color: #e3e8ef;
+    background: #f8fafc;
+    color: #a7b0be;
+    cursor: not-allowed;
+}
+
+.tl-pagination__ellipsis {
+    min-width: 20px;
+    color: #667085;
+    text-align: center;
+}
+
+@media (max-width: 767px) {
+    .tl-pagination {
+        width: 100%;
+    }
+}
+
+/*
+ * Quick View modal (dashboard "View" button). Structured header + 2-column info grid +
+ * description + contextual state panel, replacing the old plain label/value list.
+ *
+ * One shared component for every status (Live/Upcoming/Ended/Cancelled) — only the status
+ * badge color, the state panel's color/copy and the footer's action set change per status
+ * (via JS, see show.php); radius/padding/spacing here are unconditional.
+ *
+ * The outer `.modal-content` radius/overflow is now a global LMS rule
+ * (templates/standard/static/style_override.css — `.modal-content { border-radius:
+ * var(--modal-radius); overflow: hidden; }`), so it's deliberately not redeclared here.
+ * Everything below is genuinely Tangerine Live-specific: dialog width, header/body/footer
+ * padding, the info grid, provider branding and the status panel.
+ */
+.tl-quickview-dialog {
+    max-width: 640px;
+}
+
+@media (max-width: 576px) {
+    .tl-quickview-dialog {
+        width: calc(100% - 32px);
+        max-width: calc(100% - 32px);
+        margin: 1rem auto;
+    }
+
+    .tl-quickview-header {
+        padding: 18px 18px 16px;
+    }
+
+    .tl-quickview-body {
+        padding: 16px 18px 18px;
+    }
+
+    .tl-quickview-dialog .modal-footer {
+        padding: 14px 18px;
+    }
+}
+
+.tl-quickview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 24px 24px 20px;
+}
+
+.tl-quickview-identity {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.tl-quickview-provider-badge {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+}
+
+.tl-quickview-title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.tl-quickview-body {
+    padding: 20px 24px 24px;
+}
+
+.tl-quickview-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.1rem 1.5rem;
+}
+
+@media (max-width: 576px) {
+    .tl-quickview-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.tl-quickview-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.tl-quickview-item .tl-quickview-value {
+    color: #1e293b;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.tl-quickview-description hr {
+    margin: 1.25rem 0 1rem;
+}
+
+/*
+ * State panel (Live/Upcoming/Ended/Cancelled). Its own soft-tint classes instead of
+ * Bootstrap's `alert-*` — this app's theme applies `!important` color overrides to
+ * `.theme-primary .alert-info/.alert-success/.alert-danger` (style_override.css) that read
+ * as a strong, saturated fill rather than the subtle callout wanted here, and `!important`
+ * can't be toned back down by a normal override. Radius/padding are unconditional across
+ * every status; only the `--{warning,info,secondary,danger}` modifier's background/border/
+ * color changes. Icon and heading pick up the modifier's `color` via normal inheritance
+ * (`currentColor` for the icon); the body copy is pinned to a neutral muted tone so it
+ * never competes with the heading/icon for attention.
+ */
+.tl-quickview-state {
+    border-radius: 8px;
+    padding: 14px 16px;
+    border: 1px solid transparent;
+}
+
+.tl-quickview-state-title {
+    font-weight: 600;
+}
+
+.tl-quickview-state-body {
+    color: #52525b;
+}
+
+.tl-quickview-state--warning {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #b45309;
+}
+
+.tl-quickview-state--info {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #1d4ed8;
+}
+
+.tl-quickview-state--secondary {
+    background: #f4f4f5;
+    border-color: #e4e4e7;
+    color: #52525b;
+}
+
+.tl-quickview-state--danger {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #b91c1c;
+}
+
+.tl-quickview-dialog .modal-footer {
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.tl-quickview-dialog .modal-footer .forma-button {
+    height: 40px;
+    margin: 0;
+}
+
+.tl-quickview-dialog .modal-footer .forma-button svg,
+.tl-quickview-dialog .modal-footer .forma-button [data-lucide] {
+    width: 16px;
+    height: 16px;
 }

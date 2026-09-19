@@ -25,7 +25,7 @@ echo getContentHeader('Knowledge Repository', [['label' => 'Knowledge Repository
             <div><span>Browse</span>
                 <h2>Browse by Category</h2></div>
             <a class="kr-user-section-link" href="index.php?r=lms/knowledgerepo/categories">View all categories <i
-                        data-lucide="arrow-right"></i></a></div>
+                        data-lucide="chevron-right"></i></a></div>
         <div class="kr-user-category-grid"><?php foreach (array_slice($topCategories, 0, 6) as $category) :
             $showDescription = false;
                 include __DIR__ . '/category-card.php';

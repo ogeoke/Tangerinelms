@@ -149,6 +149,45 @@ class HomepageAdmController extends AdmController
         $this->render('terms', $params);
     }
 
+    public function verifycert()
+    {
+        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
+
+        $submittedRaw = FormaLms\lib\Get::req('cert_number', DOTY_STRING, '');
+        $submitted = trim((string)$submittedRaw) !== '';
+        $certNumber = strtoupper(trim((string)$submittedRaw));
+
+        $result = null;
+        if ($submitted) {
+            $certificate = new Certificate();
+            $verified = $certificate->verifyCertificateNumber($certNumber);
+            if ($verified) {
+                $result = [
+                    'valid' => true,
+                    'certNumber' => $verified['certNumber'],
+                    'certificateName' => $verified['certificateName'],
+                    'courseName' => $verified['courseName'],
+                    'recipientName' => $verified['recipientName'],
+                    'issueDate' => $verified['issueDate'] ? Format::date($verified['issueDate'], 'date') : null,
+                    'completionDate' => $verified['completionDate'] ? Format::date($verified['completionDate'], 'date') : null,
+                    'status' => $verified['status'],
+                ];
+            } else {
+                $result = ['valid' => false];
+            }
+        }
+
+        $params = [
+            'submitted' => $submitted,
+            'certNumberInput' => $certNumber,
+            'result' => $result,
+            'verifyAction' => FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _verifycert_,
+        ];
+
+        $this->showSupportModal();
+        $this->render('verifycert', $params);
+    }
+
     public function show()
     {
         if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {

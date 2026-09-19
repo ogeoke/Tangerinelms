@@ -753,7 +753,7 @@ class Certificate
             if ($resolvedCertificateId > 0) {
                 $certNumber = $this->getOrCreateCertificateNumber($resolvedCertificateId, (int)$id_course, (int)$id_user);
                 $subst['[cert_number]'] = $certNumber;
-                $subst['[cert_verification_url]'] = rtrim(getSiteUrl(), '/') . '/index.php?r=adm/homepage/verifycert&cert_number=' . $certNumber;
+                $subst['[cert_verification_url]'] = $this->buildVerificationUrl($certNumber);
             }
         }
 
@@ -829,6 +829,54 @@ class Certificate
         $base36 = base_convert(substr($hash, 0, 12), 16, 36);
 
         return strtoupper($base36);
+    }
+
+    private function buildVerificationUrl($certNumber)
+    {
+        return rtrim(getSiteUrl(), '/') . '/index.php?r=' . _verifycert_ . '&cert_number=' . rawurlencode($certNumber);
+    }
+
+    public function verifyCertificateNumber($certNumber)
+    {
+        $certNumber = strtoupper(trim((string)$certNumber));
+        if ($certNumber === '' || !preg_match('/^[A-Z0-9]{1,64}$/', $certNumber)) {
+            return null;
+        }
+
+        $query = 'SELECT id_certificate, id_course, id_user FROM %lms_certificate_number'
+            . " WHERE cert_number = '" . sql_escape_string($certNumber) . "'";
+        $res = sql_query($query);
+        $number = $res ? sql_fetch_assoc($res) : null;
+        if (!$number) {
+            return null;
+        }
+
+        $idCertificate = (int)$number['id_certificate'];
+        $idCourse = (int)$number['id_course'];
+        $idUser = (int)$number['id_user'];
+
+        $assignments = $this->getAssigned([
+            'id_certificate' => $idCertificate,
+            'id_course' => $idCourse,
+            'id_user' => $idUser,
+        ]);
+        $assignment = $assignments[0] ?? null;
+        if (!$assignment) {
+            return null;
+        }
+
+        $recipientName = trim((string)($assignment['firstname'] ?? '') . ' ' . (string)($assignment['lastname'] ?? ''));
+
+        return [
+            'certNumber' => $certNumber,
+            'certificateName' => (string)($assignment['cert_name'] ?? ''),
+            'courseName' => (string)($assignment['course_name'] ?? ''),
+            'recipientName' => $recipientName,
+            'issueDate' => !empty($assignment['on_date']) ? $assignment['on_date'] : null,
+            'completionDate' => !empty($assignment['date_complete']) ? $assignment['date_complete'] : null,
+            // Structured for a future 'revoked'/'expired' status; only 'valid' exists today.
+            'status' => 'valid',
+        ];
     }
 
     private function cleanSpecialChars($stringArray)

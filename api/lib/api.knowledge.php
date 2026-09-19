@@ -24,6 +24,7 @@ require_once _base_ . '/api/lib/lib.api.php';
  *   GET|POST /api/knowledge/getResource     item detail (param: knowledgeId; records a mobile view)
  *   GET /api/knowledge/search               search (params: q or search, type, category_id, tag_id)
  *   GET /api/knowledge/types                available item types
+ *   GET /api/knowledge/type/{type}          published items of one type (path param; filters: category_id, tag_id, featured, page, limit)
  *   GET /api/knowledge/categories           categories with public item counts
  *   GET /api/knowledge/tags                 most used tags (param: limit)
  *   GET /api/knowledge/related              related published items (param: knowledgeId)
@@ -177,6 +178,53 @@ class Knowledge_API extends API
                 'success' => true,
                 'message' => 'Types fetched successfully',
                 'data' => ['types' => $this->service->getTypes()],
+            ];
+        } catch (\Throwable $e) {
+            http_response_code(500);
+
+            return ['success' => false, 'message' => 'An unexpected error occurred. Please try again later.'];
+        }
+    }
+
+    /** Route: GET /api/knowledge/type/{type} — published items of a single type. */
+    public function type($params)
+    {
+        try {
+            $type = trim((string)($params[0] ?? ($params['type'] ?? '')));
+            if ($type === '' || !in_array($type, $this->service->getTypes(), true)) {
+                http_response_code(422);
+
+                return ['success' => false, 'message' => 'Invalid or missing type'];
+            }
+
+            $page = max(1, (int)($params['page'] ?? 1));
+            $limit = max(1, min(100, (int)($params['limit'] ?? 20)));
+            $offset = ($page - 1) * $limit;
+
+            $result = $this->service->listItems(
+                [
+                    'type' => $type,
+                    'category_id' => (int)($params['category_id'] ?? 0),
+                    'tag_id' => (int)($params['tag_id'] ?? 0),
+                    'featured' => isset($params['featured']) ? ($params['featured'] === '1' || $params['featured'] === 'true' ? 1 : 0) : '',
+                    'public_only' => 1,
+                ],
+                $offset,
+                $limit,
+                'published_at',
+                'desc'
+            );
+
+            return [
+                'success' => true,
+                'message' => 'Items fetched successfully',
+                'data' => [
+                    'type' => $type,
+                    'total' => $result['total'],
+                    'page' => $page,
+                    'limit' => $limit,
+                    'items' => array_map([$this, 'apiItemRow'], $result['rows']),
+                ],
             ];
         } catch (\Throwable $e) {
             http_response_code(500);

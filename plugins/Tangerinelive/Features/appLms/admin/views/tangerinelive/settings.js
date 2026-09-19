@@ -5,7 +5,62 @@ document.addEventListener('DOMContentLoaded', function () {
     initToggleLabelSync();
     initTestConnectionButtons();
     initGeneralSettingsAutosave();
+    initSetupGuideCopyButtons();
 });
+
+function initSetupGuideCopyButtons() {
+    document.querySelectorAll('.tl-setup-code__copy').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var text = button.getAttribute('data-copy-text') || '';
+            if (!text) {
+                return;
+            }
+
+            var done = function () {
+                var icon = button.querySelector('svg, i[data-lucide]');
+                if (!icon) {
+                    return;
+                }
+                var replacement = document.createElement('i');
+                replacement.setAttribute('data-lucide', 'check');
+                icon.replaceWith(replacement);
+                if (window.lucide && window.lucide.createIcons) {
+                    window.lucide.createIcons({ root: button });
+                }
+                window.setTimeout(function () {
+                    var current = button.querySelector('svg, i[data-lucide]');
+                    if (!current) {
+                        return;
+                    }
+                    var reset = document.createElement('i');
+                    reset.setAttribute('data-lucide', 'copy');
+                    current.replaceWith(reset);
+                    if (window.lucide && window.lucide.createIcons) {
+                        window.lucide.createIcons({ root: button });
+                    }
+                }, 1500);
+            };
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(done).catch(function () {});
+            } else {
+                var textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    done();
+                } catch (e) {
+                    // Clipboard unavailable; silently ignore.
+                }
+                document.body.removeChild(textarea);
+            }
+        });
+    });
+}
 
 function initToggleLabelSync() {
     document.querySelectorAll('[data-provider-toggle]').forEach(function (toggle) {

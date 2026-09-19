@@ -250,6 +250,15 @@ $secretPlaceholder = static function (array $secretsSet, string $key): string {
 
 <?php endif; ?>
 
+<?php
+$setupGuides = include __DIR__ . '/setup_guides.php';
+$guide = $setupGuides[$provider] ?? null;
+if ($guide !== null):
+    $providerLabel = $meta['label'];
+    include __DIR__ . '/setup_instructions.php';
+endif;
+?>
+
 <!-- Test Connection -->
 <div class="tl-provider-card">
     <div class="tl-provider-card__body">

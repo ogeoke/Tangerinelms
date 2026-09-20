@@ -644,6 +644,51 @@ class KnowledgerepoAdmController extends AdmController
         $this->jsonOut(['success' => $this->model->deleteContent($id)]);
     }
 
+    /** Parse a pasted FAQ text or an uploaded .txt/.csv file into question/answer pairs for review. */
+    public function importfaqpreview()
+    {
+        if (!$this->canModify()) {
+            return;
+        }
+
+        $isCsv = false;
+        $file = isset($_FILES['file']) && is_array($_FILES['file']) ? $_FILES['file'] : null;
+        if ($file !== null && (int)($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+            if ((int)$file['error'] !== UPLOAD_ERR_OK) {
+                return $this->jsonOut(['success' => false, 'message' => 'The file could not be uploaded.']);
+            }
+            if ((int)$file['size'] > 2 * 1024 * 1024) {
+                return $this->jsonOut(['success' => false, 'message' => 'File is too large. Maximum size is 2 MB.']);
+            }
+            $extension = strtolower((string)pathinfo((string)$file['name'], PATHINFO_EXTENSION));
+            if (!in_array($extension, ['txt', 'csv'], true)) {
+                return $this->jsonOut(['success' => false, 'message' => 'Only .txt and .csv files are supported.']);
+            }
+            $isCsv = $extension === 'csv';
+            $text = (string)file_get_contents($file['tmp_name']);
+        } else {
+            $text = $this->rawPost('text');
+        }
+
+        $text = trim($text);
+        if ($text === '') {
+            return $this->jsonOut(['success' => false, 'message' => 'Please paste some text or choose a file to import.']);
+        }
+
+        $result = $isCsv ? $this->service->parseFaqCsv($text) : $this->service->parseFaqText($text);
+
+        if (!$result['items']) {
+            return $this->jsonOut(['success' => false, 'message' => 'No valid question and answer pairs were found.']);
+        }
+
+        $this->jsonOut([
+            'success' => true,
+            'items' => $result['items'],
+            'skipped' => $result['skipped'],
+            'duplicates' => $result['duplicates'],
+        ]);
+    }
+
     // -------------------------------------------------------------------------
     // Attachments (AJAX + download)
     // -------------------------------------------------------------------------

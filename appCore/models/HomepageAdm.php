@@ -34,9 +34,10 @@ class HomepageAdm extends Model
     public function getLoginGUI()
     {
         $redirect = '';
-        $loginRedirect = FormaLms\lib\Get::req('login_redirect', DOTY_MIXED, null);
-        if (!is_null($loginRedirect)) {
-            $redirect = '&login_redirect=' . $loginRedirect;
+        $loginRedirect = FormaLms\lib\Get::req('login_redirect', DOTY_URL, null);
+        if (!empty($loginRedirect)) {
+            $loginRedirect = html_entity_decode($loginRedirect, ENT_QUOTES, 'UTF-8');
+            $redirect = '&login_redirect=' . urlencode($loginRedirect);
         }
 
         return $this->authentication->getLoginGUI($redirect);

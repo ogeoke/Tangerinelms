@@ -5406,9 +5406,7 @@ div.mask,
 }
 
 
-/* ==========================================================================
-   Modern Question / Test Creation UI
-   ========================================================================== */
+/* Question / Test Creation UI */
 
 .question-create-card {
   background: #ffffff;
@@ -5940,9 +5938,7 @@ div.mask,
   text-align: center !important;
 }
 
-/* ==========================================================================
-   Modern Test Question Management Styles
-   ========================================================================== */
+/* Test Question Management Styles */
 
 .text-primary-var {
   color: var(--color-primary) !important;
@@ -6667,9 +6663,7 @@ input[type="text"].test-search-input::placeholder {
   accent-color: var(--color-primary);
 }
 
-/* ==========================================================================
-   Modern Import Test UI (Image 2)
-   ========================================================================== */
+/* Import Test UI */
 .test-import-container {
   max-width: 1200px;
   margin: 0 auto;

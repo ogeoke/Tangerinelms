@@ -37,39 +37,52 @@ function mycompetences(&$url)
 
     //*******************
 
-    require_once _base_ . '/lib/lib.table.php';
-    $table = new Table(FormaLms\lib\Get::sett('visuItem'), Lang::t('_COMPETENCES'), Lang::t('_COMPETENCES'));
+    $has_no_competences = empty($ucomps_info);
 
-    $style_h = ['', '', 'image', 'image', 'image', 'image', 'image'];
-    $label_h = [
-        Lang::t('_NAME', 'competences'),
-        Lang::t('_TYPOLOGY', 'competences'),
-        Lang::t('_TYPE', 'standard'),
-        Lang::t('_SCORE', 'competences'),
-        Lang::t('_DATE_LAST_COMPLETE', 'subscribe'),
-        Lang::t('_COMPETENCES_REQUIRED', 'competences'),
-    ];
+    if ($has_no_competences) {
+        $html .= '<div class="d-flex flex-column align-items-center justify-content-center text-center" style="padding: 60px 20px;">'
+                . '<span class="d-flex align-items-center justify-content-center rounded-circle mb-20" style="width: 90px; height: 90px; background-color: var(--color-primary-light);">'
+                . '<i data-lucide="badge-check" style="width: 40px; height: 40px; color: var(--color-primary);"></i>'
+                . '</span>'
+                . '<h4 class="text-dark mb-10">No competences yet</h4>'
+                . '<p class="text-fade mb-0" style="max-width: 420px;">You haven\'t earned any competences yet. Your achieved competences will appear here as you progress through your learning.</p>'
+                . '</div>';
+    } else {
+        require_once _base_ . '/lib/lib.table.php';
+        $table = new Table(FormaLms\lib\Get::sett('visuItem'), Lang::t('_COMPETENCES'), Lang::t('_COMPETENCES'));
 
-    $table->addHead($label_h, $style_h);
+        $style_h = ['', '', 'image', 'image', 'image', 'image', 'image'];
+        $label_h = [
+            Lang::t('_NAME', 'competences'),
+            Lang::t('_TYPOLOGY', 'competences'),
+            Lang::t('_TYPE', 'standard'),
+            Lang::t('_SCORE', 'competences'),
+            Lang::t('_DATE_LAST_COMPLETE', 'subscribe'),
+            Lang::t('_COMPETENCES_REQUIRED', 'competences'),
+        ];
 
-    foreach ($ucomps_info as $id_competence => $cinfo) {
-        $line = [];
+        $table->addHead($label_h, $style_h);
 
-        $line[] = $cinfo->langs[$language]['name'];
-        $line[] = $_typologies[$cinfo->typology];
-        $line[] = $_types[$cinfo->type];
-        $line[] = ($cinfo->type == 'score' ? '<b>' . $ucomps[$id_competence]->score_got . '</b>' : $icon_actv);
-        $line[] = Format::date($ucomps[$id_competence]->last_assign_date, 'datetime');
-        $line[] = array_key_exists($id_competence, $rcomps) ? $icon_req : '';
+        foreach ($ucomps_info as $id_competence => $cinfo) {
+            $line = [];
 
-        $table->addBody($line);
+            $line[] = $cinfo->langs[$language]['name'];
+            $line[] = $_typologies[$cinfo->typology];
+            $line[] = $_types[$cinfo->type];
+            $line[] = ($cinfo->type == 'score' ? '<b>' . $ucomps[$id_competence]->score_got . '</b>' : $icon_actv);
+            $line[] = Format::date($ucomps[$id_competence]->last_assign_date, 'datetime');
+            $line[] = array_key_exists($id_competence, $rcomps) ? $icon_req : '';
+
+            $table->addBody($line);
+        }
+
+        $html .= $table->getTable();
     }
 
-    $html .= $table->getTable();
     $html .= '</div>';
 
     $html .= Form::openForm('beck_url', 'index.php');
-    $html .= Form::openButtonSpace();
+    $html .= Form::openButtonSpace($has_no_competences ? 'form_elem_button text-center' : false);
     $html .= Form::getButton('closebtn', 'close', Lang::t('_CLOSE', 'standard'),'forma-button forma-button-v1');
     $html .= Form::closeButtonSpace();
     $html .= Form::closeform();

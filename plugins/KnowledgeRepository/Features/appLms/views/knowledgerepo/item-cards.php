@@ -30,5 +30,5 @@ $cardTypeIcons = ['product' => 'boxes', 'policy' => 'file-text', 'sop' => 'clipb
                                                     ?><span></span><?php
                                               endif; ?><a class="kr-knowledge-card__view"
                                                                 href="<?= $krEscape(($itemUrl ?? '') . (int)$cardItem['id']) ?>">View
-            <i data-lucide="arrow-right"></i></a></footer></article>
+            <i data-lucide="chevron-right"></i></a></footer></article>
 <?php endforeach; ?>

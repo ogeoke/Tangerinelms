@@ -26,4 +26,4 @@ if (str_contains($categoryName, 'human') || str_contains($categoryName, 'employe
             class="kr-user-category-card__copy"><strong><?= $krEscape($category['name'] ?? '') ?></strong><?php if (!empty($showDescription) && !empty($category['description'])) : ?>
             <small><?= $krEscape($category['description']) ?></small><?php
                                                         endif; ?><span><?= (int)($category['count'] ?? 0) ?> knowledge <?= (int)($category['count'] ?? 0) === 1 ? 'item' : 'items' ?></span></span><i
-            data-lucide="arrow-right" aria-hidden="true"></i></a>
+            data-lucide="chevron-right" aria-hidden="true"></i></a>

@@ -42,3 +42,5 @@ tenants/
 CHANGELOG.md
 plugins/Gamification/Docs/
 Docs/gamification-platform-plan-phases-1-4.md
+.claude
+.codegpt

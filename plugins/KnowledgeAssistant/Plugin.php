@@ -41,6 +41,19 @@ class Plugin extends \FormaPlugin
             && \Plugin\KnowledgeRepository\Plugin::isAvailable();
     }
 
+    /**
+     * True only when this plugin itself is active AND its required
+     * KnowledgeRepository dependency is active. Callers that gate access
+     * (web controllers, mobile API) should use this rather than
+     * repositoryAvailable() alone, which does not check this plugin's own
+     * activation state.
+     */
+    public static function isAvailable(): bool
+    {
+        self::bootstrap();
+        return \PluginManager::is_plugin_active(self::getName()) && self::repositoryAvailable();
+    }
+
     public static function install()
     {
         self::bootstrap();

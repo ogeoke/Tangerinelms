@@ -12,7 +12,7 @@ $date = !empty($logDetails['created_at']) ? Format::date($logDetails['created_at
             <h1>Log Details</h1></div>
     </header>
     <main class="audit-detail">
-        <a class="audit-btn" href="javascript:history.back()"><i data-lucide="arrow-left"></i> Back to Logs</a>
+        <a class="audit-btn" href="javascript:history.back()"><i data-lucide="chevron-left"></i> Back to Logs</a>
         <section class="audit-detail__hero"><span class="audit-detail__mark"></span>
             <div><h2><?= $e($logDetails['action']); ?></h2>
                 <p><?= $e($logDetails['event_type'] ?: ucfirst($logDetails['logtype']) . ' event'); ?></p>

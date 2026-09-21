@@ -2135,8 +2135,222 @@ a.kr-stat-card:hover {
     display: block;
 }
 
-.kr-add-faq-item {
+.kr-faq-editor-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
     margin-top: 4px;
+}
+
+.kr-faq-delete-all {
+    margin-left: auto;
+    color: #d92d20;
+    border-color: #fda29b;
+}
+
+.kr-faq-delete-all:hover {
+    background: #fef3f2;
+    color: #d92d20;
+    border-color: #d92d20;
+}
+
+.kr-faq-import-modal .modal-dialog {
+    max-width: 660px;
+}
+
+.kr-faq-import-modal {
+    z-index: 1065 !important;
+}
+
+.kr-faq-import-modal .modal-content {
+    border: 0;
+    border-radius: 12px;
+    box-shadow: 0 18px 45px rgba(16, 24, 40, .18);
+}
+
+.kr-faq-import-modal .modal-header {
+    padding: 19px 24px;
+    border-bottom-color: #e7ebf0;
+}
+
+.kr-faq-import-modal .modal-title {
+    color: var(--kr-green);
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.kr-faq-import-modal .modal-body {
+    padding: 22px 24px;
+    position: relative;
+    min-height: 120px;
+}
+
+.kr-faq-import-alert {
+    margin-bottom: 16px;
+}
+
+.kr-faq-import-modal .modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 16px 24px;
+    border-top-color: #e7ebf0;
+}
+
+.kr-faq-import-modal .modal-footer .forma-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 0;
+}
+
+.kr-faq-import-samples {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin: -6px 0 16px;
+    color: #667085;
+    font-size: .86rem;
+}
+
+.kr-faq-import-samples a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--color-primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.kr-faq-import-samples a:hover {
+    text-decoration: underline;
+}
+
+.kr-faq-import-samples a i {
+    width: 14px;
+    height: 14px;
+}
+
+.kr-faq-import-preview-list {
+    max-height: 360px;
+    overflow-y: auto;
+    border: 1px solid #e7ebf0;
+    border-radius: 8px;
+}
+
+.kr-faq-import-preview-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid #eef1f5;
+    cursor: pointer;
+}
+
+.kr-faq-import-preview-item:last-child {
+    border-bottom: 0;
+}
+
+.kr-faq-import-preview-item input {
+    margin-top: 4px;
+    flex: 0 0 auto;
+}
+
+.kr-faq-import-preview-item span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.kr-faq-import-preview-item strong {
+    font-size: .88rem;
+    color: #344054;
+}
+
+.kr-faq-import-preview-item small {
+    color: #667085;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.kr-faq-import-preview-item.is-duplicate {
+    cursor: not-allowed;
+    background: #f9fafb;
+    opacity: .75;
+}
+
+.kr-faq-import-preview-item.is-duplicate strong {
+    color: #98a2b3;
+}
+
+.kr-faq-import-preview-item .kr-faq-import-duplicate-badge {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: #fef3f2;
+    color: #d92d20;
+    font-size: .72rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.kr-faq-import-result {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+    padding: 24px 12px;
+}
+
+.kr-faq-import-result-icon {
+    display: inline-flex;
+}
+
+.kr-faq-import-result-icon svg {
+    width: 48px;
+    height: 48px;
+}
+
+.kr-faq-import-result-icon--success svg {
+    color: #12b76a;
+}
+
+.kr-faq-import-result-icon--error svg {
+    color: #d92d20;
+}
+
+.kr-faq-import-result-text {
+    margin: 0;
+    color: #344054;
+    font-size: .95rem;
+    max-width: 420px;
+}
+
+.kr-faq-import-loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: rgba(255, 255, 255, .92);
+    border-radius: 12px;
+    z-index: 2;
+}
+
+.kr-faq-import-loading-text {
+    margin: 0;
+    color: #344054;
+    font-weight: 600;
 }
 
 .kr-faq-description {
@@ -5325,6 +5539,8 @@ mark.kr-highlight {
 }
 
 .kr-knowledge-card__view {
+    display:flex;
+    align-items: center;
     flex: 0 0 auto;
     color: var(--kr-primary);
     font-size: 12px;

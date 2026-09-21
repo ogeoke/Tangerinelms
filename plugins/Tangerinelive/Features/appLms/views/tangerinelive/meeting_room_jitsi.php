@@ -267,7 +267,7 @@ $appLogoUrlSafe = htmlspecialchars($appLogoUrl, ENT_QUOTES, 'UTF-8');
 
     <div class="topbar-actions">
         <span class="status">
-            <i data-lucide="circle"></i>
+            <i data-lucide="radio"></i>
             Live
         </span>
         <button id="topbar-leave-btn" type="button" class="topbar-btn topbar-btn-leave" title="Leave meeting">

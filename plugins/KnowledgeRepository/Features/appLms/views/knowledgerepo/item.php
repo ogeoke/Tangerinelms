@@ -5,7 +5,7 @@ foreach (($categoryTrail ?? []) as $trailCategory) {
     $breadcrumbs[] = ['label' => $trailCategory['name'], 'url' => 'index.php?r=lms/knowledgerepo/category&id=' . (int)$trailCategory['id']];
 }
 $breadcrumbs[] = ['label' => $item['title'], 'url' => 'index.php?r=lms/knowledgerepo/view&id=' . (int)$item['id']];
-$headerActions[] = ['label' => 'Back to Knowledge Repository', 'url' => $homeUrl, 'class' => 'forma-button forma-button-v1', 'icon' => '<i data-lucide="arrow-left"></i>'];
+$headerActions[] = ['label' => 'Back to Knowledge Repository', 'url' => $homeUrl, 'class' => 'forma-button forma-button-v1', 'icon' => '<i data-lucide="chevron-left"></i>'];
 echo getContentHeader($item['title'], $breadcrumbs, 'Knowledge article', $headerActions);
 ?>
 <div class="kr-user-page kr-user-detail">

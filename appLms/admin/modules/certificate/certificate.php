@@ -1401,7 +1401,7 @@ function print_certificate()
 
     $cert = new Certificate();
 
-    $subs = $cert->getSubstitutionArray($id_user, $id_course);
+    $subs = $cert->getSubstitutionArray($id_user, $id_course, 0, $id_certificate);
 
     $cert->generate_certificate($id_certificate, $id_user, $id_course, $subs,true);
 //    $cert->send_certificate($id_certificate, $id_user, $id_course, $subs, false, true);

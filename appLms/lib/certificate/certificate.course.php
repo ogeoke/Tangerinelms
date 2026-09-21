@@ -96,7 +96,7 @@ class CertificateSubs_Course extends CertificateSubstitution
             $subs['[course_name]'] = $man_course->getValue('name');
             $certnumber = $this->generateCertificateNumber($this->id_user,$this->id_course);
             $subs['[cert_number]'] = $certnumber;
-            $subs['[cert_verification_url]'] = rtrim(getSiteUrl(), '/') . '/index.php?r=adm/homepage/verifycert&cert_number='.$certnumber;
+            $subs['[cert_verification_url]'] = rtrim(getSiteUrl(), '/') . '/index.php?r=' . _verifycert_ . '&cert_number=' . rawurlencode($certnumber);
             $subs['[date_begin]'] = Format::date($man_course->getValue('date_begin'), 'date');
             $subs['[date_end]'] = Format::date($man_course->getValue('date_end'), 'date');
 

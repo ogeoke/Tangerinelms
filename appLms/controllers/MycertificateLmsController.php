@@ -126,7 +126,7 @@ class MycertificateLmsController extends LmsController
         $idAssociation = importVar('idAssociation', true, 0);
 
         if ($this->certificate->certificateAvailableForUser($id_certificate, $id_course, $this->id_user)) {
-            $subs = $this->certificate->getSubstitutionArray($this->id_user, $id_course, $idAssociation);
+            $subs = $this->certificate->getSubstitutionArray($this->id_user, $id_course, $idAssociation, $id_certificate);
             $this->certificate->send_certificate($id_certificate, $this->id_user, $id_course, $subs);
         }
     }
@@ -141,7 +141,7 @@ class MycertificateLmsController extends LmsController
         $redirect_to_dashboard = importVar('redirect_to_dashboard', false, false);
 
         if ($this->certificate->certificateAvailableForUser($id_certificate, $id_course, $this->id_user)) {
-            $subs = $this->certificate->getSubstitutionArray($this->id_user, $id_course, $idAssociation);
+            $subs = $this->certificate->getSubstitutionArray($this->id_user, $id_course, $idAssociation, $id_certificate);
             $this->certificate->generate_certificate($id_certificate, $this->id_user, $id_course, $subs);
         }
         if ($redirect_to_dashboard) {

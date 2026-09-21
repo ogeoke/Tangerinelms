@@ -10,7 +10,7 @@ if ($kaDisplayName === '') $kaDisplayName = $kaUsername !== '' ? $kaUsername : '
 $kaCreated = \Plugin\KnowledgeAssistant\Support\KnowledgeChatTimestamp::format((string)$conversation['created_at']);
 $kaUpdated = \Plugin\KnowledgeAssistant\Support\KnowledgeChatTimestamp::format((string)$conversation['updated_at']);
 $kaHeaderActions = [
-        ['label' => 'Back to Conversations', 'url' => 'index.php?r=adm/knowledgeassistant/conversations', 'class' => 'forma-button forma-button-v1', 'icon' => '<i data-lucide="arrow-left"></i>'],
+        ['label' => 'Back to Conversations', 'url' => 'index.php?r=adm/knowledgeassistant/conversations', 'class' => 'forma-button forma-button-v1', 'icon' => '<i data-lucide="chevron-left"></i>'],
         ['label' => $kaIsArchived ? 'Restore' : 'Archive', 'type' => 'button', 'class' => 'forma-button forma-button-v1', 'icon' => '<i data-lucide="' . ($kaIsArchived ? 'undo-2' : 'archive') . '"></i>', 'attributes' => ['type' => 'button', 'data-conversation-action' => $kaIsArchived ? 'restore' : 'archive']],
 ];
 if ($canDelete) $kaHeaderActions[] = ['label' => 'Permanently Delete', 'type' => 'button', 'class' => 'forma-button ka-conversation-delete', 'icon' => '<i data-lucide="trash-2"></i>', 'attributes' => ['type' => 'button', 'data-conversation-action' => 'delete']];

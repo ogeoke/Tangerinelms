@@ -17,6 +17,8 @@ use FormaLms\lib\Helpers\HelperTool;
 use FormaLms\lib\Interfaces\Accessible;
 use FormaLms\lib\Mailer\Handlers\MailTemplateHandler;
 use Plugin\Tangerinelive\Features\Lib\ProviderFactory;
+use Plugin\Tangerinelive\Features\Lib\ProviderException;
+use Plugin\Tangerinelive\Features\Lib\ProviderConfigResolver;
 
 class TangerineliveLms extends Model implements Accessible
 {
@@ -36,7 +38,7 @@ class TangerineliveLms extends Model implements Accessible
         $this->mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
     }
 
-    public function getProvidersCatalog(bool $onlyEnabled = false, ?string $includeProvider = null)
+    public function getProvidersCatalog(bool $onlyEnabled = false, ?string $includeProvider = null, ?int $userId = null)
     {
         $providers = [
             self::PROVIDER_JITSI => 'Jitsi Meet',
@@ -48,9 +50,14 @@ class TangerineliveLms extends Model implements Accessible
             return $providers;
         }
 
+        if ($userId === null) {
+            $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+            $userId = $currentUser ? (int)$currentUser->getIdST() : 0;
+        }
+
         $enabledProviders = [];
         foreach ($providers as $providerKey => $providerLabel) {
-            if ($this->isProviderEnabled($providerKey)) {
+            if ($this->isProviderEnabled($providerKey, $userId)) {
                 $enabledProviders[$providerKey] = $providerLabel;
             }
         }
@@ -91,16 +98,24 @@ class TangerineliveLms extends Model implements Accessible
 
         return isset($providers[$provider]) ? $providers[$provider] : ucfirst($provider);
     }
-
-    protected function isProviderEnabled(string $provider): bool
+    protected function isProviderEnabled(string $provider, ?int $userId = null): bool
     {
         $provider = strtolower(trim($provider));
 
         switch ($provider) {
             case self::PROVIDER_ZOOM:
-                return $this->isSettingEnabled('tangerinelive_zoom_enabled', 'on');
+                $config = ProviderConfigResolver::resolve('zoom', $userId);
+
+                return !empty($config['enabled'])
+                    && trim((string)($config['client_id'] ?? '')) !== ''
+                    && trim((string)($config['client_secret'] ?? '')) !== '';
             case self::PROVIDER_MSTEAMS:
-                return $this->isSettingEnabled('tangerinelive_msteams_enabled', 'off');
+                $config = ProviderConfigResolver::resolve('msteams', $userId);
+
+                return !empty($config['enabled'])
+                    && trim((string)($config['ms_tenant_id'] ?? '')) !== ''
+                    && trim((string)($config['client_id'] ?? '')) !== ''
+                    && trim((string)($config['client_secret'] ?? '')) !== '';
             case self::PROVIDER_JITSI:
             default:
                 return $this->isSettingEnabled('tangerinelive_jitsimeet_enabled', 'on');
@@ -259,6 +274,7 @@ class TangerineliveLms extends Model implements Accessible
             'provider_meeting_url' => isset($row['provider_meeting_url']) ? (string)$row['provider_meeting_url'] : '',
             'meeting_password' => isset($row['meeting_password']) ? (string)$row['meeting_password'] : '',
             'scheduled_duration_minutes' => isset($row['scheduled_duration_minutes']) ? (int)$row['scheduled_duration_minutes'] : 0,
+            'tenant_id' => isset($row['tenant_id']) ? (int)$row['tenant_id'] : 0,
         ];
     }
 
@@ -365,7 +381,51 @@ class TangerineliveLms extends Model implements Accessible
             ];
         }
 
-        $providerResponse = $this->syncProviderMeeting($normalized, $existingMeeting);
+        $currentUserId = (int)$currentUser->getIdST();
+        $meetingCreatorId = $existingMeeting ? (int)$existingMeeting['creator_id'] : $currentUserId;
+
+        if (!$existingMeeting) {
+            $duplicate = $this->findRecentDuplicateMeeting($currentUserId, $normalized['provider'], $normalized['title'], $normalized['start_time']);
+            if ($duplicate !== null) {
+                return [
+                    'success' => true,
+                    'message' => 'Meeting created.',
+                    'meeting_id' => (int)$duplicate['id'],
+                    'meeting' => $duplicate,
+                ];
+            }
+        }
+
+        try {
+            $providerResponse = $this->syncProviderMeeting($normalized, $existingMeeting, $meetingCreatorId);
+        } catch (ProviderException $e) {
+            \ApplicationLogger::logError('Tangerinelive: provider meeting sync failed.', [
+                'component' => 'tangerinelive',
+                'operation' => $e->getOperation(),
+                'provider' => $e->getProvider(),
+                'http_status' => $e->getHttpStatus(),
+                'meeting_id' => $meetingId,
+                'user_id' => $currentUserId,
+            ]);
+
+            return [
+                'success' => false,
+                'message' => $e->getMessage(),
+            ];
+        } catch (\Throwable $e) {
+            \ApplicationLogger::logError('Tangerinelive: unexpected error while syncing meeting with provider.', [
+                'component' => 'tangerinelive',
+                'meeting_id' => $meetingId,
+                'user_id' => $currentUserId,
+                'exception' => $e,
+            ]);
+
+            return [
+                'success' => false,
+                'message' => 'Unable to sync meeting with the video conference provider.',
+            ];
+        }
+
         if (empty($providerResponse['provider_meeting_id'])) {
             return [
                 'success' => false,
@@ -378,7 +438,7 @@ class TangerineliveLms extends Model implements Accessible
             'provider_meeting_id' => $providerResponse['provider_meeting_id'],
             'provider_uuid' => $providerResponse['provider_uuid'],
             'course_id' => $normalized['course_id'] > 0 ? $normalized['course_id'] : null,
-            'creator_id' => $existingMeeting ? (int)$existingMeeting['creator_id'] : (int)$currentUser->getIdST(),
+            'creator_id' => $meetingCreatorId,
             'title' => $normalized['title'],
             'description' => $normalized['description'] !== '' ? $normalized['description'] : null,
             'meeting_type' => $normalized['meeting_type'],
@@ -395,6 +455,14 @@ class TangerineliveLms extends Model implements Accessible
         if ($existingMeeting) {
             $updated = $this->updateMeetingRow($meetingId, $record);
             if (!$updated) {
+                \ApplicationLogger::logError('Tangerinelive: local update failed after provider sync succeeded; local record may be out of sync with provider.', [
+                    'component' => 'tangerinelive',
+                    'meeting_id' => $meetingId,
+                    'provider' => $normalized['provider'],
+                    'provider_meeting_id' => $providerResponse['provider_meeting_id'],
+                    'user_id' => $currentUserId,
+                ]);
+
                 return [
                     'success' => false,
                     'message' => 'Unable to update meeting.',
@@ -411,12 +479,31 @@ class TangerineliveLms extends Model implements Accessible
 
         $newMeetingId = $this->insertMeetingRow($record);
         if ($newMeetingId <= 0) {
+            try {
+                $provider = ProviderFactory::make($normalized['provider'], $record['creator_id']);
+                $compensated = $provider->deleteMeeting((string)$providerResponse['provider_meeting_id']);
+                \ApplicationLogger::logError('Tangerinelive: local insert failed after provider create succeeded; compensating delete attempted.', [
+                    'component' => 'tangerinelive',
+                    'provider' => $normalized['provider'],
+                    'provider_meeting_id' => $providerResponse['provider_meeting_id'],
+                    'user_id' => $currentUserId,
+                    'compensating_delete_succeeded' => $compensated,
+                ]);
+            } catch (\Throwable $e) {
+                \ApplicationLogger::logError('Tangerinelive: local insert failed and compensating delete also failed; an orphan meeting may exist on the provider side.', [
+                    'component' => 'tangerinelive',
+                    'provider' => $normalized['provider'],
+                    'provider_meeting_id' => $providerResponse['provider_meeting_id'],
+                    'user_id' => $currentUserId,
+                    'exception' => $e,
+                ]);
+            }
+
             return [
                 'success' => false,
                 'message' => 'Unable to create meeting.',
             ];
         }
-
 
         return [
             'success' => true,
@@ -562,12 +649,13 @@ class TangerineliveLms extends Model implements Accessible
         return (bool) preg_match('/(?:Z|[+-]\d{2}:?\d{2})$/', trim($value));
     }
 
-    protected function syncProviderMeeting(array $normalized, ?array $existingMeeting = null): array
+    protected function syncProviderMeeting(array $normalized, ?array $existingMeeting = null, int $creatorId = 0): array
     {
-        $provider = ProviderFactory::make($normalized['provider']);
+        $provider = ProviderFactory::make($normalized['provider'], $creatorId);
+        $normalized['creator_id'] = $creatorId;
 
         if (!empty($existingMeeting) && isset($existingMeeting['provider']) && $existingMeeting['provider'] !== $normalized['provider']) {
-            $previousProvider = ProviderFactory::make((string)$existingMeeting['provider']);
+            $previousProvider = ProviderFactory::make((string)$existingMeeting['provider'], $creatorId);
             if (!empty($existingMeeting['provider_meeting_id'])) {
                 $previousProvider->deleteMeeting((string)$existingMeeting['provider_meeting_id']);
             }
@@ -580,6 +668,34 @@ class TangerineliveLms extends Model implements Accessible
         }
 
         return $provider->createMeeting($normalized);
+    }
+
+    protected function findRecentDuplicateMeeting(int $creatorId, string $provider, string $title, string $startTime, int $windowSeconds = 15): ?array
+    {
+        if ($creatorId <= 0 || $title === '' || $startTime === '') {
+            return null;
+        }
+
+        $cutoff = date('Y-m-d H:i:s', time() - max(1, $windowSeconds));
+
+        $query = 'SELECT * FROM %lms_tangerinelive_meeting WHERE creator_id = ' . $creatorId
+            . ' AND provider = ' . $this->sqlValue($provider)
+            . ' AND title = ' . $this->sqlValue($title)
+            . ' AND start_time = ' . $this->sqlValue($startTime)
+            . ' AND created_at >= ' . $this->sqlValue($cutoff)
+            . ' ORDER BY created_at DESC';
+
+        $result = sql_query($query);
+        if (!$result) {
+            return null;
+        }
+
+        $row = sql_fetch_assoc($result);
+        if (!$row) {
+            return null;
+        }
+
+        return $this->formatMeetingRow($row);
     }
 
     protected function insertMeetingRow(array $record)
@@ -610,7 +726,11 @@ class TangerineliveLms extends Model implements Accessible
             return 0;
         }
 
-        return (int)sql_insert_id();
+        $newMeetingId = (int)sql_insert_id();
+
+        updateTenantIdAfterInsert('learning_tangerinelive_meeting', $newMeetingId);
+
+        return $newMeetingId;
     }
 
     protected function updateMeetingRow($meetingId, array $record)
@@ -659,19 +779,33 @@ class TangerineliveLms extends Model implements Accessible
             ];
         }
 
-        // Delete from provider first and stop if cleanup fails.
         if (!empty($meeting['provider_meeting_id'])) {
             try {
-                $provider = ProviderFactory::make((string) $meeting['provider']);
+                $provider = ProviderFactory::make((string) $meeting['provider'], (int) ($meeting['creator_id'] ?? 0));
                 $providerDeleted = $provider->deleteMeeting((string) $meeting['provider_meeting_id']);
 
                 if (!$providerDeleted) {
+                    \ApplicationLogger::logError('Tangerinelive: provider meeting deletion failed.', [
+                        'component' => 'tangerinelive',
+                        'meeting_id' => $meetingId,
+                        'provider' => $meeting['provider'],
+                        'provider_meeting_id' => $meeting['provider_meeting_id'],
+                    ]);
+
                     return [
                         'success' => false,
                         'message' => 'Unable to delete meeting from provider.',
                     ];
                 }
             } catch (\Throwable $e) {
+                \ApplicationLogger::logError('Tangerinelive: unexpected error while deleting meeting from provider.', [
+                    'component' => 'tangerinelive',
+                    'meeting_id' => $meetingId,
+                    'provider' => $meeting['provider'],
+                    'provider_meeting_id' => $meeting['provider_meeting_id'],
+                    'exception' => $e,
+                ]);
+
                 return [
                     'success' => false,
                     'message' => 'Unable to delete meeting from provider.',
@@ -679,7 +813,6 @@ class TangerineliveLms extends Model implements Accessible
             }
         }
 
-        // Delete meeting attendance records
         $attendanceQuery = 'DELETE FROM %lms_tangerinelive_meeting_attendance WHERE meeting_id = ' . $meetingId;
         sql_query($attendanceQuery);
 
@@ -692,6 +825,11 @@ class TangerineliveLms extends Model implements Accessible
         $result = (bool) sql_query($meetingQuery);
 
         if (!$result) {
+            \ApplicationLogger::logError('Tangerinelive: local meeting deletion failed after provider deletion succeeded; retry should succeed.', [
+                'component' => 'tangerinelive',
+                'meeting_id' => $meetingId,
+            ]);
+
             return [
                 'success' => false,
                 'message' => 'Unable to delete meeting from database.',
@@ -701,6 +839,93 @@ class TangerineliveLms extends Model implements Accessible
         return [
             'success' => true,
             'message' => 'Meeting deleted successfully.',
+        ];
+    }
+
+    /**
+     * Cancel a meeting: end/remove it on the provider side (so it can no longer be joined)
+     * while keeping the local record (unlike deleteMeeting()) for history/audit purposes.
+     */
+    public function cancelMeeting(int $meetingId): array
+    {
+        $meetingId = (int) $meetingId;
+        if ($meetingId <= 0) {
+            return [
+                'success' => false,
+                'message' => 'Invalid meeting ID.',
+            ];
+        }
+
+        $meeting = $this->getMeetingById($meetingId);
+        if (empty($meeting)) {
+            return [
+                'success' => false,
+                'message' => 'Meeting not found.',
+            ];
+        }
+
+        $status = strtolower(trim((string) $meeting['status']));
+        if (!in_array($status, ['scheduled', 'live'], true)) {
+            return [
+                'success' => false,
+                'message' => 'Only upcoming or live meetings can be cancelled.',
+            ];
+        }
+
+        if (!empty($meeting['provider_meeting_id'])) {
+            try {
+                $provider = ProviderFactory::make((string) $meeting['provider'], (int) ($meeting['creator_id'] ?? 0));
+                $providerCancelled = $provider->deleteMeeting((string) $meeting['provider_meeting_id']);
+
+                if (!$providerCancelled) {
+                    \ApplicationLogger::logError('Tangerinelive: provider meeting cancellation failed.', [
+                        'component' => 'tangerinelive',
+                        'meeting_id' => $meetingId,
+                        'provider' => $meeting['provider'],
+                        'provider_meeting_id' => $meeting['provider_meeting_id'],
+                    ]);
+
+                    return [
+                        'success' => false,
+                        'message' => 'Unable to cancel meeting with the video conference provider.',
+                    ];
+                }
+            } catch (\Throwable $e) {
+                \ApplicationLogger::logError('Tangerinelive: unexpected error while cancelling meeting with provider.', [
+                    'component' => 'tangerinelive',
+                    'meeting_id' => $meetingId,
+                    'provider' => $meeting['provider'],
+                    'provider_meeting_id' => $meeting['provider_meeting_id'],
+                    'exception' => $e,
+                ]);
+
+                return [
+                    'success' => false,
+                    'message' => 'Unable to cancel meeting with the video conference provider.',
+                ];
+            }
+        }
+
+        $query = 'UPDATE %lms_tangerinelive_meeting SET status = ' . $this->sqlValue('cancelled')
+            . ', cancelled_at = ' . $this->sqlValue(gmdate('Y-m-d H:i:s'))
+            . ' WHERE id = ' . $meetingId;
+        $updated = (bool) sql_query($query);
+
+        if (!$updated) {
+            \ApplicationLogger::logError('Tangerinelive: local cancellation failed after provider cancellation succeeded; retry should succeed.', [
+                'component' => 'tangerinelive',
+                'meeting_id' => $meetingId,
+            ]);
+
+            return [
+                'success' => false,
+                'message' => 'Unable to cancel meeting.',
+            ];
+        }
+
+        return [
+            'success' => true,
+            'message' => 'Meeting cancelled successfully.',
         ];
     }
 
@@ -986,7 +1211,9 @@ class TangerineliveLms extends Model implements Accessible
             $items[] = [
                 'id' => (int)$row['id'],
                 'title' => isset($row['title']) ? (string)$row['title'] : '',
+                'description' => isset($row['description']) ? (string)$row['description'] : '',
                 'provider' => isset($providers[$providerKey]) ? $providers[$providerKey] : ucfirst($providerKey),
+                'provider_key' => $providerKey,
                 'type' => $meetingType,
                 'status' => $statusLabel,
                 'start' => $this->formatMeetingDate(isset($row['start_time']) ? $row['start_time'] : null, $meetingTimezone),
@@ -994,6 +1221,7 @@ class TangerineliveLms extends Model implements Accessible
                 'access' => isset($accessLabelMap[$accessMode]) ? $accessLabelMap[$accessMode] : ucfirst(str_replace('_', ' ', $accessMode)),
                 'join_url' => $this->generateMeetingJoinUrl($providerMeetingId),
                 'attendees' => (int)$row['attendees'],
+                'creator_id' => isset($row['creator_id']) ? (int)$row['creator_id'] : 0,
             ];
         }
 
@@ -1092,10 +1320,50 @@ class TangerineliveLms extends Model implements Accessible
 
             case 'organization':
             default:
-                return true;
+                return $this->isMeetingTenantAccessible($meeting, $userId);
         }
     }
 
+    protected function isMeetingTenantAccessible(array $meeting, int $userId): bool
+    {
+        if (!isCloudInstance()) {
+            return true;
+        }
+
+        $meetingTenantId = isset($meeting['tenant_id']) ? (int)$meeting['tenant_id'] : 0;
+        if ($meetingTenantId <= 0) {
+            return true;
+        }
+
+        $userTenantId = \TenantContext::getTenantIdForUser($userId);
+
+        return $userTenantId !== null && (int)$userTenantId === $meetingTenantId;
+    }
+
+    public function canManageMeeting(int $meetingId, ?int $userId = null): bool
+    {
+        $meeting = $this->getMeetingById($meetingId);
+        if (empty($meeting)) {
+            return false;
+        }
+
+        if ($userId === null) {
+            $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+            $userId = $currentUser ? (int)$currentUser->getIdST() : 0;
+        } else {
+            $userId = (int)$userId;
+        }
+
+        if ($userId <= 0) {
+            return false;
+        }
+
+        if ($userId === (int)$meeting['creator_id']) {
+            return true;
+        }
+
+        return isSuperAdmin();
+    }
 
     protected function userIsEnrolledInCourse(int $userId, int $courseId): bool
     {
@@ -1239,6 +1507,75 @@ class TangerineliveLms extends Model implements Accessible
         }
 
         return $attendance;
+    }
+
+    /**
+     * URL of the official provider logo asset (shared with the admin provider-config UI).
+     */
+    public function getProviderIconUrl(string $provider): string
+    {
+        $provider = strtolower(trim($provider));
+        $files = [
+            self::PROVIDER_JITSI => 'jitsi.svg',
+            self::PROVIDER_ZOOM => 'zoom.svg',
+            self::PROVIDER_MSTEAMS => 'microsoft-teams.svg',
+        ];
+
+        $file = $files[$provider] ?? null;
+        if ($file === null) {
+            return '';
+        }
+
+        return \FormaLms\lib\Get::rel_path('base')
+            . '/plugins/Tangerinelive/Features/appLms/admin/views/tangerinelive/images/providers/' . $file;
+    }
+
+    /**
+     * Aggregate stats for the Attendance tab (Total Attendees / Avg Duration / First Joined / Last Left).
+     * Pure aggregation over an already-fetched getMeetingAttendance() result — no additional query.
+     */
+    public function summarizeAttendance(array $attendance): array
+    {
+        $summary = [
+            'total_attendees' => count($attendance),
+            'avg_duration_minutes' => 0,
+            'first_joined_at' => null,
+            'first_joined_label' => null,
+            'last_left_at' => null,
+            'last_left_label' => null,
+        ];
+
+        if (empty($attendance)) {
+            return $summary;
+        }
+
+        $durationSum = 0;
+        $durationCount = 0;
+
+        foreach ($attendance as $row) {
+            $joinedAt = (string)($row['joined_at'] ?? '');
+            if ($joinedAt !== '' && ($summary['first_joined_at'] === null || $joinedAt < $summary['first_joined_at'])) {
+                $summary['first_joined_at'] = $joinedAt;
+                $summary['first_joined_label'] = $row['user_label'] ?? '';
+            }
+
+            $leftAt = (string)($row['left_at'] ?? '');
+            if ($leftAt !== '' && ($summary['last_left_at'] === null || $leftAt > $summary['last_left_at'])) {
+                $summary['last_left_at'] = $leftAt;
+                $summary['last_left_label'] = $row['user_label'] ?? '';
+            }
+
+            if (isset($row['total_duration_minutes']) && (int)$row['total_duration_minutes'] > 0) {
+                $durationSum += (int)$row['total_duration_minutes'];
+                $durationCount++;
+            }
+        }
+
+        if ($durationCount > 0) {
+            $summary['avg_duration_minutes'] = (int)round($durationSum / $durationCount);
+        }
+
+        return $summary;
     }
 
     public function getMeetingsSummary()
@@ -1961,37 +2298,8 @@ class TangerineliveLms extends Model implements Accessible
         return (bool)sql_query($query);
     }
 
-    protected function resolveMeetingTimezone(int $meetingId): string
-    {
-        if ($meetingId <= 0) {
-            return 'UTC';
-        }
-
-        $query = 'SELECT timezone FROM %lms_tangerinelive_meeting WHERE id = ' . (int)$meetingId;
-        $result = sql_query($query);
-        $timezone = 'UTC';
-        if ($result && ($row = sql_fetch_assoc($result))) {
-            $timezone = isset($row['timezone']) ? trim((string)$row['timezone']) : 'UTC';
-        }
-
-        if ($timezone === '') {
-            $timezone = 'UTC';
-        }
-
-        try {
-            new \DateTimeZone($timezone);
-        } catch (\Throwable $e) {
-            $timezone = 'UTC';
-        }
-
-        return $timezone;
-    }
-
     protected function normalizeAttendanceTimestampForMeeting(int $meetingId, string $timestamp = ''): string
     {
-        $meetingTimezone = $this->resolveMeetingTimezone($meetingId);
-        $meetingTz = new \DateTimeZone($meetingTimezone);
-
         try {
             if ($timestamp !== '') {
                 $dt = new \DateTimeImmutable($timestamp);
@@ -2002,7 +2310,7 @@ class TangerineliveLms extends Model implements Accessible
             $dt = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
         }
 
-        return $dt->setTimezone($meetingTz)->format('Y-m-d H:i:s');
+        return $dt->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s');
     }
 
     /**

@@ -16,8 +16,9 @@ $currentUserId = isset($currentUserId) ? (int)$currentUserId : 0;
 $isSuperAdmin = isset($isSuperAdmin) ? (bool)$isSuperAdmin : false;
 $isModerator = ($isSuperAdmin || ($currentUserId > 0 && $currentUserId === (int)$meeting['creator_id']));
 
-$zoomSdkKey = 'H_I4wvOzTDyWuhI1jYf49g'; //trim((string)Get::sett('tangerinelive_zoom_client_id', ''));
-$zoomSdkSecret = 'OfOrbe7VJF2qQKh0nvD7P1J3SWwRnXiq'; //trim((string)Get::sett('tangerinelive_zoom_client_secret', ''));
+$zoomConfig = \Plugin\Tangerinelive\Features\Lib\ProviderConfigResolver::resolve('zoom', (int)($meeting['creator_id'] ?? 0));
+$zoomSdkKey = trim((string)($zoomConfig['sdk_key'] ?? ''));
+$zoomSdkSecret = trim((string)($zoomConfig['sdk_secret'] ?? ''));
 $zoomRole = $isModerator ? 1 : 0;
 $zoomSignature = '';
 $providerMeetingUrl = isset($meeting['provider_meeting_url']) ? trim((string)$meeting['provider_meeting_url']) : '';

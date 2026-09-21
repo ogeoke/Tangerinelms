@@ -12,7 +12,7 @@ BEGIN
     CREATE TABLE learning_tangerinelive_meeting (
         id BIGINT IDENTITY(1,1) PRIMARY KEY,
         provider NVARCHAR(50) NOT NULL DEFAULT 'jitsimeet',
-        provider_meeting_id NVARCHAR(255) NOT NULL,
+        provider_meeting_id NVARCHAR(512) NOT NULL,
         provider_uuid NVARCHAR(255) NULL,
         course_id BIGINT NULL,
         creator_id BIGINT NOT NULL,
@@ -31,7 +31,8 @@ BEGIN
         provider_meeting_url NVARCHAR(MAX) NULL,
         meeting_password NVARCHAR(255) NULL,
         created_at DATETIME NOT NULL DEFAULT GETDATE(),
-        updated_at DATETIME NOT NULL DEFAULT GETDATE()
+        updated_at DATETIME NOT NULL DEFAULT GETDATE(),
+        tenant_id INT NULL
     )
 
     CREATE INDEX idx_tangerinelive_meeting_provider
@@ -48,6 +49,9 @@ BEGIN
 
     CREATE INDEX idx_tangerinelive_meeting_start_time
         ON learning_tangerinelive_meeting(start_time)
+
+    CREATE INDEX idx_tangerinelive_meeting_tenant
+        ON learning_tangerinelive_meeting(tenant_id)
 
 END;
 
@@ -144,5 +148,43 @@ BEGIN
 
     CREATE INDEX idx_tangerinelive_session_number
         ON learning_tangerinelive_meeting_sessions(meeting_id, user_id, session_number)
+
+END;
+
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[learning_tangerinelive_provider_config]') AND type = N'U')
+BEGIN
+    CREATE TABLE learning_tangerinelive_provider_config (
+        id BIGINT IDENTITY(1,1) PRIMARY KEY,
+        tenant_id INT NOT NULL DEFAULT 0,
+        provider NVARCHAR(50) NOT NULL,
+        config_data NVARCHAR(MAX) NULL,
+        secret_data NVARCHAR(MAX) NULL,
+        enabled BIT NOT NULL DEFAULT 0,
+        updated_by BIGINT NULL,
+        created_at DATETIME NOT NULL DEFAULT GETDATE(),
+        updated_at DATETIME NOT NULL DEFAULT GETDATE()
+    )
+
+    CREATE UNIQUE INDEX uniq_tangerinelive_provider_config_tenant_provider
+        ON learning_tangerinelive_provider_config(tenant_id, provider)
+
+    CREATE INDEX idx_tangerinelive_provider_config_provider
+        ON learning_tangerinelive_provider_config(provider)
+
+END;
+
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[learning_tangerinelive_graph_token_cache]') AND type = N'U')
+BEGIN
+    CREATE TABLE learning_tangerinelive_graph_token_cache (
+        id BIGINT IDENTITY(1,1) PRIMARY KEY,
+        cache_key NVARCHAR(64) NOT NULL,
+        access_token NVARCHAR(MAX) NOT NULL,
+        expires_at DATETIME NOT NULL,
+        created_at DATETIME NOT NULL DEFAULT GETDATE(),
+        updated_at DATETIME NOT NULL DEFAULT GETDATE()
+    )
+
+    CREATE UNIQUE INDEX uniq_tangerinelive_graph_token_cache_key
+        ON learning_tangerinelive_graph_token_cache(cache_key)
 
 END;

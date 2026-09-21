@@ -3,7 +3,7 @@ $headerActions[] = [
         'label' => 'Back',
         'url' => 'index.php?r=adm/knowledgerepo/show',
         'class' => 'forma-button forma-button-v1',
-        'icon' => '<i data-lucide="arrow-left"></i>'
+        'icon' => '<i data-lucide="chevron-left"></i>'
 ];
 
 if (!empty($permissions['manage_tags'])) {

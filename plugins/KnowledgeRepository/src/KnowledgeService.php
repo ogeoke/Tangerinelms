@@ -38,6 +38,9 @@ class KnowledgeService
     const CONTENT_LINK = 'link';
     const CONTENT_VIDEO = 'video';
 
+    /** Maximum number of FAQ items accepted from a single bulk import. */
+    const FAQ_IMPORT_MAX_ITEMS = 500;
+
     /** @var KnowledgeService */
     private static $instance = null;
 
@@ -824,6 +827,157 @@ class KnowledgeService
         $res = sql_query('SELECT COUNT(*) AS faq_count FROM knowledge_faq_items WHERE content_id = ' . $this->i($contentId));
 
         return $res && ($row = sql_fetch_assoc($res)) ? (int)$row['faq_count'] : 0;
+    }
+
+    /**
+     * Parse a CSV file (question, answer[, ...]) into FAQ items.
+     * A leading header row (first cell "question", case-insensitive) is skipped.
+     *
+     * @return array{items: array, skipped: int, duplicates: int}
+     */
+    public function parseFaqCsv(string $raw): array
+    {
+        $raw = $this->normalizeImportText($raw);
+        $items = [];
+        $skipped = 0;
+
+        $handle = fopen('php://memory', 'r+');
+        fwrite($handle, $raw);
+        rewind($handle);
+
+        $rowIndex = 0;
+        while (($row = fgetcsv($handle, 0, ',', '"', '\\')) !== false) {
+            ++$rowIndex;
+            if ($row === [null] || $row === false) {
+                continue;
+            }
+            $question = trim((string)($row[0] ?? ''));
+            $answerCell = (string)($row[1] ?? '');
+            if ($rowIndex === 1 && mb_strtolower($question) === 'question') {
+                continue;
+            }
+            $answer = $this->buildImportAnswerHtml(preg_split('/\R/', $answerCell) ?: []);
+            if ($question === '' || $answer === '') {
+                if ($question !== '' || $answerCell !== '') {
+                    ++$skipped;
+                }
+                continue;
+            }
+            $items[] = ['question' => $question, 'answer' => $answer];
+        }
+        fclose($handle);
+
+        return $this->finalizeFaqImport($items, $skipped);
+    }
+
+    /**
+     * Parse free-form FAQ text into question/answer pairs.
+     *
+     * Recognises a line ending in "?" (optionally led by "12.", "12)" or "Q:")
+     * as the start of a question; the following non-blank lines become its
+     * answer until a blank line, a new question, or a banner divider (a line
+     * of repeated "=", "-" or "_" characters — content between a matching
+     * pair, such as a section heading, is dropped).
+     *
+     * @return array{items: array, skipped: int, duplicates: int}
+     */
+    public function parseFaqText(string $raw): array
+    {
+        $raw = $this->normalizeImportText($raw);
+        $lines = explode("\n", $raw);
+
+        $items = [];
+        $skipped = 0;
+        $inBanner = false;
+        $current = null;
+
+        $finish = function () use (&$current, &$items, &$skipped) {
+            if ($current === null) {
+                return;
+            }
+            $question = trim($current['question']);
+            $answer = $this->buildImportAnswerHtml($current['answerLines']);
+            if ($question !== '' && $answer !== '') {
+                $items[] = ['question' => $question, 'answer' => $answer];
+            } elseif ($question !== '') {
+                ++$skipped;
+            }
+            $current = null;
+        };
+
+        foreach ($lines as $line) {
+            $trimmed = trim($line);
+
+            if (preg_match('/^[=\-_]{5,}$/', $trimmed)) {
+                $inBanner = !$inBanner;
+                continue;
+            }
+            if ($inBanner) {
+                continue;
+            }
+            if ($trimmed === '') {
+                $finish();
+                continue;
+            }
+            if (preg_match('/^(?:Q\s*[:.\-]\s*|\d+[.)]\s*)?(.+\?)$/i', $trimmed, $m)) {
+                $finish();
+                $current = ['question' => $m[1], 'answerLines' => []];
+                continue;
+            }
+            if ($current !== null) {
+                $current['answerLines'][] = $trimmed;
+            }
+        }
+        $finish();
+
+        return $this->finalizeFaqImport($items, $skipped);
+    }
+
+    private function normalizeImportText(string $raw): string
+    {
+        $raw = str_replace(["\r\n", "\r"], "\n", $raw);
+
+        return preg_replace('/^\xEF\xBB\xBF/', '', $raw) ?? $raw;
+    }
+
+    /** Escape plain-text lines and join them into a single HTML answer. */
+    private function buildImportAnswerHtml(array $lines): string
+    {
+        $lines = array_values(array_filter(array_map('trim', $lines), static function (string $line): bool {
+            return $line !== '';
+        }));
+        if (!$lines) {
+            return '';
+        }
+
+        return implode('<br>', array_map(static function (string $line): string {
+            return htmlspecialchars($line, ENT_QUOTES, 'UTF-8');
+        }, $lines));
+    }
+
+    /** @return array{items: array, skipped: int, duplicates: int} */
+    private function finalizeFaqImport(array $items, int $skipped): array
+    {
+        $seen = [];
+        $deduped = [];
+        $duplicates = 0;
+        foreach ($items as $item) {
+            $key = mb_strtolower(preg_replace('/\s+/', ' ', trim($item['question'])));
+            if (isset($seen[$key])) {
+                ++$duplicates;
+                continue;
+            }
+            $seen[$key] = true;
+            $deduped[] = $item;
+        }
+        $items = $deduped;
+
+        if (count($items) > self::FAQ_IMPORT_MAX_ITEMS) {
+            $skipped += count($items) - self::FAQ_IMPORT_MAX_ITEMS;
+            $items = array_slice($items, 0, self::FAQ_IMPORT_MAX_ITEMS);
+        }
+
+        return ['items' => $items, 'skipped' => $skipped, 'duplicates' => $duplicates];
     }
 
     /**

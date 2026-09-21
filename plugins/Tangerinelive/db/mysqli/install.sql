@@ -4,7 +4,7 @@
 CREATE TABLE IF NOT EXISTS learning_tangerinelive_meeting (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     provider VARCHAR(50) NOT NULL DEFAULT 'jitsimeet',
-    provider_meeting_id VARCHAR(255) NOT NULL,
+    provider_meeting_id VARCHAR(512) NOT NULL,
     provider_uuid VARCHAR(255) NULL,
     course_id BIGINT UNSIGNED NULL,
     creator_id BIGINT UNSIGNED NOT NULL,
@@ -24,12 +24,14 @@ CREATE TABLE IF NOT EXISTS learning_tangerinelive_meeting (
     meeting_password VARCHAR(255) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    tenant_id INT UNSIGNED NULL,
 
     INDEX idx_provider (provider),
     INDEX idx_course (course_id),
     INDEX idx_creator (creator_id),
     INDEX idx_status (status),
-    INDEX idx_start_time (start_time)
+    INDEX idx_start_time (start_time),
+    INDEX idx_tangerinelive_meeting_tenant (tenant_id)
 );
 
 -- Creating the learning_tangerinelive_meeting_access table
@@ -82,5 +84,31 @@ CREATE TABLE IF NOT EXISTS learning_tangerinelive_meeting_sessions (
     INDEX idx_session_meeting (meeting_id),
     INDEX idx_session_user (user_id),
     INDEX idx_session_number (meeting_id, user_id, session_number)
+);
+
+CREATE TABLE IF NOT EXISTS learning_tangerinelive_provider_config (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    tenant_id INT UNSIGNED NOT NULL DEFAULT 0,
+    provider VARCHAR(50) NOT NULL,
+    config_data TEXT NULL,
+    secret_data TEXT NULL,
+    enabled TINYINT(1) NOT NULL DEFAULT 0,
+    updated_by BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    UNIQUE KEY uniq_tenant_provider (tenant_id, provider),
+    INDEX idx_provider_config_provider (provider)
+);
+
+CREATE TABLE IF NOT EXISTS learning_tangerinelive_graph_token_cache (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    cache_key VARCHAR(64) NOT NULL,
+    access_token TEXT NOT NULL,
+    expires_at DATETIME NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    UNIQUE KEY uniq_cache_key (cache_key)
 );
 

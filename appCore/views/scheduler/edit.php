@@ -23,7 +23,7 @@
                         <h6 class="box-subtitle text-muted"><?php echo htmlspecialchars($task['task_name']); ?></h6>
                     </div>
                     <div class="col-auto">
-                        <a href="index.php?r=adm/scheduler/show" class="btn-sm forma-button forma-button-v1"><i data-lucide="arrow-left"></i> Back to List</a>
+                        <a href="index.php?r=adm/scheduler/show" class="btn-sm forma-button forma-button-v1"><i data-lucide="chevron-left"></i> Back to List</a>
                     </div>
                 </div>
             </div>

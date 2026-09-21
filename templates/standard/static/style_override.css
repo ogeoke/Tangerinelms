@@ -1,3 +1,38 @@
+/*
+ * Global LMS modal radius. This file loads after static/main.min.css (and its
+ * main.highcontrast.min.css variant — see templates/standard/layout/base.html.twig, both
+ * link to this same style_override.css right after whichever main variant is active), so a
+ * bare `.modal-content` rule here overrides that base theme's 6px radius by source order
+ * alone, with no !important needed. `overflow: hidden` is what keeps `.modal-header`/
+ * `.modal-body`/`.modal-footer` — plain divs with no radius of their own — from visually
+ * squaring off the corners regardless of whether a given modal variant sets its own header/
+ * footer background color (e.g. `.modal-header.primary-bg`).
+ *
+ * Plugin/page modals that already scope their own `.modal-content` override (e.g.
+ * `#my-event .modal-content` below, or a plugin's own `.some-plugin .modal-content`) are
+ * more specific than this bare rule and are intentionally left alone — they keep whatever
+ * radius/shadow they already define.
+ */
+:root {
+  --modal-radius: 12px;
+}
+
+.modal-content {
+  border-radius: var(--modal-radius);
+  overflow: hidden;
+}
+
+/*
+ * Exception: the dashboard video-player modal combines both classes on one element
+ * (templates/standard/layout/appLms/dashboard/base/videomodal.html.twig — `class="modal-content
+ * modal-content--full"`) and fills the dialog edge-to-edge (width/height: 100%, no padding)
+ * with no visible "outside" to round against — a rounded corner there just clips the video
+ * frame's own corner. Kept flush regardless of the global radius above.
+ */
+.modal-content--full {
+  border-radius: 0;
+}
+
 .vtabs .tabs-vertical {
   width: 150px !important;
   border-bottom: 0px !important;
@@ -4228,6 +4263,10 @@ body {
   background: #ffffff;
   border-bottom: 1px solid #E6E9EF;
   height: 80px;
+}
+
+.fixed .main-header {
+  z-index: 820;
 }
 
 /* Base state */

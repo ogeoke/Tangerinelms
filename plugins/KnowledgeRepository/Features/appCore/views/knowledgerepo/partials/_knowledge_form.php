@@ -2,7 +2,7 @@
 include __DIR__ . "/_view.php";
 $isEdit = $mode === 'edit';
 $canSave = $isEdit ? !empty($permissions['mod']) : !empty($permissions['add']);
-$headerActions[] =['label' => 'Cancel', 'url' => 'index.php?r=adm/knowledgerepo/show', 'class' => 'forma-button forma-button-v1', 'icon' => '<i data-lucide="arrow-left"></i>'];
+$headerActions[] =['label' => 'Cancel', 'url' => 'index.php?r=adm/knowledgerepo/show', 'class' => 'forma-button forma-button-v1', 'icon' => '<i data-lucide="chevron-left"></i>'];
 if ($isEdit && !empty($permissions['view'])) {
     $headerActions[] = ['label' => 'Preview', 'url' => 'index.php?r=adm/knowledgerepo/view&id=' . (int)$item['id'], 'class' => 'forma-button forma-button-v1', 'icon' => '<i data-lucide="eye"></i>'];
 }
@@ -171,6 +171,83 @@ echo getContentHeader($pageTitle, [['label' => 'Knowledge Repository', 'url' => 
                                         data-bs-toggle="dropdown" aria-expanded="false"><i data-lucide="plus"></i> Add
                                     Content
                                 </button><?php include __DIR__ . '/_add_content_menu.php'; ?></div></div>
+                            </div>
+                            <div class="modal fade kr-faq-import-modal" id="krFaqImportModal" tabindex="-1"
+                                 aria-labelledby="krFaqImportModalTitle" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title" id="krFaqImportModalTitle">Bulk Import FAQs</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                                    aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="kr-faq-import-alert kr-faq-import-error alert alert-danger d-none"
+                                                 role="alert"></div>
+                                            <div class="kr-faq-import-alert kr-faq-import-success alert alert-success d-none"
+                                                 role="status"></div>
+                                            <div class="kr-faq-import-step" data-step="source">
+                                                <p class="kr-help-text">Upload a .txt or .csv file, or paste text
+                                                    below. A question is any line ending in a question mark
+                                                    (numbering like "1." is optional); the following line(s) become
+                                                    its answer. A .csv file needs two columns:
+                                                    <code>question,answer</code>.</p>
+                                                <p class="kr-faq-import-samples">Not sure of the format? Download a
+                                                    sample:
+                                                    <a href="<?= $krEscape(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/KnowledgeRepository/assets/samples/faq-import-sample.csv"
+                                                       download><i data-lucide="download"></i> Sample .csv</a>
+                                                    <a href="<?= $krEscape(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/KnowledgeRepository/assets/samples/faq-import-sample.txt"
+                                                       download><i data-lucide="download"></i> Sample .txt</a>
+                                                </p>
+                                                <div class="form-group mb-3"><label class="form-label fw-bold">Upload
+                                                        File</label><input type="file"
+                                                                          class="form-control kr-faq-import-file"
+                                                                          accept=".txt,.csv,text/plain,text/csv"/>
+                                                </div>
+                                                <div class="form-group mb-0"><label class="form-label fw-bold">Or
+                                                        Paste Text</label><textarea
+                                                            class="form-control kr-faq-import-text" rows="10"
+                                                            placeholder="1. What is Tangerine365?&#10;Tangerine365 is a learning management system..."></textarea>
+                                                </div>
+                                            </div>
+                                            <div class="kr-faq-import-step d-none" data-step="preview">
+                                                <p class="kr-help-text"><strong
+                                                            class="kr-faq-import-count">0</strong> question(s) selected
+                                                    for import. Uncheck any you don't want to add.</p>
+                                                <div class="kr-faq-import-preview-list"></div>
+                                            </div>
+                                            <div class="kr-faq-import-step d-none" data-step="result">
+                                                <div class="kr-faq-import-result">
+                                                    <span class="kr-faq-import-result-icon kr-faq-import-result-icon--success"><i
+                                                                data-lucide="circle-check"></i></span>
+                                                    <span class="kr-faq-import-result-icon kr-faq-import-result-icon--error d-none"><i
+                                                                data-lucide="circle-alert"></i></span>
+                                                    <p class="kr-faq-import-result-text"></p>
+                                                </div>
+                                            </div>
+                                            <div class="kr-faq-import-loading d-none">
+                                                <div class="spinner-border text-primary" role="status"></div>
+                                                <p class="kr-faq-import-loading-text">Parsing your file…</p>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="forma-button forma-button-v1 kr-faq-import-cancel"
+                                                    data-bs-dismiss="modal">Cancel
+                                            </button>
+                                            <button type="button" class="forma-button kr-faq-import-parse"><i
+                                                        data-lucide="scan-search"></i> Preview
+                                            </button>
+                                            <button type="button"
+                                                    class="forma-button kr-faq-import-confirm d-none"><i
+                                                        data-lucide="download"></i> Import Selected
+                                            </button>
+                                            <button type="button"
+                                                    class="forma-button kr-faq-import-done d-none"
+                                                    data-bs-dismiss="modal">Done
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                                                  <?php else : ?>
                             <div class="kr-empty-state kr-content-empty-state kr-unsaved-content-state"><span

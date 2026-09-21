@@ -801,6 +801,7 @@ class Layout
             'color-secondary' => !empty($secondaryColor) ? $secondaryColor : '',
             'color-secondary-text' => !empty($secondaryTextColor) ? $secondaryTextColor : '',
             'color-footer-bg' => !empty($footerBgColor) ? $footerBgColor : '',
+            'color-create-button' => !empty($secondaryColor) ? $secondaryColor : 'var(--color-primary)',
         ];
 
         $retVal = '';

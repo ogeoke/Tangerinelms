@@ -3345,7 +3345,7 @@ h1.section-coourse__title {
 .fv-is-teacher-area .folderTree__actions button.create-object-button,
 .fv-is-student-area .folderTree__actions button.create-object-button {
   width: 100% !important;
-  background-color: var(--color-secondary) !important;
+  background-color: var(--color-create-button, var(--color-primary)) !important;
   color: #ffffff !important;
   border-radius: 10px !important;
   padding: 12px 20px !important;
@@ -3353,7 +3353,7 @@ h1.section-coourse__title {
   font-size: 15px !important;
   font-weight: bold !important;
   border: none !important;
-  box-shadow: 0 4px 10px rgba(209, 69, 36, 0.2) !important;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12) !important;
   text-align: center !important;
   display: block !important;
   transition: all 0.2s ease-in-out !important;
@@ -3362,9 +3362,10 @@ h1.section-coourse__title {
 
 .fv-is-teacher-area .folderTree__actions button.create-object-button:hover,
 .fv-is-student-area .folderTree__actions button.create-object-button:hover {
-  background-color: var(--color-secondary) !important;
-  box-shadow: 0 6px 15px rgba(209, 69, 36, 0.3) !important;
+  background-color: var(--color-create-button, var(--color-primary)) !important;
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.18) !important;
   transform: translateY(-1px) !important;
+  opacity: 0.9 !important;
 }
 
 /* Collapsible Dropdown Options Menu */

@@ -27,7 +27,7 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) { // !isset($_GET[
     $loginRedirect = $_SERVER['REQUEST_URI'];
 
     // redirect to index
-    Util::jump_to(FormaLms\lib\Get::rel_path('base') . '/index.php?login_redirect=' . $loginRedirect);
+    Util::jump_to(FormaLms\lib\Get::rel_path('base') . '/index.php?login_redirect=' . urlencode($loginRedirect));
 }
 
 // get maintenence setting

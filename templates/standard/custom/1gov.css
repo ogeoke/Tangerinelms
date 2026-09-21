@@ -4,6 +4,7 @@
   --color-primary-selected: #D6ECDC;
   --color-primary-color-light: #D6ECDC;
 
+  --color-secondary: var(--color-primary);
   --color-secondary-text: #C5C7D0;
   --color-secondary-light: #F5F6F8;
 

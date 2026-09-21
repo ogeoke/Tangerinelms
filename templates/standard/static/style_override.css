@@ -3345,7 +3345,7 @@ h1.section-coourse__title {
 .fv-is-teacher-area .folderTree__actions button.create-object-button,
 .fv-is-student-area .folderTree__actions button.create-object-button {
   width: 100% !important;
-  background-color: var(--color-create-button, var(--color-primary)) !important;
+  background-color: var(--color-secondary) !important;
   color: #ffffff !important;
   border-radius: 10px !important;
   padding: 12px 20px !important;
@@ -3362,7 +3362,7 @@ h1.section-coourse__title {
 
 .fv-is-teacher-area .folderTree__actions button.create-object-button:hover,
 .fv-is-student-area .folderTree__actions button.create-object-button:hover {
-  background-color: var(--color-create-button, var(--color-primary)) !important;
+  background-color: var(--color-secondary) !important;
   box-shadow: 0 6px 15px rgba(0, 0, 0, 0.18) !important;
   transform: translateY(-1px) !important;
   opacity: 0.9 !important;

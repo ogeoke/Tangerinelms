@@ -30,35 +30,38 @@ function updateButtonVisibility() {
     const allQuest = document.querySelectorAll(".deleteselected");
     const checkedList = [...allQuest].filter(cb => cb.checked);
     const anyChecked = checkedList.length > 0;
+    const countText = anyChecked ? `Delete selected (${checkedList.length})` : "Delete selected";
     
-    // Support both old and new delete button IDs
-    const newDeleteBtn = document.getElementById("btn-delete-selected");
-    const oldDeleteBtn = document.getElementById("delete-selected-quest");
-
-    if (newDeleteBtn) {
-        newDeleteBtn.style.display = anyChecked ? "inline-flex" : "none";
-        const label = document.getElementById("delete-selected-text");
+    document.querySelectorAll(".btn-delete-selected").forEach(btn => {
+        btn.style.display = anyChecked ? "inline-flex" : "none";
+        const label = btn.querySelector(".delete-selected-text") || btn.querySelector("#delete-selected-text");
         if (label) {
-            label.textContent = anyChecked ? `Delete selected (${checkedList.length})` : "Delete selected";
+            label.textContent = countText;
         }
-    }
+    });
+
+    const oldDeleteBtn = document.getElementById("delete-selected-quest");
     if (oldDeleteBtn) {
         oldDeleteBtn.style.display = anyChecked ? "inline-block" : "none";
     }
 }
 
+function confirmDelete(title, text, onConfirm) {
+    if (typeof window.confirmAction === "function") {
+        window.confirmAction({
+            title: title || "Are you sure?",
+            text: text || "",
+            isDelete: true,
+            onConfirm: onConfirm
+        });
+    } else if (window.confirm(text ? title + "\n\n" + text : title)) {
+        onConfirm();
+    }
+}
+
 function deleteSubmit() {
     const checkquest = document.querySelectorAll(".deleteselected");
-    const deleteBtn = document.getElementById("btn-delete-selected") || document.getElementById("delete-selected-quest");
-    if (!deleteBtn) return;
-
-    const idTest = deleteBtn.dataset.idtest;
-    const uriBack = deleteBtn.dataset.uriback || "";
-
-    let con = confirm("Are you sure you want to delete all selected questions?");
-    if (!con) return;
-
-    let checkedQuestValues = [];
+    const checkedQuestValues = [];
     checkquest.forEach(cb => {
         if (cb.checked && cb.value) {
             checkedQuestValues.push(cb.value);
@@ -67,49 +70,95 @@ function deleteSubmit() {
 
     if (checkedQuestValues.length === 0) return;
 
-    window.location = "index.php?modname=test&op=deleteselectedquest&idTest=" + encodeURIComponent(idTest) + uriBack + "&idQuest=" + encodeURIComponent(checkedQuestValues.join(",") + ",");
+    const deleteBtn = document.querySelector(".btn-delete-selected") || document.getElementById("delete-selected-quest");
+    if (!deleteBtn) return;
+
+    const idTest = deleteBtn.dataset.idtest;
+    const uriBack = deleteBtn.dataset.uriback || "";
+
+    confirmDelete(
+        "Are you sure?",
+        `Are you sure you want to delete ${checkedQuestValues.length} selected question${checkedQuestValues.length > 1 ? 's' : ''}?`,
+        function () {
+            window.location = "index.php?modname=test&op=deleteselectedquest&idTest=" + encodeURIComponent(idTest) + uriBack + "&idQuest=" + encodeURIComponent(checkedQuestValues.join(",") + ",");
+        }
+    );
 }
 
-// Attach click listener for new delete button
+function deleteAllSubmit(btn) {
+    const idTest = btn.dataset.idtest;
+    const uriBack = btn.dataset.uriback || "";
+    if (!idTest) return;
+
+    confirmDelete(
+        "Are you sure?",
+        "Are you sure you want to delete all questions? This action cannot be undone.",
+        function () {
+            window.location = "index.php?modname=test&op=clearquest&idTest=" + encodeURIComponent(idTest) + uriBack;
+        }
+    );
+}
+
+// Attach listeners on DOM ready
 document.addEventListener("DOMContentLoaded", function () {
-    const newDeleteBtn = document.getElementById("btn-delete-selected");
-    if (newDeleteBtn) {
-        newDeleteBtn.addEventListener("click", deleteSubmit);
-    }
+    // Delete selected buttons (top & bottom)
+    document.querySelectorAll(".btn-delete-selected").forEach(btn => {
+        btn.addEventListener("click", deleteSubmit);
+    });
 
-    // --- Add Question Dropdown Menu Toggle ---
-    const addBtn = document.getElementById("btn-add-question-trigger");
-    const addMenu = document.getElementById("add-question-menu");
+    // Delete all buttons (top & bottom)
+    document.querySelectorAll(".btn-delete-all").forEach(btn => {
+        btn.addEventListener("click", function () {
+            deleteAllSubmit(this);
+        });
+    });
 
-    if (addBtn && addMenu) {
+    // Row-level delete question links
+    document.querySelectorAll(".test-delquest-btn").forEach(link => {
+        link.addEventListener("click", function (e) {
+            e.preventDefault();
+            const href = this.href;
+            confirmDelete(
+                "Are you sure?",
+                "Are you sure you want to delete this question?",
+                function () {
+                    window.location.href = href;
+                }
+            );
+        });
+    });
+
+    // --- Add Question Dropdown Menu Toggle (Top & Bottom) ---
+    document.querySelectorAll(".btn-add-question-trigger").forEach(addBtn => {
         addBtn.addEventListener("click", function (e) {
             e.stopPropagation();
-            const isOpen = addMenu.classList.contains("show");
+            const wrapper = this.closest(".test-add-question-wrapper");
+            const addMenu = wrapper ? wrapper.querySelector(".test-add-dropdown-menu") : null;
+            const isOpen = addMenu && addMenu.classList.contains("show");
             closeAllMenus();
-            if (!isOpen) {
+            if (addMenu && !isOpen) {
                 addMenu.classList.add("show");
-                addBtn.classList.add("open");
-                addBtn.setAttribute("aria-expanded", "true");
+                this.classList.add("open");
+                this.setAttribute("aria-expanded", "true");
             }
         });
-    }
+    });
 
-    // --- Export Dropdown Menu Toggle ---
-    const exportBtn = document.getElementById("test-export-btn");
-    const exportMenu = document.getElementById("test-export-menu");
-
-    if (exportBtn && exportMenu) {
+    // --- Export Dropdown Menu Toggle (Top & Bottom) ---
+    document.querySelectorAll(".test-export-btn").forEach(exportBtn => {
         exportBtn.addEventListener("click", function (e) {
             e.stopPropagation();
-            const isOpen = exportMenu.classList.contains("show");
+            const wrapper = this.closest(".test-export-wrapper");
+            const exportMenu = wrapper ? wrapper.querySelector(".test-action-dropdown-menu") : null;
+            const isOpen = exportMenu && exportMenu.classList.contains("show");
             closeAllMenus();
-            if (!isOpen) {
+            if (exportMenu && !isOpen) {
                 exportMenu.classList.add("show");
-                exportBtn.classList.add("open");
-                exportBtn.setAttribute("aria-expanded", "true");
+                this.classList.add("open");
+                this.setAttribute("aria-expanded", "true");
             }
         });
-    }
+    });
 
     // --- Filter by Question Type Dropdown ---
     const filterBtn = document.getElementById("test-filter-btn");
@@ -257,21 +306,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Close all menus on outside click or escape
     function closeAllMenus() {
-        if (addMenu) addMenu.classList.remove("show");
-        if (addBtn) {
-            addBtn.classList.remove("open");
-            addBtn.setAttribute("aria-expanded", "false");
-        }
-        if (exportMenu) exportMenu.classList.remove("show");
-        if (exportBtn) {
-            exportBtn.classList.remove("open");
-            exportBtn.setAttribute("aria-expanded", "false");
-        }
-        if (filterMenu) filterMenu.classList.remove("show");
-        if (filterBtn) {
-            filterBtn.classList.remove("open");
-            filterBtn.setAttribute("aria-expanded", "false");
-        }
+        document.querySelectorAll(".test-add-dropdown-menu.show, .test-action-dropdown-menu.show, .test-filter-menu.show").forEach(m => {
+            m.classList.remove("show");
+        });
+        document.querySelectorAll(".btn-add-question-trigger.open, .test-export-btn.open, .test-filter-trigger.open").forEach(b => {
+            b.classList.remove("open");
+            b.setAttribute("aria-expanded", "false");
+        });
     }
 
     document.addEventListener("click", function (e) {

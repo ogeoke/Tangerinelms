@@ -1354,6 +1354,7 @@ td.course_type {
 }
 .swal2-popup {
   font-size: 1rem !important;
+  border-radius: 8px !important;
 }
 
 .sa-error-container{
@@ -4215,7 +4216,8 @@ body.fixed .wrapper.lms-layout > .main-footer {
     margin-top: auto;
 }
 
-body .swal2-actions .forma-button {
+body .swal2-actions .forma-button,
+body .swal2-actions .forma-button__action {
   margin: 0.3125em !important;
 }
 

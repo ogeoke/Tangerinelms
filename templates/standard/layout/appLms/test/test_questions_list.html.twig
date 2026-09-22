@@ -220,6 +220,10 @@
                                             <a href="index.php?modname=test&op=modquest&idQuest={{ q.idQuest }}{{ uri_back|raw }}" class="forma-button__action forma-edit action-btn action-edit" title="Edit Question">
                                                 <i data-lucide="pencil" class="icon-sm"></i>
                                             </a>
+                                        {% else %}
+                                            <span class="action-btn disabled" title="Cannot be edited">
+                                                <i data-lucide="pencil" class="icon-sm text-muted-disabled"></i>
+                                            </span>
                                         {% endif %}
 
                                         <!-- Delete -->

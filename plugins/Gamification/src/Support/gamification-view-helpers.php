@@ -61,3 +61,45 @@ if (!function_exists('gmf_empty_state')) {
         echo '<div class="gmf-empty"><i data-lucide="' . gmf_e($icon) . '" aria-hidden="true"></i><strong>' . gmf_e($title) . '</strong><p>' . gmf_e($body) . '</p>' . $ctaHtml . '</div>';
     }
 }
+
+if (!function_exists('gmf_dashboard_widget_html')) {
+    /**
+     * Renders the compact "LMS Gamification" card — the same content the
+     * planning document specifies for the main LMS dashboard (current
+     * level, XP progress, streak, leaderboard position, recent badges,
+     * "View Gamification" link). In Phase 2 this is shown only as a
+     * labelled preview on the learner Hub page (see hub.php) rather than
+     * injected into the real LMS homepage — see Event.php for why.
+     */
+    function gmf_dashboard_widget_html(array $learner): string
+    {
+        $level = $learner['level'];
+        $next = \Plugin\Gamification\Support\GamificationMockData::nextLevel($level);
+        $progress = $next
+            ? max(0, min(100, (int)round((($learner['xp'] - $level['min_xp']) / max(1, ($next['min_xp'] - $level['min_xp']))) * 100)))
+            : 100;
+        $badges = array_slice(array_values(array_filter(
+            \Plugin\Gamification\Support\GamificationMockData::learnerBadges(),
+            static fn($b) => $b['earned']
+        )), 0, 3);
+
+        $html = '<div class="gmf-dash-widget" role="complementary" aria-label="LMS Gamification summary">';
+        $html .= '<div class="gmf-dash-widget__head"><i data-lucide="trophy" aria-hidden="true"></i><strong>LMS Gamification</strong></div>';
+        $html .= '<div class="gmf-dash-widget__level"><span>Level ' . (int)$level['number'] . ' &mdash; ' . gmf_e($level['name']) . '</span><b>' . gmf_e(\Plugin\Gamification\Support\GamificationMockData::formatXp($learner['xp'])) . '</b></div>';
+        $html .= '<div class="gmf-progress gmf-progress--sm"><div class="gmf-progress__bar" style="width:' . (int)$progress . '%"></div></div>';
+        $html .= '<div class="gmf-dash-widget__stats">';
+        $html .= '<div><i data-lucide="flame" aria-hidden="true"></i><span>' . (int)$learner['streak'] . ' day streak</span></div>';
+        $html .= '<div><i data-lucide="bar-chart-2" aria-hidden="true"></i><span>Rank #' . (int)$learner['rank'] . '</span></div>';
+        $html .= '</div>';
+        if ($badges) {
+            $html .= '<div class="gmf-dash-widget__badges">';
+            foreach ($badges as $badge) {
+                $html .= '<span class="gmf-dash-widget__badge" title="' . gmf_e($badge['name']) . '"><i data-lucide="' . gmf_e($badge['icon']) . '" aria-hidden="true"></i></span>';
+            }
+            $html .= '</div>';
+        }
+        $html .= '<a class="gmf-btn gmf-btn--block" href="index.php?r=lms/gamification/hub">View Gamification</a>';
+        $html .= '</div>';
+        return $html;
+    }
+}

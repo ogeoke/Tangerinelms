@@ -88,6 +88,12 @@ $pct = $next ? min(100, round((($learner['xp'] - $level['min_xp']) / max(1, $nex
                 <?php endforeach; ?>
             </div>
         </section>
+
+        <section class="gmf-card" style="margin-top:16px;">
+            <div class="gmf-card__header"><div><h3>Main Dashboard Widget &mdash; Preview</h3><p>This is what appears on your LMS dashboard.</p></div></div>
+            <p class="gmf-muted" style="font-size:12px;margin:0 0 10px;"><i data-lucide="info" aria-hidden="true" style="width:13px;height:13px;"></i> Shown here as a preview only in Phase 2 &mdash; embedding it on the real LMS homepage needs a small, separately-approved change (see Event.php).</p>
+            <?php echo gmf_dashboard_widget_html($learner); ?>
+        </section>
     </aside>
 </div>
 <?php include __DIR__ . '/partials/_page-close.php'; ?>

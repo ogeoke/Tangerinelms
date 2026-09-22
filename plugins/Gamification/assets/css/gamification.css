@@ -366,7 +366,6 @@
 .gmf-dash-widget__badges { display: flex; gap: 6px; margin-bottom: 12px; }
 .gmf-dash-widget__badge { width: 30px; height: 30px; border-radius: 50%; background: var(--gmf-primary-soft); color: var(--gmf-primary-ink); display: flex; align-items: center; justify-content: center; }
 .gmf-dash-widget__badge i { width: 15px; height: 15px; }
-.gmf-dash-widget--floating { position: fixed; bottom: 20px; left: 20px; z-index: 999; }
 
 /* -------------------------------------------------------------------- Utility */
 

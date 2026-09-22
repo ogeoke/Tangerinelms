@@ -152,30 +152,9 @@
         return div.innerHTML;
     }
 
-    // ------------------------------------------------------- Dashboard widget
-    function placeDashboardWidget() {
-        var root = document.getElementById('gmf-dashboard-widget-root');
-        if (!root) return;
-        var card = root.firstElementChild;
-        if (!card) return;
-        var target = document.querySelector('.row.box');
-        if (target && target.parentNode) {
-            var wrapper = document.createElement('div');
-            wrapper.className = 'col-md-12 my-20';
-            wrapper.appendChild(card);
-            target.parentNode.insertBefore(wrapper, target);
-        } else {
-            card.classList.add('gmf-dash-widget--floating');
-            document.body.appendChild(card);
-        }
-        root.remove();
-        refreshIcons();
-    }
-
     document.addEventListener('DOMContentLoaded', function () {
         initTabs(document);
         initModals(document);
-        placeDashboardWidget();
         refreshIcons();
     });
 

@@ -1,0 +1,113 @@
+<?php
+
+defined('IN_FORMA') or exit('Direct access is forbidden.');
+
+use Plugin\Gamification\Support\GamificationMockData;
+
+class GamificationAdmController extends AdmController
+{
+    public $name = 'gamification';
+
+    public function init()
+    {
+        $this->requirePermission('view');
+        $base = \FormaLms\lib\Get::rel_path('base') . '/plugins/Gamification/assets/';
+        $dir = _plugins_ . '/Gamification/assets/';
+        Util::get_css($base . 'css/gamification.css?v=' . (int)@filemtime($dir . 'css/gamification.css'), true, true);
+        Util::get_js($base . 'js/gamification-core.js?v=' . (int)@filemtime($dir . 'js/gamification-core.js'), true, true, 'text/javascript', 'defer');
+        Util::get_js($base . 'js/gamification-admin.js?v=' . (int)@filemtime($dir . 'js/gamification-admin.js'), true, true, 'text/javascript', 'defer');
+    }
+
+    public function viewPath()
+    {
+        return _plugins_ . '/Gamification/Features/appCore/views';
+    }
+
+    public function overview()
+    {
+        $this->render('overview', ['gmfTitle' => 'Overview', 'gmfSubtitle' => 'At-a-glance health of the gamification program.', 'active' => 'overview', 'analytics' => GamificationMockData::analytics(), 'leaderboard' => array_slice(GamificationMockData::leaderboard(), 0, 5)]);
+    }
+
+    public function rules()
+    {
+        $this->render('rules', ['gmfTitle' => 'Rules', 'gmfSubtitle' => 'Define WHEN / IF / THEN reward rules.', 'active' => 'rules', 'rules' => GamificationMockData::rules(), 'events' => GamificationMockData::ruleEventOptions(), 'fields' => GamificationMockData::ruleFieldOptions(), 'operators' => GamificationMockData::ruleOperatorOptions(), 'badges' => GamificationMockData::badges()]);
+    }
+
+    public function xppoints()
+    {
+        $this->render('xppoints', ['gmfTitle' => 'XP & Points', 'gmfSubtitle' => 'Terminology, formatting and manual adjustments.', 'active' => 'xppoints', 'terminology' => GamificationMockData::terminology()]);
+    }
+
+    public function levels()
+    {
+        $this->render('levels', ['gmfTitle' => 'Levels', 'gmfSubtitle' => 'Define the level ladder learners climb through.', 'active' => 'levels', 'levels' => GamificationMockData::levels()]);
+    }
+
+    public function badges()
+    {
+        $this->render('badges', ['gmfTitle' => 'Badges', 'gmfSubtitle' => 'Manage the badge catalog.', 'active' => 'badges', 'badges' => GamificationMockData::badges()]);
+    }
+
+    public function achievements()
+    {
+        $this->render('achievements', ['gmfTitle' => 'Achievements', 'gmfSubtitle' => 'Manage progress-based achievements.', 'active' => 'achievements', 'achievements' => GamificationMockData::achievements(), 'badges' => GamificationMockData::badges()]);
+    }
+
+    public function challenges()
+    {
+        $this->render('challenges', ['gmfTitle' => 'Challenges', 'gmfSubtitle' => 'Individual, time-boxed challenges — no team challenges.', 'active' => 'challenges', 'challenges' => GamificationMockData::challenges(), 'events' => GamificationMockData::ruleEventOptions(), 'fields' => GamificationMockData::ruleFieldOptions(), 'operators' => GamificationMockData::ruleOperatorOptions(), 'badges' => GamificationMockData::badges()]);
+    }
+
+    public function leaderboards()
+    {
+        $this->render('leaderboards', ['gmfTitle' => 'Leaderboards', 'gmfSubtitle' => 'Configure ranking behaviour and preview standings.', 'active' => 'leaderboards', 'leaderboard' => GamificationMockData::leaderboard()]);
+    }
+
+    public function polls()
+    {
+        $this->render('polls', ['gmfTitle' => 'Polls', 'gmfSubtitle' => 'Create and monitor gamification polls.', 'active' => 'polls', 'polls' => GamificationMockData::polls()]);
+    }
+
+    public function quizzes()
+    {
+        $this->render('quizzes', ['gmfTitle' => 'Quizzes', 'gmfSubtitle' => 'Lightweight gamification quizzes — not the formal LMS Test module.', 'active' => 'quizzes', 'quizzes' => GamificationMockData::quizzes()]);
+    }
+
+    public function learners()
+    {
+        $selectedId = max(0, (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0));
+        $selected = $selectedId ? GamificationMockData::learner($selectedId) : null;
+        $this->render('learners', [
+            'gmfTitle' => 'Learners', 'gmfSubtitle' => 'Inspect and manually adjust an individual learner\'s gamification profile.', 'active' => 'learners',
+            'learners' => GamificationMockData::learners(), 'selected' => $selected,
+            'badges' => $selected ? GamificationMockData::learnerBadges() : [],
+            'achievements' => $selected ? GamificationMockData::achievements() : [],
+            'challenges' => $selected ? GamificationMockData::challenges() : [],
+            'transactions' => $selected ? GamificationMockData::transactions() : [],
+            'activity' => $selected ? GamificationMockData::activity() : [],
+        ]);
+    }
+
+    public function activity()
+    {
+        $this->render('activity', ['gmfTitle' => 'Activity / Transactions', 'gmfSubtitle' => 'Full auditable XP and reward ledger.', 'active' => 'activity', 'transactions' => GamificationMockData::transactions()]);
+    }
+
+    public function eventlog()
+    {
+        $this->render('eventlog', ['gmfTitle' => 'Event Log', 'gmfSubtitle' => 'Raw LMS events observed by the plugin (diagnostic, not a learner feature).', 'active' => 'eventlog', 'events' => GamificationMockData::eventLog()]);
+    }
+
+    public function settings()
+    {
+        $this->render('settings', ['gmfTitle' => 'Settings', 'gmfSubtitle' => 'Configure terminology, modules, notifications and privacy.', 'active' => 'settings', 'settings' => GamificationMockData::settingsDefaults()]);
+    }
+
+    private function requirePermission(string $token): void
+    {
+        if (!checkPerm($token, true, 'gamification', 'framework')) {
+            http_response_code(403);
+            exit('Access denied.');
+        }
+    }
+}

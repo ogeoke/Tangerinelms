@@ -1,0 +1,5 @@
+-- Phase 2 (UI shell only): no domain schema yet.
+-- Menu, ACL and settings registration happen in Plugin.php via core PHP
+-- helpers (addMenu/addRole/addSetting), which insert into existing core
+-- tables and need no plugin-owned SQL. The real learning_gamification_*
+-- domain tables are introduced in a later phase, after UI approval.

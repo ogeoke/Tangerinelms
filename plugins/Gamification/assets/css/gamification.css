@@ -6,9 +6,21 @@
    ========================================================================== */
 
 #gmf-app {
-    --gmf-primary: #6d28d9;
-    --gmf-primary-ink: #4c1d95;
+    /* Inherit the LMS's own brand color instead of a plugin-local one, so
+       Gamification automatically matches the active template/tenant
+       (default, high-contrast, or a custom theme like 1gov/premiumtrust)
+       rather than a fixed purple. #6d28d9 only applies as a fallback in
+       contexts where --color-primary isn't defined (e.g. a standalone
+       preview of this stylesheet). See templates/standard/static/main.min.css. */
+    --gmf-primary: var(--color-primary, #6d28d9);
+    --gmf-primary-ink: var(--color-primary, #4c1d95);
     --gmf-primary-soft: #f3e8ff;
+    --gmf-primary-soft: color-mix(in srgb, var(--color-primary, #6d28d9) 14%, white);
+    /* A deeper shade of the same brand color, used only where a gradient
+       or hover state needs two-tone depth (the primary itself stays a
+       faithful match to --color-primary everywhere else). */
+    --gmf-primary-dark: #4c1d95;
+    --gmf-primary-dark: color-mix(in srgb, var(--color-primary, #4c1d95) 75%, black 25%);
     --gmf-accent: #f59e0b;
     --gmf-success: #16a34a;
     --gmf-success-soft: #dcfce7;
@@ -91,7 +103,7 @@
 
 /* -------------------------------------------------------------------- Hero (learner hub) */
 
-.gmf-hero { background: linear-gradient(135deg, var(--gmf-primary-ink), var(--gmf-primary)); color: #fff; border-radius: var(--gmf-radius-lg); padding: 26px 28px; box-shadow: var(--gmf-shadow-md); margin-bottom: 20px; }
+.gmf-hero { background: linear-gradient(135deg, var(--gmf-primary-dark), var(--gmf-primary)); color: #fff; border-radius: var(--gmf-radius-lg); padding: 26px 28px; box-shadow: var(--gmf-shadow-md); margin-bottom: 20px; }
 .gmf-hero__top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .gmf-hero__level { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; opacity: .85; margin: 0 0 4px; }
 .gmf-hero__xp { font-size: 36px; font-weight: 800; margin: 0; }

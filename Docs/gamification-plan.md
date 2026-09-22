@@ -1,16 +1,18 @@
-# Elevate — New Gamification Plugin for Forma LMS (Tangerine365)
+# LMS Gamification — New Gamification Plugin for Forma LMS (Tangerine365)
 
 Planning document. Branch: `feat/gamification-rebuild`. No production code, migrations, or database tables are created by this document — it is a functional/technical plan awaiting approval before any implementation begins.
 
+> **Revision note**: this document originally proposed the plugin name "Elevate". Per explicit direction, the plugin identity has been changed throughout to **display name "LMS Gamification"**, **technical name "Gamification"**. Every identifier below (namespace, class prefix, table prefix, routes, menu key, settings key, CSS/JS prefixes, event names, file storage) has been updated accordingly, and the menu key has been changed from the collision-prone `_GAMIFICATION` to `_LMS_GAMIFICATION` since Tiga already owns `_GAMIFICATION` (§6). No other findings or recommendations changed.
+
 Repositories inspected:
-- LMS: `Zercom-Tech-Team/tangerine-mssql` (this repo), on `feat/gamification-rebuild` (tracks `origin/feat/gamification-rebuild`, clean working tree at time of writing).
-- UI prototype (design reference only, not production code): `dsoft02/elevate-gamify-flow`.
+- LMS: `Zercom-Tech-Team/tangerine-mssql` (this repo), on `feat/gamification-rebuild` (tracks `origin/feat/gamification-rebuild`).
+- UI prototype (design reference only, not production code, name unrelated to the plugin's own identity and **not to be renamed**): `dsoft02/elevate-gamify-flow`.
 
 ---
 
 ## 1. Executive Summary
 
-The LMS ("Tangerine365", a fork of Forma LMS/Docebo CE) already ships a gamification plugin, **Tiga**, built on a legacy pattern (procedural table names `learning_tiga_*`, namespace `Plugin\Tiga`, `g-` prefixed CSS). This plan defines a **brand-new plugin, "Elevate"**, that:
+The LMS ("Tangerine365", a fork of Forma LMS/Docebo CE) already ships a gamification plugin, **Tiga**, built on a legacy pattern (procedural table names `learning_tiga_*`, namespace `Plugin\Tiga`, `g-` prefixed CSS). This plan defines a **brand-new plugin — display name "LMS Gamification", technical name "Gamification"** — that:
 
 - Follows the LMS's *modern* plugin conventions (as demonstrated by `KnowledgeAssistant`, `SupportDesk`, `KnowledgeRepository`), not Tiga's.
 - Listens to the LMS's real, already-firing events (`Events::trigger`/`Events::listen` in `lib/lib.events.php`) rather than depending on Tiga's `core.tiga.*` events, so it works whether or not Tiga stays installed.
@@ -19,7 +21,7 @@ The LMS ("Tangerine365", a fork of Forma LMS/Docebo CE) already ships a gamifica
 - Recreates the **visual design and UX** already worked out in the `elevate-gamify-flow` prototype — which is unusually complete (13 admin screens, 8 learner screens, a working rule builder and a 7-step challenge-builder wizard, a full data model) — using the LMS's own server-rendered PHP + progressive-JS frontend, not React.
 - Explicitly excludes team challenges, per requirements.
 
-Tiga may remain installed and active throughout development; no identifiers below collide with anything Tiga already owns (§6, cross-checked against the Tiga integration-points inspection).
+Tiga may remain installed and active throughout development; no identifiers below collide with anything Tiga already owns (§6, cross-checked against the Tiga integration-points inspection, including the `_GAMIFICATION` menu-key collision that this revision specifically resolves).
 
 ---
 
@@ -59,33 +61,45 @@ The prototype is a design and data-model reference; the LMS is classic server-re
 
 | Prototype concept | LMS realization |
 |---|---|
-| TanStack Router file routes | `r=adm/elevate/<action>` and `r=lms/elevate/<action>` controller actions (§2 routing), one PHP view per screen |
+| TanStack Router file routes | `r=adm/gamification/<action>` and `r=lms/gamification/<action>` controller actions (§2 routing), one PHP view per screen |
 | React Context store (`useGam()`) | Server-side: PHP services (§38) computing state per-request from DB; client-side: small vanilla-JS/fetch modules per interactive widget (no global client store) |
-| Custom `ui.tsx` kit (Card/Progress/Chip/Modal/DataTable/Tabs) | A small PHP partial-view + CSS component library under `plugins/Elevate/assets/css/components/` and `Features/*/views/partials/`, styled to match the prototype visually (see §11 component mapping) |
+| Custom `ui.tsx` kit (Card/Progress/Chip/Modal/DataTable/Tabs) | A small PHP partial-view + CSS component library under `plugins/Gamification/assets/css/components/` and `Features/*/views/partials/`, styled to match the prototype visually (see §11 component mapping) |
 | `ToastStack` (celebration notifications) | Server queues a notification row (or reuses `Notification`/`badge_notify` session pattern, §14/§22) picked up by a small polling/AJAX JS module that renders the same toast visuals |
 | Multi-step challenge-builder modal | A PHP form-in-modal with client-side step navigation (vanilla JS, no SPA framework) — same visual steps, same live-summary sentence pattern |
 | Rule builder (WHEN/IF/THEN) | Same visual pattern, rendered server-side, powered by `ConditionBuilder`/`RewardSelector` partials (§35) |
-| Settings page (terminology, module toggles) | `Features/appCore/views/elevate/settings.php`, backed by `learning_elevate_settings` |
+| Settings page (terminology, module toggles) | `Features/appCore/views/gamification/settings.php`, backed by `learning_gamification_settings` |
 
 Patterns to **adapt, not copy**: no client-side global state container; no Tailwind (use the LMS's own CSS conventions, matching `templates/standard`/`templates/modern` structure); no shadcn/radix; the prototype's `Settings.modules` toggle list, `Frequency` enum (`once/once_per_course/once_per_day/once_per_achievement/repeatable`), and `Status` enum (`Draft/Scheduled/Active/Completed/Expired/Disabled`) are worth reusing conceptually as-is since they map cleanly onto DB columns.
 
 ## 6. Recommended Plugin Identity
 
-**Name: "Elevate"** (deliberately echoing the prototype repo's own name, `elevate-gamify-flow`, while being unrelated to "Tiga").
+**Display name: "LMS Gamification". Technical name: "Gamification".** (No longer "Elevate" — see revision note above. The technical name is unrelated to the prototype repo's name, `elevate-gamify-flow`, which is retained as-is per instruction and carries no naming relationship to the production plugin.)
 
-| Identifier | Value | Confirmed non-collision with Tiga |
+### 6.1 Identifier table
+
+| Identifier | Value | Collision check against Tiga |
 |---|---|---|
-| PHP namespace | `Plugin\Elevate` (+ `Plugin\Elevate\*` for `src/`) | Tiga uses `Plugin\Tiga` / `FormaLms\plugins\Tiga\Features\Events` |
-| Class prefix | `Elevate*` (e.g. `ElevateAdmController`, `ElevateLms`) | Tiga uses `Tiga*` |
-| Plugin folder | `plugins/Elevate/` | — |
-| Module/route key | `elevate` (`r=adm/elevate/...`, `r=lms/elevate/...`) | Tiga uses `tiga` |
-| DB table prefix | `learning_elevate_*` | Tiga uses `learning_tiga_*` |
-| Menu key | `_ELEVATE` (new top-level or under an existing gamification-adjacent parent — to confirm at implementation time) | Tiga uses `_GAMIFICATION` |
-| Global setting flag | `Enable_Elevate` | Tiga uses `Enable_Tiga` |
-| CSS class prefix | `elv-` (e.g. `.elv-dashboard`, `.elv-badge-card`) | Tiga uses `g-` |
-| JS | No global `window.*` object; ES-module-scoped functions prefixed `elevate*` where module scoping isn't available | Tiga has no `window.*` global either, but uses unscoped `Tiga*`-prefixed function names — `elevate*` avoids even incidental collision |
-| Internal domain events (plugin-dispatched, for extensibility) | `elevate.*` (e.g. `elevate.xp.awarded`, `elevate.badge.awarded`, `elevate.level.up`, `elevate.challenge.completed`) | Tiga's are `core.tiga.*` |
-| Badge/asset file storage | `files/elevate/badges/{...}` | Tiga uses `files/tiga/badges/{...}` |
+| Display title (user-facing, everywhere) | **LMS Gamification** | Tiga's plugin title is "Tiga" — no collision |
+| Technical/manifest name | `Gamification` | Distinct from `Tiga` |
+| PHP namespace | `Plugin\Gamification` (+ `Plugin\Gamification\*` for `src/`) | Tiga uses `Plugin\Tiga` / `FormaLms\plugins\Tiga\Features\Events` — no collision |
+| Class prefix | `Gamification*` (e.g. `GamificationAdmController`, `GamificationLmsController`) | Tiga uses `Tiga*` — no collision |
+| Plugin folder | `plugins/Gamification/` | Tiga is `plugins/Tiga/` — no collision |
+| Admin route/module key | `gamification` (`r=adm/gamification/...`) | Tiga's module key is `tiga` — no collision |
+| Learner route/module key | `gamification` (`r=lms/gamification/...`) | Tiga's module key is `tiga` — no collision |
+| DB table prefix | `learning_gamification_*` (e.g. `learning_gamification_xp_ledger`, `learning_gamification_user_state`, `learning_gamification_badges`, `learning_gamification_achievements`, `learning_gamification_challenges`, `learning_gamification_rules`, `learning_gamification_notifications`) | Tiga uses `learning_tiga_*` — no collision |
+| **Menu identifier** | **`_LMS_GAMIFICATION`** | **Confirmed collision avoided on purpose**: Tiga's `Plugin.php` already registers menu key `_GAMIFICATION` (idParent `5`, ofPlatform `alms`). Reusing `_GAMIFICATION` for the new plugin would collide directly. `_LMS_GAMIFICATION` is used instead, per explicit instruction. |
+| ACL paths | `/framework/admin/gamification/view`, `/framework/admin/gamification/manage`, etc. | Tiga's ACL paths are scoped under its own `tiga` module segment — no collision (module key differs) |
+| Global setting/enable flag | `Enable_Gamification` | Tiga uses `Enable_Tiga` — no collision |
+| CSS class prefix | `gmf-` (e.g. `.gmf-dashboard`, `.gmf-badge-card`, `.gmf-metric-card`) | Tiga uses `g-` (e.g. `.g-dashboard__container`, `.g-btn`) — `gmf-` shares no common prefix with `g-` at the class-name level, so no selector can match both; confirmed no existing `gmf-`-prefixed class anywhere in the codebase |
+| JavaScript identifiers | No global `window.*` object; where module scoping isn't available, functions are prefixed `gamification*` (e.g. `renderGamificationToast()`) | Tiga has no `window.*` global either, but uses unscoped `Tiga*`-prefixed function names (`renderTigaLucideIcons`, `updateTigaPopup`, `closeTigaDialog`) — `gamification*` shares no token with `Tiga*` |
+| Internal domain events (plugin-dispatched, for extensibility) | `gamification.*` — specifically `gamification.xp.awarded`, `gamification.badge.awarded`, `gamification.achievement.unlocked`, `gamification.level.up`, `gamification.challenge.completed` | Tiga's are `core.tiga.*` — different root namespace entirely, no collision |
+| Badge/asset file storage | `files/gamification/badges/{...}` | Tiga uses `files/tiga/badges/{...}` — no collision |
+| Translation keys | Plugin-local `translations/lang_*.xml`, keys prefixed `_LMS_GAMIFICATION_*` (matching the menu constant) | Each plugin ships its own translation file, loaded independently — as long as new keys aren't copied verbatim from Tiga's own lang file, there is no collision; the `_LMS_GAMIFICATION_*` prefix guarantees this |
+| Manifest `category` field | `gamification` (for Plugin Manager UI grouping) | Tiga's manifest likely also declares `category=gamification` — this is a **shared grouping label, not a unique technical identifier** (comparable to two unrelated plugins both being categorized "report"), so no functional collision; both plugins would simply appear grouped together in the Plugin Manager's category filter, which is expected and harmless |
+
+### 6.2 Coexistence confirmation
+
+Every identifier above was checked against the Tiga integration-points inspection (event hooks, table names, route/module name, namespace, CSS/JS prefixes, config keys, category). The **only** identifier that would have collided under the original scheme was the menu key (`_GAMIFICATION`, already owned by Tiga) — resolved by using `_LMS_GAMIFICATION` instead. All other proposed identifiers (namespace, class prefix, module key, table prefix, CSS prefix, JS naming, event prefix, file storage, setting flag) were already distinct and remain distinct under the "Gamification" technical name. Tiga can remain installed and active, unmodified, throughout development and testing of the new plugin.
 
 ## 7. Scope
 
@@ -100,13 +114,15 @@ XP/points (configurable terminology) · Levels · Badges · Achievements (progre
 - Implementing REST/mobile API endpoints now (structure for it only, §36).
 - Inventing new tenancy or DB-abstraction mechanisms — reuse what exists.
 - Migrations, tables, controllers, or models in this phase — planning only.
+- Exposing the name "Elevate" anywhere in the final plugin (superseded — see revision note).
+- Renaming or modifying the `elevate-gamify-flow` prototype repository — it remains a UI/UX reference only, its name unrelated to the production plugin.
 
 ---
 
 ## 9. Admin Information Architecture
 
 ```
-Elevate (admin)
+LMS Gamification (admin)
 ├─ Overview                         — dashboard/metrics (§26)
 ├─ Rewards
 │  ├─ Rules                         — rule engine (§35)
@@ -134,7 +150,7 @@ This mirrors the prototype's Overview/Rewards/Engagement/Audit/Configuration gro
 ## 10. Learner Information Architecture
 
 ```
-Elevate (learner)
+LMS Gamification (learner)
 ├─ Hub          — dashboard/overview (hero XP+level card, streak, featured challenge, mini leaderboard, recent activity, badges)
 ├─ Achievements — in-progress / unlocked
 ├─ Badges       — All / Earned / Recently earned / Locked
@@ -165,7 +181,7 @@ Matches the prototype's 8-tab nav directly — it's a clean, well-tested IA. (Po
 | Quizzes | Manage gamification quizzes | DataTable | Create/edit/close quiz | Status | Quiz form modal (questions, pass score, attempts, XP + perfect bonus) | "No quizzes yet" | Table stacks |
 | Learners *(new)* | Per-learner gamification profile — closes prototype gap | Learner search/list; detail view: XP total, level+progress, badges, achievements, challenge progress, current/longest streak, XP ledger, activity feed | Award XP, deduct XP, award/revoke badge, award/revoke achievement — all logged | Search by name/dept | Manual-adjustment modal (amount + reason, mandatory) | "Select a learner to view their profile" | Detail view becomes single-column stack |
 | Activity / Transactions | Full auditable XP/reward ledger | DataTable (learner, reward, amount, source, rule, tenant, status, date), Inspect drawer | Filter, export, reverse a transaction (admin) | Search, status (Granted/Skipped/Reversed), reward type | Inspect modal (rule, triggering event, conditions evaluated) | "No transactions yet" | Table → cards |
-| Event Log | Raw LMS event stream Elevate has observed (debug/traceability) | DataTable (event, learner, context, rules triggered, result) | — (read-only, dev-facing) | Search, event type | — | "No events observed yet" | Table stacks |
+| Event Log | Raw LMS event stream the plugin has observed (debug/traceability) | DataTable (event, learner, context, rules triggered, result) | — (read-only, dev-facing) | Search, event type | — | "No events observed yet" | Table stacks |
 | Settings | Global/tenant configuration | Grouped form sections per §37 | Save | — | — | — | Sections stack |
 
 ## 12. Learner Screen-by-Screen UI Plan
@@ -183,10 +199,10 @@ Matches the prototype's 8-tab nav directly — it's a clean, well-tested IA. (Po
 
 ## 13. Learner Dashboard Integration
 
-**Belongs on the main LMS dashboard** (compact): a single Elevate summary widget — current level + name, XP progress bar (`3,750 / 5,000 XP`), current streak, leaderboard position, 2–3 recent badges. Everything else (full achievement list, challenge browser, poll/quiz taking, full activity history, leaderboard table) **belongs in the dedicated Elevate learner area** (§10), reached via a "View all" link on the widget.
+**Belongs on the main LMS dashboard** (compact): a single **LMS Gamification** summary widget — current level + name, XP progress bar (`3,750 / 5,000 XP`), current streak, leaderboard position, 2–3 recent badges. Everything else (full achievement list, challenge browser, poll/quiz taking, full activity history, leaderboard table) **belongs in the dedicated LMS Gamification learner area** (§10), reached via a "View all" link on the widget.
 
 Integration mechanism — two candidates found in the LMS, to be confirmed during Phase 2 implementation:
-1. **Existing "dashboard block" system**: the skeleton shows `appCore/views/dashboard`, `appCore/modules/.../dashboardsettings`, and `widget/lms_block/`, and the tenancy report lists a tenant-scoped `dashboard_layouts` table — this strongly suggests the LMS already has a native, user-configurable dashboard-widget/block registry. **Recommended** approach if confirmed: register Elevate's summary widget as a block in this system.
+1. **Existing "dashboard block" system**: the skeleton shows `appCore/views/dashboard`, `appCore/modules/.../dashboardsettings`, and `widget/lms_block/`, and the tenancy report lists a tenant-scoped `dashboard_layouts` table — this strongly suggests the LMS already has a native, user-configurable dashboard-widget/block registry. **Recommended** approach if confirmed: register the LMS Gamification summary widget as a block in this system.
 2. **Event-injected widget** (fallback, proven pattern): `KnowledgeAssistant`/`aichatbot` inject floating widgets via an unconditional page-load event (`knowledge.repository.widget`, `core.ai.widget`, fired from `appLms/index.php`). Workable but was designed for floating chat-style widgets, not dashboard tiles — less ideal fit for a dashboard summary card.
 
 **Action item**: Phase 2 must inspect `appCore/views/dashboard/`, the `dashboardsettings` module, and `widget/lms_block/` before committing to one mechanism (flagged in §41 open questions).
@@ -197,17 +213,17 @@ Modeled directly on the prototype's `ToastStack`, adapted to a stateless page-re
 
 - **Position**: admin-configurable, Top Right or Bottom Right (per §37 settings), default Top Right.
 - **Trigger types**: XP (`+500 XP`), Badge Unlocked, Achievement Unlocked, Level Up — each with a distinct icon and short title/body, matching the prototype's wording exactly (e.g. "Level Up! You reached Level 4 — Expert").
-- **Behavior**: stack up to ~4 concurrent toasts, auto-dismiss after ~6–7s, manual dismiss (✕), non-blocking, `aria-live="polite"` for accessibility, queued (not dropped) if multiple rewards fire from one event, "View" action linking into the relevant Elevate screen (badge detail, achievement detail).
+- **Behavior**: stack up to ~4 concurrent toasts, auto-dismiss after ~6–7s, manual dismiss (✕), non-blocking, `aria-live="polite"` for accessibility, queued (not dropped) if multiple rewards fire from one event, "View" action linking into the relevant LMS Gamification screen (badge detail, achievement detail).
 - **Delivery across page requests** — this is the key architectural question, since PHP is stateless per-request unlike the prototype's live React state:
   - The LMS already has **two** relevant mechanisms found in inspection: `lib/lib.notification.php`'s `Notification` class (session-queued toasts, `Notification::success/error/...`, consumed client-side on next render) and Tiga's own `badge_notify` session-flag pattern (set server-side, read + cleared on next `appLms/index.php` load, per the event-system report).
-  - **Recommended**: a `learning_elevate_notifications` table (durable, not session-only, so a reward earned via a background/cron-triggered rule — e.g. a streak processed overnight — still surfaces on the learner's next visit) + a lightweight AJAX polling endpoint (`r=lms/elevate/notifications`) the toast JS module calls every N seconds while a learner page is open, marking rows read once shown. This avoids the fragility of session-only queues (lost on session expiry, awkward for cron-originated rewards) while still rendering with the same toast visuals as the prototype.
+  - **Recommended**: a `learning_gamification_notifications` table (durable, not session-only, so a reward earned via a background/cron-triggered rule — e.g. a streak processed overnight — still surfaces on the learner's next visit) + a lightweight AJAX polling endpoint (`r=lms/gamification/notifications`) the toast JS module calls every N seconds while a learner page is open, marking rows read once shown. This avoids the fragility of session-only queues (lost on session expiry, awkward for cron-originated rewards) while still rendering with the same toast visuals as the prototype.
   - Avoid duplicate display: mark-as-shown is transactional (`UPDATE ... SET shown_at = NOW() WHERE id = ? AND shown_at IS NULL`), so a race between two tabs can't double-show.
 
 ---
 
 ## 15. Gamification Domain Model
 
-Conceptual schema (no tables created in this phase). All tables carry a nullable `tenant_id INT` following the LMS's existing convention (§31), prefix `learning_elevate_`.
+Conceptual schema (no tables created in this phase). All tables carry a nullable `tenant_id INT` following the LMS's existing convention (§31), prefix `learning_gamification_`.
 
 | Table (concept) | Purpose | Key fields |
 |---|---|---|
@@ -230,9 +246,11 @@ Conceptual schema (no tables created in this phase). All tables carry a nullable
 | `notifications` | Durable celebration queue (§14) | tenant_id, user_id, kind, payload_json, shown_at, created_at |
 | `audit_log` | Manual admin actions | tenant_id, actor_admin_id, action, target_type, target_id, before_json, after_json, created_at |
 
+Full table names follow `learning_gamification_<concept>`, e.g. `learning_gamification_xp_ledger`, `learning_gamification_user_state`, `learning_gamification_badges`, `learning_gamification_user_badges`, `learning_gamification_achievements`, `learning_gamification_challenges`, `learning_gamification_rules`, `learning_gamification_notifications`.
+
 ## 16. XP Architecture
 
-- **Centralized terminology**: a `TerminologyService` reads `settings` (tab=`terminology`: `singular`, `plural`, `symbol`) and exposes one helper (e.g. `Elevate::pointLabel($amount)`) used by every view/template — never hardcode "XP". Mirrors the prototype's `pointLabel`/`Settings.pointName`/`pointAbbrev` fields exactly.
+- **Centralized terminology**: a `TerminologyService` reads `settings` (tab=`terminology`: `singular`, `plural`, `symbol`) and exposes one helper (e.g. `Gamification::pointLabel($amount)`) used by every view/template — never hardcode "XP". Mirrors the prototype's `pointLabel`/`Settings.pointName`/`pointAbbrev` fields exactly.
 - **Ledger is authoritative**: every award/deduction is an `xp_ledger` row; `user_state.xp_total` is a cache updated transactionally alongside each ledger insert (same DB transaction), never written independently — never trust an update to the cache column alone.
 - **Formatting**: locale-aware thousands separator (`3,750 XP`), centralized in the same service.
 - **Admin adjustments**: `created_by` set, `description` required, fully auditable (§39), always appear in the learner's own Activity screen labeled appropriately (e.g. "Admin Adjustment").
@@ -240,7 +258,7 @@ Conceptual schema (no tables created in this phase). All tables carry a nullable
 
 ## 17. Level Architecture
 
-Admin-defined ladder (`levels` table): number, name, min_xp, icon, optional image, description, active, sort order. `LevelService::recomputeLevel($userId)` runs after every XP change (within the same transaction that updates `user_state.xp_total`): finds the highest `min_xp <= xp_total` among active levels for the user's tenant, and if it differs from `user_state.level_id`, updates it and emits a level-up reward (celebration notification + optional `elevate.level.up` internal event) via the Reward Engine (§26), never inline in the listener.
+Admin-defined ladder (`levels` table): number, name, min_xp, icon, optional image, description, active, sort order. `LevelService::recomputeLevel($userId)` runs after every XP change (within the same transaction that updates `user_state.xp_total`): finds the highest `min_xp <= xp_total` among active levels for the user's tenant, and if it differs from `user_state.level_id`, updates it and emits a level-up reward (celebration notification + optional `gamification.level.up` internal event) via the Reward Engine (§26), never inline in the listener.
 
 ## 18. Badge Architecture
 
@@ -248,7 +266,7 @@ Fields per §15. Badges are awarded by the Reward Engine as the *action* side of
 
 ## 19. Achievement Architecture
 
-Distinct from badges: achievements track **progress toward a target** (`current_progress`/`target`, e.g. "Courses Completed 7/10") rather than being a one-shot criteria match. `AchievementService::incrementProgress($userId, $achievementKind, $delta)` is called by relevant listeners (course completion, badge count, level reached, streak length); when `current_progress >= target` and `unlocked_at IS NULL`, the Reward Engine fires (XP + optional linked badge).
+Distinct from badges: achievements track **progress toward a target** (`current_progress`/`target`, e.g. "Courses Completed 7/10") rather than being a one-shot criteria match. `AchievementService::incrementProgress($userId, $achievementKind, $delta)` is called by relevant listeners (course completion, badge count, level reached, streak length); when `current_progress >= target` and `unlocked_at IS NULL`, the Reward Engine fires (XP + optional linked badge, and an internal `gamification.achievement.unlocked` event).
 
 ## 20. Challenge Architecture
 
@@ -257,7 +275,7 @@ Individual only (no team challenges). `type` enum: `first_to_complete`, `milesto
 - `trigger_event` + `conditions_json` (same shape as Rule conditions, §35) select which LMS events count toward this challenge.
 - `ChallengeEngine::onQualifyingEvent()` updates the relevant `challenge_participants.progress` row (creating it on first qualifying activity if the challenge allows open participation, or requiring an explicit "Join" per §12 for opt-in types).
 - **First-to-complete concurrency** (critical): when progress reaches `target` for a `max_winners`-limited challenge, winner assignment is an `INSERT` into a row with a **unique constraint** scoped to `(challenge_id, winner_rank)` inside a DB transaction; a second concurrent completion that violates the unique constraint is caught and treated as "not a winner" rather than retried — see §30 for why this is safe across both MySQL and MSSQL.
-- `status` lifecycle: `Draft → Scheduled → Active → Completed/Expired`, transitions driven by `start_date`/`end_date` plus a scheduler check (or evaluated lazily on read — decide in Phase 7).
+- `status` lifecycle: `Draft → Scheduled → Active → Completed/Expired`, transitions driven by `start_date`/`end_date` plus a scheduler check (or evaluated lazily on read — decide in Phase 7). Completion emits an internal `gamification.challenge.completed` event.
 
 ## 21. Streak Architecture
 
@@ -275,13 +293,13 @@ Individual only (no team challenges). `type` enum: `first_to_complete`, `milesto
 
 ## 23. Poll Architecture
 
-Question, options, start/end date, active status, one-response-per-user unless `multiple` is set, `anonymous` flag (hides identity in results, not in the response record itself — admins can still audit), `showResults` visibility control, optional XP reward for participation (via the same Reward Engine, trigger `poll.answered` — see §29, this is a **MISSING EVENT** the plugin itself will emit, not depend on core).
+Question, options, start/end date, active status, one-response-per-user unless `multiple` is set, `anonymous` flag (hides identity in results, not in the response record itself — admins can still audit), `showResults` visibility control, optional XP reward for participation (via the same Reward Engine, trigger `gamification.poll.answered` — see §29, this is a **MISSING EVENT** the plugin itself will emit in-process, not depend on core for).
 
 ## 24. Gamification Quiz Architecture
 
 Deliberately lightweight — **not** a reimplementation of the LMS's formal Test/Assessment module (`appLms/modules/test/`, `lms.test.complete` event, `_object_test` content type). Where the boundary sits:
 
-| | LMS formal Test | Elevate gamification quiz |
+| | LMS formal Test | LMS Gamification quiz |
 |---|---|---|
 | Purpose | Certifiable assessment, tied to course completion/certificates | Engagement/fun, standalone or bonus |
 | Question bank | Full question-bank system (`quest_bank` module) | Simple inline questions authored per-quiz |
@@ -302,7 +320,7 @@ Fields: title, description, questions (single/multiple choice), correct answers 
 
 ## 26. Reward Engine Architecture
 
-Single centralized `RewardEngine::grant($userId, $rewardSpec, $context)` service that **all** XP/badge/achievement/level awards pass through — rules, challenges, manual admin actions, and quiz/poll completions alike. Responsibilities: idempotency check (§30), ledger insert, cache update, level recompute, badge/achievement grant, celebration notification enqueue, audit log entry. No reward logic exists anywhere else — listeners and controllers only ever call this engine, never write `xp_ledger`/`user_badges` directly.
+Single centralized `RewardEngine::grant($userId, $rewardSpec, $context)` service that **all** XP/badge/achievement/level awards pass through — rules, challenges, manual admin actions, and quiz/poll completions alike. Responsibilities: idempotency check (§30), ledger insert, cache update, level recompute, badge/achievement grant, celebration notification enqueue, audit log entry, and emitting the relevant internal `gamification.*` event (`gamification.xp.awarded`, `gamification.badge.awarded`, `gamification.achievement.unlocked`, `gamification.level.up`, `gamification.challenge.completed`) for extensibility. No reward logic exists anywhere else — listeners and controllers only ever call this engine, never write `xp_ledger`/`user_badges` directly.
 
 ---
 
@@ -332,26 +350,26 @@ Legend: Fit = suitability for gamification triggers.
 | `lms.catalog.member.assigned`/`unassigned` | catalogue module | ids | Catalogue enrollment | Maybe | Possible catalogue-level tracking |
 | `appCore/Events/**`, `appLms/Events/**` (Symfony `Event` classes) + `DispatcherManager::dispatch()` | `appCore/Events/Core/**`, `appLms/Events/**` | typed properties | **Never** — every `dispatch()` call site is commented out | N/A | **Do not use** unless you also un-comment/add the dispatch calls yourself — this is dead scaffolding, not a live system |
 
-**Already-normalized reference (not itself the integration target, but informative)**: `plugins/Tiga/Event.php` listens to `core.tiga.*` — a set of Tiga-specific events fired *directly* from core files (`appLms/index.php`, `lib.authenticationmanager.php`, `track.object.php`, `do.test.php`, `lib.certificate.php`, `public_forum.php`, `CompetencesAdm.php`) that pre-normalize login/course-completion/test-completion/certificate/discussion/competence with `userIdst` present. **Elevate will not depend on these** (Tiga could be deactivated), listening to the raw events above instead — but it's useful confirmation that these raw events are the right integration points, since Tiga independently arrived at hooking the same core files.
+**Already-normalized reference (not itself the integration target, but informative)**: `plugins/Tiga/Event.php` listens to `core.tiga.*` — a set of Tiga-specific events fired *directly* from core files (`appLms/index.php`, `lib.authenticationmanager.php`, `track.object.php`, `do.test.php`, `lib.certificate.php`, `public_forum.php`, `CompetencesAdm.php`) that pre-normalize login/course-completion/test-completion/certificate/discussion/competence with `userIdst` present. **The new plugin will not depend on these** (Tiga could be deactivated), listening to the raw events above instead — but it's useful confirmation that these raw events are the right integration points, since Tiga independently arrived at hooking the same core files.
 
 ## 29. Proposed Event Listener Mapping
 
 ```
 LMS Event (Events::trigger)
-   → plugins/Elevate/Event.php  (Events::listen — thin, registration only)
-      → Elevate\Listeners\<X>Listener::handle($payload)   (thin — payload shaping only)
-         → Elevate\Services\RuleEngine::evaluate($normalizedEvent)
-            → Elevate\Services\ConditionEvaluator (per rule)
-               → Elevate\Services\RewardEngine::grant(...)   (idempotent, §30)
+   → plugins/Gamification/Event.php  (Events::listen — thin, registration only)
+      → Gamification\Listeners\<X>Listener::handle($payload)   (thin — payload shaping only)
+         → Gamification\Services\RuleEngine::evaluate($normalizedEvent)
+            → Gamification\Services\ConditionEvaluator (per rule)
+               → Gamification\Services\RewardEngine::grant(...)   (idempotent, §30)
                   → XP ledger + user_state cache + LevelService::recomputeLevel()
                   → BadgeService / AchievementService (as applicable)
                   → NotificationService::enqueue()   (celebration, §14)
                   → AuditService::log()               (§39)
-         → Elevate\Services\ChallengeEngine::onQualifyingEvent($normalizedEvent)   (parallel path, §20)
-         → Elevate\Services\StreakService::recordQualifyingActivity($normalizedEvent)   (parallel path, §21)
+         → Gamification\Services\ChallengeEngine::onQualifyingEvent($normalizedEvent)   (parallel path, §20)
+         → Gamification\Services\StreakService::recordQualifyingActivity($normalizedEvent)   (parallel path, §21)
 ```
 
-| LMS event | Elevate listener | Feeds |
+| LMS event | Gamification listener | Feeds |
 |---|---|---|
 | `core.user.logging_in`/`logged_in` | `LoginListener` | Streak, daily-login rule |
 | `lms.course_user.updated` (status = `_CUS_END`) | `CourseCompletionListener` | Rule engine, achievements (course count), challenges |
@@ -360,8 +378,8 @@ LMS Event (Events::trigger)
 | `lms.certificate_user.assigned` | `CertificateListener` | Rule engine, achievements |
 | `core.competence_user.assigned` | `CompetenceListener` | Rule engine |
 | `lms.course_user.created` | `EnrollmentListener` | Rule engine, "Learning Explorer"-style achievements |
-| (new, plugin-emitted) `elevate.poll.answered` | — | Reward engine directly (poll module calls it in-process, §29) |
-| (new, plugin-emitted) `elevate.quiz.completed` | — | Reward engine directly |
+| (new, plugin-emitted) `gamification.poll.answered` | — | Reward engine directly (poll module calls it in-process, §29) |
+| (new, plugin-emitted) `gamification.quiz.completed` | — | Reward engine directly |
 | Scheduler tick (new `StreakBreakTask`) | — | `StreakService::detectBreaks()` |
 
 Listeners stay lightweight (payload normalization only, per the brief's requirement); all business logic lives in Services.
@@ -379,16 +397,16 @@ Listeners stay lightweight (payload normalization only, per the brief's requirem
 Reuse the existing mechanism entirely — **no new tenant system**:
 
 - Detection: `isCloudInstance()` (`APP_INSTANCE` env var ∈ `cloud/humanmanager/1gov`) and `TenantContext::isTenantInstance()` (`isCloudInstance() && !empty(tenantId)`), exactly as core code does.
-- Current tenant: `TenantContext::resolve()`/`id()` (session → cookie → SSO token → subdomain precedence) — Elevate services call this the same way core services do, never re-deriving tenant id themselves.
-- **Every Elevate table gets a nullable `tenant_id INT`**, filtered via the existing `getTenantQuery($table, $alias)` helper (`multitenancy/lib.tenant_utils.php`) appended to hand-built SQL — the same pattern every other tenant-scoped table in the LMS uses. `NULL` is the Enterprise/single-tenant sentinel (matching the confirmed convention — **not** `0`).
+- Current tenant: `TenantContext::resolve()`/`id()` (session → cookie → SSO token → subdomain precedence) — Gamification services call this the same way core services do, never re-deriving tenant id themselves.
+- **Every Gamification table gets a nullable `tenant_id INT`**, filtered via the existing `getTenantQuery($table, $alias)` helper (`multitenancy/lib.tenant_utils.php`) appended to hand-built SQL — the same pattern every other tenant-scoped table in the LMS uses. `NULL` is the Enterprise/single-tenant sentinel (matching the confirmed convention — **not** `0`).
 - Write-side: after inserts, call the existing `updateTenantIdAfterInsert()` counterpart, consistent with core code.
 - **Ownership decision — definitions are tenant-owned, not globally shared.** Rules, levels, badges, achievements, challenges, polls, and quizzes are each configured per-tenant (an admin in one tenant never sees or edits another tenant's badge catalog), matching how `learning_course`/`learning_catalogue` etc. already behave. This is the safer default recommended by the tenancy inspection (no cross-tenant definition-sharing mechanism exists elsewhere in the LMS to model a "global with tenant override" approach on) — **flagged for explicit confirmation in §41**, since "globally shared definitions" was raised as an option in the brief and is a one-line decision that ripples through every table's `tenant_id` semantics.
-- On Enterprise (non-cloud) installs, every query naturally resolves to `tenant_id IS NULL` and the plugin behaves as fully single-tenant with zero special-casing — this is inherent in `getTenantQuery()`'s existing behavior, not something Elevate needs to implement itself.
+- On Enterprise (non-cloud) installs, every query naturally resolves to `tenant_id IS NULL` and the plugin behaves as fully single-tenant with zero special-casing — this is inherent in `getTenantQuery()`'s existing behavior, not something the plugin needs to implement itself.
 
 ## 32. MySQL/MSSQL Compatibility Considerations
 
-- Plugin schema ships as `plugins/Elevate/db/mysqli/*.sql` + `plugins/Elevate/db/mssql/*.sql` (install/activate/deactivate/update/uninstall), following the confirmed convention (KnowledgeAssistant, KnowledgeRepository, SupportDesk, Proctoring). **Not** Doctrine `Migrations/` — that pipeline is reserved for core schema changes only (per §2/§B1 of the inspection) and no plugin currently hooks into it.
-- Identifier quoting: backticks (MySQL) vs `[...]` (MSSQL) — use the existing `sql_format_column()` helper (`db/DbHelper.php`) rather than hand-writing quoting, for any raw SQL Elevate's services build directly.
+- Plugin schema ships as `plugins/Gamification/db/mysqli/*.sql` + `plugins/Gamification/db/mssql/*.sql` (install/activate/deactivate/update/uninstall), following the confirmed convention (KnowledgeAssistant, KnowledgeRepository, SupportDesk, Proctoring). **Not** Doctrine `Migrations/` — that pipeline is reserved for core schema changes only (per §2/§B1 of the inspection) and no plugin currently hooks into it.
+- Identifier quoting: backticks (MySQL) vs `[...]` (MSSQL) — use the existing `sql_format_column()` helper (`db/DbHelper.php`) rather than hand-writing quoting, for any raw SQL the plugin's services build directly.
 - Pagination: `sql_get_limit()` helper (`LIMIT`/`OFFSET` vs `TOP`/`OFFSET...FETCH`) — use it for leaderboard/activity-log pagination rather than hand-rolling per driver.
 - Dates: `sql_get_current_date()` (`NOW()` vs `GETDATE()`), `sql_get_date_diff()` (`TIMESTAMPDIFF()` vs `DATEDIFF()`) — needed for streak day-boundary math.
 - Booleans: no uniform native boolean — follow the observed pattern of `TINYINT(1)` (MySQL) vs `SMALLINT` (MSSQL), decided per column in the driver-specific SQL files, matching `Migrations/Version20250325000001.php`'s precedent.
@@ -398,12 +416,12 @@ Reuse the existing mechanism entirely — **no new tenant system**:
 
 ## 33. Permissions/Security Model
 
-- **Admin permissions**: `FormaPlugin::addRole()` registers ACL paths (e.g. `/framework/admin/elevate/manage`, `/framework/admin/elevate/view`); admin controllers gate with `checkPerm('manage', true, 'elevate')`, matching the established pattern.
+- **Admin permissions**: `FormaPlugin::addRole()` registers ACL paths (e.g. `/framework/admin/gamification/manage`, `/framework/admin/gamification/view`); admin controllers gate with `checkPerm('manage', true, 'gamification')`, matching the established pattern.
 - **Learner permissions**: standard authenticated-session check on `Features/appLms` controllers, same as any other learner-facing plugin module.
 - **Tenant isolation**: enforced at the query layer via `getTenantQuery()` on every read/write (§31) — never trust a request-supplied tenant id; always resolve server-side via `TenantContext`.
 - **CSRF**: all admin POST forms (rule/badge/challenge create-edit, manual XP adjustment) and learner action endpoints (vote, quiz submit, challenge join) carry the LMS's existing CSRF token convention (to be confirmed against the specific helper core controllers use — flagged for Phase 5/6 implementation detail, not re-invented).
 - **Input validation / output escaping**: server-side validation on every form (rule conditions, challenge dates, badge XP amounts); output escaped per the LMS's existing view-templating convention.
-- **File/image upload validation**: badge images validated for type/size server-side before storage under `files/elevate/badges/...`, mirroring the existing Tiga badge-folder pattern but under its own path.
+- **File/image upload validation**: badge images validated for type/size server-side before storage under `files/gamification/badges/...`, mirroring the existing Tiga badge-folder pattern but under its own path.
 - **Reward manipulation / direct API/DB manipulation**: all XP/badge/level amounts are computed and validated **server-side only** inside the Reward Engine — client payloads (e.g. a quiz submission) never carry a reward amount, only answers; the server looks up the reward from the quiz/rule definition itself.
 - **Replayed/concurrent events**: covered by §30.
 - **Leaderboard privacy**: admin-controlled anonymize toggle (§22); a learner can never query another tenant's leaderboard (tenant isolation applies identically to leaderboard reads).
@@ -425,15 +443,15 @@ Every state change that isn't a pure automatic reward-grant-from-rule is capture
 
 ## 36. Mobile/API Readiness
 
-No endpoints implemented now. All gamification logic lives in `Elevate\Services\*` (Rule/Reward/Challenge/Streak/Leaderboard/Poll/Quiz/Notification engines), callable independently of any HTTP controller — the existing `api/lib/api.*.php` convention (an `api.notifications.php` file already exists, per inspection) shows the LMS has a REST layer precedent to slot future `api.elevate.php`-style endpoints into later (overview, leaderboard, achievements, badges, challenges, XP history, level progress, polls, quizzes, notifications) without touching business logic.
+No endpoints implemented now. All gamification logic lives in `Gamification\Services\*` (Rule/Reward/Challenge/Streak/Leaderboard/Poll/Quiz/Notification engines), callable independently of any HTTP controller — the existing `api/lib/api.*.php` convention (an `api.notifications.php` file already exists, per inspection) shows the LMS has a REST layer precedent to slot a future `api.gamification.php`-style endpoint into later (overview, leaderboard, achievements, badges, challenges, XP history, level progress, polls, quizzes, notifications) without touching business logic.
 
 ## 37. Proposed Plugin Directory Structure
 
 ```
-plugins/Elevate/
+plugins/Gamification/
   manifest.xml
   Plugin.php                     # FormaPlugin subclass: install/uninstall/activate/deactivate/update
-  Elevate.php                    # thin loader (PluginManager::initialize())
+  Gamification.php               # thin loader (PluginManager::initialize())
   Event.php                      # Events::listen(...) registrations only (thin, §29)
   composer.json                  # plugin-local PSR-4 autoload target (src/), own vendor/ if needed
   db/
@@ -449,15 +467,15 @@ plugins/Elevate/
       TerminologyService.php  TenantScope.php (thin wrapper over getTenantQuery)
     Repositories/                # query classes per table group
   Features/
-    appCore/{controllers,models,views}/elevate/      # admin area (§9)
-    appLms/{controllers,models,views}/elevate/        # learner area (§10)
-    appLms/admin/{controllers,models,views}/elevate/  # if any admin-in-lms-context screens needed
+    appCore/{controllers,models,views}/gamification/      # admin area (§9)
+    appLms/{controllers,models,views}/gamification/        # learner area (§10)
+    appLms/admin/{controllers,models,views}/gamification/  # if any admin-in-lms-context screens needed
   assets/
-    css/elevate.css (+ components/*.css)
-    js/elevate-*.js  (rule-builder.js, challenge-wizard.js, toast.js, leaderboard.js, quiz-runner.js, poll.js)
+    css/gamification.css (+ components/*.css)
+    js/gamification-*.js  (rule-builder.js, challenge-wizard.js, toast.js, leaderboard.js, quiz-runner.js, poll.js)
     img/
   translations/
-    lang_en.xml (+ others matching xml_language/ conventions)
+    lang_en.xml (+ others matching xml_language/ conventions, keys prefixed _LMS_GAMIFICATION_*)
   scheduler-tasks/                # StreakBreakTask.php, wired into scheduler/Tasks/ per existing registration mechanism
 ```
 
@@ -467,23 +485,23 @@ Backend services — listed in §37. Frontend component mapping (prototype name 
 
 | Prototype component | LMS realization |
 |---|---|
-| `MetricCard` / `Stat` | PHP partial `partials/_metric-card.php` + `.elv-metric-card` |
-| `XPBadge` | `partials/_xp-pill.php` + `.elv-xp-pill`, rendered via `TerminologyService` |
+| `MetricCard` / `Stat` | PHP partial `partials/_metric-card.php` + `.gmf-metric-card` |
+| `XPBadge` | `partials/_xp-pill.php` + `.gmf-xp-pill`, rendered via `TerminologyService` |
 | `LevelBadge` | `partials/_level-badge.php` |
 | `UserRank` | `partials/_user-rank.php` |
 | `AchievementCard` / `BadgeCard` / `ChallengeCard` | `partials/_achievement-card.php` etc. |
-| `ChallengeProgress` / `Progress` | `partials/_progress-bar.php` + `.elv-progress` |
-| `RuleBuilder` | `views/elevate/rules/_builder.php` + `js/rule-builder.js` |
+| `ChallengeProgress` / `Progress` | `partials/_progress-bar.php` + `.gmf-progress` |
+| `RuleBuilder` | `views/gamification/rules/_builder.php` + `js/rule-builder.js` |
 | `RewardSelector` / `ConditionBuilder` | sub-partials within the rule/challenge builders |
-| `LeaderboardTable` | `views/elevate/leaderboard/_table.php` |
-| `ActivityTimeline` | `views/elevate/activity/_timeline.php` |
+| `LeaderboardTable` | `views/gamification/leaderboard/_table.php` |
+| `ActivityTimeline` | `views/gamification/activity/_timeline.php` |
 | `StreakIndicator` | `partials/_streak.php` |
 | `PollCard` / `QuizCard` | `partials/_poll-card.php`, `_quiz-card.php` |
 | `RewardToast` / `ToastStack` | `js/toast.js` (AJAX-polled, §14) + `partials/_toast.php` (server-rendered fallback for no-JS) |
 
 ## 39. Proposed Settings
 
-General: enable gamification (master switch), XP terminology (singular/plural/symbol), number formatting, show gamification on learner dashboard, show achievement popups.
+General: enable gamification (master switch, `Enable_Gamification`), XP terminology (singular/plural/symbol), number formatting, show gamification on learner dashboard, show achievement popups.
 Module toggles: leaderboards, challenges, achievements, streaks, polls, gamification quizzes, notifications.
 Leaderboard behavior: default period/scope, anonymize, show department.
 Streak behavior: qualifying-activity definition, timezone source.
@@ -497,40 +515,40 @@ All settings tenant-aware via the same `tenant_id` convention (§31).
 | Phase | Objective | Dependencies | Major files/components | Expected result | Testing | Completion criteria |
 |---|---|---|---|---|---|---|
 | 1. Discovery & Architecture | This document, approved | — | `Docs/gamification-plan.md` | Shared understanding, no code | Review only | User approval |
-| 2. Plugin Shell & Navigation | Scaffolding, no domain logic | Phase 1 | `manifest.xml`, `Plugin.php`, `Elevate.php`, empty `Event.php`, admin+learner shell views/menus; **resolve dashboard-widget mechanism** (§13 open item) | Plugin installs/activates, empty nav visible, no functional screens | Manual install/activate/deactivate/uninstall cycle | Plugin appears in Plugin Manager, menus render, no errors |
+| 2. Plugin Shell & Navigation | Scaffolding, no domain logic | Phase 1 | `manifest.xml`, `Plugin.php`, `Gamification.php`, empty `Event.php`, admin+learner shell views/menus; **resolve dashboard-widget mechanism** (§13 open item) | Plugin installs/activates, empty nav visible, no functional screens | Manual install/activate/deactivate/uninstall cycle | Plugin appears in Plugin Manager as "LMS Gamification", menus render under `_LMS_GAMIFICATION`, no errors |
 | 3. Core Domain + Database | Schema for XP/levels/settings/tenant scaffolding | Phase 2 | `db/{mysqli,mssql}/install.sql` (subset), `TerminologyService`, `TenantScope` | Tables exist (dev-only), settings page functional | Install on fresh MySQL + MSSQL dev DBs | Schema created cleanly both drivers, terminology change reflects everywhere |
 | 4. XP / Levels / Transactions | Ledger + cache + level recompute | Phase 3 | `XpService`, `LevelService`, `RewardEngine` (base) | Manual XP award via admin works end-to-end | Unit tests on ledger math, level thresholds | Admin can award/deduct XP; level auto-updates; ledger is source of truth |
 | 5. Rules + LMS Event Listeners | Event-driven core | Phase 4 | `Event.php`, `Listeners/*`, `RuleEngine`, `ConditionEvaluator`, idempotency (`processed_events`) | Real LMS events (course completion, login, test pass) award XP automatically | Trigger real LMS actions in a dev instance, verify single award on refresh/replay | No duplicate awards under refresh/replay; rule builder UI functional |
 | 6. Badges + Achievements | Reward types beyond XP | Phase 5 | `BadgeService`, `AchievementService`, badge upload | Badges/achievements awardable via rules and manually | Award/revoke cycles, progress tracking accuracy | Badge gallery + achievement progress correct on learner side |
 | 7. Challenges + Streaks | Time-boxed competitive/consistency mechanics | Phase 5 | `ChallengeEngine`, `StreakService`, `StreakBreakTask` (scheduler) | Challenges track progress/winners; streaks track/reset correctly | Concurrency test for first-to-complete (parallel requests); streak break after missed day | Winner assignment race-safe; streak break detected by scheduled task |
 | 8. Leaderboards | Ranking views | Phase 4 (XP) | `LeaderboardService`, leaderboard views | Accurate, performant standings incl. "always show me" | Load-test with synthetic large user set | Leaderboard correct across periods/scopes, acceptable query time |
-| 9. Polls + Gamification Quizzes | Lightweight engagement content | Phase 4 | `PollService`, `QuizService`, plugin-emitted `elevate.poll.answered`/`elevate.quiz.completed` | Learners can vote/take quizzes, earn XP | Server-side answer validation test (client can't submit a reward amount) | Poll/quiz results correct; no client-trusted scoring |
+| 9. Polls + Gamification Quizzes | Lightweight engagement content | Phase 4 | `PollService`, `QuizService`, plugin-emitted `gamification.poll.answered`/`gamification.quiz.completed` | Learners can vote/take quizzes, earn XP | Server-side answer validation test (client can't submit a reward amount) | Poll/quiz results correct; no client-trusted scoring |
 | 10. Learner Dashboard Integration | Compact widget on main dashboard | Phase 2 decision + Phase 4 | Dashboard block/widget registration | Widget visible, links into full area | Visual check across themes/templates (`standard`/`modern`) | Widget renders correctly, doesn't overload main dashboard |
 | 11. Celebration Notifications | Toast delivery | Phase 5+ | `notifications` table, `NotificationService`, `js/toast.js` | Real-time-feeling reward popups | Multi-tab race test (§14), accessibility check | No duplicate/missed toasts, dismiss works, queued when multiple |
 | 12. Admin Analytics + Learner Admin | Overview dashboard, per-user profile (the prototype's one gap) | Phases 4–9 | `admin.index`, new Learners screens (§27) | Full admin visibility | Manual QA against real seeded data | Metrics accurate, "why does this user have X XP" answerable from UI |
 | 13. Tenant Isolation Verification | Prove no cross-tenant leakage | All prior | — (verification pass, not new code) | Confirmed isolation | Multi-tenant dev setup, attempt cross-tenant reads | Zero cross-tenant data visible in any screen/query |
 | 14. Security / Performance / Automated Testing | Hardening | All prior | CSRF audit, upload validation audit, index review | Hardened plugin | Security review pass (`/security-review`), load test | No high/critical findings; leaderboard/dashboard within performance budget |
-| 15. Final UX Polish | Visual parity with approved prototype design | All prior | CSS/animation polish | Production-ready UI | Cross-browser/responsive check | Matches approved design intent |
+| 15. Final UX Polish | Visual parity with approved prototype design | All prior | CSS/animation polish | Production-ready UI | Cross-browser/responsive check | Matches approved design intent; "LMS Gamification" displayed consistently, no "Elevate" branding anywhere |
 
 ## 41. Risks / Open Questions
 
 1. **Tenant ownership of definitions** — recommended tenant-owned (§31); confirm before Phase 3, since it's a one-line decision baked into every table.
 2. **Dashboard widget mechanism** — existing "dashboard block" system (`dashboard_layouts`, `widget/lms_block/`) vs. event-injected widget (§13) — needs code-level confirmation in Phase 2.
-3. **Poll-answered and forum-activity events don't exist yet** — Elevate will emit its own `elevate.poll.answered` in-process (no core file change needed, since the poll module can be called by Elevate's own controller action) but a generic forum-activity trigger, if wanted later, would require adding a new `Events::trigger()` call to `appLms/modules/public_forum/public_forum.php` — **this touches a shared core file outside the plugin folder and needs explicit approval** before Phase 5/9 if forum-based rewards are in scope.
+3. **Poll-answered and forum-activity events don't exist yet** — the plugin will emit its own `gamification.poll.answered` in-process (no core file change needed, since the poll module can be called by the plugin's own controller action) but a generic forum-activity trigger, if wanted later, would require adding a new `Events::trigger()` call to `appLms/modules/public_forum/public_forum.php` — **this touches a shared core file outside the plugin folder and needs explicit approval** before Phase 5/9 if forum-based rewards are in scope.
 4. **CSRF token mechanism specifics** — needs confirmation of the exact helper/pattern core controllers use (not deeply inspected in this pass).
 5. **Tenant timezone source for streak day-boundaries** — likely `appCore/modules/regional_settings`, needs confirmation in Phase 7.
 6. **Polls vs Quizzes learner nav** — keep separate (recommended, matches prototype) or merge into one tab, per the brief's original suggestion — low-cost either way, confirm preference.
-7. **Menu placement** — new top-level `_ELEVATE` menu vs. nesting under an existing parent — cosmetic, confirm during Phase 2.
+7. **Menu placement** — identifier is now settled as `_LMS_GAMIFICATION` (§6, resolved to avoid the `_GAMIFICATION` collision with Tiga); still open: new top-level menu vs. nesting under an existing parent — cosmetic, confirm during Phase 2.
 8. **Scheduler task registration** — exact file (`appCore/tasks.php`/`scheduler/scheduler.php`, not fully traced) needs inspection before Phase 7 wires `StreakBreakTask`.
 9. **`core.user.registered` is marked deprecated upstream** — verify it still fires reliably before relying on it for a "welcome" reward, or use `lms.course_user.created`/first-login detection instead.
 
 ## 42. Files Likely to Be Created
 
-All under `plugins/Elevate/` per §37 (manifest, Plugin/Event/loader classes, `db/{mysqli,mssql}/*.sql`, `src/{Listeners,Services,Repositories}/*.php`, `Features/appCore/**`, `Features/appLms/**`, `assets/**`, `translations/**`), plus one new scheduler task file (location TBD per §41 item 8).
+All under `plugins/Gamification/` per §37 (manifest, Plugin/Event/loader classes, `db/{mysqli,mssql}/*.sql`, `src/{Listeners,Services,Repositories}/*.php`, `Features/appCore/**`, `Features/appLms/**`, `assets/**`, `translations/**`), plus one new scheduler task file (location TBD per §41 item 8).
 
 ## 43. Existing LMS Files That May Eventually Require Integration Changes
 
-- None are **required** to be modified for the MVP — Elevate can listen to already-firing events (§28) without touching core files.
+- None are **required** to be modified for the MVP — the Gamification plugin can listen to already-firing events (§28) without touching core files.
 - **Only if** forum-activity rewards are wanted (§41 item 3): `appLms/modules/public_forum/public_forum.php` (add a new `Events::trigger()` call) — explicit approval needed, since this is a shared core file.
 - **Only if** the dashboard-block system (§13) is confirmed as the integration point: whatever core dashboard-registration file that system uses (to be identified in Phase 2) — registering a new block is expected to be additive/config-driven, not a core code edit, but needs confirming.
 - Scheduler task registration file (§41 item 8) — adding an entry for `StreakBreakTask`, additive.
@@ -539,7 +557,7 @@ No deletions, refactors, or behavioral changes to Tiga or any other existing plu
 
 ## 44. Items Requiring Approval Before Implementation
 
-1. Plugin name/identity: **"Elevate"** and all identifiers in §6.
+1. ~~Plugin name/identity~~ — **RESOLVED this revision**: display name **"LMS Gamification"**, technical name **"Gamification"**, and all identifiers in §6, including the `_LMS_GAMIFICATION` menu key chosen specifically to avoid Tiga's existing `_GAMIFICATION` collision. Supersedes the earlier "Elevate" proposal; "Elevate" is not exposed anywhere in the plan or the intended plugin.
 2. Frontend approach: server-rendered PHP + vanilla/progressive JS (no SPA framework, no React) recreating the prototype's visuals — confirm this reading of "native to the existing LMS stack."
 3. Tenant ownership model: tenant-owned definitions (§31), not globally shared.
 4. Dashboard widget integration mechanism once Phase 2 confirms which system exists (§13, §41 item 2).

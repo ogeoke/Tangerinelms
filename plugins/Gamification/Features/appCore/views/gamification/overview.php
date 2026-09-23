@@ -36,7 +36,7 @@ $defaultPeriod = $xpChartData['week'];
 <ul class="dropdown-menu gmf-period-menu" id="gmf-period-menu" role="menu" aria-label="Select period">
     <?php foreach ($periods as $key => $period): ?>
         <li role="none">
-            <button type="button" class="dropdown-item gmf-period-menu__item<?= $key === $gmfPeriodSelected ? ' is-selected' : '' ?>" role="menuitemradio" aria-checked="<?= $key === $gmfPeriodSelected ? 'true' : 'false' ?>" data-gmf-period-option="<?= gmf_e($key) ?>">
+            <button type="button" class="dropdown-item gmf-period-menu__item w-p100 <?= $key === $gmfPeriodSelected ? ' is-selected' : '' ?>" role="menuitemradio" aria-checked="<?= $key === $gmfPeriodSelected ? 'true' : 'false' ?>" data-gmf-period-option="<?= gmf_e($key) ?>">
                 <i data-lucide="check" aria-hidden="true" class="gmf-period-menu__check"></i>
                 <span><?= gmf_e($period['label']) ?></span>
             </button>

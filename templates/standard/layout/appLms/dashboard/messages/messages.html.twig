@@ -51,9 +51,9 @@
 							{% else %}
 								<div class="box-body">
 									{% if not block.perm %}
-										<div class="alert alert-info bg-theme text-center m-10">{{ block.data.alternative_text }}</div>
+										<div class="alert alert-info bg-theme dashboard-empty-state text-center m-10">{{ block.data.alternative_text }}</div>
 									{% else %}
-										<div class="alert alert-info bg-theme text-center m-10">{{ Lang_translate('_DASHBOARD_BLOCKMESSAGES_NO_RECORDS', 'dashboard') }}</div>
+										<div class="alert alert-info bg-theme dashboard-empty-state text-center m-10">{{ Lang_translate('_DASHBOARD_BLOCKMESSAGES_NO_RECORDS', 'dashboard') }}</div>
 									{% endif %}
 								</div>
 							{% endif %}

@@ -1150,7 +1150,7 @@ class Layout
 
         return <<<HTML
       <li class="dropdown notifications-menu">
-        <a href="#" class="waves-effect waves-light bg-theme dropdown-toggle position-relative onegov-header-toggle main-header-toggle" data-bs-toggle="dropdown" title="Notifications">
+        <a href="#" class="waves-effect waves-light bg-theme dropdown-toggle position-relative onegov-header-toggle main-header-toggle" data-bs-toggle="dropdown" title="Notifications" aria-label="Notifications">
           {$notifyBadge}
           <i data-lucide="bell" class="header-icon" aria-hidden="true"></i>
         </a>

@@ -2882,6 +2882,9 @@ class SubscriptionAlmsController extends AlmsController
     $level = FormaLms\lib\Get::Req('level', DOTY_INT, 3); //default: student level
 
     $userid = FormaLms\lib\Get::req('userid', DOTY_STRING, '');
+    if (isCloudInstance()) {
+      $userid = TenantContext::formatUserId($userid);
+    }
     $course = FormaLms\lib\Get::req('course', DOTY_STRING, '');
     if ($course != '') {
       $course = trim(preg_replace('|^\[([^\]]*)\][\s]*|i', '', $course));
@@ -2893,7 +2896,7 @@ class SubscriptionAlmsController extends AlmsController
     //check if input is correct
     if ($id_user <= 0 || $id_course <= 0) {
       $output['success'] = false;
-      $output['message'] = UiFeedback::perror(Lang::t('_INVALID_DATA', 'standard')); //'Invalid input. COURSE: '.$id_course.'; USER: '.$id_user;
+      $output['message'] = $id_user <= 0 ? Lang::t('_ERR_INVALID_USER', 'standard') : 'Invalid course.'; //'Invalid input. COURSE: '.$id_course.'; USER: '.$id_user;
       echo $this->json->encode($output);
 
       return;
@@ -2914,7 +2917,7 @@ class SubscriptionAlmsController extends AlmsController
 
     if ($cinfo['course_type'] == 'classroom' && $classroom <= 0) {
       $output['success'] = false;
-      $output['message'] = UIFeedback::pnotice(Lang::t('_CLASSROOM', 'standard') . ': ' . Lang::t('_EMPTY_SELECTION', 'standard'));
+      $output['message'] = Lang::t('_CLASSROOM', 'standard') . ': ' . Lang::t('_EMPTY_SELECTION', 'standard');
       echo $this->json->encode($output);
 
       return;
@@ -2925,9 +2928,8 @@ class SubscriptionAlmsController extends AlmsController
     //check if user is already subscribed
     if ($_model->isUserSubscribed($id_user)) {
       $output['success'] = false;
-      $output['message'] = UIFeedback::pnotice(Lang::t('_USER_ALREADY_SUBSCRIBED', 'course') . ': ' . $userid);
+      $output['message'] = Lang::t('_USER_ALREADY_SUBSCRIBED', 'course') . ': ' . $userid;
       echo $this->json->encode($output);
-
       return;
     }
 
@@ -2945,9 +2947,9 @@ class SubscriptionAlmsController extends AlmsController
 
     $output['success'] = $res ? true : false;
     if (!$res) {
-      $output['message'] = UIFeedback::perror(Lang::t('_ERROR_WHILE_SAVING', 'standard'));
+      $output['message'] = Lang::t('_ERROR_WHILE_SAVING', 'standard');
     } else {
-      $output['message'] = UIFeedback::pinfo(Lang::t('_GOTO_COURSE_T', 'course'));
+      $output['message'] = Lang::t('_GOTO_COURSE_T', 'course');
     }
     echo $this->json->encode($output);
   }

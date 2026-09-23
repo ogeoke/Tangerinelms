@@ -2,7 +2,7 @@
     <h1>{{ Lang_translate('menu_course', '_STORAGE') }}</h1>
 </div>
 
-<div class="std_block">
+<div class="std_block fv-is-teacher-area">
     <div class="tabs-wrapper">
         <ul class="nav nav-pills">
             {% for tab in tabs %}
@@ -12,7 +12,7 @@
             {% endfor %}
         </ul>
 
-        <div class="tab-content app-card_shadow fv-is-teacher-area">
+        <div class="tab-content fv-is-teacher-area">
             {% for tab in tabs %}
                 {% include 'container.html.twig' with { tab: tab, lo_types: lo_types } %}
             {% endfor %}

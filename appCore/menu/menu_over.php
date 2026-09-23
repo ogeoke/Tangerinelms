@@ -129,23 +129,41 @@ function isMenuItemActive($menuUrl)
   }
 
   $currentUrl = $_SERVER['REQUEST_URI'] ?? '';
-
   $current = parse_url($currentUrl);
   $menu = parse_url($menuUrl);
 
-  $currentPath = ($current['path'] ?? '') . (isset($current['query']) ? '?' . $current['query'] : '');
-  $menuPath = ($menu['path'] ?? '') . (isset($menu['query']) ? '?' . $menu['query'] : '');
+  parse_str($current['query'] ?? '', $currentQuery);
+  parse_str($menu['query'] ?? '', $menuQuery);
 
-  if ($currentPath === '/appCore/' || str_ends_with($currentPath, '/appCore/')) return false;
-
-  $currentPath = rtrim($currentPath, '/');
-  $menuPath = rtrim($menuPath, '/');
-
-  if (strpos($menuPath, 'adm/dashboard/show') !== false) {
+  if (strpos($menuUrl, 'adm/dashboard/show') !== false) {
     return false;
   }
 
-  return $currentPath === $menuPath;
+  // Check matching MVC route
+  if (!empty($menuQuery['r'])) {
+    $currentRoute = $_GET['r'] ?? ($currentQuery['r'] ?? ($GLOBALS['req'] ?? ''));
+    if (!empty($currentRoute) && ($currentRoute === $menuQuery['r'] || str_starts_with($currentRoute, $menuQuery['r'] . '/'))) {
+      return true;
+    }
+  }
+
+  // Check matching legacy module/op
+  if (!empty($menuQuery['modname'])) {
+    $currentMod = $_GET['modname'] ?? ($currentQuery['modname'] ?? ($GLOBALS['modname'] ?? ''));
+    $currentOp = $_GET['op'] ?? ($currentQuery['op'] ?? ($GLOBALS['op'] ?? ''));
+    if ($currentMod === $menuQuery['modname'] && (empty($menuQuery['op']) || $currentOp === $menuQuery['op'])) {
+      return true;
+    }
+  }
+
+  // Fallback path matching
+  $currentPath = trim($current['path'] ?? '', '/');
+  $menuPath = trim($menu['path'] ?? '', '/');
+  if (!empty($menuPath) && $currentPath === $menuPath && empty($menuQuery)) {
+    return true;
+  }
+
+  return false;
 }
 
 
@@ -153,7 +171,20 @@ function isMenuItemActive($menuUrl)
 function getAdminSidebar()
 {
   $currentUrl = $_SERVER['REQUEST_URI'] ?? '';
-  $dashboard_active = (str_ends_with($currentUrl, '/appCore/') || strpos($currentUrl, 'adm/dashboard/show') !== false) ? ' class="active"' : '';
+  $route = $_GET['r'] ?? ($GLOBALS['req'] ?? '');
+  $modname = $_GET['modname'] ?? ($GLOBALS['modname'] ?? '');
+
+  if (!empty($route)) {
+    $isDashboard = ($route === 'adm/dashboard/show' || $route === 'adm/dashboard' || str_starts_with($route, 'adm/dashboard'));
+  } elseif (!empty($modname)) {
+    $isDashboard = false;
+  } else {
+    $currentPath = parse_url($currentUrl, PHP_URL_PATH) ?? '';
+    $isDashboard = strpos($currentUrl, 'adm/dashboard') !== false
+        || str_ends_with(rtrim($currentPath, '/'), '/appCore')
+        || str_ends_with($currentPath, '/appCore/index.php');
+  }
+  $dashboard_active = $isDashboard ? ' class="active"' : '';
 
   $sidebar = '
   <aside class="main-sidebar">
@@ -304,7 +335,7 @@ function multitenancyMenu()
     if(isSuperAdmin()) {
         $tenantManagementMenu = '<li' . $tenantmenu_active . '>
         <a href="index.php?r=adm/multitenancy/tenants">
-            <i class="icon-Layout-arrange"><span class="path1"></span><span class="path2"></span></i>
+            <i data-lucide="building-2" aria-hidden="true"></i>
             <span>Tenant Management</span>
         </a>
         </li>';
@@ -335,7 +366,7 @@ function multitenancyMenu()
     $sidebar = $tenantManagementMenu . '
   <li class="treeview treeviewmenu' . $treeClass . '">
     <a href="#">
-      <i class="icon-Box2"><span class="path1"></span><span class="path2"></span></i>
+      <i data-lucide="package" aria-hidden="true"></i>
       <span>Subscriptions</span>
       <span class="pull-right-container"><i data-lucide="chevron-right" class="pull-right"></i></span>
     </a>

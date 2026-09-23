@@ -412,10 +412,22 @@
     transition: all .2s ease;
 }
 
+.supportdesk-actions a svg,
+.supportdesk-actions a i {
+    color: inherit;
+    stroke: currentColor;
+}
+
 .supportdesk-actions a:hover {
     border-color: var(--color-primary);
-    color: var(--color-primary);
+    color: var(--color-primary) !important;
     background: color-mix(in srgb, var(--color-primary) 8%, white);
+}
+
+.supportdesk-actions a:hover svg,
+.supportdesk-actions a:hover i {
+    color: var(--color-primary) !important;
+    stroke: var(--color-primary) !important;
 }
 
 .supportdesk-actions a.is-active {
@@ -427,6 +439,12 @@
     border-color: color-mix(in srgb, var(--color-primary) 82%, black);
     color: #fff;
     box-shadow: 0 6px 16px color-mix(in srgb, var(--color-primary) 25%, transparent);
+}
+
+.supportdesk-actions a.is-active svg,
+.supportdesk-actions a.is-active i {
+    color: #fff !important;
+    stroke: #fff !important;
 }
 
 .supportdesk-actions a.is-active:hover {
@@ -565,9 +583,15 @@
     color: #ef3035;
 }
 
+.supportdesk-filter-clear svg,
+.supportdesk-filter-clear i {
+    color: inherit;
+    stroke: currentColor;
+}
+
 .supportdesk-filter-clear:hover {
     background: #fff4f4;
-    color: #d9272c;
+    color: #d9272c !important;
 }
 
 .supportdesk-table-wrap {

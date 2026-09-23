@@ -1,0 +1,47 @@
+<li class="btn-group nav-item theme-toggle-item dropdown">
+    <a href="#"
+            id="themeToggleButton"
+            class="waves-effect waves-light bg-theme nav-link theme-toggle main-header-toggle dropdown-toggle"
+            data-theme-toggle
+            data-bs-toggle="dropdown"
+            role="button"
+            aria-expanded="false"
+            aria-haspopup="true"
+            aria-controls="themeToggleMenu"
+            aria-label="Theme: System. Open theme options"
+            title="Theme: System">
+        <span class="theme-icon-group" data-theme-icon aria-hidden="true">
+            {% include 'partials/lucide_theme_icon.html.twig' with {icon: 'sun', icon_class: 'theme-trigger-icon', icon_variant: 'light'} %}
+            {% include 'partials/lucide_theme_icon.html.twig' with {icon: 'moon', icon_class: 'theme-trigger-icon', icon_variant: 'dark'} %}
+            {% include 'partials/lucide_theme_icon.html.twig' with {icon: 'sun-moon', icon_class: 'theme-trigger-icon is-active', icon_variant: 'system'} %}
+        </span>
+        <span class="sr-only" data-theme-label>Theme: System. Open theme options</span>
+    </a>
+    <ul id="themeToggleMenu" class="dropdown-menu dropdown-menu-end animated bounceIn theme-toggle-menu"
+        aria-labelledby="themeToggleButton" role="menu">
+        <li role="presentation">
+            <h6 class="dropdown-header theme-toggle-menu-label">Theme</h6>
+        </li>
+        <li role="none">
+            <button type="button" class="dropdown-item theme-option" data-theme-option="light"
+                    role="menuitemradio" aria-checked="false">
+                {% include 'partials/lucide_theme_icon.html.twig' with {icon: 'sun', icon_class: 'theme-option-icon'} %}
+                <span>Light</span>
+            </button>
+        </li>
+        <li role="none">
+            <button type="button" class="dropdown-item theme-option" data-theme-option="dark"
+                    role="menuitemradio" aria-checked="false">
+                {% include 'partials/lucide_theme_icon.html.twig' with {icon: 'moon', icon_class: 'theme-option-icon'} %}
+                <span>Dark</span>
+            </button>
+        </li>
+        <li role="none">
+            <button type="button" class="dropdown-item theme-option" data-theme-option="system"
+                    role="menuitemradio" aria-checked="false">
+                {% include 'partials/lucide_theme_icon.html.twig' with {icon: 'sun-moon', icon_class: 'theme-option-icon'} %}
+                <span>System</span>
+            </button>
+        </li>
+    </ul>
+</li>

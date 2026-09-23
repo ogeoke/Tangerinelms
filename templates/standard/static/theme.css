@@ -842,7 +842,8 @@ html[data-theme="dark"] .treeview-menu > li:not(.active):hover > a > svg {
 body.dark-skin .sidebar-menu > li.active:not(.treeview) > a,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a {
   background-color: var(--color-primary) !important;
-  color: #ffffff !important;
+  color: color-mix(in srgb, var(--color-primary) 10%, #ffffff) !important;
+  border-radius: 8px !important;
   position: relative !important;
 }
 
@@ -932,6 +933,46 @@ body.sidebar-collapse .sidebar-menu .treeview-menu {
   margin: 0 !important;
   padding: 5px 0 !important;
   border-left: 0 !important;
+}
+
+/* Dark Mode Collapsed Sidebar Icons & Active Background */
+body.dark-skin.sidebar-collapse .sidebar-menu > li:not(.active) > a > i,
+body.dark-skin.sidebar-collapse .sidebar-menu > li:not(.active) > a svg,
+html[data-theme="dark"].sidebar-collapse .sidebar-menu > li:not(.active) > a > i,
+html[data-theme="dark"].sidebar-collapse .sidebar-menu > li:not(.active) > a svg {
+  color: #d1d5db !important;
+  stroke: #d1d5db !important;
+  font-size: 20px !important;
+}
+
+body.dark-skin.sidebar-collapse .sidebar-menu > li:not(.header):not(.active):hover > a > i,
+body.dark-skin.sidebar-collapse .sidebar-menu > li:not(.header):not(.active):hover > a svg,
+html[data-theme="dark"].sidebar-collapse .sidebar-menu > li:not(.header):not(.active):hover > a > i,
+html[data-theme="dark"].sidebar-collapse .sidebar-menu > li:not(.header):not(.active):hover > a svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
+body.dark-skin.sidebar-collapse .sidebar-menu > li.active:not(.treeview) > a,
+html[data-theme="dark"].sidebar-collapse .sidebar-menu > li.active:not(.treeview) > a {
+  background-color: var(--color-primary) !important;
+  color: color-mix(in srgb, var(--color-primary) 10%, #ffffff) !important;
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 8px !important;
+  margin: 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+body.dark-skin.sidebar-collapse .sidebar-menu > li.active:not(.treeview) > a > i,
+body.dark-skin.sidebar-collapse .sidebar-menu > li.active:not(.treeview) > a svg,
+html[data-theme="dark"].sidebar-collapse .sidebar-menu > li.active:not(.treeview) > a > i,
+html[data-theme="dark"].sidebar-collapse .sidebar-menu > li.active:not(.treeview) > a svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+  font-size: 20px !important;
 }
 
 .sidebar-menu .treeview-menu > li {
@@ -1517,12 +1558,12 @@ body.dark-skin .box:not([class*="bg-"]),
 body.dark-skin .card,
 body.dark-skin .panel,
 body.dark-skin .well,
-body.dark-skin .std_block,
+body.dark-skin .std_block:not(.fv-is-teacher-area):not(.fv-is-student-area),
 body.dark-skin .profile-wrapper,
 body.dark-skin .profile-stats-section,
 body.dark-skin .stat-card,
 body.dark-skin .catalog-header-bar,
-body.dark-skin .tab-content.app-card_shadow {
+body.dark-skin .tab-content.app-card_shadow:not(.fv-is-teacher-area) {
   background-color: var(--theme-surface) !important;
   border-color: var(--theme-border) !important;
   color: var(--theme-text) !important;
@@ -1592,7 +1633,6 @@ body.dark-skin .quick_search_form,
 body.dark-skin .advanced_search_box,
 body.dark-skin .overlay_menu,
 body.dark-skin .payment-frequency,
-body.dark-skin .section-coourse__header-card,
 body.dark-skin .catalog-header-bar,
 body.dark-skin .tab_subnav .search-bx,
 body.dark-skin .fv-is-teacher-area .folderTree__link,
@@ -1608,7 +1648,6 @@ body.dark-skin .user-import-wrap .error-log-card {
   color: var(--theme-text) !important;
 }
 
-body.dark-skin .section-coourse__progress-bar-container,
 body.dark-skin .user-import-wrap .file-upload-container {
   background-color: var(--theme-surface-muted) !important;
   border-color: var(--theme-border) !important;
@@ -3172,45 +3211,109 @@ html[data-theme="dark"] a.recommendation-link:hover {
  * The course layout is intentionally shared with light mode: the dark theme
  * only remaps its surfaces, text, borders, and brand accent contrast. The
  * client-provided --color-primary remains the source of the accent. */
-body.dark-skin .section-coourse__header-card {
+body.dark-skin .section-coourse,
+body.dark-skin .section-coourse__header,
+body.dark-skin .section-coourse__menu,
+html[data-theme="dark"] .section-coourse,
+html[data-theme="dark"] .section-coourse__header,
+html[data-theme="dark"] .section-coourse__menu,
+body.dark-skin #course-info-boot,
+html[data-theme="dark"] #course-info-boot {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+body.dark-skin .section-coourse__header-card,
+html[data-theme="dark"] .section-coourse__header-card {
   background-color: var(--theme-surface) !important;
-  border-color: var(--theme-border) !important;
+  border: none !important;
+  border-radius: 20px !important;
   box-shadow: 0 4px 20px var(--theme-shadow) !important;
   color: var(--theme-text) !important;
 }
 
-body.dark-skin h1.section-coourse__title {
-  color: var(--theme-primary-text) !important;
+body.dark-skin h1.section-coourse__title,
+html[data-theme="dark"] h1.section-coourse__title {
+  color: var(--theme-heading) !important;
 }
 
-body.dark-skin .section-coourse__progress-bar-container {
-  background-color: var(--theme-surface-muted) !important;
-  border-color: var(--theme-border) !important;
+body.dark-skin .section-coourse__progress-bar-container,
+html[data-theme="dark"] .section-coourse__progress-bar-container {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  border: none !important;
+  border-radius: 10px !important;
 }
 
 body.dark-skin .section-coourse__progress-bar,
-body.dark-skin .section-coourse__stats-icon {
-  color: var(--theme-primary-text) !important;
+html[data-theme="dark"] .section-coourse__progress-bar {
+  background-color: var(--color-primary-light, var(--color-primary)) !important;
+  border-radius: 10px !important;
 }
 
-body.dark-skin .section-coourse__progress-bar {
-  background-color: var(--theme-primary-contrast) !important;
+body.dark-skin .section-coourse__stats-icon,
+html[data-theme="dark"] .section-coourse__stats-icon {
+  color: var(--color-primary-light, var(--color-primary)) !important;
 }
 
-body.dark-skin .section-coourse__progress-text {
+body.dark-skin .section-coourse__progress-text,
+html[data-theme="dark"] .section-coourse__progress-text {
   color: var(--theme-text-muted) !important;
 }
 
-body.dark-skin #course-info-boot + #yui-main-boot .page-header h1,
-body.dark-skin .page-header.b-0 h1 {
-  color: var(--theme-primary-text) !important;
+body.dark-skin .section-coourse__nav-bar,
+html[data-theme="dark"] .section-coourse__nav-bar {
+  background-color: var(--color-primary) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 15px var(--theme-shadow) !important;
 }
 
-body.dark-skin .tabs-wrapper ul.nav-pills li.tab-link a {
+body.dark-skin #course-info-boot + #yui-main-boot .page-header h1,
+body.dark-skin .page-header.b-0 h1,
+html[data-theme="dark"] #course-info-boot + #yui-main-boot .page-header h1,
+html[data-theme="dark"] .page-header.b-0 h1 {
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .tabs-wrapper ul.nav-pills li.tab-link a,
+html[data-theme="dark"] .tabs-wrapper ul.nav-pills li.tab-link a {
   background-color: var(--theme-surface-raised) !important;
   border-color: var(--theme-border) !important;
   color: var(--theme-text) !important;
   box-shadow: 0 2px 4px var(--theme-shadow) !important;
+}
+
+body.dark-skin .fv-is-teacher-area.std_block,
+body.dark-skin .fv-is-student-area.std_block,
+body.dark-skin .std_block:has(.tabs-wrapper),
+body.dark-skin .std_block:has(.folderTreeView),
+body.dark-skin .tabs-wrapper,
+body.dark-skin .tab-content.fv-is-teacher-area,
+body.dark-skin .tab-content.app-card_shadow.fv-is-teacher-area,
+body.dark-skin .tab-pane.fv-is-student-area,
+body.dark-skin .tab-pane.fv-is-teacher-area,
+body.dark-skin .fv-is-teacher-area.app-card_shadow,
+body.dark-skin .app-card_shadow.fv-is-teacher-area,
+body.dark-skin .fv-is-teacher-area .folderTreeView,
+html[data-theme="dark"] .fv-is-teacher-area.std_block,
+html[data-theme="dark"] .fv-is-student-area.std_block,
+html[data-theme="dark"] .std_block:has(.tabs-wrapper),
+html[data-theme="dark"] .std_block:has(.folderTreeView),
+html[data-theme="dark"] .tabs-wrapper,
+html[data-theme="dark"] .tab-content.fv-is-teacher-area,
+html[data-theme="dark"] .tab-content.app-card_shadow.fv-is-teacher-area,
+html[data-theme="dark"] .tab-pane.fv-is-student-area,
+html[data-theme="dark"] .tab-pane.fv-is-teacher-area,
+html[data-theme="dark"] .fv-is-teacher-area.app-card_shadow,
+html[data-theme="dark"] .app-card_shadow.fv-is-teacher-area,
+html[data-theme="dark"] .fv-is-teacher-area .folderTreeView {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
 }
 
 body.dark-skin .tabs-wrapper ul.nav-pills li.tab-link a:hover,
@@ -4211,7 +4314,8 @@ body.dark-skin .screenreader {
 }
 
 /* The legacy card utility uses a light rgba token from the base stylesheet. */
-body.dark-skin .app-card_shadow {
+body.dark-skin .app-card_shadow:not(.fv-is-teacher-area):not(.tab-content),
+html[data-theme="dark"] .app-card_shadow:not(.fv-is-teacher-area):not(.tab-content) {
   background-color: var(--theme-surface) !important;
   border-color: var(--theme-border) !important;
   box-shadow: 0 12px 30px var(--theme-shadow) !important;
@@ -6361,6 +6465,150 @@ body.dark-skin .tenant-plugin-controls .form-check-label span,
 html[data-theme="dark"] .tenant-plugin-controls .form-check-label span {
   color: var(--theme-heading) !important;
 }
+
+/* ==========================================================================
+   Test Management & Question Creation Dark Mode
+   Only genuinely dark-specific overrides live here. Base styles in the
+   twig templates consume var(--theme-*) tokens, so the cascade handles
+   light ↔ dark automatically for surfaces, text, borders, and controls.
+   ========================================================================== */
+
+/* Dark accent overrides: color-mix adjustments for primary on dark bg */
+body.dark-skin .test-tab-item.active {
+  color: color-mix(in srgb, var(--color-primary) 30%, #ffffff) !important;
+  background-color: color-mix(in srgb, var(--color-primary) 15%, transparent) !important;
+  border-bottom-color: color-mix(in srgb, var(--color-primary) 30%, #ffffff) !important;
+}
+
+body.dark-skin .test-title-edit-trigger:hover,
+body.dark-skin .test-title-edit-trigger.forma-button__action.forma-edit:hover {
+  border-color: var(--color-primary) !important;
+  color: color-mix(in srgb, var(--color-primary) 30%, #ffffff) !important;
+  background-color: color-mix(in srgb, var(--color-primary) 12%, transparent) !important;
+}
+
+body.dark-skin .filter-menu-item.active,
+body.dark-skin .test-add-menu-item.active,
+body.dark-skin .question-type-menu-item.active {
+  background-color: color-mix(in srgb, var(--color-primary) 15%, transparent) !important;
+  color: color-mix(in srgb, var(--color-primary) 30%, #ffffff) !important;
+}
+
+body.dark-skin .category-pill {
+  background-color: color-mix(in srgb, var(--color-primary) 15%, transparent) !important;
+  color: color-mix(in srgb, var(--color-primary) 30%, #ffffff) !important;
+}
+
+body.dark-skin .action-btn.action-edit:hover,
+body.dark-skin .action-btn.forma-button__action.forma-edit:hover {
+  color: color-mix(in srgb, var(--color-primary) 30%, #ffffff) !important;
+  background-color: color-mix(in srgb, var(--color-primary) 15%, transparent) !important;
+  border-color: var(--color-primary) !important;
+}
+
+/* Primary buttons: color-mix text on primary background */
+body.dark-skin .test-btn-primary,
+body.dark-skin .question-form-actions .forma-button:not(.forma-button-v1) {
+  background-color: var(--color-primary) !important;
+  color: color-mix(in srgb, var(--color-primary) 10%, #ffffff) !important;
+}
+
+body.dark-skin .test-btn-primary:hover,
+body.dark-skin .question-form-actions .forma-button:not(.forma-button-v1):hover {
+  color: color-mix(in srgb, var(--color-primary) 5%, #ffffff) !important;
+}
+
+body.dark-skin .test-btn-primary svg,
+body.dark-skin .test-btn-primary i,
+body.dark-skin .question-form-actions .forma-button:not(.forma-button-v1) svg {
+  color: color-mix(in srgb, var(--color-primary) 10%, #ffffff) !important;
+  stroke: color-mix(in srgb, var(--color-primary) 10%, #ffffff) !important;
+}
+
+/* Outline add-answer: light text on dark bg */
+body.dark-skin .btn-outline-add-answer {
+  color: color-mix(in srgb, var(--color-primary) 30%, #ffffff) !important;
+  border-color: var(--color-primary) !important;
+}
+
+body.dark-skin .btn-outline-add-answer:hover {
+  background-color: color-mix(in srgb, var(--color-primary) 15%, transparent) !important;
+}
+
+/* Dark danger overrides */
+body.dark-skin .action-btn.action-delete:hover,
+body.dark-skin .action-btn.forma-button__action.forma-delete:hover {
+  color: #f87171 !important;
+  background-color: rgba(239, 68, 68, 0.15) !important;
+  border-color: rgba(239, 68, 68, 0.4) !important;
+}
+
+body.dark-skin .test-btn-outline.text-danger-outline {
+  color: #f87171 !important;
+  border-color: rgba(239, 68, 68, 0.4) !important;
+}
+
+body.dark-skin .test-btn-outline.text-danger-outline:hover {
+  background-color: rgba(239, 68, 68, 0.15) !important;
+  border-color: #ef4444 !important;
+  color: #fca5a5 !important;
+}
+
+/* Dark success badge variants */
+body.dark-skin .badge-correct-pill,
+body.dark-skin .text-entry-correct-indicator {
+  background: rgba(34, 197, 94, 0.15) !important;
+  color: #4ade80 !important;
+}
+
+/* Dark disabled muted */
+body.dark-skin .text-muted-disabled {
+  color: rgba(255, 255, 255, 0.2) !important;
+}
+
+/* Dark table hover */
+body.dark-skin .test-questions-table tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.03) !important;
+}
+
+/* Dark file dropzone hover: color-mix on primary */
+body.dark-skin .file-dropzone:hover,
+body.dark-skin .file-dropzone.dragover,
+body.dark-skin .file-dropzone:focus {
+  border-color: var(--color-primary) !important;
+  background-color: color-mix(in srgb, var(--color-primary) 8%, var(--theme-surface)) !important;
+}
+
+body.dark-skin .file-dropzone:hover .dropzone-icon {
+  color: var(--color-primary) !important;
+}
+
+body.dark-skin .file-selected-box.has-file {
+  background-color: color-mix(in srgb, var(--color-primary) 6%, var(--theme-surface)) !important;
+  border-color: color-mix(in srgb, var(--color-primary) 40%, var(--theme-border)) !important;
+}
+
+/* Dark file toggle hover */
+body.dark-skin .file-type-toggle-option:hover {
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+
+body.dark-skin .file-type-toggle-option.active {
+  background: var(--theme-surface-raised) !important;
+  color: var(--color-primary) !important;
+}
+
+/* Dark radio card selected: color-mix */
+body.dark-skin .test-radio-card.selected {
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--theme-surface)) !important;
+  border-color: var(--color-primary) !important;
+}
+
+/* Test Title Edit Modal Backdrop */
+body.dark-skin .test-modal-backdrop {
+  background-color: rgba(0, 0, 0, 0.75) !important;
+}
+
 
 
 

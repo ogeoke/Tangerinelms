@@ -637,7 +637,7 @@
 .question-type-label {
     font-size: 13px;
     font-weight: 600;
-    color: #374151;
+    color: var(--theme-text);
     margin-bottom: 6px;
 }
 button.question-type-select-container {
@@ -646,7 +646,7 @@ button.question-type-select-container {
     border: 1.5px solid var(--color-primary, #166534);
     border-radius: 9999px !important;
     padding: 6px 16px;
-    background: #ffffff;
+    background: var(--theme-surface);
     gap: 8px;
     position: relative;
     cursor: pointer;
@@ -654,11 +654,11 @@ button.question-type-select-container {
     outline: none;
     font-family: inherit;
     line-height: 1.4;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 1px 2px var(--theme-shadow);
 }
 button.question-type-select-container:hover:not(:disabled) {
-    background-color: #fafafa;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    background-color: var(--theme-surface-muted);
+    box-shadow: 0 2px 6px var(--theme-shadow);
 }
 button.question-type-select-container.open {
     box-shadow: 0 0 0 3px var(--color-primary-light, rgba(200, 64, 0, 0.15));
@@ -667,8 +667,8 @@ button.question-type-select-container:disabled,
 button.question-type-select-container.disabled {
     opacity: 0.6;
     cursor: not-allowed;
-    background-color: #f9fafb;
-    border-color: #d1d5db;
+    background-color: var(--theme-surface-muted);
+    border-color: var(--theme-border);
 }
 .question-type-radio-icon {
     color: var(--color-primary, #166534);
@@ -679,12 +679,12 @@ button.question-type-select-container.disabled {
 .question-type-current-label {
     font-size: 14px;
     font-weight: 600;
-    color: #111827;
+    color: var(--theme-heading);
     white-space: nowrap;
     user-select: none;
 }
 .question-type-chevron {
-    color: #6b7280;
+    color: var(--theme-text-muted);
     display: inline-flex;
     align-items: center;
     transition: transform 0.2s ease;
@@ -701,10 +701,10 @@ button.question-type-select-container.open .question-type-chevron {
     min-width: 220px;
     max-height: 380px;
     overflow-y: auto;
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
+    background: var(--theme-surface-raised);
+    border: 1px solid var(--theme-border);
     border-radius: 14px;
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 10px 25px -5px var(--theme-shadow);
     padding: 6px;
     z-index: 1050;
     display: none;
@@ -714,7 +714,7 @@ button.question-type-select-container.open .question-type-chevron {
     width: 6px;
 }
 .question-type-dropdown-menu::-webkit-scrollbar-thumb {
-    background-color: #d1d5db;
+    background-color: var(--theme-border);
     border-radius: 9999px;
 }
 .question-type-dropdown-menu::-webkit-scrollbar-track {
@@ -741,7 +741,7 @@ button.question-type-select-container.open .question-type-chevron {
     border-radius: 8px;
     font-size: 14px;
     font-weight: 500;
-    color: #374151;
+    color: var(--theme-text);
     cursor: pointer;
     transition: background-color 0.15s ease, color 0.15s ease;
     user-select: none;
@@ -749,8 +749,8 @@ button.question-type-select-container.open .question-type-chevron {
 }
 .question-type-menu-item:hover,
 .question-type-menu-item:focus {
-    background-color: #f3f4f6;
-    color: #111827;
+    background-color: var(--theme-surface-muted);
+    color: var(--theme-heading);
 }
 .question-type-menu-item .menu-item-icon {
     color: var(--color-primary, #166534);
@@ -774,6 +774,18 @@ button.question-type-select-container.open .question-type-chevron {
     color: var(--color-primary, #166534);
     display: inline-flex;
     align-items: center;
+}
+
+.question-form-actions .forma-button:not(.forma-button-v1) {
+    background-color: var(--color-primary, #166534) !important;
+    color: color-mix(in srgb, var(--color-primary, #166534) 10%, #ffffff) !important;
+}
+.question-form-actions .forma-button:not(.forma-button-v1):hover {
+    color: color-mix(in srgb, var(--color-primary, #166534) 5%, #ffffff) !important;
+}
+.question-form-actions .forma-button:not(.forma-button-v1) svg {
+    color: color-mix(in srgb, var(--color-primary, #166534) 10%, #ffffff) !important;
+    stroke: color-mix(in srgb, var(--color-primary, #166534) 10%, #ffffff) !important;
 }
 </style>
 

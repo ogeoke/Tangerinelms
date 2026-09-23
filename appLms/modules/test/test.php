@@ -87,7 +87,7 @@ function instest()
     INSERT INTO ' . $GLOBALS['prefix_lms'] . "_test
     ( author, title, description, obj_type)
         VALUES
-    ( '" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . sanitizeData($_REQUEST['title']) . "', '" . sanitizeData($_REQUEST['textof']) . "', '" . $_REQUEST['obj_type'] . "' )";
+    ( '" . (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . sanitizeData($_REQUEST['title']) . "', '" . sanitizeData($_REQUEST['textof']) . "', '" . $_REQUEST['obj_type'] . "' )";
 
     if (!sql_query($ins_query)) {
         \FormaLms\lib\Forma::addError($lang->def('_OPERATION_FAILURE'));
@@ -205,8 +205,8 @@ function getTestHeaderData($idTest, $back_url, $active_tab = 'test_options')
         'active_tab' => $active_tab,
         'tab_urls' => [
             'defmodality' => 'index.php?modname=test&op=modtestgui&idTest=' . (int)$idTest . '&back_url=' . $url_encode,
-            'deftime'     => 'index.php?modname=test&op=deftime&idTest=' . (int)$idTest . '&back_url=' . $url_encode,
-            'defpoint'    => 'index.php?modname=test&op=defpoint&idTest=' . (int)$idTest . '&back_url=' . $url_encode,
+            'deftime' => 'index.php?modname=test&op=deftime&idTest=' . (int)$idTest . '&back_url=' . $url_encode,
+            'defpoint' => 'index.php?modname=test&op=defpoint&idTest=' . (int)$idTest . '&back_url=' . $url_encode,
             'feedbackman' => 'index.php?modname=test&op=feedbackman&idTest=' . (int)$idTest . '&back_url=' . $url_encode,
         ],
     ];
@@ -280,14 +280,14 @@ function modtestgui($object_test)
         $type_counts[$type]++;
 
         $questions_data[] = [
-            'idQuest' => (int) $id_quest,
+            'idQuest' => (int)$id_quest,
             'type_quest' => $type,
             'type_name' => $type_name,
             'category' => !empty($category_name) ? $category_name : 'General',
             'title_quest' => $clean_title,
             'title_quest_raw' => htmlspecialchars($title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
-            'sequence' => (int) $sequence,
-            'page' => (int) $page,
+            'sequence' => (int)$sequence,
+            'page' => (int)$page,
         ];
 
         if ($sequence != $correct_sequence) {
@@ -337,8 +337,8 @@ function modtestgui($object_test)
 
     if ($seq_error_detected) {
         $GLOBALS['page']->add(
-            '<div class="alert alert-warning mb-3"><a href="index.php?modname=test&op=fixsequence&idTest=' . $object_test->getId() . $uri_back . '" class="text-warning text-decoration-underline">'
-                . $lang->def('_FIX_SEQUENCE') . '</a></div>',
+            '<div class="alert alert-warning mb-3"><a href="index.php?modname=test&op=fixsequence&idTest=' . $object_test->getId() . $uri_back . '" class="text-white text-decoration-underline">'
+            . $lang->def('_FIX_SEQUENCE') . '</a></div>',
             'content'
         );
     }
@@ -490,17 +490,17 @@ function fixPageSequence($id_test)
     while (list($break_sequence) = sql_fetch_row($re_break_page)) {
         sql_query('
         UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest
-        SET page = '" . (int) $page_num . "'
-        WHERE idTest = '" . (int) $id_test . "' AND
-            sequence > '" . (int) $ini_seq . "' AND sequence <= '" . (int) $break_sequence . "'");
+        SET page = '" . (int)$page_num . "'
+        WHERE idTest = '" . (int)$id_test . "' AND
+            sequence > '" . (int)$ini_seq . "' AND sequence <= '" . (int)$break_sequence . "'");
         $ini_seq = $break_sequence;
         ++$page_num;
     }
     sql_query('
     UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest
-    SET page = '" . (int) $page_num . "'
-    WHERE idTest = '" . (int) $id_test . "' AND
-        sequence > '" . (int) $ini_seq . "' AND sequence <= '" . (int) $tot_quest . "'");
+    SET page = '" . (int)$page_num . "'
+    WHERE idTest = '" . (int)$id_test . "' AND
+        sequence > '" . (int)$ini_seq . "' AND sequence <= '" . (int)$tot_quest . "'");
 }
 
 function istanceQuest($type_of_quest, $id)
@@ -534,7 +534,7 @@ function addquest()
     if ($idTest) {
         $max_score = _getTestMaxScore($idTest);
         if ($max_score !== false) {
-            $query = 'UPDATE %lms_test SET score_max=' . (int) $max_score . ' WHERE idTest=' . (int) $idTest;
+            $query = 'UPDATE %lms_test SET score_max=' . (int)$max_score . ' WHERE idTest=' . (int)$idTest;
             $res = sql_query($query);
         }
     }
@@ -578,7 +578,7 @@ function modquest()
     if ($idTest) {
         $max_score = _getTestMaxScore($idTest);
         if ($max_score !== false) {
-            $query = 'UPDATE %lms_test SET score_max=' . (int) $max_score . ' WHERE idTest=' . (int) $idTest;
+            $query = 'UPDATE %lms_test SET score_max=' . (int)$max_score . ' WHERE idTest=' . (int)$idTest;
             $res = sql_query($query);
         }
     }
@@ -622,44 +622,27 @@ function delquest()
     FROM ' . $GLOBALS['prefix_lms'] . "_testquest
     WHERE idQuest = '" . $idQuest . "'"));
 
-    if (isset($_GET['confirm'])) {
-        $quest_obj = istanceQuest($type_quest, $idQuest);
-        if (!$quest_obj->del()) {
-            errorCommunication($lang->def('_OPERATION_FAILURE') . 'index.php?modname=test&amp;op=delquest&amp;idTest=' . $idTest . '&amp;back_url='
-                . $url_coded, $lang->def('_BACK'));
+    $quest_obj = istanceQuest($type_quest, $idQuest);
+    if (!$quest_obj->del()) {
+        errorCommunication($lang->def('_OPERATION_FAILURE') . 'index.php?modname=test&amp;op=delquest&amp;idTest=' . $idTest . '&amp;back_url='
+            . $url_coded, $lang->def('_BACK'));
 
-            return;
-        }
-        sql_query('
+        return;
+    }
+    Notification::success("Question deleted successfully!");
+    sql_query('
         UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest
         SET sequence = sequence -1
         WHERE sequence > '$seq'");
-        fixPageSequence($idTest);
+    fixPageSequence($idTest);
 
-        $max_score = _getTestMaxScore($idTest);
-        if ($max_score !== false) {
-            $query = 'UPDATE %lms_test SET score_max=' . (int) $max_score . ' WHERE idTest=' . (int) $idTest;
-            $res = sql_query($query);
-        }
-        triggerEvent($idTest,"Question: $title_quest");
-        Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $url_coded);
-    } else {
-        $GLOBALS['page']->add(
-            '<div class="std_block">'
-                . getDeleteUi(
-                    $lang->def('_AREYOUSURE'),
-                    '<span class="text_bold">' . $lang->def('_TYPE') . ' : </span>'
-                        . $lang->def('_QUEST_ACRN_' . strtoupper($type_quest)) . ' - ' . $lang->def('_QUEST_' . strtoupper($type_quest)) . '<br />'
-                        . '<span class="text_bold">' . $lang->def('_QUESTION') . ' : </span>' . stripslashes($title_quest),
-
-                    true,
-                    'index.php?modname=test&amp;op=delquest&amp;idQuest=' . $idQuest . '&amp;back_url=' . $url_coded . '&amp;confirm=1',
-                    'index.php?modname=test&amp;op=modtestgui&amp;idTest=' . $idTest . '&amp;back_url=' . $url_coded
-                )
-                . '</div>',
-            'content'
-        );
+    $max_score = _getTestMaxScore($idTest);
+    if ($max_score !== false) {
+        $query = 'UPDATE %lms_test SET score_max=' . (int)$max_score . ' WHERE idTest=' . (int)$idTest;
+        $res = sql_query($query);
     }
+    triggerEvent($idTest, "Question: $title_quest");
+    Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $url_coded);
 }
 
 // XXX: defmodality
@@ -674,7 +657,7 @@ function defmodality()
 
     $idTest = importVar('idTest', true, 0);
     $db = \FormaLms\db\DbConn::getInstance();
-    $res = $db->query("SELECT obj_type FROM %lms_test WHERE idTest = '" . (int) $idTest . "'");
+    $res = $db->query("SELECT obj_type FROM %lms_test WHERE idTest = '" . (int)$idTest . "'");
     $test_type = sql_fetch_assoc($res);
     $object_test = createLO($test_type['obj_type'], $idTest);
 
@@ -695,31 +678,31 @@ function defmodality()
     [$tot_quest] = sql_fetch_row(sql_query('
     SELECT COUNT(*)
     FROM ' . $GLOBALS['prefix_lms'] . "_testquest
-    WHERE idTest = '" . (int) $idTest . "' AND type_quest <> 'title' AND type_quest <> 'break_page'"));
+    WHERE idTest = '" . (int)$idTest . "' AND type_quest <> 'title' AND type_quest <> 'break_page'"));
 
     $re_quest = sql_query('
     SELECT idQuest
     FROM ' . $GLOBALS['prefix_lms'] . "_testquest
-    WHERE idTest = '" . (int) $idTest . "' AND type_quest <> 'title' AND type_quest <> 'break_page'");
+    WHERE idTest = '" . (int)$idTest . "' AND type_quest <> 'title' AND type_quest <> 'break_page'");
     while (list($idQuest) = sql_fetch_row($re_quest)) {
         $arr_id_quest[] = $idQuest;
     }
 
     $GLOBALS['page']->add(
         getTitleArea($lang->def('_TEST_SECTION'), 'test')
-            . '<div class="std_block">'
-            . '<div class="title_big">' . $lang->def('_TEST_MODALITY') . '</div>'
-            . getBackUi('index.php?modname=test&amp;op=modtestgui&amp;idTest=' . $idTest . '&amp;back_url=' . $url_coded, $lang->def('_BACK'))
+        . '<div class="std_block">'
+        . '<div class="title_big">' . $lang->def('_TEST_MODALITY') . '</div>'
+        . getBackUi('index.php?modname=test&amp;op=modtestgui&amp;idTest=' . $idTest . '&amp;back_url=' . $url_coded, $lang->def('_BACK'))
 
-            . Form::openForm('defmodality', 'index.php?modname=test&amp;op=updatemodality')
+        . Form::openForm('defmodality', 'index.php?modname=test&amp;op=updatemodality')
 
-            . Form::getOpenFieldset($lang->def('_TEST_MM_ONE'))
+        . Form::getOpenFieldset($lang->def('_TEST_MM_ONE'))
 
-            . Form::getHidden('idTest', 'idTest', $idTest)
-            . Form::getHidden('back_url', 'back_url', $url_coded)
-            . Form::getRadio($lang->def('_TEST_MM1_GROUPING'), 'display_type_page', 'display_type', 0, !$display_type)
-            . Form::getRadio($lang->def('_TEST_MM1_ONEFORPAGE'), 'display_type_one', 'display_type', 1, $display_type)
-            . '<br />',
+        . Form::getHidden('idTest', 'idTest', $idTest)
+        . Form::getHidden('back_url', 'back_url', $url_coded)
+        . Form::getRadio($lang->def('_TEST_MM1_GROUPING'), 'display_type_page', 'display_type', 0, !$display_type)
+        . Form::getRadio($lang->def('_TEST_MM1_ONEFORPAGE'), 'display_type_one', 'display_type', 1, $display_type)
+        . '<br />',
         'content'
     );
     //-order-----------------------------------------------------
@@ -739,7 +722,7 @@ function defmodality()
     $has_categories = false;
     $categories = [];
     $query = 'SELECT tq.idCategory, qc.name, COUNT(tq.idcategory) FROM %lms_testquest AS tq LEFT JOIN %lms_quest_category AS qc '
-        . " ON tq.idCategory = qc.idCategory WHERE idTest='" . (int) $idTest . "' GROUP BY tq.idCategory, qc.name";
+        . " ON tq.idCategory = qc.idCategory WHERE idTest='" . (int)$idTest . "' GROUP BY tq.idCategory, qc.name";
     $res = sql_query($query);
     if (sql_num_rows($res) > 0) {
         $has_categories = true;
@@ -752,7 +735,7 @@ function defmodality()
             } else {
                 $selected = '0';
             }
-            $categories[$id_cat] = ['name' => $name_cat, 'total' => $num_quest, 'selected' => (int) $selected];
+            $categories[$id_cat] = ['name' => $name_cat, 'total' => $num_quest, 'selected' => (int)$selected];
         }
     }
 
@@ -771,8 +754,8 @@ function defmodality()
 
     $GLOBALS['page']->add(
         '<div class="text_bold">' . $lang->def('_ORDER_BY') . '</div>'
-            . Form::getRadio($lang->def('_TEST_MM1_SEQUENCE'), 'order_type_seq', 'order_type', 0, $order_type == 0)
-            . Form::getRadio($lang->def('_TEST_MM1_RANDOM'), 'order_type_random', 'order_type', 1, $order_type == 1),
+        . Form::getRadio($lang->def('_TEST_MM1_SEQUENCE'), 'order_type_seq', 'order_type', 0, $order_type == 0)
+        . Form::getRadio($lang->def('_TEST_MM1_RANDOM'), 'order_type_random', 'order_type', 1, $order_type == 1),
         'content'
     );
     //-random question
@@ -781,12 +764,12 @@ function defmodality()
 
     $GLOBALS['page']->add(
         Form::openFormLine()
-            . Form::getInputRadio('order_type_random_quest', 'order_type', 2, $order_type == 2, '')
-            . '<label for="order_type_random_quest">' . $lang->def('_ORDER_TYPE_RANDOM') . '</label> - '
-            . '<label for="question_random_number">'
-            . str_replace('[tot_quest]', $tot_quest, $label)
-            . '</label>'
-            . Form::closeFormLine(),
+        . Form::getInputRadio('order_type_random_quest', 'order_type', 2, $order_type == 2, '')
+        . '<label for="order_type_random_quest">' . $lang->def('_ORDER_TYPE_RANDOM') . '</label> - '
+        . '<label for="question_random_number">'
+        . str_replace('[tot_quest]', $tot_quest, $label)
+        . '</label>'
+        . Form::closeFormLine(),
         'content'
     );
 
@@ -806,11 +789,11 @@ function defmodality()
 
     $GLOBALS['page']->add(
         Form::openFormLine()
-            . Form::getInputRadio('order_type_random_category', 'order_type', 3, $order_type == 3, $script)
-            . '<label for="order_type_random_category">' . $lang->def('_ORDER_TYPE_CATEGORY') . '</label>'
-            . $category_selector
-            . Form::closeFormLine()
-            . '<br />',
+        . Form::getInputRadio('order_type_random_category', 'order_type', 3, $order_type == 3, $script)
+        . '<label for="order_type_random_category">' . $lang->def('_ORDER_TYPE_CATEGORY') . '</label>'
+        . $category_selector
+        . Form::closeFormLine()
+        . '<br />',
         'content'
     );
 
@@ -848,11 +831,11 @@ function defmodality()
         $category_selector .= '</ul>';
         $GLOBALS['page']->add(
             Form::openFormLine()
-                . Form::getInputRadio('order_type_random_customfield' . $field['id'] . '', 'order_type', $cust_order_type, $order_type == $cust_order_type, '')
-                . '<label for="order_type_random_customfield' . $field['id'] . '">' . $field['name'] . '</label>'
-                . $category_selector
-                . Form::closeFormLine()
-                . '<br />',
+            . Form::getInputRadio('order_type_random_customfield' . $field['id'] . '', 'order_type', $cust_order_type, $order_type == $cust_order_type, '')
+            . '<label for="order_type_random_customfield' . $field['id'] . '">' . $field['name'] . '</label>'
+            . $category_selector
+            . Form::closeFormLine()
+            . '<br />',
             'content'
         );
     }
@@ -886,47 +869,47 @@ function defmodality()
     //-order-answer----------------------------------------------
     $GLOBALS['page']->add(
         '<div class="text_bold">' . $lang->def('_TEST_MM1_ANSWER_ORDER') . '</div>'
-            . Form::getRadio($lang->def('_TEST_MM1_ANSWER_SEQUENCE'), 'shuffle_answer_seq', 'shuffle_answer', 0, !$shuffle_answer)
-            . Form::getRadio($lang->def('_TEST_MM1_ANSWER_RANDOM'), 'shuffle_answer_random', 'shuffle_answer', 1, $shuffle_answer) . Form::getCloseFieldset()
+        . Form::getRadio($lang->def('_TEST_MM1_ANSWER_SEQUENCE'), 'shuffle_answer_seq', 'shuffle_answer', 0, !$shuffle_answer)
+        . Form::getRadio($lang->def('_TEST_MM1_ANSWER_RANDOM'), 'shuffle_answer_random', 'shuffle_answer', 1, $shuffle_answer) . Form::getCloseFieldset()
 
-            . Form::getOpenFieldset($lang->def('_TEST_MM_TWO'))
-            //visualization of the info
-            . Form::getCheckBox($lang->def('_MANDATORY_ANSWER'), 'mandatory_answer', 'mandatory_answer', 1, $mandatory_answer)
-            . $lang->def('_TEST_MM2_HIDE_INFO') . '<br />'
-            . '<input class="valign_middle" type="radio" id="mod_hide_info_no" name="mod_hide_info" value="0"'
-            . (!$hide_info ? '  checked="checked"' : '') . ' /> '
-            . '<label for="mod_doanswer_no">' . $lang->def('_NO') . '</label>&nbsp;&nbsp;'
-            . '<input class="valign_middle" type="radio" id="mod_hide_info_yes" name="mod_hide_info" value="1"'
-            . ($hide_info ? '  checked="checked"' : '') . ' /> '
-            . '<label for="mod_doanswer_yes">' . $lang->def('_YES') . '</label>'
-            . '<br /><br />'
-            //can modify answer
-            . $lang->def('_TEST_MM2_MODANSWER') . '<br />'
-            . '<input class="valign_middle" type="radio" id="mod_doanswer_no" name="mod_doanswer" value="0"'
-            . (!$mod_doanswer ? '  checked="checked"' : '') . ' /> '
-            . '<label for="mod_doanswer_no">' . $lang->def('_NO') . '</label>&nbsp;&nbsp;'
-            . '<input class="valign_middle" type="radio" id="mod_doanswer_yes" name="mod_doanswer" value="1"'
-            . ($mod_doanswer ? '  checked="checked"' : '') . ' /> '
-            . '<label for="mod_doanswer_yes">' . $lang->def('_YES') . '</label>'
-            . '<br /><br />'
-            // can travel trought page
-            . $lang->def('_TEST_MM2_CANTRAVEL') . '<br />'
-            . '<input class="valign_middle" type="radio" id="can_travel_no" name="can_travel" value="0"'
-            . (!$can_travel ? '  checked="checked"' : '') . ' /> '
-            . '<label for="can_travel_no">' . $lang->def('_NO') . '</label>&nbsp;&nbsp;'
-            . '<input class="valign_middle" type="radio" id="can_travel_yes" name="can_travel" value="1"'
-            . ($can_travel ? '  checked="checked"' : '') . ' /> '
-            . '<label for="can_travel_yes">' . $lang->def('_YES') . '</label>'
-            . '<br /><br />'
-            //can freeze
-            . $lang->def('_TEST_MM2_SAVEKEEP') . '<br />'
-            . '<input class="valign_middle" type="radio" id="save_keep_no" name="save_keep" value="0"'
-            . ($save_keep == 0 ? '  checked="checked"' : '') . ' /> '
-            . '<label for="save_keep_no">' . $lang->def('_NO') . '</label>&nbsp;&nbsp;'
-            . '<input class="valign_middle" type="radio" id="save_keep_yes" name="save_keep" value="1"'
-            . ($save_keep == 1 ? '  checked="checked"' : '') . ' /> '
-            . '<label for="save_keep_yes">' . $lang->def('_YES') . '</label>'
-            . '<br /><br />',
+        . Form::getOpenFieldset($lang->def('_TEST_MM_TWO'))
+        //visualization of the info
+        . Form::getCheckBox($lang->def('_MANDATORY_ANSWER'), 'mandatory_answer', 'mandatory_answer', 1, $mandatory_answer)
+        . $lang->def('_TEST_MM2_HIDE_INFO') . '<br />'
+        . '<input class="valign_middle" type="radio" id="mod_hide_info_no" name="mod_hide_info" value="0"'
+        . (!$hide_info ? '  checked="checked"' : '') . ' /> '
+        . '<label for="mod_doanswer_no">' . $lang->def('_NO') . '</label>&nbsp;&nbsp;'
+        . '<input class="valign_middle" type="radio" id="mod_hide_info_yes" name="mod_hide_info" value="1"'
+        . ($hide_info ? '  checked="checked"' : '') . ' /> '
+        . '<label for="mod_doanswer_yes">' . $lang->def('_YES') . '</label>'
+        . '<br /><br />'
+        //can modify answer
+        . $lang->def('_TEST_MM2_MODANSWER') . '<br />'
+        . '<input class="valign_middle" type="radio" id="mod_doanswer_no" name="mod_doanswer" value="0"'
+        . (!$mod_doanswer ? '  checked="checked"' : '') . ' /> '
+        . '<label for="mod_doanswer_no">' . $lang->def('_NO') . '</label>&nbsp;&nbsp;'
+        . '<input class="valign_middle" type="radio" id="mod_doanswer_yes" name="mod_doanswer" value="1"'
+        . ($mod_doanswer ? '  checked="checked"' : '') . ' /> '
+        . '<label for="mod_doanswer_yes">' . $lang->def('_YES') . '</label>'
+        . '<br /><br />'
+        // can travel trought page
+        . $lang->def('_TEST_MM2_CANTRAVEL') . '<br />'
+        . '<input class="valign_middle" type="radio" id="can_travel_no" name="can_travel" value="0"'
+        . (!$can_travel ? '  checked="checked"' : '') . ' /> '
+        . '<label for="can_travel_no">' . $lang->def('_NO') . '</label>&nbsp;&nbsp;'
+        . '<input class="valign_middle" type="radio" id="can_travel_yes" name="can_travel" value="1"'
+        . ($can_travel ? '  checked="checked"' : '') . ' /> '
+        . '<label for="can_travel_yes">' . $lang->def('_YES') . '</label>'
+        . '<br /><br />'
+        //can freeze
+        . $lang->def('_TEST_MM2_SAVEKEEP') . '<br />'
+        . '<input class="valign_middle" type="radio" id="save_keep_no" name="save_keep" value="0"'
+        . ($save_keep == 0 ? '  checked="checked"' : '') . ' /> '
+        . '<label for="save_keep_no">' . $lang->def('_NO') . '</label>&nbsp;&nbsp;'
+        . '<input class="valign_middle" type="radio" id="save_keep_yes" name="save_keep" value="1"'
+        . ($save_keep == 1 ? '  checked="checked"' : '') . ' /> '
+        . '<label for="save_keep_yes">' . $lang->def('_YES') . '</label>'
+        . '<br /><br />',
         'content'
     );
 
@@ -987,7 +970,7 @@ function defmodality()
     $GLOBALS['page']->add($section_str, 'content');
     $GLOBALS['page']->add(
         '<br /><br />'
-            . Form::getCloseFieldset(),
+        . Form::getCloseFieldset(),
         'content'
     );
 
@@ -995,11 +978,11 @@ function defmodality()
 
     $GLOBALS['page']->add(
         '<div class="align_right">'
-            . '<input class="forma-button" type="submit" value="' . $lang->def('_SAVE') . '" />'
-            . '</div>'
-            . Form::closeForm()
-            . getBackUi('index.php?modname=test&amp;op=modtestgui&amp;idTest=' . $idTest . '&amp;back_url=' . $url_coded, $lang->def('_BACK'))
-            . '</div>',
+        . '<input class="forma-button" type="submit" value="' . $lang->def('_SAVE') . '" />'
+        . '</div>'
+        . Form::closeForm()
+        . getBackUi('index.php?modname=test&amp;op=modtestgui&amp;idTest=' . $idTest . '&amp;back_url=' . $url_coded, $lang->def('_BACK'))
+        . '</div>',
         'content'
     );
 
@@ -1043,8 +1026,8 @@ function updatemodality()
         $arr = [];
         if (isset($_REQUEST['question_random_category']) && is_array($_REQUEST['question_random_category'])) {
             foreach ($_REQUEST['question_random_category'] as $key => $value) {
-                if ((int) $value > 0) {
-                    $arr[] = ['id_category' => $key, 'selected' => (int) $value];
+                if ((int)$value > 0) {
+                    $arr[] = ['id_category' => $key, 'selected' => (int)$value];
                 }
             }
         }
@@ -1056,8 +1039,8 @@ function updatemodality()
         $arr = [];
         if (isset($_REQUEST['question_random_customfield']) && is_array($_REQUEST['question_random_customfield'])) {
             foreach ($_REQUEST['question_random_customfield'] as $key => $value) {
-                if ((int) $value > 0) {
-                    $arr[] = ['id_cf_son' => $key, 'selected' => (int) $value];
+                if ((int)$value > 0) {
+                    $arr[] = ['id_cf_son' => $key, 'selected' => (int)$value];
                 }
             }
         }
@@ -1088,7 +1071,7 @@ function updatemodality()
         show_doanswer = '" . $_REQUEST['show_doanswer'] . "',
         show_solution = '" . $_REQUEST['show_solution'] . "',
         retain_answers_history = '" . ($_REQUEST['retain_answers_history'] ? 1 : 0) . "',
-        max_attempt = '" . (int) $_REQUEST['max_attempt'] . "'"
+        max_attempt = '" . (int)$_REQUEST['max_attempt'] . "'"
         . ($time_dependent == 2 && $_REQUEST['display_type'] == 0 ? ' ,time_dependent = 0 ' : '')
         . ' ,use_suspension = ' . FormaLms\lib\Get::req('use_suspension', DOTY_INT, 0) .
         " ,suspension_num_attempts = '" . FormaLms\lib\Get::req('suspension_num_attempts', DOTY_INT, 0) . "' " .
@@ -1126,7 +1109,7 @@ function deftime()
         $penality_time_test,
         $penality_quest,
         $penality_time_quest
-    ) = sql_fetch_row(sql_query('
+        ) = sql_fetch_row(sql_query('
     SELECT time_dependent, time_assigned,
         penality_test, penality_time_test, penality_quest, penality_time_quest
     FROM ' . $GLOBALS['prefix_lms'] . "_test
@@ -1294,7 +1277,7 @@ function modassigntime()
                 UPDATE %lms_testquest
                 SET difficult = '" . $difficult . "',
                     time_assigned = '" . $_REQUEST["new_time_quest"][$idQuest] . "'
-                WHERE idTest = '" . $idTest . "' AND idQuest = '" . (int) $idQuest  . "'");
+                WHERE idTest = '" . $idTest . "' AND idQuest = '" . (int)$idQuest . "'");
             }
         }
         Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $url_coded . '&mod_operation=' . ($re ? 1 : 0));
@@ -1318,16 +1301,16 @@ function modassigntime()
 
     $GLOBALS['page']->add(
         getTitleArea($lang->def('_TEST_SECTION'), 'test')
-            . '<div class="std_block">'
-            . getBackUi('index.php?modname=test&amp;op=deftime&amp;idTest=' . $idTest . '&amp;back_url=' . $url_coded, $lang->def('_BACK'))
+        . '<div class="std_block">'
+        . getBackUi('index.php?modname=test&amp;op=deftime&amp;idTest=' . $idTest . '&amp;back_url=' . $url_coded, $lang->def('_BACK'))
 
-            . '<form method="post" action="index.php?modname=test&amp;op=modassigntime">'
-            . '<input type="hidden" id="authentic_request_test" name="authentic_request" value="' . Util::getSignature() . '" />'
+        . '<form method="post" action="index.php?modname=test&amp;op=modassigntime">'
+        . '<input type="hidden" id="authentic_request_test" name="authentic_request" value="' . Util::getSignature() . '" />'
 
-            . '<fieldset class="fieldset_std">'
-            . '<legend>' . $lang->def('_TEST_TM2_CAPTIONSETTIME') . '</legend>'
-            . '<input type="hidden" name="idTest" value="' . $idTest . '" />'
-            . '<input type="hidden" name="back_url" value="' . $url_coded . '" />',
+        . '<fieldset class="fieldset_std">'
+        . '<legend>' . $lang->def('_TEST_TM2_CAPTIONSETTIME') . '</legend>'
+        . '<input type="hidden" name="idTest" value="' . $idTest . '" />'
+        . '<input type="hidden" name="back_url" value="' . $url_coded . '" />',
         'content'
     );
 
@@ -1354,15 +1337,15 @@ function modassigntime()
             //calculate new time from deftime page
             switch ($_GET['point_assignement']) {
                 case '0':
-                    $new_time = (int) (($_GET['new_time'] / $tot_difficult) * $difficult);
+                    $new_time = (int)(($_GET['new_time'] / $tot_difficult) * $difficult);
 
                     break;
                 case '1':
-                    $new_time = (int) ($_GET['new_time'] / $tot_quest);
+                    $new_time = (int)($_GET['new_time'] / $tot_quest);
 
                     break;
                 case '2':
-                    $new_time = (int) ($time_assigned);
+                    $new_time = (int)($time_assigned);
 
                     break;
             }
@@ -1444,7 +1427,7 @@ function defpoint()
     SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.title_quest, q.difficult
     FROM %lms_testquest AS q JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t
     ON q.type_quest = t.type_quest
-    WHERE q.idTest = '" . (int) $idTest . "' ";
+    WHERE q.idTest = '" . (int)$idTest . "' ";
     $query_question .= ' ORDER BY q.sequence';
     $re_quest = sql_query($query_question);
 
@@ -1488,7 +1471,7 @@ function updatepoint()
     UPDATE ' . $GLOBALS['prefix_lms'] . "_test
     SET point_required = '" . $_REQUEST['point_required'] . "',
         point_type = '" . ($_REQUEST['point_type'] ? $_REQUEST['point_type'] : 0) . "' ,
-        score_max = " . (int) $max_score . "
+        score_max = " . (int)$max_score . "
     WHERE idTest = '$idTest'")) {
         UIFeedback::error($lang->def('_OPERATION_FAILURE'));
         defpoint();
@@ -1524,7 +1507,7 @@ function modassignpoint()
         SELECT q.idQuest, q.type_quest, t.type_file, t.type_class
         FROM %lms_testquest AS q JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t
         ON q.type_quest = t.type_quest
-        WHERE q.idTest = '" . (int) $idTest . "'";
+        WHERE q.idTest = '" . (int)$idTest . "'";
         $query_question .= ' ORDER BY q.sequence';
         $re_quest = sql_query($query_question);
 
@@ -1532,8 +1515,8 @@ function modassignpoint()
         while (list($idQuest, $type_quest, $type_file, $type_class) = sql_fetch_row($re_quest)) {
             sql_query('
             UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest
-            SET difficult = '" . (int) $_REQUEST['new_difficult_quest'][$idQuest] . "'
-            WHERE idTest = '" . $idTest . "' AND idQuest = '" . (int) $idQuest . "'");
+            SET difficult = '" . (int)$_REQUEST['new_difficult_quest'][$idQuest] . "'
+            WHERE idTest = '" . $idTest . "' AND idQuest = '" . (int)$idQuest . "'");
 
             require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
             $quest_obj = new $type_class($idQuest);
@@ -1555,7 +1538,7 @@ function modassignpoint()
     SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.title_quest, q.difficult
     FROM %lms_testquest AS q JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t
     ON  q.type_quest = t.type_quest
-    WHERE q.idTest = '" . (int) $idTest . "'";
+    WHERE q.idTest = '" . (int)$idTest . "'";
     $query_question .= ' ORDER BY q.sequence';
     $re_quest = sql_query($query_question);
 
@@ -1599,12 +1582,12 @@ function modassignpoint()
             //calculate new time from deftime page
             switch ($_REQUEST['point_assignement']) {
                 case '0':
-                    $quest_score = $quest_obj->getRealMaxScore(round(round((float) $_REQUEST['new_assigned_score'] / $tot_difficult, 2) * $difficult), 2);
+                    $quest_score = $quest_obj->getRealMaxScore(round(round((float)$_REQUEST['new_assigned_score'] / $tot_difficult, 2) * $difficult), 2);
                     //$quest_score = (( $_REQUEST['new_assigned_score'] / $tot_difficult ) * $difficult ), 2;
 
                     break;
                 case '1':
-                    $quest_score = $quest_obj->getRealMaxScore(round((float) $_REQUEST['new_assigned_score'] / $tot_quest, 2));
+                    $quest_score = $quest_obj->getRealMaxScore(round((float)$_REQUEST['new_assigned_score'] / $tot_quest, 2));
                     //$quest_score = round(( $_REQUEST['new_assigned_score'] / $tot_quest ), 2);
 
                     break;
@@ -1667,7 +1650,7 @@ function modassignpoint()
 
     //command for this page---------------------------------------------
     if (isset($_REQUEST['new_assigned_score'])) {
-        $previous_score = (float) $_REQUEST['new_assigned_score'];
+        $previous_score = (float)$_REQUEST['new_assigned_score'];
         if ($previous_score < 0) {
             $previous_score = 0;
         }
@@ -1675,7 +1658,7 @@ function modassignpoint()
             $previous_score = 100;
         }
     } else {
-        $previous_score = (float) $_REQUEST['previous_score'];
+        $previous_score = (float)$_REQUEST['previous_score'];
     }
     $score_difference = round($effective_tot_score - $previous_score, 2);
 
@@ -1689,28 +1672,28 @@ function modassignpoint()
     if (!isset($score_assign)) {
         $GLOBALS['page']->add(
             '<div class="set_time_row">'
-                . Form::getHidden('previous_score', 'previous_score', $effective_tot_score)
-                . str_replace('[score_difference]', $score_difference, $lang->def('_QUEST_TM2_SCORE_DIFFERENCE_FROM_PREVIOUS'))
-                . Form::getButton('setpoint', 'setpoint', $lang->def('_PREVIEW'), 'forma-button ')
-                . '</div>'
-                . Form::openButtonSpace()
-                . Form::getButton('saveandexit', 'saveandexit', $lang->def('_SAVE'), 'forma-button')
-                . Form::getButton('back_to_home', 'back_to_home', $lang->def('_UNDO'), 'forma-button')
-                . Form::closeButtonSpace()
-                . '</form>',
+            . Form::getHidden('previous_score', 'previous_score', $effective_tot_score)
+            . str_replace('[score_difference]', $score_difference, $lang->def('_QUEST_TM2_SCORE_DIFFERENCE_FROM_PREVIOUS'))
+            . Form::getButton('setpoint', 'setpoint', $lang->def('_PREVIEW'), 'forma-button ')
+            . '</div>'
+            . Form::openButtonSpace()
+            . Form::getButton('saveandexit', 'saveandexit', $lang->def('_SAVE'), 'forma-button')
+            . Form::getButton('back_to_home', 'back_to_home', $lang->def('_UNDO'), 'forma-button')
+            . Form::closeButtonSpace()
+            . '</form>',
             'content'
         );
     } else {
         $GLOBALS['page']->add(
             '<div class="set_time_row">'
-                . Form::getHidden('previous_score', 'previous_score', $effective_tot_score)
-                . str_replace('[score_difference]', $score_difference, $lang->def('_QUEST_TM2_SCORE_DIFFERENCE_FROM_PREVIOUS'))
-                . '</div>'
-                . Form::openButtonSpace()
-                . Form::getHidden('point_manual', 'point_assignement', 2)
-                . Form::getButton('setpoint', 'setpoint', $lang->def('_TEST_BACK_TO_SETTIME'), 'forma-button')
-                . Form::getButton('back_to_home', 'back_to_home', $lang->def('_SAVE'), 'forma-button')
-                . Form::closeButtonSpace(),
+            . Form::getHidden('previous_score', 'previous_score', $effective_tot_score)
+            . str_replace('[score_difference]', $score_difference, $lang->def('_QUEST_TM2_SCORE_DIFFERENCE_FROM_PREVIOUS'))
+            . '</div>'
+            . Form::openButtonSpace()
+            . Form::getHidden('point_manual', 'point_assignement', 2)
+            . Form::getButton('setpoint', 'setpoint', $lang->def('_TEST_BACK_TO_SETTIME'), 'forma-button')
+            . Form::getButton('back_to_home', 'back_to_home', $lang->def('_SAVE'), 'forma-button')
+            . Form::closeButtonSpace(),
             'content'
         );
     }
@@ -1868,24 +1851,24 @@ function exportquestqb()
     $title = ['index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded => $lang->def('_TEST_SECTION'), $lang->def('_EXPORT')];
     cout(
         getTitleArea($title, 'quest_bank')
-            . '<div class="std_block">'
+        . '<div class="std_block">'
 
-            . $form->openForm('import_form', 'index.php?modname=test&op=doexportquestqb', false, false, 'multipart/form-data')
+        . $form->openForm('import_form', 'index.php?modname=test&op=doexportquestqb', false, false, 'multipart/form-data')
 
-            . $form->openElementSpace()
-            . '<input type="hidden" name="idTest" value="' . $idTest . '" />'
-            . '<input type="hidden" name="back_url" value="' . $back_coded . '" />'
-            . $lang->def('_EXPORT_TO_QUESTION_BANK')
-            //.$form->getDropdown($lang->def('_QUEST_CATEGORY'), 'quest_category', 'quest_category', $quest_categories)
-            . $form->closeElementSpace()
+        . $form->openElementSpace()
+        . '<input type="hidden" name="idTest" value="' . $idTest . '" />'
+        . '<input type="hidden" name="back_url" value="' . $back_coded . '" />'
+        . $lang->def('_EXPORT_TO_QUESTION_BANK')
+        //.$form->getDropdown($lang->def('_QUEST_CATEGORY'), 'quest_category', 'quest_category', $quest_categories)
+        . $form->closeElementSpace()
 
-            . $form->openButtonSpace()
-            . $form->getButton('save', 'save', $lang->def('_EXPORT'))
-            . $form->getButton('undo', 'undo', $lang->def('_UNDO'))
-            . $form->closeButtonSpace()
-            . $form->closeForm()
+        . $form->openButtonSpace()
+        . $form->getButton('save', 'save', $lang->def('_EXPORT'))
+        . $form->getButton('undo', 'undo', $lang->def('_UNDO'))
+        . $form->closeButtonSpace()
+        . $form->closeForm()
 
-            . '</div>',
+        . '</div>',
         'content'
     );
 }
@@ -1939,7 +1922,7 @@ function _getTestMaxScore($idTest)
 
     $query_question = 'SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.title_quest, q.difficult '
         . ' FROM %lms_testquest AS q JOIN %lms_quest_type AS t ON q.type_quest = t.type_quest '
-        . " WHERE q.idTest = '" . (int) $idTest . "' ORDER BY q.sequence";
+        . " WHERE q.idTest = '" . (int)$idTest . "' ORDER BY q.sequence";
     $re_quest = sql_query($query_question);
 
     $max_score = 0;
@@ -1964,7 +1947,7 @@ function _adjustAllTestMaxScore()
         if ($obj->idTest) {
             $max_score = _getTestMaxScore($obj->idTest);
             if ($max_score !== false) {
-                $query = 'UPDATE %lms_test SET score_max=' . (int) $max_score . ' WHERE idTest=' . (int) $obj->idTest;
+                $query = 'UPDATE %lms_test SET score_max=' . (int)$max_score . ' WHERE idTest=' . (int)$obj->idTest;
                 $res2 = sql_query($query);
             }
         }
@@ -2048,28 +2031,28 @@ function coursereportMan()
 
     $GLOBALS['page']->add(
         getTitleArea($lang->def('_TEST_SECTION'), 'test')
-            . '<div class="std_block">'
-            . '<div class="title_big">' . $lang->def('_COURSEREPORT_MANAGEMENT') . '</div>'
-            . getBackUi('index.php?modname=test&amp;op=modtestgui&amp;idTest=' . $idTest . '&amp;back_url=' . $url_coded, $lang->def('_BACK'))
+        . '<div class="std_block">'
+        . '<div class="title_big">' . $lang->def('_COURSEREPORT_MANAGEMENT') . '</div>'
+        . getBackUi('index.php?modname=test&amp;op=modtestgui&amp;idTest=' . $idTest . '&amp;back_url=' . $url_coded, $lang->def('_BACK'))
 
-            . Form::openForm('coursereportman', 'index.php?modname=test&amp;op=updatecoursereport')
+        . Form::openForm('coursereportman', 'index.php?modname=test&amp;op=updatecoursereport')
 
-            . Form::getOpenFieldset($lang->def('_TEST_MM_FIVE'))
-            . Form::getHidden('idTest', 'idTest', $idTest)
-            . Form::getHidden('back_url', 'back_url', $url_coded)
-            . Form::getCloseFieldset()
+        . Form::getOpenFieldset($lang->def('_TEST_MM_FIVE'))
+        . Form::getHidden('idTest', 'idTest', $idTest)
+        . Form::getHidden('back_url', 'back_url', $url_coded)
+        . Form::getCloseFieldset()
 
-            . '<br />',
+        . '<br />',
         'content'
     );
 
     $GLOBALS['page']->add(
         '<div class="align_right">'
-            . '<input class="button" type="submit" value="' . $lang->def('_SAVE') . '" />'
-            . '</div>'
-            . Form::closeForm()
-            . getBackUi('index.php?modname=test&amp;op=modtestgui&amp;idTest=' . $idTest . '&amp;back_url=' . $url_coded, $lang->def('_BACK'))
-            . '</div>',
+        . '<input class="button" type="submit" value="' . $lang->def('_SAVE') . '" />'
+        . '</div>'
+        . Form::closeForm()
+        . getBackUi('index.php?modname=test&amp;op=modtestgui&amp;idTest=' . $idTest . '&amp;back_url=' . $url_coded, $lang->def('_BACK'))
+        . '</div>',
         'content'
     );
 }
@@ -2114,10 +2097,10 @@ function addfbkrule()
     }
 
     $res .= getTitleArea([
-        $back_link_url => Lang::t('_TEST_SECTION', 'test'),
-        $url_base . 'feedbackman' => Lang::t('_FEEDBACK_MANAGEMENT', 'test'),
-        Lang::t('_ADD_FEEDBACK_RULE', 'test'),
-    ], 'test')
+            $back_link_url => Lang::t('_TEST_SECTION', 'test'),
+            $url_base . 'feedbackman' => Lang::t('_FEEDBACK_MANAGEMENT', 'test'),
+            Lang::t('_ADD_FEEDBACK_RULE', 'test'),
+        ], 'test')
         . '<div class="std_block">'
         . getBackUi($back_link_url, Lang::t('_BACK'));
 
@@ -2162,10 +2145,10 @@ function editfbkrule()
     }
 
     $res .= getTitleArea([
-        $back_link_url => Lang::t('_TEST_SECTION', 'test'),
-        $url_base . 'feedbackman' => Lang::t('_FEEDBACK_MANAGEMENT', 'test'),
-        Lang::t('_MOD', 'test'),
-    ], 'test')
+            $back_link_url => Lang::t('_TEST_SECTION', 'test'),
+            $url_base . 'feedbackman' => Lang::t('_FEEDBACK_MANAGEMENT', 'test'),
+            Lang::t('_MOD', 'test'),
+        ], 'test')
         . '<div class="std_block">'
         . getBackUi($back_link_url, Lang::t('_BACK'));
 
@@ -2203,12 +2186,13 @@ function delfbkrule()
     }
 }
 
-function deleteSelectedQuestions(){
+function deleteSelectedQuestions()
+{
     checkPerm('view', false, 'storage');
 
     $lang = FormaLanguage::createInstance('test');
     $getIdQuest = importVar('idQuest');
-    $idQuestArray = (explode(",",$getIdQuest));
+    $idQuestArray = (explode(",", $getIdQuest));
     $idQuestList = implode(',', array_map('intval', $idQuestArray));
     $idTest = importVar('idTest', true, 0);
     $back_url = urldecode(importVar('back_url'));
@@ -2217,8 +2201,8 @@ function deleteSelectedQuestions(){
     FROM ' . $GLOBALS['prefix_lms'] . "_testquest
     WHERE idQuest  IN ($idQuestList) ORDER BY sequence DESC");
 
-    while ($row = sql_fetch_assoc($get_questions)){
-        $seq=$row['sequence'];
+    while ($row = sql_fetch_assoc($get_questions)) {
+        $seq = $row['sequence'];
         $quest = istanceQuest($row['type_quest'], $row['idQuest']);
         $quest->del();
         sql_query('
@@ -2231,26 +2215,27 @@ function deleteSelectedQuestions(){
 
     $max_score = _getTestMaxScore($idTest);
     if ($max_score !== false) {
-        $query = 'UPDATE %lms_test SET score_max=' . (int) $max_score . ' WHERE idTest=' . (int) $idTest;
+        $query = 'UPDATE %lms_test SET score_max=' . (int)$max_score . ' WHERE idTest=' . (int)$idTest;
         $res = sql_query($query);
     }
-    triggerEvent($idTest,"Deleted Selected Questions");
+    triggerEvent($idTest, "Deleted Selected Questions");
     Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded);
 }
 
-    function triggerEvent($idTest, $operation){
-        $test_title = sql_fetch_row(sql_query("SELECT title FROM %lms_test WHERE idTest = '" . (int) $idTest . "'"));
-        Events::trigger('core.logger.activitylog', [
-            'action' => "Test Question Deletion",
-            'details' => "$operation: <br>" .
-                "ID: $idTest: <br>" .
-                "Test Title: $test_title[0] <br>",
-            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-            'other_info' => ''
-        ]);
+function triggerEvent($idTest, $operation)
+{
+    $test_title = sql_fetch_row(sql_query("SELECT title FROM %lms_test WHERE idTest = '" . (int)$idTest . "'"));
+    Events::trigger('core.logger.activitylog', [
+        'action' => "Test Question Deletion",
+        'details' => "$operation: <br>" .
+            "ID: $idTest: <br>" .
+            "Test Title: $test_title[0] <br>",
+        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        'other_info' => ''
+    ]);
 
-    }
+}
 
 function deleteAllQuestions()
 {
@@ -2274,10 +2259,10 @@ function deleteAllQuestions()
     }
     $max_score = _getTestMaxScore($idTest);
     if ($max_score !== false) {
-        $query = 'UPDATE %lms_test SET score_max=' . (int) $max_score . ' WHERE idTest=' . (int) $idTest;
+        $query = 'UPDATE %lms_test SET score_max=' . (int)$max_score . ' WHERE idTest=' . (int)$idTest;
         $res = sql_query($query);
     }
-    triggerEvent($idTest,"Deleted All Questions");
+    triggerEvent($idTest, "Deleted All Questions");
     Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded);
 }
 
@@ -2324,7 +2309,7 @@ switch ($GLOBALS['op']) {
     case 'uptest':
         $idTest = importVar('idTest', true, 0);
         $db = \FormaLms\db\DbConn::getInstance();
-        $res = $db->query("SELECT obj_type FROM %lms_test WHERE idTest = '" . (int) $idTest . "'");
+        $res = $db->query("SELECT obj_type FROM %lms_test WHERE idTest = '" . (int)$idTest . "'");
         $test_type = $db->fetch_row($res);
         $object_test = createLO($test_type[0], $idTest);
         uptest($object_test ? $object_test : null);
@@ -2347,7 +2332,7 @@ switch ($GLOBALS['op']) {
         }
         $test_type = importVar('test_type', false, 'test');
         $db = \FormaLms\db\DbConn::getInstance();
-        $res = $db->query("SELECT obj_type FROM %lms_test WHERE idTest = '" . (int) $idTest . "'");
+        $res = $db->query("SELECT obj_type FROM %lms_test WHERE idTest = '" . (int)$idTest . "'");
         $test_type = $db->fetch_row($res);
         $object_test = createLO($test_type[0], $idTest);
 

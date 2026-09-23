@@ -52,6 +52,18 @@ final class KnowledgeChatConversationRepository extends SqlRepository
         return $this->rows('SELECT * FROM knowledge_chat_conversations WHERE user_id = ' . $userId . ' AND archived_at IS NOT NULL ORDER BY archived_at DESC, id DESC ' . sql_get_limit($limit, 0, true));
     }
 
+    /** Offset-aware variant of listArchivedForUser(), for paginated API listings. */
+    public function listArchivedForUserPaged(int $userId, int $limit, int $offset): array
+    {
+        return $this->rows('SELECT * FROM knowledge_chat_conversations WHERE user_id = ' . $userId . ' AND archived_at IS NOT NULL ORDER BY archived_at DESC, id DESC ' . sql_get_limit($limit, max(0, $offset), true));
+    }
+
+    public function countArchivedForUser(int $userId): int
+    {
+        $row = $this->row('SELECT COUNT(*) AS total FROM knowledge_chat_conversations WHERE user_id = ' . $userId . ' AND archived_at IS NOT NULL');
+        return $row ? (int)$row['total'] : 0;
+    }
+
     public function archiveOwned(int $id, int $userId): bool
     {
         return (bool)sql_query('UPDATE knowledge_chat_conversations SET archived_at = ' . $this->now() . ', archived_by = ' . $userId . ' WHERE id = ' . $id . ' AND user_id = ' . $userId . ' AND archived_at IS NULL');

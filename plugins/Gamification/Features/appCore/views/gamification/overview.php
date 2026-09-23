@@ -2,9 +2,20 @@
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 $gmfTitle = 'Overview';
 $gmfSubtitle = 'Gamification health and engagement overview';
-$gmfShowDateFilter = true;
-$gmfDateFilterOptions = array_combine(array_keys($periods), array_column($periods, 'label'));
-$gmfDateFilterSelected = '30d';
+
+// The period select is page-owned content, not a getContentHeader() action
+// (that helper only renders <a>/<button> actions — see _page-open.php) so
+// it's built here and rendered just below the native header.
+$gmfPeriodOptions = array_combine(array_keys($periods), array_column($periods, 'label'));
+$gmfPeriodSelected = '30d';
+$gmfFilterHtml = '<label class="gmf-date-filter" for="gmf-page-period">'
+    . '<i data-lucide="calendar" aria-hidden="true"></i>'
+    . '<select id="gmf-page-period">';
+foreach ($gmfPeriodOptions as $key => $label) {
+    $gmfFilterHtml .= '<option value="' . gmf_e($key) . '"' . ($key === $gmfPeriodSelected ? ' selected' : '') . '>' . gmf_e($label) . '</option>';
+}
+$gmfFilterHtml .= '</select></label>';
+
 include __DIR__ . '/partials/_page-open.php';
 
 $avatarColors = ['purple', 'blue', 'green', 'amber', 'pink', 'cyan', 'violet'];

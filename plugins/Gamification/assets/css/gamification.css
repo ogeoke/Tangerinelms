@@ -1797,43 +1797,28 @@
     color: #db2777;
 }
 
-/* -------------------------------------------------------------------- Page head (title + subtitle + date filter) */
+/* -------------------------------------------------------------------- Header filter row
+   Page-owned controls (e.g. Overview's period select) that aren't a real
+   getContentHeader() action (that helper only renders <a>/<button> actions
+   — see _page-open.php), rendered as ordinary content directly below the
+   native LMS header, right-aligned to sit close to it. */
 
-.gmf-page-head {
+.gmf-header-filter {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin: 4px 0 20px;
-}
-
-.gmf-page-head__title {
-    font-size: 32px;
-    line-height: 1.15;
-    font-weight: 800;
-    color: var(--gmf-primary-dark);
-    margin: 0 0 4px;
-    letter-spacing: -0.01em;
-}
-
-.gmf-page-head__subtitle {
-    color: var(--gmf-ink-soft);
-    font-size: 14.5px;
-    margin: 0;
+    justify-content: flex-end;
+    margin: 0 0 16px;
 }
 
 .gmf-date-filter {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 9px 14px;
+    padding: 8px 14px;
     border: 1px solid var(--gmf-border);
     border-radius: 999px;
     background: var(--gmf-surface);
     box-shadow: var(--gmf-shadow-sm);
     white-space: nowrap;
-    cursor: pointer;
 }
 
 .gmf-date-filter i {
@@ -1843,20 +1828,13 @@
     flex-shrink: 0;
 }
 
-.gmf-date-filter i:last-child {
-    width: 13px;
-    height: 13px;
-}
-
 .gmf-date-filter select {
-    appearance: none;
     border: none;
     background: none;
     font-size: 13.5px;
     font-weight: 600;
     color: var(--gmf-ink);
     cursor: pointer;
-    padding-right: 2px;
 }
 
 .gmf-date-filter select:focus-visible {
@@ -2023,11 +2001,10 @@
 }
 
 .gmf-select-wrap {
-    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 6px 12px 6px 12px;
+    padding: 6px 10px 6px 12px;
     border: 1px solid var(--gmf-border);
     border-radius: 999px;
     background: var(--gmf-surface);
@@ -2042,17 +2019,6 @@
     flex-shrink: 0;
 }
 
-.gmf-select-wrap__chevron {
-    width: 12px;
-    height: 12px;
-    color: var(--gmf-ink-soft);
-    position: absolute;
-    right: 10px;
-    top: 50%;
-    transform: translateY(-50%);
-    pointer-events: none;
-}
-
 .gmf-pill-select {
     border: none;
     background: none;
@@ -2060,11 +2026,10 @@
     font-weight: 600;
     color: var(--gmf-ink);
     cursor: pointer;
-    padding-right: 4px;
 }
 
 .gmf-pill-select:focus-visible {
-    outline: none;
+    outline: 2px solid var(--gmf-primary);
     outline-offset: 2px;
     border-radius: 4px;
 }

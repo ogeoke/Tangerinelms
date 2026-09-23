@@ -1,33 +1,32 @@
 <?php
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 $gmfTitle = $gmfTitle ?? 'LMS Gamification';
-$gmfSubtitle = $gmfSubtitle ?? '';
-$gmfShowDateFilter = $gmfShowDateFilter ?? false;
-$gmfDateFilterOptions = $gmfDateFilterOptions ?? [];
-$gmfDateFilterSelected = $gmfDateFilterSelected ?? '';
-// Only the breadcrumb from the core header is used here — title/subtitle
-// are rendered as part of #gmf-app below (gmf-page-head) so they can use
-// the plugin's own large-heading treatment without touching the LMS's
-// global .page-title styling.
-echo getContentHeader('', [['label' => 'LMS Gamification', 'url' => 'index.php?r=adm/gamification/overview'], ['label' => $gmfTitle, 'url' => '#']], '', []);
+$gmfSubtitle = $gmfSubtitle ?? null;
+// Real getContentHeader() actions: an array of ['label','url','class','icon','type','attributes']
+// items, each rendered as a native <a> or <button> — see lib/lib.template.php.
+// This is the ONLY content getContentHeader() itself can place in its header
+// row; it has no slot for arbitrary controls (confirmed by inspecting every
+// real call site with populated actions across appCore/appLms/plugins — all
+// of them are link/button actions, e.g. KnowledgeRepository's "New
+// Knowledge"). Use this for real buttons (Rules: "New Reward Rule", Badges:
+// "Create Badge", ...); it is empty on Overview.
+$gmfActions = $gmfActions ?? [];
+$gmfBreadcrumbs = $gmfBreadcrumbs ?? [
+    ['label' => 'LMS Gamification', 'url' => 'index.php?r=adm/gamification/overview'],
+    ['label' => $gmfTitle, 'url' => '#'],
+];
+// Optional page-owned HTML (e.g. Overview's period <select>) for a control
+// that isn't a getContentHeader() action. Rendered as ordinary page content
+// directly below the native header — the same place KnowledgeRepository
+// puts its own filter bar (see knowledgerepo/show.php) — never inside
+// getContentHeader()'s own markup.
+$gmfFilterHtml = $gmfFilterHtml ?? '';
+
+echo getContentHeader($gmfTitle, $gmfBreadcrumbs, $gmfSubtitle, $gmfActions);
 ?>
 <div id="gmf-app">
-    <div class="gmf-page-head">
-        <div>
-            <h1 class="gmf-page-head__title"><?= gmf_e($gmfTitle) ?></h1>
-            <?php if ($gmfSubtitle): ?><p class="gmf-page-head__subtitle"><?= gmf_e($gmfSubtitle) ?></p><?php endif; ?>
-        </div>
-        <?php if ($gmfShowDateFilter && $gmfDateFilterOptions): ?>
-            <label class="gmf-date-filter" for="gmf-page-period">
-                <i data-lucide="calendar" aria-hidden="true"></i>
-                <select id="gmf-page-period">
-                    <?php foreach ($gmfDateFilterOptions as $key => $label): ?>
-                        <option value="<?= gmf_e($key) ?>" <?= $key === $gmfDateFilterSelected ? 'selected' : '' ?>><?= gmf_e($label) ?></option>
-                    <?php endforeach; ?>
-                </select>
-                <i data-lucide="chevron-down" aria-hidden="true"></i>
-            </label>
-        <?php endif; ?>
-    </div>
+    <?php if ($gmfFilterHtml !== ''): ?>
+        <div class="gmf-header-filter"><?= $gmfFilterHtml ?></div>
+    <?php endif; ?>
     <?php include __DIR__ . '/_nav.php'; ?>
     <div class="gmf-page-body">

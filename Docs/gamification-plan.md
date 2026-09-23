@@ -126,7 +126,6 @@ LMS Gamification (admin)
 ├─ Overview                         — dashboard/metrics (§26)
 ├─ Rewards
 │  ├─ Rules                         — rule engine (§35)
-│  ├─ XP & Points                   — terminology, formatting, manual adjustment entry point
 │  ├─ Levels
 │  ├─ Badges
 │  └─ Achievements
@@ -135,17 +134,24 @@ LMS Gamification (admin)
 │  ├─ Leaderboards                  — config + standings
 │  ├─ Polls
 │  └─ Quizzes
-├─ Learners                         — NEW vs. prototype: per-learner gamification profile (§27)
+├─ Learners                         — NEW vs. prototype: per-learner gamification profile (§27), incl. manual XP adjustment
 ├─ Audit
-│  ├─ Activity / Transactions       — XP ledger + badge/achievement grants + reversals
+│  ├─ Activity / Transactions       — XP ledger + badge/achievement grants + reversals (incl. the history of manual adjustments)
 │  └─ Event Log                     — raw LMS event stream (debug/traceability, dev-facing)
 └─ Settings
-   ├─ General                        — enable toggles, terminology, dashboard visibility
+   ├─ General                        — enable toggle, point terminology (singular/plural/symbol, presets, live preview), learner experience
    ├─ Notifications                  — celebration position/style, per-kind toggles
    └─ Privacy & Leaderboard behavior
 ```
 
 This mirrors the prototype's Overview/Rewards/Engagement/Audit/Configuration grouping (already well-designed), with one addition — a **Learners** group — to close the one gap the prototype inspection found: no per-user gamification admin detail view existed there (§27, §40 item 44).
+
+**Revision (Phase 2 UI review): no standalone "XP & Points" page.** An earlier revision of this plan listed an *XP & Points* admin page (terminology + a link to manual adjustments). It was removed because both duties already have a better home, and a separate page only duplicated them:
+- **Point terminology** (singular/plural name, optional symbol, presets, live preview) is configured in **Settings → General**, the single authoritative place, and saved with the rest of Settings.
+- **Manual XP adjustments** are made per learner from **Learners** (award/deduct with a mandatory reason, §27).
+- **XP transaction history**, including those adjustments, is read in **Activity / Transactions**.
+
+The old `r=adm/gamification/xppoints` route is kept only as a redirect to Settings for old links/bookmarks. A dedicated XP analytics/economy screen may be designed later, but it is not part of the current plan.
 
 ## 10. Learner Information Architecture
 
@@ -171,7 +177,6 @@ Matches the prototype's 8-tab nav directly — it's a clean, well-tested IA. (Po
 |---|---|---|---|---|---|---|---|
 | Overview | At-a-glance health of the gamification program | 8 MetricCards, XP-over-time chart, "most triggered rules" list, "most earned badges" chips, recent activity table | — (read-only) | Date range | — | "No activity yet" placeholder with setup checklist | Stat grid collapses to 2-col → 1-col |
 | Rules | Manage reward rules | DataTable (name, trigger, status, times triggered), RuleBuilder | Create rule, edit, disable, delete | Search, status | RuleBuilder modal (WHEN/IF/THEN + live summary sentence, §35) | "No rules yet — create your first rule" + CTA | Table → stacked cards on mobile |
-| XP & Points | Terminology + point-system config, manual adjustment entry | Terminology form (singular/plural/symbol + live preview), formatting preview (`3,750 XP`) | Save, link to per-user manual adjustment (redirects into Learners) | — | — | — | Form stacks single-column |
 | Levels | Define level ladder | DataTable (number, name, min XP, icon, active), drag-reorder | Create/edit/reorder/deactivate level | — | Level form modal | "Define your first level" | Table stacks |
 | Badges | Manage badge catalog | DataTable/grid (rarity chip, category, XP reward), BadgeCard preview | Create/edit/deactivate badge, upload image | Category, rarity, active | Badge form modal (criteria linked to a Rule) | "No badges yet" | Grid reflows |
 | Achievements | Manage progress-based achievements | DataTable, AchievementCard w/ target | Create/edit/deactivate | Active/inactive | Achievement form modal | "No achievements yet" | Table stacks |
@@ -182,7 +187,7 @@ Matches the prototype's 8-tab nav directly — it's a clean, well-tested IA. (Po
 | Learners *(new)* | Per-learner gamification profile — closes prototype gap | Learner search/list; detail view: XP total, level+progress, badges, achievements, challenge progress, current/longest streak, XP ledger, activity feed | Award XP, deduct XP, award/revoke badge, award/revoke achievement — all logged | Search by name/dept | Manual-adjustment modal (amount + reason, mandatory) | "Select a learner to view their profile" | Detail view becomes single-column stack |
 | Activity / Transactions | Full auditable XP/reward ledger | DataTable (learner, reward, amount, source, rule, tenant, status, date), Inspect drawer | Filter, export, reverse a transaction (admin) | Search, status (Granted/Skipped/Reversed), reward type | Inspect modal (rule, triggering event, conditions evaluated) | "No transactions yet" | Table → cards |
 | Event Log | Raw LMS event stream the plugin has observed (debug/traceability) | DataTable (event, learner, context, rules triggered, result) | — (read-only, dev-facing) | Search, event type | — | "No events observed yet" | Table stacks |
-| Settings | Global/tenant configuration | Grouped form sections per §37 | Save | — | — | — | Sections stack |
+| Settings | Global/tenant configuration, incl. point terminology (singular/plural/symbol, presets, live `3,750 XP` preview) | Grouped form sections per §39 | Save (one page-level save, no separate terminology save) | — | — | — | Sections stack |
 
 ## 12. Learner Screen-by-Screen UI Plan
 

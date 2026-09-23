@@ -2,7 +2,7 @@
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 $gmfNavItems = [
     'overview' => 'Overview',
-    'rules' => 'Rules', 'xppoints' => 'XP & Points', 'levels' => 'Levels', 'badges' => 'Badges', 'achievements' => 'Achievements',
+    'rules' => 'Rules', 'levels' => 'Levels', 'badges' => 'Badges', 'achievements' => 'Achievements',
     'challenges' => 'Challenges', 'leaderboards' => 'Leaderboards', 'polls' => 'Polls', 'quizzes' => 'Quizzes',
     'learners' => 'Learners',
     'activity' => 'Activity / Transactions', 'eventlog' => 'Event Log',

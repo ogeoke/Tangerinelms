@@ -594,6 +594,30 @@
     min-width: 160px;
 }
 
+/* Labelled sub-sections inside a Settings card (e.g. General ->
+   "Point terminology", "Learner experience"). */
+.gmf-settings-group {
+    margin-top: 18px;
+}
+
+.gmf-settings-group__label {
+    margin: 0 0 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-settings-group .gmf-field-row > .gmf-field {
+    min-width: 120px;
+}
+
+.gmf-settings-preview {
+    margin: 0;
+    font-size: 13.5px;
+}
+
 .gmf-toggle-row {
     display: flex;
     align-items: center;

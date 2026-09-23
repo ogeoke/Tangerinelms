@@ -93,6 +93,18 @@ class GamificationMockData
         return ['singular' => 'XP', 'plural' => 'XP', 'symbol' => ''];
     }
 
+    /** Terminology presets offered in Settings -> General -> Point terminology. */
+    public static function terminologyPresets(): array
+    {
+        return [
+            ['label' => 'XP', 'singular' => 'XP', 'plural' => 'XP', 'symbol' => ''],
+            ['label' => 'Points', 'singular' => 'Point', 'plural' => 'Points', 'symbol' => 'pt'],
+            ['label' => 'Coins', 'singular' => 'Coin', 'plural' => 'Coins', 'symbol' => ''],
+            ['label' => 'Credits', 'singular' => 'Credit', 'plural' => 'Credits', 'symbol' => ''],
+            ['label' => 'Stars', 'singular' => 'Star', 'plural' => 'Stars', 'symbol' => ''],
+        ];
+    }
+
     public static function formatXp(int $amount): string
     {
         $terminology = self::terminology();
@@ -601,6 +613,7 @@ class GamificationMockData
         return [
             'enable_gamification' => true,
             'terminology' => self::terminology(),
+            'terminology_presets' => self::terminologyPresets(),
             'show_on_dashboard' => true,
             'show_popups' => true,
             'modules' => [

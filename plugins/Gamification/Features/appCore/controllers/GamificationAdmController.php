@@ -50,9 +50,15 @@ class GamificationAdmController extends AdmController
         $this->render('rules', ['gmfTitle' => 'Reward rules', 'gmfSubtitle' => 'Award points and badges when LMS events occur — no code required.', 'active' => 'rules', 'rules' => GamificationMockData::rules(), 'frequencyPolicies' => GamificationMockData::ruleFrequencyPolicies(), 'ruleBuilder' => GamificationMockData::ruleBuilderDefinition()]);
     }
 
+    /**
+     * Legacy route. The standalone XP & Points page was removed: point
+     * terminology now lives in Settings -> General, and manual XP
+     * adjustments are made per learner from Learners. Kept only so old
+     * links/bookmarks land on Settings instead of an error.
+     */
     public function xppoints()
     {
-        $this->render('xppoints', ['gmfTitle' => 'XP & Points', 'gmfSubtitle' => 'Terminology, formatting and manual adjustments.', 'active' => 'xppoints', 'terminology' => GamificationMockData::terminology()]);
+        Util::jump_to('index.php?r=adm/gamification/settings');
     }
 
     public function levels()

@@ -2,6 +2,7 @@
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 include __DIR__ . '/partials/_page-open.php';
 $modules = $settings['modules'];
+$terminology = $settings['terminology'];
 $moduleLabels = ['leaderboards' => 'Leaderboards', 'challenges' => 'Challenges', 'achievements' => 'Achievements', 'streaks' => 'Streaks', 'polls' => 'Polls', 'quizzes' => 'Gamification Quizzes', 'notifications' => 'Notifications'];
 ?>
 <form data-gmf-settings-form>
@@ -9,13 +10,30 @@ $moduleLabels = ['leaderboards' => 'Leaderboards', 'challenges' => 'Challenges',
         <section class="gmf-card">
             <div class="gmf-card__header"><div><h3>General</h3></div></div>
             <div class="gmf-toggle-row"><div><strong>Enable Gamification</strong><span>Master switch for the whole plugin</span></div><label class="gmf-switch"><input type="checkbox" <?= $settings['enable_gamification'] ? 'checked' : '' ?>><span class="gmf-switch__track"></span></label></div>
-            <div class="gmf-field-row" style="margin-top:12px;">
-                <div class="gmf-field"><label>Singular name</label><input type="text" name="xp_singular" value="<?= gmf_e($settings['terminology']['singular']) ?>"></div>
-                <div class="gmf-field"><label>Plural name</label><input type="text" name="xp_plural" value="<?= gmf_e($settings['terminology']['plural']) ?>"></div>
+            <div class="gmf-settings-group" role="group" aria-labelledby="gmf-settings-terminology">
+                <h4 class="gmf-settings-group__label" id="gmf-settings-terminology">Point terminology</h4>
+                <div class="gmf-field-row">
+                    <div class="gmf-field"><label for="gmf-xp-singular">Singular name</label><input type="text" id="gmf-xp-singular" name="xp_singular" value="<?= gmf_e($terminology['singular']) ?>"></div>
+                    <div class="gmf-field"><label for="gmf-xp-plural">Plural name</label><input type="text" id="gmf-xp-plural" name="xp_plural" value="<?= gmf_e($terminology['plural']) ?>"></div>
+                    <div class="gmf-field"><label for="gmf-xp-symbol">Symbol (optional)</label><input type="text" id="gmf-xp-symbol" name="xp_symbol" value="<?= gmf_e($terminology['symbol']) ?>" placeholder="e.g. pt" maxlength="8"></div>
+                </div>
+                <div class="gmf-field">
+                    <label for="gmf-xp-preset">Preset</label>
+                    <select id="gmf-xp-preset" data-gmf-terminology-preset data-presets="<?= gmf_e(json_encode($settings['terminology_presets'])) ?>" aria-describedby="gmf-xp-preset-help">
+                        <?php foreach ($settings['terminology_presets'] as $preset): ?>
+                            <option value="<?= gmf_e($preset['label']) ?>"><?= gmf_e($preset['label']) ?></option>
+                        <?php endforeach; ?>
+                        <option value="">Custom</option>
+                    </select>
+                    <small id="gmf-xp-preset-help">Choosing a preset fills the fields above &mdash; you can still edit them freely.</small>
+                </div>
+                <p class="gmf-settings-preview"><span class="gmf-muted">Preview:</span> <strong data-gmf-terminology-preview aria-live="polite">3,750 <?= gmf_e($terminology['plural']) ?></strong></p>
             </div>
-            <p><span class="gmf-muted">Preview:</span> <strong data-gmf-terminology-preview></strong></p>
-            <div class="gmf-toggle-row"><div><strong>Show on learner dashboard</strong><span>Compact summary widget</span></div><label class="gmf-switch"><input type="checkbox" <?= $settings['show_on_dashboard'] ? 'checked' : '' ?>><span class="gmf-switch__track"></span></label></div>
-            <div class="gmf-toggle-row"><div><strong>Show achievement popups</strong><span>Celebration toasts</span></div><label class="gmf-switch"><input type="checkbox" <?= $settings['show_popups'] ? 'checked' : '' ?>><span class="gmf-switch__track"></span></label></div>
+            <div class="gmf-settings-group" role="group" aria-labelledby="gmf-settings-learner">
+                <h4 class="gmf-settings-group__label" id="gmf-settings-learner">Learner experience</h4>
+                <div class="gmf-toggle-row"><div><strong>Show on learner dashboard</strong><span>Compact summary widget</span></div><label class="gmf-switch"><input type="checkbox" <?= $settings['show_on_dashboard'] ? 'checked' : '' ?>><span class="gmf-switch__track"></span></label></div>
+                <div class="gmf-toggle-row"><div><strong>Show achievement popups</strong><span>Celebration toasts</span></div><label class="gmf-switch"><input type="checkbox" <?= $settings['show_popups'] ? 'checked' : '' ?>><span class="gmf-switch__track"></span></label></div>
+            </div>
         </section>
 
         <section class="gmf-card">

@@ -715,18 +715,63 @@
     }
 
     // ----------------------------------------------------------- Settings form
+    // Settings -> General -> Point terminology: singular/plural/symbol,
+    // presets that fill those fields (which stay editable - edits switch
+    // the preset to "Custom") and a live formatting preview. Everything is
+    // saved with the page-level "Save Settings" (demo only in Phase 2).
     function initSettingsForm() {
         var form = document.querySelector('[data-gmf-settings-form]');
         if (!form) return;
         var singular = form.querySelector('[name="xp_singular"]');
         var plural = form.querySelector('[name="xp_plural"]');
+        var symbol = form.querySelector('[name="xp_symbol"]');
+        var presetSelect = form.querySelector('[data-gmf-terminology-preset]');
         var preview = form.querySelector('[data-gmf-terminology-preview]');
+        var presets = presetSelect ? JSON.parse(presetSelect.getAttribute('data-presets') || '[]') : [];
+
+        function value(input) {
+            return input ? input.value.trim() : '';
+        }
+
+        // A punctuation-style symbol ("$", "★") reads as a prefix; a word-
+        // style one ("pt") as a suffix.
+        function withSymbol(amount, sym) {
+            return /^[^A-Za-z0-9]+$/.test(sym) ? sym + amount : amount + ' ' + sym;
+        }
+
         function updatePreview() {
             if (!preview) return;
-            preview.textContent = '3,750 ' + (plural && plural.value ? plural.value : 'XP');
+            var one = value(singular) || value(plural) || 'XP';
+            var many = value(plural) || one;
+            var parts = one === many ? ['3,750 ' + many] : ['1 ' + one, '3,750 ' + many];
+            if (value(symbol)) parts.push(withSymbol('3,750', value(symbol)));
+            preview.textContent = parts.join(' \u00b7 ');
         }
-        if (singular) singular.addEventListener('input', updatePreview);
-        if (plural) plural.addEventListener('input', updatePreview);
+
+        function syncPreset() {
+            if (!presetSelect) return;
+            var match = presets.filter(function (p) {
+                return p.singular === value(singular) && p.plural === value(plural) && p.symbol === value(symbol);
+            })[0];
+            presetSelect.value = match ? match.label : '';
+        }
+
+        if (presetSelect) presetSelect.addEventListener('change', function () {
+            var preset = presets.filter(function (p) { return p.label === presetSelect.value; })[0];
+            if (!preset) return;
+            singular.value = preset.singular;
+            plural.value = preset.plural;
+            if (symbol) symbol.value = preset.symbol;
+            updatePreview();
+        });
+        [singular, plural, symbol].forEach(function (input) {
+            if (!input) return;
+            input.addEventListener('input', function () {
+                syncPreset();
+                updatePreview();
+            });
+        });
+        syncPreset();
         updatePreview();
         form.addEventListener('submit', function (event) {
             event.preventDefault();

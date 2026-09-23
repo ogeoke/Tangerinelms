@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ Layout_getLangCode() }}">
+<html lang="{{ Layout_getLangCode() }}" data-theme-scope="{{ Layout_getClientName()|default('default')|e('html_attr') }}">
 
 <head>
     {% block compatibility %}
@@ -121,8 +121,19 @@
         <link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}">
     {% endif %}
 
+    <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/theme.css?v={{ Template_getVersion() }}"/>
+    <script type="text/javascript" src="{{ Layout_getPath() }}script/theme.js?v={{ Template_getVersion() }}"></script>
+
 </head>
 <body class="yui-skin-docebo yui-skin-sam {% block body_class %}{% endblock %}">
+<script>
+    if (window.FormaTheme && (
+        document.body.classList.contains('light-skin') ||
+        document.body.classList.contains('dark-skin')
+    )) {
+        window.FormaTheme.apply(window.FormaTheme.getCurrentMode(), false);
+    }
+</script>
 {# <div class="container-fluid">      #}
 {% block content %}
 {% endblock %}

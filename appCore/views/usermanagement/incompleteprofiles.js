@@ -71,7 +71,7 @@ var ProfileManagement = {
 	},
 
 	remindFormatter: function(elLiner, oRecord, oColumn, oData) {
-		elLiner.innerHTML = '<a id="user_remind_'+oRecord.getData("id")+'" style="color:black;"'
+		elLiner.innerHTML = '<a id="user_remind_'+oRecord.getData("id")+'"'
 				+' href="ajax.adm_server.php?r=' + ProfileManagement.link + '/remind_incompleteuser&id_user='+oRecord.getData("id")+'" '
 				+' title="Remind: '+oRecord.getData("userid")+'">'
 				+'<span data-lucide="mail"></span></a>';

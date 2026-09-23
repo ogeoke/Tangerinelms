@@ -220,6 +220,36 @@ namespace Plugin\KnowledgeAssistant\Conversation {
             }
             \KnowledgeAiTestState::$conversations[$conversationId]['archived_at'] = '2026-09-19 17:00:00';
         }
+
+        public function restoreOwned(int $conversationId, int $userId): void
+        {
+            $conversation = \KnowledgeAiTestState::$conversations[$conversationId] ?? null;
+            if ($conversation === null || (int)$conversation['user_id'] !== $userId) {
+                throw new \RuntimeException('Conversation not found.');
+            }
+            if ($conversation['archived_at'] === null) {
+                throw new \RuntimeException('Conversation is not archived.');
+            }
+            \KnowledgeAiTestState::$conversations[$conversationId]['archived_at'] = null;
+        }
+
+        public function renameOwned(int $conversationId, int $userId, string $title): array
+        {
+            $title = trim($title);
+            if ($title === '') {
+                throw new \InvalidArgumentException('Chat title is required.');
+            }
+            if (mb_strlen($title) > 150) {
+                throw new \InvalidArgumentException('Chat title must be 150 characters or fewer.');
+            }
+            $conversation = \KnowledgeAiTestState::$conversations[$conversationId] ?? null;
+            if ($conversation === null || (int)$conversation['user_id'] !== $userId) {
+                throw new \RuntimeException('Conversation not found.');
+            }
+            \KnowledgeAiTestState::$conversations[$conversationId]['title'] = $title;
+
+            return ['conversation_id' => $conversationId, 'title' => $title];
+        }
     }
 }
 
@@ -246,6 +276,22 @@ namespace Plugin\KnowledgeAssistant\Repository {
         {
             return count(array_filter(\KnowledgeAiTestState::$conversations, static function (array $c) use ($userId): bool {
                 return (int)$c['user_id'] === $userId && $c['archived_at'] === null;
+            }));
+        }
+
+        public function listArchivedForUserPaged(int $userId, int $limit, int $offset): array
+        {
+            $rows = array_values(array_filter(\KnowledgeAiTestState::$conversations, static function (array $c) use ($userId): bool {
+                return (int)$c['user_id'] === $userId && $c['archived_at'] !== null;
+            }));
+
+            return array_slice($rows, $offset, $limit);
+        }
+
+        public function countArchivedForUser(int $userId): int
+        {
+            return count(array_filter(\KnowledgeAiTestState::$conversations, static function (array $c) use ($userId): bool {
+                return (int)$c['user_id'] === $userId && $c['archived_at'] !== null;
             }));
         }
     }

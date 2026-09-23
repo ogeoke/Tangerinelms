@@ -1055,9 +1055,13 @@ html body.theme-primary.light-skin .sidebar-menu > li.active > a:active {
 
 .theme-primary.light-skin .content-wrapper {
   min-height: calc(100vh - var(--onegov-header-height)) !important;
-  margin-left: var(--onegov-sidebar-width) !important;
   padding-top: var(--onegov-header-height) !important;
   background: var(--color-ui-riverstone) !important;
+}
+
+.theme-primary.light-skin .onegov-general-sidebar + .content-wrapper,
+.theme-primary.light-skin .onegov-general-sidebar ~ .content-wrapper {
+  margin-left: var(--onegov-sidebar-width) !important;
 }
 
 .theme-primary.light-skin .content-wrapper .container-full {
@@ -2004,14 +2008,15 @@ body.sidebar-collapse {
   color: var(--color-dark) !important;
 }
 
-/* Standard content wrapper margin adjustment */
-.theme-primary.light-skin .content-wrapper {
+/* 1Gov dual sidebar content wrapper margin adjustment */
+.theme-primary.light-skin .onegov-general-sidebar + .content-wrapper,
+.theme-primary.light-skin .onegov-general-sidebar ~ .content-wrapper {
   margin-left: var(--onegov-sidebar-width) !important;
   padding-top: var(--onegov-header-height) !important;
   transition: margin-left 0.3s ease !important;
 }
 
-.main-footer {
+.onegov-general-sidebar ~ .main-footer {
   margin-left: var(--onegov-sidebar-width) !important;
   transition: margin-left 0.3s ease !important;
 }

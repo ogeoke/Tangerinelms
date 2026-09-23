@@ -675,13 +675,17 @@ body.dark-skin.theme-primary .main-header .badge-dot {
   border-radius: 50%;
 }
 
-body.dark-skin .onegov-general-sidebar + .content-wrapper {
+body.dark-skin .onegov-general-sidebar + .content-wrapper,
+body.dark-skin .onegov-general-sidebar ~ .content-wrapper,
+html[data-theme="dark"] .onegov-general-sidebar + .content-wrapper,
+html[data-theme="dark"] .onegov-general-sidebar ~ .content-wrapper {
   margin-left: var(--onegov-sidebar-width) !important;
   padding-top: var(--theme-header-height) !important;
   transition: margin-left 0.3s ease !important;
 }
 
-body.dark-skin .onegov-general-sidebar ~ .main-footer {
+body.dark-skin .onegov-general-sidebar ~ .main-footer,
+html[data-theme="dark"] .onegov-general-sidebar ~ .main-footer {
   margin-left: var(--onegov-sidebar-width) !important;
 }
 
@@ -1080,7 +1084,11 @@ html[data-theme="light"] .treeview-menu > li.active > a,
 
 @media (max-width: 991px) {
   body.dark-skin .onegov-general-sidebar + .content-wrapper,
-  body.dark-skin .onegov-general-sidebar ~ .main-footer {
+  body.dark-skin .onegov-general-sidebar ~ .content-wrapper,
+  body.dark-skin .onegov-general-sidebar ~ .main-footer,
+  html[data-theme="dark"] .onegov-general-sidebar + .content-wrapper,
+  html[data-theme="dark"] .onegov-general-sidebar ~ .content-wrapper,
+  html[data-theme="dark"] .onegov-general-sidebar ~ .main-footer {
     margin-left: 0 !important;
   }
 

@@ -545,7 +545,7 @@ body.theme-primary.light-skin.fixed .wrapper {
 .theme-primary.light-skin .main-header .navbar-nav > li.open > a {
   color: var(--color-black) !important;
   background: var(--color-primary-color-light) !important;
-  border-color: rgba(0, 109, 67, 0.15) !important;
+  border-color: var(--color-primary) !important;
 }
 
 .theme-primary.light-skin .main-header .push-btn {
@@ -649,7 +649,7 @@ body.theme-primary.light-skin.fixed .wrapper {
 .theme-primary.light-skin .main-header .btn-group > a:hover,
 .theme-primary.light-skin .main-header .btn-group.show > a,
 .theme-primary.light-skin .main-header .btn-group.open > a {
-  border-color: rgba(0, 109, 67, 0.25) !important;
+  border-color: var(--color-primary) !important;
   background: rgba(0, 0, 0, 0.02) !important;
 }
 
@@ -718,7 +718,7 @@ body.theme-primary.light-skin.fixed .wrapper {
 .theme-primary.light-skin .user-menu > a.dropdown-toggle:hover,
 .theme-primary.light-skin .user-menu.show > a.dropdown-toggle,
 .theme-primary.light-skin .user-menu.open > a.dropdown-toggle {
-  border-color: rgba(0, 109, 67, 0.25) !important;
+  border-color: var(--color-primary) !important;
   background: rgba(0, 0, 0, 0.02) !important;
 }
 
@@ -805,7 +805,7 @@ body.theme-primary.light-skin.fixed .wrapper {
 .theme-primary.light-skin .custom-language-picker > a.dropdown-toggle:hover,
 .theme-primary.light-skin .custom-language-picker.show > a.dropdown-toggle,
 .theme-primary.light-skin .custom-language-picker.open > a.dropdown-toggle {
-  border-color: rgba(0, 109, 67, 0.25) !important;
+  border-color: var(--color-primary) !important;
   background: rgba(0, 0, 0, 0.02) !important;
 }
 
@@ -974,31 +974,24 @@ html body .treeview-menu > li > a:hover {
   color: var(--color-primary) !important;
 }
 
-html body .sidebar-menu > li.active > a,
-html body .sidebar-menu > li.menu-open > a,
-html body .sidebar-menu > li.active > a:hover,
-html body .sidebar-menu > li.active > a:focus,
-html body .sidebar-menu > li.active > a:active,
-html body.sidebar-collapse .sidebar-menu > li.active > a,
-html body.sidebar-open .sidebar-menu > li.active > a,
-html body.theme-primary.light-skin.sidebar-mini.sidebar-collapse .sidebar-menu > li.active > a,
-html body.theme-primary.light-skin.sidebar-mini.sidebar-collapse .sidebar-menu > li.active > a > span {
-  background: transparent !important;
-  background-color: transparent !important;
+html body.theme-primary.light-skin .sidebar-menu > li.menu-open > a,
+html body.theme-primary.light-skin .sidebar-menu > li.active > a:hover,
+html body.theme-primary.light-skin .sidebar-menu > li.active > a:focus,
+html body.theme-primary.light-skin .sidebar-menu > li.active > a:active {
   box-shadow: none !important;
 }
 
-html body .sidebar-menu > li.active > a,
-html body .sidebar-menu > li.active > a > i,
-html body .sidebar-menu > li.active > a svg,
-html body .sidebar-menu > li.active > a span {
+.theme-primary.light-skin .sidebar-menu > li.active:not(.treeview) > a {
+  background-color: var(--color-primary-color-light) !important;
   color: var(--color-primary) !important;
-  background: transparent !important;
-  background-color: transparent !important;
+  border-radius: 8px !important;
+  position: relative;
 }
 
-.theme-primary.light-skin .sidebar-menu > li.active > a {
-  position: relative;
+.theme-primary.light-skin .sidebar-menu > li.active > a > i,
+.theme-primary.light-skin .sidebar-menu > li.active > a svg,
+.theme-primary.light-skin .sidebar-menu > li.active > a span {
+  color: var(--color-primary) !important;
 }
 
 .theme-primary.light-skin .sidebar-menu > li.active > a::after {
@@ -1012,19 +1005,19 @@ html body .sidebar-menu > li.active > a span {
   border-radius: 4px;
 }
 
-.theme-primary.light-skin .sidebar-menu > li > a > i,
-.theme-primary.light-skin .sidebar-menu > li > a svg,
-.theme-primary.light-skin .treeview-menu > li > a > i,
-.theme-primary.light-skin .treeview-menu > li > a svg {
+.sidebar-menu > li > a > i,
+.sidebar-menu > li > a svg,
+.treeview-menu > li > a > i,
+.treeview-menu > li > a svg {
   flex: 0 0 24px;
   width: 24px;
   min-width: 24px;
   height: 24px;
+  font-size: 20px !important;
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
   text-align: center;
-  /* color: rgba(255, 255, 255, 0.72) !important; */
   margin: 0 !important;
   line-height: 1 !important;
   vertical-align: middle;
@@ -1084,57 +1077,57 @@ html body .sidebar-menu > li.active > a span {
 }
 
 @media (min-width: 992px) {
-  body.sidebar-collapse.theme-primary.light-skin .main-sidebar {
+  body.sidebar-collapse .main-sidebar {
     width: 80px !important;
     padding-inline: 8px;
   }
 
-  body.sidebar-collapse.theme-primary.light-skin .main-sidebar .sidebar {
+  body.sidebar-collapse .main-sidebar .sidebar {
     height: calc(100vh - var(--onegov-header-height) - 52px) !important;
     min-height: calc(100vh - var(--onegov-header-height) - 52px);
     overflow: hidden;
   }
 
-  body.sidebar-collapse.theme-primary.light-skin .main-sidebar .multinav,
-  body.sidebar-collapse.theme-primary.light-skin .main-sidebar .multinav-scroll {
+  body.sidebar-collapse .main-sidebar .multinav,
+  body.sidebar-collapse .main-sidebar .multinav-scroll {
     width: 64px !important;
     min-width: 64px !important;
     max-width: 64px !important;
   }
 
-  body.sidebar-collapse.theme-primary.light-skin .main-sidebar .multinav-scroll,
-  body.sidebar-collapse.theme-primary.light-skin .main-sidebar .ps {
+  body.sidebar-collapse .main-sidebar .multinav-scroll,
+  body.sidebar-collapse .main-sidebar .ps {
     overflow-x: hidden !important;
     overflow-y: auto !important;
   }
 
-  body.sidebar-collapse.theme-primary.light-skin .main-sidebar .sidebar-menu {
+  body.sidebar-collapse .main-sidebar .sidebar-menu {
     width: 64px !important;
     min-width: 64px !important;
     padding: 12px 0 40px !important;
   }
 
-  body.sidebar-collapse.theme-primary.light-skin .main-header .logo-box {
+  body.sidebar-collapse .main-header .logo-box {
     width: var(--onegov-sidebar-width) !important;
     min-width: var(--onegov-sidebar-width);
   }
 
-  body.sidebar-collapse.theme-primary.light-skin .main-header .logo {
+  body.sidebar-collapse .main-header .logo {
     display: inline-flex !important;
   }
 
-  body.sidebar-collapse.theme-primary.light-skin .content-wrapper,
-  body.sidebar-collapse.theme-primary.light-skin .main-footer {
+  body.sidebar-collapse .content-wrapper,
+  body.sidebar-collapse .main-footer {
     margin-left: 80px !important;
   }
 
-  body.sidebar-collapse.theme-primary.light-skin .sidebar-menu li.header,
-  body.sidebar-collapse.theme-primary.light-skin .sidebar-menu > li > a > span:not(.pull-right-container),
-  body.sidebar-collapse.theme-primary.light-skin .sidebar-menu .pull-right-container {
+  body.sidebar-collapse .sidebar-menu li.header,
+  body.sidebar-collapse .sidebar-menu > li > a > span:not(.pull-right-container),
+  body.sidebar-collapse .sidebar-menu .pull-right-container {
     display: none !important;
   }
 
-  body.sidebar-collapse.theme-primary.light-skin .sidebar-menu > li > a {
+  body.sidebar-collapse .sidebar-menu > li > a {
     width: 40px !important;
     min-width: 40px !important;
     height: 40px !important;
@@ -1147,19 +1140,20 @@ html body .sidebar-menu > li.active > a span {
     overflow: visible;
   }
 
-  body.sidebar-collapse.theme-primary.light-skin .sidebar-menu > li:not(.header) {
+  body.sidebar-collapse .sidebar-menu > li:not(.header) {
     width: 64px !important;
     min-width: 64px !important;
     margin: 6px 0 !important;
     padding: 0 !important;
   }
 
-  body.sidebar-collapse.theme-primary.light-skin .sidebar-menu > li > a > i,
-  body.sidebar-collapse.theme-primary.light-skin .sidebar-menu > li > a svg {
+  body.sidebar-collapse .sidebar-menu > li > a > i,
+  body.sidebar-collapse .sidebar-menu > li > a svg {
     flex: 0 0 24px !important;
     width: 24px !important;
     min-width: 24px !important;
     height: 24px !important;
+    font-size: 20px !important;
     margin: 0 !important;
     display: inline-flex !important;
     align-items: center;
@@ -1167,6 +1161,19 @@ html body .sidebar-menu > li.active > a span {
     opacity: 1 !important;
     visibility: visible !important;
     transform: none !important;
+  }
+
+  body.sidebar-collapse .sidebar-menu > li > a > i [class^="path"] {
+    display: inline-block !important;
+  }
+
+  body.sidebar-collapse.theme-primary.light-skin .sidebar-menu > li.active:not(.treeview) > a {
+    background-color: var(--color-primary-color-light) !important;
+    color: var(--color-primary) !important;
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 8px !important;
+    margin: 0 auto !important;
   }
 
   body.sidebar-collapse.theme-primary.light-skin .sidebar-menu > li.active > a::after {

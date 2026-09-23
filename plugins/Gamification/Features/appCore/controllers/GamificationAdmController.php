@@ -85,7 +85,7 @@ class GamificationAdmController extends AdmController
     public function badges()
     {
         $this->useIconPicker();
-        $this->render('badges', ['gmfTitle' => 'Badges', 'gmfSubtitle' => 'Manage the badge catalog.', 'active' => 'badges', 'gmfIconPicker' => true, 'badges' => GamificationMockData::badgeCatalog(), 'badgeSummary' => GamificationMockData::badgeSummary(), 'badgesPerPage' => 8]);
+        $this->render('badges', ['gmfTitle' => 'Badges', 'gmfSubtitle' => 'Manage the badge catalog.', 'active' => 'badges', 'gmfIconPicker' => true, 'badges' => GamificationMockData::badgeCatalog(), 'badgeSummary' => GamificationMockData::badgeSummary(), 'badgesPerPage' => 8, 'badgeCategories' => GamificationMockData::badgeCategories(), 'badgeRarities' => GamificationMockData::badgeRarities(), 'badgeCriteriaOptions' => GamificationMockData::badgeCriteriaOptions(), 'badgeDescriptionMax' => GamificationMockData::BADGE_DESCRIPTION_MAX, 'pointLabel' => GamificationMockData::terminology()['plural']]);
     }
 
     public function achievements()

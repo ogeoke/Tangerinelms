@@ -20,6 +20,9 @@ class GamificationMockData
     /** Max length of a level description (the planned `levels.description` column). */
     const LEVEL_DESCRIPTION_MAX = 255;
 
+    /** Max length of a badge description (the planned `badges.description` column). */
+    const BADGE_DESCRIPTION_MAX = 255;
+
     public static function levels(): array
     {
         return [
@@ -176,6 +179,63 @@ class GamificationMockData
             $catalog[] = ['id' => count(self::badges()) + $i + 1] + $badge;
         }
         return $catalog;
+    }
+
+    /**
+     * The controlled badge category list - the single source for the Badge
+     * Catalog filter, the badge editor and (by convention) the mock badges.
+     */
+    public static function badgeCategories(): array
+    {
+        return ['Onboarding', 'Learning', 'Engagement', 'Consistency', 'Special'];
+    }
+
+    public static function badgeRarities(): array
+    {
+        return ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary'];
+    }
+
+    /**
+     * "Criteria (linked rule)" options for the badge editor: manual award,
+     * or one of the mock reward rules (a rule awards the badge in its THEN
+     * step). Values are 'manual' or 'rule:<id>'.
+     */
+    public static function badgeCriteriaOptions(): array
+    {
+        $options = [['value' => 'manual', 'label' => 'Manual award only']];
+        foreach (self::rules() as $rule) {
+            $options[] = ['value' => 'rule:' . $rule['id'], 'label' => 'Rule: ' . $rule['name']];
+        }
+        return $options;
+    }
+
+    /**
+     * One catalog badge in the shape the badge editor loads for Edit. The
+     * linked rule is the mock rule that already rewards this badge, if any.
+     */
+    public static function badgeEditorConfig(array $badge): array
+    {
+        $criteria = 'manual';
+        foreach (self::rules() as $rule) {
+            if ($rule['reward_badge'] === $badge['name']) {
+                $criteria = 'rule:' . $rule['id'];
+                break;
+            }
+        }
+        return [
+            'id' => $badge['id'],
+            'name' => $badge['name'],
+            'description' => $badge['description'],
+            'icon' => $badge['icon'],
+            'tone' => $badge['tone'],
+            'category' => $badge['category'],
+            'rarity' => $badge['rarity'],
+            'criteria' => $criteria,
+            'criteria_text' => $badge['criteria'],
+            'xp_reward' => $badge['xp_reward'],
+            'max_obtainable' => $badge['max_obtainable'] ?? 1,
+            'active' => $badge['status'] === 'Active',
+        ];
     }
 
     /** Summary cards above the Badge Catalog (Phase 2 mock analytics). */

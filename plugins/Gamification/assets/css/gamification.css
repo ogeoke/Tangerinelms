@@ -1431,6 +1431,265 @@
     }
 }
 
+/* -------------------------------------------------------------------- Form sections + badge editor
+   .gmf-form-section is a reusable numbered form panel ("1 Basic
+   Information"...) for structured editor modals; the Badge editor lays
+   five of them plus a live preview out in a two-column grid. */
+
+.gmf-form-section {
+    padding: 18px;
+    border: 1px solid var(--gmf-border);
+    border-radius: var(--gmf-radius-md);
+    background: var(--gmf-surface);
+    min-width: 0;
+}
+
+.gmf-form-section__head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.gmf-form-section__head h4 {
+    margin: 2px 0 2px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--gmf-ink);
+}
+
+.gmf-form-section__head p {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-form-section__num, .gmf-form-section__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.gmf-form-section__num {
+    background: var(--gmf-info);
+    color: #fff;
+}
+
+.gmf-form-section__icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+.gmf-form-section .gmf-field:last-child {
+    margin-bottom: 0;
+}
+
+.gmf-modal--badge-editor .gmf-modal__body {
+    background: var(--gmf-surface-muted);
+}
+
+.gmf-badge-editor {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 16px;
+}
+
+.gmf-badge-editor__rules, .gmf-badge-editor__status {
+    grid-column: 1 / -1;
+}
+
+.gmf-badge-editor__row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.gmf-badge-editor__row .gmf-field {
+    margin-bottom: 0;
+}
+
+.gmf-badge-editor .gmf-field select {
+    height: 40px;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.gmf-badge-editor textarea {
+    font-family: inherit;
+}
+
+.gmf-badge-editor .gmf-field-meta {
+    justify-content: flex-end;
+}
+
+.gmf-badge-editor .gmf-field-meta .gmf-field-error:not([hidden]) {
+    margin-right: auto;
+}
+
+.gmf-badge-editor__toggle {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.gmf-badge-editor__toggle span {
+    font-size: 12.5px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-badge-preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+    padding: 4px 8px 6px;
+}
+
+.gmf-badge-preview__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    margin-bottom: 8px;
+    overflow: hidden;
+}
+
+.gmf-badge-preview__icon svg {
+    width: 52px;
+    height: 52px;
+}
+
+.gmf-badge-preview__icon.has-artwork {
+    background: var(--gmf-surface);
+    border: 1px solid var(--gmf-border);
+}
+
+.gmf-badge-preview__icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.gmf-badge-preview__name {
+    font-size: 17px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.gmf-badge-preview__desc {
+    margin: 0 0 6px;
+    max-width: 300px;
+    font-size: 13px;
+    color: var(--gmf-ink-soft);
+    overflow-wrap: anywhere;
+}
+
+.gmf-file-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 6px 4px 4px;
+    border: 1px solid var(--gmf-border);
+    border-radius: var(--gmf-radius-sm);
+    background: var(--gmf-surface);
+    min-width: 0;
+}
+
+.gmf-file-field__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-right: 1px solid var(--gmf-border);
+    color: var(--gmf-ink-soft);
+    flex-shrink: 0;
+}
+
+.gmf-file-field__icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.gmf-file-field input[type="file"] {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-file-field input[type="file"]::file-selector-button {
+    margin-right: 10px;
+    padding: 6px 12px;
+    border: 1px solid var(--gmf-border);
+    border-radius: var(--gmf-radius-sm);
+    background: var(--gmf-surface-muted);
+    color: var(--gmf-ink);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.gmf-file-field__remove, .gmf-icon-field__clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--gmf-border);
+    border-radius: var(--gmf-radius-sm);
+    background: var(--gmf-surface);
+    color: var(--gmf-ink-soft);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.gmf-file-field__remove {
+    width: 30px;
+    height: 30px;
+}
+
+.gmf-icon-field__clear {
+    width: 50px;
+}
+
+.gmf-file-field__remove[hidden], .gmf-icon-field__clear[hidden] {
+    display: none;
+}
+
+.gmf-file-field__remove svg, .gmf-icon-field__clear svg {
+    width: 16px;
+    height: 16px;
+}
+
+.gmf-file-field__remove:hover, .gmf-icon-field__clear:hover {
+    color: var(--gmf-danger);
+    border-color: var(--gmf-danger-soft);
+    background: var(--gmf-danger-soft);
+}
+
+.gmf-file-field__remove:focus-visible, .gmf-icon-field__clear:focus-visible {
+    outline: 2px solid var(--gmf-primary);
+    outline-offset: 1px;
+}
+
+@media (max-width: 860px) {
+    .gmf-badge-editor, .gmf-badge-editor__row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .gmf-badge-editor__row .gmf-field {
+        margin-bottom: 4px;
+    }
+}
+
 /* -------------------------------------------------------------------- Form helpers
    Shared by the Level modal and future forms: required marker, inline
    field errors, an input with a unit suffix and a character counter. */

@@ -982,6 +982,46 @@
             if (event.target.closest('[data-gmf-badge-duplicate]')) rowMenu.close();
         });
 
+        // Mock save from the badge editor: update the card, or add a new one
+        // at the top of the catalog.
+        var pointLabel = grid.getAttribute('data-point-label') || 'XP';
+        document.addEventListener('gmf:badge-saved', function (event) {
+            var c = event.detail;
+            var item = items().filter(function (el) { return JSON.parse(el.getAttribute('data-gmf-badge-config')).id === c.id; })[0];
+            var isNew = !item;
+            if (isNew) {
+                item = items()[0].cloneNode(true);
+                item.querySelector('[data-gmf-badge-name]').id = 'gmf-badge-' + c.id + '-name';
+                item.setAttribute('aria-labelledby', 'gmf-badge-' + c.id + '-name');
+                item.querySelector('[data-gmf-badge-earned]').textContent = '0 learners earned this';
+                grid.insertBefore(item, grid.firstChild);
+            }
+            item.setAttribute('data-gmf-badge-config', JSON.stringify(c));
+            item.setAttribute('data-category', c.category);
+            item.setAttribute('data-rarity', c.rarity);
+            item.setAttribute('data-search', [c.name, c.description, c.category, c.criteria_text, c.rarity].join(' ').toLowerCase());
+            var icon = item.querySelector('[data-gmf-badge-icon]');
+            icon.className = 'gmf-badge-tile__icon gmf-pastel-' + (c.tone || 'blue');
+            icon.innerHTML = '<i data-lucide="' + esc(c.icon) + '" aria-hidden="true"></i>';
+            var rarity = item.querySelector('[data-gmf-badge-rarity]');
+            rarity.className = 'gmf-chip gmf-rarity--' + c.rarity.toLowerCase();
+            rarity.textContent = c.rarity;
+            item.querySelector('[data-gmf-badge-name]').textContent = c.name;
+            item.querySelector('[data-gmf-badge-description]').textContent = c.description;
+            item.querySelector('[data-gmf-badge-criteria]').textContent = c.criteria_text;
+            item.querySelector('[data-gmf-badge-xp]').textContent = '+' + c.xp_reward.toLocaleString('en-US') + ' ' + pointLabel;
+            item.querySelector('.gmf-badge-tile__edit').setAttribute('aria-label', 'Edit ' + c.name);
+            item.querySelector('[data-gmf-row-menu-trigger]').setAttribute('aria-label', 'More actions for ' + c.name);
+            item.querySelector('.gmf-row-menu').setAttribute('aria-label', 'More actions for ' + c.name);
+            // Reuse the status toggle to render the pill and menu label.
+            c.active = !c.active;
+            item.setAttribute('data-gmf-badge-config', JSON.stringify(c));
+            toggleStatus(item);
+            window.Gamification.refreshIcons();
+            if (isNew) page = 1;
+            render();
+        });
+
         function reset() {
             page = 1;
             render();
@@ -1000,26 +1040,192 @@
         render();
     }
 
-    // ------------------------------------------------------------- Badge form
-    // Fills the Badge modal for Create (blank), Edit (the card's
-    // data-gmf-badge-config) and Duplicate. Saving keeps the existing demo
-    // behaviour (data-gmf-demo-form); the icon uses the shared icon picker.
+    // ------------------------------------------------------ Icon field extras
+    // Opt-in gmf_icon_field() options, built on the icon picker's public API
+    // (the picker itself is untouched): `clearable` ("x" empties the field)
+    // and `friendly_name` ("Shield Check" instead of "shield-check").
+    function syncIconField(field) {
+        var input = field.querySelector('[data-gmf-icon-field-input]');
+        var clear = field.querySelector('[data-gmf-icon-field-clear]');
+        if (clear) clear.hidden = !input.value;
+        if (field.hasAttribute('data-gmf-icon-field-friendly') && input.value && window.Gamification.iconPicker) {
+            field.querySelector('[data-gmf-icon-field-name]').textContent = window.Gamification.iconPicker.label(input.value);
+        }
+    }
+
+    function initIconFieldExtras() {
+        document.addEventListener('click', function (event) {
+            var clear = event.target.closest('[data-gmf-icon-field-clear]');
+            if (!clear || !window.Gamification.iconPicker) return;
+            var field = clear.closest('[data-gmf-icon-field]');
+            window.Gamification.iconPicker.setFieldValue(field, '');
+            syncIconField(field);
+            field.querySelector('.gmf-icon-field__display').focus();
+        });
+        document.addEventListener('change', function (event) {
+            var input = event.target.closest('[data-gmf-icon-field-input]');
+            if (input) syncIconField(input.closest('[data-gmf-icon-field]'));
+        });
+    }
+
+    // ------------------------------------------------------------ Badge editor
+    // One modal for Create (blank), Edit (the card's data-gmf-badge-config)
+    // and Duplicate: the title, subtitle and primary button follow the mode.
+    // A live preview mirrors the name, description, icon (or chosen artwork,
+    // client-side only) and rarity. Save validates, then dispatches
+    // "gmf:badge-saved" so the Badge Catalog updates or adds the card
+    // (Phase 2 mock - nothing is persisted or uploaded).
     function initBadgeForm() {
         var form = document.querySelector('[data-gmf-badge-form]');
         if (!form) return;
         var modal = form.closest('.gmf-modal-overlay');
+        var title = modal.querySelector('#' + modal.id + '-title');
+        var subtitle = modal.querySelector('#' + modal.id + '-subtitle');
+        var saveBtn = modal.querySelector('[data-gmf-badge-save]');
         var iconField = form.querySelector('[data-gmf-icon-field]');
-        var blank = { name: '', icon: 'award', description: '', category: form.category.options[0].value, rarity: 'Common', criteria: '', xp_reward: 100, active: true };
+        var iconInput = iconField.querySelector('[data-gmf-icon-field-input]');
+        var artwork = form.querySelector('[name="artwork"]');
+        var artworkRemove = form.querySelector('[data-gmf-badge-artwork-remove]');
+        var counter = form.querySelector('[data-gmf-char-count]');
+        var fields = {
+            name: form.querySelector('[name="name"]'),
+            description: form.querySelector('[name="description"]'),
+            category: form.querySelector('[name="category"]'),
+            rarity: form.querySelector('[name="rarity"]'),
+            criteria: form.querySelector('[name="criteria"]'),
+            xp: form.querySelector('[name="xp_reward"]'),
+            max: form.querySelector('[name="max_obtainable"]'),
+            active: form.querySelector('[name="active"]'),
+        };
+        var preview = {
+            icon: form.querySelector('[data-gmf-badge-preview-icon]'),
+            name: form.querySelector('[data-gmf-badge-preview-name]'),
+            desc: form.querySelector('[data-gmf-badge-preview-desc]'),
+            rarity: form.querySelector('[data-gmf-badge-preview-rarity]'),
+        };
+        var criteriaLabels = {};
+        JSON.parse(form.getAttribute('data-criteria-options') || '[]').forEach(function (o) { criteriaLabels[o.value] = o.label; });
+        var maxLength = parseInt(fields.description.getAttribute('maxlength'), 10) || 255;
+        var nextId = parseInt(form.getAttribute('data-next-id'), 10) || 1;
+        var blank = { id: null, name: '', description: '', icon: 'award', tone: 'blue', category: '', rarity: 'Common', criteria: 'manual', criteria_text: '', xp_reward: 100, max_obtainable: 1, active: true };
+        var current = blank;
+        var mode = 'create';
+        var artworkUrl = '';
 
-        function load(c) {
-            form.name.value = c.name;
-            form.description.value = c.description;
-            form.category.value = c.category;
-            form.rarity.value = c.rarity;
-            form.criteria.value = c.criteria;
-            form.xp_reward.value = c.xp_reward;
-            form.active.checked = c.active !== false;
-            if (window.Gamification.iconPicker) window.Gamification.iconPicker.setFieldValue(iconField, c.icon);
+        var MODES = {
+            create: { title: 'Create Badge', subtitle: 'Set up a new badge to recognize learner achievements.', button: 'Create Badge' },
+            edit: { title: 'Edit Badge', subtitle: "Update this badge's appearance, criteria and rewards.", button: 'Save Changes' },
+        };
+
+        function setMode(next) {
+            mode = next;
+            title.textContent = MODES[mode].title;
+            subtitle.textContent = MODES[mode].subtitle;
+            saveBtn.textContent = MODES[mode].button;
+        }
+
+        function updatePreview() {
+            preview.name.textContent = fields.name.value.trim() || 'Badge Name';
+            preview.desc.textContent = fields.description.value.trim() || 'Badge description will appear here for learners.';
+            var rarity = fields.rarity.value || 'Common';
+            preview.rarity.className = 'gmf-chip gmf-rarity--' + rarity.toLowerCase();
+            preview.rarity.textContent = rarity;
+            preview.icon.className = 'gmf-badge-preview__icon gmf-pastel-' + (current.tone || 'blue') + (artworkUrl ? ' has-artwork' : '');
+            if (artworkUrl) {
+                preview.icon.innerHTML = '<img src="' + artworkUrl + '" alt="">';
+            } else if (iconInput.value) {
+                preview.icon.innerHTML = '<i data-lucide="' + window.Gamification.escapeHtml(iconInput.value) + '"></i>';
+                window.Gamification.refreshIcons();
+            } else {
+                preview.icon.innerHTML = '';
+            }
+            counter.textContent = fields.description.value.length + '/' + maxLength;
+        }
+
+        function clearArtwork() {
+            if (artworkUrl) URL.revokeObjectURL(artworkUrl);
+            artworkUrl = '';
+            artwork.value = '';
+            artworkRemove.hidden = true;
+        }
+
+        // ------------------------------------------------ Validation
+        function target(control) {
+            return control === iconInput ? iconField.querySelector('.gmf-icon-field__display') : control;
+        }
+
+        function setError(control, message) {
+            target(control).classList.add('is-invalid');
+            target(control).setAttribute('aria-invalid', 'true');
+            var el = form.querySelector('#' + control.id + '-error');
+            el.textContent = message;
+            el.hidden = false;
+        }
+
+        function clearError(control) {
+            target(control).classList.remove('is-invalid');
+            target(control).removeAttribute('aria-invalid');
+            var el = form.querySelector('#' + control.id + '-error');
+            if (el) { el.textContent = ''; el.hidden = true; }
+        }
+
+        var validated = [fields.name, fields.description, iconInput, fields.category, fields.rarity, fields.criteria, fields.xp, fields.max];
+
+        function validate() {
+            var invalid = [];
+            function fail(control, message) { setError(control, message); invalid.push(control); }
+            validated.forEach(clearError);
+            if (!fields.name.value.trim()) fail(fields.name, 'Badge name is required.');
+            if (!fields.description.value.trim()) fail(fields.description, 'Describe how learners earn this badge.');
+            else if (fields.description.value.length > maxLength) fail(fields.description, 'Keep the description to ' + maxLength + ' characters or fewer.');
+            if (!iconInput.value) fail(iconInput, 'Choose an icon.');
+            else if (window.Gamification.iconPicker && !window.Gamification.iconPicker.isValid(iconInput.value)) fail(iconInput, 'Choose an icon from the list.');
+            if (!fields.category.value) fail(fields.category, 'Select a category.');
+            if (!fields.rarity.value) fail(fields.rarity, 'Select a rarity.');
+            if (!fields.criteria.value) fail(fields.criteria, 'Select how this badge is earned.');
+            if (!/^\d+$/.test(fields.xp.value)) fail(fields.xp, fields.xp.value === '' ? 'Enter a reward amount (0 for none).' : 'Enter a whole number of 0 or more.');
+            if (!/^\d+$/.test(fields.max.value) || Number(fields.max.value) < 1) fail(fields.max, 'Enter a whole number of 1 or more.');
+            if (invalid.length) target(invalid[0]).focus();
+            return invalid.length === 0;
+        }
+
+        // ------------------------------------------------ Load / save
+        function load(config, nextMode) {
+            current = Object.assign({}, blank, config);
+            setMode(nextMode);
+            clearArtwork();
+            validated.forEach(clearError);
+            fields.name.value = current.name;
+            fields.description.value = current.description;
+            fields.category.value = current.category;
+            fields.rarity.value = current.rarity;
+            fields.criteria.value = current.criteria;
+            fields.xp.value = current.xp_reward;
+            fields.max.value = current.max_obtainable;
+            fields.active.checked = current.active !== false;
+            if (window.Gamification.iconPicker) window.Gamification.iconPicker.setFieldValue(iconField, current.icon);
+            syncIconField(iconField);
+            updatePreview();
+        }
+
+        function collect() {
+            var criteria = fields.criteria.value;
+            var criteriaText = criteria === current.criteria && current.criteria_text
+                ? current.criteria_text
+                : (criteria === 'manual' ? 'Awarded manually by an administrator' : 'Earned via "' + (criteriaLabels[criteria] || '').replace(/^Rule: /, '') + '"');
+            return Object.assign({}, current, {
+                id: mode === 'edit' ? current.id : nextId++,
+                name: fields.name.value.trim(),
+                description: fields.description.value.trim(),
+                icon: iconInput.value,
+                category: fields.category.value,
+                rarity: fields.rarity.value,
+                criteria: criteria,
+                criteria_text: criteriaText,
+                xp_reward: Number(fields.xp.value),
+                max_obtainable: Number(fields.max.value),
+                active: fields.active.checked,
+            });
         }
 
         // Capture phase: fill the form before the shared modal handler opens it.
@@ -1027,15 +1233,50 @@
             var opener = event.target.closest('[data-gmf-open-modal="' + modal.id + '"]');
             if (!opener) return;
             var item = opener.closest('[data-gmf-badge-item]');
-            var config = blank;
-            if (item) {
-                try { config = JSON.parse(item.getAttribute('data-gmf-badge-config')); } catch (e) { config = blank; }
-                if (opener.hasAttribute('data-gmf-badge-duplicate')) {
-                    config = Object.assign({}, config, { name: config.name + ' (Copy)', active: true });
-                }
+            if (!item) {
+                load(blank, 'create');
+                return;
             }
-            load(config);
+            var config = JSON.parse(item.getAttribute('data-gmf-badge-config'));
+            if (opener.hasAttribute('data-gmf-badge-duplicate')) {
+                load(Object.assign({}, config, { id: null, name: config.name + ' (Copy)', active: true }), 'create');
+            } else {
+                load(config, 'edit');
+            }
         }, true);
+
+        form.addEventListener('input', function (event) {
+            if (event.target.classList.contains('is-invalid')) clearError(event.target);
+            updatePreview();
+        });
+        form.addEventListener('change', function (event) {
+            if (event.target.classList.contains('is-invalid')) clearError(event.target);
+            if (event.target === iconInput) clearError(iconInput);
+            updatePreview();
+        });
+        artwork.addEventListener('change', function () {
+            var file = artwork.files && artwork.files[0];
+            if (artworkUrl) URL.revokeObjectURL(artworkUrl);
+            artworkUrl = file && /^image\//.test(file.type) ? URL.createObjectURL(file) : '';
+            artworkRemove.hidden = !artworkUrl;
+            updatePreview();
+        });
+        artworkRemove.addEventListener('click', function () {
+            clearArtwork();
+            updatePreview();
+            artwork.focus();
+        });
+        form.addEventListener('submit', function (event) { event.preventDefault(); });
+        modal.addEventListener('gmf:modal-closed', clearArtwork);
+
+        saveBtn.addEventListener('click', function () {
+            if (!validate()) return;
+            var saved = collect();
+            var wasCreate = mode === 'create';
+            document.dispatchEvent(new CustomEvent('gmf:badge-saved', { detail: saved }));
+            demoSave(wasCreate ? 'Badge created' : 'Badge saved');
+            window.Gamification.closeModal(modal);
+        });
     }
 
     // ------------------------------------------------------------- Level form
@@ -1251,6 +1492,7 @@
         initSettingsForm();
         initLevelForm();
         initLevelsTable();
+        initIconFieldExtras();
         initBadgeCatalog();
         initBadgeForm();
     });

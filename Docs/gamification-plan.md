@@ -236,7 +236,7 @@ Conceptual schema (no tables created in this phase). All tables carry a nullable
 | `levels` | Level ladder | tenant_id, number, name, min_xp, icon (Lucide identifier), image, description (max 255 chars), active, sort_order |
 | `user_state` | Cached per-user aggregate (authoritative source is the ledger, §16) | tenant_id, user_id, xp_total, level_id, current_streak, longest_streak, last_qualifying_activity_at |
 | `xp_ledger` | Immutable transaction log | tenant_id, user_id, amount, source_type, source_id, rule_id, event_name, description, created_by (nullable, admin adjustments), created_at, reversal_of_id |
-| `badges` | Badge catalog | tenant_id, name, description, image, category, rarity, criteria_rule_id, xp_reward, active, max_obtainable, valid_from/to |
+| `badges` | Badge catalog | tenant_id, name, description (max 255 chars), icon (Lucide identifier, via the shared icon picker), image (optional artwork), category (controlled list), rarity, criteria_rule_id (NULL = manual award only), xp_reward, active, max_obtainable, valid_from/to |
 | `user_badges` | Awarded badges | tenant_id, user_id, badge_id, awarded_at, awarded_by, source_event_id, revoked_at, revoked_by |
 | `achievements` | Achievement catalog | tenant_id, name, description, icon, target, xp_reward, badge_id, active |
 | `user_achievements` | Progress + unlocks | tenant_id, user_id, achievement_id, current_progress, unlocked_at |

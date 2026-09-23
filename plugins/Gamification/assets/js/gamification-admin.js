@@ -714,6 +714,136 @@
         });
     }
 
+    // ------------------------------------------------------------- Level form
+    // One Level modal for Create ("Create Level", defaults) and Edit (the
+    // row's data-gmf-level-config). The icon is a gmf_icon_field() backed by
+    // the shared icon picker. Validation is client-side against the mock
+    // ladder in data-levels; Save only shows the demo toast (Phase 2).
+    function initLevelForm() {
+        var form = document.querySelector('[data-gmf-level-form]');
+        if (!form) return;
+        var modal = form.closest('.gmf-modal-overlay');
+        var levels = JSON.parse(form.getAttribute('data-levels') || '[]');
+        var defaults = JSON.parse(form.getAttribute('data-defaults') || '{}');
+        var number = form.querySelector('[name="number"]');
+        var name = form.querySelector('[name="name"]');
+        var minXp = form.querySelector('[name="min_xp"]');
+        var description = form.querySelector('[name="description"]');
+        var active = form.querySelector('[name="active"]');
+        var iconField = form.querySelector('[data-gmf-icon-field]');
+        var iconInput = iconField.querySelector('[data-gmf-icon-field-input]');
+        var counter = form.querySelector('[data-gmf-char-count]');
+        var maxLength = parseInt(description.getAttribute('maxlength'), 10) || 255;
+        var editingId = null;
+
+        function errorEl(control) {
+            return form.querySelector('#' + control.id + '-error');
+        }
+
+        function setError(control, message) {
+            var target = control === iconInput ? iconField.querySelector('.gmf-icon-field__display') : control;
+            target.classList.add('is-invalid');
+            target.setAttribute('aria-invalid', 'true');
+            var el = errorEl(control);
+            el.textContent = message;
+            el.hidden = false;
+        }
+
+        function clearError(control) {
+            var target = control === iconInput ? iconField.querySelector('.gmf-icon-field__display') : control;
+            target.classList.remove('is-invalid');
+            target.removeAttribute('aria-invalid');
+            var el = errorEl(control);
+            el.textContent = '';
+            el.hidden = true;
+        }
+
+        function updateCounter() {
+            counter.textContent = description.value.length + '/' + maxLength;
+        }
+
+        function load(config) {
+            editingId = config.id || null;
+            [number, name, minXp, description, iconInput].forEach(clearError);
+            number.value = config.number || '';
+            name.value = config.name || '';
+            minXp.value = config.min_xp === null || config.min_xp === undefined ? '' : config.min_xp;
+            description.value = config.description || '';
+            active.checked = config.active !== false;
+            var others = levels.filter(function (l) { return l.id !== editingId; });
+            var highest = others.reduce(function (max, l) { return Math.max(max, l.min_xp); }, 0);
+            minXp.placeholder = editingId ? '' : 'e.g. ' + (highest ? highest * 2 : 100);
+            window.Gamification.iconPicker.setFieldValue(iconField, config.icon || '');
+            updateCounter();
+        }
+
+        function isWhole(value, min) {
+            return /^\d+$/.test(value) && Number(value) >= min;
+        }
+
+        function validate() {
+            var invalid = [];
+            function fail(control, message) { setError(control, message); invalid.push(control); }
+            [number, name, minXp, description, iconInput].forEach(clearError);
+
+            var others = levels.filter(function (l) { return l.id !== editingId; });
+            var num = Number(number.value);
+            if (number.value === '') fail(number, 'Enter a level number.');
+            else if (!isWhole(number.value, 1)) fail(number, 'Enter a whole number of 1 or more.');
+            else if (others.some(function (l) { return l.number === num; })) fail(number, 'Level ' + num + ' already exists.');
+            else if (num > others.length + 1) fail(number, 'Level numbers must be consecutive — the next free number is ' + (others.length + 1) + '.');
+
+            if (!name.value.trim()) fail(name, 'Level name is required.');
+
+            if (minXp.value === '' && !minXp.validity.badInput) fail(minXp, 'Enter the minimum XP.');
+            else if (!isWhole(minXp.value, 0)) fail(minXp, 'Enter a whole number of 0 or more.');
+            else if (invalid.indexOf(number) === -1) {
+                // The ladder must climb: above the level below, below the level above.
+                var xp = Number(minXp.value);
+                var below = others.filter(function (l) { return l.number < num; }).sort(function (a, b) { return b.number - a.number; })[0];
+                var above = others.filter(function (l) { return l.number > num; }).sort(function (a, b) { return a.number - b.number; })[0];
+                if (below && xp <= below.min_xp) fail(minXp, 'Must be more than Level ' + below.number + ' (' + below.min_xp.toLocaleString('en-US') + ' XP).');
+                else if (above && xp >= above.min_xp) fail(minXp, 'Must be less than Level ' + above.number + ' (' + above.min_xp.toLocaleString('en-US') + ' XP).');
+            }
+
+            if (!iconInput.value) fail(iconInput, 'Choose an icon.');
+            else if (!window.Gamification.iconPicker.isValid(iconInput.value)) fail(iconInput, 'Choose an icon from the list.');
+
+            if (description.value.length > maxLength) fail(description, 'Keep the description to ' + maxLength + ' characters or fewer.');
+
+            if (invalid.length) {
+                var first = invalid[0] === iconInput ? iconField.querySelector('.gmf-icon-field__display') : invalid[0];
+                first.focus();
+            }
+            return invalid.length === 0;
+        }
+
+        // Capture phase: fill the form before the shared modal handler opens it.
+        document.addEventListener('click', function (event) {
+            var opener = event.target.closest('[data-gmf-open-modal="' + modal.id + '"]');
+            if (!opener) return;
+            var row = opener.closest('[data-gmf-level-row]');
+            var config = defaults;
+            if (row) {
+                try { config = JSON.parse(row.getAttribute('data-gmf-level-config')); } catch (e) { config = defaults; }
+            }
+            load(config);
+        }, true);
+
+        form.addEventListener('input', function (event) {
+            if (event.target === description) updateCounter();
+            if (event.target.classList.contains('is-invalid')) clearError(event.target);
+        });
+        iconInput.addEventListener('change', function () { clearError(iconInput); });
+        form.addEventListener('submit', function (event) { event.preventDefault(); });
+
+        modal.querySelector('[data-gmf-level-save]').addEventListener('click', function () {
+            if (!validate()) return;
+            demoSave('Level saved');
+            window.Gamification.closeModal(modal);
+        });
+    }
+
     // ----------------------------------------------------------- Settings form
     // Settings -> General -> Point terminology: singular/plural/symbol,
     // presets that fill those fields (which stay editable - edits switch
@@ -786,5 +916,6 @@
         initDemoForms();
         initManualAdjustment();
         initSettingsForm();
+        initLevelForm();
     });
 })();

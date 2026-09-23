@@ -1092,6 +1092,411 @@
     font-weight: 600;
 }
 
+/* -------------------------------------------------------------------- Form helpers
+   Shared by the Level modal and future forms: required marker, inline
+   field errors, an input with a unit suffix and a character counter. */
+
+.gmf-required {
+    color: var(--gmf-danger);
+}
+
+.gmf-field .is-invalid {
+    border-color: var(--gmf-danger) !important;
+}
+
+.gmf-field-error {
+    margin: 0;
+    color: var(--gmf-danger);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.gmf-field-error[hidden] {
+    display: none;
+}
+
+.gmf-input-group {
+    display: flex;
+    min-width: 0;
+}
+
+.gmf-field .gmf-input-group input {
+    flex: 1;
+    min-width: 0;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.gmf-input-group__suffix {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 14px;
+    border: 1px solid var(--gmf-border);
+    border-left: none;
+    border-radius: 0 var(--gmf-radius-sm) var(--gmf-radius-sm) 0;
+    background: var(--gmf-surface-muted);
+    color: var(--gmf-ink-soft);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.gmf-field-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.gmf-char-count {
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.gmf-level-form__active {
+    border-bottom: none;
+}
+
+/* -------------------------------------------------------------------- Icon field + icon picker
+   gmf_icon_field() (collapsed field) and the shared "Choose an icon" modal
+   (partials/_icon-picker.php, gamification-icon-picker.js). */
+
+.gmf-icon-field__control {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+}
+
+.gmf-icon-field__display {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 12px 6px 6px;
+    border: 1px solid var(--gmf-border);
+    border-radius: var(--gmf-radius-sm);
+    background: var(--gmf-surface);
+    color: var(--gmf-ink);
+    font-size: 13.5px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.gmf-icon-field__display:hover {
+    border-color: #c9ced6;
+}
+
+.gmf-icon-field__preview {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--gmf-radius-sm);
+    background: #fef3e2;
+    color: #b45309;
+    flex-shrink: 0;
+}
+
+.gmf-icon-field__preview svg {
+    width: 20px;
+    height: 20px;
+}
+
+.gmf-icon-field__display.is-empty .gmf-icon-field__preview {
+    background: var(--gmf-surface-muted);
+}
+
+.gmf-icon-field__name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gmf-icon-field__display.is-empty .gmf-icon-field__name {
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-icon-field__display svg.gmf-icon-field__chevron,
+.gmf-icon-field__chevron {
+    width: 16px;
+    height: 16px;
+    color: var(--gmf-ink-soft);
+    flex-shrink: 0;
+}
+
+.gmf-icon-field__control > .gmf-btn {
+    flex-shrink: 0;
+}
+
+.gmf-icon-field__control > .gmf-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+.gmf-modal--icon-picker {
+    height: min(760px, 90vh);
+}
+
+.gmf-modal--icon-picker .gmf-modal__body {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1;
+    padding: 0;
+    overflow: hidden;
+}
+
+.gmf-icon-picker {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1;
+}
+
+.gmf-icon-picker__toolbar {
+    padding: 16px 22px 14px;
+    border-bottom: 1px solid var(--gmf-border);
+}
+
+.gmf-icon-picker__search {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    padding: 0 12px;
+}
+
+.gmf-icon-picker__search svg {
+    width: 16px;
+    height: 16px;
+    color: var(--gmf-ink-soft);
+    flex-shrink: 0;
+}
+
+.gmf-icon-picker__search input {
+    height: 38px;
+    border: none;
+    background: none;
+    font-size: 13.5px;
+    color: var(--gmf-ink);
+    width: 100%;
+}
+
+.gmf-icon-picker__search input:focus-visible {
+    outline: none;
+}
+
+.gmf-icon-picker__search:focus-within {
+    outline: 2px solid var(--gmf-primary);
+    outline-offset: 1px;
+}
+
+.gmf-icon-picker__cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.gmf-icon-picker__cat {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: var(--gmf-surface-muted);
+    color: var(--gmf-ink-soft);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.gmf-icon-picker__cat span {
+    font-weight: 500;
+    opacity: .8;
+}
+
+.gmf-icon-picker__cat:hover {
+    background: #eef0f4;
+    color: var(--gmf-ink);
+}
+
+.gmf-icon-picker__cat[aria-pressed="true"] {
+    background: #fef3e2;
+    border-color: #f7c77e;
+    color: #92400e;
+}
+
+.gmf-icon-picker__cat:focus-visible, .gmf-icon-tile:focus-visible {
+    outline: 2px solid var(--gmf-primary);
+    outline-offset: 2px;
+}
+
+.gmf-icon-picker__scroller {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px 22px;
+}
+
+.gmf-icon-picker__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+    gap: 8px;
+}
+
+.gmf-icon-tile {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    border: 1px solid var(--gmf-border);
+    border-radius: var(--gmf-radius-sm);
+    background: var(--gmf-surface);
+    color: var(--gmf-ink);
+    cursor: pointer;
+    padding: 0;
+}
+
+.gmf-icon-tile svg {
+    width: 22px;
+    height: 22px;
+}
+
+.gmf-icon-tile:hover {
+    border-color: #c9ced6;
+    background: var(--gmf-surface-muted);
+}
+
+/* Selected: accent border + tint + a check badge, so it isn't color alone. */
+.gmf-icon-tile[aria-pressed="true"] {
+    border: 2px solid #f59e0b;
+    background: #fef3e2;
+    color: #92400e;
+}
+
+.gmf-icon-tile[aria-pressed="true"]::after {
+    content: '';
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #f59e0b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 10px no-repeat;
+}
+
+.gmf-icon-picker__empty {
+    margin: 24px 0;
+    text-align: center;
+    color: var(--gmf-ink-soft);
+    font-size: 13.5px;
+}
+
+.gmf-icon-picker__sentinel {
+    height: 1px;
+}
+
+.gmf-modal--icon-picker .gmf-modal__foot {
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.gmf-icon-picker__selected-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-icon-picker__selected-body {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.gmf-icon-picker__preview {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--gmf-radius-md);
+    background: #fef3e2;
+    color: #b45309;
+    flex-shrink: 0;
+}
+
+.gmf-icon-picker__preview svg {
+    width: 30px;
+    height: 30px;
+}
+
+.gmf-icon-picker__selected-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.gmf-icon-picker__selected-text strong {
+    font-size: 15px;
+}
+
+.gmf-icon-picker__selected-text code {
+    font-size: 12.5px;
+    color: var(--gmf-ink-soft);
+    background: none;
+    padding: 0;
+}
+
+.gmf-icon-picker__actions {
+    display: flex;
+    gap: 8px;
+}
+
+@media (max-width: 640px) {
+    .gmf-icon-field__control {
+        flex-wrap: wrap;
+    }
+
+    .gmf-icon-field__display {
+        flex-basis: 100%;
+    }
+
+    .gmf-modal--icon-picker {
+        height: 94vh;
+    }
+
+    .gmf-icon-picker__toolbar, .gmf-icon-picker__scroller {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    .gmf-icon-picker__cats {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 4px;
+    }
+
+    .gmf-icon-picker__grid {
+        grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+    }
+
+    .gmf-icon-picker__actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+}
+
 /* -------------------------------------------------------------------- Rule builder
    The Reward Rules "Rule Builder" modal (rules.php + initRuleBuilder() in
    gamification-admin.js): rule name, a WHEN / IF / THEN flow of three

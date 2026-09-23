@@ -18,6 +18,21 @@ class GamificationAdmController extends AdmController
         Util::get_js($base . 'js/gamification-admin.js?v=' . (int)@filemtime($dir . 'js/gamification-admin.js'), true, true, 'text/javascript', 'defer');
     }
 
+    /**
+     * Loads the shared Lucide icon picker (registry + component) for a page
+     * that renders gmf_icon_field() fields; the view must also be rendered
+     * with 'gmfIconPicker' => true so _page-close.php outputs the modal.
+     * Only pages with icon fields pay for the ~150 KB icon registry.
+     */
+    private function useIconPicker(): void
+    {
+        $base = \FormaLms\lib\Get::rel_path('base') . '/plugins/Gamification/assets/';
+        $dir = _plugins_ . '/Gamification/assets/';
+        foreach (['js/gamification-icon-registry.js', 'js/gamification-icon-picker.js'] as $file) {
+            Util::get_js($base . $file . '?v=' . (int)@filemtime($dir . $file), true, true, 'text/javascript', 'defer');
+        }
+    }
+
     public function viewPath()
     {
         return _plugins_ . '/Gamification/Features/appCore/views';
@@ -63,7 +78,8 @@ class GamificationAdmController extends AdmController
 
     public function levels()
     {
-        $this->render('levels', ['gmfTitle' => 'Levels', 'gmfSubtitle' => 'Define the level ladder learners climb through.', 'active' => 'levels', 'levels' => GamificationMockData::levels()]);
+        $this->useIconPicker();
+        $this->render('levels', ['gmfTitle' => 'Levels', 'gmfSubtitle' => 'Define the level ladder learners climb through.', 'active' => 'levels', 'gmfIconPicker' => true, 'levels' => GamificationMockData::levels(), 'levelDescriptionMax' => GamificationMockData::LEVEL_DESCRIPTION_MAX]);
     }
 
     public function badges()

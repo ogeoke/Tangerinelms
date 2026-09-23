@@ -35,34 +35,41 @@
     }
 
     // --------------------------------------------------------------- Modal
+    // Modals can stack (e.g. the icon picker opened from the Level modal):
+    // openModals is kept in open order, Escape closes only the topmost one,
+    // and each closed modal returns focus to whatever opened it.
+    var openModals = [];
+
     function openModal(id) {
         var overlay = document.getElementById(id);
-        if (!overlay) return;
-        // Remembered so closeModal() can hand focus back to whatever opened
-        // the modal (e.g. the "New Rule" header action or a row's "Edit").
+        if (!overlay || !overlay.hidden) return;
         overlay.gmfReturnFocus = document.activeElement;
         overlay.hidden = false;
+        overlay.style.zIndex = openModals.length ? String(5000 + openModals.length * 10) : '';
+        openModals.push(overlay);
         refreshIcons();
         var focusable = overlay.querySelector('[data-gmf-autofocus]') || overlay.querySelector('input, select, textarea, button');
         if (focusable) focusable.focus();
-        document.addEventListener('keydown', escHandler);
+        if (openModals.length === 1) document.addEventListener('keydown', escHandler);
     }
 
     function closeModal(idOrEl) {
         var overlay = typeof idOrEl === 'string' ? document.getElementById(idOrEl) : idOrEl;
-        if (!overlay) return;
+        if (!overlay || overlay.hidden) return;
         overlay.hidden = true;
-        document.removeEventListener('keydown', escHandler);
+        overlay.style.zIndex = '';
+        openModals = openModals.filter(function (el) { return el !== overlay; });
+        if (!openModals.length) document.removeEventListener('keydown', escHandler);
         var returnTo = overlay.gmfReturnFocus;
         overlay.gmfReturnFocus = null;
         if (returnTo && document.contains(returnTo) && typeof returnTo.focus === 'function') returnTo.focus();
+        overlay.dispatchEvent(new CustomEvent('gmf:modal-closed'));
     }
 
     function escHandler(event) {
-        if (event.key !== 'Escape') return;
-        document.querySelectorAll('.gmf-modal-overlay').forEach(function (overlay) {
-            if (!overlay.hidden) closeModal(overlay);
-        });
+        if (event.key !== 'Escape' || !openModals.length) return;
+        event.preventDefault();
+        closeModal(openModals[openModals.length - 1]);
     }
 
     function initModals(root) {

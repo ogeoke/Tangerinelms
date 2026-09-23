@@ -17,10 +17,13 @@ class GamificationMockData
     /** The learner treated as "you" throughout the learner-facing screens. */
     const CURRENT_LEARNER_ID = 1;
 
+    /** Max length of a level description (the planned `levels.description` column). */
+    const LEVEL_DESCRIPTION_MAX = 255;
+
     public static function levels(): array
     {
         return [
-            ['id' => 1, 'number' => 1, 'name' => 'Beginner', 'min_xp' => 0, 'icon' => 'seedling', 'description' => 'Just getting started.', 'active' => true],
+            ['id' => 1, 'number' => 1, 'name' => 'Beginner', 'min_xp' => 0, 'icon' => 'sprout', 'description' => 'Just getting started.', 'active' => true],
             ['id' => 2, 'number' => 2, 'name' => 'Explorer', 'min_xp' => 500, 'icon' => 'compass', 'description' => 'Building momentum across courses.', 'active' => true],
             ['id' => 3, 'number' => 3, 'name' => 'Achiever', 'min_xp' => 1500, 'icon' => 'target', 'description' => 'Consistently finishing what you start.', 'active' => true],
             ['id' => 4, 'number' => 4, 'name' => 'Expert', 'min_xp' => 3500, 'icon' => 'award', 'description' => 'Deep, demonstrated mastery.', 'active' => true],

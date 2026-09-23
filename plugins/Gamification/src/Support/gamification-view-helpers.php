@@ -31,13 +31,19 @@ if (!function_exists('gmf_rarity_class')) {
 }
 
 if (!function_exists('gmf_modal_open')) {
-    function gmf_modal_open(string $id, string $title, string $subtitle = '', string $size = ''): void
+    /**
+     * @param string $size     '' (default), 'lg' or 'xl'
+     * @param string $modifier Extra class(es) for the .gmf-modal element, for
+     *                         modal-specific layout (e.g. the icon picker).
+     */
+    function gmf_modal_open(string $id, string $title, string $subtitle = '', string $size = '', string $modifier = ''): void
     {
+        $classes = 'gmf-modal' . (in_array($size, ['lg', 'xl'], true) ? ' gmf-modal--' . $size : '') . ($modifier !== '' ? ' ' . $modifier : '');
         echo '<div class="gmf-modal-overlay" id="' . gmf_e($id) . '" hidden>';
-        echo '<div class="gmf-modal' . (in_array($size, ['lg', 'xl'], true) ? ' gmf-modal--' . $size : '') . '" role="dialog" aria-modal="true" aria-labelledby="' . gmf_e($id) . '-title">';
+        echo '<div class="' . gmf_e($classes) . '" role="dialog" aria-modal="true" aria-labelledby="' . gmf_e($id) . '-title"' . ($subtitle !== '' ? ' aria-describedby="' . gmf_e($id) . '-subtitle"' : '') . '>';
         echo '<div class="gmf-modal__head"><div><h3 id="' . gmf_e($id) . '-title">' . gmf_e($title) . '</h3>';
         if ($subtitle !== '') {
-            echo '<p>' . gmf_e($subtitle) . '</p>';
+            echo '<p id="' . gmf_e($id) . '-subtitle">' . gmf_e($subtitle) . '</p>';
         }
         echo '</div><button type="button" class="gmf-modal__close" data-gmf-close-modal aria-label="Close"><i data-lucide="x" aria-hidden="true"></i></button></div>';
         echo '<div class="gmf-modal__body">';
@@ -52,6 +58,49 @@ if (!function_exists('gmf_modal_close')) {
             echo '<div class="gmf-modal__foot">' . $footerHtml . '</div>';
         }
         echo '</div></div>'; // close .gmf-modal, .gmf-modal-overlay
+    }
+}
+
+if (!function_exists('gmf_icon_field')) {
+    /**
+     * A Lucide icon form field: a preview of the current icon, its name and
+     * a "Choose" button that opens the shared icon picker
+     * (partials/_icon-picker.php + gamification-icon-picker.js). The stored
+     * value is the Lucide identifier only, in a hidden input named $name.
+     *
+     * A page that uses this must set $gmfIconPicker = true before including
+     * _page-open.php and load the picker JS (see GamificationAdmController::
+     * useIconPicker()).
+     *
+     * @param array{label?: string, required?: bool, help?: string, subtitle?: string, title?: string} $options
+     *        `subtitle`/`title` are shown in the picker for this field, e.g.
+     *        "Select a Lucide icon to represent this badge."
+     */
+    function gmf_icon_field(string $id, string $name, string $value, array $options = []): void
+    {
+        $label = $options['label'] ?? 'Icon';
+        $required = !empty($options['required']);
+        $help = $options['help'] ?? '';
+        echo '<div class="gmf-field gmf-icon-field" data-gmf-icon-field'
+            . ' data-gmf-icon-picker-title="' . gmf_e($options['title'] ?? 'Choose an icon') . '"'
+            . ' data-gmf-icon-picker-subtitle="' . gmf_e($options['subtitle'] ?? 'Select a Lucide icon.') . '">';
+        echo '<label id="' . gmf_e($id) . '-label" for="' . gmf_e($id) . '-display">' . gmf_e($label)
+            . ($required ? ' <span class="gmf-required" aria-hidden="true">*</span>' : '') . '</label>';
+        echo '<div class="gmf-icon-field__control">';
+        echo '<button type="button" class="gmf-icon-field__display" id="' . gmf_e($id) . '-display" data-gmf-icon-field-open'
+            . ' aria-describedby="' . gmf_e($id) . ($help !== '' ? '-help ' . gmf_e($id) : '') . '-error">';
+        echo '<span class="gmf-icon-field__preview" data-gmf-icon-field-preview aria-hidden="true"><i data-lucide="' . gmf_e($value) . '"></i></span>';
+        echo '<span class="gmf-icon-field__name" data-gmf-icon-field-name>' . ($value !== '' ? gmf_e($value) : 'No icon selected') . '</span>';
+        echo '<i class="gmf-icon-field__chevron" data-lucide="chevron-down" aria-hidden="true"></i>';
+        echo '</button>';
+        echo '<button type="button" class="gmf-btn gmf-btn--ghost" data-gmf-icon-field-open aria-label="Choose an icon"><i data-lucide="image" aria-hidden="true"></i> Choose</button>';
+        echo '</div>';
+        echo '<input type="hidden" id="' . gmf_e($id) . '" name="' . gmf_e($name) . '" value="' . gmf_e($value) . '" data-gmf-icon-field-input' . ($required ? ' data-gmf-required' : '') . '>';
+        if ($help !== '') {
+            echo '<small id="' . gmf_e($id) . '-help">' . gmf_e($help) . '</small>';
+        }
+        echo '<p class="gmf-field-error" id="' . gmf_e($id) . '-error" hidden></p>';
+        echo '</div>';
     }
 }
 

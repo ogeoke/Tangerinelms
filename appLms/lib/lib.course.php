@@ -1824,8 +1824,9 @@ VALUES ('" . $idCourse . "', '" . $id_module . "', '" . $id_main . "', '" . $i++
 
     public function getCourseIdByName($name)
     {
+        $tenant_query = getTenantQuery("%lms_course");
         $output = false;
-        $query = "SELECT idCourse FROM %lms_course WHERE name LIKE '" . $name . "'";
+        $query = "SELECT idCourse FROM %lms_course WHERE name LIKE '" . $name . "'" . $tenant_query;
         $res = sql_query($query);
         if ($res && (sql_num_rows($res) > 0)) {
             list($idCourse) = sql_fetch_row($res);

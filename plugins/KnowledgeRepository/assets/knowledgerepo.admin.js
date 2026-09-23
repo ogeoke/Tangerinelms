@@ -603,6 +603,238 @@
         if (typeof initTinyMCEAll === 'function') { initTinyMCEAll(); }
         item.querySelector('.kr-faq-question').focus();
     });
+
+    // -------------------------------------------------------- FAQ bulk import
+    $('.kr-faq-import-modal').appendTo(document.body);
+
+    var faqImportTargetBlock = null;
+    var faqImportParsedItems = [];
+
+    function faqImportModal() { return document.getElementById('krFaqImportModal'); }
+
+    function normalizeFaqQuestion(value) {
+        return (value || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    }
+
+    function existingFaqQuestions(block) {
+        var set = {};
+        block.querySelectorAll('.kr-faq-question').forEach(function (field) {
+            var key = normalizeFaqQuestion(field.value);
+            if (key) { set[key] = true; }
+        });
+        return set;
+    }
+
+    function setFaqImportBusy(busy, message) {
+        var modal = faqImportModal();
+        var loading = modal.querySelector('.kr-faq-import-loading');
+        loading.classList.toggle('d-none', !busy);
+        if (busy) { loading.querySelector('.kr-faq-import-loading-text').textContent = message || 'Working…'; }
+        modal.querySelectorAll('.modal-footer button').forEach(function (btn) { btn.disabled = busy; });
+    }
+
+    function showFaqImportAlert(type, message) {
+        var modal = faqImportModal();
+        var success = modal.querySelector('.kr-faq-import-success');
+        var error = modal.querySelector('.kr-faq-import-error');
+        success.classList.add('d-none');
+        error.classList.add('d-none');
+        if (!message) { return; }
+        var target = type === 'success' ? success : error;
+        target.textContent = message;
+        target.classList.remove('d-none');
+    }
+
+    function showFaqImportStep(step) {
+        var modal = faqImportModal();
+        modal.querySelectorAll('.kr-faq-import-step').forEach(function (node) {
+            node.classList.toggle('d-none', node.getAttribute('data-step') !== step);
+        });
+        modal.querySelector('.kr-faq-import-cancel').classList.toggle('d-none', step === 'result');
+        modal.querySelector('.kr-faq-import-parse').classList.toggle('d-none', step !== 'source');
+        modal.querySelector('.kr-faq-import-confirm').classList.toggle('d-none', step !== 'preview');
+        modal.querySelector('.kr-faq-import-done').classList.toggle('d-none', step !== 'result');
+    }
+
+    function resetFaqImportModal() {
+        var modal = faqImportModal();
+        if (!modal) { return; }
+        modal.querySelector('.kr-faq-import-file').value = '';
+        modal.querySelector('.kr-faq-import-text').value = '';
+        modal.querySelector('.kr-faq-import-preview-list').innerHTML = '';
+        showFaqImportAlert(null, '');
+        setFaqImportBusy(false);
+        showFaqImportStep('source');
+        faqImportParsedItems = [];
+    }
+
+    $(document).on('click', '.kr-faq-bulk-import', function () {
+        faqImportTargetBlock = this.closest('.kr-block');
+        resetFaqImportModal();
+    });
+
+    $(document).on('click', '.kr-faq-import-parse', function () {
+        var modal = faqImportModal();
+        var fileInput = modal.querySelector('.kr-faq-import-file');
+        var text = modal.querySelector('.kr-faq-import-text').value;
+        var file = fileInput.files && fileInput.files[0];
+        var payload = new FormData();
+        if (file) {
+            payload.append('file', file);
+        } else if (text.trim()) {
+            payload.append('text', text);
+        } else {
+            showFaqImportAlert('error', 'Please choose a file or paste some text.');
+            return;
+        }
+        showFaqImportAlert(null, '');
+        setFaqImportBusy(true, 'Parsing your file…');
+        post('importfaqpreview', payload).then(function (json) {
+            setFaqImportBusy(false);
+            if (!json.success) {
+                showFaqImportAlert('error', json.message || 'Unable to parse the provided content.');
+                return;
+            }
+            faqImportParsedItems = json.items || [];
+            renderFaqImportPreview(json);
+        }).catch(function (error) {
+            setFaqImportBusy(false);
+            showFaqImportAlert('error', error.message || 'Unable to parse the provided content.');
+        });
+    });
+
+    function renderFaqImportPreview(json) {
+        var modal = faqImportModal();
+        var list = modal.querySelector('.kr-faq-import-preview-list');
+        list.innerHTML = '';
+        var existing = existingFaqQuestions(faqImportTargetBlock);
+        var alreadyInBlock = 0;
+        var seenInBatch = {};
+
+        faqImportParsedItems.forEach(function (item, index) {
+            var key = normalizeFaqQuestion(item.question);
+            var isDuplicate = !!existing[key] || !!seenInBatch[key];
+            seenInBatch[key] = true;
+            if (isDuplicate) { alreadyInBlock += 1; }
+
+            var row = document.createElement('label');
+            row.className = 'kr-faq-import-preview-item' + (isDuplicate ? ' is-duplicate' : '');
+            var preview = richTextValue(item.answer).substring(0, 140);
+            var badge = isDuplicate ? '<span class="kr-faq-import-duplicate-badge">Already added</span>' : '';
+            row.innerHTML = '<input type="checkbox" data-index="' + index + '"' + (isDuplicate ? ' disabled' : ' checked') + ' />' +
+                '<span><strong>' + escHtml(item.question) + badge + '</strong><small>' + escHtml(preview) + '</small></span>';
+            list.appendChild(row);
+        });
+
+        modal.querySelector('.kr-faq-import-count').textContent = faqImportParsedItems.length - alreadyInBlock;
+
+        var notes = [];
+        if (json.duplicates) { notes.push(json.duplicates + ' repeated question(s) in your file were merged.'); }
+        if (alreadyInBlock) { notes.push(alreadyInBlock + ' question(s) already exist in this FAQ and are excluded.'); }
+        if (json.skipped) { notes.push(json.skipped + ' line(s) could not be parsed and were skipped.'); }
+        var existingNote = list.parentNode.querySelector('.kr-faq-import-notes');
+        if (existingNote) { existingNote.remove(); }
+        if (notes.length) {
+            var note = document.createElement('p');
+            note.className = 'kr-help-text kr-faq-import-notes';
+            note.textContent = notes.join(' ');
+            list.parentNode.insertBefore(note, list);
+        }
+
+        showFaqImportStep('preview');
+    }
+
+    $(document).on('click', '.kr-faq-import-confirm', function () {
+        var modal = faqImportModal();
+        var checked = Array.prototype.slice.call(modal.querySelectorAll('.kr-faq-import-preview-list input:checked'));
+        if (!checked.length || !faqImportTargetBlock) { return; }
+
+        setFaqImportBusy(true, 'Adding questions…');
+
+        // Defer to the next frame so the loading state actually paints before
+        // the (potentially heavy, for large imports) synchronous DOM work below.
+        setTimeout(function () {
+            try {
+                var container = faqImportTargetBlock.querySelector('.kr-faq-items');
+                var existingItems = container.querySelectorAll('.kr-faq-item');
+                if (existingItems.length === 1) {
+                    var onlyQuestion = existingItems[0].querySelector('.kr-faq-question').value.trim();
+                    var onlyAnswer = editorValue(existingItems[0].querySelector('.kr-faq-answer')).trim();
+                    if (!onlyQuestion && !onlyAnswer) {
+                        destroyFaqEditor(existingItems[0]);
+                        existingItems[0].remove();
+                    }
+                }
+
+                var existingQuestions = existingFaqQuestions(faqImportTargetBlock);
+                var addedCount = 0;
+                var duplicateCount = 0;
+                checked.forEach(function (checkbox) {
+                    var item = faqImportParsedItems[parseInt(checkbox.getAttribute('data-index'), 10)];
+                    if (!item) { return; }
+                    var key = normalizeFaqQuestion(item.question);
+                    if (existingQuestions[key]) {
+                        duplicateCount += 1;
+                        return;
+                    }
+                    existingQuestions[key] = true;
+                    var node = createFaqItem(item.question, item.answer);
+                    node.classList.remove('is-open');
+                    container.appendChild(node);
+                    addedCount += 1;
+                });
+                normalizeFaqFields(faqImportTargetBlock);
+                if (typeof initTinyMCEAll === 'function') { initTinyMCEAll(); }
+
+                setFaqImportBusy(false);
+                var message = addedCount
+                    ? 'Added ' + addedCount + ' question(s) to this FAQ block. Click "Save Content" on the block to keep your changes.'
+                    : 'No new questions were added — the selected question(s) already exist in this FAQ.';
+                if (duplicateCount) { message += ' ' + duplicateCount + ' duplicate(s) were skipped.'; }
+                showFaqImportResult(!!addedCount, message);
+                if (addedCount) { faqImportTargetBlock.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+            } catch (e) {
+                setFaqImportBusy(false);
+                showFaqImportResult(false, 'Something went wrong while adding these questions. Please try again.');
+            }
+        }, 30);
+    });
+
+    function showFaqImportResult(success, message) {
+        var modal = faqImportModal();
+        modal.querySelector('.kr-faq-import-result-text').textContent = message;
+        modal.querySelector('.kr-faq-import-result-icon--success').classList.toggle('d-none', !success);
+        modal.querySelector('.kr-faq-import-result-icon--error').classList.toggle('d-none', success);
+        showFaqImportStep('result');
+    }
+
+    // Confirmation dialog: SweetAlert (loaded globally for the admin theme),
+    // falling back to a native confirm() if it is ever unavailable.
+    function krConfirmDialog(options, onConfirm) {
+        if (typeof window.swal === 'function') {
+            window.swal({
+                title: options.title || 'Are you sure?',
+                text: options.text || '',
+                type: options.type || 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                confirmButtonText: options.confirmButtonText || 'Yes, delete it',
+                cancelButtonText: 'Cancel',
+                closeOnConfirm: true
+            }, function (isConfirm) {
+                if (isConfirm) { onConfirm(); }
+            });
+        } else if (window.confirm(options.text ? options.title + '\n\n' + options.text : options.title)) {
+            onConfirm();
+        }
+    }
+
+    function destroyFaqEditor(item) {
+        var field = item.querySelector('.kr-faq-answer');
+        var editor = field && typeof tinymce !== 'undefined' ? tinymce.get(field.id) : null;
+        if (editor) { editor.remove(); }
+    }
+
     $(document).on('click', '[data-faq-action]', function () {
         var action = this.getAttribute('data-faq-action');
         var item = this.closest('.kr-faq-item');
@@ -619,12 +851,37 @@
             item.parentNode.insertBefore(copy, item.nextElementSibling);
             if (typeof initTinyMCEAll === 'function') { initTinyMCEAll(); }
         } else if (action === 'delete') {
-            if (!window.confirm('Delete this FAQ item?')) { return; }
-            var editor = typeof tinymce !== 'undefined' ? tinymce.get(item.querySelector('.kr-faq-answer').id) : null;
-            if (editor) { editor.remove(); }
-            item.remove();
+            krConfirmDialog({
+                title: 'Delete this FAQ item?',
+                text: 'This cannot be undone.',
+                confirmButtonText: 'Yes, delete it'
+            }, function () {
+                destroyFaqEditor(item);
+                item.remove();
+                normalizeFaqFields(block);
+            });
+            return;
         }
         normalizeFaqFields(block);
+    });
+
+    $(document).on('click', '.kr-faq-delete-all', function () {
+        var block = this.closest('.kr-block');
+        var items = block.querySelectorAll('.kr-faq-item');
+        if (!items.length) { return; }
+
+        krConfirmDialog({
+            title: 'Delete all FAQ items?',
+            text: 'This will remove all ' + items.length + ' question(s) from this FAQ block. This cannot be undone.',
+            confirmButtonText: 'Yes, delete all'
+        }, function () {
+            items.forEach(destroyFaqEditor);
+            block.querySelector('.kr-faq-items').innerHTML = '';
+            var placeholder = createFaqItem('', '');
+            block.querySelector('.kr-faq-items').appendChild(placeholder);
+            normalizeFaqFields(block);
+            if (typeof initTinyMCEAll === 'function') { initTinyMCEAll(); }
+        });
     });
 
     (function () {

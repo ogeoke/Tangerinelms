@@ -23,11 +23,28 @@ class GamificationMockData
     public static function levels(): array
     {
         return [
-            ['id' => 1, 'number' => 1, 'name' => 'Beginner', 'min_xp' => 0, 'icon' => 'sprout', 'description' => 'Just getting started.', 'active' => true],
-            ['id' => 2, 'number' => 2, 'name' => 'Explorer', 'min_xp' => 500, 'icon' => 'compass', 'description' => 'Building momentum across courses.', 'active' => true],
-            ['id' => 3, 'number' => 3, 'name' => 'Achiever', 'min_xp' => 1500, 'icon' => 'target', 'description' => 'Consistently finishing what you start.', 'active' => true],
-            ['id' => 4, 'number' => 4, 'name' => 'Expert', 'min_xp' => 3500, 'icon' => 'award', 'description' => 'Deep, demonstrated mastery.', 'active' => true],
-            ['id' => 5, 'number' => 5, 'name' => 'Master', 'min_xp' => 7500, 'icon' => 'crown', 'description' => 'The top of the learning curve.', 'active' => true],
+            ['id' => 1, 'number' => 1, 'name' => 'Beginner', 'min_xp' => 0, 'icon' => 'sprout', 'tone' => 'slate', 'description' => 'Just getting started.', 'active' => true],
+            ['id' => 2, 'number' => 2, 'name' => 'Explorer', 'min_xp' => 500, 'icon' => 'compass', 'tone' => 'blue', 'description' => 'Building momentum across courses.', 'active' => true],
+            ['id' => 3, 'number' => 3, 'name' => 'Achiever', 'min_xp' => 1500, 'icon' => 'target', 'tone' => 'purple', 'description' => 'Consistently finishing what you start.', 'active' => true],
+            ['id' => 4, 'number' => 4, 'name' => 'Expert', 'min_xp' => 3500, 'icon' => 'award', 'tone' => 'orange', 'description' => 'Deep, demonstrated mastery.', 'active' => true],
+            ['id' => 5, 'number' => 5, 'name' => 'Master', 'min_xp' => 7500, 'icon' => 'crown', 'tone' => 'yellow', 'description' => 'The top of the learning curve.', 'active' => true],
+        ];
+    }
+
+    /**
+     * Summary cards above the Levels ladder (Phase 2 mock analytics).
+     * `tone` is a .gmf-pastel-* colour; the "most common level" card takes
+     * its name and icon from that level so it always matches the ladder.
+     */
+    public static function levelSummary(): array
+    {
+        $levels = self::levels();
+        $mostCommon = $levels[1];
+        return [
+            ['key' => 'total_levels', 'value' => (string)count($levels), 'label' => 'Total levels', 'context' => 'Across the current level ladder', 'icon' => 'users', 'tone' => 'blue', 'value_first' => true],
+            ['key' => 'learners_with_level', 'value' => number_format(3245), 'label' => 'Learners with a level', 'context' => '78% of active learners', 'icon' => 'trending-up', 'tone' => 'green', 'value_first' => true],
+            ['key' => 'most_common_level', 'value' => $mostCommon['name'], 'label' => 'Most common level', 'context' => number_format(1102) . ' learners (34%)', 'icon' => $mostCommon['icon'], 'tone' => 'yellow', 'value_first' => true],
+            ['key' => 'level_progression', 'value' => '+18%', 'label' => 'Level progression', 'context' => 'vs. last 30 days', 'icon' => 'chart-no-axes-column-increasing', 'tone' => 'purple', 'value_first' => false],
         ];
     }
 

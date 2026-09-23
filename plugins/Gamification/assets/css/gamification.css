@@ -844,6 +844,62 @@
     color: #fff;
 }
 
+/* Button-based pager (client-side paging, e.g. the Level Ladder). */
+.gmf-pagination button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 8px;
+    border-radius: var(--gmf-radius-sm);
+    border: 1px solid var(--gmf-border);
+    background: var(--gmf-surface);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gmf-ink);
+    cursor: pointer;
+}
+
+.gmf-pagination button svg {
+    width: 16px;
+    height: 16px;
+}
+
+.gmf-pagination button.is-active {
+    background: var(--gmf-primary);
+    border-color: var(--gmf-primary);
+    color: #fff;
+}
+
+.gmf-pagination button:disabled {
+    color: #b8bec8;
+    cursor: not-allowed;
+}
+
+.gmf-pagination button:focus-visible {
+    outline: 2px solid var(--gmf-primary);
+    outline-offset: 2px;
+}
+
+.gmf-pagination--compact {
+    margin-top: 0;
+}
+
+.gmf-table-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+}
+
+.gmf-table-footer__count {
+    font-size: 13px;
+    color: var(--gmf-ink-soft);
+}
+
 /* -------------------------------------------------------------------- Empty state */
 
 .gmf-empty {
@@ -1090,6 +1146,158 @@
     display: flex;
     justify-content: space-between;
     font-weight: 600;
+}
+
+/* -------------------------------------------------------------------- Levels page
+   Summary cards reuse the Overview .gmf-kpi-card; --summary puts the value
+   first with a normal-case label, as on the Levels reference. */
+
+.gmf-kpi-card--summary .gmf-kpi-card__icon {
+    width: 64px;
+    height: 64px;
+    border-radius: var(--gmf-radius-md);
+}
+
+.gmf-kpi-card--summary .gmf-kpi-card__icon svg {
+    width: 28px;
+    height: 28px;
+}
+
+.gmf-kpi-card--summary .gmf-kpi-card__value {
+    font-size: 22px;
+}
+
+.gmf-kpi-card--summary .gmf-kpi-card__label {
+    margin: 2px 0 0;
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--gmf-ink);
+}
+
+.gmf-kpi-card--summary .gmf-kpi-card__label:first-child {
+    margin: 0 0 2px;
+}
+
+.gmf-kpi-card__context {
+    margin-top: 4px;
+    font-size: 12.5px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-level-ladder__header {
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.gmf-level-ladder__tools {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.gmf-level-ladder__tools .gmf-search-field {
+    min-width: 260px;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.gmf-level-ladder__tools .gmf-search-field input {
+    height: 38px;
+}
+
+.gmf-level-ladder__tools .gmf-search-field svg {
+    width: 16px;
+    height: 16px;
+    color: var(--gmf-ink-soft);
+    flex-shrink: 0;
+}
+
+.gmf-levels-table {
+    min-width: 880px;
+}
+
+.gmf-levels-table td {
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+
+.gmf-levels-col--number { width: 56px; }
+.gmf-levels-col--level { width: 20%; }
+.gmf-levels-col--xp { width: 14%; }
+.gmf-levels-col--status { width: 12%; }
+
+/* Four controls (up, down, Edit, more) instead of the Rules table's two. */
+.gmf-levels-table .gmf-table__actions-col {
+    width: 190px;
+}
+
+.gmf-levels-table .gmf-table-actions {
+    min-width: 162px;
+}
+
+.gmf-level-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.gmf-level-cell__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.gmf-level-cell__icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.gmf-muted-ink {
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-levels-table .gmf-table-actions .gmf-btn {
+    height: 32px;
+}
+
+.gmf-levels-table .gmf-table-actions .gmf-btn--icon {
+    width: 32px;
+    padding: 0;
+}
+
+.gmf-levels-table .gmf-table-actions .gmf-btn--icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+.gmf-levels-table .gmf-btn--icon:disabled {
+    opacity: .45;
+}
+
+@media (max-width: 720px) {
+    .gmf-levels-table {
+        min-width: 0;
+    }
+
+    .gmf-levels-table tbody tr[hidden] {
+        display: none !important;
+    }
+
+    .gmf-level-ladder__tools, .gmf-level-ladder__tools .gmf-search-field {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .gmf-level-ladder__tools .gmf-search-field {
+        flex: 1 1 100%;
+    }
 }
 
 /* -------------------------------------------------------------------- Form helpers
@@ -2700,6 +2908,21 @@
     color: #db2777;
 }
 
+.gmf-pastel-slate {
+    background: #eef2f6;
+    color: #475569;
+}
+
+.gmf-pastel-orange {
+    background: #ffedd5;
+    color: #ea580c;
+}
+
+.gmf-pastel-yellow {
+    background: #fef9c3;
+    color: #ca8a04;
+}
+
 /* -------------------------------------------------------------------- Header period action
    Overview's period control is a real getContentHeader() header action (a
    <button>, not a page-owned filter row — see overview.php/_page-open.php),
@@ -3232,7 +3455,7 @@
     gap: 8px;
 }
 
-.gmf-row-menu .dropdown-item i {
+.gmf-row-menu .dropdown-item i, .gmf-row-menu .dropdown-item svg {
     width: 14px;
     height: 14px;
     flex-shrink: 0;

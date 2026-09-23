@@ -455,6 +455,69 @@
         load(def.defaults);
     }
 
+    // ------------------------------------------------------------- Row menus
+    // The per-row "..." menus (Reward Rules, Levels): a Bootstrap
+    // .dropdown-menu (.gmf-row-menu) positioned with position: fixed next to
+    // its trigger, so the table wrapper's overflow can't clip it. One shared
+    // controller: only one menu is open at a time, and outside click,
+    // Escape (focus back to the trigger), resize and scroll close it.
+    var rowMenuController = null;
+
+    function getRowMenu() {
+        if (rowMenuController) return rowMenuController;
+        var openMenu = null;
+        var openTrigger = null;
+
+        function close() {
+            if (openMenu) {
+                openMenu.classList.remove('show');
+                openMenu.style.top = '';
+                openMenu.style.left = '';
+            }
+            if (openTrigger) openTrigger.setAttribute('aria-expanded', 'false');
+            openMenu = null;
+            openTrigger = null;
+        }
+
+        function open(trigger, menu) {
+            close();
+            menu.classList.add('show');
+            var rect = trigger.getBoundingClientRect();
+            var menuWidth = menu.offsetWidth;
+            var left = Math.max(8, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 8));
+            menu.style.top = Math.round(rect.bottom - 30) + 'px';
+            menu.style.left = Math.round(left) + 'px';
+            trigger.setAttribute('aria-expanded', 'true');
+            openMenu = menu;
+            openTrigger = trigger;
+        }
+
+        function toggle(trigger) {
+            var menu = trigger.parentElement.querySelector('.gmf-row-menu');
+            if (!menu) return;
+            if (openMenu === menu) close();
+            else open(trigger, menu);
+        }
+
+        document.addEventListener('click', function (event) {
+            if (!openMenu) return;
+            if (openMenu.contains(event.target) || (openTrigger && openTrigger.contains(event.target))) return;
+            close();
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && openMenu) {
+                var trigger = openTrigger;
+                close();
+                if (trigger) trigger.focus();
+            }
+        });
+        window.addEventListener('resize', close);
+        window.addEventListener('scroll', close, true);
+
+        rowMenuController = { open: open, close: close, toggle: toggle };
+        return rowMenuController;
+    }
+
     // ---------------------------------------------------------- Reward rules table
     // Search/status filtering and the per-row "..." menu (Enable/Disable,
     // Duplicate, Delete) for the Reward Rules table. All state lives in the
@@ -470,32 +533,8 @@
         var wrap = document.querySelector('[data-gmf-rules-wrap]');
         var emptyState = document.querySelector('[data-gmf-rules-empty]');
 
-        var openMenu = null;
-        var openTrigger = null;
-
-        function closeRowMenu() {
-            if (openMenu) {
-                openMenu.classList.remove('show');
-                openMenu.style.top = '';
-                openMenu.style.left = '';
-            }
-            if (openTrigger) openTrigger.setAttribute('aria-expanded', 'false');
-            openMenu = null;
-            openTrigger = null;
-        }
-
-        function openRowMenu(trigger, menu) {
-            closeRowMenu();
-            menu.classList.add('show');
-            var rect = trigger.getBoundingClientRect();
-            var menuWidth = menu.offsetWidth;
-            var left = Math.max(8, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 8));
-            menu.style.top = Math.round(rect.bottom - 30) + 'px';
-            menu.style.left = Math.round(left) + 'px';
-            trigger.setAttribute('aria-expanded', 'true');
-            openMenu = menu;
-            openTrigger = trigger;
-        }
+        var rowMenu = getRowMenu();
+        var closeRowMenu = rowMenu.close;
 
         function applyFilters() {
             if (!searchInput || !statusSelect || !countEl) return;
@@ -579,13 +618,7 @@
             if (menuTrigger) {
                 event.preventDefault();
                 event.stopPropagation();
-                var menu = menuTrigger.parentElement.querySelector('.gmf-row-menu');
-                if (!menu) return;
-                if (openMenu === menu) {
-                    closeRowMenu();
-                } else {
-                    openRowMenu(menuTrigger, menu);
-                }
+                rowMenu.toggle(menuTrigger);
                 return;
             }
 
@@ -606,21 +639,6 @@
                 confirmDelete(row);
             }
         });
-
-        document.addEventListener('click', function (event) {
-            if (!openMenu) return;
-            if (openMenu.contains(event.target) || (openTrigger && openTrigger.contains(event.target))) return;
-            closeRowMenu();
-        });
-        document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape' && openMenu) {
-                var trigger = openTrigger;
-                closeRowMenu();
-                if (trigger) trigger.focus();
-            }
-        });
-        window.addEventListener('resize', closeRowMenu);
-        window.addEventListener('scroll', closeRowMenu, true);
 
         if (searchInput) searchInput.addEventListener('input', applyFilters);
         if (statusSelect) statusSelect.addEventListener('change', applyFilters);
@@ -714,6 +732,177 @@
         });
     }
 
+    // ------------------------------------------------------------ Levels table
+    // Level Ladder card: search, client-side pagination, reorder and the
+    // per-row menu (Duplicate, Disable/Enable). Phase 2 mock behaviour only.
+    // Reordering moves a level (name, icon, description, status) up or down
+    // the ladder while each rung keeps its number and XP threshold, so the
+    // thresholds always climb. The level form's data-levels is kept in sync
+    // so its validation checks the current ladder.
+    function initLevelsTable() {
+        var table = document.querySelector('[data-gmf-levels-table]');
+        if (!table) return;
+        var tbody = table.tBodies[0];
+        var searchInput = document.getElementById('gmf-levels-search');
+        var wrap = document.querySelector('[data-gmf-levels-wrap]');
+        var emptyState = document.querySelector('[data-gmf-levels-empty]');
+        var countEl = document.querySelector('[data-gmf-levels-count]');
+        var pager = document.querySelector('[data-gmf-levels-pager]');
+        var liveStatus = document.querySelector('[data-gmf-levels-status]');
+        var levelForm = document.querySelector('[data-gmf-level-form]');
+        var perPage = parseInt(table.getAttribute('data-per-page'), 10) || 10;
+        var page = 1;
+        var rowMenu = getRowMenu();
+        var esc = window.Gamification.escapeHtml;
+
+        function rows() {
+            return [].slice.call(tbody.querySelectorAll('tr[data-gmf-level-row]'));
+        }
+
+        function config(row) {
+            return JSON.parse(row.getAttribute('data-gmf-level-config'));
+        }
+
+        // Rungs (number, threshold, formatted threshold) by position, taken
+        // from the initial order - they never move.
+        var rungs = rows().map(function (row) {
+            var c = config(row);
+            return { number: c.number, min_xp: c.min_xp, label: row.getAttribute('data-gmf-level-xp-label') };
+        });
+
+        function matches(row, query) {
+            if (!query) return true;
+            var c = config(row);
+            var haystack = [c.name, c.description, String(c.number), String(c.min_xp), row.getAttribute('data-gmf-level-xp-label')].join(' ').toLowerCase();
+            return haystack.indexOf(query) !== -1;
+        }
+
+        function render() {
+            var query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+            var all = rows();
+            var matched = all.filter(function (row) { return matches(row, query); });
+            var pages = Math.max(1, Math.ceil(matched.length / perPage));
+            if (page > pages) page = pages;
+            var start = (page - 1) * perPage;
+            all.forEach(function (row) { row.hidden = true; });
+            matched.slice(start, start + perPage).forEach(function (row) { row.hidden = false; });
+
+            // "Showing 2 of 5 levels"; with several pages "Showing 11-20 of 23 levels".
+            var noun = function (n) { return n === 1 ? ' level' : ' levels'; };
+            countEl.textContent = pages > 1
+                ? 'Showing ' + (start + 1) + '\u2013' + Math.min(start + perPage, matched.length) + ' of ' + matched.length + noun(matched.length) + (query ? ' (filtered from ' + all.length + ')' : '')
+                : 'Showing ' + matched.length + ' of ' + all.length + noun(all.length);
+            wrap.hidden = matched.length === 0;
+            emptyState.hidden = matched.length !== 0;
+            renderPager(pages);
+        }
+
+        function renderPager(pages) {
+            var html = '<button type="button" data-page="' + (page - 1) + '" aria-label="Previous page"' + (page === 1 ? ' disabled' : '') + '><i data-lucide="chevron-left" aria-hidden="true"></i></button>';
+            for (var p = 1; p <= pages; p++) {
+                html += '<button type="button" data-page="' + p + '"' + (p === page ? ' class="is-active" aria-current="page"' : '') + ' aria-label="Page ' + p + '">' + p + '</button>';
+            }
+            html += '<button type="button" data-page="' + (page + 1) + '" aria-label="Next page"' + (page === pages ? ' disabled' : '') + '><i data-lucide="chevron-right" aria-hidden="true"></i></button>';
+            pager.innerHTML = html;
+            window.Gamification.refreshIcons();
+        }
+
+        // Re-applies each position's rung and the per-row labels/states
+        // after a reorder or status change.
+        function syncLadder() {
+            var all = rows();
+            all.forEach(function (row, index) {
+                var c = config(row);
+                var rung = rungs[index];
+                c.number = rung.number;
+                c.min_xp = rung.min_xp;
+                row.setAttribute('data-gmf-level-config', JSON.stringify(c));
+                row.setAttribute('data-gmf-level-xp-label', rung.label);
+                row.querySelector('[data-gmf-level-number]').textContent = rung.number;
+                row.querySelector('[data-gmf-level-xp]').textContent = rung.label;
+                row.querySelector('[data-gmf-level-move="up"]').disabled = index === 0;
+                row.querySelector('[data-gmf-level-move="down"]').disabled = index === all.length - 1;
+                var toggle = row.querySelector('[data-gmf-level-action="toggle-status"]');
+                // Every learner starts on the first level, so it can't be disabled.
+                var lockFirst = index === 0 && c.active;
+                toggle.disabled = lockFirst;
+                if (lockFirst) toggle.setAttribute('title', 'The first level can’t be disabled — every learner starts here.');
+                else toggle.removeAttribute('title');
+            });
+            if (levelForm) {
+                levelForm.setAttribute('data-levels', JSON.stringify(all.map(function (row) {
+                    var c = config(row);
+                    return { id: c.id, number: c.number, min_xp: c.min_xp };
+                })));
+            }
+        }
+
+        function move(row, direction) {
+            var sibling = direction === 'up' ? row.previousElementSibling : row.nextElementSibling;
+            if (!sibling) return;
+            if (direction === 'up') tbody.insertBefore(row, sibling);
+            else tbody.insertBefore(sibling, row);
+            syncLadder();
+            render();
+            var button = row.querySelector('[data-gmf-level-move="' + direction + '"]');
+            // Keep focus on the moved level; fall back to the other arrow at the ends.
+            (button.disabled ? row.querySelector('[data-gmf-level-move="' + (direction === 'up' ? 'down' : 'up') + '"]') : button).focus();
+            var c = config(row);
+            if (liveStatus) liveStatus.textContent = c.name + ' is now Level ' + c.number + '.';
+        }
+
+        function toggleStatus(row) {
+            var c = config(row);
+            c.active = !c.active;
+            row.setAttribute('data-gmf-level-config', JSON.stringify(c));
+            row.setAttribute('data-gmf-level-status', c.active ? 'active' : 'disabled');
+            var pill = row.querySelector('[data-gmf-level-status-pill]');
+            pill.className = 'gmf-chip gmf-chip--status-' + (c.active ? 'active' : 'disabled');
+            pill.textContent = c.active ? 'Active' : 'Disabled';
+            var toggle = row.querySelector('[data-gmf-level-action="toggle-status"]');
+            toggle.innerHTML = '<i data-lucide="' + (c.active ? 'pause' : 'play') + '" aria-hidden="true"></i> <span>' + esc(c.active ? 'Disable' : 'Enable') + '</span>';
+            window.Gamification.refreshIcons();
+            syncLadder();
+        }
+
+        table.addEventListener('click', function (event) {
+            var trigger = event.target.closest('[data-gmf-row-menu-trigger]');
+            if (trigger) {
+                event.preventDefault();
+                event.stopPropagation();
+                rowMenu.toggle(trigger);
+                return;
+            }
+            var moveBtn = event.target.closest('[data-gmf-level-move]');
+            if (moveBtn && !moveBtn.disabled) {
+                move(moveBtn.closest('tr'), moveBtn.getAttribute('data-gmf-level-move'));
+                return;
+            }
+            var action = event.target.closest('[data-gmf-level-action]');
+            if (action && !action.disabled) {
+                rowMenu.close();
+                toggleStatus(action.closest('tr'));
+                return;
+            }
+            // Duplicate opens the Level modal (handled by initLevelForm).
+            if (event.target.closest('[data-gmf-level-duplicate]')) rowMenu.close();
+        });
+
+        if (searchInput) searchInput.addEventListener('input', function () {
+            page = 1;
+            render();
+        });
+        pager.addEventListener('click', function (event) {
+            var btn = event.target.closest('button[data-page]');
+            if (!btn || btn.disabled) return;
+            page = parseInt(btn.getAttribute('data-page'), 10);
+            render();
+        });
+
+        syncLadder();
+        render();
+    }
+
     // ------------------------------------------------------------- Level form
     // One Level modal for Create ("Create Level", defaults) and Edit (the
     // row's data-gmf-level-config). The icon is a gmf_icon_field() backed by
@@ -763,6 +952,9 @@
         }
 
         function load(config) {
+            // Re-read the ladder each time: the Levels table rewrites
+            // data-levels after a reorder or status change.
+            levels = JSON.parse(form.getAttribute('data-levels') || '[]');
             editingId = config.id || null;
             [number, name, minXp, description, iconInput].forEach(clearError);
             number.value = config.number || '';
@@ -826,6 +1018,12 @@
             var config = defaults;
             if (row) {
                 try { config = JSON.parse(row.getAttribute('data-gmf-level-config')); } catch (e) { config = defaults; }
+            }
+            if (row && opener.hasAttribute('data-gmf-level-duplicate')) {
+                // Duplicate = Create, pre-filled from this level; the new level
+                // goes on the end of the ladder and needs its own threshold.
+                var count = JSON.parse(form.getAttribute('data-levels') || '[]').length;
+                config = { id: null, number: count + 1, name: config.name + ' (Copy)', min_xp: null, icon: config.icon, description: config.description, active: true };
             }
             load(config);
         }, true);
@@ -917,5 +1115,6 @@
         initManualAdjustment();
         initSettingsForm();
         initLevelForm();
+        initLevelsTable();
     });
 })();

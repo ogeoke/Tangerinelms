@@ -1,31 +1,119 @@
 <?php
 defined('IN_FORMA') or exit('Direct access is forbidden.');
+
+use Plugin\Gamification\Support\GamificationMockData;
+
 include __DIR__ . '/partials/_page-open.php';
 ?>
-<div class="gmf-page__actions" style="justify-content:flex-end;display:flex;margin-bottom:14px;">
-    <button type="button" class="gmf-btn" data-gmf-open-modal="gmf-modal-level"><i data-lucide="plus" aria-hidden="true"></i> Create Level</button>
-</div>
-<div class="gmf-table-wrap">
-    <table class="gmf-table">
-        <thead><tr><th>#</th><th>Level</th><th>Minimum XP</th><th>Description</th><th>Status</th><th></th></tr></thead>
-        <tbody>
-        <?php foreach ($levels as $level): ?>
-            <tr data-gmf-level-row data-gmf-level-config="<?= gmf_e(json_encode(['id' => $level['id'], 'number' => $level['number'], 'name' => $level['name'], 'min_xp' => $level['min_xp'], 'icon' => $level['icon'], 'description' => $level['description'], 'active' => $level['active']])) ?>">
-                <td data-label="#"><?= (int)$level['number'] ?></td>
-                <td data-label="Level"><span class="gmf-avatar"><i data-lucide="<?= gmf_e($level['icon']) ?>" aria-hidden="true" style="width:16px;height:16px;"></i></span> <strong><?= gmf_e($level['name']) ?></strong></td>
-                <td data-label="Minimum XP"><?= number_format($level['min_xp']) ?> XP</td>
-                <td data-label="Description"><?= gmf_e($level['description']) ?></td>
-                <td data-label="Status"><span class="gmf-chip gmf-chip--status-active">Active</span></td>
-                <td data-label="" class="gmf-table__actions">
-                    <button type="button" class="gmf-btn gmf-btn--ghost gmf-btn--sm gmf-btn--icon" title="Move up"><i data-lucide="arrow-up" aria-hidden="true"></i></button>
-                    <button type="button" class="gmf-btn gmf-btn--ghost gmf-btn--sm gmf-btn--icon" title="Move down"><i data-lucide="arrow-down" aria-hidden="true"></i></button>
-                    <button type="button" class="gmf-btn gmf-btn--ghost gmf-btn--sm" data-gmf-open-modal="gmf-modal-level">Edit</button>
-                </td>
+<?php
+$levelCount = count($levels);
+?>
+<section class="gmf-kpi-grid gmf-level-summary" aria-label="Level summary">
+    <?php foreach ($levelSummary as $metric): ?>
+        <div class="gmf-kpi-card gmf-kpi-card--summary h-p100">
+            <span class="gmf-kpi-card__icon gmf-pastel-<?= gmf_e($metric['tone']) ?>"><i data-lucide="<?= gmf_e($metric['icon']) ?>" aria-hidden="true"></i></span>
+            <div class="gmf-kpi-card__body">
+                <?php if ($metric['value_first']): ?>
+                    <div class="gmf-kpi-card__value"><?= gmf_e($metric['value']) ?></div>
+                    <div class="gmf-kpi-card__label"><?= gmf_e($metric['label']) ?></div>
+                <?php else: ?>
+                    <div class="gmf-kpi-card__label"><?= gmf_e($metric['label']) ?></div>
+                    <div class="gmf-kpi-card__value"><?= gmf_e($metric['value']) ?></div>
+                <?php endif; ?>
+                <div class="gmf-kpi-card__context"><?= gmf_e($metric['context']) ?></div>
+            </div>
+        </div>
+    <?php endforeach; ?>
+</section>
+
+<section class="gmf-card gmf-level-ladder" aria-labelledby="gmf-level-ladder-title">
+    <div class="gmf-card__header gmf-level-ladder__header">
+        <div>
+            <h3 id="gmf-level-ladder-title">Level Ladder</h3>
+            <p>Manage the levels that learners progress through as they earn XP.</p>
+        </div>
+        <div class="gmf-level-ladder__tools">
+            <label class="gmf-search-field">
+                <i data-lucide="search" aria-hidden="true"></i>
+                <input type="search" id="gmf-levels-search" placeholder="Search levels&hellip;" aria-label="Search levels" autocomplete="off">
+            </label>
+            <button type="button" class="gmf-btn" data-gmf-open-modal="gmf-modal-level"><i data-lucide="plus" aria-hidden="true"></i> Create Level</button>
+        </div>
+    </div>
+
+    <div class="gmf-table-wrap" data-gmf-levels-wrap>
+        <table class="gmf-table gmf-levels-table" data-gmf-levels-table data-per-page="<?= (int)$levelsPerPage ?>">
+            <colgroup>
+                <col class="gmf-levels-col--number">
+                <col class="gmf-levels-col--level">
+                <col class="gmf-levels-col--xp">
+                <col class="gmf-levels-col--description">
+                <col class="gmf-levels-col--status">
+                <col class="gmf-table__actions-col">
+            </colgroup>
+            <thead>
+            <tr>
+                <th scope="col">#</th>
+                <th scope="col">Level</th>
+                <th scope="col">Minimum XP</th>
+                <th scope="col">Description</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="gmf-table__actions-col">Actions</th>
             </tr>
-        <?php endforeach; ?>
-        </tbody>
-    </table>
-</div>
+            </thead>
+            <tbody>
+            <?php foreach ($levels as $index => $level): ?>
+                <?php
+                $isFirst = $index === 0;
+                $isLast = $index === $levelCount - 1;
+                $status = $level['active'] ? 'Active' : 'Disabled';
+                ?>
+                <tr data-gmf-level-row
+                    data-gmf-level-status="<?= $level['active'] ? 'active' : 'disabled' ?>"
+                    data-gmf-level-xp-label="<?= gmf_e(GamificationMockData::formatXp($level['min_xp'])) ?>"
+                    data-gmf-level-config="<?= gmf_e(json_encode(['id' => $level['id'], 'number' => $level['number'], 'name' => $level['name'], 'min_xp' => $level['min_xp'], 'icon' => $level['icon'], 'description' => $level['description'], 'active' => $level['active']])) ?>">
+                    <td data-label="#" data-gmf-level-number><?= (int)$level['number'] ?></td>
+                    <td data-label="Level">
+                        <div class="gmf-level-cell">
+                            <span class="gmf-level-cell__icon gmf-pastel-<?= gmf_e($level['tone']) ?>"><i data-lucide="<?= gmf_e($level['icon']) ?>" aria-hidden="true"></i></span>
+                            <strong data-gmf-level-name><?= gmf_e($level['name']) ?></strong>
+                        </div>
+                    </td>
+                    <td data-label="Minimum XP" data-gmf-level-xp><?= gmf_e(GamificationMockData::formatXp($level['min_xp'])) ?></td>
+                    <td data-label="Description" class="gmf-muted-ink" data-gmf-level-description><?= gmf_e($level['description']) ?></td>
+                    <td data-label="Status"><span class="gmf-chip <?= gmf_status_class($status) ?>" data-gmf-level-status-pill><?= gmf_e($status) ?></span></td>
+                    <td data-label="Actions" class="gmf-table__actions-col">
+                        <div class="gmf-table-actions">
+                            <button type="button" class="gmf-btn gmf-btn--ghost gmf-btn--sm gmf-btn--icon" data-gmf-level-move="up" aria-label="Move <?= gmf_e($level['name']) ?> up" <?= $isFirst ? 'disabled' : '' ?>><i data-lucide="arrow-up" aria-hidden="true"></i></button>
+                            <button type="button" class="gmf-btn gmf-btn--ghost gmf-btn--sm gmf-btn--icon" data-gmf-level-move="down" aria-label="Move <?= gmf_e($level['name']) ?> down" <?= $isLast ? 'disabled' : '' ?>><i data-lucide="arrow-down" aria-hidden="true"></i></button>
+                            <button type="button" class="gmf-btn gmf-btn--ghost gmf-btn--sm" data-gmf-open-modal="gmf-modal-level" aria-label="Edit <?= gmf_e($level['name']) ?>">Edit</button>
+                            <div class="gmf-row-menu-wrap">
+                                <button type="button" class="gmf-btn gmf-btn--ghost gmf-btn--sm gmf-btn--icon" data-gmf-row-menu-trigger aria-haspopup="true" aria-expanded="false" aria-label="More actions for <?= gmf_e($level['name']) ?>"><i data-lucide="ellipsis-vertical" aria-hidden="true"></i></button>
+                                <ul class="dropdown-menu gmf-row-menu" role="menu" aria-label="More actions for <?= gmf_e($level['name']) ?>">
+                                    <li role="none">
+                                        <button type="button" class="dropdown-item w-p100" role="menuitem" data-gmf-open-modal="gmf-modal-level" data-gmf-level-duplicate><i data-lucide="copy" aria-hidden="true"></i> <span>Duplicate</span></button>
+                                    </li>
+                                    <li role="none">
+                                        <button type="button" class="dropdown-item w-p100" role="menuitem" data-gmf-level-action="toggle-status"<?= $isFirst ? ' disabled title="The first level can\'t be disabled — every learner starts here."' : '' ?>><i data-lucide="<?= $level['active'] ? 'pause' : 'play' ?>" aria-hidden="true"></i> <span><?= $level['active'] ? 'Disable' : 'Enable' ?></span></button>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+    <div data-gmf-levels-empty hidden>
+        <?php gmf_empty_state('search-x', 'No levels found', 'Try a different search.'); ?>
+    </div>
+    <div class="gmf-table-footer">
+        <span class="gmf-table-footer__count" data-gmf-levels-count aria-live="polite">Showing <?= $levelCount ?> of <?= $levelCount ?> level<?= $levelCount === 1 ? '' : 's' ?></span>
+        <nav class="gmf-pagination gmf-pagination--compact" aria-label="Levels pagination" data-gmf-levels-pager></nav>
+    </div>
+    <p class="gmf-sr-only" aria-live="polite" data-gmf-levels-status></p>
+</section>
 
 <?php
 // One modal for Create and Edit: gamification-admin.js (initLevelForm)

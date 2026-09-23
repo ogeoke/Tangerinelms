@@ -1463,9 +1463,17 @@
     font-weight: 700;
 }
 
-.gmf-rb-kw--when { color: var(--gmf-rb-when); }
-.gmf-rb-kw--if { color: var(--gmf-rb-if); }
-.gmf-rb-kw--then { color: var(--gmf-rb-then); }
+.gmf-rb-kw--when {
+    color: var(--gmf-rb-when);
+}
+
+.gmf-rb-kw--if {
+    color: var(--gmf-rb-if);
+}
+
+.gmf-rb-kw--then {
+    color: var(--gmf-rb-then);
+}
 
 .gmf-rb-placeholder {
     color: var(--gmf-ink-soft);
@@ -2688,14 +2696,37 @@
     min-width: 1100px;
 }
 
-.gmf-rules-col--rule { width: 18%; }
-.gmf-rules-col--trigger { width: 11%; }
-.gmf-rules-col--conditions { width: 14%; }
-.gmf-rules-col--reward { width: 10%; }
-.gmf-rules-col--frequency { width: 11%; }
-.gmf-rules-col--count { width: 8%; }
-.gmf-rules-col--status { width: 7%; }
-.gmf-rules-col--last { width: 9%; }
+.gmf-rules-col--rule {
+    width: 18%;
+}
+
+.gmf-rules-col--trigger {
+    width: 11%;
+}
+
+.gmf-rules-col--conditions {
+    width: 14%;
+}
+
+.gmf-rules-col--reward {
+    width: 10%;
+}
+
+.gmf-rules-col--frequency {
+    width: 11%;
+}
+
+.gmf-rules-col--count {
+    width: 8%;
+}
+
+.gmf-rules-col--status {
+    width: 7%;
+}
+
+.gmf-rules-col--last {
+    width: 9%;
+}
 
 .gmf-rule-cell {
     display: flex;

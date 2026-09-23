@@ -2152,6 +2152,202 @@
     color: var(--gmf-warning);
 }
 
+/* -------------------------------------------------------------------- Reward rules table */
+
+.gmf-filters--rules {
+    justify-content: space-between;
+}
+
+.gmf-filters__group {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.gmf-filters__count {
+    color: var(--gmf-ink-soft);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Same icon+input pill as the header's own date filter, reused for the
+   Rules search field rather than inventing a second input style. */
+.gmf-search-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid var(--gmf-border);
+    border-radius: var(--gmf-radius-sm);
+    background: var(--gmf-surface);
+    min-width: 220px;
+}
+
+.gmf-search-field i {
+    width: 15px;
+    height: 15px;
+    color: var(--gmf-ink-soft);
+    flex-shrink: 0;
+}
+
+.gmf-search-field input {
+    border: none;
+    background: none;
+    font-size: 13px;
+    color: var(--gmf-ink);
+    width: 100%;
+}
+
+.gmf-search-field:focus-within {
+    outline: 2px solid var(--gmf-primary);
+    outline-offset: 1px;
+}
+
+.gmf-search-field input:focus-visible {
+    outline: none;
+}
+
+.gmf-rules-card {
+    margin-bottom: 20px;
+}
+
+.gmf-rules-table {
+    min-width: 980px;
+}
+
+.gmf-rule-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.gmf-rule-cell .gmf-muted {
+    font-size: 12px;
+}
+
+.gmf-event-chip--neutral {
+    background: var(--gmf-surface-muted);
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-reward-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.gmf-reward-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.gmf-chip--dot {
+    gap: 6px;
+}
+
+.gmf-chip--dot::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+}
+
+/* The shared .gmf-chip--status-disabled is a neutral gray everywhere else
+   it's used (Badges, Achievements, Activity, ...); Reward Rules alone
+   calls for the reference design's red/pink "Disabled" pill, so it's
+   overridden only inside this table rather than changed globally. */
+.gmf-rules-table .gmf-chip--status-disabled {
+    background: var(--gmf-danger-soft);
+    color: var(--gmf-danger);
+}
+
+.gmf-row-menu-wrap {
+    display: inline-flex;
+}
+
+/* Positioned in JS (gamification-admin.js) via getBoundingClientRect(),
+   the same technique used for the Overview header's period menu - see the
+   ".gmf-period-menu" comment above for why a real Bootstrap dropdown-menu
+   class is reused instead of a bespoke popup. */
+.gmf-row-menu {
+    position: fixed;
+    z-index: 1060;
+    min-width: 160px;
+}
+
+.gmf-row-menu .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.gmf-row-menu .dropdown-item i {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
+@media (max-width: 720px) {
+    .gmf-rules-table tbody tr[hidden] {
+        display: none !important;
+    }
+}
+
+.gmf-abuse-grid {
+    margin-top: 4px;
+}
+
+.gmf-abuse-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid var(--gmf-border);
+    border-radius: var(--gmf-radius-md);
+    background: var(--gmf-surface-muted);
+}
+
+.gmf-abuse-item__icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.gmf-abuse-item__icon i {
+    width: 16px;
+    height: 16px;
+}
+
+.gmf-abuse-item__code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    color: var(--gmf-primary-ink);
+    margin-bottom: 2px;
+}
+
+.gmf-abuse-item__desc {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gmf-ink);
+}
+
 /* -------------------------------------------------------------------- Utility */
 
 .gmf-hidden {

@@ -155,14 +155,36 @@ class GamificationMockData
         ];
     }
 
+    /**
+     * The 8 rules shown on the Reward Rules admin page, in the normalized
+     * event-style terminology (`course.completed`, not "Course Completed")
+     * used by the approved visual reference. Still Phase 2 mock UI only -
+     * no RuleEngine reads this naming yet.
+     */
     public static function rules(): array
     {
         return [
-            ['id' => 1, 'name' => 'Leadership Fundamentals completion bonus', 'trigger' => 'Course Completed', 'conditions_summary' => 'Course = Leadership Fundamentals', 'reward_summary' => '+500 XP, Award "Course Master"', 'frequency' => 'Once', 'status' => 'Active', 'times_triggered' => 42],
-            ['id' => 2, 'name' => 'High score quiz bonus', 'trigger' => 'Quiz Passed', 'conditions_summary' => 'Score >= 90%', 'reward_summary' => '+150 XP', 'frequency' => 'Repeatable', 'status' => 'Active', 'times_triggered' => 318],
-            ['id' => 3, 'name' => 'Seven day streak reward', 'trigger' => 'Qualifying Activity', 'conditions_summary' => '7 consecutive qualifying days', 'reward_summary' => '+300 XP, Award "Seven Day Streak"', 'frequency' => 'Once per achievement', 'status' => 'Active', 'times_triggered' => 67],
-            ['id' => 4, 'name' => 'Daily login XP', 'trigger' => 'User Login', 'conditions_summary' => 'First login of the day', 'reward_summary' => '+10 XP', 'frequency' => 'Once per day', 'status' => 'Active', 'times_triggered' => 5210],
-            ['id' => 5, 'name' => 'Certificate earned bonus', 'trigger' => 'Certificate Issued', 'conditions_summary' => '(no conditions)', 'reward_summary' => '+200 XP', 'frequency' => 'Repeatable', 'status' => 'Disabled', 'times_triggered' => 156],
+            ['id' => 1, 'name' => 'Course Completion Reward', 'description' => 'Award XP when a learner completes a course', 'trigger' => 'course.completed', 'conditions' => null, 'xp' => 500, 'reward_badge' => 'Course Finisher', 'reward_badge_color' => 'blue', 'frequency' => 'Once per learner per course', 'times_triggered' => 1482, 'status' => 'Active', 'last_triggered' => '2026-09-16 07:02'],
+            ['id' => 2, 'name' => 'Daily Login', 'description' => 'Reward XP for daily platform login', 'trigger' => 'user.login', 'conditions' => null, 'xp' => 25, 'reward_badge' => null, 'reward_badge_color' => null, 'frequency' => 'Once per day', 'times_triggered' => 9204, 'status' => 'Active', 'last_triggered' => '2026-09-16 06:58'],
+            ['id' => 3, 'name' => 'Quiz Pass (80%+)', 'description' => 'Award XP and badge when quiz passed', 'trigger' => 'quiz.passed', 'conditions' => 'Score >= 80%', 'xp' => 200, 'reward_badge' => 'Quiz Master', 'reward_badge_color' => 'purple', 'frequency' => 'Repeatable', 'times_triggered' => 2310, 'status' => 'Active', 'last_triggered' => '2026-09-15 18:41'],
+            ['id' => 4, 'name' => 'Perfect Quiz Bonus', 'description' => 'Extra reward for perfect quiz score', 'trigger' => 'quiz.perfect', 'conditions' => null, 'xp' => 100, 'reward_badge' => 'Perfect Score', 'reward_badge_color' => 'amber', 'frequency' => 'Repeatable', 'times_triggered' => 318, 'status' => 'Active', 'last_triggered' => '2026-09-15 16:20'],
+            ['id' => 5, 'name' => 'Leadership Track Bonus', 'description' => 'Reward for completing leadership courses', 'trigger' => 'course.completed', 'conditions' => 'Course is Leadership Fundamentals', 'xp' => 500, 'reward_badge' => 'Knowledge Seeker', 'reward_badge_color' => 'violet', 'frequency' => 'Once per learner', 'times_triggered' => 214, 'status' => 'Active', 'last_triggered' => '2026-09-14 11:07'],
+            ['id' => 6, 'name' => 'Certificate Earned', 'description' => 'Award XP when a certificate is issued', 'trigger' => 'certificate.earned', 'conditions' => null, 'xp' => 300, 'reward_badge' => null, 'reward_badge_color' => null, 'frequency' => 'Once per learner per course', 'times_triggered' => 640, 'status' => 'Active', 'last_triggered' => '2026-09-16 05:12'],
+            ['id' => 7, 'name' => 'Poll Participation', 'description' => 'Reward XP for participating in a poll', 'trigger' => 'poll.completed', 'conditions' => null, 'xp' => 50, 'reward_badge' => null, 'reward_badge_color' => null, 'frequency' => 'Once per learner', 'times_triggered' => 1120, 'status' => 'Active', 'last_triggered' => '2026-09-16 06:44'],
+            ['id' => 8, 'name' => 'Streak Milestone', 'description' => 'Reward for consecutive learning days', 'trigger' => 'streak.day', 'conditions' => 'Consecutive days >= 7', 'xp' => 450, 'reward_badge' => 'Seven Day Streak', 'reward_badge_color' => 'green', 'frequency' => 'Once per achievement', 'times_triggered' => 87, 'status' => 'Disabled', 'last_triggered' => '2026-09-09 08:15'],
+        ];
+    }
+
+    /** The abuse-protection frequency policies shown below the Reward Rules table. */
+    public static function ruleFrequencyPolicies(): array
+    {
+        return [
+            ['code' => 'once', 'description' => 'Once per learner', 'icon' => 'user', 'color' => 'blue'],
+            ['code' => 'once_per_course', 'description' => 'Once per learner per course', 'icon' => 'book-open', 'color' => 'purple'],
+            ['code' => 'once_per_day', 'description' => 'Once per day', 'icon' => 'calendar', 'color' => 'green'],
+            ['code' => 'once_per_achievement', 'description' => 'Once per achievement', 'icon' => 'trophy', 'color' => 'amber'],
+            ['code' => 'repeatable', 'description' => 'Repeatable', 'icon' => 'repeat-2', 'color' => 'cyan'],
+            ['code' => 'cooldown / max_per_learner', 'description' => 'Optional cooldown hours and a lifetime cap per learner', 'icon' => 'clock', 'color' => 'pink'],
         ];
     }
 

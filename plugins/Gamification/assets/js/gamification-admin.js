@@ -122,6 +122,180 @@
         updateSummary();
     }
 
+    // ---------------------------------------------------------- Reward rules table
+    // Search/status filtering and the per-row "..." menu (Enable/Disable,
+    // Duplicate, Delete) for the Reward Rules table. All state lives in the
+    // DOM (data-gmf-rule-status / data-gmf-rule-search on each <tr>) and
+    // nothing is persisted - Phase 2 mock UI only.
+    function initRulesTable() {
+        var table = document.querySelector('[data-gmf-rules-table]');
+        if (!table) return;
+
+        var searchInput = document.getElementById('gmf-rules-search');
+        var statusSelect = document.getElementById('gmf-rules-status');
+        var countEl = document.querySelector('[data-gmf-rules-count]');
+        var wrap = document.querySelector('[data-gmf-rules-wrap]');
+        var emptyState = document.querySelector('[data-gmf-rules-empty]');
+
+        var openMenu = null;
+        var openTrigger = null;
+
+        function closeRowMenu() {
+            if (openMenu) {
+                openMenu.classList.remove('show');
+                openMenu.style.top = '';
+                openMenu.style.left = '';
+            }
+            if (openTrigger) openTrigger.setAttribute('aria-expanded', 'false');
+            openMenu = null;
+            openTrigger = null;
+        }
+
+        function openRowMenu(trigger, menu) {
+            closeRowMenu();
+            menu.classList.add('show');
+            var rect = trigger.getBoundingClientRect();
+            var menuWidth = menu.offsetWidth;
+            var left = Math.max(8, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 8));
+            menu.style.top = Math.round(rect.bottom + 4) + 'px';
+            menu.style.left = Math.round(left) + 'px';
+            trigger.setAttribute('aria-expanded', 'true');
+            openMenu = menu;
+            openTrigger = trigger;
+        }
+
+        function applyFilters() {
+            if (!searchInput || !statusSelect || !countEl) return;
+            var query = searchInput.value.trim().toLowerCase();
+            var status = statusSelect.value;
+            var rows = [].slice.call(table.querySelectorAll('tbody tr[data-gmf-rule-row]'));
+            var visible = 0;
+            rows.forEach(function (row) {
+                var matchesQuery = !query || (row.getAttribute('data-gmf-rule-search') || '').indexOf(query) !== -1;
+                var matchesStatus = status === 'all' || row.getAttribute('data-gmf-rule-status') === status;
+                var show = matchesQuery && matchesStatus;
+                row.hidden = !show;
+                if (show) visible += 1;
+            });
+            countEl.textContent = visible + (visible === 1 ? ' rule' : ' rules');
+            if (wrap) wrap.hidden = visible === 0;
+            if (emptyState) emptyState.hidden = visible !== 0;
+        }
+
+        function setRowStatus(row, status) {
+            row.setAttribute('data-gmf-rule-status', status.toLowerCase());
+            var pill = row.querySelector('[data-gmf-rule-status-pill]');
+            if (pill) {
+                pill.className = 'gmf-chip gmf-chip--dot gmf-chip--status-' + status.toLowerCase();
+                pill.textContent = status;
+            }
+            var toggleBtn = row.querySelector('[data-gmf-rule-action="toggle-status"]');
+            if (toggleBtn) {
+                var isActive = status === 'Active';
+                toggleBtn.innerHTML = '<i data-lucide="' + (isActive ? 'pause' : 'play') + '" aria-hidden="true"></i> <span>' + (isActive ? 'Disable' : 'Enable') + '</span>';
+            }
+            window.Gamification.refreshIcons();
+        }
+
+        function duplicateRow(row) {
+            var clone = row.cloneNode(true);
+            var nameEl = clone.querySelector('[data-gmf-rule-name]');
+            if (nameEl) nameEl.textContent = nameEl.textContent + ' (Copy)';
+            clone.setAttribute('data-gmf-rule-search', (clone.getAttribute('data-gmf-rule-search') || '') + ' copy');
+            var menu = clone.querySelector('.gmf-row-menu');
+            if (menu) { menu.classList.remove('show'); menu.style.top = ''; menu.style.left = ''; }
+            var trigger = clone.querySelector('[data-gmf-row-menu-trigger]');
+            if (trigger) trigger.setAttribute('aria-expanded', 'false');
+            row.insertAdjacentElement('afterend', clone);
+        }
+
+        function confirmDelete(row) {
+            var nameEl = row.querySelector('[data-gmf-rule-name]');
+            var name = nameEl ? nameEl.textContent : 'this rule';
+
+            function remove() {
+                row.remove();
+                applyFilters();
+            }
+
+            if (typeof window.Swal !== 'undefined') {
+                window.Swal.fire({
+                    title: 'Delete "' + name + '"?',
+                    text: 'This only removes the mock rule from this preview - nothing is deleted from a database.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Delete',
+                    cancelButtonText: 'Cancel',
+                    buttonsStyling: false,
+                    customClass: { confirmButton: 'gmf-btn gmf-btn--danger gmf-btn--sm', cancelButton: 'gmf-btn gmf-btn--ghost gmf-btn--sm' },
+                }).then(function (result) {
+                    if (result.isConfirmed) remove();
+                });
+            } else if (window.confirm('Delete "' + name + '"? This only affects this mock preview.')) {
+                remove();
+            }
+        }
+
+        table.addEventListener('click', function (event) {
+            var menuTrigger = event.target.closest('[data-gmf-row-menu-trigger]');
+            if (menuTrigger) {
+                event.preventDefault();
+                event.stopPropagation();
+                var menu = menuTrigger.parentElement.querySelector('.gmf-row-menu');
+                if (!menu) return;
+                if (openMenu === menu) {
+                    closeRowMenu();
+                } else {
+                    openRowMenu(menuTrigger, menu);
+                }
+                return;
+            }
+
+            var action = event.target.closest('[data-gmf-rule-action]');
+            if (!action) return;
+            event.preventDefault();
+            var row = action.closest('tr');
+            var kind = action.getAttribute('data-gmf-rule-action');
+            closeRowMenu();
+
+            if (kind === 'toggle-status') {
+                setRowStatus(row, row.getAttribute('data-gmf-rule-status') === 'active' ? 'Disabled' : 'Active');
+                applyFilters();
+            } else if (kind === 'duplicate') {
+                duplicateRow(row);
+                applyFilters();
+            } else if (kind === 'delete') {
+                confirmDelete(row);
+            }
+        });
+
+        document.addEventListener('click', function (event) {
+            if (!openMenu) return;
+            if (openMenu.contains(event.target) || (openTrigger && openTrigger.contains(event.target))) return;
+            closeRowMenu();
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && openMenu) {
+                var trigger = openTrigger;
+                closeRowMenu();
+                if (trigger) trigger.focus();
+            }
+        });
+        window.addEventListener('resize', closeRowMenu);
+        window.addEventListener('scroll', closeRowMenu, true);
+
+        if (searchInput) searchInput.addEventListener('input', applyFilters);
+        if (statusSelect) statusSelect.addEventListener('change', applyFilters);
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest('[data-gmf-rules-reset]')) return;
+            if (searchInput) searchInput.value = '';
+            if (statusSelect) statusSelect.value = 'all';
+            applyFilters();
+        });
+
+        applyFilters();
+    }
+
     // -------------------------------------------------------- Challenge wizard
     function initChallengeWizard() {
         var wizard = document.querySelector('[data-gmf-wizard]');
@@ -224,6 +398,7 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         initRuleBuilder();
+        initRulesTable();
         initChallengeWizard();
         initDemoForms();
         initManualAdjustment();

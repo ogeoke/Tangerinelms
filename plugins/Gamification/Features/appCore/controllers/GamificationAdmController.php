@@ -47,7 +47,7 @@ class GamificationAdmController extends AdmController
 
     public function rules()
     {
-        $this->render('rules', ['gmfTitle' => 'Rules', 'gmfSubtitle' => 'Define WHEN / IF / THEN reward rules.', 'active' => 'rules', 'rules' => GamificationMockData::rules(), 'events' => GamificationMockData::ruleEventOptions(), 'fields' => GamificationMockData::ruleFieldOptions(), 'operators' => GamificationMockData::ruleOperatorOptions(), 'badges' => GamificationMockData::badges()]);
+        $this->render('rules', ['gmfTitle' => 'Reward rules', 'gmfSubtitle' => 'Award points and badges when LMS events occur — no code required.', 'active' => 'rules', 'rules' => GamificationMockData::rules(), 'frequencyPolicies' => GamificationMockData::ruleFrequencyPolicies(), 'events' => GamificationMockData::ruleEventOptions(), 'fields' => GamificationMockData::ruleFieldOptions(), 'operators' => GamificationMockData::ruleOperatorOptions(), 'badges' => GamificationMockData::badges()]);
     }
 
     public function xppoints()

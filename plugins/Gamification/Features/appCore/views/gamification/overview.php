@@ -39,7 +39,6 @@ $defaultPeriod = $xpChartData['week'];
                             <option value="<?= gmf_e($key) ?>" <?= $key === 'week' ? 'selected' : '' ?>><?= gmf_e($period['label']) ?></option>
                         <?php endforeach; ?>
                     </select>
-                    <i data-lucide="chevron-down" aria-hidden="true" class="gmf-select-wrap__chevron"></i>
                 </label>
             </div>
             <div class="gmf-chart-container">

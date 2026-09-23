@@ -50,6 +50,17 @@ include __DIR__ . '/partials/_page-open.php';
 <section class="gmf-card gmf-rules-card">
     <div class="gmf-table-wrap" data-gmf-rules-wrap>
         <table class="gmf-table gmf-rules-table" data-gmf-rules-table>
+            <colgroup>
+                <col class="gmf-rules-col--rule">
+                <col class="gmf-rules-col--trigger">
+                <col class="gmf-rules-col--conditions">
+                <col class="gmf-rules-col--reward">
+                <col class="gmf-rules-col--frequency">
+                <col class="gmf-rules-col--count">
+                <col class="gmf-rules-col--status">
+                <col class="gmf-rules-col--last">
+                <col class="gmf-table__actions-col">
+            </colgroup>
             <thead>
             <tr>
                 <th>Rule</th>
@@ -60,7 +71,7 @@ include __DIR__ . '/partials/_page-open.php';
                 <th>Times Triggered</th>
                 <th>Status</th>
                 <th>Last Triggered</th>
-                <th><span class="gmf-sr-only">Actions</span></th>
+                <th class="gmf-table__actions-col">Actions</th>
             </tr>
             </thead>
             <tbody>
@@ -95,22 +106,24 @@ include __DIR__ . '/partials/_page-open.php';
                         <span class="gmf-chip gmf-chip--dot <?= gmf_status_class($rule['status']) ?>" data-gmf-rule-status-pill><?= gmf_e($rule['status']) ?></span>
                     </td>
                     <td data-label="Last Triggered"><?= gmf_e($lastTriggered->format('d M Y')) ?>,<br><?= gmf_e($lastTriggered->format('H:i')) ?></td>
-                    <td data-label="" class="gmf-table__actions">
-                        <button type="button" class="gmf-btn gmf-btn--ghost gmf-btn--sm" data-gmf-open-modal="gmf-modal-rule">Edit</button>
-                        <div class="gmf-row-menu-wrap">
-                            <button type="button" class="gmf-btn gmf-btn--ghost gmf-btn--sm gmf-btn--icon" data-gmf-row-menu-trigger aria-haspopup="true" aria-expanded="false" aria-label="More actions for <?= gmf_e($rule['name']) ?>"><i data-lucide="ellipsis" aria-hidden="true"></i></button>
-                            <ul class="dropdown-menu gmf-row-menu" role="menu" aria-label="More actions for <?= gmf_e($rule['name']) ?>">
-                                <li role="none">
-                                    <button type="button" class="dropdown-item w-p100" role="menuitem" data-gmf-rule-action="toggle-status"><i data-lucide="<?= $rule['status'] === 'Active' ? 'pause' : 'play' ?>" aria-hidden="true"></i> <span><?= $rule['status'] === 'Active' ? 'Disable' : 'Enable' ?></span></button>
-                                </li>
-                                <li role="none">
-                                    <button type="button" class="dropdown-item w-p100" role="menuitem" data-gmf-rule-action="duplicate"><i data-lucide="copy" aria-hidden="true"></i> <span>Duplicate</span></button>
-                                </li>
-                                <li role="none"><hr class="dropdown-divider"></li>
-                                <li role="none">
-                                    <button type="button" class="dropdown-item w-p100 text-danger" role="menuitem" data-gmf-rule-action="delete"><i data-lucide="trash-2" aria-hidden="true"></i> <span>Delete</span></button>
-                                </li>
-                            </ul>
+                    <td data-label="Actions" class="gmf-table__actions-col">
+                        <div class="gmf-table-actions">
+                            <button type="button" class="gmf-btn gmf-btn--ghost gmf-btn--sm" data-gmf-open-modal="gmf-modal-rule">Edit</button>
+                            <div class="gmf-row-menu-wrap">
+                                <button type="button" class="gmf-btn gmf-btn--ghost gmf-btn--sm gmf-btn--icon" data-gmf-row-menu-trigger aria-haspopup="true" aria-expanded="false" aria-label="More actions for <?= gmf_e($rule['name']) ?>"><i data-lucide="ellipsis" aria-hidden="true"></i></button>
+                                <ul class="dropdown-menu gmf-row-menu" role="menu" aria-label="More actions for <?= gmf_e($rule['name']) ?>">
+                                    <li role="none">
+                                        <button type="button" class="dropdown-item w-p100" role="menuitem" data-gmf-rule-action="toggle-status"><i data-lucide="<?= $rule['status'] === 'Active' ? 'pause' : 'play' ?>" aria-hidden="true"></i> <span><?= $rule['status'] === 'Active' ? 'Disable' : 'Enable' ?></span></button>
+                                    </li>
+                                    <li role="none">
+                                        <button type="button" class="dropdown-item w-p100" role="menuitem" data-gmf-rule-action="duplicate"><i data-lucide="copy" aria-hidden="true"></i> <span>Duplicate</span></button>
+                                    </li>
+                                    <li role="none"><hr class="dropdown-divider"></li>
+                                    <li role="none">
+                                        <button type="button" class="dropdown-item w-p100 text-danger" role="menuitem" data-gmf-rule-action="delete"><i data-lucide="trash-2" aria-hidden="true"></i> <span>Delete</span></button>
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
                     </td>
                 </tr>

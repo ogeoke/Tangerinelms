@@ -87,7 +87,7 @@ function adviceList()
         if (sql_num_rows($re_advice) >= 1 && $mod_perm) {
             $out->add('<div class="table-container-over">'
                 . '<a" href="index.php?modname=advice&amp;op=addadvice" title="' . $lang->def('_ADD_ADVICE') . '">'
-                . '<i class="fa fa-file-circle-plus me-5"></i>'
+                . '<i data-lucide="file-plus-2" class="me-5"></i>'
                 . '<span>' . $lang->def('_ADD_ADVICE') . '</span></a>'
                 . '</div>');
         }
@@ -95,7 +95,7 @@ function adviceList()
             $out->add('<div class="list_block">'
                 . '<h2 class="heading">');
             if ($impo) {
-                $out->add('<i class="fa fa-exclamation-circle text-warning me-1" title="' . $lang->def('_IMPORTANT') . '"></i>');
+                $out->add('<i data-lucide="circle-alert" class="text-warning me-1" title="' . $lang->def('_IMPORTANT') . '"></i>');
             } else {
                 $out->add('');
             }
@@ -107,16 +107,16 @@ function adviceList()
                 . '<div class="actions">'
                 . '<ul class="link_list_inline">'
                 . '<li><a href="index.php?modname=advice&amp;op=archiveadvice&amp;idAdvice=' . $idA . '" title="' . $lang->def('_ARCHIVE_THIS_ADVICE') . ' : ' . $title . '">'
-                . '<i class="fa fa-archive me-1"></i>'
+                . '<i data-lucide="archive" class="me-1"></i>'
                 . $lang->def('_ALT_ARCHIVE') . '</a></li>');
             if ($mod_perm) {
                 $out->add('<li><a href="index.php?modname=advice&amp;op=modreader&amp;id_advice=' . $idA . '&amp;load=1" title="' . $lang->def('_VIEW_PERMISSION') . ' : ' . $title . '">'
-                    . '<i class="fa fa-user-plus me-1"></i>Assign User</a></li>'
+                    . '<i data-lucide="user-plus" class="me-1"></i>Assign User</a></li>'
                     . '<li><a href="index.php?modname=advice&amp;op=modadvice&amp;idAdvice=' . $idA . '" title="' . $lang->def('_MOD') . ' : ' . $title . '">'
-                    . '<i class="fa fa-edit me-1"></i>'
+                    . '<i data-lucide="pencil" class="me-1"></i>'
                     . $lang->def('_MOD') . '</a></li>'
                     . '<li><a href="index.php?modname=advice&amp;op=deladvice&amp;idAdvice=' . $idA . '" title="' . $lang->def('_DEL') . ' : ' . $title . '">'
-                    . '<i class="fa fa-trash me-1"></i>'
+                    . '<i data-lucide="trash-2" class="me-1"></i>'
                     . $lang->def('_DEL') . '</a></li>');
             }
             $out->add(
@@ -130,7 +130,7 @@ function adviceList()
     if ($mod_perm) {
         cout('<br/><div class="table-container-below">
 			<a href="index.php?modname=advice&amp;op=addadvice" title="' . $lang->def('_ADD_ADVICE') . '">
-			<i class="fa fa-file-circle-plus me-1"></i><span>' . $lang->def('_ADD_ADVICE') . '</span></a>
+			<i data-lucide="file-plus-2" class="me-1"></i><span>' . $lang->def('_ADD_ADVICE') . '</span></a>
 		</div>', 'content');
 
         require_once _base_ . '/lib/lib.dialog.php';
@@ -347,12 +347,13 @@ function insadvice()
         "
         INSERT INTO %s_advice
         (idCourse, author, title, description, posted, important)
-        VALUES (%d, %d, '%s', $description, '%s', %d)
+        VALUES (%d, %d, '%s', %s, '%s', %d)
         ",
         $GLOBALS['prefix_lms'],
         (int)$session->get('idCourse'),
         (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
         sanitizeData($_REQUEST['title']),
+        $description,
         date('Y-m-d H:i:s'),
         (int)$impo
     );
@@ -502,12 +503,13 @@ function upadvice()
         "
         UPDATE %s_advice
         SET title = '%s',
-            description = $description,
+            description = %s,
             important = %d
         WHERE idAdvice = %d
         ",
         $GLOBALS['prefix_lms'],
         sanitizeData($_REQUEST['title']),
+        $description,
         isset($_REQUEST['impo']) ? 1 : 0,
         (int) $_REQUEST['idAdvice']
     );

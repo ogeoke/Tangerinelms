@@ -65,8 +65,8 @@ YAHOO.util.Event.onDOMReady(function() {
 </div>
 <?php
 
-$icon_mod = '<span title="' . Lang::t('_MOD', 'standard') . '"><i class="fa fa-edit me-2"></i></span>';
-$icon_del = '<span title="' . Lang::t('_DEL', 'standard') . '"><i class="fa fa-trash me-2"></i></span>';
+$icon_mod = '<span title="' . Lang::t('_MOD', 'standard') . '"><i data-lucide="pencil" class="me-2"></i></span>';
+$icon_del = '<span title="' . Lang::t('_DEL', 'standard') . '"><i data-lucide="trash-2" class="me-2"></i></span>';
 
 $columns = [
     ['key' => 'name', 'label' => Lang::t('_NAME', 'standard'), 'sortable' => true],
@@ -97,12 +97,12 @@ $params = [
 if ($permissions['add']) {
     $rel_action_over = '<a id="add_group_over" '
         . 'href="index.php?r=adm/functionalroles/add_group" title="' . Lang::t('_ADD', 'fncroles') . '">'
-        . '<i class="fa fa-file-circle-plus me-5"></i>'
+        . '<i data-lucide="file-plus-2" class="me-5"></i>'
         . '<span>' . Lang::t('_ADD', 'fncroles') . '</span></a>';
 
     $rel_action_bottom = '<a id="add_group_bottom" '
         . 'href="index.php?r=adm/functionalroles/add_group" title="' . Lang::t('_ADD', 'fncroles') . '">'
-        . '<i class="fa fa-file-circle-plus me-5"></i>'
+        . '<i data-lucide="file-plus-2" class="me-5"></i>'
         . '<span>' . Lang::t('_ADD', 'fncroles') . '</span></a>';
 
     $params['rel_actions'] = [$rel_action_over, $rel_action_bottom];

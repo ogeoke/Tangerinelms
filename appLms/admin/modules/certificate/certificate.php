@@ -79,17 +79,17 @@ function certificate()
 //        $type_h[] = 'image';
 //    }
 
-    $cont_h[] = '<i class="fa fa-eye" title="' . Lang::t('_PREVIEW', 'certificate') . '"></i>';
+    $cont_h[] = '<i data-lucide="eye" title="' . Lang::t('_PREVIEW', 'certificate') . '"></i>';
     $type_h[] = 'image';
 
     if ($mod_perm) {
-        $cont_h[] = '<i class="fa fa-print" title="' . Lang::t('_CERTIFICATE_VIEW_CAPTION', 'certificate') . '"></i>';
+        $cont_h[] = '<i data-lucide="printer" title="' . Lang::t('_CERTIFICATE_VIEW_CAPTION', 'certificate') . '"></i>';
         $type_h[] = 'image';
 
-        $cont_h[] = '<i class="fa fa-edit" title="' . Lang::t('_MOD', 'certificate') . '"></i>';
+        $cont_h[] = '<i data-lucide="pencil" title="' . Lang::t('_MOD', 'certificate') . '"></i>';
         $type_h[] = 'image';
 
-        $cont_h[] = '<i class="fa fa-trash" title="' . Lang::t('_DEL', 'certificate') . '"></i>';
+        $cont_h[] = '<i data-lucide="trash-2" title="' . Lang::t('_DEL', 'certificate') . '"></i>';
         $type_h[] = 'image';
     }
 
@@ -110,28 +110,28 @@ function certificate()
 //        }
 
 //        $cont[] = '<a href="index.php?modname=certificate&amp;op=preview&amp;id_certificate=' . $id_certificate . '&of_platform=' . $currentPlatform . '" title="' . Lang::t('_PREVIEW', 'certificate') . '">'
-//        . '<i class="fa fa-eye"></i>'
+//        . '<i data-lucide="eye"></i>'
 //        . '</a>';
 
         $cont[] = '<a href="javascript:void(0);" 
               class="certificate-preview-btn"
               data-certificate-id="' . (int)$id_certificate . '"
               title="' . Lang::t('_PREVIEW', 'certificate') . '">
-                <i class="fa fa-eye"></i>
+                <i data-lucide="eye"></i>
           </a>';
 
 
         if ($mod_perm) {
             $cont[] = '<a href="index.php?modname=certificate&amp;op=report_certificate&amp;of_platform=lms&amp;id_certificate=' . $id_certificate . '&of_platform=' . $currentPlatform . '" title="' . Lang::t('_CERTIFICATE_VIEW_CAPTION', 'certificate') . '">'
-                    . '<i class="fa fa-print"></i>'
+                    . '<i data-lucide="printer"></i>'
                     . '</a>';
 
             $cont[] = '<a href="index.php?modname=certificate&amp;op=modcertificate&amp;id_certificate=' . $id_certificate . '&of_platform=' . $currentPlatform . '" title="' . Lang::t('_MOD', 'certificate') . '">'
-                    . '<i class="fa fa-edit"></i>'
+                    . '<i data-lucide="pencil"></i>'
                     . '</a>';
 
             $cont[] = '<a href="index.php?modname=certificate&amp;op=delcertificate&amp;id_certificate=' . $id_certificate . '&of_platform=' . $currentPlatform . '" title="' . Lang::t('_DEL', 'certificate') . '">'
-                    . '<i class="fa fa-trash"></i>'
+                    . '<i data-lucide="trash-2"></i>'
                     . '</a>';
         }
 
@@ -144,7 +144,7 @@ function certificate()
     if ($mod_perm) {
         $tb->addActionAdd(
             '<a href="index.php?modname=certificate&amp;op=addcertificate&amp;of_platform=' . $currentPlatform . '" title="' . $lang->def('_ADD') . '">'
-            . '<i class="fa fa-file-circle-plus me-5"></i> '
+            . '<i data-lucide="file-plus-2" class="me-5"></i> '
             . '<span>' . $lang->def('_ADD') . '</span></a>'
         );
     }
@@ -493,15 +493,15 @@ function showCertificateForm($load = false){
     $out->add(
         '<div class="tangerine-certificate-header">
             <div class="tangerine-certificate-header__back">
-                <a href="index.php?modname=certificate&op=certificate&of_platform=lms" class="tangerine-back-link" id="backBtn" title="Back"><i class="fa  fa-arrow-left"></i> </a>
+                <a href="index.php?modname=certificate&op=certificate&of_platform=lms" class="tangerine-back-link" id="backBtn" title="Back"><i data-lucide="chevron-left"></i> </a>
             </div>
             <span class="tangerine-certificate-header__title">Certificate Builder</span>
 		    <div class="masterstudy-certificate-header__actions">
                 <button class="forma-button forma-button-v1 me-1" id="preview-certificate-btn">
-                    <i class="fa fa-eye me-1"></i>Preview
+                    <i data-lucide="eye" class="me-1"></i>Preview
                 </button>
                 <button class="forma-button" id="save-certificate-btn">
-                    <i class="fa fa-save me-1"></i>Save Certificate
+                    <i data-lucide="save" class="me-1"></i>Save Certificate
                 </button>
             </div>
         </div>
@@ -525,7 +525,7 @@ function showCertificateForm($load = false){
                 </div>     
             </div>
             <div class="tangerine-certificate_controls__toggler" data-toggle="control-sidebar">
-                <i class="fa fa-bars fs-5 me-2"></i>
+                <i data-lucide="menu" class="fs-5 me-2"></i>
                 <span>
                     Elements &amp; Backgrounds
                 </span>
@@ -716,11 +716,11 @@ function showCertificateForm($load = false){
                                      class="tangerine-certificate-controls__background-image-preview" 
                                      alt="Background preview">
                                 <button type="button" class="tangerine-certificate-controls__background-image-delete">
-                                    <i class="fa fa-trash"></i>
+                                    <i data-lucide="trash-2"></i>
                                 </button>
                             </div>
                             <small class="text-muted d-block mt-2">
-                                <i class="fa fa-info-circle me-1"></i>
+                                <i data-lucide="info" class="me-1"></i>
                                 Use A4 ratio image (<b>Landscape</b> or <b>Portrait</b>), 
                                 <b>300dpi</b> for best quality. Max size: <b>2MB</b>, JPG only.<br>
                                 We recommend using images with the following sizes for optimal quality:<br>
@@ -1401,7 +1401,7 @@ function print_certificate()
 
     $cert = new Certificate();
 
-    $subs = $cert->getSubstitutionArray($id_user, $id_course);
+    $subs = $cert->getSubstitutionArray($id_user, $id_course, 0, $id_certificate);
 
     $cert->generate_certificate($id_certificate, $id_user, $id_course, $subs,true);
 //    $cert->send_certificate($id_certificate, $id_user, $id_course, $subs, false, true);

@@ -6,4 +6,5 @@
     <version>1.0</version>
     <description>Jitsimeet Video Conferencing Plugin Module</description>
     <category>jitsimeet</category>
+    <icon>users</icon>
 </plugin_manifest>

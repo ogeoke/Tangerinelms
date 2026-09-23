@@ -28,6 +28,12 @@
     <script type="text/javascript"
             src="{{ Layout_getPath() }}script/clientconfig.js?v={{ Template_getVersion() }}"></script>
     <script type="text/javascript" src="{{ Layout_getPath() }}script/base.js?v={{ Template_getVersion() }}"></script>
+    <script type="text/javascript" src="{{ Layout_getPath() }}script/lucide.min.js?v={{ Template_getVersion() }}" defer></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+        });
+    </script>
     {% if Layout_getClientScript() is not empty %}
         <script type="text/javascript" src="{{ Layout_getClientScript() }}?v={{ Template_getVersion() }}"></script>
     {% endif %}
@@ -267,6 +273,7 @@
 </script>
 
 
+{% if googleTranslateEnabled %}
 <script type="text/javascript">
     // Available languages
     const LANG_DATA = {
@@ -515,6 +522,7 @@
 
     }, true);
 </script>
+{% endif %}
 
 </body>
 </html>

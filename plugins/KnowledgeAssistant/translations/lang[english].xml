@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<LANGUAGES>
+    <DATE>20260828</DATE>
+    <LANG id="english">
+        <lang_code>english</lang_code>
+        <lang_description>English</lang_description>
+        <lang_charset>utf-8</lang_charset>
+        <lang_browsercode>en</lang_browsercode>
+        <lang_direction>ltr</lang_direction>
+        <platform id="all">
+            <module id="menu">
+                <key id="knowledgeassistant&amp;_KNOWLEDGE_ASSISTANT" attributes="" save_date="2026-08-28 00:00:00">
+                    <![CDATA[Knowledge AI Assistant]]>
+                </key>
+            </module>
+
+            <module id="standard">
+                <key id="knowledgeassistant&amp;_KNOWLEDGE_ASSISTANT" attributes="" save_date="2026-08-28 00:00:00">
+                    <![CDATA[Knowledge AI Assistant]]>
+                </key>
+            </module>
+
+            <module id="configuration">
+                <key id="knowledgeassistant&amp;_KNOWLEDGEASSISTANT" attributes="" save_date="2026-08-28 00:00:00">
+                    <![CDATA[Knowledge AI Assistant]]>
+                </key>
+                <key id="knowledgeassistant&amp;_KNOWLEDGEASSISTANT_ENABLED" attributes="" save_date="2026-08-28 00:00:00">
+                    <![CDATA[Enable Knowledge AI Assistant]]>
+                </key>
+                <key id="knowledgeassistant&amp;_KNOWLEDGEASSISTANT_PROVIDER" attributes="" save_date="2026-08-28 00:00:00">
+                    <![CDATA[AI Provider]]>
+                </key>
+                <key id="knowledgeassistant&amp;_KNOWLEDGEASSISTANT_API_KEY" attributes="" save_date="2026-08-28 00:00:00">
+                    <![CDATA[AI Provider API Key]]>
+                </key>
+                <key id="knowledgeassistant&amp;_KNOWLEDGEASSISTANT_MODEL" attributes="" save_date="2026-08-28 00:00:00">
+                    <![CDATA[AI Model]]>
+                </key>
+                <key id="knowledgeassistant&amp;_KNOWLEDGEASSISTANT_MAX_SOURCES" attributes="" save_date="2026-08-28 00:00:00">
+                    <![CDATA[Maximum Knowledge Sources]]>
+                </key>
+                <key id="knowledgeassistant&amp;_KNOWLEDGEASSISTANT_MAX_TOKENS" attributes="" save_date="2026-08-28 00:00:00">
+                    <![CDATA[Maximum Response Tokens]]>
+                </key>
+                <key id="knowledgeassistant&amp;_KNOWLEDGEASSISTANT_HISTORY_LIMIT" attributes="" save_date="2026-08-28 00:00:00">
+                    <![CDATA[Conversation History Messages]]>
+                </key>
+                <key id="knowledgeassistant&amp;_KNOWLEDGEASSISTANT_SHOW_SOURCES" attributes="" save_date="2026-08-28 00:00:00">
+                    <![CDATA[Show Knowledge Sources]]>
+                </key>
+                <key id="knowledgeassistant&amp;_KNOWLEDGEASSISTANT_GROUNDED_MODE" attributes="" save_date="2026-08-28 00:00:00">
+                    <![CDATA[Strict Knowledge Repository Grounding]]>
+                </key>
+                <key id="knowledgeassistant&amp;_KNOWLEDGEASSISTANT_INDEX_VERSION" attributes="" save_date="2026-08-28 00:00:00">
+                    <![CDATA[Knowledge Index Version]]>
+                </key>
+            </module>
+        </platform>
+    </LANG>
+</LANGUAGES>

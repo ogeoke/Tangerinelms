@@ -220,7 +220,7 @@ class DashboardAdm extends Model
         $users = [];
         if ($stats_required == false || empty($stats_required) || !is_array($stats_required)) {
             $stats_required = ['all', 'suspended', 'register_today', 'register_yesterday', 'register_7d',
-                'now_online', 'inactive_30d', 'waiting', 'superadmin', 'admin', 'public_admin', ];
+                'now_online', 'inactive_30d', 'waiting', 'superadmin', 'admin', 'public_admin',];
         }
         $stats_required = array_flip($stats_required);
 
@@ -258,7 +258,7 @@ class DashboardAdm extends Model
         }
         if (isset($stats_required['now_online'])) {
             $data->resetFieldFilter();
-            $data->addFieldFilter('lastenter', date('Y-m-d H:i:s', time() - REFRESH_LAST_ENTER), '>');
+            $data->addFieldFilter(\FormaLms\lib\FormaUser::getOnlineUserField(), \FormaLms\lib\FormaUser::getOnlineUserCutoff(), '>=');
             $users['now_online'] = $data->getTotalRows();
             if (($arr_users !== false) && (is_array($arr_users)) && (count($arr_users) > 0)) {
                 $data->setUserFilter($arr_users);
@@ -298,6 +298,171 @@ class DashboardAdm extends Model
         return $course_man->getCoursesStats($this->courses_filter);
     }
 
+    /**
+     * Current account-state totals. Online is intentionally separate because it is
+     * presence, not an account status.
+     */
+    public function getUserStatusStats()
+    {
+        $data = new PeopleDataRetriever($GLOBALS['dbConn'], $GLOBALS['prefix_fw']);
+        if ($this->users_filter !== false) {
+            $data->setUserFilter($this->users_filter);
+        }
+
+        $data->addFieldFilter('userid', 'Anonymous', '<>');
+        $total = (int)$data->getTotalRows();
+
+        $data->addFieldFilter('valid', 0);
+        $suspended = (int)$data->getTotalRows();
+
+        $data->resetFieldFilter();
+        $data->addFieldFilter('userid', 'Anonymous', '<>');
+        $data->addFieldFilter('valid', 1);
+        $data->addFieldFilter('lastenter', date('Y-m-d H:i:s', time() - (30 * 86400)), '>=');
+        $active = (int)$data->getTotalRows();
+
+        $data->resetFieldFilter();
+        if ($this->users_filter !== false) {
+            // Restricted administrators are not always included in their managed-user list.
+            // Their own authenticated account still represents an online user in this tenant.
+            $data->setUserFilter([\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()]);
+        }
+        $data->addFieldFilter('userid', 'Anonymous', '<>');
+        $data->addFieldFilter('valid', 1);
+        $data->addFieldFilter(\FormaLms\lib\FormaUser::getOnlineUserField(), \FormaLms\lib\FormaUser::getOnlineUserCutoff(), '>=');
+        $online = (int)$data->getTotalRows();
+
+        return [
+            'total' => $total,
+            'active' => $active,
+            'suspended' => $suspended,
+            'inactive' => max(0, $total - $suspended - $active),
+            'waiting' => (int)\FormaLms\lib\Forma::getAclManager()->getTempUserNumber(),
+            'online' => $online,
+        ];
+    }
+
+    private function appendDashboardScope($query, $userField = null, $courseField = null)
+    {
+        if ($userField !== null && $this->users_filter !== false) {
+            $query .= empty($this->users_filter)
+                ? ' AND 0=1'
+                : ' AND ' . $userField . ' IN (' . implode(',', array_map('intval', $this->users_filter)) . ')';
+        }
+        if ($courseField !== null && $this->courses_filter !== false) {
+            $query .= empty($this->courses_filter)
+                ? ' AND 0=1'
+                : ' AND ' . $courseField . ' IN (' . implode(',', array_map('intval', $this->courses_filter)) . ')';
+        }
+
+        return $query;
+    }
+
+    public function getCourseCompletionCount()
+    {
+        $query = 'SELECT COUNT(*) FROM %lms_courseuser cu WHERE cu.status = ' . (int)_CUS_END;
+        $query .= getTenantQuery('%lms_courseuser', 'cu');
+        $query = $this->appendDashboardScope($query, 'cu.idUser', 'cu.idCourse');
+        list($count) = $this->db->fetch_row(sql_query($query));
+
+        return (int)$count;
+    }
+
+    public function getRecentUsers($limit = 5)
+    {
+        $query = "SELECT u.idst, u.userid, u.firstname, u.lastname, u.email, u.register_date, u.valid
+            FROM %adm_user u WHERE u.userid <> 'Anonymous'";
+        $query .= getTenantQuery('%adm_user', 'u');
+        $query = $this->appendDashboardScope($query, 'u.idst');
+        $query .= ' ORDER BY u.register_date DESC';
+
+        $result = sql_limit_query($query, 0, (int)$limit);
+        $users = [];
+        while ($row = $this->db->fetch_assoc($result)) {
+            $users[] = $row;
+        }
+
+        return $users;
+    }
+
+    public function getTopCourses($limit = 5)
+    {
+        $query = 'SELECT c.idCourse, c.name, COUNT(ts.idCourse) AS accesses
+            FROM %lms_course c
+            LEFT JOIN %lms_tracksession ts ON ts.idCourse = c.idCourse
+            WHERE 1=1';
+        $query .= getTenantQuery('%lms_course', 'c');
+        $query = $this->appendDashboardScope($query, 'ts.idUser', 'c.idCourse');
+        $query .= ' GROUP BY c.idCourse, c.name ORDER BY accesses DESC, c.name ASC';
+
+        $result = sql_limit_query($query, 0, (int)$limit);
+        $courses = [];
+        while ($row = $this->db->fetch_assoc($result)) {
+            $row['accesses'] = (int)$row['accesses'];
+            $courses[] = $row;
+        }
+
+        return $courses;
+    }
+
+    /**
+     * Safe, high-level deployment information for the administrator dashboard.
+     */
+    public function getSystemInformation()
+    {
+        $environment = strtolower(trim((string) EnvUtil::getEnv('APP_ENV')));
+        $environmentLabels = [
+            'dev' => 'Development',
+            'development' => 'Development',
+            'prod' => 'Production',
+            'production' => 'Production',
+            'staging' => 'Staging',
+            'stage' => 'Staging',
+            'test' => 'Testing',
+            'testing' => 'Testing',
+            'local' => 'Local',
+            'qa' => 'QA',
+        ];
+        $environmentLabel = $environmentLabels[$environment] ?? ucwords(str_replace(['_', '-'], ' ', $environment ?: 'production'));
+
+        $driver = strtolower((string) getDatabaseDriver());
+        $serverVersion = trim((string) sql_get_server_info());
+        $databaseLabel = 'Database';
+        if ($driver === 'mssql') {
+            $databaseLabel = 'Microsoft SQL Server';
+            if (preg_match('/^(\d+)/', $serverVersion, $matches)) {
+                $releases = ['13' => '2016', '14' => '2017', '15' => '2019', '16' => '2022'];
+                $databaseLabel .= isset($releases[$matches[1]]) ? ' ' . $releases[$matches[1]] : ' ' . $matches[1];
+            }
+        } elseif ($driver === 'mysqli') {
+            $databaseLabel = stripos($serverVersion, 'mariadb') !== false ? 'MariaDB' : 'MySQL';
+            if (preg_match('/(\d+\.\d+)/', $serverVersion, $matches)) {
+                $databaseLabel .= ' ' . $matches[1];
+            }
+        }
+
+        $cloud = isCloudInstance();
+        $activeTenants = null;
+        if ($cloud) {
+            $now = date('Y-m-d H:i:s');
+            $query = "SELECT COUNT(DISTINCT s.tenant_id)
+                FROM core_tenant_subscriptions s
+                JOIN core_domain_configs d ON d.orgId = s.tenant_id
+                WHERE s.status = 'active'
+                    AND d.is_active = 1
+                    AND (s.end_date IS NULL OR s.end_date > '" . $now . "')";
+            list($activeTenants) = $this->db->fetch_row(sql_query($query));
+            $activeTenants = (int) $activeTenants;
+        }
+
+        return [
+            'environment' => $environmentLabel,
+            'deployment' => $cloud ? 'Cloud (Multi-tenant)' : 'Enterprise',
+            'database' => $databaseLabel,
+            'active_tenants' => $activeTenants,
+        ];
+    }
+
     public function getCoursesMonthsStats()
     {
         $output = [
@@ -327,7 +492,7 @@ class DashboardAdm extends Model
                 }
             }
             list($num) = $this->db->fetch_row(sql_query($query));
-            $output['month_subs_' . ($i + 1)] = (int) $num;
+            $output['month_subs_' . ($i + 1)] = (int)$num;
         }
 
         return $output;
@@ -340,10 +505,10 @@ class DashboardAdm extends Model
 
         $today = date('Y-m-d');
         for ($i = $how_many_days - 1; $i >= 0; --$i) {//for ($i=0; $i<$how_many_days; $i++) {
-            $date = date('Y-m-d', strtotime('-' . (int) $i . ' days'));
+            $date = date('Y-m-d', strtotime('-' . (int)$i . ' days'));
             $dates[$date] = 0;
         }
-        $last_date = date('Y-m-d', strtotime('-' . ((int) $how_many_days - 1) . ' days'));
+        $last_date = date('Y-m-d', strtotime('-' . ((int)$how_many_days - 1) . ' days'));
 
         $query = 'SELECT MAX(enterTime) FROM %lms_tracksession '
             . " WHERE enterTime>'" . $last_date . " 00:00:00' "
@@ -386,14 +551,15 @@ class DashboardAdm extends Model
 
         $today = date('Y-m-d');
         for ($i = $how_many_days - 1; $i >= 0; --$i) {//for ($i=0; $i<$how_many_days; $i++) {
-            $date = date('Y-m-d', strtotime('-' . (int) $i . ' days'));
+            $date = date('Y-m-d', strtotime('-' . (int)$i . ' days'));
             $dates[$date] = 0;
         }
-        $last_date = date('Y-m-d', strtotime('-' . ((int) $how_many_days - 1) . ' days'));
+        $last_date = date('Y-m-d', strtotime('-' . ((int)$how_many_days - 1) . ' days'));
 
         $query = 'SELECT register_date FROM %adm_user '
             . " WHERE register_date>'" . $last_date . " 00:00:00' "
             . " AND register_date<='" . $today . " 23:59:59' ";
+        $query .= getTenantQuery('%adm_user');
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             if ($this->users_filter !== false) {
                 if (empty($this->users_filter)) {
@@ -428,10 +594,10 @@ class DashboardAdm extends Model
 
         $today = date('Y-m-d');
         for ($i = $how_many_days - 1; $i >= 0; --$i) {//for ($i=0; $i<$how_many_days; $i++) {
-            $date = date('Y-m-d', strtotime('-' . (int) $i . ' days'));
+            $date = date('Y-m-d', strtotime('-' . (int)$i . ' days'));
             $dates[$date] = 0;
         }
-        $last_date = date('Y-m-d', strtotime('-' . ((int) $how_many_days - 1) . ' days'));
+        $last_date = date('Y-m-d', strtotime('-' . ((int)$how_many_days - 1) . ' days'));
 
         $query = 'SELECT MAX(enterTime) FROM %lms_tracksession '
             . " WHERE enterTime>'" . $last_date . " 00:00:00' "
@@ -482,14 +648,15 @@ class DashboardAdm extends Model
 
         $today = date('Y-m-d');
         for ($i = $how_many_days - 1; $i >= 0; --$i) {//for ($i=0; $i<$how_many_days; $i++) {
-            $date = date('Y-m-d', strtotime('-' . (int) $i . ' days'));
+            $date = date('Y-m-d', strtotime('-' . (int)$i . ' days'));
             $dates[$date] = 0;
         }
-        $last_date = date('Y-m-d', strtotime('-' . ((int) $how_many_days - 1) . ' days'));
+        $last_date = date('Y-m-d', strtotime('-' . ((int)$how_many_days - 1) . ' days'));
 
         $query = 'SELECT register_date FROM %adm_user '
             . " WHERE register_date>'" . $last_date . " 00:00:00' "
             . " AND register_date<='" . $today . " 23:59:59' ";
+        $query .= getTenantQuery('%adm_user');
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             if ($this->users_filter !== false) {
                 if (empty($this->users_filter)) {
@@ -527,13 +694,14 @@ class DashboardAdm extends Model
 
         $today = date('Y-m-d');
         for ($i = $how_many_days - 1; $i >= 0; --$i) {//for ($i=0; $i<$how_many_days; $i++) {
-            $date = date('Y-m-d', strtotime('-' . (int) $i . ' days'));
+            $date = date('Y-m-d', strtotime('-' . (int)$i . ' days'));
             $dates[$date] = 0;
         }
-        $last_date = date('Y-m-d', strtotime('-' . ((int) $how_many_days - 1) . ' days'));
+        $last_date = date('Y-m-d', strtotime('-' . ((int)$how_many_days - 1) . ' days'));
 
         $query = 'SELECT date_inscr FROM %lms_courseuser '
             . " WHERE date_inscr>'" . $last_date . " 00:00:00' AND date_inscr<='" . $today . " 23:59:59'";
+        $query .= getTenantQuery('%lms_courseuser');
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             if ($this->users_filter !== false) {
                 if (empty($this->users_filter)) {
@@ -572,13 +740,14 @@ class DashboardAdm extends Model
 
         $today = date('Y-m-d');
         for ($i = $how_many_days - 1; $i >= 0; --$i) {//for ($i=0; $i<$how_many_days; $i++) {
-            $date = date('Y-m-d', strtotime('-' . (int) $i . ' days'));
+            $date = date('Y-m-d', strtotime('-' . (int)$i . ' days'));
             $dates[$date] = 0;
         }
-        $last_date = date('Y-m-d', strtotime('-' . ((int) $how_many_days - 1) . ' days'));
+        $last_date = date('Y-m-d', strtotime('-' . ((int)$how_many_days - 1) . ' days'));
 
         $query = 'SELECT date_first_access FROM %lms_courseuser '
             . " WHERE date_first_access>'" . $last_date . " 00:00:00' AND date_first_access<='" . $today . " 23:59:59'";
+        $query .= getTenantQuery('%lms_courseuser');
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             if ($this->users_filter !== false) {
                 if (empty($this->users_filter)) {
@@ -617,13 +786,14 @@ class DashboardAdm extends Model
 
         $today = date('Y-m-d');
         for ($i = $how_many_days - 1; $i >= 0; --$i) {//for ($i=0; $i<$how_many_days; $i++) {
-            $date = date('Y-m-d', strtotime('-' . (int) $i . ' days'));
+            $date = date('Y-m-d', strtotime('-' . (int)$i . ' days'));
             $dates[$date] = 0;
         }
-        $last_date = date('Y-m-d', strtotime('-' . ((int) $how_many_days - 1) . ' days'));
+        $last_date = date('Y-m-d', strtotime('-' . ((int)$how_many_days - 1) . ' days'));
 
         $query = 'SELECT date_complete FROM %lms_courseuser '
             . " WHERE date_complete>'" . $last_date . " 00:00:00' AND date_complete<='" . $today . " 23:59:59'";
+        $query .= getTenantQuery('%lms_courseuser');
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             if ($this->users_filter !== false) {
                 if (empty($this->users_filter)) {
@@ -664,13 +834,14 @@ class DashboardAdm extends Model
 
         $today = date('Y-m-d');
         for ($i = $how_many_days - 1; $i >= 0; --$i) {//for ($i=0; $i<$how_many_days; $i++) {
-            $date = date('Y-m-d', strtotime('-' . (int) $i . ' days'));
+            $date = date('Y-m-d', strtotime('-' . (int)$i . ' days'));
             $dates[$date] = 0;
         }
-        $last_date = date('Y-m-d', strtotime('-' . ((int) $how_many_days - 1) . ' days'));
+        $last_date = date('Y-m-d', strtotime('-' . ((int)$how_many_days - 1) . ' days'));
 
         $query = 'SELECT date_inscr FROM %lms_courseuser '
             . " WHERE date_inscr>'" . $last_date . " 00:00:00' AND date_inscr<='" . $today . " 23:59:59'";
+        $query .= getTenantQuery('%lms_courseuser');
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             if ($this->users_filter !== false) {
                 if (empty($this->users_filter)) {
@@ -716,13 +887,14 @@ class DashboardAdm extends Model
 
         $today = date('Y-m-d');
         for ($i = $how_many_days - 1; $i >= 0; --$i) {//for ($i=0; $i<$how_many_days; $i++) {
-            $date = date('Y-m-d', strtotime('-' . (int) $i . ' days'));
+            $date = date('Y-m-d', strtotime('-' . (int)$i . ' days'));
             $dates[$date] = 0;
         }
-        $last_date = date('Y-m-d', strtotime('-' . ((int) $how_many_days - 1) . ' days'));
+        $last_date = date('Y-m-d', strtotime('-' . ((int)$how_many_days - 1) . ' days'));
 
         $query = 'SELECT date_first_access FROM %lms_courseuser '
             . " WHERE date_first_access>'" . $last_date . " 00:00:00' AND date_first_access<='" . $today . " 23:59:59'";
+        $query .= getTenantQuery('%lms_courseuser');
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             if ($this->users_filter !== false) {
                 if (empty($this->users_filter)) {
@@ -768,13 +940,14 @@ class DashboardAdm extends Model
 
         $today = date('Y-m-d');
         for ($i = $how_many_days - 1; $i >= 0; --$i) {//for ($i=0; $i<$how_many_days; $i++) {
-            $date = date('Y-m-d', strtotime('-' . (int) $i . ' days'));
+            $date = date('Y-m-d', strtotime('-' . (int)$i . ' days'));
             $dates[$date] = 0;
         }
-        $last_date = date('Y-m-d', strtotime('-' . ((int) $how_many_days - 1) . ' days'));
+        $last_date = date('Y-m-d', strtotime('-' . ((int)$how_many_days - 1) . ' days'));
 
         $query = 'SELECT date_complete FROM %lms_courseuser '
             . " WHERE date_complete>'" . $last_date . " 00:00:00' AND date_complete<='" . $today . " 23:59:59'";
+        $query .= getTenantQuery('%lms_courseuser');
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             if ($this->users_filter !== false) {
                 if (empty($this->users_filter)) {
@@ -842,7 +1015,7 @@ class DashboardAdm extends Model
             'id_course' => $id_course,
             'id_user' => $id_user
         ];
-        $query = getQuery('DashboardAdm','getDashBoardCertList',$params);
+        $query = getQuery('DashboardAdm', 'getDashBoardCertList', $params);
         return sql_query($query);
     }
 }

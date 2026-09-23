@@ -24,8 +24,8 @@
                 foreach($import_templates as $template){
                     echo '<tr>
                             <td>'.$i++.'</td>
-                            <td>'.$template['name'].'</td>
-                            <td><a href="'.$template['filepath'].'" class="forma-button">Download Template</a></td>
+                            <td>'.htmlspecialchars($template['name'], ENT_QUOTES, 'UTF-8').'</td>
+                            <td><a href="'.htmlspecialchars($template['download_url'], ENT_QUOTES, 'UTF-8').'" class="forma-button" download>Download Template</a></td>
                         </tr>';
                 }
             }

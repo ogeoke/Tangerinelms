@@ -1,0 +1,11 @@
+Sample FAQ import file — replace this with your own questions and answers, then upload or paste it into the Bulk Import box.
+
+1. What is Tangerine365?
+Tangerine365 is a learning management system used to deliver courses, assessments, learning materials, certificates, competencies, communications, forums, reports, and other learning activities.
+
+2. Can FAQs be imported in bulk?
+Yes. Upload a .txt or .csv file, or paste text directly into the import box.
+Each question must end with a question mark; the line(s) below it become the answer.
+
+3. How do I reset my password?
+Select "Forgot password" on the login page and follow the emailed instructions.

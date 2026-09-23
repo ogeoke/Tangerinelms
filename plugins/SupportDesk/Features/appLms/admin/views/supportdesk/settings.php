@@ -8,24 +8,24 @@ echo getContentHeader('Support Desk', $breadcrumbs);
 <div class="supportdesk-dashboard supportdesk-settings">
     <?php
     $tabs = [
-        'show' => ['url' => 'index.php?r=alms/supportdesk/show', 'label' => 'Tickets', 'icon' => 'fa fa-ticket', 'adminOnly' => false],
-        'createticket' => ['url' => 'index.php?r=alms/supportdesk/createticket', 'label' => 'Create New Ticket', 'icon' => 'fa fa-plus-circle', 'adminOnly' => false],
-        'categories' => ['url' => 'index.php?r=alms/supportdesk/categories', 'label' => 'Categories', 'icon' => 'fa fa-th-large', 'adminOnly' => true],
-        'settings' => ['url' => 'index.php?r=alms/supportdesk/settings', 'label' => 'Settings', 'icon' => 'fa fa-cog', 'adminOnly' => true],
+        'show' => ['url' => 'index.php?r=alms/supportdesk/show', 'label' => 'Tickets', 'icon' => 'ticket', 'adminOnly' => false],
+        'createticket' => ['url' => 'index.php?r=alms/supportdesk/createticket', 'label' => 'Create New Ticket', 'icon' => 'circle-plus', 'adminOnly' => false],
+        'categories' => ['url' => 'index.php?r=alms/supportdesk/categories', 'label' => 'Categories', 'icon' => 'layout-grid', 'adminOnly' => true],
+        'settings' => ['url' => 'index.php?r=alms/supportdesk/settings', 'label' => 'Settings', 'icon' => 'settings', 'adminOnly' => true],
     ];
     ?>
     <nav class="supportdesk-actions" aria-label="Support Desk actions">
         <?php foreach ($tabs as $key => $tab): ?>
             <?php if ($tab['adminOnly'] && !isSpecialUser()) { continue; } ?>
             <a href="<?= $tab['url']; ?>" class="<?= $activeTab === $key ? 'is-active' : ''; ?>">
-                <i class="<?= $tab['icon']; ?>" aria-hidden="true"></i><?= htmlspecialchars($tab['label']); ?>
+                <i data-lucide="<?= $tab['icon']; ?>" aria-hidden="true"></i><?= htmlspecialchars($tab['label']); ?>
             </a>
         <?php endforeach; ?>
     </nav>
 
     <section class="supportdesk-ticket-list" aria-labelledby="support-emails-heading">
         <header class="supportdesk-ticket-list__header supportdesk-settings__header">
-            <h2 id="support-emails-heading"><i class="fa fa-envelope-o" aria-hidden="true"></i> Manage Support Emails</h2>
+            <h2 id="support-emails-heading"><i data-lucide="mail" aria-hidden="true"></i> Manage Support Emails</h2>
             <button type="button" class="sd-btn sd-btn--primary sd-btn--sm" data-bs-toggle="modal"
                     data-bs-target="#supportEmailModal" data-id="" data-email=""
                     data-title="Add New Support Email"><i class="bi bi-plus-lg"></i> Add New Support Email
@@ -55,12 +55,12 @@ echo getContentHeader('Support Desk', $breadcrumbs);
                                        data-bs-target="#supportEmailModal"
                                        data-id="<?php echo (int)$supportEmail['id']; ?>" data-email="<?php echo $email; ?>"
                                        data-title="Edit Support Email">
-                                        <i class="fa fa-edit" title="Edit" aria-label="Edit"></i>
+                                        <i data-lucide="pencil" title="Edit" aria-label="Edit"></i>
                                     </a>
                                     <?php echo Form::openForm('delete_email_form', 'index.php?r=alms/supportdesk/delemail', false, false, "multipart/form-data"); ?>
                                         <input type="hidden" name="email_id" value="<?php echo (int)$supportEmail['id']; ?>"/>
                                         <a href="javascript:void(0)" class="sd-rt-action sd-rt-action--delete delete-category" onclick="deleteEmail(this);">
-                                            <i class="fa fa-trash" title="Delete" aria-label="Delete"></i>
+                                            <i data-lucide="trash-2" title="Delete" aria-label="Delete"></i>
                                         </a>
                                     <?php echo Form::closeForm(); ?>
                                 <?php } ?>
@@ -77,7 +77,7 @@ echo getContentHeader('Support Desk', $breadcrumbs);
 
     <section class="supportdesk-ticket-list supportdesk-settings-card" aria-labelledby="notifications-heading">
         <header class="supportdesk-ticket-list__header supportdesk-settings__header">
-            <h2 id="notifications-heading"><i class="fa fa-bell-o" aria-hidden="true"></i> Notification Recipients</h2>
+            <h2 id="notifications-heading"><i data-lucide="bell" aria-hidden="true"></i> Notification Recipients</h2>
         </header>
         <?php echo Form::openForm('notification_settings_form', 'index.php?r=alms/supportdesk/savesupportsettings', 'form-horizontal', false, 'multipart/form-data'); ?>
         <div class="supportdesk-settings__body">

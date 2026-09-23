@@ -63,7 +63,7 @@
 
                 <button type="submit"
                         class="forma-button">
-                    <i class="fa fa-save"></i>
+                    <i data-lucide="save"></i>
                     Save FAQ
                 </button>
             </div>

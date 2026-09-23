@@ -19,8 +19,8 @@
             <path d="m6 9 6 6 6-6"></path>
         </svg>
 {% else %}
-        <i class="fa fa-caret-down dropdown-arrow"></i>
-        <i class="icon-User"><span class="path1"></span><span class="path2"></span></i>
+    <i data-lucide="chevron-down" class="dropdown-arrow header-icon" aria-hidden="true"></i>
+    <i data-lucide="user" class="profile-icon header-icon" aria-hidden="true"></i>
 {% endif %}
     </a>
     <ul class="dropdown-menu animated flipInX">
@@ -39,17 +39,17 @@
                 </div>
             </a>
             <div class="dropdown-divider"></div>
-            <a class="dropdown-item" href="{{ profileModifyUrl }}"><i class="ti-user text-muted me-2"></i> Profile</a>
+            <a class="dropdown-item" href="{{ profileModifyUrl }}"><i data-lucide="user" class="text-muted me-2" aria-hidden="true"></i> Profile</a>
 
             {% if user.getUserLevelId() in adminRoles and not Util_isMultiTier() %}
-                <a class="dropdown-item" href="{{ Get_relPath('adm') }}"><i class="ti-settings text-muted me-2"></i>
+                <a class="dropdown-item" href="{{ Get_relPath('adm') }}"><i data-lucide="settings" class="text-muted me-2" aria-hidden="true"></i>
                     Admin Area</a>
             {% endif %}
             <div class="dropdown-divider"></div>
             {{ subscribeCourse|raw }}
             <div class="dropdown-divider"></div>
             <a class="dropdown-item" href="{{ Get_relPath('base') }}/index.php?r={{ Util_getConstant('_logout_') }}"><i
-                        class="ti-lock text-muted me-2"></i> Logout</a>
+                        data-lucide="log-out" class="text-muted me-2" aria-hidden="true"></i> Logout</a>
         </li>
     </ul>
 </li>

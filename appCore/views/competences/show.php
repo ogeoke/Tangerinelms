@@ -97,7 +97,7 @@ YAHOO.util.Event.onDOMReady(function() {
         $_tree_rel_action = '<a id="add_category" '
             . ' href="ajax.adm_server.php?r=adm/competences/add_category&id=' . (int) $selected_node . '" '
             . ' title="' . Lang::t('_ADD', 'competences') . '">'
-            . '<i class="fa fa-edit me-5"></i>'
+            . '<i data-lucide="pencil" class="me-5"></i>'
             . '<span>' . Lang::t('_ADD', 'competences') . '</span>'
             . '</a>';
 
@@ -125,9 +125,9 @@ YAHOO.util.Event.onDOMReady(function() {
     <div class="col-12 col-md-8 col-lg-9">
     <?php
 
-    $icon_users = '<span><i class="fa fa-users" title="' . Lang::t('_ASSIGN_USERS', 'competences') . '"></i></span>';
-    $icon_mod = '<span><i class="fa fa-edit" title="' . Lang::t('_MOD', 'standard') . '"></i></span>';
-    $icon_del = '<span><i class="fa fa-trash" title="' . Lang::t('_DEL', 'standard') . '"></i></span>';
+    $icon_users = '<span><i data-lucide="users" title="' . Lang::t('_ASSIGN_USERS', 'competences') . '"></i></span>';
+    $icon_mod = '<span><i data-lucide="pencil" title="' . Lang::t('_MOD', 'standard') . '"></i></span>';
+    $icon_del = '<span><i data-lucide="trash-2" title="' . Lang::t('_DEL', 'standard') . '"></i></span>';
 
     $columns = [
         ['key' => 'name', 'label' => Lang::t('_NAME', 'standard'), 'sortable' => true,
@@ -166,12 +166,12 @@ YAHOO.util.Event.onDOMReady(function() {
     if ($permissions['add']) {
         $rel_action_over = '<a id="add_competence_over" '
             . 'href="index.php?r=adm/competences/add_competence&id=' . (int) $selected_node . '">'
-            . '<i class="fa fa-edit me-5"></i>'
+            . '<i data-lucide="pencil" class="me-5"></i>'
             . '<span>' . Lang::t('_ADD_COMPETENCE', 'competences') . '</span></a>';
 
         $rel_action_bottom = '<a id="add_competence_bottom" '
             . 'href="index.php?r=adm/competences/add_competence&id=' . (int) $selected_node . '">'
-            . '<i class="fa fa-edit me-5"></i>'
+            . '<i data-lucide="pencil" class="me-5"></i>'
             . '<span>' . Lang::t('_ADD_COMPETENCE', 'competences') . '</span></a>';
 
         $params['rel_actions'] = [$rel_action_over, $rel_action_bottom];

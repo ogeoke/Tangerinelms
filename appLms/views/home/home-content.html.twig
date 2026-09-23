@@ -10,7 +10,7 @@
         <div class="text-center col-md-6 col-lg-5">
 
             <div class="mb-4">
-                <i class="fas fa-lightbulb fa-5x text-muted"></i>
+                <i data-lucide="lightbulb" class="lucide-5x text-muted"></i>
             </div>
 
             <h4 class="fw-semibold mb-2">
@@ -40,16 +40,14 @@
     <div class="col-md-12 my-20">
         {# Recently Viewed Courses #}
         {% if recentlyViewedCourses is not empty %}
-            <h4 class="page-header course__last-visited col-xs-12">
+            <h4 class="page-header course__last-visited">
                 <strong>
-                    Recently Viewed Course
+                    Recently Viewed Course{% if recentlyViewedCourses|length > 1 %}s{% endif %}
                 </strong>
             </h4>
-            <div class="clearfix row course-box__last-visited-container">
+            <div class="mycourses-list course-box__last-visited-container">
                 {% for course in recentlyViewedCourses %}
-                    <div class="col-xs-12 col-sm-6 col-md-6 mycourses-list">
-                        {% include 'partials/course-box-last-visited.html.twig' with { 'course': course } %}
-                    </div>
+                    {% include 'partials/course-card.html.twig' with { 'course': course, 'card_type': 'recently_viewed' } %}
                 {% endfor %}
             </div>
         {% endif %}
@@ -61,7 +59,7 @@
                     Because you are enrolled in "<a href="index.php?modname=course&amp;op=aula&amp;idCourse={{ recommended_based_on_enrollment.recommend_by_course_id }}" class="recommendation-link">{{ recommended_based_on_enrollment.recommend_by_course_name }}</a>"
                 </strong>
             </h4>
-            <div class="clearfix row" id='mia_area_{{stato_corso}}'>
+            <div class="clearfix row recommendation-row" id='mia_area_{{stato_corso}}'>
                 {% for course in recommended_based_on_enrollment.courselist %}
                     <div class="col-xs-12 col-sm-6 col-md-3 mycourses-list">
                         {% include 'elearning/partials/recommended-course-box.html.twig' with { 'course': course } %}
@@ -77,7 +75,7 @@
                     Because you completed "<a href="index.php?modname=course&amp;op=aula&amp;idCourse={{ recommended_based_on_completed.recommend_by_course_id }}" class="recommendation-link">{{ recommended_based_on_completed.recommend_by_course_name }}</a>"
                 </strong>
             </h4>
-            <div class="clearfix row" id='mia_area_{{stato_corso}}'>
+            <div class="clearfix row recommendation-row" id='mia_area_{{stato_corso}}'>
                 {% for course in recommended_based_on_completed.courselist %}
                     <div class="col-xs-12 col-sm-6 col-md-3 mycourses-list">
                         {% include 'elearning/partials/recommended-course-box.html.twig' with { 'course': course } %}
@@ -93,7 +91,7 @@
                     Recommended for you
                 </strong>
             </h4>
-            <div class="clearfix row" id='mia_area_{{stato_corso}}'>
+            <div class="clearfix row recommendation-row" id='mia_area_{{stato_corso}}'>
                 {% for course in recommended_based_on_subscribed_users.courselist %}
                     <div class="col-xs-12 col-sm-6 col-md-3 mycourses-list">
                         {% include 'elearning/partials/recommended-course-box.html.twig' with { 'course': course } %}
@@ -109,7 +107,7 @@
                     Recommended By your Supervisors
                 </strong>
             </h4>
-            <div class="clearfix row" id='mia_area_{{stato_corso}}'>
+            <div class="clearfix row recommendation-row" id='mia_area_{{stato_corso}}'>
                 {% for course in recommended_by_supervisors.courselist %}
                     <div class="col-xs-12 col-sm-6 col-md-3 mycourses-list">
                         {% include 'elearning/partials/supervisor-recommendation-course-box.html.twig' with { 'course': course } %}
@@ -162,6 +160,7 @@
                         }
                     }
                     $("#div_course").html(responseText);
+                    window.renderLucideIcons($("#div_course")[0]);
                     hideLoadingModal();
                 })
                 .fail(function () {

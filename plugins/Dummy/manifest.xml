@@ -8,6 +8,7 @@
 	<link>http://www.joint-tech.it/</link>
 	<license>GNU General Public License version 2</license>
 	<name>Dummy</name>
+	<icon>puzzle</icon>
 	<forma_version>
 		<min>1.0</min>
 		<max>100.0</max>

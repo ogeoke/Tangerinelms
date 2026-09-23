@@ -354,7 +354,7 @@ class Layout
 
                 $options[] = '<a class="dropdown-item" href="' . $href . '">' . $lang->lang_description . '</a>';
             } else {
-                $html .= '<a id="change_language" class="dropdown-toggle" href="#" data-toggle="dropdown">' . $lang->lang_description . '<i class="fa fa-chevron-down"></i></a>';
+                $html .= '<a id="change_language" class="dropdown-toggle" href="#" data-toggle="dropdown">' . $lang->lang_description . '<i data-lucide="chevron-down"></i></a>';
                 $html .= '<div class="dropdown-menu" aria-labelledby="change_language">';
             }
         }
@@ -1015,7 +1015,7 @@ class Layout
             $safeTitle = htmlspecialchars($title, ENT_QUOTES, 'UTF-8');
             $marqueeItems .= <<<HTML
         <span class="mx-4 fs-3 {$colorClass} d-inline-block">
-            <i class="glyphicon glyphicon-bullhorn"></i>
+            <i data-lucide="megaphone"></i>
             <span class="headline-text">{$safeTitle}</span>
             <a href="#" class="news-readmore fw-bold secondary-color" data-id="{$id_page}">...Read More</a>
         </span>
@@ -1097,7 +1097,7 @@ class Layout
 
                       <div class="me-3 d-flex align-items-center justify-content-center bg-warning-subtle rounded-3"
                           style="width: 36px; height: 36px; flex-shrink: 0;">
-                          <i class="fa fa-book text-warning"></i>
+                          <i data-lucide="book-open" class="text-warning" aria-hidden="true"></i>
                       </div>
 
                       <div class="flex-grow-1 overflow-hidden">
@@ -1116,11 +1116,11 @@ class Layout
       }
       $courseApprovalNotification .= '
         <li>
-            <a href="/appCore/index.php?r=alms/course/show"
+            <a href="/appCore/index.php?r=alms/course/show&view=waiting"
               class="d-block text-end px-3 py-2 text-primary"
               style="font-weight: 600; font-size: 0.9em;">
                 View all requests
-                <i class="fa fa-arrow-right ms-1" style="font-size: 0.85em;"></i>
+                <i data-lucide="arrow-right" class="ms-1" aria-hidden="true" style="width: 14px; height: 14px;"></i>
             </a>
         </li>';
 
@@ -1136,7 +1136,7 @@ class Layout
       $certNotification = '';
       if($userCerts > 0){
         $totalNotifications++;
-        $certNotification = '<li><a href="index.php?r=lms/mycertificate/show&sop=unregistercourse"><i class="fa fa-certificate text-warning"></i> Certificate download.</a></li>';
+        $certNotification = '<li><a href="index.php?r=lms/mycertificate/show&sop=unregistercourse"><i data-lucide="badge-check" class="text-warning" aria-hidden="true"></i> Certificate download.</a></li>';
       }
     }
 
@@ -1147,24 +1147,12 @@ class Layout
     }
 
         $notifyBadge = ($totalNotifications > 0) ? '<span class="badge badge-dot badge-danger position-absolute" style="right:10px;"></span>' : '';
-        $is1Gov = self::use1GovBranding();
-        // Keep branding source-gated, but use Lucide for locally configured 1Gov instances.
-        $use1GovIcons = $is1Gov || \FormaLms\lib\OneGov\OneGovAuthService::is1Gov();
-        $notificationIcon = $use1GovIcons
-            ? '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
-               fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-               stroke-linejoin="round" class="lucide lucide-bell" aria-hidden="true">
-            <path d="M10.268 21a2 2 0 0 0 3.464 0"></path>
-            <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path>
-          </svg>'
-            : '<i class="icon-Notifications"><span class="path1"></span><span class="path2"></span></i>';
-        $notificationAriaLabel = $use1GovIcons ? ' aria-label="Notifications"' : '';
 
         return <<<HTML
       <li class="dropdown notifications-menu">
-        <a href="#" class="waves-effect waves-light bg-theme dropdown-toggle position-relative onegov-header-toggle main-header-toggle" data-bs-toggle="dropdown" title="Notifications"{$notificationAriaLabel}>
+        <a href="#" class="waves-effect waves-light bg-theme dropdown-toggle position-relative onegov-header-toggle main-header-toggle" data-bs-toggle="dropdown" title="Notifications" aria-label="Notifications">
           {$notifyBadge}
-          {$notificationIcon}
+          <i data-lucide="bell" class="header-icon" aria-hidden="true"></i>
         </a>
         <ul class="dropdown-menu animated bounceIn">
           <li class="header">

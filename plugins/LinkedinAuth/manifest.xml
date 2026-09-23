@@ -7,5 +7,6 @@
 	<license>GNU General Public License version 2</license>
 	<description>Linkedin auth</description>
 	<category>authentication</category>
+	<icon>key-round</icon>
 	<core>false</core>
 </plugin_manifest>

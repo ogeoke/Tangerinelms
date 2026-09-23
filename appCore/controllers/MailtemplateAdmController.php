@@ -47,10 +47,42 @@ class MailtemplateAdmController extends AdmController
             UIFeedback::error(\FormaLms\lib\Forma::getFormattedErrors());
         }
 
-        $params['title'] = $this->title;
+        $validPerPage = [10, 25, 50, 100];
+        $search  = \FormaLms\lib\Get::req('search', DOTY_STRING, '');
+        $page    = (int) \FormaLms\lib\Get::req('page', DOTY_INT, 1);
+        $perPage = (int) \FormaLms\lib\Get::req('per_page', DOTY_INT, 25);
 
-        $params['settings'] = $this->model->get();
+        if ($page < 1) {
+            $page = 1;
+        }
+        if (!in_array($perPage, $validPerPage)) {
+            $perPage = 25;
+        }
+
+        $totalCount   = $this->model->getTotalCount($search);
+        $totalPages   = max(1, (int) ceil($totalCount / $perPage));
+        if ($page > $totalPages) {
+            $page = $totalPages;
+        }
+        $startIndex   = ($page - 1) * $perPage;
+        $settings     = $this->model->getPaginated($startIndex, $perPage, $search);
+
+        $from = $totalCount > 0 ? $startIndex + 1 : 0;
+        $to   = min($startIndex + count($settings), $totalCount);
+
+        $params['title']       = $this->title;
+        $params['settings']    = $settings;
         $params['isSpecialUser'] = isSpecialUser();
+
+        // pagination
+        $params['search']      = $search;
+        $params['currentPage']  = $page;
+        $params['perPage']      = $perPage;
+        $params['totalCount']   = $totalCount;
+        $params['totalPages']   = $totalPages;
+        $params['from']         = $from;
+        $params['to']           = $to;
+        $params['validPerPage'] = $validPerPage;
 
         $this->render('show', $params);
 

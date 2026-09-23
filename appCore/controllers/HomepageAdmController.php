@@ -40,14 +40,60 @@ class HomepageAdmController extends AdmController
         $multitenancyModel = new MultitenancyAdm();
         $packages = $multitenancyModel->getAllPackages(true, true);
         $currencyIcon = $multitenancyModel->getCurrencyIcon();
+        $courseLibrary = $multitenancyModel->getCourseLibrary();
         $params = [
             'packages' => $packages,
             'currencyIcon' => $currencyIcon,
             'multitenancyModel' => $multitenancyModel,
-            'exchangeRate' => $this->fetchExchangeRate()
+            'exchangeRate' => $this->fetchExchangeRate(),
+            'isNigeria' => $this->isVisitorFromNigeria(),
+            'courseLibrary' => $courseLibrary
         ];
 
         $this->render('landing', $params);
+    }
+
+    private function isVisitorFromNigeria(): bool
+    {
+        $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+        if (!$ip) {
+            return false;
+        }
+
+        $url = 'https://free.freeipapi.com/api/json/' . urlencode($ip);
+
+        $ch = curl_init($url);
+
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 5,
+            CURLOPT_CONNECTTIMEOUT => 3,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_HTTPHEADER => [
+                'Accept: application/json'
+            ]
+        ]);
+
+        $response = curl_exec($ch);
+
+        if ($response === false) {
+            curl_close($ch);
+            return false;
+        }
+
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+        curl_close($ch);
+
+        if ($httpCode !== 200) {
+            return false;
+        }
+
+        $data = json_decode($response, true);
+
+        return isset($data['countryCode'])
+            && strtoupper($data['countryCode']) === 'NG';
     }
 
     private function fetchExchangeRate(): float
@@ -101,6 +147,45 @@ class HomepageAdmController extends AdmController
     {
         $params = [];
         $this->render('terms', $params);
+    }
+
+    public function verifycert()
+    {
+        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
+
+        $submittedRaw = FormaLms\lib\Get::req('cert_number', DOTY_STRING, '');
+        $submitted = trim((string)$submittedRaw) !== '';
+        $certNumber = strtoupper(trim((string)$submittedRaw));
+
+        $result = null;
+        if ($submitted) {
+            $certificate = new Certificate();
+            $verified = $certificate->verifyCertificateNumber($certNumber);
+            if ($verified) {
+                $result = [
+                    'valid' => true,
+                    'certNumber' => $verified['certNumber'],
+                    'certificateName' => $verified['certificateName'],
+                    'courseName' => $verified['courseName'],
+                    'recipientName' => $verified['recipientName'],
+                    'issueDate' => $verified['issueDate'] ? Format::date($verified['issueDate'], 'date') : null,
+                    'completionDate' => $verified['completionDate'] ? Format::date($verified['completionDate'], 'date') : null,
+                    'status' => $verified['status'],
+                ];
+            } else {
+                $result = ['valid' => false];
+            }
+        }
+
+        $params = [
+            'submitted' => $submitted,
+            'certNumberInput' => $certNumber,
+            'result' => $result,
+            'verifyAction' => FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _verifycert_,
+        ];
+
+        $this->showSupportModal();
+        $this->render('verifycert', $params);
     }
 
     public function show()
@@ -219,7 +304,7 @@ class HomepageAdmController extends AdmController
         }
 
         if ($this->session->has('login_redirect') && !empty($this->session->get('login_redirect'))) {
-            $redirection['req'] = $this->session->get('login_redirect');
+            $redirection['url'] = $this->session->get('login_redirect');
         }
 
         if (!$this->session->get('validateotp', false) || $curUser->isAnonymous()) {
@@ -792,7 +877,11 @@ class HomepageAdmController extends AdmController
 
         $redirection = [];
         $plugin = FormaLms\lib\Get::req('plugin', DOTY_STRING, '');
-        $loginRedirect = FormaLms\lib\Get::req('login_redirect', DOTY_STRING, null);
+        $loginRedirect = FormaLms\lib\Get::req('login_redirect', DOTY_URL, null);
+        if (is_string($loginRedirect)) {
+            $loginRedirect = html_entity_decode($loginRedirect, ENT_QUOTES, 'UTF-8');
+        }
+        $loginRedirect = self::resolveLoginRedirect(self::restoreLegacyLoginRedirectQuery($loginRedirect));
 
         $autoRedirectAdmin = \FormaLms\lib\Get::sett('auto_redirect_admin', 'off') === 'on';
         if ($autoRedirectAdmin) {
@@ -802,9 +891,7 @@ class HomepageAdmController extends AdmController
         $res = $this->model->login($plugin);
 
         if (!empty($loginRedirect)) {
-            $url = substr_replace($loginRedirect, '', 0, strlen(trim(dirname($_SERVER['SCRIPT_NAME']), DIRECTORY_SEPARATOR)) + 1);
-            $redirection['req'] = $url;
-            $this->session->set('login_redirect', $url);
+            $this->session->set('login_redirect', $loginRedirect);
         }
 
         switch ($res) {
@@ -817,7 +904,11 @@ class HomepageAdmController extends AdmController
                 $redirection['req'] = 'lms/precompile/show';
                 break;
             case USER_SAVED:
-                $redirection['req'] = _homepage_;
+                if (!empty($loginRedirect)) {
+                    $redirection['url'] = $loginRedirect;
+                } else {
+                    $redirection['req'] = _homepage_;
+                }
                 break;
             case FIRST_TIME_LDAP_USER:
                 $this->session->set('first_time_ldap_user', 1);
@@ -828,16 +919,74 @@ class HomepageAdmController extends AdmController
                 $redirection['req'] = _otp_url_;
                 break;
             default:
-                if (empty($redirection['req'])) {
-                    $redirection['req'] = _homepage_;
-                }
+                $redirection['req'] = _homepage_;
                 $redirection['query'] = [
                     'msg' => $res,
                 ];
+                if (!empty($loginRedirect)) {
+                    $redirection['query']['login_redirect'] = $loginRedirect;
+                }
                 break;
         }
         $this->session->save();
         self::redirect($redirection);
+    }
+
+    /**
+     * Validate an untrusted `login_redirect` value and normalize it into a safe,
+     * site-root-relative path (always starting with '/', never a scheme/host).
+     * Returns null when the value is missing, malformed, or points outside the LMS,
+     * so callers fall back to the LMS's normal default post-login destination.
+     */
+    private static function resolveLoginRedirect($loginRedirect)
+    {
+        if (!is_string($loginRedirect) || $loginRedirect === '') {
+            return null;
+        }
+
+        if (strpos($loginRedirect, '\\') !== false) {
+            return null;
+        }
+
+        $parts = parse_url($loginRedirect);
+        if ($parts === false || isset($parts['scheme']) || isset($parts['host'])
+            || empty($parts['path']) || $parts['path'][0] !== '/'
+        ) {
+            return null;
+        }
+
+        $basePath = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/');
+        if ($basePath !== '' && strpos($loginRedirect, $basePath . '/') === 0) {
+            $loginRedirect = substr($loginRedirect, strlen($basePath));
+        }
+
+        return $loginRedirect;
+    }
+
+    /**
+     * Backward compatibility for `login_redirect` links generated before the
+     * destination's query string was urlencoded as a whole: PHP would have already
+     * split the value at its first unescaped '&', leaking the remaining destination
+     * params (e.g. op, idCourse) into the login request's own query string. Re-attach
+     * them here so old/bookmarked links keep working.
+     */
+    private static function restoreLegacyLoginRedirectQuery($loginRedirect)
+    {
+        if (empty($loginRedirect) || strpos($loginRedirect, '?') === false || strpos($loginRedirect, '&') !== false) {
+            return $loginRedirect;
+        }
+
+        $reserved = ['r', 'plugin', 'login_redirect', 'login_userid', 'login_pwd', 'org_code',
+            'notuse_plugin', 'notuse_customscript', 'notuse_template', ];
+
+        parse_str($_SERVER['QUERY_STRING'] ?? '', $allParams);
+        $leftover = array_diff_key($allParams, array_flip($reserved));
+
+        if (!empty($leftover)) {
+            $loginRedirect .= '&' . http_build_query($leftover);
+        }
+
+        return $loginRedirect;
     }
 
     public function logout()
@@ -1228,10 +1377,7 @@ class HomepageAdmController extends AdmController
                 $params
             );
 
-            $loginRedirect =
-                trim(dirname($_SERVER['SCRIPT_NAME']), DIRECTORY_SEPARATOR)
-                . '/'
-                . _folder_lms_ . '/index.php?' . http_build_query($params, '', '&');
+            $loginRedirect = '/' . _folder_lms_ . '/index.php?' . http_build_query($params, '', '&');
             $session->set('login_redirect', $loginRedirect);
 
             if ($next_action === 'custom_playitem') {
@@ -1261,7 +1407,7 @@ class HomepageAdmController extends AdmController
         }
 
         if (!empty($query)) {
-            $query = '?' . urldecode(http_build_query($query));
+            $query = '?' . http_build_query($query);
         } else {
             $query = '';
         }
@@ -1271,6 +1417,11 @@ class HomepageAdmController extends AdmController
 
     public static function redirect($redirection = [])
     {
+        if (!empty($redirection['url'])) {
+            Util::jump_to(rtrim(FormaLms\lib\Get::site_url(), '/') . $redirection['url'], '', false, true);
+            return;
+        }
+
         $query = self::makeQueryUrl($redirection);
         Util::jump_to('index.php' . $query);
     }
@@ -1544,7 +1695,7 @@ class HomepageAdmController extends AdmController
 
         $blocked_mails = blocked_mails();
         $email_domain = strtolower(substr(strrchr($email, "@"), 1));
-        if (in_array($email_domain, $blocked_mails)) {
+        if (isBlockedEmail($email)) {
             echo json_encode([
                 'success' => false,
                 'message' => 'Please use a valid business or organization email address.'

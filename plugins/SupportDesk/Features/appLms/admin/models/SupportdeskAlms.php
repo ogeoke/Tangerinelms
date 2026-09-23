@@ -80,7 +80,7 @@ class SupportdeskAlms extends Model
     public function getTickets($status = null, $search = null, $categoryId = null, $page = 1, $limit = 20)
     {
         $output = [];
-
+        $tenant_query = getTenantQuery('core_tickets', 't', 'tenant_id',false);
         $query = "SELECT t.*, c.category_name, "
             . sql_concatedata(["u.firstname", "' '", "u.lastname"]) . " AS ticket_owner, "
             . sql_concatedata(["requested_user.firstname", "' '", "requested_user.lastname"]) . " AS requested_by_name, "
@@ -89,7 +89,7 @@ class SupportdeskAlms extends Model
             . "JOIN core_ticket_categories c ON t.category_id = c.id "
             . "JOIN core_user AS u ON t.user_id = u.idst "
             . "LEFT JOIN core_user AS requested_user ON t.requested_by = requested_user.idst "
-            . "LEFT JOIN core_user AS lub ON t.last_updated_by = lub.idst WHERE 1=1 ";
+            . "LEFT JOIN core_user AS lub ON t.last_updated_by = lub.idst WHERE 1=1 " . $tenant_query;
 
         $filterQuery = "";
         if (strtolower((string) $status) === 'overdue') {
@@ -139,7 +139,7 @@ class SupportdeskAlms extends Model
         }
 
         //pagination metadata
-        $metaQuery = "SELECT COUNT(*) as total FROM core_tickets t WHERE 1=1 ";
+        $metaQuery = "SELECT COUNT(*) as total FROM core_tickets t WHERE 1=1 " . $tenant_query;
         $metaQuery .= $filterQuery . $userFilterQuery;
 
         $totalRes = sql_query($metaQuery);
@@ -354,13 +354,14 @@ class SupportdeskAlms extends Model
 
         // Single aggregate query instead of four separate COUNT queries.
         $currentDate = sql_get_current_date();
+        $tenant_query = getTenantQuery('core_tickets', '', 'tenant_id',false);
         $query = "SELECT
                     COUNT(*) AS total_tickets,
                     SUM(CASE WHEN status IN ('Open', 'In Progress', 'Waiting for Customer') THEN 1 ELSE 0 END) AS active_tickets,
                     SUM(CASE WHEN status = 'Resolved' THEN 1 ELSE 0 END) AS resolved_tickets,
                     SUM(CASE WHEN status = 'Closed' THEN 1 ELSE 0 END) AS closed_tickets,
                     SUM(CASE WHEN status NOT IN ('Resolved', 'Closed') AND due_date IS NOT NULL AND due_date < $currentDate THEN 1 ELSE 0 END) AS overdue_tickets
-                  FROM core_tickets WHERE 1 = 1 $userFilterQuery";
+                  FROM core_tickets WHERE 1 = 1 $userFilterQuery $tenant_query";
 
         $result = sql_query($query);
         $row = $result ? sql_fetch_assoc($result) : [];
@@ -374,17 +375,22 @@ class SupportdeskAlms extends Model
         return $analytics;
     }
 
-    public function saveTicket($categoryId, $subject, $description, $priority = 'Low', $attachments = [], $requestedBy = null)
+    public function saveTicket($categoryId, $subject, $description, $priority = 'Low', $reportedOn = null, $attachments = [], $requestedBy = null)
     {
         $categoryId = (int) $categoryId;
         $subject = trim((string) $subject);
         $description = SupportdeskHelper::sanitizeRichText($description);
         $priority = !empty($priority) ? $priority : 'Low';
+        $reportedOn = trim((string) $reportedOn);
 
         if (!SupportdeskHelper::isPriority($priority)) {
             return false;
         }
         if ($categoryId <= 0 || !$this->categoryExists($categoryId)) {
+            return false;
+        }
+        $reportedOnDate = \DateTime::createFromFormat('!Y-m-d', $reportedOn);
+        if (!$reportedOnDate || $reportedOnDate->format('Y-m-d') !== $reportedOn || $reportedOn > date('Y-m-d')) {
             return false;
         }
 
@@ -402,12 +408,13 @@ class SupportdeskAlms extends Model
         $dueDate = SupportdeskHelper::calculateDueDate($current_date, $slaHours);
         $dueDateSql = $dueDate !== null ? "'" . sql_escape_string($dueDate) . "'" : 'NULL';
 
-        $query = "INSERT INTO core_tickets (ticket_id, user_id, requested_by, category_id, subject, description, priority, status, due_date, created_at, updated_at)
-                VALUES ('" . sql_escape_string($ticketId) . "', $userId, $requestedBy, $categoryId, '" . sql_escape_string($subject) . "', '" . sql_escape_string($description) . "', '" . sql_escape_string($priority) . "', 'Open', $dueDateSql, '$current_date', '$current_date')";
+        $query = "INSERT INTO core_tickets (ticket_id, user_id, requested_by, category_id, subject, description, priority, status, reported_on, due_date, created_at, updated_at)
+                VALUES ('" . sql_escape_string($ticketId) . "', $userId, $requestedBy, $categoryId, '" . sql_escape_string($subject) . "', '" . sql_escape_string($description) . "', '" . sql_escape_string($priority) . "', 'Open', '" . sql_escape_string($reportedOn) . "', $dueDateSql, '$current_date', '$current_date')";
 
         $res = sql_query($query);
 
         if ($res && sql_affected_rows() > 0) {
+            updateTenantIdAfterInsert('core_tickets');
             if ($attachments && $attachments['error'][0] !== UPLOAD_ERR_NO_FILE) {
                 $this->handleFileUploads($ticketId, $attachments);
             }
@@ -422,6 +429,7 @@ class SupportdeskAlms extends Model
                     'priority' => $priority,
                     'category_id' => $categoryId,
                     'requested_by' => $requestedBy,
+                    'reported_on' => $reportedOn,
                     'due_date' => $dueDate,
                 ]
             );
@@ -1183,10 +1191,13 @@ class SupportdeskAlms extends Model
 
     public function getPriorityData()
     {
+        $tenant_query = getTenantQuery('core_tickets', 't','tenant_id',false);
         $userFilterQuery = " AND (t.user_id = " . (int) $this->curUserIdst . " OR t.requested_by = " . (int) $this->curUserIdst . ')';
         if (isAdmin() || isSpecialUser()) {
             $userFilterQuery = '';
         }
+
+        $userFilterQuery .= $tenant_query;
 
         $query = "
         SELECT p.priority, COUNT(t.id) AS total

@@ -48,7 +48,7 @@ switch ($op) {
         ob_start();
         if ($id_user > 0 && $id_course > 0 && $id_certificate > 0) {
             $cert = new Certificate();
-            $subs = $cert->getSubstitutionArray($id_user, $id_course);
+            $subs = $cert->getSubstitutionArray($id_user, $id_course, 0, $id_certificate);
             $cert->generate_certificate($id_certificate, $id_user, $id_course, $subs, true );
 
             $output['success'] = true;

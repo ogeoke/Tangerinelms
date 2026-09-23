@@ -60,6 +60,74 @@ final class JitsiProvider implements ProviderInterface
         return [];
     }
 
+    public function testConnection(?string $domainOverride = null): array
+    {
+        $domain = $domainOverride !== null
+            ? rtrim($domainOverride, '/')
+            : rtrim((string)\FormaLms\lib\Get::sett('tangerinelive_jitsimeet_domain', ''), '/');
+        if ($domain === '') {
+            $domain = 'meet.jit.si';
+        }
+        $domain = preg_replace('#^https?://#i', '', $domain);
+        $domain = trim((string)$domain, '/');
+
+        if ($domain === '' || strpos($domain, ' ') !== false) {
+            return ['status' => 'configuration_missing', 'message' => 'The configured Jitsi domain is not a valid hostname.'];
+        }
+
+        $code = $this->probeHttps($domain);
+        if ($code === null) {
+            return ['status' => 'error', 'message' => 'Could not reach "' . $domain . '". Verify the domain is correct and reachable from this server.'];
+        }
+
+        if ($code >= 200 && $code < 500) {
+            return ['status' => 'connected', 'message' => 'Successfully reached "' . $domain . '" over HTTPS.'];
+        }
+
+        return ['status' => 'error', 'message' => '"' . $domain . '" responded with an unexpected server error (HTTP ' . $code . ').'];
+    }
+
+    private function probeHttps(string $domain): ?int
+    {
+        $code = $this->curlHead('https://' . $domain . '/');
+        if ($code !== null && $code > 0) {
+            return $code;
+        }
+
+        return $this->curlGet('https://' . $domain . '/');
+    }
+
+    private function curlHead(string $url): ?int
+    {
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $url);
+        curl_setopt($ch, CURLOPT_NOBODY, true);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 6);
+        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+        curl_setopt($ch, CURLOPT_MAXREDIRS, 3);
+        curl_exec($ch);
+        $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        return $httpCode > 0 ? $httpCode : null;
+    }
+
+    private function curlGet(string $url): ?int
+    {
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 6);
+        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+        curl_setopt($ch, CURLOPT_MAXREDIRS, 3);
+        curl_exec($ch);
+        $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        return $httpCode > 0 ? $httpCode : null;
+    }
+
     private function response(string $providerMeetingId, string $providerUuid, string $joinUrl, string $password, array $data, string $action): array
     {
         return [

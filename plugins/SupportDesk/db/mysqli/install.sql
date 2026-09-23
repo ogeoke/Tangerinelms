@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS core_tickets (
     description TEXT NOT NULL,
     priority ENUM('Low', 'Medium', 'High', 'Urgent') DEFAULT 'Low',
     status ENUM('Open', 'In Progress', 'Waiting for Customer', 'Resolved', 'Closed') DEFAULT 'Open',
+    reported_on DATE NULL,
     due_date DATETIME NULL,
     resolution_summary TEXT NULL,
     last_reply TIMESTAMP NULL,

@@ -90,7 +90,7 @@
                     <label for="csv_file">CSV File</label>
                     <input type="file" class="form-control" id="csv_file" name="csv_file" accept=".csv" required>
                     <small class="text-muted">File format: each row must contain <strong>Short Code</strong> and <strong>Description</strong> separated by a comma (e.g. <code>FIN,Finance</code>). An optional header row is skipped automatically.</small>
-                    <a href="index.php?r=adm/setting/downloadsysvariablestemplate" class="forma-button btn-sm mt-2"><i class="fa fa-download mr-1"></i> Download sample template</a>
+                    <a href="index.php?r=adm/setting/downloadsysvariablestemplate" class="forma-button btn-sm mt-2"><i data-lucide="download" class="mr-1"></i> Download sample template</a>
                 </div>
                 <div id="importResultDiv" class="hidden"></div>
             </div>

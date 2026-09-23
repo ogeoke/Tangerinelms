@@ -4,6 +4,7 @@
   --color-primary-selected: #D6ECDC;
   --color-primary-color-light: #D6ECDC;
 
+  --color-secondary: var(--color-primary);
   --color-secondary-text: #C5C7D0;
   --color-secondary-light: #F5F6F8;
 
@@ -126,55 +127,6 @@ p {
 
 #global_conf .tab-content .tab-pane h3 {
   /* color: var(--color-primary); */
-}
-
-/*-----Preloader---*/
-#preloader {
-  position: fixed;
-  width: 100%;
-  height: 100vh;
-  z-index: 999999;
-  overflow: visible;
-  background: var(--color-white) !important;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-#preloader::after {
-  content: '';
-  --size: 100px;
-  --stroke: 15px;
-  --color: var(--color-primary);
-  --speed: 1s;
-  width: var(--size);
-  height: var(--size);
-  border-radius: 50%;
-  background: 
-    radial-gradient(circle closest-side, var(--color) 99%, transparent 100%) 
-    center top / var(--stroke) var(--stroke) no-repeat,
-    conic-gradient(from 0deg, var(--color) 0%, transparent 100%);
-  -webkit-mask: radial-gradient(
-    farthest-side,
-    transparent calc(100% - var(--stroke)),
-    black calc(100% - var(--stroke))
-  );
-  mask: radial-gradient(
-    farthest-side,
-    transparent calc(100% - var(--stroke)),
-    black calc(100% - var(--stroke))
-  );
-  animation: spin var(--speed) linear infinite;
-  border: none; 
-}
-
-@keyframes spin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
 }
 
 .skeleton {
@@ -621,6 +573,7 @@ body.theme-primary.light-skin.fixed .wrapper {
 
 .theme-primary.light-skin .main-header .push-btn i,
 .theme-primary.light-skin .main-header .push-btn i.text-white,
+.theme-primary.light-skin .main-header .push-btn .header-icon,
 .theme-primary.light-skin .main-header .push-btn span,
 .theme-primary.light-skin .main-header .push-btn span.icon-Align-left,
 .theme-primary.light-skin .main-header .push-btn span.icon-Align-left span {
@@ -633,11 +586,13 @@ body.theme-primary.light-skin.fixed .wrapper {
 
 .theme-primary.light-skin .main-header .push-btn:hover i,
 .theme-primary.light-skin .main-header .push-btn:hover i.text-white,
+.theme-primary.light-skin .main-header .push-btn:hover .header-icon,
 .theme-primary.light-skin .main-header .push-btn:hover span,
 .theme-primary.light-skin .main-header .push-btn:hover span.icon-Align-left,
 .theme-primary.light-skin .main-header .push-btn:hover span.icon-Align-left span,
 .theme-primary.light-skin .main-header .push-btn:focus i,
 .theme-primary.light-skin .main-header .push-btn:focus i.text-white,
+.theme-primary.light-skin .main-header .push-btn:focus .header-icon,
 .theme-primary.light-skin .main-header .push-btn:focus span,
 .theme-primary.light-skin .main-header .push-btn:focus span.icon-Align-left,
 .theme-primary.light-skin .main-header .push-btn:focus span.icon-Align-left span {
@@ -1796,6 +1751,7 @@ html body.theme-violet.light-skin.sidebar-mini.sidebar-collapse .sidebar-menu > 
 /* Fix focus state turning hamburger icon white/invisible against the white header */
 .theme-primary.light-skin .onegov-main-header .push-btn:focus,
 .theme-primary.light-skin .onegov-main-header .push-btn:focus i,
+.theme-primary.light-skin .onegov-main-header .push-btn:focus .header-icon,
 .theme-primary.light-skin .onegov-main-header .push-btn:focus span,
 .theme-primary.light-skin .onegov-main-header .push-btn:focus span.icon-Align-left span,
 .theme-primary.light-skin .onegov-main-header .push-btn:focus span.icon-Align-left span::before {

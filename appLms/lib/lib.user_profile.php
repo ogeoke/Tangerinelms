@@ -1391,13 +1391,13 @@ class UserProfileViewer
         if ($is_online && $is_online !== 'unk') {
             $action[] = '<li>'
                 //.'<img src="'.getPathImage('fw').'standard/online.png" alt="'.$this->_lang->def('_USERONLINE').'" /> '
-                . '<span class="glyphicon glyphicon-record text-success"></span>'
+                . '<i data-lucide="circle" class="text-success"></i>'
                 //.$this->_lang->def('_USERONLINE')
                 . '</li>';
         } else /*if(!$reduced)*/ {
             $action[] = '<li>'
                 //.'<img src="'.getPathImage('fw').'standard/offline.png" alt="'.$this->_lang->def('_UP_OFFLINE').'" /> '
-                . '<span class="glyphicon glyphicon-record text-danger"></span>'
+                . '<i data-lucide="circle" class="text-danger"></i>'
                 //.$this->_lang->def('_UP_OFFLINE')
                 . '</li>';
         }
@@ -2104,7 +2104,7 @@ class UserProfileViewer
 
         if (FormaLms\lib\Get::sett('profile_modify') == 'redirect' && FormaLms\lib\Get::sett('profile_modify_url')) {
             $html .= '<a href="' . FormaLms\lib\Get::sett('profile_modify_url') . '" target="_blank" title="' . Lang::t('_PROFILE', 'profile') . '">
-                          <span class="glyphicon glyphicon-pencil">' . Lang::t('_PROFILE', 'profile') . '</span>
+                          <i data-lucide="pencil">' . Lang::t('_PROFILE', 'profile') . '</i>
                       </a>
                       <a href="' . FormaLms\lib\Get::sett('profile_modify_url') . '" target="_blank">'
                 . $this->acl_man->relativeId($this->user_info[ACL_INFO_LASTNAME]) . ' ' . $this->acl_man->relativeId($this->user_info[ACL_INFO_FIRSTNAME])
@@ -2113,7 +2113,7 @@ class UserProfileViewer
                    ';
         } elseif (FormaLms\lib\Get::sett('profile_modify') != 'disallow') {
             $html .= '<a href="index.php?r=lms/profile/show" title="' . Lang::t('_PROFILE', 'profile') . '">
-                          <span class="glyphicon glyphicon-pencil">' . Lang::t('_PROFILE', 'profile') . '</span>
+                          <i data-lucide="pencil">' . Lang::t('_PROFILE', 'profile') . '</i>
                       </a>
                       <a href="index.php?r=lms/profile/show">'
                 . $this->acl_man->relativeId($this->user_info[ACL_INFO_LASTNAME]) . ' ' . $this->acl_man->relativeId($this->user_info[ACL_INFO_FIRSTNAME])
@@ -4021,18 +4021,18 @@ class UserProfileData
 
         switch ($fal['online_satus']) {
             case PFL_POLICY_FREE:
-                $online = (strcmp($u_info[ACL_INFO_LASTENTER], date('Y-m-d H:i:s', time() - REFRESH_LAST_ENTER)) >= 0);
+                $online = \FormaLms\lib\FormaUser::isUserOnline($id_user);
                 break;
             case PFL_POLICY_TEACHER:
                 if ($is_teacher) {
-                    $online = (strcmp($u_info[ACL_INFO_LASTENTER], date('Y-m-d H:i:s', time() - REFRESH_LAST_ENTER)) >= 0);
+                    $online = \FormaLms\lib\FormaUser::isUserOnline($id_user);
                 } else {
                     $online = 'unk';
                 }
                 break;
             case PFL_POLICY_FRIENDS:
                 if ($is_friend) {
-                    $online = (strcmp($u_info[ACL_INFO_LASTENTER], date('Y-m-d H:i:s', time() - REFRESH_LAST_ENTER)) >= 0);
+                    $online = \FormaLms\lib\FormaUser::isUserOnline($id_user);
                 } else {
                     $online = 'unk';
                 }
@@ -4042,7 +4042,7 @@ class UserProfileData
                 break;
             case PFL_POLICY_TEACHER_AND_FRIENDS:
                 if ($is_friend || $is_teacher) {
-                    $online = (strcmp($u_info[ACL_INFO_LASTENTER], date('Y-m-d H:i:s', time() - REFRESH_LAST_ENTER)) >= 0);
+                    $online = \FormaLms\lib\FormaUser::isUserOnline($id_user);
                 } else {
                     $online = 'unk';
                 }

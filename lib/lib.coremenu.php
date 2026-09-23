@@ -93,7 +93,7 @@ SQL;
                 'mvc_path' => 'lms/jitsimeet/show',
                 'url' => $url . 'lms/jitsimeet/show',
                 'module_name' => 'jitsimeet',
-                'image' => '<i class="icon-Video-camera"><span class="path1"></span><span class="path2"></span></i>'
+                'image' => '<i data-lucide="video"></i>'
             ];
         } elseif (PluginManager::is_plugin_active("Tangerinelive")) {
             $conferenceMenu[] = (object)[
@@ -102,7 +102,7 @@ SQL;
                 'mvc_path' => 'lms/tangerinelive/show',
                 'url' => $url . 'lms/tangerinelive/show',
                 'module_name' => 'tangerinelive',
-                'image' => '<i class="icon-Video-camera"><span class="path1"></span><span class="path2"></span></i>'
+                'image' => '<i data-lucide="video"></i>'
             ];
         }
 
@@ -114,7 +114,7 @@ SQL;
                 'mvc_path' => 'lms/coursepath/show',
                 'url' => $url . 'lms/coursepath/show',
                 'module_name' => 'coursepath',
-                'image' => '<i class="icon-Book"><span class="path1"></span><span class="path2"></span></i>'
+                'image' => '<i data-lucide="book-open"></i>'
             ],
 
             ...$conferenceMenu,
@@ -125,18 +125,18 @@ SQL;
                 'mvc_path' => 'lms/communication/show',
                 'url' => $url . 'lms/communication/show',
                 'module_name' => 'communication',
-                'image' => '<i class="icon-User-folder"><span class="path1"></span><span class="path2"></span></i>'
+                'image' => '<i data-lucide="messages-square"></i>'
             ]
         ];
 
         $dynamicTabs = [
             'tb_games' => [
                 'name' => Lang::t('_CONTEST', 'middlearea'),
-                'icon' => '<i class="icon-Gamepad"><span class="path1"></span><span class="path2"></span></i>'
+                'image' => '<i data-lucide="gamepad-2"></i>'
             ],
             'tb_kb' => [
                 'name' => Lang::t('_CONTENT_LIBRARY', 'middlearea'),
-                'icon' => '<i class="icon-Book-open"><span class="path1"></span><span class="path2"></span></i>'
+                'image' => '<i data-lucide="library"></i>'
             ]
         ];
 

@@ -6,4 +6,5 @@
 	<version>1.0</version>
 	<description>forma auth</description>
 	<category>authentication</category>
+	<icon>shield-check</icon>
 </plugin_manifest>

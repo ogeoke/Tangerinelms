@@ -1,226 +1,123 @@
 <?php
-
-/*
- * Proctoring
- *
- * Copyright (c) 2024 (Zercom Systems)
- * https://zercomsystems.com/
- * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
- */
-
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 class LmsloggerAlms extends Model
 {
-    protected $db;
-    protected $logtypeMap;
+    private $logtypeMap = ['activity' => 1, 'system' => 2];
+    private $severities = ['success', 'info', 'warning', 'error', 'critical', 'system'];
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
         parent::__construct();
-
-        $this->logtypeMap = [
-            'activity' => 1,
-            'system' => 2
-        ];
     }
 
-    public function getAuditLogs_old($logtype=null, $filterArr = []){
-        $validLogtypes = ['activity', 'system'];
-        if (empty($logtype) || !in_array($logtype, $validLogtypes)) {
-            $logtype = null;
-        }
-        $output = [];
-
-        $query = "SELECT * FROM core_auditlogs WHERE 1=1 ";
-
-        //check filters
-        if(!empty($logtype)){
-            $query .= " AND logtype=".$this->logtypeMap[$logtype];
-        }
-        if(!empty($filterArr)){
-            foreach ($filterArr as $filterKey => $filterValue) {
-                if(!empty($filterValue)){
-                    if ($filterKey == 'start_date') {
-                        $startDate = date('Y-m-d', strtotime($filterValue));
-                        $query .= " AND created_at >= '$startDate 00:00:00' ";
-                    } elseif ($filterKey == 'end_date') {
-                        $endDate = date('Y-m-d', strtotime($filterValue));
-                        $query .= " AND created_at <= DATEADD(day, 1, '$endDate 23:59:59') ";
-                    } else {
-                        $query .= " AND $filterKey = '$filterValue' ";
-                    }
-                }
-            }
-
-        }
-        $query .= " ORDER BY logtype ASC, created_at DESC ";
-        $res = sql_query($query);
-        if ($res && $this->db->num_rows($res) > 0) {
-            while($row = $this->db->fetch_assoc($res)){
-                $row['logtype'] = array_flip($this->logtypeMap)[$row['logtype']];
-                if(empty($logtype)){
-                    if(array_key_exists('id',$filterArr)){
-                        $output[] = $row;
-                    }
-                    else{
-                        if(!isset($output[$row['logtype']])){
-                            $output[$row['logtype']] = [];
-                        }
-                        $output[$row['logtype']][] = $row;
-                    }
-                }else{
-                    $output[] = $row;
-                }
-            }
-        }
-
-        return $output;
-    }
-
-    public function getAuditLogs($logtype = null, $filterArr = [], $page = 1, $limit = 20)
+    private function esc($value)
     {
-        $validLogtypes = ['activity', 'system'];
-        if (empty($logtype) || !in_array($logtype, $validLogtypes)) {
-            $logtype = null;
-        }
-        $tenant_query = getTenantQuery('core_auditlogs', '','tenant_id', false);
-        $output = [];
-        $query = "SELECT * FROM core_auditlogs WHERE 1=1 $tenant_query";
-
-        $filterQuery = "";
-        //log type filters
-        if(!empty($logtype)){
-            $filterQuery .= " AND logtype=".$this->logtypeMap[$logtype];
-        }
-
-        //handle other filters
-        if(!empty($filterArr)){
-            foreach ($filterArr as $filterKey => $filterValue) {
-                if(!empty($filterValue)){
-                    if ($filterKey == 'start_date') {
-                        $startDate = date('Y-m-d', strtotime($filterValue));
-                        $filterQuery .= " AND created_at >= '$startDate 00:00:00' ";
-                    } elseif ($filterKey == 'end_date') {
-                        $endDate = date('Y-m-d', strtotime($filterValue));
-                        $filterQuery .= " AND created_at <= DATEADD(day, 1, '$endDate 23:59:59') ";
-                    } else {
-                        $filterQuery .= " AND $filterKey = '$filterValue' ";
-                    }
-                }
-            }
-
-        }
-
-        //order by
-        $orderQuery = " ORDER BY logtype ASC, created_at DESC ";
-
-        //Calculate pagination OFFSET and LIMIT
-        $limit = max(1, (int)$limit);
-        $page = max(1, (int)$page);
-        $offset = ($page - 1) * $limit;
-        $paginationQuery = sql_get_limit($limit, $offset, true);
-
-        $query .= $filterQuery . $orderQuery . $paginationQuery;
-
-        $res = sql_query($query);
-        if ($res && sql_num_rows($res) > 0) {
-            while($row = sql_fetch_assoc($res)){
-                $row['logtype'] = array_flip($this->logtypeMap)[$row['logtype']];
-                if(empty($logtype)){
-                    if(array_key_exists('id',$filterArr)){
-                        $output[] = $row;
-                    }
-                    else{
-                        if(!isset($output[$row['logtype']])){
-                            $output[$row['logtype']] = [];
-                        }
-                        $output[$row['logtype']][] = $row;
-                    }
-                }else{
-                    $output[] = $row;
-                }
-            }
-        }
-        $tenant_query = getTenantQuery('core_auditlogs', '','tenant_id', false);
-        //pagination metadata
-        $metaQuery = "SELECT COUNT(*) as total FROM core_auditlogs WHERE 1=1 $tenant_query";
-        $metaQuery .= $filterQuery;
-
-        $totalRes = sql_query($metaQuery);
-        $total = sql_fetch_assoc($totalRes)['total'];
-        $totalPages = ceil($total / $limit);
-
-        return [
-            'data' => $output,
-            'pagination' => [
-                'current_page' => $page,
-                'total_pages' => $totalPages,
-                'total_records' => $total,
-                'limit' => $limit
-            ]
-        ];
+        return sql_escape_string((string)$value);
     }
 
-    public function insLogRecord($requestData){
-        if(empty($requestData)){
-            return [];
-        }
-
-
-        foreach($requestData as $key => $value){
-            if(!empty($value)){
-                $requestData[$key] = sanitizeData($value);
-            }
-        }
-
-        $userid = $requestData['userid'];
-        $ip = $requestData['ip'];
-        $osplatform = $requestData['osplatform'];
-        $browser = $requestData['browser'];
-        $action = $requestData['action'];
-        $detail = !empty($requestData['detail']) ? sanitizeData($requestData['detail']) : '';
-        $url = $requestData['url'];
-        $originatingfile = !empty($requestData['originatingfile']) ? sanitizeData($requestData['originatingfile']) : '';
-        $debuginfo = !empty($requestData['debuginfo']) ? sanitizeData($requestData['debuginfo']) : '';
-        $logtype = $requestData['logtype'];
-        $logtype = $this->logtypeMap[$logtype];
-
-        $sql = "INSERT INTO core_auditlogs (userid, ip, osplatform, browser, action, detail, url, originatingfile, debuginfo, logtype)
-        VALUES ('$userid', '$ip', '$osplatform', '$browser', '$action', '$detail', '$url', '$originatingfile', '$debuginfo', '$logtype')";
-        $res = sql_query($sql);
-        if($res){
-            updateTenantIdAfterInsert('core_auditlogs', null);
-        }
-        return $res;
+    private function date($value)
+    {
+        $time = strtotime((string)$value);
+        return $time ? date('Y-m-d', $time) : null;
     }
 
-    public function getLogActions($logTypeId){
-        $result = [];
-        $tenant_query = getTenantQuery('core_auditlogs', '','tenant_id', false);
-        $query = "SELECT DISTINCT(action) FROM core_auditlogs WHERE logtype=$logTypeId AND action !='' $tenant_query";
-        $res = sql_query($query);
-        if ($res && sql_num_rows($res) > 0) {
-            while($row = sql_fetch_assoc($res)){
-                $result[] = $row['action'];
-            }
+    private function where($logtype, array $filters)
+    {
+        $where = ' WHERE 1=1 ' . getTenantQuery('core_auditlogs', 'a', 'tenant_id');
+        if (isset($this->logtypeMap[$logtype])) $where .= ' AND a.logtype=' . (int)$this->logtypeMap[$logtype];
+        if (!empty($filters['id'])) $where .= ' AND a.id=' . (int)$filters['id'];
+        foreach (['userid', 'action', 'ip'] as $field) {
+            if (!empty($filters[$field])) $where .= " AND a.$field='" . $this->esc($filters[$field]) . "'";
         }
+        if (!empty($filters['severity']) && in_array(strtolower($filters['severity']), $this->severities, true)) {
+            $where .= " AND LOWER(COALESCE(a.severity,'info'))='" . $this->esc(strtolower($filters['severity'])) . "'";
+        }
+        if (!empty($filters['start_date']) && ($date = $this->date($filters['start_date']))) {
+            $where .= " AND a.created_at>='" . $this->esc($date . ' 00:00:00') . "'";
+        }
+        if (!empty($filters['end_date']) && ($date = $this->date($filters['end_date']))) {
+            $where .= " AND a.created_at<'" . $this->esc(date('Y-m-d 00:00:00', strtotime($date . ' +1 day'))) . "'";
+        }
+        if (!empty($filters['search'])) {
+            $term = $this->esc($filters['search']);
+            $where .= " AND (a.userid LIKE '%$term%' OR a.action LIKE '%$term%' OR a.ip LIKE '%$term%' OR a.url LIKE '%$term%')";
+        }
+        return $where;
+    }
 
+    public function getAuditLogs($logtype = null, array $filters = [], $page = 1, $limit = 25, $sort = 'created_at', $direction = 'desc')
+    {
+        $sort = in_array($sort, ['created_at', 'userid', 'action', 'ip', 'severity'], true) ? $sort : 'created_at';
+        $direction = strtolower($direction) === 'asc' ? 'ASC' : 'DESC';
+        $limit = in_array((int)$limit, [25, 50, 100], true) ? (int)$limit : 25;
+        $where = $this->where($logtype, $filters);
+        $count = sql_query('SELECT COUNT(*) total FROM core_auditlogs a' . $where);
+        $total = $count ? (int)(sql_fetch_assoc($count)['total'] ?? 0) : 0;
+        $pages = max(1, (int)ceil($total / $limit));
+        $page = min(max(1, (int)$page), $pages);
+        $sql = 'SELECT a.* FROM core_auditlogs a' . $where . " ORDER BY a.$sort $direction, a.id $direction " . sql_get_limit($limit, ($page - 1) * $limit, true);
+        $result = sql_query($sql);
+        $rows = [];
+        while ($result && ($row = sql_fetch_assoc($result))) {
+            $numericType = (int)$row['logtype'];
+            $row['severity'] = $this->displaySeverity($row);
+            $row['logtype'] = $numericType === 2 ? 'system' : 'activity';
+            $rows[] = $row;
+        }
+        return ['data' => $rows, 'pagination' => ['current_page' => $page, 'total_pages' => $pages, 'total_records' => $total, 'limit' => $limit]];
+    }
+
+    public function getLogById($id)
+    {
+        $result = $this->getAuditLogs(null, ['id' => (int)$id]);
+        return $result['data'][0] ?? null;
+    }
+
+    public function getStatistics()
+    {
+        $tenant = getTenantQuery('core_auditlogs', 'a', 'tenant_id');
+        $result = sql_query("SELECT COUNT(*) AS total_count, SUM(CASE WHEN a.logtype=1 THEN 1 ELSE 0 END) AS activity_count, SUM(CASE WHEN a.logtype=2 THEN 1 ELSE 0 END) AS system_count, SUM(CASE WHEN LOWER(COALESCE(a.severity,'')) IN ('warning','error','critical') OR (a.severity IS NULL AND (LOWER(a.action) LIKE '%error%' OR LOWER(a.action) LIKE '%failed%')) THEN 1 ELSE 0 END) AS issue_count FROM core_auditlogs a WHERE 1=1 $tenant");
+        $row = $result ? sql_fetch_assoc($result) : [];
+        return ['total' => (int)($row['total_count'] ?? 0), 'activity' => (int)($row['activity_count'] ?? 0), 'system' => (int)($row['system_count'] ?? 0), 'issues' => (int)($row['issue_count'] ?? 0)];
+    }
+
+    public function insLogRecord($data)
+    {
+        if (empty($data['action'])) return false;
+        $type = isset($this->logtypeMap[$data['logtype'] ?? '']) ? $data['logtype'] : 'activity';
+        $severity = strtolower((string)($data['severity'] ?? ''));
+        if (!in_array($severity, $this->severities, true)) $severity = $type === 'system' ? 'system' : 'info';
+        $fields = ['userid', 'ip', 'osplatform', 'browser', 'action', 'detail', 'url', 'originatingfile', 'debuginfo', 'event_type', 'category', 'metadata'];
+        $v = [];
+        foreach ($fields as $field) $v[$field] = $this->esc($data[$field] ?? '');
+        $sql = "INSERT INTO core_auditlogs (userid,ip,osplatform,browser,action,detail,url,originatingfile,debuginfo,logtype,severity,event_type,category,metadata) VALUES ('{$v['userid']}','{$v['ip']}','{$v['osplatform']}','{$v['browser']}','{$v['action']}','{$v['detail']}','{$v['url']}','{$v['originatingfile']}','{$v['debuginfo']}'," . (int)$this->logtypeMap[$type] . ",'" . $this->esc($severity) . "','{$v['event_type']}','{$v['category']}','{$v['metadata']}')";
+        $result = sql_query($sql);
+        if ($result) updateTenantIdAfterInsert('core_auditlogs', null);
         return $result;
     }
-    
-    public function clearLogs($logtype){
-        if(empty($logtype)){
-            return false;
-        }
-        $tenant_query = getTenantQuery('core_auditlogs', '','tenant_id', false);
-        $query = "DELETE FROM core_auditlogs WHERE logtype=$logtype $tenant_query";
-        $res = sql_query($query);
-        return $res;
+
+    public function getLogActions($type)
+    {
+        $tenant = getTenantQuery('core_auditlogs', 'a', 'tenant_id');
+        $result = sql_query('SELECT DISTINCT a.action FROM core_auditlogs a WHERE a.logtype=' . (int)$type . " AND a.action<>'' $tenant ORDER BY a.action");
+        $actions = [];
+        while ($result && ($row = sql_fetch_assoc($result))) $actions[] = $row['action'];
+        return $actions;
     }
 
+    public function clearSystemLogs()
+    {
+        $tenant = getTenantQuery('core_auditlogs', '', 'tenant_id');
+        return sql_query("DELETE FROM core_auditlogs WHERE logtype=2 $tenant");
+    }
+
+    private function displaySeverity(array $row)
+    {
+        $severity = strtolower((string)($row['severity'] ?? ''));
+        if (in_array($severity, $this->severities, true)) return $severity;
+        $action = strtolower((string)($row['action'] ?? ''));
+        if (strpos($action, 'error') !== false || strpos($action, 'failed') !== false) return 'error';
+        return (int)($row['logtype'] ?? 1) === 2 ? 'system' : 'info';
+    }
 }
-
-
-

@@ -45,16 +45,16 @@ echo getContentHeader($title, [
 
 $icon_details = '<span class="ico-sprite subs_view" title="' . Lang::t('_DETAILS', 'standard') . '"></span>';
 $icon_edit = '<span class="ico-sprite subs_mod" title="' . Lang::t('_MOD', 'standard') . '"></span>';
-$icon_remind = '<span class="fa fa-envelope-o" title="Remind"></span>';
+$icon_remind = '<span data-lucide="mail" title="Remind"></span>';
 
 $rel_action_over = '<a style="color:black;" id="remind_multi_over" href="ajax.adm_server.php?r=' . $this->link . '/remind_incompleteuser">'
-    . '<i class="fa fa-envelope fa-fw"></i> <span>Send reminder to selected users</span>'
+    . '<i data-lucide="mail"></i> <span>Send reminder to selected users</span>'
     . '</a>'
     . '<span class="ma_selected_users">'
     . '<b id="num_users_selected_top">' . (int) (isset($num_users_selected) ? $num_users_selected : '0') . '</b> Selected Users</span>';
 
 $rel_action_bottom = '<a style="color:black;" id="remind_multi_bottom" href="ajax.adm_server.php?r=' . $this->link . '/remind_incompleteuser">'
-    . '<i class="fa fa-envelope fa-fw"></i> <span>Send reminder to selected users</span>'
+    . '<i data-lucide="mail"></i> <span>Send reminder to selected users</span>'
     . '</a>'
     . '<span class="ma_selected_users">'
     . '<b id="num_users_selected_bottom">' . (int) (isset($num_users_selected) ? $num_users_selected : '0') . '</b> Selected Users</span>';

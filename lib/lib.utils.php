@@ -1616,6 +1616,37 @@ class EnvUtil
 
         return $envData[$key] ?? false;
     }
+
+    /**
+     * Read an environment flag using an explicit, safe boolean vocabulary.
+     * Missing and invalid values return the supplied default.
+     */
+    public static function getBool($key, $default = false, $filePath = null): bool
+    {
+        $value = self::getEnv($key, $filePath);
+
+        if (is_bool($value)) {
+            return $value;
+        }
+
+        if (is_int($value) && ($value === 0 || $value === 1)) {
+            return $value === 1;
+        }
+
+        if (!is_string($value)) {
+            return (bool) $default;
+        }
+
+        $normalized = strtolower(trim($value));
+        if (in_array($normalized, ['true', '1', 'yes', 'on'], true)) {
+            return true;
+        }
+        if (in_array($normalized, ['false', '0', 'no', 'off'], true)) {
+            return false;
+        }
+
+        return (bool) $default;
+    }
 }
 
 class Validator
@@ -3000,11 +3031,70 @@ if (!function_exists('logOutOfCourse')) {
     }
 }
 
-function blocked_mails()
-{
-    $blocked_mails = ['test.com', 'example.com', 'mail.com', 'demo.com', 'sample.com',
-        'tempmail.com', 'fake.com', 'localhost', 'email.com'];
-    return $blocked_mails;
+if (!function_exists('blocked_mails')) {
+    function blocked_mails()
+    {
+        return [
+            // Temporary / disposable
+            'tempmail.com',
+            'mailinator.com',
+            'yopmail.com',
+            'dispostable.com',
+            '10minutemail.com',
+            'guerrillamail.com',
+            'guerrillamail.net',
+            'guerrillamail.org',
+            'guerrillamail.biz',
+            'sharklasers.com',
+            'grr.la',
+            'guerrillamailblock.com',
+            'maildrop.cc',
+            'getnada.com',
+            'emailondeck.com',
+            'throwawaymail.com',
+            'trashmail.com',
+            'trashmail.net',
+            'trashmail.org',
+            'mailnesia.com',
+            'mailcatch.com',
+            'mytemp.email',
+            'temp-mail.org',
+            'temp-mail.io',
+            'tempr.email',
+            'temporary-mail.net',
+            'moakt.com',
+            'mohmal.com',
+            'mintemail.com',
+            '33mail.com',
+            'fakeinbox.com',
+            'fakemail.net',
+            'disposablemail.com',
+            'discard.email',
+            'discardmail.com',
+            'spamgourmet.com',
+
+            // Common test/example domains
+            'test.com',
+            'example.com',
+            'demo.com',
+            'sample.com',
+            'fake.com',
+            'localhost',
+            'mail.com',
+
+            // Generic domains sometimes used for throwaway accounts
+            'email.com',
+        ];
+    }
+}
+
+if (!function_exists('isBlockedEmail')) {
+    function isBlockedEmail(string $email): bool
+    {
+        $domain = strtolower(substr(strrchr($email, '@'), 1));
+
+        return in_array($domain, blocked_mails(), true);
+    }
 }
 
 if (!function_exists('isMultiTier')) {

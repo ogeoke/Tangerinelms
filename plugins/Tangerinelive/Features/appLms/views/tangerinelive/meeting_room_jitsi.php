@@ -260,18 +260,18 @@ $appLogoUrlSafe = htmlspecialchars($appLogoUrl, ENT_QUOTES, 'UTF-8');
     <div class="topbar-center topbar-left">
         <h2><?= $meetingTitleSafe ?></h2>
         <div class="topbar-meta">
-            <span><i class="fa fa-video-camera"></i><?= $formattedProviderSafe ?></span>
-            <span><i class="fa fa-clock-o"></i><?= $formattedDurationSafe ?></span>
+            <span><i data-lucide="video"></i><?= $formattedProviderSafe ?></span>
+            <span><i data-lucide="clock"></i><?= $formattedDurationSafe ?></span>
         </div>
     </div>
 
     <div class="topbar-actions">
         <span class="status">
-            <i class="fa fa-circle"></i>
+            <i data-lucide="radio"></i>
             Live
         </span>
         <button id="topbar-leave-btn" type="button" class="topbar-btn topbar-btn-leave" title="Leave meeting">
-            <i class="fa fa-sign-out"></i>
+            <i data-lucide="log-out"></i>
             Leave Meeting
         </button>
     </div>
@@ -280,7 +280,7 @@ $appLogoUrlSafe = htmlspecialchars($appLogoUrl, ENT_QUOTES, 'UTF-8');
 
 <div id="meeting-overlay">
     <div class="meeting-overlay-content">
-        <i class="fa fa-spinner fa-spin"></i>
+        <i data-lucide="loader-circle" class="lucide-spin"></i>
 
         <h3 id="meeting-overlay-title">
             Joining meeting...

@@ -7,7 +7,7 @@
             <span class="light-logo"><img class="main_logo" src="{{ Layout_getAppLogo() }}" alt="logo" style="max-height: 40px;"></span>
         </div>
         <button type="button" class="sidebar-close-btn" data-toggle="push-menu">
-            <i class="fa fa-times"></i>
+            <i data-lucide="x" class="header-icon" aria-hidden="true"></i>
         </button>
     </div>
     <section class="sidebar position-relative">
@@ -30,7 +30,7 @@
                                             {{ item.image }}
                                             <span>{{ Lang_translate(item.name, 'menu_over')|title }}</span>
                                             <span class="pull-right-container">
-                                                <i class="fa fa-angle-right pull-right"></i>
+                                                <i data-lucide="chevron-right" class="pull-right"></i>
                                             </span>
                                         </a>
                                         <ul class="treeview-menu">
@@ -61,19 +61,22 @@
                             {% endif %}
                         {% endfor %}
                         <li class="{% if currentPage.isMVC and (currentPage.MVC == 'home/show' or currentPage.MVC == 'lms/home/show') %}active {% endif %}" title="Recommendations">
-                            <a href="index.php?r=lms/home/show"><i class="icon-Library"><span class="path1"></span><span class="path2"></span></i><span>Recommendations</span></a>
-                            </li>
+                            <a href="index.php?r=lms/home/show">
+                                <i data-lucide="sparkles"></i>
+                                <span>Recommendations</span>
+                            </a>
+                        </li>
 
                         <li class="header">Achievements</li>
                         <li class="{% if currentPage.isMVC and currentPage.MVC == 'lms/mycertificate/show' %} active {% endif %}" title="Certificates">
                             <a href="index.php?r=lms/mycertificate/show&sop=unregistercourse">
-                                <i class="icon-Group-chat"><span class="path1"></span><span class="path2"></span></i>
+                                <i data-lucide="award"></i>
                                 <span>Certificates</span>
                             </a>
                         </li>
                         <li class="{% if not currentPage.isMVC and currentPage.modname == 'mycompetences' and currentPage.op == 'mycompetences' %} active {% endif %}" title="Competences">
                             <a href="index.php?modname=mycompetences&op=mycompetences&sop=unregistercourse">
-                                <i class="icon-Chat2"><span class="path1"></span><span class="path2"></span></i>
+                                <i data-lucide="badge-check"></i>
                                 <span>Competences</span>
                             </a>
                         </li>
@@ -91,9 +94,7 @@
                         {% endfor %}
                         <li class="{% if ((currentPage.isMVC == true and currentPage.MVC == 'message/show') or (currentPage.isMVC == false and currentPage.modname == 'message')) %} active {% endif %}" title="Messages">
                             <a href="index.php?r=message/show&sop=unregistercourse">
-                                <i class="icon-Chat2">
-                                    <span class="path1"></span><span class="path2"></span>
-                                </i>
+                                <i data-lucide="message-circle"></i>
                                 <span>Messages</span></a>
                         </li>
                 </ul>

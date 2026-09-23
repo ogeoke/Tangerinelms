@@ -32,7 +32,8 @@ require_once _base_ . "/lib/lib.acl.php";
 
 require_once _base_ . "/lib/lib.preference.php";
 
-define("REFRESH_LAST_ENTER", 600); //refresh the user last action every specified seconds
+define("REFRESH_LAST_ACTIVITY", 120); // throttle persisted activity updates
+define("ONLINE_USER_WINDOW", 600); // tolerate idle/background tabs before marking a user offline
 
 define("USER_QUOTA_INHERIT", -1);
 define("USER_QUOTA_UNLIMIT", 0);
@@ -42,6 +43,50 @@ define("_NOT_DELETED", 0);
 
 class FormaUser
 {
+    private static $hasLastActivityColumn = null;
+
+    public static function hasLastActivityColumn(): bool
+    {
+        if (self::$hasLastActivityColumn === null) {
+            self::$hasLastActivityColumn = sql_column_exists('core_user', 'last_activity_at');
+        }
+
+        return self::$hasLastActivityColumn;
+    }
+
+    public static function getOnlineUserField(): string
+    {
+        return self::hasLastActivityColumn() ? 'last_activity_at' : 'lastenter';
+    }
+
+    public static function getOnlineUserCutoff(): string
+    {
+        return date('Y-m-d H:i:s', time() - ONLINE_USER_WINDOW);
+    }
+
+    public static function isUserOnline($idst): bool
+    {
+        $idst = (int) $idst;
+        if ($idst <= 0) {
+            return false;
+        }
+
+        $cutoff = self::getOnlineUserCutoff();
+        $activityField = self::getOnlineUserField();
+        $result = sql_query(
+            "SELECT COUNT(*) FROM core_user WHERE idst = {$idst} " .
+            "AND {$activityField} >= '{$cutoff}'"
+        );
+
+        if (!$result) {
+            return false;
+        }
+
+        $row = sql_fetch_row($result);
+
+        return (int) ($row[0] ?? 0) > 0;
+    }
+
     private static $currentUser = null;
 
     private $sprefix;
@@ -96,6 +141,10 @@ class FormaUser
 
         self::$currentUser =
             $sessionUser ?? self::createFormaUserFromSession("public_area");
+
+        if (self::$currentUser instanceof self) {
+            self::$currentUser->touchActivity();
+        }
     }
 
     public static function setCurrentUser($user)
@@ -205,12 +254,12 @@ class FormaUser
         // $this->idst = 11840;
         if(!empty($this->idst)){
             $userCoursesQuery =
-            "SELECT idCourse,edition_id as idEdtition,level,date_inscr as subscriptionDate,date_first_access as firstAccess,status,date_complete as completedAt, date_begin_validity as dateBeginValidity, date_expire_validity as dateExpireValidity FROM %lms_courseuser WHERE iduser=" .
+            "SELECT idCourse,edition_id as idEdtition,level,date_inscr as subscriptionDate,date_first_access as firstAccess,status,waiting,date_complete as completedAt, date_begin_validity as dateBeginValidity, date_expire_validity as dateExpireValidity FROM %lms_courseuser WHERE iduser=" .
             $this->idst;
 
             $result = sql_query($userCoursesQuery);
 
-            if (is_countable($result)) {
+            if ($result) {
                 foreach ($result as $userCourse) {
                     $userCourses[$userCourse["idCourse"]] = $userCourse;
                 }
@@ -677,18 +726,6 @@ class FormaUser
         if ($session->has($prefix . "_username")) {
             $du = new FormaUser($session->get($prefix . "_username"), $prefix);
 
-            if ($session->has("user_enter_mark")) {
-                if (
-                    $session->get("user_enter_mark") <
-                    time() - REFRESH_LAST_ENTER
-                ) {
-                    $du->setLastEnter(date("Y-m-d H:i:s"));
-                    $session->set("user_enter_mark", time());
-                }
-            } else {
-                $du->setLastEnter(date("Y-m-d H:i:s"));
-                $session->set("user_enter_mark", time());
-            }
             $session->save();
 
             return $du;
@@ -719,7 +756,6 @@ class FormaUser
                                 );
 
                                 $du->setLastEnter(date("Y-m-d H:i:s"));
-                                $session->set("user_enter_mark", time());
                                 $du->loadUserSectionST();
                                 $du->saveInSession();
                                 $session->save();
@@ -748,7 +784,6 @@ class FormaUser
                         $du = new FormaUser($username, $prefix);
 
                         $du->setLastEnter(date("Y-m-d H:i:s"));
-                        $session->set("user_enter_mark", time());
                         $session->save();
                         $du->loadUserSectionST();
                         $du->saveInSession();
@@ -985,9 +1020,9 @@ class FormaUser
         $session = Session\SessionManager::getInstance()->getSession();
 
 //        $session->set("last_enter", $user->getLastEnter());
-        $session->set("user_enter_mark", time());
         $session->save();
         $user->setLastEnter(date("Y-m-d H:i:s"));
+        $user->touchActivity(true);
 
         $session = Session\SessionManager::getInstance()->getSession();
     }
@@ -1009,6 +1044,44 @@ class FormaUser
         } else {
             return true;
         }
+    }
+
+    /**
+     * Persist recent authenticated activity without changing the last-login time.
+     * Writes are throttled per session to avoid updating core_user on every request.
+     */
+    public function touchActivity(bool $force = false): bool
+    {
+        if ($this->isAnonymous()) {
+            return true;
+        }
+
+        $session = Session\SessionManager::getInstance()->getSession();
+        $now = time();
+        $lastTouch = (int) $session->get('user_activity_mark', 0);
+
+        if (!$force && $lastTouch > ($now - REFRESH_LAST_ACTIVITY)) {
+            return true;
+        }
+
+        $activityAt = date('Y-m-d H:i:s', $now);
+        if (self::hasLastActivityColumn()) {
+            $updated = sql_query(
+                "UPDATE core_user SET last_activity_at = '{$activityAt}' " .
+                'WHERE idst = ' . (int) $this->idst
+            );
+        } else {
+            // Backward compatibility for installations that have not run the
+            // last_activity_at migration yet.
+            $updated = $this->setLastEnter($activityAt);
+        }
+
+        if ($updated) {
+            $session->set('user_activity_mark', $now);
+            $session->save();
+        }
+
+        return (bool) $updated;
     }
 
     public function getLastEnter()

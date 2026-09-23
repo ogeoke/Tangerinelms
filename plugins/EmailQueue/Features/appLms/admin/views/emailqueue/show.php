@@ -101,11 +101,11 @@
                                 <td>' . (!empty($queue['created_at']) ?  date('M d, Y - h:i:s A', strtotime($queue['created_at'])) : '') . '</td>
                                 <td>
                                                <div class="action_buttons">
-                                   <button type="button" class="forma-button btn-preview btn-sm " title="Preview Mail" onclick="fetchEmail(' . $queue['id'] . ')"><i class="fa fa-eye"></i></button>';
+                                   <button type="button" class="forma-button btn-preview btn-sm " title="Preview Mail" onclick="fetchEmail(' . $queue['id'] . ')"><i data-lucide="eye"></i></button>';
                                 if (!$sent) {
-                                    echo '<a class="forma-button btn-view btn-sm " title="Send Mail Now" href="index.php?r=alms/emailqueue/sendnow&id=' . $queue['id'] . '"><i class="fa fa-paper-plane"></i></a>';
+                                    echo '<a class="forma-button btn-view btn-sm " title="Send Mail Now" href="index.php?r=alms/emailqueue/sendnow&id=' . $queue['id'] . '"><i data-lucide="send"></i></a>';
                                 }
-                                echo '<a class="forma-button forma-button-v1 btn-download btn-sm ms-2" title="Delete Mail" href="index.php?r=alms/emailqueue/delete&id=' . $queue['id'] . '" onclick="return confirm(\'Are you sure you want to delete this log?\')"><i class="fa fa-trash"></i></a></div>
+                                echo '<a class="forma-button forma-button-v1 btn-download btn-sm ms-2" title="Delete Mail" href="index.php?r=alms/emailqueue/delete&id=' . $queue['id'] . '" onclick="return confirm(\'Are you sure you want to delete this log?\')"><i data-lucide="trash-2"></i></a></div>
                                 </td>
                             </tr>';
                             }

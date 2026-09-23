@@ -13,13 +13,17 @@ class MessageModuleQuery
         extract($params, EXTR_SKIP);
 
         $acl_man = Forma::getAclManager();
-        $currentUser = FormaUser::getCurrentUser()->getIdSt();
+        $currentUser = isset($id_user) ? (int)$id_user : FormaUser::getCurrentUser()->getIdSt();
 
         $query = "
-            SELECT m.idMessage, m.idCourse, m.sender, m.posted, m.attach, m.title, m.priority, muser.`read`
+            SELECT m.idMessage, m.idCourse, m.sender, m.posted, m.attach, m.title, m.priority,
+                muser.`read` AS is_read, m.textof,
+                sender.firstname AS sender_firstname, sender.lastname AS sender_lastname
             FROM %adm_message AS m
             JOIN %adm_message_user AS muser
                 ON m.idMessage = muser.idMessage
+            LEFT JOIN %adm_user AS sender
+                ON m.sender = sender.idst
             WHERE m.sender <> '" . $currentUser . "'
             AND muser.idUser = '" . $currentUser . "'
             AND (muser.deleted = '" . _MESSAGE_VALID . "' OR muser.deleted IS NULL)";
@@ -46,7 +50,9 @@ class MessageModuleQuery
             }
         }
 
-        $query .= "m.posted DESC LIMIT " . (isset($ini) ? $ini : 0) . ", " . Get::sett('visuItem', 25);
+        $offset = isset($ini) ? max(0, (int)$ini) : 0;
+        $rowLimit = isset($limit) ? max(1, (int)$limit) : (int)Get::sett('visuItem', 25);
+        $query .= "m.posted DESC LIMIT $rowLimit OFFSET $offset";
 
         return $query;
     }

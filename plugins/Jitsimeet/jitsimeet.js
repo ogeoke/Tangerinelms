@@ -117,8 +117,8 @@ $(function () {
     });
 
     clipboard.on('success', function(e) {
-        var defaultText = 'Copy Meeting Link <i class="fa fa-copy"></i>';
-        var successText = 'Link copied to clipboard <i class="fa fa-copy"></i>';
+        var defaultText = 'Copy Meeting Link <i data-lucide="copy"></i>';
+        var successText = 'Link copied to clipboard <i data-lucide="copy"></i>';
 
         e.trigger.setAttribute('disabled', 'disabled');
 

@@ -89,10 +89,10 @@ var GroupManagement = {
 	assignFormatter: function(elLiner, oRecord, oColumn, oData) {
 		var uc = oRecord.getData("usercount");
 		var mc = oRecord.getData("membercount");
-		var iconClass = (uc > 0) ? 'fa-users' : 'fa-user-plus';
+		var iconName = (uc > 0) ? 'users' : 'user-plus';
 		
 		elLiner.innerHTML = '<a class="nounder" id="group_assign_grouptable_'+oRecord.getData("id")+'" '
 			+' href="index.php?r=adm/groupmanagement/show_users&id='+oRecord.getData("id")+'" title="'+GroupManagement.oLangs.get('Assign Users')+'">'+(mc>uc ? "~" : "")+uc
-			+'&nbsp;' + '<i class="fa ' + iconClass + '"></i></a>'
+			+'&nbsp;' + '<i data-lucide="' + iconName + '"></i></a>'
 	}
 };

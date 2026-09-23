@@ -1,94 +1,109 @@
 <?php
 defined('IN_FORMA') or exit('Direct access is forbidden.');
+$gmfTitle = 'Overview';
+$gmfSubtitle = 'Gamification health and engagement overview';
+$gmfShowDateFilter = true;
+$gmfDateFilterLabel = 'Last 30 days';
 include __DIR__ . '/partials/_page-open.php';
-$summary = $analytics['summary'];
-$metrics = [
-    ['icon' => 'zap', 'label' => 'Total XP Awarded', 'value' => number_format($summary['total_xp_awarded'])],
-    ['icon' => 'users', 'label' => 'Active Users', 'value' => number_format($summary['active_users'])],
-    ['icon' => 'medal', 'label' => 'Badges Awarded', 'value' => number_format($summary['badges_awarded'])],
-    ['icon' => 'trophy', 'label' => 'Achievements Unlocked', 'value' => number_format($summary['achievements_unlocked'])],
-    ['icon' => 'flag', 'label' => 'Active Challenges', 'value' => number_format($summary['active_challenges'])],
-    ['icon' => 'percent', 'label' => 'Challenge Completion Rate', 'value' => $summary['challenge_completion_rate'] . '%'],
-    ['icon' => 'trending-up', 'label' => 'Average XP / Learner', 'value' => number_format($summary['average_xp_per_learner'])],
-    ['icon' => 'flame', 'label' => 'Active Streaks', 'value' => number_format($summary['active_streaks'])],
-];
-$xpMax = max($analytics['xp_over_time']);
-$ruleMax = max(array_column($analytics['most_triggered_rules'], 'count'));
-$badgeMax = max(array_column($analytics['most_earned_badges'], 'count'));
+
+$avatarColors = ['purple', 'blue', 'green', 'amber', 'pink', 'cyan', 'violet'];
 ?>
-<section class="gmf-grid gmf-grid--metrics" aria-label="Gamification summary">
-    <?php foreach ($metrics as $m): ?>
-        <div class="gmf-metric-card">
-            <div class="gmf-metric-card__label"><i data-lucide="<?= gmf_e($m['icon']) ?>" aria-hidden="true"></i><?= gmf_e($m['label']) ?></div>
-            <div class="gmf-metric-card__value"><?= gmf_e($m['value']) ?></div>
+<section class="gmf-kpi-grid" aria-label="Gamification summary">
+    <?php foreach ($kpis as $kpi): ?>
+        <div class="gmf-kpi-card">
+            <span class="gmf-kpi-card__icon gmf-pastel-<?= gmf_e($kpi['color']) ?>"><i data-lucide="<?= gmf_e($kpi['icon']) ?>" aria-hidden="true"></i></span>
+            <div class="gmf-kpi-card__body">
+                <div class="gmf-kpi-card__label"><?= gmf_e($kpi['label']) ?></div>
+                <div class="gmf-kpi-card__value"><?= gmf_e($kpi['value']) ?></div>
+                <div class="gmf-kpi-card__trend">
+                    <strong><i data-lucide="arrow-up" aria-hidden="true"></i><?= (int)$kpi['trend'] ?>%</strong>
+                    <span><?= gmf_e($kpi['context']) ?></span>
+                </div>
+            </div>
         </div>
     <?php endforeach; ?>
 </section>
 
-<div class="gmf-grid gmf-grid--2" style="margin-top:16px;">
+<div class="gmf-split-row">
     <section class="gmf-card">
-        <div class="gmf-card__header"><div><h3>XP Activity Over Time</h3><p>Last 14 days</p></div></div>
-        <div class="gmf-bars" role="img" aria-label="XP awarded per day over the last 14 days">
-            <?php foreach ($analytics['xp_over_time'] as $day): $h = $xpMax ? max(4, round(($day / $xpMax) * 100)) : 0; ?>
-                <span title="<?= (int)$day ?> XP" style="height:<?= (int)$h ?>%"><i></i></span>
+        <div class="gmf-chart-card__head">
+            <div><h3>XP awarded this week</h3><p><?= gmf_e($xpChart['unit_label']) ?></p></div>
+            <span class="gmf-chart-filter"><i data-lucide="calendar" aria-hidden="true"></i>This week<i data-lucide="chevron-down" aria-hidden="true" style="width:12px;height:12px;"></i></span>
+        </div>
+        <div class="gmf-xp-chart">
+            <div class="gmf-xp-chart__axis">
+                <?php for ($tick = $xpChart['axis_max']; $tick >= 0; $tick -= $xpChart['axis_step']): ?>
+                    <span><?= (int)$tick ?></span>
+                <?php endfor; ?>
+            </div>
+            <div class="gmf-xp-chart__plot">
+                <?php foreach ($xpChart['days'] as $day): $h = $xpChart['axis_max'] ? max(2, round(($day['value'] / $xpChart['axis_max']) * 100)) : 0; ?>
+                    <div class="gmf-xp-bar<?= !empty($day['highlight']) ? ' is-highlight' : '' ?>" <?= !empty($day['tooltip_title']) ? 'tabindex="0"' : '' ?>>
+                        <?php if (!empty($day['tooltip_title'])): ?>
+                            <span class="gmf-xp-tooltip"><strong><?= gmf_e($day['tooltip_value']) ?></strong><?= gmf_e($day['tooltip_title']) ?></span>
+                        <?php endif; ?>
+                        <div class="gmf-xp-bar__col" style="height:<?= (int)$h ?>%"></div>
+                        <span class="gmf-xp-bar__label"><?= gmf_e($day['label']) ?></span>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </section>
+
+    <section class="gmf-card">
+        <div class="gmf-card__header"><div><h3>Most triggered rules</h3></div><a class="gmf-card__link" href="index.php?r=adm/gamification/rules">View all &rarr;</a></div>
+        <div>
+            <?php foreach ($analytics['most_triggered_rules'] as $rule): ?>
+                <div class="gmf-rule-list-row"><span><?= gmf_e($rule['name']) ?></span><strong><?= number_format($rule['count']) ?></strong></div>
+            <?php endforeach; ?>
+        </div>
+        <hr class="gmf-panel-divider">
+        <div class="gmf-card__header" style="margin-bottom:12px;"><div><h3>Most earned badges</h3></div><a class="gmf-card__link" href="index.php?r=adm/gamification/badges">View all &rarr;</a></div>
+        <div class="gmf-chip-row">
+            <?php foreach ($mostEarnedBadges as $badge): ?>
+                <span class="gmf-badge-chip gmf-pastel-<?= gmf_e($badge['color']) ?>"><span class="gmf-badge-chip__icon"><i data-lucide="<?= gmf_e($badge['icon']) ?>" aria-hidden="true"></i></span><?= gmf_e($badge['name']) ?></span>
             <?php endforeach; ?>
         </div>
     </section>
+</div>
+
+<div class="gmf-split-row">
     <section class="gmf-card">
-        <div class="gmf-card__header"><div><h3>Top Learners</h3><p>By total XP</p></div><a class="gmf-card__link" href="index.php?r=adm/gamification/leaderboards">View Leaderboard &rarr;</a></div>
+        <div class="gmf-card__header"><div><h3>Recent gamification activity</h3></div><a class="gmf-card__link" href="index.php?r=adm/gamification/eventlog">Event log &rarr;</a></div>
         <div class="gmf-table-wrap">
             <table class="gmf-table">
-                <thead><tr><th>Rank</th><th>Learner</th><th>Level</th><th>XP</th></tr></thead>
+                <thead><tr><th>Event</th><th>Learner</th><th>Context</th><th>Result</th><th>When</th></tr></thead>
                 <tbody>
-                <?php foreach ($leaderboard as $row): ?>
+                <?php foreach ($recentActivity as $row): ?>
                     <tr>
-                        <td data-label="Rank"><span class="gmf-rank gmf-rank--<?= (int)$row['rank'] ?>"><?= (int)$row['rank'] ?></span></td>
-                        <td data-label="Learner"><span class="gmf-avatar"><?= gmf_e($row['initials']) ?></span> <?= gmf_e($row['name']) ?></td>
-                        <td data-label="Level">Lvl <?= (int)$row['level']['number'] ?> &mdash; <?= gmf_e($row['level']['name']) ?></td>
-                        <td data-label="XP"><span class="gmf-xp-pill"><?= number_format($row['xp']) ?> XP</span></td>
+                        <td data-label="Event"><span class="gmf-event-chip gmf-pastel-<?= gmf_e($row['event_color']) ?>"><?= gmf_e($row['event']) ?></span></td>
+                        <td data-label="Learner"><span class="gmf-avatar gmf-pastel-<?= gmf_e($row['avatar_color']) ?>"><?= gmf_e($row['initials']) ?></span> <?= gmf_e($row['learner']) ?></td>
+                        <td data-label="Context"><?= gmf_e($row['context']) ?></td>
+                        <td data-label="Result"><span class="gmf-result--<?= gmf_e($row['result_tone']) ?>"><?= gmf_e($row['result']) ?></span></td>
+                        <td data-label="When"><?= gmf_e($row['when']) ?></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
             </table>
         </div>
     </section>
-</div>
 
-<div class="gmf-grid gmf-grid--2" style="margin-top:16px;">
     <section class="gmf-card">
-        <div class="gmf-card__header"><div><h3>Most Triggered Rules</h3><p>All time</p></div><a class="gmf-card__link" href="index.php?r=adm/gamification/rules">Manage Rules &rarr;</a></div>
-        <div class="gmf-bars gmf-bars--horizontal">
-            <?php foreach ($analytics['most_triggered_rules'] as $rule): ?>
-                <div class="gmf-bar-row"><span><?= gmf_e($rule['name']) ?></span><span class="gmf-bar-track"><span class="gmf-bar-fill" style="width:<?= $ruleMax ? round(($rule['count'] / $ruleMax) * 100) : 0 ?>%"></span></span><strong><?= number_format($rule['count']) ?></strong></div>
-            <?php endforeach; ?>
-        </div>
-    </section>
-    <section class="gmf-card">
-        <div class="gmf-card__header"><div><h3>Most Earned Badges</h3><p>All time</p></div><a class="gmf-card__link" href="index.php?r=adm/gamification/badges">Manage Badges &rarr;</a></div>
-        <div class="gmf-bars gmf-bars--horizontal">
-            <?php foreach ($analytics['most_earned_badges'] as $badge): ?>
-                <div class="gmf-bar-row"><span><?= gmf_e($badge['name']) ?></span><span class="gmf-bar-track"><span class="gmf-bar-fill" style="width:<?= $badgeMax ? round(($badge['count'] / $badgeMax) * 100) : 0 ?>%"></span></span><strong><?= number_format($badge['count']) ?></strong></div>
-            <?php endforeach; ?>
-        </div>
-    </section>
-</div>
-
-<div class="gmf-grid gmf-grid--2" style="margin-top:16px;">
-    <section class="gmf-card">
-        <div class="gmf-card__header"><div><h3>Challenge Participation</h3><p>Active &amp; recent challenges</p></div><a class="gmf-card__link" href="index.php?r=adm/gamification/challenges">View Challenges &rarr;</a></div>
-        <div class="gmf-bars gmf-bars--horizontal">
-            <?php $partMax = max(array_column($analytics['challenge_participation'], 'participants')); ?>
-            <?php foreach ($analytics['challenge_participation'] as $c): ?>
-                <div class="gmf-bar-row"><span><?= gmf_e($c['name']) ?></span><span class="gmf-bar-track"><span class="gmf-bar-fill" style="width:<?= $partMax ? round(($c['participants'] / $partMax) * 100) : 0 ?>%"></span></span><strong><?= number_format($c['participants']) ?></strong></div>
-            <?php endforeach; ?>
-        </div>
-    </section>
-    <section class="gmf-card">
-        <div class="gmf-card__header"><div><h3>Poll &amp; Quiz Engagement</h3><p>All time</p></div></div>
-        <div class="gmf-grid gmf-grid--3">
-            <div class="gmf-metric-card"><div class="gmf-metric-card__label">Poll Responses</div><div class="gmf-metric-card__value"><?= number_format($analytics['poll_quiz_engagement']['poll_responses']) ?></div></div>
-            <div class="gmf-metric-card"><div class="gmf-metric-card__label">Quiz Attempts</div><div class="gmf-metric-card__value"><?= number_format($analytics['poll_quiz_engagement']['quiz_attempts']) ?></div></div>
-            <div class="gmf-metric-card"><div class="gmf-metric-card__label">Quiz Pass Rate</div><div class="gmf-metric-card__value"><?= (int)$analytics['poll_quiz_engagement']['quiz_pass_rate'] ?>%</div></div>
+        <div class="gmf-card__header"><div><h3>Top learners</h3></div><a class="gmf-card__link" href="index.php?r=adm/gamification/leaderboards">View leaderboard &rarr;</a></div>
+        <div class="gmf-table-wrap">
+            <table class="gmf-table">
+                <thead><tr><th>#</th><th>Learner</th><th>Level</th><th>XP</th></tr></thead>
+                <tbody>
+                <?php foreach ($leaderboard as $i => $row): ?>
+                    <tr>
+                        <td data-label="#"><span class="gmf-rank gmf-rank--<?= (int)$row['rank'] ?>"><?= (int)$row['rank'] ?></span></td>
+                        <td data-label="Learner"><span class="gmf-avatar gmf-pastel-<?= gmf_e($avatarColors[$i % count($avatarColors)]) ?>"><?= gmf_e($row['initials']) ?></span> <?= gmf_e($row['name']) ?></td>
+                        <td data-label="Level">Lvl <?= (int)$row['level']['number'] ?> &mdash; <?= gmf_e($row['level']['name']) ?></td>
+                        <td data-label="XP"><span class="gmf-xp-pill"><?= number_format($row['xp']) ?> XP</span></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
         </div>
     </section>
 </div>

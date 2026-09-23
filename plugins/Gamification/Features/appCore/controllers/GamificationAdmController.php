@@ -25,7 +25,15 @@ class GamificationAdmController extends AdmController
 
     public function overview()
     {
-        $this->render('overview', ['gmfTitle' => 'Overview', 'gmfSubtitle' => 'At-a-glance health of the gamification program.', 'active' => 'overview', 'analytics' => GamificationMockData::analytics(), 'leaderboard' => array_slice(GamificationMockData::leaderboard(), 0, 5)]);
+        $this->render('overview', [
+            'active' => 'overview',
+            'kpis' => GamificationMockData::overviewKpis(),
+            'xpChart' => GamificationMockData::overviewXpChart(),
+            'analytics' => GamificationMockData::analytics(),
+            'mostEarnedBadges' => GamificationMockData::overviewMostEarnedBadges(),
+            'recentActivity' => GamificationMockData::overviewRecentActivity(),
+            'leaderboard' => array_slice(GamificationMockData::leaderboard(), 0, 5),
+        ]);
     }
 
     public function rules()

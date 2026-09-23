@@ -318,38 +318,78 @@ class GamificationMockData
     public static function analytics(): array
     {
         return [
-            'summary' => [
-                'total_xp_awarded' => 486300,
-                'active_users' => 214,
-                'badges_awarded' => 612,
-                'achievements_unlocked' => 341,
-                'active_challenges' => 3,
-                'challenge_completion_rate' => 68,
-                'average_xp_per_learner' => 2272,
-                'active_streaks' => 96,
-            ],
-            'xp_over_time' => [120, 180, 160, 240, 300, 260, 340, 410, 380, 460, 520, 610, 590, 640],
             'most_triggered_rules' => [
-                ['name' => 'Daily login XP', 'count' => 5210],
-                ['name' => 'High score quiz bonus', 'count' => 318],
-                ['name' => 'Certificate earned bonus', 'count' => 156],
-                ['name' => 'Seven day streak reward', 'count' => 67],
-                ['name' => 'Leadership Fundamentals completion bonus', 'count' => 42],
+                ['name' => 'Daily Login', 'count' => 5210],
+                ['name' => 'High Score Quiz Bonus', 'count' => 318],
+                ['name' => 'Certificate Earned Bonus', 'count' => 156],
+                ['name' => 'Seven Day Streak Reward', 'count' => 67],
+                ['name' => 'Course Completion Bonus', 'count' => 42],
             ],
-            'most_earned_badges' => [
-                ['name' => 'First Steps', 'count' => 214],
-                ['name' => 'Early Finisher', 'count' => 133],
-                ['name' => 'Seven Day Streak', 'count' => 67],
-                ['name' => 'Quiz Champion', 'count' => 88],
-                ['name' => 'Course Master', 'count' => 42],
+        ];
+    }
+
+    /**
+     * The 8 Overview KPI cards, in display order. `color` is a key into the
+     * `.gmf-pastel-*` icon-background variants defined in gamification.css.
+     */
+    public static function overviewKpis(): array
+    {
+        return [
+            ['key' => 'active_learners', 'label' => 'Active Learners', 'value' => '214', 'icon' => 'users', 'color' => 'purple', 'trend' => 12, 'context' => 'vs last 30 days'],
+            ['key' => 'total_xp_awarded', 'label' => 'Total XP Awarded', 'value' => '486,300', 'icon' => 'award', 'color' => 'amber', 'trend' => 24, 'context' => 'vs last 30 days'],
+            ['key' => 'badges_awarded', 'label' => 'Badges Awarded', 'value' => '612', 'icon' => 'shield', 'color' => 'blue', 'trend' => 18, 'context' => 'vs last 30 days'],
+            ['key' => 'achievements_unlocked', 'label' => 'Achievements Unlocked', 'value' => '341', 'icon' => 'trophy', 'color' => 'green', 'trend' => 16, 'context' => 'vs last 30 days'],
+            ['key' => 'active_challenges', 'label' => 'Active Challenges', 'value' => '3', 'icon' => 'flag', 'color' => 'red', 'trend' => 0, 'context' => 'vs last 30 days'],
+            ['key' => 'challenge_completions', 'label' => 'Challenge Completions', 'value' => '68%', 'icon' => 'target', 'color' => 'violet', 'trend' => 8, 'context' => 'vs last 30 days'],
+            ['key' => 'poll_participation', 'label' => 'Poll Participation', 'value' => '647', 'icon' => 'bar-chart-2', 'color' => 'cyan', 'trend' => 22, 'context' => 'vs last 30 days'],
+            ['key' => 'quiz_participation', 'label' => 'Quiz Participation', 'value' => '512', 'icon' => 'file-text', 'color' => 'pink', 'trend' => 19, 'context' => 'vs last 30 days'],
+        ];
+    }
+
+    /** Weekly XP chart with one highlighted day (a static demo tooltip). */
+    public static function overviewXpChart(): array
+    {
+        return [
+            'unit_label' => 'Thousands of points per day',
+            'days' => [
+                ['label' => 'Mon', 'value' => 45],
+                ['label' => 'Tue', 'value' => 65],
+                ['label' => 'Wed', 'value' => 95],
+                ['label' => 'Thu', 'value' => 120, 'highlight' => true, 'tooltip_title' => 'Thu, Sep 18', 'tooltip_value' => '120K XP'],
+                ['label' => 'Fri', 'value' => 100],
+                ['label' => 'Sat', 'value' => 148],
+                ['label' => 'Sun', 'value' => 185],
             ],
-            'challenge_participation' => [
-                ['name' => 'First Course Finisher', 'participants' => 34],
-                ['name' => '7 Day Learning Streak', 'participants' => 58],
-                ['name' => 'Learning Explorer', 'participants' => 46],
-                ['name' => 'First Perfect Quiz Score', 'participants' => 21],
-            ],
-            'poll_quiz_engagement' => ['poll_responses' => 647, 'quiz_attempts' => 512, 'quiz_pass_rate' => 81],
+            'axis_max' => 200,
+            'axis_step' => 50,
+        ];
+    }
+
+    /** Compact colored chips for the Overview's "Most earned badges" card. */
+    public static function overviewMostEarnedBadges(): array
+    {
+        return [
+            ['name' => 'First Step', 'icon' => 'footprints', 'color' => 'amber'],
+            ['name' => 'Course Finisher', 'icon' => 'graduation-cap', 'color' => 'green'],
+            ['name' => 'Fast Learner', 'icon' => 'zap', 'color' => 'pink'],
+            ['name' => 'Knowledge Seeker', 'icon' => 'search', 'color' => 'blue'],
+            ['name' => 'Quiz Master', 'icon' => 'star', 'color' => 'violet'],
+        ];
+    }
+
+    /**
+     * The Overview's "Recent gamification activity" table. `event_color`
+     * keys into the `.gmf-event-chip--*` variants; `result_tone` is
+     * positive/neutral/reversed for the result cell's styling.
+     */
+    public static function overviewRecentActivity(): array
+    {
+        return [
+            ['event' => 'course.completed', 'event_color' => 'blue', 'learner' => 'Alex Morgan', 'initials' => 'AM', 'avatar_color' => 'purple', 'context' => 'Data Protection Essentials', 'result' => '+250 XP granted', 'result_tone' => 'positive', 'when' => '16 Sep 2026 07:08'],
+            ['event' => 'user.login', 'event_color' => 'purple', 'learner' => 'Michael Lee', 'initials' => 'ML', 'avatar_color' => 'blue', 'context' => 'Web · Chrome', 'result' => '+25 XP granted', 'result_tone' => 'positive', 'when' => '16 Sep 2026 06:58'],
+            ['event' => 'user.login', 'event_color' => 'purple', 'learner' => 'Michael Lee', 'initials' => 'ML', 'avatar_color' => 'blue', 'context' => 'Mobile app', 'result' => 'Skipped — once per day', 'result_tone' => 'neutral', 'when' => '16 Sep 2026 09:14'],
+            ['event' => 'quiz.passed', 'event_color' => 'green', 'learner' => 'Priya Nair', 'initials' => 'PN', 'avatar_color' => 'pink', 'context' => 'Phishing Spotter · 92%', 'result' => '+200 XP, badge Quiz Master', 'result_tone' => 'positive', 'when' => '15 Sep 2026 18:41'],
+            ['event' => 'certificate.earned', 'event_color' => 'amber', 'learner' => 'Chen Wei', 'initials' => 'CW', 'avatar_color' => 'green', 'context' => 'Workplace Safety', 'result' => '+300 XP (later reversed)', 'result_tone' => 'reversed', 'when' => '13 Sep 2026 15:22'],
         ];
     }
 

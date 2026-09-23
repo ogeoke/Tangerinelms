@@ -12,114 +12,447 @@
     }
 
     // ----------------------------------------------------------- Rule builder
+    // Single-screen WHEN / IF / THEN builder shared by "New Rule" and each
+    // row's "Edit". Everything it offers (events, condition fields and their
+    // operators/values, reward types, frequencies, badges, create defaults)
+    // comes from GamificationMockData::ruleBuilderDefinition() via
+    // data-definition. Condition/reward rows are built here and the
+    // natural-language preview is regenerated from the form on every change.
+    // Phase 2: Save only validates and shows the demo toast.
     function initRuleBuilder() {
-        var builder = document.querySelector('[data-gmf-rule-builder]');
-        if (!builder) return;
+        var form = document.querySelector('[data-gmf-rule-builder]');
+        if (!form) return;
 
-        var eventSelect = builder.querySelector('[data-gmf-rule-event]');
-        var conditionsWrap = builder.querySelector('[data-gmf-rule-conditions]');
-        var rewardsWrap = builder.querySelector('[data-gmf-rule-rewards]');
-        var summary = builder.querySelector('[data-gmf-rule-summary]');
-        var fieldOptions = JSON.parse(builder.getAttribute('data-fields') || '[]');
-        var operatorOptions = JSON.parse(builder.getAttribute('data-operators') || '[]');
-        var badgeOptions = JSON.parse(builder.getAttribute('data-badges') || '[]');
+        var esc = window.Gamification.escapeHtml;
+        var modal = form.closest('.gmf-modal-overlay');
+        var def = JSON.parse(form.getAttribute('data-definition') || '{}');
+        var events = indexBy(def.events, 'code');
+        var fields = indexBy(def.fields, 'key');
+        var rewardTypes = indexBy(def.reward_types, 'code');
+        var frequencies = indexBy(def.frequencies, 'code');
+        var pointLabel = def.point_label || 'XP';
 
-        function optionList(values) {
-            return values.map(function (v) { return '<option value="' + window.Gamification.escapeHtml(v) + '">' + window.Gamification.escapeHtml(v) + '</option>'; }).join('');
+        var nameInput = form.querySelector('[data-gmf-rb-name]');
+        var eventSelect = form.querySelector('[data-gmf-rb-event]');
+        var eventIcon = form.querySelector('[data-gmf-rb-event-icon]');
+        var eventHelp = form.querySelector('[data-gmf-rb-event-help]');
+        var conditionsWrap = form.querySelector('[data-gmf-rb-conditions]');
+        var rewardsWrap = form.querySelector('[data-gmf-rb-rewards]');
+        var rewardsError = form.querySelector('[data-gmf-rb-rewards-error]');
+        var preview = form.querySelector('[data-gmf-rb-preview]');
+        var frequencySelect = form.querySelector('[data-gmf-rb-frequency]');
+        var maxInput = form.querySelector('[data-gmf-rb-max]');
+        var maxHelp = form.querySelector('[data-gmf-rb-max-help]');
+        var cooldownInput = form.querySelector('[data-gmf-rb-cooldown]');
+        var cooldownHelp = form.querySelector('[data-gmf-rb-cooldown-help]');
+        var rowSeq = 0;
+
+        function indexBy(list, key) {
+            var map = {};
+            (list || []).forEach(function (item) { map[item[key]] = item; });
+            return map;
         }
 
-        function addCondition() {
-            var row = document.createElement('div');
-            row.className = 'gmf-rule-condition';
-            row.innerHTML =
-                '<select data-role="field">' + optionList(fieldOptions) + '</select>' +
-                '<select data-role="operator">' + optionList(operatorOptions) + '</select>' +
-                '<input type="text" data-role="value" placeholder="Value" />' +
-                '<button type="button" class="gmf-btn gmf-btn--ghost gmf-btn--sm gmf-btn--icon" data-role="remove" aria-label="Remove condition"><i data-lucide="x" aria-hidden="true"></i></button>';
-            if (conditionsWrap.children.length > 0) {
-                var and = document.createElement('div');
-                and.className = 'gmf-rule-condition__and';
-                and.textContent = 'AND';
-                conditionsWrap.appendChild(and);
+        function icon(name) {
+            return '<i data-lucide="' + esc(name) + '" aria-hidden="true"></i>';
+        }
+
+        function optionTags(list, placeholder) {
+            var html = placeholder ? '<option value="">' + esc(placeholder) + '</option>' : '';
+            return html + list.map(function (item) {
+                return '<option value="' + esc(item.value) + '">' + esc(item.label) + '</option>';
+            }).join('');
+        }
+
+        function asOptions(values) {
+            return values.map(function (v) { return { value: v, label: v }; });
+        }
+
+        function formatNumber(value) {
+            var n = Number(value);
+            return isFinite(n) ? n.toLocaleString('en-US') : String(value);
+        }
+
+        function listJoin(parts) {
+            if (parts.length <= 1) return parts.join('');
+            return parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1];
+        }
+
+        // ------------------------------------------------ Condition rows
+        function buildConditionRow(condition) {
+            condition = condition || {};
+            var row = createRow('condition', 'Remove condition');
+            var fieldList = (def.fields || []).map(function (f) { return { value: f.key, label: f.label }; });
+            row.querySelector('[data-role="controls"]').innerHTML =
+                '<div class="gmf-rb-control gmf-rb-control--icon gmf-rb-row__type">' +
+                '<span class="gmf-rb-control__icon" data-role="icon" aria-hidden="true"></span>' +
+                '<select data-role="field">' + optionTags(fieldList) + '</select></div>' +
+                '<div class="gmf-rb-control gmf-rb-row__operator"><select data-role="operator"></select></div>' +
+                '<div class="gmf-rb-row__value" data-role="value-wrap"></div>';
+            var fieldSelect = row.querySelector('[data-role="field"]');
+            if (condition.field && fields[condition.field]) fieldSelect.value = condition.field;
+            renderConditionControls(row, condition.operator, condition.value);
+            return row;
+        }
+
+        function renderConditionControls(row, operator, value) {
+            var field = fields[row.querySelector('[data-role="field"]').value];
+            var opSelect = row.querySelector('[data-role="operator"]');
+            opSelect.innerHTML = optionTags(field.operators.map(function (code) {
+                return { value: code, label: def.operators[code].label };
+            }));
+            if (operator && field.operators.indexOf(operator) !== -1) opSelect.value = operator;
+
+            var html;
+            if (field.type === 'select') {
+                var values = field.options.slice();
+                if (value && values.indexOf(value) === -1) values.unshift(value);
+                html = '<div class="gmf-rb-control"><select data-role="value">' + optionTags(asOptions(values), 'Select a value…') + '</select></div>';
+            } else if (field.type === 'number') {
+                html = '<div class="gmf-rb-input-group">' +
+                    '<input type="number" data-role="value" step="1" inputmode="numeric" placeholder="Enter a number"' +
+                    (field.min !== undefined ? ' min="' + field.min + '"' : '') +
+                    (field.max !== undefined ? ' max="' + field.max + '"' : '') + '>' +
+                    (field.unit ? '<span class="gmf-rb-input-group__suffix">' + esc(field.unit) + '</span>' : '') +
+                    '</div>';
+            } else {
+                html = '<div class="gmf-rb-control"><input type="text" data-role="value" placeholder="Enter text"></div>';
             }
-            conditionsWrap.appendChild(row);
-            window.Gamification.refreshIcons();
-            updateSummary();
+            row.querySelector('[data-role="value-wrap"]').innerHTML = html;
+            var valueControl = row.querySelector('[data-role="value"]');
+            if (value !== undefined && value !== null) valueControl.value = value;
+            else if (field.type === 'select' && field.options.length) valueControl.value = field.options[0];
+            valueControl.setAttribute('aria-describedby', row.getAttribute('data-error-id'));
+            row.querySelector('[data-role="icon"]').innerHTML = icon(field.icon);
         }
 
-        function addReward() {
-            var row = document.createElement('div');
-            row.className = 'gmf-rule-reward';
-            row.innerHTML =
-                '<select data-role="type"><option value="xp">XP amount</option><option value="badge">Award badge</option></select>' +
-                '<input type="number" data-role="xp" min="0" step="10" value="50" style="width:90px" />' +
-                '<select data-role="badge" hidden>' + optionList(badgeOptions) + '</select>' +
-                '<button type="button" class="gmf-btn gmf-btn--ghost gmf-btn--sm gmf-btn--icon" data-role="remove" aria-label="Remove reward"><i data-lucide="x" aria-hidden="true"></i></button>';
-            if (rewardsWrap.children.length > 0) {
-                var and = document.createElement('div');
-                and.className = 'gmf-rule-reward__and';
-                and.textContent = 'AND';
-                rewardsWrap.appendChild(and);
+        // --------------------------------------------------- Reward rows
+        function buildRewardRow(reward) {
+            reward = reward || { type: 'xp' };
+            var row = createRow('reward', 'Remove reward');
+            var typeList = (def.reward_types || []).map(function (t) { return { value: t.code, label: t.label }; });
+            row.querySelector('[data-role="controls"]').innerHTML =
+                '<div class="gmf-rb-control gmf-rb-control--icon gmf-rb-row__type">' +
+                '<span class="gmf-rb-control__icon" data-role="icon" aria-hidden="true"></span>' +
+                '<select data-role="type">' + optionTags(typeList) + '</select></div>' +
+                '<div class="gmf-rb-row__value" data-role="value-wrap"></div>';
+            var typeSelect = row.querySelector('[data-role="type"]');
+            if (rewardTypes[reward.type]) typeSelect.value = reward.type;
+            renderRewardValue(row, reward);
+            return row;
+        }
+
+        function renderRewardValue(row, reward) {
+            reward = reward || {};
+            var type = row.querySelector('[data-role="type"]').value;
+            var wrap = row.querySelector('[data-role="value-wrap"]');
+            if (type === 'xp') {
+                wrap.innerHTML = '<div class="gmf-rb-input-group gmf-rb-input-group--xp">' +
+                    '<input type="number" data-role="amount" min="1" step="1" inputmode="numeric" placeholder="0">' +
+                    '<span class="gmf-rb-input-group__suffix">' + esc(pointLabel) + '</span></div>';
+                wrap.querySelector('[data-role="amount"]').value = reward.amount !== undefined ? reward.amount : '';
+            } else {
+                var badges = (def.badges || []).slice();
+                if (reward.badge && badges.indexOf(reward.badge) === -1) badges.unshift(reward.badge);
+                wrap.innerHTML = '<div class="gmf-rb-control"><select data-role="badge">' + optionTags(asOptions(badges), 'Select a badge…') + '</select></div>';
+                wrap.querySelector('[data-role="badge"]').value = reward.badge || '';
             }
-            rewardsWrap.appendChild(row);
+            wrap.querySelector('input, select').setAttribute('aria-describedby', row.getAttribute('data-error-id'));
+            row.querySelector('[data-role="icon"]').innerHTML = icon(rewardTypes[type] ? rewardTypes[type].icon : 'star');
+        }
+
+        function createRow(kind, removeLabel) {
+            rowSeq += 1;
+            var errorId = 'gmf-rb-row-' + rowSeq + '-error';
+            var row = document.createElement('div');
+            row.className = 'gmf-rb-row gmf-rb-row--' + kind;
+            row.setAttribute('role', 'listitem');
+            row.setAttribute('data-error-id', errorId);
+            row.innerHTML =
+                '<div class="gmf-rb-row__controls" data-role="controls"></div>' +
+                '<button type="button" class="gmf-rb-remove" data-role="remove" aria-label="' + esc(removeLabel) + '">' + icon('x') + '</button>' +
+                '<p class="gmf-rb-error" id="' + errorId + '" data-role="error" hidden></p>';
+            return row;
+        }
+
+        // Gives every row control a numbered accessible name ("Condition 2
+        // operator"), so screen-reader users can tell identical rows apart.
+        function relabelRows() {
+            [].forEach.call(conditionsWrap.children, function (row, i) {
+                var n = 'Condition ' + (i + 1);
+                row.querySelector('[data-role="field"]').setAttribute('aria-label', n + ' field');
+                row.querySelector('[data-role="operator"]').setAttribute('aria-label', n + ' operator');
+                row.querySelector('[data-role="value"]').setAttribute('aria-label', n + ' value');
+                row.querySelector('[data-role="remove"]').setAttribute('aria-label', 'Remove condition ' + (i + 1));
+            });
+            [].forEach.call(rewardsWrap.children, function (row, i) {
+                var n = 'Reward ' + (i + 1);
+                row.querySelector('[data-role="type"]').setAttribute('aria-label', n + ' type');
+                var value = row.querySelector('[data-role="amount"], [data-role="badge"]');
+                value.setAttribute('aria-label', value.getAttribute('data-role') === 'amount' ? n + ' ' + pointLabel + ' amount' : n + ' badge');
+                row.querySelector('[data-role="remove"]').setAttribute('aria-label', 'Remove reward ' + (i + 1));
+            });
+        }
+
+        function refresh() {
+            relabelRows();
             window.Gamification.refreshIcons();
-            updateSummary();
+            updatePreview();
         }
 
-        function updateSummary() {
-            var conditions = [].slice.call(conditionsWrap.querySelectorAll('.gmf-rule-condition')).map(function (row) {
-                var field = row.querySelector('[data-role="field"]').value;
-                var op = row.querySelector('[data-role="operator"]').value;
-                var value = row.querySelector('[data-role="value"]').value || '…';
-                return field + ' ' + op + ' ' + value;
-            });
-            var rewards = [].slice.call(rewardsWrap.querySelectorAll('.gmf-rule-reward')).map(function (row) {
-                var type = row.querySelector('[data-role="type"]').value;
-                if (type === 'xp') return '+' + (row.querySelector('[data-role="xp"]').value || 0) + ' XP';
-                return 'Award badge "' + row.querySelector('[data-role="badge"]').value + '"';
-            });
-            var html = '<strong>WHEN</strong> ' + window.Gamification.escapeHtml(eventSelect.value) + '<br>';
-            html += '<strong>IF</strong> ' + (conditions.length ? window.Gamification.escapeHtml(conditions.join(' AND ')) : '<em>no conditions</em>') + '<br>';
-            html += '<strong>THEN</strong> ' + (rewards.length ? window.Gamification.escapeHtml(rewards.join(' AND ')) : '<em>no rewards yet</em>');
-            summary.innerHTML = html;
+        // ------------------------------------------------------- Event
+        function updateEvent() {
+            var ev = events[eventSelect.value];
+            eventHelp.textContent = ev ? ev.description : 'Choose the LMS activity that should trigger this rule.';
+            eventIcon.innerHTML = icon(ev ? ev.icon : 'zap');
+            window.Gamification.refreshIcons();
         }
 
-        builder.addEventListener('click', function (event) {
-            if (event.target.closest('[data-gmf-add-condition]')) { event.preventDefault(); addCondition(); }
-            if (event.target.closest('[data-gmf-add-reward]')) { event.preventDefault(); addReward(); }
+        // --------------------------------------------------- Frequency
+        function applyFrequency() {
+            var frequency = frequencies[frequencySelect.value];
+            var limits = frequency ? frequency.limits : { max: true, cooldown: true };
+            setLimitEnabled(maxInput, maxHelp, limits.max, '', 'Not needed — this frequency already allows one reward per learner.');
+            setLimitEnabled(cooldownInput, cooldownHelp, limits.cooldown, '0', 'Only applies to repeatable rules.');
+        }
+
+        function setLimitEnabled(input, help, enabled, resetValue, disabledText) {
+            input.disabled = !enabled;
+            if (!enabled) {
+                input.value = resetValue;
+                clearError(input);
+            }
+            help.textContent = enabled ? help.getAttribute('data-default') : disabledText;
+        }
+
+        // ----------------------------------------------------- Preview
+        function conditionPhrase(row) {
+            var field = fields[row.querySelector('[data-role="field"]').value];
+            var operator = def.operators[row.querySelector('[data-role="operator"]').value];
+            var control = row.querySelector('[data-role="value"]');
+            var raw = control.value.trim();
+            if (!field || !operator || raw === '') return null;
+            var value = raw;
+            if (field.type === 'number') {
+                if (!isFinite(Number(raw))) return null;
+                value = formatNumber(raw) + (field.unit === '%' ? '%' : (field.unit ? ' ' + field.unit : ''));
+            } else if (field.type === 'text') {
+                value = '“' + raw + '”';
+            }
+            return esc(field.noun + ' ' + operator.phrase + ' ' + value);
+        }
+
+        function rewardPhrase(row) {
+            var type = row.querySelector('[data-role="type"]').value;
+            if (type === 'xp') {
+                var amount = row.querySelector('[data-role="amount"]').value;
+                if (amount === '' || !(Number(amount) > 0)) return null;
+                return '<strong>' + esc(formatNumber(amount) + ' ' + pointLabel) + '</strong>';
+            }
+            var badge = row.querySelector('[data-role="badge"]').value;
+            return badge ? 'the <span class="gmf-rb-chip">' + esc(badge) + '</span> badge' : null;
+        }
+
+        function updatePreview() {
+            var ev = events[eventSelect.value];
+            var conditions = [].map.call(conditionsWrap.children, conditionPhrase).filter(Boolean);
+            var rewards = [].map.call(rewardsWrap.children, rewardPhrase).filter(Boolean);
+            var html = '<span class="gmf-rb-kw gmf-rb-kw--when">When</span> ' +
+                (ev ? esc(ev.phrase) : '<span class="gmf-rb-placeholder">an event happens</span>') + ', ';
+            if (conditions.length) {
+                html += '<span class="gmf-rb-kw gmf-rb-kw--if">if</span> ' + listJoin(conditions) + ', ';
+            }
+            html += '<span class="gmf-rb-kw gmf-rb-kw--then">then award</span> ' +
+                (rewards.length ? listJoin(rewards) : '<span class="gmf-rb-placeholder">a reward</span>') + '.';
+            preview.innerHTML = html;
+        }
+
+        // -------------------------------------------------- Validation
+        function errorElFor(control) {
+            if (control.id) return form.querySelector('[data-gmf-rb-error-for="' + control.id + '"]');
+            var row = control.closest('.gmf-rb-row');
+            return row ? row.querySelector('[data-role="error"]') : null;
+        }
+
+        function setError(control, message) {
+            control.classList.add('is-invalid');
+            control.setAttribute('aria-invalid', 'true');
+            var el = errorElFor(control);
+            if (el) { el.textContent = message; el.hidden = false; }
+        }
+
+        function clearError(control) {
+            control.classList.remove('is-invalid');
+            control.removeAttribute('aria-invalid');
+            var row = control.closest('.gmf-rb-row');
+            if (row && row.querySelector('.is-invalid')) return; // another control in this row still owns the message
+            var el = errorElFor(control);
+            if (el) { el.textContent = ''; el.hidden = true; }
+        }
+
+        function clearAllErrors() {
+            [].forEach.call(form.querySelectorAll('.is-invalid'), clearError);
+            rewardsError.hidden = true;
+            rewardsError.textContent = '';
+        }
+
+        function isWholeNumber(value, min) {
+            return /^\d+$/.test(value) && Number(value) >= min;
+        }
+
+        function validate() {
+            clearAllErrors();
+            var invalid = [];
+            function fail(control, message) { setError(control, message); invalid.push(control); }
+
+            if (!nameInput.value.trim()) fail(nameInput, 'Rule name is required.');
+            if (!eventSelect.value) fail(eventSelect, 'Select an event.');
+
+            [].forEach.call(conditionsWrap.children, function (row) {
+                var field = fields[row.querySelector('[data-role="field"]').value];
+                var control = row.querySelector('[data-role="value"]');
+                var value = control.value.trim();
+                if (field.type === 'number') {
+                    if (control.validity && control.validity.badInput) fail(control, 'Enter a valid number.');
+                    else if (value === '') fail(control, 'Enter a number.');
+                    else if (!isFinite(Number(value))) fail(control, 'Enter a valid number.');
+                    else if ((field.min !== undefined && Number(value) < field.min) || (field.max !== undefined && Number(value) > field.max)) {
+                        fail(control, field.max !== undefined ? 'Enter a number between ' + field.min + ' and ' + field.max + '.' : 'Enter a number of at least ' + field.min + '.');
+                    }
+                } else if (value === '') {
+                    fail(control, field.type === 'select' ? 'Select a value.' : 'Enter a value.');
+                }
+            });
+
+            if (!rewardsWrap.children.length) {
+                rewardsError.textContent = 'Add at least one reward.';
+                rewardsError.hidden = false;
+                invalid.push(form.querySelector('[data-gmf-rb-add-reward]'));
+            }
+            [].forEach.call(rewardsWrap.children, function (row) {
+                var amount = row.querySelector('[data-role="amount"]');
+                var badge = row.querySelector('[data-role="badge"]');
+                if (amount) {
+                    if (amount.value === '' && !(amount.validity && amount.validity.badInput)) fail(amount, 'Enter an ' + pointLabel + ' amount.');
+                    else if (!isWholeNumber(amount.value, 1)) fail(amount, 'Enter a whole number greater than 0.');
+                }
+                if (badge && !badge.value) fail(badge, 'Select a badge.');
+            });
+
+            if (!frequencySelect.value) fail(frequencySelect, 'Select a frequency.');
+            if (!maxInput.disabled && (maxInput.value !== '' || maxInput.validity.badInput) && !isWholeNumber(maxInput.value, 1)) {
+                fail(maxInput, 'Enter a whole number of 1 or more, or leave blank for unlimited.');
+            }
+            if (!cooldownInput.disabled && (cooldownInput.value !== '' || cooldownInput.validity.badInput) && !isWholeNumber(cooldownInput.value, 0)) {
+                fail(cooldownInput, 'Enter 0 or a whole number of hours.');
+            }
+
+            if (invalid.length) invalid[0].focus();
+            return invalid.length === 0;
+        }
+
+        // ------------------------------------------------ Load / open
+        function load(config) {
+            config = config || def.defaults || {};
+            clearAllErrors();
+            nameInput.value = config.name || '';
+            eventSelect.value = events[config.event] ? config.event : '';
+            conditionsWrap.innerHTML = '';
+            (config.conditions || []).forEach(function (c) { conditionsWrap.appendChild(buildConditionRow(c)); });
+            rewardsWrap.innerHTML = '';
+            (config.rewards || []).forEach(function (r) { rewardsWrap.appendChild(buildRewardRow(r)); });
+            frequencySelect.value = frequencies[config.frequency] ? config.frequency : (def.frequencies[0] || {}).code;
+            maxInput.value = config.max_per_learner === null || config.max_per_learner === undefined ? '' : config.max_per_learner;
+            cooldownInput.value = config.cooldown_hours === null || config.cooldown_hours === undefined ? '0' : config.cooldown_hours;
+            applyFrequency();
+            updateEvent();
+            refresh();
+        }
+
+        // Capture phase, so the form is filled before the shared modal
+        // handler in gamification-core.js opens it and moves focus.
+        document.addEventListener('click', function (event) {
+            var opener = event.target.closest('[data-gmf-open-modal="' + (modal ? modal.id : '') + '"]');
+            if (!opener) return;
+            var row = opener.closest('[data-gmf-rule-row]');
+            var config = null;
+            if (row) {
+                try { config = JSON.parse(row.getAttribute('data-gmf-rule-config')); } catch (e) { config = null; }
+            }
+            load(config);
+        }, true);
+
+        form.addEventListener('click', function (event) {
+            if (event.target.closest('[data-gmf-rb-add-condition]')) {
+                var condition = buildConditionRow();
+                conditionsWrap.appendChild(condition);
+                refresh();
+                condition.querySelector('select').focus();
+                return;
+            }
+            if (event.target.closest('[data-gmf-rb-add-reward]')) {
+                var reward = buildRewardRow({ type: 'xp' });
+                rewardsWrap.appendChild(reward);
+                rewardsError.hidden = true;
+                refresh();
+                reward.querySelector('select').focus();
+                return;
+            }
             var removeBtn = event.target.closest('[data-role="remove"]');
             if (removeBtn) {
-                event.preventDefault();
-                var row = removeBtn.closest('.gmf-rule-condition, .gmf-rule-reward');
-                var and = row.previousElementSibling;
-                if (and && (and.classList.contains('gmf-rule-condition__and') || and.classList.contains('gmf-rule-reward__and'))) and.remove();
+                var row = removeBtn.closest('.gmf-rb-row');
+                var list = row.parentElement;
+                var next = row.nextElementSibling || row.previousElementSibling;
                 row.remove();
-                updateSummary();
+                refresh();
+                // Keep focus in the workflow instead of dropping it on <body>.
+                var target = next ? next.querySelector('[data-role="remove"]') : list.parentElement.querySelector('.gmf-rb-add');
+                if (target) target.focus();
             }
         });
 
-        builder.addEventListener('input', updateSummary);
-        builder.addEventListener('change', function (event) {
-            if (event.target.matches('[data-role="type"]')) {
-                var row = event.target.closest('.gmf-rule-reward');
-                var isXp = event.target.value === 'xp';
-                row.querySelector('[data-role="xp"]').hidden = !isXp;
-                row.querySelector('[data-role="badge"]').hidden = isXp;
+        form.addEventListener('change', function (event) {
+            var target = event.target;
+            var row = target.closest('.gmf-rb-row');
+            if (target.matches('[data-role="field"]')) {
+                renderConditionControls(row);
+                clearError(row.querySelector('[data-role="value"]'));
+                refresh();
+                return;
             }
-            updateSummary();
+            if (target.matches('[data-role="type"]')) {
+                renderRewardValue(row);
+                var error = row.querySelector('[data-role="error"]');
+                error.hidden = true;
+                error.textContent = '';
+                refresh();
+                return;
+            }
+            if (target === eventSelect) updateEvent();
+            if (target === frequencySelect) applyFrequency();
+            if (target.classList.contains('is-invalid')) clearError(target);
+            updatePreview();
         });
 
-        var modal = builder.closest('.gmf-modal-overlay');
+        form.addEventListener('input', function (event) {
+            // Field/type selects rebuild their row on "change" (which fires
+            // after "input"), so the row isn't consistent yet - skip them.
+            if (event.target.matches('[data-role="field"], [data-role="type"]')) return;
+            if (event.target.classList.contains('is-invalid')) clearError(event.target);
+            updatePreview();
+        });
+
+        form.addEventListener('submit', function (event) { event.preventDefault(); });
+
         var saveBtn = modal ? modal.querySelector('[data-gmf-rule-save]') : null;
         if (saveBtn) saveBtn.addEventListener('click', function (event) {
             event.preventDefault();
+            if (!validate()) return;
             demoSave('Rule preview saved');
             window.Gamification.closeModal(modal);
         });
 
-        addCondition();
-        addReward();
-        updateSummary();
+        load(def.defaults);
     }
 
     // ---------------------------------------------------------- Reward rules table
@@ -202,6 +535,11 @@
             var nameEl = clone.querySelector('[data-gmf-rule-name]');
             if (nameEl) nameEl.textContent = nameEl.textContent + ' (Copy)';
             clone.setAttribute('data-gmf-rule-search', (clone.getAttribute('data-gmf-rule-search') || '') + ' copy');
+            try {
+                var config = JSON.parse(clone.getAttribute('data-gmf-rule-config'));
+                config.name += ' (Copy)';
+                clone.setAttribute('data-gmf-rule-config', JSON.stringify(config));
+            } catch (e) { /* no builder config on this row */ }
             var menu = clone.querySelector('.gmf-row-menu');
             if (menu) { menu.classList.remove('show'); menu.style.top = ''; menu.style.left = ''; }
             var trigger = clone.querySelector('[data-gmf-row-menu-trigger]');

@@ -34,7 +34,7 @@ if (!function_exists('gmf_modal_open')) {
     function gmf_modal_open(string $id, string $title, string $subtitle = '', string $size = ''): void
     {
         echo '<div class="gmf-modal-overlay" id="' . gmf_e($id) . '" hidden>';
-        echo '<div class="gmf-modal' . ($size === 'lg' ? ' gmf-modal--lg' : '') . '" role="dialog" aria-modal="true" aria-labelledby="' . gmf_e($id) . '-title">';
+        echo '<div class="gmf-modal' . (in_array($size, ['lg', 'xl'], true) ? ' gmf-modal--' . $size : '') . '" role="dialog" aria-modal="true" aria-labelledby="' . gmf_e($id) . '-title">';
         echo '<div class="gmf-modal__head"><div><h3 id="' . gmf_e($id) . '-title">' . gmf_e($title) . '</h3>';
         if ($subtitle !== '') {
             echo '<p>' . gmf_e($subtitle) . '</p>';

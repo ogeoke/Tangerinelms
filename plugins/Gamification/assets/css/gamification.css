@@ -1068,69 +1068,499 @@
     font-weight: 600;
 }
 
-/* -------------------------------------------------------------------- Rule builder */
+/* -------------------------------------------------------------------- Rule builder
+   The Reward Rules "Rule Builder" modal (rules.php + initRuleBuilder() in
+   gamification-admin.js): rule name, a WHEN / IF / THEN flow of three
+   pastel step cards joined by connectors, a natural-language preview and
+   the reward-limit fields. Step colors reuse the .gmf-pastel-* hues. */
 
-.gmf-rule-builder {
-    border: 1px dashed var(--gmf-border);
-    border-radius: var(--gmf-radius-md);
-    padding: 18px;
+.gmf-rb {
+    --gmf-rb-control-h: 40px;
+    --gmf-rb-when: #2563eb;
+    --gmf-rb-when-soft: #f1f6fe;
+    --gmf-rb-if: #7c3aed;
+    --gmf-rb-if-soft: #f6f2fe;
+    --gmf-rb-then: #16a34a;
+    --gmf-rb-then-soft: #f0faf3;
+}
+
+.gmf-rb-required {
+    color: var(--gmf-danger);
+}
+
+.gmf-rb-name label {
+    color: var(--gmf-ink);
+    font-size: 13.5px;
+}
+
+.gmf-rb .gmf-field input[type="text"],
+.gmf-rb .gmf-field input[type="number"],
+.gmf-rb .gmf-field select,
+.gmf-rb-control select,
+.gmf-rb-control input,
+.gmf-rb-input-group input {
+    height: var(--gmf-rb-control-h);
+    border: 1px solid var(--gmf-border);
+    border-radius: var(--gmf-radius-sm);
+    padding: 0 11px;
+    font-size: 13.5px;
+    background: var(--gmf-surface);
+    color: var(--gmf-ink);
+    width: 100%;
+    min-width: 0;
+}
+
+.gmf-rb .gmf-field input:disabled {
     background: var(--gmf-surface-muted);
+    color: var(--gmf-ink-soft);
+    cursor: not-allowed;
 }
 
-.gmf-rule-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 10px;
+.gmf-rb .is-invalid {
+    border-color: var(--gmf-danger) !important;
 }
 
-.gmf-rule-row__label {
+.gmf-rb-error {
+    margin: 4px 0 0;
+    color: var(--gmf-danger);
     font-size: 12px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: .05em;
-    color: var(--gmf-primary);
-    width: 52px;
+    font-weight: 600;
+}
+
+.gmf-rb-error[hidden] {
+    display: none;
+}
+
+/* Workflow */
+
+.gmf-rb-flow {
+    margin-bottom: 16px;
+}
+
+.gmf-rb-step {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 16px;
+    padding: 18px;
+    border-radius: var(--gmf-radius-md);
+    border: 1px solid transparent;
+}
+
+.gmf-rb-step--when {
+    --gmf-rb-accent: var(--gmf-rb-when);
+    background: var(--gmf-rb-when-soft);
+    border-color: #e1ebfc;
+}
+
+.gmf-rb-step--if {
+    --gmf-rb-accent: var(--gmf-rb-if);
+    background: var(--gmf-rb-if-soft);
+    border-color: #ebe2fc;
+}
+
+.gmf-rb-step--then {
+    --gmf-rb-accent: var(--gmf-rb-then);
+    background: var(--gmf-rb-then-soft);
+    border-color: #dcf2e3;
+}
+
+.gmf-rb-step__intro {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.gmf-rb-step__num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--gmf-rb-accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
     flex-shrink: 0;
 }
 
-.gmf-rule-row select, .gmf-rule-row input {
-    border: 1px solid var(--gmf-border);
-    border-radius: var(--gmf-radius-sm);
-    padding: 7px 10px;
-    font-size: 13px;
-    background: var(--gmf-surface);
-}
-
-.gmf-rule-condition, .gmf-rule-reward {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    flex-wrap: wrap;
-    background: var(--gmf-surface);
-    border: 1px solid var(--gmf-border);
-    border-radius: var(--gmf-radius-sm);
-    padding: 8px;
-    margin-bottom: 8px;
-}
-
-.gmf-rule-condition__and, .gmf-rule-reward__and {
-    font-size: 11px;
+.gmf-rb-step__title {
+    margin: 5px 0 2px;
+    font-size: 15px;
     font-weight: 800;
-    color: var(--gmf-ink-soft);
+    letter-spacing: .04em;
     text-transform: uppercase;
-    margin: 4px 0 4px 4px;
+    color: var(--gmf-rb-accent);
 }
 
-.gmf-rule-summary {
-    margin-top: 14px;
-    background: var(--gmf-primary-soft);
-    color: var(--gmf-primary-ink);
+.gmf-rb-step__hint {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-rb-step__sub {
+    display: block;
+}
+
+.gmf-rb-optional {
+    display: inline-block;
+    margin-left: 2px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--gmf-surface);
+    border: 1px solid #e2d6fb;
+    color: var(--gmf-rb-if);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.gmf-rb-step__body {
+    min-width: 0;
+}
+
+.gmf-rb-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--gmf-ink);
+}
+
+.gmf-rb-help, .gmf-rb-instruction {
+    margin: 6px 0 0;
+    font-size: 12.5px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-rb-instruction {
+    margin: 0 0 10px;
+}
+
+/* A small arrow between steps, aligned under the step number. */
+.gmf-rb-connector {
+    display: flex;
+    justify-content: flex-start;
+    padding-left: 35px;
+    height: 22px;
+    align-items: center;
+    color: #9aa3b2;
+}
+
+.gmf-rb-connector svg, .gmf-rb-connector i {
+    width: 14px;
+    height: 14px;
+}
+
+/* Inputs with a leading icon */
+
+.gmf-rb-control {
+    position: relative;
+    min-width: 0;
+}
+
+.gmf-rb-control--icon select {
+    padding-left: 36px;
+}
+
+.gmf-rb-control__icon {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    color: var(--gmf-rb-accent, var(--gmf-ink-soft));
+    pointer-events: none;
+}
+
+.gmf-rb-control__icon svg, .gmf-rb-control__icon i {
+    width: 16px;
+    height: 16px;
+}
+
+.gmf-rb-row--reward .gmf-rb-control__icon {
+    color: var(--gmf-warning);
+}
+
+.gmf-rb-row--reward:has([data-role="badge"]) .gmf-rb-control__icon {
+    color: var(--gmf-rb-then);
+}
+
+.gmf-rb-input-group {
+    display: flex;
+    min-width: 0;
+}
+
+.gmf-rb-input-group input {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.gmf-rb-input-group__suffix {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 12px;
+    border: 1px solid var(--gmf-border);
+    border-left: none;
+    border-radius: 0 var(--gmf-radius-sm) var(--gmf-radius-sm) 0;
+    background: var(--gmf-surface-muted);
+    color: var(--gmf-ink-soft);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.gmf-rb-input-group--xp {
+    max-width: 240px;
+}
+
+/* Condition / reward rows */
+
+.gmf-rb-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    margin-bottom: 10px;
+    background: var(--gmf-surface);
+    border: 1px solid var(--gmf-border);
+    border-radius: var(--gmf-radius-md);
+}
+
+.gmf-rb-rows:empty {
+    display: none;
+}
+
+.gmf-rb-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 10px;
+    align-items: center;
+}
+
+.gmf-rb-row__controls {
+    display: grid;
+    gap: 10px;
+    align-items: center;
+    min-width: 0;
+}
+
+.gmf-rb-row--condition .gmf-rb-row__controls {
+    grid-template-columns: minmax(0, 1fr) minmax(0, .85fr) minmax(0, 1.5fr);
+}
+
+.gmf-rb-row--reward .gmf-rb-row__controls {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.35fr);
+}
+
+.gmf-rb-row .gmf-rb-error {
+    grid-column: 1 / -1;
+}
+
+.gmf-rb-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--gmf-rb-control-h);
+    height: var(--gmf-rb-control-h);
+    border: 1px solid var(--gmf-border);
     border-radius: var(--gmf-radius-sm);
-    padding: 12px 14px;
-    font-size: 13.5px;
-    line-height: 1.6;
+    background: var(--gmf-surface);
+    color: var(--gmf-ink-soft);
+    cursor: pointer;
+}
+
+.gmf-rb-remove:hover {
+    color: var(--gmf-danger);
+    border-color: var(--gmf-danger-soft);
+    background: var(--gmf-danger-soft);
+}
+
+.gmf-rb-remove svg, .gmf-rb-remove i {
+    width: 16px;
+    height: 16px;
+}
+
+.gmf-rb-add {
+    background: var(--gmf-surface);
+}
+
+.gmf-rb .gmf-rb-add svg, .gmf-rb .gmf-rb-add i {
+    width: 15px;
+    height: 15px;
+}
+
+.gmf-rb-remove:focus-visible, .gmf-rb-add:focus-visible,
+.gmf-rb select:focus-visible, .gmf-rb input:focus-visible {
+    outline: 2px solid var(--gmf-primary);
+    outline-offset: 1px;
+}
+
+/* Preview + reward limits panels */
+
+.gmf-rb-panel {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 16px;
+    align-items: center;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    border: 1px solid var(--gmf-border);
+    border-radius: var(--gmf-radius-md);
+    background: var(--gmf-surface);
+}
+
+.gmf-rb-panel--limits {
+    align-items: start;
+    margin-bottom: 0;
+}
+
+.gmf-rb-panel__intro {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.gmf-rb-panel__intro h4 {
+    margin: 2px 0 2px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.gmf-rb-panel__intro p {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-rb-panel__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.gmf-rb-panel__icon svg, .gmf-rb-panel__icon i {
+    width: 18px;
+    height: 18px;
+}
+
+.gmf-rb-preview {
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: var(--gmf-radius-sm);
+    background: var(--gmf-surface-muted);
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--gmf-ink);
+}
+
+.gmf-rb-kw {
+    font-weight: 700;
+}
+
+.gmf-rb-kw--when { color: var(--gmf-rb-when); }
+.gmf-rb-kw--if { color: var(--gmf-rb-if); }
+.gmf-rb-kw--then { color: var(--gmf-rb-then); }
+
+.gmf-rb-placeholder {
+    color: var(--gmf-ink-soft);
+    font-style: italic;
+}
+
+.gmf-rb-chip {
+    display: inline-block;
+    padding: 0 9px;
+    border-radius: 999px;
+    background: #efe7fd;
+    color: #6d28d9;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.7;
+}
+
+.gmf-rb-limits {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.gmf-rb-limits .gmf-field {
+    margin-bottom: 0;
+}
+
+.gmf-rb-limits label {
+    color: var(--gmf-ink);
+}
+
+@media (max-width: 1000px) {
+    .gmf-rb-panel {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+}
+
+@media (max-width: 860px) {
+    .gmf-rb-step {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .gmf-rb-step__sub {
+        display: inline;
+    }
+
+    .gmf-rb-step__hint {
+        display: inline;
+        margin-left: 4px;
+    }
+
+    .gmf-rb-step__intro > div {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 2px 6px;
+    }
+
+    .gmf-rb-step__title {
+        margin: 0;
+        line-height: 34px;
+    }
+
+    .gmf-rb-connector {
+        padding-left: 28px;
+    }
+}
+
+@media (max-width: 640px) {
+    .gmf-rb-step {
+        padding: 14px;
+    }
+
+    .gmf-rb-row {
+        align-items: start;
+        padding-bottom: 10px;
+        border-bottom: 1px dashed var(--gmf-border);
+    }
+
+    .gmf-rb-row:last-child {
+        padding-bottom: 0;
+        border-bottom: none;
+    }
+
+    .gmf-rb-row--condition .gmf-rb-row__controls,
+    .gmf-rb-row--reward .gmf-rb-row__controls,
+    .gmf-rb-limits {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .gmf-rb-input-group--xp {
+        max-width: none;
+    }
 }
 
 /* -------------------------------------------------------------------- Wizard (challenge builder) */
@@ -1244,6 +1674,10 @@
 
 .gmf-modal--lg {
     max-width: 820px;
+}
+
+.gmf-modal--xl {
+    max-width: 1060px;
 }
 
 .gmf-modal__head {

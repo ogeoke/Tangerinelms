@@ -164,14 +164,14 @@ class GamificationMockData
     public static function rules(): array
     {
         return [
-            ['id' => 1, 'name' => 'Course Completion Reward', 'description' => 'Award XP when a learner completes a course', 'trigger' => 'course.completed', 'conditions' => null, 'xp' => 500, 'reward_badge' => 'Course Finisher', 'reward_badge_color' => 'blue', 'frequency' => 'Once per learner per course', 'times_triggered' => 1482, 'status' => 'Active', 'last_triggered' => '2026-09-16 07:02'],
-            ['id' => 2, 'name' => 'Daily Login', 'description' => 'Reward XP for daily platform login', 'trigger' => 'user.login', 'conditions' => null, 'xp' => 25, 'reward_badge' => null, 'reward_badge_color' => null, 'frequency' => 'Once per day', 'times_triggered' => 9204, 'status' => 'Active', 'last_triggered' => '2026-09-16 06:58'],
-            ['id' => 3, 'name' => 'Quiz Pass (80%+)', 'description' => 'Award XP and badge when quiz passed', 'trigger' => 'quiz.passed', 'conditions' => 'Score >= 80%', 'xp' => 200, 'reward_badge' => 'Quiz Master', 'reward_badge_color' => 'purple', 'frequency' => 'Repeatable', 'times_triggered' => 2310, 'status' => 'Active', 'last_triggered' => '2026-09-15 18:41'],
-            ['id' => 4, 'name' => 'Perfect Quiz Bonus', 'description' => 'Extra reward for perfect quiz score', 'trigger' => 'quiz.perfect', 'conditions' => null, 'xp' => 100, 'reward_badge' => 'Perfect Score', 'reward_badge_color' => 'amber', 'frequency' => 'Repeatable', 'times_triggered' => 318, 'status' => 'Active', 'last_triggered' => '2026-09-15 16:20'],
-            ['id' => 5, 'name' => 'Leadership Track Bonus', 'description' => 'Reward for completing leadership courses', 'trigger' => 'course.completed', 'conditions' => 'Course is Leadership Fundamentals', 'xp' => 500, 'reward_badge' => 'Knowledge Seeker', 'reward_badge_color' => 'violet', 'frequency' => 'Once per learner', 'times_triggered' => 214, 'status' => 'Active', 'last_triggered' => '2026-09-14 11:07'],
-            ['id' => 6, 'name' => 'Certificate Earned', 'description' => 'Award XP when a certificate is issued', 'trigger' => 'certificate.earned', 'conditions' => null, 'xp' => 300, 'reward_badge' => null, 'reward_badge_color' => null, 'frequency' => 'Once per learner per course', 'times_triggered' => 640, 'status' => 'Active', 'last_triggered' => '2026-09-16 05:12'],
-            ['id' => 7, 'name' => 'Poll Participation', 'description' => 'Reward XP for participating in a poll', 'trigger' => 'poll.completed', 'conditions' => null, 'xp' => 50, 'reward_badge' => null, 'reward_badge_color' => null, 'frequency' => 'Once per learner', 'times_triggered' => 1120, 'status' => 'Active', 'last_triggered' => '2026-09-16 06:44'],
-            ['id' => 8, 'name' => 'Streak Milestone', 'description' => 'Reward for consecutive learning days', 'trigger' => 'streak.day', 'conditions' => 'Consecutive days >= 7', 'xp' => 450, 'reward_badge' => 'Seven Day Streak', 'reward_badge_color' => 'green', 'frequency' => 'Once per achievement', 'times_triggered' => 87, 'status' => 'Disabled', 'last_triggered' => '2026-09-09 08:15'],
+            ['id' => 1, 'name' => 'Course Completion Reward', 'description' => 'Award XP when a learner completes a course', 'trigger' => 'course.completed', 'conditions' => null, 'xp' => 500, 'reward_badge' => 'Course Finisher', 'reward_badge_color' => 'blue', 'frequency' => 'Once per learner per course', 'frequency_code' => 'once_per_course', 'condition_rules' => [], 'max_per_learner' => null, 'cooldown_hours' => 0, 'times_triggered' => 1482, 'status' => 'Active', 'last_triggered' => '2026-09-16 07:02'],
+            ['id' => 2, 'name' => 'Daily Login', 'description' => 'Reward XP for daily platform login', 'trigger' => 'user.login', 'conditions' => null, 'xp' => 25, 'reward_badge' => null, 'reward_badge_color' => null, 'frequency' => 'Once per day', 'frequency_code' => 'once_per_day', 'condition_rules' => [], 'max_per_learner' => null, 'cooldown_hours' => 0, 'times_triggered' => 9204, 'status' => 'Active', 'last_triggered' => '2026-09-16 06:58'],
+            ['id' => 3, 'name' => 'Quiz Pass (80%+)', 'description' => 'Award XP and badge when quiz passed', 'trigger' => 'quiz.passed', 'conditions' => 'Score >= 80%', 'xp' => 200, 'reward_badge' => 'Quiz Master', 'reward_badge_color' => 'purple', 'frequency' => 'Repeatable', 'frequency_code' => 'repeatable', 'condition_rules' => [['field' => 'score', 'operator' => 'gte', 'value' => '80']], 'max_per_learner' => 10, 'cooldown_hours' => 24, 'times_triggered' => 2310, 'status' => 'Active', 'last_triggered' => '2026-09-15 18:41'],
+            ['id' => 4, 'name' => 'Perfect Quiz Bonus', 'description' => 'Extra reward for perfect quiz score', 'trigger' => 'quiz.perfect', 'conditions' => null, 'xp' => 100, 'reward_badge' => 'Perfect Score', 'reward_badge_color' => 'amber', 'frequency' => 'Repeatable', 'frequency_code' => 'repeatable', 'condition_rules' => [], 'max_per_learner' => null, 'cooldown_hours' => 0, 'times_triggered' => 318, 'status' => 'Active', 'last_triggered' => '2026-09-15 16:20'],
+            ['id' => 5, 'name' => 'Leadership Track Bonus', 'description' => 'Reward for completing leadership courses', 'trigger' => 'course.completed', 'conditions' => 'Course is Leadership Fundamentals', 'xp' => 500, 'reward_badge' => 'Knowledge Seeker', 'reward_badge_color' => 'violet', 'frequency' => 'Once per learner', 'frequency_code' => 'once', 'condition_rules' => [['field' => 'course', 'operator' => 'equals', 'value' => 'Leadership Fundamentals']], 'max_per_learner' => null, 'cooldown_hours' => 0, 'times_triggered' => 214, 'status' => 'Active', 'last_triggered' => '2026-09-14 11:07'],
+            ['id' => 6, 'name' => 'Certificate Earned', 'description' => 'Award XP when a certificate is issued', 'trigger' => 'certificate.earned', 'conditions' => null, 'xp' => 300, 'reward_badge' => null, 'reward_badge_color' => null, 'frequency' => 'Once per learner per course', 'frequency_code' => 'once_per_course', 'condition_rules' => [], 'max_per_learner' => null, 'cooldown_hours' => 0, 'times_triggered' => 640, 'status' => 'Active', 'last_triggered' => '2026-09-16 05:12'],
+            ['id' => 7, 'name' => 'Poll Participation', 'description' => 'Reward XP for participating in a poll', 'trigger' => 'poll.completed', 'conditions' => null, 'xp' => 50, 'reward_badge' => null, 'reward_badge_color' => null, 'frequency' => 'Once per learner', 'frequency_code' => 'once', 'condition_rules' => [], 'max_per_learner' => null, 'cooldown_hours' => 0, 'times_triggered' => 1120, 'status' => 'Active', 'last_triggered' => '2026-09-16 06:44'],
+            ['id' => 8, 'name' => 'Streak Milestone', 'description' => 'Reward for consecutive learning days', 'trigger' => 'streak.day', 'conditions' => 'Consecutive days >= 7', 'xp' => 450, 'reward_badge' => 'Seven Day Streak', 'reward_badge_color' => 'green', 'frequency' => 'Once per achievement', 'frequency_code' => 'once_per_achievement', 'condition_rules' => [['field' => 'consecutive_days', 'operator' => 'gte', 'value' => '7']], 'max_per_learner' => null, 'cooldown_hours' => 0, 'times_triggered' => 87, 'status' => 'Disabled', 'last_triggered' => '2026-09-09 08:15'],
         ];
     }
 
@@ -185,6 +185,115 @@ class GamificationMockData
             ['code' => 'once_per_achievement', 'description' => 'Once per achievement', 'icon' => 'trophy', 'color' => 'amber'],
             ['code' => 'repeatable', 'description' => 'Repeatable', 'icon' => 'repeat-2', 'color' => 'cyan'],
             ['code' => 'cooldown / max_per_learner', 'description' => 'Optional cooldown hours and a lifetime cap per learner', 'icon' => 'clock', 'color' => 'pink'],
+        ];
+    }
+
+    /**
+     * Everything the Rule Builder modal needs, in one place: the friendly
+     * event catalogue (with the helper text and natural-language phrase the
+     * preview uses), condition fields with the value control and operators
+     * that suit each one, reward types, frequency policies and badges.
+     * Codes (course.completed, gte, once_per_course, ...) are the internal
+     * values; admins only ever see the labels. The Challenges wizard still
+     * uses the simpler ruleEventOptions()/ruleFieldOptions() lists below.
+     */
+    public static function ruleBuilderDefinition(): array
+    {
+        $terminology = self::terminology();
+
+        // Some mock rules reward badges that aren't in the mock badge
+        // catalogue yet, so merge them in; otherwise editing those rules
+        // would show an empty badge picker.
+        $badgeNames = array_column(array_filter(self::badges(), static fn($b) => $b['status'] === 'Active'), 'name');
+        foreach (self::rules() as $rule) {
+            if ($rule['reward_badge']) {
+                $badgeNames[] = $rule['reward_badge'];
+            }
+        }
+        $badgeNames = array_values(array_unique($badgeNames));
+        sort($badgeNames);
+
+        $frequencyLimits = [
+            'once' => ['max' => false, 'cooldown' => false],
+            'once_per_course' => ['max' => true, 'cooldown' => false],
+            'once_per_day' => ['max' => true, 'cooldown' => false],
+            'once_per_achievement' => ['max' => true, 'cooldown' => false],
+            'repeatable' => ['max' => true, 'cooldown' => true],
+        ];
+        $frequencies = [];
+        foreach (self::ruleFrequencyPolicies() as $policy) {
+            if (isset($frequencyLimits[$policy['code']])) {
+                $frequencies[] = ['code' => $policy['code'], 'label' => $policy['description'], 'limits' => $frequencyLimits[$policy['code']]];
+            }
+        }
+
+        return [
+            'point_label' => $terminology['plural'],
+            'events' => [
+                ['code' => 'course.completed', 'label' => 'Course Completed', 'icon' => 'book-open', 'description' => 'Triggered when a learner completes a course.', 'phrase' => 'a learner completes a course'],
+                ['code' => 'course.enrolled', 'label' => 'Course Enrolled', 'icon' => 'user-plus', 'description' => 'Triggered when a learner is enrolled in a course.', 'phrase' => 'a learner is enrolled in a course'],
+                ['code' => 'learning_object.completed', 'label' => 'Learning Object Completed', 'icon' => 'file-check', 'description' => 'Triggered when a learner completes a learning object inside a course.', 'phrase' => 'a learner completes a learning object'],
+                ['code' => 'quiz.passed', 'label' => 'Quiz Passed', 'icon' => 'badge-check', 'description' => 'Triggered when a learner successfully passes a quiz.', 'phrase' => 'a learner passes a quiz'],
+                ['code' => 'quiz.perfect', 'label' => 'Perfect Quiz Score', 'icon' => 'target', 'description' => 'Triggered when a learner scores 100% on a quiz.', 'phrase' => 'a learner scores 100% on a quiz'],
+                ['code' => 'test.completed', 'label' => 'Test Completed', 'icon' => 'clipboard-check', 'description' => 'Triggered when a learner finishes a course test, whether they pass or not.', 'phrase' => 'a learner completes a test'],
+                ['code' => 'certificate.earned', 'label' => 'Certificate Earned', 'icon' => 'award', 'description' => 'Triggered when a learner earns a certificate.', 'phrase' => 'a learner earns a certificate'],
+                ['code' => 'user.login', 'label' => 'User Login', 'icon' => 'log-in', 'description' => 'Triggered when a learner logs into the LMS.', 'phrase' => 'a learner logs into the LMS'],
+                ['code' => 'poll.completed', 'label' => 'Poll Completed', 'icon' => 'vote', 'description' => 'Triggered when a learner answers a poll.', 'phrase' => 'a learner answers a poll'],
+                ['code' => 'streak.day', 'label' => 'Learning Streak Day', 'icon' => 'flame', 'description' => 'Triggered on each day a learner records qualifying learning activity.', 'phrase' => 'a learner records a learning day'],
+            ],
+            // type: select | number | text. `noun` is how the preview names the field.
+            'fields' => [
+                ['key' => 'course', 'label' => 'Course', 'icon' => 'book-open', 'noun' => 'the course', 'type' => 'select', 'options' => ['Leadership Fundamentals', 'Product Essentials', 'Compliance Essentials 2026', 'Customer Service Excellence', 'Data Privacy Basics', 'Onboarding Journey'], 'operators' => ['equals', 'not_equals']],
+                ['key' => 'score', 'label' => 'Score', 'icon' => 'percent', 'noun' => 'the score', 'type' => 'number', 'unit' => '%', 'min' => 0, 'max' => 100, 'operators' => ['gte', 'gt', 'equals', 'lte', 'lt']],
+                ['key' => 'attempt', 'label' => 'Attempt number', 'icon' => 'repeat', 'noun' => 'the attempt number', 'type' => 'number', 'min' => 1, 'operators' => ['equals', 'lte', 'lt', 'gte', 'gt']],
+                ['key' => 'department', 'label' => 'Department', 'icon' => 'building-2', 'noun' => "the learner's department", 'type' => 'select', 'options' => ['Sales', 'Engineering', 'Customer Success', 'Human Resources', 'Finance', 'Operations'], 'operators' => ['equals', 'not_equals']],
+                ['key' => 'user_status', 'label' => 'Learner status', 'icon' => 'user-check', 'noun' => "the learner's status", 'type' => 'select', 'options' => ['Active', 'New starter', 'Returning learner'], 'operators' => ['equals', 'not_equals']],
+                ['key' => 'consecutive_days', 'label' => 'Consecutive days', 'icon' => 'flame', 'noun' => 'the streak', 'type' => 'number', 'unit' => 'days', 'min' => 1, 'operators' => ['gte', 'equals']],
+                ['key' => 'course_title', 'label' => 'Course title', 'icon' => 'type', 'noun' => 'the course title', 'type' => 'text', 'operators' => ['contains', 'equals', 'not_equals']],
+            ],
+            // `phrase` is the preview wording ("the score is at least 80%").
+            'operators' => [
+                'equals' => ['label' => 'equals', 'phrase' => 'equals'],
+                'not_equals' => ['label' => 'does not equal', 'phrase' => 'does not equal'],
+                'gt' => ['label' => 'greater than', 'phrase' => 'is greater than'],
+                'gte' => ['label' => 'greater than or equal', 'phrase' => 'is at least'],
+                'lt' => ['label' => 'less than', 'phrase' => 'is less than'],
+                'lte' => ['label' => 'less than or equal', 'phrase' => 'is at most'],
+                'contains' => ['label' => 'contains', 'phrase' => 'contains'],
+            ],
+            'reward_types' => [
+                ['code' => 'xp', 'label' => $terminology['plural'] . ' amount', 'icon' => 'star'],
+                ['code' => 'badge', 'label' => 'Badge', 'icon' => 'trophy'],
+            ],
+            'frequencies' => $frequencies,
+            'badges' => $badgeNames,
+            'defaults' => [
+                'name' => 'New reward rule',
+                'event' => 'course.completed',
+                'conditions' => [],
+                'rewards' => [['type' => 'xp', 'amount' => 50]],
+                'frequency' => 'once_per_course',
+                'max_per_learner' => null,
+                'cooldown_hours' => 0,
+            ],
+        ];
+    }
+
+    /** One mock rule in the shape the Rule Builder loads for Edit. */
+    public static function ruleBuilderConfig(array $rule): array
+    {
+        $rewards = [['type' => 'xp', 'amount' => $rule['xp']]];
+        if ($rule['reward_badge']) {
+            $rewards[] = ['type' => 'badge', 'badge' => $rule['reward_badge']];
+        }
+        return [
+            'name' => $rule['name'],
+            'event' => $rule['trigger'],
+            'conditions' => $rule['condition_rules'],
+            'rewards' => $rewards,
+            'frequency' => $rule['frequency_code'],
+            'max_per_learner' => $rule['max_per_learner'],
+            'cooldown_hours' => $rule['cooldown_hours'],
         ];
     }
 

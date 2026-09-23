@@ -38,6 +38,9 @@
     function openModal(id) {
         var overlay = document.getElementById(id);
         if (!overlay) return;
+        // Remembered so closeModal() can hand focus back to whatever opened
+        // the modal (e.g. the "New Rule" header action or a row's "Edit").
+        overlay.gmfReturnFocus = document.activeElement;
         overlay.hidden = false;
         refreshIcons();
         var focusable = overlay.querySelector('[data-gmf-autofocus]') || overlay.querySelector('input, select, textarea, button');
@@ -50,6 +53,9 @@
         if (!overlay) return;
         overlay.hidden = true;
         document.removeEventListener('keydown', escHandler);
+        var returnTo = overlay.gmfReturnFocus;
+        overlay.gmfReturnFocus = null;
+        if (returnTo && document.contains(returnTo) && typeof returnTo.focus === 'function') returnTo.focus();
     }
 
     function escHandler(event) {

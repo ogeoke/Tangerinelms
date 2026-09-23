@@ -83,7 +83,7 @@ include __DIR__ . '/partials/_page-open.php';
                 ])));
                 $lastTriggered = new DateTime($rule['last_triggered']);
                 ?>
-                <tr data-gmf-rule-row data-gmf-rule-status="<?= gmf_e($statusKey) ?>" data-gmf-rule-search="<?= gmf_e($searchText) ?>">
+                <tr data-gmf-rule-row data-gmf-rule-status="<?= gmf_e($statusKey) ?>" data-gmf-rule-search="<?= gmf_e($searchText) ?>" data-gmf-rule-config="<?= gmf_e(json_encode(GamificationMockData::ruleBuilderConfig($rule))) ?>">
                     <td data-label="Rule">
                         <div class="gmf-rule-cell">
                             <strong data-gmf-rule-name><?= gmf_e($rule['name']) ?></strong>
@@ -152,37 +152,124 @@ include __DIR__ . '/partials/_page-open.php';
 </section>
 
 <?php
-gmf_modal_open('gmf-modal-rule', 'Rule Builder', 'Non-developer friendly WHEN / IF / THEN reward rule. This preview does not save to the database.', 'lg');
-$badgeNames = array_column($badges, 'name');
+// Rule Builder - one single-screen WHEN / IF / THEN form shared by "New
+// Rule" and every row's "Edit" (gamification-admin.js loads the defaults
+// or that row's data-gmf-rule-config before the modal opens). Condition
+// and reward rows are rendered client-side from the definition below.
+gmf_modal_open('gmf-modal-rule', 'Rule Builder', 'Create a reward rule using simple WHEN / IF / THEN logic. No code required.', 'xl');
 ?>
-<div class="gmf-field"><label for="gmf-rule-name">Rule name</label><input type="text" id="gmf-rule-name" value="New reward rule"></div>
-<div class="gmf-rule-builder" data-gmf-rule-builder data-fields='<?= gmf_e(json_encode($fields)) ?>' data-operators='<?= gmf_e(json_encode($operators)) ?>' data-badges='<?= gmf_e(json_encode($badgeNames)) ?>'>
-    <div class="gmf-rule-row">
-        <span class="gmf-rule-row__label">WHEN</span>
-        <select data-gmf-rule-event>
-            <?php foreach ($events as $event): ?><option><?= gmf_e($event) ?></option><?php endforeach; ?>
-        </select>
+<form class="gmf-rb" data-gmf-rule-builder novalidate data-definition="<?= gmf_e(json_encode($ruleBuilder)) ?>">
+    <div class="gmf-field gmf-rb-name">
+        <label for="gmf-rule-name">Rule name <span class="gmf-rb-required" aria-hidden="true">*</span></label>
+        <input type="text" id="gmf-rule-name" data-gmf-rb-name data-gmf-autofocus maxlength="120" aria-required="true" aria-describedby="gmf-rule-name-error">
+        <p class="gmf-rb-error" id="gmf-rule-name-error" data-gmf-rb-error-for="gmf-rule-name" hidden></p>
     </div>
-    <div class="gmf-rule-row" style="align-items:flex-start;">
-        <span class="gmf-rule-row__label">IF</span>
-        <div style="flex:1;min-width:220px;">
-            <div data-gmf-rule-conditions></div>
-            <button type="button" class="gmf-btn gmf-btn--outline gmf-btn--sm" data-gmf-add-condition><i data-lucide="plus" aria-hidden="true"></i> Add Condition</button>
+
+    <div class="gmf-rb-flow" role="group" aria-label="Rule logic">
+        <section class="gmf-rb-step gmf-rb-step--when" aria-labelledby="gmf-rb-when-title">
+            <div class="gmf-rb-step__intro">
+                <span class="gmf-rb-step__num" aria-hidden="true">1</span>
+                <div>
+                    <h4 class="gmf-rb-step__title" id="gmf-rb-when-title">When</h4>
+                    <p class="gmf-rb-step__hint">When this happens</p>
+                </div>
+            </div>
+            <div class="gmf-rb-step__body">
+                <label class="gmf-rb-label" for="gmf-rule-event">Event <span class="gmf-rb-required" aria-hidden="true">*</span></label>
+                <div class="gmf-rb-control gmf-rb-control--icon">
+                    <span class="gmf-rb-control__icon" data-gmf-rb-event-icon aria-hidden="true"></span>
+                    <select id="gmf-rule-event" data-gmf-rb-event aria-required="true" aria-describedby="gmf-rule-event-help gmf-rule-event-error">
+                        <option value="">Select an event&hellip;</option>
+                        <?php foreach ($ruleBuilder['events'] as $event): ?>
+                            <option value="<?= gmf_e($event['code']) ?>"><?= gmf_e($event['label']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <p class="gmf-rb-help" id="gmf-rule-event-help" data-gmf-rb-event-help></p>
+                <p class="gmf-rb-error" id="gmf-rule-event-error" data-gmf-rb-error-for="gmf-rule-event" hidden></p>
+            </div>
+        </section>
+
+        <div class="gmf-rb-connector" aria-hidden="true"><i data-lucide="arrow-down"></i></div>
+
+        <section class="gmf-rb-step gmf-rb-step--if" aria-labelledby="gmf-rb-if-title">
+            <div class="gmf-rb-step__intro">
+                <span class="gmf-rb-step__num" aria-hidden="true">2</span>
+                <div>
+                    <h4 class="gmf-rb-step__title" id="gmf-rb-if-title">If</h4>
+                    <p class="gmf-rb-step__hint">Conditions <span class="gmf-rb-optional">Optional</span></p>
+                </div>
+            </div>
+            <div class="gmf-rb-step__body">
+                <p class="gmf-rb-instruction" id="gmf-rb-if-instruction">Add conditions to target specific scenarios. Leave empty to apply to all events.</p>
+                <div class="gmf-rb-rows" data-gmf-rb-conditions role="list" aria-describedby="gmf-rb-if-instruction"></div>
+                <button type="button" class="gmf-btn gmf-btn--outline gmf-btn--sm gmf-rb-add" data-gmf-rb-add-condition><i data-lucide="plus" aria-hidden="true"></i> Add Condition</button>
+            </div>
+        </section>
+
+        <div class="gmf-rb-connector" aria-hidden="true"><i data-lucide="arrow-down"></i></div>
+
+        <section class="gmf-rb-step gmf-rb-step--then" aria-labelledby="gmf-rb-then-title">
+            <div class="gmf-rb-step__intro">
+                <span class="gmf-rb-step__num" aria-hidden="true">3</span>
+                <div>
+                    <h4 class="gmf-rb-step__title" id="gmf-rb-then-title">Then</h4>
+                    <p class="gmf-rb-step__hint">Rewards <span class="gmf-rb-step__sub">What to award</span></p>
+                </div>
+            </div>
+            <div class="gmf-rb-step__body">
+                <p class="gmf-rb-instruction" id="gmf-rb-then-instruction">Add one or more rewards.</p>
+                <div class="gmf-rb-rows" data-gmf-rb-rewards role="list" aria-describedby="gmf-rb-then-instruction"></div>
+                <p class="gmf-rb-error" id="gmf-rb-rewards-error" data-gmf-rb-rewards-error hidden></p>
+                <button type="button" class="gmf-btn gmf-btn--outline gmf-btn--sm gmf-rb-add" data-gmf-rb-add-reward><i data-lucide="plus" aria-hidden="true"></i> Add Reward</button>
+            </div>
+        </section>
+    </div>
+
+    <section class="gmf-rb-panel gmf-rb-panel--preview" aria-labelledby="gmf-rb-preview-title">
+        <div class="gmf-rb-panel__intro">
+            <span class="gmf-rb-panel__icon gmf-pastel-blue" aria-hidden="true"><i data-lucide="eye"></i></span>
+            <div>
+                <h4 id="gmf-rb-preview-title">Rule preview</h4>
+                <p>This is how your rule will work.</p>
+            </div>
         </div>
-    </div>
-    <div class="gmf-rule-row" style="align-items:flex-start;">
-        <span class="gmf-rule-row__label">THEN</span>
-        <div style="flex:1;min-width:220px;">
-            <div data-gmf-rule-rewards></div>
-            <button type="button" class="gmf-btn gmf-btn--outline gmf-btn--sm" data-gmf-add-reward><i data-lucide="plus" aria-hidden="true"></i> Add Reward</button>
+        <p class="gmf-rb-preview" data-gmf-rb-preview aria-live="polite"></p>
+    </section>
+
+    <section class="gmf-rb-panel gmf-rb-panel--limits" aria-labelledby="gmf-rb-limits-title">
+        <div class="gmf-rb-panel__intro">
+            <span class="gmf-rb-panel__icon gmf-pastel-blue" aria-hidden="true"><i data-lucide="shield"></i></span>
+            <div>
+                <h4 id="gmf-rb-limits-title">Reward limits</h4>
+                <p>Help prevent abuse with frequency and limits.</p>
+            </div>
         </div>
-    </div>
-    <div class="gmf-rule-summary" data-gmf-rule-summary></div>
-</div>
-<div class="gmf-field-row" style="margin-top:14px;">
-    <div class="gmf-field"><label>Frequency</label><select><option>Once</option><option>Once per course</option><option selected>Once per day</option><option>Once per achievement</option><option>Repeatable</option></select></div>
-    <div class="gmf-field"><label>Max per learner</label><input type="number" min="0" placeholder="Unlimited"></div>
-    <div class="gmf-field"><label>Cooldown (hours)</label><input type="number" min="0" placeholder="0"></div>
-</div>
+        <div class="gmf-rb-limits">
+            <div class="gmf-field">
+                <label for="gmf-rule-frequency">Frequency <span class="gmf-rb-required" aria-hidden="true">*</span></label>
+                <select id="gmf-rule-frequency" data-gmf-rb-frequency aria-required="true" aria-describedby="gmf-rule-frequency-help gmf-rule-frequency-error">
+                    <?php foreach ($ruleBuilder['frequencies'] as $frequency): ?>
+                        <option value="<?= gmf_e($frequency['code']) ?>"><?= gmf_e($frequency['label']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <small id="gmf-rule-frequency-help">How often this rule can award rewards.</small>
+                <p class="gmf-rb-error" id="gmf-rule-frequency-error" data-gmf-rb-error-for="gmf-rule-frequency" hidden></p>
+            </div>
+            <div class="gmf-field">
+                <label for="gmf-rule-max">Max per learner</label>
+                <input type="number" id="gmf-rule-max" data-gmf-rb-max min="1" step="1" inputmode="numeric" placeholder="Unlimited" aria-describedby="gmf-rule-max-help gmf-rule-max-error">
+                <small id="gmf-rule-max-help" data-gmf-rb-max-help data-default="Maximum number of times per learner.">Maximum number of times per learner.</small>
+                <p class="gmf-rb-error" id="gmf-rule-max-error" data-gmf-rb-error-for="gmf-rule-max" hidden></p>
+            </div>
+            <div class="gmf-field">
+                <label for="gmf-rule-cooldown">Cooldown (hours)</label>
+                <input type="number" id="gmf-rule-cooldown" data-gmf-rb-cooldown min="0" step="1" inputmode="numeric" placeholder="0" aria-describedby="gmf-rule-cooldown-help gmf-rule-cooldown-error">
+                <small id="gmf-rule-cooldown-help" data-gmf-rb-cooldown-help data-default="Minimum time between rewards.">Minimum time between rewards.</small>
+                <p class="gmf-rb-error" id="gmf-rule-cooldown-error" data-gmf-rb-error-for="gmf-rule-cooldown" hidden></p>
+            </div>
+        </div>
+    </section>
+</form>
 <?php gmf_modal_close('<button type="button" class="gmf-btn gmf-btn--ghost" data-gmf-close-modal>Cancel</button><button type="button" class="gmf-btn" data-gmf-rule-save>Save Rule</button>'); ?>
 <?php include __DIR__ . '/partials/_page-close.php'; ?>

@@ -3,24 +3,46 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
 $gmfTitle = 'Overview';
 $gmfSubtitle = 'Gamification health and engagement overview';
 
-// The period select is page-owned content, not a getContentHeader() action
-// (that helper only renders <a>/<button> actions — see _page-open.php) so
-// it's built here and rendered just below the native header.
-$gmfPeriodOptions = array_combine(array_keys($periods), array_column($periods, 'label'));
+// The period control is a real getContentHeader() header action (a button),
+// not page-owned content below the header - that helper only renders
+// <a>/<button> actions (see _page-open.php), so it's a first-class action
+// here, positioned in the header's own action area. Its dropdown menu (the
+// <ul id="gmf-period-menu"> below) is plugin-owned markup that
+// gamification-charts.js anchors to this button - see the CSS comment
+// above ".gmf-period-menu" in gamification.css for why.
 $gmfPeriodSelected = '30d';
-$gmfFilterHtml = '<label class="gmf-date-filter" for="gmf-page-period">'
-    . '<i data-lucide="calendar" aria-hidden="true"></i>'
-    . '<select id="gmf-page-period">';
-foreach ($gmfPeriodOptions as $key => $label) {
-    $gmfFilterHtml .= '<option value="' . gmf_e($key) . '"' . ($key === $gmfPeriodSelected ? ' selected' : '') . '>' . gmf_e($label) . '</option>';
-}
-$gmfFilterHtml .= '</select></label>';
+$gmfActions = [
+    [
+        'label' => $periods[$gmfPeriodSelected]['label'],
+        'url' => '#',
+        'type' => 'button',
+        'class' => 'forma-button forma-button-v1 dropdown-toggle gmf-period-trigger',
+        'icon' => '<i data-lucide="calendar" aria-hidden="true" class="gmf-period-trigger__icon"></i>',
+        'attributes' => [
+            'type' => 'button',
+            'id' => 'gmf-period-trigger',
+            'aria-haspopup' => 'true',
+            'aria-expanded' => 'false',
+            'aria-controls' => 'gmf-period-menu',
+        ],
+    ],
+];
 
 include __DIR__ . '/partials/_page-open.php';
 
 $avatarColors = ['purple', 'blue', 'green', 'amber', 'pink', 'cyan', 'violet'];
 $defaultPeriod = $xpChartData['week'];
 ?>
+<ul class="dropdown-menu gmf-period-menu" id="gmf-period-menu" role="menu" aria-label="Select period">
+    <?php foreach ($periods as $key => $period): ?>
+        <li role="none">
+            <button type="button" class="dropdown-item gmf-period-menu__item<?= $key === $gmfPeriodSelected ? ' is-selected' : '' ?>" role="menuitemradio" aria-checked="<?= $key === $gmfPeriodSelected ? 'true' : 'false' ?>" data-gmf-period-option="<?= gmf_e($key) ?>">
+                <i data-lucide="check" aria-hidden="true" class="gmf-period-menu__check"></i>
+                <span><?= gmf_e($period['label']) ?></span>
+            </button>
+        </li>
+    <?php endforeach; ?>
+</ul>
 <section class="gmf-kpi-grid" aria-label="Gamification summary">
     <?php foreach ($kpis as $kpi): ?>
         <div class="gmf-kpi-card">

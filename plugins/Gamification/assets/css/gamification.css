@@ -1797,50 +1797,58 @@
     color: #db2777;
 }
 
-/* -------------------------------------------------------------------- Header filter row
-   Page-owned controls (e.g. Overview's period select) that aren't a real
-   getContentHeader() action (that helper only renders <a>/<button> actions
-   — see _page-open.php), rendered as ordinary content directly below the
-   native LMS header, right-aligned to sit close to it. */
+/* -------------------------------------------------------------------- Header period action
+   Overview's period control is a real getContentHeader() header action (a
+   <button>, not a page-owned filter row — see overview.php/_page-open.php),
+   so it's rendered by the native header itself. Its dropdown menu below is
+   plugin-owned markup anchored to that button by gamification-charts.js:
+   no Bootstrap dropdown JS component is loaded in this template (only its
+   CSS — see lib/lib.jquerylib.php::loadBootstrap()), so this reuses the
+   real Bootstrap `dropdown-toggle`/`dropdown-menu`/`dropdown-item` classes
+   already loaded for a native look, and the plugin supplies only the open/
+   close/position interaction — the floating-menu technique already used by
+   KnowledgeRepository for its own row-action menus (assets/knowledgerepo.admin.js). */
 
-.gmf-header-filter {
-    display: flex;
-    justify-content: flex-end;
-    margin: 0 0 16px;
-}
-
-.gmf-date-filter {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 14px;
-    border: 1px solid var(--gmf-border);
-    border-radius: 999px;
-    background: var(--gmf-surface);
-    box-shadow: var(--gmf-shadow-sm);
-    white-space: nowrap;
-}
-
-.gmf-date-filter i {
+.gmf-period-trigger__icon {
     width: 15px;
     height: 15px;
-    color: var(--gmf-ink-soft);
+}
+
+/* .forma-button sets outline: none (templates/standard/static/main.min.css)
+   so its own keyboard focus ring is restored here, scoped to this button. */
+.gmf-period-trigger:focus-visible {
+    outline: 2px solid var(--gmf-primary);
+    outline-offset: 2px;
+}
+
+.gmf-period-menu {
+    position: fixed;
+    z-index: 1060;
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+.gmf-period-menu__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.gmf-period-menu__check {
+    width: 14px;
+    height: 14px;
+    color: var(--gmf-primary);
+    visibility: hidden;
     flex-shrink: 0;
 }
 
-.gmf-date-filter select {
-    border: none;
-    background: none;
-    font-size: 13.5px;
+.gmf-period-menu__item.is-selected {
+    color: var(--gmf-primary-ink, var(--gmf-primary));
     font-weight: 600;
-    color: var(--gmf-ink);
-    cursor: pointer;
 }
 
-.gmf-date-filter select:focus-visible {
-    outline: 2px solid var(--gmf-primary);
-    outline-offset: 2px;
-    border-radius: 4px;
+.gmf-period-menu__item.is-selected .gmf-period-menu__check {
+    visibility: visible;
 }
 
 /* Bootstrap-style height utility, matching the LMS-wide `h-p100` convention

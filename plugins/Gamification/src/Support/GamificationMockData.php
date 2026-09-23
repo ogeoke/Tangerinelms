@@ -329,39 +329,111 @@ class GamificationMockData
     }
 
     /**
+     * The page-level Overview date filter. `multiplier` is applied
+     * client-side to every KPI's raw `value`, to the "most triggered
+     * rules" counts, and to the Top Learners XP figures, purely as a mock
+     * demonstration of the filter affecting the page - see gamification-
+     * charts.js. This is independent of the XP chart's own period filter.
+     */
+    public static function overviewPeriods(): array
+    {
+        return [
+            '7d' => ['label' => 'Last 7 days', 'multiplier' => 0.24],
+            '30d' => ['label' => 'Last 30 days', 'multiplier' => 1],
+            '90d' => ['label' => 'Last 90 days', 'multiplier' => 2.85],
+            'year' => ['label' => 'This year', 'multiplier' => 9.4],
+        ];
+    }
+
+    /**
      * The 8 Overview KPI cards, in display order. `color` is a key into the
      * `.gmf-pastel-*` icon-background variants defined in gamification.css.
+     * `value` is the raw number the "Last 30 days" baseline represents;
+     * `value_type` tells the view/JS how to format it (see
+     * gamification-charts.js::formatKpiValue). `trend` is the baseline
+     * percentage shown alongside it; both are recalculated client-side
+     * when the page-level date filter (see overviewPeriods()) changes.
      */
     public static function overviewKpis(): array
     {
         return [
-            ['key' => 'active_learners', 'label' => 'Active Learners', 'value' => '214', 'icon' => 'users', 'color' => 'purple', 'trend' => 12, 'context' => 'vs last 30 days'],
-            ['key' => 'total_xp_awarded', 'label' => 'Total XP Awarded', 'value' => '486,300', 'icon' => 'award', 'color' => 'amber', 'trend' => 24, 'context' => 'vs last 30 days'],
-            ['key' => 'badges_awarded', 'label' => 'Badges Awarded', 'value' => '612', 'icon' => 'shield', 'color' => 'blue', 'trend' => 18, 'context' => 'vs last 30 days'],
-            ['key' => 'achievements_unlocked', 'label' => 'Achievements Unlocked', 'value' => '341', 'icon' => 'trophy', 'color' => 'green', 'trend' => 16, 'context' => 'vs last 30 days'],
-            ['key' => 'active_challenges', 'label' => 'Active Challenges', 'value' => '3', 'icon' => 'flag', 'color' => 'red', 'trend' => 0, 'context' => 'vs last 30 days'],
-            ['key' => 'challenge_completions', 'label' => 'Challenge Completions', 'value' => '68%', 'icon' => 'target', 'color' => 'violet', 'trend' => 8, 'context' => 'vs last 30 days'],
-            ['key' => 'poll_participation', 'label' => 'Poll Participation', 'value' => '647', 'icon' => 'bar-chart-2', 'color' => 'cyan', 'trend' => 22, 'context' => 'vs last 30 days'],
-            ['key' => 'quiz_participation', 'label' => 'Quiz Participation', 'value' => '512', 'icon' => 'file-text', 'color' => 'pink', 'trend' => 19, 'context' => 'vs last 30 days'],
+            ['key' => 'active_learners', 'label' => 'Active Learners', 'value' => 214, 'value_type' => 'number', 'icon' => 'users', 'color' => 'purple', 'trend' => 12, 'context' => 'vs last 30 days'],
+            ['key' => 'total_xp_awarded', 'label' => 'Total XP Awarded', 'value' => 486300, 'value_type' => 'number', 'icon' => 'award', 'color' => 'amber', 'trend' => 24, 'context' => 'vs last 30 days'],
+            ['key' => 'badges_awarded', 'label' => 'Badges Awarded', 'value' => 612, 'value_type' => 'number', 'icon' => 'shield', 'color' => 'blue', 'trend' => 18, 'context' => 'vs last 30 days'],
+            ['key' => 'achievements_unlocked', 'label' => 'Achievements Unlocked', 'value' => 341, 'value_type' => 'number', 'icon' => 'trophy', 'color' => 'green', 'trend' => 16, 'context' => 'vs last 30 days'],
+            ['key' => 'active_challenges', 'label' => 'Active Challenges', 'value' => 3, 'value_type' => 'number', 'icon' => 'flag', 'color' => 'red', 'trend' => 0, 'context' => 'vs last 30 days'],
+            ['key' => 'challenge_completions', 'label' => 'Challenge Completions', 'value' => 68, 'value_type' => 'percent', 'icon' => 'target', 'color' => 'violet', 'trend' => 8, 'context' => 'vs last 30 days'],
+            ['key' => 'poll_participation', 'label' => 'Poll Participation', 'value' => 647, 'value_type' => 'number', 'icon' => 'bar-chart-2', 'color' => 'cyan', 'trend' => 22, 'context' => 'vs last 30 days'],
+            ['key' => 'quiz_participation', 'label' => 'Quiz Participation', 'value' => 512, 'value_type' => 'number', 'icon' => 'file-text', 'color' => 'pink', 'trend' => 19, 'context' => 'vs last 30 days'],
         ];
     }
 
-    /** Weekly XP chart with one highlighted day (a static demo tooltip). */
-    public static function overviewXpChart(): array
+    /**
+     * XP-awarded chart data for all four period filters. Each period has
+     * its own labels, ISO dates (for tooltip titles) and raw XP values,
+     * plus a `unit_label` subtitle appropriate to that period's grouping.
+     * Values are raw integers - gamification-charts.js formats them
+     * (e.g. 120000 -> "120K XP") and computes the Y axis, never hardcoded.
+     */
+    public static function overviewXpChartData(): array
     {
         return [
-            'unit_label' => 'Thousands of points per day',
-            'days' => [
-                ['label' => 'Mon', 'value' => 45],
-                ['label' => 'Tue', 'value' => 65],
-                ['label' => 'Wed', 'value' => 95],
-                ['label' => 'Thu', 'value' => 120, 'highlight' => true, 'tooltip_title' => 'Thu, Sep 18', 'tooltip_value' => '120K XP'],
-                ['label' => 'Fri', 'value' => 100],
-                ['label' => 'Sat', 'value' => 148],
-                ['label' => 'Sun', 'value' => 185],
+            'week' => [
+                'label' => 'This week',
+                'title' => 'XP awarded this week',
+                'unit_label' => 'Thousands of points per day',
+                'points' => [
+                    ['label' => 'Mon', 'date' => '2026-09-15', 'value' => 45000],
+                    ['label' => 'Tue', 'date' => '2026-09-16', 'value' => 65000],
+                    ['label' => 'Wed', 'date' => '2026-09-17', 'value' => 95000],
+                    ['label' => 'Thu', 'date' => '2026-09-18', 'value' => 120000],
+                    ['label' => 'Fri', 'date' => '2026-09-19', 'value' => 100000],
+                    ['label' => 'Sat', 'date' => '2026-09-20', 'value' => 148000],
+                    ['label' => 'Sun', 'date' => '2026-09-21', 'value' => 190000],
+                ],
             ],
-            'axis_max' => 200,
-            'axis_step' => 50,
+            'last_week' => [
+                'label' => 'Last week',
+                'title' => 'XP awarded last week',
+                'unit_label' => 'Thousands of points per day',
+                'points' => [
+                    ['label' => 'Mon', 'date' => '2026-09-08', 'value' => 38000],
+                    ['label' => 'Tue', 'date' => '2026-09-09', 'value' => 52000],
+                    ['label' => 'Wed', 'date' => '2026-09-10', 'value' => 71000],
+                    ['label' => 'Thu', 'date' => '2026-09-11', 'value' => 64000],
+                    ['label' => 'Fri', 'date' => '2026-09-12', 'value' => 88000],
+                    ['label' => 'Sat', 'date' => '2026-09-13', 'value' => 133000],
+                    ['label' => 'Sun', 'date' => '2026-09-14', 'value' => 121000],
+                ],
+            ],
+            '30_days' => [
+                'label' => 'Last 30 days',
+                'title' => 'XP awarded in the last 30 days',
+                'unit_label' => 'Thousands of points per 3-day period',
+                'points' => [
+                    ['label' => 'Sep 1-3', 'date' => '2026-09-01', 'value' => 210000],
+                    ['label' => 'Sep 4-6', 'date' => '2026-09-04', 'value' => 245000],
+                    ['label' => 'Sep 7-9', 'date' => '2026-09-07', 'value' => 198000],
+                    ['label' => 'Sep 10-12', 'date' => '2026-09-10', 'value' => 267000],
+                    ['label' => 'Sep 13-15', 'date' => '2026-09-13', 'value' => 289000],
+                    ['label' => 'Sep 16-18', 'date' => '2026-09-16', 'value' => 305000],
+                    ['label' => 'Sep 19-21', 'date' => '2026-09-19', 'value' => 340000],
+                    ['label' => 'Sep 22-24', 'date' => '2026-09-22', 'value' => 318000],
+                    ['label' => 'Sep 25-27', 'date' => '2026-09-25', 'value' => 356000],
+                    ['label' => 'Sep 28-30', 'date' => '2026-09-28', 'value' => 372000],
+                ],
+            ],
+            'month' => [
+                'label' => 'This month',
+                'title' => 'XP awarded this month',
+                'unit_label' => 'Thousands of points per week',
+                'points' => [
+                    ['label' => 'Week 1', 'date' => '2026-09-01', 'value' => 620000],
+                    ['label' => 'Week 2', 'date' => '2026-09-08', 'value' => 745000],
+                    ['label' => 'Week 3', 'date' => '2026-09-15', 'value' => 810000],
+                    ['label' => 'Week 4', 'date' => '2026-09-22', 'value' => 690000],
+                ],
+            ],
         ];
     }
 

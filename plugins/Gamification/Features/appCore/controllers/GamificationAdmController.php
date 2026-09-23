@@ -25,10 +25,19 @@ class GamificationAdmController extends AdmController
 
     public function overview()
     {
+        $base = \FormaLms\lib\Get::rel_path('base') . '/plugins/Gamification/assets/';
+        $dir = _plugins_ . '/Gamification/assets/';
+        // Chart.js is only needed on this one screen, so it's loaded here
+        // rather than in init() - it never reaches the other 13 admin
+        // pages or any non-Gamification LMS page.
+        Util::get_js($base . 'vendor/chart.umd.min.js?v=' . (int)@filemtime($dir . 'vendor/chart.umd.min.js'), true, true, 'text/javascript', 'defer');
+        Util::get_js($base . 'js/gamification-charts.js?v=' . (int)@filemtime($dir . 'js/gamification-charts.js'), true, true, 'text/javascript', 'defer');
+
         $this->render('overview', [
             'active' => 'overview',
             'kpis' => GamificationMockData::overviewKpis(),
-            'xpChart' => GamificationMockData::overviewXpChart(),
+            'periods' => GamificationMockData::overviewPeriods(),
+            'xpChartData' => GamificationMockData::overviewXpChartData(),
             'analytics' => GamificationMockData::analytics(),
             'mostEarnedBadges' => GamificationMockData::overviewMostEarnedBadges(),
             'recentActivity' => GamificationMockData::overviewRecentActivity(),

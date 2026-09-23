@@ -396,9 +396,17 @@
 .gmf-page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin: 4px 0 20px; }
 .gmf-page-head__title { font-size: 32px; line-height: 1.15; font-weight: 800; color: var(--gmf-primary-dark); margin: 0 0 4px; letter-spacing: -0.01em; }
 .gmf-page-head__subtitle { color: var(--gmf-ink-soft); font-size: 14.5px; margin: 0; }
-.gmf-date-filter { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--gmf-border); border-radius: 999px; background: var(--gmf-surface); font-size: 13.5px; font-weight: 600; color: var(--gmf-ink); cursor: default; box-shadow: var(--gmf-shadow-sm); white-space: nowrap; }
-.gmf-date-filter i { width: 15px; height: 15px; color: var(--gmf-ink-soft); }
+.gmf-date-filter { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--gmf-border); border-radius: 999px; background: var(--gmf-surface); box-shadow: var(--gmf-shadow-sm); white-space: nowrap; cursor: pointer; }
+.gmf-date-filter i { width: 15px; height: 15px; color: var(--gmf-ink-soft); flex-shrink: 0; }
 .gmf-date-filter i:last-child { width: 13px; height: 13px; }
+.gmf-date-filter select { appearance: none; border: none; background: none; font-size: 13.5px; font-weight: 600; color: var(--gmf-ink); cursor: pointer; padding-right: 2px; }
+.gmf-date-filter select:focus-visible { outline: 2px solid var(--gmf-primary); outline-offset: 2px; border-radius: 4px; }
+
+/* Bootstrap-style height utility, matching the LMS-wide `h-p100` convention
+   (see appCore/views/setting/show.php, plugins/SupportDesk, plugins/Tiga)
+   - only defined in the "modern" theme's stylesheet, not "standard", so it
+   is re-declared here, scoped to #gmf-app, rather than edited globally. */
+#gmf-app .h-p100 { height: 100% !important; }
 
 /* -------------------------------------------------------------------- Pill navigation (admin) */
 
@@ -422,32 +430,21 @@
 @media (max-width: 1080px) { .gmf-kpi-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 560px) { .gmf-kpi-grid { grid-template-columns: 1fr; } }
 
-/* -------------------------------------------------------------------- Analytics / bottom rows (65/35 split) */
-
-.gmf-split-row { display: grid; grid-template-columns: 65fr 35fr; gap: 16px; align-items: start; margin-bottom: 16px; }
-@media (max-width: 1080px) { .gmf-split-row { grid-template-columns: 1fr; } }
-.gmf-stack { display: flex; flex-direction: column; gap: 16px; }
-
 /* -------------------------------------------------------------------- XP chart */
 
 .gmf-chart-card__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
 .gmf-chart-card__head h3 { margin: 0 0 2px; font-size: 16px; font-weight: 700; }
 .gmf-chart-card__head p { margin: 0; color: var(--gmf-ink-soft); font-size: 12.5px; }
-.gmf-chart-filter { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--gmf-border); border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--gmf-ink); background: var(--gmf-surface); white-space: nowrap; }
-.gmf-chart-filter i { width: 13px; height: 13px; color: var(--gmf-ink-soft); }
 
-.gmf-xp-chart { position: relative; display: flex; gap: 10px; padding-top: 8px; }
-.gmf-xp-chart__axis { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; height: 260px; font-size: 11px; color: var(--gmf-ink-soft); padding-bottom: 24px; flex-shrink: 0; }
-.gmf-xp-chart__plot { position: relative; flex: 1; display: flex; align-items: flex-end; gap: 18px; height: 260px; padding-bottom: 24px; background-image: repeating-linear-gradient(to top, var(--gmf-border) 0, var(--gmf-border) 1px, transparent 1px, transparent 20%); background-position: bottom; }
-.gmf-xp-bar { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; position: relative; }
-.gmf-xp-bar__col { width: 100%; max-width: 46px; border-radius: 10px 10px 4px 4px; background: linear-gradient(180deg, color-mix(in srgb, var(--gmf-primary) 65%, #93a4fb 35%), color-mix(in srgb, var(--gmf-primary) 85%, black 5%)); transition: filter .15s ease; }
-.gmf-xp-bar.is-highlight .gmf-xp-bar__col { background: linear-gradient(180deg, var(--gmf-primary), var(--gmf-primary-dark)); }
-.gmf-xp-bar:hover .gmf-xp-bar__col { filter: brightness(1.08); }
-.gmf-xp-bar__label { margin-top: 8px; font-size: 12px; color: var(--gmf-ink-soft); position: absolute; bottom: -22px; }
-.gmf-xp-tooltip { position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); background: var(--gmf-ink); color: #fff; border-radius: var(--gmf-radius-sm); padding: 8px 12px; font-size: 12px; white-space: nowrap; box-shadow: var(--gmf-shadow-md); opacity: 0; pointer-events: none; transition: opacity .12s ease; z-index: 2; }
-.gmf-xp-tooltip::after { content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 5px solid transparent; border-top-color: var(--gmf-ink); }
-.gmf-xp-tooltip strong { display: block; font-weight: 700; }
-.gmf-xp-bar.is-highlight .gmf-xp-tooltip, .gmf-xp-bar:hover .gmf-xp-tooltip { opacity: 1; }
+.gmf-select-wrap { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 6px 30px 6px 12px; border: 1px solid var(--gmf-border); border-radius: 999px; background: var(--gmf-surface); white-space: nowrap; cursor: pointer; }
+.gmf-select-wrap__icon { width: 13px; height: 13px; color: var(--gmf-ink-soft); flex-shrink: 0; }
+.gmf-select-wrap__chevron { width: 12px; height: 12px; color: var(--gmf-ink-soft); position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.gmf-pill-select { appearance: none; border: none; background: none; font-size: 12.5px; font-weight: 600; color: var(--gmf-ink); cursor: pointer; padding-right: 4px; }
+.gmf-pill-select:focus-visible { outline: 2px solid var(--gmf-primary); outline-offset: 2px; border-radius: 4px; }
+
+.gmf-chart-container { position: relative; width: 100%; min-height: 260px; height: 300px; }
+.gmf-chart-container canvas { width: 100% !important; height: 100% !important; }
+@media (max-width: 560px) { .gmf-chart-container { min-height: 220px; height: 240px; } }
 
 /* -------------------------------------------------------------------- Rule rows / badge chips (right column) */
 

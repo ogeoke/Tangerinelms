@@ -483,6 +483,12 @@
     font-size: 13px;
 }
 
+.gmf-xp-pill--neutral {
+    color: var(--gmf-ink);
+    background: #eef0f4;
+    font-size: 12.5px;
+}
+
 .gmf-xp-pill--negative {
     color: #991b1b;
     background: var(--gmf-danger-soft);
@@ -1148,9 +1154,11 @@
     font-weight: 600;
 }
 
-/* -------------------------------------------------------------------- Levels page
-   Summary cards reuse the Overview .gmf-kpi-card; --summary puts the value
-   first with a normal-case label, as on the Levels reference. */
+/* -------------------------------------------------------------------- Stat cards + management card
+   Shared by Levels and Badges. Stat cards (partials/_stat-cards.php) reuse
+   the Overview .gmf-kpi-card; --summary puts the value first with a
+   normal-case label. .gmf-manage-card is the list card (Level Ladder,
+   Badge Catalog): title/subtitle left, search/filters/create right. */
 
 .gmf-kpi-card--summary .gmf-kpi-card__icon {
     width: 64px;
@@ -1186,29 +1194,29 @@
     color: var(--gmf-ink-soft);
 }
 
-.gmf-level-ladder__header {
+.gmf-manage-card__header {
     flex-wrap: wrap;
     margin-bottom: 18px;
 }
 
-.gmf-level-ladder__tools {
+.gmf-manage-card__tools {
     display: flex;
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
 }
 
-.gmf-level-ladder__tools .gmf-search-field {
+.gmf-manage-card__tools .gmf-search-field {
     min-width: 260px;
     padding-top: 0;
     padding-bottom: 0;
 }
 
-.gmf-level-ladder__tools .gmf-search-field input {
+.gmf-manage-card__tools .gmf-search-field input {
     height: 38px;
 }
 
-.gmf-level-ladder__tools .gmf-search-field svg {
+.gmf-manage-card__tools .gmf-search-field svg {
     width: 16px;
     height: 16px;
     color: var(--gmf-ink-soft);
@@ -1290,13 +1298,136 @@
         display: none !important;
     }
 
-    .gmf-level-ladder__tools, .gmf-level-ladder__tools .gmf-search-field {
+    .gmf-manage-card__tools, .gmf-manage-card__tools .gmf-search-field {
         width: 100%;
         min-width: 0;
     }
 
-    .gmf-level-ladder__tools .gmf-search-field {
+    .gmf-manage-card__tools .gmf-search-field {
         flex: 1 1 100%;
+    }
+}
+
+/* -------------------------------------------------------------------- Badge catalog
+   Admin badge cards inside the Badge Catalog manage card. The learner
+   gallery keeps its own .gmf-badge-card. */
+
+.gmf-manage-card__filter {
+    height: 38px;
+    border: 1px solid var(--gmf-border);
+    border-radius: var(--gmf-radius-sm);
+    padding: 0 10px;
+    font-size: 13px;
+    background: var(--gmf-surface);
+    color: var(--gmf-ink);
+    min-width: 150px;
+}
+
+.gmf-manage-card__filter:focus-visible {
+    outline: 2px solid var(--gmf-primary);
+    outline-offset: 1px;
+}
+
+.gmf-badge-grid {
+    gap: 14px;
+}
+
+.gmf-badge-tile {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--gmf-border);
+    border-radius: var(--gmf-radius-md);
+    background: var(--gmf-surface);
+}
+
+.gmf-badge-tile[hidden] {
+    display: none;
+}
+
+.gmf-badge-tile__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.gmf-badge-tile__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.gmf-badge-tile__icon svg {
+    width: 26px;
+    height: 26px;
+}
+
+.gmf-badge-tile__name {
+    margin: 0 0 2px;
+    font-size: 14.5px;
+    font-weight: 700;
+}
+
+.gmf-badge-tile__desc {
+    margin: 0 0 8px;
+    font-size: 12.5px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-badge-tile__criteria {
+    margin: 0 0 10px;
+    font-size: 12.5px;
+    color: var(--gmf-ink);
+}
+
+.gmf-badge-tile__meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+}
+
+.gmf-badge-tile__earned {
+    margin: 10px 0 12px;
+    font-size: 11.5px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-badge-tile__actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.gmf-badge-tile__edit {
+    flex: 1;
+    height: 32px;
+}
+
+.gmf-badge-tile__actions .gmf-btn--icon {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    flex-shrink: 0;
+}
+
+.gmf-badge-tile__actions .gmf-btn--icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+@media (max-width: 720px) {
+    .gmf-manage-card__filter {
+        flex: 1 1 140px;
+        min-width: 0;
     }
 }
 

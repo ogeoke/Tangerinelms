@@ -732,6 +732,20 @@
         });
     }
 
+    // ------------------------------------------------------------ Pagination
+    // Client-side "< 1 2 3 >" pager (.gmf-pagination) shared by the Levels
+    // and Badges management cards. Buttons carry data-page; the caller
+    // listens for clicks and re-renders.
+    function renderPager(nav, page, pages) {
+        var html = '<button type="button" data-page="' + (page - 1) + '" aria-label="Previous page"' + (page === 1 ? ' disabled' : '') + '><i data-lucide="chevron-left" aria-hidden="true"></i></button>';
+        for (var p = 1; p <= pages; p++) {
+            html += '<button type="button" data-page="' + p + '"' + (p === page ? ' class="is-active" aria-current="page"' : '') + ' aria-label="Page ' + p + '">' + p + '</button>';
+        }
+        html += '<button type="button" data-page="' + (page + 1) + '" aria-label="Next page"' + (page === pages ? ' disabled' : '') + '><i data-lucide="chevron-right" aria-hidden="true"></i></button>';
+        nav.innerHTML = html;
+        window.Gamification.refreshIcons();
+    }
+
     // ------------------------------------------------------------ Levels table
     // Level Ladder card: search, client-side pagination, reorder and the
     // per-row menu (Duplicate, Disable/Enable). Phase 2 mock behaviour only.
@@ -794,17 +808,7 @@
                 : 'Showing ' + matched.length + ' of ' + all.length + noun(all.length);
             wrap.hidden = matched.length === 0;
             emptyState.hidden = matched.length !== 0;
-            renderPager(pages);
-        }
-
-        function renderPager(pages) {
-            var html = '<button type="button" data-page="' + (page - 1) + '" aria-label="Previous page"' + (page === 1 ? ' disabled' : '') + '><i data-lucide="chevron-left" aria-hidden="true"></i></button>';
-            for (var p = 1; p <= pages; p++) {
-                html += '<button type="button" data-page="' + p + '"' + (p === page ? ' class="is-active" aria-current="page"' : '') + ' aria-label="Page ' + p + '">' + p + '</button>';
-            }
-            html += '<button type="button" data-page="' + (page + 1) + '" aria-label="Next page"' + (page === pages ? ' disabled' : '') + '><i data-lucide="chevron-right" aria-hidden="true"></i></button>';
-            pager.innerHTML = html;
-            window.Gamification.refreshIcons();
+            renderPager(pager, page, pages);
         }
 
         // Re-applies each position's rung and the per-row labels/states
@@ -901,6 +905,137 @@
 
         syncLadder();
         render();
+    }
+
+    // ---------------------------------------------------------- Badge catalog
+    // Badge Catalog card: search + category + rarity filters, client-side
+    // pagination (shared pager), and the per-badge menu (Duplicate,
+    // Disable/Enable). No Delete: the plan's badge lifecycle is
+    // create/edit/deactivate. Phase 2 mock behaviour only.
+    function initBadgeCatalog() {
+        var grid = document.querySelector('[data-gmf-badges-grid]');
+        if (!grid) return;
+        var searchInput = document.getElementById('gmf-badges-search');
+        var categorySelect = document.getElementById('gmf-badges-category');
+        var raritySelect = document.getElementById('gmf-badges-rarity');
+        var emptyState = document.querySelector('[data-gmf-badges-empty]');
+        var countEl = document.querySelector('[data-gmf-badges-count]');
+        var pager = document.querySelector('[data-gmf-badges-pager]');
+        var perPage = parseInt(grid.getAttribute('data-per-page'), 10) || 8;
+        var page = 1;
+        var rowMenu = getRowMenu();
+        var esc = window.Gamification.escapeHtml;
+
+        function items() {
+            return [].slice.call(grid.querySelectorAll('[data-gmf-badge-item]'));
+        }
+
+        function render() {
+            var query = searchInput.value.trim().toLowerCase();
+            var category = categorySelect.value;
+            var rarity = raritySelect.value;
+            var all = items();
+            var matched = all.filter(function (item) {
+                return (!category || item.getAttribute('data-category') === category)
+                    && (!rarity || item.getAttribute('data-rarity') === rarity)
+                    && (!query || item.getAttribute('data-search').indexOf(query) !== -1);
+            });
+            var pages = Math.max(1, Math.ceil(matched.length / perPage));
+            if (page > pages) page = pages;
+            var start = (page - 1) * perPage;
+            var visible = matched.slice(start, start + perPage);
+            all.forEach(function (item) { item.hidden = visible.indexOf(item) === -1; });
+
+            var filtered = matched.length !== all.length;
+            countEl.textContent = 'Showing ' + visible.length + ' of ' + matched.length + (matched.length === 1 ? ' badge' : ' badges') + (filtered ? ' (' + all.length + ' in total)' : '');
+            grid.hidden = matched.length === 0;
+            emptyState.hidden = matched.length !== 0;
+            renderPager(pager, page, pages);
+        }
+
+        function toggleStatus(item) {
+            var c = JSON.parse(item.getAttribute('data-gmf-badge-config'));
+            c.active = !c.active;
+            item.setAttribute('data-gmf-badge-config', JSON.stringify(c));
+            var pill = item.querySelector('[data-gmf-badge-status-pill]');
+            pill.className = 'gmf-chip gmf-chip--status-' + (c.active ? 'active' : 'disabled');
+            pill.textContent = c.active ? 'Active' : 'Disabled';
+            var toggle = item.querySelector('[data-gmf-badge-action="toggle-status"]');
+            toggle.innerHTML = '<i data-lucide="' + (c.active ? 'pause' : 'play') + '" aria-hidden="true"></i> <span>' + esc(c.active ? 'Disable' : 'Enable') + '</span>';
+            window.Gamification.refreshIcons();
+        }
+
+        grid.addEventListener('click', function (event) {
+            var trigger = event.target.closest('[data-gmf-row-menu-trigger]');
+            if (trigger) {
+                event.preventDefault();
+                event.stopPropagation();
+                rowMenu.toggle(trigger);
+                return;
+            }
+            var action = event.target.closest('[data-gmf-badge-action]');
+            if (action) {
+                rowMenu.close();
+                toggleStatus(action.closest('[data-gmf-badge-item]'));
+                return;
+            }
+            if (event.target.closest('[data-gmf-badge-duplicate]')) rowMenu.close();
+        });
+
+        function reset() {
+            page = 1;
+            render();
+        }
+        searchInput.addEventListener('input', reset);
+        categorySelect.addEventListener('change', reset);
+        raritySelect.addEventListener('change', reset);
+        pager.addEventListener('click', function (event) {
+            var btn = event.target.closest('button[data-page]');
+            if (!btn || btn.disabled) return;
+            page = parseInt(btn.getAttribute('data-page'), 10);
+            render();
+            grid.scrollIntoView({ block: 'nearest' });
+        });
+
+        render();
+    }
+
+    // ------------------------------------------------------------- Badge form
+    // Fills the Badge modal for Create (blank), Edit (the card's
+    // data-gmf-badge-config) and Duplicate. Saving keeps the existing demo
+    // behaviour (data-gmf-demo-form); the icon uses the shared icon picker.
+    function initBadgeForm() {
+        var form = document.querySelector('[data-gmf-badge-form]');
+        if (!form) return;
+        var modal = form.closest('.gmf-modal-overlay');
+        var iconField = form.querySelector('[data-gmf-icon-field]');
+        var blank = { name: '', icon: 'award', description: '', category: form.category.options[0].value, rarity: 'Common', criteria: '', xp_reward: 100, active: true };
+
+        function load(c) {
+            form.name.value = c.name;
+            form.description.value = c.description;
+            form.category.value = c.category;
+            form.rarity.value = c.rarity;
+            form.criteria.value = c.criteria;
+            form.xp_reward.value = c.xp_reward;
+            form.active.checked = c.active !== false;
+            if (window.Gamification.iconPicker) window.Gamification.iconPicker.setFieldValue(iconField, c.icon);
+        }
+
+        // Capture phase: fill the form before the shared modal handler opens it.
+        document.addEventListener('click', function (event) {
+            var opener = event.target.closest('[data-gmf-open-modal="' + modal.id + '"]');
+            if (!opener) return;
+            var item = opener.closest('[data-gmf-badge-item]');
+            var config = blank;
+            if (item) {
+                try { config = JSON.parse(item.getAttribute('data-gmf-badge-config')); } catch (e) { config = blank; }
+                if (opener.hasAttribute('data-gmf-badge-duplicate')) {
+                    config = Object.assign({}, config, { name: config.name + ' (Copy)', active: true });
+                }
+            }
+            load(config);
+        }, true);
     }
 
     // ------------------------------------------------------------- Level form
@@ -1116,5 +1251,7 @@
         initSettingsForm();
         initLevelForm();
         initLevelsTable();
+        initBadgeCatalog();
+        initBadgeForm();
     });
 })();

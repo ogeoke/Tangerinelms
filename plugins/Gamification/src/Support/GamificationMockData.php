@@ -135,14 +135,57 @@ class GamificationMockData
     public static function badges(): array
     {
         return [
-            ['id' => 1, 'name' => 'First Steps', 'description' => 'Complete your first course.', 'icon' => 'footprints', 'category' => 'Onboarding', 'rarity' => 'Common', 'criteria' => 'Complete 1 course', 'xp_reward' => 50, 'status' => 'Active', 'earned_count' => 214],
-            ['id' => 2, 'name' => 'Course Master', 'description' => 'Complete a full course with distinction.', 'icon' => 'graduation-cap', 'category' => 'Learning', 'rarity' => 'Rare', 'criteria' => 'Complete "Leadership Fundamentals" with a final score of 90%+', 'xp_reward' => 500, 'status' => 'Active', 'earned_count' => 42],
-            ['id' => 3, 'name' => 'Quiz Champion', 'description' => 'Win 5 gamification quizzes.', 'icon' => 'zap', 'category' => 'Engagement', 'rarity' => 'Uncommon', 'criteria' => 'Pass 5 gamification quizzes', 'xp_reward' => 150, 'status' => 'Active', 'earned_count' => 88],
-            ['id' => 4, 'name' => 'Perfect Score', 'description' => 'Score 100% on any assessment.', 'icon' => 'star', 'category' => 'Learning', 'rarity' => 'Rare', 'criteria' => 'Score 100% on a test', 'xp_reward' => 250, 'status' => 'Active', 'earned_count' => 31],
-            ['id' => 5, 'name' => 'Seven Day Streak', 'description' => 'Learn something 7 days in a row.', 'icon' => 'flame', 'category' => 'Consistency', 'rarity' => 'Uncommon', 'criteria' => 'Maintain a 7-day learning streak', 'xp_reward' => 300, 'status' => 'Active', 'earned_count' => 67],
-            ['id' => 6, 'name' => 'Learning Explorer', 'description' => 'Touch every corner of the catalogue.', 'icon' => 'compass', 'category' => 'Engagement', 'rarity' => 'Epic', 'criteria' => 'Complete learning activity across 8 different courses', 'xp_reward' => 400, 'status' => 'Active', 'earned_count' => 19],
-            ['id' => 7, 'name' => 'Early Finisher', 'description' => 'Finish a course well ahead of its deadline.', 'icon' => 'rocket', 'category' => 'Consistency', 'rarity' => 'Common', 'criteria' => 'Complete a course 7+ days before its deadline', 'xp_reward' => 100, 'status' => 'Active', 'earned_count' => 133],
-            ['id' => 8, 'name' => 'Legendary Mentor', 'description' => 'A rarely awarded recognition badge.', 'icon' => 'gem', 'category' => 'Special', 'rarity' => 'Legendary', 'criteria' => 'Awarded manually by an administrator', 'xp_reward' => 1000, 'status' => 'Disabled', 'earned_count' => 3],
+            ['id' => 1, 'name' => 'First Steps', 'description' => 'Complete your first course.', 'icon' => 'footprints', 'tone' => 'blue', 'category' => 'Onboarding', 'rarity' => 'Common', 'criteria' => 'Complete 1 course', 'xp_reward' => 50, 'status' => 'Active', 'earned_count' => 214],
+            ['id' => 2, 'name' => 'Course Master', 'description' => 'Complete a full course with distinction.', 'icon' => 'graduation-cap', 'tone' => 'blue', 'category' => 'Learning', 'rarity' => 'Rare', 'criteria' => 'Complete "Leadership Fundamentals" with a final score of 90%+', 'xp_reward' => 500, 'status' => 'Active', 'earned_count' => 42],
+            ['id' => 3, 'name' => 'Quiz Champion', 'description' => 'Win 5 gamification quizzes.', 'icon' => 'zap', 'tone' => 'blue', 'category' => 'Engagement', 'rarity' => 'Uncommon', 'criteria' => 'Pass 5 gamification quizzes', 'xp_reward' => 150, 'status' => 'Active', 'earned_count' => 88],
+            ['id' => 4, 'name' => 'Perfect Score', 'description' => 'Score 100% on any assessment.', 'icon' => 'star', 'tone' => 'purple', 'category' => 'Learning', 'rarity' => 'Rare', 'criteria' => 'Score 100% on a test', 'xp_reward' => 250, 'status' => 'Active', 'earned_count' => 31],
+            ['id' => 5, 'name' => 'Seven Day Streak', 'description' => 'Learn something 7 days in a row.', 'icon' => 'flame', 'tone' => 'orange', 'category' => 'Consistency', 'rarity' => 'Uncommon', 'criteria' => 'Maintain a 7-day learning streak', 'xp_reward' => 300, 'status' => 'Active', 'earned_count' => 67],
+            ['id' => 6, 'name' => 'Learning Explorer', 'description' => 'Touch every corner of the catalogue.', 'icon' => 'compass', 'tone' => 'blue', 'category' => 'Engagement', 'rarity' => 'Epic', 'criteria' => 'Complete learning activity across 8 different courses', 'xp_reward' => 400, 'status' => 'Active', 'earned_count' => 19],
+            ['id' => 7, 'name' => 'Early Finisher', 'description' => 'Finish a course well ahead of its deadline.', 'icon' => 'rocket', 'tone' => 'slate', 'category' => 'Consistency', 'rarity' => 'Common', 'criteria' => 'Complete a course 7+ days before its deadline', 'xp_reward' => 100, 'status' => 'Active', 'earned_count' => 133],
+            ['id' => 8, 'name' => 'Legendary Mentor', 'description' => 'A rarely awarded recognition badge.', 'icon' => 'gem', 'tone' => 'blue', 'category' => 'Special', 'rarity' => 'Legendary', 'criteria' => 'Awarded manually by an administrator', 'xp_reward' => 1000, 'status' => 'Disabled', 'earned_count' => 3],
+        ];
+    }
+
+    /**
+     * The full admin badge catalog (Badges page): the eight core badges
+     * above plus the rest of the catalog. Kept separate from badges() so
+     * learner-facing screens keep their smaller demo set.
+     */
+    public static function badgeCatalog(): array
+    {
+        $extra = [
+            ['name' => 'Course Finisher', 'description' => 'Complete any course from start to finish.', 'icon' => 'flag', 'tone' => 'blue', 'category' => 'Learning', 'rarity' => 'Common', 'criteria' => 'Complete any course', 'xp_reward' => 100, 'status' => 'Active', 'earned_count' => 1240],
+            ['name' => 'Quiz Master', 'description' => 'Pass quizzes with a high score.', 'icon' => 'brain', 'tone' => 'purple', 'category' => 'Engagement', 'rarity' => 'Rare', 'criteria' => 'Pass a quiz with a score of 80%+', 'xp_reward' => 200, 'status' => 'Active', 'earned_count' => 156],
+            ['name' => 'Knowledge Seeker', 'description' => 'Go deep on the leadership track.', 'icon' => 'search', 'tone' => 'blue', 'category' => 'Learning', 'rarity' => 'Uncommon', 'criteria' => 'Complete "Leadership Fundamentals"', 'xp_reward' => 150, 'status' => 'Active', 'earned_count' => 214],
+            ['name' => 'Early Bird', 'description' => 'Learn before the working day begins.', 'icon' => 'sunrise', 'tone' => 'orange', 'category' => 'Consistency', 'rarity' => 'Common', 'criteria' => 'Complete a learning activity before 8am', 'xp_reward' => 50, 'status' => 'Active', 'earned_count' => 301],
+            ['name' => 'Night Owl', 'description' => 'Keep learning after hours.', 'icon' => 'moon', 'tone' => 'purple', 'category' => 'Consistency', 'rarity' => 'Common', 'criteria' => 'Complete a learning activity after 8pm', 'xp_reward' => 50, 'status' => 'Active', 'earned_count' => 188],
+            ['name' => 'Bookworm', 'description' => 'Read your way through the library.', 'icon' => 'book-open', 'tone' => 'blue', 'category' => 'Learning', 'rarity' => 'Uncommon', 'criteria' => 'Complete 10 reading-based learning objects', 'xp_reward' => 150, 'status' => 'Active', 'earned_count' => 96],
+            ['name' => 'Certified Pro', 'description' => 'Earn three certificates.', 'icon' => 'badge-check', 'tone' => 'green', 'category' => 'Learning', 'rarity' => 'Rare', 'criteria' => 'Earn 3 certificates', 'xp_reward' => 300, 'status' => 'Active', 'earned_count' => 58],
+            ['name' => 'Poll Pioneer', 'description' => 'Have your say in a poll.', 'icon' => 'vote', 'tone' => 'cyan', 'category' => 'Engagement', 'rarity' => 'Common', 'criteria' => 'Answer your first poll', 'xp_reward' => 25, 'status' => 'Active', 'earned_count' => 647],
+            ['name' => 'Voice of the Learner', 'description' => 'Share feedback that shapes the catalogue.', 'icon' => 'message-square', 'tone' => 'cyan', 'category' => 'Engagement', 'rarity' => 'Uncommon', 'criteria' => 'Answer 10 polls', 'xp_reward' => 100, 'status' => 'Active', 'earned_count' => 72],
+            ['name' => 'Marathon Learner', 'description' => 'Put in serious learning time.', 'icon' => 'timer', 'tone' => 'orange', 'category' => 'Consistency', 'rarity' => 'Epic', 'criteria' => 'Log 50 hours of learning activity', 'xp_reward' => 500, 'status' => 'Active', 'earned_count' => 14],
+            ['name' => 'Thirty Day Streak', 'description' => 'Learn something every day for a month.', 'icon' => 'flame', 'tone' => 'orange', 'category' => 'Consistency', 'rarity' => 'Epic', 'criteria' => 'Maintain a 30-day learning streak', 'xp_reward' => 750, 'status' => 'Active', 'earned_count' => 9],
+            ['name' => 'Comeback Learner', 'description' => 'Pick your learning back up after a break.', 'icon' => 'rotate-ccw', 'tone' => 'slate', 'category' => 'Consistency', 'rarity' => 'Common', 'criteria' => 'Return to learning after 30+ inactive days', 'xp_reward' => 50, 'status' => 'Active', 'earned_count' => 121],
+            ['name' => 'Path Finisher', 'description' => 'Complete a full learning path.', 'icon' => 'route', 'tone' => 'green', 'category' => 'Learning', 'rarity' => 'Rare', 'criteria' => 'Complete any learning path', 'xp_reward' => 400, 'status' => 'Active', 'earned_count' => 37],
+            ['name' => 'Top Ten', 'description' => 'Finish a month in the top ten.', 'icon' => 'medal', 'tone' => 'yellow', 'category' => 'Special', 'rarity' => 'Epic', 'criteria' => 'Finish a monthly leaderboard in the top 10', 'xp_reward' => 500, 'status' => 'Disabled', 'earned_count' => 20],
+            ['name' => 'Welcome Aboard', 'description' => 'Log in for the very first time.', 'icon' => 'hand', 'tone' => 'green', 'category' => 'Onboarding', 'rarity' => 'Common', 'criteria' => 'First login', 'xp_reward' => 10, 'status' => 'Active', 'earned_count' => 3102],
+            ['name' => 'Profile Complete', 'description' => 'Fill in every part of your profile.', 'icon' => 'user-check', 'tone' => 'slate', 'category' => 'Onboarding', 'rarity' => 'Common', 'criteria' => 'Complete all profile fields', 'xp_reward' => 25, 'status' => 'Active', 'earned_count' => 1876],
+        ];
+        $catalog = self::badges();
+        foreach ($extra as $i => $badge) {
+            $catalog[] = ['id' => count(self::badges()) + $i + 1] + $badge;
+        }
+        return $catalog;
+    }
+
+    /** Summary cards above the Badge Catalog (Phase 2 mock analytics). */
+    public static function badgeSummary(): array
+    {
+        return [
+            ['key' => 'total_badges', 'value' => (string)count(self::badgeCatalog()), 'label' => 'Total badges', 'context' => 'Across all categories', 'icon' => 'award', 'tone' => 'blue', 'value_first' => true],
+            ['key' => 'learners_with_badge', 'value' => number_format(3842), 'label' => 'Learners earned a badge', 'context' => '62% of active learners', 'icon' => 'users', 'tone' => 'green', 'value_first' => true],
+            ['key' => 'most_earned_badge', 'value' => 'Seven Day Streak', 'label' => 'Most earned badge', 'context' => number_format(1240) . ' learners (32%)', 'icon' => 'trophy', 'tone' => 'yellow', 'value_first' => true],
+            ['key' => 'badge_engagement', 'value' => '+26%', 'label' => 'Badge engagement', 'context' => 'vs. last 30 days', 'icon' => 'chart-no-axes-column-increasing', 'tone' => 'purple', 'value_first' => false],
         ];
     }
 

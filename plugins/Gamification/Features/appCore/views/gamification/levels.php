@@ -8,31 +8,19 @@ include __DIR__ . '/partials/_page-open.php';
 <?php
 $levelCount = count($levels);
 ?>
-<section class="gmf-kpi-grid gmf-level-summary" aria-label="Level summary">
-    <?php foreach ($levelSummary as $metric): ?>
-        <div class="gmf-kpi-card gmf-kpi-card--summary h-p100">
-            <span class="gmf-kpi-card__icon gmf-pastel-<?= gmf_e($metric['tone']) ?>"><i data-lucide="<?= gmf_e($metric['icon']) ?>" aria-hidden="true"></i></span>
-            <div class="gmf-kpi-card__body">
-                <?php if ($metric['value_first']): ?>
-                    <div class="gmf-kpi-card__value"><?= gmf_e($metric['value']) ?></div>
-                    <div class="gmf-kpi-card__label"><?= gmf_e($metric['label']) ?></div>
-                <?php else: ?>
-                    <div class="gmf-kpi-card__label"><?= gmf_e($metric['label']) ?></div>
-                    <div class="gmf-kpi-card__value"><?= gmf_e($metric['value']) ?></div>
-                <?php endif; ?>
-                <div class="gmf-kpi-card__context"><?= gmf_e($metric['context']) ?></div>
-            </div>
-        </div>
-    <?php endforeach; ?>
-</section>
+<?php
+$gmfStats = $levelSummary;
+$gmfStatsLabel = 'Level summary';
+include __DIR__ . '/partials/_stat-cards.php';
+?>
 
-<section class="gmf-card gmf-level-ladder" aria-labelledby="gmf-level-ladder-title">
-    <div class="gmf-card__header gmf-level-ladder__header">
+<section class="gmf-card gmf-manage-card" aria-labelledby="gmf-level-ladder-title">
+    <div class="gmf-card__header gmf-manage-card__header">
         <div>
             <h3 id="gmf-level-ladder-title">Level Ladder</h3>
             <p>Manage the levels that learners progress through as they earn XP.</p>
         </div>
-        <div class="gmf-level-ladder__tools">
+        <div class="gmf-manage-card__tools">
             <label class="gmf-search-field">
                 <i data-lucide="search" aria-hidden="true"></i>
                 <input type="search" id="gmf-levels-search" placeholder="Search levels&hellip;" aria-label="Search levels" autocomplete="off">

@@ -12,8 +12,16 @@
     {% endif %}
     <a href="#" class="waves-effect waves-light bg-theme dropdown-toggle main-header-toggle" data-bs-toggle="dropdown"
        title="{{ fullName }}" data-initial="{{ initials }}">
-        <i data-lucide="chevron-down" class="dropdown-arrow header-icon" aria-hidden="true"></i>
-        <i data-lucide="user" class="profile-icon header-icon" aria-hidden="true"></i>
+{% if Util_is1Gov() %}
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+             stroke-linejoin="round" class="lucide lucide-chevron-down dropdown-arrow" aria-hidden="true">
+            <path d="m6 9 6 6 6-6"></path>
+        </svg>
+{% else %}
+    <i data-lucide="chevron-down" class="dropdown-arrow header-icon" aria-hidden="true"></i>
+    <i data-lucide="user" class="profile-icon header-icon" aria-hidden="true"></i>
+{% endif %}
     </a>
     <ul class="dropdown-menu animated flipInX">
         <li class="user-body">

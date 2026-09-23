@@ -87,6 +87,7 @@ const _newpwd_ = _homepage_base_ . '/newpwd';
 const _otp_url_ = _homepage_base_ . '/validateotp';
 const _homewebpage_ = _homepage_base_ . '/webpage';
 const _sso_ = _homepage_base_ . '/sso';
+const _verifycert_ = _homepage_base_ . '/verifycert';
 const _homecatalog_ = _homecatalog_base_ . '/show';
 const _install_ = _system_base_ . '/install';
 const _upgradeclass_ = 'upgrade_class';

@@ -49,17 +49,20 @@ function confirmAction(options = {}) {
         }
     }
 
+    var isDelete = Boolean(options.isDelete);
+    var defaultConfirmText = isDelete ? 'Delete' : (isConfirmation ? 'Yes, continue' : 'OK');
+
     var swalOptions = {
         icon: options.type || options.icon || 'warning',
         title: options.title || defaultTitle,
         text: options.message || options.text || defaultText,
         showCancelButton: isConfirmation,
-        confirmButtonText: options.confirmText || options.confirmButtonText || (isConfirmation ? 'Yes, continue' : 'OK'),
+        confirmButtonText: options.confirmText || options.confirmButtonText || defaultConfirmText,
         cancelButtonText: options.cancelText || options.cancelButtonText || 'Cancel',
         buttonsStyling: false,
         customClass: {
-            confirmButton: 'forma-button',
-            cancelButton: 'forma-button forma-button-v1'
+            confirmButton: options.confirmClass || (isDelete ? 'forma-button__action forma-delete btn-sm me-2' : 'forma-button'),
+            cancelButton: options.cancelClass || (isDelete ? 'forma-button forma-button-v1 btn-sm' : 'forma-button forma-button-v1')
         },
         reverseButtons: options.reverseButtons !== undefined ? options.reverseButtons : false
     };
@@ -530,6 +533,7 @@ $(document).ready(function () {
                 break;
         }
     });
+
 
     const certPreviewBtn = document.getElementById("previewcert");
     if (certPreviewBtn) {

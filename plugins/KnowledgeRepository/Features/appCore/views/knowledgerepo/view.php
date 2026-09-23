@@ -2,7 +2,7 @@
 include __DIR__ . "/partials/_view.php";
 $headerActions = [];
 if (!empty($permissions['mod'])) {
-    $headerActions[] = ['label' => 'Back to Edit', 'url' => 'index.php?r=adm/knowledgerepo/edit&id=' . (int)$item['id'], 'class' => 'forma-button forma-button-v1', 'icon' => '<i data-lucide="arrow-left"></i>'];
+    $headerActions[] = ['label' => 'Back to Edit', 'url' => 'index.php?r=adm/knowledgerepo/edit&id=' . (int)$item['id'], 'class' => 'forma-button forma-button-v1', 'icon' => '<i data-lucide="chevron-left"></i>'];
 }
 if (!empty($permissions['publish']) && $item['status'] !== 'published') {
     $headerActions[] = ['label' => 'Publish', 'type' => 'button', 'class' => 'forma-button kr-publish', 'icon' => '<i data-lucide="check"></i>', 'attributes' => ['type' => 'button', 'data-id' => (int)$item['id']]];

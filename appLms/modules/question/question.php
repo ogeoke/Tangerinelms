@@ -106,7 +106,8 @@ function quest_edit($type_quest, $idQuest, $back_test)
 }
 
 // XXX: switch
-switch ($GLOBALS['op']) {
+$op = !empty($GLOBALS['op']) ? $GLOBALS['op'] : importVar('op');
+switch ($op) {
     case 'create':
         $type_quest = importVar('type_quest');
         $idTest = importVar('idTest', true, 0);

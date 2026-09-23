@@ -11,8 +11,6 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-use FormaLms\lib\FormaUser;
-
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/api/lib/lib.api.php';
@@ -42,19 +40,11 @@ class Certificates_API extends API
     public function index($params)
     {
         try {
-            $currentUser = FormaUser::getCurrentUser();
-            if ($currentUser->isAnonymous()) {
-                http_response_code(401);
-                return ['success' => false, 'message' => 'User is not authenticated'];
-            }
-
-            $idst = $currentUser->getIdSt();
+            $idst = $this->tokenUserId();
 
             require_once _lms_ . '/lib/lib.certificate.php';
             $certificate = new Certificate();
 
-            // getAssignment() intentionally returns both already assigned and
-            // currently assignable certificates, as used by "My Certificates".
             $certificates = (array)$certificate->getAssignment(['id_user' => $idst]);
             $assigned = [];
             foreach ((array)$certificate->getAssigned(['id_user' => $idst]) as $assignment) {
@@ -112,7 +102,7 @@ class Certificates_API extends API
                 return ['success' => false, 'message' => 'A valid certificate and course are required.'];
             }
 
-            $idUser = (int)FormaUser::getCurrentUser()->getIdSt();
+            $idUser = $this->tokenUserId();
             require_once _lms_ . '/lib/lib.certificate.php';
             $certificate = new Certificate();
             if (!$certificate->certificateAvailableForUser($idCertificate, $idCourse, $idUser)) {
@@ -120,8 +110,6 @@ class Certificates_API extends API
                 return ['success' => false, 'message' => 'Certificate not found.'];
             }
 
-            // getCertificate() is the certificate subsystem's existing
-            // definition accessor and already decodes cert_structure JSON.
             $definition = $certificate->getCertificate($idCertificate);
             if (!$definition) {
                 http_response_code(404);
@@ -148,16 +136,13 @@ class Certificates_API extends API
                 'downloadable' => $generated,
             ];
 
-            // The certificate design can contain personalized/generated data.
-            // Do not expose it or its substitutions until this user owns the
-            // matching generated certificate assignment.
             if ($generated) {
                 $data['design'] = [
                     'structure' => $structure,
                     'orientation' => !empty($definition['orientation']) ? (string)$definition['orientation'] : 'P',
                     'backgroundImage' => $this->backgroundImageUrl($definition['bgimage'] ?? ''),
                 ];
-                $data['substitutions'] = $certificate->getSubstitutionArray($idUser, $idCourse, 0);
+                $data['substitutions'] = $certificate->getSubstitutionArray($idUser, $idCourse, 0, $idCertificate);
             }
 
             return [
@@ -184,7 +169,7 @@ class Certificates_API extends API
             return ['success' => false, 'message' => 'A valid certificate and course are required.'];
         }
 
-        $idUser = (int)FormaUser::getCurrentUser()->getIdSt();
+        $idUser = $this->tokenUserId();
         require_once _lms_ . '/lib/lib.certificate.php';
         $certificate = new Certificate();
         if (!$certificate->certificateAvailableForUser($idCertificate, $idCourse, $idUser)) {
@@ -193,8 +178,6 @@ class Certificates_API extends API
         }
 
         if (!$this->findAssignment($certificate, $idCertificate, $idCourse, $idUser)) {
-            // The availability check includes the same course enrollment/status,
-            // user-release and requirement rules used by "My Certificates".
             if (!$this->isAvailableForUser($certificate, $idCertificate, $idCourse, $idUser)) {
                 http_response_code(404);
                 return ['success' => false, 'message' => 'Certificate not found.'];
@@ -212,8 +195,7 @@ class Certificates_API extends API
             ];
         }
 
-        // send_certificate() now receives only an owner-scoped existing assignment.
-        $substitutions = $certificate->getSubstitutionArray($idUser, $idCourse, 0);
+        $substitutions = $certificate->getSubstitutionArray($idUser, $idCourse, 0, $idCertificate);
         $result = $certificate->send_certificate($idCertificate, $idUser, $idCourse, $substitutions);
         if ($result === false) {
             http_response_code(500);
@@ -241,13 +223,10 @@ class Certificates_API extends API
             return ['success' => false, 'message' => 'A valid certificate and course are required.'];
         }
 
-        $idUser = (int)FormaUser::getCurrentUser()->getIdSt();
+        $idUser = $this->tokenUserId();
         require_once _lms_ . '/lib/lib.certificate.php';
         $certificate = new Certificate();
 
-        // Validate both the definition and its active course association before
-        // considering eligibility. certificateAvailableForUser() alone does not
-        // establish either relationship.
         if (!$certificate->getCertificate($idCertificate)
             || !in_array($idCourse, array_map('intval', $certificate->getCourseForCertificate($idCertificate)), true)) {
             http_response_code(404);
@@ -269,7 +248,7 @@ class Certificates_API extends API
             return ['success' => false, 'message' => 'Certificate is not available for this user.'];
         }
 
-        $substitutions = $certificate->getSubstitutionArray($idUser, $idCourse, 0);
+        $substitutions = $certificate->getSubstitutionArray($idUser, $idCourse, 0, $idCertificate);
         if (!$certificate->generate_certificate($idCertificate, $idUser, $idCourse, $substitutions)) {
             http_response_code(500);
             return ['success' => false, 'message' => 'The certificate could not be generated.'];
@@ -282,6 +261,16 @@ class Certificates_API extends API
             $idUser,
             'Certificate generated successfully.'
         );
+    }
+
+    private function tokenUserId()
+    {
+        $idUser = (int)$this->getAuthenticatedUserId();
+        if ($idUser <= 0) {
+            throw new \RuntimeException('Authenticated token has no valid user.');
+        }
+
+        return $idUser;
     }
 
     private function findAssignment(Certificate $certificate, $idCertificate, $idCourse, $idUser)
@@ -350,7 +339,7 @@ class Certificates_API extends API
                     'orientation' => !empty($definition['orientation']) ? (string)$definition['orientation'] : 'P',
                     'backgroundImage' => $this->backgroundImageUrl($definition['bgimage'] ?? ''),
                 ],
-                'substitutions' => $certificate->getSubstitutionArray($idUser, $idCourse, 0),
+                'substitutions' => $certificate->getSubstitutionArray($idUser, $idCourse, 0, $idCertificate),
             ],
         ];
     }
@@ -365,8 +354,6 @@ class Certificates_API extends API
             return $this->normalizeWebUrl($backgroundImage);
         }
 
-        // manageCertificateFile() stores backgrounds in this public Forma file
-        // area. basename() prevents stored path fragments from being reflected.
         return $this->normalizeWebUrl(
             trim((string)_folder_files_, '/') . CERTIFICATE_PATH . rawurlencode(basename($backgroundImage))
         );

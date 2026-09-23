@@ -97,9 +97,18 @@ if ($block['content_type'] === 'faq') {
                                     rows="7" style="width:100%"><?= $krEscape($faq['answer']) ?></textarea></div>
                         </div>
                 <?php endforeach; ?></div>
-                <button type="button" class="forma-button forma-button-v1 kr-add-faq-item"><i data-lucide="plus"></i>
-                    Add FAQ Item
-                </button>
+                <div class="kr-faq-editor-actions">
+                    <button type="button" class="forma-button forma-button-v1 kr-add-faq-item"><i
+                                data-lucide="plus"></i> Add FAQ Item
+                    </button>
+                    <button type="button" class="forma-button forma-button-v1 kr-faq-bulk-import"
+                            data-bs-toggle="modal" data-bs-target="#krFaqImportModal"><i data-lucide="upload"></i>
+                        Bulk Import
+                    </button>
+                    <button type="button" class="forma-button forma-button-v1 kr-faq-delete-all"><i
+                                data-lucide="trash-2"></i> Delete All
+                    </button>
+                </div>
             </div>
         <?php elseif ($block['content_type'] === 'link') : ?>
             <div class="form-group mb-3"><label class="form-label fw-bold"

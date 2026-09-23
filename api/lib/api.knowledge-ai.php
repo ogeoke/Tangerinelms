@@ -41,6 +41,9 @@ require_once _base_ . '/api/lib/lib.api.php';
  *   GET|POST /api/knowledge-ai/conversations        paginated list for the authenticated user (params: page?, per_page?)
  *   GET|POST /api/knowledge-ai/getconversation      conversation + messages (param: conversation_id)
  *   GET|POST /api/knowledge-ai/deleteconversation   archives the conversation (param: conversation_id; soft delete, see note below)
+ *   GET|POST /api/knowledge-ai/renameconversation   renames a conversation (params: conversation_id, title)
+ *   GET|POST /api/knowledge-ai/archivedconversations paginated archived list for the authenticated user (params: page?, per_page?)
+ *   GET|POST /api/knowledge-ai/restoreconversation  un-archives a conversation (param: conversation_id)
  *
  * "Delete" note: the existing plugin does not let end users permanently
  * delete a conversation (KnowledgeassistantLmsController::delete() returns
@@ -99,7 +102,8 @@ class Knowledge_ai_API extends API
     /** True when the authenticated user is actually allowed to use the assistant (feature flag + LMS permission). */
     private function userCanUseAssistant(): bool
     {
-        return Settings::enabled() && checkPerm('view', true, 'knowledgeassistant');
+        return Settings::enabled()
+            && FormaUser::getCurrentUser()->matchUserRole('/lms/course/public/knowledgeassistant/view');
     }
 
     // ------------------------------------------------------------------ config
@@ -260,7 +264,97 @@ class Knowledge_ai_API extends API
         return $this->archiveConversationOwned($conversationId);
     }
 
-    private function conversationList(array $params): array
+    /** Route: /api/knowledge-ai/renameconversation (params: conversation_id, title). Reuses KnowledgeChatConversationService::renameOwned(). */
+    public function renameconversation($params)
+    {
+        if (!$this->userCanUseAssistant()) {
+            http_response_code(403);
+
+            return ['success' => false, 'message' => 'The Knowledge Assistant is not available to your account.', 'error' => ['code' => 'ASSISTANT_UNAVAILABLE']];
+        }
+
+        $conversationId = $this->resolveConversationId($params);
+        if ($conversationId <= 0) {
+            http_response_code(422);
+
+            return ['success' => false, 'message' => 'Missing conversation reference.', 'error' => ['code' => 'INVALID_REQUEST']];
+        }
+
+        try {
+            $data = (new KnowledgeChatConversationService())->renameOwned($conversationId, $this->currentUserId(), (string)($params['title'] ?? ''));
+
+            return [
+                'success' => true,
+                'message' => 'Conversation renamed successfully',
+                'data' => ['conversation_id' => (int)$data['conversation_id'], 'title' => (string)$data['title']],
+            ];
+        } catch (\InvalidArgumentException $e) {
+            http_response_code(422);
+
+            return ['success' => false, 'message' => $e->getMessage(), 'error' => ['code' => 'INVALID_TITLE']];
+        } catch (\RuntimeException $e) {
+            $notFound = $e->getMessage() === 'Conversation not found.';
+            http_response_code($notFound ? 404 : 409);
+
+            return ['success' => false, 'message' => $e->getMessage(), 'error' => ['code' => $notFound ? 'CONVERSATION_NOT_FOUND' : 'CONVERSATION_CONFLICT']];
+        } catch (\Throwable $e) {
+            http_response_code(500);
+            $this->logUnexpectedError($e, 'rename_conversation');
+
+            return ['success' => false, 'message' => 'An unexpected error occurred. Please try again later.', 'error' => ['code' => 'SERVER_ERROR']];
+        }
+    }
+
+    /** Route: /api/knowledge-ai/archivedconversations (params: page?, per_page?). Paginated archived list for the authenticated user. */
+    public function archivedconversations($params)
+    {
+        if (!$this->userCanUseAssistant()) {
+            http_response_code(403);
+
+            return ['success' => false, 'message' => 'The Knowledge Assistant is not available to your account.', 'error' => ['code' => 'ASSISTANT_UNAVAILABLE']];
+        }
+
+        return $this->conversationList($params, true);
+    }
+
+    /** Route: /api/knowledge-ai/restoreconversation (param: conversation_id). Reuses KnowledgeChatConversationService::restoreOwned(). */
+    public function restoreconversation($params)
+    {
+        if (!$this->userCanUseAssistant()) {
+            http_response_code(403);
+
+            return ['success' => false, 'message' => 'The Knowledge Assistant is not available to your account.', 'error' => ['code' => 'ASSISTANT_UNAVAILABLE']];
+        }
+
+        $conversationId = $this->resolveConversationId($params);
+        if ($conversationId <= 0) {
+            http_response_code(422);
+
+            return ['success' => false, 'message' => 'Missing conversation reference.', 'error' => ['code' => 'INVALID_REQUEST']];
+        }
+
+        try {
+            (new KnowledgeChatConversationService())->restoreOwned($conversationId, $this->currentUserId());
+
+            return [
+                'success' => true,
+                'message' => 'Conversation restored successfully',
+                'data' => ['conversation_id' => $conversationId],
+            ];
+        } catch (\RuntimeException $e) {
+            $notFound = $e->getMessage() === 'Conversation not found.';
+            http_response_code($notFound ? 404 : 409);
+
+            return ['success' => false, 'message' => $e->getMessage(), 'error' => ['code' => $notFound ? 'CONVERSATION_NOT_FOUND' : 'CONVERSATION_CONFLICT']];
+        } catch (\Throwable $e) {
+            http_response_code(500);
+            $this->logUnexpectedError($e, 'restore_conversation');
+
+            return ['success' => false, 'message' => 'An unexpected error occurred. Please try again later.', 'error' => ['code' => 'SERVER_ERROR']];
+        }
+    }
+
+    private function conversationList(array $params, bool $archived = false): array
     {
         try {
             $userId = $this->currentUserId();
@@ -270,8 +364,13 @@ class Knowledge_ai_API extends API
 
             $repository = new KnowledgeChatConversationRepository();
             $messages = new KnowledgeChatMessageRepository();
-            $rows = $repository->listActiveForUserPaged($userId, $perPage, $offset);
-            $total = $repository->countActiveForUser($userId);
+            if ($archived) {
+                $rows = $repository->listArchivedForUserPaged($userId, $perPage, $offset);
+                $total = $repository->countArchivedForUser($userId);
+            } else {
+                $rows = $repository->listActiveForUserPaged($userId, $perPage, $offset);
+                $total = $repository->countActiveForUser($userId);
+            }
 
             $items = array_map(static function (array $conversation) use ($messages): array {
                 $last = $messages->history((int)$conversation['id'], 1);

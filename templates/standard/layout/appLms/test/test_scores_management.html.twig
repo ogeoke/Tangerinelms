@@ -1,0 +1,107 @@
+<div class="test-mgmt-wrapper">
+    {% include 'test_header_tabs.html.twig' %}
+
+    <!-- Content Card -->
+    <div class="test-table-card p-4 mb-4">
+        <!-- Section 1: Passing Score & Calculation Type -->
+        <form method="post" action="index.php?modname=test&op=updatepoint" class="test-modern-form mb-4">
+            <input type="hidden" name="modname" value="test" />
+            <input type="hidden" name="op" value="updatepoint" />
+            <input type="hidden" name="idTest" value="{{ idTest }}" />
+            <input type="hidden" name="back_url" value="{{ back_url_encoded }}" />
+
+            <div class="form-section-header mb-3">
+                <h4 class="form-section-title mb-1">Min score</h4>
+                <p class="form-section-subtitle text-muted mb-0">Define the passing score criteria for this assessment.</p>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="point_required" class="form-label fw-semibold text-dark">Min score required to pass the test</label>
+                    <input type="number" step="any" min="0" id="point_required" name="point_required" value="{{ point_required|default('0.0') }}" class="form-control textfield score-input-control" placeholder="0.0">
+                </div>
+            </div>
+
+            <div class="form-section-header mb-3 pt-2">
+                <h4 class="form-section-title mb-1">1 – Set final score calculation</h4>
+            </div>
+
+            <div class="test-radio-group d-flex flex-column gap-2 mb-3">
+                <label class="form-check d-flex align-items-center gap-2">
+                    <input type="radio" name="point_type" value="0" {% if point_type == 0 %}checked{% endif %} class="form-check-input">
+                    <span class="text-dark">Express score as points</span>
+                </label>
+                <label class="form-check d-flex align-items-center gap-2">
+                    <input type="radio" name="point_type" value="1" {% if point_type == 1 %}checked{% endif %} class="form-check-input">
+                    <span class="text-dark">Express score as percentage</span>
+                </label>
+            </div>
+
+            <div class="pt-2">
+                <button type="submit" name="defpoint_submit" class="forma-button btn-sm">
+                    Save changes
+                </button>
+            </div>
+        </form>
+
+        <hr class="my-4 border-light-subtle">
+
+        <!-- Section 2: Score for each question -->
+        <form method="post" action="index.php?modname=test&op=modassignpoint" class="test-modern-form">
+            <input type="hidden" name="modname" value="test" />
+            <input type="hidden" name="op" value="modassignpoint" />
+            <input type="hidden" name="idTest" value="{{ idTest }}" />
+            <input type="hidden" name="back_url" value="{{ back_url_encoded }}" />
+
+            <div class="form-section-header mb-3">
+                <h4 class="form-section-title mb-1">2 – Set score for each question</h4>
+                <p class="form-section-subtitle text-muted mb-0">Configure the maximum score and how points are distributed across questions.</p>
+            </div>
+
+            <div class="mb-3">
+                <span class="text-muted">Maximum test score:</span>
+                <strong class="text-dark ms-1">{{ max_score }} Score</strong>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="new_assigned_score" class="form-label fw-semibold text-dark">New max score</label>
+                    <div class="input-group" style="max-width: 240px;">
+                        <input type="number" id="new_assigned_score" name="new_assigned_score" value="{{ max_score }}" min="0" class="form-control textfield score-input-control">
+                        <span class="input-group-text bg-light text-muted">Score</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold text-dark mb-2">Distributed by:</label>
+                <div class="test-radio-group d-flex flex-column gap-2">
+                    <label class="form-check d-flex align-items-center gap-2">
+                        <input type="radio" name="point_assignement" value="0" class="form-check-input">
+                        <span class="text-dark">Different amount based on question difficulty</span>
+                    </label>
+                    <label class="form-check d-flex align-items-center gap-2">
+                        <input type="radio" name="point_assignement" value="1" class="form-check-input">
+                        <span class="text-dark">Same score for each question (total score/number of questions)</span>
+                    </label>
+                    <label class="form-check d-flex align-items-center gap-2">
+                        <input type="radio" name="point_assignement" value="2" checked class="form-check-input">
+                        <span class="text-dark">Choose score for every question</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="pt-2">
+                <button type="submit" name="assignpoint_submit" class="forma-button btn-sm">
+                    Set score preferences
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+if (typeof lucide !== 'undefined' && lucide.createIcons) {
+    lucide.createIcons();
+}
+</script>

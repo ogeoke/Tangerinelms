@@ -114,6 +114,11 @@ namespace FormaLms\lib {
         {
             return \KnowledgeAiTestState::$currentUserId;
         }
+
+        public function matchUserRole($roleid): bool
+        {
+            return \KnowledgeAiTestState::$permission;
+        }
     }
 }
 

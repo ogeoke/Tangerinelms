@@ -99,7 +99,8 @@ class Knowledge_ai_API extends API
     /** True when the authenticated user is actually allowed to use the assistant (feature flag + LMS permission). */
     private function userCanUseAssistant(): bool
     {
-        return Settings::enabled() && checkPerm('view', true, 'knowledgeassistant');
+        return Settings::enabled()
+            && FormaUser::getCurrentUser()->matchUserRole('/lms/course/public/knowledgeassistant/view');
     }
 
     // ------------------------------------------------------------------ config

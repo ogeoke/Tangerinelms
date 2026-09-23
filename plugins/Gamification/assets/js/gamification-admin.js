@@ -1040,6 +1040,114 @@
         render();
     }
 
+    // ------------------------------------------------------- Achievements table
+    // Admin achievement catalog: search (name, description, badge, unit) +
+    // status filter + client-side paging (shared pager), and the per-row
+    // menu (Duplicate, Disable/Enable; no Delete - the plan's achievement
+    // lifecycle is create/edit/deactivate). Edit/Duplicate prefill the
+    // existing achievement modal. Phase 2 mock behaviour only.
+    function initAchievementsTable() {
+        var table = document.querySelector('[data-gmf-achievements-table]');
+        if (!table) return;
+        var searchInput = document.getElementById('gmf-achievements-search');
+        var statusSelect = document.getElementById('gmf-achievements-status');
+        var wrap = document.querySelector('[data-gmf-achievements-wrap]');
+        var emptyState = document.querySelector('[data-gmf-achievements-empty]');
+        var countEl = document.querySelector('[data-gmf-achievements-count]');
+        var pager = document.querySelector('[data-gmf-achievements-pager]');
+        var form = document.querySelector('[data-gmf-achievement-form]');
+        var perPage = parseInt(table.getAttribute('data-per-page'), 10) || 6;
+        var page = 1;
+        var rowMenu = getRowMenu();
+        var esc = window.Gamification.escapeHtml;
+
+        function rows() {
+            return [].slice.call(table.querySelectorAll('tbody tr[data-gmf-achievement-row]'));
+        }
+
+        function render() {
+            var query = searchInput.value.trim().toLowerCase();
+            var status = statusSelect.value;
+            var all = rows();
+            var matched = all.filter(function (row) {
+                return (!status || row.getAttribute('data-status') === status)
+                    && (!query || row.getAttribute('data-search').indexOf(query) !== -1);
+            });
+            var pages = Math.max(1, Math.ceil(matched.length / perPage));
+            if (page > pages) page = pages;
+            var visible = matched.slice((page - 1) * perPage, page * perPage);
+            all.forEach(function (row) { row.hidden = visible.indexOf(row) === -1; });
+            var filtered = matched.length !== all.length;
+            countEl.textContent = 'Showing ' + visible.length + ' of ' + matched.length + (matched.length === 1 ? ' achievement' : ' achievements') + (filtered ? ' (' + all.length + ' in total)' : '');
+            wrap.hidden = matched.length === 0;
+            emptyState.hidden = matched.length !== 0;
+            renderPager(pager, page, pages);
+        }
+
+        function toggleStatus(row) {
+            var c = JSON.parse(row.getAttribute('data-gmf-achievement-config'));
+            c.active = !c.active;
+            row.setAttribute('data-gmf-achievement-config', JSON.stringify(c));
+            row.setAttribute('data-status', c.active ? 'active' : 'disabled');
+            var pill = row.querySelector('[data-gmf-achievement-status-pill]');
+            pill.className = 'gmf-chip gmf-chip--dot gmf-chip--status-' + (c.active ? 'active' : 'disabled');
+            pill.textContent = c.active ? 'Active' : 'Disabled';
+            var toggle = row.querySelector('[data-gmf-achievement-action="toggle-status"]');
+            toggle.innerHTML = '<i data-lucide="' + (c.active ? 'pause' : 'play') + '" aria-hidden="true"></i> <span>' + esc(c.active ? 'Disable' : 'Enable') + '</span>';
+            window.Gamification.refreshIcons();
+            render();
+        }
+
+        table.addEventListener('click', function (event) {
+            var trigger = event.target.closest('[data-gmf-row-menu-trigger]');
+            if (trigger) {
+                event.preventDefault();
+                event.stopPropagation();
+                rowMenu.toggle(trigger);
+                return;
+            }
+            var action = event.target.closest('[data-gmf-achievement-action]');
+            if (action) {
+                rowMenu.close();
+                toggleStatus(action.closest('tr'));
+                return;
+            }
+            if (event.target.closest('[data-gmf-achievement-duplicate]')) rowMenu.close();
+        });
+
+        // Prefill the existing modal (fields unchanged) before it opens.
+        if (form) {
+            document.addEventListener('click', function (event) {
+                var opener = event.target.closest('[data-gmf-open-modal="gmf-modal-achievement"]');
+                if (!opener) return;
+                var row = opener.closest('[data-gmf-achievement-row]');
+                var c = row ? JSON.parse(row.getAttribute('data-gmf-achievement-config')) : { name: '', description: '', target: 10, xp_reward: 500, badge: '', active: true };
+                if (row && opener.hasAttribute('data-gmf-achievement-duplicate')) c.name += ' (Copy)';
+                form.querySelector('[name="name"]').value = c.name;
+                form.querySelector('[name="description"]').value = c.description;
+                form.querySelector('[name="target"]').value = c.target;
+                form.querySelector('[name="xp_reward"]').value = c.xp_reward;
+                form.querySelector('[name="badge"]').value = c.badge || '';
+                form.querySelector('[name="active"]').checked = c.active !== false;
+            }, true);
+        }
+
+        function reset() {
+            page = 1;
+            render();
+        }
+        searchInput.addEventListener('input', reset);
+        statusSelect.addEventListener('change', reset);
+        pager.addEventListener('click', function (event) {
+            var btn = event.target.closest('button[data-page]');
+            if (!btn || btn.disabled) return;
+            page = parseInt(btn.getAttribute('data-page'), 10);
+            render();
+        });
+
+        render();
+    }
+
     // ------------------------------------------------------ Icon field extras
     // Opt-in gmf_icon_field() options, built on the icon picker's public API
     // (the picker itself is untouched): `clearable` ("x" empties the field)
@@ -1495,5 +1603,6 @@
         initIconFieldExtras();
         initBadgeCatalog();
         initBadgeForm();
+        initAchievementsTable();
     });
 })();

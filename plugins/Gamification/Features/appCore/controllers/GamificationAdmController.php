@@ -90,7 +90,7 @@ class GamificationAdmController extends AdmController
 
     public function achievements()
     {
-        $this->render('achievements', ['gmfTitle' => 'Achievements', 'gmfSubtitle' => 'Manage progress-based achievements.', 'active' => 'achievements', 'achievements' => GamificationMockData::achievements(), 'badges' => GamificationMockData::badges()]);
+        $this->render('achievements', ['gmfTitle' => 'Achievements', 'gmfSubtitle' => 'Manage progress-based achievements.', 'active' => 'achievements', 'achievements' => GamificationMockData::achievementCatalog(), 'achievementSummary' => GamificationMockData::achievementSummary(), 'achievementsPerPage' => 6, 'badgesByName' => GamificationMockData::badgeCatalogByName(), 'badges' => GamificationMockData::badgeCatalog()]);
     }
 
     public function challenges()

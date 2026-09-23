@@ -1246,13 +1246,13 @@
     min-width: 162px;
 }
 
-.gmf-level-cell {
+.gmf-level-cell, .gmf-icon-cell {
     display: flex;
     align-items: center;
     gap: 12px;
 }
 
-.gmf-level-cell__icon {
+.gmf-level-cell__icon, .gmf-icon-cell__icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1262,7 +1262,7 @@
     flex-shrink: 0;
 }
 
-.gmf-level-cell__icon svg {
+.gmf-level-cell__icon svg, .gmf-icon-cell__icon svg {
     width: 18px;
     height: 18px;
 }
@@ -1305,6 +1305,100 @@
 
     .gmf-manage-card__tools .gmf-search-field {
         flex: 1 1 100%;
+    }
+}
+
+/* -------------------------------------------------------------------- Achievements table
+   Shares the Levels table treatment (.gmf-icon-cell = .gmf-level-cell,
+   32px action controls); .gmf-cell-stack is a bold value over a muted
+   sub-line ("10 / courses", "1,204 / 31% of learners"). */
+
+.gmf-achievements-table {
+    min-width: 960px;
+}
+
+.gmf-achievements-table td {
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+
+.gmf-achievements-col--name { width: 30%; }
+.gmf-achievements-col--target { width: 9%; }
+.gmf-achievements-col--reward { width: 10%; }
+.gmf-achievements-col--badge { width: 18%; }
+.gmf-achievements-col--unlocked { width: 13%; }
+.gmf-achievements-col--status { width: 10%; }
+
+.gmf-achievements-table .gmf-table-actions .gmf-btn {
+    height: 32px;
+}
+
+.gmf-achievements-table .gmf-table-actions .gmf-btn--icon {
+    width: 32px;
+    padding: 0;
+}
+
+.gmf-achievements-table .gmf-table-actions .gmf-btn--icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+.gmf-cell-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.gmf-cell-stack strong {
+    font-weight: 600;
+    color: var(--gmf-ink);
+}
+
+.gmf-cell-stack span {
+    font-size: 12px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-cell-stack--figure strong, .gmf-cell-figure {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.gmf-achievement-badge {
+    gap: 10px;
+    font-size: 13px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-achievement-badge__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--gmf-radius-sm);
+    flex-shrink: 0;
+}
+
+.gmf-achievement-badge__icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+@media (max-width: 720px) {
+    .gmf-achievements-table {
+        min-width: 0;
+    }
+
+    .gmf-achievements-table tbody tr[hidden] {
+        display: none !important;
+    }
+
+    .gmf-achievements-table .gmf-cell-stack {
+        align-items: flex-end;
+        text-align: right;
     }
 }
 

@@ -238,6 +238,12 @@ class GamificationMockData
         ];
     }
 
+    /** badgeCatalog() keyed by badge name (achievements attach badges by name). */
+    public static function badgeCatalogByName(): array
+    {
+        return array_column(self::badgeCatalog(), null, 'name');
+    }
+
     /** Summary cards above the Badge Catalog (Phase 2 mock analytics). */
     public static function badgeSummary(): array
     {
@@ -275,6 +281,71 @@ class GamificationMockData
             ['id' => 5, 'name' => 'Reach Level 5', 'description' => 'Climb all the way to Master.', 'icon' => 'crown', 'target' => 5, 'current' => 3, 'xp_reward' => 1000, 'badge_id' => null, 'status' => 'Active'],
             ['id' => 6, 'name' => 'Maintain a 7-Day Streak', 'description' => 'Show up seven days running.', 'icon' => 'flame', 'target' => 7, 'current' => 7, 'xp_reward' => 300, 'badge_id' => 5, 'status' => 'Active'],
             ['id' => 7, 'name' => 'Complete 20 Learning Objects', 'description' => 'Grind through 20 lessons, videos or SCORM objects.', 'icon' => 'layers', 'target' => 20, 'current' => 12, 'xp_reward' => 500, 'badge_id' => null, 'status' => 'Active'],
+        ];
+    }
+
+    /** Learner population the achievement unlock percentages are based on (mock). */
+    const ACHIEVEMENT_LEARNER_BASE = 3842;
+
+    /**
+     * The admin achievement catalog (Achievements page): what each
+     * achievement targets, its reward, the badge it attaches (by name, from
+     * badgeCatalog(); null = none) and how many learners have unlocked it.
+     * Aggregate only - per-learner progress (7 / 10, "unlocked by you")
+     * belongs to the learner Achievements page, which keeps achievements().
+     */
+    public static function achievementCatalog(): array
+    {
+        $rows = [
+            ['First Course Completed', 'Complete your first course.', 'book-open-check', 'green', 1, 'course', 'courses', 300, 'Course Finisher', 1204, 'Active'],
+            ['Course Explorer', 'Complete 10 courses.', 'compass', 'blue', 10, 'course', 'courses', 500, 'Learning Explorer', 642, 'Active'],
+            ['100 Learning Hours', 'Reach 100 hours of tracked learning.', 'hourglass', 'orange', 100, 'hour', 'hours', 750, 'Marathon Learner', 318, 'Active'],
+            ['Perfect Quiz Score', 'Score 100% on 3 quizzes.', 'percent', 'pink', 3, 'quiz', 'quizzes', 400, 'Perfect Score', 276, 'Active'],
+            ['Seven Day Streak', 'Learn for seven days in a row.', 'flame', 'orange', 7, 'day', 'days', 450, 'Seven Day Streak', 911, 'Active'],
+            ['Reach Level 5', 'Progress to Level 5 — Master.', 'rocket', 'blue', 5, 'level', 'level', 1000, null, 184, 'Active'],
+            ['Assessment Ace', 'Pass 5 course assessments.', 'clipboard-check', 'purple', 5, 'assessment', 'assessments', 350, 'Quiz Champion', 522, 'Active'],
+            ['Badge Collector', 'Earn 5 different badges.', 'medal', 'yellow', 5, 'badge', 'badges', 400, null, 407, 'Active'],
+            ['Learning Object Grinder', 'Complete 20 lessons, videos or SCORM objects.', 'layers', 'blue', 20, 'object', 'objects', 500, null, 733, 'Active'],
+            ['Bookworm', 'Complete 10 reading-based learning objects.', 'library', 'green', 10, 'object', 'objects', 250, 'Bookworm', 356, 'Active'],
+            ['Certified Three Times', 'Earn 3 certificates.', 'badge-check', 'green', 3, 'certificate', 'certificates', 600, 'Certified Pro', 149, 'Active'],
+            ['Path Walker', 'Complete a full learning path.', 'route', 'purple', 1, 'path', 'paths', 800, 'Path Finisher', 97, 'Active'],
+            ['Poll Voice', 'Answer 10 polls.', 'vote', 'cyan', 10, 'poll', 'polls', 150, 'Voice of the Learner', 281, 'Active'],
+            ['Quiz Streak', 'Pass 5 gamification quizzes in a row.', 'zap', 'yellow', 5, 'quiz', 'quizzes', 300, 'Quiz Master', 88, 'Active'],
+            ['Thirty Day Streak', 'Learn every day for a month.', 'calendar-check', 'orange', 30, 'day', 'days', 1200, 'Thirty Day Streak', 21, 'Active'],
+            ['Early Riser', 'Complete 10 activities before 8am.', 'sunrise', 'orange', 10, 'activity', 'activities', 200, 'Early Bird', 132, 'Active'],
+            ['Night Shift', 'Complete 10 activities after 8pm.', 'moon', 'purple', 10, 'activity', 'activities', 200, 'Night Owl', 118, 'Active'],
+            ['Deep Diver', 'Spend 25 hours on a single course.', 'timer', 'slate', 25, 'hour', 'hours', 450, null, 64, 'Active'],
+            ['Knowledge Seeker', 'Complete every leadership course.', 'graduation-cap', 'blue', 4, 'course', 'courses', 600, 'Knowledge Seeker', 173, 'Active'],
+            ['Brain Trust', 'Score 90%+ on 10 assessments.', 'brain', 'pink', 10, 'assessment', 'assessments', 900, null, 42, 'Disabled'],
+            ['First Steps', 'Log in and open your first course.', 'footprints', 'slate', 1, 'course', 'course', 50, 'First Steps', 1188, 'Active'],
+            ['Explorer of Everything', 'Try learning in 8 different courses.', 'map', 'cyan', 8, 'course', 'courses', 700, null, 58, 'Disabled'],
+            ['Rising Star', 'Reach Level 3 — Achiever.', 'star', 'yellow', 3, 'level', 'level', 400, null, 1036, 'Active'],
+            ['Top Performer', 'Finish a monthly leaderboard in the top 10.', 'trophy', 'yellow', 1, 'month', 'months', 1000, 'Top Ten', 20, 'Disabled'],
+        ];
+        $catalog = [];
+        foreach ($rows as $i => [$name, $description, $icon, $tone, $target, $unit, $unitPlural, $xp, $badge, $unlocked, $status]) {
+            $catalog[] = [
+                'id' => $i + 1, 'name' => $name, 'description' => $description, 'icon' => $icon, 'tone' => $tone,
+                'target' => $target, 'target_unit' => $target === 1 ? $unit : $unitPlural,
+                'xp_reward' => $xp, 'badge' => $badge, 'unlocked_count' => $unlocked,
+                'unlocked_pct' => (int)round($unlocked / self::ACHIEVEMENT_LEARNER_BASE * 100),
+                'status' => $status,
+            ];
+        }
+        return $catalog;
+    }
+
+    /** Summary cards above the achievement catalog (Phase 2 mock analytics). */
+    public static function achievementSummary(): array
+    {
+        $catalog = self::achievementCatalog();
+        usort($catalog, static fn($a, $b) => $b['unlocked_count'] <=> $a['unlocked_count']);
+        $top = $catalog[0];
+        return [
+            ['key' => 'total_achievements', 'value' => (string)count($catalog), 'label' => 'Total achievements', 'context' => 'Across all categories', 'icon' => 'trophy', 'tone' => 'blue', 'value_first' => true],
+            ['key' => 'learners_with_achievements', 'value' => number_format(self::ACHIEVEMENT_LEARNER_BASE), 'label' => 'Learners with achievements', 'context' => '62% of active learners', 'icon' => 'users', 'tone' => 'green', 'value_first' => true],
+            ['key' => 'most_common_achievement', 'value' => $top['name'], 'label' => 'Most common achievement', 'context' => number_format($top['unlocked_count']) . ' learners (' . $top['unlocked_pct'] . '%)', 'icon' => 'target', 'tone' => 'yellow', 'value_first' => true],
+            ['key' => 'achievement_rate', 'value' => '+26%', 'label' => 'Achievement rate', 'context' => 'vs. last 30 days', 'icon' => 'chart-no-axes-column-increasing', 'tone' => 'purple', 'value_first' => false],
         ];
     }
 

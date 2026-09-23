@@ -101,14 +101,14 @@ include __DIR__ . '/partials/_page-open.php';
                             <button type="button" class="gmf-btn gmf-btn--ghost gmf-btn--sm gmf-btn--icon" data-gmf-row-menu-trigger aria-haspopup="true" aria-expanded="false" aria-label="More actions for <?= gmf_e($rule['name']) ?>"><i data-lucide="ellipsis" aria-hidden="true"></i></button>
                             <ul class="dropdown-menu gmf-row-menu" role="menu" aria-label="More actions for <?= gmf_e($rule['name']) ?>">
                                 <li role="none">
-                                    <button type="button" class="dropdown-item" role="menuitem" data-gmf-rule-action="toggle-status"><i data-lucide="<?= $rule['status'] === 'Active' ? 'pause' : 'play' ?>" aria-hidden="true"></i> <span><?= $rule['status'] === 'Active' ? 'Disable' : 'Enable' ?></span></button>
+                                    <button type="button" class="dropdown-item w-p100" role="menuitem" data-gmf-rule-action="toggle-status"><i data-lucide="<?= $rule['status'] === 'Active' ? 'pause' : 'play' ?>" aria-hidden="true"></i> <span><?= $rule['status'] === 'Active' ? 'Disable' : 'Enable' ?></span></button>
                                 </li>
                                 <li role="none">
-                                    <button type="button" class="dropdown-item" role="menuitem" data-gmf-rule-action="duplicate"><i data-lucide="copy" aria-hidden="true"></i> <span>Duplicate</span></button>
+                                    <button type="button" class="dropdown-item w-p100" role="menuitem" data-gmf-rule-action="duplicate"><i data-lucide="copy" aria-hidden="true"></i> <span>Duplicate</span></button>
                                 </li>
                                 <li role="none"><hr class="dropdown-divider"></li>
                                 <li role="none">
-                                    <button type="button" class="dropdown-item text-danger" role="menuitem" data-gmf-rule-action="delete"><i data-lucide="trash-2" aria-hidden="true"></i> <span>Delete</span></button>
+                                    <button type="button" class="dropdown-item w-p100 text-danger" role="menuitem" data-gmf-rule-action="delete"><i data-lucide="trash-2" aria-hidden="true"></i> <span>Delete</span></button>
                                 </li>
                             </ul>
                         </div>

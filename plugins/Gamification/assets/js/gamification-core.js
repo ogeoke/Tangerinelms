@@ -62,6 +62,9 @@
         if (!openModals.length) document.removeEventListener('keydown', escHandler);
         var returnTo = overlay.gmfReturnFocus;
         overlay.gmfReturnFocus = null;
+        // Opened from a row "..." menu item (now hidden)? Return to its trigger.
+        var rowMenu = returnTo && returnTo.closest ? returnTo.closest('.gmf-row-menu') : null;
+        if (rowMenu) returnTo = rowMenu.parentElement.querySelector('[data-gmf-row-menu-trigger]') || returnTo;
         if (returnTo && document.contains(returnTo) && typeof returnTo.focus === 'function') returnTo.focus();
         overlay.dispatchEvent(new CustomEvent('gmf:modal-closed'));
     }

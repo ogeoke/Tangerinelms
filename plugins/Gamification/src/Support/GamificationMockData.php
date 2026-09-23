@@ -287,6 +287,9 @@ class GamificationMockData
     /** Learner population the achievement unlock percentages are based on (mock). */
     const ACHIEVEMENT_LEARNER_BASE = 3842;
 
+    /** Max length of an achievement description. */
+    const ACHIEVEMENT_DESCRIPTION_MAX = 255;
+
     /**
      * The admin achievement catalog (Achievements page): what each
      * achievement targets, its reward, the badge it attaches (by name, from
@@ -320,7 +323,7 @@ class GamificationMockData
             ['First Steps', 'Log in and open your first course.', 'footprints', 'slate', 1, 'course', 'course', 50, 'First Steps', 1188, 'Active'],
             ['Explorer of Everything', 'Try learning in 8 different courses.', 'map', 'cyan', 8, 'course', 'courses', 700, null, 58, 'Disabled'],
             ['Rising Star', 'Reach Level 3 — Achiever.', 'star', 'yellow', 3, 'level', 'level', 400, null, 1036, 'Active'],
-            ['Top Performer', 'Finish a monthly leaderboard in the top 10.', 'trophy', 'yellow', 1, 'month', 'months', 1000, 'Top Ten', 20, 'Disabled'],
+            ['Top Performer', 'Earn 10,000 XP in total.', 'trophy', 'yellow', 10000, 'XP', 'XP', 1000, 'Top Ten', 20, 'Disabled'],
         ];
         $catalog = [];
         foreach ($rows as $i => [$name, $description, $icon, $tone, $target, $unit, $unitPlural, $xp, $badge, $unlocked, $status]) {
@@ -333,6 +336,96 @@ class GamificationMockData
             ];
         }
         return $catalog;
+    }
+
+    /** Mock LMS courses, shared by the Rule Builder and the achievement editor. */
+    public static function courseOptions(): array
+    {
+        return ['Leadership Fundamentals', 'Product Essentials', 'Compliance Essentials 2026', 'Customer Service Excellence', 'Data Privacy Basics', 'Onboarding Journey'];
+    }
+
+    /**
+     * What an achievement can track ("Progress type" in the achievement
+     * editor). `unit`/`unit_plural` name the target, `scope` picks the
+     * contextual field (course, object, assessment, badge) and `target` is
+     * 'count' or 'level' (a level picker from levels()). Admins only see
+     * labels; the keys are internal.
+     */
+    public static function achievementProgressTypes(): array
+    {
+        $points = self::terminology()['plural'];
+        return [
+            'course_completion' => ['label' => 'Course completion', 'icon' => 'book-open', 'unit' => 'course', 'unit_plural' => 'courses', 'target' => 'count', 'scope' => 'course', 'help' => 'Number of courses required.'],
+            'lo_completion' => ['label' => 'Learning object completion', 'icon' => 'layers', 'unit' => 'learning object', 'unit_plural' => 'learning objects', 'target' => 'count', 'scope' => 'object', 'help' => 'Number of learning objects required.'],
+            'quiz_passed' => ['label' => 'Quiz / assessment passed', 'icon' => 'clipboard-check', 'unit' => 'quiz', 'unit_plural' => 'quizzes', 'target' => 'count', 'scope' => 'assessment', 'help' => 'Number of quizzes or assessments to pass.'],
+            'perfect_quiz' => ['label' => 'Perfect quiz score', 'icon' => 'target', 'unit' => 'quiz', 'unit_plural' => 'quizzes', 'target' => 'count', 'scope' => null, 'help' => 'Number of 100% results required.'],
+            'badge_earned' => ['label' => 'Badge earned', 'icon' => 'award', 'unit' => 'badge', 'unit_plural' => 'badges', 'target' => 'count', 'scope' => 'badge', 'help' => 'Number of badges to earn.'],
+            'level_reached' => ['label' => 'Level reached', 'icon' => 'trending-up', 'unit' => 'level', 'unit_plural' => 'level', 'target' => 'level', 'scope' => null, 'help' => 'The level learners must reach.'],
+            'learning_streak' => ['label' => 'Learning streak', 'icon' => 'flame', 'unit' => 'day', 'unit_plural' => 'days', 'target' => 'count', 'scope' => null, 'help' => 'Consecutive days of qualifying learning.'],
+            'learning_hours' => ['label' => 'Learning hours', 'icon' => 'hourglass', 'unit' => 'hour', 'unit_plural' => 'hours', 'target' => 'count', 'scope' => null, 'help' => 'Hours of tracked learning time.'],
+            'xp_earned' => ['label' => $points . ' earned', 'icon' => 'zap', 'unit' => $points, 'unit_plural' => $points, 'target' => 'count', 'scope' => null, 'help' => 'Lifetime ' . $points . ' a learner must accumulate.'],
+            'certificate_earned' => ['label' => 'Certificate earned', 'icon' => 'badge-check', 'unit' => 'certificate', 'unit_plural' => 'certificates', 'target' => 'count', 'scope' => null, 'help' => 'Number of certificates to earn.'],
+            'poll_answered' => ['label' => 'Poll answered', 'icon' => 'vote', 'unit' => 'poll', 'unit_plural' => 'polls', 'target' => 'count', 'scope' => null, 'help' => 'Number of polls to answer.'],
+        ];
+    }
+
+    /**
+     * Options for the editor's contextual scope fields. Courses, badge
+     * categories, badges and levels come from the shared mock catalogs.
+     */
+    public static function achievementScopeOptions(): array
+    {
+        return [
+            'course' => [['value' => 'all', 'label' => 'All courses'], ['value' => 'specific', 'label' => 'Specific course'], ['value' => 'category', 'label' => 'Course category']],
+            'course_categories' => ['Leadership', 'Compliance', 'Product', 'Customer Service', 'Onboarding'],
+            'object' => [['value' => 'any', 'label' => 'Any learning object'], ['value' => 'type', 'label' => 'Specific object type'], ['value' => 'course', 'label' => 'Within a course']],
+            'object_types' => ['Video', 'SCORM package', 'Document / reading', 'Test', 'Poll'],
+            'assessment' => [['value' => 'any', 'label' => 'Any quiz or assessment'], ['value' => 'gamification', 'label' => 'Gamification quizzes only'], ['value' => 'course_tests', 'label' => 'Course tests only']],
+            'badge' => [['value' => 'any', 'label' => 'Any badge'], ['value' => 'specific', 'label' => 'A specific badge'], ['value' => 'category', 'label' => 'Badge category']],
+        ];
+    }
+
+    /**
+     * One catalog achievement in the shape the achievement editor loads for
+     * Edit (progress type, target and scope included).
+     */
+    public static function achievementEditorConfig(array $achievement): array
+    {
+        // name => [progress type, extra requirement settings]
+        $requirements = [
+            'Reach Level 5' => ['level_reached', []], 'Rising Star' => ['level_reached', []],
+            '100 Learning Hours' => ['learning_hours', []], 'Deep Diver' => ['learning_hours', []],
+            'Perfect Quiz Score' => ['perfect_quiz', []],
+            'Seven Day Streak' => ['learning_streak', []], 'Thirty Day Streak' => ['learning_streak', []],
+            'Assessment Ace' => ['quiz_passed', ['scope' => 'course_tests']],
+            'Quiz Streak' => ['quiz_passed', ['scope' => 'gamification']],
+            'Brain Trust' => ['quiz_passed', ['scope' => 'course_tests', 'min_score' => 90]],
+            'Badge Collector' => ['badge_earned', ['scope' => 'any']],
+            'Learning Object Grinder' => ['lo_completion', ['scope' => 'any']],
+            'Bookworm' => ['lo_completion', ['scope' => 'type', 'scope_value' => 'Document / reading']],
+            'Early Riser' => ['lo_completion', ['scope' => 'any']], 'Night Shift' => ['lo_completion', ['scope' => 'any']],
+            'Certified Three Times' => ['certificate_earned', []],
+            'Path Walker' => ['course_completion', ['scope' => 'specific', 'scope_value' => 'Onboarding Journey']],
+            'Knowledge Seeker' => ['course_completion', ['scope' => 'category', 'scope_value' => 'Leadership']],
+            'Poll Voice' => ['poll_answered', []],
+            'Top Performer' => ['xp_earned', []],
+        ];
+        [$type, $extra] = $requirements[$achievement['name']] ?? ['course_completion', ['scope' => 'all']];
+        return array_merge([
+            'id' => $achievement['id'],
+            'name' => $achievement['name'],
+            'description' => $achievement['description'],
+            'icon' => $achievement['icon'],
+            'tone' => $achievement['tone'],
+            'type' => $type,
+            'target' => $achievement['target'],
+            'scope' => 'all',
+            'scope_value' => '',
+            'min_score' => null,
+            'xp_reward' => $achievement['xp_reward'],
+            'badge' => $achievement['badge'] ?? '',
+            'active' => $achievement['status'] === 'Active',
+        ], $extra);
     }
 
     /** Summary cards above the achievement catalog (Phase 2 mock analytics). */
@@ -449,7 +542,7 @@ class GamificationMockData
             ],
             // type: select | number | text. `noun` is how the preview names the field.
             'fields' => [
-                ['key' => 'course', 'label' => 'Course', 'icon' => 'book-open', 'noun' => 'the course', 'type' => 'select', 'options' => ['Leadership Fundamentals', 'Product Essentials', 'Compliance Essentials 2026', 'Customer Service Excellence', 'Data Privacy Basics', 'Onboarding Journey'], 'operators' => ['equals', 'not_equals']],
+                ['key' => 'course', 'label' => 'Course', 'icon' => 'book-open', 'noun' => 'the course', 'type' => 'select', 'options' => self::courseOptions(), 'operators' => ['equals', 'not_equals']],
                 ['key' => 'score', 'label' => 'Score', 'icon' => 'percent', 'noun' => 'the score', 'type' => 'number', 'unit' => '%', 'min' => 0, 'max' => 100, 'operators' => ['gte', 'gt', 'equals', 'lte', 'lt']],
                 ['key' => 'attempt', 'label' => 'Attempt number', 'icon' => 'repeat', 'noun' => 'the attempt number', 'type' => 'number', 'min' => 1, 'operators' => ['equals', 'lte', 'lt', 'gte', 'gt']],
                 ['key' => 'department', 'label' => 'Department', 'icon' => 'building-2', 'noun' => "the learner's department", 'type' => 'select', 'options' => ['Sales', 'Engineering', 'Customer Success', 'Human Resources', 'Finance', 'Operations'], 'operators' => ['equals', 'not_equals']],

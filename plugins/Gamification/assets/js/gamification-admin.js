@@ -1044,8 +1044,8 @@
     // Admin achievement catalog: search (name, description, badge, unit) +
     // status filter + client-side paging (shared pager), and the per-row
     // menu (Duplicate, Disable/Enable; no Delete - the plan's achievement
-    // lifecycle is create/edit/deactivate). Edit/Duplicate prefill the
-    // existing achievement modal. Phase 2 mock behaviour only.
+    // lifecycle is create/edit/deactivate). Edit/Duplicate open the
+    // achievement editor (initAchievementForm). Phase 2 mock behaviour only.
     function initAchievementsTable() {
         var table = document.querySelector('[data-gmf-achievements-table]');
         if (!table) return;
@@ -1055,7 +1055,6 @@
         var emptyState = document.querySelector('[data-gmf-achievements-empty]');
         var countEl = document.querySelector('[data-gmf-achievements-count]');
         var pager = document.querySelector('[data-gmf-achievements-pager]');
-        var form = document.querySelector('[data-gmf-achievement-form]');
         var perPage = parseInt(table.getAttribute('data-per-page'), 10) || 6;
         var page = 1;
         var rowMenu = getRowMenu();
@@ -1115,23 +1114,6 @@
             if (event.target.closest('[data-gmf-achievement-duplicate]')) rowMenu.close();
         });
 
-        // Prefill the existing modal (fields unchanged) before it opens.
-        if (form) {
-            document.addEventListener('click', function (event) {
-                var opener = event.target.closest('[data-gmf-open-modal="gmf-modal-achievement"]');
-                if (!opener) return;
-                var row = opener.closest('[data-gmf-achievement-row]');
-                var c = row ? JSON.parse(row.getAttribute('data-gmf-achievement-config')) : { name: '', description: '', target: 10, xp_reward: 500, badge: '', active: true };
-                if (row && opener.hasAttribute('data-gmf-achievement-duplicate')) c.name += ' (Copy)';
-                form.querySelector('[name="name"]').value = c.name;
-                form.querySelector('[name="description"]').value = c.description;
-                form.querySelector('[name="target"]').value = c.target;
-                form.querySelector('[name="xp_reward"]').value = c.xp_reward;
-                form.querySelector('[name="badge"]').value = c.badge || '';
-                form.querySelector('[name="active"]').checked = c.active !== false;
-            }, true);
-        }
-
         function reset() {
             page = 1;
             render();
@@ -1146,6 +1128,315 @@
         });
 
         render();
+    }
+
+    // ------------------------------------------------------ Achievement editor
+    // One modal for Create, Edit (the row's data-gmf-achievement-config) and
+    // Duplicate. The progress type drives the target field (count, or a
+    // level picker), its unit/help text, the one contextual scope field
+    // that applies, and the plain-language "Achievement condition". A live
+    // preview mirrors icon, name, description, reward and badge. Saving
+    // only validates and shows the demo toast (Phase 2 - nothing persisted).
+    function initAchievementForm() {
+        var form = document.querySelector('[data-gmf-achievement-form]');
+        if (!form) return;
+        var modal = form.closest('.gmf-modal-overlay');
+        var esc = window.Gamification.escapeHtml;
+        var title = modal.querySelector('#' + modal.id + '-title');
+        var subtitle = modal.querySelector('#' + modal.id + '-subtitle');
+        var saveBtn = modal.querySelector('[data-gmf-achievement-save]');
+        var types = JSON.parse(form.getAttribute('data-progress-types') || '{}');
+        var badges = {};
+        JSON.parse(form.getAttribute('data-badges') || '[]').forEach(function (b) { badges[b.name] = b; });
+        var levels = JSON.parse(form.getAttribute('data-levels') || '[]');
+        var pointLabel = form.getAttribute('data-point-label') || 'XP';
+        var iconField = form.querySelector('[data-gmf-icon-field]');
+        var iconInput = iconField.querySelector('[data-gmf-icon-field-input]');
+        var f = {
+            name: form.querySelector('[name="name"]'),
+            description: form.querySelector('[name="description"]'),
+            type: form.querySelector('[name="type"]'),
+            target: form.querySelector('[name="target"]'),
+            level: form.querySelector('[name="level"]'),
+            minScore: form.querySelector('[name="min_score"]'),
+            xp: form.querySelector('[name="xp_reward"]'),
+            badge: form.querySelector('[name="badge"]'),
+            active: form.querySelector('[name="active"]'),
+        };
+        var ui = {
+            countWrap: form.querySelector('[data-gmf-ach-target-count]'),
+            levelWrap: form.querySelector('[data-gmf-ach-target-level]'),
+            unit: form.querySelector('[data-gmf-ach-target-unit]'),
+            help: form.querySelector('[data-gmf-ach-target-help]'),
+            typeIcon: form.querySelector('[data-gmf-ach-type-icon]'),
+            scopes: [].slice.call(form.querySelectorAll('[data-gmf-ach-scope]')),
+            condition: form.querySelector('[data-gmf-ach-condition]'),
+            counter: form.querySelector('[data-gmf-char-count]'),
+            pIcon: form.querySelector('[data-gmf-ach-preview-icon]'),
+            pName: form.querySelector('[data-gmf-ach-preview-name]'),
+            pDesc: form.querySelector('[data-gmf-ach-preview-desc]'),
+            pXp: form.querySelector('[data-gmf-ach-preview-xp]'),
+            pBadge: form.querySelector('[data-gmf-ach-preview-badge]'),
+            pBadgeIcon: form.querySelector('[data-gmf-ach-preview-badge-icon]'),
+            pBadgeName: form.querySelector('[data-gmf-ach-preview-badge-name]'),
+            badgeIcon: form.querySelector('[data-gmf-ach-badge-icon]'),
+        };
+        var maxLength = parseInt(f.description.getAttribute('maxlength'), 10) || 255;
+        var blank = { id: null, name: '', description: '', icon: 'trophy', tone: 'blue', type: 'course_completion', target: 10, scope: 'all', scope_value: '', min_score: null, xp_reward: 500, badge: '', active: true };
+        var current = blank;
+        var mode = 'create';
+        var MODES = {
+            create: { title: 'Create Achievement', subtitle: 'Define a milestone learners can progress towards and unlock.', button: 'Create Achievement' },
+            edit: { title: 'Edit Achievement', subtitle: 'Update the milestone, completion requirement and rewards.', button: 'Save Changes' },
+        };
+
+        function number(value) {
+            return Number(value).toLocaleString('en-US');
+        }
+
+        function activeScope() {
+            return ui.scopes.filter(function (el) { return !el.hidden; })[0] || null;
+        }
+
+        // Shows only the scope field (and sub-field) for the current type.
+        function syncType() {
+            var type = types[f.type.value];
+            var scopeKind = type ? (type.scope || 'none') : null;
+            ui.scopes.forEach(function (el) { el.hidden = el.getAttribute('data-gmf-ach-scope') !== scopeKind; });
+            var isLevel = type && type.target === 'level';
+            ui.countWrap.hidden = !!isLevel;
+            ui.levelWrap.hidden = !isLevel;
+            if (type && !isLevel) {
+                ui.unit.textContent = Number(f.target.value) === 1 ? type.unit : type.unit_plural;
+                ui.help.textContent = type.help;
+            }
+            setLucideIcon(ui.typeIcon, type ? type.icon : 'list-checks');
+            var scope = activeScope();
+            if (scope) {
+                var select = scope.querySelector('[data-gmf-ach-scope-select]');
+                [].forEach.call(scope.querySelectorAll('[data-gmf-ach-sub]'), function (sub) {
+                    sub.hidden = !select || sub.getAttribute('data-gmf-ach-sub') !== select.value;
+                });
+            }
+        }
+
+        function scopeValue() {
+            var scope = activeScope();
+            if (!scope) return { scope: '', value: '' };
+            var select = scope.querySelector('[data-gmf-ach-scope-select]');
+            var sub = scope.querySelector('[data-gmf-ach-sub]:not([hidden]) [data-gmf-ach-scope-value]');
+            return { scope: select ? select.value : '', value: sub ? sub.value : '' };
+        }
+
+        // Plain-language condition, e.g. "Learner must complete 10 courses
+        // to unlock this achievement." The key quantity is highlighted.
+        function conditionHtml() {
+            var key = f.type.value;
+            var type = types[key];
+            if (!type) return 'Choose a progress type to describe the condition.';
+            var n = Number(f.target.value);
+            var hasN = f.target.value !== '' && n > 0;
+            var qty = hasN ? '<span class="gmf-ach-condition__chip">' + esc(number(n) + ' ' + (n === 1 ? type.unit : type.unit_plural)) + '</span>' : '<span class="gmf-ach-condition__chip is-empty">a target</span>';
+            var s = scopeValue();
+            var html;
+            switch (key) {
+                case 'course_completion':
+                    html = 'Learner must complete ' + qty + (s.scope === 'specific' ? ' in ' + esc(s.value) : s.scope === 'category' ? ' in the ' + esc(s.value) + ' category' : '') + ' to unlock this achievement.';
+                    break;
+                case 'lo_completion':
+                    html = 'Learner must complete ' + qty + (s.scope === 'type' ? ' of type ' + esc(s.value) : s.scope === 'course' ? ' in ' + esc(s.value) : '') + ' to unlock this achievement.';
+                    break;
+                case 'quiz_passed':
+                    var scopeText = { gamification: ' gamification', course_tests: '' }[s.scope] || '';
+                    var noun = hasN ? '<span class="gmf-ach-condition__chip">' + esc(number(n) + scopeText + ' ' + (s.scope === 'course_tests' ? (n === 1 ? 'course test' : 'course tests') : (n === 1 ? 'quiz' : 'quizzes'))) + '</span>' : qty;
+                    html = 'Learner must pass ' + noun + (f.minScore.value ? ' with a minimum score of ' + esc(f.minScore.value) + '%' : '') + '.';
+                    break;
+                case 'perfect_quiz':
+                    html = 'Learner must score 100% on ' + qty + '.';
+                    break;
+                case 'badge_earned':
+                    html = s.scope === 'specific'
+                        ? 'Learner must earn the <span class="gmf-ach-condition__chip">' + esc(s.value) + '</span> badge.'
+                        : 'Learner must earn ' + qty + (s.scope === 'category' ? ' from the ' + esc(s.value) + ' category' : '') + '.';
+                    break;
+                case 'level_reached':
+                    var level = levels.filter(function (l) { return String(l.number) === f.level.value; })[0];
+                    html = 'Learner must reach <span class="gmf-ach-condition__chip">' + esc(level ? level.name + ' — Level ' + level.number : 'a level') + '</span>.';
+                    break;
+                case 'learning_streak':
+                    html = 'Learner must maintain a ' + (hasN ? '<span class="gmf-ach-condition__chip">' + number(n) + '-day</span>' : qty) + ' learning streak.';
+                    break;
+                case 'learning_hours':
+                    html = 'Learner must accumulate ' + (hasN ? '<span class="gmf-ach-condition__chip">' + number(n) + ' learning ' + (n === 1 ? 'hour' : 'hours') + '</span>' : qty) + '.';
+                    break;
+                case 'xp_earned':
+                    html = 'Learner must earn ' + qty + ' in total.';
+                    break;
+                default:
+                    html = 'Learner must ' + (key === 'poll_answered' ? 'answer ' : 'earn ') + qty + '.';
+            }
+            return html;
+        }
+
+        function updatePreview() {
+            ui.pName.textContent = f.name.value.trim() || 'Achievement name';
+            ui.pDesc.textContent = f.description.value.trim() || 'Achievement description will appear here.';
+            ui.pIcon.className = 'gmf-badge-preview__icon gmf-pastel-' + (current.tone || 'blue');
+            setLucideIcon(ui.pIcon, iconInput.value);
+            var xp = /^\d+$/.test(f.xp.value) ? Number(f.xp.value) : 0;
+            ui.pXp.textContent = '+' + number(xp) + ' ' + pointLabel;
+            var badge = badges[f.badge.value];
+            ui.pBadge.hidden = !badge;
+            setLucideIcon(ui.badgeIcon, badge ? badge.icon : 'award');
+            ui.badgeIcon.className = 'gmf-select-icon__icon' + (badge ? ' gmf-pastel-' + badge.tone : '');
+            if (badge) {
+                ui.pBadgeIcon.className = 'gmf-achievement-badge__icon gmf-pastel-' + badge.tone;
+                setLucideIcon(ui.pBadgeIcon, badge.icon);
+                ui.pBadgeName.textContent = badge.name;
+            }
+            ui.counter.textContent = f.description.value.length + '/' + maxLength;
+            ui.condition.innerHTML = conditionHtml();
+        }
+
+        // ------------------------------------------------ Validation
+        function target(control) {
+            return control === iconInput ? iconField.querySelector('.gmf-icon-field__display') : control;
+        }
+
+        function setError(control, message) {
+            target(control).classList.add('is-invalid');
+            target(control).setAttribute('aria-invalid', 'true');
+            var el = form.querySelector('#' + control.id + '-error');
+            el.textContent = message;
+            el.hidden = false;
+        }
+
+        function clearError(control) {
+            target(control).classList.remove('is-invalid');
+            target(control).removeAttribute('aria-invalid');
+            var el = form.querySelector('#' + control.id + '-error');
+            if (el) { el.textContent = ''; el.hidden = true; }
+        }
+
+        var validated = [f.name, iconInput, f.description, f.type, f.target, f.level, f.minScore, f.xp];
+
+        function validate() {
+            var invalid = [];
+            function fail(control, message) { setError(control, message); invalid.push(control); }
+            validated.forEach(clearError);
+            if (!f.name.value.trim()) fail(f.name, 'Achievement name is required.');
+            if (!iconInput.value) fail(iconInput, 'Choose an icon.');
+            else if (window.Gamification.iconPicker && !window.Gamification.iconPicker.isValid(iconInput.value)) fail(iconInput, 'Choose an icon from the list.');
+            if (!f.description.value.trim()) fail(f.description, 'Describe what learners need to do.');
+            else if (f.description.value.length > maxLength) fail(f.description, 'Keep the description to ' + maxLength + ' characters or fewer.');
+            var type = types[f.type.value];
+            if (!type) fail(f.type, 'Select a progress type.');
+            else if (type.target === 'level') {
+                if (!f.level.value) fail(f.level, 'Select the level learners must reach.');
+            } else if (!/^\d+$/.test(f.target.value) || Number(f.target.value) < 1) {
+                fail(f.target, 'Enter a whole number of 1 or more.');
+            }
+            if (type && type.scope === 'assessment' && f.minScore.value !== '' && !(/^\d+$/.test(f.minScore.value) && Number(f.minScore.value) >= 1 && Number(f.minScore.value) <= 100)) {
+                fail(f.minScore, 'Enter a score between 1 and 100, or leave it blank.');
+            }
+            if (!/^\d+$/.test(f.xp.value)) fail(f.xp, f.xp.value === '' ? 'Enter a reward amount (0 for none).' : 'Enter a whole number of 0 or more.');
+            if (invalid.length) target(invalid[0]).focus();
+            return invalid.length === 0;
+        }
+
+        // ------------------------------------------------ Load
+        function setScope(config) {
+            var type = types[config.type];
+            var scope = type && type.scope ? form.querySelector('[data-gmf-ach-scope="' + type.scope + '"]') : null;
+            if (!scope) return;
+            var select = scope.querySelector('[data-gmf-ach-scope-select]');
+            if (select) select.value = [].some.call(select.options, function (o) { return o.value === config.scope; }) ? config.scope : select.options[0].value;
+            var sub = select ? scope.querySelector('[data-gmf-ach-sub="' + select.value + '"] [data-gmf-ach-scope-value]') : null;
+            if (sub && config.scope_value) sub.value = config.scope_value;
+        }
+
+        function load(config, nextMode) {
+            current = Object.assign({}, blank, config);
+            mode = nextMode;
+            title.textContent = MODES[mode].title;
+            subtitle.textContent = MODES[mode].subtitle;
+            saveBtn.textContent = MODES[mode].button;
+            validated.forEach(clearError);
+            f.name.value = current.name;
+            f.description.value = current.description;
+            f.type.value = current.type;
+            f.target.value = types[current.type] && types[current.type].target === 'level' ? 1 : current.target;
+            f.level.value = String(current.target);
+            if (!f.level.value) f.level.value = f.level.options[0].value;
+            f.minScore.value = current.min_score || '';
+            f.xp.value = current.xp_reward;
+            f.badge.value = current.badge || '';
+            f.active.checked = current.active !== false;
+            form.querySelectorAll('[data-gmf-ach-scope-select]').forEach(function (sel) { sel.value = sel.options[0].value; });
+            setScope(current);
+            if (window.Gamification.iconPicker) window.Gamification.iconPicker.setFieldValue(iconField, current.icon);
+            syncIconField(iconField);
+            syncType();
+            updatePreview();
+        }
+
+        // Capture phase: fill the form before the shared modal handler opens it.
+        document.addEventListener('click', function (event) {
+            var opener = event.target.closest('[data-gmf-open-modal="' + modal.id + '"]');
+            if (!opener) return;
+            var row = opener.closest('[data-gmf-achievement-row]');
+            if (!row) {
+                load(blank, 'create');
+                return;
+            }
+            var config = JSON.parse(row.getAttribute('data-gmf-achievement-config'));
+            if (opener.hasAttribute('data-gmf-achievement-duplicate')) {
+                load(Object.assign({}, config, { id: null, name: config.name + ' (Copy)', active: true }), 'create');
+            } else {
+                load(config, 'edit');
+            }
+        }, true);
+
+        form.addEventListener('input', function (event) {
+            if (event.target.classList.contains('is-invalid')) clearError(event.target);
+            if (event.target === f.target) syncType();
+            updatePreview();
+        });
+        form.addEventListener('change', function (event) {
+            if (event.target.classList.contains('is-invalid')) clearError(event.target);
+            if (event.target === iconInput) clearError(iconInput);
+            if (event.target === f.type || event.target.hasAttribute('data-gmf-ach-scope-select')) syncType();
+            updatePreview();
+        });
+        form.addEventListener('submit', function (event) { event.preventDefault(); });
+        saveBtn.addEventListener('click', function () {
+            if (!validate()) return;
+            demoSave(mode === 'create' ? 'Achievement created' : 'Achievement saved');
+            window.Gamification.closeModal(modal);
+        });
+    }
+
+    // --------------------------------------------------------- Direct icons
+    // Draws a Lucide icon straight into `container` (only when the name
+    // changes). Live previews use this instead of Gamification.refreshIcons():
+    // lucide.createIcons() re-renders EVERY icon on the page (drawn SVGs
+    // keep data-lucide), which can swap a button's SVG out from under a click.
+    function setLucideIcon(container, name) {
+        if (container.getAttribute('data-icon-name') === (name || '')) return;
+        container.setAttribute('data-icon-name', name || '');
+        container.innerHTML = '';
+        if (!name) return;
+        var lucide = window.lucide;
+        var node = lucide && lucide.icons ? lucide.icons[name.replace(/(^\w|-\w)/g, function (m) { return m.replace('-', '').toUpperCase(); })] : null;
+        if (node && typeof lucide.createElement === 'function') {
+            var svg = lucide.createElement(node);
+            svg.setAttribute('aria-hidden', 'true');
+            svg.classList.add('lucide', 'lucide-' + name);
+            container.appendChild(svg);
+        } else {
+            container.innerHTML = '<i data-lucide="' + window.Gamification.escapeHtml(name) + '" aria-hidden="true"></i>';
+            window.Gamification.refreshIcons();
+        }
     }
 
     // ------------------------------------------------------ Icon field extras
@@ -1240,12 +1531,10 @@
             preview.rarity.textContent = rarity;
             preview.icon.className = 'gmf-badge-preview__icon gmf-pastel-' + (current.tone || 'blue') + (artworkUrl ? ' has-artwork' : '');
             if (artworkUrl) {
+                preview.icon.removeAttribute('data-icon-name');
                 preview.icon.innerHTML = '<img src="' + artworkUrl + '" alt="">';
-            } else if (iconInput.value) {
-                preview.icon.innerHTML = '<i data-lucide="' + window.Gamification.escapeHtml(iconInput.value) + '"></i>';
-                window.Gamification.refreshIcons();
             } else {
-                preview.icon.innerHTML = '';
+                setLucideIcon(preview.icon, iconInput.value);
             }
             counter.textContent = fields.description.value.length + '/' + maxLength;
         }
@@ -1604,5 +1893,6 @@
         initBadgeCatalog();
         initBadgeForm();
         initAchievementsTable();
+        initAchievementForm();
     });
 })();

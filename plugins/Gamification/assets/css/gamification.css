@@ -1584,7 +1584,7 @@
     margin-bottom: 0;
 }
 
-.gmf-modal--badge-editor .gmf-modal__body {
+.gmf-modal--badge-editor .gmf-modal__body, .gmf-modal--editor .gmf-modal__body {
     background: var(--gmf-surface-muted);
 }
 
@@ -1608,32 +1608,32 @@
     margin-bottom: 0;
 }
 
-.gmf-badge-editor .gmf-field select {
+.gmf-badge-editor .gmf-field select, .gmf-achievement-editor .gmf-field select {
     height: 40px;
     padding-top: 0;
     padding-bottom: 0;
 }
 
-.gmf-badge-editor textarea {
+.gmf-badge-editor textarea, .gmf-achievement-editor textarea {
     font-family: inherit;
 }
 
-.gmf-badge-editor .gmf-field-meta {
+.gmf-badge-editor .gmf-field-meta, .gmf-achievement-editor .gmf-field-meta {
     justify-content: flex-end;
 }
 
-.gmf-badge-editor .gmf-field-meta .gmf-field-error:not([hidden]) {
+.gmf-badge-editor .gmf-field-meta .gmf-field-error:not([hidden]), .gmf-achievement-editor .gmf-field-meta .gmf-field-error:not([hidden]) {
     margin-right: auto;
 }
 
-.gmf-badge-editor__toggle {
+.gmf-badge-editor__toggle, .gmf-editor-toggle {
     display: flex;
     align-items: center;
     gap: 12px;
     flex-wrap: wrap;
 }
 
-.gmf-badge-editor__toggle span {
+.gmf-badge-editor__toggle span, .gmf-editor-toggle span {
     font-size: 12.5px;
     color: var(--gmf-ink-soft);
 }
@@ -1780,6 +1780,199 @@
     }
 
     .gmf-badge-editor__row .gmf-field {
+        margin-bottom: 4px;
+    }
+}
+
+/* -------------------------------------------------------------------- Achievement editor
+   Create/Edit Achievement modal: numbered .gmf-form-section panels (shared
+   with the badge editor), a live preview built on .gmf-badge-preview, a
+   contextual Completion Requirement row and a condition summary. */
+
+.gmf-modal.gmf-modal--achievement-editor {
+    max-width: 1160px;
+}
+
+/* .gmf-field is display:flex, which would otherwise beat [hidden] on the
+   contextual fields that the progress type switches on and off. */
+.gmf-achievement-editor [hidden] {
+    display: none !important;
+}
+
+.gmf-achievement-editor {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 16px;
+}
+
+.gmf-achievement-editor__requirement, .gmf-achievement-editor__rewards, .gmf-achievement-editor__status {
+    grid-column: 1 / -1;
+}
+
+.gmf-achievement-editor__pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.gmf-achievement-editor__row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    align-items: start;
+}
+
+.gmf-achievement-editor__row .gmf-field, .gmf-achievement-editor__pair .gmf-field {
+    margin-bottom: 0;
+}
+
+.gmf-achievement-editor__basic .gmf-achievement-editor__pair {
+    margin-bottom: 14px;
+}
+
+.gmf-ach-subfield {
+    margin-top: 8px;
+}
+
+.gmf-ach-subfield select {
+    width: 100%;
+}
+
+.gmf-ach-subfield-label {
+    margin-top: 8px;
+}
+
+.gmf-ach-scope-note p {
+    margin: 10px 0 0;
+    font-size: 12.5px;
+}
+
+/* A native select with a leading icon (progress type, badge reward). */
+.gmf-select-icon {
+    position: relative;
+}
+
+.gmf-select-icon select {
+    padding-left: 48px !important;
+}
+
+.gmf-select-icon__icon {
+    position: absolute;
+    left: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--gmf-radius-sm);
+    background: var(--gmf-surface-muted);
+    color: var(--gmf-ink-soft);
+    pointer-events: none;
+}
+
+.gmf-select-icon__icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+.gmf-ach-condition {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 16px;
+    padding: 14px 16px;
+    border: 1px solid #dbe6fb;
+    border-radius: var(--gmf-radius-md);
+    background: #f4f8fe;
+}
+
+.gmf-ach-condition__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: var(--gmf-radius-sm);
+    flex-shrink: 0;
+}
+
+.gmf-ach-condition__icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.gmf-ach-condition strong {
+    display: block;
+    font-size: 13.5px;
+}
+
+.gmf-ach-condition p {
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    color: var(--gmf-ink-soft);
+    line-height: 1.7;
+}
+
+.gmf-ach-condition__chip {
+    display: inline-block;
+    padding: 0 8px;
+    border-radius: var(--gmf-radius-sm);
+    background: var(--gmf-info-soft);
+    color: #1d4ed8;
+    font-weight: 600;
+}
+
+.gmf-ach-condition__chip.is-empty {
+    background: #eef0f4;
+    color: var(--gmf-ink-soft);
+    font-weight: 500;
+    font-style: italic;
+}
+
+.gmf-entity-preview__xp {
+    margin-top: 2px;
+    background: #fef9c3;
+    color: #1d4ed8;
+}
+
+.gmf-entity-preview__xp svg {
+    width: 14px;
+    height: 14px;
+    color: #ca8a04;
+}
+
+.gmf-entity-preview__badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--gmf-border);
+    text-align: left;
+}
+
+.gmf-entity-preview__badge[hidden] {
+    display: none;
+}
+
+.gmf-entity-preview__badge strong {
+    display: block;
+    font-size: 13.5px;
+}
+
+.gmf-entity-preview__badge small {
+    font-size: 12px;
+    color: var(--gmf-ink-soft);
+}
+
+@media (max-width: 900px) {
+    .gmf-achievement-editor, .gmf-achievement-editor__row, .gmf-achievement-editor__pair {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .gmf-achievement-editor__row .gmf-field, .gmf-achievement-editor__pair .gmf-field {
         margin-bottom: 4px;
     }
 }

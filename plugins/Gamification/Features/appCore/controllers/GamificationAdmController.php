@@ -90,7 +90,8 @@ class GamificationAdmController extends AdmController
 
     public function achievements()
     {
-        $this->render('achievements', ['gmfTitle' => 'Achievements', 'gmfSubtitle' => 'Manage progress-based achievements.', 'active' => 'achievements', 'achievements' => GamificationMockData::achievementCatalog(), 'achievementSummary' => GamificationMockData::achievementSummary(), 'achievementsPerPage' => 6, 'badgesByName' => GamificationMockData::badgeCatalogByName(), 'badges' => GamificationMockData::badgeCatalog()]);
+        $this->useIconPicker();
+        $this->render('achievements', ['gmfTitle' => 'Achievements', 'gmfSubtitle' => 'Manage progress-based achievements.', 'active' => 'achievements', 'achievements' => GamificationMockData::achievementCatalog(), 'achievementSummary' => GamificationMockData::achievementSummary(), 'achievementsPerPage' => 6, 'badgesByName' => GamificationMockData::badgeCatalogByName(), 'badges' => GamificationMockData::badgeCatalog(), 'gmfIconPicker' => true, 'progressTypes' => GamificationMockData::achievementProgressTypes(), 'scopeOptions' => GamificationMockData::achievementScopeOptions(), 'courses' => GamificationMockData::courseOptions(), 'badgeCategories' => GamificationMockData::badgeCategories(), 'levels' => GamificationMockData::levels(), 'pointLabel' => GamificationMockData::terminology()['plural'], 'achievementDescriptionMax' => GamificationMockData::ACHIEVEMENT_DESCRIPTION_MAX]);
     }
 
     public function challenges()

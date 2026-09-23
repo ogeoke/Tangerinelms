@@ -454,6 +454,67 @@ class GamificationMockData
         ];
     }
 
+    /** Unique learners across all challenges (mock). */
+    const CHALLENGE_PARTICIPANTS = 1428;
+
+    /**
+     * The admin challenge catalog (Challenges page): type, requirement,
+     * reward, winner policy, window, participant count and status. Individual
+     * challenges only. Learner screens keep challenges() and its progress.
+     */
+    public static function challengeCatalog(): array
+    {
+        $rows = [
+            ['First Course Finisher', 'Be the first to complete Cybersecurity Essentials.', 'trophy', 'blue', 'First to complete', 'Complete Cybersecurity Essentials', 1500, 1, '2026-09-01', '2026-09-30', 3, 'Active', 'Course Master'],
+            ['Seven Day Learning Streak', 'Learn something for seven consecutive days.', 'flame', 'orange', 'Streak', '7 consecutive days', 750, 0, '2026-09-01', '2026-10-31', 184, 'Active', 'Seven Day Streak'],
+            ['Course Marathon', 'Complete five courses before the end of the quarter.', 'flag', 'red', 'Milestone', 'Complete 5 courses', 1500, 0, '2026-09-01', '2026-12-31', 96, 'Active', null],
+            ['Perfect Score — Data Protection', 'Score 100% on the Data Protection Essentials quiz.', 'star', 'purple', 'Score', 'Score 100% on quiz', 500, 0, '2026-09-05', '2026-10-05', 41, 'Active', 'Perfect Score'],
+            ['AML Sprint — First Finisher', 'First learner to complete Anti-Money Laundering.', 'rocket', 'blue', 'First to complete', 'Complete Anti-Money Laundering', 1000, 1, '2026-08-20', '2026-09-10', 27, 'Completed', null],
+            ['Q4 Safety Refresher', 'Complete Workplace Safety during the Q4 refresh period.', 'shield', 'blue', 'Milestone', 'Complete Workplace Safety', 600, 0, '2026-10-01', '2026-10-31', 0, 'Scheduled', null],
+            ['Leadership Fundamentals Race', 'First three learners to complete Leadership Fundamentals.', 'medal', 'yellow', 'First to complete', 'Complete Leadership Fundamentals', 800, 3, '2026-09-15', '2026-10-15', 58, 'Active', null],
+            ['Thirty Day Habit', 'Learn something every day for thirty days.', 'calendar-check', 'green', 'Streak', '30 consecutive days', 1200, 0, '2026-09-01', '2026-11-30', 212, 'Active', 'Thirty Day Streak'],
+            ['Product Quiz Ace', 'Score 90% or more on the Product Essentials quiz.', 'target', 'pink', 'Score', 'Score 90%+ on quiz', 400, 0, '2026-07-01', '2026-07-31', 133, 'Completed', null],
+            ['Compliance Month', 'Complete all four mandatory compliance courses.', 'clipboard-check', 'cyan', 'Milestone', 'Complete 4 courses', 900, 0, '2026-11-01', '2026-11-30', 0, 'Disabled', null],
+            ['Onboarding Dash', 'First five new starters to finish the Onboarding Journey.', 'zap', 'yellow', 'First to complete', 'Complete Onboarding Journey', 300, 5, '2026-09-01', '2026-10-31', 64, 'Active', 'Welcome Aboard'],
+            ['Weekend Warrior', 'Learn on four consecutive weekends.', 'sun', 'orange', 'Streak', '4 consecutive weekends', 350, 0, '2026-08-01', '2026-09-30', 19, 'Active', null],
+        ];
+        $catalog = [];
+        foreach ($rows as $i => [$title, $description, $icon, $tone, $type, $requirement, $xp, $maxWinners, $start, $end, $participants, $status, $badge]) {
+            $catalog[] = [
+                'id' => $i + 1, 'title' => $title, 'description' => $description, 'icon' => $icon, 'tone' => $tone,
+                'type' => $type, 'requirement' => $requirement, 'reward_xp' => $xp, 'reward_badge' => $badge,
+                'max_winners' => $maxWinners, 'winners_label' => $maxWinners ? 'First ' . $maxWinners : 'Unlimited',
+                'start_date' => $start, 'end_date' => $end, 'participants' => $participants, 'status' => $status,
+            ];
+        }
+        return $catalog;
+    }
+
+    /** Filter options for the Challenges page (also the catalog's vocabulary). */
+    public static function challengeTypes(): array
+    {
+        return ['First to complete', 'Streak', 'Milestone', 'Score'];
+    }
+
+    public static function challengeStatuses(): array
+    {
+        return ['Active', 'Scheduled', 'Completed', 'Disabled'];
+    }
+
+    /** Summary cards above the challenge catalog (Phase 2 mock analytics). */
+    public static function challengeSummary(): array
+    {
+        $catalog = self::challengeCatalog();
+        $total = count($catalog);
+        $active = count(array_filter($catalog, static fn($c) => $c['status'] === 'Active'));
+        return [
+            ['key' => 'total_challenges', 'value' => (string)$total, 'label' => 'Total challenges', 'context' => 'Across all categories', 'icon' => 'trophy', 'tone' => 'blue', 'value_first' => true],
+            ['key' => 'active_challenges', 'value' => (string)$active, 'label' => 'Active challenges', 'context' => ($total ? (int)round($active / $total * 100) : 0) . '% of all challenges', 'icon' => 'circle-play', 'tone' => 'green', 'value_first' => true],
+            ['key' => 'total_participants', 'value' => number_format(self::CHALLENGE_PARTICIPANTS), 'label' => 'Total participants', 'context' => 'Unique learners', 'icon' => 'users', 'tone' => 'yellow', 'value_first' => true],
+            ['key' => 'completion_rate', 'value' => '62%', 'label' => 'Challenge completion rate', 'context' => '+18% vs. last 30 days', 'icon' => 'chart-no-axes-column-increasing', 'tone' => 'purple', 'value_first' => true],
+        ];
+    }
+
     /**
      * The 8 rules shown on the Reward Rules admin page, in the normalized
      * event-style terminology (`course.completed`, not "Course Completed")

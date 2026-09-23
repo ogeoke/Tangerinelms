@@ -1402,6 +1402,83 @@
     }
 }
 
+/* -------------------------------------------------------------------- Challenges table
+   Same table treatment as Levels/Achievements (.gmf-icon-cell,
+   .gmf-cell-stack, 32px action controls). */
+
+.gmf-challenges-table {
+    min-width: 1180px;
+}
+
+.gmf-challenges-table td {
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+
+.gmf-challenges-col--name { width: 25%; }
+.gmf-challenges-col--type { width: 10%; }
+.gmf-challenges-col--requirement { width: 14%; }
+.gmf-challenges-col--reward { width: 9%; }
+.gmf-challenges-col--winners { width: 8%; }
+.gmf-challenges-col--window { width: 11%; }
+.gmf-challenges-col--participants { width: 8%; }
+.gmf-challenges-col--status { width: 9%; }
+
+.gmf-challenges-table__window {
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.gmf-challenges-table .gmf-table-actions .gmf-btn {
+    height: 32px;
+}
+
+.gmf-challenges-table .gmf-table-actions .gmf-btn--icon {
+    width: 32px;
+    padding: 0;
+}
+
+.gmf-challenges-table .gmf-table-actions .gmf-btn--icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* The shared Scheduled pill is blue; on the challenge catalog the approved
+   reference shows it amber (as Reward Rules does for Disabled). */
+.gmf-challenges-table .gmf-chip--status-scheduled {
+    background: var(--gmf-warning-soft);
+    color: #b45309;
+}
+
+.gmf-participants__summary {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-participants__table {
+    min-width: 0;
+}
+
+.gmf-participants__table .gmf-avatar {
+    margin-right: 8px;
+}
+
+@media (max-width: 720px) {
+    .gmf-challenges-table {
+        min-width: 0;
+    }
+
+    .gmf-challenges-table tbody tr[hidden] {
+        display: none !important;
+    }
+
+    .gmf-challenges-table .gmf-cell-stack {
+        align-items: flex-end;
+        text-align: right;
+    }
+}
+
 /* -------------------------------------------------------------------- Badge catalog
    Admin badge cards inside the Badge Catalog manage card. The learner
    gallery keeps its own .gmf-badge-card. */

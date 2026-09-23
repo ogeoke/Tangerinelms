@@ -96,7 +96,7 @@ class GamificationAdmController extends AdmController
 
     public function challenges()
     {
-        $this->render('challenges', ['gmfTitle' => 'Challenges', 'gmfSubtitle' => 'Individual, time-boxed challenges — no team challenges.', 'active' => 'challenges', 'challenges' => GamificationMockData::challenges(), 'events' => GamificationMockData::ruleEventOptions(), 'fields' => GamificationMockData::ruleFieldOptions(), 'operators' => GamificationMockData::ruleOperatorOptions(), 'badges' => GamificationMockData::badges()]);
+        $this->render('challenges', ['gmfTitle' => 'Challenges', 'gmfSubtitle' => 'Individual, time-boxed challenges — no team challenges.', 'active' => 'challenges', 'challenges' => GamificationMockData::challengeCatalog(), 'challengeSummary' => GamificationMockData::challengeSummary(), 'challengeTypes' => GamificationMockData::challengeTypes(), 'challengeStatuses' => GamificationMockData::challengeStatuses(), 'challengesPerPage' => 6, 'participantPool' => GamificationMockData::learners(), 'events' => GamificationMockData::ruleEventOptions(), 'fields' => GamificationMockData::ruleFieldOptions(), 'operators' => GamificationMockData::ruleOperatorOptions(), 'badges' => GamificationMockData::badges()]);
     }
 
     public function leaderboards()

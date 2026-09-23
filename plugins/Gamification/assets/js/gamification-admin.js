@@ -1416,6 +1416,155 @@
         });
     }
 
+    // ------------------------------------------------------- Challenges table
+    // Admin challenge catalog: search + status + type filters, client-side
+    // paging (shared pager), and a status-aware "..." menu built per row:
+    //   Active    - View participants, Duplicate, End early, Disable
+    //   Scheduled - View participants, Duplicate, Disable
+    //   Completed - View participants, Duplicate
+    //   Disabled  - View participants, Duplicate, Enable
+    // (the plan's challenge actions: edit, end early, view participants; no
+    // Delete). Edit/Duplicate open the existing Challenge Builder wizard.
+    // Phase 2 mock behaviour only - nothing is persisted.
+    function initChallengesTable() {
+        var table = document.querySelector('[data-gmf-challenges-table]');
+        if (!table) return;
+        var searchInput = document.getElementById('gmf-challenges-search');
+        var statusSelect = document.getElementById('gmf-challenges-status');
+        var typeSelect = document.getElementById('gmf-challenges-type');
+        var wrap = document.querySelector('[data-gmf-challenges-wrap]');
+        var emptyState = document.querySelector('[data-gmf-challenges-empty]');
+        var countEl = document.querySelector('[data-gmf-challenges-count]');
+        var pager = document.querySelector('[data-gmf-challenges-pager]');
+        var perPage = parseInt(table.getAttribute('data-per-page'), 10) || 6;
+        var page = 1;
+        var rowMenu = getRowMenu();
+        var esc = window.Gamification.escapeHtml;
+
+        function rows() {
+            return [].slice.call(table.querySelectorAll('tbody tr[data-gmf-challenge-row]'));
+        }
+
+        function data(row) {
+            return JSON.parse(row.getAttribute('data-gmf-challenge'));
+        }
+
+        function menuItem(action, iconName, label) {
+            var attrs = action === 'duplicate' ? ' data-gmf-open-modal="gmf-modal-challenge"' : '';
+            return '<li role="none"><button type="button" class="dropdown-item w-p100" role="menuitem" data-gmf-challenge-action="' + action + '"' + attrs + '>' +
+                '<i data-lucide="' + iconName + '" aria-hidden="true"></i> <span>' + esc(label) + '</span></button></li>';
+        }
+
+        function buildMenu(row) {
+            var status = data(row).status;
+            var html = menuItem('participants', 'users', 'View participants') + menuItem('duplicate', 'copy', 'Duplicate');
+            if (status === 'Active') html += menuItem('end', 'square', 'End early');
+            if (status === 'Active' || status === 'Scheduled') html += menuItem('disable', 'pause', 'Disable');
+            if (status === 'Disabled') html += menuItem('enable', 'play', 'Enable');
+            row.querySelector('[data-gmf-challenge-menu]').innerHTML = html;
+        }
+
+        function setStatus(row, status) {
+            var c = data(row);
+            c.status = status;
+            row.setAttribute('data-gmf-challenge', JSON.stringify(c));
+            row.setAttribute('data-status', status.toLowerCase());
+            var pill = row.querySelector('[data-gmf-challenge-status-pill]');
+            pill.className = 'gmf-chip gmf-chip--dot gmf-chip--status-' + status.toLowerCase();
+            pill.textContent = status;
+            buildMenu(row);
+            window.Gamification.refreshIcons();
+            render();
+        }
+
+        function render() {
+            var query = searchInput.value.trim().toLowerCase();
+            var status = statusSelect.value;
+            var type = typeSelect.value;
+            var all = rows();
+            var matched = all.filter(function (row) {
+                return (!status || row.getAttribute('data-status') === status)
+                    && (!type || row.getAttribute('data-type') === type)
+                    && (!query || row.getAttribute('data-search').indexOf(query) !== -1);
+            });
+            var pages = Math.max(1, Math.ceil(matched.length / perPage));
+            if (page > pages) page = pages;
+            var visible = matched.slice((page - 1) * perPage, page * perPage);
+            all.forEach(function (row) { row.hidden = visible.indexOf(row) === -1; });
+            var filtered = matched.length !== all.length;
+            countEl.textContent = 'Showing ' + visible.length + ' of ' + matched.length + (matched.length === 1 ? ' challenge' : ' challenges') + (filtered ? ' (' + all.length + ' in total)' : '');
+            wrap.hidden = matched.length === 0;
+            emptyState.hidden = matched.length !== 0;
+            renderPager(pager, page, pages);
+        }
+
+        // ------------------------------------------ Participants (mock)
+        var participantsModal = document.getElementById('gmf-modal-challenge-participants');
+        function showParticipants(row) {
+            if (!participantsModal) return;
+            var c = data(row);
+            var box = participantsModal.querySelector('[data-gmf-participants]');
+            var pool = JSON.parse(box.getAttribute('data-pool') || '[]');
+            var shown = Math.min(c.participants, pool.length);
+            participantsModal.querySelector('#gmf-modal-challenge-participants-title').textContent = 'Participants — ' + c.title;
+            box.querySelector('[data-gmf-participants-summary]').textContent = c.participants
+                ? 'Showing ' + shown + ' of ' + c.participants.toLocaleString('en-US') + (c.participants === 1 ? ' participant' : ' participants') + '.'
+                : '';
+            box.querySelector('[data-gmf-participants-rows]').innerHTML = pool.slice(0, shown).map(function (learner, i) {
+                var result;
+                if (c.type === 'First to complete' && c.status === 'Completed' && i < c.max_winners) result = ['completed', 'Winner'];
+                else if (c.status === 'Completed') result = i % 3 === 2 ? ['disabled', 'Did not finish'] : ['active', 'Completed'];
+                else result = i % 2 ? ['scheduled', 'In progress'] : ['active', 'Completed'];
+                return '<tr><td data-label="Learner"><span class="gmf-avatar">' + esc(learner.initials) + '</span> ' + esc(learner.name) + '</td>' +
+                    '<td data-label="Department">' + esc(learner.department) + '</td>' +
+                    '<td data-label="Result"><span class="gmf-chip gmf-chip--status-' + result[0] + '">' + esc(result[1]) + '</span></td></tr>';
+            }).join('');
+            box.querySelector('[data-gmf-participants-wrap]').hidden = shown === 0;
+            box.querySelector('[data-gmf-participants-empty]').hidden = shown !== 0;
+            window.Gamification.openModal('gmf-modal-challenge-participants');
+        }
+
+        table.addEventListener('click', function (event) {
+            var trigger = event.target.closest('[data-gmf-row-menu-trigger]');
+            if (trigger) {
+                event.preventDefault();
+                event.stopPropagation();
+                rowMenu.toggle(trigger);
+                return;
+            }
+            var action = event.target.closest('[data-gmf-challenge-action]');
+            if (!action) return;
+            var row = action.closest('tr');
+            var kind = action.getAttribute('data-gmf-challenge-action');
+            rowMenu.close();
+            if (kind === 'participants') showParticipants(row);
+            else if (kind === 'end') {
+                setStatus(row, 'Completed');
+                window.Gamification.toast({ kind: 'challenge', eyebrow: 'Demo only', title: data(row).title + ' ended early', body: 'Nothing was saved — this is a Phase 2 UI preview.', major: false });
+            } else if (kind === 'disable') setStatus(row, 'Disabled');
+            else if (kind === 'enable') setStatus(row, 'Active');
+            // 'duplicate' opens the Challenge Builder via data-gmf-open-modal.
+        });
+
+        function reset() {
+            page = 1;
+            render();
+        }
+        searchInput.addEventListener('input', reset);
+        statusSelect.addEventListener('change', reset);
+        typeSelect.addEventListener('change', reset);
+        pager.addEventListener('click', function (event) {
+            var btn = event.target.closest('button[data-page]');
+            if (!btn || btn.disabled) return;
+            page = parseInt(btn.getAttribute('data-page'), 10);
+            render();
+        });
+
+        rows().forEach(buildMenu);
+        window.Gamification.refreshIcons();
+        render();
+    }
+
     // --------------------------------------------------------- Direct icons
     // Draws a Lucide icon straight into `container` (only when the name
     // changes). Live previews use this instead of Gamification.refreshIcons():
@@ -1894,5 +2043,6 @@
         initBadgeForm();
         initAchievementsTable();
         initAchievementForm();
+        initChallengesTable();
     });
 })();

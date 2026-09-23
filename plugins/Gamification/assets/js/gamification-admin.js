@@ -157,7 +157,7 @@
             var rect = trigger.getBoundingClientRect();
             var menuWidth = menu.offsetWidth;
             var left = Math.max(8, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 8));
-            menu.style.top = Math.round(rect.bottom + 4) + 'px';
+            menu.style.top = Math.round(rect.bottom - 30) + 'px';
             menu.style.left = Math.round(left) + 'px';
             trigger.setAttribute('aria-expanded', 'true');
             openMenu = menu;

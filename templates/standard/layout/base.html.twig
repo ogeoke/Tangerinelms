@@ -159,10 +159,20 @@
         // Check if this is the 1Gov instance (1gov.css is loaded)
         const is1Gov = !!document.querySelector('link[href*="1gov.css"]');
         if (is1Gov) {
-            // Collapse sidebar on mobile/tablet viewports on load
-            if (window.innerWidth < 992) {
-                document.body.classList.add('sidebar-collapse');
+            // Function to synchronize sidebar collapsed state on mobile/tablet viewports
+            function syncSidebarState() {
+                if (window.innerWidth < 992) {
+                    // On mobile/tablet, default to collapsed if not explicitly open
+                    if (!document.body.classList.contains('sidebar-open') && !document.body.classList.contains('sidebar-collapse')) {
+                        document.body.classList.add('sidebar-collapse');
+                    }
+                } else {
+                    // On desktop, remove mobile open class
+                    document.body.classList.remove('sidebar-open');
+                }
             }
+            syncSidebarState();
+            window.addEventListener('resize', syncSidebarState);
 
             // Close sidebar when clicking outside or on close button on mobile/tablet
             document.addEventListener('click', function (e) {
@@ -171,6 +181,7 @@
                     const closeBtn = e.target.closest('.sidebar-close-btn');
 
                     if (closeBtn) {
+                        e.preventDefault();
                         body.classList.remove('sidebar-open');
                         body.classList.add('sidebar-collapse');
                         return;
@@ -182,7 +193,7 @@
                         : (!body.classList.contains('sidebar-collapse') || body.classList.contains('sidebar-open'));
 
                     if (isSidebarOpen) {
-                        const sidebar = document.querySelector('.main-sidebar');
+                        const sidebar = document.querySelector('.onegov-general-sidebar') || document.querySelector('.main-sidebar');
                         const toggles = document.querySelectorAll('[data-toggle="push-menu"]');
 
                         let clickedToggle = false;
@@ -220,58 +231,118 @@
         const lmsMenu = document.getElementById('lms-menu');
         if (!lmsMenu) return;
 
-        const enjoyhint_instance = new EnjoyHint({});
+        const openMobileSidebar = function () {
+            if (window.innerWidth < 992) {
+                document.body.classList.remove('sidebar-collapse');
+                document.body.classList.add('sidebar-open');
+            }
+        };
 
-        const sidebarHintSteps = [
+        const closeMobileSidebar = function () {
+            if (window.innerWidth < 992) {
+                document.body.classList.remove('sidebar-open');
+                document.body.classList.add('sidebar-collapse');
+            }
+        };
+
+        const enjoyhint_instance = new EnjoyHint({
+            onEnd: function () {
+                closeMobileSidebar();
+            },
+            onSkip: function () {
+                closeMobileSidebar();
+            }
+        });
+
+        const isMobile = window.innerWidth < 992;
+        const candidateSteps = [];
+
+        if (isMobile && document.querySelector('.main-header [data-toggle="push-menu"]')) {
+            candidateSteps.push({
+                'next .main-header [data-toggle="push-menu"]': 'This button toggles your sidebar navigation.<br>Click "Next" to continue.',
+                'shape': 'circle',
+                'onBeforeStart': closeMobileSidebar
+            });
+        }
+
+        candidateSteps.push(
             {
-                'next .navbar-custom-menu': 'This is your navigatiion menu!<br>Click "Next" to continue.',
+                'next .navbar-custom-menu': 'This is your navigation menu!<br>Click "Next" to continue.',
+                'onBeforeStart': closeMobileSidebar
             },
             {
                 'next .full-screen': 'Click here to toggle fullscreen mode for a distraction-free experience.<br>Click "Next" to continue.',
                 'shape': 'circle',
+                'onBeforeStart': closeMobileSidebar
             },
             {
                 'next .notifications-menu': 'Click here to view your notification alerts.<br>Click "Next" to continue.',
                 'shape': 'circle',
+                'onBeforeStart': closeMobileSidebar
             },
             {
                 'next .user-menu': 'Access your profile, log out and other options from this user menu.<br>Click "Next" to continue.',
                 'shape': 'circle',
+                'onBeforeStart': closeMobileSidebar
             },
             {
-                'next .content': 'This is<br>your Dashboard<br>area<br>Click "Next"<br>to continue.',
+                'next .content': 'This is<br>your Dashboard<br>area.<br>Click "Next"<br>to continue.',
+                'onBeforeStart': closeMobileSidebar
             },
             {
                 'next .sidebar-menu li:first-child a': 'This is your menu bar!<br>Click "Next" to continue.',
+                'onBeforeStart': openMobileSidebar
             },
             {
                 'next a[href*="mycourses/show"]': 'Here you can find your Courses.<br>Click "Next" to continue.',
+                'onBeforeStart': openMobileSidebar
             },
             {
                 'next a[href*="catalog/show"]': 'Browse the Course Catalogue here.',
+                'onBeforeStart': openMobileSidebar
             },
             {
                 'next a[href*="index.php?modname=helpdesk&op=popup&sop=unregistercourse&of_platform=lms"]': 'Click here to request help from the admin.',
+                'onBeforeStart': openMobileSidebar
             },
             {
                 'next a[href="index.php?r=lms/home/show"]': 'Here you can find your Course Recommendations.',
+                'onBeforeStart': openMobileSidebar
             },
             {
                 'next a[href*="mycertificate/show"]': 'View your Certificates here.',
+                'onBeforeStart': openMobileSidebar
             },
             {
                 'next a[href*="modname=mycompetences"]': 'Track your Competences here.',
+                'onBeforeStart': openMobileSidebar
             },
             {
                 'next a[href*="message/show"]': 'Check your Messages here.',
+                'onBeforeStart': openMobileSidebar
             },
             {
                 'click a[href*="mycourses/show"]': 'Click here to view your Courses.',
+                'onBeforeStart': openMobileSidebar
             }
-        ];
+        );
 
-        enjoyhint_instance.set(sidebarHintSteps);
-        enjoyhint_instance.run();
+        const sidebarHintSteps = candidateSteps.filter(step => {
+            const key = Object.keys(step).find(k => k.startsWith('next ') || k.startsWith('click '));
+            if (!key) return true;
+            const sel = key.replace(/^(next|click)\s+/, '');
+            const el = document.querySelector(sel);
+            if (!el) return false;
+            if (window.getComputedStyle(el).display === 'none' && !el.closest('.main-sidebar, .sidebar-menu, .onegov-general-sidebar')) {
+                return false;
+            }
+            return true;
+        });
+
+        if (sidebarHintSteps.length > 0) {
+            enjoyhint_instance.set(sidebarHintSteps);
+            enjoyhint_instance.run();
+        }
     };
 
     // ===== Run Tour Once Per User =====

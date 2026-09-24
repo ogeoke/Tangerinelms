@@ -10,7 +10,7 @@ $challengeCount = count($challenges);
 $formatDate = static fn(string $date): string => date('d M Y', strtotime($date));
 $pointLabel = \Plugin\Gamification\Support\GamificationMockData::terminology()['plural'];
 ?>
-<section class="gmf-card gmf-manage-card" aria-labelledby="gmf-challenges-title">
+<section class="gmf-card gmf-manage-card gmf-manage-card--wide-tools" aria-labelledby="gmf-challenges-title">
     <div class="gmf-card__header gmf-manage-card__header">
         <div>
             <h3 id="gmf-challenges-title">Challenges</h3>
@@ -29,7 +29,7 @@ $pointLabel = \Plugin\Gamification\Support\GamificationMockData::terminology()['
                 <option value="">All types</option>
                 <?php foreach ($challengeTypes as $type): ?><option value="<?= gmf_e($type) ?>"><?= gmf_e($type) ?></option><?php endforeach; ?>
             </select>
-            <button type="button" class="gmf-btn" data-gmf-open-modal="gmf-modal-challenge"><i data-lucide="plus" aria-hidden="true"></i> Create Challenge</button>
+            <button type="button" class="gmf-btn gmf-manage-card__create" data-gmf-open-modal="gmf-modal-challenge"><i data-lucide="plus" aria-hidden="true"></i> Create Challenge</button>
         </div>
     </div>
 
@@ -132,7 +132,9 @@ gmf_modal_open('gmf-modal-challenge-participants', 'Participants', 'Learners tak
 // stepper, every live preview and the Review summary. Types, triggers,
 // condition fields, option sources, badges and eligibility options all come
 // from GamificationMockData::challengeBuilderDefinition().
-gmf_modal_open('gmf-modal-challenge', 'Challenge Builder', 'Individual challenges only — no team challenges.', 'xl', 'gmf-modal--challenge-builder');
+// Static: the backdrop and Escape never close it; X / Cancel ask before
+// discarding unsaved changes (gmf-modal-challenge-discard below).
+gmf_modal_open('gmf-modal-challenge', 'Challenge Builder', 'Individual challenges only — no team challenges.', 'xl', 'gmf-modal--challenge-builder', ['static' => true]);
 $cb = $challengeBuilder;
 $cbDefaults = $cb['defaults'];
 $cbSteps = [
@@ -559,5 +561,13 @@ $cbPoints = $cb['point_label'];
     . '<button type="button" class="gmf-btn gmf-btn--ghost" data-gmf-close-modal>Cancel</button>'
     . '<button type="button" class="gmf-btn" data-gmf-cb-next>Next <i data-lucide="arrow-right" aria-hidden="true"></i></button>'
     . '<button type="button" class="gmf-btn" data-gmf-cb-save hidden>Create Challenge</button>'
+); ?>
+
+<?php // Discard confirmation, stacked above the builder (X / Cancel with unsaved changes). ?>
+<?php gmf_modal_open('gmf-modal-challenge-discard', 'Discard challenge?', '', '', 'gmf-modal--confirm'); ?>
+<p class="gmf-confirm__text">You have unsaved changes in this challenge. If you leave now, your changes will be lost.</p>
+<?php gmf_modal_close(
+    '<button type="button" class="gmf-btn gmf-btn--ghost" data-gmf-close-modal data-gmf-autofocus>Keep Editing</button>'
+    . '<button type="button" class="gmf-btn gmf-btn--danger" data-gmf-cb-discard>Discard Changes</button>'
 ); ?>
 <?php include __DIR__ . '/partials/_page-close.php'; ?>

@@ -1479,6 +1479,53 @@
     }
 }
 
+/* Full-width toolbar variant (Challenges): the tools row drops below the
+   title and spans the card - search grows, filters keep their width and
+   the primary action sits at the right edge. */
+.gmf-manage-card--wide-tools .gmf-manage-card__tools {
+    flex: 1 1 100%;
+}
+
+.gmf-manage-card--wide-tools .gmf-manage-card__tools .gmf-search-field {
+    flex: 1 1 260px;
+}
+
+.gmf-manage-card--wide-tools .gmf-manage-card__filter {
+    flex: 0 0 auto;
+}
+
+.gmf-manage-card--wide-tools .gmf-manage-card__create {
+    flex: 0 0 auto;
+    margin-left: auto;
+}
+
+@media (max-width: 720px) {
+    .gmf-manage-card--wide-tools .gmf-manage-card__tools .gmf-search-field {
+        flex-basis: 100%;
+    }
+
+    .gmf-manage-card--wide-tools .gmf-manage-card__filter {
+        flex: 1 1 140px;
+    }
+
+    .gmf-manage-card--wide-tools .gmf-manage-card__create {
+        flex: 1 1 100%;
+        justify-content: center;
+    }
+}
+
+/* Small confirmation dialog (e.g. discard unsaved changes). */
+.gmf-modal.gmf-modal--confirm {
+    max-width: 440px;
+}
+
+.gmf-confirm__text {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--gmf-ink-soft);
+}
+
 /* -------------------------------------------------------------------- Badge catalog
    Admin badge cards inside the Badge Catalog manage card. The learner
    gallery keeps its own .gmf-badge-card. */

@@ -707,6 +707,8 @@
         var visited = 0;
         var uid = 0;
         var badgeOpen = false;
+        var pristine = '';
+        var discardModal = document.getElementById('gmf-modal-challenge-discard');
 
         // ------------------------------------------------ Formatting
         function number(value) {
@@ -1128,6 +1130,35 @@
             visited = complete ? LAST : 0;
             renderConditions();
             show(0, false);
+            pristine = snapshot();
+        }
+
+        // ------------------------------------------------ Unsaved changes
+        // The builder is static (backdrop and Escape don't close it). X and
+        // Cancel ask before discarding once anything differs from what was
+        // loaded, in Create and Edit alike.
+        function snapshot() {
+            return JSON.stringify(Object.assign({}, state, {
+                conditions: state.conditions.map(function (c) { return [c.field, c.operator, c.value]; }),
+            }));
+        }
+
+        function isDirty() {
+            return snapshot() !== pristine;
+        }
+
+        modal.addEventListener('gmf:modal-close-request', function (event) {
+            if (!isDirty() || !discardModal) return;
+            event.preventDefault();
+            window.Gamification.openModal(discardModal.id);
+        });
+
+        if (discardModal) {
+            discardModal.querySelector('[data-gmf-cb-discard]').addEventListener('click', function () {
+                window.Gamification.closeModal(discardModal);
+                window.Gamification.closeModal(modal);
+                load({}, 'create', false);
+            });
         }
 
         // Capture phase: fill the builder before the shared modal handler opens it.

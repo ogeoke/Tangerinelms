@@ -35,11 +35,16 @@ if (!function_exists('gmf_modal_open')) {
      * @param string $size     '' (default), 'lg' or 'xl'
      * @param string $modifier Extra class(es) for the .gmf-modal element, for
      *                         modal-specific layout (e.g. the icon picker).
+     * @param array{static?: bool} $options `static` => true: clicking the
+     *                         backdrop or pressing Escape does not close the
+     *                         modal (for multi-step editors); only X, Cancel
+     *                         or the modal's own actions do.
      */
-    function gmf_modal_open(string $id, string $title, string $subtitle = '', string $size = '', string $modifier = ''): void
+    function gmf_modal_open(string $id, string $title, string $subtitle = '', string $size = '', string $modifier = '', array $options = []): void
     {
         $classes = 'gmf-modal' . (in_array($size, ['lg', 'xl'], true) ? ' gmf-modal--' . $size : '') . ($modifier !== '' ? ' ' . $modifier : '');
-        echo '<div class="gmf-modal-overlay" id="' . gmf_e($id) . '" hidden>';
+        $static = !empty($options['static']) ? ' data-gmf-backdrop="static" data-gmf-keyboard="false"' : '';
+        echo '<div class="gmf-modal-overlay" id="' . gmf_e($id) . '"' . $static . ' hidden>';
         echo '<div class="' . gmf_e($classes) . '" role="dialog" aria-modal="true" aria-labelledby="' . gmf_e($id) . '-title"' . ($subtitle !== '' ? ' aria-describedby="' . gmf_e($id) . '-subtitle"' : '') . '>';
         echo '<div class="gmf-modal__head"><div><h3 id="' . gmf_e($id) . '-title">' . gmf_e($title) . '</h3>';
         if ($subtitle !== '') {

@@ -69,10 +69,24 @@
         overlay.dispatchEvent(new CustomEvent('gmf:modal-closed'));
     }
 
+    // Modals opened with gmf_modal_open(..., ['static' => true]) carry
+    // data-gmf-backdrop="static" / data-gmf-keyboard="false" (the Bootstrap
+    // backdrop: 'static' / keyboard: false equivalents): the backdrop and
+    // Escape never dismiss them - only an explicit close control does.
     function escHandler(event) {
         if (event.key !== 'Escape' || !openModals.length) return;
         event.preventDefault();
-        closeModal(openModals[openModals.length - 1]);
+        var top = openModals[openModals.length - 1];
+        if (top.getAttribute('data-gmf-keyboard') === 'false') return;
+        closeModal(top);
+    }
+
+    // X / Cancel ([data-gmf-close-modal]) first fire a cancelable
+    // "gmf:modal-close-request" so a modal can intercept it (e.g. to confirm
+    // discarding unsaved changes). closeModal() itself always closes.
+    function requestClose(overlay) {
+        var request = new CustomEvent('gmf:modal-close-request', { cancelable: true });
+        if (overlay.dispatchEvent(request)) closeModal(overlay);
     }
 
     function initModals(root) {
@@ -86,10 +100,10 @@
             var closer = event.target.closest('[data-gmf-close-modal]');
             if (closer) {
                 event.preventDefault();
-                closeModal(closer.closest('.gmf-modal-overlay'));
+                requestClose(closer.closest('.gmf-modal-overlay'));
                 return;
             }
-            if (event.target.classList.contains('gmf-modal-overlay')) {
+            if (event.target.classList.contains('gmf-modal-overlay') && event.target.getAttribute('data-gmf-backdrop') !== 'static') {
                 closeModal(event.target);
             }
         });

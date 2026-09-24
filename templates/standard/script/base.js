@@ -1105,3 +1105,123 @@ $(document).on('show.bs.modal', '.modal', function () {
         document.body.appendChild(this);
     }
 });
+
+
+// ===== EnjoyHint Enhancements (Dark Theme Overlay, Element Visibility Filtering, Active Element Focus) =====
+(function () {
+    function patchEnjoyHint(EnjoyHintCtor) {
+        if (!EnjoyHintCtor || EnjoyHintCtor.__enhanced) return EnjoyHintCtor;
+
+        function EnhancedEnjoyHint(configs) {
+            var opts = configs || {};
+            if (!opts.backgroundColor) {
+                var isDark = document.body.classList.contains('dark-skin') ||
+                             document.body.classList.contains('dark') ||
+                             document.documentElement.classList.contains('dark') ||
+                             (document.documentElement.getAttribute('data-theme') === 'dark');
+                opts.backgroundColor = isDark ? 'rgba(0, 0, 0, 0.82)' : 'rgba(0, 0, 0, 0.6)';
+            }
+
+            var origOnEnd = opts.onEnd;
+            var origOnSkip = opts.onSkip;
+
+            opts.onEnd = function () {
+                if (window.jQuery) {
+                    window.jQuery('.enjoyhint-active-element').removeClass('enjoyhint-active-element');
+                }
+                if (typeof origOnEnd === 'function') origOnEnd.apply(this, arguments);
+            };
+
+            opts.onSkip = function () {
+                if (window.jQuery) {
+                    window.jQuery('.enjoyhint-active-element').removeClass('enjoyhint-active-element');
+                }
+                if (typeof origOnSkip === 'function') origOnSkip.apply(this, arguments);
+            };
+
+            var instance = new EnjoyHintCtor(opts);
+
+            function getStepSelector(step) {
+                if (!step) return null;
+                if (step.selector) return step.selector;
+                for (var prop in step) {
+                    if (step.hasOwnProperty(prop) && prop.split(' ')[1]) {
+                        return prop.split(' ')[1];
+                    }
+                }
+                return null;
+            }
+
+            function isNodeVisible(node) {
+                if (!node) return false;
+                var rect = node.getBoundingClientRect ? node.getBoundingClientRect() : null;
+                var hasDimensions = (node.offsetWidth > 0 && node.offsetHeight > 0) || (rect && rect.width > 0 && rect.height > 0);
+                var style = window.getComputedStyle(node);
+                var isCssVisible = style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0';
+                var parentHidden = Boolean(node.closest && node.closest('.d-none, [hidden]'));
+                return hasDimensions && isCssVisible && !parentHidden;
+            }
+
+            var origSet = instance.set;
+            if (typeof origSet === 'function') {
+                instance.set = function (steps) {
+                    if (Array.isArray(steps)) {
+                        steps = steps.filter(function (step) {
+                            var sel = getStepSelector(step);
+                            if (!sel) return true;
+                            if (typeof step.onBeforeStart === 'function') return true;
+                            var el = document.querySelector(sel);
+                            return el && isNodeVisible(el);
+                        });
+
+                        steps.forEach(function (step) {
+                            var sel = getStepSelector(step);
+                            var origBefore = step.onBeforeStart;
+
+                            step.onBeforeStart = function () {
+                                if (typeof origBefore === 'function') {
+                                    origBefore.apply(this, arguments);
+                                }
+                                setTimeout(function () {
+                                    if (!sel) return;
+                                    var el = document.querySelector(sel);
+                                    if (!el || !isNodeVisible(el)) {
+                                        if (typeof instance.trigger === 'function') {
+                                            instance.trigger('next');
+                                        }
+                                    } else if (window.jQuery) {
+                                        window.jQuery('.enjoyhint-active-element').removeClass('enjoyhint-active-element');
+                                        window.jQuery(el).addClass('enjoyhint-active-element');
+                                    }
+                                }, 120);
+                            };
+                        });
+                    }
+                    return origSet.call(this, steps);
+                };
+            }
+
+            return instance;
+        }
+
+        EnhancedEnjoyHint.prototype = EnjoyHintCtor.prototype;
+        EnhancedEnjoyHint.__enhanced = true;
+        return EnhancedEnjoyHint;
+    }
+
+    var _eh = window.EnjoyHint;
+    if (_eh) {
+        window.EnjoyHint = patchEnjoyHint(_eh);
+    } else {
+        Object.defineProperty(window, 'EnjoyHint', {
+            configurable: true,
+            enumerable: true,
+            get: function () {
+                return _eh;
+            },
+            set: function (val) {
+                _eh = patchEnjoyHint(val);
+            }
+        });
+    }
+})();

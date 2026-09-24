@@ -24,13 +24,33 @@ echo Form::closeForm();
 <table class="table table-striped table-bordered display" style="width:100%" id="plugins"></table>
 <script>
   function askUninstall(link) {
-    if (confirm("<?php echo Lang::t('_PLUGIN_UNINSTALL_CONFIRMATION', 'configuration'); ?>")) {
+    if (typeof confirmAction === 'function') {
+      confirmAction({
+        isUninstall: true,
+        title: <?php echo json_encode(Lang::t('_PLUGIN_UNINSTALL_CONFIRMATION', 'configuration')); ?>,
+        text: 'Are you sure you want to uninstall this plugin? This action cannot be reversed.',
+        confirmText: 'Uninstall',
+        onConfirm: function() {
+          location.href = link;
+        }
+      });
+    } else if (confirm("<?php echo Lang::t('_PLUGIN_UNINSTALL_CONFIRMATION', 'configuration'); ?>")) {
       location.href = link;
     }
   }
 
   function askPurge(link) {
-    if (confirm("<?php echo Lang::t('_PLUGIN_PURGE_CONFIRMATION', 'configuration'); ?>")) {
+    if (typeof confirmAction === 'function') {
+      confirmAction({
+        isDelete: true,
+        title: <?php echo json_encode(Lang::t('_PLUGIN_PURGE_CONFIRMATION', 'configuration')); ?>,
+        text: 'Are you sure you want to delete this plugin? This action cannot be reversed.',
+        confirmText: 'Delete',
+        onConfirm: function() {
+          location.href = link;
+        }
+      });
+    } else if (confirm("<?php echo Lang::t('_PLUGIN_PURGE_CONFIRMATION', 'configuration'); ?>")) {
       location.href = link;
     }
   }

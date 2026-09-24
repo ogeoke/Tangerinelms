@@ -128,11 +128,16 @@ function getApiMediaUrl(slug, params) {
 			});
 
 			$('.btn-del').click(function(e) {
-				if (confirm("{{ Lang_translate('_FILE_SURE_DEL', 'standard') }}")) {
-					var btn = $(this);
-					// Delete a media
-					$.ajax({
-						url: getApiMediaUrl('adm/mediagallery/delete'),
+				var btn = $(this);
+				confirmAction({
+					isDelete: true,
+					title: "{{ Lang_translate('_AREYOUSURE', 'standard') }}",
+					text: "{{ Lang_translate('_FILE_SURE_DEL', 'standard') }}",
+					confirmText: "{{ Lang_translate('_DEL', 'standard') }}",
+					onConfirm: function() {
+						// Delete a media
+						$.ajax({
+							url: getApiMediaUrl('adm/mediagallery/delete'),
 						type: "POST",
 						data: { id: btn.data('id') },
 						beforeSend: () => {
@@ -145,8 +150,9 @@ function getApiMediaUrl(slug, params) {
 						error: err => {
 							btn.attr('disabled', false);
 						},
-					});
-				}
+						});
+					}
+				});
 			});
 
 			if (fromTinymce) {

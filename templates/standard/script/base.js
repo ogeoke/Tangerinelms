@@ -32,10 +32,22 @@ function showAlertBox(text, parentdiv = "") {
 function confirmAction(options = {}) {
     var isConfirmation = options.showCancelButton !== undefined ? options.showCancelButton : (typeof options.onConfirm === 'function');
 
+    var isDelete = Boolean(options.isDelete);
+    var isUninstall = Boolean(options.isUninstall);
+    var isDestructive = isDelete || isUninstall || Boolean(options.isDestructive);
+
     var defaultTitle = 'Are you sure?';
     var defaultText = '';
     if (isConfirmation) {
-        defaultText = 'This action cannot be reversed.';
+        if (isUninstall) {
+            defaultTitle = 'Confirm Uninstallation';
+            defaultText = 'Are you sure you want to uninstall this? This action cannot be reversed.';
+        } else if (isDelete) {
+            defaultTitle = 'Confirm Deletion';
+            defaultText = 'Are you sure you want to delete this? This action cannot be reversed.';
+        } else {
+            defaultText = 'This action cannot be reversed.';
+        }
     } else {
         var iconType = options.type || options.icon || 'warning';
         if (iconType === 'error') {
@@ -49,8 +61,7 @@ function confirmAction(options = {}) {
         }
     }
 
-    var isDelete = Boolean(options.isDelete);
-    var defaultConfirmText = isDelete ? 'Delete' : (isConfirmation ? 'Yes, continue' : 'OK');
+    var defaultConfirmText = isUninstall ? 'Uninstall' : (isDelete ? 'Delete' : (isConfirmation ? 'Yes, continue' : 'OK'));
 
     var swalOptions = {
         icon: options.type || options.icon || 'warning',
@@ -61,14 +72,25 @@ function confirmAction(options = {}) {
         cancelButtonText: options.cancelText || options.cancelButtonText || 'Cancel',
         buttonsStyling: false,
         customClass: {
-            confirmButton: options.confirmClass || (isDelete ? 'forma-button__action forma-delete btn-sm me-2' : 'forma-button'),
-            cancelButton: options.cancelClass || (isDelete ? 'forma-button forma-button-v1 btn-sm' : 'forma-button forma-button-v1')
+            confirmButton: options.confirmClass || (isDestructive ? 'forma-button__action forma-delete btn-sm me-2' : 'forma-button btn-sm me-2'),
+            cancelButton: options.cancelClass || (isDestructive ? 'forma-button forma-button-v1 btn-sm' : 'forma-button forma-button-v1 btn-sm')
         },
         reverseButtons: options.reverseButtons !== undefined ? options.reverseButtons : false
     };
 
     if (options.swalOverrides) {
         Object.assign(swalOptions, options.swalOverrides);
+    }
+
+    if (typeof Swal === 'undefined') {
+        var fallbackMsg = (options.title ? options.title + '\n\n' : '') + (options.message || options.text || defaultText);
+        if (window.confirm(fallbackMsg)) {
+            if (typeof options.onConfirm === 'function') {
+                options.onConfirm();
+            }
+            return Promise.resolve({ isConfirmed: true });
+        }
+        return Promise.resolve({ isConfirmed: false, isDismissed: true });
     }
 
     return Swal.fire(swalOptions).then((result) => {
@@ -78,6 +100,106 @@ function confirmAction(options = {}) {
         return result;
     });
 }
+
+function confirmUninstall(options = {}) {
+    if (typeof options === 'string') {
+        options = { message: options };
+    }
+    return confirmAction(Object.assign({
+        isUninstall: true,
+        title: options.title || 'Confirm Uninstallation',
+        text: options.text || options.message || 'Are you sure you want to uninstall this? This action cannot be reversed.',
+        confirmText: options.confirmText || 'Uninstall',
+        cancelText: options.cancelText || 'Cancel'
+    }, options));
+}
+
+function confirmDelete(options = {}) {
+    if (typeof options === 'string') {
+        options = { message: options };
+    }
+    return confirmAction(Object.assign({
+        isDelete: true,
+        title: options.title || 'Confirm Deletion',
+        text: options.text || options.message || 'Are you sure you want to delete this? This action cannot be reversed.',
+        confirmText: options.confirmText || 'Delete',
+        cancelText: options.cancelText || 'Cancel'
+    }, options));
+}
+
+window.confirmAction = confirmAction;
+window.confirmUninstall = confirmUninstall;
+window.confirmDelete = confirmDelete;
+
+// Global confirmation interceptor for elements using native confirm() or data-confirm
+document.addEventListener('click', function (event) {
+    if (event.__confirmActionHandled) return;
+
+    var el = event.target ? event.target.closest('a, button, input[type="submit"], [data-confirm], [onclick*="confirm"]') : null;
+    if (!el) return;
+
+    var onclickAttr = el.getAttribute('onclick');
+    var dataConfirm = el.getAttribute('data-confirm');
+    var confirmMessage = null;
+
+    if (dataConfirm) {
+        confirmMessage = dataConfirm;
+    } else if (onclickAttr && /\b(?:window\.)?confirm\s*\(/.test(onclickAttr)) {
+        var match = onclickAttr.match(/\b(?:window\.)?confirm\s*\(\s*\\?(['"])([\s\S]*?)\\?\1\s*\)/);
+        if (match) {
+            confirmMessage = match[2].replace(/^['"\\]+|['"\\]+$/g, '');
+        } else {
+            confirmMessage = 'Are you sure you want to proceed?';
+        }
+    }
+
+    if (confirmMessage !== null) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+
+        var lowerMsg = (confirmMessage + ' ' + (el.textContent || '') + ' ' + (el.href || '') + ' ' + (el.title || '')).toLowerCase();
+        var isUninstall = /uninstall/.test(lowerMsg);
+        var isDelete = !isUninstall && (/delete|remove|purge|trash|del/.test(lowerMsg) || el.classList.contains('forma-delete') || el.classList.contains('btn-delete-confirm') || el.classList.contains('btn-danger'));
+
+        var confirmTitle = isUninstall ? 'Confirm Uninstallation' : (isDelete ? 'Confirm Deletion' : 'Are you sure?');
+        var confirmButtonText = isUninstall ? 'Uninstall' : (isDelete ? 'Delete' : 'Yes, continue');
+
+        confirmAction({
+            title: confirmTitle,
+            message: confirmMessage,
+            isUninstall: isUninstall,
+            isDelete: isDelete,
+            confirmText: confirmButtonText,
+            onConfirm: function () {
+                if (el.tagName.toLowerCase() === 'a' && el.href && !el.href.startsWith('javascript:') && el.getAttribute('href') !== '#' && !el.href.endsWith('#')) {
+                    window.location.href = el.href;
+                } else if ((el.tagName.toLowerCase() === 'button' || el.tagName.toLowerCase() === 'input') && el.type === 'submit' && el.form) {
+                    if (typeof el.form.requestSubmit === 'function') {
+                        el.form.requestSubmit(el);
+                    } else {
+                        el.form.submit();
+                    }
+                } else {
+                    var oldOnclick = el.getAttribute('onclick');
+                    el.removeAttribute('onclick');
+                    var oldOnclickFn = el.onclick;
+                    el.onclick = null;
+
+                    var clickEvt = new MouseEvent('click', {
+                        bubbles: true,
+                        cancelable: true,
+                        view: window
+                    });
+                    clickEvt.__confirmActionHandled = true;
+                    el.dispatchEvent(clickEvt);
+
+                    if (oldOnclick) el.setAttribute('onclick', oldOnclick);
+                    if (oldOnclickFn) el.onclick = oldOnclickFn;
+                }
+            }
+        });
+    }
+}, true);
 
 function showUserPanelCareerStats() {
     const userPanelCareerStats = document.getElementById(

@@ -94,12 +94,6 @@ hold-transition light-skin sidebar-mini theme-primary fixed
 			<!-- Add the translate widget here -->
 			{% include 'partials/language_switcher.html.twig' %}
 
-			<li class="btn-group nav-item d-lg-inline-flex d-none">
-				<a href="#" data-provide="fullscreen" class="waves-effect waves-light nav-link full-screen" title="Full Screen">
-					<i data-lucide="maximize" class="header-icon" aria-hidden="true"></i>
-			    </a>
-			</li>
-
 			<!-- Network Status (Wifi Toggle) -->
 			{% include 'partials/network-status.html.twig' %}
 
@@ -113,6 +107,12 @@ hold-transition light-skin sidebar-mini theme-primary fixed
 			{% if Util_use1GovBranding() %}
 				{% include 'partials/onegov_app_switcher.html.twig' %}
 			{% endif %}
+
+			<li class="btn-group nav-item d-inline-flex">
+				<a href="#" data-provide="fullscreen" class="waves-effect waves-light nav-link full-screen" title="Full Screen">
+					<i data-lucide="maximize" class="header-icon" aria-hidden="true"></i>
+			    </a>
+			</li>
 
 	      <!-- User Account-->
 		{{ Layout_getZone('profile') }}

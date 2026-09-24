@@ -228,8 +228,8 @@
 
     // ===== Sidebar Tour Function =====
     window.runSidebarHint = function () {
-        const lmsMenu = document.getElementById('lms-menu');
-        if (!lmsMenu) return;
+        const hasMenu = document.getElementById('lms-menu') || document.querySelector('.sidebar-menu');
+        if (!hasMenu) return;
 
         const openMobileSidebar = function () {
             if (window.innerWidth < 992) {
@@ -245,11 +245,18 @@
             }
         };
 
+        const isDark = document.body.classList.contains('dark-skin') ||
+                       document.body.classList.contains('dark') ||
+                       document.documentElement.classList.contains('dark');
+
         const enjoyhint_instance = new EnjoyHint({
+            backgroundColor: isDark ? 'rgba(0,0,0,0.82)' : 'rgba(0,0,0,0.6)',
             onEnd: function () {
+                $('.enjoyhint-active-element').removeClass('enjoyhint-active-element');
                 closeMobileSidebar();
             },
             onSkip: function () {
+                $('.enjoyhint-active-element').removeClass('enjoyhint-active-element');
                 closeMobileSidebar();
             }
         });
@@ -269,12 +276,37 @@
             {
                 'next .navbar-custom-menu': 'This is your navigation menu!<br>Click "Next" to continue.',
                 'onBeforeStart': closeMobileSidebar
-            },
-            {
+            }
+        );
+
+        // Helper to check if element is actually visible and rendered
+        const isElementVisible = function (el) {
+            if (!el) return false;
+            if (el.offsetWidth === 0 && el.offsetHeight === 0) return false;
+            const rect = el.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) return false;
+            const style = window.getComputedStyle(el);
+            if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') return false;
+            if (el.closest('.d-none, [hidden]')) return false;
+            let p = el.parentElement;
+            while (p && p !== document.body) {
+                if (window.getComputedStyle(p).display === 'none') return false;
+                p = p.parentElement;
+            }
+            return true;
+        };
+
+        // Only include fullscreen toggle step if the button is actually visible and rendered on screen
+        const fsBtn = document.querySelector('.full-screen');
+        if (fsBtn && isElementVisible(fsBtn)) {
+            candidateSteps.push({
                 'next .full-screen': 'Click here to toggle fullscreen mode for a distraction-free experience.<br>Click "Next" to continue.',
                 'shape': 'circle',
                 'onBeforeStart': closeMobileSidebar
-            },
+            });
+        }
+
+        candidateSteps.push(
             {
                 'next .notifications-menu': 'Click here to view your notification alerts.<br>Click "Next" to continue.',
                 'shape': 'circle',
@@ -333,8 +365,13 @@
             const sel = key.replace(/^(next|click)\s+/, '');
             const el = document.querySelector(sel);
             if (!el) return false;
-            if (window.getComputedStyle(el).display === 'none' && !el.closest('.main-sidebar, .sidebar-menu, .onegov-general-sidebar')) {
-                return false;
+            const isInSidebar = el.closest('.main-sidebar, .sidebar-menu, .onegov-general-sidebar, .onegov-lms-menu-sidebar');
+            if (!isInSidebar) {
+                return isElementVisible(el);
+            } else {
+                const li = el.closest('li');
+                if (li && window.getComputedStyle(li).display === 'none') return false;
+                if (window.getComputedStyle(el).display === 'none') return false;
             }
             return true;
         });
@@ -351,6 +388,48 @@
         runSidebarHint();
         localStorage.setItem(sidebarHintKey, 'true');
     }
+
+    // ===== Fullscreen handler across all headers and modes =====
+    $(document).on('click', '[data-provide~="fullscreen"], a.full-screen', function (e) {
+        e.preventDefault();
+        if (typeof screenfull !== 'undefined' && screenfull && screenfull.enabled) {
+            screenfull.toggle();
+        } else if (document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement) {
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            } else if (document.webkitExitFullscreen) {
+                document.webkitExitFullscreen();
+            } else if (document.mozCancelFullScreen) {
+                document.mozCancelFullScreen();
+            } else if (document.msExitFullscreen) {
+                document.msExitFullscreen();
+            }
+        } else {
+            var docElm = document.documentElement;
+            if (docElm.requestFullscreen) {
+                docElm.requestFullscreen();
+            } else if (docElm.webkitRequestFullscreen) {
+                docElm.webkitRequestFullscreen();
+            } else if (docElm.mozRequestFullScreen) {
+                docElm.mozRequestFullScreen();
+            } else if (docElm.msRequestFullscreen) {
+                docElm.msRequestFullscreen();
+            }
+        }
+    });
+
+    $(document).on('fullscreenchange webkitfullscreenchange mozfullscreenchange MSFullscreenChange', function () {
+        const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+        const $icons = $('[data-provide~="fullscreen"] i, [data-provide~="fullscreen"] svg, a.full-screen i, a.full-screen svg');
+        if (isFs) {
+            $icons.attr('data-lucide', 'minimize-2');
+        } else {
+            $icons.attr('data-lucide', 'maximize');
+        }
+        if (typeof lucide !== 'undefined' && lucide.createIcons) {
+            lucide.createIcons();
+        }
+    });
 
 </script>
 

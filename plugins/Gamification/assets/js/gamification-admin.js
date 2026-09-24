@@ -1,6 +1,6 @@
 /**
  * LMS Gamification — admin screen interactions (Phase 2, UI only).
- * Rule Builder, Challenge Wizard and every "save"/"award" action here
+ * Rule Builder, Challenge Builder and every "save"/"award" action here
  * are demonstration-only: nothing is sent to the server or persisted.
  * Each writes a friendly confirmation toast instead of a real request.
  */
@@ -652,51 +652,580 @@
         applyFilters();
     }
 
-    // -------------------------------------------------------- Challenge wizard
-    function initChallengeWizard() {
-        var wizard = document.querySelector('[data-gmf-wizard]');
-        if (!wizard) return;
-        var steps = [].slice.call(wizard.querySelectorAll('.gmf-wizard__step'));
-        var panels = [].slice.call(wizard.querySelectorAll('.gmf-wizard__panel'));
+    // ------------------------------------------------------ Challenge Builder
+    // The 7-step wizard (Details, Trigger, Conditions, Rewards, Eligibility,
+    // Schedule, Review) in one modal, for Create, Edit (the row's
+    // data-gmf-challenge-config) and Duplicate. One `state` object holds the
+    // whole challenge: every control writes to it and render() derives the
+    // stepper, footer, each step's preview and the Review summary from it,
+    // so moving between steps never loses values. Types, triggers, condition
+    // fields, option sources, badges and eligibility options come from the
+    // form's data-definition (GamificationMockData::challengeBuilderDefinition).
+    // Saving only validates and shows the demo toast (Phase 2 - nothing is
+    // persisted).
+    function initChallengeBuilder() {
+        var form = document.querySelector('[data-gmf-challenge-builder]');
+        if (!form) return;
+        var modal = form.closest('.gmf-modal-overlay');
+        var modalBody = modal.querySelector('.gmf-modal__body');
+        var esc = window.Gamification.escapeHtml;
+        var def = JSON.parse(form.getAttribute('data-definition'));
+        var points = def.point_label || 'XP';
+        var maxLength = def.description_max || 255;
+        function index(list, key) {
+            var map = {};
+            list.forEach(function (item) { map[item[key]] = item; });
+            return map;
+        }
+        var types = index(def.types, 'value');
+        var events = index(def.events, 'code');
+        var badges = index(def.badges, 'name');
+        var eligibilityOptions = index(def.eligibility, 'value');
+        var nav = form.querySelector('.gmf-cb-steps');
+        var stepButtons = [].slice.call(form.querySelectorAll('.gmf-cb-step'));
+        var panels = [].slice.call(form.querySelectorAll('[data-gmf-cb-panel]'));
+        var LAST = panels.length - 1;
+        var STEP_NAMES = stepButtons.map(function (b) { return b.querySelector('.gmf-cb-step__label').textContent; });
+        var footer = {
+            back: modal.querySelector('[data-gmf-cb-back]'),
+            next: modal.querySelector('[data-gmf-cb-next]'),
+            save: modal.querySelector('[data-gmf-cb-save]'),
+        };
+        var inputs = {};
+        [].forEach.call(form.querySelectorAll('[data-gmf-cb]'), function (el) { inputs[el.getAttribute('data-gmf-cb')] = el; });
+        var iconField = form.querySelector('[data-gmf-icon-field]');
+        var iconInput = iconField.querySelector('[data-gmf-icon-field-input]');
+        var condList = form.querySelector('[data-gmf-cb-conditions]');
+        var triggerNotice = form.querySelector('[data-gmf-cb-trigger-notice]');
+        var badgeToggle = form.querySelector('[data-gmf-cb-badge-toggle]');
+        var badgeDetails = form.querySelector('[data-gmf-cb-badge-details]');
+        var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        var state = null;
+        var mode = 'create';
         var current = 0;
+        var visited = 0;
+        var uid = 0;
+        var badgeOpen = false;
 
-        function show(index) {
-            current = Math.max(0, Math.min(index, steps.length - 1));
-            steps.forEach(function (step, i) {
-                step.classList.toggle('is-active', i === current);
-                step.classList.toggle('is-done', i < current);
-            });
-            panels.forEach(function (panel, i) { panel.classList.toggle('is-active', i === current); });
-            if (current === steps.length - 1) buildReview();
+        // ------------------------------------------------ Formatting
+        function number(value) {
+            return Number(value).toLocaleString('en-US');
         }
 
-        function buildReview() {
-            var review = wizard.querySelector('[data-gmf-wizard-review]');
-            if (!review) return;
-            var fields = wizard.querySelectorAll('[data-review-label]');
-            var html = '';
-            fields.forEach(function (field) {
-                var value = field.value || field.textContent || '—';
-                if (field.tagName === 'SELECT') value = field.options[field.selectedIndex] ? field.options[field.selectedIndex].text : value;
-                html += '<dt>' + window.Gamification.escapeHtml(field.getAttribute('data-review-label')) + '</dt><dd>' + window.Gamification.escapeHtml(String(value)) + '</dd>';
-            });
-            review.innerHTML = html;
+        function whole(value) {
+            return /^\d+$/.test(String(value)) ? Number(value) : null;
         }
 
-        wizard.addEventListener('click', function (event) {
-            var stepBtn = event.target.closest('.gmf-wizard__step');
-            if (stepBtn) { show(steps.indexOf(stepBtn)); return; }
-            if (event.target.closest('[data-gmf-wizard-next]')) { event.preventDefault(); show(current + 1); }
-            if (event.target.closest('[data-gmf-wizard-prev]')) { event.preventDefault(); show(current - 1); }
-            if (event.target.closest('[data-gmf-wizard-publish]')) {
-                event.preventDefault();
-                window.Gamification.toast({ kind: 'challenge', eyebrow: 'Demo only', title: 'Challenge preview published', body: 'Nothing was saved — this is a Phase 2 UI preview.', major: true });
-                window.Gamification.closeModal(wizard.closest('.gmf-modal-overlay'));
-                show(0);
+        // 'YYYY-MM-DD' -> UTC midnight Date (no time-zone drift), or null.
+        function parseDate(value) {
+            var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || '');
+            if (!m) return null;
+            var date = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+            return date.getUTCMonth() === +m[2] - 1 ? date : null;
+        }
+
+        function shortDate(d) {
+            return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+        }
+
+        function longDate(d) {
+            return DAYS[d.getUTCDay()] + ', ' + shortDate(d);
+        }
+
+        function winnersLabel(n) {
+            if (n === null) return 'Not set';
+            if (n === 0) return 'Unlimited winners';
+            return 'First ' + number(n) + (n === 1 ? ' learner' : ' learners');
+        }
+
+        function drawIcons(root) {
+            [].forEach.call(root.querySelectorAll('[data-cb-lucide]'), function (el) { setLucideIcon(el, el.getAttribute('data-cb-lucide')); });
+        }
+
+        function setTone(el, tone) {
+            el.className = el.className.replace(/\s*gmf-pastel-\S+/g, '') + ' gmf-pastel-' + tone;
+        }
+
+        // ------------------------------------------------ Conditions
+        function triggerFields() {
+            var event = events[state.trigger];
+            return event ? event.fields : [];
+        }
+
+        function unitText(field) {
+            if (!field.unit) return '';
+            return field.unit === '%' ? '%' : ' ' + field.unit;
+        }
+
+        function conditionHelp(c) {
+            var field = def.fields[c.field];
+            var template = field.help && field.help[c.operator];
+            if (template && template.indexOf('{value}') === -1) return template;
+            if (c.value === '') return field.type === 'number' ? 'Enter a value for this condition.' : 'Choose a value for this condition.';
+            if (template) return template.replace('{value}', c.value.toLowerCase());
+            return 'Only count progress when ' + field.noun + ' ' + def.operators[c.operator].phrase + ' ' + c.value + unitText(field) + '.';
+        }
+
+        function valueControl(c, id) {
+            var field = def.fields[c.field];
+            var described = ' aria-describedby="' + id + '-help ' + id + '-error"';
+            if (field.type === 'number') {
+                var input = '<input type="number" id="' + id + '" data-role="value" value="' + esc(c.value) + '" step="1" inputmode="numeric"' +
+                    (field.min !== undefined ? ' min="' + field.min + '"' : '') + (field.max !== undefined ? ' max="' + field.max + '"' : '') + described + '>';
+                return field.unit ? '<div class="gmf-input-group">' + input + '<span class="gmf-input-group__suffix">' + esc(field.unit) + '</span></div>' : input;
+            }
+            var options = (def.sources[field.source] || []).map(function (o) {
+                return '<option value="' + esc(o) + '"' + (o === c.value ? ' selected' : '') + '>' + esc(o) + '</option>';
+            }).join('');
+            return '<select id="' + id + '" data-role="value"' + described + '><option value="">' + esc(field.placeholder || 'Select…') + '</option>' + options + '</select>';
+        }
+
+        function renderConditions() {
+            var available = triggerFields();
+            condList.innerHTML = state.conditions.map(function (c, i) {
+                var id = 'gmf-cb-c' + c.uid;
+                var field = def.fields[c.field];
+                var fieldOptions = available.map(function (key) {
+                    return '<option value="' + esc(key) + '"' + (key === c.field ? ' selected' : '') + '>' + esc(def.fields[key].label) + '</option>';
+                }).join('');
+                var operatorOptions = field.operators.map(function (op) {
+                    return '<option value="' + esc(op) + '"' + (op === c.operator ? ' selected' : '') + '>' + esc(def.operators[op].label) + '</option>';
+                }).join('');
+                return '<div class="gmf-cb-cond" role="listitem" data-uid="' + c.uid + '">' +
+                    '<span class="gmf-cb-cond__num" aria-hidden="true">' + (i + 1) + '.</span>' +
+                    '<div class="gmf-cb-cond__body"><div class="gmf-cb-cond__grid">' +
+                    '<div class="gmf-field"><label for="' + id + '-field">Field</label><div class="gmf-select-icon">' +
+                    '<span class="gmf-select-icon__icon gmf-pastel-' + esc(field.tone) + '" data-cb-lucide="' + esc(field.icon) + '" aria-hidden="true"></span>' +
+                    '<select id="' + id + '-field" data-role="field" aria-label="Condition ' + (i + 1) + ' field">' + fieldOptions + '</select></div></div>' +
+                    '<div class="gmf-field"><label for="' + id + '-operator">Operator</label><select id="' + id + '-operator" data-role="operator" aria-label="Condition ' + (i + 1) + ' operator">' + operatorOptions + '</select></div>' +
+                    '<div class="gmf-field"><label for="' + id + '-value">Value</label>' + valueControl(c, id + '-value') + '</div>' +
+                    '<button type="button" class="gmf-cb-cond__remove" data-role="remove" aria-label="Remove condition ' + (i + 1) + '"><span data-cb-lucide="trash-2" aria-hidden="true"></span></button>' +
+                    '</div>' +
+                    '<small class="gmf-cb-cond__help" id="' + id + '-value-help" data-role="help">' + esc(conditionHelp(c)) + '</small>' +
+                    '<p class="gmf-field-error" id="' + id + '-value-error" hidden></p>' +
+                    '</div></div>';
+            }).join('');
+            drawIcons(condList);
+        }
+
+        function conditionFor(el) {
+            var row = el.closest('.gmf-cb-cond');
+            var id = row ? Number(row.getAttribute('data-uid')) : null;
+            return state.conditions.filter(function (c) { return c.uid === id; })[0] || null;
+        }
+
+        function addCondition() {
+            var available = triggerFields();
+            if (!available.length) return;
+            var used = state.conditions.map(function (c) { return c.field; });
+            var key = available.filter(function (k) { return used.indexOf(k) === -1; })[0] || available[0];
+            var c = { uid: ++uid, field: key, operator: def.fields[key].operators[0], value: '' };
+            state.conditions.push(c);
+            renderConditions();
+            render();
+            form.querySelector('#gmf-cb-c' + c.uid + '-field').focus();
+        }
+
+        // A new trigger keeps the conditions that still apply and says which
+        // were removed (e.g. "Completion status" has no meaning for a login).
+        function applyTrigger(code) {
+            state.trigger = code;
+            var available = triggerFields();
+            var removed = state.conditions.filter(function (c) { return available.indexOf(c.field) === -1; });
+            state.conditions = state.conditions.filter(function (c) { return available.indexOf(c.field) !== -1; });
+            triggerNotice.hidden = !removed.length || !events[code];
+            if (removed.length && events[code]) {
+                var names = removed.map(function (c) { return def.fields[c.field].label; });
+                triggerNotice.textContent = (removed.length === 1 ? 'The ' + names[0] + ' condition doesn’t' : removed.length + ' conditions (' + names.join(', ') + ') don’t') +
+                    ' apply to ' + events[code].label + ' and ' + (removed.length === 1 ? 'was' : 'were') + ' removed.';
+            }
+            renderConditions();
+        }
+
+        // ------------------------------------------------ Validation
+        function stepErrors(step) {
+            var errors = [];
+            function fail(el, message) { errors.push({ el: el, message: message }); }
+            if (step === 0) {
+                if (!types[state.type]) fail(inputs.type, 'Select a challenge type.');
+                if (!state.title.trim()) fail(inputs.title, 'Enter a challenge title.');
+                if (!state.icon) fail(iconInput, 'Choose an icon.');
+                else if (window.Gamification.iconPicker && !window.Gamification.iconPicker.isValid(state.icon)) fail(iconInput, 'Choose an icon from the list.');
+                if (!state.description.trim()) fail(inputs.description, 'Describe what learners need to do.');
+                else if (state.description.length > maxLength) fail(inputs.description, 'Keep the description to ' + maxLength + ' characters or fewer.');
+            } else if (step === 1) {
+                if (!events[state.trigger]) fail(inputs.trigger, 'Select the event that moves learner progress forward.');
+            } else if (step === 2) {
+                state.conditions.forEach(function (c) {
+                    var field = def.fields[c.field];
+                    var el = form.querySelector('#gmf-cb-c' + c.uid + '-value');
+                    if (c.value === '') {
+                        fail(el, (field.type === 'number' ? 'Enter a value' : 'Choose a value') + ', or remove this condition.');
+                    } else if (field.type === 'number') {
+                        var n = whole(c.value);
+                        var min = field.min !== undefined ? field.min : 0;
+                        if (n === null || n < min || (field.max !== undefined && n > field.max)) {
+                            fail(el, field.max !== undefined ? 'Enter a whole number from ' + min + ' to ' + field.max + '.' : 'Enter a whole number of ' + min + ' or more.');
+                        }
+                    }
+                });
+            } else if (step === 3) {
+                if (whole(state.xp) === null) fail(inputs.xp, state.xp === '' ? 'Enter the ' + points + ' amount (0 for none).' : 'Enter a whole number of 0 or more.');
+                if (state.badge && !badges[state.badge]) fail(inputs.badge, 'Choose a badge from the list.');
+                if (whole(state.max_winners) === null) fail(inputs.max_winners, 'Enter 0 for unlimited winners, or the number of winners.');
+            } else if (step === 4) {
+                if (!eligibilityOptions[state.eligibility]) fail(inputs.eligibility, 'Select who can participate.');
+            } else if (step === 5) {
+                var start = parseDate(state.start_date);
+                var end = parseDate(state.end_date);
+                if (!start) fail(inputs.start_date, 'Choose a start date.');
+                if (!end) fail(inputs.end_date, 'Choose an end date.');
+                if (start && end && end < start) fail(inputs.end_date, 'The end date must be on or after the start date.');
+            }
+            return errors;
+        }
+
+        function invalidTarget(el) {
+            return el === iconInput ? iconField.querySelector('.gmf-icon-field__display') : el;
+        }
+
+        function clearError(el) {
+            if (!el) return;
+            invalidTarget(el).classList.remove('is-invalid');
+            invalidTarget(el).removeAttribute('aria-invalid');
+            var message = form.querySelector('#' + el.id + '-error');
+            if (message) { message.textContent = ''; message.hidden = true; }
+        }
+
+        function clearErrors(root) {
+            [].forEach.call(root.querySelectorAll('.is-invalid'), function (el) { el.classList.remove('is-invalid'); el.removeAttribute('aria-invalid'); });
+            [].forEach.call(root.querySelectorAll('.gmf-field-error'), function (el) { el.textContent = ''; el.hidden = true; });
+        }
+
+        function showErrors(errors) {
+            errors.forEach(function (error) {
+                if (!error.el) return;
+                invalidTarget(error.el).classList.add('is-invalid');
+                invalidTarget(error.el).setAttribute('aria-invalid', 'true');
+                var message = form.querySelector('#' + error.el.id + '-error');
+                if (message) { message.textContent = error.message; message.hidden = false; }
+            });
+            if (errors[0] && errors[0].el) invalidTarget(errors[0].el).focus();
+        }
+
+        function incompleteSteps() {
+            var steps = [];
+            for (var i = 0; i < LAST; i++) {
+                var errors = stepErrors(i);
+                if (errors.length) steps.push({ step: i, message: errors[0].message });
+            }
+            return steps;
+        }
+
+        // ------------------------------------------------ Navigation
+        function show(step, focus) {
+            current = step;
+            visited = Math.max(visited, step);
+            panels.forEach(function (panel, i) { panel.hidden = i !== step; });
+            modalBody.scrollTop = 0;
+            render();
+            var li = stepButtons[step].parentNode;
+            if (li.offsetLeft < nav.scrollLeft || li.offsetLeft + li.offsetWidth > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = Math.max(0, li.offsetLeft - 16);
+            if (focus) panels[step].focus({ preventScroll: true });
+        }
+
+        // Forward moves validate every step on the way (and stop, with inline
+        // errors, at the first invalid one); moving back is always allowed.
+        function goTo(target) {
+            target = Math.max(0, Math.min(LAST, target));
+            if (target === current) return;
+            if (target > current) {
+                for (var i = current; i < target; i++) {
+                    var errors = stepErrors(i);
+                    if (errors.length) {
+                        if (i !== current) show(i, false);
+                        showErrors(errors);
+                        return;
+                    }
+                }
+            }
+            show(target, true);
+        }
+
+        // ------------------------------------------------ Render
+        function dl(pairs) {
+            return pairs.map(function (pair) { return '<div><dt>' + esc(pair[0]) + '</dt><dd>' + pair[1] + '</dd></div>'; }).join('');
+        }
+
+        function orMissing(value) {
+            return value ? esc(value) : '<span class="gmf-cb-unset">Not set</span>';
+        }
+
+        function statusFor(start, end) {
+            var today = parseDate(def.today);
+            if (start && today < start) return 'Scheduled';
+            if (end && today > end) return 'Completed';
+            return 'Active';
+        }
+
+        function render() {
+            var type = types[state.type];
+            var event = events[state.trigger];
+            var badge = badges[state.badge];
+            var eligibility = eligibilityOptions[state.eligibility];
+            var xp = whole(state.xp);
+            var winners = whole(state.max_winners);
+            var start = parseDate(state.start_date);
+            var end = parseDate(state.end_date);
+            var datesBackwards = !!(start && end && end < start);
+            var days = start && end && !datesBackwards ? Math.max(1, Math.round((end - start) / 86400000)) : null;
+            var status = statusFor(start, end);
+            var saveLabel = mode === 'edit' ? 'Save Changes' : 'Create Challenge';
+
+            var texts = {
+                'type': type ? type.label : 'Challenge type',
+                'type-help': type ? type.help : 'Select how learners win this challenge.',
+                'title': state.title.trim() || 'Challenge title',
+                'description': state.description.trim() || 'The challenge description will appear here.',
+                'description-count': state.description.length + ' / ' + maxLength,
+                'xp-plus': '+' + number(xp || 0) + ' ' + points,
+                'xp': number(xp || 0) + ' ' + points,
+                'starts': start ? 'Starts ' + shortDate(start) : 'Start date not set',
+                'trigger-label': event ? event.label : 'No trigger selected',
+                'trigger-summary': event ? event.summary : 'Choose the LMS event that moves learner progress forward.',
+                'trigger-step': event ? event.step : 'A learner performs the selected activity.',
+                'trigger-action': event ? event.action : 'Select a trigger event',
+                'badge': badge ? badge.name : 'No badge',
+                'badge-or-none': badge ? badge.name : 'No badge',
+                'badge-description': badge ? badge.description : '',
+                'badge-meta': badge ? badge.category + ' · ' + badge.rarity : '',
+                'winners': winnersLabel(winners),
+                'eligibility': eligibility ? eligibility.label : 'Not selected',
+                'eligibility-help': eligibility ? eligibility.help : 'Choose who can take part.',
+                'eligibility-open': eligibility ? (eligibility.value === 'all' ? 'Open to all learners' : eligibility.label) : 'Eligibility not set',
+                'opt-in-long': state.opt_in ? 'Yes — learners must opt in.' : 'No — learners participate automatically.',
+                'opt-in-short': state.opt_in ? 'Opt-in required' : 'Automatic participation',
+                'start-long': start ? longDate(start) : 'Not set',
+                'end-long': end ? longDate(end) : 'Not set',
+                'duration': days ? days + (days === 1 ? ' day' : ' days') : '—',
+                'duration-title': days ? days + '-day challenge' : (datesBackwards ? 'Check the dates' : 'Choose the challenge dates'),
+                'duration-range': days ? 'Runs from ' + shortDate(start) + ' to ' + shortDate(end) + '.' : (datesBackwards ? 'The end date must be on or after the start date.' : 'Pick a start and end date to see how long the challenge runs.'),
+                'date-range': start && end ? shortDate(start) + ' – ' + shortDate(end) : 'Dates not set',
+                'ready-action': 'Click “' + saveLabel + '” to ' + (mode === 'edit' ? 'update it.' : 'publish it.'),
+                'review-intro': 'Review your challenge configuration before ' + (mode === 'edit' ? 'saving it' : 'creating it') + '. You can go back to any step to make changes.',
+            };
+            [].forEach.call(form.querySelectorAll('[data-gmf-cb-p]'), function (el) {
+                var text = texts[el.getAttribute('data-gmf-cb-p')];
+                if (text !== undefined && el.textContent !== text) el.textContent = text;
+            });
+
+            var icons = {
+                'type': type ? type.icon : 'list',
+                'challenge': state.icon,
+                'trigger': event ? event.icon : 'zap',
+                'badge': badge ? badge.icon : 'award',
+                'badge-select': badge ? badge.icon : 'award',
+                'eligibility': eligibility ? eligibility.icon : 'users',
+            };
+            [].forEach.call(form.querySelectorAll('[data-gmf-cb-icon]'), function (el) {
+                var key = el.getAttribute('data-gmf-cb-icon');
+                setLucideIcon(el, icons[key]);
+                if (key === 'badge' || key === 'badge-select') setTone(el, badge ? badge.tone : 'slate');
+            });
+
+            // Steps: current / completed (passed and still valid) / upcoming.
+            stepButtons.forEach(function (button, i) {
+                var isCurrent = i === current;
+                var done = !isCurrent && i < LAST && i < visited && stepErrors(i).length === 0;
+                button.classList.toggle('is-current', isCurrent);
+                button.classList.toggle('is-done', done);
+                button.disabled = i > visited;
+                if (isCurrent) button.setAttribute('aria-current', 'step');
+                else button.removeAttribute('aria-current');
+                var num = button.querySelector('[data-gmf-cb-step-num]');
+                if (done) setLucideIcon(num, 'check');
+                else if (num.getAttribute('data-icon-name') !== String(i + 1)) { num.setAttribute('data-icon-name', String(i + 1)); num.textContent = String(i + 1); }
+                button.querySelector('[data-gmf-cb-step-state]').textContent = isCurrent ? ' (current step)' : done ? ' (completed)' : '';
+            });
+
+            footer.back.hidden = current === 0;
+            footer.next.hidden = current === LAST;
+            footer.save.hidden = current !== LAST;
+            footer.save.textContent = saveLabel;
+
+            // Details / rewards extras
+            form.querySelector('[data-gmf-cb-duration]').classList.toggle('is-invalid', datesBackwards);
+            badgeToggle.hidden = !badge;
+            if (!badge) badgeOpen = false;
+            badgeDetails.hidden = !badgeOpen;
+            badgeToggle.setAttribute('aria-expanded', badgeOpen ? 'true' : 'false');
+            badgeToggle.querySelector('span').textContent = badgeOpen ? 'Hide badge details' : 'View badge details';
+
+            // Conditions
+            form.querySelector('[data-gmf-cb-conditions-empty]').hidden = state.conditions.length > 0;
+            form.querySelector('[data-gmf-cb-add-condition]').disabled = !triggerFields().length;
+            var preview = form.querySelector('[data-gmf-cb-cond-preview]');
+            preview.innerHTML = state.conditions.length ? state.conditions.map(function (c) {
+                var field = def.fields[c.field];
+                return '<div class="gmf-cb-cond-card"><span class="gmf-cb-cond-card__icon gmf-pastel-' + esc(field.tone) + '" data-cb-lucide="' + esc(field.icon) + '" aria-hidden="true"></span>' +
+                    '<div><span>' + esc(field.label + ' ' + def.operators[c.operator].label) + '</span><strong>' + (c.value !== '' ? esc(c.value + unitText(field)) : '<span class="gmf-cb-unset">No value yet</span>') + '</strong></div></div>';
+            }).join('<span class="gmf-cb-and">AND</span>') : '<p class="gmf-cb-cond-preview__empty">No conditions &mdash; every <strong>' + esc(texts['trigger-label']) + '</strong> event counts towards this challenge.</p>';
+            drawIcons(preview);
+
+            // Review
+            var statusChip = '<span class="gmf-chip gmf-chip--dot gmf-chip--status-' + status.toLowerCase() + '">' + status + '</span>';
+            var summaries = {
+                details: [['Name', orMissing(state.title.trim())], ['Description', orMissing(state.description.trim())], ['Challenge type', orMissing(type && type.label)], ['Participation', 'Individual challenge'], ['Status', statusChip]],
+                trigger: [['Trigger event', orMissing(event && event.label)]],
+                conditions: state.conditions.length ? state.conditions.map(function (c) {
+                    var field = def.fields[c.field];
+                    return [field.label, esc(def.operators[c.operator].label) + ' ' + (c.value !== '' ? esc(c.value + unitText(field)) : '<span class="gmf-cb-unset">Not set</span>')];
+                }) : [['Conditions', 'None &mdash; qualifies on the trigger alone']],
+                rewards: [[points + ' reward', xp === null ? orMissing('') : esc(number(xp) + ' ' + points)], ['Badge', badge ? esc(badge.name) : 'None'], ['Maximum winners', winners === null ? orMissing('') : winners === 0 ? 'Unlimited' : esc(number(winners))]],
+                eligibility: [['Who can participate', orMissing(eligibility && eligibility.label)], ['Require opt-in', state.opt_in ? 'Yes' : 'No']],
+                schedule: [['Start date', start ? esc(shortDate(start)) + ', 12:00 AM (server time)' : orMissing('')], ['End date', end ? esc(shortDate(end)) + ', 11:59 PM (server time)' : orMissing('')], ['Duration', days ? esc(texts.duration) : orMissing('')]],
+            };
+            Object.keys(summaries).forEach(function (key) {
+                form.querySelector('[data-gmf-cb-summary="' + key + '"]').innerHTML = dl(summaries[key]);
+            });
+            var chip = form.querySelector('[data-gmf-cb-status-chip]');
+            chip.className = 'gmf-chip gmf-chip--dot gmf-chip--status-' + status.toLowerCase();
+            chip.textContent = status;
+            form.querySelector('[data-gmf-cb-badge-fact]').hidden = !badge;
+            form.querySelector('[data-gmf-cb-join]').hidden = !state.opt_in;
+            form.querySelector('[data-gmf-cb-auto]').hidden = !!state.opt_in;
+            var missing = incompleteSteps();
+            form.querySelector('[data-gmf-cb-ready]').hidden = missing.length > 0;
+            form.querySelector('[data-gmf-cb-not-ready]').hidden = missing.length === 0;
+            form.querySelector('[data-gmf-cb-missing]').innerHTML = missing.map(function (m) {
+                return '<li><button type="button" class="gmf-cb-link" data-gmf-cb-goto="' + m.step + '">' + esc(STEP_NAMES[m.step]) + '</button> &mdash; ' + esc(m.message) + '</li>';
+            }).join('');
+            footer.save.disabled = missing.length > 0;
+        }
+
+        // ------------------------------------------------ Load
+        function load(config, nextMode, complete) {
+            var c = Object.assign({}, def.defaults, config);
+            mode = nextMode;
+            state = {
+                type: c.type, title: c.title, icon: c.icon, description: c.description,
+                trigger: c.trigger,
+                conditions: (c.conditions || []).map(function (cond) { return { uid: ++uid, field: cond.field, operator: cond.operator, value: String(cond.value) }; }),
+                xp: String(c.xp), badge: c.badge || '', max_winners: String(c.max_winners),
+                eligibility: c.eligibility, opt_in: !!c.opt_in,
+                start_date: c.start_date, end_date: c.end_date,
+            };
+            ['type', 'title', 'description', 'trigger', 'xp', 'badge', 'max_winners', 'eligibility', 'start_date', 'end_date'].forEach(function (key) {
+                inputs[key].value = state[key];
+            });
+            inputs.opt_in.checked = state.opt_in;
+            if (window.Gamification.iconPicker) window.Gamification.iconPicker.setFieldValue(iconField, state.icon);
+            syncIconField(iconField);
+            clearErrors(form);
+            triggerNotice.hidden = true;
+            badgeOpen = false;
+            visited = complete ? LAST : 0;
+            renderConditions();
+            show(0, false);
+        }
+
+        // Capture phase: fill the builder before the shared modal handler opens it.
+        document.addEventListener('click', function (event) {
+            var opener = event.target.closest('[data-gmf-open-modal="' + modal.id + '"]');
+            if (!opener) return;
+            var row = opener.closest('[data-gmf-challenge-row]');
+            if (!row) {
+                load({}, 'create', false);
+                return;
+            }
+            var config = JSON.parse(row.getAttribute('data-gmf-challenge-config'));
+            if (opener.getAttribute('data-gmf-challenge-action') === 'duplicate') {
+                load(Object.assign({}, config, { id: null, title: config.title + ' (Copy)' }), 'create', true);
+            } else {
+                load(config, 'edit', true);
+            }
+        }, true);
+
+        // ------------------------------------------------ Events
+        function onInput(event) {
+            var el = event.target;
+            if (el.closest('[data-gmf-cb-conditions]')) {
+                var c = conditionFor(el);
+                if (!c) return;
+                var role = el.getAttribute('data-role');
+                if (role === 'field') {
+                    if (el.value === c.field) return;
+                    c.field = el.value;
+                    c.operator = def.fields[c.field].operators[0];
+                    c.value = '';
+                    renderConditions();
+                    form.querySelector('#gmf-cb-c' + c.uid + '-field').focus();
+                } else if (role === 'operator' || role === 'value') {
+                    c[role] = el.value;
+                    if (role === 'value') clearError(el);
+                    el.closest('.gmf-cb-cond').querySelector('[data-role="help"]').textContent = conditionHelp(c);
+                }
+                render();
+                return;
+            }
+            var key = el === iconInput ? 'icon' : el.getAttribute('data-gmf-cb');
+            if (!key) return;
+            var value = el.type === 'checkbox' ? el.checked : el.value;
+            if (key === 'trigger') {
+                if (value !== state.trigger) applyTrigger(value);
+            } else {
+                state[key] = value;
+            }
+            clearError(el);
+            if (key === 'start_date' || key === 'end_date') { clearError(inputs.start_date); clearError(inputs.end_date); }
+            render();
+        }
+        form.addEventListener('input', onInput);
+        form.addEventListener('change', onInput);
+        form.addEventListener('submit', function (event) { event.preventDefault(); });
+
+        form.addEventListener('click', function (event) {
+            var goto = event.target.closest('[data-gmf-cb-goto]');
+            if (goto) {
+                goTo(Number(goto.getAttribute('data-gmf-cb-goto')));
+                return;
+            }
+            if (event.target.closest('[data-gmf-cb-add-condition]')) {
+                addCondition();
+                return;
+            }
+            if (event.target.closest('[data-gmf-cb-badge-toggle]')) {
+                badgeOpen = !badgeOpen;
+                render();
+                return;
+            }
+            var remove = event.target.closest('[data-role="remove"]');
+            if (remove) {
+                var c = conditionFor(remove);
+                var at = state.conditions.indexOf(c);
+                state.conditions.splice(at, 1);
+                renderConditions();
+                render();
+                var next = state.conditions[Math.min(at, state.conditions.length - 1)];
+                (next ? form.querySelector('#gmf-cb-c' + next.uid + '-field') : form.querySelector('[data-gmf-cb-add-condition]')).focus();
             }
         });
 
-        show(0);
+        footer.back.addEventListener('click', function () { goTo(current - 1); });
+        footer.next.addEventListener('click', function () { goTo(current + 1); });
+        footer.save.addEventListener('click', function () {
+            var missing = incompleteSteps();
+            if (missing.length) {
+                show(missing[0].step, false);
+                showErrors(stepErrors(missing[0].step));
+                return;
+            }
+            demoSave(mode === 'edit' ? 'Challenge saved' : 'Challenge created');
+            window.Gamification.closeModal(modal);
+        });
+
+        load({}, 'create', false);
     }
 
     // --------------------------------------------------- Generic demo forms
@@ -2032,7 +2561,7 @@
     document.addEventListener('DOMContentLoaded', function () {
         initRuleBuilder();
         initRulesTable();
-        initChallengeWizard();
+        initChallengeBuilder();
         initDemoForms();
         initManualAdjustment();
         initSettingsForm();

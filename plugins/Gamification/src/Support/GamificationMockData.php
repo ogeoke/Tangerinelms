@@ -515,6 +515,167 @@ class GamificationMockData
         ];
     }
 
+    const CHALLENGE_DESCRIPTION_MAX = 255;
+
+    /**
+     * Everything the 7-step Challenge Builder needs, in one place: challenge
+     * types, trigger events (reusing the Rule Builder's event catalogue),
+     * condition fields per trigger, operators, option sources for fields
+     * that map to LMS entities (courses, categories, departments), badges,
+     * eligibility options and the blank-challenge defaults. Codes are the
+     * internal values; admins only see labels. Phase 2 mock data - the real
+     * backend will supply the same shape later.
+     */
+    public static function challengeBuilderDefinition(): array
+    {
+        $rb = self::ruleBuilderDefinition();
+
+        // Which condition fields make sense for each trigger.
+        $eventFields = [
+            'course.completed' => ['course', 'completion_status', 'course_category', 'department'],
+            'course.enrolled' => ['course', 'course_category', 'department'],
+            'learning_object.completed' => ['course', 'course_category', 'department'],
+            'quiz.passed' => ['course', 'score', 'attempt', 'department'],
+            'quiz.perfect' => ['course', 'attempt', 'department'],
+            'test.completed' => ['course', 'score', 'attempt', 'department'],
+            'certificate.earned' => ['course', 'course_category', 'department'],
+            'user.login' => ['department'],
+            'poll.completed' => ['department'],
+            'streak.day' => ['consecutive_days', 'department'],
+        ];
+        $events = [];
+        foreach ($rb['events'] as $event) {
+            if (!isset($eventFields[$event['code']])) {
+                continue;
+            }
+            $phrase = $event['phrase']; // "a learner completes a course"
+            $events[] = [
+                'code' => $event['code'],
+                'label' => $event['label'],
+                'icon' => $event['icon'],
+                'summary' => 'The challenge will track progress whenever ' . $phrase . '.',
+                'action' => ucfirst(preg_replace('/^a learner /', 'learner ', $phrase)),
+                'step' => ucfirst($phrase) . '.',
+                'fields' => $eventFields[$event['code']],
+            ];
+        }
+
+        // `source` names an entry in `sources` (LMS entities later); `help`
+        // is keyed by operator ({value} is replaced), with a generic
+        // number/select sentence built client-side as the fallback.
+        $fields = [
+            'course' => ['label' => 'Course', 'icon' => 'book-open', 'tone' => 'blue', 'noun' => 'the course', 'type' => 'select', 'source' => 'courses', 'placeholder' => 'Select a course…', 'operators' => ['equals', 'not_equals'],
+                'help' => ['equals' => 'Only count progress from this specific course.', 'not_equals' => 'Ignore progress from this course.']],
+            'completion_status' => ['label' => 'Completion status', 'icon' => 'circle-check', 'tone' => 'purple', 'noun' => 'the completion status', 'type' => 'select', 'source' => 'completion_statuses', 'placeholder' => 'Select a status…', 'operators' => ['equals'],
+                'help' => ['equals' => 'The course must be {value} (not just in progress).']],
+            'course_category' => ['label' => 'Course category', 'icon' => 'folder', 'tone' => 'amber', 'noun' => 'the course category', 'type' => 'select', 'source' => 'course_categories', 'placeholder' => 'Select a category…', 'operators' => ['equals', 'not_equals'],
+                'help' => ['equals' => 'Only count progress from courses in this category.', 'not_equals' => 'Ignore progress from courses in this category.']],
+            'score' => ['label' => 'Score', 'icon' => 'percent', 'tone' => 'green', 'noun' => 'the score', 'type' => 'number', 'unit' => '%', 'min' => 0, 'max' => 100, 'operators' => ['gte', 'gt', 'equals', 'lte', 'lt']],
+            'attempt' => ['label' => 'Attempt number', 'icon' => 'repeat', 'tone' => 'slate', 'noun' => 'the attempt number', 'type' => 'number', 'min' => 1, 'operators' => ['equals', 'lte', 'lt', 'gte', 'gt']],
+            'department' => ['label' => 'Department', 'icon' => 'building-2', 'tone' => 'cyan', 'noun' => "the learner's department", 'type' => 'select', 'source' => 'departments', 'placeholder' => 'Select a department…', 'operators' => ['equals', 'not_equals'],
+                'help' => ['equals' => 'Only count learners in this department.', 'not_equals' => 'Exclude learners in this department.']],
+            'consecutive_days' => ['label' => 'Consecutive days', 'icon' => 'flame', 'tone' => 'orange', 'noun' => 'the streak', 'type' => 'number', 'unit' => 'days', 'min' => 1, 'operators' => ['gte', 'equals']],
+        ];
+
+        $badges = [];
+        foreach (self::badgeCatalog() as $badge) {
+            if (($badge['status'] ?? 'Active') === 'Active') {
+                $badges[] = ['name' => $badge['name'], 'icon' => $badge['icon'], 'tone' => $badge['tone'], 'description' => $badge['description'], 'category' => $badge['category'], 'rarity' => $badge['rarity']];
+            }
+        }
+        usort($badges, static fn($a, $b) => strcmp($a['name'], $b['name']));
+
+        $today = date('Y-m-d');
+        return [
+            'point_label' => $rb['point_label'],
+            'today' => $today,
+            'description_max' => self::CHALLENGE_DESCRIPTION_MAX,
+            'types' => [
+                ['value' => 'First to complete', 'label' => 'First to Complete', 'icon' => 'trophy', 'help' => 'Reward the first learners to complete the target activity.'],
+                ['value' => 'Streak', 'label' => 'Streak', 'icon' => 'flame', 'help' => 'Reward learners who stay active for a run of consecutive days.'],
+                ['value' => 'Milestone', 'label' => 'Milestone', 'icon' => 'flag', 'help' => 'Reward every learner who reaches the target during the challenge period.'],
+                ['value' => 'Score', 'label' => 'Score', 'icon' => 'target', 'help' => 'Reward learners who reach a target score on an assessment.'],
+            ],
+            'events' => $events,
+            'fields' => $fields,
+            'operators' => $rb['operators'],
+            'sources' => [
+                'courses' => self::challengeCourseOptions(),
+                'course_categories' => self::achievementScopeOptions()['course_categories'],
+                'completion_statuses' => ['Completed', 'Passed'],
+                'departments' => ['Sales', 'Engineering', 'Customer Success', 'Human Resources', 'Finance', 'Operations'],
+            ],
+            'badges' => $badges,
+            // Only "All learners" today; specific learners, groups and org
+            // units are planned (see the notice on the Eligibility step).
+            'eligibility' => [
+                ['value' => 'all', 'label' => 'All learners', 'icon' => 'users', 'help' => 'All active learners can participate.'],
+            ],
+            'defaults' => [
+                'type' => 'First to complete', 'title' => '', 'icon' => 'trophy', 'description' => '',
+                'trigger' => 'course.completed', 'conditions' => [],
+                'xp' => 500, 'badge' => '', 'max_winners' => 1,
+                'eligibility' => 'all', 'opt_in' => false,
+                'start_date' => $today, 'end_date' => date('Y-m-d', strtotime($today . ' +30 days')),
+            ],
+        ];
+    }
+
+    /** Courses a challenge condition can target: the shared mock courses plus those the challenge catalog names. */
+    public static function challengeCourseOptions(): array
+    {
+        $courses = array_merge(self::courseOptions(), ['Cybersecurity Essentials', 'Anti-Money Laundering', 'Workplace Safety', 'Data Protection Essentials', 'Onboarding Journey']);
+        $courses = array_values(array_unique($courses));
+        sort($courses);
+        return $courses;
+    }
+
+    /**
+     * One catalog challenge in the Challenge Builder's state shape, for Edit
+     * and Duplicate. The trigger and conditions are derived from the
+     * catalog's type and requirement text (mock data only).
+     */
+    public static function challengeBuilderConfig(array $challenge): array
+    {
+        $requirement = $challenge['requirement'];
+        $conditions = [];
+        if ($challenge['type'] === 'Streak') {
+            $trigger = 'streak.day';
+            if (preg_match('/^(\d+) consecutive days$/', $requirement, $m)) {
+                $conditions[] = ['field' => 'consecutive_days', 'operator' => 'gte', 'value' => $m[1]];
+            }
+        } elseif ($challenge['type'] === 'Score') {
+            $trigger = 'quiz.passed';
+            if (preg_match('/(\d+)%/', $requirement, $m)) {
+                $conditions[] = ['field' => 'score', 'operator' => 'gte', 'value' => $m[1]];
+            }
+        } else {
+            $trigger = 'course.completed';
+            $course = preg_replace('/^Complete /', '', $requirement);
+            if (in_array($course, self::challengeCourseOptions(), true)) {
+                $conditions[] = ['field' => 'course', 'operator' => 'equals', 'value' => $course];
+                $conditions[] = ['field' => 'completion_status', 'operator' => 'equals', 'value' => 'Completed'];
+            }
+        }
+        $badges = self::badgeCatalogByName();
+        return [
+            'id' => $challenge['id'],
+            'type' => $challenge['type'],
+            'title' => $challenge['title'],
+            'icon' => $challenge['icon'],
+            'description' => $challenge['description'],
+            'trigger' => $trigger,
+            'conditions' => $conditions,
+            'xp' => $challenge['reward_xp'],
+            'badge' => $challenge['reward_badge'] && isset($badges[$challenge['reward_badge']]) ? $challenge['reward_badge'] : '',
+            'max_winners' => $challenge['max_winners'],
+            'eligibility' => 'all',
+            'opt_in' => $challenge['type'] === 'First to complete',
+            'start_date' => $challenge['start_date'],
+            'end_date' => $challenge['end_date'],
+        ];
+    }
+
     /**
      * The 8 rules shown on the Reward Rules admin page, in the normalized
      * event-style terminology (`course.completed`, not "Course Completed")
@@ -554,8 +715,8 @@ class GamificationMockData
      * preview uses), condition fields with the value control and operators
      * that suit each one, reward types, frequency policies and badges.
      * Codes (course.completed, gte, once_per_course, ...) are the internal
-     * values; admins only ever see the labels. The Challenges wizard still
-     * uses the simpler ruleEventOptions()/ruleFieldOptions() lists below.
+     * values; admins only ever see the labels. The Challenge Builder reuses
+     * the event catalogue (see challengeBuilderDefinition()).
      */
     public static function ruleBuilderDefinition(): array
     {
@@ -655,21 +816,6 @@ class GamificationMockData
             'max_per_learner' => $rule['max_per_learner'],
             'cooldown_hours' => $rule['cooldown_hours'],
         ];
-    }
-
-    public static function ruleEventOptions(): array
-    {
-        return ['Course Completed', 'Course Enrolled', 'Learning Object Completed', 'Quiz Passed', 'Test Completed', 'Certificate Issued', 'User Login', 'Qualifying Activity'];
-    }
-
-    public static function ruleFieldOptions(): array
-    {
-        return ['Course', 'Score', 'User Status', 'Department', 'Attempt Number'];
-    }
-
-    public static function ruleOperatorOptions(): array
-    {
-        return ['equals', 'not equals', 'greater than or equal to', 'less than or equal to', 'contains'];
     }
 
     public static function transactions(): array

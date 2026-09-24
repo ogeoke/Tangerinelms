@@ -116,6 +116,45 @@ if (!function_exists('gmf_icon_field')) {
     }
 }
 
+if (!function_exists('gmf_callout')) {
+    /**
+     * A tinted information panel: blue "info" (tips, how-it-works notes),
+     * green "success" (good to know, ready states) or amber "warning".
+     * $body is one paragraph, or a list of bullet points (or paragraphs with
+     * `list` => false). Text is escaped unless `html` => true.
+     *
+     * @param string|string[] $body
+     * @param array{list?: bool, html?: bool, icon?: string} $options
+     */
+    function gmf_callout(string $tone, string $title, $body, array $options = []): void
+    {
+        $icons = ['info' => 'info', 'success' => 'circle-check', 'warning' => 'triangle-alert'];
+        $tone = isset($icons[$tone]) ? $tone : 'info';
+        $text = static fn(string $value): string => !empty($options['html']) ? $value : gmf_e($value);
+        echo '<div class="gmf-callout gmf-callout--' . $tone . '">';
+        echo '<span class="gmf-callout__icon" aria-hidden="true"><i data-lucide="' . gmf_e($options['icon'] ?? $icons[$tone]) . '"></i></span><div>';
+        if ($title !== '') {
+            echo '<strong>' . gmf_e($title) . '</strong>';
+        }
+        if (is_array($body)) {
+            if ($options['list'] ?? true) {
+                echo '<ul>';
+                foreach ($body as $item) {
+                    echo '<li>' . $text($item) . '</li>';
+                }
+                echo '</ul>';
+            } else {
+                foreach ($body as $item) {
+                    echo '<p>' . $text($item) . '</p>';
+                }
+            }
+        } else {
+            echo '<p>' . $text($body) . '</p>';
+        }
+        echo '</div></div>';
+    }
+}
+
 if (!function_exists('gmf_empty_state')) {
     function gmf_empty_state(string $icon, string $title, string $body, string $ctaHtml = ''): void
     {

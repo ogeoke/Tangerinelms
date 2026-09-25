@@ -1797,8 +1797,8 @@
     // (created date) filters, sorting and paging, all client-side over each
     // row's data-gmf-quiz JSON. Row "..." menus: View, Duplicate, Close
     // (Active) or Activate (Scheduled / Closed / Draft), Delete (confirmed).
-    // Edit / Duplicate / the header's Create Quiz fill the quiz modal.
-    // Phase 2 mock behaviour only - nothing is persisted.
+    // Edit / Duplicate / the header's Create Quiz open the quiz builder
+    // (initQuizBuilder). Phase 2 mock behaviour only - nothing is persisted.
     function initQuizzesTable() {
         var table = document.querySelector('[data-gmf-quizzes-table]');
         if (!table) return;
@@ -1811,8 +1811,6 @@
         var empty = document.querySelector('[data-gmf-quizzes-empty]');
         var count = document.querySelector('[data-gmf-quizzes-count]');
         var pager = document.querySelector('[data-gmf-quizzes-pager]');
-        var modal = document.getElementById('gmf-modal-quiz');
-        var form = modal.querySelector('[data-gmf-quiz-form]');
         var viewModal = document.getElementById('gmf-modal-quiz-view');
         var deleteModal = document.getElementById('gmf-modal-quiz-delete');
         var perPage = parseInt(table.getAttribute('data-per-page'), 10) || 6;
@@ -1921,50 +1919,6 @@
             window.Gamification.openModal(viewModal.id);
         }
 
-        // ------------------------------------------------ Quiz modal
-        var MODES = {
-            create: { title: 'Create Quiz', subtitle: 'Build a short engagement quiz with instant feedback.', button: 'Create Quiz', toast: 'Quiz created' },
-            edit: { title: 'Edit Quiz', subtitle: 'Update the questions, scoring, rewards and schedule.', button: 'Save Changes', toast: 'Quiz saved' },
-        };
-
-        function isoDate(time) {
-            return new Date(time).toISOString().slice(0, 10);
-        }
-
-        function load(quiz, mode) {
-            modal.querySelector('#gmf-modal-quiz-title').textContent = MODES[mode].title;
-            modal.querySelector('#gmf-modal-quiz-subtitle').textContent = MODES[mode].subtitle;
-            form.querySelector('[data-gmf-quiz-save]').textContent = MODES[mode].button;
-            form.setAttribute('data-gmf-demo-form', MODES[mode].toast);
-            var el = form.elements;
-            el.title.value = quiz ? quiz.title : '';
-            el.description.value = quiz ? quiz.description : '';
-            el.questions.value = quiz ? (quiz.questions || []).map(function (q) {
-                return [q.prompt].concat(q.options.map(function (o, i) { return o + (i === q.correct ? '*' : ''); })).join(' | ');
-            }).join('\n') : '';
-            el.pass_score.value = quiz ? quiz.pass_score : 70;
-            el.attempts_allowed.value = quiz ? quiz.attempts_allowed : 3;
-            el.xp_reward.value = quiz ? quiz.xp_reward : 100;
-            el.perfect_bonus.value = quiz ? quiz.perfect_bonus : 50;
-            el.time_limit.value = quiz && quiz.time_limit !== null ? quiz.time_limit : (quiz ? '' : 5);
-            var start = quiz ? created(quiz) : today;
-            el.start_date.value = isoDate(start);
-            el.end_date.value = isoDate(start + 60 * DAY);
-            el.badge.value = '';
-            el.leaderboard.checked = false;
-        }
-
-        // Capture phase: fill the modal before the shared handler opens it.
-        document.addEventListener('click', function (event) {
-            var opener = event.target.closest('[data-gmf-open-modal="gmf-modal-quiz"]');
-            if (!opener) return;
-            var row = opener.closest('[data-gmf-quiz-row]');
-            if (!row) { load(null, 'create'); return; }
-            var quiz = data(row);
-            if (opener.getAttribute('data-gmf-quiz-action') === 'duplicate') load(Object.assign({}, quiz, { title: quiz.title + ' (Copy)' }), 'create');
-            else load(quiz, 'edit');
-        }, true);
-
         // ------------------------------------------------ Row actions
         table.addEventListener('click', function (event) {
             var trigger = event.target.closest('[data-gmf-row-menu-trigger]');
@@ -2015,6 +1969,465 @@
         rows().forEach(buildMenu);
         window.Gamification.refreshIcons();
         render();
+    }
+
+    // ------------------------------------------------------------ Quiz builder
+    // One static modal for Create, Edit (the row's data-gmf-quiz) and
+    // Duplicate. `questions` is the structured question list - [{uid, text,
+    // options: [{uid, text}], correct: optionUid}] - edited in collapsible
+    // rows (one open at a time) with add / remove / drag or Alt+Arrow
+    // reorder. The learner preview (Question view of the open question, or
+    // Summary view) and all counters are rendered from the form + list.
+    // X / Cancel ask before discarding changes; Save validates inline and
+    // shows the demo toast (Phase 2 - nothing is persisted).
+    function initQuizBuilder() {
+        var form = document.querySelector('[data-gmf-quiz-form]');
+        if (!form) return;
+        var modal = form.closest('.gmf-modal-overlay');
+        var discardModal = document.getElementById('gmf-modal-quiz-discard');
+        var esc = window.Gamification.escapeHtml;
+        var el = form.elements;
+        var list = form.querySelector('[data-gmf-qb-questions]');
+        var addQuestionBtn = form.querySelector('[data-gmf-qb-add-question]');
+        var saveBtn = modal.querySelector('[data-gmf-quiz-save]');
+        var table = document.querySelector('[data-gmf-quizzes-table]');
+        var today = table ? table.getAttribute('data-today') : new Date().toISOString().slice(0, 10);
+        var LIMITS = {
+            minQ: parseInt(form.getAttribute('data-min-questions'), 10) || 2,
+            maxQ: parseInt(form.getAttribute('data-max-questions'), 10) || 10,
+            minO: parseInt(form.getAttribute('data-min-options'), 10) || 2,
+            maxO: parseInt(form.getAttribute('data-max-options'), 10) || 4,
+        };
+        var MODES = {
+            create: { title: 'Create Quiz', subtitle: 'Create an engagement-focused quiz with instant feedback and rewards.', button: 'Save Quiz', toast: 'Quiz created' },
+            edit: { title: 'Edit Quiz', subtitle: 'Update the quiz configuration, questions and rewards.', button: 'Save Changes', toast: 'Quiz saved' },
+        };
+        var mode = 'create';
+        var questions = [];
+        var expanded = null;
+        var view = 'question';
+        var uid = 0;
+        var pristine = '';
+        var dragging = null;
+
+        function whole(value) {
+            return /^\d+$/.test(String(value)) ? Number(value) : null;
+        }
+
+        function addDays(date, days) {
+            return new Date(Date.parse(date + 'T00:00:00Z') + days * 86400000).toISOString().slice(0, 10);
+        }
+
+        function newQuestion(text, options, correctIndex) {
+            var opts = options.map(function (o) { return { uid: ++uid, text: o }; });
+            return { uid: ++uid, text: text, options: opts, correct: opts[correctIndex] ? opts[correctIndex].uid : null };
+        }
+
+        function questionFor(node) {
+            var row = node.closest('.gmf-qb-question');
+            var id = row ? Number(row.getAttribute('data-uid')) : null;
+            return questions.filter(function (q) { return q.uid === id; })[0] || null;
+        }
+
+        function optionFor(q, node) {
+            var row = node.closest('.gmf-qb-option');
+            var id = row ? Number(row.getAttribute('data-uid')) : null;
+            return q.options.filter(function (o) { return o.uid === id; })[0] || null;
+        }
+
+        // ------------------------------------------------ Question list
+        function renderQuestions(focusSelector) {
+            list.innerHTML = questions.map(function (q, i) {
+                var open = q.uid === expanded;
+                var id = 'gmf-qb-q' + q.uid;
+                var options = q.options.map(function (o, j) {
+                    return '<div class="gmf-qb-option" data-uid="' + o.uid + '">' +
+                        '<input type="radio" name="' + id + '-correct" id="' + id + '-o' + o.uid + '-correct" data-role="correct"' + (q.correct === o.uid ? ' checked' : '') + ' aria-label="Mark option ' + (j + 1) + ' as the correct answer">' +
+                        '<input type="text" id="' + id + '-o' + o.uid + '" data-role="option" value="' + esc(o.text) + '" maxlength="120" placeholder="Option ' + (j + 1) + '" aria-label="Question ' + (i + 1) + ', option ' + (j + 1) + '">' +
+                        '<button type="button" class="gmf-qb-icon-btn gmf-qb-icon-btn--danger" data-role="remove-option" aria-label="Remove option ' + (j + 1) + '"' + (q.options.length <= LIMITS.minO ? ' disabled' : '') + '><span data-cb-lucide="trash-2"></span></button>' +
+                        '</div>';
+                }).join('');
+                return '<div class="gmf-qb-question' + (open ? ' is-open' : '') + '" role="listitem" data-uid="' + q.uid + '">' +
+                    '<div class="gmf-qb-question__row">' +
+                    '<span class="gmf-qb-question__handle" data-gmf-qb-drag title="Drag to reorder" aria-hidden="true"><span data-cb-lucide="grip-vertical"></span></span>' +
+                    '<button type="button" class="gmf-qb-question__toggle" data-role="toggle" aria-expanded="' + open + '" aria-controls="' + id + '-editor" title="Alt + ↑/↓ to reorder">' +
+                    '<span class="gmf-qb-question__num">' + (i + 1) + '</span>' +
+                    '<span class="gmf-qb-question__text' + (q.text.trim() ? '' : ' is-empty') + '" data-role="summary">' + esc(q.text.trim() || 'Untitled question') + '</span>' +
+                    '<span class="gmf-qb-question__count">' + q.options.length + ' options</span>' +
+                    '<span class="gmf-qb-question__chevron" data-cb-lucide="chevron-down"></span>' +
+                    '</button>' +
+                    '<button type="button" class="gmf-qb-icon-btn gmf-qb-icon-btn--danger" data-role="remove-question" aria-label="Remove question ' + (i + 1) + '"' + (questions.length <= LIMITS.minQ ? ' disabled' : '') + '><span data-cb-lucide="trash-2"></span></button>' +
+                    '</div>' +
+                    '<div class="gmf-qb-question__editor" id="' + id + '-editor"' + (open ? '' : ' hidden') + '>' +
+                    '<div class="gmf-field"><label for="' + id + '-text">Question</label>' +
+                    '<input type="text" id="' + id + '-text" data-role="text" value="' + esc(q.text) + '" maxlength="255" placeholder="e.g. What is the main purpose of our product?"></div>' +
+                    '<div class="gmf-field"><span class="gmf-field-label">Answer options</span><small>Select the correct answer.</small>' +
+                    '<div class="gmf-qb-options" role="radiogroup" aria-label="Correct answer for question ' + (i + 1) + '">' + options + '</div>' +
+                    '<button type="button" class="gmf-btn gmf-btn--outline gmf-btn--sm gmf-qb-add-option" data-role="add-option"' + (q.options.length >= LIMITS.maxO ? ' disabled' : '') + '><span data-cb-lucide="plus"></span> Add option</button></div>' +
+                    '<p class="gmf-field-error" id="' + id + '-error" hidden></p>' +
+                    '</div></div>';
+            }).join('');
+            [].forEach.call(list.querySelectorAll('[data-cb-lucide]'), function (node) { setLucideIcon(node, node.getAttribute('data-cb-lucide')); });
+            addQuestionBtn.disabled = questions.length >= LIMITS.maxQ;
+            form.querySelector('[data-gmf-qb-question-count]').textContent = questions.length + (questions.length === 1 ? ' question' : ' questions') + ' (minimum ' + LIMITS.minQ + ', maximum ' + LIMITS.maxQ + ')';
+            if (focusSelector) {
+                var target = list.querySelector(focusSelector);
+                if (target) target.focus();
+            }
+        }
+
+        function moveQuestion(q, to) {
+            var from = questions.indexOf(q);
+            if (to < 0 || to >= questions.length || to === from) return;
+            questions.splice(from, 1);
+            questions.splice(to, 0, q);
+            renderQuestions('[data-uid="' + q.uid + '"] [data-role="toggle"]');
+            renderPreview();
+        }
+
+        // ------------------------------------------------ Preview
+        function timeLabel() {
+            if (el.time_unit.value === 'unlimited') return 'Unlimited';
+            var n = whole(el.time_limit.value);
+            return n ? n + ' min' : '— min';
+        }
+
+        function setText(key, text) {
+            [].forEach.call(form.querySelectorAll('[data-gmf-qb-p="' + key + '"]'), function (node) { node.textContent = text; });
+        }
+
+        function renderPreview() {
+            var q = questions.filter(function (x) { return x.uid === expanded; })[0] || questions[0];
+            var index = q ? questions.indexOf(q) : 0;
+            var total = questions.length;
+            var pct = total ? Math.round((index + 1) / total * 100) : 0;
+            setText('progress-label', 'Question ' + (index + 1) + ' of ' + Math.max(total, 1));
+            setText('progress-pct', pct + '%');
+            form.querySelector('[data-gmf-qb-p="progress-bar"]').style.width = pct + '%';
+            var prompt = form.querySelector('[data-gmf-qb-p="prompt"]');
+            prompt.textContent = q && q.text.trim() ? q.text.trim() : 'Your question will appear here.';
+            prompt.classList.toggle('is-placeholder', !(q && q.text.trim()));
+            form.querySelector('[data-gmf-qb-p="answers"]').innerHTML = (q ? q.options : []).map(function (o, j) {
+                var text = o.text.trim();
+                return '<li class="' + (q.correct === o.uid ? 'is-correct' : '') + (text ? '' : ' is-placeholder') + '"><span class="gmf-qb-preview__radio" aria-hidden="true"></span><span>' + esc(text || 'Option ' + (j + 1)) + '</span>' +
+                    (q.correct === o.uid ? '<span class="gmf-sr-only"> (correct answer)</span>' : '') + '</li>';
+            }).join('');
+
+            var xp = whole(el.xp_reward.value) || 0;
+            var perfect = whole(el.perfect_bonus.value) || 0;
+            var pass = whole(el.pass_score.value);
+            var attempts = whole(el.attempts_allowed.value);
+            setText('xp', '+' + xp.toLocaleString('en-US') + ' XP');
+            setText('perfect', perfect ? '+' + perfect.toLocaleString('en-US') + ' XP perfect' : '');
+            setText('time', timeLabel());
+            setText('pass', 'Pass score: ' + (pass === null ? '—' : pass + '%'));
+            setText('pass-long', 'Pass score ' + (pass === null ? '—' : pass + '%'));
+            setText('attempts', attempts ? attempts + (attempts === 1 ? ' attempt allowed' : ' attempts allowed') : 'Attempts not set');
+            setText('question-count', total + (total === 1 ? ' Question' : ' Questions'));
+            var title = form.querySelector('[data-gmf-qb-p="title"]');
+            title.textContent = el.title.value.trim() || 'Your quiz title will appear here.';
+            title.classList.toggle('is-placeholder', !el.title.value.trim());
+            var description = form.querySelector('[data-gmf-qb-p="description"]');
+            description.textContent = el.description.value.trim();
+            description.hidden = !el.description.value.trim();
+            setText('badge', el.badge.value ? 'Badge: ' + el.badge.value : '');
+            form.querySelector('[data-gmf-qb-p-badge]').hidden = !el.badge.value;
+            form.querySelector('[data-gmf-qb-preview-question]').hidden = view !== 'question';
+            form.querySelector('[data-gmf-qb-preview-summary]').hidden = view !== 'summary';
+            // Summary view lists time and pass score itself; the footer keeps the rewards.
+            form.querySelector('[data-gmf-qb-meta-time]').hidden = view === 'summary';
+            form.querySelector('[data-gmf-qb-meta-pass]').hidden = view === 'summary';
+            form.querySelector('[data-gmf-qb-count="title"]').textContent = el.title.value.length + ' / 255';
+            form.querySelector('[data-gmf-qb-count="description"]').textContent = el.description.value.length + ' / 500';
+            el.time_limit.disabled = el.time_unit.value === 'unlimited';
+        }
+
+        // ------------------------------------------------ Validation
+        function setError(control, message, errorId) {
+            if (control) {
+                control.classList.add('is-invalid');
+                control.setAttribute('aria-invalid', 'true');
+            }
+            var node = form.querySelector('#' + (errorId || control.id + '-error'));
+            node.textContent = message;
+            node.hidden = false;
+        }
+
+        function clearError(control) {
+            control.classList.remove('is-invalid');
+            control.removeAttribute('aria-invalid');
+            var node = form.querySelector('#' + control.id + '-error');
+            if (node) { node.textContent = ''; node.hidden = true; }
+        }
+
+        function clearAll() {
+            [].forEach.call(form.querySelectorAll('.is-invalid'), function (n) { n.classList.remove('is-invalid'); n.removeAttribute('aria-invalid'); });
+            [].forEach.call(form.querySelectorAll('.gmf-field-error'), function (n) { n.textContent = ''; n.hidden = true; });
+        }
+
+        function questionProblems(q) {
+            var problems = [];
+            if (!q.text.trim()) problems.push({ field: 'text', message: 'Enter the question text.' });
+            if (q.options.length < LIMITS.minO) problems.push({ message: 'Add at least ' + LIMITS.minO + ' options.' });
+            if (q.options.length > LIMITS.maxO) problems.push({ message: 'Use no more than ' + LIMITS.maxO + ' options.' });
+            var seen = {};
+            q.options.forEach(function (o, j) {
+                var text = o.text.trim().toLowerCase();
+                if (!text) problems.push({ option: o, message: 'Option ' + (j + 1) + ' needs text.' });
+                else if (seen[text]) problems.push({ option: o, message: 'Option ' + (j + 1) + ' repeats option ' + seen[text] + '.' });
+                else seen[text] = j + 1;
+            });
+            if (!q.options.some(function (o) { return o.uid === q.correct; })) problems.push({ message: 'Select the correct answer.' });
+            return problems;
+        }
+
+        function validate() {
+            clearAll();
+            var first = null;
+            function fail(control, message, errorId) {
+                setError(control, message, errorId);
+                if (!first) first = control;
+            }
+            if (!el.title.value.trim()) fail(el.title, 'Enter the quiz title.');
+            if (questions.length < LIMITS.minQ) setError(null, 'Add at least ' + LIMITS.minQ + ' questions.', 'gmf-quiz-questions-error');
+            if (questions.length > LIMITS.maxQ) setError(null, 'Use no more than ' + LIMITS.maxQ + ' questions.', 'gmf-quiz-questions-error');
+            // Open the first question with problems so its errors are visible.
+            var broken = questions.filter(function (q) { return questionProblems(q).length; });
+            if (broken.length && broken.indexOf(questions.filter(function (q) { return q.uid === expanded; })[0]) === -1) {
+                expanded = broken[0].uid;
+                renderQuestions();
+            }
+            broken.forEach(function (q) {
+                var row = list.querySelector('[data-uid="' + q.uid + '"]');
+                var problems = questionProblems(q);
+                row.classList.add('is-invalid');
+                setError(null, problems.map(function (p) { return p.message; }).join(' '), 'gmf-qb-q' + q.uid + '-error');
+                problems.forEach(function (p) {
+                    var control = p.field === 'text' ? row.querySelector('[data-role="text"]') : p.option ? row.querySelector('[data-uid="' + p.option.uid + '"] [data-role="option"]') : null;
+                    if (control && !control.hidden) { control.classList.add('is-invalid'); control.setAttribute('aria-invalid', 'true'); }
+                    if (!first) first = control && q.uid === expanded ? control : row.querySelector('[data-role="toggle"]');
+                });
+            });
+            if (!first && questions.length < LIMITS.minQ) first = addQuestionBtn;
+            var pass = whole(el.pass_score.value);
+            if (pass === null || pass < 1 || pass > 100) fail(el.pass_score, 'Enter a whole number from 1 to 100.');
+            var attempts = whole(el.attempts_allowed.value);
+            if (attempts === null || attempts < 1) fail(el.attempts_allowed, 'Enter 1 or more attempts.');
+            if (el.time_unit.value !== 'unlimited') {
+                var time = whole(el.time_limit.value);
+                if (time === null || time < 1 || time > 180) fail(el.time_limit, 'Enter 1–180 minutes, or choose Unlimited.');
+            }
+            if (whole(el.xp_reward.value) === null) fail(el.xp_reward, 'Enter a whole number of 0 or more.');
+            if (whole(el.perfect_bonus.value) === null) fail(el.perfect_bonus, 'Enter a whole number of 0 or more.');
+            if (!el.start_date.value) fail(el.start_date, 'Choose a start date.');
+            if (!el.end_date.value) fail(el.end_date, 'Choose an end date.');
+            if (el.start_date.value && el.end_date.value && el.end_date.value < el.start_date.value) fail(el.end_date, 'The end date must be on or after the start date.');
+            if (first) first.focus();
+            return !first && !broken.length && questions.length >= LIMITS.minQ;
+        }
+
+        // ------------------------------------------------ Load / dirty state
+        function snapshot() {
+            var values = ['title', 'description', 'pass_score', 'attempts_allowed', 'time_limit', 'time_unit', 'xp_reward', 'perfect_bonus', 'start_date', 'end_date', 'badge'].map(function (name) { return el[name].value; });
+            values.push(el.leaderboard.checked);
+            values.push(questions.map(function (q) {
+                return [q.text, q.options.map(function (o) { return o.text; }), q.options.map(function (o) { return o.uid; }).indexOf(q.correct)];
+            }));
+            return JSON.stringify(values);
+        }
+
+        function load(quiz, nextMode) {
+            mode = nextMode;
+            modal.querySelector('#gmf-modal-quiz-title').textContent = MODES[mode].title;
+            modal.querySelector('#gmf-modal-quiz-subtitle').textContent = MODES[mode].subtitle;
+            saveBtn.textContent = MODES[mode].button;
+            el.title.value = quiz ? quiz.title : '';
+            el.description.value = quiz ? quiz.description : '';
+            el.pass_score.value = quiz ? quiz.pass_score : 70;
+            el.attempts_allowed.value = quiz ? quiz.attempts_allowed : 3;
+            el.time_unit.value = quiz && quiz.time_limit === null ? 'unlimited' : 'min';
+            el.time_limit.value = quiz ? (quiz.time_limit === null ? '' : quiz.time_limit) : 5;
+            el.xp_reward.value = quiz ? quiz.xp_reward : 100;
+            el.perfect_bonus.value = quiz ? quiz.perfect_bonus : 50;
+            el.start_date.value = quiz && quiz.start_date ? quiz.start_date : today;
+            el.end_date.value = quiz && quiz.end_date ? quiz.end_date : addDays(today, 60);
+            el.badge.value = quiz && quiz.badge ? quiz.badge : '';
+            el.leaderboard.checked = quiz ? quiz.leaderboard !== false : true;
+            questions = quiz && quiz.questions && quiz.questions.length
+                ? quiz.questions.map(function (q) { return newQuestion(q.prompt, q.options, q.correct); })
+                : [newQuestion('', ['', ''], 0), newQuestion('', ['', ''], 0)];
+            expanded = questions[0].uid;
+            view = 'question';
+            [].forEach.call(form.querySelectorAll('[data-gmf-qb-view]'), function (b) {
+                var on = b.getAttribute('data-gmf-qb-view') === view;
+                b.classList.toggle('is-active', on);
+                b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+            clearAll();
+            renderQuestions();
+            renderPreview();
+            pristine = snapshot();
+        }
+
+        // Capture phase: fill the builder before the shared modal handler opens it.
+        document.addEventListener('click', function (event) {
+            var opener = event.target.closest('[data-gmf-open-modal="' + modal.id + '"]');
+            if (!opener) return;
+            var row = opener.closest('[data-gmf-quiz-row]');
+            if (!row) { load(null, 'create'); return; }
+            var quiz = JSON.parse(row.getAttribute('data-gmf-quiz'));
+            if (opener.getAttribute('data-gmf-quiz-action') === 'duplicate') load(Object.assign({}, quiz, { title: quiz.title + ' (Copy)' }), 'create');
+            else load(quiz, 'edit');
+        }, true);
+
+        // X / Cancel: confirm before discarding changes (the modal is static,
+        // so the backdrop and Escape never close it).
+        modal.addEventListener('gmf:modal-close-request', function (event) {
+            if (!discardModal || snapshot() === pristine) return;
+            event.preventDefault();
+            window.Gamification.openModal(discardModal.id);
+        });
+        if (discardModal) {
+            discardModal.querySelector('[data-gmf-qb-discard]').addEventListener('click', function () {
+                window.Gamification.closeModal(discardModal);
+                window.Gamification.closeModal(modal);
+                load(null, 'create');
+            });
+        }
+
+        // ------------------------------------------------ Events
+        form.addEventListener('input', function (event) {
+            var target = event.target;
+            var q = target.closest('[data-gmf-qb-questions]') ? questionFor(target) : null;
+            if (q) {
+                var role = target.getAttribute('data-role');
+                if (role === 'text') {
+                    q.text = target.value;
+                    var summary = list.querySelector('[data-uid="' + q.uid + '"] [data-role="summary"]');
+                    summary.textContent = q.text.trim() || 'Untitled question';
+                    summary.classList.toggle('is-empty', !q.text.trim());
+                } else if (role === 'option') {
+                    optionFor(q, target).text = target.value;
+                }
+            }
+            if (target.classList.contains('is-invalid')) clearError(target);
+            if (target === el.start_date || target === el.end_date) { clearError(el.start_date); clearError(el.end_date); }
+            renderPreview();
+        });
+        form.addEventListener('change', function (event) {
+            var target = event.target;
+            if (target.getAttribute('data-role') === 'correct') {
+                var q = questionFor(target);
+                q.correct = optionFor(q, target).uid;
+            }
+            if (target === el.time_unit && target.value === 'unlimited') clearError(el.time_limit);
+            renderPreview();
+        });
+        form.addEventListener('submit', function (event) { event.preventDefault(); });
+
+        form.addEventListener('click', function (event) {
+            var viewBtn = event.target.closest('[data-gmf-qb-view]');
+            if (viewBtn) {
+                view = viewBtn.getAttribute('data-gmf-qb-view');
+                [].forEach.call(form.querySelectorAll('[data-gmf-qb-view]'), function (b) {
+                    var on = b === viewBtn;
+                    b.classList.toggle('is-active', on);
+                    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+                });
+                renderPreview();
+                return;
+            }
+            var control = event.target.closest('button[data-role]');
+            if (!control || !list.contains(control)) return;
+            var q = questionFor(control);
+            var role = control.getAttribute('data-role');
+            if (role === 'toggle') {
+                expanded = expanded === q.uid ? null : q.uid;
+                renderQuestions('[data-uid="' + q.uid + '"] ' + (expanded ? '[data-role="text"]' : '[data-role="toggle"]'));
+                renderPreview();
+            } else if (role === 'remove-question' && questions.length > LIMITS.minQ) {
+                var at = questions.indexOf(q);
+                questions.splice(at, 1);
+                if (expanded === q.uid) expanded = null;
+                var next = questions[Math.min(at, questions.length - 1)];
+                renderQuestions('[data-uid="' + next.uid + '"] [data-role="toggle"]');
+                renderPreview();
+            } else if (role === 'add-option' && q.options.length < LIMITS.maxO) {
+                var o = { uid: ++uid, text: '' };
+                q.options.push(o);
+                renderQuestions('[data-uid="' + o.uid + '"] [data-role="option"]');
+                renderPreview();
+            } else if (role === 'remove-option' && q.options.length > LIMITS.minO) {
+                var option = optionFor(q, control);
+                var idx = q.options.indexOf(option);
+                q.options.splice(idx, 1);
+                if (q.correct === option.uid) q.correct = q.options[0].uid;
+                var focus = q.options[Math.min(idx, q.options.length - 1)];
+                renderQuestions('[data-uid="' + focus.uid + '"] [data-role="option"]');
+                renderPreview();
+            }
+        });
+
+        addQuestionBtn.addEventListener('click', function () {
+            if (questions.length >= LIMITS.maxQ) return;
+            var q = newQuestion('', ['', ''], 0);
+            questions.push(q);
+            expanded = q.uid;
+            form.querySelector('#gmf-quiz-questions-error').hidden = true;
+            renderQuestions('[data-uid="' + q.uid + '"] [data-role="text"]');
+            renderPreview();
+        });
+
+        // Keyboard reorder: Alt + ArrowUp / ArrowDown on a question header.
+        list.addEventListener('keydown', function (event) {
+            if (!event.altKey || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') || !event.target.closest('[data-role="toggle"]')) return;
+            event.preventDefault();
+            var q = questionFor(event.target);
+            moveQuestion(q, questions.indexOf(q) + (event.key === 'ArrowUp' ? -1 : 1));
+        });
+
+        // Drag to reorder (native HTML5 drag and drop, started from the handle).
+        list.addEventListener('mousedown', function (event) {
+            var handle = event.target.closest('[data-gmf-qb-drag]');
+            if (handle) handle.closest('.gmf-qb-question').setAttribute('draggable', 'true');
+        });
+        document.addEventListener('mouseup', function () {
+            if (dragging) return;
+            [].forEach.call(list.querySelectorAll('[draggable]'), function (row) { row.removeAttribute('draggable'); });
+        });
+        list.addEventListener('dragstart', function (event) {
+            if (!event.target.classList || !event.target.classList.contains('gmf-qb-question')) return;
+            dragging = questionFor(event.target);
+            event.dataTransfer.effectAllowed = 'move';
+            try { event.dataTransfer.setData('text/plain', ''); } catch (e) { /* older browsers */ }
+            event.target.classList.add('is-dragging');
+        });
+        list.addEventListener('dragover', function (event) {
+            if (!dragging) return;
+            event.preventDefault();
+            var over = event.target.closest('.gmf-qb-question');
+            var node = list.querySelector('.gmf-qb-question[data-uid="' + dragging.uid + '"]');
+            if (!over || over === node) return;
+            var rect = over.getBoundingClientRect();
+            list.insertBefore(node, event.clientY > rect.top + rect.height / 2 ? over.nextSibling : over);
+        });
+        list.addEventListener('dragend', function () {
+            if (!dragging) return;
+            var moved = dragging;
+            dragging = null;
+            var order = [].map.call(list.children, function (row) { return Number(row.getAttribute('data-uid')); });
+            questions.sort(function (a, b) { return order.indexOf(a.uid) - order.indexOf(b.uid); });
+            renderQuestions('[data-uid="' + moved.uid + '"] [data-role="toggle"]');
+            renderPreview();
+        });
+
+        saveBtn.addEventListener('click', function () {
+            if (!validate()) return;
+            demoSave(MODES[mode].toast);
+            window.Gamification.closeModal(modal);
+        });
+
+        load(null, 'create');
     }
 
     // --------------------------------------------------- Generic demo forms
@@ -3375,6 +3788,7 @@
         initPollsTable();
         initPollEditor();
         initQuizzesTable();
+        initQuizBuilder();
         initDemoForms();
         initManualAdjustment();
         initSettingsForm();

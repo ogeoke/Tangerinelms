@@ -139,7 +139,7 @@ class GamificationAdmController extends AdmController
 
     public function activity()
     {
-        $this->render('activity', ['gmfTitle' => 'Activity / Transactions', 'gmfSubtitle' => 'Full auditable XP and reward ledger.', 'active' => 'activity', 'transactions' => GamificationMockData::transactions()]);
+        $this->render('activity', ['gmfTitle' => 'Activity / Transactions', 'gmfSubtitle' => 'Full auditable XP and reward ledger.', 'active' => 'activity', 'transactions' => GamificationMockData::transactionLedger(), 'transactionsPerPage' => 8]);
     }
 
     public function eventlog()

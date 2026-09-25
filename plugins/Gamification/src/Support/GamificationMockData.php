@@ -934,6 +934,54 @@ class GamificationMockData
         return $decorated;
     }
 
+    /**
+     * Admin Activity / Transactions ledger: transactions() (the approved
+     * reference rows, newest first) followed by older, deterministically
+     * generated history so search, filters, sorting and paging have data to
+     * work on. Each row gains the learner's initials and department and a
+     * reward_type (XP / Badge / Achievement) derived from the reward.
+     */
+    public static function transactionLedger(): array
+    {
+        $rows = self::transactions();
+        $templates = [
+            ['+500 XP', 500, 'Course Completed', 'Leadership Fundamentals completion bonus'],
+            ['+150 XP', 150, 'Quiz Passed', 'High score quiz bonus'],
+            ['+10 XP', 10, 'Daily Login', 'Daily login XP'],
+            ['Badge: Seven Day Streak', null, 'Streak Milestone', 'Seven day streak reward'],
+            ['+200 XP', 200, 'Certificate Issued', 'Certificate earned bonus'],
+            ['Achievement: Pass 5 Assessments', null, 'Quiz Passed', 'Assessment milestone'],
+            ['+300 XP', 300, 'Streak Milestone', 'Seven day streak reward'],
+            ['Badge: Quiz Master', null, 'Quiz Passed', 'High score quiz bonus'],
+            ['+50 XP', 50, 'Learning Object Completed', 'Learning object completion XP'],
+            ['-100 XP', -100, 'Admin Adjustment', '(manual)'],
+        ];
+        $learners = self::learners();
+        $time = strtotime('2026-09-10 17:20');
+        for ($i = 0; $i < 32; $i++) {
+            [$reward, $amount, $source, $rule] = $templates[($i * 7) % count($templates)];
+            $learner = $learners[($i * 3 + 1) % count($learners)];
+            $status = $amount !== null && $amount < 0 ? 'Reversed' : ($i % 9 === 4 ? 'Skipped' : 'Granted');
+            $time -= 3600 * (13 + ($i * 5) % 29);
+            $rows[] = [
+                'learner' => $learner['name'], 'reward' => $reward, 'amount' => $amount, 'source' => $source, 'rule' => $rule,
+                'tenant' => 'Default', 'status' => $status, 'at' => date('Y-m-d H:i', $time),
+                'id' => count($rows) + 1,
+                'evaluated_conditions' => ['Trigger matched: ' . $source, $rule === '(manual)' ? 'Manual adjustment by an administrator' : 'Rule "' . $rule . '" active', $status === 'Skipped' ? 'Frequency limit reached - not awarded' : 'No duplicate-award conflict'],
+            ];
+        }
+        $byName = array_column($learners, null, 'name');
+        foreach ($rows as &$row) {
+            $learner = $byName[$row['learner']] ?? null;
+            $row['initials'] = $learner['initials'] ?? strtoupper(substr($row['learner'], 0, 2));
+            $row['department'] = $learner['department'] ?? '';
+            $row['learner_id'] = $learner['id'] ?? null;
+            $row['reward_type'] = $row['amount'] !== null ? 'XP' : (str_starts_with($row['reward'], 'Achievement') ? 'Achievement' : 'Badge');
+        }
+        unset($row);
+        return $rows;
+    }
+
     public static function activity(): array
     {
         return [

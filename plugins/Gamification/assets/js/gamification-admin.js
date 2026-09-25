@@ -2430,6 +2430,198 @@
         load(null, 'create');
     }
 
+    // ------------------------------------------------ Activity / Transactions
+    // The auditable ledger: search (learner, source, rule), status, reward
+    // type, tenant and date-range filters, sorting and paging, all
+    // client-side over each row's data-gmf-transaction JSON. Export
+    // downloads the filtered rows as CSV; Inspect opens a read-only details
+    // dialog; row menus link to the learner and copy the transaction ID.
+    // Phase 2 mock data - nothing is persisted or sent to a server.
+    function initTransactionsLedger() {
+        var table = document.querySelector('[data-gmf-ledger-table]');
+        if (!table) return;
+        var tbody = table.querySelector('tbody');
+        var esc = window.Gamification.escapeHtml;
+        var f = {
+            search: document.getElementById('gmf-ledger-search'),
+            status: document.getElementById('gmf-ledger-status'),
+            type: document.getElementById('gmf-ledger-type'),
+            tenant: document.getElementById('gmf-ledger-tenant'),
+            from: document.getElementById('gmf-ledger-from'),
+            to: document.getElementById('gmf-ledger-to'),
+            sort: document.getElementById('gmf-ledger-sort'),
+        };
+        var wrap = document.querySelector('[data-gmf-ledger-wrap]');
+        var empty = document.querySelector('[data-gmf-ledger-empty]');
+        var count = document.querySelector('[data-gmf-ledger-count]');
+        var pager = document.querySelector('[data-gmf-ledger-pager]');
+        var perPage = parseInt(table.getAttribute('data-per-page'), 10) || 8;
+        var rowMenu = getRowMenu();
+        var rows = [].slice.call(tbody.querySelectorAll('tr[data-gmf-transaction-row]'));
+        var page = 1;
+        var matched = rows;
+
+        function data(row) {
+            if (!row.gmfData) row.gmfData = JSON.parse(row.getAttribute('data-gmf-transaction'));
+            return row.gmfData;
+        }
+
+        // Badges and achievements carry no XP amount; they sort after XP.
+        function amount(t) {
+            return t.amount === null ? null : Number(t.amount);
+        }
+
+        function compare(a, b) {
+            var x = data(a);
+            var y = data(b);
+            if (f.sort.value === 'oldest') return x.at.localeCompare(y.at);
+            if (f.sort.value === 'highest' || f.sort.value === 'lowest') {
+                var ax = amount(x);
+                var ay = amount(y);
+                if (ax === null || ay === null) return ax === ay ? y.at.localeCompare(x.at) : ax === null ? 1 : -1;
+                return (f.sort.value === 'highest' ? ay - ax : ax - ay) || y.at.localeCompare(x.at);
+            }
+            return y.at.localeCompare(x.at);
+        }
+
+        function render() {
+            var query = f.search.value.trim().toLowerCase();
+            var from = f.from.value;
+            var to = f.to.value;
+            rows.sort(compare).forEach(function (row) { tbody.appendChild(row); });
+            matched = rows.filter(function (row) {
+                var t = data(row);
+                var day = t.at.slice(0, 10);
+                return (!f.status.value || t.status === f.status.value)
+                    && (!f.type.value || t.reward_type === f.type.value)
+                    && (!f.tenant.value || t.tenant === f.tenant.value)
+                    && (!from || day >= from)
+                    && (!to || day <= to)
+                    && (!query || (t.learner + ' ' + t.source + ' ' + t.rule).toLowerCase().indexOf(query) !== -1);
+            });
+            var pages = Math.max(1, Math.ceil(matched.length / perPage));
+            if (page > pages) page = pages;
+            var start = (page - 1) * perPage;
+            var visible = matched.slice(start, start + perPage);
+            rows.forEach(function (row) { row.hidden = visible.indexOf(row) === -1; });
+            count.textContent = matched.length
+                ? 'Showing ' + (start + 1) + '–' + (start + visible.length) + ' of ' + matched.length.toLocaleString('en-US') + (matched.length === 1 ? ' transaction' : ' transactions')
+                : 'Showing 0 of 0 transactions';
+            wrap.hidden = matched.length === 0;
+            empty.hidden = matched.length !== 0;
+            renderPager(pager, page, pages);
+        }
+
+        function reset() {
+            ['search', 'status', 'type', 'tenant', 'from', 'to'].forEach(function (key) { f[key].value = ''; });
+            f.sort.value = 'newest';
+            page = 1;
+            render();
+            f.search.focus();
+        }
+
+        f.search.addEventListener('input', function () { page = 1; render(); });
+        ['status', 'type', 'tenant', 'from', 'to', 'sort'].forEach(function (key) {
+            f[key].addEventListener('change', function () { page = 1; render(); });
+        });
+        pager.addEventListener('click', function (event) {
+            var btn = event.target.closest('button[data-page]');
+            if (!btn || btn.disabled) return;
+            page = parseInt(btn.getAttribute('data-page'), 10);
+            render();
+        });
+        document.addEventListener('click', function (event) {
+            if (event.target.closest('[data-gmf-ledger-reset]')) reset();
+        });
+
+        // ------------------------------------------------ Export (CSV of the filtered ledger)
+        function csvCell(value) {
+            var text = value === null || value === undefined ? '' : String(value);
+            return /[",\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+        }
+        document.querySelector('[data-gmf-ledger-export]').addEventListener('click', function () {
+            var header = ['ID', 'Learner', 'Department', 'Reward', 'Reward type', 'Source', 'Rule', 'Tenant', 'Status', 'Date'];
+            var lines = [header.join(',')].concat(matched.map(function (row) {
+                var t = data(row);
+                return [t.id, t.learner, t.department, t.reward, t.reward_type, t.source, t.rule, t.tenant, t.status, t.at].map(csvCell).join(',');
+            }));
+            var blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+            var link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'gamification-transactions.csv';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
+            window.Gamification.toast({ kind: 'xp', eyebrow: 'Export', title: matched.length + (matched.length === 1 ? ' transaction' : ' transactions') + ' exported', body: 'CSV of the current filters, built from the Phase 2 mock data.', major: false });
+        });
+
+        // ------------------------------------------------ Header "..." menu
+        var moreBtn = document.querySelector('[data-gmf-ledger-more]');
+        moreBtn.setAttribute('data-gmf-menu-offset', '6');
+        moreBtn.parentElement.addEventListener('click', function (event) {
+            if (event.target.closest('[data-gmf-ledger-more]')) {
+                event.preventDefault();
+                event.stopPropagation();
+                rowMenu.toggle(moreBtn);
+                return;
+            }
+            var item = event.target.closest('[data-gmf-ledger-menu]');
+            if (!item) return;
+            rowMenu.close();
+            if (item.getAttribute('data-gmf-ledger-menu') === 'reset') reset();
+            else {
+                moreBtn.focus();
+                window.Gamification.toast({ kind: 'xp', eyebrow: 'Demo only', title: 'Ledger is up to date', body: 'This Phase 2 preview uses mock transactions.', major: false });
+            }
+        });
+
+        // ------------------------------------------------ Inspect + row menus
+        var modal = document.getElementById('gmf-modal-transaction');
+        function inspect(row) {
+            var t = data(row);
+            modal.querySelector('#gmf-modal-transaction-title').textContent = 'Transaction #' + t.id;
+            var facts = [
+                ['Learner', esc(t.learner) + (t.department ? ' <span class="gmf-muted-ink">· ' + esc(t.department) + '</span>' : '')],
+                ['Reward', row.querySelector('.gmf-reward-pill').outerHTML],
+                ['Reward type', esc(t.reward_type)],
+                ['Source', esc(t.source)],
+                ['Rule', esc(t.rule)],
+                ['Tenant', esc(t.tenant)],
+                ['Status', row.querySelector('[data-label="Status"] .gmf-chip').outerHTML],
+                ['Date / time', esc(t.at)],
+                ['Transaction ID', '#' + esc(String(t.id))],
+            ];
+            modal.querySelector('[data-gmf-transaction-facts]').innerHTML = facts.map(function (pair) {
+                return '<div><dt>' + pair[0] + '</dt><dd>' + pair[1] + '</dd></div>';
+            }).join('');
+            modal.querySelector('[data-gmf-transaction-conditions]').innerHTML = (t.evaluated_conditions || []).map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('');
+            window.Gamification.openModal(modal.id);
+        }
+
+        table.addEventListener('click', function (event) {
+            var trigger = event.target.closest('[data-gmf-row-menu-trigger]');
+            if (trigger) {
+                event.preventDefault();
+                event.stopPropagation();
+                rowMenu.toggle(trigger);
+                return;
+            }
+            var row = event.target.closest('tr[data-gmf-transaction-row]');
+            if (!row) return;
+            if (event.target.closest('[data-gmf-transaction-inspect]')) inspect(row);
+            else if (event.target.closest('[data-gmf-transaction-copy]')) {
+                rowMenu.close();
+                var id = '#' + data(row).id;
+                if (navigator.clipboard) navigator.clipboard.writeText(id).catch(function () {});
+                row.querySelector('[data-gmf-row-menu-trigger]').focus();
+                window.Gamification.toast({ kind: 'xp', eyebrow: 'Copied', title: 'Transaction ' + id, body: 'The transaction ID is on your clipboard.', major: false });
+            }
+        });
+
+        render();
+    }
+
     // --------------------------------------------------- Generic demo forms
     function initDemoForms() {
         document.querySelectorAll('[data-gmf-demo-form]').forEach(function (form) {
@@ -4040,6 +4232,7 @@
         initQuizBuilder();
         initDemoForms();
         initLearnersAdmin();
+        initTransactionsLedger();
         initSettingsForm();
         initLevelForm();
         initLevelsTable();

@@ -1,8 +1,8 @@
 .admin-dashboard {
     --dash-page: #f7f9fc;
     --dash-surface: #ffffff;
-    --dash-text: #10244a;
-    --dash-heading: #082b63;
+    --dash-text: color-mix(in srgb, var(--color-primary) 70%, black 30%);
+    --dash-heading: color-mix(in srgb, var(--color-primary) 85%, black 15%);
     --dash-muted: #687792;
     --dash-border: #e5eaf1;
     color-scheme: light;

@@ -42,14 +42,20 @@
                         <i data-lucide="maximize" class="header-icon" aria-hidden="true"></i>
                     </a>
                 </li>
+
+                <!-- Network Status (Wifi Toggle) -->
+                {% include 'partials/network-status.html.twig' %}
+
+                <!-- Theme Toggle -->
+                {% include 'partials/theme_toggle.html.twig' %}
+
                 <!-- Notifications -->
                 {{ Layout_getUserNotifications()|raw }}
 
+                <!-- 1Gov Apps -->
                 {% if Util_use1GovBranding() %}
                 {% include 'partials/onegov_app_switcher.html.twig' %}
                 {% endif %}
-
-                {% include 'partials/network-status.html.twig' %}
 
                 <!-- User Account-->
                 {{ Layout_getZone('profile') }}

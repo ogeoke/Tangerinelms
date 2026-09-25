@@ -2,7 +2,7 @@
 	{% set onegov_toggles = Util_get1GovToggles() %}
 	{% if onegov_toggles is not empty %}
 		<li class="dropdown onegov-app-switcher">
-			<a href="#" class="waves-effect waves-light bg-theme nav-link dropdown-toggle onegov-header-toggle" data-bs-toggle="dropdown" title="1Gov Apps" aria-expanded="false">
+			<a href="#" class="waves-effect waves-light bg-theme nav-link dropdown-toggle onegov-header-toggle" data-bs-toggle="dropdown" title="1Gov Apps" aria-label="1Gov Apps" aria-expanded="false">
 				<i data-lucide="layout-grid" class="onegov-switcher-icon header-icon" aria-hidden="true"></i>
 			</a>
 			<div class="dropdown-menu dropdown-menu-end onegov-app-switcher-menu animated flipInX">
@@ -20,6 +20,11 @@
 					<div class="onegov-app-switcher-divider"></div>
 					<div class="onegov-admin-btn-wrapper">
 						<a href="{{ onegov_toggles.adminUI.url }}" class="onegov-admin-btn" rel="noopener noreferrer">
+							<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+								 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+								 stroke-linejoin="round" class="lucide lucide-shield onegov-admin-icon" aria-hidden="true">
+								<path d="M20 13c0 5-3.5 7.5-8 8.5-4.5-1-8-3.5-8-8.5V6a1 1 0 0 1 1-1c2 0 4.5-1.2 7-3 2.5 1.8 5 3 7 3a1 1 0 0 1 1 1z"></path>
+							</svg>
 							{{ onegov_toggles.adminUI.name }}
 						</a>
 					</div>

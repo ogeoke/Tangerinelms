@@ -44,10 +44,12 @@ class Announcements_API extends API
                     continue;
                 }
 
+                $body = Layout::cleanSlashes((string)$row['description']);
                 $items[] = [
                     'id' => $id,
                     'title' => Layout::cleanSlashes((string)$row['title']),
-                    'body' => html_entity_decode(strip_tags(Layout::cleanSlashes((string)$row['description']))),
+                    'body' => $this->absolutizeUrls($body),
+                    'bodyText' => trim(html_entity_decode(strip_tags($body), ENT_QUOTES | ENT_HTML5, 'UTF-8')),
                     'author' => (string)$row['author'],
                     'category' => (string)$row['courseName'],
                     'source' => 'LMS',
@@ -163,6 +165,44 @@ class Announcements_API extends API
             . ' AND idCourse IN (' . implode(',', $courses) . ')');
 
         return $result && sql_num_rows($result) > 0;
+    }
+
+    /** Rewrite relative media/link URLs in editor HTML so clients outside the web app can load them. */
+    private function absolutizeUrls(string $html): string
+    {
+        if ($html === '') {
+            return $html;
+        }
+
+        $base = rtrim((string)\FormaLms\lib\Get::site_url(), '/') . '/';
+        $parts = parse_url($base);
+        $origin = isset($parts['scheme'], $parts['host'])
+            ? $parts['scheme'] . '://' . $parts['host'] . (isset($parts['port']) ? ':' . $parts['port'] : '')
+            : rtrim($base, '/');
+
+        $resolve = static function (string $url) use ($base, $origin): string {
+            $url = trim($url);
+            if ($url === '' || preg_match('#^([a-z][a-z0-9+.-]*:|//|\#)#i', $url)) {
+                return $url;
+            }
+            if ($url[0] === '/') {
+                return $origin . $url;
+            }
+
+            return $base . preg_replace('#^(\.\.?/)+#', '', $url);
+        };
+
+        $html = preg_replace_callback(
+            '#\b(src|href|poster|data)\s*=\s*(["\'])(.*?)\2#is',
+            static fn ($m) => $m[1] . '=' . $m[2] . $resolve($m[3]) . $m[2],
+            $html
+        );
+
+        return preg_replace_callback(
+            '#url\(\s*(["\']?)(.*?)\1\s*\)#i',
+            static fn ($m) => 'url(' . $m[1] . $resolve($m[2]) . $m[1] . ')',
+            $html
+        );
     }
 
     private function listResponse(array $items, int $page, int $limit): array

@@ -340,6 +340,11 @@ $this->widget('dialog', ['id' => 'certificate_dialog', 'width' => '700px', 'dyna
 
         function opts(isMonthly) {
             var showEveryMonth = isMonthly && window.matchMedia('(min-width: 1200px)').matches;
+            var bodyStyles = getComputedStyle(document.body);
+            var chartText = bodyStyles.getPropertyValue('--theme-chart-text').trim() || '#758197';
+            var chartGrid = bodyStyles.getPropertyValue('--theme-chart-grid').trim() || '#edf0f4';
+            var chartLegendText = bodyStyles.getPropertyValue('--theme-chart-text').trim() || '#52627d';
+
             return {
                 responsive: true,
                 maintainAspectRatio: false,
@@ -352,25 +357,25 @@ $this->widget('dialog', ['id' => 'certificate_dialog', 'width' => '700px', 'dyna
                         usePointStyle: true,
                         boxWidth: 10,
                         fontSize: 10,
-                        fontColor: '#52627d',
+                        fontColor: chartLegendText,
                         padding: 20
                     }
                 },
                 scales: {
                     xAxes: [{
                         ticks: {
-                            fontColor: '#758197',
+                            fontColor: chartText,
                             fontSize: 9,
                             maxRotation: 0,
                             minRotation: 0,
                             autoSkip: !showEveryMonth,
                             maxTicksLimit: 12
                         },
-                        gridLines: {color: '#edf0f4', zeroLineColor: '#e4e9f0'}
+                        gridLines: {color: chartGrid, zeroLineColor: chartGrid}
                     }],
                     yAxes: [{
-                        ticks: {beginAtZero: true, precision: 0, fontColor: '#758197'},
-                        gridLines: {color: '#edf0f4', zeroLineColor: '#e4e9f0'}
+                        ticks: {beginAtZero: true, precision: 0, fontColor: chartText},
+                        gridLines: {color: chartGrid, zeroLineColor: chartGrid}
                     }]
                 }
             };
@@ -457,5 +462,13 @@ $this->widget('dialog', ['id' => 'certificate_dialog', 'width' => '700px', 'dyna
         document.getElementById('course-period').onchange = function () {
             courses(parseInt(this.value, 10));
         };
+
+        document.addEventListener('forma:themechange', function () {
+            primary = getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim() || '#2563eb';
+            var regDays = parseInt(document.getElementById('registration-period').value, 10) || 365;
+            var courseDays = parseInt(document.getElementById('course-period').value, 10) || 365;
+            reg(regDays);
+            courses(courseDays);
+        });
     })();
 </script>

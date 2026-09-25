@@ -1088,8 +1088,8 @@
    Badge Catalog): title/subtitle left, search/filters/create right. */
 
 .gmf-kpi-card--summary .gmf-kpi-card__icon {
-    width: 64px;
-    height: 64px;
+    width: 56px;
+    height: 56px;
     border-radius: var(--gmf-radius-md);
 }
 
@@ -1099,7 +1099,7 @@
 }
 
 .gmf-kpi-card--summary .gmf-kpi-card__value {
-    font-size: 22px;
+    font-size: 20px;
 }
 
 .gmf-kpi-card--summary .gmf-kpi-card__label {
@@ -8024,14 +8024,14 @@
 .gmf-kpi-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
+    gap: 10px;
     margin-bottom: 20px;
 }
 
 .gmf-kpi-card {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 10px;
     background: var(--gmf-surface);
     border: 1px solid var(--gmf-border);
     border-radius: var(--gmf-radius-lg);

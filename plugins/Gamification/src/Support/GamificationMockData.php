@@ -346,7 +346,7 @@ class GamificationMockData
             ['key' => 'total_badges', 'value' => (string)count(self::badgeCatalog()), 'label' => 'Total badges', 'context' => 'Across all categories', 'icon' => 'award', 'tone' => 'blue', 'value_first' => true],
             ['key' => 'learners_with_badge', 'value' => number_format(3842), 'label' => 'Learners earned a badge', 'context' => '62% of active learners', 'icon' => 'users', 'tone' => 'green', 'value_first' => true],
             ['key' => 'most_earned_badge', 'value' => 'Seven Day Streak', 'label' => 'Most earned badge', 'context' => number_format(1240) . ' learners (32%)', 'icon' => 'trophy', 'tone' => 'yellow', 'value_first' => true],
-            ['key' => 'badge_engagement', 'value' => '+26%', 'label' => 'Badge engagement', 'context' => 'vs. last 30 days', 'icon' => 'chart-no-axes-column-increasing', 'tone' => 'purple', 'value_first' => false],
+            ['key' => 'badge_engagement', 'value' => '+26%', 'label' => 'Badge engagement', 'context' => 'vs. last 30 days', 'icon' => 'chart-no-axes-column-increasing', 'tone' => 'purple', 'value_first' => true],
         ];
     }
 

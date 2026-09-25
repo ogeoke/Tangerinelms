@@ -103,26 +103,92 @@ $pollCount = count($polls);
     </div>
 </section>
 
-<?php // Create / Edit (initPollsTable fills it; Save shows the demo toast). ?>
-<?php gmf_modal_open('gmf-modal-poll', 'Create Poll', 'Ask learners a quick question and reward them for answering.'); ?>
-<form data-gmf-demo-form="Poll saved" data-gmf-poll-form>
-    <div class="gmf-field"><label for="gmf-poll-question">Question</label><input type="text" id="gmf-poll-question" name="question" placeholder="e.g. Which learning format do you enjoy most?" data-gmf-autofocus></div>
-    <div class="gmf-field"><label for="gmf-poll-description">Description (optional)</label><textarea id="gmf-poll-description" name="description" rows="2"></textarea></div>
-    <div class="gmf-field"><label for="gmf-poll-options">Options (one per line)</label><textarea id="gmf-poll-options" name="options" rows="4" placeholder="Short video lessons&#10;Interactive scenarios&#10;Live classroom sessions"></textarea></div>
-    <div class="gmf-field-row">
-        <div class="gmf-field"><label for="gmf-poll-start">Start date</label><input type="date" id="gmf-poll-start" name="start_date"></div>
-        <div class="gmf-field"><label for="gmf-poll-end">End date</label><input type="date" id="gmf-poll-end" name="end_date"></div>
-        <div class="gmf-field"><label for="gmf-poll-xp">XP reward</label><input type="number" id="gmf-poll-xp" name="xp_reward" min="0" step="5"></div>
+<?php
+// Create / Edit Poll: one static modal (backdrop and Escape don't close it)
+// with the form on the left and a live learner preview on the right. The
+// options list, validation and preview live in initPollEditor
+// (gamification-admin.js); Save shows the demo toast - nothing is persisted.
+gmf_modal_open('gmf-modal-poll', 'Create Poll', 'Create a lightweight question to encourage learner participation.', 'xl', 'gmf-modal--poll-editor', ['static' => true]);
+?>
+<form class="gmf-poll-editor" data-gmf-poll-form novalidate data-max-options="6" data-option-max="100">
+    <div class="gmf-poll-editor__main">
+        <div class="gmf-field">
+            <label for="gmf-poll-question">Question <span class="gmf-required" aria-hidden="true">*</span></label>
+            <input type="text" id="gmf-poll-question" name="question" maxlength="255" placeholder="e.g. Which learning format do you enjoy most?" aria-required="true" aria-describedby="gmf-poll-question-help gmf-poll-question-count gmf-poll-question-error" data-gmf-autofocus>
+            <p class="gmf-field-error" id="gmf-poll-question-error" hidden></p>
+            <div class="gmf-field-meta">
+                <small id="gmf-poll-question-help">Keep it clear and engaging so learners understand what they&rsquo;re voting on.</small>
+                <small class="gmf-char-count" id="gmf-poll-question-count" data-gmf-poll-count="question">0 / 255</small>
+            </div>
+        </div>
+        <div class="gmf-field">
+            <label for="gmf-poll-description">Description (optional)</label>
+            <textarea id="gmf-poll-description" name="description" rows="3" maxlength="500" placeholder="e.g. Help us improve the learning experience." aria-describedby="gmf-poll-description-count"></textarea>
+            <div class="gmf-field-meta">
+                <small class="gmf-char-count" id="gmf-poll-description-count" data-gmf-poll-count="description">0 / 500</small>
+            </div>
+        </div>
+        <div class="gmf-field gmf-poll-editor__options" role="group" aria-labelledby="gmf-poll-options-label" aria-describedby="gmf-poll-options-help gmf-poll-options-error">
+            <span class="gmf-field-label" id="gmf-poll-options-label">Poll options <span class="gmf-required" aria-hidden="true">*</span></span>
+            <small id="gmf-poll-options-help">Enter each option separately. Drag the handle (or press Alt + &uarr;/&darr;) to reorder.</small>
+            <div class="gmf-poll-options" data-gmf-poll-options role="list"></div>
+            <p class="gmf-field-error" id="gmf-poll-options-error" hidden></p>
+            <button type="button" class="gmf-btn gmf-btn--outline gmf-btn--sm gmf-poll-options__add" data-gmf-poll-add-option><i data-lucide="plus" aria-hidden="true"></i> Add option</button>
+        </div>
+        <?php gmf_callout('info', 'Option tips', ['Use 2–6 clear and distinct options.', 'Keep option text concise (max 100 characters each).']); ?>
+        <div class="gmf-poll-editor__schedule">
+            <div class="gmf-field">
+                <label for="gmf-poll-start">Start date <span class="gmf-required" aria-hidden="true">*</span></label>
+                <input type="date" id="gmf-poll-start" name="start_date" aria-required="true" aria-describedby="gmf-poll-start-help gmf-poll-start-error">
+                <small id="gmf-poll-start-help">When the poll becomes active.</small>
+                <p class="gmf-field-error" id="gmf-poll-start-error" hidden></p>
+            </div>
+            <div class="gmf-field">
+                <label for="gmf-poll-end">End date <span class="gmf-required" aria-hidden="true">*</span></label>
+                <input type="date" id="gmf-poll-end" name="end_date" aria-required="true" aria-describedby="gmf-poll-end-help gmf-poll-end-error">
+                <small id="gmf-poll-end-help">When the poll will close.</small>
+                <p class="gmf-field-error" id="gmf-poll-end-error" hidden></p>
+            </div>
+            <div class="gmf-field">
+                <label for="gmf-poll-xp">XP reward <span class="gmf-required" aria-hidden="true">*</span></label>
+                <input type="number" id="gmf-poll-xp" name="xp_reward" min="0" step="5" inputmode="numeric" aria-required="true" aria-describedby="gmf-poll-xp-help gmf-poll-xp-error">
+                <small id="gmf-poll-xp-help">Points awarded for participating.</small>
+                <p class="gmf-field-error" id="gmf-poll-xp-error" hidden></p>
+            </div>
+        </div>
+        <div class="gmf-poll-editor__toggles">
+            <div class="gmf-toggle-row"><div><strong id="gmf-poll-anon-label">Anonymous</strong><span id="gmf-poll-anon-help">Hide learner identity in results</span></div><label class="gmf-switch"><input type="checkbox" name="anonymous" aria-labelledby="gmf-poll-anon-label" aria-describedby="gmf-poll-anon-help"><span class="gmf-switch__track"></span></label></div>
+            <div class="gmf-toggle-row"><div><strong id="gmf-poll-multi-label">Allow multiple selections</strong><span id="gmf-poll-multi-help">Learners can pick more than one option</span></div><label class="gmf-switch"><input type="checkbox" name="multiple" aria-labelledby="gmf-poll-multi-label" aria-describedby="gmf-poll-multi-help"><span class="gmf-switch__track"></span></label></div>
+            <div class="gmf-toggle-row"><div><strong id="gmf-poll-results-label">Show results to learners</strong><span id="gmf-poll-results-help">After they respond</span></div><label class="gmf-switch"><input type="checkbox" name="show_results" aria-labelledby="gmf-poll-results-label" aria-describedby="gmf-poll-results-help"><span class="gmf-switch__track"></span></label></div>
+        </div>
     </div>
-    <div class="gmf-toggle-row"><div><strong>Anonymous</strong><span>Hide learner identity in results</span></div><label class="gmf-switch"><input type="checkbox" name="anonymous" aria-label="Anonymous"><span class="gmf-switch__track"></span></label></div>
-    <div class="gmf-toggle-row"><div><strong>Allow multiple selections</strong><span>Learners can pick more than one option</span></div><label class="gmf-switch"><input type="checkbox" name="multiple" aria-label="Allow multiple selections"><span class="gmf-switch__track"></span></label></div>
-    <div class="gmf-toggle-row"><div><strong>Show results to learners</strong><span>After they respond</span></div><label class="gmf-switch"><input type="checkbox" name="show_results" aria-label="Show results to learners"><span class="gmf-switch__track"></span></label></div>
-    <div class="gmf-modal__foot" style="padding:16px 0 0;border-top:none;">
-        <button type="button" class="gmf-btn gmf-btn--ghost" data-gmf-close-modal>Cancel</button>
-        <button class="gmf-btn" type="submit" data-gmf-poll-save>Create Poll</button>
-    </div>
+
+    <aside class="gmf-cb-preview gmf-poll-editor__preview" aria-labelledby="gmf-poll-preview-title">
+        <div class="gmf-cb-preview__head">
+            <span class="gmf-cb-preview__eye" aria-hidden="true"><i data-lucide="eye"></i></span>
+            <div><h5 id="gmf-poll-preview-title">Poll Preview</h5><p>This is how the poll will appear to learners.</p></div>
+        </div>
+        <div class="gmf-cb-card gmf-poll-preview" aria-live="polite">
+            <span class="gmf-poll-preview__icon gmf-pastel-violet" aria-hidden="true"><i data-lucide="chart-column"></i></span>
+            <strong class="gmf-poll-preview__question" data-gmf-poll-preview="question"></strong>
+            <p class="gmf-poll-preview__description" data-gmf-poll-preview="description"></p>
+            <p class="gmf-poll-preview__hint" data-gmf-poll-preview="hint"></p>
+            <ul class="gmf-poll-preview__options" data-gmf-poll-preview="options"></ul>
+            <div class="gmf-poll-preview__meta">
+                <span class="gmf-poll-preview__xp"><span class="gmf-poll-preview__xp-icon" aria-hidden="true"><i data-lucide="trophy"></i></span> <strong data-gmf-poll-preview="xp"></strong></span>
+                <span><i data-lucide="calendar-days" aria-hidden="true"></i> <span data-gmf-poll-preview="dates"></span></span>
+            </div>
+            <div class="gmf-poll-preview__meta">
+                <span><i data-lucide="users" aria-hidden="true"></i> Open to all learners</span>
+                <span data-gmf-poll-preview="anonymous" hidden><i data-lucide="eye-off" aria-hidden="true"></i> Anonymous responses</span>
+            </div>
+        </div>
+    </aside>
 </form>
-<?php gmf_modal_close(); ?>
+<?php gmf_modal_close(
+    '<button type="button" class="gmf-btn gmf-btn--ghost" data-gmf-close-modal>Cancel</button>'
+    . '<button type="button" class="gmf-btn" data-gmf-poll-save>Save Poll</button>'
+); ?>
 
 <?php // View Results (read-only). ?>
 <?php gmf_modal_open('gmf-modal-poll-results', 'Poll results', ''); ?>

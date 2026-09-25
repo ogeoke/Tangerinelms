@@ -1868,6 +1868,336 @@
     }
 }
 
+/* -------------------------------------------------------------------- Poll editor
+   Create / Edit Poll modal: form (about 58%) beside a live learner preview
+   that reuses the Challenge Builder preview panel (.gmf-cb-preview /
+   .gmf-cb-card) and the shared callout; stacked below 900px. */
+
+.gmf-modal.gmf-modal--poll-editor {
+    width: 94vw;
+    max-width: 1200px;
+    max-height: 92vh;
+}
+
+.gmf-modal--poll-editor .gmf-modal__head h3 {
+    font-size: 20px;
+}
+
+.gmf-modal--poll-editor .gmf-modal__body {
+    flex: 1;
+    padding: 20px 22px 22px;
+}
+
+.gmf-modal--poll-editor .gmf-modal__foot .gmf-btn {
+    min-width: 96px;
+    justify-content: center;
+}
+
+.gmf-poll-editor [hidden] {
+    display: none !important;
+}
+
+.gmf-poll-editor {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.gmf-poll-editor__main {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+.gmf-poll-editor .gmf-field {
+    margin-bottom: 0;
+}
+
+.gmf-poll-editor .gmf-field input[type="text"], .gmf-poll-editor .gmf-field input[type="number"],
+.gmf-poll-editor .gmf-field input[type="date"] {
+    height: 42px;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.gmf-poll-editor textarea {
+    font-family: inherit;
+}
+
+.gmf-poll-editor .gmf-field-meta {
+    align-items: baseline;
+}
+
+.gmf-poll-editor .gmf-field-meta .gmf-char-count:only-child {
+    margin-left: auto;
+}
+
+.gmf-poll-editor__options > small {
+    margin-top: -2px;
+}
+
+.gmf-poll-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.gmf-poll-choice__row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.gmf-poll-choice__row input {
+    flex: 1;
+    min-width: 0;
+}
+
+.gmf-poll-choice .gmf-field-error {
+    margin: 4px 0 0 30px;
+}
+
+.gmf-poll-choice.is-dragging {
+    opacity: .5;
+}
+
+.gmf-poll-choice__handle {
+    display: inline-flex;
+    width: 20px;
+    justify-content: center;
+    color: #9aa1ad;
+    cursor: grab;
+}
+
+.gmf-poll-choice__handle svg {
+    width: 18px;
+    height: 18px;
+}
+
+.gmf-poll-choice__remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border: 1px solid var(--gmf-border);
+    border-radius: var(--gmf-radius-sm);
+    background: var(--gmf-surface);
+    color: var(--gmf-danger);
+    cursor: pointer;
+}
+
+.gmf-poll-choice__remove:hover:not(:disabled) {
+    background: var(--gmf-danger-soft);
+}
+
+.gmf-poll-choice__remove:disabled {
+    color: #c3c8d1;
+    cursor: not-allowed;
+}
+
+.gmf-poll-choice__remove:focus-visible {
+    outline: 2px solid var(--gmf-primary);
+    outline-offset: 2px;
+}
+
+.gmf-poll-choice__remove svg {
+    width: 17px;
+    height: 17px;
+}
+
+.gmf-poll-options__add {
+    align-self: flex-start;
+    margin-top: 12px;
+}
+
+.gmf-poll-editor__schedule {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+    padding-top: 18px;
+    border-top: 1px solid var(--gmf-border);
+}
+
+.gmf-poll-editor__toggles {
+    border-top: 1px solid var(--gmf-border);
+}
+
+.gmf-poll-editor__toggles .gmf-toggle-row {
+    gap: 16px;
+    padding: 12px 0;
+}
+
+.gmf-poll-editor__toggles .gmf-toggle-row strong {
+    margin-bottom: 2px;
+}
+
+.gmf-poll-editor__toggles .gmf-switch {
+    flex-shrink: 0;
+}
+
+.gmf-poll-editor__preview {
+    position: sticky;
+    top: 0;
+}
+
+.gmf-poll-preview__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 16px;
+    border-radius: 16px;
+}
+
+.gmf-poll-preview__icon svg {
+    width: 30px;
+    height: 30px;
+}
+
+.gmf-poll-preview__question {
+    display: block;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--gmf-ink);
+    overflow-wrap: anywhere;
+}
+
+.gmf-poll-preview__question.is-placeholder {
+    color: var(--gmf-ink-soft);
+    font-weight: 600;
+}
+
+.gmf-poll-preview__description {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--gmf-ink-soft);
+    overflow-wrap: anywhere;
+}
+
+.gmf-poll-preview__hint {
+    margin: 14px 0 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-poll-preview__options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.gmf-poll-preview__options li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    border: 1px solid var(--gmf-border);
+    border-radius: var(--gmf-radius-sm);
+    font-size: 13.5px;
+    color: var(--gmf-ink);
+    overflow-wrap: anywhere;
+}
+
+.gmf-poll-preview__options li.is-placeholder {
+    color: var(--gmf-ink-soft);
+    border-style: dashed;
+}
+
+.gmf-poll-preview__indicator {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    border: 2px solid #b5bcc7;
+    border-radius: 50%;
+}
+
+.gmf-poll-preview__options.is-multiple .gmf-poll-preview__indicator {
+    border-radius: 5px;
+}
+
+.gmf-poll-preview__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 18px;
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-poll-preview__meta + .gmf-poll-preview__meta {
+    margin-top: 10px;
+}
+
+.gmf-poll-preview__meta > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.gmf-poll-preview__meta svg {
+    width: 17px;
+    height: 17px;
+}
+
+.gmf-poll-preview__xp strong {
+    color: var(--gmf-ink);
+}
+
+.gmf-poll-preview__xp-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: #fef3c7;
+    color: #d97706;
+}
+
+.gmf-poll-preview__xp-icon svg {
+    width: 15px;
+    height: 15px;
+}
+
+@media (max-width: 900px) {
+    .gmf-poll-editor {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .gmf-poll-editor__preview {
+        position: static;
+    }
+}
+
+@media (max-width: 640px) {
+    .gmf-modal.gmf-modal--poll-editor {
+        width: 100%;
+        height: 100%;
+        max-height: 100%;
+    }
+
+    .gmf-modal--poll-editor .gmf-modal__body {
+        padding: 16px;
+    }
+
+    .gmf-poll-editor__schedule {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 /* -------------------------------------------------------------------- Badge catalog
    Admin badge cards inside the Badge Catalog manage card. The learner
    gallery keeps its own .gmf-badge-card. */

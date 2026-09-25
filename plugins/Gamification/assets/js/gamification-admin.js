@@ -1354,8 +1354,9 @@
     // Admin poll catalog: search (question), status and period filters and
     // sorting, all client-side over the rows' data-gmf-poll JSON. Row "..."
     // menus depend on status (Close Poll only while Active or Scheduled).
-    // Edit / Duplicate / the header's Create Poll fill the poll modal.
-    // Close and Delete are mock status changes with the demo toast.
+    // Edit / Duplicate / the header's Create Poll open the poll editor
+    // (initPollEditor). Close and Delete are mock status changes with the
+    // demo toast.
     function initPollsTable() {
         var table = document.querySelector('[data-gmf-polls-table]');
         if (!table) return;
@@ -1367,8 +1368,6 @@
         var wrap = document.querySelector('[data-gmf-polls-wrap]');
         var empty = document.querySelector('[data-gmf-polls-empty]');
         var count = document.querySelector('[data-gmf-polls-count]');
-        var modal = document.getElementById('gmf-modal-poll');
-        var form = modal.querySelector('[data-gmf-poll-form]');
         var resultsModal = document.getElementById('gmf-modal-poll-results');
         var deleteModal = document.getElementById('gmf-modal-poll-delete');
         var rowMenu = getRowMenu();
@@ -1475,43 +1474,6 @@
             window.Gamification.openModal(resultsModal.id);
         }
 
-        // ------------------------------------------------ Poll modal
-        var MODES = {
-            create: { title: 'Create Poll', subtitle: 'Ask learners a quick question and reward them for answering.', button: 'Create Poll', toast: 'Poll created' },
-            edit: { title: 'Edit Poll', subtitle: 'Update the question, options, window and reward.', button: 'Save Changes', toast: 'Poll saved' },
-        };
-
-        function addDays(days) {
-            return new Date(today + days * DAY).toISOString().slice(0, 10);
-        }
-
-        function load(poll, mode) {
-            modal.querySelector('#gmf-modal-poll-title').textContent = MODES[mode].title;
-            modal.querySelector('#gmf-modal-poll-subtitle').textContent = MODES[mode].subtitle;
-            form.querySelector('[data-gmf-poll-save]').textContent = MODES[mode].button;
-            form.setAttribute('data-gmf-demo-form', MODES[mode].toast);
-            form.elements.question.value = poll ? poll.question : '';
-            form.elements.description.value = poll ? poll.description : '';
-            form.elements.options.value = poll ? poll.options.map(function (o) { return o.label; }).join('\n') : '';
-            form.elements.start_date.value = poll ? poll.start_date : addDays(0);
-            form.elements.end_date.value = poll ? poll.end_date : addDays(14);
-            form.elements.xp_reward.value = poll ? poll.xp_reward : 25;
-            form.elements.anonymous.checked = poll ? !!poll.anonymous : false;
-            form.elements.multiple.checked = poll ? !!poll.multiple : false;
-            form.elements.show_results.checked = poll ? poll.show_results !== false : true;
-        }
-
-        // Capture phase: fill the modal before the shared handler opens it.
-        document.addEventListener('click', function (event) {
-            var opener = event.target.closest('[data-gmf-open-modal="gmf-modal-poll"]');
-            if (!opener) return;
-            var row = opener.closest('[data-gmf-poll-row]');
-            if (!row) { load(null, 'create'); return; }
-            var poll = data(row);
-            if (opener.getAttribute('data-gmf-poll-action') === 'duplicate') load(Object.assign({}, poll, { question: poll.question + ' (Copy)' }), 'create');
-            else load(poll, 'edit');
-        }, true);
-
         // ------------------------------------------------ Row actions
         table.addEventListener('click', function (event) {
             var trigger = event.target.closest('[data-gmf-row-menu-trigger]');
@@ -1552,6 +1514,282 @@
         rows().forEach(buildMenu);
         window.Gamification.refreshIcons();
         render();
+    }
+
+    // ------------------------------------------------------------ Poll editor
+    // One static modal for Create, Edit (the row's data-gmf-poll) and
+    // Duplicate. `state` holds the poll; the individual option fields (2-6,
+    // add / remove / drag or Alt+Arrow to reorder), counters and the live
+    // learner preview are all rendered from it. Save validates inline and
+    // shows the demo toast (Phase 2 - nothing is persisted).
+    function initPollEditor() {
+        var form = document.querySelector('[data-gmf-poll-form]');
+        if (!form) return;
+        var modal = form.closest('.gmf-modal-overlay');
+        var esc = window.Gamification.escapeHtml;
+        var list = form.querySelector('[data-gmf-poll-options]');
+        var addBtn = form.querySelector('[data-gmf-poll-add-option]');
+        var saveBtn = modal.querySelector('[data-gmf-poll-save]');
+        var MIN = 2;
+        var MAX = parseInt(form.getAttribute('data-max-options'), 10) || 6;
+        var OPTION_MAX = parseInt(form.getAttribute('data-option-max'), 10) || 100;
+        var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        var el = form.elements;
+        var table = document.querySelector('[data-gmf-polls-table]');
+        var today = table ? table.getAttribute('data-today') : new Date().toISOString().slice(0, 10);
+        var MODES = {
+            create: { title: 'Create Poll', subtitle: 'Create a lightweight question to encourage learner participation.', button: 'Save Poll', toast: 'Poll created' },
+            edit: { title: 'Edit Poll', subtitle: 'Update the poll question, options, schedule and participation settings.', button: 'Save Changes', toast: 'Poll saved' },
+        };
+        var mode = 'create';
+        var options = [];
+        var uid = 0;
+        var dragging = null;
+
+        function addDays(date, days) {
+            var d = new Date(Date.parse(date + 'T00:00:00Z') + days * 86400000);
+            return d.toISOString().slice(0, 10);
+        }
+
+        function formatDate(value) {
+            var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || '');
+            return m ? m[3] + ' ' + MONTHS[+m[2] - 1] + ' ' + m[1] : null;
+        }
+
+        // ------------------------------------------------ Options list
+        function renderOptions(focusUid) {
+            list.innerHTML = options.map(function (o, i) {
+                var id = 'gmf-poll-opt-' + o.uid;
+                return '<div class="gmf-poll-choice" role="listitem" data-uid="' + o.uid + '">' +
+                    '<div class="gmf-poll-choice__row">' +
+                    '<span class="gmf-poll-choice__handle" data-gmf-poll-drag title="Drag to reorder" aria-hidden="true"><span data-cb-lucide="grip-vertical"></span></span>' +
+                    '<input type="text" id="' + id + '" value="' + esc(o.text) + '" maxlength="' + OPTION_MAX + '" placeholder="Option ' + (i + 1) + '" aria-label="Option ' + (i + 1) + '" aria-describedby="' + id + '-error">' +
+                    '<button type="button" class="gmf-poll-choice__remove" data-gmf-poll-remove aria-label="Remove option ' + (i + 1) + '"' + (options.length <= MIN ? ' disabled' : '') + '><span data-cb-lucide="trash-2"></span></button>' +
+                    '</div><p class="gmf-field-error" id="' + id + '-error" hidden></p></div>';
+            }).join('');
+            [].forEach.call(list.querySelectorAll('[data-cb-lucide]'), function (node) { setLucideIcon(node, node.getAttribute('data-cb-lucide')); });
+            addBtn.disabled = options.length >= MAX;
+            if (focusUid) list.querySelector('#gmf-poll-opt-' + focusUid).focus();
+        }
+
+        function optionFor(node) {
+            var row = node.closest('.gmf-poll-choice');
+            var id = row ? Number(row.getAttribute('data-uid')) : null;
+            return options.filter(function (o) { return o.uid === id; })[0] || null;
+        }
+
+        function move(o, to) {
+            var from = options.indexOf(o);
+            if (to < 0 || to >= options.length || to === from) return;
+            options.splice(from, 1);
+            options.splice(to, 0, o);
+            renderOptions(o.uid);
+            renderPreview();
+        }
+
+        // ------------------------------------------------ Preview
+        function renderPreview() {
+            var question = el.question.value.trim();
+            var description = el.description.value.trim();
+            var multiple = el.multiple.checked;
+            var q = form.querySelector('[data-gmf-poll-preview="question"]');
+            q.textContent = question || 'Your poll question will appear here.';
+            q.classList.toggle('is-placeholder', !question);
+            var d = form.querySelector('[data-gmf-poll-preview="description"]');
+            d.textContent = description;
+            d.hidden = !description;
+            form.querySelector('[data-gmf-poll-preview="hint"]').textContent = multiple ? 'Select all that apply.' : 'Select one option.';
+            var filled = options.filter(function (o) { return o.text.trim(); });
+            var items = filled.length ? filled.map(function (o) { return { text: o.text.trim(), placeholder: false }; })
+                : [{ text: 'Option 1', placeholder: true }, { text: 'Option 2', placeholder: true }];
+            var ul = form.querySelector('[data-gmf-poll-preview="options"]');
+            ul.classList.toggle('is-multiple', multiple);
+            ul.innerHTML = items.map(function (item) {
+                return '<li' + (item.placeholder ? ' class="is-placeholder"' : '') + '><span class="gmf-poll-preview__indicator" aria-hidden="true"></span><span>' + esc(item.text) + '</span></li>';
+            }).join('');
+            var xp = /^\d+$/.test(el.xp_reward.value) ? Number(el.xp_reward.value) : 0;
+            form.querySelector('[data-gmf-poll-preview="xp"]').textContent = '+' + xp.toLocaleString('en-US') + ' XP';
+            var start = formatDate(el.start_date.value);
+            var end = formatDate(el.end_date.value);
+            form.querySelector('[data-gmf-poll-preview="dates"]').textContent = start && end ? start + ' – ' + end : 'Dates not set';
+            form.querySelector('[data-gmf-poll-preview="anonymous"]').hidden = !el.anonymous.checked;
+            form.querySelector('[data-gmf-poll-count="question"]').textContent = el.question.value.length + ' / 255';
+            form.querySelector('[data-gmf-poll-count="description"]').textContent = el.description.value.length + ' / 500';
+        }
+
+        // ------------------------------------------------ Validation
+        function setError(control, message, errorId) {
+            if (control) {
+                control.classList.add('is-invalid');
+                control.setAttribute('aria-invalid', 'true');
+            }
+            var node = form.querySelector('#' + (errorId || control.id + '-error'));
+            node.textContent = message;
+            node.hidden = false;
+        }
+
+        function clearError(control, errorId) {
+            if (control) {
+                control.classList.remove('is-invalid');
+                control.removeAttribute('aria-invalid');
+            }
+            var node = form.querySelector('#' + (errorId || control.id + '-error'));
+            if (node) { node.textContent = ''; node.hidden = true; }
+        }
+
+        function clearAll() {
+            [].forEach.call(form.querySelectorAll('.is-invalid'), function (n) { n.classList.remove('is-invalid'); n.removeAttribute('aria-invalid'); });
+            [].forEach.call(form.querySelectorAll('.gmf-field-error'), function (n) { n.textContent = ''; n.hidden = true; });
+        }
+
+        function validate() {
+            clearAll();
+            var first = null;
+            function fail(control, message, errorId) {
+                setError(control, message, errorId);
+                if (!first) first = control || list.querySelector('input') || addBtn;
+            }
+            var question = el.question.value.trim();
+            if (!question) fail(el.question, 'Enter the poll question.');
+            else if (question.length > 255) fail(el.question, 'Keep the question to 255 characters or fewer.');
+            var seen = {};
+            var filled = 0;
+            options.forEach(function (o) {
+                var input = list.querySelector('#gmf-poll-opt-' + o.uid);
+                var text = o.text.trim();
+                if (!text) return fail(input, 'Enter option text, or remove this option.');
+                if (text.length > OPTION_MAX) return fail(input, 'Keep each option to ' + OPTION_MAX + ' characters or fewer.');
+                var key = text.toLowerCase();
+                if (seen[key]) return fail(input, 'This option is a duplicate of option ' + seen[key] + '.');
+                seen[key] = options.indexOf(o) + 1;
+                filled++;
+            });
+            if (filled < MIN && !list.querySelector('.is-invalid')) fail(null, 'Add at least ' + MIN + ' options.', 'gmf-poll-options-error');
+            var start = el.start_date.value;
+            var end = el.end_date.value;
+            if (!start) fail(el.start_date, 'Choose a start date.');
+            if (!end) fail(el.end_date, 'Choose an end date.');
+            if (start && end && end < start) fail(el.end_date, 'The end date must be on or after the start date.');
+            if (!/^\d+$/.test(el.xp_reward.value)) fail(el.xp_reward, el.xp_reward.value === '' ? 'Enter the XP reward (0 for none).' : 'Enter a whole number of 0 or more.');
+            if (first) first.focus();
+            return !first;
+        }
+
+        // ------------------------------------------------ Load
+        function load(poll, nextMode) {
+            mode = nextMode;
+            modal.querySelector('#gmf-modal-poll-title').textContent = MODES[mode].title;
+            modal.querySelector('#gmf-modal-poll-subtitle').textContent = MODES[mode].subtitle;
+            saveBtn.textContent = MODES[mode].button;
+            el.question.value = poll ? poll.question : '';
+            el.description.value = poll ? poll.description : '';
+            options = (poll ? poll.options.map(function (o) { return o.label; }) : ['', '']).map(function (text) { return { uid: ++uid, text: text }; });
+            el.start_date.value = poll ? poll.start_date : today;
+            el.end_date.value = poll ? poll.end_date : addDays(today, 14);
+            el.xp_reward.value = poll ? poll.xp_reward : 25;
+            el.anonymous.checked = poll ? !!poll.anonymous : false;
+            el.multiple.checked = poll ? !!poll.multiple : false;
+            el.show_results.checked = poll ? poll.show_results !== false : true;
+            clearAll();
+            renderOptions();
+            renderPreview();
+        }
+
+        // Capture phase: fill the editor before the shared modal handler opens it.
+        document.addEventListener('click', function (event) {
+            var opener = event.target.closest('[data-gmf-open-modal="' + modal.id + '"]');
+            if (!opener) return;
+            var row = opener.closest('[data-gmf-poll-row]');
+            if (!row) { load(null, 'create'); return; }
+            var poll = JSON.parse(row.getAttribute('data-gmf-poll'));
+            if (opener.getAttribute('data-gmf-poll-action') === 'duplicate') load(Object.assign({}, poll, { question: poll.question + ' (Copy)' }), 'create');
+            else load(poll, 'edit');
+        }, true);
+
+        // ------------------------------------------------ Events
+        form.addEventListener('input', function (event) {
+            var o = event.target.closest('[data-gmf-poll-options]') ? optionFor(event.target) : null;
+            if (o) o.text = event.target.value;
+            if (event.target.classList.contains('is-invalid')) clearError(event.target);
+            if (o) clearError(null, 'gmf-poll-options-error');
+            if (event.target === el.start_date || event.target === el.end_date) { clearError(el.start_date); clearError(el.end_date); }
+            renderPreview();
+        });
+        form.addEventListener('change', renderPreview);
+        form.addEventListener('submit', function (event) { event.preventDefault(); });
+
+        addBtn.addEventListener('click', function () {
+            if (options.length >= MAX) return;
+            var o = { uid: ++uid, text: '' };
+            options.push(o);
+            clearError(null, 'gmf-poll-options-error');
+            renderOptions(o.uid);
+            renderPreview();
+        });
+
+        list.addEventListener('click', function (event) {
+            var remove = event.target.closest('[data-gmf-poll-remove]');
+            if (!remove || options.length <= MIN) return;
+            var o = optionFor(remove);
+            var at = options.indexOf(o);
+            options.splice(at, 1);
+            var next = options[Math.min(at, options.length - 1)];
+            renderOptions(next.uid);
+            renderPreview();
+        });
+
+        // Keyboard reorder: Alt + ArrowUp / ArrowDown inside an option.
+        list.addEventListener('keydown', function (event) {
+            if (!event.altKey || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
+            var o = optionFor(event.target);
+            if (!o) return;
+            event.preventDefault();
+            move(o, options.indexOf(o) + (event.key === 'ArrowUp' ? -1 : 1));
+        });
+
+        // Drag to reorder (native HTML5 drag and drop, started from the handle).
+        list.addEventListener('mousedown', function (event) {
+            var handle = event.target.closest('[data-gmf-poll-drag]');
+            if (handle) handle.closest('.gmf-poll-choice').setAttribute('draggable', 'true');
+        });
+        document.addEventListener('mouseup', function () {
+            if (dragging) return;
+            [].forEach.call(list.querySelectorAll('[draggable]'), function (row) { row.removeAttribute('draggable'); });
+        });
+        list.addEventListener('dragstart', function (event) {
+            dragging = optionFor(event.target);
+            if (!dragging) return;
+            event.dataTransfer.effectAllowed = 'move';
+            try { event.dataTransfer.setData('text/plain', ''); } catch (e) { /* older browsers */ }
+            event.target.classList.add('is-dragging');
+        });
+        list.addEventListener('dragover', function (event) {
+            if (!dragging) return;
+            event.preventDefault();
+            var over = event.target.closest('.gmf-poll-choice');
+            var node = list.querySelector('[data-uid="' + dragging.uid + '"]');
+            if (!over || over === node) return;
+            var rect = over.getBoundingClientRect();
+            list.insertBefore(node, event.clientY > rect.top + rect.height / 2 ? over.nextSibling : over);
+        });
+        list.addEventListener('dragend', function () {
+            if (!dragging) return;
+            var moved = dragging;
+            dragging = null;
+            var order = [].map.call(list.children, function (row) { return Number(row.getAttribute('data-uid')); });
+            options.sort(function (a, b) { return order.indexOf(a.uid) - order.indexOf(b.uid); });
+            renderOptions();
+            list.querySelector('#gmf-poll-opt-' + moved.uid).focus();
+            renderPreview();
+        });
+
+        saveBtn.addEventListener('click', function () {
+            if (!validate()) return;
+            demoSave(MODES[mode].toast);
+            window.Gamification.closeModal(modal);
+        });
+
+        load(null, 'create');
     }
 
     // --------------------------------------------------- Generic demo forms
@@ -2910,6 +3148,7 @@
         initChallengeBuilder();
         initLeaderboardAdmin();
         initPollsTable();
+        initPollEditor();
         initDemoForms();
         initManualAdjustment();
         initSettingsForm();

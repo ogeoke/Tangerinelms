@@ -3716,3 +3716,16 @@ body.light-skin .onegov-sidebar-mobile-footer {
 .onegov-main-header a[title="Full Screen"] {
   display: none !important;
 }
+
+/* Ensure sidebar submenus remain collapsed by default unless parent has menu-open */
+.sidebar-menu li.treeview:not(.menu-open) > .treeview-menu,
+.onegov-lms-menu-sidebar .sidebar-menu li.treeview:not(.menu-open) > .treeview-menu,
+.onegov-general-sidebar .sidebar-menu li.treeview:not(.menu-open) > .treeview-menu {
+  display: none !important;
+}
+
+.sidebar-menu li.treeview.menu-open > .treeview-menu,
+.onegov-lms-menu-sidebar .sidebar-menu li.treeview.menu-open > .treeview-menu,
+.onegov-general-sidebar .sidebar-menu li.treeview.menu-open > .treeview-menu {
+  display: block !important;
+}

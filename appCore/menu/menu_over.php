@@ -124,7 +124,18 @@ function AdminBar()
 
 function isMenuItemActive($menuUrl)
 {
-  if (empty($menuUrl)) {
+  if (empty($menuUrl) || $menuUrl === '#') {
+    return false;
+  }
+
+  $route = $_GET['r'] ?? ($GLOBALS['req'] ?? '');
+  $modname = $_GET['modname'] ?? ($GLOBALS['modname'] ?? '');
+  $isDashboard = empty($route) && empty($modname);
+  if (!empty($route)) {
+    $isDashboard = ($route === 'adm/dashboard/show' || $route === 'adm/dashboard' || str_starts_with($route, 'adm/dashboard'));
+  }
+
+  if ($isDashboard || strpos($menuUrl, 'adm/dashboard/show') !== false) {
     return false;
   }
 
@@ -134,10 +145,6 @@ function isMenuItemActive($menuUrl)
 
   parse_str($current['query'] ?? '', $currentQuery);
   parse_str($menu['query'] ?? '', $menuQuery);
-
-  if (strpos($menuUrl, 'adm/dashboard/show') !== false) {
-    return false;
-  }
 
   // Check matching MVC route
   if (!empty($menuQuery['r'])) {
@@ -154,13 +161,6 @@ function isMenuItemActive($menuUrl)
     if ($currentMod === $menuQuery['modname'] && (empty($menuQuery['op']) || $currentOp === $menuQuery['op'])) {
       return true;
     }
-  }
-
-  // Fallback path matching
-  $currentPath = trim($current['path'] ?? '', '/');
-  $menuPath = trim($menu['path'] ?? '', '/');
-  if (!empty($menuPath) && $currentPath === $menuPath && empty($menuQuery)) {
-    return true;
   }
 
   return false;
@@ -184,6 +184,7 @@ function getAdminSidebar()
         || str_ends_with(rtrim($currentPath, '/'), '/appCore')
         || str_ends_with($currentPath, '/appCore/index.php');
   }
+
   $dashboard_active = $isDashboard ? ' class="active"' : '';
 
   $envApp = strtolower(trim((string) \EnvUtil::getEnv('APP_ENV')));
@@ -247,12 +248,6 @@ function getAdminSidebar()
         }
       }
 
-      $isDirectActive = isMenuItemActive($menu_1->url);
-      if ($isDirectActive) {
-        $menu_1_active = true;
-        $menu_0_active = true;
-      }
-
       if ($menu_2_html) {
         $activeClass = $menu_1_active ? ' active menu-open' : '';
         $menu_1_html .= '
@@ -265,6 +260,11 @@ function getAdminSidebar()
                   <ul class="treeview-menu">' . $menu_2_html . '</ul>
               </li>';
       } elseif (checkRole($menu_1->role)) {
+        $isDirectActive = isMenuItemActive($menu_1->url);
+        if ($isDirectActive) {
+          $menu_1_active = true;
+          $menu_0_active = true;
+        }
         $activeClass = $menu_1_active ? ' class="active"' : '';
         $menu_1_html .= '
             <li' . $activeClass . '>
@@ -274,12 +274,6 @@ function getAdminSidebar()
                 </a>
             </li>';
       }
-    }
-
-
-    $isTopActive = isMenuItemActive($menu_0->url);
-    if ($isTopActive) {
-      $menu_0_active = true;
     }
 
     if ($menu_1_html) {
@@ -292,6 +286,10 @@ function getAdminSidebar()
                     <ul class="treeview-menu">' . $menu_1_html . '</ul>
                 </li>';
     } elseif (checkRole($menu_0->role)) {
+      $isTopActive = isMenuItemActive($menu_0->url);
+      if ($isTopActive) {
+        $menu_0_active = true;
+      }
       $activeClass = $menu_0_active ? ' class="active"' : '';
       $menu_html .= '
                 <li' . $activeClass . '>

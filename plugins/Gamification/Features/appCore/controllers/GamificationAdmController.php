@@ -144,7 +144,7 @@ class GamificationAdmController extends AdmController
 
     public function eventlog()
     {
-        $this->render('eventlog', ['gmfTitle' => 'Event Log', 'gmfSubtitle' => 'Raw LMS events observed by the plugin (diagnostic, not a learner feature).', 'active' => 'eventlog', 'events' => GamificationMockData::eventLog()]);
+        $this->render('eventlog', ['gmfTitle' => 'Event Log', 'gmfSubtitle' => 'Raw LMS events captured by the Gamification plugin for diagnostics and rule evaluation.', 'active' => 'eventlog', 'events' => GamificationMockData::eventLog(), 'eventsPerPage' => 8]);
     }
 
     public function settings()

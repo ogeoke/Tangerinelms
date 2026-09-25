@@ -2622,6 +2622,210 @@
     }
 }
 
+/* -------------------------------------------------------------------- Event Log (admin)
+   Builds on the Activity / Transactions ledger card (.gmf-ledger,
+   .gmf-ledger__toolbar, .gmf-date-range, reward pills) and its details
+   dialog (.gmf-modal--transaction). Adds the diagnostic banner, code-style
+   event pills, multi-line context / result cells, rule evaluation blocks
+   and the collapsible Raw Event Data viewer. */
+
+.gmf-eventlog__banner {
+    margin-bottom: 16px;
+}
+
+.gmf-eventlog__banner .gmf-callout {
+    align-items: center;
+    font-size: 13px;
+}
+
+.gmf-eventlog__banner .gmf-callout strong {
+    display: inline;
+    color: var(--gmf-ink);
+}
+
+.gmf-eventlog__banner .gmf-callout p {
+    color: var(--gmf-ink);
+}
+
+.gmf-event-pill {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: #eef4fd;
+    color: #1d4ed8;
+    font-family: SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.gmf-eventlog-table {
+    min-width: 1180px;
+}
+
+.gmf-eventlog-table tbody td {
+    padding-top: 11px;
+    padding-bottom: 11px;
+}
+
+.gmf-eventlog-table__context span {
+    display: block;
+}
+
+.gmf-eventlog-table__rules {
+    max-width: 220px;
+}
+
+.gmf-eventlog-table__result small {
+    display: block;
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-eventlog-result {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Event Details */
+.gmf-modal--event .gmf-modal__body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.gmf-event-section h4 {
+    margin: 0 0 6px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-event-section .gmf-transaction-learner {
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.gmf-event-section .gmf-transaction-facts > div:last-child {
+    border-bottom: none;
+}
+
+.gmf-event-rule {
+    padding: 10px 12px;
+    border: 1px solid var(--gmf-border);
+    border-radius: var(--gmf-radius-sm);
+}
+
+.gmf-event-rule + .gmf-event-rule {
+    margin-top: 8px;
+}
+
+.gmf-event-rule__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13.5px;
+}
+
+.gmf-event-rule ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+    font-size: 12.5px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-event-none, .gmf-event-outcome p {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-event-raw {
+    border: 1px solid var(--gmf-border);
+    border-radius: var(--gmf-radius-sm);
+}
+
+.gmf-event-raw summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+}
+
+.gmf-event-raw summary::-webkit-details-marker {
+    display: none;
+}
+
+.gmf-event-raw summary:focus-visible {
+    outline: 2px solid var(--gmf-primary);
+    outline-offset: 2px;
+    border-radius: var(--gmf-radius-sm);
+}
+
+.gmf-event-raw summary svg {
+    width: 16px;
+    height: 16px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-event-raw__chevron {
+    margin-left: auto;
+    transition: transform .15s ease;
+}
+
+.gmf-event-raw[open] .gmf-event-raw__chevron {
+    transform: rotate(180deg);
+}
+
+.gmf-event-raw__code {
+    max-height: 260px;
+    margin: 0;
+    padding: 12px 14px;
+    overflow: auto;
+    border-top: 1px solid var(--gmf-border);
+    background: #f7f8fb;
+    font-family: SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--gmf-ink);
+    white-space: pre;
+}
+
+@media (max-width: 720px) {
+    .gmf-eventlog-table {
+        min-width: 0;
+    }
+
+    .gmf-eventlog-table tbody tr[hidden] {
+        display: none !important;
+    }
+
+    /* Multi-line cells stack under their label instead of spreading out. */
+    .gmf-eventlog-table td.gmf-eventlog-table__context, .gmf-eventlog-table td.gmf-eventlog-table__result {
+        display: block;
+    }
+
+    .gmf-eventlog-table td.gmf-eventlog-table__context::before, .gmf-eventlog-table td.gmf-eventlog-table__result::before {
+        display: block;
+        margin-bottom: 4px;
+    }
+
+    .gmf-eventlog-table__rules {
+        max-width: none;
+        text-align: right;
+    }
+}
+
 /* -------------------------------------------------------------------- Poll editor
    Create / Edit Poll modal: form (about 58%) beside a live learner preview
    that reuses the Challenge Builder preview panel (.gmf-cb-preview /

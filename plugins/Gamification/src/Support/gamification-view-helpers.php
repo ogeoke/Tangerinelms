@@ -175,6 +175,30 @@ if (!function_exists('gmf_poll_status_chip')) {
     }
 }
 
+if (!function_exists('gmf_reward_pill')) {
+    /**
+     * Soft reward pill (Activity / Transactions, Event Log): "+500 XP" blue,
+     * "-200 XP" red, "Badge: ..." outlined blue with an award icon and
+     * "Achievement: ..." outlined purple with a trophy icon.
+     */
+    function gmf_reward_pill(string $reward): string
+    {
+        $icon = '';
+        if (str_starts_with($reward, 'Badge')) {
+            $tone = 'badge';
+            $icon = 'award';
+        } elseif (str_starts_with($reward, 'Achievement')) {
+            $tone = 'achievement';
+            $icon = 'trophy';
+        } else {
+            $tone = str_starts_with($reward, '-') ? 'negative' : 'xp';
+        }
+        return '<span class="gmf-reward-pill gmf-reward-pill--' . $tone . '">'
+            . ($icon !== '' ? '<i data-lucide="' . $icon . '" aria-hidden="true"></i>' : '')
+            . gmf_e($reward) . '</span>';
+    }
+}
+
 if (!function_exists('gmf_empty_state')) {
     function gmf_empty_state(string $icon, string $title, string $body, string $ctaHtml = ''): void
     {

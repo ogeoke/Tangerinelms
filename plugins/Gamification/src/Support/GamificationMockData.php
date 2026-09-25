@@ -1371,15 +1371,119 @@ class GamificationMockData
         ];
     }
 
+    /**
+     * Admin Event Log: observed LMS events and how Gamification evaluated
+     * them - including events that produced no reward. The first eight
+     * follow the approved reference; older history is generated
+     * deterministically so filters and paging have data. Event names are
+     * illustrative mock names, not verified LMS hooks (see the planning
+     * document, section 28). Each row carries:
+     *   context   [[label, value], ...] - what the event was about
+     *   rules     [['name', 'outcome' => matched|not_matched|disabled, 'conditions' => [...]]]
+     *   result    ['status' => granted|skipped|rule_disabled|no_reward|no_matching_rule,
+     *              'label', 'rewards' => [...], 'note']
+     *   raw       the mock event payload shown in "Raw Event Data"
+     */
     public static function eventLog(): array
     {
-        return [
-            ['id' => 1, 'event' => 'lms.course_user.updated', 'learner' => 'Jordan Blake', 'context' => 'Course: Leadership Fundamentals, status: completed', 'rules_evaluated' => ['Leadership Fundamentals completion bonus'], 'result' => 'Granted +500 XP, Badge: Course Master', 'at' => '2026-09-19 09:14'],
-            ['id' => 2, 'event' => 'lms.test.complete', 'learner' => 'Marcus Ondera', 'context' => 'Test: Product Essentials, score: 96%', 'rules_evaluated' => ['High score quiz bonus'], 'result' => 'Granted +150 XP', 'at' => '2026-09-18 16:40'],
-            ['id' => 3, 'event' => 'lms.test.complete', 'learner' => 'Elena Fischer', 'context' => 'Test: Product Essentials, score: 82%', 'rules_evaluated' => ['High score quiz bonus'], 'result' => 'Skipped (score below threshold)', 'at' => '2026-09-18 11:05'],
-            ['id' => 4, 'event' => 'core.user.logged_in', 'learner' => 'Diego Ramirez', 'context' => 'First login today', 'rules_evaluated' => ['Daily login XP'], 'result' => 'Granted +10 XP', 'at' => '2026-09-19 08:01'],
-            ['id' => 5, 'event' => 'lms.certificate_user.assigned', 'learner' => 'Nadia Hussein', 'context' => 'Certificate: Compliance 2026', 'rules_evaluated' => ['Certificate earned bonus'], 'result' => 'Rule disabled — no reward granted', 'at' => '2026-09-11 13:22'],
+        $grant = static fn(array $rewards) => ['status' => 'granted', 'rewards' => $rewards, 'note' => ''];
+        $rows = [
+            ['lms.course_user.updated', 'Jordan Blake', '2026-09-19 09:14', [['Course', 'Leadership Fundamentals'], ['Status', 'completed'], ['Course ID', '1042']],
+                [['Leadership Fundamentals completion bonus', 'matched', ['Event is Course Completed', 'Status equals completed', 'Course equals Leadership Fundamentals']]],
+                $grant(['+500 XP', 'Badge: Course Master'])],
+            ['lms.test.complete', 'Marcus Ondera', '2026-09-18 16:40', [['Test', 'Product Essentials'], ['Score', '96%'], ['Test ID', '318']],
+                [['High score quiz bonus', 'matched', ['Event is Test Completed', 'Score is at least 90%']]],
+                $grant(['+150 XP'])],
+            ['lms.test.complete', 'Elena Fischer', '2026-09-18 11:05', [['Test', 'Product Essentials'], ['Score', '82%'], ['Test ID', '318']],
+                [['High score quiz bonus', 'not_matched', ['Event is Test Completed', 'Score is at least 90% - failed (82%)']]],
+                ['status' => 'skipped', 'rewards' => [], 'note' => 'Score below threshold']],
+            ['core.user.logged_in', 'Diego Ramirez', '2026-09-19 08:01', [['Login', 'First login today']],
+                [['Daily login XP', 'matched', ['Event is User Login', 'First login of the day']]],
+                $grant(['+10 XP'])],
+            ['lms.certificate_user.assigned', 'Nadia Hussein', '2026-09-11 13:22', [['Certificate', 'Compliance 2026'], ['Certificate ID', '77']],
+                [['Certificate earned bonus', 'disabled', ['Rule is disabled - not evaluated']]],
+                ['status' => 'rule_disabled', 'rewards' => [], 'note' => 'No reward granted']],
+            ['lms.course_enrolled', 'Aiko Tanaka', '2026-09-10 15:30', [['Course', 'Advanced Analytics'], ['Course ID', '1107']],
+                [['Course enrolment bonus', 'matched', ['Event is Course Enrolled']]],
+                $grant(['+50 XP'])],
+            ['lms.quiz.attempt_failed', 'Sam Whitfield', '2026-09-10 11:12', [['Quiz', 'Product Knowledge'], ['Score', '40%']],
+                [],
+                ['status' => 'no_reward', 'rewards' => [], 'note' => 'Attempt did not pass']],
+            ['lms.course_completed', 'Liam O\'Connor', '2026-09-09 14:25', [['Course', 'Product Essentials'], ['Course ID', '1015']],
+                [['Course Completion Reward', 'matched', ['Event is Course Completed']]],
+                $grant(['+200 XP'])],
         ];
+
+        // Older history, cycling through the same kinds of evaluation.
+        $templates = [
+            ['core.user.logged_in', [['Login', 'First login today']], [['Daily login XP', 'matched', ['Event is User Login', 'First login of the day']]], $grant(['+10 XP'])],
+            ['lms.test.complete', [['Test', 'Data Protection Quick Check'], ['Score', '93%']], [['High score quiz bonus', 'matched', ['Event is Test Completed', 'Score is at least 90%']]], $grant(['+150 XP'])],
+            ['lms.course_user.updated', [['Course', 'Onboarding Journey'], ['Status', 'in progress']], [], ['status' => 'no_matching_rule', 'rewards' => [], 'note' => 'No rule applies to this event']],
+            ['lms.course_completed', [['Course', 'Customer Service Excellence']], [['Course Completion Reward', 'matched', ['Event is Course Completed']]], $grant(['+200 XP'])],
+            ['core.user.logged_in', [['Login', 'Second login today']], [['Daily login XP', 'not_matched', ['Event is User Login', 'First login of the day - failed']]], ['status' => 'skipped', 'rewards' => [], 'note' => 'Already rewarded today']],
+            ['lms.test.complete', [['Test', 'Compliance Essentials 2026'], ['Score', '71%']], [['High score quiz bonus', 'not_matched', ['Event is Test Completed', 'Score is at least 90% - failed (71%)']]], ['status' => 'skipped', 'rewards' => [], 'note' => 'Score below threshold']],
+            ['lms.certificate_user.assigned', [['Certificate', 'Data Privacy Basics']], [['Certificate earned bonus', 'disabled', ['Rule is disabled - not evaluated']]], ['status' => 'rule_disabled', 'rewards' => [], 'note' => 'No reward granted']],
+            ['lms.course_enrolled', [['Course', 'Leadership Fundamentals']], [['Course enrolment bonus', 'matched', ['Event is Course Enrolled']]], $grant(['+50 XP'])],
+            ['lms.quiz.attempt_failed', [['Quiz', 'Product Knowledge'], ['Score', '55%']], [], ['status' => 'no_reward', 'rewards' => [], 'note' => 'Attempt did not pass']],
+        ];
+        $learners = self::learners();
+        $time = strtotime('2026-09-09 10:40');
+        for ($i = 0; $i < 32; $i++) {
+            [$event, $context, $rules, $result] = $templates[($i * 4) % count($templates)];
+            $learner = $learners[($i * 7 + 2) % count($learners)];
+            $time -= 3600 * (9 + ($i * 11) % 23);
+            $rows[] = [$event, $learner['name'], date('Y-m-d H:i', $time), $context, $rules, $result];
+        }
+
+        $byName = array_column($learners, null, 'name');
+        $labels = ['granted' => 'Granted', 'skipped' => 'Skipped', 'rule_disabled' => 'Rule disabled', 'no_reward' => 'No reward', 'no_matching_rule' => 'No matching rule'];
+        $events = [];
+        foreach ($rows as $i => [$event, $learnerName, $at, $context, $rules, $result]) {
+            $learner = $byName[$learnerName] ?? null;
+            $id = $i + 1;
+            $result['label'] = $labels[$result['status']];
+            $events[] = [
+                'id' => $id, 'reference' => 'EVT-' . str_pad((string)(20480 + $id), 6, '0', STR_PAD_LEFT),
+                'event' => $event, 'category' => self::eventCategory($event),
+                'learner' => $learnerName, 'initials' => $learner['initials'] ?? '', 'department' => $learner['department'] ?? '',
+                'context' => $context,
+                'rules' => array_map(static fn($r) => ['name' => $r[0], 'outcome' => $r[1], 'conditions' => $r[2]], $rules),
+                'result' => $result, 'tenant' => 'Default', 'at' => $at,
+                'raw' => [
+                    'event' => $event,
+                    'event_id' => 'EVT-' . str_pad((string)(20480 + $id), 6, '0', STR_PAD_LEFT),
+                    'occurred_at' => str_replace(' ', 'T', $at) . ':00',
+                    'tenant' => 'default',
+                    'user' => ['id' => $learner['id'] ?? null, 'name' => $learnerName],
+                    'payload' => array_combine(
+                        array_map(static fn($c) => strtolower(str_replace(' ', '_', $c[0])), $context),
+                        array_column($context, 1)
+                    ),
+                ],
+            ];
+        }
+        return $events;
+    }
+
+    /** Event Log filter category for a (mock) event name. */
+    public static function eventCategory(string $event): string
+    {
+        if (str_contains($event, 'enrolled')) {
+            return 'Enrollment';
+        }
+        if (str_contains($event, 'certificate')) {
+            return 'Certificate';
+        }
+        if (str_contains($event, 'test') || str_contains($event, 'quiz')) {
+            return 'Test / Quiz';
+        }
+        if (str_contains($event, 'logged_in')) {
+            return 'Login';
+        }
+        if (str_contains($event, 'course')) {
+            return 'Course';
+        }
+        return 'Other';
     }
 
     public static function analytics(): array

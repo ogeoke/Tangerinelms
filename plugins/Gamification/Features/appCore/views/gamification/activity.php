@@ -12,7 +12,6 @@ $rewardTypes = ['XP', 'Badge', 'Achievement'];
 $tenants = array_values(array_unique(array_column($transactions, 'tenant')));
 $perPage = (int)$transactionsPerPage;
 $count = count($transactions);
-$rewardIcon = ['Badge' => 'award', 'Achievement' => 'trophy'];
 ?>
 <section class="gmf-card gmf-manage-card gmf-ledger" aria-labelledby="gmf-ledger-title">
     <div class="gmf-card__header gmf-manage-card__header">
@@ -74,9 +73,7 @@ $rewardIcon = ['Badge' => 'award', 'Achievement' => 'trophy'];
             </tr>
             </thead>
             <tbody>
-            <?php foreach ($transactions as $i => $t):
-                $negative = $t['amount'] !== null && $t['amount'] < 0;
-                $pillTone = $t['reward_type'] === 'XP' ? ($negative ? 'negative' : 'xp') : strtolower($t['reward_type']); ?>
+            <?php foreach ($transactions as $i => $t): ?>
                 <tr data-gmf-transaction-row data-gmf-transaction="<?= gmf_e(json_encode($t)) ?>"<?= $i >= $perPage ? ' hidden' : '' ?>>
                     <td data-label="Learner">
                         <span class="gmf-learner-cell">
@@ -84,7 +81,7 @@ $rewardIcon = ['Badge' => 'award', 'Achievement' => 'trophy'];
                             <span class="gmf-cell-stack"><strong><?= gmf_e($t['learner']) ?></strong><span><?= gmf_e($t['department']) ?></span></span>
                         </span>
                     </td>
-                    <td data-label="Reward"><span class="gmf-reward-pill gmf-reward-pill--<?= $pillTone ?>"><?php if (isset($rewardIcon[$t['reward_type']])): ?><i data-lucide="<?= $rewardIcon[$t['reward_type']] ?>" aria-hidden="true"></i><?php endif; ?><?= gmf_e($t['reward']) ?></span></td>
+                    <td data-label="Reward"><?= gmf_reward_pill($t['reward']) ?></td>
                     <td data-label="Source"><?= gmf_e($t['source']) ?></td>
                     <td data-label="Rule" class="gmf-ledger-table__rule"><span title="<?= gmf_e($t['rule']) ?>"><?= gmf_e($t['rule']) ?></span></td>
                     <td data-label="Tenant"><?= gmf_e($t['tenant']) ?></td>

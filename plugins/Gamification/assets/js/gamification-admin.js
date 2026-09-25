@@ -2430,6 +2430,33 @@
         load(null, 'create');
     }
 
+    // ------------------------------------------------ Shared ledger helpers
+    // Used by Activity / Transactions and the Event Log.
+    var SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    // '2026-09-19 09:14' -> '19 Sep 2026, 09:14' (zero-padded day, as elsewhere)
+    function friendlyDateTime(at) {
+        var m = /^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}:\d{2})/.exec(at || '');
+        return m ? m[3] + ' ' + SHORT_MONTHS[+m[2] - 1] + ' ' + m[1] + ', ' + m[4] : at;
+    }
+
+    // Client-side CSV download (Phase 2: no server export endpoint).
+    function downloadCsv(filename, header, rows) {
+        function cell(value) {
+            var text = value === null || value === undefined ? '' : String(value);
+            return /[",\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+        }
+        var lines = [header.map(cell).join(',')].concat(rows.map(function (row) { return row.map(cell).join(','); }));
+        var blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+        var link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
+    }
+
     // ------------------------------------------------ Activity / Transactions
     // The auditable ledger: search (learner, source, rule), status, reward
     // type, tenant and date-range filters, sorting and paging, all
@@ -2535,24 +2562,13 @@
         });
 
         // ------------------------------------------------ Export (CSV of the filtered ledger)
-        function csvCell(value) {
-            var text = value === null || value === undefined ? '' : String(value);
-            return /[",\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
-        }
         document.querySelector('[data-gmf-ledger-export]').addEventListener('click', function () {
-            var header = ['ID', 'Learner', 'Department', 'Reward', 'Reward type', 'Source', 'Rule', 'Tenant', 'Status', 'Date'];
-            var lines = [header.join(',')].concat(matched.map(function (row) {
-                var t = data(row);
-                return [t.id, t.learner, t.department, t.reward, t.reward_type, t.source, t.rule, t.tenant, t.status, t.at].map(csvCell).join(',');
-            }));
-            var blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-            var link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = 'gamification-transactions.csv';
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-            window.setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
+            downloadCsv('gamification-transactions.csv',
+                ['ID', 'Learner', 'Department', 'Reward', 'Reward type', 'Source', 'Rule', 'Tenant', 'Status', 'Date'],
+                matched.map(function (row) {
+                    var t = data(row);
+                    return [t.id, t.learner, t.department, t.reward, t.reward_type, t.source, t.rule, t.tenant, t.status, t.at];
+                }));
             window.Gamification.toast({ kind: 'xp', eyebrow: 'Export', title: matched.length + (matched.length === 1 ? ' transaction' : ' transactions') + ' exported', body: 'CSV of the current filters, built from the Phase 2 mock data.', major: false });
         });
 
@@ -2578,15 +2594,9 @@
 
         // ------------------------------------------------ Inspect + row menus
         var modal = document.getElementById('gmf-modal-transaction');
-        var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        // '2026-09-19 09:14' -> '19 Sep 2026, 09:14' (zero-padded day, as elsewhere)
-        function friendlyDate(at) {
-            var m = /^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}:\d{2})/.exec(at || '');
-            return m ? m[3] + ' ' + MONTHS[+m[2] - 1] + ' ' + m[1] + ', ' + m[4] : at;
-        }
         function inspect(row) {
             var t = data(row);
-            modal.querySelector('#gmf-modal-transaction-subtitle').textContent = 'Transaction #' + t.id + ' · ' + friendlyDate(t.at);
+            modal.querySelector('#gmf-modal-transaction-subtitle').textContent = 'Transaction #' + t.id + ' · ' + friendlyDateTime(t.at);
             modal.querySelector('[data-gmf-transaction-initials]').textContent = t.initials;
             modal.querySelector('[data-gmf-transaction-learner]').textContent = t.learner;
             var dept = modal.querySelector('[data-gmf-transaction-department]');
@@ -2630,6 +2640,198 @@
                 if (navigator.clipboard) navigator.clipboard.writeText(id).catch(function () {});
                 row.querySelector('[data-gmf-row-menu-trigger]').focus();
                 window.Gamification.toast({ kind: 'xp', eyebrow: 'Copied', title: 'Transaction ' + id, body: 'The transaction ID is on your clipboard.', major: false });
+            }
+        });
+
+        render();
+    }
+
+    // ------------------------------------------------------------ Event Log
+    // Diagnostic view of observed LMS events and their evaluation: search
+    // (event, learner, context, rules, result), event type, result and
+    // date-range filters, sorting and paging over each row's data-gmf-event
+    // JSON (GamificationMockData::eventLog()). Export downloads the filtered
+    // rows as CSV (shared downloadCsv). Inspect opens the read-only Event
+    // Details dialog, including the raw mock payload. Phase 2 mock data -
+    // no real LMS events are subscribed to.
+    function initEventLog() {
+        var table = document.querySelector('[data-gmf-eventlog-table]');
+        if (!table) return;
+        var tbody = table.querySelector('tbody');
+        var esc = window.Gamification.escapeHtml;
+        var f = {
+            search: document.getElementById('gmf-eventlog-search'),
+            type: document.getElementById('gmf-eventlog-type'),
+            result: document.getElementById('gmf-eventlog-result'),
+            from: document.getElementById('gmf-eventlog-from'),
+            to: document.getElementById('gmf-eventlog-to'),
+            sort: document.getElementById('gmf-eventlog-sort'),
+        };
+        var wrap = document.querySelector('[data-gmf-eventlog-wrap]');
+        var empty = document.querySelector('[data-gmf-eventlog-empty]');
+        var count = document.querySelector('[data-gmf-eventlog-count]');
+        var pager = document.querySelector('[data-gmf-eventlog-pager]');
+        var perPage = parseInt(table.getAttribute('data-per-page'), 10) || 8;
+        var rowMenu = getRowMenu();
+        var rows = [].slice.call(tbody.querySelectorAll('tr[data-gmf-event-row]'));
+        var page = 1;
+        var matched = rows;
+
+        function data(row) {
+            if (!row.gmfData) row.gmfData = JSON.parse(row.getAttribute('data-gmf-event'));
+            return row.gmfData;
+        }
+
+        function haystack(e) {
+            return [e.event, e.learner, e.department,
+                e.context.map(function (c) { return c[0] + ' ' + c[1]; }).join(' '),
+                e.rules.map(function (r) { return r.name; }).join(' '),
+                e.result.label, e.result.note, e.result.rewards.join(' ')].join(' ').toLowerCase();
+        }
+
+        function render() {
+            var query = f.search.value.trim().toLowerCase();
+            rows.sort(function (a, b) {
+                return f.sort.value === 'oldest' ? data(a).at.localeCompare(data(b).at) : data(b).at.localeCompare(data(a).at);
+            }).forEach(function (row) { tbody.appendChild(row); });
+            matched = rows.filter(function (row) {
+                var e = data(row);
+                var day = e.at.slice(0, 10);
+                return (!f.type.value || e.category === f.type.value)
+                    && (!f.result.value || e.result.status === f.result.value)
+                    && (!f.from.value || day >= f.from.value)
+                    && (!f.to.value || day <= f.to.value)
+                    && (!query || haystack(e).indexOf(query) !== -1);
+            });
+            var pages = Math.max(1, Math.ceil(matched.length / perPage));
+            if (page > pages) page = pages;
+            var start = (page - 1) * perPage;
+            var visible = matched.slice(start, start + perPage);
+            rows.forEach(function (row) { row.hidden = visible.indexOf(row) === -1; });
+            count.textContent = matched.length
+                ? 'Showing ' + (start + 1) + '–' + (start + visible.length) + ' of ' + matched.length.toLocaleString('en-US') + (matched.length === 1 ? ' event' : ' events')
+                : 'Showing 0 of 0 events';
+            wrap.hidden = matched.length === 0;
+            empty.hidden = matched.length !== 0;
+            renderPager(pager, page, pages);
+        }
+
+        function reset() {
+            ['search', 'type', 'result', 'from', 'to'].forEach(function (key) { f[key].value = ''; });
+            f.sort.value = 'newest';
+            page = 1;
+            render();
+            f.search.focus();
+        }
+
+        f.search.addEventListener('input', function () { page = 1; render(); });
+        ['type', 'result', 'from', 'to', 'sort'].forEach(function (key) {
+            f[key].addEventListener('change', function () { page = 1; render(); });
+        });
+        pager.addEventListener('click', function (event) {
+            var btn = event.target.closest('button[data-page]');
+            if (!btn || btn.disabled) return;
+            page = parseInt(btn.getAttribute('data-page'), 10);
+            render();
+        });
+        document.addEventListener('click', function (event) {
+            if (event.target.closest('[data-gmf-eventlog-reset]')) reset();
+        });
+
+        document.querySelector('[data-gmf-eventlog-export]').addEventListener('click', function () {
+            downloadCsv('gamification-event-log.csv',
+                ['Event ID', 'Event', 'Event type', 'Learner', 'Department', 'Context', 'Rules evaluated', 'Result', 'Rewards / note', 'Tenant', 'When'],
+                matched.map(function (row) {
+                    var e = data(row);
+                    return [e.reference, e.event, e.category, e.learner, e.department,
+                        e.context.map(function (c) { return c[0] + ': ' + c[1]; }).join('; '),
+                        e.rules.map(function (r) { return r.name; }).join('; ') || 'No matching rule',
+                        e.result.label, e.result.rewards.length ? e.result.rewards.join('; ') : e.result.note, e.tenant, e.at];
+                }));
+            window.Gamification.toast({ kind: 'xp', eyebrow: 'Export', title: matched.length + (matched.length === 1 ? ' event' : ' events') + ' exported', body: 'CSV of the current filters, built from the Phase 2 mock data.', major: false });
+        });
+
+        var moreBtn = document.querySelector('[data-gmf-eventlog-more]');
+        moreBtn.setAttribute('data-gmf-menu-offset', '6');
+        moreBtn.parentElement.addEventListener('click', function (event) {
+            if (event.target.closest('[data-gmf-eventlog-more]')) {
+                event.preventDefault();
+                event.stopPropagation();
+                rowMenu.toggle(moreBtn);
+                return;
+            }
+            if (event.target.closest('[data-gmf-eventlog-menu="reset"]')) {
+                rowMenu.close();
+                reset();
+            }
+        });
+
+        // ------------------------------------------------ Event Details
+        var modal = document.getElementById('gmf-modal-event');
+        var OUTCOME = { matched: ['granted', 'Matched'], not_matched: ['skipped', 'Not matched'], disabled: ['disabled', 'Rule disabled'] };
+
+        function facts(pairs) {
+            return pairs.map(function (p) { return '<div><dt>' + esc(p[0]) + '</dt><dd>' + p[1] + '</dd></div>'; }).join('');
+        }
+
+        function inspect(row) {
+            var e = data(row);
+            modal.querySelector('#gmf-modal-event-subtitle').textContent = e.event + ' · ' + friendlyDateTime(e.at);
+            modal.querySelector('[data-gmf-event-facts]').innerHTML = facts([
+                ['Event name', '<code class="gmf-event-pill">' + esc(e.event) + '</code>'],
+                ['Event ID', esc(e.reference)],
+                ['Timestamp', esc(e.at)],
+                ['Tenant', esc(e.tenant)],
+            ]);
+            modal.querySelector('[data-gmf-event-initials]').textContent = e.initials;
+            modal.querySelector('[data-gmf-event-learner]').textContent = e.learner;
+            modal.querySelector('[data-gmf-event-department]').textContent = e.department;
+            modal.querySelector('[data-gmf-event-context]').innerHTML = facts(e.context.map(function (c) { return [c[0], esc(c[1])]; }));
+            modal.querySelector('[data-gmf-event-rules]').innerHTML = e.rules.length ? e.rules.map(function (r) {
+                var o = OUTCOME[r.outcome] || ['disabled', r.outcome];
+                return '<div class="gmf-event-rule"><div class="gmf-event-rule__head"><strong>' + esc(r.name) + '</strong>' +
+                    '<span class="gmf-chip gmf-chip--dot gmf-chip--status-' + o[0] + '">' + esc(o[1]) + '</span></div>' +
+                    '<ul>' + r.conditions.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>';
+            }).join('') : '<p class="gmf-event-none">No matching rule - no rule applies to this event.</p>';
+            // Outcome: the row's own result pills (same visual language as
+            // the table), then any further rewards or the explanatory note.
+            var outcome = modal.querySelector('[data-gmf-event-outcome]');
+            outcome.innerHTML = '';
+            outcome.appendChild(row.querySelector('.gmf-eventlog-result').cloneNode(true));
+            var detail = e.result.rewards.length > 1 ? 'Also granted: ' + e.result.rewards.slice(1).join(', ') : e.result.note;
+            if (detail) {
+                var p = document.createElement('p');
+                p.textContent = detail;
+                outcome.appendChild(p);
+            }
+            modal.querySelector('[data-gmf-event-raw]').textContent = JSON.stringify(e.raw, null, 2);
+            modal.querySelector('.gmf-event-raw').open = false;
+            window.Gamification.openModal(modal.id);
+        }
+
+        table.addEventListener('click', function (event) {
+            var trigger = event.target.closest('[data-gmf-row-menu-trigger]');
+            if (trigger) {
+                event.preventDefault();
+                event.stopPropagation();
+                rowMenu.toggle(trigger);
+                return;
+            }
+            var row = event.target.closest('tr[data-gmf-event-row]');
+            if (!row) return;
+            if (event.target.closest('[data-gmf-event-inspect]')) inspect(row);
+            else if (event.target.closest('[data-gmf-event-filter-type]')) {
+                rowMenu.close();
+                f.type.value = data(row).category;
+                page = 1;
+                render();
+                f.type.focus();
+            } else if (event.target.closest('[data-gmf-event-copy]')) {
+                rowMenu.close();
+                var id = data(row).reference;
+                if (navigator.clipboard) navigator.clipboard.writeText(id).catch(function () {});
+                row.querySelector('[data-gmf-row-menu-trigger]').focus();
+                window.Gamification.toast({ kind: 'xp', eyebrow: 'Copied', title: 'Event ' + id, body: 'The event ID is on your clipboard.', major: false });
             }
         });
 
@@ -4247,6 +4449,7 @@
         initDemoForms();
         initLearnersAdmin();
         initTransactionsLedger();
+        initEventLog();
         initSettingsForm();
         initLevelForm();
         initLevelsTable();

@@ -963,6 +963,62 @@ class GamificationMockData
         ];
     }
 
+    /**
+     * Admin Polls page: the poll catalog with availability windows and vote
+     * counts per option. Percentages are derived from the votes (see
+     * pollResults()), never stored. The learner poll screen keeps polls().
+     */
+    public static function pollCatalog(): array
+    {
+        $rows = [
+            ['Which topic should we add to the Q4 curriculum?', 'Your vote shapes next quarter\'s catalogue.', 'Active', 50, '2026-09-10', '2026-09-30', false,
+                ['Generative AI at work' => 410, 'Advanced Excel modelling' => 230, 'Conflict resolution' => 170, 'Fraud detection patterns' => 190]],
+            ['How do you prefer to learn?', 'Helps us balance video, reading and live sessions.', 'Active', 50, '2026-09-01', '2026-09-25', false,
+                ['Short videos' => 358, 'Written guides' => 140, 'Live workshops' => 204]],
+            ['Did the compliance refresh feel relevant to your role?', 'Closed — results published to programme owners.', 'Completed', 50, '2026-08-01', '2026-08-31', true,
+                ['Very relevant' => 286, 'Somewhat relevant' => 175, 'Not relevant' => 40]],
+            ['Which learning format do you enjoy most?', 'Help us improve the learning experience.', 'Closed', 25, '2026-07-15', '2026-07-31', false,
+                ['Short video lessons' => 128, 'Interactive scenarios' => 96, 'Live classroom sessions' => 54, 'Written guides & articles' => 41]],
+        ];
+        $catalog = [];
+        foreach ($rows as $i => [$question, $description, $status, $xp, $start, $end, $anonymous, $options]) {
+            $list = [];
+            foreach ($options as $label => $votes) {
+                $list[] = ['label' => $label, 'votes' => $votes];
+            }
+            $poll = [
+                'id' => $i + 1, 'question' => $question, 'description' => $description, 'status' => $status,
+                'xp_reward' => $xp, 'start_date' => $start, 'end_date' => $end, 'anonymous' => $anonymous,
+                'multiple' => false, 'show_results' => true, 'options' => $list,
+            ];
+            $poll['votes'] = array_sum($options);
+            $poll['results'] = self::pollResults($list);
+            $catalog[] = $poll;
+        }
+        return $catalog;
+    }
+
+    /** Option results with whole-number percentages of the total votes. */
+    public static function pollResults(array $options): array
+    {
+        $total = array_sum(array_column($options, 'votes'));
+        return array_map(static fn($o) => ['label' => $o['label'], 'votes' => $o['votes'], 'pct' => $total ? (int)round($o['votes'] / $total * 100) : 0], $options);
+    }
+
+    public static function pollStatuses(): array
+    {
+        return ['Active', 'Completed', 'Closed', 'Scheduled'];
+    }
+
+    /** Toolbar option lists for the Polls page (values are internal codes). */
+    public static function pollFilters(): array
+    {
+        return [
+            'periods' => ['' => 'All time', 'active_now' => 'Active now', 'last_30' => 'Last 30 days', 'last_90' => 'Last 90 days', 'this_year' => 'This year'],
+            'sorts' => ['newest' => 'Newest', 'oldest' => 'Oldest', 'votes' => 'Most responses', 'reward' => 'Highest reward', 'status' => 'Status'],
+        ];
+    }
+
     public static function quizzes(): array
     {
         return [

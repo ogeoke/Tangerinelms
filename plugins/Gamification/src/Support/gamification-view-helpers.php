@@ -160,6 +160,21 @@ if (!function_exists('gmf_callout')) {
     }
 }
 
+if (!function_exists('gmf_poll_status_chip')) {
+    /**
+     * Status pill for a poll, on the shared .gmf-chip--status-* system:
+     * a dot for Active / Scheduled / Closed and a check for Completed.
+     * gamification-admin.js (initPollsTable) builds the same markup.
+     */
+    function gmf_poll_status_chip(string $status): string
+    {
+        if ($status === 'Completed') {
+            return '<span class="gmf-chip gmf-chip--icon ' . gmf_status_class($status) . '"><i data-lucide="check" aria-hidden="true"></i> ' . gmf_e($status) . '</span>';
+        }
+        return '<span class="gmf-chip gmf-chip--dot ' . gmf_status_class($status) . '">' . gmf_e($status) . '</span>';
+    }
+}
+
 if (!function_exists('gmf_empty_state')) {
     function gmf_empty_state(string $icon, string $title, string $body, string $ctaHtml = ''): void
     {

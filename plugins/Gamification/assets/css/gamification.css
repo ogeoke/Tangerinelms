@@ -1663,6 +1663,211 @@
     }
 }
 
+/* -------------------------------------------------------------------- Polls (admin)
+   One card: full-width toolbar (search grows, sort pinned right) and the
+   poll table with compact result bars. Status pills use the shared
+   .gmf-chip--status-* colours; Closed is neutral grey here. */
+
+.gmf-polls-toolbar {
+    margin-bottom: 16px;
+}
+
+.gmf-polls-toolbar .gmf-search-field {
+    flex: 1 1 280px;
+    max-width: 420px;
+}
+
+.gmf-polls-toolbar .gmf-manage-card__filter {
+    flex: 0 0 auto;
+}
+
+.gmf-polls-sort {
+    margin-left: auto;
+}
+
+.gmf-polls-sort .gmf-select-icon__icon {
+    left: 4px;
+    background: none;
+}
+
+.gmf-polls-sort select {
+    padding-left: 38px !important;
+    min-width: 190px;
+}
+
+.gmf-polls-table {
+    min-width: 1000px;
+}
+
+.gmf-polls-table tbody td {
+    padding-top: 16px;
+    padding-bottom: 16px;
+}
+
+.gmf-polls-table__poll {
+    width: 30%;
+    min-width: 240px;
+}
+
+.gmf-polls-table__poll .gmf-cell-stack strong {
+    font-size: 14px;
+}
+
+.gmf-polls-table__poll .gmf-cell-stack span {
+    font-size: 12.5px;
+}
+
+.gmf-polls-table__options {
+    width: 24%;
+    min-width: 240px;
+}
+
+.gmf-polls-table__window {
+    white-space: nowrap;
+}
+
+.gmf-polls-table__anon {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 6px;
+    font-size: 11px;
+}
+
+.gmf-polls-table__anon svg {
+    width: 12px;
+    height: 12px;
+}
+
+.gmf-polls-table .gmf-chip--status-closed {
+    background: #f1f2f5;
+    color: #6b7280;
+    border-color: transparent;
+}
+
+.gmf-polls-table .gmf-chip--status-scheduled {
+    background: var(--gmf-warning-soft);
+    color: #b45309;
+}
+
+.gmf-chip--icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.gmf-chip--icon svg {
+    width: 13px;
+    height: 13px;
+    stroke-width: 3;
+}
+
+.gmf-row-menu .gmf-row-menu__danger {
+    color: var(--gmf-danger);
+}
+
+/* Compact labelled result bars (poll table and the View Results dialog). */
+.gmf-poll-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.gmf-poll-bars__label {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12.5px;
+    line-height: 1.3;
+    color: var(--gmf-ink);
+}
+
+.gmf-poll-bars__label span:last-child {
+    flex-shrink: 0;
+    color: var(--gmf-ink-soft);
+    font-variant-numeric: tabular-nums;
+}
+
+.gmf-poll-bars__track {
+    display: block;
+    height: 4px;
+    margin-top: 3px;
+    border-radius: 999px;
+    background: #eceef3;
+    overflow: hidden;
+}
+
+.gmf-poll-bars__fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--gmf-primary);
+}
+
+.gmf-poll-bars--large {
+    gap: 12px;
+}
+
+.gmf-poll-bars--large .gmf-poll-bars__label {
+    font-size: 13.5px;
+}
+
+.gmf-poll-bars--large .gmf-poll-bars__track {
+    height: 8px;
+    margin-top: 5px;
+}
+
+.gmf-poll-results__meta {
+    margin: 0 0 14px;
+    font-size: 12.5px;
+    color: var(--gmf-ink-soft);
+}
+
+@media (max-width: 720px) {
+    .gmf-polls-toolbar .gmf-search-field {
+        flex-basis: 100%;
+        max-width: none;
+    }
+
+    .gmf-polls-toolbar .gmf-manage-card__filter, .gmf-polls-sort {
+        flex: 1 1 140px;
+        margin-left: 0;
+    }
+
+    .gmf-polls-sort select {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .gmf-polls-table {
+        min-width: 0;
+    }
+
+    .gmf-polls-table tbody td {
+        padding-top: 4px;
+        padding-bottom: 4px;
+    }
+
+    .gmf-polls-table tbody tr[hidden] {
+        display: none !important;
+    }
+
+    /* Results keep a full-width block instead of being squeezed beside the label. */
+    .gmf-polls-table td.gmf-polls-table__options, .gmf-polls-table td.gmf-polls-table__poll {
+        display: block;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .gmf-polls-table td.gmf-polls-table__options::before, .gmf-polls-table td.gmf-polls-table__poll::before {
+        display: block;
+        margin-bottom: 6px;
+    }
+}
+
 /* -------------------------------------------------------------------- Badge catalog
    Admin badge cards inside the Badge Catalog manage card. The learner
    gallery keeps its own .gmf-badge-card. */

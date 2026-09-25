@@ -107,7 +107,7 @@ class GamificationAdmController extends AdmController
 
     public function polls()
     {
-        $this->render('polls', ['gmfTitle' => 'Polls', 'gmfSubtitle' => 'Create and monitor gamification polls.', 'active' => 'polls', 'polls' => GamificationMockData::polls()]);
+        $this->render('polls', ['gmfTitle' => 'Polls', 'gmfSubtitle' => 'Create and monitor gamification polls. Lightweight questions that reward participation.', 'active' => 'polls', 'polls' => GamificationMockData::pollCatalog(), 'pollStatuses' => GamificationMockData::pollStatuses(), 'pollFilters' => GamificationMockData::pollFilters(), 'today' => date('Y-m-d')]);
     }
 
     public function quizzes()

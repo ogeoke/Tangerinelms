@@ -1350,6 +1350,210 @@
         render();
     }
 
+    // ------------------------------------------------------------ Polls table
+    // Admin poll catalog: search (question), status and period filters and
+    // sorting, all client-side over the rows' data-gmf-poll JSON. Row "..."
+    // menus depend on status (Close Poll only while Active or Scheduled).
+    // Edit / Duplicate / the header's Create Poll fill the poll modal.
+    // Close and Delete are mock status changes with the demo toast.
+    function initPollsTable() {
+        var table = document.querySelector('[data-gmf-polls-table]');
+        if (!table) return;
+        var tbody = table.querySelector('tbody');
+        var search = document.getElementById('gmf-polls-search');
+        var statusSelect = document.getElementById('gmf-polls-status');
+        var periodSelect = document.getElementById('gmf-polls-period');
+        var sortSelect = document.getElementById('gmf-polls-sort');
+        var wrap = document.querySelector('[data-gmf-polls-wrap]');
+        var empty = document.querySelector('[data-gmf-polls-empty]');
+        var count = document.querySelector('[data-gmf-polls-count]');
+        var modal = document.getElementById('gmf-modal-poll');
+        var form = modal.querySelector('[data-gmf-poll-form]');
+        var resultsModal = document.getElementById('gmf-modal-poll-results');
+        var deleteModal = document.getElementById('gmf-modal-poll-delete');
+        var rowMenu = getRowMenu();
+        var esc = window.Gamification.escapeHtml;
+        var DAY = 86400000;
+        var today = Date.parse(table.getAttribute('data-today') + 'T00:00:00Z');
+        var STATUS_ORDER = { Active: 0, Scheduled: 1, Completed: 2, Closed: 3 };
+        var pendingDelete = null;
+
+        function rows() {
+            return [].slice.call(tbody.querySelectorAll('tr[data-gmf-poll-row]'));
+        }
+
+        function data(row) {
+            return JSON.parse(row.getAttribute('data-gmf-poll'));
+        }
+
+        function time(date) {
+            return Date.parse(date + 'T00:00:00Z');
+        }
+
+        function inPeriod(poll, period) {
+            var start = time(poll.start_date);
+            var end = time(poll.end_date);
+            if (period === 'active_now') return start <= today && end >= today;
+            if (period === 'last_30') return start <= today && end >= today - 30 * DAY;
+            if (period === 'last_90') return start <= today && end >= today - 90 * DAY;
+            if (period === 'this_year') {
+                var year = new Date(today).getUTCFullYear();
+                return new Date(start).getUTCFullYear() === year || new Date(end).getUTCFullYear() === year;
+            }
+            return true;
+        }
+
+        function compare(a, b) {
+            switch (sortSelect.value) {
+                case 'oldest': return time(a.start_date) - time(b.start_date);
+                case 'votes': return b.votes - a.votes;
+                case 'reward': return b.xp_reward - a.xp_reward || time(b.start_date) - time(a.start_date);
+                case 'status': return STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || time(b.start_date) - time(a.start_date);
+                default: return time(b.start_date) - time(a.start_date);
+            }
+        }
+
+        function render() {
+            var query = search.value.trim().toLowerCase();
+            var status = statusSelect.value;
+            var period = periodSelect.value;
+            var all = rows();
+            all.sort(function (a, b) { return compare(data(a), data(b)); }).forEach(function (row) { tbody.appendChild(row); });
+            var shown = 0;
+            all.forEach(function (row) {
+                var poll = data(row);
+                var match = (!status || poll.status === status)
+                    && inPeriod(poll, period)
+                    && (!query || (poll.question + ' ' + poll.description).toLowerCase().indexOf(query) !== -1);
+                row.hidden = !match;
+                if (match) shown++;
+            });
+            var filtered = shown !== all.length;
+            count.textContent = 'Showing ' + shown + ' of ' + (filtered ? all.length : shown) + (all.length === 1 ? ' poll' : ' polls');
+            wrap.hidden = shown === 0;
+            empty.hidden = shown !== 0;
+        }
+
+        function chip(status) {
+            if (status === 'Completed') return '<span class="gmf-chip gmf-chip--icon gmf-chip--status-completed"><i data-lucide="check" aria-hidden="true"></i> Completed</span>';
+            return '<span class="gmf-chip gmf-chip--dot gmf-chip--status-' + status.toLowerCase() + '">' + esc(status) + '</span>';
+        }
+
+        function menuItem(action, icon, label, extra) {
+            return '<li role="none"><button type="button" class="dropdown-item w-p100' + (action === 'delete' ? ' gmf-row-menu__danger' : '') + '" role="menuitem" data-gmf-poll-action="' + action + '"' + (extra || '') + '>' +
+                '<i data-lucide="' + icon + '" aria-hidden="true"></i> <span>' + esc(label) + '</span></button></li>';
+        }
+
+        function buildMenu(row) {
+            var poll = data(row);
+            var html = '';
+            if (poll.status !== 'Scheduled') html += menuItem('results', 'chart-no-axes-column', 'View Results');
+            html += menuItem('duplicate', 'copy', 'Duplicate', ' data-gmf-open-modal="gmf-modal-poll"');
+            if (poll.status === 'Active' || poll.status === 'Scheduled') html += menuItem('close', 'circle-stop', 'Close Poll');
+            html += menuItem('delete', 'trash-2', 'Delete');
+            row.querySelector('[data-gmf-poll-menu]').innerHTML = html;
+        }
+
+        function setStatus(row, status) {
+            var poll = data(row);
+            poll.status = status;
+            row.setAttribute('data-gmf-poll', JSON.stringify(poll));
+            row.querySelector('[data-gmf-poll-status]').innerHTML = chip(status);
+            buildMenu(row);
+            window.Gamification.refreshIcons();
+            render();
+        }
+
+        function showResults(row) {
+            var poll = data(row);
+            resultsModal.querySelector('#gmf-modal-poll-results-title').textContent = poll.question;
+            resultsModal.querySelector('[data-gmf-poll-results-meta]').textContent = poll.votes.toLocaleString('en-US') + (poll.votes === 1 ? ' vote' : ' votes') + ' · ' + poll.status + (poll.anonymous ? ' · Anonymous' : '');
+            resultsModal.querySelector('[data-gmf-poll-results-list]').innerHTML = poll.results.map(function (r) {
+                return '<li><span class="gmf-poll-bars__label"><span>' + esc(r.label) + '</span><span>' + r.pct + '% <small>(' + r.votes.toLocaleString('en-US') + ')</small></span></span>' +
+                    '<span class="gmf-poll-bars__track" aria-hidden="true"><span class="gmf-poll-bars__fill" style="width:' + r.pct + '%"></span></span></li>';
+            }).join('');
+            window.Gamification.openModal(resultsModal.id);
+        }
+
+        // ------------------------------------------------ Poll modal
+        var MODES = {
+            create: { title: 'Create Poll', subtitle: 'Ask learners a quick question and reward them for answering.', button: 'Create Poll', toast: 'Poll created' },
+            edit: { title: 'Edit Poll', subtitle: 'Update the question, options, window and reward.', button: 'Save Changes', toast: 'Poll saved' },
+        };
+
+        function addDays(days) {
+            return new Date(today + days * DAY).toISOString().slice(0, 10);
+        }
+
+        function load(poll, mode) {
+            modal.querySelector('#gmf-modal-poll-title').textContent = MODES[mode].title;
+            modal.querySelector('#gmf-modal-poll-subtitle').textContent = MODES[mode].subtitle;
+            form.querySelector('[data-gmf-poll-save]').textContent = MODES[mode].button;
+            form.setAttribute('data-gmf-demo-form', MODES[mode].toast);
+            form.elements.question.value = poll ? poll.question : '';
+            form.elements.description.value = poll ? poll.description : '';
+            form.elements.options.value = poll ? poll.options.map(function (o) { return o.label; }).join('\n') : '';
+            form.elements.start_date.value = poll ? poll.start_date : addDays(0);
+            form.elements.end_date.value = poll ? poll.end_date : addDays(14);
+            form.elements.xp_reward.value = poll ? poll.xp_reward : 25;
+            form.elements.anonymous.checked = poll ? !!poll.anonymous : false;
+            form.elements.multiple.checked = poll ? !!poll.multiple : false;
+            form.elements.show_results.checked = poll ? poll.show_results !== false : true;
+        }
+
+        // Capture phase: fill the modal before the shared handler opens it.
+        document.addEventListener('click', function (event) {
+            var opener = event.target.closest('[data-gmf-open-modal="gmf-modal-poll"]');
+            if (!opener) return;
+            var row = opener.closest('[data-gmf-poll-row]');
+            if (!row) { load(null, 'create'); return; }
+            var poll = data(row);
+            if (opener.getAttribute('data-gmf-poll-action') === 'duplicate') load(Object.assign({}, poll, { question: poll.question + ' (Copy)' }), 'create');
+            else load(poll, 'edit');
+        }, true);
+
+        // ------------------------------------------------ Row actions
+        table.addEventListener('click', function (event) {
+            var trigger = event.target.closest('[data-gmf-row-menu-trigger]');
+            if (trigger) {
+                event.preventDefault();
+                event.stopPropagation();
+                rowMenu.toggle(trigger);
+                return;
+            }
+            var action = event.target.closest('[data-gmf-poll-action]');
+            if (!action) return;
+            var row = action.closest('tr');
+            var kind = action.getAttribute('data-gmf-poll-action');
+            rowMenu.close();
+            if (kind === 'results') showResults(row);
+            else if (kind === 'close') {
+                setStatus(row, 'Closed');
+                window.Gamification.toast({ kind: 'xp', eyebrow: 'Demo only', title: 'Poll closed', body: 'Nothing was saved — this is a Phase 2 UI preview.', major: false });
+            } else if (kind === 'delete') {
+                pendingDelete = row;
+                deleteModal.querySelector('[data-gmf-poll-delete-text]').textContent = '“' + data(row).question + '” and its ' + data(row).votes.toLocaleString('en-US') + ' votes will be removed. This cannot be undone.';
+                window.Gamification.openModal(deleteModal.id);
+            }
+            // 'duplicate' opens the poll modal via data-gmf-open-modal.
+        });
+
+        deleteModal.querySelector('[data-gmf-poll-delete-confirm]').addEventListener('click', function () {
+            if (pendingDelete) pendingDelete.remove();
+            pendingDelete = null;
+            window.Gamification.closeModal(deleteModal);
+            demoSave('Poll deleted');
+            render();
+            search.focus();
+        });
+
+        search.addEventListener('input', render);
+        [statusSelect, periodSelect, sortSelect].forEach(function (el) { el.addEventListener('change', render); });
+        rows().forEach(buildMenu);
+        window.Gamification.refreshIcons();
+        render();
+    }
+
     // --------------------------------------------------- Generic demo forms
     function initDemoForms() {
         document.querySelectorAll('[data-gmf-demo-form]').forEach(function (form) {
@@ -2705,6 +2909,7 @@
         initRulesTable();
         initChallengeBuilder();
         initLeaderboardAdmin();
+        initPollsTable();
         initDemoForms();
         initManualAdjustment();
         initSettingsForm();

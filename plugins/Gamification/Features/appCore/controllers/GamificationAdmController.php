@@ -79,7 +79,7 @@ class GamificationAdmController extends AdmController
     public function levels()
     {
         $this->useIconPicker();
-        $this->render('levels', ['gmfTitle' => 'Levels', 'gmfSubtitle' => 'Define the level ladder learners climb through.', 'active' => 'levels', 'gmfIconPicker' => true, 'levels' => GamificationMockData::levels(), 'levelSummary' => GamificationMockData::levelSummary(), 'levelsPerPage' => 10, 'levelDescriptionMax' => GamificationMockData::LEVEL_DESCRIPTION_MAX]);
+        $this->render('levels', ['gmfTitle' => 'Levels', 'gmfSubtitle' => 'Define the level ladder learners climb through.', 'active' => 'levels', 'gmfIconPicker' => true, 'levels' => GamificationMockData::levels(), 'levelsPerPage' => 10, 'levelDescriptionMax' => GamificationMockData::LEVEL_DESCRIPTION_MAX]);
     }
 
     public function badges()

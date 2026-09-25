@@ -8,12 +8,6 @@ include __DIR__ . '/partials/_page-open.php';
 <?php
 $levelCount = count($levels);
 ?>
-<?php
-$gmfStats = $levelSummary;
-$gmfStatsLabel = 'Level summary';
-include __DIR__ . '/partials/_stat-cards.php';
-?>
-
 <section class="gmf-card gmf-manage-card" aria-labelledby="gmf-level-ladder-title">
     <div class="gmf-card__header gmf-manage-card__header">
         <div>

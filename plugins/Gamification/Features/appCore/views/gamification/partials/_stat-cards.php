@@ -2,7 +2,7 @@
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 /**
  * Shared statistics row (four summary cards) for Gamification admin pages
- * (Levels, Badges, ...). Built on the Overview .gmf-kpi-card with the
+ * (Badges, Achievements, ...). Built on the Overview .gmf-kpi-card with the
  * --summary modifier, so every page's stats look identical.
  *
  * Set before including:

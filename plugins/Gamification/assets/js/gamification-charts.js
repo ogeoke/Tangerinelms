@@ -90,7 +90,6 @@
                         data: values,
                         backgroundColor: colors.base,
                         hoverBackgroundColor: colors.dark,
-                        borderRadius: 8,
                         maxBarThickness: 46,
                         borderSkipped: false,
                     }],

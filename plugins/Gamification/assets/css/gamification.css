@@ -6,6 +6,9 @@
    ========================================================================== */
 
 #gmf-app {
+    /* Never let a wide child (e.g. the navigation rail) widen the LMS
+       content column when it sits in a flex/grid parent. */
+    min-width: 0;
     /* Inherit the LMS's own brand color instead of a plugin-local one, so
        Gamification automatically matches the active template/tenant
        (default, high-contrast, or a custom theme like 1gov/premiumtrust)
@@ -7721,17 +7724,66 @@
 }
 
 /* -------------------------------------------------------------------- Pill navigation (admin) */
+/* Shared admin navigation (partials/_nav.php + initAdminNav in
+   gamification-admin.js). Wide screens: every pill on one row, exactly as
+   before. When the pills no longer fit the content column, the same row
+   scrolls horizontally inside its own viewport (native scrollbar hidden,
+   touch-swipeable) with contextual chevron buttons and edge fades that
+   blend into the page background (--gmf-nav-bg, detected by JS). Mobile
+   (LMS xs breakpoint, <= 767px, and phone landscape) swaps the rail for the
+   "Gamification section" selector. Only the viewport scrolls - the nav is
+   capped at its container so it can never widen the page. */
+
+.gmf-admin-nav {
+    --gmf-nav-bg: #ffffff;
+    min-width: 0;
+    max-width: 100%;
+    margin-bottom: 22px;
+}
+
+.gmf-admin-nav__bar {
+    position: relative;
+    /* width:0 + min-width:100% - fill the column but contribute no
+       min-content width, so the (wider) pill row can never push a flex/grid
+       LMS content column - and the page - wider than the viewport. */
+    width: 0;
+    min-width: 100%;
+    overflow: hidden;
+}
+
+.gmf-admin-nav__viewport {
+    position: relative;
+    overflow-x: auto;
+    overflow-y: hidden;
+    /* Room for pill focus rings without shifting the row. */
+    margin: -3px;
+    padding: 3px 3px 7px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+}
+
+.gmf-admin-nav__viewport::-webkit-scrollbar {
+    display: none;
+}
 
 .gmf-pillnav {
     display: flex;
+    flex-wrap: nowrap;
     gap: 8px;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    margin-bottom: 22px;
-    scrollbar-width: thin;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.gmf-pillnav li {
+    flex-shrink: 0;
+    margin: 0;
 }
 
 .gmf-pillnav a {
+    display: block;
     flex-shrink: 0;
     padding: 9px 18px;
     border-radius: 999px;
@@ -7754,6 +7806,217 @@
     background: var(--gmf-primary-dark);
     border-color: var(--gmf-primary-dark);
     color: #fff;
+}
+
+.gmf-pillnav a:focus-visible,
+.gmf-admin-nav__arrow:focus-visible,
+.gmf-admin-nav__select > summary:focus-visible,
+.gmf-admin-nav__option:focus-visible {
+    outline: 2px solid var(--gmf-primary);
+    outline-offset: 2px;
+}
+
+/* Edge fades: shown only on a side that has more pills beyond it. */
+.gmf-admin-nav__bar::before,
+.gmf-admin-nav__bar::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 4px;
+    z-index: 1;
+    width: 72px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .15s ease;
+}
+
+.gmf-admin-nav__bar::before {
+    left: 0;
+    background: linear-gradient(to right, var(--gmf-nav-bg) 36px, transparent);
+}
+
+.gmf-admin-nav__bar::after {
+    right: 0;
+    background: linear-gradient(to left, var(--gmf-nav-bg) 36px, transparent);
+}
+
+.gmf-admin-nav.has-more-left .gmf-admin-nav__bar::before,
+.gmf-admin-nav.has-more-right .gmf-admin-nav__bar::after {
+    opacity: 1;
+}
+
+.gmf-admin-nav__arrow {
+    position: absolute;
+    top: 1px;
+    z-index: 2;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--gmf-border);
+    border-radius: 50%;
+    background: var(--gmf-surface);
+    color: var(--gmf-ink);
+    box-shadow: var(--gmf-shadow-sm);
+    cursor: pointer;
+}
+
+.gmf-admin-nav__arrow[hidden] {
+    display: none;
+}
+
+.gmf-admin-nav__arrow:hover {
+    border-color: var(--gmf-primary);
+    color: var(--gmf-primary-dark);
+}
+
+.gmf-admin-nav__arrow svg {
+    width: 18px;
+    height: 18px;
+}
+
+.gmf-admin-nav__arrow--left { left: 0; }
+.gmf-admin-nav__arrow--right { right: 0; }
+
+/* Mobile "Gamification section" selector */
+.gmf-admin-nav__mobile {
+    display: none;
+}
+
+.gmf-admin-nav__mobile-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-admin-nav__select {
+    position: relative;
+}
+
+.gmf-admin-nav__select > summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--gmf-border);
+    border-radius: var(--gmf-radius-md);
+    background: var(--gmf-surface);
+    box-shadow: var(--gmf-shadow-sm);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--gmf-ink);
+    cursor: pointer;
+    list-style: none;
+}
+
+.gmf-admin-nav__select > summary::-webkit-details-marker {
+    display: none;
+}
+
+.gmf-admin-nav__select > summary > svg:first-child {
+    width: 20px;
+    height: 20px;
+    color: var(--gmf-primary);
+    flex-shrink: 0;
+}
+
+.gmf-admin-nav__select > summary > span {
+    flex: 1;
+    min-width: 0;
+}
+
+.gmf-admin-nav__caret {
+    width: 18px;
+    height: 18px;
+    color: var(--gmf-ink-soft);
+    transition: transform .15s ease;
+}
+
+.gmf-admin-nav__select[open] > summary {
+    border-color: var(--gmf-primary);
+}
+
+.gmf-admin-nav__select[open] .gmf-admin-nav__caret {
+    transform: rotate(180deg);
+}
+
+.gmf-admin-nav__menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 50;
+    max-height: min(70vh, 560px);
+    overflow-y: auto;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    background: var(--gmf-surface);
+    border: 1px solid var(--gmf-border);
+    border-radius: var(--gmf-radius-md);
+    box-shadow: var(--gmf-shadow-lg);
+}
+
+.gmf-admin-nav__option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: var(--gmf-radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--gmf-ink);
+    text-decoration: none;
+}
+
+.gmf-admin-nav__option > svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-admin-nav__option > span {
+    flex: 1;
+}
+
+.gmf-admin-nav__option:hover {
+    background: var(--gmf-surface-muted);
+    color: var(--gmf-ink);
+}
+
+.gmf-admin-nav__option.is-active {
+    background: var(--gmf-primary-soft);
+    color: var(--gmf-primary-dark);
+    font-weight: 700;
+}
+
+.gmf-admin-nav__option.is-active > svg {
+    color: var(--gmf-primary-dark);
+}
+
+@media (max-width: 767px), (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
+    .gmf-admin-nav__bar {
+        display: none;
+    }
+
+    .gmf-admin-nav__mobile {
+        display: block;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gmf-admin-nav__bar::before,
+    .gmf-admin-nav__bar::after,
+    .gmf-admin-nav__caret {
+        transition: none;
+    }
 }
 
 /* -------------------------------------------------------------------- KPI grid */

@@ -2578,11 +2578,23 @@
 
         // ------------------------------------------------ Inspect + row menus
         var modal = document.getElementById('gmf-modal-transaction');
+        var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        // '2026-09-19 09:14' -> '19 Sep 2026, 09:14' (zero-padded day, as elsewhere)
+        function friendlyDate(at) {
+            var m = /^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}:\d{2})/.exec(at || '');
+            return m ? m[3] + ' ' + MONTHS[+m[2] - 1] + ' ' + m[1] + ', ' + m[4] : at;
+        }
         function inspect(row) {
             var t = data(row);
-            modal.querySelector('#gmf-modal-transaction-title').textContent = 'Transaction #' + t.id;
+            modal.querySelector('#gmf-modal-transaction-subtitle').textContent = 'Transaction #' + t.id + ' · ' + friendlyDate(t.at);
+            modal.querySelector('[data-gmf-transaction-initials]').textContent = t.initials;
+            modal.querySelector('[data-gmf-transaction-learner]').textContent = t.learner;
+            var dept = modal.querySelector('[data-gmf-transaction-department]');
+            dept.textContent = t.department;
+            dept.hidden = !t.department;
+            // Reward and status reuse the row's own pills, so the dialog and
+            // the table always share one visual language.
             var facts = [
-                ['Learner', esc(t.learner) + (t.department ? ' <span class="gmf-muted-ink">· ' + esc(t.department) + '</span>' : '')],
                 ['Reward', row.querySelector('.gmf-reward-pill').outerHTML],
                 ['Reward type', esc(t.reward_type)],
                 ['Source', esc(t.source)],
@@ -2595,7 +2607,9 @@
             modal.querySelector('[data-gmf-transaction-facts]').innerHTML = facts.map(function (pair) {
                 return '<div><dt>' + pair[0] + '</dt><dd>' + pair[1] + '</dd></div>';
             }).join('');
-            modal.querySelector('[data-gmf-transaction-conditions]').innerHTML = (t.evaluated_conditions || []).map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('');
+            var conditions = t.evaluated_conditions || [];
+            modal.querySelector('.gmf-transaction-conditions').hidden = !conditions.length;
+            modal.querySelector('[data-gmf-transaction-conditions]').innerHTML = conditions.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('');
             window.Gamification.openModal(modal.id);
         }
 

@@ -116,12 +116,20 @@ $rewardIcon = ['Badge' => 'award', 'Achievement' => 'trophy'];
     </div>
 </section>
 
-<?php // Read-only transaction details (filled from the row by initTransactionsLedger). ?>
-<?php gmf_modal_open('gmf-modal-transaction', 'Transaction details', '', '', 'gmf-modal--transaction'); ?>
+<?php
+// Read-only Transaction Details (initTransactionsLedger fills every value
+// from the inspected row). Not static: the backdrop, Escape, X and Close
+// all close it - there is nothing to lose.
+gmf_modal_open('gmf-modal-transaction', 'Transaction Details', ' ', '', 'gmf-modal--transaction');
+?>
+<div class="gmf-transaction-learner">
+    <span class="gmf-avatar gmf-avatar--lg" data-gmf-transaction-initials aria-hidden="true"></span>
+    <div><strong data-gmf-transaction-learner></strong><span data-gmf-transaction-department></span></div>
+</div>
 <dl class="gmf-transaction-facts" data-gmf-transaction-facts></dl>
-<div class="gmf-transaction-conditions">
-    <h4>Conditions evaluated</h4>
-    <ul data-gmf-transaction-conditions></ul>
+<div class="gmf-callout gmf-callout--info gmf-transaction-conditions">
+    <span class="gmf-callout__icon" aria-hidden="true"><i data-lucide="info"></i></span>
+    <div><strong>Conditions evaluated</strong><ul data-gmf-transaction-conditions></ul></div>
 </div>
 <?php gmf_modal_close('<button type="button" class="gmf-btn gmf-btn--ghost" data-gmf-close-modal>Close</button>'); ?>
 <?php include __DIR__ . '/partials/_page-close.php'; ?>

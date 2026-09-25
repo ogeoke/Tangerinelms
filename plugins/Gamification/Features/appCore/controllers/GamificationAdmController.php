@@ -117,16 +117,23 @@ class GamificationAdmController extends AdmController
 
     public function learners()
     {
+        // ?id= preselects a learner (default: the reference learner, Priya
+        // Natarajan); the page then switches learners client-side.
+        $directory = GamificationMockData::learnerDirectory();
         $selectedId = max(0, (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0));
-        $selected = $selectedId ? GamificationMockData::learner($selectedId) : null;
+        if (!in_array($selectedId, array_column($directory, 'id'), true)) {
+            $selectedId = (int)(array_values(array_filter($directory, static fn($l) => $l['name'] === 'Priya Natarajan'))[0]['id'] ?? $directory[0]['id']);
+        }
         $this->render('learners', [
             'gmfTitle' => 'Learners', 'gmfSubtitle' => 'Inspect and manually adjust an individual learner\'s gamification profile.', 'active' => 'learners',
-            'learners' => GamificationMockData::learners(), 'selected' => $selected,
-            'badges' => $selected ? GamificationMockData::learnerBadges() : [],
-            'achievements' => $selected ? GamificationMockData::achievements() : [],
-            'challenges' => $selected ? GamificationMockData::challenges() : [],
-            'transactions' => $selected ? GamificationMockData::transactions() : [],
-            'activity' => $selected ? GamificationMockData::activity() : [],
+            'learners' => $directory, 'selectedId' => $selectedId,
+            'profiles' => GamificationMockData::learnerProfiles(),
+            'learnerSummary' => GamificationMockData::learnerSummary(),
+            'learnerTotal' => GamificationMockData::LEARNER_TOTAL,
+            'levels' => GamificationMockData::levels(),
+            'badgeOptions' => array_column(GamificationMockData::badgeCatalog(), 'name'),
+            'achievementOptions' => array_column(GamificationMockData::achievements(), 'name'),
+            'learnersPerPage' => 10,
         ]);
     }
 

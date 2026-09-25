@@ -236,44 +236,6 @@
     white-space: nowrap;
 }
 
-.gmf-metric-card {
-    background: var(--gmf-surface);
-    border: 1px solid var(--gmf-border);
-    border-radius: var(--gmf-radius-md);
-    padding: 16px 18px;
-    box-shadow: var(--gmf-shadow-sm);
-}
-
-.gmf-metric-card__label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--gmf-ink-soft);
-    font-size: 12.5px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: .03em;
-    margin-bottom: 8px;
-}
-
-.gmf-metric-card__label i {
-    width: 16px;
-    height: 16px;
-    color: var(--gmf-primary);
-}
-
-.gmf-metric-card__value {
-    font-size: 26px;
-    font-weight: 800;
-    line-height: 1;
-}
-
-.gmf-metric-card__foot {
-    margin-top: 6px;
-    font-size: 12px;
-    color: var(--gmf-ink-soft);
-}
-
 /* -------------------------------------------------------------------- Hero (learner hub) */
 
 .gmf-hero {
@@ -1957,6 +1919,472 @@
 
     .gmf-quizzes-table__reward {
         text-align: right;
+    }
+}
+
+/* -------------------------------------------------------------------- Learners (admin)
+   Stat cards, then the learner directory (about 44%) beside the selected
+   learner's profile card: header, underline tabs, four compact stats,
+   level progress, badge tiles, achievement progress rows, recent
+   transactions and the manual-adjustment actions. Stacked below 1200px. */
+
+.gmf-learners-admin {
+    display: grid;
+    grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.gmf-learners-admin [hidden], .gmf-learner-adjust [hidden] {
+    display: none !important;
+}
+
+.gmf-learner-directory__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.gmf-learner-directory__filters .gmf-search-field {
+    flex: 1 1 200px;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.gmf-learner-directory__filters .gmf-search-field input {
+    height: 38px;
+}
+
+.gmf-learner-directory__filters .gmf-search-field svg {
+    width: 16px;
+    height: 16px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-learner-directory__filters .gmf-manage-card__filter {
+    flex: 1 1 150px;
+    min-width: 0;
+}
+
+.gmf-learners-table {
+    min-width: 540px;
+}
+
+.gmf-learners-table tbody tr {
+    cursor: pointer;
+}
+
+.gmf-learners-table tbody tr:hover {
+    background: var(--gmf-surface-muted);
+}
+
+.gmf-learners-table tbody tr.is-selected {
+    background: #eef4fd;
+}
+
+.gmf-learners-table tbody td {
+    padding-top: 9px;
+    padding-bottom: 9px;
+}
+
+.gmf-learners-table th, .gmf-learners-table td {
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+.gmf-learners-table__nowrap {
+    white-space: nowrap;
+}
+
+.gmf-learner-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.gmf-learner-cell .gmf-cell-stack strong, .gmf-learner-cell .gmf-cell-stack span {
+    white-space: nowrap;
+}
+
+.gmf-avatar--lg {
+    width: 52px;
+    height: 52px;
+    font-size: 17px;
+}
+
+/* Profile */
+.gmf-learner-profile__head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.gmf-learner-profile__who {
+    flex: 1;
+    min-width: 0;
+}
+
+.gmf-learner-profile__who h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gmf-ink);
+}
+
+.gmf-learner-profile__who p {
+    margin: 3px 0 0;
+    font-size: 13px;
+    color: var(--gmf-ink-soft);
+    overflow-wrap: anywhere;
+}
+
+.gmf-learner-profile__who a {
+    color: inherit;
+}
+
+.gmf-learner-profile__head .gmf-chip {
+    flex-shrink: 0;
+    align-self: flex-start;
+    margin-top: 4px;
+}
+
+.gmf-learner-tabs {
+    display: flex;
+    gap: 4px;
+    margin: 16px 0 18px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--gmf-border);
+    scrollbar-width: thin;
+}
+
+.gmf-learner-tabs button {
+    flex-shrink: 0;
+    padding: 9px 12px;
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    background: none;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gmf-ink-soft);
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.gmf-learner-tabs button:hover {
+    color: var(--gmf-ink);
+}
+
+.gmf-learner-tabs button.is-active {
+    border-bottom-color: var(--gmf-primary);
+    color: var(--gmf-primary-ink);
+}
+
+.gmf-learner-tabs button:focus-visible {
+    outline: 2px solid var(--gmf-primary);
+    outline-offset: -2px;
+}
+
+.gmf-lp-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.gmf-lp-stat {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--gmf-border);
+    border-radius: var(--gmf-radius-md);
+    background: var(--gmf-surface);
+    min-width: 0;
+}
+
+.gmf-lp-stat__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: var(--gmf-radius-sm);
+}
+
+.gmf-lp-stat__icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.gmf-lp-stat > div {
+    min-width: 0;
+}
+
+.gmf-lp-stat strong {
+    display: block;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--gmf-ink);
+}
+
+.gmf-lp-stat span:not(.gmf-lp-stat__icon):not(.gmf-poll-bars__track):not(.gmf-poll-bars__fill) {
+    display: block;
+    font-size: 12.5px;
+    color: var(--gmf-ink);
+}
+
+.gmf-lp-stat small {
+    display: block;
+    font-size: 11.5px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-lp-stat__foot {
+    flex: 1 1 100%;
+}
+
+.gmf-lp-stat__foot .gmf-poll-bars__track {
+    margin: 0 0 4px;
+}
+
+.gmf-lp-section {
+    margin-top: 20px;
+}
+
+.gmf-lp-section__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+    font-size: 12.5px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-lp-section__head h4 {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--gmf-ink);
+}
+
+.gmf-lp-section__foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 6px;
+    font-size: 12.5px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-lp-level-bar {
+    height: 7px;
+    margin: 0;
+}
+
+.gmf-lp-link {
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #1d4ed8;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.gmf-lp-link:hover {
+    text-decoration: underline;
+}
+
+.gmf-lp-link:focus-visible {
+    outline: 2px solid var(--gmf-primary);
+    outline-offset: 2px;
+}
+
+.gmf-lp-badges {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.gmf-lp-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 12px 8px;
+    border: 1px solid var(--gmf-border);
+    border-radius: var(--gmf-radius-md);
+    text-align: center;
+    min-width: 0;
+}
+
+.gmf-lp-badge__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    margin-bottom: 4px;
+    border-radius: 50%;
+}
+
+.gmf-lp-badge__icon svg {
+    width: 19px;
+    height: 19px;
+}
+
+.gmf-lp-badge strong {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--gmf-ink);
+    overflow-wrap: anywhere;
+}
+
+.gmf-lp-badge small {
+    font-size: 11.5px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-lp-empty {
+    font-size: 13px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-lp-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.gmf-lp-progress li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) 52px;
+    align-items: center;
+    gap: 14px;
+    font-size: 13px;
+    color: var(--gmf-ink);
+}
+
+.gmf-lp-progress .gmf-poll-bars__track {
+    height: 6px;
+    margin: 0;
+}
+
+.gmf-lp-progress__value {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-lp-progress li.is-complete .gmf-lp-progress__value {
+    color: var(--gmf-ink);
+    font-weight: 600;
+}
+
+.gmf-lp-table {
+    min-width: 0;
+    font-size: 12.5px;
+}
+
+.gmf-lp-table tbody td {
+    padding-top: 7px;
+    padding-bottom: 7px;
+}
+
+.gmf-lp-table__date {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.gmf-lp-panel-intro {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-lp-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--gmf-border);
+}
+
+.gmf-lp-actions .gmf-btn {
+    justify-content: center;
+    min-width: 0;
+    white-space: nowrap;
+}
+
+.gmf-lp-actions .gmf-btn svg {
+    width: 15px;
+    height: 15px;
+}
+
+.gmf-learner-adjust .gmf-callout {
+    margin-bottom: 14px;
+}
+
+@media (max-width: 1200px) {
+    .gmf-learners-admin {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 720px) {
+    .gmf-lp-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .gmf-learners-table {
+        min-width: 0;
+    }
+
+    .gmf-learners-table tbody tr[hidden] {
+        display: none !important;
+    }
+
+    .gmf-lp-progress li {
+        grid-template-columns: minmax(0, 1fr) 52px;
+    }
+
+    .gmf-lp-progress .gmf-poll-bars__track {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .gmf-learner-profile__head {
+        flex-wrap: wrap;
+    }
+
+    .gmf-lp-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .gmf-lp-actions .gmf-btn {
+        white-space: normal;
+    }
+}
+
+@media (min-width: 1700px) {
+    .gmf-lp-actions {
+        grid-template-columns: repeat(6, minmax(0, auto));
     }
 }
 
@@ -6173,32 +6601,6 @@
     width: 46px;
     text-align: right;
     flex-shrink: 0;
-}
-
-/* -------------------------------------------------------------------- Learner detail (admin) */
-
-.gmf-profile-head {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-bottom: 18px;
-}
-
-.gmf-profile-head .gmf-avatar {
-    width: 52px;
-    height: 52px;
-    font-size: 18px;
-}
-
-.gmf-profile-head h2 {
-    margin: 0;
-    font-size: 19px;
-}
-
-.gmf-profile-head p {
-    margin: 2px 0 0;
-    color: var(--gmf-ink-soft);
-    font-size: 13px;
 }
 
 /* -------------------------------------------------------------------- Quiz runner */

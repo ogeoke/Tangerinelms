@@ -96,6 +96,101 @@ class GamificationMockData
         return $rows;
     }
 
+    /** Platform learner population for the admin Learners page (mock). */
+    const LEARNER_TOTAL = 1428;
+
+    /**
+     * Admin Learners page: the learner directory (learners() plus e-mail,
+     * status and last activity) and one profile per learner - level
+     * progress, streaks, earned badges, achievement progress and recent
+     * transactions. Priya Natarajan's profile follows the approved reference;
+     * the others are derived deterministically from the same mock sources so
+     * every "View" shows a complete profile. The backend will later supply
+     * the same shape per learner.
+     */
+    public static function learnerDirectory(): array
+    {
+        $lastActive = [1 => '1 day ago', 2 => '2 hours ago', 3 => '1 day ago', 4 => '3 days ago', 5 => '1 day ago', 6 => '4 days ago', 7 => '5 days ago', 8 => '3 days ago', 9 => '6 days ago', 10 => '1 week ago'];
+        $rows = [];
+        foreach (self::learners() as $learner) {
+            $parts = preg_split('/\s+/', strtolower(preg_replace("/[^A-Za-z ]/", '', $learner['name'])));
+            $rows[] = $learner + [
+                'email' => $parts[0] . '.' . end($parts) . '@company.com',
+                'status' => 'Active',
+                'last_active' => $lastActive[$learner['id']] ?? '2 weeks ago',
+            ];
+        }
+        return $rows;
+    }
+
+    public static function learnerProfiles(): array
+    {
+        $badgesByName = self::badgeCatalogByName();
+        $badgePool = ['First Steps', 'Course Master', 'Quiz Champion', 'Seven Day Streak', 'Early Finisher', 'Perfect Score', 'Learning Explorer', 'Bookworm', 'Night Owl', 'Poll Pioneer'];
+        $badgeDates = ['2026-08-12', '2026-08-18', '2026-08-22', '2026-09-05', '2026-09-18'];
+        $achievements = self::achievements();
+        $transactions = self::transactions();
+        $profiles = [];
+        foreach (self::learnerDirectory() as $learner) {
+            $id = $learner['id'];
+            $level = $learner['level'];
+            $next = self::nextLevel($level);
+
+            // Earned badges (up to five shown): Priya's match the reference;
+            // other learners start further along the pool.
+            $shown = min(5, $learner['badges']);
+            $offset = $learner['name'] === 'Priya Natarajan' ? 0 : ($id * 3) % count($badgePool);
+            $badges = [];
+            for ($i = 0; $i < $shown; $i++) {
+                $badge = $badgesByName[$badgePool[($offset + $i) % count($badgePool)]] ?? null;
+                if ($badge) {
+                    $badges[] = ['name' => $badge['name'], 'icon' => $badge['icon'], 'tone' => $badge['tone'], 'earned_at' => $badgeDates[$i]];
+                }
+            }
+
+            // Achievement progress: the reference values for Priya, scaled
+            // down for learners with fewer achievements.
+            $ratio = $learner['name'] === 'Priya Natarajan' ? 1 : min(1, $learner['achievements'] / 6);
+            $progress = array_map(static fn($a) => [
+                'name' => $a['name'],
+                'current' => min($a['target'], (int)floor($a['current'] * $ratio)),
+                'target' => $a['target'],
+            ], $achievements);
+
+            $recent = [];
+            for ($i = 0; $i < 4; $i++) {
+                $t = $transactions[($learner['name'] === 'Priya Natarajan' ? $i : $id + $i) % count($transactions)];
+                $recent[] = ['reward' => $t['reward'], 'source' => $t['source'], 'at' => $t['at']];
+            }
+
+            $profiles[$id] = [
+                'id' => $id, 'name' => $learner['name'], 'initials' => $learner['initials'],
+                'department' => $learner['department'], 'email' => $learner['email'], 'status' => $learner['status'],
+                'xp' => $learner['xp'], 'rank' => $learner['rank'],
+                'level' => ['number' => $level['number'], 'name' => $level['name'], 'min_xp' => $level['min_xp']],
+                'next_level' => $next ? ['number' => $next['number'], 'name' => $next['name'], 'min_xp' => $next['min_xp']] : null,
+                'streak' => $learner['streak'], 'longest_streak' => $learner['longest_streak'],
+                'badges_earned' => $learner['badges'], 'badges_in_progress' => 3, 'badges' => $badges,
+                'achievements_earned' => $learner['achievements'], 'achievements_in_progress' => 2, 'achievement_progress' => $progress,
+                'transactions' => $recent,
+            ];
+        }
+        return $profiles;
+    }
+
+    /** Summary cards above the Learners workspace (Phase 2 mock analytics). */
+    public static function learnerSummary(): array
+    {
+        $learners = self::learners();
+        $averageLevel = count($learners) ? array_sum(array_map(static fn($l) => $l['level']['number'], $learners)) / count($learners) : 0;
+        return [
+            ['key' => 'total_learners', 'value' => number_format(self::LEARNER_TOTAL), 'label' => 'Total learners', 'context' => 'All platform learners', 'icon' => 'users', 'tone' => 'blue', 'value_first' => true],
+            ['key' => 'active_learners', 'value' => '362', 'label' => 'Active learners', 'context' => 'Active in last 30 days', 'icon' => 'chart-no-axes-column-increasing', 'tone' => 'green', 'value_first' => true],
+            ['key' => 'engagement_rate', 'value' => '84%', 'label' => 'Engagement rate', 'context' => 'Learners with activity', 'icon' => 'trophy', 'tone' => 'yellow', 'value_first' => true],
+            ['key' => 'average_level', 'value' => number_format($averageLevel, 1), 'label' => 'Average level', 'context' => 'Across all learners (of ' . count(self::levels()) . ')', 'icon' => 'star', 'tone' => 'purple', 'value_first' => true],
+        ];
+    }
+
     public static function learner(int $id): ?array
     {
         foreach (self::learners() as $learner) {

@@ -1,112 +1,210 @@
 <?php
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 include __DIR__ . '/partials/_page-open.php';
+
+$gmfStats = $learnerSummary;
+$gmfStatsLabel = 'Learner summary';
+include __DIR__ . '/partials/_stat-cards.php';
+
+// Directory (left) and the selected learner's profile (right). Selecting a
+// learner, the profile tabs, filters, paging and the adjustment dialog are
+// client-side (initLearnersAdmin in gamification-admin.js); every profile
+// comes from GamificationMockData::learnerProfiles() in data-profiles, so
+// the backend can later supply the same shape. Phase 2 - nothing persists.
+$departments = array_values(array_unique(array_column($learners, 'department')));
+sort($departments);
+$perPage = (int)$learnersPerPage;
 ?>
-<div class="gmf-grid gmf-grid--sidebar">
-    <section>
-        <div class="gmf-filters"><input type="search" placeholder="Search learners&hellip;" aria-label="Search learners"></div>
-        <div class="gmf-table-wrap">
-            <table class="gmf-table">
-                <thead><tr><th>Learner</th><th>Level</th><th>XP</th><th>Streak</th><th></th></tr></thead>
+<div class="gmf-learners-admin">
+    <section class="gmf-card gmf-learner-directory" aria-labelledby="gmf-learners-title">
+        <div class="gmf-card__header">
+            <div>
+                <h3 id="gmf-learners-title">Learners</h3>
+                <p>Select a learner to view their profile, progress and transactions.</p>
+            </div>
+        </div>
+        <div class="gmf-learner-directory__filters">
+            <label class="gmf-search-field">
+                <i data-lucide="search" aria-hidden="true"></i>
+                <input type="search" id="gmf-learners-search" placeholder="Search learners&hellip;" aria-label="Search learners" autocomplete="off">
+            </label>
+            <select id="gmf-learners-level" class="gmf-manage-card__filter" aria-label="Filter by level">
+                <option value="">All levels</option>
+                <?php foreach ($levels as $level): ?><option value="<?= (int)$level['number'] ?>">Level <?= (int)$level['number'] ?> &mdash; <?= gmf_e($level['name']) ?></option><?php endforeach; ?>
+            </select>
+            <select id="gmf-learners-department" class="gmf-manage-card__filter" aria-label="Filter by department">
+                <option value="">All departments</option>
+                <?php foreach ($departments as $department): ?><option value="<?= gmf_e($department) ?>"><?= gmf_e($department) ?></option><?php endforeach; ?>
+            </select>
+        </div>
+        <div class="gmf-table-wrap" data-gmf-learners-wrap>
+            <table class="gmf-table gmf-learners-table" data-gmf-learners-table data-total="<?= (int)$learnerTotal ?>" data-per-page="<?= $perPage ?>">
+                <thead>
+                <tr><th scope="col">Learner</th><th scope="col">Level</th><th scope="col">XP</th><th scope="col">Streak</th><th scope="col">Last active</th><th scope="col" class="gmf-table__actions-col"><span class="gmf-sr-only">Action</span></th></tr>
+                </thead>
                 <tbody>
-                <?php foreach ($learners as $row): ?>
-                    <tr class="<?= $selected && $selected['id'] === $row['id'] ? 'is-you' : '' ?>">
-                        <td data-label="Learner"><span class="gmf-avatar"><?= gmf_e($row['initials']) ?></span> <?= gmf_e($row['name']) ?><br><span class="gmf-muted" style="font-size:11.5px;"><?= gmf_e($row['department']) ?></span></td>
-                        <td data-label="Level">Lvl <?= (int)$row['level']['number'] ?></td>
-                        <td data-label="XP"><?= number_format($row['xp']) ?> XP</td>
-                        <td data-label="Streak"><?= (int)$row['streak'] ?>d</td>
-                        <td data-label=""><a class="gmf-btn gmf-btn--ghost gmf-btn--sm" href="index.php?r=adm/gamification/learners&id=<?= (int)$row['id'] ?>">View</a></td>
+                <?php foreach ($learners as $row): $isSelected = $row['id'] === $selectedId; ?>
+                    <tr data-gmf-learner-row="<?= (int)$row['id'] ?>" data-name="<?= gmf_e(strtolower($row['name'] . ' ' . $row['email'])) ?>" data-level="<?= (int)$row['level']['number'] ?>" data-department="<?= gmf_e($row['department']) ?>"<?= $isSelected ? ' class="is-selected" aria-current="true"' : '' ?>>
+                        <td data-label="Learner">
+                            <span class="gmf-learner-cell">
+                                <span class="gmf-avatar" aria-hidden="true"><?= gmf_e($row['initials']) ?></span>
+                                <span class="gmf-cell-stack"><strong><?= gmf_e($row['name']) ?></strong><span><?= gmf_e($row['department']) ?></span></span>
+                            </span>
+                        </td>
+                        <td data-label="Level" class="gmf-muted-ink">Lvl <?= (int)$row['level']['number'] ?></td>
+                        <td data-label="XP" class="gmf-muted-ink gmf-learners-table__nowrap"><?= number_format($row['xp']) ?> XP</td>
+                        <td data-label="Streak" class="gmf-muted-ink"><?= (int)$row['streak'] ?>d</td>
+                        <td data-label="Last active" class="gmf-muted-ink gmf-learners-table__nowrap"><?= gmf_e($row['last_active']) ?></td>
+                        <td data-label="Action" class="gmf-table__actions-col"><button type="button" class="gmf-btn gmf-btn--ghost gmf-btn--sm" data-gmf-learner-view="<?= (int)$row['id'] ?>" aria-label="View <?= gmf_e($row['name']) ?>">View</button></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
             </table>
         </div>
+        <div data-gmf-learners-empty hidden>
+            <?php gmf_empty_state('user-search', 'No learners found', 'Try a different name, level or department.'); ?>
+        </div>
+        <div class="gmf-table-footer">
+            <span class="gmf-table-footer__count" data-gmf-learners-count aria-live="polite">Showing 1&ndash;<?= min($perPage, count($learners)) ?> of <?= number_format($learnerTotal) ?> learners</span>
+            <nav class="gmf-pagination gmf-pagination--compact" aria-label="Learners pagination" data-gmf-learners-pager></nav>
+        </div>
     </section>
 
-    <aside>
-    <?php if (!$selected): ?>
-        <?php gmf_empty_state('user-search', 'Select a learner', 'Choose a learner from the list to view their profile.'); ?>
-    <?php else: $level = $selected['level']; $next = \Plugin\Gamification\Support\GamificationMockData::nextLevel($level); $pct = $next ? min(100, round((($selected['xp'] - $level['min_xp']) / max(1, $next['min_xp'] - $level['min_xp'])) * 100)) : 100; ?>
-        <div class="gmf-card">
-            <div class="gmf-profile-head">
-                <span class="gmf-avatar"><?= gmf_e($selected['initials']) ?></span>
-                <div><h2><?= gmf_e($selected['name']) ?></h2><p><?= gmf_e($selected['department']) ?> &middot; Rank #<?= (int)$selected['rank'] ?></p></div>
+    <section class="gmf-card gmf-learner-profile" data-gmf-learner-profile aria-labelledby="gmf-lp-name"
+             data-profiles="<?= gmf_e(json_encode($profiles)) ?>" data-selected="<?= (int)$selectedId ?>">
+        <header class="gmf-learner-profile__head">
+            <span class="gmf-avatar gmf-avatar--lg" data-lp="initials" aria-hidden="true"></span>
+            <div class="gmf-learner-profile__who">
+                <h3 id="gmf-lp-name" data-lp="name"></h3>
+                <p><span data-lp="department"></span> <span aria-hidden="true">&middot;</span> <a data-lp="email" href="#"></a></p>
             </div>
-            <div class="gmf-progress"><div class="gmf-progress__bar" style="width:<?= $pct ?>%"></div></div>
-            <div class="gmf-progress__label"><span>Lvl <?= (int)$level['number'] ?> &mdash; <?= gmf_e($level['name']) ?></span><span><?= number_format($selected['xp']) ?> XP<?= $next ? ' / ' . number_format($next['min_xp']) . ' XP' : ' (max level)' ?></span></div>
+            <span class="gmf-chip gmf-chip--dot gmf-chip--status-active" data-lp="status"></span>
+        </header>
 
-            <div class="gmf-grid gmf-grid--2" style="margin-top:16px;">
-                <div class="gmf-metric-card"><div class="gmf-metric-card__label">Streak</div><div class="gmf-metric-card__value"><?= (int)$selected['streak'] ?>d</div><div class="gmf-metric-card__foot">Longest: <?= (int)$selected['longest_streak'] ?>d</div></div>
-                <div class="gmf-metric-card"><div class="gmf-metric-card__label">Badges</div><div class="gmf-metric-card__value"><?= (int)$selected['badges'] ?></div></div>
-            </div>
-
-            <h4 style="margin:18px 0 8px;">Badges</h4>
-            <div class="gmf-grid gmf-grid--4">
-                <?php foreach (array_filter($badges, static fn($b) => $b['earned']) as $badge): ?>
-                    <div class="gmf-badge-card" style="padding:10px;"><span class="gmf-badge-card__icon" style="width:38px;height:38px;margin-bottom:4px;"><i data-lucide="<?= gmf_e($badge['icon']) ?>" aria-hidden="true" style="width:18px;height:18px;"></i></span><div style="font-size:11px;font-weight:700;"><?= gmf_e($badge['name']) ?></div></div>
-                <?php endforeach; ?>
-            </div>
-
-            <h4 style="margin:18px 0 8px;">Achievement Progress</h4>
-            <?php foreach (array_slice($achievements, 0, 3) as $a): $pctA = $a['target'] ? min(100, round(($a['current'] / $a['target']) * 100)) : 0; ?>
-                <div style="margin-bottom:10px;">
-                    <div class="gmf-progress__label"><span><?= gmf_e($a['name']) ?></span><span><?= (int)$a['current'] ?> / <?= (int)$a['target'] ?></span></div>
-                    <div class="gmf-progress gmf-progress--sm"><div class="gmf-progress__bar" style="width:<?= $pctA ?>%"></div></div>
-                </div>
+        <?php $lpTabs = ['overview' => 'Overview', 'badges' => 'Badges', 'achievements' => 'Achievements', 'challenges' => 'Challenges', 'quizzes' => 'Quizzes', 'activity' => 'Activity / Transactions']; ?>
+        <div class="gmf-learner-tabs" role="tablist" aria-label="Learner profile sections">
+            <?php foreach ($lpTabs as $key => $label): ?>
+                <button type="button" role="tab" id="gmf-lp-tab-<?= $key ?>" aria-controls="gmf-lp-panel-<?= $key ?>" aria-selected="<?= $key === 'overview' ? 'true' : 'false' ?>" tabindex="<?= $key === 'overview' ? '0' : '-1' ?>" data-gmf-lp-tab="<?= $key ?>"<?= $key === 'overview' ? ' class="is-active"' : '' ?>><?= gmf_e($label) ?></button>
             <?php endforeach; ?>
+        </div>
 
-            <h4 style="margin:18px 0 8px;">Recent XP Transactions</h4>
-            <div class="gmf-table-wrap">
-                <table class="gmf-table">
-                    <thead><tr><th>Reward</th><th>Source</th><th>Date</th></tr></thead>
-                    <tbody>
-                    <?php foreach (array_slice($transactions, 0, 4) as $t): ?>
-                        <tr><td data-label="Reward"><?= gmf_e($t['reward']) ?></td><td data-label="Source"><?= gmf_e($t['source']) ?></td><td data-label="Date"><?= gmf_e($t['at']) ?></td></tr>
-                    <?php endforeach; ?>
-                    </tbody>
-                </table>
+        <div class="gmf-learner-profile__panels">
+            <div role="tabpanel" id="gmf-lp-panel-overview" aria-labelledby="gmf-lp-tab-overview" data-gmf-lp-panel="overview">
+                <div class="gmf-lp-stats">
+                    <div class="gmf-lp-stat">
+                        <span class="gmf-lp-stat__icon gmf-pastel-blue" aria-hidden="true"><i data-lucide="star"></i></span>
+                        <div><strong data-lp="level-title"></strong><span data-lp="level-name"></span></div>
+                        <div class="gmf-lp-stat__foot">
+                            <span class="gmf-poll-bars__track"><span class="gmf-poll-bars__fill" data-lp-bar="level-mini"></span></span>
+                            <small data-lp="level-xp"></small>
+                        </div>
+                    </div>
+                    <div class="gmf-lp-stat">
+                        <span class="gmf-lp-stat__icon gmf-pastel-orange" aria-hidden="true"><i data-lucide="flame"></i></span>
+                        <div><strong data-lp="streak"></strong><span>Current streak</span><small data-lp="longest"></small></div>
+                    </div>
+                    <div class="gmf-lp-stat">
+                        <span class="gmf-lp-stat__icon gmf-pastel-green" aria-hidden="true"><i data-lucide="chart-no-axes-column-increasing"></i></span>
+                        <div><strong data-lp="badges-earned"></strong><span>Badges earned</span><small data-lp="badges-progress"></small></div>
+                    </div>
+                    <div class="gmf-lp-stat">
+                        <span class="gmf-lp-stat__icon gmf-pastel-purple" aria-hidden="true"><i data-lucide="trophy"></i></span>
+                        <div><strong data-lp="achievements-earned"></strong><span>Achievements</span><small data-lp="achievements-progress"></small></div>
+                    </div>
+                </div>
+
+                <div class="gmf-lp-section">
+                    <div class="gmf-lp-section__head"><h4>Level progress</h4><span data-lp="level-xp-long"></span></div>
+                    <span class="gmf-poll-bars__track gmf-lp-level-bar"><span class="gmf-poll-bars__fill" data-lp-bar="level"></span></span>
+                    <div class="gmf-lp-section__foot"><span data-lp="level-label"></span><span data-lp="level-next"></span></div>
+                </div>
+
+                <div class="gmf-lp-section">
+                    <div class="gmf-lp-section__head"><h4>Badges</h4><button type="button" class="gmf-lp-link" data-gmf-lp-goto="badges" data-lp="badges-link"></button></div>
+                    <ul class="gmf-lp-badges" data-lp-list="badges"></ul>
+                </div>
+
+                <div class="gmf-lp-section">
+                    <div class="gmf-lp-section__head"><h4>Achievement Progress</h4><button type="button" class="gmf-lp-link" data-gmf-lp-goto="achievements" data-lp="achievements-link"></button></div>
+                    <ul class="gmf-lp-progress" data-lp-list="achievements-short"></ul>
+                </div>
+
+                <div class="gmf-lp-section">
+                    <div class="gmf-lp-section__head"><h4>Recent XP Transactions</h4><button type="button" class="gmf-lp-link" data-gmf-lp-goto="activity">View all</button></div>
+                    <div class="gmf-table-wrap">
+                        <table class="gmf-table gmf-lp-table">
+                            <thead><tr><th scope="col">Reward</th><th scope="col">Source</th><th scope="col">Date</th></tr></thead>
+                            <tbody data-lp-list="transactions-short"></tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
 
-            <div class="gmf-grid gmf-grid--2" style="margin-top:18px;">
-                <button type="button" class="gmf-btn" data-gmf-open-modal="gmf-modal-award-xp"><i data-lucide="plus-circle" aria-hidden="true"></i> Award XP</button>
-                <button type="button" class="gmf-btn gmf-btn--outline" data-gmf-open-modal="gmf-modal-deduct-xp"><i data-lucide="minus-circle" aria-hidden="true"></i> Deduct XP</button>
-                <button type="button" class="gmf-btn gmf-btn--outline" data-gmf-open-modal="gmf-modal-award-badge"><i data-lucide="medal" aria-hidden="true"></i> Award Badge</button>
-                <button type="button" class="gmf-btn gmf-btn--outline" data-gmf-open-modal="gmf-modal-revoke-badge"><i data-lucide="shield-off" aria-hidden="true"></i> Revoke Badge</button>
-                <button type="button" class="gmf-btn gmf-btn--outline" data-gmf-open-modal="gmf-modal-award-achievement"><i data-lucide="trophy" aria-hidden="true"></i> Award Achievement</button>
-                <button type="button" class="gmf-btn gmf-btn--outline" data-gmf-open-modal="gmf-modal-revoke-achievement"><i data-lucide="octagon-x" aria-hidden="true"></i> Revoke Achievement</button>
+            <div role="tabpanel" id="gmf-lp-panel-badges" aria-labelledby="gmf-lp-tab-badges" data-gmf-lp-panel="badges" hidden>
+                <p class="gmf-lp-panel-intro" data-lp="badges-summary"></p>
+                <ul class="gmf-lp-badges" data-lp-list="badges"></ul>
+            </div>
+            <div role="tabpanel" id="gmf-lp-panel-achievements" aria-labelledby="gmf-lp-tab-achievements" data-gmf-lp-panel="achievements" hidden>
+                <p class="gmf-lp-panel-intro" data-lp="achievements-summary"></p>
+                <ul class="gmf-lp-progress" data-lp-list="achievements"></ul>
+            </div>
+            <div role="tabpanel" id="gmf-lp-panel-challenges" aria-labelledby="gmf-lp-tab-challenges" data-gmf-lp-panel="challenges" hidden>
+                <?php gmf_empty_state('flag', 'No challenge history yet', 'Challenge participation for this learner will appear here once learner records are connected.'); ?>
+            </div>
+            <div role="tabpanel" id="gmf-lp-panel-quizzes" aria-labelledby="gmf-lp-tab-quizzes" data-gmf-lp-panel="quizzes" hidden>
+                <?php gmf_empty_state('list-checks', 'No quiz attempts yet', 'Gamification quiz attempts for this learner will appear here once learner records are connected.'); ?>
+            </div>
+            <div role="tabpanel" id="gmf-lp-panel-activity" aria-labelledby="gmf-lp-tab-activity" data-gmf-lp-panel="activity" hidden>
+                <div class="gmf-table-wrap">
+                    <table class="gmf-table gmf-lp-table">
+                        <thead><tr><th scope="col">Reward</th><th scope="col">Source</th><th scope="col">Date</th></tr></thead>
+                        <tbody data-lp-list="transactions"></tbody>
+                    </table>
+                </div>
             </div>
         </div>
 
-        <?php
-        $adjustments = [
-            'gmf-modal-award-xp' => ['Award XP', 'Award XP recorded', ['label' => 'Amount', 'type' => 'number', 'value' => '100']],
-            'gmf-modal-deduct-xp' => ['Deduct XP', 'XP deduction recorded', ['label' => 'Amount', 'type' => 'number', 'value' => '100']],
-            'gmf-modal-award-badge' => ['Award Badge', 'Badge award recorded', ['label' => 'Badge', 'type' => 'select', 'options' => array_column($badges, 'name')]],
-            'gmf-modal-revoke-badge' => ['Revoke Badge', 'Badge revocation recorded', ['label' => 'Badge', 'type' => 'select', 'options' => array_column(array_filter($badges, static fn($b) => $b['earned']), 'name')]],
-            'gmf-modal-award-achievement' => ['Award Achievement', 'Achievement award recorded', ['label' => 'Achievement', 'type' => 'select', 'options' => array_column($achievements, 'name')]],
-            'gmf-modal-revoke-achievement' => ['Revoke Achievement', 'Achievement revocation recorded', ['label' => 'Achievement', 'type' => 'select', 'options' => array_column($achievements, 'name')]],
-        ];
-        foreach ($adjustments as $modalId => [$title, $actionLabel, $field]):
-            gmf_modal_open($modalId, $title . ': ' . $selected['name'], 'A reason is required for every manual adjustment.');
-            ?>
-            <form data-gmf-adjust-form data-gmf-adjust-action="<?= gmf_e($actionLabel) ?>">
-                <div class="gmf-field">
-                    <label><?= gmf_e($field['label']) ?></label>
-                    <?php if ($field['type'] === 'select'): ?>
-                        <select name="target"><?php foreach ($field['options'] as $opt): ?><option><?= gmf_e($opt) ?></option><?php endforeach; ?></select>
-                    <?php else: ?>
-                        <input type="number" name="target" min="0" step="10" value="<?= gmf_e($field['value']) ?>">
-                    <?php endif; ?>
-                </div>
-                <div class="gmf-field"><label>Reason <span style="color:var(--gmf-danger);">*</span></label><textarea name="reason" rows="2" required placeholder="Required &mdash; explain why this adjustment is being made"></textarea></div>
-                <div class="gmf-modal__foot" style="padding:16px 0 0;border-top:none;">
-                    <button type="button" class="gmf-btn gmf-btn--ghost" data-gmf-close-modal>Cancel</button>
-                    <button class="gmf-btn" type="submit">Confirm</button>
-                </div>
-            </form>
-            <?php gmf_modal_close(); ?>
-        <?php endforeach; ?>
-    <?php endif; ?>
-    </aside>
+        <div class="gmf-lp-actions" role="group" aria-label="Manual adjustments">
+            <button type="button" class="gmf-btn gmf-btn--sm" data-gmf-lp-action="award_xp"><i data-lucide="plus" aria-hidden="true"></i> Award XP</button>
+            <button type="button" class="gmf-btn gmf-btn--outline gmf-btn--sm" data-gmf-lp-action="deduct_xp"><i data-lucide="circle-minus" aria-hidden="true"></i> Deduct XP</button>
+            <button type="button" class="gmf-btn gmf-btn--outline gmf-btn--sm" data-gmf-lp-action="award_badge"><i data-lucide="award" aria-hidden="true"></i> Award Badge</button>
+            <button type="button" class="gmf-btn gmf-btn--outline gmf-btn--sm" data-gmf-lp-action="revoke_badge"><i data-lucide="ban" aria-hidden="true"></i> Revoke Badge</button>
+            <button type="button" class="gmf-btn gmf-btn--outline gmf-btn--sm" data-gmf-lp-action="award_achievement"><i data-lucide="trophy" aria-hidden="true"></i> Award Achievement</button>
+            <button type="button" class="gmf-btn gmf-btn--outline gmf-btn--sm" data-gmf-lp-action="revoke_achievement"><i data-lucide="circle-x" aria-hidden="true"></i> Revoke Achievement</button>
+        </div>
+    </section>
 </div>
+
+<?php
+// One manual-adjustment dialog for all six actions (initLearnersAdmin sets
+// the title, field and confirm button). Static: the backdrop and Escape
+// don't close it; removals show a warning and a red confirm button.
+gmf_modal_open('gmf-modal-learner-adjust', 'Award XP', 'A reason is required for every manual adjustment.', '', 'gmf-modal--learner-adjust', ['static' => true]);
+?>
+<form class="gmf-learner-adjust" data-gmf-learner-adjust novalidate
+      data-badges="<?= gmf_e(json_encode($badgeOptions)) ?>"
+      data-achievements="<?= gmf_e(json_encode($achievementOptions)) ?>">
+    <div data-gmf-adjust-warning hidden>
+        <?php gmf_callout('warning', 'This removes something from the learner', 'Check the learner and the reason before confirming. In this preview nothing is changed.'); ?>
+    </div>
+    <div class="gmf-field" data-gmf-adjust-amount>
+        <label for="gmf-adjust-amount">Amount (XP) <span class="gmf-required" aria-hidden="true">*</span></label>
+        <input type="number" id="gmf-adjust-amount" name="amount" min="1" step="10" inputmode="numeric" aria-describedby="gmf-adjust-amount-error">
+        <p class="gmf-field-error" id="gmf-adjust-amount-error" hidden></p>
+    </div>
+    <div class="gmf-field" data-gmf-adjust-target>
+        <label for="gmf-adjust-target" data-gmf-adjust-target-label>Badge</label>
+        <select id="gmf-adjust-target" name="target" aria-describedby="gmf-adjust-target-error"></select>
+        <p class="gmf-field-error" id="gmf-adjust-target-error" hidden></p>
+    </div>
+    <div class="gmf-field">
+        <label for="gmf-adjust-reason">Reason <span class="gmf-required" aria-hidden="true">*</span></label>
+        <textarea id="gmf-adjust-reason" name="reason" rows="3" maxlength="500" placeholder="Explain why this adjustment is being made" aria-describedby="gmf-adjust-reason-error"></textarea>
+        <p class="gmf-field-error" id="gmf-adjust-reason-error" hidden></p>
+    </div>
+</form>
+<?php gmf_modal_close(
+    '<button type="button" class="gmf-btn gmf-btn--ghost" data-gmf-close-modal>Cancel</button>'
+    . '<button type="button" class="gmf-btn" data-gmf-adjust-confirm>Confirm</button>'
+); ?>
 <?php include __DIR__ . '/partials/_page-close.php'; ?>

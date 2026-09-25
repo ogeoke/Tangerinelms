@@ -98,12 +98,6 @@
     font-size: 14px;
 }
 
-.gmf-page__actions {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
 .gmf-tabs {
     display: flex;
     gap: 4px;
@@ -1664,35 +1658,35 @@
 }
 
 /* -------------------------------------------------------------------- Polls (admin)
-   One card: full-width toolbar (search grows, sort pinned right) and the
+   .gmf-list-toolbar (shared with Quizzes): full-width toolbar - search
+   grows, filters keep their width, sort pinned right. Then the
    poll table with compact result bars. Status pills use the shared
    .gmf-chip--status-* colours; Closed is neutral grey here. */
 
-.gmf-polls-toolbar {
+.gmf-list-toolbar {
     margin-bottom: 16px;
 }
 
-.gmf-polls-toolbar .gmf-search-field {
+.gmf-list-toolbar .gmf-search-field {
     flex: 1 1 280px;
     max-width: 420px;
 }
 
-.gmf-polls-toolbar .gmf-manage-card__filter {
+.gmf-list-toolbar .gmf-manage-card__filter {
     flex: 0 0 auto;
 }
 
-.gmf-polls-sort {
+.gmf-list-toolbar__sort {
     margin-left: auto;
 }
 
-.gmf-polls-sort .gmf-select-icon__icon {
-    left: 4px;
-    background: none;
+.gmf-list-toolbar__sort select {
+    min-width: 190px;
 }
 
-.gmf-polls-sort select {
-    padding-left: 38px !important;
-    min-width: 190px;
+.gmf-list-toolbar__sort.gmf-select-icon .gmf-select-icon__icon {
+    left: 4px;
+    background: none;
 }
 
 .gmf-polls-table {
@@ -1739,7 +1733,7 @@
     height: 12px;
 }
 
-.gmf-polls-table .gmf-chip--status-closed {
+.gmf-polls-table .gmf-chip--status-closed, .gmf-quizzes-table .gmf-chip--status-closed, .gmf-quizzes-table .gmf-chip--status-draft {
     background: #f1f2f5;
     color: #6b7280;
     border-color: transparent;
@@ -1827,17 +1821,17 @@
 }
 
 @media (max-width: 720px) {
-    .gmf-polls-toolbar .gmf-search-field {
+    .gmf-list-toolbar .gmf-search-field {
         flex-basis: 100%;
         max-width: none;
     }
 
-    .gmf-polls-toolbar .gmf-manage-card__filter, .gmf-polls-sort {
+    .gmf-list-toolbar .gmf-manage-card__filter, .gmf-list-toolbar__sort {
         flex: 1 1 140px;
         margin-left: 0;
     }
 
-    .gmf-polls-sort select {
+    .gmf-list-toolbar__sort select {
         width: 100%;
         min-width: 0;
     }
@@ -1865,6 +1859,104 @@
     .gmf-polls-table td.gmf-polls-table__options::before, .gmf-polls-table td.gmf-polls-table__poll::before {
         display: block;
         margin-bottom: 6px;
+    }
+}
+
+/* -------------------------------------------------------------------- Quizzes (admin)
+   Stat cards + one management card with the shared .gmf-list-toolbar and
+   the quiz table. Scheduled keeps the shared blue pill; Closed and Draft
+   are neutral grey (with Polls, above). */
+
+.gmf-quizzes-card .gmf-manage-card__header {
+    margin-bottom: 14px;
+}
+
+.gmf-quizzes-table {
+    min-width: 1100px;
+}
+
+.gmf-quizzes-table__quiz {
+    width: 28%;
+    min-width: 240px;
+}
+
+.gmf-quizzes-table__nowrap {
+    white-space: nowrap;
+}
+
+.gmf-quizzes-table td {
+    font-variant-numeric: tabular-nums;
+}
+
+.gmf-quizzes-table__reward strong {
+    display: block;
+    font-weight: 700;
+    color: var(--gmf-ink);
+    white-space: nowrap;
+}
+
+.gmf-quizzes-table__reward span {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--gmf-primary-ink);
+    white-space: nowrap;
+}
+
+.gmf-quiz-view__description {
+    margin: 0 0 14px;
+    font-size: 13px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-quiz-view__facts {
+    margin: 0;
+    font-size: 13px;
+}
+
+.gmf-quiz-view__facts > div {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 12px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--gmf-border);
+}
+
+.gmf-quiz-view__facts > div:last-child {
+    border-bottom: none;
+}
+
+.gmf-quiz-view__facts dt {
+    color: var(--gmf-ink-soft);
+    font-weight: 500;
+}
+
+.gmf-quiz-view__facts dd {
+    margin: 0;
+}
+
+@media (max-width: 720px) {
+    .gmf-quizzes-table {
+        min-width: 0;
+    }
+
+    .gmf-quizzes-table tbody tr[hidden] {
+        display: none !important;
+    }
+
+    .gmf-quizzes-table td.gmf-quizzes-table__quiz {
+        display: block;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .gmf-quizzes-table td.gmf-quizzes-table__quiz::before {
+        display: block;
+        margin-bottom: 4px;
+    }
+
+    .gmf-quizzes-table__reward {
+        text-align: right;
     }
 }
 

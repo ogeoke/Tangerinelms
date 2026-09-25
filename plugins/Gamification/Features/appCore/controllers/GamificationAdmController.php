@@ -112,7 +112,7 @@ class GamificationAdmController extends AdmController
 
     public function quizzes()
     {
-        $this->render('quizzes', ['gmfTitle' => 'Quizzes', 'gmfSubtitle' => 'Lightweight gamification quizzes — not the formal LMS Test module.', 'active' => 'quizzes', 'quizzes' => GamificationMockData::quizzes()]);
+        $this->render('quizzes', ['gmfTitle' => 'Gamification Quizzes', 'gmfSubtitle' => 'Lightweight gamification quizzes — separate from the LMS\'s formal Test/Assessment module.', 'active' => 'quizzes', 'quizzes' => GamificationMockData::quizCatalog(), 'quizSummary' => GamificationMockData::quizSummary(), 'quizStatuses' => GamificationMockData::quizStatuses(), 'quizFilters' => GamificationMockData::quizFilters(), 'quizzesPerPage' => 6, 'today' => date('Y-m-d')]);
     }
 
     public function learners()

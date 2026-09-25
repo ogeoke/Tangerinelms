@@ -1052,6 +1052,74 @@ class GamificationMockData
         ];
     }
 
+    /** Unique learners across all gamification quizzes (mock). */
+    const QUIZ_PARTICIPANTS = 1428;
+
+    /**
+     * Admin Quizzes page: the quiz catalog with question count, pass score,
+     * allowed attempts, time limit (minutes, null = unlimited), rewards,
+     * participation, status and creation date. Questions are reused from
+     * quizzes() where a quiz exists there. The learner screens keep quizzes().
+     */
+    public static function quizCatalog(): array
+    {
+        $rows = [
+            ['Phishing Spotter', 'A five-question refresher on recognising phishing attempts.', 5, 80, 3, 5, 250, 100, 214, 78, 'Active', '2026-09-20'],
+            ['Data Protection Quick Check', 'Three questions on handling personal data correctly.', 3, 70, 2, 3, 150, 50, 189, 82, 'Active', '2026-09-14'],
+            ['Product Essentials Sprint', 'Five quick questions on our core product areas.', 5, 70, 2, 4, 100, 50, 142, 76, 'Active', '2026-09-05'],
+            ['Onboarding Trivia', 'A light welcome quiz for new starters.', 3, 60, 1, 3, 60, 30, 89, 82, 'Active', '2026-08-28'],
+            ['Compliance Refresher', 'Key policy and compliance knowledge.', 4, 75, 3, 5, 80, 40, 96, 74, 'Scheduled', '2026-08-20'],
+            ['Security Awareness Basics', 'Test your knowledge on staying secure.', 5, 80, 1, 5, 120, 60, 0, 0, 'Closed', '2026-08-12'],
+            ['Customer Service Scenarios', 'Choose the best response in five customer situations.', 5, 70, 3, null, 120, 50, 176, 80, 'Active', '2026-07-30'],
+            ['AML Red Flags', 'Spot the warning signs of money laundering.', 4, 80, 2, 4, 150, 50, 131, 71, 'Active', '2026-07-18'],
+            ['Leadership Styles', 'Which leadership approach fits each situation?', 4, 60, 3, 5, 90, 40, 118, 84, 'Active', '2026-07-02'],
+            ['Data Privacy Myths', 'True or false: common data privacy misconceptions.', 6, 70, 2, 6, 100, 50, 157, 79, 'Active', '2026-06-20'],
+            ['Workplace Safety Warm-up', 'Questions are still being written.', 3, 70, 2, 3, 60, 30, 0, 0, 'Draft', '2026-05-30'],
+            ['Q2 Product Launch Quiz', 'Test what you learned at the Q2 launch.', 5, 70, 1, 5, 120, 60, 98, 77, 'Closed', '2026-04-15'],
+        ];
+        $questionsByTitle = array_column(self::quizzes(), 'questions', 'title');
+        $catalog = [];
+        foreach ($rows as $i => [$title, $description, $questions, $pass, $attempts, $time, $xp, $perfect, $participants, $average, $status, $created]) {
+            $catalog[] = [
+                'id' => $i + 1, 'title' => $title, 'description' => $description,
+                'question_count' => $questions, 'questions' => $questionsByTitle[$title] ?? [],
+                'pass_score' => $pass, 'attempts_allowed' => $attempts, 'time_limit' => $time,
+                'xp_reward' => $xp, 'perfect_bonus' => $perfect,
+                'participants' => $participants, 'average_score' => $average,
+                'status' => $status, 'created_at' => $created,
+            ];
+        }
+        return $catalog;
+    }
+
+    public static function quizStatuses(): array
+    {
+        return ['Active', 'Scheduled', 'Closed', 'Draft'];
+    }
+
+    /** Toolbar option lists for the Quizzes page (values are internal codes). */
+    public static function quizFilters(): array
+    {
+        return [
+            'periods' => ['' => 'All time', 'last_7' => 'Last 7 days', 'last_30' => 'Last 30 days', 'last_90' => 'Last 90 days', 'this_year' => 'This year'],
+            'sorts' => ['newest' => 'Newest', 'oldest' => 'Oldest', 'name' => 'Name', 'participants' => 'Participants', 'score' => 'Average score'],
+        ];
+    }
+
+    /** Summary cards above the quiz catalog (Phase 2 mock analytics). */
+    public static function quizSummary(): array
+    {
+        $catalog = self::quizCatalog();
+        $total = count($catalog);
+        $active = count(array_filter($catalog, static fn($q) => $q['status'] === 'Active'));
+        return [
+            ['key' => 'total_quizzes', 'value' => (string)$total, 'label' => 'Total quizzes', 'context' => 'All gamification quizzes', 'icon' => 'trophy', 'tone' => 'blue', 'value_first' => true],
+            ['key' => 'active_quizzes', 'value' => (string)$active, 'label' => 'Active quizzes', 'context' => ($total ? (int)round($active / $total * 100) : 0) . '% of all quizzes', 'icon' => 'circle-play', 'tone' => 'green', 'value_first' => true],
+            ['key' => 'total_participants', 'value' => number_format(self::QUIZ_PARTICIPANTS), 'label' => 'Total participants', 'context' => 'Unique learners', 'icon' => 'users', 'tone' => 'yellow', 'value_first' => true],
+            ['key' => 'average_score', 'value' => '78%', 'label' => 'Average score', 'context' => 'Across all quizzes', 'icon' => 'chart-no-axes-column-increasing', 'tone' => 'purple', 'value_first' => true],
+        ];
+    }
+
     public static function celebrationDemoQueue(): array
     {
         return [

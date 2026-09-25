@@ -24,7 +24,7 @@ $formatDate = static fn(string $date): string => date('d M Y', strtotime($date))
 $pollCount = count($polls);
 ?>
 <section class="gmf-card gmf-manage-card gmf-polls-card" aria-label="Polls">
-    <div class="gmf-manage-card__tools gmf-polls-toolbar">
+    <div class="gmf-manage-card__tools gmf-list-toolbar">
         <label class="gmf-search-field">
             <i data-lucide="search" aria-hidden="true"></i>
             <input type="search" id="gmf-polls-search" placeholder="Search polls&hellip;" aria-label="Search polls" autocomplete="off">
@@ -36,7 +36,7 @@ $pollCount = count($polls);
         <select id="gmf-polls-period" class="gmf-manage-card__filter" aria-label="Filter by period">
             <?php foreach ($pollFilters['periods'] as $value => $label): ?><option value="<?= gmf_e($value) ?>"><?= gmf_e($label) ?></option><?php endforeach; ?>
         </select>
-        <div class="gmf-select-icon gmf-polls-sort">
+        <div class="gmf-select-icon gmf-list-toolbar__sort">
             <span class="gmf-select-icon__icon" aria-hidden="true"><i data-lucide="arrow-down-wide-narrow"></i></span>
             <select id="gmf-polls-sort" class="gmf-manage-card__filter" aria-label="Sort polls">
                 <?php foreach ($pollFilters['sorts'] as $value => $label): ?><option value="<?= gmf_e($value) ?>">Sort by: <?= gmf_e($label) ?></option><?php endforeach; ?>

@@ -102,7 +102,7 @@ class GamificationAdmController extends AdmController
 
     public function leaderboards()
     {
-        $this->render('leaderboards', ['gmfTitle' => 'Leaderboards', 'gmfSubtitle' => 'Configure ranking behaviour and preview standings.', 'active' => 'leaderboards', 'leaderboard' => GamificationMockData::leaderboard()]);
+        $this->render('leaderboards', ['gmfTitle' => 'Leaderboards', 'gmfSubtitle' => 'Configure ranking behaviour and preview current standings.', 'active' => 'leaderboards', 'standings' => GamificationMockData::leaderboardStandings(), 'departments' => GamificationMockData::leaderboardDepartments(), 'config' => GamificationMockData::leaderboardConfig(), 'standingsPerPage' => 10]);
     }
 
     public function polls()

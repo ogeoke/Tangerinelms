@@ -858,6 +858,71 @@ class GamificationMockData
         return self::learners();
     }
 
+    /**
+     * Admin Leaderboards page: the standings preview (124 mock learners,
+     * ranked by XP). The first ten match the approved reference; the rest
+     * are generated deterministically. Levels come from levelForXp() so they
+     * agree with the level ladder. The learner screens keep leaderboard().
+     */
+    public static function leaderboardStandings(): array
+    {
+        $top = [
+            ['Sarah Johnson', 'Risk & Compliance', 12450, 19, 24],
+            ['Michael Lee', 'Technology', 11820, 17, 12],
+            ['David Cole', 'Operations', 10750, 16, 9],
+            ['Priya Nair', 'Retail Banking', 9320, 14, 18],
+            ['Tunde Bakare', 'Customer Care', 8710, 13, 6],
+            ['Elena García', 'Operations', 8140, 12, 4],
+            ['James O\'Neill', 'Technology', 7460, 12, 11],
+            ['Amara Okafor', 'Retail Banking', 6980, 11, 3],
+            ['Chen Wei', 'Risk & Compliance', 6120, 10, 7],
+            ['Fatima Zahra', 'Customer Care', 5240, 10, 2],
+        ];
+        $first = ['Adaeze', 'Ben', 'Carla', 'Daniel', 'Efe', 'Fiona', 'George', 'Hannah', 'Ibrahim', 'Julia', 'Kwame', 'Laura', 'Mohammed', 'Nina', 'Oscar', 'Paula', 'Rafael', 'Sofia', 'Tomás', 'Uche', 'Victoria', 'Wale', 'Yasmin', 'Zoe'];
+        $last = ['Adeyemi', 'Brown', 'Costa', 'Dubois', 'Eze', 'Fernandes', 'Gupta', 'Hughes', 'Ibe', 'Jensen', 'Khan', 'Lopez', 'Mensah', 'Novak', 'Obi', 'Patel', 'Quinn', 'Rossi', 'Silva', 'Taylor', 'Usman', 'Vargas', 'Walker'];
+        $departments = self::leaderboardDepartments();
+        for ($i = 0; count($top) < 124; $i++) {
+            $top[] = [
+                $first[$i % count($first)] . ' ' . $last[($i * 5 + 3) % count($last)],
+                $departments[($i * 3 + 1) % count($departments)],
+                5100 - $i * 40 - ($i * 7) % 25,
+                max(1, 9 - intdiv($i, 14)),
+                ($i * 7) % 17,
+            ];
+        }
+        $rows = [];
+        foreach ($top as $i => [$name, $department, $xp, $badges, $streak]) {
+            $parts = preg_split('/\s+/', $name);
+            $initials = strtoupper(mb_substr($parts[0], 0, 1) . mb_substr(end($parts), 0, 1));
+            $rows[] = [
+                'rank' => $i + 1, 'name' => $name, 'initials' => $initials,
+                'anonymous' => mb_substr($parts[0], 0, 1) . '. ' . mb_substr(end($parts), 0, 1) . '.',
+                'department' => $department, 'level' => self::levelForXp($xp)['number'],
+                'xp' => $xp, 'badges' => $badges, 'streak' => $streak,
+            ];
+        }
+        return $rows;
+    }
+
+    public static function leaderboardDepartments(): array
+    {
+        return ['Risk & Compliance', 'Technology', 'Operations', 'Retail Banking', 'Customer Care'];
+    }
+
+    /** Leaderboard configuration (defaults) and the option lists for its selects. */
+    public static function leaderboardConfig(): array
+    {
+        return [
+            'enabled' => true,
+            'show_department' => true,
+            'anonymize' => false,
+            'period' => 'all_time',
+            'scope' => 'global',
+            'periods' => ['all_time' => 'All Time', 'this_month' => 'This Month', 'last_30_days' => 'Last 30 Days', 'this_quarter' => 'This Quarter', 'this_year' => 'This Year'],
+            'scopes' => ['global' => 'Global', 'department' => 'Department', 'org_unit' => 'Organizational Unit'],
+        ];
+    }
+
     public static function streakWeek(): array
     {
         // true = qualifying activity logged that day, most recent day last.

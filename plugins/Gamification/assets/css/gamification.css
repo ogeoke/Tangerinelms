@@ -892,6 +892,12 @@
     margin-top: 0;
 }
 
+.gmf-pagination .gmf-pagination__gap {
+    min-width: 20px;
+    border: none;
+    color: var(--gmf-ink-soft);
+}
+
 .gmf-table-footer {
     display: flex;
     align-items: center;
@@ -1524,6 +1530,137 @@
     font-size: 13.5px;
     line-height: 1.55;
     color: var(--gmf-ink-soft);
+}
+
+/* -------------------------------------------------------------------- Leaderboards (admin)
+   Configuration card (about 25%) beside the Leaderboard Standings card
+   (about 75%); stacked below 1080px. The config switches toggle
+   .is-hide-department / .is-anonymized on the standings table. */
+
+.gmf-leaderboard-admin {
+    display: grid;
+    grid-template-columns: minmax(280px, 1fr) minmax(0, 3fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.gmf-lb-config .gmf-card__header {
+    margin-bottom: 6px;
+}
+
+.gmf-lb-config .gmf-toggle-row {
+    gap: 16px;
+    padding: 14px 0;
+}
+
+.gmf-lb-config .gmf-toggle-row + .gmf-field {
+    margin-top: 16px;
+}
+
+.gmf-lb-config .gmf-toggle-row strong {
+    margin-bottom: 2px;
+}
+
+.gmf-lb-config .gmf-toggle-row .gmf-switch {
+    flex-shrink: 0;
+}
+
+.gmf-lb-config .gmf-field select {
+    height: 42px;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.gmf-lb-config .gmf-select-icon__icon {
+    background: none;
+}
+
+.gmf-lb-config .gmf-btn--block {
+    justify-content: center;
+    margin-top: 8px;
+    min-height: 44px;
+}
+
+.gmf-lb-standings .gmf-manage-card__tools .gmf-search-field {
+    min-width: 240px;
+}
+
+.gmf-lb-standings .gmf-callout {
+    margin-bottom: 14px;
+}
+
+.gmf-lb-export__caret {
+    width: 14px;
+    height: 14px;
+}
+
+.gmf-lb-table__rank {
+    width: 72px;
+}
+
+.gmf-lb-table tbody td {
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+/* Paged-out rows stay hidden in the small-screen card layout too. */
+.gmf-lb-table tbody tr[hidden] {
+    display: none !important;
+}
+
+.gmf-lb-table .gmf-rank--plain {
+    background: none;
+}
+
+.gmf-lb-learner {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 600;
+}
+
+.gmf-lb-learner__anon, .gmf-lb-table.is-anonymized .gmf-lb-learner__name {
+    display: none;
+}
+
+.gmf-lb-table.is-anonymized .gmf-lb-learner__anon {
+    display: inline;
+}
+
+.gmf-lb-table.is-hide-department .gmf-lb-col-department {
+    display: none;
+}
+
+.gmf-lb-table__xp {
+    font-weight: 800;
+    color: var(--gmf-primary-ink);
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1080px) {
+    .gmf-leaderboard-admin {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 720px) {
+    .gmf-lb-standings .gmf-manage-card__tools .gmf-search-field {
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+
+    .gmf-lb-standings .gmf-row-menu-wrap {
+        flex: 0 0 auto;
+    }
+
+    .gmf-lb-table {
+        min-width: 0;
+    }
+
+    .gmf-lb-table tbody td {
+        padding-top: 4px;
+        padding-bottom: 4px;
+    }
 }
 
 /* -------------------------------------------------------------------- Badge catalog

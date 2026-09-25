@@ -485,7 +485,10 @@
             var rect = trigger.getBoundingClientRect();
             var menuWidth = menu.offsetWidth;
             var left = Math.max(8, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 8));
-            menu.style.top = Math.round(rect.bottom - 30) + 'px';
+            // Row menus overlap their trigger slightly; toolbar menus (e.g.
+            // Export) set data-gmf-menu-offset to sit just below it.
+            var offset = trigger.hasAttribute('data-gmf-menu-offset') ? Number(trigger.getAttribute('data-gmf-menu-offset')) : -30;
+            menu.style.top = Math.round(rect.bottom + offset) + 'px';
             menu.style.left = Math.round(left) + 'px';
             trigger.setAttribute('aria-expanded', 'true');
             openMenu = menu;
@@ -1259,6 +1262,94 @@
         load({}, 'create', false);
     }
 
+    // ----------------------------------------------------- Leaderboards (admin)
+    // Configuration switches drive the standings preview client-side:
+    // "Show department column" hides the column, "Anonymize" swaps names for
+    // initials and "Leaderboards enabled" shows a note when off. Search (by
+    // name) and the department filter narrow the rows; ranks stay global.
+    // Export and Save are demo actions (Phase 2 - nothing is generated or
+    // persisted).
+    function initLeaderboardAdmin() {
+        var table = document.querySelector('[data-gmf-lb-table]');
+        if (!table) return;
+        var config = document.querySelector('[data-gmf-lb-config]');
+        var search = document.getElementById('gmf-lb-search');
+        var department = document.getElementById('gmf-lb-department');
+        var wrap = document.querySelector('[data-gmf-lb-wrap]');
+        var empty = document.querySelector('[data-gmf-lb-empty]');
+        var count = document.querySelector('[data-gmf-lb-count]');
+        var pager = document.querySelector('[data-gmf-lb-pager]');
+        var note = document.querySelector('[data-gmf-lb-disabled-note]');
+        var exportBtn = document.querySelector('[data-gmf-lb-export]');
+        var perPage = parseInt(table.getAttribute('data-per-page'), 10) || 10;
+        var rows = [].slice.call(table.querySelectorAll('tbody tr[data-gmf-lb-row]'));
+        var rowMenu = getRowMenu();
+        var page = 1;
+
+        function render() {
+            var query = search.value.trim().toLowerCase();
+            var dept = department.value;
+            var matched = rows.filter(function (row) {
+                return (!dept || row.getAttribute('data-department') === dept)
+                    && (!query || row.getAttribute('data-name').indexOf(query) !== -1);
+            });
+            var pages = Math.max(1, Math.ceil(matched.length / perPage));
+            if (page > pages) page = pages;
+            var from = (page - 1) * perPage;
+            var visible = matched.slice(from, from + perPage);
+            rows.forEach(function (row) { row.hidden = visible.indexOf(row) === -1; });
+            count.textContent = matched.length
+                ? 'Showing ' + (from + 1) + '–' + (from + visible.length) + ' of ' + number(matched.length) + (matched.length === 1 ? ' learner' : ' learners')
+                : 'Showing 0 of 0 learners';
+            wrap.hidden = matched.length === 0;
+            empty.hidden = matched.length !== 0;
+            renderPager(pager, page, pages);
+        }
+
+        function number(n) {
+            return Number(n).toLocaleString('en-US');
+        }
+
+        function applyConfig() {
+            table.classList.toggle('is-hide-department', !config.querySelector('[data-gmf-lb="show_department"]').checked);
+            table.classList.toggle('is-anonymized', config.querySelector('[data-gmf-lb="anonymize"]').checked);
+            note.hidden = config.querySelector('[data-gmf-lb="enabled"]').checked;
+        }
+
+        config.addEventListener('change', applyConfig);
+        config.addEventListener('submit', function (event) { event.preventDefault(); });
+        config.querySelector('[data-gmf-lb-save]').addEventListener('click', function () {
+            demoSave('Leaderboard configuration saved');
+        });
+
+        search.addEventListener('input', function () { page = 1; render(); });
+        department.addEventListener('change', function () { page = 1; render(); });
+        pager.addEventListener('click', function (event) {
+            var btn = event.target.closest('button[data-page]');
+            if (!btn || btn.disabled) return;
+            page = parseInt(btn.getAttribute('data-page'), 10);
+            render();
+        });
+
+        exportBtn.setAttribute('data-gmf-menu-offset', '6');
+        exportBtn.parentElement.addEventListener('click', function (event) {
+            if (event.target.closest('[data-gmf-lb-export]')) {
+                event.preventDefault();
+                event.stopPropagation();
+                rowMenu.toggle(exportBtn);
+                return;
+            }
+            var item = event.target.closest('[data-gmf-lb-export-format]');
+            if (!item) return;
+            rowMenu.close();
+            exportBtn.focus();
+            window.Gamification.toast({ kind: 'xp', eyebrow: 'Demo only', title: 'Standings export (' + item.getAttribute('data-gmf-lb-export-format') + ')', body: 'No file was generated — this is a Phase 2 UI preview.', major: false });
+        });
+
+        applyConfig();
+        render();
+    }
+
     // --------------------------------------------------- Generic demo forms
     function initDemoForms() {
         document.querySelectorAll('[data-gmf-demo-form]').forEach(function (form) {
@@ -1296,11 +1387,31 @@
     // Client-side "< 1 2 3 >" pager (.gmf-pagination) shared by the Levels
     // and Badges management cards. Buttons carry data-page; the caller
     // listens for clicks and re-renders.
+    // Up to 7 pages every number is shown; longer lists collapse to
+    // 1 2 3 4 5 ... 13 around the current page.
+    function pagerPages(page, pages) {
+        if (pages <= 7) return Array.apply(null, { length: pages }).map(function (_, i) { return i + 1; });
+        var start = Math.max(2, Math.min(page - 1, pages - 4));
+        var end = Math.min(pages - 1, Math.max(page + 1, 5));
+        if (page <= 4) start = 2;
+        if (page >= pages - 3) end = pages - 1;
+        var list = [1];
+        if (start > 2) list.push('…');
+        for (var p = start; p <= end; p++) list.push(p);
+        if (end < pages - 1) list.push('…');
+        list.push(pages);
+        return list;
+    }
+
     function renderPager(nav, page, pages) {
         var html = '<button type="button" data-page="' + (page - 1) + '" aria-label="Previous page"' + (page === 1 ? ' disabled' : '') + '><i data-lucide="chevron-left" aria-hidden="true"></i></button>';
-        for (var p = 1; p <= pages; p++) {
+        pagerPages(page, pages).forEach(function (p) {
+            if (p === '…') {
+                html += '<span class="gmf-pagination__gap" aria-hidden="true">…</span>';
+                return;
+            }
             html += '<button type="button" data-page="' + p + '"' + (p === page ? ' class="is-active" aria-current="page"' : '') + ' aria-label="Page ' + p + '">' + p + '</button>';
-        }
+        });
         html += '<button type="button" data-page="' + (page + 1) + '" aria-label="Next page"' + (page === pages ? ' disabled' : '') + '><i data-lucide="chevron-right" aria-hidden="true"></i></button>';
         nav.innerHTML = html;
         window.Gamification.refreshIcons();
@@ -2593,6 +2704,7 @@
         initRuleBuilder();
         initRulesTable();
         initChallengeBuilder();
+        initLeaderboardAdmin();
         initDemoForms();
         initManualAdjustment();
         initSettingsForm();

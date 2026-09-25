@@ -28,7 +28,7 @@
   --theme-chart-stroke: var(--color-white, #ffffff);
   --theme-shadow: rgba(0, 0, 0, 0.12);
   --theme-header: var(--theme-surface);
-  --theme-header-height: var(--onegov-header-height, 80px);
+  --theme-header-height: var(--onegov-header-height);
 }
 
 html[data-theme="light"] {
@@ -169,20 +169,25 @@ body.dark-skin .main-footer {
   color: var(--theme-text);
 }
 
-body.dark-skin .main-sidebar,
-body.dark-skin .onegov-apps-sidebar {
-  background-color: var(--theme-header) !important;
+body.dark-skin .main-sidebar {
+  background-color: hsl(var(--sidebar-background, 240 5.9% 10%) / var(--tw-bg-opacity, 1)) !important;
   border-color: var(--theme-border) !important;
+}
+
+body.dark-skin .onegov-apps-sidebar,
+html[data-theme="dark"] .onegov-apps-sidebar {
+  background-color: rgb(38 38 38 / 1) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
 }
 
 body.dark-skin .onegov-lms-menu-sidebar,
 body.dark-skin .onegov-sidebar-logo-box {
-  background-color: var(--theme-sidebar-surface) !important;
+  background-color: hsl(var(--sidebar-background, 240 5.9% 10%) / var(--tw-bg-opacity, 1)) !important;
   border-color: var(--theme-border) !important;
 }
 
 body.dark-skin .onegov-general-sidebar {
-  background-color: var(--theme-surface) !important;
+  background-color: hsl(var(--sidebar-background, 240 5.9% 10%) / var(--tw-bg-opacity, 1)) !important;
   border-color: var(--theme-border) !important;
 }
 
@@ -526,21 +531,27 @@ body.dark-skin.theme-primary .main-header .navbar-nav {
   flex-direction: row !important;
   flex-wrap: nowrap !important;
   align-items: center !important;
-  /* gap: 12px !important; */
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 body.dark-skin.theme-primary .main-header .navbar-nav > li {
-  display: inline-flex;
-  height: var(--theme-header-height) !important;
-  min-height: var(--theme-header-height) !important;
+  display: inline-flex !important;
   align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  height: auto !important;
+  min-height: unset !important;
+  float: none !important;
 }
 
 body.dark-skin.theme-primary .main-header .navbar-custom-menu > .navbar-nav > li > a,
 body.dark-skin.theme-primary .main-header .navbar-custom-menu > .navbar-nav > li > a.dropdown-toggle {
-  margin: 0 5px !important;
+  margin: 0 !important;
   line-height: 1 !important;
-  vertical-align: middle;
+  vertical-align: middle !important;
 }
 
 body.dark-skin.theme-primary .main-header .navbar-nav > li.user-menu {
@@ -620,9 +631,14 @@ body.dark-skin.theme-primary .main-header .btn-group > a:focus,
 body.dark-skin.theme-primary .main-header .btn-group > a:active,
 body.dark-skin.theme-primary .main-header .btn-group.show > a,
 body.dark-skin.theme-primary .main-header .btn-group.open > a {
-  width: 36px !important;
-  height: 36px !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  max-width: 32px !important;
+  max-height: 32px !important;
   padding: 0 !important;
+  margin: 0 !important;
   border: 1px solid var(--theme-border) !important;
   border-radius: 8px !important;
   background: var(--theme-header-control) !important;
@@ -712,7 +728,85 @@ body.dark-skin.theme-primary .main-header .full-screen.open .header-icon,
 body.dark-skin.theme-primary .main-header .btn-group > a:hover .header-icon,
 body.dark-skin.theme-primary .main-header .btn-group > a:hover i,
 body.dark-skin.theme-primary .main-header .btn-group > a:focus .header-icon,
-body.dark-skin.theme-primary .main-header .btn-group > a:active .header-icon,
+body.dark-skin.theme-primary .main-header .btn-group > a:active .header-icon {
+  color: var(--theme-heading) !important;
+}
+
+/* Dark skin user-menu toggle alignment */
+body.dark-skin.theme-primary .user-menu > a.dropdown-toggle,
+body.dark-skin.theme-primary .user-menu.show > a.dropdown-toggle,
+body.dark-skin.theme-primary .user-menu.open > a.dropdown-toggle,
+body.dark-skin.theme-primary .user-menu > a.dropdown-toggle:hover,
+body.dark-skin.theme-primary .user-menu > a.dropdown-toggle:focus,
+body.dark-skin.theme-primary .user-menu > a.dropdown-toggle:active {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 260px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  max-height: 32px !important;
+  padding: 0 4px !important;
+  margin: 0 !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--theme-border) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease-in-out;
+}
+
+body.dark-skin.theme-primary .user-menu > a.dropdown-toggle:hover,
+body.dark-skin.theme-primary .user-menu.show > a.dropdown-toggle,
+body.dark-skin.theme-primary .user-menu.open > a.dropdown-toggle {
+  border-color: var(--color-primary) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+
+body.dark-skin.theme-primary .user-menu > a.dropdown-toggle::before,
+body.dark-skin.theme-primary .user-menu.show > a.dropdown-toggle::before,
+body.dark-skin.theme-primary .user-menu.open > a.dropdown-toggle::before,
+body.dark-skin.theme-primary .user-menu > a.dropdown-toggle:hover::before,
+body.dark-skin.theme-primary .user-menu > a.dropdown-toggle:focus::before,
+body.dark-skin.theme-primary .user-menu > a.dropdown-toggle:active::before {
+  content: attr(data-initial) !important;
+  flex: 0 0 24px !important;
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 50% !important;
+  margin-right: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: #262626 !important;
+  color: #f9fafb !important;
+  font-size: 11px !important;
+  order: 1 !important;
+  border: 1px solid var(--theme-border) !important;
+}
+
+body.dark-skin.theme-primary .user-menu > a.dropdown-toggle::after,
+body.dark-skin.theme-primary .user-menu > a.dropdown-toggle > i:not(.dropdown-arrow),
+body.dark-skin.theme-primary .user-menu > a.dropdown-toggle > svg:not(.dropdown-arrow) {
+  display: none !important;
+}
+
+body.dark-skin.theme-primary .user-menu > a.dropdown-toggle > i.dropdown-arrow,
+body.dark-skin.theme-primary .user-menu > a.dropdown-toggle > svg.dropdown-arrow {
+  width: 14px !important;
+  height: 14px !important;
+  font-size: 14px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  order: 2 !important;
+  margin: 0 !important;
+  color: var(--theme-text) !important;
+}
 body.dark-skin.theme-primary .main-header .btn-group.show > a .header-icon,
 body.dark-skin.theme-primary .main-header .btn-group.open > a .header-icon {
   color: var(--theme-heading) !important;
@@ -762,21 +856,30 @@ body.dark-skin .onegov-apps-sidebar-footer .onegov-apps-sidebar-icon-box i {
   color: var(--theme-text) !important;
 }
 
-body.dark-skin .onegov-apps-sidebar-icon-box {
-  background-color: rgba(255, 255, 255, 0.08);
+body.dark-skin .onegov-apps-sidebar-icon-box:not(.shield-box),
+html[data-theme="dark"] .onegov-apps-sidebar-icon-box:not(.shield-box) {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
 }
 
-body.dark-skin .onegov-apps-sidebar-item:hover .onegov-apps-sidebar-icon-box {
-  background-color: rgba(255, 255, 255, 0.14);
+body.dark-skin .onegov-apps-sidebar-item:hover .onegov-apps-sidebar-icon-box:not(.shield-box),
+html[data-theme="dark"] .onegov-apps-sidebar-item:hover .onegov-apps-sidebar-icon-box:not(.shield-box) {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
 }
 
-body.dark-skin .onegov-apps-sidebar-item.active .onegov-apps-sidebar-icon-box {
-  background-color: var(--color-primary);
-  color: var(--color-primary-text, #ffffff);
+body.dark-skin .onegov-apps-sidebar-item.active .onegov-apps-sidebar-icon-box:not(.shield-box),
+html[data-theme="dark"] .onegov-apps-sidebar-item.active .onegov-apps-sidebar-icon-box:not(.shield-box) {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
 }
 
-body.dark-skin .onegov-apps-sidebar-item.active .onegov-apps-sidebar-icon-box i {
-  color: var(--color-primary-text, #ffffff) !important;
+body.dark-skin .onegov-apps-sidebar-item.active .onegov-apps-sidebar-icon-box:not(.shield-box) i,
+html[data-theme="dark"] .onegov-apps-sidebar-item.active .onegov-apps-sidebar-icon-box:not(.shield-box) i {
+  color: inherit !important;
 }
 
 /* Sidebar menu dark theme reset - eliminate EduAdmin blue borders (#0c1a32) and match new-ui-qa */
@@ -805,7 +908,7 @@ body.dark-skin .sidebar-menu > li a > svg {
 
 body.dark-skin .main-sidebar,
 body.dark-skin .main-sidebar .sidebar-footer {
-  background-color: var(--theme-sidebar) !important;
+  background-color: hsl(var(--sidebar-background, 240 5.9% 10%) / var(--tw-bg-opacity, 1)) !important;
 }
 
 body.dark-skin .sidebar-menu > li:not(.header) {
@@ -905,9 +1008,9 @@ html[data-theme="dark"] .treeview-menu > li:not(.active):hover > a > svg {
 
 body.dark-skin .sidebar-menu > li.active:not(.treeview) > a,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a {
-  background-color: var(--color-primary) !important;
-  color: color-mix(in srgb, var(--color-primary) 10%, #ffffff) !important;
-  border-radius: 8px !important;
+  background-color: rgba(16, 185, 129, 0.15) !important;
+  color: #34d399 !important;
+  border-radius: 6px !important;
   position: relative !important;
 }
 
@@ -917,15 +1020,16 @@ body.dark-skin .sidebar-menu > li.active:not(.treeview) > a > svg,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a > i,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a > span,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a > svg {
-  color: #ffffff !important;
-  stroke: #ffffff !important;
+  color: #34d399 !important;
+  stroke: #34d399 !important;
 }
 
 body.dark-skin .treeview-menu > li.active > a,
 html[data-theme="dark"] .treeview-menu > li.active > a {
-  background-color: var(--theme-primary-soft) !important;
-  color: var(--theme-primary-contrast) !important;
-  font-weight: 600 !important;
+  background-color: rgba(16, 185, 129, 0.15) !important;
+  color: #34d399 !important;
+  font-weight: 500 !important;
+  border-radius: 6px !important;
 }
 
 body.dark-skin .treeview-menu li.active > a,
@@ -936,8 +1040,8 @@ html[data-theme="dark"] .treeview-menu li.active > a,
 html[data-theme="dark"] .treeview-menu li.active > a i,
 html[data-theme="dark"] .treeview-menu li.active > a span,
 html[data-theme="dark"] .treeview-menu li.active > a svg {
-  color: var(--theme-primary-contrast) !important;
-  stroke: var(--theme-primary-contrast) !important;
+  color: #34d399 !important;
+  stroke: #34d399 !important;
 }
 
 body.dark-skin .sidebar-menu li.active.treeview,
@@ -980,7 +1084,10 @@ html[data-theme="dark"] .sidebar-menu li.menu-open.treeview > a .pull-right-cont
 }
 
 /* Sidebar Submenu Hierarchy & Branch Guide Line (shadcn/ui style) */
-body:not(.sidebar-collapse) .sidebar-menu .treeview-menu {
+body:not(.sidebar-collapse) .sidebar-menu .treeview-menu,
+body.sidebar-open .sidebar-menu .treeview-menu,
+.onegov-lms-menu-sidebar .sidebar-menu .treeview-menu,
+.onegov-general-sidebar .sidebar-menu .treeview-menu {
   margin: 4px 0 6px 17px !important;
   padding: 2px 0 2px 10px !important;
   border-left: 1px solid var(--theme-border, #e5e7eb) !important;
@@ -989,54 +1096,193 @@ body:not(.sidebar-collapse) .sidebar-menu .treeview-menu {
 }
 
 body.dark-skin:not(.sidebar-collapse) .sidebar-menu .treeview-menu,
-html[data-theme="dark"]:not(.sidebar-collapse) .sidebar-menu .treeview-menu {
+html[data-theme="dark"]:not(.sidebar-collapse) .sidebar-menu .treeview-menu,
+body.dark-skin.sidebar-open .sidebar-menu .treeview-menu,
+html[data-theme="dark"].sidebar-open .sidebar-menu .treeview-menu,
+body.dark-skin .onegov-lms-menu-sidebar .sidebar-menu .treeview-menu,
+html[data-theme="dark"] .onegov-lms-menu-sidebar .sidebar-menu .treeview-menu,
+body.dark-skin .onegov-general-sidebar .sidebar-menu .treeview-menu,
+html[data-theme="dark"] .onegov-general-sidebar .sidebar-menu .treeview-menu {
   border-left-color: var(--dark-border, rgba(255, 255, 255, 0.14)) !important;
 }
 
-body.sidebar-collapse .sidebar-menu .treeview-menu {
-  margin: 0 !important;
-  padding: 5px 0 !important;
-  border-left: 0 !important;
+@media (min-width: 992px) {
+  body:not(.sidebar-open).sidebar-collapse .main-sidebar:not(.onegov-lms-menu-sidebar *) .sidebar-menu .treeview-menu {
+    margin: 0 !important;
+    padding: 5px 0 !important;
+    border-left: 0 !important;
+  }
 }
 
-/* Dark Mode Collapsed Sidebar Icons & Active Background */
-body.dark-skin.sidebar-collapse .sidebar-menu > li:not(.active) > a > i,
-body.dark-skin.sidebar-collapse .sidebar-menu > li:not(.active) > a svg,
-html[data-theme="dark"].sidebar-collapse .sidebar-menu > li:not(.active) > a > i,
-html[data-theme="dark"].sidebar-collapse .sidebar-menu > li:not(.active) > a svg {
-  color: #d1d5db !important;
-  stroke: #d1d5db !important;
-  font-size: 20px !important;
+/* Dark Mode Collapsed Sidebar Icons & Active Background (Desktop Mini-Sidebar Only) */
+@media (min-width: 992px) {
+  body:not(.sidebar-open).dark-skin.sidebar-collapse .main-sidebar:not(.onegov-lms-menu-sidebar *) .sidebar-menu > li:not(.active) > a > i,
+  body:not(.sidebar-open).dark-skin.sidebar-collapse .main-sidebar:not(.onegov-lms-menu-sidebar *) .sidebar-menu > li:not(.active) > a svg,
+  html[data-theme="dark"].sidebar-collapse:not(.sidebar-open) .main-sidebar:not(.onegov-lms-menu-sidebar *) .sidebar-menu > li:not(.active) > a > i,
+  html[data-theme="dark"].sidebar-collapse:not(.sidebar-open) .main-sidebar:not(.onegov-lms-menu-sidebar *) .sidebar-menu > li:not(.active) > a svg {
+    color: #d1d5db !important;
+    stroke: #d1d5db !important;
+    font-size: 20px !important;
+  }
+
+  body:not(.sidebar-open).dark-skin.sidebar-collapse .main-sidebar:not(.onegov-lms-menu-sidebar *) .sidebar-menu > li:not(.header):not(.active):hover > a > i,
+  body:not(.sidebar-open).dark-skin.sidebar-collapse .main-sidebar:not(.onegov-lms-menu-sidebar *) .sidebar-menu > li:not(.header):not(.active):hover > a svg,
+  html[data-theme="dark"].sidebar-collapse:not(.sidebar-open) .main-sidebar:not(.onegov-lms-menu-sidebar *) .sidebar-menu > li:not(.header):not(.active):hover > a > i,
+  html[data-theme="dark"].sidebar-collapse:not(.sidebar-open) .main-sidebar:not(.onegov-lms-menu-sidebar *) .sidebar-menu > li:not(.header):not(.active):hover > a svg {
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+  }
+
+  body:not(.sidebar-open).dark-skin.sidebar-collapse .main-sidebar:not(.onegov-lms-menu-sidebar *) .sidebar-menu > li.active:not(.treeview) > a,
+  html[data-theme="dark"].sidebar-collapse:not(.sidebar-open) .main-sidebar:not(.onegov-lms-menu-sidebar *) .sidebar-menu > li.active:not(.treeview) > a {
+    background-color: var(--color-primary) !important;
+    color: color-mix(in srgb, var(--color-primary) 10%, #ffffff) !important;
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 8px !important;
+    margin: 0 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  body:not(.sidebar-open).dark-skin.sidebar-collapse .main-sidebar:not(.onegov-lms-menu-sidebar *) .sidebar-menu > li.active:not(.treeview) > a > i,
+  body:not(.sidebar-open).dark-skin.sidebar-collapse .main-sidebar:not(.onegov-lms-menu-sidebar *) .sidebar-menu > li.active:not(.treeview) > a svg,
+  html[data-theme="dark"].sidebar-collapse:not(.sidebar-open) .main-sidebar:not(.onegov-lms-menu-sidebar *) .sidebar-menu > li.active:not(.treeview) > a > i,
+  html[data-theme="dark"].sidebar-collapse:not(.sidebar-open) .main-sidebar:not(.onegov-lms-menu-sidebar *) .sidebar-menu > li.active:not(.treeview) > a svg {
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+    font-size: 20px !important;
+  }
 }
 
-body.dark-skin.sidebar-collapse .sidebar-menu > li:not(.header):not(.active):hover > a > i,
-body.dark-skin.sidebar-collapse .sidebar-menu > li:not(.header):not(.active):hover > a svg,
-html[data-theme="dark"].sidebar-collapse .sidebar-menu > li:not(.header):not(.active):hover > a > i,
-html[data-theme="dark"].sidebar-collapse .sidebar-menu > li:not(.header):not(.active):hover > a svg {
-  color: #ffffff !important;
-  stroke: #ffffff !important;
+/* Sidebar menu item drawer and 1Gov layout & active reset (LMS & Admin) */
+.onegov-lms-menu-sidebar .sidebar-menu > li:not(.header),
+body.sidebar-open .main-sidebar .sidebar-menu > li:not(.header),
+body.sidebar-collapse.sidebar-open .main-sidebar .sidebar-menu > li:not(.header) {
+  margin: 2px 8px !important;
+  padding: 0 !important;
+  width: auto !important;
+  min-width: 0 !important;
+  display: block !important;
+  background: transparent !important;
 }
 
-body.dark-skin.sidebar-collapse .sidebar-menu > li.active:not(.treeview) > a,
-html[data-theme="dark"].sidebar-collapse .sidebar-menu > li.active:not(.treeview) > a {
-  background-color: var(--color-primary) !important;
-  color: color-mix(in srgb, var(--color-primary) 10%, #ffffff) !important;
-  width: 40px !important;
-  height: 40px !important;
-  border-radius: 8px !important;
-  margin: 0 auto !important;
+.onegov-lms-menu-sidebar .sidebar-menu > li:not(.header) > a,
+body.sidebar-open .main-sidebar .sidebar-menu > li:not(.header) > a,
+body.sidebar-collapse.sidebar-open .main-sidebar .sidebar-menu > li:not(.header) > a {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 40px !important;
   display: flex !important;
   align-items: center !important;
-  justify-content: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  padding: 8px 12px !important;
+  margin: 0 !important;
+  border-radius: 6px !important;
+  position: relative !important;
+  box-sizing: border-box !important;
 }
 
-body.dark-skin.sidebar-collapse .sidebar-menu > li.active:not(.treeview) > a > i,
-body.dark-skin.sidebar-collapse .sidebar-menu > li.active:not(.treeview) > a svg,
-html[data-theme="dark"].sidebar-collapse .sidebar-menu > li.active:not(.treeview) > a > i,
-html[data-theme="dark"].sidebar-collapse .sidebar-menu > li.active:not(.treeview) > a svg {
-  color: #ffffff !important;
-  stroke: #ffffff !important;
-  font-size: 20px !important;
+/* Ensure no span ever gets a background or gets absolute positioned in drawer or 1Gov sidebar */
+.onegov-lms-menu-sidebar .sidebar-menu > li > a > span,
+.onegov-lms-menu-sidebar .sidebar-menu > li > a > span:not(.pull-right-container),
+body.sidebar-open .main-sidebar .sidebar-menu > li > a > span,
+body.sidebar-open .main-sidebar .sidebar-menu > li > a > span:not(.pull-right-container),
+body.sidebar-collapse.sidebar-open .main-sidebar .sidebar-menu > li > a > span,
+html body.sidebar-collapse .onegov-lms-menu-sidebar .sidebar-menu > li > a > span,
+html body.sidebar-collapse.sidebar-open .sidebar-menu > li > a > span,
+html body.sidebar-mini.sidebar-collapse .sidebar-menu > li.active > a > span,
+html body.theme-primary.light-skin.sidebar-mini.sidebar-collapse .sidebar-menu > li.active > a > span,
+html body.theme-primary.dark-skin.sidebar-mini.sidebar-collapse .sidebar-menu > li.active > a > span,
+html body.light-skin.sidebar-mini.sidebar-collapse.sidebar-open .sidebar-menu > li.active > a > span,
+html body.dark-skin.sidebar-mini.sidebar-collapse.sidebar-open .sidebar-menu > li.active > a > span {
+  position: static !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  width: auto !important;
+  color: inherit !important;
+}
+
+/* Active State Dark Mode (LMS & Admin) */
+body.dark-skin .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a,
+html[data-theme="dark"] .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a,
+body.dark-skin.sidebar-open .main-sidebar .sidebar-menu > li.active:not(.treeview) > a,
+html[data-theme="dark"].sidebar-open .main-sidebar .sidebar-menu > li.active:not(.treeview) > a,
+body.dark-skin.sidebar-collapse.sidebar-open .sidebar-menu > li.active:not(.treeview) > a,
+html[data-theme="dark"].sidebar-collapse.sidebar-open .sidebar-menu > li.active:not(.treeview) > a {
+  background-color: rgba(16, 185, 129, 0.15) !important;
+  color: #34d399 !important;
+  border-radius: 6px !important;
+  width: 100% !important;
+  min-height: 40px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  padding: 8px 12px !important;
+  margin: 0 !important;
+}
+
+body.dark-skin .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a > i,
+body.dark-skin .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a svg,
+body.dark-skin .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a > span,
+html[data-theme="dark"] .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a > i,
+html[data-theme="dark"] .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a svg,
+html[data-theme="dark"] .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a > span,
+body.dark-skin.sidebar-open .main-sidebar .sidebar-menu > li.active:not(.treeview) > a > i,
+body.dark-skin.sidebar-open .main-sidebar .sidebar-menu > li.active:not(.treeview) > a svg,
+body.dark-skin.sidebar-open .main-sidebar .sidebar-menu > li.active:not(.treeview) > a > span,
+body.dark-skin.sidebar-collapse.sidebar-open .sidebar-menu > li.active:not(.treeview) > a > i,
+body.dark-skin.sidebar-collapse.sidebar-open .sidebar-menu > li.active:not(.treeview) > a svg,
+body.dark-skin.sidebar-collapse.sidebar-open .sidebar-menu > li.active:not(.treeview) > a > span {
+  color: #34d399 !important;
+  stroke: #34d399 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/* Active State Light Mode (LMS & Admin) */
+body.light-skin .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a,
+body.light-skin.sidebar-open .main-sidebar .sidebar-menu > li.active:not(.treeview) > a,
+body.light-skin.sidebar-collapse.sidebar-open .sidebar-menu > li.active:not(.treeview) > a,
+.theme-primary.light-skin .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a,
+.theme-primary.light-skin.sidebar-open .main-sidebar .sidebar-menu > li.active:not(.treeview) > a,
+body.sidebar-collapse.theme-primary.light-skin.sidebar-open .sidebar-menu > li.active:not(.treeview) > a {
+  background-color: rgba(0, 109, 67, 0.08) !important;
+  color: var(--color-primary) !important;
+  border-radius: 6px !important;
+  width: 100% !important;
+  min-height: 40px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  padding: 8px 12px !important;
+  margin: 0 !important;
+}
+
+body.light-skin .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a > i,
+body.light-skin .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a svg,
+body.light-skin .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a > span,
+body.light-skin.sidebar-open .main-sidebar .sidebar-menu > li.active:not(.treeview) > a > i,
+body.light-skin.sidebar-open .main-sidebar .sidebar-menu > li.active:not(.treeview) > a svg,
+body.light-skin.sidebar-open .main-sidebar .sidebar-menu > li.active:not(.treeview) > a > span,
+.theme-primary.light-skin .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a > i,
+.theme-primary.light-skin .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a svg,
+.theme-primary.light-skin .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a > span {
+  color: var(--color-primary) !important;
+  stroke: var(--color-primary) !important;
+  background: transparent !important;
+  background-color: transparent !important;
 }
 
 .sidebar-menu .treeview-menu > li {
@@ -1475,7 +1721,7 @@ body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active:
   width: 28px !important;
   height: 28px !important;
   margin-right: 0 !important;
-  border: 1px solid rgba(255, 255, 255, 0.7) !important;
+  border: none !important;
   border-radius: 50% !important;
   background: var(--color-primary) !important;
   color: var(--color-primary-text, #ffffff) !important;
@@ -1483,7 +1729,7 @@ body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active:
   align-items: center !important;
   justify-content: center !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: 400 !important;
   line-height: 1 !important;
   order: 1 !important;
 }
@@ -1511,15 +1757,25 @@ body.dark-skin.theme-primary .main-header .user-menu.show > a.dropdown-toggle > 
 body.dark-skin.theme-primary .main-header .user-menu.open > a.dropdown-toggle > i.dropdown-arrow,
 body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:hover > i.dropdown-arrow,
 body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:focus > i.dropdown-arrow,
-body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active > i.dropdown-arrow {
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active > i.dropdown-arrow,
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle > svg.dropdown-arrow,
+body.dark-skin.theme-primary .main-header .user-menu.show > a.dropdown-toggle > svg.dropdown-arrow,
+body.dark-skin.theme-primary .main-header .user-menu.open > a.dropdown-toggle > svg.dropdown-arrow,
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:hover > svg.dropdown-arrow,
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:focus > svg.dropdown-arrow,
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active > svg.dropdown-arrow {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   margin-left: 0 !important;
+  width: 14px !important;
+  height: 14px !important;
   font-size: 12px !important;
   line-height: 1 !important;
-  color: var(--theme-text-muted) !important;
+  color: #ffffff !important;
+  stroke: #ffffff !important;
   order: 2 !important;
+  flex: 0 0 auto !important;
 }
 
 .theme-toggle .fa {
@@ -1590,12 +1846,14 @@ body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active 
   body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:hover,
   body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:focus,
   body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active {
-    min-width: 40px !important;
-    width: 40px !important;
+    min-width: 48px !important;
+    width: auto !important;
     height: 40px !important;
-    padding: 0 !important;
+    padding: 0 6px 0 4px !important;
     justify-content: center !important;
     display: inline-flex !important;
+    align-items: center !important;
+    gap: 3px !important;
   }
 
   body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle::after,
@@ -1603,14 +1861,31 @@ body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active 
   body.dark-skin.theme-primary .main-header .user-menu.open > a.dropdown-toggle::after,
   body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:hover::after,
   body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:focus::after,
-  body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active::after,
+  body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active::after {
+    display: none !important;
+  }
+
   body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle > i.dropdown-arrow,
   body.dark-skin.theme-primary .main-header .user-menu.show > a.dropdown-toggle > i.dropdown-arrow,
   body.dark-skin.theme-primary .main-header .user-menu.open > a.dropdown-toggle > i.dropdown-arrow,
   body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:hover > i.dropdown-arrow,
   body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:focus > i.dropdown-arrow,
-  body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active > i.dropdown-arrow {
-    display: none !important;
+  body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active > i.dropdown-arrow,
+  body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle > svg.dropdown-arrow,
+  body.dark-skin.theme-primary .main-header .user-menu.show > a.dropdown-toggle > svg.dropdown-arrow,
+  body.dark-skin.theme-primary .main-header .user-menu.open > a.dropdown-toggle > svg.dropdown-arrow,
+  body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:hover > svg.dropdown-arrow,
+  body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:focus > svg.dropdown-arrow,
+  body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active > svg.dropdown-arrow {
+    display: inline-flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: 14px !important;
+    height: 14px !important;
+    order: 2 !important;
+    margin-left: 2px !important;
+    color: #ffffff !important;
+    stroke: #ffffff !important;
   }
 }
 
@@ -5508,8 +5783,8 @@ html[data-theme="dark"] .treeview-menu > li > a {
 
 body.dark-skin .sidebar-menu > li.active:not(.treeview) > a,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a {
-  background-color: var(--color-primary) !important;
-  color: #ffffff !important;
+  background-color: rgba(16, 185, 129, 0.15) !important;
+  color: #34d399 !important;
   position: relative !important;
   border-radius: 6px !important;
 }
@@ -5520,8 +5795,8 @@ body.dark-skin .sidebar-menu > li.active:not(.treeview) > a > svg,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a > i,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a > span,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a > svg {
-  color: #ffffff !important;
-  stroke: #ffffff !important;
+  color: #34d399 !important;
+  stroke: #34d399 !important;
 }
 
 body.dark-skin .sidebar-menu > li.active > a:after,
@@ -7227,4 +7502,103 @@ html[data-theme="dark"] .tl-manage-tab.active {
   color: var(--theme-heading) !important;
   background: var(--theme-surface-raised) !important;
   border-color: var(--theme-border) !important;
+}
+
+
+/* Red Danger Logout Styling (Sidebar & User Profile Menu) */
+.onegov-logout-item a,
+.onegov-logout-item a:hover,
+.onegov-logout-item a:focus,
+.onegov-logout-item a:active,
+.dropdown-menu .dropdown-item.text-danger,
+.dropdown-menu .dropdown-item.text-danger:hover,
+.dropdown-menu .dropdown-item.text-danger:focus,
+.dropdown-menu .dropdown-item.text-danger:active,
+#logout.text-danger,
+#logout.text-danger:hover,
+#logout.text-danger:focus,
+#logout.text-danger:active {
+  color: #ef4444 !important;
+}
+
+.onegov-logout-item a i,
+.onegov-logout-item a svg,
+.onegov-logout-item a span,
+.dropdown-menu .dropdown-item.text-danger i,
+.dropdown-menu .dropdown-item.text-danger svg,
+#logout.text-danger i,
+#logout.text-danger svg {
+  color: #ef4444 !important;
+  stroke: #ef4444 !important;
+}
+
+.onegov-logout-item a:hover,
+.dropdown-menu .dropdown-item.text-danger:hover,
+#logout.text-danger:hover {
+  background-color: rgba(239, 68, 68, 0.1) !important;
+}
+
+body.dark-skin .onegov-logout-item a,
+body.dark-skin .onegov-logout-item a:hover,
+body.dark-skin .onegov-logout-item a:focus,
+body.dark-skin .dropdown-menu .dropdown-item.text-danger,
+body.dark-skin .dropdown-menu .dropdown-item.text-danger:hover,
+body.dark-skin .dropdown-menu .dropdown-item.text-danger:focus,
+body.dark-skin #logout.text-danger,
+body.dark-skin #logout.text-danger:hover,
+html[data-theme="dark"] .onegov-logout-item a,
+html[data-theme="dark"] .onegov-logout-item a:hover,
+html[data-theme="dark"] .dropdown-menu .dropdown-item.text-danger,
+html[data-theme="dark"] .dropdown-menu .dropdown-item.text-danger:hover,
+html[data-theme="dark"] #logout.text-danger,
+html[data-theme="dark"] #logout.text-danger:hover {
+  color: #ef4444 !important;
+}
+
+body.dark-skin .onegov-logout-item a i,
+body.dark-skin .onegov-logout-item a svg,
+body.dark-skin .onegov-logout-item a span,
+body.dark-skin .dropdown-menu .dropdown-item.text-danger i,
+body.dark-skin .dropdown-menu .dropdown-item.text-danger svg,
+body.dark-skin #logout.text-danger i,
+body.dark-skin #logout.text-danger svg,
+html[data-theme="dark"] .onegov-logout-item a i,
+html[data-theme="dark"] .onegov-logout-item a svg,
+html[data-theme="dark"] .onegov-logout-item a span,
+html[data-theme="dark"] .dropdown-menu .dropdown-item.text-danger i,
+html[data-theme="dark"] .dropdown-menu .dropdown-item.text-danger svg,
+html[data-theme="dark"] #logout.text-danger i,
+html[data-theme="dark"] #logout.text-danger svg {
+  color: #ef4444 !important;
+  stroke: #ef4444 !important;
+}
+
+body.dark-skin .onegov-logout-item a:hover,
+body.dark-skin .dropdown-menu .dropdown-item.text-danger:hover,
+body.dark-skin #logout.text-danger:hover,
+html[data-theme="dark"] .onegov-logout-item a:hover,
+html[data-theme="dark"] .dropdown-menu .dropdown-item.text-danger:hover,
+html[data-theme="dark"] #logout.text-danger:hover {
+  background-color: rgba(239, 68, 68, 0.15) !important;
+}
+
+/* Sidebar Scroll Containment (Prevent Scroll Chaining to Page Content) */
+.onegov-general-sidebar,
+.onegov-apps-sidebar,
+.onegov-lms-menu-sidebar,
+.onegov-lms-menu-wrapper,
+.main-sidebar,
+.main-sidebar .sidebar,
+.main-sidebar .multinav,
+.main-sidebar .multinav-scroll,
+.multinav-scroll,
+.sidebar-menu {
+  overscroll-behavior: contain !important;
+  -ms-scroll-chaining: none !important;
+}
+
+@media (max-width: 991px) {
+  body.sidebar-open {
+    overflow: hidden !important;
+  }
 }

@@ -267,16 +267,53 @@ table.dataTable.display tbody > tr > .selected {
   }
 }
 
-/* Header nav icons vertical alignment */
-.main-header .navbar-custom-menu .navbar-nav > li {
+/* Header nav icons vertical alignment and 1Gov compact spacing (gap: 8px, margin: 0) */
+.main-header .navbar-custom-menu .navbar-nav {
   display: flex !important;
+  flex-direction: row !important;
   align-items: center !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
-.main-header .navbar-custom-menu .navbar-nav > li > a {
-  display: flex !important;
+.main-header .navbar-custom-menu .navbar-nav > li {
+  display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  margin: 0 5px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  height: auto !important;
+  min-height: unset !important;
+  float: none !important;
+}
+.main-header .navbar-custom-menu .navbar-nav > li > a {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+}
+
+/* Header icon dimensions: 16px default, 20px network wifi */
+.main-header .navbar-custom-menu .navbar-nav > li > a i,
+.main-header .navbar-custom-menu .navbar-nav > li > a svg:not(.network-menu svg):not(.dropdown-arrow),
+.main-header .navbar-custom-menu .navbar-nav > li > a .header-icon {
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  min-height: 16px !important;
+  max-width: 16px !important;
+  max-height: 16px !important;
+  font-size: 16px !important;
+  line-height: 16px !important;
+  margin: 0 !important;
+}
+.main-header .navbar-custom-menu .network-menu > a svg {
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  min-height: 20px !important;
+  max-width: 20px !important;
+  max-height: 20px !important;
 }
 
 /* Fix sidebar toggle being cropped on mobile */
@@ -1222,6 +1259,14 @@ td.course_type {
 }
 
 /* Tour Guide Button Styling - White background, black text to improve readability */
+.enjoyhint_hide,
+.enjoyhint_next_btn.enjoyhint_hide,
+.enjoyhint_prev_btn.enjoyhint_hide,
+.enjoyhint_skip_btn.enjoyhint_hide,
+.enjoyhint_close_btn.enjoyhint_hide {
+    display: none !important;
+}
+
 .enjoyhint_next_btn,
 .enjoyhint_skip_btn,
 .enjoyhint_prev_btn,
@@ -1454,11 +1499,28 @@ td.course_type {
   display: none !important;
 }
 
-.enjoy_hint_label {
-  background-color: var(--color-primary);
-  padding: 20px;
-  border-radius: 8px;
-  /* left: 20px !important; */
+.enjoy_hint_label,
+#enjoyhint_label {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  padding: 16px 20px !important;
+  border-radius: 12px !important;
+  border: 1px solid #d1d5db !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18) !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 1.5 !important;
+  text-shadow: none !important;
+  z-index: 1015 !important;
+  max-width: 380px !important;
+}
+
+.enjoy_hint_label *,
+#enjoyhint_label * {
+  color: #000000 !important;
+  text-shadow: none !important;
 }
 
 .aside .icon.expand-icon {
@@ -4457,9 +4519,14 @@ body {
 .theme-primary.light-skin .main-header .btn-group > a:hover,
 .theme-primary.light-skin .main-header .btn-group > a:focus,
 .theme-primary.light-skin .main-header .btn-group > a:active {
-  width: 36px !important;
-  height: 36px !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  max-width: 32px !important;
+  max-height: 32px !important;
   padding: 0 !important;
+  margin: 0 !important;
   border-radius: 8px !important;
   border: 1px solid #E6E9EF !important;
   background: transparent !important;
@@ -4550,7 +4617,9 @@ body {
   width: auto !important;
   min-width: 0 !important;
   max-width: 260px !important;
-  height: 36px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  max-height: 32px !important;
   padding: 0 4px !important;
   border-radius: 8px !important;
   border: 1px solid #E6E9EF !important;
@@ -4580,20 +4649,19 @@ body {
 .theme-primary.light-skin .user-menu > a.dropdown-toggle:focus::before,
 .theme-primary.light-skin .user-menu > a.dropdown-toggle:active::before {
   content: attr(data-initial) !important;
-  flex: 0 0 28px !important;
-  width: 28px !important;
-  height: 28px !important;
+  flex: 0 0 24px !important;
+  width: 24px !important;
+  height: 24px !important;
   border-radius: 50% !important;
   margin-right: 0 !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  background: var(--color-primary) !important;
-  color: var(--color-white) !important;
-  font-size: 12px !important;
-  font-weight: 700 !important;
+  background: var(--color-ui-grey, #e5e7eb) !important;
+  color: var(--color-black, #000) !important;
+  font-size: 11px !important;
   order: 1 !important;
-  border: 1px solid var(--color-white);
+  border: 1px solid var(--color-wolf-grey, #9ca3af) !important;
 }
 
 /* Hide the default Bootstrap caret */
@@ -4629,7 +4697,24 @@ body {
   justify-content: center !important;
   order: 2 !important;
   margin-left: 0 !important;
-  color: #000 !important;
+  color: var(--color-wolf-grey, #9ca3af) !important;
+}
+
+.theme-primary.light-skin .user-menu > a.dropdown-toggle > svg.dropdown-arrow,
+.theme-primary.light-skin .user-menu.show > a.dropdown-toggle > svg.dropdown-arrow,
+.theme-primary.light-skin .user-menu.open > a.dropdown-toggle > svg.dropdown-arrow,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:hover > svg.dropdown-arrow,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:focus > svg.dropdown-arrow,
+.theme-primary.light-skin .user-menu > a.dropdown-toggle:active > svg.dropdown-arrow {
+  width: 14px !important;
+  height: 14px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  order: 2 !important;
+  margin-left: 0 !important;
+  color: var(--color-wolf-grey, #9ca3af) !important;
+  flex: 0 0 auto !important;
 }
 
 /*  Language Picker Toggle - caret dropdown arrow */
@@ -4905,7 +4990,9 @@ body {
     flex-direction: row !important;
     flex-wrap: nowrap !important;
     align-items: center !important;
-    /* gap: 8px !important; */
+    gap: 8px !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
   /* Ensure sidebar is full length (viewport height) and positioned at the top on mobile and tablet views */
@@ -5542,8 +5629,16 @@ body.fixed .wrapper.lms-layout > .content-wrapper {
 
 /* Fixed Header: always reliably on top of normal in-flow page content */
 .fixed .main-header,
-body.fixed .main-header {
-  z-index: 999 !important;
+body.fixed .main-header,
+.onegov-main-header {
+  z-index: 1040 !important;
+}
+
+/* Prevent cards/items with pull-up hover effect from overlaying the sticky header */
+.pull-up:hover,
+.box.pull-up:hover,
+.card.pull-up:hover {
+  z-index: 10 !important;
 }
 
 /* All modals, overlays, backdrops, and dialogs render above the fixed header */
@@ -7190,4 +7285,15 @@ input[type="text"].test-search-input::placeholder {
 }
 .btn-close-modal:hover {
   color: #111827;
+}
+
+
+/* Active element outline during EnjoyHint Tour */
+.theme-primary.dark-skin .enjoyhint-active-element,
+body.dark-skin .enjoyhint-active-element,
+html[data-theme="dark"] .enjoyhint-active-element {
+  outline: 2px solid #ffffff !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.8) !important;
+  border-radius: 6px;
 }

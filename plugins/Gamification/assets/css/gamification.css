@@ -556,30 +556,6 @@
     min-width: 160px;
 }
 
-/* Labelled sub-sections inside a Settings card (e.g. General ->
-   "Point terminology", "Learner experience"). */
-.gmf-settings-group {
-    margin-top: 18px;
-}
-
-.gmf-settings-group__label {
-    margin: 0 0 10px;
-    font-size: 11.5px;
-    font-weight: 700;
-    letter-spacing: .06em;
-    text-transform: uppercase;
-    color: var(--gmf-ink-soft);
-}
-
-.gmf-settings-group .gmf-field-row > .gmf-field {
-    min-width: 120px;
-}
-
-.gmf-settings-preview {
-    margin: 0;
-    font-size: 13.5px;
-}
-
 .gmf-toggle-row {
     display: flex;
     align-items: center;
@@ -2823,6 +2799,314 @@
     .gmf-eventlog-table__rules {
         max-width: none;
         text-align: right;
+    }
+}
+
+/* -------------------------------------------------------------------- Settings (admin)
+   A two-column configuration console: General & Terminology and Modules,
+   then Learner Experience beside Leaderboard & Streak (spanning down), then
+   Notifications. Cards keep their natural height; the DOM order is the
+   single-column order on smaller screens. Settings rows share one layout
+   (icon | label + description | the shared .gmf-switch). */
+
+.gmf-settings [hidden] {
+    display: none !important;
+}
+
+.gmf-settings__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 57fr) minmax(0, 43fr);
+    grid-template-areas:
+        "general modules"
+        "learner leaderboard"
+        "notifications leaderboard";
+    gap: 18px;
+    align-items: start;
+}
+
+.gmf-settings__card--general { grid-area: general; }
+.gmf-settings__card--learner { grid-area: learner; }
+.gmf-settings__card--modules { grid-area: modules; }
+.gmf-settings__card--leaderboard { grid-area: leaderboard; }
+.gmf-settings__card--notifications { grid-area: notifications; }
+
+.gmf-settings .gmf-card__header {
+    margin-bottom: 14px;
+}
+
+.gmf-settings .gmf-field {
+    margin-bottom: 0;
+}
+
+.gmf-settings .gmf-field input[type="text"], .gmf-settings .gmf-field select {
+    height: 38px;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.gmf-settings__row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+    margin-bottom: 12px;
+}
+
+.gmf-settings__row--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.gmf-settings__subsection {
+    margin-top: 18px;
+}
+
+.gmf-settings__subsection h4, .gmf-settings__panel h4 {
+    margin: 0 0 2px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--gmf-ink);
+}
+
+.gmf-settings__subsection > p {
+    margin: 0 0 12px;
+    font-size: 12.5px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-settings__panel {
+    padding: 14px 16px;
+    border: 1px solid #e3e9f3;
+    border-radius: var(--gmf-radius-md);
+    background: #f8fafd;
+}
+
+.gmf-settings__panel + .gmf-settings__panel {
+    margin-top: 14px;
+}
+
+.gmf-settings__panel h4 {
+    margin-bottom: 10px;
+}
+
+.gmf-settings__panel .gmf-settings__row:last-child {
+    margin-bottom: 0;
+}
+
+.gmf-settings__panel .gmf-setting-list {
+    margin: 0 -16px -14px;
+    padding: 0 16px;
+    border-top: 1px solid #e3e9f3;
+    background: var(--gmf-surface);
+    border-radius: 0 0 var(--gmf-radius-md) var(--gmf-radius-md);
+}
+
+/* Master switch */
+.gmf-setting-master {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid #dbe6fb;
+    border-radius: var(--gmf-radius-md);
+    background: #f4f8fe;
+}
+
+.gmf-setting-master__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: var(--gmf-radius-sm);
+    background: var(--gmf-info-soft);
+    color: #1d4ed8;
+}
+
+.gmf-setting-master__icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.gmf-setting-master .gmf-setting-row__text label {
+    font-size: 14.5px;
+}
+
+/* Settings rows */
+.gmf-setting-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.gmf-setting-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--gmf-border);
+}
+
+.gmf-setting-list > .gmf-setting-row:last-child {
+    border-bottom: none;
+}
+
+.gmf-setting-row__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: var(--gmf-radius-sm);
+}
+
+.gmf-setting-row__icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.gmf-setting-row__text {
+    flex: 1;
+    min-width: 0;
+}
+
+.gmf-setting-row__text label {
+    display: block;
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--gmf-ink);
+    cursor: pointer;
+}
+
+.gmf-setting-row__text span {
+    display: block;
+    font-size: 12.5px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-setting-row .gmf-switch, .gmf-setting-master .gmf-switch {
+    flex-shrink: 0;
+}
+
+.gmf-setting-list--grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+}
+
+.gmf-setting-list--grid > .gmf-setting-row:nth-last-child(-n+2) {
+    border-bottom: none;
+}
+
+/* Terminology preview */
+.gmf-settings-preview {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 14px;
+    padding: 14px 16px;
+    border: 1px solid #dbe6fb;
+    border-radius: var(--gmf-radius-md);
+    background: #f4f8fe;
+}
+
+.gmf-settings-preview__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #fef3c7;
+    color: #d97706;
+}
+
+.gmf-settings-preview__icon svg {
+    width: 26px;
+    height: 26px;
+}
+
+.gmf-settings-preview__label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--gmf-ink);
+}
+
+.gmf-settings-preview strong {
+    display: block;
+    font-size: 20px;
+    font-weight: 800;
+    color: #1d4ed8;
+    overflow-wrap: anywhere;
+}
+
+.gmf-settings-preview small {
+    font-size: 12px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-settings__preview-toast {
+    justify-content: center;
+    margin-top: 12px;
+}
+
+/* Action bar */
+.gmf-settings__actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 18px;
+    padding: 14px 0;
+    border-top: 1px solid var(--gmf-border);
+    background: var(--gmf-surface);
+}
+
+.gmf-settings__actions .gmf-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+.gmf-settings__actions [data-gmf-settings-reset] {
+    margin-right: auto;
+}
+
+.gmf-settings__dirty {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #b45309;
+}
+
+.gmf-settings__dirty svg {
+    width: 14px;
+    height: 14px;
+}
+
+@media (max-width: 1100px) {
+    .gmf-settings__grid {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "general" "learner" "modules" "leaderboard" "notifications";
+    }
+}
+
+@media (max-width: 640px) {
+    .gmf-settings__row, .gmf-settings__row--3, .gmf-setting-list--grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .gmf-setting-list--grid > .gmf-setting-row:nth-last-child(2) {
+        border-bottom: 1px solid var(--gmf-border);
+    }
+
+    .gmf-settings__actions {
+        flex-wrap: wrap;
     }
 }
 

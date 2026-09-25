@@ -1,18 +1,73 @@
 <?php
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 include __DIR__ . '/partials/_page-open.php';
+
+// Five setting cards in a two-column console (General & Terminology,
+// Modules, Learner Experience, Leaderboard & Streak, Notifications) and a
+// Reset / Save action bar. Field names mirror the settingsDefaults() keys.
+// Terminology presets + preview, dirty tracking, reset (with confirmation)
+// and the demo save are client-side (initSettingsForm in
+// gamification-admin.js) - Phase 2, nothing is persisted.
 $modules = $settings['modules'];
 $terminology = $settings['terminology'];
-$moduleLabels = ['leaderboards' => 'Leaderboards', 'challenges' => 'Challenges', 'achievements' => 'Achievements', 'streaks' => 'Streaks', 'polls' => 'Polls', 'quizzes' => 'Gamification Quizzes', 'notifications' => 'Notifications'];
+$notifications = $settings['notifications'];
+$leaderboard = $settings['leaderboard'];
+$moduleRows = [
+    'leaderboards' => ['Leaderboards', 'Show competitive learner rankings.', 'trophy', 'yellow'],
+    'challenges' => ['Challenges', 'Enable individual time-limited challenges.', 'flag', 'red'],
+    'achievements' => ['Achievements', 'Reward learners for reaching milestones.', 'award', 'green'],
+    'streaks' => ['Streaks', 'Track and reward consistent learning activity.', 'flame', 'orange'],
+    'polls' => ['Polls', 'Enable participation-based polls.', 'chart-column', 'blue'],
+    'quizzes' => ['Gamification Quizzes', 'Enable lightweight reward quizzes.', 'circle-help', 'purple'],
+    'notifications' => ['Notifications', 'Allow in-app gamification notifications.', 'bell', 'red'],
+];
+$notificationRows = [
+    'xp' => ['XP notifications', 'Notify when learners earn ' . $terminology['plural'] . '.', 'star'],
+    'badge' => ['Badge notifications', 'Notify when learners earn badges.', 'award'],
+    'achievement' => ['Achievement notifications', 'Notify when learners unlock achievements.', 'trophy'],
+    'level_up' => ['Level-up notifications', 'Notify when learners reach a new level.', 'chevrons-up'],
+];
+$options = [
+    'position' => ['top-right' => 'Top Right', 'bottom-right' => 'Bottom Right'],
+    'celebration' => ['none' => 'None', 'subtle' => 'Subtle', 'standard' => 'Standard'],
+    'period' => ['all-time' => 'All Time', 'month' => 'Month', 'week' => 'Week'],
+    'scope' => ['global' => 'Global', 'department' => 'Department', 'course' => 'Course'],
+    'streak' => ['login' => 'Login', 'course_progress' => 'Course / learning object progress', 'quiz_attempt' => 'Quiz or test attempt', 'any' => 'Any tracked activity'],
+    'visibility' => ['everyone' => 'Everyone', 'admins' => 'Admins only', 'own_row' => 'Learner and their own row only'],
+];
+$select = static function (string $id, string $name, array $choices, string $selected): void {
+    echo '<select id="' . gmf_e($id) . '" name="' . gmf_e($name) . '">';
+    foreach ($choices as $value => $label) {
+        echo '<option value="' . gmf_e($value) . '"' . ($value === $selected ? ' selected' : '') . '>' . gmf_e($label) . '</option>';
+    }
+    echo '</select>';
+};
+// One settings row: icon | title + description | switch.
+$row = static function (string $id, string $name, bool $checked, string $title, string $description, string $icon, string $tone = 'blue'): void {
+    echo '<div class="gmf-setting-row">';
+    echo '<span class="gmf-setting-row__icon gmf-pastel-' . gmf_e($tone) . '" aria-hidden="true"><i data-lucide="' . gmf_e($icon) . '"></i></span>';
+    echo '<div class="gmf-setting-row__text"><label for="' . gmf_e($id) . '">' . gmf_e($title) . '</label><span id="' . gmf_e($id) . '-help">' . gmf_e($description) . '</span></div>';
+    echo '<label class="gmf-switch"><input type="checkbox" id="' . gmf_e($id) . '" name="' . gmf_e($name) . '" aria-describedby="' . gmf_e($id) . '-help"' . ($checked ? ' checked' : '') . '><span class="gmf-switch__track"></span></label>';
+    echo '</div>';
+};
 ?>
-<form data-gmf-settings-form>
-    <div class="gmf-grid gmf-grid--2">
-        <section class="gmf-card">
-            <div class="gmf-card__header"><div><h3>General</h3></div></div>
-            <div class="gmf-toggle-row"><div><strong>Enable Gamification</strong><span>Master switch for the whole plugin</span></div><label class="gmf-switch"><input type="checkbox" <?= $settings['enable_gamification'] ? 'checked' : '' ?>><span class="gmf-switch__track"></span></label></div>
-            <div class="gmf-settings-group" role="group" aria-labelledby="gmf-settings-terminology">
-                <h4 class="gmf-settings-group__label" id="gmf-settings-terminology">Point terminology</h4>
-                <div class="gmf-field-row">
+<form class="gmf-settings" data-gmf-settings-form novalidate>
+    <div class="gmf-settings__grid">
+        <section class="gmf-card gmf-settings__card gmf-settings__card--general" aria-labelledby="gmf-set-general">
+            <div class="gmf-card__header"><div><h3 id="gmf-set-general">General &amp; Terminology</h3><p>Core configuration for the gamification experience.</p></div></div>
+            <div class="gmf-setting-master">
+                <span class="gmf-setting-master__icon" aria-hidden="true"><i data-lucide="settings"></i></span>
+                <div class="gmf-setting-row__text">
+                    <label for="gmf-set-enable">Enable Gamification</label>
+                    <span id="gmf-set-enable-help">Master switch for the whole plugin. Disabling Gamification hides learner-facing gamification features without deleting configuration.</span>
+                </div>
+                <label class="gmf-switch"><input type="checkbox" id="gmf-set-enable" name="enable_gamification" aria-describedby="gmf-set-enable-help"<?= $settings['enable_gamification'] ? ' checked' : '' ?>><span class="gmf-switch__track"></span></label>
+            </div>
+
+            <div class="gmf-settings__subsection" role="group" aria-labelledby="gmf-set-terminology">
+                <h4 id="gmf-set-terminology">Point Terminology</h4>
+                <p>Customize how points are described to learners across the platform.</p>
+                <div class="gmf-settings__row gmf-settings__row--3">
                     <div class="gmf-field"><label for="gmf-xp-singular">Singular name</label><input type="text" id="gmf-xp-singular" name="xp_singular" value="<?= gmf_e($terminology['singular']) ?>"></div>
                     <div class="gmf-field"><label for="gmf-xp-plural">Plural name</label><input type="text" id="gmf-xp-plural" name="xp_plural" value="<?= gmf_e($terminology['plural']) ?>"></div>
                     <div class="gmf-field"><label for="gmf-xp-symbol">Symbol (optional)</label><input type="text" id="gmf-xp-symbol" name="xp_symbol" value="<?= gmf_e($terminology['symbol']) ?>" placeholder="e.g. pt" maxlength="8"></div>
@@ -27,63 +82,82 @@ $moduleLabels = ['leaderboards' => 'Leaderboards', 'challenges' => 'Challenges',
                     </select>
                     <small id="gmf-xp-preset-help">Choosing a preset fills the fields above &mdash; you can still edit them freely.</small>
                 </div>
-                <p class="gmf-settings-preview"><span class="gmf-muted">Preview:</span> <strong data-gmf-terminology-preview aria-live="polite">3,750 <?= gmf_e($terminology['plural']) ?></strong></p>
-            </div>
-            <div class="gmf-settings-group" role="group" aria-labelledby="gmf-settings-learner">
-                <h4 class="gmf-settings-group__label" id="gmf-settings-learner">Learner experience</h4>
-                <div class="gmf-toggle-row"><div><strong>Show on learner dashboard</strong><span>Compact summary widget</span></div><label class="gmf-switch"><input type="checkbox" <?= $settings['show_on_dashboard'] ? 'checked' : '' ?>><span class="gmf-switch__track"></span></label></div>
-                <div class="gmf-toggle-row"><div><strong>Show achievement popups</strong><span>Celebration toasts</span></div><label class="gmf-switch"><input type="checkbox" <?= $settings['show_popups'] ? 'checked' : '' ?>><span class="gmf-switch__track"></span></label></div>
+                <div class="gmf-settings-preview" aria-live="polite">
+                    <span class="gmf-settings-preview__icon" aria-hidden="true"><i data-lucide="trophy"></i></span>
+                    <div>
+                        <span class="gmf-settings-preview__label">Preview</span>
+                        <strong data-gmf-terminology-preview>3,750 <?= gmf_e($terminology['plural']) ?></strong>
+                        <small>This is how points will appear to learners.</small>
+                    </div>
+                </div>
             </div>
         </section>
 
-        <section class="gmf-card">
-            <div class="gmf-card__header"><div><h3>Modules</h3><p>Turn individual features on or off.</p></div></div>
-            <?php foreach ($moduleLabels as $key => $label): ?>
-                <div class="gmf-toggle-row"><div><strong><?= gmf_e($label) ?></strong></div><label class="gmf-switch"><input type="checkbox" <?= !empty($modules[$key]) ? 'checked' : '' ?>><span class="gmf-switch__track"></span></label></div>
-            <?php endforeach; ?>
+        <section class="gmf-card gmf-settings__card gmf-settings__card--learner" aria-labelledby="gmf-set-learner">
+            <div class="gmf-card__header"><div><h3 id="gmf-set-learner">Learner Experience</h3><p>Control what learners see and how achievements are displayed.</p></div></div>
+            <div class="gmf-setting-list">
+                <?php $row('gmf-set-dashboard', 'show_on_dashboard', (bool)$settings['show_on_dashboard'], 'Show on learner dashboard', 'Display a compact gamification summary widget.', 'layout-dashboard'); ?>
+                <?php $row('gmf-set-popups', 'show_popups', (bool)$settings['show_popups'], 'Show achievement popups', 'Show celebration toasts when learners earn rewards.', 'party-popper'); ?>
+            </div>
+        </section>
+
+        <section class="gmf-card gmf-settings__card gmf-settings__card--modules" aria-labelledby="gmf-set-modules">
+            <div class="gmf-card__header"><div><h3 id="gmf-set-modules">Modules</h3><p>Turn individual gamification features on or off.</p></div></div>
+            <div class="gmf-setting-list">
+                <?php foreach ($moduleRows as $key => [$title, $description, $icon, $tone]): ?>
+                    <?php $row('gmf-set-module-' . $key, 'modules[' . $key . ']', !empty($modules[$key]), $title, $description, $icon, $tone); ?>
+                <?php endforeach; ?>
+            </div>
+        </section>
+
+        <section class="gmf-card gmf-settings__card gmf-settings__card--leaderboard" aria-labelledby="gmf-set-leaderboard">
+            <div class="gmf-card__header"><div><h3 id="gmf-set-leaderboard">Leaderboard &amp; Streak</h3><p>Configure default behaviour for leaderboards and streak tracking.</p></div></div>
+            <div class="gmf-settings__panel" role="group" aria-labelledby="gmf-set-lb-defaults">
+                <h4 id="gmf-set-lb-defaults">Leaderboard defaults</h4>
+                <div class="gmf-settings__row">
+                    <div class="gmf-field"><label for="gmf-set-period">Default period</label><?php $select('gmf-set-period', 'leaderboard[default_period]', $options['period'], $leaderboard['default_period']); ?></div>
+                    <div class="gmf-field"><label for="gmf-set-scope">Default scope</label><?php $select('gmf-set-scope', 'leaderboard[default_scope]', $options['scope'], $leaderboard['default_scope']); ?></div>
+                </div>
+                <div class="gmf-setting-list">
+                    <?php $row('gmf-set-anonymize', 'leaderboard[anonymize]', !empty($leaderboard['anonymize']), 'Anonymize leaderboard', 'Hide learner names and show ranks only.', 'eye-off'); ?>
+                    <?php $row('gmf-set-department', 'leaderboard[show_department]', !empty($leaderboard['show_department']), 'Show department', 'Display learner department on leaderboards.', 'users'); ?>
+                </div>
+            </div>
+            <div class="gmf-settings__panel" role="group" aria-labelledby="gmf-set-streak">
+                <h4 id="gmf-set-streak">Streak configuration</h4>
+                <div class="gmf-settings__row">
+                    <div class="gmf-field"><label for="gmf-set-streak-activity">Streak qualifying activity</label><?php $select('gmf-set-streak-activity', 'streak[qualifying_activity]', $options['streak'], $settings['streak']['qualifying_activity']); ?></div>
+                    <div class="gmf-field"><label for="gmf-set-visibility">Leaderboard visibility</label><?php $select('gmf-set-visibility', 'privacy[leaderboard_visibility]', $options['visibility'], $settings['privacy']['leaderboard_visibility']); ?></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="gmf-card gmf-settings__card gmf-settings__card--notifications" aria-labelledby="gmf-set-notifications">
+            <div class="gmf-card__header"><div><h3 id="gmf-set-notifications">Notifications</h3><p>Configure how and when learners receive gamification notifications.</p></div></div>
+            <div class="gmf-settings__row">
+                <div class="gmf-field"><label for="gmf-set-position">Position</label><?php $select('gmf-set-position', 'notifications[position]', $options['position'], $notifications['position']); ?></div>
+                <div class="gmf-field"><label for="gmf-set-celebration">Celebration level</label><?php $select('gmf-set-celebration', 'notifications[celebration]', $options['celebration'], $notifications['celebration']); ?></div>
+            </div>
+            <div class="gmf-setting-list gmf-setting-list--grid">
+                <?php foreach ($notificationRows as $key => [$title, $description, $icon]): ?>
+                    <?php $row('gmf-set-notify-' . $key, 'notifications[' . $key . ']', !empty($notifications[$key]), $title, $description, $icon); ?>
+                <?php endforeach; ?>
+            </div>
+            <button type="button" class="gmf-btn gmf-btn--outline gmf-btn--block gmf-settings__preview-toast" data-gmf-preview-toast><i data-lucide="eye" aria-hidden="true"></i> Preview a celebration toast</button>
         </section>
     </div>
 
-    <div class="gmf-grid gmf-grid--2" style="margin-top:16px;">
-        <section class="gmf-card">
-            <div class="gmf-card__header"><div><h3>Notifications</h3></div></div>
-            <div class="gmf-field-row">
-                <div class="gmf-field"><label>Position</label><select><option <?= $settings['notifications']['position'] === 'top-right' ? 'selected' : '' ?>>Top Right</option><option <?= $settings['notifications']['position'] === 'bottom-right' ? 'selected' : '' ?>>Bottom Right</option></select></div>
-                <div class="gmf-field"><label>Celebration level</label><select><option <?= $settings['notifications']['celebration'] === 'none' ? 'selected' : '' ?>>None</option><option <?= $settings['notifications']['celebration'] === 'subtle' ? 'selected' : '' ?>>Subtle</option><option <?= $settings['notifications']['celebration'] === 'standard' ? 'selected' : '' ?>>Standard</option></select></div>
-            </div>
-            <?php foreach (['xp' => 'XP notifications', 'badge' => 'Badge notifications', 'achievement' => 'Achievement notifications', 'level_up' => 'Level-up notifications'] as $key => $label): ?>
-                <div class="gmf-toggle-row"><div><strong><?= gmf_e($label) ?></strong></div><label class="gmf-switch"><input type="checkbox" <?= !empty($settings['notifications'][$key]) ? 'checked' : '' ?>><span class="gmf-switch__track"></span></label></div>
-            <?php endforeach; ?>
-            <button type="button" class="gmf-btn gmf-btn--outline gmf-btn--block" style="margin-top:12px;" data-gmf-preview-toast><i data-lucide="eye" aria-hidden="true"></i> Preview a celebration toast</button>
-        </section>
-
-        <section class="gmf-card">
-            <div class="gmf-card__header"><div><h3>Leaderboard &amp; Streak</h3></div></div>
-            <div class="gmf-field-row">
-                <div class="gmf-field"><label>Default period</label><select><option>All Time</option><option>Month</option><option>Week</option></select></div>
-                <div class="gmf-field"><label>Default scope</label><select><option>Global</option><option>Department</option><option>Course</option></select></div>
-            </div>
-            <div class="gmf-toggle-row"><div><strong>Anonymize leaderboard</strong></div><label class="gmf-switch"><input type="checkbox" <?= !empty($settings['leaderboard']['anonymize']) ? 'checked' : '' ?>><span class="gmf-switch__track"></span></label></div>
-            <div class="gmf-toggle-row"><div><strong>Show department</strong></div><label class="gmf-switch"><input type="checkbox" <?= !empty($settings['leaderboard']['show_department']) ? 'checked' : '' ?>><span class="gmf-switch__track"></span></label></div>
-            <div class="gmf-field" style="margin-top:12px;"><label>Streak qualifying activity</label>
-                <select>
-                    <option>Login</option>
-                    <option selected>Course / learning object progress</option>
-                    <option>Quiz or test attempt</option>
-                    <option>Any tracked activity</option>
-                </select>
-            </div>
-            <div class="gmf-field"><label>Leaderboard visibility</label><select><option selected>Everyone</option><option>Admins only</option><option>Learner and their own row only</option></select></div>
-        </section>
-    </div>
-
-    <div style="display:flex;justify-content:flex-end;margin-top:18px;">
-        <button class="gmf-btn" type="submit">Save Settings</button>
+    <div class="gmf-settings__actions">
+        <button type="button" class="gmf-btn gmf-btn--outline" data-gmf-settings-reset><i data-lucide="rotate-ccw" aria-hidden="true"></i> Reset to defaults</button>
+        <span class="gmf-settings__dirty" data-gmf-settings-dirty role="status" hidden><i data-lucide="circle-dot" aria-hidden="true"></i> Unsaved changes</span>
+        <button type="submit" class="gmf-btn"><i data-lucide="save" aria-hidden="true"></i> Save Settings</button>
     </div>
 </form>
-<script>
-document.querySelector('[data-gmf-preview-toast]').addEventListener('click', function () {
-    window.Gamification.toast({ kind: 'level', eyebrow: 'Level up!', title: 'You reached Level 4 — Expert', body: '', major: true });
-});
-</script>
+
+<?php gmf_modal_open('gmf-modal-settings-reset', 'Reset settings to defaults?', '', '', 'gmf-modal--confirm'); ?>
+<p class="gmf-confirm__text">Every setting on this page will return to its default value. Any changes you haven&rsquo;t saved will be lost.</p>
+<?php gmf_modal_close(
+    '<button type="button" class="gmf-btn gmf-btn--ghost" data-gmf-close-modal data-gmf-autofocus>Cancel</button>'
+    . '<button type="button" class="gmf-btn gmf-btn--danger" data-gmf-settings-reset-confirm>Reset to defaults</button>'
+); ?>
 <?php include __DIR__ . '/partials/_page-close.php'; ?>

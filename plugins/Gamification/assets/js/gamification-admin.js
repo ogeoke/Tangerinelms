@@ -4431,9 +4431,76 @@
         });
         syncPreset();
         updatePreview();
+
+        // ------------------------------------------------ Dirty state / reset
+        // The page renders the defaults (settingsDefaults()), so the initial
+        // form state doubles as "defaults". Changes show "Unsaved changes"
+        // and a leave-page warning until Save; Reset asks first whenever it
+        // would discard anything. Phase 2 - Save and Reset persist nothing.
+        var dirtyNote = form.querySelector('[data-gmf-settings-dirty]');
+        var resetModal = document.getElementById('gmf-modal-settings-reset');
+        var named = [].slice.call(form.querySelectorAll('[name]'));
+
+        function snapshot() {
+            var state = {};
+            named.forEach(function (el) { state[el.name] = el.type === 'checkbox' ? el.checked : el.value; });
+            return state;
+        }
+
+        function same(a, b) {
+            return JSON.stringify(a) === JSON.stringify(b);
+        }
+
+        var defaults = snapshot();
+        var saved = defaults;
+
+        function refreshDirty() {
+            if (dirtyNote) dirtyNote.hidden = same(snapshot(), saved);
+        }
+
+        function applyState(state) {
+            named.forEach(function (el) {
+                if (!(el.name in state)) return;
+                if (el.type === 'checkbox') el.checked = state[el.name];
+                else el.value = state[el.name];
+            });
+            syncPreset();
+            updatePreview();
+            refreshDirty();
+        }
+
+        form.addEventListener('input', refreshDirty);
+        form.addEventListener('change', refreshDirty);
+        window.addEventListener('beforeunload', function (event) {
+            if (same(snapshot(), saved)) return;
+            event.preventDefault();
+            event.returnValue = '';
+        });
+
         form.addEventListener('submit', function (event) {
             event.preventDefault();
+            saved = snapshot();
+            refreshDirty();
             demoSave('Settings saved');
+        });
+
+        var resetBtn = form.querySelector('[data-gmf-settings-reset]');
+        if (resetBtn) resetBtn.addEventListener('click', function () {
+            if (same(snapshot(), defaults)) {
+                window.Gamification.toast({ kind: 'xp', eyebrow: 'Settings', title: 'Already using the defaults', body: 'Nothing to reset.', major: false });
+                return;
+            }
+            window.Gamification.openModal(resetModal.id);
+        });
+        if (resetModal) resetModal.querySelector('[data-gmf-settings-reset-confirm]').addEventListener('click', function () {
+            applyState(defaults);
+            window.Gamification.closeModal(resetModal);
+            window.Gamification.toast({ kind: 'xp', eyebrow: 'Settings', title: 'Defaults restored', body: 'Review them, then click Save Settings to keep them.', major: false });
+        });
+
+        var previewToast = form.querySelector('[data-gmf-preview-toast]');
+        if (previewToast) previewToast.addEventListener('click', function () {
+            window.Gamification.toast({ kind: 'level', eyebrow: 'Level up!', title: 'You reached Level 4 — Expert', body: '', major: true });
         });
     }
 

@@ -28,7 +28,7 @@ $notificationRows = [
     'level_up' => ['Level-up notifications', 'Notify when learners reach a new level.', 'chevrons-up'],
 ];
 $options = [
-    'position' => ['top-right' => 'Top Right', 'bottom-right' => 'Bottom Right'],
+    'position' => ['top-right' => 'Top Right', 'top-left' => 'Top Left', 'bottom-right' => 'Bottom Right', 'bottom-left' => 'Bottom Left'],
     'celebration' => ['none' => 'None', 'subtle' => 'Subtle', 'standard' => 'Standard'],
     'period' => ['all-time' => 'All Time', 'month' => 'Month', 'week' => 'Week'],
     'scope' => ['global' => 'Global', 'department' => 'Department', 'course' => 'Course'],

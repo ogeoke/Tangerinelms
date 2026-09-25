@@ -36,7 +36,7 @@
                 if (votingWrap) votingWrap.hidden = true;
                 var xp = parseInt(card.getAttribute('data-xp-reward'), 10) || 0;
                 if (xp) {
-                    window.Gamification.toast({ kind: 'xp', eyebrow: 'Poll answered', title: '+' + xp + ' XP', body: 'Thanks for sharing your opinion!', xp: xp, major: false });
+                    window.Gamification.toast({ type: 'success', icon: 'trophy', title: '+' + window.Gamification.formatPoints(xp) + ' awarded', message: 'Thanks for sharing your opinion in the poll!' });
                 }
             });
         });
@@ -135,7 +135,13 @@
                 window.Gamification.closeModal(overlay);
             });
             if (xpAwarded) {
-                window.Gamification.toast({ kind: 'xp', eyebrow: passed ? 'Quiz passed' : 'Quiz complete', title: '+' + xpAwarded + ' XP', body: quiz.title, xp: xpAwarded, major: perfect });
+                window.Gamification.toast({
+                    type: 'success',
+                    icon: passed ? 'badge-check' : 'trophy',
+                    title: '+' + window.Gamification.formatPoints(xpAwarded) + ' awarded',
+                    message: (perfect ? 'Perfect score on ' : passed ? 'You passed ' : 'You completed ') + quiz.title + '.',
+                    celebrate: perfect
+                });
             }
         }
 
@@ -149,7 +155,7 @@
             button.addEventListener('click', function () {
                 button.textContent = 'Joined';
                 button.disabled = true;
-                window.Gamification.toast({ kind: 'challenge', eyebrow: 'Challenge joined', title: button.getAttribute('data-gmf-join-challenge'), body: 'Your progress will appear here once you get started.', major: false });
+                window.Gamification.toast({ type: 'info', icon: 'flag', title: 'Challenge joined', message: '\u201c' + button.getAttribute('data-gmf-join-challenge') + '\u201d — your progress will appear here once you get started.' });
             });
         });
     }

@@ -7,8 +7,11 @@
 (function () {
     'use strict';
 
+    var DEMO_MESSAGE = 'Demo only — this is a Phase 2 UI preview. No changes were saved.';
+
+    // Phase 2 stand-in for every save/award action: a neutral demo toast.
     function demoSave(message) {
-        window.Gamification.toast({ kind: 'xp', eyebrow: 'Demo only', title: message, body: 'Nothing was saved — this is a Phase 2 UI preview.', major: false });
+        window.Gamification.toast({ type: 'demo', title: message, message: DEMO_MESSAGE });
     }
 
     // ----------------------------------------------------------- Rule builder
@@ -1343,7 +1346,7 @@
             if (!item) return;
             rowMenu.close();
             exportBtn.focus();
-            window.Gamification.toast({ kind: 'xp', eyebrow: 'Demo only', title: 'Standings export (' + item.getAttribute('data-gmf-lb-export-format') + ')', body: 'No file was generated — this is a Phase 2 UI preview.', major: false });
+            window.Gamification.toast({ type: 'demo', icon: 'download', title: 'Standings export (' + item.getAttribute('data-gmf-lb-export-format') + ')', message: 'Demo only — no file was generated. This is a Phase 2 UI preview.' });
         });
 
         applyConfig();
@@ -1491,7 +1494,7 @@
             if (kind === 'results') showResults(row);
             else if (kind === 'close') {
                 setStatus(row, 'Closed');
-                window.Gamification.toast({ kind: 'xp', eyebrow: 'Demo only', title: 'Poll closed', body: 'Nothing was saved — this is a Phase 2 UI preview.', major: false });
+                demoSave('Poll closed');
             } else if (kind === 'delete') {
                 pendingDelete = row;
                 deleteModal.querySelector('[data-gmf-poll-delete-text]').textContent = '“' + data(row).question + '” and its ' + data(row).votes.toLocaleString('en-US') + ' votes will be removed. This cannot be undone.';
@@ -1896,7 +1899,7 @@
             buildMenu(row);
             window.Gamification.refreshIcons();
             render();
-            window.Gamification.toast({ kind: 'xp', eyebrow: 'Demo only', title: quiz.title + (status === 'Active' ? ' activated' : ' closed'), body: 'Nothing was saved — this is a Phase 2 UI preview.', major: false });
+            demoSave(quiz.title + (status === 'Active' ? ' activated' : ' closed'));
         }
 
         function timeLabel(quiz) {
@@ -2569,7 +2572,7 @@
                     var t = data(row);
                     return [t.id, t.learner, t.department, t.reward, t.reward_type, t.source, t.rule, t.tenant, t.status, t.at];
                 }));
-            window.Gamification.toast({ kind: 'xp', eyebrow: 'Export', title: matched.length + (matched.length === 1 ? ' transaction' : ' transactions') + ' exported', body: 'CSV of the current filters, built from the Phase 2 mock data.', major: false });
+            window.Gamification.toast({ type: 'success', icon: 'download', title: matched.length + (matched.length === 1 ? ' transaction' : ' transactions') + ' exported', message: 'CSV of the current filters, built from the Phase 2 mock data.' });
         });
 
         // ------------------------------------------------ Header "..." menu
@@ -2588,7 +2591,7 @@
             if (item.getAttribute('data-gmf-ledger-menu') === 'reset') reset();
             else {
                 moreBtn.focus();
-                window.Gamification.toast({ kind: 'xp', eyebrow: 'Demo only', title: 'Ledger is up to date', body: 'This Phase 2 preview uses mock transactions.', major: false });
+                window.Gamification.toast({ type: 'demo', icon: 'refresh-cw', title: 'Ledger is up to date', message: 'Demo only — this Phase 2 preview uses mock transactions.' });
             }
         });
 
@@ -2639,7 +2642,7 @@
                 var id = '#' + data(row).id;
                 if (navigator.clipboard) navigator.clipboard.writeText(id).catch(function () {});
                 row.querySelector('[data-gmf-row-menu-trigger]').focus();
-                window.Gamification.toast({ kind: 'xp', eyebrow: 'Copied', title: 'Transaction ' + id, body: 'The transaction ID is on your clipboard.', major: false });
+                window.Gamification.toast({ type: 'success', icon: 'copy', title: 'Transaction ID copied', message: 'Transaction ' + id + ' is on your clipboard.' });
             }
         });
 
@@ -2748,7 +2751,7 @@
                         e.rules.map(function (r) { return r.name; }).join('; ') || 'No matching rule',
                         e.result.label, e.result.rewards.length ? e.result.rewards.join('; ') : e.result.note, e.tenant, e.at];
                 }));
-            window.Gamification.toast({ kind: 'xp', eyebrow: 'Export', title: matched.length + (matched.length === 1 ? ' event' : ' events') + ' exported', body: 'CSV of the current filters, built from the Phase 2 mock data.', major: false });
+            window.Gamification.toast({ type: 'success', icon: 'download', title: matched.length + (matched.length === 1 ? ' event' : ' events') + ' exported', message: 'CSV of the current filters, built from the Phase 2 mock data.' });
         });
 
         var moreBtn = document.querySelector('[data-gmf-eventlog-more]');
@@ -2831,7 +2834,7 @@
                 var id = data(row).reference;
                 if (navigator.clipboard) navigator.clipboard.writeText(id).catch(function () {});
                 row.querySelector('[data-gmf-row-menu-trigger]').focus();
-                window.Gamification.toast({ kind: 'xp', eyebrow: 'Copied', title: 'Event ' + id, body: 'The event ID is on your clipboard.', major: false });
+                window.Gamification.toast({ type: 'success', icon: 'copy', title: 'Event ID copied', message: 'Event ' + id + ' is on your clipboard.' });
             }
         });
 
@@ -2908,7 +2911,7 @@
         pager.addEventListener('click', function (event) {
             var btn = event.target.closest('button[data-page]');
             if (!btn || btn.disabled || btn.classList.contains('is-active')) return;
-            window.Gamification.toast({ kind: 'xp', eyebrow: 'Demo only', title: 'Only the first page is included', body: 'This Phase 2 preview contains ten mock learners.', major: false });
+            window.Gamification.toast({ type: 'demo', title: 'Only the first page is included', message: 'Demo only — this Phase 2 preview contains ten mock learners.' });
         });
         search.addEventListener('input', renderDirectory);
         levelSelect.addEventListener('change', renderDirectory);
@@ -3948,7 +3951,7 @@
             if (kind === 'participants') showParticipants(row);
             else if (kind === 'end') {
                 setStatus(row, 'Completed');
-                window.Gamification.toast({ kind: 'challenge', eyebrow: 'Demo only', title: data(row).title + ' ended early', body: 'Nothing was saved — this is a Phase 2 UI preview.', major: false });
+                demoSave(data(row).title + ' ended early');
             } else if (kind === 'disable') setStatus(row, 'Disabled');
             else if (kind === 'enable') setStatus(row, 'Active');
             // 'duplicate' opens the Challenge Builder via data-gmf-open-modal.
@@ -4458,6 +4461,14 @@
             if (dirtyNote) dirtyNote.hidden = same(snapshot(), saved);
         }
 
+        // The Position select moves this page's toast container live so the
+        // preview (and any toast) shows where notifications will appear.
+        var positionSelect = form.querySelector('[name="notifications[position]"]');
+        function syncToastPosition() {
+            if (positionSelect) window.Gamification.setToastPosition(positionSelect.value);
+        }
+        if (positionSelect) positionSelect.addEventListener('change', syncToastPosition);
+
         function applyState(state) {
             named.forEach(function (el) {
                 if (!(el.name in state)) return;
@@ -4466,6 +4477,7 @@
             });
             syncPreset();
             updatePreview();
+            syncToastPosition();
             refreshDirty();
         }
 
@@ -4487,7 +4499,7 @@
         var resetBtn = form.querySelector('[data-gmf-settings-reset]');
         if (resetBtn) resetBtn.addEventListener('click', function () {
             if (same(snapshot(), defaults)) {
-                window.Gamification.toast({ kind: 'xp', eyebrow: 'Settings', title: 'Already using the defaults', body: 'Nothing to reset.', major: false });
+                window.Gamification.toast({ type: 'info', title: 'Already using the defaults', message: 'Nothing to reset.' });
                 return;
             }
             window.Gamification.openModal(resetModal.id);
@@ -4495,12 +4507,21 @@
         if (resetModal) resetModal.querySelector('[data-gmf-settings-reset-confirm]').addEventListener('click', function () {
             applyState(defaults);
             window.Gamification.closeModal(resetModal);
-            window.Gamification.toast({ kind: 'xp', eyebrow: 'Settings', title: 'Defaults restored', body: 'Review them, then click Save Settings to keep them.', major: false });
+            window.Gamification.toast({ type: 'info', icon: 'rotate-ccw', title: 'Defaults restored', message: 'Review them, then click Save Settings to keep them.' });
         });
 
         var previewToast = form.querySelector('[data-gmf-preview-toast]');
         if (previewToast) previewToast.addEventListener('click', function () {
-            window.Gamification.toast({ kind: 'level', eyebrow: 'Level up!', title: 'You reached Level 4 — Expert', body: '', major: true });
+            // Same component/API as every real toast; the celebration level
+            // only decides whether the icon gets its brief emphasis.
+            var celebration = form.querySelector('[name="notifications[celebration]"]');
+            window.Gamification.toast({
+                type: 'success',
+                icon: 'crown',
+                title: 'Level up!',
+                message: 'You reached Level 4 — Expert',
+                celebrate: !celebration || celebration.value !== 'none'
+            });
         });
     }
 

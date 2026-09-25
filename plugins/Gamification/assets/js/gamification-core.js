@@ -1,7 +1,7 @@
 /**
  * LMS Gamification — shared runtime.
  * Reusable helpers used by every Gamification screen: icon refresh, tab
- * switching, modal open/close, and the celebration toast queue. Loaded
+ * switching, modal open/close, and the shared toast notifications. Loaded
  * before gamification-admin.js / gamification-learner.js, which only
  * add screen-specific behaviour on top of window.Gamification.
  */
@@ -110,70 +110,124 @@
     }
 
     // --------------------------------------------------------------- Toasts
+    // One reusable toast for every Gamification notification (admin and
+    // learner): white card, semantic left accent, tinted icon circle, title +
+    // message, close button. Call Gamification.toast({ type, icon, title,
+    // message, duration, dismissible, celebrate }). Types: success (default),
+    // info, warning, error, demo. The container (#gmf-toast-stack, output by
+    // _page-close.php) carries the configured position and point terminology.
+    var TOAST_TYPES = {
+        success: { icon: 'circle-check', duration: 6000 },
+        info: { icon: 'info', duration: 6000 },
+        warning: { icon: 'triangle-alert', duration: 8000 },
+        error: { icon: 'circle-x', duration: 8000 },
+        demo: { icon: 'zap', duration: 6000 }
+    };
+    var TOAST_POSITIONS = ['top-right', 'top-left', 'bottom-right', 'bottom-left'];
+    var TOAST_MAX_VISIBLE = 4;
     var toastStack = null;
     var toastQueue = [];
-    var toastShowing = false;
-
-    var KIND_ICON = { xp: 'zap', badge: 'medal', achievement: 'trophy', level: 'crown', challenge: 'flag' };
 
     function ensureStack() {
-        if (toastStack) return toastStack;
+        if (toastStack && document.body.contains(toastStack)) return toastStack;
         toastStack = document.getElementById('gmf-toast-stack');
         if (!toastStack) {
             toastStack = document.createElement('div');
             toastStack.id = 'gmf-toast-stack';
             document.body.appendChild(toastStack);
         }
-        var position = toastStack.getAttribute('data-position') || 'top-right';
-        toastStack.className = 'gmf-toast-stack--' + position;
+        setToastPosition(toastStack.getAttribute('data-position'));
         return toastStack;
     }
 
-    function pushToast(payload) {
-        toastQueue.push(payload);
+    function setToastPosition(position) {
+        var stack = toastStack || ensureStack();
+        if (TOAST_POSITIONS.indexOf(position) === -1) position = 'top-right';
+        stack.setAttribute('data-position', position);
+        stack.className = 'gmf-toast-container gmf-toast-container--' + position;
+    }
+
+    function pushToast(options) {
+        toastQueue.push(options || {});
         drainToasts();
     }
 
     function drainToasts() {
-        if (toastShowing) return;
-        var payload = toastQueue.shift();
-        if (!payload) return;
-        toastShowing = true;
-        renderToast(payload);
+        var stack = ensureStack();
+        while (toastQueue.length && stack.querySelectorAll('.gmf-toast:not(.is-leaving)').length < TOAST_MAX_VISIBLE) {
+            renderToast(stack, toastQueue.shift());
+        }
     }
 
-    function renderToast(payload) {
-        var stack = ensureStack();
+    function renderToast(stack, options) {
+        var type = TOAST_TYPES[options.type] ? options.type : 'success';
+        var config = TOAST_TYPES[type];
+        var dismissible = options.dismissible !== false;
+        var duration = options.duration === undefined ? config.duration : options.duration;
         var el = document.createElement('div');
-        el.className = 'gmf-toast gmf-toast--' + payload.kind + (payload.major ? ' is-major' : '');
-        el.setAttribute('role', 'status');
-        el.setAttribute('aria-live', 'polite');
-        var icon = KIND_ICON[payload.kind] || 'bell';
+        el.className = 'gmf-toast gmf-toast--' + type + (options.celebrate ? ' gmf-toast--celebrate' : '');
+        // Errors interrupt; everything else (celebrations included) is polite.
+        el.setAttribute('role', type === 'error' ? 'alert' : 'status');
+        el.setAttribute('aria-live', type === 'error' ? 'assertive' : 'polite');
+        el.setAttribute('aria-atomic', 'true');
         el.innerHTML =
-            '<span class="gmf-toast__icon"><i data-lucide="' + icon + '" aria-hidden="true"></i></span>' +
-            '<span class="gmf-toast__body">' +
-            '<span class="gmf-toast__eyebrow">' + escapeHtml(payload.eyebrow || '') + '</span>' +
-            '<span class="gmf-toast__title">' + escapeHtml(payload.title || '') + '</span>' +
-            (payload.body ? '<p class="gmf-toast__msg">' + escapeHtml(payload.body) + '</p>' : '') +
-            (payload.xp ? '<span class="gmf-toast__xp">+' + payload.xp + ' XP</span>' : '') +
-            '</span>' +
-            '<button type="button" class="gmf-toast__close" aria-label="Dismiss">✕</button>';
-        el.querySelector('.gmf-toast__close').addEventListener('click', function () { dismiss(el); });
-        stack.appendChild(el);
-        refreshIcons();
-        var timer = window.setTimeout(function () { dismiss(el); }, 6500);
-        el.addEventListener('mouseenter', function () { window.clearTimeout(timer); });
+            '<span class="gmf-toast__accent" aria-hidden="true"></span>' +
+            '<span class="gmf-toast__icon" aria-hidden="true"><i data-lucide="' + escapeHtml(options.icon || config.icon) + '"></i></span>' +
+            '<div class="gmf-toast__content">' +
+            '<p class="gmf-toast__title">' + escapeHtml(options.title || '') + '</p>' +
+            (options.message ? '<p class="gmf-toast__message">' + escapeHtml(options.message) + '</p>' : '') +
+            '</div>' +
+            (dismissible ? '<button type="button" class="gmf-toast__close" aria-label="Dismiss notification"><i data-lucide="x" aria-hidden="true"></i></button>' : '');
 
-        function dismiss(node) {
-            if (node.dataset.dismissed) return;
-            node.dataset.dismissed = '1';
-            node.classList.add('is-leaving');
-            window.setTimeout(function () {
-                node.remove();
-                toastShowing = false;
-                drainToasts();
-            }, 180);
+        // Newest toast sits nearest the anchored edge.
+        var bottom = (stack.getAttribute('data-position') || '').indexOf('bottom') === 0;
+        if (bottom) stack.appendChild(el); else stack.insertBefore(el, stack.firstChild);
+        refreshIcons();
+
+        var timer = null;
+        var remaining = duration;
+        var startedAt = 0;
+        function start() {
+            if (!remaining || remaining <= 0 || el.dataset.dismissed) return;
+            startedAt = Date.now();
+            timer = window.setTimeout(dismiss, remaining);
         }
+        function pause() {
+            if (!timer) return;
+            window.clearTimeout(timer);
+            timer = null;
+            remaining -= Date.now() - startedAt;
+        }
+        function dismiss() {
+            if (el.dataset.dismissed) return;
+            el.dataset.dismissed = '1';
+            window.clearTimeout(timer);
+            el.classList.add('is-leaving');
+            var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.setTimeout(function () {
+                el.remove();
+                drainToasts();
+            }, reduced ? 0 : 200);
+        }
+        // Hovering or focusing a toast pauses auto-dismiss.
+        el.addEventListener('mouseenter', pause);
+        el.addEventListener('mouseleave', function () { if (!el.contains(document.activeElement)) start(); });
+        el.addEventListener('focusin', pause);
+        el.addEventListener('focusout', function (event) { if (!el.contains(event.relatedTarget) && !el.matches(':hover')) start(); });
+        if (dismissible) el.querySelector('.gmf-toast__close').addEventListener('click', dismiss);
+        start();
+        return el;
+    }
+
+    // "1 XP" / "250 XP" using the configured point terminology (exposed on
+    // the toast container by _page-close.php).
+    function formatPoints(amount) {
+        var stack = ensureStack();
+        var n = Number(amount) || 0;
+        var unit = Math.abs(n) === 1
+            ? (stack.getAttribute('data-point-singular') || 'XP')
+            : (stack.getAttribute('data-point-plural') || 'XP');
+        return n.toLocaleString('en-US') + ' ' + unit;
     }
 
     function escapeHtml(value) {
@@ -193,5 +247,7 @@
     window.Gamification.openModal = openModal;
     window.Gamification.closeModal = closeModal;
     window.Gamification.toast = pushToast;
+    window.Gamification.setToastPosition = setToastPosition;
+    window.Gamification.formatPoints = formatPoints;
     window.Gamification.escapeHtml = escapeHtml;
 })();

@@ -7008,132 +7008,193 @@
 }
 
 /* -------------------------------------------------------------------- Toasts */
+/* One reusable toast (Gamification.toast() in gamification-core.js) for
+   every admin and learner notification. The container sits outside #gmf-app,
+   so it carries its own tokens. Semantic colour is limited to the left
+   accent and the icon circle; the card itself stays white. */
 
-#gmf-toast-stack {
+.gmf-toast-container {
+    --gmf-toast-ink: #13203f;
+    --gmf-toast-muted: #5b6472;
+    --gmf-toast-border: #e4e7ec;
+    --gmf-toast-shift: 16px;
+    --gmf-toast-edge: 24px;
     position: fixed;
     z-index: 6000;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    width: 320px;
-    max-width: calc(100vw - 32px);
+    gap: 12px;
+    width: 420px;
+    max-width: calc(100vw - (2 * var(--gmf-toast-edge)));
     pointer-events: none;
+    font-family: inherit;
+    -webkit-font-smoothing: antialiased;
 }
 
-#gmf-toast-stack.gmf-toast-stack--top-right {
-    top: 76px;
-    right: 16px;
-}
-
-#gmf-toast-stack.gmf-toast-stack--bottom-right {
-    bottom: 16px;
-    right: 16px;
-}
+.gmf-toast-container--top-right { top: var(--gmf-toast-edge); right: var(--gmf-toast-edge); }
+.gmf-toast-container--top-left { top: var(--gmf-toast-edge); left: var(--gmf-toast-edge); --gmf-toast-shift: -16px; }
+.gmf-toast-container--bottom-right { bottom: var(--gmf-toast-edge); right: var(--gmf-toast-edge); }
+.gmf-toast-container--bottom-left { bottom: var(--gmf-toast-edge); left: var(--gmf-toast-edge); --gmf-toast-shift: -16px; }
 
 .gmf-toast {
+    --gmf-toast-tone: #16a34a;
+    --gmf-toast-icon: #15803d;
+    --gmf-toast-soft: #e7f6ec;
+    position: relative;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) 32px;
+    align-items: center;
+    column-gap: 16px;
+    min-height: 88px;
+    padding: 18px 14px 18px 24px;
+    overflow: hidden;
     pointer-events: auto;
-    background: var(--gmf-surface);
-    border: 1px solid var(--gmf-border);
-    border-radius: var(--gmf-radius-md);
-    box-shadow: var(--gmf-shadow-lg);
-    padding: 14px 16px;
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-    animation: gmf-toast-in .25s ease;
+    background: #ffffff;
+    border: 1px solid var(--gmf-toast-border);
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, .10), 0 2px 6px rgba(15, 23, 42, .05);
+    color: var(--gmf-toast-ink);
+    text-align: left;
+    animation: gmf-toast-in .22s ease-out;
 }
 
 .gmf-toast.is-leaving {
-    animation: gmf-toast-out .18s ease forwards;
+    animation: gmf-toast-out .2s ease-in forwards;
 }
 
 @keyframes gmf-toast-in {
-    from {
-        opacity: 0;
-        transform: translateY(-6px) scale(.98);
-    }
-    to {
-        opacity: 1;
-        transform: none;
-    }
+    from { opacity: 0; transform: translateX(var(--gmf-toast-shift)); }
+    to { opacity: 1; transform: none; }
 }
 
 @keyframes gmf-toast-out {
-    to {
-        opacity: 0;
-        transform: translateY(-6px) scale(.98);
-    }
+    to { opacity: 0; transform: translateX(var(--gmf-toast-shift)); }
+}
+
+.gmf-toast--info { --gmf-toast-tone: #2563eb; --gmf-toast-icon: #1d4ed8; --gmf-toast-soft: #e8f0fe; }
+.gmf-toast--warning { --gmf-toast-tone: #f59e0b; --gmf-toast-icon: #b45309; --gmf-toast-soft: #fef3e2; }
+.gmf-toast--error { --gmf-toast-tone: #dc2626; --gmf-toast-icon: #dc2626; --gmf-toast-soft: #fdecec; }
+.gmf-toast--demo { --gmf-toast-tone: #475569; --gmf-toast-icon: #334155; --gmf-toast-soft: #eef1f5; }
+
+.gmf-toast__accent {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 5px;
+    background: var(--gmf-toast-tone);
 }
 
 .gmf-toast__icon {
-    width: 38px;
-    height: 38px;
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
-    background: var(--gmf-primary-soft);
-    color: var(--gmf-primary-ink);
+    align-self: center;
+    background: var(--gmf-toast-soft);
+    color: var(--gmf-toast-icon);
 }
 
-.gmf-toast--badge .gmf-toast__icon, .gmf-toast--achievement .gmf-toast__icon {
-    background: var(--gmf-warning-soft);
-    color: #92400e;
+.gmf-toast__icon svg {
+    width: 24px;
+    height: 24px;
+    stroke-width: 2;
 }
 
-.gmf-toast--level .gmf-toast__icon {
-    background: var(--gmf-success-soft);
-    color: #166534;
-}
-
-.gmf-toast__body {
-    flex: 1;
+.gmf-toast__content {
     min-width: 0;
-}
-
-.gmf-toast__eyebrow {
-    font-size: 11px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: .04em;
-    color: var(--gmf-ink-soft);
+    overflow-wrap: anywhere;
 }
 
 .gmf-toast__title {
-    font-weight: 700;
-    font-size: 14px;
-    margin: 2px 0;
-}
-
-.gmf-toast__msg {
-    font-size: 12.5px;
-    color: var(--gmf-ink-soft);
     margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--gmf-toast-ink);
 }
 
-.gmf-toast__xp {
-    display: inline-block;
-    margin-top: 6px;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--gmf-primary-ink);
-    background: var(--gmf-primary-soft);
-    border-radius: 999px;
-    padding: 2px 8px;
+.gmf-toast__message {
+    margin: 4px 0 0;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.45;
+    color: var(--gmf-toast-muted);
 }
 
 .gmf-toast__close {
+    align-self: start;
+    width: 32px;
+    height: 32px;
+    margin: -6px 0 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     border: none;
-    background: none;
-    color: var(--gmf-ink-soft);
+    border-radius: 8px;
+    background: transparent;
+    color: #64748b;
     cursor: pointer;
-    padding: 2px;
-    flex-shrink: 0;
 }
 
-.gmf-toast.is-major {
-    box-shadow: 0 0 0 2px var(--gmf-primary), var(--gmf-shadow-lg);
+.gmf-toast__close svg {
+    width: 18px;
+    height: 18px;
+}
+
+.gmf-toast__close:hover {
+    background: #f1f5f9;
+    color: var(--gmf-toast-ink);
+}
+
+.gmf-toast__close:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+}
+
+/* Celebration emphasis (level up, perfect score): one brief icon pop. */
+.gmf-toast--celebrate .gmf-toast__icon {
+    animation: gmf-toast-celebrate .45s ease-out .12s both;
+}
+
+@keyframes gmf-toast-celebrate {
+    0% { transform: scale(.7); }
+    60% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+}
+
+@media (max-width: 640px) {
+    .gmf-toast-container {
+        --gmf-toast-edge: 16px;
+        left: 16px;
+        right: 16px;
+        width: auto;
+        max-width: none;
+    }
+
+    .gmf-toast {
+        column-gap: 12px;
+        grid-template-columns: 44px minmax(0, 1fr) 32px;
+        min-height: 80px;
+        padding: 16px 10px 16px 20px;
+    }
+
+    .gmf-toast__icon {
+        width: 44px;
+        height: 44px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gmf-toast,
+    .gmf-toast.is-leaving,
+    .gmf-toast--celebrate .gmf-toast__icon {
+        animation: none;
+    }
 }
 
 /* -------------------------------------------------------------------- Streak / leaderboard / activity */

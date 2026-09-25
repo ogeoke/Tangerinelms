@@ -206,6 +206,24 @@ if (!function_exists('gmf_empty_state')) {
     }
 }
 
+if (!function_exists('gmf_toast_container')) {
+    /**
+     * The single toast container every Gamification page ends with. It
+     * carries the Settings -> Notifications position and the point
+     * terminology so Gamification.toast() / Gamification.formatPoints()
+     * can read them (Phase 2: taken from the mock settings defaults).
+     */
+    function gmf_toast_container(): void
+    {
+        $settings = \Plugin\Gamification\Support\GamificationMockData::settingsDefaults();
+        $terminology = $settings['terminology'];
+        echo '<div id="gmf-toast-stack" class="gmf-toast-container gmf-toast-container--' . gmf_e($settings['notifications']['position']) . '"'
+            . ' data-position="' . gmf_e($settings['notifications']['position']) . '"'
+            . ' data-point-singular="' . gmf_e($terminology['singular']) . '"'
+            . ' data-point-plural="' . gmf_e($terminology['plural']) . '"></div>';
+    }
+}
+
 if (!function_exists('gmf_dashboard_widget_html')) {
     /**
      * Renders the compact "LMS Gamification" card — the same content the

@@ -4,4 +4,4 @@
         include __DIR__ . '/_icon-picker.php';
     } ?>
 </div>
-<div id="gmf-toast-stack" data-position="top-right"></div>
+<?php gmf_toast_container(); ?>

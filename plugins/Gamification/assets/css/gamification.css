@@ -7832,12 +7832,12 @@
 
 .gmf-admin-nav__bar::before {
     left: 0;
-    background: linear-gradient(to right, var(--gmf-nav-bg) 36px, transparent);
+    /*background: linear-gradient(to right, var(--gmf-nav-bg) 36px, transparent);*/
 }
 
 .gmf-admin-nav__bar::after {
     right: 0;
-    background: linear-gradient(to left, var(--gmf-nav-bg) 36px, transparent);
+    /*background: linear-gradient(to left, var(--gmf-nav-bg) 36px, transparent);*/
 }
 
 .gmf-admin-nav.has-more-left .gmf-admin-nav__bar::before,

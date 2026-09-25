@@ -3052,6 +3052,36 @@
     margin-top: 12px;
 }
 
+/* Inline admin feedback when "Preview" runs with Celebration level: None. */
+.gmf-settings__preview-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: var(--gmf-radius-sm);
+    background: var(--gmf-surface-muted);
+    border: 1px solid var(--gmf-border);
+    color: var(--gmf-ink-soft);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.gmf-settings__preview-note:empty {
+    display: none;
+}
+
+.gmf-settings__preview-note svg {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+}
+
+.gmf-settings__preview-note strong {
+    color: var(--gmf-ink);
+}
+
 /* Action bar */
 .gmf-settings__actions {
     position: sticky;
@@ -7009,9 +7039,16 @@
 
 /* -------------------------------------------------------------------- Toasts */
 /* One reusable toast (Gamification.toast() in gamification-core.js) for
-   every admin and learner notification. The container sits outside #gmf-app,
-   so it carries its own tokens. Semantic colour is limited to the left
-   accent and the icon circle; the card itself stays white. */
+   every admin and learner notification, in two presentations chosen by
+   Settings -> Notifications -> Celebration level:
+     .gmf-toast--standard  card, left accent strip, tinted icon circle,
+                           title above message;
+     .gmf-toast--subtle    compact row, small bare icon, title + message
+                           inline, no accent strip or icon circle.
+   Tone modifiers (success, info, warning, error, neutral) only colour the
+   accent and icon; the card itself stays white. The container sits outside
+   #gmf-app, so it carries its own tokens. Top positions clear the fixed LMS
+   header (.main-header: 80px, or --onegov-header-height on 1gov). */
 
 .gmf-toast-container {
     --gmf-toast-ink: #13203f;
@@ -7019,43 +7056,38 @@
     --gmf-toast-border: #e4e7ec;
     --gmf-toast-shift: 16px;
     --gmf-toast-edge: 24px;
+    --gmf-toast-top: calc(var(--onegov-header-height, 80px) + 16px);
     position: fixed;
     z-index: 6000;
     display: flex;
     flex-direction: column;
     gap: 12px;
-    width: 420px;
+    width: 440px;
     max-width: calc(100vw - (2 * var(--gmf-toast-edge)));
     pointer-events: none;
     font-family: inherit;
     -webkit-font-smoothing: antialiased;
 }
 
-.gmf-toast-container--top-right { top: var(--gmf-toast-edge); right: var(--gmf-toast-edge); }
-.gmf-toast-container--top-left { top: var(--gmf-toast-edge); left: var(--gmf-toast-edge); --gmf-toast-shift: -16px; }
+.gmf-toast-container--top-right { top: var(--gmf-toast-top); right: var(--gmf-toast-edge); }
+.gmf-toast-container--top-left { top: var(--gmf-toast-top); left: var(--gmf-toast-edge); --gmf-toast-shift: -16px; }
 .gmf-toast-container--bottom-right { bottom: var(--gmf-toast-edge); right: var(--gmf-toast-edge); }
 .gmf-toast-container--bottom-left { bottom: var(--gmf-toast-edge); left: var(--gmf-toast-edge); --gmf-toast-shift: -16px; }
 
+/* Shared by both presentations */
 .gmf-toast {
     --gmf-toast-tone: #16a34a;
     --gmf-toast-icon: #15803d;
     --gmf-toast-soft: #e7f6ec;
     position: relative;
     box-sizing: border-box;
-    display: grid;
-    grid-template-columns: 48px minmax(0, 1fr) 32px;
-    align-items: center;
-    column-gap: 16px;
-    min-height: 88px;
-    padding: 18px 14px 18px 24px;
     overflow: hidden;
     pointer-events: auto;
     background: #ffffff;
     border: 1px solid var(--gmf-toast-border);
-    border-radius: 14px;
-    box-shadow: 0 12px 32px rgba(15, 23, 42, .10), 0 2px 6px rgba(15, 23, 42, .05);
     color: var(--gmf-toast-ink);
     text-align: left;
+    overflow-wrap: anywhere;
     animation: gmf-toast-in .22s ease-out;
 }
 
@@ -7075,65 +7107,40 @@
 .gmf-toast--info { --gmf-toast-tone: #2563eb; --gmf-toast-icon: #1d4ed8; --gmf-toast-soft: #e8f0fe; }
 .gmf-toast--warning { --gmf-toast-tone: #f59e0b; --gmf-toast-icon: #b45309; --gmf-toast-soft: #fef3e2; }
 .gmf-toast--error { --gmf-toast-tone: #dc2626; --gmf-toast-icon: #dc2626; --gmf-toast-soft: #fdecec; }
-.gmf-toast--demo { --gmf-toast-tone: #475569; --gmf-toast-icon: #334155; --gmf-toast-soft: #eef1f5; }
-
-.gmf-toast__accent {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 5px;
-    background: var(--gmf-toast-tone);
-}
+.gmf-toast--neutral { --gmf-toast-tone: #475569; --gmf-toast-icon: #334155; --gmf-toast-soft: #eef1f5; }
 
 .gmf-toast__icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    align-self: center;
-    background: var(--gmf-toast-soft);
+    flex-shrink: 0;
     color: var(--gmf-toast-icon);
-}
-
-.gmf-toast__icon svg {
-    width: 24px;
-    height: 24px;
-    stroke-width: 2;
 }
 
 .gmf-toast__content {
     min-width: 0;
-    overflow-wrap: anywhere;
+    margin: 0;
 }
 
 .gmf-toast__title {
     margin: 0;
-    font-size: 16px;
     font-weight: 700;
-    line-height: 1.3;
     color: var(--gmf-toast-ink);
 }
 
 .gmf-toast__message {
-    margin: 4px 0 0;
-    font-size: 14px;
     font-weight: 400;
-    line-height: 1.45;
     color: var(--gmf-toast-muted);
 }
 
 .gmf-toast__close {
-    align-self: start;
     width: 32px;
     height: 32px;
-    margin: -6px 0 0;
     padding: 0;
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
     border: none;
     border-radius: 8px;
     background: transparent;
@@ -7156,15 +7163,86 @@
     outline-offset: 2px;
 }
 
-/* Celebration emphasis (level up, perfect score): one brief icon pop. */
-.gmf-toast--celebrate .gmf-toast__icon {
-    animation: gmf-toast-celebrate .45s ease-out .12s both;
+/* Standard: prominent two-line card */
+.gmf-toast--standard {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) 32px;
+    align-items: center;
+    column-gap: 16px;
+    min-height: 88px;
+    padding: 18px 14px 18px 24px;
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, .10), 0 2px 6px rgba(15, 23, 42, .05);
 }
 
-@keyframes gmf-toast-celebrate {
-    0% { transform: scale(.7); }
-    60% { transform: scale(1.08); }
-    100% { transform: scale(1); }
+.gmf-toast__accent {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 5px;
+    background: var(--gmf-toast-tone);
+}
+
+.gmf-toast--standard .gmf-toast__icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--gmf-toast-soft);
+}
+
+.gmf-toast--standard .gmf-toast__icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.gmf-toast--standard .gmf-toast__title {
+    font-size: 16px;
+    line-height: 1.3;
+}
+
+.gmf-toast--standard .gmf-toast__message {
+    margin: 4px 0 0;
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.gmf-toast--standard .gmf-toast__close {
+    align-self: start;
+    margin-top: -6px;
+}
+
+/* Subtle: compact, low-disruption single row */
+.gmf-toast--subtle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 8px 6px 8px 14px;
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, .07);
+}
+
+.gmf-toast--subtle .gmf-toast__icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.gmf-toast--subtle .gmf-toast__content {
+    flex: 1;
+    padding: 6px 0;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.gmf-toast--subtle .gmf-toast__title {
+    margin-right: 4px;
+    font-size: 13.5px;
+}
+
+.gmf-toast--subtle .gmf-toast__close {
+    width: 30px;
+    height: 30px;
 }
 
 @media (max-width: 640px) {
@@ -7176,14 +7254,14 @@
         max-width: none;
     }
 
-    .gmf-toast {
+    .gmf-toast--standard {
         column-gap: 12px;
         grid-template-columns: 44px minmax(0, 1fr) 32px;
         min-height: 80px;
         padding: 16px 10px 16px 20px;
     }
 
-    .gmf-toast__icon {
+    .gmf-toast--standard .gmf-toast__icon {
         width: 44px;
         height: 44px;
     }
@@ -7191,8 +7269,7 @@
 
 @media (prefers-reduced-motion: reduce) {
     .gmf-toast,
-    .gmf-toast.is-leaving,
-    .gmf-toast--celebrate .gmf-toast__icon {
+    .gmf-toast.is-leaving {
         animation: none;
     }
 }

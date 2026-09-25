@@ -4461,13 +4461,21 @@
             if (dirtyNote) dirtyNote.hidden = same(snapshot(), saved);
         }
 
-        // The Position select moves this page's toast container live so the
-        // preview (and any toast) shows where notifications will appear.
+        // The Position and Celebration level selects update this page's toast
+        // container live, so the preview (and any toast) shows where and how
+        // notifications will appear.
         var positionSelect = form.querySelector('[name="notifications[position]"]');
         function syncToastPosition() {
             if (positionSelect) window.Gamification.setToastPosition(positionSelect.value);
         }
         if (positionSelect) positionSelect.addEventListener('change', syncToastPosition);
+        var levelSelect = form.querySelector('[name="notifications[celebration]"]');
+        var previewNote = form.querySelector('[data-gmf-preview-note]');
+        function syncCelebrationLevel() {
+            if (levelSelect) window.Gamification.setCelebrationLevel(levelSelect.value);
+            if (previewNote) previewNote.innerHTML = '';
+        }
+        if (levelSelect) levelSelect.addEventListener('change', syncCelebrationLevel);
 
         function applyState(state) {
             named.forEach(function (el) {
@@ -4478,6 +4486,7 @@
             syncPreset();
             updatePreview();
             syncToastPosition();
+            syncCelebrationLevel();
             refreshDirty();
         }
 
@@ -4510,18 +4519,23 @@
             window.Gamification.toast({ type: 'info', icon: 'rotate-ccw', title: 'Defaults restored', message: 'Review them, then click Save Settings to keep them.' });
         });
 
+        // "Preview a celebration toast" renders through the same
+        // Gamification.toast() as real notifications, in the selected
+        // celebration level. With "None" there is nothing to preview, so it
+        // explains that inline instead (admin feedback, not a toast).
         var previewToast = form.querySelector('[data-gmf-preview-toast]');
         if (previewToast) previewToast.addEventListener('click', function () {
-            // Same component/API as every real toast; the celebration level
-            // only decides whether the icon gets its brief emphasis.
-            var celebration = form.querySelector('[name="notifications[celebration]"]');
-            window.Gamification.toast({
-                type: 'success',
-                icon: 'crown',
-                title: 'Level up!',
-                message: 'You reached Level 4 — Expert',
-                celebrate: !celebration || celebration.value !== 'none'
-            });
+            var level = levelSelect ? levelSelect.value : 'standard';
+            if (level === 'none') {
+                if (previewNote) {
+                    previewNote.innerHTML = '<i data-lucide="bell-off" aria-hidden="true"></i><span><strong>Celebration notifications are disabled.</strong> ' +
+                        'Learners won\'t see celebration toasts; rewards, levels and badges are still granted.</span>';
+                    window.Gamification.refreshIcons();
+                }
+                return;
+            }
+            if (previewNote) previewNote.innerHTML = '';
+            window.Gamification.toast({ type: 'level', title: 'Level up!', message: 'You reached Level 4 — Expert', celebrationLevel: level });
         });
     }
 

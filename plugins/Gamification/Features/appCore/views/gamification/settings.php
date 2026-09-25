@@ -144,6 +144,7 @@ $row = static function (string $id, string $name, bool $checked, string $title, 
                 <?php endforeach; ?>
             </div>
             <button type="button" class="gmf-btn gmf-btn--outline gmf-btn--block gmf-settings__preview-toast" data-gmf-preview-toast><i data-lucide="eye" aria-hidden="true"></i> Preview a celebration toast</button>
+            <div class="gmf-settings__preview-note" data-gmf-preview-note role="status" aria-live="polite"></div>
         </section>
     </div>
 

@@ -525,39 +525,90 @@
     }
 
     // ---------------------------------------------------------- Reward rules table
-    // Search/status filtering and the per-row "..." menu (Enable/Disable,
-    // Duplicate, Delete) for the Reward Rules table. All state lives in the
+    // Search/status filtering, client-side paging, width-based column
+    // priority and the per-row "..." menu (Enable/Disable, Duplicate,
+    // Delete) for the Reward Rules card. All state lives in the
     // DOM (data-gmf-rule-status / data-gmf-rule-search on each <tr>) and
     // nothing is persisted - Phase 2 mock UI only.
     function initRulesTable() {
         var table = document.querySelector('[data-gmf-rules-table]');
         if (!table) return;
 
+        var card = table.closest('[data-gmf-rules-card]');
         var searchInput = document.getElementById('gmf-rules-search');
         var statusSelect = document.getElementById('gmf-rules-status');
         var countEl = document.querySelector('[data-gmf-rules-count]');
+        var totalEl = document.querySelector('[data-gmf-rules-total]');
+        var pager = document.querySelector('[data-gmf-rules-pager]');
         var wrap = document.querySelector('[data-gmf-rules-wrap]');
         var emptyState = document.querySelector('[data-gmf-rules-empty]');
+        var perPage = parseInt(table.getAttribute('data-per-page'), 10) || 10;
+        var page = 1;
 
         var rowMenu = getRowMenu();
         var closeRowMenu = rowMenu.close;
 
+        // Search + Status filter, then client-side paging of the matches.
         function applyFilters() {
             if (!searchInput || !statusSelect || !countEl) return;
             var query = searchInput.value.trim().toLowerCase();
             var status = statusSelect.value;
-            var rows = [].slice.call(table.querySelectorAll('tbody tr[data-gmf-rule-row]'));
-            var visible = 0;
-            rows.forEach(function (row) {
+            var all = [].slice.call(table.querySelectorAll('tbody tr[data-gmf-rule-row]'));
+            var matched = all.filter(function (row) {
                 var matchesQuery = !query || (row.getAttribute('data-gmf-rule-search') || '').indexOf(query) !== -1;
                 var matchesStatus = status === 'all' || row.getAttribute('data-gmf-rule-status') === status;
-                var show = matchesQuery && matchesStatus;
-                row.hidden = !show;
-                if (show) visible += 1;
+                return matchesQuery && matchesStatus;
             });
-            countEl.textContent = visible + (visible === 1 ? ' rule' : ' rules');
-            if (wrap) wrap.hidden = visible === 0;
-            if (emptyState) emptyState.hidden = visible !== 0;
+            var pages = Math.max(1, Math.ceil(matched.length / perPage));
+            if (page > pages) page = pages;
+            var start = (page - 1) * perPage;
+            all.forEach(function (row) { row.hidden = true; });
+            matched.slice(start, start + perPage).forEach(function (row) { row.hidden = false; });
+
+            // "Showing 8 of 8 rules"; with several pages "Showing 11-20 of 23 rules".
+            var noun = function (n) { return n === 1 ? ' rule' : ' rules'; };
+            countEl.textContent = pages > 1
+                ? 'Showing ' + (start + 1) + '\u2013' + Math.min(start + perPage, matched.length) + ' of ' + matched.length + noun(matched.length) + (matched.length !== all.length ? ' (filtered from ' + all.length + ')' : '')
+                : 'Showing ' + matched.length + ' of ' + all.length + noun(all.length);
+            if (totalEl) totalEl.textContent = all.length;
+            if (wrap) wrap.hidden = matched.length === 0;
+            if (emptyState) emptyState.hidden = matched.length !== 0;
+            if (pager) renderPager(pager, page, pages);
+            if (card) sizeCard(true);
+        }
+
+        function refilter() {
+            page = 1;
+            applyFilters();
+        }
+
+        if (pager) pager.addEventListener('click', function (event) {
+            var btn = event.target.closest('button[data-page]');
+            if (!btn || btn.disabled) return;
+            page = parseInt(btn.getAttribute('data-page'), 10) || 1;
+            applyFilters();
+        });
+
+        // Column priority follows the card's own width (so an open LMS
+        // sidebar counts), not the viewport: see the note in rules.php. Below
+        // 640px the compact phone layout applies; otherwise the widest column
+        // set (lg > md > sm) whose table fits without scrolling is used.
+        var sizedWidth = 0;
+        function sizeCard(force) {
+            var width = card.clientWidth;
+            if (!width || (width === sizedWidth && force !== true)) return;
+            sizedWidth = width;
+            var before = card.getAttribute('data-gmf-size');
+            var sizes = width < 640 ? ['xs'] : ['lg', 'md', 'sm'];
+            for (var i = 0; i < sizes.length; i++) {
+                card.setAttribute('data-gmf-size', sizes[i]);
+                if (!wrap || wrap.hidden || wrap.scrollWidth <= wrap.clientWidth + 1) break;
+            }
+            if (card.getAttribute('data-gmf-size') !== before) closeRowMenu();
+        }
+        if (card) {
+            if (window.ResizeObserver) new ResizeObserver(sizeCard).observe(card);
+            else window.addEventListener('resize', sizeCard);
         }
 
         function setRowStatus(row, status) {
@@ -646,13 +697,13 @@
             }
         });
 
-        if (searchInput) searchInput.addEventListener('input', applyFilters);
-        if (statusSelect) statusSelect.addEventListener('change', applyFilters);
+        if (searchInput) searchInput.addEventListener('input', refilter);
+        if (statusSelect) statusSelect.addEventListener('change', refilter);
         document.addEventListener('click', function (event) {
             if (!event.target.closest('[data-gmf-rules-reset]')) return;
             if (searchInput) searchInput.value = '';
             if (statusSelect) statusSelect.value = 'all';
-            applyFilters();
+            refilter();
         });
 
         applyFilters();

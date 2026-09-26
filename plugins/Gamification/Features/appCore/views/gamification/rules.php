@@ -32,45 +32,62 @@ $gmfBreadcrumbs = [
 
 include __DIR__ . '/partials/_page-open.php';
 ?>
-<div class="gmf-filters gmf-filters--rules">
-    <div class="gmf-filters__group">
-        <label class="gmf-search-field">
-            <i data-lucide="search" aria-hidden="true"></i>
-            <input type="search" id="gmf-rules-search" placeholder="Search rules&hellip;" aria-label="Search rules">
-        </label>
-        <select id="gmf-rules-status" aria-label="Filter by status">
-            <option value="all">All statuses</option>
-            <option value="active">Active</option>
-            <option value="disabled">Disabled</option>
-        </select>
+<?php
+// Rules card: header, in-card Search + Status filters, the table and the
+// footer (count + pager). initRulesTable (gamification-admin.js) filters and
+// pages the rows and sets data-gmf-size from the card's own width so lower-
+// priority columns (data-gmf-col) drop out on narrower cards: all nine on a
+// wide card; md hides Times Triggered / Last Triggered; sm also hides
+// Trigger / Conditions / Frequency; xs keeps Rule (with its reward beneath),
+// Status and Actions. The Rule Builder behind "Edit" still shows every field.
+$ruleCount = count($rules);
+?>
+<section class="gmf-card gmf-manage-card gmf-rules-card" aria-labelledby="gmf-rules-title" data-gmf-rules-card data-gmf-size="lg">
+    <div class="gmf-card__header gmf-manage-card__header">
+        <div>
+            <h3 id="gmf-rules-title">Rules (<span data-gmf-rules-total><?= $ruleCount ?></span>)</h3>
+            <p>Manage how learners earn points and badges through automated rules.</p>
+        </div>
     </div>
-    <span class="gmf-filters__count" data-gmf-rules-count><?= count($rules) ?> rule<?= count($rules) === 1 ? '' : 's' ?></span>
-</div>
 
-<section class="gmf-card gmf-rules-card">
+    <div class="gmf-rules-filters" role="search" aria-label="Filter rules">
+        <label class="gmf-search-field gmf-rules-filters__search">
+            <i data-lucide="search" aria-hidden="true"></i>
+            <input type="search" id="gmf-rules-search" placeholder="Search rules..." aria-label="Search rules" autocomplete="off">
+        </label>
+        <div class="gmf-rules-filters__status">
+            <label for="gmf-rules-status">Status</label>
+            <select id="gmf-rules-status">
+                <option value="all">All statuses</option>
+                <option value="active">Active</option>
+                <option value="disabled">Disabled</option>
+            </select>
+        </div>
+    </div>
+
     <div class="gmf-table-wrap" data-gmf-rules-wrap>
-        <table class="gmf-table gmf-rules-table" data-gmf-rules-table>
+        <table class="gmf-table gmf-rules-table" data-gmf-rules-table data-per-page="10">
             <colgroup>
                 <col class="gmf-rules-col--rule">
-                <col class="gmf-rules-col--trigger">
-                <col class="gmf-rules-col--conditions">
-                <col class="gmf-rules-col--reward">
-                <col class="gmf-rules-col--frequency">
-                <col class="gmf-rules-col--count">
+                <col class="gmf-rules-col--trigger" data-gmf-col="trigger">
+                <col class="gmf-rules-col--conditions" data-gmf-col="conditions">
+                <col class="gmf-rules-col--reward" data-gmf-col="reward">
+                <col class="gmf-rules-col--frequency" data-gmf-col="frequency">
+                <col class="gmf-rules-col--count" data-gmf-col="count">
                 <col class="gmf-rules-col--status">
-                <col class="gmf-rules-col--last">
+                <col class="gmf-rules-col--last" data-gmf-col="last">
                 <col class="gmf-table__actions-col">
             </colgroup>
             <thead>
             <tr>
                 <th>Rule</th>
-                <th>Trigger</th>
-                <th>Conditions</th>
-                <th>Reward</th>
-                <th>Frequency</th>
-                <th>Times Triggered</th>
+                <th data-gmf-col="trigger">Trigger</th>
+                <th data-gmf-col="conditions">Conditions</th>
+                <th data-gmf-col="reward">Reward</th>
+                <th data-gmf-col="frequency">Frequency</th>
+                <th data-gmf-col="count">Times Triggered</th>
                 <th>Status</th>
-                <th>Last Triggered</th>
+                <th data-gmf-col="last">Last Triggered</th>
                 <th class="gmf-table__actions-col">Actions</th>
             </tr>
             </thead>
@@ -82,30 +99,32 @@ include __DIR__ . '/partials/_page-open.php';
                     $rule['name'], $rule['description'], $rule['trigger'], $rule['conditions'], $rule['reward_badge'],
                 ])));
                 $lastTriggered = new DateTime($rule['last_triggered']);
+                $xpLabel = '+' . GamificationMockData::formatXp($rule['xp']);
                 ?>
                 <tr data-gmf-rule-row data-gmf-rule-status="<?= gmf_e($statusKey) ?>" data-gmf-rule-search="<?= gmf_e($searchText) ?>" data-gmf-rule-config="<?= gmf_e(json_encode(GamificationMockData::ruleBuilderConfig($rule))) ?>">
                     <td data-label="Rule">
                         <div class="gmf-rule-cell">
                             <strong data-gmf-rule-name><?= gmf_e($rule['name']) ?></strong>
-                            <span class="gmf-muted"><?= gmf_e($rule['description']) ?></span>
+                            <span class="gmf-muted gmf-rule-cell__description"><?= gmf_e($rule['description']) ?></span>
+                            <span class="gmf-rule-cell__reward"><?= gmf_e($xpLabel) ?></span>
                         </div>
                     </td>
-                    <td data-label="Trigger"><span class="gmf-event-chip gmf-event-chip--neutral"><?= gmf_e($rule['trigger']) ?></span></td>
-                    <td data-label="Conditions"><?= $rule['conditions'] ? gmf_e($rule['conditions']) : '<span class="gmf-muted">&mdash;</span>' ?></td>
-                    <td data-label="Reward">
+                    <td data-label="Trigger" data-gmf-col="trigger"><span class="gmf-event-chip gmf-event-chip--neutral"><?= gmf_e($rule['trigger']) ?></span></td>
+                    <td data-label="Conditions" data-gmf-col="conditions"><?= $rule['conditions'] ? gmf_e($rule['conditions']) : '<span class="gmf-muted">&mdash;</span>' ?></td>
+                    <td data-label="Reward" data-gmf-col="reward">
                         <div class="gmf-reward-cell">
-                            <strong>+<?= gmf_e(GamificationMockData::formatXp($rule['xp'])) ?></strong>
+                            <strong><?= gmf_e($xpLabel) ?></strong>
                             <?php if ($rule['reward_badge']): ?>
                                 <span class="gmf-reward-chip gmf-pastel-<?= gmf_e($rule['reward_badge_color']) ?>"><?= gmf_e($rule['reward_badge']) ?></span>
                             <?php endif; ?>
                         </div>
                     </td>
-                    <td data-label="Frequency"><?= gmf_e($rule['frequency']) ?></td>
-                    <td data-label="Times Triggered"><?= number_format($rule['times_triggered']) ?></td>
+                    <td data-label="Frequency" data-gmf-col="frequency"><?= gmf_e($rule['frequency']) ?></td>
+                    <td data-label="Times Triggered" data-gmf-col="count"><?= number_format($rule['times_triggered']) ?></td>
                     <td data-label="Status">
                         <span class="gmf-chip gmf-chip--dot <?= gmf_status_class($rule['status']) ?>" data-gmf-rule-status-pill><?= gmf_e($rule['status']) ?></span>
                     </td>
-                    <td data-label="Last Triggered"><?= gmf_e($lastTriggered->format('d M Y')) ?>,<br><?= gmf_e($lastTriggered->format('H:i')) ?></td>
+                    <td data-label="Last Triggered" data-gmf-col="last"><?= gmf_e($lastTriggered->format('d M Y')) ?>,<br><?= gmf_e($lastTriggered->format('H:i')) ?></td>
                     <td data-label="Actions" class="gmf-table__actions-col">
                         <div class="gmf-table-actions">
                             <button type="button" class="gmf-btn gmf-btn--ghost gmf-btn--sm" data-gmf-open-modal="gmf-modal-rule">Edit</button>
@@ -133,6 +152,10 @@ include __DIR__ . '/partials/_page-open.php';
     </div>
     <div data-gmf-rules-empty hidden>
         <?php gmf_empty_state('search-x', 'No reward rules found', 'Try changing your search or status filter.', '<button type="button" class="gmf-btn gmf-btn--outline gmf-btn--sm" data-gmf-rules-reset>Reset filters</button>'); ?>
+    </div>
+    <div class="gmf-table-footer">
+        <span class="gmf-table-footer__count" data-gmf-rules-count aria-live="polite">Showing <?= $ruleCount ?> of <?= $ruleCount ?> rule<?= $ruleCount === 1 ? '' : 's' ?></span>
+        <nav class="gmf-pagination gmf-pagination--compact" aria-label="Rules pagination" data-gmf-rules-pager></nav>
     </div>
 </section>
 

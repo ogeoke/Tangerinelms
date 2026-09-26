@@ -739,26 +739,6 @@
     }
 }
 
-.gmf-filters {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    align-items: center;
-    margin-bottom: 16px;
-}
-
-.gmf-filters input, .gmf-filters select {
-    border: 1px solid var(--gmf-border);
-    border-radius: var(--gmf-radius-sm);
-    padding: 8px 11px;
-    font-size: 13px;
-    background: var(--gmf-surface);
-}
-
-.gmf-filters input[type="search"] {
-    min-width: 220px;
-}
-
 .gmf-pagination {
     display: flex;
     gap: 4px;
@@ -8278,26 +8258,8 @@
 
 /* -------------------------------------------------------------------- Reward rules table */
 
-.gmf-filters--rules {
-    justify-content: space-between;
-}
-
-.gmf-filters__group {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    align-items: center;
-}
-
-.gmf-filters__count {
-    color: var(--gmf-ink-soft);
-    font-size: 13px;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-/* Same icon+input pill as the header's own date filter, reused for the
-   Rules search field rather than inventing a second input style. */
+/* Same icon+input pill as the header's own date filter, shared by every
+   list search field rather than inventing a second input style. */
 .gmf-search-field {
     display: inline-flex;
     align-items: center;
@@ -8333,17 +8295,206 @@
     outline: none;
 }
 
+/* Rules card: header, then the in-card filter row - Search (~3/4) and a
+   Status box (label above a native select) - spanning the card's full
+   width, both 54px tall. On narrow cards (xs, or phones) they stack and
+   Status becomes a plain labelled select. */
 .gmf-rules-card {
     margin-bottom: 20px;
 }
 
-/* Below ~1100px the nine columns stop being readable, so the table keeps
-   this floor and .gmf-table-wrap scrolls horizontally instead (the page
-   itself never overflows). Percentages are hints for the auto-layout
+.gmf-rules-card .gmf-manage-card__header {
+    margin-bottom: 16px;
+}
+
+.gmf-rules-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(200px, 24%);
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.gmf-rules-filters__search.gmf-search-field {
+    min-width: 0;
+    height: 54px;
+    padding: 0 16px;
+    gap: 10px;
+}
+
+.gmf-rules-filters__search svg {
+    width: 18px;
+    height: 18px;
+    color: var(--gmf-ink-soft);
+    flex-shrink: 0;
+}
+
+.gmf-rules-filters__search input {
+    height: 100%;
+    font-size: 14px;
+    outline: none;
+}
+
+.gmf-rules-filters__status {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 54px;
+    padding: 0 10px 0 14px;
+    border: 1px solid var(--gmf-border);
+    border-radius: var(--gmf-radius-sm);
+    background: var(--gmf-surface);
+}
+
+.gmf-rules-filters__status:focus-within {
+    outline: 2px solid var(--gmf-primary);
+    outline-offset: 1px;
+}
+
+.gmf-rules-filters__status label {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-rules-filters__status select {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background-color: transparent;
+    font-size: 14px;
+    color: var(--gmf-ink);
+    outline: none;
+    cursor: pointer;
+}
+
+.gmf-rules-card[data-gmf-size="xs"] .gmf-rules-filters {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.gmf-rules-card[data-gmf-size="xs"] .gmf-rules-filters__search.gmf-search-field {
+    height: 46px;
+}
+
+.gmf-rules-card[data-gmf-size="xs"] .gmf-rules-filters__status {
+    height: auto;
+    padding: 0;
+    gap: 6px;
+    border: none;
+    background: none;
+}
+
+.gmf-rules-card[data-gmf-size="xs"] .gmf-rules-filters__status:focus-within {
+    outline: none;
+}
+
+.gmf-rules-card[data-gmf-size="xs"] .gmf-rules-filters__status label {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.gmf-rules-card[data-gmf-size="xs"] .gmf-rules-filters__status select {
+    height: 46px;
+    padding: 0 12px;
+    border: 1px solid var(--gmf-border);
+    border-radius: var(--gmf-radius-sm);
+    background-color: var(--gmf-surface);
+}
+
+.gmf-rules-card[data-gmf-size="xs"] .gmf-rules-filters__status select:focus-visible {
+    outline: 2px solid var(--gmf-primary);
+    outline-offset: 1px;
+}
+
+/* Column priority by card width (data-gmf-size, set by initRulesTable). */
+.gmf-rules-card:not([data-gmf-size="lg"]) [data-gmf-col="count"],
+.gmf-rules-card:not([data-gmf-size="lg"]) [data-gmf-col="last"],
+.gmf-rules-card[data-gmf-size="sm"] [data-gmf-col="trigger"],
+.gmf-rules-card[data-gmf-size="sm"] [data-gmf-col="conditions"],
+.gmf-rules-card[data-gmf-size="sm"] [data-gmf-col="frequency"],
+.gmf-rules-card[data-gmf-size="xs"] [data-gmf-col] {
+    display: none;
+}
+
+/* The reward repeated under the rule name - only when the Reward column
+   is hidden (xs). */
+.gmf-rule-cell__reward {
+    display: none;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--gmf-ink);
+}
+
+.gmf-rules-card[data-gmf-size="xs"] .gmf-rule-cell__reward {
+    display: block;
+}
+
+.gmf-rules-card[data-gmf-size="xs"] .gmf-rule-cell__description {
+    display: none;
+}
+
+.gmf-rules-card:not([data-gmf-size="lg"]) .gmf-rules-table {
+    min-width: 0;
+}
+
+/* Same 32px action controls as the Levels table. */
+.gmf-rules-table .gmf-table-actions .gmf-btn {
+    height: 32px;
+}
+
+.gmf-rules-table .gmf-table-actions .gmf-btn--icon {
+    width: 32px;
+    padding: 0;
+}
+
+.gmf-rules-table .gmf-table-actions .gmf-btn--icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+.gmf-rules-card[data-gmf-size="xs"] .gmf-rule-cell strong {
+    overflow-wrap: anywhere;
+}
+
+.gmf-rules-card[data-gmf-size="xs"] .gmf-table-actions {
+    gap: 4px;
+    min-width: 0;
+}
+
+.gmf-rules-card[data-gmf-size="xs"] .gmf-table-actions .gmf-btn--sm:not(.gmf-btn--icon) {
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+.gmf-rules-card[data-gmf-size="xs"] .gmf-rules-table .gmf-chip {
+    padding-left: 8px;
+    padding-right: 8px;
+    font-size: 11.5px;
+}
+
+.gmf-rules-card[data-gmf-size="xs"] .gmf-rule-cell {
+    min-width: 0;
+}
+
+.gmf-rules-card[data-gmf-size="xs"] .gmf-rules-table th,
+.gmf-rules-card[data-gmf-size="xs"] .gmf-rules-table td {
+    padding-left: 8px;
+    padding-right: 8px;
+}
+
+.gmf-rules-card[data-gmf-size="xs"] .gmf-rules-table .gmf-table__actions-col {
+    width: 1%;
+}
+
+/* With all nine columns the table keeps this readability floor; on
+   narrower cards initRulesTable drops lower-priority columns instead of
+   scrolling (see "Column priority" below). Percentages are hints for the auto-layout
    algorithm; the Actions <col> takes its fixed width from
    .gmf-table__actions-col. */
 .gmf-rules-table {
-    min-width: 1100px;
+    min-width: 1040px;
 }
 
 .gmf-rules-col--rule {
@@ -8459,35 +8610,85 @@
     flex-shrink: 0;
 }
 
+/* Phones: keep the compact priority table (Rule / Status / Actions)
+   instead of the shared stacked-card mode other tables use, and tighten
+   the card's padding. */
 @media (max-width: 720px) {
+    .gmf-rules-card {
+        padding: 16px;
+    }
+
+    .gmf-rules-table {
+        display: table;
+        min-width: 0;
+    }
+
+    .gmf-rules-table thead {
+        display: table-header-group;
+    }
+
+    .gmf-rules-table tbody {
+        display: table-row-group;
+    }
+
+    .gmf-rules-table tr {
+        display: table-row;
+        padding: 0;
+        border-bottom: none;
+    }
+
+    .gmf-rules-table th,
+    .gmf-rules-table td {
+        display: table-cell;
+        width: auto;
+    }
+
+    .gmf-rules-table td {
+        border-bottom: 1px solid var(--gmf-border);
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    .gmf-rules-table td::before {
+        content: none;
+    }
+
+    .gmf-rules-table .gmf-table__actions-col {
+        width: 124px;
+    }
+
     .gmf-rules-table tbody tr[hidden] {
         display: none !important;
     }
+}
 
-    /* Stacked-card mode: drop the desktop width floor so each row card
-       fits the viewport instead of scrolling a 1100px-wide block. */
-    .gmf-rules-table {
-        min-width: 0;
+@media (max-width: 640px) {
+    .gmf-rules-filters {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
-.gmf-abuse-grid {
+/* Abuse protection: compact policy tiles - one row of six on a wide card,
+   wrapping to fewer columns (one on phones) as the card narrows. */
+.gmf-grid.gmf-abuse-grid {
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
     margin-top: 4px;
 }
 
 .gmf-abuse-item {
     display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 14px;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
     border: 1px solid var(--gmf-border);
     border-radius: var(--gmf-radius-md);
     background: var(--gmf-surface-muted);
 }
 
 .gmf-abuse-item__icon {
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -8495,14 +8696,20 @@
     flex-shrink: 0;
 }
 
-.gmf-abuse-item__icon i {
+.gmf-abuse-item__icon i,
+.gmf-abuse-item__icon svg {
     width: 16px;
     height: 16px;
 }
 
+.gmf-abuse-item > div {
+    min-width: 0;
+}
+
 .gmf-abuse-item__code {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 11px;
+    font-size: 10.5px;
+    overflow-wrap: anywhere;
     font-weight: 700;
     letter-spacing: .03em;
     text-transform: uppercase;
@@ -8511,7 +8718,7 @@
 }
 
 .gmf-abuse-item__desc {
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 600;
     color: var(--gmf-ink);
 }

@@ -141,12 +141,7 @@ $(function () {
             </header>
         {% endif %}
 
-
-        {% if Util_use1GovBranding() %}
-            {% include 'partials/onegov_sidebar.html.twig' %}
-        {% else %}
-            {{ Layout_getZone('menu_over') }}
-        {% endif %}
+        {% include 'partials/onegov_sidebar.html.twig' %}
 
         <!-- Content Wrapper. Contains page content -->
 

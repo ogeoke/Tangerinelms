@@ -123,11 +123,7 @@ hold-transition light-skin sidebar-mini theme-primary fixed
   </header>
   {% endif %}
 
-	{% if Util_use1GovBranding() %}
-		{% include 'partials/onegov_sidebar.html.twig' %}
-	{% else %}
-		{{ Layout_getZone('main-menu') }}
-	{% endif %}
+	{% include 'partials/onegov_sidebar.html.twig' %}
 
   <!-- Content Wrapper. Contains page content -->
 

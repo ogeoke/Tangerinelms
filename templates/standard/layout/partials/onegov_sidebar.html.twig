@@ -51,6 +51,7 @@
         <div class="onegov-sidebar-logo-box d-flex align-items-center justify-content-between">
             <a href="{{ Get_homePage() }}" class="logo-lg-text">
                 <span class="light-logo"><img class="main_logo" src="{{ Layout_getAppLogo() }}" alt="logo"></span>
+                <span class="dark-logo"><img class="main_logo" src="{{ Layout_getAppLogo('secondary') }}" alt="logo"></span>
             </a>
             <button type="button" class="sidebar-close-btn d-lg-none" data-toggle="push-menu" aria-label="Close sidebar">
                 <i data-lucide="x" class="header-icon" aria-hidden="true"></i>
@@ -68,4 +69,23 @@
         </div>
     </div>
 </div>
+{% else %}
+<!-- Standard LMS Menu Sidebar (General LMS: Column 2 without 1Gov Apps Rail) -->
+<aside class="main-sidebar onegov-lms-menu-sidebar lms-general-sidebar">
+    <!-- Logo Box at the top of Column 2 -->
+    <div class="onegov-sidebar-logo-box d-flex align-items-center justify-content-between">
+        <a href="{{ Get_homePage() }}" class="logo-lg-text">
+            <span class="light-logo"><img class="main_logo" src="{{ Layout_getAppLogo() }}" alt="logo"></span>
+            <span class="dark-logo"><img class="main_logo" src="{{ Layout_getAppLogo('secondary') }}" alt="logo"></span>
+        </a>
+        <button type="button" class="sidebar-close-btn d-lg-none" data-toggle="push-menu" aria-label="Close sidebar">
+            <i data-lucide="x" class="header-icon" aria-hidden="true"></i>
+        </button>
+    </div>
+    
+    <div class="onegov-lms-menu-wrapper">
+        {{ Layout_getZone('main-menu') }}
+        {{ Layout_getZone('menu_over') }}
+    </div>
+</aside>
 {% endif %}

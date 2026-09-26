@@ -157,8 +157,8 @@
         });
 
         // Check if this is the 1Gov instance (1gov.css is loaded)
-        const is1Gov = !!document.querySelector('link[href*="1gov.css"]');
-        if (is1Gov) {
+        const hasModernSidebar = !!document.querySelector('.onegov-general-sidebar, .onegov-lms-menu-sidebar, .lms-general-sidebar') || !!document.querySelector('link[href*="1gov.css"]');
+        if (hasModernSidebar) {
             // Function to synchronize sidebar collapsed state on mobile/tablet viewports
             function syncSidebarState() {
                 if (window.innerWidth < 992) {
@@ -193,7 +193,7 @@
                         : (!body.classList.contains('sidebar-collapse') || body.classList.contains('sidebar-open'));
 
                     if (isSidebarOpen) {
-                        const sidebar = document.querySelector('.onegov-general-sidebar') || document.querySelector('.main-sidebar');
+                        const sidebar = document.querySelector('.onegov-general-sidebar') || document.querySelector('.onegov-lms-menu-sidebar') || document.querySelector('.main-sidebar');
                         const toggles = document.querySelectorAll('[data-toggle="push-menu"]');
 
                         let clickedToggle = false;

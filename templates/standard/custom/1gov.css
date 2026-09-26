@@ -1595,13 +1595,15 @@ html body.theme-primary.light-skin .sidebar-menu > li.active > a:active {
 
 /* Open State & Overlay for Mobile & Tablet (< 992px) */
 @media (max-width: 991px) {
-  body.sidebar-open.theme-primary .main-sidebar,
-  body:not(.sidebar-collapse).theme-primary .main-sidebar {
+  body.sidebar-open.theme-primary .main-sidebar {
     transform: translateX(0) !important;
   }
 
-  body.sidebar-open.theme-primary::before,
-  body:not(.sidebar-collapse).theme-primary::before {
+  body:not(.sidebar-open).theme-primary .main-sidebar {
+    transform: translateX(-100%) !important;
+  }
+
+  body.sidebar-open.theme-primary::before {
     content: "" !important;
     position: fixed !important;
     top: 0 !important;
@@ -1614,15 +1616,14 @@ html body.theme-primary.light-skin .sidebar-menu > li.active > a:active {
     animation: fadeInOverlay 0.3s ease !important;
   }
 
-  body.sidebar-open.theme-primary,
-  body:not(.sidebar-collapse).theme-primary {
+  body.sidebar-open.theme-primary {
     overflow: hidden !important;
   }
 }
 
 @media (max-width: 767px) {
   :root {
-    --onegov-header-height: 72px;
+    --onegov-header-height: 60px;
     --onegov-sidebar-width: 260px;
   }
 
@@ -2388,9 +2389,12 @@ html body .sidebar-menu > li.active:not(.treeview) {
     display: flex !important;
   }
 
-  body.sidebar-open .onegov-general-sidebar,
-  body:not(.sidebar-collapse) .onegov-general-sidebar {
+  body.sidebar-open .onegov-general-sidebar {
     transform: translate3d(0, 0, 0) !important;
+  }
+
+  body:not(.sidebar-open) .onegov-general-sidebar {
+    transform: translate3d(-100%, 0, 0) !important;
   }
 
   .onegov-lms-menu-sidebar {

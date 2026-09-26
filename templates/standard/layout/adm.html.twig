@@ -78,11 +78,7 @@ $(function () {
         {% if not Util_use1GovBranding() %}
             <header class="main-header d-lg-flex justify-content-lg-between">
                 <div class="d-flex align-items-center logo-box justify-content-start">
-                    <a href="#" class="waves-effect waves-light nav-link mx-10 push-btn bg-transparent"
-                       data-toggle="push-menu" role="button">
-                        <i data-lucide="menu" class="header-icon" aria-hidden="true"></i>
-                    </a>
-                    <!-- Logo (hidden on mobile, visible on desktop) -->
+                    <!-- Logo (hidden on mobile, visible on desktop when sidebar collapsed) -->
                     <a href="index.php?r=adm/dashboard/show" class="logo px-0 d-none d-lg-block">
                         <!-- logo-->
                         <div class="logo-lg px-0">
@@ -90,6 +86,10 @@ $(function () {
                             <span class="dark-logo"><img class="main_logo" src="{{ Layout_getAppLogo('secondary') }}"
                                                          alt="logo"></span>
                         </div>
+                    </a>
+                    <a href="#" class="waves-effect waves-light nav-link mx-10 push-btn bg-transparent"
+                       data-toggle="push-menu" data-collapse-screen-size="991" role="button">
+                        <i data-lucide="menu" class="header-icon" aria-hidden="true"></i>
                     </a>
                 </div>
                 <!-- Header Navbar -->
@@ -99,7 +99,7 @@ $(function () {
                         <ul class="header-megamenu nav">
                             <li class="btn-group nav-item d-none">
                                 <a href="#" class="waves-effect waves-light nav-link push-btn" data-toggle="push-menu"
-                                   role="button">
+                                   data-collapse-screen-size="991" role="button">
                                     <i data-lucide="menu" class="header-icon" aria-hidden="true"></i>
                                 </a>
                             </li>

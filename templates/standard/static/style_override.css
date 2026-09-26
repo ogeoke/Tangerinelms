@@ -243,13 +243,13 @@ table.dataTable.display tbody > tr > .selected {
 
 .main_logo{
   max-width: 180px !important;
-  max-height: 70px !important;
+  max-height: 40px !important;
 }
 .main-header .logo{
-  height: 100px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  height: var(--onegov-header-height, 60px) !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
 }
 @media (max-width: 767px) {
   .main_logo{
@@ -4949,8 +4949,8 @@ body {
     flex-wrap: nowrap !important;
     justify-content: space-between !important;
     align-items: center !important;
-    height: 80px !important;
-    min-height: 80px !important;
+    height: var(--onegov-header-height, 60px) !important;
+    min-height: var(--onegov-header-height, 60px) !important;
     padding-inline: 12px !important;
   }
 
@@ -5050,6 +5050,14 @@ body {
     top: 80px !important;
     height: calc(100vh - 80px) !important;
     z-index: 810 !important;
+  }
+
+  .sidebar-collapse .main-sidebar.lms-general-sidebar,
+  .sidebar-collapse .onegov-general-sidebar,
+  .sidebar-collapse .onegov-lms-menu-sidebar {
+    top: 0 !important;
+    height: 100vh !important;
+    z-index: 1050 !important;
   }
 
   .sidebar-collapse .main-sidebar .sidebar {
@@ -7404,9 +7412,12 @@ html[data-theme="dark"] .enjoyhint-active-element {
     background-color: var(--theme-sidebar, #ffffff) !important;
   }
 
-  body.sidebar-open .lms-general-sidebar,
-  body:not(.sidebar-collapse) .lms-general-sidebar {
+  body.sidebar-open .lms-general-sidebar {
     transform: translate3d(0, 0, 0) !important;
+  }
+
+  body:not(.sidebar-open) .lms-general-sidebar {
+    transform: translate3d(-100%, 0, 0) !important;
   }
 
   .main-header:not(.onegov-main-header) {
@@ -7665,4 +7676,100 @@ html[data-theme="dark"] .sidebar-menu .treeview-menu > li:not(.active) > a:hover
 .sidebar-mini:not(.sidebar-mini-expand-feature).sidebar-collapse .sidebar-menu > li:hover > .treeview-menu > .treeview .treeview-menu:after {
   display: none !important;
   content: none !important;
+}
+
+/* Header height unification across light and dark modes (60px) and logo switching */
+.main-header,
+.main-header .navbar,
+.main-header .logo-box {
+  height: var(--onegov-header-height, 60px) !important;
+  min-height: var(--onegov-header-height, 60px) !important;
+}
+
+.main-header .navbar {
+  display: flex !important;
+  align-items: center !important;
+}
+
+.main-header .logo-box {
+  display: flex !important;
+  align-items: center !important;
+}
+
+.main-header .navbar-custom-menu,
+.main-header .navbar-nav {
+  height: var(--onegov-header-height, 60px) !important;
+  min-height: var(--onegov-header-height, 60px) !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.main-header .navbar-nav > li > a,
+.main-header .navbar-nav > li > button,
+.main-header .nav-link {
+  height: var(--onegov-header-height, 60px) !important;
+  line-height: var(--onegov-header-height, 60px) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.main-header .r-side .app-menu,
+.main-header .r-side .btn-group a {
+  margin: 0 5px !important;
+}
+
+.main-header .logo {
+  height: var(--onegov-header-height, 60px) !important;
+  line-height: var(--onegov-header-height, 60px) !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.main-header .logo .logo-lg {
+  line-height: var(--onegov-header-height, 60px) !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.main-header .logo .logo-lg img,
+.main-header .logo .logo-mini img {
+  max-height: 36px !important;
+  width: auto !important;
+  object-fit: contain !important;
+}
+
+.fixed .content-wrapper {
+  padding-top: var(--onegov-header-height, 60px) !important;
+}
+
+/* Sidebar and Header Logo Switching for Light / Dark skins */
+.light-skin .onegov-sidebar-logo-box .dark-logo,
+.light-skin .logo-box .dark-logo,
+.light-skin .main-header .dark-logo {
+  display: none !important;
+}
+
+.light-skin .onegov-sidebar-logo-box .light-logo,
+.light-skin .logo-box .light-logo,
+.light-skin .main-header .light-logo {
+  display: block !important;
+}
+
+body.dark-skin .onegov-sidebar-logo-box .light-logo,
+html[data-theme="dark"] .onegov-sidebar-logo-box .light-logo,
+body.dark-skin .logo-box .light-logo,
+html[data-theme="dark"] .logo-box .light-logo,
+body.dark-skin .main-header .light-logo,
+html[data-theme="dark"] .main-header .light-logo {
+  display: none !important;
+}
+
+body.dark-skin .onegov-sidebar-logo-box .dark-logo,
+html[data-theme="dark"] .onegov-sidebar-logo-box .dark-logo,
+body.dark-skin .logo-box .dark-logo,
+html[data-theme="dark"] .logo-box .dark-logo,
+body.dark-skin .main-header .dark-logo,
+html[data-theme="dark"] .main-header .dark-logo {
+  display: block !important;
 }

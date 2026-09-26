@@ -156,14 +156,18 @@
             el.setAttribute('data-bs-dismiss', el.getAttribute('data-dismiss'));
         });
 
-        // Check if this is the 1Gov instance (1gov.css is loaded)
+        // Check if this is the 1Gov instance or modern LMS menu sidebar is present
         const hasModernSidebar = !!document.querySelector('.onegov-general-sidebar, .onegov-lms-menu-sidebar, .lms-general-sidebar') || !!document.querySelector('link[href*="1gov.css"]');
         if (hasModernSidebar) {
+            if (window.jQuery && jQuery.fn && jQuery.fn.pushMenu && jQuery.fn.pushMenu.Constructor) {
+                jQuery.fn.pushMenu.Constructor.Default.collapseScreenSize = 991;
+            }
+
             // Function to synchronize sidebar collapsed state on mobile/tablet viewports
             function syncSidebarState() {
                 if (window.innerWidth < 992) {
-                    // On mobile/tablet, default to collapsed if not explicitly open
-                    if (!document.body.classList.contains('sidebar-open') && !document.body.classList.contains('sidebar-collapse')) {
+                    // On mobile/tablet, off-canvas drawer is closed unless explicitly opened
+                    if (!document.body.classList.contains('sidebar-open')) {
                         document.body.classList.add('sidebar-collapse');
                     }
                 } else {
@@ -187,13 +191,8 @@
                         return;
                     }
 
-                    const isMobile = window.innerWidth < 768;
-                    const isSidebarOpen = isMobile
-                        ? body.classList.contains('sidebar-open')
-                        : (!body.classList.contains('sidebar-collapse') || body.classList.contains('sidebar-open'));
-
-                    if (isSidebarOpen) {
-                        const sidebar = document.querySelector('.onegov-general-sidebar') || document.querySelector('.onegov-lms-menu-sidebar') || document.querySelector('.main-sidebar');
+                    if (body.classList.contains('sidebar-open')) {
+                        const sidebar = document.querySelector('.onegov-general-sidebar, .onegov-lms-menu-sidebar, .lms-general-sidebar, .main-sidebar');
                         const toggles = document.querySelectorAll('[data-toggle="push-menu"]');
 
                         let clickedToggle = false;

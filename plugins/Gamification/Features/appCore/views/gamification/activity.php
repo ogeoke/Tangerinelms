@@ -50,7 +50,7 @@ $count = count($transactions);
                 <?php foreach ($tenants as $tenant): ?><option value="<?= gmf_e($tenant) ?>"><?= gmf_e($tenant) ?></option><?php endforeach; ?>
             </select>
         </div>
-        <div class="gmf-toolbar__row">
+        <div class="gmf-toolbar__row gmf-toolbar__row--fit">
             <div class="gmf-date-range" role="group" aria-label="Date range">
                 <i data-lucide="calendar" aria-hidden="true"></i>
                 <input type="date" id="gmf-ledger-from" aria-label="Start date">

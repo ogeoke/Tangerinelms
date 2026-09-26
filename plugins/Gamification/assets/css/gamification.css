@@ -1422,15 +1422,16 @@
 }
 
 /* Shared filter toolbar (.gmf-toolbar) - Badges, Achievements, Activity /
-   Transactions, Event Log. A block below the card header spanning the
-   full card width, made of one or more .gmf-toolbar__row lines:
+   Transactions, Event Log. A block below the card header made of one or
+   more .gmf-toolbar__row lines:
      [ Search.................. ] [ Filter ] [ Filter ] [ Action ]
-     [ Date range.............................. ] [ Sort ]
-   The search field and the date range grow to fill the row; filter
-   selects (.gmf-manage-card__filter, no labels - "All statuses" etc.) and
-   the sort select keep a controlled 220px; a trailing action button
-   (.gmf-toolbar__action) keeps its content width at the right edge. Every
-   control is 40px tall with 10px gaps. Sized by the toolbar's own width (a
+     [ Date range ] [ Sort ]
+   The first row spans the full card width: search grows, filter selects
+   (.gmf-manage-card__filter, no labels - "All statuses" etc.) keep a
+   controlled 220px and a trailing action button (.gmf-toolbar__action)
+   keeps its content width at the right edge. The date/sort row uses
+   content widths (date range ~520px, sort ~240px), left-aligned. Every
+   control is 40px tall with 12px gaps. Sized by the toolbar's own width (a
    container query, so an open LMS sidebar counts): under 900px the search
    takes a full line and the filters/action share the next (date range and
    sort stay together); under 560px every control stacks at full width,
@@ -1439,7 +1440,7 @@
     container: gmf-toolbar / inline-size;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
     margin-bottom: 16px;
 }
 
@@ -1447,7 +1448,13 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
+}
+
+/* A content-width row (date range + sort): left-aligned, controls shrink
+   rather than wrap; they only stack on phones. */
+.gmf-toolbar__row--fit {
+    flex-wrap: nowrap;
 }
 
 .gmf-toolbar__row > * {
@@ -1481,22 +1488,25 @@
 }
 
 .gmf-toolbar .gmf-toolbar__sort {
-    flex: 0 0 220px;
+    flex: 0 1 240px;
+    min-width: 180px;
 }
 
 .gmf-toolbar__action {
     flex: 0 0 auto;
 }
 
+/* The date range is a utility filter: sized to its two dates, never
+   stretched. With Sort it sits left-aligned under the row above, the rest
+   of the row left empty; both shrink before wrapping. */
 .gmf-toolbar .gmf-date-range {
-    flex: 1 1 280px;
-    min-width: 0;
+    flex: 0 1 520px;
+    min-width: 300px;
     height: 40px;
 }
 
-/* The field grows; the two dates keep a natural width inside it. */
 .gmf-toolbar .gmf-date-range input {
-    flex: 0 1 150px;
+    flex: 1 1 0;
     width: auto;
     min-width: 0;
 }
@@ -1512,8 +1522,13 @@
 }
 
 @container gmf-toolbar (max-width: 560px) {
+    .gmf-toolbar .gmf-toolbar__row--fit {
+        flex-wrap: wrap;
+    }
+
     .gmf-toolbar .gmf-toolbar__row > * {
         flex: 1 1 100%;
+        min-width: 0;
     }
 
     .gmf-toolbar__action {

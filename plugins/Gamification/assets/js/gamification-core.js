@@ -268,6 +268,51 @@
         return n.toLocaleString('en-US') + ' ' + unit;
     }
 
+    // ------------------------------------------------------ Contextual menus
+    // Shared placement for every popup action menu (row "..." menus, toolbar
+    // menus, the Overview period menu). The menu is position: fixed and
+    // anchored to its own trigger: end-aligned by default (start with
+    // align: 'start'), a small gap below the trigger - or above it when
+    // there isn't room below - and clamped inside the viewport. After
+    // placing, the menu's real position is measured and corrected, so a
+    // transformed ancestor or a theme-level transform on .dropdown-menu
+    // can never pull it away from its trigger. Call after the menu is shown.
+    var MENU_GAP = 6;
+    var MENU_MARGIN = 8;
+
+    function positionMenu(trigger, menu, options) {
+        options = options || {};
+        menu.style.maxHeight = '';
+        menu.style.top = '0px';
+        menu.style.left = '0px';
+        var anchor = trigger.getBoundingClientRect();
+        var viewportW = document.documentElement.clientWidth;
+        var viewportH = window.innerHeight;
+        var width = menu.offsetWidth;
+        var height = menu.offsetHeight;
+        var below = viewportH - anchor.bottom - MENU_GAP - MENU_MARGIN;
+        var above = anchor.top - MENU_GAP - MENU_MARGIN;
+        var placeAbove = height > below && above > below;
+        var room = placeAbove ? above : below;
+        if (height > room) {
+            menu.style.maxHeight = Math.max(120, Math.floor(room)) + 'px';
+            height = menu.offsetHeight;
+        }
+        var top = placeAbove ? anchor.top - MENU_GAP - height : anchor.bottom + MENU_GAP;
+        var left = options.align === 'start' ? anchor.left : anchor.right - width;
+        left = Math.max(MENU_MARGIN, Math.min(left, viewportW - width - MENU_MARGIN));
+        menu.style.top = Math.round(top) + 'px';
+        menu.style.left = Math.round(left) + 'px';
+        var actual = menu.getBoundingClientRect();
+        var dx = left - actual.left;
+        var dy = top - actual.top;
+        if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+            menu.style.top = Math.round(top + dy) + 'px';
+            menu.style.left = Math.round(left + dx) + 'px';
+        }
+        menu.setAttribute('data-gmf-placement', placeAbove ? 'top' : 'bottom');
+    }
+
     function escapeHtml(value) {
         var div = document.createElement('div');
         div.textContent = value;
@@ -290,4 +335,5 @@
     window.Gamification.getCelebrationLevel = getCelebrationLevel;
     window.Gamification.formatPoints = formatPoints;
     window.Gamification.escapeHtml = escapeHtml;
+    window.Gamification.positionMenu = positionMenu;
 })();

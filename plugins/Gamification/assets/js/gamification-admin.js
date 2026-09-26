@@ -459,23 +459,38 @@
     }
 
     // ------------------------------------------------------------- Row menus
-    // The per-row "..." menus (Reward Rules, Levels): a Bootstrap
-    // .dropdown-menu (.gmf-row-menu) positioned with position: fixed next to
-    // its trigger, so the table wrapper's overflow can't clip it. One shared
-    // controller: only one menu is open at a time, and outside click,
-    // Escape (focus back to the trigger), resize and scroll close it.
+    // Every "..." / toolbar action menu in the admin (rules, levels, badges,
+    // achievements, challenges, leaderboards, polls, quizzes, activity,
+    // event log): a .gmf-row-menu next to its trigger, placed by the shared
+    // Gamification.positionMenu (anchored to the trigger, flips above/below,
+    // stays in the viewport). One controller: only one menu is open at a
+    // time; outside click, choosing an item, Tab, resize and scroll close
+    // it; Escape closes it and returns focus to the trigger. Opened from the
+    // keyboard, focus moves to the first item and the arrow keys / Home /
+    // End move between items.
     var rowMenuController = null;
 
     function getRowMenu() {
         if (rowMenuController) return rowMenuController;
         var openMenu = null;
         var openTrigger = null;
+        var viaKeyboard = false;
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' || event.key === ' ') viaKeyboard = true;
+        }, true);
+        document.addEventListener('pointerdown', function () { viaKeyboard = false; }, true);
+
+        function items() {
+            return openMenu ? [].slice.call(openMenu.querySelectorAll('[role="menuitem"]:not([disabled]), [role="menuitemradio"]:not([disabled])')) : [];
+        }
 
         function close() {
             if (openMenu) {
                 openMenu.classList.remove('show');
                 openMenu.style.top = '';
                 openMenu.style.left = '';
+                openMenu.style.maxHeight = '';
             }
             if (openTrigger) openTrigger.setAttribute('aria-expanded', 'false');
             openMenu = null;
@@ -485,17 +500,11 @@
         function open(trigger, menu) {
             close();
             menu.classList.add('show');
-            var rect = trigger.getBoundingClientRect();
-            var menuWidth = menu.offsetWidth;
-            var left = Math.max(8, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 8));
-            // Row menus overlap their trigger slightly; toolbar menus (e.g.
-            // Export) set data-gmf-menu-offset to sit just below it.
-            var offset = trigger.hasAttribute('data-gmf-menu-offset') ? Number(trigger.getAttribute('data-gmf-menu-offset')) : -30;
-            menu.style.top = Math.round(rect.bottom + offset) + 'px';
-            menu.style.left = Math.round(left) + 'px';
+            window.Gamification.positionMenu(trigger, menu);
             trigger.setAttribute('aria-expanded', 'true');
             openMenu = menu;
             openTrigger = trigger;
+            if (viaKeyboard && items()[0]) items()[0].focus();
         }
 
         function toggle(trigger) {
@@ -507,18 +516,43 @@
 
         document.addEventListener('click', function (event) {
             if (!openMenu) return;
-            if (openMenu.contains(event.target) || (openTrigger && openTrigger.contains(event.target))) return;
+            if (openTrigger && openTrigger.contains(event.target)) return;
+            // Inside the menu, only choosing an item closes it (page handlers
+            // on the row/card have already run by the time this fires).
+            if (openMenu.contains(event.target)) {
+                var item = event.target.closest('[role="menuitem"], [role="menuitemradio"]');
+                if (item && !item.disabled) close();
+                return;
+            }
             close();
         });
         document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape' && openMenu) {
+            if (!openMenu) return;
+            if (event.key === 'Escape') {
                 var trigger = openTrigger;
                 close();
                 if (trigger) trigger.focus();
+                return;
             }
+            if (event.key === 'Tab') {
+                close();
+                return;
+            }
+            var list = items();
+            if (!list.length || ['ArrowDown', 'ArrowUp', 'Home', 'End'].indexOf(event.key) === -1) return;
+            event.preventDefault();
+            var index = list.indexOf(document.activeElement);
+            var next = event.key === 'Home' ? 0
+                : event.key === 'End' ? list.length - 1
+                : event.key === 'ArrowDown' ? (index + 1) % list.length
+                : (index <= 0 ? list.length - 1 : index - 1);
+            list[next].focus();
         });
         window.addEventListener('resize', close);
-        window.addEventListener('scroll', close, true);
+        window.addEventListener('scroll', function (event) {
+            // Scrolling inside the open menu itself (a long menu) keeps it open.
+            if (openMenu && event.target !== openMenu) close();
+        }, true);
 
         rowMenuController = { open: open, close: close, toggle: toggle };
         return rowMenuController;
@@ -1385,7 +1419,6 @@
             render();
         });
 
-        exportBtn.setAttribute('data-gmf-menu-offset', '6');
         exportBtn.parentElement.addEventListener('click', function (event) {
             if (event.target.closest('[data-gmf-lb-export]')) {
                 event.preventDefault();
@@ -2628,7 +2661,6 @@
 
         // ------------------------------------------------ Header "..." menu
         var moreBtn = document.querySelector('[data-gmf-ledger-more]');
-        moreBtn.setAttribute('data-gmf-menu-offset', '6');
         moreBtn.parentElement.addEventListener('click', function (event) {
             if (event.target.closest('[data-gmf-ledger-more]')) {
                 event.preventDefault();
@@ -2806,7 +2838,6 @@
         });
 
         var moreBtn = document.querySelector('[data-gmf-eventlog-more]');
-        moreBtn.setAttribute('data-gmf-menu-offset', '6');
         moreBtn.parentElement.addEventListener('click', function (event) {
             if (event.target.closest('[data-gmf-eventlog-more]')) {
                 event.preventDefault();

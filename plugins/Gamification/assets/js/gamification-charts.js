@@ -179,12 +179,8 @@
         }
 
         function openMenu() {
-            var rect = trigger.getBoundingClientRect();
             menu.classList.add('show');
-            var menuWidth = menu.offsetWidth;
-            var left = Math.max(10, Math.min(rect.left, window.innerWidth - menuWidth - 10));
-            menu.style.top = Math.round(rect.bottom - 30) + 'px';
-            menu.style.left = Math.round(left) + 'px';
+            window.Gamification.positionMenu(trigger, menu, { align: 'start' });
             trigger.setAttribute('aria-expanded', 'true');
         }
 

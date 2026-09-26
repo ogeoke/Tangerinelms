@@ -1162,6 +1162,34 @@ $(document).on('show.bs.modal', '.modal', function () {
                 return hasDimensions && isCssVisible && !parentHidden;
             }
 
+            function unclusterTourButtons() {
+                if (!window.jQuery) return;
+                var $ = window.jQuery;
+                var btns = [];
+                var $prev = $('.enjoyhint_prev_btn');
+                var $next = $('.enjoyhint_next_btn');
+                var $skip = $('.enjoyhint_skip_btn');
+
+                if ($prev.length && $prev.is(':visible') && !$prev.hasClass('enjoyhint_hide')) btns.push($prev);
+                if ($next.length && !$next.hasClass('enjoyhint_hide') && ($next.is(':visible') || $next.css('visibility') !== 'hidden')) btns.push($next);
+                if ($skip.length && !$skip.hasClass('enjoyhint_hide') && ($skip.is(':visible') || $skip.css('visibility') !== 'hidden')) btns.push($skip);
+
+                if (btns.length < 2) return;
+                var gap = 12;
+                for (var i = 1; i < btns.length; i++) {
+                    var prevEl = btns[i - 1];
+                    var currEl = btns[i];
+                    var prevLeft = parseFloat(prevEl.css('left')) || 0;
+                    var prevW = Math.max(prevEl.outerWidth() || 0, 80);
+                    var currLeft = parseFloat(currEl.css('left')) || 0;
+                    if (currLeft < prevLeft + prevW + gap) {
+                        currEl.css('left', (prevLeft + prevW + gap) + 'px');
+                    }
+                }
+            }
+
+            window.addEventListener('resize', unclusterTourButtons);
+
             var origSet = instance.set;
             if (typeof origSet === 'function') {
                 instance.set = function (steps) {
@@ -1194,6 +1222,10 @@ $(document).on('show.bs.modal', '.modal', function () {
                                         window.jQuery(el).addClass('enjoyhint-active-element');
                                     }
                                 }, 120);
+
+                                [50, 150, 300, 500].forEach(function (d) {
+                                    setTimeout(unclusterTourButtons, d);
+                                });
                             };
                         });
                     }

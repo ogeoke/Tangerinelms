@@ -1258,6 +1258,15 @@ td.course_type {
   width: unset !important;
 }
 
+/* Tour Guide Container & Stacking (Ensure tour appears above sidebar and headers) */
+.enjoyhint {
+    z-index: 99999 !important;
+}
+
+.enjoyhint_disable_events {
+    z-index: 99998 !important;
+}
+
 /* Tour Guide Button Styling - White background, black text to improve readability */
 .enjoyhint_hide,
 .enjoyhint_next_btn.enjoyhint_hide,
@@ -1294,6 +1303,7 @@ td.course_type {
     justify-content: center !important;
     cursor: pointer !important;
     transition: all 0.2s ease !important;
+    z-index: 100001 !important;
 }
 
 .enjoyhint_next_btn:hover,
@@ -1513,7 +1523,7 @@ td.course_type {
   font-weight: 500 !important;
   line-height: 1.5 !important;
   text-shadow: none !important;
-  z-index: 1015 !important;
+  z-index: 100000 !important;
   max-width: 380px !important;
 }
 

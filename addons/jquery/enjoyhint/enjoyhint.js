@@ -1461,10 +1461,10 @@
             that.$prev_btn.html(prevText);
             that.$skip_btn.html(skipText);
 
-            var prevWidth = that.prevBtn !== "hide" ? (that.$prev_btn.outerWidth() || 80) : 0;
-            var nextWidth = that.nextBtn !== "hide" ? (that.$next_btn.outerWidth() || 80) : 0;
-            var skipWidth = that.$skip_btn.is(":visible") ? (that.$skip_btn.outerWidth() || 70) : 0;
-            var gap = 10;
+            var prevWidth = that.prevBtn !== "hide" ? Math.max(that.$prev_btn.outerWidth() || 0, 80) : 0;
+            var nextWidth = that.nextBtn !== "hide" ? Math.max(that.$next_btn.outerWidth() || 0, 80) : 0;
+            var skipWidth = (!that.$skip_btn.hasClass(that.cl.hide) && that.$skip_btn.is(":visible")) ? Math.max(that.$skip_btn.outerWidth() || 0, 80) : 0;
+            var gap = 12;
             var totalBtnsWidth = (prevWidth ? prevWidth + gap : 0) + (nextWidth ? nextWidth + gap : 0) + skipWidth;
 
             var ver_button_position = label_y + label_height + 25;

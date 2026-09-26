@@ -1421,6 +1421,67 @@
     }
 }
 
+/* Badge Catalog toolbar: the full-width variant above with fixed-width
+   filters. Search takes whatever the row has left, the two filters stay
+   220px and Create keeps its content width at the right edge; all four
+   share one 40px height. Sized by the toolbar's own width (container
+   query, so an open LMS sidebar counts): under 900px search gets its own
+   line and the filters share the next with Create; under 560px everything
+   stacks at full width. */
+.gmf-badges-card .gmf-manage-card__tools {
+    container: gmf-badge-tools / inline-size;
+}
+
+.gmf-badges-card .gmf-manage-card__tools .gmf-search-field {
+    box-sizing: border-box;
+    flex: 1 1 280px;
+    min-width: 280px;
+    height: 40px;
+}
+
+.gmf-badges-card .gmf-manage-card__tools .gmf-search-field input {
+    height: 100%;
+}
+
+.gmf-badges-card .gmf-manage-card__filter {
+    box-sizing: border-box;
+    flex: 0 0 220px;
+    height: 40px;
+}
+
+.gmf-badges-card .gmf-manage-card__create {
+    box-sizing: border-box;
+    height: 40px;
+    margin-left: 0;
+}
+
+@container gmf-badge-tools (max-width: 900px) {
+    .gmf-badges-card .gmf-manage-card__tools .gmf-search-field {
+        flex-basis: 100%;
+        min-width: 0;
+    }
+
+    .gmf-badges-card .gmf-manage-card__filter {
+        flex: 1 1 160px;
+        min-width: 0;
+    }
+
+    .gmf-badges-card .gmf-manage-card__create {
+        flex: 0 0 auto;
+    }
+}
+
+@container gmf-badge-tools (max-width: 560px) {
+    .gmf-badges-card .gmf-manage-card__filter,
+    .gmf-badges-card .gmf-manage-card__create {
+        flex: 1 1 100%;
+    }
+
+    .gmf-badges-card .gmf-manage-card__create {
+        justify-content: center;
+    }
+}
+
 /* Small confirmation dialog (e.g. discard unsaved changes). */
 .gmf-modal.gmf-modal--confirm {
     max-width: 440px;

@@ -7773,3 +7773,80 @@ body.dark-skin .main-header .dark-logo,
 html[data-theme="dark"] .main-header .dark-logo {
   display: block !important;
 }
+
+
+.main-sidebar {
+  padding-top: 0px !important;
+  border-top-right-radius: 0px !important;
+}
+
+/* Sidebar toggle icon switching (panel-left-close when open, panel-left-open when closed) */
+.push-btn .icon-close,
+.push-btn .icon-open,
+.push-btn [data-lucide="panel-left-close"],
+.push-btn [data-lucide="panel-left-open"],
+[data-toggle="push-menu"] .icon-close,
+[data-toggle="push-menu"] .icon-open,
+[data-toggle="push-menu"] [data-lucide="panel-left-close"],
+[data-toggle="push-menu"] [data-lucide="panel-left-open"] {
+  width: 20px !important;
+  height: 20px !important;
+  font-size: 20px !important;
+  stroke: currentColor;
+}
+
+@media (min-width: 992px) {
+  body:not(.sidebar-collapse) .push-btn .icon-open,
+  body:not(.sidebar-collapse) .push-btn [data-lucide="panel-left-open"],
+  body:not(.sidebar-collapse) [data-toggle="push-menu"] .icon-open,
+  body:not(.sidebar-collapse) [data-toggle="push-menu"] [data-lucide="panel-left-open"] {
+    display: none !important;
+  }
+  body:not(.sidebar-collapse) .push-btn .icon-close,
+  body:not(.sidebar-collapse) .push-btn [data-lucide="panel-left-close"],
+  body:not(.sidebar-collapse) [data-toggle="push-menu"] .icon-close,
+  body:not(.sidebar-collapse) [data-toggle="push-menu"] [data-lucide="panel-left-close"] {
+    display: inline-flex !important;
+  }
+
+  body.sidebar-collapse .push-btn .icon-close,
+  body.sidebar-collapse .push-btn [data-lucide="panel-left-close"],
+  body.sidebar-collapse [data-toggle="push-menu"] .icon-close,
+  body.sidebar-collapse [data-toggle="push-menu"] [data-lucide="panel-left-close"] {
+    display: none !important;
+  }
+  body.sidebar-collapse .push-btn .icon-open,
+  body.sidebar-collapse .push-btn [data-lucide="panel-left-open"],
+  body.sidebar-collapse [data-toggle="push-menu"] .icon-open,
+  body.sidebar-collapse [data-toggle="push-menu"] [data-lucide="panel-left-open"] {
+    display: inline-flex !important;
+  }
+}
+
+@media (max-width: 991px) {
+  body:not(.sidebar-open) .push-btn .icon-close,
+  body:not(.sidebar-open) .push-btn [data-lucide="panel-left-close"],
+  body:not(.sidebar-open) [data-toggle="push-menu"] .icon-close,
+  body:not(.sidebar-open) [data-toggle="push-menu"] [data-lucide="panel-left-close"] {
+    display: none !important;
+  }
+  body:not(.sidebar-open) .push-btn .icon-open,
+  body:not(.sidebar-open) .push-btn [data-lucide="panel-left-open"],
+  body:not(.sidebar-open) [data-toggle="push-menu"] .icon-open,
+  body:not(.sidebar-open) [data-toggle="push-menu"] [data-lucide="panel-left-open"] {
+    display: inline-flex !important;
+  }
+
+  body.sidebar-open .push-btn .icon-open,
+  body.sidebar-open .push-btn [data-lucide="panel-left-open"],
+  body.sidebar-open [data-toggle="push-menu"] .icon-open,
+  body.sidebar-open [data-toggle="push-menu"] [data-lucide="panel-left-open"] {
+    display: none !important;
+  }
+  body.sidebar-open .push-btn .icon-close,
+  body.sidebar-open .push-btn [data-lucide="panel-left-close"],
+  body.sidebar-open [data-toggle="push-menu"] .icon-close,
+  body.sidebar-open [data-toggle="push-menu"] [data-lucide="panel-left-close"] {
+    display: inline-flex !important;
+  }
+}

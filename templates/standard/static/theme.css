@@ -165,7 +165,8 @@ body.dark-skin .main-header .logo-box,
 body.dark-skin .onegov-header-logo-box,
 body.dark-skin .main-footer {
   background-color: var(--theme-header) !important;
-  border-color: var(--theme-border) !important;
+  border-bottom-color: var(--theme-border) !important;
+  border-right: 0px !important;
   color: var(--theme-text);
 }
 

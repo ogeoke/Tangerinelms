@@ -8295,10 +8295,10 @@
     outline: none;
 }
 
-/* Rules card: header, then the in-card filter row - Search (~3/4) and a
-   Status box (label above a native select) - spanning the card's full
-   width, both 54px tall. On narrow cards (xs, or phones) they stack and
-   Status becomes a plain labelled select. */
+/* Rules card: header, then the in-card filter row - the shared search
+   field (~3/4) and the shared .gmf-manage-card__filter status select
+   (Challenges' filter styling, no label) - spanning the card's full width
+   at one 40px height. On narrow cards (xs, or phones) they stack. */
 .gmf-rules-card {
     margin-bottom: 20px;
 }
@@ -8309,103 +8309,39 @@
 
 .gmf-rules-filters {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(200px, 24%);
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 24%);
     gap: 12px;
     margin-bottom: 16px;
 }
 
 .gmf-rules-filters__search.gmf-search-field {
+    box-sizing: border-box;
     min-width: 0;
-    height: 54px;
-    padding: 0 16px;
-    gap: 10px;
+    height: 40px;
+    padding: 0 12px;
 }
 
 .gmf-rules-filters__search svg {
-    width: 18px;
-    height: 18px;
+    width: 16px;
+    height: 16px;
     color: var(--gmf-ink-soft);
     flex-shrink: 0;
 }
 
 .gmf-rules-filters__search input {
     height: 100%;
-    font-size: 14px;
     outline: none;
 }
 
-.gmf-rules-filters__status {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    height: 54px;
-    padding: 0 10px 0 14px;
-    border: 1px solid var(--gmf-border);
-    border-radius: var(--gmf-radius-sm);
-    background: var(--gmf-surface);
-}
-
-.gmf-rules-filters__status:focus-within {
-    outline: 2px solid var(--gmf-primary);
-    outline-offset: 1px;
-}
-
-.gmf-rules-filters__status label {
-    margin: 0;
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 1.2;
-    color: var(--gmf-ink-soft);
-}
-
-.gmf-rules-filters__status select {
+.gmf-manage-card__filter.gmf-rules-filters__status {
+    box-sizing: border-box;
     width: 100%;
-    margin: 0;
-    padding: 0;
-    border: none;
-    background-color: transparent;
-    font-size: 14px;
-    color: var(--gmf-ink);
-    outline: none;
-    cursor: pointer;
+    min-width: 0;
+    height: 40px;
 }
 
 .gmf-rules-card[data-gmf-size="xs"] .gmf-rules-filters {
     grid-template-columns: minmax(0, 1fr);
-}
-
-.gmf-rules-card[data-gmf-size="xs"] .gmf-rules-filters__search.gmf-search-field {
-    height: 46px;
-}
-
-.gmf-rules-card[data-gmf-size="xs"] .gmf-rules-filters__status {
-    height: auto;
-    padding: 0;
-    gap: 6px;
-    border: none;
-    background: none;
-}
-
-.gmf-rules-card[data-gmf-size="xs"] .gmf-rules-filters__status:focus-within {
-    outline: none;
-}
-
-.gmf-rules-card[data-gmf-size="xs"] .gmf-rules-filters__status label {
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.gmf-rules-card[data-gmf-size="xs"] .gmf-rules-filters__status select {
-    height: 46px;
-    padding: 0 12px;
-    border: 1px solid var(--gmf-border);
-    border-radius: var(--gmf-radius-sm);
-    background-color: var(--gmf-surface);
-}
-
-.gmf-rules-card[data-gmf-size="xs"] .gmf-rules-filters__status select:focus-visible {
-    outline: 2px solid var(--gmf-primary);
-    outline-offset: 1px;
 }
 
 /* Column priority by card width (data-gmf-size, set by initRulesTable). */

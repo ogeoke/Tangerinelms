@@ -55,14 +55,11 @@ $ruleCount = count($rules);
             <i data-lucide="search" aria-hidden="true"></i>
             <input type="search" id="gmf-rules-search" placeholder="Search rules..." aria-label="Search rules" autocomplete="off">
         </label>
-        <div class="gmf-rules-filters__status">
-            <label for="gmf-rules-status">Status</label>
-            <select id="gmf-rules-status">
-                <option value="all">All statuses</option>
-                <option value="active">Active</option>
-                <option value="disabled">Disabled</option>
-            </select>
-        </div>
+        <select id="gmf-rules-status" class="gmf-manage-card__filter gmf-rules-filters__status" aria-label="Filter by status">
+            <option value="all">All statuses</option>
+            <option value="active">Active</option>
+            <option value="disabled">Disabled</option>
+        </select>
     </div>
 
     <div class="gmf-table-wrap" data-gmf-rules-wrap>

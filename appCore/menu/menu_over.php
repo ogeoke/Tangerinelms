@@ -18,17 +18,17 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  */
 function GetAdminPanel()
 {
-  $ret_str = '
+    $ret_str = '
         <li data-sm-reverse="true" style="float:right">
             <a href="#"><i data-lucide="user"></i>&nbsp;<b>' . \FormaLms\lib\FormaUser::getCurrentUser()->getUserName() . '</b></a>
             <ul> ';
 
-  if (FormaLms\lib\Get::sett('profile_modify', 'allow') != 'disallow') {
-    $ret_str .= '<li>
+    if (FormaLms\lib\Get::sett('profile_modify', 'allow') != 'disallow') {
+        $ret_str .= '<li>
                         <a href="index.php?r=lms/profile/show">' . Lang::t('_PROFILE', 'profile') . '</a>
                   </li> ';
-  }
-  $ret_str .= '<li>
+    }
+    $ret_str .= '<li>
             <a id="logout"  href="' . FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _logout_ . '">
                 <i data-lucide="log-out" aria-hidden="true"></i>&nbsp;' . Lang::t('_LOGOUT', 'standard') . '
             </a>
@@ -36,7 +36,7 @@ function GetAdminPanel()
     </ul>
   </li>' . BackToLms();
 
-  return $ret_str;
+    return $ret_str;
 }
 
 /**
@@ -44,149 +44,158 @@ function GetAdminPanel()
  */
 function GetCompanyLogo()
 {
-  return '<a href="index.php?r=adm/dashboard/show" class="admin-logo">
+    return '<a href="index.php?r=adm/dashboard/show" class="admin-logo">
                 <img src="' . Layout::getAppLogo() . '" alt="Left logo" />
             </a>';
 }
 
 function BackToLms()
 {
-  $lang = FormaLanguage::createInstance('menu', 'framework');
+    $lang = FormaLanguage::createInstance('menu', 'framework');
 
-  return '<li data-sm-reverse="true" style="float:right">
+    return '<li data-sm-reverse="true" style="float:right">
                 <a href="' . $GLOBALS['where_lms_relative'] . '"><i data-lucide="house" aria-hidden="true"></i>&nbsp;' .
-    $lang->def('_LMS', 'platform') .
-    '</a>
+        $lang->def('_LMS', 'platform') .
+        '</a>
             </li>';
 }
 
 function AdminBar()
 {
-  $special_users_array = getSpecialUsersArray();
-  $exclude_menu_arr = getSpecialUsersMenu();
-  $cur_userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
+    $special_users_array = getSpecialUsersArray();
+    $exclude_menu_arr = getSpecialUsersMenu();
+    $cur_userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
 
-  $admin_menu_bar = '
+    $admin_menu_bar = '
     <nav id="main-nav" role="navigation" class="bg-white-50">
       <ul id="main-menu" class="sm sm-forma">
         <li>' . GetCompanyLogo() . '</li>';
 
-  $menu = CoreMenu::getList(['framework', 'alms']);
-  $menu_html = '';
-  foreach ($menu as $menu_0) {
-    $menu_1_html = '';
-    if (in_array($menu_0->name, $exclude_menu_arr) && !in_array($cur_userid, $special_users_array)) {
-      continue;
-    }
-    if (in_array($menu_0->name, getHiddenMenuItems())) {
-      continue;
-    }
-    foreach ($menu_0->submenu as $menu_1) {
-      $menu_2_html = '';
-      if (in_array($menu_1->name, $exclude_menu_arr) && !in_array($cur_userid, $special_users_array)) {
-        continue;
-      }
-
-      if (in_array($menu_1->name, getHiddenMenuItems())) {
-        continue;
-      }
-      foreach ($menu_1->submenu as $menu_2) {
-        if (in_array($menu_2->name, $exclude_menu_arr) && !in_array($cur_userid, $special_users_array)) {
-          continue;
+    $menu = CoreMenu::getList(['framework', 'alms']);
+    $menu_html = '';
+    foreach ($menu as $menu_0) {
+        $menu_1_html = '';
+        if (in_array($menu_0->name, $exclude_menu_arr) && !in_array($cur_userid, $special_users_array)) {
+            continue;
         }
-        if (in_array($menu_2->name, getHiddenMenuItems())) {
-          continue;
+        if (in_array($menu_0->name, getHiddenMenuItems())) {
+            continue;
         }
-        if (checkRole($menu_2->role)) {
-          $menu_2_html .= "<li><a href='$menu_2->url'>" . ucwords(Lang::t($menu_2->name, 'menu')) . '</a></li>';
+        foreach ($menu_0->submenu as $menu_1) {
+            $menu_2_html = '';
+            if (in_array($menu_1->name, $exclude_menu_arr) && !in_array($cur_userid, $special_users_array)) {
+                continue;
+            }
+
+            if (in_array($menu_1->name, getHiddenMenuItems())) {
+                continue;
+            }
+            foreach ($menu_1->submenu as $menu_2) {
+                if (in_array($menu_2->name, $exclude_menu_arr) && !in_array($cur_userid, $special_users_array)) {
+                    continue;
+                }
+                if (in_array($menu_2->name, getHiddenMenuItems())) {
+                    continue;
+                }
+                if (checkRole($menu_2->role)) {
+                    $menu_2_html .= "<li><a href='$menu_2->url'>" . ucwords(Lang::t($menu_2->name, 'menu')) . '</a></li>';
+                }
+            }
+            if ($menu_2_html) {
+                $menu_1_html .= "<li><a href='#'>" . ucwords(Lang::t($menu_1->name, 'menu')) . "</a><ul>$menu_2_html</ul></li>";
+            } elseif (checkRole($menu_1->role)) {
+                $menu_1_html .= "<li><a href='$menu_1->url'>" . ucwords(Lang::t($menu_1->name, 'menu')) . '</a></li>';
+            }
         }
-      }
-      if ($menu_2_html) {
-        $menu_1_html .= "<li><a href='#'>" . ucwords(Lang::t($menu_1->name, 'menu')) . "</a><ul>$menu_2_html</ul></li>";
-      } elseif (checkRole($menu_1->role)) {
-        $menu_1_html .= "<li><a href='$menu_1->url'>" . ucwords(Lang::t($menu_1->name, 'menu')) . '</a></li>';
-      }
+        if ($menu_1_html) {
+            $menu_html .= "<li><a href='#'>$menu_0->image&nbsp;" . ucwords(Lang::t($menu_0->name, 'menu')) . "</a><ul>$menu_1_html</ul></li>";
+        } elseif (checkRole($menu_0->role)) {
+            $menu_html .= "<li><a href='$menu_0->url'>$menu_0->image&nbsp;" . ucwords(Lang::t($menu_0->name, 'menu')) . '</a></li>';
+        }
     }
-    if ($menu_1_html) {
-      $menu_html .= "<li><a href='#'>$menu_0->image&nbsp;" . ucwords(Lang::t($menu_0->name, 'menu')) . "</a><ul>$menu_1_html</ul></li>";
-    } elseif (checkRole($menu_0->role)) {
-      $menu_html .= "<li><a href='$menu_0->url'>$menu_0->image&nbsp;" . ucwords(Lang::t($menu_0->name, 'menu')) . '</a></li>';
-    }
-  }
 
-  $admin_menu_bar .= $menu_html;
+    $admin_menu_bar .= $menu_html;
 
-  $admin_menu_bar .= GetAdminPanel();
-  $admin_menu_bar .= '</ul></nav>';
+    $admin_menu_bar .= GetAdminPanel();
+    $admin_menu_bar .= '</ul></nav>';
 
-  return $admin_menu_bar;
+    return $admin_menu_bar;
 }
 
 function isMenuItemActive($menuUrl)
 {
-  if (empty($menuUrl)) {
-    return false;
-  }
-
-  $currentUrl = $_SERVER['REQUEST_URI'] ?? '';
-  $current = parse_url($currentUrl);
-  $menu = parse_url($menuUrl);
-
-  parse_str($current['query'] ?? '', $currentQuery);
-  parse_str($menu['query'] ?? '', $menuQuery);
-
-  if (strpos($menuUrl, 'adm/dashboard/show') !== false) {
-    return false;
-  }
-
-  // Check matching MVC route
-  if (!empty($menuQuery['r'])) {
-    $currentRoute = $_GET['r'] ?? ($currentQuery['r'] ?? ($GLOBALS['req'] ?? ''));
-    if (!empty($currentRoute) && ($currentRoute === $menuQuery['r'] || str_starts_with($currentRoute, $menuQuery['r'] . '/'))) {
-      return true;
+    if (empty($menuUrl)) {
+        return false;
     }
-  }
 
-  // Check matching legacy module/op
-  if (!empty($menuQuery['modname'])) {
-    $currentMod = $_GET['modname'] ?? ($currentQuery['modname'] ?? ($GLOBALS['modname'] ?? ''));
-    $currentOp = $_GET['op'] ?? ($currentQuery['op'] ?? ($GLOBALS['op'] ?? ''));
-    if ($currentMod === $menuQuery['modname'] && (empty($menuQuery['op']) || $currentOp === $menuQuery['op'])) {
-      return true;
+    $currentUrl = $_SERVER['REQUEST_URI'] ?? '';
+    $current = parse_url($currentUrl);
+    $menu = parse_url($menuUrl);
+
+    $currentPath = rtrim($current['path'] ?? '', '/');
+
+    if (
+        str_ends_with($currentPath, '/appCore') &&
+        empty($_GET['r']) &&
+        empty($_GET['modname'])
+    ) {
+        return false;
     }
-  }
 
-  // Fallback path matching
-  $currentPath = trim($current['path'] ?? '', '/');
-  $menuPath = trim($menu['path'] ?? '', '/');
-  if (!empty($menuPath) && $currentPath === $menuPath && empty($menuQuery)) {
-    return true;
-  }
+    parse_str($current['query'] ?? '', $currentQuery);
+    parse_str($menu['query'] ?? '', $menuQuery);
 
-  return false;
+    if (strpos($menuUrl, 'adm/dashboard/show') !== false) {
+        return false;
+    }
+
+    // Check matching MVC route
+    if (!empty($menuQuery['r'])) {
+        $currentRoute = $_GET['r'] ?? ($currentQuery['r'] ?? ($GLOBALS['req'] ?? ''));
+        if (!empty($currentRoute) && ($currentRoute === $menuQuery['r'] || str_starts_with($currentRoute, $menuQuery['r'] . '/'))) {
+            return true;
+        }
+    }
+
+    // Check matching legacy module/op
+    if (!empty($menuQuery['modname'])) {
+        $currentMod = $_GET['modname'] ?? ($currentQuery['modname'] ?? ($GLOBALS['modname'] ?? ''));
+        $currentOp = $_GET['op'] ?? ($currentQuery['op'] ?? ($GLOBALS['op'] ?? ''));
+        if ($currentMod === $menuQuery['modname'] && (empty($menuQuery['op']) || $currentOp === $menuQuery['op'])) {
+            return true;
+        }
+    }
+
+    // Fallback path matching
+    $currentPath = trim($current['path'] ?? '', '/');
+    $menuPath = trim($menu['path'] ?? '', '/');
+    if (!empty($menuPath) && $currentPath === $menuPath && empty($menuQuery)) {
+        return true;
+    }
+
+    return false;
 }
-
 
 
 function getAdminSidebar()
 {
-  $currentUrl = $_SERVER['REQUEST_URI'] ?? '';
-  $route = $_GET['r'] ?? ($GLOBALS['req'] ?? '');
-  $modname = $_GET['modname'] ?? ($GLOBALS['modname'] ?? '');
+    $currentUrl = $_SERVER['REQUEST_URI'] ?? '';
+    $route = $_GET['r'] ?? ($GLOBALS['req'] ?? '');
+    $modname = $_GET['modname'] ?? ($GLOBALS['modname'] ?? '');
 
-  if (!empty($route)) {
-    $isDashboard = ($route === 'adm/dashboard/show' || $route === 'adm/dashboard' || str_starts_with($route, 'adm/dashboard'));
-  } elseif (!empty($modname)) {
-    $isDashboard = false;
-  } else {
-    $currentPath = parse_url($currentUrl, PHP_URL_PATH) ?? '';
-    $isDashboard = strpos($currentUrl, 'adm/dashboard') !== false
-        || str_ends_with(rtrim($currentPath, '/'), '/appCore')
-        || str_ends_with($currentPath, '/appCore/index.php');
-  }
-  $dashboard_active = $isDashboard ? ' class="active"' : '';
+    if (!empty($route)) {
+        $isDashboard = ($route === 'adm/dashboard/show' || $route === 'adm/dashboard' || str_starts_with($route, 'adm/dashboard'));
+    } elseif (!empty($modname)) {
+        $isDashboard = false;
+    } else {
+        $currentPath = parse_url($currentUrl, PHP_URL_PATH) ?? '';
+        $isDashboard = strpos($currentUrl, 'adm/dashboard') !== false
+            || str_ends_with(rtrim($currentPath, '/'), '/appCore')
+            || str_ends_with($currentPath, '/appCore/index.php');
+    }
+    $dashboard_active = $isDashboard ? ' class="active"' : '';
 
-  $sidebar = '
+    $sidebar = '
   <aside class="main-sidebar">
     <div class="sidebar-header d-lg-none d-flex justify-content-between align-items-center">
         <div class="d-flex align-items-center">
@@ -203,51 +212,51 @@ function getAdminSidebar()
 				<li class="header">Main Menu</li>
         <li' . $dashboard_active . '><a href="index.php?r=adm/dashboard/show"><i data-lucide="layout-dashboard" aria-hidden="true"></i><span>Dashboard</span></a></li>';
 
-  $menu = CoreMenu::getList(['framework', 'alms']);
-  $menu_html = '';
-  foreach ($menu as $menu_0) {
-    if (isHiddenMenu($menu_0)) continue;
+    $menu = CoreMenu::getList(['framework', 'alms']);
+    $menu_html = '';
+    foreach ($menu as $menu_0) {
+        if (isHiddenMenu($menu_0)) continue;
 
-    $menu_0_active = false;
-    $menu_1_html = '';
+        $menu_0_active = false;
+        $menu_1_html = '';
 
-    foreach ($menu_0->submenu as $menu_1) {
-      if (isHiddenMenu($menu_1)) continue;
+        foreach ($menu_0->submenu as $menu_1) {
+            if (isHiddenMenu($menu_1)) continue;
 
-      $menu_1_active = false;
-      $menu_2_html = '';
+            $menu_1_active = false;
+            $menu_2_html = '';
 
-      foreach ($menu_1->submenu as $menu_2) {
-        if (isHiddenMenu($menu_2)) continue;
+            foreach ($menu_1->submenu as $menu_2) {
+                if (isHiddenMenu($menu_2)) continue;
 
-        $isActive = isMenuItemActive($menu_2->url);
+                $isActive = isMenuItemActive($menu_2->url);
 
-        if (checkRole($menu_2->role)) {
-          $activeClass = $isActive ? ' class="active"' : '';
-          if ($isActive) {
-            $menu_1_active = true;
-            $menu_0_active = true;
-          }
+                if (checkRole($menu_2->role)) {
+                    $activeClass = $isActive ? ' class="active"' : '';
+                    if ($isActive) {
+                        $menu_1_active = true;
+                        $menu_0_active = true;
+                    }
 
-          $menu_2_html .= '
+                    $menu_2_html .= '
               <li' . $activeClass . '>
                   <a href="' . $menu_2->url . '">
                       <i class="icon-Commit"><span class="path1"></span><span class="path2"></span></i>
                   <span>' . ucwords(Lang::t($menu_2->name, 'menu')) . '</span>
                   </a>
               </li>';
-        }
-      }
+                }
+            }
 
-      $isDirectActive = isMenuItemActive($menu_1->url);
-      if ($isDirectActive) {
-        $menu_1_active = true;
-        $menu_0_active = true;
-      }
+            $isDirectActive = isMenuItemActive($menu_1->url);
+            if ($isDirectActive) {
+                $menu_1_active = true;
+                $menu_0_active = true;
+            }
 
-      if ($menu_2_html) {
-        $activeClass = $menu_1_active ? ' active menu-open' : '';
-        $menu_1_html .= '
+            if ($menu_2_html) {
+                $activeClass = $menu_1_active ? ' active menu-open' : '';
+                $menu_1_html .= '
               <li class="treeview treeviewmenu' . $activeClass . '">
                   <a href="#">
                       <i class="icon-Commit"><span class="path1"></span><span class="path2"></span></i>
@@ -256,43 +265,43 @@ function getAdminSidebar()
                   </a>
                   <ul class="treeview-menu">' . $menu_2_html . '</ul>
               </li>';
-      } elseif (checkRole($menu_1->role)) {
-        $activeClass = $menu_1_active ? ' class="active"' : '';
-        $menu_1_html .= '
+            } elseif (checkRole($menu_1->role)) {
+                $activeClass = $menu_1_active ? ' class="active"' : '';
+                $menu_1_html .= '
             <li' . $activeClass . '>
                 <a href="' . $menu_1->url . '">
                     <i class="icon-Commit"><span class="path1"></span><span class="path2"></span></i>
                     <span>' . ucwords(Lang::t($menu_1->name, 'menu')) . '</span>
                 </a>
             </li>';
-      }
-    }
+            }
+        }
 
 
-    $isTopActive = isMenuItemActive($menu_0->url);
-    if ($isTopActive) {
-      $menu_0_active = true;
-    }
+        $isTopActive = isMenuItemActive($menu_0->url);
+        if ($isTopActive) {
+            $menu_0_active = true;
+        }
 
-    if ($menu_1_html) {
-      $activeClass = $menu_0_active ? ' active menu-open' : '';
-      $menu_html .= '
+        if ($menu_1_html) {
+            $activeClass = $menu_0_active ? ' active menu-open' : '';
+            $menu_html .= '
                 <li class="treeview treeviewmenu' . $activeClass . '">
                     <a href="#">' . $menu_0->image . '&nbsp;<span>' . ucwords(Lang::t($menu_0->name, 'menu')) . '</span>
                         <span class="pull-right-container"><i data-lucide="chevron-right" class="pull-right"></i></span>
                     </a>
                     <ul class="treeview-menu">' . $menu_1_html . '</ul>
                 </li>';
-    } elseif (checkRole($menu_0->role)) {
-      $activeClass = $menu_0_active ? ' class="active"' : '';
-      $menu_html .= '
+        } elseif (checkRole($menu_0->role)) {
+            $activeClass = $menu_0_active ? ' class="active"' : '';
+            $menu_html .= '
                 <li' . $activeClass . '>
                     <a href="' . $menu_0->url . '">' . $menu_0->image . '&nbsp;<span>' . ucwords(Lang::t($menu_0->name, 'menu')) . '</span></a>
                 </li>';
+        }
     }
-  }
 
-  $sidebar .= $menu_html;
+    $sidebar .= $menu_html;
 
     if (isCloudInstance() && (!is1Gov() || isSuperAdmin())) {
         $sidebar .= multitenancyMenu();
@@ -305,7 +314,7 @@ function getAdminSidebar()
     </section>
   </aside>';
 
-  return $sidebar;
+    return $sidebar;
 }
 
 function multitenancyMenu()
@@ -331,8 +340,8 @@ function multitenancyMenu()
     $multitenancyMenuHtml = '';
 
     $tenantmenu_active = (str_contains($currentUrl, 'adm/multitenancy/tenants') || str_contains($currentUrl, 'adm/multitenancy/details')) ? ' class="active"' : '';
-    $tenantManagementMenu='';
-    if(isSuperAdmin()) {
+    $tenantManagementMenu = '';
+    if (isSuperAdmin()) {
         $tenantManagementMenu = '<li' . $tenantmenu_active . '>
         <a href="index.php?r=adm/multitenancy/tenants">
             <i data-lucide="building-2" aria-hidden="true"></i>
@@ -378,81 +387,81 @@ function multitenancyMenu()
 
 function isHiddenMenu($menu)
 {
-  if (empty($menu) || !isset($menu->name)) {
+    if (empty($menu) || !isset($menu->name)) {
+        return false;
+    }
+
+    $special_users_array = getSpecialUsersArray();
+    $exclude_menu_arr = getSpecialUsersMenu();
+    $cur_userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
+
+    if ($menu->name == '_DASHBOARD') {
+        return true;
+    }
+    if (in_array($menu->name, $exclude_menu_arr) && !in_array($cur_userid, $special_users_array)) {
+        return true;
+    }
+
+    if (in_array($menu->name, getHiddenMenuItems())) {
+        return true;
+    }
+
     return false;
-  }
-
-  $special_users_array = getSpecialUsersArray();
-  $exclude_menu_arr = getSpecialUsersMenu();
-  $cur_userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
-
-  if($menu->name == '_DASHBOARD') {
-      return true;
-  }
-  if (in_array($menu->name, $exclude_menu_arr) && !in_array($cur_userid, $special_users_array)) {
-    return true;
-  }
-
-  if (in_array($menu->name, getHiddenMenuItems())) {
-    return true;
-  }
-
-  return false;
 }
 
 function getAdminProfile()
 {
-  $is1Gov = is1Gov() && is1GovSource();
-  // Keep the source-gated branding check while allowing local 1Gov icon testing.
-  $use1GovIcons = $is1Gov || is1Gov();
-  $logoutUrl = FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _logout_;
-  $profileLink = $profileUrl = '';
-  if (FormaLms\lib\Get::sett('profile_modify', 'allow') != 'disallow') {
-      $profileLink = '<a class="dropdown-item" href="index.php?r=lms/profile/show"><i data-lucide="user" class="text-muted me-2" aria-hidden="true"></i> Profile</a>
+    $is1Gov = is1Gov() && is1GovSource();
+    // Keep the source-gated branding check while allowing local 1Gov icon testing.
+    $use1GovIcons = $is1Gov || is1Gov();
+    $logoutUrl = FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _logout_;
+    $profileLink = $profileUrl = '';
+    if (FormaLms\lib\Get::sett('profile_modify', 'allow') != 'disallow') {
+        $profileLink = '<a class="dropdown-item" href="index.php?r=lms/profile/show"><i data-lucide="user" class="text-muted me-2" aria-hidden="true"></i> Profile</a>
         			 <div class="dropdown-divider"></div>';
-      $profileUrl = "index.php?r=lms/profile/show";
-  }
+        $profileUrl = "index.php?r=lms/profile/show";
+    }
 
-  $lmsUrl = $GLOBALS['where_lms_relative'];
-  $target = isMultiTier() ? ' target="_blank"' : '';
-  $appUrl = \FormaLms\lib\Get::site_url();
-  $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
-  $currentUserId = $currentUser->getUserId();
-  $fullName = trim($currentUser->getFullName());
-  if (empty($fullName)) {
-      $fullName = trim($currentUser->getFirstName() . ' ' . $currentUser->getLastName());
-  }
-  if (empty($fullName)) {
-      $fullName = $currentUser->getUserName();
-  }
+    $lmsUrl = $GLOBALS['where_lms_relative'];
+    $target = isMultiTier() ? ' target="_blank"' : '';
+    $appUrl = \FormaLms\lib\Get::site_url();
+    $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+    $currentUserId = $currentUser->getUserId();
+    $fullName = trim($currentUser->getFullName());
+    if (empty($fullName)) {
+        $fullName = trim($currentUser->getFirstName() . ' ' . $currentUser->getLastName());
+    }
+    if (empty($fullName)) {
+        $fullName = $currentUser->getUserName();
+    }
 
-  $names = explode(' ', $fullName);
-  $initials = '';
-  foreach ($names as $name) {
-      $name = trim($name);
-      if ($name !== '') {
-          $initials .= mb_strtoupper(mb_substr($name, 0, 1, 'UTF-8'));
-      }
-  }
-  if (empty($initials)) {
-      $initials = mb_strtoupper(mb_substr($currentUser->getUserName(), 0, 1, 'UTF-8'));
-  }
+    $names = explode(' ', $fullName);
+    $initials = '';
+    foreach ($names as $name) {
+        $name = trim($name);
+        if ($name !== '') {
+            $initials .= mb_strtoupper(mb_substr($name, 0, 1, 'UTF-8'));
+        }
+    }
+    if (empty($initials)) {
+        $initials = mb_strtoupper(mb_substr($currentUser->getUserName(), 0, 1, 'UTF-8'));
+    }
 
-  $headerTitle = htmlspecialchars($fullName, ENT_QUOTES, 'UTF-8');
-  $firstLetter = htmlspecialchars($initials, ENT_QUOTES, 'UTF-8');
-  $ssoLink = generateSSO(['username'=>$currentUserId,'url'=>getAppUrl()]);
-  $ssoUrl = $ssoLink['sso_url'] ?? '';
-  $homeUrl = isMultiTier() && !empty($ssoUrl) ? $ssoUrl : $lmsUrl;
+    $headerTitle = htmlspecialchars($fullName, ENT_QUOTES, 'UTF-8');
+    $firstLetter = htmlspecialchars($initials, ENT_QUOTES, 'UTF-8');
+    $ssoLink = generateSSO(['username' => $currentUserId, 'url' => getAppUrl()]);
+    $ssoUrl = $ssoLink['sso_url'] ?? '';
+    $homeUrl = isMultiTier() && !empty($ssoUrl) ? $ssoUrl : $lmsUrl;
 
-  $lmsHomeUrl = '
+    $lmsHomeUrl = '
       <li class="btn-group nav-item d-inline-flex">
 				<a href="' . $homeUrl . '" class="waves-effect waves-light bg-theme nav-link full-screen" title="Back to LMS" ' . $target . '>
 					<i data-lucide="house" class="header-icon" aria-hidden="true"></i>
 			    </a>
 			</li>';
 
-  $carreticon = '<i data-lucide="chevron-down" class="dropdown-arrow header-icon" aria-hidden="true"></i>';
-  return <<<HTML
+    $carreticon = '<i data-lucide="chevron-down" class="dropdown-arrow header-icon" aria-hidden="true"></i>';
+    return <<<HTML
           $lmsHomeUrl<li class="dropdown user user-menu">
           <a href="#" class="waves-effect waves-light bg-theme dropdown-toggle" data-bs-toggle="dropdown" title="{$headerTitle}" data-initial="{$firstLetter}">
                 {$carreticon}

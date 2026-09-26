@@ -29,15 +29,7 @@ class GamificationLmsController extends LmsController
 
     public function hub()
     {
-        $learner = GamificationMockData::currentLearner();
-        $this->render('hub', $this->learnerContext('hub') + [
-            'learner' => $learner,
-            'activity' => array_slice(GamificationMockData::activity(), 0, 5),
-            'challenges' => array_values(array_filter(GamificationMockData::challenges(), static fn($c) => $c['status'] === 'Active')),
-            'leaderboard' => array_slice(GamificationMockData::leaderboard(), 0, 3),
-            'streakWeek' => GamificationMockData::streakWeek(),
-            'badges' => array_slice(array_values(array_filter(GamificationMockData::learnerBadges(), static fn($b) => $b['earned'])), 0, 4),
-        ]);
+        $this->render('hub', $this->learnerContext('hub') + GamificationMockData::learnerHub());
     }
 
     public function achievements()

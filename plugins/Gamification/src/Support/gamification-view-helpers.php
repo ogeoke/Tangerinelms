@@ -206,6 +206,52 @@ if (!function_exists('gmf_empty_state')) {
     }
 }
 
+if (!function_exists('gmf_section_nav')) {
+    /**
+     * The Gamification section navigation shared by the admin and learner
+     * areas. One item list ($items: key => [label, lucide icon]) drives both
+     * presentations:
+     *   - a single-row rail (pills for admin, underline tabs for learners).
+     *     All items show when they fit; otherwise the row scrolls inside its
+     *     own viewport with contextual arrows (initSectionNav in
+     *     gamification-core.js) and the active item is kept in view;
+     *   - the "Gamification section" selector on phones: a disclosure
+     *     listing every section with the current one checked.
+     * CSS shows exactly one of the two; items never wrap onto a second row.
+     */
+    function gmf_section_nav(array $items, string $activeKey, string $route, string $label, string $variant = 'pills'): void
+    {
+        if (!isset($items[$activeKey])) {
+            $activeKey = (string)array_key_first($items);
+        }
+        $url = static fn(string $key): string => gmf_e('index.php?r=' . $route . '/' . $key);
+        $current = static fn(string $key): string => $key === $activeKey ? ' aria-current="page"' : '';
+        echo '<nav class="gmf-section-nav gmf-section-nav--' . gmf_e($variant) . '" aria-label="' . gmf_e($label) . '" data-gmf-section-nav>';
+        echo '<div class="gmf-section-nav__bar">';
+        echo '<button type="button" class="gmf-section-nav__arrow gmf-section-nav__arrow--left" data-gmf-nav-scroll="-1" aria-label="Scroll navigation left" hidden><i data-lucide="chevron-left" aria-hidden="true"></i></button>';
+        echo '<div class="gmf-section-nav__viewport" data-gmf-nav-viewport><ul class="' . ($variant === 'tabs' ? 'gmf-tabnav' : 'gmf-pillnav') . '">';
+        foreach ($items as $key => [$text]) {
+            echo '<li><a class="' . ($key === $activeKey ? 'is-active' : '') . '" href="' . $url($key) . '"' . $current($key) . '>' . gmf_e($text) . '</a></li>';
+        }
+        echo '</ul></div>';
+        echo '<button type="button" class="gmf-section-nav__arrow gmf-section-nav__arrow--right" data-gmf-nav-scroll="1" aria-label="Scroll navigation right" hidden><i data-lucide="chevron-right" aria-hidden="true"></i></button>';
+        echo '</div>';
+        echo '<div class="gmf-section-nav__mobile">';
+        echo '<span class="gmf-section-nav__mobile-label" id="gmf-section-nav-label">Gamification section</span>';
+        echo '<details class="gmf-section-nav__select" data-gmf-nav-select>';
+        echo '<summary aria-labelledby="gmf-section-nav-label gmf-section-nav-current"><i data-lucide="' . gmf_e($items[$activeKey][1]) . '" aria-hidden="true"></i><span id="gmf-section-nav-current">' . gmf_e($items[$activeKey][0]) . '</span><i data-lucide="chevron-down" class="gmf-section-nav__caret" aria-hidden="true"></i></summary>';
+        echo '<ul class="gmf-section-nav__menu">';
+        foreach ($items as $key => [$text, $icon]) {
+            echo '<li><a class="gmf-section-nav__option' . ($key === $activeKey ? ' is-active' : '') . '" href="' . $url($key) . '"' . $current($key) . '>'
+                . '<i data-lucide="' . gmf_e($icon) . '" aria-hidden="true"></i><span>' . gmf_e($text) . '</span>'
+                . ($key === $activeKey ? '<i data-lucide="check" class="gmf-section-nav__check" aria-hidden="true"></i>' : '')
+                . '</a></li>';
+        }
+        echo '</ul></details></div>';
+        echo '</nav>';
+    }
+}
+
 if (!function_exists('gmf_toast_container')) {
     /**
      * The single toast container every Gamification page ends with. It

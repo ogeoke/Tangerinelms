@@ -13,7 +13,7 @@ $tabs = ['Active', 'Upcoming', 'Completed'];
         <?php if ($filtered): ?>
         <div class="gmf-grid gmf-grid--2">
             <?php foreach ($filtered as $c): ?>
-                <div class="gmf-challenge-card">
+                <div class="gmf-challenge-card" id="gmf-challenge-<?= (int)$c['id'] ?>">
                     <div class="gmf-challenge-card__head">
                         <div><div class="gmf-challenge-card__title"><?= gmf_e($c['title']) ?></div><span class="gmf-chip"><?= gmf_e($c['type']) ?></span></div>
                         <span class="gmf-chip <?= gmf_status_class($c['status']) ?>"><?= gmf_e($c['status']) ?></span>

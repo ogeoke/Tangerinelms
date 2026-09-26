@@ -353,17 +353,102 @@ class GamificationMockData
     /** Badge catalog decorated with the current learner's earned/progress state. */
     public static function learnerBadges(): array
     {
-        $earnedIds = [1, 2, 3, 5, 7];
+        // Badge id => date the current learner earned it (matches activity()).
+        $earned = [1 => '2026-08-02', 2 => '2026-09-19', 3 => '2026-08-20', 5 => '2026-09-01', 7 => '2026-07-15'];
         $progress = [4 => ['current' => 0, 'target' => 1], 6 => ['current' => 5, 'target' => 8], 8 => ['current' => 0, 'target' => 1]];
         $out = [];
         foreach (self::badges() as $badge) {
-            $badge['earned'] = in_array($badge['id'], $earnedIds, true);
-            $badge['earned_at'] = $badge['earned'] ? date('Y-m-d', strtotime('-' . random_int(1, 40) . ' days')) : null;
+            $badge['earned'] = isset($earned[$badge['id']]);
+            $badge['earned_at'] = $earned[$badge['id']] ?? null;
             $badge['progress'] = $progress[$badge['id']] ?? null;
             $badge['locked'] = !$badge['earned'] && $badge['status'] !== 'Disabled';
             $out[] = $badge;
         }
         return $out;
+    }
+
+    /**
+     * Everything the learner Hub shows, in one shape (the backend will later
+     * supply the same): level progress, the summary cards, the featured and
+     * resumable challenges, this week's streak, recent activity, the mini
+     * leaderboard and recently earned badges. Sections whose module is off
+     * in Settings -> Modules come back empty (null / []). All values derive
+     * from the other mock sources - nothing here is display-only.
+     */
+    public static function learnerHub(): array
+    {
+        $modules = self::settingsDefaults()['modules'];
+        $learner = self::currentLearner();
+        $level = $learner['level'];
+        $next = self::nextLevel($level);
+        $progress = $next ? (int)min(100, round(($learner['xp'] - $level['min_xp']) * 100 / max(1, $next['min_xp'] - $level['min_xp']))) : 100;
+        $month = date('Y-m');
+
+        // Ranking (null when the learner isn't on the leaderboard).
+        $ranked = self::leaderboard();
+        $you = null;
+        foreach ($ranked as $row) {
+            if ($row['id'] === $learner['id']) {
+                $you = $row;
+            }
+        }
+
+        // Challenges: featured = the active one furthest along (earliest end
+        // date first on ties); resumable = the first of those still in progress.
+        $challenges = [];
+        if (!empty($modules['challenges'])) {
+            $ratio = static fn(array $c): float => $c['target'] ? min(1, $c['progress'] / $c['target']) : 0.0;
+            $challenges = array_values(array_filter(self::challenges(), static fn($c) => $c['status'] === 'Active'));
+            usort($challenges, static fn($a, $b) => [$ratio($b), $a['end_date']] <=> [$ratio($a), $b['end_date']]);
+        }
+        $resume = null;
+        foreach ($challenges as $c) {
+            if ($c['progress'] < $c['target']) {
+                $resume = $c;
+                break;
+            }
+        }
+
+        // This Monday-Sunday week, filled from streakWeek() (last 7 days, today last).
+        $streak = null;
+        if (!empty($modules['streaks'])) {
+            $history = self::streakWeek();
+            $today = new \DateTimeImmutable('today');
+            $monday = $today->modify('-' . ((int)$today->format('N') - 1) . ' days');
+            $days = [];
+            for ($i = 0; $i < 7; $i++) {
+                $date = $monday->modify('+' . $i . ' days');
+                $ago = (int)$date->diff($today)->format('%r%a');
+                $state = $ago < 0 ? 'upcoming' : (!empty($history[count($history) - 1 - $ago]) ? 'done' : 'missed');
+                $days[] = ['label' => $date->format('D'), 'name' => $date->format('l'), 'state' => $state, 'today' => $ago === 0];
+            }
+            $streak = ['current' => $learner['streak'], 'longest' => $learner['longest_streak'], 'days' => $days];
+        }
+
+        $earned = array_values(array_filter(self::learnerBadges(), static fn($b) => $b['earned']));
+        usort($earned, static fn($a, $b) => strcmp($b['earned_at'], $a['earned_at']));
+        $activity = self::activity();
+        $achievementsThisMonth = count(array_filter($activity, static fn($a) => $a['kind'] === 'achievement' && strpos($a['at'], $month) === 0));
+
+        return [
+            'learner' => $learner,
+            'level' => $level,
+            'nextLevel' => $next,
+            'levelProgress' => $progress,
+            'rank' => $modules['leaderboards'] ? ($you['rank'] ?? null) : false,
+            'rankedTotal' => count($ranked),
+            'streak' => $streak,
+            'badgeCount' => count($earned),
+            'badgesThisMonth' => count(array_filter($earned, static fn($b) => strpos($b['earned_at'], $month) === 0)),
+            'achievementCount' => !empty($modules['achievements']) ? $learner['achievements'] : null,
+            'achievementsThisMonth' => $achievementsThisMonth,
+            'featuredChallenge' => !empty($modules['challenges']) ? ($challenges[0] ?? null) : false,
+            'resumeChallenge' => $resume,
+            'activity' => array_slice($activity, 0, 5),
+            'leaders' => $modules['leaderboards'] ? array_slice($ranked, 0, 3) : [],
+            'you' => $modules['leaderboards'] ? $you : null,
+            'recentBadges' => array_slice($earned, 0, 4),
+        ];
     }
 
     public static function achievements(): array
@@ -540,12 +625,12 @@ class GamificationMockData
     public static function challenges(): array
     {
         return [
-            ['id' => 1, 'title' => 'First Course Finisher', 'description' => 'Be the first eligible learner to complete "Leadership Fundamentals".', 'type' => 'First to Complete', 'status' => 'Completed', 'start_date' => '2026-08-01', 'end_date' => '2026-08-31', 'max_winners' => 1, 'reward_xp' => 500, 'reward_badge' => 'Course Master', 'participants' => 34, 'progress' => 100, 'target' => 1, 'winner' => ['name' => 'Priya Natarajan', 'at' => '2026-08-06']],
-            ['id' => 2, 'title' => '7 Day Learning Streak', 'description' => 'Perform a qualifying learning activity for 7 consecutive days.', 'type' => 'Streak', 'status' => 'Active', 'start_date' => '2026-09-01', 'end_date' => '2026-09-30', 'max_winners' => 0, 'reward_xp' => 300, 'reward_badge' => 'Seven Day Streak', 'participants' => 58, 'progress' => 7, 'target' => 7, 'winner' => null],
-            ['id' => 3, 'title' => 'First Perfect Quiz Score', 'description' => 'First learner to score 100% on the "Product Essentials" assessment.', 'type' => 'Score', 'status' => 'Active', 'start_date' => '2026-09-10', 'end_date' => '2026-10-10', 'max_winners' => 1, 'reward_xp' => 250, 'reward_badge' => 'Perfect Score', 'participants' => 21, 'progress' => 0, 'target' => 1, 'winner' => null],
-            ['id' => 4, 'title' => 'Course Sprint: Onboarding', 'description' => 'Complete the Onboarding course before the deadline.', 'type' => 'Score', 'status' => 'Upcoming', 'start_date' => '2026-10-01', 'end_date' => '2026-10-14', 'max_winners' => 0, 'reward_xp' => 200, 'reward_badge' => null, 'participants' => 0, 'progress' => 0, 'target' => 1, 'winner' => null],
-            ['id' => 5, 'title' => 'Learning Explorer', 'description' => 'Complete learning activity across 8 different courses.', 'type' => 'Milestone', 'status' => 'Active', 'start_date' => '2026-09-01', 'end_date' => '2026-11-30', 'max_winners' => 0, 'reward_xp' => 400, 'reward_badge' => 'Learning Explorer', 'participants' => 46, 'progress' => 5, 'target' => 8, 'winner' => null],
-            ['id' => 6, 'title' => 'Q2 Compliance Sprint', 'description' => 'Complete all mandatory compliance courses this quarter.', 'type' => 'Milestone', 'status' => 'Completed', 'start_date' => '2026-04-01', 'end_date' => '2026-06-30', 'max_winners' => 0, 'reward_xp' => 350, 'reward_badge' => null, 'participants' => 120, 'progress' => 4, 'target' => 4, 'winner' => null],
+            ['id' => 1, 'title' => 'First Course Finisher', 'description' => 'Be the first eligible learner to complete "Leadership Fundamentals".', 'type' => 'First to Complete', 'status' => 'Completed', 'start_date' => '2026-08-01', 'end_date' => '2026-08-31', 'max_winners' => 1, 'reward_xp' => 500, 'reward_badge' => 'Course Master', 'participants' => 34, 'progress' => 100, 'target' => 1, 'unit' => 'courses', 'winner' => ['name' => 'Priya Natarajan', 'at' => '2026-08-06']],
+            ['id' => 2, 'title' => '7 Day Learning Streak', 'description' => 'Perform a qualifying learning activity for 7 consecutive days.', 'type' => 'Streak', 'status' => 'Active', 'start_date' => '2026-09-01', 'end_date' => '2026-09-30', 'max_winners' => 0, 'reward_xp' => 300, 'reward_badge' => 'Seven Day Streak', 'participants' => 58, 'progress' => 7, 'target' => 7, 'unit' => 'days', 'winner' => null],
+            ['id' => 3, 'title' => 'First Perfect Quiz Score', 'description' => 'First learner to score 100% on the "Product Essentials" assessment.', 'type' => 'Score', 'status' => 'Active', 'start_date' => '2026-09-10', 'end_date' => '2026-10-10', 'max_winners' => 1, 'reward_xp' => 250, 'reward_badge' => 'Perfect Score', 'participants' => 21, 'progress' => 0, 'target' => 1, 'unit' => 'quizzes', 'winner' => null],
+            ['id' => 4, 'title' => 'Course Sprint: Onboarding', 'description' => 'Complete the Onboarding course before the deadline.', 'type' => 'Score', 'status' => 'Upcoming', 'start_date' => '2026-10-01', 'end_date' => '2026-10-14', 'max_winners' => 0, 'reward_xp' => 200, 'reward_badge' => null, 'participants' => 0, 'progress' => 0, 'target' => 1, 'unit' => 'courses', 'winner' => null],
+            ['id' => 5, 'title' => 'Learning Explorer', 'description' => 'Complete learning activity across 8 different courses.', 'type' => 'Milestone', 'status' => 'Active', 'start_date' => '2026-09-01', 'end_date' => '2026-11-30', 'max_winners' => 0, 'reward_xp' => 400, 'reward_badge' => 'Learning Explorer', 'participants' => 46, 'progress' => 5, 'target' => 8, 'unit' => 'courses', 'winner' => null],
+            ['id' => 6, 'title' => 'Q2 Compliance Sprint', 'description' => 'Complete all mandatory compliance courses this quarter.', 'type' => 'Milestone', 'status' => 'Completed', 'start_date' => '2026-04-01', 'end_date' => '2026-06-30', 'max_winners' => 0, 'reward_xp' => 350, 'reward_badge' => null, 'participants' => 120, 'progress' => 4, 'target' => 4, 'unit' => 'courses', 'winner' => null],
         ];
     }
 

@@ -313,6 +313,155 @@
         menu.setAttribute('data-gmf-placement', placeAbove ? 'top' : 'bottom');
     }
 
+    // ---------------------------------------------------- Section navigation
+    // Shared by every admin and learner page (gmf_section_nav() in
+    // gamification-view-helpers.php). The pill row scrolls
+    // inside its own viewport when it doesn't fit the content column; this
+    // keeps the chevron buttons / edge fades in step with the real scroll
+    // position and width (ResizeObserver, so an LMS sidebar opening or
+    // closing, zoom and orientation changes all count), keeps the active
+    // pill in view on load, and makes the mobile section selector behave
+    // like a menu (Escape, outside click, arrow keys).
+    function initSectionNav() {
+        var nav = document.querySelector('[data-gmf-section-nav]');
+        if (!nav) return;
+        var viewport = nav.querySelector('[data-gmf-nav-viewport]');
+        var leftBtn = nav.querySelector('[data-gmf-nav-scroll="-1"]');
+        var rightBtn = nav.querySelector('[data-gmf-nav-scroll="1"]');
+        var active = viewport.querySelector('a[aria-current="page"]');
+        var EDGE = 56; // space kept clear of an arrow + fade when revealing a pill
+
+        function behavior() {
+            return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+        }
+
+        // Fades blend into whatever the LMS paints behind the nav.
+        (function matchBackground() {
+            for (var el = nav.parentElement; el; el = el.parentElement) {
+                var bg = window.getComputedStyle(el).backgroundColor;
+                if (bg && bg !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(bg)) {
+                    nav.style.setProperty('--gmf-nav-bg', bg);
+                    return;
+                }
+            }
+        })();
+
+        function update() {
+            var max = viewport.scrollWidth - viewport.clientWidth;
+            var scrollable = viewport.clientWidth > 0 && max > 1;
+            var moreLeft = scrollable && viewport.scrollLeft > 1;
+            var moreRight = scrollable && viewport.scrollLeft < max - 1;
+            nav.classList.toggle('is-scrollable', scrollable);
+            nav.classList.toggle('has-more-left', moreLeft);
+            nav.classList.toggle('has-more-right', moreRight);
+            // Don't strand keyboard focus on an arrow that is about to hide.
+            var focused = document.activeElement;
+            leftBtn.hidden = !moreLeft;
+            rightBtn.hidden = !moreRight;
+            if (focused === leftBtn && !moreLeft) (moreRight ? rightBtn : viewport.querySelector('a')).focus();
+            if (focused === rightBtn && !moreRight) (moreLeft ? leftBtn : viewport.querySelector('li:last-child a')).focus();
+        }
+
+        function reveal(link, animate) {
+            var start = link.offsetLeft;
+            var end = start + link.offsetWidth;
+            var target = null;
+            if (start - EDGE < viewport.scrollLeft) target = start - EDGE;
+            else if (end + EDGE > viewport.scrollLeft + viewport.clientWidth) target = end + EDGE - viewport.clientWidth;
+            if (target !== null) viewport.scrollTo({ left: Math.max(0, target), behavior: animate ? behavior() : 'auto' });
+        }
+
+        var frame = 0;
+        viewport.addEventListener('scroll', function () {
+            if (frame) return;
+            frame = window.requestAnimationFrame(function () { frame = 0; update(); });
+        }, { passive: true });
+
+        [leftBtn, rightBtn].forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var step = Math.max(viewport.clientWidth * 0.7, 160);
+                viewport.scrollBy({ left: step * Number(btn.getAttribute('data-gmf-nav-scroll')), behavior: behavior() });
+            });
+        });
+
+        // Tabbing onto a pill hidden behind an arrow/fade brings it clear.
+        viewport.addEventListener('focusin', function (event) {
+            if (event.target.matches('a')) reveal(event.target, false);
+        });
+
+        // Is the pill fully visible and not under an arrow button?
+        function isClear(link) {
+            var max = viewport.scrollWidth - viewport.clientWidth;
+            var start = link.offsetLeft - viewport.scrollLeft;
+            var end = start + link.offsetWidth;
+            var leftInset = viewport.scrollLeft > 1 ? 40 : 0;
+            var rightInset = viewport.scrollLeft < max - 1 ? 40 : 0;
+            return start >= leftInset - 1 && end <= viewport.clientWidth - rightInset + 1;
+        }
+
+        // Whenever the rail (re)appears or changes width: bring the active
+        // pill into view the first time it has a width, and keep it in view
+        // across resizes if it was in view before (so a user who scrolled
+        // away is left alone); then refresh the arrows and fades.
+        var lastWidth = 0;
+        var activeWasClear = true;
+        function measure() {
+            var width = viewport.clientWidth;
+            if (width && active && (!lastWidth || activeWasClear)) reveal(active, false);
+            lastWidth = width;
+            update();
+            if (width && active) activeWasClear = isClear(active);
+        }
+        viewport.addEventListener('scroll', function () {
+            if (active && viewport.clientWidth) activeWasClear = isClear(active);
+        }, { passive: true });
+        if (window.ResizeObserver) {
+            var observer = new ResizeObserver(measure);
+            observer.observe(viewport);
+            observer.observe(viewport.firstElementChild);
+        } else {
+            window.addEventListener('resize', measure);
+        }
+        measure();
+
+        // Mobile section selector (<details>): native Enter/Space toggling,
+        // plus Escape / outside click to close and arrow-key movement.
+        var select = nav.querySelector('[data-gmf-nav-select]');
+        if (!select) return;
+        var summary = select.querySelector('summary');
+        var options = [].slice.call(select.querySelectorAll('.gmf-section-nav__option'));
+        function close(focusSummary) {
+            select.open = false;
+            if (focusSummary) summary.focus();
+        }
+        document.addEventListener('click', function (event) {
+            if (select.open && !select.contains(event.target)) close(false);
+        });
+        select.addEventListener('keydown', function (event) {
+            var index = options.indexOf(document.activeElement);
+            var next = null;
+            if (event.key === 'Escape' && select.open) {
+                event.preventDefault();
+                close(true);
+                return;
+            }
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                event.preventDefault();
+                if (!select.open) select.open = true;
+                if (index === -1) next = options.filter(function (o) { return o.classList.contains('is-active'); })[0] || options[0];
+                else next = options[(index + (event.key === 'ArrowDown' ? 1 : options.length - 1)) % options.length];
+            } else if (select.open && event.key === 'Home') next = options[0];
+            else if (select.open && event.key === 'End') next = options[options.length - 1];
+            if (next) {
+                event.preventDefault();
+                next.focus();
+            }
+        });
+        select.addEventListener('focusout', function (event) {
+            if (select.open && event.relatedTarget && !select.contains(event.relatedTarget)) close(false);
+        });
+    }
+
     function escapeHtml(value) {
         var div = document.createElement('div');
         div.textContent = value;
@@ -321,6 +470,7 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         initTabs(document);
+        initSectionNav();
         initModals(document);
         refreshIcons();
     });

@@ -1,99 +1,215 @@
 <?php
 defined('IN_FORMA') or exit('Direct access is forbidden.');
-$gmfTitle = 'Hub'; $gmfSubtitle = 'Your gamification overview.';
-include __DIR__ . '/partials/_page-open.php';
-$level = $learner['level'];
-$next = \Plugin\Gamification\Support\GamificationMockData::nextLevel($level);
-$pct = $next ? min(100, round((($learner['xp'] - $level['min_xp']) / max(1, $next['min_xp'] - $level['min_xp'])) * 100)) : 100;
-?>
-<div class="gmf-hero">
-    <div class="gmf-hero__top">
-        <div>
-            <p class="gmf-hero__level">Level <?= (int)$level['number'] ?> &mdash; <?= gmf_e($level['name']) ?></p>
-            <p class="gmf-hero__xp"><?= number_format($learner['xp']) ?> XP</p>
-        </div>
-        <div class="gmf-hero__actions">
-            <a class="gmf-btn" style="background:#fff;color:var(--gmf-primary-ink);" href="index.php?r=lms/gamification/challenges"><i data-lucide="flag" aria-hidden="true"></i> Continue Challenge</a>
-            <a class="gmf-btn gmf-btn--outline" style="border-color:rgba(255,255,255,.6);color:#fff;" href="index.php?r=lms/gamification/activity"><i data-lucide="check" aria-hidden="true"></i> Log Today's Learning</a>
-        </div>
-    </div>
-    <div class="gmf-progress"><div class="gmf-progress__bar" style="width:<?= $pct ?>%"></div></div>
-    <div class="gmf-hero__meta"><span><?= number_format($learner['xp']) ?> / <?= $next ? number_format($next['min_xp']) . ' XP to ' . gmf_e($next['name']) : 'Max level reached' ?></span><span><?= $pct ?>%</span></div>
-    <div class="gmf-hero__stats">
-        <div class="gmf-hero__stat"><span>Rank</span><strong>#<?= (int)$learner['rank'] ?></strong></div>
-        <div class="gmf-hero__stat"><span>Streak</span><strong><i data-lucide="flame" aria-hidden="true" style="width:14px;height:14px;"></i> <?= (int)$learner['streak'] ?> days</strong></div>
-        <div class="gmf-hero__stat"><span>Badges</span><strong><?= (int)$learner['badges'] ?></strong></div>
-        <div class="gmf-hero__stat"><span>Achievements</span><strong><?= (int)$learner['achievements'] ?></strong></div>
-    </div>
-</div>
 
-<div class="gmf-grid gmf-grid--sidebar">
-    <div>
-        <?php if ($challenges): $c = $challenges[0]; ?>
-        <section class="gmf-card" style="margin-bottom:16px;">
-            <div class="gmf-card__header"><div><h3>Featured Challenge</h3><p><?= gmf_e($c['title']) ?></p></div><a class="gmf-card__link" href="index.php?r=lms/gamification/challenges">All Challenges &rarr;</a></div>
-            <p class="gmf-muted" style="font-size:13px;"><?= gmf_e($c['description']) ?></p>
-            <div class="gmf-progress"><div class="gmf-progress__bar" style="width:<?= $c['target'] ? min(100, round(($c['progress'] / $c['target']) * 100)) : 0 ?>%"></div></div>
-            <div class="gmf-progress__label"><span><?= (int)$c['progress'] ?> / <?= (int)$c['target'] ?></span><span>+<?= (int)$c['reward_xp'] ?> XP</span></div>
-        </section>
+use Plugin\Gamification\Support\GamificationMockData;
+
+// Learner Hub: level / XP card, compact summary cards, then a 2/3 + 1/3 grid
+// (Featured Challenge, Seven-Day Streak, Recent Activity | Mini Leaderboard,
+// Recent Badges). Every value comes from GamificationMockData::learnerHub();
+// a section whose module is switched off arrives as false / null / [] and is
+// left out, and empty data gets a short empty state instead.
+$gmfTitle = 'Hub';
+$gmfSubtitle = 'Your gamification overview.';
+include __DIR__ . '/partials/_page-open.php';
+
+$points = GamificationMockData::terminology()['plural'];
+$challengeIcons = ['Streak' => 'flame', 'Score' => 'target', 'Milestone' => 'flag', 'First to Complete' => 'trophy'];
+$activityIcons = [
+    'xp' => ['zap', 'green'], 'badge' => ['award', 'blue'], 'challenge' => ['flag', 'cyan'],
+    'level' => ['crown', 'yellow'], 'achievement' => ['trophy', 'orange'],
+];
+$thisMonth = static fn(int $n, string $none): string => $n > 0 ? '+' . $n . ' this month' : $none;
+
+$stats = [];
+if ($rank !== false) {
+    $stats[] = ['Rank', $rank ? '#' . $rank : '—', $rank ? 'Out of ' . number_format($rankedTotal) . ' learners' : 'Not ranked yet', 'trophy', 'amber'];
+}
+if ($streak) {
+    $stats[] = ['Learning Streak', $streak['current'] . ($streak['current'] === 1 ? ' day' : ' days'), $streak['current'] > 0 ? 'Keep it going!' : 'Complete an activity to start one', 'flame', 'red'];
+}
+$stats[] = ['Badges', (string)$badgeCount, $badgeCount ? $thisMonth($badgesThisMonth, 'None new this month') : 'Earn your first badge', 'star', 'blue'];
+if ($achievementCount !== null) {
+    $stats[] = ['Achievements', (string)$achievementCount, $achievementCount ? $thisMonth($achievementsThisMonth, 'None new this month') : 'Unlock your first achievement', 'medal', 'purple'];
+}
+$challengePct = static fn(array $c): int => $c['target'] ? (int)min(100, round($c['progress'] * 100 / $c['target'])) : 0;
+?>
+<div class="gmf-hub">
+<section class="gmf-hub-hero" aria-labelledby="gmf-hub-level">
+    <div class="gmf-hub-hero__emblem" aria-hidden="true">
+        <span class="gmf-hub-hero__shield"><i data-lucide="<?= gmf_e($level['icon']) ?>"></i></span>
+        <i data-lucide="sparkle" class="gmf-hub-hero__spark gmf-hub-hero__spark--1"></i>
+        <i data-lucide="sparkle" class="gmf-hub-hero__spark gmf-hub-hero__spark--2"></i>
+        <i data-lucide="sparkle" class="gmf-hub-hero__spark gmf-hub-hero__spark--3"></i>
+    </div>
+    <div class="gmf-hub-hero__body">
+        <p class="gmf-hub-hero__level" id="gmf-hub-level">Level <?= (int)$level['number'] ?> &mdash; <?= gmf_e($level['name']) ?></p>
+        <p class="gmf-hub-hero__xp"><?= gmf_e(GamificationMockData::formatXp($learner['xp'])) ?></p>
+        <p class="gmf-hub-hero__next">
+            <?php if ($nextLevel): ?>
+                <?= number_format($learner['xp']) ?> / <?= gmf_e(GamificationMockData::formatXp($nextLevel['min_xp'])) ?> to <?= gmf_e($nextLevel['name']) ?>
+            <?php else: ?>
+                Maximum level reached
+            <?php endif; ?>
+        </p>
+    </div>
+    <?php if ($resumeChallenge): ?>
+        <a class="gmf-btn gmf-btn--outline gmf-hub-hero__cta" href="index.php?r=lms/gamification/challenges#gmf-challenge-<?= (int)$resumeChallenge['id'] ?>" aria-label="Continue challenge: <?= gmf_e($resumeChallenge['title']) ?>">
+            <i data-lucide="flag" aria-hidden="true"></i> Continue Challenge <i data-lucide="arrow-right" aria-hidden="true"></i>
+        </a>
+    <?php endif; ?>
+    <div class="gmf-hub-hero__progress">
+        <div class="gmf-hub-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= (int)$levelProgress ?>" aria-label="<?= $nextLevel ? 'Progress to ' . gmf_e($nextLevel['name']) : 'Level progress' ?>"><span style="width:<?= (int)$levelProgress ?>%"></span></div>
+        <span class="gmf-hub-hero__pct"><?= (int)$levelProgress ?>%</span>
+    </div>
+</section>
+
+<section class="gmf-hub-stats" aria-label="Your progress">
+    <?php foreach ($stats as [$label, $value, $context, $icon, $tone]): ?>
+        <div class="gmf-hub-stat">
+            <span class="gmf-hub-stat__icon gmf-pastel-<?= gmf_e($tone) ?>" aria-hidden="true"><i data-lucide="<?= gmf_e($icon) ?>"></i></span>
+            <div class="gmf-hub-stat__body">
+                <p class="gmf-hub-stat__label"><?= gmf_e($label) ?></p>
+                <p class="gmf-hub-stat__value"><?= gmf_e($value) ?></p>
+                <p class="gmf-hub-stat__context"><?= gmf_e($context) ?></p>
+            </div>
+        </div>
+    <?php endforeach; ?>
+</section>
+
+<div class="gmf-hub-grid">
+    <div class="gmf-hub-col">
+        <?php if ($featuredChallenge !== false): ?>
+            <section class="gmf-card gmf-hub-card" aria-labelledby="gmf-hub-challenge-title">
+                <div class="gmf-hub-card__head">
+                    <h3 id="gmf-hub-challenge-title">Featured Challenge</h3>
+                    <a class="gmf-hub-link" href="index.php?r=lms/gamification/challenges">All Challenges <i data-lucide="arrow-right" aria-hidden="true"></i></a>
+                </div>
+                <?php if ($featuredChallenge): $c = $featuredChallenge; $pct = $challengePct($c); ?>
+                    <div class="gmf-hub-challenge">
+                        <div class="gmf-hub-challenge__main">
+                            <span class="gmf-hub-tag"><i data-lucide="<?= gmf_e($challengeIcons[$c['type']] ?? 'flag') ?>" aria-hidden="true"></i> <?= gmf_e($c['type']) ?></span>
+                            <h4 class="gmf-hub-challenge__title"><?= gmf_e($c['title']) ?></h4>
+                            <p class="gmf-hub-challenge__desc"><?= gmf_e($c['description']) ?></p>
+                        </div>
+                        <div class="gmf-hub-reward">
+                            <i data-lucide="trophy" aria-hidden="true"></i>
+                            <div>
+                                <strong>+<?= gmf_e(GamificationMockData::formatXp($c['reward_xp'])) ?></strong>
+                                <?php if ($c['reward_badge']): ?><span><?= gmf_e($c['reward_badge']) ?></span><?php endif; ?>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="gmf-hub-progress-meta"><span><?= (int)$c['progress'] ?> / <?= (int)$c['target'] ?> <?= gmf_e($c['unit'] ?? '') ?></span><span><?= $pct ?>%</span></div>
+                    <div class="gmf-hub-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= $pct ?>" aria-label="<?= gmf_e($c['title']) ?> progress"><span style="width:<?= $pct ?>%"></span></div>
+                <?php else: ?>
+                    <p class="gmf-hub-empty"><i data-lucide="flag" aria-hidden="true"></i> No active challenges right now. <a href="index.php?r=lms/gamification/challenges">See upcoming challenges</a></p>
+                <?php endif; ?>
+            </section>
         <?php endif; ?>
 
-        <section class="gmf-card" style="margin-bottom:16px;">
-            <div class="gmf-card__header"><div><h3>Seven-Day Streak</h3></div></div>
-            <div class="gmf-streak-week">
-                <?php foreach ($streakWeek as $i => $done): ?>
-                    <span class="<?= $done ? 'is-done' : '' ?>"><i data-lucide="<?= $done ? 'flame' : 'circle' ?>" aria-hidden="true" style="width:16px;height:16px;"></i></span>
-                <?php endforeach; ?>
-            </div>
-        </section>
+        <?php if ($streak): ?>
+            <section class="gmf-card gmf-hub-card" aria-labelledby="gmf-hub-streak-title">
+                <div class="gmf-hub-card__head">
+                    <h3 id="gmf-hub-streak-title">Seven-Day Streak</h3>
+                    <span class="gmf-hub-streak__longest">Longest: <?= (int)$streak['longest'] ?> <?= $streak['longest'] === 1 ? 'day' : 'days' ?></span>
+                </div>
+                <ol class="gmf-hub-week">
+                    <?php foreach ($streak['days'] as $day):
+                        $status = $day['state'] === 'done' ? 'completed' : ($day['state'] === 'missed' ? 'no activity' : 'upcoming'); ?>
+                        <li class="gmf-hub-week__day is-<?= gmf_e($day['state']) ?><?= $day['today'] ? ' is-today' : '' ?>">
+                            <span class="gmf-hub-week__label" aria-hidden="true"><?= gmf_e($day['label']) ?></span>
+                            <span class="gmf-hub-week__cell" aria-hidden="true">
+                                <?php if ($day['state'] === 'done'): ?>
+                                    <span class="gmf-hub-week__mark"><i data-lucide="check"></i></span>
+                                <?php elseif ($day['today']): ?>
+                                    <span class="gmf-hub-week__mark">Today</span>
+                                <?php else: ?>
+                                    <span class="gmf-hub-week__mark"></span>
+                                <?php endif; ?>
+                            </span>
+                            <span class="gmf-sr-only"><?= gmf_e(($day['today'] ? 'Today, ' : '') . $day['name'] . ': ' . ($day['today'] && $day['state'] !== 'done' ? 'no activity yet' : $status)) ?></span>
+                        </li>
+                    <?php endforeach; ?>
+                </ol>
+            </section>
+        <?php endif; ?>
 
-        <section class="gmf-card">
-            <div class="gmf-card__header"><div><h3>Recent Activity</h3></div><a class="gmf-card__link" href="index.php?r=lms/gamification/activity">View All &rarr;</a></div>
-            <div class="gmf-timeline">
-                <?php foreach ($activity as $item): ?>
-                    <div class="gmf-timeline__item">
-                        <span class="gmf-timeline__icon"><i data-lucide="<?= $item['kind'] === 'xp' ? 'zap' : ($item['kind'] === 'badge' ? 'medal' : ($item['kind'] === 'level' ? 'crown' : ($item['kind'] === 'achievement' ? 'trophy' : 'flag'))) ?>" aria-hidden="true"></i></span>
-                        <span class="gmf-timeline__body"><span class="gmf-timeline__title"><?= gmf_e($item['title']) ?></span><span class="gmf-timeline__desc"><?= gmf_e($item['detail']) ?></span></span>
-                        <span class="gmf-timeline__time"><?= gmf_e(date('M j', strtotime($item['at']))) ?></span>
-                    </div>
-                <?php endforeach; ?>
+        <section class="gmf-card gmf-hub-card" aria-labelledby="gmf-hub-activity-title">
+            <div class="gmf-hub-card__head">
+                <h3 id="gmf-hub-activity-title">Recent Activity</h3>
+                <a class="gmf-hub-link" href="index.php?r=lms/gamification/activity">View All <i data-lucide="arrow-right" aria-hidden="true"></i></a>
             </div>
+            <?php if ($activity): ?>
+                <ul class="gmf-hub-activity">
+                    <?php foreach ($activity as $item): [$icon, $tone] = $activityIcons[$item['kind']] ?? ['sparkles', 'slate']; ?>
+                        <li>
+                            <span class="gmf-hub-activity__icon gmf-pastel-<?= gmf_e($tone) ?>" aria-hidden="true"><i data-lucide="<?= gmf_e($icon) ?>"></i></span>
+                            <span class="gmf-hub-activity__text"><strong><?= gmf_e($item['title']) ?></strong> <span><?= gmf_e($item['detail']) ?></span></span>
+                            <time class="gmf-hub-activity__time" datetime="<?= gmf_e(date('c', strtotime($item['at']))) ?>"><?= gmf_e(date('M j', strtotime($item['at']))) ?></time>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php else: ?>
+                <p class="gmf-hub-empty"><i data-lucide="history" aria-hidden="true"></i> No activity yet &mdash; complete a course, quiz or poll to earn <?= gmf_e($points) ?>.</p>
+            <?php endif; ?>
         </section>
     </div>
 
-    <aside>
-        <section class="gmf-card" style="margin-bottom:16px;">
-            <div class="gmf-card__header"><div><h3>Mini Leaderboard</h3></div><a class="gmf-card__link" href="index.php?r=lms/gamification/leaderboard">Full Leaderboard &rarr;</a></div>
-            <?php foreach ($leaderboard as $row): ?>
-                <div style="display:flex;align-items:center;gap:8px;padding:6px 0;">
-                    <span class="gmf-rank gmf-rank--<?= (int)$row['rank'] ?>"><?= (int)$row['rank'] ?></span>
-                    <span class="gmf-avatar"><?= gmf_e($row['initials']) ?></span>
-                    <span style="flex:1;font-size:13px;"><?= gmf_e($row['name']) ?></span>
-                    <span class="gmf-xp-pill"><?= number_format($row['xp']) ?></span>
+    <div class="gmf-hub-col">
+        <?php if ($rank !== false): ?>
+            <section class="gmf-card gmf-hub-card" aria-labelledby="gmf-hub-leaders-title">
+                <div class="gmf-hub-card__head">
+                    <h3 id="gmf-hub-leaders-title">Mini Leaderboard</h3>
+                    <a class="gmf-hub-link" href="index.php?r=lms/gamification/leaderboard">Full Leaderboard <i data-lucide="arrow-right" aria-hidden="true"></i></a>
                 </div>
-            <?php endforeach; ?>
-            <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed var(--gmf-border);margin-top:6px;">
-                <span class="gmf-rank">#<?= (int)$learner['rank'] ?></span>
-                <span class="gmf-avatar"><?= gmf_e($learner['initials']) ?></span>
-                <span style="flex:1;font-size:13px;font-weight:700;">You</span>
-                <span class="gmf-xp-pill"><?= number_format($learner['xp']) ?></span>
-            </div>
-        </section>
+                <?php if ($leaders): ?>
+                    <ol class="gmf-hub-leaders">
+                        <?php foreach ($leaders as $row): $isYou = $you && $row['id'] === $you['id']; ?>
+                            <li class="<?= $isYou ? 'is-you' : '' ?>"<?= $isYou ? ' aria-current="true"' : '' ?>>
+                                <span class="gmf-rank gmf-rank--<?= (int)$row['rank'] ?>"><?= (int)$row['rank'] ?></span>
+                                <span class="gmf-avatar"><?= gmf_e($row['initials']) ?></span>
+                                <span class="gmf-hub-leaders__name"><?= $isYou ? 'You' : gmf_e($row['name']) ?></span>
+                                <span class="gmf-hub-leaders__xp"><?= number_format($row['xp']) ?></span>
+                            </li>
+                        <?php endforeach; ?>
+                        <?php if ($you && $you['rank'] > count($leaders)): ?>
+                            <li class="is-you gmf-hub-leaders__you" aria-current="true">
+                                <span class="gmf-hub-leaders__rank">#<?= (int)$you['rank'] ?></span>
+                                <span class="gmf-avatar"><?= gmf_e($you['initials']) ?></span>
+                                <span class="gmf-hub-leaders__name">You</span>
+                                <span class="gmf-hub-leaders__xp"><?= number_format($you['xp']) ?></span>
+                            </li>
+                        <?php endif; ?>
+                    </ol>
+                    <?php if (!$you): ?>
+                        <p class="gmf-hub-empty gmf-hub-empty--note">You're not on the leaderboard yet &mdash; earn <?= gmf_e($points) ?> to join it.</p>
+                    <?php endif; ?>
+                <?php else: ?>
+                    <p class="gmf-hub-empty"><i data-lucide="trophy" aria-hidden="true"></i> No one is ranked yet.</p>
+                <?php endif; ?>
+            </section>
+        <?php endif; ?>
 
-        <section class="gmf-card">
-            <div class="gmf-card__header"><div><h3>Recent Badges</h3></div><a class="gmf-card__link" href="index.php?r=lms/gamification/badges">All Badges &rarr;</a></div>
-            <div class="gmf-grid gmf-grid--2">
-                <?php foreach ($badges as $badge): ?>
-                    <div class="gmf-badge-card" style="padding:10px;"><span class="gmf-badge-card__icon" style="width:40px;height:40px;margin-bottom:6px;"><i data-lucide="<?= gmf_e($badge['icon']) ?>" aria-hidden="true" style="width:18px;height:18px;"></i></span><div style="font-size:11.5px;font-weight:700;"><?= gmf_e($badge['name']) ?></div></div>
-                <?php endforeach; ?>
+        <section class="gmf-card gmf-hub-card" aria-labelledby="gmf-hub-badges-title">
+            <div class="gmf-hub-card__head">
+                <h3 id="gmf-hub-badges-title">Recent Badges</h3>
+                <a class="gmf-hub-link" href="index.php?r=lms/gamification/badges">All Badges <i data-lucide="arrow-right" aria-hidden="true"></i></a>
             </div>
+            <?php if ($recentBadges): ?>
+                <ul class="gmf-hub-badges">
+                    <?php foreach ($recentBadges as $badge): ?>
+                        <li class="gmf-hub-badge">
+                            <span class="gmf-hub-badge__icon gmf-pastel-<?= gmf_e($badge['tone']) ?>" aria-hidden="true"><i data-lucide="<?= gmf_e($badge['icon']) ?>"></i></span>
+                            <span class="gmf-hub-badge__name"><?= gmf_e($badge['name']) ?></span>
+                            <span class="gmf-hub-badge__rarity"><?= gmf_e($badge['rarity']) ?></span>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php else: ?>
+                <p class="gmf-hub-empty"><i data-lucide="award" aria-hidden="true"></i> No badges yet &mdash; <a href="index.php?r=lms/gamification/badges">see what you can earn</a></p>
+            <?php endif; ?>
         </section>
-
-        <section class="gmf-card" style="margin-top:16px;">
-            <div class="gmf-card__header"><div><h3>Main Dashboard Widget &mdash; Preview</h3><p>This is what appears on your LMS dashboard.</p></div></div>
-            <p class="gmf-muted" style="font-size:12px;margin:0 0 10px;"><i data-lucide="info" aria-hidden="true" style="width:13px;height:13px;"></i> Shown here as a preview only in Phase 2 &mdash; embedding it on the real LMS homepage needs a small, separately-approved change (see Event.php).</p>
-            <?php echo gmf_dashboard_widget_html($learner); ?>
-        </section>
-    </aside>
+    </div>
+</div>
 </div>
 <?php include __DIR__ . '/partials/_page-close.php'; ?>

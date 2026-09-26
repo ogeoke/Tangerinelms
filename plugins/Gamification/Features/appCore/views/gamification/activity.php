@@ -31,31 +31,33 @@ $count = count($transactions);
         </div>
     </div>
 
-    <div class="gmf-manage-card__tools gmf-list-toolbar gmf-ledger__toolbar">
-        <label class="gmf-search-field">
-            <i data-lucide="search" aria-hidden="true"></i>
-            <input type="search" id="gmf-ledger-search" placeholder="Search by learner, source or rule&hellip;" aria-label="Search by learner, source or rule" autocomplete="off">
-        </label>
-        <select id="gmf-ledger-status" class="gmf-manage-card__filter" aria-label="Filter by status">
-            <option value="">All statuses</option>
-            <?php foreach ($statuses as $status): ?><option value="<?= gmf_e($status) ?>"><?= gmf_e($status) ?></option><?php endforeach; ?>
-        </select>
-        <select id="gmf-ledger-type" class="gmf-manage-card__filter" aria-label="Filter by reward type">
-            <option value="">All reward types</option>
-            <?php foreach ($rewardTypes as $type): ?><option value="<?= gmf_e($type) ?>"><?= gmf_e($type) ?></option><?php endforeach; ?>
-        </select>
-        <select id="gmf-ledger-tenant" class="gmf-manage-card__filter" aria-label="Filter by tenant">
-            <option value="">All tenants</option>
-            <?php foreach ($tenants as $tenant): ?><option value="<?= gmf_e($tenant) ?>"><?= gmf_e($tenant) ?></option><?php endforeach; ?>
-        </select>
-        <div class="gmf-date-range" role="group" aria-label="Date range">
-            <i data-lucide="calendar" aria-hidden="true"></i>
-            <input type="date" id="gmf-ledger-from" aria-label="Start date">
-            <span aria-hidden="true">&ndash;</span>
-            <input type="date" id="gmf-ledger-to" aria-label="End date">
+    <div class="gmf-toolbar">
+        <div class="gmf-toolbar__row">
+            <label class="gmf-search-field">
+                <i data-lucide="search" aria-hidden="true"></i>
+                <input type="search" id="gmf-ledger-search" placeholder="Search by learner, source or rule&hellip;" aria-label="Search by learner, source or rule" autocomplete="off">
+            </label>
+            <select id="gmf-ledger-status" class="gmf-manage-card__filter" aria-label="Filter by status">
+                <option value="">All statuses</option>
+                <?php foreach ($statuses as $status): ?><option value="<?= gmf_e($status) ?>"><?= gmf_e($status) ?></option><?php endforeach; ?>
+            </select>
+            <select id="gmf-ledger-type" class="gmf-manage-card__filter" aria-label="Filter by reward type">
+                <option value="">All reward types</option>
+                <?php foreach ($rewardTypes as $type): ?><option value="<?= gmf_e($type) ?>"><?= gmf_e($type) ?></option><?php endforeach; ?>
+            </select>
+            <select id="gmf-ledger-tenant" class="gmf-manage-card__filter" aria-label="Filter by tenant">
+                <option value="">All tenants</option>
+                <?php foreach ($tenants as $tenant): ?><option value="<?= gmf_e($tenant) ?>"><?= gmf_e($tenant) ?></option><?php endforeach; ?>
+            </select>
         </div>
-        <div class="gmf-list-toolbar__sort">
-            <select id="gmf-ledger-sort" class="gmf-manage-card__filter" aria-label="Sort transactions">
+        <div class="gmf-toolbar__row">
+            <div class="gmf-date-range" role="group" aria-label="Date range">
+                <i data-lucide="calendar" aria-hidden="true"></i>
+                <input type="date" id="gmf-ledger-from" aria-label="Start date">
+                <span aria-hidden="true">&ndash;</span>
+                <input type="date" id="gmf-ledger-to" aria-label="End date">
+            </div>
+            <select id="gmf-ledger-sort" class="gmf-manage-card__filter gmf-toolbar__sort" aria-label="Sort transactions">
                 <option value="newest">Sort by: Newest</option>
                 <option value="oldest">Sort by: Oldest</option>
                 <option value="highest">Sort by: Highest reward</option>

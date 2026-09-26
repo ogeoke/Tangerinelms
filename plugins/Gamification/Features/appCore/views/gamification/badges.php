@@ -9,13 +9,15 @@ include __DIR__ . '/partials/_stat-cards.php';
 
 $badgeCount = count($badges);
 ?>
-<section class="gmf-card gmf-manage-card gmf-manage-card--wide-tools gmf-badges-card" aria-labelledby="gmf-badge-catalog-title">
+<section class="gmf-card gmf-manage-card" aria-labelledby="gmf-badge-catalog-title">
     <div class="gmf-card__header gmf-manage-card__header">
         <div>
             <h3 id="gmf-badge-catalog-title">Badge Catalog</h3>
             <p>Create, edit and organize badges to recognize learner achievements.</p>
         </div>
-        <div class="gmf-manage-card__tools">
+    </div>
+    <div class="gmf-toolbar">
+        <div class="gmf-toolbar__row">
             <label class="gmf-search-field">
                 <i data-lucide="search" aria-hidden="true"></i>
                 <input type="search" id="gmf-badges-search" placeholder="Search badges&hellip;" aria-label="Search badges" autocomplete="off">
@@ -32,7 +34,7 @@ $badgeCount = count($badges);
                     <option value="<?= gmf_e($rarity) ?>"><?= gmf_e($rarity) ?></option>
                 <?php endforeach; ?>
             </select>
-            <button type="button" class="gmf-btn gmf-manage-card__create" data-gmf-open-modal="gmf-modal-badge"><i data-lucide="plus" aria-hidden="true"></i> Create Badge</button>
+            <button type="button" class="gmf-btn gmf-toolbar__action" data-gmf-open-modal="gmf-modal-badge"><i data-lucide="plus" aria-hidden="true"></i> Create Badge</button>
         </div>
     </div>
 

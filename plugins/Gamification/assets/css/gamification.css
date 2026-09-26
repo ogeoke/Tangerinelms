@@ -1421,63 +1421,102 @@
     }
 }
 
-/* Badge Catalog toolbar: the full-width variant above with fixed-width
-   filters. Search takes whatever the row has left, the two filters stay
-   220px and Create keeps its content width at the right edge; all four
-   share one 40px height. Sized by the toolbar's own width (container
-   query, so an open LMS sidebar counts): under 900px search gets its own
-   line and the filters share the next with Create; under 560px everything
-   stacks at full width. */
-.gmf-badges-card .gmf-manage-card__tools {
-    container: gmf-badge-tools / inline-size;
+/* Shared filter toolbar (.gmf-toolbar) - Badges, Achievements, Activity /
+   Transactions, Event Log. A block below the card header spanning the
+   full card width, made of one or more .gmf-toolbar__row lines:
+     [ Search.................. ] [ Filter ] [ Filter ] [ Action ]
+     [ Date range.............................. ] [ Sort ]
+   The search field and the date range grow to fill the row; filter
+   selects (.gmf-manage-card__filter, no labels - "All statuses" etc.) and
+   the sort select keep a controlled 220px; a trailing action button
+   (.gmf-toolbar__action) keeps its content width at the right edge. Every
+   control is 40px tall with 10px gaps. Sized by the toolbar's own width (a
+   container query, so an open LMS sidebar counts): under 900px the search
+   takes a full line and the filters/action share the next (date range and
+   sort stay together); under 560px every control stacks at full width,
+   rows in order. */
+.gmf-toolbar {
+    container: gmf-toolbar / inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
 }
 
-.gmf-badges-card .gmf-manage-card__tools .gmf-search-field {
+.gmf-toolbar__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.gmf-toolbar__row > * {
     box-sizing: border-box;
-    flex: 1 1 280px;
-    min-width: 280px;
     height: 40px;
+    margin: 0;
 }
 
-.gmf-badges-card .gmf-manage-card__tools .gmf-search-field input {
+.gmf-toolbar .gmf-search-field {
+    flex: 1 1 280px;
+    min-width: 0;
+    max-width: none;
+    padding: 0 12px;
+}
+
+.gmf-toolbar .gmf-search-field input {
     height: 100%;
 }
 
-.gmf-badges-card .gmf-manage-card__filter {
-    box-sizing: border-box;
+.gmf-toolbar .gmf-search-field svg {
+    width: 16px;
+    height: 16px;
+    color: var(--gmf-ink-soft);
+    flex-shrink: 0;
+}
+
+.gmf-toolbar .gmf-manage-card__filter {
     flex: 0 0 220px;
+    min-width: 0;
     height: 40px;
 }
 
-.gmf-badges-card .gmf-manage-card__create {
-    box-sizing: border-box;
-    height: 40px;
-    margin-left: 0;
+.gmf-toolbar .gmf-toolbar__sort {
+    flex: 0 0 220px;
 }
 
-@container gmf-badge-tools (max-width: 900px) {
-    .gmf-badges-card .gmf-manage-card__tools .gmf-search-field {
+.gmf-toolbar__action {
+    flex: 0 0 auto;
+}
+
+.gmf-toolbar .gmf-date-range {
+    flex: 1 1 280px;
+    min-width: 0;
+    height: 40px;
+}
+
+/* The field grows; the two dates keep a natural width inside it. */
+.gmf-toolbar .gmf-date-range input {
+    flex: 0 1 150px;
+    width: auto;
+    min-width: 0;
+}
+
+@container gmf-toolbar (max-width: 900px) {
+    .gmf-toolbar .gmf-search-field {
         flex-basis: 100%;
-        min-width: 0;
     }
 
-    .gmf-badges-card .gmf-manage-card__filter {
+    .gmf-toolbar .gmf-manage-card__filter:not(.gmf-toolbar__sort) {
         flex: 1 1 160px;
-        min-width: 0;
-    }
-
-    .gmf-badges-card .gmf-manage-card__create {
-        flex: 0 0 auto;
     }
 }
 
-@container gmf-badge-tools (max-width: 560px) {
-    .gmf-badges-card .gmf-manage-card__filter,
-    .gmf-badges-card .gmf-manage-card__create {
+@container gmf-toolbar (max-width: 560px) {
+    .gmf-toolbar .gmf-toolbar__row > * {
         flex: 1 1 100%;
     }
 
-    .gmf-badges-card .gmf-manage-card__create {
+    .gmf-toolbar__action {
         justify-content: center;
     }
 }
@@ -2392,8 +2431,8 @@
 }
 
 /* -------------------------------------------------------------------- Activity / Transactions (admin)
-   One ledger card: header actions (Export, "..."), the shared
-   .gmf-list-toolbar with a combined date range, and a compact, data-first
+   One ledger card: header actions (Export, "..."), the shared two-row
+   .gmf-toolbar (filters, then date range + sort), and a compact, data-first
    table (learner avatar cells shared with Learners, reward pills, status
    pills). Inspect is a small read-only dialog. */
 
@@ -2408,11 +2447,6 @@
     height: 38px;
     justify-content: center;
     border: 1px solid var(--gmf-border);
-}
-
-.gmf-ledger__toolbar .gmf-search-field {
-    flex: 1 1 260px;
-    max-width: 380px;
 }
 
 .gmf-date-range {
@@ -2596,25 +2630,9 @@
     }
 }
 
-@media (max-width: 1200px) {
-    .gmf-ledger__toolbar .gmf-list-toolbar__sort {
-        margin-left: 0;
-    }
-}
-
 @media (max-width: 720px) {
     .gmf-ledger .gmf-manage-card__header {
         align-items: flex-start;
-    }
-
-    .gmf-date-range {
-        flex: 1 1 100%;
-    }
-
-    .gmf-date-range input {
-        flex: 1;
-        width: auto;
-        min-width: 0;
     }
 
     .gmf-ledger-table {
@@ -2641,7 +2659,7 @@
 
 /* -------------------------------------------------------------------- Event Log (admin)
    Builds on the Activity / Transactions ledger card (.gmf-ledger,
-   .gmf-ledger__toolbar, .gmf-date-range, reward pills) and its details
+   .gmf-toolbar, .gmf-date-range, reward pills) and its details
    dialog (.gmf-modal--transaction). Adds the diagnostic banner, code-style
    event pills, multi-line context / result cells, rule evaluation blocks
    and the collapsible Raw Event Data viewer. */

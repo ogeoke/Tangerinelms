@@ -43,27 +43,29 @@ $resultChip = static fn(array $r): string => '<span class="gmf-chip gmf-chip--do
         <?php gmf_callout('info', '', '<strong>Diagnostic view</strong> &mdash; the real PHP plugin will subscribe to equivalent LMS events (see the planning document, &sect;28).', ['html' => true]); ?>
     </div>
 
-    <div class="gmf-manage-card__tools gmf-list-toolbar gmf-ledger__toolbar">
-        <label class="gmf-search-field">
-            <i data-lucide="search" aria-hidden="true"></i>
-            <input type="search" id="gmf-eventlog-search" placeholder="Search events, learners or rules&hellip;" aria-label="Search events, learners or rules" autocomplete="off">
-        </label>
-        <select id="gmf-eventlog-type" class="gmf-manage-card__filter" aria-label="Filter by event type">
-            <option value="">All event types</option>
-            <?php foreach ($categories as $category): ?><option value="<?= gmf_e($category) ?>"><?= gmf_e($category) ?></option><?php endforeach; ?>
-        </select>
-        <select id="gmf-eventlog-result" class="gmf-manage-card__filter" aria-label="Filter by result">
-            <option value="">All results</option>
-            <?php foreach ($results as $status => $label): ?><option value="<?= gmf_e($status) ?>"><?= gmf_e($label) ?></option><?php endforeach; ?>
-        </select>
-        <div class="gmf-date-range" role="group" aria-label="Date range">
-            <i data-lucide="calendar" aria-hidden="true"></i>
-            <input type="date" id="gmf-eventlog-from" aria-label="Start date">
-            <span aria-hidden="true">&ndash;</span>
-            <input type="date" id="gmf-eventlog-to" aria-label="End date">
+    <div class="gmf-toolbar">
+        <div class="gmf-toolbar__row">
+            <label class="gmf-search-field">
+                <i data-lucide="search" aria-hidden="true"></i>
+                <input type="search" id="gmf-eventlog-search" placeholder="Search events, learners or rules&hellip;" aria-label="Search events, learners or rules" autocomplete="off">
+            </label>
+            <select id="gmf-eventlog-type" class="gmf-manage-card__filter" aria-label="Filter by event type">
+                <option value="">All event types</option>
+                <?php foreach ($categories as $category): ?><option value="<?= gmf_e($category) ?>"><?= gmf_e($category) ?></option><?php endforeach; ?>
+            </select>
+            <select id="gmf-eventlog-result" class="gmf-manage-card__filter" aria-label="Filter by result">
+                <option value="">All results</option>
+                <?php foreach ($results as $status => $label): ?><option value="<?= gmf_e($status) ?>"><?= gmf_e($label) ?></option><?php endforeach; ?>
+            </select>
         </div>
-        <div class="gmf-list-toolbar__sort">
-            <select id="gmf-eventlog-sort" class="gmf-manage-card__filter" aria-label="Sort events">
+        <div class="gmf-toolbar__row">
+            <div class="gmf-date-range" role="group" aria-label="Date range">
+                <i data-lucide="calendar" aria-hidden="true"></i>
+                <input type="date" id="gmf-eventlog-from" aria-label="Start date">
+                <span aria-hidden="true">&ndash;</span>
+                <input type="date" id="gmf-eventlog-to" aria-label="End date">
+            </div>
+            <select id="gmf-eventlog-sort" class="gmf-manage-card__filter gmf-toolbar__sort" aria-label="Sort events">
                 <option value="newest">Sort by: Newest</option>
                 <option value="oldest">Sort by: Oldest</option>
             </select>

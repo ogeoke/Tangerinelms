@@ -15,7 +15,9 @@ $achievementCount = count($achievements);
             <h3 id="gmf-achievements-title">Achievements</h3>
             <p>Milestones learners work towards. A badge can be attached as the collectible.</p>
         </div>
-        <div class="gmf-manage-card__tools">
+    </div>
+    <div class="gmf-toolbar">
+        <div class="gmf-toolbar__row">
             <label class="gmf-search-field">
                 <i data-lucide="search" aria-hidden="true"></i>
                 <input type="search" id="gmf-achievements-search" placeholder="Search achievements&hellip;" aria-label="Search achievements" autocomplete="off">
@@ -25,7 +27,7 @@ $achievementCount = count($achievements);
                 <option value="active">Active</option>
                 <option value="disabled">Disabled</option>
             </select>
-            <button type="button" class="gmf-btn" data-gmf-open-modal="gmf-modal-achievement"><i data-lucide="plus" aria-hidden="true"></i> Create Achievement</button>
+            <button type="button" class="gmf-btn gmf-toolbar__action" data-gmf-open-modal="gmf-modal-achievement"><i data-lucide="plus" aria-hidden="true"></i> Create Achievement</button>
         </div>
     </div>
 

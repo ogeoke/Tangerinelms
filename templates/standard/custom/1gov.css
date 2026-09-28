@@ -1,6 +1,6 @@
 :root {
   --sidebar-background: 0 0% 100%;
-  --tw-bg-opacity: 1;
+  --bg-opacity: 1;
   --color-primary: #006D43;
   --color-primary-hover: #1E6132;
   --color-primary-selected: #D6ECDC;
@@ -3022,11 +3022,11 @@ html[data-theme="dark"] .onegov-header-separator {
   background-color: rgba(255, 255, 255, 0.15) !important;
 }
 
-/* 1Gov Unified Sidebar Background (hsl(var(--sidebar-background) / var(--tw-bg-opacity, 1))) */
+/* 1Gov Unified Sidebar Background (hsl(var(--sidebar-background) / var(--bg-opacity, 1))) */
 body.dark-skin,
 html[data-theme="dark"] {
   --sidebar-background: 240 5.9% 10%;
-  --tw-bg-opacity: 1;
+  --bg-opacity: 1;
 }
 
 body.dark-skin .onegov-general-sidebar,
@@ -3051,9 +3051,9 @@ body.dark-skin .main-sidebar .sidebar-footer,
 html[data-theme="dark"] .main-sidebar .sidebar-footer,
 body.dark-skin .sidebar-menu,
 html[data-theme="dark"] .sidebar-menu {
-  --tw-bg-opacity: 1;
-  background: hsl(var(--sidebar-background) / var(--tw-bg-opacity, 1)) !important;
-  background-color: hsl(var(--sidebar-background) / var(--tw-bg-opacity, 1)) !important;
+  --bg-opacity: 1;
+  background: hsl(var(--sidebar-background) / var(--bg-opacity, 1)) !important;
+  background-color: hsl(var(--sidebar-background) / var(--bg-opacity, 1)) !important;
   border-color: rgba(255, 255, 255, 0.1) !important;
 }
 
@@ -3078,9 +3078,9 @@ body.light-skin .main-sidebar .multinav,
 body.light-skin .main-sidebar .multinav-scroll,
 body.light-skin .main-sidebar .sidebar-footer,
 body.light-skin .sidebar-menu {
-  --tw-bg-opacity: 1;
-  background: hsl(var(--sidebar-background) / var(--tw-bg-opacity, 1)) !important;
-  background-color: hsl(var(--sidebar-background) / var(--tw-bg-opacity, 1)) !important;
+  --bg-opacity: 1;
+  background: hsl(var(--sidebar-background) / var(--bg-opacity, 1)) !important;
+  background-color: hsl(var(--sidebar-background) / var(--bg-opacity, 1)) !important;
 }
 
 body.dark-skin .onegov-sidebar-logo-box,
@@ -3714,12 +3714,12 @@ body.light-skin .sidebar-menu .treeview-menu > li.active > a,
 /* Ensure Light Mode mobile drawer header and footer mirror dark mode layout */
 body.light-skin .onegov-sidebar-logo-box {
   border-bottom: 1px solid var(--theme-border, #e5e7eb) !important;
-  background: hsl(var(--sidebar-background) / var(--tw-bg-opacity, 1)) !important;
+  background: hsl(var(--sidebar-background) / var(--bg-opacity, 1)) !important;
 }
 
 body.light-skin .onegov-sidebar-mobile-footer {
   border-top: 1px solid var(--theme-border, #e5e7eb) !important;
-  background: hsl(var(--sidebar-background) / var(--tw-bg-opacity, 1)) !important;
+  background: hsl(var(--sidebar-background) / var(--bg-opacity, 1)) !important;
 }
 
 /* Hide fullscreen toggle on all 1Gov header instances */

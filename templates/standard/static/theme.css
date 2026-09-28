@@ -171,7 +171,7 @@ body.dark-skin .main-footer {
 }
 
 body.dark-skin .main-sidebar {
-  background-color: hsl(var(--sidebar-background, 240 5.9% 10%) / var(--tw-bg-opacity, 1)) !important;
+  background-color: hsl(var(--sidebar-background, 240 5.9% 10%)) !important;
   border-color: var(--theme-border) !important;
 }
 
@@ -183,12 +183,12 @@ html[data-theme="dark"] .onegov-apps-sidebar {
 
 body.dark-skin .onegov-lms-menu-sidebar,
 body.dark-skin .onegov-sidebar-logo-box {
-  background-color: hsl(var(--sidebar-background, 240 5.9% 10%) / var(--tw-bg-opacity, 1)) !important;
+  background-color: hsl(var(--sidebar-background, 240 5.9% 10%)) !important;
   border-color: var(--theme-border) !important;
 }
 
 body.dark-skin .onegov-general-sidebar {
-  background-color: hsl(var(--sidebar-background, 240 5.9% 10%) / var(--tw-bg-opacity, 1)) !important;
+  background-color: hsl(var(--sidebar-background, 240 5.9% 10%)) !important;
   border-color: var(--theme-border) !important;
 }
 
@@ -909,7 +909,7 @@ body.dark-skin .sidebar-menu > li a > svg {
 
 body.dark-skin .main-sidebar,
 body.dark-skin .main-sidebar .sidebar-footer {
-  background-color: hsl(var(--sidebar-background, 240 5.9% 10%) / var(--tw-bg-opacity, 1)) !important;
+  background-color: hsl(var(--sidebar-background, 240 5.9% 10%)) !important;
 }
 
 body.dark-skin .sidebar-menu > li:not(.header) {

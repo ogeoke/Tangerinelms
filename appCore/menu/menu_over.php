@@ -29,8 +29,8 @@ function GetAdminPanel()
                   </li> ';
   }
   $ret_str .= '<li>
-            <a id="logout"  href="' . FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _logout_ . '">
-                <i data-lucide="log-out" aria-hidden="true"></i>&nbsp;' . Lang::t('_LOGOUT', 'standard') . '
+            <a id="logout" class="text-danger" href="' . FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _logout_ . '">
+                <i data-lucide="log-out" class="text-danger" aria-hidden="true"></i>&nbsp;' . Lang::t('_LOGOUT', 'standard') . '
             </a>
           </li>
     </ul>
@@ -124,7 +124,18 @@ function AdminBar()
 
 function isMenuItemActive($menuUrl)
 {
-  if (empty($menuUrl)) {
+  if (empty($menuUrl) || $menuUrl === '#') {
+    return false;
+  }
+
+  $route = $_GET['r'] ?? ($GLOBALS['req'] ?? '');
+  $modname = $_GET['modname'] ?? ($GLOBALS['modname'] ?? '');
+  $isDashboard = empty($route) && empty($modname);
+  if (!empty($route)) {
+    $isDashboard = ($route === 'adm/dashboard/show' || $route === 'adm/dashboard' || str_starts_with($route, 'adm/dashboard'));
+  }
+
+  if ($isDashboard || strpos($menuUrl, 'adm/dashboard/show') !== false) {
     return false;
   }
 
@@ -134,10 +145,6 @@ function isMenuItemActive($menuUrl)
 
   parse_str($current['query'] ?? '', $currentQuery);
   parse_str($menu['query'] ?? '', $menuQuery);
-
-  if (strpos($menuUrl, 'adm/dashboard/show') !== false) {
-    return false;
-  }
 
   // Check matching MVC route
   if (!empty($menuQuery['r'])) {
@@ -154,13 +161,6 @@ function isMenuItemActive($menuUrl)
     if ($currentMod === $menuQuery['modname'] && (empty($menuQuery['op']) || $currentOp === $menuQuery['op'])) {
       return true;
     }
-  }
-
-  // Fallback path matching
-  $currentPath = trim($current['path'] ?? '', '/');
-  $menuPath = trim($menu['path'] ?? '', '/');
-  if (!empty($menuPath) && $currentPath === $menuPath && empty($menuQuery)) {
-    return true;
   }
 
   return false;
@@ -184,10 +184,15 @@ function getAdminSidebar()
         || str_ends_with(rtrim($currentPath, '/'), '/appCore')
         || str_ends_with($currentPath, '/appCore/index.php');
   }
+
   $dashboard_active = $isDashboard ? ' class="active"' : '';
 
-  $sidebar = '
-  <aside class="main-sidebar">
+  $envApp = strtolower(trim((string) \EnvUtil::getEnv('APP_ENV')));
+  $is1GovBranding = function_exists('is1Gov') && is1Gov() && ((function_exists('is1GovSource') && is1GovSource()) || in_array($envApp, ['dev', 'development', 'local'], true));
+
+  $headerHtml = '';
+  if (!$is1GovBranding) {
+    $headerHtml = '
     <div class="sidebar-header d-lg-none d-flex justify-content-between align-items-center">
         <div class="d-flex align-items-center">
             <span class="light-logo"><img class="main_logo" src="' . \Layout::getAppLogo() . '" alt="logo" style="max-height: 40px;"></span>
@@ -195,7 +200,11 @@ function getAdminSidebar()
         <button type="button" class="sidebar-close-btn" data-toggle="push-menu">
             <i data-lucide="x" class="header-icon" aria-hidden="true"></i>
         </button>
-    </div>
+    </div>';
+  }
+
+  $sidebar = '
+  <aside class="main-sidebar">' . $headerHtml . '
     <section class="sidebar position-relative">
 	  	<div class="multinav">
 		  <div class="multinav-scroll" style="height: 100%;">
@@ -239,12 +248,6 @@ function getAdminSidebar()
         }
       }
 
-      $isDirectActive = isMenuItemActive($menu_1->url);
-      if ($isDirectActive) {
-        $menu_1_active = true;
-        $menu_0_active = true;
-      }
-
       if ($menu_2_html) {
         $activeClass = $menu_1_active ? ' active menu-open' : '';
         $menu_1_html .= '
@@ -257,6 +260,11 @@ function getAdminSidebar()
                   <ul class="treeview-menu">' . $menu_2_html . '</ul>
               </li>';
       } elseif (checkRole($menu_1->role)) {
+        $isDirectActive = isMenuItemActive($menu_1->url);
+        if ($isDirectActive) {
+          $menu_1_active = true;
+          $menu_0_active = true;
+        }
         $activeClass = $menu_1_active ? ' class="active"' : '';
         $menu_1_html .= '
             <li' . $activeClass . '>
@@ -266,12 +274,6 @@ function getAdminSidebar()
                 </a>
             </li>';
       }
-    }
-
-
-    $isTopActive = isMenuItemActive($menu_0->url);
-    if ($isTopActive) {
-      $menu_0_active = true;
     }
 
     if ($menu_1_html) {
@@ -284,6 +286,10 @@ function getAdminSidebar()
                     <ul class="treeview-menu">' . $menu_1_html . '</ul>
                 </li>';
     } elseif (checkRole($menu_0->role)) {
+      $isTopActive = isMenuItemActive($menu_0->url);
+      if ($isTopActive) {
+        $menu_0_active = true;
+      }
       $activeClass = $menu_0_active ? ' class="active"' : '';
       $menu_html .= '
                 <li' . $activeClass . '>
@@ -297,6 +303,22 @@ function getAdminSidebar()
     if (isCloudInstance() && (!is1Gov() || isSuperAdmin())) {
         $sidebar .= multitenancyMenu();
     }
+
+    $logoutUrl = \FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _logout_;
+    $sidebar .= '
+          <li class="header">Help & Support</li>
+          <li title="Start Tour" class="sidebar-start-tour-item">
+              <a href="javascript:void(0);" onclick="if (typeof window.runSidebarHint === \'function\') { window.runSidebarHint(); } return false;">
+                  <i data-lucide="globe"></i>
+                  <span>Start Tour</span>
+              </a>
+          </li>
+          <li title="Log out" class="onegov-logout-item text-danger">
+              <a class="text-danger" href="' . $logoutUrl . '" style="color: #ef4444 !important;">
+                  <i data-lucide="log-out" class="text-danger" style="color: #ef4444 !important; stroke: #ef4444 !important;"></i>
+                  <span class="text-danger" style="color: #ef4444 !important;">Log out</span>
+              </a>
+          </li>';
 
     $sidebar .= '
           </ul>
@@ -446,7 +468,7 @@ function getAdminProfile()
 
   $lmsHomeUrl = '
       <li class="btn-group nav-item d-inline-flex">
-				<a href="' . $homeUrl . '" class="waves-effect waves-light bg-theme nav-link full-screen" title="Back to LMS" ' . $target . '>
+				<a href="' . $homeUrl . '" class="waves-effect waves-light bg-theme nav-link onegov-header-toggle main-header-toggle admin-home-link" title="Back to LMS" ' . $target . '>
 					<i data-lucide="house" class="header-icon" aria-hidden="true"></i>
 			    </a>
 			</li>';
@@ -454,9 +476,8 @@ function getAdminProfile()
   $carreticon = '<i data-lucide="chevron-down" class="dropdown-arrow header-icon" aria-hidden="true"></i>';
   return <<<HTML
           $lmsHomeUrl<li class="dropdown user user-menu">
-          <a href="#" class="waves-effect waves-light bg-theme dropdown-toggle" data-bs-toggle="dropdown" title="{$headerTitle}" data-initial="{$firstLetter}">
+          <a href="#" class="waves-effect waves-light bg-theme dropdown-toggle main-header-toggle" data-bs-toggle="dropdown" title="{$headerTitle}" data-initial="{$firstLetter}">
                 {$carreticon}
-                <i data-lucide="user" class="profile-icon header-icon" aria-hidden="true"></i>
           </a>
           <ul class="dropdown-menu animated flipInX">
           <li class="user-body">
@@ -475,7 +496,7 @@ function getAdminProfile()
             </a>
             <div class="dropdown-divider"></div>
               {$profileLink}
-              <a class="dropdown-item" href="{$logoutUrl}"><i data-lucide="log-out" class="text-muted me-2" aria-hidden="true"></i> Logout</a>
+              <a class="dropdown-item text-danger" href="{$logoutUrl}"><i data-lucide="log-out" class="text-danger me-2" aria-hidden="true"></i> Logout</a>
           </li>
           </ul>
           </li>

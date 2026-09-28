@@ -78,11 +78,7 @@ $(function () {
         {% if not Util_use1GovBranding() %}
             <header class="main-header d-lg-flex justify-content-lg-between">
                 <div class="d-flex align-items-center logo-box justify-content-start">
-                    <a href="#" class="waves-effect waves-light nav-link mx-10 push-btn bg-transparent"
-                       data-toggle="push-menu" role="button">
-                        <i data-lucide="menu" class="header-icon" aria-hidden="true"></i>
-                    </a>
-                    <!-- Logo (hidden on mobile, visible on desktop) -->
+                    <!-- Logo (hidden on mobile, visible on desktop when sidebar collapsed) -->
                     <a href="index.php?r=adm/dashboard/show" class="logo px-0 d-none d-lg-block">
                         <!-- logo-->
                         <div class="logo-lg px-0">
@@ -90,6 +86,11 @@ $(function () {
                             <span class="dark-logo"><img class="main_logo" src="{{ Layout_getAppLogo('secondary') }}"
                                                          alt="logo"></span>
                         </div>
+                    </a>
+                    <a href="#" class="waves-effect waves-light nav-link mx-10 push-btn bg-transparent"
+                       data-toggle="push-menu" data-collapse-screen-size="991" role="button">
+                        <i data-lucide="panel-left-close" class="header-icon icon-close" aria-hidden="true"></i>
+                        <i data-lucide="panel-left-open" class="header-icon icon-open" aria-hidden="true"></i>
                     </a>
                 </div>
                 <!-- Header Navbar -->
@@ -99,8 +100,9 @@ $(function () {
                         <ul class="header-megamenu nav">
                             <li class="btn-group nav-item d-none">
                                 <a href="#" class="waves-effect waves-light nav-link push-btn" data-toggle="push-menu"
-                                   role="button">
-                                    <i data-lucide="menu" class="header-icon" aria-hidden="true"></i>
+                                   data-collapse-screen-size="991" role="button">
+                                    <i data-lucide="panel-left-close" class="header-icon icon-close" aria-hidden="true"></i>
+                                    <i data-lucide="panel-left-open" class="header-icon icon-open" aria-hidden="true"></i>
                                 </a>
                             </li>
                         </ul>
@@ -110,13 +112,6 @@ $(function () {
                         <ul class="nav navbar-nav">
                             <!-- Add the translate widget here -->
                             {% include 'partials/language_switcher.html.twig' %}
-
-                            <li class="btn-group nav-item d-lg-inline-flex d-none">
-                                <a href="#" data-provide="fullscreen"
-                                   class="waves-effect waves-light bg-theme nav-link full-screen" title="Full Screen">
-                                    <i data-lucide="maximize" class="header-icon" aria-hidden="true"></i>
-                                </a>
-                            </li>
 
                             <!-- Network Status (Wifi Toggle) -->
                             {% include 'partials/network-status.html.twig' %}
@@ -132,6 +127,13 @@ $(function () {
                                 {% include 'partials/onegov_app_switcher.html.twig' %}
                             {% endif %}
 
+                            <li class="btn-group nav-item d-inline-flex">
+                                <a href="#" data-provide="fullscreen"
+                                   class="waves-effect waves-light bg-theme nav-link full-screen" title="Full Screen">
+                                    <i data-lucide="maximize" class="header-icon" aria-hidden="true"></i>
+                                </a>
+                            </li>
+
                             <!-- User Account -->
                             {{ Layout_getZone('profile_over') }}
 
@@ -141,12 +143,7 @@ $(function () {
             </header>
         {% endif %}
 
-
-        {% if Util_use1GovBranding() %}
-            {% include 'partials/onegov_sidebar.html.twig' %}
-        {% else %}
-            {{ Layout_getZone('menu_over') }}
-        {% endif %}
+        {% include 'partials/onegov_sidebar.html.twig' %}
 
         <!-- Content Wrapper. Contains page content -->
 

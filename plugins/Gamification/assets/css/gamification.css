@@ -327,7 +327,7 @@
 .gmf-hub-hero__xp {
     margin: 2px 0 4px;
     font-size: 34px;
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1.15;
     color: var(--gmf-ink);
 }
@@ -435,7 +435,7 @@
 
 .gmf-hub-stat__value {
     font-size: 22px;
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1.25;
     color: var(--gmf-ink);
 }
@@ -557,7 +557,7 @@
 .gmf-hub-challenge__title {
     margin: 0 0 4px;
     font-size: 18px;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--gmf-ink);
     overflow-wrap: anywhere;
 }
@@ -589,7 +589,7 @@
 .gmf-hub-reward strong {
     display: block;
     font-size: 16px;
-    font-weight: 800;
+    font-weight: 700;
 }
 
 .gmf-hub-reward span {
@@ -803,7 +803,7 @@
     width: 26px;
     flex-shrink: 0;
     font-size: 13px;
-    font-weight: 800;
+    font-weight: 700;
     text-align: center;
     color: var(--gmf-ink);
 }
@@ -1559,7 +1559,7 @@
 .gmf-section-head h2 {
     margin: 0 0 2px;
     font-size: 20px;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--gmf-ink);
 }
 
@@ -2030,7 +2030,7 @@
 .gmf-gallery-card__xp {
     margin: 10px 0 0;
     font-size: 15px;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--gmf-primary-ink);
 }
 
@@ -2525,7 +2525,7 @@
 .gmf-chl-reward__xp {
     overflow: hidden;
     font-size: 14px;
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1.25;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -2543,7 +2543,7 @@
 .gmf-chl-card__title {
     margin: 0 0 4px;
     font-size: 16px;
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1.3;
     color: var(--gmf-ink);
 }
@@ -3334,7 +3334,7 @@
 }
 
 .gmf-lb-table__xp {
-    font-weight: 800;
+    font-weight: 700;
     color: var(--gmf-primary-ink);
     font-variant-numeric: tabular-nums;
 }
@@ -4797,7 +4797,7 @@
 .gmf-settings-preview strong {
     display: block;
     font-size: 20px;
-    font-weight: 800;
+    font-weight: 700;
     color: #1d4ed8;
     overflow-wrap: anywhere;
 }
@@ -6982,7 +6982,7 @@
 .gmf-rb-step__title {
     margin: 5px 0 2px;
     font-size: 15px;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: .04em;
     text-transform: uppercase;
     color: var(--gmf-rb-accent);
@@ -7823,7 +7823,7 @@
 
 .gmf-cb-card__amount {
     font-size: 22px;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--gmf-ink);
 }
 
@@ -9043,7 +9043,7 @@
     width: 26px;
     height: 26px;
     border-radius: 50%;
-    font-weight: 800;
+    font-weight: 700;
     font-size: 12.5px;
     background: var(--gmf-surface-muted);
 }
@@ -9851,7 +9851,7 @@
 
 .gmf-kpi-card__value {
     font-size: 26px;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--gmf-ink);
     line-height: 1.1;
 }

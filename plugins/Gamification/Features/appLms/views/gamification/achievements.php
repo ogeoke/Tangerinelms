@@ -1,44 +1,81 @@
 <?php
 defined('IN_FORMA') or exit('Direct access is forbidden.');
-$gmfTitle = 'Achievements'; $gmfSubtitle = 'Track your progress toward long-term goals.';
+
+use Plugin\Gamification\Support\GamificationMockData;
+
+// Learner Achievements: "In Progress" and "Unlocked" sections of compact
+// achievement cards (two per row on a normal width, one when narrow - see
+// .gmf-achievements). Everything comes from $achievements; rewards use the
+// configured point terminology. An unlocked card shows its earned date only
+// when the data carries one (`unlocked_at`) - none is invented. Icon tones
+// just rotate through the shared pastel palette for variety.
+$gmfTitle = 'Achievements';
+$gmfSubtitle = 'Track your progress toward long-term goals.';
 include __DIR__ . '/partials/_page-open.php';
 $inProgress = array_values(array_filter($achievements, static fn($a) => $a['current'] < $a['target']));
 $unlocked = array_values(array_filter($achievements, static fn($a) => $a['current'] >= $a['target']));
+$tones = ['green', 'blue', 'orange', 'purple', 'cyan', 'pink', 'amber'];
+$tone = static fn(array $a): string => $tones[$a['id'] % count($tones)];
+$reward = static fn(array $a): string => '+' . GamificationMockData::formatXp((int)$a['xp_reward']);
 ?>
-<h3 style="margin:0 0 10px;">In Progress</h3>
-<?php if ($inProgress): ?>
-<div class="gmf-grid gmf-grid--2">
-    <?php foreach ($inProgress as $a): $pct = min(100, round(($a['current'] / $a['target']) * 100)); ?>
-        <div class="gmf-ach-card">
-            <span class="gmf-ach-card__icon"><i data-lucide="<?= gmf_e($a['icon']) ?>" aria-hidden="true"></i></span>
-            <div class="gmf-ach-card__body">
-                <div class="gmf-ach-card__title"><?= gmf_e($a['name']) ?></div>
-                <p class="gmf-ach-card__desc"><?= gmf_e($a['description']) ?></p>
-                <div class="gmf-progress gmf-progress--sm"><div class="gmf-progress__bar" style="width:<?= $pct ?>%"></div></div>
-                <div class="gmf-ach-card__progress-label"><span><?= (int)$a['current'] ?> / <?= (int)$a['target'] ?></span><span class="gmf-xp-pill">+<?= (int)$a['xp_reward'] ?> XP</span></div>
-            </div>
+<div class="gmf-achievements">
+    <section class="gmf-achievements__section" aria-labelledby="gmf-ach-progress-title">
+        <div class="gmf-section-head">
+            <h2 id="gmf-ach-progress-title">In Progress</h2>
+            <p>Achievements you're currently working on.</p>
         </div>
-    <?php endforeach; ?>
-</div>
-<?php else: ?>
-    <?php gmf_empty_state('flag', 'Nothing in progress', 'Keep learning to make progress toward an achievement.'); ?>
-<?php endif; ?>
+        <?php if ($inProgress): ?>
+            <ul class="gmf-ach-grid">
+                <?php foreach ($inProgress as $a): $pct = (int)min(100, round(($a['current'] / max(1, $a['target'])) * 100)); ?>
+                    <li class="gmf-ach-card">
+                        <span class="gmf-ach-card__icon gmf-pastel-<?= gmf_e($tone($a)) ?>" aria-hidden="true"><i data-lucide="<?= gmf_e($a['icon']) ?>"></i></span>
+                        <div class="gmf-ach-card__body">
+                            <div class="gmf-ach-card__top">
+                                <div class="gmf-ach-card__text">
+                                    <h3 class="gmf-ach-card__title"><?= gmf_e($a['name']) ?></h3>
+                                    <p class="gmf-ach-card__desc"><?= gmf_e($a['description']) ?></p>
+                                </div>
+                                <span class="gmf-xp-pill gmf-ach-card__reward"><?= gmf_e($reward($a)) ?></span>
+                            </div>
+                            <div class="gmf-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= $pct ?>" aria-label="<?= gmf_e($a['name']) ?> progress"><span style="width:<?= $pct ?>%"></span></div>
+                            <div class="gmf-ach-card__progress"><span><?= (int)$a['current'] ?> / <?= (int)$a['target'] ?></span><span><?= $pct ?>%</span></div>
+                        </div>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        <?php else: ?>
+            <?php gmf_empty_state('flag', 'Nothing in progress', 'Keep learning to make progress toward an achievement.'); ?>
+        <?php endif; ?>
+    </section>
 
-<h3 style="margin:24px 0 10px;">Unlocked</h3>
-<?php if ($unlocked): ?>
-<div class="gmf-grid gmf-grid--2">
-    <?php foreach ($unlocked as $a): ?>
-        <div class="gmf-ach-card" style="background:var(--gmf-success-soft);border-color:transparent;">
-            <span class="gmf-ach-card__icon" style="background:#fff;"><i data-lucide="<?= gmf_e($a['icon']) ?>" aria-hidden="true"></i></span>
-            <div class="gmf-ach-card__body">
-                <div class="gmf-ach-card__title"><?= gmf_e($a['name']) ?> <i data-lucide="check-circle-2" aria-hidden="true" style="width:14px;height:14px;color:var(--gmf-success);"></i></div>
-                <p class="gmf-ach-card__desc"><?= gmf_e($a['description']) ?></p>
-                <span class="gmf-xp-pill">+<?= (int)$a['xp_reward'] ?> XP earned</span>
-            </div>
+    <section class="gmf-achievements__section" aria-labelledby="gmf-ach-unlocked-title">
+        <div class="gmf-section-head">
+            <h2 id="gmf-ach-unlocked-title">Unlocked</h2>
+            <p>Achievements you've earned. Keep going!</p>
         </div>
-    <?php endforeach; ?>
+        <?php if ($unlocked): ?>
+            <ul class="gmf-ach-grid">
+                <?php foreach ($unlocked as $a): $earnedAt = !empty($a['unlocked_at']) ? strtotime($a['unlocked_at']) : null; ?>
+                    <li class="gmf-ach-card gmf-ach-card--unlocked">
+                        <span class="gmf-ach-card__icon gmf-pastel-<?= gmf_e($tone($a)) ?>" aria-hidden="true"><i data-lucide="<?= gmf_e($a['icon']) ?>"></i></span>
+                        <div class="gmf-ach-card__body">
+                            <div class="gmf-ach-card__top">
+                                <div class="gmf-ach-card__text">
+                                    <h3 class="gmf-ach-card__title"><?= gmf_e($a['name']) ?> <span class="gmf-ach-card__check"><i data-lucide="circle-check" aria-hidden="true"></i><span class="gmf-sr-only">Unlocked</span></span></h3>
+                                    <p class="gmf-ach-card__desc"><?= gmf_e($a['description']) ?></p>
+                                </div>
+                                <?php if ($earnedAt): ?>
+                                    <p class="gmf-ach-card__earned">Earned <time datetime="<?= gmf_e(date('Y-m-d', $earnedAt)) ?>"><?= gmf_e(date('M j, Y', $earnedAt)) ?></time></p>
+                                <?php endif; ?>
+                            </div>
+                            <span class="gmf-xp-pill gmf-xp-pill--earned"><?= gmf_e($reward($a)) ?> earned</span>
+                        </div>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        <?php else: ?>
+            <?php gmf_empty_state('trophy', 'No achievements unlocked yet', "Here's how to start: complete a course or pass an assessment."); ?>
+        <?php endif; ?>
+    </section>
 </div>
-<?php else: ?>
-    <?php gmf_empty_state('trophy', 'No achievements unlocked yet', "Here's how to start: complete a course or pass an assessment."); ?>
-<?php endif; ?>
 <?php include __DIR__ . '/partials/_page-close.php'; ?>

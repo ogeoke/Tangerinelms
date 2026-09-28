@@ -58,7 +58,7 @@ $challengePct = static fn(array $c): int => $c['target'] ? (int)min(100, round($
         </a>
     <?php endif; ?>
     <div class="gmf-hub-hero__progress">
-        <div class="gmf-hub-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= (int)$levelProgress ?>" aria-label="<?= $nextLevel ? 'Progress to ' . gmf_e($nextLevel['name']) : 'Level progress' ?>"><span style="width:<?= (int)$levelProgress ?>%"></span></div>
+        <div class="gmf-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= (int)$levelProgress ?>" aria-label="<?= $nextLevel ? 'Progress to ' . gmf_e($nextLevel['name']) : 'Level progress' ?>"><span style="width:<?= (int)$levelProgress ?>%"></span></div>
         <span class="gmf-hub-hero__pct"><?= (int)$levelProgress ?>%</span>
     </div>
 </section>
@@ -100,7 +100,7 @@ $challengePct = static fn(array $c): int => $c['target'] ? (int)min(100, round($
                         </div>
                     </div>
                     <div class="gmf-hub-progress-meta"><span><?= (int)$c['progress'] ?> / <?= (int)$c['target'] ?> <?= gmf_e($c['unit'] ?? '') ?></span><span><?= $pct ?>%</span></div>
-                    <div class="gmf-hub-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= $pct ?>" aria-label="<?= gmf_e($c['title']) ?> progress"><span style="width:<?= $pct ?>%"></span></div>
+                    <div class="gmf-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= $pct ?>" aria-label="<?= gmf_e($c['title']) ?> progress"><span style="width:<?= $pct ?>%"></span></div>
                 <?php else: ?>
                     <p class="gmf-hub-empty"><i data-lucide="flag" aria-hidden="true"></i> No active challenges right now. <a href="index.php?r=lms/gamification/challenges">See upcoming challenges</a></p>
                 <?php endif; ?>

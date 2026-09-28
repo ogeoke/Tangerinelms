@@ -44,6 +44,9 @@
     --gmf-shadow-sm: 0 1px 2px rgba(16, 15, 30, .06);
     --gmf-shadow-md: 0 6px 20px rgba(16, 15, 30, .08);
     --gmf-shadow-lg: 0 16px 40px rgba(16, 15, 30, .14);
+    /* Soft tints of the tenant primary (learner cards, progress tracks). */
+    --gmf-primary-tint: color-mix(in srgb, var(--gmf-primary) 12%, var(--gmf-surface));
+    --gmf-progress-track: color-mix(in srgb, var(--gmf-primary) 10%, #e9ecf1);
     color: var(--gmf-ink);
     font-family: inherit;
     -webkit-font-smoothing: antialiased;
@@ -241,8 +244,6 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
-    --gmf-hub-tint: color-mix(in srgb, var(--gmf-primary) 12%, var(--gmf-surface));
-    --gmf-hub-track: color-mix(in srgb, var(--gmf-primary) 10%, #e9ecf1);
 }
 
 .gmf-hub p {
@@ -287,7 +288,7 @@
     width: 84px;
     height: 84px;
     border-radius: 50%;
-    background: var(--gmf-hub-tint);
+    background: var(--gmf-primary-tint);
     color: var(--gmf-primary);
     box-shadow: 0 0 0 8px color-mix(in srgb, var(--gmf-primary) 5%, transparent);
 }
@@ -364,15 +365,17 @@
     color: var(--gmf-ink);
 }
 
-.gmf-hub-progress {
+/* Shared learner progress bar (Hub, Achievements): a primary fill on a
+   tinted track. */
+.gmf-meter {
     flex: 1;
     height: 10px;
     overflow: hidden;
     border-radius: 999px;
-    background: var(--gmf-hub-track);
+    background: var(--gmf-progress-track);
 }
 
-.gmf-hub-progress > span {
+.gmf-meter > span {
     display: block;
     height: 100%;
     min-width: 0;
@@ -684,7 +687,7 @@
 
 .gmf-hub-week__day.is-today .gmf-hub-week__cell {
     border-color: var(--gmf-primary);
-    box-shadow: 0 0 0 2px var(--gmf-hub-tint);
+    box-shadow: 0 0 0 2px var(--gmf-primary-tint);
 }
 
 .gmf-hub-week__day.is-today:not(.is-done) .gmf-hub-week__mark {
@@ -823,7 +826,7 @@
     flex-shrink: 0;
     padding: 3px 10px;
     border-radius: 999px;
-    background: var(--gmf-hub-tint);
+    background: var(--gmf-primary-tint);
     font-size: 13px;
     font-weight: 600;
     color: var(--gmf-ink);
@@ -1587,50 +1590,198 @@
     color: var(--gmf-ink-soft);
 }
 
-.gmf-ach-card {
-    border: 1px solid var(--gmf-border);
-    border-radius: var(--gmf-radius-md);
-    padding: 16px;
+/* Learner Achievements. Compact cards in a grid that follows the page's own
+   width (container query): two per row on normal widths, one when a card
+   would get cramped. Shares the Hub's progress bar (.gmf-meter), XP pill
+   and pastel icon tones; unlocked cards get only a pale success tint. */
+.gmf-achievements {
+    container: gmf-achievements / inline-size;
     display: flex;
-    gap: 14px;
+    flex-direction: column;
+    gap: 28px;
+}
+
+.gmf-section-head {
+    margin-bottom: 14px;
+}
+
+.gmf-section-head h2 {
+    margin: 0 0 2px;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--gmf-ink);
+}
+
+.gmf-section-head p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-ach-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.gmf-ach-card {
+    display: flex;
     align-items: flex-start;
+    gap: 16px;
+    min-width: 0;
+    padding: 16px 18px;
     background: var(--gmf-surface);
+    border: 1px solid var(--gmf-border);
+    border-radius: 14px;
+    box-shadow: var(--gmf-shadow-sm);
 }
 
 .gmf-ach-card__icon {
-    width: 42px;
-    height: 42px;
-    border-radius: var(--gmf-radius-sm);
-    background: var(--gmf-primary-soft);
-    color: var(--gmf-primary-ink);
     display: flex;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+}
+
+.gmf-ach-card__icon svg {
+    width: 24px;
+    height: 24px;
 }
 
 .gmf-ach-card__body {
     flex: 1;
+    min-width: 0;
+}
+
+.gmf-ach-card__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.gmf-ach-card__text {
+    min-width: 0;
 }
 
 .gmf-ach-card__title {
+    margin: 0 0 2px;
+    font-size: 15px;
     font-weight: 700;
-    font-size: 14px;
-    margin-bottom: 2px;
+    color: var(--gmf-ink);
+    overflow-wrap: anywhere;
 }
 
 .gmf-ach-card__desc {
-    font-size: 12.5px;
+    margin: 0;
+    font-size: 13px;
     color: var(--gmf-ink-soft);
-    margin-bottom: 8px;
 }
 
-.gmf-ach-card__progress-label {
+.gmf-ach-card__reward {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.gmf-ach-card .gmf-meter {
+    display: block;
+    margin-top: 12px;
+}
+
+.gmf-ach-card__progress {
     display: flex;
     justify-content: space-between;
-    font-size: 12px;
-    color: var(--gmf-ink-soft);
+    gap: 12px;
     margin-top: 6px;
+    font-size: 12.5px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-ach-card--unlocked {
+    background: color-mix(in srgb, var(--gmf-success) 5%, var(--gmf-surface));
+    border-color: color-mix(in srgb, var(--gmf-success) 14%, var(--gmf-border));
+    box-shadow: none;
+}
+
+.gmf-ach-card__check {
+    display: inline-flex;
+    margin-left: 4px;
+    vertical-align: -3px;
+    color: var(--gmf-success);
+}
+
+.gmf-ach-card__check svg {
+    width: 16px;
+    height: 16px;
+}
+
+.gmf-ach-card__earned {
+    flex-shrink: 0;
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.4;
+    text-align: right;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-ach-card__earned time {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gmf-ink);
+    white-space: nowrap;
+}
+
+.gmf-ach-card--unlocked .gmf-xp-pill {
+    margin-top: 10px;
+}
+
+/* Reward already granted (unlocked achievements). */
+.gmf-xp-pill--earned {
+    color: #166534;
+    background: var(--gmf-success-soft);
+}
+
+@container gmf-achievements (max-width: 760px) {
+    .gmf-ach-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@container gmf-achievements (max-width: 420px) {
+    .gmf-ach-card {
+        gap: 12px;
+        padding: 14px;
+    }
+
+    .gmf-ach-card__icon {
+        width: 42px;
+        height: 42px;
+    }
+
+    .gmf-ach-card__icon svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .gmf-ach-card__top {
+        flex-wrap: wrap;
+    }
+
+    .gmf-ach-card__earned {
+        text-align: left;
+    }
+
+    .gmf-ach-card__earned time {
+        display: inline;
+        margin-left: 4px;
+    }
 }
 
 .gmf-challenge-card {

@@ -813,11 +813,17 @@
     color: var(--gmf-ink);
 }
 
-/* Recent Badges */
+/* Recent Badges: sized by the card's own width (container query), so each
+   tile keeps room for its icon, a two-line name and the rarity - up to 3
+   per row, 2 on narrower cards, 1 only when the card is genuinely tiny. */
+.gmf-hub-card--badges {
+    container: gmf-hub-badges / inline-size;
+}
+
 .gmf-hub-badges {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -829,7 +835,7 @@
     align-items: center;
     gap: 4px;
     min-width: 0;
-    padding: 12px 4px 10px;
+    padding: 14px 8px 12px;
     border: 1px solid var(--gmf-border);
     border-radius: 12px;
     text-align: center;
@@ -851,11 +857,28 @@
 }
 
 .gmf-hub-badge__name {
-    font-size: 12.5px;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    font-size: 13px;
     font-weight: 700;
     line-height: 1.25;
     color: var(--gmf-ink);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+}
+
+@container gmf-hub-badges (max-width: 330px) {
+    .gmf-hub-badges {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@container gmf-hub-badges (max-width: 170px) {
+    .gmf-hub-badges {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 .gmf-hub-badge__rarity {
@@ -962,10 +985,6 @@
 }
 
 @container gmf-hub (max-width: 480px) {
-    .gmf-hub-badges {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
     .gmf-hub-card__head h3 {
         font-size: 15px;
     }

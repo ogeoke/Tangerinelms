@@ -190,7 +190,7 @@ $challengePct = static fn(array $c): int => $c['target'] ? (int)min(100, round($
             </section>
         <?php endif; ?>
 
-        <section class="gmf-card gmf-hub-card" aria-labelledby="gmf-hub-badges-title">
+        <section class="gmf-card gmf-hub-card gmf-hub-card--badges" aria-labelledby="gmf-hub-badges-title">
             <div class="gmf-hub-card__head">
                 <h3 id="gmf-hub-badges-title">Recent Badges</h3>
                 <a class="gmf-hub-link" href="index.php?r=lms/gamification/badges">All Badges <i data-lucide="arrow-right" aria-hidden="true"></i></a>
@@ -200,7 +200,7 @@ $challengePct = static fn(array $c): int => $c['target'] ? (int)min(100, round($
                     <?php foreach ($recentBadges as $badge): ?>
                         <li class="gmf-hub-badge">
                             <span class="gmf-hub-badge__icon gmf-pastel-<?= gmf_e($badge['tone']) ?>" aria-hidden="true"><i data-lucide="<?= gmf_e($badge['icon']) ?>"></i></span>
-                            <span class="gmf-hub-badge__name"><?= gmf_e($badge['name']) ?></span>
+                            <span class="gmf-hub-badge__name" title="<?= gmf_e($badge['name']) ?>"><?= gmf_e($badge['name']) ?></span>
                             <span class="gmf-hub-badge__rarity"><?= gmf_e($badge['rarity']) ?></span>
                         </li>
                     <?php endforeach; ?>

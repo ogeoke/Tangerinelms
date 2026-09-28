@@ -64,6 +64,10 @@ hold-transition light-skin sidebar-mini theme-primary fixed
   {% if not Util_use1GovBranding() %}
   <header class="main-header d-lg-flex justify-content-lg-between">
 	<div class="d-flex align-items-center logo-box justify-content-start">
+		<a href="#" class="waves-effect waves-light nav-link mx-10 push-btn bg-transparent" data-toggle="push-menu" data-collapse-screen-size="991" role="button">
+			<i data-lucide="panel-left-close" class="header-icon icon-close" aria-hidden="true"></i>
+			<i data-lucide="panel-left-open" class="header-icon icon-open" aria-hidden="true"></i>
+		</a>
 		<!-- Logo (hidden on mobile, visible on desktop when sidebar collapsed) -->
 		<a href="{{ Get_homePage() }}" class="logo px-0 d-none d-lg-block">
 		  <!-- logo-->
@@ -71,10 +75,6 @@ hold-transition light-skin sidebar-mini theme-primary fixed
 			  <span class="light-logo"><img class="main_logo" src="{{ Layout_getAppLogo() }}" alt="logo"></span>
 			  <span class="dark-logo"><img class="main_logo" src="{{ Layout_getAppLogo('secondary') }}" alt="logo"></span>
 		  </div>
-		</a>
-		<a href="#" class="waves-effect waves-light nav-link mx-10 push-btn bg-transparent" data-toggle="push-menu" data-collapse-screen-size="991" role="button">
-			<i data-lucide="panel-left-close" class="header-icon icon-close" aria-hidden="true"></i>
-			<i data-lucide="panel-left-open" class="header-icon icon-open" aria-hidden="true"></i>
 		</a>
 	</div>
     <!-- Header Navbar -->

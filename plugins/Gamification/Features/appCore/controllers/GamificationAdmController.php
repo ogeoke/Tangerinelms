@@ -3,6 +3,8 @@
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 use Plugin\Gamification\Support\GamificationMockData;
+use Plugin\Gamification\Support\GamificationReportExporter;
+use Plugin\Gamification\Support\GamificationReports;
 
 class GamificationAdmController extends AdmController
 {
@@ -140,6 +142,77 @@ class GamificationAdmController extends AdmController
     public function activity()
     {
         $this->render('activity', ['gmfTitle' => 'Activity / Transactions', 'gmfSubtitle' => 'Full auditable XP and reward ledger.', 'active' => 'activity', 'transactions' => GamificationMockData::transactionLedger(), 'transactionsPerPage' => 8]);
+    }
+
+    /**
+     * Reports: the Generate Report form and, once generated (?generate=1),
+     * one page of the report. The report, filters, search, sort and page
+     * all travel in the URL; GamificationReports validates them and runs
+     * the same query for the preview and the exports.
+     */
+    public function reports()
+    {
+        $params = GamificationReports::normalize($this->reportInput());
+        $result = null;
+        $error = null;
+        if (\FormaLms\lib\Get::req('generate', DOTY_INT, 0)) {
+            try {
+                $result = GamificationReports::run($params);
+            } catch (\Throwable $e) {
+                error_log('[Gamification] Report "' . $params['report'] . '" failed: ' . $e->getMessage());
+                $error = 'The report could not be generated. Please try again, or contact your administrator if it keeps happening.';
+            }
+        }
+        if (\FormaLms\lib\Get::req('export_error', DOTY_INT, 0)) {
+            $error = 'The export could not be created. Please try again, or contact your administrator if it keeps happening.';
+        }
+        $this->render('reports', [
+            'gmfTitle' => 'Reports', 'gmfSubtitle' => 'Generate and export gamification reports.', 'active' => 'reports',
+            'definitions' => GamificationReports::definitions(), 'fields' => GamificationReports::filterFields(),
+            'options' => GamificationReports::filterOptions(), 'params' => $params, 'result' => $result, 'error' => $error,
+            'today' => date('Y-m-d'),
+        ]);
+    }
+
+    /**
+     * Export of a generated report (?format=csv|xlsx|pdf plus the report
+     * parameters): every row the preview matched - same report, filters,
+     * search and sort. Protected by init()'s permission check like every
+     * action. Failures are logged and send the admin back to the report.
+     */
+    public function reportexport()
+    {
+        $format = \FormaLms\lib\Get::req('format', DOTY_ALPHANUM, 'csv');
+        $format = isset(GamificationReportExporter::FORMATS[$format]) ? $format : 'csv';
+        $params = GamificationReports::normalize($this->reportInput());
+        try {
+            $result = GamificationReports::run($params, true);
+            $user = \FormaLms\lib\FormaUser::getCurrentUser();
+            $by = trim((string)$user->getFullName()) ?: (string)$user->getUserName();
+            $meta = GamificationReportExporter::metadata($result, (string)\FormaLms\lib\Get::sett('page_title', 'Tangerine365'), $by);
+            GamificationReportExporter::send($format, $result, $meta);
+        } catch (\Throwable $e) {
+            error_log('[Gamification] Report export (' . $format . ') failed: ' . $e->getMessage());
+            header('Location: index.php?' . http_build_query(['r' => 'adm/gamification/reports'] + GamificationReports::query($params, ['export_error' => 1])));
+        }
+        exit;
+    }
+
+    /** Report parameters from the request (validated by GamificationReports::normalize). */
+    private function reportInput(): array
+    {
+        $in = [];
+        foreach (['report', 'range', 'sort', 'dir'] as $key) {
+            $in[$key] = \FormaLms\lib\Get::req($key, DOTY_ALPHANUM, '');
+        }
+        foreach (['from', 'to', 'q'] as $key) {
+            $in[$key] = \FormaLms\lib\Get::req($key, DOTY_STRING, '');
+        }
+        $in['page'] = \FormaLms\lib\Get::req('page', DOTY_INT, 1);
+        foreach (array_keys(GamificationReports::filterFields()) as $key) {
+            $in[$key] = \FormaLms\lib\Get::req($key, DOTY_STRING, '');
+        }
+        return $in;
     }
 
     public function eventlog()

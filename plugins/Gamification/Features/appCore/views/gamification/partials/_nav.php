@@ -14,6 +14,7 @@ $gmfNavItems = [
     'quizzes' => ['Quizzes', 'circle-help'],
     'learners' => ['Learners', 'users'],
     'activity' => ['Activity / Transactions', 'arrow-left-right'],
+    'reports' => ['Reports', 'file-chart-column'],
     'eventlog' => ['Event Log', 'history'],
     'settings' => ['Settings', 'settings'],
 ];

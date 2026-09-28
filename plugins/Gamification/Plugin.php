@@ -6,6 +6,8 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 require_once dirname(__FILE__) . '/src/Support/GamificationMockData.php';
 require_once dirname(__FILE__) . '/src/Support/gamification-view-helpers.php';
+require_once dirname(__FILE__) . '/src/Support/GamificationReports.php';
+require_once dirname(__FILE__) . '/src/Support/GamificationReportExporter.php';
 
 class Plugin extends \FormaPlugin
 {

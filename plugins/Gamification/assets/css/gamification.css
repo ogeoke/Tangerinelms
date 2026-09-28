@@ -3898,6 +3898,500 @@
     }
 }
 
+/* -------------------------------------------------------------------- Reports
+   Generate Report card (a 4 / 2 / 1 column form grid by the card's width)
+   and the report preview: header with record count and exports, search,
+   a scrollable table (its own styles - admin report tables scroll
+   sideways on small screens rather than stacking) and the pager. */
+
+.gmf-report-card {
+    container: gmf-report / inline-size;
+    margin-bottom: 20px;
+    padding: 20px;
+    border-radius: 14px;
+}
+
+.gmf-report-card__head {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    min-width: 0;
+}
+
+.gmf-report-card__head h2 {
+    margin: 0 0 2px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--gmf-ink);
+}
+
+.gmf-report-card__head p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-report-card__badge {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--gmf-primary-tint);
+    color: var(--gmf-primary-ink);
+}
+
+.gmf-report-card__badge svg {
+    width: 22px;
+    height: 22px;
+}
+
+.gmf-report-form {
+    margin: 20px 0 0;
+}
+
+.gmf-report-form__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px 20px;
+    align-items: start;
+}
+
+.gmf-report-field[hidden] {
+    display: none;
+}
+
+.gmf-report-field.gmf-field {
+    margin: 0;
+}
+
+.gmf-report-field label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--gmf-ink);
+}
+
+.gmf-report-field small {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-report-field__control {
+    position: relative;
+}
+
+.gmf-report-field__icon {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    display: inline-flex;
+    color: var(--gmf-ink-soft);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.gmf-report-field__icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+.gmf-report-field select,
+.gmf-report-range input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 42px;
+    padding: 0 12px 0 38px;
+    border: 1px solid var(--gmf-border);
+    border-radius: var(--gmf-radius-sm);
+    background-color: var(--gmf-surface);
+    font-size: 13.5px;
+    color: var(--gmf-ink);
+}
+
+.gmf-report-range input {
+    padding-left: 10px;
+}
+
+.gmf-report-field select:focus-visible,
+.gmf-report-range input:focus-visible {
+    outline: 2px solid var(--gmf-primary);
+    outline-offset: 1px;
+}
+
+.gmf-report-range {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-report-range[hidden] {
+    display: none;
+}
+
+.gmf-report-form__actions {
+    display: flex;
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 4px;
+}
+
+.gmf-report-form__actions .gmf-btn {
+    min-width: 140px;
+    justify-content: center;
+}
+
+.gmf-report-form__actions .gmf-btn[aria-busy="true"] {
+    opacity: .75;
+    cursor: progress;
+}
+
+/* Results */
+.gmf-report-results__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px 20px;
+}
+
+.gmf-report-results__tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.gmf-report-count {
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    margin-right: 4px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--gmf-primary-tint);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gmf-primary-ink);
+    white-space: nowrap;
+}
+
+.gmf-report-export {
+    gap: 6px;
+    height: 38px;
+    text-decoration: none;
+}
+
+.gmf-report-export.is-disabled {
+    opacity: .5;
+    pointer-events: none;
+}
+
+.gmf-report-export.is-busy {
+    opacity: .7;
+    cursor: progress;
+}
+
+.gmf-report-export svg {
+    width: 16px;
+    height: 16px;
+}
+
+.gmf-report-results__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin: 14px 0 0;
+    font-size: 12px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-report-results__filters strong {
+    font-weight: 600;
+    color: var(--gmf-ink);
+}
+
+.gmf-report-results__limit {
+    color: #92400e;
+}
+
+.gmf-report-search {
+    margin: 16px 0 14px;
+}
+
+.gmf-search-field.gmf-report-search__field {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 320px;
+    height: 40px;
+}
+
+.gmf-report-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--gmf-border);
+    border-radius: var(--gmf-radius-md);
+}
+
+.gmf-report-table-wrap:focus-visible {
+    outline: 2px solid var(--gmf-primary);
+    outline-offset: 2px;
+}
+
+.gmf-report-table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.gmf-report-table th {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--gmf-border);
+    background: color-mix(in srgb, var(--gmf-surface-muted) 70%, var(--gmf-surface));
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-align: left;
+    text-transform: uppercase;
+    color: var(--gmf-ink-soft);
+    white-space: nowrap;
+}
+
+.gmf-report-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--gmf-border);
+    color: var(--gmf-ink-soft);
+    white-space: nowrap;
+}
+
+.gmf-report-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.gmf-report-table tbody tr:hover td {
+    background: color-mix(in srgb, var(--gmf-surface-muted) 50%, var(--gmf-surface));
+}
+
+.gmf-report-table tr.is-aggregate td {
+    font-style: italic;
+}
+
+.gmf-report-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.gmf-report-sort:hover,
+.gmf-report-sort.is-active {
+    color: var(--gmf-ink);
+    text-decoration: none;
+}
+
+.gmf-report-sort svg {
+    width: 12px;
+    height: 12px;
+    opacity: .45;
+}
+
+.gmf-report-sort.is-active svg {
+    opacity: 1;
+    color: var(--gmf-primary-ink);
+}
+
+.gmf-report-sort:focus-visible {
+    outline: 2px solid var(--gmf-primary);
+    outline-offset: 2px;
+}
+
+.gmf-report-learner {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.gmf-report-learner strong {
+    font-weight: 600;
+    color: var(--gmf-ink);
+}
+
+.gmf-report-learner .gmf-avatar {
+    width: 26px;
+    height: 26px;
+    font-size: 10.5px;
+}
+
+.gmf-avatar--muted {
+    background: var(--gmf-surface-muted);
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-avatar--muted svg {
+    width: 13px;
+    height: 13px;
+}
+
+.gmf-report-table .gmf-rank {
+    width: 24px;
+    height: 24px;
+    font-size: 11.5px;
+}
+
+.gmf-report-table .gmf-rank--plain {
+    background: transparent;
+    color: var(--gmf-ink);
+}
+
+.gmf-report-xp {
+    font-weight: 700;
+    color: var(--gmf-primary-ink);
+}
+
+.gmf-report-xp.is-negative {
+    color: #991b1b;
+}
+
+.gmf-report-status {
+    font-size: 11.5px;
+}
+
+.gmf-report-status--completed,
+.gmf-report-status--passed,
+.gmf-report-status--granted {
+    background: var(--gmf-success-soft);
+    color: #166534;
+}
+
+.gmf-report-status--in-progress,
+.gmf-report-status--joined {
+    background: var(--gmf-info-soft);
+    color: #1d4ed8;
+}
+
+.gmf-report-status--failed,
+.gmf-report-status--reversed {
+    background: var(--gmf-danger-soft);
+    color: #991b1b;
+}
+
+.gmf-report-status--expired,
+.gmf-report-status--skipped {
+    background: #f1f2f5;
+    color: #4b5563;
+}
+
+.gmf-report-footer {
+    margin-top: 14px;
+}
+
+.gmf-report-notes {
+    margin-top: 16px;
+    font-size: 12.5px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-report-notes summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.gmf-report-notes summary svg {
+    width: 14px;
+    height: 14px;
+}
+
+.gmf-report-notes dl {
+    display: grid;
+    gap: 6px;
+    margin: 10px 0 0;
+}
+
+.gmf-report-notes dl > div {
+    display: grid;
+    grid-template-columns: minmax(120px, 200px) minmax(0, 1fr);
+    gap: 12px;
+}
+
+.gmf-report-notes dt {
+    font-weight: 600;
+    color: var(--gmf-ink);
+}
+
+.gmf-report-notes dd {
+    margin: 0;
+}
+
+.gmf-report-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-report-placeholder p {
+    margin: 0;
+    font-size: 13.5px;
+}
+
+.gmf-report-placeholder__icon svg {
+    width: 34px;
+    height: 34px;
+    color: var(--gmf-border);
+}
+
+.gmf-report-reset {
+    margin-top: 12px;
+}
+
+@container gmf-report (max-width: 900px) {
+    .gmf-report-form__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .gmf-report-results__tools {
+        justify-content: flex-start;
+    }
+}
+
+@container gmf-report (max-width: 520px) {
+    .gmf-report-form__grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .gmf-report-form__actions .gmf-btn,
+    .gmf-report-export {
+        flex: 1 1 100%;
+        justify-content: center;
+    }
+
+    .gmf-search-field.gmf-report-search__field {
+        max-width: none;
+    }
+
+    .gmf-report-notes dl > div {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2px;
+    }
+}
+
 /* -------------------------------------------------------------------- Stat cards + management card
    Shared by Levels and Badges. Stat cards (partials/_stat-cards.php) reuse
    the Overview .gmf-kpi-card; --summary puts the value first with a

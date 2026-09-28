@@ -2069,6 +2069,98 @@ class GamificationMockData
         return ['quizzes' => $items, 'categories' => $categories];
     }
 
+    /**
+     * Per-learner participation for the admin Reports: challenge
+     * participation (admin challenge catalog), quiz results (quiz catalog)
+     * and poll participation (poll definitions), for every learner in
+     * learners(). Phase 2 mock data, generated deterministically; the
+     * current learner (CURRENT_LEARNER_ID) keeps the real records the
+     * learner pages show (quiz attempts, poll votes). The backend will
+     * supply the same shape from the participation / attempt / response
+     * tables.
+     */
+    public static function reportParticipation(): array
+    {
+        $today = date('Y-m-d');
+        $clamp = static fn(string $date, string $min, ?string $max): string => max($min, min($date, $max ?: $today, $today));
+        $plus = static fn(string $date, int $days): string => date('Y-m-d', strtotime($date . ' +' . $days . ' days'));
+        $hash = static fn(string $key): int => (int)sprintf('%u', crc32($key));
+        $learners = self::learners();
+        $challenges = [];
+        $quizzes = [];
+        $polls = [];
+
+        foreach (self::challengeCatalog() as $c) {
+            if (!in_array($c['status'], ['Active', 'Completed'], true)) {
+                continue;
+            }
+            $target = preg_match('/\d+/', $c['requirement'], $m) ? max(1, (int)$m[0]) : 1;
+            foreach ($learners as $l) {
+                $h = $hash('c' . $l['id'] . '-' . $c['id']);
+                if ($h % 3 === 0) {
+                    continue;
+                }
+                $joined = $clamp($plus($c['start_date'], $h % 6), $c['start_date'], $c['end_date']);
+                $progress = min($target, $h % ($target + 2));
+                $completedAt = $progress >= $target ? $clamp($plus($joined, 1 + $h % 9), $joined, $c['end_date']) : null;
+                $status = $completedAt ? 'Completed' : ($c['status'] === 'Completed' ? 'Expired' : ($progress > 0 ? 'In progress' : 'Joined'));
+                $challenges[] = [
+                    'learner_id' => $l['id'], 'challenge_id' => $c['id'], 'joined_at' => $joined, 'progress' => $progress, 'target' => $target,
+                    'status' => $status, 'completed_at' => $completedAt, 'xp' => $completedAt ? (int)$c['reward_xp'] : 0,
+                ];
+            }
+        }
+
+        $mine = array_column(self::learnerQuizzes()['quizzes'], null, 'id');
+        foreach (self::quizCatalog() as $q) {
+            if (!in_array($q['status'], ['Active', 'Closed'], true)) {
+                continue;
+            }
+            foreach ($learners as $l) {
+                if ($l['id'] === self::CURRENT_LEARNER_ID) {
+                    $own = $mine[$q['id']] ?? null;
+                    if (!$own || !$own['attempts']) {
+                        continue;
+                    }
+                    $raw = self::quizAttempts()[$q['id']];
+                    $quizzes[] = [
+                        'learner_id' => $l['id'], 'quiz_id' => $q['id'], 'attempts' => count($raw), 'best' => (int)$own['best_score'],
+                        'passed' => $own['best_score'] >= $q['pass_score'], 'xp' => (int)$own['xp_earned'], 'last_at' => max(array_column($raw, 'completed_at')),
+                    ];
+                    continue;
+                }
+                $h = $hash('q' . $l['id'] . '-' . $q['id']);
+                if ($h % 4 === 0 || $q['participants'] === 0) {
+                    continue;
+                }
+                $best = min(100, 40 + ($h >> 3) % 61);
+                $quizzes[] = [
+                    'learner_id' => $l['id'], 'quiz_id' => $q['id'], 'attempts' => 1 + $h % max(1, (int)$q['attempts_allowed']), 'best' => $best,
+                    'passed' => $best >= $q['pass_score'], 'xp' => self::quizAttemptXp($q, $best),
+                    'last_at' => $clamp($plus($q['start_date'], ($h >> 5) % 25), $q['start_date'], $q['end_date']),
+                ];
+            }
+        }
+
+        foreach (self::pollDefinitions() as $p) {
+            if ($p['status'] === 'Scheduled') {
+                continue;
+            }
+            foreach ($learners as $l) {
+                $h = $hash('p' . $l['id'] . '-' . $p['id']);
+                $voted = $l['id'] === self::CURRENT_LEARNER_ID ? $p['my_vote'] !== null : $h % 3 !== 0;
+                if (!$voted) {
+                    continue;
+                }
+                $polls[] = [
+                    'learner_id' => $l['id'], 'poll_id' => $p['id'], 'anonymous' => (bool)$p['anonymous'], 'xp' => (int)$p['xp_reward'],
+                    'submitted_at' => $clamp($plus($p['start_date'], $h % 10), $p['start_date'], $p['end_date']),
+                ];
+            }
+        }
+        return ['challenges' => $challenges, 'quizzes' => $quizzes, 'polls' => $polls];
+    }
+
     public static function quizStatuses(): array
     {
         return ['Active', 'Scheduled', 'Closed', 'Draft'];

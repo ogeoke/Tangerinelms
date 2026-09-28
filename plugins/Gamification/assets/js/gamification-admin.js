@@ -1605,6 +1605,74 @@
         render();
     }
 
+    // ------------------------------------------------------------ Reports
+    // The Generate Report form is a plain GET form (reports run server side,
+    // see GamificationReports). This only shows the filters the chosen
+    // report accepts - the others are disabled so they stay out of the URL -
+    // updates the report help text, reveals the custom date inputs, and adds
+    // busy states: "Generating..." (no double submits) and a short
+    // "Preparing..." on an export link while the download starts.
+    function initReports() {
+        var form = document.querySelector('[data-gmf-report-form]');
+        if (!form) return;
+        var typeSelect = form.querySelector('[data-gmf-report-type]');
+        var rangeSelect = form.querySelector('[data-gmf-report-range]');
+        var custom = form.querySelector('[data-gmf-report-custom]');
+        var help = form.querySelector('[data-gmf-report-help]');
+        var submit = form.querySelector('[data-gmf-report-submit]');
+        var definitions = JSON.parse(form.getAttribute('data-definitions') || '{}');
+
+        function syncFilters() {
+            var report = typeSelect.value;
+            form.querySelectorAll('[data-gmf-report-filter]').forEach(function (field) {
+                var on = (' ' + field.getAttribute('data-reports') + ' ').indexOf(' ' + report + ' ') !== -1;
+                field.hidden = !on;
+                field.querySelectorAll('select, input').forEach(function (control) { control.disabled = !on; });
+            });
+            if (definitions[report]) help.textContent = definitions[report].help;
+            syncRange();
+        }
+
+        function syncRange() {
+            var on = rangeSelect.value === 'custom' && !rangeSelect.disabled;
+            custom.hidden = !on;
+            custom.querySelectorAll('input').forEach(function (input) { input.disabled = !on; input.required = on; });
+        }
+
+        typeSelect.addEventListener('change', syncFilters);
+        rangeSelect.addEventListener('change', syncRange);
+        form.addEventListener('submit', function (event) {
+            if (submit.disabled) { event.preventDefault(); return; }
+            var from = form.querySelector('[name="from"]');
+            var to = form.querySelector('[name="to"]');
+            if (!custom.hidden && from.value && to.value && from.value > to.value) {
+                // Keep the range the right way round.
+                var swap = from.value; from.value = to.value; to.value = swap;
+            }
+            submit.disabled = true;
+            submit.setAttribute('aria-busy', 'true');
+            submit.querySelector('[data-gmf-report-submit-label]').textContent = 'Generating\u2026';
+        });
+        // Restored from the back/forward cache: re-enable the button.
+        window.addEventListener('pageshow', function () {
+            submit.disabled = false;
+            submit.removeAttribute('aria-busy');
+            submit.querySelector('[data-gmf-report-submit-label]').textContent = 'Generate Report';
+        });
+        syncFilters();
+
+        document.querySelectorAll('[data-gmf-report-export]').forEach(function (link) {
+            link.addEventListener('click', function (event) {
+                if (link.getAttribute('aria-disabled') === 'true' || link.classList.contains('is-busy')) { event.preventDefault(); return; }
+                var label = link.querySelector('span');
+                var original = label.textContent;
+                link.classList.add('is-busy');
+                label.textContent = 'Preparing\u2026';
+                window.setTimeout(function () { link.classList.remove('is-busy'); label.textContent = original; }, 2500);
+            });
+        });
+    }
+
     // ------------------------------------------------------------ Poll editor
     // One static modal for Create, Edit (the row's data-gmf-poll) and
     // Duplicate. The poll type decides the answer setup: single choice and
@@ -4695,6 +4763,7 @@
         initRulesTable();
         initChallengeBuilder();
         initLeaderboardAdmin();
+        initReports();
         initPollsTable();
         initPollEditor();
         initQuizzesTable();

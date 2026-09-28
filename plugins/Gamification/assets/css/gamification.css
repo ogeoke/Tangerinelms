@@ -2336,66 +2336,353 @@
     }
 }
 
-.gmf-challenge-card {
-    border: 1px solid var(--gmf-border);
-    border-radius: var(--gmf-radius-md);
+/* ------------------------------------------------ Learner challenges
+   Active / Upcoming / Completed sections, each a card grid: three per row
+   on a wide page, two on a medium one, one when narrow (container query on
+   .gmf-challenges). Progress uses the shared .gmf-meter. */
+
+.gmf-challenges {
+    container: gmf-challenges / inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+}
+
+.gmf-chl-section__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px 16px;
+    margin-bottom: 14px;
+}
+
+.gmf-chl-section__head .gmf-section-head {
+    margin-bottom: 0;
+}
+
+.gmf-chl-section__more {
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+.gmf-chl-section__more.is-expanded svg {
+    transform: rotate(-90deg);
+}
+
+.gmf-chl-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.gmf-chl-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
     padding: 18px;
     background: var(--gmf-surface);
+    border: 1px solid var(--gmf-border);
+    border-radius: 14px;
+    box-shadow: var(--gmf-shadow-sm);
+    scroll-margin-top: 16px;
+    container: gmf-chl-card / inline-size;
 }
 
-.gmf-challenge-card__head {
+.gmf-chl-card[hidden] {
+    display: none;
+}
+
+.gmf-chl-card:target {
+    border-color: var(--gmf-primary);
+    box-shadow: 0 0 0 3px var(--gmf-primary-tint);
+}
+
+.gmf-chl-card--upcoming,
+.gmf-chl-card--completed {
+    padding: 16px;
+}
+
+.gmf-chl-card__top {
     display: flex;
-    justify-content: space-between;
     align-items: flex-start;
-    gap: 10px;
-    margin-bottom: 8px;
+    gap: 10px 12px;
+    margin-bottom: 12px;
 }
 
-.gmf-challenge-card__title {
-    font-weight: 700;
-    font-size: 15px;
-    margin: 0 0 4px;
-}
-
-.gmf-challenge-card__desc {
-    color: var(--gmf-ink-soft);
-    font-size: 13px;
-    margin: 0 0 12px;
-}
-
-.gmf-challenge-card__meta {
+.gmf-chl-card__icon {
     display: flex;
-    gap: 14px;
-    flex-wrap: wrap;
-    font-size: 12.5px;
-    color: var(--gmf-ink-soft);
-    margin-top: 10px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
 }
 
-.gmf-challenge-card__meta span {
+.gmf-chl-card__icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.gmf-chl-card--upcoming .gmf-chl-card__icon,
+.gmf-chl-card--completed .gmf-chl-card__icon {
+    width: 40px;
+    height: 40px;
+}
+
+.gmf-chl-card--upcoming .gmf-chl-card__icon svg,
+.gmf-chl-card--completed .gmf-chl-card__icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* The pills never shrink under their own width; the reward shrinks instead
+   (its badge name is shortened), and on a narrow card it wraps below. */
+.gmf-chl-card__pills {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: min-content;
+    padding-top: 2px;
+}
+
+.gmf-chl-pill {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 3px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    background: var(--gmf-surface-muted);
+    color: var(--gmf-ink-soft);
 }
 
-.gmf-challenge-card__winner {
-    margin-top: 12px;
+.gmf-chl-pill[hidden] {
+    display: none;
+}
+
+.gmf-chl-pill svg {
+    width: 11px;
+    height: 11px;
+}
+
+.gmf-chl-pill--active,
+.gmf-chl-pill--joined {
+    background: var(--gmf-primary-tint);
+    color: var(--gmf-primary-ink);
+}
+
+.gmf-chl-pill--upcoming {
+    background: var(--gmf-surface);
+    box-shadow: inset 0 0 0 1px var(--gmf-border);
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-chl-pill--completed {
     background: var(--gmf-success-soft);
     color: #166534;
-    border-radius: var(--gmf-radius-sm);
-    padding: 8px 12px;
-    font-size: 13px;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 6px;
 }
 
-.gmf-challenge-card__footer {
+/* Reward callout (top right): trophy, XP, then the badge name when there is one. */
+.gmf-chl-reward {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    max-width: 55%;
+    margin-left: auto;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: #fef3e2;
+    color: #b45309;
+}
+
+.gmf-chl-reward > svg {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+}
+
+.gmf-chl-reward__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.gmf-chl-reward__xp {
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gmf-chl-reward__badge {
+    overflow: hidden;
+    font-size: 11px;
+    line-height: 1.3;
+    color: #92400e;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gmf-chl-card__title {
+    margin: 0 0 4px;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--gmf-ink);
+}
+
+.gmf-chl-card--upcoming .gmf-chl-card__title,
+.gmf-chl-card--completed .gmf-chl-card__title {
+    font-size: 15px;
+}
+
+.gmf-chl-card__desc {
+    margin: 0 0 14px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-chl-card__progress {
+    margin-bottom: 14px;
+}
+
+.gmf-chl-card__progress-row {
     display: flex;
     justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gmf-ink);
+}
+
+.gmf-chl-card__progress-row strong {
+    color: var(--gmf-primary-ink);
+}
+
+.gmf-chl-card__progress .gmf-meter {
+    display: block;
+    height: 8px;
+}
+
+.gmf-chl-card__eligibility {
+    display: flex;
     align-items: center;
-    margin-top: 14px;
+    gap: 5px;
+    margin: 0 0 12px;
+    font-size: 12.5px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-chl-card__eligibility svg {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+}
+
+.gmf-chl-card__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 12px;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--gmf-border);
+}
+
+.gmf-chl-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 6px;
+    min-width: 0;
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-chl-card__meta svg {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+}
+
+.gmf-chl-card__dot {
+    color: var(--gmf-border-strong, #c4c9d4);
+}
+
+.gmf-chl-card__action {
+    flex-shrink: 0;
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+.gmf-chl-card__action svg {
+    width: 14px;
+    height: 14px;
+}
+
+.gmf-chl-detail .gmf-badge-detail__head .gmf-chl-card__pills {
+    padding-top: 0;
+}
+
+@container gmf-challenges (max-width: 1020px) {
+    .gmf-chl-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@container gmf-challenges (max-width: 620px) {
+    .gmf-chl-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .gmf-chl-section__head .gmf-gallery-sort.gmf-manage-card__filter,
+    .gmf-chl-section__tools {
+        width: 100%;
+    }
+}
+
+/* Narrow card: the reward callout sits on its own line, left aligned. */
+@container gmf-chl-card (max-width: 270px) {
+    .gmf-chl-card__top {
+        flex-wrap: wrap;
+    }
+
+    .gmf-chl-reward {
+        max-width: 100%;
+        margin-left: 0;
+    }
+}
+
+@container gmf-challenges (max-width: 360px) {
+    .gmf-chl-card {
+        padding: 14px;
+    }
+
+    .gmf-chl-card__action {
+        width: 100%;
+        justify-content: center;
+    }
 }
 
 .gmf-poll-card, .gmf-quiz-card {

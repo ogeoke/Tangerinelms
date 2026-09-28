@@ -1,6 +1,6 @@
 /**
  * LMS Gamification — learner screen interactions (Phase 2, UI only).
- * The badge gallery's filter / sort / view switch, poll voting and the Quiz Runner are fully client-side demonstrations:
+ * The badge gallery's filter / sort / view switch, the challenges page, poll voting and the Quiz Runner are fully client-side demonstrations:
  * answers are scored in the browser against data already embedded in
  * the page and nothing is ever sent to the server.
  */
@@ -148,14 +148,124 @@
         window.Gamification.openModal(overlayId);
     }
 
-    // -------------------------------------------------------- Join challenge
-    function initChallengeJoin() {
-        document.querySelectorAll('[data-gmf-join-challenge]').forEach(function (button) {
-            button.addEventListener('click', function () {
-                button.textContent = 'Joined';
-                button.disabled = true;
-                window.Gamification.toast({ type: 'challenge', title: 'Challenge joined', message: '\u201c' + button.getAttribute('data-gmf-join-challenge') + '\u201d — your progress will appear here once you get started.' });
+    // ---------------------------------------------------------- Challenges
+    // Cards, their order and their actions are server-rendered from
+    // GamificationMockData::learnerChallengeBoard(). This sorts the active
+    // cards, expands "View All", fills the details dialog from a card's data
+    // and joins client-side only (nothing is saved in Phase 2).
+    function initChallenges() {
+        var page = document.querySelector('[data-gmf-challenges]');
+        if (!page) return;
+        var esc = window.Gamification.escapeHtml;
+        var dataOf = function (card) { return JSON.parse(card.getAttribute('data-gmf-challenge')); };
+
+        // Sort by (active section).
+        var sortSelect = page.querySelector('[data-gmf-challenge-sort]');
+        if (sortSelect) {
+            var grid = page.querySelector('[data-gmf-challenge-section="active"] [data-gmf-challenge-grid]');
+            var num = function (card, key) { return parseInt(card.getAttribute('data-' + key), 10) || 0; };
+            var str = function (card, key) { return card.getAttribute('data-' + key) || ''; };
+            var cmp = function (a, b) { return a < b ? -1 : a > b ? 1 : 0; };
+            var SORTS = {
+                end: function (a, b) { return cmp(str(a, 'end'), str(b, 'end')); },
+                newest: function (a, b) { return cmp(str(b, 'start'), str(a, 'start')); },
+                progress: function (a, b) { return num(b, 'percent') - num(a, 'percent'); },
+                reward: function (a, b) { return num(b, 'reward') - num(a, 'reward'); }
+            };
+            var cards = [].slice.call(grid.querySelectorAll('[data-gmf-challenge-item]'));
+            sortSelect.addEventListener('change', function () {
+                var sort = SORTS[sortSelect.value] || SORTS.end;
+                // Stable: ties keep the server's order (soonest end date).
+                cards.map(function (card, i) { return { card: card, i: i }; })
+                    .sort(function (a, b) { return sort(a.card, b.card) || a.i - b.i; })
+                    .forEach(function (entry) { grid.appendChild(entry.card); });
             });
+        }
+
+        // View All / Show less (sections with more cards than the preview).
+        function setExpanded(section, expanded) {
+            var toggle = section.querySelector('[data-gmf-challenge-more]');
+            if (!toggle) return;
+            var limit = parseInt(section.getAttribute('data-limit'), 10) || 0;
+            var cards = section.querySelectorAll('[data-gmf-challenge-item]');
+            cards.forEach(function (card, i) { card.hidden = !expanded && i >= limit; });
+            toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+            toggle.classList.toggle('is-expanded', expanded);
+            toggle.querySelector('[data-gmf-more-label]').textContent = expanded ? 'Show less' : 'View All (' + cards.length + ')';
+        }
+        page.querySelectorAll('[data-gmf-challenge-section]').forEach(function (section) {
+            var toggle = section.querySelector('[data-gmf-challenge-more]');
+            if (!toggle) return;
+            var all = [].slice.call(section.querySelectorAll('[data-gmf-challenge-item]'));
+            var firstHidden = section.querySelector('[data-gmf-challenge-item][hidden]');
+            section.setAttribute('data-limit', String(firstHidden ? all.indexOf(firstHidden) : all.length));
+            toggle.addEventListener('click', function () {
+                setExpanded(section, toggle.getAttribute('aria-expanded') !== 'true');
+            });
+        });
+
+        // A link to a card beyond the preview (e.g. from the Hub) expands its section.
+        var target = window.location.hash && document.getElementById(window.location.hash.slice(1));
+        if (target && target.hasAttribute('data-gmf-challenge-item') && target.hidden) {
+            setExpanded(target.closest('[data-gmf-challenge-section]'), true);
+            target.scrollIntoView();
+        }
+
+        // Actions: View Progress / View Details open the dialog; Join joins.
+        var detail = document.querySelector('[data-gmf-challenge-detail]');
+        function showDetails(card) {
+            var c = dataOf(card);
+            var tracking = c.joined && c.section === 'active';
+            var facts = [['Type', esc(c.type)], ['Goal', esc(c.goal_label)]];
+            if (tracking) facts.push(['Your progress', esc(c.progress_label) + ' (' + c.percent + '%)']);
+            facts.push(['Reward', esc(c.reward_label) + (c.reward_badge ? ' + ' + esc(c.reward_badge) + ' badge' : '')]);
+            facts.push(['Dates', esc(c.window_label)]);
+            if (c.completed_label) facts.push(['Completed', esc(c.completed_label)]);
+            facts.push(['Participants', esc(c.participants_label)]);
+            if (c.eligibility) facts.push(['Open to', esc(c.eligibility)]);
+            if (c.winner) facts.push(['Winner', esc(c.winner)]);
+            detail.innerHTML =
+                '<div class="gmf-badge-detail__head">' +
+                '<span class="gmf-chl-card__icon gmf-pastel-' + esc(c.tone) + '" aria-hidden="true"><i data-lucide="' + esc(c.icon) + '"></i></span>' +
+                '<div><strong>' + esc(c.title) + '</strong><span class="gmf-chl-card__pills">' +
+                '<span class="gmf-chl-pill gmf-chl-pill--' + esc(c.section) + '">' + esc(c.status_label) + '</span>' +
+                (c.joined && c.section !== 'completed' ? '<span class="gmf-chl-pill gmf-chl-pill--joined"><i data-lucide="check" aria-hidden="true"></i> Joined</span>' : '') +
+                '</span></div></div>' +
+                '<p class="gmf-badge-detail__desc">' + esc(c.description) + '</p>' +
+                (tracking ? '<div class="gmf-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + c.percent + '" aria-label="Progress"><span style="width:' + c.percent + '%"></span></div>' : '') +
+                '<dl class="gmf-badge-detail__facts">' + facts.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + f[1] + '</dd></div>'; }).join('') + '</dl>';
+            window.Gamification.openModal('gmf-modal-challenge-details');
+        }
+
+        function join(card, button) {
+            var c = dataOf(card);
+            var active = c.section === 'active';
+            var label = active ? 'View Progress' : 'View Details';
+            c.joined = true;
+            c.participants += 1;
+            c.participants_label = c.participants.toLocaleString('en-US') + ' joined';
+            card.setAttribute('data-gmf-challenge', JSON.stringify(c));
+            card.querySelector('[data-gmf-challenge-participants]').textContent = c.participants_label;
+            if (!active) card.querySelector('[data-gmf-challenge-joined]').hidden = false;
+            button.setAttribute('data-gmf-challenge-action', active ? 'progress' : 'details');
+            button.setAttribute('aria-label', label + ': ' + c.title);
+            button.classList.add('gmf-btn--outline');
+            button.innerHTML = esc(label) + (active ? ' <i data-lucide="arrow-right" aria-hidden="true"></i>' : '');
+            window.Gamification.refreshIcons();
+            button.focus();
+            window.Gamification.toast({
+                type: 'challenge',
+                title: 'Challenge joined',
+                message: '“' + c.title + '” — ' + (active ? 'your progress will appear here once you get started.' : 'you’re all set for when it starts.')
+            });
+        }
+
+        page.addEventListener('click', function (event) {
+            var button = event.target.closest('[data-gmf-challenge-action]');
+            if (!button) return;
+            var card = button.closest('[data-gmf-challenge-item]');
+            if (button.getAttribute('data-gmf-challenge-action') === 'join') join(card, button);
+            else showDetails(card);
         });
     }
 
@@ -297,6 +407,6 @@
         initBadgeGallery();
         initPolls();
         initQuizzes();
-        initChallengeJoin();
+        initChallenges();
     });
 })();

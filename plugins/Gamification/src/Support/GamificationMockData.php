@@ -686,16 +686,128 @@ class GamificationMockData
         ];
     }
 
+    /**
+     * The current learner's challenges. Besides the challenge itself each row
+     * carries the learner's own state: `joined`, `progress` toward `target`,
+     * `completed_at` (when they completed it), `early_join` (an upcoming
+     * challenge that already accepts registrations) and `eligibility` (the
+     * audience label of a restricted challenge, null when open to everyone).
+     */
     public static function challenges(): array
     {
         return [
-            ['id' => 1, 'title' => 'First Course Finisher', 'description' => 'Be the first eligible learner to complete "Leadership Fundamentals".', 'type' => 'First to Complete', 'status' => 'Completed', 'start_date' => '2026-08-01', 'end_date' => '2026-08-31', 'max_winners' => 1, 'reward_xp' => 500, 'reward_badge' => 'Course Master', 'participants' => 34, 'progress' => 100, 'target' => 1, 'unit' => 'courses', 'winner' => ['name' => 'Priya Natarajan', 'at' => '2026-08-06']],
-            ['id' => 2, 'title' => '7 Day Learning Streak', 'description' => 'Perform a qualifying learning activity for 7 consecutive days.', 'type' => 'Streak', 'status' => 'Active', 'start_date' => '2026-09-01', 'end_date' => '2026-09-30', 'max_winners' => 0, 'reward_xp' => 300, 'reward_badge' => 'Seven Day Streak', 'participants' => 58, 'progress' => 7, 'target' => 7, 'unit' => 'days', 'winner' => null],
-            ['id' => 3, 'title' => 'First Perfect Quiz Score', 'description' => 'First learner to score 100% on the "Product Essentials" assessment.', 'type' => 'Score', 'status' => 'Active', 'start_date' => '2026-09-10', 'end_date' => '2026-10-10', 'max_winners' => 1, 'reward_xp' => 250, 'reward_badge' => 'Perfect Score', 'participants' => 21, 'progress' => 0, 'target' => 1, 'unit' => 'quizzes', 'winner' => null],
-            ['id' => 4, 'title' => 'Course Sprint: Onboarding', 'description' => 'Complete the Onboarding course before the deadline.', 'type' => 'Score', 'status' => 'Upcoming', 'start_date' => '2026-10-01', 'end_date' => '2026-10-14', 'max_winners' => 0, 'reward_xp' => 200, 'reward_badge' => null, 'participants' => 0, 'progress' => 0, 'target' => 1, 'unit' => 'courses', 'winner' => null],
-            ['id' => 5, 'title' => 'Learning Explorer', 'description' => 'Complete learning activity across 8 different courses.', 'type' => 'Milestone', 'status' => 'Active', 'start_date' => '2026-09-01', 'end_date' => '2026-11-30', 'max_winners' => 0, 'reward_xp' => 400, 'reward_badge' => 'Learning Explorer', 'participants' => 46, 'progress' => 5, 'target' => 8, 'unit' => 'courses', 'winner' => null],
-            ['id' => 6, 'title' => 'Q2 Compliance Sprint', 'description' => 'Complete all mandatory compliance courses this quarter.', 'type' => 'Milestone', 'status' => 'Completed', 'start_date' => '2026-04-01', 'end_date' => '2026-06-30', 'max_winners' => 0, 'reward_xp' => 350, 'reward_badge' => null, 'participants' => 120, 'progress' => 4, 'target' => 4, 'unit' => 'courses', 'winner' => null],
+            ['id' => 1, 'title' => 'First Course Finisher', 'description' => 'Be the first eligible learner to complete "Leadership Fundamentals".', 'type' => 'First to Complete', 'status' => 'Completed', 'start_date' => '2026-08-01', 'end_date' => '2026-08-31', 'max_winners' => 1, 'reward_xp' => 500, 'reward_badge' => 'Course Master', 'participants' => 34, 'progress' => 1, 'target' => 1, 'unit' => 'courses', 'winner' => ['name' => 'Priya Natarajan', 'at' => '2026-08-06'], 'joined' => true, 'completed_at' => '2026-08-09', 'early_join' => false, 'eligibility' => null],
+            ['id' => 2, 'title' => '7 Day Learning Streak', 'description' => 'Perform a qualifying learning activity for 7 consecutive days.', 'type' => 'Streak', 'status' => 'Active', 'start_date' => '2026-09-01', 'end_date' => '2026-09-30', 'max_winners' => 0, 'reward_xp' => 300, 'reward_badge' => 'Seven Day Streak', 'participants' => 58, 'progress' => 7, 'target' => 7, 'unit' => 'days', 'winner' => null, 'joined' => true, 'completed_at' => null, 'early_join' => false, 'eligibility' => null],
+            ['id' => 3, 'title' => 'First Perfect Quiz Score', 'description' => 'First learner to score 100% on the "Product Essentials" assessment.', 'type' => 'Score', 'status' => 'Active', 'start_date' => '2026-09-10', 'end_date' => '2026-10-10', 'max_winners' => 1, 'reward_xp' => 250, 'reward_badge' => 'Perfect Score', 'participants' => 21, 'progress' => 0, 'target' => 1, 'unit' => 'quizzes', 'winner' => null, 'joined' => false, 'completed_at' => null, 'early_join' => false, 'eligibility' => null],
+            ['id' => 4, 'title' => 'Course Sprint: Onboarding', 'description' => 'Complete the Onboarding course before the deadline.', 'type' => 'Score', 'status' => 'Upcoming', 'start_date' => '2026-10-01', 'end_date' => '2026-10-14', 'max_winners' => 0, 'reward_xp' => 200, 'reward_badge' => null, 'participants' => 0, 'progress' => 0, 'target' => 1, 'unit' => 'courses', 'winner' => null, 'joined' => false, 'completed_at' => null, 'early_join' => false, 'eligibility' => 'Customer Success team'],
+            ['id' => 5, 'title' => 'Learning Explorer', 'description' => 'Complete learning activity across 8 different courses.', 'type' => 'Milestone', 'status' => 'Active', 'start_date' => '2026-09-01', 'end_date' => '2026-11-30', 'max_winners' => 0, 'reward_xp' => 400, 'reward_badge' => 'Learning Explorer', 'participants' => 46, 'progress' => 5, 'target' => 8, 'unit' => 'courses', 'winner' => null, 'joined' => true, 'completed_at' => null, 'early_join' => false, 'eligibility' => null],
+            ['id' => 6, 'title' => 'Q2 Compliance Sprint', 'description' => 'Complete all mandatory compliance courses this quarter.', 'type' => 'Milestone', 'status' => 'Completed', 'start_date' => '2026-04-01', 'end_date' => '2026-06-30', 'max_winners' => 0, 'reward_xp' => 350, 'reward_badge' => null, 'participants' => 120, 'progress' => 4, 'target' => 4, 'unit' => 'courses', 'winner' => null, 'joined' => true, 'completed_at' => '2026-06-18', 'early_join' => false, 'eligibility' => null],
+            ['id' => 7, 'title' => 'Year-End Quiz Challenge', 'description' => 'Pass three product quizzes before the end of the year.', 'type' => 'Milestone', 'status' => 'Upcoming', 'start_date' => '2026-11-01', 'end_date' => '2026-12-31', 'max_winners' => 0, 'reward_xp' => 450, 'reward_badge' => null, 'participants' => 12, 'progress' => 0, 'target' => 3, 'unit' => 'quizzes', 'winner' => null, 'joined' => false, 'completed_at' => null, 'early_join' => true, 'eligibility' => null],
         ];
+    }
+
+    /** Cards shown per Upcoming / Completed section before "View All". */
+    const CHALLENGE_PREVIEW_LIMIT = 3;
+
+    /**
+     * The learner Challenges page: one view model per challenge, grouped
+     * into Active, Upcoming and Completed sections. Progress, reward labels
+     * (configured point terminology), dates, the type icon and the card's
+     * action are all worked out here - templates and JS only display them.
+     *
+     * Action per join state: joined + active -> View Progress; not joined and
+     * joinable (active and open, or upcoming with early registration) -> Join
+     * Challenge; anything else (upcoming and not open yet, completed, ended)
+     * -> View Details. Completed lists only challenges the learner completed.
+     *
+     * @param array|null $challenges Rows shaped like challenges() (defaults to them).
+     */
+    public static function learnerChallengeBoard(?array $challenges = null): array
+    {
+        $today = date('Y-m-d');
+        $singular = ['courses' => 'course', 'days' => 'day', 'quizzes' => 'quiz'];
+        $date = static fn(?string $d): ?string => $d ? date('M j, Y', strtotime($d)) : null;
+        $sections = ['active' => [], 'upcoming' => [], 'completed' => []];
+
+        foreach ($challenges ?? self::challenges() as $c) {
+            $target = max(1, (int)$c['target']);
+            $current = max(0, min($target, (int)$c['progress']));
+            $percent = (int)round($current * 100 / $target);
+            $unit = $target === 1 ? ($singular[$c['unit']] ?? $c['unit']) : $c['unit'];
+            [$icon, $tone] = self::challengeTypeIcon($c['type'], $c['unit']);
+            $joined = !empty($c['joined']);
+            $ended = $c['status'] === 'Completed' || $c['end_date'] < $today;
+            $section = $c['status'] === 'Upcoming' ? 'upcoming' : ($ended ? 'completed' : 'active');
+            if ($section === 'completed' && !($joined && $current >= $target)) {
+                continue; // ended without the learner completing it
+            }
+
+            if ($section === 'active') {
+                $action = $joined ? 'progress' : (empty($c['winner']) ? 'join' : 'details');
+            } elseif ($section === 'upcoming') {
+                $action = !$joined && !empty($c['early_join']) ? 'join' : 'details';
+            } else {
+                $action = 'details';
+            }
+            $participants = (int)$c['participants'];
+
+            $sections[$section][] = [
+                'id' => (int)$c['id'],
+                'title' => $c['title'],
+                'description' => $c['description'],
+                'type' => $c['type'],
+                'icon' => $icon,
+                'tone' => $tone,
+                'section' => $section,
+                'status_label' => ['active' => 'Active', 'upcoming' => 'Upcoming', 'completed' => 'Completed'][$section],
+                'joined' => $joined,
+                'current' => $current,
+                'target' => $target,
+                'percent' => $percent,
+                'progress_label' => $current . ' / ' . $target . ' ' . $unit,
+                'goal_label' => $target . ' ' . $unit,
+                'reward_xp' => (int)$c['reward_xp'],
+                'reward_label' => '+' . self::formatXp((int)$c['reward_xp']),
+                'reward_badge' => $c['reward_badge'] ?: null,
+                'start_date' => $c['start_date'],
+                'end_date' => $c['end_date'],
+                'completed_at' => $c['completed_at'] ?? null,
+                'window_label' => $date($c['start_date']) . ' – ' . $date($c['end_date']),
+                'date_label' => $section === 'active' ? 'Ends ' . $date($c['end_date'])
+                    : ($section === 'upcoming' ? 'Starts ' . $date($c['start_date'])
+                        : (!empty($c['completed_at']) ? 'Completed ' . $date($c['completed_at']) : 'Ended ' . $date($c['end_date']))),
+                'completed_label' => $date($c['completed_at'] ?? null),
+                'participants' => $participants,
+                'participants_label' => $participants ? number_format($participants) . ' joined' : 'No one has joined yet',
+                'eligibility' => $c['eligibility'] ?? null,
+                'winner' => $c['winner']['name'] ?? null,
+                'action' => $action,
+                'action_label' => ['join' => 'Join Challenge', 'progress' => 'View Progress', 'details' => 'View Details'][$action],
+            ];
+        }
+
+        // Soonest deadline / start first; most recently completed first.
+        usort($sections['active'], static fn($a, $b) => [$a['end_date'], $a['id']] <=> [$b['end_date'], $b['id']]);
+        usort($sections['upcoming'], static fn($a, $b) => [$a['start_date'], $a['id']] <=> [$b['start_date'], $b['id']]);
+        usort($sections['completed'], static fn($a, $b) => [$b['completed_at'] ?? $b['end_date'], $b['id']] <=> [$a['completed_at'] ?? $a['end_date'], $a['id']]);
+
+        return ['sections' => $sections, 'previewLimit' => self::CHALLENGE_PREVIEW_LIMIT];
+    }
+
+    /** Pastel icon for a challenge type (course milestones get a book). */
+    public static function challengeTypeIcon(string $type, string $unit = ''): array
+    {
+        switch ($type) {
+            case 'Streak':
+                return ['flame', 'orange'];
+            case 'Score':
+                return ['target', 'pink'];
+            case 'First to Complete':
+                return ['trophy', 'amber'];
+            case 'Milestone':
+                return $unit === 'courses' ? ['book-open', 'blue'] : ['layers', 'cyan'];
+        }
+        return ['flag', 'green'];
     }
 
     /** Unique learners across all challenges (mock). */

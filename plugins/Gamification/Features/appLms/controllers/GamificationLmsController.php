@@ -44,7 +44,7 @@ class GamificationLmsController extends LmsController
 
     public function challenges()
     {
-        $this->render('challenges', $this->learnerContext('challenges') + ['challenges' => GamificationMockData::challenges()]);
+        $this->render('challenges', $this->learnerContext('challenges') + GamificationMockData::learnerChallengeBoard());
     }
 
     public function leaderboard()

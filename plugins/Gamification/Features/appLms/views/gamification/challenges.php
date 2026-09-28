@@ -1,46 +1,108 @@
 <?php
 defined('IN_FORMA') or exit('Direct access is forbidden.');
-$gmfTitle = 'Challenges'; $gmfSubtitle = 'Individual challenges you can join and complete.';
+// Learner Challenges: Active, Upcoming and Completed sections on one page,
+// each a card grid (3 / 2 / 1 per row by the page's width - see
+// .gmf-challenges). Every value comes from the view models in
+// GamificationMockData::learnerChallengeBoard(), including each card's action
+// (Join Challenge / View Progress / View Details). initChallenges
+// (gamification-learner.js) sorts the active cards, expands "View All",
+// joins (client-side only) and fills the details dialog. Cards keep the
+// gmf-challenge-<id> anchor the Hub links to.
+$gmfTitle = 'Challenges';
+$gmfSubtitle = 'Individual challenges you can join, track and complete.';
 include __DIR__ . '/partials/_page-open.php';
-$tabs = ['Active', 'Upcoming', 'Completed'];
-?>
-<nav class="gmf-subnav" data-gmf-tabs="challenge-tab">
-    <?php foreach ($tabs as $i => $tab): ?><button type="button" class="<?= $i === 0 ? 'is-active' : '' ?>" data-gmf-tab="<?= gmf_e(strtolower($tab)) ?>"><?= gmf_e($tab) ?></button><?php endforeach; ?>
-</nav>
-<?php foreach ($tabs as $i => $tab):
-    $filtered = array_values(array_filter($challenges, static fn($c) => $c['status'] === $tab)); ?>
-    <div data-gmf-tab-panel="challenge-tab" data-gmf-panel="<?= gmf_e(strtolower($tab)) ?>" class="<?= $i === 0 ? 'is-active' : '' ?>" <?= $i === 0 ? '' : 'hidden' ?>>
-        <?php if ($filtered): ?>
-        <div class="gmf-grid gmf-grid--2">
-            <?php foreach ($filtered as $c): ?>
-                <div class="gmf-challenge-card" id="gmf-challenge-<?= (int)$c['id'] ?>">
-                    <div class="gmf-challenge-card__head">
-                        <div><div class="gmf-challenge-card__title"><?= gmf_e($c['title']) ?></div><span class="gmf-chip"><?= gmf_e($c['type']) ?></span></div>
-                        <span class="gmf-chip <?= gmf_status_class($c['status']) ?>"><?= gmf_e($c['status']) ?></span>
-                    </div>
-                    <p class="gmf-challenge-card__desc"><?= gmf_e($c['description']) ?></p>
-                    <?php if ($tab === 'Upcoming'): ?>
-                        <p class="gmf-muted" style="font-size:12.5px;"><i data-lucide="lock" aria-hidden="true" style="width:13px;height:13px;"></i> Opens <?= gmf_e(date('M j, Y', strtotime($c['start_date']))) ?></p>
-                    <?php else: ?>
-                        <div class="gmf-progress"><div class="gmf-progress__bar" style="width:<?= $c['target'] ? min(100, round(($c['progress'] / $c['target']) * 100)) : 0 ?>%"></div></div>
-                        <div class="gmf-progress__label"><span>Your progress: <?= (int)$c['progress'] ?> / <?= (int)$c['target'] ?></span><span><?= number_format($c['participants']) ?> joined</span></div>
-                    <?php endif; ?>
-                    <?php if ($c['winner']): ?>
-                        <div class="gmf-challenge-card__winner"><i data-lucide="crown" aria-hidden="true"></i> Won by <?= gmf_e($c['winner']['name']) ?></div>
-                    <?php endif; ?>
-                    <div class="gmf-challenge-card__meta">
-                        <span><i data-lucide="calendar" aria-hidden="true"></i> Ends <?= gmf_e(date('M j, Y', strtotime($c['end_date']))) ?></span>
-                        <span><i data-lucide="zap" aria-hidden="true"></i> +<?= (int)$c['reward_xp'] ?> XP<?= $c['reward_badge'] ? ' + ' . gmf_e($c['reward_badge']) : '' ?></span>
-                    </div>
-                    <?php if ($tab === 'Active' && !$c['winner']): ?>
-                        <div class="gmf-challenge-card__footer"><button type="button" class="gmf-btn gmf-btn--outline gmf-btn--block" data-gmf-join-challenge="<?= gmf_e($c['title']) ?>">Join Challenge</button></div>
-                    <?php endif; ?>
-                </div>
-            <?php endforeach; ?>
+
+$heads = [
+    'active' => ['Active Challenges', 'Challenges you have joined and are currently working on.', ['flag', "You don't have any active challenges.", 'Join an upcoming challenge to get started.']],
+    'upcoming' => ['Upcoming Challenges', 'Challenges you can join soon. Get ready!', ['calendar-clock', 'No upcoming challenges are available right now.', 'New challenges will appear here when they are scheduled.']],
+    'completed' => ['Completed Challenges', 'Challenges you have successfully completed.', ['trophy', "You haven't completed any challenges yet.", 'Challenges you complete will be listed here.']],
+];
+$sorts = ['end' => 'End Date', 'newest' => 'Newest', 'progress' => 'Progress', 'reward' => 'Reward'];
+
+$card = static function (array $c, bool $hidden): void {
+    $s = $c['section'];
+    $data = array_intersect_key($c, array_flip(['id', 'title', 'description', 'type', 'icon', 'tone', 'section', 'status_label', 'joined', 'percent', 'progress_label', 'goal_label', 'reward_label', 'reward_badge', 'window_label', 'completed_label', 'participants', 'participants_label', 'eligibility', 'winner']));
+    ?>
+    <li class="gmf-chl-card gmf-chl-card--<?= gmf_e($s) ?>" id="gmf-challenge-<?= (int)$c['id'] ?>" data-gmf-challenge-item
+        data-end="<?= gmf_e($c['end_date']) ?>" data-start="<?= gmf_e($c['start_date']) ?>" data-percent="<?= (int)$c['percent'] ?>" data-reward="<?= (int)$c['reward_xp'] ?>"
+        data-gmf-challenge="<?= gmf_e(json_encode($data)) ?>"<?= $hidden ? ' hidden' : '' ?>>
+        <div class="gmf-chl-card__top">
+            <span class="gmf-chl-card__icon gmf-pastel-<?= gmf_e($c['tone']) ?>" aria-hidden="true"><i data-lucide="<?= gmf_e($c['icon']) ?>"></i></span>
+            <div class="gmf-chl-card__pills">
+                <span class="gmf-chl-pill gmf-chl-pill--<?= gmf_e($s) ?>"><?= gmf_e($c['status_label']) ?></span>
+                <?php if ($s === 'active'): ?><span class="gmf-chl-pill gmf-pastel-<?= gmf_e($c['tone']) ?>"><?= gmf_e($c['type']) ?></span><?php endif; ?>
+                <span class="gmf-chl-pill gmf-chl-pill--joined" data-gmf-challenge-joined<?= $c['joined'] && $s === 'upcoming' ? '' : ' hidden' ?>><i data-lucide="check" aria-hidden="true"></i> Joined</span>
+            </div>
+            <div class="gmf-chl-reward">
+                <i data-lucide="trophy" aria-hidden="true"></i>
+                <span class="gmf-chl-reward__text">
+                    <span class="gmf-chl-reward__xp"><?= gmf_e($c['reward_label']) ?></span>
+                    <?php if ($c['reward_badge']): ?><span class="gmf-chl-reward__badge" title="<?= gmf_e($c['reward_badge']) ?> badge"><?= gmf_e($c['reward_badge']) ?></span><?php endif; ?>
+                </span>
+            </div>
         </div>
-        <?php else: ?>
-            <?php gmf_empty_state('flag', 'No ' . strtolower($tab) . ' challenges', 'Check back soon for new challenges.'); ?>
+        <h3 class="gmf-chl-card__title"><?= gmf_e($c['title']) ?></h3>
+        <p class="gmf-chl-card__desc"><?= gmf_e($c['description']) ?></p>
+        <?php if ($s === 'active'): ?>
+            <div class="gmf-chl-card__progress">
+                <div class="gmf-chl-card__progress-row"><span><?= gmf_e($c['progress_label']) ?></span><strong><?= (int)$c['percent'] ?>%</strong></div>
+                <div class="gmf-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= (int)$c['percent'] ?>" aria-label="<?= gmf_e($c['title']) ?> progress"><span style="width:<?= (int)$c['percent'] ?>%"></span></div>
+            </div>
         <?php endif; ?>
-    </div>
-<?php endforeach; ?>
+        <?php if ($c['eligibility']): ?>
+            <p class="gmf-chl-card__eligibility"><i data-lucide="users" aria-hidden="true"></i> Open to <?= gmf_e($c['eligibility']) ?></p>
+        <?php endif; ?>
+        <div class="gmf-chl-card__footer">
+            <p class="gmf-chl-card__meta">
+                <i data-lucide="calendar" aria-hidden="true"></i>
+                <span><?= gmf_e($c['date_label']) ?></span><span class="gmf-chl-card__dot" aria-hidden="true">&bull;</span><span data-gmf-challenge-participants><?= gmf_e($c['participants_label']) ?></span>
+            </p>
+            <button type="button" class="gmf-btn gmf-btn--sm gmf-btn--outline gmf-chl-card__action" data-gmf-challenge-action="<?= gmf_e($c['action']) ?>" aria-label="<?= gmf_e($c['action_label'] . ': ' . $c['title']) ?>">
+                <?= gmf_e($c['action_label']) ?><?php if ($c['action'] === 'progress'): ?> <i data-lucide="arrow-right" aria-hidden="true"></i><?php endif; ?>
+            </button>
+        </div>
+    </li>
+    <?php
+};
+?>
+<div class="gmf-challenges" data-gmf-challenges>
+    <?php foreach ($heads as $key => [$title, $subtitle, $empty]):
+        $items = $sections[$key];
+        $limit = $key === 'active' ? PHP_INT_MAX : $previewLimit;
+        $more = count($items) > $limit; ?>
+        <section class="gmf-chl-section" aria-labelledby="gmf-chl-<?= gmf_e($key) ?>-title" data-gmf-challenge-section="<?= gmf_e($key) ?>">
+            <div class="gmf-chl-section__head">
+                <div class="gmf-section-head">
+                    <h2 id="gmf-chl-<?= gmf_e($key) ?>-title"><?= gmf_e($title) ?></h2>
+                    <p><?= gmf_e($subtitle) ?></p>
+                </div>
+                <?php if ($key === 'active' && count($items) > 1): ?>
+                    <div class="gmf-chl-section__tools">
+                        <label class="gmf-sr-only" for="gmf-challenge-sort">Sort active challenges</label>
+                        <select id="gmf-challenge-sort" class="gmf-manage-card__filter gmf-gallery-sort" data-gmf-challenge-sort>
+                            <?php foreach ($sorts as $value => $label): ?><option value="<?= gmf_e($value) ?>">Sort by: <?= gmf_e($label) ?></option><?php endforeach; ?>
+                        </select>
+                    </div>
+                <?php elseif ($more): ?>
+                    <button type="button" class="gmf-hub-link gmf-chl-section__more" data-gmf-challenge-more aria-expanded="false" aria-controls="gmf-chl-<?= gmf_e($key) ?>-grid">
+                        <span data-gmf-more-label>View All (<?= count($items) ?>)</span> <i data-lucide="arrow-right" aria-hidden="true"></i>
+                    </button>
+                <?php endif; ?>
+            </div>
+            <?php if ($items): ?>
+                <ul class="gmf-chl-grid" id="gmf-chl-<?= gmf_e($key) ?>-grid" data-gmf-challenge-grid>
+                    <?php foreach ($items as $i => $c) {
+                        $card($c, $i >= $limit);
+                    } ?>
+                </ul>
+            <?php else: ?>
+                <?php gmf_empty_state($empty[0], $empty[1], $empty[2]); ?>
+            <?php endif; ?>
+        </section>
+    <?php endforeach; ?>
+</div>
+
+<?php gmf_modal_open('gmf-modal-challenge-details', 'Challenge details'); ?>
+<div class="gmf-badge-detail gmf-chl-detail" data-gmf-challenge-detail></div>
+<?php gmf_modal_close('<button type="button" class="gmf-btn gmf-btn--outline" data-gmf-close-modal>Close</button>'); ?>
 <?php include __DIR__ . '/partials/_page-close.php'; ?>

@@ -3,11 +3,10 @@
     <!-- Header Navbar -->
     <nav class="navbar navbar-static-top">
         <div class="d-flex align-items-center">
-            <!-- Sidebar toggle button for mobile/tablet -->
+            <!-- Sidebar toggle button for mobile/tablet (desktop toggle lives in sidebar column 1) -->
             <div class="app-menu d-lg-none d-flex align-items-center">
-                <button  class="btn p-0 push-btn onegov-sidebar-trigger">
-                    <i data-lucide="panel-left-close" class="header-icon icon-close" aria-hidden="true"></i>
-                    <i data-lucide="panel-left-open" class="header-icon icon-open" aria-hidden="true"></i>
+                <button type="button" class="btn p-0 push-btn onegov-sidebar-trigger" data-toggle="push-menu" data-collapse-screen-size="991" aria-label="Toggle Sidebar">
+                    <i data-lucide="panel-left" class="header-icon" aria-hidden="true"></i>
                     <span class="sr-only">Toggle Sidebar</span>
                 </button>
                 <div data-orientation="vertical" role="none" data-slot="separator" class="bg-border shrink-0 !self-center mx-2 onegov-header-separator"></div>

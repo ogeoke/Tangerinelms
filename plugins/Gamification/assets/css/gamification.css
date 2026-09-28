@@ -3955,7 +3955,7 @@
 .gmf-report-form__grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px 20px;
+    gap: 20px;
     align-items: start;
 }
 
@@ -3963,8 +3963,14 @@
     display: none;
 }
 
+/* Each filter is one self-contained group (label, control, optional
+   custom dates, help) in normal flow, so a taller group - Date range with
+   its custom dates - makes its grid row taller and the next row starts
+   below it. Each group is also a size container for its own content. */
 .gmf-report-field.gmf-field {
+    min-width: 0;
     margin: 0;
+    container: gmf-report-field / inline-size;
 }
 
 .gmf-report-field label {
@@ -4024,12 +4030,19 @@
     outline-offset: 1px;
 }
 
+/* Custom dates: start - end on one line, never wider than the column. */
 .gmf-report-range {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
     gap: 8px;
-    margin-top: 8px;
+    margin-top: 10px;
     color: var(--gmf-ink-soft);
+}
+
+.gmf-report-range input {
+    width: 100%;
+    min-width: 0;
 }
 
 .gmf-report-range[hidden] {
@@ -4359,6 +4372,17 @@
 
 .gmf-report-reset {
     margin-top: 12px;
+}
+
+/* A column too narrow for two full dates: start above end. */
+@container gmf-report-field (max-width: 310px) {
+    .gmf-report-range {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .gmf-report-range__dash {
+        display: none;
+    }
 }
 
 @container gmf-report (max-width: 900px) {

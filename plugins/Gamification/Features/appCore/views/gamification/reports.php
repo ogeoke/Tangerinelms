@@ -71,7 +71,7 @@ $icon = static fn(string $name): string => '<span class="gmf-report-field__icon"
                 <div class="gmf-report-range" data-gmf-report-custom<?= $p['range'] === 'custom' ? '' : ' hidden' ?>>
                     <label class="gmf-sr-only" for="gmf-report-from">Start date</label>
                     <input type="date" id="gmf-report-from" name="from" value="<?= gmf_e($p['from']) ?>" aria-label="Start date">
-                    <span aria-hidden="true">–</span>
+                    <span class="gmf-report-range__dash" aria-hidden="true">–</span>
                     <label class="gmf-sr-only" for="gmf-report-to">End date</label>
                     <input type="date" id="gmf-report-to" name="to" value="<?= gmf_e($p['to']) ?>" aria-label="End date">
                 </div>

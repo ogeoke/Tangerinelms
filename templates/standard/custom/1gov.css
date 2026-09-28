@@ -558,7 +558,6 @@ body.theme-primary.light-skin.fixed .wrapper {
   background: var(--color-white) !important;
   padding: 0 18px 0 24px;
   padding: 0px;
-  border-bottom: 1px solid var(--onegov-border-color)
 }
 
 .theme-primary.light-skin .main-header .app-menu,

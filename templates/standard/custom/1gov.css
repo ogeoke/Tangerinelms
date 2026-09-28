@@ -2965,7 +2965,6 @@ html[data-theme="dark"] .enjoyhint-active-element {
 
 .onegov-sidebar-trigger:hover,
 .onegov-main-header [data-slot="sidebar-trigger"]:hover {
-  background-color: rgba(0, 0, 0, 0.05) !important;
   color: var(--color-dark) !important;
 }
 

@@ -247,15 +247,18 @@ throw new Error('template requires jQuery')
 //      $('body').addClass(ClassName.expandFeature)
 //    }
 
-    $(Selector.contentWrapper).on(function () {
-      // Enable hide menu when clicking on the content-wrapper on small screens
-      if ($(window).width() <= this.options.collapseScreenSize && $('body').hasClass(ClassName.open)) {
-        this.close()
-      }
+    // Close the off-canvas drawer on any click outside it. Bound on document
+    // because the 1Gov backdrop is a body::before pseudo-element, so its clicks
+    // target <body> and never reach the content wrapper.
+    $(document).on('click', function (e) {
+      if ($(window).width() > this.options.collapseScreenSize) return
+      if (!$('body').hasClass(ClassName.open)) return
+      if ($(e.target).closest(Selector.mainSidebar + ', .onegov-general-sidebar, ' + Selector.button).length) return
+      this.close()
     }.bind(this))
 
     // __Fix for android devices
-    $(Selector.searchInput).on(function (e) {
+    $(Selector.searchInput).on('click', function (e) {
       e.stopPropagation()
     })
   }

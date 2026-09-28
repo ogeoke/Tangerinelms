@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <plugin_manifest>
     <title>Knowledge Repository</title>
-    <author>FormaLMS</author>
+    <author>Zercom Systems</author>
     <name>KnowledgeRepository</name>
-    <version>1.0.0</version>
+    <version>1.0.1</version>
     <description>Self-contained Knowledge Repository for admin, LMS and mobile clients.</description>
     <category>knowledge</category>
     <icon>database</icon>

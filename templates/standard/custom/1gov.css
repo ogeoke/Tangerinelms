@@ -23,7 +23,7 @@
   --color-ui-grey: #E6E9EF;
   --color-ui-riverstone: #F5F6F8;
   --color-white: #FFFFFF;
-  --onegov-header-height: 60px;
+  --onegov-header-height: 3.35rem;
   --onegov-sidebar-width: 270px;
 
   --onegov-border-color: #E5E7EB;
@@ -1623,7 +1623,6 @@ html body.theme-primary.light-skin .sidebar-menu > li.active > a:active {
 
 @media (max-width: 767px) {
   :root {
-    --onegov-header-height: 60px;
     --onegov-sidebar-width: 260px;
   }
 

@@ -83,8 +83,11 @@
         <div class="upgrade-requirement-details">{{ checkFolderPerms|raw }}</div>
         {{ Form_getHidden('checkRequirements','checkRequirements', checkRequirements) }}
         {{ Form_getHidden('upgrade','upgrade', upgradeTrigger) }}
-        <div class="upgrade-actions"><button type="button" class="upgrade-btn is-secondary" id="generate-upgrade-lock"><i data-lucide="file" aria-hidden="true"></i> {{ generateLock }}</button>
-          <button type="button" class="upgrade-btn is-primary" id="upgrade-next" {{ not upgradeReady ? 'disabled' : '' }}>Next Step <i data-lucide="arrow-right" aria-hidden="true"></i></button></div>
+        <div class="upgrade-running" id="upgrade-lock-running" hidden aria-live="polite"><h3>Generating lock file…</h3><div class="upgrade-progress" role="progressbar" aria-label="Lock file generation in progress"><span></span></div></div>
+        <div class="upgrade-readiness" id="upgrade-lock-result" role="status" hidden><span class="upgrade-lock-icon" aria-hidden="true"></span><div><strong></strong><span></span></div></div>
+        <div class="upgrade-actions has-exit"><a class="upgrade-btn is-neutral" href="{{ Get_relPath('adm') }}/index.php"><i data-lucide="arrow-left" aria-hidden="true"></i> Cancel</a>
+          <div class="upgrade-actions-group"><button type="button" class="upgrade-btn is-secondary" id="generate-upgrade-lock"><i data-lucide="file" aria-hidden="true"></i> {{ generateLock }}</button>
+          <button type="button" class="upgrade-btn is-primary" id="upgrade-next" {{ not upgradeReady ? 'disabled' : '' }}>Next Step <i data-lucide="arrow-right" aria-hidden="true"></i></button></div></div>
       </section>
 
       <section class="upgrade-panel" data-upgrade-step="2" aria-labelledby="database-upgrade-title" hidden>
@@ -93,7 +96,8 @@
         <div class="upgrade-description"><p>You are going to upgrade Tangerine365 on your system. This process will run the required database migration scripts.</p><p>During the upgrade:</p><ul><li>Database structure and required data will be updated</li><li>Installed language data will be imported</li><li>The application version will be updated</li><li>The Twig cache will be cleared</li></ul></div>
         <div class="upgrade-running" id="upgrade-running" hidden aria-live="polite"><h3>Updating your database. Do not close this window.</h3><div class="upgrade-progress" role="progressbar" aria-label="Database upgrade in progress"><span></span></div></div>
         <div class="migration-log" id="migration-log-wrap" hidden><h3><i data-lucide="file-text" aria-hidden="true"></i> Migration Output</h3><pre id="migration-log" tabindex="0" aria-live="polite"></pre></div>
-        <div class="upgrade-actions"><button type="button" class="upgrade-btn is-secondary" id="upgrade-back"><i data-lucide="arrow-left" aria-hidden="true"></i> Back</button><button type="button" class="upgrade-btn is-primary" id="upgrade-start"><i data-lucide="play" aria-hidden="true"></i> Start Upgrade</button></div>
+        <div class="upgrade-actions has-exit"><a class="upgrade-btn is-neutral" id="upgrade-cancel" href="{{ Get_relPath('adm') }}/index.php">Cancel</a>
+          <div class="upgrade-actions-group"><button type="button" class="upgrade-btn is-secondary" id="upgrade-back"><i data-lucide="arrow-left" aria-hidden="true"></i> Back</button><button type="button" class="upgrade-btn is-primary" id="upgrade-start"><i data-lucide="play" aria-hidden="true"></i> Start Upgrade</button></div></div>
       </section>
 
       <section class="upgrade-panel" data-upgrade-step="3" aria-labelledby="upgrade-result-title" hidden>

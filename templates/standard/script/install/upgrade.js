@@ -50,6 +50,7 @@
         var banner = document.getElementById('upgrade-result-banner');
         var start = document.getElementById('upgrade-start');
         start.disabled = false;
+        document.getElementById('upgrade-cancel').hidden = false;
 
         if (success) {
             title.textContent = 'Upgrade Completed';
@@ -75,13 +76,66 @@
     $('#language').on('change', function () {
         $.post(window.frontend.config.url.base + '/appCore/ajax.adm_server.php?r=adm/system/set', {sel_lang: this.value}).always(function () { location.reload(); });
     });
+    // Lock file generation is a single request (the backend only creates forma.lock),
+    // so it gets an indeterminate progress bar and a result banner, not staged progress.
+    var generatingLock = false;
+
+    function showLockResult(state, title, text, link) {
+        var result = document.getElementById('upgrade-lock-result');
+        var icons = {success: 'circle-check', info: 'info', error: 'circle-x'};
+        result.classList.remove('is-success', 'is-info', 'is-error');
+        result.classList.add('is-' + state);
+        result.querySelector('.upgrade-lock-icon').innerHTML = '<i data-lucide="' + icons[state] + '"></i>';
+        result.querySelector(':scope > div > strong').textContent = title;
+        var span = result.querySelector(':scope > div > span');
+        span.textContent = text;
+        if (link) {
+            var a = document.createElement('a');
+            a.href = window.frontend.config.url.base;
+            a.textContent = 'Go to the application';
+            span.appendChild(document.createTextNode(' '));
+            span.appendChild(a);
+        }
+        result.hidden = false;
+    }
+
     $('#generate-upgrade-lock').on('click', function () {
+        if (generatingLock) return;
+        generatingLock = true;
+
         var button = this;
+        var label = button.innerHTML;
         button.disabled = true;
-        $.post(window.frontend.config.url.base + '/appCore/ajax.adm_server.php?r=adm/system/generateLock')
-            .done(function (data) {
-                try { if (JSON.parse(data).success) window.location.replace(window.frontend.config.url.base); } catch (e) {}
-            }).always(function () { button.disabled = false; });
+        button.setAttribute('aria-busy', 'true');
+        button.innerHTML = '<i data-lucide="loader-circle" class="upgrade-spin" aria-hidden="true"></i> Generating…';
+        document.getElementById('upgrade-lock-result').hidden = true;
+        document.getElementById('upgrade-lock-running').hidden = false;
+        if (window.lucide) window.lucide.createIcons();
+
+        $.ajax({
+            type: 'POST',
+            dataType: 'json',
+            url: window.frontend.config.url.base + '/appCore/ajax.adm_server.php?r=adm/system/generateLock'
+        }).done(function (response) {
+            var message = $('<div>').html(String((response.messages || [])[0] || '')).text();
+            if (response.success) {
+                showLockResult('success', 'Lock file generated successfully', message, true);
+            } else if (response.type === 'exists') {
+                showLockResult('info', 'Lock file already exists', message + ' No new file was generated.', true);
+            } else {
+                showLockResult('error', 'Lock file generation failed', message || 'Unable to generate the lock file.');
+            }
+        }).fail(function (xhr) {
+            var reason = xhr.status ? xhr.status + ' ' + xhr.statusText : 'The server could not be reached.';
+            showLockResult('error', 'Lock file generation failed', 'Unable to generate the lock file (' + reason + '). Please try again.');
+        }).always(function () {
+            generatingLock = false;
+            document.getElementById('upgrade-lock-running').hidden = true;
+            button.innerHTML = label;
+            button.disabled = false;
+            button.removeAttribute('aria-busy');
+            if (window.lucide) window.lucide.createIcons();
+        });
     });
     $('#upgrade-start').on('click', function () {
         if (running) return;
@@ -89,6 +143,8 @@
         output = [];
         this.disabled = true;
         document.getElementById('upgrade-back').disabled = true;
+        // a running migration cannot be cancelled safely, so remove the exit link until it ends
+        document.getElementById('upgrade-cancel').hidden = true;
         document.getElementById('upgrade-running').hidden = false;
         document.getElementById('migration-log-wrap').hidden = false;
         appendMessages(['Starting database upgrade…']);

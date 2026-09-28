@@ -1853,15 +1853,18 @@ class InstallAdm extends Model
     public
     function generateLock()
     {
-        $response = false;
         // ----------- Generating lock file -----------------------------
-        if (!file_exists(_base_ . '/forma.lock')) {
-            $lockFile = _base_ . '/forma.lock';
-            touch($lockFile);
-            $response = true;
+        // success stays true only when the file is created, as callers already expect
+        $lockFile = _base_ . '/forma.lock';
+        if (file_exists($lockFile)) {
+            return $this->setResponse(false, ['The lock file (forma.lock) already exists in the application root folder.'], 'exists')->wrapResponse();
         }
 
-        return $this->setResponse($response, [])->wrapResponse();
+        if (!@touch($lockFile)) {
+            return $this->setResponse(false, ['Unable to create forma.lock. Check that the web server can write to the application root folder.'], 'error')->wrapResponse();
+        }
+
+        return $this->setResponse(true, ['forma.lock has been created in the application root folder.'])->wrapResponse();
     }
 
 

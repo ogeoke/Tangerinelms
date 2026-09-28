@@ -6,6 +6,9 @@
 				<i data-lucide="layout-grid" class="onegov-switcher-icon header-icon" aria-hidden="true"></i>
 			</a>
 			<div class="dropdown-menu dropdown-menu-end onegov-app-switcher-menu animated flipInX">
+				<div class="onegov-app-switcher-header">
+					<span class="onegov-app-switcher-title">Your 1Gov Applications</span>
+				</div>
 				{% if onegov_toggles.appsToggle is not empty %}
 					<div class="onegov-apps-grid">
 						{% for app in onegov_toggles.appsToggle %}

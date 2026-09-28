@@ -93,12 +93,37 @@
             return node;
         }
 
-        function action(label, href, className, confirmation) {
+        function action(label, href, className, confirmation, options) {
             var node = el('a', 'btn btn-sm ' + className, label);
             node.href = href;
-            if (confirmation) node.addEventListener('click', function (event) {
-                if (!window.confirm(confirmation)) event.preventDefault();
-            });
+            if (confirmation) {
+                node.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    var isUninstall = label.toLowerCase() === 'uninstall' || Boolean(options && options.isUninstall) || (typeof confirmation === 'object' && confirmation && confirmation.isUninstall);
+                    var isDelete = label.toLowerCase() === 'delete' || Boolean(options && options.isDelete) || (typeof confirmation === 'object' && confirmation && confirmation.isDelete);
+                    var titleText = typeof confirmation === 'string' ? confirmation : (confirmation && confirmation.title ? confirmation.title : (isUninstall ? 'Confirm Uninstallation' : (isDelete ? 'Confirm Deletion' : 'Are you sure?')));
+                    var bodyText = typeof confirmation === 'object' && confirmation ? (confirmation.text || confirmation.message || '') : 'Are you sure you want to proceed? This action cannot be reversed.';
+
+                    var modalOpts = Object.assign({
+                        title: titleText,
+                        message: bodyText,
+                        isUninstall: isUninstall,
+                        isDelete: isDelete,
+                        confirmText: isUninstall ? 'Uninstall' : (isDelete ? 'Delete' : 'Yes, continue'),
+                        onConfirm: function () {
+                            window.location.href = href;
+                        }
+                    }, typeof confirmation === 'object' ? confirmation : {}, options || {});
+
+                    if (typeof confirmAction === 'function') {
+                        confirmAction(modalOpts);
+                    } else if (typeof window.confirmAction === 'function') {
+                        window.confirmAction(modalOpts);
+                    } else if (window.confirm(titleText + (bodyText ? '\n' + bodyText : ''))) {
+                        window.location.href = href;
+                    }
+                });
+            }
             return node;
         }
 

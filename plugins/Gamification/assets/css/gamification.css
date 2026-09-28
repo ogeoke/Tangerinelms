@@ -776,8 +776,24 @@
     background: color-mix(in srgb, var(--gmf-primary) 8%, var(--gmf-surface));
 }
 
+/* The learner's own row when their rank is below the rows shown: a dashed
+   rule marks the skipped ranks. */
 .gmf-hub-leaders__you {
-    margin-top: 6px;
+    position: relative;
+    margin-top: 13px;
+}
+
+.gmf-hub-leaders li:has(+ .gmf-hub-leaders__you) {
+    border-bottom: none;
+}
+
+.gmf-hub-leaders__you::before {
+    content: "";
+    position: absolute;
+    top: -7px;
+    left: 10px;
+    right: 10px;
+    border-top: 1px dashed var(--gmf-border);
 }
 
 .gmf-hub-leaders__rank {

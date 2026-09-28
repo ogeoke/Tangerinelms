@@ -445,7 +445,9 @@ class GamificationMockData
             'featuredChallenge' => !empty($modules['challenges']) ? ($challenges[0] ?? null) : false,
             'resumeChallenge' => $resume,
             'activity' => array_slice($activity, 0, 5),
-            'leaders' => $modules['leaderboards'] ? array_slice($ranked, 0, 3) : [],
+            // Up to 5 rows: ranks 1-5, or ranks 1-4 when the learner sits
+            // below 5th (the view then adds their own row with their real rank).
+            'leaders' => $modules['leaderboards'] ? array_slice($ranked, 0, $you && $you['rank'] > 5 ? 4 : 5) : [],
             'you' => $modules['leaderboards'] ? $you : null,
             'recentBadges' => array_slice($earned, 0, 4),
         ];

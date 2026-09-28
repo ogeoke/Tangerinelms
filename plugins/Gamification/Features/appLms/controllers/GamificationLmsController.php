@@ -60,7 +60,7 @@ class GamificationLmsController extends LmsController
 
     public function polls()
     {
-        $this->render('polls', $this->learnerContext('polls') + ['polls' => GamificationMockData::polls()]);
+        $this->render('polls', $this->learnerContext('polls') + GamificationMockData::learnerPolls());
     }
 
     public function quizzes()

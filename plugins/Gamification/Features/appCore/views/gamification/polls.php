@@ -65,6 +65,7 @@ $pollCount = count($polls);
                             <strong><?= gmf_e($poll['question']) ?></strong>
                             <?php if ($poll['description'] !== ''): ?><span><?= gmf_e($poll['description']) ?></span><?php endif; ?>
                         </div>
+                        <span class="gmf-chip gmf-polls-table__type"><i data-lucide="<?= gmf_e(['single_choice' => 'circle-dot', 'multiple_choice' => 'list-checks', 'rating_scale' => 'star'][$poll['type']]) ?>" aria-hidden="true"></i> <?= gmf_e($poll['type_label']) ?></span>
                         <?php if ($poll['anonymous']): ?><span class="gmf-chip gmf-polls-table__anon"><i data-lucide="eye-off" aria-hidden="true"></i> Anonymous</span><?php endif; ?>
                     </td>
                     <td data-label="Options" class="gmf-polls-table__options">
@@ -76,6 +77,7 @@ $pollCount = count($polls);
                                 </li>
                             <?php endforeach; ?>
                         </ul>
+                        <?php if ($poll['average'] !== null): ?><p class="gmf-polls-table__avg">Average <?= number_format($poll['average'], 1) ?> / <?= (int)$poll['rating']['max'] ?></p><?php endif; ?>
                     </td>
                     <td data-label="Votes" class="gmf-cell-figure"><?= number_format($poll['votes']) ?></td>
                     <td data-label="Reward" class="gmf-cell-figure">+<?= (int)$poll['xp_reward'] ?> XP</td>
@@ -106,7 +108,9 @@ $pollCount = count($polls);
 <?php
 // Create / Edit Poll: one static modal (backdrop and Escape don't close it)
 // with the form on the left and a live learner preview on the right. The
-// options list, validation and preview live in initPollEditor
+// poll type (single choice / multiple answers / rating scale - it replaces
+// the old "Allow multiple selections" switch), the options list or rating
+// labels, validation and the preview live in initPollEditor
 // (gamification-admin.js); Save shows the demo toast - nothing is persisted.
 gmf_modal_open('gmf-modal-poll', 'Create Poll', 'Create a lightweight question to encourage learner participation.', 'xl', 'gmf-modal--poll-editor', ['static' => true]);
 ?>
@@ -128,6 +132,24 @@ gmf_modal_open('gmf-modal-poll', 'Create Poll', 'Create a lightweight question t
                 <small class="gmf-char-count" id="gmf-poll-description-count" data-gmf-poll-count="description">0 / 500</small>
             </div>
         </div>
+        <fieldset class="gmf-field gmf-poll-types" aria-describedby="gmf-poll-type-error">
+            <legend class="gmf-field-label">Poll type <span class="gmf-required" aria-hidden="true">*</span></legend>
+            <div class="gmf-poll-types__grid">
+                <?php foreach ([
+                    'single_choice' => ['circle-dot', 'Single choice', 'Learners select one answer.'],
+                    'multiple_choice' => ['list-checks', 'Multiple answers', 'Learners may select more than one answer.'],
+                    'rating_scale' => ['star', 'Rating scale', 'Learners submit a 1–5 rating.'],
+                ] as $value => [$icon, $label, $help]): ?>
+                    <label class="gmf-poll-type">
+                        <input type="radio" name="type" value="<?= gmf_e($value) ?>" aria-describedby="gmf-poll-type-<?= gmf_e($value) ?>-help">
+                        <span class="gmf-poll-type__icon" aria-hidden="true"><i data-lucide="<?= gmf_e($icon) ?>"></i></span>
+                        <span class="gmf-poll-type__text"><strong><?= gmf_e($label) ?></strong><small id="gmf-poll-type-<?= gmf_e($value) ?>-help"><?= gmf_e($help) ?></small></span>
+                    </label>
+                <?php endforeach; ?>
+            </div>
+            <p class="gmf-field-error" id="gmf-poll-type-error" hidden></p>
+        </fieldset>
+        <div class="gmf-poll-editor__section" data-gmf-poll-section="choice">
         <div class="gmf-field gmf-poll-editor__options" role="group" aria-labelledby="gmf-poll-options-label" aria-describedby="gmf-poll-options-help gmf-poll-options-error">
             <span class="gmf-field-label" id="gmf-poll-options-label">Poll options <span class="gmf-required" aria-hidden="true">*</span></span>
             <small id="gmf-poll-options-help">Enter each option separately. Drag the handle (or press Alt + &uarr;/&darr;) to reorder.</small>
@@ -135,7 +157,34 @@ gmf_modal_open('gmf-modal-poll', 'Create Poll', 'Create a lightweight question t
             <p class="gmf-field-error" id="gmf-poll-options-error" hidden></p>
             <button type="button" class="gmf-btn gmf-btn--outline gmf-btn--sm gmf-poll-options__add" data-gmf-poll-add-option><i data-lucide="plus" aria-hidden="true"></i> Add option</button>
         </div>
+        <div class="gmf-field gmf-poll-editor__max" data-gmf-poll-section="multiple">
+            <label for="gmf-poll-max">Maximum selections</label>
+            <select id="gmf-poll-max" name="max_selections" class="gmf-manage-card__filter" aria-describedby="gmf-poll-max-help gmf-poll-max-error"></select>
+            <small id="gmf-poll-max-help">How many options a learner may pick in one response.</small>
+            <p class="gmf-field-error" id="gmf-poll-max-error" hidden></p>
+        </div>
         <?php gmf_callout('info', 'Option tips', ['Use 2–6 clear and distinct options.', 'Keep option text concise (max 100 characters each).']); ?>
+        </div>
+        <div class="gmf-poll-editor__section gmf-poll-editor__rating" data-gmf-poll-section="rating">
+            <div class="gmf-field">
+                <span class="gmf-field-label">Rating scale</span>
+                <p class="gmf-poll-editor__scale"><span class="gmf-poll-editor__scale-stars" aria-hidden="true"><?= str_repeat('<i data-lucide="star"></i>', 5) ?></span> 1 to 5 stars</p>
+            </div>
+            <div class="gmf-poll-editor__labels">
+                <div class="gmf-field">
+                    <label for="gmf-poll-low">Low label (optional)</label>
+                    <input type="text" id="gmf-poll-low" name="low_label" maxlength="40" placeholder="e.g. Very poor" aria-describedby="gmf-poll-low-help gmf-poll-low-error">
+                    <small id="gmf-poll-low-help">Shown under 1 star.</small>
+                    <p class="gmf-field-error" id="gmf-poll-low-error" hidden></p>
+                </div>
+                <div class="gmf-field">
+                    <label for="gmf-poll-high">High label (optional)</label>
+                    <input type="text" id="gmf-poll-high" name="high_label" maxlength="40" placeholder="e.g. Excellent" aria-describedby="gmf-poll-high-help gmf-poll-high-error">
+                    <small id="gmf-poll-high-help">Shown under 5 stars.</small>
+                    <p class="gmf-field-error" id="gmf-poll-high-error" hidden></p>
+                </div>
+            </div>
+        </div>
         <div class="gmf-poll-editor__schedule">
             <div class="gmf-field">
                 <label for="gmf-poll-start">Start date <span class="gmf-required" aria-hidden="true">*</span></label>
@@ -158,7 +207,6 @@ gmf_modal_open('gmf-modal-poll', 'Create Poll', 'Create a lightweight question t
         </div>
         <div class="gmf-poll-editor__toggles">
             <div class="gmf-toggle-row"><div><strong id="gmf-poll-anon-label">Anonymous</strong><span id="gmf-poll-anon-help">Hide learner identity in results</span></div><label class="gmf-switch"><input type="checkbox" name="anonymous" aria-labelledby="gmf-poll-anon-label" aria-describedby="gmf-poll-anon-help"><span class="gmf-switch__track"></span></label></div>
-            <div class="gmf-toggle-row"><div><strong id="gmf-poll-multi-label">Allow multiple selections</strong><span id="gmf-poll-multi-help">Learners can pick more than one option</span></div><label class="gmf-switch"><input type="checkbox" name="multiple" aria-labelledby="gmf-poll-multi-label" aria-describedby="gmf-poll-multi-help"><span class="gmf-switch__track"></span></label></div>
             <div class="gmf-toggle-row"><div><strong id="gmf-poll-results-label">Show results to learners</strong><span id="gmf-poll-results-help">After they respond</span></div><label class="gmf-switch"><input type="checkbox" name="show_results" aria-labelledby="gmf-poll-results-label" aria-describedby="gmf-poll-results-help"><span class="gmf-switch__track"></span></label></div>
         </div>
     </div>
@@ -169,11 +217,18 @@ gmf_modal_open('gmf-modal-poll', 'Create Poll', 'Create a lightweight question t
             <div><h5 id="gmf-poll-preview-title">Poll Preview</h5><p>This is how the poll will appear to learners.</p></div>
         </div>
         <div class="gmf-cb-card gmf-poll-preview" aria-live="polite">
-            <span class="gmf-poll-preview__icon gmf-pastel-violet" aria-hidden="true"><i data-lucide="chart-column"></i></span>
+            <div class="gmf-poll-preview__top">
+                <span class="gmf-poll-preview__icon gmf-pastel-violet" aria-hidden="true" data-gmf-poll-preview="icon"><i data-lucide="circle-dot"></i></span>
+                <span class="gmf-chip gmf-poll-preview__type" data-gmf-poll-preview="type"></span>
+            </div>
             <strong class="gmf-poll-preview__question" data-gmf-poll-preview="question"></strong>
             <p class="gmf-poll-preview__description" data-gmf-poll-preview="description"></p>
             <p class="gmf-poll-preview__hint" data-gmf-poll-preview="hint"></p>
             <ul class="gmf-poll-preview__options" data-gmf-poll-preview="options"></ul>
+            <div class="gmf-poll-preview__rating" data-gmf-poll-preview="rating" hidden>
+                <div class="gmf-poll-preview__stars" aria-hidden="true"><?= str_repeat('<i data-lucide="star"></i>', 5) ?></div>
+                <div class="gmf-poll-preview__rating-labels"><span data-gmf-poll-preview="low"></span><span data-gmf-poll-preview="high"></span></div>
+            </div>
             <div class="gmf-poll-preview__meta">
                 <span class="gmf-poll-preview__xp"><span class="gmf-poll-preview__xp-icon" aria-hidden="true"><i data-lucide="trophy"></i></span> <strong data-gmf-poll-preview="xp"></strong></span>
                 <span><i data-lucide="calendar-days" aria-hidden="true"></i> <span data-gmf-poll-preview="dates"></span></span>

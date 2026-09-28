@@ -1433,80 +1433,192 @@ class GamificationMockData
         return [true, true, true, true, true, true, true];
     }
 
-    public static function polls(): array
+    /** Poll types: stored code => admin / learner label. */
+    const POLL_TYPES = ['single_choice' => 'Single choice', 'multiple_choice' => 'Multiple answers', 'rating_scale' => 'Rating scale'];
+    const POLL_RATING_MAX = 5;
+
+    /**
+     * The one poll source for the admin catalog and the learner Polls page
+     * (Phase 2 mock data, shaped as the backend will supply it).
+     *
+     * - type: single_choice / multiple_choice / rating_scale. Legacy rows may
+     *   have no type - see pollType().
+     * - Choice polls: options => [label => votes]. participants = learners
+     *   who responded (for multiple_choice it differs from the vote total,
+     *   since one response can pick several options; max_selections caps a
+     *   response, null = no cap).
+     * - Rating polls: rating => min / max / low_label / high_label / counts
+     *   (responses per score). No options are stored.
+     * - my_vote: the current learner's response (null = not voted): option
+     *   indexes for choice polls, the score for rating polls. It is already
+     *   included in the counts.
+     */
+    private static function pollDefinitions(): array
     {
         return [
-            [
-                'id' => 1, 'question' => 'Which learning format do you enjoy most?', 'description' => 'Help us plan next quarter\'s content mix.',
-                'status' => 'Active', 'xp_reward' => 25, 'anonymous' => false, 'multiple' => false, 'show_results' => true, 'voted' => false,
-                'options' => [
-                    ['id' => 1, 'label' => 'Short video lessons', 'votes' => 128],
-                    ['id' => 2, 'label' => 'Interactive scenarios', 'votes' => 96],
-                    ['id' => 3, 'label' => 'Live classroom sessions', 'votes' => 54],
-                    ['id' => 4, 'label' => 'Written guides & articles', 'votes' => 41],
-                ],
-            ],
-            [
-                'id' => 2, 'question' => 'How many gamification quizzes have you enjoyed so far?', 'description' => '',
-                'status' => 'Active', 'xp_reward' => 15, 'anonymous' => true, 'multiple' => false, 'show_results' => true, 'voted' => true,
-                'options' => [
-                    ['id' => 1, 'label' => 'None yet', 'votes' => 40],
-                    ['id' => 2, 'label' => '1-3', 'votes' => 152],
-                    ['id' => 3, 'label' => '4+', 'votes' => 61],
-                ],
-            ],
-            [
-                'id' => 3, 'question' => 'Which badge are you most proud of?', 'description' => 'Closed poll from last month.',
-                'status' => 'Closed', 'xp_reward' => 10, 'anonymous' => false, 'multiple' => true, 'show_results' => true, 'voted' => true,
-                'options' => [
-                    ['id' => 1, 'label' => 'Course Master', 'votes' => 61],
-                    ['id' => 2, 'label' => 'Seven Day Streak', 'votes' => 74],
-                    ['id' => 3, 'label' => 'Learning Explorer', 'votes' => 22],
-                ],
-            ],
+            ['id' => 1, 'question' => 'Which topic should we add to the Q4 curriculum?', 'description' => 'Your vote shapes next quarter\'s course catalogue.', 'type' => 'single_choice',
+                'status' => 'Active', 'xp_reward' => 50, 'start_date' => '2026-09-10', 'end_date' => '2026-09-30', 'anonymous' => false, 'show_results' => false,
+                'options' => ['Generative AI at work' => 410, 'Advanced Excel modelling' => 230, 'Conflict resolution' => 170, 'Fraud detection patterns' => 190], 'my_vote' => null],
+            ['id' => 2, 'question' => 'Which learning format do you enjoy most?', 'description' => 'Help us plan next quarter\'s content mix.', 'type' => 'single_choice',
+                'status' => 'Active', 'xp_reward' => 25, 'start_date' => '2026-09-15', 'end_date' => '2026-10-02', 'anonymous' => false, 'show_results' => true,
+                'options' => ['Short video lessons' => 128, 'Interactive scenarios' => 96, 'Live classroom sessions' => 54, 'Written guides & articles' => 41], 'my_vote' => null],
+            ['id' => 3, 'question' => 'How do you prefer to learn?', 'description' => 'Helps us balance video, reading and live sessions.', 'type' => 'multiple_choice', 'max_selections' => 2,
+                'status' => 'Active', 'xp_reward' => 50, 'start_date' => '2026-09-01', 'end_date' => '2026-10-12', 'anonymous' => false, 'show_results' => true,
+                'options' => ['Short videos' => 358, 'Written guides' => 140, 'Live workshops' => 204], 'participants' => 486, 'my_vote' => null],
+            ['id' => 4, 'question' => 'How would you rate the relevance of the latest compliance training?', 'description' => 'Share your experience to help us improve future training.', 'type' => 'rating_scale',
+                'status' => 'Active', 'xp_reward' => 25, 'start_date' => '2026-09-14', 'end_date' => '2026-10-05', 'anonymous' => true, 'show_results' => true,
+                'rating' => ['min' => 1, 'max' => 5, 'low_label' => 'Very poor', 'high_label' => 'Excellent', 'counts' => [1 => 3, 2 => 7, 3 => 21, 4 => 46, 5 => 54]], 'my_vote' => null],
+            ['id' => 9, 'question' => 'Should we run more lunchtime live sessions?', 'description' => 'Short, optional sessions over lunch.', 'type' => 'single_choice',
+                'status' => 'Active', 'xp_reward' => 20, 'start_date' => '2026-09-18', 'end_date' => '2026-10-08', 'anonymous' => false, 'show_results' => true,
+                'options' => ['Yes, weekly' => 88, 'Now and then' => 41, 'No thanks' => 17], 'my_vote' => [0]],
+            ['id' => 5, 'question' => 'Did the compliance refresh feel relevant to your role?', 'description' => 'Closed — results published to programme owners.', 'type' => 'single_choice',
+                'status' => 'Completed', 'xp_reward' => 50, 'start_date' => '2026-08-01', 'end_date' => '2026-09-01', 'anonymous' => true, 'show_results' => true,
+                'options' => ['Very relevant' => 286, 'Somewhat relevant' => 175, 'Not relevant' => 40], 'my_vote' => [0]],
+            // Legacy rows (no stored type): mapped by pollType().
+            ['id' => 6, 'question' => 'How many gamification quizzes have you enjoyed so far?', 'description' => '',
+                'status' => 'Closed', 'xp_reward' => 15, 'start_date' => '2026-07-15', 'end_date' => '2026-08-15', 'anonymous' => true, 'multiple' => false, 'show_results' => true,
+                'options' => ['None yet' => 40, '1-3' => 152, '4+' => 61], 'my_vote' => [1]],
+            ['id' => 7, 'question' => 'Which badge are you most proud of?', 'description' => 'Closed poll from last month.',
+                'status' => 'Closed', 'xp_reward' => 10, 'start_date' => '2026-08-20', 'end_date' => '2026-09-10', 'anonymous' => false, 'multiple' => true, 'show_results' => false,
+                'options' => ['Course Master' => 61, 'Seven Day Streak' => 74, 'Learning Explorer' => 22], 'participants' => 120, 'my_vote' => null],
+            ['id' => 8, 'question' => 'Which skills should the 2027 academy focus on?', 'description' => 'Opens next month — pick up to three.', 'type' => 'multiple_choice', 'max_selections' => 3,
+                'status' => 'Scheduled', 'xp_reward' => 30, 'start_date' => '2026-10-05', 'end_date' => '2026-10-31', 'anonymous' => false, 'show_results' => true,
+                'options' => ['Data literacy' => 0, 'Customer empathy' => 0, 'Leadership' => 0, 'Automation' => 0], 'participants' => 0, 'my_vote' => null],
         ];
     }
 
     /**
-     * Admin Polls page: the poll catalog with availability windows and vote
-     * counts per option. Percentages are derived from the votes (see
-     * pollResults()), never stored. The learner poll screen keeps polls().
+     * A poll's type. Legacy rows stored no type, only the old "Allow
+     * multiple selections" flag: multiple => multiple_choice, otherwise
+     * single_choice. Unknown values also fall back to single_choice.
+     */
+    public static function pollType(array $poll): string
+    {
+        $type = $poll['type'] ?? null;
+        if (isset(self::POLL_TYPES[$type])) {
+            return $type;
+        }
+        return !empty($poll['multiple']) ? 'multiple_choice' : 'single_choice';
+    }
+
+    /** Learners who responded to a poll. */
+    public static function pollParticipants(array $poll): int
+    {
+        return match (self::pollType($poll)) {
+            'rating_scale' => array_sum($poll['rating']['counts']),
+            'multiple_choice' => (int)($poll['participants'] ?? array_sum($poll['options'])),
+            default => array_sum($poll['options']),
+        };
+    }
+
+    /**
+     * Poll results, one calculation for every screen:
+     * - single_choice: each option's share of the responses;
+     * - multiple_choice: the share of participants who picked the option
+     *   (one response can pick several, so the shares can total over 100%);
+     * - rating_scale: the share of responses per score, highest first, plus
+     *   the average score.
+     * Returns rows of [label, votes, pct] (+ score for ratings), the
+     * participant count and, for ratings, the average (null when empty).
+     */
+    public static function pollResults(array $poll): array
+    {
+        $type = self::pollType($poll);
+        $participants = self::pollParticipants($poll);
+        $pct = static fn(int $votes): int => $participants ? (int)round($votes / $participants * 100) : 0;
+        $rows = [];
+        $average = null;
+        if ($type === 'rating_scale') {
+            $sum = 0;
+            for ($score = $poll['rating']['max']; $score >= $poll['rating']['min']; $score--) {
+                $votes = (int)($poll['rating']['counts'][$score] ?? 0);
+                $sum += $score * $votes;
+                $rows[] = ['label' => $score . ($score === 1 ? ' star' : ' stars'), 'score' => $score, 'votes' => $votes, 'pct' => $pct($votes)];
+            }
+            $average = $participants ? round($sum / $participants, 1) : null;
+        } else {
+            foreach ($poll['options'] as $label => $votes) {
+                $rows[] = ['label' => (string)$label, 'votes' => (int)$votes, 'pct' => $pct((int)$votes)];
+            }
+        }
+        return ['type' => $type, 'rows' => $rows, 'participants' => $participants, 'average' => $average];
+    }
+
+    /**
+     * Admin Polls page: the poll catalog. Each row carries its normalized
+     * type and settings (what Edit loads), its options (choice polls) or
+     * rating config, and results from pollResults(). `votes` is the number
+     * of participants.
      */
     public static function pollCatalog(): array
     {
-        $rows = [
-            ['Which topic should we add to the Q4 curriculum?', 'Your vote shapes next quarter\'s catalogue.', 'Active', 50, '2026-09-10', '2026-09-30', false,
-                ['Generative AI at work' => 410, 'Advanced Excel modelling' => 230, 'Conflict resolution' => 170, 'Fraud detection patterns' => 190]],
-            ['How do you prefer to learn?', 'Helps us balance video, reading and live sessions.', 'Active', 50, '2026-09-01', '2026-09-25', false,
-                ['Short videos' => 358, 'Written guides' => 140, 'Live workshops' => 204]],
-            ['Did the compliance refresh feel relevant to your role?', 'Closed — results published to programme owners.', 'Completed', 50, '2026-08-01', '2026-08-31', true,
-                ['Very relevant' => 286, 'Somewhat relevant' => 175, 'Not relevant' => 40]],
-            ['Which learning format do you enjoy most?', 'Help us improve the learning experience.', 'Closed', 25, '2026-07-15', '2026-07-31', false,
-                ['Short video lessons' => 128, 'Interactive scenarios' => 96, 'Live classroom sessions' => 54, 'Written guides & articles' => 41]],
-        ];
         $catalog = [];
-        foreach ($rows as $i => [$question, $description, $status, $xp, $start, $end, $anonymous, $options]) {
-            $list = [];
-            foreach ($options as $label => $votes) {
-                $list[] = ['label' => $label, 'votes' => $votes];
-            }
-            $poll = [
-                'id' => $i + 1, 'question' => $question, 'description' => $description, 'status' => $status,
-                'xp_reward' => $xp, 'start_date' => $start, 'end_date' => $end, 'anonymous' => $anonymous,
-                'multiple' => false, 'show_results' => true, 'options' => $list,
+        foreach (self::pollDefinitions() as $poll) {
+            $type = self::pollType($poll);
+            $results = self::pollResults($poll);
+            $catalog[] = [
+                'id' => $poll['id'], 'question' => $poll['question'], 'description' => $poll['description'],
+                'type' => $type, 'type_label' => self::POLL_TYPES[$type], 'status' => $poll['status'],
+                'xp_reward' => $poll['xp_reward'], 'start_date' => $poll['start_date'], 'end_date' => $poll['end_date'],
+                'anonymous' => $poll['anonymous'], 'show_results' => $poll['show_results'],
+                'max_selections' => $type === 'multiple_choice' ? ($poll['max_selections'] ?? null) : null,
+                'options' => $type === 'rating_scale' ? [] : array_map(static fn($label) => ['label' => (string)$label], array_keys($poll['options'])),
+                'rating' => $type === 'rating_scale' ? array_diff_key($poll['rating'], ['counts' => 1]) : null,
+                'votes' => $results['participants'], 'results' => $results['rows'], 'average' => $results['average'],
             ];
-            $poll['votes'] = array_sum($options);
-            $poll['results'] = self::pollResults($list);
-            $catalog[] = $poll;
         }
         return $catalog;
     }
 
-    /** Option results with whole-number percentages of the total votes. */
-    public static function pollResults(array $options): array
+    /**
+     * The learner Polls page: one view model per poll (active, upcoming or
+     * closed - from the status the admin sets), with the learner's own vote
+     * and display strings formatted here. Results are only included when
+     * the poll shows them to learners; `tally` (raw counts) lets the page
+     * add the learner's vote after submitting.
+     */
+    public static function learnerPolls(): array
     {
-        $total = array_sum(array_column($options, 'votes'));
-        return array_map(static fn($o) => ['label' => $o['label'], 'votes' => $o['votes'], 'pct' => $total ? (int)round($o['votes'] / $total * 100) : 0], $options);
+        $icons = ['single_choice' => ['circle-dot', 'blue'], 'multiple_choice' => ['list-checks', 'green'], 'rating_scale' => ['star', 'amber']];
+        $date = static fn(string $d): string => date('j M Y', strtotime($d));
+        $items = [];
+        foreach (self::pollDefinitions() as $poll) {
+            $type = self::pollType($poll);
+            $state = $poll['status'] === 'Active' ? 'active' : ($poll['status'] === 'Scheduled' ? 'upcoming' : 'closed');
+            $participants = self::pollParticipants($poll);
+            $max = $type === 'multiple_choice' && !empty($poll['max_selections']) ? (int)$poll['max_selections'] : null;
+            $results = $poll['show_results'] ? self::pollResults($poll) : null;
+            $items[] = [
+                'id' => $poll['id'],
+                'question' => $poll['question'],
+                'description' => $poll['description'],
+                'type' => $type,
+                'type_label' => self::POLL_TYPES[$type],
+                'icon' => $state === 'closed' ? 'chart-pie' : $icons[$type][0],
+                'tone' => $state === 'closed' ? 'violet' : $icons[$type][1],
+                'state' => $state,
+                'xp_reward' => (int)$poll['xp_reward'],
+                'reward_label' => '+' . self::formatXp((int)$poll['xp_reward']),
+                'start_date' => $poll['start_date'],
+                'end_date' => $poll['end_date'],
+                'date_label' => ['active' => 'Closes ', 'upcoming' => 'Opens ', 'closed' => 'Closed '][$state] . $date($state === 'upcoming' ? $poll['start_date'] : $poll['end_date']),
+                'participants' => $participants,
+                'anonymous' => (bool)$poll['anonymous'],
+                'show_results' => (bool)$poll['show_results'],
+                'options' => $type === 'rating_scale' ? [] : array_map('strval', array_keys($poll['options'])),
+                'max_selections' => $max,
+                'hint' => match ($type) {
+                    'single_choice' => 'Select one option.',
+                    'multiple_choice' => $max ? 'Select up to ' . $max . '.' : 'Select all that apply.',
+                    'rating_scale' => 'Rate from ' . $poll['rating']['min'] . ' to ' . $poll['rating']['max'] . '.',
+                },
+                'rating' => $type === 'rating_scale' ? array_diff_key($poll['rating'], ['counts' => 1]) : null,
+                'my_vote' => $poll['my_vote'],
+                'results' => $results,
+                'tally' => $poll['show_results'] ? ($type === 'rating_scale' ? $poll['rating']['counts'] : array_values($poll['options'])) : null,
+            ];
+        }
+        return ['polls' => $items];
     }
 
     public static function pollStatuses(): array

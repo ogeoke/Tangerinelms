@@ -1553,7 +1553,9 @@
         function showResults(row) {
             var poll = data(row);
             resultsModal.querySelector('#gmf-modal-poll-results-title').textContent = poll.question;
-            resultsModal.querySelector('[data-gmf-poll-results-meta]').textContent = poll.votes.toLocaleString('en-US') + (poll.votes === 1 ? ' vote' : ' votes') + ' · ' + poll.status + (poll.anonymous ? ' · Anonymous' : '');
+            resultsModal.querySelector('[data-gmf-poll-results-meta]').textContent = poll.votes.toLocaleString('en-US') + (poll.votes === 1 ? ' participant' : ' participants') + ' · ' + poll.type_label + ' · ' + poll.status + (poll.anonymous ? ' · Anonymous' : '')
+                + (poll.type === 'multiple_choice' ? ' · Share of participants per option' : '')
+                + (poll.average !== null ? ' · Average ' + poll.average.toFixed(1) + ' / ' + poll.rating.max : '');
             resultsModal.querySelector('[data-gmf-poll-results-list]').innerHTML = poll.results.map(function (r) {
                 return '<li><span class="gmf-poll-bars__label"><span>' + esc(r.label) + '</span><span>' + r.pct + '% <small>(' + r.votes.toLocaleString('en-US') + ')</small></span></span>' +
                     '<span class="gmf-poll-bars__track" aria-hidden="true"><span class="gmf-poll-bars__fill" style="width:' + r.pct + '%"></span></span></li>';
@@ -1581,7 +1583,7 @@
                 demoSave('Poll closed');
             } else if (kind === 'delete') {
                 pendingDelete = row;
-                deleteModal.querySelector('[data-gmf-poll-delete-text]').textContent = '“' + data(row).question + '” and its ' + data(row).votes.toLocaleString('en-US') + ' votes will be removed. This cannot be undone.';
+                deleteModal.querySelector('[data-gmf-poll-delete-text]').textContent = '“' + data(row).question + '” and its ' + data(row).votes.toLocaleString('en-US') + (data(row).votes === 1 ? ' response' : ' responses') + ' will be removed. This cannot be undone.';
                 window.Gamification.openModal(deleteModal.id);
             }
             // 'duplicate' opens the poll modal via data-gmf-open-modal.
@@ -1605,9 +1607,11 @@
 
     // ------------------------------------------------------------ Poll editor
     // One static modal for Create, Edit (the row's data-gmf-poll) and
-    // Duplicate. `state` holds the poll; the individual option fields (2-6,
-    // add / remove / drag or Alt+Arrow to reorder), counters and the live
-    // learner preview are all rendered from it. Save validates inline and
+    // Duplicate. The poll type decides the answer setup: single choice and
+    // multiple answers use the option fields (2-6, add / remove / drag or
+    // Alt+Arrow to reorder; multiple answers adds a maximum), a rating
+    // scale uses optional low / high labels instead. The counters and the
+    // live learner preview follow every change. Save validates inline and
     // shows the demo toast (Phase 2 - nothing is persisted).
     function initPollEditor() {
         var form = document.querySelector('[data-gmf-poll-form]');
@@ -1628,6 +1632,12 @@
             create: { title: 'Create Poll', subtitle: 'Create a lightweight question to encourage learner participation.', button: 'Save Poll', toast: 'Poll created' },
             edit: { title: 'Edit Poll', subtitle: 'Update the poll question, options, schedule and participation settings.', button: 'Save Changes', toast: 'Poll saved' },
         };
+        var TYPES = {
+            single_choice: { label: 'Single choice', icon: 'circle-dot', hint: 'Select one option.' },
+            multiple_choice: { label: 'Multiple answers', icon: 'list-checks', hint: 'Select all that apply.' },
+            rating_scale: { label: 'Rating scale', icon: 'star', hint: 'Rate from 1 to 5.' }
+        };
+        var LABEL_MAX = 40;
         var mode = 'create';
         var options = [];
         var uid = 0;
@@ -1674,22 +1684,59 @@
             renderPreview();
         }
 
+        // ------------------------------------------------ Poll type
+        function type() {
+            var checked = form.querySelector('input[name="type"]:checked');
+            return checked && TYPES[checked.value] ? checked.value : 'single_choice';
+        }
+
+        // Only the answer setup of the chosen type is shown.
+        function showSections() {
+            var t = type();
+            form.querySelector('[data-gmf-poll-section="choice"]').hidden = t === 'rating_scale';
+            form.querySelector('[data-gmf-poll-section="multiple"]').hidden = t !== 'multiple_choice';
+            form.querySelector('[data-gmf-poll-section="rating"]').hidden = t !== 'rating_scale';
+            [].forEach.call(form.querySelectorAll('.gmf-poll-type'), function (card) {
+                card.classList.toggle('is-selected', card.querySelector('input').checked);
+            });
+        }
+
+        // "Maximum selections": no limit, or 2 up to the number of options.
+        function renderMax(value) {
+            var select = el.max_selections;
+            var current = value !== undefined ? value : select.value;
+            var html = '<option value="">No limit</option>';
+            for (var n = 2; n <= Math.max(2, options.length); n++) html += '<option value="' + n + '">Up to ' + n + '</option>';
+            select.innerHTML = html;
+            select.value = current && +current <= Math.max(2, options.length) ? String(current) : '';
+        }
+
         // ------------------------------------------------ Preview
         function renderPreview() {
             var question = el.question.value.trim();
             var description = el.description.value.trim();
-            var multiple = el.multiple.checked;
+            var t = type();
+            var multiple = t === 'multiple_choice';
+            var rating = t === 'rating_scale';
             var q = form.querySelector('[data-gmf-poll-preview="question"]');
             q.textContent = question || 'Your poll question will appear here.';
             q.classList.toggle('is-placeholder', !question);
             var d = form.querySelector('[data-gmf-poll-preview="description"]');
             d.textContent = description;
             d.hidden = !description;
-            form.querySelector('[data-gmf-poll-preview="hint"]').textContent = multiple ? 'Select all that apply.' : 'Select one option.';
+            var max = multiple && el.max_selections.value ? +el.max_selections.value : 0;
+            form.querySelector('[data-gmf-poll-preview="hint"]').textContent = max ? 'Select up to ' + max + '.' : TYPES[t].hint;
+            form.querySelector('[data-gmf-poll-preview="type"]').textContent = TYPES[t].label;
+            setLucideIcon(form.querySelector('[data-gmf-poll-preview="icon"]'), TYPES[t].icon);
+            var ratingBox = form.querySelector('[data-gmf-poll-preview="rating"]');
+            ratingBox.hidden = !rating;
+            form.querySelector('[data-gmf-poll-preview="low"]').textContent = el.low_label.value.trim();
+            form.querySelector('[data-gmf-poll-preview="high"]').textContent = el.high_label.value.trim();
             var filled = options.filter(function (o) { return o.text.trim(); });
             var items = filled.length ? filled.map(function (o) { return { text: o.text.trim(), placeholder: false }; })
                 : [{ text: 'Option 1', placeholder: true }, { text: 'Option 2', placeholder: true }];
             var ul = form.querySelector('[data-gmf-poll-preview="options"]');
+            ul.hidden = rating;
             ul.classList.toggle('is-multiple', multiple);
             ul.innerHTML = items.map(function (item) {
                 return '<li' + (item.placeholder ? ' class="is-placeholder"' : '') + '><span class="gmf-poll-preview__indicator" aria-hidden="true"></span><span>' + esc(item.text) + '</span></li>';
@@ -1739,9 +1786,11 @@
             var question = el.question.value.trim();
             if (!question) fail(el.question, 'Enter the poll question.');
             else if (question.length > 255) fail(el.question, 'Keep the question to 255 characters or fewer.');
+            var t = type();
+            if (!form.querySelector('input[name="type"]:checked')) fail(null, 'Choose the poll type.', 'gmf-poll-type-error');
             var seen = {};
             var filled = 0;
-            options.forEach(function (o) {
+            if (t !== 'rating_scale') options.forEach(function (o) {
                 var input = list.querySelector('#gmf-poll-opt-' + o.uid);
                 var text = o.text.trim();
                 if (!text) return fail(input, 'Enter option text, or remove this option.');
@@ -1751,12 +1800,18 @@
                 seen[key] = options.indexOf(o) + 1;
                 filled++;
             });
-            if (filled < MIN && !list.querySelector('.is-invalid')) fail(null, 'Add at least ' + MIN + ' options.', 'gmf-poll-options-error');
+            if (t !== 'rating_scale' && filled < MIN && !list.querySelector('.is-invalid')) fail(null, 'Add at least ' + MIN + ' options.', 'gmf-poll-options-error');
+            if (t === 'multiple_choice' && el.max_selections.value && +el.max_selections.value > filled && filled >= MIN) fail(el.max_selections, 'The maximum can\u2019t be more than the number of options (' + filled + ').');
+            if (t === 'rating_scale') {
+                [el.low_label, el.high_label].forEach(function (input) {
+                    if (input.value.trim().length > LABEL_MAX) fail(input, 'Keep the label to ' + LABEL_MAX + ' characters or fewer.');
+                });
+            }
             var start = el.start_date.value;
             var end = el.end_date.value;
             if (!start) fail(el.start_date, 'Choose a start date.');
             if (!end) fail(el.end_date, 'Choose an end date.');
-            if (start && end && end < start) fail(el.end_date, 'The end date must be on or after the start date.');
+            if (start && end && end <= start) fail(el.end_date, 'The end date must be after the start date.');
             if (!/^\d+$/.test(el.xp_reward.value)) fail(el.xp_reward, el.xp_reward.value === '' ? 'Enter the XP reward (0 for none).' : 'Enter a whole number of 0 or more.');
             if (first) first.focus();
             return !first;
@@ -1770,15 +1825,21 @@
             saveBtn.textContent = MODES[mode].button;
             el.question.value = poll ? poll.question : '';
             el.description.value = poll ? poll.description : '';
-            options = (poll ? poll.options.map(function (o) { return o.label; }) : ['', '']).map(function (text) { return { uid: ++uid, text: text }; });
+            var t = poll && TYPES[poll.type] ? poll.type : 'single_choice';
+            form.querySelector('input[name="type"][value="' + t + '"]').checked = true;
+            var labels = poll && poll.options && poll.options.length ? poll.options.map(function (o) { return o.label; }) : ['', ''];
+            options = labels.map(function (text) { return { uid: ++uid, text: text }; });
+            el.low_label.value = poll && poll.rating ? poll.rating.low_label || '' : '';
+            el.high_label.value = poll && poll.rating ? poll.rating.high_label || '' : '';
             el.start_date.value = poll ? poll.start_date : today;
             el.end_date.value = poll ? poll.end_date : addDays(today, 14);
             el.xp_reward.value = poll ? poll.xp_reward : 25;
             el.anonymous.checked = poll ? !!poll.anonymous : false;
-            el.multiple.checked = poll ? !!poll.multiple : false;
             el.show_results.checked = poll ? poll.show_results !== false : true;
             clearAll();
             renderOptions();
+            renderMax(poll && poll.max_selections ? poll.max_selections : '');
+            showSections();
             renderPreview();
         }
 
@@ -1802,7 +1863,13 @@
             if (event.target === el.start_date || event.target === el.end_date) { clearError(el.start_date); clearError(el.end_date); }
             renderPreview();
         });
-        form.addEventListener('change', renderPreview);
+        form.addEventListener('change', function (event) {
+            if (event.target.name === 'type') {
+                clearError(null, 'gmf-poll-type-error');
+                showSections();
+            }
+            renderPreview();
+        });
         form.addEventListener('submit', function (event) { event.preventDefault(); });
 
         addBtn.addEventListener('click', function () {
@@ -1811,6 +1878,7 @@
             options.push(o);
             clearError(null, 'gmf-poll-options-error');
             renderOptions(o.uid);
+            renderMax();
             renderPreview();
         });
 
@@ -1822,6 +1890,7 @@
             options.splice(at, 1);
             var next = options[Math.min(at, options.length - 1)];
             renderOptions(next.uid);
+            renderMax();
             renderPreview();
         });
 

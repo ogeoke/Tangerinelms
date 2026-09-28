@@ -8,38 +8,222 @@
     'use strict';
 
     // -------------------------------------------------------------- Polls
+    // Cards, their results and their order are server-rendered from
+    // GamificationMockData::learnerPolls(). This filters (Active / Closed /
+    // All) and sorts, enables Submit Vote only for a valid selection
+    // (one option / 1..max_selections options / a rating), and records the
+    // vote in the page only (Phase 2): the card switches to its voted state
+    // once - a second click or submit is ignored - the results (only
+    // present when the poll shares them) are recalculated with the same
+    // rules as pollResults(), and the XP toast is shown.
     function initPolls() {
-        document.querySelectorAll('[data-gmf-poll]').forEach(function (card) {
-            if (card.getAttribute('data-voted') === '1') return;
-            card.addEventListener('click', function (event) {
-                var option = event.target.closest('[data-gmf-poll-option]');
-                if (!option) return;
-                var options = card.querySelectorAll('[data-gmf-poll-option]');
-                var total = 0;
-                var counts = [];
-                options.forEach(function (btn) {
-                    var count = parseInt(btn.getAttribute('data-votes'), 10) || 0;
-                    if (btn === option) count += 1;
-                    counts.push({ label: btn.textContent.trim(), count: count });
-                    total += count;
+        var page = document.querySelector('[data-gmf-polls]');
+        if (!page) return;
+        var grid = page.querySelector('[data-gmf-poll-grid]');
+        var empty = page.querySelector('[data-gmf-poll-empty]');
+        var status = page.querySelector('[data-gmf-poll-status]');
+        var sortSelect = page.querySelector('[data-gmf-poll-sort]');
+        var emptyStates = JSON.parse(page.getAttribute('data-empty') || '{}');
+        var esc = window.Gamification.escapeHtml;
+        var cards = [].slice.call(grid.querySelectorAll('[data-gmf-poll-card]'));
+        var filter = 'active';
+        var dataOf = function (card) { return JSON.parse(card.getAttribute('data-gmf-poll-data')); };
+        var attr = function (card, name) { return card.getAttribute('data-' + name) || ''; };
+        var cmp = function (a, b) { return a < b ? -1 : a > b ? 1 : 0; };
+        var STATE_ORDER = { active: 0, upcoming: 1, closed: 2 };
+
+        // Closing soon: open polls by end date, then upcoming, then closed
+        // (most recently closed first).
+        var SORTS = {
+            closing: function (a, b) {
+                var sa = attr(a, 'state'), sb = attr(b, 'state');
+                if (sa !== sb) return STATE_ORDER[sa] - STATE_ORDER[sb];
+                return sa === 'closed' ? cmp(attr(b, 'end'), attr(a, 'end')) : cmp(attr(a, 'end'), attr(b, 'end'));
+            },
+            newest: function (a, b) { return cmp(attr(b, 'start'), attr(a, 'start')); },
+            xp: function (a, b) { return (+attr(b, 'xp') - +attr(a, 'xp')) || cmp(attr(a, 'end'), attr(b, 'end')); }
+        };
+        var FILTERS = {
+            active: function (card) { return attr(card, 'state') === 'active'; },
+            closed: function (card) { return attr(card, 'state') === 'closed'; },
+            all: function () { return true; }
+        };
+
+        function render() {
+            var sort = SORTS[sortSelect.value] || SORTS.closing;
+            var shown = 0;
+            cards.map(function (card, i) { return { card: card, i: i }; })
+                .sort(function (a, b) { return sort(a.card, b.card) || a.i - b.i; })
+                .forEach(function (entry) {
+                    var visible = FILTERS[filter](entry.card);
+                    entry.card.hidden = !visible;
+                    if (visible) shown++;
+                    grid.appendChild(entry.card);
                 });
-                var resultsWrap = card.querySelector('[data-gmf-poll-results]');
-                var votingWrap = card.querySelector('[data-gmf-poll-voting]');
-                if (resultsWrap) {
-                    resultsWrap.innerHTML = counts.map(function (c) {
-                        var pct = total ? Math.round((c.count / total) * 100) : 0;
-                        return '<div class="gmf-poll-result"><span class="gmf-poll-result__bar" style="width:' + pct + '%"></span>' +
-                            '<span class="gmf-poll-result__label"><span>' + window.Gamification.escapeHtml(c.label) + '</span><span>' + pct + '%</span></span></div>';
-                    }).join('');
-                    resultsWrap.hidden = false;
-                }
-                if (votingWrap) votingWrap.hidden = true;
-                var xp = parseInt(card.getAttribute('data-xp-reward'), 10) || 0;
-                if (xp) {
-                    window.Gamification.toast({ type: 'xp', title: '+' + window.Gamification.formatPoints(xp) + ' awarded', message: 'Thanks for sharing your opinion in the poll!' });
-                }
+            grid.hidden = !shown;
+            empty.hidden = !!shown;
+            if (!shown) {
+                var state = emptyStates[filter] || emptyStates.all;
+                empty.querySelector('.gmf-gallery-empty__icon').innerHTML = '<i data-lucide="' + esc(state[0]) + '"></i>';
+                empty.querySelector('[data-gmf-empty-title]').textContent = state[1];
+                empty.querySelector('[data-gmf-empty-text]').textContent = state[2];
+                window.Gamification.refreshIcons();
+            }
+            status.textContent = shown + (shown === 1 ? ' poll' : ' polls') + ' shown';
+        }
+
+        page.querySelectorAll('[data-gmf-poll-filter]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                filter = btn.getAttribute('data-gmf-poll-filter');
+                page.querySelectorAll('[data-gmf-poll-filter]').forEach(function (b) {
+                    var on = b === btn;
+                    b.classList.toggle('is-active', on);
+                    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+                });
+                render();
             });
         });
+        sortSelect.addEventListener('change', render);
+
+        // ------------------------------------------------ Selection
+        function selection(card) {
+            var poll = dataOf(card);
+            var checked = [].slice.call(card.querySelectorAll('[data-gmf-poll-form] input:checked')).map(function (i) { return +i.value; });
+            if (poll.type === 'rating_scale') return checked.length ? checked[0] : null;
+            return checked;
+        }
+
+        function isValid(card) {
+            var poll = dataOf(card);
+            var picked = selection(card);
+            if (poll.type === 'rating_scale') return picked !== null;
+            if (poll.type === 'single_choice') return picked.length === 1;
+            return picked.length >= 1 && (!poll.max_selections || picked.length <= poll.max_selections);
+        }
+
+        function paintRating(card, value) {
+            card.querySelectorAll('.gmf-rating__star').forEach(function (star, i) {
+                star.classList.toggle('is-on', value !== null && i < value);
+            });
+        }
+
+        function sync(card) {
+            var poll = dataOf(card);
+            if (poll.type === 'multiple_choice' && poll.max_selections) {
+                // At the limit, the remaining boxes are disabled.
+                var boxes = card.querySelectorAll('[data-gmf-poll-form] input[type="checkbox"]');
+                var count = card.querySelectorAll('[data-gmf-poll-form] input:checked').length;
+                boxes.forEach(function (box) {
+                    box.disabled = !box.checked && count >= poll.max_selections;
+                    box.closest('.gmf-poll-choices__item').classList.toggle('is-disabled', box.disabled);
+                });
+            }
+            if (poll.type === 'rating_scale') paintRating(card, selection(card));
+            card.querySelectorAll('.gmf-poll-choices__item').forEach(function (item) {
+                item.classList.toggle('is-checked', item.querySelector('input').checked);
+            });
+            var submit = card.querySelector('[data-gmf-poll-submit]');
+            if (submit) submit.disabled = !isValid(card);
+        }
+
+        // ------------------------------------------------ Results
+        // Same rules as GamificationMockData::pollResults(): single choice =
+        // share of responses, multiple answers = share of participants,
+        // rating = share per score plus the average.
+        function updateResults(card, poll, picked) {
+            var block = card.querySelector('[data-gmf-poll-results]');
+            if (!block || !poll.tally) return;
+            var tally = poll.tally;
+            if (poll.type === 'rating_scale') tally[picked] = (tally[picked] || 0) + 1;
+            else picked.forEach(function (i) { tally[i] = (tally[i] || 0) + 1; });
+            var n = poll.participants;
+            var sum = 0;
+            block.querySelectorAll('[data-gmf-result]').forEach(function (row) {
+                var key = +row.getAttribute('data-gmf-result');
+                var votes = tally[key] || 0;
+                var pct = n ? Math.round(votes / n * 100) : 0;
+                if (poll.type === 'rating_scale') sum += key * votes;
+                row.querySelector('[data-gmf-result-fill]').style.width = pct + '%';
+                row.querySelector('[data-gmf-result-pct]').textContent = pct + '%';
+                row.querySelector('[data-gmf-result-votes]').textContent = votes.toLocaleString('en-US');
+                var mine = poll.type === 'rating_scale' ? key === picked : picked.indexOf(key) !== -1;
+                row.classList.toggle('is-mine', mine);
+                row.querySelector('[data-gmf-result-mine]').hidden = !mine;
+            });
+            var avg = block.querySelector('[data-gmf-result-average]');
+            if (avg && n) {
+                avg.hidden = false;
+                avg.querySelector('[data-gmf-result-average-value]').textContent = (Math.round(sum / n * 10) / 10).toFixed(1);
+            }
+            block.hidden = false;
+        }
+
+        function vote(card) {
+            if (card.getAttribute('data-voted') === '1' || !isValid(card)) return;
+            card.setAttribute('data-voted', '1'); // guards double clicks / repeat submits
+            var poll = dataOf(card);
+            var picked = selection(card);
+            poll.participants += 1;
+            updateResults(card, poll, picked);
+            poll.my_vote = picked;
+            card.setAttribute('data-gmf-poll-data', JSON.stringify(poll));
+            card.querySelector('[data-gmf-poll-participants]').textContent = poll.participants.toLocaleString('en-US');
+            card.querySelector('[data-gmf-poll-participants-word]').textContent = poll.participants === 1 ? 'participant' : 'participants';
+            var form = card.querySelector('[data-gmf-poll-form]');
+            if (form) form.remove();
+            var submit = card.querySelector('[data-gmf-poll-submit]');
+            if (submit) submit.remove();
+            if (!poll.show_results) card.querySelector('[data-gmf-poll-private]').hidden = false;
+            var done = card.querySelector('[data-gmf-poll-done]');
+            done.querySelector('[data-gmf-poll-done-text]').textContent = 'Vote submitted' + (poll.xp_reward ? ' · ' + poll.reward_label + ' awarded' : '');
+            done.hidden = false;
+            done.setAttribute('tabindex', '-1');
+            done.focus();
+            window.Gamification.refreshIcons();
+            window.Gamification.toast({
+                type: poll.xp_reward ? 'xp' : 'success',
+                title: 'Vote submitted',
+                message: (poll.xp_reward ? poll.reward_label + ' awarded for sharing your opinion.' : 'Thanks for sharing your opinion.')
+            });
+        }
+
+        // ------------------------------------------------ Results dialog
+        var modal = document.querySelector('[data-gmf-poll-modal]');
+        function showResults(card) {
+            var poll = dataOf(card);
+            var block = card.querySelector('[data-gmf-poll-results]');
+            if (!block || !modal) return;
+            document.getElementById('gmf-modal-poll-results-title').textContent = poll.question;
+            modal.innerHTML = '<p class="gmf-poll-modal__meta">' + poll.participants.toLocaleString('en-US') + (poll.participants === 1 ? ' participant' : ' participants') + ' · ' + esc(card.querySelector('.gmf-poll-card__meta span').textContent.trim()) + '</p>';
+            var copy = block.cloneNode(true);
+            copy.hidden = false;
+            copy.classList.add('gmf-poll-results--detail');
+            modal.appendChild(copy);
+            window.Gamification.refreshIcons();
+            window.Gamification.openModal('gmf-modal-poll-results');
+        }
+
+        cards.forEach(function (card) {
+            card.addEventListener('change', function (event) {
+                if (event.target.closest('[data-gmf-poll-form]')) sync(card);
+            });
+            card.addEventListener('click', function (event) {
+                if (event.target.closest('[data-gmf-poll-submit]')) vote(card);
+                else if (event.target.closest('[data-gmf-poll-view-results]')) showResults(card);
+            });
+            var form = card.querySelector('[data-gmf-poll-form]');
+            if (form) form.addEventListener('submit', function (event) { event.preventDefault(); vote(card); });
+            // Rating: hovering previews the score.
+            var rating = card.querySelector('[data-gmf-rating]');
+            if (rating) {
+                rating.querySelectorAll('.gmf-rating__star').forEach(function (star, i) {
+                    star.addEventListener('mouseenter', function () { paintRating(card, i + 1); });
+                });
+                rating.addEventListener('mouseleave', function () { paintRating(card, selection(card)); });
+            }
+            if (form) sync(card);
+        });
+        render();
     }
 
     // --------------------------------------------------------- Quiz runner

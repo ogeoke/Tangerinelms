@@ -4728,15 +4728,17 @@ body {
 }
 
 /*  Language Picker Toggle - caret dropdown arrow */
-.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle,
-.theme-primary.light-skin .custom-language-picker.show > a.dropdown-toggle,
-.theme-primary.light-skin .custom-language-picker.open > a.dropdown-toggle,
-.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle:hover,
-.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle:focus,
-.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle:active {
+.theme-primary .custom-language-picker > a.dropdown-toggle,
+.theme-primary .custom-language-picker.show > a.dropdown-toggle,
+.theme-primary .custom-language-picker.open > a.dropdown-toggle,
+.theme-primary .custom-language-picker > a.dropdown-toggle:hover,
+.theme-primary .custom-language-picker > a.dropdown-toggle:focus,
+.theme-primary .custom-language-picker > a.dropdown-toggle:active {
   width: auto !important;
   min-width: 0 !important;
-  height: 36px !important;
+  /* .main-header-toggle (L4504) clamps this to a 32px square */
+  max-width: none !important;
+  height: 32px !important;
   padding: 0 8px !important;
   border-radius: 8px !important;
   border: 1px solid #E6E9EF !important;
@@ -4751,18 +4753,18 @@ body {
   transition: all 0.2s ease-in-out;
 }
 
-.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle:hover,
-.theme-primary.light-skin .custom-language-picker.show > a.dropdown-toggle,
-.theme-primary.light-skin .custom-language-picker.open > a.dropdown-toggle {
+.theme-primary .custom-language-picker > a.dropdown-toggle:hover,
+.theme-primary .custom-language-picker.show > a.dropdown-toggle,
+.theme-primary .custom-language-picker.open > a.dropdown-toggle {
   border-color: var(--color-primary) !important;
   background: rgba(0, 0, 0, 0.02) !important;
 }
 
-.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle::after {
+.theme-primary .custom-language-picker > a.dropdown-toggle::after {
   display: none !important;
 }
 
-.theme-primary.light-skin .custom-language-picker .lang-toggle-flag {
+.theme-primary .custom-language-picker .lang-toggle-flag {
   flex: 0 0 auto !important;
   width: 1.33333em !important;
   font-size: 15px !important;
@@ -4772,14 +4774,14 @@ body {
   order: 1 !important;
 }
 
-.theme-primary.light-skin .custom-language-picker .lang-flag-icon {
+.theme-primary .custom-language-picker .lang-flag-icon {
   font-size: 14px !important;
   border-radius: 2px !important;
   overflow: hidden !important;
   box-shadow: 0 0 1px rgba(0, 0, 0, 0.2);
 }
 
-.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle > i.dropdown-arrow {
+.theme-primary .custom-language-picker > a.dropdown-toggle > .dropdown-arrow {
   font-size: 12px !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -4787,6 +4789,13 @@ body {
   order: 2 !important;
   margin-left: 0 !important;
   color: #000 !important;
+}
+
+/* theme.css:601 reapplies the square clamp in dark mode at higher specificity. */
+body.dark-skin.theme-primary .main-header .custom-language-picker > a.dropdown-toggle {
+  width: auto !important;
+  max-width: none !important;
+  padding: 0 8px !important;
 }
 
 /* Lucide replaces the legacy Font Awesome glyphs across the application. */

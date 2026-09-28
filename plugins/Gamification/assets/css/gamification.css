@@ -135,30 +135,6 @@
     border-bottom-color: var(--gmf-primary);
 }
 
-.gmf-subnav {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-    margin-bottom: 18px;
-}
-
-.gmf-subnav a {
-    padding: 6px 12px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: none;
-    color: var(--gmf-ink-soft);
-    background: var(--gmf-surface-muted);
-    border: 1px solid var(--gmf-border);
-}
-
-.gmf-subnav a.is-active {
-    color: #fff;
-    background: var(--gmf-primary);
-    border-color: var(--gmf-primary);
-}
-
 /* -------------------------------------------------------------------- Grids */
 
 .gmf-grid {
@@ -3463,6 +3439,271 @@
     margin: 0 0 14px;
     font-size: 13px;
     color: var(--gmf-ink-soft);
+}
+
+/* ------------------------------------------------ Learner activity
+   A filter toolbar (type filters + search) and one history card: icon,
+   title / description, the XP pill column and the date / time column.
+   Narrow pages (container query on .gmf-activity) stack the XP and date
+   under the text and let the filters scroll sideways. */
+
+.gmf-activity {
+    container: gmf-activity / inline-size;
+}
+
+.gmf-act-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px 16px;
+    margin-bottom: 16px;
+    padding: 5px;
+    border: 1px solid var(--gmf-border);
+    border-radius: 999px;
+    background: var(--gmf-surface-muted);
+}
+
+.gmf-act-filters {
+    display: flex;
+    flex: 1 1 auto;
+    gap: 2px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.gmf-act-filters::-webkit-scrollbar {
+    display: none;
+}
+
+.gmf-act-filter {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gmf-ink-soft);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.gmf-act-filter:hover {
+    color: var(--gmf-ink);
+    text-decoration: none;
+}
+
+.gmf-act-filter.is-active {
+    background: var(--gmf-surface);
+    color: var(--gmf-ink);
+    box-shadow: var(--gmf-shadow-sm), 0 0 0 1px var(--gmf-border);
+}
+
+.gmf-act-filter:focus-visible {
+    outline: 2px solid var(--gmf-primary);
+    outline-offset: 1px;
+}
+
+.gmf-act-filter__count {
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--gmf-surface-muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--gmf-ink-soft);
+}
+
+/* The search box gives up width before the filters do. */
+.gmf-act-search {
+    flex: 0 100 280px;
+    min-width: 170px;
+    margin: 0;
+}
+
+.gmf-search-field.gmf-act-search__field {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: 36px;
+    border-radius: 999px;
+}
+
+.gmf-act-card {
+    padding: 4px 20px;
+    border-radius: 14px;
+}
+
+.gmf-act-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.gmf-act-row {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto 108px;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--gmf-border);
+}
+
+.gmf-act-row:last-child {
+    border-bottom: 0;
+}
+
+.gmf-act-row:focus {
+    outline: none;
+}
+
+.gmf-act-row__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+}
+
+.gmf-act-row__icon svg {
+    width: 21px;
+    height: 21px;
+}
+
+.gmf-act-row__text {
+    min-width: 0;
+}
+
+.gmf-act-row__title {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--gmf-ink);
+    overflow-wrap: break-word;
+}
+
+.gmf-act-row__desc {
+    margin-top: 2px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--gmf-ink-soft);
+    overflow-wrap: break-word;
+}
+
+.gmf-act-row__xp {
+    display: flex;
+    justify-content: flex-end;
+    min-width: 0;
+}
+
+.gmf-act-row__xp .gmf-xp-pill {
+    padding: 4px 12px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.gmf-act-row__when {
+    display: flex;
+    flex-direction: column;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--gmf-ink-soft);
+    white-space: nowrap;
+}
+
+.gmf-act-row__sep {
+    display: none;
+}
+
+.gmf-act-more {
+    display: flex;
+    justify-content: center;
+    padding: 16px 0 14px;
+    border-top: 1px solid var(--gmf-border);
+}
+
+.gmf-act-more .gmf-btn {
+    gap: 6px;
+    min-width: 220px;
+    justify-content: center;
+}
+
+.gmf-act-more .gmf-btn[aria-busy="true"] {
+    opacity: .6;
+    pointer-events: none;
+}
+
+.gmf-act-reset {
+    margin-top: 12px;
+}
+
+/* Tablet: tighter spacing. */
+@container gmf-activity (max-width: 760px) {
+    .gmf-act-toolbar {
+        flex-wrap: wrap;
+        border-radius: 16px;
+    }
+
+    .gmf-act-filters {
+        flex: 1 1 100%;
+    }
+
+    .gmf-act-search {
+        flex: 1 1 100%;
+    }
+
+    .gmf-act-card {
+        padding: 4px 14px;
+    }
+
+    .gmf-act-row {
+        grid-template-columns: 40px minmax(0, 1fr) auto 96px;
+        gap: 12px;
+    }
+
+    .gmf-act-row__icon {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+/* Mobile: the XP and date move under the text. */
+@container gmf-activity (max-width: 520px) {
+    .gmf-act-row {
+        grid-template-columns: 40px minmax(0, 1fr);
+        align-items: start;
+        row-gap: 6px;
+    }
+
+    .gmf-act-row__xp,
+    .gmf-act-row__when {
+        grid-column: 2;
+    }
+
+    .gmf-act-row__xp {
+        justify-content: flex-start;
+    }
+
+    .gmf-act-row__xp:empty {
+        display: none;
+    }
+
+    .gmf-act-row__when {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 0 6px;
+    }
+
+    .gmf-act-row__sep {
+        display: inline;
+    }
+
+    .gmf-act-more .gmf-btn {
+        width: 100%;
+        min-width: 0;
+    }
 }
 
 /* ------------------------------------------------ Learner quizzes
@@ -10190,56 +10431,6 @@
     font-weight: 700;
     font-size: 12.5px;
     flex-shrink: 0;
-}
-
-.gmf-timeline {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.gmf-timeline__item {
-    display: flex;
-    gap: 12px;
-    padding: 12px 4px;
-    border-bottom: 1px solid var(--gmf-border);
-}
-
-.gmf-timeline__item:last-child {
-    border-bottom: none;
-}
-
-.gmf-timeline__icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: var(--gmf-primary-soft);
-    color: var(--gmf-primary-ink);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.gmf-timeline__body {
-    flex: 1;
-}
-
-.gmf-timeline__title {
-    font-weight: 700;
-    font-size: 13.5px;
-}
-
-.gmf-timeline__desc {
-    font-size: 12.5px;
-    color: var(--gmf-ink-soft);
-    margin-top: 1px;
-}
-
-.gmf-timeline__time {
-    font-size: 11.5px;
-    color: var(--gmf-ink-soft);
-    white-space: nowrap;
 }
 
 /* -------------------------------------------------------------------- Bar chart (dependency-free) */

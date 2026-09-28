@@ -1246,18 +1246,146 @@ class GamificationMockData
         return $rows;
     }
 
+    /**
+     * The current learner's gamification event history (Phase 2 mock data,
+     * shaped like the activity / reward ledger the backend will supply):
+     * id (insert order), type, title, detail, xp awarded by the event
+     * (null when it awarded none) and when it happened. Types: course,
+     * quiz, poll, login, badge, achievement, level, challenge. The eight
+     * latest events are hand-written; older history is generated
+     * deterministically from the other mock sources.
+     */
+    private static function activityEvents(): array
+    {
+        $recent = [
+            ['course', 'Course completed', 'Leadership Fundamentals', 500, '2026-09-19 09:14'],
+            ['badge', 'Badge unlocked', 'Course Master', null, '2026-09-19 09:14'],
+            ['challenge', 'Challenge progress', '7 Day Learning Streak · 7 / 7 days', null, '2026-09-18 20:00'],
+            ['level', 'Level up!', 'You reached Level 4 — Expert', null, '2026-09-12 18:44'],
+            ['achievement', 'Achievement unlocked', 'Pass 5 Assessments', 350, '2026-09-10 10:30'],
+            ['quiz', 'Quiz passed', 'Product Essentials Sprint (96%)', 150, '2026-09-08 15:12'],
+            ['poll', 'Poll participated', 'Which learning format do you enjoy most?', 25, '2026-09-08 11:08'],
+            ['login', 'Daily login', 'Daily login reward', 10, '2026-09-08 08:03'],
+            ['badge', 'Badge unlocked', 'Seven Day Streak', null, '2026-09-01 07:40'],
+        ];
+        // Older history: a repeating mix of event types, a few days apart.
+        $courses = ['Data Protection Essentials', 'Cybersecurity Essentials', 'Anti-Money Laundering', 'Workplace Safety', 'Customer Care Basics', 'Onboarding Journey'];
+        $quizzes = ['Phishing Spotter', 'Data Privacy Myths', 'Leadership Styles', 'Onboarding Trivia'];
+        $polls = ['How do you prefer to learn?', 'Did the compliance refresh feel relevant to your role?', 'How many gamification quizzes have you enjoyed so far?'];
+        $badges = ['First Steps', 'Quiz Champion', 'Perfect Score'];
+        $achievements = ['Complete Your First Course', 'Earn 5 Badges', 'Maintain a 7-Day Streak'];
+        $pattern = ['course', 'login', 'quiz', 'login', 'poll', 'badge', 'course', 'challenge', 'login', 'achievement', 'quiz', 'level'];
+        $older = [];
+        $time = strtotime('2026-08-28 14:15');
+        for ($i = 0; count($recent) + count($older) < 56; $i++) {
+            $type = $pattern[$i % count($pattern)];
+            $n = intdiv($i, count($pattern));
+            $older[] = match ($type) {
+                'course' => ['course', 'Course completed', $courses[($i / 6 + $n) % count($courses)], [250, 300, 200][$n % 3], date('Y-m-d H:i', $time)],
+                'login' => ['login', 'Daily login', 'Daily login reward', 10, date('Y-m-d H:i', $time)],
+                'quiz' => ['quiz', 'Quiz passed', $quizzes[($i + $n) % count($quizzes)] . ' (' . [80, 90, 100, 85][$i % 4] . '%)', [100, 150, 90, 60][($i + $n) % 4], date('Y-m-d H:i', $time)],
+                'poll' => ['poll', 'Poll participated', $polls[$n % count($polls)], 25, date('Y-m-d H:i', $time)],
+                'badge' => ['badge', 'Badge unlocked', $badges[$n % count($badges)], null, date('Y-m-d H:i', $time)],
+                'challenge' => ['challenge', $n % 2 ? 'Challenge joined' : 'Challenge completed', $n % 2 ? 'Learning Explorer' : 'Q2 Compliance Sprint', $n % 2 ? null : 350, date('Y-m-d H:i', $time)],
+                'achievement' => ['achievement', 'Achievement unlocked', $achievements[$n % count($achievements)], [100, 400, 300][$n % 3], date('Y-m-d H:i', $time)],
+                'level' => ['level', 'Level up!', 'You reached Level ' . max(1, 3 - $n) . ' — ' . ['Practitioner', 'Explorer', 'Beginner'][$n % 3], null, date('Y-m-d H:i', $time)],
+            };
+            $time -= 3600 * (29 + ($i * 7) % 41);
+        }
+        // Ids follow insert order (oldest first).
+        $rows = array_reverse(array_merge($recent, $older));
+        $events = [];
+        foreach ($rows as $i => [$type, $title, $detail, $xp, $at]) {
+            $events[] = ['id' => $i + 1, 'type' => $type, 'title' => $title, 'detail' => $detail, 'xp' => $xp, 'at' => $at];
+        }
+        return $events;
+    }
+
+    /** Learner Activity filters: key => [label, the event types it shows ('xp' = any event that awarded XP)]. */
+    const ACTIVITY_FILTERS = [
+        'all' => ['All', null], 'xp' => ['XP', 'xp'], 'badges' => ['Badges', ['badge']], 'achievements' => ['Achievements', ['achievement']],
+        'levels' => ['Levels', ['level']], 'challenges' => ['Challenges', ['challenge']], 'quizzes' => ['Quizzes', ['quiz']], 'polls' => ['Polls', ['poll']],
+    ];
+    const ACTIVITY_PAGE_SIZE = 10;
+    const ACTIVITY_MAX_LIMIT = 500;
+
+    /**
+     * The learner Activity page, filtered, searched and paged here (server
+     * side). Newest first, ties broken by id (created_at DESC, id DESC).
+     * $query: filter (see ACTIVITY_FILTERS - by event type, never by text),
+     * q (search in the title and the course / badge / achievement /
+     * challenge / quiz / poll name) and limit (how many rows are loaded:
+     * a multiple of the page size, raised by "Load more").
+     */
+    public static function learnerActivity(array $query = [], ?array $events = null): array
+    {
+        $events ??= self::activityEvents();
+        usort($events, static fn($a, $b) => [$b['at'], $b['id']] <=> [$a['at'], $a['id']]);
+        $filter = isset(self::ACTIVITY_FILTERS[$query['filter'] ?? '']) ? $query['filter'] : 'all';
+        $types = self::ACTIVITY_FILTERS[$filter][1];
+        $search = trim(mb_substr((string)($query['q'] ?? ''), 0, 100));
+        $limit = (int)($query['limit'] ?? self::ACTIVITY_PAGE_SIZE);
+        $limit = max(self::ACTIVITY_PAGE_SIZE, min(self::ACTIVITY_MAX_LIMIT, (int)ceil($limit / self::ACTIVITY_PAGE_SIZE) * self::ACTIVITY_PAGE_SIZE));
+
+        $matches = array_values(array_filter($events, static function ($e) use ($types, $search) {
+            if ($types === 'xp' && !($e['xp'] > 0)) {
+                return false;
+            }
+            if (is_array($types) && !in_array($e['type'], $types, true)) {
+                return false;
+            }
+            return $search === '' || mb_stripos($e['title'] . ' ' . $e['detail'], $search) !== false;
+        }));
+
+        $icons = [
+            'course' => ['book-open', 'green'], 'quiz' => ['circle-help', 'cyan'], 'poll' => ['chart-no-axes-column', 'violet'],
+            'login' => ['zap', 'green'], 'badge' => ['medal', 'purple'], 'achievement' => ['trophy', 'orange'],
+            'level' => ['crown', 'yellow'], 'challenge' => ['flag', 'blue'],
+        ];
+        $rows = [];
+        foreach (array_slice($matches, 0, $limit) as $e) {
+            $ts = strtotime($e['at']);
+            [$icon, $tone] = $icons[$e['type']] ?? ['sparkles', 'slate'];
+            $rows[] = [
+                'id' => $e['id'], 'type' => $e['type'], 'icon' => $icon, 'tone' => $tone,
+                'title' => $e['title'], 'detail' => $e['detail'],
+                'xp_label' => $e['xp'] > 0 ? '+' . self::formatXp((int)$e['xp']) : null,
+                'iso' => date('c', $ts), 'date_label' => date('M j, Y', $ts), 'time_label' => date('g:i A', $ts),
+            ];
+        }
+        return [
+            'filters' => array_map(static fn($f) => $f[0], self::ACTIVITY_FILTERS),
+            'filter' => $filter,
+            'search' => $search,
+            'rows' => $rows,
+            'total' => count($matches),
+            'allTotal' => count($events),
+            'limit' => $limit,
+            'nextLimit' => count($matches) > $limit ? $limit + self::ACTIVITY_PAGE_SIZE : null,
+        ];
+    }
+
+    /**
+     * Recent activity for the Hub, in the Hub's row shape: kind (reward
+     * events count as 'xp'), a title and detail. Same events as the
+     * Activity page, newest first.
+     */
     public static function activity(): array
     {
-        return [
-            ['id' => 1, 'kind' => 'xp', 'title' => '+500 XP', 'detail' => 'Course completed: Leadership Fundamentals', 'xp' => 500, 'at' => '2026-09-19 09:14'],
-            ['id' => 2, 'kind' => 'badge', 'title' => 'Badge unlocked', 'detail' => 'Course Master', 'xp' => null, 'at' => '2026-09-19 09:14'],
-            ['id' => 3, 'kind' => 'challenge', 'title' => 'Challenge progress', 'detail' => '7 Day Learning Streak: 7 / 7 days', 'xp' => null, 'at' => '2026-09-18 21:00'],
-            ['id' => 4, 'kind' => 'level', 'title' => 'Level up!', 'detail' => 'You reached Level 4 — Expert', 'xp' => null, 'at' => '2026-09-12 18:44'],
-            ['id' => 5, 'kind' => 'achievement', 'title' => 'Achievement unlocked', 'detail' => 'Pass 5 Assessments', 'xp' => 350, 'at' => '2026-09-10 10:30'],
-            ['id' => 6, 'kind' => 'xp', 'title' => '+150 XP', 'detail' => 'Quiz passed: Product Essentials (96%)', 'xp' => 150, 'at' => '2026-09-08 15:12'],
-            ['id' => 7, 'kind' => 'xp', 'title' => '+10 XP', 'detail' => 'Daily login', 'xp' => 10, 'at' => '2026-09-08 08:03'],
-            ['id' => 8, 'kind' => 'badge', 'title' => 'Badge unlocked', 'detail' => 'Seven Day Streak', 'xp' => null, 'at' => '2026-09-01 07:40'],
-        ];
+        $events = self::activityEvents();
+        usort($events, static fn($a, $b) => [$b['at'], $b['id']] <=> [$a['at'], $a['id']]);
+        $rewards = ['course', 'quiz', 'poll', 'login'];
+        return array_map(static function ($e) use ($rewards) {
+            $reward = in_array($e['type'], $rewards, true);
+            return [
+                'id' => $e['id'],
+                'kind' => $reward ? 'xp' : $e['type'],
+                'title' => $reward ? '+' . self::formatXp((int)$e['xp']) : $e['title'],
+                'detail' => $reward ? ($e['type'] === 'login' ? $e['title'] : $e['title'] . ': ' . $e['detail']) : $e['detail'],
+                'xp' => $e['xp'],
+                'at' => $e['at'],
+            ];
+        }, $events);
     }
 
     public static function leaderboard(): array

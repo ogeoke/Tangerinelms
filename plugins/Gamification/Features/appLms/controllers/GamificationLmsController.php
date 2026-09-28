@@ -70,7 +70,12 @@ class GamificationLmsController extends LmsController
 
     public function activity()
     {
-        $this->render('activity', $this->learnerContext('activity') + ['activity' => GamificationMockData::activity()]);
+        $query = [
+            'filter' => \FormaLms\lib\Get::req('filter', DOTY_ALPHANUM, 'all'),
+            'q' => \FormaLms\lib\Get::req('q', DOTY_STRING, ''),
+            'limit' => \FormaLms\lib\Get::req('limit', DOTY_INT, GamificationMockData::ACTIVITY_PAGE_SIZE),
+        ];
+        $this->render('activity', $this->learnerContext('activity') + GamificationMockData::learnerActivity($query));
     }
 
     private function learnerContext(string $active): array

@@ -608,6 +608,59 @@
         });
     }
 
+    // ------------------------------------------------------------ Activity
+    // "Load more activity" is a link to the same page with a larger limit
+    // (filter and search stay in the URL). With JS it fetches that page and
+    // appends only the rows not shown yet - the server keeps the order
+    // (newest first) - then takes over the next link. If the request fails
+    // the link is simply followed.
+    function initActivity() {
+        var list = document.querySelector('[data-gmf-activity-list]');
+        if (!list) return;
+        var status = document.querySelector('[data-gmf-activity-status]');
+        document.addEventListener('click', function (event) {
+            var more = event.target.closest('[data-gmf-activity-more]');
+            if (!more || !window.fetch || !window.DOMParser) return;
+            event.preventDefault();
+            if (more.getAttribute('aria-busy') === 'true') return;
+            more.setAttribute('aria-busy', 'true');
+            var href = more.getAttribute('href').split('#')[0];
+            window.fetch(href, { credentials: 'same-origin' })
+                .then(function (response) {
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+                    return response.text();
+                })
+                .then(function (html) {
+                    var doc = new DOMParser().parseFromString(html, 'text/html');
+                    var incoming = doc.querySelectorAll('[data-gmf-activity-list] [data-gmf-activity-row]');
+                    if (!incoming.length) throw new Error('No rows');
+                    var first = null;
+                    incoming.forEach(function (row) {
+                        if (document.getElementById(row.id)) return;
+                        var node = document.importNode(row, true);
+                        list.appendChild(node);
+                        if (!first) first = node;
+                    });
+                    var next = doc.querySelector('[data-gmf-activity-more]');
+                    if (next) {
+                        more.setAttribute('href', next.getAttribute('href'));
+                        more.setAttribute('data-limit', next.getAttribute('data-limit'));
+                        more.removeAttribute('aria-busy');
+                    } else {
+                        more.closest('.gmf-act-more').remove();
+                    }
+                    var nextStatus = doc.querySelector('[data-gmf-activity-status]');
+                    if (status && nextStatus) status.textContent = nextStatus.textContent;
+                    window.Gamification.refreshIcons();
+                    if (first) {
+                        first.setAttribute('tabindex', '-1');
+                        first.focus({ preventScroll: true });
+                    }
+                })
+                .catch(function () { window.location.href = more.getAttribute('href'); });
+        });
+    }
+
     // ---------------------------------------------------------- Leaderboard
     // The toolbar is a plain GET form (ranking and paging are server side);
     // changing the scope applies it straight away.
@@ -757,5 +810,6 @@
         initQuizzes();
         initChallenges();
         initLeaderboard();
+        initActivity();
     });
 })();

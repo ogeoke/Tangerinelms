@@ -30,6 +30,17 @@ class LomanagerorganizationLmsController extends LomanagerLmsController
         exit;
     }
 
+    protected function getCompleteActionUrl()
+    {
+        // a newly created test opens straight in its editor instead of the object list
+        $idReference = $this->model->getCreatedItemId('test');
+        if ($idReference > 0) {
+            return 'index.php?r=lms/lomanagerorganization/edit&id=' . $idReference . '&type=' . LomanagerLms::ORGDIRDB;
+        }
+
+        return parent::getCompleteActionUrl();
+    }
+
     public function getTab()
     {
         if (checkPerm('lesson', true, 'storage')) {

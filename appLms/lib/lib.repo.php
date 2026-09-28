@@ -530,6 +530,8 @@ class RepoTreeView extends TreeView
 {
     public $options = [];
     public $creatingObjectType = '';
+    /** id of the tree node added by the last successful createLOEnd (single object) */
+    public $createdItemId = 0;
     public $withActions = false;
     public $pathToExpand = null;
 
@@ -917,7 +919,12 @@ class RepoTreeView extends TreeView
                     case '1':
                         $idResource = (int) $_GET['id_lo'];
                         $lo = createLO($this->creatingObjectType, $idResource);
-                        $this->tdb->addItem($this->getSelectedFolderId(),
+                        // the saved creation state is consumed by the first completion,
+                        // a replayed completion request has no object type left to attach
+                        if ($lo === false) {
+                            break;
+                        }
+                        $this->createdItemId = (int) $this->tdb->addItem($this->getSelectedFolderId(),
                             $lo->getTitle(), $lo->getObjectType(),
                             $idResource,
                             0, /* idCategory */

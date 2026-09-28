@@ -1009,8 +1009,8 @@ html[data-theme="dark"] .treeview-menu > li:not(.active):hover > a > svg {
 
 body.dark-skin .sidebar-menu > li.active:not(.treeview) > a,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a {
-  background-color: rgba(16, 185, 129, 0.15) !important;
-  color: #34d399 !important;
+  background-color: var(--color-primary) !important;
+  color: var(--color-white) !important;
   border-radius: 6px !important;
   position: relative !important;
 }
@@ -1021,14 +1021,14 @@ body.dark-skin .sidebar-menu > li.active:not(.treeview) > a > svg,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a > i,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a > span,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a > svg {
-  color: #34d399 !important;
-  stroke: #34d399 !important;
+  color: var(--color-white) !important;
+  stroke: var(--color-white) !important;
 }
 
 body.dark-skin .treeview-menu > li.active > a,
 html[data-theme="dark"] .treeview-menu > li.active > a {
-  background-color: rgba(16, 185, 129, 0.15) !important;
-  color: #34d399 !important;
+  background-color: var(--color-primary) !important;
+  color: var(--color-white) !important;
   font-weight: 500 !important;
   border-radius: 6px !important;
 }
@@ -1041,8 +1041,8 @@ html[data-theme="dark"] .treeview-menu li.active > a,
 html[data-theme="dark"] .treeview-menu li.active > a i,
 html[data-theme="dark"] .treeview-menu li.active > a span,
 html[data-theme="dark"] .treeview-menu li.active > a svg {
-  color: #34d399 !important;
-  stroke: #34d399 !important;
+  color: var(--color-white) !important;
+  stroke: var(--color-white) !important;
 }
 
 body.dark-skin .sidebar-menu li.active.treeview,
@@ -1220,8 +1220,8 @@ body.dark-skin.sidebar-open .main-sidebar .sidebar-menu > li.active:not(.treevie
 html[data-theme="dark"].sidebar-open .main-sidebar .sidebar-menu > li.active:not(.treeview) > a,
 body.dark-skin.sidebar-collapse.sidebar-open .sidebar-menu > li.active:not(.treeview) > a,
 html[data-theme="dark"].sidebar-collapse.sidebar-open .sidebar-menu > li.active:not(.treeview) > a {
-  background-color: rgba(16, 185, 129, 0.15) !important;
-  color: #34d399 !important;
+  background-color: var(--color-primary) !important;
+  color: var(--color-white) !important;
   border-radius: 6px !important;
   width: 100% !important;
   min-height: 40px !important;
@@ -1245,8 +1245,8 @@ body.dark-skin.sidebar-open .main-sidebar .sidebar-menu > li.active:not(.treevie
 body.dark-skin.sidebar-collapse.sidebar-open .sidebar-menu > li.active:not(.treeview) > a > i,
 body.dark-skin.sidebar-collapse.sidebar-open .sidebar-menu > li.active:not(.treeview) > a svg,
 body.dark-skin.sidebar-collapse.sidebar-open .sidebar-menu > li.active:not(.treeview) > a > span {
-  color: #34d399 !important;
-  stroke: #34d399 !important;
+  color: var(--color-white) !important;
+  stroke: var(--color-white) !important;
   background: transparent !important;
   background-color: transparent !important;
 }
@@ -1258,7 +1258,7 @@ body.light-skin.sidebar-collapse.sidebar-open .sidebar-menu > li.active:not(.tre
 .theme-primary.light-skin .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a,
 .theme-primary.light-skin.sidebar-open .main-sidebar .sidebar-menu > li.active:not(.treeview) > a,
 body.sidebar-collapse.theme-primary.light-skin.sidebar-open .sidebar-menu > li.active:not(.treeview) > a {
-  background-color: rgba(0, 109, 67, 0.08) !important;
+  background-color: rgba(0, 0, 0, 0.06) !important;
   color: var(--color-primary) !important;
   border-radius: 6px !important;
   width: 100% !important;
@@ -5784,8 +5784,8 @@ html[data-theme="dark"] .treeview-menu > li > a {
 
 body.dark-skin .sidebar-menu > li.active:not(.treeview) > a,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a {
-  background-color: rgba(16, 185, 129, 0.15) !important;
-  color: #34d399 !important;
+  background-color: var(--color-primary) !important;
+  color: var(--color-white) !important;
   position: relative !important;
   border-radius: 6px !important;
 }
@@ -5796,8 +5796,8 @@ body.dark-skin .sidebar-menu > li.active:not(.treeview) > a > svg,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a > i,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a > span,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a > svg {
-  color: #34d399 !important;
-  stroke: #34d399 !important;
+  color: var(--color-white) !important;
+  stroke: var(--color-white) !important;
 }
 
 body.dark-skin .sidebar-menu > li.active > a:after,

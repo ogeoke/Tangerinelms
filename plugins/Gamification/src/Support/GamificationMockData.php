@@ -1635,7 +1635,11 @@ class GamificationMockData
         ];
     }
 
-    public static function quizzes(): array
+    /**
+     * Hand-written questions for the first gamification quizzes (the other
+     * catalog quizzes are built from quizQuestionBank()).
+     */
+    private static function quizQuestionSets(): array
     {
         return [
             [
@@ -1674,27 +1678,28 @@ class GamificationMockData
     /**
      * Admin Quizzes page: the quiz catalog with question count, pass score,
      * allowed attempts, time limit (minutes, null = unlimited), rewards,
-     * participation, status, dates and the structured questions (see
-     * quizQuestions()). The learner screens keep quizzes().
+     * participation, status, availability window (start / end date) and
+     * the structured questions (see quizQuestions()). The learner Quizzes
+     * page reads the same catalog (learnerQuizzes()).
      */
     public static function quizCatalog(): array
     {
         $rows = [
-            ['Phishing Spotter', 'A five-question refresher on recognising phishing attempts.', 5, 80, 3, 5, 250, 100, 214, 78, 'Active', '2026-09-20'],
-            ['Data Protection Quick Check', 'Three questions on handling personal data correctly.', 3, 70, 2, 3, 150, 50, 189, 82, 'Active', '2026-09-14'],
-            ['Product Essentials Sprint', 'Five quick questions on our core product areas.', 5, 70, 2, 4, 100, 50, 142, 76, 'Active', '2026-09-05'],
-            ['Onboarding Trivia', 'A light welcome quiz for new starters.', 3, 60, 1, 3, 60, 30, 89, 82, 'Active', '2026-08-28'],
-            ['Compliance Refresher', 'Key policy and compliance knowledge.', 4, 75, 3, 5, 80, 40, 96, 74, 'Scheduled', '2026-08-20'],
-            ['Security Awareness Basics', 'Test your knowledge on staying secure.', 5, 80, 1, 5, 120, 60, 0, 0, 'Closed', '2026-08-12'],
-            ['Customer Service Scenarios', 'Choose the best response in five customer situations.', 5, 70, 3, null, 120, 50, 176, 80, 'Active', '2026-07-30'],
-            ['AML Red Flags', 'Spot the warning signs of money laundering.', 4, 80, 2, 4, 150, 50, 131, 71, 'Active', '2026-07-18'],
-            ['Leadership Styles', 'Which leadership approach fits each situation?', 4, 60, 3, 5, 90, 40, 118, 84, 'Active', '2026-07-02'],
-            ['Data Privacy Myths', 'True or false: common data privacy misconceptions.', 6, 70, 2, 6, 100, 50, 157, 79, 'Active', '2026-06-20'],
-            ['Workplace Safety Warm-up', 'Questions are still being written.', 3, 70, 2, 3, 60, 30, 0, 0, 'Draft', '2026-05-30'],
-            ['Q2 Product Launch Quiz', 'Test what you learned at the Q2 launch.', 5, 70, 1, 5, 120, 60, 98, 77, 'Closed', '2026-04-15'],
+            ['Phishing Spotter', 'A five-question refresher on recognising phishing attempts.', 5, 80, 3, 5, 250, 100, 214, 78, 'Active', '2026-09-20', '2026-09-20', '2026-09-30'],
+            ['Data Protection Quick Check', 'Three questions on handling personal data correctly.', 3, 70, 2, 3, 150, 50, 189, 82, 'Active', '2026-09-14', '2026-09-14', '2026-10-10'],
+            ['Product Essentials Sprint', 'Five quick questions on our core product areas.', 5, 70, 2, 4, 100, 50, 142, 76, 'Active', '2026-09-05', '2026-09-05', '2026-10-20'],
+            ['Onboarding Trivia', 'A light welcome quiz for new starters.', 3, 60, 1, 3, 60, 30, 89, 82, 'Active', '2026-08-28', '2026-08-28', '2026-10-31'],
+            ['Compliance Refresher', 'Key policy and compliance knowledge.', 4, 75, 3, 5, 80, 40, 96, 74, 'Scheduled', '2026-08-20', '2026-10-05', '2026-11-05'],
+            ['Security Awareness Basics', 'Test your knowledge on staying secure.', 5, 80, 1, 5, 120, 60, 0, 0, 'Closed', '2026-08-12', '2026-08-12', '2026-09-12'],
+            ['Customer Service Scenarios', 'Choose the best response in five customer situations.', 5, 70, 3, null, 120, 0, 176, 80, 'Active', '2026-07-30', '2026-07-30', '2026-12-31'],
+            ['AML Red Flags', 'Spot the warning signs of money laundering.', 4, 80, 2, 4, 150, 50, 131, 71, 'Active', '2026-07-18', '2026-07-18', '2026-10-18'],
+            ['Leadership Styles', 'Which leadership approach fits each situation?', 4, 60, 3, 5, 90, 40, 118, 84, 'Active', '2026-07-02', '2026-07-02', '2026-10-02'],
+            ['Data Privacy Myths', 'True or false: common data privacy misconceptions.', 6, 70, 2, 6, 100, 50, 157, 79, 'Active', '2026-06-20', '2026-06-20', '2026-10-25'],
+            ['Workplace Safety Warm-up', 'Questions are still being written.', 3, 70, 2, 3, 60, 30, 0, 0, 'Draft', '2026-05-30', '2026-05-30', '2026-07-30'],
+            ['Q2 Product Launch Quiz', 'Test what you learned at the Q2 launch.', 5, 70, 1, 5, 120, 60, 98, 77, 'Closed', '2026-04-15', '2026-04-15', '2026-05-15'],
         ];
         $catalog = [];
-        foreach ($rows as $i => [$title, $description, $questionCount, $pass, $attempts, $time, $xp, $perfect, $participants, $average, $status, $created]) {
+        foreach ($rows as $i => [$title, $description, $questionCount, $pass, $attempts, $time, $xp, $perfect, $participants, $average, $status, $created, $start, $end]) {
             $questions = self::quizQuestions($title);
             $catalog[] = [
                 'id' => $i + 1, 'title' => $title, 'description' => $description,
@@ -1703,7 +1708,7 @@ class GamificationMockData
                 'xp_reward' => $xp, 'perfect_bonus' => $perfect,
                 'participants' => $participants, 'average_score' => $average,
                 'status' => $status, 'created_at' => $created,
-                'start_date' => $created, 'end_date' => date('Y-m-d', strtotime($created . ' +60 days')),
+                'start_date' => $start, 'end_date' => $end, 'category' => null,
                 'badge' => '', 'leaderboard' => $status !== 'Draft',
             ];
         }
@@ -1714,7 +1719,7 @@ class GamificationMockData
      * Mock question banks for the admin quiz catalog, keyed by quiz title.
      * Each question is [prompt, options] with the correct option listed
      * first; quizQuestions() rotates the options so the answer moves around.
-     * Quizzes that also exist in quizzes() reuse those questions instead.
+     * Quizzes that also exist in quizQuestionSets() reuse those questions.
      */
     private static function quizQuestionBank(): array
     {
@@ -1789,7 +1794,7 @@ class GamificationMockData
     /** One catalog quiz's questions as ['id', 'prompt', 'options', 'correct' (index)]. */
     private static function quizQuestions(string $title): array
     {
-        $existing = array_column(self::quizzes(), 'questions', 'title');
+        $existing = array_column(self::quizQuestionSets(), 'questions', 'title');
         if (isset($existing[$title])) {
             return $existing[$title];
         }
@@ -1804,6 +1809,136 @@ class GamificationMockData
             ];
         }
         return $questions;
+    }
+
+    /**
+     * The current learner's finished quiz attempts, by quiz id: score (%),
+     * completion date and time taken (seconds, null = not tracked). Phase 2
+     * mock data in the shape the attempt repository will supply.
+     */
+    private static function quizAttempts(): array
+    {
+        return [
+            2 => [['score' => 33, 'completed_at' => '2026-09-21', 'time_taken' => 150]],
+            3 => [['score' => 80, 'completed_at' => '2026-09-14', 'time_taken' => 252]],
+            8 => [['score' => 50, 'completed_at' => '2026-09-02', 'time_taken' => 201], ['score' => 75, 'completed_at' => '2026-09-09', 'time_taken' => 188]],
+            9 => [['score' => 100, 'completed_at' => '2026-09-03', 'time_taken' => 176]],
+            12 => [['score' => 80, 'completed_at' => '2026-04-20', 'time_taken' => null]],
+        ];
+    }
+
+    /**
+     * XP a finished attempt earns: the quiz reward for a pass, plus the
+     * perfect-score bonus for 100%. A quiz pays out once - for the learner's
+     * best passing attempt (see learnerQuizzes()).
+     */
+    public static function quizAttemptXp(array $quiz, int $score): int
+    {
+        if ($score < $quiz['pass_score']) {
+            return 0;
+        }
+        return (int)$quiz['xp_reward'] + ($score >= 100 ? (int)$quiz['perfect_bonus'] : 0);
+    }
+
+    /**
+     * The learner Quizzes page: one view model per published quiz (drafts
+     * are hidden) with its state for this learner, worked out here:
+     *   upcoming   - scheduled / not started yet (no action);
+     *   available  - open, not attempted (Start Quiz);
+     *   retry      - open, not passed, attempts left (Retry Quiz);
+     *   passed     - passed (View Results);
+     *   exhausted  - every allowed attempt used without a pass (View Results);
+     *   closed     - closed before the learner attempted it (no action).
+     * A closed quiz the learner attempted keeps its passed / exhausted-style
+     * result. `group` feeds the Active / Completed filter. Only open quizzes
+     * the learner can still take carry their questions for the runner.
+     *
+     * @param array|null $attempts quiz id => attempts (defaults to quizAttempts()).
+     * @param array|null $catalog quizzes shaped like quizCatalog() (defaults to it).
+     */
+    public static function learnerQuizzes(?array $attempts = null, ?array $catalog = null): array
+    {
+        $today = date('Y-m-d');
+        $attempts ??= self::quizAttempts();
+        $date = static fn(?string $d): ?string => $d ? date('j M Y', strtotime($d)) : null;
+        $tones = ['blue', 'violet', 'cyan', 'pink', 'amber', 'green'];
+        $items = [];
+        foreach ($catalog ?? self::quizCatalog() as $q) {
+            if ($q['status'] === 'Draft') {
+                continue;
+            }
+            $mine = $attempts[$q['id']] ?? [];
+            usort($mine, static fn($a, $b) => strcmp($a['completed_at'], $b['completed_at']));
+            $used = count($mine);
+            $allowed = max(1, (int)$q['attempts_allowed']);
+            $best = $mine ? max(array_column($mine, 'score')) : null;
+            $passed = $best !== null && $best >= $q['pass_score'];
+            $open = $q['status'] === 'Active' && $q['start_date'] <= $today && (!$q['end_date'] || $q['end_date'] >= $today);
+            $notStarted = $q['status'] === 'Scheduled' || ($q['status'] === 'Active' && $q['start_date'] > $today);
+
+            if ($passed) {
+                $state = 'passed';
+            } elseif ($used && ($used >= $allowed || !$open)) {
+                $state = 'exhausted';
+            } elseif ($notStarted) {
+                $state = 'upcoming';
+            } elseif (!$open) {
+                $state = 'closed';
+            } else {
+                $state = $used ? 'retry' : 'available';
+            }
+            $group = in_array($state, ['available', 'retry'], true) ? 'active' : (in_array($state, ['passed', 'exhausted'], true) ? 'completed' : 'other');
+
+            // The attempt that counts: the best, earliest on ties.
+            $bestAttempt = null;
+            foreach ($mine as $a) {
+                if (!$bestAttempt || $a['score'] > $bestAttempt['score']) {
+                    $bestAttempt = $a;
+                }
+            }
+            $earned = $passed ? self::quizAttemptXp($q, $bestAttempt['score']) : 0;
+            $last = $mine ? end($mine) : null;
+
+            $items[] = [
+                'id' => $q['id'],
+                'title' => $q['title'],
+                'description' => $q['description'],
+                'category' => $q['category'] ?? null,
+                'state' => $state,
+                'group' => $group,
+                'icon' => ['passed' => 'circle-check', 'exhausted' => 'circle-x', 'upcoming' => 'clock', 'closed' => 'lock'][$state] ?? 'circle-help',
+                'tone' => ['passed' => 'green', 'exhausted' => 'red', 'upcoming' => 'slate', 'closed' => 'slate'][$state] ?? $tones[$q['id'] % count($tones)],
+                'question_count' => (int)$q['question_count'],
+                'pass_score' => (int)$q['pass_score'],
+                'time_limit' => $q['time_limit'] !== null ? (int)$q['time_limit'] : null,
+                'attempts_allowed' => $allowed,
+                'attempts_used' => $used,
+                'attempts_left' => max(0, $allowed - $used),
+                'xp_reward' => (int)$q['xp_reward'],
+                'reward_label' => '+' . self::formatXp((int)$q['xp_reward']),
+                'perfect_bonus' => (int)$q['perfect_bonus'],
+                'perfect_label' => (int)$q['perfect_bonus'] > 0 ? '+' . self::formatXp((int)$q['perfect_bonus']) . ' perfect bonus' : null,
+                'participants' => (int)$q['participants'],
+                'start_date' => $q['start_date'],
+                'end_date' => $q['end_date'],
+                'date_label' => match ($state) {
+                    'upcoming' => 'Opens ' . $date($q['start_date']),
+                    'passed' => 'Completed ' . $date($bestAttempt['completed_at']),
+                    'exhausted' => 'Last attempt ' . $date($last['completed_at']),
+                    'closed' => 'Closed ' . $date($q['end_date']),
+                    default => $q['end_date'] ? 'Closes ' . $date($q['end_date']) : null,
+                },
+                'best_score' => $best,
+                'time_taken' => $bestAttempt['time_taken'] ?? null,
+                'xp_earned' => $earned,
+                'earned_label' => $earned ? '+' . self::formatXp($earned) . ' earned' : null,
+                'attempts' => array_map(static fn($a) => ['score' => (int)$a['score'], 'date' => $date($a['completed_at']), 'time_taken' => $a['time_taken'], 'passed' => $a['score'] >= $q['pass_score']], $mine),
+                'questions' => in_array($state, ['available', 'retry'], true) ? $q['questions'] : null,
+            ];
+        }
+        $categories = array_values(array_unique(array_filter(array_column($items, 'category'))));
+        sort($categories);
+        return ['quizzes' => $items, 'categories' => $categories];
     }
 
     public static function quizStatuses(): array

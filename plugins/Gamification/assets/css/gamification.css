@@ -3067,26 +3067,6 @@
     }
 }
 
-.gmf-quiz-card {
-    border: 1px solid var(--gmf-border);
-    border-radius: var(--gmf-radius-md);
-    padding: 18px;
-    background: var(--gmf-surface);
-}
-
-/* Title / description text, also used by the learner Quizzes cards. */
-.gmf-poll-card__question {
-    font-weight: 700;
-    font-size: 15px;
-    margin: 0 0 4px;
-}
-
-.gmf-poll-card__desc {
-    color: var(--gmf-ink-soft);
-    font-size: 13px;
-    margin: 0 0 14px;
-}
-
 /* ------------------------------------------------ Learner polls
    Filter / sort toolbar and a grid of poll cards: two per row, one on a
    narrow page (container query on .gmf-polls). Card chrome reuses the
@@ -3483,6 +3463,149 @@
     margin: 0 0 14px;
     font-size: 13px;
     color: var(--gmf-ink-soft);
+}
+
+/* ------------------------------------------------ Learner quizzes
+   The Quizzes page reuses the poll card and grid (.gmf-poll-card,
+   .gmf-polls__grid); these are the quiz-only pieces: the toolbar with
+   search, the figures strip, the full-width Start / Retry button and the
+   attempts table in the results dialog. */
+
+.gmf-quizzes__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+    margin-bottom: 16px;
+}
+
+.gmf-quizzes__toolbar .gmf-filter-pills {
+    margin-bottom: 0;
+}
+
+.gmf-search-field.gmf-quizzes__search {
+    box-sizing: border-box;
+    flex: 0 1 280px;
+    min-width: 180px;
+    height: 40px;
+    margin-left: auto;
+}
+
+.gmf-quiz-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0 0 12px;
+}
+
+.gmf-quiz-stats--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.gmf-quiz-stats--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.gmf-quiz-stats > div {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    padding: 9px 6px;
+    border-radius: var(--gmf-radius-sm);
+    background: color-mix(in srgb, var(--gmf-surface-muted) 70%, var(--gmf-surface));
+    text-align: center;
+}
+
+.gmf-quiz-stats dd {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--gmf-ink);
+    white-space: nowrap;
+}
+
+.gmf-quiz-stats dt {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-chl-pill--failed {
+    background: var(--gmf-danger-soft);
+    color: #991b1b;
+}
+
+.gmf-quiz-tile__footer {
+    border-top: 0;
+    padding-top: 4px;
+}
+
+.gmf-quiz-tile__start {
+    flex: 1 1 100%;
+    justify-content: center;
+}
+
+.gmf-quiz-tile__earned {
+    gap: 4px;
+    font-size: 12.5px;
+}
+
+.gmf-quiz-tile__earned svg {
+    width: 13px;
+    height: 13px;
+}
+
+.gmf-quiz-results__table {
+    width: 100%;
+    margin-top: 16px;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.gmf-quiz-results__table th,
+.gmf-quiz-results__table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--gmf-border);
+    text-align: left;
+}
+
+.gmf-quiz-results__table th {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-quiz-results__mark {
+    margin-left: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+.gmf-quiz-results__mark.is-pass {
+    color: #166534;
+}
+
+.gmf-quiz-results__mark.is-fail {
+    color: #991b1b;
+}
+
+@container gmf-polls (max-width: 700px) {
+    .gmf-search-field.gmf-quizzes__search {
+        flex: 1 1 100%;
+        margin-left: 0;
+    }
+}
+
+/* Narrow card: the figures strip becomes 2 x 2. */
+@container gmf-poll-card (max-width: 380px) {
+    .gmf-quiz-stats,
+    .gmf-quiz-stats--3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 /* Narrow card: the reward callout drops below the pills. */

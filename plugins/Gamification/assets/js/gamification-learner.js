@@ -226,26 +226,179 @@
         render();
     }
 
-    // --------------------------------------------------------- Quiz runner
+    // ------------------------------------------------------------- Quizzes
+    // Cards, their state and action are server-rendered from
+    // GamificationMockData::learnerQuizzes(). This filters (Active /
+    // Completed / All, category), searches and sorts; Start / Retry Quiz
+    // open the Quiz Runner, View Results shows the learner's attempts. After
+    // a run the card is updated in the page only (Phase 2 - nothing is
+    // saved and no XP is granted from here).
     function initQuizzes() {
-        document.querySelectorAll('[data-gmf-quiz-launch]').forEach(function (button) {
-            button.addEventListener('click', function () {
-                var quizId = button.getAttribute('data-gmf-quiz-launch');
-                var dataScript = document.querySelector('[data-gmf-quiz-data="' + quizId + '"]');
-                if (!dataScript) return;
-                var quiz = JSON.parse(dataScript.textContent);
-                runQuiz(quiz);
+        var page = document.querySelector('[data-gmf-quizzes]');
+        if (!page) return;
+        var grid = page.querySelector('[data-gmf-quiz-grid]');
+        var empty = page.querySelector('[data-gmf-quiz-empty]');
+        var status = page.querySelector('[data-gmf-quiz-status]');
+        var sortSelect = page.querySelector('[data-gmf-quiz-sort]');
+        var categorySelect = page.querySelector('[data-gmf-quiz-category]');
+        var search = page.querySelector('[data-gmf-quiz-search]');
+        var emptyStates = JSON.parse(page.getAttribute('data-empty') || '{}');
+        var esc = window.Gamification.escapeHtml;
+        var cards = [].slice.call(grid.querySelectorAll('[data-gmf-quiz-card]'));
+        var filter = 'active';
+        var attr = function (card, name) { return card.getAttribute('data-' + name) || ''; };
+        var dataOf = function (card) { return JSON.parse(card.getAttribute('data-gmf-quiz')); };
+        var cmp = function (a, b) { return a < b ? -1 : a > b ? 1 : 0; };
+        var GROUP_ORDER = { active: 0, other: 1, completed: 2 };
+        // No end date sorts after every dated quiz.
+        var endOf = function (card) { return attr(card, 'end') || '9999-12-31'; };
+
+        var SORTS = {
+            closing: function (a, b) { return (GROUP_ORDER[attr(a, 'group')] - GROUP_ORDER[attr(b, 'group')]) || cmp(endOf(a), endOf(b)); },
+            newest: function (a, b) { return cmp(attr(b, 'start'), attr(a, 'start')); },
+            xp: function (a, b) { return (+attr(b, 'xp') - +attr(a, 'xp')) || cmp(endOf(a), endOf(b)); }
+        };
+
+        function render() {
+            var sort = SORTS[sortSelect.value] || SORTS.closing;
+            var query = search.value.trim().toLowerCase();
+            var category = categorySelect ? categorySelect.value : '';
+            var shown = 0;
+            cards.map(function (card, i) { return { card: card, i: i }; })
+                .sort(function (a, b) { return sort(a.card, b.card) || a.i - b.i; })
+                .forEach(function (entry) {
+                    var card = entry.card;
+                    var visible = (filter === 'all' || attr(card, 'group') === filter)
+                        && (!category || attr(card, 'category') === category)
+                        && (!query || attr(card, 'search').indexOf(query) !== -1);
+                    card.hidden = !visible;
+                    if (visible) shown++;
+                    grid.appendChild(card);
+                });
+            grid.hidden = !shown;
+            empty.hidden = !!shown;
+            if (!shown) {
+                var state = (query || category) ? emptyStates.search : (emptyStates[filter] || emptyStates.all);
+                empty.querySelector('.gmf-gallery-empty__icon').innerHTML = '<i data-lucide="' + esc(state[0]) + '"></i>';
+                empty.querySelector('[data-gmf-empty-title]').textContent = state[1];
+                empty.querySelector('[data-gmf-empty-text]').textContent = state[2];
+                window.Gamification.refreshIcons();
+            }
+            status.textContent = shown + (shown === 1 ? ' quiz' : ' quizzes') + ' shown';
+        }
+
+        page.querySelectorAll('[data-gmf-quiz-filter]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                filter = btn.getAttribute('data-gmf-quiz-filter');
+                page.querySelectorAll('[data-gmf-quiz-filter]').forEach(function (b) {
+                    var on = b === btn;
+                    b.classList.toggle('is-active', on);
+                    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+                });
+                render();
             });
         });
+        sortSelect.addEventListener('change', render);
+        if (categorySelect) categorySelect.addEventListener('change', render);
+        search.addEventListener('input', render);
+
+        // ------------------------------------------------ Results dialog
+        var resultsBody = document.querySelector('[data-gmf-quiz-results-body]');
+        function minutes(sec) {
+            if (sec === null || sec === undefined) return '—';
+            var m = Math.floor(sec / 60), s = sec % 60;
+            return m ? m + ' min' + (s ? ' ' + s + 's' : '') : s + 's';
+        }
+        function showResults(card) {
+            var q = dataOf(card);
+            var passed = q.state === 'passed';
+            document.getElementById('gmf-modal-quiz-results-title').textContent = q.title;
+            var facts = [
+                ['Result', passed ? 'Passed' : 'Not passed'],
+                ['Best score', q.best_score + '% (' + q.pass_score + '% needed)'],
+                ['Attempts used', q.attempts_used + ' of ' + q.attempts_allowed],
+                ['Reward', q.earned_label || 'None — a pass is needed']
+            ];
+            resultsBody.innerHTML =
+                '<dl class="gmf-badge-detail__facts">' + facts.map(function (f) { return '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>' +
+                '<table class="gmf-quiz-results__table"><caption class="gmf-sr-only">Your attempts</caption><thead><tr><th scope="col">Attempt</th><th scope="col">Date</th><th scope="col">Score</th><th scope="col">Time</th></tr></thead><tbody>' +
+                q.attempts.map(function (a, i) {
+                    return '<tr><td>' + (i + 1) + '</td><td>' + esc(a.date) + '</td><td>' + a.score + '% <span class="gmf-quiz-results__mark ' + (a.passed ? 'is-pass' : 'is-fail') + '">' + (a.passed ? 'Pass' : 'Below pass') + '</span></td><td>' + esc(minutes(a.time_taken)) + '</td></tr>';
+                }).join('') + '</tbody></table>';
+            window.Gamification.openModal('gmf-modal-quiz-results');
+        }
+
+        // ------------------------------------------------ After a run
+        // Mirrors the server rules: a pass completes the quiz, otherwise it
+        // can be retried while attempts remain.
+        function recordAttempt(card, result) {
+            var q = dataOf(card);
+            var today = new Date();
+            var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            q.attempts.push({ score: result.score, date: today.getDate() + ' ' + MONTHS[today.getMonth()] + ' ' + today.getFullYear(), time_taken: result.seconds, passed: result.passed });
+            q.attempts_used += 1;
+            q.best_score = Math.max(q.best_score === null ? 0 : q.best_score, result.score);
+            var left = q.attempts_allowed - q.attempts_used;
+            var passed = q.best_score >= q.pass_score;
+            q.state = passed ? 'passed' : (left > 0 ? 'retry' : 'exhausted');
+            if (passed) {
+                q.xp_earned = result.xp;
+                q.earned_label = result.xp ? '+' + window.Gamification.formatPoints(result.xp) + ' earned' : null;
+            }
+            card.setAttribute('data-gmf-quiz', JSON.stringify(q));
+            card.setAttribute('data-state', q.state);
+            card.setAttribute('data-group', q.state === 'retry' ? 'active' : 'completed');
+            var attempts = card.querySelector('[data-gmf-quiz-attempts]');
+            if (attempts) {
+                attempts.querySelector('dt').textContent = 'Attempts used';
+                attempts.querySelector('dd').textContent = q.attempts_used + ' of ' + q.attempts_allowed;
+            }
+            var pill = card.querySelector('[data-gmf-quiz-pill]');
+            var note = card.querySelector('[data-gmf-quiz-note]');
+            var btn = card.querySelector('[data-gmf-quiz-launch]');
+            if (q.state === 'retry') {
+                note.hidden = false;
+                note.querySelector('[data-gmf-quiz-note-text]').textContent = 'Best score ' + q.best_score + '% · ' + q.pass_score + '% needed to pass · ' + left + (left === 1 ? ' attempt' : ' attempts') + ' left';
+                btn.textContent = 'Retry Quiz';
+                btn.setAttribute('aria-label', 'Retry quiz: ' + q.title);
+            } else {
+                note.hidden = true;
+                pill.className = 'gmf-chl-pill gmf-chl-pill--' + (passed ? 'completed' : 'failed');
+                pill.textContent = passed ? 'Completed' : 'Not passed';
+                var results = document.createElement('button');
+                results.type = 'button';
+                results.className = 'gmf-btn gmf-btn--outline gmf-btn--sm gmf-poll-card__cta';
+                results.setAttribute('data-gmf-quiz-results', '');
+                results.setAttribute('aria-label', 'View results: ' + q.title);
+                results.textContent = 'View Results';
+                btn.replaceWith(results);
+                var data = card.querySelector('[data-gmf-quiz-data]');
+                if (data) data.remove();
+            }
+        }
+
+        grid.addEventListener('click', function (event) {
+            var card = event.target.closest('[data-gmf-quiz-card]');
+            if (!card) return;
+            if (event.target.closest('[data-gmf-quiz-results]')) { showResults(card); return; }
+            var launch = event.target.closest('[data-gmf-quiz-launch]');
+            if (!launch) return;
+            var dataScript = card.querySelector('[data-gmf-quiz-data]');
+            if (!dataScript) return;
+            runQuiz(JSON.parse(dataScript.textContent), function (result) { recordAttempt(card, result); });
+        });
+        render();
     }
 
-    function runQuiz(quiz) {
+    function runQuiz(quiz, onFinish) {
         var overlayId = 'gmf-quiz-runner-overlay';
         var overlay = document.getElementById(overlayId);
         if (!overlay) return;
         var body = overlay.querySelector('[data-gmf-quiz-body]');
         var answers = new Array(quiz.questions.length).fill(null);
         var index = -1; // -1 = intro screen
+        var startedAt = null;
+        var points = function (n) { return '+' + window.Gamification.formatPoints(n); };
 
         function renderIntro() {
             body.innerHTML =
@@ -254,11 +407,12 @@
                 '<div class="gmf-quiz-runner__stat-grid">' +
                 statTile('Questions', quiz.questions.length) +
                 statTile('Pass score', quiz.pass_score + '%') +
-                statTile('Reward', '+' + quiz.xp_reward + ' XP') +
-                statTile('Perfect bonus', '+' + quiz.perfect_bonus + ' XP') +
+                (quiz.time_limit ? statTile('Time limit', quiz.time_limit + ' min') : '') +
+                statTile('Reward', points(quiz.xp_reward)) +
+                (quiz.perfect_bonus ? statTile('Perfect bonus', points(quiz.perfect_bonus)) : '') +
                 '</div>' +
                 '<button type="button" class="gmf-btn gmf-btn--block" data-gmf-quiz-start>Start Quiz</button>';
-            body.querySelector('[data-gmf-quiz-start]').addEventListener('click', function () { index = 0; renderQuestion(); });
+            body.querySelector('[data-gmf-quiz-start]').addEventListener('click', function () { index = 0; startedAt = Date.now(); renderQuestion(); });
         }
 
         function statTile(label, value) {
@@ -311,10 +465,11 @@
                 '<h3>' + (passed ? 'Nice work!' : 'Not quite') + '</h3>' +
                 '<p>You scored ' + correct + ' / ' + quiz.questions.length + ' (' + scorePct + '%)' + (passed ? ' — that’s a pass.' : ', below the ' + quiz.pass_score + '% pass mark.') + '</p>' +
                 (perfect ? '<p><strong>Perfect score!</strong> Bonus XP included.</p>' : '') +
-                (xpAwarded ? '<p class="gmf-xp-pill">+' + xpAwarded + ' XP</p>' : '') +
+                (xpAwarded ? '<p class="gmf-xp-pill">' + points(xpAwarded) + '</p>' : '') +
                 '<button type="button" class="gmf-btn" data-gmf-quiz-done>Close</button>' +
                 '</div>';
             window.Gamification.refreshIcons();
+            if (onFinish) onFinish({ score: scorePct, passed: passed, xp: xpAwarded, seconds: startedAt ? Math.round((Date.now() - startedAt) / 1000) : null });
             body.querySelector('[data-gmf-quiz-done]').addEventListener('click', function () {
                 window.Gamification.closeModal(overlay);
             });

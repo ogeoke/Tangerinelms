@@ -269,6 +269,15 @@
         });
     }
 
+    // ---------------------------------------------------------- Leaderboard
+    // The toolbar is a plain GET form (ranking and paging are server side);
+    // changing the scope applies it straight away.
+    function initLeaderboard() {
+        document.querySelectorAll('[data-gmf-lb-autosubmit]').forEach(function (select) {
+            select.addEventListener('change', function () { select.form.submit(); });
+        });
+    }
+
     // ------------------------------------------------------- Badge gallery
     // The grid and the list are two presentations of the same server-rendered
     // badges (GamificationMockData::learnerBadgeGallery). This only filters,
@@ -408,5 +417,6 @@
         initPolls();
         initQuizzes();
         initChallenges();
+        initLeaderboard();
     });
 })();

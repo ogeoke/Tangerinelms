@@ -1366,10 +1366,6 @@
     border-bottom: none;
 }
 
-.gmf-table tr.is-you {
-    background: var(--gmf-primary-soft);
-}
-
 .gmf-table__actions {
     display: flex;
     gap: 6px;
@@ -1445,8 +1441,11 @@
     margin-top: 14px;
 }
 
-/* Button-based pager (client-side paging, e.g. the Level Ladder). */
-.gmf-pagination button {
+/* Button-based pager (client-side paging, e.g. the Level Ladder); links
+   and disabled spans for server-side paging (learner Leaderboard). */
+.gmf-pagination button,
+.gmf-pagination a,
+.gmf-pagination > span.is-disabled {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1462,23 +1461,36 @@
     cursor: pointer;
 }
 
-.gmf-pagination button svg {
+.gmf-pagination a {
+    text-decoration: none;
+}
+
+.gmf-pagination a:hover {
+    border-color: var(--gmf-primary);
+}
+
+.gmf-pagination button svg,
+.gmf-pagination a svg,
+.gmf-pagination > span.is-disabled svg {
     width: 16px;
     height: 16px;
 }
 
-.gmf-pagination button.is-active {
+.gmf-pagination button.is-active,
+.gmf-pagination a.is-active {
     background: var(--gmf-primary);
     border-color: var(--gmf-primary);
     color: #fff;
 }
 
-.gmf-pagination button:disabled {
+.gmf-pagination button:disabled,
+.gmf-pagination > span.is-disabled {
     color: #b8bec8;
     cursor: not-allowed;
 }
 
-.gmf-pagination button:focus-visible {
+.gmf-pagination button:focus-visible,
+.gmf-pagination a:focus-visible {
     outline: 2px solid var(--gmf-primary);
     outline-offset: 2px;
 }
@@ -2682,6 +2694,376 @@
     .gmf-chl-card__action {
         width: 100%;
         justify-content: center;
+    }
+}
+
+/* ------------------------------------------------ Learner leaderboard
+   Period / scope / search toolbar and one ranked table card. On a narrow
+   page (container query on .gmf-lbl) secondary columns fold under the
+   learner's name: Department first, then Level / Badges / Streak, leaving
+   Rank, Learner and XP. */
+
+.gmf-lbl {
+    container: gmf-lbl / inline-size;
+}
+
+.gmf-lbl-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+/* Scope + search stay on one row; the whole form wraps below the period
+   control only when they no longer fit beside it. */
+.gmf-lbl-toolbar__form {
+    display: flex;
+    flex: 1 1 360px;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    margin: 0;
+}
+
+.gmf-lbl-scope.gmf-manage-card__filter {
+    box-sizing: border-box;
+    height: 40px;
+    min-width: 170px;
+}
+
+.gmf-search-field.gmf-lbl-search {
+    box-sizing: border-box;
+    flex: 0 1 280px;
+    min-width: 160px;
+    height: 40px;
+    margin-left: auto;
+}
+
+/* Segmented period control (All time / This month / This week). */
+.gmf-segmented {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--gmf-border);
+    border-radius: 999px;
+    background: var(--gmf-surface-muted);
+}
+
+.gmf-segmented__item {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gmf-ink-soft);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.gmf-segmented__item:hover {
+    color: var(--gmf-ink);
+    text-decoration: none;
+}
+
+.gmf-segmented__item.is-active {
+    background: var(--gmf-surface);
+    color: var(--gmf-ink);
+    box-shadow: var(--gmf-shadow-sm), 0 0 0 1px var(--gmf-border);
+}
+
+.gmf-segmented__item:focus-visible {
+    outline: 2px solid var(--gmf-primary);
+    outline-offset: 1px;
+}
+
+.gmf-lbl-card {
+    padding: 0;
+    overflow: hidden;
+    border-radius: 14px;
+}
+
+.gmf-lbl-scroll {
+    overflow-x: auto;
+}
+
+.gmf-lbl-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+}
+
+.gmf-lbl-table th {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--gmf-border);
+    background: color-mix(in srgb, var(--gmf-surface-muted) 60%, var(--gmf-surface));
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-align: left;
+    text-transform: uppercase;
+    color: var(--gmf-ink-soft);
+    white-space: nowrap;
+}
+
+.gmf-lbl-table td {
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--gmf-border);
+    color: var(--gmf-ink-soft);
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.gmf-lbl-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.gmf-lbl-table .gmf-lbl-table__rank {
+    width: 1%;
+    padding-right: 8px;
+}
+
+.gmf-lbl-table .gmf-rank {
+    width: 30px;
+    height: 30px;
+}
+
+.gmf-lbl-table .gmf-rank--plain {
+    background: var(--gmf-surface);
+    box-shadow: inset 0 0 0 1px var(--gmf-border);
+    color: var(--gmf-ink);
+}
+
+/* The signed-in learner's row. */
+.gmf-lbl-table tr.is-you td {
+    background: color-mix(in srgb, var(--gmf-primary) 7%, var(--gmf-surface));
+}
+
+.gmf-lbl-learner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.gmf-lbl-learner img.gmf-avatar {
+    object-fit: cover;
+}
+
+.gmf-lbl-learner__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.gmf-lbl-learner__name {
+    overflow: hidden;
+    max-width: 260px;
+    color: var(--gmf-ink);
+    text-overflow: ellipsis;
+}
+
+.gmf-lbl-learner__name strong {
+    font-weight: 700;
+}
+
+.gmf-lbl-you {
+    font-weight: 800;
+    color: var(--gmf-primary-ink);
+}
+
+/* Folded secondary details: only shown once their column is hidden. */
+.gmf-lbl-learner__meta {
+    display: none;
+    flex-direction: column;
+    font-size: 12px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-lbl-learner__dept,
+.gmf-lbl-learner__stats {
+    display: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.gmf-lbl-table .gmf-xp-pill {
+    padding: 3px 11px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.gmf-lbl-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-lbl-stat svg {
+    flex-shrink: 0;
+    width: 15px;
+    height: 15px;
+    color: var(--gmf-primary-ink);
+}
+
+.gmf-lbl-stat--streak svg {
+    color: #ea580c;
+}
+
+.gmf-lbl-stat--streak.is-zero svg {
+    color: var(--gmf-border);
+}
+
+.gmf-lbl-gap td {
+    padding: 2px 16px;
+    font-size: 12px;
+    text-align: center;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-lbl-empty-row td {
+    white-space: normal;
+}
+
+.gmf-lbl-empty-row .gmf-empty .gmf-btn {
+    margin-top: 12px;
+}
+
+.gmf-lbl-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-top: 1px solid var(--gmf-border);
+}
+
+/* Medium: department moves under the name. */
+@container gmf-lbl (max-width: 900px) {
+    .gmf-lbl-table .gmf-lbl-col-dept {
+        display: none;
+    }
+
+    .gmf-lbl-learner__meta,
+    .gmf-lbl-learner__dept {
+        display: flex;
+    }
+
+}
+
+/* Smallest phones: a tighter period control. */
+@container gmf-lbl (max-width: 300px) {
+    .gmf-segmented__item {
+        padding: 0 4px;
+        font-size: 12px;
+    }
+}
+
+/* Phone: the rank identifies the row, so the avatar goes. */
+@container gmf-lbl (max-width: 420px) {
+    .gmf-lbl-table .gmf-avatar {
+        display: none;
+    }
+
+    .gmf-lbl-table .gmf-xp-pill {
+        padding: 2px 8px;
+        font-size: 12px;
+    }
+}
+
+/* Narrow: Rank, Learner and XP only; level, badges and streak fold too. */
+@container gmf-lbl (max-width: 640px) {
+    .gmf-lbl-table .gmf-lbl-col-level,
+    .gmf-lbl-table .gmf-lbl-col-badges,
+    .gmf-lbl-table .gmf-lbl-col-streak {
+        display: none;
+    }
+
+    .gmf-lbl-learner__stats {
+        display: block;
+    }
+
+    .gmf-lbl-table th,
+    .gmf-lbl-table td {
+        padding-right: 10px;
+        padding-left: 10px;
+    }
+
+    /* The learner cell takes the free width; its name and details wrap. */
+    .gmf-lbl-table td:nth-child(2) {
+        width: 100%;
+        white-space: normal;
+    }
+
+    .gmf-lbl-table .gmf-lbl-table__rank {
+        padding-right: 4px;
+    }
+
+    .gmf-lbl-learner {
+        align-items: flex-start;
+    }
+
+    .gmf-lbl-learner__name {
+        max-width: none;
+    }
+
+    .gmf-lbl-learner__name,
+    .gmf-lbl-learner__dept,
+    .gmf-lbl-learner__stats {
+        overflow-wrap: break-word;
+    }
+
+    .gmf-lbl-table .gmf-avatar {
+        width: 28px;
+        height: 28px;
+        font-size: 11px;
+    }
+
+    .gmf-lbl-table .gmf-rank {
+        width: 28px;
+        height: 28px;
+        font-size: 12px;
+    }
+
+    .gmf-lbl-table .gmf-lbl-table__xp {
+        text-align: right;
+    }
+
+    .gmf-lbl-toolbar,
+    .gmf-lbl-toolbar__form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .gmf-lbl-toolbar__form {
+        flex: none;
+    }
+
+    .gmf-segmented {
+        display: flex;
+    }
+
+    .gmf-segmented__item {
+        flex: 1 1 0;
+        justify-content: center;
+        min-width: 0;
+        padding: 0 8px;
+    }
+
+    .gmf-lbl-scope.gmf-manage-card__filter,
+    .gmf-search-field.gmf-lbl-search {
+        flex: none;
+        width: 100%;
+        min-width: 0;
+        margin-left: 0;
+    }
+
+    .gmf-lbl-footer {
+        flex-direction: column;
     }
 }
 

@@ -7443,6 +7443,25 @@ html[data-theme="dark"] .enjoyhint-active-element {
     margin-left: 0 !important;
     width: 100% !important;
   }
+
+  /* Dimmed backdrop + scroll lock, matching the 1Gov drawer. */
+  body.sidebar-open.theme-primary::before {
+    content: "" !important;
+    position: fixed !important;
+    inset: 0 !important;
+    background: rgba(0, 0, 0, 0.4) !important;
+    z-index: 1040 !important;
+    animation: fadeInOverlay 0.3s ease !important;
+  }
+
+  body.sidebar-open.theme-primary {
+    overflow: hidden !important;
+  }
+}
+
+@keyframes fadeInOverlay {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* Sidebar Top Logo Box */

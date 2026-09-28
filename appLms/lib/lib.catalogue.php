@@ -425,8 +425,8 @@ class Catalogue_Manager
     {
         $query = 'SELECT idEntry'
                 . ' FROM %lms_catalogue_entry'
-                . " AND type_of_entry = 'coursepath'"
-                . " WHERE idCatalogue = '" . $id_cat . "'";
+                . " WHERE idCatalogue = " . (int)$id_cat
+                . " AND type_of_entry = 'coursepath'";
 
         $result = sql_query($query);
         $res = [];

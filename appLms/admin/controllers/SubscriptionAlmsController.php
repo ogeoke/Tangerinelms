@@ -3680,6 +3680,35 @@ class SubscriptionAlmsController extends AlmsController
     $content_h[] = $lang->def('_WAIT');
     $tb->addHead($content_h, $type_h);
 
+    // "Apply to all" row: client-side shortcut that only toggles the per-user radios below.
+    // The form attribute points to a non-existent form so these inputs are never submitted.
+    if (is_array($waiting_users['users_info']) && count($waiting_users['users_info']) > 0) {
+      $bulk_actions = [
+        '0' => Lang::t('_APPROVE_ALL_USERS', 'subscribe', [], false, 'Approve all users'),
+        '1' => Lang::t('_REJECT_ALL_USERS', 'subscribe', [], false, 'Reject all users'),
+        '2' => Lang::t('_WAIT_ALL_USERS', 'subscribe', [], false, 'Set all users to do nothing'),
+      ];
+      $bulk_row = '<tr class="waiting_user_bulk">'
+        . '<th scope="row" colspan="' . (count($content_h) - 3) . '" style="text-align:right;">'
+        . Lang::t('_APPLY_TO_ALL', 'subscribe', [], false, 'Apply to all') . ':</th>';
+      foreach ($bulk_actions as $value => $title) {
+        $title = htmlspecialchars($title, ENT_QUOTES);
+        $bulk_row .= '<th class="image"><div style="display:flex; justify-content:center;">'
+          . Form::getInputRadio(
+            'waiting_user_bulk_' . $value,
+            'waiting_user_bulk',
+            $value,
+            false,
+            'form="waiting_user_bulk_noform" title="' . $title . '" aria-label="' . $title . '"'
+          )
+          . '</div></th>';
+      }
+      $bulk_row .= '</tr>';
+      $tb->addHeadCustom($bulk_row);
+
+      Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/views/subscription/waitinguser.js', true, true);
+    }
+
     if (is_array($waiting_users['users_info'])) {
       reset($waiting_users['users_info']);
       foreach ($waiting_users['users_info'] as $id_user => $info) {

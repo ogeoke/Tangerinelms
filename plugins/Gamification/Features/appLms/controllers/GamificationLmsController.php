@@ -49,7 +49,13 @@ class GamificationLmsController extends LmsController
 
     public function leaderboard()
     {
-        $this->render('leaderboard', $this->learnerContext('leaderboard') + ['leaderboard' => GamificationMockData::leaderboard(), 'learner' => GamificationMockData::currentLearner()]);
+        $query = [
+            'period' => \FormaLms\lib\Get::req('period', DOTY_ALPHANUM, 'all'),
+            'scope' => \FormaLms\lib\Get::req('scope', DOTY_ALPHANUM, 'global'),
+            'q' => \FormaLms\lib\Get::req('q', DOTY_STRING, ''),
+            'page' => \FormaLms\lib\Get::req('page', DOTY_INT, 1),
+        ];
+        $this->render('leaderboard', $this->learnerContext('leaderboard') + GamificationMockData::learnerLeaderboard($query));
     }
 
     public function polls()

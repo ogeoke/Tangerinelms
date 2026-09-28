@@ -86,11 +86,14 @@ class GamificationMockData
             ['id' => 9, 'name' => 'Liam O\'Connor', 'initials' => 'LO', 'department' => 'Engineering', 'xp' => 1870, 'streak' => 4, 'longest_streak' => 4, 'badges' => 2, 'achievements' => 1],
             ['id' => 10, 'name' => 'Grace Kim', 'initials' => 'GK', 'department' => 'Marketing', 'xp' => 1120, 'streak' => 0, 'longest_streak' => 3, 'badges' => 1, 'achievements' => 1],
         ];
+        // XP earned this month / this week (learner Leaderboard periods).
+        $periodXp = [1 => [620, 140], 2 => [910, 210], 3 => [480, 60], 4 => [350, 0], 5 => [700, 190], 6 => [530, 120], 7 => [260, 80], 8 => [410, 0], 9 => [300, 95], 10 => [150, 40]];
         usort($rows, static fn($a, $b) => $b['xp'] <=> $a['xp']);
         $rank = 1;
         foreach ($rows as &$row) {
             $row['rank'] = $rank++;
             $row['level'] = self::levelForXp($row['xp']);
+            [$row['xp_month'], $row['xp_week']] = $periodXp[$row['id']] ?? [0, 0];
         }
         unset($row);
         return $rows;
@@ -1260,6 +1263,103 @@ class GamificationMockData
     public static function leaderboard(): array
     {
         return self::learners();
+    }
+
+    /** Learner Leaderboard filters: period => [label, learner XP field]. */
+    const LEADERBOARD_PERIODS = ['all' => ['All time', 'xp'], 'month' => ['This month', 'xp_month'], 'week' => ['This week', 'xp_week']];
+    const LEADERBOARD_PER_PAGE = 10;
+
+    /**
+     * The learner Leaderboard, filtered, ranked and paged here (server side)
+     * so the page only renders the rows it shows. $query: period (all /
+     * month / week), scope (global / department - the viewer's own
+     * department), q (learner name search) and page. Invalid values fall
+     * back to the defaults.
+     *
+     * Ranks come from the period + scope board (competition ranking: equal
+     * XP shares a rank); the search only narrows the rows, so a learner keeps
+     * their real rank. The viewer is matched by id; when they are on the
+     * board but not on the current page (and no search is active) their row
+     * is returned as `pinned`. The admin leaderboard settings apply: hidden
+     * department column, anonymized names (except the viewer's own).
+     */
+    public static function learnerLeaderboard(array $query = [], ?int $viewerId = null, ?array $learners = null): array
+    {
+        $viewerId ??= self::CURRENT_LEARNER_ID;
+        $config = self::leaderboardConfig();
+        $learners ??= self::leaderboard();
+        $period = isset(self::LEADERBOARD_PERIODS[$query['period'] ?? '']) ? $query['period'] : 'all';
+        $field = self::LEADERBOARD_PERIODS[$period][1];
+        $viewer = null;
+        foreach ($learners as $l) {
+            if ((int)$l['id'] === $viewerId) {
+                $viewer = $l;
+            }
+        }
+        $scopes = ['global' => 'Global'];
+        if ($viewer && $config['show_department'] && $viewer['department'] !== '') {
+            $scopes['department'] = 'My department';
+        }
+        $scope = isset($scopes[$query['scope'] ?? '']) ? $query['scope'] : 'global';
+        $search = trim(mb_substr((string)($query['q'] ?? ''), 0, 100));
+
+        $board = array_values(array_filter($learners, static fn($l) => $scope === 'global' || $l['department'] === $viewer['department']));
+        usort($board, static fn($a, $b) => [$b[$field], $a['name']] <=> [$a[$field], $b['name']]);
+        $rows = [];
+        foreach ($board as $i => $l) {
+            $xp = (int)$l[$field];
+            $rank = $i > 0 && $xp === $rows[$i - 1]['xp'] ? $rows[$i - 1]['rank'] : $i + 1;
+            $isYou = (int)$l['id'] === $viewerId;
+            $parts = preg_split('/\s+/', trim($l['name']));
+            $streak = (int)$l['streak'];
+            $rows[] = [
+                'id' => (int)$l['id'],
+                'rank' => $rank,
+                'name' => $config['anonymize'] && !$isYou ? mb_substr($parts[0], 0, 1) . '. ' . mb_substr(end($parts), 0, 1) . '.' : $l['name'],
+                'search_name' => $l['name'],
+                'initials' => $l['initials'],
+                'avatar' => $l['avatar'] ?? null,
+                'department' => $l['department'],
+                'level' => (int)$l['level']['number'],
+                'xp' => $xp,
+                'xp_label' => self::formatXp($xp),
+                'badges' => (int)$l['badges'],
+                'streak' => $streak,
+                'streak_label' => $streak . ($streak === 1 ? ' day' : ' days'),
+                'is_you' => $isYou,
+            ];
+        }
+
+        $matches = $search === '' ? $rows : array_values(array_filter($rows, static fn($r) => mb_stripos($r['search_name'], $search) !== false));
+        $total = count($matches);
+        $perPage = self::LEADERBOARD_PER_PAGE;
+        $pages = max(1, (int)ceil($total / $perPage));
+        $page = min($pages, max(1, (int)($query['page'] ?? 1)));
+        $pageRows = array_slice($matches, ($page - 1) * $perPage, $perPage);
+        $you = null;
+        foreach ($rows as $r) {
+            if ($r['is_you']) {
+                $you = $r;
+            }
+        }
+        $onPage = in_array(true, array_column($pageRows, 'is_you'), true);
+
+        return [
+            'period' => $period,
+            'periods' => array_map(static fn($p) => $p[0], self::LEADERBOARD_PERIODS),
+            'scope' => $scope,
+            'scopes' => $scopes,
+            'search' => $search,
+            'rows' => $pageRows,
+            'pinned' => $you && !$onPage && $search === '' ? $you : null,
+            'total' => $total,
+            'page' => $page,
+            'pages' => $pages,
+            'from' => $total ? ($page - 1) * $perPage + 1 : 0,
+            'to' => ($page - 1) * $perPage + count($pageRows),
+            'showDepartment' => (bool)$config['show_department'],
+            'departmentName' => $viewer['department'] ?? null,
+        ];
     }
 
     /**

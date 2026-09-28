@@ -35,6 +35,25 @@ function loadTestStatus($save_name)
     return $save->load($save_name);
 }
 
+// XXX: one-time creation tokens, the same creation form can only ever create one test
+define('TEST_CREATE_TOKENS', 'test_create_tokens');
+define('TEST_CREATE_TOKENS_MAX', 20);
+
+function issueTestCreateToken()
+{
+    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $tokens = $session->get(TEST_CREATE_TOKENS, []);
+
+    $token = bin2hex(random_bytes(16));
+    $tokens[$token] = 0; // 0 = not used yet, otherwise the id of the test it created
+    $tokens = array_slice($tokens, -TEST_CREATE_TOKENS_MAX, null, true);
+
+    $session->set(TEST_CREATE_TOKENS, $tokens);
+    $session->save();
+
+    return $token;
+}
+
 // XXX: addtest
 function addtest($object_test)
 {
@@ -58,16 +77,49 @@ function addtest($object_test)
         . Form::openElementSpace()
         . Form::getHidden('back_url', 'back_url', htmlentities(urlencode($object_test->back_url)))
         . Form::getHidden('obj_type', 'obj_type', $object_test->getObjectType())
+        . Form::getHidden('create_token', 'create_token', issueTestCreateToken())
         . Form::getTextfield($lang->def('_TITLE'), 'title', 'title', '255')
         . Form::getTextarea($lang->def('_DESCRIPTION'), 'textof', 'textof')
         . Form::closeElementSpace()
 
         . Form::openButtonSpace()
-        . Form::getButton('button_ins', 'button_ins', $lang->def('_TEST_INSERT'), 'forma-button', 'onClick="showLoadingModal(\'Creating Test. Please Wait...\');"')
+        . Form::getButton('button_ins', 'button_ins', $lang->def('_TEST_INSERT'), 'forma-button')
         . Form::closeButtonSpace()
 
         . Form::closeForm()
-        . '</div>', 'content');
+        . '</div>'
+        . '<script type="text/javascript">
+        (function () {
+            var form = document.getElementById("addtest_form");
+            var button = document.getElementById("button_ins");
+            if (!form || !button) return;
+            var label = button.value;
+
+            function reset() {
+                form.removeAttribute("data-submitting");
+                button.disabled = false;
+                button.value = label;
+                if (typeof hideLoadingModal === "function") hideLoadingModal();
+            }
+
+            // the submit event only fires once browser validation has passed
+            form.addEventListener("submit", function (e) {
+                if (form.hasAttribute("data-submitting")) {
+                    e.preventDefault();
+                    return;
+                }
+                form.setAttribute("data-submitting", "1");
+                button.disabled = true;
+                button.value = "Creating...";
+                if (typeof showLoadingModal === "function") showLoadingModal("Creating Test. Please Wait...");
+            });
+
+            // page restored from the back/forward cache: allow a new attempt
+            window.addEventListener("pageshow", function (e) {
+                if (e.persisted) reset();
+            });
+        })();
+        </script>', 'content');
 }
 
 // XXX: instest
@@ -83,6 +135,15 @@ function instest()
         $_REQUEST['title'] = $lang->def('_NOTITLE');
     }
 
+    // a creation form already processed (double submit, replayed request) must not create another test:
+    // answer with the outcome of the first submission instead
+    $create_token = FormaLms\lib\Get::req('create_token', DOTY_ALPHANUM, '');
+    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $create_tokens = $session->get(TEST_CREATE_TOKENS, []);
+    if ($create_token !== '' && !empty($create_tokens[$create_token])) {
+        Util::jump_to('' . urldecode($_REQUEST['back_url']) . '&id_lo=' . (int)$create_tokens[$create_token] . '&create_result=1');
+    }
+
     $ins_query = '
     INSERT INTO ' . $GLOBALS['prefix_lms'] . "_test
     ( author, title, description, obj_type)
@@ -95,6 +156,14 @@ function instest()
     }
 
     list($id_test) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
+
+    // bind the token to the new test in the same session write that follows the check above, so a concurrent
+    // duplicate request (serialized by the session lock) sees it as already used
+    if ($create_token !== '' && array_key_exists($create_token, $create_tokens) && $id_test > 0) {
+        $create_tokens[$create_token] = (int)$id_test;
+        $session->set(TEST_CREATE_TOKENS, $create_tokens);
+        $session->save();
+    }
 
     Events::trigger('core.logger.activitylog', [
         'action' => 'Test Object Creation',

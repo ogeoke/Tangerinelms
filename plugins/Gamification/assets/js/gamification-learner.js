@@ -1,6 +1,6 @@
 /**
  * LMS Gamification — learner screen interactions (Phase 2, UI only).
- * Poll voting and the Quiz Runner are fully client-side demonstrations:
+ * The badge gallery's filter / sort / view switch, poll voting and the Quiz Runner are fully client-side demonstrations:
  * answers are scored in the browser against data already embedded in
  * the page and nothing is ever sent to the server.
  */
@@ -159,7 +159,142 @@
         });
     }
 
+    // ------------------------------------------------------- Badge gallery
+    // The grid and the list are two presentations of the same server-rendered
+    // badges (GamificationMockData::learnerBadgeGallery). This only filters,
+    // sorts and switches view - applying the same visibility and order to
+    // both by badge id - and fills the View Details dialog from the badge's
+    // data. Filter and sort survive a view switch; the view is remembered.
+    function initBadgeGallery() {
+        var gallery = document.querySelector('[data-gmf-badge-gallery]');
+        if (!gallery) return;
+        var grid = gallery.querySelector('[data-gmf-badge-grid]');
+        var list = gallery.querySelector('[data-gmf-badge-list]');
+        var rows = gallery.querySelector('[data-gmf-badge-rows]');
+        var sortSelect = gallery.querySelector('[data-gmf-badge-sort]');
+        var empty = gallery.querySelector('[data-gmf-badge-empty]');
+        var status = gallery.querySelector('[data-gmf-badge-status]');
+        var emptyStates = JSON.parse(gallery.getAttribute('data-empty') || '{}');
+        var esc = window.Gamification.escapeHtml;
+        var VIEW_KEY = 'gmf.badgeView';
+        var filter = 'all';
+        var view = 'grid';
+
+        var badges = [].slice.call(grid.querySelectorAll('[data-gmf-badge-item]')).map(function (card) {
+            var data = JSON.parse(card.getAttribute('data-gmf-badge'));
+            return { data: data, card: card, row: rows.querySelector('[data-gmf-badge-item][data-id="' + data.id + '"]') };
+        });
+
+        var FILTERS = {
+            all: function () { return true; },
+            earned: function (b) { return b.earned; },
+            recent: function (b) { return b.recent; },
+            locked: function (b) { return !b.earned; }
+        };
+        var byName = function (a, b) { return a.name.localeCompare(b.name); };
+        // Earned badges by date, then the rest by how close they are.
+        var byEarned = function (dir) {
+            return function (a, b) {
+                if (a.earned !== b.earned) return a.earned ? -1 : 1;
+                if (a.earned) return dir * (a.earned_at < b.earned_at ? -1 : a.earned_at > b.earned_at ? 1 : 0) || byName(a, b);
+                return ((b.progress ? b.progress.percent : 0) - (a.progress ? a.progress.percent : 0)) || byName(a, b);
+            };
+        };
+        var SORTS = {
+            newest: byEarned(-1),
+            oldest: byEarned(1),
+            'name-asc': byName,
+            'name-desc': function (a, b) { return byName(b, a); },
+            rarity: function (a, b) { return (b.rarity_rank - a.rarity_rank) || byName(a, b); }
+        };
+
+        function render() {
+            var sort = SORTS[sortSelect.value] || SORTS.newest;
+            var ordered = badges.slice().sort(function (a, b) { return sort(a.data, b.data); });
+            var shown = 0;
+            ordered.forEach(function (b) {
+                var visible = FILTERS[filter](b.data);
+                if (visible) shown++;
+                b.card.hidden = !visible;
+                b.row.hidden = !visible;
+                grid.appendChild(b.card);
+                rows.appendChild(b.row);
+            });
+            grid.hidden = view !== 'grid' || !shown;
+            list.hidden = view !== 'list' || !shown;
+            empty.hidden = !!shown;
+            if (!shown) {
+                var state = emptyStates[filter] || emptyStates.all;
+                empty.querySelector('[data-gmf-empty-title]').textContent = state[1];
+                empty.querySelector('[data-gmf-empty-text]').textContent = state[2];
+                var icon = empty.querySelector('.gmf-gallery-empty__icon');
+                icon.innerHTML = '<i data-lucide="' + esc(state[0]) + '"></i>';
+                window.Gamification.refreshIcons();
+            }
+            status.textContent = shown + (shown === 1 ? ' badge' : ' badges') + ' shown';
+        }
+
+        gallery.querySelectorAll('[data-gmf-badge-filter]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                filter = btn.getAttribute('data-gmf-badge-filter');
+                gallery.querySelectorAll('[data-gmf-badge-filter]').forEach(function (b) {
+                    var on = b === btn;
+                    b.classList.toggle('is-active', on);
+                    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+                });
+                render();
+            });
+        });
+
+        function setView(next, remember) {
+            view = next === 'list' ? 'list' : 'grid';
+            gallery.querySelectorAll('[data-gmf-badge-view]').forEach(function (b) {
+                var on = b.getAttribute('data-gmf-badge-view') === view;
+                b.classList.toggle('is-active', on);
+                b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+            if (remember) {
+                try { window.localStorage.setItem(VIEW_KEY, view); } catch (e) { /* storage unavailable */ }
+            }
+            render();
+        }
+        gallery.querySelectorAll('[data-gmf-badge-view]').forEach(function (btn) {
+            btn.addEventListener('click', function () { setView(btn.getAttribute('data-gmf-badge-view'), true); });
+        });
+        sortSelect.addEventListener('change', render);
+
+        // View Details: the badge's own data, in the shared modal.
+        var detail = document.querySelector('[data-gmf-badge-detail]');
+        rows.addEventListener('click', function (event) {
+            var btn = event.target.closest('[data-gmf-badge-details]');
+            if (!btn) return;
+            var id = btn.closest('[data-gmf-badge-item]').getAttribute('data-id');
+            var b = badges.filter(function (x) { return String(x.data.id) === id; })[0].data;
+            var facts = [
+                ['Requirement', esc(b.requirement)],
+                ['Reward', esc(b.xp_label)],
+                ['Status', esc(b.status)]
+            ];
+            if (b.progress) facts.push(['Progress', b.progress.current + ' / ' + b.progress.target + ' (' + b.progress.percent + '%)']);
+            if (b.earned) facts.push(['Earned', esc(b.earned_long)]);
+            detail.innerHTML =
+                '<div class="gmf-badge-detail__head">' +
+                '<span class="gmf-gallery-icon gmf-pastel-' + esc(b.earned ? b.tone : 'slate') + '" aria-hidden="true"><i data-lucide="' + esc(b.icon) + '"></i></span>' +
+                '<div><strong>' + esc(b.name) + '</strong><span class="gmf-chip gmf-rarity-pill gmf-rarity--' + esc(b.rarity.toLowerCase()) + '">' + esc(b.rarity) + '</span></div>' +
+                '</div>' +
+                '<p class="gmf-badge-detail__desc">' + esc(b.description) + '</p>' +
+                (b.progress ? '<div class="gmf-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + b.progress.percent + '" aria-label="Progress"><span style="width:' + b.progress.percent + '%"></span></div>' : '') +
+                '<dl class="gmf-badge-detail__facts">' + facts.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + f[1] + '</dd></div>'; }).join('') + '</dl>';
+            window.Gamification.openModal('gmf-modal-badge-details');
+        });
+
+        var saved = null;
+        try { saved = window.localStorage.getItem(VIEW_KEY); } catch (e) { /* storage unavailable */ }
+        setView(saved || 'grid', false);
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
+        initBadgeGallery();
         initPolls();
         initQuizzes();
         initChallengeJoin();

@@ -39,7 +39,7 @@ class GamificationLmsController extends LmsController
 
     public function badges()
     {
-        $this->render('badges', $this->learnerContext('badges') + ['badges' => GamificationMockData::learnerBadges()]);
+        $this->render('badges', $this->learnerContext('badges') + GamificationMockData::learnerBadgeGallery());
     }
 
     public function challenges()

@@ -1539,56 +1539,7 @@
     font-size: 13.5px;
 }
 
-/* -------------------------------------------------------------------- Badge / achievement / challenge cards */
-
-.gmf-badge-card {
-    border: 1px solid var(--gmf-border);
-    border-radius: var(--gmf-radius-md);
-    padding: 16px;
-    text-align: center;
-    background: var(--gmf-surface);
-    position: relative;
-}
-
-.gmf-badge-card.is-locked {
-    opacity: .55;
-}
-
-.gmf-badge-card__icon {
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 10px;
-    background: var(--gmf-primary-soft);
-    color: var(--gmf-primary-ink);
-}
-
-.gmf-badge-card__icon i {
-    width: 26px;
-    height: 26px;
-}
-
-.gmf-badge-card__name {
-    font-weight: 700;
-    font-size: 14px;
-    margin-bottom: 2px;
-}
-
-.gmf-badge-card__meta {
-    font-size: 12px;
-    color: var(--gmf-ink-soft);
-    margin-bottom: 10px;
-}
-
-.gmf-badge-card__lock {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    color: var(--gmf-ink-soft);
-}
+/* -------------------------------------------------------------------- Learner achievement / badge / challenge cards */
 
 /* Learner Achievements. Compact cards in a grid that follows the page's own
    width (container query): two per row on normal widths, one when a card
@@ -1781,6 +1732,607 @@
     .gmf-ach-card__earned time {
         display: inline;
         margin-left: 4px;
+    }
+}
+
+/* Learner Badge gallery: one set of badges shown as a card grid or a table
+   (initBadgeGallery switches between them). Sized by the gallery's own
+   width: 4 cards per row, then 3, 2 and 1; the table drops its Rarity and
+   Earned Date columns (shown inline instead) and finally stacks each row. */
+.gmf-badge-gallery {
+    container: gmf-badge-gallery / inline-size;
+}
+
+.gmf-gallery-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 16px;
+    margin-bottom: 14px;
+}
+
+.gmf-gallery-head .gmf-section-head {
+    margin-bottom: 0;
+}
+
+.gmf-gallery-head__tools {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.gmf-gallery-sort.gmf-manage-card__filter {
+    box-sizing: border-box;
+    height: 40px;
+    min-width: 170px;
+}
+
+/* Icon-only view switch (grid / list). */
+.gmf-view-toggle {
+    display: inline-flex;
+    gap: 4px;
+    padding: 3px;
+    border: 1px solid var(--gmf-border);
+    border-radius: var(--gmf-radius-sm);
+    background: var(--gmf-surface);
+}
+
+.gmf-view-toggle button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: none;
+    color: var(--gmf-ink-soft);
+    cursor: pointer;
+}
+
+.gmf-view-toggle button svg {
+    width: 18px;
+    height: 18px;
+}
+
+.gmf-view-toggle button:hover {
+    color: var(--gmf-ink);
+}
+
+.gmf-view-toggle button.is-active {
+    background: var(--gmf-primary);
+    color: #fff;
+}
+
+.gmf-view-toggle button:focus-visible,
+.gmf-filter-pill:focus-visible {
+    outline: 2px solid var(--gmf-primary);
+    outline-offset: 2px;
+}
+
+/* Segmented filter pills with counts. */
+.gmf-filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding: 8px;
+    border: 1px solid var(--gmf-border);
+    border-radius: 14px;
+    background: var(--gmf-surface);
+}
+
+.gmf-filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: var(--gmf-surface-muted);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--gmf-ink);
+    cursor: pointer;
+}
+
+.gmf-filter-pill:hover {
+    border-color: var(--gmf-border);
+}
+
+.gmf-filter-pill__count {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-filter-pill.is-active {
+    border-color: var(--gmf-primary);
+    background: var(--gmf-primary-tint);
+    color: var(--gmf-primary-ink);
+}
+
+.gmf-filter-pill.is-active .gmf-filter-pill__count {
+    color: var(--gmf-primary-ink);
+}
+
+/* Shared rarity pill (grid, table and dialog). */
+.gmf-rarity-pill {
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.gmf-gallery-icon {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+}
+
+.gmf-gallery-icon svg {
+    width: 26px;
+    height: 26px;
+}
+
+.gmf-gallery-icon--sm {
+    width: 40px;
+    height: 40px;
+}
+
+.gmf-gallery-icon--sm svg {
+    width: 20px;
+    height: 20px;
+}
+
+.gmf-gallery-icon__lock {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--gmf-surface);
+    border-radius: 50%;
+    background: var(--gmf-ink-soft);
+    color: #fff;
+}
+
+.gmf-gallery-icon__lock svg {
+    width: 11px;
+    height: 11px;
+}
+
+/* Grid */
+.gmf-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.gmf-gallery-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 18px;
+    background: var(--gmf-surface);
+    border: 1px solid var(--gmf-border);
+    border-radius: 14px;
+    box-shadow: var(--gmf-shadow-sm);
+}
+
+.gmf-gallery-card[hidden],
+.gmf-gallery-grid[hidden],
+.gmf-gallery-list[hidden] {
+    display: none;
+}
+
+.gmf-gallery-card.is-locked {
+    background: color-mix(in srgb, var(--gmf-surface-muted) 55%, var(--gmf-surface));
+    border-style: dashed;
+    box-shadow: none;
+}
+
+.gmf-gallery-card__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.gmf-gallery-card__name {
+    margin: 0 0 4px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--gmf-ink);
+    overflow-wrap: anywhere;
+}
+
+.gmf-gallery-card__desc {
+    margin: 0 0 8px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-gallery-card__req {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 0 0 10px;
+    font-size: 12.5px;
+    color: var(--gmf-ink);
+}
+
+.gmf-gallery-card__req svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-gallery-card__status {
+    margin-top: auto;
+}
+
+.gmf-gallery-card__status .gmf-meter {
+    display: block;
+    margin-top: 6px;
+}
+
+.gmf-gallery-earned {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #15803d;
+}
+
+.gmf-gallery-earned svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+}
+
+.gmf-gallery-progress {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0;
+    font-size: 13px;
+    color: var(--gmf-ink);
+}
+
+.gmf-gallery-progress svg {
+    width: 14px;
+    height: 14px;
+}
+
+.gmf-gallery-card__xp {
+    margin: 10px 0 0;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--gmf-primary-ink);
+}
+
+/* List */
+.gmf-gallery-list {
+    overflow: hidden;
+    background: var(--gmf-surface);
+    border: 1px solid var(--gmf-border);
+    border-radius: 14px;
+    box-shadow: var(--gmf-shadow-sm);
+}
+
+.gmf-gallery-table {
+    min-width: 0;
+}
+
+.gmf-gallery-table th {
+    background: var(--gmf-surface-muted);
+}
+
+.gmf-gallery-table td {
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+
+.gmf-gallery-table tr[hidden] {
+    display: none !important;
+}
+
+.gmf-gallery-table__badge {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.gmf-gallery-table__badge > div {
+    min-width: 0;
+}
+
+.gmf-gallery-table__badge strong {
+    display: block;
+    font-size: 14px;
+    color: var(--gmf-ink);
+}
+
+.gmf-gallery-table__badge > div > span:not(.gmf-rarity-pill) {
+    display: block;
+    font-size: 12.5px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-gallery-table__badge .gmf-gallery-table__inline-rarity,
+.gmf-gallery-table__inline-date {
+    display: none;
+}
+
+.gmf-gallery-table__progress > span {
+    font-size: 13px;
+    color: var(--gmf-ink);
+}
+
+.gmf-gallery-table__meter {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+    font-size: 12.5px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-gallery-table__meter .gmf-meter {
+    flex: 1 1 auto;
+    max-width: 170px;
+    height: 8px;
+}
+
+.gmf-gallery-table__date {
+    white-space: nowrap;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-gallery-table__xp {
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--gmf-primary-ink);
+}
+
+.gmf-gallery-table__actions {
+    width: 1%;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.gmf-gallery-table tr.is-locked .gmf-gallery-table__badge strong {
+    color: var(--gmf-ink);
+}
+
+/* Empty state */
+.gmf-gallery-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 40px 20px;
+    text-align: center;
+    background: var(--gmf-surface);
+    border: 1px dashed var(--gmf-border);
+    border-radius: 14px;
+}
+
+.gmf-gallery-empty[hidden] {
+    display: none;
+}
+
+.gmf-gallery-empty__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 4px;
+    border-radius: 50%;
+    background: var(--gmf-primary-tint);
+    color: var(--gmf-primary-ink);
+}
+
+.gmf-gallery-empty__icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.gmf-gallery-empty strong {
+    font-size: 15px;
+    color: var(--gmf-ink);
+}
+
+.gmf-gallery-empty p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--gmf-ink-soft);
+}
+
+/* View Details dialog */
+.gmf-badge-detail__head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 12px;
+}
+
+.gmf-badge-detail__head strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 17px;
+    color: var(--gmf-ink);
+}
+
+.gmf-badge-detail__desc {
+    margin: 0 0 12px;
+    font-size: 14px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-badge-detail .gmf-meter {
+    display: block;
+    margin-bottom: 14px;
+}
+
+.gmf-badge-detail__facts {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+}
+
+.gmf-badge-detail__facts > div {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--gmf-border);
+    font-size: 13.5px;
+}
+
+.gmf-badge-detail__facts > div:last-child {
+    border-bottom: none;
+}
+
+.gmf-badge-detail__facts dt {
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-badge-detail__facts dd {
+    margin: 0;
+    font-weight: 600;
+    color: var(--gmf-ink);
+}
+
+@container gmf-badge-gallery (max-width: 1100px) {
+    .gmf-gallery-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@container gmf-badge-gallery (max-width: 900px) {
+    .gmf-gallery-table__rarity,
+    .gmf-gallery-table__date {
+        display: none;
+    }
+
+    .gmf-gallery-table__badge .gmf-gallery-table__inline-rarity {
+        display: inline-flex;
+        margin-top: 4px;
+    }
+
+    .gmf-gallery-table__inline-date {
+        display: block;
+        margin-top: 2px;
+        padding-left: 19px;
+        font-size: 12.5px;
+        font-weight: 400;
+        white-space: nowrap;
+        color: var(--gmf-ink-soft);
+    }
+
+    .gmf-gallery-table .gmf-gallery-earned {
+        flex-wrap: wrap;
+    }
+}
+
+@container gmf-badge-gallery (max-width: 780px) {
+    .gmf-gallery-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@container gmf-badge-gallery (max-width: 560px) {
+    .gmf-gallery-head__tools {
+        width: 100%;
+    }
+
+    .gmf-gallery-sort.gmf-manage-card__filter {
+        flex: 1;
+        min-width: 0;
+    }
+
+    /* Stacked list rows: badge on top, then status, reward and action. */
+    .gmf-gallery-table thead {
+        display: none;
+    }
+
+    .gmf-gallery-table,
+    .gmf-gallery-table tbody {
+        display: block;
+    }
+
+    .gmf-gallery-table tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px 12px;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--gmf-border);
+    }
+
+    .gmf-gallery-table tbody td {
+        display: block;
+        width: auto;
+        padding: 0;
+        border: none;
+    }
+
+    .gmf-gallery-table tbody td::before {
+        content: none;
+    }
+
+    .gmf-gallery-table tbody td:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .gmf-gallery-table tbody td.gmf-gallery-table__rarity,
+    .gmf-gallery-table tbody td.gmf-gallery-table__date {
+        display: none;
+    }
+
+    .gmf-gallery-table tbody .gmf-gallery-table__xp {
+        align-self: center;
+        text-align: right;
+    }
+
+    .gmf-gallery-table tbody .gmf-gallery-table__actions {
+        grid-column: 1 / -1;
+        text-align: left;
+    }
+
+    .gmf-gallery-table tbody .gmf-gallery-table__actions .gmf-btn {
+        width: 100%;
+    }
+}
+
+@container gmf-badge-gallery (max-width: 520px) {
+    .gmf-gallery-grid {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
@@ -5046,7 +5598,7 @@
 
 /* -------------------------------------------------------------------- Badge catalog
    Admin badge cards inside the Badge Catalog manage card. The learner
-   gallery keeps its own .gmf-badge-card. */
+   gallery uses its own .gmf-gallery-card. */
 
 .gmf-manage-card__filter {
     height: 38px;

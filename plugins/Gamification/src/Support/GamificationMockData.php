@@ -453,6 +453,68 @@ class GamificationMockData
         ];
     }
 
+    /** A badge counts as "recently earned" for this many days (learner Badges page). */
+    const RECENT_BADGE_DAYS = 14;
+
+    public static function isRecentlyEarned(?string $earnedAt): bool
+    {
+        return $earnedAt !== null && strtotime($earnedAt) >= strtotime('-' . self::RECENT_BADGE_DAYS . ' days', strtotime('today'));
+    }
+
+    /**
+     * The learner Badges gallery: one view model per badge the learner can
+     * see (earned, or still earnable - a disabled badge they never earned is
+     * left out), shared by the grid and the list so both show identical data,
+     * plus the filter counts. Display strings (XP with the configured point
+     * terminology, dates) are formatted here, not in templates or JS.
+     */
+    public static function learnerBadgeGallery(): array
+    {
+        $rarityRank = array_flip(self::badgeRarities());
+        $items = [];
+        foreach (self::learnerBadges() as $badge) {
+            if (!$badge['earned'] && !$badge['locked']) {
+                continue;
+            }
+            $progress = null;
+            if (!$badge['earned'] && $badge['progress']) {
+                $target = max(1, (int)$badge['progress']['target']);
+                $current = min($target, (int)$badge['progress']['current']);
+                $progress = ['current' => $current, 'target' => $target, 'percent' => (int)round($current * 100 / $target)];
+            }
+            $earnedAt = $badge['earned'] ? $badge['earned_at'] : null;
+            $items[] = [
+                'id' => $badge['id'],
+                'name' => $badge['name'],
+                'description' => $badge['description'],
+                'requirement' => $badge['criteria'],
+                'icon' => $badge['icon'],
+                'tone' => $badge['tone'],
+                'rarity' => $badge['rarity'],
+                'rarity_rank' => $rarityRank[$badge['rarity']] ?? 0,
+                'xp' => (int)$badge['xp_reward'],
+                'xp_label' => self::formatXp((int)$badge['xp_reward']),
+                'earned' => $badge['earned'],
+                'earned_at' => $earnedAt,
+                'earned_long' => $earnedAt ? date('j M Y', strtotime($earnedAt)) : null,
+                'earned_short' => $earnedAt ? date('M j, Y', strtotime($earnedAt)) : null,
+                'recent' => self::isRecentlyEarned($earnedAt),
+                'progress' => $progress,
+            ];
+        }
+        $count = static fn(callable $test): int => count(array_filter($items, $test));
+        return [
+            'badges' => $items,
+            'counts' => [
+                'all' => count($items),
+                'earned' => $count(static fn($b) => $b['earned']),
+                'recent' => $count(static fn($b) => $b['recent']),
+                'locked' => $count(static fn($b) => !$b['earned']),
+            ],
+            'recentDays' => self::RECENT_BADGE_DAYS,
+        ];
+    }
+
     public static function achievements(): array
     {
         return [

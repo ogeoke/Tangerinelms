@@ -317,6 +317,17 @@ class TenantHelper
                 sql_query("DELETE FROM core_system_variables WHERE tenant_id = " . (int)$orgId);
             });
 
+            $defaultBadgesResult = self::createDefaultBadgesForNewTenant((int)$orgId);
+
+            if (!$defaultBadgesResult['success']) {
+                throw new Exception("Error creating default badges: " . implode("\n", $defaultBadgesResult['errors']));
+            }
+
+            // Rollback default badges
+            TransactionManager::addRollbackCallback($txnId, function () use ($orgId) {
+                sql_query( "DELETE FROM learning_tiga_badges WHERE tenant_id = " . (int)$orgId);
+            });
+
             if (!$isApiRequest) {
                 // 9. Apply trial subscription if not an API request
                 $subscriptionService = new MultitenancyAdm();
@@ -1550,5 +1561,34 @@ class TenantHelper
         }
 
         return $result;
+    }
+
+    private static function createDefaultBadgesForNewTenant(int $tenantId): array
+    {
+        $errors = [];
+
+        $query = "INSERT INTO learning_tiga_badges
+                    (title, description, type, threshold, default_filename, filename, tenant_id)
+                SELECT
+                    title,
+                    description,
+                    type,
+                    threshold,
+                    default_filename,
+                    NULL,
+                    " . (int)$tenantId . "
+                FROM learning_tiga_badges
+                WHERE tenant_id IS NULL";
+
+        $result = sql_query($query);
+
+        if (!$result) {
+            $errors[] = "Failed to create default badges for tenant.";
+        }
+
+        return [
+            'success' => empty($errors),
+            'errors' => $errors
+        ];
     }
 }

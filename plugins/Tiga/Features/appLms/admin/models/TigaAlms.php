@@ -206,8 +206,9 @@ class TigaAlms extends Model
 
     public function getBadges($badgeid = null, $type = null, $threshold = null)
     {
+        $tenant_query = getTenantQuery('learning_tiga_badges');
         // Build the SQL query based on parameters
-        $sql = "SELECT id,title,description,type,threshold,default_filename,filename FROM learning_tiga_badges WHERE 1=1 ";
+        $sql = "SELECT id,title,description,type,threshold,default_filename,filename FROM learning_tiga_badges WHERE 1=1 ". $tenant_query;
 
         if (!empty($badgeid)) {
             $sql .= " AND id = '$badgeid'";
@@ -273,8 +274,8 @@ class TigaAlms extends Model
         if (array_key_exists('filename', $data)) {
             $fields[] = "filename = '" . sanitizeData($data['filename']) . "'";
         }
-
-        $query = "UPDATE learning_tiga_badges SET " . implode(',', $fields) . " WHERE id = " . (int)$data['id'];
+        $tenant_query = getTenantQuery('learning_tiga_badges');
+        $query = "UPDATE learning_tiga_badges SET " . implode(',', $fields) . " WHERE id = " . (int)$data['id'] . $tenant_query;
         Events::trigger('core.logger.activitylog', [
             'action' => 'Badge Update',
             'details' => "Badge Info Updated: <br>" .
@@ -289,7 +290,8 @@ class TigaAlms extends Model
 
     public function getBadgeId($badgeType, $threshold)
     {
-        $sql = "SELECT id FROM learning_tiga_badges WHERE type = '$badgeType' AND threshold = '$threshold'";
+        $tenant_query = getTenantQuery('learning_tiga_badges');
+        $sql = "SELECT id FROM learning_tiga_badges WHERE type = '$badgeType' AND threshold = '$threshold' " . $tenant_query;
 
         $res = sql_query($sql);
         if ($res && $this->db->num_rows($res) > 0) {
@@ -339,12 +341,13 @@ class TigaAlms extends Model
             return [];
         }
         $year_received = $year_received ?? date('Y');
+        $tenant_query = getTenantQuery('learning_tiga_badges', 'b');
         // Build the SQL query based on parameters
         $sql = "SELECT b.*,
             CASE WHEN ub.user_idst IS NOT NULL THEN 1 ELSE 0 END AS user_has_badge
             FROM learning_tiga_badges b
             LEFT JOIN learning_tiga_userbadges ub ON b.id = ub.badge_id AND ub.user_idst = '$userIdst'
-            AND  year_received='$year_received' ORDER BY id;
+            AND  year_received='$year_received' WHERE 1=1 " . $tenant_query . " ORDER BY id;
         ";
 
         // var_dump($sql);
@@ -1062,6 +1065,9 @@ class TigaAlms extends Model
                 $query = "INSERT INTO learning_tiga_poll (question, startdate, enddate, status, created_by, created_at, updated_at) VALUES ('$question', '$startdate', '$enddate', $status, '$created_by', GETDATE(), GETDATE())";
                 $stmt = sql_query($query);
                 $id = $this->db->insert_id();
+                if ($stmt && $id) {
+                    updateTenantIdAfterInsert('learning_tiga_poll', $id);
+                }
             }
 
             if ($stmt && $id) {
@@ -1100,6 +1106,7 @@ class TigaAlms extends Model
     {
         $polls = [];
         try {
+            $tenant_query = getTenantQuery("learning_tiga_poll");
             // Extract orderBy and direction from filterParam, with defaults
             $orderBy = isset($filterParam['orderBy']) ? $filterParam['orderBy'] : 'created_at';
             $direction = isset($filterParam['direction']) ? strtoupper($filterParam['direction']) : 'DESC';
@@ -1151,7 +1158,9 @@ class TigaAlms extends Model
 
                 // Append conditions to the query
                 if (!empty($conditions)) {
-                    $query .= " WHERE " . implode(' AND ', $conditions);
+                    $query .= " WHERE " . implode(' AND ', $conditions) . $tenant_query;
+                } else {
+                    $query .= " WHERE 1=1 " . $tenant_query;
                 }
 
                 // Order by the specified column and direction
@@ -1204,6 +1213,7 @@ class TigaAlms extends Model
     {
         $res = false;
         try {
+            $tenant_query = getTenantQuery("learning_tiga_poll");
             $this->db->start_transaction();
 
             // Delete votes associated with the poll
@@ -1215,7 +1225,7 @@ class TigaAlms extends Model
             $stmt2 = sql_query($query);
 
             // Delete the poll itself
-            $query = "DELETE FROM learning_tiga_poll WHERE id = $pollId";
+            $query = "DELETE FROM learning_tiga_poll WHERE id = $pollId" . $tenant_query;
             $stmt3 = sql_query($query);
 
             $this->db->commit();
@@ -1634,6 +1644,9 @@ class TigaAlms extends Model
                 $query = "INSERT INTO learning_tiga_quiz (title, description, pass_mark, point_incentive, startdate, enddate, status, created_by, created_at, updated_at) VALUES ('$title', '$description', $pass_mark, $point_incentive, '$startdate', '$enddate', $status, '$created_by', GETDATE(), GETDATE())";
                 $stmt = sql_query($query);
                 $id = $this->db->insert_id();
+                if ($stmt && $id) {
+                    updateTenantIdAfterInsert('learning_tiga_quiz', $id);
+                }
             }
 
             if ($stmt && $id) {
@@ -1671,6 +1684,7 @@ class TigaAlms extends Model
     public function getQuiz($quizId = null, $includeQuestions = false, $limit = null, $filterParam = [])
     {
         $quizzes = [];
+        $tenant_query = getTenantQuery("learning_tiga_quiz");
         try {
             // Extract orderBy and direction from filterParam, with defaults
             $orderBy = isset($filterParam['orderBy']) ? $filterParam['orderBy'] : 'created_at';
@@ -1723,7 +1737,9 @@ class TigaAlms extends Model
 
                 // Append conditions to the query
                 if (!empty($conditions)) {
-                    $query .= " WHERE " . implode(' AND ', $conditions);
+                    $query .= " WHERE " . implode(' AND ', $conditions)  . $tenant_query;
+                }else {
+                    $query .= " WHERE 1=1 " . $tenant_query;
                 }
 
                 // Order by the specified column and direction
@@ -1902,6 +1918,7 @@ class TigaAlms extends Model
     {
         $res = false;
         try {
+            $tenant_query = getTenantQuery("learning_tiga_quiz");
             $this->db->start_transaction();
 
             // Delete options associated with the questions of the quiz
@@ -1913,7 +1930,7 @@ class TigaAlms extends Model
             $stmt2 = sql_query($query);
 
             // Delete the quiz itself
-            $query = "DELETE FROM learning_tiga_quiz WHERE id = $quizId";
+            $query = "DELETE FROM learning_tiga_quiz WHERE id = $quizId" . $tenant_query;
             $stmt3 = sql_query($query);
 
             $this->db->commit();
@@ -1961,14 +1978,15 @@ class TigaAlms extends Model
         if (empty($userId)) {
             return [];
         }
+        $tenant_query = getTenantQuery('learning_tiga_quiz');
         //check if user has an incomplete quiz
-        $query = "SELECT TOP 1 id FROM learning_tiga_quiz WHERE id IN (SELECT quiz_id FROM learning_tiga_user_quizzes WHERE user_id = $userId AND " . sql_format_column('status') . " !=1) ORDER BY created_at ASC";
+        $query = "SELECT TOP 1 id FROM learning_tiga_quiz WHERE id IN (SELECT quiz_id FROM learning_tiga_user_quizzes WHERE user_id = $userId AND " . sql_format_column('status') . " !=1) $tenant_query ORDER BY created_at ASC";
 
         $res = sql_query($query);
         $quizdata = $this->db->fetch_assoc($res);
         $quizId = $quizdata['id'] ?? null;
         if (empty($quizId)) {
-            $query = "SELECT TOP 1 id FROM learning_tiga_quiz WHERE id NOT IN (SELECT quiz_id FROM learning_tiga_user_quizzes WHERE user_id = $userId) AND " . sql_format_column('status') . " = 1 ORDER BY created_at ASC";
+            $query = "SELECT TOP 1 id FROM learning_tiga_quiz WHERE id NOT IN (SELECT quiz_id FROM learning_tiga_user_quizzes WHERE user_id = $userId) AND " . sql_format_column('status') . " = 1 $tenant_query ORDER BY created_at ASC";
 
             $res = sql_query($query);
             $quizdata = $this->db->fetch_assoc($res);
@@ -1986,10 +2004,13 @@ class TigaAlms extends Model
         }
         $pollModule = new TigaPollModule();
         $quizModule = new TigaQuizModule();
+        $quizTenantQuery = getTenantQuery('learning_tiga_quiz');
+        $pollTenantQuery = getTenantQuery('learning_tiga_poll');
         // First, check for incomplete quizzes
         $query = "SELECT TOP 1 id FROM learning_tiga_quiz WHERE id IN
         (SELECT quiz_id FROM learning_tiga_user_quizzes WHERE user_id = $userId AND " . sql_format_column('status') . " != 1)
-                  ORDER BY created_at ASC";
+                $quizTenantQuery
+                ORDER BY created_at ASC";
 
         $res = sql_query($query);
         $quizdata = $this->db->fetch_assoc($res);
@@ -2006,13 +2027,13 @@ class TigaAlms extends Model
             SELECT TOP 1 id, 'poll' AS item_type, created_at FROM learning_tiga_poll
             WHERE id NOT IN (SELECT poll_id FROM learning_tiga_pollvotes WHERE user_id = $userId)
             AND " . sql_format_column('status') . " = 1
-
+            $pollTenantQuery
             UNION
 
             SELECT TOP 1 id, 'quiz' AS item_type, created_at FROM learning_tiga_quiz
             WHERE id NOT IN (SELECT quiz_id FROM learning_tiga_user_quizzes WHERE user_id = $userId)
             AND " . sql_format_column('status') . " = 1
-
+            $quizTenantQuery
             ORDER BY created_at ASC";
 
         $res = sql_query($query);

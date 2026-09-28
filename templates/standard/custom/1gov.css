@@ -936,13 +936,12 @@ body.theme-primary.light-skin.fixed .wrapper {
   color: var(--color-wolf-grey) !important;
 }
 
-body.dark-skin .custom-language-picker > a.dropdown-toggle {
-  border-color: var(--theme-border) !important;
-}
-
-body.dark-skin .custom-language-picker > a.dropdown-toggle:hover,
-body.dark-skin .custom-language-picker.show > a.dropdown-toggle {
-  background: rgba(255, 255, 255, 0.08) !important;
+/* theme.css:601 re-applies the 32px square clamp in dark mode, at a higher
+   specificity than the rule above. Border and background come from there. */
+body.dark-skin.theme-primary .main-header .custom-language-picker > a.dropdown-toggle {
+  width: auto !important;
+  max-width: none !important;
+  padding: 0 8px !important;
 }
 
 .theme-primary.light-skin .main-header .dropdown-menu {

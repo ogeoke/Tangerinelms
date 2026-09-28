@@ -872,15 +872,17 @@ body.theme-primary.light-skin.fixed .wrapper {
 }
 
 /*----- Language Picker Toggle (mirrors user-menu style) -----*/
-.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle,
-.theme-primary.light-skin .custom-language-picker.show > a.dropdown-toggle,
-.theme-primary.light-skin .custom-language-picker.open > a.dropdown-toggle,
-.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle:hover,
-.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle:focus,
-.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle:active {
+.theme-primary .custom-language-picker > a.dropdown-toggle,
+.theme-primary .custom-language-picker.show > a.dropdown-toggle,
+.theme-primary .custom-language-picker.open > a.dropdown-toggle,
+.theme-primary .custom-language-picker > a.dropdown-toggle:hover,
+.theme-primary .custom-language-picker > a.dropdown-toggle:focus,
+.theme-primary .custom-language-picker > a.dropdown-toggle:active {
   width: auto !important;
   min-width: 0 !important;
-  height: 36px !important;
+  /* .main-header-toggle (style_override.css:4504) clamps this to a 32px square */
+  max-width: none !important;
+  height: 32px !important;
   padding: 0 8px !important;
   border-radius: 8px !important;
   border: 1px solid var(--color-ui-grey) !important;
@@ -895,18 +897,18 @@ body.theme-primary.light-skin.fixed .wrapper {
   transition: all 0.2s ease-in-out;
 }
 
-.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle:hover,
-.theme-primary.light-skin .custom-language-picker.show > a.dropdown-toggle,
-.theme-primary.light-skin .custom-language-picker.open > a.dropdown-toggle {
+.theme-primary .custom-language-picker > a.dropdown-toggle:hover,
+.theme-primary .custom-language-picker.show > a.dropdown-toggle,
+.theme-primary .custom-language-picker.open > a.dropdown-toggle {
   border-color: var(--color-primary) !important;
   background: rgba(0, 0, 0, 0.02) !important;
 }
 
-.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle::after {
+.theme-primary .custom-language-picker > a.dropdown-toggle::after {
   display: none !important;
 }
 
-.theme-primary.light-skin .custom-language-picker .lang-toggle-flag {
+.theme-primary .custom-language-picker .lang-toggle-flag {
   flex: 0 0 auto !important;
   width: 1.33333em !important;
   font-size: 15px !important;
@@ -917,14 +919,14 @@ body.theme-primary.light-skin.fixed .wrapper {
 }
 
 /* Dropdown flag icons sizing */
-.theme-primary.light-skin .custom-language-picker .lang-flag-icon {
+.theme-primary .custom-language-picker .lang-flag-icon {
   font-size: 14px !important;
   border-radius: 2px !important;
   overflow: hidden !important;
   box-shadow: 0 0 1px rgba(0, 0, 0, 0.2);
 }
 
-.theme-primary.light-skin .custom-language-picker > a.dropdown-toggle > i.dropdown-arrow {
+.theme-primary .custom-language-picker > a.dropdown-toggle > .dropdown-arrow {
   font-size: 12px !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -932,6 +934,15 @@ body.theme-primary.light-skin.fixed .wrapper {
   order: 2 !important;
   margin-left: 0 !important;
   color: var(--color-wolf-grey) !important;
+}
+
+body.dark-skin .custom-language-picker > a.dropdown-toggle {
+  border-color: var(--theme-border) !important;
+}
+
+body.dark-skin .custom-language-picker > a.dropdown-toggle:hover,
+body.dark-skin .custom-language-picker.show > a.dropdown-toggle {
+  background: rgba(255, 255, 255, 0.08) !important;
 }
 
 .theme-primary.light-skin .main-header .dropdown-menu {

@@ -3,23 +3,21 @@
 namespace Plugin\Gamification\Tests\Support;
 
 /**
- * SQL Server test database. Uses pdo_sqlsrv when available (GMF_TEST_MSSQL_DSN
- * = "sqlsrv:Server=host,port;TrustServerCertificate=1" plus GMF_TEST_MSSQL_USER /
- * GMF_TEST_MSSQL_PASSWORD), otherwise an sqlcmd command line given in
+ * Fallback SQL Server client for the schema tests on machines without
+ * pdo_sqlsrv: runs each statement through an sqlcmd command line given in
  * GMF_TEST_MSSQL_SQLCMD, e.g.
  *   docker exec -i mssql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P secret -C
- * Every statement runs on its own with QUOTED_IDENTIFIER and ANSI_NULLS ON,
- * which is what the LMS's PDO sqlsrv connection uses.
+ * with QUOTED_IDENTIFIER and ANSI_NULLS ON (the PDO sqlsrv defaults). It does
+ * not exercise Forma's Mssql driver; with pdo_sqlsrv the tests use
+ * FormaDriverDatabase instead.
  */
 final class MssqlDatabase implements Database
 {
-    private ?\PDO $pdo;
-    private ?string $sqlcmd;
+    private string $sqlcmd;
     private string $name;
 
-    private function __construct(?\PDO $pdo, ?string $sqlcmd, string $name)
+    private function __construct(string $sqlcmd, string $name)
     {
-        $this->pdo = $pdo;
         $this->sqlcmd = $sqlcmd;
         $this->name = $name;
     }
@@ -27,18 +25,11 @@ final class MssqlDatabase implements Database
     public static function fromEnv(): ?self
     {
         $name = 'gmf_test_' . bin2hex(random_bytes(4));
-        $dsn = getenv('GMF_TEST_MSSQL_DSN');
-        if ($dsn && extension_loaded('pdo_sqlsrv')) {
-            $pdo = new \PDO($dsn, (string)getenv('GMF_TEST_MSSQL_USER'), (string)getenv('GMF_TEST_MSSQL_PASSWORD'), [\PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION]);
-            $pdo->exec('CREATE DATABASE ' . $name);
-            $pdo->exec('USE ' . $name);
-            return new self($pdo, null, $name);
-        }
         $sqlcmd = getenv('GMF_TEST_MSSQL_SQLCMD');
         if (!$sqlcmd) {
             return null;
         }
-        $db = new self(null, $sqlcmd, $name);
+        $db = new self($sqlcmd, $name);
         $error = $db->run('CREATE DATABASE ' . $name, 'master');
         if ($error !== null) {
             throw new \RuntimeException('MSSQL: could not create test database: ' . $error);
@@ -53,23 +44,11 @@ final class MssqlDatabase implements Database
 
     public function exec(string $sql): ?string
     {
-        if ($this->pdo) {
-            try {
-                $this->pdo->exec($sql);
-                return null;
-            } catch (\PDOException $e) {
-                return $e->getMessage();
-            }
-        }
         return $this->run($sql);
     }
 
     public function scalar(string $sql)
     {
-        if ($this->pdo) {
-            $value = $this->pdo->query($sql)->fetchColumn();
-            return $value === false ? null : $value;
-        }
         $out = [];
         $error = $this->run($sql, null, $out);
         if ($error !== null) {
@@ -84,12 +63,6 @@ final class MssqlDatabase implements Database
 
     public function drop(): void
     {
-        if ($this->pdo) {
-            $this->pdo->exec('USE master');
-            $this->pdo->exec('ALTER DATABASE ' . $this->name . ' SET SINGLE_USER WITH ROLLBACK IMMEDIATE');
-            $this->pdo->exec('DROP DATABASE ' . $this->name);
-            return;
-        }
         $this->run('ALTER DATABASE ' . $this->name . ' SET SINGLE_USER WITH ROLLBACK IMMEDIATE', 'master');
         $this->run('DROP DATABASE ' . $this->name, 'master');
     }

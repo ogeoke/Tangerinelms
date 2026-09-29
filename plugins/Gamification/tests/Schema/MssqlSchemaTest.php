@@ -3,17 +3,25 @@
 namespace Plugin\Gamification\Tests\Schema;
 
 use Plugin\Gamification\Tests\Support\Database;
+use Plugin\Gamification\Tests\Support\FormaDriverDatabase;
 use Plugin\Gamification\Tests\Support\MssqlDatabase;
+use Plugin\Gamification\Tests\Support\TestConnection;
 
+/**
+ * Schema tests on SQL Server through Forma's real Mssql driver (pdo_sqlsrv).
+ * Without pdo_sqlsrv, GMF_TEST_MSSQL_SQLCMD runs the same statements through
+ * sqlcmd instead (no driver rewriting; see MssqlDatabase).
+ */
 final class MssqlSchemaTest extends SchemaIntegrationTestCase
 {
     protected static function connect(): ?Database
     {
-        return MssqlDatabase::fromEnv();
+        $connection = TestConnection::mssql();
+        return $connection ? new FormaDriverDatabase($connection) : MssqlDatabase::fromEnv();
     }
 
     protected static function driverLabel(): string
     {
-        return 'SQL Server (GMF_TEST_MSSQL_DSN or GMF_TEST_MSSQL_SQLCMD)';
+        return 'SQL Server (GMF_TEST_MSSQL + ext-pdo_sqlsrv, or GMF_TEST_MSSQL_SQLCMD)';
     }
 }

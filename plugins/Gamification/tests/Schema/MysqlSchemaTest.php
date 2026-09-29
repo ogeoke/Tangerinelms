@@ -3,17 +3,20 @@
 namespace Plugin\Gamification\Tests\Schema;
 
 use Plugin\Gamification\Tests\Support\Database;
-use Plugin\Gamification\Tests\Support\MysqlDatabase;
+use Plugin\Gamification\Tests\Support\FormaDriverDatabase;
+use Plugin\Gamification\Tests\Support\TestConnection;
 
+/** Schema tests on MySQL / MariaDB through Forma's real Mysqli driver. */
 final class MysqlSchemaTest extends SchemaIntegrationTestCase
 {
     protected static function connect(): ?Database
     {
-        return MysqlDatabase::fromEnv();
+        $connection = TestConnection::mysql();
+        return $connection ? new FormaDriverDatabase($connection) : null;
     }
 
     protected static function driverLabel(): string
     {
-        return 'MySQL (GMF_TEST_MYSQL)';
+        return 'MySQL/MariaDB (GMF_TEST_MYSQL + ext-mysqli)';
     }
 }

@@ -1,0 +1,60 @@
+# LMS Gamification — tests
+
+Development-only. Nothing in `tests/` is loaded by the plugin at runtime, and
+its dependencies are not part of Forma's dependency graph.
+
+## Why a plugin-local PHPUnit
+
+The repository's root `composer.json` pins `phpunit/phpunit ^6.5` (dev), which
+cannot run on PHP 8.x. Instead of changing core dependencies, the plugin keeps
+its test tooling in `tests/composer.json` (PHPUnit 10.5, locked with the PHP 8.1
+platform so it installs on every PHP the LMS supports), following the
+plugin-local `composer.json` convention of `plugins/KnowledgeAssistant`.
+`tests/vendor/` is git-ignored; `tests/composer.lock` is committed.
+
+```bash
+composer install --working-dir=plugins/Gamification/tests
+```
+
+## Running
+
+From the repository root:
+
+```bash
+# Unit + static schema tests (no database needed)
+php plugins/Gamification/tests/vendor/bin/phpunit -c plugins/Gamification/phpunit.xml.dist
+
+# The full database matrix in Docker (MySQL 8.0, MariaDB 10.11, SQL Server 2022)
+plugins/Gamification/tests/run-matrix.sh
+```
+
+Suites (`--testsuite unit|schema|infrastructure`):
+
+| Suite | Needs | Covers |
+|---|---|---|
+| `unit` | nothing | `SqlValue`, `Db` SQL generation and template rules, `TenantScope`, `RequestGuard`, `GuardedInput`, and the Forma adapters (against recording stubs, in a separate process) |
+| `schema` | database for the integration part | `db/*.sql`: importer compatibility, install/update/uninstall, constraints, per-tenant uniqueness |
+| `infrastructure` | database | `Db` on a real server: typed round-trips, injection-shaped input, tenant isolation, transactions |
+
+## Database configuration
+
+Integration tests run through **Forma's real database drivers**
+(`FormaLms\db\DbConn` with `drivers/Mysqli` or `drivers/Mssql`, including their
+query rewriting). Each run uses a throwaway database that is dropped afterwards.
+
+| Variable | Example | Needs |
+|---|---|---|
+| `GMF_TEST_MYSQL` | `host=127.0.0.1;port=3306;user=root;password=secret` | `ext-mysqli` |
+| `GMF_TEST_MSSQL` | `host=mssql,1433;user=sa;password=secret` | `ext-pdo_sqlsrv` |
+| `GMF_TEST_MSSQL_SQLCMD` | `docker exec -i mssql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P secret -C` | schema tests only, when `pdo_sqlsrv` is unavailable (does not exercise Forma's driver) |
+
+Without a variable, the matching tests are reported as **skipped**, never as
+passed. `run-matrix.sh` runs SQL Server tests inside a PHP image with
+`pdo_sqlsrv` (`namoshek/php-mssql:8.4-cli`, override with `GMF_MSSQL_PHP_IMAGE`).
+
+## CI
+
+1. `composer install --working-dir=plugins/Gamification/tests`
+2. Start MySQL 8.0, MariaDB 10.11 and SQL Server 2022 services.
+3. Run `phpunit -c plugins/Gamification/phpunit.xml.dist` once per database with
+   the variables above (or run `tests/run-matrix.sh` on a Docker-capable runner).

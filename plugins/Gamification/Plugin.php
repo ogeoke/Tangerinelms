@@ -4,6 +4,7 @@ namespace Plugin\Gamification;
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
+require_once dirname(__FILE__) . '/src/bootstrap.php';
 require_once dirname(__FILE__) . '/src/Support/GamificationMockData.php';
 require_once dirname(__FILE__) . '/src/Support/gamification-view-helpers.php';
 require_once dirname(__FILE__) . '/src/Support/GamificationReports.php';

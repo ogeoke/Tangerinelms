@@ -67,16 +67,17 @@ Other shared UI, all **COMPLETE**:
 | Manifest, loader, `Plugin.php` lifecycle | COMPLETE (shell; lifecycle SQL done in M1) | `install()` registers settings, requests, menus and roles. `activate()` re-registers requests. `deactivate()`/`uninstall()` deliberately preserve all data (M0 decision 4). There is no `update()` PHP hook yet; `update.sql` does the schema work. Manifest version **`0.2.0`** (M1). |
 | Routes / controllers | COMPLETE (shell) | `adm/gamification` → `GamificationAdmController`: 14 screen actions, a `xppoints` legacy redirect and `reportexport`. `lms/gamification` → `GamificationLmsController`: 8 actions. All actions are GET/read-only. Models `GamificationAdm` and `GamificationLms` are empty classes. |
 | Menus + translations | COMPLETE (shell) | `_LMS_GAMIFICATION` in framework (idParent 3) and lms. Only the menu label is in `translations/lang[english].xml`; view strings are hardcoded English. |
-| Permissions / ACL | PARTIAL | `/framework/admin/gamification/view` and `/manage` are registered. Admin `init()` checks `view`; learner `init()` checks login, `Enable_Gamification` and `view`. **`manage` is never checked**, which becomes a security gap as soon as any write exists. |
+| Permissions / ACL | PARTIAL (guard ready, M2) | `/framework/admin/gamification/view` and `/manage` are registered. Admin `init()` checks `view`; learner `init()` checks login, `Enable_Gamification` and `view`. `RequestGuard::adminWrite()` (M2) enforces `manage` plus CSRF on POST. No write endpoint uses it yet; the first ones arrive in M3. |
 | Settings | UI COMPLETE / BACKEND PENDING | 6 core settings are registered. Only `Enable_Gamification` is read. The Settings page, toast position and terminology all come from mock `settingsDefaults()` / `terminology()`, which is hardcoded "XP". |
-| Database schema | **COMPLETE (M1, uncommitted)** | 26 `learning_gamification_*` tables in `db/mysqli` + `db/mssql`. `install.sql` = `update.sql`, both idempotent. Enterprise seeds. Uninstall/deactivate/activate execute nothing. Verified on MySQL 8.0, MariaDB 10.11 and SQL Server 2022 (§46 M1). No PHP reads or writes the tables yet. |
-| Repositories / services / Reward Engine / Rule Engine | NOT STARTED | Nothing under `src/` except `Support/`. No autoloader; each file is `require_once`d from `Plugin.php`. |
+| Database schema | **COMPLETE (M1, `ce840eea6`)** | 26 `learning_gamification_*` tables in `db/mysqli` + `db/mssql`. `install.sql` = `update.sql`, both idempotent. Enterprise seeds. Uninstall/deactivate/activate execute nothing. Verified on MySQL 8.0, MariaDB 10.11 and SQL Server 2022 (§46 M1). No PHP reads or writes the tables yet. |
+| Infrastructure (`src/Infrastructure`) | **COMPLETE (M2, uncommitted)** | Plugin autoloader (`src/bootstrap.php`); `Db` + `SqlValue` (typed placeholders over Forma's `DbConn`), `TenantScope`, `RequestGuard` + `GuardedInput`, and the Forma adapters. See §46 M2. |
+| Repositories / services / Reward Engine / Rule Engine | NOT STARTED | M3–M7. |
 | Event listeners | NOT STARTED | `Event.php` registers nothing on purpose (see §13 rationale). |
-| Tenant isolation | PARTIAL (schema only) | Every table has nullable `tenant_id` and a tenant index, and per-tenant uniqueness is enforced on both drivers (M1). No query code yet, so no `TenantContext` / `getTenantQuery()` usage; the data layer is M2. |
-| CSRF | NOT STARTED | No POST endpoints exist. The core pattern is `Util::getSignature()`. |
+| Tenant isolation | PARTIAL (schema + data layer) | M1 schema: nullable `tenant_id` everywhere, with per-tenant uniqueness. M2: `TenantScope` resolves the tenant from `TenantContext` and the user's own `core_user.tenant_id`; `Db` enforces the scope on select, insert, update and execute. The isolation matrix is tested on all three engines. No feature uses it yet (M3+). |
+| CSRF | PARTIAL (guard ready, M2) | `RequestGuard` checks Forma's session signature (`mdsign`, sent as the `authentic_request` field or the `X-Signature` header) with `hash_equals` and always rejects on mismatch. No POST endpoints exist yet. |
 | Notifications (celebration queue) | NOT STARTED | The toast UI exists; there is no queue, table or polling endpoint. |
 | Scheduler (streak breaks) | BLOCKED | `scheduler/Kernel.php` hardcodes its task `require_once` list (§41 #8). |
-| Automated tests | PARTIAL (M1) | `plugins/Gamification/tests/` + `phpunit.xml.dist`: 9 static schema-file tests + 12 integration tests per driver (MySQL/MariaDB, SQL Server). Needs PHPUnit 10+; the repo's own `phpunit ^6.5` dev dependency cannot run on PHP 8.x. The formal harness is M2. |
+| Automated tests | PARTIAL (M1 + M2) | Plugin-local PHPUnit 10.5 (`tests/composer.json`), three suites (unit, schema, infrastructure) and `tests/run-matrix.sh` for MySQL 8.0, MariaDB 10.11 and SQL Server 2022. Database tests run through Forma's real drivers. See §46 M2 for counts. |
 
 ### 0.5 Admin screens
 
@@ -131,9 +132,9 @@ Other shared UI, all **COMPLETE**:
 | Report generation | PARTIAL (real engine, mock data) |
 | CSV export | Reports: real server-side. Transactions and Event Log: client-side over mock. Leaderboards: demo only. |
 | Excel / PDF export | Reports only, real server-side |
-| Tenant isolation / Enterprise `NULL` | NOT STARTED |
-| `manage` permission, CSRF | NOT STARTED |
-| Automated tests | PARTIAL: schema tests only (M1) |
+| Tenant isolation / Enterprise `NULL` | PARTIAL: schema (M1) and data layer (M2) done; no feature uses them yet |
+| `manage` permission, CSRF | PARTIAL: `RequestGuard` done (M2); no endpoints yet |
+| Automated tests | PARTIAL: schema (M1) and infrastructure (M2) |
 
 ---
 
@@ -782,7 +783,7 @@ Phase 2 was widened in practice. Besides the shell, it produced the complete app
 |---|---|---|---|---|
 | 1 | Discovery & Architecture | **COMPLETE** | — | This document |
 | 2 | Plugin Shell & Approved UI | **COMPLETE** (UI) | 1 | Shell, menus, ACL, settings registration, all 14 admin and 8 learner screens over `GamificationMockData`, Reports engine and exports. Dashboard widget exists as a Hub preview only (§13). |
-| **3** | **Backend Foundation — Schema, Tenant-Aware Data Layer, Reward Engine & Rule Engine Core** *(current, §46)* | **IN PROGRESS**: M0 COMPLETE, M1 COMPLETE (awaiting review/commit), M2–M10 NOT STARTED | 2 | Full schema (both drivers). Autoloader. Tenant-scoped data layer. `manage` + CSRF write guards. Settings/terminology persistence. Reward Engine (immutable ledger, balances, levels, badges, achievements, idempotency, reversals, audit, notification enqueue). Rule repository, `ConditionEvaluator`, `RuleEngine`, frequency/cooldown/max-per-learner. Persisted Levels/Badges/Achievements/Rules admin. Learners manual adjustments. XP/level/badge/achievement read paths and matching Reports on real data. PHPUnit from the first milestone. |
+| **3** | **Backend Foundation — Schema, Tenant-Aware Data Layer, Reward Engine & Rule Engine Core** *(current, §46)* | **IN PROGRESS**: M0 and M1 COMPLETE (`ce840eea6`), M2 COMPLETE (awaiting review/commit), M3–M10 NOT STARTED | 2 | Full schema (both drivers). Autoloader. Tenant-scoped data layer. `manage` + CSRF write guards. Settings/terminology persistence. Reward Engine (immutable ledger, balances, levels, badges, achievements, idempotency, reversals, audit, notification enqueue). Rule repository, `ConditionEvaluator`, `RuleEngine`, frequency/cooldown/max-per-learner. Persisted Levels/Badges/Achievements/Rules admin. Learners manual adjustments. XP/level/badge/achievement read paths and matching Reports on real data. PHPUnit from the first milestone. |
 | 4 | LMS Event Integration | NOT STARTED | 3 | Thin `Event.php` listeners → payload normalisation → `RuleEngine` → `RewardEngine`. Event Log capture. Achievement progress from events. Listener failure isolation. Replay/duplicate tests against real LMS actions. |
 | 5 | Challenges & Streaks | NOT STARTED, streak job **BLOCKED** (§41 #8) | 3, 4 | Challenge persistence and lifecycle, join/progress, race-safe winners, streak log, streak-break job |
 | 6 | Polls & Gamification Quizzes | NOT STARTED | 3 (4 optional) | Poll and quiz persistence, server-side vote and attempt integrity, server-side scoring (answers never sent to client), participation XP and perfect bonus through the Reward Engine |
@@ -897,7 +898,7 @@ Nothing in this list is a defect in the current Phase 2 code. The code writes no
 | CSRF | No POSTs | `Util::getSignature()` on every POST. No GET side effects. | Phase 3 |
 | Poll vote integrity | Client-side only (all 3 types) | Unique `(poll_id, user_id)` response, plus unique `(response_id, option_id)` choices. Multiple answers: 1 ≤ n ≤ `max_selections`. Rating within scale. Date and status checked server-side. Participation XP deduped. | Schema: Phase 3. Processing: Phase 6. |
 | Quiz attempt integrity | Client-side scoring; **answers exposed (unchanged at `3f1fc870`)** | Server-side scoring. Correct answers never rendered. Attempt count enforced in a transaction. Perfect bonus computed server-side. | Schema: Phase 3. Processing: **Phase 6, before any quiz XP**. |
-| Parameterized SQL | No SQL in the plugin yet | Core `sql_query()`/`DbConn` has **no bound parameters**: it is escape-based, and `DbConn::parse_query()` handles only table-prefix and `%`-type tags. The plugin `Db` wrapper must expose one typed-placeholder API: ints cast, strings escaped via the active driver's `escape_string`, identifiers from a whitelist, `IN (...)` lists built by the helper. No string concatenation of request values anywhere. Transactions via `sql_start_transaction()`/`sql_commit()`/`sql_rollback()`. | Phase 3 (M2) |
+| Parameterized SQL | **DONE (M2)** | Core `DbConn` has no bound parameters, and its drivers rewrite the whole SQL text, **including string literals**, so escaping is not enough (§46 M2). The plugin `Db` uses typed placeholders rendered as hex / numeric / constructor literals that no rewrite can match. Templates may contain no literals, quotes, comments or rewritten constructs. Identifiers are allow-listed or validated. Transactions go through the driver's `start_transaction` / `commit` / `rollback`, with depth tracking. | Phase 3 (M2) |
 | Manual reward auditing | Demo toast | Mandatory reason, `created_by`, `audit_log` row with before/after, visible in Activity. | Phase 3 |
 | Transaction reversals | Not wired | Reversal = new ledger row with `reversal_of_id`. Unique on `reversal_of_id` so a row can't be reversed twice. Level recomputed. | Phase 3 |
 | Event logging | Mock | Capture normalised events with outcome (matched rules, skipped reason). Retention/purge policy. | Phase 4 |
@@ -968,7 +969,7 @@ Replace the mock layer under the XP economy with a real, tenant-aware, database-
    - **Cloud → `tenant_id = <current tenant>`, Enterprise → `tenant_id IS NULL`. Never `0`.**
    - The tenant comes only from `TenantContext`, never from the request.
    - Every repository query goes through `TenantScope`.
-3. **`Db` wrapper:** typed placeholders only (§45 "Parameterized SQL"). One place detects the unique-violation error code for each driver (MySQL 1062; MSSQL 2627/2601).
+3. **`Db` wrapper:** typed placeholders only (§45 "Parameterized SQL"), implemented in M2. **Revised in M2:** Forma's `Mssql::query()` swallows the PDO exception, so SQL Server error codes are not available to the plugin. M4 idempotency must not depend on error codes. Instead, a failed insert on a unique key is confirmed by re-reading the key inside the same transaction.
 4. **RewardEngine** is the only writer of `xp_ledger`, `user_state`, `user_badges`, `user_achievements` and `notifications`. `grant(userId, RewardSpec, source, dedupeKey)` runs in one transaction:
    1. insert `processed_events`;
    2. insert the ledger row(s);
@@ -1158,7 +1159,7 @@ Tests are written **alongside each milestone**, using the repo's `phpunit ^6.5`.
 
 No client-controlled result may ever cause `RewardEngine` to award XP.
 
-### M1 — Database schema: COMPLETE (uncommitted, awaiting review)
+### M1 — Database schema: COMPLETE (committed `ce840eea6`)
 
 - **Files:**
   - `db/{mysqli,mssql}/install.sql` and `update.sql` (identical, idempotent);
@@ -1211,19 +1212,134 @@ No client-controlled result may ever cause `RewardEngine` to award XP.
   - the real `pdo_sqlsrv` driver (PHP here has no `pdo_sqlsrv`, so the MSSQL tests go through `sqlcmd`).
 
   Both are covered indirectly: the tests replay the core importer's split exactly and assert that no driver-rewrite patterns are present.
+
+  **Update (M2):** the schema tests now run through Forma's **real** `Mysqli` and `Mssql` drivers (`DbConn::query()`, including `translateQuery` / `correctQuery`, and `pdo_sqlsrv` for SQL Server). They pass on all three engines. Only the Plugin Manager UI step remains untested.
 - **Remaining before M2:**
   - commit approval;
   - the runtime PHP data layer (M2);
   - copying customised core settings (M3);
   - a PHPUnit runner for the repo. The repo pins `phpunit ^6.5`, which does not run on PHP 8.x, so the plugin suite needs PHPUnit 10+. How CI provides it is to be decided in M2 without changing core `composer.json`.
 
+### M2 — Infrastructure and test harness: COMPLETE (uncommitted, awaiting review)
+
+**Files.**
+- **New** (`plugins/Gamification/`):
+  - `src/bootstrap.php`;
+  - `src/Infrastructure/{Db, DbException, SqlValue, TenantScope, TenantScopeException, TenantEnvironment, FormaTenantEnvironment, RequestGuard, RequestContext, FormaRequestContext, GuardedInput, GuardException}.php`;
+  - `tests/{composer.json, composer.lock, .gitignore, README.md, run-matrix.sh}`;
+  - `tests/Unit/*` (6 files);
+  - `tests/Infrastructure/*` (3 files);
+  - `tests/Support/{FormaRuntime, forma-stubs, forma-adapter-stubs, TestConnection, FormaDriverDatabase, FakeTenantEnvironment, FakeRequestContext}.php`.
+- **Modified:**
+  - `Plugin.php` (requires the autoloader);
+  - `phpunit.xml.dist` (three suites);
+  - `tests/bootstrap.php`;
+  - `tests/Schema/{MysqlSchemaTest, MssqlSchemaTest}.php` and `tests/Support/MssqlDatabase.php` (these now use Forma's real drivers; `sqlcmd` is a fallback only).
+- **Removed:** `tests/Support/MysqlDatabase.php`.
+- No core files changed.
+
+**Database abstraction (`Db`, `SqlValue`).** `Db` sits on Forma's own `DbConn` driver: the same connection and transactions, with no second connection. SQL is a developer template:
+
+```
+SELECT l.id, l.name FROM {levels} l WHERE {tenant:l} AND l.min_xp <= :xp ORDER BY l.min_xp
+```
+
+The template tokens are:
+- `{levels}`: a table from the allow-list;
+- `{tenant}` / `{tenant:alias}`: the scope predicate;
+- `:name`: a typed value.
+
+- **Typed values.** `SqlValue` covers int, nullable int, string (with a maximum length), nullable string, bool, date, datetime, NULL, and int/string lists. Values are validated when created: strict integer strings only, valid UTF-8, lengths counted in characters and UTF-16 units, and real calendar dates. Raw PHP int, bool, null, string and DateTime values are inferred; floats and arrays are refused.
+- **Why hex literals, not escaping.** Forma's drivers rewrite the whole SQL text, **including string literals**: `Mysqli::translateQuery`, `Mssql::correctQuery` and `DbConn::parse_query`. Values are therefore never embedded as quoted text:
+  - strings become `_utf8mb4 X'<hex>'` on MySQL and `CAST(0x<UTF-16LE hex> AS NVARCHAR(n|MAX))` on SQL Server;
+  - dates become `'YYYY-MM-DD[ hh:mm:ss]'` on MySQL and `DATEFROMPARTS(...)` / `DATETIMEFROMPARTS(...)` on SQL Server;
+  - ints and bools become digits.
+
+  None of these can contain a quote, `%`, `?` or `:`, so injection is structurally impossible and data cannot be rewritten. The tests prove the need: with conventional escaping, the real drivers stored "a bit more, THE END;" as "a TINYINT(1) more, THE ;" and "NOW() … ISNULL(x) … LAST_INSERT_ID()" as "GETDATE() … x IS NOT NULL … @@IDENTITY", and removed `%lms_` tokens (suggested as a separate core task).
+- **Template rules.** Templates may not contain:
+  - quotes, backslashes, `;`, `?`, `%`, `#`, brackets or comments;
+  - `WHERE 1` or a WHERE clause starting with a placeholder (the MSSQL driver deletes `WHERE 1 AND`);
+  - functions or keywords the drivers rewrite or that are unsafe (`ISNULL(`, `CONVERT(`, `NOW(`, `LIMIT`, `TOP`, `BIT`, `@@`, …).
+
+  Every placeholder needs a value and every value must be used.
+- **Identifiers.** Tables come only from `Db::TABLES`. Columns and aliases are validated with `Db::identifier()`. ORDER BY input goes through `Db::orderBy($key, $allowListMap, $default, $dir)`.
+- **API:**
+  - `select()`, `selectOne()` and `scalar()` require `{tenant}`;
+  - `selectAcrossTenants()` is explicit, for maintenance only;
+  - `insert($table, $row)` sets `tenant_id` from the scope, refuses a caller-supplied `id` / `tenant_id`, and returns the id (`OUTPUT INSERTED.id` on SQL Server);
+  - `update($table, $set, $where, $params)` appends the tenant predicate and never changes `id` / `tenant_id`;
+  - `execute()` runs tenant-scoped DML such as an atomic `xp_total = xp_total + :d`;
+  - paging via `select(..., $limit, $offset)` requires ORDER BY (`LIMIT/OFFSET` on MySQL, `OFFSET … FETCH` on SQL Server).
+- **Row counts.** On SQL Server they come from the statement's `rowCount()`, because `Mssql::affected_rows()` runs a separate `SELECT @@ROWCOUNT`. On MySQL, `affected_rows()` reports *changed* rows, so a same-value UPDATE reports 0. Callers must not use update counts to test existence.
+- **Errors.** Failures raise `DbException`, whose message never contains the SQL or its values.
+
+**Transactions.** `Db::transaction(callable)` uses the driver's `start_transaction` / `commit` / `rollback`.
+- **No nesting in the drivers.** MySQL `START TRANSACTION` implicitly commits an open transaction, and PDO sqlsrv refuses a second `beginTransaction`. The plugin therefore tracks depth per connection, and a nested `transaction()` **joins** the outermost one. There are no savepoints.
+- **Inner failures.** If an inner block throws, the whole transaction rolls back. Even if the caller catches it, the outer commit is refused with a `DbException`.
+- **Rollback failures** are logged and never mask the original error.
+- **Constraint.** The plugin must not open a transaction inside one started by core code it does not control.
+
+**TenantScope.**
+- **API:**
+  - `current()` (per request) and `fromEnvironment(TenantEnvironment)`;
+  - `forTenant(?int)` for trusted server code only (rejects 0 and negatives);
+  - `tenantId()`, `isEnterprise()`, `insertValue()`;
+  - `predicate($alias)` returns `tenant_id = 7` or `tenant_id IS NULL`;
+  - `owns($row)` / `assertOwns($row)`: an Enterprise scope never owns tenant rows, and `0` is never Enterprise.
+- **Resolution (`FormaTenantEnvironment`)** uses the existing mechanism only: `TenantContext::isCloudInstance()`, `TenantContext::id()` and `FormaUser::getTenantId()` (loaded from `core_user.tenant_id`).
+  - **Enterprise:** always `IS NULL`, whatever the request carries.
+  - **Cloud, tenant user:** the user's own tenant. If the request's tenant context disagrees, `TenantScopeException` is thrown. Core `TenantContext::resolve()` also trusts a `tenant_data` cookie, so a mismatch is treated as tampering and fails closed.
+  - **Cloud, non-tenant (main-instance) user:** `IS NULL`. Acting inside a tenant context is refused.
+  - **Cloud, not signed in:** refused.
+
+**RequestGuard.**
+- **`adminWrite()`** runs, in order:
+  1. method is POST (405);
+  2. user is signed in and not anonymous (401);
+  3. `manage` permission (403);
+  4. CSRF (419).
+
+  It returns `GuardedInput`.
+- **`adminRead()`** requires GET or POST, a signed-in user and `view`.
+- **Permissions** use `checkPerm($token, true, 'gamification', 'framework')`, i.e. `/framework/admin/gamification/{view,manage}`.
+- **CSRF** compares Forma's session signature `mdsign` (the `Util::getSignature()` token) with the `authentic_request` POST field or the `X-Signature` header, using `hash_equals`. `Util::checkSignature()` itself is not used because it lets invalid AJAX requests continue.
+- **`GuardedInput`** reads the POST body only, with typed accessors (`int`, `optionalInt`, `string($key, $max)`, `bool`, `enum`, `date`, `intList`) that return 422 errors naming the field. Server-owned fields (`tenant_id`, `created_by`, `actor_id`, …) cannot be read from input at all.
+- **`GuardException`** carries the HTTP status and a JSON-ready payload.
+- **Testability.** Framework calls live in `FormaRequestContext` behind `RequestContext`, so the guard logic is tested without weakening it.
+
+**Test harness decision.** The plugin has its own development-only `tests/composer.json`, requiring PHPUnit 10.5 with the platform locked to PHP 8.1. `tests/composer.lock` is committed and `tests/vendor/` is ignored. This follows the plugin-local `composer.json` convention of `KnowledgeAssistant`; the root `composer.json` is untouched and nothing is added to production. `tests/.gitignore` un-ignores `run-matrix.sh`, because the root `.gitignore` ignores `*.sh`. Details are in `tests/README.md`.
+
+**Commands** (from the repository root):
+
+```bash
+composer install --working-dir=plugins/Gamification/tests
+php plugins/Gamification/tests/vendor/bin/phpunit -c plugins/Gamification/phpunit.xml.dist   # unit + static checks
+plugins/Gamification/tests/run-matrix.sh                                                      # full DB matrix in Docker
+```
+
+Integration tests use `GMF_TEST_MYSQL` / `GMF_TEST_MSSQL` and run through Forma's real drivers. Without them they are reported as skipped.
+
+**Results** (PHPUnit 10.5; the full `run-matrix.sh` passed twice from clean containers):
+
+| Run | Result |
+|---|---|
+| Unit suite (SqlValue, Db SQL generation for both drivers, TenantScope, RequestGuard, GuardedInput, Forma adapters in a separate process) | **73/73 pass** |
+| MySQL 8.0: unit + schema + infrastructure | **123 pass**, 41 skipped (the SQL Server classes) |
+| MariaDB 10.11: MySQL-driver schema + infrastructure | **41/41 pass** |
+| SQL Server 2022: MSSQL-driver schema + infrastructure (Forma `Mssql` driver over pdo_sqlsrv) | **41/41 pass** |
+| Tenant isolation (each engine) | A cannot read or modify B, B cannot read A, Enterprise sees only `IS NULL`, Cloud tenants never see Enterprise rows, insert takes the tenant from the scope (NULL for Enterprise), a scoped atomic increment touches only the tenant's row |
+| Security | Missing `manage` → 403; missing or invalid CSRF → 419; wrong method → 405; unauthenticated → 401; forged tenant context → refused; injection-shaped strings stored as data; server-owned fields unreadable |
+| Mutation checks (each must fail the suite) | Escaped `'…'` literal on MySQL, `N'…'` on SQL Server, tenant predicate ignored, commit instead of rollback, CSRF check bypassed: **all caught** |
+
+**Not in M2 (by design):** repositories, services, `RewardEngine`, `RuleEngine`, listeners, endpoints and screen conversion. The Infrastructure classes are loaded but unused until M3.
+
 ### Milestones (in order; each ends in a reviewable, tested state)
 
 | # | Milestone | Deliverable | Exit check |
 |---|---|---|---|
 | M0 | Decisions — **COMPLETE** | Tenant ownership, settings storage, negative-balance policy, uninstall data policy, badge artwork in Phase 3, event vocabulary (below) | Answers recorded below |
-| M1 | Schema — **COMPLETE, awaiting review/commit** | Full schema for both drivers, seeds, uninstall/update scripts, manifest 0.2.0 | Install/uninstall/reinstall on MySQL and MSSQL. Passed (below). |
-| M2 | Infrastructure + test harness | Autoloader, `Db` (typed placeholders, transactions, unique-violation map), `TenantScope`, `RequestGuard`, PHPUnit bootstrap + CI-runnable config | Scope, guard and placeholder unit tests pass |
+| M1 | Schema — **COMPLETE** (`ce840eea6`) | Full schema for both drivers, seeds, uninstall/update scripts, manifest 0.2.0 | Install/uninstall/reinstall on MySQL and MSSQL. Passed (below). |
+| M2 | Infrastructure + test harness — **COMPLETE, awaiting review/commit** | Autoloader, `Db` + `SqlValue` (typed placeholders, transactions), `TenantScope`, `RequestGuard` + `GuardedInput`, plugin-local PHPUnit, matrix runner | All suites pass on MySQL 8.0, MariaDB 10.11 and SQL Server 2022 (below) |
 | M3 | Settings & terminology | `SettingsService`, `TerminologyService`, Settings page persisted, terminology mock removed everywhere | Terminology change visible everywhere; tenant-scoped |
 | M4 | Reward Engine | Ledger, `user_state`, `processed_events`, `RewardEngine::grant`/`reverse`, `LevelService`, `BadgeService`, `AchievementService`, `AuditService`, `NotificationService::enqueue` | Award, deduct, reverse, duplicate, concurrency and level tests on both drivers |
 | M5 | Catalog CRUD | Levels, Badges, Achievements persisted (validation, icon registry check) | CRUD round-trips; 403 and CSRF tests |
@@ -1235,4 +1351,4 @@ No client-controlled result may ever cause `RewardEngine` to award XP.
 
 ---
 
-**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 COMPLETE, M1 COMPLETE (uncommitted, awaiting review); M2 not started**
+**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 COMPLETE (`ce840eea6`); M2 COMPLETE (uncommitted, awaiting review); M3 not started**

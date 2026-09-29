@@ -2236,4 +2236,18 @@ class TigaAlms extends Model
 
         return $report;
     }
+
+    public function createDefaultTigaBadgesForTenant($tenantId)
+    {
+        $tenantId = (int) $tenantId;
+
+        $query = "INSERT INTO learning_tiga_badges
+                    (title, description, type, threshold, default_filename, filename, tenant_id)
+                    SELECT title, description, type, threshold, default_filename, NULL, " . $tenantId . "
+                    FROM learning_tiga_badges
+                    WHERE tenant_id IS NULL";
+
+        return sql_query($query);
+    }
+
 }

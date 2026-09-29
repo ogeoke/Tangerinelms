@@ -1612,6 +1612,11 @@ HTML;
           </li>
         HTML;
     }
+
+    public function createDefaultTigaBadgesForTenant($tenantId)
+    {
+        return $this->model->createDefaultTigaBadgesForTenant($tenantId);
+    }
 }
 
 

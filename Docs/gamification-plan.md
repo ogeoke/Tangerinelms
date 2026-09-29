@@ -1,6 +1,6 @@
 # LMS Gamification — New Gamification Plugin for Forma LMS (Tangerine365)
 
-Planning and status document. Branch: `feat/gamification-rebuild`. §1–§39 are the approved architecture; **§0 (Current Implementation Status)**, §40 (roadmap with status), §41 (risks), §45 (production-readiness gaps) and §46 (next phase) reflect an audit of the repository on **2026-09-28** (last audited commit `c8778553`). When the two disagree, §0 describes what exists; §1–§39 describe what is intended.
+Planning and status document. Branch: `feat/gamification-rebuild`. §1–§39 are the approved architecture; **§0 (Current Implementation Status)**, §40 (roadmap with status), §41 (risks), §45 (production-readiness gaps) and §46 (next phase) reflect an audit of the repository on **2026-09-29** (audited commit `3f1fc870`; last plugin-code change `c8778553`). When the two disagree, §0 describes what exists; §1–§39 describe what is intended.
 
 > **Revision note**: this document originally proposed the plugin name "Elevate". Per explicit direction, the plugin identity has been changed throughout to **display name "LMS Gamification"**, **technical name "Gamification"**. Every identifier below (namespace, class prefix, table prefix, routes, menu key, settings key, CSS/JS prefixes, event names, file storage) has been updated accordingly, and the menu key has been changed from the collision-prone `_GAMIFICATION` to `_LMS_GAMIFICATION` since Tiga already owns `_GAMIFICATION` (§6). No other findings or recommendations changed.
 
@@ -12,112 +12,128 @@ Repositories inspected:
 
 ## 0. Current Implementation Status
 
-*Audit of `plugins/Gamification/` at commit `c8778553`, 2026-09-28. Screens were read in code, not judged on appearance: a feature counts as working only if the server stores and reads it.*
+*Audit of `plugins/Gamification/` at commit **`3f1fc870`** (`feat/gamification-rebuild`, 2026-09-29). The last commit to change plugin code was `c8778553`; `3f1fc870` changed only this document. The previous audit (2026-09-28) was re-verified file by file. Screens were read in code, not judged on appearance: a feature counts as implemented only if the server-side behaviour, persistence and read path all exist.*
 
 ### 0.1 Summary
 
-**We are at the end of Phase 2 (Plugin Shell & UI).** The plugin installs, registers its routes, menus, ACL roles and six core settings. All 14 admin screens and 8 learner screens are built, redesigned and approved.
+**Phase 2 (Plugin Shell & Approved UI) is complete. Phase 3 has not started.**
+- **What exists:** the plugin installs and registers its routes, menus, ACL roles and six core settings. All **14 admin** and **8 learner** screens have been through the final approved UI pass.
+- **What doesn't exist:** nothing beneath the UI has been built. There is:
+  - no domain schema (every `db/{mysqli,mssql}/*.sql` is a placeholder comment);
+  - no repositories, services or listeners (`src/` holds only `Support/`);
+  - no Reward Engine and no Rule Engine;
+  - no server write endpoints;
+  - no tenant scoping;
+  - no CSRF handling;
+  - no automated tests.
 
-**Nothing below the UI exists yet.** In particular, none of the following is in the plugin:
-- **Schema:** no domain tables. Every `db/{mysqli,mssql}/*.sql` file is a placeholder comment.
-- **Backend classes:** no services, repositories or listeners. `src/` contains only `Support/`.
-- **Engines:** no Reward Engine and no Rule Engine.
-- **LMS integration:** no event listeners. `Event.php` registers nothing.
-- **Server-side writes:** no POST handlers, so there is nowhere a save could go.
-- **Tenant handling:** no tenant scoping.
-- **Automated tests:** none.
+All pages read `src/Support/GamificationMockData.php` (2,488 lines, about 98 static methods).
+- **Admin actions:** every create, edit, save, award, close and delete ends in `demoSave()` (the "Demo only — No changes were saved" toast).
+- **Learner actions:** vote, quiz attempt and challenge join change only the current page and are lost on reload.
 
-Every page takes its data from `src/Support/GamificationMockData.php` (2,488 lines, about 98 static methods).
-
-- **Admin actions:** every create, edit, save, award, close and delete runs `demoSave()` in `gamification-admin.js` (the "Demo only — No changes were saved" toast).
-- **Learner actions** (vote, quiz attempt, challenge join) change only the page in the browser and are lost on reload.
-
-**One exception is real server-side code:** the Reports query engine and exporters (`GamificationReports`, `GamificationReportExporter`). Filtering, search, sort, paging and CSV/XLSX/PDF generation all run on the server. The only mock part is the data they read: `GamificationReports::dataset()` reads mock arrays. Swapping that for repository calls makes Reports real without changing the engine.
+**One exception is real server-side code:** the Reports query engine and exporters (`GamificationReports`, `GamificationReportExporter`). Filter, search, sort, paging and CSV/XLSX/PDF generation all run on the server. Only the data source (`GamificationReports::dataset()` / `filterOptions()`) is mock.
 
 ### 0.2 Status legend
 
 | Status | Meaning |
 |---|---|
-| COMPLETE | Done for its phase and works as designed |
-| UI COMPLETE / BACKEND PENDING | Screen and interactions approved. No storage, and saves are demo-only |
-| MOCK DATA | Reads `GamificationMockData` |
-| PARTIAL | Some real server logic, but incomplete |
+| COMPLETE | Done and working as designed, **including** server behaviour, persistence and read path where the feature needs them |
+| UI COMPLETE / BACKEND PENDING | Screen and interactions approved. Data is mock, and saves are demo-only or in-page only |
+| PARTIAL | Some real server-side logic exists, but not the whole feature |
 | NOT STARTED | No code |
-| BLOCKED | Needs a decision or a core-file change first |
+| BLOCKED | Needs a decision or an approved core-file change first |
 
-### 0.3 Platform foundation
+### 0.3 Approved UI conventions
+
+| Convention | Learner area | Admin area |
+|---|---|---|
+| Section navigation | **Underline tabs** (`gmf_section_nav(..., 'tabs')` → `.gmf-section-nav--tabs` / `.gmf-tabnav`). The active item gets a primary-colour underline (`border-bottom-color: var(--gmf-primary)`). Lightweight on purpose, so the area feels like part of the normal LMS learner experience. **Do not convert to pills.** | **Pills** (`gmf_section_nav(..., 'pills')` → `.gmf-section-nav--pills` / `.gmf-pillnav`). The active section is a filled primary-colour pill. |
+| Items | Hub · Achievements · Badges · Challenges · Leaderboard · Polls · Quizzes · Activity. Achievements, Challenges, Leaderboard, Polls and Quizzes are hidden when their module is switched off; module toggles are currently read from mock `settingsDefaults()`. | Overview · Rules · Levels · Badges · Achievements · Challenges · Leaderboards · Polls · Quizzes · Learners · Activity / Transactions · Reports · Event Log · Settings |
+| Overflow | Same shared component as admin | One row. When the items don't fit, the row **scrolls horizontally** inside its own viewport, with chevron buttons and edge fades; the native scrollbar is hidden and the rail is touch-swipeable. The nav never widens the page. At ≤ 767px (and on landscape phones) the rail is replaced by a "Gamification section" selector. |
+
+The two areas use **different styles on purpose**: learner = underline, admin = pill. They share one PHP helper, one JS initialiser (`initSectionNav` in `gamification-core.js`) and one CSS block, with a variant modifier. Do not force both into one style.
+
+Other shared UI, all **COMPLETE**:
+- `gamification-core.js`: modals, toasts, menus, section nav.
+- `gmf_*` view helpers.
+- The shared Lucide icon picker, whose registry matches the LMS's Lucide version.
+- `gmf-` CSS on theme variables, with no hardcoded brand colour.
+- Chart.js, loaded on Overview only.
+
+### 0.4 Platform foundation
 
 | Area | Status | Evidence / notes |
 |---|---|---|
-| Manifest, loader, `Plugin.php` lifecycle | COMPLETE (shell) | `install()` registers settings, requests, menus and roles. `activate()` re-registers requests. `deactivate()`/`uninstall()` are no-ops, which is fine while there are no tables. `update()` is not implemented. |
-| Routes | COMPLETE (shell) | `adm/gamification` → `GamificationAdmController` (14 actions + `xppoints` redirect + `reportexport`). `lms/gamification` → `GamificationLmsController` (8 actions). |
-| Menus + translations | COMPLETE (shell) | `_LMS_GAMIFICATION` in framework (idParent 3) and lms. Only the menu label is translated; all view strings are hardcoded English. |
-| ACL roles | PARTIAL | `/framework/admin/gamification/view` and `/manage` are registered. **Only `view` is ever checked.** `manage` is not enforced anywhere, which becomes a security gap as soon as writes exist. |
-| Settings registration | PARTIAL | 6 core settings are registered (`Enable_Gamification`, terminology, notification position and celebration level). Only `Enable_Gamification` is read, by the learner controller. The Settings page reads `settingsDefaults()` mock data and saves nothing. Terminology comes from `GamificationMockData::terminology()`, which is hardcoded `XP`. |
-| Database schema (`db/*/*.sql`) | NOT STARTED | Placeholder comments in all 10 files. |
-| Services / repositories (§37) | NOT STARTED | `src/` has only `Support/`: mock data, view helpers, reports and exporter. No autoloader; `Plugin.php` `require_once`s each file. |
-| Event listeners (`Event.php`) | NOT STARTED | Deliberately empty, with a documented dashboard-widget rationale. |
-| Tenant isolation | NOT STARTED | No `TenantContext` / `getTenantQuery()` usage. |
-| CSRF | NOT STARTED | No POST endpoints yet. Core uses `Util::getSignature()` (for example `MediagalleryAdmController`). |
-| Scheduler task (streak breaks) | BLOCKED | `scheduler/Kernel.php` hardcodes `require_once` for its tasks. A plugin task needs a core registration change or a documented alternative (§41). |
-| Automated tests | NOT STARTED | No `tests/` directory. The repo has `phpunit/phpunit ^6.5` in `composer.json`. Verification so far is manual plus an ad-hoc local harness outside the repo. |
-| Shared UI kit | COMPLETE | `gamification-core.js` (modals, toasts, menus), `gmf_*` view helpers, shared icon picker (Lucide registry matching LMS version), `gmf-` CSS with theme variables, Chart.js (Overview only). |
+| Manifest, loader, `Plugin.php` lifecycle | COMPLETE (shell; lifecycle SQL done in M1) | `install()` registers settings, requests, menus and roles. `activate()` re-registers requests. `deactivate()`/`uninstall()` deliberately preserve all data (M0 decision 4). There is no `update()` PHP hook yet; `update.sql` does the schema work. Manifest version **`0.2.0`** (M1). |
+| Routes / controllers | COMPLETE (shell) | `adm/gamification` → `GamificationAdmController`: 14 screen actions, a `xppoints` legacy redirect and `reportexport`. `lms/gamification` → `GamificationLmsController`: 8 actions. All actions are GET/read-only. Models `GamificationAdm` and `GamificationLms` are empty classes. |
+| Menus + translations | COMPLETE (shell) | `_LMS_GAMIFICATION` in framework (idParent 3) and lms. Only the menu label is in `translations/lang[english].xml`; view strings are hardcoded English. |
+| Permissions / ACL | PARTIAL | `/framework/admin/gamification/view` and `/manage` are registered. Admin `init()` checks `view`; learner `init()` checks login, `Enable_Gamification` and `view`. **`manage` is never checked**, which becomes a security gap as soon as any write exists. |
+| Settings | UI COMPLETE / BACKEND PENDING | 6 core settings are registered. Only `Enable_Gamification` is read. The Settings page, toast position and terminology all come from mock `settingsDefaults()` / `terminology()`, which is hardcoded "XP". |
+| Database schema | **COMPLETE (M1, uncommitted)** | 26 `learning_gamification_*` tables in `db/mysqli` + `db/mssql`. `install.sql` = `update.sql`, both idempotent. Enterprise seeds. Uninstall/deactivate/activate execute nothing. Verified on MySQL 8.0, MariaDB 10.11 and SQL Server 2022 (§46 M1). No PHP reads or writes the tables yet. |
+| Repositories / services / Reward Engine / Rule Engine | NOT STARTED | Nothing under `src/` except `Support/`. No autoloader; each file is `require_once`d from `Plugin.php`. |
+| Event listeners | NOT STARTED | `Event.php` registers nothing on purpose (see §13 rationale). |
+| Tenant isolation | PARTIAL (schema only) | Every table has nullable `tenant_id` and a tenant index, and per-tenant uniqueness is enforced on both drivers (M1). No query code yet, so no `TenantContext` / `getTenantQuery()` usage; the data layer is M2. |
+| CSRF | NOT STARTED | No POST endpoints exist. The core pattern is `Util::getSignature()`. |
+| Notifications (celebration queue) | NOT STARTED | The toast UI exists; there is no queue, table or polling endpoint. |
+| Scheduler (streak breaks) | BLOCKED | `scheduler/Kernel.php` hardcodes its task `require_once` list (§41 #8). |
+| Automated tests | PARTIAL (M1) | `plugins/Gamification/tests/` + `phpunit.xml.dist`: 9 static schema-file tests + 12 integration tests per driver (MySQL/MariaDB, SQL Server). Needs PHPUnit 10+; the repo's own `phpunit ^6.5` dev dependency cannot run on PHP 8.x. The formal harness is M2. |
 
-### 0.4 Admin screens
+### 0.5 Admin screens
 
-| Screen | UI | Data | Actions | Overall |
+| Screen | Approved UI (what the screen does) | Data | Actions today | Status |
 |---|---|---|---|---|
-| Overview | Approved (KPIs, XP chart, analytics, badges, activity, top 5) | MOCK DATA | Read-only | UI COMPLETE / BACKEND PENDING |
-| Rules | Approved (list + WHEN/IF/THEN builder, frequency policies) | MOCK DATA | Demo save | UI COMPLETE / BACKEND PENDING — no rule storage, evaluator or triggers |
-| Levels | Approved (CRUD modal, icon picker, paging) | MOCK DATA | Demo save | UI COMPLETE / BACKEND PENDING |
-| Badges | Approved (catalog, editor, artwork preview) | MOCK DATA | Demo save; artwork is "preview only, nothing is stored" | UI COMPLETE / BACKEND PENDING — no upload handling |
-| Achievements | Approved (catalog, progress types, scope) | MOCK DATA | Demo save | UI COMPLETE / BACKEND PENDING |
-| Challenges | Approved (list, 7-step builder, participants) | MOCK DATA | Demo save | UI COMPLETE / BACKEND PENDING |
-| Leaderboards | Approved (config + standings) | MOCK DATA | Save and export are demo toasts (no file) | UI COMPLETE / BACKEND PENDING |
-| Polls | Approved (list, builder, poll types, results) | MOCK DATA | Demo save/close/delete | UI COMPLETE / BACKEND PENDING |
-| Quizzes | Approved (list, builder, preview) | MOCK DATA | Demo save/activate/close/delete | UI COMPLETE / BACKEND PENDING |
-| Learners | Approved (directory + profile, adjustment modals) | MOCK DATA | Award/deduct XP and award/revoke badge are demo only | UI COMPLETE / BACKEND PENDING — no ledger, no audit |
-| Activity / Transactions | Approved (ledger, inspect drawer) | MOCK DATA | CSV export is **client-side** from the mock rows. Reverse is not wired. | UI COMPLETE / BACKEND PENDING |
-| Reports | Approved (8 report types, filters, preview, paging) | MOCK DATA via `GamificationReports::dataset()` | **Real** server-side CSV (UTF-8 BOM, raw values), XLSX (ZipArchive) and PDF (TCPDF, 1,000-row cap) through one query engine | PARTIAL — engine and exports production-shaped, datasets mock |
-| Event Log | Approved (stream, inspect) | MOCK DATA | CSV export is **client-side** from mock rows | UI COMPLETE / BACKEND PENDING — nothing is captured |
-| Settings | Approved (General, terminology, modules, notifications, privacy) | MOCK DATA | Demo save; registered core settings are not read or written | UI COMPLETE / BACKEND PENDING |
+| Overview | 8 KPI cards: Active learners, Total XP awarded, Badges awarded, Achievements unlocked, Active challenges, Challenge completions, Poll participation, Quiz participation. Sections: XP awarded over time (Chart.js, period selector), Most triggered rules, Most earned badges, Recent gamification activity, Top learners. | **All mock**: `overviewKpis`, `overviewXpChartData`, `analytics`, `overviewMostEarnedBadges`, `overviewRecentActivity`, `leaderboard` | Read-only | UI COMPLETE / BACKEND PENDING |
+| Rules | List + WHEN/IF/THEN builder with live summary, frequency policies | Mock | Demo save | UI COMPLETE / BACKEND PENDING (no storage, evaluator or triggers) |
+| Levels | CRUD modal, icon picker, paging | Mock | Demo save | UI COMPLETE / BACKEND PENDING |
+| Badges | Catalog, editor, category/rarity, criteria, artwork preview | Mock | Demo save; artwork "preview only — nothing is stored" | UI COMPLETE / BACKEND PENDING (no upload) |
+| Achievements | Catalog, progress types, scope, linked badge | Mock | Demo save | UI COMPLETE / BACKEND PENDING |
+| Challenges | List, 7-step builder, participants | Mock | Demo save | UI COMPLETE / BACKEND PENDING |
+| Leaderboards | Config panel + standings preview + contextual export menu | Mock | Save and export are demo toasts; no file is produced | UI COMPLETE / BACKEND PENDING |
+| Polls | List with type chips, results drawer. Builder (see §23): type (Single choice / Multiple answers / Rating scale 1–5), question, optional description, dynamic options, drag or Alt+↑/↓ reordering, start/end date, XP reward, anonymous voting, show results to learners, live learner preview | Mock (`pollCatalog`, `POLL_TYPES`) | Demo save/close/delete | UI COMPLETE / BACKEND PENDING. **No poll type is persisted or processed server-side.** |
+| Quizzes | List, builder (questions, pass score, attempts, XP, perfect bonus), admin preview | Mock | Demo save/activate/close/delete | UI COMPLETE / BACKEND PENDING |
+| Learners | Directory + per-learner profile. Award/deduct XP and award/revoke badge/achievement modals (reason required) | Mock; every profile is embedded in the page | Demo only; no ledger, no audit | UI COMPLETE / BACKEND PENDING |
+| Activity / Transactions | Admin XP/reward ledger, inspect drawer, contextual CSV | Mock | CSV is built **client-side** from mock rows. Reverse is not wired. | UI COMPLETE / BACKEND PENDING |
+| Reports | See §11.1. Report type, date range (presets + custom), contextual filters, search, record count, pagination, CSV/Excel/PDF | Mock datasets | **Real** server-side query engine and exports | PARTIAL (engine + exports real, data mock) |
+| Event Log | Raw event stream, inspect, contextual CSV | Mock | CSV is built **client-side** from mock rows; nothing is captured | UI COMPLETE / BACKEND PENDING |
+| Settings | General (enable, terminology with presets and live preview), Modules, Notifications, Privacy | Mock | Demo save; core settings are neither read nor written | UI COMPLETE / BACKEND PENDING |
 
-### 0.5 Learner screens
+### 0.6 Learner screens
 
-| Screen | Data | Actions | Overall |
-|---|---|---|---|
-| Hub (incl. dashboard-widget **preview**) | MOCK DATA (`learnerHub()`) | None | UI COMPLETE / BACKEND PENDING. The real LMS-homepage widget is BLOCKED on the mechanism decision (§13, `Event.php`). |
-| Achievements | MOCK DATA | Read-only | UI COMPLETE / BACKEND PENDING |
-| Badges | MOCK DATA | Grid/list view remembered in `localStorage` (a UI preference, fine) | UI COMPLETE / BACKEND PENDING |
-| Challenges | MOCK DATA | Join and progress are in-page only | UI COMPLETE / BACKEND PENDING |
-| Leaderboard | MOCK DATA (server-side period, scope, search, paging over mock rows) | Filters work | UI COMPLETE / BACKEND PENDING |
-| Polls | MOCK DATA | Vote is in-page only (double-submit guarded client-side) | UI COMPLETE / BACKEND PENDING |
-| Quizzes | MOCK DATA | Scored **in the browser**, and **correct answers are shipped to the client** in the quiz JSON. XP and perfect bonus are computed client-side. | UI COMPLETE / BACKEND PENDING. Must be redesigned server-side (§33). |
-| Activity | MOCK DATA (server-side filter, search and "load more") | Load more fetches the next page | UI COMPLETE / BACKEND PENDING |
+| Screen | Approved UI | Data | Actions today | Status |
+|---|---|---|---|---|
+| Hub | Hero: current level, XP total, progress to next level (%), "continue challenge" CTA. Stat tiles: Rank, Learning streak, Badges, Achievements. Featured challenge with progress. Seven-day streak. Mini leaderboard (up to 5 + you). Recent activity. Recent badges. Dashboard-widget **preview** block. | Mock `learnerHub()` | None | UI COMPLETE / BACKEND PENDING. The real homepage widget is **BLOCKED** (§13). |
+| Achievements | In-progress / unlocked cards with progress | Mock | Read-only | UI COMPLETE / BACKEND PENDING |
+| Badges | Grid/list gallery, All/Earned/Recently earned/Locked, detail | Mock | View mode kept in `localStorage` (a UI preference only) | UI COMPLETE / BACKEND PENDING |
+| Challenges | Active/Upcoming/Completed cards, progress, join | Mock | Join/progress change the page only | UI COMPLETE / BACKEND PENDING |
+| Leaderboard | Period × scope, search, paging, "you" row | Mock (server-side filter/paging over mock rows) | Filters work | UI COMPLETE / BACKEND PENDING |
+| Polls | Poll cards for all three types; results bars after voting, if results are shown | Mock | Vote changes the page only; double-submit guarded client-side | UI COMPLETE / BACKEND PENDING |
+| Quizzes | **Engagement cards**, not LMS test objects: stats, attempts, best score, pass mark, XP + perfect bonus. Modal Quiz Runner and results. | Mock | Scored **in the browser** | UI COMPLETE / BACKEND PENDING. **SECURITY GAP, NOT FIXED:** each quiz's `questions` array, including `correct`, is written into a `<script type="application/json">` block in `appLms/views/gamification/quizzes.php`. The score, pass/fail, XP and perfect bonus are computed in `gamification-learner.js`. Server-side scoring is Phase 6 work (§24, §45). |
+| Activity | Learner's own reward history. Filters: All · XP · Badges · Achievements · Levels · Challenges · Quizzes · Polls. Search. Each entry has an icon, title, description/context, reward/XP where applicable, and a timestamp. "Load more". | Mock `learnerActivity()` (server-side filter/search/limit over mock rows) | Load more | UI COMPLETE / BACKEND PENDING. Not the admin ledger (§12). |
 
-### 0.6 Capability check
+### 0.7 Capability check
 
-| Capability | Wired to backend/DB/events? |
+| Capability | Status |
 |---|---|
-| Awarding XP (automatic, rule-driven) | **No** — no rules engine, listeners or ledger |
-| Admin XP adjustments | **No** — demo toast |
-| Transaction reversal | **No** |
-| Level calculation | **No** — levels in mock profiles are precomputed |
-| Earning badges / unlocking achievements | **No** |
-| Joining challenges / challenge progress / winners | **No** |
-| Streak tracking | **No** — also BLOCKED on scheduler registration |
-| Leaderboard ranking | **No** — sorted mock arrays |
-| Voting in polls | **No** — in-page only |
-| Completing quizzes / perfect-score bonus | **No** — client-side scoring |
-| Activity history | **No** — mock ledger |
-| Event capture (Event Log) | **No** |
-| Celebration notifications | **No** — the toast component exists; no queue or polling |
-| Report generation | **Partial** — real engine over mock data |
+| XP awarding (automatic, rule-driven) | NOT STARTED |
+| XP deduction / admin adjustments | UI COMPLETE / BACKEND PENDING (demo) |
+| Immutable ledger, reversals | NOT STARTED |
+| Level calculation | NOT STARTED (mock profiles are precomputed) |
+| Badge award / achievement unlock | NOT STARTED |
+| Rule evaluation, frequency, idempotency | NOT STARTED |
+| LMS event capture | NOT STARTED |
+| Challenge join / progress / winners | NOT STARTED |
+| Streaks | NOT STARTED; break detection BLOCKED |
+| Leaderboard ranking | NOT STARTED (sorted mock arrays) |
+| Poll voting (all 3 types), double-vote protection | NOT STARTED (in-page only) |
+| Quiz attempts, attempt limits, scoring, perfect bonus | NOT STARTED; answers exposed client-side |
+| Learner Activity / admin Transactions read path | NOT STARTED (mock) |
+| Celebration notifications | NOT STARTED (toast UI only) |
+| Report generation | PARTIAL (real engine, mock data) |
 | CSV export | Reports: real server-side. Transactions and Event Log: client-side over mock. Leaderboards: demo only. |
-| Excel export | Reports only: real (server-side XLSX) |
-| PDF export | Reports only: real (TCPDF) |
-| Tenant isolation | **No** |
-| Automated tests | **No** |
+| Excel / PDF export | Reports only, real server-side |
+| Tenant isolation / Enterprise `NULL` | NOT STARTED |
+| `manage` permission, CSRF | NOT STARTED |
+| Automated tests | PARTIAL: schema tests only (M1) |
 
 ---
 
@@ -129,7 +145,7 @@ The LMS ("Tangerine365", a fork of Forma LMS/Docebo CE) already ships a gamifica
 - Listens to the LMS's real, already-firing events (`Events::trigger`/`Events::listen` in `lib/lib.events.php`) rather than depending on Tiga's `core.tiga.*` events, so it works whether or not Tiga stays installed.
 - Uses the LMS's existing multitenancy convention (`multitenancy/TenantContext.php`, `getTenantQuery()`) — nullable `tenant_id`, `NULL` = Enterprise sentinel — rather than inventing a new one.
 - Ships plugin-local, per-driver (MySQL/MSSQL) SQL install scripts, the established convention for plugin schema in this codebase (not Doctrine `Migrations/`, which is reserved for core schema).
-- Recreates the **visual design and UX** already worked out in the `elevate-gamify-flow` prototype — which is unusually complete (13 admin screens, 8 learner screens, a working rule builder and a 7-step challenge-builder wizard, a full data model) — using the LMS's own server-rendered PHP + progressive-JS frontend, not React.
+- Recreates the **visual design and UX** already worked out in the `elevate-gamify-flow` prototype — which is unusually complete (13 prototype admin screens, 8 learner screens — the LMS build has 14 admin sections and 8 learner sections, §0; a working rule builder and a 7-step challenge-builder wizard, a full data model) — using the LMS's own server-rendered PHP + progressive-JS frontend, not React.
 - Explicitly excludes team challenges, per requirements.
 
 Tiga may remain installed and active throughout development; no identifiers below collide with anything Tiga already owns (§6, cross-checked against the Tiga integration-points inspection, including the `_GAMIFICATION` menu-key collision that this revision specifically resolves).
@@ -157,6 +173,8 @@ Stack: TanStack Start/Router + Vite + Tailwind + a **hand-rolled** gamification 
 It is unusually complete: **every** screen the task brief asks about already exists, including a visual rule builder and a 7-step challenge-builder wizard — the only gap is a per-learner admin detail view.
 
 ## 4. Prototype Screen/Component Inventory
+
+*(Prototype inventory. The LMS build has **14 admin sections**, adding Learners and Reports and folding Analytics into Overview, and **8 learner sections**; see §0.5/§0.6.)*
 
 **Learner routes** (`src/routes/`, tab nav Hub/Challenges/Achievements/Badges/Leaderboard/Polls/Quizzes/Activity): `index.tsx` (Hub/dashboard), `achievements.tsx`, `badges.tsx`, `challenges.tsx`, `leaderboard.tsx`, `polls.tsx`, `quizzes.tsx` (with in-modal `QuizRunner`), `activity.tsx`.
 
@@ -246,8 +264,9 @@ LMS Gamification (admin)
 │  ├─ Polls
 │  └─ Quizzes
 ├─ Learners                         — NEW vs. prototype: per-learner gamification profile (§27), incl. manual XP adjustment
-├─ Audit
+├─ Audit & Reporting
 │  ├─ Activity / Transactions       — XP ledger + badge/achievement grants + reversals (incl. the history of manual adjustments)
+│  ├─ Reports                       — centralized report workspace: 8 report types, filters, preview, CSV/Excel/PDF (§11.1)
 │  └─ Event Log                     — raw LMS event stream (debug/traceability, dev-facing)
 └─ Settings
    ├─ General                        — enable toggle, point terminology (singular/plural/symbol, presets, live preview), learner experience
@@ -264,6 +283,13 @@ This mirrors the prototype's Overview/Rewards/Engagement/Audit/Configuration gro
 
 The old `r=adm/gamification/xppoints` route is kept only as a redirect to Settings for old links/bookmarks. A dedicated XP analytics/economy screen may be designed later, but it is not part of the current plan.
 
+**As built (approved UI):**
+- **The grouping above is conceptual.** On screen, the admin area is **one flat pill navigation** in this order: Overview · Rules · Levels · Badges · Achievements · Challenges · Leaderboards · Polls · Quizzes · Learners · Activity / Transactions · Reports · Event Log · Settings. That is **14 sections**.
+- **Active state:** the active section is a filled primary-colour pill.
+- **Overflow:** when the pills don't fit, the row scrolls horizontally, with chevrons and edge fades. It never wraps or clips. At ≤ 767px it becomes a section selector (§0.3).
+- **The prototype's separate Analytics screen is folded into Overview.**
+- **Reports is a first-class section.** The contextual exports on Leaderboards, Activity / Transactions and Event Log **stay**: they export what the admin is looking at in that module. Reports is the centralized reporting workspace. It does not replace them.
+
 ## 10. Learner Information Architecture
 
 ```
@@ -278,7 +304,13 @@ LMS Gamification (learner)
 └─ Activity     — full XP/reward history, filterable by kind
 ```
 
-Matches the prototype's 8-tab nav directly — it's a clean, well-tested IA. (Polls and Quizzes could be merged into one "Polls & Quizzes" tab per the original brief's suggestion; recommend keeping them separate, as the prototype does, since both have enough content to warrant their own screen — flagged as an open question in §41.)
+Matches the prototype's 8-tab nav directly. Polls and Quizzes are **separate tabs** (decided; §41 #6 resolved).
+
+**Navigation convention (approved):**
+- The learner area uses **lightweight underline tabs**, **not pills**. The active item has a primary-colour underline.
+- The aim is for the area to feel like part of the normal LMS learner experience, which is why it differs from the admin pill navigation (§9). Do not unify the two styles.
+- Tabs whose module is switched off in Settings → Modules are hidden: Achievements, Challenges, Leaderboard, Polls, Quizzes.
+- On narrow widths the tabs scroll. At ≤ 767px they become a section selector (§0.3).
 
 ---
 
@@ -286,32 +318,75 @@ Matches the prototype's 8-tab nav directly — it's a clean, well-tested IA. (Po
 
 | Screen | Purpose | Key components | Primary actions | Filters | Modal/drawer | Empty state | Responsive |
 |---|---|---|---|---|---|---|---|
-| Overview | At-a-glance health of the gamification program | 8 MetricCards, XP-over-time chart, "most triggered rules" list, "most earned badges" chips, recent activity table | — (read-only) | Date range | — | "No activity yet" placeholder with setup checklist | Stat grid collapses to 2-col → 1-col |
+| Overview | At-a-glance health of the gamification program | 8 KPI cards (Active learners, Total XP awarded, Badges awarded, Achievements unlocked, Active challenges, Challenge completions, Poll participation, Quiz participation). XP awarded over time chart (period selector). Most triggered rules. Most earned badges. Recent gamification activity. Top learners. | — (read-only) | Chart period | — | "No activity yet" placeholder with setup checklist | Stat grid collapses to 2-col → 1-col |
 | Rules | Manage reward rules | DataTable (name, trigger, status, times triggered), RuleBuilder | Create rule, edit, disable, delete | Search, status | RuleBuilder modal (WHEN/IF/THEN + live summary sentence, §35) | "No rules yet — create your first rule" + CTA | Table → stacked cards on mobile |
 | Levels | Define level ladder | DataTable (number, name, min XP, icon, active), drag-reorder | Create/edit/reorder/deactivate level | — | Level form modal | "Define your first level" | Table stacks |
 | Badges | Manage badge catalog | DataTable/grid (rarity chip, category, XP reward), BadgeCard preview | Create/edit/deactivate badge, upload image | Category, rarity, active | Badge form modal (criteria linked to a Rule) | "No badges yet" | Grid reflows |
 | Achievements | Manage progress-based achievements | DataTable, AchievementCard w/ target | Create/edit/deactivate | Active/inactive | Achievement form modal | "No achievements yet" | Table stacks |
 | Challenges | Manage individual challenges | DataTable (type, status, participants, winner), ChallengeCard | Create (7-step wizard), edit, end early, view participants | Status, type | ChallengeBuilder wizard modal (Details→Trigger→Conditions→Rewards→Eligibility→Schedule→Review, §36) | "No challenges yet — launch one" | Wizard becomes full-screen sheet on mobile |
 | Leaderboards | Configure + preview standings | Config panel (toggles: enabled, show department, anonymize, default period/scope), LeaderboardTable preview | Save config | Period, scope | — | — | Config panel stacks above table |
-| Polls | Manage polls | DataTable w/ live result bars | Create/edit/close poll | Status | Poll form modal (question + options + XP reward) | "No polls yet" | Table stacks |
+| Polls | Manage polls | DataTable with type chip, status, responses; results drawer with result bars | Create/edit/close/delete poll | Search, status | Poll builder modal (§23): type (Single choice / Multiple answers / Rating scale), question, optional description, dynamic options with drag or keyboard reordering, start/end date, XP reward, anonymous voting, show results to learners, live learner preview | "No polls yet" | Table stacks |
 | Quizzes | Manage gamification quizzes | DataTable | Create/edit/close quiz | Status | Quiz form modal (questions, pass score, attempts, XP + perfect bonus) | "No quizzes yet" | Table stacks |
 | Learners *(new)* | Per-learner gamification profile — closes prototype gap | Learner search/list; detail view: XP total, level+progress, badges, achievements, challenge progress, current/longest streak, XP ledger, activity feed | Award XP, deduct XP, award/revoke badge, award/revoke achievement — all logged | Search by name/dept | Manual-adjustment modal (amount + reason, mandatory) | "Select a learner to view their profile" | Detail view becomes single-column stack |
 | Activity / Transactions | Full auditable XP/reward ledger | DataTable (learner, reward, amount, source, rule, tenant, status, date), Inspect drawer | Filter, export, reverse a transaction (admin) | Search, status (Granted/Skipped/Reversed), reward type | Inspect modal (rule, triggering event, conditions evaluated) | "No transactions yet" | Table → cards |
-| Event Log | Raw LMS event stream the plugin has observed (debug/traceability) | DataTable (event, learner, context, rules triggered, result) | — (read-only, dev-facing) | Search, event type | — | "No events observed yet" | Table stacks |
+| Reports *(new vs. prototype)* | Centralized report generation and export, so admins needn't visit several modules (§11.1) | Generate Report form (report type + contextual filter groups), results table | Generate, search, page, export CSV / Excel / PDF | Report type, date range (presets + custom start/end), plus per-report filters (e.g. department, learner, level, event type, transaction type, status) | — | "Choose a report and generate it" / "No records match" | Filter grid 4 → 2 → 1 columns (container queries); custom dates stack when the column is narrow |
+| Event Log | Raw LMS event stream the plugin has observed (debug/traceability) | DataTable (event, learner, context, rules triggered, result) | Inspect, contextual CSV export | Search, event type | Inspect drawer | "No events observed yet" | Table stacks |
 | Settings | Global/tenant configuration, incl. point terminology (singular/plural/symbol, presets, live `3,750 XP` preview) | Grouped form sections per §39 | Save (one page-level save, no separate terminology save) | — | — | — | Sections stack |
+
+### 11.1 Reports
+
+Reports is the centralized reporting workspace (`r=adm/gamification/reports`). Contextual exports elsewhere remain.
+
+- **Architecture:**
+  - `GamificationReports` holds the report definitions and **one query engine**: normalize → dataset → filters → search → sort → page.
+  - The preview and every export run through that same engine, so an export contains exactly the rows the preview matched.
+  - `GamificationReportExporter` writes:
+    - **CSV**: UTF-8 BOM, raw numbers, ISO dates.
+    - **Excel**: `.xlsx` via `ZipArchive`, with a sanitised sheet name.
+    - **PDF**: TCPDF, capped at 1,000 rows, with a note when truncated.
+  - All parameters travel in the URL, validated by `normalize()`. Access is protected by the controller's `view` check. Failures are logged, and the admin is sent back with a friendly message.
+- **Report types (8):**
+  - Learner Summary
+  - XP / Transactions
+  - Badges & Achievements
+  - Challenge Participation
+  - Leaderboard
+  - Quiz Performance
+  - Poll Participation
+  - Gamification Engagement
+- **Filters:** Report type and Date range (presets or custom start/end) apply to every report. Each report adds its own groups from this set:
+  - Department, Learner, Level, Status
+  - Event type, Transaction type, Transaction status (Granted / Skipped / Reversed)
+  - Type, Badge / achievement
+  - Challenge, Participation status
+  - Period, Scope
+  - Quiz, Pass / fail
+  - Poll
+  - Activity type
+  - For example, XP / Transactions uses Date, Department, Learner, Event type, Transaction type and Status.
+- **Results:** search, record count, sortable columns, pagination, and CSV / Excel / PDF export.
+
+| Capability | Status |
+|---|---|
+| UI (form, filters, results, paging, export menu) | COMPLETE (approved) |
+| Query engine (filter/search/sort/page), export parity | COMPLETE (server-side) |
+| CSV / Excel / PDF generation | COMPLETE (server-side) |
+| Data source | UI COMPLETE / BACKEND PENDING: `dataset()`/`filterOptions()` read `GamificationMockData` |
+| Tenant scoping, SQL-level paging, streamed large exports | NOT STARTED |
+| **Overall** | **PARTIAL** |
 
 ## 12. Learner Screen-by-Screen UI Plan
 
 | Screen | Purpose | Key components | Actions | Filters | Empty state | Responsive |
 |---|---|---|---|---|---|---|
-| Hub | Dashboard/entry point | Hero card (level, XP total, progress bar), 4 stat tiles (rank/streak/badges/challenges), featured-challenge card, 7-day streak tracker, mini leaderboard (top 3 + "you"), recent activity list, badge preview strip | "Continue challenge", "Log today's learning" | — | N/A (always has at least zero-state tiles) | Hero + tiles stack to single column |
+| Hub | Dashboard/entry point | Hero card: current level, XP total, progress to next level. 4 stat tiles: Rank, Learning streak, Badges, Achievements. Featured challenge with progress. Seven-day streak. Mini leaderboard (up to 5 + "you"). Recent activity. Recent badges. Dashboard-widget preview. | "Continue challenge" | — | N/A (always has at least zero-state tiles) | Hero + tiles stack to single column |
 | Achievements | Track progress toward achievements | In-progress cards (progress bar, e.g. `7/10`), unlocked history cards | — | — | "No achievements unlocked yet — here's how to start" | Cards stack |
 | Badges | Badge gallery | Tabbed grid (All/Earned/Recently earned/Locked), BadgeCard (rarity, requirement, progress or lock icon) | — | Tab | "No badges yet" | Grid reflows 4→2→1 col |
 | Challenges | Active/upcoming/completed challenges | Tabbed list, ChallengeCard (progress, winner banner, "opens {date}" for scheduled) | Join challenge (if opt-in type), log progress | Tab | "No active challenges — module disabled" or "check back soon" | Cards stack |
 | Leaderboard | Full standings | Period tabs, scope select (+ conditional dept/course sub-select), LeaderboardTable with current-user row always visible (pinned if outside top N) | — | Period, scope | "Leaderboards are disabled" | Table → condensed rows |
-| Polls | Vote in active polls | PollCard, single/multi-choice, animated result bars after vote | Vote | — | "No active polls" | Cards stack |
-| Quizzes | Take gamification quizzes | QuizCard → Modal QuizRunner (intro stats → question stepper → results w/ pass/fail + bonus) | Start quiz, submit answers | — | "No quizzes available" | Modal becomes full-screen |
-| Activity | Full XP/reward history | Filterable list by kind (XP/badge/level/achievement/challenge), icon + title + detail + XP chip + timestamp | Filter | Kind | "No activity yet" | List stacks |
+| Polls | Vote in active polls | PollCard for single choice, multiple answers (with max selections) and rating scale; result bars / average after voting when "show results" is on | Vote | — | "No active polls" | Cards stack |
+| Quizzes | Take gamification quizzes, presented as **engagement cards** rather than formal LMS assessment objects | QuizCard (XP, perfect bonus, pass mark, attempts, best score) → Modal QuizRunner (intro stats → question stepper → results with pass/fail + bonus) | Start quiz, submit answers, view results | — | "No quizzes available" | Modal becomes full-screen |
+| Activity | The **learner's own** reward/activity history. This is not the admin Activity / Transactions ledger, which is an audit tool across all learners. | Filters: All · XP · Badges · Achievements · Levels · Challenges · Quizzes · Polls. Search. Entry: icon + title + description/context + reward/XP where applicable + timestamp. "Load more". | Filter, search, load more | Category, search | "No activity yet" / "No matches" | List stacks |
 
 ## 13. Learner Dashboard Integration
 
@@ -347,8 +422,8 @@ Conceptual schema (no tables created in this phase). All tables carry a nullable
 |---|---|---|
 | `settings` | Terminology + module toggles | tenant_id, tab, field, value |
 | `levels` | Level ladder | tenant_id, number, name, min_xp, icon (Lucide identifier), image, description (max 255 chars), active, sort_order |
-| `user_state` | Cached per-user aggregate (authoritative source is the ledger, §16) | tenant_id, user_id, xp_total, level_id, current_streak, longest_streak, last_qualifying_activity_at |
-| `xp_ledger` | Immutable transaction log | tenant_id, user_id, amount, source_type, source_id, rule_id, event_name, description, created_by (nullable, admin adjustments), created_at, reversal_of_id |
+| `user_state` | Cached per-user aggregate (authoritative source is the ledger, §16) | tenant_id, user_id (unique), xp_total (**effective, never < 0**), xp_earned_total, level_id, current_streak, longest_streak, last_activity_date |
+| `xp_ledger` | Immutable reward transaction log | tenant_id, user_id, entry_type, reward_type (xp/badge/achievement) + reward_ref_id, status (granted/skipped), **amount (requested) / applied_amount (after the non-negative rule) / balance_after**, source_type, source_ref, rule_id, event_name, event_log_id, processed_event_id, course_id, description, reason, context_json, created_by, created_at, reversal_of_id (unique) |
 | `badges` | Badge catalog | tenant_id, name, description (max 255 chars), icon (Lucide identifier, via the shared icon picker), image (optional artwork), category (controlled list), rarity, criteria_rule_id (NULL = manual award only), xp_reward, active, max_obtainable, valid_from/to |
 | `user_badges` | Awarded badges | tenant_id, user_id, badge_id, awarded_at, awarded_by, source_event_id, revoked_at, revoked_by |
 | `achievements` | Achievement catalog | tenant_id, name, description, icon, target, xp_reward, badge_id, active |
@@ -359,7 +434,7 @@ Conceptual schema (no tables created in this phase). All tables carry a nullable
 | `processed_events` | Idempotency ledger (§30) | event_name, source_type, source_id, user_id, dedupe_hash (unique), processed_at |
 | `streak_log` | Daily qualifying-activity log | tenant_id, user_id, activity_date, qualifying_event — unique (user_id, activity_date) |
 | `leaderboard_cache` | Optional materialized ranks | tenant_id, period_type, period_key, user_id, rank, xp, computed_at |
-| `polls` / `poll_options` / `poll_responses` | Poll system | question, options, dates, xp_reward, anonymous, multiple; responses unique (poll_id, user_id) unless multiple |
+| `polls` / `poll_options` / `poll_responses` / `poll_response_options` | Poll system (§23) | polls: type (`single_choice`/`multiple_choice`/`rating_scale`), question, description, max_selections, scale_min/max, start/end, xp_reward, anonymous, show_results, status; options: text, sort_order; responses: one per (poll_id, user_id) — unique — with rating; response_options: (response_id, option_id) unique |
 | `quizzes` / `quiz_questions` / `quiz_options` / `quiz_attempts` / `quiz_answers` | Gamification quizzes | title, questions, correct options (server-only), pass_score, attempts_allowed, xp_reward, perfect_bonus |
 | `notifications` | Durable celebration queue (§14) | tenant_id, user_id, kind, payload_json, shown_at, created_at |
 | `event_log` *(added 2026-09-28; backs the admin Event Log screen)* | Normalised LMS events observed + outcome | tenant_id, event_name, user_id, source_type, source_id, context_json, rules_matched, result, created_at — retention/purge policy required |
@@ -373,7 +448,8 @@ Full table names follow `learning_gamification_<concept>`, e.g. `learning_gamifi
 - **Ledger is authoritative**: every award/deduction is an `xp_ledger` row; `user_state.xp_total` is a cache updated transactionally alongside each ledger insert (same DB transaction), never written independently — never trust an update to the cache column alone.
 - **Formatting**: locale-aware thousands separator (`3,750 XP`), centralized in the same service.
 - **Admin adjustments**: `created_by` set, `description` required, fully auditable (§39), always appear in the learner's own Activity screen labeled appropriately (e.g. "Admin Adjustment").
-- **Reversals**: a reversal is a new ledger row (`reversal_of_id` pointing at the original), never a delete/update of history — preserves the audit trail.
+- **Reversals**: a reversal is a new ledger row (`reversal_of_id` pointing at the original), never a delete/update of history — preserves the audit trail. A unique index on `reversal_of_id` makes a second reversal of the same row impossible.
+- **Non-negative balance (M0 decision 3)**: the effective balance (`user_state.xp_total`) never drops below 0 by default. A deduction or reversal larger than the balance is still recorded with its full requested `amount`; `applied_amount` holds what was actually applied and `balance_after` the resulting effective balance, so the clamp is visible in the audit trail. Levels use the effective balance.
 
 ## 17. Level Architecture
 
@@ -414,6 +490,32 @@ Individual only (no team challenges). `type` enum: `first_to_complete`, `milesto
 
 Question, options, start/end date, active status, one-response-per-user unless `multiple` is set, `anonymous` flag (hides identity in results, not in the response record itself — admins can still audit), `showResults` visibility control, optional XP reward for participation (via the same Reward Engine, trigger `gamification.poll.answered` — see §29, this is a **MISSING EVENT** the plugin itself will emit in-process, not depend on core for).
 
+**Poll types (approved UI, supersedes the single-choice-only concept):**
+
+| Type | Learner input | Server rules (to implement) |
+|---|---|---|
+| `single_choice` — Single choice | exactly one option | one response per learner per poll; option must belong to the poll |
+| `multiple_choice` — Multiple answers | one or more options, up to an optional `max_selections` | one *submission* per learner per poll (the response carries N option rows); respondents are counted separately from option votes; validate 1 ≤ n ≤ max and no duplicate options |
+| `rating_scale` — Rating scale | one rating on the configured scale (UI today: 1–5 stars) | integer within the configured min/max; results show distribution + average |
+
+**Builder fields (approved UI):**
+- type, question, optional description;
+- dynamic options (add/remove, minimum enforced), reordered by drag or Alt+↑/↓;
+- start date, end date;
+- XP reward for participation;
+- anonymous voting;
+- show results to learners;
+- live learner preview.
+
+**Schema implication:** `polls` gains `type`, `description`, `max_selections`, `scale_min`, `scale_max`, `show_results`, `anonymous`. `poll_options` gains `sort_order`. `poll_responses` stores one row per response (`poll_id`, `user_id`, unique per tenant) with its choices in `poll_response_options` (response_id, option_id), plus `rating` for rating scale.
+
+**Integrity rules:**
+- A unique `(poll_id, user_id)` on the response table enforces one submission per learner, including for Multiple answers.
+- Participation XP goes through the Reward Engine with dedupe key `poll:{id}:user:{id}`.
+- Status and date window are validated server-side.
+
+**Status:** all three types and every builder control are **UI COMPLETE / BACKEND PENDING**. Nothing is persisted, and votes are recorded only in the page. The rating scale is fixed at 1–5 in the UI; a configurable scale is a schema option, not yet a UI control.
+
 ## 24. Gamification Quiz Architecture
 
 Deliberately lightweight — **not** a reimplementation of the LMS's formal Test/Assessment module (`appLms/modules/test/`, `lms.test.complete` event, `_object_test` content type). Where the boundary sits:
@@ -426,6 +528,22 @@ Deliberately lightweight — **not** a reimplementation of the LMS's formal Test
 | Attempts/proctoring | Full LMS proctoring integration possible | Simple attempt-count limit, no proctoring |
 
 Fields: title, description, questions (single/multiple choice), correct answers (server-side only, never sent to client — §33), XP reward, pass threshold, perfect-score bonus, attempts allowed, start/end date, optional badge/achievement reward, optional leaderboard inclusion.
+
+**Learner UI (approved):**
+- Quizzes are listed as **engagement cards** (XP, perfect bonus, pass mark, attempts used / allowed, best score), not as LMS course test objects.
+- Taking a quiz opens the modal Quiz Runner: intro → question stepper → results.
+- The Gamification Quiz / Forma LMS Test distinction in the table above **remains authoritative**.
+
+**Security requirement (non-negotiable):** correct answers must **never** reach the learner browser.
+- The runner receives questions and options only.
+- Each attempt is started server-side (the attempt row is created and the attempt limit checked in a transaction).
+- Answers are submitted to the server, which scores the attempt, decides pass/fail and the perfect-score bonus, and awards XP through the Reward Engine with dedupe key `quiz_attempt:{id}`.
+- The response returns only the result, plus per-question feedback if the quiz allows it after submission.
+
+**Current state (audit 2026-09-29): NOT CORRECTED.**
+- `Features/appLms/views/gamification/quizzes.php` embeds each quiz's full `questions` array, **including `correct`**, in a `<script type="application/json">` block.
+- `gamification-learner.js` scores in the browser and computes XP and the bonus there.
+- This is acceptable only while no real XP exists. It is scheduled as core Phase 6 work (§40, §45) and must be fixed before quiz XP goes live.
 
 ## 25. Rule Engine Architecture
 
@@ -519,7 +637,7 @@ Reuse the existing mechanism entirely — **no new tenant system**:
 - Current tenant: `TenantContext::resolve()`/`id()` (session → cookie → SSO token → subdomain precedence) — Gamification services call this the same way core services do, never re-deriving tenant id themselves.
 - **Every Gamification table gets a nullable `tenant_id INT`**, filtered via the existing `getTenantQuery($table, $alias)` helper (`multitenancy/lib.tenant_utils.php`) appended to hand-built SQL — the same pattern every other tenant-scoped table in the LMS uses. `NULL` is the Enterprise/single-tenant sentinel (matching the confirmed convention — **not** `0`).
 - Write-side: after inserts, call the existing `updateTenantIdAfterInsert()` counterpart, consistent with core code.
-- **Ownership decision — definitions are tenant-owned, not globally shared.** Rules, levels, badges, achievements, challenges, polls, and quizzes are each configured per-tenant (an admin in one tenant never sees or edits another tenant's badge catalog), matching how `learning_course`/`learning_catalogue` etc. already behave. This is the safer default recommended by the tenancy inspection (no cross-tenant definition-sharing mechanism exists elsewhere in the LMS to model a "global with tenant override" approach on) — **flagged for explicit confirmation in §41**, since "globally shared definitions" was raised as an option in the brief and is a one-line decision that ripples through every table's `tenant_id` semantics.
+- **Ownership decision — definitions are tenant-owned, not globally shared.** Rules, levels, badges, achievements, challenges, polls, and quizzes are each configured per-tenant (an admin in one tenant never sees or edits another tenant's badge catalog), matching how `learning_course`/`learning_catalogue` etc. already behave. This is the safer default recommended by the tenancy inspection (no cross-tenant definition-sharing mechanism exists elsewhere in the LMS to model a "global with tenant override" approach on) — **confirmed in M0 (2026-09-29, §46)**: definitions are tenant-owned, Cloud rows carry the tenant id, Enterprise rows are `tenant_id IS NULL` (never 0).
 - On Enterprise (non-cloud) installs, every query naturally resolves to `tenant_id IS NULL` and the plugin behaves as fully single-tenant with zero special-casing — this is inherent in `getTenantQuery()`'s existing behavior, not something the plugin needs to implement itself.
 
 ## 32. MySQL/MSSQL Compatibility Considerations
@@ -636,6 +754,7 @@ Backend services — listed in §37. Frontend component mapping (prototype name 
 | `ActivityTimeline` | `views/gamification/activity/_timeline.php` |
 | `StreakIndicator` | `partials/_streak.php` |
 | `PollCard` / `QuizCard` | `partials/_poll-card.php`, `_quiz-card.php` |
+| `Shell.tsx` nav (TopBar / LearnerShell / AdminShell) | `gmf_section_nav($items, $active, $route, $label, $variant)` in `gamification-view-helpers.php` plus `initSectionNav` in `gamification-core.js` and `.gmf-section-nav` CSS. `'tabs'` = **learner underline navigation**; `'pills'` = **admin pill navigation**. Horizontal scroll with chevrons and fades on overflow; a section selector at ≤ 767px (§0.3). Built, approved. |
 | `RewardToast` / `ToastStack` | `js/toast.js` (AJAX-polled, §14) + `partials/_toast.php` (server-rendered fallback for no-JS) |
 | *(new)* Icon picker | One shared "Choose an icon" modal (`partials/_icon-picker.php`, included once per page by `_page-close.php`) + `gmf_icon_field()` field helper + `js/gamification-icon-picker.js` (`window.Gamification.iconPicker.open({value, title, subtitle, onSelect})`). Used by Levels today; Badges/Achievements/Challenges reuse it rather than typing Lucide names. Stores the Lucide identifier only (e.g. `crown`). The icon list `js/gamification-icon-registry.js` is generated by `tools/build-icon-registry.js` from `lucide-static` at the **same version as the LMS's own `templates/standard/script/lucide.min.js`**, so it only offers icons the LMS can render; re-run it when the LMS upgrades Lucide. Server-side validation (Phase 3+) should check submitted icon names against the same list. |
 
@@ -652,7 +771,7 @@ All settings tenant-aware via the same `tenant_id` convention (§31).
 
 ## 40. Recommended Implementation Phases
 
-### 40.1 Revised roadmap and status (2026-09-28)
+### 40.1 Revised roadmap and status (re-verified 2026-09-29 at `3f1fc870`)
 
 Phase 2 was widened in practice. Besides the shell, it produced the complete approved UI for all 22 screens, including Reports and the server-side export engine. Some work planned for later phases (Admin analytics UI, Learner admin UI, UX polish) is therefore already done at UI level. The remaining phases are regrouped by **backend dependency** rather than by screen:
 - Nothing can persist until schema and a tenant-scoped data layer exist.
@@ -663,16 +782,16 @@ Phase 2 was widened in practice. Besides the shell, it produced the complete app
 |---|---|---|---|---|
 | 1 | Discovery & Architecture | **COMPLETE** | — | This document |
 | 2 | Plugin Shell & Approved UI | **COMPLETE** (UI) | 1 | Shell, menus, ACL, settings registration, all 14 admin and 8 learner screens over `GamificationMockData`, Reports engine and exports. Dashboard widget exists as a Hub preview only (§13). |
-| **3** | **Data Foundation & Reward Engine** *(next, §46)* | **NOT STARTED** | 2 | Full schema (both drivers), autoloader, tenant-scoped data layer, Settings persistence, Reward Engine (ledger, balances, levels, idempotency, reversals, audit), persisted Levels/Badges/Achievements admin, Learners manual adjustments. XP-, level-, badge- and achievement-based screens and Reports datasets move to real data. PHPUnit harness. |
-| 4 | Rules & LMS Event Integration | NOT STARTED | 3 | `Event.php` listeners, event normalisation, Event Log capture, Rule persistence, `ConditionEvaluator`, rule frequency, cooldown and max-per-learner, achievement progress from events |
+| **3** | **Backend Foundation — Schema, Tenant-Aware Data Layer, Reward Engine & Rule Engine Core** *(current, §46)* | **IN PROGRESS**: M0 COMPLETE, M1 COMPLETE (awaiting review/commit), M2–M10 NOT STARTED | 2 | Full schema (both drivers). Autoloader. Tenant-scoped data layer. `manage` + CSRF write guards. Settings/terminology persistence. Reward Engine (immutable ledger, balances, levels, badges, achievements, idempotency, reversals, audit, notification enqueue). Rule repository, `ConditionEvaluator`, `RuleEngine`, frequency/cooldown/max-per-learner. Persisted Levels/Badges/Achievements/Rules admin. Learners manual adjustments. XP/level/badge/achievement read paths and matching Reports on real data. PHPUnit from the first milestone. |
+| 4 | LMS Event Integration | NOT STARTED | 3 | Thin `Event.php` listeners → payload normalisation → `RuleEngine` → `RewardEngine`. Event Log capture. Achievement progress from events. Listener failure isolation. Replay/duplicate tests against real LMS actions. |
 | 5 | Challenges & Streaks | NOT STARTED, streak job **BLOCKED** (§41 #8) | 3, 4 | Challenge persistence and lifecycle, join/progress, race-safe winners, streak log, streak-break job |
 | 6 | Polls & Gamification Quizzes | NOT STARTED | 3 (4 optional) | Poll and quiz persistence, server-side vote and attempt integrity, server-side scoring (answers never sent to client), participation XP and perfect bonus through the Reward Engine |
 | 7 | Leaderboards at scale | NOT STARTED (basic ledger-based ranking arrives in Phase 3) | 3 | Period/scope ranking from ledger, "always show me", privacy/anonymise, department and course scope, optional `leaderboard_cache`, load testing, server-side standings export |
-| 8 | Notifications & Dashboard Widget | NOT STARTED, widget **BLOCKED** (§13) | 3–6 | `notifications` table, polling endpoint, celebration toasts, real LMS-homepage widget |
+| 8 | Notifications delivery & Dashboard Widget | NOT STARTED, widget **BLOCKED** (§13) | 3–6 | Rows are already enqueued by the Phase 3 Reward Engine. This phase adds the polling endpoint, race-safe mark-shown, celebration toasts and the real LMS-homepage widget. |
 | 9 | Tenant Verification, Security & Performance Hardening | NOT STARTED | all | Cross-tenant tests, CSRF/permission audit, index review, large-dataset tests, MySQL + MSSQL regression, mock-data retirement, translation strings |
 | 10 | Release Readiness | NOT STARTED | 9 | Upgrade path (`update.sql`), uninstall data policy, docs, admin guide, final UX pass |
 
-Mapping from the original numbering (§40.2): old 3+4 (+ parts of 6 and 12) → new 3; old 5 → 4; old 7 → 5; old 9 → 6; old 8 → 7; old 10+11 → 8; old 13+14 → 9; old 15 → 10 (mostly done at UI level).
+Mapping from the original numbering (§40.2): old 3+4 (+ parts of 5, 6 and 12) → new 3; old 5 (event wiring) → 4; old 7 → 5; old 9 → 6; old 8 → 7; old 10+11 → 8; old 13+14 → 9; old 15 → 10 (mostly done at UI level).
 
 ### 40.2 Original phase plan (Phase 1, kept for reference)
 
@@ -706,7 +825,7 @@ Mapping from the original numbering (§40.2): old 3+4 (+ parts of 6 and 12) → 
 8. **Scheduler task registration** — exact file (`appCore/tasks.php`/`scheduler/scheduler.php`, not fully traced) needs inspection before Phase 7 wires `StreakBreakTask`.
 9. **`core.user.registered` is marked deprecated upstream** — verify it still fires reliably before relying on it for a "welcome" reward, or use `lms.course_user.created`/first-login detection instead.
 
-**Status update (2026-09-28):**
+**Status update (2026-09-28, re-verified 2026-09-29):**
 - #2 dashboard widget: **BLOCKED / deferred** to Phase 8 (§13).
 - #4 CSRF: core pattern found, `Util::getSignature()` (for example `appCore/controllers/MediagalleryAdmController.php`). Adopt it in Phase 3 for every POST.
 - #6 Polls vs Quizzes: **RESOLVED**, separate tabs (built).
@@ -716,14 +835,16 @@ Mapping from the original numbering (§40.2): old 3+4 (+ parts of 6 and 12) → 
   - (b) lazy break detection on the learner's next qualifying event or page load (no scheduler, but streaks only update when the learner returns);
   - (c) an approved plugin-task hook in `Kernel.php`.
   Decide before Phase 5.
-- #1 Tenant ownership: **still open — must be confirmed before Phase 3**, since it fixes every table's `tenant_id` semantics.
+- #1 Tenant ownership: **RESOLVED (M0, 2026-09-29)**. Definitions are tenant-owned. Cloud `tenant_id = current tenant`; Enterprise `tenant_id IS NULL`, never 0 (§46 M0).
 
 New items:
 
-10. **Settings storage.** Six settings are already registered as core `%adm_setting` rows via `addSetting()`, which are **not tenant-scoped**. The plan (§15, §39) wants a tenant-scoped `learning_gamification_settings` table. Decide in Phase 3: keep global core settings for install-level switches (`Enable_Gamification`) and move per-tenant configuration to the plugin table. Recommended.
+10. **Settings storage — RESOLVED (M0):** dedicated tenant-aware `learning_gamification_settings` table, seeded from the six existing settings (§46 M0). Original note: six settings are already registered as core `%adm_setting` rows via `addSetting()`, which are **not tenant-scoped**. The plan (§15, §39) wants a tenant-scoped `learning_gamification_settings` table. Decide in Phase 3: keep global core settings for install-level switches (`Enable_Gamification`) and move per-tenant configuration to the plugin table. Recommended.
 11. **Mock-data retirement strategy.** Screens should switch to repositories feature by feature, with no mixed mock/real data on one screen. A screen that is still mock-backed must keep a visible "Preview data" marker so admins never mistake it for live data.
-12. **Quiz answer exposure.** The learner Quizzes page currently ships correct answers to the browser and scores there. That is acceptable for a UI prototype and not acceptable once XP is real (§33). Phase 6 must move scoring server-side.
+12. **Quiz answer exposure — still open at `3f1fc870`.** The learner Quizzes page ships correct answers to the browser and scores there. That is acceptable for a UI prototype and not acceptable once XP is real (§24, §33). Phase 6 must move scoring server-side, before any quiz XP is awarded.
 13. **Permission split.** `manage` is registered but never checked. Every Phase 3+ write action must require `manage`; `view` stays read-only.
+14. **Rule vocabulary before event wiring.** Phase 3 builds `RuleEngine`/`ConditionEvaluator` against a *normalised* event shape (`name`, `user_id`, `tenant_id`, `source_type`, `source_id`, `occurred_at`, `attributes`). The trigger list and condition fields the Rules builder offers (currently mock `ruleBuilderDefinition()`) must be pinned to that vocabulary in Phase 3, so Phase 4 listeners only have to map raw LMS payloads onto it.
+15. **Poll schema covers all three types.** Single choice, Multiple answers and Rating scale (§23) need `type`, `max_selections`, `scale_min`/`scale_max` and a response/choice split. They are created in the Phase 3 schema, even though poll processing is Phase 6.
 
 ## 42. Files Likely to Be Created
 
@@ -752,9 +873,10 @@ No deletions, refactors, or behavioral changes to Tiga or any other existing plu
 **Status (2026-09-28):**
 - #1, #2, #7 and #8 are **resolved**: Phase 2 was built as server-rendered PHP with progressive JS, and Polls and Quizzes are separate tabs.
 - #4 is **deferred** (§13).
-- Still open: #3 tenant ownership (**required before Phase 3**), #5 forum scope (before Phase 4), #6 notification mechanism (before Phase 8).
+- #3 tenant ownership: **RESOLVED (M0)**. Still open: #5 forum scope (before Phase 4), #6 notification mechanism (before Phase 8).
 - New, required before Phase 3: settings storage (§41 #10).
 - New, required before Phase 5: streak scheduler option (§41 #8).
+- Re-verified 2026-09-29: unchanged. **Phase 3 is gated only on the M0 decisions (§46)**, chiefly #3 tenant ownership and settings storage.
 
 ---
 
@@ -773,8 +895,9 @@ Nothing in this list is a defect in the current Phase 2 code. The code writes no
 | Enterprise `tenant_id = NULL` | n/a | `NULL` = Enterprise sentinel. Unique constraints that include `tenant_id` must not rely on NULL equality: MySQL allows duplicate NULLs, while MSSQL allows only one NULL per unique index unless filtered. Use filtered unique indexes on MSSQL, or exclude `tenant_id` from uniqueness where `user_id` already implies it. | Phase 3 (schema) |
 | Authorization | `view` only | Writes require `manage`. Learners can only act on themselves. No admin-only data on learner routes. | Phase 3 |
 | CSRF | No POSTs | `Util::getSignature()` on every POST. No GET side effects. | Phase 3 |
-| Poll vote integrity | Client-side only | Unique `(poll_id, user_id[, option_id])` per poll type. Date and status checked server-side. Participation XP once. | Phase 6 |
-| Quiz attempt integrity | Client-side scoring, answers exposed | Server-side scoring. Correct answers never rendered. Attempt count enforced in a transaction. Perfect bonus computed server-side. | Phase 6 |
+| Poll vote integrity | Client-side only (all 3 types) | Unique `(poll_id, user_id)` response, plus unique `(response_id, option_id)` choices. Multiple answers: 1 ≤ n ≤ `max_selections`. Rating within scale. Date and status checked server-side. Participation XP deduped. | Schema: Phase 3. Processing: Phase 6. |
+| Quiz attempt integrity | Client-side scoring; **answers exposed (unchanged at `3f1fc870`)** | Server-side scoring. Correct answers never rendered. Attempt count enforced in a transaction. Perfect bonus computed server-side. | Schema: Phase 3. Processing: **Phase 6, before any quiz XP**. |
+| Parameterized SQL | No SQL in the plugin yet | Core `sql_query()`/`DbConn` has **no bound parameters**: it is escape-based, and `DbConn::parse_query()` handles only table-prefix and `%`-type tags. The plugin `Db` wrapper must expose one typed-placeholder API: ints cast, strings escaped via the active driver's `escape_string`, identifiers from a whitelist, `IN (...)` lists built by the helper. No string concatenation of request values anywhere. Transactions via `sql_start_transaction()`/`sql_commit()`/`sql_rollback()`. | Phase 3 (M2) |
 | Manual reward auditing | Demo toast | Mandatory reason, `created_by`, `audit_log` row with before/after, visible in Activity. | Phase 3 |
 | Transaction reversals | Not wired | Reversal = new ledger row with `reversal_of_id`. Unique on `reversal_of_id` so a row can't be reversed twice. Level recomputed. | Phase 3 |
 | Event logging | Mock | Capture normalised events with outcome (matched rules, skipped reason). Retention/purge policy. | Phase 4 |
@@ -788,159 +911,328 @@ Nothing in this list is a defect in the current Phase 2 code. The code writes no
 | Historical data | n/a | No backfill in v1: gamification starts counting from activation. Any backfill needs a separate, explicit, idempotent import task. | Decision, Phase 4 |
 | Automated tests | None | PHPUnit for services (ledger math, levels, idempotency, reversal, tenant scope, permission). Integration tests per driver. Keep manual UI checks. | Phase 3 onward |
 
-**Conclusion:** none of these blocks starting Phase 3. Several (idempotency schema, tenant NULL uniqueness, `manage` permission, CSRF, audit) must be **designed into Phase 3** rather than retrofitted, because they shape the schema and the Reward Engine API. They are listed as explicit Phase 3 acceptance criteria below.
+**Conclusion (re-verified 2026-09-29):** none of these blocks starting Phase 3. Several (idempotency schema, tenant NULL uniqueness, `manage` permission, CSRF, audit) must be **designed into Phase 3** rather than retrofitted, because they shape the schema and the Reward Engine API. They are listed as explicit Phase 3 acceptance criteria below.
 
-## 46. Next Phase — Phase 3: Data Foundation & Reward Engine
+## 46. Next Phase — Phase 3: Backend Foundation — Schema, Tenant-Aware Data Layer, Reward Engine & Rule Engine Core
+
+*Re-derived from the 2026-09-29 audit at `3f1fc870`: the UI is complete and nothing below it exists. This phase contains no UI redesign work.*
 
 ### Objective
 
-Replace the mock layer under the XP economy with a real, tenant-aware, database-backed foundation. The target is that an admin can award or deduct XP, badges and achievements, and learners and admins then see correct, persisted, auditable results everywhere those numbers appear. That covers Hub, Activity, Badges, Achievements, Leaderboard (basic), admin Learners, Activity, Overview KPIs and the related Reports.
+Replace the mock layer under the XP economy with a real, tenant-aware, database-backed foundation.
+- **Admin:** can configure Levels, Badges, Achievements, Rules and Settings, and can award, deduct and reverse rewards manually.
+- **Learners and admins:** see correct, persisted, auditable results everywhere XP, levels, badges and achievements appear.
+- **Rule engine:** can evaluate normalised events idempotently. Phase 4 then only has to connect real LMS events.
 
 ### Why this phase comes next
 
-- Every remaining feature (rules, events, challenges, streaks, polls, quizzes, notifications, widget) **awards through the Reward Engine and reads the ledger**. Building any of them first would mean building on mock data, or duplicating reward logic.
-- The UI is complete and approved. More UI would only widen the mock surface that must later be replaced.
-- The architectural requirements in §45 are cheapest now, before any production data exists. The schema can still be designed whole, with no migration debt.
-- Event integration (old Phase 5) is deliberately **not** in this phase. It needs a working, idempotent engine to call and a real Event Log to write to. Doing it next keeps each phase testable on its own.
+- Every remaining feature awards through the Reward Engine and reads the ledger: events, challenges, streaks, polls, quizzes, notifications and the dashboard widget. Building any of them first means more mock data or duplicated reward logic.
+- The UI is approved. More UI would only widen the mock surface.
+- Security and integrity requirements (§45) shape the schema and the engine API: tenant NULL uniqueness, idempotency keys, immutable ledger, `manage` permission, CSRF, typed SQL. They are cheapest to build now, before any production data exists.
+- **Real LMS events stay out of this phase** (Phase 4). Listeners must call a finished, tested `RuleEngine` → `RewardEngine` chain. They must never contain reward logic.
 
 ### Existing foundation to reuse
 
-- **Plugin plumbing:** `Plugin.php` lifecycle, request routing and ACL roles. Routes and menus don't change.
-- **Views:** all approved views. Their data shapes are documented by `GamificationMockData` methods. **Repositories should return the same array shapes**, so views change minimally or not at all.
-- **Reports:** `GamificationReports` query engine and exporter. Only `dataset()` and `filterOptions()` switch to repositories.
-- **Admin JS:** modals, validation and editors in `gamification-admin.js`. Replace `demoSave()` calls with real submissions, keeping the same validation and toasts.
+- **Plugin plumbing:** `Plugin.php` lifecycle, routes, menus and ACL roles. No new routes are needed except POST/JSON actions on the existing controllers.
+- **Approved views, unchanged:** repositories return **the same array shapes** the `GamificationMockData` methods return today.
+- **Reports:** `GamificationReports` engine and `GamificationReportExporter`. Only `dataset()`/`filterOptions()` change.
+- **Admin JS:** validation, modals and toasts in `gamification-admin.js`. `demoSave()` is replaced by real submissions.
 - **Core helpers:**
-  - `multitenancy/lib.tenant_utils.php` (`getTenantQuery()`, `updateTenantIdAfterInsert()`)
-  - `db/DbHelper.php` (`sql_get_limit()`, date and quoting helpers)
-  - `Util::getSignature()` for CSRF
-  - `checkPerm()`
+  - `multitenancy/lib.tenant_utils.php` (`getTenantQuery()`, `updateTenantIdAfterInsert()`) and `TenantContext`;
+  - `db/DbHelper.php` (`sql_query`, `sql_limit_query`, `sql_insert_id`, `sql_escape_string`, `sql_start_transaction`/`sql_commit`/`sql_rollback`);
+  - `Util::getSignature()` (CSRF);
+  - `checkPerm()`.
 - **Precedent:** `plugins/KnowledgeAssistant/db/{mysqli,mssql}/*.sql` for plugin schema conventions.
 
-### Outstanding features delivered
+### Major components (files expected)
 
-- Settings persisted (terminology, module toggles, notification prefs, leaderboard privacy). Terminology read everywhere through `TerminologyService`, replacing `GamificationMockData::terminology()`.
-- Levels CRUD persisted, with the ladder applied to real balances.
-- Badges and Achievements catalog CRUD persisted. Icon names are validated server-side against the registry. Badge artwork upload is either in this phase or explicitly deferred, decided in M0.
-- Manual XP award/deduct, badge award/revoke and achievement award/revoke from Learners, through the Reward Engine, with mandatory reason and audit.
-- Transaction reversal from Activity / Transactions.
-- Real ledger-backed learner Activity, Hub stats, Badges and Achievements (earned state), and basic Leaderboard (all-time, month and week; global and department).
-- Admin Overview KPIs and XP chart from real data. Mock-only analytics tiles are hidden or marked "Preview data".
-- Reports datasets from real data: XP / Transactions, Levels, Badges & Achievements, Leaderboard, Learner summary. Challenge, Quiz and Poll reports stay mock and are marked "Preview data".
-- Transactions CSV export moved server-side, reusing `GamificationReportExporter`.
+| Area | Files (under `plugins/Gamification/`) | New / modified |
+|---|---|---|
+| Schema | `db/mysqli/{install,uninstall,update}.sql`, `db/mssql/{install,uninstall,update}.sql` (activate/deactivate stay no-ops) | Modified |
+| Lifecycle | `Plugin.php` (autoloader, seed defaults, `update()`), `manifest.xml` (0.2.0) | Modified |
+| Infrastructure | `src/bootstrap.php` (autoloader); `src/Infrastructure/Db.php` (typed placeholders, transactions, unique-violation detection per driver); `src/Infrastructure/TenantScope.php`; `src/Infrastructure/RequestGuard.php` (`manage` + CSRF + JSON errors) | New |
+| Repositories | `src/Repositories/{Settings,Level,Badge,Achievement,Rule,Ledger,UserState,UserBadge,UserAchievement,ProcessedEvent,Audit,Notification,LearnerDirectory}Repository.php` | New |
+| Services | `src/Services/{TerminologyService,SettingsService,LevelService,BadgeService,AchievementService,AuditService,NotificationService,RewardEngine,ConditionEvaluator,RuleEngine}.php`, `src/Domain/NormalizedEvent.php`, `src/Domain/RewardSpec.php` | New |
+| Controllers | `GamificationAdmController.php`: POST/JSON write actions (settings, levels, badges, achievements, rules, learner adjustments, reversal, profile fetch, transactions CSV); read actions switch to services. `GamificationLmsController.php`: read actions switch to services. | Modified |
+| Reports | `src/Support/GamificationReports.php`: `dataset()`/`filterOptions()` via repositories for the migrated reports; others marked preview | Modified |
+| Views / JS | Only data wiring: `gamification-admin.js` (`demoSave` → fetch with CSRF, server-error display), "Preview data" marker partial, Learners per-profile fetch | Modified |
+| Mock data | `GamificationMockData.php`: methods removed as each screen migrates; kept only for Challenges, Polls, Quizzes, Event Log, Leaderboards config until their phases | Modified |
+| Tests | `tests/bootstrap.php`, `tests/Unit/*`, `tests/Integration/*` (MySQL + MSSQL), `phpunit.xml.dist` | New |
+| Event.php | **Unchanged** (no listeners until Phase 4) | — |
 
 ### Backend work
 
-- **Autoloader:** add `spl_autoload_register` for `Plugin\Gamification\` → `src/`, replacing the growing list of `require_once` calls.
-- **Data layer:**
-  - `src/Support/Db.php`: thin wrapper over core `sql_query`, with transactions and driver detection.
-  - `src/Support/TenantScope.php`.
-  - `src/Repositories/*`: Settings, Levels, Badges, Achievements, Ledger, UserState, UserBadges, UserAchievements, ProcessedEvents, Audit, and a Learner directory joined to core users/orgchart.
-- **Services:**
-  - `TerminologyService`, `SettingsService`.
-  - `RewardEngine::grant()` / `reverse()`: the single entry point for all awards.
-  - `XpService`, `LevelService::recompute()`, `BadgeService`, `AchievementService` (manual award and progress API, which Phase 4 will call).
-  - `AuditService`.
-- **Controllers:**
-  - POST actions for each write, each requiring `manage` plus a CSRF check.
-  - JSON responses for the existing modals.
-  - Redirect-after-POST where a form posts.
-  - Read actions call services instead of `GamificationMockData`.
-- **Mock data:** retire `GamificationMockData` methods screen by screen. Keep the class only for the still-mock areas (rules, challenges, polls, quizzes, event log) until their phases.
+1. **Schema:** the full §15 model, both drivers, created once so later phases need no `ALTER` on live data. That includes the poll/quiz/challenge/streak/notification/event-log tables that are wired later.
+2. **Tenant-aware data layer:**
+   - Every table has a nullable `tenant_id`.
+   - **Cloud → `tenant_id = <current tenant>`, Enterprise → `tenant_id IS NULL`. Never `0`.**
+   - The tenant comes only from `TenantContext`, never from the request.
+   - Every repository query goes through `TenantScope`.
+3. **`Db` wrapper:** typed placeholders only (§45 "Parameterized SQL"). One place detects the unique-violation error code for each driver (MySQL 1062; MSSQL 2627/2601).
+4. **RewardEngine** is the only writer of `xp_ledger`, `user_state`, `user_badges`, `user_achievements` and `notifications`. `grant(userId, RewardSpec, source, dedupeKey)` runs in one transaction:
+   1. insert `processed_events`;
+   2. insert the ledger row(s);
+   3. `UPDATE user_state SET xp_total = xp_total + ?`;
+   4. `LevelService::recompute`;
+   5. badge/achievement grant;
+   6. `NotificationService::enqueue`;
+   7. `AuditService` entry for manual actions.
+
+   `reverse(ledgerId, actor, reason)` adds a linked negative row. A unique `reversal_of_id` stops a row being reversed twice. The ledger is **immutable**: no UPDATE or DELETE paths.
+5. **Rule Engine core:**
+   - `RuleRepository` (CRUD, status).
+   - `ConditionEvaluator`: `{field, operator, value}` against `NormalizedEvent->attributes`, whitelisted operators, no `eval`.
+   - `RuleEngine::evaluate(NormalizedEvent)`: matching active rules, frequency (`once`/`once_per_course`/`once_per_day`/`once_per_achievement`/`repeatable`), `cooldown_hours`, `max_per_learner`. It builds the dedupe key, calls `RewardEngine::grant`, and updates `times_triggered`/`last_triggered_at`.
+   - Tested with synthetic events.
+6. **Write endpoints:** each one requires `manage`, a valid CSRF signature, POST, server-side validation (lengths, ranges, icon names against the registry, enums) and a transaction. The response is JSON.
+7. **Settings:** `Enable_Gamification` stays a global core setting. Per-tenant configuration goes in `learning_gamification_settings` (pending M0). `TerminologyService` replaces `GamificationMockData::terminology()` everywhere, including `gmf_toast_container()`.
 
 ### Frontend work
 
-- Replace `demoSave()` with `fetch` POSTs, including the CSRF token, for Settings, Levels, Badges, Achievements, Learners adjustments and Transaction reversal. Show real success and error toasts, and handle server validation errors inline.
-- Learners profile loads per learner from the server instead of embedding every profile in `data-profiles`, which doesn't scale.
-- A "Preview data" marker on screens and report types that remain mock.
-- No redesigns. Approved layouts stay as they are.
+- Replace `demoSave()` with real POSTs (with CSRF token) for:
+  - Settings;
+  - Levels, Badges, Achievements, Rules;
+  - Learners award/deduct/award/revoke;
+  - transaction reversal.
+
+  Server validation errors are shown inline, with real success/error toasts.
+- Learners loads one profile per request instead of embedding all of them.
+- Activity / Transactions CSV moves to a server export that reuses `GamificationReportExporter`. The contextual export stays in place.
+- Screens and report types that are still mock show a visible **"Preview data"** marker.
+- **No layout or navigation changes.** Learner underline tabs and admin pills stay exactly as approved (§0.3).
 
 ### Database / migration work
 
-`db/{mysqli,mssql}/install.sql` creates the **full** §15 schema now, even for tables whose features arrive later, so later phases don't need risky `ALTER`s on live data. `uninstall.sql` drops them, subject to the data-retention decision.
-
-Tables:
-- **Wired in Phase 3:** `settings`, `levels`, `user_state`, `xp_ledger`, `badges`, `user_badges`, `achievements`, `user_achievements`, `processed_events`, `audit_log`.
-- **Created now, wired later:** `rules`, `challenges`, `challenge_participants`, `streak_log`, `polls*`, `quizzes*`, `notifications`, `event_log`, `leaderboard_cache`.
-
-Schema requirements:
-- Indexes and unique constraints per §35 and §45, including `processed_events.dedupe_hash` unique and `xp_ledger.reversal_of_id` unique.
-- Portable types (§32). Idempotent `CREATE TABLE IF NOT EXISTS` / `IF OBJECT_ID(...) IS NULL`.
-- Seed default levels and settings on install, per tenant or for the NULL (Enterprise) tenant.
-- Bump `manifest.xml` to `0.2.0`.
+- **Tables:**
+  - Wired now: `settings`, `levels`, `user_state`, `xp_ledger`, `badges`, `user_badges`, `achievements`, `user_achievements`, `rules`, `processed_events`, `audit_log`, `notifications` (enqueue only).
+  - Created now, wired later: `challenges`, `challenge_participants`, `streak_log`, `polls`/`poll_options`/`poll_responses`/`poll_response_options` (all three poll types, §23), `quizzes`/`quiz_questions`/`quiz_options`/`quiz_attempts`/`quiz_answers`, `event_log`, `leaderboard_cache`.
+- **Indexes and constraints:** per §35 and §45, including:
+  - unique `processed_events.dedupe_hash`;
+  - unique `xp_ledger.reversal_of_id`;
+  - `(tenant_id, user_id, created_at)` on the ledger;
+  - unique `(tenant_id, user_id)` on `user_state` (filtered on MSSQL for NULL tenant);
+  - unique `(poll_id, user_id)` on responses.
+- **Idempotent DDL:** MySQL `CREATE TABLE IF NOT EXISTS`; MSSQL `IF OBJECT_ID(N'...') IS NULL`.
+- **Seeds:** default levels and settings for the Enterprise (NULL) tenant on install. Cloud tenants are seeded lazily on first access.
+- **Uninstall:** follows the M0 data-retention decision. `update.sql` is started for future versions, and the manifest is bumped to 0.2.0.
 
 ### Event integration work
 
-None in this phase, by design. The engine exposes `grant()` with a `source` and `dedupe` key contract that Phase 4 listeners will call. `Event.php` stays empty.
+**None in this phase, by design.** `NormalizedEvent` and `RuleEngine::evaluate()` are the contract that Phase 4 listeners will call:
+
+LMS event → `Event.php` → Listener (normalise only) → `RuleEngine` / `ChallengeEngine` / `StreakService` → `RewardEngine`
+
+`Event.php` stays empty until then.
 
 ### API requirements
 
-No REST endpoints (§36). All logic lives in services callable without HTTP. Controller JSON actions are internal to the admin UI.
+No public REST API (§36). All logic lives in services callable without HTTP. The JSON actions are internal to the admin UI and protected like every admin action.
 
 ### Tenant-awareness requirements
 
-- Every table has nullable `tenant_id`. Every read and write goes through `TenantScope`. The tenant comes from `TenantContext` only.
-- Definitions (levels, badges, achievements) are tenant-owned, **pending confirmation of §41 #1**.
-- The Learners directory only lists users of the current tenant.
-- The Enterprise install works with `tenant_id IS NULL` and no special-casing.
+- **Resolving the tenant:** use `TenantContext` only. Cloud writes `tenant_id = TenantContext::id()`. Enterprise writes `NULL` and filters `IS NULL`.
+- **Uniqueness:**
+  - On MSSQL, unique constraints that involve `tenant_id` use filtered indexes, or leave `tenant_id` out where `user_id` already implies it.
+  - `dedupe_hash` includes the tenant.
+- **Ownership:** definitions are tenant-owned (**pending §41 #1 confirmation**).
+- **Learners:** the directory lists current-tenant users only. An admin in tenant A gets 404/403 for a tenant-B learner, badge or ledger row.
 
 ### MySQL / MSSQL considerations
 
-- Separate driver scripts. `BIGINT` identity versus `AUTO_INCREMENT`. `NVARCHAR` versus `utf8mb4`. `DATETIME2` versus `DATETIME`.
-- Booleans: `TINYINT(1)` on MySQL, `SMALLINT` on MSSQL.
-- Filtered unique indexes on MSSQL where `tenant_id` can be NULL.
-- No `ON DUPLICATE KEY` or `MERGE` in shared code. Rely on unique-violation catch for idempotency, with driver-specific error-code detection in one helper.
-- `sql_get_limit()` for paging. Date bucketing for charts and leaderboards via `DbHelper` helpers.
+- **Scripts:** separate per driver.
+- **Types:** `INT AUTO_INCREMENT` vs `INT IDENTITY`; `utf8mb4` vs `NVARCHAR`; `DATETIME` vs `DATETIME2`; `TINYINT(1)` vs `SMALLINT`.
+- **Statements:** no `ON DUPLICATE KEY`, `MERGE` or `LIMIT` in shared SQL. Use `sql_limit_query`/`query_limit` for paging.
+- **Unique violations:** one error-code map per driver.
+- **Date bucketing:** driver branch inside the repository, for charts and leaderboard periods.
+- **Rank:** `COUNT(*) + 1`, portable.
+- **Verification:** both drivers run the integration test suite.
+
+### Security and data-integrity requirements (Phase 3 scope, not later cleanup)
+
+- **Tenant isolation:** on every read and write.
+- **Authorization:** `manage` on every write; a `view`-only admin gets 403.
+- **Requests:** CSRF on every POST; no GET side effects.
+- **Validation:** server-side validation of every field, even where the UI already validates.
+- **Transactions:** one transaction per reward mutation.
+- **Duplicate submissions:** protected by dedupe keys (automatic rewards) and a client submission token plus a disabled button (manual forms).
+- **Ledger:** immutable; reversals only.
+- **Audit:** manual adjustments and reversals are audited (actor, reason, before/after) and shown in Activity.
+- **SQL:** typed-placeholder only.
+- **Not in Phase 3, but its schema is:** server-side quiz scoring and poll double-vote protection. Their processing is Phase 6 (§45).
 
 ### Testing requirements
 
-- **PHPUnit unit tests** (bootstrap under `plugins/Gamification/tests/`, using the repo's `phpunit ^6.5`):
-  - ledger math;
-  - level thresholds, including level-down on deduction;
-  - idempotent `grant()` (the same dedupe key twice gives one row);
-  - reversal (twice is rejected);
-  - negative-balance policy;
+Tests are written **alongside each milestone**, using the repo's `phpunit ^6.5`.
+
+- **Unit tests:**
+  - XP award and deduction, including the negative-balance policy;
+  - reversal, and a second reversal being rejected;
+  - duplicate `grant` with the same dedupe key producing one row;
+  - rule frequency (`once`, `once_per_day`, `once_per_course`, `repeatable`), cooldown and `max_per_learner`;
+  - `ConditionEvaluator` operators;
+  - level recalculation up and down;
+  - badge award (including `max_obtainable` and validity window) and revoke;
+  - achievement progress and unlock;
   - terminology formatting;
-  - `TenantScope` SQL fragments;
-  - permission and CSRF guards on each write action.
-- **Integration tests** on both a MySQL and an MSSQL dev DB: install, uninstall, reinstall; concurrent `grant()` with the same key (parallel processes); tenant A cannot read tenant B's rows.
-- **Report reconciliation:** the XP / Transactions report total equals the ledger `SUM` for the same filters. Exports contain the same rows as the preview.
-- **Manual UI regression** of every approved screen at 1440/1024/768/390 against real data, including a genuinely empty database.
+  - `TenantScope` SQL for cloud and Enterprise NULL;
+  - `RequestGuard`: a `view`-only admin → 403, a missing or invalid signature → rejected.
+- **Integration tests** (MySQL **and** MSSQL):
+  - install / uninstall / reinstall;
+  - concurrent `grant` with the same key → one ledger row;
+  - tenant A cannot read tenant B's data;
+  - Enterprise NULL works end to end;
+  - report totals equal the ledger `SUM`.
+- **Schema-level checks (Phase 3), with processing tests in Phase 6:**
+  - a duplicate poll response is rejected by the unique constraint;
+  - the quiz attempt-limit and server-scoring tests.
+- **Manual:** regression of every approved screen at 1440/1024/768/390 on real data, including an empty database.
 
 ### Acceptance criteria
 
-1. Plugin installs, uninstalls and reinstalls cleanly on MySQL and MSSQL, and all tables and indexes exist.
-2. An admin with `manage` can create, edit and delete Levels, Badges and Achievements. A `view`-only admin gets 403 on every write, and every write without a valid signature is rejected.
-3. Settings changes persist per tenant, and terminology changes appear on every learner and admin screen.
-4. Manual award/deduct XP writes exactly one ledger row, updates the balance and level in the same transaction, and writes an audit row with reason and actor. The learner's Activity shows it labelled "Admin adjustment".
-5. Repeating the same `grant()` (same dedupe key) produces no second row, including under concurrent requests.
-6. Reversal creates a linked negative row, recomputes the level, and cannot be applied twice.
-7. Hub, Activity, Badges, Achievements, basic Leaderboard, admin Learners, Activity, Overview KPIs and the five listed Reports show database values. No `GamificationMockData` call remains on those code paths.
-8. Remaining mock-backed screens and reports carry a visible "Preview data" marker.
-9. No cross-tenant data is visible in any Phase 3 screen, query or export. Enterprise (NULL tenant) works.
-10. All PHPUnit tests pass. The reconciliation check passes on both drivers.
+1. Install, uninstall and reinstall are clean on MySQL and MSSQL, and all tables, indexes and constraints exist.
+2. Levels, Badges, Achievements, Rules and Settings persist per tenant. A `view`-only admin gets 403 on every write, and writes without a valid signature are rejected.
+3. Terminology changes show on every learner and admin screen.
+4. A manual award or deduction writes exactly one ledger row, updates the balance and level atomically, and is audited. It appears in the learner's Activity and in admin Transactions.
+5. The same dedupe key never produces a second reward, including under concurrency.
+6. A reversal is linked, audited, recomputes the level, and cannot be applied twice.
+7. `RuleEngine` applied to synthetic normalised events awards correctly and respects frequency, cooldown and max-per-learner.
+8. The following have no `GamificationMockData` call left on their code paths:
+   - learner Hub (XP, level, rank, badges, achievements, recent activity, recent badges), Activity, Badges, Achievements and basic Leaderboard;
+   - admin Learners, Transactions and Overview KPIs (XP, badges, achievements, active learners);
+   - Reports: Learner Summary, XP / Transactions, Badges & Achievements and Leaderboard.
+9. Everything still mock carries a "Preview data" marker.
+10. No cross-tenant leakage in any Phase 3 screen, query or export. Enterprise NULL works.
+11. All unit and integration tests pass on both drivers.
 
 ### Definition of done
 
-- All acceptance criteria are met and demonstrated on both drivers.
-- The plan's §0 status tables are updated.
-- No regression on approved layouts. No core file changes.
-- Code is reviewed. User approval is given before commit and push, per project rules.
+- All acceptance criteria are demonstrated on both drivers.
+- `Event.php` still has no listeners.
+- No core-file changes, and no regressions to the approved UI or navigation.
+- §0 of this document is updated with the new statuses.
+- The code is reviewed, and the user approves before commit and push.
 
-### Milestones (work sequentially; each ends in a reviewable state)
+### M0 decisions (approved 2026-09-29) — COMPLETE
+
+1. **Tenant ownership.** All tenant-configurable definitions are **tenant-owned**: levels, badges, achievements, rules, challenges, polls, quizzes, settings and related configuration.
+   - **Cloud:** `tenant_id = current tenant`.
+   - **Enterprise:** `tenant_id IS NULL`. **`tenant_id = 0` is never used.**
+   - Tenant isolation is foundational: in the schema from M1, and in every query from M2.
+2. **Settings storage.** Plugin settings live in the dedicated, tenant-aware `learning_gamification_settings` table (key/value per tenant), so each Cloud tenant configures Gamification independently.
+   - The six existing core settings are the starting point: `Enable_Gamification`, `gamification_xp_singular`, `gamification_xp_plural`, `gamification_xp_symbol`, `gamification_notification_position` and `gamification_celebration_level`.
+   - They map to the plugin keys `enabled`, `xp_singular`, `xp_plural`, `xp_symbol`, `notification_position` and `celebration_level`.
+3. **Negative XP.** A learner's **effective** balance never falls below 0 by default. The immutable ledger still records the actual operation:
+   - `amount` is the requested signed change;
+   - `applied_amount` is the change actually applied after clamping;
+   - `balance_after` is the effective balance.
+
+   `user_state.xp_total` and level calculation use the clamped effective balance. This must be explicit and tested (M4).
+4. **Uninstall.** Uninstall and disable **preserve all Gamification data** (XP history, ledger, badges, achievements, rules, configuration). A destructive purge is a separate, explicit admin/developer operation and is not required in Phase 3.
+5. **Badge artwork.** Upload is **in Phase 3** (M5). It follows existing Forma LMS upload, storage and security conventions, with type, size and access validation. The schema stores a path in `badges.image_path` alongside the Lucide `icon`.
+6. **Normalised event vocabulary.** The vocabulary must be locked before rules are implemented (M6). Initial stable identifiers, checked against real Forma trigger sites in this repo on 2026-09-29:
+
+| Normalised event | Forma source (adapter work in Phase 4) |
+|---|---|
+| `user.login` | `core.user.logged_in` (1 site) |
+| `course.enrolled` | `lms.course_user.created` (1 site) |
+| `course.completed` | `lms.course_user.updated` when status becomes completed, `_CUS_END` (7 sites) |
+| `lo.completed` | `lms.lo_user.created` / `lms.lo_user.updated` when the tracked status becomes completed (1 + 8 sites) |
+| `test.completed` | `lms.test.complete` (4 sites) |
+| `test.passed` | `lms.test.complete` when `test_score` meets the test's pass threshold (derived by the adapter) |
+| `certificate.earned` | `lms.certificate_user.assigned` (2 sites) |
+| `competency.earned` | `core.competence_user.assigned` (1 site) |
+| `poll.completed` | plugin-internal, **only** from the server-side poll submission (Phase 6) |
+| `quiz.completed` / `quiz.passed` | plugin-internal, **only** from a server-scored attempt (Phase 6) |
+| `challenge.completed` | plugin-internal (ChallengeEngine, Phase 5) |
+| `manual.adjustment` | plugin-internal (admin action through RewardEngine) |
+
+   - The identifiers are the plugin's own and do not copy Forma names.
+   - Adapters are Phase 4. Phase 3 tests `RuleEngine` with synthetic `NormalizedEvent` objects only.
+   - `lms.coursepath_user.completed` (2 sites) is a candidate for a later `learningpath.completed`. It is **not** in the locked list without approval.
+
+**Poll / Quiz reward rule (approved).** Poll and quiz schema exists from M1, but **no poll or quiz completion may award real XP** until all of the following are true:
+- poll submission is server-side, with duplicate-vote protection;
+- quiz attempts are server-side, with attempt limits enforced;
+- scoring is server-side;
+- correct answers are no longer sent to the browser.
+
+No client-controlled result may ever cause `RewardEngine` to award XP.
+
+### M1 — Database schema: COMPLETE (uncommitted, awaiting review)
+
+- **Files:**
+  - `db/{mysqli,mssql}/install.sql` and `update.sql` (identical, idempotent);
+  - `uninstall.sql`, `deactivate.sql`, `activate.sql`, which execute nothing;
+  - `Plugin.php` (lifecycle comments only);
+  - `manifest.xml` (0.2.0);
+  - `phpunit.xml.dist` and `tests/` (bootstrap, `Support/*`, `Schema/*`).
+- **Tables:** 26 `learning_gamification_*` tables, as in §15 plus `poll_response_options`:
+  - `settings`, `levels`, `rules`, `badges`, `achievements`;
+  - `user_state`, `processed_events`, `event_log`, `xp_ledger`, `user_badges`, `user_achievements`, `notifications`, `audit_log`;
+  - `challenges`, `challenge_participants`, `streak_log`, `leaderboard_cache`;
+  - `polls`, `poll_options`, `poll_responses`, `poll_response_options`;
+  - `quizzes`, `quiz_questions`, `quiz_options`, `quiz_attempts`, `quiz_answers`.
+
+  Every table has `tenant_id INT NULL` and a tenant index. Catalog tables carry `created_*`, `updated_*` and `archived_*` for soft deletion (history preserved).
+- **Integrity constraints:**
+  - `processed_events.dedupe_hash` unique;
+  - `xp_ledger.reversal_of_id` unique, plus a self foreign key;
+  - `user_state.user_id` unique;
+  - `user_achievements (achievement_id, user_id)` unique;
+  - `challenge_participants (challenge_id, user_id)` unique, and `(challenge_id, winner_rank)` unique;
+  - `streak_log (user_id, activity_date)` unique;
+  - `poll_responses (poll_id, user_id)` unique;
+  - `poll_response_options (response_id, option_id)` unique;
+  - `quiz_attempts (quiz_id, user_id, attempt_number)` unique;
+  - `quiz_answers (attempt_id, question_id, option_id)` unique;
+  - per-tenant unique `settings.setting_key` and `levels.level_number`.
+- **Foreign keys:** plugin-internal, `NO ACTION`. Child rows need their parent, and an awarded badge or achievement cannot be hard-deleted. There are **no foreign keys to core tables**: core users are never blocked from deletion, and core engines vary.
+- **NULL handling differs by driver:**
+  - MySQL/MariaDB treat NULLs as distinct in UNIQUE indexes, so per-tenant uniqueness uses an index-only generated column `tenant_uq = COALESCE(tenant_id, -1) STORED`. `tenant_id` itself stays NULL for Enterprise.
+  - SQL Server treats NULLs as equal, so `UNIQUE (tenant_id, key)` works as is. Nullable single-column uniques (`reversal_of_id`, `winner_rank`) use **filtered** unique indexes.
+- **Seeds:** only for Enterprise (`tenant_id IS NULL`), and only where missing:
+  - the 6 settings with the current defaults;
+  - the 5-level ladder, only if the tenant has no levels.
+
+  Cloud tenants are seeded by the plugin on first use (M3). Values an admin changed in the old core settings are copied into the plugin table in M3, in PHP. Plain SQL cannot safely do it, because `core_setting.tenant_id` exists only on some installs.
+- **Importer compatibility:** statements are split exactly as `PluginmanagerAdm::importSqlFile()` splits them. A test asserts that core still uses the same two regexes. There are no end-of-line semicolons inside MSSQL `IF … BEGIN … END` blocks, and none of the MSSQL-driver rewrite or PDO placeholder patterns appear (`ISNULL(`, `WHERE 1`, `NOW()`, `?`, `:name`).
+- **Tests and results:** run with PHPUnit 11.5 on PHP 8.4, in throwaway databases on local Docker containers.
+
+| Suite | Result |
+|---|---|
+| `SchemaFilesTest` (9 static tests: install = update, lifecycle scripts inert, same tables/columns on both drivers, `tenant_id INT NULL` everywhere, importer split, rewrite/placeholder hazards, driver-specific uniqueness) | **9/9 pass** |
+| `MysqlSchemaTest` on MySQL 8.0 (fresh install + seeds; idempotent install/update keeping admin changes; uninstall/deactivate/reinstall keep data; per-tenant uniqueness incl. Enterprise NULL; ledger reversal once; dedupe hash; one state row per learner; challenge winner ranks; poll one-vote and no repeated choice; quiz attempt numbers; badge foreign key) | **12/12 pass** |
+| Same suite on MariaDB 10.11 | **12/12 pass** |
+| `MssqlSchemaTest` on SQL Server 2022 (same 12 tests, via `sqlcmd` with QUOTED_IDENTIFIER/ANSI_NULLS ON, matching PDO sqlsrv) | **12/12 pass** |
+| Mutation checks: filtered index removed on MSSQL; plain `(tenant_id, key)` unique on MySQL | Each makes the suite **fail**, as it should |
+
+- **Not verified in M1:**
+  - a full Plugin Manager install through a running LMS (no LMS instance in this environment);
+  - the real `pdo_sqlsrv` driver (PHP here has no `pdo_sqlsrv`, so the MSSQL tests go through `sqlcmd`).
+
+  Both are covered indirectly: the tests replay the core importer's split exactly and assert that no driver-rewrite patterns are present.
+- **Remaining before M2:**
+  - commit approval;
+  - the runtime PHP data layer (M2);
+  - copying customised core settings (M3);
+  - a PHPUnit runner for the repo. The repo pins `phpunit ^6.5`, which does not run on PHP 8.x, so the plugin suite needs PHPUnit 10+. How CI provides it is to be decided in M2 without changing core `composer.json`.
+
+### Milestones (in order; each ends in a reviewable, tested state)
 
 | # | Milestone | Deliverable | Exit check |
 |---|---|---|---|
-| M0 | Decisions & guardrails | Confirm tenant ownership (§41 #1), settings storage (§41 #10), badge-artwork upload in or out, negative-balance policy, uninstall data policy | Written answers recorded in this document |
-| M1 | Schema | Full §15 schema, indexes and constraints in `db/mysqli` + `db/mssql`, seeds, `uninstall.sql`, manifest 0.2.0 | Install/uninstall/reinstall on both drivers |
-| M2 | Plumbing | Autoloader, `Db` (transactions, unique-violation detection), `TenantScope`, base repository, `manage` + CSRF guard helpers, PHPUnit bootstrap | Unit tests for scope and guards pass |
-| M3 | Settings & terminology | `SettingsService`/`TerminologyService`, Settings page persisted, `terminology()` mock replaced everywhere | Changing terminology is reflected across all screens |
-| M4 | Reward Engine core | Ledger, `user_state`, `processed_events`, `RewardEngine::grant()`/`reverse()`, `LevelService`, `AuditService` | Idempotency, concurrency, level and reversal tests pass on both drivers |
-| M5 | Catalog CRUD | Levels, Badges, Achievements admin persisted (server validation, icon validation) | CRUD round-trips; 403 and CSRF checks |
-| M6 | Learner administration | Learners directory from core users (tenant-scoped, paged), per-learner profile endpoint, award/deduct XP, award/revoke badge and achievement via the engine | Adjustment appears in ledger, audit, learner Activity |
-| M7 | Read models → real data | Learner Hub/Activity/Badges/Achievements/Leaderboard (basic), admin Activity (+ reversal, server CSV), Overview KPIs. "Preview data" markers on remaining mock screens | No mock calls on these paths; empty-database check |
-| M8 | Reports on real data | `GamificationReports::dataset()`/`filterOptions()` via repositories for the five reports, with SQL-level filter, sort and paging | Reconciliation tests; CSV/XLSX/PDF match preview |
-| M9 | Verification | Tenant isolation pass, both-driver regression, responsive UI regression, update §0 | All acceptance criteria met; ready for review |
+| M0 | Decisions — **COMPLETE** | Tenant ownership, settings storage, negative-balance policy, uninstall data policy, badge artwork in Phase 3, event vocabulary (below) | Answers recorded below |
+| M1 | Schema — **COMPLETE, awaiting review/commit** | Full schema for both drivers, seeds, uninstall/update scripts, manifest 0.2.0 | Install/uninstall/reinstall on MySQL and MSSQL. Passed (below). |
+| M2 | Infrastructure + test harness | Autoloader, `Db` (typed placeholders, transactions, unique-violation map), `TenantScope`, `RequestGuard`, PHPUnit bootstrap + CI-runnable config | Scope, guard and placeholder unit tests pass |
+| M3 | Settings & terminology | `SettingsService`, `TerminologyService`, Settings page persisted, terminology mock removed everywhere | Terminology change visible everywhere; tenant-scoped |
+| M4 | Reward Engine | Ledger, `user_state`, `processed_events`, `RewardEngine::grant`/`reverse`, `LevelService`, `BadgeService`, `AchievementService`, `AuditService`, `NotificationService::enqueue` | Award, deduct, reverse, duplicate, concurrency and level tests on both drivers |
+| M5 | Catalog CRUD | Levels, Badges, Achievements persisted (validation, icon registry check) | CRUD round-trips; 403 and CSRF tests |
+| M6 | Rule Engine core | Rules CRUD persisted, `ConditionEvaluator`, `RuleEngine`, frequency/cooldown/max, pinned trigger vocabulary | Rule tests with synthetic events |
+| M7 | Learner administration | Tenant-scoped, paged Learners directory from core users; profile endpoint; manual adjustments and reversal via the engine | Adjustment visible in ledger, audit, learner Activity |
+| M8 | Read paths → real data | Learner Hub/Activity/Badges/Achievements/Leaderboard (basic); admin Transactions (server CSV), Overview KPIs; "Preview data" markers | No mock calls on those paths; empty-database check |
+| M9 | Reports on real data | Four reports via repositories with SQL-level filter, sort and page | Report totals match the ledger; exports match the preview |
+| M10 | Verification | Tenant isolation pass, both-driver regression, responsive UI regression, §0 updated | All acceptance criteria met |
 
 ---
 
-**STATUS: PHASE 2 (UI) COMPLETE — PHASE 3 (DATA FOUNDATION & REWARD ENGINE) PROPOSED, AWAITING APPROVAL (§46 M0 decisions required first)**
+**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 COMPLETE, M1 COMPLETE (uncommitted, awaiting review); M2 not started**

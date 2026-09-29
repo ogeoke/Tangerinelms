@@ -30,14 +30,18 @@ class Plugin extends \FormaPlugin
 
     public static function deactivate()
     {
-        // Nothing to tear down: Phase 2 introduces no background processing.
+        // Nothing to tear down, and no data is touched: the
+        // learning_gamification_* tables are kept while inactive.
     }
 
     public static function uninstall()
     {
         // Plugin Manager removes plugin-owned settings, routes, translations
-        // and menus after this method runs. Phase 2 introduces no domain
-        // tables, so there is nothing additional to clean up here.
+        // and menus after this method runs. Gamification data is preserved
+        // by design (db/*/uninstall.sql executes nothing): learner XP
+        // history, the ledger, badges, achievements, rules and settings stay
+        // in the learning_gamification_* tables, and a reinstall picks them
+        // up again. Purging that data is a separate, explicit operation.
     }
 
     private static function registerSettings(): void

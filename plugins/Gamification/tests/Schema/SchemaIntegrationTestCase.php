@@ -1,0 +1,244 @@
+<?php
+
+namespace Plugin\Gamification\Tests\Schema;
+
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\TestCase;
+use Plugin\Gamification\Tests\Support\Database;
+use Plugin\Gamification\Tests\Support\SqlFile;
+
+/**
+ * Runs the real db/<driver>/*.sql files, statement by statement exactly as
+ * the Plugin Manager would, against a throwaway database, then checks the
+ * lifecycle behaviour and the constraints that protect data integrity and
+ * tenant isolation. One subclass per driver.
+ */
+abstract class SchemaIntegrationTestCase extends TestCase
+{
+    private const P = 'learning_gamification_';
+
+    private static ?Database $db = null;
+
+    abstract protected static function connect(): ?Database;
+
+    abstract protected static function driverLabel(): string;
+
+    public static function setUpBeforeClass(): void
+    {
+        self::$db = static::connect();
+    }
+
+    public static function tearDownAfterClass(): void
+    {
+        self::$db?->drop();
+        self::$db = null;
+    }
+
+    protected function setUp(): void
+    {
+        if (!self::$db) {
+            $this->markTestSkipped(static::driverLabel() . ' is not configured (see tests/bootstrap.php).');
+        }
+    }
+
+    private function db(): Database
+    {
+        return self::$db;
+    }
+
+    private function runScript(string $step): void
+    {
+        foreach (SqlFile::statements($this->db()->driver(), $step) as $sql) {
+            $error = $this->db()->exec($sql);
+            $this->assertNull($error, "$step.sql failed on:\n" . substr($sql, 0, 300) . "\n\n" . $error);
+        }
+    }
+
+    private function rows(string $table, string $where = ''): int
+    {
+        return (int)$this->db()->scalar('SELECT COUNT(*) FROM ' . self::P . $table . ($where !== '' ? ' WHERE ' . $where : ''));
+    }
+
+    private function tableExists(string $table): bool
+    {
+        $sql = $this->db()->driver() === 'mssql'
+            ? "SELECT COUNT(*) FROM sys.tables WHERE name = '" . self::P . $table . "'"
+            : "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = '" . self::P . $table . "'";
+        return (int)$this->db()->scalar($sql) === 1;
+    }
+
+    private function assertAccepted(string $sql): void
+    {
+        $this->assertNull($this->db()->exec($sql), 'should be accepted: ' . $sql);
+    }
+
+    private function assertRejected(string $sql, string $why): void
+    {
+        $this->assertNotNull($this->db()->exec($sql), 'should be rejected (' . $why . '): ' . $sql);
+    }
+
+    private function ledgerRow(?int $tenant, int $user, ?int $reversalOf = null): string
+    {
+        return 'INSERT INTO ' . self::P . 'xp_ledger (tenant_id, user_id, entry_type, source_type, amount, applied_amount, balance_after, reversal_of_id) VALUES ('
+            . ($tenant === null ? 'NULL' : $tenant) . ", $user, '" . ($reversalOf ? 'reversal' : 'award') . "', 'manual', 10, 10, 10, " . ($reversalOf ?? 'NULL') . ')';
+    }
+
+    // ------------------------------------------------------------------ lifecycle
+
+    public function testFreshInstallCreatesEveryTableAndSeedsEnterpriseDefaults(): void
+    {
+        $this->runScript('install');
+        foreach (array_keys(SqlFile::tables($this->db()->driver())) as $table) {
+            $this->assertTrue($this->tableExists(substr($table, strlen(self::P))), "$table missing");
+        }
+        $this->assertSame(6, $this->rows('settings', 'tenant_id IS NULL'));
+        $this->assertSame(5, $this->rows('levels', 'tenant_id IS NULL'));
+        $this->assertSame(0, $this->rows('settings', 'tenant_id IS NOT NULL'), 'no tenant rows are seeded by SQL');
+        $this->assertSame(0, $this->rows('levels', 'tenant_id = 0'), 'Enterprise is NULL, never 0');
+        $this->assertSame('XP', $this->db()->scalar("SELECT setting_value FROM " . self::P . "settings WHERE tenant_id IS NULL AND setting_key = 'xp_plural'"));
+        $this->assertSame(0, (int)$this->db()->scalar("SELECT min_xp FROM " . self::P . "levels WHERE tenant_id IS NULL AND level_number = 1"));
+    }
+
+    #[Depends('testFreshInstallCreatesEveryTableAndSeedsEnterpriseDefaults')]
+    public function testInstallAndUpdateAreIdempotentAndNeverOverwriteAdminChanges(): void
+    {
+        $this->assertAccepted("UPDATE " . self::P . "settings SET setting_value = 'Points' WHERE tenant_id IS NULL AND setting_key = 'xp_plural'");
+        $this->assertAccepted("DELETE FROM " . self::P . "settings WHERE tenant_id IS NULL AND setting_key = 'xp_symbol'");
+        $this->runScript('install');
+        $this->runScript('update');
+        $this->runScript('update');
+        $this->assertSame(6, $this->rows('settings', 'tenant_id IS NULL'), 'missing seed restored once, no duplicates');
+        $this->assertSame(5, $this->rows('levels', 'tenant_id IS NULL'), 'levels not re-seeded');
+        $this->assertSame('Points', $this->db()->scalar("SELECT setting_value FROM " . self::P . "settings WHERE tenant_id IS NULL AND setting_key = 'xp_plural'"), 'admin change kept');
+    }
+
+    #[Depends('testInstallAndUpdateAreIdempotentAndNeverOverwriteAdminChanges')]
+    public function testUninstallDeactivateAndReinstallPreserveData(): void
+    {
+        $this->assertAccepted($this->ledgerRow(null, 501));
+        $ledgerBefore = $this->rows('xp_ledger');
+        $this->runScript('deactivate');
+        $this->runScript('uninstall');
+        $this->assertTrue($this->tableExists('xp_ledger'));
+        $this->assertSame($ledgerBefore, $this->rows('xp_ledger'), 'ledger kept after uninstall');
+        $this->assertSame(6, $this->rows('settings', 'tenant_id IS NULL'));
+        $this->runScript('install');
+        $this->runScript('activate');
+        $this->assertSame($ledgerBefore, $this->rows('xp_ledger'), 'ledger kept after reinstall');
+        $this->assertSame(5, $this->rows('levels', 'tenant_id IS NULL'), 'no duplicate seeds after reinstall');
+    }
+
+    // ------------------------------------------------------------------ tenant-aware uniqueness
+
+    #[Depends('testFreshInstallCreatesEveryTableAndSeedsEnterpriseDefaults')]
+    public function testSettingKeysAreUniquePerTenantIncludingEnterpriseNull(): void
+    {
+        $s = self::P . 'settings';
+        $this->assertRejected("INSERT INTO $s (tenant_id, setting_key, setting_value) VALUES (NULL, 'enabled', 'off')", 'duplicate Enterprise key');
+        $this->assertAccepted("INSERT INTO $s (tenant_id, setting_key, setting_value) VALUES (7, 'enabled', 'off')");
+        $this->assertRejected("INSERT INTO $s (tenant_id, setting_key, setting_value) VALUES (7, 'enabled', 'on')", 'duplicate tenant key');
+        $this->assertAccepted("INSERT INTO $s (tenant_id, setting_key, setting_value) VALUES (8, 'enabled', 'on')");
+        $this->assertSame(1, $this->rows('settings', "tenant_id IS NULL AND setting_key = 'enabled'"));
+        $this->assertSame('off', $this->db()->scalar("SELECT setting_value FROM $s WHERE tenant_id = 7 AND setting_key = 'enabled'"));
+        $this->assertSame('on', $this->db()->scalar("SELECT setting_value FROM $s WHERE tenant_id IS NULL AND setting_key = 'enabled'"), 'Enterprise row untouched by tenant rows');
+    }
+
+    #[Depends('testFreshInstallCreatesEveryTableAndSeedsEnterpriseDefaults')]
+    public function testLevelNumbersAreUniquePerTenantIncludingEnterpriseNull(): void
+    {
+        $l = self::P . 'levels';
+        $this->assertRejected("INSERT INTO $l (tenant_id, level_number, name, min_xp) VALUES (NULL, 1, 'Dup', 0)", 'duplicate Enterprise level');
+        $this->assertAccepted("INSERT INTO $l (tenant_id, level_number, name, min_xp) VALUES (7, 1, 'Tenant 7 L1', 0)");
+        $this->assertRejected("INSERT INTO $l (tenant_id, level_number, name, min_xp) VALUES (7, 1, 'Dup', 0)", 'duplicate tenant level');
+        $this->assertAccepted("INSERT INTO $l (tenant_id, level_number, name, min_xp) VALUES (8, 1, 'Tenant 8 L1', 0)");
+    }
+
+    // ------------------------------------------------------------------ integrity constraints
+
+    #[Depends('testFreshInstallCreatesEveryTableAndSeedsEnterpriseDefaults')]
+    public function testLedgerAllowsManyOriginalsButEachRowCanBeReversedOnlyOnce(): void
+    {
+        $this->assertAccepted($this->ledgerRow(null, 601));
+        $this->assertAccepted($this->ledgerRow(null, 601));
+        $this->assertAccepted($this->ledgerRow(9, 602));
+        $original = (int)$this->db()->scalar('SELECT MAX(id) FROM ' . self::P . 'xp_ledger WHERE user_id = 601');
+        $this->assertAccepted($this->ledgerRow(null, 601, $original));
+        $this->assertRejected($this->ledgerRow(null, 601, $original), 'second reversal of the same row');
+        $this->assertRejected($this->ledgerRow(null, 601, 999999), 'reversal of a missing row');
+        $this->assertGreaterThanOrEqual(3, $this->rows('xp_ledger', 'reversal_of_id IS NULL'), 'many non-reversal rows (NULL) allowed');
+    }
+
+    #[Depends('testFreshInstallCreatesEveryTableAndSeedsEnterpriseDefaults')]
+    public function testDedupeHashIsUnique(): void
+    {
+        $p = self::P . 'processed_events';
+        $hash = str_repeat('a', 64);
+        $this->assertAccepted("INSERT INTO $p (tenant_id, dedupe_hash, event_name, user_id) VALUES (NULL, '$hash', 'course.completed', 1)");
+        $this->assertRejected("INSERT INTO $p (tenant_id, dedupe_hash, event_name, user_id) VALUES (NULL, '$hash', 'course.completed', 1)", 'duplicate event');
+    }
+
+    #[Depends('testFreshInstallCreatesEveryTableAndSeedsEnterpriseDefaults')]
+    public function testOneStateRowPerLearner(): void
+    {
+        $u = self::P . 'user_state';
+        $this->assertAccepted("INSERT INTO $u (tenant_id, user_id) VALUES (NULL, 700)");
+        $this->assertRejected("INSERT INTO $u (tenant_id, user_id) VALUES (NULL, 700)", 'second state row');
+        $this->assertRejected("INSERT INTO $u (tenant_id, user_id, level_id) VALUES (NULL, 701, 999999)", 'unknown level');
+    }
+
+    #[Depends('testFreshInstallCreatesEveryTableAndSeedsEnterpriseDefaults')]
+    public function testChallengeWinnerRanksAreUniqueButNonWinnersAreUnlimited(): void
+    {
+        $this->assertAccepted("INSERT INTO " . self::P . "challenges (tenant_id, title, challenge_type) VALUES (NULL, 'First to finish', 'first_to_complete')");
+        $c = (int)$this->db()->scalar('SELECT MAX(id) FROM ' . self::P . 'challenges');
+        $pp = self::P . 'challenge_participants';
+        $this->assertAccepted("INSERT INTO $pp (tenant_id, challenge_id, user_id) VALUES (NULL, $c, 1)");
+        $this->assertAccepted("INSERT INTO $pp (tenant_id, challenge_id, user_id) VALUES (NULL, $c, 2)");
+        $this->assertAccepted("INSERT INTO $pp (tenant_id, challenge_id, user_id, winner_rank) VALUES (NULL, $c, 3, 1)");
+        $this->assertRejected("INSERT INTO $pp (tenant_id, challenge_id, user_id, winner_rank) VALUES (NULL, $c, 4, 1)", 'second rank-1 winner');
+        $this->assertRejected("INSERT INTO $pp (tenant_id, challenge_id, user_id) VALUES (NULL, $c, 1)", 'joining twice');
+        $this->assertRejected("INSERT INTO $pp (tenant_id, challenge_id, user_id) VALUES (NULL, 999999, 5)", 'unknown challenge');
+    }
+
+    #[Depends('testFreshInstallCreatesEveryTableAndSeedsEnterpriseDefaults')]
+    public function testPollAllowsOneSubmissionPerLearnerAndNoRepeatedChoice(): void
+    {
+        $this->assertAccepted("INSERT INTO " . self::P . "polls (tenant_id, question, poll_type, max_selections) VALUES (NULL, 'Formats?', 'multiple_choice', 2)");
+        $poll = (int)$this->db()->scalar('SELECT MAX(id) FROM ' . self::P . 'polls');
+        $this->assertAccepted("INSERT INTO " . self::P . "poll_options (tenant_id, poll_id, label, sort_order) VALUES (NULL, $poll, 'Video', 1)");
+        $this->assertAccepted("INSERT INTO " . self::P . "poll_options (tenant_id, poll_id, label, sort_order) VALUES (NULL, $poll, 'Reading', 2)");
+        $o1 = (int)$this->db()->scalar('SELECT MIN(id) FROM ' . self::P . "poll_options WHERE poll_id = $poll");
+        $o2 = (int)$this->db()->scalar('SELECT MAX(id) FROM ' . self::P . "poll_options WHERE poll_id = $poll");
+        $r = self::P . 'poll_responses';
+        $this->assertAccepted("INSERT INTO $r (tenant_id, poll_id, user_id) VALUES (NULL, $poll, 42)");
+        $this->assertRejected("INSERT INTO $r (tenant_id, poll_id, user_id) VALUES (NULL, $poll, 42)", 'second vote');
+        $resp = (int)$this->db()->scalar("SELECT id FROM $r WHERE poll_id = $poll AND user_id = 42");
+        $ro = self::P . 'poll_response_options';
+        $this->assertAccepted("INSERT INTO $ro (tenant_id, response_id, poll_id, option_id) VALUES (NULL, $resp, $poll, $o1)");
+        $this->assertAccepted("INSERT INTO $ro (tenant_id, response_id, poll_id, option_id) VALUES (NULL, $resp, $poll, $o2)");
+        $this->assertRejected("INSERT INTO $ro (tenant_id, response_id, poll_id, option_id) VALUES (NULL, $resp, $poll, $o1)", 'same option twice');
+        $this->assertRejected("INSERT INTO $ro (tenant_id, response_id, poll_id, option_id) VALUES (NULL, $resp, $poll, 999999)", 'unknown option');
+    }
+
+    #[Depends('testFreshInstallCreatesEveryTableAndSeedsEnterpriseDefaults')]
+    public function testQuizAttemptNumbersAreUniquePerLearner(): void
+    {
+        $this->assertAccepted("INSERT INTO " . self::P . "quizzes (tenant_id, title, attempts_allowed) VALUES (NULL, 'Product basics', 2)");
+        $quiz = (int)$this->db()->scalar('SELECT MAX(id) FROM ' . self::P . 'quizzes');
+        $a = self::P . 'quiz_attempts';
+        $this->assertAccepted("INSERT INTO $a (tenant_id, quiz_id, user_id, attempt_number) VALUES (NULL, $quiz, 42, 1)");
+        $this->assertRejected("INSERT INTO $a (tenant_id, quiz_id, user_id, attempt_number) VALUES (NULL, $quiz, 42, 1)", 'racing attempt #1');
+        $this->assertAccepted("INSERT INTO $a (tenant_id, quiz_id, user_id, attempt_number) VALUES (NULL, $quiz, 43, 1)");
+    }
+
+    #[Depends('testFreshInstallCreatesEveryTableAndSeedsEnterpriseDefaults')]
+    public function testAwardedBadgeMustReferenceAnExistingBadge(): void
+    {
+        $this->assertAccepted("INSERT INTO " . self::P . "badges (tenant_id, name) VALUES (NULL, 'First Steps')");
+        $badge = (int)$this->db()->scalar('SELECT MAX(id) FROM ' . self::P . 'badges');
+        $ub = self::P . 'user_badges';
+        $this->assertAccepted("INSERT INTO $ub (tenant_id, user_id, badge_id) VALUES (NULL, 42, $badge)");
+        $this->assertRejected("INSERT INTO $ub (tenant_id, user_id, badge_id) VALUES (NULL, 42, 999999)", 'unknown badge');
+        $this->assertRejected("DELETE FROM " . self::P . "badges WHERE id = $badge", 'awarded badge cannot be hard-deleted');
+    }
+}

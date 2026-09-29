@@ -13,6 +13,7 @@ Boot::init(BOOT_HOOKS);
 
 
 require_once __DIR__ . '/../Features/appLms/admin/models/CoursereminderAlms.php';
+require_once _lms_ . '/lib/lib.subscribe.php';
 
 define('DEBUG_QUERY', false);
 
@@ -64,9 +65,18 @@ function getCourseReminderBaseDate()
     return \FormaLms\lib\Get::sett('coursereminder_reminder_start_date', '');
 }
 
+/**
+ * Same rule Forma uses in Man_Course::canEnterCourse(): users still waiting for approval
+ * (waiting = 1) or in overbooking are not enrolled yet. Refused users have no courseuser row.
+ */
+function getApprovedEnrollmentQuery()
+{
+    return " AND cu.waiting = 0 AND cu." . sql_format_column('status') . " <> " . _CUS_OVERBOOKING . " ";
+}
+
 function getCommonQuery($reminder, $intervalRef)
 {
-    return " AND c.reminders_enabled = 1 AND NOT EXISTS ( SELECT 1 FROM learning_course_reminders_sent rs WHERE rs.user_id = u.idst AND rs.course_id = c.idCourse AND rs.reminder_ref = CONCAT('REM-',cu.idUser, '-',c.idCourse,'" . $intervalRef . "') AND rs.reminder_type = '" . $reminder['reminder_type'] . "') AND NOT EXISTS ( SELECT 1 FROM learning_course_reminders_queue rs WHERE rs.user_id = u.idst AND rs.course_id = c.idCourse AND rs.reminder_ref = CONCAT('REM-',cu.idUser, '-',c.idCourse,'" . $intervalRef . "') AND rs.reminder_type = '" . $reminder['reminder_type'] . "')  " . debugQuery();
+    return getApprovedEnrollmentQuery() . " AND c.reminders_enabled = 1 AND NOT EXISTS ( SELECT 1 FROM learning_course_reminders_sent rs WHERE rs.user_id = u.idst AND rs.course_id = c.idCourse AND rs.reminder_ref = CONCAT('REM-',cu.idUser, '-',c.idCourse,'" . $intervalRef . "') AND rs.reminder_type = '" . $reminder['reminder_type'] . "') AND NOT EXISTS ( SELECT 1 FROM learning_course_reminders_queue rs WHERE rs.user_id = u.idst AND rs.course_id = c.idCourse AND rs.reminder_ref = CONCAT('REM-',cu.idUser, '-',c.idCourse,'" . $intervalRef . "') AND rs.reminder_type = '" . $reminder['reminder_type'] . "')  " . debugQuery();
 }
 
 function handleCourseLoginReminder($reminder)

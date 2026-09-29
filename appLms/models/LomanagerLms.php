@@ -372,4 +372,23 @@ class LomanagerLms extends Model
     {
         $this->module->initialize();
     }
+
+    /**
+     * Id of the tree node created by the completeAction just run, if it created an object of the given type.
+     *
+     * @param string $objectType
+     *
+     * @return int 0 if no object of that type was created
+     */
+    public function getCreatedItemId($objectType)
+    {
+        $treeView = $this->module->treeView ?? null;
+        if ($treeView instanceof RepoTreeView
+            && $treeView->op === 'createLOEnd'
+            && $treeView->creatingObjectType === $objectType) {
+            return (int) $treeView->createdItemId;
+        }
+
+        return 0;
+    }
 }

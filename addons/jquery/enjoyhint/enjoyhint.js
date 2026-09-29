@@ -151,7 +151,19 @@
           that.clear();
         }, 250);
 
-        var isHintInViewport = $(step_data.selector).get(0).getBoundingClientRect();
+        var $targetEl = $(step_data.selector);
+        if (!$targetEl.length || !$targetEl.get(0)) {
+          if (current_step < data.length - 1) {
+            current_step++;
+            stepAction();
+            return;
+          } else {
+            that.clear();
+            options.onEnd();
+            return;
+          }
+        }
+        var isHintInViewport = $targetEl.get(0).getBoundingClientRect();
         if(isHintInViewport.top < 0 || isHintInViewport.bottom > (window.innerHeight || document.documentElement.clientHeight)){
             hideCurrentHint();
             $(document.body).scrollTo(step_data.selector, step_data.scrollAnimationSpeed || 250, {offset: -200});
@@ -732,15 +744,29 @@
           $('.enjoyhint_skip_btn').css('visibility', 'hidden');
           $('.enjoy_hint_label').remove()
           $("#enjoyhint_arrpw_line").remove()
-          if (!$(that.stepData.enjoyHintElementSelector).is(":visible")) {
+          if (!that.stepData || !that.stepData.enjoyHintElementSelector) {
+            return;
+          }
+          var $target = $(that.stepData.enjoyHintElementSelector);
+          if (!$target.length || !$target.get(0)) {
             that.stopFunction();
             $(window).off("resize");
             return;
           }
+          if (!$target.is(":visible")) {
+            if (window.innerWidth < 992 && $target.closest('.main-sidebar, .sidebar-menu, .onegov-general-sidebar').length) {
+              document.body.classList.remove('sidebar-collapse');
+              document.body.classList.add('sidebar-open');
+            } else {
+              that.stopFunction();
+              $(window).off("resize");
+              return;
+            }
+          }
 
-          var boundingClientRect = $(
-            that.stepData.enjoyHintElementSelector
-          )[0].getBoundingClientRect();
+          var targetEl = $target.get(0);
+          if (!targetEl) return;
+          var boundingClientRect = targetEl.getBoundingClientRect();
           
           that.shape.attrs.center_x = Math.round(
             boundingClientRect.left + boundingClientRect.width / 2
@@ -752,7 +778,9 @@
           that.shape.attrs.height = boundingClientRect.height + 11;
 
           function renderAfterResize(){
-            var newDataCoords = $(that.stepData.enjoyHintElementSelector).get(0).getBoundingClientRect();
+            var targetEl = $(that.stepData.enjoyHintElementSelector).get(0);
+            if (!targetEl) return;
+            var newDataCoords = targetEl.getBoundingClientRect();
 
             that.stepData.center_x = newDataCoords.left + newDataCoords.width/2;
             that.stepData.center_y = newDataCoords.top + newDataCoords.height/2;
@@ -1405,6 +1433,19 @@
             y_from = data.center_y;
           }
 
+          if (label_x < 12) {
+            label_x = 12;
+          }
+          if (label_x + label_width > window.innerWidth - 12) {
+            label_x = Math.max(12, window.innerWidth - label_width - 12);
+          }
+          if (label_y < 12) {
+            label_y = 12;
+          }
+          if (label_y + label_height > window.innerHeight - 12) {
+            label_y = Math.max(12, window.innerHeight - label_height - 12);
+          }
+
           that.renderLabel({
             x: label_x,
             y: label_y,
@@ -1412,63 +1453,67 @@
           });
 
           setTimeout(function(){
-            var summoryButtonWidth = that.$next_btn.width() + that.$skip_btn.width() + that.$prev_btn.width() + 30;
-            var distance = label_x - 100;
-            var ver_button_position = label_y + label_height + 40
-            
-            if (summoryButtonWidth + label_x > x_to) {
-            distance = x_to >= x_from ? x_to + 20 : label_x + label_width/2
+            var nextText = (customBtnProps && customBtnProps.nextButton && customBtnProps.nextButton.text) ? customBtnProps.nextButton.text : 'Next';
+            var prevText = (customBtnProps && customBtnProps.prevButton && customBtnProps.prevButton.text) ? customBtnProps.prevButton.text : 'Previous';
+            var skipText = (customBtnProps && customBtnProps.skipButton && customBtnProps.skipButton.text) ? customBtnProps.skipButton.text : 'Skip';
+
+            that.$next_btn.html(nextText);
+            that.$prev_btn.html(prevText);
+            that.$skip_btn.html(skipText);
+
+            var prevWidth = that.prevBtn !== "hide" ? Math.max(that.$prev_btn.outerWidth() || 0, 80) : 0;
+            var nextWidth = that.nextBtn !== "hide" ? Math.max(that.$next_btn.outerWidth() || 0, 80) : 0;
+            var skipWidth = (!that.$skip_btn.hasClass(that.cl.hide) && that.$skip_btn.is(":visible")) ? Math.max(that.$skip_btn.outerWidth() || 0, 80) : 0;
+            var gap = 12;
+            var totalBtnsWidth = (prevWidth ? prevWidth + gap : 0) + (nextWidth ? nextWidth + gap : 0) + skipWidth;
+
+            var ver_button_position = label_y + label_height + 25;
+
+            if (window.innerWidth <= 768) {
+              if (label_y + label_height + 55 <= window.innerHeight - 15) {
+                ver_button_position = label_y + label_height + 15;
+              } else if (label_y - 48 >= 15) {
+                ver_button_position = label_y - 48;
+              } else {
+                ver_button_position = Math.max(15, window.innerHeight - 55);
+              }
+
+              var startLeft = Math.max(10, Math.round((window.innerWidth - totalBtnsWidth) / 2));
+              var curLeft = startLeft;
+
+              if (that.prevBtn !== "hide") {
+                that.$prev_btn.css({ left: curLeft, top: ver_button_position });
+                curLeft += prevWidth + gap;
+              }
+              if (that.nextBtn !== "hide") {
+                that.$next_btn.css({ left: curLeft, top: ver_button_position });
+                curLeft += nextWidth + gap;
+              }
+              that.$skip_btn.css({ left: curLeft, top: ver_button_position });
+            } else {
+              var distance = label_x - 100;
+              ver_button_position = label_y + label_height + 40;
+
+              if (totalBtnsWidth + label_x > x_to) {
+                distance = x_to >= x_from ? x_to + 20 : label_x + label_width/2;
+              }
+
+              if (totalBtnsWidth + distance > window.innerWidth || distance < 0) {
+                distance = Math.max(10, Math.min(window.innerWidth - totalBtnsWidth - 10, label_x));
+                ver_button_position = y_from < y_to ? label_y - 60 : label_y + label_height + 30;
+              }
+
+              var curX = distance;
+              if (that.prevBtn !== "hide") {
+                that.$prev_btn.css({ left: curX, top: ver_button_position });
+                curX += prevWidth + gap;
+              }
+              if (that.nextBtn !== "hide") {
+                that.$next_btn.css({ left: curX, top: ver_button_position });
+                curX += nextWidth + gap;
+              }
+              that.$skip_btn.css({ left: curX, top: ver_button_position });
             }
-              
-            if (summoryButtonWidth + distance > window.innerWidth || distance < 0) {
-              distance = 10;
-              ver_button_position = y_from < y_to ? label_y - 80 : label_y + label_height + 40
-            }
-
-            var initial_distance = distance;
-            var initial_ver_position = ver_button_position;
-
-            if (window.innerWidth <= 640) {
-              distance = 10;
-              ver_button_position = 10;
-              that.$next_btn.html('&#8250;');
-              that.$prev_btn.html('&#8249;');
-            }
-            else {
-              distance = initial_distance;
-              ver_button_position = initial_ver_position;
-			  that.$next_btn.html(customBtnProps.nextButton && customBtnProps.nextButton.text ? 
-					customBtnProps.nextButton.text : 'Next');
-			  that.$prev_btn.html(customBtnProps.prevButton && customBtnProps.prevButton.text ? 
-					customBtnProps.prevButton.text : 'Previous');
-            }
-
-            that.$prev_btn.css({
-              left: distance,
-              top: ver_button_position
-            });
-
-            var left_next = distance + that.$prev_btn.width() + 10;
-            var left_skip = distance + that.$prev_btn.width() + that.$next_btn.width() + 20;
-
-            if (that.nextBtn === "hide") {
-              left_skip = distance + that.$prev_btn.width() + 10;
-            }
-
-            if(that.prevBtn === "hide") {
-              left_next = distance;
-              left_skip = distance + that.$next_btn.width() + 10;
-            }
-
-            that.$next_btn.css({
-              left: left_next,
-              top: ver_button_position
-            })
-
-            that.$skip_btn.css({
-              left: left_skip,
-              top: ver_button_position
-            });
           }, 0)
 
           that.$close_btn.css({

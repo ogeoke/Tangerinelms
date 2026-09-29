@@ -143,7 +143,7 @@ class Plugin extends \FormaPlugin
         $menu = \CoreMenu::getByMVC('lms/knowledgeassistant/show');
         if (!empty($menu->idMenu)) {
             \CoreMenu::set((int)$menu->idMenu, [
-                'image' => '<i class="icon-Chat2"><span class="path1"></span><span class="path2"></span></i>',
+                'image' => '<i data-lucide="bot-message-square"></i>',
             ]);
         }
     }

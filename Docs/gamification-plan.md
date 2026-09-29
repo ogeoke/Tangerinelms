@@ -68,10 +68,11 @@ Other shared UI, all **COMPLETE**:
 | Routes / controllers | COMPLETE (shell) | `adm/gamification` → `GamificationAdmController`: 14 screen actions, a `xppoints` legacy redirect and `reportexport`. `lms/gamification` → `GamificationLmsController`: 8 actions. All actions are GET/read-only. Models `GamificationAdm` and `GamificationLms` are empty classes. |
 | Menus + translations | COMPLETE (shell) | `_LMS_GAMIFICATION` in framework (idParent 3) and lms. Only the menu label is in `translations/lang[english].xml`; view strings are hardcoded English. |
 | Permissions / ACL | PARTIAL (in use from M3) | `/framework/admin/gamification/view` and `/manage` are registered. Admin `init()` checks `view`; learner `init()` checks login, `view` and the tenant's own "Enable Gamification" setting (M3; no longer the core `Enable_Gamification`). The Settings save is the first write endpoint and goes through `RequestGuard::adminWrite()` (POST, `manage`, CSRF). |
-| Settings | **COMPLETE (M3, uncommitted)** | All 25 settings are tenant-aware in `learning_gamification_settings`. `SettingsSchema` holds the defaults, `SettingsRepository` / `SettingsService` store and read them, legacy `core_setting` values are migrated once, and `TerminologyService` formats points. The Settings page loads and saves real data. See §46 M3. |
+| Settings | **COMPLETE (M3, `fcf5af426`)** | All 25 settings are tenant-aware in `learning_gamification_settings`. `SettingsSchema` holds the defaults, `SettingsRepository` / `SettingsService` store and read them, legacy `core_setting` values are migrated once, and `TerminologyService` formats points. The Settings page loads and saves real data. See §46 M3. |
 | Database schema | **COMPLETE (M1, `ce840eea6`)** | 26 `learning_gamification_*` tables in `db/mysqli` + `db/mssql`. `install.sql` = `update.sql`, both idempotent. Enterprise seeds. Uninstall/deactivate/activate execute nothing. Verified on MySQL 8.0, MariaDB 10.11 and SQL Server 2022 (§46 M1). No PHP reads or writes the tables yet. |
 | Infrastructure (`src/Infrastructure`) | **COMPLETE (M2, `19cd43a92`)** | Plugin autoloader (`src/bootstrap.php`); `Db` + `SqlValue` (typed placeholders over Forma's `DbConn`), `TenantScope`, `RequestGuard` + `GuardedInput`, and the Forma adapters. See §46 M2. |
-| Repositories / services | PARTIAL (M3) | `SettingsRepository`, `AuditLogRepository`, `SettingsService`, `TerminologyService`. Reward Engine and Rule Engine: NOT STARTED (M4, M6). |
+| Repositories / services | PARTIAL (M3 + M4) | Settings (M3). Reward Engine (M4): `RewardEngine`, `LevelService`, and the `XpLedger`, `UserState`, `ProcessedEvent`, `Level`, `Notification`, `Learner` and `AuditLog` repositories. Rule Engine: NOT STARTED (M6). |
+| Reward Engine / XP ledger | **COMPLETE as a domain service (M4, uncommitted)** | The single XP mutation path: immutable ledger, non-negative balance, idempotent automatic rewards, reversals, manual adjustments, audit, celebration outbox, levels. **No UI or event is connected to it yet** (M6 rules, M7 Learners, Phase 4 events). See §46 M4. |
 | Event listeners | NOT STARTED | `Event.php` registers nothing on purpose (see §13 rationale). |
 | Tenant isolation | PARTIAL (schema + data layer) | M1 schema: nullable `tenant_id` everywhere, with per-tenant uniqueness. M2: `TenantScope` resolves the tenant from `TenantContext` and the user's own `core_user.tenant_id`; `Db` enforces the scope on select, insert, update and execute. The isolation matrix is tested on all three engines. No feature uses it yet (M3+). |
 | CSRF | PARTIAL (in use from M3) | `RequestGuard` checks Forma's session signature (`mdsign`, sent as the `authentic_request` field or the `X-Signature` header) with `hash_equals` and always rejects on mismatch. It protects the Settings save; later write endpoints use the same guard. |
@@ -116,9 +117,9 @@ Other shared UI, all **COMPLETE**:
 | Capability | Status |
 |---|---|
 | XP awarding (automatic, rule-driven) | NOT STARTED |
-| XP deduction / admin adjustments | UI COMPLETE / BACKEND PENDING (demo) |
-| Immutable ledger, reversals | NOT STARTED |
-| Level calculation | NOT STARTED (mock profiles are precomputed) |
+| XP deduction / admin adjustments | PARTIAL: RewardEngine supports manual award/deduction with audit (M4); the Learners modal is still demo until M7 |
+| Immutable ledger, reversals | COMPLETE in the domain layer (M4); no screen shows real ledger data yet (M8) |
+| Level calculation | COMPLETE in the domain layer (M4, `LevelService` on persistent levels); screens still show mock profiles |
 | Badge award / achievement unlock | NOT STARTED |
 | Rule evaluation, frequency, idempotency | NOT STARTED |
 | LMS event capture | NOT STARTED |
@@ -784,7 +785,7 @@ Phase 2 was widened in practice. Besides the shell, it produced the complete app
 |---|---|---|---|---|
 | 1 | Discovery & Architecture | **COMPLETE** | — | This document |
 | 2 | Plugin Shell & Approved UI | **COMPLETE** (UI) | 1 | Shell, menus, ACL, settings registration, all 14 admin and 8 learner screens over `GamificationMockData`, Reports engine and exports. Dashboard widget exists as a Hub preview only (§13). |
-| **3** | **Backend Foundation — Schema, Tenant-Aware Data Layer, Reward Engine & Rule Engine Core** *(current, §46)* | **IN PROGRESS**: M0 and M1 COMPLETE (`ce840eea6`), M2 COMPLETE (`19cd43a92`), M3 COMPLETE (awaiting review/commit), M4–M10 NOT STARTED | 2 | Full schema (both drivers). Autoloader. Tenant-scoped data layer. `manage` + CSRF write guards. Settings/terminology persistence. Reward Engine (immutable ledger, balances, levels, badges, achievements, idempotency, reversals, audit, notification enqueue). Rule repository, `ConditionEvaluator`, `RuleEngine`, frequency/cooldown/max-per-learner. Persisted Levels/Badges/Achievements/Rules admin. Learners manual adjustments. XP/level/badge/achievement read paths and matching Reports on real data. PHPUnit from the first milestone. |
+| **3** | **Backend Foundation — Schema, Tenant-Aware Data Layer, Reward Engine & Rule Engine Core** *(current, §46)* | **IN PROGRESS**: M0 and M1 COMPLETE (`ce840eea6`), M2 COMPLETE (`19cd43a92`), M3 COMPLETE (`fcf5af426`), M4 COMPLETE (awaiting review/commit), M5–M10 NOT STARTED | 2 | Full schema (both drivers). Autoloader. Tenant-scoped data layer. `manage` + CSRF write guards. Settings/terminology persistence. Reward Engine (immutable ledger, balances, levels, badges, achievements, idempotency, reversals, audit, notification enqueue). Rule repository, `ConditionEvaluator`, `RuleEngine`, frequency/cooldown/max-per-learner. Persisted Levels/Badges/Achievements/Rules admin. Learners manual adjustments. XP/level/badge/achievement read paths and matching Reports on real data. PHPUnit from the first milestone. |
 | 4 | LMS Event Integration | NOT STARTED | 3 | Thin `Event.php` listeners → payload normalisation → `RuleEngine` → `RewardEngine`. Event Log capture. Achievement progress from events. Listener failure isolation. Replay/duplicate tests against real LMS actions. |
 | 5 | Challenges & Streaks | NOT STARTED, streak job **BLOCKED** (§41 #8) | 3, 4 | Challenge persistence and lifecycle, join/progress, race-safe winners, streak log, streak-break job |
 | 6 | Polls & Gamification Quizzes | NOT STARTED | 3 (4 optional) | Poll and quiz persistence, server-side vote and attempt integrity, server-side scoring (answers never sent to client), participation XP and perfect bonus through the Reward Engine |
@@ -1334,7 +1335,7 @@ Integration tests use `GMF_TEST_MYSQL` / `GMF_TEST_MSSQL` and run through Forma'
 
 **Not in M2 (by design):** repositories, services, `RewardEngine`, `RuleEngine`, listeners, endpoints and screen conversion. The Infrastructure classes are loaded but unused until M3.
 
-### M3 — Settings and terminology: COMPLETE (uncommitted, awaiting review)
+### M3 — Settings and terminology: COMPLETE (committed `fcf5af426`)
 
 **Audit before M3.**
 - Before M3, the plugin registered six settings in `core_setting` via `Plugin::install()` / `addSetting()`:
@@ -1480,6 +1481,143 @@ The only console entries were Chromium's network notices for the deliberate 422 
 - Sample strings inside mock records may still say "XP" until their milestones.
 - The Forma driver string-rewrite issue is untouched (tracked separately, outside the plugin); the plugin's `Db` protection remains.
 
+### M4 — Reward Engine: COMPLETE (uncommitted, awaiting review)
+
+> **INVARIANT: ALL XP MUTATIONS MUST PASS THROUGH REWARD ENGINE.**
+> Controllers, the future RuleEngine, ChallengeEngine, poll and quiz services, listeners, and badge and achievement logic call `Services\RewardEngine`. Only its repositories (`XpLedgerRepository`, `UserStateRepository`) write the ledger or balances. `Db` refuses UPDATE and DELETE on `xp_ledger`, and `tests/Unit/RewardInvariantTest` fails if any other plugin file writes XP.
+
+**Schema audit.** No schema change was needed.
+- `xp_ledger` already holds `amount` (requested), `applied_amount` and `balance_after`, `processed_event_id` and a unique `reversal_of_id`.
+- `processed_events.dedupe_hash` is unique.
+- `user_state.user_id` is unique across the install, so a learner's state belongs to one tenant.
+- `levels`, `audit_log` and `notifications` cover the rest.
+
+The M0 negative-XP decision and the M4 brief agree:
+- the **applied** amount is the clamped one (100 − 250 is recorded as applied −100, with the requested −250 kept in `amount` for audit);
+- **SUM(applied_amount) = balance**, always.
+
+**Files.**
+- **New:**
+  - `src/Services/{RewardEngine, LevelService}.php`;
+  - `src/Rewards/{RewardRequest, RewardResult, IdempotencyKey, RewardException}.php`;
+  - `src/Repositories/{XpLedgerRepository, UserStateRepository, ProcessedEventRepository, LevelRepository, NotificationRepository, LearnerRepository}.php`;
+  - tests `tests/Unit/{RewardRequestTest, RewardInvariantTest}.php`, `tests/Infrastructure/{RewardEngineIntegrationTestCase, MysqlRewardEngineTest, MssqlRewardEngineTest}.php`, `tests/Support/reward-worker.php`.
+- **Modified:**
+  - `src/Infrastructure/Db.php`: `selectForUpdate()`, `IMMUTABLE_TABLES`, read-only `core_user`;
+  - `tests/Support/TestConnection.php`: `attach()`;
+  - `tests/Unit/DbSqlGenerationTest.php`: `core_user` is now an allowed read-only table.
+- No UI, mock or controller changes.
+
+**RewardEngine API.**
+- **Methods:**
+  - `award(RewardRequest)` and `deduct(RewardRequest)`, both through `apply()`;
+  - `reverse(int $transactionId, int $actorId, string $reason)`;
+  - `current()`.
+
+  Each returns a `RewardResult`.
+- **`RewardRequest`** is built only through named constructors:
+  - `automaticAward` / `automaticDeduction($userId, $amount, IdempotencyKey, $description, $courseId, $context)`;
+  - `manualAward` / `manualDeduction($userId, $amount, $actorId, $reason, ?$submissionToken)`.
+
+  It has no tenant field; the tenant always comes from `TenantScope`.
+- **Validation:**
+  - amounts 1 to 1,000,000;
+  - reasons 1–500 characters, descriptions up to 255;
+  - context JSON up to 4 KB;
+  - sources allow-listed (`rule`, `challenge`, `poll`, `quiz`, `achievement`, `badge`, `event`, `system`, and `manual` for adjustments);
+  - event names normalised identifiers;
+  - source references and occurrences restricted to identifier characters.
+- **`RewardResult`** fields: `transactionId`, `userId`, `requestedAmount`, `appliedAmount`, `previousBalance`, `currentBalance`, `previousLevel`, `currentLevel`, `levelChanged`, `duplicate`, `reversal`, `reversalOf`, `idempotencyKey`, plus `wasClamped()`.
+
+**Repositories** (all through `Db` + `TenantScope`):
+- `XpLedgerRepository`: `append`, `appendReversal`, `find`, `findByProcessedEvent`, `reversalOf`, `appliedTotal`, `forUser`, `countForUser`. There is no update or delete.
+- `UserStateRepository`: `find`, `ensure` (race-safe; false if the learner belongs to another tenant), `lock` (row lock plus latest committed read), `store` (refuses negatives).
+- `ProcessedEventRepository`: `claim` (the unique hash decides; a failed insert is resolved by re-reading) and `findByHash`.
+- `LevelRepository`: `activeLadder`, `find`.
+- `NotificationRepository`: `enqueue`, `pendingFor`.
+- `LearnerRepository`: `belongsToScope` (read-only `core_user` check).
+- `AuditLogRepository`: from M3.
+
+**Ledger semantics.**
+- Rows are append-only.
+- `entry_type` is one of `award`, `deduction`, `manual_award`, `manual_deduction` or `reversal`.
+- Each row records source metadata (`source_type`, `source_ref`, `rule_id`, `event_name`, `course_id`, `context_json`, `processed_event_id`), `created_by` for manual actions, and the tenant (NULL for Enterprise).
+- A reversal is a new row linked by `reversal_of_id`; the original is never changed.
+
+**Balance and deductions.**
+- The balance starts at 0. Awards add; deductions subtract **only down to 0**, so the applied amount is clamped.
+- An award that would exceed the INT maximum is refused.
+- `xp_earned_total` counts XP earned by awards, and is reduced when an award is reversed.
+
+**Idempotency key contract.**
+- Automatic rewards use `IdempotencyKey::forEvent(event, learner, sourceType, sourceRef, ?ruleId, occurrence)`. The parts are trusted domain identity only, never display text or random values.
+- The engine stores `sha256("gmf1|<tenant>|event|user|sourceType|sourceRef|rule|occurrence")` as the unique `dedupe_hash`.
+- So the same occurrence is rewarded once per tenant. Different learners, tenants, sources, rules, occurrences or events are different rewards.
+- Manual adjustments are never merged. The only exception is an optional submission token (one per rendered form), which absorbs a double-submitted form.
+- A duplicate returns the **original** result (`duplicate = true`) and writes nothing.
+
+**Concurrency and transaction boundary.**
+- **Before the transaction:**
+  - the learner must belong to the scope (`core_user`);
+  - the state row is ensured (a 0-balance projection row; outside the transaction to avoid duplicate-key lock contention);
+  - a quick duplicate check is made.
+- **In one `Db::transaction`:**
+  1. lock the learner's state row (`SELECT … FOR UPDATE` on MySQL/MariaDB, `WITH (UPDLOCK, ROWLOCK, HOLDLOCK)` on SQL Server; a *current* read, so no stale snapshot);
+  2. claim the receipt;
+  3. compute the applied amount;
+  4. append the ledger row;
+  5. update the balance, lifetime earned total and level;
+  6. write the audit row (manual actions and reversals);
+  7. enqueue outbox rows.
+- **Why this order:** locking first serialises all mutations of one learner, and the fixed lock order avoids deadlocks. The database unique indexes are the final authority, not PHP.
+- **Failure:** any failure rolls back everything. Inside a caller's transaction the whole caller rolls back, per the M2 semantics.
+- **Duplicates** found under the lock return without throwing, so a caller's transaction is not poisoned.
+
+**LevelService.**
+- A learner's level is the highest active, non-archived threshold ≤ balance. With a ladder of 0 / 1,000 / 2,500: 999 is level 1, 1,000 is level 2, 2,499 is level 2 and 2,500 is level 3.
+- Ties go to the higher level number.
+- There is no level when no ladder is configured.
+- Levels follow the balance **down** as well as up.
+- `progress()` gives the percentage and remaining XP to the next level.
+- It reads persistent levels only, never mock data.
+
+**Reversals.**
+- A reversal negates the original **applied** amount, again clamped at 0 (for example +500, then −400 spent, then a reversal applies −100).
+- Each entry can be reversed once. A second request returns the existing reversal (duplicate), and the unique `reversal_of_id` enforces this even under a race.
+- Reversals cannot be reversed.
+- An unknown or other-tenant transaction is refused.
+- A reversal needs an actor and a reason, is audited (`xp.reversal`), and recalculates the level.
+
+**Manual adjustments** (domain capability only; the Learners modal is wired in M7 through `RequestGuard`):
+- the actor, learner, amount and a mandatory reason;
+- ledger `entry_type` `manual_*` and `source_type` `manual`;
+- an audit row (`xp.manual_award` / `xp.manual_deduction`) with actor, learner, reason, requested and applied amounts, resulting balance, ledger id and tenant.
+
+Automatic rewards are not copied into `audit_log`: the ledger and receipt are their history.
+
+**Notification outbox.** In the same transaction:
+- `notifications` rows of kind `xp` (when XP was actually gained) and `level_up` (when the level rises).
+- Deductions and reversals enqueue nothing.
+- Delivery is not built: no polling endpoint, no UI, and no per-kind settings filter (that is M8 / Phase 8). XP persistence never depends on a toast.
+
+**Tests and results** (PHPUnit 10.5; `tests/run-matrix.sh`):
+
+| Run | Result |
+|---|---|
+| Unit (94: + RewardRequest, RewardInvariant) | **94/94 pass** |
+| MySQL 8.0, full suite | **191 pass**, 88 skipped (the SQL Server classes) |
+| MariaDB 10.11, MySQL-driver suites | **88/88 pass** |
+| SQL Server 2022, MSSQL-driver suites | **88/88 pass** |
+| RewardEngine (26 tests per engine) | Awards, clamped deductions, ledger metadata and immutability, level boundaries, multi-level jumps and moving down, outbox, idempotency (sequential, per learner, rule, source, occurrence, event and tenant), manual non-merging plus submission tokens, audit, reversals (award, deduction, clamped, level, double, reversal-of-reversal, unknown and cross-tenant), tenant isolation, failure injection at every stage, callers' transactions |
+| Concurrency (separate PHP processes, separate connections, synchronised start) | 20 identical requests → 1 ledger row, 19 duplicates reporting the same transaction; 20 distinct rewards → 20 rows, balance 210; 10 × −30 from 100 → balance 0 and total applied exactly −100. 9 extra runs (3 × 3 engines): all pass. |
+| Mutation / fault checks | Tenant predicate removed, idempotency disabled, negative balance allowed, reversal updating the original, commit after an injected failure, level recalculation skipped, row lock removed (MariaDB **and** SQL Server lose updates), a stray ledger write in a controller: **each caught**. |
+
+**Deviations:**
+- No schema change.
+- Badge and achievement *grants* are not in M4. The schema supports `reward_type` badge / achievement; they arrive with their catalogs in M5 and still go through this engine.
+- The state row is ensured outside the reward transaction (a 0-balance projection row may remain after a failed first reward; it holds no XP).
+- The repository names follow the tables (`ProcessedEventRepository`, not `EventReceiptRepository`).
+
 ### Milestones (in order; each ends in a reviewable, tested state)
 
 | # | Milestone | Deliverable | Exit check |
@@ -1487,8 +1625,8 @@ The only console entries were Chromium's network notices for the deliberate 422 
 | M0 | Decisions — **COMPLETE** | Tenant ownership, settings storage, negative-balance policy, uninstall data policy, badge artwork in Phase 3, event vocabulary (below) | Answers recorded below |
 | M1 | Schema — **COMPLETE** (`ce840eea6`) | Full schema for both drivers, seeds, uninstall/update scripts, manifest 0.2.0 | Install/uninstall/reinstall on MySQL and MSSQL. Passed (below). |
 | M2 | Infrastructure + test harness — **COMPLETE** (`19cd43a92`) | Autoloader, `Db` + `SqlValue` (typed placeholders, transactions), `TenantScope`, `RequestGuard` + `GuardedInput`, plugin-local PHPUnit, matrix runner | All suites pass on MySQL 8.0, MariaDB 10.11 and SQL Server 2022 (below) |
-| M3 | Settings & terminology — **COMPLETE, awaiting review/commit** | `SettingsSchema`, `SettingsRepository`, `SettingsService` (+ legacy migration), `TerminologyService`, Settings page persisted, mock settings removed | Terminology change visible everywhere; tenant-scoped; all suites pass on three engines (below) |
-| M4 | Reward Engine | Ledger, `user_state`, `processed_events`, `RewardEngine::grant`/`reverse`, `LevelService`, `BadgeService`, `AchievementService`, `AuditService`, `NotificationService::enqueue` | Award, deduct, reverse, duplicate, concurrency and level tests on both drivers |
+| M3 | Settings & terminology — **COMPLETE** (`fcf5af426`) | `SettingsSchema`, `SettingsRepository`, `SettingsService` (+ legacy migration), `TerminologyService`, Settings page persisted, mock settings removed | Terminology change visible everywhere; tenant-scoped; all suites pass on three engines (below) |
+| M4 | Reward Engine — **COMPLETE, awaiting review/commit** | Ledger, `user_state`, `processed_events`, `RewardEngine` (award / deduct / reverse), `LevelService`, audit, notification outbox. Badge and achievement grants move to M5 (with their catalogs). | Award, deduct, reverse, duplicate, concurrency and level tests on three engines (below) |
 | M5 | Catalog CRUD | Levels, Badges, Achievements persisted (validation, icon registry check) | CRUD round-trips; 403 and CSRF tests |
 | M6 | Rule Engine core | Rules CRUD persisted, `ConditionEvaluator`, `RuleEngine`, frequency/cooldown/max, pinned trigger vocabulary | Rule tests with synthetic events |
 | M7 | Learner administration | Tenant-scoped, paged Learners directory from core users; profile endpoint; manual adjustments and reversal via the engine | Adjustment visible in ledger, audit, learner Activity |
@@ -1498,4 +1636,4 @@ The only console entries were Chromium's network notices for the deliberate 422 
 
 ---
 
-**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 COMPLETE (`ce840eea6`); M2 COMPLETE (`19cd43a92`); M3 COMPLETE (uncommitted, awaiting review); M4 not started**
+**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 COMPLETE (uncommitted, awaiting review); M5 not started**

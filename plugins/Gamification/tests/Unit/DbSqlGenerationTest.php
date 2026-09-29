@@ -107,7 +107,7 @@ final class DbSqlGenerationTest extends TestCase
         $cases = [
             ['SELECT id FROM {levels} WHERE {tenant} AND id = :id', []],
             ['SELECT id FROM {levels} WHERE {tenant}', ['id' => 1]],
-            ['SELECT id FROM {core_user} WHERE {tenant}', []],
+            ['SELECT id FROM {core_group} WHERE {tenant}', []],
             ['SELECT id FROM {levels:l} WHERE {tenant}', []],
             ['SELECT id FROM {levels} WHERE {tenant:bad-alias}', []],
             ['SELECT id FROM {levels} WHERE {tenant} AND x = :v', ['v' => 1.5]],
@@ -132,6 +132,8 @@ final class DbSqlGenerationTest extends TestCase
             fn() => $db->insert('levels', ['id' => 9, 'name' => 'x']),
             fn() => $db->insert('levels', ['name; DROP' => 'x']),
             fn() => $db->insert('core_user', ['name' => 'x']),
+            fn() => $db->execute('UPDATE {core_user} SET lastenter = :x WHERE {tenant} AND idst = :id', ['x' => 1, 'id' => 1]),
+            fn() => $db->execute('DELETE FROM {core_setting} WHERE {tenant} AND param_name = :n', ['n' => 'x']),
             fn() => $db->update('levels', ['tenant_id' => 9], 'id = :id', ['id' => 1]),
             fn() => $db->select('SELECT id FROM {levels} WHERE {tenant}', [], 10),
         ];

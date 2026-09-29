@@ -49,7 +49,13 @@ final class Db
      * The name is Forma's framework prefix (prefix_fw, "core" by default)
      * plus the suffix, like core's own %adm_ token.
      */
-    public const CORE_TABLES = ['core_setting' => 'setting'];
+    public const CORE_TABLES = ['core_setting' => 'setting', 'core_user' => 'user'];
+
+    /**
+     * Append-only tables: no UPDATE or DELETE through Db, ever. Corrections
+     * are new rows (a reversal points at the original ledger row).
+     */
+    public const IMMUTABLE_TABLES = ['xp_ledger'];
 
     /**
      * Constructs a template may not contain: quoting and comments (no string
@@ -197,6 +203,32 @@ final class Db
         return $this->fetchAll($this->pagedSql($this->compile($template, $params), $template, $limit, $offset));
     }
 
+    /**
+     * A tenant-scoped SELECT that locks the rows it reads until the
+     * transaction ends, and always reads the latest committed data (not an
+     * older snapshot). The template marks where SQL Server's table hint
+     * goes with {lock}, right after the table alias:
+     *
+     *   SELECT xp_total FROM {user_state} s {lock} WHERE {tenant:s} AND s.user_id = :u
+     *
+     * MySQL / MariaDB: "... FOR UPDATE"; SQL Server: WITH (UPDLOCK, ROWLOCK, HOLDLOCK).
+     * Must run inside transaction().
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function selectForUpdate(string $template, array $params = []): array
+    {
+        if (!$this->inTransaction()) {
+            throw new \LogicException('selectForUpdate() needs an open transaction.');
+        }
+        if (substr_count($template, '{lock}') !== 1) {
+            throw new \InvalidArgumentException('selectForUpdate() templates need exactly one {lock} marker after the table.');
+        }
+        $this->requireTenantToken($template);
+        $sql = $this->compile(str_replace('{lock}', $this->driver === self::MSSQL ? 'WITH (UPDLOCK, ROWLOCK, HOLDLOCK)' : '', $template), $params);
+        return $this->fetchAll($this->driver === self::MSSQL ? $sql : $sql . ' FOR UPDATE');
+    }
+
     public function selectOne(string $template, array $params = []): ?array
     {
         $rows = $this->select($template, $params);
@@ -255,6 +287,9 @@ final class Db
      */
     public function update(string $table, array $set, string $whereTemplate, array $params = []): int
     {
+        if (in_array($table, self::IMMUTABLE_TABLES, true)) {
+            throw new \LogicException('"' . $table . '" is append-only and cannot be updated.');
+        }
         if ($set === [] || array_key_exists('tenant_id', $set) || array_key_exists('id', $set)) {
             throw new \InvalidArgumentException('update() needs columns to set and never changes id or tenant_id.');
         }
@@ -276,6 +311,11 @@ final class Db
         $this->requireTenantToken($template);
         if (preg_match('/\{core_/', $template)) {
             throw new \InvalidArgumentException('Core LMS tables are read-only for Gamification.');
+        }
+        foreach (self::IMMUTABLE_TABLES as $immutable) {
+            if (preg_match('/^\s*(UPDATE|DELETE)\b/i', $template) && strpos($template, '{' . $immutable . '}') !== false) {
+                throw new \LogicException('"' . $immutable . '" is append-only: no UPDATE or DELETE.');
+            }
         }
         return $this->affected($this->compile($template, $params));
     }

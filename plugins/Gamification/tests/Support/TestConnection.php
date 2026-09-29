@@ -82,6 +82,29 @@ final class TestConnection
         ($this->dropper)();
     }
 
+    /**
+     * Opens another Forma driver connection to an existing test database
+     * (for concurrency workers in separate processes). Never drops it.
+     */
+    public static function attach(string $kind, string $name): self
+    {
+        FormaRuntime::load();
+        $cfg = self::config($kind === 'mssql' ? 'GMF_TEST_MSSQL' : 'GMF_TEST_MYSQL');
+        if ($cfg === null) {
+            throw new \RuntimeException('No configuration for ' . $kind . '.');
+        }
+        if ($kind === 'mysqli') {
+            ini_set('mysqli.default_port', (string)$cfg['port']);
+        }
+        $driver = \FormaLms\db\DbConn::getConnection($kind, $cfg['host'], $cfg['user'], $cfg['password'], $name, false);
+        if (!\FormaLms\db\DbConn::$connected) {
+            throw new \RuntimeException('Forma driver could not connect.');
+        }
+        return new self($driver, $kind, $name, static function () use ($driver): void {
+            $driver->close();
+        });
+    }
+
     private static function config(string $env): ?array
     {
         $raw = getenv($env);

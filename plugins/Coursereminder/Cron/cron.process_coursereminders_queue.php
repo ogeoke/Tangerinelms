@@ -11,7 +11,25 @@ require_once dirname(__DIR__,3) . '/base.php';
 require_once _base_ . '/lib/lib.bootstrap.php';
 Boot::init(BOOT_HOOKS);
 
+require_once _lms_ . '/lib/lib.subscribe.php';
+
+/**
+ * Drop queued reminders whose enrollment is not (or no longer) approved: waiting for approval,
+ * overbooking, or refused/unsubscribed (no courseuser row). Same rule as Man_Course::canEnterCourse().
+ * Nothing is logged as sent, so the user is picked up again by the queue job once approved.
+ */
+function removeIneligibleCourseReminders() {
+    $query = "DELETE FROM learning_course_reminders_queue WHERE NOT EXISTS ("
+        . " SELECT 1 FROM learning_courseuser cu"
+        . " WHERE cu.idUser = learning_course_reminders_queue.user_id"
+        . " AND cu.idCourse = learning_course_reminders_queue.course_id"
+        . " AND cu.waiting = 0 AND cu." . sql_format_column('status') . " <> " . _CUS_OVERBOOKING . ")";
+    sql_query($query);
+}
+
 function processCourseRemindersQueue() {
+    removeIneligibleCourseReminders();
+
     $batchSize = (int)\FormaLms\lib\Get::sett('coursereminder_reminder_batch_size', '10');
     $mailer = \FormaLms\lib\Mailer\FormaMailer::getInstance();
 

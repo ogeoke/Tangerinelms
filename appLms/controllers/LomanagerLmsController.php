@@ -262,7 +262,17 @@ class LomanagerLmsController extends LmsController
     public function completeAction()
     {
         $this->model->completeAction();
-        Util::jump_to('index.php?r=lms/lomanager/show');
+        Util::jump_to($this->getCompleteActionUrl());
+    }
+
+    /**
+     * Where to land once completeAction has been processed.
+     *
+     * @return string
+     */
+    protected function getCompleteActionUrl()
+    {
+        return 'index.php?r=lms/lomanager/show';
     }
 
     public static function getLearningObjectIcon($learningObject)

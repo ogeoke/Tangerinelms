@@ -921,6 +921,12 @@ class Layout
     public static function getClientStyle()
     {
         $clientName = strtolower(getClientName());
+        if ($clientName === '1gov' && !self::use1GovBranding()) {
+            // 1gov.css assumes 1Gov branding is active; loading it off-source
+            // (is1GovSource() false) applies its compact header/sidebar rules
+            // to the standard markup, shrinking the header unexpectedly.
+            return '';
+        }
         if (!empty($clientName)) {
             $clientScriptPath = self::path() . 'custom/' . $clientName . '.css';
             if (file_exists($clientScriptPath)) {
@@ -1219,12 +1225,16 @@ class Layout
 
     /**
      * Whether to apply 1Gov branding (logo, favicon, colors).
-     * Returns true only when the instance is 1Gov AND the request
-     * originates from the 1Gov portal (not direct access from the base domain).
+     * Mirrors Util_use1GovBranding (appCore/Template/Extensions/UtilExtension.php):
+     * true when the instance is 1Gov AND the request either originates from
+     * the 1Gov portal, or we're in a local/dev environment (no gateway header).
      */
     private static function use1GovBranding(): bool
     {
-        return \FormaLms\lib\OneGov\OneGovAuthService::is1Gov() && is1GovSource();
+        $appEnvironment = strtolower(trim((string) \EnvUtil::getEnv('APP_ENV')));
+        $isLocalEnvironment = in_array($appEnvironment, ['dev', 'development', 'local'], true);
+
+        return \FormaLms\lib\OneGov\OneGovAuthService::is1Gov() && (is1GovSource() || $isLocalEnvironment);
     }
 
 }

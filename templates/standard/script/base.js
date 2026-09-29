@@ -32,10 +32,22 @@ function showAlertBox(text, parentdiv = "") {
 function confirmAction(options = {}) {
     var isConfirmation = options.showCancelButton !== undefined ? options.showCancelButton : (typeof options.onConfirm === 'function');
 
+    var isDelete = Boolean(options.isDelete);
+    var isUninstall = Boolean(options.isUninstall);
+    var isDestructive = isDelete || isUninstall || Boolean(options.isDestructive);
+
     var defaultTitle = 'Are you sure?';
     var defaultText = '';
     if (isConfirmation) {
-        defaultText = 'This action cannot be reversed.';
+        if (isUninstall) {
+            defaultTitle = 'Confirm Uninstallation';
+            defaultText = 'Are you sure you want to uninstall this? This action cannot be reversed.';
+        } else if (isDelete) {
+            defaultTitle = 'Confirm Deletion';
+            defaultText = 'Are you sure you want to delete this? This action cannot be reversed.';
+        } else {
+            defaultText = 'This action cannot be reversed.';
+        }
     } else {
         var iconType = options.type || options.icon || 'warning';
         if (iconType === 'error') {
@@ -49,8 +61,7 @@ function confirmAction(options = {}) {
         }
     }
 
-    var isDelete = Boolean(options.isDelete);
-    var defaultConfirmText = isDelete ? 'Delete' : (isConfirmation ? 'Yes, continue' : 'OK');
+    var defaultConfirmText = isUninstall ? 'Uninstall' : (isDelete ? 'Delete' : (isConfirmation ? 'Yes, continue' : 'OK'));
 
     var swalOptions = {
         icon: options.type || options.icon || 'warning',
@@ -61,14 +72,25 @@ function confirmAction(options = {}) {
         cancelButtonText: options.cancelText || options.cancelButtonText || 'Cancel',
         buttonsStyling: false,
         customClass: {
-            confirmButton: options.confirmClass || (isDelete ? 'forma-button__action forma-delete btn-sm me-2' : 'forma-button'),
-            cancelButton: options.cancelClass || (isDelete ? 'forma-button forma-button-v1 btn-sm' : 'forma-button forma-button-v1')
+            confirmButton: options.confirmClass || (isDestructive ? 'forma-button__action forma-delete btn-sm me-2' : 'forma-button btn-sm me-2'),
+            cancelButton: options.cancelClass || (isDestructive ? 'forma-button forma-button-v1 btn-sm' : 'forma-button forma-button-v1 btn-sm')
         },
         reverseButtons: options.reverseButtons !== undefined ? options.reverseButtons : false
     };
 
     if (options.swalOverrides) {
         Object.assign(swalOptions, options.swalOverrides);
+    }
+
+    if (typeof Swal === 'undefined') {
+        var fallbackMsg = (options.title ? options.title + '\n\n' : '') + (options.message || options.text || defaultText);
+        if (window.confirm(fallbackMsg)) {
+            if (typeof options.onConfirm === 'function') {
+                options.onConfirm();
+            }
+            return Promise.resolve({ isConfirmed: true });
+        }
+        return Promise.resolve({ isConfirmed: false, isDismissed: true });
     }
 
     return Swal.fire(swalOptions).then((result) => {
@@ -78,6 +100,106 @@ function confirmAction(options = {}) {
         return result;
     });
 }
+
+function confirmUninstall(options = {}) {
+    if (typeof options === 'string') {
+        options = { message: options };
+    }
+    return confirmAction(Object.assign({
+        isUninstall: true,
+        title: options.title || 'Confirm Uninstallation',
+        text: options.text || options.message || 'Are you sure you want to uninstall this? This action cannot be reversed.',
+        confirmText: options.confirmText || 'Uninstall',
+        cancelText: options.cancelText || 'Cancel'
+    }, options));
+}
+
+function confirmDelete(options = {}) {
+    if (typeof options === 'string') {
+        options = { message: options };
+    }
+    return confirmAction(Object.assign({
+        isDelete: true,
+        title: options.title || 'Confirm Deletion',
+        text: options.text || options.message || 'Are you sure you want to delete this? This action cannot be reversed.',
+        confirmText: options.confirmText || 'Delete',
+        cancelText: options.cancelText || 'Cancel'
+    }, options));
+}
+
+window.confirmAction = confirmAction;
+window.confirmUninstall = confirmUninstall;
+window.confirmDelete = confirmDelete;
+
+// Global confirmation interceptor for elements using native confirm() or data-confirm
+document.addEventListener('click', function (event) {
+    if (event.__confirmActionHandled) return;
+
+    var el = event.target ? event.target.closest('a, button, input[type="submit"], [data-confirm], [onclick*="confirm"]') : null;
+    if (!el) return;
+
+    var onclickAttr = el.getAttribute('onclick');
+    var dataConfirm = el.getAttribute('data-confirm');
+    var confirmMessage = null;
+
+    if (dataConfirm) {
+        confirmMessage = dataConfirm;
+    } else if (onclickAttr && /\b(?:window\.)?confirm\s*\(/.test(onclickAttr)) {
+        var match = onclickAttr.match(/\b(?:window\.)?confirm\s*\(\s*\\?(['"])([\s\S]*?)\\?\1\s*\)/);
+        if (match) {
+            confirmMessage = match[2].replace(/^['"\\]+|['"\\]+$/g, '');
+        } else {
+            confirmMessage = 'Are you sure you want to proceed?';
+        }
+    }
+
+    if (confirmMessage !== null) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+
+        var lowerMsg = (confirmMessage + ' ' + (el.textContent || '') + ' ' + (el.href || '') + ' ' + (el.title || '')).toLowerCase();
+        var isUninstall = /uninstall/.test(lowerMsg);
+        var isDelete = !isUninstall && (/delete|remove|purge|trash|del/.test(lowerMsg) || el.classList.contains('forma-delete') || el.classList.contains('btn-delete-confirm') || el.classList.contains('btn-danger'));
+
+        var confirmTitle = isUninstall ? 'Confirm Uninstallation' : (isDelete ? 'Confirm Deletion' : 'Are you sure?');
+        var confirmButtonText = isUninstall ? 'Uninstall' : (isDelete ? 'Delete' : 'Yes, continue');
+
+        confirmAction({
+            title: confirmTitle,
+            message: confirmMessage,
+            isUninstall: isUninstall,
+            isDelete: isDelete,
+            confirmText: confirmButtonText,
+            onConfirm: function () {
+                if (el.tagName.toLowerCase() === 'a' && el.href && !el.href.startsWith('javascript:') && el.getAttribute('href') !== '#' && !el.href.endsWith('#')) {
+                    window.location.href = el.href;
+                } else if ((el.tagName.toLowerCase() === 'button' || el.tagName.toLowerCase() === 'input') && el.type === 'submit' && el.form) {
+                    if (typeof el.form.requestSubmit === 'function') {
+                        el.form.requestSubmit(el);
+                    } else {
+                        el.form.submit();
+                    }
+                } else {
+                    var oldOnclick = el.getAttribute('onclick');
+                    el.removeAttribute('onclick');
+                    var oldOnclickFn = el.onclick;
+                    el.onclick = null;
+
+                    var clickEvt = new MouseEvent('click', {
+                        bubbles: true,
+                        cancelable: true,
+                        view: window
+                    });
+                    clickEvt.__confirmActionHandled = true;
+                    el.dispatchEvent(clickEvt);
+
+                    if (oldOnclick) el.setAttribute('onclick', oldOnclick);
+                    if (oldOnclickFn) el.onclick = oldOnclickFn;
+                }
+            }
+        });
+    }
+}, true);
 
 function showUserPanelCareerStats() {
     const userPanelCareerStats = document.getElementById(
@@ -983,3 +1105,155 @@ $(document).on('show.bs.modal', '.modal', function () {
         document.body.appendChild(this);
     }
 });
+
+
+// ===== EnjoyHint Enhancements (Dark Theme Overlay, Element Visibility Filtering, Active Element Focus) =====
+(function () {
+    function patchEnjoyHint(EnjoyHintCtor) {
+        if (!EnjoyHintCtor || EnjoyHintCtor.__enhanced) return EnjoyHintCtor;
+
+        function EnhancedEnjoyHint(configs) {
+            var opts = configs || {};
+            if (!opts.backgroundColor) {
+                var isDark = document.body.classList.contains('dark-skin') ||
+                             document.body.classList.contains('dark') ||
+                             document.documentElement.classList.contains('dark') ||
+                             (document.documentElement.getAttribute('data-theme') === 'dark');
+                opts.backgroundColor = isDark ? 'rgba(0, 0, 0, 0.82)' : 'rgba(0, 0, 0, 0.6)';
+            }
+
+            var origOnEnd = opts.onEnd;
+            var origOnSkip = opts.onSkip;
+
+            opts.onEnd = function () {
+                if (window.jQuery) {
+                    window.jQuery('.enjoyhint-active-element').removeClass('enjoyhint-active-element');
+                }
+                if (typeof origOnEnd === 'function') origOnEnd.apply(this, arguments);
+            };
+
+            opts.onSkip = function () {
+                if (window.jQuery) {
+                    window.jQuery('.enjoyhint-active-element').removeClass('enjoyhint-active-element');
+                }
+                if (typeof origOnSkip === 'function') origOnSkip.apply(this, arguments);
+            };
+
+            var instance = new EnjoyHintCtor(opts);
+
+            function getStepSelector(step) {
+                if (!step) return null;
+                if (step.selector) return step.selector;
+                for (var prop in step) {
+                    if (step.hasOwnProperty(prop) && prop.split(' ')[1]) {
+                        return prop.split(' ')[1];
+                    }
+                }
+                return null;
+            }
+
+            function isNodeVisible(node) {
+                if (!node) return false;
+                var rect = node.getBoundingClientRect ? node.getBoundingClientRect() : null;
+                var hasDimensions = (node.offsetWidth > 0 && node.offsetHeight > 0) || (rect && rect.width > 0 && rect.height > 0);
+                var style = window.getComputedStyle(node);
+                var isCssVisible = style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0';
+                var parentHidden = Boolean(node.closest && node.closest('.d-none, [hidden]'));
+                return hasDimensions && isCssVisible && !parentHidden;
+            }
+
+            function unclusterTourButtons() {
+                if (!window.jQuery) return;
+                var $ = window.jQuery;
+                var btns = [];
+                var $prev = $('.enjoyhint_prev_btn');
+                var $next = $('.enjoyhint_next_btn');
+                var $skip = $('.enjoyhint_skip_btn');
+
+                if ($prev.length && $prev.is(':visible') && !$prev.hasClass('enjoyhint_hide')) btns.push($prev);
+                if ($next.length && !$next.hasClass('enjoyhint_hide') && ($next.is(':visible') || $next.css('visibility') !== 'hidden')) btns.push($next);
+                if ($skip.length && !$skip.hasClass('enjoyhint_hide') && ($skip.is(':visible') || $skip.css('visibility') !== 'hidden')) btns.push($skip);
+
+                if (btns.length < 2) return;
+                var gap = 12;
+                for (var i = 1; i < btns.length; i++) {
+                    var prevEl = btns[i - 1];
+                    var currEl = btns[i];
+                    var prevLeft = parseFloat(prevEl.css('left')) || 0;
+                    var prevW = Math.max(prevEl.outerWidth() || 0, 80);
+                    var currLeft = parseFloat(currEl.css('left')) || 0;
+                    if (currLeft < prevLeft + prevW + gap) {
+                        currEl.css('left', (prevLeft + prevW + gap) + 'px');
+                    }
+                }
+            }
+
+            window.addEventListener('resize', unclusterTourButtons);
+
+            var origSet = instance.set;
+            if (typeof origSet === 'function') {
+                instance.set = function (steps) {
+                    if (Array.isArray(steps)) {
+                        steps = steps.filter(function (step) {
+                            var sel = getStepSelector(step);
+                            if (!sel) return true;
+                            if (typeof step.onBeforeStart === 'function') return true;
+                            var el = document.querySelector(sel);
+                            return el && isNodeVisible(el);
+                        });
+
+                        steps.forEach(function (step) {
+                            var sel = getStepSelector(step);
+                            var origBefore = step.onBeforeStart;
+
+                            step.onBeforeStart = function () {
+                                if (typeof origBefore === 'function') {
+                                    origBefore.apply(this, arguments);
+                                }
+                                setTimeout(function () {
+                                    if (!sel) return;
+                                    var el = document.querySelector(sel);
+                                    if (!el || !isNodeVisible(el)) {
+                                        if (typeof instance.trigger === 'function') {
+                                            instance.trigger('next');
+                                        }
+                                    } else if (window.jQuery) {
+                                        window.jQuery('.enjoyhint-active-element').removeClass('enjoyhint-active-element');
+                                        window.jQuery(el).addClass('enjoyhint-active-element');
+                                    }
+                                }, 120);
+
+                                [50, 150, 300, 500].forEach(function (d) {
+                                    setTimeout(unclusterTourButtons, d);
+                                });
+                            };
+                        });
+                    }
+                    return origSet.call(this, steps);
+                };
+            }
+
+            return instance;
+        }
+
+        EnhancedEnjoyHint.prototype = EnjoyHintCtor.prototype;
+        EnhancedEnjoyHint.__enhanced = true;
+        return EnhancedEnjoyHint;
+    }
+
+    var _eh = window.EnjoyHint;
+    if (_eh) {
+        window.EnjoyHint = patchEnjoyHint(_eh);
+    } else {
+        Object.defineProperty(window, 'EnjoyHint', {
+            configurable: true,
+            enumerable: true,
+            get: function () {
+                return _eh;
+            },
+            set: function (val) {
+                _eh = patchEnjoyHint(val);
+            }
+        });
+    }
+})();

@@ -142,26 +142,32 @@
                     window.lucide.createIcons({root: document.getElementById('layouts') || document});
                 }
                 $('.btn-del').click(function(e) {
-                    if (confirm("{{ Lang_translate('_DASHBOARD_LAYOUT_SURE_DEL', 'dashboardsetting') }}")) {
-                        var delBtn = $(this);
-                        // DELETE A LAYOUT
-                        $.ajax({
-                            url: '{{ ajaxUrl.delLayout }}',
-                            type: 'POST',
-                            data: { id_layout: delBtn.data('id') },
-                            beforeSend: () => {
-                                delBtn.attr('disabled', true);
-                            },
-                            success: (response) => {
-                                delBtn.attr('disabled', false);
-                                table.reload();
-                            },
-                            error: err => {
-                                console.log(err);
-                                delBtn.attr('disabled', false);
-                            }
-                        });
-                    }
+                    var delBtn = $(this);
+                    confirmAction({
+                        isDelete: true,
+                        title: "{{ Lang_translate('_AREYOUSURE', 'standard') }}",
+                        text: "{{ Lang_translate('_DASHBOARD_LAYOUT_SURE_DEL', 'dashboardsetting') }}",
+                        confirmText: "{{ Lang_translate('_DEL', 'standard') }}",
+                        onConfirm: function() {
+                            // DELETE A LAYOUT
+                            $.ajax({
+                                url: '{{ ajaxUrl.delLayout }}',
+                                type: 'POST',
+                                data: { id_layout: delBtn.data('id') },
+                                beforeSend: () => {
+                                    delBtn.attr('disabled', true);
+                                },
+                                success: (response) => {
+                                    delBtn.attr('disabled', false);
+                                    table.reload();
+                                },
+                                error: err => {
+                                    console.log(err);
+                                    delBtn.attr('disabled', false);
+                                }
+                            });
+                        }
+                    });
                 });
 
                 $(".default_check").change(function() {

@@ -48,7 +48,7 @@
             return storedTheme;
         }
 
-        return isValidTheme(documentMode) ? documentMode : 'system';
+        return isValidTheme(documentMode) ? documentMode : 'light';
     }
 
     function getPreferredTheme() {
@@ -334,7 +334,7 @@
         var theme;
 
         if (!isValidTheme(mode)) {
-            mode = 'system';
+            mode = 'light';
         }
 
         theme = resolveTheme(mode);

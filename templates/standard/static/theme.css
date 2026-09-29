@@ -28,7 +28,7 @@
   --theme-chart-stroke: var(--color-white, #ffffff);
   --theme-shadow: rgba(0, 0, 0, 0.12);
   --theme-header: var(--theme-surface);
-  --theme-header-height: var(--onegov-header-height, 80px);
+  --theme-header-height: var(--onegov-header-height);
 }
 
 html[data-theme="light"] {
@@ -165,24 +165,30 @@ body.dark-skin .main-header .logo-box,
 body.dark-skin .onegov-header-logo-box,
 body.dark-skin .main-footer {
   background-color: var(--theme-header) !important;
-  border-color: var(--theme-border) !important;
+  border-bottom: 1px solid var(--theme-border) !important;
+  border-right: 0px !important;
   color: var(--theme-text);
 }
 
-body.dark-skin .main-sidebar,
-body.dark-skin .onegov-apps-sidebar {
-  background-color: var(--theme-header) !important;
+body.dark-skin .main-sidebar {
+  background-color: hsl(var(--sidebar-background, 240 5.9% 10%)) !important;
   border-color: var(--theme-border) !important;
+}
+
+body.dark-skin .onegov-apps-sidebar,
+html[data-theme="dark"] .onegov-apps-sidebar {
+  background-color: rgb(38 38 38 / 1) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
 }
 
 body.dark-skin .onegov-lms-menu-sidebar,
 body.dark-skin .onegov-sidebar-logo-box {
-  background-color: var(--theme-sidebar-surface) !important;
+  background-color: hsl(var(--sidebar-background, 240 5.9% 10%)) !important;
   border-color: var(--theme-border) !important;
 }
 
 body.dark-skin .onegov-general-sidebar {
-  background-color: var(--theme-surface) !important;
+  background-color: hsl(var(--sidebar-background, 240 5.9% 10%)) !important;
   border-color: var(--theme-border) !important;
 }
 
@@ -492,18 +498,29 @@ body.dark-skin.theme-primary .main-header {
 }
 
 body.dark-skin.theme-primary .main-header .navbar {
+  min-height: var(--theme-header-height) !important;
+  height: var(--theme-header-height) !important;
   flex: 1 1 auto !important;
   margin-left: 0 !important;
-  padding: 0 18px 0 24px !important;
+  padding: 0px !important;
   border-bottom: 1px solid var(--theme-border) !important;
 }
 
-body.dark-skin.theme-primary .main-header .app-menu,
 body.dark-skin.theme-primary .main-header .navbar-custom-menu,
 body.dark-skin.theme-primary .main-header .navbar-nav {
   min-height: var(--theme-header-height);
+  height: var(--theme-header-height);
   display: flex !important;
   align-items: center !important;
+}
+
+@media (max-width: 991px) {
+  body.dark-skin.theme-primary .main-header .app-menu {
+    min-height: var(--theme-header-height);
+    height: var(--theme-header-height);
+    display: flex !important;
+    align-items: center !important;
+  }
 }
 
 body.dark-skin.theme-primary .main-header .navbar-custom-menu {
@@ -511,18 +528,73 @@ body.dark-skin.theme-primary .main-header .navbar-custom-menu {
 }
 
 body.dark-skin.theme-primary .main-header .navbar-nav {
+  display: flex !important;
   flex-direction: row !important;
   flex-wrap: nowrap !important;
-  /* gap: 12px !important; */
+  align-items: center !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 body.dark-skin.theme-primary .main-header .navbar-nav > li {
   display: inline-flex !important;
   align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  height: auto !important;
+  min-height: unset !important;
+  float: none !important;
+}
+
+body.dark-skin.theme-primary .main-header .navbar-custom-menu > .navbar-nav > li > a,
+body.dark-skin.theme-primary .main-header .navbar-custom-menu > .navbar-nav > li > a.dropdown-toggle {
+  margin: 0 !important;
+  line-height: 1 !important;
+  vertical-align: middle !important;
 }
 
 body.dark-skin.theme-primary .main-header .navbar-nav > li.user-menu {
   flex: 0 0 auto !important;
+}
+
+/* Restore Bootstrap responsive display utilities within the dark main header */
+body.dark-skin.theme-primary .main-header .d-none,
+body.dark-skin.theme-primary .main-header .nav-link.d-none,
+body.dark-skin.theme-primary .main-header .push-btn.d-none {
+  display: none !important;
+}
+@media (max-width: 767px) {
+  body.dark-skin.theme-primary .main-header .d-md-inline-block,
+  body.dark-skin.theme-primary .main-header .nav-link.d-md-inline-block,
+  body.dark-skin.theme-primary .main-header .push-btn.d-md-inline-block {
+    display: none !important;
+  }
+}
+@media (min-width: 768px) {
+  body.dark-skin.theme-primary .main-header .d-md-none,
+  body.dark-skin.theme-primary .main-header .nav-link.d-md-none,
+  body.dark-skin.theme-primary .main-header .push-btn.d-md-none {
+    display: none !important;
+  }
+  body.dark-skin.theme-primary .main-header .d-md-inline-block,
+  body.dark-skin.theme-primary .main-header .nav-link.d-md-inline-block,
+  body.dark-skin.theme-primary .main-header .push-btn.d-md-inline-block {
+    display: inline-block !important;
+  }
+}
+@media (max-width: 991px) {
+  body.dark-skin.theme-primary .main-header .d-lg-inline-flex,
+  body.dark-skin.theme-primary .main-header .nav-link.d-lg-inline-flex,
+  body.dark-skin.theme-primary .main-header .push-btn.d-lg-inline-flex {
+    display: none !important;
+  }
+}
+@media (min-width: 992px) {
+  body.dark-skin.theme-primary .main-header .d-lg-none {
+    display: none !important;
+  }
 }
 
 /* Dark counterpart of the light header-toggle geometry. */
@@ -560,9 +632,14 @@ body.dark-skin.theme-primary .main-header .btn-group > a:focus,
 body.dark-skin.theme-primary .main-header .btn-group > a:active,
 body.dark-skin.theme-primary .main-header .btn-group.show > a,
 body.dark-skin.theme-primary .main-header .btn-group.open > a {
-  width: 36px !important;
-  height: 36px !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  max-width: 32px !important;
+  max-height: 32px !important;
   padding: 0 !important;
+  margin: 0 !important;
   border: 1px solid var(--theme-border) !important;
   border-radius: 8px !important;
   background: var(--theme-header-control) !important;
@@ -652,7 +729,85 @@ body.dark-skin.theme-primary .main-header .full-screen.open .header-icon,
 body.dark-skin.theme-primary .main-header .btn-group > a:hover .header-icon,
 body.dark-skin.theme-primary .main-header .btn-group > a:hover i,
 body.dark-skin.theme-primary .main-header .btn-group > a:focus .header-icon,
-body.dark-skin.theme-primary .main-header .btn-group > a:active .header-icon,
+body.dark-skin.theme-primary .main-header .btn-group > a:active .header-icon {
+  color: var(--theme-heading) !important;
+}
+
+/* Dark skin user-menu toggle alignment */
+body.dark-skin.theme-primary .user-menu > a.dropdown-toggle,
+body.dark-skin.theme-primary .user-menu.show > a.dropdown-toggle,
+body.dark-skin.theme-primary .user-menu.open > a.dropdown-toggle,
+body.dark-skin.theme-primary .user-menu > a.dropdown-toggle:hover,
+body.dark-skin.theme-primary .user-menu > a.dropdown-toggle:focus,
+body.dark-skin.theme-primary .user-menu > a.dropdown-toggle:active {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 260px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  max-height: 32px !important;
+  padding: 0 4px !important;
+  margin: 0 !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--theme-border) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease-in-out;
+}
+
+body.dark-skin.theme-primary .user-menu > a.dropdown-toggle:hover,
+body.dark-skin.theme-primary .user-menu.show > a.dropdown-toggle,
+body.dark-skin.theme-primary .user-menu.open > a.dropdown-toggle {
+  border-color: var(--color-primary) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+
+body.dark-skin.theme-primary .user-menu > a.dropdown-toggle::before,
+body.dark-skin.theme-primary .user-menu.show > a.dropdown-toggle::before,
+body.dark-skin.theme-primary .user-menu.open > a.dropdown-toggle::before,
+body.dark-skin.theme-primary .user-menu > a.dropdown-toggle:hover::before,
+body.dark-skin.theme-primary .user-menu > a.dropdown-toggle:focus::before,
+body.dark-skin.theme-primary .user-menu > a.dropdown-toggle:active::before {
+  content: attr(data-initial) !important;
+  flex: 0 0 24px !important;
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 50% !important;
+  margin-right: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: #262626 !important;
+  color: #f9fafb !important;
+  font-size: 11px !important;
+  order: 1 !important;
+  border: 1px solid var(--theme-border) !important;
+}
+
+body.dark-skin.theme-primary .user-menu > a.dropdown-toggle::after,
+body.dark-skin.theme-primary .user-menu > a.dropdown-toggle > i:not(.dropdown-arrow),
+body.dark-skin.theme-primary .user-menu > a.dropdown-toggle > svg:not(.dropdown-arrow) {
+  display: none !important;
+}
+
+body.dark-skin.theme-primary .user-menu > a.dropdown-toggle > i.dropdown-arrow,
+body.dark-skin.theme-primary .user-menu > a.dropdown-toggle > svg.dropdown-arrow {
+  width: 14px !important;
+  height: 14px !important;
+  font-size: 14px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  order: 2 !important;
+  margin: 0 !important;
+  color: var(--theme-text) !important;
+}
 body.dark-skin.theme-primary .main-header .btn-group.show > a .header-icon,
 body.dark-skin.theme-primary .main-header .btn-group.open > a .header-icon {
   color: var(--theme-heading) !important;
@@ -702,21 +857,30 @@ body.dark-skin .onegov-apps-sidebar-footer .onegov-apps-sidebar-icon-box i {
   color: var(--theme-text) !important;
 }
 
-body.dark-skin .onegov-apps-sidebar-icon-box {
-  background-color: rgba(255, 255, 255, 0.08);
+body.dark-skin .onegov-apps-sidebar-icon-box:not(.shield-box),
+html[data-theme="dark"] .onegov-apps-sidebar-icon-box:not(.shield-box) {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
 }
 
-body.dark-skin .onegov-apps-sidebar-item:hover .onegov-apps-sidebar-icon-box {
-  background-color: rgba(255, 255, 255, 0.14);
+body.dark-skin .onegov-apps-sidebar-item:hover .onegov-apps-sidebar-icon-box:not(.shield-box),
+html[data-theme="dark"] .onegov-apps-sidebar-item:hover .onegov-apps-sidebar-icon-box:not(.shield-box) {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
 }
 
-body.dark-skin .onegov-apps-sidebar-item.active .onegov-apps-sidebar-icon-box {
-  background-color: var(--color-primary);
-  color: var(--color-primary-text, #ffffff);
+body.dark-skin .onegov-apps-sidebar-item.active .onegov-apps-sidebar-icon-box:not(.shield-box),
+html[data-theme="dark"] .onegov-apps-sidebar-item.active .onegov-apps-sidebar-icon-box:not(.shield-box) {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
 }
 
-body.dark-skin .onegov-apps-sidebar-item.active .onegov-apps-sidebar-icon-box i {
-  color: var(--color-primary-text, #ffffff) !important;
+body.dark-skin .onegov-apps-sidebar-item.active .onegov-apps-sidebar-icon-box:not(.shield-box) i,
+html[data-theme="dark"] .onegov-apps-sidebar-item.active .onegov-apps-sidebar-icon-box:not(.shield-box) i {
+  color: inherit !important;
 }
 
 /* Sidebar menu dark theme reset - eliminate EduAdmin blue borders (#0c1a32) and match new-ui-qa */
@@ -745,7 +909,7 @@ body.dark-skin .sidebar-menu > li a > svg {
 
 body.dark-skin .main-sidebar,
 body.dark-skin .main-sidebar .sidebar-footer {
-  background-color: var(--theme-sidebar) !important;
+  background-color: hsl(var(--sidebar-background, 240 5.9% 10%)) !important;
 }
 
 body.dark-skin .sidebar-menu > li:not(.header) {
@@ -846,8 +1010,8 @@ html[data-theme="dark"] .treeview-menu > li:not(.active):hover > a > svg {
 body.dark-skin .sidebar-menu > li.active:not(.treeview) > a,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a {
   background-color: var(--color-primary) !important;
-  color: color-mix(in srgb, var(--color-primary) 10%, #ffffff) !important;
-  border-radius: 8px !important;
+  color: var(--color-white) !important;
+  border-radius: 6px !important;
   position: relative !important;
 }
 
@@ -857,15 +1021,16 @@ body.dark-skin .sidebar-menu > li.active:not(.treeview) > a > svg,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a > i,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a > span,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a > svg {
-  color: #ffffff !important;
-  stroke: #ffffff !important;
+  color: var(--color-white) !important;
+  stroke: var(--color-white) !important;
 }
 
 body.dark-skin .treeview-menu > li.active > a,
 html[data-theme="dark"] .treeview-menu > li.active > a {
-  background-color: var(--theme-primary-soft) !important;
-  color: var(--theme-primary-contrast) !important;
-  font-weight: 600 !important;
+  background-color: var(--color-primary) !important;
+  color: var(--color-white) !important;
+  font-weight: 500 !important;
+  border-radius: 6px !important;
 }
 
 body.dark-skin .treeview-menu li.active > a,
@@ -876,8 +1041,8 @@ html[data-theme="dark"] .treeview-menu li.active > a,
 html[data-theme="dark"] .treeview-menu li.active > a i,
 html[data-theme="dark"] .treeview-menu li.active > a span,
 html[data-theme="dark"] .treeview-menu li.active > a svg {
-  color: var(--theme-primary-contrast) !important;
-  stroke: var(--theme-primary-contrast) !important;
+  color: var(--color-white) !important;
+  stroke: var(--color-white) !important;
 }
 
 body.dark-skin .sidebar-menu li.active.treeview,
@@ -920,7 +1085,10 @@ html[data-theme="dark"] .sidebar-menu li.menu-open.treeview > a .pull-right-cont
 }
 
 /* Sidebar Submenu Hierarchy & Branch Guide Line (shadcn/ui style) */
-body:not(.sidebar-collapse) .sidebar-menu .treeview-menu {
+body:not(.sidebar-collapse) .sidebar-menu .treeview-menu,
+body.sidebar-open .sidebar-menu .treeview-menu,
+.onegov-lms-menu-sidebar .sidebar-menu .treeview-menu,
+.onegov-general-sidebar .sidebar-menu .treeview-menu {
   margin: 4px 0 6px 17px !important;
   padding: 2px 0 2px 10px !important;
   border-left: 1px solid var(--theme-border, #e5e7eb) !important;
@@ -929,54 +1097,193 @@ body:not(.sidebar-collapse) .sidebar-menu .treeview-menu {
 }
 
 body.dark-skin:not(.sidebar-collapse) .sidebar-menu .treeview-menu,
-html[data-theme="dark"]:not(.sidebar-collapse) .sidebar-menu .treeview-menu {
+html[data-theme="dark"]:not(.sidebar-collapse) .sidebar-menu .treeview-menu,
+body.dark-skin.sidebar-open .sidebar-menu .treeview-menu,
+html[data-theme="dark"].sidebar-open .sidebar-menu .treeview-menu,
+body.dark-skin .onegov-lms-menu-sidebar .sidebar-menu .treeview-menu,
+html[data-theme="dark"] .onegov-lms-menu-sidebar .sidebar-menu .treeview-menu,
+body.dark-skin .onegov-general-sidebar .sidebar-menu .treeview-menu,
+html[data-theme="dark"] .onegov-general-sidebar .sidebar-menu .treeview-menu {
   border-left-color: var(--dark-border, rgba(255, 255, 255, 0.14)) !important;
 }
 
-body.sidebar-collapse .sidebar-menu .treeview-menu {
-  margin: 0 !important;
-  padding: 5px 0 !important;
-  border-left: 0 !important;
+@media (min-width: 992px) {
+  body:not(.sidebar-open).sidebar-collapse .main-sidebar:not(.onegov-lms-menu-sidebar *) .sidebar-menu .treeview-menu {
+    margin: 0 !important;
+    padding: 5px 0 !important;
+    border-left: 0 !important;
+  }
 }
 
-/* Dark Mode Collapsed Sidebar Icons & Active Background */
-body.dark-skin.sidebar-collapse .sidebar-menu > li:not(.active) > a > i,
-body.dark-skin.sidebar-collapse .sidebar-menu > li:not(.active) > a svg,
-html[data-theme="dark"].sidebar-collapse .sidebar-menu > li:not(.active) > a > i,
-html[data-theme="dark"].sidebar-collapse .sidebar-menu > li:not(.active) > a svg {
-  color: #d1d5db !important;
-  stroke: #d1d5db !important;
-  font-size: 20px !important;
+/* Dark Mode Collapsed Sidebar Icons & Active Background (Desktop Mini-Sidebar Only) */
+@media (min-width: 992px) {
+  body:not(.sidebar-open).dark-skin.sidebar-collapse .main-sidebar:not(.onegov-lms-menu-sidebar *) .sidebar-menu > li:not(.active) > a > i,
+  body:not(.sidebar-open).dark-skin.sidebar-collapse .main-sidebar:not(.onegov-lms-menu-sidebar *) .sidebar-menu > li:not(.active) > a svg,
+  html[data-theme="dark"].sidebar-collapse:not(.sidebar-open) .main-sidebar:not(.onegov-lms-menu-sidebar *) .sidebar-menu > li:not(.active) > a > i,
+  html[data-theme="dark"].sidebar-collapse:not(.sidebar-open) .main-sidebar:not(.onegov-lms-menu-sidebar *) .sidebar-menu > li:not(.active) > a svg {
+    color: #d1d5db !important;
+    stroke: #d1d5db !important;
+    font-size: 20px !important;
+  }
+
+  body:not(.sidebar-open).dark-skin.sidebar-collapse .main-sidebar:not(.onegov-lms-menu-sidebar *) .sidebar-menu > li:not(.header):not(.active):hover > a > i,
+  body:not(.sidebar-open).dark-skin.sidebar-collapse .main-sidebar:not(.onegov-lms-menu-sidebar *) .sidebar-menu > li:not(.header):not(.active):hover > a svg,
+  html[data-theme="dark"].sidebar-collapse:not(.sidebar-open) .main-sidebar:not(.onegov-lms-menu-sidebar *) .sidebar-menu > li:not(.header):not(.active):hover > a > i,
+  html[data-theme="dark"].sidebar-collapse:not(.sidebar-open) .main-sidebar:not(.onegov-lms-menu-sidebar *) .sidebar-menu > li:not(.header):not(.active):hover > a svg {
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+  }
+
+  body:not(.sidebar-open).dark-skin.sidebar-collapse .main-sidebar:not(.onegov-lms-menu-sidebar *) .sidebar-menu > li.active:not(.treeview) > a,
+  html[data-theme="dark"].sidebar-collapse:not(.sidebar-open) .main-sidebar:not(.onegov-lms-menu-sidebar *) .sidebar-menu > li.active:not(.treeview) > a {
+    background-color: var(--color-primary) !important;
+    color: color-mix(in srgb, var(--color-primary) 10%, #ffffff) !important;
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 8px !important;
+    margin: 0 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  body:not(.sidebar-open).dark-skin.sidebar-collapse .main-sidebar:not(.onegov-lms-menu-sidebar *) .sidebar-menu > li.active:not(.treeview) > a > i,
+  body:not(.sidebar-open).dark-skin.sidebar-collapse .main-sidebar:not(.onegov-lms-menu-sidebar *) .sidebar-menu > li.active:not(.treeview) > a svg,
+  html[data-theme="dark"].sidebar-collapse:not(.sidebar-open) .main-sidebar:not(.onegov-lms-menu-sidebar *) .sidebar-menu > li.active:not(.treeview) > a > i,
+  html[data-theme="dark"].sidebar-collapse:not(.sidebar-open) .main-sidebar:not(.onegov-lms-menu-sidebar *) .sidebar-menu > li.active:not(.treeview) > a svg {
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+    font-size: 20px !important;
+  }
 }
 
-body.dark-skin.sidebar-collapse .sidebar-menu > li:not(.header):not(.active):hover > a > i,
-body.dark-skin.sidebar-collapse .sidebar-menu > li:not(.header):not(.active):hover > a svg,
-html[data-theme="dark"].sidebar-collapse .sidebar-menu > li:not(.header):not(.active):hover > a > i,
-html[data-theme="dark"].sidebar-collapse .sidebar-menu > li:not(.header):not(.active):hover > a svg {
-  color: #ffffff !important;
-  stroke: #ffffff !important;
+/* Sidebar menu item drawer and 1Gov layout & active reset (LMS & Admin) */
+.onegov-lms-menu-sidebar .sidebar-menu > li:not(.header),
+body.sidebar-open .main-sidebar .sidebar-menu > li:not(.header),
+body.sidebar-collapse.sidebar-open .main-sidebar .sidebar-menu > li:not(.header) {
+  margin: 2px 8px !important;
+  padding: 0 !important;
+  width: auto !important;
+  min-width: 0 !important;
+  display: block !important;
+  background: transparent !important;
 }
 
-body.dark-skin.sidebar-collapse .sidebar-menu > li.active:not(.treeview) > a,
-html[data-theme="dark"].sidebar-collapse .sidebar-menu > li.active:not(.treeview) > a {
-  background-color: var(--color-primary) !important;
-  color: color-mix(in srgb, var(--color-primary) 10%, #ffffff) !important;
-  width: 40px !important;
-  height: 40px !important;
-  border-radius: 8px !important;
-  margin: 0 auto !important;
+.onegov-lms-menu-sidebar .sidebar-menu > li:not(.header) > a,
+body.sidebar-open .main-sidebar .sidebar-menu > li:not(.header) > a,
+body.sidebar-collapse.sidebar-open .main-sidebar .sidebar-menu > li:not(.header) > a {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 40px !important;
   display: flex !important;
   align-items: center !important;
-  justify-content: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  padding: 8px 12px !important;
+  margin: 0 !important;
+  border-radius: 6px !important;
+  position: relative !important;
+  box-sizing: border-box !important;
 }
 
-body.dark-skin.sidebar-collapse .sidebar-menu > li.active:not(.treeview) > a > i,
-body.dark-skin.sidebar-collapse .sidebar-menu > li.active:not(.treeview) > a svg,
-html[data-theme="dark"].sidebar-collapse .sidebar-menu > li.active:not(.treeview) > a > i,
-html[data-theme="dark"].sidebar-collapse .sidebar-menu > li.active:not(.treeview) > a svg {
-  color: #ffffff !important;
-  stroke: #ffffff !important;
-  font-size: 20px !important;
+/* Ensure no span ever gets a background or gets absolute positioned in drawer or 1Gov sidebar */
+.onegov-lms-menu-sidebar .sidebar-menu > li > a > span,
+.onegov-lms-menu-sidebar .sidebar-menu > li > a > span:not(.pull-right-container),
+body.sidebar-open .main-sidebar .sidebar-menu > li > a > span,
+body.sidebar-open .main-sidebar .sidebar-menu > li > a > span:not(.pull-right-container),
+body.sidebar-collapse.sidebar-open .main-sidebar .sidebar-menu > li > a > span,
+html body.sidebar-collapse .onegov-lms-menu-sidebar .sidebar-menu > li > a > span,
+html body.sidebar-collapse.sidebar-open .sidebar-menu > li > a > span,
+html body.sidebar-mini.sidebar-collapse .sidebar-menu > li.active > a > span,
+html body.theme-primary.light-skin.sidebar-mini.sidebar-collapse .sidebar-menu > li.active > a > span,
+html body.theme-primary.dark-skin.sidebar-mini.sidebar-collapse .sidebar-menu > li.active > a > span,
+html body.light-skin.sidebar-mini.sidebar-collapse.sidebar-open .sidebar-menu > li.active > a > span,
+html body.dark-skin.sidebar-mini.sidebar-collapse.sidebar-open .sidebar-menu > li.active > a > span {
+  position: static !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  width: auto !important;
+  color: inherit !important;
+}
+
+/* Active State Dark Mode (LMS & Admin) */
+body.dark-skin .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a,
+html[data-theme="dark"] .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a,
+body.dark-skin.sidebar-open .main-sidebar .sidebar-menu > li.active:not(.treeview) > a,
+html[data-theme="dark"].sidebar-open .main-sidebar .sidebar-menu > li.active:not(.treeview) > a,
+body.dark-skin.sidebar-collapse.sidebar-open .sidebar-menu > li.active:not(.treeview) > a,
+html[data-theme="dark"].sidebar-collapse.sidebar-open .sidebar-menu > li.active:not(.treeview) > a {
+  background-color: var(--color-primary) !important;
+  color: var(--color-white) !important;
+  border-radius: 6px !important;
+  width: 100% !important;
+  min-height: 40px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  padding: 8px 12px !important;
+  margin: 0 !important;
+}
+
+body.dark-skin .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a > i,
+body.dark-skin .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a svg,
+body.dark-skin .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a > span,
+html[data-theme="dark"] .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a > i,
+html[data-theme="dark"] .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a svg,
+html[data-theme="dark"] .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a > span,
+body.dark-skin.sidebar-open .main-sidebar .sidebar-menu > li.active:not(.treeview) > a > i,
+body.dark-skin.sidebar-open .main-sidebar .sidebar-menu > li.active:not(.treeview) > a svg,
+body.dark-skin.sidebar-open .main-sidebar .sidebar-menu > li.active:not(.treeview) > a > span,
+body.dark-skin.sidebar-collapse.sidebar-open .sidebar-menu > li.active:not(.treeview) > a > i,
+body.dark-skin.sidebar-collapse.sidebar-open .sidebar-menu > li.active:not(.treeview) > a svg,
+body.dark-skin.sidebar-collapse.sidebar-open .sidebar-menu > li.active:not(.treeview) > a > span {
+  color: var(--color-white) !important;
+  stroke: var(--color-white) !important;
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/* Active State Light Mode (LMS & Admin) */
+body.light-skin .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a,
+body.light-skin.sidebar-open .main-sidebar .sidebar-menu > li.active:not(.treeview) > a,
+body.light-skin.sidebar-collapse.sidebar-open .sidebar-menu > li.active:not(.treeview) > a,
+.theme-primary.light-skin .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a,
+.theme-primary.light-skin.sidebar-open .main-sidebar .sidebar-menu > li.active:not(.treeview) > a,
+body.sidebar-collapse.theme-primary.light-skin.sidebar-open .sidebar-menu > li.active:not(.treeview) > a {
+  background-color: rgba(0, 0, 0, 0.06) !important;
+  color: var(--color-primary) !important;
+  border-radius: 6px !important;
+  width: 100% !important;
+  min-height: 40px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  padding: 8px 12px !important;
+  margin: 0 !important;
+}
+
+body.light-skin .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a > i,
+body.light-skin .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a svg,
+body.light-skin .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a > span,
+body.light-skin.sidebar-open .main-sidebar .sidebar-menu > li.active:not(.treeview) > a > i,
+body.light-skin.sidebar-open .main-sidebar .sidebar-menu > li.active:not(.treeview) > a svg,
+body.light-skin.sidebar-open .main-sidebar .sidebar-menu > li.active:not(.treeview) > a > span,
+.theme-primary.light-skin .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a > i,
+.theme-primary.light-skin .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a svg,
+.theme-primary.light-skin .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a > span {
+  color: var(--color-primary) !important;
+  stroke: var(--color-primary) !important;
+  background: transparent !important;
+  background-color: transparent !important;
 }
 
 .sidebar-menu .treeview-menu > li {
@@ -1415,7 +1722,7 @@ body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active:
   width: 28px !important;
   height: 28px !important;
   margin-right: 0 !important;
-  border: 1px solid rgba(255, 255, 255, 0.7) !important;
+  border: none !important;
   border-radius: 50% !important;
   background: var(--color-primary) !important;
   color: var(--color-primary-text, #ffffff) !important;
@@ -1423,7 +1730,7 @@ body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active:
   align-items: center !important;
   justify-content: center !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: 400 !important;
   line-height: 1 !important;
   order: 1 !important;
 }
@@ -1451,15 +1758,25 @@ body.dark-skin.theme-primary .main-header .user-menu.show > a.dropdown-toggle > 
 body.dark-skin.theme-primary .main-header .user-menu.open > a.dropdown-toggle > i.dropdown-arrow,
 body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:hover > i.dropdown-arrow,
 body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:focus > i.dropdown-arrow,
-body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active > i.dropdown-arrow {
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active > i.dropdown-arrow,
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle > svg.dropdown-arrow,
+body.dark-skin.theme-primary .main-header .user-menu.show > a.dropdown-toggle > svg.dropdown-arrow,
+body.dark-skin.theme-primary .main-header .user-menu.open > a.dropdown-toggle > svg.dropdown-arrow,
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:hover > svg.dropdown-arrow,
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:focus > svg.dropdown-arrow,
+body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active > svg.dropdown-arrow {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   margin-left: 0 !important;
+  width: 14px !important;
+  height: 14px !important;
   font-size: 12px !important;
   line-height: 1 !important;
-  color: var(--theme-text-muted) !important;
+  color: #ffffff !important;
+  stroke: #ffffff !important;
   order: 2 !important;
+  flex: 0 0 auto !important;
 }
 
 .theme-toggle .fa {
@@ -1530,12 +1847,14 @@ body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active 
   body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:hover,
   body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:focus,
   body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active {
-    min-width: 40px !important;
-    width: 40px !important;
+    min-width: 48px !important;
+    width: auto !important;
     height: 40px !important;
-    padding: 0 !important;
+    padding: 0 6px 0 4px !important;
     justify-content: center !important;
     display: inline-flex !important;
+    align-items: center !important;
+    gap: 3px !important;
   }
 
   body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle::after,
@@ -1543,14 +1862,31 @@ body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active 
   body.dark-skin.theme-primary .main-header .user-menu.open > a.dropdown-toggle::after,
   body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:hover::after,
   body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:focus::after,
-  body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active::after,
+  body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active::after {
+    display: none !important;
+  }
+
   body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle > i.dropdown-arrow,
   body.dark-skin.theme-primary .main-header .user-menu.show > a.dropdown-toggle > i.dropdown-arrow,
   body.dark-skin.theme-primary .main-header .user-menu.open > a.dropdown-toggle > i.dropdown-arrow,
   body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:hover > i.dropdown-arrow,
   body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:focus > i.dropdown-arrow,
-  body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active > i.dropdown-arrow {
-    display: none !important;
+  body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active > i.dropdown-arrow,
+  body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle > svg.dropdown-arrow,
+  body.dark-skin.theme-primary .main-header .user-menu.show > a.dropdown-toggle > svg.dropdown-arrow,
+  body.dark-skin.theme-primary .main-header .user-menu.open > a.dropdown-toggle > svg.dropdown-arrow,
+  body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:hover > svg.dropdown-arrow,
+  body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:focus > svg.dropdown-arrow,
+  body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle:active > svg.dropdown-arrow {
+    display: inline-flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: 14px !important;
+    height: 14px !important;
+    order: 2 !important;
+    margin-left: 2px !important;
+    color: #ffffff !important;
+    stroke: #ffffff !important;
   }
 }
 
@@ -5163,24 +5499,68 @@ body.dark-skin .swal2-styled.swal2-cancel:hover {
 body.dark-skin .forma-button.forma-button-v1,
 body.dark-skin a.forma-button.forma-button-v1,
 body.dark-skin button.forma-button.forma-button-v1,
-body.dark-skin .swal2-actions .forma-button.forma-button-v1 {
+body.dark-skin .forma-button-v1,
+body.dark-skin a.forma-button-v1,
+body.dark-skin button.forma-button-v1,
+body.dark-skin .swal2-actions .forma-button.forma-button-v1,
+html[data-theme="dark"] .forma-button.forma-button-v1,
+html[data-theme="dark"] a.forma-button.forma-button-v1,
+html[data-theme="dark"] button.forma-button.forma-button-v1,
+html[data-theme="dark"] .forma-button-v1,
+html[data-theme="dark"] a.forma-button-v1,
+html[data-theme="dark"] button.forma-button-v1 {
   background: transparent !important;
   background-color: transparent !important;
   border: 1px solid var(--color-primary) !important;
-  color: var(--color-primary) !important;
+  color: #ffffff !important;
+}
+
+body.dark-skin .forma-button.forma-button-v1 *,
+body.dark-skin a.forma-button.forma-button-v1 *,
+body.dark-skin button.forma-button.forma-button-v1 *,
+body.dark-skin .forma-button-v1 *,
+body.dark-skin a.forma-button-v1 *,
+body.dark-skin button.forma-button-v1 *,
+html[data-theme="dark"] .forma-button.forma-button-v1 *,
+html[data-theme="dark"] .forma-button-v1 * {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
 }
 
 body.dark-skin .forma-button.forma-button-v1:hover,
 body.dark-skin a.forma-button.forma-button-v1:hover,
 body.dark-skin button.forma-button.forma-button-v1:hover,
+body.dark-skin .forma-button-v1:hover,
+body.dark-skin a.forma-button-v1:hover,
+body.dark-skin button.forma-button-v1:hover,
 body.dark-skin .swal2-actions .forma-button.forma-button-v1:hover,
 body.dark-skin .forma-button.forma-button-v1:focus,
 body.dark-skin a.forma-button.forma-button-v1:focus,
 body.dark-skin button.forma-button.forma-button-v1:focus,
-body.dark-skin .swal2-actions .forma-button.forma-button-v1:focus {
+body.dark-skin .forma-button-v1:focus,
+body.dark-skin a.forma-button-v1:focus,
+body.dark-skin button.forma-button-v1:focus,
+body.dark-skin .swal2-actions .forma-button.forma-button-v1:focus,
+html[data-theme="dark"] .forma-button.forma-button-v1:hover,
+html[data-theme="dark"] a.forma-button.forma-button-v1:hover,
+html[data-theme="dark"] button.forma-button.forma-button-v1:hover,
+html[data-theme="dark"] .forma-button-v1:hover,
+html[data-theme="dark"] a.forma-button-v1:hover,
+html[data-theme="dark"] button.forma-button-v1:hover {
   background: var(--theme-primary-soft) !important;
   background-color: var(--theme-primary-soft) !important;
-  color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: #ffffff !important;
+}
+
+body.dark-skin .forma-button.forma-button-v1:hover *,
+body.dark-skin .forma-button.forma-button-v1:focus *,
+body.dark-skin .forma-button-v1:hover *,
+body.dark-skin .forma-button-v1:focus *,
+html[data-theme="dark"] .forma-button.forma-button-v1:hover *,
+html[data-theme="dark"] .forma-button-v1:hover * {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
 }
 
 /* Calendar (In-Course & Dashboard FullCalendar) Dark Mode */
@@ -5405,7 +5785,7 @@ html[data-theme="dark"] .treeview-menu > li > a {
 body.dark-skin .sidebar-menu > li.active:not(.treeview) > a,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a {
   background-color: var(--color-primary) !important;
-  color: #ffffff !important;
+  color: var(--color-white) !important;
   position: relative !important;
   border-radius: 6px !important;
 }
@@ -5416,8 +5796,8 @@ body.dark-skin .sidebar-menu > li.active:not(.treeview) > a > svg,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a > i,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a > span,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a > svg {
-  color: #ffffff !important;
-  stroke: #ffffff !important;
+  color: var(--color-white) !important;
+  stroke: var(--color-white) !important;
 }
 
 body.dark-skin .sidebar-menu > li.active > a:after,
@@ -5671,7 +6051,7 @@ html[data-theme="dark"] .system-info__action {
 body.dark-skin .reports-form .forma-button-v1,
 html[data-theme="dark"] .reports-form .forma-button-v1 {
   background: transparent !important;
-  color: var(--color-primary) !important;
+  color: #ffffff !important;
   border-color: var(--color-primary) !important;
 }
 
@@ -6620,3 +7000,606 @@ body.dark-skin .test-modal-backdrop {
 
 
 
+
+
+/* ==========================================================================
+   Primary Background Elements, Forma Actions & Form Controls Dark Mode
+   ========================================================================== */
+body.dark-skin .btn-primary,
+body.dark-skin a.btn-primary,
+body.dark-skin button.btn-primary,
+body.dark-skin .btn[class*="primary"],
+body.dark-skin .btn-primary-light,
+body.dark-skin .btn-primary-light:disabled,
+body.dark-skin .forma-button:not(.forma-button-v1),
+body.dark-skin a.forma-button:not(.forma-button-v1),
+body.dark-skin button.forma-button:not(.forma-button-v1),
+body.dark-skin .badge-primary,
+body.dark-skin .label-primary,
+body.dark-skin .bg-primary,
+body.dark-skin [class*="bg-primary"],
+body.dark-skin .test-btn-primary,
+body.dark-skin .ka-new,
+body.dark-skin .ka-widget__trigger,
+body.dark-skin .ka-composer button,
+body.dark-skin .ka-message--user .ka-bubble,
+html[data-theme="dark"] .btn-primary,
+html[data-theme="dark"] a.btn-primary,
+html[data-theme="dark"] button.btn-primary,
+html[data-theme="dark"] .btn-primary-light,
+html[data-theme="dark"] .forma-button:not(.forma-button-v1),
+html[data-theme="dark"] a.forma-button:not(.forma-button-v1),
+html[data-theme="dark"] button.forma-button:not(.forma-button-v1) {
+  color: #ffffff !important;
+}
+
+body.dark-skin .btn-primary *,
+body.dark-skin a.btn-primary *,
+body.dark-skin button.btn-primary *,
+body.dark-skin .btn-primary-light *,
+body.dark-skin .forma-button:not(.forma-button-v1) *,
+body.dark-skin a.forma-button:not(.forma-button-v1) *,
+body.dark-skin button.forma-button:not(.forma-button-v1) *,
+body.dark-skin .bg-primary *,
+body.dark-skin .test-btn-primary *,
+body.dark-skin .ka-new *,
+body.dark-skin .ka-widget__trigger *,
+body.dark-skin .ka-composer button *,
+body.dark-skin .ka-message--user .ka-bubble *,
+html[data-theme="dark"] .btn-primary *,
+html[data-theme="dark"] .btn-primary-light *,
+html[data-theme="dark"] .forma-button:not(.forma-button-v1) * {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
+/* Search and input icons */
+body.dark-skin .kr-user-page .kr-user-search > i,
+body.dark-skin .kr-user-page .kr-user-search > svg,
+body.dark-skin .kr-user-page .kr-user-search > svg.lucide,
+body.dark-skin .kr-user-search > i,
+body.dark-skin .kr-user-search > svg,
+body.dark-skin .kr-user-search > svg.lucide,
+body.dark-skin .tl-search-field .tl-search-icon,
+body.dark-skin .tl-search-field .tl-search-icon i,
+body.dark-skin .tl-search-field .tl-search-icon svg,
+body.dark-skin .tl-search-field .tl-search-icon [data-lucide],
+html[data-theme="dark"] .kr-user-search > i,
+html[data-theme="dark"] .kr-user-search > svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
+/* ==========================================================================
+   Knowledge Assistant LMS Dark Skin
+   ========================================================================== */
+body.dark-skin .ka-app,
+html[data-theme="dark"] .ka-app {
+  background: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+  box-shadow: 0 8px 28px var(--theme-shadow) !important;
+}
+
+body.dark-skin .ka-sidebar,
+html[data-theme="dark"] .ka-sidebar {
+  background: var(--theme-surface-raised) !important;
+  border-right-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .ka-sidebar h3,
+html[data-theme="dark"] .ka-sidebar h3 {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .ka-sidebar nav a,
+html[data-theme="dark"] .ka-sidebar nav a {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .ka-sidebar nav a:hover,
+body.dark-skin .ka-sidebar nav a.is-active,
+html[data-theme="dark"] .ka-sidebar nav a:hover,
+html[data-theme="dark"] .ka-sidebar nav a.is-active {
+  background: color-mix(in srgb, var(--color-primary) 18%, var(--theme-surface)) !important;
+  border-color: var(--color-primary) !important;
+  color: #ffffff !important;
+}
+
+body.dark-skin .ka-sidebar nav a:hover *,
+body.dark-skin .ka-sidebar nav a.is-active *,
+html[data-theme="dark"] .ka-sidebar nav a:hover *,
+html[data-theme="dark"] .ka-sidebar nav a.is-active * {
+  color: #ffffff !important;
+}
+
+body.dark-skin .ka-conversation-menu,
+body.dark-skin .ka-restore-action,
+html[data-theme="dark"] .ka-conversation-menu,
+html[data-theme="dark"] .ka-restore-action {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .ka-conversation-menu:hover,
+body.dark-skin .ka-conversation-menu:focus-visible,
+body.dark-skin .ka-restore-action:hover,
+body.dark-skin .ka-restore-action:focus-visible,
+html[data-theme="dark"] .ka-conversation-menu:hover,
+html[data-theme="dark"] .ka-restore-action:hover {
+  background: var(--theme-surface-raised) !important;
+  color: #ffffff !important;
+}
+
+body.dark-skin .ka-conversation-menu-popover,
+html[data-theme="dark"] .ka-conversation-menu-popover {
+  background: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+  box-shadow: 0 8px 24px var(--theme-shadow) !important;
+}
+
+body.dark-skin .ka-conversation-menu-popover button,
+html[data-theme="dark"] .ka-conversation-menu-popover button {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .ka-conversation-menu-popover button:hover,
+html[data-theme="dark"] .ka-conversation-menu-popover button:hover {
+  background: var(--theme-surface) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .ka-archive-view-toggle,
+html[data-theme="dark"] .ka-archive-view-toggle {
+  background: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .ka-chat > header,
+html[data-theme="dark"] .ka-chat > header {
+  background: var(--theme-surface) !important;
+  border-bottom-color: var(--theme-border) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .ka-chat > header strong,
+html[data-theme="dark"] .ka-chat > header strong {
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .ka-chat > header small,
+html[data-theme="dark"] .ka-chat > header small {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .ka-assistant-mark,
+html[data-theme="dark"] .ka-assistant-mark {
+  background: color-mix(in srgb, var(--color-primary) 18%, var(--theme-surface)) !important;
+  border-color: color-mix(in srgb, var(--color-primary) 30%, transparent) !important;
+  color: #ffffff !important;
+}
+
+body.dark-skin .ka-assistant-mark i,
+body.dark-skin .ka-assistant-mark svg,
+html[data-theme="dark"] .ka-assistant-mark i,
+html[data-theme="dark"] .ka-assistant-mark svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
+body.dark-skin .ka-messages,
+html[data-theme="dark"] .ka-messages {
+  background: var(--theme-surface-raised) !important;
+}
+
+body.dark-skin .ka-empty h2,
+html[data-theme="dark"] .ka-empty h2 {
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .ka-empty > p,
+html[data-theme="dark"] .ka-empty > p {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .ka-empty-icon,
+html[data-theme="dark"] .ka-empty-icon {
+  background: color-mix(in srgb, var(--color-primary) 18%, var(--theme-surface)) !important;
+  border-color: color-mix(in srgb, var(--color-primary) 30%, transparent) !important;
+  color: #ffffff !important;
+}
+
+body.dark-skin .ka-empty-icon i,
+body.dark-skin .ka-empty-icon svg,
+html[data-theme="dark"] .ka-empty-icon i,
+html[data-theme="dark"] .ka-empty-icon svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
+body.dark-skin .ka-starter,
+html[data-theme="dark"] .ka-starter {
+  background: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .ka-starter:hover,
+body.dark-skin .ka-starter:focus-visible,
+html[data-theme="dark"] .ka-starter:hover,
+html[data-theme="dark"] .ka-starter:focus-visible {
+  background: color-mix(in srgb, var(--color-primary) 16%, var(--theme-surface)) !important;
+  border-color: var(--color-primary) !important;
+  color: #ffffff !important;
+}
+
+body.dark-skin .ka-bubble,
+html[data-theme="dark"] .ka-bubble {
+  background: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .ka-message--assistant .ka-bubble,
+html[data-theme="dark"] .ka-message--assistant .ka-bubble {
+  background: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .ka-composer,
+html[data-theme="dark"] .ka-composer {
+  background: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  box-shadow: 0 3px 12px var(--theme-shadow) !important;
+}
+
+body.dark-skin .ka-composer textarea,
+html[data-theme="dark"] .ka-composer textarea {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .ka-composer textarea::placeholder,
+html[data-theme="dark"] .ka-composer textarea::placeholder {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .ka-confirm__card,
+body.dark-skin .ka-rename-dialog__card,
+html[data-theme="dark"] .ka-confirm__card,
+html[data-theme="dark"] .ka-rename-dialog__card {
+  background: var(--theme-surface) !important;
+  border: 1px solid var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .ka-confirm__card h3,
+body.dark-skin .ka-rename-dialog__card h3,
+html[data-theme="dark"] .ka-confirm__card h3,
+html[data-theme="dark"] .ka-rename-dialog__card h3 {
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .ka-confirm__card p,
+html[data-theme="dark"] .ka-confirm__card p {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .ka-confirm-cancel,
+body.dark-skin .ka-rename-cancel,
+html[data-theme="dark"] .ka-confirm-cancel,
+html[data-theme="dark"] .ka-rename-cancel {
+  background: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .ka-rename-dialog__card input,
+html[data-theme="dark"] .ka-rename-dialog__card input {
+  background: var(--theme-control) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-control-text) !important;
+}
+
+/* Knowledge Assistant Floating Widget Dark Skin */
+body.dark-skin .ka-widget__panel,
+html[data-theme="dark"] .ka-widget__panel {
+  background: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+  box-shadow: 0 18px 50px var(--theme-shadow) !important;
+}
+
+body.dark-skin .ka-widget__header,
+html[data-theme="dark"] .ka-widget__header {
+  background: var(--theme-surface) !important;
+  border-bottom-color: var(--theme-border) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .ka-widget__identity strong,
+html[data-theme="dark"] .ka-widget__identity strong {
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .ka-widget__identity small,
+html[data-theme="dark"] .ka-widget__identity small {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .ka-widget__mark,
+html[data-theme="dark"] .ka-widget__mark {
+  background: color-mix(in srgb, var(--color-primary) 18%, var(--theme-surface)) !important;
+  color: #ffffff !important;
+}
+
+body.dark-skin .ka-widget__actions button,
+html[data-theme="dark"] .ka-widget__actions button {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .ka-widget__actions button:hover,
+body.dark-skin .ka-widget__actions button:focus-visible,
+html[data-theme="dark"] .ka-widget__actions button:hover,
+html[data-theme="dark"] .ka-widget__actions button:focus-visible {
+  background: var(--theme-surface-raised) !important;
+  color: #ffffff !important;
+}
+
+body.dark-skin .ka-widget__sidebar,
+html[data-theme="dark"] .ka-widget__sidebar {
+  background: var(--theme-surface-raised) !important;
+  border-right-color: var(--theme-border) !important;
+}
+
+/* ==========================================================================
+   Tangerinelive / Video Conference Dark Skin
+   ========================================================================== */
+body.dark-skin .tl-quickview-item .tl-quickview-value,
+html[data-theme="dark"] .tl-quickview-item .tl-quickview-value {
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .tl-quickview-description hr,
+html[data-theme="dark"] .tl-quickview-description hr {
+  border-color: var(--theme-border) !important;
+}
+
+body.dark-skin .tl-quickview-state,
+html[data-theme="dark"] .tl-quickview-state {
+  border-radius: 8px;
+}
+
+body.dark-skin .tl-quickview-state-title,
+html[data-theme="dark"] .tl-quickview-state-title {
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .tl-quickview-state-body,
+html[data-theme="dark"] .tl-quickview-state-body {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .tl-quickview-state--secondary,
+body.dark-skin .tl-status-panel,
+html[data-theme="dark"] .tl-quickview-state--secondary,
+html[data-theme="dark"] .tl-status-panel {
+  background: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .tl-quickview-state--warning,
+html[data-theme="dark"] .tl-quickview-state--warning {
+  background: color-mix(in srgb, #f59e0b 14%, var(--theme-surface)) !important;
+  border-color: color-mix(in srgb, #f59e0b 30%, transparent) !important;
+  color: #fbbf24 !important;
+}
+
+body.dark-skin .tl-quickview-state--info,
+html[data-theme="dark"] .tl-quickview-state--info {
+  background: color-mix(in srgb, var(--color-primary) 14%, var(--theme-surface)) !important;
+  border-color: color-mix(in srgb, var(--color-primary) 30%, transparent) !important;
+  color: var(--theme-heading) !important;
+}
+
+body.dark-skin .tl-quickview-state--danger,
+html[data-theme="dark"] .tl-quickview-state--danger {
+  background: color-mix(in srgb, #ef4444 14%, var(--theme-surface)) !important;
+  border-color: color-mix(in srgb, #ef4444 30%, transparent) !important;
+  color: #f87171 !important;
+}
+
+body.dark-skin .tl-status-badge--secondary,
+html[data-theme="dark"] .tl-status-badge--secondary {
+  background: var(--theme-surface-raised) !important;
+  border: 1px solid var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .tl-status-badge--warning,
+html[data-theme="dark"] .tl-status-badge--warning {
+  background: rgba(245, 158, 11, 0.2) !important;
+  color: #fbbf24 !important;
+}
+
+body.dark-skin .tl-status-badge--success,
+html[data-theme="dark"] .tl-status-badge--success {
+  background: rgba(16, 185, 129, 0.2) !important;
+  color: #34d399 !important;
+}
+
+body.dark-skin .tl-status-badge--danger,
+html[data-theme="dark"] .tl-status-badge--danger {
+  background: rgba(239, 68, 68, 0.2) !important;
+  color: #f87171 !important;
+}
+
+body.dark-skin .stats-icon-box.tl-stat-icon--blue,
+body.dark-skin .stats-icon-box.tl-stat-icon--green,
+body.dark-skin .stats-icon-box.tl-stat-icon--purple,
+body.dark-skin .stats-icon-box.tl-stat-icon--red,
+body.dark-skin .stats-icon-box.tl-stat-icon--warning,
+body.dark-skin .stats-icon-box.tl-stat-icon--success,
+body.dark-skin .stats-icon-box.tl-stat-icon--secondary,
+body.dark-skin .stats-icon-box.tl-stat-icon--danger,
+html[data-theme="dark"] .stats-icon-box.tl-stat-icon--blue,
+html[data-theme="dark"] .stats-icon-box.tl-stat-icon--green,
+html[data-theme="dark"] .stats-icon-box.tl-stat-icon--purple,
+html[data-theme="dark"] .stats-icon-box.tl-stat-icon--red,
+html[data-theme="dark"] .stats-icon-box.tl-stat-icon--warning,
+html[data-theme="dark"] .stats-icon-box.tl-stat-icon--success,
+html[data-theme="dark"] .stats-icon-box.tl-stat-icon--secondary,
+html[data-theme="dark"] .stats-icon-box.tl-stat-icon--danger {
+  background: var(--theme-surface-raised) !important;
+  border: 1px solid var(--theme-border) !important;
+  color: #ffffff !important;
+}
+
+body.dark-skin .stats-icon-box.tl-stat-icon--blue i,
+body.dark-skin .stats-icon-box.tl-stat-icon--blue svg,
+body.dark-skin .stats-icon-box.tl-stat-icon--blue [data-lucide],
+html[data-theme="dark"] .stats-icon-box.tl-stat-icon--blue i,
+html[data-theme="dark"] .stats-icon-box.tl-stat-icon--blue svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
+body.dark-skin .tl-floating-menu,
+html[data-theme="dark"] .tl-floating-menu {
+  background: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  box-shadow: 0 8px 24px var(--theme-shadow) !important;
+}
+
+body.dark-skin .tl-floating-menu .tl-menu-item,
+html[data-theme="dark"] .tl-floating-menu .tl-menu-item {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .tl-floating-menu .tl-menu-item:hover,
+body.dark-skin .tl-floating-menu .tl-menu-item:focus,
+html[data-theme="dark"] .tl-floating-menu .tl-menu-item:hover,
+html[data-theme="dark"] .tl-floating-menu .tl-menu-item:focus {
+  background: color-mix(in srgb, var(--color-primary) 18%, var(--theme-surface)) !important;
+  color: #ffffff !important;
+}
+
+body.dark-skin .tl-manage-tab,
+html[data-theme="dark"] .tl-manage-tab {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .tl-manage-tab:hover,
+html[data-theme="dark"] .tl-manage-tab:hover {
+  color: var(--theme-heading) !important;
+  background: var(--theme-surface-raised) !important;
+}
+
+body.dark-skin .tl-manage-tab.active,
+html[data-theme="dark"] .tl-manage-tab.active {
+  color: var(--theme-heading) !important;
+  background: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+}
+
+
+/* Red Danger Logout Styling (Sidebar & User Profile Menu) */
+.onegov-logout-item a,
+.onegov-logout-item a:hover,
+.onegov-logout-item a:focus,
+.onegov-logout-item a:active,
+.dropdown-menu .dropdown-item.text-danger,
+.dropdown-menu .dropdown-item.text-danger:hover,
+.dropdown-menu .dropdown-item.text-danger:focus,
+.dropdown-menu .dropdown-item.text-danger:active,
+#logout.text-danger,
+#logout.text-danger:hover,
+#logout.text-danger:focus,
+#logout.text-danger:active {
+  color: #ef4444 !important;
+}
+
+.onegov-logout-item a i,
+.onegov-logout-item a svg,
+.onegov-logout-item a span,
+.dropdown-menu .dropdown-item.text-danger i,
+.dropdown-menu .dropdown-item.text-danger svg,
+#logout.text-danger i,
+#logout.text-danger svg {
+  color: #ef4444 !important;
+  stroke: #ef4444 !important;
+}
+
+.onegov-logout-item a:hover,
+.dropdown-menu .dropdown-item.text-danger:hover,
+#logout.text-danger:hover {
+  background-color: rgba(239, 68, 68, 0.1) !important;
+}
+
+body.dark-skin .onegov-logout-item a,
+body.dark-skin .onegov-logout-item a:hover,
+body.dark-skin .onegov-logout-item a:focus,
+body.dark-skin .dropdown-menu .dropdown-item.text-danger,
+body.dark-skin .dropdown-menu .dropdown-item.text-danger:hover,
+body.dark-skin .dropdown-menu .dropdown-item.text-danger:focus,
+body.dark-skin #logout.text-danger,
+body.dark-skin #logout.text-danger:hover,
+html[data-theme="dark"] .onegov-logout-item a,
+html[data-theme="dark"] .onegov-logout-item a:hover,
+html[data-theme="dark"] .dropdown-menu .dropdown-item.text-danger,
+html[data-theme="dark"] .dropdown-menu .dropdown-item.text-danger:hover,
+html[data-theme="dark"] #logout.text-danger,
+html[data-theme="dark"] #logout.text-danger:hover {
+  color: #ef4444 !important;
+}
+
+body.dark-skin .onegov-logout-item a i,
+body.dark-skin .onegov-logout-item a svg,
+body.dark-skin .onegov-logout-item a span,
+body.dark-skin .dropdown-menu .dropdown-item.text-danger i,
+body.dark-skin .dropdown-menu .dropdown-item.text-danger svg,
+body.dark-skin #logout.text-danger i,
+body.dark-skin #logout.text-danger svg,
+html[data-theme="dark"] .onegov-logout-item a i,
+html[data-theme="dark"] .onegov-logout-item a svg,
+html[data-theme="dark"] .onegov-logout-item a span,
+html[data-theme="dark"] .dropdown-menu .dropdown-item.text-danger i,
+html[data-theme="dark"] .dropdown-menu .dropdown-item.text-danger svg,
+html[data-theme="dark"] #logout.text-danger i,
+html[data-theme="dark"] #logout.text-danger svg {
+  color: #ef4444 !important;
+  stroke: #ef4444 !important;
+}
+
+body.dark-skin .onegov-logout-item a:hover,
+body.dark-skin .dropdown-menu .dropdown-item.text-danger:hover,
+body.dark-skin #logout.text-danger:hover,
+html[data-theme="dark"] .onegov-logout-item a:hover,
+html[data-theme="dark"] .dropdown-menu .dropdown-item.text-danger:hover,
+html[data-theme="dark"] #logout.text-danger:hover {
+  background-color: rgba(239, 68, 68, 0.15) !important;
+}
+
+/* Sidebar Scroll Containment (Prevent Scroll Chaining to Page Content) */
+.onegov-general-sidebar,
+.onegov-apps-sidebar,
+.onegov-lms-menu-sidebar,
+.onegov-lms-menu-wrapper,
+.main-sidebar,
+.main-sidebar .sidebar,
+.main-sidebar .multinav,
+.main-sidebar .multinav-scroll,
+.multinav-scroll,
+.sidebar-menu {
+  overscroll-behavior: contain !important;
+  -ms-scroll-chaining: none !important;
+}
+
+@media (max-width: 991px) {
+  body.sidebar-open {
+    overflow: hidden !important;
+  }
+}

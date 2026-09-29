@@ -1201,6 +1201,24 @@ if (!function_exists('is1GovSource')) {
     }
 }
 
+if (!function_exists('isDev')) {
+    function isDev(): bool
+    {
+        $env = strtolower(trim((string)\EnvUtil::getEnv('APP_ENV')));
+
+        return in_array($env, ['dev', 'development', 'local'], true);
+    }
+}
+
+if (!function_exists('isProd')) {
+    function isProd(): bool
+    {
+        $env = strtolower(trim((string)\EnvUtil::getEnv('APP_ENV')));
+
+        return in_array($env, ['prod', 'production', 'live'], true);
+    }
+}
+
 function getCoursesWithPendingApprovalRequests()
 {
     $tenant_query = getTenantQuery("learning_course", "c");

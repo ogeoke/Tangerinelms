@@ -7727,6 +7727,7 @@ html[data-theme="dark"] .sidebar-menu .treeview-menu > li:not(.active) > a:hover
 .main-header .navbar {
   display: flex !important;
   align-items: center !important;
+  padding: 0 !important;
 }
 
 .main-header .logo-box {

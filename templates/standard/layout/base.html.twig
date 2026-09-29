@@ -120,6 +120,9 @@
     {% if Layout_getClientStyle() is not empty %}
         <link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}">
     {% endif %}
+    {% if Util_is1Gov() %}
+        <style>:root { --onegov-header-height: 3.25rem; }</style>
+    {% endif %}
 
     <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/theme.css?v={{ Template_getVersion() }}"/>
     <script type="text/javascript" src="{{ Layout_getPath() }}script/theme.js?v={{ Template_getVersion() }}"></script>

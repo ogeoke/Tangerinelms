@@ -196,6 +196,7 @@ function getAdminSidebar()
     <div class="sidebar-header d-lg-none d-flex justify-content-between align-items-center">
         <div class="d-flex align-items-center">
             <span class="light-logo"><img class="main_logo" src="' . \Layout::getAppLogo() . '" alt="logo" style="max-height: 40px;"></span>
+            <span class="dark-logo"><img class="main_logo" src="' . \Layout::getAppLogo('secondary') . '" alt="logo" style="max-height: 40px;"></span>
         </div>
         <button type="button" class="sidebar-close-btn" data-toggle="push-menu">
             <i data-lucide="x" class="header-icon" aria-hidden="true"></i>

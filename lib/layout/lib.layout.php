@@ -862,7 +862,7 @@ class Layout
 
         $logo = [
             'main' => $path . ($is1Gov ? 'images/onegov_logo.png' : 'images/company_logo.png'),
-            'secondary' => $path . 'images/company_logo-white.png',
+            'secondary' => $path . ($is1Gov ? 'images/onegov_logo_white.png' : 'images/company_logo-white.png'),
             'favicon' => $path . ($is1Gov ? 'images/onegov_favicon.png' : 'images/favicon.png'),
         ];
 

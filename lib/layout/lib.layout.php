@@ -922,9 +922,6 @@ class Layout
     {
         $clientName = strtolower(getClientName());
         if ($clientName === '1gov' && !self::use1GovBranding()) {
-            // 1gov.css assumes 1Gov branding is active; loading it off-source
-            // (is1GovSource() false) applies its compact header/sidebar rules
-            // to the standard markup, shrinking the header unexpectedly.
             return '';
         }
         if (!empty($clientName)) {
@@ -1231,10 +1228,22 @@ class Layout
      */
     private static function use1GovBranding(): bool
     {
-        $appEnvironment = strtolower(trim((string) \EnvUtil::getEnv('APP_ENV')));
-        $isLocalEnvironment = in_array($appEnvironment, ['dev', 'development', 'local'], true);
+        return \FormaLms\lib\OneGov\OneGovAuthService::is1Gov()
+            && (is1GovSource() || self::isDev());
+    }
 
-        return \FormaLms\lib\OneGov\OneGovAuthService::is1Gov() && (is1GovSource() || $isLocalEnvironment);
+    private static function isDev(): bool
+    {
+        $env = strtolower(trim((string) \EnvUtil::getEnv('APP_ENV')));
+
+        return in_array($env, ['dev', 'development', 'local'], true);
+    }
+
+    private static function isProd(): bool
+    {
+        $env = strtolower(trim((string) \EnvUtil::getEnv('APP_ENV')));
+
+        return in_array($env, ['prod', 'production', 'live'], true);
     }
 
 }

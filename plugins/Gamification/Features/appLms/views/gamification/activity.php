@@ -8,7 +8,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
 // URL. initActivity (gamification-learner.js) turns "Load more" into an
 // in-place append of the next rows.
 $gmfTitle = 'Activity';
-$gmfSubtitle = 'Your full XP and reward history.';
+$gmfSubtitle = 'Your full ' . \Plugin\Gamification\Services\TerminologyService::current()->xpPlural() . ' and reward history.';
 include __DIR__ . '/partials/_page-open.php';
 
 $url = static function (array $change = []) use ($filter, $search): string {
@@ -64,7 +64,7 @@ $filtered = $filter !== 'all' || $search !== '';
         <?php elseif ($filtered): ?>
             <?php gmf_empty_state('search-x', 'No matching activity', 'Try another filter or search term.', '<a class="gmf-btn gmf-btn--outline gmf-btn--sm gmf-act-reset" href="index.php?r=lms/gamification/activity">Show all activity</a>'); ?>
         <?php else: ?>
-            <?php gmf_empty_state('history', 'No activity yet', 'Your XP, badges, achievements and challenge activity will appear here as you participate in learning.'); ?>
+            <?php gmf_empty_state('history', 'No activity yet', 'Your ' . \Plugin\Gamification\Services\TerminologyService::current()->xpPlural() . ', badges, achievements and challenge activity will appear here as you participate in learning.'); ?>
         <?php endif; ?>
     </section>
 </div>

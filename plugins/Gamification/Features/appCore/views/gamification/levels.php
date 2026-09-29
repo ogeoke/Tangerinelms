@@ -4,6 +4,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
 use Plugin\Gamification\Support\GamificationMockData;
 
 include __DIR__ . '/partials/_page-open.php';
+$gmfPoints = \Plugin\Gamification\Services\TerminologyService::current()->xpPlural();
 ?>
 <?php
 $levelCount = count($levels);
@@ -12,7 +13,7 @@ $levelCount = count($levels);
     <div class="gmf-card__header gmf-manage-card__header">
         <div>
             <h3 id="gmf-level-ladder-title">Level Ladder</h3>
-            <p>Manage the levels that learners progress through as they earn XP.</p>
+            <p>Manage the levels that learners progress through as they earn <?= gmf_e($gmfPoints) ?>.</p>
         </div>
         <div class="gmf-manage-card__tools">
             <label class="gmf-search-field">
@@ -37,7 +38,7 @@ $levelCount = count($levels);
             <tr>
                 <th scope="col">#</th>
                 <th scope="col">Level</th>
-                <th scope="col">Minimum XP</th>
+                <th scope="col">Minimum <?= gmf_e($gmfPoints) ?></th>
                 <th scope="col">Description</th>
                 <th scope="col">Status</th>
                 <th scope="col" class="gmf-table__actions-col">Actions</th>
@@ -120,12 +121,12 @@ $lastLevel = end($levels);
         </div>
     </div>
     <div class="gmf-field">
-        <label for="gmf-level-min-xp">Minimum XP <span class="gmf-required" aria-hidden="true">*</span></label>
+        <label for="gmf-level-min-xp">Minimum <?= gmf_e($gmfPoints) ?> <span class="gmf-required" aria-hidden="true">*</span></label>
         <div class="gmf-input-group">
             <input type="number" id="gmf-level-min-xp" name="min_xp" min="0" step="1" inputmode="numeric" aria-required="true" aria-describedby="gmf-level-min-xp-help gmf-level-min-xp-error">
-            <span class="gmf-input-group__suffix">XP</span>
+            <span class="gmf-input-group__suffix"><?= gmf_e($gmfPoints) ?></span>
         </div>
-        <small id="gmf-level-min-xp-help">Learners will reach this level when they have at least this amount of XP.</small>
+        <small id="gmf-level-min-xp-help">Learners will reach this level when they have at least this amount of <?= gmf_e($gmfPoints) ?>.</small>
         <p class="gmf-field-error" id="gmf-level-min-xp-error" hidden></p>
     </div>
     <?php gmf_icon_field('gmf-level-icon', 'icon', 'star', [

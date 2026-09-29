@@ -45,6 +45,13 @@ final class Db
     public const TABLE_PREFIX = 'learning_gamification_';
 
     /**
+     * Core LMS tables the plugin may READ (never write), as {core_<name>}.
+     * The name is Forma's framework prefix (prefix_fw, "core" by default)
+     * plus the suffix, like core's own %adm_ token.
+     */
+    public const CORE_TABLES = ['core_setting' => 'setting'];
+
+    /**
      * Constructs a template may not contain: quoting and comments (no string
      * literals in templates), statement separators, PDO placeholders, Forma's
      * %prefix tokens, and the functions/keywords the Mysqli / Mssql drivers
@@ -115,6 +122,31 @@ final class Db
             throw new \InvalidArgumentException('Unknown Gamification table "' . $name . '".');
         }
         return self::TABLE_PREFIX . $name;
+    }
+
+    /** Full name of an allow-listed core table (read-only use). */
+    public static function coreTable(string $name): string
+    {
+        if (!isset(self::CORE_TABLES[$name])) {
+            throw new \InvalidArgumentException('Core table "' . $name . '" is not readable by Gamification.');
+        }
+        $prefix = class_exists(\FormaLms\lib\Get::class) ? (string)\FormaLms\lib\Get::cfg('prefix_fw', 'core') : 'core';
+        return self::identifier($prefix . '_' . self::CORE_TABLES[$name]);
+    }
+
+    /**
+     * Whether a table in the current database has a column. The table is
+     * a Gamification table name or an allow-listed core table.
+     */
+    public function columnExists(string $table, string $column): bool
+    {
+        $name = isset(self::CORE_TABLES[$table]) ? self::coreTable($table) : self::table($table);
+        $params = ['t' => SqlValue::string($name), 'c' => SqlValue::string(self::identifier($column))];
+        $sql = $this->driver === self::MSSQL
+            ? 'SELECT COUNT(*) AS n FROM sys.columns WHERE object_id = OBJECT_ID(:t) AND name = :c'
+            : 'SELECT COUNT(*) AS n FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = :t AND column_name = :c';
+        $rows = $this->selectAcrossTenants($sql, $params);
+        return (int)($rows[0]['n'] ?? 0) > 0;
     }
 
     /** Validates a developer-supplied identifier (column or alias) and returns it unchanged. */
@@ -242,6 +274,9 @@ final class Db
     public function execute(string $template, array $params = []): int
     {
         $this->requireTenantToken($template);
+        if (preg_match('/\{core_/', $template)) {
+            throw new \InvalidArgumentException('Core LMS tables are read-only for Gamification.');
+        }
         return $this->affected($this->compile($template, $params));
     }
 
@@ -348,6 +383,9 @@ final class Db
             }
             if (isset($m[2])) {
                 throw new \InvalidArgumentException('Only {tenant} takes an alias.');
+            }
+            if (isset(self::CORE_TABLES[$m[1]])) {
+                return self::coreTable($m[1]);
             }
             return self::table($m[1]);
         }, $template);

@@ -255,20 +255,21 @@ if (!function_exists('gmf_section_nav')) {
 if (!function_exists('gmf_toast_container')) {
     /**
      * The single toast container every Gamification page ends with. It
-     * carries the Settings -> Notifications position and celebration level
-     * and the point
-     * terminology so Gamification.toast() / Gamification.formatPoints()
-     * can read them (Phase 2: taken from the mock settings defaults).
+     * carries the tenant's Settings -> Notifications position and
+     * celebration level and the point terminology, so Gamification.toast()
+     * and Gamification.formatPoints() / pointLabel() use them.
      */
     function gmf_toast_container(): void
     {
-        $settings = \Plugin\Gamification\Support\GamificationMockData::settingsDefaults();
-        $terminology = $settings['terminology'];
-        echo '<div id="gmf-toast-stack" class="gmf-toast-container gmf-toast-container--' . gmf_e($settings['notifications']['position']) . '"'
-            . ' data-position="' . gmf_e($settings['notifications']['position']) . '"'
-            . ' data-celebration="' . gmf_e($settings['notifications']['celebration']) . '"'
-            . ' data-point-singular="' . gmf_e($terminology['singular']) . '"'
-            . ' data-point-plural="' . gmf_e($terminology['plural']) . '"></div>';
+        $settings = \Plugin\Gamification\Services\SettingsService::current();
+        $terminology = \Plugin\Gamification\Services\TerminologyService::current();
+        $position = (string)$settings->get('notification_position');
+        echo '<div id="gmf-toast-stack" class="gmf-toast-container gmf-toast-container--' . gmf_e($position) . '"'
+            . ' data-position="' . gmf_e($position) . '"'
+            . ' data-celebration="' . gmf_e((string)$settings->get('celebration_level')) . '"'
+            . ' data-point-singular="' . gmf_e($terminology->xp()) . '"'
+            . ' data-point-plural="' . gmf_e($terminology->xpPlural()) . '"'
+            . ' data-point-symbol="' . gmf_e($terminology->symbol()) . '"></div>';
     }
 }
 

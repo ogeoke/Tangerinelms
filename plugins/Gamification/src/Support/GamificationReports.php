@@ -46,6 +46,40 @@ final class GamificationReports
      */
     public static function definitions(): array
     {
+        $definitions = self::baseDefinitions();
+        foreach ($definitions as &$definition) {
+            foreach (['label', 'help', 'description'] as $field) {
+                if (isset($definition[$field])) {
+                    $definition[$field] = self::points($definition[$field]);
+                }
+            }
+            foreach ($definition['columns'] as &$column) {
+                $column[1] = self::points($column[1]);
+            }
+            unset($column);
+            if (isset($definition['notes'])) {
+                $notes = [];
+                foreach ($definition['notes'] as $term => $note) {
+                    $notes[self::points($term)] = self::points($note);
+                }
+                $definition['notes'] = $notes;
+            }
+        }
+        return $definitions;
+    }
+
+    /**
+     * Display text with "XP" replaced by the tenant's point terminology
+     * (TerminologyService). Only labels and help text go through here -
+     * column keys, types and filter values keep their internal names.
+     */
+    private static function points(string $text): string
+    {
+        return preg_replace('/\bXP\b/', \Plugin\Gamification\Services\TerminologyService::current()->xpPlural(), $text);
+    }
+
+    private static function baseDefinitions(): array
+    {
         return [
             'learner_summary' => [
                 'label' => 'Learner Summary', 'icon' => 'users',
@@ -174,7 +208,7 @@ final class GamificationReports
     /** Filter fields: key => [label, icon, help]. */
     public static function filterFields(): array
     {
-        return [
+        return array_map(static fn(array $f) => [self::points($f[0]), $f[1], self::points($f[2])], [
             'department' => ['Department', 'building-2', 'Filter by department.'],
             'learner' => ['Learner', 'user', 'Filter by specific learner.'],
             'level' => ['Level', 'crown', 'Filter by learner level.'],
@@ -192,7 +226,7 @@ final class GamificationReports
             'result' => ['Pass / fail', 'circle-check', 'Best result so far.'],
             'poll' => ['Poll', 'vote', 'A specific poll.'],
             'activity_type' => ['Activity type', 'activity', 'Only learners with this kind of activity.'],
-        ];
+        ]);
     }
 
     /** Select options for every filter (value => label; '' = all). */
@@ -214,7 +248,7 @@ final class GamificationReports
             'level' => ['' => 'All levels'] + array_combine(array_column(GamificationMockData::levels(), 'number'), array_map(static fn($l) => $l['number'] . ' · ' . $l['name'], GamificationMockData::levels())),
             'status' => ['' => 'All learners', 'Active' => 'Active', 'Inactive' => 'Inactive'],
             'event_type' => ['' => 'All events'] + $pair($sources),
-            'transaction_type' => ['' => 'All types', 'XP' => 'XP', 'Badge' => 'Badge', 'Achievement' => 'Achievement'],
+            'transaction_type' => ['' => 'All types', 'XP' => self::points('XP'), 'Badge' => 'Badge', 'Achievement' => 'Achievement'],
             'tx_status' => ['' => 'All statuses', 'Granted' => 'Granted', 'Skipped' => 'Skipped', 'Reversed' => 'Reversed'],
             'item_type' => ['' => 'Badges and achievements', 'Badge' => 'Badges', 'Achievement' => 'Achievements'],
             'item' => ['' => 'All badges and achievements'] + $pair($items),
@@ -225,7 +259,7 @@ final class GamificationReports
             'quiz' => ['' => 'All quizzes'] + array_column(array_filter(GamificationMockData::quizCatalog(), static fn($q) => $q['status'] !== 'Draft'), 'title', 'id'),
             'result' => ['' => 'Passed and failed', 'Passed' => 'Passed', 'Failed' => 'Failed'],
             'poll' => ['' => 'All polls'] + array_column(GamificationMockData::pollCatalog(), 'question', 'id'),
-            'activity_type' => ['' => 'Any activity', 'xp' => 'Earned XP', 'badges' => 'Earned a badge', 'challenges' => 'Completed a challenge', 'quizzes' => 'Passed a quiz', 'polls' => 'Answered a poll'],
+            'activity_type' => ['' => 'Any activity', 'xp' => self::points('Earned XP'), 'badges' => 'Earned a badge', 'challenges' => 'Completed a challenge', 'quizzes' => 'Passed a quiz', 'polls' => 'Answered a poll'],
         ];
     }
 

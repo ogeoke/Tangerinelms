@@ -1,6 +1,7 @@
 <?php
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 include __DIR__ . '/partials/_page-open.php';
+$gmfPoints = \Plugin\Gamification\Services\TerminologyService::current()->xpPlural();
 
 $gmfStats = $learnerSummary;
 $gmfStatsLabel = 'Learner summary';
@@ -40,7 +41,7 @@ $perPage = (int)$learnersPerPage;
         <div class="gmf-table-wrap" data-gmf-learners-wrap>
             <table class="gmf-table gmf-learners-table" data-gmf-learners-table data-total="<?= (int)$learnerTotal ?>" data-per-page="<?= $perPage ?>">
                 <thead>
-                <tr><th scope="col">Learner</th><th scope="col">Level</th><th scope="col">XP</th><th scope="col">Streak</th><th scope="col">Last active</th><th scope="col" class="gmf-table__actions-col"><span class="gmf-sr-only">Action</span></th></tr>
+                <tr><th scope="col">Learner</th><th scope="col">Level</th><th scope="col"><?= gmf_e($gmfPoints) ?></th><th scope="col">Streak</th><th scope="col">Last active</th><th scope="col" class="gmf-table__actions-col"><span class="gmf-sr-only">Action</span></th></tr>
                 </thead>
                 <tbody>
                 <?php foreach ($learners as $row): $isSelected = $row['id'] === $selectedId; ?>
@@ -52,7 +53,7 @@ $perPage = (int)$learnersPerPage;
                             </span>
                         </td>
                         <td data-label="Level" class="gmf-muted-ink">Lvl <?= (int)$row['level']['number'] ?></td>
-                        <td data-label="XP" class="gmf-muted-ink gmf-learners-table__nowrap"><?= number_format($row['xp']) ?> XP</td>
+                        <td data-label="<?= gmf_e($gmfPoints) ?>" class="gmf-muted-ink gmf-learners-table__nowrap"><?= gmf_e(\Plugin\Gamification\Services\TerminologyService::current()->formatXp((int)$row['xp'])) ?></td>
                         <td data-label="Streak" class="gmf-muted-ink"><?= (int)$row['streak'] ?>d</td>
                         <td data-label="Last active" class="gmf-muted-ink gmf-learners-table__nowrap"><?= gmf_e($row['last_active']) ?></td>
                         <td data-label="Action" class="gmf-table__actions-col"><button type="button" class="gmf-btn gmf-btn--ghost gmf-btn--sm" data-gmf-learner-view="<?= (int)$row['id'] ?>" aria-label="View <?= gmf_e($row['name']) ?>">View</button></td>
@@ -130,7 +131,7 @@ $perPage = (int)$learnersPerPage;
                 </div>
 
                 <div class="gmf-lp-section">
-                    <div class="gmf-lp-section__head"><h4>Recent XP Transactions</h4><button type="button" class="gmf-lp-link" data-gmf-lp-goto="activity">View all</button></div>
+                    <div class="gmf-lp-section__head"><h4>Recent <?= gmf_e($gmfPoints) ?> Transactions</h4><button type="button" class="gmf-lp-link" data-gmf-lp-goto="activity">View all</button></div>
                     <div class="gmf-table-wrap">
                         <table class="gmf-table gmf-lp-table">
                             <thead><tr><th scope="col">Reward</th><th scope="col">Source</th><th scope="col">Date</th></tr></thead>
@@ -165,8 +166,8 @@ $perPage = (int)$learnersPerPage;
         </div>
 
         <div class="gmf-lp-actions" role="group" aria-label="Manual adjustments">
-            <button type="button" class="gmf-btn gmf-btn--sm" data-gmf-lp-action="award_xp"><i data-lucide="plus" aria-hidden="true"></i> Award XP</button>
-            <button type="button" class="gmf-btn gmf-btn--outline gmf-btn--sm" data-gmf-lp-action="deduct_xp"><i data-lucide="circle-minus" aria-hidden="true"></i> Deduct XP</button>
+            <button type="button" class="gmf-btn gmf-btn--sm" data-gmf-lp-action="award_xp"><i data-lucide="plus" aria-hidden="true"></i> Award <?= gmf_e($gmfPoints) ?></button>
+            <button type="button" class="gmf-btn gmf-btn--outline gmf-btn--sm" data-gmf-lp-action="deduct_xp"><i data-lucide="circle-minus" aria-hidden="true"></i> Deduct <?= gmf_e($gmfPoints) ?></button>
             <button type="button" class="gmf-btn gmf-btn--outline gmf-btn--sm" data-gmf-lp-action="award_badge"><i data-lucide="award" aria-hidden="true"></i> Award Badge</button>
             <button type="button" class="gmf-btn gmf-btn--outline gmf-btn--sm" data-gmf-lp-action="revoke_badge"><i data-lucide="ban" aria-hidden="true"></i> Revoke Badge</button>
             <button type="button" class="gmf-btn gmf-btn--outline gmf-btn--sm" data-gmf-lp-action="award_achievement"><i data-lucide="trophy" aria-hidden="true"></i> Award Achievement</button>
@@ -179,7 +180,7 @@ $perPage = (int)$learnersPerPage;
 // One manual-adjustment dialog for all six actions (initLearnersAdmin sets
 // the title, field and confirm button). Static: the backdrop and Escape
 // don't close it; removals show a warning and a red confirm button.
-gmf_modal_open('gmf-modal-learner-adjust', 'Award XP', 'A reason is required for every manual adjustment.', '', 'gmf-modal--learner-adjust', ['static' => true]);
+gmf_modal_open('gmf-modal-learner-adjust', 'Award ' . $gmfPoints, 'A reason is required for every manual adjustment.', '', 'gmf-modal--learner-adjust', ['static' => true]);
 ?>
 <form class="gmf-learner-adjust" data-gmf-learner-adjust novalidate
       data-badges="<?= gmf_e(json_encode($badgeOptions)) ?>"
@@ -188,7 +189,7 @@ gmf_modal_open('gmf-modal-learner-adjust', 'Award XP', 'A reason is required for
         <?php gmf_callout('warning', 'This removes something from the learner', 'Check the learner and the reason before confirming. In this preview nothing is changed.'); ?>
     </div>
     <div class="gmf-field" data-gmf-adjust-amount>
-        <label for="gmf-adjust-amount">Amount (XP) <span class="gmf-required" aria-hidden="true">*</span></label>
+        <label for="gmf-adjust-amount">Amount (<?= gmf_e($gmfPoints) ?>) <span class="gmf-required" aria-hidden="true">*</span></label>
         <input type="number" id="gmf-adjust-amount" name="amount" min="1" step="10" inputmode="numeric" aria-describedby="gmf-adjust-amount-error">
         <p class="gmf-field-error" id="gmf-adjust-amount-error" hidden></p>
     </div>

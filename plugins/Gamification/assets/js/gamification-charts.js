@@ -10,16 +10,21 @@
         return; // Chart.js failed to load - the view's own accessible summary still works.
     }
 
-    /** 120000 -> "120K XP", 1250000 -> "1.25M XP", 3750 -> "3,750 XP". */
-    function formatXpValue(value) {
+    /** 120000 -> "120K", 1250000 -> "1.25M", 3750 -> "3,750" (axis ticks). */
+    function formatXpNumber(value) {
         var abs = Math.abs(value);
         if (abs >= 1000000) {
-            return trimDecimal(value / 1000000) + 'M XP';
+            return trimDecimal(value / 1000000) + 'M';
         }
         if (abs >= 1000) {
-            return trimDecimal(value / 1000) + 'K XP';
+            return trimDecimal(value / 1000) + 'K';
         }
-        return Math.round(value).toLocaleString() + ' XP';
+        return Math.round(value).toLocaleString();
+    }
+
+    /** "120K XP" / "3,750 Points" - the tenant's point terminology (Gamification.pointLabel). */
+    function formatXpValue(value) {
+        return formatXpNumber(value) + ' ' + window.Gamification.pointLabel(Math.round(value));
     }
 
     function trimDecimal(n) {
@@ -107,7 +112,7 @@
                             ticks: {
                                 color: colors.inkSoft,
                                 font: { size: 11 },
-                                callback: function (v) { return formatXpValue(v).replace(' XP', ''); },
+                                callback: function (v) { return formatXpNumber(v); },
                             },
                         },
                     },
@@ -220,7 +225,7 @@
             });
             document.querySelectorAll('[data-gmf-learner-xp]').forEach(function (el) {
                 var base = parseFloat(el.getAttribute('data-gmf-learner-xp'));
-                el.textContent = Math.round(base * period.multiplier).toLocaleString() + ' XP';
+                el.textContent = window.Gamification.formatPoints(Math.round(base * period.multiplier));
             });
 
             document.querySelectorAll('[data-gmf-context]').forEach(function (el) {

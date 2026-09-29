@@ -10,13 +10,13 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
 // .gmf-chl-pill, .gmf-chl-reward); initQuizzes (gamification-learner.js)
 // filters, sorts and searches.
 $gmfTitle = 'Quizzes';
-$gmfSubtitle = 'Quick, lightweight quizzes for bonus XP.';
+$gmfSubtitle = 'Quick, lightweight quizzes for bonus ' . \Plugin\Gamification\Services\TerminologyService::current()->xpPlural() . '.';
 include __DIR__ . '/partials/_page-open.php';
 
 $filters = ['active' => 'Active', 'completed' => 'Completed', 'all' => 'All'];
-$sorts = ['closing' => 'Closing Soon', 'newest' => 'Newest', 'xp' => 'Highest XP'];
+$sorts = ['closing' => 'Closing Soon', 'newest' => 'Newest', 'xp' => 'Highest ' . \Plugin\Gamification\Services\TerminologyService::current()->xpPlural()];
 $emptyStates = [
-    'active' => ['circle-help', 'No active quizzes', "There aren't any quizzes available right now. Check back later for new opportunities to earn XP."],
+    'active' => ['circle-help', 'No active quizzes', "There aren't any quizzes available right now. Check back later for new opportunities to earn " . \Plugin\Gamification\Services\TerminologyService::current()->xpPlural() . "."],
     'completed' => ['circle-check', 'No completed quizzes yet', 'Quizzes you finish will appear here with your results.'],
     'all' => ['circle-help', 'No quizzes yet', 'Quizzes will appear here once they are published.'],
     'search' => ['search-x', 'No quizzes found', 'Try changing your search or filters.'],

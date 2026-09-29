@@ -257,15 +257,34 @@
         return el;
     }
 
-    // "1 XP" / "250 XP" using the configured point terminology (exposed on
-    // the toast container by _page-close.php).
-    function formatPoints(amount) {
+    // Point terminology of the tenant (TerminologyService on the server,
+    // exposed on the toast container by gmf_toast_container()). "XP" is only
+    // the last-resort default when a page has no container.
+    function pointLabel(amount) {
         var stack = ensureStack();
+        var plural = stack.getAttribute('data-point-plural') || stack.getAttribute('data-point-singular') || 'XP';
+        return Math.abs(Number(amount) || 0) === 1 ? (stack.getAttribute('data-point-singular') || plural) : plural;
+    }
+
+    // "1 XP" / "250 XP" / "-250 XP" with the configured terminology.
+    function formatPoints(amount) {
         var n = Number(amount) || 0;
-        var unit = Math.abs(n) === 1
-            ? (stack.getAttribute('data-point-singular') || 'XP')
-            : (stack.getAttribute('data-point-plural') || 'XP');
-        return n.toLocaleString('en-US') + ' ' + unit;
+        return n.toLocaleString('en-US') + ' ' + pointLabel(n);
+    }
+
+    // "+500 XP" / "−250 XP" for transaction history (true minus sign).
+    function formatSignedPoints(amount) {
+        var n = Number(amount) || 0;
+        return (n > 0 ? '+' : n < 0 ? '\u2212' : '') + Math.abs(n).toLocaleString('en-US') + ' ' + pointLabel(n);
+    }
+
+    // Applies terminology saved on the Settings page to this page without a reload.
+    function setTerminology(terminology) {
+        var stack = ensureStack();
+        if (!terminology) return;
+        stack.setAttribute('data-point-singular', terminology.singular || '');
+        stack.setAttribute('data-point-plural', terminology.plural || '');
+        stack.setAttribute('data-point-symbol', terminology.symbol || '');
     }
 
     // ------------------------------------------------------ Contextual menus
@@ -484,6 +503,9 @@
     window.Gamification.setCelebrationLevel = setCelebrationLevel;
     window.Gamification.getCelebrationLevel = getCelebrationLevel;
     window.Gamification.formatPoints = formatPoints;
+    window.Gamification.formatSignedPoints = formatSignedPoints;
+    window.Gamification.pointLabel = pointLabel;
+    window.Gamification.setTerminology = setTerminology;
     window.Gamification.escapeHtml = escapeHtml;
     window.Gamification.positionMenu = positionMenu;
 })();

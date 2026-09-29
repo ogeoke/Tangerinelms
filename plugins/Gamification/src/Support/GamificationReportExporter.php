@@ -115,10 +115,19 @@ final class GamificationReportExporter
         return self::safe(GamificationReports::cellText($column, $row));
     }
 
-    /** Neutralises spreadsheet formula injection in text cells. */
+    /**
+     * Neutralises spreadsheet formula injection in text cells. A signed
+     * amount ("+500", "-250 XP") is left alone; the unit may only be the
+     * tenant's own point terminology, never arbitrary trailing text.
+     */
     private static function safe(string $value): string
     {
-        return $value !== '' && in_array($value[0], ['=', '+', '-', '@'], true) && !preg_match('/^[+\-]?[\d,.]+( XP)?$/', $value) ? "'" . $value : $value;
+        if ($value === '' || !in_array($value[0], ['=', '+', '-', '@'], true)) {
+            return $value;
+        }
+        $t = \Plugin\Gamification\Services\TerminologyService::current();
+        $units = implode('|', array_map(static fn($u) => preg_quote($u, '/'), array_unique([$t->xp(), $t->xpPlural()])));
+        return preg_match('/^[+\-]?[\d,.]+( (?:' . $units . '))?$/u', $value) ? $value : "'" . $value;
     }
 
     // ------------------------------------------------------------ Excel

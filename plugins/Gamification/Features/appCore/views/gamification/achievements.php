@@ -170,7 +170,7 @@ $levelData = array_map(static fn($l) => ['number' => $l['number'], 'name' => $l[
             <span class="gmf-badge-preview__icon gmf-pastel-blue" data-gmf-ach-preview-icon aria-hidden="true"></span>
             <strong class="gmf-badge-preview__name" data-gmf-ach-preview-name>Achievement name</strong>
             <p class="gmf-badge-preview__desc" data-gmf-ach-preview-desc>Achievement description will appear here.</p>
-            <span class="gmf-xp-pill gmf-entity-preview__xp"><i data-lucide="medal" aria-hidden="true"></i> <span data-gmf-ach-preview-xp>+0 XP</span></span>
+            <span class="gmf-xp-pill gmf-entity-preview__xp"><i data-lucide="medal" aria-hidden="true"></i> <span data-gmf-ach-preview-xp>+0 <?= gmf_e(\Plugin\Gamification\Services\TerminologyService::current()->xpPlural()) ?></span></span>
             <div class="gmf-entity-preview__badge" data-gmf-ach-preview-badge hidden>
                 <span class="gmf-achievement-badge__icon" data-gmf-ach-preview-badge-icon aria-hidden="true"></span>
                 <span><strong data-gmf-ach-preview-badge-name></strong><small>Badge reward</small></span>

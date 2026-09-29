@@ -10,11 +10,11 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
 // updates the results. Card chrome reuses the Challenges card pieces
 // (pastel icon, .gmf-chl-pill, .gmf-chl-reward).
 $gmfTitle = 'Polls';
-$gmfSubtitle = 'Share your opinion and earn XP.';
+$gmfSubtitle = 'Share your opinion and earn ' . \Plugin\Gamification\Services\TerminologyService::current()->xpPlural() . '.';
 include __DIR__ . '/partials/_page-open.php';
 
 $filters = ['active' => 'Active', 'closed' => 'Closed', 'all' => 'All'];
-$sorts = ['closing' => 'Closing Soon', 'newest' => 'Newest', 'xp' => 'Highest XP'];
+$sorts = ['closing' => 'Closing Soon', 'newest' => 'Newest', 'xp' => 'Highest ' . \Plugin\Gamification\Services\TerminologyService::current()->xpPlural()];
 $emptyStates = [
     'active' => ['vote', 'No active polls right now.', 'New polls will appear here when they open.'],
     'closed' => ['archive', 'No closed polls yet.', 'Polls you can no longer vote in are listed here.'],

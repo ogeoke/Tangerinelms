@@ -193,7 +193,7 @@ gmf_modal_open('gmf-modal-quiz', 'Create Quiz', 'Create an engagement-focused qu
                 <p class="gmf-field-error" id="gmf-quiz-time-error" hidden></p>
             </div>
             <div class="gmf-field">
-                <label for="gmf-quiz-xp">XP reward <span class="gmf-required" aria-hidden="true">*</span></label>
+                <label for="gmf-quiz-xp"><?= gmf_e(\Plugin\Gamification\Services\TerminologyService::current()->xpPlural()) ?> reward <span class="gmf-required" aria-hidden="true">*</span></label>
                 <input type="number" id="gmf-quiz-xp" name="xp_reward" min="0" step="10" inputmode="numeric" aria-required="true" aria-describedby="gmf-quiz-xp-help gmf-quiz-xp-error">
                 <small id="gmf-quiz-xp-help">Points awarded for completion.</small>
                 <p class="gmf-field-error" id="gmf-quiz-xp-error" hidden></p>

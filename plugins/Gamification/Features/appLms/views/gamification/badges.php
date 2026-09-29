@@ -82,7 +82,7 @@ $statusLabel = static fn(array $b): string => $b['earned'] ? 'Earned' : ($b['pro
                 <th scope="col" class="gmf-gallery-table__rarity">Rarity</th>
                 <th scope="col">Status / Progress</th>
                 <th scope="col" class="gmf-gallery-table__date">Earned Date</th>
-                <th scope="col">XP Reward</th>
+                <th scope="col"><?= gmf_e(\Plugin\Gamification\Services\TerminologyService::current()->xpPlural()) ?> Reward</th>
                 <th scope="col" class="gmf-gallery-table__actions"><span class="gmf-sr-only">Actions</span></th>
             </tr>
             </thead>

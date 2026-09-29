@@ -464,7 +464,7 @@
                 '<i data-lucide="' + icon + '" aria-hidden="true"></i>' +
                 '<h3>' + (passed ? 'Nice work!' : 'Not quite') + '</h3>' +
                 '<p>You scored ' + correct + ' / ' + quiz.questions.length + ' (' + scorePct + '%)' + (passed ? ' — that’s a pass.' : ', below the ' + quiz.pass_score + '% pass mark.') + '</p>' +
-                (perfect ? '<p><strong>Perfect score!</strong> Bonus XP included.</p>' : '') +
+                (perfect ? '<p><strong>Perfect score!</strong> Bonus ' + esc(window.Gamification.pointLabel(2)) + ' included.</p>' : '') +
                 (xpAwarded ? '<p class="gmf-xp-pill">' + points(xpAwarded) + '</p>' : '') +
                 '<button type="button" class="gmf-btn" data-gmf-quiz-done>Close</button>' +
                 '</div>';

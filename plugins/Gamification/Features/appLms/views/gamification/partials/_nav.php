@@ -2,8 +2,12 @@
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 // Learner section navigation: the shared gmf_section_nav() (underline-tab
 // rail / mobile section selector). Sections whose module is switched off in
-// Settings -> Modules are left out.
-$gmfModules = \Plugin\Gamification\Support\GamificationMockData::settingsDefaults()['modules'];
+// the tenant's Settings -> Modules are left out.
+$gmfSettings = \Plugin\Gamification\Services\SettingsService::current();
+$gmfModules = [];
+foreach (['achievements', 'challenges', 'leaderboards', 'polls', 'quizzes'] as $gmfModule) {
+    $gmfModules[$gmfModule] = (bool)$gmfSettings->get('module_' . $gmfModule);
+}
 $gmfLearnerNav = [
     'hub' => ['Hub', 'house'],
     'achievements' => ['Achievements', 'target', 'achievements'],

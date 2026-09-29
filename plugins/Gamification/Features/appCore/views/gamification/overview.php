@@ -129,14 +129,14 @@ $defaultPeriod = $xpChartData['week'];
             <div class="gmf-card__header"><div><h3>Top learners</h3></div><a class="gmf-card__link" href="index.php?r=adm/gamification/leaderboards">View leaderboard &rarr;</a></div>
             <div class="gmf-table-wrap">
                 <table class="gmf-table">
-                    <thead><tr><th>#</th><th>Learner</th><th>Level</th><th>XP</th></tr></thead>
+                    <thead><tr><th>#</th><th>Learner</th><th>Level</th><th><?= gmf_e(\Plugin\Gamification\Services\TerminologyService::current()->xpPlural()) ?></th></tr></thead>
                     <tbody>
                     <?php foreach ($leaderboard as $i => $row): ?>
                         <tr>
                             <td data-label="#"><span class="gmf-rank gmf-rank--<?= (int)$row['rank'] ?>"><?= (int)$row['rank'] ?></span></td>
                             <td data-label="Learner"><span class="gmf-avatar gmf-pastel-<?= gmf_e($avatarColors[$i % count($avatarColors)]) ?>"><?= gmf_e($row['initials']) ?></span> <?= gmf_e($row['name']) ?></td>
                             <td data-label="Level">Lvl <?= (int)$row['level']['number'] ?> &mdash; <?= gmf_e($row['level']['name']) ?></td>
-                            <td data-label="XP"><span class="gmf-xp-pill" data-gmf-learner-xp="<?= (int)$row['xp'] ?>"><?= number_format($row['xp']) ?> XP</span></td>
+                            <td data-label="<?= gmf_e(\Plugin\Gamification\Services\TerminologyService::current()->xpPlural()) ?>"><span class="gmf-xp-pill" data-gmf-learner-xp="<?= (int)$row['xp'] ?>"><?= gmf_e(\Plugin\Gamification\Services\TerminologyService::current()->formatXp((int)$row['xp'])) ?></span></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>

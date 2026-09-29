@@ -4,10 +4,12 @@ include __DIR__ . '/partials/_page-open.php';
 
 // Five setting cards in a two-column console (General & Terminology,
 // Modules, Learner Experience, Leaderboard & Streak, Notifications) and a
-// Reset / Save action bar. Field names mirror the settingsDefaults() keys.
-// Terminology presets + preview, dirty tracking, reset (with confirmation)
-// and the demo save are client-side (initSettingsForm in
-// gamification-admin.js) - Phase 2, nothing is persisted.
+// Reset / Save action bar. $settings is the tenant's saved configuration
+// (SettingsForm::viewModel); field names map to setting keys in
+// Settings\SettingsForm. Save posts the form to this same page
+// (initSettingsForm in gamification-admin.js); the server validates it and
+// stores it for the current tenant. "Reset to defaults" fills the form with
+// SettingsSchema's defaults ($settingsDefaultsState) for review before Save.
 $modules = $settings['modules'];
 $terminology = $settings['terminology'];
 $notifications = $settings['notifications'];
@@ -22,7 +24,7 @@ $moduleRows = [
     'notifications' => ['Notifications', 'Allow in-app gamification notifications.', 'bell', 'red'],
 ];
 $notificationRows = [
-    'xp' => ['XP notifications', 'Notify when learners earn ' . $terminology['plural'] . '.', 'star'],
+    'xp' => [$terminology['plural'] . ' notifications', 'Notify when learners earn ' . $terminology['plural'] . '.', 'star'],
     'badge' => ['Badge notifications', 'Notify when learners earn badges.', 'award'],
     'achievement' => ['Achievement notifications', 'Notify when learners unlock achievements.', 'trophy'],
     'level_up' => ['Level-up notifications', 'Notify when learners reach a new level.', 'chevrons-up'],
@@ -51,7 +53,9 @@ $row = static function (string $id, string $name, bool $checked, string $title, 
     echo '</div>';
 };
 ?>
-<form class="gmf-settings" data-gmf-settings-form novalidate>
+<form class="gmf-settings" data-gmf-settings-form novalidate method="post" action="index.php?r=adm/gamification/settings"
+      data-gmf-csrf="<?= gmf_e($csrfToken) ?>"
+      data-gmf-settings-defaults="<?= gmf_e(json_encode($settingsDefaultsState)) ?>">
     <div class="gmf-settings__grid">
         <section class="gmf-card gmf-settings__card gmf-settings__card--general" aria-labelledby="gmf-set-general">
             <div class="gmf-card__header"><div><h3 id="gmf-set-general">General &amp; Terminology</h3><p>Core configuration for the gamification experience.</p></div></div>
@@ -68,9 +72,9 @@ $row = static function (string $id, string $name, bool $checked, string $title, 
                 <h4 id="gmf-set-terminology">Point Terminology</h4>
                 <p>Customize how points are described to learners across the platform.</p>
                 <div class="gmf-settings__row gmf-settings__row--3">
-                    <div class="gmf-field"><label for="gmf-xp-singular">Singular name</label><input type="text" id="gmf-xp-singular" name="xp_singular" value="<?= gmf_e($terminology['singular']) ?>"></div>
-                    <div class="gmf-field"><label for="gmf-xp-plural">Plural name</label><input type="text" id="gmf-xp-plural" name="xp_plural" value="<?= gmf_e($terminology['plural']) ?>"></div>
-                    <div class="gmf-field"><label for="gmf-xp-symbol">Symbol (optional)</label><input type="text" id="gmf-xp-symbol" name="xp_symbol" value="<?= gmf_e($terminology['symbol']) ?>" placeholder="e.g. pt" maxlength="8"></div>
+                    <div class="gmf-field"><label for="gmf-xp-singular">Singular name</label><input type="text" id="gmf-xp-singular" name="xp_singular" value="<?= gmf_e($terminology['singular']) ?>" maxlength="<?= (int)$settingsLimits['xp_singular'] ?>" required></div>
+                    <div class="gmf-field"><label for="gmf-xp-plural">Plural name</label><input type="text" id="gmf-xp-plural" name="xp_plural" value="<?= gmf_e($terminology['plural']) ?>" maxlength="<?= (int)$settingsLimits['xp_plural'] ?>" required></div>
+                    <div class="gmf-field"><label for="gmf-xp-symbol">Symbol (optional)</label><input type="text" id="gmf-xp-symbol" name="xp_symbol" value="<?= gmf_e($terminology['symbol']) ?>" placeholder="e.g. pt" maxlength="<?= (int)$settingsLimits['xp_symbol'] ?>"></div>
                 </div>
                 <div class="gmf-field">
                     <label for="gmf-xp-preset">Preset</label>

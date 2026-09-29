@@ -2,6 +2,8 @@
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
+use Plugin\Gamification\Infrastructure\TenantScopeException;
+use Plugin\Gamification\Services\SettingsService;
 use Plugin\Gamification\Support\GamificationMockData;
 
 class GamificationLmsController extends LmsController
@@ -11,7 +13,18 @@ class GamificationLmsController extends LmsController
     public function init()
     {
         $user = \FormaLms\lib\FormaUser::getCurrentUser();
-        if (!$user->isLoggedIn() || $user->isAnonymous() || \FormaLms\lib\Get::sett('Enable_Gamification', 'on') !== 'on' || !checkPerm('view', true, 'gamification')) {
+        if (!$user->isLoggedIn() || $user->isAnonymous() || !checkPerm('view', true, 'gamification')) {
+            http_response_code(403);
+            exit('Access denied.');
+        }
+        // The tenant's own Settings -> "Enable Gamification" switch (M3);
+        // a request whose tenant context does not match the user is refused.
+        try {
+            $enabled = SettingsService::current()->isEnabled();
+        } catch (TenantScopeException $e) {
+            $enabled = false;
+        }
+        if (!$enabled) {
             http_response_code(403);
             exit('Access denied.');
         }

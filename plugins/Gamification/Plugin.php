@@ -19,7 +19,13 @@ class Plugin extends \FormaPlugin
 
     public static function install()
     {
-        self::registerSettings();
+        // Settings live in the tenant-aware learning_gamification_settings
+        // table (M3; defaults in Settings\SettingsSchema). The six
+        // core_setting rows earlier versions registered here are no longer
+        // created: a second, install-wide copy would drift from the tenant
+        // values and show up in core configuration without any effect.
+        // Existing rows are left untouched and read once per tenant by the
+        // legacy migration (Settings\LegacySettingsSource).
         self::registerRequests();
         self::registerMenusAndRoles();
     }
@@ -43,16 +49,6 @@ class Plugin extends \FormaPlugin
         // history, the ledger, badges, achievements, rules and settings stay
         // in the learning_gamification_* tables, and a reinstall picks them
         // up again. Purging that data is a separate, explicit operation.
-    }
-
-    private static function registerSettings(): void
-    {
-        parent::addSetting('Enable_Gamification', 'enum', 3, 'on', 10);
-        parent::addSetting('gamification_xp_singular', 'string', 40, 'XP', 20);
-        parent::addSetting('gamification_xp_plural', 'string', 40, 'XP', 30);
-        parent::addSetting('gamification_xp_symbol', 'string', 10, '', 40);
-        parent::addSetting('gamification_notification_position', 'string', 20, 'top-right', 50);
-        parent::addSetting('gamification_celebration_level', 'string', 20, 'standard', 60);
     }
 
     private static function registerRequests(): void

@@ -2,6 +2,14 @@
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
+use Plugin\Gamification\Infrastructure\RequestGuard;
+use Plugin\Gamification\Infrastructure\TenantScope;
+use Plugin\Gamification\Infrastructure\TenantScopeException;
+use Plugin\Gamification\Services\SettingsService;
+use Plugin\Gamification\Services\TerminologyService;
+use Plugin\Gamification\Settings\SettingsForm;
+use Plugin\Gamification\Settings\SettingsSaveHandler;
+use Plugin\Gamification\Settings\SettingsSchema;
 use Plugin\Gamification\Support\GamificationMockData;
 use Plugin\Gamification\Support\GamificationReportExporter;
 use Plugin\Gamification\Support\GamificationReports;
@@ -13,6 +21,12 @@ class GamificationAdmController extends AdmController
     public function init()
     {
         $this->requirePermission('view');
+        try {
+            TenantScope::current();
+        } catch (TenantScopeException $e) {
+            http_response_code(403);
+            exit('Access denied.');
+        }
         $base = \FormaLms\lib\Get::rel_path('base') . '/plugins/Gamification/assets/';
         $dir = _plugins_ . '/Gamification/assets/';
         Util::get_css($base . 'css/gamification.css?v=' . (int)@filemtime($dir . 'css/gamification.css'), true, true);
@@ -141,7 +155,7 @@ class GamificationAdmController extends AdmController
 
     public function activity()
     {
-        $this->render('activity', ['gmfTitle' => 'Activity / Transactions', 'gmfSubtitle' => 'Full auditable XP and reward ledger.', 'active' => 'activity', 'transactions' => GamificationMockData::transactionLedger(), 'transactionsPerPage' => 8]);
+        $this->render('activity', ['gmfTitle' => 'Activity / Transactions', 'gmfSubtitle' => 'Full auditable ' . TerminologyService::current()->xpPlural() . ' and reward ledger.', 'active' => 'activity', 'transactions' => GamificationMockData::transactionLedger(), 'transactionsPerPage' => 8]);
     }
 
     /**
@@ -220,9 +234,45 @@ class GamificationAdmController extends AdmController
         $this->render('eventlog', ['gmfTitle' => 'Event Log', 'gmfSubtitle' => 'Raw LMS events captured by the Gamification plugin for diagnostics and rule evaluation.', 'active' => 'eventlog', 'events' => GamificationMockData::eventLog(), 'eventsPerPage' => 8]);
     }
 
+    /**
+     * Settings for the current tenant. GET renders the page; POST (the
+     * page's Save) validates and stores the whole form and answers JSON.
+     * Writes go through RequestGuard: POST + signed in + manage + CSRF.
+     */
     public function settings()
     {
-        $this->render('settings', ['gmfTitle' => 'Settings', 'gmfSubtitle' => 'Configure terminology, modules, notifications and privacy.', 'active' => 'settings', 'settings' => GamificationMockData::settingsDefaults()]);
+        if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST') {
+            $this->saveSettings();
+        }
+        $values = SettingsService::current()->all();
+        $this->render('settings', [
+            'gmfTitle' => 'Settings', 'gmfSubtitle' => 'Configure terminology, modules, notifications and privacy.', 'active' => 'settings',
+            'settings' => SettingsForm::viewModel($values),
+            'settingsDefaultsState' => SettingsForm::state(SettingsSchema::defaults()),
+            'settingsLimits' => ['xp_singular' => SettingsSchema::maxLength('xp_singular'), 'xp_plural' => SettingsSchema::maxLength('xp_plural'), 'xp_symbol' => SettingsSchema::maxLength('xp_symbol')],
+            'csrfToken' => (string)Util::getSignature(),
+        ]);
+    }
+
+    private function saveSettings(): void
+    {
+        try {
+            [$status, $payload] = (new SettingsSaveHandler(RequestGuard::current(), SettingsService::current()))->handle();
+            TerminologyService::reset();
+        } catch (\Throwable $e) {
+            error_log('[Gamification] Saving settings failed: ' . $e->getMessage());
+            [$status, $payload] = [500, ['ok' => false, 'error' => 'Your settings could not be saved. Please try again, or contact your administrator if it keeps happening.']];
+        }
+        $this->json($status, $payload);
+    }
+
+    private function json(int $status, array $payload): void
+    {
+        http_response_code($status);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo json_encode($payload, JSON_UNESCAPED_UNICODE);
+        exit;
     }
 
     private function requirePermission(string $token): void

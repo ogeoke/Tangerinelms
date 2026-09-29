@@ -33,7 +33,7 @@
         var fields = indexBy(def.fields, 'key');
         var rewardTypes = indexBy(def.reward_types, 'code');
         var frequencies = indexBy(def.frequencies, 'code');
-        var pointLabel = def.point_label || 'XP';
+        var pointLabel = def.point_label || window.Gamification.pointLabel(2);
 
         var nameInput = form.querySelector('[data-gmf-rb-name]');
         var eventSelect = form.querySelector('[data-gmf-rb-event]');
@@ -761,7 +761,7 @@
         var modalBody = modal.querySelector('.gmf-modal__body');
         var esc = window.Gamification.escapeHtml;
         var def = JSON.parse(form.getAttribute('data-definition'));
-        var points = def.point_label || 'XP';
+        var points = def.point_label || window.Gamification.pointLabel(2);
         var maxLength = def.description_max || 255;
         function index(list, key) {
             var map = {};
@@ -1810,7 +1810,7 @@
                 return '<li' + (item.placeholder ? ' class="is-placeholder"' : '') + '><span class="gmf-poll-preview__indicator" aria-hidden="true"></span><span>' + esc(item.text) + '</span></li>';
             }).join('');
             var xp = /^\d+$/.test(el.xp_reward.value) ? Number(el.xp_reward.value) : 0;
-            form.querySelector('[data-gmf-poll-preview="xp"]').textContent = '+' + xp.toLocaleString('en-US') + ' XP';
+            form.querySelector('[data-gmf-poll-preview="xp"]').textContent = '+' + window.Gamification.formatPoints(xp);
             var start = formatDate(el.start_date.value);
             var end = formatDate(el.end_date.value);
             form.querySelector('[data-gmf-poll-preview="dates"]').textContent = start && end ? start + ' – ' + end : 'Dates not set';
@@ -2341,8 +2341,8 @@
             var perfect = whole(el.perfect_bonus.value) || 0;
             var pass = whole(el.pass_score.value);
             var attempts = whole(el.attempts_allowed.value);
-            setText('xp', '+' + xp.toLocaleString('en-US') + ' XP');
-            setText('perfect', perfect ? '+' + perfect.toLocaleString('en-US') + ' XP perfect' : '');
+            setText('xp', '+' + window.Gamification.formatPoints(xp));
+            setText('perfect', perfect ? '+' + window.Gamification.formatPoints(perfect) + ' perfect' : '');
             setText('time', timeLabel());
             setText('pass', 'Pass score: ' + (pass === null ? '—' : pass + '%'));
             setText('pass-long', 'Pass score ' + (pass === null ? '—' : pass + '%'));
@@ -3186,10 +3186,10 @@
             var levelPct = next ? Math.min(100, Math.round((p.xp - p.level.min_xp) / Math.max(1, next.min_xp - p.level.min_xp) * 100)) : 100;
             setText('level-title', 'Level ' + p.level.number);
             setText('level-name', p.level.name);
-            setText('level-xp', next ? number(p.xp) + ' / ' + number(next.min_xp) + ' XP' : number(p.xp) + ' XP · top level');
-            setText('level-xp-long', next ? number(p.xp) + ' / ' + number(next.min_xp) + ' XP' : number(p.xp) + ' XP');
+            setText('level-xp', next ? number(p.xp) + ' / ' + window.Gamification.formatPoints(next.min_xp) : window.Gamification.formatPoints(p.xp) + ' · top level');
+            setText('level-xp-long', next ? number(p.xp) + ' / ' + window.Gamification.formatPoints(next.min_xp) : window.Gamification.formatPoints(p.xp));
             setText('level-label', 'Level ' + p.level.number + ' — ' + p.level.name);
-            setText('level-next', next ? number(next.min_xp - p.xp) + ' XP to Level ' + next.number : 'Highest level reached');
+            setText('level-next', next ? window.Gamification.formatPoints(next.min_xp - p.xp) + ' to Level ' + next.number : 'Highest level reached');
             [].forEach.call(profileCard.querySelectorAll('[data-lp-bar]'), function (bar) { bar.style.width = levelPct + '%'; });
             setText('streak', p.streak + (p.streak === 1 ? ' day' : ' days'));
             setText('longest', 'Longest: ' + p.longest_streak + (p.longest_streak === 1 ? ' day' : ' days'));
@@ -3265,10 +3265,11 @@
         var adjustModal = document.getElementById('gmf-modal-learner-adjust');
         var adjustForm = adjustModal.querySelector('[data-gmf-learner-adjust]');
         var confirmBtn = adjustModal.querySelector('[data-gmf-adjust-confirm]');
+        var POINTS = window.Gamification.pointLabel(2); // tenant terminology (Settings)
         var options = { badge: JSON.parse(adjustForm.getAttribute('data-badges')), achievement: JSON.parse(adjustForm.getAttribute('data-achievements')) };
         var ACTIONS = {
-            award_xp: { title: 'Award XP', field: 'amount', confirm: 'Award XP', toast: 'XP award recorded' },
-            deduct_xp: { title: 'Deduct XP', field: 'amount', confirm: 'Deduct XP', toast: 'XP deduction recorded', destructive: true },
+            award_xp: { title: 'Award ' + POINTS, field: 'amount', confirm: 'Award ' + POINTS, toast: POINTS + ' award recorded' },
+            deduct_xp: { title: 'Deduct ' + POINTS, field: 'amount', confirm: 'Deduct ' + POINTS, toast: POINTS + ' deduction recorded', destructive: true },
             award_badge: { title: 'Award Badge', field: 'badge', confirm: 'Award Badge', toast: 'Badge award recorded' },
             revoke_badge: { title: 'Revoke Badge', field: 'badge', confirm: 'Revoke Badge', toast: 'Badge revocation recorded', destructive: true },
             award_achievement: { title: 'Award Achievement', field: 'achievement', confirm: 'Award Achievement', toast: 'Achievement award recorded' },
@@ -3614,7 +3615,7 @@
 
         // Mock save from the badge editor: update the card, or add a new one
         // at the top of the catalog.
-        var pointLabel = grid.getAttribute('data-point-label') || 'XP';
+        var pointLabel = grid.getAttribute('data-point-label') || window.Gamification.pointLabel(2);
         document.addEventListener('gmf:badge-saved', function (event) {
             var c = event.detail;
             var item = items().filter(function (el) { return JSON.parse(el.getAttribute('data-gmf-badge-config')).id === c.id; })[0];
@@ -3779,7 +3780,7 @@
         var badges = {};
         JSON.parse(form.getAttribute('data-badges') || '[]').forEach(function (b) { badges[b.name] = b; });
         var levels = JSON.parse(form.getAttribute('data-levels') || '[]');
-        var pointLabel = form.getAttribute('data-point-label') || 'XP';
+        var pointLabel = form.getAttribute('data-point-label') || window.Gamification.pointLabel(2);
         var iconField = form.querySelector('[data-gmf-icon-field]');
         var iconInput = iconField.querySelector('[data-gmf-icon-field-input]');
         var f = {
@@ -4539,15 +4540,15 @@
 
             if (!name.value.trim()) fail(name, 'Level name is required.');
 
-            if (minXp.value === '' && !minXp.validity.badInput) fail(minXp, 'Enter the minimum XP.');
+            if (minXp.value === '' && !minXp.validity.badInput) fail(minXp, 'Enter the minimum ' + window.Gamification.pointLabel(2) + '.');
             else if (!isWhole(minXp.value, 0)) fail(minXp, 'Enter a whole number of 0 or more.');
             else if (invalid.indexOf(number) === -1) {
                 // The ladder must climb: above the level below, below the level above.
                 var xp = Number(minXp.value);
                 var below = others.filter(function (l) { return l.number < num; }).sort(function (a, b) { return b.number - a.number; })[0];
                 var above = others.filter(function (l) { return l.number > num; }).sort(function (a, b) { return a.number - b.number; })[0];
-                if (below && xp <= below.min_xp) fail(minXp, 'Must be more than Level ' + below.number + ' (' + below.min_xp.toLocaleString('en-US') + ' XP).');
-                else if (above && xp >= above.min_xp) fail(minXp, 'Must be less than Level ' + above.number + ' (' + above.min_xp.toLocaleString('en-US') + ' XP).');
+                if (below && xp <= below.min_xp) fail(minXp, 'Must be more than Level ' + below.number + ' (' + window.Gamification.formatPoints(below.min_xp) + ').');
+                else if (above && xp >= above.min_xp) fail(minXp, 'Must be less than Level ' + above.number + ' (' + window.Gamification.formatPoints(above.min_xp) + ').');
             }
 
             if (!iconInput.value) fail(iconInput, 'Choose an icon.');
@@ -4655,10 +4656,10 @@
         updatePreview();
 
         // ------------------------------------------------ Dirty state / reset
-        // The page renders the defaults (settingsDefaults()), so the initial
-        // form state doubles as "defaults". Changes show "Unsaved changes"
-        // and a leave-page warning until Save; Reset asks first whenever it
-        // would discard anything. Phase 2 - Save and Reset persist nothing.
+        // The page renders the tenant's saved settings. Changes show
+        // "Unsaved changes" and a leave-page warning until Save; Reset fills
+        // in the server's defaults (data-gmf-settings-defaults) for review -
+        // nothing is stored until Save.
         var dirtyNote = form.querySelector('[data-gmf-settings-dirty]');
         var resetModal = document.getElementById('gmf-modal-settings-reset');
         var named = [].slice.call(form.querySelectorAll('[name]'));
@@ -4673,8 +4674,11 @@
             return JSON.stringify(a) === JSON.stringify(b);
         }
 
-        var defaults = snapshot();
-        var saved = defaults;
+        var saved = snapshot();
+        var defaults = saved;
+        try {
+            defaults = JSON.parse(form.getAttribute('data-gmf-settings-defaults') || 'null') || saved;
+        } catch (e) { /* keep the saved state as the fallback */ }
 
         function refreshDirty() {
             if (dirtyNote) dirtyNote.hidden = same(snapshot(), saved);
@@ -4717,11 +4721,94 @@
             event.returnValue = '';
         });
 
+        // ------------------------------------------------ Save
+        // Posts the whole form to this page (same route, POST). The server
+        // checks the manage permission and the CSRF signature, validates
+        // every field and answers JSON: the saved state, or field errors
+        // shown inline (the .is-invalid / .gmf-field-error convention).
+        var submitBtn = form.querySelector('button[type="submit"]');
+
+        function controlFor(name) {
+            return named.filter(function (el) { return el.name === name; })[0] || null;
+        }
+
+        function clearFieldErrors() {
+            [].forEach.call(form.querySelectorAll('.is-invalid'), function (el) {
+                el.classList.remove('is-invalid');
+                el.removeAttribute('aria-invalid');
+            });
+            [].forEach.call(form.querySelectorAll('[data-gmf-settings-error]'), function (el) { el.remove(); });
+        }
+
+        function showFieldErrors(fields) {
+            var first = null;
+            var unplaced = [];
+            Object.keys(fields || {}).forEach(function (name) {
+                var control = controlFor(name);
+                var field = control && control.closest('.gmf-field');
+                if (!field) { unplaced.push(fields[name]); return; }
+                control.classList.add('is-invalid');
+                control.setAttribute('aria-invalid', 'true');
+                var error = document.createElement('p');
+                error.className = 'gmf-field-error';
+                error.id = (control.id || control.name) + '-server-error';
+                error.setAttribute('data-gmf-settings-error', '');
+                error.textContent = fields[name];
+                field.appendChild(error);
+                control.setAttribute('aria-describedby', ((control.getAttribute('aria-describedby') || '').replace(error.id, '') + ' ' + error.id).trim());
+                first = first || control;
+            });
+            if (first) first.focus();
+            return unplaced;
+        }
+
+        form.addEventListener('input', function (event) {
+            if (event.target.classList && event.target.classList.contains('is-invalid')) {
+                event.target.classList.remove('is-invalid');
+                event.target.removeAttribute('aria-invalid');
+                var error = document.getElementById((event.target.id || event.target.name) + '-server-error');
+                if (error) error.remove();
+            }
+        });
+
         form.addEventListener('submit', function (event) {
             event.preventDefault();
-            saved = snapshot();
-            refreshDirty();
-            demoSave('Settings saved');
+            if (!window.fetch || !window.FormData) return;
+            clearFieldErrors();
+            var token = form.getAttribute('data-gmf-csrf') || '';
+            var data = new FormData(form);
+            data.append('authentic_request', token);
+            if (submitBtn) { submitBtn.disabled = true; submitBtn.setAttribute('aria-busy', 'true'); }
+            window.fetch(form.getAttribute('action'), {
+                method: 'POST',
+                body: data,
+                credentials: 'same-origin',
+                headers: { 'X-Signature': token, 'Accept': 'application/json' }
+            }).then(function (response) {
+                return response.json().catch(function () { return { ok: false }; }).then(function (body) {
+                    return { status: response.status, body: body || {} };
+                });
+            }).then(function (result) {
+                var body = result.body;
+                if (result.status === 200 && body.ok) {
+                    if (body.state) applyState(body.state);
+                    if (body.terminology) window.Gamification.setTerminology(body.terminology);
+                    saved = snapshot();
+                    refreshDirty();
+                    window.Gamification.toast({ type: 'success', title: 'Settings saved', message: body.message || 'Your settings have been saved.' });
+                    return;
+                }
+                var unplaced = result.status === 422 ? showFieldErrors(body.fields) : [];
+                window.Gamification.toast({
+                    type: 'error',
+                    title: result.status === 422 ? 'Settings not saved' : 'Could not save settings',
+                    message: unplaced.length ? unplaced.join(' ') : (body.error || 'Please try again.')
+                });
+            }).catch(function () {
+                window.Gamification.toast({ type: 'error', title: 'Could not save settings', message: 'Check your connection and try again.' });
+            }).then(function () {
+                if (submitBtn) { submitBtn.disabled = false; submitBtn.removeAttribute('aria-busy'); }
+            });
         });
 
         var resetBtn = form.querySelector('[data-gmf-settings-reset]');

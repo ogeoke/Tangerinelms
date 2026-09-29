@@ -199,7 +199,7 @@ gmf_modal_open('gmf-modal-poll', 'Create Poll', 'Create a lightweight question t
                 <p class="gmf-field-error" id="gmf-poll-end-error" hidden></p>
             </div>
             <div class="gmf-field">
-                <label for="gmf-poll-xp">XP reward <span class="gmf-required" aria-hidden="true">*</span></label>
+                <label for="gmf-poll-xp"><?= gmf_e(\Plugin\Gamification\Services\TerminologyService::current()->xpPlural()) ?> reward <span class="gmf-required" aria-hidden="true">*</span></label>
                 <input type="number" id="gmf-poll-xp" name="xp_reward" min="0" step="5" inputmode="numeric" aria-required="true" aria-describedby="gmf-poll-xp-help gmf-poll-xp-error">
                 <small id="gmf-poll-xp-help">Points awarded for participating.</small>
                 <p class="gmf-field-error" id="gmf-poll-xp-error" hidden></p>

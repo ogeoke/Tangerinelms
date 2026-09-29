@@ -17,7 +17,7 @@ $count = count($transactions);
     <div class="gmf-card__header gmf-manage-card__header">
         <div>
             <h3 id="gmf-ledger-title">Transactions</h3>
-            <p>Track all XP, badge and achievement activity across learners.</p>
+            <p>Track all <?= gmf_e(\Plugin\Gamification\Services\TerminologyService::current()->xpPlural()) ?>, badge and achievement activity across learners.</p>
         </div>
         <div class="gmf-ledger__actions">
             <button type="button" class="gmf-btn gmf-btn--outline" data-gmf-ledger-export><i data-lucide="download" aria-hidden="true"></i> Export</button>
@@ -43,7 +43,7 @@ $count = count($transactions);
             </select>
             <select id="gmf-ledger-type" class="gmf-manage-card__filter" aria-label="Filter by reward type">
                 <option value="">All reward types</option>
-                <?php foreach ($rewardTypes as $type): ?><option value="<?= gmf_e($type) ?>"><?= gmf_e($type) ?></option><?php endforeach; ?>
+                <?php foreach ($rewardTypes as $type): ?><option value="<?= gmf_e($type) ?>"><?= gmf_e($type === 'XP' ? \Plugin\Gamification\Services\TerminologyService::current()->xpPlural() : $type) ?></option><?php endforeach; ?>
             </select>
             <select id="gmf-ledger-tenant" class="gmf-manage-card__filter" aria-label="Filter by tenant">
                 <option value="">All tenants</option>

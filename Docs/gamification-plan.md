@@ -67,17 +67,17 @@ Other shared UI, all **COMPLETE**:
 | Manifest, loader, `Plugin.php` lifecycle | COMPLETE (shell; lifecycle SQL done in M1) | `install()` registers settings, requests, menus and roles. `activate()` re-registers requests. `deactivate()`/`uninstall()` deliberately preserve all data (M0 decision 4). There is no `update()` PHP hook yet; `update.sql` does the schema work. Manifest version **`0.2.0`** (M1). |
 | Routes / controllers | COMPLETE (shell) | `adm/gamification` → `GamificationAdmController`: 14 screen actions, a `xppoints` legacy redirect and `reportexport`. `lms/gamification` → `GamificationLmsController`: 8 actions. All actions are GET/read-only. Models `GamificationAdm` and `GamificationLms` are empty classes. |
 | Menus + translations | COMPLETE (shell) | `_LMS_GAMIFICATION` in framework (idParent 3) and lms. Only the menu label is in `translations/lang[english].xml`; view strings are hardcoded English. |
-| Permissions / ACL | PARTIAL (guard ready, M2) | `/framework/admin/gamification/view` and `/manage` are registered. Admin `init()` checks `view`; learner `init()` checks login, `Enable_Gamification` and `view`. `RequestGuard::adminWrite()` (M2) enforces `manage` plus CSRF on POST. No write endpoint uses it yet; the first ones arrive in M3. |
-| Settings | UI COMPLETE / BACKEND PENDING | 6 core settings are registered. Only `Enable_Gamification` is read. The Settings page, toast position and terminology all come from mock `settingsDefaults()` / `terminology()`, which is hardcoded "XP". |
+| Permissions / ACL | PARTIAL (in use from M3) | `/framework/admin/gamification/view` and `/manage` are registered. Admin `init()` checks `view`; learner `init()` checks login, `view` and the tenant's own "Enable Gamification" setting (M3; no longer the core `Enable_Gamification`). The Settings save is the first write endpoint and goes through `RequestGuard::adminWrite()` (POST, `manage`, CSRF). |
+| Settings | **COMPLETE (M3, uncommitted)** | All 25 settings are tenant-aware in `learning_gamification_settings`. `SettingsSchema` holds the defaults, `SettingsRepository` / `SettingsService` store and read them, legacy `core_setting` values are migrated once, and `TerminologyService` formats points. The Settings page loads and saves real data. See §46 M3. |
 | Database schema | **COMPLETE (M1, `ce840eea6`)** | 26 `learning_gamification_*` tables in `db/mysqli` + `db/mssql`. `install.sql` = `update.sql`, both idempotent. Enterprise seeds. Uninstall/deactivate/activate execute nothing. Verified on MySQL 8.0, MariaDB 10.11 and SQL Server 2022 (§46 M1). No PHP reads or writes the tables yet. |
-| Infrastructure (`src/Infrastructure`) | **COMPLETE (M2, uncommitted)** | Plugin autoloader (`src/bootstrap.php`); `Db` + `SqlValue` (typed placeholders over Forma's `DbConn`), `TenantScope`, `RequestGuard` + `GuardedInput`, and the Forma adapters. See §46 M2. |
-| Repositories / services / Reward Engine / Rule Engine | NOT STARTED | M3–M7. |
+| Infrastructure (`src/Infrastructure`) | **COMPLETE (M2, `19cd43a92`)** | Plugin autoloader (`src/bootstrap.php`); `Db` + `SqlValue` (typed placeholders over Forma's `DbConn`), `TenantScope`, `RequestGuard` + `GuardedInput`, and the Forma adapters. See §46 M2. |
+| Repositories / services | PARTIAL (M3) | `SettingsRepository`, `AuditLogRepository`, `SettingsService`, `TerminologyService`. Reward Engine and Rule Engine: NOT STARTED (M4, M6). |
 | Event listeners | NOT STARTED | `Event.php` registers nothing on purpose (see §13 rationale). |
 | Tenant isolation | PARTIAL (schema + data layer) | M1 schema: nullable `tenant_id` everywhere, with per-tenant uniqueness. M2: `TenantScope` resolves the tenant from `TenantContext` and the user's own `core_user.tenant_id`; `Db` enforces the scope on select, insert, update and execute. The isolation matrix is tested on all three engines. No feature uses it yet (M3+). |
-| CSRF | PARTIAL (guard ready, M2) | `RequestGuard` checks Forma's session signature (`mdsign`, sent as the `authentic_request` field or the `X-Signature` header) with `hash_equals` and always rejects on mismatch. No POST endpoints exist yet. |
+| CSRF | PARTIAL (in use from M3) | `RequestGuard` checks Forma's session signature (`mdsign`, sent as the `authentic_request` field or the `X-Signature` header) with `hash_equals` and always rejects on mismatch. It protects the Settings save; later write endpoints use the same guard. |
 | Notifications (celebration queue) | NOT STARTED | The toast UI exists; there is no queue, table or polling endpoint. |
 | Scheduler (streak breaks) | BLOCKED | `scheduler/Kernel.php` hardcodes its task `require_once` list (§41 #8). |
-| Automated tests | PARTIAL (M1 + M2) | Plugin-local PHPUnit 10.5 (`tests/composer.json`), three suites (unit, schema, infrastructure) and `tests/run-matrix.sh` for MySQL 8.0, MariaDB 10.11 and SQL Server 2022. Database tests run through Forma's real drivers. See §46 M2 for counts. |
+| Automated tests | PARTIAL (M1 + M2 + M3) | Plugin-local PHPUnit 10.5 (`tests/composer.json`), three suites (unit, schema, infrastructure) and `tests/run-matrix.sh` for MySQL 8.0, MariaDB 10.11 and SQL Server 2022. Database tests run through Forma's real drivers. See §46 M2 and M3 for counts. |
 
 ### 0.5 Admin screens
 
@@ -96,7 +96,7 @@ Other shared UI, all **COMPLETE**:
 | Activity / Transactions | Admin XP/reward ledger, inspect drawer, contextual CSV | Mock | CSV is built **client-side** from mock rows. Reverse is not wired. | UI COMPLETE / BACKEND PENDING |
 | Reports | See §11.1. Report type, date range (presets + custom), contextual filters, search, record count, pagination, CSV/Excel/PDF | Mock datasets | **Real** server-side query engine and exports | PARTIAL (engine + exports real, data mock) |
 | Event Log | Raw event stream, inspect, contextual CSV | Mock | CSV is built **client-side** from mock rows; nothing is captured | UI COMPLETE / BACKEND PENDING |
-| Settings | General (enable, terminology with presets and live preview), Modules, Notifications, Privacy | Mock | Demo save; core settings are neither read nor written | UI COMPLETE / BACKEND PENDING |
+| Settings | General (enable, terminology with presets and live preview), Modules, Notifications, Privacy | **Real** (tenant-aware) | Save posts to the same route. Validated server-side, `manage` + CSRF, audited. "Reset to defaults" uses the schema defaults. | **COMPLETE (M3)** |
 
 ### 0.6 Learner screens
 
@@ -132,9 +132,10 @@ Other shared UI, all **COMPLETE**:
 | Report generation | PARTIAL (real engine, mock data) |
 | CSV export | Reports: real server-side. Transactions and Event Log: client-side over mock. Leaderboards: demo only. |
 | Excel / PDF export | Reports only, real server-side |
-| Tenant isolation / Enterprise `NULL` | PARTIAL: schema (M1) and data layer (M2) done; no feature uses them yet |
-| `manage` permission, CSRF | PARTIAL: `RequestGuard` done (M2); no endpoints yet |
-| Automated tests | PARTIAL: schema (M1) and infrastructure (M2) |
+| Tenant isolation / Enterprise `NULL` | PARTIAL: schema (M1), data layer (M2) and Settings (M3) |
+| `manage` permission, CSRF | PARTIAL: `RequestGuard` (M2), used by the Settings save (M3) |
+| Automated tests | PARTIAL: schema (M1), infrastructure (M2), settings and terminology (M3) |
+| Settings & point terminology | **COMPLETE (M3)**: persisted per tenant, used by every screen (mock-backed screens included) |
 
 ---
 
@@ -783,7 +784,7 @@ Phase 2 was widened in practice. Besides the shell, it produced the complete app
 |---|---|---|---|---|
 | 1 | Discovery & Architecture | **COMPLETE** | — | This document |
 | 2 | Plugin Shell & Approved UI | **COMPLETE** (UI) | 1 | Shell, menus, ACL, settings registration, all 14 admin and 8 learner screens over `GamificationMockData`, Reports engine and exports. Dashboard widget exists as a Hub preview only (§13). |
-| **3** | **Backend Foundation — Schema, Tenant-Aware Data Layer, Reward Engine & Rule Engine Core** *(current, §46)* | **IN PROGRESS**: M0 and M1 COMPLETE (`ce840eea6`), M2 COMPLETE (awaiting review/commit), M3–M10 NOT STARTED | 2 | Full schema (both drivers). Autoloader. Tenant-scoped data layer. `manage` + CSRF write guards. Settings/terminology persistence. Reward Engine (immutable ledger, balances, levels, badges, achievements, idempotency, reversals, audit, notification enqueue). Rule repository, `ConditionEvaluator`, `RuleEngine`, frequency/cooldown/max-per-learner. Persisted Levels/Badges/Achievements/Rules admin. Learners manual adjustments. XP/level/badge/achievement read paths and matching Reports on real data. PHPUnit from the first milestone. |
+| **3** | **Backend Foundation — Schema, Tenant-Aware Data Layer, Reward Engine & Rule Engine Core** *(current, §46)* | **IN PROGRESS**: M0 and M1 COMPLETE (`ce840eea6`), M2 COMPLETE (`19cd43a92`), M3 COMPLETE (awaiting review/commit), M4–M10 NOT STARTED | 2 | Full schema (both drivers). Autoloader. Tenant-scoped data layer. `manage` + CSRF write guards. Settings/terminology persistence. Reward Engine (immutable ledger, balances, levels, badges, achievements, idempotency, reversals, audit, notification enqueue). Rule repository, `ConditionEvaluator`, `RuleEngine`, frequency/cooldown/max-per-learner. Persisted Levels/Badges/Achievements/Rules admin. Learners manual adjustments. XP/level/badge/achievement read paths and matching Reports on real data. PHPUnit from the first milestone. |
 | 4 | LMS Event Integration | NOT STARTED | 3 | Thin `Event.php` listeners → payload normalisation → `RuleEngine` → `RewardEngine`. Event Log capture. Achievement progress from events. Listener failure isolation. Replay/duplicate tests against real LMS actions. |
 | 5 | Challenges & Streaks | NOT STARTED, streak job **BLOCKED** (§41 #8) | 3, 4 | Challenge persistence and lifecycle, join/progress, race-safe winners, streak log, streak-break job |
 | 6 | Polls & Gamification Quizzes | NOT STARTED | 3 (4 optional) | Poll and quiz persistence, server-side vote and attempt integrity, server-side scoring (answers never sent to client), participation XP and perfect bonus through the Reward Engine |
@@ -1220,7 +1221,7 @@ No client-controlled result may ever cause `RewardEngine` to award XP.
   - copying customised core settings (M3);
   - a PHPUnit runner for the repo. The repo pins `phpunit ^6.5`, which does not run on PHP 8.x, so the plugin suite needs PHPUnit 10+. How CI provides it is to be decided in M2 without changing core `composer.json`.
 
-### M2 — Infrastructure and test harness: COMPLETE (uncommitted, awaiting review)
+### M2 — Infrastructure and test harness: COMPLETE (committed `19cd43a92`)
 
 **Files.**
 - **New** (`plugins/Gamification/`):
@@ -1333,14 +1334,160 @@ Integration tests use `GMF_TEST_MYSQL` / `GMF_TEST_MSSQL` and run through Forma'
 
 **Not in M2 (by design):** repositories, services, `RewardEngine`, `RuleEngine`, listeners, endpoints and screen conversion. The Infrastructure classes are loaded but unused until M3.
 
+### M3 — Settings and terminology: COMPLETE (uncommitted, awaiting review)
+
+**Audit before M3.**
+- Before M3, the plugin registered six settings in `core_setting` via `Plugin::install()` / `addSetting()`:
+
+  | Legacy key | Type | Default |
+  |---|---|---|
+  | `Enable_Gamification` | enum | `on` |
+  | `gamification_xp_singular` | text, 40 | `XP` |
+  | `gamification_xp_plural` | text, 40 | `XP` |
+  | `gamification_xp_symbol` | text, 10 | empty |
+  | `gamification_notification_position` | text, 20 | `top-right` |
+  | `gamification_celebration_level` | text, 20 | `standard` |
+
+- Only `Enable_Gamification` was read, by the learner controller.
+- The Settings page (25 fields), the toast container, the learner nav and all terminology read mock `settingsDefaults()` / `terminology()`, where "XP" was hardcoded.
+- Formatters already existed: `GamificationMockData::formatXp()` (PHP) and `Gamification.formatPoints()` (JS). M3 builds on both rather than duplicating them.
+
+**Files.**
+- **New:**
+  - `src/Settings/{SettingsSchema, SettingsForm, SettingsSaveHandler, LegacySettingsSource}.php`;
+  - `src/Repositories/{SettingsRepository, AuditLogRepository}.php`;
+  - `src/Services/{SettingsService, SettingsValidationException, TerminologyService}.php`;
+  - tests `tests/Unit/{SettingsSchema, SettingsForm, TerminologyService}Test.php` and `tests/Infrastructure/{SettingsIntegrationTestCase, MysqlSettingsTest, MssqlSettingsTest}.php`.
+- **Modified:**
+  - `Plugin.php`: no longer registers the core settings;
+  - admin and learner controllers;
+  - `settings.php` view: data attributes and `maxlength` only;
+  - `gamification-admin.js`: real Save, server defaults for Reset, the terminology sweep;
+  - `gamification-core.js`: `pointLabel`, `formatSignedPoints`, `setTerminology`;
+  - `gamification-charts.js`, `gamification-learner.js`;
+  - the view helpers, learner `_nav.php` and 13 views (terminology only);
+  - `GamificationMockData.php`: settings mock removed, terminology delegated;
+  - `GamificationReports.php` and `GamificationReportExporter.php`;
+  - `Db.php`: read-only `{core_setting}` token and `columnExists()`;
+  - `GuardedInput.php`: `raw()`;
+  - `tests/run-matrix.sh`.
+
+**Canonical defaults.** `Settings\SettingsSchema` is the one source for 25 settings: key, type (bool / enum / text), default and rules.
+- The six former core settings keep their exact defaults. `SettingsSchemaTest` checks the six-row Enterprise SQL seed from M1 against the schema.
+- Booleans are stored as `on` / `off`.
+- Terminology presets moved to `SettingsSchema::TERMINOLOGY_PRESETS`.
+
+**SettingsRepository** (tenant-scoped via `Db`, string values):
+- `get`, `exists`, `getAll`, `rows` (value + `updated_at`);
+- `set` / `setMany` (stamped `updated_at` / `updated_by`, transactional, race-safe upsert);
+- `insertIfMissing` (system value, never replaces);
+- `replaceSeeded` (replaces only a row with `updated_at IS NULL`).
+
+Unknown keys, including `tenant_id`, are refused.
+
+**SettingsService.**
+- **API:** `current()`, `all()`, `get()`, `isEnabled()`, `save($values, $actorId)`, `initialise()`, `flushCache()`.
+- **`save()`** validates every value first; nothing is written if any value is invalid. It writes only changed keys, in one transaction, with an `audit_log` row (`settings.update`, before and after).
+- **First use per tenant (`initialise()`)** is idempotent and safe to race:
+  1. the one-time legacy migration;
+  2. every missing key is inserted with its default.
+
+  Cloud tenants are seeded on first use. Enterprise is completed on top of the M1 seed.
+- **Cache.** Settings are cached per request, keyed by tenant (`t<id>` or `enterprise`; the two never share an entry). `save()` clears that tenant's entry. There is no persistent cache.
+
+**Legacy `core_setting` migration** (`LegacySettingsSource` plus `SettingsService::initialise()`):
+- **When:** once per tenant, marked by the internal `_legacy_migrated` row.
+- **Which values are attributed** to the current tenant:
+  - with a `core_setting.tenant_id` column: rows with `tenant_id = <tenant>`, or `IS NULL` for Enterprise and the main instance;
+  - without that column: install-wide rows go to Enterprise / main instance **only**; Cloud tenants keep their defaults, because ownership cannot be proven and values must not leak;
+  - two rows for the same setting in one scope: ambiguous, skipped;
+  - invalid values: ignored, and the default applies;
+  - unreadable or missing `core_setting`: defaults apply.
+- **What the copy may change:**
+  - it fills missing rows;
+  - it replaces a row that was only ever seeded (`updated_at IS NULL`);
+  - it **never** overwrites a value an admin saved. This is guarded in both `SettingsService` and `SettingsRepository`, and each layer is tested.
+- **After the migration:** later changes to `core_setting` are not copied again. `Plugin::install()` no longer registers the six core settings, since a second install-wide copy would drift and show in core configuration without effect. Existing rows are left untouched; uninstall removes them as before.
+- **Learner access gate:** now the tenant's `enabled` setting, instead of core `Enable_Gamification`.
+
+**TerminologyService.**
+- **API:**
+  - `xp()` / `xpPlural()` / `symbol()`;
+  - `label($n)`: singular for ±1, plural otherwise;
+  - `formatXp($n)`: "3,750 XP", "1 Point", "-250 Points";
+  - `formatSigned($n)`: "+500 XP", "−250 XP", for history;
+  - `formatWithSymbol($n)`: "3,750 pt" / "$3,750";
+  - `toArray()`, `fromSettings()`, `current()`, `reset()`.
+- **Client side.** The toast container carries the terminology (`data-point-singular/plural/symbol`). JS uses `Gamification.pointLabel()`, `formatPoints()` and `formatSignedPoints()`, and `setTerminology()` updates the page after a save.
+- **Mock screens.** `GamificationMockData::terminology()` and `formatXp()` now delegate to `TerminologyService`, so screens that are still mock-backed show the tenant's terminology too.
+
+**How renaming XP works.** An admin sets singular / plural (optionally a symbol) on Settings and saves. Every "XP" used as display text then comes from `TerminologyService`:
+- PHP views, the Reports labels and notes (`GamificationReports::points()`), and the CSV/XLSX formula-injection check, which now accepts only the tenant's own unit words;
+- JS: charts, previews, the learner-adjustment modal, level validation messages and the quiz runner.
+
+What was classified and left alone:
+- **B (data / identifiers):** `xp_total`, `xp_ledger`, `xp_reward`, `xp` column keys, the `XP` filter values in Activity and Reports;
+- **C:** comments;
+- **D:** event names;
+- **E:** CSS (`.gmf-xp-pill`);
+- the `'XP'` fallback when a page has no terminology container (it is the canonical default);
+- sample text inside mock records, which is replaced by real data in later milestones.
+
+**Settings UI integration.** The approved page is unchanged: the same route and a POST to it, and no redesign.
+- **Form:** new data attributes (`data-gmf-csrf`, `data-gmf-settings-defaults`), plus `maxlength` hints that match the server limits. The symbol limit is now 10, the legacy core size, instead of the earlier 8.
+- **GET** renders the tenant's saved values.
+- **Save** posts the form. The server runs `SettingsSaveHandler`: `RequestGuard::adminWrite()` → `SettingsForm::fromRequest()` (only the page's fields; `tenant_id` and any unknown field give a 422) → `SettingsService::save()` → JSON.
+- **Errors** appear inline using the existing `.is-invalid` / `aria-invalid` / `.gmf-field-error` convention, with an error toast. Success uses the existing toast.
+- **"Reset to defaults"** fills in the server's schema defaults for review; nothing is saved until Save.
+
+**Validation.**
+- **bool:** a checkbox; absent = off; `on/1/true/yes` / `off/0/false/no/''` accepted, anything else rejected.
+- **enum:** exact match against the options.
+- **text:** trimmed, valid UTF-8, no control characters, and length checked in characters **and** UTF-16 units. Singular and plural are 1–40, symbol 0–10, because MySQL runs non-strict and would otherwise truncate silently.
+- **Everything else:** an unknown field or key is rejected. All validation is server-side; the HTML attributes are hints only.
+
+**Tests and results** (PHPUnit 10.5; `tests/run-matrix.sh`):
+
+| Run | Result |
+|---|---|
+| Unit (88: + SettingsSchema, SettingsForm, TerminologyService) | **88/88 pass** |
+| MySQL 8.0, full suite | **159 pass**, 62 skipped (the SQL Server classes) |
+| MariaDB 10.11, MySQL-driver suites | **62/62 pass** |
+| SQL Server 2022, MSSQL-driver suites (Forma `Mssql` driver) | **62/62 pass** |
+| Tenant isolation (every engine) | Enterprise, Tenant A and Tenant B seeded independently. A's update doesn't touch B or Enterprise, and Enterprise's doesn't touch Cloud. The request cache is per tenant. |
+| Legacy migration (every engine) | Customised Enterprise value migrates; an admin value is never overwritten; runs once; missing or invalid value → default; `core_setting` with and without `tenant_id`; no Cloud leak of install-wide values; ambiguous rows skipped; missing table → defaults |
+| Security | Save without `manage` → 403; bad or missing CSRF → 419; GET → 405; signed out → 401, each with nothing written. A submitted `tenant_id` → 422, and no row is written for either tenant. A forged tenant context is refused. |
+| Mutation checks | Install-wide legacy value copied to tenants, a shared cache key, and the repository's admin-value guard removed: each fails the suite. Removing only the service guard is still caught by the repository guard, and removing both fails. |
+
+**Browser verification.** There is **no running LMS** in this environment, so the real LMS page was not tested. Instead, a local harness (not committed) ran the **real** admin controller, views, JS and services against a real MySQL database through Forma's real `Mysqli` driver, with only framework globals stubbed (user, session and CSRF token, `checkPerm`, and `TenantContext` switchable between Enterprise and Cloud tenants 3001 / 3002). Chromium, via Playwright, passed all 21 checks:
+- legacy "Point"/"Points" migrated on first load;
+- save gives the success toast, the dirty indicator clears, and values survive reload;
+- the toast container updates;
+- Levels, Overview and Reports show the renamed terminology;
+- Tenant A starts from defaults, gets an inline 422 error that clears when typing, and saves its own value;
+- Tenant B and Enterprise are unaffected;
+- Reset fills the defaults without saving;
+- without `manage`: 403, an error toast, and nothing written.
+
+The only console entries were Chromium's network notices for the deliberate 422 and 403 responses; there were no JavaScript errors. **The actual LMS page still needs a manual check** (the real header and session, and the core `Util::checkSignature()` POST check that runs before the plugin).
+
+**Still mock-backed after M3:** every screen's *data* (Overview KPIs, Rules, Levels, Badges, Achievements, Challenges, Leaderboards, Polls, Quizzes, Learners, Activity, Event Log, Reports datasets, and the learner screens). Their *terminology and module switches* are now real.
+
+**Limitations / deviations:**
+- The Settings save is the only real write endpoint so far.
+- The core `Enable_Gamification` switch is no longer read (the tenant's `enabled` replaces it).
+- The symbol `maxlength` changed from 8 to 10 to keep legacy values.
+- Sample strings inside mock records may still say "XP" until their milestones.
+- The Forma driver string-rewrite issue is untouched (tracked separately, outside the plugin); the plugin's `Db` protection remains.
+
 ### Milestones (in order; each ends in a reviewable, tested state)
 
 | # | Milestone | Deliverable | Exit check |
 |---|---|---|---|
 | M0 | Decisions — **COMPLETE** | Tenant ownership, settings storage, negative-balance policy, uninstall data policy, badge artwork in Phase 3, event vocabulary (below) | Answers recorded below |
 | M1 | Schema — **COMPLETE** (`ce840eea6`) | Full schema for both drivers, seeds, uninstall/update scripts, manifest 0.2.0 | Install/uninstall/reinstall on MySQL and MSSQL. Passed (below). |
-| M2 | Infrastructure + test harness — **COMPLETE, awaiting review/commit** | Autoloader, `Db` + `SqlValue` (typed placeholders, transactions), `TenantScope`, `RequestGuard` + `GuardedInput`, plugin-local PHPUnit, matrix runner | All suites pass on MySQL 8.0, MariaDB 10.11 and SQL Server 2022 (below) |
-| M3 | Settings & terminology | `SettingsService`, `TerminologyService`, Settings page persisted, terminology mock removed everywhere | Terminology change visible everywhere; tenant-scoped |
+| M2 | Infrastructure + test harness — **COMPLETE** (`19cd43a92`) | Autoloader, `Db` + `SqlValue` (typed placeholders, transactions), `TenantScope`, `RequestGuard` + `GuardedInput`, plugin-local PHPUnit, matrix runner | All suites pass on MySQL 8.0, MariaDB 10.11 and SQL Server 2022 (below) |
+| M3 | Settings & terminology — **COMPLETE, awaiting review/commit** | `SettingsSchema`, `SettingsRepository`, `SettingsService` (+ legacy migration), `TerminologyService`, Settings page persisted, mock settings removed | Terminology change visible everywhere; tenant-scoped; all suites pass on three engines (below) |
 | M4 | Reward Engine | Ledger, `user_state`, `processed_events`, `RewardEngine::grant`/`reverse`, `LevelService`, `BadgeService`, `AchievementService`, `AuditService`, `NotificationService::enqueue` | Award, deduct, reverse, duplicate, concurrency and level tests on both drivers |
 | M5 | Catalog CRUD | Levels, Badges, Achievements persisted (validation, icon registry check) | CRUD round-trips; 403 and CSRF tests |
 | M6 | Rule Engine core | Rules CRUD persisted, `ConditionEvaluator`, `RuleEngine`, frequency/cooldown/max, pinned trigger vocabulary | Rule tests with synthetic events |
@@ -1351,4 +1498,4 @@ Integration tests use `GMF_TEST_MYSQL` / `GMF_TEST_MSSQL` and run through Forma'
 
 ---
 
-**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 COMPLETE (`ce840eea6`); M2 COMPLETE (uncommitted, awaiting review); M3 not started**
+**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 COMPLETE (`ce840eea6`); M2 COMPLETE (`19cd43a92`); M3 COMPLETE (uncommitted, awaiting review); M4 not started**

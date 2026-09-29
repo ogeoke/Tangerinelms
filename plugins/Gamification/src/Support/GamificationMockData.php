@@ -209,28 +209,19 @@ class GamificationMockData
         return self::learner(self::CURRENT_LEARNER_ID);
     }
 
+    /**
+     * The tenant's real point terminology (M3): the mock screens format
+     * their sample numbers with it, so renaming XP in Settings shows on
+     * every screen, mock-backed or not.
+     */
     public static function terminology(): array
     {
-        return ['singular' => 'XP', 'plural' => 'XP', 'symbol' => ''];
-    }
-
-    /** Terminology presets offered in Settings -> General -> Point terminology. */
-    public static function terminologyPresets(): array
-    {
-        return [
-            ['label' => 'XP', 'singular' => 'XP', 'plural' => 'XP', 'symbol' => ''],
-            ['label' => 'Points', 'singular' => 'Point', 'plural' => 'Points', 'symbol' => 'pt'],
-            ['label' => 'Coins', 'singular' => 'Coin', 'plural' => 'Coins', 'symbol' => ''],
-            ['label' => 'Credits', 'singular' => 'Credit', 'plural' => 'Credits', 'symbol' => ''],
-            ['label' => 'Stars', 'singular' => 'Star', 'plural' => 'Stars', 'symbol' => ''],
-        ];
+        return \Plugin\Gamification\Services\TerminologyService::current()->toArray();
     }
 
     public static function formatXp(int $amount): string
     {
-        $terminology = self::terminology();
-        $unit = $amount === 1 ? $terminology['singular'] : $terminology['plural'];
-        return number_format($amount) . ' ' . $unit;
+        return \Plugin\Gamification\Services\TerminologyService::current()->formatXp($amount);
     }
 
     public static function badges(): array
@@ -375,12 +366,17 @@ class GamificationMockData
      * supply the same): level progress, the summary cards, the featured and
      * resumable challenges, this week's streak, recent activity, the mini
      * leaderboard and recently earned badges. Sections whose module is off
-     * in Settings -> Modules come back empty (null / []). All values derive
-     * from the other mock sources - nothing here is display-only.
+     * in the tenant's Settings -> Modules come back empty (null / []). Other
+     * values derive from the mock sources - nothing here is display-only.
      */
     public static function learnerHub(): array
     {
-        $modules = self::settingsDefaults()['modules'];
+        // Module switches are the tenant's real settings (M3).
+        $settings = \Plugin\Gamification\Services\SettingsService::current();
+        $modules = [];
+        foreach (['leaderboards', 'challenges', 'achievements', 'streaks', 'polls', 'quizzes', 'notifications'] as $module) {
+            $modules[$module] = (bool)$settings->get('module_' . $module);
+        }
         $learner = self::currentLearner();
         $level = $learner['level'];
         $next = self::nextLevel($level);
@@ -2464,25 +2460,4 @@ class GamificationMockData
         ];
     }
 
-    public static function settingsDefaults(): array
-    {
-        return [
-            'enable_gamification' => true,
-            'terminology' => self::terminology(),
-            'terminology_presets' => self::terminologyPresets(),
-            'show_on_dashboard' => true,
-            'show_popups' => true,
-            'modules' => [
-                'leaderboards' => true, 'challenges' => true, 'achievements' => true,
-                'streaks' => true, 'polls' => true, 'quizzes' => true, 'notifications' => true,
-            ],
-            'notifications' => [
-                'position' => 'top-right', 'celebration' => 'standard',
-                'xp' => true, 'badge' => true, 'achievement' => true, 'level_up' => true,
-            ],
-            'leaderboard' => ['default_period' => 'all-time', 'default_scope' => 'global', 'anonymize' => false, 'show_department' => true],
-            'streak' => ['qualifying_activity' => 'course_progress'],
-            'privacy' => ['leaderboard_visibility' => 'everyone'],
-        ];
-    }
 }

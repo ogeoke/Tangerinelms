@@ -21,6 +21,16 @@ final class GuardedInput
         $this->body = $body;
     }
 
+    /**
+     * The whole body, for a form mapper that applies its own allow-list
+     * (e.g. SettingsForm, which rejects every field it does not know -
+     * tenant_id included).
+     */
+    public function raw(): array
+    {
+        return $this->body;
+    }
+
     public function has(string $key): bool
     {
         return array_key_exists($this->key($key), $this->body);

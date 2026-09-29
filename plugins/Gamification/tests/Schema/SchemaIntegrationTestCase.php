@@ -153,6 +153,43 @@ abstract class SchemaIntegrationTestCase extends TestCase
         $this->assertAccepted("INSERT INTO $l (tenant_id, level_number, name, min_xp) VALUES (8, 1, 'Tenant 8 L1', 0)");
     }
 
+    #[Depends('testFreshInstallCreatesEveryTableAndSeedsEnterpriseDefaults')]
+    public function testLevelThresholdsAreUniquePerTenantIncludingEnterpriseNull(): void
+    {
+        $l = self::P . 'levels';
+        $this->assertRejected("INSERT INTO $l (tenant_id, level_number, name, min_xp) VALUES (NULL, 90, 'Same threshold', 500)", 'duplicate Enterprise threshold');
+        $this->assertAccepted("INSERT INTO $l (tenant_id, level_number, name, min_xp) VALUES (7, 90, 'Tenant 7 at 500', 500)");
+        $this->assertRejected("INSERT INTO $l (tenant_id, level_number, name, min_xp) VALUES (7, 91, 'Dup', 500)", 'duplicate tenant threshold');
+        $this->assertAccepted("INSERT INTO $l (tenant_id, level_number, name, min_xp) VALUES (8, 90, 'Tenant 8 at 500', 500)");
+    }
+
+    #[Depends('testFreshInstallCreatesEveryTableAndSeedsEnterpriseDefaults')]
+    public function testBadgeGrantsAreUniquePerSequenceAndGrantKey(): void
+    {
+        $this->assertAccepted("INSERT INTO " . self::P . "badges (tenant_id, name, max_obtainable) VALUES (NULL, 'Repeatable', 3)");
+        $badge = (int)$this->db()->scalar('SELECT MAX(id) FROM ' . self::P . 'badges');
+        $ub = self::P . 'user_badges';
+        $k1 = str_repeat('b', 64);
+        $this->assertAccepted("INSERT INTO $ub (tenant_id, user_id, badge_id, grant_seq, grant_key) VALUES (NULL, 42, $badge, 1, '$k1')");
+        $this->assertRejected("INSERT INTO $ub (tenant_id, user_id, badge_id, grant_seq) VALUES (NULL, 42, $badge, 1)", 'same grant number twice');
+        $this->assertRejected("INSERT INTO $ub (tenant_id, user_id, badge_id, grant_seq, grant_key) VALUES (NULL, 42, $badge, 2, '$k1')", 'same grant key twice');
+        $this->assertAccepted("INSERT INTO $ub (tenant_id, user_id, badge_id, grant_seq) VALUES (NULL, 42, $badge, 2)");
+        $this->assertAccepted("INSERT INTO $ub (tenant_id, user_id, badge_id, grant_seq) VALUES (NULL, 42, $badge, 3)");
+        $this->assertAccepted("INSERT INTO $ub (tenant_id, user_id, badge_id, grant_seq) VALUES (NULL, 43, $badge, 1)");
+        $this->assertSame(3, $this->rows('user_badges', "badge_id = $badge AND grant_key IS NULL"), 'grants without a key are unlimited (NULLs distinct)');
+    }
+
+    #[Depends('testFreshInstallCreatesEveryTableAndSeedsEnterpriseDefaults')]
+    public function testAchievementUnlocksAreUniquePerLearner(): void
+    {
+        $this->assertAccepted("INSERT INTO " . self::P . "achievements (tenant_id, name, progress_type) VALUES (NULL, 'First course', 'course_completion')");
+        $a = (int)$this->db()->scalar('SELECT MAX(id) FROM ' . self::P . 'achievements');
+        $ua = self::P . 'user_achievements';
+        $this->assertAccepted("INSERT INTO $ua (tenant_id, user_id, achievement_id) VALUES (NULL, 42, $a)");
+        $this->assertRejected("INSERT INTO $ua (tenant_id, user_id, achievement_id) VALUES (NULL, 42, $a)", 'second unlock row');
+        $this->assertRejected("DELETE FROM " . self::P . "achievements WHERE id = $a", 'unlocked achievement cannot be hard-deleted');
+    }
+
     // ------------------------------------------------------------------ integrity constraints
 
     #[Depends('testFreshInstallCreatesEveryTableAndSeedsEnterpriseDefaults')]

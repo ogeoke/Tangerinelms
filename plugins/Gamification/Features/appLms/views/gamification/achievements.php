@@ -3,17 +3,18 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 use Plugin\Gamification\Support\GamificationMockData;
 
-// Learner Achievements: "In Progress" and "Unlocked" sections of compact
+// Learner Achievements: "Still to unlock" and "Unlocked" sections of compact
 // achievement cards (two per row on a normal width, one when narrow - see
-// .gmf-achievements). Everything comes from $achievements; rewards use the
-// configured point terminology. An unlocked card shows its earned date only
-// when the data carries one (`unlocked_at`) - none is invented. Icon tones
-// just rotate through the shared pastel palette for variety.
+// .gmf-achievements), from LearnerCatalogService::achievements(). Rewards use
+// the configured point terminology. Only recorded progress is shown: an
+// achievement with no tracked progress is shown as locked with its goal,
+// never as an estimated percentage. Icon tones rotate through the shared
+// pastel palette for variety.
 $gmfTitle = 'Achievements';
 $gmfSubtitle = 'Track your progress toward long-term goals.';
 include __DIR__ . '/partials/_page-open.php';
-$inProgress = array_values(array_filter($achievements, static fn($a) => $a['current'] < $a['target']));
-$unlocked = array_values(array_filter($achievements, static fn($a) => $a['current'] >= $a['target']));
+$inProgress = array_values(array_filter($achievements, static fn($a) => $a['unlocked_at'] === null));
+$unlocked = array_values(array_filter($achievements, static fn($a) => $a['unlocked_at'] !== null));
 $tones = ['green', 'blue', 'orange', 'purple', 'cyan', 'pink', 'amber'];
 $tone = static fn(array $a): string => $tones[$a['id'] % count($tones)];
 $reward = static fn(array $a): string => '+' . GamificationMockData::formatXp((int)$a['xp_reward']);
@@ -21,8 +22,8 @@ $reward = static fn(array $a): string => '+' . GamificationMockData::formatXp((i
 <div class="gmf-achievements">
     <section class="gmf-achievements__section" aria-labelledby="gmf-ach-progress-title">
         <div class="gmf-section-head">
-            <h2 id="gmf-ach-progress-title">In Progress</h2>
-            <p>Achievements you're currently working on.</p>
+            <h2 id="gmf-ach-progress-title">Still to unlock</h2>
+            <p>Achievements you haven't unlocked yet.</p>
         </div>
         <?php if ($inProgress): ?>
             <ul class="gmf-ach-grid">
@@ -37,14 +38,18 @@ $reward = static fn(array $a): string => '+' . GamificationMockData::formatXp((i
                                 </div>
                                 <span class="gmf-xp-pill gmf-ach-card__reward"><?= gmf_e($reward($a)) ?></span>
                             </div>
-                            <div class="gmf-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= $pct ?>" aria-label="<?= gmf_e($a['name']) ?> progress"><span style="width:<?= $pct ?>%"></span></div>
-                            <div class="gmf-ach-card__progress"><span><?= (int)$a['current'] ?> / <?= (int)$a['target'] ?></span><span><?= $pct ?>%</span></div>
+                            <?php if ($a['tracked'] && $a['current'] > 0): ?>
+                                <div class="gmf-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= $pct ?>" aria-label="<?= gmf_e($a['name']) ?> progress"><span style="width:<?= $pct ?>%"></span></div>
+                                <div class="gmf-ach-card__progress"><span><?= (int)$a['current'] ?> / <?= (int)$a['target'] ?></span><span><?= $pct ?>%</span></div>
+                            <?php else: ?>
+                                <div class="gmf-ach-card__progress"><span><i data-lucide="lock" aria-hidden="true"></i> Locked</span><span>Goal: <?= number_format((int)$a['target']) ?></span></div>
+                            <?php endif; ?>
                         </div>
                     </li>
                 <?php endforeach; ?>
             </ul>
         <?php else: ?>
-            <?php gmf_empty_state('flag', 'Nothing in progress', 'Keep learning to make progress toward an achievement.'); ?>
+            <?php gmf_empty_state('party-popper', 'Nothing left to unlock', "You've unlocked every available achievement."); ?>
         <?php endif; ?>
     </section>
 

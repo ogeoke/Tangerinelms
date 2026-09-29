@@ -2,9 +2,21 @@
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
+use Plugin\Gamification\Admin\AchievementActionHandler;
+use Plugin\Gamification\Admin\AchievementPresenter;
+use Plugin\Gamification\Admin\BadgeActionHandler;
+use Plugin\Gamification\Admin\BadgePresenter;
+use Plugin\Gamification\Admin\CatalogActionHandler;
+use Plugin\Gamification\Admin\LevelActionHandler;
 use Plugin\Gamification\Infrastructure\RequestGuard;
 use Plugin\Gamification\Infrastructure\TenantScope;
 use Plugin\Gamification\Infrastructure\TenantScopeException;
+use Plugin\Gamification\Catalog\AchievementOptions;
+use Plugin\Gamification\Catalog\BadgeOptions;
+use Plugin\Gamification\Services\AchievementCatalogService;
+use Plugin\Gamification\Services\BadgeCatalogService;
+use Plugin\Gamification\Services\LevelCatalogService;
+use Plugin\Gamification\Services\OverviewMetrics;
 use Plugin\Gamification\Services\SettingsService;
 use Plugin\Gamification\Services\TerminologyService;
 use Plugin\Gamification\Settings\SettingsForm;
@@ -64,13 +76,23 @@ class GamificationAdmController extends AdmController
         Util::get_js($base . 'vendor/chart.umd.min.js?v=' . (int)@filemtime($dir . 'vendor/chart.umd.min.js'), true, true, 'text/javascript', 'defer');
         Util::get_js($base . 'js/gamification-charts.js?v=' . (int)@filemtime($dir . 'js/gamification-charts.js'), true, true, 'text/javascript', 'defer');
 
+        // Badges awarded / achievements unlocked are real (M5): per-period
+        // counts and trends; the other KPIs are still the Phase 2 preview.
+        $real = (new OverviewMetrics(\Plugin\Gamification\Infrastructure\Db::current()))->kpis();
+        $kpis = array_map(static function (array $kpi) use ($real): array {
+            if (!isset($real[$kpi['key']])) {
+                return $kpi;
+            }
+            return ['value' => $real[$kpi['key']]['values']['30d'], 'trend' => $real[$kpi['key']]['trends']['30d']] + $real[$kpi['key']] + $kpi;
+        }, GamificationMockData::overviewKpis());
+        $mostEarned = (new BadgePresenter(BadgeCatalogService::current(), BadgePresenter::filesBaseUrl()))->mostEarned();
         $this->render('overview', [
             'active' => 'overview',
-            'kpis' => GamificationMockData::overviewKpis(),
+            'kpis' => $kpis,
             'periods' => GamificationMockData::overviewPeriods(),
             'xpChartData' => GamificationMockData::overviewXpChartData(),
             'analytics' => GamificationMockData::analytics(),
-            'mostEarnedBadges' => GamificationMockData::overviewMostEarnedBadges(),
+            'mostEarnedBadges' => $mostEarned,
             'recentActivity' => GamificationMockData::overviewRecentActivity(),
             'leaderboard' => array_slice(GamificationMockData::leaderboard(), 0, 5),
         ]);
@@ -92,22 +114,75 @@ class GamificationAdmController extends AdmController
         Util::jump_to('index.php?r=adm/gamification/settings');
     }
 
+    /**
+     * Levels: GET renders the tenant's ladder; POST (op = save / toggle /
+     * move / delete) goes through LevelActionHandler (RequestGuard + the
+     * tenant-scoped LevelCatalogService) and answers JSON with the stored
+     * ladder re-rendered by the same row partial.
+     */
     public function levels()
     {
+        $service = LevelCatalogService::current();
+        if ($this->isPost()) {
+            $this->catalogWrite(new LevelActionHandler(RequestGuard::current(), $service), static fn(array $payload): array => [
+                'html' => self::partial('_level-rows', ['levels' => $payload['levels']]),
+                'ladder' => array_map(static fn($l) => ['id' => $l['id'], 'number' => $l['level_number'], 'min_xp' => $l['min_xp'], 'name' => $l['name']], $payload['levels']),
+            ]);
+        }
+        $service->ensureDefaults();
         $this->useIconPicker();
-        $this->render('levels', ['gmfTitle' => 'Levels', 'gmfSubtitle' => 'Define the level ladder learners climb through.', 'active' => 'levels', 'gmfIconPicker' => true, 'levels' => GamificationMockData::levels(), 'levelsPerPage' => 10, 'levelDescriptionMax' => GamificationMockData::LEVEL_DESCRIPTION_MAX]);
+        $this->render('levels', ['gmfTitle' => 'Levels', 'gmfSubtitle' => 'Define the level ladder learners climb through.', 'active' => 'levels', 'gmfIconPicker' => true, 'levels' => $service->ladder(), 'levelsPerPage' => 10, 'levelDescriptionMax' => LevelCatalogService::DESCRIPTION_MAX, 'csrfToken' => (string)Util::getSignature()]);
     }
 
+    /**
+     * Badges: GET renders the tenant's catalog; POST (op = save / toggle /
+     * delete, artwork as a multipart upload) goes through BadgeActionHandler
+     * and answers JSON with the catalog re-rendered by the tile partial.
+     */
     public function badges()
     {
+        $service = BadgeCatalogService::current();
+        $presenter = new BadgePresenter($service, BadgePresenter::filesBaseUrl());
+        if ($this->isPost()) {
+            $upload = isset($_FILES['artwork']) && is_array($_FILES['artwork']) ? $_FILES['artwork'] : null;
+            $this->catalogWrite(new BadgeActionHandler(RequestGuard::current(), $service, $upload), static function () use ($presenter): array {
+                $tiles = $presenter->tiles();
+                return ['html' => self::partial('_badge-tiles', ['badges' => $tiles]), 'count' => count($tiles), 'stats' => self::partial('_stat-cards', ['gmfStats' => $presenter->summary(), 'gmfStatsLabel' => 'Badge summary'])];
+            });
+        }
         $this->useIconPicker();
-        $this->render('badges', ['gmfTitle' => 'Badges', 'gmfSubtitle' => 'Manage the badge catalog.', 'active' => 'badges', 'gmfIconPicker' => true, 'badges' => GamificationMockData::badgeCatalog(), 'badgeSummary' => GamificationMockData::badgeSummary(), 'badgesPerPage' => 8, 'badgeCategories' => GamificationMockData::badgeCategories(), 'badgeRarities' => GamificationMockData::badgeRarities(), 'badgeCriteriaOptions' => GamificationMockData::badgeCriteriaOptions(), 'badgeDescriptionMax' => GamificationMockData::BADGE_DESCRIPTION_MAX, 'pointLabel' => GamificationMockData::terminology()['plural']]);
+        $this->render('badges', ['gmfTitle' => 'Badges', 'gmfSubtitle' => 'Manage the badge catalog.', 'active' => 'badges', 'gmfIconPicker' => true, 'badges' => $presenter->tiles(), 'badgeSummary' => $presenter->summary(), 'badgesPerPage' => 8, 'badgeCategories' => BadgeOptions::CATEGORIES, 'badgeRarities' => BadgeOptions::RARITIES, 'badgeCriteriaOptions' => $service->criteriaOptions(), 'badgeDescriptionMax' => BadgeCatalogService::DESCRIPTION_MAX, 'pointLabel' => TerminologyService::current()->xpPlural(), 'csrfToken' => (string)Util::getSignature()]);
     }
 
+    /**
+     * Achievements: GET renders the tenant's catalog; POST (op = save /
+     * toggle / delete) goes through AchievementActionHandler and answers JSON
+     * with the rows re-rendered by the row partial.
+     */
     public function achievements()
     {
+        $service = AchievementCatalogService::current();
+        $badgeService = BadgeCatalogService::current();
+        $levels = LevelCatalogService::current();
+        $presenter = new AchievementPresenter($service, $badgeService, $levels, BadgePresenter::filesBaseUrl());
+        if ($this->isPost()) {
+            $this->catalogWrite(new AchievementActionHandler(RequestGuard::current(), $service), static function () use ($presenter): array {
+                $rows = $presenter->rows();
+                return ['html' => self::partial('_achievement-rows', ['achievements' => $rows]), 'count' => count($rows), 'stats' => self::partial('_stat-cards', ['gmfStats' => $presenter->summary(), 'gmfStatsLabel' => 'Achievement summary'])];
+            });
+        }
+        $levels->ensureDefaults();
         $this->useIconPicker();
-        $this->render('achievements', ['gmfTitle' => 'Achievements', 'gmfSubtitle' => 'Manage progress-based achievements.', 'active' => 'achievements', 'achievements' => GamificationMockData::achievementCatalog(), 'achievementSummary' => GamificationMockData::achievementSummary(), 'achievementsPerPage' => 6, 'badgesByName' => GamificationMockData::badgeCatalogByName(), 'badges' => GamificationMockData::badgeCatalog(), 'gmfIconPicker' => true, 'progressTypes' => GamificationMockData::achievementProgressTypes(), 'scopeOptions' => GamificationMockData::achievementScopeOptions(), 'courses' => GamificationMockData::courseOptions(), 'badgeCategories' => GamificationMockData::badgeCategories(), 'levels' => GamificationMockData::levels(), 'pointLabel' => GamificationMockData::terminology()['plural'], 'achievementDescriptionMax' => GamificationMockData::ACHIEVEMENT_DESCRIPTION_MAX]);
+        $this->render('achievements', [
+            'gmfTitle' => 'Achievements', 'gmfSubtitle' => 'Manage progress-based achievements.', 'active' => 'achievements', 'gmfIconPicker' => true,
+            'achievements' => $presenter->rows(), 'achievementSummary' => $presenter->summary(), 'achievementsPerPage' => 6,
+            'badges' => (new BadgePresenter($badgeService, BadgePresenter::filesBaseUrl()))->tiles(),
+            'progressTypes' => AchievementOptions::types(TerminologyService::current()->xpPlural()),
+            'scopeOptions' => AchievementOptions::scopeSelects(), 'objectTypes' => AchievementOptions::OBJECT_TYPES,
+            'badgeCategories' => BadgeOptions::CATEGORIES, 'levels' => $levels->ladder(),
+            'pointLabel' => TerminologyService::current()->xpPlural(), 'achievementDescriptionMax' => AchievementCatalogService::DESCRIPTION_MAX,
+            'csrfToken' => (string)Util::getSignature(),
+        ]);
     }
 
     public function challenges()
@@ -241,7 +316,7 @@ class GamificationAdmController extends AdmController
      */
     public function settings()
     {
-        if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST') {
+        if ($this->isPost()) {
             $this->saveSettings();
         }
         $values = SettingsService::current()->all();
@@ -264,6 +339,44 @@ class GamificationAdmController extends AdmController
             [$status, $payload] = [500, ['ok' => false, 'error' => 'Your settings could not be saved. Please try again, or contact your administrator if it keeps happening.']];
         }
         $this->json($status, $payload);
+    }
+
+    private function isPost(): bool
+    {
+        return strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST';
+    }
+
+    /**
+     * Runs a catalog page's write handler and answers JSON. On success
+     * $present turns the payload's domain data into what the page needs
+     * (re-rendered rows); raw catalog data never goes back as-is. Any
+     * unexpected failure is logged and reported generically.
+     */
+    private function catalogWrite(CatalogActionHandler $handler, callable $present): void
+    {
+        try {
+            [$status, $payload] = $handler->handle();
+            if ($status === 200) {
+                $payload = ['ok' => true, 'message' => $payload['message'], 'id' => $payload['id'] ?? null] + $present($payload);
+            }
+        } catch (\Throwable $e) {
+            error_log('[Gamification] Catalog change failed: ' . $e->getMessage());
+            [$status, $payload] = [500, ['ok' => false, 'error' => 'Your change could not be saved. Please try again, or contact your administrator if it keeps happening.']];
+        }
+        $this->json($status, $payload);
+    }
+
+    /** Renders a view partial (views/gamification/partials/_name.php) to a string. */
+    private static function partial(string $name, array $vars): string
+    {
+        extract($vars, EXTR_SKIP);
+        ob_start();
+        try {
+            include _plugins_ . '/Gamification/Features/appCore/views/gamification/partials/' . $name . '.php';
+        } finally {
+            $html = (string)ob_get_clean();
+        }
+        return $html;
     }
 
     private function json(int $status, array $payload): void

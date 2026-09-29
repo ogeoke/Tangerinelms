@@ -17,12 +17,6 @@ class GamificationMockData
     /** The learner treated as "you" throughout the learner-facing screens. */
     const CURRENT_LEARNER_ID = 1;
 
-    /** Max length of a level description (the planned `levels.description` column). */
-    const LEVEL_DESCRIPTION_MAX = 255;
-
-    /** Max length of a badge description (the planned `badges.description` column). */
-    const BADGE_DESCRIPTION_MAX = 255;
-
     public static function levels(): array
     {
         return [
@@ -31,23 +25,6 @@ class GamificationMockData
             ['id' => 3, 'number' => 3, 'name' => 'Achiever', 'min_xp' => 1500, 'icon' => 'target', 'tone' => 'purple', 'description' => 'Consistently finishing what you start.', 'active' => true],
             ['id' => 4, 'number' => 4, 'name' => 'Expert', 'min_xp' => 3500, 'icon' => 'award', 'tone' => 'orange', 'description' => 'Deep, demonstrated mastery.', 'active' => true],
             ['id' => 5, 'number' => 5, 'name' => 'Master', 'min_xp' => 7500, 'icon' => 'crown', 'tone' => 'yellow', 'description' => 'The top of the learning curve.', 'active' => true],
-        ];
-    }
-
-    /**
-     * Summary cards above the Levels ladder (Phase 2 mock analytics).
-     * `tone` is a .gmf-pastel-* colour; the "most common level" card takes
-     * its name and icon from that level so it always matches the ladder.
-     */
-    public static function levelSummary(): array
-    {
-        $levels = self::levels();
-        $mostCommon = $levels[1];
-        return [
-            ['key' => 'total_levels', 'value' => (string)count($levels), 'label' => 'Total levels', 'context' => 'Across the current level ladder', 'icon' => 'users', 'tone' => 'blue', 'value_first' => true],
-            ['key' => 'learners_with_level', 'value' => number_format(3245), 'label' => 'Learners with a level', 'context' => '78% of active learners', 'icon' => 'trending-up', 'tone' => 'green', 'value_first' => true],
-            ['key' => 'most_common_level', 'value' => $mostCommon['name'], 'label' => 'Most common level', 'context' => number_format(1102) . ' learners (34%)', 'icon' => $mostCommon['icon'], 'tone' => 'yellow', 'value_first' => true],
-            ['key' => 'level_progression', 'value' => '+18%', 'label' => 'Level progression', 'context' => 'vs. last 30 days', 'icon' => 'chart-no-axes-column-increasing', 'tone' => 'purple', 'value_first' => false],
         ];
     }
 
@@ -270,78 +247,10 @@ class GamificationMockData
         return $catalog;
     }
 
-    /**
-     * The controlled badge category list - the single source for the Badge
-     * Catalog filter, the badge editor and (by convention) the mock badges.
-     */
-    public static function badgeCategories(): array
-    {
-        return ['Onboarding', 'Learning', 'Engagement', 'Consistency', 'Special'];
-    }
-
-    public static function badgeRarities(): array
-    {
-        return ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary'];
-    }
-
-    /**
-     * "Criteria (linked rule)" options for the badge editor: manual award,
-     * or one of the mock reward rules (a rule awards the badge in its THEN
-     * step). Values are 'manual' or 'rule:<id>'.
-     */
-    public static function badgeCriteriaOptions(): array
-    {
-        $options = [['value' => 'manual', 'label' => 'Manual award only']];
-        foreach (self::rules() as $rule) {
-            $options[] = ['value' => 'rule:' . $rule['id'], 'label' => 'Rule: ' . $rule['name']];
-        }
-        return $options;
-    }
-
-    /**
-     * One catalog badge in the shape the badge editor loads for Edit. The
-     * linked rule is the mock rule that already rewards this badge, if any.
-     */
-    public static function badgeEditorConfig(array $badge): array
-    {
-        $criteria = 'manual';
-        foreach (self::rules() as $rule) {
-            if ($rule['reward_badge'] === $badge['name']) {
-                $criteria = 'rule:' . $rule['id'];
-                break;
-            }
-        }
-        return [
-            'id' => $badge['id'],
-            'name' => $badge['name'],
-            'description' => $badge['description'],
-            'icon' => $badge['icon'],
-            'tone' => $badge['tone'],
-            'category' => $badge['category'],
-            'rarity' => $badge['rarity'],
-            'criteria' => $criteria,
-            'criteria_text' => $badge['criteria'],
-            'xp_reward' => $badge['xp_reward'],
-            'max_obtainable' => $badge['max_obtainable'] ?? 1,
-            'active' => $badge['status'] === 'Active',
-        ];
-    }
-
     /** badgeCatalog() keyed by badge name (achievements attach badges by name). */
     public static function badgeCatalogByName(): array
     {
         return array_column(self::badgeCatalog(), null, 'name');
-    }
-
-    /** Summary cards above the Badge Catalog (Phase 2 mock analytics). */
-    public static function badgeSummary(): array
-    {
-        return [
-            ['key' => 'total_badges', 'value' => (string)count(self::badgeCatalog()), 'label' => 'Total badges', 'context' => 'Across all categories', 'icon' => 'award', 'tone' => 'blue', 'value_first' => true],
-            ['key' => 'learners_with_badge', 'value' => number_format(3842), 'label' => 'Learners earned a badge', 'context' => '62% of active learners', 'icon' => 'users', 'tone' => 'green', 'value_first' => true],
-            ['key' => 'most_earned_badge', 'value' => 'Seven Day Streak', 'label' => 'Most earned badge', 'context' => number_format(1240) . ' learners (32%)', 'icon' => 'trophy', 'tone' => 'yellow', 'value_first' => true],
-            ['key' => 'badge_engagement', 'value' => '+26%', 'label' => 'Badge engagement', 'context' => 'vs. last 30 days', 'icon' => 'chart-no-axes-column-increasing', 'tone' => 'purple', 'value_first' => true],
-        ];
     }
 
     /** Badge catalog decorated with the current learner's earned/progress state. */
@@ -452,68 +361,6 @@ class GamificationMockData
         ];
     }
 
-    /** A badge counts as "recently earned" for this many days (learner Badges page). */
-    const RECENT_BADGE_DAYS = 14;
-
-    public static function isRecentlyEarned(?string $earnedAt): bool
-    {
-        return $earnedAt !== null && strtotime($earnedAt) >= strtotime('-' . self::RECENT_BADGE_DAYS . ' days', strtotime('today'));
-    }
-
-    /**
-     * The learner Badges gallery: one view model per badge the learner can
-     * see (earned, or still earnable - a disabled badge they never earned is
-     * left out), shared by the grid and the list so both show identical data,
-     * plus the filter counts. Display strings (XP with the configured point
-     * terminology, dates) are formatted here, not in templates or JS.
-     */
-    public static function learnerBadgeGallery(): array
-    {
-        $rarityRank = array_flip(self::badgeRarities());
-        $items = [];
-        foreach (self::learnerBadges() as $badge) {
-            if (!$badge['earned'] && !$badge['locked']) {
-                continue;
-            }
-            $progress = null;
-            if (!$badge['earned'] && $badge['progress']) {
-                $target = max(1, (int)$badge['progress']['target']);
-                $current = min($target, (int)$badge['progress']['current']);
-                $progress = ['current' => $current, 'target' => $target, 'percent' => (int)round($current * 100 / $target)];
-            }
-            $earnedAt = $badge['earned'] ? $badge['earned_at'] : null;
-            $items[] = [
-                'id' => $badge['id'],
-                'name' => $badge['name'],
-                'description' => $badge['description'],
-                'requirement' => $badge['criteria'],
-                'icon' => $badge['icon'],
-                'tone' => $badge['tone'],
-                'rarity' => $badge['rarity'],
-                'rarity_rank' => $rarityRank[$badge['rarity']] ?? 0,
-                'xp' => (int)$badge['xp_reward'],
-                'xp_label' => self::formatXp((int)$badge['xp_reward']),
-                'earned' => $badge['earned'],
-                'earned_at' => $earnedAt,
-                'earned_long' => $earnedAt ? date('j M Y', strtotime($earnedAt)) : null,
-                'earned_short' => $earnedAt ? date('M j, Y', strtotime($earnedAt)) : null,
-                'recent' => self::isRecentlyEarned($earnedAt),
-                'progress' => $progress,
-            ];
-        }
-        $count = static fn(callable $test): int => count(array_filter($items, $test));
-        return [
-            'badges' => $items,
-            'counts' => [
-                'all' => count($items),
-                'earned' => $count(static fn($b) => $b['earned']),
-                'recent' => $count(static fn($b) => $b['recent']),
-                'locked' => $count(static fn($b) => !$b['earned']),
-            ],
-            'recentDays' => self::RECENT_BADGE_DAYS,
-        ];
-    }
-
     public static function achievements(): array
     {
         return [
@@ -527,89 +374,10 @@ class GamificationMockData
         ];
     }
 
-    /** Learner population the achievement unlock percentages are based on (mock). */
-    const ACHIEVEMENT_LEARNER_BASE = 3842;
-
-    /** Max length of an achievement description. */
-    const ACHIEVEMENT_DESCRIPTION_MAX = 255;
-
-    /**
-     * The admin achievement catalog (Achievements page): what each
-     * achievement targets, its reward, the badge it attaches (by name, from
-     * badgeCatalog(); null = none) and how many learners have unlocked it.
-     * Aggregate only - per-learner progress (7 / 10, "unlocked by you")
-     * belongs to the learner Achievements page, which keeps achievements().
-     */
-    public static function achievementCatalog(): array
-    {
-        $rows = [
-            ['First Course Completed', 'Complete your first course.', 'book-open-check', 'green', 1, 'course', 'courses', 300, 'Course Finisher', 1204, 'Active'],
-            ['Course Explorer', 'Complete 10 courses.', 'compass', 'blue', 10, 'course', 'courses', 500, 'Learning Explorer', 642, 'Active'],
-            ['100 Learning Hours', 'Reach 100 hours of tracked learning.', 'hourglass', 'orange', 100, 'hour', 'hours', 750, 'Marathon Learner', 318, 'Active'],
-            ['Perfect Quiz Score', 'Score 100% on 3 quizzes.', 'percent', 'pink', 3, 'quiz', 'quizzes', 400, 'Perfect Score', 276, 'Active'],
-            ['Seven Day Streak', 'Learn for seven days in a row.', 'flame', 'orange', 7, 'day', 'days', 450, 'Seven Day Streak', 911, 'Active'],
-            ['Reach Level 5', 'Progress to Level 5 — Master.', 'rocket', 'blue', 5, 'level', 'level', 1000, null, 184, 'Active'],
-            ['Assessment Ace', 'Pass 5 course assessments.', 'clipboard-check', 'purple', 5, 'assessment', 'assessments', 350, 'Quiz Champion', 522, 'Active'],
-            ['Badge Collector', 'Earn 5 different badges.', 'medal', 'yellow', 5, 'badge', 'badges', 400, null, 407, 'Active'],
-            ['Learning Object Grinder', 'Complete 20 lessons, videos or SCORM objects.', 'layers', 'blue', 20, 'object', 'objects', 500, null, 733, 'Active'],
-            ['Bookworm', 'Complete 10 reading-based learning objects.', 'library', 'green', 10, 'object', 'objects', 250, 'Bookworm', 356, 'Active'],
-            ['Certified Three Times', 'Earn 3 certificates.', 'badge-check', 'green', 3, 'certificate', 'certificates', 600, 'Certified Pro', 149, 'Active'],
-            ['Path Walker', 'Complete a full learning path.', 'route', 'purple', 1, 'path', 'paths', 800, 'Path Finisher', 97, 'Active'],
-            ['Poll Voice', 'Answer 10 polls.', 'vote', 'cyan', 10, 'poll', 'polls', 150, 'Voice of the Learner', 281, 'Active'],
-            ['Quiz Streak', 'Pass 5 gamification quizzes in a row.', 'zap', 'yellow', 5, 'quiz', 'quizzes', 300, 'Quiz Master', 88, 'Active'],
-            ['Thirty Day Streak', 'Learn every day for a month.', 'calendar-check', 'orange', 30, 'day', 'days', 1200, 'Thirty Day Streak', 21, 'Active'],
-            ['Early Riser', 'Complete 10 activities before 8am.', 'sunrise', 'orange', 10, 'activity', 'activities', 200, 'Early Bird', 132, 'Active'],
-            ['Night Shift', 'Complete 10 activities after 8pm.', 'moon', 'purple', 10, 'activity', 'activities', 200, 'Night Owl', 118, 'Active'],
-            ['Deep Diver', 'Spend 25 hours on a single course.', 'timer', 'slate', 25, 'hour', 'hours', 450, null, 64, 'Active'],
-            ['Knowledge Seeker', 'Complete every leadership course.', 'graduation-cap', 'blue', 4, 'course', 'courses', 600, 'Knowledge Seeker', 173, 'Active'],
-            ['Brain Trust', 'Score 90%+ on 10 assessments.', 'brain', 'pink', 10, 'assessment', 'assessments', 900, null, 42, 'Disabled'],
-            ['First Steps', 'Log in and open your first course.', 'footprints', 'slate', 1, 'course', 'course', 50, 'First Steps', 1188, 'Active'],
-            ['Explorer of Everything', 'Try learning in 8 different courses.', 'map', 'cyan', 8, 'course', 'courses', 700, null, 58, 'Disabled'],
-            ['Rising Star', 'Reach Level 3 — Achiever.', 'star', 'yellow', 3, 'level', 'level', 400, null, 1036, 'Active'],
-            ['Top Performer', 'Earn 10,000 XP in total.', 'trophy', 'yellow', 10000, 'XP', 'XP', 1000, 'Top Ten', 20, 'Disabled'],
-        ];
-        $catalog = [];
-        foreach ($rows as $i => [$name, $description, $icon, $tone, $target, $unit, $unitPlural, $xp, $badge, $unlocked, $status]) {
-            $catalog[] = [
-                'id' => $i + 1, 'name' => $name, 'description' => $description, 'icon' => $icon, 'tone' => $tone,
-                'target' => $target, 'target_unit' => $target === 1 ? $unit : $unitPlural,
-                'xp_reward' => $xp, 'badge' => $badge, 'unlocked_count' => $unlocked,
-                'unlocked_pct' => (int)round($unlocked / self::ACHIEVEMENT_LEARNER_BASE * 100),
-                'status' => $status,
-            ];
-        }
-        return $catalog;
-    }
-
     /** Mock LMS courses, shared by the Rule Builder and the achievement editor. */
     public static function courseOptions(): array
     {
         return ['Leadership Fundamentals', 'Product Essentials', 'Compliance Essentials 2026', 'Customer Service Excellence', 'Data Privacy Basics', 'Onboarding Journey'];
-    }
-
-    /**
-     * What an achievement can track ("Progress type" in the achievement
-     * editor). `unit`/`unit_plural` name the target, `scope` picks the
-     * contextual field (course, object, assessment, badge) and `target` is
-     * 'count' or 'level' (a level picker from levels()). Admins only see
-     * labels; the keys are internal.
-     */
-    public static function achievementProgressTypes(): array
-    {
-        $points = self::terminology()['plural'];
-        return [
-            'course_completion' => ['label' => 'Course completion', 'icon' => 'book-open', 'unit' => 'course', 'unit_plural' => 'courses', 'target' => 'count', 'scope' => 'course', 'help' => 'Number of courses required.'],
-            'lo_completion' => ['label' => 'Learning object completion', 'icon' => 'layers', 'unit' => 'learning object', 'unit_plural' => 'learning objects', 'target' => 'count', 'scope' => 'object', 'help' => 'Number of learning objects required.'],
-            'quiz_passed' => ['label' => 'Quiz / assessment passed', 'icon' => 'clipboard-check', 'unit' => 'quiz', 'unit_plural' => 'quizzes', 'target' => 'count', 'scope' => 'assessment', 'help' => 'Number of quizzes or assessments to pass.'],
-            'perfect_quiz' => ['label' => 'Perfect quiz score', 'icon' => 'target', 'unit' => 'quiz', 'unit_plural' => 'quizzes', 'target' => 'count', 'scope' => null, 'help' => 'Number of 100% results required.'],
-            'badge_earned' => ['label' => 'Badge earned', 'icon' => 'award', 'unit' => 'badge', 'unit_plural' => 'badges', 'target' => 'count', 'scope' => 'badge', 'help' => 'Number of badges to earn.'],
-            'level_reached' => ['label' => 'Level reached', 'icon' => 'trending-up', 'unit' => 'level', 'unit_plural' => 'level', 'target' => 'level', 'scope' => null, 'help' => 'The level learners must reach.'],
-            'learning_streak' => ['label' => 'Learning streak', 'icon' => 'flame', 'unit' => 'day', 'unit_plural' => 'days', 'target' => 'count', 'scope' => null, 'help' => 'Consecutive days of qualifying learning.'],
-            'learning_hours' => ['label' => 'Learning hours', 'icon' => 'hourglass', 'unit' => 'hour', 'unit_plural' => 'hours', 'target' => 'count', 'scope' => null, 'help' => 'Hours of tracked learning time.'],
-            'xp_earned' => ['label' => $points . ' earned', 'icon' => 'zap', 'unit' => $points, 'unit_plural' => $points, 'target' => 'count', 'scope' => null, 'help' => 'Lifetime ' . $points . ' a learner must accumulate.'],
-            'certificate_earned' => ['label' => 'Certificate earned', 'icon' => 'badge-check', 'unit' => 'certificate', 'unit_plural' => 'certificates', 'target' => 'count', 'scope' => null, 'help' => 'Number of certificates to earn.'],
-            'poll_answered' => ['label' => 'Poll answered', 'icon' => 'vote', 'unit' => 'poll', 'unit_plural' => 'polls', 'target' => 'count', 'scope' => null, 'help' => 'Number of polls to answer.'],
-        ];
     }
 
     /**
@@ -625,63 +393,6 @@ class GamificationMockData
             'object_types' => ['Video', 'SCORM package', 'Document / reading', 'Test', 'Poll'],
             'assessment' => [['value' => 'any', 'label' => 'Any quiz or assessment'], ['value' => 'gamification', 'label' => 'Gamification quizzes only'], ['value' => 'course_tests', 'label' => 'Course tests only']],
             'badge' => [['value' => 'any', 'label' => 'Any badge'], ['value' => 'specific', 'label' => 'A specific badge'], ['value' => 'category', 'label' => 'Badge category']],
-        ];
-    }
-
-    /**
-     * One catalog achievement in the shape the achievement editor loads for
-     * Edit (progress type, target and scope included).
-     */
-    public static function achievementEditorConfig(array $achievement): array
-    {
-        // name => [progress type, extra requirement settings]
-        $requirements = [
-            'Reach Level 5' => ['level_reached', []], 'Rising Star' => ['level_reached', []],
-            '100 Learning Hours' => ['learning_hours', []], 'Deep Diver' => ['learning_hours', []],
-            'Perfect Quiz Score' => ['perfect_quiz', []],
-            'Seven Day Streak' => ['learning_streak', []], 'Thirty Day Streak' => ['learning_streak', []],
-            'Assessment Ace' => ['quiz_passed', ['scope' => 'course_tests']],
-            'Quiz Streak' => ['quiz_passed', ['scope' => 'gamification']],
-            'Brain Trust' => ['quiz_passed', ['scope' => 'course_tests', 'min_score' => 90]],
-            'Badge Collector' => ['badge_earned', ['scope' => 'any']],
-            'Learning Object Grinder' => ['lo_completion', ['scope' => 'any']],
-            'Bookworm' => ['lo_completion', ['scope' => 'type', 'scope_value' => 'Document / reading']],
-            'Early Riser' => ['lo_completion', ['scope' => 'any']], 'Night Shift' => ['lo_completion', ['scope' => 'any']],
-            'Certified Three Times' => ['certificate_earned', []],
-            'Path Walker' => ['course_completion', ['scope' => 'specific', 'scope_value' => 'Onboarding Journey']],
-            'Knowledge Seeker' => ['course_completion', ['scope' => 'category', 'scope_value' => 'Leadership']],
-            'Poll Voice' => ['poll_answered', []],
-            'Top Performer' => ['xp_earned', []],
-        ];
-        [$type, $extra] = $requirements[$achievement['name']] ?? ['course_completion', ['scope' => 'all']];
-        return array_merge([
-            'id' => $achievement['id'],
-            'name' => $achievement['name'],
-            'description' => $achievement['description'],
-            'icon' => $achievement['icon'],
-            'tone' => $achievement['tone'],
-            'type' => $type,
-            'target' => $achievement['target'],
-            'scope' => 'all',
-            'scope_value' => '',
-            'min_score' => null,
-            'xp_reward' => $achievement['xp_reward'],
-            'badge' => $achievement['badge'] ?? '',
-            'active' => $achievement['status'] === 'Active',
-        ], $extra);
-    }
-
-    /** Summary cards above the achievement catalog (Phase 2 mock analytics). */
-    public static function achievementSummary(): array
-    {
-        $catalog = self::achievementCatalog();
-        usort($catalog, static fn($a, $b) => $b['unlocked_count'] <=> $a['unlocked_count']);
-        $top = $catalog[0];
-        return [
-            ['key' => 'total_achievements', 'value' => (string)count($catalog), 'label' => 'Total achievements', 'context' => 'Across all categories', 'icon' => 'trophy', 'tone' => 'blue', 'value_first' => true],
-            ['key' => 'learners_with_achievements', 'value' => number_format(self::ACHIEVEMENT_LEARNER_BASE), 'label' => 'Learners with achievements', 'context' => '62% of active learners', 'icon' => 'users', 'tone' => 'green', 'value_first' => true],
-            ['key' => 'most_common_achievement', 'value' => $top['name'], 'label' => 'Most common achievement', 'context' => number_format($top['unlocked_count']) . ' learners (' . $top['unlocked_pct'] . '%)', 'icon' => 'target', 'tone' => 'yellow', 'value_first' => true],
-            ['key' => 'achievement_rate', 'value' => '+26%', 'label' => 'Achievement rate', 'context' => 'vs. last 30 days', 'icon' => 'chart-no-axes-column-increasing', 'tone' => 'purple', 'value_first' => false],
         ];
     }
 
@@ -2429,18 +2140,6 @@ class GamificationMockData
                     ['label' => 'Week 4', 'date' => '2026-09-22', 'value' => 690000],
                 ],
             ],
-        ];
-    }
-
-    /** Compact colored chips for the Overview's "Most earned badges" card. */
-    public static function overviewMostEarnedBadges(): array
-    {
-        return [
-            ['name' => 'First Step', 'icon' => 'footprints', 'color' => 'amber'],
-            ['name' => 'Course Finisher', 'icon' => 'graduation-cap', 'color' => 'green'],
-            ['name' => 'Fast Learner', 'icon' => 'zap', 'color' => 'pink'],
-            ['name' => 'Knowledge Seeker', 'icon' => 'search', 'color' => 'blue'],
-            ['name' => 'Quiz Master', 'icon' => 'star', 'color' => 'violet'],
         ];
     }
 

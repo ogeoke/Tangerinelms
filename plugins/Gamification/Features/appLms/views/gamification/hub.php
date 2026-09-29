@@ -5,7 +5,9 @@ use Plugin\Gamification\Support\GamificationMockData;
 
 // Learner Hub: level / XP card, compact summary cards, then a 2/3 + 1/3 grid
 // (Featured Challenge, Seven-Day Streak, Recent Activity | Mini Leaderboard,
-// Recent Badges). Every value comes from GamificationMockData::learnerHub();
+// Recent Badges). Level, balance, level progress, badges and achievements
+// are the learner's stored data (M5); the rest still comes from
+// GamificationMockData::learnerHub() until its milestone;
 // a section whose module is switched off arrives as false / null / [] and is
 // left out, and empty data gets a short empty state instead.
 $gmfTitle = 'Hub';
@@ -199,7 +201,11 @@ $challengePct = static fn(array $c): int => $c['target'] ? (int)min(100, round($
                 <ul class="gmf-hub-badges">
                     <?php foreach ($recentBadges as $badge): ?>
                         <li class="gmf-hub-badge">
-                            <span class="gmf-hub-badge__icon gmf-pastel-<?= gmf_e($badge['tone']) ?>" aria-hidden="true"><i data-lucide="<?= gmf_e($badge['icon']) ?>"></i></span>
+                            <?php if (!empty($badge['artwork_url'])): ?>
+                                <span class="gmf-hub-badge__icon gmf-has-artwork" aria-hidden="true"><img src="<?= gmf_e($badge['artwork_url']) ?>" alt=""></span>
+                            <?php else: ?>
+                                <span class="gmf-hub-badge__icon gmf-pastel-<?= gmf_e($badge['tone']) ?>" aria-hidden="true"><i data-lucide="<?= gmf_e($badge['icon']) ?>"></i></span>
+                            <?php endif; ?>
                             <span class="gmf-hub-badge__name" title="<?= gmf_e($badge['name']) ?>"><?= gmf_e($badge['name']) ?></span>
                             <span class="gmf-hub-badge__rarity"><?= gmf_e($badge['rarity']) ?></span>
                         </li>

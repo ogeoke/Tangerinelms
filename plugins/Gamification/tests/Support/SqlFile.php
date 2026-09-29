@@ -22,7 +22,13 @@ final class SqlFile
     /** @return string[] the executable statements, in order */
     public static function statements(string $driver, string $step): array
     {
-        $content = (string)file_get_contents(self::path($driver, $step));
+        return self::statementsOf(self::path($driver, $step));
+    }
+
+    /** @return string[] the executable statements of any SQL file, split like the Plugin Manager does */
+    public static function statementsOf(string $file): array
+    {
+        $content = (string)file_get_contents($file);
         $content = preg_replace(self::CORE_COMMENT_REGEX, '', $content);
         $out = [];
         foreach (preg_split(self::CORE_SPLIT_REGEX, $content) as $sql) {

@@ -32,9 +32,13 @@ Suites (`--testsuite unit|schema|infrastructure`):
 
 | Suite | Needs | Covers |
 |---|---|---|
-| `unit` | nothing | `SqlValue`, `Db` SQL generation and template rules, `TenantScope`, `RequestGuard`, `GuardedInput`, and the Forma adapters (against recording stubs, in a separate process) |
-| `schema` | database for the integration part | `db/*.sql`: importer compatibility, install/update/uninstall, constraints, per-tenant uniqueness |
-| `infrastructure` | database | `Db` on a real server: typed round-trips, injection-shaped input, tenant isolation, transactions |
+| `unit` | nothing (GD for the artwork tests) | `SqlValue`, `Db` SQL generation and template rules, `TenantScope`, `RequestGuard`, `GuardedInput`, the Forma adapters (against recording stubs, in a separate process), settings / terminology, reward requests, the XP invariant scan, and badge artwork uploads (valid images and hostile files) |
+| `schema` | database for the integration part | `db/*.sql`: importer compatibility, install/update/uninstall, constraints, per-tenant uniqueness, and the upgrade of an M4 install (`fixtures/m4`, a verbatim copy of the committed M4 `install.sql`) |
+| `infrastructure` | database | `Db` on a real server (typed round-trips, injection-shaped input, tenant isolation, transactions), Settings, RewardEngine, and the M5 catalogs: levels, badges (+ artwork lifecycle), achievements, grants / unlocks, the admin write handlers (security matrix), learner views and Overview metrics |
+
+Concurrency tests start separate PHP processes with their own connections
+(`Support/reward-worker.php`, `Support/grant-worker.php`) that begin at the same
+instant, so their transactions really overlap.
 
 ## Database configuration
 

@@ -2,7 +2,13 @@
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
+use Plugin\Gamification\Admin\BadgePresenter;
+use Plugin\Gamification\Infrastructure\Db;
 use Plugin\Gamification\Infrastructure\TenantScopeException;
+use Plugin\Gamification\Services\BadgeCatalogService;
+use Plugin\Gamification\Services\LearnerCatalogService;
+use Plugin\Gamification\Services\LevelCatalogService;
+use Plugin\Gamification\Services\TerminologyService;
 use Plugin\Gamification\Services\SettingsService;
 use Plugin\Gamification\Support\GamificationMockData;
 
@@ -40,19 +46,53 @@ class GamificationLmsController extends LmsController
         return _plugins_ . '/Gamification/Features/appLms/views';
     }
 
+    /**
+     * Hub. Level, balance, level progress, badges and achievements are the
+     * learner's stored data (M5); rank, streak, challenges, recent activity
+     * and the mini leaderboard are still the Phase 2 preview until their
+     * milestones.
+     */
     public function hub()
     {
-        $this->render('hub', $this->learnerContext('hub') + GamificationMockData::learnerHub());
+        $userId = $this->userId();
+        LevelCatalogService::current()->ensureDefaults();
+        $learner = $this->learnerCatalog();
+        $hub = GamificationMockData::learnerHub();
+        $progress = $learner->level($userId);
+        $counts = $learner->counts($userId);
+        $hub['learner']['xp'] = $progress['xp'];
+        $hub['level'] = $progress['level'];
+        $hub['nextLevel'] = $progress['next'];
+        $hub['levelProgress'] = $progress['percent'];
+        $hub['badgeCount'] = $counts['badges'];
+        $hub['badgesThisMonth'] = $counts['badges_this_month'];
+        $hub['recentBadges'] = $learner->recentBadges($userId, 4, TerminologyService::current());
+        if ($hub['achievementCount'] !== null) {
+            $hub['achievementCount'] = $counts['achievements'];
+            $hub['achievementsThisMonth'] = $counts['achievements_this_month'];
+        }
+        $this->render('hub', $this->learnerContext('hub') + $hub);
     }
 
     public function achievements()
     {
-        $this->render('achievements', $this->learnerContext('achievements') + ['achievements' => GamificationMockData::achievements()]);
+        $this->render('achievements', $this->learnerContext('achievements') + ['achievements' => $this->learnerCatalog()->achievements($this->userId())]);
     }
 
     public function badges()
     {
-        $this->render('badges', $this->learnerContext('badges') + GamificationMockData::learnerBadgeGallery());
+        $this->render('badges', $this->learnerContext('badges') + $this->learnerCatalog()->badgeGallery($this->userId(), TerminologyService::current()));
+    }
+
+    private function learnerCatalog(): LearnerCatalogService
+    {
+        return new LearnerCatalogService(Db::current(), BadgeCatalogService::current(), BadgePresenter::filesBaseUrl());
+    }
+
+    /** The signed-in learner (init() already refused anonymous users). */
+    private function userId(): int
+    {
+        return (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
     }
 
     public function challenges()

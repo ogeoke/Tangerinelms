@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS learning_gamification_levels (
     archived_by INT NULL,
     tenant_uq INT AS (COALESCE(tenant_id, -1)) STORED,
     UNIQUE KEY gmf_levels_number (tenant_uq, level_number),
+    UNIQUE KEY gmf_levels_threshold (tenant_uq, min_xp),
     KEY gmf_levels_min_xp (tenant_id, is_active, min_xp),
     KEY gmf_levels_tenant (tenant_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -246,6 +247,10 @@ CREATE TABLE IF NOT EXISTS learning_gamification_user_badges (
     revoked_at DATETIME NULL,
     revoked_by INT NULL,
     revoke_reason VARCHAR(500) NULL,
+    grant_seq INT NOT NULL DEFAULT 1,
+    grant_key CHAR(64) NULL,
+    UNIQUE KEY gmf_user_badges_seq (badge_id, user_id, grant_seq),
+    UNIQUE KEY gmf_user_badges_key (grant_key),
     KEY gmf_user_badges_user (user_id, badge_id),
     KEY gmf_user_badges_badge (tenant_id, badge_id, awarded_at),
     KEY gmf_user_badges_tenant (tenant_id),
@@ -552,6 +557,30 @@ CREATE TABLE IF NOT EXISTS learning_gamification_quiz_answers (
     CONSTRAINT gmf_fk_quiz_answers_question FOREIGN KEY (question_id) REFERENCES learning_gamification_quiz_questions (id),
     CONSTRAINT gmf_fk_quiz_answers_option FOREIGN KEY (option_id) REFERENCES learning_gamification_quiz_options (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Columns and indexes added after a table was first released (M5). Guarded, so each
+-- runs once: they upgrade tables made by an earlier version (on SQL Server they
+-- also create those indexes on a fresh install - see the CREATE TABLE blocks).
+SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_user_badges ADD COLUMN grant_seq INT NOT NULL DEFAULT 1', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_user_badges' AND column_name = 'grant_seq');
+PREPARE gmf_stmt FROM @gmf_sql;
+EXECUTE gmf_stmt;
+DEALLOCATE PREPARE gmf_stmt;
+SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_user_badges ADD COLUMN grant_key CHAR(64) NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_user_badges' AND column_name = 'grant_key');
+PREPARE gmf_stmt FROM @gmf_sql;
+EXECUTE gmf_stmt;
+DEALLOCATE PREPARE gmf_stmt;
+SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_levels ADD UNIQUE KEY gmf_levels_threshold (tenant_uq, min_xp)', 'DO 0') FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_levels' AND index_name = 'gmf_levels_threshold');
+PREPARE gmf_stmt FROM @gmf_sql;
+EXECUTE gmf_stmt;
+DEALLOCATE PREPARE gmf_stmt;
+SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_user_badges ADD UNIQUE KEY gmf_user_badges_seq (badge_id, user_id, grant_seq)', 'DO 0') FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_user_badges' AND index_name = 'gmf_user_badges_seq');
+PREPARE gmf_stmt FROM @gmf_sql;
+EXECUTE gmf_stmt;
+DEALLOCATE PREPARE gmf_stmt;
+SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_user_badges ADD UNIQUE KEY gmf_user_badges_key (grant_key)', 'DO 0') FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_user_badges' AND index_name = 'gmf_user_badges_key');
+PREPARE gmf_stmt FROM @gmf_sql;
+EXECUTE gmf_stmt;
+DEALLOCATE PREPARE gmf_stmt;
 
 -- Seeds for the Enterprise tenant (tenant_id IS NULL). Cloud tenants are seeded
 -- by the plugin on first use. Only missing rows are inserted, so admin changes

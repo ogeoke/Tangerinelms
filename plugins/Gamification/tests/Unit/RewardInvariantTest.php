@@ -12,7 +12,11 @@ use PHPUnit\Framework\TestCase;
  */
 final class RewardInvariantTest extends TestCase
 {
+    /** Re-projects learner levels after a ladder change; checked by testLevelProjectionOnlyWritesTheLevel. */
+    private const PROJECTION = 'src/Repositories/LevelProjectionRepository.php';
+
     private const ALLOWED = [
+        self::PROJECTION,
         'src/Services/RewardEngine.php',
         'src/Repositories/XpLedgerRepository.php',
         'src/Repositories/UserStateRepository.php',
@@ -48,5 +52,24 @@ final class RewardInvariantTest extends TestCase
             }
         }
         $this->assertSame([], $violations, 'XP may only change through RewardEngine');
+    }
+
+    /**
+     * The level re-projection after a ladder change is the only other code
+     * that updates user_state, and it may set nothing but level_id and
+     * updated_at: never a balance, lifetime total, streak or the ledger.
+     */
+    public function testLevelProjectionOnlyWritesTheLevel(): void
+    {
+        $code = (string)file_get_contents(dirname(__DIR__, 2) . '/' . self::PROJECTION);
+        $this->assertDoesNotMatchRegularExpression('/xp_ledger|XpLedgerRepository|UserStateRepository|->insert\(|->update\(|DELETE|INSERT/i', $code);
+        preg_match_all('/UPDATE \{user_state\} SET (.*?) WHERE/', $code, $m);
+        $this->assertNotEmpty($m[1], 'the projection updates user_state');
+        foreach ($m[1] as $assignments) {
+            foreach (array_map('trim', explode(',', $assignments)) as $assignment) {
+                $this->assertMatchesRegularExpression('/^(level_id|updated_at) = /', $assignment, 'only level_id / updated_at may be set');
+            }
+        }
+        $this->assertSame(substr_count($code, '->execute('), count($m[1]), 'every statement is a user_state level update');
     }
 }

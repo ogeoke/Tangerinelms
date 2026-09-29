@@ -9,7 +9,7 @@ include __DIR__ . '/partials/_stat-cards.php';
 
 $achievementCount = count($achievements);
 ?>
-<section class="gmf-card gmf-manage-card" aria-labelledby="gmf-achievements-title">
+<section class="gmf-card gmf-manage-card" aria-labelledby="gmf-achievements-title" data-gmf-catalog-endpoint="index.php?r=adm/gamification/achievements" data-gmf-csrf="<?= gmf_e($csrfToken) ?>">
     <div class="gmf-card__header gmf-manage-card__header">
         <div>
             <h3 id="gmf-achievements-title">Achievements</h3>
@@ -54,56 +54,7 @@ $achievementCount = count($achievements);
             </tr>
             </thead>
             <tbody>
-            <?php foreach ($achievements as $a): ?>
-                <?php
-                $active = $a['status'] === 'Active';
-                $badge = $a['badge'] !== null ? ($badgesByName[$a['badge']] ?? null) : null;
-                ?>
-                <tr data-gmf-achievement-row
-                    data-status="<?= $active ? 'active' : 'disabled' ?>"
-                    data-search="<?= gmf_e(strtolower(implode(' ', [$a['name'], $a['description'], (string)$a['badge'], $a['target_unit']]))) ?>"
-                    data-gmf-achievement-config="<?= gmf_e(json_encode(\Plugin\Gamification\Support\GamificationMockData::achievementEditorConfig($a))) ?>">
-                    <td data-label="Achievement">
-                        <div class="gmf-icon-cell">
-                            <span class="gmf-icon-cell__icon gmf-pastel-<?= gmf_e($a['tone']) ?>"><i data-lucide="<?= gmf_e($a['icon']) ?>" aria-hidden="true"></i></span>
-                            <div class="gmf-cell-stack">
-                                <strong><?= gmf_e($a['name']) ?></strong>
-                                <span><?= gmf_e($a['description']) ?></span>
-                            </div>
-                        </div>
-                    </td>
-                    <td data-label="Target"><div class="gmf-cell-stack gmf-cell-stack--figure"><strong><?= number_format($a['target']) ?></strong><span><?= gmf_e($a['target_unit']) ?></span></div></td>
-                    <td data-label="Reward" class="gmf-cell-figure">+<?= gmf_e(\Plugin\Gamification\Support\GamificationMockData::formatXp($a['xp_reward'])) ?></td>
-                    <td data-label="Badge">
-                        <?php if ($badge): ?>
-                            <div class="gmf-icon-cell gmf-achievement-badge">
-                                <span class="gmf-achievement-badge__icon gmf-pastel-<?= gmf_e($badge['tone']) ?>"><i data-lucide="<?= gmf_e($badge['icon']) ?>" aria-hidden="true"></i></span>
-                                <span><?= gmf_e($badge['name']) ?></span>
-                            </div>
-                        <?php else: ?>
-                            <span class="gmf-muted" aria-label="No badge">&mdash;</span>
-                        <?php endif; ?>
-                    </td>
-                    <td data-label="Learners Unlocked"><div class="gmf-cell-stack"><strong><?= number_format($a['unlocked_count']) ?></strong><span><?= (int)$a['unlocked_pct'] ?>% of learners</span></div></td>
-                    <td data-label="Status"><span class="gmf-chip gmf-chip--dot <?= gmf_status_class($a['status']) ?>" data-gmf-achievement-status-pill><?= gmf_e($a['status']) ?></span></td>
-                    <td data-label="Actions" class="gmf-table__actions-col">
-                        <div class="gmf-table-actions">
-                            <button type="button" class="gmf-btn gmf-btn--ghost gmf-btn--sm" data-gmf-open-modal="gmf-modal-achievement" aria-label="Edit <?= gmf_e($a['name']) ?>">Edit</button>
-                            <div class="gmf-row-menu-wrap">
-                                <button type="button" class="gmf-btn gmf-btn--ghost gmf-btn--sm gmf-btn--icon" data-gmf-row-menu-trigger aria-haspopup="true" aria-expanded="false" aria-label="More actions for <?= gmf_e($a['name']) ?>"><i data-lucide="ellipsis-vertical" aria-hidden="true"></i></button>
-                                <ul class="dropdown-menu gmf-row-menu" role="menu" aria-label="More actions for <?= gmf_e($a['name']) ?>">
-                                    <li role="none">
-                                        <button type="button" class="dropdown-item w-p100" role="menuitem" data-gmf-open-modal="gmf-modal-achievement" data-gmf-achievement-duplicate><i data-lucide="copy" aria-hidden="true"></i> <span>Duplicate</span></button>
-                                    </li>
-                                    <li role="none">
-                                        <button type="button" class="dropdown-item w-p100" role="menuitem" data-gmf-achievement-action="toggle-status"><i data-lucide="<?= $active ? 'pause' : 'play' ?>" aria-hidden="true"></i> <span><?= $active ? 'Disable' : 'Enable' ?></span></button>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
+            <?php include __DIR__ . '/partials/_achievement-rows.php'; ?>
             </tbody>
         </table>
     </div>
@@ -119,11 +70,11 @@ $achievementCount = count($achievements);
 <?php
 // One editor for Create, Edit and Duplicate (initAchievementForm in
 // gamification-admin.js switches the title/subtitle/button and fills the
-// form). Progress types, scope options, courses, levels and badges all
-// come from the shared mock catalogs.
+// form). Progress types and scope options come from AchievementOptions;
+// levels and badges are the tenant's own (option values are their ids).
 gmf_modal_open('gmf-modal-achievement', 'Create Achievement', 'Define a milestone learners can progress towards and unlock.', 'xl', 'gmf-modal--editor gmf-modal--achievement-editor');
-$badgeData = array_map(static fn($b) => ['name' => $b['name'], 'icon' => $b['icon'], 'tone' => $b['tone'], 'category' => $b['category']], $badges);
-$levelData = array_map(static fn($l) => ['number' => $l['number'], 'name' => $l['name']], $levels);
+$badgeData = array_map(static fn($b) => ['id' => (string)$b['id'], 'name' => $b['name'], 'icon' => $b['icon'], 'tone' => $b['tone'], 'category' => $b['category']], $badges);
+$levelData = array_map(static fn($l) => ['id' => (string)$l['id'], 'number' => (int)$l['level_number'], 'name' => $l['name']], $levels);
 ?>
 <form class="gmf-achievement-editor" id="gmf-achievement-form" data-gmf-achievement-form novalidate
       data-progress-types="<?= gmf_e(json_encode($progressTypes)) ?>"
@@ -208,7 +159,7 @@ $levelData = array_map(static fn($l) => ['number' => $l['number'], 'name' => $l[
             <div class="gmf-field" data-gmf-ach-target-level hidden>
                 <label for="gmf-ach-level">Target level <span class="gmf-required" aria-hidden="true">*</span></label>
                 <select id="gmf-ach-level" name="level" aria-describedby="gmf-ach-level-help gmf-ach-level-error">
-                    <?php foreach ($levels as $level): ?><option value="<?= (int)$level['number'] ?>"><?= gmf_e($level['name']) ?> &mdash; Level <?= (int)$level['number'] ?></option><?php endforeach; ?>
+                    <?php foreach ($levels as $level): ?><option value="<?= (int)$level['id'] ?>"><?= gmf_e($level['name']) ?> &mdash; Level <?= (int)$level['level_number'] ?><?= $level['active'] ? '' : ' (disabled)' ?></option><?php endforeach; ?>
                 </select>
                 <small id="gmf-ach-level-help">The level learners must reach.</small>
                 <p class="gmf-field-error" id="gmf-ach-level-error" hidden></p>
@@ -221,14 +172,6 @@ $levelData = array_map(static fn($l) => ['number' => $l['number'], 'name' => $l[
                     <?php foreach ($scopeOptions['course'] as $o): ?><option value="<?= gmf_e($o['value']) ?>"><?= gmf_e($o['label']) ?></option><?php endforeach; ?>
                 </select>
                 <small id="gmf-ach-course-scope-help">Which courses should be counted.</small>
-                <div class="gmf-ach-subfield" data-gmf-ach-sub="specific" hidden>
-                    <label class="gmf-sr-only" for="gmf-ach-course">Course</label>
-                    <select id="gmf-ach-course" name="course" data-gmf-ach-scope-value><?php foreach ($courses as $c): ?><option><?= gmf_e($c) ?></option><?php endforeach; ?></select>
-                </div>
-                <div class="gmf-ach-subfield" data-gmf-ach-sub="category" hidden>
-                    <label class="gmf-sr-only" for="gmf-ach-course-category">Course category</label>
-                    <select id="gmf-ach-course-category" name="course_category" data-gmf-ach-scope-value><?php foreach ($scopeOptions['course_categories'] as $c): ?><option><?= gmf_e($c) ?></option><?php endforeach; ?></select>
-                </div>
             </div>
             <div class="gmf-field" data-gmf-ach-scope="object" hidden>
                 <label for="gmf-ach-object-scope">Learning object scope</label>
@@ -238,11 +181,8 @@ $levelData = array_map(static fn($l) => ['number' => $l['number'], 'name' => $l[
                 <small id="gmf-ach-object-scope-help">Which learning objects should be counted.</small>
                 <div class="gmf-ach-subfield" data-gmf-ach-sub="type" hidden>
                     <label class="gmf-sr-only" for="gmf-ach-object-type">Object type</label>
-                    <select id="gmf-ach-object-type" name="object_type" data-gmf-ach-scope-value><?php foreach ($scopeOptions['object_types'] as $t): ?><option><?= gmf_e($t) ?></option><?php endforeach; ?></select>
-                </div>
-                <div class="gmf-ach-subfield" data-gmf-ach-sub="course" hidden>
-                    <label class="gmf-sr-only" for="gmf-ach-object-course">Course</label>
-                    <select id="gmf-ach-object-course" name="object_course" data-gmf-ach-scope-value><?php foreach ($courses as $c): ?><option><?= gmf_e($c) ?></option><?php endforeach; ?></select>
+                    <select id="gmf-ach-object-type" name="object_type" data-gmf-ach-scope-value aria-describedby="gmf-ach-object-type-error"><?php foreach ($objectTypes as $key => $label): ?><option value="<?= gmf_e($key) ?>"><?= gmf_e($label) ?></option><?php endforeach; ?></select>
+                    <p class="gmf-field-error" id="gmf-ach-object-type-error" hidden></p>
                 </div>
             </div>
             <div class="gmf-field" data-gmf-ach-scope="assessment" hidden>
@@ -264,7 +204,8 @@ $levelData = array_map(static fn($l) => ['number' => $l['number'], 'name' => $l[
                 </select>
                 <div class="gmf-ach-subfield" data-gmf-ach-sub="specific" hidden>
                     <label class="gmf-sr-only" for="gmf-ach-scope-badge">Badge</label>
-                    <select id="gmf-ach-scope-badge" name="scope_badge" data-gmf-ach-scope-value><?php foreach ($badges as $b): ?><option><?= gmf_e($b['name']) ?></option><?php endforeach; ?></select>
+                    <select id="gmf-ach-scope-badge" name="scope_badge" data-gmf-ach-scope-value aria-describedby="gmf-ach-scope-badge-error"><?php foreach ($badges as $b): ?><option value="<?= (int)$b['id'] ?>"><?= gmf_e($b['name']) ?></option><?php endforeach; ?></select>
+                    <p class="gmf-field-error" id="gmf-ach-scope-badge-error" hidden></p>
                 </div>
                 <div class="gmf-ach-subfield" data-gmf-ach-sub="category" hidden>
                     <label class="gmf-sr-only" for="gmf-ach-badge-category">Badge category</label>
@@ -303,10 +244,11 @@ $levelData = array_map(static fn($l) => ['number' => $l['number'], 'name' => $l[
                     <span class="gmf-select-icon__icon" data-gmf-ach-badge-icon aria-hidden="true"></span>
                     <select id="gmf-ach-badge" name="badge" aria-describedby="gmf-ach-badge-help">
                         <option value="">No badge</option>
-                        <?php foreach ($badges as $b): ?><option value="<?= gmf_e($b['name']) ?>"><?= gmf_e($b['name']) ?></option><?php endforeach; ?>
+                        <?php foreach ($badges as $b): ?><option value="<?= (int)$b['id'] ?>"><?= gmf_e($b['name']) ?><?= $b['status'] === 'Active' ? '' : ' (disabled)' ?></option><?php endforeach; ?>
                     </select>
                 </div>
                 <small id="gmf-ach-badge-help">Select a badge to award when this achievement is unlocked.</small>
+                <p class="gmf-field-error" id="gmf-ach-badge-error" hidden></p>
             </div>
         </div>
     </section>

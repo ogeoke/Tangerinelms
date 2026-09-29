@@ -231,6 +231,27 @@
             document.querySelectorAll('[data-gmf-context]').forEach(function (el) {
                 el.textContent = 'vs ' + period.label.toLowerCase();
             });
+            // Real KPIs (badges awarded, achievements unlocked): the stored
+            // count for the period and its change vs the previous period -
+            // never scaled. No trend when there is nothing to compare with.
+            document.querySelectorAll('[data-gmf-kpi-real]').forEach(function (el) {
+                var real = JSON.parse(el.getAttribute('data-gmf-kpi-real'));
+                el.textContent = Number(real.values[periodKey] || 0).toLocaleString();
+                var card = el.closest('.gmf-kpi-card');
+                var strong = card.querySelector('[data-gmf-kpi-real-trend]');
+                var trend = real.trends[periodKey];
+                var context = card.querySelector('[data-gmf-context]');
+                strong.hidden = trend === null || trend === undefined;
+                if (strong.hidden) {
+                    context.textContent = 'No earlier activity to compare';
+                    return;
+                }
+                strong.classList.toggle('is-down', trend < 0);
+                strong.querySelector('span').textContent = Math.abs(trend);
+                var icon = strong.querySelector('[data-lucide], svg');
+                if (icon) icon.outerHTML = '<i data-lucide="' + (trend < 0 ? 'arrow-down' : 'arrow-up') + '" aria-hidden="true"></i>';
+                window.Gamification.refreshIcons();
+            });
         }
 
         trigger.addEventListener('click', function (event) {

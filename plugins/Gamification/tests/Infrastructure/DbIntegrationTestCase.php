@@ -110,7 +110,7 @@ abstract class DbIntegrationTestCase extends TestCase
         $db = $this->db(self::TENANT_A);
         $number = $this->nextLevel($db);
         $name = "Pro'); DELETE FROM learning_gamification_levels; --";
-        $id = $db->insert('levels', ['level_number' => $number, 'name' => $name, 'min_xp' => 10]);
+        $id = $db->insert('levels', ['level_number' => $number, 'name' => $name, 'min_xp' => 500000 + $number]);
         $this->assertSame($name, $this->rawRow('levels', $id)['name']);
         $this->assertSame(0, (int)$db->scalar('SELECT COUNT(*) FROM {levels} WHERE {tenant} AND name = :n', ['n' => "' OR 1=1 --"]), 'OR 1=1 is just a string');
         $this->assertSame(0, count($db->select('SELECT id FROM {levels} WHERE {tenant} AND name = :n', ['n' => "x' UNION SELECT id FROM learning_gamification_settings --"])));
@@ -172,7 +172,9 @@ abstract class DbIntegrationTestCase extends TestCase
         $ids = [];
         foreach (['a' => self::TENANT_A, 'b' => self::TENANT_B, 'e' => null] as $key => $tenant) {
             $db = $this->db($tenant);
-            $ids[$key] = $db->insert('levels', ['level_number' => $this->nextLevel($db), 'name' => 'iso-' . $key, 'min_xp' => 999000]);
+            // Thresholds are unique per tenant: every fixture row gets its own (>= 900000).
+            $number = $this->nextLevel($db);
+            $ids[$key] = $db->insert('levels', ['level_number' => $number, 'name' => 'iso-' . $key, 'min_xp' => 900000 + $number]);
         }
         return $ids;
     }
@@ -189,7 +191,7 @@ abstract class DbIntegrationTestCase extends TestCase
     {
         $ids = $this->seedIsolationFixtures();
         $visible = function (?int $tenant): array {
-            return array_map('intval', array_column($this->db($tenant)->select('SELECT id FROM {levels} WHERE {tenant} AND min_xp = :x', ['x' => 999000]), 'id'));
+            return array_map('intval', array_column($this->db($tenant)->select('SELECT id FROM {levels} WHERE {tenant} AND min_xp >= :x', ['x' => 900000]), 'id'));
         };
         $a = $visible(self::TENANT_A);
         $b = $visible(self::TENANT_B);
@@ -215,7 +217,8 @@ abstract class DbIntegrationTestCase extends TestCase
         $this->assertSame(0, $a->execute('DELETE FROM {levels} WHERE {tenant} AND id = :id', ['id' => $ids['b']]));
         $this->assertSame(0, $this->db(null)->update('levels', ['name' => 'hacked'], 'id = :id', ['id' => $ids['a']]), 'Enterprise cannot modify tenant rows');
         $this->assertSame('iso-b', $this->rawRow('levels', $ids['b'])['name']);
-        $this->assertSame(999000, (int)$this->rawRow('levels', $ids['b'])['min_xp']);
+        $this->assertGreaterThanOrEqual(900000, (int)$this->rawRow('levels', $ids['b'])['min_xp']);
+        $this->assertSame((int)$this->rawRow('levels', $ids['b'])['level_number'] + 900000, (int)$this->rawRow('levels', $ids['b'])['min_xp'], 'min_xp unchanged by the refused increment');
         $this->assertSame('iso-e', $this->rawRow('levels', $ids['e'])['name']);
         $this->assertSame('iso-a', $this->rawRow('levels', $ids['a'])['name']);
 

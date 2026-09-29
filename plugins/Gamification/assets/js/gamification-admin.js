@@ -14,6 +14,55 @@
         window.Gamification.toast({ type: 'demo', title: message, message: DEMO_MESSAGE });
     }
 
+    // ------------------------------------------------------- Catalog writes
+    // Levels, Badges and Achievements save for real (M5). Each page's card
+    // carries its endpoint (data-gmf-catalog-endpoint, the page's own route)
+    // and the CSRF signature (data-gmf-csrf). The server checks the manage
+    // permission and the signature, validates everything again and answers
+    // JSON: { ok, message, html (re-rendered rows) } or { ok: false, error,
+    // fields }. `fields` may be a FormData (file uploads) or a plain object.
+    function catalogPost(card, fields) {
+        var token = card.getAttribute('data-gmf-csrf') || '';
+        var data = fields instanceof FormData ? fields : new FormData();
+        if (!(fields instanceof FormData)) {
+            Object.keys(fields).forEach(function (key) {
+                var value = fields[key];
+                data.append(key, value === true ? '1' : value === false ? '0' : value === null || value === undefined ? '' : String(value));
+            });
+        }
+        data.append('authentic_request', token);
+        return window.fetch(card.getAttribute('data-gmf-catalog-endpoint'), {
+            method: 'POST',
+            body: data,
+            credentials: 'same-origin',
+            headers: { 'X-Signature': token, 'Accept': 'application/json' }
+        }).then(function (response) {
+            return response.json().catch(function () { return { ok: false }; }).then(function (body) {
+                return { status: response.status, body: body || {} };
+            });
+        }, function () {
+            return { status: 0, body: { ok: false, error: 'Check your connection and try again.' } };
+        });
+    }
+
+    // Error toast for a refused / failed write (field errors are shown by the form).
+    function catalogFailed(result, title) {
+        var body = result.body || {};
+        window.Gamification.toast({ type: 'error', title: title, message: body.error || 'Please try again.' });
+    }
+
+    // Confirmation for destructive actions (SweetAlert2 when the LMS loads it).
+    function confirmDanger(title, text, button) {
+        if (typeof window.Swal !== 'undefined') {
+            return window.Swal.fire({
+                title: title, text: text, icon: 'warning', showCancelButton: true,
+                confirmButtonText: button, cancelButtonText: 'Cancel', buttonsStyling: false,
+                customClass: { confirmButton: 'gmf-btn gmf-btn--danger gmf-btn--sm', cancelButton: 'gmf-btn gmf-btn--ghost gmf-btn--sm' },
+            }).then(function (result) { return !!result.isConfirmed; });
+        }
+        return Promise.resolve(window.confirm(title + '\n\n' + text));
+    }
+
     // ----------------------------------------------------------- Rule builder
     // Single-screen WHEN / IF / THEN builder shared by "New Rule" and each
     // row's "Edit". Everything it offers (events, condition fields and their
@@ -3378,15 +3427,17 @@
     }
 
     // ------------------------------------------------------------ Levels table
-    // Level Ladder card: search, client-side pagination, reorder and the
-    // per-row menu (Duplicate, Disable/Enable). Phase 2 mock behaviour only.
-    // Reordering moves a level (name, icon, description, status) up or down
-    // the ladder while each rung keeps its number and XP threshold, so the
-    // thresholds always climb. The level form's data-levels is kept in sync
-    // so its validation checks the current ladder.
+    // Level Ladder card: search, client-side pagination and the row actions.
+    // Every change is saved on the server (move, enable/disable, delete),
+    // which answers with the stored ladder re-rendered (the same PHP row
+    // partial as the page), so the table always shows what was saved.
+    // Ordering is the threshold: "Move up/down" swaps a level's threshold
+    // with its neighbour. The level form's data-levels is kept in sync so
+    // its client-side checks see the current ladder.
     function initLevelsTable() {
         var table = document.querySelector('[data-gmf-levels-table]');
         if (!table) return;
+        var card = table.closest('[data-gmf-catalog-endpoint]');
         var tbody = table.tBodies[0];
         var searchInput = document.getElementById('gmf-levels-search');
         var wrap = document.querySelector('[data-gmf-levels-wrap]');
@@ -3398,7 +3449,7 @@
         var perPage = parseInt(table.getAttribute('data-per-page'), 10) || 10;
         var page = 1;
         var rowMenu = getRowMenu();
-        var esc = window.Gamification.escapeHtml;
+        var busy = false;
 
         function rows() {
             return [].slice.call(tbody.querySelectorAll('tr[data-gmf-level-row]'));
@@ -3407,13 +3458,6 @@
         function config(row) {
             return JSON.parse(row.getAttribute('data-gmf-level-config'));
         }
-
-        // Rungs (number, threshold, formatted threshold) by position, taken
-        // from the initial order - they never move.
-        var rungs = rows().map(function (row) {
-            var c = config(row);
-            return { number: c.number, min_xp: c.min_xp, label: row.getAttribute('data-gmf-level-xp-label') };
-        });
 
         function matches(row, query) {
             if (!query) return true;
@@ -3442,62 +3486,55 @@
             renderPager(pager, page, pages);
         }
 
-        // Re-applies each position's rung and the per-row labels/states
-        // after a reorder or status change.
-        function syncLadder() {
-            var all = rows();
-            all.forEach(function (row, index) {
-                var c = config(row);
-                var rung = rungs[index];
-                c.number = rung.number;
-                c.min_xp = rung.min_xp;
-                row.setAttribute('data-gmf-level-config', JSON.stringify(c));
-                row.setAttribute('data-gmf-level-xp-label', rung.label);
-                row.querySelector('[data-gmf-level-number]').textContent = rung.number;
-                row.querySelector('[data-gmf-level-xp]').textContent = rung.label;
-                row.querySelector('[data-gmf-level-move="up"]').disabled = index === 0;
-                row.querySelector('[data-gmf-level-move="down"]').disabled = index === all.length - 1;
-                var toggle = row.querySelector('[data-gmf-level-action="toggle-status"]');
-                // Every learner starts on the first level, so it can't be disabled.
-                var lockFirst = index === 0 && c.active;
-                toggle.disabled = lockFirst;
-                if (lockFirst) toggle.setAttribute('title', 'The first level can’t be disabled — every learner starts here.');
-                else toggle.removeAttribute('title');
+        // Replaces the rows with the server's stored ladder.
+        function apply(body) {
+            tbody.innerHTML = body.html || '';
+            if (levelForm && body.ladder) levelForm.setAttribute('data-levels', JSON.stringify(body.ladder));
+            window.Gamification.refreshIcons();
+            render();
+        }
+
+        function send(fields, title, done) {
+            if (busy) return;
+            busy = true;
+            rowMenu.close();
+            catalogPost(card, fields).then(function (result) {
+                busy = false;
+                if (result.status === 200 && result.body.ok) {
+                    apply(result.body);
+                    if (done) done(result.body);
+                    return;
+                }
+                catalogFailed(result, title);
             });
-            if (levelForm) {
-                levelForm.setAttribute('data-levels', JSON.stringify(all.map(function (row) {
-                    var c = config(row);
-                    return { id: c.id, number: c.number, min_xp: c.min_xp };
-                })));
-            }
         }
 
         function move(row, direction) {
-            var sibling = direction === 'up' ? row.previousElementSibling : row.nextElementSibling;
-            if (!sibling) return;
-            if (direction === 'up') tbody.insertBefore(row, sibling);
-            else tbody.insertBefore(sibling, row);
-            syncLadder();
-            render();
-            var button = row.querySelector('[data-gmf-level-move="' + direction + '"]');
-            // Keep focus on the moved level; fall back to the other arrow at the ends.
-            (button.disabled ? row.querySelector('[data-gmf-level-move="' + (direction === 'up' ? 'down' : 'up') + '"]') : button).focus();
             var c = config(row);
-            if (liveStatus) liveStatus.textContent = c.name + ' is now Level ' + c.number + '.';
+            send({ op: 'move', id: c.id, direction: direction }, 'Level not moved', function (body) {
+                var moved = rows().filter(function (r) { return config(r).id === c.id; })[0];
+                if (!moved) return;
+                var button = moved.querySelector('[data-gmf-level-move="' + direction + '"]');
+                (button.disabled ? moved.querySelector('[data-gmf-level-move="' + (direction === 'up' ? 'down' : 'up') + '"]') : button).focus();
+                if (liveStatus) liveStatus.textContent = c.name + ' is now Level ' + config(moved).number + '.';
+            });
         }
 
         function toggleStatus(row) {
             var c = config(row);
-            c.active = !c.active;
-            row.setAttribute('data-gmf-level-config', JSON.stringify(c));
-            row.setAttribute('data-gmf-level-status', c.active ? 'active' : 'disabled');
-            var pill = row.querySelector('[data-gmf-level-status-pill]');
-            pill.className = 'gmf-chip gmf-chip--status-' + (c.active ? 'active' : 'disabled');
-            pill.textContent = c.active ? 'Active' : 'Disabled';
-            var toggle = row.querySelector('[data-gmf-level-action="toggle-status"]');
-            toggle.innerHTML = '<i data-lucide="' + (c.active ? 'pause' : 'play') + '" aria-hidden="true"></i> <span>' + esc(c.active ? 'Disable' : 'Enable') + '</span>';
-            window.Gamification.refreshIcons();
-            syncLadder();
+            send({ op: 'toggle', id: c.id, active: !c.active }, c.active ? 'Level not disabled' : 'Level not enabled', function (body) {
+                window.Gamification.toast({ type: 'success', title: body.message });
+            });
+        }
+
+        function remove(row) {
+            var c = config(row);
+            confirmDanger('Delete "' + c.name + '"?', 'Learners on this level move to the level below. This can\u2019t be undone.', 'Delete').then(function (ok) {
+                if (!ok) return;
+                send({ op: 'delete', id: c.id }, 'Level not deleted', function (body) {
+                    window.Gamification.toast({ type: 'success', title: body.message });
+                });
+            });
         }
 
         table.addEventListener('click', function (event) {
@@ -3516,12 +3553,17 @@
             var action = event.target.closest('[data-gmf-level-action]');
             if (action && !action.disabled) {
                 rowMenu.close();
-                toggleStatus(action.closest('tr'));
+                var row = action.closest('tr');
+                if (action.getAttribute('data-gmf-level-action') === 'delete') remove(row);
+                else toggleStatus(row);
                 return;
             }
             // Duplicate opens the Level modal (handled by initLevelForm).
             if (event.target.closest('[data-gmf-level-duplicate]')) rowMenu.close();
         });
+
+        // A save from the level form (initLevelForm) brings the new ladder.
+        document.addEventListener('gmf:levels-saved', function (event) { apply(event.detail); });
 
         if (searchInput) searchInput.addEventListener('input', function () {
             page = 1;
@@ -3534,18 +3576,20 @@
             render();
         });
 
-        syncLadder();
         render();
     }
 
     // ---------------------------------------------------------- Badge catalog
     // Badge Catalog card: search + category + rarity filters, client-side
     // pagination (shared pager), and the per-badge menu (Duplicate,
-    // Disable/Enable). No Delete: the plan's badge lifecycle is
-    // create/edit/deactivate. Phase 2 mock behaviour only.
+    // Disable/Enable, Delete). Changes are saved on the server, which
+    // answers with the stored catalog re-rendered (the PHP tile partial)
+    // and fresh summary cards. A badge learners have earned can't be
+    // deleted (the server refuses; its menu item is disabled).
     function initBadgeCatalog() {
         var grid = document.querySelector('[data-gmf-badges-grid]');
         if (!grid) return;
+        var card = grid.closest('[data-gmf-catalog-endpoint]');
         var searchInput = document.getElementById('gmf-badges-search');
         var categorySelect = document.getElementById('gmf-badges-category');
         var raritySelect = document.getElementById('gmf-badges-rarity');
@@ -3555,7 +3599,7 @@
         var perPage = parseInt(grid.getAttribute('data-per-page'), 10) || 8;
         var page = 1;
         var rowMenu = getRowMenu();
-        var esc = window.Gamification.escapeHtml;
+        var busy = false;
 
         function items() {
             return [].slice.call(grid.querySelectorAll('[data-gmf-badge-item]'));
@@ -3584,16 +3628,27 @@
             renderPager(pager, page, pages);
         }
 
-        function toggleStatus(item) {
-            var c = JSON.parse(item.getAttribute('data-gmf-badge-config'));
-            c.active = !c.active;
-            item.setAttribute('data-gmf-badge-config', JSON.stringify(c));
-            var pill = item.querySelector('[data-gmf-badge-status-pill]');
-            pill.className = 'gmf-chip gmf-chip--status-' + (c.active ? 'active' : 'disabled');
-            pill.textContent = c.active ? 'Active' : 'Disabled';
-            var toggle = item.querySelector('[data-gmf-badge-action="toggle-status"]');
-            toggle.innerHTML = '<i data-lucide="' + (c.active ? 'pause' : 'play') + '" aria-hidden="true"></i> <span>' + esc(c.active ? 'Disable' : 'Enable') + '</span>';
+        // Replaces the tiles (and summary cards) with the server's stored catalog.
+        function apply(body) {
+            grid.innerHTML = body.html || '';
+            var stats = document.querySelector('.gmf-stat-cards');
+            if (stats && body.stats) stats.outerHTML = body.stats;
             window.Gamification.refreshIcons();
+            render();
+        }
+
+        function send(fields, title) {
+            if (busy) return;
+            busy = true;
+            catalogPost(card, fields).then(function (result) {
+                busy = false;
+                if (result.status === 200 && result.body.ok) {
+                    apply(result.body);
+                    window.Gamification.toast({ type: 'success', title: result.body.message });
+                    return;
+                }
+                catalogFailed(result, title);
+            });
         }
 
         grid.addEventListener('click', function (event) {
@@ -3605,52 +3660,25 @@
                 return;
             }
             var action = event.target.closest('[data-gmf-badge-action]');
-            if (action) {
+            if (action && !action.disabled) {
                 rowMenu.close();
-                toggleStatus(action.closest('[data-gmf-badge-item]'));
+                var c = JSON.parse(action.closest('[data-gmf-badge-item]').getAttribute('data-gmf-badge-config'));
+                if (action.getAttribute('data-gmf-badge-action') === 'delete') {
+                    confirmDanger('Delete "' + c.name + '"?', 'Nobody has earned this badge yet, so it can be removed from the catalog. This can\u2019t be undone.', 'Delete').then(function (ok) {
+                        if (ok) send({ op: 'delete', id: c.id }, 'Badge not deleted');
+                    });
+                } else {
+                    send({ op: 'toggle', id: c.id, active: !c.active }, c.active ? 'Badge not disabled' : 'Badge not enabled');
+                }
                 return;
             }
             if (event.target.closest('[data-gmf-badge-duplicate]')) rowMenu.close();
         });
 
-        // Mock save from the badge editor: update the card, or add a new one
-        // at the top of the catalog.
-        var pointLabel = grid.getAttribute('data-point-label') || window.Gamification.pointLabel(2);
-        document.addEventListener('gmf:badge-saved', function (event) {
-            var c = event.detail;
-            var item = items().filter(function (el) { return JSON.parse(el.getAttribute('data-gmf-badge-config')).id === c.id; })[0];
-            var isNew = !item;
-            if (isNew) {
-                item = items()[0].cloneNode(true);
-                item.querySelector('[data-gmf-badge-name]').id = 'gmf-badge-' + c.id + '-name';
-                item.setAttribute('aria-labelledby', 'gmf-badge-' + c.id + '-name');
-                item.querySelector('[data-gmf-badge-earned]').textContent = '0 learners earned this';
-                grid.insertBefore(item, grid.firstChild);
-            }
-            item.setAttribute('data-gmf-badge-config', JSON.stringify(c));
-            item.setAttribute('data-category', c.category);
-            item.setAttribute('data-rarity', c.rarity);
-            item.setAttribute('data-search', [c.name, c.description, c.category, c.criteria_text, c.rarity].join(' ').toLowerCase());
-            var icon = item.querySelector('[data-gmf-badge-icon]');
-            icon.className = 'gmf-badge-tile__icon gmf-pastel-' + (c.tone || 'blue');
-            icon.innerHTML = '<i data-lucide="' + esc(c.icon) + '" aria-hidden="true"></i>';
-            var rarity = item.querySelector('[data-gmf-badge-rarity]');
-            rarity.className = 'gmf-chip gmf-rarity--' + c.rarity.toLowerCase();
-            rarity.textContent = c.rarity;
-            item.querySelector('[data-gmf-badge-name]').textContent = c.name;
-            item.querySelector('[data-gmf-badge-description]').textContent = c.description;
-            item.querySelector('[data-gmf-badge-criteria]').textContent = c.criteria_text;
-            item.querySelector('[data-gmf-badge-xp]').textContent = '+' + c.xp_reward.toLocaleString('en-US') + ' ' + pointLabel;
-            item.querySelector('.gmf-badge-tile__edit').setAttribute('aria-label', 'Edit ' + c.name);
-            item.querySelector('[data-gmf-row-menu-trigger]').setAttribute('aria-label', 'More actions for ' + c.name);
-            item.querySelector('.gmf-row-menu').setAttribute('aria-label', 'More actions for ' + c.name);
-            // Reuse the status toggle to render the pill and menu label.
-            c.active = !c.active;
-            item.setAttribute('data-gmf-badge-config', JSON.stringify(c));
-            toggleStatus(item);
-            window.Gamification.refreshIcons();
-            if (isNew) page = 1;
-            render();
+        // A save from the badge editor (initBadgeForm) brings the new catalog.
+        document.addEventListener('gmf:badges-saved', function (event) {
+            if (!event.detail.editing) page = 1;
+            apply(event.detail);
         });
 
         function reset() {
@@ -3674,9 +3702,10 @@
     // ------------------------------------------------------- Achievements table
     // Admin achievement catalog: search (name, description, badge, unit) +
     // status filter + client-side paging (shared pager), and the per-row
-    // menu (Duplicate, Disable/Enable; no Delete - the plan's achievement
-    // lifecycle is create/edit/deactivate). Edit/Duplicate open the
-    // achievement editor (initAchievementForm). Phase 2 mock behaviour only.
+    // menu (Duplicate, Disable/Enable, Delete - refused by the server once
+    // any learner has history for it). Edit/Duplicate open the achievement
+    // editor (initAchievementForm). Changes are saved on the server, which
+    // answers with the rows re-rendered by the PHP row partial.
     function initAchievementsTable() {
         var table = document.querySelector('[data-gmf-achievements-table]');
         if (!table) return;
@@ -3689,7 +3718,8 @@
         var perPage = parseInt(table.getAttribute('data-per-page'), 10) || 6;
         var page = 1;
         var rowMenu = getRowMenu();
-        var esc = window.Gamification.escapeHtml;
+        var card = table.closest('[data-gmf-catalog-endpoint]');
+        var busy = false;
 
         function rows() {
             return [].slice.call(table.querySelectorAll('tbody tr[data-gmf-achievement-row]'));
@@ -3714,19 +3744,33 @@
             renderPager(pager, page, pages);
         }
 
-        function toggleStatus(row) {
-            var c = JSON.parse(row.getAttribute('data-gmf-achievement-config'));
-            c.active = !c.active;
-            row.setAttribute('data-gmf-achievement-config', JSON.stringify(c));
-            row.setAttribute('data-status', c.active ? 'active' : 'disabled');
-            var pill = row.querySelector('[data-gmf-achievement-status-pill]');
-            pill.className = 'gmf-chip gmf-chip--dot gmf-chip--status-' + (c.active ? 'active' : 'disabled');
-            pill.textContent = c.active ? 'Active' : 'Disabled';
-            var toggle = row.querySelector('[data-gmf-achievement-action="toggle-status"]');
-            toggle.innerHTML = '<i data-lucide="' + (c.active ? 'pause' : 'play') + '" aria-hidden="true"></i> <span>' + esc(c.active ? 'Disable' : 'Enable') + '</span>';
+        // Replaces the rows (and summary cards) with the server's stored catalog.
+        function apply(body) {
+            table.tBodies[0].innerHTML = body.html || '';
+            var stats = document.querySelector('.gmf-stat-cards');
+            if (stats && body.stats) stats.outerHTML = body.stats;
             window.Gamification.refreshIcons();
             render();
         }
+
+        function send(fields, title) {
+            if (busy) return;
+            busy = true;
+            catalogPost(card, fields).then(function (result) {
+                busy = false;
+                if (result.status === 200 && result.body.ok) {
+                    apply(result.body);
+                    window.Gamification.toast({ type: 'success', title: result.body.message });
+                    return;
+                }
+                catalogFailed(result, title);
+            });
+        }
+
+        document.addEventListener('gmf:achievements-saved', function (event) {
+            if (!event.detail.editing) page = 1;
+            apply(event.detail);
+        });
 
         table.addEventListener('click', function (event) {
             var trigger = event.target.closest('[data-gmf-row-menu-trigger]');
@@ -3737,9 +3781,16 @@
                 return;
             }
             var action = event.target.closest('[data-gmf-achievement-action]');
-            if (action) {
+            if (action && !action.disabled) {
                 rowMenu.close();
-                toggleStatus(action.closest('tr'));
+                var c = JSON.parse(action.closest('tr').getAttribute('data-gmf-achievement-config'));
+                if (action.getAttribute('data-gmf-achievement-action') === 'delete') {
+                    confirmDanger('Delete "' + c.name + '"?', 'Nobody has unlocked this achievement yet, so it can be removed from the catalog. This can\u2019t be undone.', 'Delete').then(function (ok) {
+                        if (ok) send({ op: 'delete', id: c.id }, 'Achievement not deleted');
+                    });
+                } else {
+                    send({ op: 'toggle', id: c.id, active: !c.active }, c.active ? 'Achievement not disabled' : 'Achievement not enabled');
+                }
                 return;
             }
             if (event.target.closest('[data-gmf-achievement-duplicate]')) rowMenu.close();
@@ -3766,8 +3817,9 @@
     // Duplicate. The progress type drives the target field (count, or a
     // level picker), its unit/help text, the one contextual scope field
     // that applies, and the plain-language "Achievement condition". A live
-    // preview mirrors icon, name, description, reward and badge. Saving
-    // only validates and shows the demo toast (Phase 2 - nothing persisted).
+    // preview mirrors icon, name, description, reward and badge. Save posts
+    // to the server (which validates again: badges and levels must be the
+    // tenant's own) and shows its field errors inline.
     function initAchievementForm() {
         var form = document.querySelector('[data-gmf-achievement-form]');
         if (!form) return;
@@ -3776,9 +3828,10 @@
         var title = modal.querySelector('#' + modal.id + '-title');
         var subtitle = modal.querySelector('#' + modal.id + '-subtitle');
         var saveBtn = modal.querySelector('[data-gmf-achievement-save]');
+        var card = document.querySelector('[data-gmf-achievements-table]').closest('[data-gmf-catalog-endpoint]');
         var types = JSON.parse(form.getAttribute('data-progress-types') || '{}');
         var badges = {};
-        JSON.parse(form.getAttribute('data-badges') || '[]').forEach(function (b) { badges[b.name] = b; });
+        JSON.parse(form.getAttribute('data-badges') || '[]').forEach(function (b) { badges[b.id] = b; });
         var levels = JSON.parse(form.getAttribute('data-levels') || '[]');
         var pointLabel = form.getAttribute('data-point-label') || window.Gamification.pointLabel(2);
         var iconField = form.querySelector('[data-gmf-icon-field]');
@@ -3813,7 +3866,7 @@
             badgeIcon: form.querySelector('[data-gmf-ach-badge-icon]'),
         };
         var maxLength = parseInt(f.description.getAttribute('maxlength'), 10) || 255;
-        var blank = { id: null, name: '', description: '', icon: 'trophy', tone: 'blue', type: 'course_completion', target: 10, scope: 'all', scope_value: '', min_score: null, xp_reward: 500, badge: '', active: true };
+        var blank = { id: null, name: '', description: '', icon: 'trophy', tone: 'blue', type: 'course_completion', target: 10, level: '', scope: 'all', scope_value: '', min_score: null, xp_reward: 500, badge: '', active: true };
         var current = blank;
         var mode = 'create';
         var MODES = {
@@ -3853,10 +3906,10 @@
 
         function scopeValue() {
             var scope = activeScope();
-            if (!scope) return { scope: '', value: '' };
+            if (!scope) return { scope: '', value: '', label: '' };
             var select = scope.querySelector('[data-gmf-ach-scope-select]');
             var sub = scope.querySelector('[data-gmf-ach-sub]:not([hidden]) [data-gmf-ach-scope-value]');
-            return { scope: select ? select.value : '', value: sub ? sub.value : '' };
+            return { scope: select ? select.value : '', value: sub ? sub.value : '', label: sub && sub.selectedIndex >= 0 ? sub.options[sub.selectedIndex].text : '' };
         }
 
         // Plain-language condition, e.g. "Learner must complete 10 courses
@@ -3872,10 +3925,10 @@
             var html;
             switch (key) {
                 case 'course_completion':
-                    html = 'Learner must complete ' + qty + (s.scope === 'specific' ? ' in ' + esc(s.value) : s.scope === 'category' ? ' in the ' + esc(s.value) + ' category' : '') + ' to unlock this achievement.';
+                    html = 'Learner must complete ' + qty + (s.scope === 'specific' ? ' in ' + esc(s.label) : s.scope === 'category' ? ' in the ' + esc(s.label) + ' category' : '') + ' to unlock this achievement.';
                     break;
                 case 'lo_completion':
-                    html = 'Learner must complete ' + qty + (s.scope === 'type' ? ' of type ' + esc(s.value) : s.scope === 'course' ? ' in ' + esc(s.value) : '') + ' to unlock this achievement.';
+                    html = 'Learner must complete ' + qty + (s.scope === 'type' ? ' of type ' + esc(s.label) : s.scope === 'course' ? ' in ' + esc(s.label) : '') + ' to unlock this achievement.';
                     break;
                 case 'quiz_passed':
                     var scopeText = { gamification: ' gamification', course_tests: '' }[s.scope] || '';
@@ -3887,11 +3940,11 @@
                     break;
                 case 'badge_earned':
                     html = s.scope === 'specific'
-                        ? 'Learner must earn the <span class="gmf-ach-condition__chip">' + esc(s.value) + '</span> badge.'
-                        : 'Learner must earn ' + qty + (s.scope === 'category' ? ' from the ' + esc(s.value) + ' category' : '') + '.';
+                        ? 'Learner must earn the <span class="gmf-ach-condition__chip">' + esc(s.label) + '</span> badge.'
+                        : 'Learner must earn ' + qty + (s.scope === 'category' ? ' from the ' + esc(s.label) + ' category' : '') + '.';
                     break;
                 case 'level_reached':
-                    var level = levels.filter(function (l) { return String(l.number) === f.level.value; })[0];
+                    var level = levels.filter(function (l) { return String(l.id) === f.level.value; })[0];
                     html = 'Learner must reach <span class="gmf-ach-condition__chip">' + esc(level ? level.name + ' — Level ' + level.number : 'a level') + '</span>.';
                     break;
                 case 'learning_streak':
@@ -3949,7 +4002,12 @@
             if (el) { el.textContent = ''; el.hidden = true; }
         }
 
-        var validated = [f.name, iconInput, f.description, f.type, f.target, f.level, f.minScore, f.xp];
+        var extraErrors = [form.querySelector('[name="object_type"]'), form.querySelector('[name="scope_badge"]'), f.badge];
+        var validated = [f.name, iconInput, f.description, f.type, f.target, f.level, f.minScore, f.xp].concat(extraErrors);
+        var byServerName = {
+            name: f.name, icon: iconInput, description: f.description, type: f.type, target: f.target, level: f.level,
+            min_score: f.minScore, xp_reward: f.xp, badge: f.badge, object_type: extraErrors[0], scope_badge: extraErrors[1]
+        };
 
         function validate() {
             var invalid = [];
@@ -3997,8 +4055,8 @@
             f.description.value = current.description;
             f.type.value = current.type;
             f.target.value = types[current.type] && types[current.type].target === 'level' ? 1 : current.target;
-            f.level.value = String(current.target);
-            if (!f.level.value) f.level.value = f.level.options[0].value;
+            f.level.value = String(current.level || '');
+            if (!f.level.value && f.level.options.length) f.level.value = f.level.options[0].value;
             f.minScore.value = current.min_score || '';
             f.xp.value = current.xp_reward;
             f.badge.value = current.badge || '';
@@ -4041,9 +4099,37 @@
         });
         form.addEventListener('submit', function (event) { event.preventDefault(); });
         saveBtn.addEventListener('click', function () {
-            if (!validate()) return;
-            demoSave(mode === 'create' ? 'Achievement created' : 'Achievement saved');
-            window.Gamification.closeModal(modal);
+            if (!validate() || saveBtn.disabled) return;
+            var data = new FormData(form);
+            data.set('op', 'save');
+            data.set('id', mode === 'edit' ? String(current.id) : '');
+            data.set('icon', iconInput.value);
+            data.set('active', f.active.checked ? '1' : '0');
+            var editing = mode === 'edit';
+            saveBtn.disabled = true;
+            saveBtn.setAttribute('aria-busy', 'true');
+            catalogPost(card, data).then(function (result) {
+                saveBtn.disabled = false;
+                saveBtn.removeAttribute('aria-busy');
+                var body = result.body;
+                if (result.status === 200 && body.ok) {
+                    body.editing = editing;
+                    document.dispatchEvent(new CustomEvent('gmf:achievements-saved', { detail: body }));
+                    window.Gamification.closeModal(modal);
+                    window.Gamification.toast({ type: 'success', title: body.message });
+                    return;
+                }
+                var first = null;
+                var unplaced = [];
+                Object.keys(body.fields || {}).forEach(function (field) {
+                    var control = byServerName[field];
+                    if (!control || !form.querySelector('#' + control.id + '-error')) { unplaced.push(body.fields[field]); return; }
+                    setError(control, body.fields[field]);
+                    first = first || control;
+                });
+                if (first) target(first).focus();
+                if (!first || unplaced.length) window.Gamification.toast({ type: 'error', title: 'Achievement not saved', message: unplaced.join(' ') || body.error || 'Please try again.' });
+            });
         });
     }
 
@@ -4248,16 +4334,18 @@
     }
 
     // ------------------------------------------------------------ Badge editor
-    // One modal for Create (blank), Edit (the card's data-gmf-badge-config)
+    // One modal for Create (blank), Edit (the tile's data-gmf-badge-config)
     // and Duplicate: the title, subtitle and primary button follow the mode.
-    // A live preview mirrors the name, description, icon (or chosen artwork,
-    // client-side only) and rarity. Save validates, then dispatches
-    // "gmf:badge-saved" so the Badge Catalog updates or adds the card
-    // (Phase 2 mock - nothing is persisted or uploaded).
+    // A live preview mirrors the name, description, icon (or artwork) and
+    // rarity. Save posts the form as multipart data (the artwork file, if
+    // one was chosen); the server validates everything - including the
+    // image's real type and size - and answers with the stored catalog or
+    // field errors shown inline.
     function initBadgeForm() {
         var form = document.querySelector('[data-gmf-badge-form]');
         if (!form) return;
         var modal = form.closest('.gmf-modal-overlay');
+        var card = document.querySelector('[data-gmf-badges-grid]').closest('[data-gmf-catalog-endpoint]');
         var title = modal.querySelector('#' + modal.id + '-title');
         var subtitle = modal.querySelector('#' + modal.id + '-subtitle');
         var saveBtn = modal.querySelector('[data-gmf-badge-save]');
@@ -4276,20 +4364,22 @@
             max: form.querySelector('[name="max_obtainable"]'),
             active: form.querySelector('[name="active"]'),
         };
+        var byServerName = { name: fields.name, description: fields.description, icon: iconInput, category: fields.category, rarity: fields.rarity, criteria: fields.criteria, xp_reward: fields.xp, max_obtainable: fields.max, artwork: artwork };
         var preview = {
             icon: form.querySelector('[data-gmf-badge-preview-icon]'),
             name: form.querySelector('[data-gmf-badge-preview-name]'),
             desc: form.querySelector('[data-gmf-badge-preview-desc]'),
             rarity: form.querySelector('[data-gmf-badge-preview-rarity]'),
         };
-        var criteriaLabels = {};
-        JSON.parse(form.getAttribute('data-criteria-options') || '[]').forEach(function (o) { criteriaLabels[o.value] = o.label; });
         var maxLength = parseInt(fields.description.getAttribute('maxlength'), 10) || 255;
-        var nextId = parseInt(form.getAttribute('data-next-id'), 10) || 1;
-        var blank = { id: null, name: '', description: '', icon: 'award', tone: 'blue', category: '', rarity: 'Common', criteria: 'manual', criteria_text: '', xp_reward: 100, max_obtainable: 1, active: true };
+        var MAX_BYTES = 1048576;
+        var TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+        var TONES = { Common: 'slate', Uncommon: 'green', Rare: 'blue', Epic: 'purple', Legendary: 'yellow' };
+        var blank = { id: null, name: '', description: '', icon: 'award', category: '', rarity: 'Common', criteria: 'manual', xp_reward: 100, max_obtainable: 1, active: true, artwork_url: null };
         var current = blank;
         var mode = 'create';
-        var artworkUrl = '';
+        var chosenUrl = '';        // object URL of a newly chosen file
+        var removeExisting = false; // the stored artwork is to be removed on save
 
         var MODES = {
             create: { title: 'Create Badge', subtitle: 'Set up a new badge to recognize learner achievements.', button: 'Create Badge' },
@@ -4303,27 +4393,36 @@
             saveBtn.textContent = MODES[mode].button;
         }
 
+        function artworkShown() {
+            return chosenUrl || (!removeExisting && current.artwork_url) || '';
+        }
+
         function updatePreview() {
             preview.name.textContent = fields.name.value.trim() || 'Badge Name';
             preview.desc.textContent = fields.description.value.trim() || 'Badge description will appear here for learners.';
             var rarity = fields.rarity.value || 'Common';
             preview.rarity.className = 'gmf-chip gmf-rarity--' + rarity.toLowerCase();
             preview.rarity.textContent = rarity;
-            preview.icon.className = 'gmf-badge-preview__icon gmf-pastel-' + (current.tone || 'blue') + (artworkUrl ? ' has-artwork' : '');
-            if (artworkUrl) {
+            var url = artworkShown();
+            preview.icon.className = 'gmf-badge-preview__icon gmf-pastel-' + (TONES[rarity] || 'blue') + (url ? ' has-artwork' : '');
+            if (url) {
                 preview.icon.removeAttribute('data-icon-name');
-                preview.icon.innerHTML = '<img src="' + artworkUrl + '" alt="">';
+                preview.icon.innerHTML = '';
+                var img = document.createElement('img');
+                img.src = url;
+                img.alt = '';
+                preview.icon.appendChild(img);
             } else {
                 setLucideIcon(preview.icon, iconInput.value);
             }
+            artworkRemove.hidden = !url;
             counter.textContent = fields.description.value.length + '/' + maxLength;
         }
 
-        function clearArtwork() {
-            if (artworkUrl) URL.revokeObjectURL(artworkUrl);
-            artworkUrl = '';
+        function clearChosen() {
+            if (chosenUrl) URL.revokeObjectURL(chosenUrl);
+            chosenUrl = '';
             artwork.value = '';
-            artworkRemove.hidden = true;
         }
 
         // ------------------------------------------------ Validation
@@ -4346,7 +4445,16 @@
             if (el) { el.textContent = ''; el.hidden = true; }
         }
 
-        var validated = [fields.name, fields.description, iconInput, fields.category, fields.rarity, fields.criteria, fields.xp, fields.max];
+        var validated = [fields.name, fields.description, iconInput, fields.category, fields.rarity, fields.criteria, fields.xp, fields.max, artwork];
+
+        // Quick client-side check of a chosen file (the server checks the real content).
+        function artworkProblem() {
+            var file = artwork.files && artwork.files[0];
+            if (!file) return '';
+            if (TYPES.indexOf(file.type) === -1) return 'Upload a PNG, JPEG or WebP image.';
+            if (file.size > MAX_BYTES) return 'The image is too large. Upload a file of at most 1 MB.';
+            return '';
+        }
 
         function validate() {
             var invalid = [];
@@ -4362,6 +4470,8 @@
             if (!fields.criteria.value) fail(fields.criteria, 'Select how this badge is earned.');
             if (!/^\d+$/.test(fields.xp.value)) fail(fields.xp, fields.xp.value === '' ? 'Enter a reward amount (0 for none).' : 'Enter a whole number of 0 or more.');
             if (!/^\d+$/.test(fields.max.value) || Number(fields.max.value) < 1) fail(fields.max, 'Enter a whole number of 1 or more.');
+            var problem = artworkProblem();
+            if (problem) fail(artwork, problem);
             if (invalid.length) target(invalid[0]).focus();
             return invalid.length === 0;
         }
@@ -4370,39 +4480,21 @@
         function load(config, nextMode) {
             current = Object.assign({}, blank, config);
             setMode(nextMode);
-            clearArtwork();
+            clearChosen();
+            removeExisting = false;
             validated.forEach(clearError);
             fields.name.value = current.name;
             fields.description.value = current.description;
             fields.category.value = current.category;
             fields.rarity.value = current.rarity;
             fields.criteria.value = current.criteria;
+            if (!fields.criteria.value) fields.criteria.value = 'manual';
             fields.xp.value = current.xp_reward;
             fields.max.value = current.max_obtainable;
             fields.active.checked = current.active !== false;
             if (window.Gamification.iconPicker) window.Gamification.iconPicker.setFieldValue(iconField, current.icon);
             syncIconField(iconField);
             updatePreview();
-        }
-
-        function collect() {
-            var criteria = fields.criteria.value;
-            var criteriaText = criteria === current.criteria && current.criteria_text
-                ? current.criteria_text
-                : (criteria === 'manual' ? 'Awarded manually by an administrator' : 'Earned via "' + (criteriaLabels[criteria] || '').replace(/^Rule: /, '') + '"');
-            return Object.assign({}, current, {
-                id: mode === 'edit' ? current.id : nextId++,
-                name: fields.name.value.trim(),
-                description: fields.description.value.trim(),
-                icon: iconInput.value,
-                category: fields.category.value,
-                rarity: fields.rarity.value,
-                criteria: criteria,
-                criteria_text: criteriaText,
-                xp_reward: Number(fields.xp.value),
-                max_obtainable: Number(fields.max.value),
-                active: fields.active.checked,
-            });
         }
 
         // Capture phase: fill the form before the shared modal handler opens it.
@@ -4416,7 +4508,8 @@
             }
             var config = JSON.parse(item.getAttribute('data-gmf-badge-config'));
             if (opener.hasAttribute('data-gmf-badge-duplicate')) {
-                load(Object.assign({}, config, { id: null, name: config.name + ' (Copy)', active: true }), 'create');
+                // A copy starts without artwork: files belong to one badge.
+                load(Object.assign({}, config, { id: null, name: config.name + ' (Copy)', active: true, artwork_url: null }), 'create');
             } else {
                 load(config, 'edit');
             }
@@ -4433,38 +4526,73 @@
         });
         artwork.addEventListener('change', function () {
             var file = artwork.files && artwork.files[0];
-            if (artworkUrl) URL.revokeObjectURL(artworkUrl);
-            artworkUrl = file && /^image\//.test(file.type) ? URL.createObjectURL(file) : '';
-            artworkRemove.hidden = !artworkUrl;
+            if (chosenUrl) URL.revokeObjectURL(chosenUrl);
+            chosenUrl = '';
+            clearError(artwork);
+            var problem = artworkProblem();
+            if (problem) setError(artwork, problem);
+            else if (file) chosenUrl = URL.createObjectURL(file);
             updatePreview();
         });
         artworkRemove.addEventListener('click', function () {
-            clearArtwork();
+            if (chosenUrl) clearChosen();
+            else removeExisting = true;
+            clearError(artwork);
             updatePreview();
             artwork.focus();
         });
         form.addEventListener('submit', function (event) { event.preventDefault(); });
-        modal.addEventListener('gmf:modal-closed', clearArtwork);
+        modal.addEventListener('gmf:modal-closed', clearChosen);
 
         saveBtn.addEventListener('click', function () {
-            if (!validate()) return;
-            var saved = collect();
-            var wasCreate = mode === 'create';
-            document.dispatchEvent(new CustomEvent('gmf:badge-saved', { detail: saved }));
-            demoSave(wasCreate ? 'Badge created' : 'Badge saved');
-            window.Gamification.closeModal(modal);
+            if (!validate() || saveBtn.disabled) return;
+            var data = new FormData(form);
+            if (!(artwork.files && artwork.files[0])) data.delete('artwork');
+            data.set('op', 'save');
+            data.set('id', mode === 'edit' ? String(current.id) : '');
+            data.set('icon', iconInput.value);
+            data.set('active', fields.active.checked ? '1' : '0');
+            data.set('artwork_remove', removeExisting ? '1' : '0');
+            var editing = mode === 'edit';
+            saveBtn.disabled = true;
+            saveBtn.setAttribute('aria-busy', 'true');
+            catalogPost(card, data).then(function (result) {
+                saveBtn.disabled = false;
+                saveBtn.removeAttribute('aria-busy');
+                var body = result.body;
+                if (result.status === 200 && body.ok) {
+                    body.editing = editing;
+                    document.dispatchEvent(new CustomEvent('gmf:badges-saved', { detail: body }));
+                    window.Gamification.closeModal(modal);
+                    window.Gamification.toast({ type: 'success', title: body.message });
+                    return;
+                }
+                var first = null;
+                Object.keys(body.fields || {}).forEach(function (field) {
+                    var control = byServerName[field];
+                    if (!control) return;
+                    setError(control, body.fields[field]);
+                    first = first || control;
+                });
+                if (first) target(first).focus();
+                else catalogFailed(result, 'Badge not saved');
+            });
         });
     }
 
     // ------------------------------------------------------------- Level form
-    // One Level modal for Create ("Create Level", defaults) and Edit (the
-    // row's data-gmf-level-config). The icon is a gmf_icon_field() backed by
-    // the shared icon picker. Validation is client-side against the mock
-    // ladder in data-levels; Save only shows the demo toast (Phase 2).
+    // One Level modal for Create ("Create Level", defaults), Edit (the row's
+    // data-gmf-level-config) and Duplicate. The level number is not typed:
+    // it follows from the threshold, so it is shown read-only and updated
+    // live from the minimum XP. Client checks mirror the server's
+    // (LevelCatalogService::validate); Save posts to the server, whose field
+    // errors are shown inline and whose stored ladder replaces the table.
     function initLevelForm() {
         var form = document.querySelector('[data-gmf-level-form]');
         if (!form) return;
         var modal = form.closest('.gmf-modal-overlay');
+        var card = document.querySelector('[data-gmf-levels-table]').closest('[data-gmf-catalog-endpoint]');
+        var saveBtn = modal.querySelector('[data-gmf-level-save]');
         var levels = JSON.parse(form.getAttribute('data-levels') || '[]');
         var defaults = JSON.parse(form.getAttribute('data-defaults') || '{}');
         var number = form.querySelector('[name="number"]');
@@ -4477,40 +4605,55 @@
         var counter = form.querySelector('[data-gmf-char-count]');
         var maxLength = parseInt(description.getAttribute('maxlength'), 10) || 255;
         var editingId = null;
+        var controls = { name: name, min_xp: minXp, description: description, icon: iconInput, active: active };
 
         function errorEl(control) {
-            return form.querySelector('#' + control.id + '-error');
+            return form.querySelector('#' + control.id + '-error') || form.querySelector('#gmf-level-active-error');
+        }
+
+        function target(control) {
+            return control === iconInput ? iconField.querySelector('.gmf-icon-field__display') : control;
         }
 
         function setError(control, message) {
-            var target = control === iconInput ? iconField.querySelector('.gmf-icon-field__display') : control;
-            target.classList.add('is-invalid');
-            target.setAttribute('aria-invalid', 'true');
+            target(control).classList.add('is-invalid');
+            target(control).setAttribute('aria-invalid', 'true');
             var el = errorEl(control);
             el.textContent = message;
             el.hidden = false;
         }
 
         function clearError(control) {
-            var target = control === iconInput ? iconField.querySelector('.gmf-icon-field__display') : control;
-            target.classList.remove('is-invalid');
-            target.removeAttribute('aria-invalid');
+            target(control).classList.remove('is-invalid');
+            target(control).removeAttribute('aria-invalid');
             var el = errorEl(control);
-            el.textContent = '';
-            el.hidden = true;
+            if (el) { el.textContent = ''; el.hidden = true; }
+        }
+
+        function clearAll() {
+            [name, minXp, description, iconInput, active].forEach(clearError);
         }
 
         function updateCounter() {
             counter.textContent = description.value.length + '/' + maxLength;
         }
 
+        // The number this level will have: its position by threshold.
+        function syncNumber() {
+            var others = levels.filter(function (l) { return l.id !== editingId; });
+            if (!/^\d+$/.test(minXp.value)) {
+                number.value = editingId ? (levels.filter(function (l) { return l.id === editingId; })[0] || {}).number || '' : others.length + 1;
+                return;
+            }
+            var xp = Number(minXp.value);
+            number.value = others.filter(function (l) { return l.min_xp < xp; }).length + 1;
+        }
+
         function load(config) {
-            // Re-read the ladder each time: the Levels table rewrites
-            // data-levels after a reorder or status change.
+            // Re-read the ladder each time: the table rewrites data-levels after every save.
             levels = JSON.parse(form.getAttribute('data-levels') || '[]');
             editingId = config.id || null;
-            [number, name, minXp, description, iconInput].forEach(clearError);
-            number.value = config.number || '';
+            clearAll();
             name.value = config.name || '';
             minXp.value = config.min_xp === null || config.min_xp === undefined ? '' : config.min_xp;
             description.value = config.description || '';
@@ -4519,36 +4662,23 @@
             var highest = others.reduce(function (max, l) { return Math.max(max, l.min_xp); }, 0);
             minXp.placeholder = editingId ? '' : 'e.g. ' + (highest ? highest * 2 : 100);
             window.Gamification.iconPicker.setFieldValue(iconField, config.icon || '');
+            syncNumber();
             updateCounter();
-        }
-
-        function isWhole(value, min) {
-            return /^\d+$/.test(value) && Number(value) >= min;
         }
 
         function validate() {
             var invalid = [];
             function fail(control, message) { setError(control, message); invalid.push(control); }
-            [number, name, minXp, description, iconInput].forEach(clearError);
-
+            clearAll();
             var others = levels.filter(function (l) { return l.id !== editingId; });
-            var num = Number(number.value);
-            if (number.value === '') fail(number, 'Enter a level number.');
-            else if (!isWhole(number.value, 1)) fail(number, 'Enter a whole number of 1 or more.');
-            else if (others.some(function (l) { return l.number === num; })) fail(number, 'Level ' + num + ' already exists.');
-            else if (num > others.length + 1) fail(number, 'Level numbers must be consecutive — the next free number is ' + (others.length + 1) + '.');
 
             if (!name.value.trim()) fail(name, 'Level name is required.');
 
             if (minXp.value === '' && !minXp.validity.badInput) fail(minXp, 'Enter the minimum ' + window.Gamification.pointLabel(2) + '.');
-            else if (!isWhole(minXp.value, 0)) fail(minXp, 'Enter a whole number of 0 or more.');
-            else if (invalid.indexOf(number) === -1) {
-                // The ladder must climb: above the level below, below the level above.
-                var xp = Number(minXp.value);
-                var below = others.filter(function (l) { return l.number < num; }).sort(function (a, b) { return b.number - a.number; })[0];
-                var above = others.filter(function (l) { return l.number > num; }).sort(function (a, b) { return a.number - b.number; })[0];
-                if (below && xp <= below.min_xp) fail(minXp, 'Must be more than Level ' + below.number + ' (' + window.Gamification.formatPoints(below.min_xp) + ').');
-                else if (above && xp >= above.min_xp) fail(minXp, 'Must be less than Level ' + above.number + ' (' + window.Gamification.formatPoints(above.min_xp) + ').');
+            else if (!/^\d+$/.test(minXp.value)) fail(minXp, 'Enter a whole number of 0 or more.');
+            else {
+                var taken = others.filter(function (l) { return l.min_xp === Number(minXp.value); })[0];
+                if (taken) fail(minXp, 'Level ' + taken.number + ' (' + taken.name + ') already starts at ' + window.Gamification.formatPoints(taken.min_xp) + '. Each level needs its own threshold.');
             }
 
             if (!iconInput.value) fail(iconInput, 'Choose an icon.');
@@ -4556,10 +4686,7 @@
 
             if (description.value.length > maxLength) fail(description, 'Keep the description to ' + maxLength + ' characters or fewer.');
 
-            if (invalid.length) {
-                var first = invalid[0] === iconInput ? iconField.querySelector('.gmf-icon-field__display') : invalid[0];
-                first.focus();
-            }
+            if (invalid.length) target(invalid[0]).focus();
             return invalid.length === 0;
         }
 
@@ -4573,25 +4700,47 @@
                 try { config = JSON.parse(row.getAttribute('data-gmf-level-config')); } catch (e) { config = defaults; }
             }
             if (row && opener.hasAttribute('data-gmf-level-duplicate')) {
-                // Duplicate = Create, pre-filled from this level; the new level
-                // goes on the end of the ladder and needs its own threshold.
-                var count = JSON.parse(form.getAttribute('data-levels') || '[]').length;
-                config = { id: null, number: count + 1, name: config.name + ' (Copy)', min_xp: null, icon: config.icon, description: config.description, active: true };
+                // Duplicate = Create, pre-filled from this level; it needs its own threshold.
+                config = { id: null, name: config.name + ' (Copy)', min_xp: null, icon: config.icon, description: config.description, active: true };
             }
             load(config);
         }, true);
 
         form.addEventListener('input', function (event) {
             if (event.target === description) updateCounter();
+            if (event.target === minXp) syncNumber();
             if (event.target.classList.contains('is-invalid')) clearError(event.target);
         });
         iconInput.addEventListener('change', function () { clearError(iconInput); });
         form.addEventListener('submit', function (event) { event.preventDefault(); });
 
-        modal.querySelector('[data-gmf-level-save]').addEventListener('click', function () {
-            if (!validate()) return;
-            demoSave('Level saved');
-            window.Gamification.closeModal(modal);
+        saveBtn.addEventListener('click', function () {
+            if (!validate() || saveBtn.disabled) return;
+            saveBtn.disabled = true;
+            saveBtn.setAttribute('aria-busy', 'true');
+            catalogPost(card, {
+                op: 'save', id: editingId || '', name: name.value, min_xp: minXp.value,
+                icon: iconInput.value, description: description.value, active: active.checked
+            }).then(function (result) {
+                saveBtn.disabled = false;
+                saveBtn.removeAttribute('aria-busy');
+                var body = result.body;
+                if (result.status === 200 && body.ok) {
+                    document.dispatchEvent(new CustomEvent('gmf:levels-saved', { detail: body }));
+                    window.Gamification.closeModal(modal);
+                    window.Gamification.toast({ type: 'success', title: body.message });
+                    return;
+                }
+                var first = null;
+                Object.keys(body.fields || {}).forEach(function (field) {
+                    var control = controls[field];
+                    if (!control) return;
+                    setError(control, body.fields[field]);
+                    first = first || control;
+                });
+                if (first) target(first).focus();
+                else catalogFailed(result, 'Level not saved');
+            });
         });
     }
 

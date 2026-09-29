@@ -2,7 +2,8 @@
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 // Learner Badges: the badge gallery in two presentations of the same data -
 // a card grid and a table - both rendered here from the one view model per
-// badge in GamificationMockData::learnerBadgeGallery(). initBadgeGallery
+// badge in LearnerCatalogService::badgeGallery() (the learner's real grants;
+// a badge not awarded yet is shown locked, with no invented progress). initBadgeGallery
 // (gamification-learner.js) only filters (All / Earned / Recently earned /
 // Locked), sorts and switches view, applying the same order and visibility
 // to both, and fills the View Details dialog from the badge's data.
@@ -18,7 +19,15 @@ $emptyStates = [
     'locked' => ['party-popper', "You've unlocked every available badge.", 'Great work - check back when new badges are added.'],
 ];
 $sorts = ['newest' => 'Newest', 'oldest' => 'Oldest', 'name-asc' => 'Name A–Z', 'name-desc' => 'Name Z–A', 'rarity' => 'Rarity'];
-$statusLabel = static fn(array $b): string => $b['earned'] ? 'Earned' : ($b['progress'] && $b['progress']['current'] > 0 ? 'In progress' : 'Not started');
+$statusLabel = static fn(array $b): string => $b['earned'] ? ($b['times'] > 1 ? 'Earned ×' . $b['times'] : 'Earned') : ($b['progress'] && $b['progress']['current'] > 0 ? 'In progress' : 'Locked');
+// Earned badges show their artwork when they have one; locked ones the muted icon.
+$badgeIcon = static function (array $b, string $extra = ''): string {
+    if ($b['earned'] && !empty($b['artwork_url'])) {
+        return '<span class="gmf-gallery-icon' . $extra . ' gmf-has-artwork" aria-hidden="true"><img src="' . gmf_e($b['artwork_url']) . '" alt=""></span>';
+    }
+    return '<span class="gmf-gallery-icon' . $extra . ' gmf-pastel-' . gmf_e($b['earned'] ? $b['tone'] : 'slate') . '" aria-hidden="true"><i data-lucide="' . gmf_e($b['icon']) . '"></i>'
+        . ($b['earned'] || $extra !== '' ? '' : '<span class="gmf-gallery-icon__lock"><i data-lucide="lock"></i></span>') . '</span>';
+};
 ?>
 <div class="gmf-badge-gallery" data-gmf-badge-gallery data-empty="<?= gmf_e(json_encode($emptyStates)) ?>">
     <div class="gmf-gallery-head">
@@ -50,10 +59,7 @@ $statusLabel = static fn(array $b): string => $b['earned'] ? 'Earned' : ($b['pro
         <?php foreach ($badges as $b): ?>
             <li class="gmf-gallery-card<?= $b['earned'] ? '' : ' is-locked' ?>" data-gmf-badge-item data-id="<?= (int)$b['id'] ?>" data-gmf-badge="<?= gmf_e(json_encode($b + ['status' => $statusLabel($b)])) ?>">
                 <div class="gmf-gallery-card__top">
-                    <span class="gmf-gallery-icon gmf-pastel-<?= gmf_e($b['earned'] ? $b['tone'] : 'slate') ?>" aria-hidden="true">
-                        <i data-lucide="<?= gmf_e($b['icon']) ?>"></i>
-                        <?php if (!$b['earned']): ?><span class="gmf-gallery-icon__lock"><i data-lucide="lock"></i></span><?php endif; ?>
-                    </span>
+                    <?= $badgeIcon($b) ?>
                     <span class="gmf-chip gmf-rarity-pill <?= gmf_rarity_class($b['rarity']) ?>"><?= gmf_e($b['rarity']) ?></span>
                 </div>
                 <h3 class="gmf-gallery-card__name"><?= gmf_e($b['name']) ?></h3>
@@ -61,7 +67,7 @@ $statusLabel = static fn(array $b): string => $b['earned'] ? 'Earned' : ($b['pro
                 <p class="gmf-gallery-card__req"><i data-lucide="list-checks" aria-hidden="true"></i><span><?= gmf_e($b['requirement']) ?></span></p>
                 <div class="gmf-gallery-card__status">
                     <?php if ($b['earned']): ?>
-                        <p class="gmf-gallery-earned"><i data-lucide="check" aria-hidden="true"></i> Earned <time datetime="<?= gmf_e($b['earned_at']) ?>"><?= gmf_e($b['earned_long']) ?></time></p>
+                        <p class="gmf-gallery-earned"><i data-lucide="check" aria-hidden="true"></i> Earned<?= $b['times'] > 1 ? ' ×' . (int)$b['times'] . ', last' : '' ?> <time datetime="<?= gmf_e($b['earned_at']) ?>"><?= gmf_e($b['earned_long']) ?></time></p>
                     <?php elseif ($b['progress']): ?>
                         <p class="gmf-gallery-progress"><?= (int)$b['progress']['current'] ?> / <?= (int)$b['progress']['target'] ?> completed</p>
                         <div class="gmf-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= (int)$b['progress']['percent'] ?>" aria-label="<?= gmf_e($b['name']) ?> progress"><span style="width:<?= (int)$b['progress']['percent'] ?>%"></span></div>
@@ -91,7 +97,7 @@ $statusLabel = static fn(array $b): string => $b['earned'] ? 'Earned' : ($b['pro
                 <tr class="<?= $b['earned'] ? '' : 'is-locked' ?>" data-gmf-badge-item data-id="<?= (int)$b['id'] ?>">
                     <td>
                         <div class="gmf-gallery-table__badge">
-                            <span class="gmf-gallery-icon gmf-gallery-icon--sm gmf-pastel-<?= gmf_e($b['earned'] ? $b['tone'] : 'slate') ?>" aria-hidden="true"><i data-lucide="<?= gmf_e($b['icon']) ?>"></i></span>
+                            <?= $badgeIcon($b, ' gmf-gallery-icon--sm') ?>
                             <div>
                                 <strong><?= gmf_e($b['name']) ?></strong>
                                 <span><?= gmf_e($b['description']) ?></span>

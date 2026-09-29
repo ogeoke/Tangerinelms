@@ -672,7 +672,7 @@
 
     // ------------------------------------------------------- Badge gallery
     // The grid and the list are two presentations of the same server-rendered
-    // badges (GamificationMockData::learnerBadgeGallery). This only filters,
+    // badges (LearnerCatalogService::badgeGallery - the learner's real grants). This only filters,
     // sorts and switches view - applying the same visibility and order to
     // both by badge id - and fills the View Details dialog from the badge's
     // data. Filter and sort survive a view switch; the view is remembered.
@@ -787,10 +787,12 @@
                 ['Status', esc(b.status)]
             ];
             if (b.progress) facts.push(['Progress', b.progress.current + ' / ' + b.progress.target + ' (' + b.progress.percent + '%)']);
-            if (b.earned) facts.push(['Earned', esc(b.earned_long)]);
+            if (b.earned) facts.push([b.times > 1 ? 'Last earned' : 'Earned', esc(b.earned_long)]);
             detail.innerHTML =
                 '<div class="gmf-badge-detail__head">' +
-                '<span class="gmf-gallery-icon gmf-pastel-' + esc(b.earned ? b.tone : 'slate') + '" aria-hidden="true"><i data-lucide="' + esc(b.icon) + '"></i></span>' +
+                (b.earned && b.artwork_url
+                    ? '<span class="gmf-gallery-icon gmf-has-artwork" aria-hidden="true"><img src="' + esc(b.artwork_url) + '" alt=""></span>'
+                    : '<span class="gmf-gallery-icon gmf-pastel-' + esc(b.earned ? b.tone : 'slate') + '" aria-hidden="true"><i data-lucide="' + esc(b.icon) + '"></i></span>') +
                 '<div><strong>' + esc(b.name) + '</strong><span class="gmf-chip gmf-rarity-pill gmf-rarity--' + esc(b.rarity.toLowerCase()) + '">' + esc(b.rarity) + '</span></div>' +
                 '</div>' +
                 '<p class="gmf-badge-detail__desc">' + esc(b.description) + '</p>' +

@@ -64,31 +64,31 @@ Other shared UI, all **COMPLETE**:
 
 | Area | Status | Evidence / notes |
 |---|---|---|
-| Manifest, loader, `Plugin.php` lifecycle | COMPLETE (shell; lifecycle SQL done in M1) | `install()` registers settings, requests, menus and roles. `activate()` re-registers requests. `deactivate()`/`uninstall()` deliberately preserve all data (M0 decision 4). There is no `update()` PHP hook yet; `update.sql` does the schema work. Manifest version **`0.2.0`** (M1). |
+| Manifest, loader, `Plugin.php` lifecycle | COMPLETE (shell; lifecycle SQL done in M1) | `install()` registers settings, requests, menus and roles. `activate()` re-registers requests. `deactivate()`/`uninstall()` deliberately preserve all data (M0 decision 4). There is no `update()` PHP hook yet; `update.sql` does the schema work. Manifest version **`0.3.0`** (M5, so existing installs are offered the update that adds the M5 columns and indexes; `0.2.0` in M1). |
 | Routes / controllers | COMPLETE (shell) | `adm/gamification` → `GamificationAdmController`: 14 screen actions, a `xppoints` legacy redirect and `reportexport`. `lms/gamification` → `GamificationLmsController`: 8 actions. All actions are GET/read-only. Models `GamificationAdm` and `GamificationLms` are empty classes. |
 | Menus + translations | COMPLETE (shell) | `_LMS_GAMIFICATION` in framework (idParent 3) and lms. Only the menu label is in `translations/lang[english].xml`; view strings are hardcoded English. |
 | Permissions / ACL | PARTIAL (in use from M3) | `/framework/admin/gamification/view` and `/manage` are registered. Admin `init()` checks `view`; learner `init()` checks login, `view` and the tenant's own "Enable Gamification" setting (M3; no longer the core `Enable_Gamification`). The Settings save is the first write endpoint and goes through `RequestGuard::adminWrite()` (POST, `manage`, CSRF). |
 | Settings | **COMPLETE (M3, `fcf5af426`)** | All 25 settings are tenant-aware in `learning_gamification_settings`. `SettingsSchema` holds the defaults, `SettingsRepository` / `SettingsService` store and read them, legacy `core_setting` values are migrated once, and `TerminologyService` formats points. The Settings page loads and saves real data. See §46 M3. |
 | Database schema | **COMPLETE (M1, `ce840eea6`)** | 26 `learning_gamification_*` tables in `db/mysqli` + `db/mssql`. `install.sql` = `update.sql`, both idempotent. Enterprise seeds. Uninstall/deactivate/activate execute nothing. Verified on MySQL 8.0, MariaDB 10.11 and SQL Server 2022 (§46 M1). No PHP reads or writes the tables yet. |
 | Infrastructure (`src/Infrastructure`) | **COMPLETE (M2, `19cd43a92`)** | Plugin autoloader (`src/bootstrap.php`); `Db` + `SqlValue` (typed placeholders over Forma's `DbConn`), `TenantScope`, `RequestGuard` + `GuardedInput`, and the Forma adapters. See §46 M2. |
-| Repositories / services | PARTIAL (M3 + M4) | Settings (M3). Reward Engine (M4): `RewardEngine`, `LevelService`, and the `XpLedger`, `UserState`, `ProcessedEvent`, `Level`, `Notification`, `Learner` and `AuditLog` repositories. Rule Engine: NOT STARTED (M6). |
-| Reward Engine / XP ledger | **COMPLETE as a domain service (M4, uncommitted)** | The single XP mutation path: immutable ledger, non-negative balance, idempotent automatic rewards, reversals, manual adjustments, audit, celebration outbox, levels. **No UI or event is connected to it yet** (M6 rules, M7 Learners, Phase 4 events). See §46 M4. |
+| Repositories / services | PARTIAL (M3 + M4 + M5) | Settings (M3). Reward Engine (M4): `RewardEngine`, `LevelService`, and the `XpLedger`, `UserState`, `ProcessedEvent`, `Level`, `Notification`, `Learner` and `AuditLog` repositories. Catalogs and grants (M5): `LevelCatalogService`, `BadgeCatalogService` + `BadgeArtworkStorage`, `BadgeService`, `AchievementCatalogService`, `AchievementService`, `LearnerCatalogService`, `OverviewMetrics`. Rule Engine: NOT STARTED (M6). |
+| Reward Engine / XP ledger | **COMPLETE as a domain service (M4, `ec19aa114`)** | The single XP mutation path: immutable ledger, non-negative balance, idempotent automatic rewards, reversals, manual adjustments, audit, celebration outbox, levels. Badge and achievement XP (M5) goes through it. No LMS event or rule is connected yet (M6 rules, M7 Learners, Phase 4 events). See §46 M4. |
 | Event listeners | NOT STARTED | `Event.php` registers nothing on purpose (see §13 rationale). |
 | Tenant isolation | PARTIAL (schema + data layer) | M1 schema: nullable `tenant_id` everywhere, with per-tenant uniqueness. M2: `TenantScope` resolves the tenant from `TenantContext` and the user's own `core_user.tenant_id`; `Db` enforces the scope on select, insert, update and execute. The isolation matrix is tested on all three engines. No feature uses it yet (M3+). |
 | CSRF | PARTIAL (in use from M3) | `RequestGuard` checks Forma's session signature (`mdsign`, sent as the `authentic_request` field or the `X-Signature` header) with `hash_equals` and always rejects on mismatch. It protects the Settings save; later write endpoints use the same guard. |
 | Notifications (celebration queue) | NOT STARTED | The toast UI exists; there is no queue, table or polling endpoint. |
 | Scheduler (streak breaks) | BLOCKED | `scheduler/Kernel.php` hardcodes its task `require_once` list (§41 #8). |
-| Automated tests | PARTIAL (M1 + M2 + M3) | Plugin-local PHPUnit 10.5 (`tests/composer.json`), three suites (unit, schema, infrastructure) and `tests/run-matrix.sh` for MySQL 8.0, MariaDB 10.11 and SQL Server 2022. Database tests run through Forma's real drivers. See §46 M2 and M3 for counts. |
+| Automated tests | PARTIAL (M1–M5) | Plugin-local PHPUnit 10.5 (`tests/composer.json`), three suites (unit, schema, infrastructure) and `tests/run-matrix.sh` for MySQL 8.0, MariaDB 10.11 and SQL Server 2022. Database tests run through Forma's real drivers. See §46 M2 and M3 for counts. |
 
 ### 0.5 Admin screens
 
 | Screen | Approved UI (what the screen does) | Data | Actions today | Status |
 |---|---|---|---|---|
-| Overview | 8 KPI cards: Active learners, Total XP awarded, Badges awarded, Achievements unlocked, Active challenges, Challenge completions, Poll participation, Quiz participation. Sections: XP awarded over time (Chart.js, period selector), Most triggered rules, Most earned badges, Recent gamification activity, Top learners. | **All mock**: `overviewKpis`, `overviewXpChartData`, `analytics`, `overviewMostEarnedBadges`, `overviewRecentActivity`, `leaderboard` | Read-only | UI COMPLETE / BACKEND PENDING |
+| Overview | 8 KPI cards: Active learners, Total XP awarded, Badges awarded, Achievements unlocked, Active challenges, Challenge completions, Poll participation, Quiz participation. Sections: XP awarded over time (Chart.js, period selector), Most triggered rules, Most earned badges, Recent gamification activity, Top learners. | **Real (M5):** Badges awarded, Achievements unlocked (per period, real trends) and Most earned badges. **Mock:** the other KPIs, the chart, rules, activity, top learners | Read-only | PARTIAL |
 | Rules | List + WHEN/IF/THEN builder with live summary, frequency policies | Mock | Demo save | UI COMPLETE / BACKEND PENDING (no storage, evaluator or triggers) |
-| Levels | CRUD modal, icon picker, paging | Mock | Demo save | UI COMPLETE / BACKEND PENDING |
-| Badges | Catalog, editor, category/rarity, criteria, artwork preview | Mock | Demo save; artwork "preview only — nothing is stored" | UI COMPLETE / BACKEND PENDING (no upload) |
-| Achievements | Catalog, progress types, scope, linked badge | Mock | Demo save | UI COMPLETE / BACKEND PENDING |
+| Levels | CRUD modal, icon picker, paging, move up/down | **Real** (tenant-aware) | Create / edit / enable / disable / move / delete-if-safe, saved server-side (`manage` + CSRF, audited). Order = threshold; number = position; learner levels re-projected on every change | **COMPLETE (M5)** |
+| Badges | Catalog, editor, category/rarity, criteria, artwork | **Real** (tenant-aware) | Create / edit / enable / disable / delete-if-unused, artwork upload (PNG / JPEG / WebP, validated and re-encoded), summary cards from real grants | **COMPLETE (M5)**. Criteria lists only real rules (none until M6) |
+| Achievements | Catalog, progress types, scope, linked badge | **Real** (tenant-aware) | Create / edit / enable / disable / delete-if-unused; linked badge / level must be the tenant's own | **COMPLETE (M5)** as a catalog. Course-specific scopes and progress evaluation arrive with M6+ |
 | Challenges | List, 7-step builder, participants | Mock | Demo save | UI COMPLETE / BACKEND PENDING |
 | Leaderboards | Config panel + standings preview + contextual export menu | Mock | Save and export are demo toasts; no file is produced | UI COMPLETE / BACKEND PENDING |
 | Polls | List with type chips, results drawer. Builder (see §23): type (Single choice / Multiple answers / Rating scale 1–5), question, optional description, dynamic options, drag or Alt+↑/↓ reordering, start/end date, XP reward, anonymous voting, show results to learners, live learner preview | Mock (`pollCatalog`, `POLL_TYPES`) | Demo save/close/delete | UI COMPLETE / BACKEND PENDING. **No poll type is persisted or processed server-side.** |
@@ -103,9 +103,9 @@ Other shared UI, all **COMPLETE**:
 
 | Screen | Approved UI | Data | Actions today | Status |
 |---|---|---|---|---|
-| Hub | Hero: current level, XP total, progress to next level (%), "continue challenge" CTA. Stat tiles: Rank, Learning streak, Badges, Achievements. Featured challenge with progress. Seven-day streak. Mini leaderboard (up to 5 + you). Recent activity. Recent badges. Dashboard-widget **preview** block. | Mock `learnerHub()` | None | UI COMPLETE / BACKEND PENDING. The real homepage widget is **BLOCKED** (§13). |
-| Achievements | In-progress / unlocked cards with progress | Mock | Read-only | UI COMPLETE / BACKEND PENDING |
-| Badges | Grid/list gallery, All/Earned/Recently earned/Locked, detail | Mock | View mode kept in `localStorage` (a UI preference only) | UI COMPLETE / BACKEND PENDING |
+| Hub | Hero: current level, XP total, progress to next level (%), "continue challenge" CTA. Stat tiles: Rank, Learning streak, Badges, Achievements. Featured challenge with progress. Seven-day streak. Mini leaderboard (up to 5 + you). Recent activity. Recent badges. Dashboard-widget **preview** block. | **Real (M5):** level, XP, level progress, badge count, recent badges, achievement count. **Mock:** rank, streak, challenges, recent activity, mini leaderboard (its "you" row still shows mock XP) | None | PARTIAL. The real homepage widget is **BLOCKED** (§13). |
+| Achievements | Still-to-unlock / unlocked cards | **Real (M5)**: the learner's unlocks; progress only when recorded (none is computed yet), otherwise "Locked · Goal" | Read-only | **COMPLETE (M5)** for the catalog; progress arrives with evaluation (M6+) |
+| Badges | Grid/list gallery, All/Earned/Recently earned/Locked, detail | **Real (M5)**: the learner's grants (×N for repeatable badges), artwork, locked badges without invented progress | View mode kept in `localStorage` (a UI preference only) | **COMPLETE (M5)** |
 | Challenges | Active/Upcoming/Completed cards, progress, join | Mock | Join/progress change the page only | UI COMPLETE / BACKEND PENDING |
 | Leaderboard | Period × scope, search, paging, "you" row | Mock (server-side filter/paging over mock rows) | Filters work | UI COMPLETE / BACKEND PENDING |
 | Polls | Poll cards for all three types; results bars after voting, if results are shown | Mock | Vote changes the page only; double-submit guarded client-side | UI COMPLETE / BACKEND PENDING |
@@ -119,8 +119,8 @@ Other shared UI, all **COMPLETE**:
 | XP awarding (automatic, rule-driven) | NOT STARTED |
 | XP deduction / admin adjustments | PARTIAL: RewardEngine supports manual award/deduction with audit (M4); the Learners modal is still demo until M7 |
 | Immutable ledger, reversals | COMPLETE in the domain layer (M4); no screen shows real ledger data yet (M8) |
-| Level calculation | COMPLETE in the domain layer (M4, `LevelService` on persistent levels); screens still show mock profiles |
-| Badge award / achievement unlock | NOT STARTED |
+| Level calculation | COMPLETE (M4 domain, M5 persisted ladder + re-projection); Hub shows the real level; Learners / Leaderboard still mock |
+| Badge award / achievement unlock | COMPLETE as services (M5: `BadgeService`, `AchievementService`; DB-backed uniqueness, XP via RewardEngine). Not yet triggered by rules (M6) or the Learners page (M7) |
 | Rule evaluation, frequency, idempotency | NOT STARTED |
 | LMS event capture | NOT STARTED |
 | Challenge join / progress / winners | NOT STARTED |
@@ -133,9 +133,9 @@ Other shared UI, all **COMPLETE**:
 | Report generation | PARTIAL (real engine, mock data) |
 | CSV export | Reports: real server-side. Transactions and Event Log: client-side over mock. Leaderboards: demo only. |
 | Excel / PDF export | Reports only, real server-side |
-| Tenant isolation / Enterprise `NULL` | PARTIAL: schema (M1), data layer (M2) and Settings (M3) |
-| `manage` permission, CSRF | PARTIAL: `RequestGuard` (M2), used by the Settings save (M3) |
-| Automated tests | PARTIAL: schema (M1), infrastructure (M2), settings and terminology (M3) |
+| Tenant isolation / Enterprise `NULL` | PARTIAL: schema (M1), data layer (M2), Settings (M3), catalogs, grants and artwork folders (M5) |
+| `manage` permission, CSRF | PARTIAL: `RequestGuard` (M2), used by the Settings save (M3) and every Levels / Badges / Achievements write (M5) |
+| Automated tests | PARTIAL: schema (M1), infrastructure (M2), settings and terminology (M3), reward engine (M4), catalogs, grants, artwork, learner views (M5) |
 | Settings & point terminology | **COMPLETE (M3)**: persisted per tenant, used by every screen (mock-backed screens included) |
 
 ---
@@ -785,7 +785,7 @@ Phase 2 was widened in practice. Besides the shell, it produced the complete app
 |---|---|---|---|---|
 | 1 | Discovery & Architecture | **COMPLETE** | — | This document |
 | 2 | Plugin Shell & Approved UI | **COMPLETE** (UI) | 1 | Shell, menus, ACL, settings registration, all 14 admin and 8 learner screens over `GamificationMockData`, Reports engine and exports. Dashboard widget exists as a Hub preview only (§13). |
-| **3** | **Backend Foundation — Schema, Tenant-Aware Data Layer, Reward Engine & Rule Engine Core** *(current, §46)* | **IN PROGRESS**: M0 and M1 COMPLETE (`ce840eea6`), M2 COMPLETE (`19cd43a92`), M3 COMPLETE (`fcf5af426`), M4 COMPLETE (awaiting review/commit), M5–M10 NOT STARTED | 2 | Full schema (both drivers). Autoloader. Tenant-scoped data layer. `manage` + CSRF write guards. Settings/terminology persistence. Reward Engine (immutable ledger, balances, levels, badges, achievements, idempotency, reversals, audit, notification enqueue). Rule repository, `ConditionEvaluator`, `RuleEngine`, frequency/cooldown/max-per-learner. Persisted Levels/Badges/Achievements/Rules admin. Learners manual adjustments. XP/level/badge/achievement read paths and matching Reports on real data. PHPUnit from the first milestone. |
+| **3** | **Backend Foundation — Schema, Tenant-Aware Data Layer, Reward Engine & Rule Engine Core** *(current, §46)* | **IN PROGRESS**: M0 and M1 COMPLETE (`ce840eea6`), M2 COMPLETE (`19cd43a92`), M3 COMPLETE (`fcf5af426`), M4 COMPLETE (`ec19aa114`), M5 COMPLETE (awaiting review/commit), M6–M10 NOT STARTED | 2 | Full schema (both drivers). Autoloader. Tenant-scoped data layer. `manage` + CSRF write guards. Settings/terminology persistence. Reward Engine (immutable ledger, balances, levels, badges, achievements, idempotency, reversals, audit, notification enqueue). Rule repository, `ConditionEvaluator`, `RuleEngine`, frequency/cooldown/max-per-learner. Persisted Levels/Badges/Achievements/Rules admin. Learners manual adjustments. XP/level/badge/achievement read paths and matching Reports on real data. PHPUnit from the first milestone. |
 | 4 | LMS Event Integration | NOT STARTED | 3 | Thin `Event.php` listeners → payload normalisation → `RuleEngine` → `RewardEngine`. Event Log capture. Achievement progress from events. Listener failure isolation. Replay/duplicate tests against real LMS actions. |
 | 5 | Challenges & Streaks | NOT STARTED, streak job **BLOCKED** (§41 #8) | 3, 4 | Challenge persistence and lifecycle, join/progress, race-safe winners, streak log, streak-break job |
 | 6 | Polls & Gamification Quizzes | NOT STARTED | 3 (4 optional) | Poll and quiz persistence, server-side vote and attempt integrity, server-side scoring (answers never sent to client), participation XP and perfect bonus through the Reward Engine |
@@ -1481,7 +1481,7 @@ The only console entries were Chromium's network notices for the deliberate 422 
 - Sample strings inside mock records may still say "XP" until their milestones.
 - The Forma driver string-rewrite issue is untouched (tracked separately, outside the plugin); the plugin's `Db` protection remains.
 
-### M4 — Reward Engine: COMPLETE (uncommitted, awaiting review)
+### M4 — Reward Engine: COMPLETE (`ec19aa114`)
 
 > **INVARIANT: ALL XP MUTATIONS MUST PASS THROUGH REWARD ENGINE.**
 > Controllers, the future RuleEngine, ChallengeEngine, poll and quiz services, listeners, and badge and achievement logic call `Services\RewardEngine`. Only its repositories (`XpLedgerRepository`, `UserStateRepository`) write the ledger or balances. `Db` refuses UPDATE and DELETE on `xp_ledger`, and `tests/Unit/RewardInvariantTest` fails if any other plugin file writes XP.
@@ -1618,6 +1618,68 @@ Automatic rewards are not copied into `audit_log`: the ledger and receipt are th
 - The state row is ensured outside the reward transaction (a 0-balance projection row may remain after a failed first reward; it holds no XP).
 - The repository names follow the tables (`ProcessedEventRepository`, not `EventReceiptRepository`).
 
+### M5 — Catalog Persistence: COMPLETE (uncommitted, awaiting review)
+
+Levels, Badges and Achievements are real, tenant-aware catalogs; badges can be granted and achievements unlocked, with any XP paid through `RewardEngine`. Rules, listeners, challenges, polls, quizzes and automatic evaluation are **not** part of M5.
+
+**Architecture invariants (all enforced by code and tests).**
+- Catalog and grant repositories are tenant-scoped (`Db` + `TenantScope`); an id from a request is only ever resolved through them, so another tenant's id reads as *not found* (404).
+- Controllers never touch catalog or grant tables: `GamificationAdmController` hands POSTs to `Admin\*ActionHandler` (`RequestGuard::adminWrite()` first: POST, signed in, `manage`, CSRF), which calls the services.
+- Badge and achievement XP goes through `RewardEngine`, in the same transaction as the grant. `RewardInvariantTest` still fails on any other XP writer; the only other `user_state` writer is the level projection, which may set nothing but `level_id` / `updated_at` (checked by the same test).
+- Grant history is never deleted: `user_badges` / `user_achievements` rows are only inserted (plus attaching the ledger id); FKs refuse deleting a definition that has grants.
+
+**Schema (M5, idempotent in `install.sql` = `update.sql`; manifest 0.3.0).**
+- `levels`: unique threshold per tenant (`gmf_levels_threshold`: MySQL `(tenant_uq, min_xp)`, SQL Server `(tenant_id, min_xp)`).
+- `user_badges`: `grant_seq INT NOT NULL DEFAULT 1` + unique `(badge_id, user_id, grant_seq)` - a learner holds a badge at most `max_obtainable` times; `grant_key CHAR(64) NULL` + unique (SQL Server: filtered `WHERE grant_key IS NOT NULL`) - one row per deterministic grant identity.
+- `user_achievements` already had unique `(achievement_id, user_id)`.
+- Upgrade path: guarded statements add the columns / indexes to M1–M4 installs (MySQL: `information_schema` check + `PREPARE`/`EXECUTE`; SQL Server: `COL_LENGTH` / `sys.indexes`). SQL Server compiles a whole `IF … BEGIN … END` batch even when the table exists, so indexes on columns added later are created only by these statements, never inside the `CREATE TABLE` block. `SchemaUpgradeTest` installs the committed M4 schema (`tests/Schema/fixtures/m4`), upgrades it and re-runs the update on all three engines.
+
+**Levels.**
+- Ordering *is* the threshold. `level_number` is always the 1-based position by `min_xp` (renumbered in two passes so the unique number index never sees a duplicate); the form's number field is read-only and follows the threshold live. "Move up/down" swaps a level's threshold with its neighbour.
+- Thresholds are whole numbers ≥ 0, unique per tenant (service check with a readable message + DB index).
+- The starting level (0) always exists and is active: it cannot be disabled, moved off 0 or deleted; the first level of an empty ladder must start at 0; a disabled level cannot become the starting level.
+- Delete only when safe: never the starting level, never a level an achievement targets ("Level reached"). Learners on a deleted level are re-projected first; levels have no grant history.
+- Every change runs in one transaction that locks the ladder, renumbers it and **re-projects every learner's `level_id` from their current balance** (`LevelProjectionRepository`, set-based, one UPDATE per band). XP balances, lifetime totals and the ledger are never touched (tested: ledger count / sums and state sums unchanged).
+- Cloud tenants get the default ladder (the Enterprise SQL seed, `LevelCatalogService::DEFAULT_LADDER`) on first use; concurrent seeding is safe.
+
+**Badges.**
+- Fields: name, description, icon (Lucide name pattern), category and rarity from `Catalog\BadgeOptions` (controlled lists), criteria (`manual` or a real rule of this tenant - none exist until M6, so the list is "Manual award only"), XP reward 0–100,000, max obtainable 1–100, active. The tile colour follows rarity (the editor has no colour picker).
+- Artwork (`BadgeArtworkStorage`), stored the Forma way: under the LMS files folder (`files/appLms/gamification/badges/<t{tenant}|main>/`, PHP disabled by `files/.htaccess`, `index.html` in each folder), path kept in `badges.image_path` like core's `img_course`. Only PNG, JPEG, WebP (no SVG: Forma has no SVG sanitiser). Checks: real HTTP upload, no upload error, ≤ 1 MB, non-empty; client name without separators / NUL / `..`; allowed final extension and no executable / markup extension anywhere in the name; `finfo` content type ∈ {PNG, JPEG, WebP} and equal to the extension's; `getimagesize()` agrees, 16–2048 px; no script / PHP / markup markers anywhere in the bytes; Forma's `Validator::isExecutableOrWebAppFile()` when available. The file is re-encoded with GD (dropping metadata and appended data) under a generated name `badge-<id>-<16 hex>.<ext>`. Replacement deletes the old file after commit; a failed change removes the new file; delete removes the file. A missing / foreign path falls back to the Lucide icon. Forma's global upload whitelist (`file_upload_whitelist`) is not applied: the plugin's own list is stricter, and WebP is not in Forma's default whitelist.
+- Delete only when unused: a badge with any grant (revoked included) or used by an achievement is refused (409, "Disable it instead"); its menu item is disabled.
+- Grants (`BadgeService`): lock the badge row → duplicate grant key? → disabled? → `max_obtainable` reached? → next `grant_seq` → XP via `RewardEngine` (key `badge.awarded` / `badge:<id>` / `grant:<n>`) → grant row → celebration outbox (and audit for manual grants). Automatic grants are identified by (tenant, badge, learner, source, occurrence), so replaying an event never grants twice; a manual grant needs a reason and is identified only by an optional submission token. Disabled / limit are reported (automatic) or refused with 409 (manual). The learner must belong to the tenant.
+
+**Achievements.**
+- Catalog only: progress types and scopes come from `Catalog\AchievementOptions`. Stored: `progress_type`, `target` (1 for "Level reached"), `scope_type` / `scope_ref` (`object type:<key>`, assessment scope + `min_score`, `badge:<id>` / `category:<name>`, `level:<id>`), XP reward, reward badge. Linked badges and levels must be the tenant's own. **Course-specific scopes (a specific course, a course category, objects within a course) are not offered:** the editor only had mock course lists, and storing mock names would be fake data. They arrive with real LMS course pickers alongside evaluation.
+- Delete only without learner history (any `user_achievements` row); otherwise disable.
+- Unlocks (`AchievementService`): lock the achievement row → already unlocked? → disabled? → reward badge through `BadgeService` → XP through `RewardEngine` (key `achievement.unlocked` / `achievement:<id>`, paid once ever) → learner row → outbox (+ audit for manual). Lock order everywhere is catalog rows, then the learner's state row (the badge is granted before the XP), so concurrent grants cannot deadlock. Nothing computes progress; an unlock records the target as reached.
+
+**Learner screens and Overview (`LearnerCatalogService`, `OverviewMetrics`).**
+- Hub: level, XP, progress to next level, badge count (+ this month), recent badges (artwork when present), achievement count (+ this month) are real. Rank, streak, challenges, recent activity and the mini leaderboard (including its "you" row) are still the Phase 2 preview (M8).
+- Learner Badges: the learner's grants (×N for repeatable badges, artwork); a disabled badge is shown only to learners who earned it; locked badges show no invented progress. Grid, list, filters, sort and details unchanged.
+- Learner Achievements: "Still to unlock" (locked, with the goal; a progress bar only for recorded progress) and "Unlocked" (with the real unlock date).
+- Overview: Badges awarded and Achievements unlocked per page period (7d / 30d / 90d / this year) with the change against the previous equal period; no trend when that period had nothing (never an invented percentage); these two cards are never scaled by the mock period multiplier. Most earned badges from real grants (empty state when none).
+- Admin summary cards on Badges / Achievements are real (totals, holders, most earned, last 30 days); the Achievements table shows learner counts only (a percentage of "all learners" would need a learner population definition that does not exist yet).
+
+**Reports.** No dataset moved. The only relevant one (Badges & Achievements) is keyed to the mock learner directory (learner ids, departments, the learner filter); mixing real grants into it would produce inconsistent reports. It moves with the learner data (M7 / M9).
+
+**Mock data removed.** `GamificationMockData`: `levelSummary`, `badgeCategories`, `badgeRarities`, `badgeCriteriaOptions`, `badgeEditorConfig`, `badgeSummary`, `learnerBadgeGallery`, `isRecentlyEarned`, `achievementCatalog`, `achievementProgressTypes`, `achievementEditorConfig`, `achievementSummary`, `overviewMostEarnedBadges` and their constants. `levels()`, `badges()`/`badgeCatalog()`, `achievements()` remain only for screens outside M5 (Learners page, Reports datasets, rule / challenge builders, mock learner profiles).
+
+**Manual grants in the UI.** The services support manual badge grants and achievement unlocks (reason, audit, RequestGuard-ready). The Learners page's "Award Badge / Award Achievement" buttons are **not** wired: that page still lists mock learners (mock ids), so a real grant would target the wrong user. They are wired with the real learner directory (M7).
+
+**Tests and results** (PHPUnit 10.5; `tests/run-matrix.sh`): see the table below. Browser verification: a scratchpad harness running the real controllers, views, JS, services and Forma's Mysqli driver on MySQL (framework globals stubbed) - **55/55 checks pass, no JavaScript errors**: Levels create / duplicate-threshold (client and server) / move / disable / delete and persistence; Badges create with artwork (served from `files/`), PHP-renamed-`.png` refused inline, edit + artwork removal, disable, delete, awarded badge not deletable (UI + 409); Achievements create with badge reward and level target, edit round trip, validation, delete; learner Hub / Badges / Achievements from real grants before and after an unlock; Overview real KPIs across a period change; `manage` denied (403), tenant isolation (own ladder, no Enterprise badges, 404 on an Enterprise id), forged `tenant_id` (422), missing CSRF (419); no horizontal scroll at 390 px.
+
+| Run | Result |
+|---|---|
+| Unit (128: + badge artwork 33, invariant projection check) | **128/128 pass** |
+| MySQL 8.0, full suite | **410 tests pass** (274 run, 136 skipped = the SQL Server classes), 2,904 assertions |
+| MariaDB 10.11, MySQL-driver suites | **136/136 pass** |
+| SQL Server 2022, MSSQL-driver suites | **136/136 pass** |
+| New per engine | Levels 11, Badges 16, Achievements 7, handler security 5, learner views + Overview 5, schema constraints 3 + upgrade from M4 1 |
+| Security (per page: Levels, Badges, Achievements) | signed out / no user (401), view-only (403), bad / missing / no-session CSRF (419), GET / PUT (405), forged `tenant_id` / `tenant` / `created_by` / `actor_id` (422), another tenant's id for save / toggle / delete / move (404), unknown op / bad ids (422): nothing written or audited |
+| Artwork | 4 accepted types; 25 hostile uploads refused with nothing written (PHP / HTML / SVG renamed, GIF, BMP, double extensions, traversal and NUL names, type / extension mismatch, malformed and truncated images, PNG / JPEG polyglots, > 1 MB, < 16 px, > 2048 px, empty); upload errors and non-uploads refused; tenant folders isolated |
+| Concurrency (separate processes) | 12 replays of one badge grant → 1 grant, 11 duplicates, XP once; 10 distinct grants of a max-3 badge → exactly grants 1-3, 7 "limit"; 8 simultaneous manual unlocks → 1 unlock, badge and XP once. 9 extra runs (3 × 3 engines): all pass |
+| Mutations (20) | Badge limit, replay key, row lock, learner-tenant check, random XP key, awarded-badge delete, renumbering, starting-level guard, re-projection, projection writing the balance, 4 artwork checks, forged `tenant_id`, `manage` check, double unlock, foreign badge link, disabled badges shown to learners, invented trends: **20/20 caught** (2 initially survived - the XP-key and starting-level guards were only indirectly covered - and got dedicated assertions) |
+
 ### Milestones (in order; each ends in a reviewable, tested state)
 
 | # | Milestone | Deliverable | Exit check |
@@ -1626,14 +1688,14 @@ Automatic rewards are not copied into `audit_log`: the ledger and receipt are th
 | M1 | Schema — **COMPLETE** (`ce840eea6`) | Full schema for both drivers, seeds, uninstall/update scripts, manifest 0.2.0 | Install/uninstall/reinstall on MySQL and MSSQL. Passed (below). |
 | M2 | Infrastructure + test harness — **COMPLETE** (`19cd43a92`) | Autoloader, `Db` + `SqlValue` (typed placeholders, transactions), `TenantScope`, `RequestGuard` + `GuardedInput`, plugin-local PHPUnit, matrix runner | All suites pass on MySQL 8.0, MariaDB 10.11 and SQL Server 2022 (below) |
 | M3 | Settings & terminology — **COMPLETE** (`fcf5af426`) | `SettingsSchema`, `SettingsRepository`, `SettingsService` (+ legacy migration), `TerminologyService`, Settings page persisted, mock settings removed | Terminology change visible everywhere; tenant-scoped; all suites pass on three engines (below) |
-| M4 | Reward Engine — **COMPLETE, awaiting review/commit** | Ledger, `user_state`, `processed_events`, `RewardEngine` (award / deduct / reverse), `LevelService`, audit, notification outbox. Badge and achievement grants move to M5 (with their catalogs). | Award, deduct, reverse, duplicate, concurrency and level tests on three engines (below) |
-| M5 | Catalog CRUD | Levels, Badges, Achievements persisted (validation, icon registry check) | CRUD round-trips; 403 and CSRF tests |
+| M4 | Reward Engine — **COMPLETE** (`ec19aa114`) | Ledger, `user_state`, `processed_events`, `RewardEngine` (award / deduct / reverse), `LevelService`, audit, notification outbox. Badge and achievement grants move to M5 (with their catalogs). | Award, deduct, reverse, duplicate, concurrency and level tests on three engines (below) |
+| M5 | Catalog persistence — **COMPLETE, awaiting review/commit** | Levels (threshold order, recalculation), Badges (+ artwork), Achievements, badge grants and achievement unlocks (XP via RewardEngine), learner Hub/Badges/Achievements and Overview badge/achievement widgets on real data | CRUD, grants, security, concurrency and artwork tests on three engines; browser verification (below) |
 | M6 | Rule Engine core | Rules CRUD persisted, `ConditionEvaluator`, `RuleEngine`, frequency/cooldown/max, pinned trigger vocabulary | Rule tests with synthetic events |
 | M7 | Learner administration | Tenant-scoped, paged Learners directory from core users; profile endpoint; manual adjustments and reversal via the engine | Adjustment visible in ledger, audit, learner Activity |
-| M8 | Read paths → real data | Learner Hub/Activity/Badges/Achievements/Leaderboard (basic); admin Transactions (server CSV), Overview KPIs; "Preview data" markers | No mock calls on those paths; empty-database check |
+| M8 | Read paths → real data | Learner Hub (rank, streak, activity, mini leaderboard), Activity, Leaderboard (basic); admin Transactions (server CSV), the remaining Overview KPIs; "Preview data" markers. (Levels, badges and achievements on the Hub, learner Badges / Achievements and the Overview badge / achievement widgets are real since M5.) | No mock calls on those paths; empty-database check |
 | M9 | Reports on real data | Four reports via repositories with SQL-level filter, sort and page | Report totals match the ledger; exports match the preview |
 | M10 | Verification | Tenant isolation pass, both-driver regression, responsive UI regression, §0 updated | All acceptance criteria met |
 
 ---
 
-**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 COMPLETE (uncommitted, awaiting review); M5 not started**
+**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 (`ec19aa114`) COMPLETE; M5 COMPLETE (uncommitted, awaiting review); M6 not started**

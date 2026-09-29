@@ -273,6 +273,8 @@ BEGIN
         revoked_at DATETIME NULL,
         revoked_by INT NULL,
         revoke_reason NVARCHAR(500) NULL,
+        grant_seq INT NOT NULL DEFAULT 1,
+        grant_key CHAR(64) NULL,
         CONSTRAINT gmf_fk_user_badges_badge FOREIGN KEY (badge_id) REFERENCES learning_gamification_badges (id)
     )
     CREATE INDEX gmf_user_badges_user ON learning_gamification_user_badges (user_id, badge_id)
@@ -628,6 +630,15 @@ BEGIN
     CREATE UNIQUE INDEX gmf_quiz_answers_unique ON learning_gamification_quiz_answers (attempt_id, question_id, option_id)
     CREATE INDEX gmf_quiz_answers_tenant ON learning_gamification_quiz_answers (tenant_id)
 END;
+
+-- Columns and indexes added after a table was first released (M5). Guarded, so each
+-- runs once: they upgrade tables made by an earlier version (on SQL Server they
+-- also create those indexes on a fresh install - see the CREATE TABLE blocks).
+IF COL_LENGTH('learning_gamification_user_badges', 'grant_seq') IS NULL ALTER TABLE learning_gamification_user_badges ADD grant_seq INT NOT NULL DEFAULT 1;
+IF COL_LENGTH('learning_gamification_user_badges', 'grant_key') IS NULL ALTER TABLE learning_gamification_user_badges ADD grant_key CHAR(64) NULL;
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_levels_threshold' AND object_id = OBJECT_ID('learning_gamification_levels')) CREATE UNIQUE INDEX gmf_levels_threshold ON learning_gamification_levels (tenant_id, min_xp);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_user_badges_seq' AND object_id = OBJECT_ID('learning_gamification_user_badges')) CREATE UNIQUE INDEX gmf_user_badges_seq ON learning_gamification_user_badges (badge_id, user_id, grant_seq);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_user_badges_key' AND object_id = OBJECT_ID('learning_gamification_user_badges')) CREATE UNIQUE INDEX gmf_user_badges_key ON learning_gamification_user_badges (grant_key) WHERE grant_key IS NOT NULL;
 
 -- Seeds for the Enterprise tenant (tenant_id IS NULL). Cloud tenants are seeded
 -- by the plugin on first use. Only missing rows are inserted, so admin changes

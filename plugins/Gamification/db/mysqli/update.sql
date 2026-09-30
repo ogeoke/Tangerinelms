@@ -171,8 +171,10 @@ CREATE TABLE IF NOT EXISTS learning_gamification_processed_events (
     source_ref VARCHAR(191) NULL,
     rule_id INT NULL,
     processed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    occurred_at DATETIME NULL,
     UNIQUE KEY gmf_processed_hash (dedupe_hash),
     KEY gmf_processed_user_rule (user_id, rule_id, processed_at),
+    KEY gmf_processed_rule_time (rule_id, user_id, occurred_at),
     KEY gmf_processed_events_tenant (tenant_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -558,7 +560,7 @@ CREATE TABLE IF NOT EXISTS learning_gamification_quiz_answers (
     CONSTRAINT gmf_fk_quiz_answers_option FOREIGN KEY (option_id) REFERENCES learning_gamification_quiz_options (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Columns and indexes added after a table was first released (M5). Guarded, so each
+-- Columns and indexes added after a table was first released (M5, M6). Guarded, so each
 -- runs once: they upgrade tables made by an earlier version (on SQL Server they
 -- also create those indexes on a fresh install - see the CREATE TABLE blocks).
 SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_user_badges ADD COLUMN grant_seq INT NOT NULL DEFAULT 1', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_user_badges' AND column_name = 'grant_seq');
@@ -566,6 +568,10 @@ PREPARE gmf_stmt FROM @gmf_sql;
 EXECUTE gmf_stmt;
 DEALLOCATE PREPARE gmf_stmt;
 SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_user_badges ADD COLUMN grant_key CHAR(64) NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_user_badges' AND column_name = 'grant_key');
+PREPARE gmf_stmt FROM @gmf_sql;
+EXECUTE gmf_stmt;
+DEALLOCATE PREPARE gmf_stmt;
+SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_processed_events ADD COLUMN occurred_at DATETIME NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_processed_events' AND column_name = 'occurred_at');
 PREPARE gmf_stmt FROM @gmf_sql;
 EXECUTE gmf_stmt;
 DEALLOCATE PREPARE gmf_stmt;
@@ -578,6 +584,10 @@ PREPARE gmf_stmt FROM @gmf_sql;
 EXECUTE gmf_stmt;
 DEALLOCATE PREPARE gmf_stmt;
 SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_user_badges ADD UNIQUE KEY gmf_user_badges_key (grant_key)', 'DO 0') FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_user_badges' AND index_name = 'gmf_user_badges_key');
+PREPARE gmf_stmt FROM @gmf_sql;
+EXECUTE gmf_stmt;
+DEALLOCATE PREPARE gmf_stmt;
+SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_processed_events ADD KEY gmf_processed_rule_time (rule_id, user_id, occurred_at)', 'DO 0') FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_processed_events' AND index_name = 'gmf_processed_rule_time');
 PREPARE gmf_stmt FROM @gmf_sql;
 EXECUTE gmf_stmt;
 DEALLOCATE PREPARE gmf_stmt;

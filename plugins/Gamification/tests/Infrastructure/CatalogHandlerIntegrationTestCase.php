@@ -6,15 +6,17 @@ use Plugin\Gamification\Admin\AchievementActionHandler;
 use Plugin\Gamification\Admin\BadgeActionHandler;
 use Plugin\Gamification\Admin\CatalogActionHandler;
 use Plugin\Gamification\Admin\LevelActionHandler;
+use Plugin\Gamification\Admin\RuleActionHandler;
 use Plugin\Gamification\Infrastructure\RequestGuard;
 use Plugin\Gamification\Services\AchievementCatalogService;
 use Plugin\Gamification\Services\BadgeArtworkStorage;
 use Plugin\Gamification\Services\BadgeCatalogService;
 use Plugin\Gamification\Services\LevelCatalogService;
+use Plugin\Gamification\Services\RuleCatalogService;
 use Plugin\Gamification\Tests\Support\FakeRequestContext;
 
 /**
- * The Levels, Badges and Achievements write actions end to end (handler +
+ * The Levels, Badges, Achievements and Rules write actions end to end (handler +
  * RequestGuard + tenant-scoped service + real database): signed out, no
  * manage permission, bad / missing CSRF, wrong method, a forged tenant_id
  * and another tenant's entity id are all refused without writing anything;
@@ -40,6 +42,11 @@ abstract class CatalogHandlerIntegrationTestCase extends CatalogIntegrationTestC
                 fn(int $t, FakeRequestContext $c) => new AchievementActionHandler(new RequestGuard($c), new AchievementCatalogService(self::db($t))),
                 ['op' => 'save', 'name' => 'Explorer', 'description' => 'Complete 3 courses.', 'icon' => 'compass', 'type' => 'course_completion', 'target' => '3', 'course_scope' => 'all', 'xp_reward' => '10', 'badge' => '', 'active' => '1'],
                 'achievements',
+            ],
+            'rules' => [
+                fn(int $t, FakeRequestContext $c) => new RuleActionHandler(new RequestGuard($c), new RuleCatalogService(self::db($t))),
+                ['op' => 'save', 'name' => 'Finisher', 'description' => '', 'event' => 'course.completed', 'conditions' => '[]', 'rewards' => '[{"type":"xp","amount":"50"}]', 'frequency' => 'once_per_course', 'max_per_learner' => '', 'cooldown_hours' => '0'],
+                'rules',
             ],
         ];
     }
@@ -121,8 +128,9 @@ abstract class CatalogHandlerIntegrationTestCase extends CatalogIntegrationTestC
                 [$status, $payload] = $this->send($factory, $mine, $request);
                 $this->assertSame(404, $status, "$page $op: " . json_encode($payload));
             }
-            $row = self::db($theirs)->selectOne('SELECT name, is_active FROM {' . $table . '} WHERE {tenant} AND id = :id', ['id' => $foreignId]);
-            $this->assertSame([$body['name'], 1], [$row['name'], (int)$row['is_active']], "$page: the other tenant's row is untouched");
+            $active = $table === 'rules' ? 'status' : 'is_active';
+            $row = self::db($theirs)->selectOne('SELECT name, ' . $active . ' AS active FROM {' . $table . '} WHERE {tenant} AND id = :id', ['id' => $foreignId]);
+            $this->assertSame([$body['name'], $table === 'rules' ? 'active' : '1'], [$row['name'], (string)$row['active']], "$page: the other tenant's row is untouched");
         }
     }
 

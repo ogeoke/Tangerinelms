@@ -1,0 +1,52 @@
+<?php
+
+namespace Plugin\Gamification\Repositories;
+
+use Plugin\Gamification\Events\NormalizedEvent;
+use Plugin\Gamification\Infrastructure\Db;
+use Plugin\Gamification\Infrastructure\SqlValue;
+use Plugin\Gamification\Rules\RuleExecutionResult;
+
+/**
+ * Append-only processing log (learning_gamification_event_log): one row
+ * per NormalizedEvent handled by RuleEngine - the event, learner, source,
+ * rules matched, outcome and a short per-rule summary. The foundation for
+ * the admin Event Log. Payloads are the event's typed fields only (bounded).
+ */
+final class EventLogRepository
+{
+    private const PAYLOAD_MAX = 2000;
+
+    private Db $db;
+
+    public function __construct(Db $db)
+    {
+        $this->db = $db;
+    }
+
+    public function record(NormalizedEvent $e, RuleExecutionResult $r, \DateTimeZone $tz, ?string $rawEvent = null): int
+    {
+        $payload = json_encode($e->logPayload(), JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION);
+        if ($payload === false || strlen($payload) > self::PAYLOAD_MAX) {
+            $payload = json_encode(['source' => $e->sourceRef(), 'truncated' => true]);
+        }
+        return $this->db->insert('event_log', [
+            'event_name' => SqlValue::string($e->name(), 64),
+            'raw_event' => SqlValue::nullableString($rawEvent, 128),
+            'user_id' => SqlValue::int($e->userId()),
+            'source_type' => SqlValue::string($e->sourceType(), 32),
+            'source_ref' => SqlValue::string($e->sourceRef(), 191),
+            'course_id' => SqlValue::nullableInt($e->courseId()),
+            'payload_json' => SqlValue::string($payload),
+            'rules_matched' => SqlValue::int($r->rulesMatched),
+            'result' => SqlValue::string($r->status, 24),
+            'result_detail' => SqlValue::string(mb_substr($r->summary(), 0, 500), 500),
+            'occurred_at' => SqlValue::dateTime($e->occurredAt()->setTimezone($tz)),
+        ]);
+    }
+
+    public function find(int $id): ?array
+    {
+        return $this->db->selectOne('SELECT * FROM {event_log} WHERE {tenant} AND id = :id', ['id' => $id]);
+    }
+}

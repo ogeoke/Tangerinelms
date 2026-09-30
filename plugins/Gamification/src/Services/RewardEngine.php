@@ -109,7 +109,7 @@ final class RewardEngine
             $state = $this->lockState($r->userId);
             $processedId = null;
             if ($hash !== null) {
-                $processedId = $this->receipts->claim($hash, (string)$r->eventName, $r->userId, $r->sourceType, $r->sourceRef, $r->ruleId);
+                $processedId = $this->receipts->claim($hash, (string)$r->eventName, $r->userId, $r->sourceType, $r->sourceRef, $r->ruleId, $r->occurredAt);
                 if ($processedId === null) {
                     // Claimed concurrently: nothing was written here, report the original.
                     return $this->duplicateOf($r, $hash) ?? throw new RewardException('The reward was processed concurrently; retry to read its result.');

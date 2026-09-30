@@ -187,7 +187,8 @@ BEGIN
         source_type NVARCHAR(32) NULL,
         source_ref NVARCHAR(191) NULL,
         rule_id INT NULL,
-        processed_at DATETIME NOT NULL DEFAULT GETDATE()
+        processed_at DATETIME NOT NULL DEFAULT GETDATE(),
+        occurred_at DATETIME NULL
     )
     CREATE UNIQUE INDEX gmf_processed_hash ON learning_gamification_processed_events (dedupe_hash)
     CREATE INDEX gmf_processed_user_rule ON learning_gamification_processed_events (user_id, rule_id, processed_at)
@@ -631,14 +632,16 @@ BEGIN
     CREATE INDEX gmf_quiz_answers_tenant ON learning_gamification_quiz_answers (tenant_id)
 END;
 
--- Columns and indexes added after a table was first released (M5). Guarded, so each
+-- Columns and indexes added after a table was first released (M5, M6). Guarded, so each
 -- runs once: they upgrade tables made by an earlier version (on SQL Server they
 -- also create those indexes on a fresh install - see the CREATE TABLE blocks).
 IF COL_LENGTH('learning_gamification_user_badges', 'grant_seq') IS NULL ALTER TABLE learning_gamification_user_badges ADD grant_seq INT NOT NULL DEFAULT 1;
 IF COL_LENGTH('learning_gamification_user_badges', 'grant_key') IS NULL ALTER TABLE learning_gamification_user_badges ADD grant_key CHAR(64) NULL;
+IF COL_LENGTH('learning_gamification_processed_events', 'occurred_at') IS NULL ALTER TABLE learning_gamification_processed_events ADD occurred_at DATETIME NULL;
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_levels_threshold' AND object_id = OBJECT_ID('learning_gamification_levels')) CREATE UNIQUE INDEX gmf_levels_threshold ON learning_gamification_levels (tenant_id, min_xp);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_user_badges_seq' AND object_id = OBJECT_ID('learning_gamification_user_badges')) CREATE UNIQUE INDEX gmf_user_badges_seq ON learning_gamification_user_badges (badge_id, user_id, grant_seq);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_user_badges_key' AND object_id = OBJECT_ID('learning_gamification_user_badges')) CREATE UNIQUE INDEX gmf_user_badges_key ON learning_gamification_user_badges (grant_key) WHERE grant_key IS NOT NULL;
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_processed_rule_time' AND object_id = OBJECT_ID('learning_gamification_processed_events')) CREATE INDEX gmf_processed_rule_time ON learning_gamification_processed_events (rule_id, user_id, occurred_at);
 
 -- Seeds for the Enterprise tenant (tenant_id IS NULL). Cloud tenants are seeded
 -- by the plugin on first use. Only missing rows are inserted, so admin changes

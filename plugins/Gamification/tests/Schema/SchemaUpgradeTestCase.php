@@ -75,7 +75,8 @@ abstract class SchemaUpgradeTestCase extends TestCase
         $this->runAll(SqlFile::statements($driver, 'update'), 'update');
         $this->assertTrue($this->hasColumn('user_badges', 'grant_seq'));
         $this->assertTrue($this->hasColumn('user_badges', 'grant_key'));
-        foreach ([['levels', 'gmf_levels_threshold'], ['user_badges', 'gmf_user_badges_seq'], ['user_badges', 'gmf_user_badges_key']] as [$table, $index]) {
+        $this->assertTrue($this->hasColumn('processed_events', 'occurred_at'), 'M6 column');
+        foreach ([['levels', 'gmf_levels_threshold'], ['user_badges', 'gmf_user_badges_seq'], ['user_badges', 'gmf_user_badges_key'], ['processed_events', 'gmf_processed_rule_time']] as [$table, $index]) {
             $this->assertTrue($this->hasIndex($table, $index), "$index added");
         }
         $this->assertSame(1, (int)self::$db->scalar('SELECT grant_seq FROM ' . self::P . "user_badges WHERE badge_id = $badge AND user_id = 42"), 'existing grant becomes grant #1');

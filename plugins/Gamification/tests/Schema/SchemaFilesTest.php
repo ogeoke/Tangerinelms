@@ -110,19 +110,20 @@ final class SchemaFilesTest extends TestCase
     public function testUpgradeStatementsAreGuarded(): void
     {
         $mysql = self::upgradeStatements('mysqli');
-        $this->assertCount(20, $mysql, '5 guarded upgrades x SET/PREPARE/EXECUTE/DEALLOCATE');
+        $this->assertCount(28, $mysql, '7 guarded upgrades (M5: 5, M6: 2) x SET/PREPARE/EXECUTE/DEALLOCATE');
         foreach (array_chunk($mysql, 4) as [$set, $prepare, $execute, $deallocate]) {
             $this->assertMatchesRegularExpression("/^SET @gmf_sql = \\(SELECT IF\\(COUNT\\(\\*\\) = 0, 'ALTER TABLE learning_gamification_\\w+ ADD [^']+', 'DO 0'\\) FROM information_schema\\.(columns|statistics) WHERE table_schema = DATABASE\\(\\) AND table_name = 'learning_gamification_\\w+' AND (column|index)_name = '\\w+'\\)$/", $set);
             $this->assertSame(['PREPARE gmf_stmt FROM @gmf_sql', 'EXECUTE gmf_stmt', 'DEALLOCATE PREPARE gmf_stmt'], [$prepare, $execute, $deallocate]);
         }
         $mssql = self::upgradeStatements('mssql');
-        $this->assertCount(5, $mssql);
+        $this->assertCount(7, $mssql);
         foreach ($mssql as $sql) {
-            $this->assertMatchesRegularExpression("/^IF (COL_LENGTH\\('learning_gamification_\\w+', '\\w+'\\) IS NULL ALTER TABLE|NOT EXISTS \\(SELECT 1 FROM sys\\.indexes WHERE name = '\\w+' AND object_id = OBJECT_ID\\('learning_gamification_\\w+'\\)\\) CREATE UNIQUE INDEX) /", $sql);
+            $this->assertMatchesRegularExpression("/^IF (COL_LENGTH\\('learning_gamification_\\w+', '\\w+'\\) IS NULL ALTER TABLE|NOT EXISTS \\(SELECT 1 FROM sys\\.indexes WHERE name = '\\w+' AND object_id = OBJECT_ID\\('learning_gamification_\\w+'\\)\\) CREATE (UNIQUE )?INDEX) /", $sql);
         }
         // What the upgrades add must match the fresh CREATE TABLE.
         $this->assertContains('grant_seq', SqlFile::tables('mssql')['learning_gamification_user_badges']);
         $this->assertContains('grant_key', SqlFile::tables('mysqli')['learning_gamification_user_badges']);
+        $this->assertContains('occurred_at', SqlFile::tables('mssql')['learning_gamification_processed_events']);
     }
 
     /** @return string[] */

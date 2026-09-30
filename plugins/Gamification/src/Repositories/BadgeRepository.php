@@ -79,6 +79,12 @@ final class BadgeRepository
         return (int)$this->db->scalar('SELECT COUNT(*) AS n FROM {user_badges} WHERE {tenant} AND badge_id = :id', ['id' => $id]);
     }
 
+    /** Rules whose THEN step awards this badge (actions_json {"xp": n, "badge_id": id}). */
+    public function ruleReferences(int $id): int
+    {
+        return (int)$this->db->scalar('SELECT COUNT(*) AS n FROM {rules} WHERE {tenant} AND archived_at IS NULL AND actions_json LIKE :p', ['p' => '%"badge_id":' . $id . '}']);
+    }
+
     /** Achievements that reward or target this badge. */
     public function achievementReferences(int $id): int
     {

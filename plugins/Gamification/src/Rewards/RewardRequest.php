@@ -42,6 +42,8 @@ final class RewardRequest
     public ?int $actorId;
     public ?IdempotencyKey $key;
     public array $context;
+    /** When the rewarded occurrence happened (rules: the event time); stored on the receipt. */
+    public ?\DateTimeImmutable $occurredAt = null;
 
     private function __construct()
     {
@@ -73,6 +75,17 @@ final class RewardRequest
     public static function manualDeduction(int $userId, int $amount, int $actorId, string $reason, ?string $submissionToken = null): self
     {
         return self::manual(self::KIND_DEDUCTION, $userId, $amount, $actorId, $reason, $submissionToken);
+    }
+
+    /** The same automatic request, stamped with the time of the occurrence it rewards. */
+    public function withOccurredAt(\DateTimeImmutable $at): self
+    {
+        if ($this->isManual()) {
+            throw new \LogicException('Manual adjustments are stamped with the time they are made.');
+        }
+        $copy = clone $this;
+        $copy->occurredAt = $at;
+        return $copy;
     }
 
     public function isManual(): bool

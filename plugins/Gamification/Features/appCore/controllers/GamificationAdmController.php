@@ -7,6 +7,8 @@ use Plugin\Gamification\Admin\AchievementPresenter;
 use Plugin\Gamification\Admin\BadgeActionHandler;
 use Plugin\Gamification\Admin\BadgePresenter;
 use Plugin\Gamification\Admin\CatalogActionHandler;
+use Plugin\Gamification\Admin\RuleActionHandler;
+use Plugin\Gamification\Admin\RulePresenter;
 use Plugin\Gamification\Admin\LevelActionHandler;
 use Plugin\Gamification\Infrastructure\RequestGuard;
 use Plugin\Gamification\Infrastructure\TenantScope;
@@ -17,6 +19,7 @@ use Plugin\Gamification\Services\AchievementCatalogService;
 use Plugin\Gamification\Services\BadgeCatalogService;
 use Plugin\Gamification\Services\LevelCatalogService;
 use Plugin\Gamification\Services\OverviewMetrics;
+use Plugin\Gamification\Services\RuleCatalogService;
 use Plugin\Gamification\Services\SettingsService;
 use Plugin\Gamification\Services\TerminologyService;
 use Plugin\Gamification\Settings\SettingsForm;
@@ -98,9 +101,24 @@ class GamificationAdmController extends AdmController
         ]);
     }
 
+    /**
+     * Rules: GET renders the tenant's rules and the registry-driven Rule
+     * Builder; POST (op = save / toggle / delete) goes through
+     * RuleActionHandler and answers JSON with the rows re-rendered. Nothing
+     * on this page can trigger a reward: RuleEngine runs rules on normalized
+     * events from trusted server code only.
+     */
     public function rules()
     {
-        $this->render('rules', ['gmfTitle' => 'Reward rules', 'gmfSubtitle' => 'Award points and badges when LMS events occur — no code required.', 'active' => 'rules', 'rules' => GamificationMockData::rules(), 'frequencyPolicies' => GamificationMockData::ruleFrequencyPolicies(), 'ruleBuilder' => GamificationMockData::ruleBuilderDefinition()]);
+        $service = RuleCatalogService::current();
+        $presenter = new RulePresenter($service, BadgeCatalogService::current(), \Plugin\Gamification\Infrastructure\Db::current(), TerminologyService::current());
+        if ($this->isPost()) {
+            $this->catalogWrite(new RuleActionHandler(RequestGuard::current(), $service), static function () use ($presenter): array {
+                $rows = $presenter->rows();
+                return ['html' => self::partial('_rule-rows', ['rules' => $rows]), 'count' => count($rows)];
+            });
+        }
+        $this->render('rules', ['gmfTitle' => 'Reward rules', 'gmfSubtitle' => 'Award points and badges when LMS events occur — no code required.', 'active' => 'rules', 'rules' => $presenter->rows(), 'frequencyPolicies' => RulePresenter::policies(), 'ruleBuilder' => $presenter->builder(), 'csrfToken' => (string)Util::getSignature()]);
     }
 
     /**

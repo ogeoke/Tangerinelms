@@ -71,8 +71,8 @@ Other shared UI, all **COMPLETE**:
 | Settings | **COMPLETE (M3, `fcf5af426`)** | All 25 settings are tenant-aware in `learning_gamification_settings`. `SettingsSchema` holds the defaults, `SettingsRepository` / `SettingsService` store and read them, legacy `core_setting` values are migrated once, and `TerminologyService` formats points. The Settings page loads and saves real data. See §46 M3. |
 | Database schema | **COMPLETE (M1, `ce840eea6`)** | 26 `learning_gamification_*` tables in `db/mysqli` + `db/mssql`. `install.sql` = `update.sql`, both idempotent. Enterprise seeds. Uninstall/deactivate/activate execute nothing. Verified on MySQL 8.0, MariaDB 10.11 and SQL Server 2022 (§46 M1). No PHP reads or writes the tables yet. |
 | Infrastructure (`src/Infrastructure`) | **COMPLETE (M2, `19cd43a92`)** | Plugin autoloader (`src/bootstrap.php`); `Db` + `SqlValue` (typed placeholders over Forma's `DbConn`), `TenantScope`, `RequestGuard` + `GuardedInput`, and the Forma adapters. See §46 M2. |
-| Repositories / services | PARTIAL (M3 + M4 + M5) | Settings (M3). Reward Engine (M4): `RewardEngine`, `LevelService`, and the `XpLedger`, `UserState`, `ProcessedEvent`, `Level`, `Notification`, `Learner` and `AuditLog` repositories. Catalogs and grants (M5): `LevelCatalogService`, `BadgeCatalogService` + `BadgeArtworkStorage`, `BadgeService`, `AchievementCatalogService`, `AchievementService`, `LearnerCatalogService`, `OverviewMetrics`. Rule Engine: NOT STARTED (M6). |
-| Reward Engine / XP ledger | **COMPLETE as a domain service (M4, `ec19aa114`)** | The single XP mutation path: immutable ledger, non-negative balance, idempotent automatic rewards, reversals, manual adjustments, audit, celebration outbox, levels. Badge and achievement XP (M5) goes through it. No LMS event or rule is connected yet (M6 rules, M7 Learners, Phase 4 events). See §46 M4. |
+| Repositories / services | PARTIAL (M3 + M4 + M5) | Settings (M3). Reward Engine (M4): `RewardEngine`, `LevelService`, and the `XpLedger`, `UserState`, `ProcessedEvent`, `Level`, `Notification`, `Learner` and `AuditLog` repositories. Catalogs and grants (M5): `LevelCatalogService`, `BadgeCatalogService` + `BadgeArtworkStorage`, `BadgeService`, `AchievementCatalogService`, `AchievementService`, `LearnerCatalogService`, `OverviewMetrics`. Rules (M6): `EventRegistry`, `NormalizedEvent`, `RuleRepository`, `RuleCatalogService`, `ConditionEvaluator`, `RuleFrequency`, `RuleEngine`, `EventLogRepository`. |
+| Reward Engine / XP ledger | **COMPLETE as a domain service (M4, `ec19aa114`)** | The single XP mutation path: immutable ledger, non-negative balance, idempotent automatic rewards, reversals, manual adjustments, audit, celebration outbox, levels. Badge and achievement XP (M5) goes through it. Rules (M6) award through it; no LMS event is connected yet (Phase 4), nor the Learners page (M7). See §46 M4 / M6. |
 | Event listeners | NOT STARTED | `Event.php` registers nothing on purpose (see §13 rationale). |
 | Tenant isolation | PARTIAL (schema + data layer) | M1 schema: nullable `tenant_id` everywhere, with per-tenant uniqueness. M2: `TenantScope` resolves the tenant from `TenantContext` and the user's own `core_user.tenant_id`; `Db` enforces the scope on select, insert, update and execute. The isolation matrix is tested on all three engines. No feature uses it yet (M3+). |
 | CSRF | PARTIAL (in use from M3) | `RequestGuard` checks Forma's session signature (`mdsign`, sent as the `authentic_request` field or the `X-Signature` header) with `hash_equals` and always rejects on mismatch. It protects the Settings save; later write endpoints use the same guard. |
@@ -85,9 +85,9 @@ Other shared UI, all **COMPLETE**:
 | Screen | Approved UI (what the screen does) | Data | Actions today | Status |
 |---|---|---|---|---|
 | Overview | 8 KPI cards: Active learners, Total XP awarded, Badges awarded, Achievements unlocked, Active challenges, Challenge completions, Poll participation, Quiz participation. Sections: XP awarded over time (Chart.js, period selector), Most triggered rules, Most earned badges, Recent gamification activity, Top learners. | **Real (M5):** Badges awarded, Achievements unlocked (per period, real trends) and Most earned badges. **Mock:** the other KPIs, the chart, rules, activity, top learners | Read-only | PARTIAL |
-| Rules | List + WHEN/IF/THEN builder with live summary, frequency policies | Mock | Demo save | UI COMPLETE / BACKEND PENDING (no storage, evaluator or triggers) |
+| Rules | List + WHEN/IF/THEN builder with live summary, frequency policies | **Real** (tenant-aware) | Create / edit / duplicate / enable / disable / delete-if-never-rewarded; builder driven by `EventRegistry` | **COMPLETE (M6)**. Evaluated only on synthetic events until Phase 4 listeners |
 | Levels | CRUD modal, icon picker, paging, move up/down | **Real** (tenant-aware) | Create / edit / enable / disable / move / delete-if-safe, saved server-side (`manage` + CSRF, audited). Order = threshold; number = position; learner levels re-projected on every change | **COMPLETE (M5)** |
-| Badges | Catalog, editor, category/rarity, criteria, artwork | **Real** (tenant-aware) | Create / edit / enable / disable / delete-if-unused, artwork upload (PNG / JPEG / WebP, validated and re-encoded), summary cards from real grants | **COMPLETE (M5)**. Criteria lists only real rules (none until M6) |
+| Badges | Catalog, editor, category/rarity, criteria, artwork | **Real** (tenant-aware) | Create / edit / enable / disable / delete-if-unused, artwork upload (PNG / JPEG / WebP, validated and re-encoded), summary cards from real grants | **COMPLETE (M5)**. Criteria lists the tenant's real rules (M6) |
 | Achievements | Catalog, progress types, scope, linked badge | **Real** (tenant-aware) | Create / edit / enable / disable / delete-if-unused; linked badge / level must be the tenant's own | **COMPLETE (M5)** as a catalog. Course-specific scopes and progress evaluation arrive with M6+ |
 | Challenges | List, 7-step builder, participants | Mock | Demo save | UI COMPLETE / BACKEND PENDING |
 | Leaderboards | Config panel + standings preview + contextual export menu | Mock | Save and export are demo toasts; no file is produced | UI COMPLETE / BACKEND PENDING |
@@ -96,7 +96,7 @@ Other shared UI, all **COMPLETE**:
 | Learners | Directory + per-learner profile. Award/deduct XP and award/revoke badge/achievement modals (reason required) | Mock; every profile is embedded in the page | Demo only; no ledger, no audit | UI COMPLETE / BACKEND PENDING |
 | Activity / Transactions | Admin XP/reward ledger, inspect drawer, contextual CSV | Mock | CSV is built **client-side** from mock rows. Reverse is not wired. | UI COMPLETE / BACKEND PENDING |
 | Reports | See §11.1. Report type, date range (presets + custom), contextual filters, search, record count, pagination, CSV/Excel/PDF | Mock datasets | **Real** server-side query engine and exports | PARTIAL (engine + exports real, data mock) |
-| Event Log | Raw event stream, inspect, contextual CSV | Mock | CSV is built **client-side** from mock rows; nothing is captured | UI COMPLETE / BACKEND PENDING |
+| Event Log | Raw event stream, inspect, contextual CSV | Mock | CSV is built **client-side** from mock rows. `RuleEngine` writes real `event_log` rows since M6; the page moves to them in Phase 4 | UI COMPLETE / BACKEND PARTIAL |
 | Settings | General (enable, terminology with presets and live preview), Modules, Notifications, Privacy | **Real** (tenant-aware) | Save posts to the same route. Validated server-side, `manage` + CSRF, audited. "Reset to defaults" uses the schema defaults. | **COMPLETE (M3)** |
 
 ### 0.6 Learner screens
@@ -116,12 +116,12 @@ Other shared UI, all **COMPLETE**:
 
 | Capability | Status |
 |---|---|
-| XP awarding (automatic, rule-driven) | NOT STARTED |
+| XP awarding (automatic, rule-driven) | COMPLETE for synthetic events (M6, via RewardEngine); LMS listeners in Phase 4 |
 | XP deduction / admin adjustments | PARTIAL: RewardEngine supports manual award/deduction with audit (M4); the Learners modal is still demo until M7 |
 | Immutable ledger, reversals | COMPLETE in the domain layer (M4); no screen shows real ledger data yet (M8) |
 | Level calculation | COMPLETE (M4 domain, M5 persisted ladder + re-projection); Hub shows the real level; Learners / Leaderboard still mock |
-| Badge award / achievement unlock | COMPLETE as services (M5: `BadgeService`, `AchievementService`; DB-backed uniqueness, XP via RewardEngine). Not yet triggered by rules (M6) or the Learners page (M7) |
-| Rule evaluation, frequency, idempotency | NOT STARTED |
+| Badge award / achievement unlock | COMPLETE as services (M5: `BadgeService`, `AchievementService`; DB-backed uniqueness, XP via RewardEngine). Rules can award a badge (M6); not yet from the Learners page (M7) |
+| Rule evaluation, frequency, idempotency | COMPLETE (M6): typed AND conditions, 5 frequencies, max / cooldown under a rule lock, RewardEngine receipts |
 | LMS event capture | NOT STARTED |
 | Challenge join / progress / winners | NOT STARTED |
 | Streaks | NOT STARTED; break detection BLOCKED |
@@ -550,6 +550,8 @@ Fields: title, description, questions (single/multiple choice), correct answers 
 
 ## 25. Rule Engine Architecture
 
+> **Implemented in M6** (§46, "M6 — Rule Engine Core"): vocabulary pinned in `EventRegistry`, typed AND-only conditions, `actions_json = {xp, badge_id}` (achievement progress is not a rule action), `once_per_source` instead of `once_per_achievement`, entry point `RuleEngine::handle(NormalizedEvent)`. The text below is the Phase 1 design.
+
 `Trigger → Conditions → Actions`, matching the prototype's `Rule` type exactly (`trigger: GamEvent`, `conditions: Condition[]`, actions folded into `xp`/`badgeId` fields in the prototype — generalized here to an `actions_json` array so a rule can award XP **and** a badge **and** progress an achievement in one rule, per the brief's example).
 
 - `trigger_event`: one of the LMS events in the inventory (§27), normalized to a small `GamEvent`-style vocabulary internally (e.g. `course.completed`, `quiz.passed`) mapped from the raw LMS event name — this indirection means adding a new raw LMS event later doesn't change the rule data shape.
@@ -593,6 +595,8 @@ Legend: Fit = suitability for gamification triggers.
 **Already-normalized reference (not itself the integration target, but informative)**: `plugins/Tiga/Event.php` listens to `core.tiga.*` — a set of Tiga-specific events fired *directly* from core files (`appLms/index.php`, `lib.authenticationmanager.php`, `track.object.php`, `do.test.php`, `lib.certificate.php`, `public_forum.php`, `CompetencesAdm.php`) that pre-normalize login/course-completion/test-completion/certificate/discussion/competence with `userIdst` present. **The new plugin will not depend on these** (Tiga could be deactivated), listening to the raw events above instead — but it's useful confirmation that these raw events are the right integration points, since Tiga independently arrived at hooking the same core files.
 
 ## 29. Proposed Event Listener Mapping
+
+> The event names below were re-verified against the Forma code in M6; see the "Forma event mapping for Phase 4" table in §46 (M6), which supersedes this table where they differ (e.g. `core.user.logged_in` only, `lms.test.complete` pass computed from `point_required`, `certificate_user.assigned` + `tiga.certificate_issued`).
 
 ```
 LMS Event (Events::trigger)
@@ -785,7 +789,7 @@ Phase 2 was widened in practice. Besides the shell, it produced the complete app
 |---|---|---|---|---|
 | 1 | Discovery & Architecture | **COMPLETE** | — | This document |
 | 2 | Plugin Shell & Approved UI | **COMPLETE** (UI) | 1 | Shell, menus, ACL, settings registration, all 14 admin and 8 learner screens over `GamificationMockData`, Reports engine and exports. Dashboard widget exists as a Hub preview only (§13). |
-| **3** | **Backend Foundation — Schema, Tenant-Aware Data Layer, Reward Engine & Rule Engine Core** *(current, §46)* | **IN PROGRESS**: M0 and M1 COMPLETE (`ce840eea6`), M2 COMPLETE (`19cd43a92`), M3 COMPLETE (`fcf5af426`), M4 COMPLETE (`ec19aa114`), M5 COMPLETE (awaiting review/commit), M6–M10 NOT STARTED | 2 | Full schema (both drivers). Autoloader. Tenant-scoped data layer. `manage` + CSRF write guards. Settings/terminology persistence. Reward Engine (immutable ledger, balances, levels, badges, achievements, idempotency, reversals, audit, notification enqueue). Rule repository, `ConditionEvaluator`, `RuleEngine`, frequency/cooldown/max-per-learner. Persisted Levels/Badges/Achievements/Rules admin. Learners manual adjustments. XP/level/badge/achievement read paths and matching Reports on real data. PHPUnit from the first milestone. |
+| **3** | **Backend Foundation — Schema, Tenant-Aware Data Layer, Reward Engine & Rule Engine Core** *(current, §46)* | **IN PROGRESS**: M0 and M1 COMPLETE (`ce840eea6`), M2 COMPLETE (`19cd43a92`), M3 COMPLETE (`fcf5af426`), M4 COMPLETE (`ec19aa114`), M5 COMPLETE (`123d5110e`), M6 COMPLETE (awaiting review/commit), M7–M10 NOT STARTED | 2 | Full schema (both drivers). Autoloader. Tenant-scoped data layer. `manage` + CSRF write guards. Settings/terminology persistence. Reward Engine (immutable ledger, balances, levels, badges, achievements, idempotency, reversals, audit, notification enqueue). Rule repository, `ConditionEvaluator`, `RuleEngine`, frequency/cooldown/max-per-learner. Persisted Levels/Badges/Achievements/Rules admin. Learners manual adjustments. XP/level/badge/achievement read paths and matching Reports on real data. PHPUnit from the first milestone. |
 | 4 | LMS Event Integration | NOT STARTED | 3 | Thin `Event.php` listeners → payload normalisation → `RuleEngine` → `RewardEngine`. Event Log capture. Achievement progress from events. Listener failure isolation. Replay/duplicate tests against real LMS actions. |
 | 5 | Challenges & Streaks | NOT STARTED, streak job **BLOCKED** (§41 #8) | 3, 4 | Challenge persistence and lifecycle, join/progress, race-safe winners, streak log, streak-break job |
 | 6 | Polls & Gamification Quizzes | NOT STARTED | 3 (4 optional) | Poll and quiz persistence, server-side vote and attempt integrity, server-side scoring (answers never sent to client), participation XP and perfect bonus through the Reward Engine |
@@ -1618,7 +1622,7 @@ Automatic rewards are not copied into `audit_log`: the ledger and receipt are th
 - The state row is ensured outside the reward transaction (a 0-balance projection row may remain after a failed first reward; it holds no XP).
 - The repository names follow the tables (`ProcessedEventRepository`, not `EventReceiptRepository`).
 
-### M5 — Catalog Persistence: COMPLETE (uncommitted, awaiting review)
+### M5 — Catalog Persistence: COMPLETE (committed `123d5110e`)
 
 Levels, Badges and Achievements are real, tenant-aware catalogs; badges can be granted and achievements unlocked, with any XP paid through `RewardEngine`. Rules, listeners, challenges, polls, quizzes and automatic evaluation are **not** part of M5.
 
@@ -1680,6 +1684,178 @@ Levels, Badges and Achievements are real, tenant-aware catalogs; badges can be g
 | Concurrency (separate processes) | 12 replays of one badge grant → 1 grant, 11 duplicates, XP once; 10 distinct grants of a max-3 badge → exactly grants 1-3, 7 "limit"; 8 simultaneous manual unlocks → 1 unlock, badge and XP once. 9 extra runs (3 × 3 engines): all pass |
 | Mutations (20) | Badge limit, replay key, row lock, learner-tenant check, random XP key, awarded-badge delete, renumbering, starting-level guard, re-projection, projection writing the balance, 4 artwork checks, forged `tenant_id`, `manage` check, double unlock, foreign badge link, disabled badges shown to learners, invented trends: **20/20 caught** (2 initially survived - the XP-key and starting-level guards were only indirectly covered - and got dedicated assertions) |
 
+### M6 — Rule Engine Core: COMPLETE (uncommitted, awaiting review)
+
+Rules are a real, tenant-aware catalog, and `RuleEngine` turns a **synthetic** `NormalizedEvent` into rewards through `RewardEngine`. M6 wires **no** LMS listener: `Event.php` and core dispatchers are untouched. Poll, quiz and challenge learner actions are not connected. There is no production "trigger event" control in the admin.
+
+**Architecture invariants (enforced by `RuleArchitectureTest` and `RewardInvariantTest`).**
+- `RuleEngine`:
+  - never writes XP, balances or the ledger;
+  - never runs SQL itself;
+  - knows nothing of HTTP input or Forma classes.
+- Every reward is one `RewardRequest::automaticAward(...)` with `IdempotencyKey::forEvent(...)`, so RewardEngine's unique receipt (`processed_events.dedupe_hash`) is the final duplicate protection.
+- `src/Events` and `src/Rules` do no I/O.
+- No controller, admin handler, view or JS builds events or runs rules. Only `RuleEngine` constructs itself.
+- The event vocabulary lives in `Events\EventRegistry` only. No other plugin file hardcodes an event name, with two exceptions:
+  - the Challenge Builder's mock catalogue (a later milestone);
+  - RewardEngine's own `manual.adjustment` key.
+- All rule, receipt and event-log SQL carries `{tenant}`. The tenant comes from the `Db` scope, never from a request.
+
+**Event vocabulary (`EventRegistry`, authoritative).** Each event declares:
+- label, icon, category, description and phrase;
+- its source (`type`, id field);
+- its occurrence policy (`required` / `optional` / `none`);
+- whether it is a rule trigger;
+- its fields, typed `integer | decimal | boolean | enum | identifier | string` (with required flag, min / max / unit / options, and whether a condition may use it).
+
+The same definition drives three things: event validation, the condition fields and operators the builder offers, and server-side condition validation. Operators per type:
+
+| Type | Operators |
+|---|---|
+| numbers (integer, decimal) | `equals`, `not_equals`, `gt`, `gte`, `lt`, `lte` |
+| boolean | `equals` |
+| enum, identifier, string | `equals`, `not_equals` |
+
+There is no `contains`, no OR and no free-form metadata.
+
+| Event | Fields (conditions) | Source / occurrence |
+|---|---|---|
+| `user.login` | — | `login`; occurrence required (the login session) |
+| `course.enrolled` | `course_id` | course; none |
+| `course.completed` | `course_id` | course; none |
+| `lo.completed` | `lo_id`, `course_id`, `lo_type` (enum: scormorg, tincan, test, poll, item, htmlpage, link, video, faq, glossary) | lo; optional |
+| `test.completed` / `test.passed` | `test_id`, `course_id`?, `score` (decimal 0–100 %), `attempt`? | test; optional (attempt) |
+| `certificate.earned` | `certificate_id`, `course_id`? | certificate; none |
+| `competency.earned` | `competency_id` | competency; none |
+| `poll.completed` | `poll_id` | poll; none (plugin service, later) |
+| `quiz.completed` / `quiz.passed` | `quiz_id`, `score`, `attempt`, `perfect` (boolean) | quiz; optional (plugin service, later) |
+| `challenge.completed` | `challenge_id` | challenge; none (plugin service, later) |
+| `manual.adjustment` | — | **not a trigger** (RewardEngine manual requests) |
+
+**NormalizedEvent** (value object, no tenant):
+- `create(name, userId, occurredAt, fields, occurrence)` refuses:
+  - unknown or non-trigger events, and user ids ≤ 0;
+  - unknown or missing required fields;
+  - mistyped values (no loose casting; numeric strings only when they match strict patterns; booleans must be real booleans);
+  - out-of-range values;
+  - enum values outside their options;
+  - a bad or forbidden occurrence (`[A-Za-z0-9_.:\-/]{1,120}`).
+- `sourceRef` is `<type>:<id>`.
+- `identity()` is `name|user|sourceRef|occurrence`, stable across redeliveries of the same LMS occurrence.
+- The tenant is always the one `RuleEngine`'s `Db` is scoped to.
+
+**Rules.**
+- `Rule` is built from the row: `conditions_json` is re-parsed through the registry. A rule whose stored data no longer parses is skipped with a reason, never run loosely.
+- `actions_json` is `{"xp": n, "badge_id": id|null}`. Every rule has **exactly one XP reward** (1 – 1,000,000) plus at most one badge of the tenant.
+- `RuleRepository` is tenant-scoped:
+  - reads: `all`, `findRule`, `lock` (row lock), `activeForEvent` (active only; priority DESC, id);
+  - writes: `insert`, `update`, `setActive`, `delete`, `recordTriggered`;
+  - reference counts: `options`, `badgeReferences`, `ledgerReferences`.
+- `RuleCatalogService` validates everything server-side (field errors: name, description, event, conditions, rewards, frequency, max_per_learner, cooldown_hours) and audits `rule.created / updated / enabled / disabled / deleted`.
+
+**Condition evaluation (`ConditionEvaluator`).** AND only. Comparison is type-strict: integers with `<=>` on ints, decimals rounded to 6 places, booleans and strings with `===`. A missing field fails the condition. At most 10 conditions per rule.
+
+**Frequencies (server-side; `RuleFrequency::identity`)** give the reward identity `(sourceRef, occurrence)` used in the idempotency key:
+
+| Frequency | Identity | Limits allowed |
+|---|---|---|
+| `once` | `rule:<id>`, `''` — one reward per learner per rule, ever | — |
+| `once_per_course` | `course:<id>`, `''` (skipped when the event has no course; only offered for events with a `course_id` field) | max |
+| `once_per_source` | event `sourceRef`, `''` — once per learner per item (replaces the prototype's `once_per_achievement`) | max |
+| `once_per_day` | `day`, `Y-m-d` of the event time **in the LMS timezone** (calendar day, not a rolling 24 h) | max |
+| `repeatable` | event `sourceRef`, occurrence (or `single`) | max, cooldown |
+
+- `max_per_learner` (1–100,000) is a lifetime cap on this rule's rewards for the learner.
+- `cooldown_hours` (0–8,760, repeatable only) measures event time against the last rewarded event time.
+- Both are checked **under a row lock on the rule**, from RewardEngine receipts: `processed_events.rule_id`, `user_id` and the new `occurred_at`.
+
+**RuleEngine flow.** `handle(NormalizedEvent, ?rawEvent): RuleExecutionResult`. It refuses to run inside a caller's transaction.
+1. The event must be a trigger, and the learner must belong to the tenant; otherwise the result is `rejected`.
+2. For each active rule of the event, in priority order:
+   - invalid stored rule → `skipped`;
+   - conditions not met → `no_match`;
+   - no frequency identity → `skipped`.
+3. Each eligible rule runs in **its own transaction**:
+   - if the rule has limits: lock the rule, re-check it is active, check max and cooldown;
+   - grant the badge (`BadgeService::grantAutomatic`), then the XP (`RewardEngine::award`, key `(event, learner, 'rule', frequency sourceRef, rule id, frequency occurrence)` + tenant, description `Rule: <name>`, context: rule name, event identity, frequency, `occurred_at`);
+   - the result is `duplicate` when the receipt already exists, otherwise `rewarded` and `times_triggered` / `last_triggered_at` are updated.
+4. An exception in one rule marks that rule `failed` (detail to `error_log`) and never undoes another rule.
+5. The result carries the overall status (rewarded > failed > duplicate > skipped > no_match; `no_rules` / `rejected`), counts, XP applied and a per-rule list (status, reason, xp, ledger id, badge status).
+6. One `event_log` row is written per handled event (payload and result detail).
+
+**Editing and deleting.**
+- Edits apply to future events only. The ledger keeps the rule id and the description and context of the time (`Rule: <old name>`). Editing never touches `xp_ledger`, receipts or grants (tested).
+- Disabling stops future rewards.
+- A rule can be deleted only if it has never rewarded anyone (no ledger row and no receipt) and no badge links it as criteria. Otherwise the menu item is disabled with a hint and the server answers 409 ("Disable it instead").
+- A badge that a rule awards cannot be deleted (409). The Badge editor's "Criteria (linked rule)" lists the tenant's real rules.
+
+**Admin Rules page (real data; approved UI unchanged).**
+- `GamificationAdmController::rules()`:
+  - GET renders `RulePresenter` rows, frequency policies and the builder definition from the registry;
+  - POST goes to `Admin\RuleActionHandler` (`RequestGuard::adminWrite()`: POST, signed in, `manage`, CSRF; server-owned keys such as `tenant_id` refused) with ops `save / toggle / delete`, returning the re-rendered rows.
+- The Rule Builder offers only the registry's trigger events. Each event offers **only its own condition fields**, and each field only the operators and value control of its type:
+  - enum and boolean fields get a select;
+  - numbers get a number input with min / max / step;
+  - identifiers get a positive ID input;
+  - an event without fields disables "Add Condition".
+- Changing the event keeps the conditions the new event supports and drops the rest.
+- Create, Edit (pre-filled from the stored rule), Duplicate, Enable / Disable and Delete all go through the server.
+- Client validation mirrors the server's, and server field errors are shown inline.
+- Course / test / item ids are entered as numeric ids for now (no LMS entity pickers yet).
+
+**Event Log UI.** The admin Event Log page is **still the Phase 2 preview**: its view needs learner names and rich payloads, and the real table would stay empty until listeners exist. `RuleEngine` already writes the real `event_log` rows (`EventLogRepository`); the page moves to them with Phase 4.
+
+**Schema (idempotent `install.sql` = `update.sql`).** `processed_events.occurred_at DATETIME NULL`, plus index `gmf_processed_rule_time (rule_id, user_id, occurred_at)`. Both are added to older installs by guarded statements; the upgrade from M4 is tested on all three engines. `RewardRequest::withOccurredAt()` carries the event time into the receipt.
+
+**Mock data removed.** `GamificationMockData::rules`, `ruleFrequencyPolicies`, `ruleBuilderDefinition` and `ruleBuilderConfig`. The Challenge Builder's event list moved to a private `challengeEventCatalogue()` (challenges are a later milestone). Still mock:
+- the Overview "Most triggered rules" widget (it applies the mock period multiplier);
+- the Event Log page;
+- the Challenge Builder's events.
+
+**Forma event mapping for Phase 4 (verified in the code, nothing wired).**
+
+| Normalized event | Forma source | Notes for the listener |
+|---|---|---|
+| `user.login` | `core.user.logged_in` (`lib.authenticationmanager.php`) | No login id: occurrence = login time to the second |
+| `course.enrolled` | `lms.course_user.created` (`lib.subscribe.php`) | |
+| `course.completed` | `lms.course_user.updated` when the new status is completed (`updateUserStatusInCourse`) | Filter on the status transition |
+| `lo.completed` | `lms.lo_user.updated` (`track.object.php`, SCORM `soaplms.php`) | Completed / passed statuses only |
+| `test.completed` / `test.passed` | `lms.test.complete` (`modules/test/do.test.php`) | "Passed" = score ≥ the test's `point_required`; occurrence = attempt |
+| `certificate.earned` | `lms.certificate_user.assigned` + `core.tiga.certificate_issued` (`lib.certificate.php`) | Deduplicate the two (same identity) |
+| `competency.earned` | `core.competence_user.assigned` (`CompetencesAdm.php`) | One call can list several users: one event each |
+| `poll.*`, `quiz.*`, `challenge.completed` | Plugin services (Phases 5–6) | Only after server-side vote / attempt integrity |
+
+The class-based `CourseCompletedEvent` / `LoggedInEvent` exist in core but are never dispatched. `LoStatusUpdate` is dispatched only in commented-out code. Listeners must use the string events above.
+
+**Tests and results** (PHPUnit 10.5; `tests/run-matrix.sh`).
+
+| Run | Result |
+|---|---|
+| Unit | **211/211 pass** (+ NormalizedEvent 5, ConditionEvaluator 6, RuleFrequency 5 test methods with data providers, RuleArchitecture 6) |
+| MySQL 8.0, full suite | **521 tests pass** (371 run, 150 skipped = the SQL Server classes), 3,620 assertions |
+| MariaDB 10.11, MySQL-driver suites | **150/150 pass** |
+| SQL Server 2022, MSSQL-driver suites | **150/150 pass** |
+| New per engine | RuleEngine integration 14: registry validation, CRUD for Cloud and Enterprise (NULL) tenants, badge options and delete refusals, ledger / log / receipt details, conditions / inactive / no rules, two rules and redelivery, every frequency boundary on frozen times (including the calendar day in a non-UTC LMS timezone), badge reward, tenant isolation, history safety on edit / disable / delete, failure isolation, in-transaction refusal, concurrency. Handler security matrix + Rules page. |
+| Concurrency (separate processes) | 20 simultaneous deliveries of one occurrence to two rules → exactly 2 rewards; 10 distinct occurrences on a max-3 rule → 3 rewarded, 7 skipped; daily rule → 1. Repeated 5 × 3 engines: all pass |
+| Mutations (20) | Tenant scope, unknown / non-trigger event, builder accepting non-triggers, arbitrary condition field, unknown event fields, loose integer and string comparison, OR instead of AND, frequency skipped, day boundary in UTC, max off by one, cooldown ignored, idempotency disabled, RewardEngine bypassed, unsafe delete (history, badge link), edit rewriting the ledger, rule lock removed, disabled rules running, learner outside the tenant: **20/20 caught**. One first version survived (the unknown-event check alone is shadowed by the trigger check, an equivalent mutant); removing both checks is caught. |
+| Browser (harness) | **48/48 checks, no JavaScript errors**, and the M5 suite still passes 55/55. Covered: empty state; registry-driven event list; per-event fields and per-type operators / controls; condition pruning on event change; client validation (name, unselected enum, out-of-range score); create (XP, XP + badge); forged `tenant_id` and forged conditions / XP / frequency refused; edit pre-fill and save; synthetic events via the harness seeder (rewarded +150, redelivery duplicate, 79.99 < 80 no match, once-per-course XP + badge once, other tenant `no_rules`, disabled rule `no_rules`); ledger / balances / event log verified in the database; times / last triggered; rewarded rule not deletable (UI + 409); duplicate and delete of an unused rule; toggle and persistence; Badge editor lists the real rules; awarded badge not deletable; tenant isolation; no horizontal scroll at 390 px. |
+
+**Deviations from the prototype / plan.**
+- `once_per_achievement` is replaced by `once_per_source` ("once per learner per item").
+- A rule must award XP (badge-only rules are not allowed; limits are counted from XP receipts).
+- `contains` and free-text course names are not offered; conditions use typed ids.
+- Weekly / monthly frequencies do not exist (not in the approved UI).
+- The Event Log page stays the preview.
+- The mock `quiz.perfect`, `streak.day` and `learning_object.completed` events are replaced by `quiz.passed` + `perfect`, a future streak service, and `lo.completed`.
+
+**Blockers / prerequisites for Phase 4 (event integration).**
+- Listener registration in `Event.php` needs approval (M6 wires none).
+- Poll / quiz / challenge events stay disconnected until their server-side integrity exists (Phases 5–6).
+- Course / test / certificate pickers for conditions need tenant-aware LMS lookups.
+- The Event Log page needs learner-name joins.
+- `competency.earned` fan-out per user.
+- Test pass computation (`point_required`) must be done in the listener.
+
 ### Milestones (in order; each ends in a reviewable, tested state)
 
 | # | Milestone | Deliverable | Exit check |
@@ -1689,8 +1865,8 @@ Levels, Badges and Achievements are real, tenant-aware catalogs; badges can be g
 | M2 | Infrastructure + test harness — **COMPLETE** (`19cd43a92`) | Autoloader, `Db` + `SqlValue` (typed placeholders, transactions), `TenantScope`, `RequestGuard` + `GuardedInput`, plugin-local PHPUnit, matrix runner | All suites pass on MySQL 8.0, MariaDB 10.11 and SQL Server 2022 (below) |
 | M3 | Settings & terminology — **COMPLETE** (`fcf5af426`) | `SettingsSchema`, `SettingsRepository`, `SettingsService` (+ legacy migration), `TerminologyService`, Settings page persisted, mock settings removed | Terminology change visible everywhere; tenant-scoped; all suites pass on three engines (below) |
 | M4 | Reward Engine — **COMPLETE** (`ec19aa114`) | Ledger, `user_state`, `processed_events`, `RewardEngine` (award / deduct / reverse), `LevelService`, audit, notification outbox. Badge and achievement grants move to M5 (with their catalogs). | Award, deduct, reverse, duplicate, concurrency and level tests on three engines (below) |
-| M5 | Catalog persistence — **COMPLETE, awaiting review/commit** | Levels (threshold order, recalculation), Badges (+ artwork), Achievements, badge grants and achievement unlocks (XP via RewardEngine), learner Hub/Badges/Achievements and Overview badge/achievement widgets on real data | CRUD, grants, security, concurrency and artwork tests on three engines; browser verification (below) |
-| M6 | Rule Engine core | Rules CRUD persisted, `ConditionEvaluator`, `RuleEngine`, frequency/cooldown/max, pinned trigger vocabulary | Rule tests with synthetic events |
+| M5 | Catalog persistence — **COMPLETE** (`123d5110e`) | Levels (threshold order, recalculation), Badges (+ artwork), Achievements, badge grants and achievement unlocks (XP via RewardEngine), learner Hub/Badges/Achievements and Overview badge/achievement widgets on real data | CRUD, grants, security, concurrency and artwork tests on three engines; browser verification (below) |
+| M6 | Rule Engine core — **COMPLETE, awaiting review/commit** | Event registry + `NormalizedEvent`, Rules CRUD persisted, `ConditionEvaluator`, `RuleEngine` (via RewardEngine), frequency/cooldown/max under a rule lock, event-log writes, Rules admin on real data | Rule tests with synthetic events on three engines; concurrency, mutations, browser verification (above) |
 | M7 | Learner administration | Tenant-scoped, paged Learners directory from core users; profile endpoint; manual adjustments and reversal via the engine | Adjustment visible in ledger, audit, learner Activity |
 | M8 | Read paths → real data | Learner Hub (rank, streak, activity, mini leaderboard), Activity, Leaderboard (basic); admin Transactions (server CSV), the remaining Overview KPIs; "Preview data" markers. (Levels, badges and achievements on the Hub, learner Badges / Achievements and the Overview badge / achievement widgets are real since M5.) | No mock calls on those paths; empty-database check |
 | M9 | Reports on real data | Four reports via repositories with SQL-level filter, sort and page | Report totals match the ledger; exports match the preview |
@@ -1698,4 +1874,4 @@ Levels, Badges and Achievements are real, tenant-aware catalogs; badges can be g
 
 ---
 
-**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 (`ec19aa114`) COMPLETE; M5 COMPLETE (uncommitted, awaiting review); M6 not started**
+**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 (`ec19aa114`) COMPLETE; M5 (`123d5110e`) COMPLETE; M6 COMPLETE (uncommitted, awaiting review); M7 not started**

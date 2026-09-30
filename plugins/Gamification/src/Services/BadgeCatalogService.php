@@ -240,6 +240,9 @@ final class BadgeCatalogService
             if (($grants = $this->badges->grantCount($id)) > 0) {
                 throw CatalogException::conflict('"' . $badge['name'] . '" has been awarded ' . $grants . ' time' . ($grants === 1 ? '' : 's') . ', so it can\'t be deleted. Disable it instead - learners keep the badges they earned.');
             }
+            if (($ruleRefs = $this->badges->ruleReferences($id)) > 0) {
+                throw CatalogException::conflict('"' . $badge['name'] . '" is awarded by ' . $ruleRefs . ' rule' . ($ruleRefs === 1 ? '' : 's') . ', so it can\'t be deleted. Remove it from ' . ($ruleRefs === 1 ? 'that rule' : 'those rules') . ' first, or disable it.');
+            }
             if (($refs = $this->badges->achievementReferences($id)) > 0) {
                 throw CatalogException::conflict('"' . $badge['name'] . '" is used by ' . $refs . ' achievement' . ($refs === 1 ? '' : 's') . ', so it can\'t be deleted. Remove it from ' . ($refs === 1 ? 'that achievement' : 'those achievements') . ' first, or disable it.');
             }

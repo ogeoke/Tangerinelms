@@ -61,6 +61,11 @@ final class MssqlDatabase implements Database
         return $lines[0];
     }
 
+    public function rows(string $sql): array
+    {
+        throw new \RuntimeException('rows() needs pdo_sqlsrv (GMF_TEST_MSSQL); the sqlcmd fallback cannot return result sets.');
+    }
+
     public function drop(): void
     {
         $this->run('ALTER DATABASE ' . $this->name . ' SET SINGLE_USER WITH ROLLBACK IMMEDIATE', 'master');

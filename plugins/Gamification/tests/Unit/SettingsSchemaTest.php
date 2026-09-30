@@ -24,7 +24,7 @@ final class SettingsSchemaTest extends TestCase
     {
         foreach (['mysqli', 'mssql'] as $driver) {
             $seeded = [];
-            foreach (SqlFile::statements($driver, 'install') as $sql) {
+            foreach (SqlFile::statements($driver, 'schema') as $sql) {
                 if (preg_match("/INSERT INTO learning_gamification_settings .*SELECT NULL, '([a-z_]+)', '([^']*)'/s", $sql, $m)) {
                     $seeded[$m[1]] = $m[2];
                 }

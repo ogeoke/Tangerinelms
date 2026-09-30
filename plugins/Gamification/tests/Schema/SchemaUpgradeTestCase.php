@@ -3,90 +3,333 @@
 namespace Plugin\Gamification\Tests\Schema;
 
 use PHPUnit\Framework\TestCase;
+use Plugin\Gamification\Install\InstallReport;
+use Plugin\Gamification\Install\SchemaGuard;
+use Plugin\Gamification\Install\SchemaInstaller;
 use Plugin\Gamification\Tests\Support\Database;
+use Plugin\Gamification\Tests\Support\FormaDriverDatabase;
+use Plugin\Gamification\Tests\Support\SchemaSetup;
 use Plugin\Gamification\Tests\Support\SqlFile;
 
 /**
- * Upgrading an install made with the M4 schema (tests/Schema/fixtures/m4,
- * a verbatim copy of the committed M4 install.sql): running the current
- * update.sql must add the M5 columns and indexes, keep existing data, and
- * stay a no-op on every later run. One subclass per driver.
+ * Installing over what a real database may already hold, through the real
+ * installer (Plugin::install / update -> SchemaInstaller), each scenario on
+ * its own empty database:
+ *
+ *   - an earlier version of this plugin (M1-M4 share one schema: fixtures/m4;
+ *     M5: fixtures/m5, verbatim copies of the committed install.sql):
+ *     upgraded in place, data kept, later runs are no-ops;
+ *   - a foreign learning_gamification_* schema (fixtures/legacy: other id
+ *     types, no setting_value, no level_number / tenant_uq - the failed
+ *     real install): refused before anything runs; after quarantine (rename,
+ *     never drop) the install succeeds and the old data is still there;
+ *   - an install interrupted part-way: re-running completes it.
+ *
+ * One subclass per driver.
  */
 abstract class SchemaUpgradeTestCase extends TestCase
 {
     private const P = 'learning_gamification_';
 
-    private static ?Database $db = null;
+    /** @var Database[] */
+    private array $opened = [];
 
     abstract protected static function connect(): ?Database;
 
     abstract protected static function driverLabel(): string;
 
-    public static function setUpBeforeClass(): void
+    protected function tearDown(): void
     {
-        self::$db = static::connect();
-    }
-
-    public static function tearDownAfterClass(): void
-    {
-        self::$db?->drop();
-        self::$db = null;
-    }
-
-    protected function setUp(): void
-    {
-        if (!self::$db) {
-            $this->markTestSkipped(static::driverLabel() . ' is not configured (see tests/bootstrap.php).');
+        foreach ($this->opened as $db) {
+            $db->drop();
         }
+        $this->opened = [];
     }
 
-    private function runAll(array $statements, string $what): void
+    /** A new, empty database for one scenario. */
+    private function fresh(): FormaDriverDatabase
+    {
+        $db = static::connect();
+        if (!$db instanceof FormaDriverDatabase) {
+            $db?->drop();
+            $this->markTestSkipped(static::driverLabel() . ' with Forma\'s driver is not configured (see tests/bootstrap.php).');
+        }
+        $this->opened[] = $db;
+        return $db;
+    }
+
+    private function installer(FormaDriverDatabase $db): SchemaInstaller
+    {
+        return SchemaSetup::installer($db->connection());
+    }
+
+    private function runAll(Database $db, array $statements, string $what): void
     {
         foreach ($statements as $sql) {
-            $this->assertNull(self::$db->exec($sql), "$what failed on:\n" . substr($sql, 0, 300));
+            $this->assertNull($db->exec($sql), "$what failed on:\n" . substr($sql, 0, 300));
         }
     }
 
-    private function hasColumn(string $table, string $column): bool
+    private function installed(FormaDriverDatabase $db, string $what): InstallReport
     {
-        $sql = self::$db->driver() === 'mssql'
-            ? "SELECT COUNT(*) FROM sys.columns WHERE object_id = OBJECT_ID('" . self::P . $table . "') AND name = '$column'"
-            : "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = '" . self::P . $table . "' AND column_name = '$column'";
-        return (int)self::$db->scalar($sql) === 1;
+        $report = $this->installer($db)->install();
+        $this->assertTrue($report->ok, "$what:\n" . implode("\n", $report->messages()));
+        $this->assertSame([], $this->installer($db)->verify(), $what);
+        return $report;
     }
 
-    private function hasIndex(string $table, string $index): bool
+    private function hasColumn(Database $db, string $table, string $column): bool
     {
-        $sql = self::$db->driver() === 'mssql'
+        $sql = $db->driver() === 'mssql'
+            ? "SELECT COUNT(*) FROM sys.columns WHERE object_id = OBJECT_ID('$table') AND name = '$column'"
+            : "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = '$table' AND column_name = '$column'";
+        return (int)$db->scalar($sql) === 1;
+    }
+
+    private function hasIndex(Database $db, string $table, string $index): bool
+    {
+        $sql = $db->driver() === 'mssql'
             ? "SELECT COUNT(*) FROM sys.indexes WHERE object_id = OBJECT_ID('" . self::P . $table . "') AND name = '$index'"
             : "SELECT COUNT(DISTINCT index_name) FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = '" . self::P . $table . "' AND index_name = '$index'";
-        return (int)self::$db->scalar($sql) === 1;
+        return (int)$db->scalar($sql) === 1;
     }
 
-    public function testUpgradeFromM4AddsGrantColumnsAndIndexesAndKeepsData(): void
+    /** @return string[] every table of the scenario database */
+    private function tables(Database $db): array
     {
-        $driver = self::$db->driver();
-        $this->runAll(SqlFile::statementsOf(__DIR__ . '/fixtures/m4/' . $driver . '/install.sql'), 'M4 install');
-        $this->assertFalse($this->hasColumn('user_badges', 'grant_seq'), 'fixture is the pre-M5 schema');
-        $this->assertNull(self::$db->exec("INSERT INTO " . self::P . "badges (tenant_id, name) VALUES (NULL, 'Old badge')"));
-        $badge = (int)self::$db->scalar('SELECT MAX(id) FROM ' . self::P . 'badges');
-        $this->assertNull(self::$db->exec("INSERT INTO " . self::P . "user_badges (tenant_id, user_id, badge_id) VALUES (NULL, 42, $badge)"));
+        $sql = $db->driver() === 'mssql'
+            ? "SELECT name FROM sys.tables ORDER BY name"
+            : "SELECT table_name AS name FROM information_schema.tables WHERE table_schema = DATABASE() ORDER BY table_name";
+        return array_map(static fn($r) => (string)array_values(array_change_key_case($r))[0], $db->rows($sql));
+    }
 
-        $this->runAll(SqlFile::statements($driver, 'update'), 'update');
-        $this->assertTrue($this->hasColumn('user_badges', 'grant_seq'));
-        $this->assertTrue($this->hasColumn('user_badges', 'grant_key'));
-        $this->assertTrue($this->hasColumn('processed_events', 'occurred_at'), 'M6 column');
+    private function fixture(Database $db, string $name): array
+    {
+        $file = __DIR__ . '/fixtures/' . $name . '/' . ($name === 'legacy' ? $db->driver() . '.sql' : $db->driver() . '/install.sql');
+        return SqlFile::statementsOf($file);
+    }
+
+    // ------------------------------------------------------------------ earlier plugin versions
+
+    public function testUpgradeFromM1ToM4SchemaAddsLaterColumnsAndIndexesAndKeepsData(): void
+    {
+        $db = $this->fresh();
+        $this->runAll($db, $this->fixture($db, 'm4'), 'M4 install');
+        $this->assertFalse($this->hasColumn($db, self::P . 'user_badges', 'grant_seq'), 'fixture is the pre-M5 schema');
+        $this->assertSame([], $this->installer($db)->check(), 'an earlier version of this schema is accepted');
+        $this->assertNull($db->exec("INSERT INTO " . self::P . "badges (tenant_id, name) VALUES (NULL, 'Old badge')"));
+        $badge = (int)$db->scalar('SELECT MAX(id) FROM ' . self::P . 'badges');
+        $this->assertNull($db->exec("INSERT INTO " . self::P . "user_badges (tenant_id, user_id, badge_id) VALUES (NULL, 42, $badge)"));
+        $this->assertNull($db->exec("UPDATE " . self::P . "settings SET setting_value = 'Points' WHERE tenant_id IS NULL AND setting_key = 'xp_plural'"));
+
+        $this->installed($db, 'update from M4');
+        $this->assertTrue($this->hasColumn($db, self::P . 'user_badges', 'grant_seq'));
+        $this->assertTrue($this->hasColumn($db, self::P . 'user_badges', 'grant_key'));
+        $this->assertTrue($this->hasColumn($db, self::P . 'processed_events', 'occurred_at'), 'M6 column');
         foreach ([['levels', 'gmf_levels_threshold'], ['user_badges', 'gmf_user_badges_seq'], ['user_badges', 'gmf_user_badges_key'], ['processed_events', 'gmf_processed_rule_time']] as [$table, $index]) {
-            $this->assertTrue($this->hasIndex($table, $index), "$index added");
+            $this->assertTrue($this->hasIndex($db, $table, $index), "$index added");
         }
-        $this->assertSame(1, (int)self::$db->scalar('SELECT grant_seq FROM ' . self::P . "user_badges WHERE badge_id = $badge AND user_id = 42"), 'existing grant becomes grant #1');
-        $this->assertNotNull(self::$db->exec("INSERT INTO " . self::P . "user_badges (tenant_id, user_id, badge_id, grant_seq) VALUES (NULL, 42, $badge, 1)"), 'uniqueness enforced after upgrade');
-        $this->assertNotNull(self::$db->exec("INSERT INTO " . self::P . "levels (tenant_id, level_number, name, min_xp) VALUES (NULL, 99, 'Dup threshold', 500)"), 'threshold uniqueness enforced after upgrade');
+        $this->assertSame(1, (int)$db->scalar('SELECT grant_seq FROM ' . self::P . "user_badges WHERE badge_id = $badge AND user_id = 42"), 'existing grant becomes grant #1');
+        $this->assertSame('Points', $db->scalar("SELECT setting_value FROM " . self::P . "settings WHERE tenant_id IS NULL AND setting_key = 'xp_plural'"), 'admin changes survive');
+        $this->assertNotNull($db->exec("INSERT INTO " . self::P . "user_badges (tenant_id, user_id, badge_id, grant_seq) VALUES (NULL, 42, $badge, 1)"), 'uniqueness enforced after upgrade');
+        $this->assertNotNull($db->exec("INSERT INTO " . self::P . "levels (tenant_id, level_number, name, min_xp) VALUES (NULL, 99, 'Dup threshold', 500)"), 'threshold uniqueness enforced after upgrade');
 
         // Later updates are no-ops.
-        $this->runAll(SqlFile::statements($driver, 'update'), 'second update');
-        $this->runAll(SqlFile::statements($driver, 'install'), 'reinstall');
-        $this->assertSame(1, (int)self::$db->scalar('SELECT COUNT(*) FROM ' . self::P . 'user_badges'));
-        $this->assertSame(5, (int)self::$db->scalar('SELECT COUNT(*) FROM ' . self::P . 'levels WHERE tenant_id IS NULL'));
+        $this->installed($db, 'second update');
+        $this->installed($db, 'reinstall');
+        $this->assertSame(1, (int)$db->scalar('SELECT COUNT(*) FROM ' . self::P . 'user_badges'));
+        $this->assertSame(5, (int)$db->scalar('SELECT COUNT(*) FROM ' . self::P . 'levels WHERE tenant_id IS NULL'));
+    }
+
+    public function testUpgradeFromM5SchemaAddsTheM6ColumnAndIndex(): void
+    {
+        $db = $this->fresh();
+        $this->runAll($db, $this->fixture($db, 'm5'), 'M5 install');
+        $this->assertFalse($this->hasColumn($db, self::P . 'processed_events', 'occurred_at'), 'fixture is the M5 schema');
+        $this->assertSame([], $this->installer($db)->check());
+        $this->assertNull($db->exec("INSERT INTO " . self::P . "processed_events (tenant_id, dedupe_hash, event_name, user_id, source_type, rule_id) VALUES (NULL, '" . str_repeat('a', 64) . "', 'course.completed', 42, 'rule', 7)"));
+        $this->installed($db, 'update from M5');
+        $this->assertTrue($this->hasColumn($db, self::P . 'processed_events', 'occurred_at'));
+        $this->assertTrue($this->hasIndex($db, 'processed_events', 'gmf_processed_rule_time'));
+        $this->assertSame(1, (int)$db->scalar('SELECT COUNT(*) FROM ' . self::P . 'processed_events'), 'receipts kept');
+    }
+
+    // ------------------------------------------------------------------ a foreign schema (the failed real install)
+
+    public function testAForeignSchemaIsRefusedBeforeAnythingRunsThenQuarantinedAndInstalled(): void
+    {
+        $db = $this->fresh();
+        $this->runAll($db, $this->fixture($db, 'legacy'), 'legacy fixture');
+        $before = $this->tables($db);
+        $installer = $this->installer($db);
+
+        $report = $installer->install();
+        $this->assertFalse($report->ok);
+        $this->assertSame([InstallReport::PREFLIGHT, 0], [$report->stage, $report->executed], 'nothing was executed');
+        $this->assertSame($before, $this->tables($db), 'no table was created');
+        $text = implode("\n", $report->problems);
+        $this->assertStringContainsString(self::P . 'settings: column setting_value is missing', $text);
+        $this->assertStringContainsString(self::P . 'levels: column level_number is missing', $text);
+        $unsigned = $db->driver() === 'mysqli' ? ' UNSIGNED' : '';
+        foreach (['settings', 'levels', 'badges', 'achievements', 'poll_responses', 'quiz_attempts'] as $short) {
+            $this->assertStringContainsString(self::P . "$short: column id is BIGINT$unsigned, expected INT (signed)", $text, $short);
+        }
+        if ($db->driver() === 'mysqli') {
+            $this->assertStringContainsString(self::P . 'levels: generated column tenant_uq', $text);
+        }
+        $messages = $report->messages();
+        $this->assertStringContainsString('Nothing was changed', $messages[0]);
+        $this->assertStringContainsString('tools/schema.php', end($messages));
+        $this->assertSame(['Novice', 'Pro'], array_map(static fn($r) => (string)array_values($r)[0], $db->rows('SELECT name FROM ' . self::P . 'levels ORDER BY min_xp')), 'legacy data untouched');
+
+        // The supported recovery: rename (never drop) the incompatible tables, then install.
+        $incompatible = $installer->incompatibleTables();
+        sort($incompatible);
+        $this->assertSame(array_map(static fn($s) => self::P . $s, ['achievements', 'badges', 'levels', 'poll_responses', 'quiz_attempts', 'settings']), $incompatible);
+        $renamed = $installer->quarantine($incompatible, '20260930120000');
+        $this->assertSame('gmf_legacy_20260930120000_poll_responses', $renamed[self::P . 'poll_responses']);
+        $this->installed($db, 'install after quarantine');
+        $this->assertSame(['Novice', 'Pro'], array_map(static fn($r) => (string)array_values($r)[0], $db->rows('SELECT name FROM gmf_legacy_20260930120000_levels ORDER BY min_xp')), 'legacy data kept under the new name');
+        $this->assertSame(5, (int)$db->scalar('SELECT COUNT(*) FROM ' . self::P . 'levels WHERE tenant_id IS NULL'), 'default ladder seeded');
+        $this->assertSame(6, (int)$db->scalar('SELECT COUNT(*) FROM ' . self::P . "settings WHERE tenant_id IS NULL AND setting_key <> '_schema_verified'"), 'default settings seeded');
+        $this->installed($db, 'second run');
+    }
+
+    public function testQuarantineOnlyRenamesExistingGamificationTables(): void
+    {
+        $db = $this->fresh();
+        $installer = $this->installer($db);
+        foreach ([['core_user'], [self::P . 'missing'], [self::P . "x'; DROP TABLE y"]] as $bad) {
+            try {
+                $installer->quarantine($bad, '20260930120000');
+                $this->fail('accepted ' . json_encode($bad));
+            } catch (\InvalidArgumentException $e) {
+                $this->assertStringContainsString('Not an existing Gamification table', $e->getMessage());
+            }
+        }
+        $this->expectException(\InvalidArgumentException::class);
+        $installer->quarantine([], 'now');
+    }
+
+    public function testVerifyReportsAMissingForeignKeyIndexOrSeed(): void
+    {
+        $db = $this->fresh();
+        $this->installed($db, 'install');
+        $mssql = $db->driver() === 'mssql';
+        $this->assertNull($db->exec('ALTER TABLE ' . self::P . 'user_badges DROP ' . ($mssql ? 'CONSTRAINT' : 'FOREIGN KEY') . ' gmf_fk_user_badges_badge'));
+        $this->assertNull($db->exec($mssql ? 'DROP INDEX gmf_rules_tenant ON ' . self::P . 'rules' : 'ALTER TABLE ' . self::P . 'rules DROP INDEX gmf_rules_tenant'));
+        $this->assertNull($db->exec('DELETE FROM ' . self::P . "settings WHERE tenant_id IS NULL AND setting_key = 'xp_symbol'"));
+        $problems = implode("\n", $this->installer($db)->verify());
+        $this->assertStringContainsString('foreign key gmf_fk_user_badges_badge', $problems);
+        $this->assertStringContainsString('index gmf_rules_tenant is missing', $problems);
+        // Another run re-seeds the missing setting, but cannot recreate a key
+        // removed from an existing table: it reports failure instead of success.
+        $report = $this->installer($db)->install();
+        $this->assertSame([false, InstallReport::VERIFY], [$report->ok, $report->stage]);
+        $this->assertStringContainsString('gmf_fk_user_badges_badge', implode("\n", $report->problems));
+        $this->assertSame(1, (int)$db->scalar('SELECT COUNT(*) FROM ' . self::P . "settings WHERE tenant_id IS NULL AND setting_key = 'xp_symbol'"), 'the seed is restored');
+    }
+
+    public function testVerifyReportsAMissingSeed(): void
+    {
+        $db = $this->fresh();
+        $this->installed($db, 'install');
+        $this->assertNull($db->exec('DELETE FROM ' . self::P . "settings WHERE tenant_id IS NULL AND setting_key = 'xp_symbol'"));
+        $this->assertSame([self::P . 'settings: the Enterprise default "xp_symbol" is missing.'], $this->installer($db)->verify());
+        $this->assertNull($db->exec('UPDATE ' . self::P . 'levels SET min_xp = min_xp + 1 WHERE tenant_id IS NULL'));
+        $this->assertContains(self::P . 'levels: the Enterprise ladder has no starting level (min_xp 0).', $this->installer($db)->verify());
+    }
+
+    /** The classic INT vs INT UNSIGNED mismatch (same width, other sign) is refused on MySQL / MariaDB. */
+    public function testASignednessMismatchIsRefused(): void
+    {
+        $db = $this->fresh();
+        if ($db->driver() === 'mssql') {
+            $this->markTestSkipped('SQL Server has no unsigned integers.');
+        }
+        $this->assertNull($db->exec('CREATE TABLE ' . self::P . 'rules (id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, tenant_id INT NULL, name VARCHAR(150) NOT NULL) ENGINE=InnoDB'));
+        $problems = $this->installer($db)->check();
+        $this->assertContains(self::P . 'rules: column id is INT UNSIGNED, expected INT (signed).', $problems);
+        $this->assertSame([InstallReport::PREFLIGHT, 0], [($r = $this->installer($db)->install())->stage, $r->executed]);
+    }
+
+    // ------------------------------------------------------------------ runtime guard (no operation on an unverified schema)
+
+    public function testTheRuntimeGuardOnlyAcceptsAVerifiedSchemaOfThisVersion(): void
+    {
+        $db = $this->fresh();
+        $conn = $db->connection()->driver;
+        SchemaGuard::reset();
+        $this->assertFalse(SchemaGuard::ready($conn, $db->driver()), 'empty database');
+
+        // A foreign schema, and the refused install over it: still not ready.
+        $this->runAll($db, $this->fixture($db, 'legacy'), 'legacy fixture');
+        $this->assertFalse($this->installer($db)->install()->ok);
+        SchemaGuard::reset();
+        $this->assertFalse(SchemaGuard::ready($conn, $db->driver()), 'refused install');
+
+        // After a verified install: ready, with the marker of this version.
+        $installer = $this->installer($db);
+        $installer->quarantine($installer->incompatibleTables(), '20260930130000');
+        $this->installed($db, 'install');
+        $this->assertTrue(SchemaGuard::ready($conn, $db->driver()));
+        $this->assertSame($installer->fingerprint(), $db->scalar('SELECT setting_value FROM ' . self::P . "settings WHERE tenant_id IS NULL AND setting_key = '_schema_verified'"));
+        $this->assertSame(1, (int)$db->scalar('SELECT COUNT(*) FROM ' . self::P . "settings WHERE setting_key = '_schema_verified'"), 'one marker, updated in place on later runs');
+        $this->installed($db, 'second run');
+        $this->assertSame(1, (int)$db->scalar('SELECT COUNT(*) FROM ' . self::P . "settings WHERE setting_key = '_schema_verified'"));
+
+        // Plugin code whose schema changed, before its update ran: not ready.
+        $this->assertNull($db->exec('UPDATE ' . self::P . "settings SET setting_value = 'from-another-version' WHERE setting_key = '_schema_verified'"));
+        SchemaGuard::reset();
+        $this->assertFalse(SchemaGuard::ready($conn, $db->driver()));
+        $this->installed($db, 'update');
+        $this->assertTrue(SchemaGuard::ready($conn, $db->driver()));
+        SchemaGuard::reset();
+    }
+
+    public function testAnIncompleteSchemaIsNeverMarkedVerified(): void
+    {
+        $db = $this->fresh();
+        $this->installed($db, 'install');
+        $this->assertNull($db->exec('ALTER TABLE ' . self::P . 'user_badges DROP ' . ($db->driver() === 'mssql' ? 'CONSTRAINT' : 'FOREIGN KEY') . ' gmf_fk_user_badges_badge'));
+        $this->assertNull($db->exec('DELETE FROM ' . self::P . "settings WHERE setting_key = '_schema_verified'"));
+        $this->assertFalse($this->installer($db)->install()->ok);
+        SchemaGuard::reset();
+        $this->assertFalse(SchemaGuard::ready($db->connection()->driver, $db->driver()), 'a failed verification records nothing');
+        $this->assertSame(0, (int)$db->scalar('SELECT COUNT(*) FROM ' . self::P . "settings WHERE setting_key = '_schema_verified'"));
+    }
+
+    // ------------------------------------------------------------------ interrupted installs
+
+    public function testAnInterruptedInstallIsCompletedByRunningTheInstallerAgain(): void
+    {
+        $db = $this->fresh();
+        $statements = $this->installer($db)->statements();
+        // Stop part-way, inside the table definitions (as a lost connection or
+        // a failing statement would): some tables exist, the rest do not.
+        $this->runAll($db, array_slice($statements, 0, intdiv(count($statements), 3)), 'first third');
+        $this->assertNotSame([], $this->installer($db)->verify(), 'the schema is incomplete');
+        $this->assertSame([], $this->installer($db)->check(), 'what exists is this schema, so the installer may continue');
+        $this->installed($db, 'second attempt');
+    }
+
+    public function testAFailingStatementStopsTheInstallAndIsReported(): void
+    {
+        $db = $this->fresh();
+        $file = tempnam(sys_get_temp_dir(), 'gmf');
+        $statements = $this->installer($db)->statements();
+        // Break the 3rd statement: everything after it must not run.
+        $statements[2] = 'CREATE TABLE learning_gamification_broken (id INT PRIMARY KEY, missing_type)';
+        file_put_contents($file, implode(";\n", $statements) . ";\n");
+        try {
+            $report = (new SchemaInstaller($db->connection()->driver, $db->driver(), $file))->install();
+        } finally {
+            unlink($file);
+        }
+        $this->assertFalse($report->ok);
+        $this->assertSame([InstallReport::STATEMENT, 2], [$report->stage, $report->executed]);
+        $this->assertStringContainsString('Statement 3 failed (CREATE TABLE learning_gamification_broken)', $report->problems[0]);
+        $this->assertCount(2, array_filter($this->tables($db), static fn($t) => str_starts_with($t, self::P)), 'nothing after the failure ran');
+        $this->installed($db, 'the real schema after the failure');
     }
 }

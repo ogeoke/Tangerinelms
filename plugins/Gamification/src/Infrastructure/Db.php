@@ -94,11 +94,20 @@ final class Db
         $this->scope = $scope;
     }
 
-    /** Db for the current LMS request: Forma's connection and the request's TenantScope. */
+    /**
+     * Db for the current LMS request: Forma's connection and the request's
+     * TenantScope. The one way runtime code obtains the database, so it is
+     * where the installer invariant is enforced: it refuses when the schema
+     * has not been verified for this plugin version (SchemaGuard).
+     *
+     * @throws \Plugin\Gamification\Install\SchemaNotReadyException
+     */
     public static function current(): self
     {
         $conn = \FormaLms\db\DbConn::getInstance();
-        return new self($conn, self::driverOf($conn), TenantScope::current());
+        $driver = self::driverOf($conn);
+        \Plugin\Gamification\Install\SchemaGuard::assertReady($conn, $driver === self::MSSQL ? 'mssql' : 'mysqli');
+        return new self($conn, $driver, TenantScope::current());
     }
 
     /** Same connection, another trusted scope (e.g. a listener acting for a learner's tenant). */

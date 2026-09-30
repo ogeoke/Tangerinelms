@@ -1,0 +1,376 @@
+<?php
+
+namespace Plugin\Gamification\Install;
+
+/**
+ * Applies and verifies the Gamification schema (db/<driver>/schema.sql) for
+ * Plugin::install() and Plugin::update().
+ *
+ * Why not the Plugin Manager's importer: PluginmanagerAdm::importSqlFile()
+ * runs every statement even after one fails, and CREATE TABLE IF NOT EXISTS
+ * keeps a table that already exists whatever its structure. A database that
+ * already held learning_gamification_* tables from another schema therefore
+ * produced FK "incompatible" errors, missing-column seed errors and a
+ * cascade of "table doesn't exist" errors, and a half-installed plugin.
+ *
+ *   1. check()    before anything runs: every learning_gamification_* table
+ *                 that already exists must be a version of THIS schema -
+ *                 same column types (signed INT / BIGINT ids, no UNSIGNED),
+ *                 every column except those added by later versions, and on
+ *                 MySQL the tenant_uq generated key. Otherwise nothing is
+ *                 executed and each difference is reported.
+ *   2. run        the statements, split exactly like importSqlFile() (same
+ *                 two expressions, same driver, so the same query rewriting),
+ *                 stopping at the first failure.
+ *   3. verify()   every table, column, type, foreign key and index exists
+ *                 and the Enterprise defaults are seeded.
+ *
+ * Nothing here drops or rewrites data. quarantine() (used by
+ * tools/schema.php) only RENAMES incompatible tables out of the way.
+ */
+final class SchemaInstaller
+{
+    /** Copied verbatim from PluginmanagerAdm::importSqlFile() (tests assert they still match). */
+    public const COMMENT_REGEX = '/--(.*)[^$]/';
+    public const SPLIT_REGEX = "/;([\\s]*)[\\n\\r]/";
+
+    /** Enterprise settings row recording the verified schema version (see SchemaGuard). */
+    public const MARKER = '_schema_verified';
+
+    /** @var object Forma driver (FormaLms\db\drivers\Mysqli|Mssql) */
+    private $conn;
+    private string $driver;
+    private string $schemaFile;
+
+    /**
+     * @param object $conn   Forma's DbConn driver
+     * @param string $driver 'mysqli' or 'mssql' (the db/<driver> folder)
+     */
+    public function __construct($conn, string $driver, ?string $schemaFile = null)
+    {
+        if (!in_array($driver, ['mysqli', 'mssql'], true)) {
+            throw new \InvalidArgumentException('Unknown database driver "' . $driver . '".');
+        }
+        $this->conn = $conn;
+        $this->driver = $driver;
+        $this->schemaFile = $schemaFile ?? dirname(__DIR__, 2) . '/db/' . $driver . '/schema.sql';
+    }
+
+    /** The installer for the LMS connection of the current request. */
+    public static function forLms(): self
+    {
+        $conn = \FormaLms\db\DbConn::getInstance();
+        return new self($conn, $conn instanceof \FormaLms\db\drivers\Mssql ? 'mssql' : 'mysqli');
+    }
+
+    /** @return string[] the executable statements, in order */
+    public function statements(): array
+    {
+        $content = (string)file_get_contents($this->schemaFile);
+        $content = (string)preg_replace(self::COMMENT_REGEX, '', $content);
+        $out = [];
+        foreach (preg_split(self::SPLIT_REGEX, $content) as $sql) {
+            $sql = trim($sql);
+            if ($sql !== '') {
+                $out[] = $sql;
+            }
+        }
+        return $out;
+    }
+
+    /** Check, apply and verify. Never throws for database problems: they are in the report. */
+    public function install(): InstallReport
+    {
+        try {
+            $problems = $this->check();
+        } catch (\Throwable $e) {
+            return InstallReport::failed(InstallReport::PREFLIGHT, ['Could not inspect the existing Gamification tables: ' . $e->getMessage()]);
+        }
+        if ($problems !== []) {
+            return InstallReport::failed(InstallReport::PREFLIGHT, $problems);
+        }
+        $executed = 0;
+        foreach ($this->statements() as $sql) {
+            $error = $this->exec($sql);
+            if ($error !== null) {
+                return InstallReport::failed(InstallReport::STATEMENT, ['Statement ' . ($executed + 1) . ' failed (' . self::describe($sql) . '): ' . $error], $executed);
+            }
+            $executed++;
+        }
+        try {
+            $problems = $this->verify();
+        } catch (\Throwable $e) {
+            $problems = ['Could not verify the installed schema: ' . $e->getMessage()];
+        }
+        if ($problems !== []) {
+            return InstallReport::failed(InstallReport::VERIFY, $problems, $executed);
+        }
+        try {
+            $this->recordVerified();
+        } catch (\Throwable $e) {
+            return InstallReport::failed(InstallReport::VERIFY, ['Could not record the verified schema version: ' . $e->getMessage()], $executed);
+        }
+        return InstallReport::succeeded($executed);
+    }
+
+    /**
+     * Identifies the schema this plugin version expects: a hash of the
+     * executable statements of schema.sql (comments do not count).
+     */
+    public function fingerprint(): string
+    {
+        return substr(hash('sha256', implode("\n", $this->statements())), 0, 16);
+    }
+
+    /**
+     * Records that the database holds the verified schema of this version.
+     * Only call after verify() returned no problems.
+     */
+    public function recordVerified(): void
+    {
+        $table = CanonicalSchema::PREFIX . 'settings';
+        $marker = self::MARKER;
+        $fp = $this->fingerprint();
+        $where = "tenant_id IS NULL AND setting_key = '$marker'";
+        $sql = (int)$this->value("SELECT COUNT(*) AS n FROM $table WHERE $where") > 0
+            ? "UPDATE $table SET setting_value = '$fp' WHERE $where"
+            : "INSERT INTO $table (tenant_id, setting_key, setting_value) VALUES (NULL, '$marker', '$fp')";
+        if (($error = $this->exec($sql)) !== null) {
+            throw new \RuntimeException($error);
+        }
+        SchemaGuard::reset();
+    }
+
+    /** Whether the recorded verified schema is this version's (one indexed query; see SchemaGuard). */
+    public function markerMatches(): bool
+    {
+        $table = CanonicalSchema::PREFIX . 'settings';
+        $marker = self::MARKER;
+        return $this->value("SELECT setting_value AS v FROM $table WHERE tenant_id IS NULL AND setting_key = '$marker'") === $this->fingerprint();
+    }
+
+    /**
+     * Differences that make an EXISTING table unusable as a Gamification
+     * table. Missing tables are fine (they will be created); so are columns
+     * a later version adds.
+     *
+     * @return string[] one message per problem, empty when every existing table is compatible
+     */
+    public function check(): array
+    {
+        return $this->compare(false);
+    }
+
+    /**
+     * Differences between the database and the complete canonical schema
+     * (after install / update).
+     *
+     * @return string[]
+     */
+    public function verify(): array
+    {
+        $problems = $this->compare(true);
+        $names = $this->constraintAndIndexNames();
+        foreach (CanonicalSchema::TABLES as $short => $table) {
+            $name = CanonicalSchema::PREFIX . $short;
+            foreach ($table['foreign_keys'] as $fk => [$column, $parent]) {
+                if (!isset($names['fk'][$fk])) {
+                    $problems[] = "$name: foreign key $fk ($column -> " . CanonicalSchema::PREFIX . "$parent.id) is missing.";
+                }
+            }
+            foreach ($table['indexes'] as $index) {
+                if (!isset($names['index'][$name][$index])) {
+                    $problems[] = "$name: index $index is missing.";
+                }
+            }
+        }
+        if ($problems !== []) {
+            return $problems;
+        }
+        $settings = CanonicalSchema::PREFIX . 'settings';
+        foreach (CanonicalSchema::SEEDED_SETTINGS as $key) {
+            if ((int)$this->value("SELECT COUNT(*) AS n FROM $settings WHERE tenant_id IS NULL AND setting_key = '$key'") !== 1) {
+                $problems[] = "$settings: the Enterprise default \"$key\" is missing.";
+            }
+        }
+        $levels = CanonicalSchema::PREFIX . 'levels';
+        if ((int)$this->value("SELECT COUNT(*) AS n FROM $levels WHERE tenant_id IS NULL AND min_xp = 0") < 1) {
+            $problems[] = "$levels: the Enterprise ladder has no starting level (min_xp 0).";
+        }
+        return $problems;
+    }
+
+    /**
+     * Existing Gamification tables that check() rejects.
+     *
+     * @return string[] full table names
+     */
+    public function incompatibleTables(): array
+    {
+        $out = [];
+        foreach ($this->check() as $problem) {
+            if (preg_match('/^(' . CanonicalSchema::PREFIX . '\w+):/', $problem, $m)) {
+                $out[$m[1]] = true;
+            }
+        }
+        return array_keys($out);
+    }
+
+    /**
+     * Renames tables out of the way (never drops them), e.g. before
+     * reinstalling over an incompatible pre-existing schema. The new name is
+     * "gmf_legacy_<stamp>_<short>", which fits MySQL's 64-character limit.
+     *
+     * @param string[] $tables full names of learning_gamification_* tables
+     * @return array<string, string> old name => new name
+     */
+    public function quarantine(array $tables, string $stamp): array
+    {
+        if (!preg_match('/^\d{8,14}$/', $stamp)) {
+            throw new \InvalidArgumentException('The stamp is a date/time such as 20260930104500.');
+        }
+        $existing = array_flip($this->existingTables());
+        $renamed = [];
+        foreach ($tables as $table) {
+            if (!is_string($table) || !str_starts_with($table, CanonicalSchema::PREFIX) || !preg_match('/^\w+$/', $table) || !isset($existing[$table])) {
+                throw new \InvalidArgumentException('Not an existing Gamification table: ' . json_encode($table));
+            }
+            $new = 'gmf_legacy_' . $stamp . '_' . substr($table, strlen(CanonicalSchema::PREFIX));
+            $error = $this->exec($this->driver === 'mssql' ? "EXEC sp_rename '$table', '$new'" : "RENAME TABLE $table TO $new");
+            if ($error !== null) {
+                throw new \RuntimeException("Could not rename $table: $error");
+            }
+            $renamed[$table] = $new;
+        }
+        return $renamed;
+    }
+
+    /** @return string[] learning_gamification_* tables present in the database */
+    public function existingTables(): array
+    {
+        return array_keys($this->columns());
+    }
+
+    // ------------------------------------------------------------------ internals
+
+    /** @return string[] */
+    private function compare(bool $complete): array
+    {
+        $actual = $this->columns();
+        $typeIndex = $this->driver === 'mssql' ? 1 : 0;
+        $problems = [];
+        foreach (CanonicalSchema::TABLES as $short => $table) {
+            $name = CanonicalSchema::PREFIX . $short;
+            if (!isset($actual[$name])) {
+                if ($complete) {
+                    $problems[] = "$name: the table is missing.";
+                }
+                continue;
+            }
+            $have = $actual[$name];
+            foreach ($table['columns'] as $column => $types) {
+                $expected = $types[$typeIndex];
+                if (!isset($have[$column])) {
+                    if ($complete || !in_array($column, $table['added'], true)) {
+                        $problems[] = "$name: column $column is missing (expected " . strtoupper($expected) . ').';
+                    }
+                    continue;
+                }
+                [$type, $unsigned] = $have[$column];
+                if ($type !== $expected || $unsigned) {
+                    $problems[] = "$name: column $column is " . strtoupper($type) . ($unsigned ? ' UNSIGNED' : '') . ', expected ' . strtoupper($expected)
+                        . (in_array($expected, ['int', 'bigint'], true) ? ' (signed)' : '') . '.';
+                }
+            }
+            if ($this->driver === 'mysqli' && $table['tenant_uq'] && !isset($have['tenant_uq'])) {
+                $problems[] = "$name: generated column tenant_uq (COALESCE(tenant_id, -1), used by the per-tenant unique keys) is missing.";
+            }
+        }
+        return $problems;
+    }
+
+    /**
+     * Columns of every learning_gamification_* table.
+     *
+     * @return array<string, array<string, array{0: string, 1: bool}>> table => column => [data type, unsigned]
+     */
+    private function columns(): array
+    {
+        $prefix = CanonicalSchema::PREFIX;
+        $sql = $this->driver === 'mssql'
+            ? "SELECT TABLE_NAME AS t, COLUMN_NAME AS c, DATA_TYPE AS d, DATA_TYPE AS ct FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = SCHEMA_NAME() AND LEFT(TABLE_NAME, " . strlen($prefix) . ") = '$prefix'"
+            : "SELECT TABLE_NAME AS t, COLUMN_NAME AS c, DATA_TYPE AS d, COLUMN_TYPE AS ct FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND LEFT(TABLE_NAME, " . strlen($prefix) . ") = '$prefix'";
+        $out = [];
+        foreach ($this->rows($sql) as $r) {
+            $out[(string)$r['t']][(string)$r['c']] = [strtolower((string)$r['d']), stripos((string)$r['ct'], 'unsigned') !== false];
+        }
+        return $out;
+    }
+
+    /** @return array{fk: array<string, true>, index: array<string, array<string, true>>} */
+    private function constraintAndIndexNames(): array
+    {
+        $prefix = CanonicalSchema::PREFIX;
+        $len = strlen($prefix);
+        if ($this->driver === 'mssql') {
+            $fks = "SELECT name AS n FROM sys.foreign_keys WHERE LEFT(OBJECT_NAME(parent_object_id), $len) = '$prefix'";
+            $idx = "SELECT OBJECT_NAME(object_id) AS t, name AS n FROM sys.indexes WHERE name IS NOT NULL AND LEFT(OBJECT_NAME(object_id), $len) = '$prefix'";
+        } else {
+            $fks = "SELECT CONSTRAINT_NAME AS n FROM information_schema.TABLE_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE() AND CONSTRAINT_TYPE = 'FOREIGN KEY' AND LEFT(TABLE_NAME, $len) = '$prefix'";
+            $idx = "SELECT DISTINCT TABLE_NAME AS t, INDEX_NAME AS n FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND LEFT(TABLE_NAME, $len) = '$prefix'";
+        }
+        $out = ['fk' => [], 'index' => []];
+        foreach ($this->rows($fks) as $r) {
+            $out['fk'][(string)$r['n']] = true;
+        }
+        foreach ($this->rows($idx) as $r) {
+            $out['index'][(string)$r['t']][(string)$r['n']] = true;
+        }
+        return $out;
+    }
+
+    /** Runs one statement; null on success, else the database error. */
+    private function exec(string $sql): ?string
+    {
+        if ($this->conn->query($sql) !== false) {
+            return null;
+        }
+        $error = '';
+        try {
+            $error = (string)$this->conn->error();
+        } catch (\Throwable $ignored) {
+            // Some drivers cannot report the error of a failed statement.
+        }
+        return $error !== '' ? $error : 'the database rejected the statement';
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function rows(string $sql): array
+    {
+        $result = $this->conn->query($sql);
+        if ($result === false) {
+            throw new \RuntimeException('Query failed: ' . ($this->conn->error() ?: $sql));
+        }
+        $out = [];
+        while (($row = $this->conn->fetch_assoc($result)) !== false && $row !== null) {
+            $out[] = array_change_key_case($row, CASE_LOWER);
+        }
+        return $out;
+    }
+
+    private function value(string $sql)
+    {
+        $rows = $this->rows($sql);
+        return $rows === [] ? null : reset($rows[0]);
+    }
+
+    /** A short label for a statement in an error message ("CREATE TABLE learning_gamification_levels"). */
+    private static function describe(string $sql): string
+    {
+        $one = preg_replace('/\s+/', ' ', $sql);
+        if (preg_match('/\b(CREATE TABLE(?: IF NOT EXISTS)?|ALTER TABLE|INSERT INTO|CREATE (?:UNIQUE )?INDEX \w+ ON)\s+(\w+)/i', $one, $m)) {
+            return strtoupper(preg_replace('/ IF NOT EXISTS/i', '', $m[1])) . ' ' . $m[2];
+        }
+        return substr($one, 0, 80);
+    }
+}

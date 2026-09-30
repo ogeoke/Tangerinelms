@@ -3,6 +3,8 @@
 namespace Plugin\Gamification\Tests\Schema;
 
 use PHPUnit\Framework\TestCase;
+use Plugin\Gamification\Install\CanonicalSchema;
+use Plugin\Gamification\Install\SchemaInstaller;
 use Plugin\Gamification\Tests\Support\SqlFile;
 
 /**
@@ -18,6 +20,12 @@ final class SchemaFilesTest extends TestCase
         $core = (string)file_get_contents(dirname(__DIR__, 4) . '/appCore/models/PluginmanagerAdm.php');
         $this->assertStringContainsString("preg_replace('" . SqlFile::CORE_COMMENT_REGEX . "', '', \$content)", $core);
         $this->assertStringContainsString('preg_split("' . SqlFile::CORE_SPLIT_REGEX . '", $content)', $core);
+        // SchemaInstaller splits schema.sql exactly like the core importer.
+        $this->assertSame(SqlFile::CORE_COMMENT_REGEX, SchemaInstaller::COMMENT_REGEX);
+        $this->assertSame(SqlFile::CORE_SPLIT_REGEX, SchemaInstaller::SPLIT_REGEX);
+        foreach (self::DRIVERS as $driver) {
+            $this->assertSame(SqlFile::statements($driver, 'schema'), (new SchemaInstaller(null, $driver))->statements());
+        }
     }
 
     /** The Plugin Manager re-runs update.sql on every update, so it must equal the idempotent install.sql. */
@@ -28,13 +36,49 @@ final class SchemaFilesTest extends TestCase
         }
     }
 
-    /** Uninstall, deactivate and activate must never touch data (approved M0 decision 4). */
+    /**
+     * None of the files the Plugin Manager imports executes anything:
+     * uninstall / deactivate / activate never touch data (approved M0
+     * decision 4), and install / update leave the schema to SchemaInstaller
+     * (Plugin::install / update), because the core importer keeps going after
+     * a failed statement.
+     */
     public function testLifecycleScriptsHaveNoStatements(): void
     {
         foreach (self::DRIVERS as $driver) {
-            foreach (['uninstall', 'deactivate', 'activate'] as $step) {
+            $this->assertStringContainsString('intentionally executes NOTHING', (string)file_get_contents(SqlFile::path($driver, 'install')));
+            foreach (['install', 'update', 'uninstall', 'deactivate', 'activate'] as $step) {
                 $this->assertSame([], SqlFile::statements($driver, $step), "$driver/$step.sql must not execute anything");
             }
+        }
+    }
+
+    /** The installer's canonical model (src/Install/CanonicalSchema.php) is the schema that schema.sql creates. */
+    public function testCanonicalModelMatchesTheSchemaFiles(): void
+    {
+        $model = CanonicalSchema::TABLES;
+        $this->assertCount(self::EXPECTED_TABLES, $model);
+        foreach (['mysqli' => 0, 'mssql' => 1] as $driver => $i) {
+            $tables = SqlFile::tables($driver);
+            $types = SqlFile::columnTypes($driver);
+            $this->assertSame(array_keys($tables), array_map(static fn($s) => CanonicalSchema::PREFIX . $s, array_keys($model)), $driver);
+            $fks = [];
+            foreach ($model as $short => $table) {
+                $name = CanonicalSchema::PREFIX . $short;
+                $this->assertSame(array_values(array_diff($tables[$name], ['tenant_uq'])), array_keys($table['columns']), "$driver $name columns");
+                $this->assertSame($table['tenant_uq'], in_array('tenant_uq', $tables[$name], true) || ($driver === 'mssql' && $table['tenant_uq']), "$name tenant_uq");
+                foreach ($table['columns'] as $column => $family) {
+                    $declared = strtolower(preg_replace('/\(.*$/', '', $types[$name][$column]));
+                    $expected = ['nvarchar' => 'nvarchar', 'varchar' => 'varchar', 'text' => 'text', 'char' => 'char', 'int' => 'int', 'bigint' => 'bigint', 'smallint' => 'smallint', 'date' => 'date', 'datetime' => 'datetime'][$family[$i]];
+                    $this->assertSame($expected, $declared, "$driver $name.$column");
+                }
+                foreach ($table['foreign_keys'] as [$column, $parent]) {
+                    $fks[] = "$name.$column -> " . CanonicalSchema::PREFIX . "$parent.id";
+                    $this->assertSame($model[$parent]['columns']['id'][$i], $table['columns'][$column][$i], "$name.$column matches its parent id");
+                }
+            }
+            sort($fks);
+            $this->assertSame(SqlFile::foreignKeys($driver), $fks, $driver);
         }
     }
 
@@ -50,10 +94,40 @@ final class SchemaFilesTest extends TestCase
         }
     }
 
+    /**
+     * The two drivers describe the same logical model: the same foreign
+     * keys, and every id / *_id / FK column has the same integer width
+     * (INT vs BIGINT) on both. Each FK column has its parent's exact type.
+     */
+    public function testBothDriversDeclareTheSameKeysAndIntegerWidths(): void
+    {
+        $this->assertSame(SqlFile::foreignKeys('mysqli'), SqlFile::foreignKeys('mssql'));
+        $this->assertCount(15, SqlFile::foreignKeys('mysqli'));
+        $types = ['mysqli' => SqlFile::columnTypes('mysqli'), 'mssql' => SqlFile::columnTypes('mssql')];
+        foreach ($types['mysqli'] as $table => $columns) {
+            foreach ($columns as $column => $type) {
+                if ($column === 'id') {
+                    $this->assertContains($type, ['INT', 'BIGINT'], "$table.id");
+                }
+                if (($column === 'id' || str_ends_with($column, '_id')) && in_array($type, ['INT', 'BIGINT', 'SMALLINT'], true)) {
+                    $this->assertSame($type, $types['mssql'][$table][$column] ?? null, "$table.$column has the same width on SQL Server");
+                }
+            }
+        }
+        foreach (['mysqli', 'mssql'] as $driver) {
+            foreach (SqlFile::foreignKeys($driver) as $fk) {
+                [$child, $parent] = explode(' -> ', $fk);
+                [$ct, $cc] = explode('.', $child);
+                [$pt, $pc] = explode('.', $parent);
+                $this->assertSame($types[$driver][$pt][$pc], $types[$driver][$ct][$cc], "$driver: $fk");
+            }
+        }
+    }
+
     public function testEveryTableIsTenantAwareWithNullableTenantId(): void
     {
         foreach (self::DRIVERS as $driver) {
-            foreach (SqlFile::statements($driver, 'install') as $sql) {
+            foreach (SqlFile::statements($driver, 'schema') as $sql) {
                 if (!preg_match('/CREATE TABLE (?:IF NOT EXISTS )?(\w+)/', $sql, $m)) {
                     continue;
                 }
@@ -61,7 +135,7 @@ final class SchemaFilesTest extends TestCase
                 $this->assertMatchesRegularExpression('/\btenant_id INT NULL,/', $sql, "$driver {$m[1]}: tenant_id must be INT NULL");
                 $this->assertDoesNotMatchRegularExpression('/tenant_id INT (NOT NULL|NULL DEFAULT)/', $sql, "$driver {$m[1]}: tenant_id must have no default");
             }
-            $all = implode("\n", SqlFile::statements($driver, 'install'));
+            $all = implode("\n", SqlFile::statements($driver, 'schema'));
             $this->assertDoesNotMatchRegularExpression('/tenant_id\s*=\s*0\b/', $all, 'Enterprise is tenant_id IS NULL, never 0');
         }
     }
@@ -70,7 +144,7 @@ final class SchemaFilesTest extends TestCase
     public function testStatementsSplitCleanlyForTheCoreImporter(): void
     {
         foreach (self::DRIVERS as $driver) {
-            $statements = SqlFile::statements($driver, 'install');
+            $statements = SqlFile::statements($driver, 'schema');
             $creates = array_filter($statements, static fn($s) => (bool)preg_match('/^(CREATE TABLE|IF OBJECT_ID)/', $s));
             $inserts = array_filter($statements, static fn($s) => str_starts_with($s, 'INSERT INTO'));
             $upgrades = self::upgradeStatements($driver);
@@ -92,7 +166,7 @@ final class SchemaFilesTest extends TestCase
     public function testNoDriverRewriteOrPlaceholderHazards(): void
     {
         foreach (self::DRIVERS as $driver) {
-            foreach (SqlFile::statements($driver, 'install') as $sql) {
+            foreach (SqlFile::statements($driver, 'schema') as $sql) {
                 foreach (['/ISNULL\(/i', '/WHERE\s+1\b/i', '/\bLIMIT\b/i', '/NOW\(\)/i', '/UNIX_TIMESTAMP|DATE_FORMAT|LAST_INSERT_ID/i', '/\?/', '/:\w/', '/%(adm|lms|cms|scs)_/'] as $hazard) {
                     $this->assertDoesNotMatchRegularExpression($hazard, $sql, "$driver hazard $hazard in:\n" . substr($sql, 0, 200));
                 }
@@ -129,12 +203,12 @@ final class SchemaFilesTest extends TestCase
     /** @return string[] */
     private static function upgradeStatements(string $driver): array
     {
-        return array_values(array_filter(SqlFile::statements($driver, 'install'), static fn($s) => (bool)preg_match('/^(SET @gmf_sql|PREPARE gmf_stmt|EXECUTE gmf_stmt|DEALLOCATE PREPARE|IF COL_LENGTH|IF NOT EXISTS \(SELECT 1 FROM sys\.indexes)/', $s)));
+        return array_values(array_filter(SqlFile::statements($driver, 'schema'), static fn($s) => (bool)preg_match('/^(SET @gmf_sql|PREPARE gmf_stmt|EXECUTE gmf_stmt|DEALLOCATE PREPARE|IF COL_LENGTH|IF NOT EXISTS \(SELECT 1 FROM sys\.indexes)/', $s)));
     }
 
     public function testMssqlUsesFilteredIndexesForNullableUniqueColumns(): void
     {
-        $sql = implode("\n", SqlFile::statements('mssql', 'install'));
+        $sql = implode("\n", SqlFile::statements('mssql', 'schema'));
         $this->assertStringContainsString('CREATE UNIQUE INDEX gmf_ledger_reversal ON learning_gamification_xp_ledger (reversal_of_id) WHERE reversal_of_id IS NOT NULL', $sql);
         $this->assertStringContainsString('CREATE UNIQUE INDEX gmf_participants_winner ON learning_gamification_challenge_participants (challenge_id, winner_rank) WHERE winner_rank IS NOT NULL', $sql);
         $this->assertStringContainsString('CREATE UNIQUE INDEX gmf_user_badges_key ON learning_gamification_user_badges (grant_key) WHERE grant_key IS NOT NULL', $sql);
@@ -142,7 +216,7 @@ final class SchemaFilesTest extends TestCase
 
     public function testMysqlUsesGeneratedTenantKeyForPerTenantUniqueness(): void
     {
-        $sql = implode("\n", SqlFile::statements('mysqli', 'install'));
+        $sql = implode("\n", SqlFile::statements('mysqli', 'schema'));
         $this->assertSame(2, substr_count($sql, 'tenant_uq INT AS (COALESCE(tenant_id, -1)) STORED'));
         $this->assertStringContainsString('UNIQUE KEY gmf_settings_key (tenant_uq, setting_key)', $sql);
         $this->assertStringContainsString('UNIQUE KEY gmf_levels_number (tenant_uq, level_number)', $sql);

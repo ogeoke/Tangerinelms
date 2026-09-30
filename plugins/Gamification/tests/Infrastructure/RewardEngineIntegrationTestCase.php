@@ -13,6 +13,7 @@ use Plugin\Gamification\Rewards\RewardRequest;
 use Plugin\Gamification\Services\LevelService;
 use Plugin\Gamification\Services\RewardEngine;
 use Plugin\Gamification\Tests\Support\FormaDriverDatabase;
+use Plugin\Gamification\Tests\Support\SchemaSetup;
 use Plugin\Gamification\Tests\Support\SqlFile;
 use Plugin\Gamification\Tests\Support\TestConnection;
 
@@ -43,11 +44,7 @@ abstract class RewardEngineIntegrationTestCase extends TestCase
             return;
         }
         self::$raw = new FormaDriverDatabase(self::$connection);
-        foreach (SqlFile::statements(self::$connection->kind, 'install') as $sql) {
-            if (($error = self::$raw->exec($sql)) !== null) {
-                throw new \RuntimeException('Schema install failed: ' . $error);
-            }
-        }
+        SchemaSetup::install(self::$connection);
         self::$raw->exec('CREATE TABLE core_user (idst INT NOT NULL PRIMARY KEY, tenant_id INT NULL)');
         $rows = [];
         foreach ([[1, 99, 'NULL'], [1000, 1999, (string)self::A], [2000, 2999, (string)self::B]] as [$from, $to, $tenant]) {

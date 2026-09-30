@@ -17,8 +17,20 @@ class Plugin extends \FormaPlugin
         return 'gamification';
     }
 
+    /**
+     * The Plugin Manager imports db/<driver>/install.sql first (it executes
+     * nothing, see that file), then calls this. The schema is applied here by
+     * SchemaInstaller, which refuses an incompatible pre-existing schema
+     * before running anything, stops at the first failing statement and
+     * verifies the result. Returning false makes the Plugin Manager report
+     * the installation as failed; routes, menus and roles are only
+     * registered after the schema is in place.
+     */
     public static function install()
     {
+        if (!self::applySchema('install')) {
+            return false;
+        }
         // Settings live in the tenant-aware learning_gamification_settings
         // table (M3; defaults in Settings\SettingsSchema). The six
         // core_setting rows earlier versions registered here are no longer
@@ -28,11 +40,43 @@ class Plugin extends \FormaPlugin
         // legacy migration (Settings\LegacySettingsSource).
         self::registerRequests();
         self::registerMenusAndRoles();
+        return true;
     }
 
+    /** Plugin Manager "update": the same idempotent schema run (upgrades earlier versions in place). */
+    public static function update()
+    {
+        return self::applySchema('update');
+    }
+
+    /**
+     * Refuses (with the reason) when the schema is not installed - e.g. an
+     * install that failed: the Plugin Manager keeps its core_plugin row and
+     * would otherwise let the plugin be activated on a missing schema.
+     */
     public static function activate()
     {
+        try {
+            $problems = \Plugin\Gamification\Install\SchemaInstaller::forLms()->verify();
+        } catch (\Throwable $e) {
+            $problems = ['The Gamification schema could not be checked: ' . $e->getMessage()];
+        }
+        if ($problems === []) {
+            try {
+                \Plugin\Gamification\Install\SchemaInstaller::forLms()->recordVerified();
+            } catch (\Throwable $e) {
+                $problems = ['The verified schema version could not be recorded: ' . $e->getMessage()];
+            }
+        }
+        if ($problems !== []) {
+            \FormaLms\lib\Forma::addError('Gamification cannot be activated: its database schema is not installed or incomplete. Uninstall the plugin and install it again (see Docs/gamification-plan.md, "Installation, upgrade and recovery").');
+            foreach (array_slice($problems, 0, 10) as $problem) {
+                error_log('[Gamification] activate: ' . $problem);
+            }
+            return false;
+        }
         self::registerRequests();
+        return true;
     }
 
     public static function deactivate()
@@ -49,6 +93,19 @@ class Plugin extends \FormaPlugin
         // history, the ledger, badges, achievements, rules and settings stay
         // in the learning_gamification_* tables, and a reinstall picks them
         // up again. Purging that data is a separate, explicit operation.
+    }
+
+    private static function applySchema(string $step): bool
+    {
+        $report = \Plugin\Gamification\Install\SchemaInstaller::forLms()->install();
+        if ($report->ok) {
+            return true;
+        }
+        foreach ($report->messages() as $message) {
+            \FormaLms\lib\Forma::addError($message);
+            error_log('[Gamification] ' . $step . ': ' . $message);
+        }
+        return false;
     }
 
     private static function registerRequests(): void

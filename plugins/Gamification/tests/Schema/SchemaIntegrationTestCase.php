@@ -5,6 +5,8 @@ namespace Plugin\Gamification\Tests\Schema;
 use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\TestCase;
 use Plugin\Gamification\Tests\Support\Database;
+use Plugin\Gamification\Tests\Support\FormaDriverDatabase;
+use Plugin\Gamification\Tests\Support\SchemaSetup;
 use Plugin\Gamification\Tests\Support\SqlFile;
 
 /**
@@ -46,8 +48,23 @@ abstract class SchemaIntegrationTestCase extends TestCase
         return self::$db;
     }
 
+    /**
+     * One Plugin Manager lifecycle step: db/<driver>/<step>.sql is imported
+     * (none of them executes anything), then for install / update the plugin
+     * applies schema.sql through SchemaInstaller - exactly what
+     * PluginmanagerAdm::callPluginMethod() -> Plugin::install() / update() do.
+     */
     private function runScript(string $step): void
     {
+        $this->assertSame([], SqlFile::statements($this->db()->driver(), $step), "$step.sql executes nothing");
+        if (in_array($step, ['install', 'update'], true)) {
+            if (!$this->db() instanceof FormaDriverDatabase) {
+                $this->markTestSkipped('The installer needs Forma\'s driver (GMF_TEST_MSSQL / GMF_TEST_MYSQL).');
+            }
+            $report = SchemaSetup::installer($this->db()->connection())->install();
+            $this->assertTrue($report->ok, "$step:\n" . implode("\n", $report->messages()));
+            return;
+        }
         foreach (SqlFile::statements($this->db()->driver(), $step) as $sql) {
             $error = $this->db()->exec($sql);
             $this->assertNull($error, "$step.sql failed on:\n" . substr($sql, 0, 300) . "\n\n" . $error);
@@ -91,12 +108,72 @@ abstract class SchemaIntegrationTestCase extends TestCase
         foreach (array_keys(SqlFile::tables($this->db()->driver())) as $table) {
             $this->assertTrue($this->tableExists(substr($table, strlen(self::P))), "$table missing");
         }
-        $this->assertSame(6, $this->rows('settings', 'tenant_id IS NULL'));
+        $this->assertSame(6, $this->rows('settings', "tenant_id IS NULL AND setting_key <> '_schema_verified'"));
         $this->assertSame(5, $this->rows('levels', 'tenant_id IS NULL'));
         $this->assertSame(0, $this->rows('settings', 'tenant_id IS NOT NULL'), 'no tenant rows are seeded by SQL');
         $this->assertSame(0, $this->rows('levels', 'tenant_id = 0'), 'Enterprise is NULL, never 0');
         $this->assertSame('XP', $this->db()->scalar("SELECT setting_value FROM " . self::P . "settings WHERE tenant_id IS NULL AND setting_key = 'xp_plural'"));
         $this->assertSame(0, (int)$this->db()->scalar("SELECT min_xp FROM " . self::P . "levels WHERE tenant_id IS NULL AND level_number = 1"));
+    }
+
+    /**
+     * Every foreign key of the installed schema, read back from the database
+     * catalog: [child table, child column, child type, parent table, parent column, parent type].
+     * Types are the full column type (MySQL COLUMN_TYPE, e.g. "int unsigned";
+     * SQL Server type name + length / precision).
+     *
+     * @return array<int, array{0: string, 1: string, 2: string, 3: string, 4: string, 5: string}>
+     */
+    private function foreignKeys(): array
+    {
+        if ($this->db()->driver() === 'mssql') {
+            $sql = "SELECT OBJECT_NAME(fkc.parent_object_id) AS child_table, pc.name AS child_column,"
+                . " CONCAT(pt.name, '(', pc.max_length, ',', pc.precision, ',', pc.scale, ')') AS child_type,"
+                . " OBJECT_NAME(fkc.referenced_object_id) AS parent_table, rc.name AS parent_column,"
+                . " CONCAT(rt.name, '(', rc.max_length, ',', rc.precision, ',', rc.scale, ')') AS parent_type"
+                . " FROM sys.foreign_key_columns fkc"
+                . " JOIN sys.columns pc ON pc.object_id = fkc.parent_object_id AND pc.column_id = fkc.parent_column_id"
+                . " JOIN sys.types pt ON pt.user_type_id = pc.user_type_id"
+                . " JOIN sys.columns rc ON rc.object_id = fkc.referenced_object_id AND rc.column_id = fkc.referenced_column_id"
+                . " JOIN sys.types rt ON rt.user_type_id = rc.user_type_id"
+                . " WHERE OBJECT_NAME(fkc.parent_object_id) LIKE 'learning[_]gamification[_]%'";
+        } else {
+            $sql = "SELECT k.TABLE_NAME AS child_table, k.COLUMN_NAME AS child_column, cc.COLUMN_TYPE AS child_type,"
+                . " k.REFERENCED_TABLE_NAME AS parent_table, k.REFERENCED_COLUMN_NAME AS parent_column, pc.COLUMN_TYPE AS parent_type"
+                . " FROM information_schema.KEY_COLUMN_USAGE k"
+                . " JOIN information_schema.REFERENTIAL_CONSTRAINTS r ON r.CONSTRAINT_SCHEMA = k.CONSTRAINT_SCHEMA AND r.CONSTRAINT_NAME = k.CONSTRAINT_NAME"
+                . " JOIN information_schema.COLUMNS cc ON cc.TABLE_SCHEMA = k.TABLE_SCHEMA AND cc.TABLE_NAME = k.TABLE_NAME AND cc.COLUMN_NAME = k.COLUMN_NAME"
+                . " JOIN information_schema.COLUMNS pc ON pc.TABLE_SCHEMA = k.REFERENCED_TABLE_SCHEMA AND pc.TABLE_NAME = k.REFERENCED_TABLE_NAME AND pc.COLUMN_NAME = k.REFERENCED_COLUMN_NAME"
+                . " WHERE k.TABLE_SCHEMA = DATABASE() AND k.REFERENCED_TABLE_NAME IS NOT NULL AND k.TABLE_NAME LIKE 'learning\\_gamification\\_%'";
+        }
+        $out = [];
+        foreach ($this->db()->rows($sql) as $r) {
+            $r = array_change_key_case($r, CASE_LOWER);
+            $out[] = [(string)$r['child_table'], (string)$r['child_column'], strtolower((string)$r['child_type']), (string)$r['parent_table'], (string)$r['parent_column'], strtolower((string)$r['parent_type'])];
+        }
+        usort($out, static fn($a, $b) => strcmp($a[0] . $a[1], $b[0] . $b[1]));
+        return $out;
+    }
+
+    /**
+     * Every foreign key the schema declares exists after a fresh install and
+     * joins columns of exactly the same type (MySQL: same COLUMN_TYPE, so
+     * INT vs INT UNSIGNED or INT vs BIGINT cannot slip through; SQL Server:
+     * same type, length and precision).
+     */
+    #[Depends('testFreshInstallCreatesEveryTableAndSeedsEnterpriseDefaults')]
+    public function testEveryForeignKeyExistsAndJoinsIdenticalTypes(): void
+    {
+        $fks = $this->foreignKeys();
+        $declared = substr_count(implode("\n", SqlFile::statements($this->db()->driver(), 'schema')), 'FOREIGN KEY');
+        $this->assertSame($declared, count($fks), "every declared FK was created:\n" . json_encode($fks, JSON_PRETTY_PRINT));
+        $this->assertGreaterThanOrEqual(15, count($fks));
+        $mismatches = array_values(array_filter($fks, static fn($fk) => $fk[2] !== $fk[5]));
+        $this->assertSame([], $mismatches, 'FK columns must match the referenced column type exactly');
+        foreach ($fks as $fk) {
+            $this->assertMatchesRegularExpression('/^(int|bigint)/', $fk[5], 'ids are signed INT / BIGINT: ' . json_encode($fk));
+            $this->assertStringNotContainsString('unsigned', $fk[2] . $fk[5], json_encode($fk));
+        }
     }
 
     #[Depends('testFreshInstallCreatesEveryTableAndSeedsEnterpriseDefaults')]
@@ -107,7 +184,7 @@ abstract class SchemaIntegrationTestCase extends TestCase
         $this->runScript('install');
         $this->runScript('update');
         $this->runScript('update');
-        $this->assertSame(6, $this->rows('settings', 'tenant_id IS NULL'), 'missing seed restored once, no duplicates');
+        $this->assertSame(6, $this->rows('settings', "tenant_id IS NULL AND setting_key <> '_schema_verified'"), 'missing seed restored once, no duplicates');
         $this->assertSame(5, $this->rows('levels', 'tenant_id IS NULL'), 'levels not re-seeded');
         $this->assertSame('Points', $this->db()->scalar("SELECT setting_value FROM " . self::P . "settings WHERE tenant_id IS NULL AND setting_key = 'xp_plural'"), 'admin change kept');
     }
@@ -121,7 +198,7 @@ abstract class SchemaIntegrationTestCase extends TestCase
         $this->runScript('uninstall');
         $this->assertTrue($this->tableExists('xp_ledger'));
         $this->assertSame($ledgerBefore, $this->rows('xp_ledger'), 'ledger kept after uninstall');
-        $this->assertSame(6, $this->rows('settings', 'tenant_id IS NULL'));
+        $this->assertSame(6, $this->rows('settings', "tenant_id IS NULL AND setting_key <> '_schema_verified'"));
         $this->runScript('install');
         $this->runScript('activate');
         $this->assertSame($ledgerBefore, $this->rows('xp_ledger'), 'ledger kept after reinstall');

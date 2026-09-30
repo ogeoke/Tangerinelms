@@ -789,7 +789,7 @@ Phase 2 was widened in practice. Besides the shell, it produced the complete app
 |---|---|---|---|---|
 | 1 | Discovery & Architecture | **COMPLETE** | — | This document |
 | 2 | Plugin Shell & Approved UI | **COMPLETE** (UI) | 1 | Shell, menus, ACL, settings registration, all 14 admin and 8 learner screens over `GamificationMockData`, Reports engine and exports. Dashboard widget exists as a Hub preview only (§13). |
-| **3** | **Backend Foundation — Schema, Tenant-Aware Data Layer, Reward Engine & Rule Engine Core** *(current, §46)* | **IN PROGRESS**: M0 and M1 COMPLETE (`ce840eea6`), M2 COMPLETE (`19cd43a92`), M3 COMPLETE (`fcf5af426`), M4 COMPLETE (`ec19aa114`), M5 COMPLETE (`123d5110e`), M6 COMPLETE (awaiting review/commit), M7–M10 NOT STARTED | 2 | Full schema (both drivers). Autoloader. Tenant-scoped data layer. `manage` + CSRF write guards. Settings/terminology persistence. Reward Engine (immutable ledger, balances, levels, badges, achievements, idempotency, reversals, audit, notification enqueue). Rule repository, `ConditionEvaluator`, `RuleEngine`, frequency/cooldown/max-per-learner. Persisted Levels/Badges/Achievements/Rules admin. Learners manual adjustments. XP/level/badge/achievement read paths and matching Reports on real data. PHPUnit from the first milestone. |
+| **3** | **Backend Foundation — Schema, Tenant-Aware Data Layer, Reward Engine & Rule Engine Core** *(current, §46)* | **IN PROGRESS**: M0 and M1 COMPLETE (`ce840eea6`), M2 COMPLETE (`19cd43a92`), M3 COMPLETE (`fcf5af426`), M4 COMPLETE (`ec19aa114`), M5 COMPLETE (`123d5110e`), M6 COMPLETE (`b38ebfba5`), installer fix awaiting review, M7–M10 NOT STARTED | 2 | Full schema (both drivers). Autoloader. Tenant-scoped data layer. `manage` + CSRF write guards. Settings/terminology persistence. Reward Engine (immutable ledger, balances, levels, badges, achievements, idempotency, reversals, audit, notification enqueue). Rule repository, `ConditionEvaluator`, `RuleEngine`, frequency/cooldown/max-per-learner. Persisted Levels/Badges/Achievements/Rules admin. Learners manual adjustments. XP/level/badge/achievement read paths and matching Reports on real data. PHPUnit from the first milestone. |
 | 4 | LMS Event Integration | NOT STARTED | 3 | Thin `Event.php` listeners → payload normalisation → `RuleEngine` → `RewardEngine`. Event Log capture. Achievement progress from events. Listener failure isolation. Replay/duplicate tests against real LMS actions. |
 | 5 | Challenges & Streaks | NOT STARTED, streak job **BLOCKED** (§41 #8) | 3, 4 | Challenge persistence and lifecycle, join/progress, race-safe winners, streak log, streak-break job |
 | 6 | Polls & Gamification Quizzes | NOT STARTED | 3 (4 optional) | Poll and quiz persistence, server-side vote and attempt integrity, server-side scoring (answers never sent to client), participation XP and perfect bonus through the Reward Engine |
@@ -1684,7 +1684,7 @@ Levels, Badges and Achievements are real, tenant-aware catalogs; badges can be g
 | Concurrency (separate processes) | 12 replays of one badge grant → 1 grant, 11 duplicates, XP once; 10 distinct grants of a max-3 badge → exactly grants 1-3, 7 "limit"; 8 simultaneous manual unlocks → 1 unlock, badge and XP once. 9 extra runs (3 × 3 engines): all pass |
 | Mutations (20) | Badge limit, replay key, row lock, learner-tenant check, random XP key, awarded-badge delete, renumbering, starting-level guard, re-projection, projection writing the balance, 4 artwork checks, forged `tenant_id`, `manage` check, double unlock, foreign badge link, disabled badges shown to learners, invented trends: **20/20 caught** (2 initially survived - the XP-key and starting-level guards were only indirectly covered - and got dedicated assertions) |
 
-### M6 — Rule Engine Core: COMPLETE (uncommitted, awaiting review)
+### M6 — Rule Engine Core: COMPLETE (committed `b38ebfba5`)
 
 Rules are a real, tenant-aware catalog, and `RuleEngine` turns a **synthetic** `NormalizedEvent` into rewards through `RewardEngine`. M6 wires **no** LMS listener: `Event.php` and core dispatchers are untouched. Poll, quiz and challenge learner actions are not connected. There is no production "trigger event" control in the admin.
 
@@ -1856,6 +1856,100 @@ The class-based `CourseCompletedEvent` / `LoggedInEvent` exist in core but are n
 - `competency.earned` fan-out per user.
 - Test pass computation (`point_required`) must be done in the listener.
 
+### Installation, upgrade and recovery (installer fix, after M6): awaiting review
+
+**What failed.** A real MySQL install from the Plugin Manager reported, among other errors:
+- FK "incompatible" errors for `user_state.level_id`, `user_badges.badge_id`, `user_achievements.achievement_id`, `poll_response_options.response_id` and `quiz_answers.attempt_id`;
+- `Unknown column 'setting_value'` and `Unknown column 'level_number'`;
+- `Key column 'tenant_uq' doesn't exist`;
+- four `user_badges doesn't exist` errors.
+
+Reproduced exactly with Forma's real `PluginmanagerAdm::installPlugin()` (the M6 plugin) over a database that already held `learning_gamification_*` tables from another schema (`tests/Schema/fixtures/legacy`).
+
+**Root cause.**
+1. The canonical schema has no FK type mismatch. All 15 FK pairs are exact matches on all three engines (now asserted from the database catalog). The failing parents (levels, badges, achievements, poll_responses, quiz_attempts) already existed with another id type (e.g. `BIGINT UNSIGNED`). `CREATE TABLE IF NOT EXISTS` kept them, so every child FK to them failed.
+2. The existing settings / levels tables came from another schema, so the seeds failed:
+   - settings has no `setting_value`;
+   - levels has no `level_number`, and no `tenant_uq`, which the M5 guarded unique index `(tenant_uq, min_xp)` needs.
+
+   No version of this plugin ever created those structures: `setting_value` and `level_number` have existed since M1 (`ce840eea6`), and no branch of either repository contains another `learning_gamification_*` schema. The tables must come from an earlier prototype or manual work in that database.
+3. `PluginmanagerAdm::importSqlFile()` runs every statement even after one fails, so each failure cascaded (`user_badges doesn't exist` ×4). The plugin was left half-installed: 21 of 26 tables, with its `core_plugin` row.
+
+**Convention (unchanged, now enforced).**
+- Signed `INT` ids for definitions and per-learner rows.
+- Signed `BIGINT` ids for the high-volume append tables: xp_ledger, processed_events, event_log, notifications, audit_log, streak_log, leaderboard_cache, quiz_answers.
+- Every FK column has exactly its parent's type; never `UNSIGNED`.
+- The same widths on MySQL and SQL Server.
+
+**How install / update work now.**
+- `db/<driver>/install.sql` and `update.sql` execute nothing.
+- The schema is `db/<driver>/schema.sql`, generated with `src/Install/CanonicalSchema.php` by `tools/gen-schema.py` from one spec. The statements are byte-identical to the M6 install.sql.
+- `Plugin::install()` / `Plugin::update()` run `src/Install/SchemaInstaller`:
+  1. **Pre-check.** Every `learning_gamification_*` table that already exists must be a version of this schema: same column types (signed `INT` / `BIGINT`), every column except those later versions add (`user_badges.grant_seq`, `grant_key`; `processed_events.occurred_at`), and on MySQL `tenant_uq`. Otherwise nothing runs, and the Plugin Manager shows one line per table with its differences.
+  2. **Statements.** Split exactly like the core importer, sent through Forma's driver, stopping at the first failure.
+  3. **Verification.** Every table, column, type, FK and index exists; the six Enterprise settings and a starting level are seeded.
+- On any failure `install()` returns false, so the Plugin Manager reports failure. Routes, menus and roles are registered only after the schema is in place.
+- `Plugin::activate()` refuses (with the reason) when the schema is incomplete.
+
+**Runtime invariant: no operation on an unverified schema.** No Gamification controller, repository, service, listener, scheduled process or learner page may operate when the installed schema has not passed verification for this plugin version.
+- *Marker.* After a successful install / update / activation check, SchemaInstaller records the fingerprint of the schema statements as the internal Enterprise settings row `_schema_verified` (not a setting, never shown or posted; same convention as `_legacy_migrated`).
+- *Guard.* `SchemaGuard` compares the marker with the fingerprint of the installed `schema.sql`: one indexed query, cached per request, no introspection.
+- *Enforcement.* `Db::current()` is the only way runtime code obtains the database, so it throws `SchemaNotReadyException` when the guard fails. The admin and learner controllers check the guard first and answer HTTP 503 with a clear message (the learner sees a neutral one).
+- *Blocked cases:*
+  - a failed or partial install;
+  - a foreign schema;
+  - plugin files deployed with a changed schema before the Plugin Manager "update" ran.
+- *Enforced by* `SchemaGuardArchitectureTest` (no other path to the database; controllers check first; install / update / activate verify) and by the guard behaviour tests on all three engines.
+- *Verified in the real LMS:* a failed install that Forma marked active (see below) answers 503 on every Gamification page and writes nothing. After recovery the pages work again.
+
+**Known Forma limitation (not patched in core).** `PluginmanagerAdm::installPlugin()` inserts the plugin's `core_plugin` row before calling `Plugin::install()` and keeps it when installation fails. `setupPlugin()` sets `active = 1` even when `Plugin::activate()` returns false. The plugin compensates without core changes:
+- install / activate report the failure and its reason;
+- the runtime guard refuses all operation until the schema is verified.
+
+The recovery is always: uninstall (removes the row; data is kept), fix the cause, install.
+
+**Inspecting an existing database.** Run `php plugins/Gamification/tools/schema.php describe` from the LMS root. It is read-only and prints:
+- every `learning_gamification_*` table with its row count, verdict and differences;
+- its definition (`SHOW CREATE TABLE` on MySQL / MariaDB, the column list on SQL Server) and up to 5 sample rows;
+- the plugin's Plugin Manager row and the recorded schema marker;
+- the quarantine plan.
+
+`quarantine` without `--confirm` prints the exact renames (row counts, generated names, tables left untouched) and changes nothing.
+
+**Fresh install / upgrade / reinstall.**
+- An empty database gets all 26 tables, 15 FKs, all indexes, 6 settings and 5 levels.
+- An earlier version of this plugin (M1–M4 share one schema; M5) is upgraded in place with its data kept.
+- Uninstall keeps all data (M0 decision 4). A reinstall or a later update is a no-op for existing data: admin changes and seeds are not overwritten.
+
+**Recovery.**
+- *A foreign / legacy schema (the failed real install).* Run `php plugins/Gamification/tools/schema.php check` from the LMS root. It lists every Gamification table with its row count and differences and changes nothing. On a database where that data is not needed, run `php plugins/Gamification/tools/schema.php quarantine --confirm`. It renames (never drops) each incompatible table to `gmf_legacy_<yyyymmddhhmmss>_<name>`, keeping its data for inspection, a manual migration, or a later drop by a DBA. Then, in the Plugin Manager: Uninstall (the failed attempt left a `core_plugin` row), then Install.
+- *A genuinely older plugin schema.* No action needed: install / update upgrade it.
+- *An interrupted install.* Uninstall and install again. Whatever exists is this schema, so the installer continues and completes it.
+- *Data in the legacy tables that must be kept.* It needs a mapping written from the real structure (`SHOW CREATE TABLE` of each quarantined table); none can be guessed.
+
+**Verification.**
+- **Tests (PHPUnit, 3 engines):**
+  - catalog-level FK test (type-identical, none `UNSIGNED`) and cross-driver width and FK test;
+  - canonical model vs. schema files;
+  - fresh install, idempotent re-runs, uninstall / reinstall;
+  - upgrades from M1–M4 and M5;
+  - foreign schema refused before any statement, then quarantine → install with the old data still readable;
+  - quarantine input guard; interrupted-install completion; stop at the first failing statement;
+  - `verify()` reports a missing FK / index / seed, and a second run reports failure rather than success;
+  - `INT` vs `INT UNSIGNED` is refused.
+- **Matrix:** MySQL 8.0 (549 tests, 161 SQL Server-only skipped), MariaDB 10.11 (161) and SQL Server 2022 (161, one MySQL-only signedness test skipped): all pass.
+- **Installer and guard mutations:** 16/16 caught, each by named failing tests against a clean baseline. The 10 installer defects, plus 6 guard defects: `Db::current()` without the guard, a marker trusted without matching this version, a marker recorded after failed verification, either controller not checking, and a service opening its own connection.
+- **Real Forma (MySQL 8, PHP 8.1, unmodified LMS code on a local database):**
+  - `PluginmanagerAdm::installPlugin()` / `uninstallPlugin()` / `updatePlugin()` / `setupPlugin()`: the M6 plugin reproduces the reported errors; the fixed plugin refuses cleanly, recovers through `schema.php`, and installs (26 tables, 15 FKs, seeds, 2 requests, 2 roles, 2 menus);
+  - uninstall → reinstall keeps data; update and activation succeed;
+  - after login, Overview, Settings, Levels, Badges, Achievements, Rules and the learner Hub render with no PHP / SQL / JS errors.
+- **Local-only workarounds (not committed; core issues):**
+  - PHP 8.1: the vendored Twig does not run on PHP 8.4;
+  - the core base schema was built from Forma's first 14 migrations: a fresh core database cannot be built from this repository's migrations (MySQL 8 reserved words and T-SQL in 42 of 83; the `db/installation` scripts named in `Docs/installation.md` are not in the repository);
+  - an administrator was created with the installer's own statements, and `DISABLE_2FA` / the privacy-policy settings were used for the test user.
+
+  The same limit leaves the Plugin Manager path on SQL Server unverified; the installer itself is tested on SQL Server.
+
 ### Milestones (in order; each ends in a reviewable, tested state)
 
 | # | Milestone | Deliverable | Exit check |
@@ -1866,7 +1960,7 @@ The class-based `CourseCompletedEvent` / `LoggedInEvent` exist in core but are n
 | M3 | Settings & terminology — **COMPLETE** (`fcf5af426`) | `SettingsSchema`, `SettingsRepository`, `SettingsService` (+ legacy migration), `TerminologyService`, Settings page persisted, mock settings removed | Terminology change visible everywhere; tenant-scoped; all suites pass on three engines (below) |
 | M4 | Reward Engine — **COMPLETE** (`ec19aa114`) | Ledger, `user_state`, `processed_events`, `RewardEngine` (award / deduct / reverse), `LevelService`, audit, notification outbox. Badge and achievement grants move to M5 (with their catalogs). | Award, deduct, reverse, duplicate, concurrency and level tests on three engines (below) |
 | M5 | Catalog persistence — **COMPLETE** (`123d5110e`) | Levels (threshold order, recalculation), Badges (+ artwork), Achievements, badge grants and achievement unlocks (XP via RewardEngine), learner Hub/Badges/Achievements and Overview badge/achievement widgets on real data | CRUD, grants, security, concurrency and artwork tests on three engines; browser verification (below) |
-| M6 | Rule Engine core — **COMPLETE, awaiting review/commit** | Event registry + `NormalizedEvent`, Rules CRUD persisted, `ConditionEvaluator`, `RuleEngine` (via RewardEngine), frequency/cooldown/max under a rule lock, event-log writes, Rules admin on real data | Rule tests with synthetic events on three engines; concurrency, mutations, browser verification (above) |
+| M6 | Rule Engine core — **COMPLETE** (`b38ebfba5`) | Event registry + `NormalizedEvent`, Rules CRUD persisted, `ConditionEvaluator`, `RuleEngine` (via RewardEngine), frequency/cooldown/max under a rule lock, event-log writes, Rules admin on real data | Rule tests with synthetic events on three engines; concurrency, mutations, browser verification (above) |
 | M7 | Learner administration | Tenant-scoped, paged Learners directory from core users; profile endpoint; manual adjustments and reversal via the engine | Adjustment visible in ledger, audit, learner Activity |
 | M8 | Read paths → real data | Learner Hub (rank, streak, activity, mini leaderboard), Activity, Leaderboard (basic); admin Transactions (server CSV), the remaining Overview KPIs; "Preview data" markers. (Levels, badges and achievements on the Hub, learner Badges / Achievements and the Overview badge / achievement widgets are real since M5.) | No mock calls on those paths; empty-database check |
 | M9 | Reports on real data | Four reports via repositories with SQL-level filter, sort and page | Report totals match the ledger; exports match the preview |
@@ -1874,4 +1968,4 @@ The class-based `CourseCompletedEvent` / `LoggedInEvent` exist in core but are n
 
 ---
 
-**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 (`ec19aa114`) COMPLETE; M5 (`123d5110e`) COMPLETE; M6 COMPLETE (uncommitted, awaiting review); M7 not started**
+**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 (`ec19aa114`) COMPLETE; M5 (`123d5110e`) COMPLETE; M6 (`b38ebfba5`) COMPLETE; installer fix (after M6) awaiting review; Phase 4A paused; M7 not started**

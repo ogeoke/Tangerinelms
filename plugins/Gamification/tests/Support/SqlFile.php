@@ -49,7 +49,7 @@ final class SqlFile
     public static function tables(string $driver): array
     {
         $tables = [];
-        foreach (self::statements($driver, 'install') as $sql) {
+        foreach (self::statements($driver, 'schema') as $sql) {
             if (!preg_match('/CREATE TABLE (?:IF NOT EXISTS )?(\w+) \((.*?)\n\s*\)/s', $sql, $m)) {
                 continue;
             }
@@ -64,5 +64,50 @@ final class SqlFile
             $tables[$m[1]] = $columns;
         }
         return $tables;
+    }
+
+    /**
+     * Table => column => declared base type (upper case, without length),
+     * parsed like tables().
+     *
+     * @return array<string, array<string, string>>
+     */
+    public static function columnTypes(string $driver): array
+    {
+        $out = [];
+        foreach (self::statements($driver, 'schema') as $sql) {
+            if (!preg_match('/CREATE TABLE (?:IF NOT EXISTS )?(\w+) \((.*?)\n\s*\)/s', $sql, $m)) {
+                continue;
+            }
+            foreach (preg_split('/,\s*\n/', $m[2]) as $line) {
+                $line = trim($line);
+                if (preg_match('/^(UNIQUE KEY|KEY|CONSTRAINT|PRIMARY KEY)\b/', $line) || !preg_match('/^(\w+)\s+([A-Za-z0-9]+)/', $line, $c)) {
+                    continue;
+                }
+                $out[$m[1]][$c[1]] = strtoupper($c[2]);
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Every FOREIGN KEY of install.sql as "child.column -> parent.column".
+     *
+     * @return string[]
+     */
+    public static function foreignKeys(string $driver): array
+    {
+        $out = [];
+        foreach (self::statements($driver, 'schema') as $sql) {
+            if (!preg_match('/CREATE TABLE (?:IF NOT EXISTS )?(\w+) \(/', $sql, $t)) {
+                continue;
+            }
+            preg_match_all('/FOREIGN KEY \((\w+)\) REFERENCES (\w+) ?\((\w+)\)/', $sql, $m, PREG_SET_ORDER);
+            foreach ($m as $fk) {
+                $out[] = $t[1] . '.' . $fk[1] . ' -> ' . $fk[2] . '.' . $fk[3];
+            }
+        }
+        sort($out);
+        return $out;
     }
 }

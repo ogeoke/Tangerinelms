@@ -8,6 +8,7 @@ use Plugin\Gamification\Infrastructure\DbException;
 use Plugin\Gamification\Infrastructure\SqlValue;
 use Plugin\Gamification\Infrastructure\TenantScope;
 use Plugin\Gamification\Tests\Support\FormaDriverDatabase;
+use Plugin\Gamification\Tests\Support\SchemaSetup;
 use Plugin\Gamification\Tests\Support\SqlFile;
 use Plugin\Gamification\Tests\Support\TestConnection;
 
@@ -31,13 +32,7 @@ abstract class DbIntegrationTestCase extends TestCase
     {
         self::$connection = static::open();
         if (self::$connection) {
-            $installer = new FormaDriverDatabase(self::$connection);
-            foreach (SqlFile::statements(self::$connection->kind, 'install') as $sql) {
-                $error = $installer->exec($sql);
-                if ($error !== null) {
-                    throw new \RuntimeException('Schema install failed: ' . $error);
-                }
-            }
+            SchemaSetup::install(self::$connection);
         }
     }
 

@@ -100,7 +100,7 @@ final class SettingsSchema
     /** Internal bookkeeping keys stored alongside the settings (never shown or posted). */
     public static function isInternal(string $key): bool
     {
-        return $key === self::LEGACY_MIGRATED;
+        return $key === self::LEGACY_MIGRATED || $key === \Plugin\Gamification\Install\SchemaInstaller::MARKER;
     }
 
     public static function type(string $key): string

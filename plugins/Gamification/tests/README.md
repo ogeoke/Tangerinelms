@@ -33,7 +33,7 @@ Suites (`--testsuite unit|schema|infrastructure`):
 | Suite | Needs | Covers |
 |---|---|---|
 | `unit` | nothing (GD for the artwork tests) | `SqlValue`, `Db` SQL generation and template rules, `TenantScope`, `RequestGuard`, `GuardedInput`, the Forma adapters (against recording stubs, in a separate process), settings / terminology, reward requests, the XP invariant scan, and badge artwork uploads (valid images and hostile files) |
-| `schema` | database for the integration part | `db/*.sql`: importer compatibility, install/update/uninstall, constraints, per-tenant uniqueness, and the upgrade of an M4 install (`fixtures/m4`, a verbatim copy of the committed M4 `install.sql`) |
+| `schema` | database for the integration part | `db/*/schema.sql` applied the way `Plugin::install()` does (`src/Install/SchemaInstaller`: pre-check, statements split like the core importer, verification): FK types read back from the catalog, install/update/uninstall, constraints, per-tenant uniqueness; upgrades of M1–M4 (`fixtures/m4`) and M5 (`fixtures/m5`) installs (verbatim copies of the committed `install.sql`); a foreign pre-existing schema (`fixtures/legacy`) refused before anything runs, then quarantined and installed; interrupted and failing installs |
 | `infrastructure` | database | `Db` on a real server (typed round-trips, injection-shaped input, tenant isolation, transactions), Settings, RewardEngine, and the M5 catalogs: levels, badges (+ artwork lifecycle), achievements, grants / unlocks, the admin write handlers (security matrix), learner views and Overview metrics |
 
 Concurrency tests start separate PHP processes with their own connections

@@ -23,6 +23,10 @@ class GamificationLmsController extends LmsController
             http_response_code(403);
             exit('Access denied.');
         }
+        if (!\Plugin\Gamification\Install\SchemaGuard::readyForLms()) {
+            http_response_code(503);
+            exit('Gamification is not available at the moment.');
+        }
         // The tenant's own Settings -> "Enable Gamification" switch (M3);
         // a request whose tenant context does not match the user is refused.
         try {

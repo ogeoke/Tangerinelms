@@ -18,6 +18,11 @@ final class FormaDriverDatabase implements Database
         $this->connection = $connection;
     }
 
+    public function connection(): TestConnection
+    {
+        return $this->connection;
+    }
+
     public function driver(): string
     {
         return $this->connection->kind;
@@ -46,6 +51,19 @@ final class FormaDriverDatabase implements Database
         }
         $row = $this->connection->driver->fetch_row($result);
         return $row === false ? null : $row[0];
+    }
+
+    public function rows(string $sql): array
+    {
+        $result = $this->connection->driver->query($sql);
+        if ($result === false) {
+            throw new \RuntimeException('query failed: ' . $sql);
+        }
+        $out = [];
+        while (($row = $this->connection->driver->fetch_assoc($result)) !== false && $row !== null) {
+            $out[] = $row;
+        }
+        return $out;
     }
 
     public function drop(): void

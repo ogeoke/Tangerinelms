@@ -16,6 +16,9 @@ interface Database
     /** First column of the first row, or null. */
     public function scalar(string $sql);
 
+    /** @return array<int, array<string, mixed>> every row, keyed by column name */
+    public function rows(string $sql): array;
+
     /** Drops the throwaway database. */
     public function drop(): void;
 }

@@ -36,6 +36,10 @@ class GamificationAdmController extends AdmController
     public function init()
     {
         $this->requirePermission('view');
+        if (!\Plugin\Gamification\Install\SchemaGuard::readyForLms()) {
+            http_response_code(503);
+            exit(htmlspecialchars(\Plugin\Gamification\Install\SchemaNotReadyException::MESSAGE));
+        }
         try {
             TenantScope::current();
         } catch (TenantScopeException $e) {

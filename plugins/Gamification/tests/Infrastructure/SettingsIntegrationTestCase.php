@@ -16,6 +16,7 @@ use Plugin\Gamification\Settings\SettingsSchema;
 use Plugin\Gamification\Tests\Support\FakeRequestContext;
 use Plugin\Gamification\Tests\Support\FakeTenantEnvironment;
 use Plugin\Gamification\Tests\Support\FormaDriverDatabase;
+use Plugin\Gamification\Tests\Support\SchemaSetup;
 use Plugin\Gamification\Tests\Support\SqlFile;
 use Plugin\Gamification\Tests\Support\TestConnection;
 
@@ -38,11 +39,7 @@ abstract class SettingsIntegrationTestCase extends TestCase
         self::$connection = static::open();
         if (self::$connection) {
             self::$raw = new FormaDriverDatabase(self::$connection);
-            foreach (SqlFile::statements(self::$connection->kind, 'install') as $sql) {
-                if (($error = self::$raw->exec($sql)) !== null) {
-                    throw new \RuntimeException('Schema install failed: ' . $error);
-                }
-            }
+            SchemaSetup::install(self::$connection);
         }
     }
 
@@ -101,7 +98,7 @@ abstract class SettingsIntegrationTestCase extends TestCase
     private function resetEnterprise(): void
     {
         $this->exec('DELETE FROM learning_gamification_settings WHERE tenant_id IS NULL');
-        foreach (SqlFile::statements(self::$connection->kind, 'install') as $sql) {
+        foreach (SqlFile::statements(self::$connection->kind, 'schema') as $sql) {
             if (str_starts_with($sql, 'INSERT INTO learning_gamification_settings')) {
                 $this->exec($sql);
             }

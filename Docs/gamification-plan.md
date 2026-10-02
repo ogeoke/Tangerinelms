@@ -72,7 +72,7 @@ Other shared UI, all **COMPLETE**:
 | Database schema | **COMPLETE (M1, `ce840eea6`)** | 26 `learning_gamification_*` tables in `db/mysqli` + `db/mssql`. `install.sql` = `update.sql`, both idempotent. Enterprise seeds. Uninstall/deactivate/activate execute nothing. Verified on MySQL 8.0, MariaDB 10.11 and SQL Server 2022 (§46 M1). No PHP reads or writes the tables yet. |
 | Infrastructure (`src/Infrastructure`) | **COMPLETE (M2, `19cd43a92`)** | Plugin autoloader (`src/bootstrap.php`); `Db` + `SqlValue` (typed placeholders over Forma's `DbConn`), `TenantScope`, `RequestGuard` + `GuardedInput`, and the Forma adapters. See §46 M2. |
 | Repositories / services | PARTIAL (M3 + M4 + M5) | Settings (M3). Reward Engine (M4): `RewardEngine`, `LevelService`, and the `XpLedger`, `UserState`, `ProcessedEvent`, `Level`, `Notification`, `Learner` and `AuditLog` repositories. Catalogs and grants (M5): `LevelCatalogService`, `BadgeCatalogService` + `BadgeArtworkStorage`, `BadgeService`, `AchievementCatalogService`, `AchievementService`, `LearnerCatalogService`, `OverviewMetrics`. Rules (M6): `EventRegistry`, `NormalizedEvent`, `RuleRepository`, `RuleCatalogService`, `ConditionEvaluator`, `RuleFrequency`, `RuleEngine`, `EventLogRepository`. |
-| Reward Engine / XP ledger | **COMPLETE as a domain service (M4, `ec19aa114`)** | The single XP mutation path: immutable ledger, non-negative balance, idempotent automatic rewards, reversals, manual adjustments, audit, celebration outbox, levels. Badge and achievement XP (M5) goes through it. Rules (M6) award through it; no LMS event is connected yet (Phase 4), nor the Learners page (M7). See §46 M4 / M6. |
+| Reward Engine / XP ledger | **COMPLETE as a domain service (M4, `ec19aa114`)** | The single XP mutation path: immutable ledger, non-negative balance, idempotent automatic rewards, reversals, manual adjustments, audit, celebration outbox, levels. Badge and achievement XP (M5) goes through it. Rules (M6) award through it, driven by real LMS events since Phase 4A; the Learners page is not connected yet (M7). See §46 M4 / M6. |
 | Event listeners | NOT STARTED | `Event.php` registers nothing on purpose (see §13 rationale). |
 | Tenant isolation | PARTIAL (schema + data layer) | M1 schema: nullable `tenant_id` everywhere, with per-tenant uniqueness. M2: `TenantScope` resolves the tenant from `TenantContext` and the user's own `core_user.tenant_id`; `Db` enforces the scope on select, insert, update and execute. The isolation matrix is tested on all three engines. No feature uses it yet (M3+). |
 | CSRF | PARTIAL (in use from M3) | `RequestGuard` checks Forma's session signature (`mdsign`, sent as the `authentic_request` field or the `X-Signature` header) with `hash_equals` and always rejects on mismatch. It protects the Settings save; later write endpoints use the same guard. |
@@ -85,7 +85,7 @@ Other shared UI, all **COMPLETE**:
 | Screen | Approved UI (what the screen does) | Data | Actions today | Status |
 |---|---|---|---|---|
 | Overview | 8 KPI cards: Active learners, Total XP awarded, Badges awarded, Achievements unlocked, Active challenges, Challenge completions, Poll participation, Quiz participation. Sections: XP awarded over time (Chart.js, period selector), Most triggered rules, Most earned badges, Recent gamification activity, Top learners. | **Real (M5):** Badges awarded, Achievements unlocked (per period, real trends) and Most earned badges. **Mock:** the other KPIs, the chart, rules, activity, top learners | Read-only | PARTIAL |
-| Rules | List + WHEN/IF/THEN builder with live summary, frequency policies | **Real** (tenant-aware) | Create / edit / duplicate / enable / disable / delete-if-never-rewarded; builder driven by `EventRegistry` | **COMPLETE (M6)**. Evaluated only on synthetic events until Phase 4 listeners |
+| Rules | List + WHEN/IF/THEN builder with live summary, frequency policies | **Real** (tenant-aware) | Create / edit / duplicate / enable / disable / delete-if-never-rewarded; builder driven by `EventRegistry` | **COMPLETE (M6)**. Evaluated on real LMS events since Phase 4A |
 | Levels | CRUD modal, icon picker, paging, move up/down | **Real** (tenant-aware) | Create / edit / enable / disable / move / delete-if-safe, saved server-side (`manage` + CSRF, audited). Order = threshold; number = position; learner levels re-projected on every change | **COMPLETE (M5)** |
 | Badges | Catalog, editor, category/rarity, criteria, artwork | **Real** (tenant-aware) | Create / edit / enable / disable / delete-if-unused, artwork upload (PNG / JPEG / WebP, validated and re-encoded), summary cards from real grants | **COMPLETE (M5)**. Criteria lists the tenant's real rules (M6) |
 | Achievements | Catalog, progress types, scope, linked badge | **Real** (tenant-aware) | Create / edit / enable / disable / delete-if-unused; linked badge / level must be the tenant's own | **COMPLETE (M5)** as a catalog. Course-specific scopes and progress evaluation arrive with M6+ |
@@ -96,7 +96,7 @@ Other shared UI, all **COMPLETE**:
 | Learners | Directory + per-learner profile. Award/deduct XP and award/revoke badge/achievement modals (reason required) | Mock; every profile is embedded in the page | Demo only; no ledger, no audit | UI COMPLETE / BACKEND PENDING |
 | Activity / Transactions | Admin XP/reward ledger, inspect drawer, contextual CSV | Mock | CSV is built **client-side** from mock rows. Reverse is not wired. | UI COMPLETE / BACKEND PENDING |
 | Reports | See §11.1. Report type, date range (presets + custom), contextual filters, search, record count, pagination, CSV/Excel/PDF | Mock datasets | **Real** server-side query engine and exports | PARTIAL (engine + exports real, data mock) |
-| Event Log | Raw event stream, inspect, contextual CSV | Mock | CSV is built **client-side** from mock rows. `RuleEngine` writes real `event_log` rows since M6; the page moves to them in Phase 4 | UI COMPLETE / BACKEND PARTIAL |
+| Event Log | Raw event stream, inspect, contextual CSV | **Real** (Phase 4A) | The tenant's 500 most recent `event_log` rows (`EventLogPresenter`), learner names from `core_user`; search / type / result / date filters and CSV stay client-side over those rows; the inspect dialog shows only normalized data | COMPLETE (Phase 4A) |
 | Settings | General (enable, terminology with presets and live preview), Modules, Notifications, Privacy | **Real** (tenant-aware) | Save posts to the same route. Validated server-side, `manage` + CSRF, audited. "Reset to defaults" uses the schema defaults. | **COMPLETE (M3)** |
 
 ### 0.6 Learner screens
@@ -116,7 +116,7 @@ Other shared UI, all **COMPLETE**:
 
 | Capability | Status |
 |---|---|
-| XP awarding (automatic, rule-driven) | COMPLETE for synthetic events (M6, via RewardEngine); LMS listeners in Phase 4 |
+| XP awarding (automatic, rule-driven) | COMPLETE: real LMS events (Phase 4A) → RuleEngine → RewardEngine / BadgeService |
 | XP deduction / admin adjustments | PARTIAL: RewardEngine supports manual award/deduction with audit (M4); the Learners modal is still demo until M7 |
 | Immutable ledger, reversals | COMPLETE in the domain layer (M4); no screen shows real ledger data yet (M8) |
 | Level calculation | COMPLETE (M4 domain, M5 persisted ladder + re-projection); Hub shows the real level; Learners / Leaderboard still mock |
@@ -789,7 +789,7 @@ Phase 2 was widened in practice. Besides the shell, it produced the complete app
 |---|---|---|---|---|
 | 1 | Discovery & Architecture | **COMPLETE** | — | This document |
 | 2 | Plugin Shell & Approved UI | **COMPLETE** (UI) | 1 | Shell, menus, ACL, settings registration, all 14 admin and 8 learner screens over `GamificationMockData`, Reports engine and exports. Dashboard widget exists as a Hub preview only (§13). |
-| **3** | **Backend Foundation — Schema, Tenant-Aware Data Layer, Reward Engine & Rule Engine Core** *(current, §46)* | **IN PROGRESS**: M0 and M1 COMPLETE (`ce840eea6`), M2 COMPLETE (`19cd43a92`), M3 COMPLETE (`fcf5af426`), M4 COMPLETE (`ec19aa114`), M5 COMPLETE (`123d5110e`), M6 COMPLETE (`b38ebfba5`), installer fix awaiting review, M7–M10 NOT STARTED | 2 | Full schema (both drivers). Autoloader. Tenant-scoped data layer. `manage` + CSRF write guards. Settings/terminology persistence. Reward Engine (immutable ledger, balances, levels, badges, achievements, idempotency, reversals, audit, notification enqueue). Rule repository, `ConditionEvaluator`, `RuleEngine`, frequency/cooldown/max-per-learner. Persisted Levels/Badges/Achievements/Rules admin. Learners manual adjustments. XP/level/badge/achievement read paths and matching Reports on real data. PHPUnit from the first milestone. |
+| **3** | **Backend Foundation — Schema, Tenant-Aware Data Layer, Reward Engine & Rule Engine Core** *(current, §46)* | **IN PROGRESS**: M0 and M1 COMPLETE (`ce840eea6`), M2 COMPLETE (`19cd43a92`), M3 COMPLETE (`fcf5af426`), M4 COMPLETE (`ec19aa114`), M5 COMPLETE (`123d5110e`), M6 COMPLETE (`b38ebfba5`), installer fix COMPLETE (`84f422442`), Phase 4A COMPLETE, Phase 4B (event coverage & reliability hardening) IN PROGRESS, M7–M10 NOT STARTED | 2 | Full schema (both drivers). Autoloader. Tenant-scoped data layer. `manage` + CSRF write guards. Settings/terminology persistence. Reward Engine (immutable ledger, balances, levels, badges, achievements, idempotency, reversals, audit, notification enqueue). Rule repository, `ConditionEvaluator`, `RuleEngine`, frequency/cooldown/max-per-learner. Persisted Levels/Badges/Achievements/Rules admin. Learners manual adjustments. XP/level/badge/achievement read paths and matching Reports on real data. PHPUnit from the first milestone. |
 | 4 | LMS Event Integration | NOT STARTED | 3 | Thin `Event.php` listeners → payload normalisation → `RuleEngine` → `RewardEngine`. Event Log capture. Achievement progress from events. Listener failure isolation. Replay/duplicate tests against real LMS actions. |
 | 5 | Challenges & Streaks | NOT STARTED, streak job **BLOCKED** (§41 #8) | 3, 4 | Challenge persistence and lifecycle, join/progress, race-safe winners, streak log, streak-break job |
 | 6 | Polls & Gamification Quizzes | NOT STARTED | 3 (4 optional) | Poll and quiz persistence, server-side vote and attempt integrity, server-side scoring (answers never sent to client), participation XP and perfect bonus through the Reward Engine |
@@ -1842,10 +1842,10 @@ The class-based `CourseCompletedEvent` / `LoggedInEvent` exist in core but are n
 
 **Deviations from the prototype / plan.**
 - `once_per_achievement` is replaced by `once_per_source` ("once per learner per item").
-- A rule must award XP (badge-only rules are not allowed; limits are counted from XP receipts).
+- ~~A rule must award XP.~~ **Superseded by the approved M6 follow-up:** a rule awards XP, a badge, or both (neither is invalid). The rule's execution record (`processed_events`, `source_type = 'rule_run'`) is the authority for idempotency, max per learner and cooldown; no 0-XP ledger row is ever written.
 - `contains` and free-text course names are not offered; conditions use typed ids.
 - Weekly / monthly frequencies do not exist (not in the approved UI).
-- The Event Log page stays the preview.
+- The Event Log page stays the preview (moved to real data in Phase 4A).
 - The mock `quiz.perfect`, `streak.day` and `learning_object.completed` events are replaced by `quiz.passed` + `perfect`, a future streak service, and `lo.completed`.
 
 **Blockers / prerequisites for Phase 4 (event integration).**
@@ -1856,7 +1856,9 @@ The class-based `CourseCompletedEvent` / `LoggedInEvent` exist in core but are n
 - `competency.earned` fan-out per user.
 - Test pass computation (`point_required`) must be done in the listener.
 
-### Installation, upgrade and recovery (installer fix, after M6): awaiting review
+### Installation, upgrade and recovery (installer fix, after M6): RESOLVED (committed `84f422442`)
+
+**Resolved (2026-09-30).** Committed and pushed as `84f422442`. After deployment the plugin was installed successfully through the real Forma Plugin Manager on the development LMS, so the installation blocker is closed; the old failed-install database was not investigated further (no new schema problem appeared). A final check on the locally verified Forma instance: `tools/schema.php check` reports all 26 tables compatible, `verify()` reports nothing, the recorded marker equals this version's fingerprint and the guard is ready. The installer / schema suites pass on MySQL, MariaDB and SQL Server.
 
 **What failed.** A real MySQL install from the Plugin Manager reported, among other errors:
 - FK "incompatible" errors for `user_state.level_id`, `user_badges.badge_id`, `user_achievements.achievement_id`, `poll_response_options.response_id` and `quiz_answers.attempt_id`;
@@ -1950,6 +1952,110 @@ The recovery is always: uninstall (removes the row; data is kept), fix the cause
 
   The same limit leaves the Plugin Manager path on SQL Server unverified; the installer itself is tested on SQL Server.
 
+### Phase 4A — Real LMS event integration: COMPLETE (approved 2026-10-02)
+
+**Approved decisions.**
+1. `lms.certificate_user.assigned` is the authoritative Gamification certificate source. `core.tiga.certificate_issued` is an equivalent twin source: it fires at the same two `lib.certificate.php` sites for the same assignment. It stays **unregistered**; the adapter maps it to the same occurrence only so that equivalence is tested.
+2. **No persistent outbox in this phase.**
+   - Direct processing at the Forma dispatch is the normal path.
+   - Deferral happens only while Forma owns an active database transaction on the shared connection.
+   - The deferred queue is in memory and best effort: if the process is terminated, a deferred event can be lost.
+   - The bridge is **not** guaranteed delivery. A persistent outbox with retry processing is a production-hardening candidate (Phase 4B assesses it).
+
+
+**Pipeline.** `Event.php` registers one thin listener per Forma event, each calling `FormaEventBridge::receive()`:
+
+```
+Forma event (Events::trigger, Symfony GenericEvent)
+  → FormaEventBridge      never throws; adapter capture; TenantScope of the request
+  → adapter capture()     payload only, no database: scalars per learner, or nothing
+  → LmsEventDispatcher    one request-local FIFO (DeferredEventQueue)
+       direct    — no transaction open on the LMS connection (the normal case)
+       deferred  — a transaction is open (bulk enrolment paths): next safe event, or end of request
+  → adapter normalize()   reads the PERSISTED Forma state (LmsSourceRepository, read-only)
+  → NormalizedEvent       deterministic occurrence identity
+  → RuleEngine            → RewardEngine / BadgeService → ledger, grants, execution record, event_log
+```
+
+Adapters (`src/Integration/Forma/`) only build `NormalizedEvent`s. They never touch RuleEngine, RewardEngine, BadgeService, the ledger, balances, rules, SQL, request input or the tenant. `LmsEventDispatcher` is the only caller of `RuleEngine::handle()`; the bridge is the only place that wires it (and the only `register_shutdown_function`). `LmsIntegrationArchitectureTest` enforces this.
+
+**Connected events.**
+
+| Normalized | Forma event (source) | Captured when | Normalized from (persisted) | Occurrence |
+|---|---|---|---|---|
+| `user.login` | `core.user.logged_in` (`lib.authenticationmanager.php` `login()`, after `saveUser()`) | not anonymous, no second factor pending | `core_user.lastenter` | `login:<YmdHis>` |
+| `course.enrolled` | `lms.course_user.created` (`lib.subscribe.php` `subscribeUserToCourse()`) | level 3 (student), not waiting | `learning_courseuser` row: level 3, not waiting, course exists | `enrolled:<date_inscr>` |
+| `course.completed` | `lms.course_user.updated` (`lib.stats.php` / `lib.subscribe.php`) | `new_data.status` = 2 and, where reported, previous status ≠ 2; `id_user` lists fan out | row status 2 | `completed:<date_complete>` (empty when none) |
+| `lo.completed` | `lms.lo_user.created` + `lms.lo_user.updated` (`Track_Object::createTrack()` / `update()`) | `course_lo`, status `completed` / `passed` | `learning_commontrack` row (same learner / LO, completion status) + `learning_organization` course | `track:<idTrack>` |
+| `test.completed` / `test.passed` | `lms.test.complete` (`do.test.php`) | test object + learner | latest ENDED `learning_testtrack` attempt + `learning_test` pass mark | `track:<idTrack>:attempt:<n>` |
+| `certificate.earned` | `lms.certificate_user.assigned` (`lib.certificate.php`) | issue date present | `learning_certificate_assign` (course) or `learning_aggregated_cert_assign` (course path) | `course:<id>` / `association:<id>` |
+| `competency.earned` | `core.competence_user.assigned` (`CompetencesAdm::assignCompetenceUsers()`) | one capture per learner with score > 0 | `learning_competence_user` row, score > 0 | none (once per learner and competency) |
+
+Still disconnected: `poll.completed`, `quiz.completed`, `quiz.passed`, `challenge.completed` (Phases 5–6). `manual.adjustment` is not a trigger.
+
+**Transaction findings (why most events run directly).** Classification per event: (A) fires outside a database transaction, (B) inside one before commit, (C) after the reported persistence.
+
+- `core.user.logged_in`: A + C (`lastenter` written by autocommit before the trigger).
+- `lms.course_user.created`: C, and **B** in `SubscriptionAlmsController` (bulk subscribe), `CourseSubscriptionService`, `EnrollrulesAlms` and course paths (`lib.coursepath.php`), which wrap `subscribeUser()` in `start_transaction` / `commit`. Elsewhere A.
+- `lms.course_user.updated`, `lms.lo_user.created` / `.updated`, `lms.certificate_user.assigned`, `core.competence_user.assigned`: A + C.
+- `lms.test.complete`: A, but the first dispatch of an attempt fires **before** the attempt is saved (the row still says `doing`). The adapter only resolves ENDED attempts, so that dispatch yields nothing; the later dispatch after `updateTrack()` yields the attempt.
+
+So events are processed **at dispatch** unless `Db::connectionInTransaction()` says the LMS connection has a transaction open. It checks `@@TRANCOUNT` on SQL Server and `@@in_transaction` on MariaDB. MySQL has no such variable: re-declaring the session's isolation level is refused (error 1568) inside a transaction. Only then is the event queued. Normalization happens when the event is processed, so a deferred event reads committed data, and a rolled-back enrolment yields nothing.
+
+**End of request.** `Boot::finalize()` closes Forma's connection *before* PHP runs shutdown functions. The dispatcher's single shutdown function therefore calls `Db::reopenLmsConnection()`:
+- It reconnects Forma's own `DbConn` singleton through its own driver `connect()`, using Forma's `db_*` configuration. That is the call `DbConn::getConnection()` makes at boot, and it re-applies Forma's charset, `sql_mode` and timezone. There is no second connection architecture.
+- It verifies the database name (`DATABASE()` / `DB_NAME()`).
+- It resets the plugin's transaction bookkeeping. A closed connection holds no transaction, and READ COMMITTED is applied per plugin transaction as always.
+- It closes the connection again afterwards.
+
+If a transaction is still open at shutdown (the request died between `start_transaction` and `commit`), nothing is processed: the events are dropped and logged, never joined.
+
+**Delivery guarantees (honest limits).** The deferred queue is **in memory and best effort**.
+- Covered: normal ends, `exit` / redirects, uncaught exceptions and PHP fatal errors after the commit (shutdown functions still run).
+- Lost: a process that is killed, or that crashes before shutdown functions run.
+- Dropped: an LMS transaction that never commits.
+
+Guaranteed post-commit delivery would need a persistent outbox written in the LMS transaction. That is a **future hardening item**, not part of Phase 4A. Events processed directly (the normal case) are not affected.
+
+**Duplicates and order.** The bridge merges nothing. One FIFO keeps insertion order across direct and deferred events. Within one request, an identity RuleEngine already handled is not handed to it again (the trivially same answer). Across requests, reloads and concurrent deliveries, the NormalizedEvent identity is the only protection: RuleEngine → RewardEngine receipt / BadgeService grant → unique execution record.
+
+**Course completion.** `course.completed` is not emitted because a row "is completed". It is emitted only when the update set status 2 and, where Forma reports it, the previous status was not 2, and then only if the persisted row is completed. The occurrence is the persisted completion date. Every later update of the same completion resolves to the same identity; a genuine re-completion after a reset has a new date. No previous status is inferred where Forma does not send one.
+
+**LO completion.** Forma's own completion definition is used: `completed` / `passed` (`_setCourseCompleted`, the SCORM runtime). A first visit that completes at once (link, FAQ, glossary, file, HTML page) creates the tracking row as completed, which fires `lms.lo_user.created`, so both events are mapped. `old_data.status` in `update()` is unusable: it always equals the new status, because `get_class()` is a string and the re-read never happens. `lo_type` is set only for registry types; unfamiliar types still emit.
+
+**Tests.** `score` is set only for percentage tests. `test.passed` comes only from the saved attempt: `score_status = 'passed'`, or `'valid'` with score ≥ `point_required`. `not_checked`, `not_passed`, a missing pass mark or a missing score give `test.completed` only.
+
+**Certificates.** `lms.certificate_user.assigned` and Tiga's `core.tiga.certificate_issued` fire at the same two sites for the same assignment. The adapter maps both to the same occurrence (proven by a test delivering both: one execution). Only the `lms.*` event is registered; `core.tiga.*` is Tiga's namespace.
+
+**Tenant.** The TenantScope is resolved by `TenantScope::current()` when the Forma event fires, never from request input, and carried with the queued event. It is not re-resolved at shutdown. RuleEngine rejects learners outside it (fail closed): for example, a main-instance administrator acting on a tenant's learner gets `rejected`, not a cross-tenant reward. LMS course / tracking tables have no tenant column; the learner's `core_user` tenant decides.
+
+**Event Log / Overview.**
+- The Event Log page shows the tenant's last 500 `event_log` rows (`EventLogPresenter`), with names from `core_user` (`LearnerRepository::profiles`). Result statuses: Granted, Already rewarded, Skipped, Conditions not met, No matching rule, Failed, Rejected. Rewards include `+N XP` and the badge (the summary now marks a granted badge).
+- Overview "Most triggered rules" = rules by `times_triggered` (successful executions only).
+
+**Also fixed while integrating.** The restored M6 follow-up read `@@TRANCOUNT` / `@@in_transaction` through `compile()`, whose template rules forbid `@@`. Every plugin transaction failed on SQL Server (5 `MssqlDbTest` errors). They now go through a fixed, allow-listed `serverVariable()`. MariaDB is detected once from `@@version`, so MySQL never runs a failing query.
+
+**Coverage gaps (no Forma event, documented, not patched).**
+- Enrolments that INSERT `learning_courseuser` directly (catalogue self-enrolment, e-commerce, editions, imports).
+- Sign-ins completed after an OTP second factor.
+- Manual test correction (`not_checked` → `valid`).
+- `assignCourseCompetencesToUser` (course-completion competences).
+- Attempts ended with `show_review` posted until the test page is reopened.
+
+**Verification (2026-10-01).**
+
+| Check | Result |
+|---|---|
+| Matrix (`run-matrix.sh`) | MySQL 8.0: 599 tests OK (184 SQL Server tests skipped). MariaDB 10.11: 184 OK. SQL Server 2022: 184 OK (1 known skip). |
+| Phase 4A suite (`LmsEventIntegrationTestCase`, per engine) | 19 tests: every event (valid, wrong status, unknown learner, other tenant, stable identity, redelivery); deferral and order; rollback; open transaction never joined; end-of-request reopen with the captured tenant; reopen safety (no leaked transaction, READ COMMITTED, wrong database refused); failure isolation; certificate twin events → one execution; 20-learner competency fan-out; badge-only through the LMS path; Event Log / most triggered; Forma's real `lib/lib.events.php` + `Event.php`. |
+| Concurrency | 4 simultaneous deliveries of the same `course.completed` / `test.completed` / `certificate.earned`: exactly one reward each; repeated 3 × 3 engines, all pass. |
+| Mutations | 27/27 caught. The 10 required ones (request tenant, completion rewarded twice, LO progress as completion, pass boundary, certificate duplicate, competency batch → one learner, listener awards XP, bypasses RuleEngine, exception reaches the LMS, event log without tenant scope) plus deferral, order, reopen, MySQL transaction detection, Tiga registration, 2FA, waiting enrolment, unsaved attempt, badge marker. |
+| Unit / architecture | 222 tests, including `LmsIntegrationArchitectureTest` and `DbReopenTest` |
+| Browser harness | M5 55/55 and M6 48/48 (harness setup moved to `schema.sql` + the guard marker); badge-only rule created in the builder, "no reward" refused; no JavaScript errors |
+| Local real Forma (unmodified core, plugin installed through the Plugin Manager) | See the Phase 4A report: real login form, bulk enrolment in Forma's own transaction (deferred, flushed after `Boot::finalize()`), `saveTrackStatusChange`, link LO, test end, certificate generation, competency assignment. Event Log / Overview checked in the browser. |
+
+**Known Forma behaviour.** Forma writes some dates with MySQL `NOW()` (database timezone) and others with PHP `date()` (PHP timezone). With `set_mysql_tz` off, those event times can differ by the timezone offset (seen locally: 1 h).
+
 ### Milestones (in order; each ends in a reviewable, tested state)
 
 | # | Milestone | Deliverable | Exit check |
@@ -1968,4 +2074,4 @@ The recovery is always: uninstall (removes the row; data is kept), fix the cause
 
 ---
 
-**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 (`ec19aa114`) COMPLETE; M5 (`123d5110e`) COMPLETE; M6 (`b38ebfba5`) COMPLETE; installer fix (after M6) awaiting review; Phase 4A paused; M7 not started**
+**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 (`ec19aa114`) COMPLETE; M5 (`123d5110e`) COMPLETE; M6 (`b38ebfba5`) COMPLETE; installer fix (`84f422442`) COMPLETE, real Plugin Manager install succeeded; Phase 4A COMPLETE; Phase 4B (event coverage & reliability hardening) in progress; M7 not started**

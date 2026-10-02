@@ -1,8 +1,8 @@
 <?php
 
 /*
- * Concurrency worker for the M5 grant and M6 rule tests: runs ONE
- * BadgeService / AchievementService / RuleEngine call on its own Forma driver connection, in its own
+ * Concurrency worker for the M5 grant, M6 rule and Phase 4A LMS event tests: runs ONE
+ * BadgeService / AchievementService / RuleEngine call (or one Forma event through the bridge) on its own Forma driver connection, in its own
  * process, and prints the result as JSON. Arguments: <kind> <database>
  * <tenant|enterprise> <start unix time (float)> <operation JSON>. All
  * workers wait for the same start time so their transactions overlap.
@@ -25,6 +25,13 @@ try {
     $db = new Db($connection->driver, Db::driverOf($connection->driver), TenantScope::forTenant($tenant === 'enterprise' ? null : (int)$tenant));
     while (microtime(true) < (float)$start) {
         usleep(1000);
+    }
+    if ($op['type'] === 'forma') {
+        // One Forma event through the whole Phase 4A pipeline (adapter -> dispatcher -> RuleEngine).
+        $lms = new \Plugin\Gamification\Tests\Support\LmsBridge($db, $tenant === 'enterprise' ? null : (int)$tenant);
+        $lms->deliver($op['event'], $op['args']);
+        echo json_encode(['ok' => true, 'outcomes' => $lms->outcomes(), 'log' => $lms->log]);
+        exit;
     }
     if ($op['type'] === 'rule') {
         $event = NormalizedEvent::create($op['event'], $op['user'], new \DateTimeImmutable($op['at'], new \DateTimeZone('UTC')), $op['fields'], $op['occurrence'] ?? '');

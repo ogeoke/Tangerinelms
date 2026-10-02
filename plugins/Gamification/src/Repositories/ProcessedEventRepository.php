@@ -5,6 +5,7 @@ namespace Plugin\Gamification\Repositories;
 use Plugin\Gamification\Infrastructure\Db;
 use Plugin\Gamification\Infrastructure\DbException;
 use Plugin\Gamification\Infrastructure\SqlValue;
+use Plugin\Gamification\Rewards\RewardRequest;
 
 /**
  * Idempotency receipts (learning_gamification_processed_events): one row per
@@ -46,19 +47,21 @@ final class ProcessedEventRepository
     }
 
     /**
-     * A learner's reward history for one rule (receipts are written in the
-     * reward transaction, so each one is a paid rule reward): how many, and
-     * the latest occurrence time. Used for max-per-learner and cooldown.
+     * A learner's execution history for one rule: RuleEngine's execution
+     * records (source type "rule_run"), written in the same transaction as
+     * the rule's rewards, so each one is a successful execution whether the
+     * rule paid XP, a badge or both. How many, and the latest occurrence
+     * time. Used for max-per-learner and cooldown.
      *
      * @return array{count: int, last: ?string}
      */
     public function ruleHistory(int $ruleId, int $userId): array
     {
-        $row = $this->db->selectOne('SELECT COUNT(*) AS n, MAX(occurred_at) AS last_at FROM {processed_events} WHERE {tenant} AND rule_id = :r AND user_id = :u AND source_type = :t', ['r' => $ruleId, 'u' => $userId, 't' => 'rule']);
+        $row = $this->db->selectOne('SELECT COUNT(*) AS n, MAX(occurred_at) AS last_at FROM {processed_events} WHERE {tenant} AND rule_id = :r AND user_id = :u AND source_type = :t', ['r' => $ruleId, 'u' => $userId, 't' => RewardRequest::RULE_EXECUTION]);
         return ['count' => (int)($row['n'] ?? 0), 'last' => $row['last_at'] === null ? null : substr((string)$row['last_at'], 0, 19)];
     }
 
-    /** Receipts written for a rule (any learner): its reward history. */
+    /** Execution records and XP receipts of a rule (any learner): its reward history. */
     public function countForRule(int $ruleId): int
     {
         return (int)$this->db->scalar('SELECT COUNT(*) AS n FROM {processed_events} WHERE {tenant} AND rule_id = :r', ['r' => $ruleId]);

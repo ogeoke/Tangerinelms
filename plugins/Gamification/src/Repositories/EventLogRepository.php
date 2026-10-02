@@ -45,6 +45,21 @@ final class EventLogRepository
         ]);
     }
 
+    /**
+     * The tenant's most recent entries, newest first (the admin Event Log).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function recent(int $limit): array
+    {
+        return $this->db->select(
+            'SELECT id, event_name, raw_event, user_id, source_ref, course_id, payload_json, rules_matched, result, result_detail, occurred_at'
+            . ' FROM {event_log} WHERE {tenant} ORDER BY occurred_at DESC, id DESC',
+            [],
+            max(1, $limit)
+        );
+    }
+
     public function find(int $id): ?array
     {
         return $this->db->selectOne('SELECT * FROM {event_log} WHERE {tenant} AND id = :id', ['id' => $id]);

@@ -34,10 +34,11 @@ Suites (`--testsuite unit|schema|infrastructure`):
 |---|---|---|
 | `unit` | nothing (GD for the artwork tests) | `SqlValue`, `Db` SQL generation and template rules, `TenantScope`, `RequestGuard`, `GuardedInput`, the Forma adapters (against recording stubs, in a separate process), settings / terminology, reward requests, the XP invariant scan, and badge artwork uploads (valid images and hostile files) |
 | `schema` | database for the integration part | `db/*/schema.sql` applied the way `Plugin::install()` does (`src/Install/SchemaInstaller`: pre-check, statements split like the core importer, verification): FK types read back from the catalog, install/update/uninstall, constraints, per-tenant uniqueness; upgrades of M1–M4 (`fixtures/m4`) and M5 (`fixtures/m5`) installs (verbatim copies of the committed `install.sql`); a foreign pre-existing schema (`fixtures/legacy`) refused before anything runs, then quarantined and installed; interrupted and failing installs |
-| `infrastructure` | database | `Db` on a real server (typed round-trips, injection-shaped input, tenant isolation, transactions), Settings, RewardEngine, and the M5 catalogs: levels, badges (+ artwork lifecycle), achievements, grants / unlocks, the admin write handlers (security matrix), learner views and Overview metrics |
+| `infrastructure` | database | `Db` on a real server (typed round-trips, injection-shaped input, tenant isolation, transactions), Settings, RewardEngine, and the M5 catalogs: levels, badges (+ artwork lifecycle), achievements, grants / unlocks, the admin write handlers (security matrix), learner views and Overview metrics, the M6 rules (RuleEngine) and the Phase 4A LMS events (`LmsEventIntegrationTestCase`: every Forma event through adapter → dispatcher → RuleEngine on real `learning_*` / `core_user` fixture tables, deferral inside an LMS transaction, end-of-request reopen, failure isolation, concurrent duplicate delivery, Event Log rows, and Forma's real `lib/lib.events.php` + `Event.php` via `Support/forma-events-worker.php`) |
 
 Concurrency tests start separate PHP processes with their own connections
-(`Support/reward-worker.php`, `Support/grant-worker.php`) that begin at the same
+(`Support/reward-worker.php`, `Support/grant-worker.php`, which also delivers one
+Forma event through the Phase 4A bridge) that begin at the same
 instant, so their transactions really overlap.
 
 ## Database configuration

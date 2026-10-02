@@ -3,6 +3,7 @@
 namespace Plugin\Gamification\Repositories;
 
 use Plugin\Gamification\Infrastructure\Db;
+use Plugin\Gamification\Infrastructure\SqlValue;
 
 /**
  * Read-only checks against the LMS user table (core_user), so Gamification
@@ -35,5 +36,37 @@ final class LearnerRepository
             return false; // a tenant scope on a table without tenants cannot be verified
         }
         return (int)$this->db->selectAcrossTenants('SELECT COUNT(*) AS n FROM {core_user} u WHERE u.idst = :id', ['id' => $userId])[0]['n'] === 1;
+    }
+
+    /**
+     * Display names of LMS users of this scope, from core_user (Forma's user
+     * table: firstname, lastname, userid stored as "/username"). Users
+     * outside the scope or unknown are absent.
+     *
+     * @param list<int> $userIds
+     * @return array<int, array{name: string, username: string}>
+     */
+    public function profiles(array $userIds): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $userIds), static fn($id) => $id > 0)));
+        if ($ids === []) {
+            return [];
+        }
+        $this->hasTenantColumn ??= $this->db->columnExists('core_user', 'tenant_id');
+        $sql = 'SELECT u.idst AS id, u.firstname AS firstname, u.lastname AS lastname, u.userid AS userid FROM {core_user} u WHERE u.idst IN (:ids)';
+        if ($this->hasTenantColumn) {
+            $rows = $this->db->select($sql . ' AND {tenant:u}', ['ids' => SqlValue::intList($ids)]);
+        } elseif ($this->db->scope()->isEnterprise()) {
+            $rows = $this->db->selectAcrossTenants($sql, ['ids' => SqlValue::intList($ids)]);
+        } else {
+            return [];
+        }
+        $out = [];
+        foreach ($rows as $r) {
+            $username = ltrim((string)$r['userid'], '/');
+            $name = trim(trim((string)$r['firstname']) . ' ' . trim((string)$r['lastname']));
+            $out[(int)$r['id']] = ['name' => $name !== '' ? $name : $username, 'username' => $username];
+        }
+        return $out;
     }
 }

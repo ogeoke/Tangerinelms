@@ -93,12 +93,15 @@ class GamificationAdmController extends AdmController
             return ['value' => $real[$kpi['key']]['values']['30d'], 'trend' => $real[$kpi['key']]['trends']['30d']] + $real[$kpi['key']] + $kpi;
         }, GamificationMockData::overviewKpis());
         $mostEarned = (new BadgePresenter(BadgeCatalogService::current(), BadgePresenter::filesBaseUrl()))->mostEarned();
+        // Most triggered rules are real (Phase 4A): successful rule executions per rule.
+        $analytics = GamificationMockData::analytics();
+        $analytics['most_triggered_rules'] = (new \Plugin\Gamification\Repositories\RuleRepository(\Plugin\Gamification\Infrastructure\Db::current()))->mostTriggered(5);
         $this->render('overview', [
             'active' => 'overview',
             'kpis' => $kpis,
             'periods' => GamificationMockData::overviewPeriods(),
             'xpChartData' => GamificationMockData::overviewXpChartData(),
-            'analytics' => GamificationMockData::analytics(),
+            'analytics' => $analytics,
             'mostEarnedBadges' => $mostEarned,
             'recentActivity' => GamificationMockData::overviewRecentActivity(),
             'leaderboard' => array_slice(GamificationMockData::leaderboard(), 0, 5),
@@ -328,7 +331,9 @@ class GamificationAdmController extends AdmController
 
     public function eventlog()
     {
-        $this->render('eventlog', ['gmfTitle' => 'Event Log', 'gmfSubtitle' => 'Raw LMS events captured by the Gamification plugin for diagnostics and rule evaluation.', 'active' => 'eventlog', 'events' => GamificationMockData::eventLog(), 'eventsPerPage' => 8]);
+        // Real event log of this tenant (Phase 4A): the most recent entries, filtered client-side.
+        $events = (new \Plugin\Gamification\Admin\EventLogPresenter(\Plugin\Gamification\Infrastructure\Db::current()))->rows();
+        $this->render('eventlog', ['gmfTitle' => 'Event Log', 'gmfSubtitle' => 'Raw LMS events captured by the Gamification plugin for diagnostics and rule evaluation.', 'active' => 'eventlog', 'events' => $events, 'eventsLimit' => \Plugin\Gamification\Admin\EventLogPresenter::LIMIT, 'eventsPerPage' => 8]);
     }
 
     /**

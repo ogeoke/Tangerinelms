@@ -87,6 +87,7 @@ abstract class RuleEngineIntegrationTestCase extends CatalogIntegrationTestCase
             'rewards    ' => ['rewards' => json_encode([['type' => 'xp', 'amount' => '5'], ['type' => 'xp', 'amount' => '5']])],
             'rewards     ' => ['rewards' => json_encode([['type' => 'xp', 'amount' => '5'], ['type' => 'badge', 'badge' => '999999']])],
             'rewards      ' => ['rewards' => json_encode([['type' => 'coupon', 'amount' => '5']])],
+            'rewards       ' => ['rewards' => '[]'],
             'max_per_learner' => ['max_per_learner' => '0'],
             'cooldown_hours' => ['frequency' => 'repeatable', 'cooldown_hours' => '-1'],
             'name' => ['name' => ''],
@@ -158,8 +159,9 @@ abstract class RuleEngineIntegrationTestCase extends CatalogIntegrationTestCase
         $this->assertSame(['course.completed', 'lms.course_user.updated', $user, 'course:55', 55, 1, 'rewarded', '2026-09-29 10:00:00'], [$log['event_name'], $log['raw_event'], (int)$log['user_id'], $log['source_ref'], (int)$log['course_id'], (int)$log['rules_matched'], $log['result'], substr((string)$log['occurred_at'], 0, 19)]);
         $stored = $this->catalog($tenant)->find($rule);
         $this->assertSame([1, '2026-09-29 10:00:00'], [$stored->timesTriggered, $stored->lastTriggeredAt]);
-        $receipt = self::db($tenant)->selectOne('SELECT rule_id, source_type, occurred_at FROM {processed_events} WHERE {tenant} AND user_id = :u', ['u' => $user]);
-        $this->assertSame([$rule, 'rule', '2026-09-29 10:00:00'], [(int)$receipt['rule_id'], $receipt['source_type'], substr((string)$receipt['occurred_at'], 0, 19)]);
+        // The rule's execution record (authority for frequency / limits) and RewardEngine's XP receipt.
+        $receipts = self::db($tenant)->select('SELECT rule_id, source_type, occurred_at FROM {processed_events} WHERE {tenant} AND user_id = :u ORDER BY source_type', ['u' => $user]);
+        $this->assertSame([[$rule, 'rule', '2026-09-29 10:00:00'], [$rule, 'rule_run', '2026-09-29 10:00:00']], array_map(fn($x) => [(int)$x['rule_id'], $x['source_type'], substr((string)$x['occurred_at'], 0, 19)], $receipts));
     }
 
     public function testConditionsInactiveRulesAndNoRules(): void
@@ -242,7 +244,8 @@ abstract class RuleEngineIntegrationTestCase extends CatalogIntegrationTestCase
         $user = self::learner($tenant);
         $first = $this->engine($tenant)->handle(self::completed($user));
         $this->assertSame('granted', $first->rules[0]['badge']);
-        $this->assertSame('duplicate', $this->engine($tenant)->handle(self::completed($user))->rules[0]['badge']);
+        $again = $this->engine($tenant)->handle(self::completed($user))->rules[0];
+        $this->assertSame(['duplicate', 'duplicate'], [$again['status'], $again['badge']]);
         $this->assertSame(1, $this->rows('user_badges', 'user_id = :u AND badge_id = :b', ['u' => $user, 'b' => $badge]));
         $this->assertSame(110, $this->balance($tenant, $user), 'rule XP + badge XP, once');
     }
@@ -313,6 +316,145 @@ abstract class RuleEngineIntegrationTestCase extends CatalogIntegrationTestCase
         self::db($tenant)->transaction(fn() => $this->engine($tenant)->handle(self::completed(self::learner($tenant))));
     }
 
+    // ------------------------------------------------------------------ reward shapes (XP only, badge only, both)
+
+    private function badge(?int $tenant, string $name, int $max = 5, bool $active = true, int $xp = 0): int
+    {
+        $badges = new BadgeCatalogService(self::db($tenant), new BadgeArtworkStorage(sys_get_temp_dir(), $tenant ?? 0, static fn() => true));
+        return $badges->create(['name' => $name, 'description' => 'x', 'icon' => 'award', 'category' => 'Learning', 'rarity' => 'Rare', 'criteria' => 'manual', 'xp_reward' => (string)$xp, 'max_obtainable' => (string)$max, 'active' => $active ? '1' : '0'], null, self::ADMIN);
+    }
+
+    private function badgeRule(?int $tenant, int $badge, array $o = []): int
+    {
+        return $this->rule($tenant, $o + ['name' => 'Badge only ' . $badge, 'rewards' => json_encode([['type' => 'badge', 'badge' => (string)$badge]])]);
+    }
+
+    private function grants(?int $tenant, int $user, int $badge): int
+    {
+        return (int)self::db($tenant)->scalar('SELECT COUNT(*) AS n FROM {user_badges} WHERE {tenant} AND user_id = :u AND badge_id = :b', ['u' => $user, 'b' => $badge]);
+    }
+
+    private function executions(?int $tenant, int $rule, ?int $user = null): int
+    {
+        return (int)self::db($tenant)->scalar('SELECT COUNT(*) AS n FROM {processed_events} WHERE {tenant} AND rule_id = :r AND source_type = :t' . ($user ? ' AND user_id = :u' : ''), ['r' => $rule, 't' => 'rule_run'] + ($user ? ['u' => $user] : []));
+    }
+
+    public function testRulesAwardXpOnlyBadgeOnlyOrBothButNeverNothing(): void
+    {
+        $tenant = self::freshTenant();
+        $badge = $this->badge($tenant, 'Shapes');
+        $xpOnly = $this->rule($tenant, ['name' => 'XP only', 'rewards' => json_encode([['type' => 'xp', 'amount' => '40']])]);
+        $badgeOnly = $this->badgeRule($tenant, $badge);
+        $both = $this->rule($tenant, ['name' => 'Both', 'rewards' => json_encode([['type' => 'xp', 'amount' => '7'], ['type' => 'badge', 'badge' => (string)$badge]])]);
+        $stored = $this->catalog($tenant);
+        $this->assertSame([[40, null], [0, $badge], [7, $badge]], [[$stored->find($xpOnly)->xp, $stored->find($xpOnly)->badgeId], [$stored->find($badgeOnly)->xp, $stored->find($badgeOnly)->badgeId], [$stored->find($both)->xp, $stored->find($both)->badgeId]]);
+        $this->assertNull($stored->find($badgeOnly)->invalid, 'a badge-only rule is valid');
+        foreach (['[]', json_encode([['type' => 'xp', 'amount' => '0']])] as $nothing) {
+            $this->assertArrayHasKey('rewards', $this->refused(fn() => $stored->create($this->input(['name' => 'Nothing', 'rewards' => $nothing]), self::ADMIN))->fields(), 'a rule must award something: ' . $nothing);
+        }
+        // A stored rule with neither reward (e.g. edited in the database) never runs.
+        self::db($tenant)->execute('UPDATE {rules} SET actions_json = :a WHERE {tenant} AND id = :id', ['a' => '{"xp":0,"badge_id":null}', 'id' => $xpOnly]);
+        $this->assertSame('no reward', $stored->find($xpOnly)->invalid);
+
+        $user = self::learner($tenant);
+        $r = $this->engine($tenant)->handle(self::completed($user));
+        $this->assertSame([$xpOnly => 'skipped', $badgeOnly => 'rewarded', $both => 'rewarded'], $this->statuses($r));
+        $byRule = array_column($r->rules, null, 'rule_id');
+        $this->assertSame([0, null, 'granted'], [$byRule[$badgeOnly]['xp'], $byRule[$badgeOnly]['ledger_id'], $byRule[$badgeOnly]['badge']], 'badge only: no XP transaction');
+        $this->assertSame([7, 'granted'], [$byRule[$both]['xp'], $byRule[$both]['badge']]);
+        $this->assertSame(2, $this->grants($tenant, $user, $badge));
+        $this->assertSame([1, 7], [$this->ledgerRows($tenant, $user), $this->balance($tenant, $user)], 'no fake 0-XP ledger row for the badge-only rule');
+        $this->assertSame([1, 1, 0], [$this->executions($tenant, $badgeOnly), $this->executions($tenant, $both), $this->executions($tenant, $xpOnly)]);
+        $this->assertSame(1, $stored->find($badgeOnly)->timesTriggered);
+        $this->assertSame(1, $this->rows('rules', 'id = :id AND last_triggered_at IS NOT NULL', ['id' => $badgeOnly]));
+        // A badge-only rule with history cannot be deleted either.
+        $this->assertStringContainsString('Disable it instead', $this->refused(fn() => $stored->delete($badgeOnly, self::ADMIN), CatalogException::CONFLICT)->getMessage());
+    }
+
+    public function testBadgeOnlyDuplicatesFrequencyAndMax(): void
+    {
+        $tenant = self::freshTenant();
+        $user = self::learner($tenant);
+        // Duplicate delivery of the same occurrence.
+        $b1 = $this->badge($tenant, 'Per course', 5);
+        $perCourse = $this->badgeRule($tenant, $b1);
+        $this->assertSame('rewarded', $this->engine($tenant)->handle(self::completed($user, 11))->status);
+        $again = $this->engine($tenant)->handle(self::completed($user, 11));
+        $this->assertSame(['duplicate', 'duplicate'], [$again->rules[0]['status'], $again->rules[0]['badge']]);
+        $this->assertSame([1, 1], [$this->grants($tenant, $user, $b1), $this->executions($tenant, $perCourse)]);
+        $this->assertSame('rewarded', $this->engine($tenant)->handle(self::completed($user, 12))->status, 'another course is another occurrence');
+        $this->catalog($tenant)->setActive($perCourse, false, self::ADMIN);
+
+        // Daily frequency.
+        $b2 = $this->badge($tenant, 'Daily', 5);
+        $daily = $this->badgeRule($tenant, $b2, ['event' => 'user.login', 'frequency' => 'once_per_day']);
+        $login = fn(string $at) => $this->engine($tenant)->handle(NormalizedEvent::create('user.login', $user, self::at($at), [], 'login:' . str_replace([' ', ':'], ['T', ''], $at)));
+        $this->assertSame(['rewarded', 'duplicate', 'rewarded'], [$login('2026-09-29 08:00:00')->status, $login('2026-09-29 21:00:00')->status, $login('2026-09-30 08:00:00')->status]);
+        $this->assertSame([2, 2], [$this->grants($tenant, $user, $b2), $this->executions($tenant, $daily)]);
+
+        // Max per learner and cooldown count executions, not XP.
+        $b3 = $this->badge($tenant, 'Max two', 5);
+        $max = $this->badgeRule($tenant, $b3, ['event' => 'test.passed', 'frequency' => 'repeatable', 'max_per_learner' => '2', 'cooldown_hours' => '1']);
+        $attempt = fn(int $n, string $at) => $this->engine($tenant)->handle(NormalizedEvent::create('test.passed', $user, self::at($at), ['test_id' => 3, 'score' => 90], 'attempt:' . $n))->rules[0];
+        $this->assertSame('rewarded', $attempt(1, '2026-09-29 10:00:00')['status']);
+        $this->assertSame(['skipped', 'cooldown of 1 h not over'], array_values(array_intersect_key($attempt(2, '2026-09-29 10:30:00'), ['status' => 1, 'reason' => 1])));
+        $this->assertSame('rewarded', $attempt(3, '2026-09-29 11:00:00')['status']);
+        $this->assertSame(['skipped', 'maximum of 2 per learner reached'], array_values(array_intersect_key($attempt(4, '2026-09-29 13:00:00'), ['status' => 1, 'reason' => 1])));
+        $this->assertSame([2, 2, 0], [$this->grants($tenant, $user, $b3), $this->executions($tenant, $max), $this->ledgerRows($tenant, $user)]);
+    }
+
+    public function testAFailedOrRefusedBadgeGrantRecordsNoExecution(): void
+    {
+        $tenant = self::freshTenant();
+        $user = self::learner($tenant);
+        // Refused: the badge is disabled -> skipped, nothing recorded, so the rule is not "used up".
+        $badge = $this->badge($tenant, 'Later', 5, false);
+        $rule = $this->badgeRule($tenant, $badge, ['frequency' => 'once']);
+        $r = $this->engine($tenant)->handle(self::completed($user));
+        $this->assertSame(['skipped', 'badge not awarded (inactive)'], [$r->rules[0]['status'], $r->rules[0]['reason']]);
+        $this->assertSame([0, 0, 0], [$this->grants($tenant, $user, $badge), $this->executions($tenant, $rule), $this->catalog($tenant)->find($rule)->timesTriggered]);
+        self::db($tenant)->execute('UPDATE {badges} SET is_active = 1 WHERE {tenant} AND id = :id', ['id' => $badge]);
+        $this->assertSame('rewarded', $this->engine($tenant)->handle(self::completed($user))->status, 'the rule runs once the badge can be granted');
+
+        // Failed: the transaction breaks after the grant -> grant, XP and execution all roll back.
+        $b2 = $this->badge($tenant, 'Fragile', 5, true, 15);
+        $both = $this->rule($tenant, ['name' => 'Fragile', 'event' => 'test.completed', 'frequency' => 'repeatable', 'rewards' => json_encode([['type' => 'xp', 'amount' => '20'], ['type' => 'badge', 'badge' => (string)$b2]])]);
+        $event = NormalizedEvent::create('test.completed', $user, self::at('2026-09-29 12:00:00'), ['test_id' => 8, 'score' => 10], 'attempt:1');
+        $before = [$this->ledgerRows($tenant, $user), $this->balance($tenant, $user)];
+        $failed = $this->engine($tenant, function (string $stage) {
+            if ($stage === 'rewarded') {
+                throw new \RuntimeException('database went away');
+            }
+        })->handle($event);
+        $this->assertSame('failed', $failed->rules[0]['status']);
+        $this->assertSame([0, 0], [$this->grants($tenant, $user, $b2), $this->executions($tenant, $both)]);
+        $this->assertSame($before, [$this->ledgerRows($tenant, $user), $this->balance($tenant, $user)]);
+        $this->assertSame('rewarded', $this->engine($tenant)->handle($event)->status, 'a redelivery after the failure pays');
+        $this->assertSame([1, 1], [$this->grants($tenant, $user, $b2), $this->executions($tenant, $both)]);
+    }
+
+    public function testConcurrentBadgeOnlyDeliveriesAndMax(): void
+    {
+        $tenant = self::freshTenant();
+        $user = self::learner($tenant);
+        $once = $this->badge($tenant, 'Concurrent once', 5);
+        $onceRule = $this->badgeRule($tenant, $once);
+        $capped = $this->badge($tenant, 'Concurrent capped', 10);
+        $cappedRule = $this->badgeRule($tenant, $capped, ['event' => 'test.passed', 'frequency' => 'repeatable', 'max_per_learner' => '2']);
+        $ops = array_fill(0, 12, ['type' => 'rule', 'event' => 'course.completed', 'user' => $user, 'at' => '2026-09-29 10:00:00', 'fields' => ['course_id' => 5]]);
+        for ($i = 1; $i <= 8; $i++) {
+            $ops[] = ['type' => 'rule', 'event' => 'test.passed', 'user' => $user, 'at' => '2026-09-29 1' . $i . ':00:00', 'fields' => ['test_id' => 4, 'score' => 95], 'occurrence' => 'attempt:' . $i];
+        }
+        shuffle($ops);
+        $results = $this->runConcurrently($tenant, $ops);
+        $this->assertSame([], array_values(array_filter(array_map(fn($r) => $r['ok'] ? null : $r['error'], $results))), 'no worker failed');
+        $this->assertSame(0, array_sum(array_map(fn($r) => count(array_keys($r['rules'], 'failed', true)), $results)), 'no rule failed: a redelivery is a duplicate, never an error');
+        $count = fn(int $rule, string $status) => count(array_filter($results, fn($r) => ($r['rules'][$rule] ?? null) === $status));
+        $this->assertSame([1, 11], [$count($onceRule, 'rewarded'), $count($onceRule, 'duplicate')], 'one execution for 12 deliveries');
+        $this->assertSame([2, 6], [$count($cappedRule, 'rewarded'), $count($cappedRule, 'skipped')], 'max 2 holds for a badge-only rule');
+        $this->assertSame([1, 2, 1, 2, 0], [$this->grants($tenant, $user, $once), $this->grants($tenant, $user, $capped), $this->executions($tenant, $onceRule), $this->executions($tenant, $cappedRule), $this->ledgerRows($tenant, $user)]);
+    }
+
     // ------------------------------------------------------------------ concurrency
 
     public function testConcurrentDeliveriesPayOncePerRule(): void
@@ -324,6 +466,7 @@ abstract class RuleEngineIntegrationTestCase extends CatalogIntegrationTestCase
         $op = ['type' => 'rule', 'event' => 'course.completed', 'user' => $user, 'at' => '2026-09-29 10:00:00', 'fields' => ['course_id' => 77]];
         $results = $this->runConcurrently($tenant, array_fill(0, 20, $op));
         $this->assertSame([], array_values(array_filter(array_map(fn($r) => $r['ok'] ? null : $r['error'], $results))), 'no worker failed');
+        $this->assertSame(0, array_sum(array_map(fn($r) => count(array_keys($r['rules'], 'failed', true)), $results)), 'no rule failed: a redelivery is a duplicate, never an error');
         $rewarded = array_sum(array_map(fn($r) => count(array_filter($r['rules'], fn($s) => $s === 'rewarded')), $results));
         $this->assertSame(2, $rewarded, 'one reward per rule across 20 deliveries');
         $this->assertSame([2, 130], [$this->ledgerRows($tenant, $user), $this->balance($tenant, $user)]);
@@ -341,6 +484,7 @@ abstract class RuleEngineIntegrationTestCase extends CatalogIntegrationTestCase
         }
         $results = $this->runConcurrently($tenant, $ops);
         $this->assertSame([], array_values(array_filter(array_map(fn($r) => $r['ok'] ? null : $r['error'], $results))), 'no worker failed');
+        $this->assertSame(0, array_sum(array_map(fn($r) => count(array_keys($r['rules'], 'failed', true)), $results)), 'no rule failed: a redelivery is a duplicate, never an error');
         $count = fn(int $rule, string $status) => count(array_filter($results, fn($r) => ($r['rules'][$rule] ?? null) === $status));
         $this->assertSame([3, 7], [$count($max, 'rewarded'), $count($max, 'skipped')], 'max 3 holds under concurrency');
         $this->assertSame([1, 9], [$count($daily, 'rewarded'), $count($daily, 'duplicate')], 'one reward for the day');

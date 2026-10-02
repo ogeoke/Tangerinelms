@@ -11,8 +11,8 @@ use Plugin\Gamification\Events\EventRegistry;
  *    a deterministic IdempotencyKey) and knows nothing of HTTP or Forma;
  *  - no controller, admin handler or view runs rules or builds events;
  *  - the event vocabulary lives in EventRegistry alone;
- *  - rule / receipt / event-log SQL is always tenant scoped;
- *  - no LMS listener is wired yet.
+ *  - rule / receipt / event-log SQL is always tenant scoped.
+ * The LMS listeners (Phase 4A) have their own: LmsIntegrationArchitectureTest.
  */
 final class RuleArchitectureTest extends TestCase
 {
@@ -87,9 +87,10 @@ final class RuleArchitectureTest extends TestCase
         foreach (self::files(['Features', 'src/Admin'], ['php']) + self::files(['assets/js'], ['js']) as $path => $code) {
             $this->assertDoesNotMatchRegularExpression('/RuleEngine|NormalizedEvent|RewardRequest::automatic/', $code, $path);
         }
-        // Nor does anything else outside the engine itself (listeners arrive in Phase 4).
+        // Nor does anything else outside the engine itself, except the LMS
+        // event bridge (Phase 4A), which composes the request's pipeline.
         foreach (self::files(['src'], ['php']) as $path => $code) {
-            if ($path !== 'src/Services/RuleEngine.php') {
+            if (!in_array($path, ['src/Services/RuleEngine.php', 'src/Integration/Forma/FormaEventBridge.php'], true)) {
                 $this->assertStringNotContainsString('new RuleEngine', $code, $path);
                 $this->assertStringNotContainsString('RuleEngine::current', $code, $path);
             }
@@ -107,6 +108,14 @@ final class RuleArchitectureTest extends TestCase
             'src/Support/GamificationMockData.php' => null,
             'src/Rewards/RewardRequest.php' => ['manual.adjustment'],
             'src/Rewards/IdempotencyKey.php' => ['manual.adjustment', 'course.completed'], // an example in a validation message
+            // Each LMS adapter names exactly the events it emits (Phase 4A).
+            'src/Integration/Forma/LoginEventAdapter.php' => ['user.login'],
+            'src/Integration/Forma/CourseEnrollmentEventAdapter.php' => ['course.enrolled'],
+            'src/Integration/Forma/CourseCompletionEventAdapter.php' => ['course.completed'],
+            'src/Integration/Forma/LearningObjectCompletionEventAdapter.php' => ['lo.completed'],
+            'src/Integration/Forma/TestCompletionEventAdapter.php' => ['test.completed', 'test.passed'],
+            'src/Integration/Forma/CertificateEarnedEventAdapter.php' => ['certificate.earned'],
+            'src/Integration/Forma/CompetencyEarnedEventAdapter.php' => ['competency.earned'],
         ];
         $found = [];
         foreach (self::files(['src', 'Features'], ['php']) + self::files(['assets/js'], ['js']) as $path => $code) {
@@ -133,14 +142,6 @@ final class RuleArchitectureTest extends TestCase
                 }
             }
             $this->assertDoesNotMatchRegularExpression('/tenant_id\s*=|TenantContext|getTenantId/', self::code($path), "$path: the tenant comes from the Db scope only");
-        }
-    }
-
-    public function testNoLmsListenerIsWiredYet(): void
-    {
-        foreach (['Event.php', 'Plugin.php', 'Gamification.php'] as $path) {
-            $code = preg_replace('#/\*.*?\*/|//[^\n]*#s', '', self::code($path));
-            $this->assertDoesNotMatchRegularExpression('/addListener|->listen\(|Events::(listen|on)|RuleEngine|NormalizedEvent/', $code, $path);
         }
     }
 }

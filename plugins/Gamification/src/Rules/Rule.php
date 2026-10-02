@@ -3,11 +3,12 @@
 namespace Plugin\Gamification\Rules;
 
 use Plugin\Gamification\Events\EventRegistry;
+use Plugin\Gamification\Rewards\RewardRequest;
 
 /**
  * A reward rule as the domain sees it (not a database row):
- * WHEN event, IF all conditions, THEN award xp (always) and optionally a
- * badge, within its frequency and limits. Immutable.
+ * WHEN event, IF all conditions, THEN award XP, a badge, or both (never
+ * neither), within its frequency and limits. Immutable.
  *
  * Stored in learning_gamification_rules: trigger_event, conditions_json
  * (typed conditions), actions_json ({"xp": n, "badge_id": id|null}),
@@ -60,8 +61,10 @@ final class Rule
             $rule->invalid = 'unknown event';
         } elseif (!RuleFrequency::has($rule->frequency)) {
             $rule->invalid = 'unknown frequency';
-        } elseif ($rule->xp < 1) {
-            $rule->invalid = 'no XP reward';
+        } elseif ($rule->xp < 0 || $rule->xp > RewardRequest::MAX_AMOUNT) {
+            $rule->invalid = 'invalid XP amount';
+        } elseif ($rule->xp === 0 && $rule->badgeId === null) {
+            $rule->invalid = 'no reward';
         } else {
             try {
                 $rule->conditions = ConditionEvaluator::fromStored($rule->event, json_decode((string)($r['conditions_json'] ?? '[]'), true) ?: []);

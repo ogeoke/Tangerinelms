@@ -78,6 +78,6 @@ final class RuleExecutionResult
         if ($this->rules === []) {
             return $this->reason ?? 'No active rule for this event.';
         }
-        return implode('; ', array_map(static fn($r) => '#' . $r['rule_id'] . ' ' . $r['status'] . ($r['reason'] ? ' (' . $r['reason'] . ')' : '') . ($r['xp'] ? ' +' . $r['xp'] : ''), $this->rules));
+        return implode('; ', array_map(static fn($r) => '#' . $r['rule_id'] . ' ' . $r['status'] . ($r['reason'] ? ' (' . $r['reason'] . ')' : '') . ($r['xp'] ? ' +' . $r['xp'] : '') . ($r['status'] === self::REWARDED && $r['badge'] === 'granted' ? ' +badge' : ''), $this->rules));
     }
 }

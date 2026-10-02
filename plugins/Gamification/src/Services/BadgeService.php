@@ -107,11 +107,17 @@ final class BadgeService
 
     private function grant(int $userId, int $badgeId, string $sourceType, ?string $sourceRef, ?string $key, ?int $actorId, ?string $reason, bool $strict): GrantResult
     {
-        if ($userId <= 0 || !$this->learners->belongsToScope($userId)) {
+        if ($userId <= 0) {
             throw CatalogException::notFound('learner');
         }
         return $this->db->transaction(function () use ($userId, $badgeId, $sourceType, $sourceRef, $key, $actorId, $reason, $strict): GrantResult {
+            // The badge lock comes first: when a caller's transaction is already open (RuleEngine,
+            // AchievementService), no plain read may run before it, or MySQL's REPEATABLE READ
+            // snapshot would predate a concurrent grant and the checks below would read stale rows.
             $badge = $this->badges->lock($badgeId) ?? throw CatalogException::notFound('badge');
+            if (!$this->learners->belongsToScope($userId)) {
+                throw CatalogException::notFound('learner');
+            }
             if ($key !== null && ($existing = $this->grants->findByKey($key)) !== null) {
                 return new GrantResult(GrantResult::DUPLICATE, (int)$existing['id'], (int)$existing['grant_seq'], $existing['ledger_id'] === null ? null : (int)$existing['ledger_id']);
             }

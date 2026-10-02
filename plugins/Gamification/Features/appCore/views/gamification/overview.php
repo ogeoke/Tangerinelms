@@ -94,11 +94,15 @@ $defaultPeriod = $xpChartData['week'];
     <div class="col-lg-4 mb-4 d-flex flex-column">
         <section class="gmf-card h-p100">
             <div class="gmf-card__header"><div><h3>Most triggered rules</h3></div><a class="gmf-card__link" href="index.php?r=adm/gamification/rules">View all &rarr;</a></div>
+            <?php if ($analytics['most_triggered_rules']): ?>
             <div>
                 <?php foreach ($analytics['most_triggered_rules'] as $rule): ?>
                     <div class="gmf-rule-list-row"><span><?= gmf_e($rule['name']) ?></span><strong data-gmf-rule-count="<?= (int)$rule['count'] ?>"><?= number_format($rule['count']) ?></strong></div>
                 <?php endforeach; ?>
             </div>
+            <?php else: ?>
+                <p class="gmf-muted">No rule has been triggered yet.</p>
+            <?php endif; ?>
             <hr class="gmf-panel-divider">
             <div class="gmf-card__header" style="margin-bottom:12px;"><div><h3>Most earned badges</h3></div><a class="gmf-card__link" href="index.php?r=adm/gamification/badges">View all &rarr;</a></div>
             <?php if ($mostEarnedBadges): ?>

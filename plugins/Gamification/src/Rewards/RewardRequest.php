@@ -23,6 +23,8 @@ final class RewardRequest
 
     /** Automatic sources (from domain engines). */
     public const AUTOMATIC_SOURCES = ['rule', 'challenge', 'poll', 'quiz', 'achievement', 'badge', 'event', 'system'];
+    /** processed_events source type of RuleEngine's execution records (never a reward source). */
+    public const RULE_EXECUTION = 'rule_run';
     public const SOURCE_MANUAL = 'manual';
 
     public const KIND_AWARD = 'award';
@@ -111,6 +113,9 @@ final class RewardRequest
         $r->kind = $kind;
         $r->userId = self::userId($userId);
         $r->amount = self::amount($amount);
+        if (!in_array($key->sourceType, self::AUTOMATIC_SOURCES, true)) {
+            throw new \InvalidArgumentException('This key is not a reward key.');
+        }
         $r->sourceType = $key->sourceType;
         $r->sourceRef = $key->sourceRef;
         $r->eventName = $key->eventName;

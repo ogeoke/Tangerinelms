@@ -52,6 +52,19 @@ final class Db
     public const CORE_TABLES = ['core_setting' => 'setting', 'core_user' => 'user'];
 
     /**
+     * LMS tables the plugin may READ (never write), as {lms_<name>}: the LMS
+     * prefix (prefix_lms, "learning" by default) plus the suffix, like core's
+     * own %lms_ token. Used only by the event integration to confirm what an
+     * LMS event reports against the persisted state.
+     */
+    public const LMS_TABLES = [
+        'lms_course' => 'course', 'lms_courseuser' => 'courseuser', 'lms_organization' => 'organization',
+        'lms_commontrack' => 'commontrack', 'lms_testtrack' => 'testtrack', 'lms_test' => 'test',
+        'lms_certificate_assign' => 'certificate_assign', 'lms_aggregated_cert_assign' => 'aggregated_cert_assign',
+        'lms_competence_user' => 'competence_user',
+    ];
+
+    /**
      * Append-only tables: no UPDATE or DELETE through Db, ever. Corrections
      * are new rows (a reversal points at the original ledger row).
      */
@@ -110,6 +123,78 @@ final class Db
         return new self($conn, $driver, TenantScope::current());
     }
 
+    /**
+     * Reopens Forma's request connection when the LMS has already closed it,
+     * so end-of-request work (the deferred LMS events, see
+     * Integration\LmsEventDispatcher) can run: Boot::finalize() closes the
+     * connection BEFORE PHP runs shutdown functions. Returns whether it
+     * reopened (the caller then closes it again with closeLmsConnection()).
+     *
+     * Uses Forma's own connection, not a second one: the DbConn singleton,
+     * reconnected by its own driver connect() with Forma's configuration
+     * (Get::cfg db_*), exactly the call DbConn::getConnection() makes at
+     * boot - which also re-applies Forma's session setup (charset, sql_mode,
+     * timezone).
+     *
+     * @throws DbException when it cannot be reopened on the configured database
+     */
+    public static function reopenLmsConnection(): bool
+    {
+        $cfg = static fn(string $key): string => (string)\FormaLms\lib\Get::cfg($key, '');
+        return self::reopenIfClosed(\FormaLms\db\DbConn::getInstance(), [
+            'host' => $cfg('db_host'), 'user' => $cfg('db_user'), 'pass' => $cfg('db_pass'), 'name' => $cfg('db_name'),
+        ]);
+    }
+
+    /** Closes Forma's request connection again (after reopenLmsConnection()). */
+    public static function closeLmsConnection(): void
+    {
+        \FormaLms\db\DbConn::getInstance()->close();
+    }
+
+    /**
+     * reopenLmsConnection() for a given Forma driver and configuration.
+     *
+     * A closed connection holds no transaction, so the plugin's transaction
+     * bookkeeping for that driver object is reset; the reopened session is
+     * new (no open transaction, Forma's session settings, this plugin's
+     * READ COMMITTED applied per transaction as always), and it must be on
+     * the configured database.
+     *
+     * @param object $conn Forma driver (Mysqli or Mssql)
+     * @param array{host: string, user: string, pass: string, name: string} $cfg
+     */
+    public static function reopenIfClosed($conn, array $cfg): bool
+    {
+        if (self::isOpen($conn)) {
+            return false;
+        }
+        self::$transactions ??= new \WeakMap();
+        unset(self::$transactions[$conn]);
+        if ($conn->connect($cfg['host'], $cfg['user'], $cfg['pass'], $cfg['name']) === false || !self::isOpen($conn)) {
+            throw new DbException('The LMS database connection could not be reopened.');
+        }
+        $driver = self::driverOf($conn);
+        $db = new self($conn, $driver, TenantScope::forTenant(null));
+        $rows = $db->fetchAll($driver === self::MSSQL ? 'SELECT DB_NAME() AS d' : 'SELECT DATABASE() AS d');
+        if ((string)($rows[0]['d'] ?? '') !== $cfg['name']) {
+            $conn->close();
+            throw new DbException('The reopened LMS connection is not on the configured database.');
+        }
+        return true;
+    }
+
+    /** Whether a Forma driver's connection can run a statement. */
+    public static function isOpen($conn): bool
+    {
+        try {
+            $result = $conn->query('SELECT 1');
+        } catch (\Throwable $closed) {
+            return false; // mysqli: "object is already closed"; Mssql: no PDO after close()
+        }
+        return $result !== false && $result !== null;
+    }
+
     /** Same connection, another trusted scope (e.g. a listener acting for a learner's tenant). */
     public function withScope(TenantScope $scope): self
     {
@@ -139,6 +224,16 @@ final class Db
         return self::TABLE_PREFIX . $name;
     }
 
+    /** Full name of an allow-listed LMS table (read-only use). */
+    public static function lmsTable(string $name): string
+    {
+        if (!isset(self::LMS_TABLES[$name])) {
+            throw new \InvalidArgumentException('LMS table "' . $name . '" is not readable by Gamification.');
+        }
+        $prefix = class_exists(\FormaLms\lib\Get::class) ? (string)\FormaLms\lib\Get::cfg('prefix_lms', 'learning') : 'learning';
+        return self::identifier($prefix . '_' . self::LMS_TABLES[$name]);
+    }
+
     /** Full name of an allow-listed core table (read-only use). */
     public static function coreTable(string $name): string
     {
@@ -155,7 +250,7 @@ final class Db
      */
     public function columnExists(string $table, string $column): bool
     {
-        $name = isset(self::CORE_TABLES[$table]) ? self::coreTable($table) : self::table($table);
+        $name = isset(self::CORE_TABLES[$table]) ? self::coreTable($table) : (isset(self::LMS_TABLES[$table]) ? self::lmsTable($table) : self::table($table));
         $params = ['t' => SqlValue::string($name), 'c' => SqlValue::string(self::identifier($column))];
         $sql = $this->driver === self::MSSQL
             ? 'SELECT COUNT(*) AS n FROM sys.columns WHERE object_id = OBJECT_ID(:t) AND name = :c'
@@ -318,7 +413,7 @@ final class Db
     public function execute(string $template, array $params = []): int
     {
         $this->requireTenantToken($template);
-        if (preg_match('/\{core_/', $template)) {
+        if (preg_match('/\{(core|lms)_/', $template)) {
             throw new \InvalidArgumentException('Core LMS tables are read-only for Gamification.');
         }
         foreach (self::IMMUTABLE_TABLES as $immutable) {
@@ -349,6 +444,16 @@ final class Db
         $state = $this->transactionState();
         $outermost = $state['depth'] === 0;
         if ($outermost) {
+            if ($this->driver === self::MSSQL && (int)$this->serverVariable('TRANCOUNT') > 0) {
+                throw new \LogicException('A transaction the plugin does not own is open on this connection.');
+            }
+            if ($this->driver === self::MYSQL) {
+                // This plugin's transactions serialise with row locks and unique indexes, then
+                // read the rows they decide on; under REPEATABLE READ a plain read made before a
+                // lock would pin an older snapshot (e.g. RewardEngine nested in RuleEngine), so
+                // run them at READ COMMITTED - SQL Server's default. Applies to this transaction only.
+                $this->run('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
+            }
             if ($this->conn->start_transaction() === false) {
                 throw new DbException('Could not start a transaction.');
             }
@@ -389,6 +494,63 @@ final class Db
     public function inTransaction(): bool
     {
         return $this->transactionState()['depth'] > 0;
+    }
+
+    /**
+     * Whether ANY transaction is open on the shared LMS connection: this
+     * plugin's, or one the LMS itself started (e.g. a bulk enrolment wrapped
+     * in start_transaction / commit). The plugin must never start, join or
+     * end a transaction it does not own.
+     *   SQL Server  @@TRANCOUNT
+     *   MariaDB     @@in_transaction
+     *   MySQL       has no such variable: re-declaring the session's own
+     *               isolation level for the next transaction (a no-op) is
+     *               refused with error 1568 while a transaction is open.
+     */
+    public function connectionInTransaction(): bool
+    {
+        if ($this->inTransaction()) {
+            return true;
+        }
+        if ($this->driver === self::MSSQL) {
+            return (int)$this->serverVariable('TRANCOUNT') > 0;
+        }
+        if ($this->isMariaDb()) {
+            return (int)$this->serverVariable('in_transaction') > 0;
+        }
+        $level = (string)$this->serverVariable('transaction_isolation');
+        if (!preg_match('/^(READ-UNCOMMITTED|READ-COMMITTED|REPEATABLE-READ|SERIALIZABLE)$/', $level)) {
+            return true; // cannot tell: assume busy (fail closed)
+        }
+        try {
+            $this->run('SET TRANSACTION ISOLATION LEVEL ' . str_replace('-', ' ', $level));
+            return false;
+        } catch (DbException $e) {
+            return true;
+        }
+    }
+
+    /**
+     * A server variable (@@name) from a fixed allow-list. Templates may not
+     * reference server variables (TEMPLATE_HAZARDS), so these few reads use
+     * constant SQL that never passes through compile().
+     */
+    private function serverVariable(string $name)
+    {
+        $allowed = [self::MSSQL => ['TRANCOUNT'], self::MYSQL => ['in_transaction', 'transaction_isolation', 'version']];
+        if (!in_array($name, $allowed[$this->driver], true)) {
+            throw new \InvalidArgumentException('Server variable not readable.');
+        }
+        $row = $this->fetchAll('SELECT @@' . $name . ' AS v')[0] ?? [];
+        return $row['v'] ?? null;
+    }
+
+    /** @var array<int, bool> connection object id => MariaDB server */
+    private static array $mariaDb = [];
+
+    private function isMariaDb(): bool
+    {
+        return self::$mariaDb[spl_object_id($this->conn)] ??= stripos((string)$this->serverVariable('version'), 'mariadb') !== false;
     }
 
     private function endTransaction(bool $commit): void
@@ -435,6 +597,9 @@ final class Db
             }
             if (isset(self::CORE_TABLES[$m[1]])) {
                 return self::coreTable($m[1]);
+            }
+            if (isset(self::LMS_TABLES[$m[1]])) {
+                return self::lmsTable($m[1]);
             }
             return self::table($m[1]);
         }, $template);

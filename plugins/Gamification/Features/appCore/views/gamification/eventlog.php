@@ -7,7 +7,8 @@ include __DIR__ . '/partials/_page-open.php';
 // Activity / Transactions). Search, filters, sorting, paging, CSV export
 // and the read-only Event Details dialog are client-side
 // (initEventLog in gamification-admin.js) over each row's data-gmf-event
-// JSON from GamificationMockData::eventLog(). No statistics cards.
+// JSON from EventLogPresenter (the tenant's real event log, most recent
+// EventLogPresenter::LIMIT entries). No statistics cards.
 $categories = array_values(array_unique(array_column($events, 'category')));
 $categoryOrder = ['Course', 'Test / Quiz', 'Login', 'Certificate', 'Enrollment', 'Other'];
 usort($categories, static fn($a, $b) => array_search($a, $categoryOrder, true) <=> array_search($b, $categoryOrder, true));
@@ -15,11 +16,11 @@ $results = [];
 foreach ($events as $e) {
     $results[$e['result']['status']] = $e['result']['label'];
 }
-$resultOrder = ['granted', 'skipped', 'rule_disabled', 'no_reward', 'no_matching_rule'];
+$resultOrder = ['granted', 'duplicate', 'skipped', 'no_reward', 'no_matching_rule', 'failed', 'rejected'];
 uksort($results, static fn($a, $b) => array_search($a, $resultOrder, true) <=> array_search($b, $resultOrder, true));
 $perPage = (int)$eventsPerPage;
 $count = count($events);
-$resultChip = static fn(array $r): string => '<span class="gmf-chip gmf-chip--dot ' . ($r['status'] === 'granted' ? 'gmf-chip--status-granted' : ($r['status'] === 'skipped' ? 'gmf-chip--status-skipped' : 'gmf-chip--status-disabled')) . '">' . gmf_e($r['label']) . '</span>';
+$resultChip = static fn(array $r): string => '<span class="gmf-chip gmf-chip--dot ' . ($r['status'] === 'granted' ? 'gmf-chip--status-granted' : (in_array($r['status'], ['skipped', 'duplicate'], true) ? 'gmf-chip--status-skipped' : 'gmf-chip--status-disabled')) . '">' . gmf_e($r['label']) . '</span>';
 ?>
 <section class="gmf-card gmf-manage-card gmf-ledger gmf-eventlog" aria-labelledby="gmf-eventlog-title">
     <div class="gmf-card__header gmf-manage-card__header">
@@ -40,7 +41,7 @@ $resultChip = static fn(array $r): string => '<span class="gmf-chip gmf-chip--do
     </div>
 
     <div class="gmf-eventlog__banner">
-        <?php gmf_callout('info', '', '<strong>Diagnostic view</strong> &mdash; the real PHP plugin will subscribe to equivalent LMS events (see the planning document, &sect;28).', ['html' => true]); ?>
+        <?php gmf_callout('info', '', '<strong>Diagnostic view</strong> &mdash; LMS events (sign-in, enrolment, course, learning object and test completion, certificates, competencies) as the rule engine evaluated them; the ' . number_format((int)$eventsLimit) . ' most recent are shown.', ['html' => true]); ?>
     </div>
 
     <div class="gmf-toolbar">

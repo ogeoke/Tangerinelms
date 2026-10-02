@@ -71,6 +71,18 @@ final class IdempotencyKey
         return $k;
     }
 
+    /**
+     * The identity of one successful rule execution (RuleEngine's own
+     * record, whatever the rule awards). Its source type is not a reward
+     * source, so such a key can never be used to pay XP.
+     */
+    public static function forRuleExecution(string $eventName, int $userId, string $sourceRef, int $ruleId, string $occurrence = ''): self
+    {
+        $k = self::forEvent($eventName, $userId, 'rule', $sourceRef, $ruleId, $occurrence);
+        $k->sourceType = RewardRequest::RULE_EXECUTION;
+        return $k;
+    }
+
     /** A manual form submission (double-submit protection only). */
     public static function manualSubmission(int $userId, string $token): self
     {

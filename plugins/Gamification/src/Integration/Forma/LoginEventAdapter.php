@@ -1,0 +1,49 @@
+<?php
+
+namespace Plugin\Gamification\Integration\Forma;
+
+use Plugin\Gamification\Events\NormalizedEvent;
+use Plugin\Gamification\Repositories\LmsSourceRepository;
+
+/**
+ * core.user.logged_in -> user.login
+ *
+ * Source: lib/lib.authenticationmanager.php login(), after saveUser() has
+ * put the user in the session and written core_user.lastenter. Payload:
+ * ['user' => FormaUser].
+ *
+ * Successful sign-ins only: no anonymous user, and not while a second factor
+ * is still pending (the event fires before the OTP step when 2FA is
+ * required; there is no event after the OTP - a documented coverage gap).
+ *
+ * Occurrence: "login:<lastenter as YmdHis>" - the sign-in time Forma
+ * persisted, so redelivering the same sign-in gives the same identity.
+ */
+final class LoginEventAdapter implements FormaEventAdapter
+{
+    public function capture(string $formaEvent, array $args): array
+    {
+        $user = $args['user'] ?? null;
+        if (!is_object($user) || !method_exists($user, 'getIdSt')) {
+            return [];
+        }
+        if (method_exists($user, 'isAnonymous') && $user->isAnonymous()) {
+            return [];
+        }
+        if (method_exists($user, 'required2FA') && $user->required2FA()) {
+            return [];
+        }
+        $userId = Payload::id($user->getIdSt());
+        return $userId > 0 ? [['user_id' => $userId]] : [];
+    }
+
+    public function normalize(array $capture, LmsSourceRepository $source): array
+    {
+        $userId = (int)$capture['user_id'];
+        $signedIn = $source->lastSignIn($userId);
+        if ($signedIn === null) {
+            return [];
+        }
+        return [NormalizedEvent::create('user.login', $userId, Payload::at($signedIn), [], 'login:' . Payload::stamp($signedIn))];
+    }
+}

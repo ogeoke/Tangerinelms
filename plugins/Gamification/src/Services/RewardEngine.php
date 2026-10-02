@@ -250,6 +250,23 @@ final class RewardEngine
         });
     }
 
+    /**
+     * Makes sure the learner can receive rewards in this tenant (member of the
+     * tenant, state row present) without changing any balance. Callers that
+     * award inside their own transaction (RuleEngine) call it first, outside
+     * that transaction, so a learner's first rewards never race to create the
+     * state row inside overlapping transactions.
+     *
+     * @throws RewardException when the learner is not in this tenant
+     */
+    public function prepare(int $userId): void
+    {
+        if ($this->db->inTransaction()) {
+            throw new \LogicException('prepare() runs outside a transaction.');
+        }
+        $this->prepareLearner($userId);
+    }
+
     // ------------------------------------------------------------------ internals
 
     /** The learner must be a user of this tenant, with a state row here. */

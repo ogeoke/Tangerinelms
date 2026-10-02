@@ -112,15 +112,20 @@ final class RuleCatalogService
         $badgeRows = array_values(array_filter($rewards, static fn($r) => is_array($r) && ($r['type'] ?? null) === 'badge'));
         if (count($xpRows) + count($badgeRows) !== count($rewards)) {
             $errors['rewards'] = 'Rewards can be points or a badge only.';
-        } elseif (count($xpRows) !== 1) {
-            $errors['rewards'] = count($xpRows) === 0 ? 'Add a points reward: every rule awards points.' : 'Add one points reward per rule.';
+        } elseif ($rewards === []) {
+            $errors['rewards'] = 'Add a reward: points, a badge, or both.';
+        } elseif (count($xpRows) > 1) {
+            $errors['rewards'] = 'Add one points reward per rule.';
         } elseif (count($badgeRows) > 1) {
             $errors['rewards'] = 'A rule can award at most one badge.';
         } else {
-            $amount = $xpRows[0]['amount'] ?? null;
-            $xp = is_int($amount) ? $amount : (is_string($amount) && preg_match('/^\d{1,7}$/', trim($amount)) ? (int)trim($amount) : null);
-            if ($xp === null || $xp < 1 || $xp > RewardRequest::MAX_AMOUNT) {
-                $errors['rewards'] = 'Enter a points amount from 1 to ' . number_format(RewardRequest::MAX_AMOUNT) . '.';
+            $xp = 0;
+            if ($xpRows) {
+                $amount = $xpRows[0]['amount'] ?? null;
+                $xp = is_int($amount) ? $amount : (is_string($amount) && preg_match('/^\d{1,7}$/', trim($amount)) ? (int)trim($amount) : null);
+                if ($xp === null || $xp < 1 || $xp > RewardRequest::MAX_AMOUNT) {
+                    $errors['rewards'] = 'Enter a points amount from 1 to ' . number_format(RewardRequest::MAX_AMOUNT) . '.';
+                }
             }
             if ($badgeRows) {
                 $raw = $badgeRows[0]['badge'] ?? null;

@@ -2907,7 +2907,7 @@
                     var t = data(row);
                     return [t.id, t.learner, t.department, t.reward, t.reward_type, t.source, t.rule, t.tenant, t.status, t.at];
                 }));
-            window.Gamification.toast({ type: 'success', icon: 'download', title: matched.length + (matched.length === 1 ? ' transaction' : ' transactions') + ' exported', message: 'CSV of the current filters, built from the Phase 2 mock data.' });
+            window.Gamification.toast({ type: 'success', icon: 'download', title: matched.length + (matched.length === 1 ? ' transaction' : ' transactions') + ' exported', message: 'CSV of the current filters.' });
         });
 
         // ------------------------------------------------ Header "..." menu
@@ -3085,7 +3085,7 @@
                         e.rules.map(function (r) { return r.name; }).join('; ') || 'No matching rule',
                         e.result.label, e.result.rewards.length ? e.result.rewards.join('; ') : e.result.note, e.tenant, e.at];
                 }));
-            window.Gamification.toast({ type: 'success', icon: 'download', title: matched.length + (matched.length === 1 ? ' event' : ' events') + ' exported', message: 'CSV of the current filters, built from the Phase 2 mock data.' });
+            window.Gamification.toast({ type: 'success', icon: 'download', title: matched.length + (matched.length === 1 ? ' event' : ' events') + ' exported', message: 'CSV of the current filters.' });
         });
 
         var moreBtn = document.querySelector('[data-gmf-eventlog-more]');

@@ -77,6 +77,18 @@ final class TestConnection
         });
     }
 
+    /**
+     * The settings this connection was opened with, as Forma's config keys
+     * would give them (for the reopen tests).
+     *
+     * @return array{host: string, user: string, pass: string, name: string}
+     */
+    public function credentials(): array
+    {
+        $cfg = self::config($this->kind === 'mssql' ? 'GMF_TEST_MSSQL' : 'GMF_TEST_MYSQL') ?? [];
+        return ['host' => (string)($cfg['host'] ?? ''), 'user' => (string)($cfg['user'] ?? ''), 'pass' => (string)($cfg['password'] ?? ''), 'name' => $this->name];
+    }
+
     public function drop(): void
     {
         ($this->dropper)();

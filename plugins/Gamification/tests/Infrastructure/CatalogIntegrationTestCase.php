@@ -38,6 +38,9 @@ abstract class CatalogIntegrationTestCase extends TestCase
     public static function setUpBeforeClass(): void
     {
         self::$connection = static::open();
+        // Every class gets its own database (and core_user fixture for tenants 7000-7099),
+        // so the tenant counter restarts per class instead of running out across suites.
+        self::$nextTenant = 7000;
         if (!self::$connection) {
             return;
         }
@@ -82,6 +85,9 @@ abstract class CatalogIntegrationTestCase extends TestCase
     /** A tenant no other test uses (learners: tenant * 10 + 1 .. 9). */
     protected static function freshTenant(): int
     {
+        if (self::$nextTenant >= 7100) {
+            throw new \LogicException('Out of fixture tenants (7000-7099): a test class uses more than 100.');
+        }
         return self::$nextTenant++;
     }
 

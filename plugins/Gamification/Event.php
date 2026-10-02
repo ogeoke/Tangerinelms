@@ -3,9 +3,29 @@
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 /*
+ * LMS event integration (Phase 4A).
+ *
+ * Every listener is the same thin call into FormaEventBridge::receive(),
+ * which maps the Forma event through its adapter to a NormalizedEvent and
+ * hands it to RuleEngine (directly, or deferred while the LMS has a
+ * transaction open - see src/Integration/LmsEventDispatcher.php). Nothing
+ * here calculates XP or reads rules, and receive() never throws into the
+ * LMS action. Poll, quiz and challenge events are not connected yet.
+ */
+require_once __DIR__ . '/src/bootstrap.php';
+
+foreach (array_keys(\Plugin\Gamification\Integration\Forma\FormaEventBridge::ADAPTERS) as $gamificationFormaEvent) {
+    Events::listen($gamificationFormaEvent, static function ($event) use ($gamificationFormaEvent): void {
+        \Plugin\Gamification\Integration\Forma\FormaEventBridge::receive($gamificationFormaEvent, $event);
+    }, \Plugin\Gamification\Integration\Forma\FormaEventBridge::PRIORITY);
+}
+unset($gamificationFormaEvent);
+
+/*
  * Dashboard integration (Phase 2, §13 of the planning document) — revised.
  *
- * This file intentionally registers NO event listeners in Phase 2.
+ * No dashboard listener is registered (the LMS event listeners above are
+ * the Phase 4A integration and unrelated to the dashboard).
  *
  * Investigation findings: the LMS has a modern, per-user configurable
  * dashboard block system (DashboardsettingsAdmController, the

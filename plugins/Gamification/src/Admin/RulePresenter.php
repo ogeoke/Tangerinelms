@@ -52,7 +52,7 @@ final class RulePresenter
                 'id' => $rule->id, 'name' => $rule->name, 'description' => $rule->description ?? '',
                 'event' => $rule->event, 'event_label' => $event['label'] ?? $rule->event,
                 'conditions' => self::conditionsText($rule),
-                'xp_label' => '+' . $this->terms->formatXp($rule->xp),
+                'xp_label' => $rule->xp > 0 ? '+' . $this->terms->formatXp($rule->xp) : '',
                 'badge' => $badge ? ['name' => $badge['name'], 'tone' => BadgeOptions::tone($badge['rarity'])] : null,
                 'frequency' => self::frequencyText($rule),
                 'times_triggered' => $rule->timesTriggered, 'last_triggered' => $rule->lastTriggeredAt,
@@ -68,7 +68,7 @@ final class RulePresenter
     /** The builder's shape of a stored rule (values as the form shows them). */
     public function config(Rule $rule): array
     {
-        $rewards = [['type' => 'xp', 'amount' => $rule->xp]];
+        $rewards = $rule->xp > 0 ? [['type' => 'xp', 'amount' => $rule->xp]] : [];
         if ($rule->badgeId !== null) {
             $rewards[] = ['type' => 'badge', 'badge' => (string)$rule->badgeId];
         }

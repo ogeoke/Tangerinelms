@@ -82,6 +82,20 @@ final class RuleRepository
         $this->db->execute('DELETE FROM {rules} WHERE {tenant} AND id = :id', ['id' => $id]);
     }
 
+    /**
+     * Rules by successful executions (times_triggered), most first - the
+     * Overview "Most triggered rules". Rules never triggered are left out.
+     *
+     * @return list<array{id: int, name: string, count: int}>
+     */
+    public function mostTriggered(int $limit): array
+    {
+        return array_map(
+            static fn($r) => ['id' => (int)$r['id'], 'name' => (string)$r['name'], 'count' => (int)$r['times_triggered']],
+            $this->db->select('SELECT id, name, times_triggered FROM {rules} WHERE {tenant} AND archived_at IS NULL AND times_triggered > 0 ORDER BY times_triggered DESC, name, id', [], max(1, $limit))
+        );
+    }
+
     /** Counts a paid reward (Times Triggered / Last Triggered on the Rules page). */
     public function recordTriggered(int $id, \DateTimeImmutable $at): void
     {

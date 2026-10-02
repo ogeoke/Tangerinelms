@@ -15,14 +15,14 @@ foreach ($rules as $rule):
             <div class="gmf-rule-cell">
                 <strong data-gmf-rule-name><?= gmf_e($rule['name']) ?></strong>
                 <?php if ($rule['description'] !== ''): ?><span class="gmf-muted gmf-rule-cell__description"><?= gmf_e($rule['description']) ?></span><?php endif; ?>
-                <span class="gmf-rule-cell__reward"><?= gmf_e($rule['xp_label']) ?></span>
+                <span class="gmf-rule-cell__reward"><?= gmf_e($rule['xp_label'] !== '' ? $rule['xp_label'] : ($rule['badge']['name'] ?? '')) ?></span>
             </div>
         </td>
         <td data-label="Trigger" data-gmf-col="trigger"><span class="gmf-event-chip gmf-event-chip--neutral" title="<?= gmf_e($rule['event_label']) ?>"><?= gmf_e($rule['event']) ?></span></td>
         <td data-label="Conditions" data-gmf-col="conditions"><?= $rule['conditions'] !== '' ? gmf_e($rule['conditions']) : '<span class="gmf-muted">&mdash;</span>' ?></td>
         <td data-label="Reward" data-gmf-col="reward">
             <div class="gmf-reward-cell">
-                <strong><?= gmf_e($rule['xp_label']) ?></strong>
+                <?php if ($rule['xp_label'] !== ''): ?><strong><?= gmf_e($rule['xp_label']) ?></strong><?php endif; ?>
                 <?php if ($rule['badge']): ?>
                     <span class="gmf-reward-chip gmf-pastel-<?= gmf_e($rule['badge']['tone']) ?>"><?= gmf_e($rule['badge']['name']) ?></span>
                 <?php endif; ?>

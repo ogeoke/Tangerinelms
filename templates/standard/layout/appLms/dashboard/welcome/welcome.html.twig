@@ -5,34 +5,11 @@
 	{% import "helper/helper.html.twig" as helper %}
 
 	<div class="{{ helper.column_class(block.type)|trim }}">
-        <div class="box bg-primary-light">
-            <div class="box-body p-xl-0">
-                <div class="row align-items-center">
-                    <div class="col-12 col-lg-3"><img src="{{ Get_relPath('base') }}/templates/modern/assets/images/svg-icon/color-svg/dashboard.svg" alt=""></div>
-                    <div class="col-12 col-lg-9 py-20">
-                        <div class="d-flex align-items-center">
-                            <h2 class="fw-600 mb-5 mt-0">Hi {{ user.firstname ?? '' }}!</h2>
-                            <div><span class="avatar l-h-30 w-30 h-30 bg-primary-light rounded-circle ms-5 mt-n1 border-primary b-1 mb-5"><i data-lucide="user"></i></span></div>
-                            <div style="margin-left: -8px;"><span class="avatar l-h-30 w-30 h-30 bg-secondary-light rounded-circle border-secondary b-1 mb-5"><i data-lucide="graduation-cap"></i></span></div>
-                        </div>
-                        <h2 class="fw-400 m-0 l-h-48">
-							{% if block.title is empty %}
-								What do you want to Learn Today ?
-							{% else %}
-								{{ block.title }}
-							{% endif %}
-						</h2>
-                        <p class="text-fade fs-16">
-							{% if block.msg is empty %}
-								Discover courses, track progress, and achieve your learning goals searmiessly.
-							{% else %}
-								{{ block.msg | raw }}
-							{% endif %}
-						</p>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <section class="dashboard-welcome">
+            <p class="dashboard-welcome__eyebrow">Hi {{ user.firstname ?? '' }}!</p>
+            <h2>{{ block.title is empty ? 'What do you want to Learn Today?' : block.title }}</h2>
+            <p>{{ block.msg is empty ? 'Discover courses, track progress, and achieve your learning goals seamlessly.' : block.msg|raw }}</p>
+        </section>
     </div>
 
 {% endblock %}

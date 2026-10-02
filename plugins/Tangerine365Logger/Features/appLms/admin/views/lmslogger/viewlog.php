@@ -4,7 +4,7 @@ $e = static function ($value) {
 };
 $date = !empty($logDetails['created_at']) ? Format::date($logDetails['created_at'], 'datetime', true) : '';
 $view = $presentation ?? AuditLogPresenter::present($logDetails);
-$resourceType = (string)($view['resource']['label'] ?? 'Resource');
+$resourceType = $view['resource_type'] ?: 'Resource';
 $subtitle = $view['resource_title'] !== '' ? $resourceType . ': ' . $view['resource_title'] : ($logDetails['event_type'] ?: ucfirst($logDetails['logtype']) . ' event');
 ?>
 <div class="audit-page audit-detail-page">

@@ -2,10 +2,6 @@
 
 use FormaLms\lib\Audit\AuditLog;
 
-if (!class_exists(AuditLog::class)) {
-    require_once dirname(__DIR__, 4) . '/lib/Audit/AuditLog.php';
-}
-
 /**
  * Turns a stored core_auditlogs row into display data for the Log Details
  * drawer, the detail page and the PDF/Text exports.
@@ -19,9 +15,6 @@ final class AuditLogPresenter
 
     public static function decodeMetadata($raw): array
     {
-        if (is_array($raw)) {
-            return $raw;
-        }
         $raw = trim((string)$raw);
         if ($raw === '' || $raw[0] !== '{') {
             return [];
@@ -52,7 +45,8 @@ final class AuditLogPresenter
     public static function redactLegacyDetail(string $detail): string
     {
         return preg_replace_callback(
-            '/Parameter:\s*([^,<\n]+),\s*Old Value:\s*(.*?),\s*New Value:\s*(.*?)(?=\s*(<br\s*\/?>|\n|$))/is',
+            // single-line only: an empty value must not let a match run into the next parameter's line
+            '/Parameter:[ \t]*([^,<\n]+),[ \t]*Old Value:[ \t]*([^\n]*?),[ \t]*New Value:[ \t]*([^\n]*?)(?=[ \t]*(<br\s*\/?>|\n|$))/i',
             static function ($match) {
                 $name = trim($match[1]);
                 if (!AuditLog::isSensitiveKey($name)) {
@@ -70,7 +64,7 @@ final class AuditLogPresenter
      *
      * @return array{
      *   structured: bool, summary: string, result: string, result_label: string,
-     *   resource: array, resource_title: string, resource_fields: array,
+     *   resource: array, resource_type: string, resource_title: string, resource_fields: array,
      *   related_label: string, related: array, related_total: int,
      *   changes: array, context: array, description: string
      * }
@@ -85,7 +79,7 @@ final class AuditLogPresenter
         $related = [];
         foreach (is_array($meta['related'] ?? null) ? $meta['related'] : [] as $item) {
             if (is_array($item)) {
-                $related[] = self::inline($item);
+                $related[] = AuditLog::resourceInline($item);
             }
         }
 
@@ -98,8 +92,8 @@ final class AuditLogPresenter
             $changes[] = [
                 'field' => (string)$field,
                 'label' => (string)($change['label'] ?? AuditLog::labelFor((string)$field)),
-                'old' => $redacted ? AuditLog::REDACTED : self::scalar($change['old'] ?? null),
-                'new' => $redacted ? AuditLog::REDACTED : self::scalar($change['new'] ?? null),
+                'old' => $redacted ? AuditLog::REDACTED : AuditLog::scalarToString($change['old'] ?? null),
+                'new' => $redacted ? AuditLog::REDACTED : AuditLog::scalarToString($change['new'] ?? null),
                 'redacted' => $redacted,
             ];
         }
@@ -108,7 +102,7 @@ final class AuditLogPresenter
         foreach (is_array($meta['context'] ?? null) ? $meta['context'] : [] as $label => $value) {
             $context[] = [
                 'label' => (string)$label,
-                'value' => AuditLog::isSensitiveKey((string)$label) ? AuditLog::REDACTED : self::scalar($value),
+                'value' => AuditLog::isSensitiveKey((string)$label) ? AuditLog::REDACTED : AuditLog::scalarToString($value),
             ];
         }
 
@@ -118,8 +112,9 @@ final class AuditLogPresenter
             'result' => $result,
             'result_label' => $result !== '' ? self::RESULTS[$result] : '',
             'resource' => $resource,
+            'resource_type' => (string)($resource['label'] ?? ''),
             'resource_title' => $resource ? self::resourceTitle($resource) : '',
-            'resource_fields' => $resource ? self::resourceFields($resource) : [],
+            'resource_fields' => AuditLog::resourceFields($resource),
             'related_label' => (string)($meta['related_label'] ?? 'Related'),
             'related' => $related,
             'related_total' => (int)($meta['related_total'] ?? count($related)),
@@ -140,33 +135,7 @@ final class AuditLogPresenter
             return '';
         }
 
-        return self::inline($meta['resource']);
-    }
-
-    /**
-     * Ordered label/value pairs describing the primary resource.
-     */
-    public static function resourceFields(array $resource): array
-    {
-        $label = (string)($resource['label'] ?? 'Resource');
-        $fields = [];
-        if (isset($resource['name'])) {
-            $fields[] = ['label' => $label, 'value' => (string)$resource['name']];
-        }
-        foreach ($resource as $key => $value) {
-            if (in_array($key, ['type', 'label', 'name', 'id'], true) || is_array($value)) {
-                continue;
-            }
-            $fields[] = [
-                'label' => $label . ' ' . AuditLog::labelFor((string)$key),
-                'value' => AuditLog::isSensitiveKey((string)$key) ? AuditLog::REDACTED : (string)$value,
-            ];
-        }
-        if (isset($resource['id'])) {
-            $fields[] = ['label' => $label . ' ID', 'value' => (string)$resource['id']];
-        }
-
-        return $fields;
+        return AuditLog::resourceInline($meta['resource']);
     }
 
     /**
@@ -223,7 +192,7 @@ final class AuditLogPresenter
         if ($view['changes']) {
             $out .= "\nChanges:\n";
             foreach ($view['changes'] as $change) {
-                $out .= '  ' . $change['label'] . ': ' . self::quote($change['old']) . ' → ' . self::quote($change['new']) . "\n";
+                $out .= '  ' . $change['label'] . ': ' . AuditLog::quote($change['old']) . ' → ' . AuditLog::quote($change['new']) . "\n";
             }
         }
 
@@ -237,48 +206,5 @@ final class AuditLogPresenter
     private static function resourceTitle(array $resource): string
     {
         return (string)($resource['name'] ?? (isset($resource['id']) ? ($resource['label'] ?? 'Resource') . ' #' . $resource['id'] : ''));
-    }
-
-    private static function inline(array $item): string
-    {
-        $parts = [];
-        if (isset($item['name'])) {
-            $parts[] = (string)$item['name'];
-        }
-        if (isset($item['username']) && $item['username'] !== ($item['name'] ?? null)) {
-            $parts[] = '@' . $item['username'];
-        }
-        if (isset($item['code'])) {
-            $parts[] = '(' . $item['code'] . ')';
-        }
-        if (isset($item['id'])) {
-            $parts[] = '#' . $item['id'];
-        }
-
-        return (string)($item['label'] ?? 'Item') . ': ' . ($parts ? implode(' ', $parts) : '—');
-    }
-
-    private static function scalar($value): string
-    {
-        if ($value === null) {
-            return '';
-        }
-        if (is_array($value)) {
-            return implode(', ', array_map([self::class, 'scalar'], $value));
-        }
-        if (is_bool($value)) {
-            return $value ? 'Yes' : 'No';
-        }
-
-        return (string)$value;
-    }
-
-    private static function quote(string $value): string
-    {
-        if ($value === '') {
-            return '(empty)';
-        }
-
-        return $value === AuditLog::REDACTED ? $value : '"' . $value . '"';
     }
 }

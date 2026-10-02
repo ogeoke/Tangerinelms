@@ -224,6 +224,113 @@ final class AuditLogTest extends TestCase
         $this->assertStringContainsString('and 70 more', $payload['details']);
     }
 
+    public function testRelatedTotalDefaultsToFullInputCountWhenNotGiven(): void
+    {
+        $payload = AuditLog::buildPayload('Users Suspension', ['related' => AuditLog::users(range(1, 120)), 'related_label' => 'Users']);
+        $meta = json_decode($payload['metadata'], true);
+
+        $this->assertCount(AuditLog::MAX_RELATED, $meta['related']);
+        $this->assertSame(120, $meta['related_total']);
+        $this->assertStringContainsString('Users (120):', $payload['details']);
+        $this->assertStringContainsString('- User: #1<br>', $payload['details']);
+    }
+
+    public function testTruncationCountsCharactersNotDisplayWidth(): void
+    {
+        $changes = AuditLog::diff(['title' => 'a'], ['title' => str_repeat('漢', 1000)]);
+
+        $this->assertSame(AuditLog::MAX_VALUE_LENGTH, mb_strlen($changes['title']['new'], 'UTF-8'));
+        $this->assertStringEndsWith('…', $changes['title']['new']);
+    }
+
+    public function testSanitizeCapsNestingDepth(): void
+    {
+        $deep = json_decode(str_repeat('{"a":', 20) . '"leaf"' . str_repeat('}', 20), true);
+        $clean = AuditLog::sanitize($deep);
+        $depth = 0;
+        while (is_array($clean) && $clean !== []) {
+            $clean = $clean['a'];
+            $depth++;
+        }
+
+        $this->assertSame(7, $depth);
+        $this->assertSame([], $clean);
+    }
+
+    public function testContextHeavyMetadataStillFitsTheCap(): void
+    {
+        $context = [];
+        for ($i = 0; $i < 40; $i++) {
+            $context['Item ' . $i] = str_repeat('x', 5000);
+        }
+        $json = AuditLog::buildPayload('X', ['context' => $context, 'resource' => AuditLog::course(1, ['name' => 'Kept'])])['metadata'];
+
+        $this->assertLessThanOrEqual(AuditLog::MAX_METADATA_LENGTH, strlen($json));
+        $this->assertSame('Kept', json_decode($json, true)['resource']['name']);
+    }
+
+    public function testNormalSummaryIsKeptVerbatim(): void
+    {
+        $payload = AuditLog::buildPayload('Course Info Edit', ['summary' => 'Course information updated']);
+
+        $this->assertSame('Course information updated', json_decode($payload['metadata'], true)['summary']);
+        $this->assertStringStartsWith('Course information updated<br>', $payload['details'] . '<br>');
+    }
+
+    public function testSummaryExactlyAtLimitIsNotTruncated(): void
+    {
+        $summary = str_repeat('a', AuditLog::MAX_SUMMARY_LENGTH);
+        $meta = json_decode(AuditLog::buildPayload('X', ['summary' => $summary])['metadata'], true);
+
+        $this->assertSame($summary, $meta['summary']);
+    }
+
+    public function testOversizedSummaryIsTruncated(): void
+    {
+        $payload = AuditLog::buildPayload('X', ['summary' => str_repeat('a', 50000)]);
+        $summary = json_decode($payload['metadata'], true)['summary'];
+
+        $this->assertSame(AuditLog::MAX_SUMMARY_LENGTH, mb_strlen($summary, 'UTF-8'));
+        $this->assertStringEndsWith('…', $summary);
+        $this->assertStringStartsWith($summary, $payload['details']);
+        $this->assertLessThanOrEqual(AuditLog::MAX_METADATA_LENGTH, strlen($payload['metadata']));
+    }
+
+    public function testMultibyteSummaryIsTruncatedByCharacters(): void
+    {
+        $payload = AuditLog::buildPayload('X', ['summary' => str_repeat('漢', 20000)]);
+        $meta = json_decode($payload['metadata'], true);
+
+        $this->assertNotNull($meta, json_last_error_msg());
+        $this->assertTrue(mb_check_encoding($meta['summary'], 'UTF-8'));
+        $this->assertSame(AuditLog::MAX_SUMMARY_LENGTH, mb_strlen($meta['summary'], 'UTF-8'));
+        $this->assertStringStartsWith(str_repeat('漢', AuditLog::MAX_SUMMARY_LENGTH - 1) . '…', $meta['summary']);
+    }
+
+    public function testOversizedSummaryWithLargeContextAndChangesFitsTheCap(): void
+    {
+        $context = [];
+        $changes = [];
+        for ($i = 0; $i < 60; $i++) {
+            $context['Item ' . $i] = str_repeat('漢', 5000);
+            $changes['field' . $i] = ['old' => str_repeat('a', 400), 'new' => str_repeat('b', 400)];
+        }
+        $payload = AuditLog::buildPayload('X', [
+            'summary' => str_repeat('長', 100000),
+            'resource' => AuditLog::course(7, ['code' => 'C7', 'name' => 'Kept']),
+            'related' => AuditLog::users(range(1, 120)),
+            'context' => $context,
+            'changes' => $changes,
+        ]);
+        $meta = json_decode($payload['metadata'], true);
+
+        $this->assertNotNull($meta, json_last_error_msg());
+        $this->assertLessThanOrEqual(AuditLog::MAX_METADATA_LENGTH, strlen($payload['metadata']));
+        $this->assertSame(AuditLog::MAX_SUMMARY_LENGTH, mb_strlen($meta['summary'], 'UTF-8'));
+        $this->assertSame('Kept', $meta['resource']['name']);
+        $this->assertLessThanOrEqual(AuditLog::MAX_DETAILS_LENGTH, mb_strlen($payload['details'], 'UTF-8'));
+    }
+
     public function testOversizedMetadataDegradesGracefully(): void
     {
         $changes = [];

@@ -38,6 +38,7 @@ final class AuditLogPresenterTest extends TestCase
         $view = AuditLogPresenter::present($this->structuredRow());
 
         $this->assertTrue($view['structured']);
+        $this->assertSame('Course', $view['resource_type']);
         $this->assertSame('Advanced Excel Training', $view['resource_title']);
         $this->assertSame([
             ['label' => 'Course', 'value' => 'Advanced Excel Training'],
@@ -66,6 +67,7 @@ final class AuditLogPresenterTest extends TestCase
         $view = AuditLogPresenter::present($row);
 
         $this->assertFalse($view['structured']);
+        $this->assertSame('', $view['resource_type']);
         $this->assertSame([], $view['resource_fields']);
         $this->assertSame([], $view['changes']);
         $this->assertSame('', $view['result_label']);
@@ -105,6 +107,21 @@ final class AuditLogPresenterTest extends TestCase
             $this->assertStringContainsString('Parameter: sso_secret, Old Value: [redacted], New Value: [redacted]', $output);
             $this->assertStringContainsString('Old Value: Old LMS, New Value: New LMS', $output);
             $this->assertStringContainsString('Parameter: pass_min_char, Old Value: 8, New Value: 10', $output);
+        }
+    }
+
+    public function testLegacySecretAfterEmptyValueIsStillRedacted(): void
+    {
+        // an empty New Value on the previous line used to swallow the next parameter's line
+        $detail = 'Parameter: tangerinelive_zoom_account_id, Old Value: , New Value: <br>'
+            . 'Parameter: tangerinelive_zoom_client_secret, Old Value: zoomSecretOld, New Value: zoomSecretNew<br>'
+            . 'Parameter: page_title, Old Value: A, New Value: B<br>';
+        $row = $this->row(['action' => 'Core App Setting Update', 'detail' => $detail]);
+
+        foreach ([AuditLogPresenter::present($row)['description'], AuditLogPresenter::toText($row), AuditLogPresenter::redactLegacyDetail($detail)] as $output) {
+            $this->assertStringNotContainsString('zoomSecret', $output);
+            $this->assertStringContainsString('Parameter: tangerinelive_zoom_client_secret, Old Value: [redacted], New Value: [redacted]', $output);
+            $this->assertStringContainsString('Old Value: A, New Value: B', $output);
         }
     }
 

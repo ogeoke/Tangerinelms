@@ -44,6 +44,7 @@ final class AuditLog
     public const REDACTED = '[redacted]';
 
     public const MAX_VALUE_LENGTH = 300;
+    public const MAX_SUMMARY_LENGTH = 500;
     public const MAX_CHANGES = 60;
     public const MAX_RELATED = 50;
     public const MAX_DETAILS_LENGTH = 20000;
@@ -104,9 +105,7 @@ final class AuditLog
     public static function record(string $action, array $event = []): bool
     {
         try {
-            if (!class_exists('\Events')) {
-                return false;
-            }
+            // a missing Events class (minimal CLI bootstraps) surfaces as an Error caught below
             $payload = self::buildPayload($action, $event);
             $payload['debuginfo'] = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 3);
             \Events::trigger('core.logger.activitylog', $payload);
@@ -125,18 +124,21 @@ final class AuditLog
     {
         $result = self::normaliseResult($event['result'] ?? self::RESULT_SUCCESS);
         $resource = !empty($event['resource']) && is_array($event['resource']) ? self::cleanResource($event['resource']) : null;
+        // buildPayload is the single place the related list is capped
+        $inputRelated = is_array($event['related'] ?? null) ? $event['related'] : [];
         $related = [];
-        foreach (array_slice(is_array($event['related'] ?? null) ? $event['related'] : [], 0, self::MAX_RELATED) as $item) {
+        foreach (array_slice($inputRelated, 0, self::MAX_RELATED) as $item) {
             if (is_array($item) && ($clean = self::cleanResource($item))) {
                 $related[] = $clean;
             }
         }
-        $relatedTotal = max(count($related), (int)($event['related_total'] ?? count(is_array($event['related'] ?? null) ? $event['related'] : [])));
+        $relatedTotal = max(count($related), (int)($event['related_total'] ?? count($inputRelated)));
         $changes = self::cleanChanges(is_array($event['changes'] ?? null) ? $event['changes'] : []);
         $context = array_filter(self::sanitize(is_array($event['context'] ?? null) ? $event['context'] : []), static function ($value) {
             return $value !== null && $value !== '' && $value !== [];
         });
-        $summary = trim((string)($event['summary'] ?? $action));
+        // encodeMetadata() never drops the summary, so it must be bounded here
+        $summary = self::truncate(trim((string)($event['summary'] ?? $action)), self::MAX_SUMMARY_LENGTH);
 
         $metadata = ['schema' => self::SCHEMA_VERSION, 'summary' => $summary, 'result' => $result];
         if ($resource) {
@@ -183,10 +185,8 @@ final class AuditLog
         if (!empty($metadata['result']) && $metadata['result'] !== self::RESULT_SUCCESS) {
             $lines[] = 'Result: ' . ucfirst($metadata['result']);
         }
-        if (!empty($metadata['resource'])) {
-            foreach (self::resourceLines($metadata['resource']) as $line) {
-                $lines[] = $line;
-            }
+        foreach (self::resourceFields($metadata['resource'] ?? []) as $field) {
+            $lines[] = $field['label'] . ': ' . $field['value'];
         }
         foreach ($metadata['context'] ?? [] as $label => $value) {
             $lines[] = $label . ': ' . self::scalarToString($value);
@@ -264,10 +264,11 @@ final class AuditLog
             }
         }
         $info = $info ?: [];
-        $userid = $info['userid'] ?? (defined('ACL_INFO_USERID') ? ($info[ACL_INFO_USERID] ?? '') : '');
-        $first = $info['firstname'] ?? (defined('ACL_INFO_FIRSTNAME') ? ($info[ACL_INFO_FIRSTNAME] ?? '') : '');
-        $last = $info['lastname'] ?? (defined('ACL_INFO_LASTNAME') ? ($info[ACL_INFO_LASTNAME] ?? '') : '');
-        $email = $info['email'] ?? (defined('ACL_INFO_EMAIL') ? ($info[ACL_INFO_EMAIL] ?? '') : '');
+        // getUser() rows are fetched with FETCH_BOTH (MySQLi and MSSQL drivers), so column names are always present
+        $userid = $info['userid'] ?? '';
+        $first = $info['firstname'] ?? '';
+        $last = $info['lastname'] ?? '';
+        $email = $info['email'] ?? '';
 
         $extra = [];
         $username = ltrim((string)$userid, '/');
@@ -326,7 +327,7 @@ final class AuditLog
     }
 
     /**
-     * Light-weight user list for bulk events (no lookups).
+     * Light-weight user list for bulk events (no lookups). buildPayload() caps it.
      *
      * @param array $idsts     user ids
      * @param array $usernames usernames aligned with $idsts
@@ -334,9 +335,8 @@ final class AuditLog
     public static function users(array $idsts, array $usernames = []): array
     {
         $list = [];
-        $idsts = array_values($idsts);
         $usernames = array_values($usernames);
-        foreach (array_slice($idsts, 0, self::MAX_RELATED) as $i => $idst) {
+        foreach (array_values($idsts) as $i => $idst) {
             $username = isset($usernames[$i]) ? ltrim((string)$usernames[$i], '/') : '';
             $list[] = self::resource('user', (int)$idst, $username !== '' ? $username : null);
         }
@@ -540,43 +540,53 @@ final class AuditLog
         return $clean;
     }
 
-    private static function resourceLines(array $resource): array
+    /**
+     * Ordered label/value pairs describing a resource (name first, id last).
+     * Shared by the stored description and the logger UI/exports.
+     */
+    public static function resourceFields(array $resource): array
     {
-        $label = $resource['label'] ?? 'Resource';
-        $lines = [];
+        $label = (string)($resource['label'] ?? 'Resource');
+        $fields = [];
         if (isset($resource['name'])) {
-            $lines[] = $label . ': ' . $resource['name'];
+            $fields[] = ['label' => $label, 'value' => (string)$resource['name']];
         }
         foreach ($resource as $key => $value) {
-            if (in_array($key, ['type', 'label', 'name', 'id'], true)) {
+            if (in_array($key, ['type', 'label', 'name', 'id'], true) || is_array($value)) {
                 continue;
             }
-            $lines[] = $label . ' ' . self::labelFor($key) . ': ' . $value;
+            $fields[] = [
+                'label' => $label . ' ' . self::labelFor((string)$key),
+                'value' => self::isSensitiveKey((string)$key) ? self::REDACTED : (string)$value,
+            ];
         }
         if (isset($resource['id'])) {
-            $lines[] = $label . ' ID: ' . $resource['id'];
+            $fields[] = ['label' => $label . ' ID', 'value' => (string)$resource['id']];
         }
 
-        return $lines;
+        return $fields;
     }
 
-    private static function resourceInline(array $resource): string
+    /**
+     * One-line form, e.g. "Course: Excel (EXCEL-ADV) #7622".
+     */
+    public static function resourceInline(array $resource): string
     {
         $parts = [];
         if (isset($resource['name'])) {
-            $parts[] = $resource['name'];
+            $parts[] = (string)$resource['name'];
         }
-        if (isset($resource['username']) && ($resource['username'] !== ($resource['name'] ?? null))) {
+        if (isset($resource['username']) && $resource['username'] !== ($resource['name'] ?? null)) {
             $parts[] = '@' . $resource['username'];
         }
         if (isset($resource['code'])) {
             $parts[] = '(' . $resource['code'] . ')';
         }
         if (isset($resource['id'])) {
-            $parts[] = '[ID ' . $resource['id'] . ']';
+            $parts[] = '#' . $resource['id'];
         }
 
-        return ($resource['label'] ?? 'Item') . ': ' . ($parts ? implode(' ', $parts) : '—');
+        return (string)($resource['label'] ?? 'Item') . ': ' . ($parts ? implode(' ', $parts) : '—');
     }
 
     private static function normaliseResult($result): string
@@ -631,7 +641,7 @@ final class AuditLog
         return trim(preg_replace('/\s+/u', ' ', $text));
     }
 
-    private static function quote($value): string
+    public static function quote($value): string
     {
         if ($value === null || $value === '') {
             return '(empty)';
@@ -640,7 +650,7 @@ final class AuditLog
         return $value === self::REDACTED ? self::REDACTED : '"' . $value . '"';
     }
 
-    private static function scalarToString($value): string
+    public static function scalarToString($value): string
     {
         if (is_array($value)) {
             return implode(', ', array_map([self::class, 'scalarToString'], $value));
@@ -654,13 +664,7 @@ final class AuditLog
 
     private static function truncate(string $value, int $length): string
     {
-        if (function_exists('mb_strlen') && mb_strlen($value, 'UTF-8') > $length) {
-            return mb_substr($value, 0, $length - 1, 'UTF-8') . '…';
-        }
-        if (!function_exists('mb_strlen') && strlen($value) > $length) {
-            return substr($value, 0, $length - 3) . '...';
-        }
-
-        return $value;
+        // character count, not display width: mb_strimwidth() would halve the limit for CJK text
+        return mb_strlen($value, 'UTF-8') > $length ? mb_substr($value, 0, $length - 1, 'UTF-8') . '…' : $value;
     }
 }

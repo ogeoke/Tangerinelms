@@ -116,17 +116,6 @@ class LmsloggerAlmsController extends AlmsController
         return \FormaLms\lib\Audit\AuditLog::encodeMetadata(\FormaLms\lib\Audit\AuditLog::sanitize($metadata));
     }
 
-    private function presentation(array $log)
-    {
-        $view = AuditLogPresenter::present($log);
-        return [
-            'result' => $view['result'], 'result_label' => $view['result_label'], 'summary' => $view['summary'],
-            'resource_title' => $view['resource_title'], 'resource_type' => (string)($view['resource']['label'] ?? ''),
-            'resource_fields' => $view['resource_fields'], 'related_label' => $view['related_label'], 'related' => $view['related'],
-            'related_total' => $view['related_total'], 'changes' => $view['changes'], 'context' => $view['context'],
-        ];
-    }
-
     private function requestedLog()
     {
         $log = $this->model->getLogById(\FormaLms\lib\Get::req('id', DOTY_INT, 0));
@@ -157,6 +146,7 @@ class LmsloggerAlmsController extends AlmsController
             exit;
         }
 
+        $view = AuditLogPresenter::present($log);
         echo json_encode([
             'ok' => true,
             'log' => [
@@ -173,9 +163,9 @@ class LmsloggerAlmsController extends AlmsController
                 'date' => !empty($log['created_at']) ? \Format::date($log['created_at'], 'datetime', true) : '',
                 'url' => (string)($log['url'] ?? ''),
                 'originatingfile' => (string)($log['originatingfile'] ?? ''),
-                'detail' => AuditLogPresenter::present($log)['description'],
+                'detail' => $view['description'],
                 'debuginfo' => preg_replace('/<br\s*\/?>/i', "\n", stripslashes((string)($log['debuginfo'] ?? ''))),
-                'presentation' => $this->presentation($log),
+                'presentation' => $view,
                 'pdf_url' => 'index.php?r=alms/lmslogger/downloadlog&id=' . (int)$log['id'],
                 'text_url' => 'index.php?r=alms/lmslogger/exportlogtext&id=' . (int)$log['id'],
             ],

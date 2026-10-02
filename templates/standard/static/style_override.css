@@ -1564,6 +1564,23 @@ td.course_type {
   box-shadow: none !important;
 }
 
+/* Settings page: one panel instead of nested cards. */
+section.content:has(#global_conf) {
+  background: #fff;
+  border-radius: 10px;
+  margin-inline: 15px;
+}
+
+body.dark-skin section.content:has(#global_conf) {
+  background: var(--theme-surface) !important;
+}
+
+section.content:has(#global_conf) :is(.content-header, .std_block.box, .tab-content) {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
 .footer_desc{
   max-width: 450px;
 }

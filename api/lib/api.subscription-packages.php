@@ -1,4 +1,3 @@
-```php
 <?php
 /*
  * FORMA - The E-Learning Suite
@@ -26,15 +25,7 @@ class Subscription_packages_API extends API
         parent::__construct();
         $this->needAuthentication = false;
     }
-
-    /**
-     * Get subscription packages and course library for the landing page.
-     *
-     * Route: GET /api/packages
-     *
-     * @param array $params Request parameters
-     * @return array Subscription packages and course library
-     */
+    
     public function index($params)
     {
         try {

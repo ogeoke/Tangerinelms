@@ -879,15 +879,22 @@ class FormaUser
             // }
             if (empty($dn) || !@ldap_bind($ldap_conn, $dn, $password)) {
                 $ldapuser = false;
-                \Events::trigger('core.logger.activitylog', [
-                    'action'    => 'LDAP LOGIN ERROR',
-                    'details'   => "Failed to log user in.<br>" .
-                                "Username: " . $login . "<br>" .
-                                "LDAP Error Number: " . ldap_errno($ldap_conn) . "<br>" .
-                                "LDAP Error Message: " . ldap_error($ldap_conn) . "<br>",
-                    'page_url'  => $_SERVER['HTTP_REFERER'] ?? '',
-                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-                    'userid' => $login
+                $ldapFallback = Get::sett("ldap_alternate_check") == "on";
+                \FormaLms\lib\Audit\AuditLog::record('LDAP LOGIN ERROR', [
+                    'summary' => $ldapFallback
+                        ? 'LDAP authentication failed; falling back to local password check'
+                        : 'LDAP authentication failed',
+                    'event_type' => 'auth.ldap_failed',
+                    'category' => 'security',
+                    'result' => \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                    'severity' => 'warning',
+                    'context' => [
+                        'Attempted Username' => $login,
+                        'LDAP Error Number' => ldap_errno($ldap_conn),
+                        'LDAP Error Message' => ldap_error($ldap_conn),
+                        'Local Password Fallback' => $ldapFallback ? 'Yes' : 'No',
+                    ],
+                    'userid' => $login,
                 ]);
                 ldap_unbind($ldap_conn);
                 if (Get::sett("ldap_alternate_check") == "on") {

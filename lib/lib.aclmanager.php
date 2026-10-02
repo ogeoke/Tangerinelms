@@ -628,17 +628,12 @@ class FormaACLManager
             if ($userdata) {
                 Events::trigger('core.user.created', ['idst' => $idst, 'userdata' => $userdata]);
                 //New user creation
-                Events::trigger('core.logger.activitylog', [
-                    'action' => 'New User Creation',
-                    'details' => "New User Creation: <br>" .
-                        "Userid: $idst <br>" .
-                        "Username: " . $this->relativeId($userid) . "<br>" .
-                        "Email: $email<br>" .
-                        "Firstname: $firstname<br>" .
-                        "Lastname: $lastname",
-                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-                    'other_info' => ''
+                \FormaLms\lib\Audit\AuditLog::record('New User Creation', [
+                    'summary' => 'User account created',
+                    'event_type' => 'user.created',
+                    'category' => 'user',
+                    'resource' => \FormaLms\lib\Audit\AuditLog::user($idst, $userdata),
+                    'context' => ['Active' => !empty($userdata['valid']) ? 'Yes' : 'No'],
                 ]);
 
             }
@@ -1073,19 +1068,43 @@ class FormaACLManager
                 'old_userdata' => $old_userdata,
                 'new_userdata' => $new_userdata,
             ]);
-            // User Profile Info Edit
+            // User Profile Info Edit. Bookkeeping updates (lastenter / last_login_ip
+            // written on every login) are not profile edits and are not audited.
             $olduserdata = filterAssociativeRecords($old_userdata);
             $newuserdata = filterAssociativeRecords($new_userdata);
-            //User Profile edit
-            Events::trigger('core.logger.activitylog', [
-                'action' => 'User Profile Info Edit',
-                'details' => "User Profile Info Edited: <br>" .
-                    "Userid: $idst <br>" .
-                    "Fields Edited: " . implode(', ', getUpdatedKeys($olduserdata, $newuserdata)),
-                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-                'other_info' => ''
+            $changes = \FormaLms\lib\Audit\AuditLog::diff($olduserdata, $newuserdata, [
+                'ignore' => ['idst', 'pass', 'pwd_expire_at', 'register_date'],
+                'html' => ['signature'],
+                'values' => ['valid' => ['0' => 'Inactive', '1' => 'Active'], 'force_change' => ['0' => 'No', '1' => 'Yes']],
             ]);
+            $auditUser = \FormaLms\lib\Audit\AuditLog::user($idst, $newuserdata ?: $olduserdata);
+            if ($changes) {
+                \FormaLms\lib\Audit\AuditLog::record('User Profile Info Edit', [
+                    'summary' => 'User profile updated',
+                    'event_type' => 'user.updated',
+                    'category' => 'user',
+                    'resource' => $auditUser,
+                    'changes' => $changes,
+                ]);
+            }
+            if ($pass !== false) {
+                $actor = \FormaLms\lib\FormaUser::getCurrentUser();
+                $anonymous = $actor->isAnonymous();
+                $byOther = !$anonymous && (int)$actor->getIdSt() !== (int)$idst;
+                if ($anonymous) {
+                    $summary = 'Password reset through account recovery';
+                } else {
+                    $summary = $byOther ? 'Password set by another user (administrator reset)' : 'User changed their own password';
+                }
+                \FormaLms\lib\Audit\AuditLog::record($byOther ? 'User Password Reset' : 'User Password Changed', [
+                    'summary' => $summary,
+                    'event_type' => $byOther ? 'user.password_reset' : 'user.password_changed',
+                    'category' => 'security',
+                    'resource' => $auditUser,
+                    'userid' => $auditUser['username'] ?? '',
+                    'context' => ['Force Change At Next Login' => ($newuserdata['force_change'] ?? '') === '1' ? 'Yes' : 'No'],
+                ]);
+            }
 
         }
 
@@ -1213,18 +1232,12 @@ class FormaACLManager
                     'idst' => $idst,
                     'userdata' => $userdata,
                 ]);
-                // User Deletion
-                Events::trigger('core.logger.activitylog', [
-                    'action' => 'User Deletion',
-                    'details' => "User Deleted: <br>" .
-                        "Userid: $idst <br>" .
-                        "Username: " . $this->relativeId($userdata['userid']) . "<br>" .
-                        "Email: {$userdata['email']}<br>" .
-                        "Firstname: {$userdata['firstname']}<br>" .
-                        "Lastname: {$userdata['lastname']}",
-                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-                    'other_info' => ''
+                // User Deletion (userdata was loaded before the delete)
+                \FormaLms\lib\Audit\AuditLog::record('User Deletion', [
+                    'summary' => 'User account deleted',
+                    'event_type' => 'user.deleted',
+                    'category' => 'user',
+                    'resource' => \FormaLms\lib\Audit\AuditLog::user($idst, is_array($userdata) ? $userdata : []),
                 ]);
             }
 

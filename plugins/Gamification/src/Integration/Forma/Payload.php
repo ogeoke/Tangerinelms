@@ -37,15 +37,13 @@ final class Payload
         return is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $value) && strncmp($value, '0000', 4) !== 0 ? $value : null;
     }
 
-    /** A Forma 'Y-m-d H:i:s' (LMS server time, PHP's default timezone) as a point in time. */
-    public static function at(string $formaDateTime): \DateTimeImmutable
-    {
-        return new \DateTimeImmutable($formaDateTime, new \DateTimeZone(date_default_timezone_get()));
-    }
-
-    /** A Forma date as an occurrence part: 'YmdHis'. */
+    /**
+     * A persisted Forma date as an occurrence part, verbatim: 'Y-m-d H:i:s' -> 'YmdHis'.
+     * No timezone conversion - it identifies the stored value, it is not an instant
+     * (Forma writes these with PHP date() or the database's NOW()).
+     */
     public static function stamp(string $formaDateTime): string
     {
-        return self::at($formaDateTime)->format('YmdHis');
+        return preg_replace('/\D/', '', substr($formaDateTime, 0, 19));
     }
 }

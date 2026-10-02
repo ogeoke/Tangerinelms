@@ -32,8 +32,9 @@ final class LmsBridge
      * @param callable|null $scope   the request's TenantScope resolver (default: $tenant)
      * @param callable|null $engines Db -> RuleEngine (default: the real one, UTC)
      * @param callable|null $reopen  default: reopens $base's driver if closed (Db::reopenIfClosed)
+     * @param callable|null $clock   the application clock (default: now)
      */
-    public function __construct(Db $base, ?int $tenant, ?callable $scope = null, ?callable $engines = null, ?callable $reopen = null, ?array $credentials = null)
+    public function __construct(Db $base, ?int $tenant, ?callable $scope = null, ?callable $engines = null, ?callable $reopen = null, ?callable $clock = null)
     {
         $log = function (string $m): void {
             $this->log[] = $m;
@@ -54,13 +55,16 @@ final class LmsBridge
                 $this->shutdown[] = $flush;
             }
         );
+        $instances = [];
         $adapters = [];
-        foreach (FormaEventBridge::ADAPTERS as $event => $class) {
-            $adapters[$event] = new $class();
+        foreach (FormaEventBridge::ADAPTERS as $event => $classes) {
+            foreach ($classes as $class) {
+                $adapters[$event][] = $instances[$class] ??= new $class();
+            }
         }
         // The Tiga twin of the certificate event is mapped by the adapter but not registered in Event.php.
         $adapters['core.tiga.certificate_issued'] = $adapters['lms.certificate_user.assigned'];
-        $this->bridge = new FormaEventBridge($adapters, $this->dispatcher, $scope ?? static fn(): TenantScope => TenantScope::forTenant($tenant), $log);
+        $this->bridge = new FormaEventBridge($adapters, $this->dispatcher, $scope ?? static fn(): TenantScope => TenantScope::forTenant($tenant), $log, $clock);
     }
 
     /** Delivers a Forma event as Forma would (Events::trigger arguments). */

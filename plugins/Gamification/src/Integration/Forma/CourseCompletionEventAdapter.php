@@ -9,7 +9,9 @@ use Plugin\Gamification\Repositories\LmsSourceRepository;
  * lms.course_user.updated -> course.completed
  *
  * The same Forma event reports every course-user update (level, dates,
- * status). Sources that set the status:
+ * status). Every write of status 2 goes through these sources (Phase 4B
+ * audit: LO-driven completion, organization completion, classroom
+ * attendance, admin manual and bulk status changes):
  *   appLms/lib/lib.stats.php saveTrackStatusChange()      new_data: status, prev_status
  *   lib.subscribe.php updateUserStatusInCourse()           new_data: status, prev_status, new_date_complete
  *                                                          (id_user may be a list of users)
@@ -55,7 +57,7 @@ final class CourseCompletionEventAdapter implements FormaEventAdapter
         return $out;
     }
 
-    public function normalize(array $capture, LmsSourceRepository $source): array
+    public function normalize(array $capture, LmsSourceRepository $source, \DateTimeImmutable $observedAt): array
     {
         $userId = (int)$capture['user_id'];
         $courseId = (int)$capture['course_id'];
@@ -67,7 +69,7 @@ final class CourseCompletionEventAdapter implements FormaEventAdapter
         return [NormalizedEvent::create(
             'course.completed',
             $userId,
-            $completedAt !== null ? Payload::at($completedAt) : new \DateTimeImmutable(),
+            $observedAt,
             ['course_id' => $courseId],
             $completedAt !== null ? 'completed:' . Payload::stamp($completedAt) : ''
         )];

@@ -36,6 +36,14 @@ Suites (`--testsuite unit|schema|infrastructure`):
 | `schema` | database for the integration part | `db/*/schema.sql` applied the way `Plugin::install()` does (`src/Install/SchemaInstaller`: pre-check, statements split like the core importer, verification): FK types read back from the catalog, install/update/uninstall, constraints, per-tenant uniqueness; upgrades of M1–M4 (`fixtures/m4`) and M5 (`fixtures/m5`) installs (verbatim copies of the committed `install.sql`); a foreign pre-existing schema (`fixtures/legacy`) refused before anything runs, then quarantined and installed; interrupted and failing installs |
 | `infrastructure` | database | `Db` on a real server (typed round-trips, injection-shaped input, tenant isolation, transactions), Settings, RewardEngine, and the M5 catalogs: levels, badges (+ artwork lifecycle), achievements, grants / unlocks, the admin write handlers (security matrix), learner views and Overview metrics, the M6 rules (RuleEngine) and the Phase 4A LMS events (`LmsEventIntegrationTestCase`: every Forma event through adapter → dispatcher → RuleEngine on real `learning_*` / `core_user` fixture tables, deferral inside an LMS transaction, end-of-request reopen, failure isolation, concurrent duplicate delivery, Event Log rows, and Forma's real `lib/lib.events.php` + `Event.php` via `Support/forma-events-worker.php`) |
 
+`unit` also holds `CoreEventContractTest`. It checks on the Forma core source that every `learning_courseuser` INSERT raises `lms.course_user.created`, that approvals are announced after they are saved, and that `core.user.logged_in` fires once per complete authentication (password, verified OTP, new SSO session). It also checks that core never names Gamification.
+
+Performance measurement (`MysqlLmsEventPerformanceTest`, `MssqlLmsEventPerformanceTest`) is skipped unless `GMF_PERF=1`. It prints the queries, writes and time Gamification adds per LMS event, and for 1,000 enrolments in one LMS transaction:
+
+```bash
+GMF_PERF=1 GMF_TEST_MYSQL=... php plugins/Gamification/tests/vendor/bin/phpunit -c plugins/Gamification/phpunit.xml.dist plugins/Gamification/tests/Infrastructure/MysqlLmsEventPerformanceTest.php
+```
+
 Concurrency tests start separate PHP processes with their own connections
 (`Support/reward-worker.php`, `Support/grant-worker.php`, which also delivers one
 Forma event through the Phase 4A bridge) that begin at the same

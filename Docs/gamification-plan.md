@@ -2035,7 +2035,7 @@ Guaranteed post-commit delivery would need a persistent outbox written in the LM
 
 **Also fixed while integrating.** The restored M6 follow-up read `@@TRANCOUNT` / `@@in_transaction` through `compile()`, whose template rules forbid `@@`. Every plugin transaction failed on SQL Server (5 `MssqlDbTest` errors). They now go through a fixed, allow-listed `serverVariable()`. MariaDB is detected once from `@@version`, so MySQL never runs a failing query.
 
-**Coverage gaps (no Forma event, documented, not patched).**
+**Coverage gaps (no Forma event, documented, not patched).** *Closed or re-assessed in Phase 4B (below): enrolment paths, OTP, correction and competencies.*
 - Enrolments that INSERT `learning_courseuser` directly (catalogue self-enrolment, e-commerce, editions, imports).
 - Sign-ins completed after an OTP second factor.
 - Manual test correction (`not_checked` → `valid`).
@@ -2056,6 +2056,180 @@ Guaranteed post-commit delivery would need a persistent outbox written in the LM
 
 **Known Forma behaviour.** Forma writes some dates with MySQL `NOW()` (database timezone) and others with PHP `date()` (PHP timezone). With `set_mysql_tz` off, those event times can differ by the timezone offset (seen locally: 1 h).
 
+### Phase 4B — Event coverage & reliability hardening: COMPLETE (approved 2026-10-02)
+
+**Decisions at approval.** Mobile REST / API authentication does not count as `user.login` (below). A persistent outbox is built before the Poll / Quiz / Challenge runtimes (Phase 4C). The pre-existing Forma bugs below stay documented and unfixed.
+
+Phase 4B closes the coverage gaps listed at the end of Phase 4A. It does so by making Forma raise its own domain events consistently, not by adding Gamification-specific hooks. Poll, quiz and challenge runtimes remain disconnected. There is no Rules expansion and no UI redesign.
+
+#### Coverage matrix (every write path, not only `Events::trigger`)
+
+Each path was traced by searching for the underlying writes: the INSERTs and UPDATEs on `learning_courseuser`, `learning_commontrack`, `learning_testtrack`, `learning_certificate_assign` / `learning_aggregated_cert_assign`, `learning_competence_user` and `core_user.lastenter`.
+
+**`course.enrolled`**
+
+| Workflow | Write | Before 4B | After 4B |
+|---|---|---|---|
+| Subscription admin (single, bulk, CSV), editions / classrooms, catalogue self-enrolment, cart (waiting), API `api.course` subscribe, pre-assessment | `CourseSubscribe_Manager::subscribeUserToCourse` | `lms.course_user.created` | unchanged |
+| Course paths (`coursepath.php`, catalogue course path), enrolment rules (inside a core transaction) | `CourseSubscribe_Management::multipleSubscribe` → `subscribeUsers` | none | C1 |
+| Self-registration codes, course auto-registration codes, API `api.course` (`subscribeUser`), `lib.course` | `CourseSubscribe_Management::subscribeUser` → `subscribeUsers` | none | C1 |
+| Assessment rules | `CourseSubscribe_Management::multipleUserSubscribe` | none | C1 |
+| Connector import (`connector.formacourseuser`) | `subscribeUserWithConnection` | none | C1 |
+| Legacy catalogue block | `CourseSubscribe_Management::subscribeToCourse` | none | C1 (method fatals before the write; pre-existing bug) |
+| Legacy catalogue module (`coursecatalogue.php` function `subscribeToCourse`) | direct INSERT ×2 | none | C2 |
+| Course admin auto-registration (level 7, not a learner) | direct INSERT | none | C2 (consistency; the adapter ignores level ≠ 3) |
+| Edition users (`subscribeEditionUsers`) | INSERT | none | C1 (consistency; no live caller) |
+| Waiting-list approval (`SubscriptionAlmsController::approveusers`) | UPDATE `waiting = 0` | `lms.course_user.approved` **before** the UPDATE | C3: raised after the UPDATE succeeds |
+| E-commerce activation (`TransactionAlms::saveTransaction`: PayPal IPN, admin) | UPDATE `waiting = 0` | none | C4: `lms.course_user.approved` |
+| Overbooking promotion, deleted-user restore, `updateForNewDateSubscribe` | UPDATE / restore | none | not an enrolment (documented) |
+| Legacy `lib.transaction` / `lib.ecom_product` | INSERT / UPDATE | none | dead code: no callers (documented) |
+
+**Other events**
+
+| Event | Writers | Status |
+|---|---|---|
+| `course.completed` | Every status-2 write goes through `saveTrackStatusChange` (LO auto-completion, organization, classroom attendance, admin stats) or `updateUserStatusInCourse` (admin bulk), and both raise `lms.course_user.updated`. The connector's completion import is commented out in Forma. | covered, no change |
+| `lo.completed` | Only `Track_Object::createTrack` / `update`, which every LO family uses (test, SCORM, file, HTML page, link, FAQ, glossary, poll, admin status change). Other UPDATEs touch dates only. | covered, no change |
+| `test.completed` / `test.passed` | Learner attempt end: `do.test.php` (`lms.test.complete`). Teacher corrections: `TestManagement::saveTestUsersScores` / `roundTestScore` → `Track_Test::update` → `lms.lo_user.updated` (object type `test`). | corrections were a gap; now an adapter change (no core change) |
+| `certificate.earned` | `lib.certificate.php` `send_certificate` and template generation, each raising `lms.certificate_user.assigned` (plus the Tiga twin). `releaseNewCertificate` is an eligibility row, not an issue. | covered, no change |
+| `competency.earned` | `CompetencesAdm::assignCompetenceUsers`, used by admin, import, assessment rules and `assignCourseCompetencesToUser` for a NEW competency. `addScoreToUsers` / `updateCompetenceUser` only change an existing relationship's score. Phase 4A's "course-completion competences gap" was wrong. | covered, no change |
+| `user.login` | Password / social (`AuthenticationManager::login`), OTP verification, token SSO | OTP and SSO were gaps: C6, C7, C8 |
+
+**Login paths not counted, by decision:**
+- REST token authentication on every request: re-validation, not a sign-in.
+- API `authenticateUserById`: impersonation during LO operations.
+- Kerberos auto-authentication: it runs at `BOOT_USER`, before plugin listeners register at `BOOT_HOOKS`. This is a known gap.
+- Mobile REST / API authentication (token validation, token refresh, API request authentication): **does not count as `user.login`** (decided 2026-10-02). `user.login` means a genuine interactive, successful LMS authentication: a password login, a completed OTP authentication, or an SSO login that establishes a new authenticated session. Rewarding mobile logins would first need an explicit definition of a genuine mobile session; token validation is never rewarded.
+
+#### Forma core event changes (register)
+
+All changes are generic Forma events. No core file names Gamification, and `CoreEventContractTest` enforces this.
+
+| # | File / method | Event | Reason | Payload | Listener impact | Tests |
+|---|---|---|---|---|---|---|
+| C1 | `appLms/lib/lib.subscribe.php`: new `CourseSubscribe_Manager::triggerCourseUserCreated()`, called after each successful INSERT in `CourseSubscribe_Management::multipleUserSubscribe`, `subscribeUsers`, `subscribeEditionUsers`, `subscribeUserWithConnection`, `subscribeToCourse` (2 INSERTs) | `lms.course_user.created` | These paths inserted enrolments silently: course paths, enrolment rules, codes, API, assessment rules, import. | Same keys as `subscribeUserToCourse`: `id_user, id_course, level, waiting, date_begin_validity, date_expire_validity` | Existing `lms.course_user.created` listeners now also see these enrolments, once per INSERT and never for an existing row. No listener outside Gamification in the repo. | `CoreEventContractTest::testEveryCourseUserInsertRaisesTheCreatedEvent`, `testTheCreatedPayloadIsTheCanonicalOne`; real LMS (rules, code, assessment, import) |
+| C2 | `appLms/modules/coursecatalogue/coursecatalogue.php` function `subscribeToCourse` (2 INSERTs); `appLms/admin/models/CourseAlms.php::autoUserRegister` | `lms.course_user.created` | Direct INSERTs | as C1 | as C1 | same; real LMS (legacy module) |
+| C3 | `appLms/admin/controllers/SubscriptionAlmsController.php::approveusers` | `lms.course_user.approved` (moved) | It fired before the UPDATE, so a listener read a still-waiting row (or a failed approval). | unchanged (`id_user, id_course, approved_by`) | Listeners now observe the persisted approval. Forma's own notifications are unaffected. | `testApprovalIsAnnouncedAfterItIsSaved`; browser approval |
+| C4 | `appLms/admin/models/TransactionAlms.php::saveTransaction` | `lms.course_user.approved` (new) | Paid activation turned a waiting enrolment active without any event. | `id_user, id_course, approved_by` | `approved` listeners now also see e-commerce activations. | same; real LMS (cart → activation) |
+| C6 | `appCore/controllers/HomepageAdmController.php::validateotp` (setup and validate success branches) | `core.user.logged_in` | The sign-in completes only when the OTP is verified. Before, OTP users never produced a complete sign-in event. | `user, authenticated => true, method => 'otp'` | One event per verified OTP. Failed / resend / cancel branches raise nothing. | `testOneSignInEventPerCompleteAuthentication`; browser OTP |
+| C7 | `HomepageAdmController::sso` | `core.user.logged_in` | Token SSO created a session without any event. | `user, authenticated => true, method => 'sso'` | Raised only when no user was signed in before the token was validated, so re-validation in a live session is not a sign-in. | same; browser SSO (first and second) |
+| C8 | `lib/lib.authenticationmanager.php::login` | `core.user.logged_in` (payload extended) | Listeners could not tell a complete sign-in from one still waiting for its second factor. `required2FA()` stays true even after OTP. | adds `authenticated => !required2FA()` and `method` (plugin name or `'password'`) | Additive keys. Existing listeners are unaffected. | same; `LmsEventIntegrationTestCase::testOnlyCompleteAuthenticationIsASignIn` |
+
+The canonical sign-in payload is `['user' => FormaUser, 'authenticated' => bool, 'method' => string]`. The Gamification login adapter honours `authenticated === true` when present, and otherwise falls back to `!required2FA()`.
+
+#### Decisions
+
+- **Waiting enrolment.** A subscription created while waiting is not an enrolment. `lms.course_user.approved` is resolved from the persisted row and must be level 3 and not waiting. The occurrence `enrolled:<date_inscr>` is the same for creation and approval, and e-commerce activation keeps `date_inscr`, so a learner is enrolled once.
+- **Manual test correction.** A correction is neither a new attempt nor a new completion. On `lms.lo_user.updated` for a `test` object with status `passed`, the adapter re-reads the corrected testtrack row:
+  - It emits `test.passed` only, with the **same** identity `track:<id>:attempt:<n>`, and only when the corrected attempt now passes.
+  - `test.completed` is never emitted again.
+  - Saving the same correction again is a duplicate.
+  - The pass decision uses Forma's **effective score** `score + bonus_score`, which is how `lib.test.php` and the reports compute it (Phase 4A ignored `bonus_score`).
+  - A manual question review (`saveManualUserReport`) keeps `not_checked`, so it is not a pass.
+- **Certificates.** `lms.certificate_user.assigned` stays canonical. `core.tiga.certificate_issued` stays unregistered (an equivalent twin source).
+- **Timestamps.**
+  - `NormalizedEvent.occurredAt` is the moment of dispatch (`observedAt`), taken by the bridge's injectable clock in UTC.
+  - RuleEngine converts it to the LMS timezone for day boundaries (once-per-day login, cooldown), the ledger and `event_log`. This is DST-aware.
+  - Persisted Forma dates (`date_inscr`, `date_complete`, `lastenter`, `on_date`…) are used **only for identity**, verbatim: `Payload::stamp` keeps the digits, with no timezone conversion.
+  - Reason: Forma mixes PHP `date()` with database `NOW()`, which differ when `set_mysql_tz` is off. Converting them would change identities between requests or servers.
+  - For deferred events, `observedAt` is the time of the Forma dispatch, not the time of the flush.
+  - Test: `testTimestampsAreTheApplicationClockInTheLmsTimezoneAndIdentitiesAreVerbatim` covers Europe/Rome across the 29 March 2026 DST change, a DB timestamp, a PHP timestamp and once-per-day.
+- **Event Log duplicates.** Every processing attempt stays in `event_log`, and nothing is deleted.
+  - The page collapses repeated "Already rewarded" deliveries of one occurrence (same event, learner, source and occurrence) onto the newest row.
+  - That row's note reads "Already rewarded - delivered N times since …", and its raw data carries `duplicate_deliveries` / `first_delivery_at`.
+  - The granted row of the occurrence is never collapsed.
+  - The presenter scans the newest 2,000 rows and shows at most 500.
+
+#### Event Log retention (recommendation only, not implemented)
+
+- **Growth.** About one `event_log` row per normalized event, duplicates included: sign-ins (at most one rewarded per day by rule, but every complete sign-in is logged), LO revisits, test page reopenings.
+- **Audit value.**
+  - `rewarded`, `failed` and `rejected` rows are audit-critical. The ledger, receipts and execution records are the authority and never depend on `event_log`.
+  - `duplicate`, `no_rules` and `no_match` rows are diagnostic.
+- **Suggested policy:** a future scheduled cleanup, tenant-scoped and batched, that deletes:
+  - `duplicate` / `no_rules` / `no_match` rows after 90 days;
+  - other rows after 1–2 years (configurable).
+- Before that ships, it needs an index review on `(tenant_id, occurred_at)`.
+
+#### Performance (measured)
+
+`LmsEventPerformanceTestCase`, run with `GMF_PERF=1`. It counts Gamification's statements only, through a counting proxy around Forma's driver, with two active rules per normalized event.
+
+| Event | Queries / writes | MySQL / MariaDB | SQL Server (Docker) |
+|---|---|---|---|
+| Sign-in, enrolment, LO completion (first delivery) | ~37 / 13 | 15–40 ms | 70–140 ms |
+| Test end (`test.completed` + `test.passed`) | 71 / 26 | 35–50 ms | ~210 ms |
+| Redelivery (duplicate) | ~20 / 1 | — | — |
+| Event that does not normalize (LO progress) | 0 / 0 | — | — |
+
+**Bulk: 1,000 enrolments in one LMS transaction**
+
+| Measure | Result |
+|---|---|
+| Deferral checks during the transaction | 0.25–0.9 s in total |
+| In-memory queue | ~1 MB |
+| Flush cost | 36 queries and 14 writes per event |
+| Flush time | MySQL 25 s, MariaDB 17 s, SQL Server 98 s |
+| Peak memory | ~10 MB |
+
+**Real Forma bulk.** 1,000 users via `multipleSubscribe` inside Forma's transaction:
+- Forma's own work took 2.2 s.
+- The request took 25.7 s in total, and 1,000 learners were rewarded after the `Boot::finalize()` → reopen flush.
+- Peak memory was 13.2 MB.
+
+**Conclusion.** Per-event cost is bounded, with no N+1. A large bulk flush is linear, however, and can approach `max_execution_time` (see the outbox recommendation).
+
+#### Failure isolation (new paths)
+
+| Mode | Scope | Result |
+|---|---|---|
+| Schema not ready (guard marker broken) | Real LMS: enrolment, connector import, course completion + competency, test end, test correction | The LMS action completes. Gamification writes nothing and logs one "Skipped" line per event; nothing is queued. |
+| Ledger table renamed | Real LMS: enrolment rules (deferred), browser self-enrolment (Forma returned its normal success JSON), OTP sign-in | The LMS action completes, and `event_log` records `failed`. |
+| Any adapter / engine exception | Harness, every event (`LmsEventDispatcherTest`, Phase 4A isolation tests) | Swallowed and logged; never reaches Forma. |
+
+Exceptions never reach Forma. Deferral is logged once per request, and the flush logs "Processed N LMS events deferred…".
+
+#### Pre-existing Forma bugs found (documented, not fixed: outside Gamification scope, decided 2026-10-02)
+
+- `CourseSubscribe_Management::subscribeToCourse` calls the undefined `getCourseLevel()` and fatals before its INSERT.
+- The legacy catalogue module's `subscribeToCourse` fatals *after* its INSERT, on the undefined `addUserToTimeTable()`. The enrolment event was already processed directly.
+- `deleteUserReport` decrements `number_of_attempt`, so the next attempt reuses the same number. That attempt resolves to an existing identity, which under-rewards rather than over-rewards.
+
+#### Delivery limitations (unchanged by 4B)
+
+- Direct processing at dispatch is the normal path.
+- Deferral happens only while Forma owns an open transaction on the shared connection.
+- The deferred queue is in memory and **best effort**:
+  - a killed process, or a crash before shutdown functions run, loses deferred events;
+  - a never-committed transaction drops them.
+- The bridge is not guaranteed delivery.
+- Attempts ended with `show_review` posted are rewarded when the test page is next opened (Phase 4A behaviour).
+
+#### Outbox recommendation (production hardening, not implemented)
+
+A persistent outbox (`gmf_lms_outbox`):
+- written by the bridge **inside** Forma's transaction for deferred events (and optionally for all events);
+- with a unique key on the event identity;
+- drained by a batch worker (cron / CLI) with retry and back-off.
+
+It would:
+- remove the in-memory loss window;
+- move large bulk flushes out of the web request (the 1,000-event flush is 17–98 s);
+- give a retry path for `failed` events.
+
+Idempotency is already guaranteed downstream by the NormalizedEvent identity, so an outbox needs at-least-once delivery only.
+
+#### Verification (2026-10-02)
+
+| Check | Result |
+|---|---|
+| Matrix (`run-matrix.sh`) | MySQL 8.0: 624 tests OK (193 skipped: SQL Server suites + 2 perf). MariaDB 10.11: 191 OK (2 perf skipped). SQL Server 2022: 191 OK (1 known skip + 2 perf). |
+| Unit / architecture | 230 tests, including `CoreEventContractTest` (static checks on the core source) and `LmsEventDispatcherTest` |
+| New integration tests (per engine) | waiting → approved enrolled once; only complete authentication is a sign-in; correction → `test.passed` once, same attempt; timestamps / DST / verbatim identities; Event Log grouping; deferral logged once |
+| Mutations | 26/26 killed (`p4b`): every core emitter removed, doubled, or moved before persistence; OTP failure, SSO re-validation, a missing / truthy `authenticated`; waiting approval; correction re-emitting `test.completed` or ignoring `bonus_score`; LO revisit; timestamp / clock / identity conversion; Event Log grouping; deferral log; schema-not-ready queued; bridge running only the first adapter; LO created status; `approved` not mapped |
+| Real Forma (local) | All paths in the coverage matrix: rewarded once, repeats are duplicates or raise no event; browser self-enrolment → waiting → admin approval; OTP wrong / right / reload; SSO first / second; 1,000-learner bulk |
+| Concurrency | The Phase 4A concurrent-duplicate tests, in the matrix on all three engines. New paths reuse the same identity protection. |
+
 ### Milestones (in order; each ends in a reviewable, tested state)
 
 | # | Milestone | Deliverable | Exit check |
@@ -2074,4 +2248,4 @@ Guaranteed post-commit delivery would need a persistent outbox written in the LM
 
 ---
 
-**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 (`ec19aa114`) COMPLETE; M5 (`123d5110e`) COMPLETE; M6 (`b38ebfba5`) COMPLETE; installer fix (`84f422442`) COMPLETE, real Plugin Manager install succeeded; Phase 4A COMPLETE; Phase 4B (event coverage & reliability hardening) in progress; M7 not started**
+**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 (`ec19aa114`) COMPLETE; M5 (`123d5110e`) COMPLETE; M6 (`b38ebfba5`) COMPLETE; installer fix (`84f422442`) COMPLETE, real Plugin Manager install succeeded; Phase 4A COMPLETE; Phase 4B (event coverage & reliability hardening) COMPLETE; Phase 4C (persistent event outbox) in progress; M7 not started**

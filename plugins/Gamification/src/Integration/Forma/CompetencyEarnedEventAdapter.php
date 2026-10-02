@@ -9,7 +9,11 @@ use Plugin\Gamification\Repositories\LmsSourceRepository;
  * core.competence_user.assigned -> competency.earned, one per learner
  *
  * Source: appCore/models/CompetencesAdm.php assignCompetenceUsers(), after
- * the INSERT into learning_competence_user. Payload: id_competence,
+ * the INSERT into learning_competence_user. Every new learner / competency
+ * relationship is created there: admin assignment, competency import,
+ * assessment rules and course completion (assignCourseCompetencesToUser()
+ * for a competency the learner does not have yet; for one they have, it only
+ * adds score - addScoreToUsers() - which is not a new relationship). Payload: id_competence,
  * users {id_user => score} - one call for many learners; Forma inserts only
  * scores > 0.
  *
@@ -38,7 +42,7 @@ final class CompetencyEarnedEventAdapter implements FormaEventAdapter
         return array_values($out);
     }
 
-    public function normalize(array $capture, LmsSourceRepository $source): array
+    public function normalize(array $capture, LmsSourceRepository $source, \DateTimeImmutable $observedAt): array
     {
         $userId = (int)$capture['user_id'];
         $competencyId = (int)$capture['competency_id'];
@@ -46,7 +50,6 @@ final class CompetencyEarnedEventAdapter implements FormaEventAdapter
         if ($row === null || $row['score'] <= 0) {
             return [];
         }
-        $at = $row['assigned_at'] !== null ? Payload::at($row['assigned_at']) : new \DateTimeImmutable();
-        return [NormalizedEvent::create('competency.earned', $userId, $at, ['competency_id' => $competencyId])];
+        return [NormalizedEvent::create('competency.earned', $userId, $observedAt, ['competency_id' => $competencyId])];
     }
 }

@@ -90,35 +90,50 @@ final class LmsSourceRepository
         ];
     }
 
+    private const ATTEMPT_COLUMNS = 'SELECT tt.idTrack AS track_id, tt.idTest AS test_id, tt.number_of_attempt AS attempt, tt.score AS score, tt.bonus_score AS bonus_score,'
+        . ' tt.score_status AS score_status, tt.date_attempt AS started_at, tt.date_end_attempt AS ended_at, t.point_type AS point_type,'
+        . ' t.point_required AS point_required, COALESCE(o.idCourse, 0) AS course_id'
+        . ' FROM {lms_testtrack} tt JOIN {lms_test} t ON t.idTest = tt.idTest'
+        . ' LEFT JOIN {lms_organization} o ON o.idOrg = tt.idReference';
+
     /**
      * The learner's most recently ended attempt of a test (learning_testtrack
      * keeps one row per learner and test placement; number_of_attempt counts
      * the ended attempts), with the test's pass requirement and the course
      * of the placement.
      *
-     * @return array{track_id: int, attempt: int, score: ?float, score_status: string, started_at: ?string, ended_at: ?string, point_type: int, point_required: ?float, course_id: int}|null
+     * @return array{track_id: int, test_id: int, attempt: int, score: ?float, bonus_score: float, score_status: string, started_at: ?string, ended_at: ?string, point_type: int, point_required: ?float, course_id: int}|null
      */
     public function latestTestAttempt(int $userId, int $testId): ?array
     {
         $rows = $this->db->selectAcrossTenants(
-            'SELECT tt.idTrack AS track_id, tt.number_of_attempt AS attempt, tt.score AS score, tt.score_status AS score_status,'
-            . ' tt.date_attempt AS started_at, tt.date_end_attempt AS ended_at, t.point_type AS point_type, t.point_required AS point_required,'
-            . ' COALESCE(o.idCourse, 0) AS course_id'
-            . ' FROM {lms_testtrack} tt JOIN {lms_test} t ON t.idTest = tt.idTest'
-            . ' LEFT JOIN {lms_organization} o ON o.idOrg = tt.idReference'
-            . ' WHERE tt.idUser = :u AND tt.idTest = :t AND tt.date_end_attempt IS NOT NULL'
-            . ' ORDER BY tt.date_end_attempt DESC, tt.idTrack DESC',
+            self::ATTEMPT_COLUMNS . ' WHERE tt.idUser = :u AND tt.idTest = :t AND tt.date_end_attempt IS NOT NULL ORDER BY tt.date_end_attempt DESC, tt.idTrack DESC',
             ['u' => $userId, 't' => $testId],
             1
         );
-        if ($rows === []) {
-            return null;
-        }
-        $row = $rows[0];
+        return $rows === [] ? null : self::attempt($rows[0]);
+    }
+
+    /**
+     * A learner's test attempt by its tracking row (a corrected attempt:
+     * Track_Test passes this id as the LO tracking id).
+     *
+     * @return array{track_id: int, test_id: int, attempt: int, score: ?float, bonus_score: float, score_status: string, started_at: ?string, ended_at: ?string, point_type: int, point_required: ?float, course_id: int}|null
+     */
+    public function testAttemptByTrack(int $trackId, int $userId): ?array
+    {
+        $row = $this->one(self::ATTEMPT_COLUMNS . ' WHERE tt.idTrack = :t AND tt.idUser = :u', ['t' => $trackId, 'u' => $userId]);
+        return $row === null ? null : self::attempt($row);
+    }
+
+    private static function attempt(array $row): array
+    {
         return [
             'track_id' => (int)$row['track_id'],
+            'test_id' => (int)$row['test_id'],
             'attempt' => (int)$row['attempt'],
             'score' => $row['score'] === null ? null : (float)$row['score'],
+            'bonus_score' => (float)($row['bonus_score'] ?? 0),
             'score_status' => (string)$row['score_status'],
             'started_at' => self::date($row['started_at']),
             'ended_at' => self::date($row['ended_at']),

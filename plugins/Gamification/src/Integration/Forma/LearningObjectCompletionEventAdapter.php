@@ -62,7 +62,7 @@ final class LearningObjectCompletionEventAdapter implements FormaEventAdapter
         return [['user_id' => $userId, 'lo_id' => $loId, 'track_id' => $trackId, 'object_type' => $type]];
     }
 
-    public function normalize(array $capture, LmsSourceRepository $source): array
+    public function normalize(array $capture, LmsSourceRepository $source, \DateTimeImmutable $observedAt): array
     {
         $row = $source->learningObjectTrack((int)$capture['track_id'], (string)$capture['object_type']);
         if ($row === null || $row['user_id'] !== (int)$capture['user_id'] || $row['lo_id'] !== (int)$capture['lo_id']
@@ -73,7 +73,6 @@ final class LearningObjectCompletionEventAdapter implements FormaEventAdapter
         if (isset(EventRegistry::fields('lo.completed')['lo_type']['options'][$row['object_type']])) {
             $fields['lo_type'] = $row['object_type'];
         }
-        $at = $row['completed_at'] ?? $row['attempted_at'];
-        return [NormalizedEvent::create('lo.completed', $row['user_id'], $at !== null ? Payload::at($at) : new \DateTimeImmutable(), $fields, 'track:' . $row['track_id'])];
+        return [NormalizedEvent::create('lo.completed', $row['user_id'], $observedAt, $fields, 'track:' . $row['track_id'])];
     }
 }

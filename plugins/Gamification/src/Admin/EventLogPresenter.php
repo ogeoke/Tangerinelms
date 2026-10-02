@@ -19,11 +19,19 @@ use Plugin\Gamification\Repositories\RuleRepository;
  * never a Forma payload.
  *
  * The page filters client-side (search / event type / result / dates), so
- * it receives the most recent LIMIT entries.
+ * it receives at most LIMIT rows built from the most recent SCAN entries.
+ *
+ * Duplicates: every processing attempt stays in event_log (audit). On the
+ * page, repeated "already rewarded" deliveries of the same occurrence
+ * (learner revisits of a completed LO, reopened test pages, re-issued
+ * certificates...) collapse onto one row - the most recent - whose note and
+ * raw data say how many deliveries it stands for and since when. The
+ * granted (or other) outcome of that occurrence keeps its own row.
  */
 final class EventLogPresenter
 {
     public const LIMIT = 500;
+    public const SCAN = 2000;
 
     /** Engine status => [view status, label]. */
     private const RESULTS = [
@@ -46,9 +54,9 @@ final class EventLogPresenter
     }
 
     /** @return list<array<string, mixed>> */
-    public function rows(int $limit = self::LIMIT): array
+    public function rows(int $limit = self::LIMIT, int $scan = self::SCAN): array
     {
-        $entries = (new EventLogRepository($this->db))->recent($limit);
+        $entries = self::collapseDuplicates((new EventLogRepository($this->db))->recent(max($limit, $scan)), $limit);
         if ($entries === []) {
             return [];
         }
@@ -64,6 +72,38 @@ final class EventLogPresenter
             $out[] = $this->row($e, $learners, $rules, $badges, $tenant === null ? 'Enterprise' : 'Tenant ' . $tenant);
         }
         return $out;
+    }
+
+    /**
+     * Newest first: keeps every non-duplicate entry, and per occurrence only
+     * the newest duplicate, carrying the number of duplicate deliveries and
+     * the oldest one's time; then at most $limit entries.
+     *
+     * @param list<array<string, mixed>> $entries newest first
+     * @return list<array<string, mixed>>
+     */
+    public static function collapseDuplicates(array $entries, int $limit): array
+    {
+        $out = [];
+        $index = [];
+        foreach ($entries as $e) {
+            if ((string)$e['result'] !== 'duplicate') {
+                $out[] = $e;
+                continue;
+            }
+            $payload = json_decode((string)$e['payload_json'], true);
+            $key = implode('|', [$e['event_name'], $e['user_id'], $e['source_ref'], is_array($payload) ? (string)($payload['occurrence'] ?? '') : '']);
+            if (isset($index[$key])) {
+                $out[$index[$key]]['deliveries']++;
+                $out[$index[$key]]['first_delivery_at'] = $e['occurred_at'];
+                continue;
+            }
+            $e['deliveries'] = 1;
+            $e['first_delivery_at'] = $e['occurred_at'];
+            $index[$key] = count($out);
+            $out[] = $e;
+        }
+        return array_slice($out, 0, $limit);
     }
 
     private function row(array $e, array $learners, array $rules, array $badges, string $tenant): array
@@ -115,6 +155,10 @@ final class EventLogPresenter
         if ($ruleRows === [] && $note === '') {
             $note = (string)$e['result_detail'];
         }
+        $deliveries = (int)($e['deliveries'] ?? 1);
+        if ($deliveries > 1) {
+            $note = 'Already rewarded - delivered ' . $deliveries . ' times since ' . substr((string)$e['first_delivery_at'], 0, 16);
+        }
 
         $at = substr((string)$e['occurred_at'], 0, 16);
         $learner = $learners[$userId] ?? null;
@@ -142,7 +186,7 @@ final class EventLogPresenter
                 'source' => $payload['source'] ?? $e['source_ref'] ?? null,
                 'occurrence' => $payload['occurrence'] ?? null,
                 'fields' => $fields,
-            ],
+            ] + ($deliveries > 1 ? ['duplicate_deliveries' => $deliveries, 'first_delivery_at' => str_replace(' ', 'T', substr((string)$e['first_delivery_at'], 0, 19))] : []),
         ];
     }
 

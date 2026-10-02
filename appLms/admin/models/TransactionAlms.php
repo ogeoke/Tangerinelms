@@ -192,6 +192,13 @@ class TransactionAlms extends Model
                         . ' AND idUser = ' . (int) $id_user;
 
             if (sql_query($query)) {
+                // the paid subscription is now active (same event as a waiting-list approval)
+                Events::trigger('lms.course_user.approved', [
+                    'id_user' => (int) $id_user,
+                    'id_course' => (int) $course_data[0],
+                    'approved_by' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                ]);
+
                 $query = 'UPDATE %adm_transaction_info'
                             . " SET activated = '1'"
                             . ' WHERE id_trans = ' . (int) $id_trans

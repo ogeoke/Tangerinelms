@@ -60,6 +60,8 @@ final class LmsEventDispatcher
     private DeferredEventQueue $queue;
     private bool $processing = false;
     private bool $shutdownArmed = false;
+    /** deferred events of this request (logged once, then counted) */
+    private int $deferred = 0;
     /** @var array<string, true> identities RuleEngine handled in this request */
     private array $handled = [];
     /** @var list<RuleExecutionResult> results of this request, in order (diagnostics and tests) */
@@ -92,10 +94,18 @@ final class LmsEventDispatcher
             $db = ($this->connect)();
             if ($db->connectionInTransaction()) {
                 $this->armShutdown();
-                ($this->log)('Deferred until the LMS transaction ends: ' . $event->describe());
+                if ($this->deferred++ === 0) {
+                    // once per request: a bulk operation defers thousands
+                    ($this->log)('Deferred until the LMS transaction ends: ' . $event->describe());
+                }
                 return;
             }
             $this->drain($db);
+        } catch (\Plugin\Gamification\Install\SchemaNotReadyException $e) {
+            // Not installed / not up to date: nothing in this request can be processed.
+            foreach ($this->queue->clear() as $skipped) {
+                ($this->log)('Skipped, ' . $e->getMessage() . ' ' . $skipped->describe());
+            }
         } catch (\Throwable $e) {
             $this->armShutdown();
             ($this->log)('LMS event not processed yet (' . $e->getMessage() . '): ' . $event->describe());
@@ -119,7 +129,11 @@ final class LmsEventDispatcher
                 }
                 return;
             }
+            $count = $this->queue->count();
             $this->drain($db);
+            if ($this->deferred > 1) {
+                ($this->log)('Processed ' . $count . ' LMS events deferred during this request (' . $this->deferred . ' deferrals).');
+            }
         } catch (\Throwable $e) {
             foreach ($this->queue->clear() as $dropped) {
                 ($this->log)('Dropped at end of request (' . $e->getMessage() . '): ' . $dropped->describe());
@@ -151,7 +165,7 @@ final class LmsEventDispatcher
     {
         try {
             $scoped = $db->withScope($pending->scope);
-            $events = $pending->adapter->normalize($pending->capture, new LmsSourceRepository($scoped));
+            $events = $pending->adapter->normalize($pending->capture, new LmsSourceRepository($scoped), $pending->observedAt);
         } catch (\Throwable $e) {
             ($this->log)('LMS event could not be normalized (' . $e->getMessage() . '): ' . $pending->describe());
             return;

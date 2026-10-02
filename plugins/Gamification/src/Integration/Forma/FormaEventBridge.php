@@ -18,16 +18,23 @@ use Plugin\Gamification\Services\RuleEngine;
  */
 final class FormaEventBridge
 {
-    /** Forma event => adapter. Poll / quiz / challenge events are not connected (Phase 4A). */
+    /**
+     * Forma event => adapter(s), in processing order. One adapter per domain,
+     * reused by every Forma workflow that raises the same event; an event may
+     * feed two domains (a test LO update is an LO completion and, when a
+     * teacher's correction makes it pass, a test pass). Poll / quiz /
+     * challenge events are not connected.
+     */
     public const ADAPTERS = [
-        'core.user.logged_in' => LoginEventAdapter::class,
-        'lms.course_user.created' => CourseEnrollmentEventAdapter::class,
-        'lms.course_user.updated' => CourseCompletionEventAdapter::class,
-        'lms.lo_user.created' => LearningObjectCompletionEventAdapter::class,
-        'lms.lo_user.updated' => LearningObjectCompletionEventAdapter::class,
-        'lms.test.complete' => TestCompletionEventAdapter::class,
-        'lms.certificate_user.assigned' => CertificateEarnedEventAdapter::class,
-        'core.competence_user.assigned' => CompetencyEarnedEventAdapter::class,
+        'core.user.logged_in' => [LoginEventAdapter::class],
+        'lms.course_user.created' => [CourseEnrollmentEventAdapter::class],
+        'lms.course_user.approved' => [CourseEnrollmentEventAdapter::class],
+        'lms.course_user.updated' => [CourseCompletionEventAdapter::class],
+        'lms.lo_user.created' => [LearningObjectCompletionEventAdapter::class],
+        'lms.lo_user.updated' => [LearningObjectCompletionEventAdapter::class, TestCompletionEventAdapter::class],
+        'lms.test.complete' => [TestCompletionEventAdapter::class],
+        'lms.certificate_user.assigned' => [CertificateEarnedEventAdapter::class],
+        'core.competence_user.assigned' => [CompetencyEarnedEventAdapter::class],
     ];
 
     /** Listener priority: after the LMS's own listeners (Forma core 0, default 100). */
@@ -35,21 +42,24 @@ final class FormaEventBridge
 
     private static ?self $instance = null;
 
-    /** @var array<string, FormaEventAdapter> */
+    /** @var array<string, list<FormaEventAdapter>> */
     private array $adapters;
     private LmsEventDispatcher $dispatcher;
     /** @var callable(): TenantScope */
     private $scope;
     /** @var callable(string): void */
     private $log;
+    /** @var callable(): \DateTimeImmutable the application clock */
+    private $clock;
 
-    /** @param array<string, FormaEventAdapter> $adapters Forma event => adapter */
-    public function __construct(array $adapters, LmsEventDispatcher $dispatcher, callable $scope, callable $log)
+    /** @param array<string, FormaEventAdapter|list<FormaEventAdapter>> $adapters Forma event => adapter(s) */
+    public function __construct(array $adapters, LmsEventDispatcher $dispatcher, callable $scope, callable $log, ?callable $clock = null)
     {
-        $this->adapters = $adapters;
+        $this->adapters = array_map(static fn($a) => is_array($a) ? array_values($a) : [$a], $adapters);
         $this->dispatcher = $dispatcher;
         $this->scope = $scope;
         $this->log = $log;
+        $this->clock = $clock ?? static fn(): \DateTimeImmutable => new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
     }
 
     /** The bridge of this LMS request. */
@@ -59,9 +69,12 @@ final class FormaEventBridge
             $log = static function (string $message): void {
                 error_log('[Gamification] ' . $message);
             };
+            $instances = [];
             $adapters = [];
-            foreach (self::ADAPTERS as $event => $class) {
-                $adapters[$event] = new $class();
+            foreach (self::ADAPTERS as $event => $classes) {
+                foreach ($classes as $class) {
+                    $adapters[$event][] = $instances[$class] ??= new $class();
+                }
             }
             self::$instance = new self(
                 $adapters,
@@ -108,27 +121,33 @@ final class FormaEventBridge
     /** Never throws. */
     public function handle(string $formaEvent, array $args): void
     {
-        $adapter = $this->adapters[$formaEvent] ?? null;
-        if ($adapter === null) {
+        $adapters = $this->adapters[$formaEvent] ?? [];
+        if ($adapters === []) {
             return;
         }
-        try {
-            $captures = $adapter->capture($formaEvent, $args);
-        } catch (\Throwable $e) {
-            ($this->log)('LMS event ' . $formaEvent . ' could not be read: ' . $e->getMessage());
-            return;
-        }
-        if ($captures === []) {
-            return;
-        }
-        try {
-            $scope = ($this->scope)();
-        } catch (\Throwable $e) {
-            ($this->log)('LMS event ' . $formaEvent . ' ignored, no trusted tenant for this request: ' . $e->getMessage());
-            return;
-        }
-        foreach ($captures as $capture) {
-            $this->dispatcher->submit(new PendingEvent($adapter, $formaEvent, $capture, $scope));
+        $observedAt = ($this->clock)(); // when Forma raised the event: the occurrence time
+        $scope = null;
+        foreach ($adapters as $adapter) {
+            try {
+                $captures = $adapter->capture($formaEvent, $args);
+            } catch (\Throwable $e) {
+                ($this->log)('LMS event ' . $formaEvent . ' could not be read: ' . $e->getMessage());
+                continue;
+            }
+            if ($captures === []) {
+                continue;
+            }
+            if ($scope === null) {
+                try {
+                    $scope = ($this->scope)();
+                } catch (\Throwable $e) {
+                    ($this->log)('LMS event ' . $formaEvent . ' ignored, no trusted tenant for this request: ' . $e->getMessage());
+                    return;
+                }
+            }
+            foreach ($captures as $capture) {
+                $this->dispatcher->submit(new PendingEvent($adapter, $formaEvent, $capture, $scope, $observedAt));
+            }
         }
     }
 

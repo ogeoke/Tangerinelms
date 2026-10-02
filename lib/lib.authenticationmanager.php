@@ -83,7 +83,12 @@ class AuthenticationManager
         $lastEnter = $user->getLastEnter();
         $saveUser = $this->saveUser($user);
 
-        Events::trigger('core.user.logged_in', ['user' => $user]);
+        Events::trigger('core.user.logged_in', [
+            'user' => $user,
+            // false while a second factor is still required (the OTP step raises the event again once verified)
+            'authenticated' => !$user->required2FA(),
+            'method' => is_string($plugin) && $plugin !== '' ? $plugin : 'password',
+        ]);
         Events::trigger('core.tiga.user_login', ['userIdst' => $user->getIdSt(),'lastEnter' => $lastEnter]);
 
         // User Login

@@ -41,7 +41,7 @@ $resultChip = static fn(array $r): string => '<span class="gmf-chip gmf-chip--do
     </div>
 
     <div class="gmf-eventlog__banner">
-        <?php gmf_callout('info', '', '<strong>Diagnostic view</strong> &mdash; LMS events (sign-in, enrolment, course, learning object and test completion, certificates, competencies) as the rule engine evaluated them; the ' . number_format((int)$eventsLimit) . ' most recent are shown.', ['html' => true]); ?>
+        <?php gmf_callout('info', '', '<strong>Diagnostic view</strong> &mdash; LMS events (sign-in, enrolment, course, learning object and test completion, certificates, competencies) as the rule engine evaluated them; the ' . number_format((int)$eventsLimit) . ' most recent are shown, and repeated deliveries of an occurrence already rewarded are grouped into one row.', ['html' => true]); ?>
     </div>
 
     <div class="gmf-toolbar">

@@ -8,16 +8,22 @@ use Plugin\Gamification\Repositories\LmsSourceRepository;
 /**
  * core.user.logged_in -> user.login
  *
- * Source: lib/lib.authenticationmanager.php login(), after saveUser() has
- * put the user in the session and written core_user.lastenter. Payload:
- * ['user' => FormaUser].
+ * Sources (one canonical Forma event, payload ['user' => FormaUser,
+ * 'authenticated' => bool, 'method' => string]):
+ *   lib/lib.authenticationmanager.php login()       password / social plugins, after
+ *       saveUser() put the user in the session and wrote core_user.lastenter;
+ *       authenticated = false while a second factor is still required
+ *   HomepageAdmController::validateotp()            the second factor verified (method "otp")
+ *   HomepageAdmController::sso()                    a token sign-in that started a session (method "sso")
+ * Older emitters without "authenticated" fall back to FormaUser::required2FA().
  *
- * Successful sign-ins only: no anonymous user, and not while a second factor
- * is still pending (the event fires before the OTP step when 2FA is
- * required; there is no event after the OTP - a documented coverage gap).
+ * Genuine, complete sign-ins only: no anonymous user, no pending second
+ * factor. Page loads, token validation (REST), session restoration, OTP
+ * requests and failed OTPs raise no event.
  *
- * Occurrence: "login:<lastenter as YmdHis>" - the sign-in time Forma
- * persisted, so redelivering the same sign-in gives the same identity.
+ * Occurrence: "login:<lastenter as stored>" - the sign-in time Forma
+ * persisted, so the password step and its OTP completion, or a redelivery,
+ * resolve to one sign-in.
  */
 final class LoginEventAdapter implements FormaEventAdapter
 {
@@ -30,20 +36,24 @@ final class LoginEventAdapter implements FormaEventAdapter
         if (method_exists($user, 'isAnonymous') && $user->isAnonymous()) {
             return [];
         }
-        if (method_exists($user, 'required2FA') && $user->required2FA()) {
+        if (array_key_exists('authenticated', $args)) {
+            if ($args['authenticated'] !== true) {
+                return [];
+            }
+        } elseif (method_exists($user, 'required2FA') && $user->required2FA()) {
             return [];
         }
         $userId = Payload::id($user->getIdSt());
         return $userId > 0 ? [['user_id' => $userId]] : [];
     }
 
-    public function normalize(array $capture, LmsSourceRepository $source): array
+    public function normalize(array $capture, LmsSourceRepository $source, \DateTimeImmutable $observedAt): array
     {
         $userId = (int)$capture['user_id'];
         $signedIn = $source->lastSignIn($userId);
         if ($signedIn === null) {
             return [];
         }
-        return [NormalizedEvent::create('user.login', $userId, Payload::at($signedIn), [], 'login:' . Payload::stamp($signedIn))];
+        return [NormalizedEvent::create('user.login', $userId, $observedAt, [], 'login:' . Payload::stamp($signedIn))];
     }
 }

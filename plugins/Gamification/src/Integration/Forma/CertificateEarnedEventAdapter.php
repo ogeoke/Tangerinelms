@@ -22,9 +22,14 @@ use Plugin\Gamification\Repositories\LmsSourceRepository;
  * occurrence: "course:<id_course>" or "association:<idAssociation>". A
  * re-issue, a regenerated file, or the second (Tiga) event of the same
  * issue are therefore duplicates; RuleEngine rewards one execution.
- * Only lms.certificate_user.assigned is registered (Event.php): core.tiga.*
- * belongs to the Tiga plugin and fires at the same two sites, so listening
- * to it would add nothing; the adapter still maps it consistently.
+ * Those two sites are the only writers of an issued assignment (Phase 4B
+ * audit); AggregatedCertificate::releaseNewCertificate() only records
+ * eligibility (no issue date) - the issue follows through these sites.
+ * Only lms.certificate_user.assigned is registered (Event.php) - the
+ * authoritative source (approved decision). core.tiga.certificate_issued is
+ * an equivalent twin source (Tiga's namespace, same two sites, same
+ * assignment); the adapter maps it to the same occurrence only so that the
+ * equivalence is tested.
  */
 final class CertificateEarnedEventAdapter implements FormaEventAdapter
 {
@@ -48,7 +53,7 @@ final class CertificateEarnedEventAdapter implements FormaEventAdapter
         return [['user_id' => $userId, 'certificate_id' => $certificateId, 'course_id' => 0, 'issued_at' => $issuedAt]];
     }
 
-    public function normalize(array $capture, LmsSourceRepository $source): array
+    public function normalize(array $capture, LmsSourceRepository $source, \DateTimeImmutable $observedAt): array
     {
         $userId = (int)$capture['user_id'];
         $certificateId = (int)$capture['certificate_id'];
@@ -65,16 +70,11 @@ final class CertificateEarnedEventAdapter implements FormaEventAdapter
             $aggregated = $source->aggregatedCertificate($userId, $certificateId);
         }
         if ($course !== null && $course['course_id'] > 0) {
-            return [NormalizedEvent::create('certificate.earned', $userId, self::at($course['issued_at']), ['certificate_id' => $certificateId, 'course_id' => $course['course_id']], 'course:' . $course['course_id'])];
+            return [NormalizedEvent::create('certificate.earned', $userId, $observedAt, ['certificate_id' => $certificateId, 'course_id' => $course['course_id']], 'course:' . $course['course_id'])];
         }
         if ($aggregated !== null && $aggregated['association_id'] > 0) {
-            return [NormalizedEvent::create('certificate.earned', $userId, self::at($aggregated['issued_at']), ['certificate_id' => $certificateId], 'association:' . $aggregated['association_id'])];
+            return [NormalizedEvent::create('certificate.earned', $userId, $observedAt, ['certificate_id' => $certificateId], 'association:' . $aggregated['association_id'])];
         }
         return [];
-    }
-
-    private static function at(?string $issuedAt): \DateTimeImmutable
-    {
-        return $issuedAt !== null ? Payload::at($issuedAt) : new \DateTimeImmutable();
     }
 }

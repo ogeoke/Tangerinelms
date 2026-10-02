@@ -47,7 +47,7 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
             'CREATE TABLE learning_organization (idOrg INT NOT NULL PRIMARY KEY, idCourse INT NOT NULL, objectType VARCHAR(20) NOT NULL)',
             'CREATE TABLE learning_commontrack (idReference INT NOT NULL, idUser INT NOT NULL, idTrack INT NOT NULL, objectType VARCHAR(20) NOT NULL, dateAttempt DATETIME NULL, status VARCHAR(20) NOT NULL, first_complete DATETIME NULL, PRIMARY KEY (idTrack, objectType))',
             'CREATE TABLE learning_test (idTest INT NOT NULL PRIMARY KEY, point_type INT NOT NULL, point_required ' . $double . ' NULL)',
-            'CREATE TABLE learning_testtrack (idTrack INT NOT NULL PRIMARY KEY, idUser INT NOT NULL, idReference INT NOT NULL, idTest INT NOT NULL, date_attempt DATETIME NULL, date_end_attempt DATETIME NULL, number_of_attempt INT NOT NULL, score ' . $double . ' NULL, score_status VARCHAR(20) NOT NULL)',
+            'CREATE TABLE learning_testtrack (idTrack INT NOT NULL PRIMARY KEY, idUser INT NOT NULL, idReference INT NOT NULL, idTest INT NOT NULL, date_attempt DATETIME NULL, date_end_attempt DATETIME NULL, number_of_attempt INT NOT NULL, score ' . $double . ' NULL, bonus_score ' . $double . ' NOT NULL DEFAULT 0, score_status VARCHAR(20) NOT NULL)',
             'CREATE TABLE learning_certificate_assign (id_certificate INT NOT NULL, id_course INT NOT NULL, id_user INT NOT NULL, on_date DATETIME NULL)',
             'CREATE TABLE learning_aggregated_cert_assign (idUser INT NOT NULL, idCertificate INT NOT NULL, idAssociation INT NOT NULL, on_date DATETIME NULL)',
             'CREATE TABLE learning_competence_user (id_competence INT NOT NULL, id_user INT NOT NULL, score_got ' . $double . ' NOT NULL, last_assign_date DATETIME NULL)',
@@ -68,7 +68,7 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
 
     private function lms(?int $tenant, array $o = []): LmsBridge
     {
-        return new LmsBridge(self::db(null), $tenant, $o['scope'] ?? null, $o['engines'] ?? null, $o['reopen'] ?? null);
+        return new LmsBridge(self::db(null), $tenant, $o['scope'] ?? null, $o['engines'] ?? null, $o['reopen'] ?? null, $o['clock'] ?? null);
     }
 
     private function rule(?int $tenant, string $event, int $xp = 10, array $o = []): int
@@ -264,7 +264,7 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
         $this->assertSame(['lo.completed:duplicate'], $this->lms($t)->deliver('lms.lo_user.updated', ['new_data' => ['status' => 'completed']] + $created)->outcomes(), 'created, then updated: one occurrence');
         $this->assertSame(5, $this->ledger($t, $u));
         // The adapter's normalized fields.
-        $fields = (new LearningObjectCompletionEventAdapter())->normalize(['user_id' => $u, 'lo_id' => $lo, 'track_id' => $track, 'object_type' => 'scormorg'], new LmsSourceRepository(self::db(null)))[0]->fields();
+        $fields = (new LearningObjectCompletionEventAdapter())->normalize(['user_id' => $u, 'lo_id' => $lo, 'track_id' => $track, 'object_type' => 'scormorg'], new LmsSourceRepository(self::db(null)), new \DateTimeImmutable())[0]->fields();
         $this->assertSame(['lo_id' => $lo, 'course_id' => $c, 'lo_type' => 'scormorg'], $fields);
     }
 
@@ -316,7 +316,7 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
             self::sql("INSERT INTO learning_test (idTest, point_type, point_required) VALUES ($test, $pointType, $req)");
             self::sql("INSERT INTO learning_organization (idOrg, idCourse, objectType) VALUES ($ref, $c, 'test')");
             self::sql("INSERT INTO learning_testtrack (idTrack, idUser, idReference, idTest, date_attempt, date_end_attempt, number_of_attempt, score, score_status) VALUES ($track, $user, $ref, $test, '2026-09-30 10:00:00', '2026-09-30 10:20:00', 1, $sc, '$status')");
-            $events = $adapter->normalize(['user_id' => $user, 'test_id' => $test], $source);
+            $events = $adapter->normalize(['user_id' => $user, 'test_id' => $test], $source, new \DateTimeImmutable());
             return [array_map(static fn($e) => $e->name(), $events), $events[0]->fields()['score'] ?? null];
         };
         $this->assertSame([['test.completed', 'test.passed'], 75.0], $case(1, 60, 75, 'valid'));
@@ -398,8 +398,9 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
         $driver->start_transaction();
         $this->enrol($u, $c);
         $lms->deliver('lms.course_user.created', ['id_user' => $u, 'id_course' => $c, 'level' => 3, 'waiting' => 0]);
-        $this->assertSame([[], 1], [$lms->outcomes(), $lms->dispatcher->pending()], 'deferred: the LMS transaction is open');
-        $this->assertStringContainsString('Deferred until the LMS transaction ends', implode("\n", $lms->log));
+        $lms->deliver('lms.course_user.created', ['id_user' => $u, 'id_course' => $c, 'level' => 3, 'waiting' => 0]);
+        $this->assertSame([[], 2], [$lms->outcomes(), $lms->dispatcher->pending()], 'deferred: the LMS transaction is open');
+        $this->assertCount(1, array_filter($lms->log, static fn($m) => str_contains($m, 'Deferred until the LMS transaction ends')), 'logged once per request, not per event');
         $driver->commit();
         self::sql("INSERT INTO learning_organization (idOrg, idCourse, objectType) VALUES ($lo, $c, 'htmlpage')");
         self::sql("INSERT INTO learning_commontrack (idReference, idUser, idTrack, objectType, dateAttempt, status, first_complete) VALUES ($lo, $u, $track, 'htmlpage', '2026-09-30 13:00:00', 'completed', '2026-09-30 13:00:00')");
@@ -538,6 +539,156 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
         $this->assertSame([], $lms->outcomes());
         // The engine is fine again: the event is processed normally.
         $this->assertSame(['course.completed:rewarded'], $this->lms($t)->deliver('lms.course_user.updated', $completion)->outcomes());
+    }
+
+    // ------------------------------------------------------------------ Phase 4B: coverage
+
+    public function testAWaitingSubscriptionIsEnrolledOnceWhenApproved(): void
+    {
+        $t = self::freshTenant();
+        [$u, $v] = [self::learner($t), self::learner($t, 2)];
+        $c = $this->course();
+        $this->rule($t, 'course.enrolled', 15);
+        // Self-enrolment on a course that needs approval (or a paid cart line): created waiting.
+        $this->enrol($u, $c, -2, null, 3, 1, '2026-09-30 09:00:00');
+        $created = ['id_user' => $u, 'id_course' => $c, 'level' => 3, 'waiting' => 1];
+        $this->assertSame([], $this->lms($t)->deliver('lms.course_user.created', $created)->outcomes(), 'waiting: not enrolled yet');
+        // Forma used to raise "approved" before saving it: the row still waits, nothing happens.
+        $this->assertSame([], $this->lms($t)->deliver('lms.course_user.approved', ['id_user' => $u, 'id_course' => $c, 'approved_by' => 1])->outcomes());
+        // Waiting-list approval / e-commerce activation, then the event.
+        self::sql("UPDATE learning_courseuser SET waiting = 0, status = 0, date_inscr = '2026-09-30 11:00:00' WHERE idUser = $u AND idCourse = $c");
+        $approved = $this->lms($t)->deliver('lms.course_user.approved', ['id_user' => $u, 'id_course' => $c, 'approved_by' => 1]);
+        $this->assertSame(['course.enrolled:rewarded'], $approved->outcomes());
+        $this->assertSame(["course.enrolled|$u|course:$c|enrolled:20260930110000"], $this->identities($approved));
+        $this->assertSame(['course.enrolled:duplicate'], $this->lms($t)->deliver('lms.course_user.approved', ['id_user' => $u, 'id_course' => $c, 'approved_by' => 1])->outcomes(), 'approved twice');
+        $this->assertSame(['course.enrolled:duplicate'], $this->lms($t)->deliver('lms.course_user.created', ['waiting' => 0] + $created)->outcomes(), 'created and approved are one subscription');
+        // E-commerce keeps date_inscr: the approval resolves to the same subscription occurrence as its creation.
+        $this->enrol($v, $c, 0, null, 3, 0, '2026-09-30 09:30:00');
+        $this->assertSame(['course.enrolled:rewarded'], $this->lms($t)->deliver('lms.course_user.created', ['id_user' => $v, 'id_course' => $c, 'level' => 3, 'waiting' => 0])->outcomes());
+        $this->assertSame(['course.enrolled:duplicate'], $this->lms($t)->deliver('lms.course_user.approved', ['id_user' => $v, 'id_course' => $c, 'approved_by' => 1])->outcomes());
+        $this->assertSame(2, $this->ledger($t));
+    }
+
+    public function testOnlyCompleteAuthenticationIsASignIn(): void
+    {
+        $t = self::freshTenant();
+        [$u, $v, $w] = [self::learner($t), self::learner($t, 2), self::learner($t, 3)];
+        $this->rule($t, 'user.login', 10);
+        self::sql("UPDATE core_user SET lastenter = '2026-09-30 08:00:00' WHERE idst IN ($u, $v, $w)");
+        // Password step with a second factor required: the canonical payload says not authenticated.
+        $pending = ['user' => ['__user' => $u, '2fa' => true], 'authenticated' => false, 'method' => 'password'];
+        $this->assertSame([], $this->lms($t)->deliver('core.user.logged_in', $pending)->outcomes());
+        // Failed / requested OTPs raise nothing. The verified OTP completes the sign-in.
+        $otp = ['user' => ['__user' => $u, '2fa' => true], 'authenticated' => true, 'method' => 'otp'];
+        $done = $this->lms($t)->deliver('core.user.logged_in', $otp);
+        $this->assertSame(['user.login:rewarded'], $done->outcomes(), 'required2FA() stays true on the user object: the explicit flag decides');
+        $this->assertSame(["user.login|$u|login|login:20260930080000"], $this->identities($done), 'the same sign-in as the password step');
+        $this->assertSame(['user.login:duplicate'], $this->lms($t)->deliver('core.user.logged_in', $otp)->outcomes(), 'an OTP completion delivered twice');
+        // SSO token sign-in.
+        $this->assertSame(['user.login:rewarded'], $this->lms($t)->deliver('core.user.logged_in', ['user' => ['__user' => $v], 'authenticated' => true, 'method' => 'sso'])->outcomes());
+        // Anything but true is not a complete sign-in; an emitter without the key falls back to required2FA().
+        foreach ([null, 0, 'yes', 1] as $flag) {
+            $this->assertSame([], $this->lms($t)->deliver('core.user.logged_in', ['user' => ['__user' => $w], 'authenticated' => $flag])->outcomes(), json_encode($flag));
+        }
+        $this->assertSame([], $this->lms($t)->deliver('core.user.logged_in', ['user' => ['__user' => $w, '2fa' => true]])->outcomes());
+        $this->assertSame(['user.login:rewarded'], $this->lms($t)->deliver('core.user.logged_in', ['user' => ['__user' => $w]])->outcomes());
+        $this->assertSame(3, $this->ledger($t));
+    }
+
+    public function testACorrectionThatPassesYieldsTestPassedOnceForTheSameAttempt(): void
+    {
+        $t = self::freshTenant();
+        [$u, $v] = [self::learner($t), self::learner($t, 2)];
+        $c = $this->course();
+        [$test, $ref, $track, $track2] = [self::id(), self::id(), self::id(), self::id()];
+        self::sql("INSERT INTO learning_test (idTest, point_type, point_required) VALUES ($test, 1, 60)");
+        self::sql("INSERT INTO learning_organization (idOrg, idCourse, objectType) VALUES ($ref, $c, 'test')");
+        self::sql("INSERT INTO learning_testtrack (idTrack, idUser, idReference, idTest, date_attempt, date_end_attempt, number_of_attempt, score, score_status) VALUES ($track, $u, $ref, $test, '2026-09-30 10:00:00', '2026-09-30 10:20:00', 1, 40, 'valid')");
+        self::sql("INSERT INTO learning_testtrack (idTrack, idUser, idReference, idTest, date_attempt, date_end_attempt, number_of_attempt, score, score_status) VALUES ($track2, $v, $ref, $test, '2026-09-30 10:00:00', '2026-09-30 10:20:00', 1, 70, 'not_checked')");
+        $this->rule($t, 'test.completed', 5);
+        $this->rule($t, 'test.passed', 50);
+        $this->assertSame(['test.completed:rewarded'], $this->lms($t)->deliver('lms.test.complete', ['object_test' => ['__test' => $test], 'idst' => $u])->outcomes(), 'failed attempt');
+        $corrected = fn(int $user, int $tr, string $status) => ['id_reference' => $ref, 'id_user' => $user, 'object_type' => 'test', 'id_track' => $tr, 'environment' => 'course_lo',
+            'old_data' => ['status' => $status], 'new_data' => ['dateAttempt' => '2026-09-30 12:00:00', 'status' => $status]];
+        // Correction that is still a fail: bonus 10 -> effective 50 < 60.
+        self::sql("UPDATE learning_testtrack SET bonus_score = 10, score_status = 'valid' WHERE idTrack = $track");
+        $this->assertSame([], $this->lms($t)->deliver('lms.lo_user.updated', $corrected($u, $track, 'failed'))->outcomes(), 'still failed');
+        // Correction to a pass: bonus 25 -> effective 65 >= 60 (TestManagement::saveTestUsersScores).
+        self::sql("UPDATE learning_testtrack SET bonus_score = 25 WHERE idTrack = $track");
+        $pass = $this->lms($t)->deliver('lms.lo_user.updated', $corrected($u, $track, 'passed'));
+        $this->assertSame(['test.passed:rewarded'], $pass->outcomes(), 'test.passed only: no second test.completed');
+        $this->assertSame(["test.passed|$u|test:$test|track:$track:attempt:1"], $this->identities($pass), 'the original attempt identity');
+        $this->assertSame(['test.passed:duplicate'], $this->lms($t)->deliver('lms.lo_user.updated', $corrected($u, $track, 'passed'))->outcomes(), 'saving the corrected pass again');
+        $this->assertSame(['test.completed:duplicate', 'test.passed:duplicate'], $this->lms($t)->deliver('lms.test.complete', ['object_test' => ['__test' => $test], 'idst' => $u])->outcomes(), 'reopening the test: same attempt');
+        // Manual review pending (not_checked) then validated with a pass: completed once, passed once.
+        $this->assertSame(['test.completed:rewarded'], $this->lms($t)->deliver('lms.test.complete', ['object_test' => ['__test' => $test], 'idst' => $v])->outcomes());
+        self::sql("UPDATE learning_testtrack SET score_status = 'valid' WHERE idTrack = $track2");
+        $this->assertSame(['test.passed:rewarded'], $this->lms($t)->deliver('lms.lo_user.updated', $corrected($v, $track2, 'passed'))->outcomes());
+        // A correction event for someone else's tracking row resolves to nothing.
+        $this->assertSame([], $this->lms($t)->deliver('lms.lo_user.updated', $corrected($v, $track, 'passed'))->outcomes());
+        $this->assertSame([2 * 5 + 2 * 50, 4], [$this->balance($t, $u) + $this->balance($t, $v), $this->ledger($t)]);
+        // The effective score is what a percentage condition sees.
+        $fields = (new TestCompletionEventAdapter())->normalize(['user_id' => $u, 'test_id' => $test], new LmsSourceRepository(self::db(null)), new \DateTimeImmutable())[0]->fields();
+        $this->assertSame(65.0, $fields['score']);
+    }
+
+    public function testTimestampsAreTheApplicationClockInTheLmsTimezoneAndIdentitiesAreVerbatim(): void
+    {
+        $zone = date_default_timezone_get();
+        date_default_timezone_set('Europe/Rome');
+        try {
+            $t = self::freshTenant();
+            $u = self::learner($t);
+            $c = $this->course();
+            $daily = $this->rule($t, 'user.login', 10, ['frequency' => 'once_per_day']);
+            // core_user.lastenter written by PHP, courseuser.date_complete by the database's NOW() - an hour apart.
+            self::sql("UPDATE core_user SET lastenter = '2026-03-28 23:10:00' WHERE idst = $u");
+            $this->enrol($u, $c, 2, '2026-03-28 22:10:00');
+            $this->rule($t, 'course.completed', 100);
+            $clock = static fn(string $utc) => static fn(): \DateTimeImmutable => new \DateTimeImmutable($utc, new \DateTimeZone('UTC'));
+            // 22:10 UTC on 28 March = 23:10 in Rome (CET, UTC+1).
+            $first = $this->lms($t, ['clock' => $clock('2026-03-28 22:10:00')])
+                ->deliver('core.user.logged_in', ['user' => ['__user' => $u]])
+                ->deliver('lms.course_user.updated', ['id_user' => $u, 'id_course' => $c, 'new_data' => ['status' => 2, 'prev_status' => 1]]);
+            $this->assertSame(['user.login:rewarded', 'course.completed:rewarded'], $first->outcomes());
+            $this->assertSame(["user.login|$u|login|login:20260328231000", "course.completed|$u|course:$c|completed:20260328221000"], $this->identities($first), 'stored values, verbatim (no timezone conversion)');
+            $logged = self::db($t)->select('SELECT event_name, occurred_at FROM {event_log} WHERE {tenant} ORDER BY id');
+            $this->assertSame([['user.login', '2026-03-28 23:10:00'], ['course.completed', '2026-03-28 23:10:00']], array_map(static fn($r) => [$r['event_name'], substr((string)$r['occurred_at'], 0, 19)], $logged), 'one clock: when Forma raised the event, in the LMS timezone');
+            // The next sign-in 50 minutes later crosses the local midnight: a new day for "once per day".
+            self::sql("UPDATE core_user SET lastenter = '2026-03-29 00:00:00' WHERE idst = $u");
+            $this->assertSame(['user.login:rewarded'], $this->lms($t, ['clock' => $clock('2026-03-28 23:00:00')])->deliver('core.user.logged_in', ['user' => ['__user' => $u]])->outcomes(), '00:00 on 29 March in Rome');
+            // DST starts at 01:00 UTC on 29 March: 01:30 UTC is 03:30 CEST, still the same local day.
+            self::sql("UPDATE core_user SET lastenter = '2026-03-29 03:30:00' WHERE idst = $u");
+            $this->assertSame(['user.login:duplicate'], $this->lms($t, ['clock' => $clock('2026-03-29 01:30:00')])->deliver('core.user.logged_in', ['user' => ['__user' => $u]])->outcomes(), 'once per local day across the DST change');
+            $times = array_column(self::db($t)->select('SELECT occurred_at FROM {event_log} WHERE {tenant} AND event_name = :e ORDER BY id', ['e' => 'user.login']), 'occurred_at');
+            $this->assertSame(['2026-03-28 23:10:00', '2026-03-29 00:00:00', '2026-03-29 03:30:00'], array_map(static fn($v) => substr((string)$v, 0, 19), $times), 'wall-clock time in the LMS timezone, DST-aware');
+            $this->assertNotNull($daily);
+        } finally {
+            date_default_timezone_set($zone);
+        }
+    }
+
+    public function testTheEventLogGroupsRepeatedDuplicateDeliveries(): void
+    {
+        $t = self::freshTenant();
+        $u = self::learner($t);
+        $c = $this->course();
+        [$lo, $track] = [self::id(), self::id()];
+        $this->rule($t, 'lo.completed', 20);
+        self::sql("INSERT INTO learning_organization (idOrg, idCourse, objectType) VALUES ($lo, $c, 'htmlpage')");
+        self::sql("INSERT INTO learning_commontrack (idReference, idUser, idTrack, objectType, dateAttempt, status, first_complete) VALUES ($lo, $u, $track, 'htmlpage', '2026-09-30 13:00:00', 'completed', '2026-09-30 13:00:00')");
+        $visit = ['id_reference' => $lo, 'id_user' => $u, 'object_type' => 'htmlpage', 'id_track' => $track, 'environment' => 'course_lo', 'new_data' => ['status' => 'completed']];
+        foreach (['10:00', '10:05', '10:10', '10:15', '10:20'] as $hhmm) {
+            $this->lms($t, ['clock' => static fn() => new \DateTimeImmutable('2026-09-30 ' . $hhmm . ':00')])->deliver('lms.lo_user.updated', $visit);
+        }
+        $this->assertSame(5, (int)self::db($t)->scalar('SELECT COUNT(*) AS n FROM {event_log} WHERE {tenant}'), 'every delivery is kept (audit)');
+        $rows = (new \Plugin\Gamification\Admin\EventLogPresenter(self::db($t)))->rows();
+        $this->assertSame(['duplicate', 'granted'], array_column(array_column($rows, 'result'), 'status'), 'one row per outcome of the occurrence');
+        $this->assertStringContainsString('delivered 4 times since 2026-09-30 10:05', $rows[0]['result']['note']);
+        $this->assertSame([4, '2026-09-30T10:05:00'], [$rows[0]['raw']['duplicate_deliveries'], $rows[0]['raw']['first_delivery_at']]);
+        $this->assertSame(1, $this->ledger($t));
+        // Limits apply after grouping.
+        $this->assertCount(1, (new \Plugin\Gamification\Admin\EventLogPresenter(self::db($t)))->rows(1));
     }
 
     // ------------------------------------------------------------------ admin Event Log / Overview

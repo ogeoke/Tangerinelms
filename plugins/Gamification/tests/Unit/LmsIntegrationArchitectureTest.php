@@ -73,7 +73,7 @@ final class LmsIntegrationArchitectureTest extends TestCase
     public function testExactlyTheApprovedEventsAreConnected(): void
     {
         $this->assertSame([
-            'core.user.logged_in', 'lms.course_user.created', 'lms.course_user.updated', 'lms.lo_user.created', 'lms.lo_user.updated',
+            'core.user.logged_in', 'lms.course_user.created', 'lms.course_user.approved', 'lms.course_user.updated', 'lms.lo_user.created', 'lms.lo_user.updated',
             'lms.test.complete', 'lms.certificate_user.assigned', 'core.competence_user.assigned',
         ], array_keys(FormaEventBridge::ADAPTERS));
         foreach (self::sources() as $path => $code) {

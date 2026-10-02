@@ -385,6 +385,23 @@ class CourseSubscribe_Manager
         return $res;
     }
 
+    /**
+     * Announces a new course subscription with the payload subscribeUserToCourse()
+     * uses, for the code paths that insert the course-user row themselves, so every
+     * successful subscription raises lms.course_user.created once.
+     */
+    public static function triggerCourseUserCreated($id_user, $id_course, $level, $waiting = 0, $date_begin_validity = false, $date_expire_validity = false)
+    {
+        Events::trigger('lms.course_user.created', [
+            'id_user' => $id_user,
+            'id_course' => $id_course,
+            'level' => $level,
+            'waiting' => $waiting,
+            'date_begin_validity' => $date_begin_validity,
+            'date_expire_validity' => $date_expire_validity,
+        ]);
+    }
+
     public function subscribeUserToCourse($id_user, $id_course, $level = 3, $waiting = 0, $date_begin_validity = false,
                                           $date_expire_validity = false, $overbooking = 0)
     {
@@ -1097,7 +1114,11 @@ class CourseSubscribe_Management
 				( idUser, idCourse, level, waiting, subscribed_by, date_inscr, rule_log ) VALUES
 				( '" . $id_user . "', '" . $id_course . "', '" . $lv . "', '0', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "', " . ($id_log ? (int)$id_log : 'NULL') . ' )';
 
-                $re = $re && $this->_query($query);
+                $inserted = $re && $this->_query($query);
+                if ($inserted) {
+                    CourseSubscribe_Manager::triggerCourseUserCreated($id_user, $id_course, $lv, 0);
+                }
+                $re = $inserted;
             } elseif ($user_level[$id_user] != $lv) {
                 $old_lv = $user_level[$id_user];
 
@@ -1146,7 +1167,11 @@ class CourseSubscribe_Management
                 $query = 'INSERT INTO ' . $GLOBALS['prefix_lms'] . "_courseuser
 				( idUser, idCourse, level, waiting, status, subscribed_by, date_inscr, rule_log ) VALUES
 				( '" . $id_user . "', '" . $id_course . "', '" . $lv . "', '0', '0', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "', " . ($id_log ? (int)$id_log : 'NULL') . ' )';
-                $re = $re && $this->_query($query);
+                $inserted = $re && $this->_query($query);
+                if ($inserted) {
+                    CourseSubscribe_Manager::triggerCourseUserCreated($id_user, $id_course, $lv, 0);
+                }
+                $re = $inserted;
             } else {
                 $old_lv = $user_level[$id_user];
 
@@ -1353,7 +1378,11 @@ class CourseSubscribe_Management
 				( idUser, idCourse, edition_id, level, waiting, subscribed_by, date_inscr ) VALUES
 				( '" . $id_user . "', '" . $id_course . "', '" . $id_edition . "', '" . $lv . "', '0', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "' )";
 
-                $re = $re && $this->_query($query);
+                $inserted = $re && $this->_query($query);
+                if ($inserted) {
+                    CourseSubscribe_Manager::triggerCourseUserCreated($id_user, $id_course, $lv, 0);
+                }
+                $re = $inserted;
             } else {
                 $old_lv = $user_level[$id_user];
 
@@ -1403,6 +1432,9 @@ class CourseSubscribe_Management
 			( '" . $id_user . "', '" . $id_course . "', '" . $level . "', '0', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . ($date ? $date : date('Y-m-d H:i:s')) . "', '" . $connection . "', '".$score_given."' )";
 
             $re = $re && $this->_query($query);
+            if ($re) {
+                CourseSubscribe_Manager::triggerCourseUserCreated($id_user, $id_course, $level, 0);
+            }
         } else {
             list($id_user, $old_lv, $import_from) = sql_fetch_row($re_courseuser);
             if ($import_from !== $connection) {
@@ -1587,6 +1619,7 @@ class CourseSubscribe_Management
 									VALUES ('" . $id_user . "', '" . $id_course . "', '0', '3', '" . $waiting . "', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "')");
 
                 if ($re) {
+                    CourseSubscribe_Manager::triggerCourseUserCreated($id_user, $id_course, 3, $waiting);
                     addUserToTimeTable($id_user, $id_course, 0);
 
                     if (!$date_man->addUserToDate($id_date, $id_user, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) {
@@ -1602,6 +1635,7 @@ class CourseSubscribe_Management
 									(iduser, idcourse, edition_id, level, waiting, subscribed_by, date_inscr)
 									VALUES ('" . $id_user . "', '" . $id_course . "', '0', '3', '" . $waiting . "', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "')");
                 if ($re) {
+                    CourseSubscribe_Manager::triggerCourseUserCreated($id_user, $id_course, 3, $waiting);
                     addUserToTimeTable($id_user, $id_course, 0);
                 } else {
                     return false;

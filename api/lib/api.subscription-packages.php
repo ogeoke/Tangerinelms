@@ -1,3 +1,4 @@
+```php
 <?php
 /*
  * FORMA - The E-Learning Suite
@@ -29,7 +30,7 @@ class Subscription_packages_API extends API
     /**
      * Get subscription packages and course library for the landing page.
      *
-     * Route: GET /api/subscription-packages
+     * Route: GET /api/packages
      *
      * @param array $params Request parameters
      * @return array Subscription packages and course library
@@ -41,56 +42,6 @@ class Subscription_packages_API extends API
 
             $packages = $model->getAllPackages(true, true);
             $courseLibrary = $model->getCourseLibrary();
-
-            $packageKeys = [
-                'id',
-                'name',
-                'description',
-                'label',
-                'hide_price',
-                'monthly_price',
-                'annual_discount',
-                'active_users_limit',
-                'admin_accounts_limit',
-                'course_limit',
-                'support_level',
-                'call_to_action',
-                'features',
-                'plugins',
-                'is_active',
-                'is_trial',
-                'trial_days',
-                'created_at',
-                'updated_at',
-                'user_ranges',
-            ];
-
-            $rangeKeys = [
-                'id',
-                'min_users',
-                'max_users',
-                'monthly_price',
-            ];
-
-            foreach ($packages as &$package) {
-                $package = array_intersect_key(
-                    $package,
-                    array_flip($packageKeys)
-                );
-
-                if (!empty($package['user_ranges'])) {
-                    foreach ($package['user_ranges'] as &$range) {
-                        $range = array_intersect_key(
-                            $range,
-                            array_flip($rangeKeys)
-                        );
-                    }
-
-                    unset($range);
-                }
-            }
-
-            unset($package);
 
             return [
                 'success' => true,

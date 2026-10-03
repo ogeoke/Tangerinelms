@@ -13,7 +13,7 @@ use Plugin\Gamification\Tests\Support\SqlFile;
 final class SchemaFilesTest extends TestCase
 {
     private const DRIVERS = ['mysqli', 'mssql'];
-    private const EXPECTED_TABLES = 26;
+    private const EXPECTED_TABLES = 27;
 
     public function testCoreImporterStillSplitsTheWayTheTestsAssume(): void
     {
@@ -190,9 +190,9 @@ final class SchemaFilesTest extends TestCase
             $this->assertSame(['PREPARE gmf_stmt FROM @gmf_sql', 'EXECUTE gmf_stmt', 'DEALLOCATE PREPARE gmf_stmt'], [$prepare, $execute, $deallocate]);
         }
         $mssql = self::upgradeStatements('mssql');
-        $this->assertCount(7, $mssql);
+        $this->assertCount(9, $mssql, '7 added columns / indexes + 2 CHAR(64) -> NVARCHAR(64) conversions');
         foreach ($mssql as $sql) {
-            $this->assertMatchesRegularExpression("/^IF (COL_LENGTH\\('learning_gamification_\\w+', '\\w+'\\) IS NULL ALTER TABLE|NOT EXISTS \\(SELECT 1 FROM sys\\.indexes WHERE name = '\\w+' AND object_id = OBJECT_ID\\('learning_gamification_\\w+'\\)\\) CREATE (UNIQUE )?INDEX) /", $sql);
+            $this->assertMatchesRegularExpression("/^IF (COL_LENGTH\\('learning_gamification_\\w+', '\\w+'\\) IS NULL ALTER TABLE|NOT EXISTS \\(SELECT 1 FROM sys\\.indexes WHERE name = '\\w+' AND object_id = OBJECT_ID\\('learning_gamification_\\w+'\\)\\) CREATE (UNIQUE )?INDEX|EXISTS \\(SELECT 1 FROM sys\\.columns WHERE object_id = OBJECT_ID\\('learning_gamification_\\w+'\\) AND name = '\\w+' AND system_type_id = TYPE_ID\\('char'\\)\\)\\s+BEGIN\\b.*\\bEND$)/s", $sql);
         }
         // What the upgrades add must match the fresh CREATE TABLE.
         $this->assertContains('grant_seq', SqlFile::tables('mssql')['learning_gamification_user_badges']);
@@ -203,7 +203,7 @@ final class SchemaFilesTest extends TestCase
     /** @return string[] */
     private static function upgradeStatements(string $driver): array
     {
-        return array_values(array_filter(SqlFile::statements($driver, 'schema'), static fn($s) => (bool)preg_match('/^(SET @gmf_sql|PREPARE gmf_stmt|EXECUTE gmf_stmt|DEALLOCATE PREPARE|IF COL_LENGTH|IF NOT EXISTS \(SELECT 1 FROM sys\.indexes)/', $s)));
+        return array_values(array_filter(SqlFile::statements($driver, 'schema'), static fn($s) => (bool)preg_match('/^(SET @gmf_sql|PREPARE gmf_stmt|EXECUTE gmf_stmt|DEALLOCATE PREPARE|IF COL_LENGTH|IF NOT EXISTS \(SELECT 1 FROM sys\.indexes|IF EXISTS \(SELECT 1 FROM sys\.columns)/', $s)));
     }
 
     public function testMssqlUsesFilteredIndexesForNullableUniqueColumns(): void
@@ -212,6 +212,20 @@ final class SchemaFilesTest extends TestCase
         $this->assertStringContainsString('CREATE UNIQUE INDEX gmf_ledger_reversal ON learning_gamification_xp_ledger (reversal_of_id) WHERE reversal_of_id IS NOT NULL', $sql);
         $this->assertStringContainsString('CREATE UNIQUE INDEX gmf_participants_winner ON learning_gamification_challenge_participants (challenge_id, winner_rank) WHERE winner_rank IS NOT NULL', $sql);
         $this->assertStringContainsString('CREATE UNIQUE INDEX gmf_user_badges_key ON learning_gamification_user_badges (grant_key) WHERE grant_key IS NOT NULL', $sql);
+    }
+
+    /** Hash keys are compared with NVARCHAR literals on SQL Server: NVARCHAR(64) columns (seek), CHAR(64) on MySQL. */
+    public function testHashKeysAreNvarcharOnSqlServerAndReleasedCharColumnsAreConverted(): void
+    {
+        $mssql = implode("\n", SqlFile::statements('mssql', 'schema'));
+        foreach (['processed_events' => 'dedupe_hash NVARCHAR(64) NOT NULL', 'user_badges' => 'grant_key NVARCHAR(64) NULL', 'event_outbox' => 'dedupe_hash NVARCHAR(64) NOT NULL'] as $table => $column) {
+            $this->assertMatchesRegularExpression('/CREATE TABLE learning_gamification_' . $table . ' \([^;]*' . preg_quote($column, '/') . '/s', $mssql);
+        }
+        $this->assertStringNotContainsString('CHAR(64)', str_replace('NVARCHAR(64)', '', $mssql), 'no CHAR(64) left on SQL Server');
+        $this->assertSame(2, substr_count($mssql, "system_type_id = TYPE_ID('char')"), 'both released CHAR(64) columns are converted on upgrade');
+        $mysql = implode("\n", SqlFile::statements('mysqli', 'schema'));
+        $this->assertStringContainsString('dedupe_hash CHAR(64) NOT NULL', $mysql, 'MySQL unchanged');
+        $this->assertStringContainsString('grant_key CHAR(64) NULL', $mysql);
     }
 
     public function testMysqlUsesGeneratedTenantKeyForPerTenantUniqueness(): void

@@ -277,6 +277,11 @@ final class SchemaInstaller
                     continue;
                 }
                 [$type, $unsigned] = $have[$column];
+                // An earlier release's type that the update converts (CanonicalSchema 'retyped'): fine before, not after.
+                $legacy = $table['retyped'][$column][$typeIndex] ?? null;
+                if (!$complete && $legacy !== null && $type === $legacy && !$unsigned) {
+                    continue;
+                }
                 if ($type !== $expected || $unsigned) {
                     $problems[] = "$name: column $column is " . strtoupper($type) . ($unsigned ? ' UNSIGNED' : '') . ', expected ' . strtoupper($expected)
                         . (in_array($expected, ['int', 'bigint'], true) ? ' (signed)' : '') . '.';

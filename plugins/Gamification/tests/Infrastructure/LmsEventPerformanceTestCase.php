@@ -15,8 +15,10 @@ use Plugin\Gamification\Tests\Support\LmsBridge;
  * numbers are Gamification's alone (the LMS's own work is not included).
  * Each event type runs with two active rules (the realistic case), first
  * delivery and redelivery. The bulk case: 1,000 enrolments inside one
- * LMS transaction (enrolment rules / course paths), deferred and flushed
- * in order at the end of the request.
+ * LMS transaction (enrolment rules / course paths): what the LMS request
+ * pays (normalize + enqueue into the event outbox) and what the event
+ * worker pays to drain them. And a queue of 10,000 events: claim cost,
+ * health query, one bounded worker run.
  *
  * Results are printed (STDERR) and bounded loosely, to catch an
  * architectural regression (an N+1, a per-event scan), not microseconds.
@@ -93,7 +95,7 @@ abstract class LmsEventPerformanceTestCase extends CatalogIntegrationTestCase
     private function lms(?int $tenant): LmsBridge
     {
         $db = $this->counted(null);
-        return new LmsBridge($db, $tenant, null, static fn(Db $scoped): RuleEngine => new RuleEngine($scoped, null, new \DateTimeZone('UTC')));
+        return new LmsBridge($db, $tenant, null, static fn(Db $scoped): RuleEngine => new RuleEngine($scoped, null, new \DateTimeZone('UTC')), null, static fn() => new \DateTimeImmutable('2026-10-01 08:30:00', new \DateTimeZone('UTC')));
     }
 
     private function rules(int $tenant, string $event): void
@@ -161,10 +163,9 @@ abstract class LmsEventPerformanceTestCase extends CatalogIntegrationTestCase
         $this->rules($t, 'course.enrolled');
         $lms = $this->lms($t);
         $real = self::$connection->driver;
-        $rows = [];
         $mem = memory_get_usage();
         // The enrolment-rule / course-path bulk path: one LMS transaction, 1,000 INSERTs, 1,000 events.
-        $during = $this->measure(function () use ($real, $c, $lms, &$rows): void {
+        $request = $this->measure(function () use ($real, $c, $lms): void {
             $real->start_transaction();
             foreach (array_chunk(range(1000, 1999), 250) as $chunk) {
                 $values = implode(', ', array_map(static fn($u) => "($u, $c, 3, '2026-10-01 09:00:00', 0, 0)", $chunk));
@@ -175,15 +176,67 @@ abstract class LmsEventPerformanceTestCase extends CatalogIntegrationTestCase
             }
             $real->commit();
         });
-        $queued = $lms->dispatcher->pending();
-        $queueMemory = memory_get_usage() - $mem;
-        $flush = $this->measure(fn() => $lms->endRequest());
+        $requestMemory = memory_get_usage() - $mem;
+        $this->assertSame(1000, $lms->dispatcher->queued());
+        $this->assertSame(0, (int)self::db($t)->scalar('SELECT COUNT(*) AS n FROM {xp_ledger} WHERE {tenant} AND user_id BETWEEN 1000 AND 1999'), 'the request paid nothing itself');
+        $runs = [];
+        $drain = $this->measure(function () use ($lms, &$runs): void {
+            do {
+                $stats = $lms->worker()->run(500, 300.0, 25, TenantScope::forTenant(self::A));
+                $runs[] = $stats;
+            } while ($stats['claimed'] > 0);
+        });
         fwrite(STDERR, "\n  Bulk: 1,000 enrolments in one LMS transaction (" . static::label() . ", 2 rules)\n");
-        self::report('during the LMS transaction (deferral checks)', $during, sprintf('  queued %d, ~%.0f KB', $queued, $queueMemory / 1024));
-        self::report('end-of-request flush (1,000 events)', $flush, sprintf('  %.2f ms / event, %.1f queries / event, peak %.1f MB', $flush[2] / 1000, $flush[0] / 1000, memory_get_peak_usage() / 1048576));
-        $this->assertSame(1000, $queued);
-        $this->assertSame(0, $lms->dispatcher->pending());
+        self::report('LMS request: normalize + enqueue (in the LMS transaction)', $request, sprintf('  %.1f queries / event, request memory +%.0f KB', $request[0] / 1000, $requestMemory / 1024));
+        self::report('event worker: drain (runs of 500)', $drain, sprintf('  %d runs, %.2f ms / event, %.1f queries / event, peak %.1f MB', count($runs) - 1, $drain[2] / 1000, $drain[0] / 1000, memory_get_peak_usage() / 1048576));
         $this->assertSame(2000, (int)self::db($t)->scalar('SELECT COUNT(*) AS n FROM {xp_ledger} WHERE {tenant} AND user_id BETWEEN 1000 AND 1999'));
-        $this->assertLessThan(10 * 1024 * 1024, $queueMemory, 'the in-memory queue stays small');
+        $this->assertSame([500, 500, 0], array_column($runs, 'claimed'), 'bounded runs');
+        $this->assertLessThanOrEqual(6000, $request[0], 'a few lightweight statements per event in the LMS request');
+        $this->assertLessThan(3 * 1024 * 1024, $requestMemory, 'nothing accumulates in memory');
+    }
+
+    public function testAQueueOfTenThousandEventsIsClaimedInBoundedBatches(): void
+    {
+        $t = self::B; // users 2000-2999
+        $this->rules($t, 'course.enrolled');
+        $outbox = new \Plugin\Gamification\Repositories\OutboxRepository(self::db($t));
+        $at = new \DateTimeImmutable('2026-10-01 08:00:00', new \DateTimeZone('UTC'));
+        $fill = $this->measure(function () use ($outbox, $at): void {
+            $db = self::db(self::B);
+            for ($course = 0; $course < 10; $course++) {
+                $db->transaction(function () use ($outbox, $at, $course): void {
+                    foreach (range(2000, 2999) as $u) {
+                        $outbox->enqueue(\Plugin\Gamification\Events\NormalizedEvent::create('course.enrolled', $u, $at->modify('+' . $course . ' minutes'), ['course_id' => 9100 + $course], 'enrolled:x'), 'lms.course_user.created', $at);
+                    }
+                });
+            }
+        });
+        $this->assertSame(10000, (int)self::db($t)->scalar('SELECT COUNT(*) AS n FROM {event_outbox} WHERE {tenant}'));
+        $repo = new \Plugin\Gamification\Repositories\OutboxRepository($this->counted(null));
+        $now = new \DateTimeImmutable('2026-10-01 09:00:00', new \DateTimeZone('UTC'));
+        $claim = $this->measure(function () use ($repo, $now): void {
+            $rows = $repo->claim(25, bin2hex(random_bytes(16)), $now, 300);
+            $this->assertCount(25, $rows);
+            $this->assertSame('2026-10-01 08:00:00', substr((string)$rows[0]['occurred_at'], 0, 19), 'oldest first');
+        });
+        $health = $this->measure(fn() => $repo->health($now));
+        $mem = memory_get_usage();
+        $lms = $this->lms($t);
+        $run = null;
+        $drain = $this->measure(function () use ($lms, &$run): void {
+            $run = $lms->worker(static fn() => new \DateTimeImmutable('2026-10-01 09:00:00', new \DateTimeZone('UTC')))->run(500, 300.0, 25);
+        });
+        fwrite(STDERR, "\n  Queue of 10,000 events (" . static::label() . ", 2 rules)\n");
+        self::report('fill: 10,000 enqueues (10 transactions)', $fill);
+        self::report('claim 25 (of 10,000 due)', $claim);
+        self::report('health (counts, oldest)', $health);
+        self::report('one worker run (limit 500, batches of 25)', $drain, sprintf('  %d processed, %.0f events/s, run memory +%.1f MB', $run['processed'], $run['processed'] / max(0.001, $drain[2] / 1000), (memory_get_usage() - $mem) / 1048576));
+        $plan = self::$connection->kind === 'mssql' ? '' : json_encode(array_map(static fn($r) => array_intersect_key($r, array_flip(['type', 'key', 'rows', 'Extra'])), self::$raw->rows("EXPLAIN SELECT o.id FROM learning_gamification_event_outbox o WHERE o.status = 'pending' AND o.available_at <= '2026-10-01 09:00:00' ORDER BY o.occurred_at, o.id LIMIT 25")));
+        if ($plan !== '') {
+            fwrite(STDERR, '  claim plan: ' . $plan . "\n");
+        }
+        $this->assertSame(500, $run['processed'], 'one bounded run, not the whole queue');
+        $this->assertLessThan(10, $claim[0], 'a claim is a handful of statements whatever the queue size');
+        $this->assertSame(9475, $repo->health($now)['pending']);
     }
 }

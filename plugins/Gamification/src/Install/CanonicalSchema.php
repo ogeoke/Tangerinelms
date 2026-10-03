@@ -10,6 +10,9 @@ namespace Plugin\Gamification\Install;
  *   columns       name => [MySQL DATA_TYPE, SQL Server DATA_TYPE]
  *   added         columns added after the table's first release (upgrades
  *                 add them; an existing table may lack only these)
+ *   retyped       column => [MySQL, SQL Server] DATA_TYPE an earlier release
+ *                 used (null = unchanged); accepted on an existing table
+ *                 before the update converts it, never after
  *   tenant_uq     MySQL only: the STORED generated tenant key column
  *   foreign_keys  constraint => [column, referenced table] (always its id)
  *   indexes       index names the table must have
@@ -22,6 +25,7 @@ final class CanonicalSchema
         'settings' => [
             'columns' => ['id' => ['int', 'int'], 'tenant_id' => ['int', 'int'], 'setting_key' => ['varchar', 'nvarchar'], 'setting_value' => ['text', 'nvarchar'], 'updated_at' => ['datetime', 'datetime'], 'updated_by' => ['int', 'int']],
             'added' => [],
+            'retyped' => [],
             'tenant_uq' => true,
             'foreign_keys' => [],
             'indexes' => ['gmf_settings_key', 'gmf_settings_tenant'],
@@ -29,6 +33,7 @@ final class CanonicalSchema
         'levels' => [
             'columns' => ['id' => ['int', 'int'], 'tenant_id' => ['int', 'int'], 'level_number' => ['int', 'int'], 'name' => ['varchar', 'nvarchar'], 'description' => ['varchar', 'nvarchar'], 'min_xp' => ['int', 'int'], 'icon' => ['varchar', 'nvarchar'], 'tone' => ['varchar', 'nvarchar'], 'image_path' => ['varchar', 'nvarchar'], 'is_active' => ['smallint', 'smallint'], 'sort_order' => ['int', 'int'], 'created_at' => ['datetime', 'datetime'], 'created_by' => ['int', 'int'], 'updated_at' => ['datetime', 'datetime'], 'updated_by' => ['int', 'int'], 'archived_at' => ['datetime', 'datetime'], 'archived_by' => ['int', 'int']],
             'added' => [],
+            'retyped' => [],
             'tenant_uq' => true,
             'foreign_keys' => [],
             'indexes' => ['gmf_levels_number', 'gmf_levels_threshold', 'gmf_levels_min_xp', 'gmf_levels_tenant'],
@@ -36,6 +41,7 @@ final class CanonicalSchema
         'rules' => [
             'columns' => ['id' => ['int', 'int'], 'tenant_id' => ['int', 'int'], 'name' => ['varchar', 'nvarchar'], 'description' => ['varchar', 'nvarchar'], 'trigger_event' => ['varchar', 'nvarchar'], 'conditions_json' => ['text', 'nvarchar'], 'actions_json' => ['text', 'nvarchar'], 'frequency' => ['varchar', 'nvarchar'], 'max_per_learner' => ['int', 'int'], 'cooldown_hours' => ['int', 'int'], 'priority' => ['int', 'int'], 'status' => ['varchar', 'nvarchar'], 'times_triggered' => ['int', 'int'], 'last_triggered_at' => ['datetime', 'datetime'], 'created_at' => ['datetime', 'datetime'], 'created_by' => ['int', 'int'], 'updated_at' => ['datetime', 'datetime'], 'updated_by' => ['int', 'int'], 'archived_at' => ['datetime', 'datetime'], 'archived_by' => ['int', 'int']],
             'added' => [],
+            'retyped' => [],
             'tenant_uq' => false,
             'foreign_keys' => [],
             'indexes' => ['gmf_rules_trigger', 'gmf_rules_tenant'],
@@ -43,6 +49,7 @@ final class CanonicalSchema
         'badges' => [
             'columns' => ['id' => ['int', 'int'], 'tenant_id' => ['int', 'int'], 'name' => ['varchar', 'nvarchar'], 'description' => ['varchar', 'nvarchar'], 'icon' => ['varchar', 'nvarchar'], 'image_path' => ['varchar', 'nvarchar'], 'category' => ['varchar', 'nvarchar'], 'rarity' => ['varchar', 'nvarchar'], 'criteria_type' => ['varchar', 'nvarchar'], 'criteria_rule_id' => ['int', 'int'], 'criteria_json' => ['text', 'nvarchar'], 'xp_reward' => ['int', 'int'], 'max_obtainable' => ['int', 'int'], 'valid_from' => ['datetime', 'datetime'], 'valid_to' => ['datetime', 'datetime'], 'is_active' => ['smallint', 'smallint'], 'created_at' => ['datetime', 'datetime'], 'created_by' => ['int', 'int'], 'updated_at' => ['datetime', 'datetime'], 'updated_by' => ['int', 'int'], 'archived_at' => ['datetime', 'datetime'], 'archived_by' => ['int', 'int']],
             'added' => [],
+            'retyped' => [],
             'tenant_uq' => false,
             'foreign_keys' => [],
             'indexes' => ['gmf_badges_active', 'gmf_badges_category', 'gmf_badges_tenant'],
@@ -50,6 +57,7 @@ final class CanonicalSchema
         'achievements' => [
             'columns' => ['id' => ['int', 'int'], 'tenant_id' => ['int', 'int'], 'name' => ['varchar', 'nvarchar'], 'description' => ['varchar', 'nvarchar'], 'icon' => ['varchar', 'nvarchar'], 'category' => ['varchar', 'nvarchar'], 'progress_type' => ['varchar', 'nvarchar'], 'target' => ['int', 'int'], 'scope_type' => ['varchar', 'nvarchar'], 'scope_ref' => ['varchar', 'nvarchar'], 'config_json' => ['text', 'nvarchar'], 'xp_reward' => ['int', 'int'], 'badge_id' => ['int', 'int'], 'is_active' => ['smallint', 'smallint'], 'created_at' => ['datetime', 'datetime'], 'created_by' => ['int', 'int'], 'updated_at' => ['datetime', 'datetime'], 'updated_by' => ['int', 'int'], 'archived_at' => ['datetime', 'datetime'], 'archived_by' => ['int', 'int']],
             'added' => [],
+            'retyped' => [],
             'tenant_uq' => false,
             'foreign_keys' => [],
             'indexes' => ['gmf_achievements_type', 'gmf_achievements_tenant'],
@@ -57,13 +65,15 @@ final class CanonicalSchema
         'user_state' => [
             'columns' => ['id' => ['int', 'int'], 'tenant_id' => ['int', 'int'], 'user_id' => ['int', 'int'], 'xp_total' => ['int', 'int'], 'xp_earned_total' => ['int', 'int'], 'level_id' => ['int', 'int'], 'current_streak' => ['int', 'int'], 'longest_streak' => ['int', 'int'], 'last_activity_date' => ['date', 'date'], 'created_at' => ['datetime', 'datetime'], 'updated_at' => ['datetime', 'datetime']],
             'added' => [],
+            'retyped' => [],
             'tenant_uq' => false,
             'foreign_keys' => ['gmf_fk_user_state_level' => ['level_id', 'levels']],
             'indexes' => ['gmf_user_state_user', 'gmf_user_state_rank', 'gmf_user_state_tenant'],
         ],
         'processed_events' => [
-            'columns' => ['id' => ['bigint', 'bigint'], 'tenant_id' => ['int', 'int'], 'dedupe_hash' => ['char', 'char'], 'event_name' => ['varchar', 'nvarchar'], 'user_id' => ['int', 'int'], 'source_type' => ['varchar', 'nvarchar'], 'source_ref' => ['varchar', 'nvarchar'], 'rule_id' => ['int', 'int'], 'processed_at' => ['datetime', 'datetime'], 'occurred_at' => ['datetime', 'datetime']],
+            'columns' => ['id' => ['bigint', 'bigint'], 'tenant_id' => ['int', 'int'], 'dedupe_hash' => ['char', 'nvarchar'], 'event_name' => ['varchar', 'nvarchar'], 'user_id' => ['int', 'int'], 'source_type' => ['varchar', 'nvarchar'], 'source_ref' => ['varchar', 'nvarchar'], 'rule_id' => ['int', 'int'], 'processed_at' => ['datetime', 'datetime'], 'occurred_at' => ['datetime', 'datetime']],
             'added' => ['occurred_at'],
+            'retyped' => ['dedupe_hash' => [null, 'char']],
             'tenant_uq' => false,
             'foreign_keys' => [],
             'indexes' => ['gmf_processed_hash', 'gmf_processed_user_rule', 'gmf_processed_rule_time', 'gmf_processed_events_tenant'],
@@ -71,20 +81,31 @@ final class CanonicalSchema
         'event_log' => [
             'columns' => ['id' => ['bigint', 'bigint'], 'tenant_id' => ['int', 'int'], 'event_name' => ['varchar', 'nvarchar'], 'raw_event' => ['varchar', 'nvarchar'], 'user_id' => ['int', 'int'], 'source_type' => ['varchar', 'nvarchar'], 'source_ref' => ['varchar', 'nvarchar'], 'course_id' => ['int', 'int'], 'payload_json' => ['text', 'nvarchar'], 'rules_matched' => ['int', 'int'], 'result' => ['varchar', 'nvarchar'], 'result_detail' => ['varchar', 'nvarchar'], 'occurred_at' => ['datetime', 'datetime'], 'created_at' => ['datetime', 'datetime']],
             'added' => [],
+            'retyped' => [],
             'tenant_uq' => false,
             'foreign_keys' => [],
             'indexes' => ['gmf_event_log_created', 'gmf_event_log_name', 'gmf_event_log_user', 'gmf_event_log_tenant'],
         ],
+        'event_outbox' => [
+            'columns' => ['id' => ['bigint', 'bigint'], 'tenant_id' => ['int', 'int'], 'dedupe_hash' => ['varchar', 'nvarchar'], 'event_name' => ['varchar', 'nvarchar'], 'user_id' => ['int', 'int'], 'source_ref' => ['varchar', 'nvarchar'], 'occurrence' => ['varchar', 'nvarchar'], 'raw_event' => ['varchar', 'nvarchar'], 'fields_json' => ['varchar', 'nvarchar'], 'occurred_at' => ['datetime', 'datetime'], 'status' => ['varchar', 'nvarchar'], 'attempts' => ['int', 'int'], 'available_at' => ['datetime', 'datetime'], 'lock_token' => ['varchar', 'nvarchar'], 'last_attempt_at' => ['datetime', 'datetime'], 'processed_at' => ['datetime', 'datetime'], 'last_error' => ['varchar', 'nvarchar'], 'created_at' => ['datetime', 'datetime']],
+            'added' => [],
+            'retyped' => [],
+            'tenant_uq' => false,
+            'foreign_keys' => [],
+            'indexes' => ['gmf_outbox_hash', 'gmf_outbox_queue', 'gmf_outbox_done', 'gmf_event_outbox_tenant'],
+        ],
         'xp_ledger' => [
             'columns' => ['id' => ['bigint', 'bigint'], 'tenant_id' => ['int', 'int'], 'user_id' => ['int', 'int'], 'entry_type' => ['varchar', 'nvarchar'], 'reward_type' => ['varchar', 'nvarchar'], 'reward_ref_id' => ['int', 'int'], 'status' => ['varchar', 'nvarchar'], 'amount' => ['int', 'int'], 'applied_amount' => ['int', 'int'], 'balance_after' => ['int', 'int'], 'source_type' => ['varchar', 'nvarchar'], 'source_ref' => ['varchar', 'nvarchar'], 'rule_id' => ['int', 'int'], 'event_name' => ['varchar', 'nvarchar'], 'event_log_id' => ['bigint', 'bigint'], 'processed_event_id' => ['bigint', 'bigint'], 'course_id' => ['int', 'int'], 'description' => ['varchar', 'nvarchar'], 'reason' => ['varchar', 'nvarchar'], 'context_json' => ['text', 'nvarchar'], 'reversal_of_id' => ['bigint', 'bigint'], 'created_by' => ['int', 'int'], 'created_at' => ['datetime', 'datetime']],
             'added' => [],
+            'retyped' => [],
             'tenant_uq' => false,
             'foreign_keys' => ['gmf_fk_ledger_reversal' => ['reversal_of_id', 'xp_ledger']],
             'indexes' => ['gmf_ledger_user', 'gmf_ledger_created', 'gmf_ledger_course', 'gmf_ledger_rule', 'gmf_ledger_source', 'gmf_ledger_reversal', 'gmf_xp_ledger_tenant'],
         ],
         'user_badges' => [
-            'columns' => ['id' => ['int', 'int'], 'tenant_id' => ['int', 'int'], 'user_id' => ['int', 'int'], 'badge_id' => ['int', 'int'], 'awarded_at' => ['datetime', 'datetime'], 'awarded_by' => ['int', 'int'], 'source_type' => ['varchar', 'nvarchar'], 'source_ref' => ['varchar', 'nvarchar'], 'ledger_id' => ['bigint', 'bigint'], 'revoked_at' => ['datetime', 'datetime'], 'revoked_by' => ['int', 'int'], 'revoke_reason' => ['varchar', 'nvarchar'], 'grant_seq' => ['int', 'int'], 'grant_key' => ['char', 'char']],
+            'columns' => ['id' => ['int', 'int'], 'tenant_id' => ['int', 'int'], 'user_id' => ['int', 'int'], 'badge_id' => ['int', 'int'], 'awarded_at' => ['datetime', 'datetime'], 'awarded_by' => ['int', 'int'], 'source_type' => ['varchar', 'nvarchar'], 'source_ref' => ['varchar', 'nvarchar'], 'ledger_id' => ['bigint', 'bigint'], 'revoked_at' => ['datetime', 'datetime'], 'revoked_by' => ['int', 'int'], 'revoke_reason' => ['varchar', 'nvarchar'], 'grant_seq' => ['int', 'int'], 'grant_key' => ['char', 'nvarchar']],
             'added' => ['grant_seq', 'grant_key'],
+            'retyped' => ['grant_key' => [null, 'char']],
             'tenant_uq' => false,
             'foreign_keys' => ['gmf_fk_user_badges_badge' => ['badge_id', 'badges']],
             'indexes' => ['gmf_user_badges_seq', 'gmf_user_badges_key', 'gmf_user_badges_user', 'gmf_user_badges_badge', 'gmf_user_badges_tenant'],
@@ -92,6 +113,7 @@ final class CanonicalSchema
         'user_achievements' => [
             'columns' => ['id' => ['int', 'int'], 'tenant_id' => ['int', 'int'], 'user_id' => ['int', 'int'], 'achievement_id' => ['int', 'int'], 'current_progress' => ['int', 'int'], 'unlocked_at' => ['datetime', 'datetime'], 'unlocked_by' => ['int', 'int'], 'ledger_id' => ['bigint', 'bigint'], 'revoked_at' => ['datetime', 'datetime'], 'revoked_by' => ['int', 'int'], 'revoke_reason' => ['varchar', 'nvarchar'], 'created_at' => ['datetime', 'datetime'], 'updated_at' => ['datetime', 'datetime']],
             'added' => [],
+            'retyped' => [],
             'tenant_uq' => false,
             'foreign_keys' => ['gmf_fk_user_ach_achievement' => ['achievement_id', 'achievements']],
             'indexes' => ['gmf_user_ach_unique', 'gmf_user_ach_user', 'gmf_user_ach_tenant', 'gmf_user_achievements_tenant'],
@@ -99,6 +121,7 @@ final class CanonicalSchema
         'notifications' => [
             'columns' => ['id' => ['bigint', 'bigint'], 'tenant_id' => ['int', 'int'], 'user_id' => ['int', 'int'], 'kind' => ['varchar', 'nvarchar'], 'payload_json' => ['text', 'nvarchar'], 'ledger_id' => ['bigint', 'bigint'], 'created_at' => ['datetime', 'datetime'], 'shown_at' => ['datetime', 'datetime'], 'dismissed_at' => ['datetime', 'datetime']],
             'added' => [],
+            'retyped' => [],
             'tenant_uq' => false,
             'foreign_keys' => [],
             'indexes' => ['gmf_notifications_pending', 'gmf_notifications_tenant'],
@@ -106,6 +129,7 @@ final class CanonicalSchema
         'audit_log' => [
             'columns' => ['id' => ['bigint', 'bigint'], 'tenant_id' => ['int', 'int'], 'actor_user_id' => ['int', 'int'], 'action' => ['varchar', 'nvarchar'], 'target_type' => ['varchar', 'nvarchar'], 'target_id' => ['varchar', 'nvarchar'], 'subject_user_id' => ['int', 'int'], 'reason' => ['varchar', 'nvarchar'], 'before_json' => ['text', 'nvarchar'], 'after_json' => ['text', 'nvarchar'], 'ip_address' => ['varchar', 'nvarchar'], 'created_at' => ['datetime', 'datetime']],
             'added' => [],
+            'retyped' => [],
             'tenant_uq' => false,
             'foreign_keys' => [],
             'indexes' => ['gmf_audit_created', 'gmf_audit_target', 'gmf_audit_subject', 'gmf_audit_log_tenant'],
@@ -113,6 +137,7 @@ final class CanonicalSchema
         'challenges' => [
             'columns' => ['id' => ['int', 'int'], 'tenant_id' => ['int', 'int'], 'title' => ['varchar', 'nvarchar'], 'description' => ['varchar', 'nvarchar'], 'icon' => ['varchar', 'nvarchar'], 'challenge_type' => ['varchar', 'nvarchar'], 'trigger_event' => ['varchar', 'nvarchar'], 'conditions_json' => ['text', 'nvarchar'], 'target' => ['int', 'int'], 'participation' => ['varchar', 'nvarchar'], 'max_winners' => ['int', 'int'], 'start_at' => ['datetime', 'datetime'], 'end_at' => ['datetime', 'datetime'], 'reward_xp' => ['int', 'int'], 'reward_badge_id' => ['int', 'int'], 'eligibility_json' => ['text', 'nvarchar'], 'config_json' => ['text', 'nvarchar'], 'status' => ['varchar', 'nvarchar'], 'ended_at' => ['datetime', 'datetime'], 'ended_by' => ['int', 'int'], 'created_at' => ['datetime', 'datetime'], 'created_by' => ['int', 'int'], 'updated_at' => ['datetime', 'datetime'], 'updated_by' => ['int', 'int'], 'archived_at' => ['datetime', 'datetime'], 'archived_by' => ['int', 'int']],
             'added' => [],
+            'retyped' => [],
             'tenant_uq' => false,
             'foreign_keys' => [],
             'indexes' => ['gmf_challenges_status', 'gmf_challenges_tenant'],
@@ -120,6 +145,7 @@ final class CanonicalSchema
         'challenge_participants' => [
             'columns' => ['id' => ['int', 'int'], 'tenant_id' => ['int', 'int'], 'challenge_id' => ['int', 'int'], 'user_id' => ['int', 'int'], 'progress' => ['int', 'int'], 'joined_at' => ['datetime', 'datetime'], 'last_progress_at' => ['datetime', 'datetime'], 'completed_at' => ['datetime', 'datetime'], 'winner_rank' => ['int', 'int'], 'reward_ledger_id' => ['bigint', 'bigint']],
             'added' => [],
+            'retyped' => [],
             'tenant_uq' => false,
             'foreign_keys' => ['gmf_fk_participants_challenge' => ['challenge_id', 'challenges']],
             'indexes' => ['gmf_participants_unique', 'gmf_participants_winner', 'gmf_participants_user', 'gmf_challenge_participants_tenant'],
@@ -127,6 +153,7 @@ final class CanonicalSchema
         'streak_log' => [
             'columns' => ['id' => ['bigint', 'bigint'], 'tenant_id' => ['int', 'int'], 'user_id' => ['int', 'int'], 'activity_date' => ['date', 'date'], 'qualifying_event' => ['varchar', 'nvarchar'], 'created_at' => ['datetime', 'datetime']],
             'added' => [],
+            'retyped' => [],
             'tenant_uq' => false,
             'foreign_keys' => [],
             'indexes' => ['gmf_streak_day', 'gmf_streak_tenant', 'gmf_streak_log_tenant'],
@@ -134,6 +161,7 @@ final class CanonicalSchema
         'leaderboard_cache' => [
             'columns' => ['id' => ['bigint', 'bigint'], 'tenant_id' => ['int', 'int'], 'period_type' => ['varchar', 'nvarchar'], 'period_key' => ['varchar', 'nvarchar'], 'scope_type' => ['varchar', 'nvarchar'], 'scope_id' => ['int', 'int'], 'user_id' => ['int', 'int'], 'xp' => ['int', 'int'], 'rank_position' => ['int', 'int'], 'computed_at' => ['datetime', 'datetime']],
             'added' => [],
+            'retyped' => [],
             'tenant_uq' => false,
             'foreign_keys' => [],
             'indexes' => ['gmf_lb_cache_unique', 'gmf_lb_cache_rank', 'gmf_leaderboard_cache_tenant'],
@@ -141,6 +169,7 @@ final class CanonicalSchema
         'polls' => [
             'columns' => ['id' => ['int', 'int'], 'tenant_id' => ['int', 'int'], 'question' => ['varchar', 'nvarchar'], 'description' => ['varchar', 'nvarchar'], 'poll_type' => ['varchar', 'nvarchar'], 'max_selections' => ['int', 'int'], 'scale_min' => ['int', 'int'], 'scale_max' => ['int', 'int'], 'start_at' => ['datetime', 'datetime'], 'end_at' => ['datetime', 'datetime'], 'xp_reward' => ['int', 'int'], 'is_anonymous' => ['smallint', 'smallint'], 'show_results' => ['smallint', 'smallint'], 'status' => ['varchar', 'nvarchar'], 'closed_at' => ['datetime', 'datetime'], 'closed_by' => ['int', 'int'], 'created_at' => ['datetime', 'datetime'], 'created_by' => ['int', 'int'], 'updated_at' => ['datetime', 'datetime'], 'updated_by' => ['int', 'int'], 'archived_at' => ['datetime', 'datetime'], 'archived_by' => ['int', 'int']],
             'added' => [],
+            'retyped' => [],
             'tenant_uq' => false,
             'foreign_keys' => [],
             'indexes' => ['gmf_polls_status', 'gmf_polls_tenant'],
@@ -148,6 +177,7 @@ final class CanonicalSchema
         'poll_options' => [
             'columns' => ['id' => ['int', 'int'], 'tenant_id' => ['int', 'int'], 'poll_id' => ['int', 'int'], 'label' => ['varchar', 'nvarchar'], 'sort_order' => ['int', 'int']],
             'added' => [],
+            'retyped' => [],
             'tenant_uq' => false,
             'foreign_keys' => ['gmf_fk_poll_options_poll' => ['poll_id', 'polls']],
             'indexes' => ['gmf_poll_options_poll', 'gmf_poll_options_tenant'],
@@ -155,6 +185,7 @@ final class CanonicalSchema
         'poll_responses' => [
             'columns' => ['id' => ['int', 'int'], 'tenant_id' => ['int', 'int'], 'poll_id' => ['int', 'int'], 'user_id' => ['int', 'int'], 'rating' => ['int', 'int'], 'submitted_at' => ['datetime', 'datetime'], 'ledger_id' => ['bigint', 'bigint']],
             'added' => [],
+            'retyped' => [],
             'tenant_uq' => false,
             'foreign_keys' => ['gmf_fk_poll_responses_poll' => ['poll_id', 'polls']],
             'indexes' => ['gmf_poll_responses_once', 'gmf_poll_responses_user', 'gmf_poll_responses_tenant'],
@@ -162,6 +193,7 @@ final class CanonicalSchema
         'poll_response_options' => [
             'columns' => ['id' => ['int', 'int'], 'tenant_id' => ['int', 'int'], 'response_id' => ['int', 'int'], 'poll_id' => ['int', 'int'], 'option_id' => ['int', 'int']],
             'added' => [],
+            'retyped' => [],
             'tenant_uq' => false,
             'foreign_keys' => ['gmf_fk_poll_choice_response' => ['response_id', 'poll_responses'], 'gmf_fk_poll_choice_option' => ['option_id', 'poll_options']],
             'indexes' => ['gmf_poll_choice_unique', 'gmf_poll_choice_option', 'gmf_poll_response_options_tenant'],
@@ -169,6 +201,7 @@ final class CanonicalSchema
         'quizzes' => [
             'columns' => ['id' => ['int', 'int'], 'tenant_id' => ['int', 'int'], 'title' => ['varchar', 'nvarchar'], 'description' => ['varchar', 'nvarchar'], 'icon' => ['varchar', 'nvarchar'], 'pass_score' => ['int', 'int'], 'attempts_allowed' => ['int', 'int'], 'time_limit_seconds' => ['int', 'int'], 'xp_reward' => ['int', 'int'], 'perfect_bonus' => ['int', 'int'], 'reward_badge_id' => ['int', 'int'], 'show_feedback' => ['smallint', 'smallint'], 'include_in_leaderboard' => ['smallint', 'smallint'], 'start_at' => ['datetime', 'datetime'], 'end_at' => ['datetime', 'datetime'], 'status' => ['varchar', 'nvarchar'], 'created_at' => ['datetime', 'datetime'], 'created_by' => ['int', 'int'], 'updated_at' => ['datetime', 'datetime'], 'updated_by' => ['int', 'int'], 'archived_at' => ['datetime', 'datetime'], 'archived_by' => ['int', 'int']],
             'added' => [],
+            'retyped' => [],
             'tenant_uq' => false,
             'foreign_keys' => [],
             'indexes' => ['gmf_quizzes_status', 'gmf_quizzes_tenant'],
@@ -176,6 +209,7 @@ final class CanonicalSchema
         'quiz_questions' => [
             'columns' => ['id' => ['int', 'int'], 'tenant_id' => ['int', 'int'], 'quiz_id' => ['int', 'int'], 'prompt' => ['varchar', 'nvarchar'], 'question_type' => ['varchar', 'nvarchar'], 'explanation' => ['varchar', 'nvarchar'], 'points' => ['int', 'int'], 'sort_order' => ['int', 'int']],
             'added' => [],
+            'retyped' => [],
             'tenant_uq' => false,
             'foreign_keys' => ['gmf_fk_quiz_questions_quiz' => ['quiz_id', 'quizzes']],
             'indexes' => ['gmf_quiz_questions_quiz', 'gmf_quiz_questions_tenant'],
@@ -183,6 +217,7 @@ final class CanonicalSchema
         'quiz_options' => [
             'columns' => ['id' => ['int', 'int'], 'tenant_id' => ['int', 'int'], 'question_id' => ['int', 'int'], 'label' => ['varchar', 'nvarchar'], 'is_correct' => ['smallint', 'smallint'], 'sort_order' => ['int', 'int']],
             'added' => [],
+            'retyped' => [],
             'tenant_uq' => false,
             'foreign_keys' => ['gmf_fk_quiz_options_question' => ['question_id', 'quiz_questions']],
             'indexes' => ['gmf_quiz_options_question', 'gmf_quiz_options_tenant'],
@@ -190,6 +225,7 @@ final class CanonicalSchema
         'quiz_attempts' => [
             'columns' => ['id' => ['int', 'int'], 'tenant_id' => ['int', 'int'], 'quiz_id' => ['int', 'int'], 'user_id' => ['int', 'int'], 'attempt_number' => ['int', 'int'], 'status' => ['varchar', 'nvarchar'], 'started_at' => ['datetime', 'datetime'], 'submitted_at' => ['datetime', 'datetime'], 'question_count' => ['int', 'int'], 'correct_count' => ['int', 'int'], 'score_pct' => ['int', 'int'], 'passed' => ['smallint', 'smallint'], 'is_perfect' => ['smallint', 'smallint'], 'xp_awarded' => ['int', 'int'], 'ledger_id' => ['bigint', 'bigint']],
             'added' => [],
+            'retyped' => [],
             'tenant_uq' => false,
             'foreign_keys' => ['gmf_fk_quiz_attempts_quiz' => ['quiz_id', 'quizzes']],
             'indexes' => ['gmf_quiz_attempts_unique', 'gmf_quiz_attempts_user', 'gmf_quiz_attempts_tenant'],
@@ -197,6 +233,7 @@ final class CanonicalSchema
         'quiz_answers' => [
             'columns' => ['id' => ['bigint', 'bigint'], 'tenant_id' => ['int', 'int'], 'attempt_id' => ['int', 'int'], 'question_id' => ['int', 'int'], 'option_id' => ['int', 'int'], 'is_correct' => ['smallint', 'smallint']],
             'added' => [],
+            'retyped' => [],
             'tenant_uq' => false,
             'foreign_keys' => ['gmf_fk_quiz_answers_attempt' => ['attempt_id', 'quiz_attempts'], 'gmf_fk_quiz_answers_question' => ['question_id', 'quiz_questions'], 'gmf_fk_quiz_answers_option' => ['option_id', 'quiz_options']],
             'indexes' => ['gmf_quiz_answers_unique', 'gmf_quiz_answers_tenant'],

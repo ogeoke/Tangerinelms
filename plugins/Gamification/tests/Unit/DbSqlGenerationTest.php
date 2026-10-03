@@ -169,4 +169,91 @@ final class DbSqlGenerationTest extends TestCase
             }
         }
     }
+    /** A Forma-driver stand-in that records the SQL it is given. */
+    private static function recorder(): object
+    {
+        return new class {
+            /** @var list<string> */
+            public array $sql = [];
+
+            public function query($sql)
+            {
+                $this->sql[] = (string)$sql;
+                return true;
+            }
+
+            public function fetch_assoc($result)
+            {
+                return false;
+            }
+
+            public function affected_rows()
+            {
+                return 0;
+            }
+
+            public function start_transaction()
+            {
+                return true;
+            }
+
+            public function commit()
+            {
+                return true;
+            }
+
+            public function rollback()
+            {
+                return true;
+            }
+        };
+    }
+
+    public function testOnlyMaintenanceTablesAreWrittenAcrossTenants(): void
+    {
+        $driver = self::recorder();
+        $db = new Db($driver, Db::MYSQL, TenantScope::forTenant(7));
+        $db->executeAcrossTenants('UPDATE {event_outbox} SET status = :s WHERE id = :id', ['s' => 'processed', 'id' => 4]);
+        $this->assertStringNotContainsString('tenant_id', end($driver->sql), 'deliberately across tenants');
+        foreach ([
+            'UPDATE {levels} SET name = :s WHERE id = :id',
+            'DELETE FROM {xp_ledger} WHERE id = :id',
+            'UPDATE {event_outbox} SET status = :s WHERE id IN (SELECT id FROM {user_state} WHERE id = :id)',
+            'UPDATE {core_user} SET lastenter = :s WHERE idst = :id',
+            'DELETE FROM learning_gamification_rules WHERE id = :id',
+        ] as $template) {
+            try {
+                $db->executeAcrossTenants($template, ['s' => 'x', 'id' => 1]);
+                $this->fail('accepted: ' . $template);
+            } catch (\InvalidArgumentException $e) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
+    public function testClaimsSkipRowsOtherWorkersHoldOnEveryEngine(): void
+    {
+        $template = 'SELECT o.id FROM {event_outbox} o {lock} WHERE o.status = :s ORDER BY o.occurred_at, o.id';
+        $mysql = self::recorder();
+        $db = new Db($mysql, Db::MYSQL, TenantScope::forTenant(null));
+        try {
+            $db->lockAcrossTenants($template, ['s' => 'pending'], 5);
+            $this->fail('outside a transaction');
+        } catch (\LogicException $e) {
+            $this->addToAssertionCount(1);
+        }
+        $db->transaction(fn(Db $tx) => $tx->lockAcrossTenants($template, ['s' => 'pending'], 5));
+        $this->assertMatchesRegularExpression('/FROM learning_gamification_event_outbox o\s+WHERE .* ORDER BY o\.occurred_at, o\.id LIMIT 5 OFFSET 0 FOR UPDATE SKIP LOCKED$/', $mysql->sql[count($mysql->sql) - 1]);
+        $mssql = self::recorder();
+        (new Db($mssql, Db::MSSQL, TenantScope::forTenant(null)))->transaction(fn(Db $tx) => $tx->lockAcrossTenants($template, ['s' => 'pending'], 5));
+        $this->assertMatchesRegularExpression('/FROM learning_gamification_event_outbox o WITH \(UPDLOCK, READPAST, ROWLOCK\) WHERE .* OFFSET 0 ROWS FETCH NEXT 5 ROWS ONLY$/', $mssql->sql[count($mssql->sql) - 1]);
+        foreach (['SELECT o.id FROM {event_outbox} o WHERE o.status = :s ORDER BY o.id', 'SELECT l.id FROM {levels} l {lock} WHERE l.id = :s ORDER BY l.id', 'SELECT o.id FROM {event_outbox} o {lock} WHERE o.status = :s'] as $bad) {
+            try {
+                $db->transaction(fn(Db $tx) => $tx->lockAcrossTenants($bad, ['s' => 'pending'], 5));
+                $this->fail('accepted: ' . $bad);
+            } catch (\InvalidArgumentException $e) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
 }

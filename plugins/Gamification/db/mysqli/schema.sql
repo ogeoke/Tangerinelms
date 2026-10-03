@@ -205,6 +205,32 @@ CREATE TABLE IF NOT EXISTS learning_gamification_event_log (
     KEY gmf_event_log_tenant (tenant_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- learning_gamification_event_outbox: Durable delivery queue of normalised LMS events (Phase 4C): written in the LMS transaction that raised the event, processed by RuleEngine inline or by tools/process-events.php. Unique dedupe_hash = sha256(tenant + event identity). Times are UTC. status: pending | processing (leased until available_at) | processed | failed.
+CREATE TABLE IF NOT EXISTS learning_gamification_event_outbox (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id INT NULL,
+    dedupe_hash VARCHAR(64) NOT NULL,
+    event_name VARCHAR(64) NOT NULL,
+    user_id INT NOT NULL,
+    source_ref VARCHAR(191) NOT NULL,
+    occurrence VARCHAR(128) NULL,
+    raw_event VARCHAR(128) NULL,
+    fields_json VARCHAR(2000) NULL,
+    occurred_at DATETIME NOT NULL,
+    status VARCHAR(16) NOT NULL DEFAULT 'pending',
+    attempts INT NOT NULL DEFAULT 0,
+    available_at DATETIME NOT NULL,
+    lock_token VARCHAR(32) NULL,
+    last_attempt_at DATETIME NULL,
+    processed_at DATETIME NULL,
+    last_error VARCHAR(500) NULL,
+    created_at DATETIME NOT NULL,
+    UNIQUE KEY gmf_outbox_hash (dedupe_hash),
+    KEY gmf_outbox_queue (status, occurred_at),
+    KEY gmf_outbox_done (status, processed_at),
+    KEY gmf_event_outbox_tenant (tenant_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- learning_gamification_xp_ledger: Immutable reward transaction ledger. Rows are never updated or deleted; a reversal is a new row pointing at the original (reversal_of_id, unique). amount = requested signed change, applied_amount = change actually applied after the non-negative balance rule, balance_after = effective balance after this row.
 CREATE TABLE IF NOT EXISTS learning_gamification_xp_ledger (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,

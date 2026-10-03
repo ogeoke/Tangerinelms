@@ -5,7 +5,7 @@
  * (lib/lib.events.php, lib/lib.eventshandler.php, Symfony EventDispatcher)
  * with the plugin's REAL Event.php registering its listeners, so
  * Events::trigger() -> listener -> FormaEventBridge -> adapter ->
- * LmsEventDispatcher -> RuleEngine runs exactly as in the LMS. Only the
+ * LmsEventDispatcher -> event outbox -> RuleEngine runs exactly as in the LMS. Only the
  * bridge's collaborators point at the test connection.
  * Arguments: <kind> <database> <tenant|enterprise> <JSON list of
  * {event, args}> [broken]. Prints JSON: outcomes, what each trigger
@@ -58,7 +58,6 @@ try {
         $out = Events::trigger($op['event'], $args);
         $returned[] = array_keys($out) === array_keys($args);
     }
-    $lms->endRequest();
     echo json_encode(['ok' => true, 'outcomes' => $lms->outcomes(), 'returned' => $returned, 'log' => $lms->log, 'events' => (string)(new ReflectionClass('Events'))->getFileName()]);
 } catch (\Throwable $e) {
     echo json_encode(['ok' => false, 'error' => get_class($e) . ': ' . $e->getMessage()]);

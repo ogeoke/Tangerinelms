@@ -41,6 +41,7 @@ final class Db
         'xp_ledger', 'user_badges', 'user_achievements', 'notifications', 'audit_log', 'challenges',
         'challenge_participants', 'streak_log', 'leaderboard_cache', 'polls', 'poll_options', 'poll_responses',
         'poll_response_options', 'quizzes', 'quiz_questions', 'quiz_options', 'quiz_attempts', 'quiz_answers',
+        'event_outbox',
     ];
     public const TABLE_PREFIX = 'learning_gamification_';
 
@@ -63,6 +64,15 @@ final class Db
         'lms_certificate_assign' => 'certificate_assign', 'lms_aggregated_cert_assign' => 'aggregated_cert_assign',
         'lms_competence_user' => 'competence_user',
     ];
+
+    /**
+     * Operational tables that trusted maintenance code (the event outbox
+     * worker, src/Integration/Outbox) may lock and write ACROSS tenants: each
+     * row carries its own tenant_id, which the worker turns into the
+     * TenantScope it processes the row under. Nothing else may be written
+     * across tenants.
+     */
+    public const MAINTENANCE_TABLES = ['event_outbox'];
 
     /**
      * Append-only tables: no UPDATE or DELETE through Db, ever. Corrections
@@ -124,75 +134,21 @@ final class Db
     }
 
     /**
-     * Reopens Forma's request connection when the LMS has already closed it,
-     * so end-of-request work (the deferred LMS events, see
-     * Integration\LmsEventDispatcher) can run: Boot::finalize() closes the
-     * connection BEFORE PHP runs shutdown functions. Returns whether it
-     * reopened (the caller then closes it again with closeLmsConnection()).
+     * Db for trusted maintenance code without a request (the event outbox
+     * worker run from cron): Forma's connection, the same schema guard, and
+     * the Enterprise scope as a placeholder - such code works across tenants
+     * only through the *AcrossTenants helpers on MAINTENANCE_TABLES, and
+     * processes each row under its own tenant (withScope). Never use it for
+     * request-driven work.
      *
-     * Uses Forma's own connection, not a second one: the DbConn singleton,
-     * reconnected by its own driver connect() with Forma's configuration
-     * (Get::cfg db_*), exactly the call DbConn::getConnection() makes at
-     * boot - which also re-applies Forma's session setup (charset, sql_mode,
-     * timezone).
-     *
-     * @throws DbException when it cannot be reopened on the configured database
+     * @throws \Plugin\Gamification\Install\SchemaNotReadyException
      */
-    public static function reopenLmsConnection(): bool
+    public static function system(): self
     {
-        $cfg = static fn(string $key): string => (string)\FormaLms\lib\Get::cfg($key, '');
-        return self::reopenIfClosed(\FormaLms\db\DbConn::getInstance(), [
-            'host' => $cfg('db_host'), 'user' => $cfg('db_user'), 'pass' => $cfg('db_pass'), 'name' => $cfg('db_name'),
-        ]);
-    }
-
-    /** Closes Forma's request connection again (after reopenLmsConnection()). */
-    public static function closeLmsConnection(): void
-    {
-        \FormaLms\db\DbConn::getInstance()->close();
-    }
-
-    /**
-     * reopenLmsConnection() for a given Forma driver and configuration.
-     *
-     * A closed connection holds no transaction, so the plugin's transaction
-     * bookkeeping for that driver object is reset; the reopened session is
-     * new (no open transaction, Forma's session settings, this plugin's
-     * READ COMMITTED applied per transaction as always), and it must be on
-     * the configured database.
-     *
-     * @param object $conn Forma driver (Mysqli or Mssql)
-     * @param array{host: string, user: string, pass: string, name: string} $cfg
-     */
-    public static function reopenIfClosed($conn, array $cfg): bool
-    {
-        if (self::isOpen($conn)) {
-            return false;
-        }
-        self::$transactions ??= new \WeakMap();
-        unset(self::$transactions[$conn]);
-        if ($conn->connect($cfg['host'], $cfg['user'], $cfg['pass'], $cfg['name']) === false || !self::isOpen($conn)) {
-            throw new DbException('The LMS database connection could not be reopened.');
-        }
+        $conn = \FormaLms\db\DbConn::getInstance();
         $driver = self::driverOf($conn);
-        $db = new self($conn, $driver, TenantScope::forTenant(null));
-        $rows = $db->fetchAll($driver === self::MSSQL ? 'SELECT DB_NAME() AS d' : 'SELECT DATABASE() AS d');
-        if ((string)($rows[0]['d'] ?? '') !== $cfg['name']) {
-            $conn->close();
-            throw new DbException('The reopened LMS connection is not on the configured database.');
-        }
-        return true;
-    }
-
-    /** Whether a Forma driver's connection can run a statement. */
-    public static function isOpen($conn): bool
-    {
-        try {
-            $result = $conn->query('SELECT 1');
-        } catch (\Throwable $closed) {
-            return false; // mysqli: "object is already closed"; Mssql: no PDO after close()
-        }
-        return $result !== false && $result !== null;
+        \Plugin\Gamification\Install\SchemaGuard::assertReady($conn, $driver === self::MSSQL ? 'mssql' : 'mysqli');
+        return new self($conn, $driver, TenantScope::forTenant(null));
     }
 
     /** Same connection, another trusted scope (e.g. a listener acting for a learner's tenant). */
@@ -422,6 +378,90 @@ final class Db
             }
         }
         return $this->affected($this->compile($template, $params));
+    }
+
+    /**
+     * insert(), unless a row of this tenant already has the same value in
+     * the $unique column (which must carry a UNIQUE index): returns the new
+     * id, or null when the row already existed.
+     *
+     * Single statements and no transaction control, so it may run inside a
+     * transaction the LMS owns and then commits or rolls back with it. A
+     * pre-check avoids the duplicate-key error in the common case; a lost
+     * race (another connection inserted the same value meanwhile) surfaces
+     * as a duplicate-key error, recognised from the driver's message or by
+     * re-reading. MySQL's error does not end the surrounding transaction
+     * (statement rollback) and neither does SQL Server's 2627 / 2601
+     * (statement-terminating, XACT_ABORT is off).
+     *
+     * @param array<string, mixed> $row as insert()
+     */
+    public function insertIfAbsent(string $table, array $row, string $unique): ?int
+    {
+        if (!array_key_exists($unique, $row)) {
+            throw new \InvalidArgumentException('insertIfAbsent() needs the unique column\'s value.');
+        }
+        $exists = fn(): bool => $this->fetchAll('SELECT id FROM ' . self::table($table) . ' WHERE ' . $this->scope->predicate()
+            . ' AND ' . self::identifier($unique) . ' = ' . $this->literal(SqlValue::from($row[$unique]))) !== [];
+        if ($exists()) {
+            return null;
+        }
+        try {
+            return $this->insert($table, $row);
+        } catch (DbException $e) {
+            if (stripos($e->getMessage(), 'duplicate') !== false || $exists()) {
+                return null;
+            }
+            throw $e;
+        }
+    }
+
+    /**
+     * Claims rows of a MAINTENANCE table for this caller: a locking SELECT
+     * that skips rows other connections hold locked, so concurrent workers
+     * never wait for, or claim, the same row. Must run inside transaction()
+     * (the claim's short transaction); the template needs an ORDER BY and a
+     * {lock} marker after the table alias:
+     *
+     *   SELECT o.id FROM {event_outbox} o {lock} WHERE o.status = :s ORDER BY o.occurred_at, o.id
+     *
+     * MySQL 8 / MariaDB 10.6+: "... LIMIT n FOR UPDATE SKIP LOCKED";
+     * SQL Server: WITH (UPDLOCK, READPAST, ROWLOCK) + OFFSET / FETCH.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function lockAcrossTenants(string $template, array $params, int $limit): array
+    {
+        if (!$this->inTransaction()) {
+            throw new \LogicException('lockAcrossTenants() needs an open transaction.');
+        }
+        if (substr_count($template, '{lock}') !== 1) {
+            throw new \InvalidArgumentException('lockAcrossTenants() templates need exactly one {lock} marker after the table.');
+        }
+        self::requireMaintenance($template);
+        $sql = $this->compile(str_replace('{lock}', $this->driver === self::MSSQL ? 'WITH (UPDLOCK, READPAST, ROWLOCK)' : '', $template), $params);
+        $sql = $this->pagedSql($sql, $template, $limit, 0);
+        return $this->fetchAll($this->driver === self::MSSQL ? $sql : $sql . ' FOR UPDATE SKIP LOCKED');
+    }
+
+    /**
+     * An UPDATE / DELETE on MAINTENANCE tables that deliberately spans
+     * tenants (the outbox worker: claims, state changes, cleanup). Returns
+     * the number of affected rows.
+     */
+    public function executeAcrossTenants(string $template, array $params = []): int
+    {
+        self::requireMaintenance($template);
+        return $this->affected($this->compile($template, $params));
+    }
+
+    private static function requireMaintenance(string $template): void
+    {
+        preg_match_all('/\{([a-z_]+)\}/', $template, $m);
+        $tables = array_diff($m[1], ['lock']);
+        if ($tables === [] || array_diff($tables, self::MAINTENANCE_TABLES) !== []) {
+            throw new \InvalidArgumentException('Only maintenance tables may be written across tenants.');
+        }
     }
 
     // ------------------------------------------------------------------ transactions

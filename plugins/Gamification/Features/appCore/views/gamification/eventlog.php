@@ -40,8 +40,19 @@ $resultChip = static fn(array $r): string => '<span class="gmf-chip gmf-chip--do
         </div>
     </div>
 
+    <?php
+    // Event outbox of this tenant: events not yet processed by the rule engine (OutboxRepository::health).
+    $waiting = (int)($queue['pending'] ?? 0) + (int)($queue['processing'] ?? 0);
+    $queueNote = '';
+    if ($waiting > 0 || (int)($queue['failed'] ?? 0) > 0) {
+        $oldest = isset($queue['oldest_pending_at']) ? max(0, intdiv(time() - (int)strtotime($queue['oldest_pending_at'] . ' UTC'), 60)) : null;
+        $queueNote = ' <strong>Delivery queue:</strong> ' . number_format($waiting) . ' event' . ($waiting === 1 ? '' : 's') . ' waiting for the event worker'
+            . ($oldest !== null ? ' (oldest ' . number_format($oldest) . ' min)' : '')
+            . ((int)$queue['failed'] > 0 ? ', ' . number_format((int)$queue['failed']) . ' failed (see tools/process-events.php status / retry-failed)' : '') . '.';
+    }
+    ?>
     <div class="gmf-eventlog__banner">
-        <?php gmf_callout('info', '', '<strong>Diagnostic view</strong> &mdash; LMS events (sign-in, enrolment, course, learning object and test completion, certificates, competencies) as the rule engine evaluated them; the ' . number_format((int)$eventsLimit) . ' most recent are shown, and repeated deliveries of an occurrence already rewarded are grouped into one row.', ['html' => true]); ?>
+        <?php gmf_callout('info', '', '<strong>Diagnostic view</strong> &mdash; LMS events (sign-in, enrolment, course, learning object and test completion, certificates, competencies) as the rule engine evaluated them; the ' . number_format((int)$eventsLimit) . ' most recent are shown, and repeated deliveries of an occurrence already rewarded are grouped into one row.' . $queueNote, ['html' => true]); ?>
     </div>
 
     <div class="gmf-toolbar">

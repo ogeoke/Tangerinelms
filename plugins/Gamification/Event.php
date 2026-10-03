@@ -3,14 +3,18 @@
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 /*
- * LMS event integration (Phase 4A).
+ * LMS event integration (Phase 4A, delivery through the event outbox since
+ * Phase 4C).
  *
  * Every listener is the same thin call into FormaEventBridge::receive(),
  * which maps the Forma event through its adapter to a NormalizedEvent and
- * hands it to RuleEngine (directly, or deferred while the LMS has a
- * transaction open - see src/Integration/LmsEventDispatcher.php). Nothing
- * here calculates XP or reads rules, and receive() never throws into the
- * LMS action. Poll, quiz and challenge events are not connected yet.
+ * queues it in the event outbox on the LMS connection, inside the LMS's
+ * own transaction when one is open; RuleEngine then processes it in this
+ * request (outside a transaction, bounded) or in the event worker
+ * (tools/process-events.php, run from cron) - see
+ * src/Integration/LmsEventDispatcher.php. Nothing here calculates XP or
+ * reads rules, and receive() never throws into the LMS action. Poll, quiz
+ * and challenge events are not connected yet.
  */
 require_once __DIR__ . '/src/bootstrap.php';
 

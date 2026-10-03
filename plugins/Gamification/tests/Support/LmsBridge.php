@@ -6,14 +6,15 @@ use Plugin\Gamification\Infrastructure\Db;
 use Plugin\Gamification\Infrastructure\TenantScope;
 use Plugin\Gamification\Integration\Forma\FormaEventBridge;
 use Plugin\Gamification\Integration\LmsEventDispatcher;
+use Plugin\Gamification\Integration\OutboxProcessor;
 use Plugin\Gamification\Services\RuleEngine;
 
 /**
  * The production FormaEventBridge pipeline (real adapters, real
- * LmsEventDispatcher, real RuleEngine / RewardEngine / BadgeService) on a
- * test connection, with the request-level collaborators observable:
- * the tenant of the "request", the log, the shutdown hook, the reopen /
- * close of the connection.
+ * LmsEventDispatcher, real event outbox and OutboxProcessor, real
+ * RuleEngine / RewardEngine / BadgeService) on a test connection, with the
+ * request-level collaborators observable: the tenant of the "request", the
+ * log, the clocks. One LmsBridge = one LMS request.
  */
 final class LmsBridge
 {
@@ -21,39 +22,29 @@ final class LmsBridge
     public LmsEventDispatcher $dispatcher;
     /** @var list<string> */
     public array $log = [];
-    /** @var list<callable> */
-    public array $shutdown = [];
-    public int $reopened = 0;
-    public int $closed = 0;
-    /** @var list<array{0: string, 1: string}> [event name, Forma event] handed to RuleEngine */
-    public array $handled = [];
+
+    private Db $base;
+    /** @var callable(Db): RuleEngine */
+    private $engines;
+    /** @var callable|null */
+    private $deliveryClock;
 
     /**
-     * @param callable|null $scope   the request's TenantScope resolver (default: $tenant)
-     * @param callable|null $engines Db -> RuleEngine (default: the real one, UTC)
-     * @param callable|null $reopen  default: reopens $base's driver if closed (Db::reopenIfClosed)
-     * @param callable|null $clock   the application clock (default: now)
+     * @param callable|null $scope         the request's TenantScope resolver (default: $tenant)
+     * @param callable|null $engines       Db -> RuleEngine (default: the real one, PHP default timezone)
+     * @param callable|null $clock         the application clock: when Forma raised the event (default: now)
+     * @param callable|null $deliveryClock the outbox clock: queueing, leases, retries (default: now, UTC)
      */
-    public function __construct(Db $base, ?int $tenant, ?callable $scope = null, ?callable $engines = null, ?callable $reopen = null, ?callable $clock = null)
+    public function __construct(Db $base, ?int $tenant, ?callable $scope = null, ?callable $engines = null, ?callable $clock = null, ?callable $deliveryClock = null)
     {
-        $log = function (string $m): void {
-            $this->log[] = $m;
-        };
+        $this->base = $base;
+        $this->engines = $engines ?? static fn(Db $db): RuleEngine => new RuleEngine($db, null, new \DateTimeZone(date_default_timezone_get()));
+        $this->deliveryClock = $deliveryClock;
         $this->dispatcher = new LmsEventDispatcher(
             static fn(): Db => $base,
-            function () use ($reopen): bool {
-                $did = $reopen !== null ? (bool)$reopen() : false;
-                $this->reopened += $did ? 1 : 0;
-                return $did;
-            },
-            function (): void {
-                $this->closed++;
-            },
-            $engines ?? static fn(Db $db): RuleEngine => new RuleEngine($db, null, new \DateTimeZone(date_default_timezone_get())),
-            $log,
-            function (callable $flush): void {
-                $this->shutdown[] = $flush;
-            }
+            fn(Db $db): OutboxProcessor => new OutboxProcessor($db, $this->engines, $this->logger(), $this->deliveryClock),
+            $this->logger(),
+            $deliveryClock
         );
         $instances = [];
         $adapters = [];
@@ -64,7 +55,14 @@ final class LmsBridge
         }
         // The Tiga twin of the certificate event is mapped by the adapter but not registered in Event.php.
         $adapters['core.tiga.certificate_issued'] = $adapters['lms.certificate_user.assigned'];
-        $this->bridge = new FormaEventBridge($adapters, $this->dispatcher, $scope ?? static fn(): TenantScope => TenantScope::forTenant($tenant), $log, $clock);
+        $this->bridge = new FormaEventBridge($adapters, $this->dispatcher, $scope ?? static fn(): TenantScope => TenantScope::forTenant($tenant), $this->logger(), $clock);
+    }
+
+    private function logger(): callable
+    {
+        return function (string $m): void {
+            $this->log[] = $m;
+        };
     }
 
     /** Delivers a Forma event as Forma would (Events::trigger arguments). */
@@ -74,18 +72,19 @@ final class LmsBridge
         return $this;
     }
 
-    /** Runs the shutdown hook(s) the dispatcher registered (end of request). */
-    public function endRequest(): void
+    /**
+     * The event worker (tools/process-events.php) on the same connection and
+     * engines: its own clock, options and stage hook.
+     */
+    public function worker(?callable $clock = null, array $options = [], ?callable $stage = null): OutboxProcessor
     {
-        foreach ($this->shutdown as $flush) {
-            $flush();
-        }
+        return new OutboxProcessor($this->base, $this->engines, $this->logger(), $clock ?? $this->deliveryClock, $options, $stage);
     }
 
-    /** @return list<string> "event:status" of every RuleEngine result, in order */
+    /** @return list<string> "event:outcome" per normalized event, in order: RuleEngine status, or queued / already-queued */
     public function outcomes(): array
     {
-        return array_map(static fn($r) => $r->event . ':' . $r->status, $this->dispatcher->results);
+        return $this->dispatcher->outcomes;
     }
 
     /**

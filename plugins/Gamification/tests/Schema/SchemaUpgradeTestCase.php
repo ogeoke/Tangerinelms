@@ -154,6 +154,42 @@ abstract class SchemaUpgradeTestCase extends TestCase
         $this->assertSame(1, (int)$db->scalar('SELECT COUNT(*) FROM ' . self::P . 'processed_events'), 'receipts kept');
     }
 
+    private function columnType(Database $db, string $table, string $column): string
+    {
+        $sql = $db->driver() === 'mssql'
+            ? "SELECT DATA_TYPE + '(' + CAST(CHARACTER_MAXIMUM_LENGTH AS VARCHAR(10)) + ')' + IS_NULLABLE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = '" . self::P . "$table' AND COLUMN_NAME = '$column'"
+            : "SELECT CONCAT(DATA_TYPE, '(', CHARACTER_MAXIMUM_LENGTH, ')', IS_NULLABLE) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = '" . self::P . "$table' AND column_name = '$column'";
+        return strtolower((string)$db->scalar($sql));
+    }
+
+    public function testHashKeysReleasedAsCharSeekOnSqlServerAfterTheUpdateAndKeepTheirData(): void
+    {
+        $db = $this->fresh();
+        $this->runAll($db, $this->fixture($db, 'm5'), 'M5 install');
+        $this->assertSame(['char(64)no', 'char(64)yes'], [$this->columnType($db, 'processed_events', 'dedupe_hash'), $this->columnType($db, 'user_badges', 'grant_key')], 'released as CHAR(64)');
+        [$h1, $h2, $k1] = [str_repeat('a', 64), str_repeat('b', 64), str_repeat('c', 64)];
+        $this->assertNull($db->exec("INSERT INTO " . self::P . "processed_events (tenant_id, dedupe_hash, event_name, user_id, source_type, rule_id) VALUES (NULL, '$h1', 'course.completed', 42, 'rule', 7)"));
+        $this->assertNull($db->exec("INSERT INTO " . self::P . "processed_events (tenant_id, dedupe_hash, event_name, user_id, source_type, rule_id) VALUES (5, '$h2', 'course.completed', 43, 'rule', 7)"));
+        $this->assertNull($db->exec("INSERT INTO " . self::P . "badges (tenant_id, name) VALUES (NULL, 'Kept')"));
+        $badge = (int)$db->scalar('SELECT MAX(id) FROM ' . self::P . 'badges');
+        $this->assertNull($db->exec("INSERT INTO " . self::P . "user_badges (tenant_id, user_id, badge_id, grant_seq, grant_key) VALUES (NULL, 42, $badge, 1, '$k1')"));
+        $this->assertNull($db->exec("INSERT INTO " . self::P . "user_badges (tenant_id, user_id, badge_id, grant_seq, grant_key) VALUES (NULL, 42, $badge, 2, NULL)"));
+        $this->assertSame([], $this->installer($db)->check(), 'the released type is accepted before the update');
+
+        $this->installed($db, 'update from M5');
+        $expected = $db->driver() === 'mssql' ? ['nvarchar(64)no', 'nvarchar(64)yes'] : ['char(64)no', 'char(64)yes'];
+        $this->assertSame($expected, [$this->columnType($db, 'processed_events', 'dedupe_hash'), $this->columnType($db, 'user_badges', 'grant_key')], 'SQL Server: NVARCHAR(64), nullability kept; MySQL unchanged');
+        $this->assertTrue($this->hasIndex($db, 'processed_events', 'gmf_processed_hash'));
+        $this->assertTrue($this->hasIndex($db, 'user_badges', 'gmf_user_badges_key'));
+        $this->assertSame([$h1, $h2], array_map('trim', array_column($db->rows('SELECT dedupe_hash FROM ' . self::P . 'processed_events ORDER BY dedupe_hash'), 'dedupe_hash')), 'receipts kept');
+        $this->assertSame($k1, trim((string)$db->scalar('SELECT grant_key FROM ' . self::P . "user_badges WHERE grant_seq = 1")), 'grant identity kept');
+        $this->assertNotNull($db->exec("INSERT INTO " . self::P . "processed_events (tenant_id, dedupe_hash, event_name, user_id, source_type, rule_id) VALUES (NULL, '$h1', 'course.completed', 42, 'rule', 7)"), 'receipt uniqueness still enforced');
+        $this->assertNotNull($db->exec("INSERT INTO " . self::P . "user_badges (tenant_id, user_id, badge_id, grant_seq, grant_key) VALUES (NULL, 42, $badge, 3, '$k1')"), 'grant key uniqueness still enforced');
+        $this->assertNull($db->exec("INSERT INTO " . self::P . "user_badges (tenant_id, user_id, badge_id, grant_seq, grant_key) VALUES (NULL, 42, $badge, 4, NULL)"), 'several manual (keyless) grants still allowed');
+        $this->installed($db, 'second update: a no-op');
+        $this->assertSame(2, (int)$db->scalar('SELECT COUNT(*) FROM ' . self::P . 'processed_events'));
+    }
+
     // ------------------------------------------------------------------ a foreign schema (the failed real install)
 
     public function testAForeignSchemaIsRefusedBeforeAnythingRunsThenQuarantinedAndInstalled(): void

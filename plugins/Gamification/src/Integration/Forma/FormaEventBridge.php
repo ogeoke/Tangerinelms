@@ -5,13 +5,15 @@ namespace Plugin\Gamification\Integration\Forma;
 use Plugin\Gamification\Infrastructure\Db;
 use Plugin\Gamification\Infrastructure\TenantScope;
 use Plugin\Gamification\Integration\LmsEventDispatcher;
+use Plugin\Gamification\Integration\OutboxProcessor;
 use Plugin\Gamification\Integration\PendingEvent;
 use Plugin\Gamification\Services\RuleEngine;
 
 /**
  * The plugin's single entry point for Forma events (registered in
  * Event.php): Forma event -> adapter capture -> PendingEvent (with the
- * request's TenantScope) -> LmsEventDispatcher.
+ * request's TenantScope) -> LmsEventDispatcher (normalize -> event outbox
+ * -> RuleEngine, inline or by the event worker).
  *
  * receive() never throws: a Gamification failure is logged and never
  * breaks the LMS action that raised the event.
@@ -80,15 +82,8 @@ final class FormaEventBridge
                 $adapters,
                 new LmsEventDispatcher(
                     static fn(): Db => Db::current(),
-                    static fn(): bool => Db::reopenLmsConnection(),
-                    static function (): void {
-                        Db::closeLmsConnection();
-                    },
-                    static fn(Db $db): RuleEngine => new RuleEngine($db),
-                    $log,
-                    static function (callable $flush): void {
-                        register_shutdown_function($flush);
-                    }
+                    static fn(Db $db): OutboxProcessor => new OutboxProcessor($db, static fn(Db $scoped): RuleEngine => new RuleEngine($scoped), $log),
+                    $log
                 ),
                 static fn(): TenantScope => TenantScope::current(),
                 $log

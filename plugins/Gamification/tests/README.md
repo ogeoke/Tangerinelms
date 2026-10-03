@@ -38,7 +38,19 @@ Suites (`--testsuite unit|schema|infrastructure`):
 
 `unit` also holds `CoreEventContractTest`. It checks on the Forma core source that every `learning_courseuser` INSERT raises `lms.course_user.created`, that approvals are announced after they are saved, and that `core.user.logged_in` fires once per complete authentication (password, verified OTP, new SSO session). It also checks that core never names Gamification.
 
-Performance measurement (`MysqlLmsEventPerformanceTest`, `MssqlLmsEventPerformanceTest`) is skipped unless `GMF_PERF=1`. It prints the queries, writes and time Gamification adds per LMS event, and for 1,000 enrolments in one LMS transaction:
+Since Phase 4C the LMS events go through the event outbox. `LmsEventIntegrationTestCase` also covers:
+- the enqueue joining the LMS transaction (rollback leaves no row, commit is rewarded once);
+- uniqueness (incl. Enterprise NULL);
+- the worker's lease recovery after a crash before processing;
+- a crash after the reward (retried as a duplicate: XP only, badge only, XP + badge paid once);
+- transient backoff, max attempts, poison and rejected rows, manual retry;
+- a stale worker, a failed rule, the inline budget;
+- frequency windows with delayed processing (Monday 23:59 processed Tuesday 00:05);
+- mixed tenants in one batch;
+- 1, 2 and 4 concurrent worker processes (`Support/grant-worker.php`, operation `outbox`);
+- retention cleanup.
+
+Performance measurement (`MysqlLmsEventPerformanceTest`, `MssqlLmsEventPerformanceTest`) is skipped unless `GMF_PERF=1`. It prints the queries, writes and time Gamification adds per LMS event. It also measures 1,000 enrolments in one LMS transaction (what the request pays to queue them, and what the worker pays to drain them) and a 10,000-event queue (claim, health, one bounded worker run):
 
 ```bash
 GMF_PERF=1 GMF_TEST_MYSQL=... php plugins/Gamification/tests/vendor/bin/phpunit -c plugins/Gamification/phpunit.xml.dist plugins/Gamification/tests/Infrastructure/MysqlLmsEventPerformanceTest.php

@@ -332,8 +332,11 @@ class GamificationAdmController extends AdmController
     public function eventlog()
     {
         // Real event log of this tenant (Phase 4A): the most recent entries, filtered client-side.
-        $events = (new \Plugin\Gamification\Admin\EventLogPresenter(\Plugin\Gamification\Infrastructure\Db::current()))->rows();
-        $this->render('eventlog', ['gmfTitle' => 'Event Log', 'gmfSubtitle' => 'Raw LMS events captured by the Gamification plugin for diagnostics and rule evaluation.', 'active' => 'eventlog', 'events' => $events, 'eventsLimit' => \Plugin\Gamification\Admin\EventLogPresenter::LIMIT, 'eventsPerPage' => 8]);
+        $db = \Plugin\Gamification\Infrastructure\Db::current();
+        $events = (new \Plugin\Gamification\Admin\EventLogPresenter($db))->rows();
+        // Delivery health of this tenant's event outbox (Phase 4C): what still waits for the event worker.
+        $queue = (new \Plugin\Gamification\Repositories\OutboxRepository($db))->health(new \DateTimeImmutable('now', new \DateTimeZone('UTC')), $db->scope());
+        $this->render('eventlog', ['gmfTitle' => 'Event Log', 'gmfSubtitle' => 'Raw LMS events captured by the Gamification plugin for diagnostics and rule evaluation.', 'active' => 'eventlog', 'events' => $events, 'eventsLimit' => \Plugin\Gamification\Admin\EventLogPresenter::LIMIT, 'eventsPerPage' => 8, 'queue' => $queue]);
     }
 
     /**

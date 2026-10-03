@@ -1,0 +1,113 @@
+<?php
+
+/*
+ * Gamification event worker: processes the event outbox
+ * (learning_gamification_event_outbox) - the LMS events that were queued
+ * inside an LMS transaction (bulk enrolments, enrolment rules, course
+ * paths), beyond a request's inline limit, or that failed and wait for a
+ * retry. Run from the LMS root, from cron, e.g. every minute:
+ *
+ *   * * * * * cd /path/to/lms && php plugins/Gamification/tools/process-events.php run >> /var/log/gamification-events.log 2>&1
+ *
+ * Commands (default: run):
+ *
+ *   run [--limit=500] [--max-runtime=50] [--batch=25] [--tenant=<id>|enterprise]
+ *       Claims due events (oldest first) in batches and hands each to
+ *       RuleEngine under the event's own tenant, until --limit events were
+ *       claimed, --max-runtime seconds passed or nothing is due. Then
+ *       removes up to 1,000 rows past retention (see cleanup). Bounded:
+ *       safe to start every minute, and several workers may run at once
+ *       (each row has one owner at a time).
+ *
+ *   status [--tenant=...]
+ *       Rows per status, the oldest pending event, expired leases.
+ *
+ *   retry-failed [--id=<row id>] [--tenant=...]
+ *       Puts terminal failures back to pending with a fresh attempt budget:
+ *       the same rows, the same event identity.
+ *
+ *   cleanup [--processed-days=14] [--failed-days=90]
+ *       Deletes processed rows older than --processed-days and failed rows
+ *       older than --failed-days (0 keeps failed rows), in batches. Pending
+ *       and processing rows are never deleted.
+ *
+ * Only events already validated and stored in the outbox can be processed:
+ * no option injects an event, a learner, XP or a badge. --tenant only
+ * narrows which stored rows are considered. Output: one JSON line.
+ * Exit status: 0 done, 1 failure (e.g. the plugin schema is not installed
+ * or not up to date), 2 usage error.
+ * See Docs/gamification-plan.md, "Phase 4C - Persistent event outbox".
+ */
+
+if (PHP_SAPI !== 'cli') {
+    exit('Command line only.');
+}
+
+define('IN_FORMA', true);
+define('_deeppath_', '');
+require dirname(__DIR__, 3) . '/base.php';
+require _lib_ . '/lib.bootstrap.php';
+Boot::init(BOOT_UTILITY);
+require_once dirname(__DIR__) . '/src/bootstrap.php';
+
+use Plugin\Gamification\Infrastructure\Db;
+use Plugin\Gamification\Infrastructure\TenantScope;
+use Plugin\Gamification\Integration\OutboxProcessor;
+use Plugin\Gamification\Repositories\OutboxRepository;
+use Plugin\Gamification\Services\RuleEngine;
+
+$usage = static function (string $why): void {
+    fwrite(STDERR, $why . "\nUsage: php plugins/Gamification/tools/process-events.php [run|status|retry-failed|cleanup] [--limit=N] [--max-runtime=S] [--batch=N] [--tenant=ID|enterprise] [--id=N] [--processed-days=N] [--failed-days=N]\n");
+    exit(2);
+};
+
+$command = 'run';
+$opts = [];
+foreach (array_slice($argv, 1) as $arg) {
+    if (preg_match('/^--(limit|max-runtime|batch|id|processed-days|failed-days)=(\d{1,9})$/', $arg, $m)) {
+        $opts[$m[1]] = (int)$m[2];
+    } elseif (preg_match('/^--tenant=([1-9]\d{0,9}|enterprise)$/', $arg, $m)) {
+        $opts['tenant'] = $m[1];
+    } elseif (in_array($arg, ['run', 'status', 'retry-failed', 'cleanup'], true)) {
+        $command = $arg;
+    } else {
+        $usage('Unknown argument: ' . $arg);
+    }
+}
+$only = isset($opts['tenant']) ? TenantScope::forTenant($opts['tenant'] === 'enterprise' ? null : (int)$opts['tenant']) : null;
+$now = static fn(): \DateTimeImmutable => new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+$log = static function (string $message): void {
+    error_log('[Gamification] ' . $message);
+};
+
+try {
+    $db = Db::system();
+    $outbox = new OutboxRepository($db);
+    $cleanup = static function () use ($outbox, $now, $opts): int {
+        $failedDays = $opts['failed-days'] ?? 90;
+        return $outbox->cleanup(
+            $now()->modify('-' . max(1, $opts['processed-days'] ?? 14) . ' days'),
+            $failedDays > 0 ? $now()->modify('-' . $failedDays . ' days') : null
+        );
+    };
+    switch ($command) {
+        case 'run':
+            $processor = new OutboxProcessor($db, static fn(Db $scoped): RuleEngine => new RuleEngine($scoped), $log, $now);
+            $out = $processor->run(max(1, $opts['limit'] ?? 500), (float)max(1, $opts['max-runtime'] ?? 50), max(1, min(500, $opts['batch'] ?? OutboxProcessor::BATCH)), $only);
+            $out['cleaned'] = $cleanup();
+            break;
+        case 'status':
+            $out = $outbox->health($now(), $only);
+            break;
+        case 'retry-failed':
+            $out = ['reset' => $outbox->retryFailed($now(), $opts['id'] ?? null, $only)];
+            break;
+        default:
+            $out = ['deleted' => $cleanup()];
+    }
+    echo json_encode(['command' => $command, 'at' => $now()->format('Y-m-d\TH:i:s\Z')] + $out, JSON_UNESCAPED_SLASHES), "\n";
+    exit(0);
+} catch (\Throwable $e) {
+    fwrite(STDERR, '[Gamification] event worker: ' . $e->getMessage() . "\n");
+    exit(1);
+}

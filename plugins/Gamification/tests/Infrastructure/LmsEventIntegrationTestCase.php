@@ -68,7 +68,7 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
 
     private function lms(?int $tenant, array $o = []): LmsBridge
     {
-        return new LmsBridge(self::db(null), $tenant, $o['scope'] ?? null, $o['engines'] ?? null, $o['reopen'] ?? null, $o['clock'] ?? null);
+        return new LmsBridge(self::db(null), $tenant, $o['scope'] ?? null, $o['engines'] ?? null, $o['clock'] ?? null, $o['delivery'] ?? null);
     }
 
     private function rule(?int $tenant, string $event, int $xp = 10, array $o = []): int
@@ -124,8 +124,8 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
         $this->assertSame(['user.login:rewarded'], $lms->outcomes());
         $this->assertSame(["user.login|$u|login|login:20260930080000"], $this->identities($lms), 'occurrence = the persisted sign-in time');
         $lms->deliver('core.user.logged_in', ['user' => ['__user' => $u]]);
-        $this->assertCount(1, $lms->outcomes(), 'the same identity is not handed to RuleEngine twice in one request');
-        $this->assertSame(['user.login:duplicate'], $this->lms($t)->deliver('core.user.logged_in', ['user' => ['__user' => $u]])->outcomes(), 'a reload / redelivery is a duplicate');
+        $this->assertSame(['user.login:rewarded', 'user.login:already-queued'], $lms->outcomes(), 'the same identity is queued once');
+        $this->assertSame(['user.login:already-queued'], $this->lms($t)->deliver('core.user.logged_in', ['user' => ['__user' => $u]])->outcomes(), 'a reload / redelivery: the occurrence is already in the outbox');
         self::sql("UPDATE core_user SET lastenter = '2026-09-30 09:30:00' WHERE idst = $u");
         $this->assertSame(['user.login:rewarded'], $this->lms($t)->deliver('core.user.logged_in', ['user' => ['__user' => $u]])->outcomes(), 'a new sign-in');
         $this->assertSame([2, 20], [$this->ledger($t, $u), $this->balance($t, $u)]);
@@ -157,7 +157,7 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
         $lms = $this->lms($t)->deliver('lms.course_user.created', $payload($u));
         $this->assertSame(['course.enrolled:rewarded'], $lms->outcomes());
         $this->assertSame(["course.enrolled|$u|course:$c|enrolled:20260930100000"], $this->identities($lms));
-        $this->assertSame(['course.enrolled:duplicate'], $this->lms($t)->deliver('lms.course_user.created', $payload($u))->outcomes());
+        $this->assertSame(['course.enrolled:already-queued'], $this->lms($t)->deliver('lms.course_user.created', $payload($u))->outcomes());
         $this->assertSame([], $this->lms($t)->deliver('lms.course_user.created', $payload($teacher, 6))->outcomes(), 'not a learner');
         $this->assertSame([], $this->lms($t)->deliver('lms.course_user.created', $payload($waiting, 3, 1))->outcomes(), 'waiting for approval');
         $this->assertSame([], $this->lms($t)->deliver('lms.course_user.created', $payload($waiting))->outcomes(), 'the persisted row is still waiting');
@@ -185,7 +185,7 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
             $this->assertSame([], $this->lms($t)->deliver('lms.course_user.updated', ['id_user' => $u, 'id_course' => $c, 'new_data' => $data])->outcomes(), json_encode($data));
         }
         // The variant without a previous status resolves to the same persisted completion.
-        $this->assertSame(['course.completed:duplicate'], $this->lms($t)->deliver('lms.course_user.updated', ['id_user' => $u, 'id_course' => $c, 'new_data' => ['status' => 2, 'date_complete' => '2026-09-30 12:00:00']])->outcomes());
+        $this->assertSame(['course.completed:already-queued'], $this->lms($t)->deliver('lms.course_user.updated', ['id_user' => $u, 'id_course' => $c, 'new_data' => ['status' => 2, 'date_complete' => '2026-09-30 12:00:00']])->outcomes());
         // updateUserStatusInCourse with a list of users: one event per learner.
         $this->assertSame(['course.completed:rewarded', 'course.completed:rewarded'], $this->lms($t)->deliver('lms.course_user.updated', ['id_user' => [$a, $b], 'id_course' => $c, 'new_data' => ['status' => 2, 'prev_status' => 1, 'new_date_complete' => '']])->outcomes());
         $this->assertSame([], $this->lms($t)->deliver('lms.course_user.updated', ['id_user' => $notDone, 'id_course' => $c, 'new_data' => ['status' => 2, 'prev_status' => 1]])->outcomes(), 'the persisted enrolment is not completed');
@@ -211,7 +211,7 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
         $this->assertSame(1, $this->rows('user_badges', 'tenant_id = :t AND user_id = :u', ['t' => $t, 'u' => $u]), 'one badge (max 1)');
         $this->assertSame([1, 40], [$this->ledger($t, $u), $this->balance($t, $u)], 'XP only from the rule that awards XP; no 0-XP ledger row');
         $this->assertSame(2, $this->rows('processed_events', 'tenant_id = :t AND user_id = :u AND source_type = :s', ['t' => $t, 'u' => $u, 's' => 'rule_run']), 'one execution record per applied rule');
-        $this->assertSame(['course.completed:duplicate'], $deliver()->outcomes(), 'redelivery: no second grant, no second execution');
+        $this->assertSame(['course.completed:already-queued'], $deliver()->outcomes(), 'redelivery: no second grant, no second execution');
         $this->assertSame([1, 1, 2], [$this->rows('user_badges', 'tenant_id = :t AND user_id = :u', ['t' => $t, 'u' => $u]), $this->ledger($t, $u), $this->rows('processed_events', 'tenant_id = :t AND user_id = :u AND source_type = :s', ['t' => $t, 'u' => $u, 's' => 'rule_run'])]);
         $this->assertNotNull($both);
         $granted = array_values(array_filter((new \Plugin\Gamification\Admin\EventLogPresenter(self::db($t)))->rows(), static fn($r) => $r['result']['status'] === 'granted'));
@@ -253,7 +253,7 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
         $this->assertSame([], $this->lms($t)->deliver('lms.lo_user.updated', $event('scormorg', 'completed', 'games'))->outcomes(), 'not a course LO');
         $this->assertSame([], $this->lms($t)->deliver('lms.lo_user.updated', $event('scormorg', 'completed', 'course_lo', $v))->outcomes(), 'the tracking row belongs to another learner');
         $this->assertSame([], $this->lms($t)->deliver('lms.lo_user.updated', ['id_reference' => $lo, 'id_user' => $u, 'new_data' => ['last_complete' => '2026-09-30 13:05:00']])->outcomes(), 'status-less variant');
-        $this->assertSame(['lo.completed:duplicate'], $this->lms($t)->deliver('lms.lo_user.updated', $event('scormorg', 'completed'))->outcomes(), 'every later update of a completed LO is the same occurrence');
+        $this->assertSame(['lo.completed:already-queued'], $this->lms($t)->deliver('lms.lo_user.updated', $event('scormorg', 'completed'))->outcomes(), 'every later update of a completed LO is the same occurrence');
         // A first visit that completes at once creates the tracking row as completed (lms.lo_user.created).
         [$link, $linkTrack] = [self::id(), self::id()];
         self::sql("INSERT INTO learning_organization (idOrg, idCourse, objectType) VALUES ($link, $c, 'link')");
@@ -261,7 +261,7 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
         $created = ['id_reference' => $link, 'id_user' => $u, 'object_type' => 'link', 'id_track' => $linkTrack, 'environment' => 'course_lo', 'data' => ['firstAttempt' => '2026-09-30 14:00:00', 'dateAttempt' => '2026-09-30 14:00:00', 'status' => 'completed']];
         $this->assertSame(['lo.completed:rewarded'], $this->lms($t)->deliver('lms.lo_user.created', $created)->outcomes());
         $this->assertSame([], $this->lms($t)->deliver('lms.lo_user.created', ['data' => ['status' => 'in-progress']] + $created)->outcomes(), 'created in progress');
-        $this->assertSame(['lo.completed:duplicate'], $this->lms($t)->deliver('lms.lo_user.updated', ['new_data' => ['status' => 'completed']] + $created)->outcomes(), 'created, then updated: one occurrence');
+        $this->assertSame(['lo.completed:already-queued'], $this->lms($t)->deliver('lms.lo_user.updated', ['new_data' => ['status' => 'completed']] + $created)->outcomes(), 'created, then updated: one occurrence');
         $this->assertSame(5, $this->ledger($t, $u));
         // The adapter's normalized fields.
         $fields = (new LearningObjectCompletionEventAdapter())->normalize(['user_id' => $u, 'lo_id' => $lo, 'track_id' => $track, 'object_type' => 'scormorg'], new LmsSourceRepository(self::db(null)), new \DateTimeImmutable())[0]->fields();
@@ -297,8 +297,8 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
         $this->assertSame(['test.completed:rewarded', 'test.passed:rewarded'], $second->outcomes());
         $this->assertSame(["test.completed|$u|test:$test|track:$track:attempt:2", "test.passed|$u|test:$test|track:$track:attempt:2"], $this->identities($second));
         $second->deliver('lms.test.complete', $payload);
-        $this->assertCount(2, $second->outcomes(), 'the second dispatch of the same attempt in the request');
-        $this->assertSame(['test.completed:duplicate', 'test.passed:duplicate'], $this->lms($t)->deliver('lms.test.complete', $payload)->outcomes(), 'reopening the test page later');
+        $this->assertSame(['test.completed:rewarded', 'test.passed:rewarded', 'test.completed:already-queued', 'test.passed:already-queued'], $second->outcomes(), 'the second dispatch of the same attempt in the request');
+        $this->assertSame(['test.completed:already-queued', 'test.passed:already-queued'], $this->lms($t)->deliver('lms.test.complete', $payload)->outcomes(), 'reopening the test page later');
         $this->assertSame([3, 5 + 5 + 50], [$this->ledger($t, $u), $this->balance($t, $u)]);
         $this->assertSame([], $this->lms($t)->deliver('lms.test.complete', ['object_test' => ['__test' => $test], 'idst' => self::learner($t, 5)])->outcomes(), 'no attempt of this learner');
         $this->assertSame([], $this->lms($t)->deliver('lms.test.complete', ['object_test' => 'x', 'idst' => $u])->outcomes(), 'invalid payload');
@@ -345,12 +345,12 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
         $lms = $this->lms($t)
             ->deliver('lms.certificate_user.assigned', ['id_user' => $u, 'id_certificate' => $cert, 'new_data' => ['on_date' => '2026-09-30 15:00:00', 'cert_file' => 'x.pdf']])
             ->deliver(CertificateEarnedEventAdapter::TIGA_EVENT, ['userIdst' => $u, 'certificateId' => $cert, 'courseId' => $c]);
-        $this->assertSame(['certificate.earned:rewarded'], $lms->outcomes(), 'one logical certificate.earned');
+        $this->assertSame(['certificate.earned:rewarded', 'certificate.earned:already-queued'], $lms->outcomes(), 'one logical certificate.earned');
         $this->assertSame(["certificate.earned|$u|certificate:$cert|course:$c"], $this->identities($lms));
-        $this->assertSame(['certificate.earned:duplicate'], $this->lms($t)->deliver(CertificateEarnedEventAdapter::TIGA_EVENT, ['userIdst' => $u, 'certificateId' => $cert, 'courseId' => $c])->outcomes(), 'the Tiga twin alone: the same identity');
+        $this->assertSame(['certificate.earned:already-queued'], $this->lms($t)->deliver(CertificateEarnedEventAdapter::TIGA_EVENT, ['userIdst' => $u, 'certificateId' => $cert, 'courseId' => $c])->outcomes(), 'the Tiga twin alone: the same identity');
         // Re-issue (new file / date): the same assignment, a duplicate.
         self::sql("UPDATE learning_certificate_assign SET on_date = '2026-10-02 09:00:00' WHERE id_user = $u AND id_certificate = $cert");
-        $this->assertSame(['certificate.earned:duplicate'], $this->lms($t)->deliver('lms.certificate_user.assigned', ['id_user' => $u, 'id_certificate' => $cert, 'new_data' => ['on_date' => '2026-10-02 09:00:00']])->outcomes());
+        $this->assertSame(['certificate.earned:already-queued'], $this->lms($t)->deliver('lms.certificate_user.assigned', ['id_user' => $u, 'id_certificate' => $cert, 'new_data' => ['on_date' => '2026-10-02 09:00:00']])->outcomes());
         $agg = $this->lms($t)->deliver('lms.certificate_user.assigned', ['id_user' => $v, 'id_certificate' => $aggCert, 'new_data' => ['on_date' => '2026-09-30 15:30:00']]);
         $this->assertSame(["certificate.earned|$v|certificate:$aggCert|association:$assoc"], $this->identities($agg), 'course path certificate');
         $this->assertSame([], $this->lms($t)->deliver('lms.certificate_user.assigned', ['id_user' => $u, 'id_certificate' => $cert, 'new_data' => ['on_date' => '2026-01-01 00:00:00']])->outcomes(), 'no assignment issued at that time');
@@ -378,13 +378,32 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
         $ids = $this->identities($lms);
         $this->assertCount(20, array_unique($ids));
         $this->assertSame("competency.earned|1100|competency:$q|", $ids[0]);
-        $this->assertSame(array_fill(0, 20, 'competency.earned:duplicate'), $this->lms($t)->deliver('core.competence_user.assigned', ['id_competence' => $q, 'users' => $users])->outcomes());
+        $this->assertSame(array_fill(0, 20, 'competency.earned:already-queued'), $this->lms($t)->deliver('core.competence_user.assigned', ['id_competence' => $q, 'users' => $users])->outcomes());
         $this->assertSame(20, (int)self::db($t)->scalar('SELECT COUNT(*) AS n FROM {xp_ledger} WHERE {tenant} AND user_id BETWEEN 1100 AND 1122'));
     }
 
-    // ------------------------------------------------------------------ transactions, order, deferral
+    // ------------------------------------------------------------------ transactions and the event outbox
 
-    public function testInsideAnLmsTransactionEventsWaitAndKeepTheirOrder(): void
+    private function outboxRows(?int $tenant, ?string $status = null): int
+    {
+        $where = $tenant === null ? 'tenant_id IS NULL' : 'tenant_id = ' . $tenant;
+        return (int)self::db(null)->selectAcrossTenants('SELECT COUNT(*) AS n FROM {event_outbox} o WHERE o.' . $where . ($status === null ? '' : ' AND o.status = :s'), $status === null ? [] : ['s' => $status])[0]['n'];
+    }
+
+    private function outboxRow(?int $tenant, string $event): array
+    {
+        $where = $tenant === null ? 'o.tenant_id IS NULL' : 'o.tenant_id = ' . $tenant;
+        $row = self::db(null)->selectAcrossTenants('SELECT o.* FROM {event_outbox} o WHERE ' . $where . ' AND o.event_name = :e ORDER BY o.id DESC', ['e' => $event], 1)[0] ?? null;
+        $this->assertNotNull($row, "an outbox row for $event");
+        return $row;
+    }
+
+    private static function at(string $utc): callable
+    {
+        return static fn(): \DateTimeImmutable => new \DateTimeImmutable($utc, new \DateTimeZone('UTC'));
+    }
+
+    public function testInsideAnLmsTransactionEventsAreQueuedWithTheLmsWorkAndTheWorkerProcessesThem(): void
     {
         $t = self::freshTenant();
         $u = self::learner($t);
@@ -399,113 +418,437 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
         $this->enrol($u, $c);
         $lms->deliver('lms.course_user.created', ['id_user' => $u, 'id_course' => $c, 'level' => 3, 'waiting' => 0]);
         $lms->deliver('lms.course_user.created', ['id_user' => $u, 'id_course' => $c, 'level' => 3, 'waiting' => 0]);
-        $this->assertSame([[], 2], [$lms->outcomes(), $lms->dispatcher->pending()], 'deferred: the LMS transaction is open');
-        $this->assertCount(1, array_filter($lms->log, static fn($m) => str_contains($m, 'Deferred until the LMS transaction ends')), 'logged once per request, not per event');
+        $this->assertSame(['course.enrolled:queued', 'course.enrolled:already-queued'], $lms->outcomes(), 'queued in the LMS transaction (normalized from what it wrote), not processed');
+        $this->assertTrue(self::db(null)->connectionInTransaction(), 'the LMS transaction is still open: the outbox INSERT joined it, nothing committed it');
+        $this->assertCount(1, array_filter($lms->log, static fn($m) => str_contains($m, 'Queued for the event worker')), 'logged once per request, not per event');
         $driver->commit();
+        $this->assertSame([1, 0], [$this->outboxRows($t, 'pending'), $this->ledger($t)], 'committed with the enrolment; no reward yet');
+        // Outside a transaction: processed inline, in the request.
         self::sql("INSERT INTO learning_organization (idOrg, idCourse, objectType) VALUES ($lo, $c, 'htmlpage')");
         self::sql("INSERT INTO learning_commontrack (idReference, idUser, idTrack, objectType, dateAttempt, status, first_complete) VALUES ($lo, $u, $track, 'htmlpage', '2026-09-30 13:00:00', 'completed', '2026-09-30 13:00:00')");
         $lms->deliver('lms.lo_user.updated', ['id_reference' => $lo, 'id_user' => $u, 'object_type' => 'htmlpage', 'id_track' => $track, 'environment' => 'course_lo', 'new_data' => ['status' => 'completed']]);
         self::sql("UPDATE learning_courseuser SET status = 2, date_complete = '2026-09-30 13:01:00' WHERE idUser = $u AND idCourse = $c");
         $lms->deliver('lms.course_user.updated', ['id_user' => $u, 'id_course' => $c, 'new_data' => ['status' => 2, 'prev_status' => 1]]);
-        $this->assertSame(['course.enrolled:rewarded', 'lo.completed:rewarded', 'course.completed:rewarded'], $lms->outcomes(), 'insertion order kept');
-        $this->assertSame(0, $lms->dispatcher->pending());
-        $lms->endRequest();
-        $this->assertSame(3, $this->ledger($t, $u));
+        $this->assertSame(['lo.completed:rewarded', 'course.completed:rewarded'], array_slice($lms->outcomes(), 2));
+        // The worker processes the enrolment queued in the transaction.
+        $stats = $lms->worker()->run(100, 10.0, 25, TenantScope::forTenant($t));
+        $this->assertSame([1, 1, 0, 0], [$stats['claimed'], $stats['processed'], $stats['retried'], $stats['failed']]);
+        $this->assertSame([3, 3, 0], [$this->ledger($t, $u), $this->outboxRows($t, 'processed'), $this->outboxRows($t, 'pending')]);
+        $this->assertSame(0, $lms->worker()->run(100, 10.0, 25, TenantScope::forTenant($t))['claimed'], 'nothing left');
+        // An inline budget: the rest of a large burst waits for the worker.
+        $this->assertSame(25, \Plugin\Gamification\Integration\LmsEventDispatcher::INLINE_LIMIT);
     }
 
-    public function testRolledBackLmsWorkYieldsNoEventAndAnOpenTransactionIsNeverJoined(): void
+    public function testRolledBackLmsWorkLeavesNoOutboxRowAndCommittedWorkIsRewardedOnce(): void
     {
         $t = self::freshTenant();
         $u = self::learner($t);
         $c = $this->course();
         $this->rule($t, 'course.enrolled', 10);
         $driver = self::$connection->driver;
-        // Rolled back: processed at the end of the request against committed data - nothing there.
+        $enrolment = ['id_user' => $u, 'id_course' => $c, 'level' => 3, 'waiting' => 0];
+        // Rolled back: the outbox row goes with the enrolment.
         $lms = $this->lms($t);
         $driver->start_transaction();
         $this->enrol($u, $c);
-        $lms->deliver('lms.course_user.created', ['id_user' => $u, 'id_course' => $c, 'level' => 3, 'waiting' => 0]);
+        $lms->deliver('lms.course_user.created', $enrolment);
+        $this->assertSame(['course.enrolled:queued'], $lms->outcomes());
+        $this->assertSame(1, $this->outboxRows($t), 'visible inside the LMS transaction');
         $driver->rollback();
-        $this->assertCount(1, $lms->shutdown, 'one shutdown hook');
-        $lms->endRequest();
-        $this->assertSame([[], 0], [$lms->outcomes(), $this->ledger($t)]);
-        // Still open at the end of the request (the request died before commit): dropped, logged, never joined.
+        $this->assertSame([0, 0, 0], [$this->outboxRows($t), $this->ledger($t), $this->rows('event_log', 'tenant_id = :t', ['t' => $t])], 'no row, no reward, no Event Log record');
+        $this->assertSame(0, $lms->worker()->run(100, 10.0, 25, TenantScope::forTenant($t))['claimed']);
+        // Repeated and committed: one row, the worker rewards it once.
         $lms = $this->lms($t);
         $driver->start_transaction();
         $this->enrol($u, $c);
-        $lms->deliver('lms.course_user.created', ['id_user' => $u, 'id_course' => $c, 'level' => 3, 'waiting' => 0]);
-        $lms->endRequest();
-        $this->assertTrue(self::db(null)->connectionInTransaction(), 'the LMS transaction is untouched');
-        $driver->rollback();
-        $this->assertSame([[], 0, 0], [$lms->outcomes(), $lms->dispatcher->pending(), $this->ledger($t)]);
-        $this->assertStringContainsString('Dropped at end of request, the LMS transaction was never committed', implode("\n", $lms->log));
-    }
-
-    public function testEndOfRequestFlushReopensTheClosedConnectionWithTheCapturedTenant(): void
-    {
-        $t = self::freshTenant();
-        $u = self::learner($t);
-        $c = $this->course();
-        $this->rule($t, 'course.enrolled', 10);
-        $driver = self::$connection->driver;
-        $requestEnded = false;
-        $scope = static function () use (&$requestEnded, $t): TenantScope {
-            if ($requestEnded) {
-                throw new TenantScopeException('no session at shutdown');
-            }
-            return TenantScope::forTenant($t);
-        };
-        $credentials = self::$connection->credentials();
-        $lms = $this->lms(null, ['scope' => $scope, 'reopen' => static fn(): bool => Db::reopenIfClosed($driver, $credentials)]);
-        $driver->start_transaction();
-        $this->enrol($u, $c);
-        $lms->deliver('lms.course_user.created', ['id_user' => $u, 'id_course' => $c, 'level' => 3, 'waiting' => 0]);
+        $lms->deliver('lms.course_user.created', $enrolment);
         $driver->commit();
-        // Boot::finalize(): Forma closes its connection before PHP runs shutdown functions.
-        $driver->close();
-        $requestEnded = true;
-        $this->assertFalse(Db::isOpen($driver));
-        $lms->endRequest();
-        $this->assertTrue(Db::isOpen($driver));
-        $this->assertSame([['course.enrolled:rewarded'], 1, 1], [$lms->outcomes(), $lms->reopened, $lms->closed], 'processed on the reopened connection, then closed');
-        $this->assertSame(1, $this->ledger($t, $u), 'in the tenant captured when the event fired');
+        $this->assertSame([1, 0], [$this->outboxRows($t, 'pending'), $this->ledger($t)]);
+        $this->assertSame(1, $lms->worker()->run(100, 10.0, 25, TenantScope::forTenant($t))['processed']);
+        $this->assertSame(0, $lms->worker()->run(100, 10.0, 25, TenantScope::forTenant($t))['claimed']);
+        $this->assertSame([1, 10, 1], [$this->ledger($t, $u), $this->balance($t, $u), $this->rows('event_log', 'tenant_id = :t AND result = :r', ['t' => $t, 'r' => 'rewarded'])]);
+        // A lost enqueue race inside an LMS transaction (duplicate-key error) does not end that transaction.
+        $this->assertSame(['course.enrolled:already-queued'], $this->lms($t)->deliver('lms.course_user.created', $enrolment)->outcomes());
+        $hash = $this->outboxRow($t, 'course.enrolled')['dedupe_hash'];
+        $at = new \DateTimeImmutable('2026-10-01 10:00:00');
+        $org = self::id();
+        $driver->start_transaction();
+        self::sql("INSERT INTO learning_organization (idOrg, idCourse, objectType) VALUES ($org, $c, 'htmlpage')");
+        try {
+            self::db($t)->insert('event_outbox', ['dedupe_hash' => $hash, 'event_name' => 'course.enrolled', 'user_id' => $u, 'source_ref' => 'course:' . $c, 'occurred_at' => $at, 'status' => 'pending', 'attempts' => 0, 'available_at' => $at, 'created_at' => $at]);
+            $this->fail('duplicate identity');
+        } catch (DbException $expected) {
+        }
+        $this->assertNull((new \Plugin\Gamification\Repositories\OutboxRepository(self::db($t)))->enqueue(
+            \Plugin\Gamification\Events\NormalizedEvent::create('course.enrolled', $u, $at, ['course_id' => $c], 'enrolled:20260930100000'), null, $at
+        ), 'insertIfAbsent: recognised as already queued');
+        $this->assertTrue(self::db(null)->connectionInTransaction(), 'the LMS transaction survives the statement error');
+        $driver->commit();
+        $this->assertSame([1, 1], [$this->outboxRows($t), (int)self::db(null)->selectAcrossTenants('SELECT COUNT(*) AS n FROM {lms_organization} o WHERE o.idOrg = :o', ['o' => $org])[0]['n']], 'the LMS work committed');
     }
 
-    public function testReopeningTheConnectionIsSafe(): void
+    public function testOutboxRowsAreUniquePerTenantOccurrenceAndEventIncludingEnterprise(): void
     {
-        $driver = self::$connection->driver;
-        $credentials = self::$connection->credentials();
-        $this->assertTrue(Db::isOpen($driver));
-        $this->assertFalse(Db::reopenIfClosed($driver, $credentials), 'an open connection is left alone');
-        // A transaction left open when the connection closed does not leak into the reopened session.
-        $c = $this->course();
-        $driver->start_transaction();
-        self::sql("INSERT INTO learning_courseuser (idUser, idCourse, level, status, waiting) VALUES (1, $c, 3, 0, 0)");
-        $driver->close();
-        $this->assertTrue(Db::reopenIfClosed($driver, $credentials));
-        $db = self::db(null);
-        $this->assertFalse($db->connectionInTransaction(), 'a new session: no transaction');
-        $this->assertSame(0, (int)$db->selectAcrossTenants('SELECT COUNT(*) AS n FROM {lms_courseuser} cu WHERE cu.idCourse = :c', ['c' => $c])[0]['n'], 'the uncommitted write was rolled back');
-        // The plugin's own transactions still run at READ COMMITTED on the reopened session.
-        $level = $db->transaction(function (Db $tx) use ($driver): string {
-            $tx->selectAcrossTenants('SELECT COUNT(*) AS n FROM {settings} s');
-            $sql = self::$connection->kind === 'mssql'
-                ? 'SELECT transaction_isolation_level AS l FROM sys.dm_exec_sessions WHERE session_id = @@SPID'
-                : 'SELECT trx_isolation_level AS l FROM information_schema.innodb_trx WHERE trx_mysql_thread_id = CONNECTION_ID()';
-            return (string)($driver->fetch_assoc($driver->query($sql))['l'] ?? '');
-        });
-        $this->assertContains($level, ['READ COMMITTED', '2'], 'READ COMMITTED (SQL Server: 2)');
-        // The reopened connection must be on the configured database.
-        $driver->close();
+        $at = new \DateTimeImmutable('2026-10-01 10:00:00', new \DateTimeZone('UTC'));
+        $event = fn(string $name, int $user, string $occurrence = 'track:9:attempt:1') => \Plugin\Gamification\Events\NormalizedEvent::create($name, $user, $at, ['test_id' => 9, 'attempt' => 1], $occurrence);
+        $a = self::freshTenant();
+        $b = self::freshTenant();
+        $enterprise = new \Plugin\Gamification\Repositories\OutboxRepository(self::db(null));
+        $tenantA = new \Plugin\Gamification\Repositories\OutboxRepository(self::db($a));
+        $tenantB = new \Plugin\Gamification\Repositories\OutboxRepository(self::db($b));
+        $u = 70000 + self::id();
+        $this->assertNotNull($enterprise->enqueue($event('test.completed', $u), 'lms.test.complete', $at));
+        $this->assertNull($enterprise->enqueue($event('test.completed', $u), 'lms.test.complete', $at), 'Enterprise (tenant_id IS NULL): the same occurrence twice is one row');
+        $this->assertNotNull($enterprise->enqueue($event('test.passed', $u), 'lms.test.complete', $at), 'same occurrence, other event: its own row');
+        $this->assertNotNull($enterprise->enqueue($event('test.completed', $u, 'track:9:attempt:2'), 'lms.test.complete', $at), 'same learner, next attempt');
+        $this->assertNotNull($enterprise->enqueue($event('test.completed', $u + 1), 'lms.test.complete', $at), 'another learner');
+        $this->assertNotNull($tenantA->enqueue($event('test.completed', $u), 'lms.test.complete', $at), 'another tenant');
+        $this->assertNull($tenantA->enqueue($event('test.completed', $u), 'lms.test.complete', $at));
+        $this->assertNotNull($tenantB->enqueue($event('test.completed', $u), 'lms.test.complete', $at));
+        $this->assertSame([3, 1, 1, 1], [$this->outboxRowsFor(null, $u), $this->outboxRowsFor(null, $u + 1), $this->outboxRowsFor($a, $u), $this->outboxRowsFor($b, $u)]);
+        // The database itself refuses a second Enterprise row for one identity (the unique hash, not the pre-check).
+        $row = self::db(null)->selectAcrossTenants('SELECT o.dedupe_hash FROM {event_outbox} o WHERE o.tenant_id IS NULL AND o.user_id = :u ORDER BY o.id', ['u' => $u], 1)[0];
         try {
-            Db::reopenIfClosed($driver, ['name' => 'gmf_no_such_db_' . bin2hex(random_bytes(3))] + $credentials);
-            $this->fail('expected the reopen to be refused');
+            self::db(null)->insert('event_outbox', ['dedupe_hash' => $row['dedupe_hash'], 'event_name' => 'test.completed', 'user_id' => $u, 'source_ref' => 'test:9', 'occurred_at' => $at, 'status' => 'pending', 'attempts' => 0, 'available_at' => $at, 'created_at' => $at]);
+            $this->fail('the unique index must refuse it');
         } catch (DbException $expected) {
-            $this->assertFalse(Db::isOpen($driver), 'left closed');
-        } finally {
-            Db::reopenIfClosed($driver, $credentials);
+            $this->assertSame(3, $this->outboxRowsFor(null, $u));
         }
-        $this->assertTrue(Db::isOpen($driver));
+        // Bounded payload; nothing but the normalized event is stored.
+        $stored = self::db(null)->selectAcrossTenants('SELECT o.* FROM {event_outbox} o WHERE o.tenant_id IS NULL AND o.user_id = :u ORDER BY o.id', ['u' => $u], 1)[0];
+        $this->assertSame(['{"test_id":9,"attempt":1}', 'test:9', 'track:9:attempt:1', 'lms.test.complete', '2026-10-01 10:00:00'], [$stored['fields_json'], $stored['source_ref'], $stored['occurrence'], $stored['raw_event'], substr((string)$stored['occurred_at'], 0, 19)]);
+    }
+
+    private function outboxRowsFor(?int $tenant, int $user): int
+    {
+        return (int)self::db(null)->selectAcrossTenants('SELECT COUNT(*) AS n FROM {event_outbox} o WHERE o.' . ($tenant === null ? 'tenant_id IS NULL' : 'tenant_id = ' . $tenant) . ' AND o.user_id = :u', ['u' => $user])[0]['n'];
+    }
+
+    // ------------------------------------------------------------------ the worker: leases, crashes, retries
+
+    /** Queues one completion for $users in tenant $t inside an LMS transaction (so nothing runs inline). */
+    private function queueCompletions(?int $t, array $users, int $course): void
+    {
+        $lms = $this->lms($t, ['delivery' => self::at('2026-10-01 09:00:00')]);
+        self::$connection->driver->start_transaction();
+        foreach ($users as $user) {
+            $this->enrol($user, $course, 2, '2026-09-30 12:00:00');
+            $lms->deliver('lms.course_user.updated', ['id_user' => $user, 'id_course' => $course, 'new_data' => ['status' => 2, 'prev_status' => 1]]);
+        }
+        self::$connection->driver->commit();
+    }
+
+    public function testAWorkerThatDiesBeforeProcessingLeavesTheRowToTheNextClaimAfterTheLease(): void
+    {
+        $t = self::freshTenant();
+        $u = self::learner($t);
+        $c = $this->course();
+        $this->rule($t, 'course.completed', 40);
+        $this->queueCompletions($t, [$u], $c);
+        $lms = $this->lms($t);
+        $crash = static function (string $stage): void {
+            if ($stage === 'claimed') {
+                throw new \LogicException('worker killed');
+            }
+        };
+        try {
+            $lms->worker(self::at('2026-10-01 10:00:00'), ['lease' => 300], $crash)->run(10, 10.0, 10, TenantScope::forTenant($t));
+            $this->fail('the simulated crash');
+        } catch (\LogicException $killed) {
+        }
+        $row = $this->outboxRow($t, 'course.completed');
+        $this->assertSame(['processing', 1, 0], [$row['status'], (int)$row['attempts'], $this->ledger($t)], 'claimed, leased, not processed');
+        $this->assertSame(0, $lms->worker(self::at('2026-10-01 10:04:59'))->run(10, 10.0, 10, TenantScope::forTenant($t))['claimed'], 'nobody else takes it while the lease holds');
+        $stats = $lms->worker(self::at('2026-10-01 10:05:00'))->run(10, 10.0, 10, TenantScope::forTenant($t));
+        $this->assertSame([1, 1], [$stats['claimed'], $stats['processed']], 'the expired lease is recovered');
+        $this->assertSame(['processed', 2, 1, 40], [$this->outboxRow($t, 'course.completed')['status'], (int)$this->outboxRow($t, 'course.completed')['attempts'], $this->ledger($t, $u), $this->balance($t, $u)]);
+    }
+
+    public function testAWorkerThatDiesAfterTheRewardIsRetriedAsADuplicateAndPaysOnce(): void
+    {
+        $t = self::freshTenant();
+        $u = self::learner($t);
+        $c = $this->course();
+        $badges = new BadgeCatalogService(self::db($t), new BadgeArtworkStorage(sys_get_temp_dir(), $t, static fn() => true));
+        $badge = $badges->create(['name' => 'Done', 'description' => 'x', 'icon' => 'flag', 'category' => 'Learning', 'rarity' => 'Rare', 'criteria' => 'manual', 'xp_reward' => '0', 'max_obtainable' => '3', 'active' => '1'], null, self::ADMIN);
+        $this->rule($t, 'course.completed', 40);
+        $this->rule($t, 'course.completed', 0, ['rewards' => [['type' => 'badge', 'badge' => (string)$badge]]]);
+        $this->rule($t, 'course.completed', 0, ['rewards' => [['type' => 'xp', 'amount' => '5'], ['type' => 'badge', 'badge' => (string)$badge]]]);
+        $this->queueCompletions($t, [$u], $c);
+        $lms = $this->lms($t);
+        $crash = static function (string $stage): void {
+            if ($stage === 'handled') {
+                throw new \LogicException('worker killed after RuleEngine');
+            }
+        };
+        try {
+            $lms->worker(self::at('2026-10-01 10:00:00'), [], $crash)->run(10, 10.0, 10, TenantScope::forTenant($t));
+            $this->fail('the simulated crash');
+        } catch (\LogicException $killed) {
+        }
+        $this->assertSame(['processing', 2, 45, 2], [$this->outboxRow($t, 'course.completed')['status'], $this->ledger($t, $u), $this->balance($t, $u), $this->rows('user_badges', 'tenant_id = :t AND user_id = :u', ['t' => $t, 'u' => $u])], 'paid (XP only, badge only, XP + badge), not marked');
+        $retry = $lms->worker(self::at('2026-10-01 10:06:00'));
+        $this->assertSame(1, $retry->run(10, 10.0, 10, TenantScope::forTenant($t))['processed']);
+        $this->assertSame('duplicate', $retry->results[0]->status, 'RuleEngine recognises the occurrence');
+        $this->assertSame(['duplicate', 'duplicate', 'duplicate'], array_column($retry->results[0]->rules, 'status'));
+        $this->assertSame(['processed', 2, 45, 2], [$this->outboxRow($t, 'course.completed')['status'], $this->ledger($t, $u), $this->balance($t, $u), $this->rows('user_badges', 'tenant_id = :t AND user_id = :u', ['t' => $t, 'u' => $u])], 'XP and badges exactly once');
+        $this->assertSame(3, $this->rows('processed_events', 'tenant_id = :t AND user_id = :u AND source_type = :s', ['t' => $t, 'u' => $u, 's' => 'rule_run']));
+    }
+
+    public function testTransientFailuresBackOffPermanentOnesFailAndAPoisonEventNeverStopsTheBatch(): void
+    {
+        $t = self::freshTenant();
+        $c = $this->course();
+        $this->rule($t, 'course.completed', 10);
+        $users = [];
+        $users = $this->manyLearners($t, 30);
+        $this->queueCompletions($t, $users, $c);
+        $ids = array_map(static fn($r) => (int)$r['id'], self::db(null)->selectAcrossTenants('SELECT o.id FROM {event_outbox} o WHERE o.tenant_id = :t ORDER BY o.id', ['t' => $t]));
+        $this->assertCount(30, $ids);
+        // #20 is poison: tampered with after it was queued (no longer the event of its identity).
+        self::sql('UPDATE learning_gamification_event_outbox SET user_id = 1 WHERE id = ' . $ids[19]);
+        // #5's learner engine fails transiently (a database error inside RuleEngine).
+        $flaky = $users[4];
+        $engines = static fn(Db $db) => new class($db, $flaky) {
+            private $engine;
+            private int $flaky;
+
+            public function __construct(Db $db, int $flaky)
+            {
+                $this->engine = new \Plugin\Gamification\Services\RuleEngine($db, null, new \DateTimeZone('UTC'));
+                $this->flaky = $flaky;
+            }
+
+            public function handle($event, $raw = null)
+            {
+                if ($event->userId() === $this->flaky) {
+                    throw new \RuntimeException('deadlock found when trying to get lock');
+                }
+                return $this->engine->handle($event, $raw);
+            }
+        };
+        $lms = $this->lms($t, ['engines' => $engines]);
+        $stats = $lms->worker(self::at('2026-10-01 10:00:00'), ['max_attempts' => 3])->run(100, 30.0, 7, TenantScope::forTenant($t));
+        $this->assertSame([30, 28, 1, 1], [$stats['claimed'], $stats['processed'], $stats['retried'], $stats['failed']], 'every other event processed, in batches of 7');
+        $poison = $this->outboxRowById($ids[19]);
+        $this->assertSame('failed', $poison['status']);
+        $this->assertStringStartsWith('Invalid event: the row does not match its identity', (string)$poison['last_error']);
+        $flakyRow = $this->outboxRowById($ids[4]);
+        $this->assertSame(['pending', 1, '2026-10-01 10:01:00'], [$flakyRow['status'], (int)$flakyRow['attempts'], substr((string)$flakyRow['available_at'], 0, 19)], 'retried after 1 minute, not in a tight loop');
+        $this->assertSame(0, $lms->worker(self::at('2026-10-01 10:00:59'), ['max_attempts' => 3])->run(100, 10.0, 7, TenantScope::forTenant($t))['claimed'], 'not before its backoff');
+        $lms->worker(self::at('2026-10-01 10:01:00'), ['max_attempts' => 3])->run(100, 10.0, 7, TenantScope::forTenant($t));
+        $this->assertSame(['pending', 2, '2026-10-01 10:06:00'], [$this->outboxRowById($ids[4])['status'], (int)$this->outboxRowById($ids[4])['attempts'], substr((string)$this->outboxRowById($ids[4])['available_at'], 0, 19)], 'then 5 minutes');
+        $lms->worker(self::at('2026-10-01 10:06:00'), ['max_attempts' => 3])->run(100, 10.0, 7, TenantScope::forTenant($t));
+        $gaveUp = $this->outboxRowById($ids[4]);
+        $this->assertSame(['failed', 3], [$gaveUp['status'], (int)$gaveUp['attempts']], 'terminal after max attempts - kept, not deleted');
+        $this->assertStringContainsString('Gave up after 3 attempts', (string)$gaveUp['last_error']);
+        $this->assertStringNotContainsString('SELECT', (string)$gaveUp['last_error']);
+        $this->assertSame(28, $this->ledger($t));
+        // A learner outside the row's tenant can never succeed: rejected -> failed at once.
+        $stranger = self::learner(self::freshTenant());
+        $this->enrol($stranger, $c, 2, '2026-09-30 12:00:00');
+        $this->lms($t)->deliver('lms.course_user.updated', ['id_user' => $stranger, 'id_course' => $c, 'new_data' => ['status' => 2, 'prev_status' => 1]]);
+        $rejected = $this->outboxRowsFor($t, $stranger);
+        $this->assertSame(1, $rejected);
+        $row = self::db(null)->selectAcrossTenants('SELECT o.status, o.attempts, o.last_error FROM {event_outbox} o WHERE o.tenant_id = :t AND o.user_id = :u', ['t' => $t, 'u' => $stranger])[0];
+        $this->assertSame(['failed', 1], [$row['status'], (int)$row['attempts']]);
+        $this->assertStringStartsWith('Rejected:', (string)$row['last_error']);
+        // Manual retry: the same row, the same identity, a fresh attempt budget.
+        $repo = new \Plugin\Gamification\Repositories\OutboxRepository(self::db(null));
+        $hash = $gaveUp['dedupe_hash'];
+        $this->assertSame(1, $repo->retryFailed(new \DateTimeImmutable('2026-10-01 11:00:00', new \DateTimeZone('UTC')), $ids[4]));
+        $again = $this->outboxRowById($ids[4]);
+        $this->assertSame(['pending', 0, $hash], [$again['status'], (int)$again['attempts'], $again['dedupe_hash']]);
+        $this->assertSame(1, $this->lms($t)->worker(self::at('2026-10-01 11:00:00'))->run(100, 10.0, 7, TenantScope::forTenant($t))['processed'], 'the default engine now succeeds');
+        $this->assertSame(29, $this->ledger($t));
+        $this->assertSame(31, $this->outboxRows($t), 'retry cloned nothing');
+    }
+
+    /** @return list<int> $n new learners of tenant $t (beyond the fixture's nine) */
+    private function manyLearners(int $t, int $n): array
+    {
+        $first = 2000000 + self::id() * 100;
+        $ids = range($first, $first + $n - 1);
+        self::sql('INSERT INTO core_user (idst, tenant_id) VALUES ' . implode(', ', array_map(static fn($id) => "($id, $t)", $ids)));
+        return $ids;
+    }
+
+    /** Rows other tests left due must not be claimed by the cross-tenant runs below. */
+    private function settleOtherRows(): void
+    {
+        self::sql("UPDATE learning_gamification_event_outbox SET status = 'processed', lock_token = NULL WHERE status IN ('pending', 'processing')");
+    }
+
+    private function outboxRowById(int $id): array
+    {
+        return (new \Plugin\Gamification\Repositories\OutboxRepository(self::db(null)))->find($id);
+    }
+
+    public function testAStaleWorkerCannotOverwriteTheRowsNewOwner(): void
+    {
+        $t = self::freshTenant();
+        $u = self::learner($t);
+        $c = $this->course();
+        $this->queueCompletions($t, [$u], $c);
+        $repo = new \Plugin\Gamification\Repositories\OutboxRepository(self::db(null));
+        $utc = static fn(string $at) => new \DateTimeImmutable($at, new \DateTimeZone('UTC'));
+        [$stale, $owner] = [str_repeat('a', 32), str_repeat('b', 32)];
+        $first = $repo->claim(5, $stale, $utc('2026-10-01 10:00:00'), 60, null, TenantScope::forTenant($t));
+        $this->assertCount(1, $first);
+        $id = (int)$first[0]['id'];
+        $this->assertCount(1, $repo->claim(5, $owner, $utc('2026-10-01 10:01:00'), 60, null, TenantScope::forTenant($t)), 'the lease expired: re-claimed');
+        $this->assertFalse($repo->markProcessed($id, $stale, $utc('2026-10-01 10:01:30')), 'the stale worker no longer owns it');
+        $this->assertFalse($repo->retryLater($id, $stale, $utc('2026-10-01 10:30:00'), 'late'));
+        $this->assertFalse($repo->markFailed($id, $stale, $utc('2026-10-01 10:01:30'), 'late'));
+        $row = $repo->find($id);
+        $this->assertSame(['processing', $owner, 2], [$row['status'], $row['lock_token'], (int)$row['attempts']]);
+        $this->assertTrue($repo->markProcessed($id, $owner, $utc('2026-10-01 10:01:40')));
+        $this->assertSame('processed', $repo->find($id)['status']);
+    }
+
+    public function testARuleThatFailsKeepsTheEventForARetry(): void
+    {
+        $t = self::freshTenant();
+        $u = self::learner($t);
+        $c = $this->course();
+        $paid = $this->rule($t, 'course.completed', 10);
+        $failing = $this->rule($t, 'course.completed', 20);
+        $this->queueCompletions($t, [$u], $c);
+        // The second rule hits a database error inside its own transaction: RuleEngine records it as failed.
+        $engines = static fn(Db $db) => new \Plugin\Gamification\Services\RuleEngine($db, null, new \DateTimeZone('UTC'), static function (string $stage, int $rule) use ($failing): void {
+            if ($rule === $failing) {
+                throw new \RuntimeException('lock wait timeout exceeded');
+            }
+        });
+        $stats = $this->lms($t, ['engines' => $engines])->worker(self::at('2026-10-01 10:00:00'))->run(10, 10.0, 10, TenantScope::forTenant($t));
+        $this->assertSame([0, 1], [$stats['processed'], $stats['retried']], 'not processed: a rule could not be applied');
+        $row = $this->outboxRow($t, 'course.completed');
+        $this->assertSame('pending', $row['status']);
+        $this->assertStringStartsWith('A rule could not be applied', (string)$row['last_error']);
+        $this->assertSame([1, 10], [$this->ledger($t, $u), $this->balance($t, $u)], 'the healthy rule paid');
+        $retry = $this->lms($t)->worker(self::at('2026-10-01 10:01:00'));
+        $this->assertSame(1, $retry->run(10, 10.0, 10, TenantScope::forTenant($t))['processed']);
+        $this->assertSame([[$paid => 'duplicate', $failing => 'rewarded'], 30], [array_column($retry->results[0]->rules, 'status', 'rule_id'), $this->balance($t, $u)], 'the retry pays the failed rule only');
+    }
+
+    public function testARequestProcessesAtMostItsInlineBudgetAndLeavesTheRestToTheWorker(): void
+    {
+        $t = self::freshTenant();
+        $users = $this->manyLearners($t, 30);
+        $q = self::id();
+        foreach ($users as $user) {
+            self::sql("INSERT INTO learning_competence_user (id_competence, id_user, score_got, last_assign_date) VALUES ($q, $user, 5, '2026-09-30 16:00:00')");
+        }
+        $this->rule($t, 'competency.earned', 7);
+        $lms = $this->lms($t)->deliver('core.competence_user.assigned', ['id_competence' => $q, 'users' => array_fill_keys($users, 5)]);
+        $this->assertSame(array_merge(array_fill(0, 25, 'competency.earned:rewarded'), array_fill(0, 5, 'competency.earned:queued')), $lms->outcomes(), '25 inline, the rest queued for the worker');
+        $this->assertSame([25, 5], [$this->ledger($t), $this->outboxRows($t, 'pending')]);
+        $this->assertSame(5, $lms->worker()->run(100, 10.0, 25, TenantScope::forTenant($t))['processed']);
+        $this->assertSame(30, $this->ledger($t));
+    }
+
+    public function testDelayedProcessingKeepsTheEventsTimeForFrequencyWindows(): void
+    {
+        $zone = date_default_timezone_get();
+        date_default_timezone_set('Europe/Rome');
+        try {
+            $t = self::freshTenant();
+            $u = self::learner($t);
+            $this->rule($t, 'user.login', 10, ['frequency' => 'once_per_day']);
+            $lms = $this->lms($t, ['clock' => self::at('2026-10-05 21:59:00')]); // Monday 23:59 in Rome (CEST)
+            self::sql("UPDATE core_user SET lastenter = '2026-10-05 23:59:00' WHERE idst = $u");
+            self::$connection->driver->start_transaction();
+            $lms->deliver('core.user.logged_in', ['user' => ['__user' => $u]]);
+            self::$connection->driver->commit();
+            $this->assertSame(['user.login:queued'], $lms->outcomes());
+            // Tuesday 00:01: a new sign-in, processed at once.
+            self::sql("UPDATE core_user SET lastenter = '2026-10-06 00:01:00' WHERE idst = $u");
+            $this->assertSame(['user.login:rewarded'], $this->lms($t, ['clock' => self::at('2026-10-05 22:01:00')])->deliver('core.user.logged_in', ['user' => ['__user' => $u]])->outcomes(), 'Tuesday');
+            // The worker reaches Monday's event on Tuesday 00:05: it still belongs to Monday.
+            $worker = $lms->worker(self::at('2026-10-05 22:05:00'));
+            $worker->run(10, 10.0, 10, TenantScope::forTenant($t));
+            $this->assertSame('rewarded', $worker->results[0]->status, "Monday's window, not Tuesday's");
+            $this->assertSame([2, 20], [$this->ledger($t, $u), $this->balance($t, $u)]);
+            $times = array_map(static fn($v) => substr((string)$v, 0, 19), array_column(self::db($t)->select('SELECT occurred_at FROM {event_log} WHERE {tenant} ORDER BY occurred_at'), 'occurred_at'));
+            $this->assertSame(['2026-10-05 23:59:00', '2026-10-06 00:01:00'], $times, 'the event time, not the processing time');
+            $monday = self::db(null)->selectAcrossTenants('SELECT o.occurred_at FROM {event_outbox} o WHERE o.tenant_id = :t AND o.occurrence = :o', ['t' => $t, 'o' => 'login:20261005235900'])[0];
+            $this->assertSame('2026-10-05 21:59:00', substr((string)$monday['occurred_at'], 0, 19), 'stored as UTC');
+        } finally {
+            date_default_timezone_set($zone);
+        }
+    }
+
+    public function testOneWorkerProcessesMixedTenantRowsEachUnderItsOwnTenant(): void
+    {
+        $a = self::freshTenant();
+        $b = self::freshTenant();
+        [$ua, $ub] = [self::learner($a), self::learner($b)];
+        $ue = 97; // an Enterprise learner (users 1-99)
+        $c = $this->course();
+        $this->rule($a, 'course.completed', 11);
+        $this->rule($b, 'course.completed', 22);
+        $this->rule(null, 'course.completed', 33);
+        // Interleaved in one queue: A, Enterprise, B, then a forged row claiming B's learner under tenant A.
+        $this->settleOtherRows();
+        $this->queueCompletions($a, [$ua], $c);
+        $this->queueCompletions(null, [$ue], $c);
+        $this->queueCompletions($b, [$ub], $c);
+        $stats = $this->lms(null)->worker()->run(100, 20.0, 2);
+        $this->assertSame(3, $stats['claimed'], 'one mixed queue, batches of 2: [A, Enterprise], [B]');
+        $this->assertSame(0, $stats['failed']);
+        $this->assertSame([11, 22, 33], [$this->balance($a, $ua), $this->balance($b, $ub), $this->balance(null, $ue)], "each row under its own tenant's rules");
+        $this->assertSame([0, 0], [$this->ledger($a, $ub), $this->ledger($b, $ua)]);
+        // A row of tenant A naming B's learner (cannot come from the bridge): refused, fail closed.
+        $repo = new \Plugin\Gamification\Repositories\OutboxRepository(self::db($a));
+        $repo->enqueue(\Plugin\Gamification\Events\NormalizedEvent::create('course.completed', $ub, new \DateTimeImmutable('2026-10-01 10:00:00', new \DateTimeZone('UTC')), ['course_id' => $c], 'completed:x'), 'lms.course_user.updated', new \DateTimeImmutable('now', new \DateTimeZone('UTC')));
+        $this->assertSame(1, $this->lms(null)->worker()->run(100, 20.0, 2)['failed']);
+        $this->assertSame([22, 0], [$this->balance($b, $ub), $this->ledger($a, $ub)]);
+    }
+
+    public function testConcurrentWorkersNeverProcessTheSameRowTwice(): void
+    {
+        $t = self::freshTenant();
+        $c = $this->course();
+        $this->rule($t, 'course.completed', 10);
+        $users = $this->manyLearners($t, 40);
+        $this->settleOtherRows();
+        $this->queueCompletions($t, $users, $c);
+        foreach ([1, 2, 4] as $workers) {
+            self::sql("UPDATE learning_gamification_event_outbox SET status = 'pending', attempts = 0, available_at = '2026-01-01 00:00:00', lock_token = NULL WHERE tenant_id = $t");
+            $results = $this->runConcurrently($t, array_fill(0, $workers, ['type' => 'outbox', 'limit' => 100, 'batch' => 3]));
+            $claimed = 0;
+            foreach ($results as $r) {
+                $this->assertTrue($r['ok'], json_encode($r));
+                $this->assertSame(0, $r['stats']['lost'] + $r['stats']['failed'] + $r['stats']['retried'], json_encode($r));
+                $claimed += $r['stats']['claimed'];
+            }
+            $this->assertSame(40, $claimed, "$workers worker(s): every row claimed exactly once");
+            $this->assertSame([40, 1], [$this->outboxRows($t, 'processed'), (int)self::db(null)->selectAcrossTenants('SELECT MAX(o.attempts) AS n FROM {event_outbox} o WHERE o.tenant_id = :t', ['t' => $t])[0]['n']]);
+            $this->assertSame(40, $this->ledger($t), 'rewards stay exactly once');
+        }
+    }
+
+    public function testCleanupRemovesOnlyFinishedRowsPastRetention(): void
+    {
+        $t = self::freshTenant();
+        $c = $this->course();
+        $this->rule($t, 'course.completed', 10);
+        $users = [self::learner($t, 1), self::learner($t, 2), self::learner($t, 3), self::learner($t, 4)];
+        $this->queueCompletions($t, $users, $c);
+        $ids = array_map(static fn($r) => (int)$r['id'], self::db(null)->selectAcrossTenants('SELECT o.id FROM {event_outbox} o WHERE o.tenant_id = :t ORDER BY o.id', ['t' => $t]));
+        self::sql("UPDATE learning_gamification_event_outbox SET status = 'processed', processed_at = '2026-01-01 00:00:00' WHERE id = {$ids[0]}");
+        self::sql("UPDATE learning_gamification_event_outbox SET status = 'failed', processed_at = '2026-01-01 00:00:00' WHERE id = {$ids[1]}");
+        self::sql("UPDATE learning_gamification_event_outbox SET status = 'processing', processed_at = '2026-01-01 00:00:00', available_at = '2026-01-01 00:00:00' WHERE id = {$ids[2]}");
+        self::sql("UPDATE learning_gamification_event_outbox SET processed_at = '2026-01-01 00:00:00' WHERE id = {$ids[3]}"); // pending
+        $repo = new \Plugin\Gamification\Repositories\OutboxRepository(self::db(null));
+        $cut = new \DateTimeImmutable('2026-06-01 00:00:00', new \DateTimeZone('UTC'));
+        $repo->cleanup($cut, null);
+        $left = array_column(self::db(null)->selectAcrossTenants('SELECT o.id, o.status FROM {event_outbox} o WHERE o.tenant_id = :t ORDER BY o.id', ['t' => $t]), 'status', 'id');
+        $this->assertSame([$ids[1] => 'failed', $ids[2] => 'processing', $ids[3] => 'pending'], array_map('strval', $left), 'processed past retention removed; failed kept (null); pending / processing never');
+        $repo->cleanup($cut, $cut);
+        $this->assertSame([$ids[2], $ids[3]], array_map('intval', array_column(self::db(null)->selectAcrossTenants('SELECT o.id FROM {event_outbox} o WHERE o.tenant_id = :t ORDER BY o.id', ['t' => $t]), 'id')));
+        $health = $repo->health(new \DateTimeImmutable('2026-10-01 00:00:00', new \DateTimeZone('UTC')), TenantScope::forTenant($t));
+        $this->assertSame([1, 1, 0, 0, 1], [$health['pending'], $health['processing'], $health['processed'], $health['failed'], $health['expired_leases']]);
     }
 
     // ------------------------------------------------------------------ failure isolation
@@ -520,16 +863,18 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
         $completion = ['id_user' => $u, 'id_course' => $c, 'new_data' => ['status' => 2, 'prev_status' => 1]];
         $broken = $this->lms($t, ['engines' => static function (): void {
             throw new \RuntimeException('engine down');
-        }]);
+        }, 'delivery' => self::at('2026-10-01 10:00:00')]);
         $broken->deliver('lms.course_user.updated', $completion);
-        $this->assertStringContainsString('Rule processing failed', implode("\n", $broken->log));
+        $this->assertStringContainsString('failed: engine down', implode("\n", $broken->log));
+        $row = $this->outboxRow($t, 'course.completed');
+        $this->assertSame(['pending', 1], [$row['status'], (int)$row['attempts']], 'kept in the outbox for a retry');
         $noTenant = $this->lms($t, ['scope' => static function (): TenantScope {
             throw new TenantScopeException('mismatch');
         }]);
         $noTenant->deliver('lms.course_user.updated', $completion);
         $this->assertStringContainsString('no trusted tenant', implode("\n", $noTenant->log));
         $this->assertSame([[], 0], [$noTenant->outcomes(), $this->ledger($t)]);
-        // Garbage payloads for every connected event: no exception, nothing processed.
+        // Garbage payloads for every connected event: no exception, nothing queued.
         $lms = $this->lms($t);
         foreach (array_keys(\Plugin\Gamification\Integration\Forma\FormaEventBridge::ADAPTERS) as $event) {
             foreach ([[], ['id_user' => 'x', 'id_course' => [], 'new_data' => 'y', 'users' => 'z', 'user' => 5, 'object_test' => null, 'idst' => -1], ['id_user' => PHP_INT_MAX, 'id_course' => 1.5]] as $args) {
@@ -537,8 +882,10 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
             }
         }
         $this->assertSame([], $lms->outcomes());
-        // The engine is fine again: the event is processed normally.
-        $this->assertSame(['course.completed:rewarded'], $this->lms($t)->deliver('lms.course_user.updated', $completion)->outcomes());
+        $this->assertSame(1, $this->outboxRows($t));
+        // The engine is fine again: the worker delivers the queued event after its backoff.
+        $this->assertSame(1, $this->lms($t)->worker(self::at('2026-10-01 10:01:00'))->run(10, 10.0, 10, TenantScope::forTenant($t))['processed']);
+        $this->assertSame(1, $this->ledger($t));
     }
 
     // ------------------------------------------------------------------ Phase 4B: coverage
@@ -560,12 +907,12 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
         $approved = $this->lms($t)->deliver('lms.course_user.approved', ['id_user' => $u, 'id_course' => $c, 'approved_by' => 1]);
         $this->assertSame(['course.enrolled:rewarded'], $approved->outcomes());
         $this->assertSame(["course.enrolled|$u|course:$c|enrolled:20260930110000"], $this->identities($approved));
-        $this->assertSame(['course.enrolled:duplicate'], $this->lms($t)->deliver('lms.course_user.approved', ['id_user' => $u, 'id_course' => $c, 'approved_by' => 1])->outcomes(), 'approved twice');
-        $this->assertSame(['course.enrolled:duplicate'], $this->lms($t)->deliver('lms.course_user.created', ['waiting' => 0] + $created)->outcomes(), 'created and approved are one subscription');
+        $this->assertSame(['course.enrolled:already-queued'], $this->lms($t)->deliver('lms.course_user.approved', ['id_user' => $u, 'id_course' => $c, 'approved_by' => 1])->outcomes(), 'approved twice');
+        $this->assertSame(['course.enrolled:already-queued'], $this->lms($t)->deliver('lms.course_user.created', ['waiting' => 0] + $created)->outcomes(), 'created and approved are one subscription');
         // E-commerce keeps date_inscr: the approval resolves to the same subscription occurrence as its creation.
         $this->enrol($v, $c, 0, null, 3, 0, '2026-09-30 09:30:00');
         $this->assertSame(['course.enrolled:rewarded'], $this->lms($t)->deliver('lms.course_user.created', ['id_user' => $v, 'id_course' => $c, 'level' => 3, 'waiting' => 0])->outcomes());
-        $this->assertSame(['course.enrolled:duplicate'], $this->lms($t)->deliver('lms.course_user.approved', ['id_user' => $v, 'id_course' => $c, 'approved_by' => 1])->outcomes());
+        $this->assertSame(['course.enrolled:already-queued'], $this->lms($t)->deliver('lms.course_user.approved', ['id_user' => $v, 'id_course' => $c, 'approved_by' => 1])->outcomes());
         $this->assertSame(2, $this->ledger($t));
     }
 
@@ -583,7 +930,7 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
         $done = $this->lms($t)->deliver('core.user.logged_in', $otp);
         $this->assertSame(['user.login:rewarded'], $done->outcomes(), 'required2FA() stays true on the user object: the explicit flag decides');
         $this->assertSame(["user.login|$u|login|login:20260930080000"], $this->identities($done), 'the same sign-in as the password step');
-        $this->assertSame(['user.login:duplicate'], $this->lms($t)->deliver('core.user.logged_in', $otp)->outcomes(), 'an OTP completion delivered twice');
+        $this->assertSame(['user.login:already-queued'], $this->lms($t)->deliver('core.user.logged_in', $otp)->outcomes(), 'an OTP completion delivered twice');
         // SSO token sign-in.
         $this->assertSame(['user.login:rewarded'], $this->lms($t)->deliver('core.user.logged_in', ['user' => ['__user' => $v], 'authenticated' => true, 'method' => 'sso'])->outcomes());
         // Anything but true is not a complete sign-in; an emitter without the key falls back to required2FA().
@@ -618,8 +965,8 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
         $pass = $this->lms($t)->deliver('lms.lo_user.updated', $corrected($u, $track, 'passed'));
         $this->assertSame(['test.passed:rewarded'], $pass->outcomes(), 'test.passed only: no second test.completed');
         $this->assertSame(["test.passed|$u|test:$test|track:$track:attempt:1"], $this->identities($pass), 'the original attempt identity');
-        $this->assertSame(['test.passed:duplicate'], $this->lms($t)->deliver('lms.lo_user.updated', $corrected($u, $track, 'passed'))->outcomes(), 'saving the corrected pass again');
-        $this->assertSame(['test.completed:duplicate', 'test.passed:duplicate'], $this->lms($t)->deliver('lms.test.complete', ['object_test' => ['__test' => $test], 'idst' => $u])->outcomes(), 'reopening the test: same attempt');
+        $this->assertSame(['test.passed:already-queued'], $this->lms($t)->deliver('lms.lo_user.updated', $corrected($u, $track, 'passed'))->outcomes(), 'saving the corrected pass again');
+        $this->assertSame(['test.completed:already-queued', 'test.passed:already-queued'], $this->lms($t)->deliver('lms.test.complete', ['object_test' => ['__test' => $test], 'idst' => $u])->outcomes(), 'reopening the test: same attempt');
         // Manual review pending (not_checked) then validated with a pass: completed once, passed once.
         $this->assertSame(['test.completed:rewarded'], $this->lms($t)->deliver('lms.test.complete', ['object_test' => ['__test' => $test], 'idst' => $v])->outcomes());
         self::sql("UPDATE learning_testtrack SET score_status = 'valid' WHERE idTrack = $track2");
@@ -679,9 +1026,12 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
         self::sql("INSERT INTO learning_commontrack (idReference, idUser, idTrack, objectType, dateAttempt, status, first_complete) VALUES ($lo, $u, $track, 'htmlpage', '2026-09-30 13:00:00', 'completed', '2026-09-30 13:00:00')");
         $visit = ['id_reference' => $lo, 'id_user' => $u, 'object_type' => 'htmlpage', 'id_track' => $track, 'environment' => 'course_lo', 'new_data' => ['status' => 'completed']];
         foreach (['10:00', '10:05', '10:10', '10:15', '10:20'] as $hhmm) {
+            // The outbox merges redeliveries while it holds the occurrence; once retention removed the
+            // processed row, a revisit reaches RuleEngine again and is logged as a duplicate.
+            self::sql("DELETE FROM learning_gamification_event_outbox WHERE tenant_id = $t");
             $this->lms($t, ['clock' => static fn() => new \DateTimeImmutable('2026-09-30 ' . $hhmm . ':00')])->deliver('lms.lo_user.updated', $visit);
         }
-        $this->assertSame(5, (int)self::db($t)->scalar('SELECT COUNT(*) AS n FROM {event_log} WHERE {tenant}'), 'every delivery is kept (audit)');
+        $this->assertSame(5, (int)self::db($t)->scalar('SELECT COUNT(*) AS n FROM {event_log} WHERE {tenant}'), 'every processing is kept (audit)');
         $rows = (new \Plugin\Gamification\Admin\EventLogPresenter(self::db($t)))->rows();
         $this->assertSame(['duplicate', 'granted'], array_column(array_column($rows, 'result'), 'status'), 'one row per outcome of the occurrence');
         $this->assertStringContainsString('delivered 4 times since 2026-09-30 10:05', $rows[0]['result']['note']);
@@ -707,7 +1057,9 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
             $this->enrol($user, $course, 2, '2026-09-30 12:00:00');
             $this->lms($t)->deliver('lms.course_user.updated', ['id_user' => $user, 'id_course' => $course, 'new_data' => ['status' => 2, 'prev_status' => 1]]);
         }
-        $this->lms($t)->deliver('lms.course_user.updated', ['id_user' => $u, 'id_course' => $c, 'new_data' => ['status' => 2, 'prev_status' => 1]]); // duplicate
+        // A redelivery after the outbox retention removed the processed row: RuleEngine logs a duplicate.
+        self::sql("DELETE FROM learning_gamification_event_outbox WHERE tenant_id = $t");
+        $this->lms($t)->deliver('lms.course_user.updated', ['id_user' => $u, 'id_course' => $c, 'new_data' => ['status' => 2, 'prev_status' => 1]]);
         // Another tenant's activity never shows.
         $ou = self::learner($other);
         $this->rule($other, 'course.completed', 5);
@@ -785,12 +1137,15 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
         $this->assertSame(4, (int)self::db($t)->scalar('SELECT COUNT(*) AS n FROM {event_log} WHERE {tenant} AND user_id = :u', ['u' => $u]), 'each event logged');
         // A reload / second request: duplicates only.
         $again = $this->triggerThroughForma($t, $ops);
-        $this->assertSame(['user.login:duplicate', 'course.enrolled:duplicate', 'course.completed:duplicate', 'certificate.earned:duplicate'], $again['outcomes']);
+        $this->assertSame(['user.login:already-queued', 'course.enrolled:already-queued', 'course.completed:already-queued', 'certificate.earned:already-queued'], $again['outcomes']);
         $this->assertSame(4, $this->ledger($t, $u));
-        // Gamification broken: the LMS action still completes (the trigger returns normally).
-        $broken = $this->triggerThroughForma($t, [['event' => 'lms.course_user.updated', 'args' => ['id_user' => $u, 'id_course' => $c, 'new_data' => ['status' => 2, 'prev_status' => 1]]]], true);
+        // Gamification broken: the LMS action still completes (the trigger returns normally); the event waits in the outbox.
+        $c2 = $this->course();
+        $this->enrol($u, $c2, 2, '2026-09-30 12:30:00');
+        $broken = $this->triggerThroughForma($t, [['event' => 'lms.course_user.updated', 'args' => ['id_user' => $u, 'id_course' => $c2, 'new_data' => ['status' => 2, 'prev_status' => 1]]]], true);
         $this->assertSame([true], $broken['returned']);
-        $this->assertStringContainsString('Rule processing failed', implode("\n", $broken['log']));
+        $this->assertStringContainsString('failed: Gamification failure', implode("\n", $broken['log']));
+        $this->assertSame(['pending', 4], [$this->outboxRow($t, 'course.completed')['status'], $this->ledger($t, $u)]);
     }
 
     // ------------------------------------------------------------------ concurrency
@@ -834,7 +1189,8 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
             $outcomes = array_merge($outcomes, $r['outcomes']);
         }
         sort($outcomes);
-        $this->assertSame([$event . ':duplicate', $event . ':duplicate', $event . ':duplicate', $event . ':rewarded'], $outcomes);
+        $this->assertSame([$event . ':already-queued', $event . ':already-queued', $event . ':already-queued', $event . ':rewarded'], $outcomes, 'one outbox row, processed once');
+        $this->assertSame(1, $this->outboxRows($t));
         $this->assertSame([1, 25], [$this->ledger($t, $u), $this->balance($t, $u)]);
     }
 }

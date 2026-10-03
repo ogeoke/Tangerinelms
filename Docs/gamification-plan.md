@@ -2058,6 +2058,8 @@ Guaranteed post-commit delivery would need a persistent outbox written in the LM
 
 ### Phase 4B — Event coverage & reliability hardening: COMPLETE (approved 2026-10-02)
 
+**Committed:** `2932fde71` ("feat(gamification): harden LMS event coverage"), pushed to `feat/gamification-rebuild`.
+
 **Decisions at approval.** Mobile REST / API authentication does not count as `user.login` (below). A persistent outbox is built before the Poll / Quiz / Challenge runtimes (Phase 4C). The pre-existing Forma bugs below stay documented and unfixed.
 
 Phase 4B closes the coverage gaps listed at the end of Phase 4A. It does so by making Forma raise its own domain events consistently, not by adding Gamification-specific hooks. Poll, quiz and challenge runtimes remain disconnected. There is no Rules expansion and no UI redesign.
@@ -2230,6 +2232,363 @@ Idempotency is already guaranteed downstream by the NormalizedEvent identity, so
 | Real Forma (local) | All paths in the coverage matrix: rewarded once, repeats are duplicates or raise no event; browser self-enrolment → waiting → admin approval; OTP wrong / right / reload; SSO first / second; 1,000-learner bulk |
 | Concurrency | The Phase 4A concurrent-duplicate tests, in the matrix on all three engines. New paths reuse the same identity protection. |
 
+### Phase 4C — Persistent event outbox: COMPLETE (approved 2026-10-03)
+
+**Decisions at approval.**
+1. Duplicates rejected at the outbox boundary stay out of the Event Log. The outbox is delivery infrastructure; the Event Log is the rule-processing audit. A duplicate that reaches RuleEngine is still logged as "Already rewarded".
+2. The cron worker is kept. `scheduler/Kernel.php` is not modified; a generic plugin scheduler hook is a possible later Forma platform improvement.
+3. Mobile REST / API authentication stays disconnected from `user.login` (4B).
+4. Kerberos stays a documented, unsupported login source.
+5. Follow-up before the commit: the SQL Server hash-key types (below).
+
+Phase 4C replaces the request-local, in-memory deferred delivery of Phase 4A/4B with a durable outbox. It is infrastructure only: Poll, Quiz and Challenge are still disconnected, and the rules, the adapters and the Forma core are unchanged.
+
+#### Architecture
+
+```
+Forma domain action ─ Forma domain event ─ FormaEventBridge ─ adapter capture()
+  → LmsEventDispatcher (in the Forma dispatch, on Forma's connection)
+      normalize()                      read the persisted LMS state - inside the LMS
+                                       transaction when one is open (sees exactly what
+                                       it wrote; nothing if it later rolls back)
+      OutboxRepository::enqueue()      1 SELECT + 1 INSERT on the SAME connection, in the
+                                       SAME transaction: committed or rolled back with
+                                       the LMS work. No rule, reward, badge or learner work.
+  → no LMS transaction open:  the request processes its own new rows at once (inline,
+                              at most 25 per request) through OutboxProcessor
+  → LMS transaction open, or over the inline budget, or a failure:
+                              left to the event worker (cron)
+OutboxProcessor (inline or worker):
+  claim (short transaction: lock rows, mark processing + lease, commit)
+  → per row, no lock held: rebuild the NormalizedEvent, under the row's own TenantScope
+  → RuleEngine::handle() → RewardEngine / BadgeService → ledger, grants, event_log
+  → mark processed / retry later / failed (one short UPDATE, only while still the owner)
+```
+
+Delivery is **at least once**; the reward **effects** are exactly once through the existing RuleEngine / RewardEngine idempotency (execution records, receipts, grant keys). There is no exactly-once message delivery.
+
+**Removed:** the in-memory `DeferredEventQueue`, the end-of-request shutdown flush and the `Db::reopenLmsConnection()` machinery (with their tests). Nothing is held in memory, and nothing runs at PHP shutdown.
+
+#### Delivery policy: unified (outbox-first) with inline processing
+
+| | Hybrid (immediate + outbox only in transactions) | **Unified (every automatic LMS event → outbox)** |
+|---|---|---|
+| Consistency | Two paths: in-memory for most events, durable for some | One path: every event is persisted before processing |
+| Durability | A crash during direct processing loses the event | A queued event survives any crash; retry is built in |
+| XP latency | Immediate | Immediate as well: the request processes its own rows inline when no LMS transaction is open |
+| Failure isolation | A failure is logged and the event is lost | A failure leaves the row pending with backoff; the worker retries |
+| Complexity | Two code paths, plus deferral, shutdown and reopen | One processor; deferral, shutdown and reopen removed |
+| Testability | Path-dependent behaviour | The same claim, process and mark code inline and in the worker |
+| Bulk | Must still special-case transactions | Transactions only enqueue; the inline budget caps non-transactional bursts |
+| Cost | — | +1 SELECT and +1 INSERT per event, +1 claim transaction and +1 UPDATE when processed inline (~4–8 statements on ~40) |
+
+**Decision: unified.** Every automatic LMS event is written to the outbox. Processing happens inline only for rows the request itself queued outside an LMS transaction, capped at `LmsEventDispatcher::INLINE_LIMIT` = 25 rows per request. A redelivery of an occurrence that is already in the outbox is not queued again, so RuleEngine does not see it.
+
+#### Schema: `learning_gamification_event_outbox`
+
+| Column | Purpose |
+|---|---|
+| `id` BIGINT PK | claim order tie-break |
+| `tenant_id` INT NULL | the trusted TenantScope captured when the LMS event fired; Enterprise = NULL |
+| `dedupe_hash` CHAR(64) UNIQUE | `sha256("gmf-outbox1\|<tenant>\|<event identity>")` |
+| `event_name`, `user_id`, `source_ref`, `occurrence` | the NormalizedEvent identity, readable for diagnostics |
+| `raw_event` | the Forma event name (Event Log "LMS event") |
+| `fields_json` VARCHAR/NVARCHAR(2000) | the event's typed fields only (bounded JSON, validated on enqueue and again on rebuild) |
+| `occurred_at` | the instant Forma raised the event (UTC); never the processing time |
+| `status` | `pending` / `processing` / `processed` / `failed` |
+| `attempts` | claims so far |
+| `available_at` | pending: when it may be claimed (backoff); processing: when the lease expires |
+| `lock_token` | the claim's owner token (32 hex characters) |
+| `last_attempt_at`, `processed_at` | last claim; the time it reached `processed` or `failed` |
+| `last_error` | bounded, one-line operator text (no SQL, no stack) |
+| `created_at` | when it was queued (UTC) |
+
+Indexes:
+- `gmf_outbox_hash` (dedupe_hash) UNIQUE.
+- `gmf_outbox_queue` (status, occurred_at): claims (pending in event order; expired leases) and the oldest-pending health check.
+- `gmf_outbox_done` (status, processed_at): retention cleanup.
+- `gmf_event_outbox_tenant` (tenant_id): the plugin convention.
+
+All times in the table are UTC.
+
+The table is installed through the canonical `SchemaInstaller` (`tools/gen-schema.py` → `db/{mysqli,mssql}/schema.sql`, `CanonicalSchema.php`). The schema fingerprint changed, and the manifest version is now 0.4.0. Existing installations get the table from the Plugin Manager update; the runtime guard refuses to work until that update has run. Verified on the local real Forma: 0.3.0 → 0.4.0, table created, marker refreshed, 2,030 ledger rows untouched.
+
+#### Status model
+
+| Status | Meaning | Next |
+|---|---|---|
+| `pending` | queued; claimable once `available_at` ≤ now (now, or after a retry backoff) | claimed → `processing` |
+| `processing` | claimed by `lock_token`, leased until `available_at` | `processed` / `pending` (retry) / `failed`; claimable again once the lease has expired |
+| `processed` | RuleEngine handled it, whatever the rules decided (rewarded, duplicate, no match, skipped, no rules) | deleted by retention |
+| `failed` | terminal: invalid row, rejected by RuleEngine, or out of attempts | `retry-failed` → `pending` (same row); deleted by retention |
+
+#### Unique identity and the Enterprise NULL tenant
+
+- Uniqueness is one CHAR(64) column: the SHA-256 of the tenant key and the NormalizedEvent identity. The tenant key is `enterprise` for `tenant_id IS NULL` and `t<id>` otherwise. The identity is `name|learner|sourceRef|occurrence`.
+- No nullable column is part of the unique index, so the result is identical on MySQL 8, MariaDB 10.11 and SQL Server 2022.
+  - Two Enterprise rows for one identity collide (tested by inserting one directly: refused).
+  - `test.completed` and `test.passed` of one attempt are two rows.
+  - Another learner, attempt or tenant gives another row.
+- `processed_events.dedupe_hash` uses the same strategy (`IdempotencyKey`).
+
+#### Enqueue in the LMS transaction
+
+- `Db::insertIfAbsent()` runs plain statements with no transaction control.
+  - Inside a Forma transaction, the row commits or rolls back with Forma's work.
+  - Outside one, it autocommits.
+- The plugin never opens another connection, never commits Forma's transaction, and never writes after the commit or at shutdown.
+- **Rollback test** (all three engines):
+  - enrol + enqueue + ROLLBACK leaves no outbox row, no reward and no Event Log record;
+  - repeat + COMMIT leaves one row, which the worker rewards once.
+- **Duplicates.** A consistent pre-check (SELECT by hash) avoids the duplicate-key error in the normal case.
+  - A lost race surfaces as a duplicate-key error.
+  - That error is statement-level on every engine: MySQL / MariaDB roll back the statement only, and SQL Server 2627 is statement-terminating (XACT_ABORT is off).
+  - It is recognised from the error message or by re-reading.
+  - Tested: a duplicate-key error inside an LMS transaction, then COMMIT keeps the LMS work.
+- **Caveat.** Forma's drivers log every failed statement (`logError`). A lost race therefore leaves one Forma SQL error-log line (rare: two concurrent requests with one occurrence).
+
+#### Claiming, leases and recovery
+
+| Engine | Claim |
+|---|---|
+| MySQL 8 / MariaDB 10.6+ | `SELECT … WHERE status = ? AND available_at <= ? ORDER BY occurred_at, id LIMIT n FOR UPDATE SKIP LOCKED` |
+| SQL Server 2022 | `SELECT … FROM outbox o WITH (UPDLOCK, READPAST, ROWLOCK) … ORDER BY occurred_at, id OFFSET 0 ROWS FETCH NEXT n ROWS ONLY` |
+
+- Each claim runs in one short plugin transaction (READ COMMITTED):
+  1. lock expired leases first, then due pending rows (an equality on `status`, so the `(status, occurred_at)` index gives the order and the scan stops at `n`);
+  2. `UPDATE … SET status = processing, lock_token, available_at = now + lease, attempts + 1`;
+  3. commit.
+- Rows another worker holds are skipped, not waited for.
+- No lock is held while RuleEngine, RewardEngine or BadgeService run: each rule keeps its own short transaction, as before.
+- Marking (`processed` / retry / `failed`) is `UPDATE … WHERE id AND lock_token AND status = processing`. A worker whose lease expired and whose row was re-claimed changes nothing; it counts the row as `lost`, and the new owner decides.
+- The lease is 300 s by default. A worker that dies leaves its rows `processing` until the lease expires; the next claim then takes them, so no row is stranded.
+- Batches are 25 rows, processed sequentially within the lease (25 × ~0.2 s worst case on SQL Server).
+- **Ordering:** by `occurred_at`, then `id`, within a claim. It is best effort across concurrent workers and across retries. Rule correctness never depends on global order: frequency uses each event's own time, and identities make results order-independent.
+- Plans: the claim uses `gmf_outbox_queue` on MySQL 8 (`ref`, no filesort) and MariaDB (`range`, index condition) with 10,000 rows due. The first version (`status IN (…)`) did a full scan with a filesort and was replaced.
+
+#### Retry policy and failure classes
+
+| Outcome | Classification | Result |
+|---|---|---|
+| RuleEngine handled it, no rule failed | success | `processed` |
+| RuleEngine threw (deadlock, connection, timeout…) or a rule `failed` | transient | `pending`, with backoff after attempt 1, 2, 3, 4, 5+ of 1 min, 5 min, 15 min, 1 h, 6 h; `failed` once `attempts` ≥ max (default 8, `max_attempts` option) |
+| The row no longer rebuilds into the event of its stored identity (unknown event, invalid fields, bad tenant / learner / time, hash mismatch) | permanent | `failed` at once ("Invalid event: …") |
+| RuleEngine `rejected` (learner not in the row's tenant, not a rule event) | permanent | `failed` at once ("Rejected: …") |
+
+- Rules that already paid on an earlier attempt become duplicates on the retry.
+- One row's failure never stops the batch. Tested with 30 events:
+  - #20 poisoned (tampered learner) → failed;
+  - #5 transient → retried at +1 min, then +5 min, then failed after 3 attempts;
+  - the other 28 processed.
+
+#### Worker and cron
+
+`php plugins/Gamification/tools/process-events.php [run|status|retry-failed|cleanup]` boots Forma (BOOT_UTILITY) and uses `Db::system()`, which applies the same schema guard.
+
+| Command | What it does |
+|---|---|
+| `run [--limit=500] [--max-runtime=50] [--batch=25] [--tenant=<id>\|enterprise]` | Claims and processes due rows until the limit, the runtime or an empty queue. Then cleans up at most 1,000 rows past retention. Prints one JSON line. |
+| `status` | Rows per status, oldest pending, expired leases |
+| `retry-failed [--id=N]` | Resets terminal failures to `pending` with a fresh attempt budget: the same row and the same identity |
+| `cleanup [--processed-days=14] [--failed-days=90]` | Explicit retention run |
+
+Cron: `* * * * * cd /path/to/lms && php plugins/Gamification/tools/process-events.php run >> /var/log/gamification-events.log 2>&1`.
+- It is bounded, so it is safe to start every minute.
+- Several workers may run at once.
+- There is no daemon.
+
+**Forma scheduler.** `scheduler/Kernel.php` hard-codes its task list and has no plugin hook (§41 #8). Registering a plugin task there is a core change that still needs approval, so the worker is a plain CLI with the documented cron line. A generic plugin-task hook in `Kernel.php` remains the recommended later integration.
+
+**Security.**
+- Only rows already validated and stored in the outbox are executable. Each is re-validated and bound to its hash.
+- No option injects an event, a learner, XP or a badge.
+- `--tenant` only narrows the claims to stored rows.
+- The architecture test checks these rules.
+
+#### Tenant context
+
+- The TenantScope is resolved when the Forma event fires (`TenantScope::current()`, never request input) and is stored in `tenant_id`.
+- The processor builds `TenantScope::forTenant(row.tenant_id)` for each row and gives RuleEngine `db->withScope()` of that scope. Nothing carries over from the previous row, so mixed-tenant batches are safe (tested: A, Enterprise and B in one queue, batches of 2).
+- RuleEngine still fails closed. A row whose learner is not in its tenant is `rejected` and becomes `failed` (tested with a forged row).
+
+#### Event Log relationship
+
+- The outbox is delivery state; `event_log` remains what RuleEngine decided. They are separate tables, and the worker writes `event_log` only through RuleEngine.
+- Consequences:
+  - a redelivery of an occurrence still in the outbox creates no Event Log row (it is not rule processing);
+  - each processing attempt is logged, so a transient failure shows a `failed` row and later the retry's outcome;
+  - after retention removed a processed row, a redelivery reaches RuleEngine again and is logged as a duplicate, which the 4B grouping still collapses.
+
+#### Retention and observability
+
+- **Defaults:**
+  - `processed` rows are kept 14 days;
+  - `failed` rows are kept 90 days (`--failed-days=0` keeps them indefinitely);
+  - `pending` and `processing` rows are never deleted.
+- Cleanup is batched (1,000 rows per run, ids first, then `DELETE … WHERE id IN (…) AND status = ?`). It is driven by `gmf_outbox_done`, and it is tenant-neutral: only status and time decide.
+- **Observability:**
+  - CLI `status` (JSON);
+  - one line in the existing Event Log information banner, for the current tenant only: "Delivery queue: N events waiting for the event worker (oldest X min), M failed". The line is shown only when something is waiting or failed. There is no new page and nothing changes for learners.
+
+#### Performance
+
+The figures below are Gamification's own statements, counted through a proxy around Forma's driver, with two rules per event (`GMF_PERF=1`).
+
+**Per event, inline**
+
+| Event | MySQL 8 | MariaDB 10.11 | SQL Server 2022 |
+|---|---|---|---|
+| Sign-in / enrolment / LO, first delivery | ~47 q / 16 w, 33–48 ms | ~46 q / 16 w, 18–28 ms | ~46 q / 16 w, 100–160 ms |
+| Test end (completed + passed) | 84 q / 31 w, 63 ms | 83 q / 31 w, 33 ms | 83 q / 31 w, 182 ms |
+| Redelivery (already queued) | 4 q / 0 w, ~3 ms | 3 q / 0 w, ~1–3 ms | 3 q / 0 w, ~3 ms |
+
+Compared with Phase 4B: about +10 statements for a first delivery, and a redelivery drops from ~20 statements and 1 write to 3–5 statements and no write.
+
+**1,000-learner enrolment in one LMS transaction**
+
+| | MySQL 8 | MariaDB 10.11 | SQL Server 2022 |
+|---|---|---|---|
+| Phase 4B: end-of-request flush inside the web request | 25 s | 17 s | 98 s |
+| **Phase 4C: LMS request (normalize + enqueue)** | **1.9 s** (5 q/event, +69 KB) | **1.4 s** (4 q/event, +68 KB) | ****7.3 s** (4 q/event, +68 KB)** |
+| Phase 4C: event worker drain (2 runs of 500, outside any request) | 24.3 s | 16.9 s | 86.7 s |
+
+**10,000 events queued**
+
+| | MySQL 8 | MariaDB 10.11 | SQL Server 2022 |
+|---|---|---|---|
+| Claim 25 (7 statements, 1 write) | 10 ms | 4 ms | 70 ms |
+| Health (4 statements) | 25 ms | 11 ms | 11 ms |
+| One worker run (limit 500) | 12.7 s, 39 events/s, +0 MB | 9.1 s, 55 events/s, +0 MB | 45.5 s, 11 events/s, +0 MB |
+
+A run claims 500 rows and leaves 9,475 pending. Runs are bounded, and memory stays flat. Filling 10,000 rows took 8.8 s on MySQL, 7.1 s on MariaDB and 40 s on SQL Server.
+
+**SQL Server note.** The plugin renders strings as `NVARCHAR` literals. A `CHAR(64)` hash column is therefore converted for the comparison, and under the default `SQL_Latin1_General` collation the unique index is scanned instead of sought. The first measurement showed 13 ms per enqueue, growing with the table. The outbox's `dedupe_hash` and `lock_token` are `NVARCHAR` on SQL Server (`VARCHAR` on MySQL), which brought 1,000 enqueues from 13.0 s to 7.3 s and filling 10,000 rows from 138 s to 40 s. **Follow-up (approved with 4C): the existing hash keys.** The same scan affected two existing keys:
+- `processed_events.dedupe_hash` (`CHAR(64) NOT NULL`, unique `gmf_processed_hash`), read by `ProcessedEventRepository::findByHash()`. That is RewardEngine's duplicate path and the claim race.
+- `user_badges.grant_key` (`CHAR(64) NULL`, filtered unique `gmf_user_badges_key … WHERE grant_key IS NOT NULL`), read by `UserBadgeRepository::findByKey()` on every keyed (automatic) badge grant.
+
+Both values are 64-character SHA-256 hex strings, sent as `CAST(0x… AS NVARCHAR(64))`.
+
+**The fix.**
+- A `hash64` type in `tools/gen-schema.py`: `CHAR(64)` on MySQL / MariaDB (unchanged) and `NVARCHAR(64)` on SQL Server. Both keys and the outbox hash use it.
+- Existing SQL Server installations are converted by a guarded upgrade statement in `schema.sql`, which runs only while the column is still `char`. It drops the unique index, runs `ALTER COLUMN … NVARCHAR(64)` with the same nullability, and recreates the index with its filter. The data is kept.
+- `CanonicalSchema` lists the released type (`retyped`), so the installer's pre-check accepts a `CHAR` column before the update, and verification requires `NVARCHAR` after it.
+- No uninstall is needed.
+
+**Plan on SQL Server 2022** (20,000 rows; the driver's literal):
+
+| Column | Plan | Logical reads |
+|---|---|---|
+| Before: `CHAR(64)` | `Index Scan … WHERE CONVERT_IMPLICIT(nchar(64), dedupe_hash) = CONVERT(nvarchar(64), @1)` | 189 |
+| After: `NVARCHAR(64)` | `Index Seek … SEEK: dedupe_hash = CONVERT(nvarchar(64), @1)` | 3 |
+
+**Tests.** `SchemaUpgradeTestCase::testHashKeysReleasedAsCharSeekOnSqlServerAfterTheUpdateAndKeepTheirData` upgrades the released M5 schema. It checks:
+- SQL Server becomes `NVARCHAR(64)` with nullability kept; MySQL stays `CHAR(64)`;
+- receipts and grant keys are kept;
+- both unique indexes are still enforced, and several keyless grants are still allowed;
+- a second update is a no-op.
+
+`SchemaFilesTest` checks that no `CHAR(64)` is left on SQL Server and that both conversions are guarded. The local real Forma (MySQL) Plugin Manager update kept the ledger (4,047 rows / 41,030 XP), the processed events (8,094), the balances and the outbox; a new XP reward and a badge grant (with its duplicate) worked afterwards.
+
+#### Real Forma verification (local `forma_real`, MySQL 8, unmodified core + Phase 4B events)
+
+The plugin was upgraded through the real Plugin Manager (`PluginmanagerAdm::updatePlugin`) from 0.3.0 to 0.4.0, which created the outbox table. Each path below was then driven through Forma's own code:
+
+| Path | Outbox | Result |
+|---|---|---|
+| Registration code enrolment (`CourseSubscribe_Management::subscribeUser`, no transaction) | queued + processed inline (attempt 1) | `course.enrolled` rewarded (+20) |
+| Enrolment rules (`multipleSubscribe` in a core transaction) | `pending` after the request; `process-events.php run` → processed | rewarded once, by the worker |
+| Same path, transaction **rolled back** | row visible inside the transaction (1), **none after rollback** | nothing |
+| Admin enrolment + `saveTrackStatusChange` (course competence assigned by Forma) | 3 rows, processed inline | `course.enrolled`, `competency.earned`, `course.completed` rewarded |
+| Test ended at 50 (fail), then teacher correction to 75 (`saveTestUsersScores`) | 3 rows | `test.completed` (attempt end); correction → `lo.completed` + `test.passed`, same attempt identity |
+| Link LO, competency bulk (learners rewarded in 4A/4B) | queued (the outbox is new) + processed | RuleEngine `duplicate`: no second reward |
+| Certificate generated for a new learner (`send_certificate`) | processed inline | `certificate.earned` rewarded |
+| Browser sign-in (`gmf4c_a`), then reloads | 1 row; reloads add nothing | `user.login` rewarded once |
+| **1,000 learners via `multipleSubscribe` in one core transaction** | request **3.5–3.7 s** total (Forma's own ~2.2 s + enqueue), 1,000 `pending`, 0 Event Log rows, peak 11.3 MB | cron worker: 2 runs × 500 in **23.7 s**; 1,000 rewarded (2,000 ledger rows, 20,000 XP) |
+| Ledger table renamed during an enrolment | the LMS action completed; row `pending`, attempt 1, "A rule could not be applied"; Event Log `failed` | table restored; worker skipped it until the 1-minute backoff, then processed it (attempt 2) → rewarded |
+| Admin Event Log with 1,000 events waiting | — | banner: "Delivery queue: 1,000 events waiting for the event worker (oldest 0 min)"; no page errors |
+
+In Phase 4B the same bulk request took 25.7 s, because all rewards ran inside the request. Now the request only queues.
+
+A repeated bulk into the course the same learners were enrolled in during Phase 4B was processed and logged as `duplicate`. That is correct: the rules are `once_per_course`.
+
+When the schema is not ready (code deployed, Plugin Manager update not yet run), events are skipped, not queued. There may be no outbox table yet, and the guard refuses every Gamification write. This is the same behaviour as Phase 4B.
+
+
+#### Tests, crash scenarios and the database matrix
+
+New and changed tests:
+
+**`LmsEventIntegrationTestCase`** (per engine), plus the existing coverage tests:
+- queued in the LMS transaction, processed by the worker;
+- rollback → nothing, commit → one reward;
+- duplicate-key error inside an LMS transaction;
+- uniqueness incl. Enterprise NULL and `test.completed` / `test.passed`;
+- crash before processing → lease recovery → one reward;
+- **crash after the reward, before `markProcessed`** → retry is a duplicate. XP only, badge only, and XP + badge are each paid exactly once, with 3 execution records;
+- transient backoff (1 min, 5 min), max attempts, permanent poison, rejection, manual retry (same row, same hash);
+- **Monday 23:59 event processed Tuesday 00:05**: Monday's once-per-day window, stored as UTC, Event Log in local time;
+- mixed tenants in one batch, plus a forged cross-tenant row;
+- **1, 2 and 4 concurrent worker processes** on 40 rows: every row claimed exactly once, no lost / retried / failed rows, 40 rewards;
+- cleanup never touches pending or processing rows;
+- failure isolation through the outbox.
+
+All existing redelivery assertions now expect `already-queued`.
+
+**`LmsEventDispatcherTest`:** schema-not-ready skip, failures never throw, row rebuild refuses tampered rows (tenant, Enterprise, learner, event, course, occurrence, unknown field, bad JSON, tenant 0, bad time).
+
+**`DbSqlGenerationTest`:** cross-tenant writes only on maintenance tables; claim SQL per engine (`FOR UPDATE SKIP LOCKED` / `UPDLOCK, READPAST, ROWLOCK`).
+
+**`LmsIntegrationArchitectureTest`:**
+- only `OutboxProcessor` calls RuleEngine for LMS events;
+- no `register_shutdown_function` anywhere;
+- the dispatcher queues and never processes inside a transaction;
+- the processor gets the tenant only from the row;
+- the worker has no injection options.
+
+**Matrix** (`run-matrix.sh`, 2026-10-03, including the hash-key follow-up):
+
+| Engine | Result |
+|---|---|
+| MySQL 8.0 | 647 tests OK (205 skipped: the SQL Server suites and 3 performance tests) |
+| MariaDB 10.11 | 202 OK (3 performance tests skipped) |
+| SQL Server 2022 | 202 OK (1 known skip, 3 performance tests skipped) |
+
+Unit / architecture: 230 tests. The LMS event suite has 33 tests per engine, and every test above passes on each engine. The SQL Server claim (`READPAST`) and the concurrent-worker test pass there too.
+
+**Mutations** (`p4c`): 20/20 killed. Each mutant was caught by at least one named test failing; crashes do not count:
+- the outbox insert in a separate (plugin) transaction;
+- a rollback leaving the event behind (processing inside the LMS transaction);
+- Enterprise NULL uniqueness broken (unique on `tenant_id` + hash);
+- the same occurrence queued twice;
+- two workers claiming the same row (no row lock / skip);
+- the lease never recovering;
+- `occurred_at` replaced with the queueing time;
+- manual retry creating a new identity;
+- the worker bypassing RuleEngine;
+- reward + crash paying twice (a retry as a new occurrence);
+- a poison event stopping the batch;
+- cleanup deleting pending events;
+- the row tenant ignored;
+- `mark*` ignoring the claim token;
+- no backoff;
+- no max attempts;
+- rejected events retried;
+- rule failures counted as processed;
+- the inline limit ignored;
+- maintenance writes allowed on any table.
+
+The first run left 3 survivors (the stale worker, a failed rule, the inline limit). Each now has a dedicated test.
+
+#### Remaining limitations
+
+- **Cron is required** for events queued inside LMS transactions, beyond the inline budget, or awaiting retry. Without it they stay pending, which is visible in the Event Log banner and in `status`. The Forma scheduler cannot register plugin tasks without an approved core hook.
+- **At-least-once delivery.** Effects are exactly once by identity. An occurrence whose processed row was removed by retention is re-queued if Forma redelivers it, and RuleEngine then logs a duplicate.
+- **Ordering** is best effort across concurrent workers and retries.
+- **Lost enqueue races** produce one Forma SQL error-log line.
+- **MariaDB older than 10.6** has no `SKIP LOCKED`: the claim would fail. The supported matrix is MySQL 8, MariaDB 10.11 and SQL Server 2022.
+- **Events raised before `BOOT_HOOKS`** (Kerberos auto-login) are still not seen (4B).
+- **Clock skew.** The lease and backoff use the PHP clock in UTC, so web servers and the cron host need synchronised clocks (NTP).
+
 ### Milestones (in order; each ends in a reviewable, tested state)
 
 | # | Milestone | Deliverable | Exit check |
@@ -2248,4 +2607,4 @@ Idempotency is already guaranteed downstream by the NormalizedEvent identity, so
 
 ---
 
-**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 (`ec19aa114`) COMPLETE; M5 (`123d5110e`) COMPLETE; M6 (`b38ebfba5`) COMPLETE; installer fix (`84f422442`) COMPLETE, real Plugin Manager install succeeded; Phase 4A COMPLETE; Phase 4B (event coverage & reliability hardening) COMPLETE; Phase 4C (persistent event outbox) in progress; M7 not started**
+**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 (`ec19aa114`) COMPLETE; M5 (`123d5110e`) COMPLETE; M6 (`b38ebfba5`) COMPLETE; installer fix (`84f422442`) COMPLETE, real Plugin Manager install succeeded; Phase 4A COMPLETE; Phase 4B (event coverage & reliability hardening) COMPLETE; Phase 4C (persistent event outbox) COMPLETE; next: Phase 5A (Challenge runtime); M7 not started**

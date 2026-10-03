@@ -112,21 +112,26 @@ final class LmsIntegrationArchitectureTest extends TestCase
         // Db itself refuses writes to {lms_*} / {core_*} tables (DbSqlGenerationTest).
     }
 
-    public function testOnlyTheDispatcherRunsRulesAndOnlyTheBridgeWiresThem(): void
+    public function testOnlyTheOutboxProcessorRunsRulesAndNothingRunsAtShutdown(): void
     {
         foreach (self::sources() as $path => $code) {
-            if (preg_match('/->handle\(\$event, \$pending->formaEvent\)|RuleEngine\)\(/', $code)) {
-                $this->assertSame('src/Integration/LmsEventDispatcher.php', $path);
+            if (preg_match('/->handle\(\$event, /', $code)) {
+                $this->assertSame('src/Integration/OutboxProcessor.php', $path, 'RuleEngine is called for LMS events only by the outbox processor');
             }
-            if (strpos($code, 'register_shutdown_function') !== false) {
-                $this->assertSame('src/Integration/Forma/FormaEventBridge.php', $path, 'one shutdown hook, owned by the bridge');
-            }
+            $this->assertStringNotContainsString('register_shutdown_function', $code, "$path: nothing is held in memory for the end of the request");
         }
         $dispatcher = self::code('src/Integration/LmsEventDispatcher.php');
-        $this->assertDoesNotMatchRegularExpression('/RewardEngine|BadgeService|XpLedger|UserState|->(insert|update|execute)\(/', $dispatcher);
-        $this->assertStringContainsString('connectionInTransaction()', $dispatcher, 'checks for an LMS transaction before processing');
+        $this->assertDoesNotMatchRegularExpression('/RuleEngine|RewardEngine|BadgeService|XpLedger|UserState|->(insert|update|execute|transaction)\(/', $dispatcher, 'queues through OutboxRepository, processes through OutboxProcessor');
+        $this->assertStringContainsString('connectionInTransaction()', $dispatcher, 'never processes inside an LMS transaction');
+        $this->assertStringContainsString('->enqueue(', $dispatcher);
+        $processor = self::code('src/Integration/OutboxProcessor.php');
+        $this->assertDoesNotMatchRegularExpression('/RewardEngine|BadgeService|XpLedger|UserState|TenantScope::current|\$_(GET|POST|REQUEST|COOKIE|SESSION)/', $processor, 'rewards only through RuleEngine; the tenant only from the row');
+        $this->assertStringContainsString('TenantScope::forTenant(', $processor);
         $bridge = self::code('src/Integration/Forma/FormaEventBridge.php');
         $this->assertStringContainsString('TenantScope::current()', $bridge, 'the tenant comes from the trusted request scope');
         $this->assertDoesNotMatchRegularExpression('/\$_(GET|POST|REQUEST|COOKIE)|TenantContext|tenant_id/', $bridge);
+        // The worker accepts no event, learner, XP or badge from its command line.
+        $worker = self::code('tools/process-events.php');
+        $this->assertDoesNotMatchRegularExpression('/->enqueue\(|NormalizedEvent::create|RewardEngine|BadgeService|--(xp|badge|event|user|payload)/', $worker);
     }
 }

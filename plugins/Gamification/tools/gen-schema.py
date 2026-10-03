@@ -77,7 +77,7 @@ table('user_state', 'Cached per-learner aggregate. Authoritative source is xp_le
     fks=[('gmf_fk_user_state_level', 'level_id', 'levels')])
 
 table('processed_events', 'Idempotency ledger: one row per (tenant, event, learner, source, rule[, bucket]); unique dedupe_hash.', [
-    col('id', 'bigpk'), T(), col('dedupe_hash', 'char64', False), col('event_name', 'str64', False),
+    col('id', 'bigpk'), T(), col('dedupe_hash', 'hash64', False), col('event_name', 'str64', False),
     col('user_id', 'int'), col('source_type', 'str32'), col('source_ref', 'str191'), col('rule_id', 'int'),
     col('processed_at', 'datetime', False, NOW), col('occurred_at', 'datetime')],
     idx=[('gmf_processed_hash', ['dedupe_hash'], True, None),
@@ -93,7 +93,17 @@ table('event_log', 'Normalised LMS events observed by the plugin, with outcome (
          ('gmf_event_log_name', ['tenant_id', 'event_name', 'created_at'], False, None),
          ('gmf_event_log_user', ['user_id', 'created_at'], False, None)])
 
-table('xp_ledger', 'Immutable reward transaction ledger. Rows are never updated or deleted; a reversal is a new row pointing at the original (reversal_of_id, unique). amount = requested signed change, applied_amount = change actually applied after the non-negative balance rule, balance_after = effective balance after this row.', [
+table('event_outbox', 'Durable delivery queue of normalised LMS events (Phase 4C): written in the LMS transaction that raised the event, processed by RuleEngine inline or by tools/process-events.php. Unique dedupe_hash = sha256(tenant + event identity). Times are UTC. status: pending | processing (leased until available_at) | processed | failed.', [
+    col('id', 'bigpk'), T(), col('dedupe_hash', 'str64', False), col('event_name', 'str64', False), col('user_id', 'int', False),
+    col('source_ref', 'str191', False), col('occurrence', 'str128'), col('raw_event', 'str128'), col('fields_json', 'str2000'),
+    col('occurred_at', 'datetime', False), col('status', 'str16', False, "'pending'"), col('attempts', 'int', False, 0),
+    col('available_at', 'datetime', False), col('lock_token', 'str32'), col('last_attempt_at', 'datetime'),
+    col('processed_at', 'datetime'), col('last_error', 'str500'), col('created_at', 'datetime', False)],
+    idx=[('gmf_outbox_hash', ['dedupe_hash'], True, None),
+         ('gmf_outbox_queue', ['status', 'occurred_at'], False, None),
+         ('gmf_outbox_done', ['status', 'processed_at'], False, None)])
+
+table('xp_ledger','Immutable reward transaction ledger. Rows are never updated or deleted; a reversal is a new row pointing at the original (reversal_of_id, unique). amount = requested signed change, applied_amount = change actually applied after the non-negative balance rule, balance_after = effective balance after this row.', [
     col('id', 'bigpk'), T(), col('user_id', 'int', False), col('entry_type', 'str24', False),
     col('reward_type', 'str16', False, "'xp'"), col('reward_ref_id', 'int'), col('status', 'str16', False, "'granted'"),
     col('amount', 'int', False, 0), col('applied_amount', 'int', False, 0), col('balance_after', 'int', False, 0),
@@ -113,7 +123,7 @@ table('user_badges', 'Badges awarded to learners. Revocation sets revoked_*; row
     col('id', 'pk'), T(), col('user_id', 'int', False), col('badge_id', 'int', False),
     col('awarded_at', 'datetime', False, NOW), col('awarded_by', 'int'), col('source_type', 'str32'), col('source_ref', 'str191'),
     col('ledger_id', 'bigint'), col('revoked_at', 'datetime'), col('revoked_by', 'int'), col('revoke_reason', 'str500'),
-    col('grant_seq', 'int', False, 1), col('grant_key', 'char64')],
+    col('grant_seq', 'int', False, 1), col('grant_key', 'hash64')],
     idx=[('gmf_user_badges_seq', ['badge_id', 'user_id', 'grant_seq'], True, None),
          ('gmf_user_badges_key', ['grant_key'], True, 'grant_key IS NOT NULL'),
          ('gmf_user_badges_user', ['user_id', 'badge_id'], False, None),
@@ -258,6 +268,7 @@ def typ(t, drv):
     if t in ('int', 'bigint', 'smallint', 'date'): return t.upper()
     if t == 'datetime': return 'DATETIME'
     if t == 'text': return 'TEXT' if my else 'NVARCHAR(MAX)'
+    if t == 'hash64': return 'CHAR(64)' if my else 'NVARCHAR(64)'
     if t.startswith('char'): return 'CHAR(%s)' % t[4:]
     if t.startswith('str'): return ('VARCHAR(%s)' if my else 'NVARCHAR(%s)') % t[3:]
     raise ValueError(t)
@@ -313,10 +324,19 @@ MSSQL_NOTE = """--
 # Columns / indexes added after a table's first release (M5). CREATE TABLE
 # above already has them on a fresh install; these guarded statements add them
 # to tables created by an earlier version and do nothing otherwise.
-ADDED_COLUMNS = [('user_badges', [('grant_seq', 'int', False, 1), ('grant_key', 'char64', True, None)]),
+ADDED_COLUMNS = [('user_badges', [('grant_seq', 'int', False, 1), ('grant_key', 'hash64', True, None)]),
                  ('processed_events', [('occurred_at', 'datetime', True, None)])]
 ADDED_INDEXES = [('levels', 'gmf_levels_threshold'), ('user_badges', 'gmf_user_badges_seq'), ('user_badges', 'gmf_user_badges_key'),
                  ('processed_events', 'gmf_processed_rule_time')]
+
+# SHA-256 keys looked up by equality (hash64): CHAR(64) on MySQL, NVARCHAR(64)
+# on SQL Server. The plugin sends strings to SQL Server as NVARCHAR literals;
+# against a CHAR column that conversion is non-sargable under SQL collations
+# (index scan instead of seek). Columns released as CHAR(64) are converted on
+# SQL Server by a guarded upgrade statement: (table, column, unique index,
+# NOT NULL, filter). Until then the installer's pre-check accepts the old type.
+RETYPED = [('processed_events', 'dedupe_hash', 'gmf_processed_hash', True, None),
+           ('user_badges', 'grant_key', 'gmf_user_badges_key', False, 'grant_key IS NOT NULL')]
 
 def index_sql(t, iname, drv):
     my = drv == 'mysqli'
@@ -358,6 +378,16 @@ def migrations(drv):
             out.append('DEALLOCATE PREPARE gmf_stmt;')
         else:
             out.append("IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = '%s' AND object_id = OBJECT_ID('%s')) %s;" % (iname, name, stmt))
+    if not my:
+        out.append('-- Hash keys released as CHAR(64): NVARCHAR(64) on SQL Server (see RETYPED in tools/gen-schema.py).')
+        out.append('-- The unique index is rebuilt around the type change; the data is kept.')
+        for short, column, iname, notnull, filt in RETYPED:
+            name = P + short
+            out.append("IF EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('%s') AND name = '%s' AND system_type_id = TYPE_ID('char'))\nBEGIN\n"
+                       "    IF EXISTS (SELECT 1 FROM sys.indexes WHERE name = '%s' AND object_id = OBJECT_ID('%s')) DROP INDEX %s ON %s\n"
+                       "    ALTER TABLE %s ALTER COLUMN %s NVARCHAR(64) %s\n"
+                       "    CREATE UNIQUE INDEX %s ON %s (%s)%s\nEND;"
+                       % (name, column, iname, name, iname, name, name, column, 'NOT NULL' if notnull else 'NULL', iname, name, column, (' WHERE ' + filt) if filt else ''))
     return out
 
 def gen(drv):
@@ -431,9 +461,13 @@ def php_model():
     def family(t, drv):
         if t in fam: return fam[t]
         if t == 'text': return 'text' if drv == 'mysqli' else 'nvarchar'
+        if t == 'hash64': return 'char' if drv == 'mysqli' else 'nvarchar'
         if t.startswith('char'): return 'char'
         if t.startswith('str'): return 'varchar' if drv == 'mysqli' else 'nvarchar'
         raise ValueError(t)
+    retyped = {}
+    for short, column, _i, _n, _f in RETYPED:
+        retyped.setdefault(short, []).append(column)
     added = {s: [c[0] for c in cols] for s, cols in ADDED_COLUMNS}
     lines = []
     for t in TABLES:
@@ -442,8 +476,9 @@ def php_model():
             cols.append("'%s' => ['%s', '%s']" % (c[0], family(c[1], 'mysqli'), family(c[1], 'mssql')))
         fks = ', '.join("'%s' => ['%s', '%s']" % (fn, fc, ref) for fn, fc, ref in t['fks'])
         idx = [n for n, _c in t['tu']] + [n for n, _c, _u, _f in t['idx']] + ['gmf_%s_tenant' % t['short']]
-        lines.append("        '%s' => [\n            'columns' => [%s],\n            'added' => [%s],\n            'tenant_uq' => %s,\n            'foreign_keys' => [%s],\n            'indexes' => [%s],\n        ]," % (
+        lines.append("        '%s' => [\n            'columns' => [%s],\n            'added' => [%s],\n            'retyped' => [%s],\n            'tenant_uq' => %s,\n            'foreign_keys' => [%s],\n            'indexes' => [%s],\n        ]," % (
             t['short'], ', '.join(cols), ', '.join("'%s'" % a for a in added.get(t['short'], [])),
+            ', '.join("'%s' => [null, 'char']" % c for c in retyped.get(t['short'], [])),
             'true' if t['tu'] else 'false', fks, ', '.join("'%s'" % i for i in idx)))
     settings = ', '.join("'%s'" % k for k, _v in SETTINGS)
     return """<?php
@@ -458,6 +493,9 @@ namespace Plugin\\Gamification\\Install;
  *   columns       name => [MySQL DATA_TYPE, SQL Server DATA_TYPE]
  *   added         columns added after the table's first release (upgrades
  *                 add them; an existing table may lack only these)
+ *   retyped       column => [MySQL, SQL Server] DATA_TYPE an earlier release
+ *                 used (null = unchanged); accepted on an existing table
+ *                 before the update converts it, never after
  *   tenant_uq     MySQL only: the STORED generated tenant key column
  *   foreign_keys  constraint => [column, referenced table] (always its id)
  *   indexes       index names the table must have

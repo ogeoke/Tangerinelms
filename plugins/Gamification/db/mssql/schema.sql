@@ -186,7 +186,7 @@ BEGIN
     CREATE TABLE learning_gamification_processed_events (
         id BIGINT IDENTITY(1,1) PRIMARY KEY,
         tenant_id INT NULL,
-        dedupe_hash CHAR(64) NOT NULL,
+        dedupe_hash NVARCHAR(64) NOT NULL,
         event_name NVARCHAR(64) NOT NULL,
         user_id INT NULL,
         source_type NVARCHAR(32) NULL,
@@ -223,6 +223,35 @@ BEGIN
     CREATE INDEX gmf_event_log_name ON learning_gamification_event_log (tenant_id, event_name, created_at)
     CREATE INDEX gmf_event_log_user ON learning_gamification_event_log (user_id, created_at)
     CREATE INDEX gmf_event_log_tenant ON learning_gamification_event_log (tenant_id)
+END;
+
+-- learning_gamification_event_outbox: Durable delivery queue of normalised LMS events (Phase 4C): written in the LMS transaction that raised the event, processed by RuleEngine inline or by tools/process-events.php. Unique dedupe_hash = sha256(tenant + event identity). Times are UTC. status: pending | processing (leased until available_at) | processed | failed.
+IF OBJECT_ID('learning_gamification_event_outbox', 'U') IS NULL
+BEGIN
+    CREATE TABLE learning_gamification_event_outbox (
+        id BIGINT IDENTITY(1,1) PRIMARY KEY,
+        tenant_id INT NULL,
+        dedupe_hash NVARCHAR(64) NOT NULL,
+        event_name NVARCHAR(64) NOT NULL,
+        user_id INT NOT NULL,
+        source_ref NVARCHAR(191) NOT NULL,
+        occurrence NVARCHAR(128) NULL,
+        raw_event NVARCHAR(128) NULL,
+        fields_json NVARCHAR(2000) NULL,
+        occurred_at DATETIME NOT NULL,
+        status NVARCHAR(16) NOT NULL DEFAULT 'pending',
+        attempts INT NOT NULL DEFAULT 0,
+        available_at DATETIME NOT NULL,
+        lock_token NVARCHAR(32) NULL,
+        last_attempt_at DATETIME NULL,
+        processed_at DATETIME NULL,
+        last_error NVARCHAR(500) NULL,
+        created_at DATETIME NOT NULL
+    )
+    CREATE UNIQUE INDEX gmf_outbox_hash ON learning_gamification_event_outbox (dedupe_hash)
+    CREATE INDEX gmf_outbox_queue ON learning_gamification_event_outbox (status, occurred_at)
+    CREATE INDEX gmf_outbox_done ON learning_gamification_event_outbox (status, processed_at)
+    CREATE INDEX gmf_event_outbox_tenant ON learning_gamification_event_outbox (tenant_id)
 END;
 
 -- learning_gamification_xp_ledger: Immutable reward transaction ledger. Rows are never updated or deleted; a reversal is a new row pointing at the original (reversal_of_id, unique). amount = requested signed change, applied_amount = change actually applied after the non-negative balance rule, balance_after = effective balance after this row.
@@ -280,7 +309,7 @@ BEGIN
         revoked_by INT NULL,
         revoke_reason NVARCHAR(500) NULL,
         grant_seq INT NOT NULL DEFAULT 1,
-        grant_key CHAR(64) NULL,
+        grant_key NVARCHAR(64) NULL,
         CONSTRAINT gmf_fk_user_badges_badge FOREIGN KEY (badge_id) REFERENCES learning_gamification_badges (id)
     )
     CREATE INDEX gmf_user_badges_user ON learning_gamification_user_badges (user_id, badge_id)
@@ -641,12 +670,26 @@ END;
 -- runs once: they upgrade tables made by an earlier version (on SQL Server they
 -- also create those indexes on a fresh install - see the CREATE TABLE blocks).
 IF COL_LENGTH('learning_gamification_user_badges', 'grant_seq') IS NULL ALTER TABLE learning_gamification_user_badges ADD grant_seq INT NOT NULL DEFAULT 1;
-IF COL_LENGTH('learning_gamification_user_badges', 'grant_key') IS NULL ALTER TABLE learning_gamification_user_badges ADD grant_key CHAR(64) NULL;
+IF COL_LENGTH('learning_gamification_user_badges', 'grant_key') IS NULL ALTER TABLE learning_gamification_user_badges ADD grant_key NVARCHAR(64) NULL;
 IF COL_LENGTH('learning_gamification_processed_events', 'occurred_at') IS NULL ALTER TABLE learning_gamification_processed_events ADD occurred_at DATETIME NULL;
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_levels_threshold' AND object_id = OBJECT_ID('learning_gamification_levels')) CREATE UNIQUE INDEX gmf_levels_threshold ON learning_gamification_levels (tenant_id, min_xp);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_user_badges_seq' AND object_id = OBJECT_ID('learning_gamification_user_badges')) CREATE UNIQUE INDEX gmf_user_badges_seq ON learning_gamification_user_badges (badge_id, user_id, grant_seq);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_user_badges_key' AND object_id = OBJECT_ID('learning_gamification_user_badges')) CREATE UNIQUE INDEX gmf_user_badges_key ON learning_gamification_user_badges (grant_key) WHERE grant_key IS NOT NULL;
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_processed_rule_time' AND object_id = OBJECT_ID('learning_gamification_processed_events')) CREATE INDEX gmf_processed_rule_time ON learning_gamification_processed_events (rule_id, user_id, occurred_at);
+-- Hash keys released as CHAR(64): NVARCHAR(64) on SQL Server (see RETYPED in tools/gen-schema.py).
+-- The unique index is rebuilt around the type change; the data is kept.
+IF EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('learning_gamification_processed_events') AND name = 'dedupe_hash' AND system_type_id = TYPE_ID('char'))
+BEGIN
+    IF EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_processed_hash' AND object_id = OBJECT_ID('learning_gamification_processed_events')) DROP INDEX gmf_processed_hash ON learning_gamification_processed_events
+    ALTER TABLE learning_gamification_processed_events ALTER COLUMN dedupe_hash NVARCHAR(64) NOT NULL
+    CREATE UNIQUE INDEX gmf_processed_hash ON learning_gamification_processed_events (dedupe_hash)
+END;
+IF EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('learning_gamification_user_badges') AND name = 'grant_key' AND system_type_id = TYPE_ID('char'))
+BEGIN
+    IF EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_user_badges_key' AND object_id = OBJECT_ID('learning_gamification_user_badges')) DROP INDEX gmf_user_badges_key ON learning_gamification_user_badges
+    ALTER TABLE learning_gamification_user_badges ALTER COLUMN grant_key NVARCHAR(64) NULL
+    CREATE UNIQUE INDEX gmf_user_badges_key ON learning_gamification_user_badges (grant_key) WHERE grant_key IS NOT NULL
+END;
 
 -- Seeds for the Enterprise tenant (tenant_id IS NULL). Cloud tenants are seeded
 -- by the plugin on first use. Only missing rows are inserted, so admin changes

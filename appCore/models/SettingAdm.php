@@ -940,7 +940,8 @@ class SettingAdm extends Model
 		WHERE regroup = '" . $regroup . "' AND (hide_in_modify = '0' OR hide_in_modify IS NULL) and value_type != 'button' $tenantConditions");
 
         $re = true;
-        $auditLogDetails = '';
+        $auditChanges = [];
+        $auditFailed = [];
         while (list($var_name, $value_type, $extra_info, $param_value) = sql_fetch_row($reSetting)) {
             $skip = false;
             switch ($value_type) {
@@ -1085,20 +1086,28 @@ class SettingAdm extends Model
                 $query = "UPDATE " . $this->table . " SET param_value = '$new_value' WHERE param_name = '$var_name' AND regroup = '" . $regroup . "' $tenantConditions ";
                 if (!sql_query($query)) {
                     $re = false;
+                    $auditFailed[] = $var_name;
+                } else {
+                    // only changed parameters are audited; secrets never keep their values
+                    $change = \FormaLms\lib\Audit\AuditLog::diff([$var_name => $param_value], [$var_name => stripslashes((string)$new_value)], [
+                        'labels' => [$var_name => $var_name],
+                        'sensitive' => $value_type === 'password' ? [$var_name] : [],
+                    ]);
+                    $auditChanges += $change;
                 }
             }
-            $old_value = !empty($param_value) ? $param_value : 'N/A';
-            $auditLogDetails .= "Parameter: $var_name, Old Value: $old_value, New Value: $new_value <br>";
-
         }
 
-        if (!empty($auditLogDetails)) {
-            Events::trigger('core.logger.activitylog', [
-                'action' => 'Core App Setting Update',
-                'details' => $auditLogDetails,
-                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-                'other_info' => ''
+        if ($auditChanges || $auditFailed) {
+            $plugin = FormaLms\lib\Get::req('plugin', DOTY_STRING, '');
+            \FormaLms\lib\Audit\AuditLog::record('Core App Setting Update', [
+                'summary' => $auditFailed ? 'System settings partially saved' : 'System settings updated',
+                'event_type' => 'settings.updated',
+                'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('settings', $regroup, $plugin !== '' ? $plugin . ' plugin settings' : 'Settings group ' . $regroup, ['label' => 'Settings']),
+                'changes' => $auditChanges,
+                'context' => $auditFailed ? ['Failed Parameters' => implode(', ', $auditFailed)] : [],
+                'result' => $auditFailed ? \FormaLms\lib\Audit\AuditLog::RESULT_FAILED : \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS,
             ]);
         }
 

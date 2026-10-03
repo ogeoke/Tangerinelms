@@ -1131,15 +1131,15 @@ class UsermanagementAdmController extends AdmController
                 );
 
                 // User Suspension
-                Events::trigger('core.logger.activitylog', [
-                    'action' => 'User Suspension',
-                    'details' => "User Suspended: <br>" .
-                        "Userid: $idst <br>" .
-                        "Username: $userid<br>",
-                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-                    'other_info' => ''
-                ]);
+                if ($output['success']) {
+                    \FormaLms\lib\Audit\AuditLog::record('User Suspension', [
+                        'summary' => 'User account suspended',
+                        'event_type' => 'user.suspended',
+                        'category' => 'user',
+                        'resource' => \FormaLms\lib\Audit\AuditLog::user($idst, $uinfo ?: null),
+                        'changes' => ['valid' => ['label' => 'Status', 'old' => 'Active', 'new' => 'Suspended']],
+                    ]);
+                }
 
 
                 // SET SUSPAND USER EVENT
@@ -1160,17 +1160,15 @@ class UsermanagementAdmController extends AdmController
                 //\appCore\Events\DispatcherManager::dispatch(\appCore\Events\Core\User\UsersManagementUnsuspendEvent::EVENT_NAME, $event);
 
                 // User Reactivation
-                $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser($idst, false);
-                $userid = \FormaLms\lib\Forma::getAclManager()->relativeId($uinfo[ACL_INFO_USERID]);
-                Events::trigger('core.logger.activitylog', [
-                    'action' => 'User Reactivation',
-                    'details' => "User Reactivated: <br>" .
-                        "Userid: $idst <br>" .
-                        "Username: $userid<br>",
-                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-                    'other_info' => ''
-                ]);
+                if ($output['success']) {
+                    \FormaLms\lib\Audit\AuditLog::record('User Reactivation', [
+                        'summary' => 'User account reactivated',
+                        'event_type' => 'user.reactivated',
+                        'category' => 'user',
+                        'resource' => \FormaLms\lib\Audit\AuditLog::user($idst),
+                        'changes' => ['valid' => ['label' => 'Status', 'old' => 'Suspended', 'new' => 'Active']],
+                    ]);
+                }
 
             }
         } else {
@@ -1268,16 +1266,17 @@ class UsermanagementAdmController extends AdmController
             }
 
             // User Suspension/Reactivation (Multiple Users)
-            Events::trigger('core.logger.activitylog', [
-                'action' => ($action == 0 ? 'Users Suspension' : 'Users Reactivation'),
-                'details' => ($action == 0 ? 'Users Suspended: <br>' : 'Users Reactivated: <br>') .
-                    implode("<br>", array_map(function ($u_idst, $u_userid) {
-                        return "Userid: $u_idst, Username: $u_userid";
-                    }, $userIdsts, $userIds)),
-                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-                'other_info' => ''
-            ]);
+            if ($output['success']) {
+                \FormaLms\lib\Audit\AuditLog::record($action == 0 ? 'Users Suspension' : 'Users Reactivation', [
+                    'summary' => $action == 0 ? 'User accounts suspended in bulk' : 'User accounts reactivated in bulk',
+                    'event_type' => $action == 0 ? 'user.bulk_suspended' : 'user.bulk_reactivated',
+                    'category' => 'user',
+                    'related' => \FormaLms\lib\Audit\AuditLog::users($userIdsts, $userIds),
+                    'related_total' => count($userIdsts),
+                    'related_label' => 'Users',
+                    'context' => ['New Status' => $action == 0 ? 'Suspended' : 'Active'],
+                ]);
+            }
 
 
         } else {

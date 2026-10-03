@@ -101,14 +101,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             }
         }
 
-        Events::trigger('core.logger.activitylog', [
-            'action' => 'HTML Page Learning Object Creation',
-            'details' => "HTML Page Learning Object Created: <br>" .
-                        "Object ID: $idPage <br>",
-            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-            'other_info' => ''
-            ]);
+        \FormaLms\lib\Audit\AuditLog::recordLearningObject('HTML Page Learning Object Creation', 'HTML page created', 'learning_object.created', 'htmlpage', $idPage, $_POST['title'] ?? null);
 
         Util::jump_to($back_url . '&id_lo=' . $idPage . '&create_result=1');
     }
@@ -257,14 +250,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _lms_ . '/class.module/track.object.php';
         Track_Object::updateObjectTitle($_POST['idPage'], 'htmlpage', $_POST['title']);
 
-        Events::trigger('core.logger.activitylog', [
-            'action' => 'HTML Page Learning Object Update',
-            'details' => "HTML Page Learning Object Updated: <br>" .
-                        "Object ID: ".$_POST['idPage']." <br>",
-            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-            'other_info' => ''
-            ]);
+        \FormaLms\lib\Audit\AuditLog::recordLearningObject('HTML Page Learning Object Update', 'HTML page updated', 'learning_object.updated', 'htmlpage', (int)$_POST['idPage'], $_POST['title'] ?? null);
 
 
         Util::jump_to($back_url . '&id_lo=' . $_POST['idPage'] . '&mod_result=1');

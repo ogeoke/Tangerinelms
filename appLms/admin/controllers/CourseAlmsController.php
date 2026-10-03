@@ -426,15 +426,13 @@ class CourseAlmsController extends AlmsController
                     $result['new_name'] = stripslashes($new_name);
 
                     // Category Info Edit
-                    Events::trigger('core.logger.activitylog', [
-                        'action' => 'Category Info Edit',
-                        'details' => "Category Info Edited: <br>" .
-                            "Category ID: $node_id <br>" .
-                            "Old Category Name: $old_name <br>" .
-                            "New Category Name: $new_name",
-                        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-                        'other_info' => ''
+                    \FormaLms\lib\Audit\AuditLog::record('Category Info Edit', [
+                        'summary' => 'Course category updated',
+                        'event_type' => 'course_category.updated',
+                        'category' => 'course',
+                        'resource' => \FormaLms\lib\Audit\AuditLog::resource('course_category', $node_id, stripslashes($new_name), ['label' => 'Category']),
+                        'changes' => \FormaLms\lib\Audit\AuditLog::diff(['name' => $old_name], ['name' => stripslashes($new_name)]),
+                        'context' => ['Status' => $new_status],
                     ]);
 
                 }
@@ -475,14 +473,12 @@ class CourseAlmsController extends AlmsController
                         $success = true;
 
                         // Category Creation
-                        Events::trigger('core.logger.activitylog', [
-                            'action' => 'Category Creation',
-                            'details' => "New Category Created: <br>" .
-                                "Category ID: $new_node_id <br>" .
-                                "Category Name: $node_name",
-                            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-                            'other_info' => ''
+                        \FormaLms\lib\Audit\AuditLog::record('Category Creation', [
+                            'summary' => 'Course category created',
+                            'event_type' => 'course_category.created',
+                            'category' => 'course',
+                            'resource' => \FormaLms\lib\Audit\AuditLog::resource('course_category', $new_node_id, stripslashes($node_name), ['label' => 'Category']),
+                            'context' => ['Parent Category ID' => $node_id],
                         ]);
 
                     }
@@ -514,15 +510,14 @@ class CourseAlmsController extends AlmsController
                 $result = ['success' => $treecat->deleteTreeById($node_id)];
 
                 // Category Deletion
-                Events::trigger('core.logger.activitylog', [
-                    'action' => 'Category Deletion',
-                    'details' => "Category Deleted: <br>" .
-                        "Category ID: $node_id <br>" .
-                        "Category Name: $cat_name",
-                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-                    'other_info' => ''
-                ]);
+                if ($result['success']) {
+                    \FormaLms\lib\Audit\AuditLog::record('Category Deletion', [
+                        'summary' => 'Course category deleted',
+                        'event_type' => 'course_category.deleted',
+                        'category' => 'course',
+                        'resource' => \FormaLms\lib\Audit\AuditLog::resource('course_category', $node_id, $cat_name, ['label' => 'Category']),
+                    ]);
+                }
 
                 echo $this->json->encode($result);
                 break;
@@ -775,6 +770,7 @@ class CourseAlmsController extends AlmsController
             $query = "SELECT * FROM %lms_course WHERE idCourse = '" . $idCourseToDulicate . "' ";
             $result = sql_query($query);
             $courseData = sql_fetch_assoc($result);
+            $sourceCourseInfo = $courseData ?: [];
 
             foreach ($courseData as $k => $v) {
                 $courseData[$k] = sql_escape_string($v);
@@ -1248,6 +1244,23 @@ class CourseAlmsController extends AlmsController
                     }
                 }
             }
+
+            require_once _lms_ . '/lib/lib.course.php';
+            $newCourse = new FormaCourse($newCourseId);
+            $copied = array_keys(array_filter([
+                'Images' => !empty($duplicateImages),
+                'Learning Objects' => !empty($learningObjectsIdOrgs),
+                'Announcements' => !empty($duplicateAdvice),
+            ]));
+            \FormaLms\lib\Audit\AuditLog::record('Course Duplication', [
+                'summary' => 'Course duplicated',
+                'event_type' => 'course.duplicated',
+                'category' => 'course',
+                'resource' => \FormaLms\lib\Audit\AuditLog::course($newCourseId, $newCourse->getAllInfo() ?: []),
+                'related' => [\FormaLms\lib\Audit\AuditLog::resource('course', $idCourseToDulicate, $sourceCourseInfo['name'] ?? null, ['label' => 'Source Course', 'code' => $sourceCourseInfo['code'] ?? ''])],
+                'related_label' => 'Duplicated From',
+                'context' => ['Copied Content' => $copied ? implode(', ', $copied) : 'Course settings only'],
+            ]);
 
             ob_clean();
             echo $this->json->encode(['success' => true]);

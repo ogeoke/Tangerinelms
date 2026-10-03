@@ -402,14 +402,7 @@ function insitem()
 
     $idscorm_package = sql_insert_id();
 
-    Events::trigger('core.logger.activitylog', [
-        'action' => 'Scorm Learning Object Creation',
-        'details' => "Scorm Learning Object Created: <br>" .
-            "Object ID: $idscorm_package <br>",
-        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-        'other_info' => ''
-    ]);
+    \FormaLms\lib\Audit\AuditLog::recordLearningObject('Scorm Learning Object Creation', 'SCORM package uploaded', 'learning_object.created', 'scormorg', $idscorm_package, $_REQUEST['title'] ?? null);
 
     // Create the resources entries
     for ($i = 0; $i < $cpm->GetResourceNumber(); ++$i) {
@@ -896,14 +889,7 @@ function _scorm_deleteitem($idscorm_package, $idscorm_organization, $erasetrackc
         sql_query('DELETE FROM %lms_scorm_package WHERE idscorm_package=' . $idscorm_package);
     }
 
-    Events::trigger('core.logger.activitylog', [
-        'action' => 'Scorm Learning Object Deletion',
-        'details' => "Scorm Learning Object Deleted: <br>" .
-                    "Object ID: $idscorm_package <br>",
-        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-        'other_info' => ''
-        ]);
+    \FormaLms\lib\Audit\AuditLog::recordLearningObject('Scorm Learning Object Deletion', 'SCORM package deleted', 'learning_object.deleted', 'scormorg', $idscorm_package);
 }
 
 function _scorm_copyitem($idscorm_package, $idscorm_organization)
@@ -944,15 +930,7 @@ function _scorm_copyitem($idscorm_package, $idscorm_organization)
 
     $new_idscorm_package = sql_insert_id();
 
-    Events::trigger('core.logger.activitylog', [
-        'action' => 'Scorm Learning Object Cloning',
-        'details' => "Scorm Learning Object Cloned: <br>" .
-                    "Main Object ID: $idscorm_package <br>".
-                    "Cloned Object ID: $new_idscorm_package <br>",
-        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-        'other_info' => ''
-        ]);
+    \FormaLms\lib\Audit\AuditLog::recordLearningObject('Scorm Learning Object Cloning', 'SCORM package copied', 'learning_object.copied', 'scormorg', $new_idscorm_package, null, ['context' => ['Copied From Package ID' => $idscorm_package]]);
 
     /* copy resources */
     $rs_resources = sql_query(" SELECT idsco,'" . $new_idscorm_package . "',scormtype,href "

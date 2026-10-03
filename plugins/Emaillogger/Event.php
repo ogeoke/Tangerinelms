@@ -16,7 +16,8 @@ Events::listen('core.emaillogger.log', function ($event) {
     $body = $event['body'] ?? '';
     $status = $event['status'];
     $extra = $event['extra'] ?? [];
-    $errorMessage = $event['errorMessage'] ?? '';
+    // FormaMailer sends 'error_message'
+    $errorMessage = $event['error_message'] ?? $event['errorMessage'] ?? '';
 
     if (empty(trim($subject)) && empty(trim($body))) return;
 
@@ -25,10 +26,12 @@ Events::listen('core.emaillogger.log', function ($event) {
         return;
     }
 
-    $emailLogModel = new EmailloggerAlms();
-    if (method_exists($emailLogModel, 'logEmail')) {
+    // Logging must never interrupt delivery to the remaining recipients.
+    try {
+        $emailLogModel = new EmailloggerAlms();
         $emailLogModel->logEmail($recipient, $sender, $subject, $body, $status, $extra, $errorMessage);
+    } catch (\Throwable $e) {
+        error_log('Emaillogger: unable to log email (' . get_class($e) . ')');
     }
 
 });
-

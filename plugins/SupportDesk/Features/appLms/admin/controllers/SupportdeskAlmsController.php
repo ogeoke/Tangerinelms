@@ -27,6 +27,7 @@ class SupportdeskAlmsController extends AlmsController
 
     public function init()
     {
+        parent::init();
         $this->model = new SupportdeskAlms();
         $this->json = new Services_JSON();
         $this->requestObj = $this->request->request->all();
@@ -93,11 +94,12 @@ class SupportdeskAlmsController extends AlmsController
     }
 
     /**
-     * True for users allowed to manage categories, settings and delete tickets.
+     * Administrator Profile permission /lms/admin/supportdesk/<token>
+     * (see Plugin::ADMIN_PERMISSIONS). Super admins always pass.
      */
-    private function isStaff(): bool
+    private function can(string $token): bool
     {
-        return isAdmin() || isSpecialUser();
+        return checkPerm($token, true, 'supportdesk', 'lms');
     }
 
     private function denyAccess(): void
@@ -138,6 +140,11 @@ class SupportdeskAlmsController extends AlmsController
 
     public function createticket()
     {
+        if (!$this->can('add')) {
+            $this->denyAccess();
+            return;
+        }
+
         $this->handleMessages();
         $categories = $this->model->getCategories();
         $analytics = $this->model->getTicketAnalytics();
@@ -147,8 +154,8 @@ class SupportdeskAlmsController extends AlmsController
             'viewPath' => $this->viewPath(),
             'categories' => $categories,
             'analytics' => $analytics,
-            'requestedByUsers' => (isAdmin() || isSpecialUser()) ? $this->model->getRequestableUsers() : [],
-            'canRequestForOthers' => isAdmin() || isSpecialUser(),
+            'requestedByUsers' => $this->can('manage_tickets') ? $this->model->getRequestableUsers() : [],
+            'canRequestForOthers' => $this->can('manage_tickets'),
             'model' => $this->model
         ];
 
@@ -157,7 +164,7 @@ class SupportdeskAlmsController extends AlmsController
 
     public function categories()
     {
-        if (!$this->isStaff()) {
+        if (!$this->can('manage_categories')) {
             $this->denyAccess();
             return;
         }
@@ -178,7 +185,7 @@ class SupportdeskAlmsController extends AlmsController
     }
 
     public function savecategory(){
-        if (!$this->isStaff()) {
+        if (!$this->can('manage_categories')) {
             $this->denyAccess();
             return;
         }
@@ -198,7 +205,7 @@ class SupportdeskAlmsController extends AlmsController
     }
 
     public function delcategory(){
-        if (!$this->isStaff()) {
+        if (!$this->can('manage_categories')) {
             $this->denyAccess();
             return;
         }
@@ -220,12 +227,18 @@ class SupportdeskAlmsController extends AlmsController
 
     public function saveticket()
     {
+        if (!$this->can('add')) {
+            $this->denyAccess();
+            return;
+        }
+
         $categoryId = $this->requestObj['category_id'] ?? null;
         $subject = trim((string) ($this->requestObj['subject'] ?? ''));
         $description = $this->requestObj['description'] ?? '';
         $priority = $this->requestObj['priority'] ?? 'Low';
         $reportedOn = trim((string) ($this->requestObj['reported_on'] ?? ''));
-        $requestedBy = $this->requestObj['requested_by'] ?? null;
+        // Filing a ticket on behalf of another user is a ticket-management capability.
+        $requestedBy = $this->can('manage_tickets') ? ($this->requestObj['requested_by'] ?? null) : null;
         $attachments = $_FILES['attachment'] ?? [];
         $allowedExtensions = ['jpeg', 'jpg', 'png', 'pdf'];
         $maxFileSize = 5 * 1024 * 1024; // 5MB max file size
@@ -309,7 +322,7 @@ class SupportdeskAlmsController extends AlmsController
     {
         $ticketId = $this->requestObj['ticket_id'] ?? $this->queryString['id'];
 
-        if (empty($ticketId) || !$this->model->canAccessTicket($ticketId)) {
+        if (empty($ticketId) || !$this->can('reply') || !$this->model->canAccessTicket($ticketId)) {
             Util::jump_to('index.php?r=alms/supportdesk/show&res=err');
             return;
         }
@@ -322,12 +335,12 @@ class SupportdeskAlmsController extends AlmsController
         $allowedExtensions = ['jpeg', 'jpg', 'png', 'pdf'];
         $maxFileSize = 5 * 1024 * 1024; // 5MB max file size
 
-        // Only staff may post internal (staff-only) notes or resolution summaries.
-        if ($isInternal && !$this->isStaff()) {
+        // Only ticket managers may post internal (staff-only) notes or resolution summaries.
+        if ($isInternal && !$this->can('manage_tickets')) {
             $this->denyAccess();
             return;
         }
-        $resolutionSummary = $this->isStaff() ? trim((string) $resolutionSummary) : '';
+        $resolutionSummary = $this->can('manage_tickets') ? trim((string) $resolutionSummary) : '';
 
         // A reply must contain a message, an attachment or a status change.
         $hasFiles = !empty($attachments['name'][0]);
@@ -432,13 +445,15 @@ class SupportdeskAlmsController extends AlmsController
 
         switch ($action) {
             case 'reopen_ticket':
-                $fields['status'] = 'Open';
-                break;
             case 'close_ticket':
-                $fields['status'] = 'Closed';
+                if (!$this->can('reply')) {
+                    $this->denyAccess();
+                    return;
+                }
+                $fields['status'] = $action === 'reopen_ticket' ? 'Open' : 'Closed';
                 break;
             case 'change_category':
-                if (!$this->isStaff()) {
+                if (!$this->can('manage_tickets')) {
                     $this->denyAccess();
                     return;
                 }
@@ -448,7 +463,7 @@ class SupportdeskAlmsController extends AlmsController
                 }
                 break;
             case 'change_priority':
-                if (!$this->isStaff()) {
+                if (!$this->can('manage_tickets')) {
                     $this->denyAccess();
                     return;
                 }
@@ -480,7 +495,7 @@ class SupportdeskAlmsController extends AlmsController
 
     public function deleteticketTask()
     {
-        if (!$this->isStaff()) {
+        if (!$this->can('del')) {
             $this->denyAccess();
             return;
         }
@@ -504,7 +519,7 @@ class SupportdeskAlmsController extends AlmsController
 
     public function settings()
     {
-        if (!$this->isStaff()) {
+        if (!$this->can('manage_settings')) {
             $this->denyAccess();
             return;
         }
@@ -527,7 +542,7 @@ class SupportdeskAlmsController extends AlmsController
 
     public function savesupportsettings()
     {
-        if (!$this->isStaff()) {
+        if (!$this->can('manage_settings')) {
             $this->denyAccess();
             return;
         }
@@ -555,7 +570,7 @@ class SupportdeskAlmsController extends AlmsController
     }
 
     public function savesupportemail(){
-        if (!$this->isStaff()) {
+        if (!$this->can('manage_settings')) {
             $this->denyAccess();
             return;
         }
@@ -573,7 +588,7 @@ class SupportdeskAlmsController extends AlmsController
     }
 
     public function delemail(){
-        if (!$this->isStaff()) {
+        if (!$this->can('manage_settings')) {
             $this->denyAccess();
             return;
         }

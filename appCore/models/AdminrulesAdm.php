@@ -181,6 +181,14 @@ class AdminrulesAdm extends Model
 
         require_once _base_ . '/lib/lib.table.php';
 
+        $tab = sql_fetch_row(sql_query("SELECT m.idMenu, m.name, m.collapse, mu.module_name, mu.default_name, mu.class_file, mu.class_name, mu.mvc_path, mu.of_platform
+				FROM %adm_menu m JOIN %adm_menu_under mu ON m.idMenu = mu.idMenu
+				WHERE m.idMenu = " . (int) $id));
+        if ($tab) {
+            list($total_perm, $module_perm) = $this->createPerm(...$tab);
+            $this->printPermissionGrid($total_perm, $module_perm, $adm_old_perm, $tab[0], $tab[1], $tab[4], $tab[6], (string) $tab[7]);
+        }
+
         $query = "SELECT m.idMenu, m.name, m.collapse, mu.module_name, mu.default_name, mu.class_file, mu.class_name, mu.mvc_path, mu.of_platform
 				FROM %adm_menu m left outer join %adm_menu_under mu on m.idMenu = mu.idMenu
 				WHERE (m.is_active='1' OR m.is_active='true')

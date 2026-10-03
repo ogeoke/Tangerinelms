@@ -10,6 +10,9 @@
         <platform id="all">
             <!-- This will create new keys with a new module -->
             <module id="menu">
+                <key id="supportdesk&amp;_MANAGE_TICKETS" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Manage Tickets]]></key>
+                <key id="supportdesk&amp;_MANAGE_CATEGORIES" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Manage Categories]]></key>
+                <key id="supportdesk&amp;_MANAGE_SETTINGS" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Manage Settings]]></key>
                 <key id="supportdesk&amp;_SUPPORT_DESK" attributes="" save_date="2024-11-15 10:32:39">
                     <![CDATA[Support Desk]]>
                 </key>

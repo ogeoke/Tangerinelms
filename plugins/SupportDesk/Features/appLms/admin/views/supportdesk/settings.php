@@ -8,15 +8,15 @@ echo getContentHeader('Support Desk', $breadcrumbs);
 <div class="supportdesk-dashboard supportdesk-settings">
     <?php
     $tabs = [
-        'show' => ['url' => 'index.php?r=alms/supportdesk/show', 'label' => 'Tickets', 'icon' => 'ticket', 'adminOnly' => false],
-        'createticket' => ['url' => 'index.php?r=alms/supportdesk/createticket', 'label' => 'Create New Ticket', 'icon' => 'circle-plus', 'adminOnly' => false],
-        'categories' => ['url' => 'index.php?r=alms/supportdesk/categories', 'label' => 'Categories', 'icon' => 'layout-grid', 'adminOnly' => true],
-        'settings' => ['url' => 'index.php?r=alms/supportdesk/settings', 'label' => 'Settings', 'icon' => 'settings', 'adminOnly' => true],
+        'show' => ['url' => 'index.php?r=alms/supportdesk/show', 'label' => 'Tickets', 'icon' => 'ticket', 'perm' => 'view'],
+        'createticket' => ['url' => 'index.php?r=alms/supportdesk/createticket', 'label' => 'Create New Ticket', 'icon' => 'circle-plus', 'perm' => 'add'],
+        'categories' => ['url' => 'index.php?r=alms/supportdesk/categories', 'label' => 'Categories', 'icon' => 'layout-grid', 'perm' => 'manage_categories'],
+        'settings' => ['url' => 'index.php?r=alms/supportdesk/settings', 'label' => 'Settings', 'icon' => 'settings', 'perm' => 'manage_settings'],
     ];
     ?>
     <nav class="supportdesk-actions" aria-label="Support Desk actions">
         <?php foreach ($tabs as $key => $tab): ?>
-            <?php if ($tab['adminOnly'] && !isSpecialUser()) { continue; } ?>
+            <?php if (!checkPerm($tab['perm'], true, 'supportdesk', 'lms')) { continue; } ?>
             <a href="<?= $tab['url']; ?>" class="<?= $activeTab === $key ? 'is-active' : ''; ?>">
                 <i data-lucide="<?= $tab['icon']; ?>" aria-hidden="true"></i><?= htmlspecialchars($tab['label']); ?>
             </a>

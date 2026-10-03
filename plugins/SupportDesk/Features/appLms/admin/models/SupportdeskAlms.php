@@ -12,6 +12,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 require_once dirname(__FILE__) . '/../../../../lib/TicketAuditLogger.php';
 require_once dirname(__FILE__) . '/../../../../lib/SupportdeskHelper.php';
+require_once dirname(__FILE__) . '/../../../../Plugin.php';
 
 class SupportdeskAlms extends Model
 {
@@ -28,6 +29,14 @@ class SupportdeskAlms extends Model
         $this->acl_man = \FormaLms\lib\Forma::getAclManager();
         $this->curUserIdst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
         $this->mailer = \FormaLms\lib\Mailer\FormaMailer::getInstance();
+    }
+
+    /**
+     * Permissions listed in Administrator Profiles (see AdminrulesAdm::createPerm).
+     */
+    public function getPerm()
+    {
+        return array_fill_keys(\Plugin\SupportDesk\Plugin::ADMIN_PERMISSIONS, '');
     }
 
     public function getTicket($ticketId, $includeResponse = true)

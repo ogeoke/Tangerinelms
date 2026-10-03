@@ -9,6 +9,8 @@
         <lang_direction>ltr</lang_direction>
         <platform id="all">
             <module id="menu">
+                <key id="knowledgerepository&amp;_MANAGE_CATEGORIES" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Manage Categories]]></key>
+                <key id="knowledgerepository&amp;_MANAGE_TAGS" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Manage Tags]]></key>
                 <key id="knowledgerepository&amp;_KNOWLEDGE_REPO" attributes="" save_date="2026-09-15 00:00:00"><![CDATA[Knowledge Repository]]></key>
             </module>
             <module id="menu_over">

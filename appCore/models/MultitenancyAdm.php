@@ -502,7 +502,7 @@ class MultitenancyAdm extends Model
         $result = sql_query("SELECT * FROM core_subscription_packages $where ORDER BY id ASC");
         $packages = [];
 
-        while ($row = sql_fetch_array($result)) {
+        while ($row = sql_fetch_assoc($result)) {
             $row['features'] = json_decode($row['features'], true);
             $row['plugins'] = $this->normalizePackagePlugins(json_decode($row['plugins'], true));
             $row = $this->normalizePackageLimits($row);
@@ -515,7 +515,7 @@ class MultitenancyAdm extends Model
                 ORDER BY min_users ASC
             ");
 
-            while ($range = sql_fetch_array($rangeResult)) {
+            while ($range = sql_fetch_assoc($rangeResult)) {
                 $row['user_ranges'][] = $range;
             }
             $packages[] = $row;

@@ -41,7 +41,7 @@ class LmsloggerAlms extends Model
         }
         if (!empty($filters['search'])) {
             $term = $this->esc($filters['search']);
-            $where .= " AND (a.userid LIKE '%$term%' OR a.action LIKE '%$term%' OR a.ip LIKE '%$term%' OR a.url LIKE '%$term%')";
+            $where .= " AND (a.userid LIKE '%$term%' OR a.action LIKE '%$term%' OR a.ip LIKE '%$term%' OR a.url LIKE '%$term%' OR a.detail LIKE '%$term%')";
         }
         return $where;
     }

@@ -99,6 +99,92 @@ class SubscriptionAlmsController extends AlmsController
     return $res;
   }
 
+  /** @var array course descriptors already resolved for audit events in this request */
+  private array $auditCourses = [];
+
+  /**
+   * Course descriptor for enrollment audit events (one lookup per course per request).
+   */
+  protected function auditCourse($id_course = null)
+  {
+    $id_course = (int)($id_course ?: $this->id_course);
+    if (!isset($this->auditCourses[$id_course])) {
+      require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+      $this->auditCourses[$id_course] = \FormaLms\lib\Audit\AuditLog::course($id_course, Man_Course::getCourseInfo($id_course) ?: []);
+    }
+
+    return $this->auditCourses[$id_course];
+  }
+
+  protected function currentEnrollmentStatus($id_user)
+  {
+    $row = sql_fetch_row(sql_query('SELECT status FROM %lms_courseuser WHERE idUser = ' . (int)$id_user . ' AND idCourse = ' . (int)$this->id_course));
+
+    return $row ? $row[0] : null;
+  }
+
+  /**
+   * Records a single field change on one user's enrollment in the current course.
+   */
+  protected function auditEnrollmentChange($id_user, $action, $eventType, $field, $label, $old, $new)
+  {
+    $this->auditEnrollment($action, 'Enrollment updated', $eventType, [(int)$id_user => ''], [], null, [
+      'changes' => [$field => ['label' => $label, 'old' => (string)$old, 'new' => (string)$new]],
+    ]);
+  }
+
+  /**
+   * idst => username for the given users, resolved with a single query.
+   */
+  protected function auditUsernames(array $idsts)
+  {
+    $users = [];
+    foreach ($idsts as $idst) {
+      $users[(int)$idst] = '';
+    }
+    $known = $this->acl_man->getArrUserST(array_slice(array_keys($users), 0, \FormaLms\lib\Audit\AuditLog::MAX_RELATED), true);
+    foreach ((array)$known as $idst => $userid) {
+      $users[(int)$idst] = ltrim((string)$userid, '/');
+    }
+
+    return $users;
+  }
+
+  /**
+   * Records an enrollment event for one or more users of the current course.
+   *
+   * @param array $users idst => username (username may be empty)
+   * @param array $extra additional AuditLog::record() keys (changes, result...)
+   */
+  protected function auditEnrollment($action, $summary, $eventType, array $users, array $context = [], $id_course = null, array $extra = [])
+  {
+    if (!$users) {
+      return;
+    }
+    if ($this->id_edition) {
+      $context = ['Edition ID' => $this->id_edition] + $context;
+    }
+    if ($this->id_date) {
+      $context = ['Classroom Date ID' => $this->id_date] + $context;
+    }
+    $event = [
+      'summary' => $summary,
+      'event_type' => $eventType,
+      'category' => 'enrollment',
+      'resource' => $this->auditCourse($id_course),
+      'context' => $context,
+    ] + $extra;
+    if (count($users) === 1) {
+      $event['related'] = [\FormaLms\lib\Audit\AuditLog::user(key($users))];
+      $event['related_label'] = 'User';
+    } else {
+      $event['related'] = \FormaLms\lib\Audit\AuditLog::users(array_keys($users), array_values($users));
+      $event['related_total'] = count($users);
+      $event['related_label'] = 'Users';
+    }
+    \FormaLms\lib\Audit\AuditLog::record($action, $event);
+  }
+
   protected function _getErrorMessage($code)
   {
     return $this->_getMessage($code);
@@ -528,6 +614,7 @@ class SubscriptionAlmsController extends AlmsController
       // To track event data
       $userModel = new UsermanagementAdm();
       $users = [];
+      $auditUsers = [];
       foreach ($user_selected as $id_user => $lv_sel) {
         if (!$limited_subscribe || $max_subscribe) {
           if ($lv_sel != 0) {
@@ -537,8 +624,10 @@ class SubscriptionAlmsController extends AlmsController
             if ($model->subscribeUser($id_user, $lv_sel, $waiting, $date_begin_validity, $date_expire_validity)) {
               --$max_subscribe;
 
+              $profile = $userModel->getProfileData($id_user);
+              $auditUsers[(int)$id_user] = $profile ? ltrim((string)$profile->userid, '/') : '';
               $data[] = [
-                'user' => $userModel->getProfileData($id_user),
+                'user' => $profile,
                 'level' => $lv_sel,
                 'waiting' => $waiting,
                 'course_info' => $course_info,
@@ -552,6 +641,18 @@ class SubscriptionAlmsController extends AlmsController
         }
       } //End While
       $this->db->commit();
+
+      $levels = $this->model->getUserLevelList();
+      $auditLevels = array_unique(array_intersect_key($user_selected, $auditUsers));
+      $this->auditEnrollment('User Subscribe to course', $waiting ? 'Users enrolled in course (awaiting approval)' : 'Users enrolled in course', 'enrollment.created', $auditUsers, [
+        'Level' => implode(', ', array_map(static function ($lv) use ($levels) {
+          return $levels[$lv] ?? $lv;
+        }, $auditLevels)),
+        'Enrollment Status' => $waiting ? 'Waiting for approval' : 'Subscribed',
+        'Validity Start' => $date_begin_validity,
+        'Validity End' => $date_expire_validity,
+        'Requested' => count($user_selected),
+      ], $id_course);
 
       // Save limit preference for admin
       if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
@@ -747,21 +848,11 @@ class SubscriptionAlmsController extends AlmsController
         $this->acl_man->removeFromGroup($level_idst[$level], $id_user);
       }
       $res = ['success' => true];
-      if ($res['success']) {
-        $usrinfo = \FormaLms\lib\Forma::getAclManager()->getUser($id_user, false);
-        $courseInfo = Man_Course::getCourseInfo($this->id_course);
-
-        // Unsubscribe User from a course
-        Events::trigger('core.logger.activitylog', [
-          'action' => 'Unsubscribe User from a course',
-          'details' => "User unsubscribed from course: <br>" .
-            "Userid: $id_user , Username: " . \FormaLms\lib\Forma::getAclManager()->relativeId($usrinfo[ACL_INFO_USERID]) . "<br>" .
-            "Course Code: {$courseInfo['code']} <br>" .
-            "Course Name: {$courseInfo['name']}",
-          'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-          'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-        ]);
-      }
+      // Unsubscribe User from a course
+      $levels = $this->model->getUserLevelList();
+      $this->auditEnrollment('Unsubscribe User from a course', 'User unenrolled from course', 'enrollment.deleted', [(int)$id_user => ''], [
+        'Previous Level' => $levels[$level] ?? $level,
+      ]);
     } else {
       $res = ['success' => false];
     }
@@ -806,6 +897,14 @@ class SubscriptionAlmsController extends AlmsController
         }
       }
       $output = ['success' => true, 'count' => $count, 'total' => $total, 'deleted' => $deleted];
+
+      if ($deleted) {
+        $auditUsers = $this->auditUsernames($deleted);
+        $this->auditEnrollment('Unsubscribe Users from a course', 'Users unenrolled from course', 'enrollment.deleted', $auditUsers, [
+          'Requested' => $total,
+          'Removed' => $count,
+        ]);
+      }
     }
 
     $this->data = $this->json->encode($output);
@@ -866,6 +965,8 @@ class SubscriptionAlmsController extends AlmsController
 
           if ($this->model->updateUserLevel($id_user, $new_value)) {
             echo $this->json->encode(['succes' => true]);
+            $levels = $this->model->getUserLevelList();
+            $this->auditEnrollmentChange($id_user, 'Enrollment Level Change', 'enrollment.level_changed', 'level', 'Level', $levels[$level] ?? $level, $levels[$new_value] ?? $new_value);
           } else {
             echo $this->json->encode(['succes' => false]);
           }
@@ -880,8 +981,10 @@ class SubscriptionAlmsController extends AlmsController
             break;
           }
 
+          $oldStatus = $this->currentEnrollmentStatus($id_user);
           if ($this->model->updateUserStatus($id_user, $new_value)) {
             echo $this->json->encode(['succes' => true]);
+            $this->auditEnrollmentChange($id_user, 'Enrollment Status Change', 'enrollment.status_changed', 'status', 'Status', $oldStatus === null ? '' : ($status[$oldStatus] ?? $oldStatus), $status[$new_value]);
 
             switch ((int)$new_value) {
               case _CUS_SUSPEND:
@@ -943,6 +1046,7 @@ class SubscriptionAlmsController extends AlmsController
         case 'date_begin':
           if ($this->model->updateUserDateBeginValidity($id_user, Format::dateDb($new_value, 'date'))) {
             echo $this->json->encode(['succes' => true]);
+            $this->auditEnrollmentChange($id_user, 'Enrollment Validity Change', 'enrollment.validity_changed', 'date_begin_validity', 'Validity Start', $old_value, $new_value);
           } else {
             echo $this->json->encode(['succes' => false]);
           }
@@ -951,6 +1055,7 @@ class SubscriptionAlmsController extends AlmsController
         case 'date_expire':
           if ($this->model->updateUserDateExpireValidity($id_user, Format::dateDb($new_value, 'date'))) {
             echo $this->json->encode(['succes' => true]);
+            $this->auditEnrollmentChange($id_user, 'Enrollment Validity Change', 'enrollment.validity_changed', 'date_expire_validity', 'Validity End', $old_value, $new_value);
           } else {
             echo $this->json->encode(['succes' => false]);
           }
@@ -1110,14 +1215,9 @@ class SubscriptionAlmsController extends AlmsController
         ];
 
         // User Subscribe to course
-        Events::trigger('core.logger.activitylog', [
-          'action' => 'User Subscribe to course',
-          'details' => "User subscribed to course: <br>" .
-            "Userid: $id_user , Username: $username <br>" .
-            "Course Code: {$course_info['code']} <br>" .
-            "Course Name: {$course_info['name']}",
-          'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-          'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        $this->auditCourses[(int)$this->id_course] = \FormaLms\lib\Audit\AuditLog::course($this->id_course, $course_info);
+        $this->auditEnrollment('User Subscribe to course', 'User enrolled in course (quick subscribe)', 'enrollment.created', [(int)$id_user => $username], [
+          'Level' => $this->model->getUserLevelList()[$level] ?? $level,
         ]);
 
         // message to user that is modified
@@ -1373,6 +1473,31 @@ class SubscriptionAlmsController extends AlmsController
 
         $success = $res1 && $res2 && $res3 && $res4 && $res5 && $res6;
         $output['success'] = $success;
+
+        $applied = [];
+        if ($set_level > 0 && isset($new_level) && $new_level > 0) {
+          $applied['Level'] = $this->model->getUserLevelList()[$new_level] ?? $new_level;
+        }
+        if ($set_status > 0 && isset($new_status)) {
+          $applied['Status'] = $this->model->getUserStatusList()[$new_status] ?? $new_status;
+        }
+        if ($set_date_begin > 0) {
+          $applied['Validity Start'] = $new_date_begin ?: '(cleared)';
+        }
+        if ($set_date_expire > 0) {
+          $applied['Validity End'] = $new_date_expire ?: '(cleared)';
+        }
+        if ($reset_date_begin > 0) {
+          $applied['Validity Start'] = 'Reset';
+        }
+        if ($reset_date_expire > 0) {
+          $applied['Validity End'] = 'Reset';
+        }
+        $failed = array_keys(array_filter(['Level' => !$res1, 'Status' => !$res2, 'Validity Start' => !$res3 || !$res5, 'Validity End' => !$res4 || !$res6]));
+        $this->auditEnrollment('Bulk Enrollment Update', $success ? 'Enrollments updated in bulk' : 'Bulk enrollment update partially failed', 'enrollment.bulk_updated', $this->auditUsernames($users_list), $applied + ($failed ? ['Failed Changes' => implode(', ', $failed)] : []), null, [
+          'result' => $success ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+          'severity' => $success ? 'success' : 'warning',
+        ]);
         if (!$success) {
           $message = '';
           if (!$res1) {
@@ -3960,26 +4085,12 @@ class SubscriptionAlmsController extends AlmsController
         true
       );
 
-      $userIdsts = $userIds = [];
-      foreach ($approve_user as $id_user) {
-        $userIdsts[] = $id_user;
-        $userRec = \FormaLms\lib\Forma::getAclManager()->getUser($id_user, false);
-        $userIds[] = \FormaLms\lib\Forma::getAclManager()->relativeId($userRec[ACL_INFO_USERID]);
-      }
       // Approved User Course Subscription
-      Events::trigger('core.logger.activitylog', [
-        'action' => 'Approve User Course Subscription',
-        'details' => "Aapproval Details: <br>" .
-          "Course Code: {$course_info['code']} <br>" .
-          "Course Name: {$course_info['name']} <br>" .
-          "Approved Users: <br>" .
-          implode("<br>", array_map(function ($u_idst, $u_userid) {
-            return "Userid: $u_idst, Username: $u_userid";
-          }, $userIdsts, $userIds)) . "<br>" .
-          "Approved By: Userid:" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ", Username: " . \FormaLms\lib\FormaUser::getCurrentUser()->getUserId(),
-        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3)
-      ]);
+      $this->auditCourses[(int)$id_course] = \FormaLms\lib\Audit\AuditLog::course($id_course, $course_info ?: []);
+      $this->auditEnrollment('Approve User Course Subscription', 'Enrollment requests approved', 'enrollment.approved', $this->auditUsernames($approve_user), [
+        'Previous Status' => 'Waiting for approval',
+        'New Status' => 'Subscribed',
+      ], $id_course);
 
       if ($course_info['sendCalendar'] && $course_info['course_type'] == 'classroom') {
         $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser($approve_user, false);
@@ -4006,26 +4117,12 @@ class SubscriptionAlmsController extends AlmsController
         true
       );
 
-      $userIdsts = $userIds = [];
-      foreach ($deny_user as $id_user) {
-        $userIdsts[] = $id_user;
-        $userRec = \FormaLms\lib\Forma::getAclManager()->getUser($id_user, false);
-        $userIds[] = \FormaLms\lib\Forma::getAclManager()->relativeId($userRec[ACL_INFO_USERID]);
-      }
       // Denied User Course Subscription
-      Events::trigger('core.logger.activitylog', [
-        'action' => 'Deny User Course Subscription',
-        'details' => "Denied Details: <br>" .
-          "Course Code: {$course_info['code']} <br>" .
-          "Course Name: {$course_info['name']} <br>" .
-          "Denied Users: <br>" .
-          implode("<br>", array_map(function ($u_idst, $u_userid) {
-            return "Userid: $u_idst, Username: $u_userid";
-          }, $userIdsts, $userIds)) . "<br>" .
-          "Denied By: Userid:" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ", Username: " . \FormaLms\lib\FormaUser::getCurrentUser()->getUserId(),
-        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-      ]);
+      $this->auditCourses[(int)$id_course] = \FormaLms\lib\Audit\AuditLog::course($id_course, $course_info ?: []);
+      $this->auditEnrollment('Deny User Course Subscription', 'Enrollment requests denied', 'enrollment.denied', $this->auditUsernames($deny_user), [
+        'Previous Status' => 'Waiting for approval',
+        'New Status' => 'Removed (request denied)',
+      ], $id_course);
     }
     Util::jump_to('index.php?r=' . $this->link_course . '/show&res=' . ($re ? 'ok' : 'err'));
   }
@@ -4299,19 +4396,8 @@ class SubscriptionAlmsController extends AlmsController
         break;
     }
     if ($res) {
-      $usrinfo = \FormaLms\lib\Forma::getAclManager()->getUser($user_id, false);
-      $courseInfo = Man_Course::getCourseInfo($idCourse);
-
       // Unsubscribe User from a course
-      Events::trigger('core.logger.activitylog', [
-        'action' => "Accept User Unsubscribe request from $r_type",
-        'details' => "Details: <br>" .
-          "Userid: $user_id , Username: " . \FormaLms\lib\Forma::getAclManager()->relativeId($usrinfo[ACL_INFO_USERID]) . "<br>" .
-          "Course Code: {$courseInfo['code']} <br>" .
-          "Course Name: {$courseInfo['nam']}",
-        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-      ]);
+      $this->auditUnsubscribeRequests('Accept User Unsubscribe request from ' . $r_type, true, [[(int)$user_id, (int)$idCourse, $res_id, $r_type]]);
     }
     $output = ['success' => $res ? true : false];
     echo $this->json->encode($output);
@@ -4341,19 +4427,8 @@ class SubscriptionAlmsController extends AlmsController
     }
 
     if ($res) {
-      $usrinfo = \FormaLms\lib\Forma::getAclManager()->getUser($user_id, false);
-      $courseInfo = Man_Course::getCourseInfo($idCourse);
-
       //Deny User Unsubscribe request from a course
-      Events::trigger('core.logger.activitylog', [
-        'action' => "Deny User Unsubscribe request from $r_type",
-        'details' => "Details: <br>" .
-          "Userid: $user_id , Username: " . \FormaLms\lib\Forma::getAclManager()->relativeId($usrinfo[ACL_INFO_USERID]) . "<br>" .
-          "Course Code: {$courseInfo['code']} <br>" .
-          "Course Name: {$courseInfo['nam']}",
-        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-      ]);
+      $this->auditUnsubscribeRequests('Deny User Unsubscribe request from ' . $r_type, false, [[(int)$user_id, (int)$idCourse, $res_id, $r_type]]);
     }
 
     $output = ['success' => $res ? true : false];
@@ -4370,12 +4445,9 @@ class SubscriptionAlmsController extends AlmsController
     $res = true;
     $smodel = new SubscriptionAlms();
     $list = explode(',', $_requests);
-    $userIdsts = $userIds = [];
+    $processed = [];
     foreach ($list as $request) {
       list($user_id, $idCourse, $res_id, $r_type) = explode('_', $request);
-      $userIdsts[] = $user_id;
-      $usrinfo = \FormaLms\lib\Forma::getAclManager()->getUser($user_id, false);
-      $userIds = \FormaLms\lib\Forma::getAclManager()->relativeId($usrinfo[ACL_INFO_USERID]);
       switch ($r_type) {
         case 'course':
           $res = $smodel->unsubscribeUser($user_id, $idCourse);
@@ -4390,25 +4462,13 @@ class SubscriptionAlmsController extends AlmsController
 
           break;
       }
+      if ($res) {
+        $processed[] = [(int)$user_id, (int)$idCourse, $res_id, $r_type];
+      }
     }
 
-    if ($res) {
-      $courseInfo = Man_Course::getCourseInfo($idCourse);
-      //Accept multiple users unsubscribe request
-      Events::trigger('core.logger.activitylog', [
-        'action' => "Accept multiple users unsubscribe request from $r_type",
-        'details' => "User Assigned to Competence: <br>" .
-          "Course Code: {$courseInfo['code']} <br>" .
-          "Course Name: {$courseInfo['name']} <br>" .
-          "Users: <br>" .
-          implode("<br>", array_map(function ($u_idst, $u_userid) {
-            return "Userid: $u_idst, Username: $u_userid";
-          }, $userIdsts, $userIds)) . "<br>",
-        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-        'other_info' => ''
-      ]);
-    }
+    //Accept multiple users unsubscribe request
+    $this->auditUnsubscribeRequests('Accept multiple users unsubscribe request', true, $processed);
 
     $output = ['success' => $res ? true : false];
     echo $this->json->encode($output);
@@ -4424,12 +4484,9 @@ class SubscriptionAlmsController extends AlmsController
     $res = true;
     $smodel = new SubscriptionAlms();
     $list = explode(',', $_requests);
-    $userIdsts = $userIds = [];
+    $processed = [];
     foreach ($list as $request) {
       list($user_id, $idCourse, $res_id, $r_type) = explode('_', $request);
-      $userIdsts[] = $user_id;
-      $usrinfo = \FormaLms\lib\Forma::getAclManager()->getUser($user_id, false);
-      $userIds = \FormaLms\lib\Forma::getAclManager()->relativeId($usrinfo[ACL_INFO_USERID]);
       switch ($r_type) {
         case 'course':
           $res = $smodel->unsetUnsubscribeRequest($user_id, $idCourse);
@@ -4444,26 +4501,39 @@ class SubscriptionAlmsController extends AlmsController
 
           break;
       }
+      if ($res) {
+        $processed[] = [(int)$user_id, (int)$idCourse, $res_id, $r_type];
+      }
     }
 
-    if ($res) {
-      $courseInfo = Man_Course::getCourseInfo($idCourse);
-      //Deny multiple users unsubscribe request
-      Events::trigger('core.logger.activitylog', [
-        'action' => "Deny multiple users unsubscribe request from $r_type",
-        'details' => "User Assigned to Competence: <br>" .
-          "Course Code: {$courseInfo['code']} <br>" .
-          "Course Name: {$courseInfo['name']} <br>" .
-          "Users: <br>" .
-          implode("<br>", array_map(function ($u_idst, $u_userid) {
-            return "Userid: $u_idst, Username: $u_userid";
-          }, $userIdsts, $userIds)) . "<br>",
-        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-        'other_info' => ''
-      ]);
-    }
+    //Deny multiple users unsubscribe request
+    $this->auditUnsubscribeRequests('Deny multiple users unsubscribe request', false, $processed);
+
     $output = ['success' => $res ? true : false];
     echo $this->json->encode($output);
+  }
+
+  /**
+   * One audit event per course for processed unsubscribe requests.
+   *
+   * @param array $processed list of [id_user, id_course, id_resource, request_type]
+   */
+  protected function auditUnsubscribeRequests($action, $accepted, array $processed)
+  {
+    $byCourse = [];
+    foreach ($processed as [$id_user, $id_course, $res_id, $r_type]) {
+      $byCourse[$id_course]['users'][] = $id_user;
+      $byCourse[$id_course]['types'][$r_type] = $r_type;
+    }
+    foreach ($byCourse as $id_course => $group) {
+      $this->auditEnrollment(
+        $action,
+        $accepted ? 'Unsubscribe requests accepted: users removed from course' : 'Unsubscribe requests denied: users remain enrolled',
+        $accepted ? 'enrollment.unsubscribe_request.accepted' : 'enrollment.unsubscribe_request.denied',
+        $this->auditUsernames($group['users']),
+        ['Request Type' => implode(', ', $group['types'])],
+        $id_course
+      );
+    }
   }
 }

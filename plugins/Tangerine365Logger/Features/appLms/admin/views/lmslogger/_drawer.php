@@ -41,6 +41,20 @@
                         </div>
                     </article>
                 </section>
+                <section class="audit-detail__section" data-detail-resource-section hidden>
+                    <h3>Affected <span data-detail-resource-type>Resource</span></h3>
+                    <dl data-detail-resource></dl>
+                    <div class="audit-related" data-detail-related-wrap hidden>
+                        <h4 data-detail-related-label></h4>
+                        <ul data-detail-related></ul>
+                    </div>
+                </section>
+                <section class="audit-detail__section" data-detail-changes-section hidden><h3>Changes</h3>
+                    <div class="audit-changes" data-detail-changes></div>
+                </section>
+                <section class="audit-detail__section" data-detail-context-section hidden><h3>Additional Details</h3>
+                    <dl data-detail-context></dl>
+                </section>
                 <section class="audit-detail__section"><h3>Event Details</h3>
                     <dl>
                         <div>
@@ -50,6 +64,10 @@
                         <div>
                             <dt>Log Type</dt>
                             <dd data-detail-type></dd>
+                        </div>
+                        <div data-detail-result-row hidden>
+                            <dt>Result</dt>
+                            <dd data-detail-result></dd>
                         </div>
                         <div>
                             <dt>Date &amp; Time</dt>

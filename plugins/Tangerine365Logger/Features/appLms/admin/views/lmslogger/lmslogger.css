@@ -905,6 +905,106 @@
     padding: 9px 4px
 }
 
+.audit-related h4 {
+    margin: 14px 0 6px;
+    font-size: 13px;
+    font-weight: 650
+}
+
+.audit-related ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-height: 220px;
+    overflow: auto;
+    border: 1px solid var(--audit-border);
+    border-radius: 8px
+}
+
+.audit-related li {
+    padding: 7px 10px;
+    border-bottom: 1px solid #edf0f4;
+    overflow-wrap: anywhere
+}
+
+.audit-related li:last-child {
+    border-bottom: 0
+}
+
+.audit-related__more {
+    color: var(--audit-muted)
+}
+
+.audit-changes {
+    border: 1px solid var(--audit-border);
+    border-radius: 8px;
+    overflow: hidden
+}
+
+.audit-change {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px;
+    border-bottom: 1px solid #edf0f4
+}
+
+.audit-change:last-child {
+    border-bottom: 0
+}
+
+.audit-change__values {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0
+}
+
+.audit-change__value {
+    padding: 2px 6px;
+    border-radius: 5px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    white-space: pre-wrap
+}
+
+.audit-change__value--old {
+    background: #fef3f2;
+    color: #912018;
+    text-decoration: line-through;
+    text-decoration-color: rgba(145, 32, 24, .4)
+}
+
+.audit-change__value--new {
+    background: #ecfdf3;
+    color: #05603a
+}
+
+.audit-change__value.is-empty {
+    background: transparent;
+    color: var(--audit-muted);
+    text-decoration: none;
+    font-style: italic
+}
+
+.audit-change__arrow {
+    color: var(--audit-muted)
+}
+
+.audit-change--redacted .audit-change__value {
+    background: #f2f4f7;
+    color: var(--audit-muted);
+    text-decoration: none;
+    font-style: italic
+}
+
+.audit-table td small.audit-resource {
+    display: block;
+    color: var(--audit-text);
+    font-weight: 500
+}
+
 .audit-drawer .audit-description {
     min-height: 58px;
     white-space: pre-wrap;
@@ -1013,6 +1113,10 @@
 
     .audit-drawer .audit-detail__section dd {
         display: flex
+    }
+
+    .audit-change {
+        grid-template-columns: 1fr
     }
 
     .audit-drawer .audit-detail__downloads {

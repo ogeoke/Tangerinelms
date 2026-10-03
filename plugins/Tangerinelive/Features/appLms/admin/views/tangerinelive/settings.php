@@ -6,6 +6,7 @@ $allowTenantFallback = !empty($overview['allow_tenant_provider_fallback']);
 $providers = isset($overview['providers']) && is_array($overview['providers']) ? $overview['providers'] : [];
 
 $isCloud = isCloudInstance();
+$canModify = !empty($canModify);
 
 $providerMeta = [
     'jitsimeet' => [
@@ -48,7 +49,7 @@ echo getContentHeader('Tangerine Live Settings', $breadcrumbs, 'Manage video con
             <div class="tl-general-row__control" id="tl-general-settings" data-savegeneral-url="index.php?r=alms/tangerinelive/savegeneral" data-authentic-request="<?= htmlspecialchars(Util::getSignature()) ?>">
                 <label class="form-label" for="default_provider" style="margin-bottom:.25rem;">Default Provider</label>
                 <div class="tl-autosave-field">
-                    <select class="form-select" id="default_provider" data-autosave-field="default_provider">
+                    <select class="form-select" id="default_provider" data-autosave-field="default_provider" <?= $canModify ? '' : 'disabled' ?>>
                         <?php foreach ($providerMeta as $key => $meta): ?>
                             <?php $ready = !empty($providers[$key]['enabled']) && !empty($providers[$key]['configured']); ?>
                             <option value="<?= htmlspecialchars($key) ?>" <?= $defaultProvider === $key ? 'selected' : '' ?> <?= (!$ready && $defaultProvider !== $key) ? 'disabled' : '' ?>>
@@ -61,7 +62,7 @@ echo getContentHeader('Tangerine Live Settings', $breadcrumbs, 'Manage video con
 
                 <?php if ($isCloud): ?>
                 <div class="tl-toggle form-check form-switch mt-3">
-                    <input class="form-check-input" type="checkbox" id="allow_tenant_provider_fallback" data-autosave-field="allow_tenant_provider_fallback" data-provider-toggle="tenant_fallback" <?= $allowTenantFallback ? 'checked' : '' ?>>
+                    <input class="form-check-input" type="checkbox" id="allow_tenant_provider_fallback" data-autosave-field="allow_tenant_provider_fallback" data-provider-toggle="tenant_fallback" <?= $allowTenantFallback ? 'checked' : '' ?> <?= $canModify ? '' : 'disabled' ?>>
                     <label class="form-check-label" for="allow_tenant_provider_fallback" data-toggle-label="tenant_fallback"><?= $allowTenantFallback ? 'Enabled' : 'Disabled' ?></label>
                     <span class="tl-autosave-status" data-autosave-status="allow_tenant_provider_fallback"></span>
                 </div>
@@ -106,11 +107,13 @@ echo getContentHeader('Tangerine Live Settings', $breadcrumbs, 'Manage video con
                     </div>
                 </div>
             </div>
+            <?php if ($canModify): ?>
             <a href="index.php?r=alms/tangerinelive/providerconfig&provider=<?= htmlspecialchars($key) ?>" class="tl-configure-btn">
                 <i data-lucide="settings"></i>
                 Configure
                 <i data-lucide="arrow-right"></i>
             </a>
+            <?php endif; ?>
         </div>
     </div>
 <?php endforeach; ?>

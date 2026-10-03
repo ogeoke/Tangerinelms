@@ -57,7 +57,9 @@ class PluginmanagerAdmController extends AdmController
     public function install()
     {
         $plugin = FormaLms\lib\Get::req('plugin');
+        $pluginName = $this->auditPluginName($plugin);
         $res = $this->model->installPlugin($plugin, 0);
+        $this->auditPlugin('Plugin Installation', 'Plugin installed', 'plugin.installed', $pluginName, $res, []);
         if ($res) {
             Util::jump_to('index.php?r=adm/pluginmanager/show&active_tab=' . $plugin . '&result=ok');
         } else {
@@ -68,7 +70,9 @@ class PluginmanagerAdmController extends AdmController
     public function uninstall()
     {
         $plugin = FormaLms\lib\Get::req('plugin');
+        $pluginName = $this->auditPluginName($plugin);
         $res = $this->model->uninstallPlugin($plugin);
+        $this->auditPlugin('Plugin Uninstallation', 'Plugin uninstalled', 'plugin.uninstalled', $pluginName, $res, []);
         if ($res) {
             Util::jump_to('index.php?r=adm/pluginmanager/show&active_tab=' . $plugin . '&result=ok');
         } else {
@@ -80,7 +84,9 @@ class PluginmanagerAdmController extends AdmController
     {
         $plugin = FormaLms\lib\Get::req('plugin');
         $online = FormaLms\lib\Get::req('online', DOTY_BOOL, false);
+        $pluginName = $this->auditPluginName($plugin);
         $res = $this->model->updatePlugin($plugin, $online);
+        $this->auditPlugin('Plugin Update', 'Plugin updated', 'plugin.updated', $pluginName, $res, ['Source' => $online ? 'Online' : 'Local package']);
         if ($res) {
             Util::jump_to('index.php?r=adm/pluginmanager/show&active_tab=' . $plugin . '&result=ok');
         } else {
@@ -91,7 +97,9 @@ class PluginmanagerAdmController extends AdmController
     public function activate()
     {
         $plugin = FormaLms\lib\Get::req('plugin');
+        $pluginName = $this->auditPluginName($plugin);
         $res = $this->model->setupPlugin($plugin, 1);
+        $this->auditPlugin('Plugin Activation', 'Plugin enabled', 'plugin.enabled', $pluginName, $res, []);
         if ($res) {
             Util::jump_to('index.php?r=adm/pluginmanager/show&active_tab=' . $plugin . '&result=ok');
         } else {
@@ -102,7 +110,9 @@ class PluginmanagerAdmController extends AdmController
     public function deactivate()
     {
         $plugin = FormaLms\lib\Get::req('plugin');
+        $pluginName = $this->auditPluginName($plugin);
         $res = $this->model->setupPlugin($plugin, 0);
+        $this->auditPlugin('Plugin Deactivation', 'Plugin disabled', 'plugin.disabled', $pluginName, $res, []);
         if ($res) {
             Util::jump_to('index.php?r=adm/pluginmanager/show&active_tab=' . $plugin . '&result=ok');
         } else {
@@ -114,7 +124,9 @@ class PluginmanagerAdmController extends AdmController
     {
         $plugin = FormaLms\lib\Get::req('plugin');
         $priority = FormaLms\lib\Get::req('priority', DOTY_INT, 0);
+        $pluginName = $this->auditPluginName($plugin);
         $res = $this->model->setPriority($plugin, $priority);
+        $this->auditPlugin('Plugin Priority Change', 'Plugin load priority changed', 'plugin.priority_changed', $pluginName, $res, ['Priority' => $priority]);
         if ($res) {
             Util::jump_to('index.php?r=adm/pluginmanager/show&active_tab=' . $plugin . '&result=ok');
         } else {
@@ -140,7 +152,9 @@ class PluginmanagerAdmController extends AdmController
     public function upload()
     {
         $pg_adm = new PluginmanagerAdm();
-        if ($pg_adm->uploadPlugin($_FILES['plugin_file_upload'])) {
+        $res = $pg_adm->uploadPlugin($_FILES['plugin_file_upload']);
+        $this->auditPlugin('Plugin Upload', 'Plugin package uploaded', 'plugin.uploaded', basename((string)($_FILES['plugin_file_upload']['name'] ?? '')), $res);
+        if ($res) {
             Util::jump_to('index.php?r=adm/pluginmanager/show&result=ok');
         } else {
             Util::jump_to('index.php?r=adm/pluginmanager/show&result=err');
@@ -151,10 +165,39 @@ class PluginmanagerAdmController extends AdmController
     {
         $plugin = FormaLms\lib\Get::req('plugin');
         $pg_adm = new PluginmanagerAdm();
-        if ($pg_adm->delete_files($plugin)) {
+        $res = $pg_adm->delete_files($plugin);
+        $this->auditPlugin('Plugin Files Purge', 'Plugin files deleted from server', 'plugin.purged', $this->auditPluginName($plugin), $res);
+        if ($res) {
             Util::jump_to('index.php?r=adm/pluginmanager/show&active_tab=' . $plugin . '&result=ok');
         } else {
             Util::jump_to('index.php?r=adm/pluginmanager/show&active_tab=' . $plugin . '&result=err');
         }
+    }
+
+    /**
+     * Plugin name for audit events, resolved before the operation changes the registry.
+     */
+    private function auditPluginName($plugin)
+    {
+        if (is_numeric($plugin)) {
+            $info = $this->model->getPluginFromDB($plugin, 'plugin_id');
+            if (!empty($info['name'])) {
+                return $info['name'];
+            }
+        }
+
+        return (string)$plugin;
+    }
+
+    private function auditPlugin($action, $summary, $eventType, $pluginName, $ok, array $context = [])
+    {
+        \FormaLms\lib\Audit\AuditLog::record($action, [
+            'summary' => $ok ? $summary : $summary . ' (operation failed)',
+            'event_type' => $eventType,
+            'category' => 'plugin',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('plugin', null, $pluginName, ['label' => 'Plugin']),
+            'context' => $context,
+            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
     }
 }

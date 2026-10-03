@@ -165,14 +165,7 @@ function instest()
         $session->save();
     }
 
-    Events::trigger('core.logger.activitylog', [
-        'action' => 'Test Object Creation',
-        'details' => "Test Object Created: <br>" .
-            "Object ID: $id_test <br>",
-        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-        'other_info' => ''
-    ]);
+    \FormaLms\lib\Audit\AuditLog::recordLearningObject('Test Object Creation', 'Test created', 'learning_object.created', 'test', $id_test, $_REQUEST['title'] ?? null);
 
     $test = Learning_Test::load($id_test);
 
@@ -226,14 +219,7 @@ function uptest(Learning_Test $obj_test = null)
             return;
         }
 
-        Events::trigger('core.logger.activitylog', [
-            'action' => 'Test Object Update',
-            'details' => "Test Object Updated: <br>" .
-                "Object ID: $id_test <br>",
-            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-            'other_info' => ''
-        ]);
+        \FormaLms\lib\Audit\AuditLog::recordLearningObject('Test Object Update', 'Test title/description updated', 'learning_object.updated', 'test', $id_test, $_REQUEST['title'] ?? null);
 
         if (isset($obj_test) && is_object($obj_test)) {
             require_once _lms_ . '/class.module/track.object.php';
@@ -2294,14 +2280,8 @@ function deleteSelectedQuestions()
 function triggerEvent($idTest, $operation)
 {
     $test_title = sql_fetch_row(sql_query("SELECT title FROM %lms_test WHERE idTest = '" . (int)$idTest . "'"));
-    Events::trigger('core.logger.activitylog', [
-        'action' => "Test Question Deletion",
-        'details' => "$operation: <br>" .
-            "ID: $idTest: <br>" .
-            "Test Title: $test_title[0] <br>",
-        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-        'other_info' => ''
+    \FormaLms\lib\Audit\AuditLog::recordLearningObject('Test Question Deletion', 'Questions removed from test', 'learning_object.question_deleted', 'test', (int)$idTest, $test_title[0] ?? null, [
+        'context' => ['Operation' => $operation],
     ]);
 
 }

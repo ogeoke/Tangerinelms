@@ -17,6 +17,13 @@ require_once _base_ . '/lib/lib.modulemanager.php';
 
 class Plugin extends \FormaPlugin
 {
+    /**
+     * Administrator Profile permissions for the admin settings area
+     * (meetings are course-scoped and use the course module permissions).
+     *   view: provider overview, mod: change default provider / provider configuration.
+     */
+    public const ADMIN_PERMISSIONS = ['view', 'mod'];
+
     public static function getModule()
     {
         return 'tangerinelive';
@@ -28,9 +35,8 @@ class Plugin extends \FormaPlugin
 
         $acl_manager = \FormaLms\lib\Forma::getAclManager();
 
-        $permission_admin = [$acl_manager->getGroupST(ADMIN_GROUP_ADMIN)];
+        // Other administrators get access through their Administrator Profile.
         $permission_godadmin = [$acl_manager->getGroupST(ADMIN_GROUP_GODADMIN)];
-        $permission_admins = array_merge($permission_admin, $permission_godadmin);
 
         $menu = [
             'name' => '_TANGERINELIVE',
@@ -46,10 +52,17 @@ class Plugin extends \FormaPlugin
             'ofPlatform' => 'alms'
         ];
 
-        self::addMenu($menu, $menu_under, $permission_admins);
+        self::addMenu($menu, $menu_under, $permission_godadmin);
 
         self::addRequest('lms', 'tangerinelive', 'TangerineliveLmsController', 'TangerineliveLms');
         self::addRequest('alms', 'tangerinelive', 'TangerineliveAlmsController', 'TangerineliveAlms');
+        parent::registerAdminPermissions('/lms/admin/tangerinelive/', self::ADMIN_PERMISSIONS);
+    }
+
+    public static function update()
+    {
+        self::registerSettings();
+        parent::registerAdminPermissions('/lms/admin/tangerinelive/', self::ADMIN_PERMISSIONS);
     }
 
     public static function uninstall()
@@ -60,6 +73,7 @@ class Plugin extends \FormaPlugin
     {
         self::registerSettings();
         self::registerVideoconferenceModule();
+        parent::registerAdminPermissions('/lms/admin/tangerinelive/', self::ADMIN_PERMISSIONS);
     }
 
     public static function deactivate()

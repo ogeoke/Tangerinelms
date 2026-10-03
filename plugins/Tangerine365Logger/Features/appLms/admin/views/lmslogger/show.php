@@ -168,7 +168,7 @@ echo getContentHeader(
                 </tr>
                 </thead>
                 <tbody>
-                <?php foreach ($rows as $index => $log): $resource = $resourceLabel($log['url']); ?>
+                <?php foreach ($rows as $index => $log): $resource = $resourceLabel($log['url']); $affected = AuditLogPresenter::resourceSummary($log); ?>
                     <tr>
                         <td><?= number_format(($pagination['current_page'] - 1) * $pagination['limit'] + $index + 1); ?></td>
                         <td>
@@ -184,7 +184,11 @@ echo getContentHeader(
                         </td>
                         <td><?= $e($log['ip']); ?></td>
                         <td title="<?= $e($log['url']); ?>">
-                            <strong><?= $e($resource); ?></strong><small><?= $e($log['event_type']); ?></small></td>
+                            <?php if ($affected !== ''): ?>
+                                <strong><?= $e($affected); ?></strong><small><?= $e($resource); ?></small>
+                            <?php else: ?>
+                                <strong><?= $e($resource); ?></strong><small><?= $e($log['event_type']); ?></small>
+                            <?php endif; ?></td>
                         <td>
                             <span class="audit-status audit-status--<?= $e($log['severity']); ?>"><i></i><?= $e(ucfirst($log['severity'])); ?></span>
                         </td>

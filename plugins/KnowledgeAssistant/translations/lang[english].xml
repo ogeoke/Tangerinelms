@@ -9,6 +9,11 @@
         <lang_direction>ltr</lang_direction>
         <platform id="all">
             <module id="menu">
+                <key id="knowledgeassistant&amp;_MANAGE_SETTINGS" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Manage Settings]]></key>
+                <key id="knowledgeassistant&amp;_REBUILD_INDEX" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Rebuild Index]]></key>
+                <key id="knowledgeassistant&amp;_VIEW_ANALYTICS" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[View Analytics]]></key>
+                <key id="knowledgeassistant&amp;_MANAGE_CONVERSATIONS" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Manage Conversations]]></key>
+                <key id="knowledgeassistant&amp;_DELETE_CONVERSATIONS" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Delete Conversations]]></key>
                 <key id="knowledgeassistant&amp;_KNOWLEDGE_ASSISTANT" attributes="" save_date="2026-08-28 00:00:00">
                     <![CDATA[Knowledge AI Assistant]]>
                 </key>

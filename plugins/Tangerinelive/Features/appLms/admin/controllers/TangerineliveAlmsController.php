@@ -23,6 +23,7 @@ class TangerineliveAlmsController extends AlmsController
 
     public function init()
     {
+        parent::init();
         $this->model = new TangerineliveAlms();
         $this->requestObj = $this->request->request->all();
         $this->queryString = $this->request->query->all();
@@ -36,9 +37,12 @@ class TangerineliveAlmsController extends AlmsController
         return _plugins_ . '/Tangerinelive/Features/appLms/admin/views';
     }
 
-    private function requireAdmin(): void
+    /**
+     * Provider configuration needs /lms/admin/tangerinelive/mod.
+     */
+    private function requireModPerm(): void
     {
-        if (!isAdmin()) {
+        if (!checkPerm('mod', true, self::mod_name, 'lms')) {
             http_response_code(403);
             echo 'Access denied.';
             exit;
@@ -52,8 +56,6 @@ class TangerineliveAlmsController extends AlmsController
 
     public function settings()
     {
-        $this->requireAdmin();
-
         Util::get_css($this->cssPath, true, true);
         Util::get_js($this->jsPath, true, true);
 
@@ -67,6 +69,7 @@ class TangerineliveAlmsController extends AlmsController
 
         $params = [
             'overview' => $this->model->getOverviewData(),
+            'canModify' => checkPerm('mod', true, self::mod_name, 'lms'),
         ];
 
         return $this->render('settings', $params);
@@ -75,7 +78,7 @@ class TangerineliveAlmsController extends AlmsController
     public function savegeneral()
     {
         header('Content-Type: application/json');
-        $this->requireAdminJson();
+        $this->requireModPermJson();
 
         $defaultProvider = isset($this->requestObj['default_provider']) ? (string)$this->requestObj['default_provider'] : '';
         $allowFallback = !empty($this->requestObj['allow_tenant_provider_fallback']);
@@ -102,7 +105,7 @@ class TangerineliveAlmsController extends AlmsController
      */
     public function providerconfig()
     {
-        $this->requireAdmin();
+        $this->requireModPerm();
 
         $provider = strtolower(trim((string)FormaLms\lib\Get::req('provider', DOTY_ALPHANUM, '')));
         if (!TangerineliveAlms::isKnownProvider($provider)) {
@@ -135,7 +138,7 @@ class TangerineliveAlmsController extends AlmsController
 
     public function saveproviderconfig()
     {
-        $this->requireAdmin();
+        $this->requireModPerm();
 
         $provider = strtolower(trim((string)($this->requestObj['provider'] ?? '')));
         if (!TangerineliveAlms::isKnownProvider($provider)) {
@@ -180,7 +183,7 @@ class TangerineliveAlmsController extends AlmsController
     {
         header('Content-Type: application/json');
 
-        $this->requireAdminJson();
+        $this->requireModPermJson();
 
         $provider = strtolower(trim((string)FormaLms\lib\Get::req('provider', DOTY_ALPHANUM, '')));
         if (!TangerineliveAlms::isKnownProvider($provider)) {
@@ -206,9 +209,9 @@ class TangerineliveAlmsController extends AlmsController
         exit;
     }
 
-    private function requireAdminJson(): void
+    private function requireModPermJson(): void
     {
-        if (!isAdmin()) {
+        if (!checkPerm('mod', true, self::mod_name, 'lms')) {
             http_response_code(403);
             echo json_encode(['status' => 'error', 'message' => 'Access denied.']);
             exit;

@@ -991,16 +991,12 @@ function savecertificate()
         // Certificate Template Edit
         $oldcertificate_info = filterAssociativeRecords($oldcertificate_info[$id_certificate]);
         $newcertificate_info = filterAssociativeRecords($newcertificate_info[$id_certificate]);
-        Events::trigger('core.logger.activitylog', [
-            'action' => 'Certificate Template Edit',
-            'details' => "Certificate Template Edited: <br>" .
-                        "Certificate ID: $id_certificate <br>".
-                        "Certificate Code: ".$newcertificate_info['code']." <br>".
-                        "Certificate Name: ".$newcertificate_info['name']." <br>".
-                        "Fields Edited: " . implode(', ', getUpdatedKeys($oldcertificate_info,$newcertificate_info)),
-            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-        'other_info' => ''
+        \FormaLms\lib\Audit\AuditLog::record('Certificate Template Edit', [
+            'summary' => 'Certificate template layout updated',
+            'event_type' => 'certificate.template_updated',
+            'category' => 'certificate',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('certificate', $id_certificate, $newcertificate_info['name'] ?? null, ['code' => $newcertificate_info['code'] ?? '']),
+            'changes' => \FormaLms\lib\Audit\AuditLog::diff($oldcertificate_info ?: [], $newcertificate_info ?: [], ['ignore' => ['id_certificate'], 'html' => ['cert_structure', 'description'], 'labels' => ['cert_structure' => 'Template Layout', 'base_language' => 'Language']]),
         ]);
         Util::jump_to('index.php?modname=certificate&op=certificate&result=ok');
     }
@@ -1033,16 +1029,12 @@ function savecertificate()
         // Certificate Edit
         $oldcertificate_info = filterAssociativeRecords($oldcertificate_info[$id_certificate]);
         $newcertificate_info = filterAssociativeRecords($newcertificate_info[$id_certificate]);
-        Events::trigger('core.logger.activitylog', [
-            'action' => 'Certificate Edit',
-            'details' => "Certificate Edited: <br>" .
-                        "Certificate ID: $id_certificate <br>".
-                        "Certificate Code: ".$_POST['code']." <br>".
-                        "Certificate Name: ".$_POST['name']." <br>".
-                        "Fields Edited: " . implode(', ', getUpdatedKeys($oldcertificate_info,$newcertificate_info)),
-            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-        'other_info' => ''
+        \FormaLms\lib\Audit\AuditLog::record('Certificate Edit', [
+            'summary' => 'Certificate details updated',
+            'event_type' => 'certificate.updated',
+            'category' => 'certificate',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('certificate', $id_certificate, $newcertificate_info['name'] ?? null, ['code' => $newcertificate_info['code'] ?? '']),
+            'changes' => \FormaLms\lib\Audit\AuditLog::diff($oldcertificate_info ?: [], $newcertificate_info ?: [], ['ignore' => ['id_certificate'], 'html' => ['cert_structure', 'description'], 'labels' => ['cert_structure' => 'Template Layout', 'base_language' => 'Language']]),
         ]);
 
         Util::jump_to('index.php?modname=certificate&op=certificate&result=ok');
@@ -1074,15 +1066,12 @@ function savecertificate()
         Events::trigger('lms.certificate.created', ['id_certificate' => $id_certificate, 'certificate_info' => $certificate_info]);
 
         // Certificate Creation
-        Events::trigger('core.logger.activitylog', [
-            'action' => 'Certificate Creation',
-            'details' => "Certificate Created: <br>" .
-                        "Certificate ID: $id_certificate <br>".
-                        "Certificate Code: $code <br>".
-                        "Certificate Name: $name",
-            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-            'other_info' => ''
+        $createdInfo = $certificate_info[$id_certificate] ?? [];
+        \FormaLms\lib\Audit\AuditLog::record('Certificate Creation', [
+            'summary' => 'Certificate created',
+            'event_type' => 'certificate.created',
+            'category' => 'certificate',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('certificate', $id_certificate, $createdInfo['name'] ?? stripslashes((string)$name), ['code' => $createdInfo['code'] ?? stripslashes((string)$code)]),
         ]);
 
         Util::jump_to('index.php?modname=certificate&op=elemcertificate&id_certificate=' . $id_certificate);
@@ -1112,15 +1101,11 @@ function delcertificate()
             Events::trigger('lms.certificate.created', ['id_certificate' => $id_certificate, 'certificate_info' => $certificate_info]);
 
             // Certificate Deletion
-            Events::trigger('core.logger.activitylog', [
-                'action' => 'Certificate Deletion',
-                'details' => "Certificate Deleted: <br>" .
-                            "Certificate ID: $id_certificate <br>".
-                            "Certificate Code: {$certificate_info[$id_certificate]['code']} <br>".
-                            "Certificate Name: {$certificate_info[$id_certificate]['name']}",
-                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-            'other_info' => ''
+            \FormaLms\lib\Audit\AuditLog::record('Certificate Deletion', [
+                'summary' => 'Certificate deleted',
+                'event_type' => 'certificate.deleted',
+                'category' => 'certificate',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('certificate', $id_certificate, $certificate_info[$id_certificate]['name'] ?? null, ['code' => $certificate_info[$id_certificate]['code'] ?? '']),
             ]);
 
             Util::jump_to('index.php?modname=certificate&op=certificate&result=ok');

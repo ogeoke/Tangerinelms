@@ -11,6 +11,7 @@
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 require_once _plugins_ . '/Tangerinelive/Features/lib/ProviderFactory.php';
+require_once _plugins_ . '/Tangerinelive/Plugin.php';
 
 use FormaLms\lib\Get;
 use Plugin\Tangerinelive\Features\Lib\ProviderConfigResolver;
@@ -46,14 +47,12 @@ class TangerineliveAlms extends Model
         return $config;
     }
 
+    /**
+     * Permissions listed in Administrator Profiles (see AdminrulesAdm::createPerm).
+     */
     public function getPerm()
     {
-        return [
-            "view" => "standard/view.png",
-            "add" => "",
-            "mod" => "",
-            "del" => "",
-        ];
+        return array_fill_keys(\Plugin\Tangerinelive\Plugin::ADMIN_PERMISSIONS, '');
     }
 
     public static function isKnownProvider(string $provider): bool

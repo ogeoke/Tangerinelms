@@ -133,14 +133,61 @@ abstract class FormaPlugin
      */
     public static function addRole($role)
     {
-        $am = \FormaLms\lib\Forma::getAclManager();;
-        if ($role_info = $am->getRole($role, false)) {
+        $am = \FormaLms\lib\Forma::getAclManager();
+        if ($role_info = $am->getRole(false, $role)) {
             $idst = $role_info[ACL_INFO_IDST];
         } else {
             $idst = $am->registerRole($role, '', self::getID());
         }
 
         return $idst;
+    }
+
+    /**
+     * Register the plugin's administrator permissions ($basePath . $token roles, e.g.
+     * '/lms/admin/supportdesk/view'): they are listed in Administrator Profiles and
+     * matched by checkPerm(). Super admins always hold them. Safe to run repeatedly.
+     *
+     * Older plugin versions granted "view" to every administrator through the admin
+     * level group, which a profile cannot revoke. While that grant still exists it is
+     * replaced, once, by granting $legacyTokens (what those administrators could
+     * already do) to every existing administrator profile, so nobody loses access.
+     *
+     * @param string $basePath     role prefix, ending with '/'
+     * @param array  $tokens       every permission token the plugin checks
+     * @param array  $legacyTokens tokens existing profiles keep when migrating
+     */
+    public static function registerAdminPermissions($basePath, array $tokens, array $legacyTokens = ['view'])
+    {
+        $am = \FormaLms\lib\Forma::getAclManager();
+        $godAdmin = $am->getGroupST(ADMIN_GROUP_GODADMIN);
+
+        $roles = [];
+        foreach ($tokens as $token) {
+            $roles[$token] = self::addRole($basePath . $token);
+            $am->addToRole($roles[$token], $godAdmin);
+        }
+
+        $adminLevel = (int) $am->getGroupST(ADMIN_GROUP_ADMIN);
+        $res = sql_query('SELECT r.idst FROM %adm_role r JOIN %adm_role_members rm ON rm.idst = r.idst'
+            . " WHERE r.roleid = '" . $basePath . "view' AND rm.idstMember = " . $adminLevel);
+        $legacyGrants = [];
+        while ($res && (list($idst) = sql_fetch_row($res))) {
+            $legacyGrants[] = $idst;
+        }
+        if (empty($legacyGrants)) {
+            return;
+        }
+
+        $profiles = sql_query("SELECT idst FROM %adm_group WHERE groupid LIKE '/framework/adminrules/%'");
+        while ($profiles && (list($profile) = sql_fetch_row($profiles))) {
+            foreach ($legacyTokens as $token) {
+                $am->addToRole($roles[$token], $profile);
+            }
+        }
+        foreach ($legacyGrants as $idst) {
+            $am->removeFromRole($idst, $adminLevel);
+        }
     }
 
     /**

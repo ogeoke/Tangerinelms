@@ -1,5 +1,8 @@
 <?php
-    $uploadDir = FormaLms\lib\Get::abs_path('') . str_replace('\\', '/', _folder_files_ . '/' . _folder_files_app_ . '/tickets/' . $ticket['ticket_id'] . '/');
+    // Administrator Profile permissions (see SupportdeskAlmsController::can()).
+    $canMod = checkPerm('manage_tickets', true, 'supportdesk', 'lms');
+    $canDel = checkPerm('del', true, 'supportdesk', 'lms');
+    $uploadDir =FormaLms\lib\Get::abs_path('') . str_replace('\\', '/', _folder_files_ . '/' . _folder_files_app_ . '/tickets/' . $ticket['ticket_id'] . '/');
     $absUploadDir = str_replace('\\', '/', _files_app_ . '/tickets/' . $ticket['ticket_id']);
 
     if (!function_exists('sdFormatFileSize')) {
@@ -234,7 +237,7 @@
                         $ticket_creation_time = strtotime($ticket['created_at']);
                         $time_difference = $current_time - $ticket_creation_time;
 
-                        if (empty($ticket['responses']) && $time_difference < 3600) {
+                        if ($canDel && empty($ticket['responses']) && $time_difference < 3600) {
                             echo Form::openForm('delete_ticket_form', 'index.php?r=alms/supportdesk/deleteticket', false, false, "multipart/form-data", 'style="display: inline-block;"')
                                 . '<input type="hidden" name="ticket_id" value="' . $ticket['ticket_id'] . '"/>
                                 <button type="submit" class="sd-btn sd-btn--danger sd-btn--block"

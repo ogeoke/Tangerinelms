@@ -10,6 +10,9 @@
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
+// Also loaded by Administrator Profiles (adminrules), outside this plugin's routes.
+require_once __DIR__ . '/../../../Plugin.php';
+
 /**
  * Admin model for the Knowledge Repository module.
  * Thin wrapper around the shared KnowledgeService.
@@ -22,6 +25,14 @@ class KnowledgerepoAdm
     public function __construct()
     {
         $this->service = \Plugin\KnowledgeRepository\KnowledgeService::getInstance();
+    }
+
+    /**
+     * Permissions listed in Administrator Profiles (see AdminrulesAdm::createPerm).
+     */
+    public function getPerm()
+    {
+        return array_fill_keys(\Plugin\KnowledgeRepository\Plugin::ADMIN_PERMISSIONS, '');
     }
 
     // ---- Items -------------------------------------------------------------

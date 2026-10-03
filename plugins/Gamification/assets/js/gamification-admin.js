@@ -2282,12 +2282,15 @@
     // Admin quiz catalog: search (title + description), status and period
     // (created date) filters, sorting and paging, all client-side over each
     // row's data-gmf-quiz JSON. Row "..." menus: View, Duplicate, Close
-    // (Active) or Activate (Scheduled / Closed / Draft), Delete (confirmed).
+    // (Active / Scheduled) or Activate (Closed / Draft), Delete (confirmed).
     // Edit / Duplicate / the header's Create Quiz open the quiz builder
-    // (initQuizBuilder). Phase 2 mock behaviour only - nothing is persisted.
+    // (initQuizBuilder). Close / Activate / Delete post to the server
+    // (Phase 5C), which answers with the rows and summary re-rendered (also
+    // after a Save in the builder).
     function initQuizzesTable() {
         var table = document.querySelector('[data-gmf-quizzes-table]');
         if (!table) return;
+        var card = table.closest('[data-gmf-catalog-endpoint]');
         var tbody = table.querySelector('tbody');
         var search = document.getElementById('gmf-quizzes-search');
         var statusSelect = document.getElementById('gmf-quizzes-status');
@@ -2333,7 +2336,7 @@
                 case 'oldest': return created(a) - created(b);
                 case 'name': return a.title.localeCompare(b.title);
                 case 'participants': return b.participants - a.participants || a.title.localeCompare(b.title);
-                case 'score': return b.average_score - a.average_score || a.title.localeCompare(b.title);
+                case 'score': return (b.average_score === null ? -1 : b.average_score) - (a.average_score === null ? -1 : a.average_score) || a.title.localeCompare(b.title);
                 default: return created(b) - created(a);
             }
         }
@@ -2369,21 +2372,37 @@
         function buildMenu(row) {
             var status = data(row).status;
             var html = menuItem('view', 'eye', 'View') + menuItem('duplicate', 'copy', 'Duplicate', ' data-gmf-open-modal="gmf-modal-quiz"');
-            html += status === 'Active' ? menuItem('close', 'circle-stop', 'Close quiz') : menuItem('activate', 'circle-play', 'Activate');
+            html += status === 'Active' || status === 'Scheduled' ? menuItem('close', 'circle-stop', 'Close quiz') : menuItem('activate', 'circle-play', 'Activate');
             html += menuItem('delete', 'trash-2', 'Delete');
             row.querySelector('[data-gmf-quiz-menu]').innerHTML = html;
         }
 
-        function setStatus(row, status) {
-            var quiz = data(row);
-            quiz.status = status;
-            row.setAttribute('data-gmf-quiz', JSON.stringify(quiz));
-            row.querySelector('[data-gmf-quiz-status]').innerHTML = '<span class="gmf-chip gmf-chip--dot gmf-chip--status-' + status.toLowerCase() + '">' + esc(status) + '</span>';
-            buildMenu(row);
+        function write(fields, failTitle) {
+            return catalogPost(card, fields).then(function (result) {
+                if (result.body && result.body.ok) {
+                    document.dispatchEvent(new CustomEvent('gmf:quizzes-updated', { detail: result.body }));
+                    window.Gamification.toast({ type: 'success', title: result.body.message });
+                    return true;
+                }
+                catalogFailed(result, failTitle);
+                return false;
+            });
+        }
+
+        document.addEventListener('gmf:quizzes-updated', function (event) {
+            var detail = event.detail || {};
+            if (typeof detail.html !== 'string') return;
+            tbody.innerHTML = detail.html;
+            var stats = document.querySelector('.gmf-stat-cards');
+            if (stats && typeof detail.summary === 'string') {
+                var holder = document.createElement('div');
+                holder.innerHTML = detail.summary.trim();
+                if (holder.firstElementChild) stats.parentNode.replaceChild(holder.firstElementChild, stats);
+            }
+            rows().forEach(buildMenu);
             window.Gamification.refreshIcons();
             render();
-            demoSave(quiz.title + (status === 'Active' ? ' activated' : ' closed'));
-        }
+        });
 
         function timeLabel(quiz) {
             return quiz.time_limit === null ? 'Unlimited' : quiz.time_limit + ' min';
@@ -2397,7 +2416,7 @@
                 ['Status', quiz.status], ['Questions', quiz.question_count], ['Pass score', quiz.pass_score + '%'],
                 ['Attempts allowed', quiz.attempts_allowed], ['Time limit', timeLabel(quiz)],
                 ['Reward', '+' + quiz.xp_reward.toLocaleString('en-US') + ' XP (+' + quiz.perfect_bonus.toLocaleString('en-US') + ' for a perfect score)'],
-                ['Participants', quiz.participants.toLocaleString('en-US')], ['Average score', quiz.average_score + '%'],
+                ['Participants', quiz.participants.toLocaleString('en-US')], ['Average score', quiz.average_score === null ? '—' : quiz.average_score + '%'],
             ];
             viewModal.querySelector('[data-gmf-quiz-view-facts]').innerHTML = facts.map(function (f) {
                 return '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(String(f[1])) + '</dd></div>';
@@ -2420,24 +2439,25 @@
             var kind = action.getAttribute('data-gmf-quiz-action');
             rowMenu.close();
             if (kind === 'view') showView(row);
-            else if (kind === 'close') setStatus(row, 'Closed');
-            else if (kind === 'activate') setStatus(row, 'Active');
+            else if (kind === 'close') write({ op: 'close', id: data(row).id }, 'Quiz not closed');
+            else if (kind === 'activate') write({ op: 'activate', id: data(row).id }, 'Quiz not activated');
             else if (kind === 'delete') {
                 pendingDelete = row;
                 var quiz = data(row);
-                deleteModal.querySelector('[data-gmf-quiz-delete-text]').textContent = '“' + quiz.title + '” will be removed, including its results for ' + quiz.participants.toLocaleString('en-US') + (quiz.participants === 1 ? ' participant' : ' participants') + '. This cannot be undone.';
+                // A quiz with attempts is archived by the server: its results are kept.
+                deleteModal.querySelector('[data-gmf-quiz-delete-text]').textContent = quiz.attempts
+                    ? '“' + quiz.title + '” will be removed. Its results for ' + quiz.participants.toLocaleString('en-US') + (quiz.participants === 1 ? ' participant' : ' participants') + ' are kept for the audit trail.'
+                    : '“' + quiz.title + '” will be deleted. This cannot be undone.';
                 window.Gamification.openModal(deleteModal.id);
             }
             // 'duplicate' opens the quiz modal via data-gmf-open-modal.
         });
 
         deleteModal.querySelector('[data-gmf-quiz-delete-confirm]').addEventListener('click', function () {
-            if (pendingDelete) pendingDelete.remove();
+            var row = pendingDelete;
             pendingDelete = null;
             window.Gamification.closeModal(deleteModal);
-            demoSave('Quiz deleted');
-            render();
-            search.focus();
+            if (row) write({ op: 'delete', id: data(row).id }, 'Quiz not deleted').then(function () { search.focus(); });
         });
 
         function reset() {
@@ -2465,11 +2485,15 @@
     // reorder. The learner preview (Question view of the open question, or
     // Summary view) and all counters are rendered from the form + list.
     // X / Cancel ask before discarding changes; Save validates inline and
-    // shows the demo toast (Phase 2 - nothing is persisted).
+    // posts to the server (Phase 5C), which validates everything again and
+    // stores the quiz with its answer key. Once learners have taken a quiz,
+    // its scoring fields are locked here and refused by the server.
     function initQuizBuilder() {
         var form = document.querySelector('[data-gmf-quiz-form]');
         if (!form) return;
         var modal = form.closest('.gmf-modal-overlay');
+        var card = document.querySelector('[data-gmf-quizzes-card]');
+        var lockedNote = form.querySelector('[data-gmf-quiz-locked-note]');
         var discardModal = document.getElementById('gmf-modal-quiz-discard');
         var esc = window.Gamification.escapeHtml;
         var el = form.elements;
@@ -2495,6 +2519,8 @@
         var uid = 0;
         var pristine = '';
         var dragging = null;
+        var editingId = null;
+        var locked = [];
 
         function whole(value) {
             return /^\d+$/.test(String(value)) ? Number(value) : null;
@@ -2519,6 +2545,23 @@
             var row = node.closest('.gmf-qb-option');
             var id = row ? Number(row.getAttribute('data-uid')) : null;
             return q.options.filter(function (o) { return o.uid === id; })[0] || null;
+        }
+
+        // Once learners have taken the quiz, what decided their results is locked (the server refuses changes too).
+        function isLocked(field) {
+            return locked.indexOf(field) !== -1;
+        }
+
+        function applyLocks() {
+            var controls = {
+                pass_score: [el.pass_score], attempts_allowed: [el.attempts_allowed], time_limit: [el.time_limit, el.time_unit],
+                start_date: [el.start_date], xp_reward: [el.xp_reward], perfect_bonus: [el.perfect_bonus], badge: [el.badge]
+            };
+            Object.keys(controls).forEach(function (field) {
+                controls[field].forEach(function (control) { control.disabled = isLocked(field); });
+            });
+            if (!isLocked('time_limit')) el.time_limit.disabled = el.time_unit.value === 'unlimited';
+            if (lockedNote) lockedNote.hidden = locked.length === 0;
         }
 
         // ------------------------------------------------ Question list
@@ -2554,7 +2597,11 @@
                     '</div></div>';
             }).join('');
             [].forEach.call(list.querySelectorAll('[data-cb-lucide]'), function (node) { setLucideIcon(node, node.getAttribute('data-cb-lucide')); });
-            addQuestionBtn.disabled = questions.length >= LIMITS.maxQ;
+            addQuestionBtn.disabled = questions.length >= LIMITS.maxQ || isLocked('questions');
+            if (isLocked('questions')) {
+                // Read-only questions: they can still be expanded and previewed.
+                [].forEach.call(list.querySelectorAll('input, button[data-role]:not([data-role="toggle"])'), function (control) { control.disabled = true; });
+            }
             form.querySelector('[data-gmf-qb-question-count]').textContent = questions.length + (questions.length === 1 ? ' question' : ' questions') + ' (minimum ' + LIMITS.minQ + ', maximum ' + LIMITS.maxQ + ')';
             if (focusSelector) {
                 var target = list.querySelector(focusSelector);
@@ -2564,7 +2611,7 @@
 
         function moveQuestion(q, to) {
             var from = questions.indexOf(q);
-            if (to < 0 || to >= questions.length || to === from) return;
+            if (isLocked('questions') || to < 0 || to >= questions.length || to === from) return;
             questions.splice(from, 1);
             questions.splice(to, 0, q);
             renderQuestions('[data-uid="' + q.uid + '"] [data-role="toggle"]');
@@ -2625,7 +2672,7 @@
             form.querySelector('[data-gmf-qb-meta-pass]').hidden = view === 'summary';
             form.querySelector('[data-gmf-qb-count="title"]').textContent = el.title.value.length + ' / 255';
             form.querySelector('[data-gmf-qb-count="description"]').textContent = el.description.value.length + ' / 500';
-            el.time_limit.disabled = el.time_unit.value === 'unlimited';
+            el.time_limit.disabled = el.time_unit.value === 'unlimited' || isLocked('time_limit');
         }
 
         // ------------------------------------------------ Validation
@@ -2724,6 +2771,8 @@
 
         function load(quiz, nextMode) {
             mode = nextMode;
+            editingId = mode === 'edit' && quiz ? quiz.id : null;
+            locked = mode === 'edit' && quiz && quiz.locked ? quiz.locked : [];
             modal.querySelector('#gmf-modal-quiz-title').textContent = MODES[mode].title;
             modal.querySelector('#gmf-modal-quiz-subtitle').textContent = MODES[mode].subtitle;
             saveBtn.textContent = MODES[mode].button;
@@ -2752,6 +2801,7 @@
             clearAll();
             renderQuestions();
             renderPreview();
+            applyLocks();
             pristine = snapshot();
         }
 
@@ -2762,7 +2812,7 @@
             var row = opener.closest('[data-gmf-quiz-row]');
             if (!row) { load(null, 'create'); return; }
             var quiz = JSON.parse(row.getAttribute('data-gmf-quiz'));
-            if (opener.getAttribute('data-gmf-quiz-action') === 'duplicate') load(Object.assign({}, quiz, { title: quiz.title + ' (Copy)' }), 'create');
+            if (opener.getAttribute('data-gmf-quiz-action') === 'duplicate') load(Object.assign({}, quiz, { title: quiz.title + ' (Copy)', locked: [] }), 'create');
             else load(quiz, 'edit');
         }, true);
 
@@ -2875,7 +2925,7 @@
         // Drag to reorder (native HTML5 drag and drop, started from the handle).
         list.addEventListener('mousedown', function (event) {
             var handle = event.target.closest('[data-gmf-qb-drag]');
-            if (handle) handle.closest('.gmf-qb-question').setAttribute('draggable', 'true');
+            if (handle && !isLocked('questions')) handle.closest('.gmf-qb-question').setAttribute('draggable', 'true');
         });
         document.addEventListener('mouseup', function () {
             if (dragging) return;
@@ -2907,10 +2957,47 @@
             renderPreview();
         });
 
+        // Server field => [control, error element id].
+        var FIELD_CONTROLS = {
+            title: [el.title], questions: [null, 'gmf-quiz-questions-error'], pass_score: [el.pass_score], attempts_allowed: [el.attempts_allowed],
+            time_limit: [el.time_limit], xp_reward: [el.xp_reward], perfect_bonus: [el.perfect_bonus], start_date: [el.start_date], end_date: [el.end_date]
+        };
+
+        var saving = false;
         saveBtn.addEventListener('click', function () {
-            if (!validate()) return;
-            demoSave(MODES[mode].toast);
-            window.Gamification.closeModal(modal);
+            if (saving || !validate()) return;
+            var fields = {
+                op: 'save', id: editingId, title: el.title.value.trim(), description: el.description.value.trim(),
+                questions: JSON.stringify(questions.map(function (q) {
+                    return { prompt: q.text.trim(), options: q.options.map(function (o) { return o.text.trim(); }), correct: q.options.map(function (o) { return o.uid; }).indexOf(q.correct) };
+                })),
+                pass_score: el.pass_score.value, attempts_allowed: el.attempts_allowed.value, time_unit: el.time_unit.value,
+                time_limit: el.time_unit.value === 'unlimited' ? '' : el.time_limit.value, xp_reward: el.xp_reward.value, perfect_bonus: el.perfect_bonus.value,
+                start_date: el.start_date.value, end_date: el.end_date.value, badge: el.badge.value, leaderboard: el.leaderboard.checked
+            };
+            saving = true;
+            saveBtn.disabled = true;
+            catalogPost(card, fields).then(function (result) {
+                saving = false;
+                saveBtn.disabled = false;
+                var body = result.body || {};
+                if (body.ok) {
+                    pristine = snapshot();
+                    window.Gamification.closeModal(modal);
+                    document.dispatchEvent(new CustomEvent('gmf:quizzes-updated', { detail: body }));
+                    window.Gamification.toast({ type: 'success', title: body.message || MODES[mode].toast });
+                    return;
+                }
+                var first = null;
+                Object.keys(body.fields || {}).forEach(function (field) {
+                    var target = FIELD_CONTROLS[field];
+                    if (!target) return;
+                    setError(target[0], body.fields[field], target[1]);
+                    if (!first) first = target[0];
+                });
+                if (first) first.focus();
+                catalogFailed(result, mode === 'edit' ? 'Quiz not saved' : 'Quiz not created');
+            });
         });
 
         load(null, 'create');

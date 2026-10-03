@@ -184,15 +184,15 @@ final class SchemaFilesTest extends TestCase
     public function testUpgradeStatementsAreGuarded(): void
     {
         $mysql = self::upgradeStatements('mysqli');
-        $this->assertCount(40, $mysql, '10 guarded upgrades (M5: 5, M6: 2, Phase 5B: 3) x SET/PREPARE/EXECUTE/DEALLOCATE');
+        $this->assertCount(56, $mysql, '14 guarded upgrades (M5: 5, M6: 2, Phase 5B: 3, Phase 5C: 3 + 1 widened column) x SET/PREPARE/EXECUTE/DEALLOCATE');
         foreach (array_chunk($mysql, 4) as [$set, $prepare, $execute, $deallocate]) {
-            $this->assertMatchesRegularExpression("/^SET @gmf_sql = \\(SELECT IF\\(COUNT\\(\\*\\) = 0, 'ALTER TABLE learning_gamification_\\w+ ADD [^']+', 'DO 0'\\) FROM information_schema\\.(columns|statistics) WHERE table_schema = DATABASE\\(\\) AND table_name = 'learning_gamification_\\w+' AND (column|index)_name = '\\w+'\\)$/", $set);
+            $this->assertMatchesRegularExpression("/^SET @gmf_sql = \\(SELECT IF\\(COUNT\\(\\*\\) = (0, 'ALTER TABLE learning_gamification_\\w+ ADD [^']+'|1, 'ALTER TABLE learning_gamification_\\w+ MODIFY COLUMN [^']+'), 'DO 0'\\) FROM information_schema\\.(columns|statistics) WHERE table_schema = DATABASE\\(\\) AND table_name = 'learning_gamification_\\w+' AND (column|index)_name = '\\w+'( AND character_maximum_length < \\d+)?\\)$/", $set);
             $this->assertSame(['PREPARE gmf_stmt FROM @gmf_sql', 'EXECUTE gmf_stmt', 'DEALLOCATE PREPARE gmf_stmt'], [$prepare, $execute, $deallocate]);
         }
         $mssql = self::upgradeStatements('mssql');
-        $this->assertCount(12, $mssql, '10 added columns / indexes + 2 CHAR(64) -> NVARCHAR(64) conversions');
+        $this->assertCount(16, $mssql, '13 added columns / indexes + 1 widened column + 2 CHAR(64) -> NVARCHAR(64) conversions');
         foreach ($mssql as $sql) {
-            $this->assertMatchesRegularExpression("/^IF (COL_LENGTH\\('learning_gamification_\\w+', '\\w+'\\) IS NULL ALTER TABLE|NOT EXISTS \\(SELECT 1 FROM sys\\.indexes WHERE name = '\\w+' AND object_id = OBJECT_ID\\('learning_gamification_\\w+'\\)\\) CREATE (UNIQUE )?INDEX|EXISTS \\(SELECT 1 FROM sys\\.columns WHERE object_id = OBJECT_ID\\('learning_gamification_\\w+'\\) AND name = '\\w+' AND system_type_id = TYPE_ID\\('char'\\)\\)\\s+BEGIN\\b.*\\bEND$)/s", $sql);
+            $this->assertMatchesRegularExpression("/^IF (COL_LENGTH\\('learning_gamification_\\w+', '\\w+'\\) (IS NULL|< \\d+) ALTER TABLE|NOT EXISTS \\(SELECT 1 FROM sys\\.indexes WHERE name = '\\w+' AND object_id = OBJECT_ID\\('learning_gamification_\\w+'\\)\\) CREATE (UNIQUE )?INDEX|EXISTS \\(SELECT 1 FROM sys\\.columns WHERE object_id = OBJECT_ID\\('learning_gamification_\\w+'\\) AND name = '\\w+' AND system_type_id = TYPE_ID\\('char'\\)\\)\\s+BEGIN\\b.*\\bEND$)/s", $sql);
         }
         // What the upgrades add must match the fresh CREATE TABLE.
         $this->assertContains('grant_seq', SqlFile::tables('mssql')['learning_gamification_user_badges']);
@@ -200,6 +200,8 @@ final class SchemaFilesTest extends TestCase
         $this->assertContains('occurred_at', SqlFile::tables('mssql')['learning_gamification_processed_events']);
         $this->assertContains('rating_low_label', SqlFile::tables('mysqli')['learning_gamification_polls']);
         $this->assertContains('rating_high_label', SqlFile::tables('mssql')['learning_gamification_polls']);
+        $this->assertContains('score', SqlFile::tables('mysqli')['learning_gamification_quiz_attempts']);
+        $this->assertContains('max_score', SqlFile::tables('mssql')['learning_gamification_quiz_attempts']);
     }
 
     /** @return string[] */

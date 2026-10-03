@@ -231,12 +231,12 @@ final class CanonicalSchema
             'indexes' => ['gmf_quiz_options_question', 'gmf_quiz_options_tenant'],
         ],
         'quiz_attempts' => [
-            'columns' => ['id' => ['int', 'int'], 'tenant_id' => ['int', 'int'], 'quiz_id' => ['int', 'int'], 'user_id' => ['int', 'int'], 'attempt_number' => ['int', 'int'], 'status' => ['varchar', 'nvarchar'], 'started_at' => ['datetime', 'datetime'], 'submitted_at' => ['datetime', 'datetime'], 'question_count' => ['int', 'int'], 'correct_count' => ['int', 'int'], 'score_pct' => ['int', 'int'], 'passed' => ['smallint', 'smallint'], 'is_perfect' => ['smallint', 'smallint'], 'xp_awarded' => ['int', 'int'], 'ledger_id' => ['bigint', 'bigint']],
-            'added' => [],
+            'columns' => ['id' => ['int', 'int'], 'tenant_id' => ['int', 'int'], 'quiz_id' => ['int', 'int'], 'user_id' => ['int', 'int'], 'attempt_number' => ['int', 'int'], 'status' => ['varchar', 'nvarchar'], 'started_at' => ['datetime', 'datetime'], 'submitted_at' => ['datetime', 'datetime'], 'question_count' => ['int', 'int'], 'correct_count' => ['int', 'int'], 'score_pct' => ['int', 'int'], 'passed' => ['smallint', 'smallint'], 'is_perfect' => ['smallint', 'smallint'], 'xp_awarded' => ['int', 'int'], 'ledger_id' => ['bigint', 'bigint'], 'score' => ['int', 'int'], 'max_score' => ['int', 'int']],
+            'added' => ['score', 'max_score'],
             'retyped' => [],
             'tenant_uq' => false,
             'foreign_keys' => ['gmf_fk_quiz_attempts_quiz' => ['quiz_id', 'quizzes']],
-            'indexes' => ['gmf_quiz_attempts_unique', 'gmf_quiz_attempts_user', 'gmf_quiz_attempts_tenant'],
+            'indexes' => ['gmf_quiz_attempts_unique', 'gmf_quiz_attempts_user', 'gmf_quiz_attempts_score', 'gmf_quiz_attempts_tenant'],
         ],
         'quiz_answers' => [
             'columns' => ['id' => ['bigint', 'bigint'], 'tenant_id' => ['int', 'int'], 'attempt_id' => ['int', 'int'], 'question_id' => ['int', 'int'], 'option_id' => ['int', 'int'], 'is_correct' => ['smallint', 'smallint']],

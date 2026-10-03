@@ -225,7 +225,7 @@ table('poll_response_options', 'Options chosen in a response (several for multip
 
 # ---------------------------------------------------------------- quizzes
 table('quizzes', 'Lightweight gamification quizzes (not the LMS Test module).', [
-    col('id', 'pk'), T(), col('title', 'str150', False), col('description', 'str500'), col('icon', 'str64'),
+    col('id', 'pk'), T(), col('title', 'str255', False), col('description', 'str500'), col('icon', 'str64'),
     col('pass_score', 'int', False, 70), col('attempts_allowed', 'int'), col('time_limit_seconds', 'int'),
     col('xp_reward', 'int', False, 0), col('perfect_bonus', 'int', False, 0), col('reward_badge_id', 'int'),
     col('show_feedback', 'smallint', False, 1), col('include_in_leaderboard', 'smallint', False, 1),
@@ -249,9 +249,11 @@ table('quiz_attempts', 'Server-side quiz attempts; (quiz, learner, attempt_numbe
     col('id', 'pk'), T(), col('quiz_id', 'int', False), col('user_id', 'int', False), col('attempt_number', 'int', False),
     col('status', 'str16', False, "'in_progress'"), col('started_at', 'datetime', False, NOW), col('submitted_at', 'datetime'),
     col('question_count', 'int', False, 0), col('correct_count', 'int', False, 0), col('score_pct', 'int'),
-    col('passed', 'smallint'), col('is_perfect', 'smallint'), col('xp_awarded', 'int', False, 0), col('ledger_id', 'bigint')],
+    col('passed', 'smallint'), col('is_perfect', 'smallint'), col('xp_awarded', 'int', False, 0), col('ledger_id', 'bigint'),
+    col('score', 'int'), col('max_score', 'int')],
     idx=[('gmf_quiz_attempts_unique', ['quiz_id', 'user_id', 'attempt_number'], True, None),
-         ('gmf_quiz_attempts_user', ['user_id', 'submitted_at'], False, None)],
+         ('gmf_quiz_attempts_user', ['user_id', 'submitted_at'], False, None),
+         ('gmf_quiz_attempts_score', ['quiz_id', 'status', 'score_pct'], False, None)],
     fks=[('gmf_fk_quiz_attempts_quiz', 'quiz_id', 'quizzes')])
 
 table('quiz_answers', 'Options selected in a quiz attempt (scored server-side).', [
@@ -336,9 +338,16 @@ MSSQL_NOTE = """--
 # to tables created by an earlier version and do nothing otherwise.
 ADDED_COLUMNS = [('user_badges', [('grant_seq', 'int', False, 1), ('grant_key', 'hash64', True, None)]),
                  ('processed_events', [('occurred_at', 'datetime', True, None)]),
-                 ('polls', [('rating_low_label', 'str64', True, None), ('rating_high_label', 'str64', True, None)])]
+                 ('polls', [('rating_low_label', 'str64', True, None), ('rating_high_label', 'str64', True, None)]),
+                 ('quiz_attempts', [('score', 'int', True, None), ('max_score', 'int', True, None)])]
 ADDED_INDEXES = [('levels', 'gmf_levels_threshold'), ('user_badges', 'gmf_user_badges_seq'), ('user_badges', 'gmf_user_badges_key'),
-                 ('processed_events', 'gmf_processed_rule_time'), ('poll_responses', 'gmf_poll_responses_rating')]
+                 ('processed_events', 'gmf_processed_rule_time'), ('poll_responses', 'gmf_poll_responses_rating'),
+                 ('quiz_attempts', 'gmf_quiz_attempts_score')]
+
+# Text columns widened after their first release (Phase 5C): (table, column
+# spec). A guarded statement widens a narrower column in place; the data is
+# kept and nothing happens once the column is wide enough.
+WIDENED = [('quizzes', ('title', 'str255', False, None))]
 
 # SHA-256 keys looked up by equality (hash64): CHAR(64) on MySQL, NVARCHAR(64)
 # on SQL Server. The plugin sends strings to SQL Server as NVARCHAR literals;
@@ -389,6 +398,17 @@ def migrations(drv):
             out.append('DEALLOCATE PREPARE gmf_stmt;')
         else:
             out.append("IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = '%s' AND object_id = OBJECT_ID('%s')) %s;" % (iname, name, stmt))
+    for short, c in WIDENED:
+        name = P + short
+        length = int(c[1][3:])
+        if my:
+            stmt = 'ALTER TABLE %s MODIFY COLUMN %s' % (name, coldef(c, drv))
+            out.append("SET @gmf_sql = (SELECT IF(COUNT(*) = 1, '%s', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = '%s' AND column_name = '%s' AND character_maximum_length < %d);" % (stmt, name, c[0], length))
+            out.append('PREPARE gmf_stmt FROM @gmf_sql;')
+            out.append('EXECUTE gmf_stmt;')
+            out.append('DEALLOCATE PREPARE gmf_stmt;')
+        else:
+            out.append("IF COL_LENGTH('%s', '%s') < %d ALTER TABLE %s ALTER COLUMN %s;" % (name, c[0], 2 * length, name, coldef(c, drv)))
     if not my:
         out.append('-- Hash keys released as CHAR(64): NVARCHAR(64) on SQL Server (see RETYPED in tools/gen-schema.py).')
         out.append('-- The unique index is rebuilt around the type change; the data is kept.')

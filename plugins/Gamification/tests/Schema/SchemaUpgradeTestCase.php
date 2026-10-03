@@ -154,6 +154,29 @@ abstract class SchemaUpgradeTestCase extends TestCase
         $this->assertSame(1, (int)$db->scalar('SELECT COUNT(*) FROM ' . self::P . 'processed_events'), 'receipts kept');
     }
 
+    public function testUpgradeWidensTheQuizTitleAndAddsTheAttemptScoresKeepingData(): void
+    {
+        $db = $this->fresh();
+        $this->runAll($db, $this->fixture($db, 'm5'), 'M5 install');
+        $varchar = $db->driver() === 'mssql' ? 'nvarchar' : 'varchar';
+        $this->assertSame($varchar . '(150)no', $this->columnType($db, 'quizzes', 'title'), 'fixture has the first-release title');
+        $this->assertFalse($this->hasColumn($db, self::P . 'quiz_attempts', 'score'));
+        $this->assertNull($db->exec("INSERT INTO " . self::P . "quizzes (tenant_id, title, attempts_allowed) VALUES (NULL, 'Kept quiz', 2)"));
+        $quiz = (int)$db->scalar('SELECT MAX(id) FROM ' . self::P . 'quizzes');
+        $this->assertNull($db->exec("INSERT INTO " . self::P . "quiz_attempts (tenant_id, quiz_id, user_id, attempt_number, score_pct) VALUES (NULL, $quiz, 42, 1, 80)"));
+
+        $this->installed($db, 'update to the Phase 5C schema');
+        $this->assertSame($varchar . '(255)no', $this->columnType($db, 'quizzes', 'title'), 'title widened to the builder limit');
+        $this->assertTrue($this->hasColumn($db, self::P . 'quiz_attempts', 'score'));
+        $this->assertTrue($this->hasColumn($db, self::P . 'quiz_attempts', 'max_score'));
+        $this->assertTrue($this->hasIndex($db, 'quiz_attempts', 'gmf_quiz_attempts_score'));
+        $this->assertSame('Kept quiz', $db->scalar('SELECT title FROM ' . self::P . "quizzes WHERE id = $quiz"), 'quiz kept');
+        $this->assertSame(80, (int)$db->scalar('SELECT score_pct FROM ' . self::P . "quiz_attempts WHERE quiz_id = $quiz"), 'attempt kept');
+        $this->assertNull($db->exec("INSERT INTO " . self::P . "quizzes (tenant_id, title) VALUES (NULL, '" . str_repeat('t', 255) . "')"), 'a 255-character title fits');
+        $this->installed($db, 'second update is a no-op');
+        $this->assertSame($varchar . '(255)no', $this->columnType($db, 'quizzes', 'title'));
+    }
+
     private function columnType(Database $db, string $table, string $column): string
     {
         $sql = $db->driver() === 'mssql'

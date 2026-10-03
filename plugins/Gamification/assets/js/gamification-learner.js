@@ -223,14 +223,18 @@
 
     // ------------------------------------------------------------- Quizzes
     // Cards, their state and action are server-rendered from
-    // GamificationMockData::learnerQuizzes(). This filters (Active /
+    // QuizAttemptService::board() (Phase 5C). This filters (Active /
     // Completed / All, category), searches and sorts; Start / Retry Quiz
-    // open the Quiz Runner, View Results shows the learner's attempts. After
-    // a run the card is updated in the page only (Phase 2 - nothing is
-    // saved and no XP is granted from here).
+    // open the Quiz Runner, View Results shows the learner's attempts. The
+    // runner asks the server for the questions (POST op=start - they never
+    // carry the answer key) and submits the chosen option per question (POST
+    // op=submit); the server scores the attempt and answers with the result
+    // and the re-rendered card. Nothing is scored or awarded in the browser.
     function initQuizzes() {
         var page = document.querySelector('[data-gmf-quizzes]');
         if (!page) return;
+        var endpoint = page.getAttribute('data-gmf-endpoint');
+        var token = page.getAttribute('data-gmf-csrf') || '';
         var grid = page.querySelector('[data-gmf-quiz-grid]');
         var empty = page.querySelector('[data-gmf-quiz-empty]');
         var status = page.querySelector('[data-gmf-quiz-status]');
@@ -323,53 +327,36 @@
             window.Gamification.openModal('gmf-modal-quiz-results');
         }
 
-        // ------------------------------------------------ After a run
-        // Mirrors the server rules: a pass completes the quiz, otherwise it
-        // can be retried while attempts remain.
-        function recordAttempt(card, result) {
-            var q = dataOf(card);
-            var today = new Date();
-            var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-            q.attempts.push({ score: result.score, date: today.getDate() + ' ' + MONTHS[today.getMonth()] + ' ' + today.getFullYear(), time_taken: result.seconds, passed: result.passed });
-            q.attempts_used += 1;
-            q.best_score = Math.max(q.best_score === null ? 0 : q.best_score, result.score);
-            var left = q.attempts_allowed - q.attempts_used;
-            var passed = q.best_score >= q.pass_score;
-            q.state = passed ? 'passed' : (left > 0 ? 'retry' : 'exhausted');
-            if (passed) {
-                q.xp_earned = result.xp;
-                q.earned_label = result.xp ? '+' + window.Gamification.formatPoints(result.xp) + ' earned' : null;
-            }
-            card.setAttribute('data-gmf-quiz', JSON.stringify(q));
-            card.setAttribute('data-state', q.state);
-            card.setAttribute('data-group', q.state === 'retry' ? 'active' : 'completed');
-            var attempts = card.querySelector('[data-gmf-quiz-attempts]');
-            if (attempts) {
-                attempts.querySelector('dt').textContent = 'Attempts used';
-                attempts.querySelector('dd').textContent = q.attempts_used + ' of ' + q.attempts_allowed;
-            }
-            var pill = card.querySelector('[data-gmf-quiz-pill]');
-            var note = card.querySelector('[data-gmf-quiz-note]');
-            var btn = card.querySelector('[data-gmf-quiz-launch]');
-            if (q.state === 'retry') {
-                note.hidden = false;
-                note.querySelector('[data-gmf-quiz-note-text]').textContent = 'Best score ' + q.best_score + '% · ' + q.pass_score + '% needed to pass · ' + left + (left === 1 ? ' attempt' : ' attempts') + ' left';
-                btn.textContent = 'Retry Quiz';
-                btn.setAttribute('aria-label', 'Retry quiz: ' + q.title);
-            } else {
-                note.hidden = true;
-                pill.className = 'gmf-chl-pill gmf-chl-pill--' + (passed ? 'completed' : 'failed');
-                pill.textContent = passed ? 'Completed' : 'Not passed';
-                var results = document.createElement('button');
-                results.type = 'button';
-                results.className = 'gmf-btn gmf-btn--outline gmf-btn--sm gmf-poll-card__cta';
-                results.setAttribute('data-gmf-quiz-results', '');
-                results.setAttribute('aria-label', 'View results: ' + q.title);
-                results.textContent = 'View Results';
-                btn.replaceWith(results);
-                var data = card.querySelector('[data-gmf-quiz-data]');
-                if (data) data.remove();
-            }
+        // ------------------------------------------------ Server calls
+        function post(fields) {
+            var body = new FormData();
+            Object.keys(fields).forEach(function (key) {
+                var value = fields[key];
+                if (value && typeof value === 'object') Object.keys(value).forEach(function (k) { body.append(key + '[' + k + ']', String(value[k])); });
+                else body.append(key, String(value));
+            });
+            body.append('authentic_request', token);
+            return window.fetch(endpoint, {
+                method: 'POST', body: body, credentials: 'same-origin',
+                headers: { 'X-Signature': token, 'Accept': 'application/json' }
+            }).then(function (response) {
+                return response.json().catch(function () { return { ok: false }; });
+            }, function () {
+                return { ok: false, error: 'Check your connection and try again.' };
+            });
+        }
+
+        // After a submission: the server's re-rendered card replaces this one.
+        function replaceCard(card, html) {
+            var holder = document.createElement('ul');
+            holder.innerHTML = html.trim();
+            var fresh = holder.firstElementChild;
+            if (!fresh) return;
+            fresh.hidden = card.hidden;
+            card.parentNode.replaceChild(fresh, card);
+            cards[cards.indexOf(card)] = fresh;
+            window.Gamification.refreshIcons();
+            render();
         }
 
         grid.addEventListener('click', function (event) {
@@ -378,58 +365,109 @@
             if (event.target.closest('[data-gmf-quiz-results]')) { showResults(card); return; }
             var launch = event.target.closest('[data-gmf-quiz-launch]');
             if (!launch) return;
-            var dataScript = card.querySelector('[data-gmf-quiz-data]');
-            if (!dataScript) return;
-            runQuiz(JSON.parse(dataScript.textContent), function (result) { recordAttempt(card, result); });
+            var id = dataOf(card).id;
+            runQuiz(dataOf(card), {
+                start: function () { return post({ op: 'start', id: id }); },
+                submit: function (answers) { return post({ op: 'submit', id: id, answers: answers }); },
+                done: function (response) { if (typeof response.html === 'string') replaceCard(card, response.html); }
+            });
         });
         render();
     }
 
-    function runQuiz(quiz, onFinish) {
+    // The Quiz Runner: intro (from the card), then the questions the server
+    // returned for this run, then the server's result. `server` is
+    // { start(), submit(answers), done(response) }; answers are
+    // { question id: option id } - the answer key never reaches the browser.
+    var quizTicker = null; // the open runner's countdown interval
+
+    function runQuiz(quiz, server) {
         var overlayId = 'gmf-quiz-runner-overlay';
         var overlay = document.getElementById(overlayId);
         if (!overlay) return;
         var body = overlay.querySelector('[data-gmf-quiz-body]');
-        var answers = new Array(quiz.questions.length).fill(null);
+        var questions = [];
+        var answers = [];
         var index = -1; // -1 = intro screen
-        var startedAt = null;
+        var busy = false;
+        // Countdown for timed quizzes: display only - the server decides expiry at Submit.
+        var endsAt = null;
+        stopTimer(); // a previous run's countdown (the modal is shared)
         var points = function (n) { return '+' + window.Gamification.formatPoints(n); };
+        var esc = window.Gamification.escapeHtml;
+
+        function failed(title, response) {
+            window.Gamification.toast({ type: 'error', title: title, message: (response && response.error) || 'Please try again.' });
+        }
 
         function renderIntro() {
             body.innerHTML =
-                '<h3>' + window.Gamification.escapeHtml(quiz.title) + '</h3>' +
-                '<p class="gmf-muted">' + window.Gamification.escapeHtml(quiz.description || '') + '</p>' +
+                '<h3>' + esc(quiz.title) + '</h3>' +
+                '<p class="gmf-muted">' + esc(quiz.description || '') + '</p>' +
                 '<div class="gmf-quiz-runner__stat-grid">' +
-                statTile('Questions', quiz.questions.length) +
+                statTile('Questions', quiz.question_count) +
                 statTile('Pass score', quiz.pass_score + '%') +
                 (quiz.time_limit ? statTile('Time limit', quiz.time_limit + ' min') : '') +
                 statTile('Reward', points(quiz.xp_reward)) +
                 (quiz.perfect_bonus ? statTile('Perfect bonus', points(quiz.perfect_bonus)) : '') +
                 '</div>' +
                 '<button type="button" class="gmf-btn gmf-btn--block" data-gmf-quiz-start>Start Quiz</button>';
-            body.querySelector('[data-gmf-quiz-start]').addEventListener('click', function () { index = 0; startedAt = Date.now(); renderQuestion(); });
+            var startBtn = body.querySelector('[data-gmf-quiz-start]');
+            startBtn.addEventListener('click', function () {
+                if (busy) return;
+                busy = true;
+                startBtn.disabled = true;
+                server.start().then(function (response) {
+                    busy = false;
+                    if (!response || !response.ok || !response.quiz || !response.quiz.questions || !response.quiz.questions.length) {
+                        startBtn.disabled = false;
+                        failed('Quiz not started', response);
+                        return;
+                    }
+                    questions = response.quiz.questions;
+                    answers = new Array(questions.length).fill(null);
+                    endsAt = response.quiz.seconds_left ? Date.now() + response.quiz.seconds_left * 1000 : null;
+                    stopTimer();
+                    if (endsAt) quizTicker = window.setInterval(tick, 1000);
+                    index = 0;
+                    renderQuestion();
+                });
+            });
+        }
+
+        function tick() {
+            var node = body.querySelector('[data-gmf-quiz-timer]');
+            if (!node || !endsAt) return;
+            var left = Math.max(0, Math.round((endsAt - Date.now()) / 1000));
+            node.textContent = left ? 'Time remaining: ' + Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2) : 'Time is up';
+        }
+
+        function stopTimer() {
+            if (quizTicker) window.clearInterval(quizTicker);
+            quizTicker = null;
         }
 
         function statTile(label, value) {
-            return '<div class="gmf-quiz-runner__stat"><span>' + window.Gamification.escapeHtml(label) + '</span><strong>' + window.Gamification.escapeHtml(String(value)) + '</strong></div>';
+            return '<div class="gmf-quiz-runner__stat"><span>' + esc(label) + '</span><strong>' + esc(String(value)) + '</strong></div>';
         }
 
         function renderQuestion() {
-            var question = quiz.questions[index];
-            var progressPct = Math.round((index / quiz.questions.length) * 100);
+            var question = questions[index];
+            var progressPct = Math.round((index / questions.length) * 100);
             var html = '<div class="gmf-progress gmf-progress--sm"><div class="gmf-progress__bar" style="width:' + progressPct + '%"></div></div>' +
-                '<p class="gmf-progress__label"><span>Question ' + (index + 1) + ' of ' + quiz.questions.length + '</span><span></span></p>' +
-                '<p class="gmf-quiz-runner__question">' + window.Gamification.escapeHtml(question.prompt) + '</p>';
-            question.options.forEach(function (option, i) {
-                var selected = answers[index] === i ? ' is-selected' : '';
-                html += '<button type="button" class="gmf-quiz-runner__option' + selected + '" data-option="' + i + '">' + window.Gamification.escapeHtml(option) + '</button>';
+                '<p class="gmf-progress__label"><span>Question ' + (index + 1) + ' of ' + questions.length + '</span><span data-gmf-quiz-timer></span></p>' +
+                '<p class="gmf-quiz-runner__question">' + esc(question.prompt) + '</p>';
+            question.options.forEach(function (option) {
+                var selected = answers[index] === option.id ? ' is-selected' : '';
+                html += '<button type="button" class="gmf-quiz-runner__option' + selected + '" data-option="' + option.id + '">' + esc(option.label) + '</button>';
             });
             html += '<div class="gmf-wizard__nav">' +
                 '<button type="button" class="gmf-btn gmf-btn--ghost" data-gmf-quiz-back' + (index === 0 ? ' disabled' : '') + '>Back</button>' +
-                '<button type="button" class="gmf-btn" data-gmf-quiz-next disabled>' + (index === quiz.questions.length - 1 ? 'See Results' : 'Next') + '</button>' +
+                '<button type="button" class="gmf-btn" data-gmf-quiz-next' + (answers[index] === null ? ' disabled' : '') + '>' + (index === questions.length - 1 ? 'See Results' : 'Next') + '</button>' +
                 '</div>';
             body.innerHTML = html;
             window.Gamification.refreshIcons();
+            tick();
 
             body.querySelectorAll('[data-option]').forEach(function (opt) {
                 opt.addEventListener('click', function () {
@@ -440,41 +478,68 @@
                 });
             });
             var backBtn = body.querySelector('[data-gmf-quiz-back]');
-            if (backBtn) backBtn.addEventListener('click', function () { index -= 1; renderQuestion(); });
-            body.querySelector('[data-gmf-quiz-next]').addEventListener('click', function () {
-                if (index < quiz.questions.length - 1) { index += 1; renderQuestion(); } else { renderResults(); }
+            if (backBtn) backBtn.addEventListener('click', function () { if (!busy) { index -= 1; renderQuestion(); } });
+            var nextBtn = body.querySelector('[data-gmf-quiz-next]');
+            nextBtn.addEventListener('click', function () {
+                if (index < questions.length - 1) { index += 1; renderQuestion(); } else { submit(nextBtn); }
             });
         }
 
-        function renderResults() {
-            var correct = 0;
-            quiz.questions.forEach(function (q, i) { if (answers[i] === q.correct) correct += 1; });
-            var scorePct = Math.round((correct / quiz.questions.length) * 100);
-            var passed = scorePct >= quiz.pass_score;
-            var perfect = correct === quiz.questions.length;
-            var xpAwarded = passed ? quiz.xp_reward + (perfect ? quiz.perfect_bonus : 0) : 0;
+        // One submission per run: repeat clicks are ignored while it runs;
+        // the server refuses or merges any replay.
+        function submit(button) {
+            if (busy) return;
+            busy = true;
+            button.disabled = true;
+            var picked = {};
+            questions.forEach(function (q, i) { picked[q.id] = answers[i]; });
+            server.submit(picked).then(function (response) {
+                busy = false;
+                if (response && response.expired) {
+                    // The server refused it: the run's time is up. No attempt was used; the learner may start again.
+                    stopTimer();
+                    failed('Quiz time has expired', response);
+                    renderIntro();
+                    return;
+                }
+                if (!response || !response.ok || !response.result) {
+                    button.disabled = false;
+                    failed('Quiz not submitted', response);
+                    return;
+                }
+                stopTimer();
+                renderResults(response.result, response.status === 'recorded');
+                server.done(response);
+            });
+        }
+
+        function renderResults(result, recorded) {
+            var passed = result.passed;
+            var perfect = result.perfect;
+            var xpAwarded = recorded && passed ? result.xp_earned : 0;
             var icon = passed ? 'party-popper' : 'refresh-ccw';
             body.innerHTML =
                 '<div class="gmf-quiz-runner__result ' + (passed ? 'is-pass' : 'is-fail') + '">' +
                 '<i data-lucide="' + icon + '" aria-hidden="true"></i>' +
                 '<h3>' + (passed ? 'Nice work!' : 'Not quite') + '</h3>' +
-                '<p>You scored ' + correct + ' / ' + quiz.questions.length + ' (' + scorePct + '%)' + (passed ? ' — that’s a pass.' : ', below the ' + quiz.pass_score + '% pass mark.') + '</p>' +
-                (perfect ? '<p><strong>Perfect score!</strong> Bonus ' + esc(window.Gamification.pointLabel(2)) + ' included.</p>' : '') +
+                '<p>You scored ' + result.score + ' / ' + result.max_score + ' (' + result.pct + '%)' + (passed ? ' — that’s a pass.' : ', below the ' + quiz.pass_score + '% pass mark.') + '</p>' +
+                (perfect && quiz.perfect_bonus ? '<p><strong>Perfect score!</strong> Bonus ' + esc(window.Gamification.pointLabel(2)) + ' included.</p>' : '') +
                 (xpAwarded ? '<p class="gmf-xp-pill">' + points(xpAwarded) + '</p>' : '') +
                 '<button type="button" class="gmf-btn" data-gmf-quiz-done>Close</button>' +
                 '</div>';
             window.Gamification.refreshIcons();
-            if (onFinish) onFinish({ score: scorePct, passed: passed, xp: xpAwarded, seconds: startedAt ? Math.round((Date.now() - startedAt) / 1000) : null });
             body.querySelector('[data-gmf-quiz-done]').addEventListener('click', function () {
                 window.Gamification.closeModal(overlay);
             });
             if (xpAwarded) {
                 window.Gamification.toast({
                     type: 'xp',
-                    icon: passed ? 'badge-check' : 'trophy',
+                    icon: 'badge-check',
                     title: '+' + window.Gamification.formatPoints(xpAwarded) + ' awarded',
-                    message: (perfect ? 'Perfect score on ' : passed ? 'You passed ' : 'You completed ') + quiz.title + '.'
+                    message: (perfect ? 'Perfect score on ' : 'You passed ') + quiz.title + '.'
                 });
+            } else if (!recorded) {
+                window.Gamification.toast({ type: 'info', title: 'Already submitted', message: 'This attempt was already submitted.' });
             }
         }
 

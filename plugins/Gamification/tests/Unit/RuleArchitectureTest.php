@@ -118,7 +118,7 @@ final class RuleArchitectureTest extends TestCase
             'src/Integration/Forma/CertificateEarnedEventAdapter.php' => ['certificate.earned'],
             'src/Integration/Forma/CompetencyEarnedEventAdapter.php' => ['competency.earned'],
             // The registry events a challenge can count (ChallengeTypesTest checks each is a registry trigger).
-            'src/Challenges/ChallengeTypes.php' => ['course.completed', 'course.enrolled', 'lo.completed', 'test.completed', 'test.passed', 'certificate.earned', 'competency.earned', 'user.login', 'poll.completed'],
+            'src/Challenges/ChallengeTypes.php' => ['course.completed', 'course.enrolled', 'lo.completed', 'test.completed', 'test.passed', 'certificate.earned', 'competency.earned', 'user.login', 'poll.completed', 'quiz.completed', 'quiz.passed'],
         ];
         $found = [];
         foreach (self::files(['src', 'Features'], ['php']) + self::files(['assets/js'], ['js']) as $path => $code) {

@@ -210,9 +210,93 @@ class GamificationLmsController extends LmsController
         return $html;
     }
 
+    /**
+     * Quizzes (Phase 5C): the learner's real quizzes, decided server-side
+     * (QuizAttemptService). POST op=start (the runner's Start Quiz) answers
+     * the questions WITHOUT the answer key and keeps the run (QuizRun: learner,
+     * tenant, quiz, attempt number, trusted start time) in the learner's
+     * session; op=submit sends the chosen option per question and answers the
+     * server's score with the updated card. The attempt number, start time,
+     * deadline, score and result never come from the request; a run whose
+     * time is up is refused (expired: true) and dropped.
+     */
     public function quizzes()
     {
-        $this->render('quizzes', $this->learnerContext('quizzes') + GamificationMockData::learnerQuizzes());
+        if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST') {
+            try {
+                $input = \Plugin\Gamification\Infrastructure\RequestGuard::current()->learnerWrite();
+                $op = $input->enum('op', ['start', 'submit']);
+                $quizId = $input->int('id', 1);
+                $service = $this->quizService();
+                if ($op === 'start') {
+                    $started = $service->start($quizId, $this->userId());
+                    $this->quizRun($quizId, $started['run']->toArray());
+                    $this->json(200, ['ok' => true, 'quiz' => $started['quiz']]);
+                }
+                try {
+                    $result = $service->submit($quizId, $this->userId(), \Plugin\Gamification\Quizzes\QuizRun::fromArray($this->quizRun($quizId)), $input->raw()['answers'] ?? null);
+                } catch (\Plugin\Gamification\Catalog\CatalogException $e) {
+                    if ($e->getMessage() !== \Plugin\Gamification\Services\QuizAttemptService::EXPIRED) {
+                        throw $e;
+                    }
+                    $this->quizRun($quizId, []); // the expired run is dropped: Start again (no attempt was used)
+                    $this->json(409, $e->toArray() + ['expired' => true]);
+                }
+                $this->json(200, [
+                    'ok' => true,
+                    'status' => $result['status'],
+                    'message' => $result['status'] === 'recorded' ? 'Quiz submitted' : 'This attempt was already submitted.',
+                    'result' => $result['result'],
+                    'html' => self::quizCard($result['card']),
+                ]);
+            } catch (\Plugin\Gamification\Infrastructure\GuardException $e) {
+                $this->json($e->status(), $e->toArray());
+            } catch (\Plugin\Gamification\Catalog\CatalogException $e) {
+                $this->json($e->status(), $e->toArray());
+            } catch (\Throwable $e) {
+                error_log('[Gamification] Quiz request failed: ' . $e->getMessage());
+                $this->json(500, ['ok' => false, 'error' => 'Your quiz could not be saved. Please try again.']);
+            }
+        }
+        $this->render('quizzes', $this->learnerContext('quizzes') + $this->quizService()->board($this->userId()) + ['csrfToken' => (string)\Util::getSignature()]);
+    }
+
+    private function quizService(): \Plugin\Gamification\Services\QuizAttemptService
+    {
+        return new \Plugin\Gamification\Services\QuizAttemptService(Db::current(), TerminologyService::current());
+    }
+
+    /**
+     * The learner's current run of a quiz, kept in the session (server-side,
+     * per learner): reads it, or stores $run when given ([] drops it). The
+     * service checks the run is this learner's, tenant's and quiz's.
+     */
+    private function quizRun(int $quizId, ?array $run = null): ?array
+    {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $runs = $session->get('gmf_quiz_runs');
+        $runs = is_array($runs) ? $runs : [];
+        $key = $this->userId() . ':' . $quizId;
+        if ($run !== null) {
+            $runs[$key] = $run;
+            $session->set('gmf_quiz_runs', array_slice($runs, -20, null, true));
+            $session->save();
+            return $run;
+        }
+        return is_array($runs[$key] ?? null) ? $runs[$key] : null;
+    }
+
+    /** One quiz card, rendered by the same partial as the page. */
+    private static function quizCard(array $card): string
+    {
+        require_once _plugins_ . '/Gamification/Features/appLms/views/gamification/partials/_quiz-card.php';
+        ob_start();
+        try {
+            gmf_quiz_card($card);
+        } finally {
+            $html = (string)ob_get_clean();
+        }
+        return $html;
     }
 
     public function activity()

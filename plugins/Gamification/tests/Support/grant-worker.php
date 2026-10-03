@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Concurrency worker for the M5 grant, M6 rule, Phase 4A LMS event, Phase 5A challenge and Phase 5B poll tests: runs ONE
+ * Concurrency worker for the M5 grant, M6 rule, Phase 4A LMS event, Phase 5A challenge, Phase 5B poll and Phase 5C quiz tests: runs ONE
  * BadgeService / AchievementService / RuleEngine call (or one Forma event through the bridge, or one event worker run) on its own Forma driver connection, in its own
  * process, and prints the result as JSON. Arguments: <kind> <database>
  * <tenant|enterprise> <start unix time (float)> <operation JSON>. All
@@ -47,6 +47,38 @@ try {
         $processor = new \Plugin\Gamification\Integration\OutboxProcessor($db->withScope(TenantScope::forTenant(null)), static fn(Db $s): RuleEngine => new RuleEngine($s, null, new \DateTimeZone('UTC')), static function (): void {
         }, null, [], null, [\Plugin\Gamification\Services\EventSubscribers::class, 'for']);
         echo json_encode(['ok' => true, 'stats' => $id === null ? null : $processor->processIds([$id])]);
+        exit;
+    }
+    if (in_array($op['type'], ['quiz_submit', 'quiz_close', 'quiz_edit'], true)) {
+        // Phase 5C: one learner submission (QuizAttemptService) of a server-side run, or one admin Close / Edit, at a pinned
+        // LMS time (UTC) - or on the real clock ("now" null), optionally after "delay_ms" (deadline races).
+        if (!empty($op['delay_ms'])) {
+            usleep((int)$op['delay_ms'] * 1000);
+        }
+        $clock = ($op['now'] ?? null) === null
+            ? static fn(): \DateTimeImmutable => new \DateTimeImmutable('now', new \DateTimeZone('UTC'))
+            : static fn(): \DateTimeImmutable => new \DateTimeImmutable($op['now'], new \DateTimeZone('UTC'));
+        try {
+            if ($op['type'] === 'quiz_close') {
+                (new \Plugin\Gamification\Services\QuizCatalogService($db, $clock, new \DateTimeZone('UTC')))->close($op['quiz'], 1);
+                echo json_encode(['ok' => true, 'status' => 'closed']);
+                exit;
+            }
+            if ($op['type'] === 'quiz_edit') {
+                (new \Plugin\Gamification\Services\QuizCatalogService($db, $clock, new \DateTimeZone('UTC')))->update($op['quiz'], $op['input'], 1);
+                echo json_encode(['ok' => true, 'status' => 'edited']);
+                exit;
+            }
+            $deliver = static function (Db $scoped, array $ids): void {
+                (new \Plugin\Gamification\Integration\OutboxProcessor($scoped->withScope(TenantScope::forTenant(null)), static fn(Db $s): RuleEngine => new RuleEngine($s, null, new \DateTimeZone('UTC')), static function (): void {
+                }, null, [], null, [\Plugin\Gamification\Services\EventSubscribers::class, 'for']))->processIds($ids);
+            };
+            $result = (new \Plugin\Gamification\Services\QuizAttemptService($db, new \Plugin\Gamification\Services\TerminologyService('XP', 'XP'), $clock, new \DateTimeZone('UTC'), $deliver))
+                ->submit($op['quiz'], $op['user'], \Plugin\Gamification\Quizzes\QuizRun::fromArray($op['run']), $op['answers']);
+            echo json_encode(['ok' => true, 'status' => $result['status'], 'result' => $result['result']]);
+        } catch (\Plugin\Gamification\Catalog\CatalogException $e) {
+            echo json_encode(['ok' => false, 'code' => $e->status(), 'error' => $e->getMessage(), 'fields' => $e->toArray()['fields'] ?? null]);
+        }
         exit;
     }
     if ($op['type'] === 'poll_vote' || $op['type'] === 'poll_close') {

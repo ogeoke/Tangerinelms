@@ -82,6 +82,23 @@ Phase 5B (polls) adds:
   - concurrency (`Support/grant-worker.php`, operations `poll_vote` and `poll_close`): four simultaneous submissions of one learner, and an admin closing the poll while five learners vote.
 - `PollPerformanceTestCase` (`GMF_PERF=1`): results over 10,000 responses per poll.
 
+Phase 5C (quizzes) adds:
+- `unit`:
+  - `QuizScoringTest`: scoring from the stored key only, the percentage never rounding up to a pass, invalid answer shapes (missing, unknown, foreign, lists, claimed scores), quiz states at the window boundaries;
+  - `QuizArchitectureTest`: no learner view, partial, controller action or script carries the answer key or scores; the learner service reads the key only inside the submission; no controller / view / script pays XP or stores attempts; the attempt and its events share one locked transaction; the quiz reward goes through RewardEngine with per-quiz keys; tenant-scoped SQL, attempts and answers append-only; the Quizzes pages use the quiz services, and the remaining quiz mocks are the Reports compatibility layer only.
+- `infrastructure` (`QuizIntegrationTestCase`, MySQL / MariaDB / SQL Server):
+  - Quiz Builder persistence with its answer key (admin only), field-by-field validation, the admin handler security matrix, the edit lock after attempts, delete vs archive, close / activate;
+  - the learner never receiving the key (board, start, submit, board afterwards); server scoring and refused request claims; answer validation against the quiz's own questions and options (another quiz's, another tenant's);
+  - the attempt limit, a pass ending the quiz, forged attempt numbers, replays ("already"), immutable attempts, learners of another tenant;
+  - attempt + answers + `quiz.completed` / `quiz.passed` in one transaction (including an outbox failure via a database trigger), event identity / payload / time, the Event Log;
+  - rewards: quiz reward only, rule XP only, rule badge only, XP + badge, quiz badge, none; fail then pass; two passing attempts; forged events; a failed reward retried and paid once; midnight frequency by submission time;
+  - Challenges on `quiz.completed` / `quiz.passed` and a Score challenge on the server score;
+  - availability at the window boundaries in Europe/Rome across DST, server-side time taken, learner card states, tenants and Enterprise NULL, admin results and the Overview;
+  - concurrency (`Support/grant-worker.php`, operations `quiz_submit`, `quiz_close`, `quiz_edit`): five submissions of the same attempt, six requests against a one-attempt limit, an answer-key edit and a close racing submissions.
+- Time limit (Phase 5C follow-up, `QuizIntegrationTestCase` + `QuizScoringTest`): Unlimited has no deadline; a timed quiz accepts at start, deadline − 1 s and exactly the deadline, and refuses deadline + 1 s; a late submission stores, emits and pays nothing (no rule, badge or Challenge progress) and uses no attempt; forged timing fields are not read; the deadline in absolute time across DST; a run bound to its learner, quiz and tenant; an admin change during a run is never scored against; concurrent requests at the deadline (real clock, worker `delay_ms`) never both expire and record.
+- `QuizPerformanceTestCase` (`GMF_PERF=1`): 10,000 attempts (admin results, score / pass totals, learner lookup, board, a submission, the Overview).
+- `SchemaUpgradeTestCase::testUpgradeWidensTheQuizTitleAndAddsTheAttemptScoresKeepingData`: the 0.7.0 upgrade from the M5-era schema.
+
 Performance measurement (`MysqlLmsEventPerformanceTest`, `MssqlLmsEventPerformanceTest`) is skipped unless `GMF_PERF=1`. It prints the queries, writes and time Gamification adds per LMS event. It also measures 1,000 enrolments in one LMS transaction (what the request pays to queue them, and what the worker pays to drain them) and a 10,000-event queue (claim, health, one bounded worker run):
 
 ```bash

@@ -37,6 +37,9 @@ final class EventRegistry
     public const CHALLENGE_COMPLETED = 'challenge.completed';
     /** Emitted by PollResponseService when a learner's response is stored (Phase 5B). */
     public const POLL_COMPLETED = 'poll.completed';
+    /** Emitted by QuizAttemptService for every scored attempt, and for a passing one (Phase 5C). */
+    public const QUIZ_COMPLETED = 'quiz.completed';
+    public const QUIZ_PASSED = 'quiz.passed';
 
     /** Condition operators allowed per field type (only what the Rule Builder offers). */
     public const OPERATORS = [
@@ -160,21 +163,22 @@ final class EventRegistry
             'label' => 'Quiz Completed', 'icon' => 'list-checks', 'category' => 'Test / Quiz',
             'description' => 'Triggered when a learner finishes a Gamification quiz attempt.', 'phrase' => 'a learner completes a quiz',
             'source' => ['quiz', 'quiz_id'], 'occurrence' => 'required', 'trigger' => true,
-            'occurrence_help' => 'The server-side quiz attempt id.',
-            'emitter' => 'Plugin: the quiz service, once attempts are scored server-side (not emitted yet)',
+            'occurrence_help' => 'The stored attempt ("attempt:<id>"): one per scored attempt.',
+            'emitter' => 'Plugin: QuizAttemptService, in the transaction that stores the scored attempt (Phase 5C)',
             'fields' => [
                 'quiz_id' => [self::IDENTIFIER, 'Quiz ID', true, true, []],
                 'score' => [self::DECIMAL, 'Score (%)', true, true, ['min' => 0, 'max' => 100, 'unit' => '%']],
                 'attempt' => [self::INTEGER, 'Attempt number', true, true, ['min' => 1]],
                 'perfect' => [self::BOOLEAN, 'Perfect score', true, true, []],
+                'passed' => [self::BOOLEAN, 'Passed', true, true, []],
             ],
         ],
         'quiz.passed' => [
             'label' => 'Quiz Passed', 'icon' => 'target', 'category' => 'Test / Quiz',
             'description' => 'Triggered when a learner passes a Gamification quiz.', 'phrase' => 'a learner passes a quiz',
             'source' => ['quiz', 'quiz_id'], 'occurrence' => 'required', 'trigger' => true,
-            'occurrence_help' => 'The server-side quiz attempt id.',
-            'emitter' => 'Plugin: the quiz service, once attempts are scored server-side (not emitted yet)',
+            'occurrence_help' => 'The stored passing attempt ("attempt:<id>"), the same occurrence as its quiz.completed.',
+            'emitter' => 'Plugin: QuizAttemptService, with quiz.completed, when the server score reaches the pass score (Phase 5C)',
             'fields' => [
                 'quiz_id' => [self::IDENTIFIER, 'Quiz ID', true, true, []],
                 'score' => [self::DECIMAL, 'Score (%)', true, true, ['min' => 0, 'max' => 100, 'unit' => '%']],

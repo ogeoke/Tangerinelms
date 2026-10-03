@@ -13,6 +13,9 @@ use Plugin\Gamification\Services\ChallengeCatalogService;
 use Plugin\Gamification\Admin\PollActionHandler;
 use Plugin\Gamification\Admin\PollPresenter;
 use Plugin\Gamification\Services\PollCatalogService;
+use Plugin\Gamification\Admin\QuizActionHandler;
+use Plugin\Gamification\Admin\QuizPresenter;
+use Plugin\Gamification\Services\QuizCatalogService;
 use Plugin\Gamification\Admin\RuleActionHandler;
 use Plugin\Gamification\Admin\RulePresenter;
 use Plugin\Gamification\Admin\LevelActionHandler;
@@ -89,7 +92,7 @@ class GamificationAdmController extends AdmController
         Util::get_js($base . 'vendor/chart.umd.min.js?v=' . (int)@filemtime($dir . 'vendor/chart.umd.min.js'), true, true, 'text/javascript', 'defer');
         Util::get_js($base . 'js/gamification-charts.js?v=' . (int)@filemtime($dir . 'js/gamification-charts.js'), true, true, 'text/javascript', 'defer');
 
-        // Badges awarded / achievements unlocked (M5), the challenge KPIs (5A) and poll participation (5B) are real: per-period
+        // Badges awarded / achievements unlocked (M5), the challenge KPIs (5A), poll (5B) and quiz (5C) participation are real: per-period
         // counts and trends; the other KPIs are still the Phase 2 preview.
         $real = (new OverviewMetrics(\Plugin\Gamification\Infrastructure\Db::current()))->kpis();
         $kpis = array_map(static function (array $kpi) use ($real): array {
@@ -274,9 +277,26 @@ class GamificationAdmController extends AdmController
         $this->render('polls', ['gmfTitle' => 'Polls', 'gmfSubtitle' => 'Create and monitor gamification polls. Lightweight questions that reward participation.', 'active' => 'polls', 'polls' => $presenter->rows(), 'pollStatuses' => PollPresenter::statuses(), 'pollFilters' => PollPresenter::filters(), 'today' => substr($service->now(), 0, 10), 'csrfToken' => (string)Util::getSignature()]);
     }
 
+    /**
+     * Quizzes (Phase 5C): GET renders the tenant's quizzes and the Quiz
+     * Builder; POST (op = save / close / activate / delete) goes through
+     * QuizActionHandler and answers JSON with the rows re-rendered. The rows
+     * carry the answer key for Edit / Duplicate: this page is admin-only and
+     * the learner page never receives it.
+     */
     public function quizzes()
     {
-        $this->render('quizzes', ['gmfTitle' => 'Gamification Quizzes', 'gmfSubtitle' => 'Lightweight gamification quizzes — separate from the LMS\'s formal Test/Assessment module.', 'active' => 'quizzes', 'quizzes' => GamificationMockData::quizCatalog(), 'quizSummary' => GamificationMockData::quizSummary(), 'quizStatuses' => GamificationMockData::quizStatuses(), 'quizFilters' => GamificationMockData::quizFilters(), 'quizzesPerPage' => 6, 'today' => date('Y-m-d')]);
+        $db = \Plugin\Gamification\Infrastructure\Db::current();
+        $service = new QuizCatalogService($db);
+        $presenter = new QuizPresenter($service, $db);
+        if ($this->isPost()) {
+            $this->catalogWrite(new QuizActionHandler(RequestGuard::current(), $service), static function () use ($presenter): array {
+                $rows = $presenter->rows();
+                return ['html' => self::partial('_quiz-rows', ['quizzes' => $rows, 'perPage' => 6]), 'summary' => self::partial('_stat-cards', ['gmfStats' => $presenter->summary($rows), 'gmfStatsLabel' => 'Quiz summary']), 'count' => count($rows)];
+            });
+        }
+        $rows = $presenter->rows();
+        $this->render('quizzes', ['gmfTitle' => 'Gamification Quizzes', 'gmfSubtitle' => 'Lightweight gamification quizzes — separate from the LMS\'s formal Test/Assessment module.', 'active' => 'quizzes', 'quizzes' => $rows, 'quizSummary' => $presenter->summary($rows), 'quizStatuses' => \Plugin\Gamification\Quizzes\QuizState::adminLabels(), 'quizFilters' => QuizPresenter::filters(), 'quizBadges' => $presenter->badges(), 'quizzesPerPage' => 6, 'today' => substr($service->now(), 0, 10), 'csrfToken' => (string)Util::getSignature()]);
     }
 
     public function learners()

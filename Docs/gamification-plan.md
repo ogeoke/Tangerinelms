@@ -84,7 +84,7 @@ Other shared UI, all **COMPLETE**:
 
 | Screen | Approved UI (what the screen does) | Data | Actions today | Status |
 |---|---|---|---|---|
-| Overview | 8 KPI cards: Active learners, Total XP awarded, Badges awarded, Achievements unlocked, Active challenges, Challenge completions, Poll participation, Quiz participation. Sections: XP awarded over time (Chart.js, period selector), Most triggered rules, Most earned badges, Recent gamification activity, Top learners. | **Real (M5):** Badges awarded, Achievements unlocked (per period, real trends) and Most earned badges. **Real (Phase 5A):** Active challenges (running now), Challenge completions (per period, real trends). **Real (Phase 5B):** Poll participation (responses per period). **Mock:** the other KPIs, the chart, activity, top learners | Read-only | PARTIAL |
+| Overview | 8 KPI cards: Active learners, Total XP awarded, Badges awarded, Achievements unlocked, Active challenges, Challenge completions, Poll participation, Quiz participation. Sections: XP awarded over time (Chart.js, period selector), Most triggered rules, Most earned badges, Recent gamification activity, Top learners. | **Real (M5):** Badges awarded, Achievements unlocked (per period, real trends) and Most earned badges. **Real (Phase 5A):** Active challenges (running now), Challenge completions (per period, real trends). **Real (Phase 5B):** Poll participation (responses per period). **Real (Phase 5C):** Quiz participation (scored attempts per period). **Mock:** the other KPIs, the chart, activity, top learners | Read-only | PARTIAL |
 | Rules | List + WHEN/IF/THEN builder with live summary, frequency policies | **Real** (tenant-aware) | Create / edit / duplicate / enable / disable / delete-if-never-rewarded; builder driven by `EventRegistry` | **COMPLETE (M6)**. Evaluated on real LMS events since Phase 4A |
 | Levels | CRUD modal, icon picker, paging, move up/down | **Real** (tenant-aware) | Create / edit / enable / disable / move / delete-if-safe, saved server-side (`manage` + CSRF, audited). Order = threshold; number = position; learner levels re-projected on every change | **COMPLETE (M5)** |
 | Badges | Catalog, editor, category/rarity, criteria, artwork | **Real** (tenant-aware) | Create / edit / enable / disable / delete-if-unused, artwork upload (PNG / JPEG / WebP, validated and re-encoded), summary cards from real grants | **COMPLETE (M5)**. Criteria lists the tenant's real rules (M6) |
@@ -92,7 +92,7 @@ Other shared UI, all **COMPLETE**:
 | Challenges | List, 7-step builder, participants | **Real (Phase 5A)**: tenant catalog, summary cards, participants | Create, edit (locked fields once learners take part), duplicate, enable / disable, end early; no delete | **COMPLETE (Phase 5A)** |
 | Leaderboards | Config panel + standings preview + contextual export menu | Mock | Save and export are demo toasts; no file is produced | UI COMPLETE / BACKEND PENDING |
 | Polls | List with type chips, results drawer. Builder (see §23): type (Single choice / Multiple answers / Rating scale 1–5), question, optional description, dynamic options, drag or Alt+↑/↓ reordering, start/end date, XP reward, anonymous voting, show results to learners, live learner preview | **Real (Phase 5B)**: tenant polls, database-aggregated results | Create, edit (locked once answered), duplicate, close, delete (archives a poll with responses) | **COMPLETE (Phase 5B)** |
-| Quizzes | List, builder (questions, pass score, attempts, XP, perfect bonus), admin preview | Mock | Demo save/activate/close/delete | UI COMPLETE / BACKEND PENDING |
+| Quizzes | List, builder (questions, pass score, attempts, XP, perfect bonus), admin preview | **Real (Phase 5C)**: tenant quizzes with their answer key (admin only), participants and average score by database aggregation | Create, edit (scoring fields locked once taken), duplicate, close, activate, delete (archives a quiz with attempts) | **COMPLETE (Phase 5C)** |
 | Learners | Directory + per-learner profile. Award/deduct XP and award/revoke badge/achievement modals (reason required) | Mock; every profile is embedded in the page | Demo only; no ledger, no audit | UI COMPLETE / BACKEND PENDING |
 | Activity / Transactions | Admin XP/reward ledger, inspect drawer, contextual CSV | Mock | CSV is built **client-side** from mock rows. Reverse is not wired. | UI COMPLETE / BACKEND PENDING |
 | Reports | See §11.1. Report type, date range (presets + custom), contextual filters, search, record count, pagination, CSV/Excel/PDF | Mock datasets | **Real** server-side query engine and exports | PARTIAL (engine + exports real, data mock) |
@@ -109,7 +109,7 @@ Other shared UI, all **COMPLETE**:
 | Challenges | Active/Upcoming/Completed cards, progress, join | **Real (Phase 5A)**: server-built cards, progress from counted LMS events | Join (CSRF-checked POST); progress only from the event outbox | **COMPLETE (Phase 5A)** |
 | Leaderboard | Period × scope, search, paging, "you" row | Mock (server-side filter/paging over mock rows) | Filters work | UI COMPLETE / BACKEND PENDING |
 | Polls | Poll cards for all three types; results bars after voting, if results are shown | **Real (Phase 5B)**: server-built cards; results only when the poll shares them, after voting or once closed | Vote (CSRF-checked POST; one response per learner, enforced by the database) | **COMPLETE (Phase 5B)** |
-| Quizzes | **Engagement cards**, not LMS test objects: stats, attempts, best score, pass mark, XP + perfect bonus. Modal Quiz Runner and results. | Mock | Scored **in the browser** | UI COMPLETE / BACKEND PENDING. **SECURITY GAP, NOT FIXED:** each quiz's `questions` array, including `correct`, is written into a `<script type="application/json">` block in `appLms/views/gamification/quizzes.php`. The score, pass/fail, XP and perfect bonus are computed in `gamification-learner.js`. Server-side scoring is Phase 6 work (§24, §45). |
+| Quizzes | **Engagement cards**, not LMS test objects: stats, attempts, best score, pass mark, XP + perfect bonus. Modal Quiz Runner and results. | **Real (Phase 5C)**: server-built cards; the runner fetches the questions without the answer key | Start and submit (CSRF-checked POSTs); scored **on the server**, one submission per attempt, attempt limit enforced by the database | **COMPLETE (Phase 5C).** The former security gap (answers in the page, browser scoring) is closed: see the Phase 5C section. |
 | Activity | Learner's own reward history. Filters: All · XP · Badges · Achievements · Levels · Challenges · Quizzes · Polls. Search. Each entry has an icon, title, description/context, reward/XP where applicable, and a timestamp. "Load more". | Mock `learnerActivity()` (server-side filter/search/limit over mock rows) | Load more | UI COMPLETE / BACKEND PENDING. Not the admin ledger (§12). |
 
 ### 0.7 Capability check
@@ -127,7 +127,7 @@ Other shared UI, all **COMPLETE**:
 | Streaks | NOT STARTED; break detection BLOCKED |
 | Leaderboard ranking | NOT STARTED (sorted mock arrays) |
 | Poll voting (all 3 types), double-vote protection | COMPLETE (Phase 5B): server-validated responses, unique per learner, `poll.completed` through the outbox |
-| Quiz attempts, attempt limits, scoring, perfect bonus | NOT STARTED; answers exposed client-side |
+| Quiz attempts, attempt limits, scoring, perfect bonus | COMPLETE (Phase 5C): server-scored attempts, limit enforced under the quiz lock, `quiz.completed` / `quiz.passed` through the outbox, pass reward and perfect bonus through the Reward Engine |
 | Learner Activity / admin Transactions read path | NOT STARTED (mock) |
 | Celebration notifications | NOT STARTED (toast UI only) |
 | Report generation | PARTIAL (real engine, mock data) |
@@ -544,9 +544,8 @@ Fields: title, description, questions (single/multiple choice), correct answers 
 - The response returns only the result, plus per-question feedback if the quiz allows it after submission.
 
 **Current state (audit 2026-09-29): NOT CORRECTED.**
-- `Features/appLms/views/gamification/quizzes.php` embeds each quiz's full `questions` array, **including `correct`**, in a `<script type="application/json">` block.
-- `gamification-learner.js` scores in the browser and computes XP and the bonus there.
-- This is acceptable only while no real XP exists. It is scheduled as core Phase 6 work (§40, §45) and must be fixed before quiz XP goes live.
+- *Resolved in Phase 5C.* Until then `Features/appLms/views/gamification/quizzes.php` embedded each quiz's full `questions` array, **including `correct`**, in a `<script type="application/json">` block, and `gamification-learner.js` scored in the browser.
+- Now the page carries no questions; the runner fetches them on Start without any correctness, and the server scores the submission (see the Phase 5C section).
 
 ## 25. Rule Engine Architecture
 
@@ -792,7 +791,7 @@ Phase 2 was widened in practice. Besides the shell, it produced the complete app
 | **3** | **Backend Foundation — Schema, Tenant-Aware Data Layer, Reward Engine & Rule Engine Core** *(current, §46)* | **IN PROGRESS**: M0 and M1 COMPLETE (`ce840eea6`), M2 COMPLETE (`19cd43a92`), M3 COMPLETE (`fcf5af426`), M4 COMPLETE (`ec19aa114`), M5 COMPLETE (`123d5110e`), M6 COMPLETE (`b38ebfba5`), installer fix COMPLETE (`84f422442`), Phase 4A COMPLETE, Phase 4B (event coverage & reliability hardening) IN PROGRESS, M7–M10 NOT STARTED | 2 | Full schema (both drivers). Autoloader. Tenant-scoped data layer. `manage` + CSRF write guards. Settings/terminology persistence. Reward Engine (immutable ledger, balances, levels, badges, achievements, idempotency, reversals, audit, notification enqueue). Rule repository, `ConditionEvaluator`, `RuleEngine`, frequency/cooldown/max-per-learner. Persisted Levels/Badges/Achievements/Rules admin. Learners manual adjustments. XP/level/badge/achievement read paths and matching Reports on real data. PHPUnit from the first milestone. |
 | 4 | LMS Event Integration | NOT STARTED | 3 | Thin `Event.php` listeners → payload normalisation → `RuleEngine` → `RewardEngine`. Event Log capture. Achievement progress from events. Listener failure isolation. Replay/duplicate tests against real LMS actions. |
 | 5 | Challenges & Streaks | Challenges **COMPLETE (Phase 5A)**; streak service NOT STARTED, streak job **BLOCKED** (§41 #8) | 3, 4 | Challenge persistence and lifecycle, join/progress, race-safe winners, streak log, streak-break job |
-| 6 | Polls & Gamification Quizzes | Polls **COMPLETE (Phase 5B)**; Quizzes NOT STARTED | 3 (4 optional) | Poll and quiz persistence, server-side vote and attempt integrity, server-side scoring (answers never sent to client), participation XP and perfect bonus through the Reward Engine |
+| 6 | Polls & Gamification Quizzes | Polls **COMPLETE (Phase 5B)**; Quizzes **COMPLETE (Phase 5C)** | 3 (4 optional) | Poll and quiz persistence, server-side vote and attempt integrity, server-side scoring (answers never sent to client), participation XP and perfect bonus through the Reward Engine |
 | 7 | Leaderboards at scale | NOT STARTED (basic ledger-based ranking arrives in Phase 3) | 3 | Period/scope ranking from ledger, "always show me", privacy/anonymise, department and course scope, optional `leaderboard_cache`, load testing, server-side standings export |
 | 8 | Notifications delivery & Dashboard Widget | NOT STARTED, widget **BLOCKED** (§13) | 3–6 | Rows are already enqueued by the Phase 3 Reward Engine. This phase adds the polling endpoint, race-safe mark-shown, celebration toasts and the real LMS-homepage widget. |
 | 9 | Tenant Verification, Security & Performance Hardening | NOT STARTED | all | Cross-tenant tests, CSRF/permission audit, index review, large-dataset tests, MySQL + MSSQL regression, mock-data retirement, translation strings |
@@ -848,7 +847,7 @@ New items:
 
 10. **Settings storage — RESOLVED (M0):** dedicated tenant-aware `learning_gamification_settings` table, seeded from the six existing settings (§46 M0). Original note: six settings are already registered as core `%adm_setting` rows via `addSetting()`, which are **not tenant-scoped**. The plan (§15, §39) wants a tenant-scoped `learning_gamification_settings` table. Decide in Phase 3: keep global core settings for install-level switches (`Enable_Gamification`) and move per-tenant configuration to the plugin table. Recommended.
 11. **Mock-data retirement strategy.** Screens should switch to repositories feature by feature, with no mixed mock/real data on one screen. A screen that is still mock-backed must keep a visible "Preview data" marker so admins never mistake it for live data.
-12. **Quiz answer exposure — still open at `3f1fc870`.** The learner Quizzes page ships correct answers to the browser and scores there. That is acceptable for a UI prototype and not acceptable once XP is real (§24, §33). Phase 6 must move scoring server-side, before any quiz XP is awarded.
+12. **Quiz answer exposure — RESOLVED in Phase 5C.** The learner Quizzes page no longer ships questions or answers; the runner receives questions without the key and the server scores every attempt (§24, Phase 5C section).
 13. **Permission split.** `manage` is registered but never checked. Every Phase 3+ write action must require `manage`; `view` stays read-only.
 14. **Rule vocabulary before event wiring.** Phase 3 builds `RuleEngine`/`ConditionEvaluator` against a *normalised* event shape (`name`, `user_id`, `tenant_id`, `source_type`, `source_id`, `occurred_at`, `attributes`). The trigger list and condition fields the Rules builder offers (currently mock `ruleBuilderDefinition()`) must be pinned to that vocabulary in Phase 3, so Phase 4 listeners only have to map raw LMS payloads onto it.
 15. **Poll schema covers all three types.** Single choice, Multiple answers and Rating scale (§23) need `type`, `max_selections`, `scale_min`/`scale_max` and a response/choice split. They are created in the Phase 3 schema, even though poll processing is Phase 6.
@@ -903,7 +902,7 @@ Nothing in this list is a defect in the current Phase 2 code. The code writes no
 | Authorization | `view` only | Writes require `manage`. Learners can only act on themselves. No admin-only data on learner routes. | Phase 3 |
 | CSRF | No POSTs | `Util::getSignature()` on every POST. No GET side effects. | Phase 3 |
 | Poll vote integrity | Client-side only (all 3 types) | Unique `(poll_id, user_id)` response, plus unique `(response_id, option_id)` choices. Multiple answers: 1 ≤ n ≤ `max_selections`. Rating within scale. Date and status checked server-side. Participation XP deduped. | Schema: Phase 3. Processing: Phase 6. |
-| Quiz attempt integrity | Client-side scoring; **answers exposed (unchanged at `3f1fc870`)** | Server-side scoring. Correct answers never rendered. Attempt count enforced in a transaction. Perfect bonus computed server-side. | Schema: Phase 3. Processing: **Phase 6, before any quiz XP**. |
+| Quiz attempt integrity | **Done (Phase 5C):** server-side scoring, no answer key in the browser | Server-side scoring. Correct answers never rendered. Attempt count enforced in a transaction. Perfect bonus computed server-side. | Schema: Phase 3. Processing: **Phase 6, before any quiz XP**. |
 | Parameterized SQL | **DONE (M2)** | Core `DbConn` has no bound parameters, and its drivers rewrite the whole SQL text, **including string literals**, so escaping is not enough (§46 M2). The plugin `Db` uses typed placeholders rendered as hex / numeric / constructor literals that no rewrite can match. Templates may contain no literals, quotes, comments or rewritten constructs. Identifiers are allow-listed or validated. Transactions go through the driver's `start_transaction` / `commit` / `rollback`, with depth tracking. | Phase 3 (M2) |
 | Manual reward auditing | Demo toast | Mandatory reason, `created_by`, `audit_log` row with before/after, visible in Activity. | Phase 3 |
 | Transaction reversals | Not wired | Reversal = new ledger row with `reversal_of_id`. Unique on `reversal_of_id` so a row can't be reversed twice. Level recomputed. | Phase 3 |
@@ -1164,6 +1163,8 @@ Tests are written **alongside each milestone**, using the repo's `phpunit ^6.5`.
 - correct answers are no longer sent to the browser.
 
 No client-controlled result may ever cause `RewardEngine` to award XP.
+
+All four conditions hold for polls since Phase 5B and for quizzes since Phase 5C.
 
 ### M1 — Database schema: COMPLETE (committed `ce840eea6`)
 
@@ -2830,7 +2831,7 @@ Mutant 11 was first killed only by the source check. Without the lock, the uniqu
 - An edit had removed the Polls table actions, `initReports`, `initPollEditor` and part of `initQuizzesTable` from `gamification-admin.js` in the working tree (never committed). They were restored verbatim from `7d36ba511` and are byte-identical to it; `testEveryInitialiserCalledOnLoadIsDefined` now guards against this.
 - `useIconPicker()` had been dropped from the admin Challenges action; it is restored and verified in real Forma.
 
-### Phase 5B — Poll runtime & persistence: COMPLETE (approved 2026-10-03)
+### Phase 5B — Poll runtime & persistence: COMPLETE (approved 2026-10-03, committed `dc4231f27`)
 
 Phase 5A was committed as `240688273` ("feat(gamification): implement persistent challenge runtime").
 
@@ -3064,10 +3065,348 @@ Verified in real Forma through the admin endpoint: a poll titled `John's Poll �
 - **HTML Purifier.** For non-god admins, Forma's HTML Purifier may still encode markup characters in submitted text before the plugin sees it. Plain text is unaffected.
 - **Dates.** Polls have dates only; there is no time-of-day window, as in the builder.
 
-#### Quiz runtime: what blocks or shapes it (not started)
+#### Quiz runtime: what blocks or shapes it (as of 5B; addressed in Phase 5C below)
 
 - The quiz schema exists (M1). The builder and runner are mock, and quiz answers and correct answers are sent to the browser (§0). Server-side scoring, attempt limits and hiding correct answers are prerequisites (the approved Poll / Quiz reward rule).
 - `quiz.completed` / `quiz.passed` are not connected. Once emitted from stored attempts, the same pieces are ready to reuse: the outbox, `InlineDelivery`, the subscriber pattern (perfect bonus), the Challenge trigger list and the request-boundary fix.
+
+### Phase 5C — Quiz runtime & persistence: COMPLETE (approved 2026-10-03)
+
+Phase 5B was committed as `dc4231f27` ("feat(gamification): implement persistent poll runtime") and pushed to `feat/gamification-rebuild`.
+
+Quizzes are now persistent and server-authoritative. Admins create, edit, duplicate, close, activate and delete them in the approved Quiz Builder. Learners take them in the approved Quiz Runner, but the **answer key never reaches the browser**. The runner receives the questions without any correctness when the learner starts, and sends back only the option picked per question. The server scores the attempt, decides pass / fail and perfect, and stores the attempt and its answers. It queues `quiz.completed` (and `quiz.passed` for a pass) through the Phase 4C outbox, in the same transaction. Those events feed RuleEngine, the quiz's own reward and Challenges, including Score challenges. Reports keep their preview data (see below).
+
+#### Audit (before 5C)
+
+| Piece | State |
+|---|---|
+| Schema (`quizzes`, `quiz_questions`, `quiz_options.is_correct`, `quiz_attempts`, `quiz_answers`) | **Persistent since M1**, unused. Unique `(quiz_id, user_id, attempt_number)` and `(attempt_id, question_id, option_id)`. `quizzes.title` was VARCHAR(150) while the builder allows 255. There was no column for the score in points or the maximum score. |
+| Admin Quizzes list, Builder, Close / Activate / Delete, View | **Mock** (`quizCatalog`, `quizSummary`, demo toasts). The builder's badge list was hardcoded ("First Steps", "Quiz Champion"). |
+| Learner Quizzes page and runner | **Mock** (`learnerQuizzes`). **Security-sensitive:** each available quiz's `questions`, **including the `correct` option index**, were embedded in a `<script type="application/json" data-gmf-quiz-data>` block. `runQuiz()` scored in the browser (`answers[i] === q.correct`) and computed the XP and perfect bonus there. Nothing was stored. |
+| `quiz.completed` / `quiz.passed` | Registered but **never emitted** |
+| Challenges | Quiz events deliberately **not** triggers; Score challenges limited to `test.*` |
+| Overview "Quiz participation" | **Mock** value (512) |
+| Reports (Quiz Performance, participation) | **Mock**, reads `quizCatalog()` / `reportParticipation()` |
+| Hub | No quiz data (only an empty-state sentence) |
+| Achievements "Quiz / assessment passed", "Perfect quiz score" | Editor options only; achievement evaluation is not implemented (M7), so unchanged |
+
+#### Model (from the approved UI)
+
+- **Builder fields:**
+  - title (≤ 255) and an optional description (≤ 500);
+  - 2–10 questions, each with a prompt (≤ 255) and 2–4 options (≤ 120, unique ignoring case) with **exactly one correct option**;
+  - pass score (1–100 %) and attempts allowed (1–100);
+  - time limit (1–180 min, or Unlimited);
+  - pass reward and perfect-score bonus (0 to the reward maximum);
+  - start and end date (end on or after start, not already past on create);
+  - an optional badge, chosen from the tenant's **active badges**;
+  - "include in leaderboard".
+- **Question type.** One type only, single choice, the builder's (`question_type` "single"). Every question is worth one point: `quiz_questions.points` stays 1, and the builder sets no weights.
+- **Not added:** categories (the learner category filter stays hidden), explanations and per-question feedback (not in the UI).
+- **Window.** Start date 00:00:00 to end date 23:59:59, inclusive, in the LMS timezone. It is stored as local DATETIME, like polls and challenges.
+- **States** (`QuizState`): stored status `active` / `closed` / `draft`, plus `archived_at` and the window.
+
+  | State | Admin label | Learner |
+  |---|---|---|
+  | active, inside the window | Active | open |
+  | active, before the start | Scheduled | upcoming |
+  | active, past the end | Closed | closed |
+  | closed by an admin | Closed | closed |
+  | draft | Draft | hidden |
+  | archived | hidden | hidden |
+
+  New quizzes are active. Close (Active / Scheduled) sets "closed". Activate (Closed / Draft) sets "active", but is refused when the end date has passed or the quiz has fewer than 2 questions.
+
+#### Answer-key security
+
+- `quiz_options.is_correct` is read in only two places:
+  - **admin editing**: the admin rows' JSON, on an admin-only page;
+  - **scoring**: `QuizAttemptService::record()`, inside the submission transaction.
+- `QuizRepository::questions($quiz, false)` does not even select the column. Learner-facing code always uses it.
+- **Before submission** the learner receives:
+  - the cards: no questions at all; title, description, counts, rules and rewards only;
+  - on **Start** (POST `op=start`): each question's id and prompt, and each option's id and label. No correctness, no explanation, no ordering hint (options keep the admin's order, which is not linked to correctness).
+- **After submission** the learner receives:
+  - score, maximum score, percentage, passed, perfect and the XP actually earned;
+  - never which answers were right (see the review policy).
+- **Tests:**
+  - `QuizArchitectureTest` scans the learner view, card partial, controller action and the learner quiz script. It fails on `is_correct`, `correct`, `answer_key`, `data-gmf-quiz-data`, a `questions(` call, any score / pass arithmetic in the browser, or an attempt number sent by the browser.
+  - The integration test JSON-encodes the board, the start payload, the submit payload and the board afterwards, and asserts none of them carries `is_correct`, `"correct"` or the key, and that option rows are exactly `{id, label}`.
+- **Real Forma.** In the real browser the page HTML, the start response and the runner DOM carried no answer key (see below).
+
+#### Attempts, start vs submit, attempt limit
+
+- **Start vs submit.** The approved runner has an intro screen with **Start Quiz**.
+  - **Start** checks the learner may take an attempt and returns the questions without the key. It creates a **`QuizRun`**, bound to:
+    - the learner, the tenant (`null` for Enterprise) and the quiz;
+    - the attempt number (attempts so far + 1);
+    - the **trusted start time** (the server clock, Unix seconds);
+    - the fingerprint of the quiz's scoring configuration.
+  - **Nothing is stored in the database**: an abandoned run uses no attempt.
+  - The controller keeps the run in the learner's **server-side session**. The browser never sends an attempt number, start time, elapsed or remaining time, deadline or time limit; any such field in a request is not read.
+- **Submit.** `QuizAttemptService::submit()` first checks that the run is this learner's run of this quiz in this tenant: another learner, quiz or tenant, a missing run or a malformed session value gives 409 "This quiz run is no longer valid", and a foreign quiz gives 404. It then runs **one transaction holding the quiz row lock**, the same lock every admin write takes, and reads the **submission time after taking the lock**:
+  1. 404 for an unknown, archived or draft quiz.
+  2. If attempt *n* is already stored, return it as **"already"**: nothing changes.
+  3. Otherwise *n* must be exactly attempts + 1 (409).
+  4. The quiz must be active (409); the learner must belong to the tenant (409), must not have passed already (409), and must have attempts left (409).
+  5. The quiz's scoring configuration must still be the one the run started on (see "Admin edits during a run"); otherwise 409 "This quiz has been updated. Start it again."
+  6. A timed quiz must be inside its deadline (see "Time limit"); otherwise 409 **"Quiz time has expired."**
+  7. The answers are validated against the stored key and scored.
+  8. The attempt and its answers are stored as `completed`.
+  9. The events are queued.
+- **Identity.** An attempt is `(quiz, learner, attempt number)`, unique in the database. A double click, refresh, network retry, POST replay or concurrent request of the same run returns the stored result ("already"). If a concurrent insert ever lost the unique race, the request reads the stored attempt back; **no raw database error reaches the learner**.
+- **Immutable.** `quiz_attempts` and `quiz_answers` are in `Db::IMMUTABLE_TABLES`: no UPDATE or DELETE through the plugin's Db.
+- **Attempt limit.** It is checked under the quiz lock, with the unique index as the backstop. Tabs started at the same time share attempt *n*: one is recorded and the others get "already" (its result). A forged later number gets 409.
+- **A pass ends the quiz for the learner.** This is the approved card: a passed quiz shows "View Results", never "Retry". A further Start or Submit gets 409.
+- **Time taken** is the submission time minus the trusted start, never negative.
+
+#### Time limit (server-enforced)
+
+- **Deadline.** For a timed quiz the deadline is **trusted start + the quiz's persisted time limit** (`time_limit_seconds`), computed on the server in absolute time (Unix seconds). It is therefore unaffected by DST: a run started at 01:58 Rome on 29 March ends at 03:03 Rome, five real minutes later. The deadline is never computed in JavaScript.
+- **Unlimited** quizzes have no deadline.
+- **Exact boundary.** A submission is accepted when `submission second ≤ deadline second` and has expired when it is later. Tested at start + 0, deadline − 1 s, exactly the deadline (accepted), and deadline + 1 s (refused).
+- **The submission time** is the server clock read inside the submission transaction, after the quiz lock. The lock order is therefore the time order. Of several requests of one run, the first to get the lock decides:
+  - in time: it is recorded, and the rest get "already" with its result;
+  - late: every later request is late too.
+  So one run can never end up both expired and recorded.
+- **Expired run.**
+  - The late answers are **not scored**. Nothing is stored: no attempt, no answers, no `quiz.completed` / `quiz.passed`, so no XP, badge, rule reward or Challenge progress.
+  - The learner gets 409 "Quiz time has expired.". The controller drops the run from the session and answers `expired: true`; the runner shows the message and returns to its intro.
+  - The card still shows the attempt as unused.
+- **Attempt-consumption policy (decided).** An expired run does **not** consume an attempt. The schema has no incomplete-attempt state, and attempts are rows created only by a successful, scored submission. The same holds for an abandoned run or an expired session. The learner may Start again while attempts remain: a new run, a new start and a new deadline.
+- **Client tampering.** Disabling JavaScript, changing the countdown, keeping the page open, replaying an old request or adding `started_at`, `deadline`, `remaining`, `elapsed`, `seconds_left`, `time_limit` or `attempt` fields changes nothing: none of them is read, and the start and limit come from the session run and the persisted quiz.
+- **Countdown (UX only).** For a timed quiz, Start also returns `seconds_left` (the persisted limit) for display. The runner shows "Time remaining: m:ss" in the question header's existing, previously empty label slot, and "Time is up" at zero. Unlimited quizzes show nothing. No layout change.
+
+#### Admin edits during a run
+
+Runs live only in sessions, so the admin side cannot see them. The smallest safe solution is a **fingerprint** of everything that decides or promises a result, taken at Start:
+- the questions and options (ids, text, order) and the answer key;
+- the pass score, attempts allowed, time limit and start date;
+- the pass reward, perfect bonus and badge.
+
+At Submit, under the quiz lock, the current fingerprint must equal the run's. If an admin changed any of these meanwhile (still possible before the quiz's first attempt; afterwards they are locked anyway), the submission gets 409 "This quiz has been updated. Start it again.": no attempt is used and nothing is scored. A learner is therefore never scored against an answer key, pass score, time limit or reward that changed during the run. Title, description, end date and the leaderboard flag are not in the fingerprint and do not invalidate a run.
+
+#### Answer validation and scoring (`QuizScoring`)
+
+- **Valid submission:** exactly one option id for **every** question of the quiz, each option one of that question's own options.
+- **Refused (422):**
+  - a missing answer, an unknown question, a question of another quiz;
+  - an option of another question, another quiz or another tenant, or an unknown one;
+  - a list where one id is expected;
+  - non-numeric, zero or negative ids;
+  - any extra key such as `score`, `pct`, `passed`, `correct` or `points`.
+- **A run of an earlier version.** If the admin rewrote the questions after the run started, the submission is refused with 409 "This quiz has been updated", never scored against a mixed key.
+- **Nothing in the request but the answers is read.** The controller passes only `answers`; attempt number and start come from the session.
+- **Score:** the points of the correct answers (1 each). **Maximum:** all questions' points. **Percentage:** `floor(100 × score / maximum)`, so 2 of 3 is 66% and never rounds up to a 67% pass. **Passed:** percentage ≥ pass score. **Perfect:** score = maximum.
+- **Stored per attempt:** `score`, `max_score`, `score_pct`, `passed`, `is_perfect`, `correct_count`, `question_count`, `started_at`, `submitted_at`. Per answer: option and `is_correct`.
+
+#### Review / results policy
+
+The approved UI defines what learners see after an attempt:
+- the runner's result: score / maximum and %, pass or fail, the perfect-score note, the XP earned;
+- the card;
+- View Results: result, best score, attempts used, reward earned, and per attempt the date, score, time and pass / fail.
+
+It defines **no answer review**, so the default applies: score and pass / fail only. Correct answers, the learner's own per-question answers and explanations are not shown (limitation, documented). The `show_feedback` column stays unused.
+
+#### Events
+
+| Event | When | Occurrence | Fields | `occurred_at` |
+|---|---|---|---|---|
+| `quiz.completed` | every stored attempt | `attempt:<id>` | quiz_id, score (%), attempt, perfect, passed | the submission time |
+| `quiz.passed` | a stored attempt whose **server** score passes | `attempt:<id>` (same attempt) | quiz_id, score (%), attempt, perfect | the submission time |
+
+- Source `quiz:<id>`, raw event `gamification.quiz`. No answers or keys appear in the payload.
+- A passing attempt emits both events.
+- Both are queued **in the attempt's transaction** in the existing Phase 4C outbox; no other queue. A rollback leaves neither. A test makes the outbox refuse `quiz.passed` with a database trigger: the attempt and its `quiz.completed` are not stored either.
+- After the commit they are delivered inline (`InlineDelivery`). If that fails, the event worker retries; the attempt is never reopened or erased.
+- RuleEngine processing appears in the Event Log. Outbox duplicate rejection stays separate.
+
+#### Rewards
+
+- **The quiz's own reward follows the approved UI**:
+  - the pass reward;
+  - the perfect-score bonus for 100%;
+  - the optional badge;
+  - "a quiz pays out once — for the learner's passing attempt".
+- `QuizRewardService` (an outbox subscriber, the Challenges / Polls pattern) pays them on a delivered `quiz.passed`, through RewardEngine / BadgeService only, with per-quiz keys:
+  - `quiz.passed | learner | quiz:<id>`;
+  - `… | perfect`;
+  - the badge grant `quiz | quiz:<id>`.
+- So a redelivery, retry or later passing attempt pays nothing more. It pays only for an attempt stored in this tenant, for this learner and quiz, and passed (perfect for the bonus) **by the stored score**, whatever the event says.
+- `quiz.completed` pays no intrinsic reward: a failed attempt earns nothing, as the UI shows ("None — a pass is needed").
+- **Rules** on `quiz.completed` / `quiz.passed` follow their own frequency, using the attempt occurrence:
+  - "repeatable" pays per attempt;
+  - "once" pays once per learner and quiz;
+  - daily frequency uses the submission day.
+- **Fail then pass:** two `quiz.completed`, one `quiz.passed`, the pass reward once.
+- **Pass then pass:** the approved UI ends a quiz at its first pass, so the service refuses a second attempt. If two passing attempts exist anyway (seeded in a test), both emit both events; a repeatable rule pays twice; the quiz reward and bonus stay once. Nothing suppresses the normalized events.
+- The Quiz Builder's help texts ("Points awarded for completion", "Award a badge when completed") use the card's wording: a passed quiz is "Completed".
+
+#### Challenge integration
+
+- `quiz.completed` and `quiz.passed` are now Challenge triggers. The unit is the quiz: two attempts of one quiz count once.
+- They are also **Score challenge** triggers, next to `test.completed` / `test.passed`. The score condition reads the event's `score`, the server's percentage, never a browser value.
+- The Challenge Builder offers the quiz fields: the quiz id, score, attempt, and the Yes/No perfect / passed flags.
+
+#### Admin CRUD, edit lock, delete
+
+- Every write is validated server-side (`QuizCatalogService`), tenant-scoped, audited (`quiz.created` / `updated` / `closed` / `activated` / `deleted` / `archived`) and holds the quiz lock.
+- **Locked once a quiz has an attempt** (`LOCKED_AFTER_ATTEMPTS`): the questions, their text, options, order and correct answers, plus the pass score, attempts allowed, time limit, start date, pass reward, perfect bonus and badge. The builder disables them and shows a note; the server refuses them per field.
+- **Still editable:** title, description, the end date (not into the past) and the leaderboard flag.
+- **Delete:**
+  - without attempts: removes the quiz, its questions and options;
+  - with attempts: **archives** it, hidden everywhere, keeping attempts, answers, the key, events and rewards.
+- The rows carry the answer key for Edit / Duplicate. This page is admin-only, and Duplicate never copies the lock.
+
+#### Admin results, Overview, Hub
+
+- **Admin results.** Participants (distinct learners) and the average score of scored attempts come from database aggregation. A quiz without attempts shows "—".
+- **Summary cards:** total, active, unique participants, overall average.
+- **Overview.** "Quiz participation" counts scored attempts per period, with trends.
+- **Hub.** It shows no quiz data; nothing to change.
+
+#### Tenant isolation
+
+- Quizzes, questions, options, attempts, answers and the ledger lookup are all `{tenant}`-scoped. Questions, options and answers resolve only through the owning tenant's quiz.
+- Tested for tenant A / B / Enterprise (`tenant_id IS NULL`, never 0): another tenant cannot read, edit, close, delete, start, submit, see on the board, or read questions / attempts / answers / stats.
+
+#### Concurrency (independent processes, real servers)
+
+| Test | Result |
+|---|---|
+| Five concurrent submissions of the same attempt (mixed answers) | One recorded, four "already" (all see the stored score). One attempt, one answer set, one `quiz.completed`, at most one `quiz.passed`, one reward. No error. |
+| Attempt limit 1, six concurrent requests (attempt numbers 1, 1, 2, 2, 1, 3) | Exactly one attempt. The rest get "already" or 409. |
+| Admin edit of the answer key vs four submissions | Deterministic. Either the edit wins (every old-version submission refused, nothing scored on a mixed key), or a submission wins (the edit refused, and the stored attempts match the key they were scored against). |
+| Admin close vs five submissions | Every accepted submission is stored with its event; every refused one gets 409 and nothing. |
+
+#### Date / DST and midnight
+
+- **Window in Europe/Rome across the 29 March DST change.** One second before the start: 409. Exactly the start: open. Across the jump: open. Exactly the end: open. One second after: 409. Stored in LMS-local time.
+- **Midnight.** Submissions at 23:59:59 and 00:00:00, processed by the worker later: a daily rule paid on both days. RuleEngine and Challenges use `occurred_at`, the submission time.
+
+#### Schema (0.7.0)
+
+Added only what the runtime needs, with guarded upgrades:
+- `quiz_attempts.score` and `max_score`;
+- index `gmf_quiz_attempts_score (quiz_id, status, score_pct)`;
+- `quizzes.title` widened from 150 to 255. The new `WIDENED` generator list emits a guarded `MODIFY` on MySQL / MariaDB and a guarded `ALTER COLUMN` on SQL Server that runs only while the column is narrower.
+
+`SchemaUpgradeTestCase` upgrades the M5-era schema on all three engines: a quiz and an attempt survive, the title is widened, the columns and index appear, and a second update is a no-op.
+
+#### Results
+
+- **Mutations (after the time-limit follow-up): 38 of 38 killed.** The 29 below, re-run on the follow-up code, plus nine more: time-limit check removed, deadline comparison reversed, exact deadline rejected, client timing trusted, Unlimited treated as timed, expired run emits an event, expired run consumes an attempt, run binding removed, and the admin-change fingerprint check removed.
+  - First run: **29 of 29 killed** (`tests/Unit` + `MysqlQuizTest`; sources restored and checked against their pre-run hash, no residue). The first run killed 28; the survivor ("a learner of another tenant may take the quiz") had no test calling the service with a learner of another tenant in this tenant's scope. `testALearnerOfAnotherTenantCannotTakeThisTenantsQuiz` was added and the mutant re-run: killed.
+
+  The mutants:
+  - answer key exposed to the learner (runner questions with `is_correct`)
+  - answer key on the learner card
+  - browser score trusted
+  - browser `passed` flag trusted
+  - foreign option accepted
+  - attempt limit bypassed
+  - duplicate submission scores twice (attempt identity ignored)
+  - `quiz.completed` omitted
+  - `quiz.passed` emitted on failure
+  - `quiz.passed` omitted on pass
+  - outbox written outside the attempt transaction
+  - controller pays XP directly
+  - retry pays twice (a reward key per delivery)
+  - quiz reward paid per attempt, not per quiz
+  - quiz reward paid without a stored passing attempt
+  - tenant scope removed
+  - Enterprise NULL isolation broken
+  - a learner of another tenant may take the quiz
+  - closed quiz accepts attempts
+  - admin edit changes the answer key after attempts
+  - delete removes a quiz with attempts
+  - retake after a pass
+  - submission without the quiz lock
+  - Challenge ignores `quiz.completed`
+  - Challenge ignores `quiz.passed`
+  - Score challenge trusts a client score
+  - midnight uses worker time
+  - percentage rounds up to a pass
+  - JS init function removed (`initQuizzes`)
+- **Performance** (`GMF_PERF=1`, 10,000 attempts / 5,000 learners / 30,000 answers):
+
+  | Engine | Admin results | Score / pass totals | Learner attempt lookup | Learner board | Admin rows | One submission | Overview |
+  |---|---|---|---|---|---|---|---|
+  | MySQL 8.0 | 12.6 ms | 12.6 ms | 0.8 ms | 21.5 ms | 22.5 ms | 18.2 ms | 6.3 ms |
+  | MariaDB 10.11 | 12.5 ms | 11.5 ms | 0.6 ms | 22.2 ms | 25.1 ms | 12.4 ms | 3.0 ms |
+  | SQL Server 2022 | 10.1 ms | 15.2 ms | 1.4 ms | 14.6 ms | 22.9 ms | 84.4 ms | 2.8 ms |
+
+  All aggregates run in the database; nothing loads attempts into PHP.
+- **Matrix** (clean run, `tests/run-matrix.sh`), 0 failures and 0 errors:
+
+  | Engine | Tests | Assertions | Skipped |
+  |---|---|---|---|
+  | MySQL 8.0 (unit + schema + infrastructure) | 881 | 8,654 | 300: the SQL Server classes, which run in their own leg, and the opt-in `GMF_PERF` measurements |
+  | MariaDB 10.11 | 295 | 2,833 | 5 (`GMF_PERF`) |
+  | SQL Server 2022 | 295 | 2,769 | 6 (`GMF_PERF` and "no unsigned integers") |
+
+- **JavaScript regression.** Byte-compared against `dc4231f27`:
+  - admin: 31 of 33 functions identical (changed: `initQuizzesTable`, `initQuizBuilder`);
+  - learner: 5 of 7 identical (changed: `initQuizzes`, `runQuiz`);
+  - Poll, Challenge and Reports JS are unchanged; CSS, core, charts and icon scripts are unchanged.
+  - The init-function guard test still passes.
+
+#### Real Forma verification (local `forma_real`, MySQL 8, unmodified core)
+
+- **Upgrade.** A real Plugin Manager update 0.6.0 → 0.7.0 widened the title, added the two columns and the index, and kept the data: 4,070 ledger rows, 2,072 outbox rows, 4 polls.
+- **Admin, in the browser.**
+  - Created `Real Forma: John's "Best" Quiz` with a JSON / `&` description and 3 questions: one with 3 options, one with 2, one with 4 (prompts with `C:\Training\Course` and `Ẹ̀kọ́ & Training`). The correct answers were set with the builder's radios. Pass 60%, 2 attempts, 5 min, +30 XP, +10 perfect bonus, badge from the real list. The key was stored byte-exact.
+  - A forged pass score of 101 was refused on the field.
+  - Edited the description.
+  - Created rules on `quiz.completed` (+2) and `quiz.passed` (score ≥ 60: +5 + badge) through the real Rules endpoint.
+  - Created a Challenge "Real Forma Quiz Starter" (trigger **Quiz Completed**) in the real wizard, and a Score challenge "Real Forma Quiz Ace (90%+)" on `quiz.passed`.
+- **Learner, in the browser.**
+  - The page HTML, the start response and the runner DOM contained **no** `is_correct` / `correct` / question data.
+  - A failing attempt (1 / 3, 33%), then a retake with a perfect pass (100%).
+  - A same-session replay of the submission, even with all-correct answers, returned "already" with the stored 66% for a third learner.
+  - From a new session, a submit is refused ("run expired"), Start says "already passed", and forged `attempt` / `score` / `passed` fields are ignored.
+  - A tokenless POST was blocked by Forma's CSRF layer.
+  - A second learner failed twice; the card shows "Not passed", and a third Start got 409 "no attempts left".
+  - View Results shows both attempts and "+40 XP earned".
+- **Database.**
+  - 5 attempts with the server's score, maximum, percentage, pass and perfect flags, and their 15 answers with `is_correct`;
+  - 5 `quiz.completed` and 2 `quiz.passed` (`attempt:<id>`, submission time), all processed;
+  - Event Log: 5 `quiz.completed` and 2 `quiz.passed` rows, rewarded;
+  - ledger: rule +2 per attempt, rule +5 + badge on the pass, quiz +30 and the +10 perfect bonus once, challenge +25 (Quiz Starter, all three learners), Score challenge +35 (only the 100% learner).
+- **Admin after attempts.**
+  - The rows show 3 participants and a 40% average; the summary shows 3 unique participants and 40%.
+  - The builder shows the lock note with the questions and scoring fields disabled.
+  - A forged answer-key change was refused (422, "questions").
+- **Overview.** Quiz participation 5.
+- **Time limit (follow-up).**
+  - Created "Real Forma Timed Quiz (1 min)" and "Real Forma Unlimited Quiz".
+  - Start answered `seconds_left` 60, and the runner showed "Time remaining: 0:59" in the question header. An on-time submission was recorded (+12 XP, rules, events).
+  - A second learner started, tampered with the countdown text, waited 65 s and submitted through the UI: 409 "Quiz time has expired.", and the runner returned to the intro.
+  - Another run, also 65 s late, sent forged `started_at`, `deadline=2099-01-01`, `remaining=600`, `elapsed`, `seconds_left`, `time_limit=999` and `attempt` fields with all-correct answers: still 409 expired.
+  - The database had no attempt, no outbox row and no ledger row for those runs, and the card still showed the attempt as unused.
+  - The Unlimited quiz returned no `seconds_left`, showed no countdown and submitted normally.
+  - No JavaScript errors.
+- **No JavaScript errors** on the admin Overview, Quizzes, Polls, Challenges, Rules, Reports and Event Log pages, or on the learner Hub, Quizzes, Polls and Challenges pages.
+
+#### Remaining quiz mocks (Reports compatibility only)
+
+- `GamificationMockData::quizCatalog()`, `quizAttempts()` and `quizAttemptXp()` are kept **only** for the mock Reports page: its quiz filter, Quiz Performance and the participation preview via `reportParticipation()`. They are labelled "REPORTS COMPATIBILITY ONLY" and carry no questions or answers.
+- Their consumers are `GamificationReports.php` (lines 259 and 637) and `reportParticipation()`. Reports output is unchanged.
+- **Removed:** `learnerQuizzes`, `quizQuestionSets`, `quizQuestionBank`, `quizQuestions`, `quizStatuses`, `quizFilters`, `quizSummary` and `QUIZ_PARTICIPANTS`.
+- Other mock rows that merely *mention* quizzes remain unchanged in unrelated previews: the Activity / Event Log / Leaderboard samples and the badge and achievement catalog samples.
+
+#### Remaining limitations
+
+- **No answer review.** Learners see score and pass / fail only.
+- **No retake after a pass**, per the approved card.
+- **Runs live in the learner's session.** A session that expires, or a session change between Start and Submit, gives "Start the quiz again", and no attempt is used.
+- **Admin edits during a run.** Because an admin cannot see open runs, an admin change to a not-yet-taken quiz makes open runs restart rather than blocking the admin.
+- **The countdown is approximate:** it runs on the browser clock from Start. The server decides.
+- **Include in leaderboard** is stored and editable, but leaderboards are not real yet (M7), so it has no effect.
+- **Reports** still show the quiz preview data until M9.
+- **Achievement types** "Quiz / assessment passed" and "Perfect quiz score" await achievement evaluation (M7).
+- **HTML Purifier** may encode markup characters for non-god admins (as in 5B).
 
 ### Milestones (in order; each ends in a reviewable, tested state)
 
@@ -3087,4 +3426,4 @@ Verified in real Forma through the admin endpoint: a poll titled `John's Poll �
 
 ---
 
-**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 (`ec19aa114`) COMPLETE; M5 (`123d5110e`) COMPLETE; M6 (`b38ebfba5`) COMPLETE; installer fix (`84f422442`) COMPLETE, real Plugin Manager install succeeded; Phase 4A COMPLETE; Phase 4B (event coverage & reliability hardening) COMPLETE; Phase 4C (persistent event outbox) COMPLETE (`7d36ba511`); Phase 5A (Challenge runtime) COMPLETE (`240688273`); Phase 5B (Poll runtime) COMPLETE (approved 2026-10-03); next: Phase 5C (Quiz runtime); M7 not started**
+**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 (`ec19aa114`) COMPLETE; M5 (`123d5110e`) COMPLETE; M6 (`b38ebfba5`) COMPLETE; installer fix (`84f422442`) COMPLETE, real Plugin Manager install succeeded; Phase 4A COMPLETE; Phase 4B (event coverage & reliability hardening) COMPLETE; Phase 4C (persistent event outbox) COMPLETE (`7d36ba511`); Phase 5A (Challenge runtime) COMPLETE (`240688273`); Phase 5B (Poll runtime) COMPLETE (`dc4231f27`); Phase 5C (Quiz runtime) COMPLETE (approved 2026-10-03); next: M7 (Achievements & Leaderboards runtime)**

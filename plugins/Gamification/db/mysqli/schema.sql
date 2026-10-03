@@ -522,7 +522,7 @@ CREATE TABLE IF NOT EXISTS learning_gamification_poll_response_options (
 CREATE TABLE IF NOT EXISTS learning_gamification_quizzes (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenant_id INT NULL,
-    title VARCHAR(150) NOT NULL,
+    title VARCHAR(255) NOT NULL,
     description VARCHAR(500) NULL,
     icon VARCHAR(64) NULL,
     pass_score INT NOT NULL DEFAULT 70,
@@ -591,8 +591,11 @@ CREATE TABLE IF NOT EXISTS learning_gamification_quiz_attempts (
     is_perfect SMALLINT NULL,
     xp_awarded INT NOT NULL DEFAULT 0,
     ledger_id BIGINT NULL,
+    score INT NULL,
+    max_score INT NULL,
     UNIQUE KEY gmf_quiz_attempts_unique (quiz_id, user_id, attempt_number),
     KEY gmf_quiz_attempts_user (user_id, submitted_at),
+    KEY gmf_quiz_attempts_score (quiz_id, status, score_pct),
     KEY gmf_quiz_attempts_tenant (tenant_id),
     CONSTRAINT gmf_fk_quiz_attempts_quiz FOREIGN KEY (quiz_id) REFERENCES learning_gamification_quizzes (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -635,6 +638,14 @@ SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_polls
 PREPARE gmf_stmt FROM @gmf_sql;
 EXECUTE gmf_stmt;
 DEALLOCATE PREPARE gmf_stmt;
+SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_quiz_attempts ADD COLUMN score INT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_quiz_attempts' AND column_name = 'score');
+PREPARE gmf_stmt FROM @gmf_sql;
+EXECUTE gmf_stmt;
+DEALLOCATE PREPARE gmf_stmt;
+SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_quiz_attempts ADD COLUMN max_score INT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_quiz_attempts' AND column_name = 'max_score');
+PREPARE gmf_stmt FROM @gmf_sql;
+EXECUTE gmf_stmt;
+DEALLOCATE PREPARE gmf_stmt;
 SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_levels ADD UNIQUE KEY gmf_levels_threshold (tenant_uq, min_xp)', 'DO 0') FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_levels' AND index_name = 'gmf_levels_threshold');
 PREPARE gmf_stmt FROM @gmf_sql;
 EXECUTE gmf_stmt;
@@ -652,6 +663,14 @@ PREPARE gmf_stmt FROM @gmf_sql;
 EXECUTE gmf_stmt;
 DEALLOCATE PREPARE gmf_stmt;
 SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_poll_responses ADD KEY gmf_poll_responses_rating (poll_id, rating)', 'DO 0') FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_poll_responses' AND index_name = 'gmf_poll_responses_rating');
+PREPARE gmf_stmt FROM @gmf_sql;
+EXECUTE gmf_stmt;
+DEALLOCATE PREPARE gmf_stmt;
+SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_quiz_attempts ADD KEY gmf_quiz_attempts_score (quiz_id, status, score_pct)', 'DO 0') FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_quiz_attempts' AND index_name = 'gmf_quiz_attempts_score');
+PREPARE gmf_stmt FROM @gmf_sql;
+EXECUTE gmf_stmt;
+DEALLOCATE PREPARE gmf_stmt;
+SET @gmf_sql = (SELECT IF(COUNT(*) = 1, 'ALTER TABLE learning_gamification_quizzes MODIFY COLUMN title VARCHAR(255) NOT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_quizzes' AND column_name = 'title' AND character_maximum_length < 255);
 PREPARE gmf_stmt FROM @gmf_sql;
 EXECUTE gmf_stmt;
 DEALLOCATE PREPARE gmf_stmt;

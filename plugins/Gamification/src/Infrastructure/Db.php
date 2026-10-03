@@ -76,9 +76,11 @@ final class Db
 
     /**
      * Append-only tables: no UPDATE or DELETE through Db, ever. Corrections
-     * are new rows (a reversal points at the original ledger row).
+     * are new rows (a reversal points at the original ledger row). A quiz
+     * attempt is stored complete and scored in one transaction (Phase 5C):
+     * neither it nor its answers ever change afterwards.
      */
-    public const IMMUTABLE_TABLES = ['xp_ledger'];
+    public const IMMUTABLE_TABLES = ['xp_ledger', 'quiz_attempts', 'quiz_answers'];
 
     /**
      * Constructs a template may not contain: quoting and comments (no string

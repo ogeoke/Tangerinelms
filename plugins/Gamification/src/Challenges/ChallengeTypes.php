@@ -17,12 +17,14 @@ use Plugin\Gamification\Events\NormalizedEvent;
  *                      learners complete it (max_winners >= 1), first come
  *   milestone          reach `target` distinct units (max_winners 0 =
  *                      everyone who reaches it, or the first N)
- *   score              a test trigger with a score condition: reach
- *                      `target` distinct tests passing that condition
+ *   score              a test or quiz trigger with a score condition:
+ *                      reach `target` distinct tests / quizzes passing that
+ *                      condition (the score is always the server's: Forma's
+ *                      stored test score, or the scored quiz attempt)
  *   streak             `target` consecutive days (LMS timezone) with at
  *                      least one qualifying event
  *
- * A "unit" is the event's source (the course, learning object, test,
+ * A "unit" is the event's source (the course, learning object, test, quiz,
  * certificate, competency...): completing the same course twice counts
  * once. A sign-in has no source, so a sign-in counts per day.
  *
@@ -44,11 +46,11 @@ final class ChallengeTypes
         self::SCORE => ['label' => 'Score', 'icon' => 'target', 'tone' => 'pink', 'help' => 'Reward learners who reach a target score on an assessment.', 'target' => 'Tests to pass'],
     ];
 
-    /** Events a challenge can count: the connected LMS events and poll responses (Phase 5B); never challenge.completed itself, nor the disconnected quiz events. */
-    public const TRIGGERS = ['course.completed', 'course.enrolled', 'lo.completed', 'test.completed', 'test.passed', 'certificate.earned', 'competency.earned', 'user.login', 'poll.completed'];
+    /** Events a challenge can count: the connected LMS events, poll responses (Phase 5B) and quiz attempts (Phase 5C); never challenge.completed itself. */
+    public const TRIGGERS = ['course.completed', 'course.enrolled', 'lo.completed', 'test.completed', 'test.passed', 'certificate.earned', 'competency.earned', 'user.login', 'poll.completed', 'quiz.completed', 'quiz.passed'];
 
-    /** Triggers that carry a score (Score challenges). */
-    public const SCORE_TRIGGERS = ['test.completed', 'test.passed'];
+    /** Triggers that carry a score (Score challenges): the server-scored quiz attempts count like course tests. */
+    public const SCORE_TRIGGERS = ['test.completed', 'test.passed', 'quiz.completed', 'quiz.passed'];
 
     /** Operators a Score challenge's score condition may use (a minimum). */
     public const SCORE_OPERATORS = ['gte', 'gt', 'equals'];
@@ -60,10 +62,11 @@ final class ChallengeTypes
         'course.completed' => 'courses', 'course.enrolled' => 'courses', 'lo.completed' => 'learning objects',
         'test.completed' => 'tests', 'test.passed' => 'tests', 'certificate.earned' => 'certificates',
         'competency.earned' => 'competencies', 'user.login' => 'days', 'poll.completed' => 'polls',
+        'quiz.completed' => 'quizzes', 'quiz.passed' => 'quizzes',
     ];
     private const UNIT_SINGULAR = [
         'courses' => 'course', 'learning objects' => 'learning object', 'tests' => 'test', 'certificates' => 'certificate',
-        'competencies' => 'competency', 'days' => 'day', 'polls' => 'poll',
+        'competencies' => 'competency', 'days' => 'day', 'polls' => 'poll', 'quizzes' => 'quiz',
     ];
 
     public static function has(string $type): bool

@@ -31,6 +31,7 @@ final class ChallengePresenter
         'course_id' => ['book-open', 'blue', 'the course'], 'lo_id' => ['file-check', 'purple', 'the learning object'], 'lo_type' => ['shapes', 'amber', 'the object type'],
         'test_id' => ['clipboard-check', 'green', 'the test'], 'score' => ['percent', 'green', 'the score'], 'attempt' => ['repeat', 'slate', 'the attempt number'],
         'certificate_id' => ['award', 'yellow', 'the certificate'], 'competency_id' => ['graduation-cap', 'cyan', 'the competency'],
+        'quiz_id' => ['circle-help', 'cyan', 'the quiz'], 'perfect' => ['star', 'pink', 'a perfect score'], 'passed' => ['badge-check', 'green', 'a pass'],
     ];
 
     private ChallengeCatalogService $service;
@@ -135,6 +136,10 @@ final class ChallengePresenter
                     $field += ['type' => 'select', 'source' => 'courses', 'placeholder' => 'Select a course…', 'label' => 'Course'];
                 } elseif ($f['type'] === EventRegistry::ENUM) {
                     $sources[$key] = array_map(static fn($v, $l) => ['value' => (string)$v, 'label' => (string)$l], array_keys($f['options']), array_values($f['options']));
+                    $field += ['type' => 'select', 'source' => $key, 'placeholder' => 'Select…'];
+                } elseif ($f['type'] === EventRegistry::BOOLEAN) {
+                    // Quiz events' perfect / passed flags (Phase 5C): Yes / No, as in the Rule Builder.
+                    $sources[$key] = [['value' => 'true', 'label' => 'Yes'], ['value' => 'false', 'label' => 'No']];
                     $field += ['type' => 'select', 'source' => $key, 'placeholder' => 'Select…'];
                 } else {
                     $field += ['type' => 'number', 'min' => $f['min'] ?? ($f['type'] === EventRegistry::IDENTIFIER ? 1 : 0)];

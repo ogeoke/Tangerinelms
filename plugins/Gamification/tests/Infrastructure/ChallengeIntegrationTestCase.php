@@ -209,7 +209,7 @@ abstract class ChallengeIntegrationTestCase extends CatalogIntegrationTestCase
             'title' => ['title' => ''],
             'icon' => ['icon' => '<script>'],
             'description' => ['description' => str_repeat('x', 256)],
-            'trigger' => ['trigger' => 'quiz.completed'],
+            'trigger' => ['trigger' => 'challenge.completed'],
             'conditions' => ['conditions' => json_encode([['field' => 'department', 'operator' => 'equals', 'value' => 'x']])],
             'target' => ['target' => '0'],
             'xp' => ['xp' => '-5'],

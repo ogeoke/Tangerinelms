@@ -586,7 +586,7 @@ BEGIN
     CREATE TABLE learning_gamification_quizzes (
         id INT IDENTITY(1,1) PRIMARY KEY,
         tenant_id INT NULL,
-        title NVARCHAR(150) NOT NULL,
+        title NVARCHAR(255) NOT NULL,
         description NVARCHAR(500) NULL,
         icon NVARCHAR(64) NULL,
         pass_score INT NOT NULL DEFAULT 70,
@@ -664,6 +664,8 @@ BEGIN
         is_perfect SMALLINT NULL,
         xp_awarded INT NOT NULL DEFAULT 0,
         ledger_id BIGINT NULL,
+        score INT NULL,
+        max_score INT NULL,
         CONSTRAINT gmf_fk_quiz_attempts_quiz FOREIGN KEY (quiz_id) REFERENCES learning_gamification_quizzes (id)
     )
     CREATE UNIQUE INDEX gmf_quiz_attempts_unique ON learning_gamification_quiz_attempts (quiz_id, user_id, attempt_number)
@@ -697,11 +699,15 @@ IF COL_LENGTH('learning_gamification_user_badges', 'grant_key') IS NULL ALTER TA
 IF COL_LENGTH('learning_gamification_processed_events', 'occurred_at') IS NULL ALTER TABLE learning_gamification_processed_events ADD occurred_at DATETIME NULL;
 IF COL_LENGTH('learning_gamification_polls', 'rating_low_label') IS NULL ALTER TABLE learning_gamification_polls ADD rating_low_label NVARCHAR(64) NULL;
 IF COL_LENGTH('learning_gamification_polls', 'rating_high_label') IS NULL ALTER TABLE learning_gamification_polls ADD rating_high_label NVARCHAR(64) NULL;
+IF COL_LENGTH('learning_gamification_quiz_attempts', 'score') IS NULL ALTER TABLE learning_gamification_quiz_attempts ADD score INT NULL;
+IF COL_LENGTH('learning_gamification_quiz_attempts', 'max_score') IS NULL ALTER TABLE learning_gamification_quiz_attempts ADD max_score INT NULL;
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_levels_threshold' AND object_id = OBJECT_ID('learning_gamification_levels')) CREATE UNIQUE INDEX gmf_levels_threshold ON learning_gamification_levels (tenant_id, min_xp);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_user_badges_seq' AND object_id = OBJECT_ID('learning_gamification_user_badges')) CREATE UNIQUE INDEX gmf_user_badges_seq ON learning_gamification_user_badges (badge_id, user_id, grant_seq);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_user_badges_key' AND object_id = OBJECT_ID('learning_gamification_user_badges')) CREATE UNIQUE INDEX gmf_user_badges_key ON learning_gamification_user_badges (grant_key) WHERE grant_key IS NOT NULL;
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_processed_rule_time' AND object_id = OBJECT_ID('learning_gamification_processed_events')) CREATE INDEX gmf_processed_rule_time ON learning_gamification_processed_events (rule_id, user_id, occurred_at);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_poll_responses_rating' AND object_id = OBJECT_ID('learning_gamification_poll_responses')) CREATE INDEX gmf_poll_responses_rating ON learning_gamification_poll_responses (poll_id, rating);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_quiz_attempts_score' AND object_id = OBJECT_ID('learning_gamification_quiz_attempts')) CREATE INDEX gmf_quiz_attempts_score ON learning_gamification_quiz_attempts (quiz_id, status, score_pct);
+IF COL_LENGTH('learning_gamification_quizzes', 'title') < 510 ALTER TABLE learning_gamification_quizzes ALTER COLUMN title NVARCHAR(255) NOT NULL;
 -- Hash keys released as CHAR(64): NVARCHAR(64) on SQL Server (see RETYPED in tools/gen-schema.py).
 -- The unique index is rebuilt around the type change; the data is kept.
 IF EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('learning_gamification_processed_events') AND name = 'dedupe_hash' AND system_type_id = TYPE_ID('char'))

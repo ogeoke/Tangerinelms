@@ -29,12 +29,14 @@ include __DIR__ . '/partials/_stat-cards.php';
 
 // Search, filters, sort, paging and row menus are client-side
 // (initQuizzesTable in gamification-admin.js) over each row's
-// data-gmf-quiz JSON from GamificationMockData::quizCatalog(); the quiz
-// modal below is initQuizBuilder.
+// data-gmf-quiz JSON from QuizPresenter::rows() (Phase 5C: the tenant's
+// quizzes, real participants and average scores); the quiz modal below is
+// initQuizBuilder. Writes post to this page (op = save / close / activate /
+// delete) and the server answers with the rows re-rendered.
 $quizCount = count($quizzes);
 $perPage = (int)$quizzesPerPage;
 ?>
-<section class="gmf-card gmf-manage-card gmf-quizzes-card" aria-labelledby="gmf-quizzes-title">
+<section class="gmf-card gmf-manage-card gmf-quizzes-card" aria-labelledby="gmf-quizzes-title" data-gmf-quizzes-card data-gmf-catalog-endpoint="index.php?r=adm/gamification/quizzes" data-gmf-csrf="<?= gmf_e($csrfToken) ?>">
     <div class="gmf-card__header gmf-manage-card__header">
         <div>
             <h3 id="gmf-quizzes-title">Quizzes</h3>
@@ -77,38 +79,7 @@ $perPage = (int)$quizzesPerPage;
             </tr>
             </thead>
             <tbody>
-            <?php foreach ($quizzes as $i => $quiz): ?>
-                <tr data-gmf-quiz-row data-gmf-quiz="<?= gmf_e(json_encode($quiz)) ?>"<?= $i >= $perPage ? ' hidden' : '' ?>>
-                    <td data-label="Quiz" class="gmf-quizzes-table__quiz">
-                        <div class="gmf-cell-stack">
-                            <strong><?= gmf_e($quiz['title']) ?></strong>
-                            <span><?= gmf_e($quiz['description']) ?></span>
-                        </div>
-                    </td>
-                    <td data-label="Questions"><?= (int)$quiz['question_count'] ?></td>
-                    <td data-label="Pass score"><?= (int)$quiz['pass_score'] ?>%</td>
-                    <td data-label="Attempts"><?= (int)$quiz['attempts_allowed'] ?></td>
-                    <td data-label="Time" class="gmf-quizzes-table__nowrap"><?= $quiz['time_limit'] === null ? 'Unlimited' : (int)$quiz['time_limit'] . ' min' ?></td>
-                    <td data-label="Reward" class="gmf-quizzes-table__reward">
-                        <div>
-                            <strong>+<?= number_format($quiz['xp_reward']) ?> XP</strong>
-                            <?php if ($quiz['perfect_bonus']): ?><span>+<?= number_format($quiz['perfect_bonus']) ?> perfect</span><?php endif; ?>
-                        </div>
-                    </td>
-                    <td data-label="Participants"><?= number_format($quiz['participants']) ?></td>
-                    <td data-label="Avg. score"><?= (int)$quiz['average_score'] ?>%</td>
-                    <td data-label="Status" data-gmf-quiz-status><span class="gmf-chip gmf-chip--dot <?= gmf_status_class($quiz['status']) ?>"><?= gmf_e($quiz['status']) ?></span></td>
-                    <td data-label="Actions" class="gmf-table__actions-col">
-                        <div class="gmf-table-actions">
-                            <button type="button" class="gmf-btn gmf-btn--ghost gmf-btn--sm" data-gmf-open-modal="gmf-modal-quiz" aria-label="Edit <?= gmf_e($quiz['title']) ?>">Edit</button>
-                            <div class="gmf-row-menu-wrap">
-                                <button type="button" class="gmf-btn gmf-btn--ghost gmf-btn--sm gmf-btn--icon" data-gmf-row-menu-trigger aria-haspopup="true" aria-expanded="false" aria-label="More actions for <?= gmf_e($quiz['title']) ?>"><i data-lucide="ellipsis-vertical" aria-hidden="true"></i></button>
-                                <ul class="dropdown-menu gmf-row-menu" role="menu" aria-label="More actions" data-gmf-quiz-menu></ul>
-                            </div>
-                        </div>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
+            <?php include __DIR__ . '/partials/_quiz-rows.php'; ?>
             </tbody>
         </table>
     </div>
@@ -125,13 +96,15 @@ $perPage = (int)$quizzesPerPage;
 // Create / Edit / Duplicate Quiz: one static modal (backdrop and Escape
 // don't close it; X / Cancel ask before discarding changes) with the
 // structured question builder on the left and a live learner preview on
-// the right (initQuizBuilder in gamification-admin.js). Save shows the demo
-// toast - nothing is persisted, and quizzes stay separate from the LMS
-// Test/Assessment module.
+// the right (initQuizBuilder in gamification-admin.js). Save posts to the
+// server, which validates everything again and stores the quiz with its
+// answer key (Phase 5C); quizzes stay separate from the LMS Test/Assessment
+// module.
 gmf_modal_open('gmf-modal-quiz', 'Create Quiz', 'Create an engagement-focused quiz with instant feedback and rewards.', 'xl', 'gmf-modal--quiz-builder', ['static' => true]);
 ?>
 <form class="gmf-qb" data-gmf-quiz-form novalidate data-min-questions="2" data-max-questions="10" data-min-options="2" data-max-options="4">
     <div class="gmf-qb__main">
+        <p class="gmf-cb-notice" data-gmf-quiz-locked-note role="status" hidden>Learners have already taken this quiz, so its questions, answers, scoring, attempts, start date and rewards can no longer change. You can still edit the title, the description, the end date and the leaderboard setting.</p>
         <div class="gmf-field">
             <label for="gmf-quiz-title">Title <span class="gmf-required" aria-hidden="true">*</span></label>
             <input type="text" id="gmf-quiz-title" name="title" maxlength="255" placeholder="e.g. Product Essentials Sprint" aria-required="true" aria-describedby="gmf-quiz-title-help gmf-quiz-title-count gmf-quiz-title-error" data-gmf-autofocus>
@@ -164,7 +137,7 @@ gmf_modal_open('gmf-modal-quiz', 'Create Quiz', 'Create an engagement-focused qu
             'Use 2–10 clear and focused questions.',
             'Each question must have 2–4 options.',
             'Mark one correct answer per question.',
-            'Questions are for this admin preview only — learners do not answer them here.',
+            'Learners answer these questions in the Quiz Runner; the correct answers are never sent to them.',
         ]); ?>
 
         <div class="gmf-qb__settings">
@@ -221,7 +194,7 @@ gmf_modal_open('gmf-modal-quiz', 'Create Quiz', 'Create an engagement-focused qu
             </div>
             <div class="gmf-field">
                 <label for="gmf-quiz-badge">Badge / achievement reward (optional)</label>
-                <select id="gmf-quiz-badge" name="badge" aria-describedby="gmf-quiz-badge-help"><option value="">None</option><option>First Steps</option><option>Quiz Champion</option></select>
+                <select id="gmf-quiz-badge" name="badge" aria-describedby="gmf-quiz-badge-help"><option value="">None</option><?php foreach ($quizBadges as $badge): ?><option value="<?= gmf_e($badge['id']) ?>"><?= gmf_e($badge['name']) ?></option><?php endforeach; ?></select>
                 <small id="gmf-quiz-badge-help">Award a badge when completed (optional).</small>
             </div>
         </div>

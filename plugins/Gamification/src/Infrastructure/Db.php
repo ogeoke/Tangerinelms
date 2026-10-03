@@ -41,7 +41,7 @@ final class Db
         'xp_ledger', 'user_badges', 'user_achievements', 'notifications', 'audit_log', 'challenges',
         'challenge_participants', 'streak_log', 'leaderboard_cache', 'polls', 'poll_options', 'poll_responses',
         'poll_response_options', 'quizzes', 'quiz_questions', 'quiz_options', 'quiz_attempts', 'quiz_answers',
-        'event_outbox',
+        'event_outbox', 'challenge_progress',
     ];
     public const TABLE_PREFIX = 'learning_gamification_';
 

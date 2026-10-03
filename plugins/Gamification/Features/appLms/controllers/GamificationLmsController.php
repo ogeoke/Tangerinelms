@@ -75,6 +75,14 @@ class GamificationLmsController extends LmsController
             $hub['achievementCount'] = $counts['achievements'];
             $hub['achievementsThisMonth'] = $counts['achievements_this_month'];
         }
+        // Challenges are real (Phase 5A): the same service as the Challenges page.
+        if ($hub['featuredChallenge'] !== false) {
+            $cards = $this->challengeService()->hub($userId);
+            $hub['featuredChallenge'] = $cards['featured'];
+            $hub['resumeChallenge'] = $cards['resume'];
+        } else {
+            $hub['resumeChallenge'] = null;
+        }
         $this->render('hub', $this->learnerContext('hub') + $hub);
     }
 
@@ -99,9 +107,44 @@ class GamificationLmsController extends LmsController
         return (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
     }
 
+    /**
+     * Challenges (Phase 5A): the learner's real challenges, grouped and
+     * decided server-side (ChallengeLearnerService). POST op=join joins an
+     * opt-in challenge for the signed-in learner only, and answers JSON with
+     * the updated card. Progress and completion never come from here.
+     */
     public function challenges()
     {
-        $this->render('challenges', $this->learnerContext('challenges') + GamificationMockData::learnerChallengeBoard());
+        if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST') {
+            try {
+                $input = \Plugin\Gamification\Infrastructure\RequestGuard::current()->learnerWrite();
+                $input->enum('op', ['join']);
+                $card = $this->challengeService()->join($input->int('id', 1), $this->userId());
+                $this->json(200, ['ok' => true, 'message' => 'Challenge joined', 'card' => $card]);
+            } catch (\Plugin\Gamification\Infrastructure\GuardException $e) {
+                $this->json($e->status(), $e->toArray());
+            } catch (\Plugin\Gamification\Catalog\CatalogException $e) {
+                $this->json($e->status(), $e->toArray());
+            } catch (\Throwable $e) {
+                error_log('[Gamification] Challenge join failed: ' . $e->getMessage());
+                $this->json(500, ['ok' => false, 'error' => 'You could not join right now. Please try again.']);
+            }
+        }
+        $this->render('challenges', $this->learnerContext('challenges') + $this->challengeService()->board($this->userId()) + ['csrfToken' => (string)\Util::getSignature()]);
+    }
+
+    private function challengeService(): \Plugin\Gamification\Services\ChallengeLearnerService
+    {
+        return new \Plugin\Gamification\Services\ChallengeLearnerService(Db::current(), TerminologyService::current());
+    }
+
+    private function json(int $status, array $payload): void
+    {
+        http_response_code($status);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo json_encode($payload, JSON_UNESCAPED_UNICODE);
+        exit;
     }
 
     public function leaderboard()

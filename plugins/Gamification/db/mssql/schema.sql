@@ -440,6 +440,27 @@ BEGIN
     CREATE INDEX gmf_challenge_participants_tenant ON learning_gamification_challenge_participants (tenant_id)
 END;
 
+-- learning_gamification_challenge_progress: Qualifying events counted towards a learner's challenge (Phase 5A): one row per (challenge, learner, normalized event occurrence) - unique progress_key, so a redelivered or retried event never counts twice. Progress is derived from these rows: distinct unit_key (Milestone / First to complete / Score) or consecutive activity_date (Streak).
+IF OBJECT_ID('learning_gamification_challenge_progress', 'U') IS NULL
+BEGIN
+    CREATE TABLE learning_gamification_challenge_progress (
+        id BIGINT IDENTITY(1,1) PRIMARY KEY,
+        tenant_id INT NULL,
+        challenge_id INT NOT NULL,
+        user_id INT NOT NULL,
+        progress_key NVARCHAR(64) NOT NULL,
+        event_name NVARCHAR(64) NOT NULL,
+        unit_key NVARCHAR(191) NOT NULL,
+        activity_date DATE NOT NULL,
+        occurred_at DATETIME NOT NULL,
+        created_at DATETIME NOT NULL DEFAULT GETDATE(),
+        CONSTRAINT gmf_fk_challenge_progress_challenge FOREIGN KEY (challenge_id) REFERENCES learning_gamification_challenges (id)
+    )
+    CREATE UNIQUE INDEX gmf_challenge_progress_key ON learning_gamification_challenge_progress (progress_key)
+    CREATE INDEX gmf_challenge_progress_learner ON learning_gamification_challenge_progress (challenge_id, user_id, activity_date)
+    CREATE INDEX gmf_challenge_progress_tenant ON learning_gamification_challenge_progress (tenant_id)
+END;
+
 -- learning_gamification_streak_log: One row per learner per qualifying day.
 IF OBJECT_ID('learning_gamification_streak_log', 'U') IS NULL
 BEGIN

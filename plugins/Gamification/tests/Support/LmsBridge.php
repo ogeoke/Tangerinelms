@@ -28,6 +28,8 @@ final class LmsBridge
     private $engines;
     /** @var callable|null */
     private $deliveryClock;
+    /** @var callable(Db): list<\Plugin\Gamification\Events\EventSubscriber> the plugin domains (default: production's) */
+    public $subscribers;
 
     /**
      * @param callable|null $scope         the request's TenantScope resolver (default: $tenant)
@@ -40,9 +42,10 @@ final class LmsBridge
         $this->base = $base;
         $this->engines = $engines ?? static fn(Db $db): RuleEngine => new RuleEngine($db, null, new \DateTimeZone(date_default_timezone_get()));
         $this->deliveryClock = $deliveryClock;
+        $this->subscribers = static fn(Db $scoped): array => \Plugin\Gamification\Services\EventSubscribers::for($scoped);
         $this->dispatcher = new LmsEventDispatcher(
             static fn(): Db => $base,
-            fn(Db $db): OutboxProcessor => new OutboxProcessor($db, $this->engines, $this->logger(), $this->deliveryClock),
+            fn(Db $db): OutboxProcessor => new OutboxProcessor($db, $this->engines, $this->logger(), $this->deliveryClock, [], null, $this->subscribers),
             $this->logger(),
             $deliveryClock
         );
@@ -78,7 +81,7 @@ final class LmsBridge
      */
     public function worker(?callable $clock = null, array $options = [], ?callable $stage = null): OutboxProcessor
     {
-        return new OutboxProcessor($this->base, $this->engines, $this->logger(), $clock ?? $this->deliveryClock, $options, $stage);
+        return new OutboxProcessor($this->base, $this->engines, $this->logger(), $clock ?? $this->deliveryClock, $options, $stage, $this->subscribers);
     }
 
     /** @return list<string> "event:outcome" per normalized event, in order: RuleEngine status, or queued / already-queued */

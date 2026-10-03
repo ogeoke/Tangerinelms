@@ -82,7 +82,7 @@ final class FormaEventBridge
                 $adapters,
                 new LmsEventDispatcher(
                     static fn(): Db => Db::current(),
-                    static fn(Db $db): OutboxProcessor => new OutboxProcessor($db, static fn(Db $scoped): RuleEngine => new RuleEngine($scoped), $log),
+                    static fn(Db $db): OutboxProcessor => new OutboxProcessor($db, static fn(Db $scoped): RuleEngine => new RuleEngine($scoped), $log, null, [], null, [\Plugin\Gamification\Services\EventSubscribers::class, 'for']),
                     $log
                 ),
                 static fn(): TenantScope => TenantScope::current(),

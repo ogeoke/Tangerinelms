@@ -33,7 +33,6 @@ $stats[] = ['Badges', (string)$badgeCount, $badgeCount ? $thisMonth($badgesThisM
 if ($achievementCount !== null) {
     $stats[] = ['Achievements', (string)$achievementCount, $achievementCount ? $thisMonth($achievementsThisMonth, 'None new this month') : 'Unlock your first achievement', 'medal', 'purple'];
 }
-$challengePct = static fn(array $c): int => $c['target'] ? (int)min(100, round($c['progress'] * 100 / $c['target'])) : 0;
 ?>
 <div class="gmf-hub">
 <section class="gmf-hub-hero" aria-labelledby="gmf-hub-level">
@@ -86,7 +85,7 @@ $challengePct = static fn(array $c): int => $c['target'] ? (int)min(100, round($
                     <h3 id="gmf-hub-challenge-title">Featured Challenge</h3>
                     <a class="gmf-hub-link" href="index.php?r=lms/gamification/challenges">All Challenges <i data-lucide="arrow-right" aria-hidden="true"></i></a>
                 </div>
-                <?php if ($featuredChallenge): $c = $featuredChallenge; $pct = $challengePct($c); ?>
+                <?php if ($featuredChallenge): $c = $featuredChallenge; $pct = (int)$c['percent']; // ChallengeLearnerService card ?>
                     <div class="gmf-hub-challenge">
                         <div class="gmf-hub-challenge__main">
                             <span class="gmf-hub-tag"><i data-lucide="<?= gmf_e($challengeIcons[$c['type']] ?? 'flag') ?>" aria-hidden="true"></i> <?= gmf_e($c['type']) ?></span>
@@ -96,12 +95,12 @@ $challengePct = static fn(array $c): int => $c['target'] ? (int)min(100, round($
                         <div class="gmf-hub-reward">
                             <i data-lucide="trophy" aria-hidden="true"></i>
                             <div>
-                                <strong>+<?= gmf_e(GamificationMockData::formatXp($c['reward_xp'])) ?></strong>
+                                <strong><?= gmf_e($c['reward_label']) ?></strong>
                                 <?php if ($c['reward_badge']): ?><span><?= gmf_e($c['reward_badge']) ?></span><?php endif; ?>
                             </div>
                         </div>
                     </div>
-                    <div class="gmf-hub-progress-meta"><span><?= (int)$c['progress'] ?> / <?= (int)$c['target'] ?> <?= gmf_e($c['unit'] ?? '') ?></span><span><?= $pct ?>%</span></div>
+                    <div class="gmf-hub-progress-meta"><span><?= gmf_e($c['progress_label']) ?></span><span><?= $pct ?>%</span></div>
                     <div class="gmf-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= $pct ?>" aria-label="<?= gmf_e($c['title']) ?> progress"><span style="width:<?= $pct ?>%"></span></div>
                 <?php else: ?>
                     <p class="gmf-hub-empty"><i data-lucide="flag" aria-hidden="true"></i> No active challenges right now. <a href="index.php?r=lms/gamification/challenges">See upcoming challenges</a></p>

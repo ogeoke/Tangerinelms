@@ -50,6 +50,22 @@ Since Phase 4C the LMS events go through the event outbox. `LmsEventIntegrationT
 - 1, 2 and 4 concurrent worker processes (`Support/grant-worker.php`, operation `outbox`);
 - retention cleanup.
 
+Phase 5A (challenges) adds:
+- `unit`:
+  - `ChallengeTypesTest`: types, triggers, units, consecutive-day runs, window boundaries and DST;
+  - `ChallengeArchitectureTest`: no controller / view / script awards XP or writes progress; the engine pays nothing and queues `challenge.completed` in the outbox; the reward goes through RewardEngine / BadgeService with a deterministic key; tenant-scoped SQL, no delete; learner screens use the service; every `init*()` the admin and learner scripts call on load is defined.
+- `infrastructure` (`ChallengeIntegrationTestCase`, MySQL / MariaDB / SQL Server):
+  - Challenge Builder persistence and field-by-field validation, and the admin handler security matrix (no delete, another tenant's id is 404);
+  - edit policy after participation (locked fields, progress kept), disable / enable / end early;
+  - Join (idempotent; scheduled / ended / expired / closed / automatic / disabled / foreign refused) and opt-in counting only after joining;
+  - progress via the real outbox → RuleEngine → ChallengeEngine; one completion at the event's time;
+  - conditions, Score, Streak (late-delivered day), first-to-complete and winner slots;
+  - rewards: XP-only, badge-only, XP + badge, none, and rules on `challenge.completed`; a forged `challenge.completed` pays nothing;
+  - a failing reward or counting stage retried and paid once;
+  - window boundaries in Europe/Rome across DST, and the learner board over the window;
+  - Hub, Overview and admin figures from the domain; tenant isolation;
+  - concurrency (`Support/grant-worker.php`, operations `challenge` and `join`): one learner's simultaneous qualifying events, four learners racing for one winner slot, and simultaneous joins.
+
 Performance measurement (`MysqlLmsEventPerformanceTest`, `MssqlLmsEventPerformanceTest`) is skipped unless `GMF_PERF=1`. It prints the queries, writes and time Gamification adds per LMS event. It also measures 1,000 enrolments in one LMS transaction (what the request pays to queue them, and what the worker pays to drain them) and a 10,000-event queue (claim, health, one bounded worker run):
 
 ```bash

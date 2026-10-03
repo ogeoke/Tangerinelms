@@ -7,6 +7,9 @@ use Plugin\Gamification\Admin\AchievementPresenter;
 use Plugin\Gamification\Admin\BadgeActionHandler;
 use Plugin\Gamification\Admin\BadgePresenter;
 use Plugin\Gamification\Admin\CatalogActionHandler;
+use Plugin\Gamification\Admin\ChallengeActionHandler;
+use Plugin\Gamification\Admin\ChallengePresenter;
+use Plugin\Gamification\Services\ChallengeCatalogService;
 use Plugin\Gamification\Admin\RuleActionHandler;
 use Plugin\Gamification\Admin\RulePresenter;
 use Plugin\Gamification\Admin\LevelActionHandler;
@@ -83,7 +86,7 @@ class GamificationAdmController extends AdmController
         Util::get_js($base . 'vendor/chart.umd.min.js?v=' . (int)@filemtime($dir . 'vendor/chart.umd.min.js'), true, true, 'text/javascript', 'defer');
         Util::get_js($base . 'js/gamification-charts.js?v=' . (int)@filemtime($dir . 'js/gamification-charts.js'), true, true, 'text/javascript', 'defer');
 
-        // Badges awarded / achievements unlocked are real (M5): per-period
+        // Badges awarded / achievements unlocked (M5) and the challenge KPIs (5A) are real: per-period
         // counts and trends; the other KPIs are still the Phase 2 preview.
         $real = (new OverviewMetrics(\Plugin\Gamification\Infrastructure\Db::current()))->kpis();
         $kpis = array_map(static function (array $kpi) use ($real): array {
@@ -210,10 +213,37 @@ class GamificationAdmController extends AdmController
         ]);
     }
 
+    /**
+     * Challenges (Phase 5A): GET renders the tenant's real challenges and the
+     * registry-driven Challenge Builder; GET ?participants=<id> answers the
+     * participants dialog (JSON); POST (op = save / enable / disable / end)
+     * goes through ChallengeActionHandler and answers JSON with the rows
+     * re-rendered. Nothing on this page counts progress or pays a reward.
+     */
     public function challenges()
     {
         $this->useIconPicker();
-        $this->render('challenges', ['gmfTitle' => 'Challenges', 'gmfSubtitle' => 'Individual, time-boxed challenges — no team challenges.', 'active' => 'challenges', 'gmfIconPicker' => true, 'challenges' => GamificationMockData::challengeCatalog(), 'challengeSummary' => GamificationMockData::challengeSummary(), 'challengeTypes' => GamificationMockData::challengeTypes(), 'challengeStatuses' => GamificationMockData::challengeStatuses(), 'challengesPerPage' => 6, 'participantPool' => GamificationMockData::learners(), 'challengeBuilder' => GamificationMockData::challengeBuilderDefinition()]);
+        $db = \Plugin\Gamification\Infrastructure\Db::current();
+        $service = new ChallengeCatalogService($db);
+        $presenter = new ChallengePresenter($service, $db, TerminologyService::current());
+        if ($this->isPost()) {
+            $this->catalogWrite(new ChallengeActionHandler(RequestGuard::current(), $service), static function () use ($presenter): array {
+                $rows = $presenter->rows();
+                return ['html' => self::partial('_challenge-rows', ['challenges' => $rows]), 'count' => count($rows), 'summary' => $presenter->summary($rows)];
+            });
+        }
+        $participants = \FormaLms\lib\Get::req('participants', DOTY_INT, 0);
+        if ($participants > 0) {
+            try {
+                RequestGuard::current()->adminRead();
+                $list = $presenter->participants($participants);
+                $this->json($list === null ? 404 : 200, $list === null ? ['ok' => false, 'error' => 'That challenge was not found.'] : ['ok' => true] + $list);
+            } catch (\Plugin\Gamification\Infrastructure\GuardException $e) {
+                $this->json($e->status(), $e->toArray());
+            }
+        }
+        $rows = $presenter->rows();
+        $this->render('challenges', ['gmfTitle' => 'Challenges', 'gmfSubtitle' => 'Individual, time-boxed challenges — no team challenges.', 'active' => 'challenges', 'gmfIconPicker' => true, 'challenges' => $rows, 'challengeSummary' => $presenter->summary($rows), 'challengeTypes' => ChallengePresenter::typeLabels(), 'challengeStatuses' => ChallengePresenter::statusLabels(), 'challengesPerPage' => 6, 'challengeBuilder' => $presenter->builder(), 'csrfToken' => (string)Util::getSignature()]);
     }
 
     public function leaderboards()

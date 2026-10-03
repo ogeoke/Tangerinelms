@@ -172,6 +172,14 @@ table('challenge_participants', 'Per-learner challenge progress. Winner ranks ar
          ('gmf_participants_user', ['user_id', 'completed_at'], False, None)],
     fks=[('gmf_fk_participants_challenge', 'challenge_id', 'challenges')])
 
+table('challenge_progress', 'Qualifying events counted towards a learner\'s challenge (Phase 5A): one row per (challenge, learner, normalized event occurrence) - unique progress_key, so a redelivered or retried event never counts twice. Progress is derived from these rows: distinct unit_key (Milestone / First to complete / Score) or consecutive activity_date (Streak).', [
+    col('id', 'bigpk'), T(), col('challenge_id', 'int', False), col('user_id', 'int', False), col('progress_key', 'hash64', False),
+    col('event_name', 'str64', False), col('unit_key', 'str191', False), col('activity_date', 'date', False),
+    col('occurred_at', 'datetime', False), created()],
+    idx=[('gmf_challenge_progress_key', ['progress_key'], True, None),
+         ('gmf_challenge_progress_learner', ['challenge_id', 'user_id', 'activity_date'], False, None)],
+    fks=[('gmf_fk_challenge_progress_challenge', 'challenge_id', 'challenges')])
+
 table('streak_log', 'One row per learner per qualifying day.', [
     col('id', 'bigpk'), T(), col('user_id', 'int', False), col('activity_date', 'date', False),
     col('qualifying_event', 'str64'), created()],

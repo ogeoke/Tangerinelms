@@ -489,9 +489,10 @@
 
     // ---------------------------------------------------------- Challenges
     // Cards, their order and their actions are server-rendered from
-    // GamificationMockData::learnerChallengeBoard(). This sorts the active
-    // cards, expands "View All", fills the details dialog from a card's data
-    // and joins client-side only (nothing is saved in Phase 2).
+    // ChallengeLearnerService::board(). This sorts the active cards, expands
+    // "View All", fills the details dialog from a card's data and joins
+    // through the server (POST op=join with the CSRF token): the server
+    // decides whether joining is allowed and answers with the updated card.
     function initChallenges() {
         var page = document.querySelector('[data-gmf-challenges]');
         if (!page) return;
@@ -577,19 +578,44 @@
         }
 
         function join(card, button) {
-            var c = dataOf(card);
+            var token = page.getAttribute('data-gmf-csrf') || '';
+            var body = new FormData();
+            body.append('op', 'join');
+            body.append('id', String(dataOf(card).id));
+            body.append('authentic_request', token);
+            button.disabled = true;
+            window.fetch(page.getAttribute('data-gmf-endpoint'), {
+                method: 'POST', body: body, credentials: 'same-origin',
+                headers: { 'X-Signature': token, 'Accept': 'application/json' }
+            }).then(function (response) {
+                return response.json().catch(function () { return { ok: false }; });
+            }, function () {
+                return { ok: false, error: 'Check your connection and try again.' };
+            }).then(function (result) {
+                button.disabled = false;
+                if (!result || !result.ok || !result.card) {
+                    window.Gamification.toast({ type: 'error', title: 'Could not join', message: (result && result.error) || 'Please try again.' });
+                    return;
+                }
+                joined(card, button, result.card);
+            });
+        }
+
+        // The server's card after joining: joined, participants, its action.
+        function joined(card, button, server) {
+            var c = Object.assign(dataOf(card), {
+                joined: server.joined, participants: server.participants, participants_label: server.participants_label,
+                percent: server.percent, progress_label: server.progress_label
+            });
             var active = c.section === 'active';
-            var label = active ? 'View Progress' : 'View Details';
-            c.joined = true;
-            c.participants += 1;
-            c.participants_label = c.participants.toLocaleString('en-US') + ' joined';
+            var label = server.action_label;
             card.setAttribute('data-gmf-challenge', JSON.stringify(c));
             card.querySelector('[data-gmf-challenge-participants]').textContent = c.participants_label;
             if (!active) card.querySelector('[data-gmf-challenge-joined]').hidden = false;
-            button.setAttribute('data-gmf-challenge-action', active ? 'progress' : 'details');
+            button.setAttribute('data-gmf-challenge-action', server.action);
             button.setAttribute('aria-label', label + ': ' + c.title);
             button.classList.add('gmf-btn--outline');
-            button.innerHTML = esc(label) + (active ? ' <i data-lucide="arrow-right" aria-hidden="true"></i>' : '');
+            button.innerHTML = esc(label) + (server.action === 'progress' ? ' <i data-lucide="arrow-right" aria-hidden="true"></i>' : '');
             window.Gamification.refreshIcons();
             button.focus();
             window.Gamification.toast({

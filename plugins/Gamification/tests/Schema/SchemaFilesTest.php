@@ -13,7 +13,7 @@ use Plugin\Gamification\Tests\Support\SqlFile;
 final class SchemaFilesTest extends TestCase
 {
     private const DRIVERS = ['mysqli', 'mssql'];
-    private const EXPECTED_TABLES = 27;
+    private const EXPECTED_TABLES = 28;
 
     public function testCoreImporterStillSplitsTheWayTheTestsAssume(): void
     {
@@ -102,7 +102,7 @@ final class SchemaFilesTest extends TestCase
     public function testBothDriversDeclareTheSameKeysAndIntegerWidths(): void
     {
         $this->assertSame(SqlFile::foreignKeys('mysqli'), SqlFile::foreignKeys('mssql'));
-        $this->assertCount(15, SqlFile::foreignKeys('mysqli'));
+        $this->assertCount(16, SqlFile::foreignKeys('mysqli')); // 16th: challenge_progress -> challenges (Phase 5A)
         $types = ['mysqli' => SqlFile::columnTypes('mysqli'), 'mssql' => SqlFile::columnTypes('mssql')];
         foreach ($types['mysqli'] as $table => $columns) {
             foreach ($columns as $column => $type) {

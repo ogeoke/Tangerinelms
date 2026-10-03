@@ -101,8 +101,8 @@ final class RuleArchitectureTest extends TestCase
     {
         $names = array_map('preg_quote', EventRegistry::names());
         $pattern = '/[\'"](' . implode('|', $names) . ')[\'"]/';
-        // The Challenge Builder still runs on mock data (a later milestone)
-        // and the manual adjustment key is RewardEngine's own.
+        // The Phase 2 mock data (Reports, Polls, Quizzes) and RewardEngine's
+        // own manual adjustment key.
         $exempt = [
             'src/Events/EventRegistry.php' => null,
             'src/Support/GamificationMockData.php' => null,
@@ -116,6 +116,8 @@ final class RuleArchitectureTest extends TestCase
             'src/Integration/Forma/TestCompletionEventAdapter.php' => ['test.completed', 'test.passed'],
             'src/Integration/Forma/CertificateEarnedEventAdapter.php' => ['certificate.earned'],
             'src/Integration/Forma/CompetencyEarnedEventAdapter.php' => ['competency.earned'],
+            // The registry events a challenge can count (ChallengeTypesTest checks each is a registry trigger).
+            'src/Challenges/ChallengeTypes.php' => ['course.completed', 'course.enrolled', 'lo.completed', 'test.completed', 'test.passed', 'certificate.earned', 'competency.earned', 'user.login'],
         ];
         $found = [];
         foreach (self::files(['src', 'Features'], ['php']) + self::files(['assets/js'], ['js']) as $path => $code) {

@@ -5,24 +5,30 @@ namespace Plugin\Gamification\Services;
 use Plugin\Gamification\Infrastructure\Db;
 use Plugin\Gamification\Repositories\AchievementRepository;
 use Plugin\Gamification\Repositories\BadgeRepository;
+use Plugin\Gamification\Repositories\ChallengeRepository;
+use Plugin\Gamification\Challenges\ChallengeState;
 
 /**
- * Real Overview KPIs for the M5 catalogs: badges awarded and achievements
- * unlocked in each page period (the Overview's 7d / 30d / 90d / year
+ * Real Overview KPIs: badges awarded, achievements unlocked and challenge
+ * completions in each page period (the Overview's 7d / 30d / 90d / year
  * filter), with the change against the period just before it. A trend is
  * null when the previous period had nothing to compare with (no invented
- * percentages). Revoked grants are not counted.
+ * percentages). Revoked grants are not counted. Active challenges is a
+ * count of right now (the same in every period, no trend): a challenge's
+ * history of being active is not recorded.
  */
 final class OverviewMetrics
 {
     private BadgeRepository $badges;
     private AchievementRepository $achievements;
+    private ChallengeRepository $challenges;
     private \DateTimeImmutable $now;
 
     public function __construct(Db $db, ?\DateTimeImmutable $now = null)
     {
         $this->badges = new BadgeRepository($db);
         $this->achievements = new AchievementRepository($db);
+        $this->challenges = new ChallengeRepository($db);
         $this->now = $now ?? new \DateTimeImmutable('now');
     }
 
@@ -42,12 +48,25 @@ final class OverviewMetrics
         return $out;
     }
 
-    /** @return array{badges_awarded: array, achievements_unlocked: array} each ['values' => period => n, 'trends' => period => ?int] */
+    /** @return array{badges_awarded: array, achievements_unlocked: array, challenge_completions: array, active_challenges: array} each ['values' => period => n, 'trends' => period => ?int] */
     public function kpis(): array
     {
-        $out = ['badges_awarded' => ['values' => [], 'trends' => []], 'achievements_unlocked' => ['values' => [], 'trends' => []]];
+        $counts = [
+            'badges_awarded' => [$this->badges, 'awardedBetween'],
+            'achievements_unlocked' => [$this->achievements, 'unlockedBetween'],
+            'challenge_completions' => [$this->challenges, 'completionsBetween'],
+        ];
+        $out = array_fill_keys(array_keys($counts), ['values' => [], 'trends' => []]);
+        $local = $this->now->format('Y-m-d H:i:s');
+        $active = 0;
+        foreach ($this->challenges->all() as $c) {
+            $active += ChallengeState::of($c, $local) === ChallengeState::ACTIVE ? 1 : 0;
+        }
         foreach ($this->windows() as $period => [$from, $to, $prevFrom, $prevTo]) {
-            foreach (['badges_awarded' => [$this->badges, 'awardedBetween'], 'achievements_unlocked' => [$this->achievements, 'unlockedBetween']] as $key => $count) {
+            $out['active_challenges']['values'][$period] = $active;
+            $out['active_challenges']['trends'][$period] = null;
+            $out['active_challenges']['note'] = 'Running now';
+            foreach ($counts as $key => $count) {
                 $current = $count($from, $to);
                 $previous = $count($prevFrom, $prevTo);
                 $out[$key]['values'][$period] = $current;

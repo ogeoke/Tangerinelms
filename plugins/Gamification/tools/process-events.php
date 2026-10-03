@@ -92,7 +92,7 @@ try {
     };
     switch ($command) {
         case 'run':
-            $processor = new OutboxProcessor($db, static fn(Db $scoped): RuleEngine => new RuleEngine($scoped), $log, $now);
+            $processor = new OutboxProcessor($db, static fn(Db $scoped): RuleEngine => new RuleEngine($scoped), $log, $now, [], null, [\Plugin\Gamification\Services\EventSubscribers::class, 'for']);
             $out = $processor->run(max(1, $opts['limit'] ?? 500), (float)max(1, $opts['max-runtime'] ?? 50), max(1, min(500, $opts['batch'] ?? OutboxProcessor::BATCH)), $only);
             $out['cleaned'] = $cleanup();
             break;

@@ -7,10 +7,8 @@ $gmfStatsLabel = 'Challenge summary';
 include __DIR__ . '/partials/_stat-cards.php';
 
 $challengeCount = count($challenges);
-$formatDate = static fn(string $date): string => date('d M Y', strtotime($date));
-$pointLabel = \Plugin\Gamification\Support\GamificationMockData::terminology()['plural'];
 ?>
-<section class="gmf-card gmf-manage-card gmf-manage-card--wide-tools" aria-labelledby="gmf-challenges-title">
+<section class="gmf-card gmf-manage-card gmf-manage-card--wide-tools" aria-labelledby="gmf-challenges-title" data-gmf-challenges-card data-gmf-catalog-endpoint="index.php?r=adm/gamification/challenges" data-gmf-csrf="<?= gmf_e($csrfToken) ?>">
     <div class="gmf-card__header gmf-manage-card__header">
         <div>
             <h3 id="gmf-challenges-title">Challenges</h3>
@@ -60,41 +58,7 @@ $pointLabel = \Plugin\Gamification\Support\GamificationMockData::terminology()['
             </tr>
             </thead>
             <tbody>
-            <?php foreach ($challenges as $c): ?>
-                <?php $statusKey = strtolower($c['status']); ?>
-                <tr data-gmf-challenge-row
-                    data-status="<?= gmf_e($statusKey) ?>"
-                    data-type="<?= gmf_e($c['type']) ?>"
-                    data-search="<?= gmf_e(strtolower(implode(' ', [$c['title'], $c['description'], $c['requirement'], $c['type']]))) ?>"
-                    data-gmf-challenge='<?= gmf_e(json_encode(['id' => $c['id'], 'title' => $c['title'], 'type' => $c['type'], 'participants' => $c['participants'], 'max_winners' => $c['max_winners'], 'status' => $c['status']])) ?>'
-                    data-gmf-challenge-config="<?= gmf_e(json_encode(\Plugin\Gamification\Support\GamificationMockData::challengeBuilderConfig($c))) ?>">
-                    <td data-label="Challenge">
-                        <div class="gmf-icon-cell">
-                            <span class="gmf-icon-cell__icon gmf-pastel-<?= gmf_e($c['tone']) ?>"><i data-lucide="<?= gmf_e($c['icon']) ?>" aria-hidden="true"></i></span>
-                            <div class="gmf-cell-stack">
-                                <strong><?= gmf_e($c['title']) ?></strong>
-                                <span><?= gmf_e($c['description']) ?></span>
-                            </div>
-                        </div>
-                    </td>
-                    <td data-label="Type"><?= gmf_e($c['type']) ?></td>
-                    <td data-label="Requirement" class="gmf-muted-ink"><?= gmf_e($c['requirement']) ?></td>
-                    <td data-label="Reward" class="gmf-cell-figure"<?= $c['reward_badge'] ? ' title="Also awards the ' . gmf_e($c['reward_badge']) . ' badge"' : '' ?>>+<?= gmf_e(\Plugin\Gamification\Support\GamificationMockData::formatXp($c['reward_xp'])) ?></td>
-                    <td data-label="Winners" class="gmf-muted-ink"><?= gmf_e($c['winners_label']) ?></td>
-                    <td data-label="Window" class="gmf-muted-ink gmf-challenges-table__window"><?= gmf_e($formatDate($c['start_date'])) ?> &ndash;<br><?= gmf_e($formatDate($c['end_date'])) ?></td>
-                    <td data-label="Participants" class="gmf-cell-figure"><?= number_format($c['participants']) ?></td>
-                    <td data-label="Status"><span class="gmf-chip gmf-chip--dot <?= gmf_status_class($c['status']) ?>" data-gmf-challenge-status-pill><?= gmf_e($c['status']) ?></span></td>
-                    <td data-label="Actions" class="gmf-table__actions-col">
-                        <div class="gmf-table-actions">
-                            <button type="button" class="gmf-btn gmf-btn--ghost gmf-btn--sm" data-gmf-open-modal="gmf-modal-challenge" aria-label="Edit <?= gmf_e($c['title']) ?>">Edit</button>
-                            <div class="gmf-row-menu-wrap">
-                                <button type="button" class="gmf-btn gmf-btn--ghost gmf-btn--sm gmf-btn--icon" data-gmf-row-menu-trigger aria-haspopup="true" aria-expanded="false" aria-label="More actions for <?= gmf_e($c['title']) ?>"><i data-lucide="ellipsis-vertical" aria-hidden="true"></i></button>
-                                <ul class="dropdown-menu gmf-row-menu" role="menu" aria-label="More actions for <?= gmf_e($c['title']) ?>" data-gmf-challenge-menu></ul>
-                            </div>
-                        </div>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
+            <?php include __DIR__ . '/partials/_challenge-rows.php'; ?>
             </tbody>
         </table>
     </div>
@@ -108,10 +72,10 @@ $pointLabel = \Plugin\Gamification\Support\GamificationMockData::terminology()['
 </section>
 
 <?php
-// Read-only participant list (Phase 2 mock: a sample of the mock learners).
+// Read-only participant list: the challenge's real participants (completed first, by rank), fetched on open.
 gmf_modal_open('gmf-modal-challenge-participants', 'Participants', 'Learners taking part in this challenge.');
 ?>
-<div class="gmf-participants" data-gmf-participants data-pool="<?= gmf_e(json_encode(array_map(static fn($l) => ['name' => $l['name'], 'initials' => $l['initials'], 'department' => $l['department']], $participantPool))) ?>">
+<div class="gmf-participants" data-gmf-participants>
     <p class="gmf-participants__summary" data-gmf-participants-summary></p>
     <div class="gmf-table-wrap" data-gmf-participants-wrap>
         <table class="gmf-table gmf-participants__table">
@@ -131,7 +95,8 @@ gmf_modal_open('gmf-modal-challenge-participants', 'Participants', 'Learners tak
 // object (initChallengeBuilder in gamification-admin.js) drives the
 // stepper, every live preview and the Review summary. Types, triggers,
 // condition fields, option sources, badges and eligibility options all come
-// from GamificationMockData::challengeBuilderDefinition().
+// from ChallengePresenter::builder() (the event registry and the tenant's
+// courses and badges); the server validates everything again on save.
 // Static: the backdrop and Escape never close it; X / Cancel ask before
 // discarding unsaved changes (gmf-modal-challenge-discard below).
 gmf_modal_open('gmf-modal-challenge', 'Challenge Builder', 'Individual challenges only — no team challenges.', 'xl', 'gmf-modal--challenge-builder', ['static' => true]);
@@ -170,6 +135,7 @@ $cbPoints = $cb['point_label'];
         <h4 class="gmf-sr-only" id="gmf-cb-h-details">Details</h4>
         <div class="gmf-cb-layout">
             <div class="gmf-cb-main">
+                <p class="gmf-cb-notice" data-gmf-cb-locked-note role="status" hidden>Learners are already taking part in this challenge, so what it counts and what it pays can no longer change. You can still edit its title, description, icon and end date.</p>
                 <div class="gmf-field">
                     <label for="gmf-cb-type">Challenge type <span class="gmf-required" aria-hidden="true">*</span></label>
                     <div class="gmf-select-icon">
@@ -242,6 +208,15 @@ $cbPoints = $cb['point_label'];
                     </div>
                     <small id="gmf-cb-trigger-help">This determines which LMS event moves a learner&rsquo;s progress forward.</small>
                     <p class="gmf-field-error" id="gmf-cb-trigger-error" hidden></p>
+                </div>
+                <div class="gmf-field">
+                    <label for="gmf-cb-target"><span data-gmf-cb-p="target-label">Required count</span> <span class="gmf-required" aria-hidden="true">*</span></label>
+                    <div class="gmf-input-group">
+                        <input type="number" id="gmf-cb-target" data-gmf-cb="target" min="1" max="<?= (int)$cb['target_max'] ?>" step="1" inputmode="numeric" aria-required="true" aria-describedby="gmf-cb-target-help gmf-cb-target-error">
+                        <span class="gmf-input-group__suffix" data-gmf-cb-p="target-unit"></span>
+                    </div>
+                    <small id="gmf-cb-target-help" data-gmf-cb-p="target-help"></small>
+                    <p class="gmf-field-error" id="gmf-cb-target-error" hidden></p>
                 </div>
                 <p class="gmf-cb-notice" data-gmf-cb-trigger-notice role="status" hidden></p>
                 <div class="gmf-cb-explain" data-gmf-cb-trigger-explain>
@@ -340,7 +315,7 @@ $cbPoints = $cb['point_label'];
                             <span class="gmf-select-icon__icon" data-gmf-cb-icon="badge-select" aria-hidden="true"></span>
                             <select id="gmf-cb-badge" data-gmf-cb="badge">
                                 <option value="">No badge</option>
-                                <?php foreach ($cb['badges'] as $badge): ?><option value="<?= gmf_e($badge['name']) ?>"><?= gmf_e($badge['name']) ?></option><?php endforeach; ?>
+                                <?php foreach ($cb['badges'] as $badge): ?><option value="<?= gmf_e($badge['id']) ?>"><?= gmf_e($badge['name']) ?></option><?php endforeach; ?>
                             </select>
                         </div>
                         <button type="button" class="gmf-cb-link" data-gmf-cb-badge-toggle aria-expanded="false" aria-controls="gmf-cb-badge-details" hidden><i data-lucide="external-link" aria-hidden="true"></i> <span>View badge details</span></button>

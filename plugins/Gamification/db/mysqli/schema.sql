@@ -398,6 +398,24 @@ CREATE TABLE IF NOT EXISTS learning_gamification_challenge_participants (
     CONSTRAINT gmf_fk_participants_challenge FOREIGN KEY (challenge_id) REFERENCES learning_gamification_challenges (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- learning_gamification_challenge_progress: Qualifying events counted towards a learner's challenge (Phase 5A): one row per (challenge, learner, normalized event occurrence) - unique progress_key, so a redelivered or retried event never counts twice. Progress is derived from these rows: distinct unit_key (Milestone / First to complete / Score) or consecutive activity_date (Streak).
+CREATE TABLE IF NOT EXISTS learning_gamification_challenge_progress (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id INT NULL,
+    challenge_id INT NOT NULL,
+    user_id INT NOT NULL,
+    progress_key CHAR(64) NOT NULL,
+    event_name VARCHAR(64) NOT NULL,
+    unit_key VARCHAR(191) NOT NULL,
+    activity_date DATE NOT NULL,
+    occurred_at DATETIME NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY gmf_challenge_progress_key (progress_key),
+    KEY gmf_challenge_progress_learner (challenge_id, user_id, activity_date),
+    KEY gmf_challenge_progress_tenant (tenant_id),
+    CONSTRAINT gmf_fk_challenge_progress_challenge FOREIGN KEY (challenge_id) REFERENCES learning_gamification_challenges (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- learning_gamification_streak_log: One row per learner per qualifying day.
 CREATE TABLE IF NOT EXISTS learning_gamification_streak_log (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,

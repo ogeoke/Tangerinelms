@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Concurrency worker for the M5 grant, M6 rule and Phase 4A LMS event tests: runs ONE
+ * Concurrency worker for the M5 grant, M6 rule, Phase 4A LMS event and Phase 5A challenge tests: runs ONE
  * BadgeService / AchievementService / RuleEngine call (or one Forma event through the bridge, or one event worker run) on its own Forma driver connection, in its own
  * process, and prints the result as JSON. Arguments: <kind> <database>
  * <tenant|enterprise> <start unix time (float)> <operation JSON>. All
@@ -38,6 +38,20 @@ try {
         $lms = new \Plugin\Gamification\Tests\Support\LmsBridge($db, null);
         $stats = $lms->worker()->run((int)$op['limit'], 60.0, (int)$op['batch']);
         echo json_encode(['ok' => true, 'stats' => $stats, 'log' => $lms->log]);
+        exit;
+    }
+    if ($op['type'] === 'challenge') {
+        // One qualifying event through the Phase 5A path: outbox -> RuleEngine -> ChallengeEngine -> challenge.completed -> reward.
+        $event = NormalizedEvent::create($op['event'], $op['user'], new \DateTimeImmutable($op['at'], new \DateTimeZone('UTC')), $op['fields'], $op['occurrence'] ?? '');
+        $id = (new \Plugin\Gamification\Repositories\OutboxRepository($db))->enqueue($event, 'test.event', new \DateTimeImmutable('now', new \DateTimeZone('UTC')));
+        $processor = new \Plugin\Gamification\Integration\OutboxProcessor($db->withScope(TenantScope::forTenant(null)), static fn(Db $s): RuleEngine => new RuleEngine($s, null, new \DateTimeZone('UTC')), static function (): void {
+        }, null, [], null, [\Plugin\Gamification\Services\EventSubscribers::class, 'for']);
+        echo json_encode(['ok' => true, 'stats' => $id === null ? null : $processor->processIds([$id])]);
+        exit;
+    }
+    if ($op['type'] === 'join') {
+        $card = (new \Plugin\Gamification\Services\ChallengeLearnerService($db, new \Plugin\Gamification\Services\TerminologyService('XP', 'XP')))->join($op['challenge'], $op['user']);
+        echo json_encode(['ok' => true, 'joined' => $card['joined']]);
         exit;
     }
     if ($op['type'] === 'rule') {

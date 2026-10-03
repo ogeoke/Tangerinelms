@@ -273,7 +273,7 @@ class GamificationMockData
     /**
      * Everything the learner Hub shows, in one shape (the backend will later
      * supply the same): level progress, the summary cards, the featured and
-     * resumable challenges, this week's streak, recent activity, the mini
+     * challenge switch, this week's streak, recent activity, the mini
      * leaderboard and recently earned badges. Sections whose module is off
      * in the tenant's Settings -> Modules come back empty (null / []). Other
      * values derive from the mock sources - nothing here is display-only.
@@ -298,22 +298,6 @@ class GamificationMockData
         foreach ($ranked as $row) {
             if ($row['id'] === $learner['id']) {
                 $you = $row;
-            }
-        }
-
-        // Challenges: featured = the active one furthest along (earliest end
-        // date first on ties); resumable = the first of those still in progress.
-        $challenges = [];
-        if (!empty($modules['challenges'])) {
-            $ratio = static fn(array $c): float => $c['target'] ? min(1, $c['progress'] / $c['target']) : 0.0;
-            $challenges = array_values(array_filter(self::challenges(), static fn($c) => $c['status'] === 'Active'));
-            usort($challenges, static fn($a, $b) => [$ratio($b), $a['end_date']] <=> [$ratio($a), $b['end_date']]);
-        }
-        $resume = null;
-        foreach ($challenges as $c) {
-            if ($c['progress'] < $c['target']) {
-                $resume = $c;
-                break;
             }
         }
 
@@ -350,8 +334,9 @@ class GamificationMockData
             'badgesThisMonth' => count(array_filter($earned, static fn($b) => strpos($b['earned_at'], $month) === 0)),
             'achievementCount' => !empty($modules['achievements']) ? $learner['achievements'] : null,
             'achievementsThisMonth' => $achievementsThisMonth,
-            'featuredChallenge' => !empty($modules['challenges']) ? ($challenges[0] ?? null) : false,
-            'resumeChallenge' => $resume,
+            // Challenge cards come from ChallengeLearnerService (Phase 5A); false = module off.
+            'featuredChallenge' => !empty($modules['challenges']) ? null : false,
+            'resumeChallenge' => null,
             'activity' => array_slice($activity, 0, 5),
             // Up to 5 rows: ranks 1-5, or ranks 1-4 when the learner sits
             // below 5th (the view then adds their own row with their real rank).
@@ -397,136 +382,10 @@ class GamificationMockData
     }
 
     /**
-     * The current learner's challenges. Besides the challenge itself each row
-     * carries the learner's own state: `joined`, `progress` toward `target`,
-     * `completed_at` (when they completed it), `early_join` (an upcoming
-     * challenge that already accepts registrations) and `eligibility` (the
-     * audience label of a restricted challenge, null when open to everyone).
-     */
-    public static function challenges(): array
-    {
-        return [
-            ['id' => 1, 'title' => 'First Course Finisher', 'description' => 'Be the first eligible learner to complete "Leadership Fundamentals".', 'type' => 'First to Complete', 'status' => 'Completed', 'start_date' => '2026-08-01', 'end_date' => '2026-08-31', 'max_winners' => 1, 'reward_xp' => 500, 'reward_badge' => 'Course Master', 'participants' => 34, 'progress' => 1, 'target' => 1, 'unit' => 'courses', 'winner' => ['name' => 'Priya Natarajan', 'at' => '2026-08-06'], 'joined' => true, 'completed_at' => '2026-08-09', 'early_join' => false, 'eligibility' => null],
-            ['id' => 2, 'title' => '7 Day Learning Streak', 'description' => 'Perform a qualifying learning activity for 7 consecutive days.', 'type' => 'Streak', 'status' => 'Active', 'start_date' => '2026-09-01', 'end_date' => '2026-09-30', 'max_winners' => 0, 'reward_xp' => 300, 'reward_badge' => 'Seven Day Streak', 'participants' => 58, 'progress' => 7, 'target' => 7, 'unit' => 'days', 'winner' => null, 'joined' => true, 'completed_at' => null, 'early_join' => false, 'eligibility' => null],
-            ['id' => 3, 'title' => 'First Perfect Quiz Score', 'description' => 'First learner to score 100% on the "Product Essentials" assessment.', 'type' => 'Score', 'status' => 'Active', 'start_date' => '2026-09-10', 'end_date' => '2026-10-10', 'max_winners' => 1, 'reward_xp' => 250, 'reward_badge' => 'Perfect Score', 'participants' => 21, 'progress' => 0, 'target' => 1, 'unit' => 'quizzes', 'winner' => null, 'joined' => false, 'completed_at' => null, 'early_join' => false, 'eligibility' => null],
-            ['id' => 4, 'title' => 'Course Sprint: Onboarding', 'description' => 'Complete the Onboarding course before the deadline.', 'type' => 'Score', 'status' => 'Upcoming', 'start_date' => '2026-10-01', 'end_date' => '2026-10-14', 'max_winners' => 0, 'reward_xp' => 200, 'reward_badge' => null, 'participants' => 0, 'progress' => 0, 'target' => 1, 'unit' => 'courses', 'winner' => null, 'joined' => false, 'completed_at' => null, 'early_join' => false, 'eligibility' => 'Customer Success team'],
-            ['id' => 5, 'title' => 'Learning Explorer', 'description' => 'Complete learning activity across 8 different courses.', 'type' => 'Milestone', 'status' => 'Active', 'start_date' => '2026-09-01', 'end_date' => '2026-11-30', 'max_winners' => 0, 'reward_xp' => 400, 'reward_badge' => 'Learning Explorer', 'participants' => 46, 'progress' => 5, 'target' => 8, 'unit' => 'courses', 'winner' => null, 'joined' => true, 'completed_at' => null, 'early_join' => false, 'eligibility' => null],
-            ['id' => 6, 'title' => 'Q2 Compliance Sprint', 'description' => 'Complete all mandatory compliance courses this quarter.', 'type' => 'Milestone', 'status' => 'Completed', 'start_date' => '2026-04-01', 'end_date' => '2026-06-30', 'max_winners' => 0, 'reward_xp' => 350, 'reward_badge' => null, 'participants' => 120, 'progress' => 4, 'target' => 4, 'unit' => 'courses', 'winner' => null, 'joined' => true, 'completed_at' => '2026-06-18', 'early_join' => false, 'eligibility' => null],
-            ['id' => 7, 'title' => 'Year-End Quiz Challenge', 'description' => 'Pass three product quizzes before the end of the year.', 'type' => 'Milestone', 'status' => 'Upcoming', 'start_date' => '2026-11-01', 'end_date' => '2026-12-31', 'max_winners' => 0, 'reward_xp' => 450, 'reward_badge' => null, 'participants' => 12, 'progress' => 0, 'target' => 3, 'unit' => 'quizzes', 'winner' => null, 'joined' => false, 'completed_at' => null, 'early_join' => true, 'eligibility' => null],
-        ];
-    }
-
-    /** Cards shown per Upcoming / Completed section before "View All". */
-    const CHALLENGE_PREVIEW_LIMIT = 3;
-
-    /**
-     * The learner Challenges page: one view model per challenge, grouped
-     * into Active, Upcoming and Completed sections. Progress, reward labels
-     * (configured point terminology), dates, the type icon and the card's
-     * action are all worked out here - templates and JS only display them.
-     *
-     * Action per join state: joined + active -> View Progress; not joined and
-     * joinable (active and open, or upcoming with early registration) -> Join
-     * Challenge; anything else (upcoming and not open yet, completed, ended)
-     * -> View Details. Completed lists only challenges the learner completed.
-     *
-     * @param array|null $challenges Rows shaped like challenges() (defaults to them).
-     */
-    public static function learnerChallengeBoard(?array $challenges = null): array
-    {
-        $today = date('Y-m-d');
-        $singular = ['courses' => 'course', 'days' => 'day', 'quizzes' => 'quiz'];
-        $date = static fn(?string $d): ?string => $d ? date('M j, Y', strtotime($d)) : null;
-        $sections = ['active' => [], 'upcoming' => [], 'completed' => []];
-
-        foreach ($challenges ?? self::challenges() as $c) {
-            $target = max(1, (int)$c['target']);
-            $current = max(0, min($target, (int)$c['progress']));
-            $percent = (int)round($current * 100 / $target);
-            $unit = $target === 1 ? ($singular[$c['unit']] ?? $c['unit']) : $c['unit'];
-            [$icon, $tone] = self::challengeTypeIcon($c['type'], $c['unit']);
-            $joined = !empty($c['joined']);
-            $ended = $c['status'] === 'Completed' || $c['end_date'] < $today;
-            $section = $c['status'] === 'Upcoming' ? 'upcoming' : ($ended ? 'completed' : 'active');
-            if ($section === 'completed' && !($joined && $current >= $target)) {
-                continue; // ended without the learner completing it
-            }
-
-            if ($section === 'active') {
-                $action = $joined ? 'progress' : (empty($c['winner']) ? 'join' : 'details');
-            } elseif ($section === 'upcoming') {
-                $action = !$joined && !empty($c['early_join']) ? 'join' : 'details';
-            } else {
-                $action = 'details';
-            }
-            $participants = (int)$c['participants'];
-
-            $sections[$section][] = [
-                'id' => (int)$c['id'],
-                'title' => $c['title'],
-                'description' => $c['description'],
-                'type' => $c['type'],
-                'icon' => $icon,
-                'tone' => $tone,
-                'section' => $section,
-                'status_label' => ['active' => 'Active', 'upcoming' => 'Upcoming', 'completed' => 'Completed'][$section],
-                'joined' => $joined,
-                'current' => $current,
-                'target' => $target,
-                'percent' => $percent,
-                'progress_label' => $current . ' / ' . $target . ' ' . $unit,
-                'goal_label' => $target . ' ' . $unit,
-                'reward_xp' => (int)$c['reward_xp'],
-                'reward_label' => '+' . self::formatXp((int)$c['reward_xp']),
-                'reward_badge' => $c['reward_badge'] ?: null,
-                'start_date' => $c['start_date'],
-                'end_date' => $c['end_date'],
-                'completed_at' => $c['completed_at'] ?? null,
-                'window_label' => $date($c['start_date']) . ' – ' . $date($c['end_date']),
-                'date_label' => $section === 'active' ? 'Ends ' . $date($c['end_date'])
-                    : ($section === 'upcoming' ? 'Starts ' . $date($c['start_date'])
-                        : (!empty($c['completed_at']) ? 'Completed ' . $date($c['completed_at']) : 'Ended ' . $date($c['end_date']))),
-                'completed_label' => $date($c['completed_at'] ?? null),
-                'participants' => $participants,
-                'participants_label' => $participants ? number_format($participants) . ' joined' : 'No one has joined yet',
-                'eligibility' => $c['eligibility'] ?? null,
-                'winner' => $c['winner']['name'] ?? null,
-                'action' => $action,
-                'action_label' => ['join' => 'Join Challenge', 'progress' => 'View Progress', 'details' => 'View Details'][$action],
-            ];
-        }
-
-        // Soonest deadline / start first; most recently completed first.
-        usort($sections['active'], static fn($a, $b) => [$a['end_date'], $a['id']] <=> [$b['end_date'], $b['id']]);
-        usort($sections['upcoming'], static fn($a, $b) => [$a['start_date'], $a['id']] <=> [$b['start_date'], $b['id']]);
-        usort($sections['completed'], static fn($a, $b) => [$b['completed_at'] ?? $b['end_date'], $b['id']] <=> [$a['completed_at'] ?? $a['end_date'], $a['id']]);
-
-        return ['sections' => $sections, 'previewLimit' => self::CHALLENGE_PREVIEW_LIMIT];
-    }
-
-    /** Pastel icon for a challenge type (course milestones get a book). */
-    public static function challengeTypeIcon(string $type, string $unit = ''): array
-    {
-        switch ($type) {
-            case 'Streak':
-                return ['flame', 'orange'];
-            case 'Score':
-                return ['target', 'pink'];
-            case 'First to Complete':
-                return ['trophy', 'amber'];
-            case 'Milestone':
-                return $unit === 'courses' ? ['book-open', 'blue'] : ['layers', 'cyan'];
-        }
-        return ['flag', 'green'];
-    }
-
-    /** Unique learners across all challenges (mock). */
-    const CHALLENGE_PARTICIPANTS = 1428;
-
-    /**
-     * The admin challenge catalog (Challenges page): type, requirement,
-     * reward, winner policy, window, participant count and status. Individual
-     * challenges only. Learner screens keep challenges() and its progress.
+     * The Phase 2 challenge catalog, kept only as the preview data of the
+     * Reports page (Challenge participation report) until Reports move to
+     * real data. Challenges, the Builder, the learner pages and the Hub
+     * read the challenge domain since Phase 5A.
      */
     public static function challengeCatalog(): array
     {
@@ -554,226 +413,6 @@ class GamificationMockData
             ];
         }
         return $catalog;
-    }
-
-    /** Filter options for the Challenges page (also the catalog's vocabulary). */
-    public static function challengeTypes(): array
-    {
-        return ['First to complete', 'Streak', 'Milestone', 'Score'];
-    }
-
-    public static function challengeStatuses(): array
-    {
-        return ['Active', 'Scheduled', 'Completed', 'Disabled'];
-    }
-
-    /** Summary cards above the challenge catalog (Phase 2 mock analytics). */
-    public static function challengeSummary(): array
-    {
-        $catalog = self::challengeCatalog();
-        $total = count($catalog);
-        $active = count(array_filter($catalog, static fn($c) => $c['status'] === 'Active'));
-        return [
-            ['key' => 'total_challenges', 'value' => (string)$total, 'label' => 'Total challenges', 'context' => 'Across all categories', 'icon' => 'trophy', 'tone' => 'blue', 'value_first' => true],
-            ['key' => 'active_challenges', 'value' => (string)$active, 'label' => 'Active challenges', 'context' => ($total ? (int)round($active / $total * 100) : 0) . '% of all challenges', 'icon' => 'circle-play', 'tone' => 'green', 'value_first' => true],
-            ['key' => 'total_participants', 'value' => number_format(self::CHALLENGE_PARTICIPANTS), 'label' => 'Total participants', 'context' => 'Unique learners', 'icon' => 'users', 'tone' => 'yellow', 'value_first' => true],
-            ['key' => 'completion_rate', 'value' => '62%', 'label' => 'Challenge completion rate', 'context' => '+18% vs. last 30 days', 'icon' => 'chart-no-axes-column-increasing', 'tone' => 'purple', 'value_first' => true],
-        ];
-    }
-
-    const CHALLENGE_DESCRIPTION_MAX = 255;
-
-    /**
-     * Everything the 7-step Challenge Builder needs, in one place: challenge
-     * types, trigger events (reusing the Rule Builder's event catalogue),
-     * condition fields per trigger, operators, option sources for fields
-     * that map to LMS entities (courses, categories, departments), badges,
-     * eligibility options and the blank-challenge defaults. Codes are the
-     * internal values; admins only see labels. Phase 2 mock data - the real
-     * backend will supply the same shape later.
-     */
-    public static function challengeBuilderDefinition(): array
-    {
-        $rb = self::challengeEventCatalogue();
-
-        // Which condition fields make sense for each trigger.
-        $eventFields = [
-            'course.completed' => ['course', 'completion_status', 'course_category', 'department'],
-            'course.enrolled' => ['course', 'course_category', 'department'],
-            'learning_object.completed' => ['course', 'course_category', 'department'],
-            'quiz.passed' => ['course', 'score', 'attempt', 'department'],
-            'quiz.perfect' => ['course', 'attempt', 'department'],
-            'test.completed' => ['course', 'score', 'attempt', 'department'],
-            'certificate.earned' => ['course', 'course_category', 'department'],
-            'user.login' => ['department'],
-            'poll.completed' => ['department'],
-            'streak.day' => ['consecutive_days', 'department'],
-        ];
-        $events = [];
-        foreach ($rb['events'] as $event) {
-            if (!isset($eventFields[$event['code']])) {
-                continue;
-            }
-            $phrase = $event['phrase']; // "a learner completes a course"
-            $events[] = [
-                'code' => $event['code'],
-                'label' => $event['label'],
-                'icon' => $event['icon'],
-                'summary' => 'The challenge will track progress whenever ' . $phrase . '.',
-                'action' => ucfirst(preg_replace('/^a learner /', 'learner ', $phrase)),
-                'step' => ucfirst($phrase) . '.',
-                'fields' => $eventFields[$event['code']],
-            ];
-        }
-
-        // `source` names an entry in `sources` (LMS entities later); `help`
-        // is keyed by operator ({value} is replaced), with a generic
-        // number/select sentence built client-side as the fallback.
-        $fields = [
-            'course' => ['label' => 'Course', 'icon' => 'book-open', 'tone' => 'blue', 'noun' => 'the course', 'type' => 'select', 'source' => 'courses', 'placeholder' => 'Select a course…', 'operators' => ['equals', 'not_equals'],
-                'help' => ['equals' => 'Only count progress from this specific course.', 'not_equals' => 'Ignore progress from this course.']],
-            'completion_status' => ['label' => 'Completion status', 'icon' => 'circle-check', 'tone' => 'purple', 'noun' => 'the completion status', 'type' => 'select', 'source' => 'completion_statuses', 'placeholder' => 'Select a status…', 'operators' => ['equals'],
-                'help' => ['equals' => 'The course must be {value} (not just in progress).']],
-            'course_category' => ['label' => 'Course category', 'icon' => 'folder', 'tone' => 'amber', 'noun' => 'the course category', 'type' => 'select', 'source' => 'course_categories', 'placeholder' => 'Select a category…', 'operators' => ['equals', 'not_equals'],
-                'help' => ['equals' => 'Only count progress from courses in this category.', 'not_equals' => 'Ignore progress from courses in this category.']],
-            'score' => ['label' => 'Score', 'icon' => 'percent', 'tone' => 'green', 'noun' => 'the score', 'type' => 'number', 'unit' => '%', 'min' => 0, 'max' => 100, 'operators' => ['gte', 'gt', 'equals', 'lte', 'lt']],
-            'attempt' => ['label' => 'Attempt number', 'icon' => 'repeat', 'tone' => 'slate', 'noun' => 'the attempt number', 'type' => 'number', 'min' => 1, 'operators' => ['equals', 'lte', 'lt', 'gte', 'gt']],
-            'department' => ['label' => 'Department', 'icon' => 'building-2', 'tone' => 'cyan', 'noun' => "the learner's department", 'type' => 'select', 'source' => 'departments', 'placeholder' => 'Select a department…', 'operators' => ['equals', 'not_equals'],
-                'help' => ['equals' => 'Only count learners in this department.', 'not_equals' => 'Exclude learners in this department.']],
-            'consecutive_days' => ['label' => 'Consecutive days', 'icon' => 'flame', 'tone' => 'orange', 'noun' => 'the streak', 'type' => 'number', 'unit' => 'days', 'min' => 1, 'operators' => ['gte', 'equals']],
-        ];
-
-        $badges = [];
-        foreach (self::badgeCatalog() as $badge) {
-            if (($badge['status'] ?? 'Active') === 'Active') {
-                $badges[] = ['name' => $badge['name'], 'icon' => $badge['icon'], 'tone' => $badge['tone'], 'description' => $badge['description'], 'category' => $badge['category'], 'rarity' => $badge['rarity']];
-            }
-        }
-        usort($badges, static fn($a, $b) => strcmp($a['name'], $b['name']));
-
-        $today = date('Y-m-d');
-        return [
-            'point_label' => $rb['point_label'],
-            'today' => $today,
-            'description_max' => self::CHALLENGE_DESCRIPTION_MAX,
-            'types' => [
-                ['value' => 'First to complete', 'label' => 'First to Complete', 'icon' => 'trophy', 'help' => 'Reward the first learners to complete the target activity.'],
-                ['value' => 'Streak', 'label' => 'Streak', 'icon' => 'flame', 'help' => 'Reward learners who stay active for a run of consecutive days.'],
-                ['value' => 'Milestone', 'label' => 'Milestone', 'icon' => 'flag', 'help' => 'Reward every learner who reaches the target during the challenge period.'],
-                ['value' => 'Score', 'label' => 'Score', 'icon' => 'target', 'help' => 'Reward learners who reach a target score on an assessment.'],
-            ],
-            'events' => $events,
-            'fields' => $fields,
-            'operators' => $rb['operators'],
-            'sources' => [
-                'courses' => self::challengeCourseOptions(),
-                'course_categories' => self::achievementScopeOptions()['course_categories'],
-                'completion_statuses' => ['Completed', 'Passed'],
-                'departments' => ['Sales', 'Engineering', 'Customer Success', 'Human Resources', 'Finance', 'Operations'],
-            ],
-            'badges' => $badges,
-            // Only "All learners" today; specific learners, groups and org
-            // units are planned (see the notice on the Eligibility step).
-            'eligibility' => [
-                ['value' => 'all', 'label' => 'All learners', 'icon' => 'users', 'help' => 'All active learners can participate.'],
-            ],
-            'defaults' => [
-                'type' => 'First to complete', 'title' => '', 'icon' => 'trophy', 'description' => '',
-                'trigger' => 'course.completed', 'conditions' => [],
-                'xp' => 500, 'badge' => '', 'max_winners' => 1,
-                'eligibility' => 'all', 'opt_in' => false,
-                'start_date' => $today, 'end_date' => date('Y-m-d', strtotime($today . ' +30 days')),
-            ],
-        ];
-    }
-
-    /** Courses a challenge condition can target: the shared mock courses plus those the challenge catalog names. */
-    public static function challengeCourseOptions(): array
-    {
-        $courses = array_merge(self::courseOptions(), ['Cybersecurity Essentials', 'Anti-Money Laundering', 'Workplace Safety', 'Data Protection Essentials', 'Onboarding Journey']);
-        $courses = array_values(array_unique($courses));
-        sort($courses);
-        return $courses;
-    }
-
-    /**
-     * One catalog challenge in the Challenge Builder's state shape, for Edit
-     * and Duplicate. The trigger and conditions are derived from the
-     * catalog's type and requirement text (mock data only).
-     */
-    public static function challengeBuilderConfig(array $challenge): array
-    {
-        $requirement = $challenge['requirement'];
-        $conditions = [];
-        if ($challenge['type'] === 'Streak') {
-            $trigger = 'streak.day';
-            if (preg_match('/^(\d+) consecutive days$/', $requirement, $m)) {
-                $conditions[] = ['field' => 'consecutive_days', 'operator' => 'gte', 'value' => $m[1]];
-            }
-        } elseif ($challenge['type'] === 'Score') {
-            $trigger = 'quiz.passed';
-            if (preg_match('/(\d+)%/', $requirement, $m)) {
-                $conditions[] = ['field' => 'score', 'operator' => 'gte', 'value' => $m[1]];
-            }
-        } else {
-            $trigger = 'course.completed';
-            $course = preg_replace('/^Complete /', '', $requirement);
-            if (in_array($course, self::challengeCourseOptions(), true)) {
-                $conditions[] = ['field' => 'course', 'operator' => 'equals', 'value' => $course];
-                $conditions[] = ['field' => 'completion_status', 'operator' => 'equals', 'value' => 'Completed'];
-            }
-        }
-        $badges = self::badgeCatalogByName();
-        return [
-            'id' => $challenge['id'],
-            'type' => $challenge['type'],
-            'title' => $challenge['title'],
-            'icon' => $challenge['icon'],
-            'description' => $challenge['description'],
-            'trigger' => $trigger,
-            'conditions' => $conditions,
-            'xp' => $challenge['reward_xp'],
-            'badge' => $challenge['reward_badge'] && isset($badges[$challenge['reward_badge']]) ? $challenge['reward_badge'] : '',
-            'max_winners' => $challenge['max_winners'],
-            'eligibility' => 'all',
-            'opt_in' => $challenge['type'] === 'First to complete',
-            'start_date' => $challenge['start_date'],
-            'end_date' => $challenge['end_date'],
-        ];
-    }
-
-    /**
-     * The mock event catalogue and operator wording the Challenge Builder
-     * uses until challenges move to the event registry (the Rule Builder
-     * reads EventRegistry since M6).
-     */
-    private static function challengeEventCatalogue(): array
-    {
-        return [
-            'point_label' => self::terminology()['plural'],
-            'events' => [
-                ['code' => 'course.completed', 'label' => 'Course Completed', 'icon' => 'book-open', 'description' => 'Triggered when a learner completes a course.', 'phrase' => 'a learner completes a course'],
-                ['code' => 'course.enrolled', 'label' => 'Course Enrolled', 'icon' => 'user-plus', 'description' => 'Triggered when a learner is enrolled in a course.', 'phrase' => 'a learner is enrolled in a course'],
-                ['code' => 'learning_object.completed', 'label' => 'Learning Object Completed', 'icon' => 'file-check', 'description' => 'Triggered when a learner completes a learning object inside a course.', 'phrase' => 'a learner completes a learning object'],
-                ['code' => 'quiz.passed', 'label' => 'Quiz Passed', 'icon' => 'badge-check', 'description' => 'Triggered when a learner successfully passes a quiz.', 'phrase' => 'a learner passes a quiz'],
-                ['code' => 'quiz.perfect', 'label' => 'Perfect Quiz Score', 'icon' => 'target', 'description' => 'Triggered when a learner scores 100% on a quiz.', 'phrase' => 'a learner scores 100% on a quiz'],
-                ['code' => 'test.completed', 'label' => 'Test Completed', 'icon' => 'clipboard-check', 'description' => 'Triggered when a learner finishes a course test, whether they pass or not.', 'phrase' => 'a learner completes a test'],
-                ['code' => 'certificate.earned', 'label' => 'Certificate Earned', 'icon' => 'award', 'description' => 'Triggered when a learner earns a certificate.', 'phrase' => 'a learner earns a certificate'],
-                ['code' => 'user.login', 'label' => 'User Login', 'icon' => 'log-in', 'description' => 'Triggered when a learner logs into the LMS.', 'phrase' => 'a learner logs into the LMS'],
-                ['code' => 'poll.completed', 'label' => 'Poll Completed', 'icon' => 'vote', 'description' => 'Triggered when a learner answers a poll.', 'phrase' => 'a learner answers a poll'],
-                ['code' => 'streak.day', 'label' => 'Learning Streak Day', 'icon' => 'flame', 'description' => 'Triggered on each day a learner records qualifying learning activity.', 'phrase' => 'a learner records a learning day'],
-            ],
-            // `phrase` is the preview wording ("the score is at least 80%").
-            'operators' => [
-                'equals' => ['label' => 'equals', 'phrase' => 'equals'],
-                'not_equals' => ['label' => 'does not equal', 'phrase' => 'does not equal'],
-                'gt' => ['label' => 'greater than', 'phrase' => 'is greater than'],
-                'gte' => ['label' => 'greater than or equal', 'phrase' => 'is at least'],
-                'lt' => ['label' => 'less than', 'phrase' => 'is less than'],
-                'lte' => ['label' => 'less than or equal', 'phrase' => 'is at most'],
-                'contains' => ['label' => 'contains', 'phrase' => 'contains'],
-            ],
-        ];
     }
 
     public static function transactions(): array
@@ -1959,8 +1598,9 @@ class GamificationMockData
             ['key' => 'total_xp_awarded', 'label' => 'Total XP Awarded', 'value' => 486300, 'value_type' => 'number', 'icon' => 'award', 'color' => 'amber', 'trend' => 24, 'context' => 'vs last 30 days'],
             ['key' => 'badges_awarded', 'label' => 'Badges Awarded', 'value' => 612, 'value_type' => 'number', 'icon' => 'shield', 'color' => 'blue', 'trend' => 18, 'context' => 'vs last 30 days'],
             ['key' => 'achievements_unlocked', 'label' => 'Achievements Unlocked', 'value' => 341, 'value_type' => 'number', 'icon' => 'trophy', 'color' => 'green', 'trend' => 16, 'context' => 'vs last 30 days'],
-            ['key' => 'active_challenges', 'label' => 'Active Challenges', 'value' => 3, 'value_type' => 'number', 'icon' => 'flag', 'color' => 'red', 'trend' => 0, 'context' => 'vs last 30 days'],
-            ['key' => 'challenge_completions', 'label' => 'Challenge Completions', 'value' => 68, 'value_type' => 'percent', 'icon' => 'target', 'color' => 'violet', 'trend' => 8, 'context' => 'vs last 30 days'],
+            // Challenge KPIs: card layout only - the values always come from OverviewMetrics (Phase 5A).
+            ['key' => 'active_challenges', 'label' => 'Active Challenges', 'value' => 0, 'value_type' => 'number', 'icon' => 'flag', 'color' => 'red', 'trend' => null, 'context' => 'Running now'],
+            ['key' => 'challenge_completions', 'label' => 'Challenge Completions', 'value' => 0, 'value_type' => 'number', 'icon' => 'target', 'color' => 'violet', 'trend' => null, 'context' => 'vs last 30 days'],
             ['key' => 'poll_participation', 'label' => 'Poll Participation', 'value' => 647, 'value_type' => 'number', 'icon' => 'bar-chart-2', 'color' => 'cyan', 'trend' => 22, 'context' => 'vs last 30 days'],
             ['key' => 'quiz_participation', 'label' => 'Quiz Participation', 'value' => 512, 'value_type' => 'number', 'icon' => 'file-text', 'color' => 'pink', 'trend' => 19, 'context' => 'vs last 30 days'],
         ];

@@ -84,12 +84,12 @@ Other shared UI, all **COMPLETE**:
 
 | Screen | Approved UI (what the screen does) | Data | Actions today | Status |
 |---|---|---|---|---|
-| Overview | 8 KPI cards: Active learners, Total XP awarded, Badges awarded, Achievements unlocked, Active challenges, Challenge completions, Poll participation, Quiz participation. Sections: XP awarded over time (Chart.js, period selector), Most triggered rules, Most earned badges, Recent gamification activity, Top learners. | **Real (M5):** Badges awarded, Achievements unlocked (per period, real trends) and Most earned badges. **Mock:** the other KPIs, the chart, rules, activity, top learners | Read-only | PARTIAL |
+| Overview | 8 KPI cards: Active learners, Total XP awarded, Badges awarded, Achievements unlocked, Active challenges, Challenge completions, Poll participation, Quiz participation. Sections: XP awarded over time (Chart.js, period selector), Most triggered rules, Most earned badges, Recent gamification activity, Top learners. | **Real (M5):** Badges awarded, Achievements unlocked (per period, real trends) and Most earned badges. **Real (Phase 5A):** Active challenges (running now), Challenge completions (per period, real trends). **Mock:** the other KPIs, the chart, activity, top learners | Read-only | PARTIAL |
 | Rules | List + WHEN/IF/THEN builder with live summary, frequency policies | **Real** (tenant-aware) | Create / edit / duplicate / enable / disable / delete-if-never-rewarded; builder driven by `EventRegistry` | **COMPLETE (M6)**. Evaluated on real LMS events since Phase 4A |
 | Levels | CRUD modal, icon picker, paging, move up/down | **Real** (tenant-aware) | Create / edit / enable / disable / move / delete-if-safe, saved server-side (`manage` + CSRF, audited). Order = threshold; number = position; learner levels re-projected on every change | **COMPLETE (M5)** |
 | Badges | Catalog, editor, category/rarity, criteria, artwork | **Real** (tenant-aware) | Create / edit / enable / disable / delete-if-unused, artwork upload (PNG / JPEG / WebP, validated and re-encoded), summary cards from real grants | **COMPLETE (M5)**. Criteria lists the tenant's real rules (M6) |
 | Achievements | Catalog, progress types, scope, linked badge | **Real** (tenant-aware) | Create / edit / enable / disable / delete-if-unused; linked badge / level must be the tenant's own | **COMPLETE (M5)** as a catalog. Course-specific scopes and progress evaluation arrive with M6+ |
-| Challenges | List, 7-step builder, participants | Mock | Demo save | UI COMPLETE / BACKEND PENDING |
+| Challenges | List, 7-step builder, participants | **Real (Phase 5A)**: tenant catalog, summary cards, participants | Create, edit (locked fields once learners take part), duplicate, enable / disable, end early; no delete | **COMPLETE (Phase 5A)** |
 | Leaderboards | Config panel + standings preview + contextual export menu | Mock | Save and export are demo toasts; no file is produced | UI COMPLETE / BACKEND PENDING |
 | Polls | List with type chips, results drawer. Builder (see §23): type (Single choice / Multiple answers / Rating scale 1–5), question, optional description, dynamic options, drag or Alt+↑/↓ reordering, start/end date, XP reward, anonymous voting, show results to learners, live learner preview | Mock (`pollCatalog`, `POLL_TYPES`) | Demo save/close/delete | UI COMPLETE / BACKEND PENDING. **No poll type is persisted or processed server-side.** |
 | Quizzes | List, builder (questions, pass score, attempts, XP, perfect bonus), admin preview | Mock | Demo save/activate/close/delete | UI COMPLETE / BACKEND PENDING |
@@ -103,10 +103,10 @@ Other shared UI, all **COMPLETE**:
 
 | Screen | Approved UI | Data | Actions today | Status |
 |---|---|---|---|---|
-| Hub | Hero: current level, XP total, progress to next level (%), "continue challenge" CTA. Stat tiles: Rank, Learning streak, Badges, Achievements. Featured challenge with progress. Seven-day streak. Mini leaderboard (up to 5 + you). Recent activity. Recent badges. Dashboard-widget **preview** block. | **Real (M5):** level, XP, level progress, badge count, recent badges, achievement count. **Mock:** rank, streak, challenges, recent activity, mini leaderboard (its "you" row still shows mock XP) | None | PARTIAL. The real homepage widget is **BLOCKED** (§13). |
+| Hub | Hero: current level, XP total, progress to next level (%), "continue challenge" CTA. Stat tiles: Rank, Learning streak, Badges, Achievements. Featured challenge with progress. Seven-day streak. Mini leaderboard (up to 5 + you). Recent activity. Recent badges. Dashboard-widget **preview** block. | **Real (M5):** level, XP, level progress, badge count, recent badges, achievement count. **Real (Phase 5A):** featured / resume challenge. **Mock:** rank, streak, recent activity, mini leaderboard (its "you" row still shows mock XP) | None | PARTIAL. The real homepage widget is **BLOCKED** (§13). |
 | Achievements | Still-to-unlock / unlocked cards | **Real (M5)**: the learner's unlocks; progress only when recorded (none is computed yet), otherwise "Locked · Goal" | Read-only | **COMPLETE (M5)** for the catalog; progress arrives with evaluation (M6+) |
 | Badges | Grid/list gallery, All/Earned/Recently earned/Locked, detail | **Real (M5)**: the learner's grants (×N for repeatable badges), artwork, locked badges without invented progress | View mode kept in `localStorage` (a UI preference only) | **COMPLETE (M5)** |
-| Challenges | Active/Upcoming/Completed cards, progress, join | Mock | Join/progress change the page only | UI COMPLETE / BACKEND PENDING |
+| Challenges | Active/Upcoming/Completed cards, progress, join | **Real (Phase 5A)**: server-built cards, progress from counted LMS events | Join (CSRF-checked POST); progress only from the event outbox | **COMPLETE (Phase 5A)** |
 | Leaderboard | Period × scope, search, paging, "you" row | Mock (server-side filter/paging over mock rows) | Filters work | UI COMPLETE / BACKEND PENDING |
 | Polls | Poll cards for all three types; results bars after voting, if results are shown | Mock | Vote changes the page only; double-submit guarded client-side | UI COMPLETE / BACKEND PENDING |
 | Quizzes | **Engagement cards**, not LMS test objects: stats, attempts, best score, pass mark, XP + perfect bonus. Modal Quiz Runner and results. | Mock | Scored **in the browser** | UI COMPLETE / BACKEND PENDING. **SECURITY GAP, NOT FIXED:** each quiz's `questions` array, including `correct`, is written into a `<script type="application/json">` block in `appLms/views/gamification/quizzes.php`. The score, pass/fail, XP and perfect bonus are computed in `gamification-learner.js`. Server-side scoring is Phase 6 work (§24, §45). |
@@ -122,8 +122,8 @@ Other shared UI, all **COMPLETE**:
 | Level calculation | COMPLETE (M4 domain, M5 persisted ladder + re-projection); Hub shows the real level; Learners / Leaderboard still mock |
 | Badge award / achievement unlock | COMPLETE as services (M5: `BadgeService`, `AchievementService`; DB-backed uniqueness, XP via RewardEngine). Rules can award a badge (M6); not yet from the Learners page (M7) |
 | Rule evaluation, frequency, idempotency | COMPLETE (M6): typed AND conditions, 5 frequencies, max / cooldown under a rule lock, RewardEngine receipts |
-| LMS event capture | NOT STARTED |
-| Challenge join / progress / winners | NOT STARTED |
+| LMS event capture | COMPLETE (Phase 4A–4C: adapters, event outbox, worker) |
+| Challenge join / progress / winners | COMPLETE (Phase 5A): Join, progress from outbox events, ranked race-safe completions, `challenge.completed` → rules + intrinsic reward |
 | Streaks | NOT STARTED; break detection BLOCKED |
 | Leaderboard ranking | NOT STARTED (sorted mock arrays) |
 | Poll voting (all 3 types), double-vote protection | NOT STARTED (in-page only) |
@@ -791,7 +791,7 @@ Phase 2 was widened in practice. Besides the shell, it produced the complete app
 | 2 | Plugin Shell & Approved UI | **COMPLETE** (UI) | 1 | Shell, menus, ACL, settings registration, all 14 admin and 8 learner screens over `GamificationMockData`, Reports engine and exports. Dashboard widget exists as a Hub preview only (§13). |
 | **3** | **Backend Foundation — Schema, Tenant-Aware Data Layer, Reward Engine & Rule Engine Core** *(current, §46)* | **IN PROGRESS**: M0 and M1 COMPLETE (`ce840eea6`), M2 COMPLETE (`19cd43a92`), M3 COMPLETE (`fcf5af426`), M4 COMPLETE (`ec19aa114`), M5 COMPLETE (`123d5110e`), M6 COMPLETE (`b38ebfba5`), installer fix COMPLETE (`84f422442`), Phase 4A COMPLETE, Phase 4B (event coverage & reliability hardening) IN PROGRESS, M7–M10 NOT STARTED | 2 | Full schema (both drivers). Autoloader. Tenant-scoped data layer. `manage` + CSRF write guards. Settings/terminology persistence. Reward Engine (immutable ledger, balances, levels, badges, achievements, idempotency, reversals, audit, notification enqueue). Rule repository, `ConditionEvaluator`, `RuleEngine`, frequency/cooldown/max-per-learner. Persisted Levels/Badges/Achievements/Rules admin. Learners manual adjustments. XP/level/badge/achievement read paths and matching Reports on real data. PHPUnit from the first milestone. |
 | 4 | LMS Event Integration | NOT STARTED | 3 | Thin `Event.php` listeners → payload normalisation → `RuleEngine` → `RewardEngine`. Event Log capture. Achievement progress from events. Listener failure isolation. Replay/duplicate tests against real LMS actions. |
-| 5 | Challenges & Streaks | NOT STARTED, streak job **BLOCKED** (§41 #8) | 3, 4 | Challenge persistence and lifecycle, join/progress, race-safe winners, streak log, streak-break job |
+| 5 | Challenges & Streaks | Challenges **COMPLETE (Phase 5A)**; streak service NOT STARTED, streak job **BLOCKED** (§41 #8) | 3, 4 | Challenge persistence and lifecycle, join/progress, race-safe winners, streak log, streak-break job |
 | 6 | Polls & Gamification Quizzes | NOT STARTED | 3 (4 optional) | Poll and quiz persistence, server-side vote and attempt integrity, server-side scoring (answers never sent to client), participation XP and perfect bonus through the Reward Engine |
 | 7 | Leaderboards at scale | NOT STARTED (basic ledger-based ranking arrives in Phase 3) | 3 | Period/scope ranking from ledger, "always show me", privacy/anonymise, department and course scope, optional `leaderboard_cache`, load testing, server-side standings export |
 | 8 | Notifications delivery & Dashboard Widget | NOT STARTED, widget **BLOCKED** (§13) | 3–6 | Rows are already enqueued by the Phase 3 Reward Engine. This phase adds the polling endpoint, race-safe mark-shown, celebration toasts and the real LMS-homepage widget. |
@@ -2232,7 +2232,7 @@ Idempotency is already guaranteed downstream by the NormalizedEvent identity, so
 | Real Forma (local) | All paths in the coverage matrix: rewarded once, repeats are duplicates or raise no event; browser self-enrolment → waiting → admin approval; OTP wrong / right / reload; SSO first / second; 1,000-learner bulk |
 | Concurrency | The Phase 4A concurrent-duplicate tests, in the matrix on all three engines. New paths reuse the same identity protection. |
 
-### Phase 4C — Persistent event outbox: COMPLETE (approved 2026-10-03)
+### Phase 4C — Persistent event outbox: COMPLETE (approved 2026-10-03, committed `7d36ba511`)
 
 **Decisions at approval.**
 1. Duplicates rejected at the outbox boundary stay out of the Event Log. The outbox is delivery infrastructure; the Event Log is the rule-processing audit. A duplicate that reaches RuleEngine is still logged as "Already rewarded".
@@ -2589,6 +2589,247 @@ The first run left 3 survivors (the stale worker, a failed rule, the inline limi
 - **Events raised before `BOOT_HOOKS`** (Kerberos auto-login) are still not seen (4B).
 - **Clock skew.** The lease and backoff use the PHP clock in UTC, so web servers and the cron host need synchronised clocks (NTP).
 
+### Phase 5A — Challenge runtime & persistence: COMPLETE (approved 2026-10-03)
+
+Challenges run on real data end to end. Admins build and manage them in the approved Challenge Builder and table. Learners join, progress and complete them from trusted LMS events delivered by the Phase 4C outbox. The intrinsic reward and any rules on `challenge.completed` pay through RewardEngine / BadgeService. Poll and Quiz runtimes are **not** started.
+
+#### Audit (before 5A)
+
+Everything was mock:
+- the catalog (`GamificationMockData::challengeCatalog`) and summary cards;
+- the 7-step builder: a demo save, with mock triggers (`learning_object.completed`, `quiz.*`, `streak.day`, `poll.completed`) and mock fields (department…);
+- the participants list (a fixed mock pool);
+- the learner board, Join, and the Hub's featured / resume cards.
+
+The builder also had no target field. The `challenges` and `challenge_participants` tables existed (M1) but nothing used them. `challenge.completed` was registered but never emitted.
+
+#### Model
+
+| Type (builder) | Counts | Completes when | Winners | Join |
+|---|---|---|---|---|
+| First to Complete | distinct units of the trigger | `target` units | the first `max_winners` (≥ 1, required) | opt-in or automatic |
+| Milestone | distinct units of the trigger | `target` units | everyone (0) or the first N | opt-in or automatic |
+| Score | distinct tests (`test.completed` / `test.passed` only) meeting a required score condition (at least / greater than / equals) | `target` tests | 0 or N | opt-in or automatic |
+| Streak | local calendar days with a qualifying event | `target` consecutive days | 0 or N | opt-in or automatic |
+
+**Unit.** A unit is the event's source (`course:12`, `test:5`, `lo:…`), so completing the same course twice counts once. `user.login` and every Streak count per local day (`day:Y-m-d`).
+
+**Triggers.** Only the connected registry events: `course.completed`, `course.enrolled`, `lo.completed`, `test.completed`, `test.passed`, `certificate.earned`, `competency.earned`, `user.login`. Conditions are the registry's condition fields, ANDed, validated by `ConditionEvaluator`. The course picker lists real courses.
+
+**Participation.**
+- Opt-in ("Join required"): only events that happen at or after `joined_at` count. Earlier activity never counts, even when it is delivered later.
+- Automatic: the participant row is created by the first qualifying event.
+
+**Completing is winning.** Completions are ranked (`winner_rank` = completed count + 1, unique per challenge) and capped at `max_winners` when it is set. When all slots are taken the challenge is "closed": nothing more counts, and the remaining learners see View Details.
+
+**State.** The stored fields are `status` (`active` / `disabled`) and `ended_at` (ended early); every other state is derived (`ChallengeState`):
+
+| Derived state | Meaning | Admin label |
+|---|---|---|
+| active | running | Active |
+| scheduled | before `start_date` | Scheduled |
+| ended | past `end_date`, or ended early | Completed |
+| closed | all winner slots taken | Completed |
+| disabled | disabled by an admin | Disabled |
+
+**Window.** `start_date 00:00:00` to `end_date 23:59:59`, inclusive, in the LMS timezone. It is stored as a local DATETIME, like the Event Log. An event's time is its `occurredAt` converted to the LMS timezone, so DST is handled by the zone conversion.
+
+#### Runtime
+
+```
+LMS event → adapter → outbox → OutboxProcessor
+   ├─ RuleEngine (rules on the event)
+   └─ subscribers (Phase 5A):
+        ChallengeEngine          progress + completion
+        ChallengeRewardService   intrinsic reward on challenge.completed
+```
+
+`ChallengeEngine::onEvent` handles each enabled challenge whose trigger, window and conditions match. For each one it runs **one short transaction holding the challenge row lock**:
+1. Re-check the state under the lock (disabled, ended or closed meanwhile).
+2. Resolve the participant:
+   - opt-in: the learner must have joined before the event;
+   - automatic: create the participant.
+3. Insert the occurrence into `challenge_progress`. `progress_key = sha256(tenant | challenge | event identity)` is unique, so a redelivery or retry counts once.
+4. Derive progress: distinct `unit_key`, or the longest / current run of `activity_date` for a streak.
+5. If the target is reached and a winner slot is left:
+   - set `completed_at` (the **qualifying event's time**, not the processing time) and `winner_rank`;
+   - enqueue `challenge.completed` (`raw_event = gamification.challenge`, source `challenge:<id>`, occurrence none) **in the same transaction**.
+
+Exactly one completion is recorded per tenant, challenge and learner. The new outbox row is processed immediately (inline), or by the worker if anything fails.
+
+`challenge.completed` then goes through RuleEngine like any event (rules on it can pay XP, badges, or both). After that, `ChallengeRewardService` pays the challenge's own reward:
+- XP: `RewardEngine::award`, key `challenge.completed | learner | challenge:<id>`;
+- badge: `BadgeService::grantAutomatic(learner, badge, 'challenge', 'challenge:<id>')`.
+
+It pays **only if the participant row is completed**; a forged or foreign `challenge.completed` pays nothing.
+
+**Failures.**
+- A subscriber failure retries the outbox row with the 4C backoff. The completion stays committed.
+- On the retry RuleEngine sees the same occurrence again and answers "Already rewarded", so a rule on `challenge.completed` is never paid twice.
+- The reward is paid exactly once when the retry succeeds.
+
+No controller, view or script writes XP, progress or completion (`ChallengeArchitectureTest`, `RewardInvariantTest`).
+
+#### Admin
+
+- **Builder.** Registry-driven: types, triggers and condition fields from `EventRegistry`; courses from the LMS; badges are the tenant's active badges. There is a **Target** field (required count, consecutive days, or tests to pass).
+- **Server validation.** Field by field (422 with per-field messages):
+  - type, title (≤ 100), icon, description (≤ 255);
+  - trigger (Score: test triggers only), conditions (Score: a score condition), target 1–1000;
+  - XP 0–RewardEngine max, active badge;
+  - max winners (First to Complete ≥ 1), eligibility;
+  - real dates, end ≥ start, and the end not already past on create.
+- **Writes.** Operations are `save` (create / edit / duplicate), `enable`, `disable` and `end` (Active only, confirmed). Every write is an authorised, CSRF-checked POST, and each is audited (`challenge.*`). **There is no delete:** a challenge with history is disabled or ended, and its participation and rewards stay.
+- **Edit policy.** Once a learner takes part (a participant or a counted event), these fields are locked: type, trigger, conditions, target, join setting, XP, badge, max winners, eligibility and start date. The builder disables them and the server refuses them. Title, description and icon stay editable. The end date may move, but not into the past. Progress is never reset.
+- **Participants.** Real list, completed first (Winner #n / Completed / In progress · x / y / Did not finish), up to 200.
+- **Summary cards.** Real values: total, active, unique participants, completion rate ("—" when there is none).
+- **Overview KPIs.** Active challenges (running now) and Challenge completions (per period, with real trends).
+
+#### Learner and Hub
+
+`ChallengeLearnerService` builds every card server-side:
+- **Sections:** Active, Upcoming and Completed. Disabled challenges, and ended ones the learner did not complete, are hidden.
+- **Card content:** progress, percentage, goal wording, reward, dates, participants, and the action (Join Challenge / View Progress / View Details).
+- **Streaks:** a streak whose last active day is before yesterday shows 0.
+- **Join:** a CSRF-checked POST. It is refused when the challenge is scheduled, ended, closed, automatic or ineligible (409), or disabled / unknown / another tenant's (404). Joining twice is the same participation.
+- **Hub:** the featured / resume cards use the same service. Eligibility is "All learners" (the builder's only audience).
+
+#### Schema (manifest 0.5.0)
+
+New table `learning_gamification_challenge_progress`:
+
+| Column / key | Definition |
+|---|---|
+| `id` | bigint |
+| `tenant_id` | — |
+| `challenge_id` | FK → `challenges` |
+| `user_id` | — |
+| `progress_key` | hash64, **unique** |
+| `event_name` | — |
+| `unit_key` | — |
+| `activity_date` | — |
+| `occurred_at` | — |
+| `created_at` | — |
+| index `(challenge_id, user_id, activity_date)` | — |
+
+This adds the 28th table and the 16th FK. The existing `challenge_participants` uniques do the race-safety:
+- `(challenge_id, user_id)`;
+- `(challenge_id, winner_rank)` WHERE `winner_rank IS NOT NULL`.
+
+#### Mock data removed
+
+Removed:
+- `challenges`, `learnerChallengeBoard`, `challengeTypeIcon`, `CHALLENGE_PARTICIPANTS`, `challengeTypes`, `challengeStatuses`, `challengeSummary`, `CHALLENGE_DESCRIPTION_MAX`;
+- `challengeBuilderDefinition`, `challengeCourseOptions`, `challengeBuilderConfig`, `challengeEventCatalogue`;
+- the Hub mock challenge fields.
+
+`challengeCatalog()` stays **only** as the preview data of the mock Reports page (Challenge participation report) until Reports move to real data (M9). The Poll / Quiz mocks are unchanged.
+
+#### Deviations from the Phase 2 UI (data-driven, no redesign)
+
+- The builder's trigger list and condition fields come from the event registry. The mock events (`learning_object.completed`, `quiz.*`, `streak.day`, `poll.completed`) and mock fields (department…) are gone.
+- A **Target** field was added to the Trigger step: the UI had no way to say "5 courses".
+- Streak = a real trigger + consecutive local days (no `streak.day` event).
+- No early join: Upcoming shows View Details. Joining opens with the challenge.
+- The badge select stores the badge id. The course condition offers the tenant's real courses by id.
+- The learner card's "winner" name is not shown (privacy; no setting exists for it).
+- Completing a challenge is winning it (ranked, capped by `max_winners`).
+- The Event Log labels a plugin-raised event "Raised by: gamification.challenge" instead of "LMS event".
+
+#### Concurrency
+
+- **One challenge at a time.** All counting, completion and Join for a challenge run under its row lock: `SELECT … FOR UPDATE` on MySQL / MariaDB, `UPDLOCK, ROWLOCK` on SQL Server. So the winner rank (completed count + 1) and the "a slot is left" check are decided by one transaction at a time.
+- **Backstops in the database.** These hold even if the lock were lost:
+  - unique `(challenge_id, user_id)`;
+  - unique `(challenge_id, winner_rank)`;
+  - unique `progress_key`;
+  - the unique outbox identity of `challenge.completed`;
+  - RewardEngine's idempotency key.
+- **Tested with independent processes** (`grant-worker.php`, overlapping transactions):
+  - 4 simultaneous qualifying events of one learner: one completion, one reward, no retries;
+  - 4 learners racing for 1 winner slot: one winner, one reward, no retries;
+  - 4 learners completing an unlimited challenge: ranks 1–4, no retries;
+  - 4 simultaneous Joins: one participation.
+
+#### Real Forma verification (local `forma_real`, MySQL 8, unmodified core)
+
+- **Upgrade.** A Plugin Manager update 0.4.0 → 0.5.0 created `challenge_progress`. Existing data was kept: 4,049 ledger rows and 2,018 outbox rows.
+- **Admin, in the browser.** Created a Milestone "Complete 1 course, Join required, 150 XP" and an automatic 2-day sign-in Streak, both through the real 7-step builder. Each save was a 200: the rows and summary cards re-rendered in place and persisted after a reload.
+- **Learner Join.** A learner joined the Milestone in the browser (200, "View Progress"; persisted after a reload). Their real sign-in had already counted 1/2 days toward the automatic Streak.
+- **Forged requests.** Forged or tokenless POSTs were redirected by Forma's own CSRF layer before reaching the controller. A valid token with an unknown op got a JSON 422; a valid token with an unknown id got a 404, and the posted `progress` field was ignored. Nothing was written.
+- **The LMS activity.** Forma's real enrolment + `saveTrackStatusChange` for that learner produced these outbox rows:
+  - `course.enrolled`, `competency.earned` and `course.completed`, all processed inline;
+  - then `challenge.completed` (`raw_event gamification.challenge`), processed inline.
+
+  The participant completed with rank 1 at the course-completion time (joined 14:36:25, completed 14:37:23). The ledger got one `challenge:1` row: "+150 Challenge completed: Real Forma Course Sprint". A worker run found nothing pending (0 failed).
+- **Learner screens afterwards.** The Challenges page shows the Milestone under Completed and the Streak still Active; the Hub resumes the Streak.
+- **Admin screens afterwards.**
+  - Participants modal: real data, Completed.
+  - Event Log: `challenge.completed`, "Raised by: gamification.challenge", no matching rule.
+  - Overview: Active challenges 2 ("Running now") and Challenge completions 1.
+- **No JavaScript errors.** All 14 admin pages and all 8 learner pages loaded with no JavaScript errors.
+- **Recheck after the final cleanup.**
+  - The restored icon picker loads (registry and picker scripts) and opens with 1,800 icons; the chosen "rocket" is saved and shown in the row.
+  - Editing the challenge that has participants shows the locked notice: the type is disabled, the title is editable, and the rename is saved.
+  - A second learner joined the opt-in sprint and completed the course. They became winner #2 on the sprint and #1 on the automatic challenges, and each challenge paid once.
+  - Every outbox row was processed; none failed.
+  - Overview shows Active challenges 3 and Challenge completions 1.
+
+#### Remaining limitations
+
+- **Eligibility** is "All learners" only, the builder's only option. Department, group or course audiences need a later UI change.
+- **No early join.** Joining opens with the challenge.
+- **No replay.** Events from before a challenge was created are not replayed. Automatic challenges start counting from the first event after creation.
+- **Learner activity feed.** The learner Activity feed, the Overview "Recent gamification activity" and the Reports "Challenge participation" dataset still show Phase 2 preview data (M8 / M9). `GamificationMockData::challengeCatalog()` remains only for that Reports preview.
+- **Streak display.** A Streak shows 0 once a day is missed. Its progress row keeps the longest run reached; completion uses the longest run inside the window.
+- **Time precision.** Challenge times are LMS-local wall time with second precision. Ties within the same second are ranked by lock order.
+
+#### Poll / Quiz blockers (for the next phase, not started)
+
+- Poll and Quiz have no runtime: no persisted votes or attempts, and quiz answers are exposed client-side (§0).
+- Neither has a registry event yet: `poll.completed` and `quiz.*` are not connected. Challenges cannot count them until Poll / Quiz emit normalized events through the outbox like the LMS adapters do.
+
+#### Tests, mutations and the database matrix (final)
+
+**Matrix** (`tests/run-matrix.sh`, final clean run):
+
+| Engine | Tests | Assertions | Failures | Skipped |
+|---|---|---|---|---|
+| MySQL 8.0 (unit + schema + infrastructure) | 712 | 6,377 | 0 | 231: the SQL Server classes (run in their own leg) and the opt-in `GMF_PERF` measurements |
+| MariaDB 10.11 | 228 | 2,059 | 0 | 3 (`GMF_PERF`) |
+| SQL Server 2022 | 228 | 2,018 | 0 | 4 (`GMF_PERF` and "no unsigned integers") |
+
+**Unit suite:** 243 tests. It includes:
+- `ChallengeTypesTest`;
+- `ChallengeArchitectureTest`, with the check that every `init*()` called on load is defined;
+- the schema expectations: 28 tables, 16 FKs.
+
+**`ChallengeIntegrationTestCase`:** 26 tests per engine. See `tests/README.md`.
+
+**Mutations** (`p5a-mutate.py`: unit + MySQL challenge suite, final run): **26 / 26 killed.**
+
+| # | Mutant | # | Mutant |
+|---|---|---|---|
+| 1 | tenant scope removed | 14 | Hub on mock data |
+| 2 | Join accepts an inactive challenge | 15 | Overview KPI hardcoded |
+| 3 | Join duplicated | 16 | opt-in counts pre-join activity |
+| 4 | client progress trusted | 17 | streak counts days, not runs |
+| 5 | completion uniqueness removed | 18 | winner cap ignored |
+| 6 | `challenge.completed` not emitted | 19 | reward without a recorded completion |
+| 7 | controller awards XP | 20 | completion time = processing time |
+| 8 | outbox bypassed | 21 | LMS timezone ignored |
+| 9 | expired challenge completable | 22 | plugin-domain failure swallowed |
+| 10 | no lock and no unique winner rank: pays twice | 23 | disabled challenge counts |
+| 11 | challenge lock removed only | 24 | reward key per delivery |
+| 12 | editing resets history | 25 | count subqueries unscoped |
+| 13 | edit policy bypassed | 26 | Join skips eligibility / learner tenant |
+
+Mutant 11 was first killed only by the source check. Without the lock, the unique winner-rank index still prevents a second winner, but racing completions then hit the constraint and are retried later. The race tests now assert that every racing event is processed first time with distinct ranks, so the mutant is killed by three concurrency tests.
+
+**Found during verification:**
+- An edit had removed the Polls table actions, `initReports`, `initPollEditor` and part of `initQuizzesTable` from `gamification-admin.js` in the working tree (never committed). They were restored verbatim from `7d36ba511` and are byte-identical to it; `testEveryInitialiserCalledOnLoadIsDefined` now guards against this.
+- `useIconPicker()` had been dropped from the admin Challenges action; it is restored and verified in real Forma.
+
 ### Milestones (in order; each ends in a reviewable, tested state)
 
 | # | Milestone | Deliverable | Exit check |
@@ -2607,4 +2848,4 @@ The first run left 3 survivors (the stale worker, a failed rule, the inline limi
 
 ---
 
-**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 (`ec19aa114`) COMPLETE; M5 (`123d5110e`) COMPLETE; M6 (`b38ebfba5`) COMPLETE; installer fix (`84f422442`) COMPLETE, real Plugin Manager install succeeded; Phase 4A COMPLETE; Phase 4B (event coverage & reliability hardening) COMPLETE; Phase 4C (persistent event outbox) COMPLETE; next: Phase 5A (Challenge runtime); M7 not started**
+**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 (`ec19aa114`) COMPLETE; M5 (`123d5110e`) COMPLETE; M6 (`b38ebfba5`) COMPLETE; installer fix (`84f422442`) COMPLETE, real Plugin Manager install succeeded; Phase 4A COMPLETE; Phase 4B (event coverage & reliability hardening) COMPLETE; Phase 4C (persistent event outbox) COMPLETE (`7d36ba511`); Phase 5A (Challenge runtime) COMPLETE (approved 2026-10-03); next: Phase 5B (Poll runtime), then Quiz; M7 not started**

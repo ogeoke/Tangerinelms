@@ -206,6 +206,23 @@ final class LmsSourceRepository
         return $row === null ? null : ['score' => (float)$row['score'], 'assigned_at' => self::date($row['assigned_at'])];
     }
 
+    /**
+     * Courses an admin can pick in a condition (Challenge Builder), by name:
+     * this tenant's courses where learning_course has Forma's tenant_id
+     * column (the same predicate as core getTenantQuery: = tenant, or IS NULL
+     * on the main instance), every course otherwise.
+     *
+     * @return list<array{id: int, name: string}>
+     */
+    public function courses(int $limit = 1000): array
+    {
+        $sql = 'SELECT c.idCourse AS id, c.name AS name FROM {lms_course} c WHERE c.idCourse > 0';
+        $rows = $this->db->columnExists('lms_course', 'tenant_id')
+            ? $this->db->selectAcrossTenants($sql . ' AND ' . $this->db->scope()->predicate('c') . ' ORDER BY c.name, c.idCourse', [], $limit)
+            : $this->db->selectAcrossTenants($sql . ' ORDER BY c.name, c.idCourse', [], $limit);
+        return array_map(static fn($r) => ['id' => (int)$r['id'], 'name' => (string)$r['name']], $rows);
+    }
+
     private function one(string $sql, array $params): ?array
     {
         $rows = $this->db->selectAcrossTenants($sql, $params);

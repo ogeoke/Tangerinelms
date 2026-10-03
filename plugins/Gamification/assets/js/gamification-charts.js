@@ -231,7 +231,7 @@
             document.querySelectorAll('[data-gmf-context]').forEach(function (el) {
                 el.textContent = 'vs ' + period.label.toLowerCase();
             });
-            // Real KPIs (badges awarded, achievements unlocked): the stored
+            // Real KPIs (badges, achievements, challenges): the stored
             // count for the period and its change vs the previous period -
             // never scaled. No trend when there is nothing to compare with.
             document.querySelectorAll('[data-gmf-kpi-real]').forEach(function (el) {
@@ -243,7 +243,7 @@
                 var context = card.querySelector('[data-gmf-context]');
                 strong.hidden = trend === null || trend === undefined;
                 if (strong.hidden) {
-                    context.textContent = 'No earlier activity to compare';
+                    context.textContent = real.note || 'No earlier activity to compare';
                     return;
                 }
                 strong.classList.toggle('is-down', trend < 0);

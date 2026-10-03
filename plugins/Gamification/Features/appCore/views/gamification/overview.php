@@ -51,10 +51,10 @@ $defaultPeriod = $xpChartData['week'];
                 <div class="gmf-kpi-card__label"><?= gmf_e($kpi['label']) ?></div>
                 <?php if (isset($kpi['values'])): // real per-period data (M5), never scaled ?>
                     <?php $trend = $kpi['trend']; ?>
-                    <div class="gmf-kpi-card__value" data-gmf-kpi-real="<?= gmf_e(json_encode(['values' => $kpi['values'], 'trends' => $kpi['trends']])) ?>"><?= number_format($kpi['value']) ?></div>
+                    <div class="gmf-kpi-card__value" data-gmf-kpi-real="<?= gmf_e(json_encode(['values' => $kpi['values'], 'trends' => $kpi['trends'], 'note' => $kpi['note'] ?? null])) ?>"><?= number_format($kpi['value']) ?></div>
                     <div class="gmf-kpi-card__trend">
                         <strong data-gmf-kpi-real-trend class="<?= $trend !== null && $trend < 0 ? 'is-down' : '' ?>"<?= $trend === null ? ' hidden' : '' ?>><i data-lucide="<?= $trend !== null && $trend < 0 ? 'arrow-down' : 'arrow-up' ?>" aria-hidden="true"></i><span><?= $trend === null ? '' : abs($trend) ?></span>%</strong>
-                        <span data-gmf-context><?= gmf_e($trend === null ? 'No earlier activity to compare' : $kpi['context']) ?></span>
+                        <span data-gmf-context><?= gmf_e($trend === null ? ($kpi['note'] ?? 'No earlier activity to compare') : $kpi['context']) ?></span>
                     </div>
                 <?php else: ?>
                 <div class="gmf-kpi-card__value" data-gmf-kpi-value="<?= gmf_e((string)$kpi['value']) ?>" data-gmf-kpi-type="<?= gmf_e($kpi['value_type']) ?>"><?= $kpi['value_type'] === 'percent' ? (int)$kpi['value'] . '%' : number_format($kpi['value']) ?></div>

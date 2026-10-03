@@ -150,6 +150,14 @@ final class CanonicalSchema
             'foreign_keys' => ['gmf_fk_participants_challenge' => ['challenge_id', 'challenges']],
             'indexes' => ['gmf_participants_unique', 'gmf_participants_winner', 'gmf_participants_user', 'gmf_challenge_participants_tenant'],
         ],
+        'challenge_progress' => [
+            'columns' => ['id' => ['bigint', 'bigint'], 'tenant_id' => ['int', 'int'], 'challenge_id' => ['int', 'int'], 'user_id' => ['int', 'int'], 'progress_key' => ['char', 'nvarchar'], 'event_name' => ['varchar', 'nvarchar'], 'unit_key' => ['varchar', 'nvarchar'], 'activity_date' => ['date', 'date'], 'occurred_at' => ['datetime', 'datetime'], 'created_at' => ['datetime', 'datetime']],
+            'added' => [],
+            'retyped' => [],
+            'tenant_uq' => false,
+            'foreign_keys' => ['gmf_fk_challenge_progress_challenge' => ['challenge_id', 'challenges']],
+            'indexes' => ['gmf_challenge_progress_key', 'gmf_challenge_progress_learner', 'gmf_challenge_progress_tenant'],
+        ],
         'streak_log' => [
             'columns' => ['id' => ['bigint', 'bigint'], 'tenant_id' => ['int', 'int'], 'user_id' => ['int', 'int'], 'activity_date' => ['date', 'date'], 'qualifying_event' => ['varchar', 'nvarchar'], 'created_at' => ['datetime', 'datetime']],
             'added' => [],

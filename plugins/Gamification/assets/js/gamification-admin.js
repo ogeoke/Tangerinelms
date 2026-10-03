@@ -1,8 +1,9 @@
 /**
  * LMS Gamification — admin screen interactions (Phase 2, UI only).
- * Rule Builder, Challenge Builder and every "save"/"award" action here
- * are demonstration-only: nothing is sent to the server or persisted.
- * Each writes a friendly confirmation toast instead of a real request.
+ * Rule Builder, Challenge Builder and the catalog pages save for real. The
+ * "save"/"award" actions of the pages still in preview (Leaderboards, Polls,
+ * Quizzes, Learners) are demonstration-only: nothing is sent to the server
+ * or persisted; each writes a friendly confirmation toast instead.
  */
 (function () {
     'use strict';
@@ -865,9 +866,9 @@
     // stepper, footer, each step's preview and the Review summary from it,
     // so moving between steps never loses values. Types, triggers, condition
     // fields, option sources, badges and eligibility options come from the
-    // form's data-definition (GamificationMockData::challengeBuilderDefinition).
-    // Saving only validates and shows the demo toast (Phase 2 - nothing is
-    // persisted).
+    // form's data-definition (ChallengePresenter::builder(): the event
+    // registry, the tenant's courses and badges). Saving posts to the
+    // Challenges endpoint, which validates everything again server-side.
     function initChallengeBuilder() {
         var form = document.querySelector('[data-gmf-challenge-builder]');
         if (!form) return;
@@ -884,7 +885,7 @@
         }
         var types = index(def.types, 'value');
         var events = index(def.events, 'code');
-        var badges = index(def.badges, 'name');
+        var badges = index(def.badges, 'id');
         var eligibilityOptions = index(def.eligibility, 'value');
         var nav = form.querySelector('.gmf-cb-steps');
         var stepButtons = [].slice.call(form.querySelectorAll('.gmf-cb-step'));
@@ -908,6 +909,11 @@
         var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
         var state = null;
         var mode = 'create';
+        var editingId = null;
+        var locked = [];
+        var card = document.querySelector('[data-gmf-challenges-card]');
+        var addConditionBtn = form.querySelector('[data-gmf-cb-add-condition]');
+        var lockedNote = form.querySelector('[data-gmf-cb-locked-note]');
         var current = 0;
         var visited = 0;
         var uid = 0;
@@ -965,13 +971,24 @@
             return field.unit === '%' ? '%' : ' ' + field.unit;
         }
 
+        function optionsOf(field) {
+            return (def.sources[field.source] || []).map(function (o) { return typeof o === 'object' ? o : { value: o, label: o }; });
+        }
+
+        // What a condition value reads as: a course's name rather than its id.
+        function valueLabel(field, value) {
+            if (field.type !== 'select') return String(value);
+            var match = optionsOf(field).filter(function (o) { return String(o.value) === String(value); })[0];
+            return match ? match.label : String(value);
+        }
+
         function conditionHelp(c) {
             var field = def.fields[c.field];
             var template = field.help && field.help[c.operator];
             if (template && template.indexOf('{value}') === -1) return template;
             if (c.value === '') return field.type === 'number' ? 'Enter a value for this condition.' : 'Choose a value for this condition.';
             if (template) return template.replace('{value}', c.value.toLowerCase());
-            return 'Only count progress when ' + field.noun + ' ' + def.operators[c.operator].phrase + ' ' + c.value + unitText(field) + '.';
+            return 'Only count progress when ' + field.noun + ' ' + def.operators[c.operator].phrase + ' ' + valueLabel(field, c.value) + unitText(field) + '.';
         }
 
         function valueControl(c, id) {
@@ -982,8 +999,8 @@
                     (field.min !== undefined ? ' min="' + field.min + '"' : '') + (field.max !== undefined ? ' max="' + field.max + '"' : '') + described + '>';
                 return field.unit ? '<div class="gmf-input-group">' + input + '<span class="gmf-input-group__suffix">' + esc(field.unit) + '</span></div>' : input;
             }
-            var options = (def.sources[field.source] || []).map(function (o) {
-                return '<option value="' + esc(o) + '"' + (o === c.value ? ' selected' : '') + '>' + esc(o) + '</option>';
+            var options = optionsOf(field).map(function (o) {
+                return '<option value="' + esc(o.value) + '"' + (String(o.value) === c.value ? ' selected' : '') + '>' + esc(o.label) + '</option>';
             }).join('');
             return '<select id="' + id + '" data-role="value"' + described + '><option value="">' + esc(field.placeholder || 'Select…') + '</option>' + options + '</select>';
         }
@@ -1013,6 +1030,9 @@
                     '<p class="gmf-field-error" id="' + id + '-value-error" hidden></p>' +
                     '</div></div>';
             }).join('');
+            if (locked.indexOf('conditions') !== -1) {
+                [].forEach.call(condList.querySelectorAll('select, input, button'), function (el) { el.disabled = true; });
+            }
             drawIcons(condList);
         }
 
@@ -1062,8 +1082,14 @@
                 if (!state.description.trim()) fail(inputs.description, 'Describe what learners need to do.');
                 else if (state.description.length > maxLength) fail(inputs.description, 'Keep the description to ' + maxLength + ' characters or fewer.');
             } else if (step === 1) {
+                var t = whole(state.target);
                 if (!events[state.trigger]) fail(inputs.trigger, 'Select the event that moves learner progress forward.');
+                else if (types[state.type] && types[state.type].triggers.indexOf(state.trigger) === -1) fail(inputs.trigger, 'A Score challenge counts a test: choose Test Completed or Test Passed.');
+                if (t === null || t < 1 || t > (def.target_max || 1000)) fail(inputs.target, 'Enter a whole number from 1 to ' + number(def.target_max || 1000) + '.');
             } else if (step === 2) {
+                if (state.type === 'score' && !state.conditions.some(function (c) { return c.field === 'score' && ['gte', 'gt', 'equals'].indexOf(c.operator) !== -1 && c.value !== ''; })) {
+                    fail(addConditionBtn, 'A Score challenge needs a score condition (Score is at least …).');
+                }
                 state.conditions.forEach(function (c) {
                     var field = def.fields[c.field];
                     var el = form.querySelector('#gmf-cb-c' + c.uid + '-value');
@@ -1081,6 +1107,7 @@
                 if (whole(state.xp) === null) fail(inputs.xp, state.xp === '' ? 'Enter the ' + points + ' amount (0 for none).' : 'Enter a whole number of 0 or more.');
                 if (state.badge && !badges[state.badge]) fail(inputs.badge, 'Choose a badge from the list.');
                 if (whole(state.max_winners) === null) fail(inputs.max_winners, 'Enter 0 for unlimited winners, or the number of winners.');
+                else if (state.type === 'first_to_complete' && whole(state.max_winners) === 0) fail(inputs.max_winners, 'A First to Complete challenge needs a number of winners (1 or more).');
             } else if (step === 4) {
                 if (!eligibilityOptions[state.eligibility]) fail(inputs.eligibility, 'Select who can participate.');
             } else if (step === 5) {
@@ -1189,8 +1216,15 @@
             var days = start && end && !datesBackwards ? Math.max(1, Math.round((end - start) / 86400000)) : null;
             var status = statusFor(start, end);
             var saveLabel = mode === 'edit' ? 'Save Changes' : 'Create Challenge';
+            var target = whole(state.target);
+            var unit = state.type === 'streak' ? 'days' : (event ? event.units : '');
 
             var texts = {
+                'target-label': type ? type.target_label : 'Required count',
+                'target-unit': unit,
+                'target-help': state.type === 'streak'
+                    ? 'Consecutive days (server time) with at least one ' + (event ? event.label : 'qualifying') + ' event.'
+                    : 'How many different ' + (unit || 'items') + ' a learner needs; repeating the same one counts once.',
                 'type': type ? type.label : 'Challenge type',
                 'type-help': type ? type.help : 'Select how learners win this challenge.',
                 'title': state.title.trim() || 'Challenge title',
@@ -1271,12 +1305,12 @@
 
             // Conditions
             form.querySelector('[data-gmf-cb-conditions-empty]').hidden = state.conditions.length > 0;
-            form.querySelector('[data-gmf-cb-add-condition]').disabled = !triggerFields().length;
+            addConditionBtn.disabled = !triggerFields().length || locked.indexOf('conditions') !== -1;
             var preview = form.querySelector('[data-gmf-cb-cond-preview]');
             preview.innerHTML = state.conditions.length ? state.conditions.map(function (c) {
                 var field = def.fields[c.field];
                 return '<div class="gmf-cb-cond-card"><span class="gmf-cb-cond-card__icon gmf-pastel-' + esc(field.tone) + '" data-cb-lucide="' + esc(field.icon) + '" aria-hidden="true"></span>' +
-                    '<div><span>' + esc(field.label + ' ' + def.operators[c.operator].label) + '</span><strong>' + (c.value !== '' ? esc(c.value + unitText(field)) : '<span class="gmf-cb-unset">No value yet</span>') + '</strong></div></div>';
+                    '<div><span>' + esc(field.label + ' ' + def.operators[c.operator].label) + '</span><strong>' + (c.value !== '' ? esc(valueLabel(field, c.value) + unitText(field)) : '<span class="gmf-cb-unset">No value yet</span>') + '</strong></div></div>';
             }).join('<span class="gmf-cb-and">AND</span>') : '<p class="gmf-cb-cond-preview__empty">No conditions &mdash; every <strong>' + esc(texts['trigger-label']) + '</strong> event counts towards this challenge.</p>';
             drawIcons(preview);
 
@@ -1284,10 +1318,10 @@
             var statusChip = '<span class="gmf-chip gmf-chip--dot gmf-chip--status-' + status.toLowerCase() + '">' + status + '</span>';
             var summaries = {
                 details: [['Name', orMissing(state.title.trim())], ['Description', orMissing(state.description.trim())], ['Challenge type', orMissing(type && type.label)], ['Participation', 'Individual challenge'], ['Status', statusChip]],
-                trigger: [['Trigger event', orMissing(event && event.label)]],
+                trigger: [['Trigger event', orMissing(event && event.label)], [type ? type.target_label : 'Target', target === null ? orMissing('') : esc(number(target) + ' ' + unit)]],
                 conditions: state.conditions.length ? state.conditions.map(function (c) {
                     var field = def.fields[c.field];
-                    return [field.label, esc(def.operators[c.operator].label) + ' ' + (c.value !== '' ? esc(c.value + unitText(field)) : '<span class="gmf-cb-unset">Not set</span>')];
+                    return [field.label, esc(def.operators[c.operator].label) + ' ' + (c.value !== '' ? esc(valueLabel(field, c.value) + unitText(field)) : '<span class="gmf-cb-unset">Not set</span>')];
                 }) : [['Conditions', 'None &mdash; qualifies on the trigger alone']],
                 rewards: [[points + ' reward', xp === null ? orMissing('') : esc(number(xp) + ' ' + points)], ['Badge', badge ? esc(badge.name) : 'None'], ['Maximum winners', winners === null ? orMissing('') : winners === 0 ? 'Unlimited' : esc(number(winners))]],
                 eligibility: [['Who can participate', orMissing(eligibility && eligibility.label)], ['Require opt-in', state.opt_in ? 'Yes' : 'No']],
@@ -1317,16 +1351,23 @@
             mode = nextMode;
             state = {
                 type: c.type, title: c.title, icon: c.icon, description: c.description,
-                trigger: c.trigger,
+                trigger: c.trigger, target: String(c.target),
                 conditions: (c.conditions || []).map(function (cond) { return { uid: ++uid, field: cond.field, operator: cond.operator, value: String(cond.value) }; }),
-                xp: String(c.xp), badge: c.badge || '', max_winners: String(c.max_winners),
+                xp: String(c.xp), badge: c.badge ? String(c.badge) : '', max_winners: String(c.max_winners),
                 eligibility: c.eligibility, opt_in: !!c.opt_in,
                 start_date: c.start_date, end_date: c.end_date,
             };
-            ['type', 'title', 'description', 'trigger', 'xp', 'badge', 'max_winners', 'eligibility', 'start_date', 'end_date'].forEach(function (key) {
+            ['type', 'title', 'description', 'trigger', 'target', 'xp', 'badge', 'max_winners', 'eligibility', 'start_date', 'end_date'].forEach(function (key) {
                 inputs[key].value = state[key];
             });
             inputs.opt_in.checked = state.opt_in;
+            // Edit / Duplicate carry the server's id and, once learners take part, the fields it locks.
+            editingId = nextMode === 'edit' && c.id ? c.id : null;
+            locked = nextMode === 'edit' ? (c.locked || []) : [];
+            ['type', 'trigger', 'target', 'xp', 'badge', 'max_winners', 'eligibility', 'start_date', 'opt_in'].forEach(function (key) {
+                inputs[key].disabled = locked.indexOf(key) !== -1;
+            });
+            lockedNote.hidden = locked.length === 0;
             if (window.Gamification.iconPicker) window.Gamification.iconPicker.setFieldValue(iconField, state.icon);
             syncIconField(iconField);
             clearErrors(form);
@@ -1457,9 +1498,45 @@
                 showErrors(stepErrors(missing[0].step));
                 return;
             }
-            demoSave(mode === 'edit' ? 'Challenge saved' : 'Challenge created');
-            window.Gamification.closeModal(modal);
+            save();
         });
+
+        // Field the server named -> its input and wizard step.
+        var FIELD_STEPS = { type: 0, title: 0, icon: 0, description: 0, trigger: 1, target: 1, conditions: 2, xp: 3, badge: 3, max_winners: 3, eligibility: 4, opt_in: 4, start_date: 5, end_date: 5 };
+        function fieldElement(key) {
+            if (key === 'icon') return iconInput;
+            if (key === 'conditions') return addConditionBtn;
+            return inputs[key] || null;
+        }
+
+        function save() {
+            footer.save.disabled = true;
+            catalogPost(card, {
+                op: 'save', id: editingId || '', type: state.type, title: state.title.trim(), icon: state.icon, description: state.description.trim(),
+                trigger: state.trigger, target: state.target,
+                conditions: JSON.stringify(state.conditions.map(function (c) { return { field: c.field, operator: c.operator, value: c.value }; })),
+                xp: state.xp, badge: state.badge, max_winners: state.max_winners, eligibility: state.eligibility, opt_in: state.opt_in,
+                start_date: state.start_date, end_date: state.end_date
+            }).then(function (result) {
+                footer.save.disabled = false;
+                var body = result.body || {};
+                if (body.ok) {
+                    pristine = snapshot();
+                    window.Gamification.closeModal(modal);
+                    document.dispatchEvent(new CustomEvent('gmf:challenges-updated', { detail: body }));
+                    window.Gamification.toast({ type: 'success', title: body.message });
+                    return;
+                }
+                var fields = body.fields || {};
+                var keys = Object.keys(fields).filter(function (k) { return FIELD_STEPS[k] !== undefined; });
+                if (keys.length) {
+                    keys.sort(function (a, b) { return FIELD_STEPS[a] - FIELD_STEPS[b]; });
+                    show(FIELD_STEPS[keys[0]], false);
+                    showErrors(keys.filter(function (k) { return FIELD_STEPS[k] === FIELD_STEPS[keys[0]]; }).map(function (k) { return { el: fieldElement(k), message: fields[k] }; }));
+                }
+                catalogFailed(result, mode === 'edit' ? 'Challenge not saved' : 'Challenge not created');
+            });
+        }
 
         load({}, 'create', false);
     }
@@ -4207,7 +4284,9 @@
     //   Disabled  - View participants, Duplicate, Enable
     // (the plan's challenge actions: edit, end early, view participants; no
     // Delete). Edit/Duplicate open the existing Challenge Builder wizard.
-    // Phase 2 mock behaviour only - nothing is persisted.
+    // End early / Disable / Enable post to the server (Phase 5A), which
+    // answers with the re-rendered rows; the participants dialog fetches the
+    // challenge's real participants.
     function initChallengesTable() {
         var table = document.querySelector('[data-gmf-challenges-table]');
         if (!table) return;
@@ -4246,19 +4325,6 @@
             row.querySelector('[data-gmf-challenge-menu]').innerHTML = html;
         }
 
-        function setStatus(row, status) {
-            var c = data(row);
-            c.status = status;
-            row.setAttribute('data-gmf-challenge', JSON.stringify(c));
-            row.setAttribute('data-status', status.toLowerCase());
-            var pill = row.querySelector('[data-gmf-challenge-status-pill]');
-            pill.className = 'gmf-chip gmf-chip--dot gmf-chip--status-' + status.toLowerCase();
-            pill.textContent = status;
-            buildMenu(row);
-            window.Gamification.refreshIcons();
-            render();
-        }
-
         function render() {
             var query = searchInput.value.trim().toLowerCase();
             var status = statusSelect.value;
@@ -4280,30 +4346,60 @@
             renderPager(pager, page, pages);
         }
 
-        // ------------------------------------------ Participants (mock)
+        // ------------------------------------------ Participants
+        var card = document.querySelector('[data-gmf-challenges-card]');
         var participantsModal = document.getElementById('gmf-modal-challenge-participants');
         function showParticipants(row) {
             if (!participantsModal) return;
             var c = data(row);
             var box = participantsModal.querySelector('[data-gmf-participants]');
-            var pool = JSON.parse(box.getAttribute('data-pool') || '[]');
-            var shown = Math.min(c.participants, pool.length);
             participantsModal.querySelector('#gmf-modal-challenge-participants-title').textContent = 'Participants — ' + c.title;
-            box.querySelector('[data-gmf-participants-summary]').textContent = c.participants
-                ? 'Showing ' + shown + ' of ' + c.participants.toLocaleString('en-US') + (c.participants === 1 ? ' participant' : ' participants') + '.'
-                : '';
-            box.querySelector('[data-gmf-participants-rows]').innerHTML = pool.slice(0, shown).map(function (learner, i) {
-                var result;
-                if (c.type === 'First to complete' && c.status === 'Completed' && i < c.max_winners) result = ['completed', 'Winner'];
-                else if (c.status === 'Completed') result = i % 3 === 2 ? ['disabled', 'Did not finish'] : ['active', 'Completed'];
-                else result = i % 2 ? ['scheduled', 'In progress'] : ['active', 'Completed'];
-                return '<tr><td data-label="Learner"><span class="gmf-avatar">' + esc(learner.initials) + '</span> ' + esc(learner.name) + '</td>' +
-                    '<td data-label="Department">' + esc(learner.department) + '</td>' +
-                    '<td data-label="Result"><span class="gmf-chip gmf-chip--status-' + result[0] + '">' + esc(result[1]) + '</span></td></tr>';
-            }).join('');
-            box.querySelector('[data-gmf-participants-wrap]').hidden = shown === 0;
-            box.querySelector('[data-gmf-participants-empty]').hidden = shown !== 0;
-            window.Gamification.openModal('gmf-modal-challenge-participants');
+            window.fetch(card.getAttribute('data-gmf-catalog-endpoint') + '&participants=' + encodeURIComponent(c.id), {
+                credentials: 'same-origin', headers: { 'Accept': 'application/json' }
+            }).then(function (response) { return response.json(); }).then(function (body) {
+                if (!body || !body.ok) throw new Error(body && body.error);
+                box.querySelector('[data-gmf-participants-summary]').textContent = body.total
+                    ? 'Showing ' + body.shown + ' of ' + body.total.toLocaleString('en-US') + (body.total === 1 ? ' participant' : ' participants') + '.'
+                    : '';
+                box.querySelector('[data-gmf-participants-rows]').innerHTML = body.rows.map(function (learner) {
+                    return '<tr><td data-label="Learner"><span class="gmf-avatar">' + esc(learner.initials) + '</span> ' + esc(learner.name) + '</td>' +
+                        '<td data-label="Department">' + esc(learner.department) + '</td>' +
+                        '<td data-label="Result"><span class="gmf-chip gmf-chip--status-' + esc(learner.status) + '">' + esc(learner.result) + '</span></td></tr>';
+                }).join('');
+                box.querySelector('[data-gmf-participants-wrap]').hidden = body.shown === 0;
+                box.querySelector('[data-gmf-participants-empty]').hidden = body.shown !== 0;
+                window.Gamification.openModal('gmf-modal-challenge-participants');
+            }).catch(function (error) {
+                window.Gamification.toast({ type: 'error', title: 'Participants could not be loaded', message: (error && error.message) || 'Please try again.' });
+            });
+        }
+
+        // Rows (and the summary cards) re-rendered by the server after any write.
+        document.addEventListener('gmf:challenges-updated', function (event) {
+            var detail = event.detail || {};
+            if (typeof detail.html === 'string') {
+                table.querySelector('tbody').innerHTML = detail.html;
+                rows().forEach(buildMenu);
+            }
+            var cards = document.querySelectorAll('.gmf-stat-cards .gmf-kpi-card');
+            (detail.summary || []).forEach(function (metric, i) {
+                if (!cards[i]) return;
+                cards[i].querySelector('.gmf-kpi-card__value').textContent = metric.value;
+                cards[i].querySelector('.gmf-kpi-card__context').textContent = metric.context;
+            });
+            window.Gamification.refreshIcons();
+            render();
+        });
+
+        function changeStatus(row, op, done) {
+            catalogPost(card, { op: op, id: data(row).id }).then(function (result) {
+                if (result.body && result.body.ok) {
+                    document.dispatchEvent(new CustomEvent('gmf:challenges-updated', { detail: result.body }));
+                    window.Gamification.toast({ type: 'success', title: result.body.message });
+                    return;
+                }
+                catalogFailed(result, done);
+            });
         }
 
         table.addEventListener('click', function (event) {
@@ -4321,10 +4417,11 @@
             rowMenu.close();
             if (kind === 'participants') showParticipants(row);
             else if (kind === 'end') {
-                setStatus(row, 'Completed');
-                demoSave(data(row).title + ' ended early');
-            } else if (kind === 'disable') setStatus(row, 'Disabled');
-            else if (kind === 'enable') setStatus(row, 'Active');
+                confirmDanger('End this challenge now?', '“' + data(row).title + '” stops counting progress now. Completions so far stand.', 'End challenge').then(function (ok) {
+                    if (ok) changeStatus(row, 'end', 'Challenge not ended');
+                });
+            } else if (kind === 'disable') changeStatus(row, 'disable', 'Challenge not disabled');
+            else if (kind === 'enable') changeStatus(row, 'enable', 'Challenge not enabled');
             // 'duplicate' opens the Challenge Builder via data-gmf-open-modal.
         });
 

@@ -108,7 +108,10 @@ final class LmsIntegrationArchitectureTest extends TestCase
         $code = self::code('src/Repositories/LmsSourceRepository.php');
         $this->assertDoesNotMatchRegularExpression('/->(insert|update|execute|delete|selectForUpdate|transaction|run)\(|\b(INSERT|UPDATE|DELETE|MERGE|TRUNCATE|DROP|ALTER)\b/', $code);
         preg_match_all('/\$this->db->(\w+)\(/', $code, $m);
-        $this->assertSame(['selectAcrossTenants'], array_values(array_unique($m[1])), 'SELECTs only');
+        $calls = array_values(array_unique($m[1]));
+        sort($calls);
+        // columnExists / scope: the course picker's tenant predicate (read-only metadata).
+        $this->assertSame(['columnExists', 'scope', 'selectAcrossTenants'], $calls, 'SELECTs only');
         // Db itself refuses writes to {lms_*} / {core_*} tables (DbSqlGenerationTest).
     }
 

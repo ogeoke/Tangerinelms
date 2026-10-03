@@ -33,6 +33,8 @@ final class EventRegistry
 
     /** The event a new rule starts on in the Rule Builder. */
     public const DEFAULT_RULE_EVENT = 'course.completed';
+    /** Emitted by ChallengeEngine when a learner completes a challenge (Phase 5A). */
+    public const CHALLENGE_COMPLETED = 'challenge.completed';
 
     /** Condition operators allowed per field type (only what the Rule Builder offers). */
     public const OPERATORS = [
@@ -176,7 +178,7 @@ final class EventRegistry
             'label' => 'Challenge Completed', 'icon' => 'flag', 'category' => 'Other',
             'description' => 'Triggered when a learner completes a challenge.', 'phrase' => 'a learner completes a challenge',
             'source' => ['challenge', 'challenge_id'], 'occurrence' => 'none', 'trigger' => true,
-            'emitter' => 'Plugin: the challenge service (not emitted yet)',
+            'emitter' => 'Plugin: ChallengeEngine, once per learner and challenge when the challenge is completed (Phase 5A)',
             'fields' => ['challenge_id' => [self::IDENTIFIER, 'Challenge ID', true, true, []]],
         ],
         'manual.adjustment' => [

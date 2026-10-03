@@ -125,7 +125,8 @@ final class EventLogPresenter
             $context[] = [$label, (is_bool($value) ? ($value ? 'yes' : 'no') : (string)$value) . ($unit === '%' ? '%' : '')];
         }
         if ((string)($e['raw_event'] ?? '') !== '') {
-            $context[] = ['LMS event', (string)$e['raw_event']];
+            // Events the plugin raises itself (challenge.completed: "gamification.challenge") are not LMS events.
+            $context[] = [strncmp((string)$e['raw_event'], 'gamification.', 13) === 0 ? 'Raised by' : 'LMS event', (string)$e['raw_event']];
         }
 
         $ruleRows = [];

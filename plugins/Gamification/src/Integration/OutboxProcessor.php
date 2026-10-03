@@ -57,6 +57,8 @@ final class OutboxProcessor
     private $clock;
     /** @var callable(string, array): void test hook between the stages (claimed, handled); may throw to simulate a crash */
     private $stage;
+    /** @var callable(Db): list<\Plugin\Gamification\Events\EventSubscriber> the plugin domains reacting to delivered events (challenges), per row tenant */
+    private $subscribers;
     private int $leaseSeconds;
     private int $maxAttempts;
 
@@ -66,9 +68,11 @@ final class OutboxProcessor
     /**
      * @param Db $db the connection; its scope is not used for processing (each row runs under its own tenant)
      * @param array{lease?: int, max_attempts?: int} $options
+     * @param callable|null $subscribers Db (scoped to the row's tenant) -> EventSubscriber list
      */
-    public function __construct(Db $db, callable $engines, callable $log, ?callable $clock = null, array $options = [], ?callable $stage = null)
+    public function __construct(Db $db, callable $engines, callable $log, ?callable $clock = null, array $options = [], ?callable $stage = null, ?callable $subscribers = null)
     {
+        $this->subscribers = $subscribers ?? static fn(Db $scoped): array => [];
         $this->db = $db;
         $this->outbox = new OutboxRepository($db);
         $this->engines = $engines;
@@ -149,10 +153,31 @@ final class OutboxProcessor
         ($this->stage)('handled', $row);
         if ($result->status === 'rejected') {
             $this->settle($this->outbox->markFailed($id, $token, ($this->clock)(), 'Rejected: ' . (string)$result->reason), 'failed', $id, $stats);
-        } elseif ($result->withStatus(RuleExecutionResult::FAILED) !== []) {
+            return;
+        }
+        // The plugin domains (challenge progress, challenge rewards): idempotent, so a retry is safe.
+        $queued = [];
+        try {
+            foreach (($this->subscribers)($this->db->withScope($scope)) as $subscriber) {
+                $queued = array_merge($queued, $subscriber->onEvent($event));
+            }
+        } catch (\Throwable $e) {
+            ($this->log)('Outbox event #' . $id . ' (' . $event->identity() . ') failed in a plugin domain: ' . $e->getMessage());
+            $this->later($row, $token, 'Processing failed: ' . $e->getMessage(), $stats);
+            return;
+        }
+        if ($result->withStatus(RuleExecutionResult::FAILED) !== []) {
             $this->later($row, $token, 'A rule could not be applied: ' . $result->summary(), $stats);
         } else {
             $this->settle($this->outbox->markProcessed($id, $token, ($this->clock)()), 'processed', $id, $stats);
+        }
+        if ($queued !== []) {
+            // Events the domains raised (challenge.completed) are delivered right away; any left are the worker's.
+            foreach ($this->processIds($queued) as $key => $value) {
+                if ($key !== 'seconds') {
+                    $stats[$key] += $value;
+                }
+            }
         }
     }
 

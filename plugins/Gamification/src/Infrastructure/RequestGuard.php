@@ -45,6 +45,21 @@ final class RequestGuard
     }
 
     /**
+     * A learner's own action (e.g. joining a challenge): POST, a signed-in
+     * user and a valid CSRF token. No admin permission: what the learner may
+     * do is decided by the service, for the signed-in user only.
+     *
+     * @throws GuardException
+     */
+    public function learnerWrite(): GuardedInput
+    {
+        $this->requireMethod('POST');
+        $this->requireAuthenticated();
+        $this->requireCsrf();
+        return new GuardedInput($this->context->body());
+    }
+
+    /**
      * An admin read (e.g. a JSON profile fetch): a signed-in user with
      * "view"; GET or POST. No CSRF needed because nothing changes.
      *

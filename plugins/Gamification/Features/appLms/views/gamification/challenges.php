@@ -2,12 +2,12 @@
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 // Learner Challenges: Active, Upcoming and Completed sections on one page,
 // each a card grid (3 / 2 / 1 per row by the page's width - see
-// .gmf-challenges). Every value comes from the view models in
-// GamificationMockData::learnerChallengeBoard(), including each card's action
-// (Join Challenge / View Progress / View Details). initChallenges
-// (gamification-learner.js) sorts the active cards, expands "View All",
-// joins (client-side only) and fills the details dialog. Cards keep the
-// gmf-challenge-<id> anchor the Hub links to.
+// .gmf-challenges). Every value comes from the view models of
+// ChallengeLearnerService::board() (Phase 5A, persisted data), including
+// each card's action (Join Challenge / View Progress / View Details).
+// initChallenges (gamification-learner.js) sorts the active cards, expands
+// "View All", joins through the server (POST op=join) and fills the details
+// dialog. Cards keep the gmf-challenge-<id> anchor the Hub links to.
 $gmfTitle = 'Challenges';
 $gmfSubtitle = 'Individual challenges you can join, track and complete.';
 include __DIR__ . '/partials/_page-open.php';
@@ -65,7 +65,7 @@ $card = static function (array $c, bool $hidden): void {
     <?php
 };
 ?>
-<div class="gmf-challenges" data-gmf-challenges>
+<div class="gmf-challenges" data-gmf-challenges data-gmf-endpoint="index.php?r=lms/gamification/challenges" data-gmf-csrf="<?= gmf_e($csrfToken) ?>">
     <?php foreach ($heads as $key => [$title, $subtitle, $empty]):
         $items = $sections[$key];
         $limit = $key === 'active' ? PHP_INT_MAX : $previewLimit;

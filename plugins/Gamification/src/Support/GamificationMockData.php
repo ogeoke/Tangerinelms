@@ -799,13 +799,14 @@ class GamificationMockData
         return [true, true, true, true, true, true, true];
     }
 
-    /** Poll types: stored code => admin / learner label. */
+    /** Poll types: stored code => label (Reports preview only). */
     const POLL_TYPES = ['single_choice' => 'Single choice', 'multiple_choice' => 'Multiple answers', 'rating_scale' => 'Rating scale'];
-    const POLL_RATING_MAX = 5;
 
     /**
-     * The one poll source for the admin catalog and the learner Polls page
-     * (Phase 2 mock data, shaped as the backend will supply it).
+     * The Phase 2 poll preview data, kept ONLY for the mock Reports page
+     * (Poll participation report and the participation dataset) until
+     * Reports move to real data (M9). The admin Polls page, the learner
+     * Polls page and the Overview read the poll domain since Phase 5B.
      *
      * - type: single_choice / multiple_choice / rating_scale. Legacy rows may
      *   have no type - see pollType().
@@ -911,7 +912,7 @@ class GamificationMockData
     }
 
     /**
-     * Admin Polls page: the poll catalog. Each row carries its normalized
+     * Reports preview only (see pollDefinitions()). Each row carries its normalized
      * type and settings (what Edit loads), its options (choice polls) or
      * rating config, and results from pollResults(). `votes` is the number
      * of participants.
@@ -934,71 +935,6 @@ class GamificationMockData
             ];
         }
         return $catalog;
-    }
-
-    /**
-     * The learner Polls page: one view model per poll (active, upcoming or
-     * closed - from the status the admin sets), with the learner's own vote
-     * and display strings formatted here. Results are only included when
-     * the poll shows them to learners; `tally` (raw counts) lets the page
-     * add the learner's vote after submitting.
-     */
-    public static function learnerPolls(): array
-    {
-        $icons = ['single_choice' => ['circle-dot', 'blue'], 'multiple_choice' => ['list-checks', 'green'], 'rating_scale' => ['star', 'amber']];
-        $date = static fn(string $d): string => date('j M Y', strtotime($d));
-        $items = [];
-        foreach (self::pollDefinitions() as $poll) {
-            $type = self::pollType($poll);
-            $state = $poll['status'] === 'Active' ? 'active' : ($poll['status'] === 'Scheduled' ? 'upcoming' : 'closed');
-            $participants = self::pollParticipants($poll);
-            $max = $type === 'multiple_choice' && !empty($poll['max_selections']) ? (int)$poll['max_selections'] : null;
-            $results = $poll['show_results'] ? self::pollResults($poll) : null;
-            $items[] = [
-                'id' => $poll['id'],
-                'question' => $poll['question'],
-                'description' => $poll['description'],
-                'type' => $type,
-                'type_label' => self::POLL_TYPES[$type],
-                'icon' => $state === 'closed' ? 'chart-pie' : $icons[$type][0],
-                'tone' => $state === 'closed' ? 'violet' : $icons[$type][1],
-                'state' => $state,
-                'xp_reward' => (int)$poll['xp_reward'],
-                'reward_label' => '+' . self::formatXp((int)$poll['xp_reward']),
-                'start_date' => $poll['start_date'],
-                'end_date' => $poll['end_date'],
-                'date_label' => ['active' => 'Closes ', 'upcoming' => 'Opens ', 'closed' => 'Closed '][$state] . $date($state === 'upcoming' ? $poll['start_date'] : $poll['end_date']),
-                'participants' => $participants,
-                'anonymous' => (bool)$poll['anonymous'],
-                'show_results' => (bool)$poll['show_results'],
-                'options' => $type === 'rating_scale' ? [] : array_map('strval', array_keys($poll['options'])),
-                'max_selections' => $max,
-                'hint' => match ($type) {
-                    'single_choice' => 'Select one option.',
-                    'multiple_choice' => $max ? 'Select up to ' . $max . '.' : 'Select all that apply.',
-                    'rating_scale' => 'Rate from ' . $poll['rating']['min'] . ' to ' . $poll['rating']['max'] . '.',
-                },
-                'rating' => $type === 'rating_scale' ? array_diff_key($poll['rating'], ['counts' => 1]) : null,
-                'my_vote' => $poll['my_vote'],
-                'results' => $results,
-                'tally' => $poll['show_results'] ? ($type === 'rating_scale' ? $poll['rating']['counts'] : array_values($poll['options'])) : null,
-            ];
-        }
-        return ['polls' => $items];
-    }
-
-    public static function pollStatuses(): array
-    {
-        return ['Active', 'Completed', 'Closed', 'Scheduled'];
-    }
-
-    /** Toolbar option lists for the Polls page (values are internal codes). */
-    public static function pollFilters(): array
-    {
-        return [
-            'periods' => ['' => 'All time', 'active_now' => 'Active now', 'last_30' => 'Last 30 days', 'last_90' => 'Last 90 days', 'this_year' => 'This year'],
-            'sorts' => ['newest' => 'Newest', 'oldest' => 'Oldest', 'votes' => 'Most responses', 'reward' => 'Highest reward', 'status' => 'Status'],
-        ];
     }
 
     /**
@@ -1601,7 +1537,8 @@ class GamificationMockData
             // Challenge KPIs: card layout only - the values always come from OverviewMetrics (Phase 5A).
             ['key' => 'active_challenges', 'label' => 'Active Challenges', 'value' => 0, 'value_type' => 'number', 'icon' => 'flag', 'color' => 'red', 'trend' => null, 'context' => 'Running now'],
             ['key' => 'challenge_completions', 'label' => 'Challenge Completions', 'value' => 0, 'value_type' => 'number', 'icon' => 'target', 'color' => 'violet', 'trend' => null, 'context' => 'vs last 30 days'],
-            ['key' => 'poll_participation', 'label' => 'Poll Participation', 'value' => 647, 'value_type' => 'number', 'icon' => 'bar-chart-2', 'color' => 'cyan', 'trend' => 22, 'context' => 'vs last 30 days'],
+            // Poll participation: card layout only - the value comes from OverviewMetrics (Phase 5B).
+            ['key' => 'poll_participation', 'label' => 'Poll Participation', 'value' => 0, 'value_type' => 'number', 'icon' => 'bar-chart-2', 'color' => 'cyan', 'trend' => null, 'context' => 'vs last 30 days'],
             ['key' => 'quiz_participation', 'label' => 'Quiz Participation', 'value' => 512, 'value_type' => 'number', 'icon' => 'file-text', 'color' => 'pink', 'trend' => 19, 'context' => 'vs last 30 days'],
         ];
     }

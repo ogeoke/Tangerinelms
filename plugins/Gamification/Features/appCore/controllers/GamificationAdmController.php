@@ -10,6 +10,9 @@ use Plugin\Gamification\Admin\CatalogActionHandler;
 use Plugin\Gamification\Admin\ChallengeActionHandler;
 use Plugin\Gamification\Admin\ChallengePresenter;
 use Plugin\Gamification\Services\ChallengeCatalogService;
+use Plugin\Gamification\Admin\PollActionHandler;
+use Plugin\Gamification\Admin\PollPresenter;
+use Plugin\Gamification\Services\PollCatalogService;
 use Plugin\Gamification\Admin\RuleActionHandler;
 use Plugin\Gamification\Admin\RulePresenter;
 use Plugin\Gamification\Admin\LevelActionHandler;
@@ -86,7 +89,7 @@ class GamificationAdmController extends AdmController
         Util::get_js($base . 'vendor/chart.umd.min.js?v=' . (int)@filemtime($dir . 'vendor/chart.umd.min.js'), true, true, 'text/javascript', 'defer');
         Util::get_js($base . 'js/gamification-charts.js?v=' . (int)@filemtime($dir . 'js/gamification-charts.js'), true, true, 'text/javascript', 'defer');
 
-        // Badges awarded / achievements unlocked (M5) and the challenge KPIs (5A) are real: per-period
+        // Badges awarded / achievements unlocked (M5), the challenge KPIs (5A) and poll participation (5B) are real: per-period
         // counts and trends; the other KPIs are still the Phase 2 preview.
         $real = (new OverviewMetrics(\Plugin\Gamification\Infrastructure\Db::current()))->kpis();
         $kpis = array_map(static function (array $kpi) use ($real): array {
@@ -251,9 +254,24 @@ class GamificationAdmController extends AdmController
         $this->render('leaderboards', ['gmfTitle' => 'Leaderboards', 'gmfSubtitle' => 'Configure ranking behaviour and preview current standings.', 'active' => 'leaderboards', 'standings' => GamificationMockData::leaderboardStandings(), 'departments' => GamificationMockData::leaderboardDepartments(), 'config' => GamificationMockData::leaderboardConfig(), 'standingsPerPage' => 10]);
     }
 
+    /**
+     * Polls (Phase 5B): GET renders the tenant's real polls with their
+     * results; POST (op = save / close / delete) goes through
+     * PollActionHandler and answers JSON with the rows re-rendered. Nothing on
+     * this page records a response or pays a reward.
+     */
     public function polls()
     {
-        $this->render('polls', ['gmfTitle' => 'Polls', 'gmfSubtitle' => 'Create and monitor gamification polls. Lightweight questions that reward participation.', 'active' => 'polls', 'polls' => GamificationMockData::pollCatalog(), 'pollStatuses' => GamificationMockData::pollStatuses(), 'pollFilters' => GamificationMockData::pollFilters(), 'today' => date('Y-m-d')]);
+        $db = \Plugin\Gamification\Infrastructure\Db::current();
+        $service = new PollCatalogService($db);
+        $presenter = new PollPresenter($service, $db);
+        if ($this->isPost()) {
+            $this->catalogWrite(new PollActionHandler(RequestGuard::current(), $service), static function () use ($presenter): array {
+                $rows = $presenter->rows();
+                return ['html' => self::partial('_poll-rows', ['polls' => $rows]), 'count' => count($rows)];
+            });
+        }
+        $this->render('polls', ['gmfTitle' => 'Polls', 'gmfSubtitle' => 'Create and monitor gamification polls. Lightweight questions that reward participation.', 'active' => 'polls', 'polls' => $presenter->rows(), 'pollStatuses' => PollPresenter::statuses(), 'pollFilters' => PollPresenter::filters(), 'today' => substr($service->now(), 0, 10), 'csrfToken' => (string)Util::getSignature()]);
     }
 
     public function quizzes()

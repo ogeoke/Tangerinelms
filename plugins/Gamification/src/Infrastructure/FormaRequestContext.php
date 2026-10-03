@@ -53,8 +53,42 @@ final class FormaRequestContext implements RequestContext
         return is_string($token) && $token !== '' ? $token : null;
     }
 
+    /**
+     * The POST body as the browser sent it.
+     *
+     * Contract (Forma's FilterInput::clean_input_data(), boot step
+     * BOOT_INPUT "filteringInput", logged as "Sanitize the input."): every
+     * POST scalar goes through addslashes() exactly once, for Forma's own
+     * legacy SQL. The plugin binds every value as a typed parameter, so the
+     * escaping is reversed here - stripslashes() is the exact inverse of
+     * addslashes(), so a backslash the learner or admin typed (escaped to two
+     * by Forma) comes back as one. Only when Forma actually ran that step: if
+     * a request did not pass through it, the values are taken as they are
+     * and no genuine backslash is lost.
+     */
     public function body(): array
     {
-        return $_POST;
+        return self::fromForma($_POST, self::formaEscapedInput());
+    }
+
+    /** Whether Forma's input filter ran for this request (Boot logs the step). */
+    public static function formaEscapedInput(): bool
+    {
+        return class_exists('\\Boot', false) && in_array('Sanitize the input.', (array)\Boot::$log_array, true);
+    }
+
+    /** The request values as submitted: Forma's addslashes() undone once, when it was applied. */
+    public static function fromForma(array $post, bool $escaped): array
+    {
+        return $escaped ? self::unslash($post) : $post;
+    }
+
+    /** Undoes addslashes() on the values (keys are never slashed). */
+    public static function unslash(array $values): array
+    {
+        foreach ($values as $key => $value) {
+            $values[$key] = is_array($value) ? self::unslash($value) : (is_string($value) ? stripslashes($value) : $value);
+        }
+        return $values;
     }
 }

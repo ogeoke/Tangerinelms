@@ -35,6 +35,8 @@ final class EventRegistry
     public const DEFAULT_RULE_EVENT = 'course.completed';
     /** Emitted by ChallengeEngine when a learner completes a challenge (Phase 5A). */
     public const CHALLENGE_COMPLETED = 'challenge.completed';
+    /** Emitted by PollResponseService when a learner's response is stored (Phase 5B). */
+    public const POLL_COMPLETED = 'poll.completed';
 
     /** Condition operators allowed per field type (only what the Rule Builder offers). */
     public const OPERATORS = [
@@ -57,6 +59,8 @@ final class EventRegistry
 
     /** Forma learning object types (learning_organization.objectType). */
     private const LO_TYPES = ['scormorg' => 'SCORM package', 'tincan' => 'xAPI / TinCan', 'test' => 'Test', 'poll' => 'Survey', 'item' => 'File', 'htmlpage' => 'HTML page', 'link' => 'Link', 'video' => 'Video', 'faq' => 'FAQ', 'glossary' => 'Glossary'];
+
+    private const POLL_TYPES = ['single_choice' => 'Single choice', 'multiple_choice' => 'Multiple answers', 'rating_scale' => 'Rating scale'];
 
     private const COURSE = ['course_id' => [self::IDENTIFIER, 'Course ID', true, true, []]];
 
@@ -144,9 +148,13 @@ final class EventRegistry
         'poll.completed' => [
             'label' => 'Poll Completed', 'icon' => 'vote', 'category' => 'Other',
             'description' => 'Triggered when a learner answers a Gamification poll.', 'phrase' => 'a learner answers a poll',
-            'source' => ['poll', 'poll_id'], 'occurrence' => 'none', 'trigger' => true,
-            'emitter' => 'Plugin: the poll service, once votes are stored server-side (not emitted yet)',
-            'fields' => ['poll_id' => [self::IDENTIFIER, 'Poll ID', true, true, []]],
+            'source' => ['poll', 'poll_id'], 'occurrence' => 'required', 'trigger' => true,
+            'occurrence_help' => 'The stored response ("response:<id>"): one per learner and poll.',
+            'emitter' => 'Plugin: PollResponseService, in the transaction that stores the response (Phase 5B)',
+            'fields' => [
+                'poll_id' => [self::IDENTIFIER, 'Poll ID', true, true, []],
+                'poll_type' => [self::ENUM, 'Poll type', true, true, ['options' => self::POLL_TYPES]],
+            ],
         ],
         'quiz.completed' => [
             'label' => 'Quiz Completed', 'icon' => 'list-checks', 'category' => 'Test / Quiz',

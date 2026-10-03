@@ -28,7 +28,7 @@ final class NormalizedEventTest extends TestCase
             'test.passed' => ['test.passed', ['test_id' => 44, 'course_id' => 55, 'score' => '92'], 'attempt:813', 'test:44'],
             'certificate.earned' => ['certificate.earned', ['certificate_id' => 3, 'course_id' => 55], 'course:55', 'certificate:3'],
             'competency.earned' => ['competency.earned', ['competency_id' => 7], '', 'competency:7'],
-            'poll.completed' => ['poll.completed', ['poll_id' => 2], '', 'poll:2'],
+            'poll.completed' => ['poll.completed', ['poll_id' => 2, 'poll_type' => 'single_choice'], 'response:17', 'poll:2'],
             'quiz.completed' => ['quiz.completed', ['quiz_id' => 5, 'score' => 40, 'attempt' => 1, 'perfect' => false], 'attempt:77', 'quiz:5'],
             'quiz.passed' => ['quiz.passed', ['quiz_id' => 5, 'score' => 100, 'attempt' => 3, 'perfect' => true], 'attempt:78', 'quiz:5'],
             'challenge.completed' => ['challenge.completed', ['challenge_id' => 12], '', 'challenge:12'],

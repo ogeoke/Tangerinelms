@@ -9,13 +9,14 @@
 
     // -------------------------------------------------------------- Polls
     // Cards, their results and their order are server-rendered from
-    // GamificationMockData::learnerPolls(). This filters (Active / Closed /
-    // All) and sorts, enables Submit Vote only for a valid selection
-    // (one option / 1..max_selections options / a rating), and records the
-    // vote in the page only (Phase 2): the card switches to its voted state
-    // once - a second click or submit is ignored - the results (only
-    // present when the poll shares them) are recalculated with the same
-    // rules as pollResults(), and the XP toast is shown.
+    // PollResponseService::board() (Phase 5B). This filters (Active / Closed
+    // / All) and sorts, enables Submit Vote only for a valid selection
+    // (one option / 1..max_selections options / a rating) and posts the vote
+    // (op=vote with the CSRF token). The server validates it, stores one
+    // response per learner and answers with the card re-rendered - its
+    // voted state and, when the poll shares them, the real results - which
+    // replaces this card. The button is disabled while the request runs; a
+    // repeated submission is answered with the stored response.
     function initPolls() {
         var page = document.querySelector('[data-gmf-polls]');
         if (!page) return;
@@ -27,6 +28,8 @@
         var esc = window.Gamification.escapeHtml;
         var cards = [].slice.call(grid.querySelectorAll('[data-gmf-poll-card]'));
         var filter = 'active';
+        var endpoint = page.getAttribute('data-gmf-endpoint');
+        var token = page.getAttribute('data-gmf-csrf') || '';
         var dataOf = function (card) { return JSON.parse(card.getAttribute('data-gmf-poll-data')); };
         var attr = function (card, name) { return card.getAttribute('data-' + name) || ''; };
         var cmp = function (a, b) { return a < b ? -1 : a > b ? 1 : 0; };
@@ -126,64 +129,55 @@
             if (submit) submit.disabled = !isValid(card);
         }
 
-        // ------------------------------------------------ Results
-        // Same rules as GamificationMockData::pollResults(): single choice =
-        // share of responses, multiple answers = share of participants,
-        // rating = share per score plus the average.
-        function updateResults(card, poll, picked) {
-            var block = card.querySelector('[data-gmf-poll-results]');
-            if (!block || !poll.tally) return;
-            var tally = poll.tally;
-            if (poll.type === 'rating_scale') tally[picked] = (tally[picked] || 0) + 1;
-            else picked.forEach(function (i) { tally[i] = (tally[i] || 0) + 1; });
-            var n = poll.participants;
-            var sum = 0;
-            block.querySelectorAll('[data-gmf-result]').forEach(function (row) {
-                var key = +row.getAttribute('data-gmf-result');
-                var votes = tally[key] || 0;
-                var pct = n ? Math.round(votes / n * 100) : 0;
-                if (poll.type === 'rating_scale') sum += key * votes;
-                row.querySelector('[data-gmf-result-fill]').style.width = pct + '%';
-                row.querySelector('[data-gmf-result-pct]').textContent = pct + '%';
-                row.querySelector('[data-gmf-result-votes]').textContent = votes.toLocaleString('en-US');
-                var mine = poll.type === 'rating_scale' ? key === picked : picked.indexOf(key) !== -1;
-                row.classList.toggle('is-mine', mine);
-                row.querySelector('[data-gmf-result-mine]').hidden = !mine;
-            });
-            var avg = block.querySelector('[data-gmf-result-average]');
-            if (avg && n) {
-                avg.hidden = false;
-                avg.querySelector('[data-gmf-result-average-value]').textContent = (Math.round(sum / n * 10) / 10).toFixed(1);
-            }
-            block.hidden = false;
-        }
-
+        // ------------------------------------------------ Vote (server)
         function vote(card) {
-            if (card.getAttribute('data-voted') === '1' || !isValid(card)) return;
-            card.setAttribute('data-voted', '1'); // guards double clicks / repeat submits
+            if (card.getAttribute('data-voted') === '1' || card.getAttribute('data-busy') === '1' || !isValid(card)) return;
+            card.setAttribute('data-busy', '1'); // guards double clicks / repeat submits while the request runs
             var poll = dataOf(card);
             var picked = selection(card);
-            poll.participants += 1;
-            updateResults(card, poll, picked);
-            poll.my_vote = picked;
-            card.setAttribute('data-gmf-poll-data', JSON.stringify(poll));
-            card.querySelector('[data-gmf-poll-participants]').textContent = poll.participants.toLocaleString('en-US');
-            card.querySelector('[data-gmf-poll-participants-word]').textContent = poll.participants === 1 ? 'participant' : 'participants';
-            var form = card.querySelector('[data-gmf-poll-form]');
-            if (form) form.remove();
             var submit = card.querySelector('[data-gmf-poll-submit]');
-            if (submit) submit.remove();
-            if (!poll.show_results) card.querySelector('[data-gmf-poll-private]').hidden = false;
-            var done = card.querySelector('[data-gmf-poll-done]');
-            done.querySelector('[data-gmf-poll-done-text]').textContent = 'Vote submitted' + (poll.xp_reward ? ' · ' + poll.reward_label + ' awarded' : '');
-            done.hidden = false;
-            done.setAttribute('tabindex', '-1');
-            done.focus();
-            window.Gamification.refreshIcons();
-            window.Gamification.toast({
-                type: poll.xp_reward ? 'xp' : 'success',
-                title: 'Vote submitted',
-                message: (poll.xp_reward ? poll.reward_label + ' awarded for sharing your opinion.' : 'Thanks for sharing your opinion.')
+            if (submit) submit.disabled = true;
+            var body = new FormData();
+            body.append('op', 'vote');
+            body.append('id', String(poll.id));
+            if (poll.type === 'rating_scale') body.append('rating', String(picked));
+            else picked.forEach(function (id) { body.append('options[]', String(id)); });
+            body.append('authentic_request', token);
+            window.fetch(endpoint, {
+                method: 'POST', body: body, credentials: 'same-origin',
+                headers: { 'X-Signature': token, 'Accept': 'application/json' }
+            }).then(function (response) {
+                return response.json().catch(function () { return { ok: false }; });
+            }, function () {
+                return { ok: false, error: 'Check your connection and try again.' };
+            }).then(function (result) {
+                card.removeAttribute('data-busy');
+                if (!result || !result.ok || typeof result.html !== 'string') {
+                    if (submit) submit.disabled = !isValid(card);
+                    window.Gamification.toast({ type: 'error', title: 'Vote not submitted', message: (result && result.error) || 'Please try again.' });
+                    return;
+                }
+                var holder = document.createElement('ul');
+                holder.innerHTML = result.html.trim();
+                var fresh = holder.firstElementChild;
+                fresh.hidden = card.hidden;
+                card.parentNode.replaceChild(fresh, card);
+                cards[cards.indexOf(card)] = fresh;
+                bind(fresh);
+                var done = fresh.querySelector('[data-gmf-poll-done]');
+                var recorded = result.status === 'recorded';
+                if (done) {
+                    done.querySelector('[data-gmf-poll-done-text]').textContent = recorded ? 'Vote submitted' + (result.card.xp_reward ? ' · ' + result.card.reward_label + ' awarded' : '') : 'You already voted in this poll.';
+                    done.hidden = false;
+                    done.setAttribute('tabindex', '-1');
+                    done.focus();
+                }
+                window.Gamification.refreshIcons();
+                window.Gamification.toast(recorded ? {
+                    type: result.card.xp_reward ? 'xp' : 'success',
+                    title: 'Vote submitted',
+                    message: (result.card.xp_reward ? result.card.reward_label + ' awarded for sharing your opinion.' : 'Thanks for sharing your opinion.')
+                } : { type: 'info', title: 'Already voted', message: result.message });
             });
         }
 
@@ -203,7 +197,7 @@
             window.Gamification.openModal('gmf-modal-poll-results');
         }
 
-        cards.forEach(function (card) {
+        function bind(card) {
             card.addEventListener('change', function (event) {
                 if (event.target.closest('[data-gmf-poll-form]')) sync(card);
             });
@@ -222,7 +216,8 @@
                 rating.addEventListener('mouseleave', function () { paintRating(card, selection(card)); });
             }
             if (form) sync(card);
-        });
+        }
+        cards.forEach(bind);
         render();
     }
 

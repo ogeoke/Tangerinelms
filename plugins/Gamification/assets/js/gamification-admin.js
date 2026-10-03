@@ -1648,6 +1648,7 @@
         var count = document.querySelector('[data-gmf-polls-count]');
         var resultsModal = document.getElementById('gmf-modal-poll-results');
         var deleteModal = document.getElementById('gmf-modal-poll-delete');
+        var card = document.querySelector('[data-gmf-polls-card]');
         var rowMenu = getRowMenu();
         var esc = window.Gamification.escapeHtml;
         var DAY = 86400000;
@@ -1711,11 +1712,6 @@
             empty.hidden = shown !== 0;
         }
 
-        function chip(status) {
-            if (status === 'Completed') return '<span class="gmf-chip gmf-chip--icon gmf-chip--status-completed"><i data-lucide="check" aria-hidden="true"></i> Completed</span>';
-            return '<span class="gmf-chip gmf-chip--dot gmf-chip--status-' + status.toLowerCase() + '">' + esc(status) + '</span>';
-        }
-
         function menuItem(action, icon, label, extra) {
             return '<li role="none"><button type="button" class="dropdown-item w-p100' + (action === 'delete' ? ' gmf-row-menu__danger' : '') + '" role="menuitem" data-gmf-poll-action="' + action + '"' + (extra || '') + '>' +
                 '<i data-lucide="' + icon + '" aria-hidden="true"></i> <span>' + esc(label) + '</span></button></li>';
@@ -1731,15 +1727,28 @@
             row.querySelector('[data-gmf-poll-menu]').innerHTML = html;
         }
 
-        function setStatus(row, status) {
-            var poll = data(row);
-            poll.status = status;
-            row.setAttribute('data-gmf-poll', JSON.stringify(poll));
-            row.querySelector('[data-gmf-poll-status]').innerHTML = chip(status);
-            buildMenu(row);
+        // Close / Delete post to the server (Phase 5B), which answers with the
+        // re-rendered rows (also after a Save in the editor).
+        function write(fields, failTitle) {
+            return catalogPost(card, fields).then(function (result) {
+                if (result.body && result.body.ok) {
+                    document.dispatchEvent(new CustomEvent('gmf:polls-updated', { detail: result.body }));
+                    window.Gamification.toast({ type: 'success', title: result.body.message });
+                    return true;
+                }
+                catalogFailed(result, failTitle);
+                return false;
+            });
+        }
+
+        document.addEventListener('gmf:polls-updated', function (event) {
+            var detail = event.detail || {};
+            if (typeof detail.html !== 'string') return;
+            tbody.innerHTML = detail.html;
+            rows().forEach(buildMenu);
             window.Gamification.refreshIcons();
             render();
-        }
+        });
 
         function showResults(row) {
             var poll = data(row);
@@ -1770,23 +1779,24 @@
             rowMenu.close();
             if (kind === 'results') showResults(row);
             else if (kind === 'close') {
-                setStatus(row, 'Closed');
-                demoSave('Poll closed');
+                write({ op: 'close', id: data(row).id }, 'Poll not closed');
             } else if (kind === 'delete') {
                 pendingDelete = row;
-                deleteModal.querySelector('[data-gmf-poll-delete-text]').textContent = '“' + data(row).question + '” and its ' + data(row).votes.toLocaleString('en-US') + (data(row).votes === 1 ? ' response' : ' responses') + ' will be removed. This cannot be undone.';
+                var votes = data(row).votes;
+                // A poll with responses is removed from the list but kept for the audit trail (server-side archive).
+                deleteModal.querySelector('[data-gmf-poll-delete-text]').textContent = votes
+                    ? '“' + data(row).question + '” will be removed. Its ' + votes.toLocaleString('en-US') + (votes === 1 ? ' response is' : ' responses are') + ' kept for the audit trail. This cannot be undone.'
+                    : '“' + data(row).question + '” will be removed. This cannot be undone.';
                 window.Gamification.openModal(deleteModal.id);
             }
             // 'duplicate' opens the poll modal via data-gmf-open-modal.
         });
 
         deleteModal.querySelector('[data-gmf-poll-delete-confirm]').addEventListener('click', function () {
-            if (pendingDelete) pendingDelete.remove();
+            var row = pendingDelete;
             pendingDelete = null;
             window.Gamification.closeModal(deleteModal);
-            demoSave('Poll deleted');
-            render();
-            search.focus();
+            if (row) write({ op: 'delete', id: data(row).id }, 'Poll not deleted').then(function () { search.focus(); });
         });
 
         search.addEventListener('input', render);
@@ -1897,7 +1907,11 @@
             rating_scale: { label: 'Rating scale', icon: 'star', hint: 'Rate from 1 to 5.' }
         };
         var LABEL_MAX = 40;
+        var card = document.querySelector('[data-gmf-polls-card]');
+        var lockedNote = form.querySelector('[data-gmf-poll-locked-note]');
         var mode = 'create';
+        var editingId = null;
+        var locked = [];
         var options = [];
         var uid = 0;
         var dragging = null;
@@ -1919,13 +1933,30 @@
                 return '<div class="gmf-poll-choice" role="listitem" data-uid="' + o.uid + '">' +
                     '<div class="gmf-poll-choice__row">' +
                     '<span class="gmf-poll-choice__handle" data-gmf-poll-drag title="Drag to reorder" aria-hidden="true"><span data-cb-lucide="grip-vertical"></span></span>' +
-                    '<input type="text" id="' + id + '" value="' + esc(o.text) + '" maxlength="' + OPTION_MAX + '" placeholder="Option ' + (i + 1) + '" aria-label="Option ' + (i + 1) + '" aria-describedby="' + id + '-error">' +
-                    '<button type="button" class="gmf-poll-choice__remove" data-gmf-poll-remove aria-label="Remove option ' + (i + 1) + '"' + (options.length <= MIN ? ' disabled' : '') + '><span data-cb-lucide="trash-2"></span></button>' +
+                    '<input type="text" id="' + id + '" value="' + esc(o.text) + '" maxlength="' + OPTION_MAX + '" placeholder="Option ' + (i + 1) + '" aria-label="Option ' + (i + 1) + '" aria-describedby="' + id + '-error"' + (isLocked('options') ? ' disabled' : '') + '>' +
+                    '<button type="button" class="gmf-poll-choice__remove" data-gmf-poll-remove aria-label="Remove option ' + (i + 1) + '"' + (options.length <= MIN || isLocked('options') ? ' disabled' : '') + '><span data-cb-lucide="trash-2"></span></button>' +
                     '</div><p class="gmf-field-error" id="' + id + '-error" hidden></p></div>';
             }).join('');
             [].forEach.call(list.querySelectorAll('[data-cb-lucide]'), function (node) { setLucideIcon(node, node.getAttribute('data-cb-lucide')); });
-            addBtn.disabled = options.length >= MAX;
+            addBtn.disabled = options.length >= MAX || isLocked('options');
             if (focusUid) list.querySelector('#gmf-poll-opt-' + focusUid).focus();
+        }
+
+        // Once a poll has responses, what learners answered is locked (the server refuses changes too).
+        function isLocked(field) {
+            return locked.indexOf(field) !== -1;
+        }
+
+        function applyLocks() {
+            var controls = {
+                question: [el.question], max_selections: [el.max_selections], low_label: [el.low_label], high_label: [el.high_label],
+                start_date: [el.start_date], xp: [el.xp_reward], anonymous: [el.anonymous],
+                type: [].slice.call(form.querySelectorAll('input[name="type"]'))
+            };
+            Object.keys(controls).forEach(function (field) {
+                controls[field].forEach(function (control) { control.disabled = isLocked(field); });
+            });
+            if (lockedNote) lockedNote.hidden = locked.length === 0;
         }
 
         function optionFor(node) {
@@ -1936,7 +1967,7 @@
 
         function move(o, to) {
             var from = options.indexOf(o);
-            if (to < 0 || to >= options.length || to === from) return;
+            if (isLocked('options') || to < 0 || to >= options.length || to === from) return;
             options.splice(from, 1);
             options.splice(to, 0, o);
             renderOptions(o.uid);
@@ -2079,6 +2110,8 @@
         // ------------------------------------------------ Load
         function load(poll, nextMode) {
             mode = nextMode;
+            editingId = mode === 'edit' && poll ? poll.id : null;
+            locked = mode === 'edit' && poll && poll.locked ? poll.locked : [];
             modal.querySelector('#gmf-modal-poll-title').textContent = MODES[mode].title;
             modal.querySelector('#gmf-modal-poll-subtitle').textContent = MODES[mode].subtitle;
             saveBtn.textContent = MODES[mode].button;
@@ -2098,6 +2131,7 @@
             clearAll();
             renderOptions();
             renderMax(poll && poll.max_selections ? poll.max_selections : '');
+            applyLocks();
             showSections();
             renderPreview();
         }
@@ -2165,7 +2199,7 @@
         // Drag to reorder (native HTML5 drag and drop, started from the handle).
         list.addEventListener('mousedown', function (event) {
             var handle = event.target.closest('[data-gmf-poll-drag]');
-            if (handle) handle.closest('.gmf-poll-choice').setAttribute('draggable', 'true');
+            if (handle && !isLocked('options')) handle.closest('.gmf-poll-choice').setAttribute('draggable', 'true');
         });
         document.addEventListener('mouseup', function () {
             if (dragging) return;
@@ -2198,10 +2232,47 @@
             renderPreview();
         });
 
+        // Server field errors -> the editor's fields (the server validates everything again).
+        var FIELD_CONTROLS = {
+            question: [el.question], type: [null, 'gmf-poll-type-error'], options: [null, 'gmf-poll-options-error'],
+            max_selections: [el.max_selections], low_label: [el.low_label], high_label: [el.high_label],
+            start_date: [el.start_date], end_date: [el.end_date], xp: [el.xp_reward]
+        };
+
+        var saving = false;
         saveBtn.addEventListener('click', function () {
-            if (!validate()) return;
-            demoSave(MODES[mode].toast);
-            window.Gamification.closeModal(modal);
+            if (saving || !validate()) return;
+            var t = type();
+            var fields = {
+                op: 'save', id: editingId, question: el.question.value.trim(), description: el.description.value.trim(), type: t,
+                options: JSON.stringify(t === 'rating_scale' ? [] : options.map(function (o) { return o.text.trim(); })),
+                max_selections: t === 'multiple_choice' ? el.max_selections.value : '',
+                low_label: el.low_label.value.trim(), high_label: el.high_label.value.trim(),
+                start_date: el.start_date.value, end_date: el.end_date.value, xp: el.xp_reward.value,
+                anonymous: el.anonymous.checked, show_results: el.show_results.checked
+            };
+            saving = true;
+            saveBtn.disabled = true;
+            catalogPost(card, fields).then(function (result) {
+                saving = false;
+                saveBtn.disabled = false;
+                var body = result.body || {};
+                if (body.ok) {
+                    window.Gamification.closeModal(modal);
+                    document.dispatchEvent(new CustomEvent('gmf:polls-updated', { detail: body }));
+                    window.Gamification.toast({ type: 'success', title: body.message || MODES[mode].toast });
+                    return;
+                }
+                var first = null;
+                Object.keys(body.fields || {}).forEach(function (field) {
+                    var target = FIELD_CONTROLS[field];
+                    if (!target) return;
+                    setError(target[0], body.fields[field], target[1]);
+                    if (!first) first = target[0];
+                });
+                if (first) first.focus();
+                catalogFailed(result, mode === 'edit' ? 'Poll not saved' : 'Poll not created');
+            });
         });
 
         load(null, 'create');

@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Concurrency worker for the M5 grant, M6 rule, Phase 4A LMS event and Phase 5A challenge tests: runs ONE
+ * Concurrency worker for the M5 grant, M6 rule, Phase 4A LMS event, Phase 5A challenge and Phase 5B poll tests: runs ONE
  * BadgeService / AchievementService / RuleEngine call (or one Forma event through the bridge, or one event worker run) on its own Forma driver connection, in its own
  * process, and prints the result as JSON. Arguments: <kind> <database>
  * <tenant|enterprise> <start unix time (float)> <operation JSON>. All
@@ -47,6 +47,26 @@ try {
         $processor = new \Plugin\Gamification\Integration\OutboxProcessor($db->withScope(TenantScope::forTenant(null)), static fn(Db $s): RuleEngine => new RuleEngine($s, null, new \DateTimeZone('UTC')), static function (): void {
         }, null, [], null, [\Plugin\Gamification\Services\EventSubscribers::class, 'for']);
         echo json_encode(['ok' => true, 'stats' => $id === null ? null : $processor->processIds([$id])]);
+        exit;
+    }
+    if ($op['type'] === 'poll_vote' || $op['type'] === 'poll_close') {
+        // Phase 5B: one learner response (PollResponseService) or one admin Close, at a pinned LMS time (UTC).
+        $clock = static fn(): \DateTimeImmutable => new \DateTimeImmutable($op['now'], new \DateTimeZone('UTC'));
+        try {
+            if ($op['type'] === 'poll_close') {
+                (new \Plugin\Gamification\Services\PollCatalogService($db, $clock, new \DateTimeZone('UTC')))->close($op['poll'], 1);
+                echo json_encode(['ok' => true, 'status' => 'closed']);
+                exit;
+            }
+            $deliver = static function (Db $scoped, array $ids): void {
+                (new \Plugin\Gamification\Integration\OutboxProcessor($scoped->withScope(TenantScope::forTenant(null)), static fn(Db $s): RuleEngine => new RuleEngine($s, null, new \DateTimeZone('UTC')), static function (): void {
+                }, null, [], null, [\Plugin\Gamification\Services\EventSubscribers::class, 'for']))->processIds($ids);
+            };
+            $result = (new \Plugin\Gamification\Services\PollResponseService($db, new \Plugin\Gamification\Services\TerminologyService('XP', 'XP'), $clock, new \DateTimeZone('UTC'), $deliver))->respond($op['poll'], $op['user'], $op['answer']);
+            echo json_encode(['ok' => true, 'status' => $result['status'], 'my_vote' => $result['card']['my_vote']]);
+        } catch (\Plugin\Gamification\Catalog\CatalogException $e) {
+            echo json_encode(['ok' => false, 'code' => $e->status(), 'error' => $e->getMessage()]);
+        }
         exit;
     }
     if ($op['type'] === 'join') {

@@ -158,9 +158,56 @@ class GamificationLmsController extends LmsController
         $this->render('leaderboard', $this->learnerContext('leaderboard') + GamificationMockData::learnerLeaderboard($query));
     }
 
+    /**
+     * Polls (Phase 5B): the learner's real polls (PollResponseService). POST
+     * op=vote records the signed-in learner's response - CSRF-checked, one
+     * per poll, validated against the poll's own options / scale - and
+     * answers JSON with the card re-rendered. Rewards are never paid here:
+     * the stored response's poll.completed goes through the event outbox.
+     */
     public function polls()
     {
-        $this->render('polls', $this->learnerContext('polls') + GamificationMockData::learnerPolls());
+        if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST') {
+            try {
+                $input = \Plugin\Gamification\Infrastructure\RequestGuard::current()->learnerWrite();
+                $input->enum('op', ['vote']);
+                $raw = $input->raw();
+                $result = $this->pollService()->respond($input->int('id', 1), $this->userId(), ['options' => $raw['options'] ?? null, 'rating' => $raw['rating'] ?? null]);
+                $this->json(200, [
+                    'ok' => true,
+                    'status' => $result['status'],
+                    'message' => $result['status'] === 'recorded' ? 'Vote submitted' : 'You already voted in this poll.',
+                    'card' => ['xp_reward' => $result['card']['xp_reward'], 'reward_label' => $result['card']['reward_label']],
+                    'html' => self::pollCard($result['card']),
+                ]);
+            } catch (\Plugin\Gamification\Infrastructure\GuardException $e) {
+                $this->json($e->status(), $e->toArray());
+            } catch (\Plugin\Gamification\Catalog\CatalogException $e) {
+                $this->json($e->status(), $e->toArray());
+            } catch (\Throwable $e) {
+                error_log('[Gamification] Poll vote failed: ' . $e->getMessage());
+                $this->json(500, ['ok' => false, 'error' => 'Your vote could not be saved. Please try again.']);
+            }
+        }
+        $this->render('polls', $this->learnerContext('polls') + $this->pollService()->board($this->userId()) + ['csrfToken' => (string)\Util::getSignature()]);
+    }
+
+    private function pollService(): \Plugin\Gamification\Services\PollResponseService
+    {
+        return new \Plugin\Gamification\Services\PollResponseService(Db::current(), TerminologyService::current());
+    }
+
+    /** One poll card, rendered by the same partial as the page. */
+    private static function pollCard(array $card): string
+    {
+        require_once _plugins_ . '/Gamification/Features/appLms/views/gamification/partials/_poll-card.php';
+        ob_start();
+        try {
+            gmf_poll_card($card);
+        } finally {
+            $html = (string)ob_get_clean();
+        }
+        return $html;
     }
 
     public function quizzes()

@@ -66,6 +66,22 @@ Phase 5A (challenges) adds:
   - Hub, Overview and admin figures from the domain; tenant isolation;
   - concurrency (`Support/grant-worker.php`, operations `challenge` and `join`): one learner's simultaneous qualifying events, four learners racing for one winner slot, and simultaneous joins.
 
+Phase 5B (polls) adds:
+- `unit`:
+  - `PollTypesTest`: types, the results arithmetic (respondents as the denominator; no figures without responses), state at the window boundaries;
+  - `PollArchitectureTest`: no controller / view / script pays XP or stores responses; the response and `poll.completed` share one locked transaction; the participation reward goes through RewardEngine with a deterministic key; tenant-scoped SQL, responses never changed, results aggregated in the database; the Polls pages use the poll services.
+- `infrastructure` (`PollIntegrationTestCase`, MySQL / MariaDB / SQL Server):
+  - Poll Builder persistence for each type, field-by-field validation, the admin handler security matrix (another tenant's id is 404);
+  - edit before responses (options replaced) and after (locked fields refused, options untouched), delete vs archive;
+  - single choice / multiple answers / rating validation against the poll's own options and scale, including another poll's and another tenant's options;
+  - one response per learner (repeat = "already"), the response and its event committing or rolling back together (a database trigger makes the outbox insert fail);
+  - availability at the window boundaries in Europe/Rome across DST, closed / scheduled polls, learners of another tenant;
+  - results and their visibility rules; rewards (participation XP, rule XP / badge / both, none), forged events, a failing reward retried and paid once;
+  - frequency by response time (23:59:59 processed after midnight); a Challenge on `poll.completed`;
+  - tenants and Enterprise (`tenant_id IS NULL`) isolation; the Overview participation KPI;
+  - concurrency (`Support/grant-worker.php`, operations `poll_vote` and `poll_close`): four simultaneous submissions of one learner, and an admin closing the poll while five learners vote.
+- `PollPerformanceTestCase` (`GMF_PERF=1`): results over 10,000 responses per poll.
+
 Performance measurement (`MysqlLmsEventPerformanceTest`, `MssqlLmsEventPerformanceTest`) is skipped unless `GMF_PERF=1`. It prints the queries, writes and time Gamification adds per LMS event. It also measures 1,000 enrolments in one LMS transaction (what the request pays to queue them, and what the worker pays to drain them) and a 10,000-event queue (claim, health, one bounded worker run):
 
 ```bash

@@ -446,7 +446,7 @@ CREATE TABLE IF NOT EXISTS learning_gamification_leaderboard_cache (
     KEY gmf_leaderboard_cache_tenant (tenant_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- learning_gamification_polls: Polls: single_choice, multiple_choice (max_selections) or rating_scale (scale_min..scale_max).
+-- learning_gamification_polls: Polls: single_choice, multiple_choice (max_selections) or rating_scale (scale_min..scale_max, optional end labels).
 CREATE TABLE IF NOT EXISTS learning_gamification_polls (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenant_id INT NULL,
@@ -456,6 +456,8 @@ CREATE TABLE IF NOT EXISTS learning_gamification_polls (
     max_selections INT NULL,
     scale_min INT NULL,
     scale_max INT NULL,
+    rating_low_label VARCHAR(64) NULL,
+    rating_high_label VARCHAR(64) NULL,
     start_at DATETIME NULL,
     end_at DATETIME NULL,
     xp_reward INT NOT NULL DEFAULT 0,
@@ -497,6 +499,7 @@ CREATE TABLE IF NOT EXISTS learning_gamification_poll_responses (
     ledger_id BIGINT NULL,
     UNIQUE KEY gmf_poll_responses_once (poll_id, user_id),
     KEY gmf_poll_responses_user (user_id, submitted_at),
+    KEY gmf_poll_responses_rating (poll_id, rating),
     KEY gmf_poll_responses_tenant (tenant_id),
     CONSTRAINT gmf_fk_poll_responses_poll FOREIGN KEY (poll_id) REFERENCES learning_gamification_polls (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -624,6 +627,14 @@ SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_proce
 PREPARE gmf_stmt FROM @gmf_sql;
 EXECUTE gmf_stmt;
 DEALLOCATE PREPARE gmf_stmt;
+SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_polls ADD COLUMN rating_low_label VARCHAR(64) NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_polls' AND column_name = 'rating_low_label');
+PREPARE gmf_stmt FROM @gmf_sql;
+EXECUTE gmf_stmt;
+DEALLOCATE PREPARE gmf_stmt;
+SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_polls ADD COLUMN rating_high_label VARCHAR(64) NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_polls' AND column_name = 'rating_high_label');
+PREPARE gmf_stmt FROM @gmf_sql;
+EXECUTE gmf_stmt;
+DEALLOCATE PREPARE gmf_stmt;
 SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_levels ADD UNIQUE KEY gmf_levels_threshold (tenant_uq, min_xp)', 'DO 0') FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_levels' AND index_name = 'gmf_levels_threshold');
 PREPARE gmf_stmt FROM @gmf_sql;
 EXECUTE gmf_stmt;
@@ -637,6 +648,10 @@ PREPARE gmf_stmt FROM @gmf_sql;
 EXECUTE gmf_stmt;
 DEALLOCATE PREPARE gmf_stmt;
 SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_processed_events ADD KEY gmf_processed_rule_time (rule_id, user_id, occurred_at)', 'DO 0') FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_processed_events' AND index_name = 'gmf_processed_rule_time');
+PREPARE gmf_stmt FROM @gmf_sql;
+EXECUTE gmf_stmt;
+DEALLOCATE PREPARE gmf_stmt;
+SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_poll_responses ADD KEY gmf_poll_responses_rating (poll_id, rating)', 'DO 0') FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_poll_responses' AND index_name = 'gmf_poll_responses_rating');
 PREPARE gmf_stmt FROM @gmf_sql;
 EXECUTE gmf_stmt;
 DEALLOCATE PREPARE gmf_stmt;

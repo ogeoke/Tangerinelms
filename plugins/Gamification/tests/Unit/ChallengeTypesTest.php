@@ -28,7 +28,8 @@ final class ChallengeTypesTest extends TestCase
             $this->assertTrue(ChallengeTypes::isTrigger($event), $event);
         }
         $this->assertFalse(ChallengeTypes::isTrigger(EventRegistry::CHALLENGE_COMPLETED), 'a challenge never counts challenge completions');
-        $this->assertFalse(ChallengeTypes::isTrigger('poll.completed'));
+        $this->assertTrue(ChallengeTypes::isTrigger('poll.completed'), 'poll responses are real since Phase 5B');
+        $this->assertFalse(ChallengeTypes::isTrigger('quiz.completed'), 'quiz events are not connected yet');
         $this->assertFalse(ChallengeTypes::isTrigger('manual.adjustment'));
         $this->assertSame([], array_diff(ChallengeTypes::SCORE_TRIGGERS, ChallengeTypes::TRIGGERS));
         foreach (ChallengeTypes::SCORE_TRIGGERS as $event) {

@@ -90,7 +90,8 @@ final class RuleArchitectureTest extends TestCase
         // Nor does anything else outside the engine itself, except the LMS
         // event bridge (Phase 4A), which composes the request's pipeline.
         foreach (self::files(['src'], ['php']) as $path => $code) {
-            if (!in_array($path, ['src/Services/RuleEngine.php', 'src/Integration/Forma/FormaEventBridge.php'], true)) {
+            // InlineDelivery (Phase 5B) composes the same pipeline for events the plugin queues itself (poll responses).
+            if (!in_array($path, ['src/Services/RuleEngine.php', 'src/Integration/Forma/FormaEventBridge.php', 'src/Integration/InlineDelivery.php'], true)) {
                 $this->assertStringNotContainsString('new RuleEngine', $code, $path);
                 $this->assertStringNotContainsString('RuleEngine::current', $code, $path);
             }
@@ -117,7 +118,7 @@ final class RuleArchitectureTest extends TestCase
             'src/Integration/Forma/CertificateEarnedEventAdapter.php' => ['certificate.earned'],
             'src/Integration/Forma/CompetencyEarnedEventAdapter.php' => ['competency.earned'],
             // The registry events a challenge can count (ChallengeTypesTest checks each is a registry trigger).
-            'src/Challenges/ChallengeTypes.php' => ['course.completed', 'course.enrolled', 'lo.completed', 'test.completed', 'test.passed', 'certificate.earned', 'competency.earned', 'user.login'],
+            'src/Challenges/ChallengeTypes.php' => ['course.completed', 'course.enrolled', 'lo.completed', 'test.completed', 'test.passed', 'certificate.earned', 'competency.earned', 'user.login', 'poll.completed'],
         ];
         $found = [];
         foreach (self::files(['src', 'Features'], ['php']) + self::files(['assets/js'], ['js']) as $path => $code) {

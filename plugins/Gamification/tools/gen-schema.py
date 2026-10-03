@@ -194,9 +194,10 @@ table('leaderboard_cache', 'Optional materialised standings. scope_id = 0 for th
          ('gmf_lb_cache_rank', ['tenant_id', 'period_type', 'period_key', 'scope_type', 'scope_id', 'rank_position'], False, None)])
 
 # ---------------------------------------------------------------- polls
-table('polls', 'Polls: single_choice, multiple_choice (max_selections) or rating_scale (scale_min..scale_max).', [
+table('polls', 'Polls: single_choice, multiple_choice (max_selections) or rating_scale (scale_min..scale_max, optional end labels).', [
     col('id', 'pk'), T(), col('question', 'str255', False), col('description', 'str500'),
     col('poll_type', 'str24', False, "'single_choice'"), col('max_selections', 'int'), col('scale_min', 'int'), col('scale_max', 'int'),
+    col('rating_low_label', 'str64'), col('rating_high_label', 'str64'),
     col('start_at', 'datetime'), col('end_at', 'datetime'), col('xp_reward', 'int', False, 0),
     col('is_anonymous', 'smallint', False, 0), col('show_results', 'smallint', False, 1), col('status', 'str16', False, "'draft'"),
     col('closed_at', 'datetime'), col('closed_by', 'int')] + audit_cols(),
@@ -211,7 +212,8 @@ table('poll_responses', 'One submission per learner per poll (unique), for every
     col('id', 'pk'), T(), col('poll_id', 'int', False), col('user_id', 'int', False), col('rating', 'int'),
     col('submitted_at', 'datetime', False, NOW), col('ledger_id', 'bigint')],
     idx=[('gmf_poll_responses_once', ['poll_id', 'user_id'], True, None),
-         ('gmf_poll_responses_user', ['user_id', 'submitted_at'], False, None)],
+         ('gmf_poll_responses_user', ['user_id', 'submitted_at'], False, None),
+         ('gmf_poll_responses_rating', ['poll_id', 'rating'], False, None)],
     fks=[('gmf_fk_poll_responses_poll', 'poll_id', 'polls')])
 
 table('poll_response_options', 'Options chosen in a response (several for multiple_choice).', [
@@ -333,9 +335,10 @@ MSSQL_NOTE = """--
 # above already has them on a fresh install; these guarded statements add them
 # to tables created by an earlier version and do nothing otherwise.
 ADDED_COLUMNS = [('user_badges', [('grant_seq', 'int', False, 1), ('grant_key', 'hash64', True, None)]),
-                 ('processed_events', [('occurred_at', 'datetime', True, None)])]
+                 ('processed_events', [('occurred_at', 'datetime', True, None)]),
+                 ('polls', [('rating_low_label', 'str64', True, None), ('rating_high_label', 'str64', True, None)])]
 ADDED_INDEXES = [('levels', 'gmf_levels_threshold'), ('user_badges', 'gmf_user_badges_seq'), ('user_badges', 'gmf_user_badges_key'),
-                 ('processed_events', 'gmf_processed_rule_time')]
+                 ('processed_events', 'gmf_processed_rule_time'), ('poll_responses', 'gmf_poll_responses_rating')]
 
 # SHA-256 keys looked up by equality (hash64): CHAR(64) on MySQL, NVARCHAR(64)
 # on SQL Server. The plugin sends strings to SQL Server as NVARCHAR literals;

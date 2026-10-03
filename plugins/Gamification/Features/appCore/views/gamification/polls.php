@@ -19,11 +19,12 @@ include __DIR__ . '/partials/_page-open.php';
 
 // Search, filters, sort and the row menus are client-side (initPollsTable
 // in gamification-admin.js); every row carries its poll as JSON from
-// GamificationMockData::pollCatalog(). Phase 2 - nothing is persisted.
-$formatDate = static fn(string $date): string => date('d M Y', strtotime($date));
+// PollPresenter::rows() (Phase 5B: real polls and results). Save, Close and
+// Delete post to this page's own route; the server answers with the rows
+// re-rendered (partials/_poll-rows.php).
 $pollCount = count($polls);
 ?>
-<section class="gmf-card gmf-manage-card gmf-polls-card" aria-label="Polls">
+<section class="gmf-card gmf-manage-card gmf-polls-card" aria-label="Polls" data-gmf-polls-card data-gmf-catalog-endpoint="index.php?r=adm/gamification/polls" data-gmf-csrf="<?= gmf_e($csrfToken) ?>">
     <div class="gmf-manage-card__tools gmf-list-toolbar">
         <label class="gmf-search-field">
             <i data-lucide="search" aria-hidden="true"></i>
@@ -58,42 +59,7 @@ $pollCount = count($polls);
             </tr>
             </thead>
             <tbody>
-            <?php foreach ($polls as $poll): ?>
-                <tr data-gmf-poll-row data-gmf-poll="<?= gmf_e(json_encode($poll)) ?>">
-                    <td data-label="Poll" class="gmf-polls-table__poll">
-                        <div class="gmf-cell-stack">
-                            <strong><?= gmf_e($poll['question']) ?></strong>
-                            <?php if ($poll['description'] !== ''): ?><span><?= gmf_e($poll['description']) ?></span><?php endif; ?>
-                        </div>
-                        <span class="gmf-chip gmf-polls-table__type"><i data-lucide="<?= gmf_e(['single_choice' => 'circle-dot', 'multiple_choice' => 'list-checks', 'rating_scale' => 'star'][$poll['type']]) ?>" aria-hidden="true"></i> <?= gmf_e($poll['type_label']) ?></span>
-                        <?php if ($poll['anonymous']): ?><span class="gmf-chip gmf-polls-table__anon"><i data-lucide="eye-off" aria-hidden="true"></i> Anonymous</span><?php endif; ?>
-                    </td>
-                    <td data-label="Options" class="gmf-polls-table__options">
-                        <ul class="gmf-poll-bars" aria-label="Results">
-                            <?php foreach ($poll['results'] as $result): ?>
-                                <li>
-                                    <span class="gmf-poll-bars__label"><span><?= gmf_e($result['label']) ?></span><span><?= (int)$result['pct'] ?>%</span></span>
-                                    <span class="gmf-poll-bars__track" aria-hidden="true"><span class="gmf-poll-bars__fill" style="width:<?= (int)$result['pct'] ?>%"></span></span>
-                                </li>
-                            <?php endforeach; ?>
-                        </ul>
-                        <?php if ($poll['average'] !== null): ?><p class="gmf-polls-table__avg">Average <?= number_format($poll['average'], 1) ?> / <?= (int)$poll['rating']['max'] ?></p><?php endif; ?>
-                    </td>
-                    <td data-label="Votes" class="gmf-cell-figure"><?= number_format($poll['votes']) ?></td>
-                    <td data-label="Reward" class="gmf-cell-figure">+<?= (int)$poll['xp_reward'] ?> XP</td>
-                    <td data-label="Window" class="gmf-muted-ink gmf-polls-table__window"><?= gmf_e($formatDate($poll['start_date'])) ?> &ndash; <?= gmf_e($formatDate($poll['end_date'])) ?></td>
-                    <td data-label="Status" data-gmf-poll-status><?= gmf_poll_status_chip($poll['status']) ?></td>
-                    <td data-label="Actions" class="gmf-table__actions-col">
-                        <div class="gmf-table-actions">
-                            <button type="button" class="gmf-btn gmf-btn--ghost gmf-btn--sm" data-gmf-open-modal="gmf-modal-poll" aria-label="Edit poll: <?= gmf_e($poll['question']) ?>">Edit</button>
-                            <div class="gmf-row-menu-wrap">
-                                <button type="button" class="gmf-btn gmf-btn--ghost gmf-btn--sm gmf-btn--icon" data-gmf-row-menu-trigger aria-haspopup="true" aria-expanded="false" aria-label="More actions for poll: <?= gmf_e($poll['question']) ?>"><i data-lucide="ellipsis-vertical" aria-hidden="true"></i></button>
-                                <ul class="dropdown-menu gmf-row-menu" role="menu" aria-label="More actions" data-gmf-poll-menu></ul>
-                            </div>
-                        </div>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
+            <?php include __DIR__ . '/partials/_poll-rows.php'; ?>
             </tbody>
         </table>
     </div>
@@ -111,7 +77,9 @@ $pollCount = count($polls);
 // poll type (single choice / multiple answers / rating scale - it replaces
 // the old "Allow multiple selections" switch), the options list or rating
 // labels, validation and the preview live in initPollEditor
-// (gamification-admin.js); Save shows the demo toast - nothing is persisted.
+// (gamification-admin.js); Save posts to the server, which validates
+// everything again (PollCatalogService) and locks what learners answered once
+// a poll has responses.
 gmf_modal_open('gmf-modal-poll', 'Create Poll', 'Create a lightweight question to encourage learner participation.', 'xl', 'gmf-modal--poll-editor', ['static' => true]);
 ?>
 <form class="gmf-poll-editor" data-gmf-poll-form novalidate data-max-options="6" data-option-max="100">
@@ -132,6 +100,7 @@ gmf_modal_open('gmf-modal-poll', 'Create Poll', 'Create a lightweight question t
                 <small class="gmf-char-count" id="gmf-poll-description-count" data-gmf-poll-count="description">0 / 500</small>
             </div>
         </div>
+        <p class="gmf-cb-notice" data-gmf-poll-locked-note role="status" hidden>Learners have already responded to this poll, so what they answered can no longer change. You can still edit the description, the end date and whether results are shown.</p>
         <fieldset class="gmf-field gmf-poll-types" aria-describedby="gmf-poll-type-error">
             <legend class="gmf-field-label">Poll type <span class="gmf-required" aria-hidden="true">*</span></legend>
             <div class="gmf-poll-types__grid">

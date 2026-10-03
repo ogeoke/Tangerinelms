@@ -84,14 +84,14 @@ Other shared UI, all **COMPLETE**:
 
 | Screen | Approved UI (what the screen does) | Data | Actions today | Status |
 |---|---|---|---|---|
-| Overview | 8 KPI cards: Active learners, Total XP awarded, Badges awarded, Achievements unlocked, Active challenges, Challenge completions, Poll participation, Quiz participation. Sections: XP awarded over time (Chart.js, period selector), Most triggered rules, Most earned badges, Recent gamification activity, Top learners. | **Real (M5):** Badges awarded, Achievements unlocked (per period, real trends) and Most earned badges. **Real (Phase 5A):** Active challenges (running now), Challenge completions (per period, real trends). **Mock:** the other KPIs, the chart, activity, top learners | Read-only | PARTIAL |
+| Overview | 8 KPI cards: Active learners, Total XP awarded, Badges awarded, Achievements unlocked, Active challenges, Challenge completions, Poll participation, Quiz participation. Sections: XP awarded over time (Chart.js, period selector), Most triggered rules, Most earned badges, Recent gamification activity, Top learners. | **Real (M5):** Badges awarded, Achievements unlocked (per period, real trends) and Most earned badges. **Real (Phase 5A):** Active challenges (running now), Challenge completions (per period, real trends). **Real (Phase 5B):** Poll participation (responses per period). **Mock:** the other KPIs, the chart, activity, top learners | Read-only | PARTIAL |
 | Rules | List + WHEN/IF/THEN builder with live summary, frequency policies | **Real** (tenant-aware) | Create / edit / duplicate / enable / disable / delete-if-never-rewarded; builder driven by `EventRegistry` | **COMPLETE (M6)**. Evaluated on real LMS events since Phase 4A |
 | Levels | CRUD modal, icon picker, paging, move up/down | **Real** (tenant-aware) | Create / edit / enable / disable / move / delete-if-safe, saved server-side (`manage` + CSRF, audited). Order = threshold; number = position; learner levels re-projected on every change | **COMPLETE (M5)** |
 | Badges | Catalog, editor, category/rarity, criteria, artwork | **Real** (tenant-aware) | Create / edit / enable / disable / delete-if-unused, artwork upload (PNG / JPEG / WebP, validated and re-encoded), summary cards from real grants | **COMPLETE (M5)**. Criteria lists the tenant's real rules (M6) |
 | Achievements | Catalog, progress types, scope, linked badge | **Real** (tenant-aware) | Create / edit / enable / disable / delete-if-unused; linked badge / level must be the tenant's own | **COMPLETE (M5)** as a catalog. Course-specific scopes and progress evaluation arrive with M6+ |
 | Challenges | List, 7-step builder, participants | **Real (Phase 5A)**: tenant catalog, summary cards, participants | Create, edit (locked fields once learners take part), duplicate, enable / disable, end early; no delete | **COMPLETE (Phase 5A)** |
 | Leaderboards | Config panel + standings preview + contextual export menu | Mock | Save and export are demo toasts; no file is produced | UI COMPLETE / BACKEND PENDING |
-| Polls | List with type chips, results drawer. Builder (see §23): type (Single choice / Multiple answers / Rating scale 1–5), question, optional description, dynamic options, drag or Alt+↑/↓ reordering, start/end date, XP reward, anonymous voting, show results to learners, live learner preview | Mock (`pollCatalog`, `POLL_TYPES`) | Demo save/close/delete | UI COMPLETE / BACKEND PENDING. **No poll type is persisted or processed server-side.** |
+| Polls | List with type chips, results drawer. Builder (see §23): type (Single choice / Multiple answers / Rating scale 1–5), question, optional description, dynamic options, drag or Alt+↑/↓ reordering, start/end date, XP reward, anonymous voting, show results to learners, live learner preview | **Real (Phase 5B)**: tenant polls, database-aggregated results | Create, edit (locked once answered), duplicate, close, delete (archives a poll with responses) | **COMPLETE (Phase 5B)** |
 | Quizzes | List, builder (questions, pass score, attempts, XP, perfect bonus), admin preview | Mock | Demo save/activate/close/delete | UI COMPLETE / BACKEND PENDING |
 | Learners | Directory + per-learner profile. Award/deduct XP and award/revoke badge/achievement modals (reason required) | Mock; every profile is embedded in the page | Demo only; no ledger, no audit | UI COMPLETE / BACKEND PENDING |
 | Activity / Transactions | Admin XP/reward ledger, inspect drawer, contextual CSV | Mock | CSV is built **client-side** from mock rows. Reverse is not wired. | UI COMPLETE / BACKEND PENDING |
@@ -108,7 +108,7 @@ Other shared UI, all **COMPLETE**:
 | Badges | Grid/list gallery, All/Earned/Recently earned/Locked, detail | **Real (M5)**: the learner's grants (×N for repeatable badges), artwork, locked badges without invented progress | View mode kept in `localStorage` (a UI preference only) | **COMPLETE (M5)** |
 | Challenges | Active/Upcoming/Completed cards, progress, join | **Real (Phase 5A)**: server-built cards, progress from counted LMS events | Join (CSRF-checked POST); progress only from the event outbox | **COMPLETE (Phase 5A)** |
 | Leaderboard | Period × scope, search, paging, "you" row | Mock (server-side filter/paging over mock rows) | Filters work | UI COMPLETE / BACKEND PENDING |
-| Polls | Poll cards for all three types; results bars after voting, if results are shown | Mock | Vote changes the page only; double-submit guarded client-side | UI COMPLETE / BACKEND PENDING |
+| Polls | Poll cards for all three types; results bars after voting, if results are shown | **Real (Phase 5B)**: server-built cards; results only when the poll shares them, after voting or once closed | Vote (CSRF-checked POST; one response per learner, enforced by the database) | **COMPLETE (Phase 5B)** |
 | Quizzes | **Engagement cards**, not LMS test objects: stats, attempts, best score, pass mark, XP + perfect bonus. Modal Quiz Runner and results. | Mock | Scored **in the browser** | UI COMPLETE / BACKEND PENDING. **SECURITY GAP, NOT FIXED:** each quiz's `questions` array, including `correct`, is written into a `<script type="application/json">` block in `appLms/views/gamification/quizzes.php`. The score, pass/fail, XP and perfect bonus are computed in `gamification-learner.js`. Server-side scoring is Phase 6 work (§24, §45). |
 | Activity | Learner's own reward history. Filters: All · XP · Badges · Achievements · Levels · Challenges · Quizzes · Polls. Search. Each entry has an icon, title, description/context, reward/XP where applicable, and a timestamp. "Load more". | Mock `learnerActivity()` (server-side filter/search/limit over mock rows) | Load more | UI COMPLETE / BACKEND PENDING. Not the admin ledger (§12). |
 
@@ -126,7 +126,7 @@ Other shared UI, all **COMPLETE**:
 | Challenge join / progress / winners | COMPLETE (Phase 5A): Join, progress from outbox events, ranked race-safe completions, `challenge.completed` → rules + intrinsic reward |
 | Streaks | NOT STARTED; break detection BLOCKED |
 | Leaderboard ranking | NOT STARTED (sorted mock arrays) |
-| Poll voting (all 3 types), double-vote protection | NOT STARTED (in-page only) |
+| Poll voting (all 3 types), double-vote protection | COMPLETE (Phase 5B): server-validated responses, unique per learner, `poll.completed` through the outbox |
 | Quiz attempts, attempt limits, scoring, perfect bonus | NOT STARTED; answers exposed client-side |
 | Learner Activity / admin Transactions read path | NOT STARTED (mock) |
 | Celebration notifications | NOT STARTED (toast UI only) |
@@ -792,7 +792,7 @@ Phase 2 was widened in practice. Besides the shell, it produced the complete app
 | **3** | **Backend Foundation — Schema, Tenant-Aware Data Layer, Reward Engine & Rule Engine Core** *(current, §46)* | **IN PROGRESS**: M0 and M1 COMPLETE (`ce840eea6`), M2 COMPLETE (`19cd43a92`), M3 COMPLETE (`fcf5af426`), M4 COMPLETE (`ec19aa114`), M5 COMPLETE (`123d5110e`), M6 COMPLETE (`b38ebfba5`), installer fix COMPLETE (`84f422442`), Phase 4A COMPLETE, Phase 4B (event coverage & reliability hardening) IN PROGRESS, M7–M10 NOT STARTED | 2 | Full schema (both drivers). Autoloader. Tenant-scoped data layer. `manage` + CSRF write guards. Settings/terminology persistence. Reward Engine (immutable ledger, balances, levels, badges, achievements, idempotency, reversals, audit, notification enqueue). Rule repository, `ConditionEvaluator`, `RuleEngine`, frequency/cooldown/max-per-learner. Persisted Levels/Badges/Achievements/Rules admin. Learners manual adjustments. XP/level/badge/achievement read paths and matching Reports on real data. PHPUnit from the first milestone. |
 | 4 | LMS Event Integration | NOT STARTED | 3 | Thin `Event.php` listeners → payload normalisation → `RuleEngine` → `RewardEngine`. Event Log capture. Achievement progress from events. Listener failure isolation. Replay/duplicate tests against real LMS actions. |
 | 5 | Challenges & Streaks | Challenges **COMPLETE (Phase 5A)**; streak service NOT STARTED, streak job **BLOCKED** (§41 #8) | 3, 4 | Challenge persistence and lifecycle, join/progress, race-safe winners, streak log, streak-break job |
-| 6 | Polls & Gamification Quizzes | NOT STARTED | 3 (4 optional) | Poll and quiz persistence, server-side vote and attempt integrity, server-side scoring (answers never sent to client), participation XP and perfect bonus through the Reward Engine |
+| 6 | Polls & Gamification Quizzes | Polls **COMPLETE (Phase 5B)**; Quizzes NOT STARTED | 3 (4 optional) | Poll and quiz persistence, server-side vote and attempt integrity, server-side scoring (answers never sent to client), participation XP and perfect bonus through the Reward Engine |
 | 7 | Leaderboards at scale | NOT STARTED (basic ledger-based ranking arrives in Phase 3) | 3 | Period/scope ranking from ledger, "always show me", privacy/anonymise, department and course scope, optional `leaderboard_cache`, load testing, server-side standings export |
 | 8 | Notifications delivery & Dashboard Widget | NOT STARTED, widget **BLOCKED** (§13) | 3–6 | Rows are already enqueued by the Phase 3 Reward Engine. This phase adds the polling endpoint, race-safe mark-shown, celebration toasts and the real LMS-homepage widget. |
 | 9 | Tenant Verification, Security & Performance Hardening | NOT STARTED | all | Cross-tenant tests, CSRF/permission audit, index review, large-dataset tests, MySQL + MSSQL regression, mock-data retirement, translation strings |
@@ -2589,7 +2589,7 @@ The first run left 3 survivors (the stale worker, a failed rule, the inline limi
 - **Events raised before `BOOT_HOOKS`** (Kerberos auto-login) are still not seen (4B).
 - **Clock skew.** The lease and backoff use the PHP clock in UTC, so web servers and the cron host need synchronised clocks (NTP).
 
-### Phase 5A — Challenge runtime & persistence: COMPLETE (approved 2026-10-03)
+### Phase 5A — Challenge runtime & persistence: COMPLETE (approved 2026-10-03, committed `240688273`)
 
 Challenges run on real data end to end. Admins build and manage them in the approved Challenge Builder and table. Learners join, progress and complete them from trusted LMS events delivered by the Phase 4C outbox. The intrinsic reward and any rules on `challenge.completed` pay through RewardEngine / BadgeService. Poll and Quiz runtimes are **not** started.
 
@@ -2830,6 +2830,245 @@ Mutant 11 was first killed only by the source check. Without the lock, the uniqu
 - An edit had removed the Polls table actions, `initReports`, `initPollEditor` and part of `initQuizzesTable` from `gamification-admin.js` in the working tree (never committed). They were restored verbatim from `7d36ba511` and are byte-identical to it; `testEveryInitialiserCalledOnLoadIsDefined` now guards against this.
 - `useIconPicker()` had been dropped from the admin Challenges action; it is restored and verified in real Forma.
 
+### Phase 5B — Poll runtime & persistence: COMPLETE (approved 2026-10-03)
+
+Phase 5A was committed as `240688273` ("feat(gamification): implement persistent challenge runtime").
+
+Polls are now persistent and server-authoritative. Admins create, edit, close and delete them in the approved Poll Builder. Learners vote once per poll, and the server validates every answer against the poll's own options or scale. Results are aggregated by the database. A stored response emits `poll.completed` through the Phase 4C outbox, which feeds RuleEngine, the poll participation reward and Challenges. Quiz runtime is **not** started, and Reports keep their preview data (see below).
+
+#### Audit (before 5B)
+
+| Piece | State |
+|---|---|
+| Schema (`polls`, `poll_options`, `poll_responses`, `poll_response_options`) | **Persistent since M1**, unused. One question per poll; unique `(poll_id, user_id)` and `(response_id, option_id)`. Missing: the rating scale's end labels. |
+| Admin Polls list, Builder, Close, Delete, results dialog | **Mock** (`pollCatalog`, demo toasts) |
+| Learner Polls page, voting, results | **Mock** (`learnerPolls`); votes changed the page only |
+| `poll.completed` | Registered but **never emitted** ("not emitted yet") |
+| Overview "Poll participation" KPI | **Mock** value |
+| Challenges | `poll.completed` deliberately **not** a trigger (disconnected) |
+| Reports (Poll participation report, participation dataset) | **Mock**, reads `pollCatalog()` |
+| Hub | Shows no poll data |
+
+#### Model (from the approved UI)
+
+- **One question per poll.** The builder edits one question.
+- **Builder fields:**
+  - question (≤ 255) and an optional description (≤ 500);
+  - type;
+  - for choice polls: 2–6 options (≤ 100 characters, unique ignoring case, in display order) and, for Multiple answers, "Maximum selections" (no limit, or 2 up to the number of options);
+  - for rating polls: optional low / high labels (≤ 40);
+  - start and end date (the end must be after the start, and not already past on create);
+  - XP reward for participation (≥ 0);
+  - anonymous;
+  - show results to learners.
+- **Window.** Start date 00:00:00 to end date 23:59:59, inclusive, in the LMS timezone. It is stored as local DATETIME, like Challenges.
+- **States** (`PollState`):
+
+  | State | Meaning | Admin label | Learner card |
+  |---|---|---|---|
+  | active | open | Active | Active |
+  | scheduled | before the start | Scheduled | Upcoming |
+  | ended | past the end | Completed | Closed |
+  | closed | closed early by an admin | Closed | Closed |
+  | archived | deleted with history | hidden | hidden |
+
+| Type | Answer | Server rules |
+|---|---|---|
+| Single choice | exactly one option | refused: zero, two or more, duplicates, unknown ids, another poll's / another tenant's option, non-numeric values, a rating |
+| Multiple answers | one or more options | at least one; at most `max_selections` when set, otherwise up to the number of options. Refused: duplicates, unknown / foreign options, a rating. Stored in ascending option order. |
+| Rating scale | one whole number from 1 to 5 | the builder's fixed 1–5 star scale (`scale_min` 1, `scale_max` 5). Refused: 0, 6, "3.5", text, options. Stored in `poll_responses.rating`; **no fake options**. |
+
+#### Availability and one response per learner
+
+`PollResponseService::respond()` runs **one transaction holding the poll row lock**:
+1. Re-check the poll's state: active only. A scheduled, ended or closed poll gives 409; an archived or unknown poll, or another tenant's, gives 404.
+2. Check the learner belongs to this tenant (409 otherwise).
+3. Look for an earlier response. If there is one, return it as **"already"**: the first response stands and nothing changes.
+4. Validate the answer against **this** poll's options or scale.
+5. Store the response and its options.
+6. Queue `poll.completed` in the event outbox.
+
+The guarantees:
+- **Atomicity.** A rollback leaves no event, and a commit always has one. A test makes the outbox insert fail through a database trigger: the response is not stored either.
+- **One response.** The unique `(poll_id, user_id)` index is the backstop. If a concurrent request ever lost the race on it, the request reads the stored response back as "already"; no error reaches the learner.
+- **Repeat submissions.** A double click, a replay, a refresh or a concurrent request gets one response, one `poll.completed` and one reward.
+- **Close race.** An admin closing a poll takes the same row lock, so closing and voting are serialised. Votes committed before the close stand; later ones get 409.
+
+The button is disabled while the request runs (UX only).
+
+#### poll.completed
+
+| Property | Value |
+|---|---|
+| Emitted | only from a stored response, in its transaction (`raw_event gamification.poll`) |
+| Not emitted | on opening, selecting, viewing results, refreshing, or a repeat |
+| Identity | `poll.completed | learner | poll:<id> | response:<response id>` (the registry now requires the occurrence) |
+| `occurred_at` | the response time, not the processing time: a response at 23:59:59 processed after midnight counts for its own day |
+| Fields | `poll_id` and `poll_type` (a condition field for rules); **no answer content** |
+| Delivery | processed inline right after the commit (`InlineDelivery`, the same `OutboxProcessor` as LMS events), otherwise by the event worker |
+| Event Log | written when RuleEngine processes it. Outbox-level duplicates are still not Event Log rows (4C). |
+
+#### Rewards (decision)
+
+The approved builder has a **participation XP reward** (`xp_reward`), so polls have an intrinsic reward:
+- `PollRewardService`, an outbox subscriber like `ChallengeRewardService`, pays it through **RewardEngine** with the key `poll.completed | learner | poll:<id>` (the plan's one reward per poll and learner).
+- It pays only for a response that exists in this tenant for that learner and poll.
+- Rules on `poll.completed` (XP, badge, or both) run through RuleEngine as for any event.
+- No controller pays anything.
+- A failure in reward processing never undoes the response: the outbox retries, and the reward is paid once.
+
+#### Challenges
+
+`poll.completed` is now a Challenge trigger. A unit is a poll, so answering the same poll twice counts once. The flow is: response → `poll.completed` → outbox → `ChallengeEngine` → `challenge.completed`. There is no Poll-specific Challenge hook.
+
+#### Results (database aggregates)
+
+The denominator is always the number of **respondents**:
+- **Single choice:** each option's share of the responses.
+- **Multiple answers:** the share of respondents who chose the option. Shares can total over 100%, as the existing "Share of participants" labels say.
+- **Rating:** the share of responses per score (5 → 1) and the average, to one decimal (none without responses).
+
+Counts come from `GROUP BY` on the `poll_id`-led indexes; responses are never loaded into PHP. A new index `poll_responses (poll_id, rating)` covers the rating distribution.
+
+#### Visibility and privacy
+
+- **Learners** see results only when the poll shows results, and then only after they voted or once the poll is closed. The server omits them otherwise.
+- **"Show results" off** keeps results to programme owners ("Results are shared with programme owners only").
+- **Respondent identity** is never on a learner view model. The admin page shows totals only, never who answered.
+- **Anonymity.** "Anonymous" hides identity in results, as the plan says. The learner id is still stored, for one-response enforcement and the reward audit.
+
+#### Admin: edit, close, delete
+
+- **Writes.** Save (create / edit / duplicate), Close (active or scheduled) and Delete are authorised, CSRF-checked POSTs. The tenant comes only from `TenantScope`. Every write is audited (`poll.*`).
+- **Edit policy after the first response.** These fields are locked: type, question, options (text **and** order), maximum selections, rating labels, start date, XP reward and anonymous. The builder disables them and shows a notice; the server refuses them. Description, "show results" and the end date stay editable (the end date not into the past).
+- **Before any response,** saving replaces the options.
+- **Delete.**
+  - A poll **without** responses is removed with its options.
+  - A poll **with** responses is **archived**: hidden from the admin list and from learners, while its responses, events and rewards stay for audit. The confirmation text says so.
+  - Responses are never updated or deleted.
+
+#### Hub, Overview, Reports
+
+- **Overview:** "Poll participation" is now real (responses per period, with real trends).
+- **Hub:** shows no poll data, so nothing to change.
+- **Reports:** a later milestone. Their Poll participation report and participation dataset still read the Phase 2 preview through `pollDefinitions()` / `pollCatalog()` / `pollResults()` / `pollType()` / `pollParticipants()` / `POLL_TYPES`, kept **only** for Reports and documented as such until M9.
+
+#### Schema (manifest 0.6.0)
+
+Added with guarded upgrades on existing installs:
+- `polls.rating_low_label` and `polls.rating_high_label` (`NVARCHAR(64)` / `VARCHAR(64)`);
+- index `gmf_poll_responses_rating (poll_id, rating)`.
+
+The existing tables and constraints are reused unchanged: one question per poll, unique response per learner, unique option per response, and foreign keys to the poll and option.
+
+#### Mocks removed
+
+- `learnerPolls()`, `pollStatuses()`, `pollFilters()` (moved to `PollPresenter`) and `POLL_RATING_MAX`.
+- The mock Overview value.
+- The admin and learner pages' mock data and client-side tallies.
+
+#### Request boundary fix (found in real Forma)
+
+Forma's `FilterInput` runs `addslashes()` on every POST value. `FormaRequestContext::body()` returned `$_POST` as it was, so the Poll Builder's JSON options could not be decoded in real Forma, which the unit and integration tests, built on `FakeRequestContext`, could not see.
+
+The same issue affected rule and challenge conditions with values and any text with an apostrophe. No earlier real-UI write had contained a quote: those rules and challenges were saved with `[]`.
+
+`body()` now reverses Forma's escaping exactly once, using Forma's own behaviour as the contract:
+- **When.** Only when Forma's input step actually ran for the request. `Boot` logs "Sanitize the input.", and every web entry point boots with `CHECK_SYSTEM_STATUS`, which includes `BOOT_INPUT`.
+- **How.** `stripslashes()` is the exact inverse of `addslashes()`, so a backslash the user typed (escaped to two by Forma) comes back as one.
+- **Otherwise.** If a request did not pass through the input step, the values are left as they are, so no genuine backslash is lost.
+
+The plugin binds every value as a parameter, so this changes nothing else.
+
+`FormaRequestContextTest` runs Forma's real `FilterInput::sanitize()` on these values, all restored exactly:
+- `John's Poll`;
+- `The "Best" Course`;
+- `C:\Training\Course`;
+- a JSON condition with `John's \"Course\"`;
+- `Learning & Development`;
+- `Ẹ̀kọ́ & Training`;
+- a trailing backslash, a double backslash, nested arrays.
+
+The same test proves nothing is stripped without Forma's escaping.
+
+Verified in real Forma through the admin endpoint: a poll titled `John's Poll — The "Best" Course at C:\Training\Course`, with that JSON as its description and options `Learning & Development`, `Ẹ̀kọ́ & Training` and `C:\Training\Course`, was stored byte-for-byte. So were the browser-created polls and the rule `Multiple-answers bonus (learners' pick)`.
+
+#### Tests, mutations, performance and the database matrix
+
+- **Unit:** `PollTypesTest`, `PollArchitectureTest` and `FormaRequestContextTest`, plus the updated registry and challenge tests.
+- **Integration:** `PollIntegrationTestCase`, 24 tests per engine. See `tests/README.md`. Concurrency, with independent processes:
+  - 4 simultaneous submissions from one learner: one response with the winning request's option, one `poll.completed`, one reward. The others got "already", with no error.
+  - An admin closing the poll while 5 learners vote: every accepted vote is stored with its event, every refused vote gets 409, and a later vote gets 409.
+- **Mutations:** `p5b-mutate.py` (unit + MySQL poll suite): **23 / 23 killed**.
+
+  | # | Mutant | # | Mutant |
+  |---|---|---|---|
+  | 1 | tenant scope removed | 13 | Challenge not fed |
+  | 2 | foreign option accepted | 14 | wrong denominator |
+  | 3 | two options on single choice | 15 | Enterprise NULL isolation broken |
+  | 4 | rating bounds bypassed | 16 | options editable after responses |
+  | 5 | uniqueness removed (service + index) | 17 | `initPolls` removed |
+  | 6 | concurrent duplicate escapes (no lock, no recovery) | 18 | results before voting |
+  | 7 | `poll.completed` not emitted | 19 | reward without a stored response |
+  | 8 | event written outside the response transaction | 20 | hard delete with responses |
+  | 9 | controller awards XP | 21 | event time = processing time |
+  | 10 | retry pays twice | 22 | learner of another tenant votes |
+  | 11 | closed poll accepts | 23 | options query unscoped |
+  | 12 | end-date boundary wrong | | |
+
+- **Performance** (`GMF_PERF=1`), 10,000 responses per poll:
+
+  | Engine | Option counts | Rating distribution | Respondents | Admin rows with results |
+  |---|---|---|---|---|
+  | MySQL 8 | 9.0 ms | 8.5 ms | 6.3 ms | 29.9 ms |
+  | MariaDB 10.11 | 19.3 ms | 8.2 ms | 2.7 ms | 33.4 ms |
+  | SQL Server 2022 | 3.7 ms | 4.4 ms | 2.8 ms | 14.0 ms |
+
+  All of it is database aggregation.
+- **Matrix** (final pre-commit run after the request-boundary fix, `tests/run-matrix.sh`), 0 failures and 0 errors on every engine:
+
+  | Engine | Tests | Assertions | Skipped |
+  |---|---|---|---|
+  | MySQL 8.0 (unit + schema + infrastructure) | 772 | 7,122 | 257: the SQL Server classes, which run in their own leg, and the opt-in `GMF_PERF` measurements |
+  | MariaDB 10.11 | 253 | 2,294 | 4 (`GMF_PERF`) |
+  | SQL Server 2022 | 253 | 2,249 | 5 (`GMF_PERF` and "no unsigned integers") |
+
+#### Real Forma verification (local `forma_real`, MySQL 8, unmodified core)
+
+- **Upgrade.** A Plugin Manager update 0.5.0 → 0.6.0 added the two columns and the index. Existing data was kept: 4,064 ledger rows and 2,053 outbox rows.
+- **Admin, in the browser.**
+  - Created a Single choice poll (with an apostrophe, quotes and `&`), a Multiple answers poll (max 2) and an anonymous Rating scale poll with labels; the rows re-rendered in place.
+  - An end date in the past is refused on the field.
+  - Edited a description.
+  - Created a Challenge "Real Forma Poll Fan" (trigger **Poll Completed**, 2 polls) in the real Challenge Builder.
+- **Learner, in the browser.** Voted in all three: one option; two options (the third box disables at the limit); 4 stars.
+  - Each card came back from the server with "Your vote", the results and the participation XP.
+  - Replays with a valid token (an unknown option, a rating) got "already": the first response stands.
+  - A tokenless POST is redirected by Forma's CSRF layer.
+- **Database.**
+  - three responses with the right options or rating;
+  - three `poll.completed` rows (`response:<id>`, `raw_event gamification.poll`), processed inline;
+  - participation XP 20 / 15 / 10, each once;
+  - `challenge.completed` for the poll challenge (+45 XP);
+  - the worker found nothing pending, 0 failed.
+- **A rule on `poll.completed`.** Created through the real Rules endpoint ("Multiple-answers bonus (learners' pick)", condition poll type = multiple choice, +5 XP + badge). A second learner's vote was rewarded by the rule (+5 and the badge) and by the participation XP (+15). The Event Log shows "#10 rewarded +5 +badge".
+- **Results.** The admin list shows real results: 50% / 50% / 50% for two respondents choosing two options each, and an average of 4.0.
+- **Overview.** Poll participation 4.
+- **No JavaScript errors.** All 14 admin pages and all 8 learner pages loaded with no JavaScript errors.
+
+#### Remaining limitations
+
+- **Eligibility** is all learners of the tenant, the builder's only audience ("Open to all learners").
+- **Anonymity** hides identity in results only: the learner id is stored for integrity and audit, as planned. There is no per-respondent admin view.
+- **Reports** still show the Poll preview data until M9.
+- **HTML Purifier.** For non-god admins, Forma's HTML Purifier may still encode markup characters in submitted text before the plugin sees it. Plain text is unaffected.
+- **Dates.** Polls have dates only; there is no time-of-day window, as in the builder.
+
+#### Quiz runtime: what blocks or shapes it (not started)
+
+- The quiz schema exists (M1). The builder and runner are mock, and quiz answers and correct answers are sent to the browser (§0). Server-side scoring, attempt limits and hiding correct answers are prerequisites (the approved Poll / Quiz reward rule).
+- `quiz.completed` / `quiz.passed` are not connected. Once emitted from stored attempts, the same pieces are ready to reuse: the outbox, `InlineDelivery`, the subscriber pattern (perfect bonus), the Challenge trigger list and the request-boundary fix.
+
 ### Milestones (in order; each ends in a reviewable, tested state)
 
 | # | Milestone | Deliverable | Exit check |
@@ -2848,4 +3087,4 @@ Mutant 11 was first killed only by the source check. Without the lock, the uniqu
 
 ---
 
-**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 (`ec19aa114`) COMPLETE; M5 (`123d5110e`) COMPLETE; M6 (`b38ebfba5`) COMPLETE; installer fix (`84f422442`) COMPLETE, real Plugin Manager install succeeded; Phase 4A COMPLETE; Phase 4B (event coverage & reliability hardening) COMPLETE; Phase 4C (persistent event outbox) COMPLETE (`7d36ba511`); Phase 5A (Challenge runtime) COMPLETE (approved 2026-10-03); next: Phase 5B (Poll runtime), then Quiz; M7 not started**
+**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 (`ec19aa114`) COMPLETE; M5 (`123d5110e`) COMPLETE; M6 (`b38ebfba5`) COMPLETE; installer fix (`84f422442`) COMPLETE, real Plugin Manager install succeeded; Phase 4A COMPLETE; Phase 4B (event coverage & reliability hardening) COMPLETE; Phase 4C (persistent event outbox) COMPLETE (`7d36ba511`); Phase 5A (Challenge runtime) COMPLETE (`240688273`); Phase 5B (Poll runtime) COMPLETE (approved 2026-10-03); next: Phase 5C (Quiz runtime); M7 not started**

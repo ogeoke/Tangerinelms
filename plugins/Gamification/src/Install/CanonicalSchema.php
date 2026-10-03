@@ -175,8 +175,8 @@ final class CanonicalSchema
             'indexes' => ['gmf_lb_cache_unique', 'gmf_lb_cache_rank', 'gmf_leaderboard_cache_tenant'],
         ],
         'polls' => [
-            'columns' => ['id' => ['int', 'int'], 'tenant_id' => ['int', 'int'], 'question' => ['varchar', 'nvarchar'], 'description' => ['varchar', 'nvarchar'], 'poll_type' => ['varchar', 'nvarchar'], 'max_selections' => ['int', 'int'], 'scale_min' => ['int', 'int'], 'scale_max' => ['int', 'int'], 'start_at' => ['datetime', 'datetime'], 'end_at' => ['datetime', 'datetime'], 'xp_reward' => ['int', 'int'], 'is_anonymous' => ['smallint', 'smallint'], 'show_results' => ['smallint', 'smallint'], 'status' => ['varchar', 'nvarchar'], 'closed_at' => ['datetime', 'datetime'], 'closed_by' => ['int', 'int'], 'created_at' => ['datetime', 'datetime'], 'created_by' => ['int', 'int'], 'updated_at' => ['datetime', 'datetime'], 'updated_by' => ['int', 'int'], 'archived_at' => ['datetime', 'datetime'], 'archived_by' => ['int', 'int']],
-            'added' => [],
+            'columns' => ['id' => ['int', 'int'], 'tenant_id' => ['int', 'int'], 'question' => ['varchar', 'nvarchar'], 'description' => ['varchar', 'nvarchar'], 'poll_type' => ['varchar', 'nvarchar'], 'max_selections' => ['int', 'int'], 'scale_min' => ['int', 'int'], 'scale_max' => ['int', 'int'], 'rating_low_label' => ['varchar', 'nvarchar'], 'rating_high_label' => ['varchar', 'nvarchar'], 'start_at' => ['datetime', 'datetime'], 'end_at' => ['datetime', 'datetime'], 'xp_reward' => ['int', 'int'], 'is_anonymous' => ['smallint', 'smallint'], 'show_results' => ['smallint', 'smallint'], 'status' => ['varchar', 'nvarchar'], 'closed_at' => ['datetime', 'datetime'], 'closed_by' => ['int', 'int'], 'created_at' => ['datetime', 'datetime'], 'created_by' => ['int', 'int'], 'updated_at' => ['datetime', 'datetime'], 'updated_by' => ['int', 'int'], 'archived_at' => ['datetime', 'datetime'], 'archived_by' => ['int', 'int']],
+            'added' => ['rating_low_label', 'rating_high_label'],
             'retyped' => [],
             'tenant_uq' => false,
             'foreign_keys' => [],
@@ -196,7 +196,7 @@ final class CanonicalSchema
             'retyped' => [],
             'tenant_uq' => false,
             'foreign_keys' => ['gmf_fk_poll_responses_poll' => ['poll_id', 'polls']],
-            'indexes' => ['gmf_poll_responses_once', 'gmf_poll_responses_user', 'gmf_poll_responses_tenant'],
+            'indexes' => ['gmf_poll_responses_once', 'gmf_poll_responses_user', 'gmf_poll_responses_rating', 'gmf_poll_responses_tenant'],
         ],
         'poll_response_options' => [
             'columns' => ['id' => ['int', 'int'], 'tenant_id' => ['int', 'int'], 'response_id' => ['int', 'int'], 'poll_id' => ['int', 'int'], 'option_id' => ['int', 'int']],

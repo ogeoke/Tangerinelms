@@ -44,8 +44,8 @@ final class ChallengeTypes
         self::SCORE => ['label' => 'Score', 'icon' => 'target', 'tone' => 'pink', 'help' => 'Reward learners who reach a target score on an assessment.', 'target' => 'Tests to pass'],
     ];
 
-    /** Events a challenge can count: the connected LMS events (never challenge.completed itself, nor the disconnected poll / quiz events). */
-    public const TRIGGERS = ['course.completed', 'course.enrolled', 'lo.completed', 'test.completed', 'test.passed', 'certificate.earned', 'competency.earned', 'user.login'];
+    /** Events a challenge can count: the connected LMS events and poll responses (Phase 5B); never challenge.completed itself, nor the disconnected quiz events. */
+    public const TRIGGERS = ['course.completed', 'course.enrolled', 'lo.completed', 'test.completed', 'test.passed', 'certificate.earned', 'competency.earned', 'user.login', 'poll.completed'];
 
     /** Triggers that carry a score (Score challenges). */
     public const SCORE_TRIGGERS = ['test.completed', 'test.passed'];
@@ -59,11 +59,11 @@ final class ChallengeTypes
     private const UNITS = [
         'course.completed' => 'courses', 'course.enrolled' => 'courses', 'lo.completed' => 'learning objects',
         'test.completed' => 'tests', 'test.passed' => 'tests', 'certificate.earned' => 'certificates',
-        'competency.earned' => 'competencies', 'user.login' => 'days',
+        'competency.earned' => 'competencies', 'user.login' => 'days', 'poll.completed' => 'polls',
     ];
     private const UNIT_SINGULAR = [
         'courses' => 'course', 'learning objects' => 'learning object', 'tests' => 'test', 'certificates' => 'certificate',
-        'competencies' => 'competency', 'days' => 'day',
+        'competencies' => 'competency', 'days' => 'day', 'polls' => 'poll',
     ];
 
     public static function has(string $type): bool

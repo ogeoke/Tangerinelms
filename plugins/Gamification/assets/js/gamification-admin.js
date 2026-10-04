@@ -1542,52 +1542,22 @@
     }
 
     // ----------------------------------------------------- Leaderboards (admin)
-    // Configuration switches drive the standings preview client-side:
-    // "Show department column" hides the column, "Anonymize" swaps names for
-    // initials and "Leaderboards enabled" shows a note when off. Search (by
-    // name) and the department filter narrow the rows; ranks stay global.
-    // Export and Save are demo actions (Phase 2 - nothing is generated or
-    // persisted).
+    // Leaderboards (M7). The configuration panel holds the tenant's real
+    // leaderboard settings: its switches preview their effect on the table
+    // ("Show department column" hides the column, "Anonymize" swaps names
+    // for initials, "Leaderboards enabled" shows a note when off) and Save
+    // stores them (POST op=config, CSRF-checked server-side). The standings
+    // are searched and paged on the server (GET links). Export is still a
+    // demo action (server-side standings export is a later milestone).
     function initLeaderboardAdmin() {
         var table = document.querySelector('[data-gmf-lb-table]');
         if (!table) return;
         var config = document.querySelector('[data-gmf-lb-config]');
-        var search = document.getElementById('gmf-lb-search');
-        var department = document.getElementById('gmf-lb-department');
-        var wrap = document.querySelector('[data-gmf-lb-wrap]');
-        var empty = document.querySelector('[data-gmf-lb-empty]');
-        var count = document.querySelector('[data-gmf-lb-count]');
-        var pager = document.querySelector('[data-gmf-lb-pager]');
+        var card = config.closest('[data-gmf-catalog-endpoint]');
         var note = document.querySelector('[data-gmf-lb-disabled-note]');
         var exportBtn = document.querySelector('[data-gmf-lb-export]');
-        var perPage = parseInt(table.getAttribute('data-per-page'), 10) || 10;
-        var rows = [].slice.call(table.querySelectorAll('tbody tr[data-gmf-lb-row]'));
+        var saveBtn = config.querySelector('[data-gmf-lb-save]');
         var rowMenu = getRowMenu();
-        var page = 1;
-
-        function render() {
-            var query = search.value.trim().toLowerCase();
-            var dept = department.value;
-            var matched = rows.filter(function (row) {
-                return (!dept || row.getAttribute('data-department') === dept)
-                    && (!query || row.getAttribute('data-name').indexOf(query) !== -1);
-            });
-            var pages = Math.max(1, Math.ceil(matched.length / perPage));
-            if (page > pages) page = pages;
-            var from = (page - 1) * perPage;
-            var visible = matched.slice(from, from + perPage);
-            rows.forEach(function (row) { row.hidden = visible.indexOf(row) === -1; });
-            count.textContent = matched.length
-                ? 'Showing ' + (from + 1) + '–' + (from + visible.length) + ' of ' + number(matched.length) + (matched.length === 1 ? ' learner' : ' learners')
-                : 'Showing 0 of 0 learners';
-            wrap.hidden = matched.length === 0;
-            empty.hidden = matched.length !== 0;
-            renderPager(pager, page, pages);
-        }
-
-        function number(n) {
-            return Number(n).toLocaleString('en-US');
-        }
 
         function applyConfig() {
             table.classList.toggle('is-hide-department', !config.querySelector('[data-gmf-lb="show_department"]').checked);
@@ -1597,17 +1567,23 @@
 
         config.addEventListener('change', applyConfig);
         config.addEventListener('submit', function (event) { event.preventDefault(); });
-        config.querySelector('[data-gmf-lb-save]').addEventListener('click', function () {
-            demoSave('Leaderboard configuration saved');
-        });
-
-        search.addEventListener('input', function () { page = 1; render(); });
-        department.addEventListener('change', function () { page = 1; render(); });
-        pager.addEventListener('click', function (event) {
-            var btn = event.target.closest('button[data-page]');
-            if (!btn || btn.disabled) return;
-            page = parseInt(btn.getAttribute('data-page'), 10);
-            render();
+        saveBtn.addEventListener('click', function () {
+            saveBtn.disabled = true;
+            catalogPost(card, {
+                op: 'config',
+                enabled: config.querySelector('[data-gmf-lb="enabled"]').checked,
+                show_department: config.querySelector('[data-gmf-lb="show_department"]').checked,
+                anonymize: config.querySelector('[data-gmf-lb="anonymize"]').checked,
+                period: config.querySelector('[name="period"]').value,
+                scope: config.querySelector('[name="scope"]').value
+            }).then(function (result) {
+                saveBtn.disabled = false;
+                if (result.status === 200 && result.body.ok) {
+                    window.Gamification.toast({ type: 'success', title: result.body.message || 'Leaderboard configuration saved' });
+                    return;
+                }
+                catalogFailed(result, 'Configuration not saved');
+            });
         });
 
         exportBtn.parentElement.addEventListener('click', function (event) {
@@ -1625,7 +1601,6 @@
         });
 
         applyConfig();
-        render();
     }
 
     // ------------------------------------------------------------ Polls table

@@ -76,21 +76,76 @@ final class AchievementRepository
         return $this->db->selectOne('SELECT id, current_progress, unlocked_at, ledger_id, revoked_at FROM {user_achievements} WHERE {tenant} AND achievement_id = :a AND user_id = :u', ['a' => $achievementId, 'u' => $userId]);
     }
 
-    public function insertUnlock(int $achievementId, int $userId, int $progress, ?int $actorId, ?int $ledgerId): int
+    /** A new unlocked row; $unlockedAt is the trusted earned time (local server time). */
+    public function insertUnlock(int $achievementId, int $userId, int $progress, ?int $actorId, ?int $ledgerId, \DateTimeImmutable $unlockedAt): int
     {
-        $now = SqlValue::dateTime(new \DateTimeImmutable('now'));
         return $this->db->insert('user_achievements', [
             'user_id' => SqlValue::int($userId), 'achievement_id' => SqlValue::int($achievementId),
-            'current_progress' => SqlValue::int($progress), 'unlocked_at' => $now, 'unlocked_by' => SqlValue::nullableInt($actorId),
-            'ledger_id' => SqlValue::nullableInt($ledgerId), 'updated_at' => $now,
+            'current_progress' => SqlValue::int($progress), 'unlocked_at' => SqlValue::dateTime($unlockedAt), 'unlocked_by' => SqlValue::nullableInt($actorId),
+            'ledger_id' => SqlValue::nullableInt($ledgerId), 'updated_at' => SqlValue::dateTime(new \DateTimeImmutable('now')),
         ]);
     }
 
-    /** Marks an existing (progress-only) row unlocked. */
-    public function markUnlocked(int $rowId, int $progress, ?int $actorId, ?int $ledgerId): void
+    /** Marks an existing (progress-only) row unlocked at the trusted earned time. */
+    public function markUnlocked(int $rowId, int $progress, ?int $actorId, ?int $ledgerId, \DateTimeImmutable $unlockedAt): void
     {
-        $now = SqlValue::dateTime(new \DateTimeImmutable('now'));
-        $this->db->update('user_achievements', ['current_progress' => SqlValue::int($progress), 'unlocked_at' => $now, 'unlocked_by' => SqlValue::nullableInt($actorId), 'ledger_id' => SqlValue::nullableInt($ledgerId), 'updated_at' => $now], 'id = :id AND unlocked_at IS NULL', ['id' => $rowId]);
+        $this->db->update('user_achievements', ['current_progress' => SqlValue::int($progress), 'unlocked_at' => SqlValue::dateTime($unlockedAt), 'unlocked_by' => SqlValue::nullableInt($actorId), 'ledger_id' => SqlValue::nullableInt($ledgerId), 'updated_at' => SqlValue::dateTime(new \DateTimeImmutable('now'))], 'id = :id AND unlocked_at IS NULL', ['id' => $rowId]);
+    }
+
+    /**
+     * Locks the learner's reward state row until the transaction ends (read
+     * only - balances are RewardEngine's): serialises the achievement runs of
+     * one learner with each other and with that learner's reward writes.
+     */
+    public function lockLearner(int $userId): void
+    {
+        $this->db->selectForUpdate('SELECT s.id FROM {user_state} s {lock} WHERE {tenant:s} AND s.user_id = :u', ['u' => $userId]);
+    }
+
+    /**
+     * Records a learner's trusted progress on an achievement they have not
+     * unlocked (M7 evaluator). Creates the row on first progress (the unique
+     * (achievement_id, user_id) index decides a concurrent insert, then the
+     * row is updated); never touches an unlocked row.
+     */
+    public function recordProgress(int $achievementId, int $userId, int $progress): void
+    {
+        $params = ['p' => $progress, 'now' => SqlValue::dateTime(new \DateTimeImmutable('now')), 'a' => $achievementId, 'u' => $userId];
+        $update = 'UPDATE {user_achievements} SET current_progress = :p, updated_at = :now WHERE {tenant} AND achievement_id = :a AND user_id = :u AND unlocked_at IS NULL';
+        if ($this->learnerRow($achievementId, $userId) !== null) {
+            $this->db->execute($update, $params);
+            return;
+        }
+        try {
+            $this->db->insert('user_achievements', ['user_id' => SqlValue::int($userId), 'achievement_id' => SqlValue::int($achievementId), 'current_progress' => SqlValue::int($progress), 'updated_at' => $params['now']]);
+        } catch (\Plugin\Gamification\Infrastructure\DbException $e) {
+            if ($this->learnerRow($achievementId, $userId) === null) {
+                throw $e;
+            }
+            $this->db->execute($update, $params); // created concurrently
+        }
+    }
+
+    /**
+     * Active achievements the learner has not unlocked (or had revoked - a
+     * revoked unlock is history and is not re-earned automatically), with
+     * the learner's recorded progress.
+     *
+     * @return list<array> normalised definitions + 'recorded' (?int)
+     */
+    public function openFor(int $userId): array
+    {
+        $rows = $this->db->select('SELECT ' . self::COLUMNS . ', 0 AS unlocked_count, u.current_progress AS recorded, u.unlocked_at AS learner_unlocked_at, u.id AS learner_row'
+            . ' FROM {achievements} a LEFT JOIN {user_achievements} u ON u.achievement_id = a.id AND u.user_id = :u'
+            . ' WHERE {tenant:a} AND a.archived_at IS NULL AND a.is_active = 1 ORDER BY a.id', ['u' => $userId]);
+        $out = [];
+        foreach ($rows as $r) {
+            if ($r['learner_row'] !== null && $r['learner_unlocked_at'] !== null) {
+                continue;
+            }
+            $out[] = self::normalise($r) + ['recorded' => $r['learner_row'] === null ? null : (int)$r['recorded']];
+        }
+        return $out;
     }
 
     /** @return array<int, array{current_progress: int, unlocked_at: ?string}> a learner's rows keyed by achievement id */

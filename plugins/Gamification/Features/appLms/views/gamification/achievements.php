@@ -6,15 +6,16 @@ use Plugin\Gamification\Support\GamificationMockData;
 // Learner Achievements: "Still to unlock" and "Unlocked" sections of compact
 // achievement cards (two per row on a normal width, one when narrow - see
 // .gmf-achievements), from LearnerCatalogService::achievements(). Rewards use
-// the configured point terminology. Only recorded progress is shown: an
-// achievement with no tracked progress is shown as locked with its goal,
-// never as an estimated percentage. Icon tones rotate through the shared
+// the configured point terminology. The card state (locked / in_progress /
+// earned) and progress are decided server-side from the progress
+// AchievementEvaluator recorded; a locked card shows its goal, never an
+// estimated percentage. Icon tones rotate through the shared
 // pastel palette for variety.
 $gmfTitle = 'Achievements';
 $gmfSubtitle = 'Track your progress toward long-term goals.';
 include __DIR__ . '/partials/_page-open.php';
-$inProgress = array_values(array_filter($achievements, static fn($a) => $a['unlocked_at'] === null));
-$unlocked = array_values(array_filter($achievements, static fn($a) => $a['unlocked_at'] !== null));
+$inProgress = array_values(array_filter($achievements, static fn($a) => $a['state'] !== 'earned'));
+$unlocked = array_values(array_filter($achievements, static fn($a) => $a['state'] === 'earned'));
 $tones = ['green', 'blue', 'orange', 'purple', 'cyan', 'pink', 'amber'];
 $tone = static fn(array $a): string => $tones[$a['id'] % count($tones)];
 $reward = static fn(array $a): string => '+' . GamificationMockData::formatXp((int)$a['xp_reward']);
@@ -38,7 +39,7 @@ $reward = static fn(array $a): string => '+' . GamificationMockData::formatXp((i
                                 </div>
                                 <span class="gmf-xp-pill gmf-ach-card__reward"><?= gmf_e($reward($a)) ?></span>
                             </div>
-                            <?php if ($a['tracked'] && $a['current'] > 0): ?>
+                            <?php if ($a['state'] === 'in_progress'): ?>
                                 <div class="gmf-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= $pct ?>" aria-label="<?= gmf_e($a['name']) ?> progress"><span style="width:<?= $pct ?>%"></span></div>
                                 <div class="gmf-ach-card__progress"><span><?= (int)$a['current'] ?> / <?= (int)$a['target'] ?></span><span><?= $pct ?>%</span></div>
                             <?php else: ?>

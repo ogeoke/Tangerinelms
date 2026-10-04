@@ -6,14 +6,17 @@ use Plugin\Gamification\Infrastructure\Db;
 use Plugin\Gamification\Repositories\AchievementRepository;
 use Plugin\Gamification\Repositories\BadgeRepository;
 use Plugin\Gamification\Repositories\ChallengeRepository;
+use Plugin\Gamification\Repositories\LeaderboardRepository;
 use Plugin\Gamification\Repositories\PollRepository;
 use Plugin\Gamification\Repositories\QuizRepository;
 use Plugin\Gamification\Challenges\ChallengeState;
 
 /**
  * Real Overview KPIs: badges awarded, achievements unlocked, challenge
- * completions, poll responses (Phase 5B) and scored quiz attempts (Phase
- * 5C) in each page period (the Overview's 7d / 30d / 90d / year
+ * completions, poll responses (Phase 5B), scored quiz attempts (Phase
+ * 5C) and total XP awarded (M7: the applied amount of the ledger's award
+ * entries, automatic and manual; deductions and reversals are not awards)
+ * in each page period (the Overview's 7d / 30d / 90d / year
  * filter), with the change against the period just before it. A trend is
  * null when the previous period had nothing to compare with (no invented
  * percentages). Revoked grants are not counted. Active challenges is a
@@ -27,6 +30,7 @@ final class OverviewMetrics
     private ChallengeRepository $challenges;
     private PollRepository $polls;
     private QuizRepository $quizzes;
+    private LeaderboardRepository $ledger;
     private \DateTimeImmutable $now;
 
     public function __construct(Db $db, ?\DateTimeImmutable $now = null)
@@ -36,6 +40,7 @@ final class OverviewMetrics
         $this->challenges = new ChallengeRepository($db);
         $this->polls = new PollRepository($db);
         $this->quizzes = new QuizRepository($db);
+        $this->ledger = new LeaderboardRepository($db);
         $this->now = $now ?? new \DateTimeImmutable('now');
     }
 
@@ -55,7 +60,7 @@ final class OverviewMetrics
         return $out;
     }
 
-    /** @return array{badges_awarded: array, achievements_unlocked: array, challenge_completions: array, poll_participation: array, quiz_participation: array, active_challenges: array} each ['values' => period => n, 'trends' => period => ?int] */
+    /** @return array{badges_awarded: array, achievements_unlocked: array, challenge_completions: array, poll_participation: array, quiz_participation: array, total_xp_awarded: array, active_challenges: array} each ['values' => period => n, 'trends' => period => ?int] */
     public function kpis(): array
     {
         $counts = [
@@ -64,6 +69,7 @@ final class OverviewMetrics
             'challenge_completions' => [$this->challenges, 'completionsBetween'],
             'poll_participation' => [$this->polls, 'responsesBetween'],
             'quiz_participation' => [$this->quizzes, 'attemptsBetween'],
+            'total_xp_awarded' => [$this->ledger, 'awardedBetween'],
         ];
         $out = array_fill_keys(array_keys($counts), ['values' => [], 'trends' => []]);
         $local = $this->now->format('Y-m-d H:i:s');

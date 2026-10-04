@@ -26,9 +26,9 @@ use Plugin\Gamification\Rewards\RewardRequest;
  *   insert / complete the learner's row
  *   celebration outbox row, audit (manual unlocks)
  *
- * Everything rolls back together. Progress evaluation (listeners, the rule
- * engine) is a later milestone: nothing here computes or fakes progress;
- * an unlock records the target as reached.
+ * Everything rolls back together. Progress is computed by
+ * AchievementEvaluator (M7) from trusted data only; an unlock records the
+ * target as reached.
  */
 final class AchievementService
 {
@@ -56,10 +56,15 @@ final class AchievementService
         return new self(Db::current());
     }
 
-    /** An unlock decided by trusted server code (future evaluator). Disabled / already unlocked are reported. */
-    public function unlockAutomatic(int $userId, int $achievementId): GrantResult
+    /**
+     * An unlock decided by trusted server code (AchievementEvaluator).
+     * Disabled / already unlocked are reported, never thrown. $earnedAt is the
+     * trusted time the learner met the target (the delivered event's time);
+     * it becomes unlocked_at and the reward's occurrence time. Without it, now.
+     */
+    public function unlockAutomatic(int $userId, int $achievementId, ?\DateTimeImmutable $earnedAt = null): GrantResult
     {
-        return $this->unlock($userId, $achievementId, null, null, false);
+        return $this->unlock($userId, $achievementId, null, null, false, $earnedAt);
     }
 
     /**
@@ -82,12 +87,14 @@ final class AchievementService
         return $this->achievements->rowsForLearner($userId);
     }
 
-    private function unlock(int $userId, int $achievementId, ?int $actorId, ?string $reason, bool $strict): GrantResult
+    private function unlock(int $userId, int $achievementId, ?int $actorId, ?string $reason, bool $strict, ?\DateTimeImmutable $earnedAt = null): GrantResult
     {
         if ($userId <= 0 || !$this->learners->belongsToScope($userId)) {
             throw CatalogException::notFound('learner');
         }
-        return $this->db->transaction(function () use ($userId, $achievementId, $actorId, $reason, $strict): GrantResult {
+        // Stored like every other plugin timestamp: the server's local time.
+        $at = ($earnedAt ?? new \DateTimeImmutable('now'))->setTimezone(new \DateTimeZone(date_default_timezone_get()));
+        return $this->db->transaction(function () use ($userId, $achievementId, $actorId, $reason, $strict, $at, $earnedAt): GrantResult {
             $a = $this->achievements->lock($achievementId) ?? throw CatalogException::notFound('achievement');
             $row = $this->achievements->learnerRow($achievementId, $userId);
             if ($row !== null && $row['unlocked_at'] !== null) {
@@ -111,20 +118,31 @@ final class AchievementService
             $ledgerId = null;
             $xp = 0;
             if ($a['xp_reward'] > 0) {
-                $reward = $this->rewards->award(RewardRequest::automaticAward(
+                $request = RewardRequest::automaticAward(
                     $userId, $a['xp_reward'],
                     IdempotencyKey::forEvent('achievement.unlocked', $userId, 'achievement', 'achievement:' . $achievementId),
                     'Achievement: ' . mb_substr($a['name'], 0, 230)
-                ));
+                );
+                $reward = $this->rewards->award($earnedAt === null ? $request : $request->withOccurredAt($earnedAt));
                 $ledgerId = $reward->transactionId;
                 $xp = $reward->appliedAmount;
             }
             $progress = max(1, $a['target']);
+            // Re-read: AchievementEvaluator may have created the learner's
+            // progress row meanwhile (it serialises on the learner's state
+            // row, which the XP reward above waited for).
+            $row ??= $this->achievements->learnerRow($achievementId, $userId);
             if ($row === null) {
-                $rowId = $this->achievements->insertUnlock($achievementId, $userId, $progress, $actorId, $ledgerId);
-            } else {
+                try {
+                    $rowId = $this->achievements->insertUnlock($achievementId, $userId, $progress, $actorId, $ledgerId, $at);
+                } catch (\Plugin\Gamification\Infrastructure\DbException $e) {
+                    // A progress row was inserted concurrently (unique (achievement, learner)).
+                    $row = $this->achievements->learnerRow($achievementId, $userId) ?? throw $e;
+                }
+            }
+            if ($row !== null) {
                 $rowId = (int)$row['id'];
-                $this->achievements->markUnlocked($rowId, $progress, $actorId, $ledgerId);
+                $this->achievements->markUnlocked($rowId, $progress, $actorId, $ledgerId, $at);
             }
             $this->notifications->enqueue($userId, 'achievement', ['achievement_id' => $achievementId, 'name' => $a['name'], 'icon' => $a['icon'], 'xp' => $xp], $ledgerId);
             if ($actorId !== null) {

@@ -2,15 +2,15 @@
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 // Learner Leaderboard: a period / scope / search toolbar and one ranked
 // table card with server-side paging. Filtering, ranking, the search and
-// the page slice all happen in GamificationMockData::learnerLeaderboard();
+// the page slice all happen in the database (LeaderboardService, M7);
 // every control is a plain link or GET form, so each view is a URL
-// (r=lms/gamification/leaderboard&period=&scope=&q=&page=).
+// (r=lms/gamification/leaderboard&period=&q=&page=).
 $gmfTitle = 'Leaderboard';
 $gmfSubtitle = 'See how you rank against other learners.';
 include __DIR__ . '/partials/_page-open.php';
 
 $params = ['period' => $period, 'scope' => $scope, 'q' => $search];
-$defaults = ['period' => 'all', 'scope' => 'global', 'q' => '', 'page' => 1];
+$defaults = ['period' => $defaultPeriod, 'scope' => 'global', 'q' => '', 'page' => 1];
 $url = static function (array $change = []) use ($params, $defaults): string {
     $query = array_filter(array_merge($params, $change), static fn($v, $k) => $v !== $defaults[$k], ARRAY_FILTER_USE_BOTH);
     return 'index.php?r=lms/gamification/leaderboard' . ($query ? '&' . http_build_query($query) : '');
@@ -53,7 +53,7 @@ $row = static function (array $r) use ($showDepartment): void { ?>
         </nav>
         <form class="gmf-lbl-toolbar__form" method="get" action="index.php" role="search" data-gmf-lb-form>
             <input type="hidden" name="r" value="lms/gamification/leaderboard">
-            <?php if ($period !== 'all'): ?><input type="hidden" name="period" value="<?= gmf_e($period) ?>"><?php endif; ?>
+            <?php if ($period !== $defaultPeriod): ?><input type="hidden" name="period" value="<?= gmf_e($period) ?>"><?php endif; ?>
             <?php if (count($scopes) > 1): ?>
                 <label class="gmf-sr-only" for="gmf-lb-scope">Leaderboard scope</label>
                 <select id="gmf-lb-scope" name="scope" class="gmf-manage-card__filter gmf-lbl-scope" data-gmf-lb-autosubmit>
@@ -94,7 +94,9 @@ $row = static function (array $r) use ($showDepartment): void { ?>
                 <?php else: ?>
                     <tr class="gmf-lbl-empty-row">
                         <td colspan="<?= $columns ?>">
-                            <?php if ($search !== ''): ?>
+                            <?php if ($visibility === 'none'): ?>
+                                <?php gmf_empty_state('eye-off', 'Leaderboard not available', 'Standings are not shown to learners.'); ?>
+                            <?php elseif ($search !== ''): ?>
                                 <?php gmf_empty_state('search-x', 'No learners match "' . $search . '"', 'Try a different name.', '<a class="gmf-btn gmf-btn--outline gmf-btn--sm" href="' . gmf_e($url(['q' => ''])) . '">Clear search</a>'); ?>
                             <?php else: ?>
                                 <?php gmf_empty_state('trophy', 'No rankings yet', 'Standings appear here once learners start earning ' . \Plugin\Gamification\Support\GamificationMockData::terminology()['plural'] . '.'); ?>

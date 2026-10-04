@@ -4,6 +4,7 @@ namespace Plugin\Gamification\Admin;
 
 use Plugin\Gamification\Catalog\AchievementOptions;
 use Plugin\Gamification\Catalog\BadgeOptions;
+use Plugin\Gamification\Repositories\AchievementSourceRepository;
 use Plugin\Gamification\Services\AchievementCatalogService;
 use Plugin\Gamification\Services\BadgeCatalogService;
 use Plugin\Gamification\Services\LevelCatalogService;
@@ -49,6 +50,9 @@ final class AchievementPresenter
             [$target, $unit] = $level ? ['Level ' . $level['level_number'], $level['name']] : ['—', 'level removed'];
         } else {
             [$target, $unit] = [number_format($a['target']), AchievementOptions::unit($a['type'], $a['target'], $this->points)];
+        }
+        if (in_array($a['type'], AchievementSourceRepository::UNTRACKED, true)) {
+            $unit .= ' · not tracked yet'; // no trusted source: learners cannot unlock it automatically (M7)
         }
         return [
             'id' => $a['id'], 'name' => $a['name'], 'description' => $a['description'], 'icon' => $a['icon'],

@@ -92,10 +92,13 @@ class GamificationAdmController extends AdmController
         Util::get_js($base . 'vendor/chart.umd.min.js?v=' . (int)@filemtime($dir . 'vendor/chart.umd.min.js'), true, true, 'text/javascript', 'defer');
         Util::get_js($base . 'js/gamification-charts.js?v=' . (int)@filemtime($dir . 'js/gamification-charts.js'), true, true, 'text/javascript', 'defer');
 
-        // Badges awarded / achievements unlocked (M5), the challenge KPIs (5A), poll (5B) and quiz (5C) participation are real: per-period
-        // counts and trends; the other KPIs are still the Phase 2 preview.
+        // Badges awarded / achievements unlocked (M5), the challenge KPIs (5A), poll (5B) and quiz (5C) participation and total XP
+        // awarded (M7) are real: per-period counts and trends; Active learners (not defined yet) is still the Phase 2 preview.
         $real = (new OverviewMetrics(\Plugin\Gamification\Infrastructure\Db::current()))->kpis();
         $kpis = array_map(static function (array $kpi) use ($real): array {
+            if ($kpi['key'] === 'active_learners') {
+                return ['untracked' => 'Not tracked yet'] + $kpi; // "active" has no agreed definition yet
+            }
             if (!isset($real[$kpi['key']])) {
                 return $kpi;
             }
@@ -113,7 +116,8 @@ class GamificationAdmController extends AdmController
             'analytics' => $analytics,
             'mostEarnedBadges' => $mostEarned,
             'recentActivity' => GamificationMockData::overviewRecentActivity(),
-            'leaderboard' => array_slice(GamificationMockData::leaderboard(), 0, 5),
+            // Top learners are real (M7): the all-time board, as on the Leaderboards page.
+            'leaderboard' => (new \Plugin\Gamification\Services\LeaderboardService(\Plugin\Gamification\Infrastructure\Db::current(), SettingsService::current(), TerminologyService::current()))->topLearners(5),
         ]);
     }
 
@@ -252,9 +256,29 @@ class GamificationAdmController extends AdmController
         $this->render('challenges', ['gmfTitle' => 'Challenges', 'gmfSubtitle' => 'Individual, time-boxed challenges — no team challenges.', 'active' => 'challenges', 'gmfIconPicker' => true, 'challenges' => $rows, 'challengeSummary' => $presenter->summary($rows), 'challengeTypes' => ChallengePresenter::typeLabels(), 'challengeStatuses' => ChallengePresenter::statusLabels(), 'challengesPerPage' => 6, 'challengeBuilder' => $presenter->builder(), 'csrfToken' => (string)Util::getSignature()]);
     }
 
+    /**
+     * Leaderboards (M7): the configuration panel shows and saves the tenant's
+     * real leaderboard settings (POST op=config, LeaderboardConfigHandler);
+     * the standings are the real board for the default period, searched and
+     * paged in the database (GET q / page).
+     */
     public function leaderboards()
     {
-        $this->render('leaderboards', ['gmfTitle' => 'Leaderboards', 'gmfSubtitle' => 'Configure ranking behaviour and preview current standings.', 'active' => 'leaderboards', 'standings' => GamificationMockData::leaderboardStandings(), 'departments' => GamificationMockData::leaderboardDepartments(), 'config' => GamificationMockData::leaderboardConfig(), 'standingsPerPage' => 10]);
+        if ($this->isPost()) {
+            try {
+                [$status, $payload] = (new \Plugin\Gamification\Admin\LeaderboardConfigHandler(RequestGuard::current(), SettingsService::current()))->handle();
+            } catch (\Throwable $e) {
+                error_log('[Gamification] Saving the leaderboard configuration failed: ' . $e->getMessage());
+                [$status, $payload] = [500, ['ok' => false, 'error' => 'Your change could not be saved. Please try again, or contact your administrator if it keeps happening.']];
+            }
+            $this->json($status, $payload);
+        }
+        $settings = SettingsService::current();
+        $service = new \Plugin\Gamification\Services\LeaderboardService(\Plugin\Gamification\Infrastructure\Db::current(), $settings, TerminologyService::current());
+        $query = ['q' => \FormaLms\lib\Get::req('q', DOTY_STRING, ''), 'page' => \FormaLms\lib\Get::req('page', DOTY_INT, 1)];
+        $this->render('leaderboards', ['gmfTitle' => 'Leaderboards', 'gmfSubtitle' => 'Configure ranking behaviour and preview current standings.', 'active' => 'leaderboards',
+            'board' => $service->adminStandings($query, 10), 'periodLabel' => \Plugin\Gamification\Services\LeaderboardService::PERIODS[$service->defaultPeriod()][0],
+            'config' => \Plugin\Gamification\Admin\LeaderboardConfigHandler::config($settings->all()), 'csrfToken' => (string)Util::getSignature()]);
     }
 
     /**

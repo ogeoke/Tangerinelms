@@ -56,6 +56,9 @@ $defaultPeriod = $xpChartData['week'];
                         <strong data-gmf-kpi-real-trend class="<?= $trend !== null && $trend < 0 ? 'is-down' : '' ?>"<?= $trend === null ? ' hidden' : '' ?>><i data-lucide="<?= $trend !== null && $trend < 0 ? 'arrow-down' : 'arrow-up' ?>" aria-hidden="true"></i><span><?= $trend === null ? '' : abs($trend) ?></span>%</strong>
                         <span data-gmf-context><?= gmf_e($trend === null ? ($kpi['note'] ?? 'No earlier activity to compare') : $kpi['context']) ?></span>
                     </div>
+                <?php elseif (!empty($kpi['untracked'])): // no agreed definition yet: never a fabricated number ?>
+                    <div class="gmf-kpi-card__value">&mdash;</div>
+                    <div class="gmf-kpi-card__trend"><span><?= gmf_e($kpi['untracked']) ?></span></div>
                 <?php else: ?>
                 <div class="gmf-kpi-card__value" data-gmf-kpi-value="<?= gmf_e((string)$kpi['value']) ?>" data-gmf-kpi-type="<?= gmf_e($kpi['value_type']) ?>"><?= $kpi['value_type'] === 'percent' ? (int)$kpi['value'] . '%' : number_format($kpi['value']) ?></div>
                 <div class="gmf-kpi-card__trend">
@@ -148,11 +151,14 @@ $defaultPeriod = $xpChartData['week'];
                 <table class="gmf-table">
                     <thead><tr><th>#</th><th>Learner</th><th>Level</th><th><?= gmf_e(\Plugin\Gamification\Services\TerminologyService::current()->xpPlural()) ?></th></tr></thead>
                     <tbody>
+                    <?php if (!$leaderboard): ?>
+                        <tr><td colspan="4" class="gmf-muted-ink">No rankings yet.</td></tr>
+                    <?php endif; ?>
                     <?php foreach ($leaderboard as $i => $row): ?>
                         <tr>
                             <td data-label="#"><span class="gmf-rank gmf-rank--<?= (int)$row['rank'] ?>"><?= (int)$row['rank'] ?></span></td>
                             <td data-label="Learner"><span class="gmf-avatar gmf-pastel-<?= gmf_e($avatarColors[$i % count($avatarColors)]) ?>"><?= gmf_e($row['initials']) ?></span> <?= gmf_e($row['name']) ?></td>
-                            <td data-label="Level">Lvl <?= (int)$row['level']['number'] ?> &mdash; <?= gmf_e($row['level']['name']) ?></td>
+                            <td data-label="Level"><?php if ($row['level']['number']): ?>Lvl <?= (int)$row['level']['number'] ?> &mdash; <?= gmf_e($row['level']['name']) ?><?php else: ?>&mdash;<?php endif; ?></td>
                             <td data-label="<?= gmf_e(\Plugin\Gamification\Services\TerminologyService::current()->xpPlural()) ?>"><span class="gmf-xp-pill" data-gmf-learner-xp="<?= (int)$row['xp'] ?>"><?= gmf_e(\Plugin\Gamification\Services\TerminologyService::current()->formatXp((int)$row['xp'])) ?></span></td>
                         </tr>
                     <?php endforeach; ?>

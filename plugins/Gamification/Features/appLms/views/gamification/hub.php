@@ -6,7 +6,8 @@ use Plugin\Gamification\Support\GamificationMockData;
 // Learner Hub: level / XP card, compact summary cards, then a 2/3 + 1/3 grid
 // (Featured Challenge, Seven-Day Streak, Recent Activity | Mini Leaderboard,
 // Recent Badges). Level, balance, level progress, badges and achievements
-// are the learner's stored data (M5); the rest still comes from
+// are the learner's stored data (M5), challenges (5A), rank and the mini
+// leaderboard (M7, LeaderboardService); the rest still comes from
 // GamificationMockData::learnerHub() until its milestone;
 // a section whose module is switched off arrives as false / null / [] and is
 // left out, and empty data gets a short empty state instead.
@@ -165,7 +166,7 @@ if ($achievementCount !== null) {
                 </div>
                 <?php if ($leaders): ?>
                     <ol class="gmf-hub-leaders">
-                        <?php foreach ($leaders as $row): $isYou = $you && $row['id'] === $you['id']; ?>
+                        <?php foreach ($leaders as $row): $isYou = $row['is_you']; ?>
                             <li class="<?= $isYou ? 'is-you' : '' ?>"<?= $isYou ? ' aria-current="true"' : '' ?>>
                                 <span class="gmf-rank gmf-rank--<?= (int)$row['rank'] ?>"><?= (int)$row['rank'] ?></span>
                                 <span class="gmf-avatar"><?= gmf_e($row['initials']) ?></span>
@@ -173,7 +174,7 @@ if ($achievementCount !== null) {
                                 <span class="gmf-hub-leaders__xp"><?= number_format($row['xp']) ?></span>
                             </li>
                         <?php endforeach; ?>
-                        <?php if ($you && $you['rank'] > count($leaders)): ?>
+                        <?php if ($you && $you['pinned']): ?>
                             <li class="is-you gmf-hub-leaders__you" aria-current="true">
                                 <span class="gmf-hub-leaders__rank">#<?= (int)$you['rank'] ?></span>
                                 <span class="gmf-avatar"><?= gmf_e($you['initials']) ?></span>

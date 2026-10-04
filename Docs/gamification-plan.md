@@ -84,7 +84,7 @@ Other shared UI, all **COMPLETE**:
 
 | Screen | Approved UI (what the screen does) | Data | Actions today | Status |
 |---|---|---|---|---|
-| Overview | 8 KPI cards: Active learners, Total XP awarded, Badges awarded, Achievements unlocked, Active challenges, Challenge completions, Poll participation, Quiz participation. Sections: XP awarded over time (Chart.js, period selector), Most triggered rules, Most earned badges, Recent gamification activity, Top learners. | **Real (M5):** Badges awarded, Achievements unlocked (per period, real trends) and Most earned badges. **Real (Phase 5A):** Active challenges (running now), Challenge completions (per period, real trends). **Real (Phase 5B):** Poll participation (responses per period). **Real (Phase 5C):** Quiz participation (scored attempts per period). **Mock:** the other KPIs, the chart, activity, top learners | Read-only | PARTIAL |
+| Overview | 8 KPI cards: Active learners, Total XP awarded, Badges awarded, Achievements unlocked, Active challenges, Challenge completions, Poll participation, Quiz participation. Sections: XP awarded over time (Chart.js, period selector), Most triggered rules, Most earned badges, Recent gamification activity, Top learners. | **Real (M5):** Badges awarded, Achievements unlocked (per period, real trends) and Most earned badges. **Real (Phase 5A):** Active challenges (running now), Challenge completions (per period, real trends). **Real (Phase 5B):** Poll participation (responses per period). **Real (Phase 5C):** Quiz participation (scored attempts per period). **Real (M7):** Total XP awarded (award entries per period), Top learners. **Not tracked:** Active learners (no agreed definition). **Mock:** the chart, activity | Read-only | PARTIAL |
 | Rules | List + WHEN/IF/THEN builder with live summary, frequency policies | **Real** (tenant-aware) | Create / edit / duplicate / enable / disable / delete-if-never-rewarded; builder driven by `EventRegistry` | **COMPLETE (M6)**. Evaluated on real LMS events since Phase 4A |
 | Levels | CRUD modal, icon picker, paging, move up/down | **Real** (tenant-aware) | Create / edit / enable / disable / move / delete-if-safe, saved server-side (`manage` + CSRF, audited). Order = threshold; number = position; learner levels re-projected on every change | **COMPLETE (M5)** |
 | Badges | Catalog, editor, category/rarity, criteria, artwork | **Real** (tenant-aware) | Create / edit / enable / disable / delete-if-unused, artwork upload (PNG / JPEG / WebP, validated and re-encoded), summary cards from real grants | **COMPLETE (M5)**. Criteria lists the tenant's real rules (M6) |
@@ -792,7 +792,7 @@ Phase 2 was widened in practice. Besides the shell, it produced the complete app
 | 4 | LMS Event Integration | NOT STARTED | 3 | Thin `Event.php` listeners → payload normalisation → `RuleEngine` → `RewardEngine`. Event Log capture. Achievement progress from events. Listener failure isolation. Replay/duplicate tests against real LMS actions. |
 | 5 | Challenges & Streaks | Challenges **COMPLETE (Phase 5A)**; streak service NOT STARTED, streak job **BLOCKED** (§41 #8) | 3, 4 | Challenge persistence and lifecycle, join/progress, race-safe winners, streak log, streak-break job |
 | 6 | Polls & Gamification Quizzes | Polls **COMPLETE (Phase 5B)**; Quizzes **COMPLETE (Phase 5C)** | 3 (4 optional) | Poll and quiz persistence, server-side vote and attempt integrity, server-side scoring (answers never sent to client), participation XP and perfect bonus through the Reward Engine |
-| 7 | Leaderboards at scale | NOT STARTED (basic ledger-based ranking arrives in Phase 3) | 3 | Period/scope ranking from ledger, "always show me", privacy/anonymise, department and course scope, optional `leaderboard_cache`, load testing, server-side standings export |
+| 7 | Leaderboards at scale | **COMPLETE (M7)**: ledger ranking, periods, "always show me", privacy. Department scope unsupported by product decision; course scope not offered; export still a demo | 3 | Period/scope ranking from ledger, "always show me", privacy/anonymise, department and course scope, optional `leaderboard_cache`, load testing, server-side standings export |
 | 8 | Notifications delivery & Dashboard Widget | NOT STARTED, widget **BLOCKED** (§13) | 3–6 | Rows are already enqueued by the Phase 3 Reward Engine. This phase adds the polling endpoint, race-safe mark-shown, celebration toasts and the real LMS-homepage widget. |
 | 9 | Tenant Verification, Security & Performance Hardening | NOT STARTED | all | Cross-tenant tests, CSRF/permission audit, index review, large-dataset tests, MySQL + MSSQL regression, mock-data retirement, translation strings |
 | 10 | Release Readiness | NOT STARTED | 9 | Upgrade path (`update.sql`), uninstall data policy, docs, admin guide, final UX pass |
@@ -3403,10 +3403,292 @@ Added only what the runtime needs, with guarded upgrades:
 - **Runs live in the learner's session.** A session that expires, or a session change between Start and Submit, gives "Start the quiz again", and no attempt is used.
 - **Admin edits during a run.** Because an admin cannot see open runs, an admin change to a not-yet-taken quiz makes open runs restart rather than blocking the admin.
 - **The countdown is approximate:** it runs on the browser clock from Start. The server decides.
-- **Include in leaderboard** is stored and editable, but leaderboards are not real yet (M7), so it has no effect.
+- **Include in leaderboard** is stored and editable but has no effect: its ranking semantics are undefined (M7, unresolved).
 - **Reports** still show the quiz preview data until M9.
-- **Achievement types** "Quiz / assessment passed" and "Perfect quiz score" await achievement evaluation (M7).
+- **Achievement types** "Quiz / assessment passed" and "Perfect quiz score" are evaluated since M7, from the stored server-scored attempts.
 - **HTML Purifier** may encode markup characters for non-god admins (as in 5B).
+
+### M7 — Achievements & Leaderboards runtime: COMPLETE (approved 2026-10-04)
+
+Phase 5C was committed as `993254265` ("feat(gamification): implement persistent quiz runtime") and pushed to `feat/gamification-rebuild`.
+
+Achievements now make progress and unlock by themselves, from trusted data only. Leaderboards are real: ranked, counted and paged in the database for the tenant. The learner Achievements page, the Hub (rank, mini leaderboard, achievement counters), the learner Leaderboard, the admin Leaderboards page and the Overview's "Top learners" read this data. Reports and Activity are untouched (still preview data).
+
+#### Audit (before M7)
+
+| Piece | State before M7 |
+|---|---|
+| Achievement catalog, admin CRUD, unlock (`AchievementService`: unique `(achievement_id, user_id)`, XP key `achievement.unlocked / achievement:<id>`, badge via BadgeService, celebration row) | **Persistent (M5)** |
+| Achievement progress | **Missing**: nothing computed progress or unlocked automatically; the learner card showed "locked" unless an admin unlocked it |
+| Learner Achievements page, Hub achievement counters | **Real (M5)**, on the unlock rows only |
+| Learner Leaderboard, Hub rank and mini leaderboard | **Mock** (`learnerLeaderboard`, `learnerHub`, `leaderboard()`) |
+| Admin Leaderboards (configuration + standings) | **Mock**: standings `leaderboardStandings()` (124 learners), Save = demo toast; the period / scope lists did not match the real settings |
+| Overview "Top learners" | **Mock** (`leaderboard()`) |
+| Leaderboard settings (`module_leaderboards`, `leaderboard_default_period / _scope / _anonymize / _show_department`, `leaderboard_visibility`) | **Persistent (M3)**, saved on the Settings page, but nothing read them |
+| `leaderboard_cache` | Table exists (M1), unused (still unused: not needed, see Performance) |
+| Streaks (`user_state.current_streak / longest_streak`) | Columns exist, **never maintained** (streak service not started) |
+| Department | **No source**: Forma has no department field; its org chart allows several memberships and is empty in the test LMS |
+| Quiz "Include in leaderboard" | Stored since 5C, no effect |
+
+#### Badges vs achievements
+
+There is still **one badge system** (BadgeService). An achievement may *reward* a badge (granted through BadgeService with source `achievement:<id>`, once), and the type "Badge earned" *counts* held badges. Neither creates a second badge store. Overlaps:
+- an achievement whose reward badge is also counted by a "Badge earned" achievement unlocks both, in one evaluation (chained, below);
+- a badge granted by a rule and an achievement with the same badge reward hold it once (BadgeService's grant key and `max_obtainable` decide);
+- revoking a badge does not revoke an achievement that counted it (historical, below).
+
+#### Types, sources and evaluation
+
+Every type is **derived**: its progress is re-counted from its source on every evaluation, so a duplicate, late or reordered delivery cannot add progress. The event only says *when* to look and *when it happened*.
+
+| Type | Trusted source (`AchievementSourceRepository`) | Event that usually completes it |
+|---|---|---|
+| `course_completion` | Forma enrolments with status 2 (`learning_courseuser`); scope "All courses" | `course.completed` |
+| `lo_completion` | Forma LO tracking rows `completed` / `passed` in a course (`learning_commontrack` + `learning_organization`). Object type scope: video → `video`, SCORM → `scormorg`, document → `item` + `htmlpage`, test → `test`, poll → `poll` | `lo.completed` |
+| `quiz_passed` | Gamification: distinct quizzes with a server-scored passing attempt (`quiz_attempts.passed`, `score_pct` ≥ min score). Course tests: distinct Forma tests passed by Forma's own rule (as the `test.passed` adapter: `passed`, or `valid` with score + bonus ≥ required). With a minimum score, only percentage tests (`point_type` 1) can show it; a points test's percentage is not stored, so it does not count. "Any" = both | `quiz.passed`, `test.passed` |
+| `perfect_quiz` | Distinct gamification quizzes with a server-scored 100 % attempt (`quiz_attempts.is_perfect`); a retake of the same quiz does not add one. Course tests are not counted (the type has no scope) | `quiz.passed` |
+| `badge_earned` | Held (not revoked) badges: distinct badges (any / category), or the grants of one specific badge (a repeatable badge counts each grant) | any rewarded event |
+| `level_reached` | 1 once the learner's level (LevelService on the balance) is at or above the target level | any rewarded event |
+| `xp_earned` | Lifetime earned, `user_state.xp_earned_total` (a deduction does not lower it; a reversal of an award does) | any rewarded event |
+| `certificate_earned` | Forma course + aggregated certificate assignments | `certificate.earned` |
+| `poll_answered` | Stored poll responses | `poll.completed` |
+| `learning_streak`, `learning_hours` | **No trusted source** (streaks are not maintained; learning time has no agreed source). Never evaluated: learners see them locked; the admin row says "not tracked yet" | — |
+
+**When it runs** (`AchievementEvaluator`, an `EventSubscriber`):
+- For every event the outbox delivers, **last** in `EventSubscribers::for`, so it sees the rule, challenge, poll and quiz rewards of that same event.
+- From trusted server code through `evaluate($userId, $at)`.
+- **Never on a page view.** A learner whose data already meets a target, for example an achievement created after they completed the course, unlocks on their next delivered event (even a sign-in). Until then the card shows the last recorded progress.
+
+**Every current XP-changing path, and whether it triggers evaluation** (all `RewardEngine` / `BadgeService` callers in `src` and `Features`):
+
+| Path | How it is reached | Evaluation |
+|---|---|---|
+| RuleEngine rule rewards (XP, badge) | an LMS / plugin event through the outbox | yes: the evaluator runs after the rules for the same event |
+| ChallengeRewardService (completion reward, badge) | `challenge.completed`, queued by ChallengeEngine and delivered right after | yes, for that event |
+| PollRewardService (participation XP) | `poll.completed` | yes |
+| QuizRewardService (pass reward, perfect bonus, badge) | `quiz.passed` | yes |
+| AchievementService unlock rewards (XP, badge) | inside an evaluation | yes: the evaluation's next pass |
+| Manual award / deduction, reversal (`RewardEngine::award/deduct/reverse` with an actor), manual badge grant, manual achievement unlock | **no UI calls them yet** (the admin Learners page is still a preview) | not triggered. **Integration requirement:** the future manual-adjustment UI calls `AchievementEvaluator::evaluate($user, now)` after its commit. The leaderboard needs nothing: it reads the balance. |
+| Level ladder edit (`LevelCatalogService` re-projection) | admin Levels page | changes levels, not XP; "Level reached" re-evaluates on the learner's next event |
+
+**One evaluation of a learner:**
+1. If nothing is open, it stops without writing.
+2. `RewardEngine::prepare()` makes sure the learner's state row exists.
+3. In one transaction holding that row's lock, it counts each open achievement. Progress below the target is recorded in `user_achievements.current_progress`; the lock means a slower run cannot overwrite newer progress. Achievements at or above the target are collected.
+4. Each collected achievement, not yet unlocked in this run, is unlocked through `AchievementService::unlockAutomatic($user, $id, $eventTime)`: the achievement row lock plus the unique row, so it unlocks once. Its XP and badge go through RewardEngine and BadgeService with the existing per-achievement keys.
+5. An unlock can complete another achievement (its badge or XP: "Badge earned", "XP earned", "Level reached"), so it repeats until a pass unlocks nothing. Each achievement unlocks at most once per run, so this terminates even if storage disagreed. Together with the unique row, that is the reward-loop protection.
+
+**Identity.** `(tenant, learner, achievement)` is protected by the database: achievement ids belong to one tenant, and `user_achievements` is unique on `(achievement_id, user_id)`. A manual and an automatic unlock share it. Replays, retries and concurrent runs find the row and return `duplicate`. The XP key carries no attempt or time, so a reward is paid at most once even if a row were re-created.
+
+**Earned time (one canonical basis).**
+- `unlocked_at` is the delivered event's occurrence instant (UTC in the outbox), converted with PHP's `DateTimeZone` to the LMS time zone, PHP's default zone, which Forma sets from its regional settings. That is the basis of every PHP-written plugin timestamp (badge `awarded_at`, quiz and poll times).
+- It is DST-aware: there is no fixed-hour arithmetic. Tested in Europe/Rome: 00:30 UTC on 2026-03-29 → 01:30 CET, 01:30 UTC → 03:30 CEST.
+- The page shows the date with PHP's `date()` in the same zone.
+- A replay never moves it, and the outbox's processing time is not used.
+- **Real Forma:** PHP is Africa/Lagos (+1) and the database is UTC. gmf_learner signed in at 20:45:17 UTC, and `unlocked_at` = 21:45:17 = the Lagos sign-in time, which is correct. The reward's ledger `created_at` shows 20:45:17 because the ledger's `created_at` is the database clock (next item), not an offset error in `unlocked_at`.
+
+**Revocation is historical** (no product rule defines automatic revocation, so none is invented).
+- An unlocked achievement stays unlocked when its source goes down (a badge revoked, XP deducted or reversed, a level lost, a course reset).
+- An unlock an admin revoked is history and is not re-earned automatically.
+- **Unearned** achievements follow the current authoritative value at the next evaluation:
+  - "XP earned" counts lifetime earned (`xp_earned_total`): a deduction does not lower it, a reversal of an award does (RewardEngine's M4 rule; a reversal applied when the balance is already 0 takes back nothing);
+  - "Level reached" uses the current level from the balance, so a deduction can take an unearned level target back to 0;
+  - progress can therefore go down.
+- Tested: `testDeductionsAndReversalsAgainstXpAndLevelAchievements`, `testRevocationIsHistoricalAndRevokedUnlocksAreNotReEarned`.
+
+**Card state** (`LearnerCatalogService::achievements`, server-side): `earned` (unlock row), `in_progress` (recorded progress > 0, shown as `current / target`), or `locked` (goal only). Untracked types are always `locked`. The Hub counters read the same rows.
+
+**Admin.** The catalog rows show real unlock counts (revoked unlocks excluded) and "not tracked yet" for untracked types. Summary cards were already real (M5).
+
+#### Leaderboards
+
+**Metric (plan §22, the XP the learner sees):**
+- **All time:** the effective balance `user_state.xp_total`. RewardEngine keeps it equal to `SUM(xp_ledger.applied_amount)` in the same transaction as every ledger row, so manual adjustments, deductions and reversals are in it at once.
+- **This month / This week:** `SUM(applied_amount)` of the ledger rows created in the calendar month or ISO week (Monday 00:00), in server local time. Deductions and reversals made in the period lower it. A learner whose period sum is 0 or less is not on that board.
+- **Lifetime earned is not ranked**: it would ignore deductions and reversals.
+
+**Board.** A learner is on the board when they are a Forma user of the tenant (`core_user`, matched on its tenant column where Forma has one), active (`core_user.valid = 1`), and their metric is above 0. A deleted user has no `core_user` row and is not ranked. A learner with no XP sees "not on the leaderboard yet".
+
+**Ranking (identical on MySQL, MariaDB and SQL Server).**
+- Competition ranking: 1 + the number of board learners with a strictly higher metric. Equal metrics share a rank (1, 2, 2, 4).
+- Order: metric descending, then learner id ascending. This is a fixed, engine-independent order inside a tie; ranks do not depend on it.
+- No window functions (`RANK() OVER`): the rank of any metric value is one `COUNT`.
+
+**Paging (database).**
+- The page is fetched with `LIMIT` / `OFFSET-FETCH` in that order.
+- The first row's rank is counted on the whole board, so a page starting inside a tie keeps the tie's rank; each later new value's rank is its position.
+- A search narrows the rows but keeps global ranks: each value is counted on the whole board.
+
+**Current learner.**
+- Matched by the signed-in user id, server-side, and flagged `is_you`.
+- On the full board, when they are not on the shown page and no search is active, their row (with its global rank) is pinned under the page.
+- **Hub mini leaderboard:** exactly five entries including the learner when ranked. That is the top five, or the top four plus the learner's own row (pinned, with the real rank), even inside a tie that pushes them below 5th. The Hub rank and mini leaderboard are **all time**, to match the balance the Hub shows.
+
+**Tie and rank tests** (all three engines): equal XP shares a rank and the next rank skips (1, 2, 2, 4); the order inside a tie is the learner id; a page starting inside a tie keeps the tie rank; a search keeps global ranks; the pinned row keeps the global rank; the Hub mini leaderboard stays at exactly five with the learner pinned, even when tied at rank 4 but 7th in order.
+
+**Filters.** The existing ones only: period (All time / This month / This week, default from Settings), name search (first, last or "first last"; `LIKE` wildcards escaped; usernames are not searchable) and page (10 rows). The scope select shows only "Global": there is no department source (see Unresolved).
+
+**Privacy.**
+- Rows carry the display name, initials, level, XP, badge count and streak. Never the user id, username or e-mail. The privacy is enforced in the server DTO, not the view: a test JSON-encodes the anonymized page and Hub and asserts that no other learner's first, last or full name, username, e-mail or internal id appears, and that no `id` / `user_id` / `email` / `username` key exists.
+- **Anonymize:** other learners show as initials ("J. D."), the viewer keeps their name, on the full board and the Hub. A name search then finds only the viewer's own row, since searching others' real names would reveal them.
+- **Visibility:**
+  - "Admins only" and Leaderboards module off: learners get no standings (an empty state; the Hub rank and mini card are hidden);
+  - "Learner and their own row only": learners see only their own row, with its real rank.
+- Admins see real names on the admin page (it already showed both).
+
+**Levels and badges in rows.** The level is the stored projection (`user_state.level_id`, kept by RewardEngine / LevelService); no level maths is repeated. The badge count is distinct held badges. The streak column shows the stored `current_streak`, which is 0 for everyone until a streak service exists.
+
+**Clocks (period windows).**
+- Ledger `created_at` is the database's `CURRENT_TIMESTAMP`. That is the server's zone, or, with Forma's `set_mysql_tz`, the fixed UTC offset PHP had when the connection opened. Real Forma here: database UTC, PHP Africa/Lagos.
+- `LeaderboardService::window()` builds the boundaries as DST-aware dates in the LMS time zone (month: the 1st at 00:00; week: Monday at 00:00, so a DST week is 167 or 169 hours).
+- `LeaderboardRepository::databaseClock()` converts each boundary instant to the database's wall clock, using the database's offset from UTC (measured once per request from `CURRENT_TIMESTAMP`, rounded to 15 minutes). No hard-coded hour.
+- Tested on all three engines (Europe/Rome, database UTC): exact month and week starts, one second before, the last second before Monday midnight, and both sides of the 2026-03-29 DST change. On MySQL / MariaDB the same instants are also tested with the database session at UTC+05:00.
+- **Limit:** with `set_mysql_tz` on and a DST change, rows written before the change carry the older offset. That is a property of the stored data.
+
+**Admin Leaderboards.**
+- The configuration panel shows and **saves** the tenant's real settings (POST `op=config`, `LeaderboardConfigHandler`: manage permission, CSRF, SettingsService validation and audit): enabled, show department, anonymize, default period (all-time / month / week) and default scope (global / department / course), the Settings page's options.
+- The switches still preview their effect on the table.
+- The standings are the real board for the default period, with real names, searched and paged on the server (GET links).
+- Export stays a demo (server-side standings export is a later milestone).
+
+**Overview.**
+- "Top learners" is the all-time top five from the same service.
+- **Total XP Awarded** is now real: `SUM(applied_amount)` of the ledger's **award** entries (automatic and manual awards) created in the period, for this tenant only (Cloud `tenant_id = tenant`, Enterprise `tenant_id IS NULL`), with the same per-period values and trend as the other real KPIs and the same database-clock window conversion.
+  - **Gross, not net.** The plan does not define gross or net explicitly, but the existing UI separates the two: Reports call the net figure "XP earned" ("Net XP … recorded in the ledger"), while this card says "XP **awarded**", the ledger's own word for award entries.
+  - Deductions and reversals are therefore not subtracted; net XP stays the Reports' "XP earned".
+- **Active learners** has no agreed meaning ("active" how?), so it no longer shows a fabricated number: the card shows "— Not tracked yet". No definition was invented.
+
+**Concurrency.**
+- A ranking read is one query per page (plus one COUNT for the first rank), so a read racing reward writes sees each learner's committed balance.
+- A concurrency test runs six reward writers and two readers making 15 reads each. Every read was internally consistent (non-increasing XP, ranks following competition ranking), and the final board equals the balances.
+
+**Performance** (`LeaderboardPerformanceTestCase`, `GMF_PERF=1`: one tenant, 10,000 ranked learners, 100,000 ledger rows over three months; ranks checked against a PHP recomputation):
+
+| ms (warm), final run | MySQL 8.0 | MariaDB 10.11 | SQL Server 2022 |
+|---|---|---|---|
+| All time, page 1 / page 500 | 102 / 123 | 43 / 68 | 27 / 45 |
+| **This month**, page 1 / page 500 | **390 / 422** | **533 / 577** | 157 / 214 |
+| **This week**, page 1 / page 500 | **296 / 315** | **498 / 499** | 133 / 155 |
+| Current-user rank (own row + COUNT) | 31 | 8 | 7 |
+| Hub (rank + mini top 5 + board size) | 103 | 45 | 27 |
+| Name search | 42 | 83 | 73 |
+| Admin standings page 250 / Overview top 5 | 103 / 66 | 51 / 16 | 36 / 13 |
+| One achievement evaluation (10 open achievements) | 8 | 5 | 19 |
+
+The period boards are the slowest reads: about 0.3–0.6 s on MySQL / MariaDB, against about 0.15–0.2 s on SQL Server. Every read re-aggregates the period's ledger rows (index `gmf_ledger_created (tenant_id, created_at)`); in this test every one of the 100,000 rows falls in the month. That is acceptable at this size. `leaderboard_cache` stays unused and is the option if a tenant's period grows far beyond it.
+
+Period boards aggregate the period's ledger rows on every read (index `gmf_ledger_created (tenant_id, created_at)`). `leaderboard_cache` was not needed at this size; it remains the option if a tenant's period grows far beyond 100,000 rows.
+
+#### Final product decisions (approved 2026-10-04)
+
+1. **Total XP Awarded (canonical definition):** the sum of the applied amounts of **positive award ledger entries** (automatic and manual awards), for the selected period and the trusted tenant. Deductions and reversals are **not** subtracted. Net XP metrics belong to Reports where appropriate (for example "XP earned").
+2. **Department: unsupported for now.**
+   - Forma has no canonical department field, and a user may belong to several org-chart nodes.
+   - The plugin does not map org-chart nodes to departments. Department filters, columns and the "My department" scope are hidden rather than showing fabricated or ambiguous values.
+   - A future organisation / department mapping decision is required before any department feature.
+3. **Quiz "Include in leaderboard": reserved / unresolved.**
+   - The flag stays persisted with **no runtime effect**, and no semantics are invented.
+   - It remains reserved until product requirements say whether it means a quiz-specific score leaderboard, control of the quiz's XP contribution, leaderboard eligibility, or something else.
+   - This did not block M7.
+
+#### Quiz "Include in leaderboard": UNRESOLVED (stop condition)
+
+The plan defines it only as "optional leaderboard inclusion", and the builder's help text says "Best score contributes to overall standing". The leaderboard metric, set by the plan and the approved UI, is **XP**: a quiz's XP already counts like all XP, through the ledger. Two readings are possible:
+1. a quiz's *score* adds to an XP standing (what unit? how combined with XP?);
+2. the flag *excludes* that quiz's XP from the standing (which then no longer equals the balance the learner sees, against §22).
+
+Neither is defined, so **the flag is stored and editable but has no effect**, and no semantics were invented. The two mutants for it (flag ignored / wrong scope) do not apply. Product decision needed.
+
+#### Other unresolved / limitations
+
+- **Department** (column, "My department" scope, default scope "department"): Forma has no department field and the plugin has no agreed org-chart mapping (a learner can belong to several nodes). The column and the scope are not shown; a saved "department" or "course" default scope falls back to Global.
+- **Streak column / Hub streak card:** no streak data yet (the streak service is a later phase); the column shows 0, and the Hub's streak card is still the preview.
+- **`learning_streak` / `learning_hours` achievements:** not evaluated (no trusted source).
+- **Retroactive qualification** unlocks on the learner's next delivered event, never on a page view.
+- **Manual adjustments** (no UI yet) must call `AchievementEvaluator::evaluate()` when the Learners admin lands. The leaderboard needs nothing: it reads the balance.
+- **Active learners** (Overview): no agreed definition; shown as "— Not tracked yet", not a number.
+
+#### Mock removal
+
+- **Removed:**
+  - `learnerLeaderboard()`, `leaderboard()`, `LEADERBOARD_PERIODS`, `LEADERBOARD_PER_PAGE`;
+  - the Hub mock's ranking (`rank`, `rankedTotal`, `leaders`, `you` now come from LeaderboardService).
+- **Kept for Reports only (M9)**, relabelled: `leaderboardStandings()`, `leaderboardConfig()`, `leaderboardDepartments()`. Consumers: `GamificationReports.php` (lines 237, 615, 617).
+- **Still preview, outside M7:**
+  - Hub streak and recent activity (`learnerHub`);
+  - Activity pages;
+  - Learners admin (`learnerDirectory`, `learnerProfiles`, …);
+  - Overview charts, analytics, recent activity and "Active learners";
+  - Reports datasets.
+
+#### Files
+
+- **New:**
+  - `src/Services/AchievementEvaluator.php`, `src/Repositories/AchievementSourceRepository.php`;
+  - `src/Repositories/LeaderboardRepository.php`, `src/Services/LeaderboardService.php`;
+  - `src/Admin/LeaderboardConfigHandler.php`;
+  - tests: `tests/Infrastructure/{M7IntegrationTestCase, AchievementRuntimeIntegrationTestCase, LeaderboardIntegrationTestCase, LeaderboardPerformanceTestCase}` + MySQL / SQL Server classes, `tests/Unit/M7ArchitectureTest.php`.
+- **Changed:**
+  - `AchievementService` (trusted earned time, race-safe unlock write), `AchievementRepository` (progress, open achievements, learner lock), `EventSubscribers`, `LearnerCatalogService` (card state);
+  - `AchievementPresenter` ("not tracked yet");
+  - `OverviewMetrics` (Total XP Awarded) and the Overview view (Active learners "Not tracked yet");
+  - both controllers;
+  - learner Achievements / Hub / Leaderboard views, admin Leaderboards / Overview views;
+  - `gamification-admin.js` (`initLeaderboardAdmin` only);
+  - `GamificationMockData`;
+  - `grant-worker.php` (`evaluate` / `award` / `rank`).
+- No schema change, no Forma core change.
+
+#### Verification
+
+- **Final matrix** (after every change; the code hash was unchanged during the run; `tests/run-matrix.sh`):
+  - MySQL 8.0 (unit, architecture, schema, infrastructure): 941 tests, 9,570 assertions, 328 skipped (SQL Server and opt-in performance tests);
+  - MariaDB 10.11: 322 tests, 3,446 assertions, 6 skipped;
+  - SQL Server 2022: 322 tests, 3,383 assertions, 7 skipped;
+  - 0 failures, 0 errors.
+  - The M7 suites are included: achievement runtime 12, leaderboards 14, M7 architecture 6.
+- **Performance:** above, run on the three engines after the final matrix.
+- **Mutation testing** (`p7-mutate.py`, suites: Unit + MySQL achievement runtime, leaderboard, learner catalog):
+  - **40 generated, 39 killed, 1 equivalent (#10), 1 replacement (#11, killed), 0 surviving non-equivalent.** Every killed mutant failed a named test; no kill is a crash.
+  - Restoration verified: the tracked diff hash matched before and after the run, all 33 changed or new plugin files matched their checksums, and the residue search was clean (no test-only bypass, `getenv`, request superglobals or randomness in production code).
+  - **#10, equivalent:** "Admin-revoked unlock re-earned", with the guard removed only in `AchievementRepository::openFor()`. The revoked achievement is collected again, but `AchievementService`'s own check still answers `duplicate`, and the progress update is a no-op on an unlocked row, so nothing observable changes.
+  - **#11, replacement:** the authoritative check in `AchievementService::unlock()` (plus the open set, so it is reached) now treats a revoked unlock as open. Killed behaviorally by `testRevocationIsHistoricalAndRevokedUnlocksAreNotReEarned`, which saw the achievement re-earned.
+  - Its first run hung: the evaluator looped because the unlock wrote nothing yet reported "granted". So the evaluator now never re-unlocks an id within one run, which also hardens production against inconsistent storage.
+  - **Mutants:**
+    - achievements: scope; duplicate protection; client progress; client earned flag; perfect from the browser / not the server flag; retry double earn; reward paid twice; stale XP; earned time = processing time; revoked re-earned (#10 equivalent, #11 replacement); evaluator not registered; evaluator before rewards; achievement concurrency (locks removed); course-test bonus; page view evaluates; earned time stored in UTC;
+    - leaderboards: tenant filter; Enterprise as 0; rank order; ties; tie order; current learner omitted; mini top 5 losing the learner; manual XP not changing rank; pagination resetting rank; inactive / deleted eligible; period ignored; period not converted to the database clock / DST; anonymize ignored; anonymized search; own-row visibility; wildcard escaping; rows exposing ids; Hub back on mock ranking;
+    - KPIs: Total XP Awarded netting deductions; Total XP Awarded tenant filter; Active learners fabricated;
+    - JS: init removed.
+  - The two Quiz-flag mutants (ignored / wrong scope) do not apply: the flag has no implemented semantics.
+- **JavaScript:** byte-compared against `993254265`. Only `initLeaderboardAdmin` changed (32 other functions identical); the learner, core, charts and icon scripts and the CSS are byte-identical.
+- **Real Forma, final recheck after every source change:**
+  - gmf_learner signed in again (duplicate evaluation): the achievement ledger rows stayed at 2 per learner and `unlocked_at` unchanged; the cards were locked "Steady", in-progress "Three courses 1 / 3", and earned "First course", "Perfectionist" and the chained "XP 385", "Earned Oct 3, 2026".
+  - gmf4c_a's first sign-in since M7 recorded "XP 385" 102 / 385 (26 %) with the others locked. The Hub showed "Rank #6 of 1,022" and four leaders plus "#6 You".
+  - A deduction moved gmf5a_b from 483 to 40, into the 40-XP tie at rank 8. The full board pinned "8 … · You" under page 1; the Hub showed four leaders plus "#8 You".
+  - The other-tenant learner (tenant 99, 99,999 XP) stayed invisible on the board, the Hub and the Overview top five.
+  - Anonymize, saved through the admin button (200), showed "G. F." … to gmf_learner, who kept their own name; it was then saved off.
+  - Overview: Total XP Awarded 42,233 = the SQL sum of the Enterprise award entries of the last 30 days; the deduction and the other tenant's row did not change it. Active learners showed "— Not tracked yet". Top learners were real.
+  - Clean-up: the deduction was reversed (483 again), the tenant-99 rows were removed (0 left), and anonymize is off. The five "M7 …" achievements and their real unlocks stay as product data (unlock rows are history).
+- **Real Forma, first pass** (MySQL 8, Enterprise, plugin 0.7.0, 1,022 ranked learners):
+  - **Achievements.** Five achievements were created through the admin page's real endpoint. Before any sign-in, nothing was unlocked: a page view never evaluates.
+    - gmf_learner's sign-in (a real `user.login` event, delivered inline) unlocked "First course" (+20 XP) and "Perfectionist" (from the 5C perfect attempt). In the same run, it unlocked "XP 385" (+5 XP, chained: 369 + 20 ≥ 385).
+    - "Three courses" recorded 1 / 3 and showed "1 / 3, 33 %". "Steady" (streak) stayed "Locked, Goal: 7"; the admin row says "7 days · not tracked yet".
+    - The Achievements page showed "Earned Oct 3, 2026". `unlocked_at` = the sign-in time (server local).
+    - The Hub showed "Achievements 3, +3 this month". The admin rows showed "2 learners" after a second learner's sign-in.
+  - **Leaderboard and Hub.**
+    - gmf_learner: Hub "Rank #3, Out of 1,022 learners". The mini leaderboard had five rows including "3 You 394".
+    - Ties: 1,000+ learners at 40 XP all showed rank 9 (then 8).
+    - Page 2: rows at the tie rank, then the pinned "3 Lena Learner · You" row.
+  - **Manual adjustments** (RewardEngine `manualDeduction`, no UI exists):
+    - gmf5a_b dropped from rank 2 (458) to rank 8 (65, after its own +25 achievement unlocks at sign-in), at once;
+    - a second deduction to 40 put the learner inside the 40-XP tie, after 1,000 lower ids: the full board pinned "8 … · You" below page 1, and the Hub showed four leaders plus "#8 You";
+    - both deductions were reversed afterwards (balance back to 483 = 458 + 25).
+  - **Admin.**
+    - The Leaderboards standings were real (1,022 learners). A server search for "bulk" showed page 2 as "Showing 11–20 of 1,000".
+    - Saving "Anonymize" through the page's button returned 200 and was stored. The learner board and Hub then showed "G. F.", "O. S." … and the viewer's own name, and the setting was reverted.
+    - The Overview showed the real top five.
+  - **Tenant isolation:** a state + ledger row of another tenant (tenant 99, 99,999 XP) for a real user never appeared on the Enterprise board (the top stayed 504, the total 1,022). It was removed afterwards.
+  - No JavaScript errors on any page visited.
 
 ### Milestones (in order; each ends in a reviewable, tested state)
 
@@ -3426,4 +3708,4 @@ Added only what the runtime needs, with guarded upgrades:
 
 ---
 
-**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 (`ec19aa114`) COMPLETE; M5 (`123d5110e`) COMPLETE; M6 (`b38ebfba5`) COMPLETE; installer fix (`84f422442`) COMPLETE, real Plugin Manager install succeeded; Phase 4A COMPLETE; Phase 4B (event coverage & reliability hardening) COMPLETE; Phase 4C (persistent event outbox) COMPLETE (`7d36ba511`); Phase 5A (Challenge runtime) COMPLETE (`240688273`); Phase 5B (Poll runtime) COMPLETE (`dc4231f27`); Phase 5C (Quiz runtime) COMPLETE (approved 2026-10-03); next: M7 (Achievements & Leaderboards runtime)**
+**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 (`ec19aa114`) COMPLETE; M5 (`123d5110e`) COMPLETE; M6 (`b38ebfba5`) COMPLETE; installer fix (`84f422442`) COMPLETE, real Plugin Manager install succeeded; Phase 4A COMPLETE; Phase 4B (event coverage & reliability hardening) COMPLETE; Phase 4C (persistent event outbox) COMPLETE (`7d36ba511`); Phase 5A (Challenge runtime) COMPLETE (`240688273`); Phase 5B (Poll runtime) COMPLETE (`dc4231f27`); Phase 5C (Quiz runtime) COMPLETE (`993254265`); M7 (Achievements & Leaderboards runtime) COMPLETE (approved 2026-10-04)**

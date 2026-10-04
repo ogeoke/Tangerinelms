@@ -52,9 +52,9 @@ class GamificationLmsController extends LmsController
 
     /**
      * Hub. Level, balance, level progress, badges and achievements are the
-     * learner's stored data (M5); rank, streak, challenges, recent activity
-     * and the mini leaderboard are still the Phase 2 preview until their
-     * milestones.
+     * learner's stored data (M5); challenges (Phase 5A); rank and the mini
+     * leaderboard (M7). Streak and recent activity are still the Phase 2
+     * preview until their milestones.
      */
     public function hub()
     {
@@ -75,6 +75,12 @@ class GamificationLmsController extends LmsController
             $hub['achievementCount'] = $counts['achievements'];
             $hub['achievementsThisMonth'] = $counts['achievements_this_month'];
         }
+        // Rank and the mini leaderboard are real (M7): the same service as the Leaderboard page.
+        $board = $this->leaderboards()->hub($userId);
+        $hub['rank'] = $board['rank'];
+        $hub['rankedTotal'] = $board['rankedTotal'];
+        $hub['leaders'] = $board['leaders'];
+        $hub['you'] = $board['you'];
         // Challenges are real (Phase 5A): the same service as the Challenges page.
         if ($hub['featuredChallenge'] !== false) {
             $cards = $this->challengeService()->hub($userId);
@@ -147,15 +153,25 @@ class GamificationLmsController extends LmsController
         exit;
     }
 
+    /**
+     * Leaderboard (M7): the tenant's real standings, ranked and paged in the
+     * database (LeaderboardService); the learner's own row is matched by the
+     * signed-in user. period / q / page come from the URL; invalid values
+     * fall back to the defaults.
+     */
     public function leaderboard()
     {
         $query = [
-            'period' => \FormaLms\lib\Get::req('period', DOTY_ALPHANUM, 'all'),
-            'scope' => \FormaLms\lib\Get::req('scope', DOTY_ALPHANUM, 'global'),
+            'period' => \FormaLms\lib\Get::req('period', DOTY_ALPHANUM, ''),
             'q' => \FormaLms\lib\Get::req('q', DOTY_STRING, ''),
             'page' => \FormaLms\lib\Get::req('page', DOTY_INT, 1),
         ];
-        $this->render('leaderboard', $this->learnerContext('leaderboard') + GamificationMockData::learnerLeaderboard($query));
+        $this->render('leaderboard', $this->learnerContext('leaderboard') + $this->leaderboards()->standings($this->userId(), $query));
+    }
+
+    private function leaderboards(): \Plugin\Gamification\Services\LeaderboardService
+    {
+        return new \Plugin\Gamification\Services\LeaderboardService(Db::current(), SettingsService::current(), TerminologyService::current());
     }
 
     /**

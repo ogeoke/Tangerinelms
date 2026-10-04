@@ -5,6 +5,7 @@ namespace Plugin\Gamification\Services;
 use Plugin\Gamification\Catalog\BadgeOptions;
 use Plugin\Gamification\Infrastructure\Db;
 use Plugin\Gamification\Repositories\AchievementRepository;
+use Plugin\Gamification\Repositories\AchievementSourceRepository;
 use Plugin\Gamification\Repositories\BadgeRepository;
 use Plugin\Gamification\Repositories\LearnerProgressRepository;
 use Plugin\Gamification\Repositories\UserBadgeRepository;
@@ -12,8 +13,9 @@ use Plugin\Gamification\Repositories\UserBadgeRepository;
 /**
  * What the signed-in learner sees of levels, badges and achievements -
  * from stored data only. Nothing is estimated: a badge or achievement the
- * learner has not been awarded is shown as locked (progress is shown only
- * when it was actually recorded), and there is no "almost there".
+ * learner has not been awarded is shown as locked or with the progress
+ * AchievementEvaluator recorded from trusted sources (M7); nothing is
+ * computed or evaluated on a page view.
  *
  * A disabled badge / achievement stays visible to learners who earned it
  * (it is part of their history) and is hidden from everyone else.
@@ -92,8 +94,13 @@ final class LearnerCatalogService
 
     /**
      * The learner Achievements page: active achievements plus disabled ones
-     * the learner unlocked. `current` is the recorded progress (the target
-     * once unlocked), `unlocked_at` the real unlock time.
+     * the learner unlocked. Everything is decided here, from stored data:
+     *   state        'earned' (an unlock row), 'in_progress' (recorded
+     *                progress above 0) or 'locked'
+     *   current      the progress AchievementEvaluator recorded from trusted
+     *                sources (the target once earned), never estimated here
+     *   unlocked_at  the trusted earned time
+     * Types with no trusted source yet (streaks, learning hours) stay locked.
      */
     public function achievements(int $userId): array
     {
@@ -107,10 +114,13 @@ final class LearnerCatalogService
                 continue;
             }
             $target = max(1, $a['target']);
+            $tracked = !in_array($a['type'], AchievementSourceRepository::UNTRACKED, true);
+            $current = $unlocked ? $target : ($tracked ? max(0, min($target - 1, $row['current_progress'] ?? 0)) : 0);
             $out[] = [
                 'id' => $a['id'], 'name' => $a['name'], 'description' => $a['description'], 'icon' => $a['icon'],
-                'target' => $target, 'current' => $unlocked ? $target : min($target - 1, $row['current_progress'] ?? 0),
-                'tracked' => $row !== null, 'xp_reward' => $a['xp_reward'], 'unlocked_at' => $unlocked ? $row['unlocked_at'] : null,
+                'target' => $target, 'current' => $current,
+                'state' => $unlocked ? 'earned' : ($current > 0 ? 'in_progress' : 'locked'),
+                'tracked' => $tracked, 'xp_reward' => $a['xp_reward'], 'unlocked_at' => $unlocked ? $row['unlocked_at'] : null,
             ];
         }
         return $out;

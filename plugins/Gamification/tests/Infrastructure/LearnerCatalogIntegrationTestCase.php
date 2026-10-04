@@ -95,8 +95,8 @@ abstract class LearnerCatalogIntegrationTestCase extends CatalogIntegrationTestC
         (new AchievementCatalogService(self::db($tenant)))->setActive($retired, false, self::ADMIN);
         $list = array_column($this->view($tenant)->achievements($user), null, 'name');
         $this->assertSame(['Done', 'Open'], array_keys($list));
-        $this->assertSame([0, false, null], [$list['Open']['current'], $list['Open']['tracked'], $list['Open']['unlocked_at']]);
-        $this->assertSame([5, true], [$list['Done']['current'], $list['Done']['tracked']]);
+        $this->assertSame([0, 'locked', null], [$list['Open']['current'], $list['Open']['state'], $list['Open']['unlocked_at']], 'no recorded progress: locked, nothing invented');
+        $this->assertSame([5, 'earned'], [$list['Done']['current'], $list['Done']['state']]);
         $this->assertNotNull($list['Done']['unlocked_at']);
         $counts = $this->view($tenant)->counts($user);
         $this->assertSame([1, 1], [$counts['achievements'], $counts['achievements_this_month']]);

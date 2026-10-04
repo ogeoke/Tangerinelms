@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Concurrency worker for the M5 grant, M6 rule, Phase 4A LMS event, Phase 5A challenge, Phase 5B poll and Phase 5C quiz tests: runs ONE
+ * Concurrency worker for the M5 grant, M6 rule, Phase 4A LMS event, Phase 5A challenge, Phase 5B poll, Phase 5C quiz and M7 achievement / leaderboard tests: runs ONE
  * BadgeService / AchievementService / RuleEngine call (or one Forma event through the bridge, or one event worker run) on its own Forma driver connection, in its own
  * process, and prints the result as JSON. Arguments: <kind> <database>
  * <tenant|enterprise> <start unix time (float)> <operation JSON>. All
@@ -110,6 +110,32 @@ try {
         $event = NormalizedEvent::create($op['event'], $op['user'], new \DateTimeImmutable($op['at'], new \DateTimeZone('UTC')), $op['fields'], $op['occurrence'] ?? '');
         $r = (new RuleEngine($db, null, new \DateTimeZone('UTC')))->handle($event);
         echo json_encode(['ok' => true, 'status' => $r->status, 'rules' => array_column($r->rules, 'status', 'rule_id'), 'xp' => $r->xpApplied]);
+        exit;
+    }
+    if ($op['type'] === 'evaluate') {
+        // M7: one achievement evaluation of a learner (AchievementEvaluator), as after a delivered event.
+        $unlocked = (new \Plugin\Gamification\Services\AchievementEvaluator($db))->evaluate($op['user'], new \DateTimeImmutable($op['at'], new \DateTimeZone('UTC')));
+        echo json_encode(['ok' => true, 'unlocked' => $unlocked]);
+        exit;
+    }
+    if ($op['type'] === 'award') {
+        // M7: one reward write (automatic award or manual deduction) racing the leaderboard reads.
+        $engine = new \Plugin\Gamification\Services\RewardEngine($db);
+        $r = $op['amount'] >= 0
+            ? $engine->award(\Plugin\Gamification\Rewards\RewardRequest::automaticAward($op['user'], $op['amount'], \Plugin\Gamification\Rewards\IdempotencyKey::forEvent('course.completed', $op['user'], 'rule', $op['ref'], 1)))
+            : $engine->deduct(\Plugin\Gamification\Rewards\RewardRequest::manualDeduction($op['user'], -$op['amount'], 1, 'concurrency test'));
+        echo json_encode(['ok' => true, 'balance' => $r->currentBalance]);
+        exit;
+    }
+    if ($op['type'] === 'rank') {
+        // M7: leaderboard reads while rewards are written: each read must be one consistent ranking.
+        $service = new \Plugin\Gamification\Services\LeaderboardService($db, new \Plugin\Gamification\Services\SettingsService($db), new \Plugin\Gamification\Services\TerminologyService('XP', 'XP'));
+        $reads = [];
+        for ($i = 0; $i < (int)$op['reads']; $i++) {
+            $reads[] = array_map(static fn($r) => [$r['rank'], $r['xp']], $service->standings($op['viewer'], ['period' => 'all'])['rows']);
+            usleep(20000);
+        }
+        echo json_encode(['ok' => true, 'reads' => $reads]);
         exit;
     }
     if ($op['type'] === 'badge') {

@@ -292,15 +292,6 @@ class GamificationMockData
         $progress = $next ? (int)min(100, round(($learner['xp'] - $level['min_xp']) * 100 / max(1, $next['min_xp'] - $level['min_xp']))) : 100;
         $month = date('Y-m');
 
-        // Ranking (null when the learner isn't on the leaderboard).
-        $ranked = self::leaderboard();
-        $you = null;
-        foreach ($ranked as $row) {
-            if ($row['id'] === $learner['id']) {
-                $you = $row;
-            }
-        }
-
         // This Monday-Sunday week, filled from streakWeek() (last 7 days, today last).
         $streak = null;
         if (!empty($modules['streaks'])) {
@@ -327,8 +318,9 @@ class GamificationMockData
             'level' => $level,
             'nextLevel' => $next,
             'levelProgress' => $progress,
-            'rank' => $modules['leaderboards'] ? ($you['rank'] ?? null) : false,
-            'rankedTotal' => count($ranked),
+            // Rank and the mini leaderboard come from LeaderboardService (M7).
+            'rank' => false,
+            'rankedTotal' => 0,
             'streak' => $streak,
             'badgeCount' => count($earned),
             'badgesThisMonth' => count(array_filter($earned, static fn($b) => strpos($b['earned_at'], $month) === 0)),
@@ -338,14 +330,18 @@ class GamificationMockData
             'featuredChallenge' => !empty($modules['challenges']) ? null : false,
             'resumeChallenge' => null,
             'activity' => array_slice($activity, 0, 5),
-            // Up to 5 rows: ranks 1-5, or ranks 1-4 when the learner sits
-            // below 5th (the view then adds their own row with their real rank).
-            'leaders' => $modules['leaderboards'] ? array_slice($ranked, 0, $you && $you['rank'] > 5 ? 4 : 5) : [],
-            'you' => $modules['leaderboards'] ? $you : null,
+            'leaders' => [],
+            'you' => null,
             'recentBadges' => array_slice($earned, 0, 4),
         ];
     }
 
+    /**
+     * Achievement preview rows, kept ONLY for the mock Reports page (badge /
+     * achievement filters and the Badges & Achievements report, M9) and the
+     * Learners preview (its option list and mock learners). The achievement
+     * catalog, progress and unlocks are real since M5 / M7.
+     */
     public static function achievements(): array
     {
         return [
@@ -626,113 +622,12 @@ class GamificationMockData
         }, $events);
     }
 
-    public static function leaderboard(): array
-    {
-        return self::learners();
-    }
-
-    /** Learner Leaderboard filters: period => [label, learner XP field]. */
-    const LEADERBOARD_PERIODS = ['all' => ['All time', 'xp'], 'month' => ['This month', 'xp_month'], 'week' => ['This week', 'xp_week']];
-    const LEADERBOARD_PER_PAGE = 10;
-
     /**
-     * The learner Leaderboard, filtered, ranked and paged here (server side)
-     * so the page only renders the rows it shows. $query: period (all /
-     * month / week), scope (global / department - the viewer's own
-     * department), q (learner name search) and page. Invalid values fall
-     * back to the defaults.
-     *
-     * Ranks come from the period + scope board (competition ranking: equal
-     * XP shares a rank); the search only narrows the rows, so a learner keeps
-     * their real rank. The viewer is matched by id; when they are on the
-     * board but not on the current page (and no search is active) their row
-     * is returned as `pinned`. The admin leaderboard settings apply: hidden
-     * department column, anonymized names (except the viewer's own).
-     */
-    public static function learnerLeaderboard(array $query = [], ?int $viewerId = null, ?array $learners = null): array
-    {
-        $viewerId ??= self::CURRENT_LEARNER_ID;
-        $config = self::leaderboardConfig();
-        $learners ??= self::leaderboard();
-        $period = isset(self::LEADERBOARD_PERIODS[$query['period'] ?? '']) ? $query['period'] : 'all';
-        $field = self::LEADERBOARD_PERIODS[$period][1];
-        $viewer = null;
-        foreach ($learners as $l) {
-            if ((int)$l['id'] === $viewerId) {
-                $viewer = $l;
-            }
-        }
-        $scopes = ['global' => 'Global'];
-        if ($viewer && $config['show_department'] && $viewer['department'] !== '') {
-            $scopes['department'] = 'My department';
-        }
-        $scope = isset($scopes[$query['scope'] ?? '']) ? $query['scope'] : 'global';
-        $search = trim(mb_substr((string)($query['q'] ?? ''), 0, 100));
-
-        $board = array_values(array_filter($learners, static fn($l) => $scope === 'global' || $l['department'] === $viewer['department']));
-        usort($board, static fn($a, $b) => [$b[$field], $a['name']] <=> [$a[$field], $b['name']]);
-        $rows = [];
-        foreach ($board as $i => $l) {
-            $xp = (int)$l[$field];
-            $rank = $i > 0 && $xp === $rows[$i - 1]['xp'] ? $rows[$i - 1]['rank'] : $i + 1;
-            $isYou = (int)$l['id'] === $viewerId;
-            $parts = preg_split('/\s+/', trim($l['name']));
-            $streak = (int)$l['streak'];
-            $rows[] = [
-                'id' => (int)$l['id'],
-                'rank' => $rank,
-                'name' => $config['anonymize'] && !$isYou ? mb_substr($parts[0], 0, 1) . '. ' . mb_substr(end($parts), 0, 1) . '.' : $l['name'],
-                'search_name' => $l['name'],
-                'initials' => $l['initials'],
-                'avatar' => $l['avatar'] ?? null,
-                'department' => $l['department'],
-                'level' => (int)$l['level']['number'],
-                'xp' => $xp,
-                'xp_label' => self::formatXp($xp),
-                'badges' => (int)$l['badges'],
-                'streak' => $streak,
-                'streak_label' => $streak . ($streak === 1 ? ' day' : ' days'),
-                'is_you' => $isYou,
-            ];
-        }
-
-        $matches = $search === '' ? $rows : array_values(array_filter($rows, static fn($r) => mb_stripos($r['search_name'], $search) !== false));
-        $total = count($matches);
-        $perPage = self::LEADERBOARD_PER_PAGE;
-        $pages = max(1, (int)ceil($total / $perPage));
-        $page = min($pages, max(1, (int)($query['page'] ?? 1)));
-        $pageRows = array_slice($matches, ($page - 1) * $perPage, $perPage);
-        $you = null;
-        foreach ($rows as $r) {
-            if ($r['is_you']) {
-                $you = $r;
-            }
-        }
-        $onPage = in_array(true, array_column($pageRows, 'is_you'), true);
-
-        return [
-            'period' => $period,
-            'periods' => array_map(static fn($p) => $p[0], self::LEADERBOARD_PERIODS),
-            'scope' => $scope,
-            'scopes' => $scopes,
-            'search' => $search,
-            'rows' => $pageRows,
-            'pinned' => $you && !$onPage && $search === '' ? $you : null,
-            'total' => $total,
-            'page' => $page,
-            'pages' => $pages,
-            'from' => $total ? ($page - 1) * $perPage + 1 : 0,
-            'to' => ($page - 1) * $perPage + count($pageRows),
-            'showDepartment' => (bool)$config['show_department'],
-            'departmentName' => $viewer['department'] ?? null,
-        ];
-    }
-
-    /**
-     * Admin Leaderboards page: the standings preview (124 mock learners,
-     * ranked by XP). The first ten match the approved reference; the rest
-     * are generated deterministically. Levels come from levelForXp() so they
-     * agree with the level ladder. The learner screens keep leaderboard().
+     * Leaderboard standings preview (124 mock learners, ranked by XP), kept
+     * ONLY for the mock Reports page (Leaderboard report) until Reports move
+     * to real data (M9). The admin Leaderboards page, the Overview's Top
+     * learners, the learner Leaderboard and the Hub use LeaderboardService
+     * since M7.
      */
     public static function leaderboardStandings(): array
     {
@@ -779,7 +674,7 @@ class GamificationMockData
         return ['Risk & Compliance', 'Technology', 'Operations', 'Retail Banking', 'Customer Care'];
     }
 
-    /** Leaderboard configuration (defaults) and the option lists for its selects. */
+    /** Leaderboard configuration (defaults) for the mock Reports page only (M9); the real settings are SettingsService's. */
     public static function leaderboardConfig(): array
     {
         return [

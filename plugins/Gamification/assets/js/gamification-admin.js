@@ -3006,168 +3006,70 @@
     }
 
     // ------------------------------------------------ Activity / Transactions
-    // The auditable ledger: search (learner, source, rule), status, reward
-    // type, tenant and date-range filters, sorting and paging, all
-    // client-side over each row's data-gmf-transaction JSON. Export
-    // downloads the filtered rows as CSV; Inspect opens a read-only details
-    // dialog; row menus link to the learner and copy the transaction ID.
-    // Phase 2 mock data - nothing is persisted or sent to a server.
+    // The auditable ledger (M8a): the tenant's persisted reward records,
+    // searched, filtered, sorted, paged and exported by the server (GET
+    // form, links, op=export). Here: re-submitting the filter form, the
+    // read-only Inspect dialog (op=inspect - details decided server-side)
+    // and the row menus (learner profile link, copy the reference).
     function initTransactionsLedger() {
-        var table = document.querySelector('[data-gmf-ledger-table]');
-        if (!table) return;
-        var tbody = table.querySelector('tbody');
+        var card = document.querySelector('[data-gmf-ledger]');
+        if (!card) return;
+        var table = card.querySelector('[data-gmf-ledger-table]');
+        var form = card.querySelector('[data-gmf-ledger-filters]');
         var esc = window.Gamification.escapeHtml;
-        var f = {
-            search: document.getElementById('gmf-ledger-search'),
-            status: document.getElementById('gmf-ledger-status'),
-            type: document.getElementById('gmf-ledger-type'),
-            tenant: document.getElementById('gmf-ledger-tenant'),
-            from: document.getElementById('gmf-ledger-from'),
-            to: document.getElementById('gmf-ledger-to'),
-            sort: document.getElementById('gmf-ledger-sort'),
-        };
-        var wrap = document.querySelector('[data-gmf-ledger-wrap]');
-        var empty = document.querySelector('[data-gmf-ledger-empty]');
-        var count = document.querySelector('[data-gmf-ledger-count]');
-        var pager = document.querySelector('[data-gmf-ledger-pager]');
-        var perPage = parseInt(table.getAttribute('data-per-page'), 10) || 8;
         var rowMenu = getRowMenu();
-        var rows = [].slice.call(tbody.querySelectorAll('tr[data-gmf-transaction-row]'));
-        var page = 1;
-        var matched = rows;
+        var endpoint = card.getAttribute('data-gmf-inspect-endpoint');
 
-        function data(row) {
-            if (!row.gmfData) row.gmfData = JSON.parse(row.getAttribute('data-gmf-transaction'));
-            return row.gmfData;
-        }
-
-        // Badges and achievements carry no XP amount; they sort after XP.
-        function amount(t) {
-            return t.amount === null ? null : Number(t.amount);
-        }
-
-        function compare(a, b) {
-            var x = data(a);
-            var y = data(b);
-            if (f.sort.value === 'oldest') return x.at.localeCompare(y.at);
-            if (f.sort.value === 'highest' || f.sort.value === 'lowest') {
-                var ax = amount(x);
-                var ay = amount(y);
-                if (ax === null || ay === null) return ax === ay ? y.at.localeCompare(x.at) : ax === null ? 1 : -1;
-                return (f.sort.value === 'highest' ? ay - ax : ax - ay) || y.at.localeCompare(x.at);
-            }
-            return y.at.localeCompare(x.at);
-        }
-
-        function render() {
-            var query = f.search.value.trim().toLowerCase();
-            var from = f.from.value;
-            var to = f.to.value;
-            rows.sort(compare).forEach(function (row) { tbody.appendChild(row); });
-            matched = rows.filter(function (row) {
-                var t = data(row);
-                var day = t.at.slice(0, 10);
-                return (!f.status.value || t.status === f.status.value)
-                    && (!f.type.value || t.reward_type === f.type.value)
-                    && (!f.tenant.value || t.tenant === f.tenant.value)
-                    && (!from || day >= from)
-                    && (!to || day <= to)
-                    && (!query || (t.learner + ' ' + t.source + ' ' + t.rule).toLowerCase().indexOf(query) !== -1);
-            });
-            var pages = Math.max(1, Math.ceil(matched.length / perPage));
-            if (page > pages) page = pages;
-            var start = (page - 1) * perPage;
-            var visible = matched.slice(start, start + perPage);
-            rows.forEach(function (row) { row.hidden = visible.indexOf(row) === -1; });
-            count.textContent = matched.length
-                ? 'Showing ' + (start + 1) + '–' + (start + visible.length) + ' of ' + matched.length.toLocaleString('en-US') + (matched.length === 1 ? ' transaction' : ' transactions')
-                : 'Showing 0 of 0 transactions';
-            wrap.hidden = matched.length === 0;
-            empty.hidden = matched.length !== 0;
-            renderPager(pager, page, pages);
-        }
-
-        function reset() {
-            ['search', 'status', 'type', 'tenant', 'from', 'to'].forEach(function (key) { f[key].value = ''; });
-            f.sort.value = 'newest';
-            page = 1;
-            render();
-            f.search.focus();
-        }
-
-        f.search.addEventListener('input', function () { page = 1; render(); });
-        ['status', 'type', 'tenant', 'from', 'to', 'sort'].forEach(function (key) {
-            f[key].addEventListener('change', function () { page = 1; render(); });
-        });
-        pager.addEventListener('click', function (event) {
-            var btn = event.target.closest('button[data-page]');
-            if (!btn || btn.disabled) return;
-            page = parseInt(btn.getAttribute('data-page'), 10);
-            render();
-        });
-        document.addEventListener('click', function (event) {
-            if (event.target.closest('[data-gmf-ledger-reset]')) reset();
+        // Filters are a GET form (M8a): the server searches, filters, sorts
+        // and pages. A changed select or date re-submits it; search submits
+        // on Enter. The page always restarts at 1 (the form has no page).
+        ['gmf-ledger-status', 'gmf-ledger-type', 'gmf-ledger-from', 'gmf-ledger-to', 'gmf-ledger-sort'].forEach(function (id) {
+            document.getElementById(id).addEventListener('change', function () { form.submit(); });
         });
 
-        // ------------------------------------------------ Export (CSV of the filtered ledger)
-        document.querySelector('[data-gmf-ledger-export]').addEventListener('click', function () {
-            downloadCsv('gamification-transactions.csv',
-                ['ID', 'Learner', 'Department', 'Reward', 'Reward type', 'Source', 'Rule', 'Tenant', 'Status', 'Date'],
-                matched.map(function (row) {
-                    var t = data(row);
-                    return [t.id, t.learner, t.department, t.reward, t.reward_type, t.source, t.rule, t.tenant, t.status, t.at];
-                }));
-            window.Gamification.toast({ type: 'success', icon: 'download', title: matched.length + (matched.length === 1 ? ' transaction' : ' transactions') + ' exported', message: 'CSV of the current filters.' });
-        });
-
-        // ------------------------------------------------ Header "..." menu
-        var moreBtn = document.querySelector('[data-gmf-ledger-more]');
+        // ------------------------------------------------ Header "..." menu (links)
+        var moreBtn = card.querySelector('[data-gmf-ledger-more]');
         moreBtn.parentElement.addEventListener('click', function (event) {
             if (event.target.closest('[data-gmf-ledger-more]')) {
                 event.preventDefault();
                 event.stopPropagation();
                 rowMenu.toggle(moreBtn);
-                return;
-            }
-            var item = event.target.closest('[data-gmf-ledger-menu]');
-            if (!item) return;
-            rowMenu.close();
-            if (item.getAttribute('data-gmf-ledger-menu') === 'reset') reset();
-            else {
-                moreBtn.focus();
-                window.Gamification.toast({ type: 'demo', icon: 'refresh-cw', title: 'Ledger is up to date', message: 'Demo only — this Phase 2 preview uses mock transactions.' });
             }
         });
 
-        // ------------------------------------------------ Inspect + row menus
+        if (!table) return;
+
+        // ------------------------------------------------ Inspect (server details) + row menus
         var modal = document.getElementById('gmf-modal-transaction');
         function inspect(row) {
-            var t = data(row);
-            modal.querySelector('#gmf-modal-transaction-subtitle').textContent = 'Transaction #' + t.id + ' · ' + friendlyDateTime(t.at);
-            modal.querySelector('[data-gmf-transaction-initials]').textContent = t.initials;
-            modal.querySelector('[data-gmf-transaction-learner]').textContent = t.learner;
-            var dept = modal.querySelector('[data-gmf-transaction-department]');
-            dept.textContent = t.department;
-            dept.hidden = !t.department;
-            // Reward and status reuse the row's own pills, so the dialog and
-            // the table always share one visual language.
-            var facts = [
-                ['Reward', row.querySelector('.gmf-reward-pill').outerHTML],
-                ['Reward type', esc(t.reward_type)],
-                ['Source', esc(t.source)],
-                ['Rule', esc(t.rule)],
-                ['Tenant', esc(t.tenant)],
-                ['Status', row.querySelector('[data-label="Status"] .gmf-chip').outerHTML],
-                ['Date / time', esc(t.at)],
-                ['Transaction ID', '#' + esc(String(t.id))],
-            ];
-            modal.querySelector('[data-gmf-transaction-facts]').innerHTML = facts.map(function (pair) {
-                return '<div><dt>' + pair[0] + '</dt><dd>' + pair[1] + '</dd></div>';
-            }).join('');
-            var conditions = t.evaluated_conditions || [];
-            modal.querySelector('.gmf-transaction-conditions').hidden = !conditions.length;
-            modal.querySelector('[data-gmf-transaction-conditions]').innerHTML = conditions.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('');
-            window.Gamification.openModal(modal.id);
+            fetch(endpoint + '&key=' + encodeURIComponent(row.getAttribute('data-gmf-transaction-key')), { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+                .then(function (r) { return r.json().then(function (body) { return { status: r.status, body: body }; }); })
+                .then(function (result) {
+                    if (result.status !== 200 || !result.body.ok) {
+                        window.Gamification.toast({ type: 'error', title: 'Transaction not found', message: (result.body && result.body.error) || 'This transaction could not be loaded.' });
+                        return;
+                    }
+                    var t = result.body.transaction;
+                    modal.querySelector('#gmf-modal-transaction-subtitle').textContent = 'Transaction ' + t.id + ' · ' + friendlyDateTime(t.at);
+                    modal.querySelector('[data-gmf-transaction-initials]').textContent = t.initials;
+                    modal.querySelector('[data-gmf-transaction-learner]').textContent = t.learner;
+                    // Reward and status reuse the row's own pills, so the dialog and
+                    // the table always share one visual language.
+                    modal.querySelector('[data-gmf-transaction-facts]').innerHTML = result.body.facts.map(function (pair) {
+                        var value = pair[0] === 'Reward' ? row.querySelector('.gmf-reward-pill').outerHTML
+                            : pair[0] === 'Status' ? row.querySelector('[data-label="Status"] .gmf-chip').outerHTML : esc(pair[1]);
+                        return '<div><dt>' + esc(pair[0]) + '</dt><dd>' + value + '</dd></div>';
+                    }).join('');
+                    // Only conditions a record actually persisted are listed; none are claimed otherwise.
+                    var conditions = result.body.conditions || [];
+                    modal.querySelector('.gmf-transaction-conditions').hidden = !conditions.length;
+                    modal.querySelector('[data-gmf-transaction-conditions]').innerHTML = conditions.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('');
+                    window.Gamification.refreshIcons();
+                    window.Gamification.openModal(modal.id);
+                })
+                .catch(function () {
+                    window.Gamification.toast({ type: 'error', title: 'Transaction not loaded', message: 'Please try again.' });
+                });
         }
 
         table.addEventListener('click', function (event) {
@@ -3183,14 +3085,12 @@
             if (event.target.closest('[data-gmf-transaction-inspect]')) inspect(row);
             else if (event.target.closest('[data-gmf-transaction-copy]')) {
                 rowMenu.close();
-                var id = '#' + data(row).id;
+                var id = row.getAttribute('data-gmf-transaction-id');
                 if (navigator.clipboard) navigator.clipboard.writeText(id).catch(function () {});
                 row.querySelector('[data-gmf-row-menu-trigger]').focus();
                 window.Gamification.toast({ type: 'success', icon: 'copy', title: 'Transaction ID copied', message: 'Transaction ' + id + ' is on your clipboard.' });
             }
         });
-
-        render();
     }
 
     // ------------------------------------------------------------ Event Log
@@ -3398,67 +3298,34 @@
     }
 
     // ------------------------------------------------------- Learners (admin)
-    // Directory (search by name / e-mail, level and department filters, mock
-    // pager) beside the selected learner's profile. Clicking a row or View
-    // selects that learner and redraws the profile from data-profiles
-    // (GamificationMockData::learnerProfiles()); profile tabs are ARIA tabs.
-    // The six manual adjustments share one static dialog - a reason is
-    // required, removals show a warning and a red confirm - and only show
-    // the demo toast (Phase 2 - nothing is persisted).
+    // Directory (M8a: the server searches, filters by level and pages - a
+    // GET form and links) beside the selected learner's profile. Clicking a
+    // row or View fetches that learner's profile (op=profile; the server
+    // decides it, including whether the learner belongs to this
+    // organisation) and redraws it; profile tabs are ARIA tabs. The six
+    // manual adjustments share one static dialog - a reason is required,
+    // removals show a warning and a red confirm - and only show the demo
+    // toast (Phase 2 preview until M8b - nothing is persisted).
     function initLearnersAdmin() {
         var table = document.querySelector('[data-gmf-learners-table]');
+        var filters = document.querySelector('[data-gmf-learners-filters]');
         var profileCard = document.querySelector('[data-gmf-learner-profile]');
+        // The directory is server-side (M8a): search, level and pages are a
+        // GET form and links. Changing the level re-submits the form.
+        if (filters) {
+            document.getElementById('gmf-learners-level').addEventListener('change', function () { filters.submit(); });
+        }
         if (!table || !profileCard) return;
         var esc = window.Gamification.escapeHtml;
-        var profiles = JSON.parse(profileCard.getAttribute('data-profiles'));
-        var selectedId = profileCard.getAttribute('data-selected');
-        var search = document.getElementById('gmf-learners-search');
-        var levelSelect = document.getElementById('gmf-learners-level');
-        var deptSelect = document.getElementById('gmf-learners-department');
-        var wrap = document.querySelector('[data-gmf-learners-wrap]');
-        var empty = document.querySelector('[data-gmf-learners-empty]');
-        var count = document.querySelector('[data-gmf-learners-count]');
-        var pager = document.querySelector('[data-gmf-learners-pager]');
-        var total = parseInt(table.getAttribute('data-total'), 10) || 0;
-        var perPage = parseInt(table.getAttribute('data-per-page'), 10) || 10;
+        var profile = JSON.parse(profileCard.getAttribute('data-profile'));
+        var endpoint = profileCard.getAttribute('data-profile-endpoint');
         var rows = [].slice.call(table.querySelectorAll('tbody tr[data-gmf-learner-row]'));
         var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        var loading = 0;
 
         function number(n) {
             return Number(n).toLocaleString('en-US');
         }
-
-        // ------------------------------------------------ Directory
-        function renderDirectory() {
-            var query = search.value.trim().toLowerCase();
-            var level = levelSelect.value;
-            var dept = deptSelect.value;
-            var matched = rows.filter(function (row) {
-                return (!level || row.getAttribute('data-level') === level)
-                    && (!dept || row.getAttribute('data-department') === dept)
-                    && (!query || row.getAttribute('data-name').indexOf(query) !== -1);
-            });
-            rows.forEach(function (row) { row.hidden = matched.indexOf(row) === -1; });
-            var filtered = query || level || dept;
-            // Unfiltered, the mock shows page 1 of the whole platform; filters
-            // search the mock page only.
-            var of = filtered ? matched.length : total;
-            count.textContent = matched.length
-                ? 'Showing 1–' + matched.length + ' of ' + number(of) + (of === 1 ? ' learner' : ' learners')
-                : 'Showing 0 of 0 learners';
-            wrap.hidden = matched.length === 0;
-            empty.hidden = matched.length !== 0;
-            renderPager(pager, 1, filtered ? 1 : Math.max(1, Math.ceil(total / perPage)));
-        }
-
-        pager.addEventListener('click', function (event) {
-            var btn = event.target.closest('button[data-page]');
-            if (!btn || btn.disabled || btn.classList.contains('is-active')) return;
-            window.Gamification.toast({ type: 'demo', title: 'Only the first page is included', message: 'Demo only — this Phase 2 preview contains ten mock learners.' });
-        });
-        search.addEventListener('input', renderDirectory);
-        levelSelect.addEventListener('change', renderDirectory);
-        deptSelect.addEventListener('change', renderDirectory);
 
         // ------------------------------------------------ Profile
         function shortDate(iso) {
@@ -3474,6 +3341,11 @@
             [].forEach.call(profileCard.querySelectorAll('[data-lp-list="' + key + '"]'), function (node) { node.innerHTML = html; });
         }
 
+        function setPresence(key, any) {
+            [].forEach.call(profileCard.querySelectorAll('[data-lp-has="' + key + '"]'), function (node) { node.hidden = !any; });
+            [].forEach.call(profileCard.querySelectorAll('[data-lp-none="' + key + '"]'), function (node) { node.hidden = any; });
+        }
+
         function badgeItems(p) {
             if (!p.badges.length) return '<li class="gmf-lp-empty">No badges earned yet.</li>';
             return p.badges.map(function (b) {
@@ -3483,6 +3355,7 @@
         }
 
         function progressItems(list) {
+            if (!list.length) return '<li class="gmf-lp-empty">No achievements yet.</li>';
             return list.map(function (a) {
                 var pct = a.target ? Math.min(100, Math.round(a.current / a.target * 100)) : 0;
                 return '<li' + (pct === 100 ? ' class="is-complete"' : '') + '><span class="gmf-lp-progress__name">' + esc(a.name) + '</span>' +
@@ -3492,68 +3365,110 @@
         }
 
         function transactionRows(list) {
+            if (!list.length) return '<tr><td colspan="3" class="gmf-muted-ink">No transactions yet.</td></tr>';
             return list.map(function (t) {
                 return '<tr><td data-label="Reward">' + esc(t.reward) + '</td><td data-label="Source">' + esc(t.source) + '</td><td data-label="Date" class="gmf-lp-table__date">' + esc(t.at) + '</td></tr>';
             }).join('');
         }
 
         function renderProfile() {
-            var p = profiles[selectedId];
-            if (!p) return;
+            var p = profile;
             setText('initials', p.initials);
             setText('name', p.name);
-            setText('department', p.department);
             setText('email', p.email);
-            profileCard.querySelector('[data-lp="email"]').setAttribute('href', 'mailto:' + p.email);
+            var email = profileCard.querySelector('[data-lp="email"]');
+            email.hidden = !p.email;
+            email.setAttribute('href', p.email ? 'mailto:' + p.email : '#');
             setText('status', p.status);
+            var status = profileCard.querySelector('[data-lp="status"]');
+            status.classList.toggle('gmf-chip--status-active', p.active);
+            status.classList.toggle('gmf-chip--status-disabled', !p.active);
             var next = p.next_level;
-            var levelPct = next ? Math.min(100, Math.round((p.xp - p.level.min_xp) / Math.max(1, next.min_xp - p.level.min_xp) * 100)) : 100;
-            setText('level-title', 'Level ' + p.level.number);
-            setText('level-name', p.level.name);
-            setText('level-xp', next ? number(p.xp) + ' / ' + window.Gamification.formatPoints(next.min_xp) : window.Gamification.formatPoints(p.xp) + ' · top level');
+            var level = p.level;
+            setText('level-title', level ? 'Level ' + level.number : 'No level yet');
+            setText('level-name', level ? level.name : '');
+            setText('level-xp', next ? number(p.xp) + ' / ' + window.Gamification.formatPoints(next.min_xp) : window.Gamification.formatPoints(p.xp) + (level ? ' · top level' : ''));
             setText('level-xp-long', next ? number(p.xp) + ' / ' + window.Gamification.formatPoints(next.min_xp) : window.Gamification.formatPoints(p.xp));
-            setText('level-label', 'Level ' + p.level.number + ' — ' + p.level.name);
-            setText('level-next', next ? window.Gamification.formatPoints(next.min_xp - p.xp) + ' to Level ' + next.number : 'Highest level reached');
-            [].forEach.call(profileCard.querySelectorAll('[data-lp-bar]'), function (bar) { bar.style.width = levelPct + '%'; });
-            setText('streak', p.streak + (p.streak === 1 ? ' day' : ' days'));
-            setText('longest', 'Longest: ' + p.longest_streak + (p.longest_streak === 1 ? ' day' : ' days'));
+            setText('level-label', level ? 'Level ' + level.number + ' — ' + level.name : 'No level yet');
+            setText('level-next', next ? window.Gamification.formatPoints(p.remaining) + ' to Level ' + next.number : (level ? 'Highest level reached' : ''));
+            [].forEach.call(profileCard.querySelectorAll('[data-lp-bar]'), function (bar) { bar.style.width = p.percent + '%'; });
+            // Streaks are not tracked yet: never a fabricated number.
+            setText('streak', '—');
+            setText('longest', 'Not tracked yet');
             setText('badges-earned', String(p.badges_earned));
-            setText('badges-progress', p.badges_in_progress + ' in progress');
+            setText('badges-progress', 'of ' + p.badges_available + ' available');
             setText('achievements-earned', String(p.achievements_earned));
             setText('achievements-progress', p.achievements_in_progress + ' in progress');
             setText('badges-link', 'View all (' + p.badges_earned + ')');
             setText('achievements-link', 'View all (' + p.achievement_progress.length + ')');
-            setText('badges-summary', p.badges_earned + (p.badges_earned === 1 ? ' badge' : ' badges') + ' earned · ' + p.badges_in_progress + ' in progress. The most recent are shown.');
+            setText('badges-summary', p.badges_earned + (p.badges_earned === 1 ? ' badge' : ' badges') + ' earned of ' + p.badges_available + ' available. The most recent are shown first.');
             setText('achievements-summary', p.achievements_earned + (p.achievements_earned === 1 ? ' achievement' : ' achievements') + ' unlocked · ' + p.achievements_in_progress + ' in progress.');
+            setText('transactions-summary', p.transactions_total > p.transactions.length
+                ? 'The latest ' + p.transactions.length + ' of ' + number(p.transactions_total) + ' transactions. Search the learner on Activity / Transactions for the full history.'
+                : number(p.transactions_total) + (p.transactions_total === 1 ? ' transaction.' : ' transactions.'));
             setList('badges', badgeItems(p));
             setList('achievements-short', progressItems(p.achievement_progress.slice(0, 3)));
             setList('achievements', progressItems(p.achievement_progress));
             setList('transactions-short', transactionRows(p.transactions.slice(0, 4)));
             setList('transactions', transactionRows(p.transactions));
+            setList('challenges', p.challenges.map(function (c) {
+                return '<tr><td data-label="Challenge">' + esc(c.title) + '</td><td data-label="Progress">' + esc(c.progress) + '</td><td data-label="Status">' + esc(c.status) + '</td><td data-label="Date" class="gmf-lp-table__date">' + esc(c.at) + '</td></tr>';
+            }).join(''));
+            setPresence('challenges', p.challenges.length > 0);
+            setList('quizzes', p.quizzes.map(function (q) {
+                return '<tr><td data-label="Quiz">' + esc(q.title) + '</td><td data-label="Attempts">' + number(q.attempts) + '</td><td data-label="Best score">' + esc(q.best) + '</td><td data-label="Status">' + esc(q.status) + '</td><td data-label="Last attempt" class="gmf-lp-table__date">' + esc(q.at) + '</td></tr>';
+            }).join(''));
+            setPresence('quizzes', p.quizzes.length > 0);
             [].forEach.call(profileCard.querySelectorAll('[data-cb-lucide]'), function (node) { setLucideIcon(node, node.getAttribute('data-cb-lucide')); });
         }
 
-        function select(id, focusProfile) {
-            selectedId = String(id);
+        function markSelected(id) {
             rows.forEach(function (row) {
-                var on = row.getAttribute('data-gmf-learner-row') === selectedId;
+                var on = row.getAttribute('data-gmf-learner-row') === String(id);
                 row.classList.toggle('is-selected', on);
                 if (on) row.setAttribute('aria-current', 'true');
                 else row.removeAttribute('aria-current');
             });
-            showTab('overview', false);
-            renderProfile();
-            if (focusProfile) {
-                var heading = profileCard.querySelector('#gmf-lp-name');
-                heading.setAttribute('tabindex', '-1');
-                heading.focus({ preventScroll: window.innerWidth > 1100 });
-            }
+        }
+
+        // Selecting a learner fetches that learner's profile (the server
+        // checks the learner belongs to this organisation).
+        function select(id, href, focusProfile) {
+            var ticket = ++loading;
+            profileCard.setAttribute('aria-busy', 'true');
+            fetch(endpoint + '&id=' + encodeURIComponent(id), { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+                .then(function (r) { return r.json().then(function (body) { return { status: r.status, body: body }; }); })
+                .then(function (result) {
+                    if (ticket !== loading) return;
+                    profileCard.removeAttribute('aria-busy');
+                    if (result.status !== 200 || !result.body.ok) {
+                        window.Gamification.toast({ type: 'error', title: 'Learner not found', message: (result.body && result.body.error) || 'This learner could not be loaded.' });
+                        return;
+                    }
+                    profile = result.body.profile;
+                    markSelected(profile.id);
+                    showTab('overview', false);
+                    renderProfile();
+                    if (href && window.history.replaceState) window.history.replaceState(null, '', href);
+                    if (focusProfile) {
+                        var heading = profileCard.querySelector('#gmf-lp-name');
+                        heading.setAttribute('tabindex', '-1');
+                        heading.focus({ preventScroll: window.innerWidth > 1100 });
+                    }
+                })
+                .catch(function () {
+                    if (ticket !== loading) return;
+                    profileCard.removeAttribute('aria-busy');
+                    window.Gamification.toast({ type: 'error', title: 'Profile not loaded', message: 'Please try again.' });
+                });
         }
 
         table.addEventListener('click', function (event) {
             var row = event.target.closest('tr[data-gmf-learner-row]');
-            if (!row) return;
-            select(row.getAttribute('data-gmf-learner-row'), !!event.target.closest('[data-gmf-learner-view]'));
+            if (!row || event.ctrlKey || event.metaKey || event.shiftKey || event.button > 0) return; // a new tab follows the link
+            var link = row.querySelector('[data-gmf-learner-view]');
+            event.preventDefault();
+            select(row.getAttribute('data-gmf-learner-row'), link ? link.getAttribute('href') : null, !!event.target.closest('[data-gmf-learner-view]'));
         });
 
         // ------------------------------------------------ Profile tabs
@@ -3618,7 +3533,7 @@
             var btn = event.target.closest('[data-gmf-lp-action]');
             if (!btn) return;
             current = ACTIONS[btn.getAttribute('data-gmf-lp-action')];
-            var p = profiles[selectedId];
+            var p = profile;
             adjustModal.querySelector('#gmf-modal-learner-adjust-title').textContent = current.title + ': ' + p.name;
             adjustForm.reset();
             clearAdjustErrors();
@@ -3650,7 +3565,7 @@
             var reason = adjustForm.elements.reason;
             if (!reason.value.trim()) { adjustError(reason, 'A reason is required for every manual adjustment.'); first = first || reason; }
             if (first) { first.focus(); return; }
-            demoSave(current.toast + ' for ' + profiles[selectedId].name);
+            demoSave(current.toast + ' for ' + profile.name);
             window.Gamification.closeModal(adjustModal);
         });
         adjustForm.addEventListener('input', function (event) {
@@ -3663,8 +3578,7 @@
         });
         adjustForm.addEventListener('submit', function (event) { event.preventDefault(); });
 
-        renderDirectory();
-        select(selectedId, false);
+        renderProfile();
     }
 
     // ------------------------------------------------------------ Pagination

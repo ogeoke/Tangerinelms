@@ -255,6 +255,28 @@ final class Db
     }
 
     /**
+     * A tenant-scoped SELECT read row by row: $each receives every row as it
+     * is fetched and nothing is accumulated here, so a long narrow result
+     * (e.g. an export's key set) costs only the driver's own buffer. One
+     * statement, so the rows come from one consistent read. Run no other
+     * query from $each (SQL Server streams the result on the connection).
+     *
+     * @param callable(array<string, mixed>): void $each
+     * @return int rows read
+     */
+    public function selectEach(string $template, array $params, callable $each): int
+    {
+        $this->requireTenantToken($template);
+        $result = $this->run($this->compile($template, $params));
+        $n = 0;
+        while (($row = $this->conn->fetch_assoc($result)) !== false && $row !== null) {
+            $each($row);
+            $n++;
+        }
+        return $n;
+    }
+
+    /**
      * A SELECT that deliberately spans tenants (maintenance / reporting across
      * the whole install). Never used for request-driven reads.
      *

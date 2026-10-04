@@ -53,8 +53,8 @@ class GamificationLmsController extends LmsController
     /**
      * Hub. Level, balance, level progress, badges and achievements are the
      * learner's stored data (M5); challenges (Phase 5A); rank and the mini
-     * leaderboard (M7). Streak and recent activity are still the Phase 2
-     * preview until their milestones.
+     * leaderboard (M7); recent activity (M8a). The streak is still the Phase 2
+     * preview until its milestone.
      */
     public function hub()
     {
@@ -81,6 +81,8 @@ class GamificationLmsController extends LmsController
         $hub['rankedTotal'] = $board['rankedTotal'];
         $hub['leaders'] = $board['leaders'];
         $hub['you'] = $board['you'];
+        // Recent activity is real (M8a): the same service as the Activity page.
+        $hub['activity'] = (new \Plugin\Gamification\Services\ActivityService(Db::current(), TerminologyService::current()))->forLearner($userId, 5);
         // Challenges are real (Phase 5A): the same service as the Challenges page.
         if ($hub['featuredChallenge'] !== false) {
             $cards = $this->challengeService()->hub($userId);
@@ -317,12 +319,13 @@ class GamificationLmsController extends LmsController
 
     public function activity()
     {
+        // The signed-in learner's own activity (M8a), filtered, searched and paged in the database.
         $query = [
             'filter' => \FormaLms\lib\Get::req('filter', DOTY_ALPHANUM, 'all'),
             'q' => \FormaLms\lib\Get::req('q', DOTY_STRING, ''),
-            'limit' => \FormaLms\lib\Get::req('limit', DOTY_INT, GamificationMockData::ACTIVITY_PAGE_SIZE),
+            'limit' => \FormaLms\lib\Get::req('limit', DOTY_INT, \Plugin\Gamification\Services\ActivityService::PAGE_SIZE),
         ];
-        $this->render('activity', $this->learnerContext('activity') + GamificationMockData::learnerActivity($query));
+        $this->render('activity', $this->learnerContext('activity') + (new \Plugin\Gamification\Services\ActivityService(Db::current(), TerminologyService::current()))->page($this->userId(), $query));
     }
 
     private function learnerContext(string $active): array

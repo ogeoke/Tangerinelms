@@ -100,7 +100,7 @@ $defaultPeriod = $xpChartData['week'];
             <?php if ($analytics['most_triggered_rules']): ?>
             <div>
                 <?php foreach ($analytics['most_triggered_rules'] as $rule): ?>
-                    <div class="gmf-rule-list-row"><span><?= gmf_e($rule['name']) ?></span><strong data-gmf-rule-count="<?= (int)$rule['count'] ?>"><?= number_format($rule['count']) ?></strong></div>
+                    <div class="gmf-rule-list-row"><span><?= gmf_e($rule['name']) ?></span><strong><?= number_format($rule['count']) ?></strong></div>
                 <?php endforeach; ?>
             </div>
             <?php else: ?>
@@ -129,6 +129,9 @@ $defaultPeriod = $xpChartData['week'];
                 <table class="gmf-table">
                     <thead><tr><th>Event</th><th>Learner</th><th>Context</th><th>Result</th><th>When</th></tr></thead>
                     <tbody>
+                    <?php if (!$recentActivity): ?>
+                        <tr><td colspan="5" class="gmf-muted-ink">No gamification activity yet.</td></tr>
+                    <?php endif; ?>
                     <?php foreach ($recentActivity as $row): ?>
                         <tr>
                             <td data-label="Event"><span class="gmf-event-chip gmf-pastel-<?= gmf_e($row['event_color']) ?>"><?= gmf_e($row['event']) ?></span></td>
@@ -159,7 +162,7 @@ $defaultPeriod = $xpChartData['week'];
                             <td data-label="#"><span class="gmf-rank gmf-rank--<?= (int)$row['rank'] ?>"><?= (int)$row['rank'] ?></span></td>
                             <td data-label="Learner"><span class="gmf-avatar gmf-pastel-<?= gmf_e($avatarColors[$i % count($avatarColors)]) ?>"><?= gmf_e($row['initials']) ?></span> <?= gmf_e($row['name']) ?></td>
                             <td data-label="Level"><?php if ($row['level']['number']): ?>Lvl <?= (int)$row['level']['number'] ?> &mdash; <?= gmf_e($row['level']['name']) ?><?php else: ?>&mdash;<?php endif; ?></td>
-                            <td data-label="<?= gmf_e(\Plugin\Gamification\Services\TerminologyService::current()->xpPlural()) ?>"><span class="gmf-xp-pill" data-gmf-learner-xp="<?= (int)$row['xp'] ?>"><?= gmf_e(\Plugin\Gamification\Services\TerminologyService::current()->formatXp((int)$row['xp'])) ?></span></td>
+                            <td data-label="<?= gmf_e(\Plugin\Gamification\Services\TerminologyService::current()->xpPlural()) ?>"><span class="gmf-xp-pill"><?= gmf_e(\Plugin\Gamification\Services\TerminologyService::current()->formatXp((int)$row['xp'])) ?></span></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>

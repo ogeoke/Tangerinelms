@@ -7,7 +7,8 @@ use Plugin\Gamification\Support\GamificationMockData;
 // (Featured Challenge, Seven-Day Streak, Recent Activity | Mini Leaderboard,
 // Recent Badges). Level, balance, level progress, badges and achievements
 // are the learner's stored data (M5), challenges (5A), rank and the mini
-// leaderboard (M7, LeaderboardService); the rest still comes from
+// leaderboard (M7, LeaderboardService), recent activity (M8a,
+// ActivityService); the rest still comes from
 // GamificationMockData::learnerHub() until its milestone;
 // a section whose module is switched off arrives as false / null / [] and is
 // left out, and empty data gets a short empty state instead.
@@ -19,7 +20,7 @@ $points = GamificationMockData::terminology()['plural'];
 $challengeIcons = ['Streak' => 'flame', 'Score' => 'target', 'Milestone' => 'flag', 'First to Complete' => 'trophy'];
 $activityIcons = [
     'xp' => ['zap', 'green'], 'badge' => ['award', 'blue'], 'challenge' => ['flag', 'cyan'],
-    'level' => ['crown', 'yellow'], 'achievement' => ['trophy', 'orange'],
+    'level' => ['crown', 'yellow'], 'achievement' => ['trophy', 'orange'], 'quiz' => ['circle-help', 'cyan'], 'poll' => ['chart-no-axes-column', 'violet'],
 ];
 $thisMonth = static fn(int $n, string $none): string => $n > 0 ? '+' . $n . ' this month' : $none;
 
@@ -28,7 +29,7 @@ if ($rank !== false) {
     $stats[] = ['Rank', $rank ? '#' . $rank : '—', $rank ? 'Out of ' . number_format($rankedTotal) . ' learners' : 'Not ranked yet', 'trophy', 'amber'];
 }
 if ($streak) {
-    $stats[] = ['Learning Streak', $streak['current'] . ($streak['current'] === 1 ? ' day' : ' days'), $streak['current'] > 0 ? 'Keep it going!' : 'Complete an activity to start one', 'flame', 'red'];
+    $stats[] = ['Learning Streak', $streak['current'] . ($streak['current'] === 1 ? ' day' : ' days'), 'Preview data', 'flame', 'red']; // streaks are not tracked yet (Streak milestone): sample data, marked as such
 }
 $stats[] = ['Badges', (string)$badgeCount, $badgeCount ? $thisMonth($badgesThisMonth, 'None new this month') : 'Earn your first badge', 'star', 'blue'];
 if ($achievementCount !== null) {
@@ -112,7 +113,7 @@ if ($achievementCount !== null) {
         <?php if ($streak): ?>
             <section class="gmf-card gmf-hub-card" aria-labelledby="gmf-hub-streak-title">
                 <div class="gmf-hub-card__head">
-                    <h3 id="gmf-hub-streak-title">Seven-Day Streak</h3>
+                    <h3 id="gmf-hub-streak-title">Seven-Day Streak <?= gmf_preview_marker() ?></h3>
                     <span class="gmf-hub-streak__longest">Longest: <?= (int)$streak['longest'] ?> <?= $streak['longest'] === 1 ? 'day' : 'days' ?></span>
                 </div>
                 <ol class="gmf-hub-week">

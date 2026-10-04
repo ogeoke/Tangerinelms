@@ -13,7 +13,7 @@ $params = ['period' => $period, 'scope' => $scope, 'q' => $search];
 $defaults = ['period' => $defaultPeriod, 'scope' => 'global', 'q' => '', 'page' => 1];
 $url = static function (array $change = []) use ($params, $defaults): string {
     $query = array_filter(array_merge($params, $change), static fn($v, $k) => $v !== $defaults[$k], ARRAY_FILTER_USE_BOTH);
-    return 'index.php?r=lms/gamification/leaderboard' . ($query ? '&' . http_build_query($query) : '');
+    return gmf_query_url('lms/gamification/leaderboard', $query);
 };
 $columns = $showDepartment ? 7 : 6;
 

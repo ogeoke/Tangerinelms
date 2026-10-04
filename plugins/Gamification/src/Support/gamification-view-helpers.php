@@ -191,7 +191,7 @@ if (!function_exists('gmf_reward_pill')) {
             $tone = 'achievement';
             $icon = 'trophy';
         } else {
-            $tone = str_starts_with($reward, '-') ? 'negative' : 'xp';
+            $tone = str_starts_with($reward, '-') || str_starts_with($reward, "\u{2212}") ? 'negative' : 'xp'; // ASCII or true minus (TerminologyService::formatSigned)
         }
         return '<span class="gmf-reward-pill gmf-reward-pill--' . $tone . '">'
             . ($icon !== '' ? '<i data-lucide="' . $icon . '" aria-hidden="true"></i>' : '')
@@ -312,5 +312,30 @@ if (!function_exists('gmf_dashboard_widget_html')) {
         $html .= '<a class="gmf-btn gmf-btn--block" href="index.php?r=lms/gamification/hub">View Gamification</a>';
         $html .= '</div>';
         return $html;
+    }
+}
+
+if (!function_exists('gmf_preview_marker')) {
+    /**
+     * The "Preview data" marker (plan: mock-data retirement) on a surface
+     * that still shows Phase 2 sample data, so nobody mistakes it for the
+     * learner's or the organisation's real data.
+     */
+    function gmf_preview_marker(): string
+    {
+        return '<span class="gmf-preview-marker" title="Sample data: this section is not connected to real records yet">Preview data</span>';
+    }
+}
+
+if (!function_exists('gmf_query_url')) {
+    /**
+     * A page URL with its query: "index.php?r=<route>&k=v&...". The parameters
+     * are joined with a plain "&" whatever arg_separator.output says - Forma
+     * sets it to "&amp;", which an escaped href would turn into "&amp;amp;"
+     * (the browser then sends "amp;q"). The caller escapes the URL for HTML.
+     */
+    function gmf_query_url(string $route, array $query = []): string
+    {
+        return 'index.php?r=' . $route . ($query ? '&' . http_build_query($query, '', '&') : '');
     }
 }

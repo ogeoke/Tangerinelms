@@ -112,10 +112,12 @@ class GamificationAdmController extends AdmController
             'active' => 'overview',
             'kpis' => $kpis,
             'periods' => GamificationMockData::overviewPeriods(),
-            'xpChartData' => GamificationMockData::overviewXpChartData(),
+            // The XP chart (M8a): gross awards per LMS-local bucket, the same figure as Total XP Awarded.
+            'xpChartData' => (new \Plugin\Gamification\Services\XpChartService(\Plugin\Gamification\Infrastructure\Db::current(), TerminologyService::current()))->periods(),
             'analytics' => $analytics,
             'mostEarnedBadges' => $mostEarned,
-            'recentActivity' => GamificationMockData::overviewRecentActivity(),
+            // Recent activity (M8a): the tenant's latest gamification activity (ActivityService, as on the learner pages).
+            'recentActivity' => (new \Plugin\Gamification\Services\ActivityService(\Plugin\Gamification\Infrastructure\Db::current(), TerminologyService::current()))->recent(5),
             // Top learners are real (M7): the all-time board, as on the Leaderboards page.
             'leaderboard' => (new \Plugin\Gamification\Services\LeaderboardService(\Plugin\Gamification\Infrastructure\Db::current(), SettingsService::current(), TerminologyService::current()))->topLearners(5),
         ]);
@@ -323,31 +325,77 @@ class GamificationAdmController extends AdmController
         $this->render('quizzes', ['gmfTitle' => 'Gamification Quizzes', 'gmfSubtitle' => 'Lightweight gamification quizzes — separate from the LMS\'s formal Test/Assessment module.', 'active' => 'quizzes', 'quizzes' => $rows, 'quizSummary' => $presenter->summary($rows), 'quizStatuses' => \Plugin\Gamification\Quizzes\QuizState::adminLabels(), 'quizFilters' => QuizPresenter::filters(), 'quizBadges' => $presenter->badges(), 'quizzesPerPage' => 6, 'today' => substr($service->now(), 0, 10), 'csrfToken' => (string)Util::getSignature()]);
     }
 
+    /**
+     * Learners (M8a): the tenant's learner directory - searched, filtered by
+     * level and paged in the database (GET q, level, page) - and the
+     * selected learner's profile (GET id; default: the first learner of the
+     * page). GET op=profile&id= answers that profile as JSON for the in-page
+     * switch; an id that is not a learner of this tenant is "not found".
+     * The six manual adjustments stay the Phase 2 preview (M8b).
+     */
     public function learners()
     {
-        // ?id= preselects a learner (default: the reference learner, Priya
-        // Natarajan); the page then switches learners client-side.
-        $directory = GamificationMockData::learnerDirectory();
-        $selectedId = max(0, (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0));
-        if (!in_array($selectedId, array_column($directory, 'id'), true)) {
-            $selectedId = (int)(array_values(array_filter($directory, static fn($l) => $l['name'] === 'Priya Natarajan'))[0]['id'] ?? $directory[0]['id']);
+        $db = \Plugin\Gamification\Infrastructure\Db::current();
+        $service = new \Plugin\Gamification\Services\LearnerDirectoryService($db, TerminologyService::current(), BadgeCatalogService::current());
+        $query = $service->normalize([
+            'q' => \FormaLms\lib\Get::req('q', DOTY_STRING, ''), 'level' => \FormaLms\lib\Get::req('level', DOTY_INT, 0),
+            'page' => \FormaLms\lib\Get::req('page', DOTY_INT, 1), 'id' => \FormaLms\lib\Get::req('id', DOTY_INT, 0),
+        ]);
+        if (\FormaLms\lib\Get::req('op', DOTY_ALPHANUM, '') === 'profile') {
+            $profile = $query['id'] ? $service->profile($query['id']) : null;
+            $this->json($profile ? 200 : 404, $profile ? ['ok' => true, 'profile' => $profile] : ['ok' => false, 'error' => 'This learner could not be found.']);
         }
+        $directory = $service->directory($query);
+        $profile = ($query['id'] ? $service->profile($query['id']) : null) ?? ($directory['rows'] ? $service->profile($directory['rows'][0]['id']) : null);
         $this->render('learners', [
             'gmfTitle' => 'Learners', 'gmfSubtitle' => 'Inspect and manually adjust an individual learner\'s gamification profile.', 'active' => 'learners',
-            'learners' => $directory, 'selectedId' => $selectedId,
-            'profiles' => GamificationMockData::learnerProfiles(),
-            'learnerSummary' => GamificationMockData::learnerSummary(),
-            'learnerTotal' => GamificationMockData::LEARNER_TOTAL,
-            'levels' => GamificationMockData::levels(),
-            'badgeOptions' => array_column(GamificationMockData::badgeCatalog(), 'name'),
-            'achievementOptions' => array_column(GamificationMockData::achievements(), 'name'),
-            'learnersPerPage' => 10,
-        ]);
+            'directory' => $directory, 'profile' => $profile, 'learnerNotFound' => $query['id'] && ($profile === null || $profile['id'] !== $query['id']),
+            'learnerSummary' => $service->summary(),
+            'levels' => $service->levels(),
+        ] + $service->adjustmentOptions());
     }
 
+    /**
+     * Activity / Transactions (M8a): the tenant's persisted reward records
+     * (XP ledger, badge grants, achievement unlocks) - searched, filtered,
+     * sorted and paged in the database (GET q, status, type, from, to,
+     * sort, page). GET op=inspect&key= answers one transaction's details as
+     * JSON; GET op=export streams the CSV of the whole filtered set. Read
+     * only: nothing here reverses or changes a transaction.
+     */
     public function activity()
     {
-        $this->render('activity', ['gmfTitle' => 'Activity / Transactions', 'gmfSubtitle' => 'Full auditable ' . TerminologyService::current()->xpPlural() . ' and reward ledger.', 'active' => 'activity', 'transactions' => GamificationMockData::transactionLedger(), 'transactionsPerPage' => 8]);
+        $service = new \Plugin\Gamification\Services\TransactionService(\Plugin\Gamification\Infrastructure\Db::current(), TerminologyService::current());
+        $in = [];
+        foreach (['q', 'status', 'type', 'from', 'to', 'sort'] as $key) {
+            $in[$key] = \FormaLms\lib\Get::req($key, DOTY_STRING, '');
+        }
+        $in['page'] = \FormaLms\lib\Get::req('page', DOTY_INT, 1);
+        $query = \Plugin\Gamification\Services\TransactionService::normalize($in);
+        $op = \FormaLms\lib\Get::req('op', DOTY_ALPHANUM, '');
+        if ($op === 'inspect') {
+            $details = $service->inspect((string)\FormaLms\lib\Get::req('key', DOTY_STRING, ''));
+            $this->json($details ? 200 : 404, $details ? ['ok' => true] + $details : ['ok' => false, 'error' => 'This transaction could not be found.']);
+        }
+        if ($op === 'export') {
+            while (ob_get_level() > 0) {
+                ob_end_clean();
+            }
+            header('Content-Type: text/csv; charset=utf-8');
+            header('Content-Disposition: attachment; filename="gamification-transactions-' . date('Y-m-d') . '.csv"');
+            header('Cache-Control: private, no-store');
+            header('X-Content-Type-Options: nosniff');
+            $out = fopen('php://output', 'wb');
+            try {
+                $service->export($query, $out);
+            } catch (\Throwable $e) {
+                error_log('[Gamification] Transactions export failed: ' . $e->getMessage());
+            }
+            fclose($out);
+            exit;
+        }
+        $this->render('activity', ['gmfTitle' => 'Activity / Transactions', 'gmfSubtitle' => 'Full auditable ' . TerminologyService::current()->xpPlural() . ' and reward ledger.', 'active' => 'activity',
+            'ledger' => $service->page($query), 'ledgerOptions' => $service->options()]);
     }
 
     /**

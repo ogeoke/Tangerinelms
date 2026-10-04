@@ -3690,6 +3690,353 @@ Neither is defined, so **the flag is stored and editable but has no effect**, an
   - **Tenant isolation:** a state + ledger row of another tenant (tenant 99, 99,999 XP) for a real user never appeared on the Enterprise board (the top stayed 504, the total 1,022). It was removed afterwards.
   - No JavaScript errors on any page visited.
 
+### M8a — Gamification read models: COMPLETE (approved 2026-10-04)
+
+M7 was committed as `47371c28f` ("feat(gamification): implement achievements and leaderboards runtime") and pushed to `feat/gamification-rebuild`. Its final product decisions:
+1. **Total XP Awarded** is the gross positive award ledger entries (automatic and manual) of the period and tenant. Deductions and reversals are not subtracted.
+2. **Department is unsupported.** Org-chart nodes are not mapped, and department filters and columns are hidden; mapping one needs a separate decision.
+3. The quiz **"Include in leaderboard"** flag is reserved and has no runtime effect.
+
+M8a moves the remaining **read** surfaces to persisted data: the admin Learners directory and profile, admin Activity / Transactions, the learner Activity page, the Hub's Recent Activity and the Overview's recent activity and XP chart. Nothing in M8a writes. The manual adjustments (M8b), streaks, Reports (M9), notification delivery and the dashboard widget are not started.
+
+#### Final product decisions (approval)
+
+1. **Anonymous polls (canonical behaviour):**
+   - General admin activity surfaces mask the respondent as "Anonymous".
+   - The learner's private Activity shows their own participation.
+   - The privileged reward audit surfaces (Transactions, Inspect, CSV) may identify the learner of an XP / reward ledger entry.
+   - No surface ever exposes the poll answer, selected option, rating or response content.
+2. **Export display names:** membership, status and order are snapshotted at the start; learner and rule display names are resolved as chunks are written. This is accepted. There is no historical-name snapshotting.
+3. **Transaction performance:** accepted as measured. No caching or denormalisation.
+4. **Reports:** untouched. Their query-link bug and the missing "Preview data" marker belong to the Reports milestone.
+
+#### Product decisions applied
+
+- **Department:** removed from the Learners directory (filter and sub-line) and from Transactions (column, Inspect). Reports are unchanged.
+- **Tenant filter:** removed from Transactions (column, filter, Inspect, CSV). The tenant is always the Db scope's.
+- **"Skipped":** not a transaction status. Rule outcomes that paid nothing belong to the Event Log. Transaction statuses are Granted, Reversed and Revoked.
+- **Activity:** the gamification activity history only, with no processing noise (outbox, rule internals) and no raw database ids.
+
+#### Architecture
+
+| Layer | Pieces |
+|---|---|
+| Repositories (SQL, tenant-scoped, read-only) | `LearnerDirectoryRepository`, `TransactionRepository`, `ActivityRepository`, `DatabaseClock` |
+| Services (DTOs, request normalisation, presentation) | `LearnerDirectoryService`, `TransactionService`, `ActivityService`, `XpChartService` |
+| Controllers | orchestrate only: normalise GET input through the service, call it, render or answer JSON / CSV |
+| Views | render DTOs; every control is a GET form or link (search, filters, sort, pages), as on the M7 admin Leaderboards |
+| JS | interaction only: re-submit a filter form, fetch a learner profile (`op=profile`) or a transaction's details (`op=inspect`), copy a reference; it never filters, sorts, pages, exports or decides anything |
+
+#### Learners
+
+- **Eligibility rule (explicit):** a learner is listed when they have a `core_user` row in the Db tenant (`tenant_id` = tenant on Cloud installs; `tenant_id IS NULL` for Enterprise; never 0) and `userid <> '/Anonymous'`.
+  - **Included:**
+    - **zero-XP learners** (no `user_state` row: 0 XP, the 0-balance level);
+    - **suspended (inactive) users**;
+    - **administrators**: a Forma admin is an ordinary `core_user` row (for example `/admin`) and can earn gamification rewards.
+  - **Excluded:** only the **system account** `/Anonymous` (idst 270 in the test LMS, `valid = 0`), Forma's guest user.
+  - **Deleted users:** Forma's `deleteUser()` (`lib.aclmanager.php:1196`) **deletes the `core_user` row** (with `register_deleted_user` on, a copy goes to `core_deleted_user` first), so a deleted user is simply absent. Their past ledger rows stay; Transactions shows them as "Unknown learner" without a profile link.
+  - Without a `core_user.tenant_id` column, only the Enterprise scope lists users: a tenant scope cannot be verified there.
+- **Status (Forma core evidence):**
+  - `lib.aclmanager.php:703` `suspendUser()` sets `core_user.valid = '0'`; `:716` `recoverUser()` sets `'1'`.
+  - `FormaUser.php:895` and `:924`: a sign-in returns `ACCOUNT_SUSPENDED` when `ACL_INFO_VALID != "1"`.
+  - So **`valid = 1` → Active** (sign-in permitted) and **`valid != 1` → Inactive** (Forma's "suspended", sign-in refused).
+  - Forma's UserManagement "inactive" filter (no sign-in for 30 days) is a different concept and is not used.
+- **Last active:** `core_user.lastenter` (LMS-local), "Never" when empty.
+- **Directory:** search on first name, last name, "first last", e-mail and username, with escaped LIKE wildcards. The level filter is a level id of the tenant's ladder. Order is name, then id. Pages are 10 rows. Search, filter, order and paging all run in the database; an oversized page clamps to the last page.
+- **Level:** `user_state.level_id`, as on the leaderboard. A learner without a state row has the level of a 0 balance.
+- **Summary cards:**
+  - Total learners and Average level are real; Average level excludes learners without a level.
+  - Active learners and Engagement rate show "—, Not tracked yet": there is no agreed definition.
+- **Profile** (`op=profile&id=`), from persisted data:
+  - identity, status, level progress (LevelService), badges (earned, of available), achievement progress (M7's recorded progress);
+  - challenges (joined / completed, progress) and quizzes (attempts, best server-scored score, passed) from the stored rows;
+  - the latest 20 transactions and their total.
+- **Streak:** shown as "—, Not tracked yet", never a fabricated 0.
+- **Profile security:** an id that is not an eligible learner of this tenant (another tenant's user, `/Anonymous`, unknown) answers 404 "This learner could not be found." On the page it shows a "Learner not found" notice.
+- **Still preview:** the six manual-adjustment actions (demo toast) until M8b. Their pickers now list the tenant's real badge and achievement names.
+
+#### Transactions
+
+- **Model:** one stream of persisted reward records:
+  - every XP ledger row (awards, deductions, manual adjustments, reversals);
+  - every badge grant;
+  - every achievement unlock.
+
+  It matches the page's own copy ("Track all XP, badge and achievement activity").
+
+| Type | Source | Time | Reference | Status |
+|---|---|---|---|---|
+| XP | `xp_ledger` | `created_at`, database clock | `TX-<ledger id>` | Reversed when a reversal row points at it (unique `reversal_of_id`), else Granted |
+| Badge | `user_badges` | `awarded_at`, LMS-local | `BDG-<grant id>` | Revoked when `revoked_at` is set, else Granted |
+| Achievement | `user_achievements` with `unlocked_at` | `unlocked_at`, LMS-local | `ACH-<unlock id>` | Revoked when `revoked_at` is set, else Granted |
+
+- **Display:**
+  - **Reward:** "+50 XP" / "−50 XP" with the tenant terminology and a true minus sign, "Badge: X" or "Achievement: X".
+  - **Source:** the event label ("Course Completed"), or Badge reward, Achievement reward, Challenge, Quiz, Poll, Manual adjustment, Deduction or Reversal; for badges and achievements, the grant source.
+  - **Rule:** the rule's name, or "—".
+  - **Reversals** are their own rows: Source "Reversal", a negative amount, and Inspect shows "Reverses TX-n". The reversed original shows "Reversed by TX-m · date · reason".
+  - There is **no Reverse button** (M8b).
+- **Search** covers learner first, last and full name, the reward or description text, the rule name, the raw event name and the event *label*: a search that matches a label finds its events. LIKE wildcards are escaped.
+- **Filters:**
+  - Status: Granted, Reversed, Revoked.
+  - Type: XP, Badge, Achievement.
+  - Date range: LMS-local **days**, `[from 00:00, the day after to 00:00)` in PHP's timezone, DST-aware. It is converted per clock: database-clock rows are compared with the bounds converted to the database clock, and LMS-local rows with the bounds as they are. A from date later than the to date is swapped.
+- **Sort:** a whitelist (Newest, Oldest, Highest reward, Lowest reward) with fixed tie-breakers (kind, id). Anything else, an injection string included, is "Newest".
+- **Paging:** 8 rows per page, in the database, with no cap on the number of reachable rows.
+- **Query shape:** two steps, so the database never sorts wide rows. A narrow stream (kind, id, time, amount, status; plus the searched texts only while searching) is filtered, sorted and paged. Then the full records of just those keys are read.
+- **Inspect** (`op=inspect&key=xp:12`) is a dedicated server DTO:
+  - facts: reward, type, source, requested vs applied (when the balance floor cut it), balance after, event, rule, description, recorded / granted by, reason, reverses / reversed by, status, revoke reason, date, reference;
+  - a malformed or foreign key answers 404;
+  - **"Conditions evaluated" is hidden.** No authoritative persisted relationship exists between a ledger row and the conditions a rule evaluated: `xp_ledger.event_log_id` is never populated, and the Event Log keeps only a rule summary per *event*. It is not reconstructed from Event Log rows that merely share a learner or event; a test plants such a row and checks it is not used. **Future work:** persist the event-log id (or the evaluated conditions) with the ledger row in RuleEngine; Inspect can then show them.
+- **CSV export** (`op=export` with the page's filters):
+  - The server streams **the whole filtered set** in the chosen order: a BOM, a header, then one line per transaction (Reference, Learner, Reward, Reward type, Amount, Source, Rule, Status, Date).
+  - **Formula-safe:** a text cell starting with `= + - @`, tab or CR gets a leading apostrophe. Rewards use the true minus sign, so a negative reward is not a formula.
+  - **Tenant-safe:** the snapshot is the tenant-scoped stream, and details are re-read with the tenant predicate.
+- **Export membership snapshot** (stable membership for one export; it captures lightweight membership, order and status at the start, while the full DTOs are read in bounded chunks):
+  - **When it starts,** ONE statement (`TransactionRepository::snapshot`) reads the keys of every transaction matching **tenant, search, type, status, date range and sort**. For each it records the kind, the id and **the status it has at that moment**, in the export's order.
+  - It is streamed row by row (`Db::selectEach`; nothing accumulated by the plugin) into a packed string of 10 bytes per transaction. Measured on the 110,000-row dataset on all three engines: 1,100,000 bytes, +1,076 KB of PHP memory while built; the full export ran under `memory_limit=128M`.
+  - **Rows:** the CSV is written from that snapshot, 500 at a time (`details()` reads just those keys), and each line shows the **status recorded in the snapshot**.
+  - **Consistency:**
+    - A transaction **created** while the file streams is not in the snapshot.
+    - One **reversed or revoked** while it streams neither leaves a status-filtered export nor changes its line.
+    - No row is repeated or skipped and the order cannot drift, because nothing is re-queried between chunks.
+  - **No locks, no writes, no snapshot table.** The one statement is a single consistent read on InnoDB; on SQL Server (READ COMMITTED) it waits only for rows being written at that instant, and decides each row once.
+  - **Portable:** the same code on MySQL, MariaDB and SQL Server. On SQL Server the statement is fully read before any detail query runs (no MARS needed).
+  - **What the export means:** "the transactions matching the filters when the export started, as they were then". The *details* (names, rule names) are read as the chunks are written.
+#### Activity
+
+- **One normalized item per domain action**, from persisted records only. The item id is `<kind>-<id>`: deterministic and unique, and never a bare database id on screen.
+
+| Kind | Source | XP shown with it |
+|---|---|---|
+| xp | ledger rows not attached below (rule rewards, manual awards and deductions, reversals) | its applied amount |
+| badge / badge revoked | `user_badges.awarded_at` / `revoked_at` | the grant's own ledger row (`ledger_id`) |
+| achievement / achievement revoked | `user_achievements.unlocked_at` / `revoked_at` | its own ledger row |
+| level | the `level_up` notification RewardEngine writes in the reward transaction (`level_number`, `name`) | — (the XP is its own item) |
+| challenge joined / completed | `challenge_participants.joined_at` / `completed_at` | the challenge's award rows (`source_ref challenge:<id>`) |
+| quiz | completed attempts (`quiz_attempts`, server-scored; passed or completed, score %) | the quiz's award rows, on a passing attempt only |
+| poll | `poll_responses.submitted_at` | the poll's award rows |
+
+- **Deduplication — the canonical rule (for Reports / M8b to reuse):** XP paid **for** a domain item (`entry_type = award` with `source_type` badge / achievement / challenge / quiz / poll) is shown **on that item**. Every other ledger row (rule rewards, manual awards and deductions, reversals) is its own XP item. The XP shown across a learner's items equals their ledger total (tested): nothing is counted twice or hidden.
+
+| Pair | The learner sees | Why |
+|---|---|---|
+| Quiz + XP (pass reward + perfect bonus) | **one** item "Quiz passed · +XP" (the passing attempt); failed attempts are separate items without XP | the XP is the quiz's reward |
+| Poll + XP | **one** item "Poll answered · +XP" | the participation reward |
+| Challenge + XP | **one** item "Challenge completed · +XP"; "Joined a challenge" is a **separate, deliberate** item (a distinct earlier action) | |
+| Badge + XP (the badge's own reward) | **one** item "Badge earned · +XP" | |
+| Achievement + XP | **one** item "Achievement unlocked · +XP" | |
+| Level-up + XP | **two deliberate items**: the reward that crossed the threshold (with its XP) and "Level up!" (no XP) | a level-up is a consequence, not a reward; showing the XP on both would double it |
+| Achievement / challenge / quiz that grants a badge | **two deliberate items**: the achievement / challenge / quiz, and "Badge earned" | a badge is its own earned item wherever it came from |
+| Rule paying XP and a badge | **two items**: the rule's XP item and "Badge earned" | two separate rewards |
+| Reversal / deduction / manual adjustment | **always its own item** | a correction must stay visible |
+
+- **Order:** newest first on the LMS-local basis (database-clock times shifted by the current offset), then kind, then id.
+- **Categories** (decided on the server):
+  - All;
+  - XP: items with XP, deductions included;
+  - Badges: earned and revoked;
+  - Achievements: unlocked and revoked;
+  - Levels; Challenges: joined and completed; Quizzes; Polls.
+
+  An unknown filter is All.
+- **Search** covers the item's name or description, with escaped wildcards.
+- **Learner page:** "Load more" in steps of 10, up to 500, all paged in the database.
+- **Privacy:** the learner Activity page and the Hub read the **signed-in learner's own** items; the controller passes the session user, never a request value.
+- **Anonymous polls** (plan §23 and the 5B decision: "anonymous" hides identity in results; the response record and the reward audit keep the learner):
+
+| Surface | Learner identity | Answer / option / rating |
+|---|---|---|
+| Learner's private Activity (and Hub) | the learner sees that **they** participated | never shown |
+| Admin Overview / general activity feed | **masked**: "Anonymous", initials "?", neutral avatar; the item id carries no user id | never shown |
+| Administrative reward audit: Transactions, Inspect, CSV | **may identify the learner** of the poll's XP ledger entry: these are administrative audit records, and the reward ledger itself is not anonymous | **never shown**: no selected option, response content, rating or other response data is part of any read model |
+
+  Tests: `testAnonymousPollPrivacyAcrossTheReadModels` (Overview masked; ledger keeps the learner; the answer, option label and rating appear in none of the Activity, Overview, page, Inspect or CSV outputs) and `testAnonymousPollIdentityStaysOutOfTheOverview`.
+- **Hub Recent Activity:** the same service, the latest 5 (quiz and poll icons added).
+- **Overview recent activity:** the tenant's latest 5 (bounded per-source windows merged in PHP, not a sort of the whole history), with the learner's name, the item, the result (signed XP or the outcome) and its tone. It is not period-sensitive.
+
+#### Overview XP chart
+
+- **Value:** each bar is the same figure as the Total XP Awarded KPI (`LeaderboardRepository::awardedBetween`: gross award and manual award entries of the tenant) over an LMS-local bucket, converted to the ledger's database clock per bucket.
+- **Buckets:**
+  - This week and Last week: Monday to Sunday, daily;
+  - Last 30 days: ten 3-day buckets ending today;
+  - This month: weekly buckets ("Week 1"…).
+- A bucket still running ends a second after now, as the KPI windows do; days after today are 0.
+- **Overview period bug (fixed in M8a):** the page-period menu's JavaScript multiplied every element carrying `data-gmf-kpi-value`, `data-gmf-kpi-trend`, `data-gmf-rule-count` or `data-gmf-learner-xp` by a fake factor. That included the real Top learners XP and Most triggered rules counts.
+  - The two attributes were removed from those server-derived values; `gamification-charts.js` is unchanged.
+  - The KPI markers remain only in the view's branch for a KPI that is neither real nor "not tracked", and no KPI reaches it.
+  - **Regression test** (`M8aArchitectureTest::testThePeriodMenuNeverRescalesServerDerivedValues`): pins the exact markers the menu multiplies, asserts no server-derived value carries one, and checks every Overview KPI card is real or "not tracked". Real Forma: switching the period left the Top learners XP unchanged.
+
+#### Bounded M7 regression fix discovered during M8a Real Forma verification
+
+- **Bug:** Forma sets PHP's `arg_separator.output` to `&amp;`, so a link built with a bare `http_build_query()` and escaped for the `href` became `&amp;amp;`. The browser then sent `amp;q` / `amp;page`, and the search and paging were silently lost. This hit the admin Leaderboards page committed in M7 and the new M8a pages.
+- **Fix:** one view helper, `gmf_query_url($route, $query)`, joins parameters with an explicit `&`. It is used by:
+  - the **admin Leaderboards** and **learner Leaderboard** views (M7): one line each, the link builder only; no ranking, service, pinned-row or JS change;
+  - the admin **Learners** and **Transactions** views;
+  - the learner **Activity** view.
+- **Regression test:** `QueryLinkTest` (7 tests) runs each of these views' own URL builders (learner Leaderboard period / scope / search / pagination included) under `arg_separator.output = &amp;`. It checks search, filter, pagination, profile and export links: no `&amp;amp;`, no `amp;` parameter names, and the exact decoded parameters. It also checks that none of these views calls `http_build_query()` itself.
+- **Other views, read-only audit** (same pattern, not changed in M8a):
+
+| View | State |
+|---|---|
+| admin Leaderboards (M7), learner Leaderboard (M7; before the fix real Forma links read `&period=month&amp;q=a`), admin Learners, admin Transactions, learner Activity | affected → **fixed** (learner Leaderboard fixed on the reviewer's instruction after the audit) |
+| Reports view (`reports.php:19-20`, export links) and its export-error redirect (`GamificationAdmController::reportexport`) | **affected, outside scope** (Reports excluded): export links read `&amp;format=csv&amp;report=…` |
+| every other Gamification view (rules, levels, badges, achievements, challenges, polls, quizzes, event log, settings, overview, hub, badges / achievements / challenges / polls / quizzes learner pages) | **not affected**: no query building; links are fixed strings or a single parameter |
+
+#### Tenant isolation and date / time semantics
+
+- **Tenant:**
+  - Every read is the Db scope's: Cloud `tenant_id = tenant`; Enterprise `tenant_id IS NULL`, never 0. Plugin tables carry `{tenant}` / `{tenant:alias}`; `core_user` gets its tenant predicate where Forma has the column.
+  - Nothing in a request selects a tenant: a forged `tenant` parameter is ignored (tested; real Forma).
+  - A foreign learner id, transaction key or Activity user reads as not found / empty. The export snapshot and its details are both tenant-scoped.
+  - The only cross-tenant statements are `SELECT CURRENT_TIMESTAMP` (the database clock) and `core_user` reads in the Enterprise scope on installs without a tenant column.
+- **Two clocks** (`DatabaseClock`):
+  - PHP-written times are LMS-local (PHP's default timezone, DST-aware): badge `awarded_at` / `revoked_at`, achievement `unlocked_at` / `revoked_at`, challenge `joined_at` / `completed_at`, quiz `submitted_at`, poll `submitted_at`, `core_user.lastenter`.
+  - `xp_ledger.created_at` and `notifications.created_at` are the database clock: a fixed offset, measured once and rounded to 15 minutes.
+- **Display:** every time is shown in LMS-local time; database-clock values are converted per value.
+- **Filters:**
+  - Transactions date filters are LMS-local days `[from 00:00, the day after to 00:00)`, converted per clock;
+  - the XP chart's buckets are LMS-local days or weeks, converted per bucket;
+  - both are tested across the Europe/London DST change and verified on real Forma (DB UTC, PHP Africa/Lagos).
+- **Ordering:** cross-source Activity / Transactions ordering puts database-clock rows on the LMS-local basis with the current offset. A row on the other side of a DST change can sort up to the DST difference off; this never affects filters or displayed times.
+
+#### Boundaries
+
+- **Event Log vs Transactions vs Activity:**
+  - The Event Log is the diagnostic record of observed events and rule evaluation (skipped and failed included).
+  - Transactions are the persisted reward records.
+  - Activity is the learner-facing history of domain actions.
+  - There is no ledger → event-log link (`event_log_id` is never populated); none is invented.
+- **Audit log:** still write-only, with no page. M8a reads nothing from it; Inspect shows the ledger's own `created_by` and `reason`.
+- **Notifications:** only `level_up` rows are *read* (as the level-up source). Nothing is delivered and `shown_at` is never set.
+
+#### Mock-data retirement
+
+- **Removed** (replaced by M8a):
+  - `GamificationMockData::learnerSummary`, `LEARNER_TOTAL`;
+  - `learnerActivity`, `activityEvents`, `activity()`, `ACTIVITY_FILTERS`, `ACTIVITY_PAGE_SIZE`, `ACTIVITY_MAX_LIMIT`;
+  - `overviewXpChartData`, `overviewRecentActivity`;
+  - the `activity` data of `learnerHub` (now `[]`; the controller sets the real items).
+- **Removed code:**
+  - the client-side directory, filter, department and mock pager logic in `initLearnersAdmin`, and `data-profiles` (every mock profile in the page);
+  - the client-side filter, sort, pager, tenant filter and CSV export in `initTransactionsLedger`;
+  - the per-row transaction JSON;
+  - the department and tenant columns and filters;
+  - the "Skipped" status option.
+- **Kept, relabelled "mock Reports page only (M9)":** `learnerDirectory`, `learnerProfiles`, `transactionLedger`, `transactions()`. `learners()` also still feeds the Hub's streak preview.
+- **"Preview data" marker** (`gmf_preview_marker()`): the Hub's Seven-Day Streak card and its stat card, the only remaining learner-facing sample data. The Streak preview stays until the Streak milestone.
+- **Required Reports task (M9 / M10):** Reports still show mock data and have **no** "Preview data" marker; Reports were excluded from M8a. Add the marker (or move Reports to real data) there. Fix the Reports query-link bug above in the same milestone.
+
+#### Verification (final, on the final source)
+
+- **Final clean matrix** (`tests/run-matrix.sh`, after every change; the code hash was unchanged during the run): 
+  - MySQL 8.0 (unit, architecture, schema, infrastructure): **1,014 tests, 10,081 assertions, 358 skipped** (SQL Server and opt-in performance tests);
+  - MariaDB 10.11: **351 tests, 3,674 assertions, 7 skipped**;
+  - SQL Server 2022: **351 tests, 3,610 assertions, 8 skipped**;
+  - **0 failures, 0 errors.**
+- **New tests:**
+  - `ReadModelIntegrationTestCase` (MySQL / MSSQL, 28 tests);
+  - `ReadModelPerformanceTestCase` (opt-in, `GMF_PERF=1`);
+  - `M8aArchitectureTest` (8);
+  - `QueryLinkTest` (7);
+  - workers `tests/Support/read-worker.php` (committed reads) and `tests/Support/export-worker.php` (export concurrency).
+- **Test coverage:**
+  - **Directory:** eligibility (zero-XP included, `/Anonymous` excluded); tenant isolation (A, B, Enterprise) of directory, profile and counts; status mapping; literal-wildcard search; level filter, including the 0-balance level; database paging and an oversized page; profile from persisted data.
+  - **Transactions:**
+    - the unified stream with statuses; tenant isolation of pages, Inspect and export; search, including event labels and literal wildcards;
+    - LMS-local days across the Europe/London DST change, with an exact-midnight boundary;
+    - whitelisted sorts and injection strings; no paging cap (521 rows, 66 pages);
+    - export across chunks with formula neutralisation; the membership snapshot (order and status recorded once);
+    - Inspect facts, malformed keys and "no conditions without a persisted record"; forged and oversized values; the `selectEach` tenant guard.
+  - **Export concurrency** (`testAnExportKeepsItsMembershipWhileTransactionsChange`, all three engines):
+    - Setup: a 1,203-row "Granted" export (3 chunks).
+    - A **separate process** acts after the first 100 lines are written:
+      - creates a new transaction;
+      - reverses the last ledger row of the export;
+      - revokes the last badge grant and the last achievement unlock;
+      - adds another tenant's row.
+    - Result:
+      - exactly the starting membership, in its order: no duplicate, no omission, no new row;
+      - every line keeps "Granted";
+      - the other tenant's row is absent;
+      - the live set has moved on afterwards (1,202).
+  - **Activity:** own rows only; the **deduplication matrix** (ledger total = XP shown); server-side categories; level-up, challenge, quiz and poll items; anonymous-poll privacy; Hub / Overview / learner page from one service; paging and search in the database.
+  - **XP chart:** gross awards per local day, excluding other tenants, deductions and reversals, across DST.
+  - **Committed reads:** an uncommitted reward held by another process is never read; on SQL Server the read waits for the rollback, as READ COMMITTED does.
+  - **Overview period regression** and **query links**, as above.
+- **Final performance** (10,000 learners, 100,000 ledger rows + 10,000 badge grants + 2,000 level-ups = 110,000 transactions; final source; one warm run each, ms; PHP `memory_limit=128M`):
+
+| Surface | MySQL 8.0 | MariaDB 10.11 | SQL Server 2022 |
+|---|---|---|---|
+| Learners page (1 / 1000) | 63 / 69 | 35 / 63 | 23 / 39 |
+| Learners search | 23 | 29 | 107 |
+| Learners level filter / summary | 63 / 25 | 23 / 25 | 27 / 12 |
+| Learner profile | 21 | 17 | 31 |
+| Transactions page (1 / last) | 697 / 769 | 477 / 526 | 24 / 174 |
+| Transactions search (learner) | 1,085 | 977 | 1,430 |
+| Transactions date range / highest | 189 / 648 | 291 / 460 | 10 / 65 |
+| Transactions count | 375 | 222 | 13 |
+| Transactions Inspect | 2 | 1 | 4 |
+| CSV export, all 110,000 rows (snapshot + chunked details) | 2,469 | 2,366 | 3,554 |
+| Export snapshot | 1,100,000 bytes, +1,076 KB | same | same |
+| Learner Activity page / XP filter | 4 / 6 | 5 / 7 | 5 / 7 |
+| Hub recent activity | 3 | 2 | 3 |
+| Overview recent activity | 31 | 32 | 27 |
+| Overview XP chart (4 periods, 28 buckets) | 337 | 292 | 206 |
+
+  - On MySQL / MariaDB the transactions page and count sort or scan the union of three tables (no single index covers it); SQL Server's plans are far cheaper there. Every page read stays under 1.5 s at this size.
+  - Text search scans descriptions (no full-text index) and is the slowest read.
+- **Mutation testing** (final source; suites: Unit, MySQL read models, MySQL leaderboards):
+  - `m8a-mutate2.py`: **42 generated, 42 killed, 0 equivalent, 0 surviving, 0 crashes or timeouts.**
+    - The original M8a set was re-run on the final code (the "export not pinned" mutant was replaced by the snapshot mutants).
+    - Plus: export snapshot removed (live keys per chunk); export re-snapshotted per chunk (no upper bound); mutable status re-evaluated between chunks; tenant condition removed from the snapshot; cross-tenant export (snapshot + details unscoped); streamed-select tenant guard removed; query separator regression (helper, admin Leaderboards view); level-up carrying the XP; Inspect reconstructing conditions from the Event Log; the Overview scaling marker reintroduced.
+  - After the learner Leaderboard fix, the specific regression mutant (its old link builder restored) was **killed** by `QueryLinkTest` (2 named tests), and the file checksum was restored.
+  - **Restoration:** the tracked-diff + untracked-file hash matched before and after the run; no residue (`getenv`, request superglobals, randomness) in the mutated files.
+  - The first run (`m8a-mutate.py`, 33/33 killed) was on the pre-snapshot code and is superseded.
+- **JavaScript:** byte-compared against `47371c28f`. Only `gamification-admin.js` changed, and only inside `initTransactionsLedger` and `initLearnersAdmin`. The core, learner, charts and icon scripts are byte-identical. The Leaderboard link fixes needed no JS change. The CSS gained the revoked chip and the preview marker.
+- **Real Forma, final pass** (MySQL 8, Enterprise, PHP Africa/Lagos, DB UTC, 1,029 learners; final source):
+  - **Learners:**
+    - cards: 1,029 / "— Not tracked yet" ×2 / Average level 1.0;
+    - rows with status, "— Not tracked yet" streak and Last active;
+    - searching "gmf" (username `/gmf_bulk_N` matches) found 1,028;
+    - selecting a learner fetched the profile and set a clean `…&q=gmf&id=11883` URL (no `&amp;`);
+    - page 99999 clamped to "1,021–1,029";
+    - `op=profile` for ids 999999 / 1 / 0 / abc → 404, and the page showed "Learner not found".
+  - **Transactions:**
+    - 4,127 = the SQL count; no Tenant column or filter; statuses offered: All / Granted / Reversed / Revoked (no Skipped);
+    - Type Badge 5; Reversed 3; "Course Completed" 5; Oct 3 = 69 (SQL: 58 + 5 + 6);
+    - forged sort / tenant / page → "Newest", clamped to the last page, Enterprise scope kept;
+    - Inspect facts with the conditions block hidden; bad keys → 404;
+    - CSV: 4,127 lines + header, "'+40 XP" neutralised; the reversed-only CSV had 3 lines.
+  - **Leaderboards (bounded M7 regression fix):**
+    - admin: search "bulk" sent `q=bulk`, the page-2 link sent `q=bulk&page=2` ("Showing 11–20 of 1,000"), and the pager hrefs were clean;
+    - learner: the period link sent `period=month`, search + period + page 2 sent `period=month&q=bulk&page=2` ("11–20 of 1,000"), and no href on the page contained `amp;`;
+    - the month board had 1,022 learners = the SQL count of learners rewarded this month;
+    - ranking unchanged (579 / 483 / 444), with the current learner pinned "3 … · You" on page 2.
+  - **Overview:**
+    - recent activity real; the anonymous poll response shown as "Anonymous" (others named);
+    - the XP chart's month Week 1 = 42,408 = the SQL gross award sum for local Oct 1–7;
+    - switching the period left the Top learners XP unchanged (no fake scaling).
+  - **Learners' own views:**
+    - gmf_learner: Activity 25 items = SQL (14 XP + 1 badge + 3 unlocks + 3 joins + 3 completions + 1 quiz);
+    - categories correct; forged `user` / `tenant` parameters ignored; Load more worked;
+    - the Hub showed the same latest 5 and the "Preview data" streak card;
+    - gmf5a_a saw their level-up and 3 poll answers.
+  - **Isolation:** a synthetic tenant-99 ledger row (77,777 XP) for gmf_learner appeared on no page, Activity or export. It was removed afterwards (0 tenant-99 rows left).
+  - No JavaScript errors.
+
+#### Remaining known limitations (M8a)
+
+- **Not tracked:** Active learners, Engagement rate and streaks show "— Not tracked yet" (no definition / the Streak milestone). The Hub streak card is preview data, marked as such.
+- **Inspect:** no "Conditions evaluated" (no persisted ledger → evaluation link; future RuleEngine work).
+- **Search:** Transactions search scans descriptions (no full-text index): about 1–1.5 s at 110,000 rows. The MySQL / MariaDB Transactions page is about 0.5–0.8 s at that size.
+- **Export details:** the snapshot fixes membership, order and status. Learner and rule *names* are read when each chunk is written, so a rename during an export can show the new name.
+- **Reports:** still mock, with no "Preview data" marker, and their export links have the same `&amp;` bug. A required Reports (M9 / M10) task, explicitly out of M8a.
+- **Still preview:** the manual adjustments on the Learners page (M8b).
+- **Department:** unsupported, by decision.
+
 ### Milestones (in order; each ends in a reviewable, tested state)
 
 | # | Milestone | Deliverable | Exit check |
@@ -3708,4 +4055,4 @@ Neither is defined, so **the flag is stored and editable but has no effect**, an
 
 ---
 
-**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 (`ec19aa114`) COMPLETE; M5 (`123d5110e`) COMPLETE; M6 (`b38ebfba5`) COMPLETE; installer fix (`84f422442`) COMPLETE, real Plugin Manager install succeeded; Phase 4A COMPLETE; Phase 4B (event coverage & reliability hardening) COMPLETE; Phase 4C (persistent event outbox) COMPLETE (`7d36ba511`); Phase 5A (Challenge runtime) COMPLETE (`240688273`); Phase 5B (Poll runtime) COMPLETE (`dc4231f27`); Phase 5C (Quiz runtime) COMPLETE (`993254265`); M7 (Achievements & Leaderboards runtime) COMPLETE (approved 2026-10-04)**
+**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 (`ec19aa114`) COMPLETE; M5 (`123d5110e`) COMPLETE; M6 (`b38ebfba5`) COMPLETE; installer fix (`84f422442`) COMPLETE, real Plugin Manager install succeeded; Phase 4A COMPLETE; Phase 4B (event coverage & reliability hardening) COMPLETE; Phase 4C (persistent event outbox) COMPLETE (`7d36ba511`); Phase 5A (Challenge runtime) COMPLETE (`240688273`); Phase 5B (Poll runtime) COMPLETE (`dc4231f27`); Phase 5C (Quiz runtime) COMPLETE (`993254265`); M7 (Achievements & Leaderboards runtime) COMPLETE (`47371c28f`); M8a (Gamification read models) COMPLETE (approved)**

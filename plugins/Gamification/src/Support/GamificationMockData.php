@@ -49,6 +49,11 @@ class GamificationMockData
         return null;
     }
 
+    /**
+     * Mock learners: the remaining Phase 2 previews (the learner Hub's
+     * streak, the mock Reports page). No real admin or learner page lists
+     * them since M8a.
+     */
     public static function learners(): array
     {
         $rows = [
@@ -76,17 +81,12 @@ class GamificationMockData
         return $rows;
     }
 
-    /** Platform learner population for the admin Learners page (mock). */
-    const LEARNER_TOTAL = 1428;
-
     /**
-     * Admin Learners page: the learner directory (learners() plus e-mail,
-     * status and last activity) and one profile per learner - level
-     * progress, streaks, earned badges, achievement progress and recent
-     * transactions. Priya Natarajan's profile follows the approved reference;
-     * the others are derived deterministically from the same mock sources so
-     * every "View" shows a complete profile. The backend will later supply
-     * the same shape per learner.
+     * Mock learner directory and profiles (learners() plus e-mail, status,
+     * last activity, level progress, streaks, badges, achievement progress
+     * and recent transactions), kept ONLY for the mock Reports page until
+     * Reports move to real data (M9). The admin Learners page uses
+     * LearnerDirectoryService since M8a.
      */
     public static function learnerDirectory(): array
     {
@@ -156,19 +156,6 @@ class GamificationMockData
             ];
         }
         return $profiles;
-    }
-
-    /** Summary cards above the Learners workspace (Phase 2 mock analytics). */
-    public static function learnerSummary(): array
-    {
-        $learners = self::learners();
-        $averageLevel = count($learners) ? array_sum(array_map(static fn($l) => $l['level']['number'], $learners)) / count($learners) : 0;
-        return [
-            ['key' => 'total_learners', 'value' => number_format(self::LEARNER_TOTAL), 'label' => 'Total learners', 'context' => 'All platform learners', 'icon' => 'users', 'tone' => 'blue', 'value_first' => true],
-            ['key' => 'active_learners', 'value' => '362', 'label' => 'Active learners', 'context' => 'Active in last 30 days', 'icon' => 'chart-no-axes-column-increasing', 'tone' => 'green', 'value_first' => true],
-            ['key' => 'engagement_rate', 'value' => '84%', 'label' => 'Engagement rate', 'context' => 'Learners with activity', 'icon' => 'trophy', 'tone' => 'yellow', 'value_first' => true],
-            ['key' => 'average_level', 'value' => number_format($averageLevel, 1), 'label' => 'Average level', 'context' => 'Across all learners (of ' . count(self::levels()) . ')', 'icon' => 'star', 'tone' => 'purple', 'value_first' => true],
-        ];
     }
 
     public static function learner(int $id): ?array
@@ -256,7 +243,7 @@ class GamificationMockData
     /** Badge catalog decorated with the current learner's earned/progress state. */
     public static function learnerBadges(): array
     {
-        // Badge id => date the current learner earned it (matches activity()).
+        // Badge id => date the current learner earned it.
         $earned = [1 => '2026-08-02', 2 => '2026-09-19', 3 => '2026-08-20', 5 => '2026-09-01', 7 => '2026-07-15'];
         $progress = [4 => ['current' => 0, 'target' => 1], 6 => ['current' => 5, 'target' => 8], 8 => ['current' => 0, 'target' => 1]];
         $out = [];
@@ -310,8 +297,6 @@ class GamificationMockData
 
         $earned = array_values(array_filter(self::learnerBadges(), static fn($b) => $b['earned']));
         usort($earned, static fn($a, $b) => strcmp($b['earned_at'], $a['earned_at']));
-        $activity = self::activity();
-        $achievementsThisMonth = count(array_filter($activity, static fn($a) => $a['kind'] === 'achievement' && strpos($a['at'], $month) === 0));
 
         return [
             'learner' => $learner,
@@ -325,11 +310,12 @@ class GamificationMockData
             'badgeCount' => count($earned),
             'badgesThisMonth' => count(array_filter($earned, static fn($b) => strpos($b['earned_at'], $month) === 0)),
             'achievementCount' => !empty($modules['achievements']) ? $learner['achievements'] : null,
-            'achievementsThisMonth' => $achievementsThisMonth,
+            'achievementsThisMonth' => 0, // the real count comes from LearnerCatalogService::counts()
             // Challenge cards come from ChallengeLearnerService (Phase 5A); false = module off.
             'featuredChallenge' => !empty($modules['challenges']) ? null : false,
             'resumeChallenge' => null,
-            'activity' => array_slice($activity, 0, 5),
+            // Recent activity comes from ActivityService (M8a).
+            'activity' => [],
             'leaders' => [],
             'you' => null,
             'recentBadges' => array_slice($earned, 0, 4),
@@ -411,6 +397,7 @@ class GamificationMockData
         return $catalog;
     }
 
+    /** Mock reference reward rows (the head of transactionLedger()): mock Reports page only (M9). */
     public static function transactions(): array
     {
         $sources = [
@@ -433,11 +420,11 @@ class GamificationMockData
     }
 
     /**
-     * Admin Activity / Transactions ledger: transactions() (the approved
-     * reference rows, newest first) followed by older, deterministically
-     * generated history so search, filters, sorting and paging have data to
-     * work on. Each row gains the learner's initials and department and a
-     * reward_type (XP / Badge / Achievement) derived from the reward.
+     * Mock transaction ledger: transactions() followed by older,
+     * deterministically generated history, each row with the learner's
+     * initials and department and a reward_type. Kept ONLY for the mock
+     * Reports page (M9); the admin Activity / Transactions page uses
+     * TransactionService since M8a.
      */
     public static function transactionLedger(): array
     {
@@ -478,148 +465,6 @@ class GamificationMockData
         }
         unset($row);
         return $rows;
-    }
-
-    /**
-     * The current learner's gamification event history (Phase 2 mock data,
-     * shaped like the activity / reward ledger the backend will supply):
-     * id (insert order), type, title, detail, xp awarded by the event
-     * (null when it awarded none) and when it happened. Types: course,
-     * quiz, poll, login, badge, achievement, level, challenge. The eight
-     * latest events are hand-written; older history is generated
-     * deterministically from the other mock sources.
-     */
-    private static function activityEvents(): array
-    {
-        $recent = [
-            ['course', 'Course completed', 'Leadership Fundamentals', 500, '2026-09-19 09:14'],
-            ['badge', 'Badge unlocked', 'Course Master', null, '2026-09-19 09:14'],
-            ['challenge', 'Challenge progress', '7 Day Learning Streak · 7 / 7 days', null, '2026-09-18 20:00'],
-            ['level', 'Level up!', 'You reached Level 4 — Expert', null, '2026-09-12 18:44'],
-            ['achievement', 'Achievement unlocked', 'Pass 5 Assessments', 350, '2026-09-10 10:30'],
-            ['quiz', 'Quiz passed', 'Product Essentials Sprint (96%)', 150, '2026-09-08 15:12'],
-            ['poll', 'Poll participated', 'Which learning format do you enjoy most?', 25, '2026-09-08 11:08'],
-            ['login', 'Daily login', 'Daily login reward', 10, '2026-09-08 08:03'],
-            ['badge', 'Badge unlocked', 'Seven Day Streak', null, '2026-09-01 07:40'],
-        ];
-        // Older history: a repeating mix of event types, a few days apart.
-        $courses = ['Data Protection Essentials', 'Cybersecurity Essentials', 'Anti-Money Laundering', 'Workplace Safety', 'Customer Care Basics', 'Onboarding Journey'];
-        $quizzes = ['Phishing Spotter', 'Data Privacy Myths', 'Leadership Styles', 'Onboarding Trivia'];
-        $polls = ['How do you prefer to learn?', 'Did the compliance refresh feel relevant to your role?', 'How many gamification quizzes have you enjoyed so far?'];
-        $badges = ['First Steps', 'Quiz Champion', 'Perfect Score'];
-        $achievements = ['Complete Your First Course', 'Earn 5 Badges', 'Maintain a 7-Day Streak'];
-        $pattern = ['course', 'login', 'quiz', 'login', 'poll', 'badge', 'course', 'challenge', 'login', 'achievement', 'quiz', 'level'];
-        $older = [];
-        $time = strtotime('2026-08-28 14:15');
-        for ($i = 0; count($recent) + count($older) < 56; $i++) {
-            $type = $pattern[$i % count($pattern)];
-            $n = intdiv($i, count($pattern));
-            $older[] = match ($type) {
-                'course' => ['course', 'Course completed', $courses[($i / 6 + $n) % count($courses)], [250, 300, 200][$n % 3], date('Y-m-d H:i', $time)],
-                'login' => ['login', 'Daily login', 'Daily login reward', 10, date('Y-m-d H:i', $time)],
-                'quiz' => ['quiz', 'Quiz passed', $quizzes[($i + $n) % count($quizzes)] . ' (' . [80, 90, 100, 85][$i % 4] . '%)', [100, 150, 90, 60][($i + $n) % 4], date('Y-m-d H:i', $time)],
-                'poll' => ['poll', 'Poll participated', $polls[$n % count($polls)], 25, date('Y-m-d H:i', $time)],
-                'badge' => ['badge', 'Badge unlocked', $badges[$n % count($badges)], null, date('Y-m-d H:i', $time)],
-                'challenge' => ['challenge', $n % 2 ? 'Challenge joined' : 'Challenge completed', $n % 2 ? 'Learning Explorer' : 'Q2 Compliance Sprint', $n % 2 ? null : 350, date('Y-m-d H:i', $time)],
-                'achievement' => ['achievement', 'Achievement unlocked', $achievements[$n % count($achievements)], [100, 400, 300][$n % 3], date('Y-m-d H:i', $time)],
-                'level' => ['level', 'Level up!', 'You reached Level ' . max(1, 3 - $n) . ' — ' . ['Practitioner', 'Explorer', 'Beginner'][$n % 3], null, date('Y-m-d H:i', $time)],
-            };
-            $time -= 3600 * (29 + ($i * 7) % 41);
-        }
-        // Ids follow insert order (oldest first).
-        $rows = array_reverse(array_merge($recent, $older));
-        $events = [];
-        foreach ($rows as $i => [$type, $title, $detail, $xp, $at]) {
-            $events[] = ['id' => $i + 1, 'type' => $type, 'title' => $title, 'detail' => $detail, 'xp' => $xp, 'at' => $at];
-        }
-        return $events;
-    }
-
-    /** Learner Activity filters: key => [label, the event types it shows ('xp' = any event that awarded XP)]. */
-    const ACTIVITY_FILTERS = [
-        'all' => ['All', null], 'xp' => ['XP', 'xp'], 'badges' => ['Badges', ['badge']], 'achievements' => ['Achievements', ['achievement']],
-        'levels' => ['Levels', ['level']], 'challenges' => ['Challenges', ['challenge']], 'quizzes' => ['Quizzes', ['quiz']], 'polls' => ['Polls', ['poll']],
-    ];
-    const ACTIVITY_PAGE_SIZE = 10;
-    const ACTIVITY_MAX_LIMIT = 500;
-
-    /**
-     * The learner Activity page, filtered, searched and paged here (server
-     * side). Newest first, ties broken by id (created_at DESC, id DESC).
-     * $query: filter (see ACTIVITY_FILTERS - by event type, never by text),
-     * q (search in the title and the course / badge / achievement /
-     * challenge / quiz / poll name) and limit (how many rows are loaded:
-     * a multiple of the page size, raised by "Load more").
-     */
-    public static function learnerActivity(array $query = [], ?array $events = null): array
-    {
-        $events ??= self::activityEvents();
-        usort($events, static fn($a, $b) => [$b['at'], $b['id']] <=> [$a['at'], $a['id']]);
-        $filter = isset(self::ACTIVITY_FILTERS[$query['filter'] ?? '']) ? $query['filter'] : 'all';
-        $types = self::ACTIVITY_FILTERS[$filter][1];
-        $search = trim(mb_substr((string)($query['q'] ?? ''), 0, 100));
-        $limit = (int)($query['limit'] ?? self::ACTIVITY_PAGE_SIZE);
-        $limit = max(self::ACTIVITY_PAGE_SIZE, min(self::ACTIVITY_MAX_LIMIT, (int)ceil($limit / self::ACTIVITY_PAGE_SIZE) * self::ACTIVITY_PAGE_SIZE));
-
-        $matches = array_values(array_filter($events, static function ($e) use ($types, $search) {
-            if ($types === 'xp' && !($e['xp'] > 0)) {
-                return false;
-            }
-            if (is_array($types) && !in_array($e['type'], $types, true)) {
-                return false;
-            }
-            return $search === '' || mb_stripos($e['title'] . ' ' . $e['detail'], $search) !== false;
-        }));
-
-        $icons = [
-            'course' => ['book-open', 'green'], 'quiz' => ['circle-help', 'cyan'], 'poll' => ['chart-no-axes-column', 'violet'],
-            'login' => ['zap', 'green'], 'badge' => ['medal', 'purple'], 'achievement' => ['trophy', 'orange'],
-            'level' => ['crown', 'yellow'], 'challenge' => ['flag', 'blue'],
-        ];
-        $rows = [];
-        foreach (array_slice($matches, 0, $limit) as $e) {
-            $ts = strtotime($e['at']);
-            [$icon, $tone] = $icons[$e['type']] ?? ['sparkles', 'slate'];
-            $rows[] = [
-                'id' => $e['id'], 'type' => $e['type'], 'icon' => $icon, 'tone' => $tone,
-                'title' => $e['title'], 'detail' => $e['detail'],
-                'xp_label' => $e['xp'] > 0 ? '+' . self::formatXp((int)$e['xp']) : null,
-                'iso' => date('c', $ts), 'date_label' => date('M j, Y', $ts), 'time_label' => date('g:i A', $ts),
-            ];
-        }
-        return [
-            'filters' => array_map(static fn($f) => $f[0], self::ACTIVITY_FILTERS),
-            'filter' => $filter,
-            'search' => $search,
-            'rows' => $rows,
-            'total' => count($matches),
-            'allTotal' => count($events),
-            'limit' => $limit,
-            'nextLimit' => count($matches) > $limit ? $limit + self::ACTIVITY_PAGE_SIZE : null,
-        ];
-    }
-
-    /**
-     * Recent activity for the Hub, in the Hub's row shape: kind (reward
-     * events count as 'xp'), a title and detail. Same events as the
-     * Activity page, newest first.
-     */
-    public static function activity(): array
-    {
-        $events = self::activityEvents();
-        usort($events, static fn($a, $b) => [$b['at'], $b['id']] <=> [$a['at'], $a['id']]);
-        $rewards = ['course', 'quiz', 'poll', 'login'];
-        return array_map(static function ($e) use ($rewards) {
-            $reward = in_array($e['type'], $rewards, true);
-            return [
-                'id' => $e['id'],
-                'kind' => $reward ? 'xp' : $e['type'],
-                'title' => $reward ? '+' . self::formatXp((int)$e['xp']) : $e['title'],
-                'detail' => $reward ? ($e['type'] === 'login' ? $e['title'] : $e['title'] . ': ' . $e['detail']) : $e['detail'],
-                'xp' => $e['xp'],
-                'at' => $e['at'],
-            ];
-        }, $events);
     }
 
     /**
@@ -1172,90 +1017,4 @@ class GamificationMockData
             ['key' => 'quiz_participation', 'label' => 'Quiz Participation', 'value' => 0, 'value_type' => 'number', 'icon' => 'file-text', 'color' => 'pink', 'trend' => null, 'context' => 'vs last 30 days'],
         ];
     }
-
-    /**
-     * XP-awarded chart data for all four period filters. Each period has
-     * its own labels, ISO dates (for tooltip titles) and raw XP values,
-     * plus a `unit_label` subtitle appropriate to that period's grouping.
-     * Values are raw integers - gamification-charts.js formats them
-     * (e.g. 120000 -> "120K XP") and computes the Y axis, never hardcoded.
-     */
-    public static function overviewXpChartData(): array
-    {
-        return [
-            'week' => [
-                'label' => 'This week',
-                'title' => 'XP awarded this week',
-                'unit_label' => 'Thousands of points per day',
-                'points' => [
-                    ['label' => 'Mon', 'date' => '2026-09-15', 'value' => 45000],
-                    ['label' => 'Tue', 'date' => '2026-09-16', 'value' => 65000],
-                    ['label' => 'Wed', 'date' => '2026-09-17', 'value' => 95000],
-                    ['label' => 'Thu', 'date' => '2026-09-18', 'value' => 120000],
-                    ['label' => 'Fri', 'date' => '2026-09-19', 'value' => 100000],
-                    ['label' => 'Sat', 'date' => '2026-09-20', 'value' => 148000],
-                    ['label' => 'Sun', 'date' => '2026-09-21', 'value' => 190000],
-                ],
-            ],
-            'last_week' => [
-                'label' => 'Last week',
-                'title' => 'XP awarded last week',
-                'unit_label' => 'Thousands of points per day',
-                'points' => [
-                    ['label' => 'Mon', 'date' => '2026-09-08', 'value' => 38000],
-                    ['label' => 'Tue', 'date' => '2026-09-09', 'value' => 52000],
-                    ['label' => 'Wed', 'date' => '2026-09-10', 'value' => 71000],
-                    ['label' => 'Thu', 'date' => '2026-09-11', 'value' => 64000],
-                    ['label' => 'Fri', 'date' => '2026-09-12', 'value' => 88000],
-                    ['label' => 'Sat', 'date' => '2026-09-13', 'value' => 133000],
-                    ['label' => 'Sun', 'date' => '2026-09-14', 'value' => 121000],
-                ],
-            ],
-            '30_days' => [
-                'label' => 'Last 30 days',
-                'title' => 'XP awarded in the last 30 days',
-                'unit_label' => 'Thousands of points per 3-day period',
-                'points' => [
-                    ['label' => 'Sep 1-3', 'date' => '2026-09-01', 'value' => 210000],
-                    ['label' => 'Sep 4-6', 'date' => '2026-09-04', 'value' => 245000],
-                    ['label' => 'Sep 7-9', 'date' => '2026-09-07', 'value' => 198000],
-                    ['label' => 'Sep 10-12', 'date' => '2026-09-10', 'value' => 267000],
-                    ['label' => 'Sep 13-15', 'date' => '2026-09-13', 'value' => 289000],
-                    ['label' => 'Sep 16-18', 'date' => '2026-09-16', 'value' => 305000],
-                    ['label' => 'Sep 19-21', 'date' => '2026-09-19', 'value' => 340000],
-                    ['label' => 'Sep 22-24', 'date' => '2026-09-22', 'value' => 318000],
-                    ['label' => 'Sep 25-27', 'date' => '2026-09-25', 'value' => 356000],
-                    ['label' => 'Sep 28-30', 'date' => '2026-09-28', 'value' => 372000],
-                ],
-            ],
-            'month' => [
-                'label' => 'This month',
-                'title' => 'XP awarded this month',
-                'unit_label' => 'Thousands of points per week',
-                'points' => [
-                    ['label' => 'Week 1', 'date' => '2026-09-01', 'value' => 620000],
-                    ['label' => 'Week 2', 'date' => '2026-09-08', 'value' => 745000],
-                    ['label' => 'Week 3', 'date' => '2026-09-15', 'value' => 810000],
-                    ['label' => 'Week 4', 'date' => '2026-09-22', 'value' => 690000],
-                ],
-            ],
-        ];
-    }
-
-    /**
-     * The Overview's "Recent gamification activity" table. `event_color`
-     * keys into the `.gmf-event-chip--*` variants; `result_tone` is
-     * positive/neutral/reversed for the result cell's styling.
-     */
-    public static function overviewRecentActivity(): array
-    {
-        return [
-            ['event' => 'course.completed', 'event_color' => 'blue', 'learner' => 'Alex Morgan', 'initials' => 'AM', 'avatar_color' => 'purple', 'context' => 'Data Protection Essentials', 'result' => '+250 XP granted', 'result_tone' => 'positive', 'when' => '16 Sep 2026 07:08'],
-            ['event' => 'user.login', 'event_color' => 'purple', 'learner' => 'Michael Lee', 'initials' => 'ML', 'avatar_color' => 'blue', 'context' => 'Web · Chrome', 'result' => '+25 XP granted', 'result_tone' => 'positive', 'when' => '16 Sep 2026 06:58'],
-            ['event' => 'user.login', 'event_color' => 'purple', 'learner' => 'Michael Lee', 'initials' => 'ML', 'avatar_color' => 'blue', 'context' => 'Mobile app', 'result' => 'Skipped — once per day', 'result_tone' => 'neutral', 'when' => '16 Sep 2026 09:14'],
-            ['event' => 'quiz.passed', 'event_color' => 'green', 'learner' => 'Priya Nair', 'initials' => 'PN', 'avatar_color' => 'pink', 'context' => 'Phishing Spotter · 92%', 'result' => '+200 XP, badge Quiz Master', 'result_tone' => 'positive', 'when' => '15 Sep 2026 18:41'],
-            ['event' => 'certificate.earned', 'event_color' => 'amber', 'learner' => 'Chen Wei', 'initials' => 'CW', 'avatar_color' => 'green', 'context' => 'Workplace Safety', 'result' => '+300 XP (later reversed)', 'result_tone' => 'reversed', 'when' => '13 Sep 2026 15:22'],
-        ];
-    }
-
 }

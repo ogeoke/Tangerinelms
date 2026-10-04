@@ -10,7 +10,7 @@ include __DIR__ . '/partials/_page-open.php';
 // searched and paged in the database: search and pages are GET links.
 $standings = $board['standings'];
 $pointLabel = \Plugin\Gamification\Support\GamificationMockData::terminology()['plural'];
-$pageUrl = static fn(array $change): string => 'index.php?r=adm/gamification/leaderboards' . (($q = array_filter(array_merge(['q' => $board['search'], 'page' => $board['page']], $change), static fn($v, $k) => !($k === 'q' && $v === '') && !($k === 'page' && (int)$v === 1), ARRAY_FILTER_USE_BOTH)) ? '&' . http_build_query($q) : '');
+$pageUrl = static fn(array $change): string => gmf_query_url('adm/gamification/leaderboards', array_filter(array_merge(['q' => $board['search'], 'page' => $board['page']], $change), static fn($v, $k) => !($k === 'q' && $v === '') && !($k === 'page' && (int)$v === 1), ARRAY_FILTER_USE_BOTH));
 ?>
 <div class="gmf-leaderboard-admin">
     <section class="gmf-card gmf-lb-config" aria-labelledby="gmf-lb-config-title" data-gmf-catalog-endpoint="index.php?r=adm/gamification/leaderboards" data-gmf-csrf="<?= gmf_e($csrfToken) ?>">

@@ -138,6 +138,9 @@ class SubscriptionAlmsController extends AlmsController
    */
   protected function auditUsernames(array $idsts)
   {
+    if (!$idsts) {
+      return [];
+    }
     $users = [];
     foreach ($idsts as $idst) {
       $users[(int)$idst] = '';
@@ -158,7 +161,9 @@ class SubscriptionAlmsController extends AlmsController
    */
   protected function auditEnrollment($action, $summary, $eventType, array $users, array $context = [], $id_course = null, array $extra = [])
   {
-    if (!$users) {
+    $allowEmpty = !empty($extra['allow_empty']);
+    unset($extra['allow_empty']);
+    if (!$users && !$allowEmpty) {
       return;
     }
     if ($this->id_edition) {
@@ -174,7 +179,9 @@ class SubscriptionAlmsController extends AlmsController
       'resource' => $this->auditCourse($id_course),
       'context' => $context,
     ] + $extra;
-    if (count($users) === 1) {
+    if (!$users) {
+      // no identifiable users (e.g. every CSV row named an unknown user): the context carries the counts
+    } elseif (count($users) === 1) {
       $event['related'] = [\FormaLms\lib\Audit\AuditLog::user(key($users))];
       $event['related_label'] = 'User';
     } else {
@@ -183,6 +190,64 @@ class SubscriptionAlmsController extends AlmsController
       $event['related_label'] = 'Users';
     }
     \FormaLms\lib\Audit\AuditLog::record($action, $event);
+  }
+
+  /**
+   * One enrollment event for a subscription operation on one course, with outcome counts.
+   * Lists the users who were enrolled; when nobody was, the attempted users so failures stay traceable.
+   *
+   * @param array $outcome ['success' => idst[], 'skipped' => idst[] (already enrolled), 'failed' => idst[],
+   *                       'failed_count' => int (optional, includes failures with no user, e.g. unknown usernames)]
+   */
+  protected function auditSubscription($action, $eventType, array $outcome, array $context = [], $id_course = null, $waiting = false)
+  {
+    $success = array_values(array_unique($outcome['success'] ?? []));
+    $skipped = array_values(array_unique($outcome['skipped'] ?? []));
+    $failed = array_values(array_unique($outcome['failed'] ?? []));
+    $failedCount = max(count($failed), (int)($outcome['failed_count'] ?? 0));
+    $requested = count($success) + count($skipped) + $failedCount;
+    if (!$requested) {
+      return;
+    }
+    if ($success) {
+      $summary = ($waiting ? 'Users enrolled in course (awaiting approval)' : 'Users enrolled in course') . ($failedCount ? '; some could not be enrolled' : '');
+      $context['Enrollment Status'] = $waiting ? 'Waiting for approval' : 'Subscribed';
+    } else {
+      $summary = $failedCount ? 'Users could not be enrolled in course' : 'No new enrollments: users were already enrolled';
+    }
+    $context += [
+      'Requested' => $requested,
+      'Successful' => count($success),
+      'Skipped (Already Enrolled)' => count($skipped),
+      'Failed' => $failedCount,
+    ];
+    $this->auditEnrollment($action, $summary, $eventType, $this->auditUsernames($success ?: array_merge($failed, $skipped)), $context, $id_course, [
+      'result' => !$success && $failedCount ? \FormaLms\lib\Audit\AuditLog::RESULT_FAILED : \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS,
+      'allow_empty' => true,
+    ]);
+  }
+
+  /**
+   * One enrollment event for a curriculum (coursepath) subscription change.
+   */
+  protected function auditCoursepath($action, $summary, $eventType, $id_path, array $idsts, $ok, array $context = [])
+  {
+    $idsts = array_values(array_filter(array_map('intval', $idsts)));
+    if (!$idsts) {
+      return;
+    }
+    $users = $this->auditUsernames($idsts);
+    \FormaLms\lib\Audit\AuditLog::record($action, [
+      'summary' => $ok ? $summary : $summary . ' (operation failed)',
+      'event_type' => $eventType,
+      'category' => 'enrollment',
+      'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+      'resource' => \FormaLms\lib\Audit\AuditLog::resource('coursepath', (int)$id_path, $this->model->getCoursepathNameForSubscription($id_path), ['label' => 'Curriculum']),
+      'related' => \FormaLms\lib\Audit\AuditLog::users(array_keys($users), array_values($users)),
+      'related_total' => count($idsts),
+      'related_label' => 'Users',
+      'context' => $context + ['Users' => count($idsts)],
+    ]);
   }
 
   protected function _getErrorMessage($code)
@@ -614,18 +679,20 @@ class SubscriptionAlmsController extends AlmsController
       // To track event data
       $userModel = new UsermanagementAdm();
       $users = [];
-      $auditUsers = [];
+      $outcome = ['success' => [], 'skipped' => [], 'failed' => []];
       foreach ($user_selected as $id_user => $lv_sel) {
         if (!$limited_subscribe || $max_subscribe) {
           if ($lv_sel != 0) {
+            // subscribeUser() also returns true for users already enrolled, so check first
+            $already = $model->isUserSubscribedToTarget($id_user);
             //$this->acl_man->addToGroup($level_idst[$lv_sel], $id_user);
             $this->model->_addToCourseGroup($level_idst[$lv_sel], $id_user);
 
             if ($model->subscribeUser($id_user, $lv_sel, $waiting, $date_begin_validity, $date_expire_validity)) {
               --$max_subscribe;
+              $outcome[$already ? 'skipped' : 'success'][] = (int)$id_user;
 
               $profile = $userModel->getProfileData($id_user);
-              $auditUsers[(int)$id_user] = $profile ? ltrim((string)$profile->userid, '/') : '';
               $data[] = [
                 'user' => $profile,
                 'level' => $lv_sel,
@@ -636,23 +703,24 @@ class SubscriptionAlmsController extends AlmsController
               ];
             } else {
               $this->acl_man->removeFromGroup($level_idst[$lv_sel], $id_user);
+              $outcome['failed'][] = (int)$id_user;
             }
           }
+        } elseif ($lv_sel != 0) {
+          $outcome['failed'][] = (int)$id_user; // administrator subscription limit reached
         }
       } //End While
       $this->db->commit();
 
       $levels = $this->model->getUserLevelList();
-      $auditLevels = array_unique(array_intersect_key($user_selected, $auditUsers));
-      $this->auditEnrollment('User Subscribe to course', $waiting ? 'Users enrolled in course (awaiting approval)' : 'Users enrolled in course', 'enrollment.created', $auditUsers, [
+      $auditLevels = array_unique(array_intersect_key($user_selected, array_flip($outcome['success'])));
+      $this->auditSubscription('Subscribe Users to a course', 'enrollment.created', $outcome, [
         'Level' => implode(', ', array_map(static function ($lv) use ($levels) {
           return $levels[$lv] ?? $lv;
         }, $auditLevels)),
-        'Enrollment Status' => $waiting ? 'Waiting for approval' : 'Subscribed',
         'Validity Start' => $date_begin_validity,
         'Validity End' => $date_expire_validity,
-        'Requested' => count($user_selected),
-      ], $id_course);
+      ], $id_course, $waiting);
 
       // Save limit preference for admin
       if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
@@ -1150,7 +1218,12 @@ class SubscriptionAlmsController extends AlmsController
     } elseif ($id_user) {
       $level = 3; //student level
       $waiting = false;
+      $already = $this->model->isUserSubscribedToTarget($id_user);
       $result = $this->model->subscribeUser($id_user, $level, $waiting);
+
+      if (!$result) {
+        $this->auditSubscription('Subscribe User to a course', 'enrollment.created', ['failed' => [(int)$id_user]], ['Source' => 'Quick subscription']);
+      }
 
       if ($result) {
         require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
@@ -1216,7 +1289,8 @@ class SubscriptionAlmsController extends AlmsController
 
         // User Subscribe to course
         $this->auditCourses[(int)$this->id_course] = \FormaLms\lib\Audit\AuditLog::course($this->id_course, $course_info);
-        $this->auditEnrollment('User Subscribe to course', 'User enrolled in course (quick subscribe)', 'enrollment.created', [(int)$id_user => $username], [
+        $this->auditSubscription('Subscribe User to a course', 'enrollment.created', [($already ? 'skipped' : 'success') => [(int)$id_user]], [
+          'Source' => 'Quick subscription',
           'Level' => $this->model->getUserLevelList()[$level] ?? $level,
         ]);
 
@@ -1733,9 +1807,12 @@ class SubscriptionAlmsController extends AlmsController
 
         $just_subscribed_count = 0;
         foreach ($course_selected as $id_course) {
+          $outcome = ['success' => [], 'skipped' => [], 'failed' => []];
+          $audit_context = ['Source' => 'Bulk subscription'];
           $course_man = new Man_Course();
 
           $course_info = $course_man->getCourseInfo($id_course);
+          $this->auditCourses[(int)$id_course] = \FormaLms\lib\Audit\AuditLog::course($id_course, $course_info ?: []);
 
           $user_selected = [];
           if ($_POST['subs']) {
@@ -1776,16 +1853,21 @@ class SubscriptionAlmsController extends AlmsController
               foreach ($user_selected as $id_user => $lv_sel) {
                 if (!$limited_subscribe || $max_subscribe) {
                   if ($lv_sel != 0) {
+                    $already = $model->isUserSubscribedToTarget($id_user);
                     //$this->acl_man->addToGroup($level_idst[$lv_sel], $id_user);
                     $this->model->_addToCourseGroup($level_idst[$lv_sel], $id_user);
 
                     if ($model->subscribeUser($id_user, $lv_sel, $waiting)) {
                       --$max_subscribe;
                       ++$just_subscribed_count;
+                      $outcome[$already ? 'skipped' : 'success'][] = (int)$id_user;
                     } else {
                       $this->acl_man->removeFromGroup($level_idst[$lv_sel], $id_user);
+                      $outcome['failed'][] = (int)$id_user;
                     }
                   }
+                } elseif ($lv_sel != 0) {
+                  $outcome['failed'][] = (int)$id_user; // administrator subscription limit reached
                 }
               } //End While
               $userLevels = array_key_exists('user_level_sel', $_POST) ? $_POST['user_level_sel'] : [];
@@ -1793,6 +1875,7 @@ class SubscriptionAlmsController extends AlmsController
             }
           } elseif (isset($edition_selected[$id_course])) {
             if ($course_info['course_type'] === 'classroom') {
+              $audit_context['Classroom Date ID'] = (int)$edition_selected[$id_course];
               $model_t = new SubscriptionAlms($id_course, false, $edition_selected[$id_course]);
 
               $course_info = $model_t->getCourseInfoForSubscription();
@@ -1822,22 +1905,28 @@ class SubscriptionAlmsController extends AlmsController
                 foreach ($user_selected as $id_user => $lv_sel) {
                   if (!$limited_subscribe || $max_subscribe) {
                     if ($lv_sel != 0) {
+                      $already = $model_t->isUserSubscribedToTarget($id_user);
                       //$this->acl_man->addToGroup($level_idst[$lv_sel], $id_user);
                       $this->model->_addToCourseGroup($level_idst[$lv_sel], $id_user);
 
                       if ($model_t->subscribeUser($id_user, $lv_sel, $waiting)) {
                         --$max_subscribe;
                         ++$just_subscribed_count;
+                        $outcome[$already ? 'skipped' : 'success'][] = (int)$id_user;
                       } else {
                         $this->acl_man->removeFromGroup($level_idst[$lv_sel], $id_user);
+                        $outcome['failed'][] = (int)$id_user;
                       }
                     }
+                  } elseif ($lv_sel != 0) {
+                    $outcome['failed'][] = (int)$id_user; // administrator subscription limit reached
                   }
                 } //End While
                 $userLevels = array_key_exists('user_level_sel', $_POST) ? $_POST['user_level_sel'] : [];
                 reset($userLevels);
               }
             } else {
+              $audit_context['Edition ID'] = (int)$edition_selected[$id_course];
               $model_t = new SubscriptionAlms($id_course, $edition_selected[$id_course], false);
 
               $course_info = $model_t->getCourseInfoForSubscription();
@@ -1868,16 +1957,21 @@ class SubscriptionAlmsController extends AlmsController
                 foreach ($_POST['user_level_sel'] as $id_user => $lv_sel) {
                   if (!$limited_subscribe || $max_subscribe) {
                     if ($lv_sel != 0) {
+                      $already = $model_t->isUserSubscribedToTarget($id_user);
                       //$this->acl_man->addToGroup($level_idst[$lv_sel], $id_user);
                       $this->model->_addToCourseGroup($level_idst[$lv_sel], $id_user);
 
                       if ($model_t->subscribeUser($id_user, $lv_sel, $waiting)) {
                         --$max_subscribe;
                         ++$just_subscribed_count;
+                        $outcome[$already ? 'skipped' : 'success'][] = (int)$id_user;
                       } else {
                         $this->acl_man->removeFromGroup($level_idst[$lv_sel], $id_user);
+                        $outcome['failed'][] = (int)$id_user;
                       }
                     }
+                  } elseif ($lv_sel != 0) {
+                    $outcome['failed'][] = (int)$id_user; // administrator subscription limit reached
                   }
                 } //End While
 
@@ -1886,6 +1980,8 @@ class SubscriptionAlmsController extends AlmsController
               }
             }
           }
+
+          $this->auditSubscription('Subscribe Users to a course', 'enrollment.created', $outcome, $audit_context, $id_course, !empty($waiting));
         }
 
         // Save limit preference for admin
@@ -2024,6 +2120,7 @@ class SubscriptionAlmsController extends AlmsController
 
         $user_subscribed = [];
         $results = [];
+        $outcome = ['success' => [], 'skipped' => [], 'failed' => []];
 
         // One result per CSV data row; the raw identifier is kept so failed rows still show what was attempted.
         for ($row = $src->get_first_row(); is_array($row) && !empty($row); $row = $src->get_next_row()) {
@@ -2044,8 +2141,10 @@ class SubscriptionAlmsController extends AlmsController
             if ($this->model->isUserSubscribedToTarget($id_user)) {
               $result['status'] = 'skipped';
               $result['message'] = 'User is already subscribed.';
+              $outcome['skipped'][] = (int) $id_user;
             } elseif ($limited_subscribe && !$max_subscribe) {
               $result['message'] = 'Your administrator subscription limit has been reached.';
+              $outcome['failed'][] = (int) $id_user;
             } else {
               $this->model->_addToCourseGroup($level_idst['3'], $id_user);
 
@@ -2053,10 +2152,12 @@ class SubscriptionAlmsController extends AlmsController
                 $result['status'] = 'success';
                 $result['message'] = $waiting ? 'User subscribed; waiting for approval.' : 'User subscribed successfully.';
                 $user_subscribed[] = $id_user;
+                $outcome['success'][] = (int) $id_user;
                 --$max_subscribe;
               } else {
                 $this->acl_man->removeFromGroup($level_idst['3'], $id_user);
                 $result['message'] = 'Subscription could not be completed.';
+                $outcome['failed'][] = (int) $id_user;
               }
             }
           }
@@ -2081,6 +2182,13 @@ class SubscriptionAlmsController extends AlmsController
         }
 
         $counts = array_count_values(array_column($results, 'status'));
+        // failed_count also covers rows with no matching user (unknown or empty usernames)
+        $outcome['failed_count'] = $counts['failed'] ?? 0;
+        $this->auditSubscription('Import Course Subscriptions', 'enrollment.imported', $outcome, [
+          'Source' => 'CSV import',
+          'File Name' => basename((string) $_FILES['file_import']['name']),
+          'Notification Sent' => $sendAlert && $user_subscribed ? 'Yes' : 'No',
+        ], null, $waiting);
         $current_user = \FormaLms\lib\FormaUser::getCurrentUser();
         $file_code = trim(preg_replace('/[^A-Za-z0-9_-]+/', '-', (string) $course_info['code']), '-') ?: 'course-' . $this->id_course;
 
@@ -2258,15 +2366,27 @@ class SubscriptionAlmsController extends AlmsController
         $waiting = 1;
       }
 
+      $outcome = ['success' => [], 'skipped' => [], 'failed' => []];
       while (list($id_user, $level) = sql_fetch_row($result)) {
         if (!$limited_subscribe || $max_subscribe) {
+          $already = $this->model->isUserSubscribedToTarget($id_user);
           if ($this->model->subscribeUser($id_user, $level, $waiting)) {
             //$this->acl_man->addToGroup($level_idst[$level], $id_user);
             $this->model->_addToCourseGroup($level_idst[$level], $id_user);
             --$max_subscribe;
+            $outcome[$already ? 'skipped' : 'success'][] = (int)$id_user;
+          } else {
+            $outcome['failed'][] = (int)$id_user;
           }
+        } else {
+          $outcome['failed'][] = (int)$id_user; // administrator subscription limit reached
         }
       }
+
+      $this->auditSubscription('Subscribe Users to a course', 'enrollment.created', $outcome, [
+        'Source' => 'Imported from other courses',
+        'Source Course IDs' => implode(', ', array_map('intval', $course_selected)),
+      ], null, $waiting);
 
       Util::jump_to('index.php?r=' . $this->link . '/show&amp;id_course=' . $this->model->getIdCourse() . '&res=_import_ok');
     } else {
@@ -2327,6 +2447,9 @@ class SubscriptionAlmsController extends AlmsController
 
       require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
 
+      $arr_users = array_filter(array_map('sanitizeInt', explode(',', $users)));
+      $moved_from = [];
+
       foreach ($course_selected as $id_course) {
         $formaCourse = new FormaCourse($id_course);
 
@@ -2337,7 +2460,7 @@ class SubscriptionAlmsController extends AlmsController
 
         $query = 'SELECT idUser, MIN(level) AS level'
           . ' FROM %lms_courseuser'
-          . ' WHERE idUser IN (' . $users . ')'
+          . ' WHERE idUser IN (' . (implode(',', $arr_users) ?: '0') . ')'
           . ' GROUP BY idUser';
 
         $result = sql_query($query);
@@ -2382,31 +2505,48 @@ class SubscriptionAlmsController extends AlmsController
 
         $old_id_course = isset($_GET['id_course']) ? sanitizeInt($_GET['id_course']) : null;
 
-
+        // $this->model is bound to the source course: subscribe through a model bound to the target
+        $target_model = new SubscriptionAlms($id_course);
+        $outcome = ['success' => [], 'skipped' => [], 'failed' => []];
         while (list($id_user, $level) = sql_fetch_row($result)) {
           if (!$limited_subscribe || $max_subscribe) {
-            if ($this->model->subscribeUser($id_user, $level, $waiting)) {
+            $already = $target_model->isUserSubscribedToTarget($id_user);
+            if ($target_model->subscribeUser($id_user, $level, $waiting)) {
               //$this->acl_man->addToGroup($level_idst[$level], $id_user);
               $this->model->_addToCourseGroup($level_idst[$level], $id_user);
               --$max_subscribe;
+              $outcome[$already ? 'skipped' : 'success'][] = (int)$id_user;
+            } else {
+              $outcome['failed'][] = (int)$id_user;
             }
+          } else {
+            $outcome['failed'][] = (int)$id_user; // administrator subscription limit reached
           }
         }
 
+        $this->auditSubscription('Subscribe Users to a course', 'enrollment.created', $outcome, [
+          'Source' => ($move ? 'Moved' : 'Copied') . ' from course #' . (int)$this->id_course,
+        ], $id_course, $waiting);
+
         if ($move && $old_id_course !== null) {
           $db = \FormaLms\db\DbConn::getInstance();
-          $arr_users = array_filter(
-              array_map('sanitizeInt', explode(',', $users))
-          );
           if (!empty($arr_users)) {
               $sql = "
                   DELETE FROM learning_courseuser
                   WHERE idUser IN (" . implode(',', $arr_users) . ")
                   AND idCourse = $old_id_course
               ";
-              $db->query($sql);
+              if ($db->query($sql)) {
+                $moved_from[$old_id_course][] = (int)$id_course;
+              }
           }
         }
+      }
+
+      foreach ($moved_from as $source_course => $targets) {
+        $this->auditEnrollment('Unsubscribe Users from a course', 'Users moved to another course', 'enrollment.deleted', $this->auditUsernames($arr_users), [
+          'Moved To Course IDs' => implode(', ', $targets),
+        ], $source_course);
       }
 
       Util::jump_to('index.php?r=' . $this->link . '/show&amp;id_course=' . $this->model->getIdCourse() . '&res=_copy_ok');
@@ -2870,10 +3010,12 @@ class SubscriptionAlmsController extends AlmsController
     $waiting = false; //no waiting condition
 
     reset($data);
+    $outcomes = [];
     foreach ($data as $value) {
       list($id_user, $id_course, $id_edition, $id_date) = $value;
 
       $_u_subscribed = false;
+      $_u_already = $id_date ? isset($already_classrooms[$id_date][$id_user]) : ($id_edition ? isset($already_editions[$id_edition][$id_user]) : isset($already_courses[$id_course][$id_user]));
       if ($id_date) {
         if (!isset($already_classrooms[$id_date][$id_user])) {
           //subscribe to classroom
@@ -2908,6 +3050,7 @@ class SubscriptionAlmsController extends AlmsController
           }    // user subscribed
         }
       }
+      $outcomes[$id_course][$_u_already ? 'skipped' : ($_u_subscribed ? 'success' : 'failed')][] = (int)$id_user;
       if ($_u_subscribed) {
         // user subscribed
         $formaCourse = new FormaCourse($id_course);
@@ -2929,6 +3072,10 @@ class SubscriptionAlmsController extends AlmsController
           _sendWaitingAlert($user_waiting, $course_info);
           }
          */
+    foreach ($outcomes as $id_course => $outcome) {
+      $this->auditSubscription('Subscribe Users to a course', 'enrollment.created', $outcome, ['Source' => 'Catalogue subscription'], $id_course);
+    }
+
     return $count_u + $count_e + $count_d;
   }
 
@@ -2999,9 +3146,18 @@ class SubscriptionAlmsController extends AlmsController
     }
 
     $_model = new SubscriptionAlms($id_course, ($edition > 0 ? $edition : false), ($classroom > 0 ? $classroom : false));
+    $this->auditCourses[(int)$id_course] = \FormaLms\lib\Audit\AuditLog::course($id_course, $cinfo ?: []);
+    $audit_context = ['Source' => 'Fast subscription dialog'];
+    if ($edition > 0) {
+      $audit_context['Edition ID'] = $edition;
+    }
+    if ($classroom > 0) {
+      $audit_context['Classroom Date ID'] = $classroom;
+    }
 
     //check if user is already subscribed
     if ($_model->isUserSubscribed($id_user)) {
+      $this->auditSubscription('Subscribe User to a course', 'enrollment.created', ['skipped' => [(int)$id_user]], $audit_context, $id_course);
       $output['success'] = false;
       $output['message'] = Lang::t('_USER_ALREADY_SUBSCRIBED', 'course') . ': ' . $userid;
       echo $this->json->encode($output);
@@ -3010,6 +3166,9 @@ class SubscriptionAlmsController extends AlmsController
 
     //subscribe user
     $res = $_model->subscribeUser($id_user, $level, false);
+    $this->auditSubscription('Subscribe User to a course', 'enrollment.created', [($res ? 'success' : 'failed') => [(int)$id_user]], $audit_context + [
+      'Level' => $this->model->getUserLevelList()[$level] ?? $level,
+    ], $id_course);
     if ($res) {
       $formaCourse = new FormaCourse($id_course);
       $level_idst = &$formaCourse->getCourseLevel($id_course);
@@ -3417,6 +3576,7 @@ class SubscriptionAlmsController extends AlmsController
     } else {
       $arr_users = explode(',', $users);
       $res = $this->model->unsubscribeFromCoursepath($id_path, $arr_users);
+      $this->auditCoursepath('Unsubscribe Users from a curriculum', 'Users unenrolled from curriculum', 'enrollment.coursepath_deleted', $id_path, $arr_users, (bool)$res);
       $output = ['success' => $res];
     }
 
@@ -3437,6 +3597,7 @@ class SubscriptionAlmsController extends AlmsController
     }
 
     $res = $this->model->unsubscribeFromCoursepath($id_path, $id_user);
+    $this->auditCoursepath('Unsubscribe User from a curriculum', 'User unenrolled from curriculum', 'enrollment.coursepath_deleted', $id_path, [$id_user], (bool)$res);
     $output['success'] = $res ? true : false;
     echo $this->json->encode($output);
   }
@@ -3579,6 +3740,7 @@ class SubscriptionAlmsController extends AlmsController
           $this->model->subscribeUser($id_user, $level, $waiting);
         }
       }
+      $this->auditCoursepath('Subscribe Users to a curriculum', 'Users enrolled in curriculum and its courses', 'enrollment.coursepath_created', $id_path, $_to_add, true, ['Courses' => count($courses)]);
       Util::jump_to('index.php?r=' . $this->link . '/show_coursepath&id_path=' . (int)$id_path . '&res=' . $result);
     }
   }
@@ -3630,6 +3792,7 @@ class SubscriptionAlmsController extends AlmsController
     if ($res) {
       $res = $path_man->subscribeUserToCoursePath($id_path, $_to_add);
     }
+    $this->auditCoursepath('Subscribe Users to a curriculum', 'Users enrolled in curriculum and its courses', 'enrollment.coursepath_created', $id_path, $_to_add, (bool)$res, ['Courses' => count(array_filter($courses))]);
 
     Util::jump_to('index.php?r=' . $this->link . '/show_coursepath&id_path=' . (int)$_POST['id_path'] . '&res=' . $res);
   }

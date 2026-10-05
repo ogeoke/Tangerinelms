@@ -1,19 +1,8 @@
 <div class="plugin-page">
     <header class="plugin-page__header">
         <h1>Plugin List</h1>
-        <p>Manage, install and configure plugins to extend the functionality of your platform.</p>
+        <p>Manage and configure plugins available on this installation.</p>
     </header>
-
-    <?php echo Form::openForm('plugin_upload', 'index.php?r=adm/pluginmanager/upload', false, false, 'multipart/form-data'); ?>
-    <section class="plugin-upload" aria-labelledby="plugin-upload-title">
-        <span class="plugin-upload__icon"><i data-lucide="upload"></i></span>
-        <div class="plugin-upload__copy"><strong
-                    id="plugin-upload-title"><?php echo Lang::t('_UPLOAD_PLUGIN', 'configuration'); ?></strong><span>Select a plugin package file (.zip) to install.</span>
-        </div>
-        <input id="plugin_file_upload" name="plugin_file_upload" type="file" accept=".zip,application/zip" required>
-        <button type="submit" name="submit_upload" class="forma-button">Upload Plugin</button>
-    </section>
-    <?php echo Form::closeForm(); ?>
 
     <?php if ($feedback) {
         $feedbackIsSuccess = $res === 'ok';
@@ -197,13 +186,12 @@
             if (plugin.plugin_id && String(plugin.core) === '0' && !plugin.version_error) {
                 if (dependants.length) actions.appendChild(blockedAction('Uninstall', dependencyBlockMessage));
                 else actions.appendChild(action('Uninstall', route('uninstall', plugin), 'btn-danger', <?php echo json_encode(Lang::t('_PLUGIN_UNINSTALL_CONFIRMATION', 'configuration')); ?>));
-                if (plugin.update) actions.appendChild(action('Update', route('update', plugin) + (plugin.online ? '&online=true' : ''), 'btn-success'));
+                if (plugin.update && !plugin.online) actions.appendChild(action('Update', route('update', plugin), 'btn-success'));
                 if (String(plugin.active) === '1') {
                     if (dependants.length) actions.appendChild(blockedAction('Deactivate', dependencyBlockMessage)); else actions.appendChild(action('Deactivate', route('deactivate', plugin), 'btn-warning'));
                 } else if (plugin.dependencies_unsatisfied && plugin.dependencies_unsatisfied.length) actions.appendChild(blockedAction('Activate', 'Activate all required dependencies first.')); else actions.appendChild(action('Activate', route('activate', plugin), 'btn-success'));
             } else if (!plugin.plugin_id) {
                 if (plugin.dependencies_unsatisfied && plugin.dependencies_unsatisfied.length) actions.appendChild(blockedAction('Install', 'Install and activate all required dependencies first.')); else actions.appendChild(action('Install', route('install', plugin), 'btn-success'));
-                actions.appendChild(action('Delete', route('purge', plugin), 'btn-danger', <?php echo json_encode(Lang::t('_PLUGIN_PURGE_CONFIRMATION', 'configuration')); ?>));
             }
             if (plugin.version_error) actions.appendChild(el('span', 'plugin-error-badge', 'Version error'));
             footer.appendChild(actions);
@@ -307,8 +295,8 @@
         --plugin-border-hover: #b9cbe0;
         --plugin-input-bg: #ffffff;
         --plugin-input-color: #243b59;
-        --plugin-upload-icon-bg: #edf4ff;
-        --plugin-upload-icon-color: #1d63ad;
+        --plugin-notice-bg: #edf4ff;
+        --plugin-notice-color: #1d63ad;
         --plugin-shadow: 0 5px 18px rgba(30, 65, 105, 0.055);
         --plugin-shadow-hover: 0 9px 25px rgba(30, 65, 105, 0.11);
 
@@ -331,8 +319,8 @@
         --plugin-border-hover: color-mix(in srgb, var(--color-primary) 45%, var(--dark-border, rgba(255, 255, 255, 0.2)));
         --plugin-input-bg: var(--dark-surface, #1f1f1f);
         --plugin-input-color: #e5e7eb;
-        --plugin-upload-icon-bg: color-mix(in srgb, var(--color-primary) 22%, var(--dark-surface-elevated, #252525));
-        --plugin-upload-icon-color: var(--color-primary-text, #ffffff);
+        --plugin-notice-bg: color-mix(in srgb, var(--color-primary) 18%, var(--dark-surface-elevated, #252525));
+        --plugin-notice-color: var(--plugin-text);
         --plugin-shadow: 0 5px 18px rgba(0, 0, 0, 0.35);
         --plugin-shadow-hover: 0 9px 25px rgba(0, 0, 0, 0.55);
 
@@ -356,50 +344,23 @@
         margin: 0;
     }
 
-    .plugin-upload {
-        display: grid;
-        grid-template-columns: auto minmax(220px, 1fr) minmax(260px, 1.4fr) auto;
-        gap: 16px;
-        align-items: center;
-        padding: 20px;
-        background: var(--plugin-surface);
-        border: 1px solid var(--plugin-border);
-        border-radius: 10px;
-        box-shadow: var(--plugin-shadow);
-    }
-
-    .plugin-upload__icon {
-        display: grid;
-        place-items: center;
-        width: 44px;
-        height: 44px;
-        border-radius: 8px;
-        background: var(--plugin-upload-icon-bg);
-        color: var(--plugin-upload-icon-color);
-    }
-
-    .plugin-upload__copy {
+    .plugin-notice {
         display: flex;
-        flex-direction: column;
-        gap: 3px;
-    }
-
-    .plugin-upload__copy strong {
-        color: var(--plugin-heading);
-    }
-
-    .plugin-upload__copy span {
-        color: var(--plugin-muted);
+        align-items: flex-start;
+        gap: 10px;
+        margin: 0;
+        padding: 11px 14px;
+        border-radius: 8px;
+        background: var(--plugin-notice-bg);
+        color: var(--plugin-notice-color);
         font-size: 13px;
     }
 
-    .plugin-upload input {
-        width: 100%;
-        padding: 9px;
-        border: 1px solid var(--plugin-border);
-        border-radius: 6px;
-        background: var(--plugin-input-bg);
-        color: var(--plugin-input-color);
+    .plugin-notice svg {
+        flex: none;
+        width: 18px;
+        height: 18px;
+        margin-top: 1px;
     }
 
     .plugin-feedback {
@@ -1042,26 +1003,11 @@
             grid-column: span 2
         }
 
-        .plugin-upload {
-            grid-template-columns:auto 1fr auto
-        }
-
-        .plugin-upload input {
-            grid-column: 2/4
-        }
     }
 
     @media (max-width: 700px) {
         .plugin-page__header h1 {
             font-size: 25px
-        }
-
-        .plugin-upload {
-            grid-template-columns:auto 1fr
-        }
-
-        .plugin-upload input, .plugin-upload button {
-            grid-column: 1/-1
         }
 
         .plugin-toolbar {

@@ -14,7 +14,6 @@ echo getContentHeader('Import Course Subscriptions', $crumbs, 'Upload a CSV file
 
         <section class="csi-card csi-card--highlight" aria-labelledby="csi-step1">
           <div class="csi-step-head">
-            <span class="csi-step csi-step--active" aria-hidden="true">1</span>
             <div class="csi-step-text">
               <h2 id="csi-step1">Download Sample Template</h2>
               <p>Download the sample CSV template and add the users you want to subscribe to this course. The template includes the required columns and examples.</p>
@@ -45,7 +44,6 @@ echo getContentHeader('Import Course Subscriptions', $crumbs, 'Upload a CSV file
 
         <section class="csi-card" aria-labelledby="csi-step2">
           <div class="csi-step-head">
-            <span class="csi-step" aria-hidden="true">2</span>
             <div class="csi-step-text"><h2 id="csi-step2">Upload Subscription File</h2></div>
           </div>
 
@@ -70,7 +68,6 @@ echo getContentHeader('Import Course Subscriptions', $crumbs, 'Upload a CSV file
 
         <section class="csi-card" aria-labelledby="csi-step3">
           <div class="csi-step-head">
-            <span class="csi-step" aria-hidden="true">3</span>
             <div class="csi-step-text"><h2 id="csi-step3">Subscription Options</h2></div>
           </div>
           <div class="csi-options">

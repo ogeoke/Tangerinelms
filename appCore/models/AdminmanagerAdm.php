@@ -165,12 +165,18 @@ class AdminmanagerAdm extends Model implements Accessible
 
     public function saveSingleAdminAssociation($idst_profile, $id_user)
     {
-        return $this->model_adminrules->saveSingleAdminAssociation($idst_profile, $id_user);
+        $res = $this->model_adminrules->saveSingleAdminAssociation($idst_profile, $id_user);
+        $this->auditScope('Admin Profile Assignment', 'Administrator profile assigned', 'admin.profile_assigned', $id_user, $res, ['Profile' => $this->model_adminrules->getGroupName($idst_profile)]);
+
+        return $res;
     }
 
     public function removeAdminAssociation($id_user)
     {
-        return $this->model_adminrules->clearAdminAssociation(false, (int) $id_user);
+        $res = $this->model_adminrules->clearAdminAssociation(false, (int) $id_user);
+        $this->auditScope('Admin Profile Removal', 'Administrator profile removed', 'admin.profile_removed', $id_user, $res);
+
+        return $res;
     }
 
     public function loadUserSelectorSelection($id_user)
@@ -180,7 +186,11 @@ class AdminmanagerAdm extends Model implements Accessible
 
     public function saveUsersAssociation($id_user, $user_selected)
     {
-        return $this->preference->saveAdminTree($id_user, $user_selected);
+        $old = (array)$this->preference->getAdminTree($id_user);
+        $res = $this->preference->saveAdminTree($id_user, $user_selected);
+        $this->auditScope('Admin Users Scope Update', 'Users managed by administrator changed', 'admin.scope_users_updated', $id_user, $res, self::scopeDiff($old, (array)$user_selected));
+
+        return $res;
     }
 
     public function loadCourseSelectorSelection($id_user)
@@ -190,7 +200,17 @@ class AdminmanagerAdm extends Model implements Accessible
 
     public function saveCoursesAssociation($id_user, $course_selected, $coursepath_selected, $catalogue_selected)
     {
-        return $this->preference->saveAdminCourse($id_user, $course_selected, $coursepath_selected, $catalogue_selected);
+        $old = (array)$this->preference->getAdminCourse($id_user);
+        $res = $this->preference->saveAdminCourse($id_user, $course_selected, $coursepath_selected, $catalogue_selected);
+        $context = [];
+        foreach (['Courses' => ['course', $course_selected], 'Curricula' => ['coursepath', $coursepath_selected], 'Catalogues' => ['catalogue', $catalogue_selected]] as $label => [$key, $new]) {
+            foreach (self::scopeDiff(array_keys((array)($old[$key] ?? [])), (array)$new) as $k => $v) {
+                $context[$label . ' ' . $k] = $v;
+            }
+        }
+        $this->auditScope('Admin Courses Scope Update', 'Courses managed by administrator changed', 'admin.scope_courses_updated', $id_user, $res, $context);
+
+        return $res;
     }
 
     public function loadClasslocationsSelection($id_user)
@@ -200,7 +220,11 @@ class AdminmanagerAdm extends Model implements Accessible
 
     public function saveClasslocationsAssociation($id_user, $classlocations_selected)
     {
-        return $this->preference->saveAdminClasslocation($id_user, $classlocations_selected);
+        $old = (array)$this->preference->getAdminClasslocation($id_user);
+        $res = $this->preference->saveAdminClasslocation($id_user, $classlocations_selected);
+        $this->auditScope('Admin Class Locations Scope Update', 'Class locations managed by administrator changed', 'admin.scope_locations_updated', $id_user, $res, self::scopeDiff($old, (array)$classlocations_selected));
+
+        return $res;
     }
 
     public function getAccessList( $resourceId) : array{
@@ -211,5 +235,31 @@ class AdminmanagerAdm extends Model implements Accessible
     public function setAccessList( $resourceId, array $selection) : bool{
 
         return $this->saveUsersAssociation((int) $resourceId, $selection);
+    }
+
+    /**
+     * Added/removed counts between two id selections.
+     */
+    private static function scopeDiff(array $old, array $new)
+    {
+        $old = array_map('strval', $old);
+        $new = array_map('strval', array_filter($new, 'strlen'));
+
+        return ['Added' => count(array_diff($new, $old)), 'Removed' => count(array_diff($old, $new)), 'Total' => count(array_unique($new))];
+    }
+
+    /**
+     * Permission-scope change on one administrator account.
+     */
+    private function auditScope($action, $summary, $eventType, $id_user, $ok, array $context = [])
+    {
+        \FormaLms\lib\Audit\AuditLog::record($action, [
+            'summary' => $ok ? $summary : $summary . ' (operation failed)',
+            'event_type' => $eventType,
+            'category' => 'administration',
+            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \FormaLms\lib\Audit\AuditLog::user((int) $id_user),
+            'context' => $context,
+        ]);
     }
 }

@@ -1113,6 +1113,16 @@ class UsermanagementAdm extends Model implements Accessible
         return $output;
     }
 
+    /**
+     * Readable name of an ADMIN_GROUP_* level for audit events.
+     */
+    public static function levelLabel($level)
+    {
+        $labels = [ADMIN_GROUP_GODADMIN => 'Super Administrator', ADMIN_GROUP_ADMIN => 'Administrator', ADMIN_GROUP_USER => 'User'];
+
+        return $labels[$level] ?? (string)$level;
+    }
+
     public function getUserLevel($idst = false)
     {
         $level = ADMIN_GROUP_USER;
@@ -1381,6 +1391,17 @@ class UsermanagementAdm extends Model implements Accessible
                     //subscribe user to level group
                     $lev_group = $acl_man->getGroupST($level);
                     $acl_man->addToGroup($lev_group, $idst);
+
+                    // level groups live outside the user row, so updateUser()'s profile audit cannot see this change
+                    if ($old_level !== $level) {
+                        \FormaLms\lib\Audit\AuditLog::record('User Level Change', [
+                            'summary' => 'User administrator level changed',
+                            'event_type' => 'user.level_changed',
+                            'category' => 'security',
+                            'resource' => \FormaLms\lib\Audit\AuditLog::user($idst),
+                            'changes' => ['level' => ['label' => 'Level', 'old' => self::levelLabel($old_level), 'new' => self::levelLabel($level)]],
+                        ]);
+                    }
                 }
 
                 //set preferences
@@ -2740,6 +2761,18 @@ class UsermanagementAdm extends Model implements Accessible
         }
         $query = "UPDATE %adm_user SET pass='" . $this->aclManager->encrypt($new_password) . "', force_change = '" . (int)$force_changepwd . "' WHERE idst=" . (int)$idst;
         $res = sql_query($query);
+
+        // raw update outside FormaACLManager::updateUser(), which audits other password changes
+        if ($res) {
+            $auditUser = \FormaLms\lib\Audit\AuditLog::user($idst);
+            \FormaLms\lib\Audit\AuditLog::record('User Password Reset', [
+                'summary' => 'Password set by an administrator',
+                'event_type' => 'user.password_reset',
+                'category' => 'security',
+                'resource' => $auditUser,
+                'context' => ['Force Change At Next Login' => $force_changepwd ? 'Yes' : 'No'],
+            ]);
+        }
 
         return $res ? true : false; //TO DO: check affected rows
     }

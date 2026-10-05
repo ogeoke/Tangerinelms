@@ -209,11 +209,14 @@ class SubscriptionAlmsController extends AlmsController
     if (!$requested) {
       return;
     }
+    $one = $requested === 1;
     if ($success) {
-      $summary = ($waiting ? 'Users enrolled in course (awaiting approval)' : 'Users enrolled in course') . ($failedCount ? '; some could not be enrolled' : '');
+      $summary = ($one ? 'User enrolled in course' : 'Users enrolled in course') . ($waiting ? ' (awaiting approval)' : '') . ($failedCount ? '; some could not be enrolled' : '');
       $context['Enrollment Status'] = $waiting ? 'Waiting for approval' : 'Subscribed';
+    } elseif ($failedCount) {
+      $summary = $one ? 'User could not be enrolled in course' : 'Users could not be enrolled in course';
     } else {
-      $summary = $failedCount ? 'Users could not be enrolled in course' : 'No new enrollments: users were already enrolled';
+      $summary = $one ? 'No new enrollment: user was already enrolled' : 'No new enrollments: users were already enrolled';
     }
     $context += [
       'Requested' => $requested,
@@ -2544,7 +2547,7 @@ class SubscriptionAlmsController extends AlmsController
       }
 
       foreach ($moved_from as $source_course => $targets) {
-        $this->auditEnrollment('Unsubscribe Users from a course', 'Users moved to another course', 'enrollment.deleted', $this->auditUsernames($arr_users), [
+        $this->auditEnrollment('Unsubscribe Users from a course', (count($arr_users) === 1 ? 'User moved to another course' : 'Users moved to another course'), 'enrollment.deleted', $this->auditUsernames($arr_users), [
           'Moved To Course IDs' => implode(', ', $targets),
         ], $source_course);
       }

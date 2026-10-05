@@ -215,6 +215,16 @@ class LmsloggerAlmsController extends AlmsController
         $tab = \FormaLms\lib\Get::req('active_tab', DOTY_ALPHANUM, 'activitylogs');
         if ($tab === 'systemlogs' && !$this->specialUser()) $tab = 'activitylogs';
         $logs = $this->model->getAuditLogs($tab === 'systemlogs' ? 'system' : 'activity', $this->filters(), \FormaLms\lib\Get::req('page', DOTY_INT, 1), \FormaLms\lib\Get::req('limit', DOTY_INT, 25));
+        $exportContext = ['Log Type' => $tab === 'systemlogs' ? 'System' : 'Activity', 'Entries' => count($logs['data'] ?? [])];
+        foreach (array_filter($this->filters(), 'strlen') as $filter => $value) {
+            $exportContext['Filter: ' . ucwords(str_replace('_', ' ', $filter))] = $value;
+        }
+        \FormaLms\lib\Audit\AuditLog::record('Audit Log Export', [
+            'summary' => 'Audit log entries exported to CSV',
+            'event_type' => 'auditlog.exported',
+            'category' => 'security',
+            'context' => $exportContext,
+        ]);
         @ob_end_clean();
         header('Content-Type: text/csv; charset=UTF-8');
         header('Content-Disposition: attachment; filename="auditlogs_' . date('Ymd_His') . '.csv"');
@@ -232,6 +242,14 @@ class LmsloggerAlmsController extends AlmsController
             return;
         }
         $ok = $this->model->clearSystemLogs();
+        // recorded as an activity log, so it survives the clear (which only removes system logs)
+        \FormaLms\lib\Audit\AuditLog::record('System Logs Cleared', [
+            'summary' => $ok ? 'All system logs deleted' : 'Clearing system logs failed',
+            'event_type' => 'auditlog.system_cleared',
+            'category' => 'security',
+            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'context' => $ok ? ['Entries Deleted' => (int)sql_affected_rows()] : [],
+        ]);
         Util::jump_to('index.php?r=alms/lmslogger/show&active_tab=systemlogs&result=' . ($ok ? 'ok' : 'err'));
     }
 }

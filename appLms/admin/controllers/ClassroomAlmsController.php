@@ -352,7 +352,9 @@ class ClassroomAlmsController extends AlmsController
       Util::jump_to('index.php?r=' . $this->baseLinkClassroom . '/classroom&id_course=' . $this->model->getIdCourse());
     }
     if (isset($_POST['save'])) {
-      if ($idDate = $this->model->saveNewDate()) {
+      $idDate = $this->model->saveNewDate();
+      $this->auditClassroomDate('Classroom Date Creation', 'Classroom date created', 'classroom_date.created', $idDate, FormaLms\lib\Get::req('code', DOTY_MIXED, ''), FormaLms\lib\Get::req('name', DOTY_MIXED, ''), (bool)$idDate);
+      if ($idDate) {
         Util::jump_to('index.php?r=' . $this->baseLinkClassroom . '/classroomDateDays&id_course=' . $this->model->getIdCourse() . '&id_date=' . $idDate);
       }
     }
@@ -409,7 +411,9 @@ class ClassroomAlmsController extends AlmsController
       Util::jump_to('index.php?r=' . $this->baseLinkClassroom . '/classroom&id_course=' . $this->model->getIdCourse());
     }
     if (isset($_POST['save'])) {
-      if ($this->model->updateDate()) {
+      $ok = (bool)$this->model->updateDate();
+      $this->auditClassroomDate('Classroom Date Edit', 'Classroom date updated', 'classroom_date.updated', $this->idDate, FormaLms\lib\Get::req('code', DOTY_MIXED, ''), FormaLms\lib\Get::req('name', DOTY_MIXED, ''), $ok);
+      if ($ok) {
         Util::jump_to('index.php?r=' . $this->baseLinkClassroom . '/classroom&id_course=' . $this->model->getIdCourse() . '&result=ok_ins');
       }
     }
@@ -562,7 +566,9 @@ class ClassroomAlmsController extends AlmsController
       }
     }
 
+    $dateInfo = $this->model->getDateInfo(); // read before it is deleted
     $res = ['success' => $this->model->delClassroom($customFields)];
+    $this->auditClassroomDate('Classroom Date Deletion', 'Classroom date deleted', 'classroom_date.deleted', $this->idDate, $dateInfo['code'] ?? '', $dateInfo['name'] ?? '', (bool)$res['success']);
 
     $this->data = $this->json->encode($res);
 
@@ -1141,4 +1147,19 @@ class ClassroomAlmsController extends AlmsController
     exit;
   }
 
+  /**
+   * Audit event for a classroom date change, with the course as resource.
+   */
+  private function auditClassroomDate($action, $summary, $eventType, $idDate, $code, $name, $ok)
+  {
+    require_once _lms_ . '/lib/lib.course.php';
+    \FormaLms\lib\Audit\AuditLog::record($action, [
+      'summary' => $ok ? $summary : $summary . ' (operation failed)',
+      'event_type' => $eventType,
+      'category' => 'course',
+      'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+      'resource' => \FormaLms\lib\Audit\AuditLog::course($this->idCourse, Man_Course::getCourseInfo($this->idCourse) ?: []),
+      'context' => array_filter(['Classroom Date ID' => (int)$idDate ?: '', 'Date Code' => $code, 'Date Name' => $name]),
+    ]);
+  }
 }

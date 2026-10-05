@@ -3303,9 +3303,10 @@
     // row or View fetches that learner's profile (op=profile; the server
     // decides it, including whether the learner belongs to this
     // organisation) and redraws it; profile tabs are ARIA tabs. The six
-    // manual adjustments share one static dialog - a reason is required,
-    // removals show a warning and a red confirm - and only show the demo
-    // toast (Phase 2 preview until M8b - nothing is persisted).
+    // manual operations share one static dialog - a reason is required,
+    // removals show a warning and a red confirm - and are saved by the server
+    // since M8b (POST + manage + CSRF, one submission token per opened dialog,
+    // one request at a time); the answer carries the refreshed profile.
     function initLearnersAdmin() {
         var table = document.querySelector('[data-gmf-learners-table]');
         var filters = document.querySelector('[data-gmf-learners-filters]');
@@ -3507,14 +3508,34 @@
         var POINTS = window.Gamification.pointLabel(2); // tenant terminology (Settings)
         var options = { badge: JSON.parse(adjustForm.getAttribute('data-badges')), achievement: JSON.parse(adjustForm.getAttribute('data-achievements')) };
         var ACTIONS = {
-            award_xp: { title: 'Award ' + POINTS, field: 'amount', confirm: 'Award ' + POINTS, toast: POINTS + ' award recorded' },
-            deduct_xp: { title: 'Deduct ' + POINTS, field: 'amount', confirm: 'Deduct ' + POINTS, toast: POINTS + ' deduction recorded', destructive: true },
-            award_badge: { title: 'Award Badge', field: 'badge', confirm: 'Award Badge', toast: 'Badge award recorded' },
-            revoke_badge: { title: 'Revoke Badge', field: 'badge', confirm: 'Revoke Badge', toast: 'Badge revocation recorded', destructive: true },
-            award_achievement: { title: 'Award Achievement', field: 'achievement', confirm: 'Award Achievement', toast: 'Achievement award recorded' },
-            revoke_achievement: { title: 'Revoke Achievement', field: 'achievement', confirm: 'Revoke Achievement', toast: 'Achievement revocation recorded', destructive: true },
+            award_xp: { op: 'award_xp', title: 'Award ' + POINTS, field: 'amount', confirm: 'Award ' + POINTS },
+            deduct_xp: { op: 'deduct_xp', title: 'Deduct ' + POINTS, field: 'amount', confirm: 'Deduct ' + POINTS, destructive: true },
+            award_badge: { op: 'award_badge', title: 'Award Badge', field: 'badge', confirm: 'Award Badge' },
+            revoke_badge: { op: 'revoke_badge', title: 'Revoke Badge', field: 'badge', confirm: 'Revoke Badge', destructive: true },
+            award_achievement: { op: 'award_achievement', title: 'Award Achievement', field: 'achievement', confirm: 'Award Achievement' },
+            revoke_achievement: { op: 'revoke_achievement', title: 'Revoke Achievement', field: 'achievement', confirm: 'Revoke Achievement', destructive: true },
         };
         var current = null;
+        var submission = null; // one token per opened dialog: a retried or double submit is recognised by the server
+        var busy = false;
+
+        function newToken() {
+            var bytes = new Uint8Array(16);
+            window.crypto.getRandomValues(bytes);
+            return [].map.call(bytes, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+        }
+
+        // What the picker offers (the server checks every choice again): awards list the
+        // catalog, revokes list what the learner holds / has unlocked.
+        function choices(action, p) {
+            if (action.op === 'revoke_badge') return p.badges.map(function (b) { return { id: b.id, name: b.name }; });
+            if (action.op === 'revoke_achievement') return p.achievement_progress.filter(function (a) { return a.state === 'earned'; }).map(function (a) { return { id: a.id, name: a.name }; });
+            if (action.op === 'award_achievement') {
+                var earned = p.achievement_progress.filter(function (a) { return a.state === 'earned'; }).map(function (a) { return a.id; });
+                return options.achievement.filter(function (a) { return earned.indexOf(a.id) === -1; });
+            }
+            return options.badge;
+        }
 
         function clearAdjustErrors() {
             [].forEach.call(adjustForm.querySelectorAll('.is-invalid'), function (n) { n.classList.remove('is-invalid'); n.removeAttribute('aria-invalid'); });
@@ -3533,6 +3554,7 @@
             var btn = event.target.closest('[data-gmf-lp-action]');
             if (!btn) return;
             current = ACTIONS[btn.getAttribute('data-gmf-lp-action')];
+            submission = newToken();
             var p = profile;
             adjustModal.querySelector('#gmf-modal-learner-adjust-title').textContent = current.title + ': ' + p.name;
             adjustForm.reset();
@@ -3541,10 +3563,8 @@
             adjustForm.querySelector('[data-gmf-adjust-amount]').hidden = current.field !== 'amount';
             adjustForm.querySelector('[data-gmf-adjust-target]').hidden = current.field === 'amount';
             if (current.field !== 'amount') {
-                // Revoking offers only what the learner has (badges they earned).
-                var list = current.field === 'badge' && current.destructive ? p.badges.map(function (b) { return b.name; }) : options[current.field];
                 adjustForm.querySelector('[data-gmf-adjust-target-label]').textContent = current.field === 'badge' ? 'Badge' : 'Achievement';
-                adjustForm.elements.target.innerHTML = '<option value="">Select ' + (current.field === 'badge' ? 'a badge' : 'an achievement') + '…</option>' + list.map(function (name) { return '<option>' + esc(name) + '</option>'; }).join('');
+                adjustForm.elements.target.innerHTML = '<option value="">Select ' + (current.field === 'badge' ? 'a badge' : 'an achievement') + '…</option>' + choices(current, p).map(function (c) { return '<option value="' + esc(String(c.id)) + '">' + esc(c.name) + '</option>'; }).join('');
             }
             confirmBtn.textContent = current.confirm;
             confirmBtn.classList.toggle('gmf-btn--danger', !!current.destructive);
@@ -3552,7 +3572,7 @@
         });
 
         confirmBtn.addEventListener('click', function () {
-            if (!current) return;
+            if (!current || busy) return; // one request at a time; the server also recognises a repeated submission
             clearAdjustErrors();
             var first = null;
             if (current.field === 'amount') {
@@ -3565,8 +3585,40 @@
             var reason = adjustForm.elements.reason;
             if (!reason.value.trim()) { adjustError(reason, 'A reason is required for every manual adjustment.'); first = first || reason; }
             if (first) { first.focus(); return; }
-            demoSave(current.toast + ' for ' + profile.name);
-            window.Gamification.closeModal(adjustModal);
+            busy = true;
+            confirmBtn.disabled = true;
+            confirmBtn.setAttribute('aria-busy', 'true');
+            var fields = { op: current.op, user: profile.id, reason: reason.value.trim(), token: submission };
+            if (current.field === 'amount') fields.amount = adjustForm.elements.amount.value;
+            else fields.target = adjustForm.elements.target.value;
+            catalogPost(profileCard, fields).then(function (result) {
+                busy = false;
+                confirmBtn.disabled = false;
+                confirmBtn.removeAttribute('aria-busy');
+                var body = result.body || {};
+                if (result.status === 200 && body.ok) {
+                    window.Gamification.closeModal(adjustModal);
+                    window.Gamification.toast({ type: 'success', title: body.message || 'Saved' });
+                    if (body.profile) {
+                        profile = body.profile;
+                        renderProfile();
+                        var row = table.querySelector('tr[data-gmf-learner-row="' + profile.id + '"]');
+                        if (row) {
+                            row.querySelector('[data-label="Level"]').textContent = profile.level_summary ? 'Lvl ' + profile.level_summary.number : '—';
+                            row.querySelector('.gmf-learners-table__nowrap').textContent = profile.xp_label;
+                        }
+                    }
+                    return;
+                }
+                // Field errors next to their field; anything else as the server's own message.
+                var errors = body.fields || body.errors || {};
+                var map = { amount: adjustForm.elements.amount, target: adjustForm.elements.target, reason: adjustForm.elements.reason };
+                var shown = false;
+                Object.keys(errors).forEach(function (key) {
+                    if (map[key] && !map[key].closest('[hidden]')) { adjustError(map[key], errors[key]); shown = true; }
+                });
+                if (!shown) catalogFailed(result, current.title + ' not saved');
+            });
         });
         adjustForm.addEventListener('input', function (event) {
             if (event.target.classList.contains('is-invalid')) {

@@ -136,7 +136,7 @@ final class TransactionService
         if ($row['subject'] !== '' && $row['kind'] === 'xp') {
             $facts[] = ['Description', $row['subject']];
         }
-        $people = (new LearnerRepository($this->db))->profiles(array_filter([$row['created_by']]));
+        $people = (new LearnerRepository($this->db))->profiles(array_filter([$row['created_by'], $row['revoked_by']]));
         $by = $row['created_by'] !== null ? ($people[$row['created_by']]['name'] ?? 'An administrator') : null;
         if ($by !== null && ($row['kind'] !== 'xp' || in_array($row['entry_type'], ['manual_award', 'manual_deduction', 'reversal'], true))) {
             $facts[] = [$row['kind'] === 'xp' ? 'Recorded by' : 'Granted by', $by];
@@ -151,8 +151,12 @@ final class TransactionService
         if ($row['kind'] === 'xp' && $row['status'] === 'reversed' && ($rev = $this->repo->reversalOf($row['ref'])) !== null) {
             $facts[] = ['Reversed by', 'TX-' . (int)$rev['id'] . ' · ' . $this->repo->clock()->fromDatabase((string)$rev['created_at'])->format('Y-m-d H:i') . ($rev['reason'] ? ' · ' . $rev['reason'] : '')];
         }
-        if ($row['kind'] !== 'xp' && $row['status'] === 'revoked' && $row['reason'] !== '') {
-            $facts[] = ['Revoke reason', $row['reason']];
+        if ($row['kind'] !== 'xp' && $row['status'] === 'revoked') {
+            $facts[] = ['Revoked', DatabaseClock::fromLocal((string)$row['revoked_at'])->format('Y-m-d H:i')
+                . ($row['revoked_by'] !== null ? ' · ' . ($people[$row['revoked_by']]['name'] ?? 'An administrator') : '')];
+            if ($row['reason'] !== '') {
+                $facts[] = ['Revoke reason', $row['reason']];
+            }
         }
         $facts[] = ['Date / time', $t['at']];
         $facts[] = ['Transaction ID', $t['id']];

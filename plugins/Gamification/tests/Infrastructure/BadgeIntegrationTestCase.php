@@ -249,6 +249,37 @@ abstract class BadgeIntegrationTestCase extends CatalogIntegrationTestCase
         $this->assertSame([3, 30], [$this->grantRows($tenant, $user, $badge), $this->balance($tenant, $user)]);
     }
 
+    /**
+     * A revoke ends the current holding, not the grant's history: replaying the
+     * revoked grant's event stays a duplicate, and max_obtainable counts the
+     * revoked grant, so no new occurrence (or reward) takes its place.
+     */
+    public function testAutomaticGrantsCountRevokedGrantsAndReplaysStayDuplicates(): void
+    {
+        $tenant = self::freshTenant();
+        $user = self::learner($tenant);
+        $g = $this->grants($tenant);
+        // max_obtainable = 1: event, revoke, the same event again, a new event.
+        $once = $this->catalog($tenant)->create($this->input(['name' => 'Once', 'xp_reward' => '10']), null, self::ADMIN);
+        $first = $g->grantAutomatic($user, $once, 'rule', 'course:1');
+        $g->revokeManual($user, $once, self::ADMIN, 'Revoked');
+        $replay = $g->grantAutomatic($user, $once, 'rule', 'course:1');
+        $this->assertSame([GrantResult::DUPLICATE, $first->grantId, $first->ledgerId], [$replay->status, $replay->grantId, $replay->ledgerId], 'the same event after a revoke');
+        $this->assertSame(GrantResult::LIMIT, $g->grantAutomatic($user, $once, 'rule', 'course:2')->status, 'a new event: the revoked grant still counts');
+        $this->assertSame([1, 10], [$this->grantRows($tenant, $user, $once), $this->balance($tenant, $user)]);
+        // max_obtainable = 3: occurrences a, b; revoke (b); c; d refused; a replayed.
+        $thrice = $this->catalog($tenant)->create($this->input(['name' => 'Thrice', 'xp_reward' => '5', 'max_obtainable' => '3']), null, self::ADMIN);
+        $status = fn(string $occurrence) => ($r = $g->grantAutomatic($user, $thrice, 'rule', 'streak:7', $occurrence))->status === GrantResult::GRANTED ? $r->sequence : $r->status;
+        $this->assertSame([1, 2], [$status('a'), $status('b')]);
+        $g->revokeManual($user, $thrice, self::ADMIN, 'Revoked');
+        $this->assertSame([3, GrantResult::LIMIT, GrantResult::DUPLICATE], [$status('c'), $status('d'), $status('a')], 'two distinct occurrences after the revoke: one more within the historical maximum of 3');
+        $rows = self::db($tenant)->select('SELECT grant_seq, revoked_at, ledger_id FROM {user_badges} WHERE {tenant} AND user_id = :u AND badge_id = :b ORDER BY grant_seq', ['u' => $user, 'b' => $thrice]);
+        $this->assertSame([[1, false], [2, true], [3, false]], array_map(static fn($r) => [(int)$r['grant_seq'], $r['revoked_at'] !== null], $rows));
+        $this->assertCount(3, array_unique(array_column($rows, 'ledger_id')), 'one reward per occurrence');
+        $this->assertSame(10 + 15, $this->balance($tenant, $user));
+        $this->assertSame(4, $this->ledgerRows($tenant, $user));
+    }
+
     public function testZeroXpBadgeWritesNoLedgerAndDisabledBadgeIsNotGranted(): void
     {
         $tenant = self::freshTenant();
@@ -273,7 +304,7 @@ abstract class BadgeIntegrationTestCase extends CatalogIntegrationTestCase
         $r = $g->grantManual($user, $badge, self::ADMIN, 'Mentored the new team', 'form-token-123');
         $this->assertTrue($r->granted());
         $this->assertSame(GrantResult::DUPLICATE, $g->grantManual($user, $badge, self::ADMIN, 'Mentored the new team', 'form-token-123')->status, 'double submit');
-        $this->assertStringContainsString('already holds', $this->refused(fn() => $g->grantManual($user, $badge, self::ADMIN, 'Again'), CatalogException::CONFLICT)->getMessage());
+        $this->assertStringContainsString('maximum number of awards', $this->refused(fn() => $g->grantManual($user, $badge, self::ADMIN, 'Again'), CatalogException::CONFLICT)->getMessage());
         $audit = self::db($tenant)->selectOne('SELECT actor_user_id, subject_user_id, reason FROM {audit_log} WHERE {tenant} AND action = :a', ['a' => 'badge.granted']);
         $this->assertSame([self::ADMIN, $user, 'Mentored the new team'], [(int)$audit['actor_user_id'], (int)$audit['subject_user_id'], $audit['reason']]);
         $row = self::db($tenant)->selectOne('SELECT awarded_by, source_type FROM {user_badges} WHERE {tenant} AND id = :id', ['id' => $r->grantId]);

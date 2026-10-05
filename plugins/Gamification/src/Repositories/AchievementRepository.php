@@ -93,6 +93,16 @@ final class AchievementRepository
     }
 
     /**
+     * Marks an unlock revoked (the row stays: unlocks are history, and a
+     * revoked unlock is never re-earned automatically - M7). Only an active
+     * unlock changes; returns whether this call revoked it.
+     */
+    public function revokeUnlock(int $rowId, int $actorId, string $reason, \DateTimeImmutable $at): bool
+    {
+        return $this->db->update('user_achievements', ['revoked_at' => SqlValue::dateTime($at), 'revoked_by' => SqlValue::int($actorId), 'revoke_reason' => SqlValue::string($reason, 500), 'updated_at' => SqlValue::dateTime(new \DateTimeImmutable('now'))], 'id = :id AND unlocked_at IS NOT NULL AND revoked_at IS NULL', ['id' => $rowId]) === 1;
+    }
+
+    /**
      * Locks the learner's reward state row until the transaction ends (read
      * only - balances are RewardEngine's): serialises the achievement runs of
      * one learner with each other and with that learner's reward writes.
@@ -156,6 +166,7 @@ final class AchievementRepository
             $out[(int)$r['achievement_id']] = [
                 'current_progress' => (int)$r['current_progress'],
                 'unlocked_at' => $r['unlocked_at'] !== null && $r['revoked_at'] === null ? substr((string)$r['unlocked_at'], 0, 19) : null,
+                'revoked' => $r['unlocked_at'] !== null && $r['revoked_at'] !== null,
             ];
         }
         return $out;

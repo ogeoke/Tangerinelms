@@ -18,12 +18,19 @@ use Plugin\Gamification\Rewards\RewardRequest;
  *
  *   lock the badge row                    (serialises grants of that badge)
  *   duplicate?  grant_key already stored  -> "duplicate", nothing written
- *   limit?      active grants >= max      -> "limit", nothing written
- *   next grant number (grant_seq)
+ *               (revoked grants included: a replay stays a replay)
+ *   limit?      grants ever made >= max   -> "limit", nothing written
+ *               (revoked grants included: max_obtainable is how many
+ *               times a learner can earn the badge, so a revoke never
+ *               reopens a slot)
+ *   next grant number (grant_seq)         (MAX + 1 over all grants: never
+ *                                          reused)
  *   XP reward through RewardEngine        (joins this transaction; key
  *                                          badge.awarded / badge:<id> /
- *                                          grant:<n>, so a grant's XP can
- *                                          never be paid twice)
+ *                                          grant:<n>, so each grant
+ *                                          occurrence's XP is paid at most
+ *                                          once, and a revoke cannot make
+ *                                          it payable again)
  *   insert the grant row                  (unique (badge, learner, seq) and
  *                                          unique grant_key back this up)
  *   celebration outbox row, audit (manual grants)
@@ -99,6 +106,42 @@ final class BadgeService
         return $this->grant($userId, $badgeId, 'manual', null, $key, $actorId, $reason, true);
     }
 
+    /**
+     * Revokes a learner's badge (admin, audited, reason required): the most
+     * recent active grant of that badge is marked revoked - the grant row
+     * stays as history. The XP the grant paid is NOT taken back (a revoke is
+     * not a reversal), and achievements it helped unlock stay unlocked (M7:
+     * unlocks are historical). Serialised on the badge row like grants; a
+     * learner who does not hold the badge (or a second, concurrent revoke of
+     * the same grant) gets a controlled refusal.
+     *
+     * @throws CatalogException
+     */
+    public function revokeManual(int $userId, int $badgeId, int $actorId, string $reason): GrantResult
+    {
+        $reason = trim($reason);
+        if ($actorId <= 0 || $reason === '' || mb_strlen($reason) > 500 || !mb_check_encoding($reason, 'UTF-8')) {
+            throw CatalogException::invalid(['reason' => 'Give a reason of at most 500 characters.']);
+        }
+        if ($userId <= 0) {
+            throw CatalogException::notFound('learner');
+        }
+        return $this->db->transaction(function () use ($userId, $badgeId, $actorId, $reason): GrantResult {
+            $badge = $this->badges->lock($badgeId) ?? throw CatalogException::notFound('badge');
+            if (!$this->learners->belongsToScope($userId)) {
+                throw CatalogException::notFound('learner');
+            }
+            $grant = $this->grants->latestActive($badgeId, $userId);
+            if ($grant === null || !$this->grants->revoke((int)$grant['id'], $actorId, $reason, new \DateTimeImmutable('now'))) {
+                throw CatalogException::conflict('This learner does not hold "' . $badge['name'] . '" (it may have been revoked already).');
+            }
+            $this->audit->record('badge.revoked', 'user_badge', (string)$grant['id'], $actorId,
+                ['badge_id' => $badgeId, 'grant_seq' => (int)$grant['grant_seq'], 'revoked' => false],
+                ['badge_id' => $badgeId, 'grant_seq' => (int)$grant['grant_seq'], 'revoked' => true, 'xp_kept' => true], $reason, $userId);
+            return new GrantResult(GrantResult::GRANTED, (int)$grant['id'], (int)$grant['grant_seq'], $grant['ledger_id'] === null ? null : (int)$grant['ledger_id']);
+        });
+    }
+
     /** Badges a learner holds, keyed by badge id (times held, latest award date). */
     public function heldBy(int $userId): array
     {
@@ -127,9 +170,10 @@ final class BadgeService
                 }
                 return new GrantResult(GrantResult::INACTIVE);
             }
-            if ($this->grants->activeCount($badgeId, $userId) >= $badge['max_obtainable']) {
+            // Historical: revoked grants count too, so a revoke never reopens a slot (or its reward).
+            if ($this->grants->grantCount($badgeId, $userId) >= $badge['max_obtainable']) {
                 if ($strict) {
-                    throw CatalogException::conflict('This learner already holds "' . $badge['name'] . '"' . ($badge['max_obtainable'] > 1 ? ' the maximum ' . $badge['max_obtainable'] . ' times' : '') . '.');
+                    throw CatalogException::conflict('The maximum number of awards of "' . $badge['name'] . '" for this learner (' . $badge['max_obtainable'] . ') has already been reached, including revoked awards.');
                 }
                 return new GrantResult(GrantResult::LIMIT);
             }

@@ -115,7 +115,9 @@ final class LearnerCatalogService
             }
             $target = max(1, $a['target']);
             $tracked = !in_array($a['type'], AchievementSourceRepository::UNTRACKED, true);
-            $current = $unlocked ? $target : ($tracked ? max(0, min($target - 1, $row['current_progress'] ?? 0)) : 0);
+            // An admin-revoked unlock (M8b) is history that is never re-earned (M7): shown locked, without progress.
+            $revoked = $row !== null && !empty($row['revoked']);
+            $current = $unlocked ? $target : ($tracked && !$revoked ? max(0, min($target - 1, $row['current_progress'] ?? 0)) : 0);
             $out[] = [
                 'id' => $a['id'], 'name' => $a['name'], 'description' => $a['description'], 'icon' => $a['icon'],
                 'target' => $target, 'current' => $current,

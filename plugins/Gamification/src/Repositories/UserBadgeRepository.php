@@ -7,10 +7,13 @@ use Plugin\Gamification\Infrastructure\SqlValue;
 
 /**
  * Badges awarded to learners (learning_gamification_user_badges). Rows are
- * history: never updated except to attach the XP ledger entry, never
- * deleted. Uniqueness is enforced by the database:
- *   (badge_id, user_id, grant_seq)  one row per grant number, so a badge
- *                                   is held at most max_obtainable times;
+ * history: never deleted; changed only to attach the XP ledger entry or to
+ * mark a grant revoked. Uniqueness is enforced by the database:
+ *   (badge_id, user_id, grant_seq)  one row per grant number; numbers are
+ *                                   never reused, so each grant occurrence
+ *                                   (and its XP key) exists once, and a
+ *                                   badge is granted at most max_obtainable
+ *                                   times, revoked grants included;
  *   grant_key                       one row per deterministic grant identity
  *                                   (a replayed event / double submit).
  */
@@ -28,10 +31,14 @@ final class UserBadgeRepository
         return $this->db->selectOne('SELECT id, user_id, badge_id, grant_seq, ledger_id, awarded_at FROM {user_badges} WHERE {tenant} AND grant_key = :k', ['k' => SqlValue::string($key, 64)]);
     }
 
-    /** Active (not revoked) grants of a badge held by a learner. */
-    public function activeCount(int $badgeId, int $userId): int
+    /**
+     * Grant occurrences of a badge a learner has ever received, revoked ones
+     * included: a revoke means "no longer held", not "never granted", so it
+     * never frees a max_obtainable slot.
+     */
+    public function grantCount(int $badgeId, int $userId): int
     {
-        return (int)$this->db->scalar('SELECT COUNT(*) AS n FROM {user_badges} WHERE {tenant} AND badge_id = :b AND user_id = :u AND revoked_at IS NULL', ['b' => $badgeId, 'u' => $userId]);
+        return (int)$this->db->scalar('SELECT COUNT(*) AS n FROM {user_badges} WHERE {tenant} AND badge_id = :b AND user_id = :u', ['b' => $badgeId, 'u' => $userId]);
     }
 
     /** The next grant number for (badge, learner); revoked grants keep their number. */
@@ -53,6 +60,22 @@ final class UserBadgeRepository
             'ledger_id' => SqlValue::nullableInt($ledgerId),
             'awarded_at' => SqlValue::dateTime(new \DateTimeImmutable('now')),
         ]);
+    }
+
+    /** The learner's most recent active (not revoked) grant of a badge, or null. */
+    public function latestActive(int $badgeId, int $userId): ?array
+    {
+        $rows = $this->db->select('SELECT id, grant_seq, ledger_id, awarded_at FROM {user_badges} WHERE {tenant} AND badge_id = :b AND user_id = :u AND revoked_at IS NULL ORDER BY grant_seq DESC', ['b' => $badgeId, 'u' => $userId], 1);
+        return $rows[0] ?? null;
+    }
+
+    /**
+     * Marks one grant revoked (the row stays: grants are history). Only an
+     * active grant changes; returns whether this call revoked it.
+     */
+    public function revoke(int $grantId, int $actorId, string $reason, \DateTimeImmutable $at): bool
+    {
+        return $this->db->update('user_badges', ['revoked_at' => SqlValue::dateTime($at), 'revoked_by' => SqlValue::int($actorId), 'revoke_reason' => SqlValue::string($reason, 500)], 'id = :id AND revoked_at IS NULL', ['id' => $grantId]) === 1;
     }
 
     /**

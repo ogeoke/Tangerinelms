@@ -4037,6 +4037,339 @@ M8a moves the remaining **read** surfaces to persisted data: the admin Learners 
 - **Still preview:** the manual adjustments on the Learners page (M8b).
 - **Department:** unsupported, by decision.
 
+### M8b — Administrative gamification operations: COMPLETE (approved 2026-10-05)
+
+M8a was committed as `6c103953a` ("feat(gamification): implement learner and activity read models") and pushed to `feat/gamification-rebuild`. M8b replaces the six demo actions of the admin Learners profile with real, server-authoritative operations. The UI is unchanged: same buttons, same dialog, same fields. Only the warning callout lost its "In this preview nothing is changed" sentence.
+
+#### Six-action audit (before implementation)
+
+| UI action | Before M8b | Domain path | M8b |
+|---|---|---|---|
+| Award XP | demo toast | `RewardEngine::award(RewardRequest::manualAward)` | implemented |
+| Deduct XP | demo toast | `RewardEngine::deduct(RewardRequest::manualDeduction)` | implemented |
+| Award badge | demo toast | `BadgeService::grantManual` | implemented |
+| Revoke badge | demo toast | `BadgeService::revokeManual` (new) | implemented |
+| Award achievement | demo toast | `AchievementService::unlockManual` | implemented |
+| Revoke achievement | demo toast | `AchievementService::revokeManual` (new) | implemented: the action exists in the approved UI |
+
+**Deferred:** XP reversal. `RewardEngine::reverse` exists (M4) and is tested, but the approved UI has no reversal action. No speculative action was added.
+
+#### Write path
+
+```
+POST index.php?r=adm/gamification/learners
+  GamificationAdmController::learners()  (isPost branch, JSON only)
+    LearnerActionHandler (extends CatalogActionHandler)
+      RequestGuard::adminWrite()   POST 405 · signed in 401 · "manage" 403 · CSRF 419
+      server-owned fields refused  tenant_id, tenant, actor_id, created_by, ... → 422
+      op allow-list                award_xp, deduct_xp, award_badge, revoke_badge, award_achievement, revoke_achievement → else 422
+      actor = RequestGuard::actorId() (the session user; never a request value)
+    LearnerAdministrationService   resolve learner → domain service → AchievementEvaluator
+  → {ok, message, profile}  (the refreshed profile from LearnerDirectoryService)
+```
+
+- Nothing on the path writes a table directly. `M8bArchitectureTest` checks this on the source.
+- A GET with operation parameters only renders the page.
+- A request without the CSRF token gets 419 from the plugin. On real Forma, Forma's own front controller rejects it first (an HTML page; nothing written).
+
+#### Permissions and tenant security
+
+- **Permission:** the Gamification `manage` permission (the same as every catalog write). `view` alone gets 403.
+- **Tenant:** always the Db scope (Cloud: `tenant_id = tenant`; Enterprise: `tenant_id IS NULL`, never 0). It never comes from the request.
+- **Learner eligibility for writes:** a `core_user` of the trusted tenant that is not `/Anonymous`. This is the M8a directory rule, resolved with `LearnerDirectoryRepository::find`.
+  - Suspended learners and admins are eligible, as for RewardEngine.
+  - An unknown learner, another tenant's learner or `/Anonymous` → 404, with nothing written.
+- **Catalog items:** another tenant's badge or achievement → 404 (resolved in the tenant scope).
+
+#### Semantics
+
+- **Award XP:** a `manual_award` ledger entry (source `manual`) with the reason and `created_by` = admin.
+  - The balance, lifetime earned and level are updated in the same transaction.
+  - Audit `xp.manual_award`. Level-up notification as for any award.
+  - Amount 1..1,000,000, a whole number; a reason is required (≤ 500 characters).
+- **Deduct XP:** a `manual_deduction` entry. The balance never goes below 0 (M0 policy).
+  - A deduction larger than the balance is applied only down to 0. The ledger keeps `amount` (requested) and `applied_amount`, and the message says "requested N XP; the balance cannot go below 0".
+  - Lifetime earned is not lowered.
+  - Audit `xp.manual_deduction`.
+- **Levels:** follow the balance both ways (LevelService). A deduction can lower the level. Only a level-up writes a notification.
+- **Achievements:** `AchievementEvaluator::evaluate` runs after every operation, once the change is committed.
+  - XP-earned and level-reached achievements unlock at once; progress reflects the new authoritative value.
+  - A deduction never un-earns (M7: unlocks are historical).
+  - An evaluation failure is logged and does not undo the committed change.
+- **Leaderboard:** reads `user_state.xp_total`, so it changes at once. No cache.
+- **Badge award:** a new grant row, its XP paid via RewardEngine (key `badge:<id>` / `grant:<n>`) and audit `badge.granted`.
+  - It respects `active` and the **historical** `max_obtainable`, revoked grants included (409, "The maximum number of awards … has already been reached, including revoked awards"). See "Badge grant history" below.
+- **Badge revoke:** the latest active grant is marked revoked (`revoked_at`, `revoked_by`, `revoke_reason`). The row stays as history.
+  - The XP it paid is **not** taken back: a revoke is not a reversal.
+  - Achievements it helped unlock stay unlocked.
+  - Audit `badge.revoked` with `xp_kept`.
+  - Revoking a badge the learner does not hold (or a second revoke) → 409.
+  - A revoke does **not** reopen a `max_obtainable` slot: the revoked grant still counts. A max-1 badge cannot be awarded again after a revoke, so a revoke / re-award cycle cannot pay the badge XP again. (Found during M8b review; fixed. See "Badge grant history" below.)
+- **Achievement manual unlock:** one row per learner and achievement (unique).
+  - The XP reward is paid once (key `achievement:<id>`); a badge reward goes through BadgeService.
+  - Audit `achievement.unlocked`.
+  - An achievement already unlocked → 409.
+- **Achievement revoke (approved: it is one of the six UI actions):** the unlock row is marked revoked and stays as history. Its rewards are kept.
+  - Audit `achievement.revoked` with `rewards_kept`.
+  - A revoked achievement is **not awarded again**, manually (409) or automatically (M7).
+  - The learner's Achievements page shows it locked, with no progress.
+- **Reason / admin note:** required for all six operations and persisted:
+  - ledger `reason` for XP;
+  - the audit row's reason for all six;
+  - `revoke_reason` on the revoked badge or unlock row.
+  - It is shown on admin Transactions / Inspect / CSV and never to the learner.
+- **Admin identity:** from the session, recorded as `created_by`, `awarded_by`, `unlocked_by`, `revoked_by` and the audit `actor_user_id`. Extra request fields such as `admin` are ignored; `actor_id` and the other server-owned fields → 422.
+
+#### Idempotency and concurrency
+
+- **Submission tokens:** each opened dialog gets a random token (`crypto.getRandomValues`). The confirm button is disabled while a request is pending.
+  - XP: the server stores a resubmitted award or deduction once (`IdempotencyKey::manualSubmission`) and answers "Already recorded: …".
+  - Badge: the token becomes the grant key, so a resubmitted award is recorded once.
+- **Achievement unlock and the revokes** are naturally idempotent: a repeat is a 409.
+- **Concurrency** (separate PHP processes on separate connections, all three engines):
+  - concurrent XP adjustments all apply, with no lost update (serialised on the learner's state row);
+  - identical concurrent submissions → one entry;
+  - concurrent badge awards (max 1) → one grant;
+  - concurrent achievement awards → one unlock and one reward;
+  - concurrent revokes → one revoke, the others 409.
+- **Reversal:** not exposed in M8b. M4's tests cover a second reversal returning the first and reversals not being reversible.
+
+#### Read-model integration
+
+- **Transactions:** manual XP shows as "Manual adjustment" with the reason.
+  - Badge and achievement rewards show as before. A revoked badge or unlock has the Revoked status.
+  - **Inspect** adds "Recorded by" / "Granted by", and for a revoke "Revoked" (date · admin) and "Revoke reason".
+  - **CSV** includes every manual entry.
+- **Activity:**
+  - the learner sees "XP awarded / deducted", badge earned / removed, achievement unlocked / revoked and level-ups;
+  - never the reason or the admin;
+  - a same-second revoke is listed after (above) its grant, by the new `stage` sort column.
+- **Overview:** Total XP Awarded stays gross. Manual awards count; deductions are not subtracted (M7 decision). Recent activity shows the operations.
+- **Learner profile** (admin): refreshed from the server's answer after each operation. The directory row's Level and XP are updated too.
+
+#### Schema / index changes
+
+None. The revoke columns (`revoked_at`, `revoked_by`, `revoke_reason`) already exist on `user_badges` and `user_achievements` (M1).
+
+#### Files
+
+- **New:**
+  - `src/Services/LearnerAdministrationService.php`
+  - `src/Admin/LearnerActionHandler.php`
+  - `tests/Infrastructure/LearnerAdministrationIntegrationTestCase.php`, with `MysqlLearnerAdministrationTest.php` and `MssqlLearnerAdministrationTest.php`
+  - `tests/Support/admin-worker.php`
+  - `tests/Unit/M8bArchitectureTest.php`
+- **Changed:**
+  - `BadgeService` and `AchievementService` (`revokeManual`, the strict re-award message)
+  - `UserBadgeRepository` (`latestActive`, `revoke`) and `AchievementRepository` (`revokeUnlock`, the `revoked` flag)
+  - `LearnerCatalogService` (a revoked achievement shows locked)
+  - `LearnerDirectoryService` (ids on profile badges and achievements, the adjustment options)
+  - `ActivityRepository` (the stage ordering)
+  - `TransactionRepository` / `TransactionService` (revoke facts)
+  - `GamificationAdmController::learners()` (the POST branch and the CSRF token)
+  - `views/gamification/learners.php` (endpoint and CSRF attributes, callout sentence)
+  - `assets/js/gamification-admin.js` (`initLearnersAdmin` only)
+
+#### Verification
+
+- **Tests:**
+  - `LearnerAdministrationIntegrationTestCase` has 19 tests on MySQL, MariaDB and SQL Server (16, plus 3 for the badge grant-history fix):
+    - guard and permissions (401 / 403 / 405 / 419), forged fields, an unknown operation with otherwise valid fields, and the actor taken from the session even when the request carries `admin`;
+    - validation, with each amount error reported on the amount field;
+    - tenant targets (Tenant A, Tenant B, Enterprise, unknown, `/Anonymous`, a suspended learner);
+    - foreign catalog items;
+    - award XP across the ledger, audit, level, leaderboard, Activity, Transactions, Inspect, CSV and Overview;
+    - the deduction floor, levels going down, and the leaderboard re-ranked after a deduction;
+    - achievement evaluation, resubmission, badge award / revoke / re-award, a disabled badge, achievement award / revoke / no re-award;
+    - five concurrency tests.
+  - `M8bArchitectureTest` has 5 source tests:
+    - the guarded, delegated write path;
+    - exactly the six operations, each an explicit case, and an unknown operation refused rather than routed;
+    - domain services only, with evaluation after every operation;
+    - revokes keep history and never take rewards;
+    - learner Activity never reads admin internals;
+    - the dialog's one-request guard and submission token.
+- **Mutation testing** (`m8b-mutate.py`; suites: Unit plus MySQL LearnerAdministration, RewardEngine, Badge, Achievement, LearnerCatalog, ReadModel and Leaderboard):
+  - **48 generated, 48 killed, 0 equivalent, 0 surviving, 0 crashes or timeouts.**
+  - It covers the 26 required mutants: permission, tenant target, client tenant, client admin id, amount sign, upper bound, direct balance update, evaluator removed, leaderboard not updated, level recalculation, reversal duplicate guard, original ledger row edited, badge tenant / duplicate / delete-on-revoke, achievement direct insert / duplicate / paid twice, audit omitted, reason omitted, GET allowed, CSRF bypass, Activity leak, Overview gross awards, export type, JS submit guard.
+  - It adds 22 more: badge submission key; revoke tenant; revoke of any grant; achievement re-revoke; revokes taking XP back (badge and achievement); four more audit omissions; revoke reason; reason optional; balance floor; lifetime lowered by a deduction; XP token ignored; revoked achievement re-awarded; the revoked card showing progress; Activity same-second order; Inspect revoke facts; the allow-list widened; the unknown-op fall-through; JS fake success.
+  - **The first run had one survivor, and it found a real defect:** `LearnerActionHandler::perform()` sent any operation other than the first five to *revoke achievement* through its `default:` branch.
+    - It was only unreachable because of the allow-list.
+    - It is fixed: `revoke_achievement` is now an explicit case, and `default` refuses with a 422.
+    - The tests now send an unknown op with otherwise valid fields and assert exactly the six operations.
+    - Two required mutants (amount sign, upper bound) were first killed only by the source test, because `RewardRequest` refuses them as a second layer. The validation test now asserts the error is on the amount field, so both are killed by behaviour too.
+    - Mutants 5, 6, the allow-list one and the restored fall-through (48) were re-run after the fix: all killed.
+  - **Static-only kills:**
+    - the JS submit guard and the JS fake success: there is no JS runtime suite; the real-Forma double-click sent 1 request;
+    - the widened allow-list: with the refusing `default`, widening it alone changes no behaviour.
+  - **Restoration:** the hash of the tracked diff and untracked files matched before and after both runs.
+- **Matrix** (`tests/run-matrix.sh`, final source, exit 0):
+
+  | Engine | Tests | Assertions | Skipped | Change from M8a |
+  |---|---|---|---|---|
+  | MySQL 8.0 (unit, schema, infrastructure) | 1,059 | 10,425 | 378 | +45 tests: 20 M8b MySQL (19 administration, 1 badge history); 20 SQL Server counterparts skipped in this phase; 5 architecture |
+  | MariaDB 10.11 | 371 | 3,916 | 7 | +20 |
+  | SQL Server 2022 (Forma Mssql driver over pdo_sqlsrv) | 371 | 3,852 | 8 | +20 |
+
+  The MariaDB and SQL Server skips are the performance measurements gated behind `GMF_PERF=1`, unchanged from M8a. The M8b suite ran in full on all three engines.
+- **JavaScript:** byte-compared against `6c103953a`.
+  - Only `gamification-admin.js` changed: inside `initLearnersAdmin`, plus its own header comment ("demo toast" → "saved by the server").
+  - Everything before that comment and everything from `pagerPages` on is identical.
+  - The core, learner, charts, icon-picker and icon-registry scripts are byte-identical.
+  - The permanent JS init-function protection (M8a) still holds.
+- **Real Forma** (MySQL 8, Enterprise; learner gmf5a_b, idst 12897; a synthetic badge "M8b check badge" +15 XP and achievement "M8b check goal" +25 XP):
+  - **All six operations through the UI dialog**, each one request (a double-click on Award XP still sent one). The dialog closed and the profile updated from the server's answer: 483 → 533 → 503 → 518 → 518 → 543.
+  - **Client validation:** an amount of 0 sent nothing.
+  - **Server refusals:**
+    - 422: amount 0 / 1,000,001 / "abc", no reason, forged `tenant_id` or `actor_id`, an unknown op;
+    - 404: an unknown learner, `/Anonymous`;
+    - 409: an already-revoked badge or achievement, or awarding a revoked achievement.
+  - **No writes from bad requests:** a GET with operation parameters changed nothing; a request without the CSRF token was refused by Forma's own front controller with nothing written.
+  - **Writes:** exactly 4 ledger rows for the learner (manual award, manual deduction, badge reward, achievement reward) and 6 operation audit rows.
+  - **Read surfaces:**
+    - Transactions, Inspect ("Granted by", "Revoked … · Admin User", "Revoke reason"), CSV, Overview recent activity and the leaderboard (543, rank 2, level 2) were all correct;
+    - the learner's Activity was correct with no admin reason;
+    - the Badges page showed "Locked";
+    - the Achievements page showed the revoked goal "Locked, Goal: 100,000" (fixed during M8b: it had shown 99,999 / 100,000);
+    - the Hub counts were correct, and the Streak "Preview data" marker is still shown.
+  - **After the handler fix:** three unknown ops (`reverse_everything`, `reverse`, empty) → 422 on `op`, with nothing written.
+  - **Clean-up:** the synthetic data was removed back to the recorded baseline (ledger max 4116 plus the admin's real sign-in rows; user_badges 5; user_achievements 14; audit 45; badges 1; achievements 5), and gmf5a_b is back to 483 / 483 / level 1. The learner's sign-in reward earned during the check (ledger 4123, its receipts, outbox and event-log rows) was removed with it, because its `balance_after` included the synthetic changes.
+
+#### Product decisions (approved for M8b; canonical)
+
+**A. Suspended learners (approved: option 1).**
+- **Canonical:** all six administrative operations may be performed on a suspended learner (`core_user.valid = 0`). Suspension is an account access / sign-in state, not the deletion of the learner or of their Gamification history.
+- **Why it holds for all six:** no check filters on `valid`. The directory resolver and `LearnerRepository::belongsToScope` (used by RewardEngine, BadgeService and AchievementService) accept suspended users.
+- **Verified:** all six succeeded on a suspended learner of a fresh test tenant (ad-hoc probe; the suite tests Award XP).
+- **Still refused (404):** `/Anonymous`, missing or deleted learners, and other tenants' learners.
+- **Background:** in Forma, `suspendUser` / `recoverUser` only flip `valid`, and the M4 engine already accepts rewards for any user of the tenant.
+
+**B. XP deduction floor (approved).**
+- **Floor:** a manual deduction never takes the balance below 0. With 420 XP, a request for 1,000 removes 420.
+- **Ledger:** `amount` −1000 (requested), `applied_amount` −420 (removed), `balance_after` 0.
+- **Audit:** `xp.manual_deduction`, before `{balance: 420}`, after `{requested: −1000, applied: −420, balance: 0, ledger_id}`. The message says "requested 1,000 XP; the balance cannot go below 0".
+- **Lifetime earned:** not lowered.
+- **Level:** recalculated from the new balance; it can go down, and no notification is written.
+- **Leaderboard:** the all-time board ranks on the balance, so it re-ranks at once (tested).
+- **Achievements:**
+  - xp_earned reads lifetime earned, so a deduction does not change its progress;
+  - level_reached reads the balance's level, so an unearned one can lose progress;
+  - an unlocked achievement is never un-earned (M7: unlocks are historical).
+
+**C. Revoked achievement progress (defect found on real Forma and fixed; approved).**
+- **Defect:** a revoked unlock kept its stored `current_progress`, so the learner card showed it nearly complete (99,999 / 100,000).
+- **Canonical learner-facing behaviour now:**
+  - state **Locked**;
+  - progress **0** (no bar);
+  - **no earned date**;
+  - **no revoke details** on the card (reason and admin are admin-only);
+  - not counted in the Hub's Achievements count.
+- **Learner Activity:** keeps the original "Achievement unlocked" item and adds an "Achievement revoked" item, without reason or admin.
+- **Re-award:** a manual award is refused (409, "A revoked achievement is not awarded again").
+
+**D. Achievement revocation** (one of the six approved actions; permanent-revocation semantics approved).
+- **History:**
+  - the unlock row is kept, with `unlocked_at` unchanged;
+  - `revoked_at`, `revoked_by` and `revoke_reason` are set by a guarded update; nothing is deleted.
+- **Rewards:**
+  - the XP already paid is **not** taken back;
+  - a badge granted by the achievement is **not** revoked automatically.
+- **Activity:** the learner sees "Achievement revoked" after the unlock.
+- **Transactions:** the unlock row's status becomes **Revoked**, and Inspect shows the revoke date, admin and reason. The XP ledger entry it paid stays **Granted**.
+- **Automatic re-earning: refused.**
+  - `AchievementRepository::openFor` skips any learner row with `unlocked_at` set, revoked or not, so the evaluator never re-evaluates it.
+  - `unlock()` treats such a row as already handled.
+  - There is one row per (achievement, learner), so "earned once, revoked once" is permanent.
+- **Manual re-award: refused** (409).
+
+**E. Badge revocation.**
+- **History:** the latest active grant row is kept and marked revoked (`revoked_at`, `revoked_by`, `revoke_reason`); nothing is deleted.
+- **Rewards:** the XP paid is **not** taken back, and achievements it helped unlock stay unlocked.
+- **Activity:** the learner sees "Badge revoked" after the original "Badge earned".
+- **Transactions:** the grant row becomes **Revoked**, with Inspect facts. The XP ledger entry stays **Granted**.
+- **Earned again:** only while the learner's **historical** grant count (revoked grants included) is below `max_obtainable`. See "Badge grant history" below.
+  - **max 1:** never, after a revoke.
+  - **Repeatable:** a genuinely new occurrence, manual or automatic, may create the next grant within the maximum.
+  - A replay of the same event or submission stays a duplicate.
+- **badge_earned achievements:** they count active (currently held) grants, so an unearned one can lose progress; an earned one stays earned.
+
+**F. XP transaction reversal (deferred).** Not implemented in M8b: it is not one of the six approved Learner-profile actions, and no seventh action was added. `RewardEngine::reverse` and its tests are unchanged.
+
+#### Badge grant history (final canonical semantics)
+
+Found during M8b review: a revoke freed a `max_obtainable` slot, because the limit counted active grants only. A max-1 badge could therefore be awarded, revoked and awarded again, and each new grant paid the badge XP (+5, revoke keeps 5, re-award → 10). Fixed before commit.
+
+- **Definition.** `max_obtainable` (an integer 1–100, default 1) is "how many times a learner can **earn** this badge", the wording of the admin form. It limits **historical grant occurrences** for that (learner, badge), revoked grants included.
+  - **No unlimited value exists.** The catalog accepts 1–100 (`BadgeCatalogService::MAX_OBTAINABLE`), and the column is `NOT NULL DEFAULT 1`. A "repeatable" badge is one with `max_obtainable > 1`.
+- **Revocation** means "the learner no longer holds this grant", not "this grant never happened". The grant row stays, and it keeps its grant number, its `grant_key` and its ledger entry.
+- **Grant occurrences:**
+  - Each grant row has a `grant_seq` (`MAX + 1` over all of the learner's grants of the badge, revoked included), so numbers are **never reused**.
+  - The database enforces unique `(badge_id, user_id, grant_seq)`.
+  - With the historical limit, `grant_seq` never exceeds `max_obtainable` for new data.
+- **Reward per occurrence:** the XP of occurrence *n* uses the key `badge.awarded` / `badge:<id>` / `grant:<n>` in RewardEngine. Each occurrence pays at most once, and since grant numbers are never reused, a revoke can never make an old occurrence's reward payable again. The key is built on the server from the persisted grant number, never from browser input.
+- **Idempotency:**
+  - An automatic grant is identified by (tenant, badge, learner, source, occurrence).
+  - A manual grant is identified by its form's submission token, when one is sent.
+  - `grant_key` lookups match any row, revoked or not, so replaying the revoked grant's event or form is still "already recorded" and creates nothing.
+- **Manual award:** past the historical maximum, a 409 ("The maximum number of awards of "X" for this learner (N) has already been reached, including revoked awards"). Nothing is written: no grant, no XP, no audit row, no Activity item. The earlier revoke stays visible.
+- **Automatic award:**
+  - a replay stays a duplicate;
+  - a genuinely new qualifying occurrence is granted only while the historical count is below `max_obtainable`; otherwise the result is "limit" and nothing is written.
+- **Repeatable badge example (max 3):** occurrences a and b are granted (#1, #2); #2 is revoked; c is granted as #3; d is refused (limit); replaying a is a duplicate. That is three grants, three rewards, one revoked.
+- **Concurrency:** every grant and revoke of a badge locks the badge row first, so the historical count is read under the lock. The unique `(badge_id, user_id, grant_seq)` index backs this up.
+  - A revoke racing re-awards on a max-1 badge never creates a second grant.
+  - On a max-2 badge with one grant revoked, exactly one of several concurrent awards succeeds.
+- **Tenant scope:** the historical count and the grant numbers are tenant-scoped, so another tenant's rows never use up a tenant's maximum.
+- **Display:**
+  - *Currently held* (learner Badges page "×N", Hub badge count, badge_earned achievement progress, Overview "badges awarded") counts active grants.
+  - *Historically earned* (admin Transactions with Granted / Revoked, Inspect, CSV, learner Activity "earned" / "revoked" / "earned again") shows every grant, including revoked ones.
+- **Existing data:**
+  - Before M8b, no code ever set `user_badges.revoked_at`, and the legacy migration does not copy grants. So revoked grants can only exist from M8b itself (uncommitted until now) or from direct SQL.
+  - Any such history is kept as it is. Nothing is deleted or rewritten, and no migration is needed.
+  - After the fix, those rows count towards the learner's maximum. A learner who already has grant → revoke → re-grant on a max-1 badge keeps the current grant and both rows, and receives no further grant.
+- **Schema:** unchanged. The existing grant rows (`grant_seq`, `revoked_at`) carry everything the rule needs.
+- **Code:**
+  - `UserBadgeRepository::grantCount` (all grants, revoked included) replaces `activeCount`;
+  - `BadgeService::grant` checks it under the badge-row lock, with a new 409 message;
+  - comments are updated in `BadgeService`, `UserBadgeRepository` and `GrantResult`.
+- **Tests:**
+  - `BadgeIntegrationTestCase::testAutomaticGrantsCountRevokedGrantsAndReplaysStayDuplicates` (automatic: max 1, and max 3 with replay, distinct occurrences and a revoke);
+  - `LearnerAdministrationIntegrationTestCase`:
+    - `testBadgeAwardAndRevoke` now ends with the refused max-1 re-award (no grant, XP, audit or Activity item; the original form's replay stays "already recorded");
+    - `testARepeatableBadgeCountsRevokedAwardsTowardsItsMaximum` (max 2: #1, revoke, #2, #3 refused; Activity, Transactions and the learner card);
+    - `testConcurrentReawardsAroundARevokeRespectTheHistoricalMaximum` (a revoke racing 10 awards across a max-1 and a max-2 badge);
+    - `testHistoricalGrantCountsAreTenantScoped`.
+  - The existing replay, repeatable and concurrent-grant tests still pass.
+- **Mutation testing** (`m8b-badge-mutate.py`; suites: Unit plus MySQL Badge, LearnerAdministration, AchievementRuntime and RuleEngine): **10 generated, 10 killed, 0 surviving, 0 equivalent**, source restored (hash identical). The mutants:
+  - revoked grants excluded from the count (repository);
+  - the historical count replaced with the active count (service);
+  - the reward key reused (a constant grant number);
+  - grant numbers over active grants only, so a revoke would reopen an old occurrence's key;
+  - the manual bypass;
+  - the automatic bypass;
+  - concurrent re-award without the badge-row lock;
+  - an unscoped (cross-tenant) count;
+  - the replay check limited to active grants;
+  - the limit removed.
+- **Real Forma:**
+  - **Max-1 badge (+5 XP):** award → revoke → re-award was refused with 409 and the new message. One historical grant (revoked), one revoke, one XP reward. No grant, XP or audit row for the refusal.
+  - **Max-2 badge:** #1 → revoke → #2 (+5, a second legitimate reward) → #3 refused.
+  - **Totals:** 3 grant rows, 3 reward ledger rows; audit 3 × `badge.granted` and 2 × `badge.revoked`.
+  - **Read surfaces:**
+    - Transactions and the CSV show Revoked / Revoked / Granted;
+    - the learner's Activity showed earned, revoked and earned again, without the reason;
+    - the learner's Badges page showed the max-2 badge Earned and the max-1 badge Locked.
+  - **Clean-up:** the synthetic data was removed afterwards. Real Forma is back to its baseline, and gmf5a_b is at 483 / 483 / level 1.
+- **Matrix:** the final clean run after the fix (`tests/run-matrix.sh`, exit 0, 0 failures, 0 errors): MySQL 8.0 1,059 tests / 10,425 assertions / 378 skipped; MariaDB 10.11 371 / 3,916 / 7; SQL Server 2022 371 / 3,852 / 8. That is +4 tests on each engine for the fix; the skips are unchanged (performance tests, and the SQL Server classes in the MySQL phase). The table in the M8b Verification section shows the same final numbers.
+
+#### Remaining limitations (M8b)
+
+- **XP reversal:** no UI action, so deferred (the engine supports it).
+- **Revokes keep rewards:** by design. Taking XP back would be a separate, explicit reversal.
+- **Evaluation after a change:** if it fails, it is logged; the next event for that learner evaluates again.
+- **Notifications:** XP, level-up, badge and achievement notification rows are written as before; delivery is still a later milestone.
+- **Streak, Reports, Department, the quiz leaderboard flag, the dashboard widget:** not started.
+
 ### Milestones (in order; each ends in a reviewable, tested state)
 
 | # | Milestone | Deliverable | Exit check |
@@ -4055,4 +4388,4 @@ M8a moves the remaining **read** surfaces to persisted data: the admin Learners 
 
 ---
 
-**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 (`ec19aa114`) COMPLETE; M5 (`123d5110e`) COMPLETE; M6 (`b38ebfba5`) COMPLETE; installer fix (`84f422442`) COMPLETE, real Plugin Manager install succeeded; Phase 4A COMPLETE; Phase 4B (event coverage & reliability hardening) COMPLETE; Phase 4C (persistent event outbox) COMPLETE (`7d36ba511`); Phase 5A (Challenge runtime) COMPLETE (`240688273`); Phase 5B (Poll runtime) COMPLETE (`dc4231f27`); Phase 5C (Quiz runtime) COMPLETE (`993254265`); M7 (Achievements & Leaderboards runtime) COMPLETE (`47371c28f`); M8a (Gamification read models) COMPLETE (approved)**
+**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 (`ec19aa114`) COMPLETE; M5 (`123d5110e`) COMPLETE; M6 (`b38ebfba5`) COMPLETE; installer fix (`84f422442`) COMPLETE, real Plugin Manager install succeeded; Phase 4A COMPLETE; Phase 4B (event coverage & reliability hardening) COMPLETE; Phase 4C (persistent event outbox) COMPLETE (`7d36ba511`); Phase 5A (Challenge runtime) COMPLETE (`240688273`); Phase 5B (Poll runtime) COMPLETE (`dc4231f27`); Phase 5C (Quiz runtime) COMPLETE (`993254265`); M7 (Achievements & Leaderboards runtime) COMPLETE (`47371c28f`); M8a (Gamification read models) COMPLETE (`6c103953a`); M8b (Administrative gamification operations) COMPLETE (approved); next: M9 (Reports), audit / planning first**

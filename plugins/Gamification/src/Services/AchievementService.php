@@ -81,6 +81,39 @@ final class AchievementService
         return $this->unlock($userId, $achievementId, $actorId, $reason, true);
     }
 
+    /**
+     * Revokes a learner's unlock (admin, audited, reason required). The row
+     * stays as history, marked revoked; M7 never re-earns a revoked unlock
+     * automatically. The XP and badge the unlock paid are NOT taken back (a
+     * revoke is not a reversal). Serialised on the achievement row; an
+     * achievement the learner has not unlocked (or already revoked) gets a
+     * controlled refusal.
+     *
+     * @throws CatalogException
+     */
+    public function revokeManual(int $userId, int $achievementId, int $actorId, string $reason): GrantResult
+    {
+        $reason = trim($reason);
+        if ($actorId <= 0 || $reason === '' || mb_strlen($reason) > 500 || !mb_check_encoding($reason, 'UTF-8')) {
+            throw CatalogException::invalid(['reason' => 'Give a reason of at most 500 characters.']);
+        }
+        if ($userId <= 0 || !$this->learners->belongsToScope($userId)) {
+            throw CatalogException::notFound('learner');
+        }
+        return $this->db->transaction(function () use ($userId, $achievementId, $actorId, $reason): GrantResult {
+            $a = $this->achievements->lock($achievementId) ?? throw CatalogException::notFound('achievement');
+            $row = $this->achievements->learnerRow($achievementId, $userId);
+            if ($row === null || $row['unlocked_at'] === null || $row['revoked_at'] !== null
+                || !$this->achievements->revokeUnlock((int)$row['id'], $actorId, $reason, new \DateTimeImmutable('now'))) {
+                throw CatalogException::conflict('This learner has not unlocked "' . $a['name'] . '"' . ($row !== null && $row['revoked_at'] !== null ? ' (it was revoked already).' : '.'));
+            }
+            $this->audit->record('achievement.revoked', 'user_achievement', (string)$row['id'], $actorId,
+                ['achievement_id' => $achievementId, 'unlocked_at' => substr((string)$row['unlocked_at'], 0, 19), 'revoked' => false],
+                ['achievement_id' => $achievementId, 'revoked' => true, 'rewards_kept' => true], $reason, $userId);
+            return new GrantResult(GrantResult::GRANTED, (int)$row['id'], 1, $row['ledger_id'] === null ? null : (int)$row['ledger_id']);
+        });
+    }
+
     /** @return array<int, array{current_progress: int, unlocked_at: ?string}> the learner's rows by achievement id */
     public function stateFor(int $userId): array
     {
@@ -99,7 +132,9 @@ final class AchievementService
             $row = $this->achievements->learnerRow($achievementId, $userId);
             if ($row !== null && $row['unlocked_at'] !== null) {
                 if ($strict) {
-                    throw CatalogException::conflict('This learner has already unlocked "' . $a['name'] . '".');
+                    throw CatalogException::conflict($row['revoked_at'] !== null
+                        ? '"' . $a['name'] . '" was revoked for this learner. A revoked achievement is not awarded again.'
+                        : 'This learner has already unlocked "' . $a['name'] . '".');
                 }
                 return new GrantResult(GrantResult::DUPLICATE, (int)$row['id'], 1, $row['ledger_id'] === null ? null : (int)$row['ledger_id']);
             }

@@ -181,7 +181,7 @@ final class TransactionRepository
         if (!empty($ids['badge'])) {
             foreach ($this->db->select(
                 'SELECT ub.id AS ref, ub.user_id AS user_id, ub.awarded_at AS at_raw, b.name AS subject, ub.source_type AS source_type, ub.revoked_at AS revoked_at,'
-                . ' ub.awarded_by AS created_by, ub.revoke_reason AS reason FROM {user_badges} ub JOIN {badges} b ON b.id = ub.badge_id AND {tenant:b}'
+                . ' ub.revoked_by AS revoked_by, ub.awarded_by AS created_by, ub.revoke_reason AS reason FROM {user_badges} ub JOIN {badges} b ON b.id = ub.badge_id AND {tenant:b}'
                 . ' WHERE {tenant:ub} AND ub.id IN (:ids)', ['ids' => SqlValue::intList($ids['badge'])]
             ) as $r) {
                 $rows['badge:' . (int)$r['ref']] = ['kind' => 'badge', 'clock' => 'local', 'status' => $r['revoked_at'] === null ? 'granted' : 'revoked', 'source_type' => $r['source_type'] ?? 'manual'] + $r;
@@ -189,7 +189,7 @@ final class TransactionRepository
         }
         if (!empty($ids['achievement'])) {
             foreach ($this->db->select(
-                'SELECT ua.id AS ref, ua.user_id AS user_id, ua.unlocked_at AS at_raw, a.name AS subject, ua.unlocked_by AS created_by, ua.revoked_at AS revoked_at, ua.revoke_reason AS reason'
+                'SELECT ua.id AS ref, ua.user_id AS user_id, ua.unlocked_at AS at_raw, a.name AS subject, ua.unlocked_by AS created_by, ua.revoked_at AS revoked_at, ua.revoked_by AS revoked_by, ua.revoke_reason AS reason'
                 . ' FROM {user_achievements} ua JOIN {achievements} a ON a.id = ua.achievement_id AND {tenant:a}'
                 . ' WHERE {tenant:ua} AND ua.unlocked_at IS NOT NULL AND ua.id IN (:ids)', ['ids' => SqlValue::intList($ids['achievement'])]
             ) as $r) {
@@ -316,6 +316,8 @@ final class TransactionRepository
             'rule_name' => ($r['rule_name'] ?? null) === null ? null : (string)$r['rule_name'], 'status' => (string)$r['status'],
             'reversal_of_id' => ($r['reversal_of_id'] ?? null) === null ? null : (int)$r['reversal_of_id'],
             'created_by' => ($r['created_by'] ?? null) === null ? null : (int)$r['created_by'], 'reason' => ($r['reason'] ?? null) === null ? '' : (string)$r['reason'],
+            'revoked_at' => ($r['revoked_at'] ?? null) === null ? null : substr((string)$r['revoked_at'], 0, 19),
+            'revoked_by' => ($r['revoked_by'] ?? null) === null ? null : (int)$r['revoked_by'],
             'firstname' => trim((string)($n['firstname'] ?? '')), 'lastname' => trim((string)($n['lastname'] ?? '')), 'known' => $n !== null,
         ];
     }

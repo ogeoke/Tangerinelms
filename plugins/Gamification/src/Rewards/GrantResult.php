@@ -8,8 +8,9 @@ namespace Plugin\Gamification\Rewards;
  *   granted     a new grant / unlock was recorded (XP, if any, awarded)
  *   duplicate   this exact grant already happened (same grant identity);
  *               nothing was written - the original is reported
- *   limit       the learner already holds the badge max_obtainable times
- *               (or already unlocked the achievement); nothing was written
+ *   limit       the learner has already been granted the badge
+ *               max_obtainable times, revoked grants included (or already
+ *               unlocked the achievement); nothing was written
  *   inactive    the badge / achievement is disabled; nothing was written
  */
 final class GrantResult

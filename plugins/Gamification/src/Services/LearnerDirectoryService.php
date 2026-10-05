@@ -101,14 +101,14 @@ final class LearnerDirectoryService
     }
 
     /**
-     * The manual-adjustment pickers (still the Phase 2 preview until M8b):
-     * the tenant's active badge and achievement names.
+     * The manual-operation pickers (M8b): the tenant's active badges and
+     * achievements (id, name). The server re-checks every choice.
      *
-     * @return array{badgeOptions: list<string>, achievementOptions: list<string>}
+     * @return array{badgeOptions: list<array{id: int, name: string}>, achievementOptions: list<array{id: int, name: string}>}
      */
     public function adjustmentOptions(): array
     {
-        $names = static fn(array $rows): array => array_values(array_map(static fn($r) => $r['name'], array_filter($rows, static fn($r) => $r['active'])));
+        $names = static fn(array $rows): array => array_values(array_map(static fn($r) => ['id' => $r['id'], 'name' => $r['name']], array_filter($rows, static fn($r) => $r['active'])));
         return [
             'badgeOptions' => $names((new BadgeRepository($this->db))->all()),
             'achievementOptions' => $names((new AchievementRepository($this->db))->all()),
@@ -129,7 +129,7 @@ final class LearnerDirectoryService
         $earned = array_values(array_filter($gallery, static fn($b) => $b['earned']));
         usort($earned, static fn($a, $b) => strcmp((string)$b['earned_at'], (string)$a['earned_at']) ?: $b['id'] <=> $a['id']);
         $achievements = $catalog->achievements($userId);
-        $progressList = array_map(static fn($a) => ['name' => $a['name'], 'current' => $a['current'], 'target' => $a['target'], 'state' => $a['state']], $achievements);
+        $progressList = array_map(static fn($a) => ['id' => $a['id'], 'name' => $a['name'], 'current' => $a['current'], 'target' => $a['target'], 'state' => $a['state']], $achievements);
         usort($progressList, static fn($a, $b) => [$a['state'] === 'earned' ? 1 : 0, -$a['current'] / max(1, $a['target'])] <=> [$b['state'] === 'earned' ? 1 : 0, -$b['current'] / max(1, $b['target'])]);
         $transactions = new TransactionService($this->db, $this->terms);
         $txRepo = new TransactionRepository($this->db);
@@ -139,7 +139,7 @@ final class LearnerDirectoryService
         return $row + [
             'level' => $level($progress['current']), 'next_level' => $level($progress['next']), 'percent' => $progress['percent'], 'remaining' => $progress['remaining'],
             'badges_earned' => count($earned), 'badges_available' => count($gallery),
-            'badges' => array_map(static fn($b) => ['name' => $b['name'], 'icon' => $b['icon'], 'tone' => $b['tone'], 'earned_at' => (string)$b['earned_at']], array_slice($earned, 0, self::PROFILE_HISTORY)),
+            'badges' => array_map(static fn($b) => ['id' => $b['id'], 'name' => $b['name'], 'icon' => $b['icon'], 'tone' => $b['tone'], 'earned_at' => (string)$b['earned_at']], array_slice($earned, 0, self::PROFILE_HISTORY)),
             'achievements_earned' => count(array_filter($achievements, static fn($a) => $a['state'] === 'earned')),
             'achievements_in_progress' => count(array_filter($achievements, static fn($a) => $a['state'] === 'in_progress')),
             'achievement_progress' => $progressList,

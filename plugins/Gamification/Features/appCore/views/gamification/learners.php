@@ -12,8 +12,9 @@ include __DIR__ . '/partials/_stat-cards.php';
 // search, the level filter and pages run in the database and travel in the
 // URL (GET q, level, page). The profile is the selected learner's persisted
 // data (data-profile); selecting another learner fetches its profile
-// (initLearnersAdmin, GET op=profile). The adjustment dialog is still the
-// Phase 2 preview (M8b) - nothing persists.
+// (initLearnersAdmin, GET op=profile). The adjustment dialog's six
+// operations are real since M8b: POST to this page (manage permission +
+// CSRF), answered with the stored result and the refreshed profile.
 $rows = $directory['rows'];
 $dq = $directory['query'];
 $pageUrl = static function (array $change) use ($dq): string {
@@ -99,7 +100,8 @@ $selectedId = $profile['id'] ?? 0;
 
     <?php if ($profile): ?>
     <section class="gmf-card gmf-learner-profile" data-gmf-learner-profile aria-labelledby="gmf-lp-name"
-             data-profile="<?= gmf_e(json_encode($profile)) ?>" data-profile-endpoint="index.php?r=adm/gamification/learners&amp;op=profile">
+             data-profile="<?= gmf_e(json_encode($profile)) ?>" data-profile-endpoint="index.php?r=adm/gamification/learners&amp;op=profile"
+             data-gmf-catalog-endpoint="index.php?r=adm/gamification/learners" data-gmf-csrf="<?= gmf_e($csrfToken) ?>">
         <header class="gmf-learner-profile__head">
             <span class="gmf-avatar gmf-avatar--lg" data-lp="initials" aria-hidden="true"></span>
             <div class="gmf-learner-profile__who">
@@ -227,7 +229,7 @@ gmf_modal_open('gmf-modal-learner-adjust', 'Award ' . $gmfPoints, 'A reason is r
       data-badges="<?= gmf_e(json_encode($badgeOptions)) ?>"
       data-achievements="<?= gmf_e(json_encode($achievementOptions)) ?>">
     <div data-gmf-adjust-warning hidden>
-        <?php gmf_callout('warning', 'This removes something from the learner', 'Check the learner and the reason before confirming. In this preview nothing is changed.'); ?>
+        <?php gmf_callout('warning', 'This removes something from the learner', 'Check the learner and the reason before confirming.'); ?>
     </div>
     <div class="gmf-field" data-gmf-adjust-amount>
         <label for="gmf-adjust-amount">Amount (<?= gmf_e($gmfPoints) ?>) <span class="gmf-required" aria-hidden="true">*</span></label>

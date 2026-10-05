@@ -341,6 +341,17 @@ class GamificationAdmController extends AdmController
             'q' => \FormaLms\lib\Get::req('q', DOTY_STRING, ''), 'level' => \FormaLms\lib\Get::req('level', DOTY_INT, 0),
             'page' => \FormaLms\lib\Get::req('page', DOTY_INT, 1), 'id' => \FormaLms\lib\Get::req('id', DOTY_INT, 0),
         ]);
+        if ($this->isPost()) {
+            // The six manual operations (M8b): POST + manage + CSRF, through LearnerActionHandler.
+            try {
+                $admin = new \Plugin\Gamification\Services\LearnerAdministrationService($db, TerminologyService::current());
+                [$status, $payload] = (new \Plugin\Gamification\Admin\LearnerActionHandler(RequestGuard::current(), $admin, $service))->handle();
+            } catch (\Throwable $e) {
+                error_log('[Gamification] Learner operation failed: ' . $e->getMessage());
+                [$status, $payload] = [500, ['ok' => false, 'error' => 'The change could not be saved. Please try again, or contact your administrator if it keeps happening.']];
+            }
+            $this->json($status, $payload);
+        }
         if (\FormaLms\lib\Get::req('op', DOTY_ALPHANUM, '') === 'profile') {
             $profile = $query['id'] ? $service->profile($query['id']) : null;
             $this->json($profile ? 200 : 404, $profile ? ['ok' => true, 'profile' => $profile] : ['ok' => false, 'error' => 'This learner could not be found.']);
@@ -352,6 +363,7 @@ class GamificationAdmController extends AdmController
             'directory' => $directory, 'profile' => $profile, 'learnerNotFound' => $query['id'] && ($profile === null || $profile['id'] !== $query['id']),
             'learnerSummary' => $service->summary(),
             'levels' => $service->levels(),
+            'csrfToken' => (string)Util::getSignature(),
         ] + $service->adjustmentOptions());
     }
 

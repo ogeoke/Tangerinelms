@@ -3740,3 +3740,18 @@ body.light-skin .onegov-sidebar-mobile-footer {
 .onegov-general-sidebar .sidebar-menu li.treeview.menu-open > .treeview-menu {
   display: block !important;
 }
+
+/* Submenus: nested parents get green text only; active leaf gets the tint. */
+.onegov-lms-menu-sidebar .sidebar-menu .treeview-menu > li.active.treeview > a {
+  background: transparent !important;
+}
+
+body.dark-skin .onegov-lms-menu-sidebar .sidebar-menu .treeview-menu > li.active:not(.treeview) > a {
+  background-color: rgba(16, 185, 129, 0.15) !important;
+}
+
+body.dark-skin .onegov-lms-menu-sidebar .sidebar-menu .treeview-menu li.active > a,
+body.dark-skin .onegov-lms-menu-sidebar .sidebar-menu .treeview-menu li.active > a :is(span, i, svg) {
+  color: #34d399 !important;
+  stroke: #34d399 !important;
+}

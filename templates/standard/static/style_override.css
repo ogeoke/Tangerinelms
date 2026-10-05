@@ -1564,6 +1564,23 @@ td.course_type {
   box-shadow: none !important;
 }
 
+/* Settings page: one panel instead of nested cards. */
+section.content:has(#global_conf) {
+  background: #fff;
+  border-radius: 10px;
+  margin-inline: 15px;
+}
+
+body.dark-skin section.content:has(#global_conf) {
+  background: var(--theme-surface) !important;
+}
+
+section.content:has(#global_conf) :is(.content-header, .std_block.box, .tab-content) {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
 .footer_desc{
   max-width: 450px;
 }
@@ -7331,7 +7348,7 @@ html[data-theme="dark"] .enjoyhint-active-element {
 
 :root {
   --onegov-lmsmenu-width: 270px;
-  --onegov-header-height: 60px;
+  --onegov-header-height: 80px;
 }
 
 /* Base Modern Menu Sidebar Container */
@@ -7479,9 +7496,15 @@ html[data-theme="dark"] .enjoyhint-active-element {
   background: var(--theme-sidebar, #ffffff) !important;
 }
 
+.lms-general-sidebar .onegov-sidebar-logo-box .logo-lg-text {
+  flex: 1 !important;
+  display: flex !important;
+  justify-content: center !important;
+}
+
 .onegov-sidebar-logo-box .main_logo,
 .onegov-sidebar-logo-box .logo-lg-text img {
-  max-height: 36px !important;
+  max-height: calc(var(--onegov-header-height, 60px) - 16px) !important;
   width: auto !important;
   object-fit: contain !important;
   display: block !important;
@@ -7773,7 +7796,7 @@ html[data-theme="dark"] .sidebar-menu .treeview-menu > li:not(.active) > a:hover
 
 .main-header .logo .logo-lg img,
 .main-header .logo .logo-mini img {
-  max-height: 36px !important;
+  max-height: calc(var(--onegov-header-height, 60px) - 16px) !important;
   width: auto !important;
   object-fit: contain !important;
 }

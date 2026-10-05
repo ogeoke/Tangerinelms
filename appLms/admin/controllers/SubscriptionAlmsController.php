@@ -1942,44 +1942,15 @@ class SubscriptionAlmsController extends AlmsController
         $course_info = $this->model->getCourseInfoForSubscription();
         $course_name = ($course_info['code'] !== '' ? '[' . $course_info['code'] . '] ' : '') . $course_info['name'];
 
-        // Sidebar details: edition/date code+name come from $course_info, the rest from the course row.
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
-        $course_row = Man_Course::getCourseInfo($this->id_course) ?: [];
-        $category = !empty($course_row['idCategory']) ? (new Man_Course())->getCategory($course_row['idCategory']) : null;
-        $status_list = [
-          CST_PREPARATION => Lang::t('_CST_PREPARATION', 'course'),
-          CST_AVAILABLE => Lang::t('_CST_AVAILABLE', 'course'),
-          CST_EFFECTIVE => Lang::t('_CST_CONFIRMED', 'course'),
-          CST_CONCLUDED => Lang::t('_CST_CONCLUDED', 'course'),
-          CST_CANCELLED => Lang::t('_CST_CANCELLED', 'course'),
-        ];
-        $course_details = [
-          'name' => $course_info['name'] ?? '',
-          'code' => $course_info['code'] ?? '',
-          'category' => $category ? basename($category['path']) : '',
-          'type' => getCourseTypes()[$course_row['course_type'] ?? ''] ?? '',
-          'status' => $status_list[$course_row['status'] ?? ''] ?? '',
-          'status_key' => (int) ($course_row['status'] ?? -1),
-          'image' => !empty($course_row['img_course'])
-            ? $GLOBALS['where_files_relative'] . '/appLms/' . rtrim(FormaLms\lib\Get::sett('pathcourse'), '/') . '/' . $course_row['img_course']
-            : '',
-        ];
-
         $params = [
           'table' => $tb,
           'id_course' => $this->id_course,
           'id_date' => $this->id_date,
           'id_edition' => $this->id_edition,
           'course_name' => $course_name,
-          'course_details' => $course_details,
+          'course_details' => $this->prepareImportPage($course_info),
           'model' => $this->model,
         ];
-
-        foreach (['css', 'js'] as $type) {
-          $file = '/appLms/admin/views/subscription/import_csv.' . $type;
-          $url = FormaLms\lib\Get::rel_path('base') . $file . '?v=' . filemtime(_base_ . $file);
-          $type === 'css' ? Util::get_css($url, true, true) : Util::get_js($url, true, true);
-        }
 
         $this->render('import_csv_step_1', $params);
         break;
@@ -2038,194 +2009,63 @@ class SubscriptionAlmsController extends AlmsController
 
         $src->connect();
 
-        $user_added = 0;
-        $user_error = 0;
-        $user_not_needed = 0;
-
-        $id_user_added = [];
-        $user_subscribed = [];
-
-        $counter = 0;
-
         $course_info = $this->model->getCourseInfoForSubscription();
 
-        $can_subscribe = true;
-        $max_num_subscribe = $course_info['max_num_subscribe'];
-        $subscribe_method = $course_info['subscribe_method'];
-
         if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
-          $limited_subscribe = \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.limit_course_subscribe');
+          $limited_subscribe = \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.limit_course_subscribe') == 'on';
           $max_subscribe = \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.max_course_subscribe');
-          $direct_subscribe = \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.direct_course_subscribe');
-
-          if ($limited_subscribe == 'on') {
-            $limited_subscribe = true;
-          } else {
-            $limited_subscribe = false;
-          }
-
-          if ($direct_subscribe == 'on') {
-            $direct_subscribe = true;
-          } else {
-            $direct_subscribe = false;
-          }
+          $direct_subscribe = \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.direct_course_subscribe') == 'on';
         } else {
           $limited_subscribe = false;
           $max_subscribe = 0;
           $direct_subscribe = true;
         }
+        $waiting = $direct_subscribe ? 0 : 1;
 
-        if (is_array($row = $src->get_first_row()) && !empty($row)) {
-          $user_info = $this->acl_man->getUser(false, $row[0]);
+        $user_subscribed = [];
+        $results = [];
 
-          if ($user_info) {
+        // One result per CSV data row; the raw identifier is kept so failed rows still show what was attempted.
+        for ($row = $src->get_first_row(); is_array($row) && !empty($row); $row = $src->get_next_row()) {
+          $userid = trim((string) ($row[0] ?? ''));
+          $result = ['username' => $userid, 'lastname' => '', 'firstname' => '', 'status' => 'failed', 'message' => ''];
+          $user_info = $userid !== '' ? $this->acl_man->getUser(false, $userid) : false;
+
+          if ($userid === '') {
+            $result['message'] = 'Row has no username.';
+          } elseif (!$user_info) {
+            $result['message'] = 'User does not exist.';
+          } else {
             $id_user = $user_info[ACL_INFO_IDST];
+            $result['username'] = $this->acl_man->relativeId($user_info[ACL_INFO_USERID]);
+            $result['lastname'] = (string) $user_info[ACL_INFO_LASTNAME];
+            $result['firstname'] = (string) $user_info[ACL_INFO_FIRSTNAME];
 
-            if ($can_subscribe) {
-              require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
-              $formaCourse = new FormaCourse($this->id_course);
+            if ($this->model->isUserSubscribedToTarget($id_user)) {
+              $result['status'] = 'skipped';
+              $result['message'] = 'User is already subscribed.';
+            } elseif ($limited_subscribe && !$max_subscribe) {
+              $result['message'] = 'Your administrator subscription limit has been reached.';
+            } else {
+              $this->model->_addToCourseGroup($level_idst['3'], $id_user);
 
-              $level_idst = $formaCourse->getCourseLevel($this->id_course);
-
-              if (count($level_idst) == 0 || $level_idst[1] == '') {
-                $level_idst = FormaCourse::createCourseLevel($this->id_course);
-              }
-
-              if (!$direct_subscribe) {
-                $waiting = 1;
+              if ($this->model->subscribeUser($id_user, '3', $waiting)) {
+                $result['status'] = 'success';
+                $result['message'] = $waiting ? 'User subscribed; waiting for approval.' : 'User subscribed successfully.';
+                $user_subscribed[] = $id_user;
+                --$max_subscribe;
               } else {
-                $waiting = 0;
-              }
-
-              if (!$limited_subscribe || $max_subscribe) {
-                //$this->acl_man->addToGroup($level_idst['3'], $id_user);
-                $this->model->_addToCourseGroup($level_idst['3'], $id_user);
-
-                if ($this->model->subscribeUser($id_user, '3', $waiting)) {
-                  ++$user_added;
-                  $id_user_added[$counter]['id_user'] = $row[0];
-                  $id_user_added[$counter]['status'] = '_CORRECT';
-                  $user_subscribed[] = $id_user;
-
-                  --$max_subscribe;
-                }
-                else {
-                  $query = 'SELECT COUNT(*)'
-                    . ' FROM %lms_courseuser'
-                    . " WHERE idUser = '" . $id_user . "'"
-                    . " AND idCourse = '" . $this->id_course . "'";
-
-                  list($control) = sql_fetch_row(sql_query($query));
-
-                  if ($control) {
-                    ++$user_not_needed;
-                    $id_user_added[$counter]['id_user'] = $row[0];
-                    $id_user_added[$counter]['status'] = '_NOT_NEEDED';
-                  } else {
-                    ++$user_error;
-                    $id_user_added[$counter]['id_user'] = $row[0];
-                    $id_user_added[$counter]['status'] = '_OPERATION_FAILURE';
-
-                    $this->acl_man->removeFromGroup($level_idst['3'], $id_user);
-                  }
-                }
+                $this->acl_man->removeFromGroup($level_idst['3'], $id_user);
+                $result['message'] = 'Subscription could not be completed.';
               }
             }
-          } else {
-            ++$user_error;
-            $id_user_added[$counter]['id_user'] = $row[0];
-            $id_user_added[$counter]['status'] = '_OPERATION_FAILURE';
           }
 
-          ++$counter;
-        }
-
-        while (is_array($row = $src->get_next_row()) && !empty($row)) {
-          $user_info = $this->acl_man->getUser(false, $row[0]);
-
-          if ($user_info) {
-            $id_user = $user_info[ACL_INFO_IDST];
-
-            if ($can_subscribe) {
-              require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
-              $formaCourse = new FormaCourse($this->id_course);
-
-              $level_idst = $formaCourse->getCourseLevel($this->id_course);
-
-              if (count($level_idst) == 0 || $level_idst[1] == '') {
-                $level_idst = FormaCourse::createCourseLevel($this->id_course);
-              }
-
-              if (!$direct_subscribe) {
-                $waiting = 1;
-              } else {
-                $waiting = 0;
-              }
-
-              if (!$limited_subscribe || $max_subscribe) {
-                //$this->acl_man->addToGroup($level_idst['3'], $id_user);
-                $this->model->_addToCourseGroup($level_idst['3'], $id_user);
-
-                if ($this->model->subscribeUser($id_user, '3', $waiting)) {
-                  ++$user_added;
-                  $id_user_added[$counter]['id_user'] = $row[0];
-                  $id_user_added[$counter]['status'] = '_CORRECT';
-                  $user_subscribed[] = $id_user;
-
-                  --$max_subscribe;
-                } else {
-                  $query = 'SELECT COUNT(*)'
-                    . ' FROM %lms_courseuser'
-                    . " WHERE idUser = '" . $id_user . "'"
-                    . " AND idCourse = '" . $this->id_course . "'";
-
-                  list($control) = sql_fetch_row(sql_query($query));
-
-                  if ($control) {
-                    ++$user_not_needed;
-                    $id_user_added[$counter]['id_user'] = $row[0];
-                    $id_user_added[$counter]['status'] = '_NOT_NEEDED';
-                  } else {
-                    ++$user_error;
-                    $id_user_added[$counter]['id_user'] = $row[0];
-                    $id_user_added[$counter]['status'] = '_OPERATION_FAILURE';
-
-                    $this->acl_man->removeFromGroup($level_idst['3'], $id_user);
-                  }
-                }
-              }
-            }
-          } else {
-            ++$user_error;
-            $id_user_added[$counter]['id_user'] = $row[0];
-            $id_user_added[$counter]['status'] = '_OPERATION_FAILURE';
-          }
-
-          ++$counter;
+          $results[] = $result;
         }
 
         $src->close();
         unset($row);
-
-        require_once _base_ . '/lib/lib.table.php';
-
-        $type_h = ['align_center', 'align_center', 'align_center', 'align_center'];
-        $cont_h = [Lang::t('_USERNAME', 'subscribe'), Lang::t('_LASTNAME', 'subscribe'), Lang::t('_FIRSTNAME', 'subscribe'), Lang::t('_INSER_STATUS', 'subscribe')];
-
-        $tb = new Table(false, Lang::t('_USER_SUBSCRIBED', 'subscribe'), Lang::t('_USER_SUBSCRIBED', 'subscribe'));
-        $tb->addHead($cont_h, $type_h);
-        foreach ($id_user_added as $id_user_added_detail) {
-          $cont = [];
-
-          $user_info = $this->acl_man->getUser(false, $id_user_added_detail['id_user']);
-
-          $cont[] = $this->acl_man->relativeId($user_info[ACL_INFO_USERID]);
-          $cont[] = $user_info[ACL_INFO_FIRSTNAME];
-          $cont[] = $user_info[ACL_INFO_LASTNAME];
-          $cont[] = Lang::t($id_user_added_detail['status'], 'subscribe');
-
-          $tb->addBody($cont);
-        }
 
         sl_open_fileoperations();
 
@@ -2233,22 +2073,37 @@ class SubscriptionAlmsController extends AlmsController
 
         sl_close_fileoperations();
 
-        $course_info = $this->model->getCourseInfoForSubscription();
         $course_name = ($course_info['code'] !== '' ? '[' . $course_info['code'] . '] ' : '') . $course_info['name'];
 
-        if ($sendAlert) {
+        if ($sendAlert && $user_subscribed) {
           $course_info['id_date'] = $this->id_date;
           $this->model->sendAlert($user_subscribed, $course_info, $sendAlert);
         }
 
+        $counts = array_count_values(array_column($results, 'status'));
+        $current_user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $file_code = trim(preg_replace('/[^A-Za-z0-9_-]+/', '-', (string) $course_info['code']), '-') ?: 'course-' . $this->id_course;
 
         $params = [
-          'table' => $tb,
+          'results' => $results,
+          'summary' => [
+            'total' => count($results),
+            'success' => $counts['success'] ?? 0,
+            'failed' => $counts['failed'] ?? 0,
+            'skipped' => $counts['skipped'] ?? 0,
+          ],
+          'import_info' => [
+            'imported_by' => trim($current_user->getFullName() . ' (' . $this->acl_man->relativeId($current_user->getUserId()) . ')'),
+            'date' => date('j M Y, H:i'),
+            'file_name' => $_FILES['file_import']['name'],
+            'file_size' => (int) $_FILES['file_import']['size'],
+          ],
+          'report_filename' => 'course-subscription-import-report-' . $file_code . '-' . date('Y-m-d-Hi') . '.csv',
           'id_course' => $this->id_course,
           'id_date' => $this->id_date,
           'id_edition' => $this->id_edition,
           'course_name' => $course_name,
-          'back_link' => getBackUi('index.php?r=' . $this->link . '/show&id_course=' . $this->id_course . '&id_edition=' . $this->id_edition . '&id_date=' . $this->id_date, Lang::t('_BACK', 'subscribe')),
+          'course_details' => $this->prepareImportPage($course_info),
         ];
 
         $this->render('import_csv_step_2', $params);
@@ -2256,6 +2111,42 @@ class SubscriptionAlmsController extends AlmsController
       default:
         break;
     }
+  }
+
+  /**
+   * Loads the import pages' CSS/JS and returns the sidebar course details.
+   * Edition/date code+name come from $course_info, the rest from the course row.
+   */
+  private function prepareImportPage(array $course_info): array
+  {
+    foreach (['css', 'js'] as $type) {
+      $file = '/appLms/admin/views/subscription/import_csv.' . $type;
+      $url = FormaLms\lib\Get::rel_path('base') . $file . '?v=' . filemtime(_base_ . $file);
+      $type === 'css' ? Util::get_css($url, true, true) : Util::get_js($url, true, true);
+    }
+
+    require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+    $course_row = Man_Course::getCourseInfo($this->id_course) ?: [];
+    $category = !empty($course_row['idCategory']) ? (new Man_Course())->getCategory($course_row['idCategory']) : null;
+    $status_list = [
+      CST_PREPARATION => Lang::t('_CST_PREPARATION', 'course'),
+      CST_AVAILABLE => Lang::t('_CST_AVAILABLE', 'course'),
+      CST_EFFECTIVE => Lang::t('_CST_CONFIRMED', 'course'),
+      CST_CONCLUDED => Lang::t('_CST_CONCLUDED', 'course'),
+      CST_CANCELLED => Lang::t('_CST_CANCELLED', 'course'),
+    ];
+
+    return [
+      'name' => $course_info['name'] ?? '',
+      'code' => $course_info['code'] ?? '',
+      'category' => $category ? basename($category['path']) : '',
+      'type' => getCourseTypes()[$course_row['course_type'] ?? ''] ?? '',
+      'status' => $status_list[$course_row['status'] ?? ''] ?? '',
+      'status_key' => (int) ($course_row['status'] ?? -1),
+      'image' => !empty($course_row['img_course'])
+        ? $GLOBALS['where_files_relative'] . '/appLms/' . rtrim(FormaLms\lib\Get::sett('pathcourse'), '/') . '/' . $course_row['img_course']
+        : '',
+    ];
   }
 
   /**

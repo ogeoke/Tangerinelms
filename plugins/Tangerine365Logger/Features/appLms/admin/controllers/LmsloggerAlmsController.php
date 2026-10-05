@@ -16,7 +16,7 @@ class LmsloggerAlmsController extends AlmsController
         $this->model = new LmsloggerAlms();
         $base = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tangerine365Logger/Features/appLms/admin/views/lmslogger/';
         $this->cssPath = $base . 'lmslogger.css?v=1.2.0';
-        $this->jsPath = $base . 'lmslogger.js?v=1.2.0';
+        $this->jsPath = $base . 'lmslogger.js?v=1.3.0';
     }
 
     public function viewPath()

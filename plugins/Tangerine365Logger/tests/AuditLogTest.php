@@ -358,4 +358,70 @@ final class AuditLogTest extends TestCase
 
         $this->assertSame(['type' => 'user', 'label' => 'User', 'id' => '42', 'name' => 'Jane Doe', 'username' => 'jdoe', 'email' => 'jane@example.com'], $user);
     }
+
+    public function testOutcomeItemsKeepIdstAndUnknownUsersHaveNoId(): void
+    {
+        $payload = AuditLog::buildPayload('Import Course Subscriptions', ['outcomes' => [
+            ['key' => 'failed', 'label' => 'Failed Users', 'items' => [
+                AuditLog::resource('user', 12030, null, ['username' => 'peter', 'reason' => 'subscription_failed']),
+                AuditLog::resource('user', null, null, ['username' => 'unknownuser', 'reason' => 'user_not_found']),
+            ]],
+            ['key' => 'success', 'label' => 'Successful Users', 'items' => []],
+        ]]);
+        $outcomes = json_decode($payload['metadata'], true)['outcomes'];
+
+        $this->assertSame('12030', $outcomes[0]['items'][0]['id']);
+        $this->assertArrayNotHasKey('id', $outcomes[0]['items'][1]);
+        $this->assertSame('unknownuser', $outcomes[0]['items'][1]['username']);
+        $this->assertSame(['total' => 0, 'truncated' => false, 'items' => []], array_intersect_key($outcomes[1], ['total' => 1, 'truncated' => 1, 'items' => 1]));
+        $this->assertSame('unknownuser (no LMS user) — User not found', AuditLog::outcomeItemInline($outcomes[0]['items'][1]));
+        $this->assertSame('peter (#12030) — Subscription failed', AuditLog::outcomeItemInline($outcomes[0]['items'][0]));
+        $this->assertStringContainsString('Successful Users (0): None', $payload['details']);
+    }
+
+    public function testOutcomeGroupsAreCappedWithTotalAndTruncationFlag(): void
+    {
+        $items = [];
+        for ($i = 1; $i <= 2500; $i++) {
+            $items[] = AuditLog::resource('user', $i, 'User ' . $i, ['username' => 'user' . $i]);
+        }
+        $payload = AuditLog::buildPayload('X', ['outcomes' => [['key' => 'success', 'label' => 'Successful Users', 'items' => $items, 'total' => 2500]]]);
+        $group = json_decode($payload['metadata'], true)['outcomes'][0];
+
+        $this->assertCount(AuditLog::MAX_RELATED, $group['items']);
+        $this->assertSame(2500, $group['total']);
+        $this->assertTrue($group['truncated']);
+    }
+
+    public function testOversizedOutcomesDegradeButKeepTotals(): void
+    {
+        $outcomes = [];
+        foreach (['success', 'skipped', 'failed'] as $key) {
+            $items = [];
+            for ($i = 0; $i < 50; $i++) {
+                $items[] = ['type' => 'user', 'label' => 'User', 'id' => (string)$i, 'name' => str_repeat('n', 300), 'username' => str_repeat('u', 300), 'reason' => 'subscription_failed'];
+            }
+            $outcomes[] = ['key' => $key, 'label' => ucfirst($key), 'total' => 900, 'truncated' => true, 'items' => $items];
+        }
+        $json = AuditLog::encodeMetadata(['schema' => 1, 'summary' => 'x', 'context' => ['Requested' => 2700], 'outcomes' => $outcomes]);
+        $decoded = json_decode($json, true);
+
+        $this->assertLessThanOrEqual(AuditLog::MAX_METADATA_LENGTH, strlen($json));
+        $this->assertCount(3, $decoded['outcomes']);
+        foreach ($decoded['outcomes'] as $group) {
+            $this->assertSame(900, $group['total']);
+            $this->assertTrue($group['truncated']);
+            $this->assertLessThanOrEqual(10, count($group['items']));
+        }
+        $this->assertSame(2700, $decoded['context']['Requested']);
+    }
+
+    public function testPartialResultIsAWarning(): void
+    {
+        $partial = AuditLog::buildPayload('X', ['result' => AuditLog::RESULT_PARTIAL]);
+
+        $this->assertSame('warning', $partial['severity']);
+        $this->assertSame('partial', json_decode($partial['metadata'], true)['result']);
+        $this->assertStringContainsString('Result: Partial', $partial['details']);
+    }
 }

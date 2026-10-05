@@ -61,6 +61,28 @@ html[data-theme="dark"] .dashboard-welcome {
     color: var(--color-primary);
 }
 
+.dashboard-welcome {
+    background: linear-gradient(110deg, color-mix(in srgb, var(--color-primary) 7%, white), color-mix(in srgb, var(--color-primary) 2%, white));
+    border: 1px solid color-mix(in srgb, var(--color-primary) 10%, #e5eaf1);
+    border-radius: 12px;
+    padding: 23px 24px;
+    margin-bottom: 18px;
+}
+
+.dashboard-welcome__eyebrow,
+.dashboard-welcome > p {
+    margin: 0;
+    color: #52627d;
+}
+
+.dashboard-welcome h2 {
+    color: var(--dash-heading);
+    font-size: clamp(1.55rem, 2.3vw, 2.25rem);
+    line-height: 1.15;
+    margin: 5px 0 9px;
+    font-weight: 500;
+}
+
 .dashboard-quick-actions {
     margin-bottom: 18px;
 }

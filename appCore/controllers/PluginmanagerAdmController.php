@@ -141,10 +141,29 @@ class PluginmanagerAdmController extends AdmController
         $pg_adm = new PluginmanagerAdm();
         $plugin_info = $pg_adm->getPluginFromDB($plugin, 'name');
 
+        // Provenance: NULL installed_by covers both pre-existing rows and installs without
+        // an authenticated user, so it is shown as "Not recorded" rather than "System".
+        $installedBy = 'Not recorded';
+        if (!empty($plugin_info['installed_by'])) {
+            $installer = \FormaLms\lib\Forma::getAclManager()->getUser((int)$plugin_info['installed_by'], false);
+            if ($installer) {
+                $name = trim($installer[ACL_INFO_FIRSTNAME] . ' ' . $installer[ACL_INFO_LASTNAME]);
+                $username = \FormaLms\lib\Forma::getAclManager()->relativeId($installer[ACL_INFO_USERID]);
+                $installedBy = $name !== '' ? $name . ' (' . $username . ')' : $username;
+            } else {
+                $installedBy = 'Deleted user #' . (int)$plugin_info['installed_by'];
+            }
+        }
+
         $this->render('show_settings', [
                 'setting_adm' => $settingAdm,
                 'plugin' => $plugin,
                 'regroup' => $plugin_info['regroup'],
+                'provenance' => $plugin_info ? [
+                    'Installed by' => $installedBy,
+                    'Installed' => !empty($plugin_info['created_at']) ? Format::date($plugin_info['created_at'], 'datetime') : 'Not recorded',
+                    'Version' => $plugin_info['version'] ?? '',
+                ] : [],
             ]
         );
     }

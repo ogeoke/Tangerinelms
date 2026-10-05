@@ -626,12 +626,15 @@ class PluginmanagerAdm extends Model
         if (array_key_exists('core', $plugin_info) && $plugin_info['core'] == 'true') {
             $core = 1;
         }
+        // installed_by exists once migration Version20261005000001 has run
+        $withInstaller = sql_column_exists('core_plugin', 'installed_by');
+        $installedBy = self::installerIdst();
         //FORMA_PLUGIN: QUI AGGIUNGERE IL CONTROLLO DELLA VERSIONE
         $query = "INSERT INTO " . $this->table . "
-                ( name, title, category, version, author, link, priority, description, regroup, active, core, created_at, updated_at)
+                ( name, title, category, version, author, link, priority, description, regroup, active, core, created_at, updated_at" . ($withInstaller ? ', installed_by' : '') . ")
 				values('" . sanitizeData($plugin_name) . "', '" . sanitizeData($plugin_info['title']) . "', '" . sanitizeData($plugin_info['category']) . "',
 					'" . sanitizeData($plugin_info['version']) . "', '" . sanitizeData($plugin_info['author']) . "', '" . sanitizeData($plugin_info['link']) . "', $priority,
-					'" . (is_array($plugin_info['description']) ? 'Description' : sanitizeData($plugin_info['description'])) . "'," . time() . " ,0," . (int)$core . ",". $currentDate .", ". $currentDate .")";
+					'" . (is_array($plugin_info['description']) ? 'Description' : sanitizeData($plugin_info['description'])) . "'," . time() . " ,0," . (int)$core . ",". $currentDate .", ". $currentDate . ($withInstaller ? ', ' . ($installedBy ?? 'NULL') : '') . ")";
         if ($plugin_info) {
             $result = sql_query($query);
             if ($result) {
@@ -653,6 +656,23 @@ class PluginmanagerAdm extends Model
         } else {
             return false;
         }
+    }
+
+    /**
+     * idst of the authenticated user registering a plugin, for core_plugin.installed_by.
+     * Taken only from the server-side session user; null when there is none (CLI,
+     * deployment scripts, anonymous). Only written on INSERT, never on later updates.
+     */
+    private static function installerIdst(): ?int
+    {
+        try {
+            $user = \FormaLms\lib\FormaUser::getCurrentUser();
+            $idst = $user && !$user->isAnonymous() ? (int)$user->getIdSt() : 0;
+        } catch (\Throwable $e) {
+            $idst = 0;
+        }
+
+        return $idst > 0 ? $idst : null;
     }
 
     /**

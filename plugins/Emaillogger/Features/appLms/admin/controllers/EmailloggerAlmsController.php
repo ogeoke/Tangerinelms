@@ -126,7 +126,26 @@ class EmailloggerAlmsController extends AlmsController
             return;
         }
 
-        $this->backToList($this->model->deleteLog(FormaLms\lib\Get::req('id', DOTY_INT, 0)) ? 'deleted' : 'err');
+        $id = FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $log = $this->model->getLogById($id); // read before deleting, for the audit trail
+        $ok = $this->model->deleteLog($id);
+        $this->auditEmailLog('Email Log Deleted', $ok ? 'Email log entry deleted' : 'Email log deletion failed', 'emaillog.deleted', $id, $log, $ok);
+        $this->backToList($ok ? 'deleted' : 'err');
+    }
+
+    /**
+     * Audits an action on one email log entry. Only id and recipient are recorded, never subject or body.
+     */
+    private function auditEmailLog($action, $summary, $eventType, $id, array $log, $ok, array $context = [])
+    {
+        \FormaLms\lib\Audit\AuditLog::record($action, [
+            'summary' => $summary,
+            'event_type' => $eventType,
+            'category' => 'security',
+            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('email_log', (int)$id, $log['recipient'] ?? null, ['label' => 'Email Log']),
+            'context' => $context + array_filter(['Originally Sent' => $log['sent_at'] ?? $log['created_at'] ?? '']),
+        ]);
     }
 
     public function resend()
@@ -136,7 +155,10 @@ class EmailloggerAlmsController extends AlmsController
             return;
         }
 
-        switch ($this->model->resendMail(FormaLms\lib\Get::req('id', DOTY_INT, 0))) {
+        $id = FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $result = $this->model->resendMail($id);
+        $this->auditEmailLog('Email Resent', $result === 1 ? 'Logged email resent' : 'Resending logged email failed', 'emaillog.resent', $id, $this->model->getLogById($id), $result === 1);
+        switch ($result) {
             case 1:
                 $this->backToList('ok');
                 break;

@@ -151,6 +151,21 @@
             fillList(drawerLayer.querySelector('[data-detail-context]'), context);
             toggleSection('[data-detail-context-section]', context.length > 0);
 
+            var outcomes = view.outcomes || [], outcomesBox = drawerLayer.querySelector('[data-detail-outcomes]');
+            outcomesBox.textContent = '';
+            outcomes.forEach(function (group) {
+                var wrap = element('div', 'audit-related'), list = element('ul', '');
+                wrap.appendChild(element('h4', '', group.label + ' (' + group.total + ')'));
+                if (!group.items.length) list.appendChild(element('li', 'audit-related__more', 'None'));
+                group.items.forEach(function (item) {
+                    list.appendChild(element('li', '', item));
+                });
+                if (group.more > 0) list.appendChild(element('li', 'audit-related__more', '… and ' + group.more + ' more (not stored in the audit log)'));
+                wrap.appendChild(list);
+                outcomesBox.appendChild(wrap);
+            });
+            toggleSection('[data-detail-outcomes-section]', outcomes.length > 0);
+
             var resultRow = drawerLayer.querySelector('[data-detail-result-row]');
             resultRow.hidden = !view.result_label;
             drawerLayer.querySelector('[data-detail-result]').textContent = view.result_label || '';

@@ -204,8 +204,11 @@ class AdminmanagerAdm extends Model implements Accessible
         $res = $this->preference->saveAdminCourse($id_user, $course_selected, $coursepath_selected, $catalogue_selected);
         $context = [];
         foreach (['Courses' => ['course', $course_selected], 'Curricula' => ['coursepath', $coursepath_selected], 'Catalogues' => ['catalogue', $catalogue_selected]] as $label => [$key, $new]) {
-            foreach (self::scopeDiff(array_keys((array)($old[$key] ?? [])), (array)$new) as $k => $v) {
-                $context[$label . ' ' . $k] = $v;
+            $diff = self::scopeDiff(array_keys((array)($old[$key] ?? [])), (array)$new);
+            if (array_filter($diff)) { // only kinds that changed or are in scope
+                foreach ($diff as $k => $v) {
+                    $context[$label . ' ' . $k] = $v;
+                }
             }
         }
         $this->auditScope('Admin Courses Scope Update', 'Courses managed by administrator changed', 'admin.scope_courses_updated', $id_user, $res, $context);

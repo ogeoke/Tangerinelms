@@ -3594,7 +3594,7 @@ class UsermanagementAdmController extends AdmController
 
         // One record for the whole bulk edit: changed fields and non-secret new values, never the password
         $auditChanges = [];
-        foreach (['firstname' => 'First Name', 'lastname' => 'Last Name', 'email' => 'Email', 'force_change' => 'Force Password Change', 'level' => 'Level'] as $prop => $label) {
+        foreach (['firstname' => 'First Name', 'lastname' => 'Last Name', 'email' => 'Email', 'force_change' => 'Force Change At Next Login', 'level' => 'Level'] as $prop => $label) {
             if (property_exists($info, $prop)) {
                 $value = $info->$prop;
                 if ($prop === 'force_change') {
@@ -3606,20 +3606,20 @@ class UsermanagementAdmController extends AdmController
             }
         }
         if (property_exists($info, 'password')) {
-            $auditChanges['Password'] = 'Changed';
+            $auditChanges['Sign-in'] = 'New password set by administrator'; // a "password" key would be redacted
         }
         if (!empty($info->__fields)) {
             $auditChanges['Custom Fields'] = count($info->__fields) . ' updated';
         }
         if (isset($sel_properties['link_reset_password'])) {
-            $auditChanges['Password Reset Link'] = 'Sent';
+            $auditChanges['Sign-in Reset Link'] = 'Sent';
         }
         $auditIdsts = array_values(array_filter(array_map('intval', $users)));
         $auditNames = (array)$acl_man->getArrUserST(array_slice($auditIdsts, 0, \FormaLms\lib\Audit\AuditLog::MAX_RELATED), true);
         \FormaLms\lib\Audit\AuditLog::record('Bulk User Update', [
             'summary' => $res ? 'Users updated in bulk' : 'Bulk user update failed',
             'event_type' => 'user.bulk_updated',
-            'category' => isset($auditChanges['Password']) || isset($auditChanges['Level']) || isset($auditChanges['Force Password Change']) ? 'security' : 'user',
+            'category' => isset($auditChanges['Sign-in']) || isset($auditChanges['Level']) || isset($auditChanges['Force Change At Next Login']) ? 'security' : 'user',
             'result' => $res ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
             'related' => \FormaLms\lib\Audit\AuditLog::users(array_keys($auditNames), array_values($auditNames)),
             'related_total' => count($auditIdsts),

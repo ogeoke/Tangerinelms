@@ -11,7 +11,7 @@ use FormaLms\lib\Audit\AuditLog;
  */
 final class AuditLogPresenter
 {
-    private const RESULTS = ['success' => 'Success', 'failed' => 'Failed', 'denied' => 'Denied'];
+    private const RESULTS = ['success' => 'Success', 'failed' => 'Failed', 'denied' => 'Denied', 'partial' => 'Partially Successful'];
 
     public static function decodeMetadata($raw): array
     {
@@ -66,7 +66,7 @@ final class AuditLogPresenter
      *   structured: bool, summary: string, result: string, result_label: string,
      *   resource: array, resource_type: string, resource_title: string, resource_fields: array,
      *   related_label: string, related: array, related_total: int,
-     *   changes: array, context: array, description: string
+     *   changes: array, context: array, outcomes: array, description: string
      * }
      */
     public static function present(array $log): array
@@ -106,6 +106,28 @@ final class AuditLogPresenter
             ];
         }
 
+        // per-outcome item groups (bulk operations); empty groups are kept so "None" can be shown
+        $outcomes = [];
+        foreach (is_array($meta['outcomes'] ?? null) ? $meta['outcomes'] : [] as $group) {
+            if (!is_array($group) || empty($group['label'])) {
+                continue;
+            }
+            $items = [];
+            foreach (is_array($group['items'] ?? null) ? $group['items'] : [] as $item) {
+                if (is_array($item)) {
+                    $items[] = AuditLog::outcomeItemInline($item);
+                }
+            }
+            $total = max(count($items), (int)($group['total'] ?? 0));
+            $outcomes[] = [
+                'key' => (string)($group['key'] ?? ''),
+                'label' => (string)$group['label'],
+                'total' => $total,
+                'items' => $items,
+                'more' => $total - count($items),
+            ];
+        }
+
         return [
             'structured' => $structured,
             'summary' => (string)($meta['summary'] ?? ''),
@@ -120,6 +142,7 @@ final class AuditLogPresenter
             'related_total' => (int)($meta['related_total'] ?? count($related)),
             'changes' => $changes,
             'context' => $context,
+            'outcomes' => $outcomes,
             // structured records already show resource/changes in their own sections
             'description' => $structured && !empty($meta['summary']) ? (string)$meta['summary'] : self::description($log),
         ];
@@ -187,6 +210,15 @@ final class AuditLogPresenter
             }
             if ($view['related_total'] > count($view['related'])) {
                 $out .= '  - … and ' . ($view['related_total'] - count($view['related'])) . " more\n";
+            }
+        }
+        foreach ($view['outcomes'] as $group) {
+            $out .= "\n" . $group['label'] . ' (' . $group['total'] . "):\n";
+            foreach ($group['items'] ?: ['None'] as $item) {
+                $out .= '  - ' . $item . "\n";
+            }
+            if ($group['more'] > 0) {
+                $out .= '  - … and ' . $group['more'] . " more (not stored in the audit log)\n";
             }
         }
         if ($view['changes']) {

@@ -1564,18 +1564,20 @@ td.course_type {
   box-shadow: none !important;
 }
 
-/* Settings page: one panel instead of nested cards. */
-section.content:has(#global_conf) {
-  background: #fff;
+/* Settings page: one panel for tabs + content; page title stays outside. */
+.std_block.box:has(#global_conf) {
+  background: #fff !important;
   border-radius: 10px;
-  margin-inline: 15px;
+  padding-top: 15px !important;
+  box-shadow: none !important;
+  border: none !important;
 }
 
-body.dark-skin section.content:has(#global_conf) {
+body.dark-skin .std_block.box:has(#global_conf) {
   background: var(--theme-surface) !important;
 }
 
-section.content:has(#global_conf) :is(.content-header, .std_block.box, .tab-content) {
+section.content:has(#global_conf) :is(.content-header, .tab-content) {
   background: transparent !important;
   box-shadow: none !important;
   border: none !important;

@@ -1942,14 +1942,44 @@ class SubscriptionAlmsController extends AlmsController
         $course_info = $this->model->getCourseInfoForSubscription();
         $course_name = ($course_info['code'] !== '' ? '[' . $course_info['code'] . '] ' : '') . $course_info['name'];
 
+        // Sidebar details: edition/date code+name come from $course_info, the rest from the course row.
+        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+        $course_row = Man_Course::getCourseInfo($this->id_course) ?: [];
+        $category = !empty($course_row['idCategory']) ? (new Man_Course())->getCategory($course_row['idCategory']) : null;
+        $status_list = [
+          CST_PREPARATION => Lang::t('_CST_PREPARATION', 'course'),
+          CST_AVAILABLE => Lang::t('_CST_AVAILABLE', 'course'),
+          CST_EFFECTIVE => Lang::t('_CST_CONFIRMED', 'course'),
+          CST_CONCLUDED => Lang::t('_CST_CONCLUDED', 'course'),
+          CST_CANCELLED => Lang::t('_CST_CANCELLED', 'course'),
+        ];
+        $course_details = [
+          'name' => $course_info['name'] ?? '',
+          'code' => $course_info['code'] ?? '',
+          'category' => $category ? basename($category['path']) : '',
+          'type' => getCourseTypes()[$course_row['course_type'] ?? ''] ?? '',
+          'status' => $status_list[$course_row['status'] ?? ''] ?? '',
+          'status_key' => (int) ($course_row['status'] ?? -1),
+          'image' => !empty($course_row['img_course'])
+            ? $GLOBALS['where_files_relative'] . '/appLms/' . rtrim(FormaLms\lib\Get::sett('pathcourse'), '/') . '/' . $course_row['img_course']
+            : '',
+        ];
+
         $params = [
           'table' => $tb,
           'id_course' => $this->id_course,
           'id_date' => $this->id_date,
           'id_edition' => $this->id_edition,
           'course_name' => $course_name,
+          'course_details' => $course_details,
           'model' => $this->model,
         ];
+
+        foreach (['css', 'js'] as $type) {
+          $file = '/appLms/admin/views/subscription/import_csv.' . $type;
+          $url = FormaLms\lib\Get::rel_path('base') . $file . '?v=' . filemtime(_base_ . $file);
+          $type === 'css' ? Util::get_css($url, true, true) : Util::get_js($url, true, true);
+        }
 
         $this->render('import_csv_step_1', $params);
         break;
@@ -1977,7 +2007,7 @@ class SubscriptionAlmsController extends AlmsController
         // ----------- file upload -----------------------------------------
         if ($_FILES['file_import']['name'] == '') {
           $this->session->getFlashBag()->add('error', Lang::t('_FILEUNSPECIFIED'));
-          jumpTo($back_url . '&err=_file_unspecified');
+          Util::jump_to($back_url . '&err=_file_unspecified');
         }
         else {
           $path = '/appCore/';
@@ -1989,13 +2019,13 @@ class SubscriptionAlmsController extends AlmsController
             if (!sl_upload($_FILES['file_import']['tmp_name'], $path . $savefile)) {
               sl_close_fileoperations();
               $this->session->getFlashBag()->add('error', Lang::t('_ERROR_UPLOAD', 'subscribe'));
-              jumpTo($back_url . '&err=_err_upload');
+              Util::jump_to($back_url . '&err=_err_upload');
             }
 
             sl_close_fileoperations();
           } else {
             $this->session->getFlashBag()->add('error', Lang::t('_ERROR_UPLOAD', 'subscribe'));
-            jumpTo($back_url . '&err=_err_upload');
+            Util::jump_to($back_url . '&err=_err_upload');
           }
         }
 
@@ -2013,6 +2043,7 @@ class SubscriptionAlmsController extends AlmsController
         $user_not_needed = 0;
 
         $id_user_added = [];
+        $user_subscribed = [];
 
         $counter = 0;
 
@@ -2225,6 +2256,34 @@ class SubscriptionAlmsController extends AlmsController
       default:
         break;
     }
+  }
+
+  /**
+   * Sample CSV for import_csv: the importer only reads column 1 (username).
+   * Sent without a BOM, which the importer would otherwise keep in the first username.
+   */
+  public function import_csv_template()
+  {
+    if (!$this->permissions['subscribe_course']) {
+      $this->render('invalid', [
+        'message' => $this->_getErrorMessage('no permission'),
+        'back_url' => 'index.php?r=' . $this->link_course . '/show',
+      ]);
+
+      return;
+    }
+
+    $csv = "username\r\njdoe\r\nasmith\r\n";
+
+    while (ob_get_level()) {
+      ob_end_clean();
+    }
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="course-subscription-import-template.csv"');
+    header('Content-Length: ' . strlen($csv));
+    header('Cache-Control: private');
+    echo $csv;
+    exit();
   }
 
   public function import_course()

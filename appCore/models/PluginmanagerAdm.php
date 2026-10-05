@@ -769,122 +769,6 @@ class PluginmanagerAdm extends Model
     }
 
     /**
-     * Download plugin's last version online.
-     *
-     * @param $name
-     *
-     * @return bool
-     */
-    public function downloadPlugin($name)
-    {
-        $info = self::readPluginManifest($name);
-        if (!isset($info['update'])) {
-            return false;
-        }
-        $link = $info['update'] . '?action=download&plugin=' . $name;
-        $f = file_put_contents(_plugins_ . '/' . 'temp_update.zip', fopen($link, 'r'), LOCK_EX);
-        if (false === $f) {
-            return false;
-        }
-
-        return $this->unpackPlugin('temp_update.zip', $name);
-    }
-
-    /**
-     * Unpack package zip and optionally rename given plugin folder adding ".old".
-     *
-     * @param $package_name
-     * @param $rename
-     *
-     * @return bool
-     */
-    public function unpackPlugin($package_name, $rename = false)
-    {
-        $zip = new ZipArchive();
-        $res = $zip->open(_plugins_ . '/' . $package_name);
-        if ($res === true) {
-            if ($rename) {
-                $rename_file = _plugins_ . '/' . $rename;
-                $rename_file_time = $rename_file;
-                if (file_exists($rename_file_time)) {
-                    $rename_file_time .= '.' . time();
-                }
-                rename($rename_file, $rename_file_time);
-            }
-            $zip->extractTo(_plugins_);
-            $zip->close();
-            unlink(_plugins_ . '/' . $package_name);
-
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-    /**
-     * Upload a plugin to forma.
-     *
-     * @param $file_uploaded ($_FILES['plugin_file_upload'])
-     *
-     * @return bool
-     */
-    public function uploadPlugin($file_uploaded)
-    {
-        require_once _base_ . '/lib/lib.upload.php';
-        if ($file_uploaded['name'] == '') {
-            return false;
-        } else {
-            $path = '/';
-            $savefile = $file_uploaded['name'];
-            if (!file_exists(_plugins_ . '/' . $savefile)) {
-                sl_open_fileoperations();
-                if (!sl_upload($file_uploaded['tmp_name'], $path . $savefile, 'zip', _plugins_)) {
-                    sl_close_fileoperations();
-
-                    return false;
-                }
-                $name = pathinfo($file_uploaded['name'], PATHINFO_FILENAME);
-
-                return $this->unpackPlugin($savefile, $name);
-                sl_close_fileoperations();
-            } else {
-                return false;
-            }
-        }
-    }
-
-    public static function removeDirectory($path)
-    {
-        $files = scandir($path . '/');
-        foreach ($files as $file) {
-            if ($file != '.' && $file != '..') {
-                if (!(is_dir($path . '/' . $file) ? self::removeDirectory($path . '/' . $file) : unlink($path . '/' . $file))) {
-                    return false;
-                }
-            }
-        }
-
-        return rmdir($path);
-    }
-
-    /**
-     * Delete all plugins files.
-     *
-     * @param $name
-     *
-     * @return bool
-     */
-    public function delete_files($name)
-    {
-        $path = _plugins_ . '/' . $name;
-        if (file_exists($path)) {
-            return self::removeDirectory($path);
-        } else {
-            return false;
-        }
-    }
-
-    /**
      * Update specified plugin locally.
      *
      * @param $plugin_id
@@ -894,10 +778,9 @@ class PluginmanagerAdm extends Model
      */
     public function updatePlugin($plugin_id, $online = false)
     {
+        // online update (download + extract into plugins/) was removed: code is deployed, never fetched by the LMS
         if ($online) {
-            if (!$this->downloadPlugin($plugin_id)) {
-                return false;
-            }
+            return false;
         }
         if ($this->callPluginMethod($plugin_id, 'update') !== false) {
             $plugin_db = $this->getPluginFromDB($plugin_id, 'name');

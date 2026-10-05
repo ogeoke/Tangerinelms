@@ -85,6 +85,10 @@ class PluginmanagerAdmController extends AdmController
         $plugin = FormaLms\lib\Get::req('plugin');
         $online = FormaLms\lib\Get::req('online', DOTY_BOOL, false);
         $pluginName = $this->auditPluginName($plugin);
+        if ($online) {
+            // online update downloads and extracts a package into plugins/: code reaches the server only by deployment
+            $this->rejectPackageOperation('Blocked Plugin Online Update', 'plugin.online_update_blocked', $pluginName);
+        }
         $res = $this->model->updatePlugin($plugin, $online);
         $this->auditPlugin('Plugin Update', 'Plugin updated', 'plugin.updated', $pluginName, $res, ['Source' => $online ? 'Online' : 'Local package']);
         if ($res) {
@@ -168,29 +172,38 @@ class PluginmanagerAdmController extends AdmController
         );
     }
 
+    /**
+     * Web upload of plugin packages is disabled: plugin code reaches the server only through deployment.
+     * The uploaded file is never read; PHP discards the temporary upload when the request ends.
+     */
     public function upload()
     {
-        $pg_adm = new PluginmanagerAdm();
-        $res = $pg_adm->uploadPlugin($_FILES['plugin_file_upload']);
-        $this->auditPlugin('Plugin Upload', 'Plugin package uploaded', 'plugin.uploaded', basename((string)($_FILES['plugin_file_upload']['name'] ?? '')), $res);
-        if ($res) {
-            Util::jump_to('index.php?r=adm/pluginmanager/show&result=ok');
-        } else {
-            Util::jump_to('index.php?r=adm/pluginmanager/show&result=err');
-        }
+        $this->rejectPackageOperation('Blocked Plugin Upload Attempt', 'plugin.upload_blocked', basename((string)($_FILES['plugin_file_upload']['name'] ?? '')));
     }
 
+    /**
+     * Deleting plugin files from the web is disabled: plugin code is removed only through deployment.
+     */
     public function purge()
     {
-        $plugin = FormaLms\lib\Get::req('plugin');
-        $pg_adm = new PluginmanagerAdm();
-        $res = $pg_adm->delete_files($plugin);
-        $this->auditPlugin('Plugin Files Purge', 'Plugin files deleted from server', 'plugin.purged', $this->auditPluginName($plugin), $res);
-        if ($res) {
-            Util::jump_to('index.php?r=adm/pluginmanager/show&active_tab=' . $plugin . '&result=ok');
-        } else {
-            Util::jump_to('index.php?r=adm/pluginmanager/show&active_tab=' . $plugin . '&result=err');
-        }
+        $this->rejectPackageOperation('Blocked Plugin Delete Attempt', 'plugin.delete_blocked', $this->auditPluginName(FormaLms\lib\Get::req('plugin')));
+    }
+
+    /**
+     * Rejects an operation that would add or remove plugin code on the server: audits it as denied and answers 403.
+     */
+    private function rejectPackageOperation($action, $eventType, $pluginName)
+    {
+        \FormaLms\lib\Audit\AuditLog::record($action, [
+            'summary' => 'Rejected: plugin code is managed through the deployment process',
+            'event_type' => $eventType,
+            'category' => 'plugin',
+            'result' => \FormaLms\lib\Audit\AuditLog::RESULT_DENIED,
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('plugin', null, $pluginName !== '' ? $pluginName : null, ['label' => 'Plugin']),
+        ]);
+        http_response_code(403);
+        echo 'Plugin installation and removal are managed through the deployment process and are unavailable from the LMS interface.';
+        exit;
     }
 
     /**

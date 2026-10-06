@@ -23,6 +23,8 @@ require_once _lms_ . '/lib/lib.subscribe.php';
  *   completes the course.
  * - When an admin sets the end object marker, users who already completed that object can be
  *   marked as completed retroactively.
+ * - When an admin adds objects to a course with completed learners, those learners can be sent
+ *   back to "in progress" to take them; completing them completes the course again.
  */
 class CourseCompletion
 {
@@ -31,6 +33,8 @@ class CourseCompletion
     const PUBLISH_FOR_TEACHER = '-2';
 
     const LEVEL_STUDENT = 3;
+
+    const SESSION_NEW_OBJECTS = 'course_completion_new_objects';
 
     /**
      * True when the course is closed by end object rather than by manual action.
@@ -105,28 +109,257 @@ class CourseCompletion
     }
 
     /**
-     * Fallback for courses without an end object marker: complete the course
-     * once the user has completed every learning object, like eFront did.
+     * Called when a user completes or passes a learning object of the course.
+     */
+    public static function onObjectCompleted($idCourse, $idUser, $isEndObject)
+    {
+        if ($isEndObject) {
+            // a learner sent back to take new objects must complete them too
+            if (self::hasPendingNewObjects($idCourse, $idUser)) {
+                return false;
+            }
+
+            return self::completeCourse($idUser, $idCourse);
+        }
+
+        return self::completeIfAllObjectsDone($idCourse, $idUser);
+    }
+
+    /**
+     * Complete the course when the user is done with it although the object just
+     * completed is not the end object marker:
+     * - no end object marker in the course: every object is completed, like eFront did;
+     * - learner sent back to take new objects: end object and new objects are completed.
      */
     public static function completeIfAllObjectsDone($idCourse, $idUser)
     {
-        if (!self::isEndObjectMode($idCourse) || self::hasEndObject($idCourse)) {
+        if (!self::isEndObjectMode($idCourse)) {
             return false;
         }
 
-        list($status) = sql_fetch_row(sql_query(
-            'SELECT status FROM %lms_courseuser'
-            . ' WHERE idUser = ' . (int) $idUser . ' AND idCourse = ' . (int) $idCourse
-        ));
-        if ($status === null || !in_array((int) $status, [_CUS_SUBSCRIBED, _CUS_BEGIN], true)) {
+        if (!in_array(self::getCourseStatus($idCourse, $idUser), [_CUS_SUBSCRIBED, _CUS_BEGIN], true)) {
             return false;
         }
 
-        if (!self::hasCompletedAllObjects($idCourse, $idUser)) {
+        if (self::hasEndObject($idCourse)) {
+            if (self::getLastCompletionDate($idCourse, $idUser) === null
+                || !self::hasCompletedEndObject($idCourse, $idUser)
+                || self::hasPendingNewObjects($idCourse, $idUser)) {
+                return false;
+            }
+        } elseif (!self::hasCompletedAllObjects($idCourse, $idUser)) {
             return false;
         }
 
         return self::completeCourse($idUser, $idCourse);
+    }
+
+    /**
+     * @return int|null null if the user is not subscribed to the course
+     */
+    public static function getCourseStatus($idCourse, $idUser)
+    {
+        list($status) = sql_fetch_row(sql_query(
+            'SELECT status FROM %lms_courseuser'
+            . ' WHERE idUser = ' . (int) $idUser . ' AND idCourse = ' . (int) $idCourse
+        ));
+
+        return $status === null ? null : (int) $status;
+    }
+
+    public static function isCourseCompleted($idCourse, $idUser)
+    {
+        return self::getCourseStatus($idCourse, $idUser) === _CUS_END;
+    }
+
+    public static function hasCompletedEndObject($idCourse, $idUser)
+    {
+        list($count) = sql_fetch_row(sql_query(
+            'SELECT COUNT(*) FROM %lms_organization o'
+            . ' JOIN %lms_commontrack t ON t.idReference = o.idOrg AND t.idUser = ' . (int) $idUser
+            . ' WHERE o.idCourse = ' . (int) $idCourse
+            . " AND o.objectType <> '' AND o.isTerminator = 1"
+            . ' AND t.status IN (' . self::DONE_STATUSES . ')'
+        ));
+
+        return (int) $count > 0;
+    }
+
+    /**
+     * Last time the user completed the course, from the status history (kept when the learner is sent back).
+     */
+    public static function getLastCompletionDate($idCourse, $idUser)
+    {
+        list($date) = sql_fetch_row(sql_query(
+            'SELECT MAX(when_do) FROM %lms_statuschangelog'
+            . ' WHERE status_user = ' . _CUS_END
+            . ' AND idUser = ' . (int) $idUser . ' AND idCourse = ' . (int) $idCourse
+        ));
+
+        return $date ?: null;
+    }
+
+    /**
+     * Objects added to the course after the user last completed it, that the user has not completed yet.
+     */
+    public static function hasPendingNewObjects($idCourse, $idUser)
+    {
+        if (self::getLastCompletionDate($idCourse, $idUser) === null) {
+            return false;
+        }
+
+        $required = self::getRequiredObjects($idCourse, $idUser);
+        if (empty($required)) {
+            return false;
+        }
+
+        list($pending) = sql_fetch_row(sql_query(
+            'SELECT COUNT(*) FROM %lms_organization o'
+            . ' WHERE o.idOrg IN (' . implode(',', $required) . ')'
+            . ' AND o.dateInsert > (SELECT MAX(l.when_do) FROM %lms_statuschangelog l'
+            . '   WHERE l.status_user = ' . _CUS_END
+            . '   AND l.idUser = ' . (int) $idUser . ' AND l.idCourse = ' . (int) $idCourse . ')'
+            . ' AND NOT EXISTS (SELECT 1 FROM %lms_commontrack t'
+            . '   WHERE t.idReference = o.idOrg AND t.idUser = ' . (int) $idUser
+            . '   AND t.status IN (' . self::DONE_STATUSES . '))'
+        ));
+
+        return (int) $pending > 0;
+    }
+
+    /**
+     * Remember objects just added to a course with completed learners, so the admin
+     * can be asked whether those learners must take them.
+     */
+    public static function rememberNewObject($idOrg, $idCourse)
+    {
+        if ((int) $idOrg <= 0 || (int) $idCourse <= 0 || !self::isEndObjectMode($idCourse)) {
+            return;
+        }
+
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $pending = $session->get(self::SESSION_NEW_OBJECTS, []);
+        $pending[(int) $idCourse][] = (int) $idOrg;
+        $session->set(self::SESSION_NEW_OBJECTS, $pending);
+        $session->save();
+    }
+
+    /**
+     * @return int[] ids of the new objects of the course still waiting for the admin's answer
+     */
+    public static function getRememberedNewObjects($idCourse)
+    {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $pending = $session->get(self::SESSION_NEW_OBJECTS, []);
+
+        return array_values(array_unique($pending[(int) $idCourse] ?? []));
+    }
+
+    public static function forgetNewObjects($idCourse)
+    {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $pending = $session->get(self::SESSION_NEW_OBJECTS, []);
+        unset($pending[(int) $idCourse]);
+        $session->set(self::SESSION_NEW_OBJECTS, $pending);
+        $session->save();
+    }
+
+    /**
+     * Learners who completed the course but have not completed some of the given new objects.
+     *
+     * @return int[]
+     */
+    public static function getCompletedLearnersMissingObjects($idCourse, array $idOrgs)
+    {
+        $idOrgs = array_map('intval', $idOrgs);
+        if (empty($idOrgs)) {
+            return [];
+        }
+
+        $res = sql_query(
+            'SELECT idUser FROM %lms_courseuser'
+            . ' WHERE idCourse = ' . (int) $idCourse
+            . ' AND level = ' . self::LEVEL_STUDENT
+            . ' AND status = ' . _CUS_END
+        );
+
+        $users = [];
+        while (list($idUser) = sql_fetch_row($res)) {
+            // only the new objects this learner can access
+            $required = array_intersect($idOrgs, self::getRequiredObjects($idCourse, $idUser));
+            if (empty($required)) {
+                continue;
+            }
+
+            list($done) = sql_fetch_row(sql_query(
+                'SELECT COUNT(DISTINCT idReference) FROM %lms_commontrack'
+                . ' WHERE idUser = ' . (int) $idUser
+                . ' AND idReference IN (' . implode(',', $required) . ')'
+                . ' AND status IN (' . self::DONE_STATUSES . ')'
+            ));
+            if ((int) $done < count($required)) {
+                $users[] = (int) $idUser;
+            }
+        }
+
+        return $users;
+    }
+
+    /**
+     * Send learners who completed the course back to "in progress" so they take the new objects.
+     * Certificates already issued are kept; the completion stays in the status history.
+     *
+     * @return int number of learners sent back
+     */
+    public static function reopenForNewObjects($idCourse, array $idOrgs)
+    {
+        $reopened = 0;
+        foreach (self::getCompletedLearnersMissingObjects($idCourse, $idOrgs) as $idUser) {
+            if (self::reopenCourse($idUser, $idCourse)) {
+                ++$reopened;
+            }
+        }
+
+        return $reopened;
+    }
+
+    public static function reopenCourse($idUser, $idCourse)
+    {
+        $new_data = ['status' => _CUS_BEGIN, 'prev_status' => _CUS_END];
+
+        if (!sql_query(
+            'UPDATE %lms_courseuser SET status = ' . _CUS_BEGIN . ', date_complete = NULL'
+            . ' WHERE idUser = ' . (int) $idUser . ' AND idCourse = ' . (int) $idCourse
+            . ' AND status = ' . _CUS_END
+        )) {
+            return false;
+        }
+
+        $where = ' WHERE status_user = ' . _CUS_BEGIN
+            . ' AND idUser = ' . (int) $idUser . ' AND idCourse = ' . (int) $idCourse;
+        if (sql_num_rows(sql_query('SELECT when_do FROM %lms_statuschangelog' . $where))) {
+            sql_query('UPDATE %lms_statuschangelog SET when_do = GETDATE()' . $where);
+        } else {
+            sql_query(
+                'INSERT INTO %lms_statuschangelog (status_user, idUser, idCourse, when_do)'
+                . ' VALUES (' . _CUS_BEGIN . ', ' . (int) $idUser . ', ' . (int) $idCourse . ', GETDATE())'
+            );
+        }
+
+        // the course is counted again in its course paths when it is completed again
+        sql_query(
+            'UPDATE %lms_coursepath_user SET course_completed = course_completed - 1'
+            . ' WHERE idUser = ' . (int) $idUser . ' AND course_completed > 0'
+            . ' AND id_path IN (SELECT id_path FROM %lms_coursepath_courses WHERE id_item = ' . (int) $idCourse . ')'
+        );
+
+        Events::trigger('lms.course_user.updated', [
+            'id_user' => (int) $idUser,
+            'id_course' => (int) $idCourse,
+            'new_data' => $new_data,
+        ]);
+
+        return true;
     }
 
     /**

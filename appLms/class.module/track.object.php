@@ -399,16 +399,9 @@ class Track_Object
             $values = $item->otherValues;
             $isTerminator = isset($values[ORGFIELDISTERMINATOR]) && $values[ORGFIELDISTERMINATOR];
 
-            if ($isTerminator) {
-                require_once _lms_ . '/lib/lib.course.php';
-                require_once _lms_ . '/lib/lib.stats.php';
-                saveTrackStatusChange((int) $useridst, (int) $idCourse, _CUS_END);
-                Events::trigger('core.tiga.course_completion', ['courseId' => (int) $idCourse, 'userIdst' => (int) $useridst]);
-            } else {
-                // no end object marker in the course: complete it when every object is completed
-                require_once _lms_ . '/lib/lib.coursecompletion.php';
-                CourseCompletion::completeIfAllObjectsDone((int) $idCourse, (int) $useridst);
-            }
+            // end object marker, all objects without a marker, or new objects for learners sent back
+            require_once _lms_ . '/lib/lib.coursecompletion.php';
+            CourseCompletion::onObjectCompleted((int) $idCourse, (int) $useridst, $isTerminator);
         }
     }
 

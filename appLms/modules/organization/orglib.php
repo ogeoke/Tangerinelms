@@ -470,6 +470,10 @@ class OrgDirDb extends RepoDirDb implements Accessible
 
         //$this->approveIfGodAdmin($idReference);
 
+        // ask the admin whether learners who completed the course must take it
+        require_once _lms_ . '/lib/lib.coursecompletion.php';
+        CourseCompletion::rememberNewObject($idReference, $this->org_idCourse);
+
         return $idReference;
     }
 
@@ -515,6 +519,10 @@ class OrgDirDb extends RepoDirDb implements Accessible
 
         $idReference = parent::addFolderById($idParent, $this->getNewPos($idParent));
         setLOParam($this->org_idParam, 'idReference', $idReference);
+
+        // ask the admin whether learners who completed the course must take it
+        require_once _lms_ . '/lib/lib.coursecompletion.php';
+        CourseCompletion::rememberNewObject($idReference, $this->org_idCourse);
 
         return $idReference;
     }

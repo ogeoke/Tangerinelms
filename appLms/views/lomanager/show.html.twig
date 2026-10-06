@@ -3,6 +3,14 @@
 </div>
 
 <div class="std_block fv-is-teacher-area">
+    {% if new_objects_prompt %}
+        <form class="alert alert-warning" method="post" action="index.php?r=lms/lomanager/requireNewObjects">
+            <input type="hidden" name="authentic_request" value="{{ Util_getSignature() }}"/>
+            <p>{{ new_objects_prompt.text }}</p>
+            <button type="submit" name="require" value="1" class="btn btn-primary">{{ new_objects_prompt.yes }}</button>
+            <button type="submit" name="require" value="0" class="btn btn-default">{{ new_objects_prompt.no }}</button>
+        </form>
+    {% endif %}
     <div class="tabs-wrapper">
         <ul class="nav nav-pills">
             {% for tab in tabs %}
